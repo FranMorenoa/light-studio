@@ -84,11 +84,11 @@ sources:
 - [x] 建仓 `E:\project\code\photography-site-builder`，`pnpm` workspace，13 个空壳包（清单见 `docs/architecture/packages.md` §1）（2026-10-18：另加 `apps/studio` 与 `apps/site-runtime` 两个宿主空壳）
 - [x] 根配置：`package.json`（engines / packageManager）、tsconfig、eslint 10 + prettier 3、TS 锁 6.0.x（2026-10-18）
 - [x] 入口四件：`AGENTS.md`（80 行）+ `CLAUDE.md` / `.cursor/rules/entry.mdc` / `.github/copilot-instructions.md`（**转发不用复制，禁用 symlink**）→ 已完成 2026-10-18
-- [x] 单 `.github/workflows/ci.yml` + `paths` 分流；`check-agent-docs.mjs` 先实现第 1、2、5、7、8 条（2026-10-18：第 3、4、6 条仍是 TODO，脚本运行时会打印出来）
-- [x] 包边界门禁（dependency-cruiser：`packages/*` 不得 import `apps/*`）（2026-10-18：F1/F2/F3/F4/F6/F7/F9 已落，F5 分层矩阵与 F8 留到阶段 1 有真实依赖边时补）
+- [x] 单 `.github/workflows/ci.yml` + `paths` 分流；`check-agent-docs.mjs` 实现全部八条（1、2、5、7、8 先落；2026-10-17 补齐 3、4、6：`sources` 逐条存在、`docs/README.md` 由 frontmatter 生成并 `--check`、ADR 与规格编号唯一连续）
+- [x] 包边界门禁（dependency-cruiser：`packages/*` 不得 import `apps/*`）（2026-10-17：F1–F9 全部落地，含 F5 分层矩阵与 F8 型别造假检测，违规信息都带 F 编号）
 - [ ] 把 `.github/CODEOWNERS` 与 `.github/ISSUE_TEMPLATE/config.yml` 里的 `@OWNER` / `OWNER/REPO` 占位换成真实账号与仓库地址（不换则讨论区与安全通告链接 404）→ **卡在缺 GitHub 账号与仓库地址，本轮没动**
-- [x] `pnpm check` 一条命令跑完（2026-10-18：typecheck + lint + deps:check + format:check + 32 个测试）
-- [x] 两个门禁各写一个负例自测，能在 CI 里证明「门禁真的会失败」（2026-10-18：`tests/gates/deps-gate.negative.test.ts` 5 例、`tests/gates/docs-gate.negative.test.ts` 7 例）
+- [x] `pnpm check` 一条命令跑完（2026-10-17：typecheck + lint + deps:check + format:check + 43 个测试）
+- [x] 两个门禁各写一个负例自测，能在 CI 里证明「门禁真的会失败」（2026-10-17：`tests/gates/deps-gate.negative.test.ts` 8 例、`tests/gates/docs-gate.negative.test.ts` 15 例）
 - [x] `.changeset/config.json`（13 个包进同一个 `fixed` 组）+ 首个 changeset（2026-10-18）
 
 #### 4.2.1 与阶段 0 并行：P-06 组件库 A/B（已排期）

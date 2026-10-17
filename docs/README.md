@@ -55,5 +55,6 @@ status: living
 
 ## 工作记录（records/）
 
+- [阶段 0 门禁补完：文档门禁 3/4/6 与 F5/F8](records/2026-10-17-gates-infra.md) —— 2026-10-17 把阶段 0 留下的八条门禁补满：文档门禁实现 frontmatter sources、README 地图生成与编号连续性；包边界门禁补 F5 分层矩阵与 F8 型别造假检测；两条门禁各带能在 CI 里证明会失败的负例
 - [阶段 0 仓骨架落地](records/2026-10-18-stage-0.md) —— 2026-10-18 建的基座：15 个工作区空壳、根配置、两条门禁与其负例自测、单个 ci.yml、changesets；含与冻结件的四处偏差与验收输出
 - [记录层约定](records/README.md) —— docs/records/ 放什么、怎么命名、为什么只增不改；发布与治理变更记录的固定四项
