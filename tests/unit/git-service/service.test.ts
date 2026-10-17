@@ -1,0 +1,123 @@
+/**
+ * `GitService` 门面：串行队列真的焊在所有调用上（F-GIT-02）、保护现场、git 探针。
+ */
+
+import { existsSync } from 'node:fs';
+
+import { afterEach, describe, expect, it } from 'vitest';
+
+import {
+  createGitService,
+  formatCommitMessage,
+  gitIndexLockPath,
+  GitServiceError,
+  probeGit,
+  runGit,
+} from '../../../packages/git-service/src/index.js';
+import { initTestRepo, removeTempDir, trimStdout, writeRepoFile } from './helpers.js';
+
+const created: string[] = [];
+
+afterEach(async () => {
+  while (created.length > 0) {
+    const dir = created.pop();
+    if (dir !== undefined) await removeTempDir(dir);
+  }
+});
+
+/** 三次保存一起发起——队列必须把它们压成三条串行提交。 */
+async function commitThreeFiles(root: string): Promise<void> {
+  const service = createGitService(root);
+
+  for (const name of ['a', 'b', 'c'] as const) {
+    await writeRepoFile(root, `content/${name}.md`, `内容 ${name}`);
+  }
+
+  const results = await Promise.all(
+    (['a', 'b', 'c'] as const).map((name) =>
+      service.commit({
+        message: formatCommitMessage({ command: 'build', summary: `保存 ${name}` }),
+        paths: [`content/${name}.md`],
+      }),
+    ),
+  );
+
+  for (const result of results) {
+    expect(result.ok).toBe(true);
+  }
+}
+
+describe('createGitService', () => {
+  it('F-GIT-02：三个并发保存排队串行 → 恰好 3 个提交、无 index.lock 残留、工作区干净', async () => {
+    const root = await initTestRepo(created);
+    await commitThreeFiles(root);
+
+    const service = createGitService(root);
+
+    const log = await service.log();
+    if (!log.ok) throw new Error('git log 失败');
+    expect(log.value).toHaveLength(3);
+    expect(log.value.map((entry) => entry.summary)).toEqual([
+      'psb build: 保存 c',
+      'psb build: 保存 b',
+      'psb build: 保存 a',
+    ]);
+
+    expect(existsSync(gitIndexLockPath(root))).toBe(false);
+
+    const status = await service.status();
+    if (!status.ok) throw new Error('git status 失败');
+    expect(status.value.clean).toBe(true);
+  });
+
+  it('commit 的失败不吞：信息不合规时抛 invalid-message', async () => {
+    const root = await initTestRepo(created);
+    const service = createGitService(root);
+
+    await expect(service.commit({ message: '不是规定格式' })).rejects.toBeInstanceOf(
+      GitServiceError,
+    );
+  });
+
+  it('restoreProtection：把当前改动整体留档，原因写进正文', async () => {
+    const root = await initTestRepo(created);
+    await writeRepoFile(root, 'content/x.md', '未保存的改动');
+
+    const service = createGitService(root);
+    const restored = await service.restoreProtection({ reason: '进程被强杀' });
+    if (!restored.ok) throw new Error('保护现场失败');
+    expect(restored.value.id).toMatch(/^[0-9a-f]{40}$/);
+
+    const raw = await runGit(root, ['log', '-1', '--format=%B']);
+    expect(trimStdout(raw.stdout)).toBe('psb restore: 保护现场\n\n- reason: 进程被强杀');
+
+    const status = await service.status();
+    if (!status.ok) throw new Error('git status 失败');
+    expect(status.value.clean).toBe(true);
+  });
+
+  it('restoreProtection 在干净工作区抛 git-failed（没有现场可保护）', async () => {
+    const root = await initTestRepo(created);
+    const service = createGitService(root);
+
+    try {
+      await service.restoreProtection({ reason: '无事发生' });
+    } catch (error) {
+      expect(error).toBeInstanceOf(GitServiceError);
+      expect((error as GitServiceError).reason).toBe('git-failed');
+      return;
+    }
+    throw new Error('预期抛 GitServiceError(git-failed)');
+  });
+});
+
+describe('probeGit', () => {
+  it('本机有 git：返回版本号与执行目录', async () => {
+    const probed = await probeGit();
+
+    expect(probed.ok).toBe(true);
+    if (!probed.ok) throw new Error('probeGit 失败');
+    expect(probed.value.version).toMatch(/^\d+\.\d+/);
+    expect(typeof probed.value.path).toBe('string');
+  });
+});
