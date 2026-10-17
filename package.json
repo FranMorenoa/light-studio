@@ -1,0 +1,35 @@
+{
+  "name": "photography-site-builder",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.14.0",
+  "engines": {
+    "node": ">=24.11.0 <25"
+  },
+  "scripts": {
+    "check": "pnpm typecheck && pnpm lint && pnpm deps:check && pnpm format:check && pnpm test",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "deps:check": "depcruise --config packages/.dependency-cruiser.js packages apps",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "docs:check": "node scripts/check-agent-docs.mjs",
+    "gates:selftest": "vitest run tests/gates"
+  },
+  "devDependencies": {
+    "@changesets/cli": "3.0.3",
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.11.2",
+    "dependency-cruiser": "18.6.0",
+    "eslint": "10.13.0",
+    "eslint-config-prettier": "10.1.8",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "eslint-plugin-react-refresh": "0.5.7",
+    "prettier": "3.9.10",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.71.2",
+    "vitest": "5.0.5"
+  }
+}
