@@ -32,6 +32,8 @@ export type {
   DiagnosticCode,
   DiagnosticCodeSpec,
 } from './diagnostics.js';
+// 类型：`.lock` 形状（D-052、docs/architecture/packages.md §5.2、ADR-0003）
+export type { LockInfo, LockMode } from './lock.js';
 
 // 函数：纯计算，无 I/O（docs/specs/data-model.md §3、docs/architecture/packages.md §5.1）
 export { graphemeCount, zDisplayText, zLocalized } from './primitives.js';

@@ -1,44 +1,23 @@
 /**
  * `@psb/git-service` 的公共形状。
  *
- * `Result` / `Diagnostic` 是 `core-schema` 的**临时同构副本**（与 `project-io/src/types.ts`
- * 同一形状）。理由：13 包的 `exports` 都指向尚未构建的 `dist/`，仓里也没有 build 脚本与
- * project references，现在写 `import type { Result } from '@psb/core-schema'` 会让
- * `pnpm typecheck` 直接 TS2307。core-schema 落地后这两个文件都要替换成 import type，
- * **形状不得改动**（packages.md §2 G1：`Result` 只有一个源）。
+ * 契约来源：
+ * - `Diagnostic` / `Severity` / `DiagnosticTarget`：docs/ARCHITECTURE.md §11.5。
+ *   D-052 把跨包共享形状的唯一实现收敛到 `@psb/core-schema`，本包只 re-export，
+ *   不再另立同构副本（packages.md §2 G1）。
+ * - `Result`：packages.md §5.1 说 core-schema 拥有它，但 ARCHITECTURE §2 D-051 与
+ *   core-schema 现行公开面都没有这个形状；两处契约不一致，先留在本包（手记 A-01）。
  */
 
-export type Severity = 'error' | 'warning' | 'info';
+import type { Diagnostic } from '@psb/core-schema';
 
-/** 诊断参数只允许标量或字符串数组（diagnostics.md §4）。 */
-export type DiagnosticParam = string | number | string[];
-
-/** `target.kind` 的封闭集，10 类（diagnostics.md §5）。 */
-export type DiagnosticTargetKind =
-  | 'asset'
-  | 'work'
-  | 'collection'
-  | 'page'
-  | 'module'
-  | 'project'
-  | 'address'
-  | 'artifact'
-  | 'repo'
-  | 'check';
-
-export interface DiagnosticTarget {
-  kind: DiagnosticTargetKind;
-  id: string;
-}
-
-/** 规则只输出 `{ code, severity, params, target }`，不拼句子（AGENTS.md 红线 3）。 */
-export interface Diagnostic {
-  code: string;
-  severity: Severity;
-  params: Record<string, DiagnosticParam>;
-  target: DiagnosticTarget;
-  evidence?: { path: string; range?: [number, number] };
-}
+export type {
+  Diagnostic,
+  DiagnosticParamValue as DiagnosticParam,
+  DiagnosticTarget,
+  DiagnosticTargetKind,
+  Severity,
+} from '@psb/core-schema';
 
 /**
  * 失败必须可归因（testing.md §2.5）：`ok: false` 一定带 `diagnostics`，且每条都有 code。

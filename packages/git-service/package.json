@@ -15,6 +15,7 @@
   ],
   "sideEffects": false,
   "dependencies": {
+    "@psb/core-schema": "workspace:*",
     "execa": "10.1.1"
   }
 }

@@ -13,5 +13,8 @@
   "files": [
     "dist"
   ],
-  "sideEffects": false
+  "sideEffects": false,
+  "dependencies": {
+    "@psb/core-schema": "workspace:*"
+  }
 }

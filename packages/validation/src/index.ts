@@ -6,17 +6,29 @@
  *   补 severity、按 code 查表、去重、分级阻塞；**不拼任何用户可见文案**（文案在 `i18n`）。
  * - 不决定退出码（`skill-cli` 的事），不做规则判定（`checks` 的事）。
  *
- * 本文件在阶段 0 自包含：`@psb/checks` 还没有 dist，包边界又在
- * `packages/.dependency-cruiser.js` 里禁止未声明的跨包 import，因此这里镜像一份 46 条
- * code 的目录。两侧一致性由 `tests/unit/validation/` 下的跨包对拍测试保证；等各包能
- * 构建后，把 `VALIDATION_CODES` 改成从 `@psb/checks` 的 `DIAGNOSTIC_CODES` 派生即可。
+ * 横切形状（`Diagnostic` / `DiagnosticTarget` / `Severity` / `TargetKind` / 参数值）按 D-052
+ * 只有一个源：`@psb/core-schema`。本文件只保留装配层自己的 `stage` / `segment` 目录
+ * （`VALIDATION_CODES`）；它的 46 条 code 与 core-schema 的 `DIAGNOSTIC_CODES` 由
+ * `tests/unit/validation/` 下的跨包对拍测试保证一致。
  */
 
-/** 诊断严重级（diagnostics.md §3）：error 拦所属门，warning/info 不拦。 */
-export type DiagnosticSeverity = 'error' | 'warning' | 'info';
+import type {
+  Diagnostic,
+  DiagnosticCategory,
+  DiagnosticCode,
+  DiagnosticParamValue,
+  DiagnosticTarget,
+  DiagnosticTargetKind,
+  Severity,
+} from '@psb/core-schema';
+
+export type { Diagnostic, DiagnosticTarget } from '@psb/core-schema';
+
+/** 诊断严重级（diagnostics.md §3）：error 拦所属门，warning/info 不拦。唯一实现见 core-schema。 */
+export type DiagnosticSeverity = Severity;
 
 /** 检查时机（checks.md §7）：保存 / 关系 / 源码 / 发布。 */
-export type DiagnosticStage = 'save' | 'relation' | 'source' | 'publish';
+export type DiagnosticStage = DiagnosticCategory;
 
 /** code 的段名（diagnostics.md §2）。 */
 export type DiagnosticSegment =
@@ -31,52 +43,13 @@ export type DiagnosticSegment =
   | 'check'
   | 'template';
 
-/** target.kind 的封闭集（diagnostics.md §4）。 */
-export type TargetKind =
-  | 'project'
-  | 'asset'
-  | 'work'
-  | 'collection'
-  | 'page'
-  | 'module'
-  | 'address'
-  | 'artifact'
-  | 'repo'
-  | 'check';
+/** target.kind 的封闭集（diagnostics.md §4）；唯一实现见 core-schema。 */
+export type TargetKind = DiagnosticTargetKind;
 
-/** params 的值类型（diagnostics.md §4.2、ADR-0001）。 */
-export type ParamValue = string | number | boolean | readonly string[];
+/** params 的值类型（diagnostics.md §4.2、ADR-0001）；唯一实现见 core-schema。 */
+export type ParamValue = DiagnosticParamValue;
 
 export type DiagnosticParams = Readonly<Record<string, ParamValue>>;
-
-export interface DiagnosticTarget {
-  readonly kind: TargetKind;
-  readonly id: string;
-}
-
-export interface DiagnosticRange {
-  readonly startLine: number;
-  readonly startColumn: number;
-  readonly endLine: number;
-  readonly endColumn: number;
-}
-
-export interface DiagnosticEvidence {
-  readonly path: string;
-  readonly range?: DiagnosticRange;
-}
-
-/**
- * 一条诊断。与 `@psb/checks` 的 `Diagnostic` 结构一致，便于直接接收规则输出。
- * `severity` 由 code 表决定，调用方不要自行改。
- */
-export interface Diagnostic {
-  readonly code: string;
-  readonly severity: DiagnosticSeverity;
-  readonly params: DiagnosticParams;
-  readonly target: DiagnosticTarget;
-  readonly evidence?: DiagnosticEvidence;
-}
 
 /**
  * 外部传入的诊断（例如 `checks` 的返回值或反序列化的缓存结论）。
@@ -86,12 +59,12 @@ export interface DiagnosticLike {
   readonly code: string;
   readonly params: Readonly<Record<string, unknown>>;
   readonly target: DiagnosticTarget;
-  readonly evidence?: DiagnosticEvidence;
+  readonly evidence?: Diagnostic['evidence'];
 }
 
 /** 一条 code 的结构化契约。 */
 export interface DiagnosticSpec {
-  readonly code: string;
+  readonly code: DiagnosticCode;
   readonly severity: DiagnosticSeverity;
   readonly stage: DiagnosticStage;
   readonly segment: DiagnosticSegment;
@@ -589,7 +562,7 @@ export function createDiagnostic(input: {
   readonly code: string;
   readonly params: Readonly<Record<string, unknown>>;
   readonly target: DiagnosticTarget;
-  readonly evidence?: DiagnosticEvidence;
+  readonly evidence?: Diagnostic['evidence'];
 }): Diagnostic {
   const spec = getDiagnosticSpec(input.code);
   if (spec === undefined) {

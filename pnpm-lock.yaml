@@ -232,6 +232,9 @@ importers:
 
   packages/git-service:
     dependencies:
+      '@psb/core-schema':
+        specifier: workspace:*
+        version: link:../core-schema
       execa:
         specifier: 10.1.1
         version: 10.1.1
@@ -244,7 +247,11 @@ importers:
         specifier: 0.35.5
         version: 0.35.5(@types/node@24.11.2)
 
-  packages/project-io: {}
+  packages/project-io:
+    dependencies:
+      '@psb/core-schema':
+        specifier: workspace:*
+        version: link:../core-schema
 
   packages/site-runtime: {}
 
@@ -256,7 +263,11 @@ importers:
 
   packages/ui-tokens: {}
 
-  packages/validation: {}
+  packages/validation:
+    dependencies:
+      '@psb/core-schema':
+        specifier: workspace:*
+        version: link:../core-schema
 
 packages:
 

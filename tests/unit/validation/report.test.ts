@@ -35,7 +35,8 @@ describe('诊断构造与查表', () => {
       target: addressTarget,
       evidence: {
         path: 'project.json',
-        range: { startLine: 3, startColumn: 5, endLine: 3, endColumn: 12 },
+        // evidence.range 的唯一形状是 core-schema 的 [start, end]（packages.md §5.1）
+        range: [3, 12],
       },
     });
     expect(adopted.severity).toBe('error');
