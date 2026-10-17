@@ -1,0 +1,26 @@
+{
+  "changelog": "@changesets/cli/changelog",
+  "commit": false,
+  "fixed": [
+    [
+      "@psb/core-schema",
+      "@psb/project-io",
+      "@psb/media",
+      "@psb/git-service",
+      "@psb/validation",
+      "@psb/compose",
+      "@psb/site-runtime",
+      "@psb/templates",
+      "@psb/ui-tokens",
+      "@psb/ui-kit",
+      "@psb/checks",
+      "@psb/skill-cli",
+      "@psb/i18n"
+    ]
+  ],
+  "linked": [],
+  "access": "restricted",
+  "baseBranch": "main",
+  "updateInternalDependencies": "patch",
+  "ignore": []
+}
