@@ -4,11 +4,37 @@
  * 每个导出指向契约条款、无默认导出。
  */
 
-// 类型：z.infer 推出的实体形状（docs/specs/data-model.md §3–§6）
+// 类型：基础（docs/specs/data-model.md §3）
 export type { Localized } from './primitives.js';
+// 类型：Asset 及其 EXIF / 参数项（docs/specs/data-model.md §4）
+export type { Asset, ExifSummary, ParamItem } from './asset.js';
+// 类型：作品两种形态与自定义栏（docs/specs/data-model.md §5）
+export type { CustomField, SeriesWork, SingleWork, Work } from './work.js';
+// 类型：合集（docs/specs/data-model.md §6.1）
+export type { Collection } from './collection.js';
+// 类型：页面、模块、目录项与展列取材（docs/specs/data-model.md §6.2–§6.3）
+export type { CatalogEntry, GallerySource, Module, Page, PageKind } from './page.js';
+// 类型：project.json 根与站点 / 导航 / 设置（docs/specs/data-model.md §6.4）
+export type { NavigationItem, Project, Settings, Site } from './project.js';
 
 // 函数：纯计算，无 I/O（docs/specs/data-model.md §3、docs/architecture/packages.md §5.1）
 export { graphemeCount, zDisplayText, zLocalized } from './primitives.js';
 
-// 常量：基础类型的 zod schema（docs/specs/data-model.md §3）
+// 常量：基础类型（docs/specs/data-model.md §3）
 export { zId, zLocale, zSha256 } from './primitives.js';
+// 常量：Asset 及其子形状（docs/specs/data-model.md §4）
+export { AssetSchema, ExifSummarySchema, ParamItemSchema } from './asset.js';
+// 常量：作品（docs/specs/data-model.md §5）
+export { CustomFieldSchema, SeriesWorkSchema, SingleWorkSchema, WorkSchema } from './work.js';
+// 常量：合集（docs/specs/data-model.md §6.1）
+export { CollectionSchema } from './collection.js';
+// 常量：页面与模块（docs/specs/data-model.md §6.2–§6.3）
+export {
+  CatalogEntrySchema,
+  GallerySourceSchema,
+  ModuleSchema,
+  PageKindSchema,
+  PageSchema,
+} from './page.js';
+// 常量：project.json（docs/specs/data-model.md §6.4）
+export { NavigationItemSchema, ProjectSchema, SettingsSchema, SiteSchema } from './project.js';

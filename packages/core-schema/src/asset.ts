@@ -1,0 +1,47 @@
+/**
+ * Asset（照片）：docs/specs/data-model.md §4。
+ * 只声明形状；判重、读文件与派生图都不在这里（media / project-io 负责）。
+ */
+import { z } from 'zod';
+import { zId, zLocalized, zSha256 } from './primitives.js';
+
+/** EXIF 摘要；readOk=false 时界面必须显示「未知」而不是空白（M08-R05）。 */
+export const ExifSummarySchema = z.object({
+  capturedAt: z.iso.datetime().nullable(),
+  camera: z.string().nullable(),
+  lens: z.string().nullable(),
+  focalLength: z.string().nullable(),
+  aperture: z.string().nullable(),
+  shutter: z.string().nullable(),
+  iso: z.number().int().nullable(),
+  location: z.object({ lat: z.number(), lon: z.number() }).nullable(),
+  readOk: z.boolean(),
+});
+export type ExifSummary = z.infer<typeof ExifSummarySchema>;
+
+/** 可读参数条目：可改 / 可删 / 可补，区分读出来的与用户填的（M08-R05）。 */
+export const ParamItemSchema = z.object({
+  key: z.string(),
+  label: z.string(),
+  value: z.string(),
+  source: z.enum(['exif', 'manual']),
+});
+export type ParamItem = z.infer<typeof ParamItemSchema>;
+
+/** 照片资产；判重只认 sha256，不认文件名或导入批次（M02-R05、CHG-021）。 */
+export const AssetSchema = z.object({
+  id: zId,
+  sha256: zSha256,
+  bytes: z.number().int().positive(),
+  mime: z.enum(['image/jpeg', 'image/png', 'image/webp', 'image/tiff', 'image/heic']),
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+  originalPath: z.string(),
+  importedAt: z.iso.datetime(),
+  /** 显示字符 ≤20 是校验器规则 I-03；这里只做契约字段表里的 200 字符上限。 */
+  title: z.string().max(200),
+  text: zLocalized(z.string()),
+  exif: ExifSummarySchema.nullable(),
+  params: z.array(ParamItemSchema),
+});
+export type Asset = z.infer<typeof AssetSchema>;
