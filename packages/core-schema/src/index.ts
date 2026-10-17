@@ -25,14 +25,27 @@ export type {
   SchemaDiagnosticCode,
   Severity,
 } from './schema-diagnostics.js';
+// 类型：跨包统一诊断与 46 条 code 表（docs/specs/diagnostics.md §6、§8.1）
+export type {
+  Diagnostic,
+  DiagnosticCategory,
+  DiagnosticCode,
+  DiagnosticCodeSpec,
+} from './diagnostics.js';
 
 // 函数：纯计算，无 I/O（docs/specs/data-model.md §3、docs/architecture/packages.md §5.1）
 export { graphemeCount, zDisplayText, zLocalized } from './primitives.js';
 // 函数：zod 错误 → 结构诊断（docs/specs/diagnostics.md §7、docs/ARCHITECTURE.md §6）
 export { toSchemaDiagnostics } from './schema-diagnostics.js';
+// 函数：地址格式判定，不含占用/唯一性（docs/architecture/packages.md §5.1、docs/adr/0010 §2）
+export { checkAddressFormat } from './address-reserved.js';
 
 // 常量：基础类型（docs/specs/data-model.md §3）
 export { zId, zLocale, zSha256 } from './primitives.js';
+// 常量：46 条诊断 code（docs/specs/diagnostics.md §6、§8.1）
+export { DIAGNOSTIC_CODES } from './diagnostics.js';
+// 常量：地址保留字与长度上限（docs/adr/0010 §2、docs/architecture/packages.md §5.1）
+export { ADDRESS_MAX_LENGTH, RESERVED_ADDRESSES } from './address-reserved.js';
 // 常量：Asset 及其子形状（docs/specs/data-model.md §4）
 export { AssetSchema, ExifSummarySchema, ParamItemSchema } from './asset.js';
 // 常量：作品（docs/specs/data-model.md §5）

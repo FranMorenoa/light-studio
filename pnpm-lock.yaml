@@ -216,7 +216,11 @@ importers:
 
   apps/studio: {}
 
-  packages/checks: {}
+  packages/checks:
+    dependencies:
+      '@psb/core-schema':
+        specifier: workspace:*
+        version: link:../core-schema
 
   packages/compose: {}
 

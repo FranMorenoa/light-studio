@@ -11,403 +11,38 @@
  *    code 表是 docs/specs/diagnostics.md §6 的镜像，tests/unit/checks/codes.test.ts 会逐条比对。
  */
 
-export type Severity = 'error' | 'warning' | 'info';
+import type {
+  Diagnostic,
+  DiagnosticCategory,
+  DiagnosticCode,
+  DiagnosticCodeSpec,
+  DiagnosticParamValue,
+  DiagnosticTarget,
+  DiagnosticTargetKind,
+} from '@psb/core-schema';
+import { DIAGNOSTIC_CODES } from '@psb/core-schema';
 
-export type TargetKind =
-  | 'project'
-  | 'asset'
-  | 'work'
-  | 'collection'
-  | 'page'
-  | 'module'
-  | 'address'
-  | 'artifact'
-  | 'repo'
-  | 'check';
-
-export type DiagnosticCategory = 'save' | 'relation' | 'source' | 'publish';
+// 跨包形状的唯一来源是 core-schema（D-052）；这里只 re-export 保持 checks 公开面不变。
+export type {
+  Diagnostic,
+  DiagnosticCategory,
+  DiagnosticCode,
+  DiagnosticCodeSpec,
+  DiagnosticTarget,
+  Severity,
+} from '@psb/core-schema';
+export { DIAGNOSTIC_CODES };
 
 /** 检查时机表（checks.md §7）：保存 / 关系 / 源码 / 发布。 */
 export type CheckStage = DiagnosticCategory;
 
-export type ParamValue = string | number | boolean | readonly string[];
+/** 诊断目标种类；形状与取值由 core-schema 的 DiagnosticTarget 定义。 */
+export type TargetKind = DiagnosticTargetKind;
+
+/** 允许进 params 的机器值（diagnostics.md §4.2、§5）。 */
+export type ParamValue = DiagnosticParamValue;
 
 export type DiagnosticParams = Readonly<Record<string, ParamValue>>;
-
-export interface DiagnosticTarget {
-  readonly kind: TargetKind;
-  readonly id: string;
-}
-
-export interface DiagnosticEvidenceRange {
-  readonly start: number;
-  readonly end: number;
-}
-
-export interface DiagnosticEvidence {
-  readonly path: string;
-  readonly range?: DiagnosticEvidenceRange;
-}
-
-interface CodeEntry {
-  readonly code: string;
-  readonly severity: Severity;
-  readonly category: DiagnosticCategory;
-  readonly params: readonly string[];
-  readonly targets: readonly TargetKind[];
-}
-
-/**
- * 46 条 code 的唯一镜像（diagnostics.md §6.1～§6.10）。
- * 顺序与文档一致；新增 code 必须先改冻结文档并开 ADR，不允许在代码里补一条。
- */
-const CODE_TABLE = [
-  // §6.1 地址
-  {
-    code: 'address.invalid_chars',
-    severity: 'error',
-    category: 'save',
-    params: ['locale', 'entityId', 'slug', 'char'],
-    targets: ['address'],
-  },
-  {
-    code: 'address.too_long',
-    severity: 'error',
-    category: 'save',
-    params: ['slug', 'length', 'max'],
-    targets: ['address'],
-  },
-  {
-    code: 'address.duplicate',
-    severity: 'error',
-    category: 'save',
-    params: ['locale', 'slug', 'count', 'ids'],
-    targets: ['address'],
-  },
-  {
-    code: 'address.reserved_word',
-    severity: 'error',
-    category: 'save',
-    params: ['slug', 'reserved'],
-    targets: ['address'],
-  },
-  {
-    code: 'address.parent_prefix_mismatch',
-    severity: 'error',
-    category: 'save',
-    params: ['locale', 'pageId', 'slug', 'parentSlug'],
-    targets: ['page'],
-  },
-  // §6.2 媒体
-  {
-    code: 'media.missing_original',
-    severity: 'error',
-    category: 'relation',
-    params: ['assetId', 'path', 'reason'],
-    targets: ['asset'],
-  },
-  {
-    code: 'media.sha256_mismatch',
-    severity: 'error',
-    category: 'relation',
-    params: ['assetId', 'expected', 'actual'],
-    targets: ['asset'],
-  },
-  {
-    code: 'media.duplicate_suspected',
-    severity: 'info',
-    category: 'save',
-    params: ['assetId', 'candidateId', 'width', 'height'],
-    targets: ['asset'],
-  },
-  {
-    code: 'media.delete_blocked_by_reference',
-    severity: 'error',
-    category: 'relation',
-    params: ['assetId', 'count', 'ids'],
-    targets: ['asset'],
-  },
-  // §6.3 作品
-  {
-    code: 'work.title_too_long',
-    severity: 'error',
-    category: 'save',
-    params: ['entityKind', 'entityId', 'length', 'max'],
-    targets: ['work', 'asset', 'collection', 'page'],
-  },
-  {
-    code: 'work.single_asset_conflict',
-    severity: 'error',
-    category: 'save',
-    params: ['assetId', 'count', 'workIds'],
-    targets: ['asset'],
-  },
-  {
-    code: 'work.series_single_member',
-    severity: 'warning',
-    category: 'relation',
-    params: ['workId', 'memberCount'],
-    targets: ['work'],
-  },
-  {
-    code: 'work.cover_not_in_members',
-    severity: 'error',
-    category: 'save',
-    params: ['workId', 'coverAssetId'],
-    targets: ['work'],
-  },
-  {
-    code: 'work.missing_asset',
-    severity: 'error',
-    category: 'relation',
-    params: ['workId', 'assetId', 'field'],
-    targets: ['work'],
-  },
-  // §6.4 作品集
-  {
-    code: 'collection.delete_blocked_by_page',
-    severity: 'error',
-    category: 'relation',
-    params: ['collectionId', 'count', 'ids'],
-    targets: ['collection'],
-  },
-  {
-    code: 'collection.has_children',
-    severity: 'error',
-    category: 'relation',
-    params: ['collectionId', 'count', 'ids'],
-    targets: ['collection'],
-  },
-  // §6.5 页面
-  {
-    code: 'page.detail_preset_multiple',
-    severity: 'error',
-    category: 'save',
-    params: ['count', 'ids'],
-    targets: ['page'],
-  },
-  {
-    code: 'page.module_follow_missing',
-    severity: 'error',
-    category: 'relation',
-    params: ['pageId', 'moduleIndex', 'collectionId'],
-    targets: ['module'],
-  },
-  {
-    code: 'page.catalog_target_missing',
-    severity: 'warning',
-    category: 'publish',
-    params: ['pageId', 'moduleIndex', 'entryIndex', 'entryTitle'],
-    targets: ['module'],
-  },
-  {
-    code: 'page.nav_missing_page',
-    severity: 'error',
-    category: 'save',
-    params: ['navIndex', 'pageId'],
-    targets: ['project'],
-  },
-  {
-    code: 'page.nav_missing_translation',
-    severity: 'warning',
-    category: 'relation',
-    params: ['navIndex', 'locale', 'pageId'],
-    targets: ['project'],
-  },
-  // §6.6 项目
-  {
-    code: 'project.schema_too_new',
-    severity: 'error',
-    category: 'save',
-    params: ['found', 'supported'],
-    targets: ['project'],
-  },
-  {
-    code: 'project.locale_not_declared',
-    severity: 'warning',
-    category: 'save',
-    params: ['locale', 'declared', 'path'],
-    targets: ['project'],
-  },
-  {
-    code: 'project.preset_missing',
-    severity: 'error',
-    category: 'source',
-    params: ['preset', 'path'],
-    targets: ['project'],
-  },
-  // §6.7 构建
-  {
-    code: 'build.stale',
-    severity: 'warning',
-    category: 'publish',
-    params: ['scopes', 'manifestPath'],
-    targets: ['artifact'],
-  },
-  {
-    code: 'build.asset_hash_mismatch',
-    severity: 'error',
-    category: 'publish',
-    params: ['path', 'expected', 'actual'],
-    targets: ['artifact'],
-  },
-  {
-    code: 'build.link_policy_mixed',
-    severity: 'error',
-    category: 'publish',
-    params: ['path', 'count', 'kind'],
-    targets: ['artifact'],
-  },
-  {
-    code: 'build.withdrawn_in_sitemap',
-    severity: 'error',
-    category: 'publish',
-    params: ['pageId', 'slug', 'reason'],
-    targets: ['artifact'],
-  },
-  // §6.8 Git
-  {
-    code: 'git.lock_conflict',
-    severity: 'error',
-    category: 'save',
-    params: ['lockPath', 'pid', 'holder'],
-    targets: ['repo'],
-  },
-  // §6.9 检查执行
-  {
-    code: 'check.result_stale',
-    severity: 'warning',
-    category: 'relation',
-    params: ['checkId', 'ruleId', 'scopes'],
-    targets: ['check'],
-  },
-  {
-    code: 'check.rule_crashed',
-    severity: 'error',
-    category: 'relation',
-    params: ['ruleId', 'stage', 'errorKind'],
-    targets: ['check'],
-  },
-  // §6.10 模板
-  {
-    code: 'template.missing_manifest',
-    severity: 'error',
-    category: 'source',
-    params: ['templateId', 'path'],
-    targets: ['artifact'],
-  },
-  {
-    code: 'template.invalid_json',
-    severity: 'error',
-    category: 'source',
-    params: ['path', 'line', 'reason'],
-    targets: ['artifact'],
-  },
-  {
-    code: 'template.duplicate_id',
-    severity: 'error',
-    category: 'source',
-    params: ['templateId', 'directoryName'],
-    targets: ['artifact'],
-  },
-  {
-    code: 'template.contract_mismatch',
-    severity: 'error',
-    category: 'source',
-    params: ['templateId', 'found', 'supported'],
-    targets: ['artifact'],
-  },
-  {
-    code: 'template.slot_unknown',
-    severity: 'error',
-    category: 'source',
-    params: ['templateId', 'slot', 'location'],
-    targets: ['artifact'],
-  },
-  {
-    code: 'template.module_not_accepted',
-    severity: 'error',
-    category: 'source',
-    params: ['templateId', 'slot', 'moduleType', 'pageId'],
-    targets: ['page', 'artifact'],
-  },
-  {
-    code: 'template.missing_layout',
-    severity: 'error',
-    category: 'source',
-    params: ['templateId', 'pageKind'],
-    targets: ['artifact'],
-  },
-  {
-    code: 'template.token_unknown',
-    severity: 'error',
-    category: 'source',
-    params: ['templateId', 'token'],
-    targets: ['artifact'],
-  },
-  {
-    code: 'template.style_missing',
-    severity: 'error',
-    category: 'source',
-    params: ['templateId', 'path'],
-    targets: ['artifact'],
-  },
-  {
-    code: 'template.important_override',
-    severity: 'warning',
-    category: 'source',
-    params: ['templateId', 'selector', 'property'],
-    targets: ['artifact'],
-  },
-  {
-    code: 'template.style_budget',
-    severity: 'warning',
-    category: 'source',
-    params: ['templateId', 'bytes', 'budget'],
-    targets: ['artifact'],
-  },
-  {
-    code: 'template.color_literal',
-    severity: 'warning',
-    category: 'source',
-    params: ['templateId', 'path', 'line', 'literal'],
-    targets: ['artifact'],
-  },
-  {
-    code: 'template.breakpoint_unknown',
-    severity: 'error',
-    category: 'source',
-    params: ['templateId', 'path', 'breakpoint'],
-    targets: ['artifact'],
-  },
-  {
-    code: 'template.renderer_timeout',
-    severity: 'error',
-    category: 'source',
-    params: ['templateId', 'ms', 'scope'],
-    targets: ['artifact'],
-  },
-  {
-    code: 'template.renderer_escape',
-    severity: 'error',
-    category: 'source',
-    params: ['templateId', 'capability'],
-    targets: ['artifact'],
-  },
-] as const satisfies readonly CodeEntry[];
-
-export type DiagnosticCode = (typeof CODE_TABLE)[number]['code'];
-
-export interface DiagnosticCodeSpec {
-  readonly code: DiagnosticCode;
-  readonly severity: Severity;
-  readonly category: DiagnosticCategory;
-  readonly params: readonly string[];
-  readonly targets: readonly TargetKind[];
-}
-
-/** 46 条 code 的只读清单，供 validation / tests 查表。 */
-export const DIAGNOSTIC_CODES: readonly DiagnosticCodeSpec[] = CODE_TABLE;
 
 const SPEC_BY_CODE: ReadonlyMap<string, DiagnosticCodeSpec> = new Map(
   DIAGNOSTIC_CODES.map((spec): [string, DiagnosticCodeSpec] => [spec.code, spec]),
@@ -608,14 +243,6 @@ export interface DiagnosticParamsMap {
     readonly scope: string;
   };
   'template.renderer_escape': { readonly templateId: string; readonly capability: string };
-}
-
-export interface Diagnostic {
-  readonly code: DiagnosticCode;
-  readonly severity: Severity;
-  readonly params: DiagnosticParams;
-  readonly target: DiagnosticTarget;
-  readonly evidence?: DiagnosticEvidence;
 }
 
 /**
