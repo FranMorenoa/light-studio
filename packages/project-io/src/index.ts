@@ -76,6 +76,16 @@ export {
   writeProject,
 } from './project-file.js';
 
+// —— 项目锁（project-layout.md §7、skill-commands.md §4、ADR-0003 / D-039）——
+export {
+  describeLock,
+  isPidAlive,
+  lockConflictDiagnostic,
+  readLockInfo,
+  resolveWritePermission,
+  withProjectLock,
+} from './lock.js';
+
 // —— 路径构造（project-layout.md §9：一律 path.join）——
 export {
   ASSETS_DIR_NAME,
