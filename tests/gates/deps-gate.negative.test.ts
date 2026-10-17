@@ -150,4 +150,55 @@ describe('pnpm deps:check 的负例自测', () => {
     expect(result.code, result.output).not.toBe(0);
     expect(result.output).toContain('F3-ui-must-not-import-business');
   });
+
+  it('下层 media 用值导入引用上层 project-io 时，F5 必须失败', async () => {
+    // L1 media 的允许集合只有 L0（core-schema、ui-tokens），L2 project-io 不在里面；
+    // 这里故意用值导入（不是 import type），证明 F5 连普通边都拦。
+    const { dir } = await makeFixture({
+      'packages/media/src/index.ts':
+        "import '../../../packages/project-io/src/index.js';\n\nexport const ok = true;\n",
+      'packages/project-io/src/index.ts': 'export const readBytes = 1;\n',
+    });
+
+    const result = await runDepcruise(dir);
+    expect(result.code, result.output).not.toBe(0);
+    expect(result.output).toContain('F5-media-must-not-import-upward');
+  });
+
+  it('下层 site-runtime 用 import type 引用上层 validation 时，F5 也必须失败', async () => {
+    // F5 明文要求「import type 也算边」：L7 site-runtime 的允许集合里没有 L5 validation，
+    // 即便这条边只是类型，也必须拦下来，否则编译期能引用、运行期靠注入就能绕过分层。
+    const { dir } = await makeFixture({
+      'packages/site-runtime/src/index.ts':
+        "import type { Validation } from '../../../packages/validation/src/index.js';\n\nexport const ok = true;\n",
+      'packages/validation/src/index.ts':
+        'export interface Validation {\n  readonly ok: boolean;\n}\n',
+    });
+
+    const result = await runDepcruise(dir);
+    expect(result.code, result.output).not.toBe(0);
+    expect(result.output).toContain('F5-site-runtime-must-not-import-upward');
+  });
+
+  it('compose 用 import type + as unknown as 引用未声明的 project-io 时，F8 必须失败', async () => {
+    // L6 compose → L2 project-io 是**允许**边（F5 不该报），但 compose 的 package.json 只声明了
+    // @psb/core-schema，所以这条 type-only 边就是「声明无依赖、运行时靠注入」的假边界，归 F8 管。
+    const { dir } = await makeFixture({
+      'packages/compose/package.json': `${JSON.stringify({
+        name: '@psb/compose',
+        private: true,
+        dependencies: { '@psb/core-schema': 'workspace:*' },
+      })}\n`,
+      'packages/compose/src/index.ts':
+        "import type { Validation } from '../../../packages/project-io/src/index.js';\n\nexport const fake = (input: unknown) => input as unknown as Validation;\n",
+      'packages/project-io/src/index.ts':
+        'export interface Validation {\n  readonly ok: boolean;\n}\n',
+    });
+
+    const result = await runDepcruise(dir);
+    expect(result.code, result.output).not.toBe(0);
+    expect(result.output).toContain('F8-compose-must-not-type-only-import-undeclared');
+    // F5 是 L6→L2 允许边，唯一命中者必须是 F8（否则这条断言证明不了 F8 真的在干活）。
+    expect(result.output).not.toContain('F5-compose-must-not-import-upward');
+  });
 });
