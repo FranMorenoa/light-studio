@@ -871,6 +871,16 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **与既有决策的关系**：把 D-028 的十项锁版从「一条决策」扩成「一份可执行规范」，未改任何既有版本值；新增的只是 `@changesets/cli@3.0.3`、`@types/react(-dom)@19.3.0`、`@tanstack/react-virtual@3.14.21`、`react-hook-form@7.90.0`、`zustand@5.0.15`、`yaml@2.9.1`、`sharp@0.35.5`、`execa@10.1.1` 这几条清单项。
 - **遗留**：配置文件（`package.json` / `pnpm-workspace.yaml` / `.npmrc` / `.node-version` / `.gitattributes` / `.editorconfig` / `tsconfig.base.json` / `eslint.config.mjs` / `prettier.config.mjs` / `ci.yml`）随阶段 0 建仓生成；G-12 性能预算仍在阶段 0 末。
 
+### Round 15（2026-10-18，阶段 0 仓骨架落地）
+
+- **任务**：用户拍板「现在建仓，本轮只做基座」，范围 A1–A8 必做、B9/B10 建议同批、C 明确不做（zod schema、project-io、media、git-service、templates、UI、Electron、G-12、部署、发 npm、第二套组件库）。
+- **产出（在 `feat/stage-0-baseline` 上按步切分提交）**：仓级五件（`.gitattributes` / `.editorconfig` / `.gitignore` / `.npmrc` / `.node-version`）· 根 `package.json`（`engines.node >=24.11.0 <25`、`packageManager pnpm@12.14.0`、7 个脚本）与 `tsconfig.base.json`（10 项必选开关，`noEmit` 放基座防误写盘）· 15 个工作区空壳（13 包 + `apps/studio` + `apps/site-runtime`，每包三样：exports 白名单 / tsconfig / `export {}` + TODO 指向 packages.md 小节）· `eslint.config.mjs`（flat + `projectService` 类型感知，react 两插件只对 studio）· `prettier.config.mjs` · `packages/.dependency-cruiser.js`（13 条禁止规则，违规信息带 F 编号）· `tests/contracts/boundaries.test.ts`（exports / files / sideEffects / 包名 / process 白名单）· 两个门禁负例自测 · `scripts/check-agent-docs.mjs`（§8.4 第 1/2/5/7/8 条）· 单 `.github/workflows/ci.yml`（`scope` 先算变更集，`docs` 只跑文档门禁，`check` 在 ubuntu + windows 各跑一遍）· `.changeset/config.json`（13 包同组 `fixed`）+ 首个 changeset。
+- **验收结果**：`pnpm install --frozen-lockfile` 通过（16 个 workspace 项目）· `pnpm check` 全绿（typecheck + lint + deps:check + format:check + 32 个测试）· `pnpm docs:check` 五条全绿 · 三条反例均在门禁上当场失败后复原（exports 改 `"./*"` → 契约测试 3 例红；core-schema 写 `import '@psb/checks'` → F4 + 未声明依赖两条红；AGENTS.md 写不存在路径 → 规则 2 红）。细节见 `docs/records/2026-10-18-stage-0.md`。
+- **与冻结件的四处偏差（不改冻结件，记账在此）**：① npm scope 用用户拍板的 `@psb/`，而 `docs/architecture/packages.md` §4 的示例写的是 `@psb-placeholder/`——两者都是「非正式产品名」的占位作用域，语义一致，正式化时再走 ADR；② 两个 app 与 `packages/site-runtime` 撞名，app 的包名用 `@psb/site-runtime-app`；③ devDependencies 只装 12 个，**未装** `@playwright/test` / `husky` / `lint-staged`（toolchain §4 是依赖白名单，不是必装清单；阶段 0 没有 e2e 与 git 钩子，装了会腐烂）；④ `docs/dev/toolchain.md` §14 是 `frozen`，本轮没有就地打勾，验收结论只写进 records。
+- **踩到的三个坑**：① dependency-cruiser 18 的 `forbidden` 里 `couldNotResolve` 不能和 `dependencyTypes` 同组（会报一长串 `oneOf` 必填错误），且 `workspace` 不是合法 `dependencyTypes` 值；② 文档门禁第一版先剥掉行内代码再去反引号里找路径，**规则 2 因此一次都没真正校验**，是它的负例测试当场抓出来的；③ PowerShell 双引号里给 `git commit -m` 转义引号会被截断成 pathspec 错误，提交正文一律改用单引号。
+- **教训**：负例测试的价值在本轮兑现了——它抓到的不是「门禁会不会失败」，而是「门禁根本没在检查」。凡是写「校验」的脚本，配一条反例再交付，顺序不能反。
+- **遗留**：G-12 性能预算；`.github/CODEOWNERS` 与 `.github/ISSUE_TEMPLATE/config.yml` 的 `@OWNER` / `OWNER/REPO` 占位（缺真实 GitHub 账号与仓库地址）；`feat/stage-0-baseline` 尚未合入 `main`（D-042 要求走 PR）；F5 分层矩阵与 F8 类型造假两条门禁等阶段 1 有真实依赖边再补。
+
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。
 
@@ -878,7 +888,7 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 
 ### 14.1 清单
 
-> **状态（2026-10-18）**：12 项中 **11 项已就绪**——10 项 `status: frozen` 的契约：G-01 / G-02 / G-08、G-03（46 code）/ G-04（12 规则）/ G-05（模板契约）、G-06（命令面）/ G-07（13 包）/ G-09（测试策略）、G-10（工具链，Round 14）；外加 G-11（治理，Round 13，`living` 但内容定稿）。三份后补的规格共 24 条待确认（S-Q 7 / P-Q 7 / TS-Q 10）已全部裁决并入正文，分别由 ADR-0003 / ADR-0004 / ADR-0005 与各文件「已关闭的待决项」一节承载。索引与依赖图见 `docs/specs/README.md`。G-10 的配置文件随阶段 0 建仓生成，G-12 性能预算留到阶段 0 末；二者都不挡阶段 0 开工。
+> **状态（2026-10-18）**：12 项中 **11 项已就绪**——10 项 `status: frozen` 的契约：G-01 / G-02 / G-08、G-03（46 code）/ G-04（12 规则）/ G-05（模板契约）、G-06（命令面）/ G-07（13 包）/ G-09（测试策略）、G-10（工具链，Round 14）；外加 G-11（治理，Round 13，`living` 但内容定稿）。三份后补的规格共 24 条待确认（S-Q 7 / P-Q 7 / TS-Q 10）已全部裁决并入正文，分别由 ADR-0003 / ADR-0004 / ADR-0005 与各文件「已关闭的待决项」一节承载。索引与依赖图见 `docs/specs/README.md`。G-10 的配置文件随阶段 0 建仓生成（Round 15 已生成并验证：`pnpm check` / `pnpm docs:check` 全绿），G-12 性能预算留到阶段 0 末；二者都不挡阶段 0 开工。
 
 | # | 准备项 | 产出物（写在哪） | 不先做的后果 | 批次 |
 | --- | --- | --- | --- | --- |

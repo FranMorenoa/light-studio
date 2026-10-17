@@ -27,18 +27,19 @@ sources:
 
 ## 2. 现在在哪（2026-10-18）
 
-**阶段：准备物阶段（阶段 0 之前）。本目录还不是代码仓，没有 `.git`，没有 `package.json`。**
+**阶段：阶段 0（仓骨架）已完成，阶段 1（内核最小闭环）未开始。仓库已 `git init` 并接上 pnpm workspace，13 个内核包与 2 个宿主都是能通过 `pnpm check` 的空壳（过程记录见 `docs/records/2026-10-18-stage-0.md`）。**
 
 | 维度 | 状态 |
 | --- | --- |
 | 决策 | D-001～D-042 已拍板；P-01～P-11 全部收口；ADR-0001～ADR-0006 已记录 |
 | 硬约束 | C-01～C-14 |
-| 准备物 | G-01 / G-02 / G-08 / G-03 / G-04 / G-05 / G-06 / G-07 / G-09 / G-10 / G-11 → **十一项已就绪**（10 项 `status: frozen` 的契约 + G-11 治理文件已定稿、属 `living`；24 条待确认全部裁决，2026-10-18） |
+| 准备物 | G-01 / G-02 / G-08 / G-03 / G-04 / G-05 / G-06 / G-07 / G-09 / G-10 / G-11 → **十一项已就绪**（10 项 `status: frozen` 的契约 + G-11 治理文件已定稿、属 `living`；24 条待确认全部裁决，2026-10-18）；G-10 的落地配置文件已在阶段 0 生成并验证 |
 | 待拍板 | **无**。G-06 / G-07 / G-09 的 24 条待确认（S-Q 7 / P-Q 7 / TS-Q 10）已全部裁决并入正文并转 frozen；G-11 的七处文档口径冲突已同批改正 |
-| 未开始 | G-10 的**落地文件**（`package.json` / `pnpm-workspace.yaml` / `.npmrc` / `tsconfig.base.json` / `eslint.config.mjs` 等，随建仓生成；规范本身已冻结在 `docs/dev/toolchain.md`）、G-12 性能预算（阶段 0 末），二者都不挡阶段 0 |
+| 未开始 | G-12 性能预算（阶段 0 末）；`.github/CODEOWNERS` 与 `.github/ISSUE_TEMPLATE/config.yml` 里的 `@OWNER` / `OWNER/REPO` 仍是占位，要等真实 GitHub 账号与仓库地址才换 |
 | 入口 | 根 `AGENTS.md`（80 行，唯一权威）+ `CLAUDE.md` / `.cursor/rules/entry.mdc` / `.github/copilot-instructions.md` 三个转发式薄适配 → **已建**（2026-10-18）；外部权威资料（PRD / MODULES / TRACEABILITY / 原型）路径已写进 `AGENTS.md` §5 并逐条验证存在 |
 | 治理 | `CONTRIBUTING.md` / `GOVERNANCE.md` / `CODE_OF_CONDUCT.md` / `SECURITY.md` / `LICENSE`（AGPL-3.0）/ `CODEOWNERS` / PR + ISSUE 模板 / `docs/contributing/` 三篇 / `docs/dev/release.md` → **已建**（2026-10-18，Round 13） |
 | 原型 | `E:\project\code\lnsylight-planning\prototypes\photography-site-builder`（v06 已冻结，是视觉与交互参考，不是产品代码） |
+| 本轮落地 | 阶段 0 的整套基座：15 个工作区空壳、根配置、eslint 10 + prettier 3、包边界门禁、文档门禁（五条规则）、单个 `ci.yml`、changesets → `pnpm check` 32 个测试全绿，两条门禁各有负例自测（细节见 `docs/records/2026-10-18-stage-0.md`） |
 
 ## 3. 已经有什么（文档地图）
 
@@ -80,13 +81,15 @@ sources:
 
 ### 4.2 阶段 0：仓骨架（现在就可以做，十项准备物已够用）
 
-- [ ] 建仓 `E:\project\code\photography-site-builder`，`pnpm` workspace，13 个空壳包（清单见 `docs/architecture/packages.md` §1）
-- [ ] 根配置：`package.json`（engines / packageManager）、tsconfig、eslint 10 + prettier 3、TS 锁 6.0.x
+- [x] 建仓 `E:\project\code\photography-site-builder`，`pnpm` workspace，13 个空壳包（清单见 `docs/architecture/packages.md` §1）（2026-10-18：另加 `apps/studio` 与 `apps/site-runtime` 两个宿主空壳）
+- [x] 根配置：`package.json`（engines / packageManager）、tsconfig、eslint 10 + prettier 3、TS 锁 6.0.x（2026-10-18）
 - [x] 入口四件：`AGENTS.md`（80 行）+ `CLAUDE.md` / `.cursor/rules/entry.mdc` / `.github/copilot-instructions.md`（**转发不用复制，禁用 symlink**）→ 已完成 2026-10-18
-- [ ] 单 `.github/workflows/ci.yml` + `paths` 分流；`check-agent-docs.mjs` 先实现第 1、2、5、7、8 条
-- [ ] 包边界门禁（dependency-cruiser：`packages/*` 不得 import `apps/*`）
-- [ ] 把 `.github/CODEOWNERS` 与 `.github/ISSUE_TEMPLATE/config.yml` 里的 `@OWNER` / `OWNER/REPO` 占位换成真实账号与仓库地址（不换则讨论区与安全通告链接 404）
-- [ ] `pnpm check` 一条命令跑完
+- [x] 单 `.github/workflows/ci.yml` + `paths` 分流；`check-agent-docs.mjs` 先实现第 1、2、5、7、8 条（2026-10-18：第 3、4、6 条仍是 TODO，脚本运行时会打印出来）
+- [x] 包边界门禁（dependency-cruiser：`packages/*` 不得 import `apps/*`）（2026-10-18：F1/F2/F3/F4/F6/F7/F9 已落，F5 分层矩阵与 F8 留到阶段 1 有真实依赖边时补）
+- [ ] 把 `.github/CODEOWNERS` 与 `.github/ISSUE_TEMPLATE/config.yml` 里的 `@OWNER` / `OWNER/REPO` 占位换成真实账号与仓库地址（不换则讨论区与安全通告链接 404）→ **卡在缺 GitHub 账号与仓库地址，本轮没动**
+- [x] `pnpm check` 一条命令跑完（2026-10-18：typecheck + lint + deps:check + format:check + 32 个测试）
+- [x] 两个门禁各写一个负例自测，能在 CI 里证明「门禁真的会失败」（2026-10-18：`tests/gates/deps-gate.negative.test.ts` 5 例、`tests/gates/docs-gate.negative.test.ts` 7 例）
+- [x] `.changeset/config.json`（13 个包进同一个 `fixed` 组）+ 首个 changeset（2026-10-18）
 
 #### 4.2.1 与阶段 0 并行：P-06 组件库 A/B（已排期）
 
