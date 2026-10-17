@@ -99,7 +99,13 @@ sources:
 - 排期理由：此时只有空壳，切换成本最低；一旦 Studio 铺开，再换库的代价不是两天
 ### 4.3 阶段 1：内核最小闭环
 
-`core-schema` → `project-io` → `media` → `git-service` → `validation` → `compose` → `site-runtime`；`skill-cli` 先只做 `init` / `check` / `build`。
+按 `docs/architecture/packages.md` §3 的层号推进（层号在前，包名在后）：
+
+`L0` `core-schema` → `L0+` `i18n` → `L1` `media` → `L2` `project-io` → `L2` `git-service` → `L4` `checks` → `L5` `validation` → `L6` `compose` → `L7` `site-runtime`；`skill-cli`（`L8`）先只做 `init` / `check` / `build`。
+
+不在主链上、但要卡住位置的三个：`ui-tokens`（`L0`）与任何一步并行都行；`templates`（`L3`）必须在 `compose` 之前插进来；`ui-kit`（`L9`）留到阶段 2 与 Studio 一起。
+
+上一版把 `project-io` 排在 `media` 前面，与 §3 的层号相反，2026-10-18 按契约改正。
 
 验收：能初始化一个空项目、导入一张图、生成一个可打开的静态站。
 
@@ -119,7 +125,7 @@ sources:
 | Skill / agent 接入 | G-06 + G-02 | ✅ 已冻结 |
 | Studio 界面 | G-07 + G-09 + G-05 | ✅ 已冻结 |
 
-**结论**：阶段 0 全部具备，阶段 1 的内核闭环（`core-schema` → `project-io` → `media` → `git-service` → `validation` → `checks` → `compose` → `site-runtime`）也具备——**现在可以建仓**。十一项准备物已冻结，唯一还没写的是 G-12 性能预算（阶段 0 末交），G-10 的配置文件在阶段 0 第一步生成。
+**结论**：阶段 0 全部具备，阶段 1 的内核闭环（见 §4.3 的层号顺序：`core-schema` → `i18n` → `media` → `project-io` → `git-service` → `checks` → `validation` → `compose` → `site-runtime`）也具备——**现在可以建仓**。十一项准备物已冻结，唯一还没写的是 G-12 性能预算（阶段 0 末交），G-10 的配置文件已在阶段 0 第一步生成。
 
 ## 6. 怎么改（保护已冻结的东西）
 
