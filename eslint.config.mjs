@@ -42,7 +42,9 @@ export default [
     files: TS_FILES,
     languageOptions: {
       parserOptions: {
-        projectService: true,
+        // 开发期跨包引用走 @psb/source 条件（D-060）；lint 只认这一份配置，不再用
+        // projectService 自动发现，避免和 pnpm typecheck 解析出两套程序。
+        project: ['./tsconfig.lint.json'],
         tsconfigRootDir: import.meta.dirname,
       },
     },

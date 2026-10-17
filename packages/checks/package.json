@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     ".": {
+      "@psb/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
@@ -12,5 +13,8 @@
   "files": [
     "dist"
   ],
-  "sideEffects": false
+  "sideEffects": false,
+  "dependencies": {
+    "@psb/core-schema": "workspace:*"
+  }
 }

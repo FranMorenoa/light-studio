@@ -5,6 +5,18 @@
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+  // 开发期跨包引用走 `@psb/source` 条件解析到源码，阶段 1 没有构建步骤（D-060）。
+  resolve: {
+    conditions: ['@psb/source', 'node', 'import'],
+  },
+  // 单测在 Node/SSR 侧执行，Vite 8 的 SSR 解析用 ssr.resolve.conditions，需单独配。
+  // 特意不列 'import'：vitest 的 require 互操作会因此把 CJS 依赖解析到 ESM 分支
+  // （sharp 的 exports 先列 import，实测 `require('sharp')` 会拿到命名空间而不是函数）。
+  ssr: {
+    resolve: {
+      conditions: ['@psb/source', 'node'],
+    },
+  },
   test: {
     include: ['tests/**/*.test.ts'],
     exclude: ['node_modules/**', 'tests/.tmp/**', 'tests/e2e/**', '**/dist/**'],
