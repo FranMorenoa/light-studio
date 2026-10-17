@@ -297,6 +297,8 @@ prettier.config.mjs       printWidth 100 / singleQuote / semi
 
 ## 14. 验证清单（阶段 0 建仓后逐条打勾）
 
+> 验收状态（2026-10-18）：第 1–5 条已在 Windows 本机逐条复验通过，第 6 条要等首次 CI 在两台 runner 上跑完；逐条证据见 `docs/records/2026-10-18-stage-0.md` §8。本行按 ADR-0007 / D-043 追加，下方六条正文未改。
+
 1. `pnpm install --frozen-lockfile` 在干净目录通过，`node -v` 与 `.node-version` 一致。
 2. `pnpm check` 在 13 个空壳包上通过（此时测试为空但必须能跑）。
 3. `pnpm deps:check` 对一条故意的违规 import（`packages/core-schema` → `apps/studio`）报错。

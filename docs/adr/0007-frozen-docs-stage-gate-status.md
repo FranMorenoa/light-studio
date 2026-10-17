@@ -49,7 +49,7 @@ sources:
 
 ## 5. 验证
 
-`git diff main -- docs/dev/toolchain.md` 只应出现一行 `+`，且该行以 `> 验收状态（2026-10-18）` 开头；`pnpm docs:check` 与 `pnpm check` 均须仍然全绿。
+`git diff main -- docs/dev/toolchain.md` 只应出现两行 `+`：一行以 `> 验收状态（2026-10-18）` 开头的状态行，加一个把状态行与清单隔开的空行；不应出现任何 `-`。`pnpm docs:check` 与 `pnpm check` 均须仍然全绿。
 
 ## 6. 被否决的方案
 
