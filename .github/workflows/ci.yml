@@ -1,0 +1,108 @@
+name: ci
+
+# 只有一个 workflow（docs/dev/toolchain.md §11）：docs/** 的改动只跑文档门禁，
+# 其它改动跑 pnpm check。GitHub 的 paths: 只在触发层生效，没法按 job 过滤，
+# 所以用 scope job 算一次变更集再决定后续 job 跑不跑。
+
+on:
+  push:
+    branches: [main, 'feat/**', 'fix/**', 'docs/**', 'refactor/**', 'test/**', 'chore/**']
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  scope:
+    name: 变更分类
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - id: filter
+        name: 计算变更集
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            base="$PR_BASE"
+          else
+            base="$PUSH_BEFORE"
+          fi
+
+          if [ -n "$base" ] && git cat-file -e "${base}^{commit}" 2>/dev/null; then
+            mapfile -t changed < <(git diff --name-only "$base"...HEAD)
+          else
+            # 新分支第一次 push 时 before 是空树，退回全量文件列表（宁可多跑）。
+            mapfile -t changed < <(git ls-files)
+          fi
+
+          code=false
+          for file in "${changed[@]}"; do
+            case "$file" in
+              docs/*) ;;
+              *) code=true ;;
+            esac
+          done
+
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          printf '变更 %d 个文件，需要跑 pnpm check：%s\n' "${#changed[@]}" "$code"
+
+  docs:
+    name: 文档门禁
+    needs: scope
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      # 文档门禁是纯 Node 脚本，不装依赖也能跑；装了反而慢。
+      - name: pnpm docs:check
+        run: pnpm docs:check
+
+  check:
+    name: pnpm check (${{ matrix.os }})
+    needs: scope
+    if: needs.scope.outputs.code == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile
+
+      - name: pnpm check
+        run: pnpm check
