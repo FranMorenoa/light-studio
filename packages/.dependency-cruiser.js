@@ -112,10 +112,14 @@ export default {
     {
       name: 'no-relative-path-out-of-workspace',
       comment:
-        '不许用 ../../../ 跨出本包 src 去碰别的 workspace（跨包一律走包名 + exports 白名单）。',
+        '不许用 ../../../ 跨出本包 src 去碰别的 workspace（跨包一律走包名 + exports 白名单）；同包内相对导入放行。',
       severity: 'error',
-      from: { path: '^(packages|apps)/' },
-      to: { path: '^(packages|apps)/', dependencyTypes: ['local'] },
+      from: { path: '^(packages|apps)/([^/]+)/' },
+      to: {
+        path: '^(packages|apps)/',
+        pathNot: '^$1/$2/',
+        dependencyTypes: ['local'],
+      },
     },
   ],
   options: {

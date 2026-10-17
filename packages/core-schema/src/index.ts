@@ -1,5 +1,51 @@
 /**
- * @psb/core-schema —— 阶段 0 空壳，尚无实现。
- * TODO(阶段 1)：按 docs/architecture/packages.md §5.1「core-schema」实装；13 包清单见 §1 第 1 行。
+ * @psb/core-schema —— L0 契约形状源。
+ * 导出规范见 docs/architecture/packages.md §4：显式点名导出、类型用 `export type`、
+ * 每个导出指向契约条款、无默认导出。
  */
-export {};
+
+// 类型：基础（docs/specs/data-model.md §3）
+export type { Localized } from './primitives.js';
+// 类型：Asset 及其 EXIF / 参数项（docs/specs/data-model.md §4）
+export type { Asset, ExifSummary, ParamItem } from './asset.js';
+// 类型：作品两种形态与自定义栏（docs/specs/data-model.md §5）
+export type { CustomField, SeriesWork, SingleWork, Work } from './work.js';
+// 类型：合集（docs/specs/data-model.md §6.1）
+export type { Collection } from './collection.js';
+// 类型：页面、模块、目录项与展列取材（docs/specs/data-model.md §6.2–§6.3）
+export type { CatalogEntry, GallerySource, Module, Page, PageKind } from './page.js';
+// 类型：project.json 根与站点 / 导航 / 设置（docs/specs/data-model.md §6.4）
+export type { NavigationItem, Project, Settings, Site } from './project.js';
+// 类型：结构诊断（docs/specs/diagnostics.md §5–§7）
+export type {
+  DiagnosticParamValue,
+  DiagnosticTarget,
+  DiagnosticTargetKind,
+  SchemaDiagnostic,
+  SchemaDiagnosticCode,
+  Severity,
+} from './schema-diagnostics.js';
+
+// 函数：纯计算，无 I/O（docs/specs/data-model.md §3、docs/architecture/packages.md §5.1）
+export { graphemeCount, zDisplayText, zLocalized } from './primitives.js';
+// 函数：zod 错误 → 结构诊断（docs/specs/diagnostics.md §7、docs/ARCHITECTURE.md §6）
+export { toSchemaDiagnostics } from './schema-diagnostics.js';
+
+// 常量：基础类型（docs/specs/data-model.md §3）
+export { zId, zLocale, zSha256 } from './primitives.js';
+// 常量：Asset 及其子形状（docs/specs/data-model.md §4）
+export { AssetSchema, ExifSummarySchema, ParamItemSchema } from './asset.js';
+// 常量：作品（docs/specs/data-model.md §5）
+export { CustomFieldSchema, SeriesWorkSchema, SingleWorkSchema, WorkSchema } from './work.js';
+// 常量：合集（docs/specs/data-model.md §6.1）
+export { CollectionSchema } from './collection.js';
+// 常量：页面与模块（docs/specs/data-model.md §6.2–§6.3）
+export {
+  CatalogEntrySchema,
+  GallerySourceSchema,
+  ModuleSchema,
+  PageKindSchema,
+  PageSchema,
+} from './page.js';
+// 常量：project.json（docs/specs/data-model.md §6.4）
+export { NavigationItemSchema, ProjectSchema, SettingsSchema, SiteSchema } from './project.js';
