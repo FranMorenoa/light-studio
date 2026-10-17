@@ -102,7 +102,7 @@
 | D-049 | 跨包引用**只走包名 + `exports` 白名单**，禁止相对路径跨包；同包内部允许相对导入 | **已定 2026-10-18（ADR-0009）** | `exports` 白名单是第二层门禁，相对路径绕开它；跨包相对导入还会把别的包 `src` 拉进同一 program，`rootDir` 与声明输出随之错位 | 中 |
 | D-050 | `core-schema` **只管形状**：I-01 / I-02 / I-08 这类需要跨字段或跨实体的不变量归 `checks`，不进 `core-schema` | **已定 2026-10-18（ADR-0009）** | L0 包若开始判断「作品有没有页面」，就得读另一个实体，零依赖与零 I/O 两条性质同时破掉；判定器本来就在 `checks` | 低 |
 | D-051 | **失败模型两层**：有诊断 code 的失败返回 `Result<T, Diagnostic[]>`，无 code 的抛类型化异常并由 `skill-cli` 映射退出码；`core-schema` 不提供 `Result`；`template.slot_required_unused` 与 `repo.*` 在拿到 code 前不实现 | **已定 2026-10-18（ADR-0009）** | 「全都 `Result`」会强迫 L0 规定所有包的失败容器、绑死改形状的自由；「全都抛」则让诊断失去 code 与 severity。缺 code 的判定先不做，比自造 code 更守 §11 | 中 |
-| D-052 | **跨包共享形状只能来自 `@psb/core-schema`**；现有五处同构副本（`MediaProfile` / `IndexEntry` / `LockInfo` / `Diagnostic` / `ResolvedConfig`）在阶段 2 第一批回填后删除，过渡期文件头标「临时副本」 | **已定 2026-10-18（ADR-0009）** | 副本的代价不是今天多一份文件，而是「改字段要记得改五处」，且错误只在运行时炸、症状离原因很远。回填同批加一份只给 eslint 用的 `tsconfig.lint.json`（`customConditions: ["@psb/source"]`），`tsc -p tsconfig.json` 与 `vitest` 仍解析 `dist`，不把别的包 `src` 拉进主 program | 高 |
+| D-052 | **跨包共享形状只能来自 `@psb/core-schema`**；现有五处同构副本（`MediaProfile` / `IndexEntry` / `LockInfo` / `Diagnostic` / `ResolvedConfig`）在阶段 2 第一批回填后删除，过渡期文件头标「临时副本」 | **已定 2026-10-18（ADR-0009）** | 副本的代价不是今天多一份文件，而是「改字段要记得改五处」，且错误只在运行时炸、症状离原因很远。回填同批加一份只给 eslint 用的 `tsconfig.lint.json`（`customConditions: ["@psb/source"]`），`tsc -p tsconfig.json` 与 `vitest` 仍解析 `dist`，不把别的包 `src` 拉进主 program……（**2026-10-18 修订**：这半句由 `ADR-0011` / D-060 推翻——`tsc` 与 `vitest` 也读源码，`dist` 只服务发布与产物；原因见 D-060 行） | 高 |
 | D-053 | 门禁的两处盲区写进 `packages.md` §3：F8 只识别「type-only 边指向未声明的内部包」，读不到 `as unknown as`；解析失败时 `dependencyTypes` 记 `unknown`，方向规则失效、由「内部包必须声明依赖」兜底 | **已定 2026-10-18（ADR-0009）** | 把 F8 当成「能抓 `as unknown as`」的规则，会让下一个人放弃真正的防线；写明「门禁覆盖边、不覆盖写法」才不会误用 | 低 |
 | D-054 | 地址保留字暂定 12 词（`index` / `about` / `works` / `work` / `collections` / `collection` / `contact` / `journal` / `posts` / `home` / `page` / `assets`），集合放 `core-schema` 的常量导出，加词不改签名；完整清单与可否自定义留 `data-model` 下次修订 | **已定 2026-10-18（ADR-0009）** | 没有集合就无法判「地址未被占用」，而产品级完整清单要用户拍板；常量导出让口径只有一个落点 | 低 |
 | D-055 | `git-service` 的 `F-GIT-01`～`F-GIT-04` **迁到夹具层** `tests/fixtures/git-service/`，单元层只留纯函数与内存 IO；`testing.md` §3.1 的「无网络、无真实 Git、≤2s」不动 | **已定 2026-10-18（ADR-0009）** | 真实临时仓在单元层天然超预算（现 6.7s / 3s）；搬用例是「分层」该有的修法，放宽时间预算则会连带放过真正的慢测试 | 低 |
@@ -110,6 +110,7 @@
 | D-057 | `NavigationItem.slug` 在阶段 2 修订为**可选覆盖**（仅「地址由导航项决定」的场景使用）；当前实现按「模板不能覆盖地址段」处理 | **已定 2026-10-18（ADR-0009）** | `TemplateNavigationItem` 无 `slug`、数据模型有，两边对不上；地址归属是用户可感知的，不能由模板偷偷改 | 低 |
 | D-058 | 文档日期统一写实际日期，历史文件不回改；`ARCHITECTURE` §13 的轮次编号取现有最大号 +1（本轮 **Round 16**），不按工作树拆号 | **已定 2026-10-18（ADR-0009）** | 六树并行期间文档出现 `2026-10-17` / `2026-10-18` 混写；轮次按工作树拆会让「这一轮改了什么」变成六份互不引用的清单 | 低 |
 | D-059 | 地址保留字**以契约为唯一来源**：12 词就是 D-054 那 12 个路由词，冻结在 `core-schema/src/address-reserved.ts`；删掉 `CheckInput.reservedAddresses` 覆盖口子；加词开 ADR（沿用 D-Q05） | **已定 2026-10-18（ADR-0010）** | 核实发现清单根本不在契约点名的 `address-reserved.ts`（该文件从未创建），而是写在 `checks` 里且是另一组系统目录词，还留着「调用方整份替换」的口子；站长拍板「只由契约定义，不给用户自定义」 | 低 |
+| D-060 | **开发期解析只用 `@psb/source` 一条条件**：13 个包 `exports["."]` 加该条件、根 `tsconfig.json` 加 `customConditions`、`vitest` 加同名 `resolve.conditions`、`eslint` 的 `projectService` 指向 `tsconfig.lint.json`；`dist` 只服务发布与产物，禁 `paths` 别名 | **已定 2026-10-18（ADR-0011）** | `ADR-0009` §3.8 的「`tsc` 与 `vitest` 仍解析 `dist`」在阶段 1 不成立——全仓没有一个 `dist`，也没有一条跨包 import，P1 第一步回填就会撞 `TS2307`；退化成「只有 `apps/*` 读源码」救不了 P1，因为回填本身就要按包名引用 | 中 |
 
 ## 3. 硬约束
 
@@ -908,6 +909,7 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **教训**：① 六个分支里唯一「门禁生效」的证据是 F 的门禁在 D 新增 `ADR-0008` 之后拒绝过——索引过期真的会红；② 让各树把越界项写进文档而不是就地绕，汇流时 29 条待拍板一次收口，比事后 grep 六份 diff 便宜得多；③ 分支并行不等于合并无痛：`i18n` / `ui-tokens` 两处 `src/index.ts` 与两份 record 都冲突过，冲突解法统一取「两边都要」。
 - **遗留**：五处跨包类型副本的回填（阶段 2 第一批第一条）、`git-service` 夹具层搬运、`CheckInput` 与 `NavigationItem.slug` 的契约修订、`.github` 两个 `OWNER` 占位。
 - **收口（同日补记）**：`feat/stage-0-baseline` 以**快速前进**并入 `main`（保留六个 `merge:` 提交，D-042 同日补「本地多树汇流保留合并节点」例外），六个工作树目录随即删除。并行流程本身写成 `docs/dev/parallel-worktrees.md`；`AGENTS.md` 新增 §8，把「一轮结束必须把边界阻断与待拍板项写进本分支文档并提交」定为硬规则——这条直接来自本轮 29 条越界项全靠文档才收得住的教训，写进文件是为了下一个会话不必重新发明。
+- **收口（同日再补记）**：`ADR-0010` 把「地址保留字」从「四个未裁定项之一」变成一条硬决定（D-059：唯一来源是 `core-schema/src/address-reserved.ts`，12 词、不可自定义），核实过程顺带发现原清单根本不在契约点名的地方、而是写在 `checks` 里且是另一组系统目录词；`ADR-0011` 则推翻 `ADR-0009` §3.8 的半句（D-060：`tsc` 与 `vitest` 也读源码），因为阶段 1 没有 `dist`，P1 回填跨包引用会当场 `TS2307`。两条都是「先把地基修平再动下一批」的成本，比让 P1 的智能体在墙前猜便宜。
 
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。

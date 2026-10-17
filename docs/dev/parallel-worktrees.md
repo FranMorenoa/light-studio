@@ -118,3 +118,21 @@ docs/records/<YYYY-MM-DD>-<字母>-工作树手记.md 并提交，每条写清�
 | F | `feat/f-gates-infra` | 文档门禁第 3/4/6 条、F5 分层矩阵与 F8 检测、文档索引生成 |
 
 六个分支合并后 `pnpm check` 36 个测试文件 478 个测试全绿。教训：并行省下的时间，有一半会在汇流的冲突解法上花掉——所以§1 的「什么时候不值」比「什么时候值得」更值得先读。
+
+## 8. 附：跨包引用怎么解析（D-060）
+
+阶段 1 全仓**没有任何 `dist`**，跨包引用靠 `exports["."]` 里的 `@psb/source` 条件解析到源码（`ADR-0011` / D-060）。接线四处，全部是根级与包级的一次性动作，树里只读不改：
+
+| 位置 | 接什么 |
+| --- | --- |
+| 13 个包的 `exports["."]` | `"@psb/source": "./src/index.ts"`，排在 `types` / `import` 之前 |
+| 根 `tsconfig.json` | `"customConditions": ["@psb/source"]`（单 program、无 `rootDir`，不会把别的包 `src` 拽错位置） |
+| `vitest.config.ts` | `resolve: { conditions: ['@psb/source', 'node', 'import'] }` |
+| `eslint.config.mjs` | `projectService` 指向 `tsconfig.lint.json`（`customConditions` + `noEmit`） |
+
+所以在树里：
+
+- **报错以 `pnpm typecheck` 为准**。包级 `tsconfig.json` 仍按 `dist` 写，编辑器可能对跨包 import 报红——那是编辑器用了包级 program，不是代码错。
+- **不要为了让编辑器变绿去加 `paths`、加 `main`、或给包级 tsconfig 加 `customConditions`**：那是第二套解析机制，会与 `exports` 白名单打架（D-060）。
+- **不要为了让测试过而先 `build`**：阶段 1 没有构建步骤，测试跑的就是将来发布的那份源码。
+- 反例自查：把根 `tsconfig.json` 的 `customConditions` 注释掉，`pnpm typecheck` 必须报 `TS2307`；不报说明这条条件没生效。

@@ -123,7 +123,7 @@ sources:
 
 | 批次 | 内容 | 依赖 | 完成判据 |
 | --- | --- | --- | --- |
-| **P1 收口** | 五处跨包类型副本回填 `core-schema` 并删除（D-052）；补齐 `core-schema` 冻结公开面里一直缺的三项（`RESERVED_ADDRESSES` / `checkAddressFormat` / `DIAGNOSTIC_CODES` 之外缺的部分）；保留字落点收进 `core-schema/src/address-reserved.ts` 并删掉 `CheckInput.reservedAddresses` 覆盖口子（D-059）；`customConditions: ["@psb/source"]` 接线；`git-service` 真实用例迁夹具层（D-055） | 无 | `grep` 不到「临时副本」注释，也 grep 不到 `reservedAddresses` / `DEFAULT_RESERVED_ADDRESSES`；`pnpm check` 全绿且单元层无 >2s 文件 |
+| **P1 收口** | 六处跨包类型副本回填 `core-schema` 并删除（D-052：`Diagnostic` ×4、`DiagnosticTarget` ×5、`LockInfo` ×1）；补齐 `core-schema` 冻结公开面缺的 `RESERVED_ADDRESSES` / `checkAddressFormat`，把 `DIAGNOSTIC_CODES` 从 `checks/src/index.ts` 归位到 `core-schema`；保留字落点收进 `core-schema/src/address-reserved.ts` 并删掉 `CheckInput.reservedAddresses` 覆盖口子（D-059）；按 D-060 接源码解析（13 包 `exports["."]` 加 `@psb/source`、根 `tsconfig.json` 加 `customConditions`、`vitest` 加同名 conditions、`eslint` 改指新写的 `tsconfig.lint.json`）；`git-service` 真实用例迁夹具层（D-055） | 无 | `grep -rn 'interface Diagnostic\b\|interface DiagnosticTarget\b\|interface LockInfo\b' packages/*/src` 只剩 `core-schema` 一处；`grep -rn 'reservedAddresses\|DEFAULT_RESERVED_ADDRESSES' packages` 为 0；`grep -rn "from '@psb/" packages/*/src` 大于 0；`pnpm check` 全绿且单元层无 >2s 文件 |
 | **P2 主链** | `compose`（L6）最小闭环：模板渲染 + `dist/` 写出 + `manifest.json`；`site-runtime`（L7）把渲染产物落成可打开的静态站 | P1 | 用三样本项目之一生成一个能在浏览器打开的站；`build-output.md` 的 scope 与指纹可复算 |
 | **P3 表面** | `templates`（L3）把五套预设里至少两套做成声明式清单；`skill-cli`（L8）只做 `init` / `check` / `build` 三条 | P2 | `node packages/skill-cli/dist/index.js build <dir>` 产出一个站；退出码与 `skill-commands.md` 一致 |
 | **P4 账外** | G-12 性能预算（`docs/specs/performance.md`）；`.github/CODEOWNERS` 与 `ISSUE_TEMPLATE/config.yml` 的占位替换；P-06 组件库 A/B | 无（可与 P1–P3 同时） | G-12 冻结；两处占位换成真实账号；A/B 记录四个数 |
@@ -137,7 +137,9 @@ sources:
 - **P4 随时可插**：G-12 只写 `docs/specs/performance.md`，占位替换只改 `.github/`，与谁都不撞。
 - **`skill-cli` 放最后**：它调 `compose` 的产物，要等 `dist` 结构与 `manifest.json` 定下来才有可封装的东西。
 
-**P1 的写范围（仍是单树）**：`packages/core-schema`（新建 `address-reserved.ts`、补齐 §5.1 冻结公开面里缺的部分）、`packages/{checks,validation,compose,project-io,media,git-service}`（删掉各自的副本、改为按包名引用）、`tests/unit/*`（改断言、把 `F-GIT-01`～`04` 迁到 `tests/fixtures/git-service/`）。**不动根配置，不动任一 `status: frozen` 的 docs**；三条以上边界都靠 `D-052` / `D-055` / `D-059` 这三条已拍板的裁定走，不需要再问人。
+**P1 的写范围（仍是单树）**：六个包的 `src`（删副本、改按包名引用）与它们的 `package.json`（新增 `"@psb/core-schema": "workspace:*"`，D-049）、`packages/core-schema`（新建 `address-reserved.ts`，补 `RESERVED_ADDRESSES` / `checkAddressFormat`，接住 `DIAGNOSTIC_CODES`）、13 个包 `exports["."]` 里的 `@psb/source` 条件（D-060）、`tests/unit/*` 与新建的 `tests/fixtures/git-service/`（D-055）、**以及只这四处根文件**：根 `tsconfig.json`（加一行 `customConditions`）、新建 `tsconfig.lint.json`、`vitest.config.ts`（加 `resolve.conditions`）、`eslint.config.mjs`（`projectService` 改指向 lint 配置）。`pnpm-lock.yaml` 会因 workspace 依赖变化而更新，属预期。
+
+**不动**：其余根配置、`.github/`、任一 `status: frozen` 的 `docs/`。上述边界都由 `D-049` / `D-052` / `D-055` / `D-059` / `D-060` 五条已拍板的裁定兜住，不需要再问人。
 
 再往上拆（例如把 `compose` 的渲染与 `dist` 写出分给两个树）就是在同一批文件里抢写，那时并行比串行更慢。
 

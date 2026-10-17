@@ -42,6 +42,7 @@ status: living
 - [ADR-0008 project-io 的外部能力改为注入：哈希原语与持锁上下文由调用方传入](adr/0008-project-io-capability-injection.md) —— 冻结的 build-output.md §4.3 与 packages.md §5.2 让 project-io 自己调哈希、自己写 appVersion，与 F9 / T8 / G5 直接冲突；结论是把这两个外部能力改成函数参数注入，字节拼接口径仍只在 project-io 一份
 - [ADR-0009 阶段 1 六工作树汇流：十四处待拍板的裁定](adr/0009-stage-1-integration-decisions.md) —— 六个并行分支各自把越界处写成待拍板项；本轮把纯技术项按「长期最优」一次裁定成 D-045～D-058，并同步五处冻结正文（派生档位、令牌计数、诊断参数命名、模板地址诊断 code、门禁盲区）与两处契约缺口的下次修订时间点
 - [ADR-0010 地址保留字：12 词按契约冻结，落点收进 core-schema，且不允许任何调用方或用户覆盖](adr/0010-reserved-address-home-and-lock.md) —— D-054 留下的两问本轮拍板（清单按已冻结的 12 词、不支持自定义）；核实实况时又发现清单根本不在契约指定的 core-schema/src/address-reserved.ts，而是写在 checks 里另一组 12 词，并留着 reservedAddresses 覆盖口子。本 ADR 定下落点与不可覆盖，代码在 P1 批内收口
+- [开发期解析只用 @psb/source 一条条件](adr/0011-dev-time-source-resolution.md) —— P1 要做跨包引用，但阶段 1 没有 dist；ADR-0009 §3.8 的「tsc 与 vitest 仍解析 dist」不成立，改为 tsc 根 program / vitest / eslint 三处共用 @psb/source 条件，dist 只服务发布与产物
 
 ## 开发与发布（dev/）
 
