@@ -12,5 +12,8 @@
   "files": [
     "dist"
   ],
-  "sideEffects": false
+  "sideEffects": false,
+  "dependencies": {
+    "sharp": "0.35.5"
+  }
 }
