@@ -1,0 +1,78 @@
+// ESLint 10 flat config（toolchain §10）。
+// 约定：type-aware 规则只作用于 .ts/.tsx；.mjs 脚本走非 type-aware 的 js 规则；
+// react-hooks / react-refresh 只对 apps/studio 生效（D-012：Studio 是唯一 React 宿主）。
+import js from '@eslint/js';
+import prettier from 'eslint-config-prettier';
+import reactHooks from 'eslint-plugin-react-hooks';
+import reactRefresh from 'eslint-plugin-react-refresh';
+import tseslint from 'typescript-eslint';
+
+const TS_FILES = ['**/*.ts', '**/*.tsx'];
+
+/** type-aware 只对 TS 开：每个文件必须能被某个 tsconfig.json 接住。 */
+const tsconfigFiles = tseslint.configs.recommendedTypeChecked.map((config) => ({
+  ...config,
+  files: TS_FILES,
+}));
+
+export default [
+  {
+    ignores: [
+      '**/node_modules/**',
+      '**/dist/**',
+      '**/coverage/**',
+      'tests/.tmp/**',
+      '.changeset/**',
+    ],
+  },
+  js.configs.recommended,
+  {
+    files: ['**/*.mjs', '**/*.js'],
+    languageOptions: {
+      ecmaVersion: 2023,
+      sourceType: 'module',
+    },
+    rules: {
+      // Node 全局由运行时提供；TS 侧由 @types/node 提供，ESLint 不需要再定义一份。
+      'no-undef': 'off',
+    },
+  },
+  ...tsconfigFiles,
+  {
+    files: TS_FILES,
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    rules: {
+      '@typescript-eslint/consistent-type-imports': [
+        'error',
+        { prefer: 'type-imports', fixStyle: 'inline-type-imports' },
+      ],
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
+      ],
+    },
+  },
+  {
+    files: ['apps/studio/**/*.{ts,tsx}'],
+    plugins: {
+      'react-hooks': reactHooks,
+      'react-refresh': reactRefresh,
+    },
+    rules: {
+      ...reactHooks.configs.recommended.rules,
+      'react-refresh/only-export-components': 'warn',
+    },
+  },
+  {
+    files: ['scripts/**/*.mjs', 'tests/**/*.ts'],
+    rules: {
+      'no-console': 'off',
+    },
+  },
+  prettier,
+];

@@ -1,0 +1,10 @@
+# 文档不由 prettier 管：docs/ 里多数是 `status: frozen` 的契约，重排格式等于就地改冻结件（AGENTS.md §3 第 1 条）。
+*.md
+
+# pnpm 生成并自己维护，不要让 prettier 改写（会打断 pnpm 的 diff 习惯）。
+pnpm-lock.yaml
+
+node_modules/
+dist/
+coverage/
+tests/.tmp/
