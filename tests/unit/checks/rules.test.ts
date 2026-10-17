@@ -2,8 +2,9 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
+import { RESERVED_ADDRESSES } from '../../../packages/core-schema/src/index.js';
+
 import {
-  DEFAULT_RESERVED_ADDRESSES,
   DIAGNOSTIC_CODES,
   LIMITS,
   RULES,
@@ -182,7 +183,7 @@ describe('CHK-01 / CHK-02 / CHK-03 地址', () => {
       pages,
       project: project({
         addresses: {
-          zh: { bad: 'Bad_Slug', reserved: 'admin', parent: 'parent', child: 'child' },
+          zh: { bad: 'Bad_Slug', reserved: 'works', parent: 'parent', child: 'child' },
         },
       }),
     });
@@ -197,8 +198,22 @@ describe('CHK-01 / CHK-02 / CHK-03 地址', () => {
     expect(invalid?.target).toEqual({ kind: 'address', id: 'zh:Bad_Slug' });
 
     const reserved = diagnostics.find((diagnostic) => diagnostic.code === 'address.reserved_word');
-    expect(reserved?.params).toEqual({ slug: 'admin', reserved: 'admin' });
-    expect(DEFAULT_RESERVED_ADDRESSES).toContain('admin');
+    expect(reserved?.params).toEqual({ slug: 'works', reserved: 'works' });
+    // ADR-0010 §2：canonical 保留字恰为 12 个路由词，按字面顺序逐词断言，不加不减。
+    expect(RESERVED_ADDRESSES).toEqual([
+      'index',
+      'about',
+      'works',
+      'work',
+      'collections',
+      'collection',
+      'contact',
+      'journal',
+      'posts',
+      'home',
+      'page',
+      'assets',
+    ]);
 
     const prefix = diagnostics.find(
       (diagnostic) => diagnostic.code === 'address.parent_prefix_mismatch',

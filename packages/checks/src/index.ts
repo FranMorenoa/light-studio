@@ -20,7 +20,7 @@ import type {
   DiagnosticTarget,
   DiagnosticTargetKind,
 } from '@psb/core-schema';
-import { DIAGNOSTIC_CODES } from '@psb/core-schema';
+import { DIAGNOSTIC_CODES, RESERVED_ADDRESSES } from '@psb/core-schema';
 
 // 跨包形状的唯一来源是 core-schema（D-052）；这里只 re-export 保持 checks 公开面不变。
 export type {
@@ -590,8 +590,6 @@ export interface CheckInput {
   readonly external: ExternalFacts;
   readonly renderContractVersion?: number;
   readonly deletion?: DeletionSnapshot;
-  /** 契约里被保留的 12 个词；缺省用 DEFAULT_RESERVED_ADDRESSES。 */
-  readonly reservedAddresses?: readonly string[];
   readonly artifact?: ArtifactSnapshot;
 }
 
@@ -636,25 +634,6 @@ const TEMPLATE_LAYOUT_KINDS: readonly string[] = [
 ];
 
 const BREAKPOINTS: readonly number[] = [480, 767, 1120, 1600];
-
-/**
- * 地址保留字。诊断契约只写「命中保留字清单」，从未给出这 12 个词；
- * 这是待 core-schema 收口的临时清单，调用方可用 input.reservedAddresses 覆盖。
- */
-export const DEFAULT_RESERVED_ADDRESSES: readonly string[] = [
-  'admin',
-  'api',
-  'assets',
-  'build',
-  'content',
-  'dist',
-  'drafts',
-  'lock',
-  'preview',
-  'robots',
-  'sitemap',
-  'templates',
-];
 
 // ---------------------------------------------------------------------------
 // 纯工具
@@ -784,13 +763,11 @@ function collectAddressUses(
 // 保存级（CHK-01～CHK-05）
 // ---------------------------------------------------------------------------
 
-/** CHK-01：slug 格式（字符集、连续/首尾连字符）、12 个保留字、子页前缀。 */
+/** CHK-01：slug 格式（字符集、连续/首尾连字符）、保留字（ADR-0010 §2 的 12 个路由词）、子页前缀。 */
 function checkAddressValidity(input: CheckInput): Diagnostic[] {
   const diagnostics: Diagnostic[] = [];
   const pagesById = new Map(input.pages.map((page) => [page.id, page] as const));
-  const reserved = new Set(
-    (input.reservedAddresses ?? DEFAULT_RESERVED_ADDRESSES).map((word) => word.toLowerCase()),
-  );
+  const reserved = new Set(RESERVED_ADDRESSES.map((word) => word.toLowerCase()));
   for (const use of collectAddressUses(input, pagesById)) {
     const target: DiagnosticTarget = { kind: 'address', id: `${use.locale}:${use.slug}` };
     const inspection = inspectSlug(use.slug);
