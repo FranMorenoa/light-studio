@@ -60,8 +60,7 @@ export default {
     },
     {
       name: 'F4-core-schema-must-have-no-node-builtins',
-      comment:
-        'F4：core-schema 不许碰 Node 内置模块（没有 I/O），运行时依赖只允许 zod。',
+      comment: 'F4：core-schema 不许碰 Node 内置模块（没有 I/O），运行时依赖只允许 zod。',
       severity: 'error',
       from: { path: '^packages/core-schema/' },
       to: { dependencyTypes: ['core'] },
@@ -112,7 +111,8 @@ export default {
     },
     {
       name: 'no-relative-path-out-of-workspace',
-      comment: '不许用 ../../../ 跨出本包 src 去碰别的 workspace（跨包一律走包名 + exports 白名单）。',
+      comment:
+        '不许用 ../../../ 跨出本包 src 去碰别的 workspace（跨包一律走包名 + exports 白名单）。',
       severity: 'error',
       from: { path: '^(packages|apps)/' },
       to: { path: '^(packages|apps)/', dependencyTypes: ['local'] },

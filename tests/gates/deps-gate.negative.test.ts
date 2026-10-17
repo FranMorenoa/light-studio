@@ -123,7 +123,9 @@ describe('pnpm deps:check 的负例自测', () => {
 
     const result = await runDepcruise(dir);
     expect(result.code, result.output).not.toBe(0);
-    expect(result.output).toMatch(/F4-core-schema-must-not-import-internal-packages|internal-imports-must-be-declared/);
+    expect(result.output).toMatch(
+      /F4-core-schema-must-not-import-internal-packages|internal-imports-must-be-declared/,
+    );
   });
 
   it('core-schema 碰 Node 内置模块时，F4 必须失败', async () => {

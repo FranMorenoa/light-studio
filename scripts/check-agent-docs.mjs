@@ -25,7 +25,14 @@ import path from 'node:path';
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'coverage', '.turbo']);
 
 /** §8.4 第 5 条：docs/ 封闭域。加一个子目录/根文件要先改这条规则（它本身就是门禁）。 */
-const ALLOWED_DOC_DIRS = new Set(['adr', 'architecture', 'contributing', 'dev', 'records', 'specs']);
+const ALLOWED_DOC_DIRS = new Set([
+  'adr',
+  'architecture',
+  'contributing',
+  'dev',
+  'records',
+  'specs',
+]);
 const ALLOWED_DOC_ROOT_FILES = new Set(['README.md', 'ROADMAP.md', 'ARCHITECTURE.md']);
 
 /** pnpm 自己的子命令，不是 package.json 里的脚本。 */
@@ -231,7 +238,9 @@ async function checkDocsShape(root) {
   for (const entry of entries) {
     if (entry.isDirectory()) {
       if (!ALLOWED_DOC_DIRS.has(entry.name)) {
-        failures.push(`docs/${entry.name}/ 不在白名单里（允许：${[...ALLOWED_DOC_DIRS].join('、')}）。`);
+        failures.push(
+          `docs/${entry.name}/ 不在白名单里（允许：${[...ALLOWED_DOC_DIRS].join('、')}）。`,
+        );
       }
     } else if (entry.isFile() && !ALLOWED_DOC_ROOT_FILES.has(entry.name)) {
       failures.push(
@@ -263,7 +272,9 @@ async function checkNoSymlinks(root) {
         continue;
       }
       if (info.isSymbolicLink() || (await isReparsePoint(full))) {
-        failures.push(`${relative(root, full)} 是符号链接；Windows 上会检出成 0 字节，改用真实文件。`);
+        failures.push(
+          `${relative(root, full)} 是符号链接；Windows 上会检出成 0 字节，改用真实文件。`,
+        );
         continue;
       }
       if (entry.isDirectory()) {
@@ -415,7 +426,9 @@ async function main() {
   }
 
   console.log('');
-  console.log('未实现（TODO，见 docs/ROADMAP.md §4.2）：规则 3 frontmatter sources、规则 4 README 索引、规则 6 编号连续性。');
+  console.log(
+    '未实现（TODO，见 docs/ROADMAP.md §4.2）：规则 3 frontmatter sources、规则 4 README 索引、规则 6 编号连续性。',
+  );
 
   if (failed > 0) {
     console.error('');
