@@ -1,0 +1,82 @@
+# AGENTS.md
+
+本文件是本仓库面向编码智能体（Codex / Claude Code / Cursor / Copilot 等）的唯一权威入口。
+
+## 1. 项目是什么
+
+「摄影建站工具」：Windows 本地建站应用（无头内核 + 本地 Web 界面 + 后置 Electron 壳），产出可部署的静态站；另配一个 Skill，让用户自己的编码智能体在**用户项目目录**里工作。
+
+三条产品事实，先记住：
+
+1. **项目文件与 Git 是唯一正式历史**。草稿只防丢，检查结论不是版本。
+2. **不提供云端账号、云存储、代部署**，没有内置 AI 任务中心。
+3. 目标用户是**有照片的学生摄影师**，不是企业后台用户。
+
+当前阶段：**准备期收尾**（九份契约已冻结，代码为零）。进度只看 `docs/ROADMAP.md` §2。
+
+## 2. 首次读取顺序（三步，不要通读全仓）
+
+1. `docs/ROADMAP.md` → 第 2 节「现在在哪」与第 4 节「待做什么」。
+2. `docs/specs/README.md` → 第 3 节依赖图、第 4 节**字段归属**（改什么之前先确认归谁定义）。
+3. 只在需要时打开 `docs/ARCHITECTURE.md` 的**对应小节**（§2 决策表 / §11 运行时 / §14 准备清单），它接近 900 行，不要通读。
+
+判断一份文件可不可信：`docs/specs/*.md` 的 frontmatter `status: frozen` = 已冻结，改它必须开 ADR；`draft` = 还在写；没有 `status` 的是活文档（`ARCHITECTURE.md` / `ROADMAP.md`）。
+
+## 3. 红线（违反即返工）
+
+1. **冻结文件不得就地改**。要改：在 `docs/adr/` 新增 ADR（写清原结论、新结论、为什么变、影响哪些下游），再在 `ARCHITECTURE.md` §2 追加 D 编号。
+2. **同一件事只有一处权威**：字段看 `data-model.md`，项目目录看 `project-layout.md`，产物看 `build-output.md`，诊断 code 看 `diagnostics.md`，检查时机看 `checks.md`，模板能力看 `template-contract.md`，进度看 `ROADMAP.md`。在别处重述 = 制造分叉。
+3. **规则只输出 `{ code, severity, params, target }`，不拼成品句子**。文案按 code 查表（`docs/ARCHITECTURE.md` §6）。换语言不改规则，靠这一条。
+4. **不引通用组件库做基座**（D-007：Base UI 行为基元 + TanStack 数据件 + 自研外观）。
+5. **`packages/*` 不得 import `apps/*`**；`site-runtime` 不得 import `studio`；`ui-*` 不得 import 业务包；`core-schema` 零运行时依赖。
+6. **不要用符号链接做多工具适配**。用一行转发（`@AGENTS.md`）。Windows 未开开发者模式时 symlink 读出来是 0 字节。
+7. **任何写操作都先取 `.lock`**，且**进程被中断或界面刷新时不自动解锁**（M09-R03）。陈旧锁只显示持有者与时间，不自动清理。
+8. **`typescript` 锁 6.0.3**，不要升到 7（typescript-eslint 8 的 peer 是 `>=4.8.4 <6.1.0`，见 D-028）。
+
+## 4. 常见任务路由
+
+| 我要做的事 | 先读 |
+| --- | --- |
+| 改实体、字段、不变量 | `docs/specs/data-model.md`（12 条不变量 I-01～I-12） |
+| 改用户项目目录、文件名、迁移 | `docs/specs/project-layout.md` |
+| 改 dist 结构、manifest、指纹、过期判断 | `docs/specs/build-output.md`（五个 scope） |
+| 加/改诊断 code | `docs/specs/diagnostics.md`（46 条；新增要过 §11 冻结条件） |
+| 改检查时机、拦不拦、只读子集 | `docs/specs/checks.md`（12 条规则） |
+| 改模板能力、插槽、换版式 | `docs/specs/template-contract.md` |
+| 改 Skill 命令、退出码、锁语义 | `docs/specs/skill-commands.md` |
+| 改包边界、导出清单 | `docs/architecture/packages.md` |
+| 写测试、选测试层级 | `docs/dev/testing.md` |
+| 加依赖、升版本、环境跑不起来 | `docs/dev/toolchain.md`（版本单点；改它要开 ADR） |
+| 为什么这么设计 / 有哪些决策 | `docs/ARCHITECTURE.md` §2 决策表（D-001～D-041） |
+
+## 5. 外部权威资料（只读，不在本仓）
+
+这些是**产品需求的最终来源**，本仓的契约是它们的投影。只读，不要改：
+
+- PRD（简洁主 PRD）：`E:\project\code\lnsylight-planning\docs\product\photography-site-builder\PRD.md`
+- 模块详细规格 M01–M09：同目录 `MODULES.md`
+- 需求追溯：同目录 `TRACEABILITY.md`
+- 历史方案与开放问题：同目录 `HISTORY-AND-OPEN-QUESTIONS.md`
+- 可点击原型（视觉与交互参考，不是产品代码）：`E:\project\code\lnsylight-planning\prototypes\photography-site-builder`
+
+**规则**：契约与这些资料冲突时，以契约为准；契约没写而资料写了，以资料为准并回头补契约。**路径不存在就停下问人，不要猜**。
+
+## 6. 命令
+
+仓库尚未 `git init`，`package.json` 还没有。阶段 0 建仓后统一入口：
+
+```bash
+pnpm check      # 唯一必跑：类型 + lint（含包边界）+ 格式 + 单测（不含 e2e）
+pnpm docs:check # 文档门禁，CI 按 paths 触发（见 ARCHITECTURE §8.4）
+pnpm test       # 只跑单测
+```
+
+不要把命令散落到各文档：这条一旦有第二条写命令的地方，就会开始漂移。
+
+## 7. 改完要同步什么
+
+1. `docs/ROADMAP.md` §2 / §4（进度）。
+2. `docs/ARCHITECTURE.md` §13 轮次记录（设计变化时）。
+3. 受影响的那份契约或 ADR。
+
+三处之外不要再维护进度表。

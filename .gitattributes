@@ -1,0 +1,20 @@
+# 换行统一 LF（docs/dev/toolchain.md §9、§10）。
+# Windows 上 CRLF 会让 diff 全行变更，也会让「逐字节哈希」类判断跨平台失真。
+* text eol=lf
+
+# 二进制：不要被当文本规范化（否则每次 checkout 都可能改坏）。
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.zip binary
+*.exe binary
+*.dll binary
+*.node binary

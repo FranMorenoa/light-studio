@@ -1,0 +1,911 @@
+# 摄影建站工具 · 项目架构设计（Living Doc）
+
+> 状态：准备中（未建仓）｜ 最后更新：2026-10-18 ｜ 已记录轮次：Round 0–13 ｜ 下一步见 [`docs/ROADMAP.md`](ROADMAP.md)（进度权威）
+>
+> **维护规则**：本文件记设计与决策，**不记进度**（进度在 `docs/ROADMAP.md`）。每轮讨论在第 13 节追加一节记录；已拍板决策只可新增，或新增一行标注「取代 D-0xx」，**不改写历史行**。
+>每轮讨论在第 13 节追加一节记录；已拍板决策只可新增，或新增一行标注「取代 D-0xx」，**不改写历史行**。
+>
+> **权威边界**：产品范围、功能规则、异常与验收以 PRD v0.32 及其模块规格为准；本文件只记工程决策与架构约定，不复制产品规则。两者冲突时以 PRD 为准，并回写本文件。
+>
+> **后续拆分**：本文件进入正式实现阶段后拆为 `docs/architecture/*` 多篇，本文件转为该目录索引。
+
+## 0. 本文件怎么用
+
+| 你要做的事 | 改哪一节 |
+| --- | --- |
+| 新增一个已经拍板的决定 | 第 2 节追加一行 `D-0xx` |
+| 推翻一个已定决策 | **不删旧行**，新增一行并写「取代 D-0xx」，在第 13 节记一轮 |
+| 记录本轮讨论了什么 | 第 13 节追加 `Round N` |
+| 把待定项定了 | 从第 9 节移入第 2 节 |
+| 查建仓前还差什么 | 第 14 节「准备清单 G-01～G-12」 |
+| **查现在做到哪、下一步做什么** | **docs/ROADMAP.md（进度唯一权威，不在本文件维护）** |
+| 查某个做法是哪来的、为什么没抄 | 第 12 节「同行参考台账」 |
+| 定义代码怎么跑起来（进程/并发/失败） | 第 11 节 |
+
+## 1. 项目与来源
+
+**一句话**：给已经有照片的学生摄影师与摄影爱好者，在 Windows 本地完成「初始化 → 整理照片 → 配置页面 → 保存与检查 → 交给访客网站」的工具；用户自己的编码智能体通过配套 Skill 在项目目录里做源码级定制。
+
+**四件套**（源自 PRD §2）：模板运行时（渲染访客网站）、本地 Studio（编辑与检查）、配套 Skill（把意图映射到命令与验证）、项目文件与历史（Git 是唯一正式历史）。
+
+**三仓关系**：
+
+| 仓库 | 角色 | 与本项目的关系 |
+| --- | --- | --- |
+| `E:\project\code\lnsylight` | 真实校园摄影站（master，端口 3000） | 经验来源与首个真实用户；**不是本产品的运行时** |
+| `E:\project\code\lnsylight-planning` | 规格、原型、证据的规划仓 | 上游事实源；规格后续迁入本仓 `docs/specs/`（D-008 待定） |
+| `E:\project\code\photography-site-builder` | 本产品 | 全新单仓 monorepo |
+
+**权威资料路径**（均在规划仓内，迁移后更新）：
+
+| 资料 | 路径 |
+| --- | --- |
+| PRD v0.32（权威主 PRD） | `lnsylight-planning\docs\plans\2026-10-07-摄影建站工具PRD初稿.md` |
+| 模块详细规格 | `lnsylight-planning\docs\product\photography-site-builder\MODULES.md` |
+| 需求追溯 | `lnsylight-planning\docs\product\photography-site-builder\TRACEABILITY.md` |
+| 历史与待确认项 | `lnsylight-planning\docs\product\photography-site-builder\HISTORY-AND-OPEN-QUESTIONS.md` |
+| v05 可点击原型 | `lnsylight-planning\prototypes\photography-site-builder\` |
+| 竞品分析（3 份） | `lnsylight-planning\docs\competitor-analysis\` |
+
+## 2. 已拍板决策
+
+| 编号 | 决策 | 状态 | 理由 | 可否回退 |
+| --- | --- | --- | --- | --- |
+| D-001 | 仓库路径 `E:\project\code\photography-site-builder` | 已定 2026-10-18 | 与 `lnsylight` / `lnsylight-desktop` / `lnsylight-mobile` / `lnsylight-planning` 平级；纯 ASCII 无空格；与 33 个竞品克隆（`Photography website product\competitor-clones`，路径含空格）隔离 | 低（改路径成本仅一次性） |
+| D-002 | 单仓 monorepo + pnpm workspace + 包边界门禁 | 已定 2026-10-18 | 内容 schema、地址规则、校验规则、设计令牌必须被 Studio / 运行时 / Skill **同时**消费；拆仓最典型故障是 schema 漂移，且故障发生在用户机器上最难救。PRD 的三向分层是**进程与职责边界，不是仓库边界** | 中（拆仓需要重排发布） |
+| D-003 | 先做「无头内核 + localhost Web UI」，桌面壳最后包（Electron 优先） | 已定 2026-10-18 | 现有 `npm run studio`（:4317）与 v05 原型都已是这个形态，界面语言已验证；壳是唯一「后补不欠债」的一层。反过来先锁壳，会让 sharp（原生模块）、Git、子进程、安装包签名四件事同时压上来 | 低（壳是外层） |
+| D-004 | 模板运行时用 Next.js App Router + static export | 已定 2026-10-18 | 团队已有 Next 16 经验；图片优化与 SSG 现成；内核纯函数化后框架可换 | 中（换框架需重写渲染适配器） |
+| D-005 | **必须支持 i18n**（多语言），且是架构级约束而非 UI 层补丁 | 已定 2026-10-18 | 用户明确要求。影响面覆盖诊断文案、运行时公开站、文档与社区协作，详见第 6 节 | 不回退 |
+| D-006 | 不采用 Arco Design 作为任何一层的基座 | 已定 2026-10-18 | 功能停更（大版本 2.67.0-beta.0 停在 2025-04-14，之后仅补丁）；React 19 兼容逐个 issue 补（Modal 生产环境打不开、Select 异常、`element.ref` 告警），`peerDependencies` 仍写 `react>=16` 且无官方支持声明 | 不回退 |
+| D-007 | 组件库采用「行为基元 + 数据件 + 自研外观」三层分工，**不引入通用组件库作为基座** | **已定 2026-10-18（用户拍板 P-01=A）** | 见第 5 节完整评分与反例检查；扣分项已按 5.10 复核 | 中（见 5.7 触发条件） |
+| D-008 | 规划仓的规格一次性迁入本仓 `docs/specs/` 并宣布唯一权威，`lnsylight-planning` 降为归档仓 | **已定 2026-10-18（用户拍板 P-03=A）** | 不迁则长期维护两份会打架的规格；用户确认「搬到产品仓，以后只维护那一份」。搬迁后须在规划仓写明「规格已移出」并停止更新 | 中（一次性搬迁窗口） |
+| D-009 | 外观层最终定案前**执行同页 A/B**（Base UI 三层 vs AntD 6 封装层），用真实摩擦定案 | **已定 2026-10-18（用户拍板 P-06=A）** | 加权分已证明不可用于定案（3.50 / 3.65 / 3.50 差异小于误差）；验收清单见 5.10.6，成本 2–3 天 | 低（只做一页，不建第二套骨架） |
+| D-010 | 帧排序采用「按钮 + 键盘」优先，拖拽只作增强 | **已定 2026-10-18（用户拍板 Q2=A）** | dnd-kit 经典线停在 2024-12-05、新线版本分裂且仅 3 名 contributor；工作台里「精确移到某帧」靠按钮+键盘反而更准，且天然可访问 | 低（后续可加拖拽增强） |
+| D-011 | Mantine 保留为「批量维护 / 审计看板」**单路由受控例外**，不默认引入 | **已定 2026-10-18（用户拍板 Q3=A）** | 与 D-007 不冲突：例外须单路由、按需 import、不建全局主题；若与黑金令牌冲突则直接放弃，不做折中 | 低 |
+| D-012 | Studio 用 **Vite + React**，自带轻量 Node 服务；不与运行时共用 Next | **已定 2026-10-18（用户拍板 P-02=A）** | 壳内只需 `http://127.0.0.1`；文件 IO / sharp / git 走同进程 API。若用 Next，打包进 Electron 要跑 Next 服务，而静态导出又拿不到服务端能力，与本地读写冲突 | 中（后续不再讨论框架） |
+| D-013 | `compose` + `site-runtime` 是**库**，两个 app 只是壳；预览与出站复用同一套渲染代码 | **已定 2026-10-18（用户拍板预览架构=A）** | 结构上消灭「预览一套、出站另一套」的漂移，这是 PRD「真实预览必须区别于已生效结果」的前提 | 中 |
+| D-014 | `packages/` 保持**按职责细分**（数量由 D-040 定为 **13 包**） | **已定 2026-10-18（用户拍板）** | 用户选择细分而非合并：隔离优先，接受 pnpm 编排成本。由此**包边界门禁必须自动化**，否则包一多就会退化成一个目录 | 中（需要 CI 门禁兜底） |
+| D-015 | 用户项目目录 = `project.json` + `content/*.md` + `assets/` + `.drafts/` + `.git` | **已定 2026-10-18（用户拍板）** | 作品与正文仍是人类可读 markdown（Git 可 diff），`project.json` 只存「不是作品但必须存在」的三类信息：schema 版本、站点设置、地址池。见 7.2 | 中（格式升级时要能迁移） |
+| D-016 | 仓库协议 **AGPL-3.0**，外部贡献者需签 CLA | **已定 2026-10-18（用户拍板）** | 用户诉求解为「防止别人拿代码闭源改一改去卖钱」。AGPL 允许自由使用与修改，但分发或提供网络服务时必须同样开源，著作权始终归作者。CLA 保留后续商业双许可的可能。代价：部分商业用户不会采用 | 低（但必须在接收第一份外部 PR 之前就位） |
+| D-017 | 首版范围 = 骨架 + 垂直切片**两者都做**，按混合顺序推进 | **已定 2026-10-18（用户拍板 P-07）** | 用户原话「这两个选项直接全部包括」。落地顺序：**阶段 A** 先跑通一条端到端链路（导入一张照片 → 作品 → 预览 → 本地发布）并定型契约；**阶段 B** 再按六个工作台补齐骨架屏幕。A 的产物直接成为 B 的模板，避免「骨架先铺满、契约后返工」 | 高（覆盖面等于原型全部 41 屏） |
+| D-018 | 多语言采用**每语言一份独立站点产物** | **已定 2026-10-18（用户拍板 P-04=B）** | 隔离最彻底：每份产物自带地址池快照与导航，语言之间不共享 URL 状态。代价：构建 ×N、站点设置需声明语言覆盖、必须产 `hreflang` 交叉引用；「地址池主数据」与「产物内快照」必须分清，否则改地址要改多处。衍生待决项见 P-08 | 中 |
+| D-019 | 首版前不定正式产品名，包名统一用**占位作用域** | **已定 2026-10-18（用户拍板 P-05=B）** | 占位作用域只写死在一处常量（`@psb-placeholder/*`），改名时改一处 + 一次全仓替换；禁止让占位名进入用户可见文档与安装包名 | 低 |
+| D-020 | 用 **changesets** 管理 13 包版本号与 CHANGELOG | **已定 2026-10-18（用户拍板）** | 13 包手写版本必然错；changesets 与 PR 流程天然吻合，社区贡献者按模板加一条 changeset 即可 | 低 |
+| D-021 | 多语言**地址池按语言独立取名**，允许不同语言出现同名字段 | **已定 2026-10-18（用户拍板 P-08=A）** | 与 D-018 自洽：各语言产物自带地址池快照，新增语言不必补齐所有页面地址。实现含义：地址唯一性只在**同一语言内**校验；`hreflang` 交叉引用靠页面 id 而不是靠同名地址；切换语言的映射表由 compose 生成，不许手写。风险：跨语言同名会让用户误以为"同一个地址"，UI 需在语言切换处显式提示不同步 | 中 |
+| D-022 | 文档入口 = **单一 `AGENTS.md` + 三个 ≤5 行薄适配**（CLAUDE / Cursor / Copilot）；**禁止用符号链接做适配** | **已定 2026-10-18** | 见 8.1–8.3。反例实证：Cherry Studio 的 `AGENTS.md` 是 symlink→`CLAUDE.md`（git mode 120000），在未开 Developer Mode 的 Windows 上 checkout 为 0 字节，规则静默失效。Windows 优先的项目只能用真实文件重复三行 | 低 |
+| D-023 | 文档三层（`specs/` 现行 · `adr/` 判断 · `records/` 事实）+ 七条 `docs:check` 门禁进 CI | **已定 2026-10-18** | 见 8.4–8.6。不做双语配对、不做每 PR 强制 ADR——两条都是把成本压在小团队身上的仪式，最后没人写 | 中 |
+| D-024 | workspace 按**「能否发布 / 是否宿主」**划分：`apps/` 不发布、`packages/` 受控入口；示例项目独立为 `examples/`（不等于 `fixtures/`）；`templates/` 是**数据不是包** | **已定 2026-10-18** | 5 个邻近开源项目（payload / keystatic / sanity / tina / directus）实证 5/5 都按“能否发 npm”划分，但目录名各叫各的（`app/` `dev/` `dev-projects/` `examples/`）——**吸收分类规则，不吸收命名**。模板一旦做成 npm 包，用户自定义模板就要 `npm install`，直接击穿“项目文件自持”的产品前提。包数超过 15 时按 `packages/<scope>/` 分组（见 P-10） | 低 |
+| D-025 | 修订 D-022 / D-023 的落地细节：薄适配**用转发而非复制**（Claude 一行 `@AGENTS.md`，Cursor/Copilot 各 3 行）；`docs/ai/` **默认不建**，先 AGENTS.md + `.agents/skills/`；`docs:check` 扩到 **8 条**并用 CI `paths:` 限定触发 | **已定 2026-10-18（同日修订，取代前两条的计数与写法）** | 依据 6 个开源项目横评（next.js / supabase / calcom / biome / TanStack Query / shadcn）：无一做到 `docs/ai/*` 分层，主流是「单入口 + skills 3–5 个」；supabase 4 个 `CLAUDE.md` 均只有一行 `@AGENTS.md`；calcom 的 47 条规则索引已漂移（1 断链 + 2 未索引）证明手守索引不可行 | 低 |
+| D-026 | 发版 = changesets + **fixed**（全包同号，一个版本号走天下） | **已定 2026-10-18（用户拍板 P-09=A）** | 产品是整体交付：用户拿到的是「摄影建站工具 0.x」，不是「core-schema 0.3 + studio 1.2」。independent 只在包被外部单独消费时才有价值，而全部包现在都只服务本产品。反例：directus 的 api 40 / app 18 / sdk 27 / cli 12，代价是每次升级要写四份说明。同类先例：payload 也是 fixed（root/ui/next 全 4.0.0-beta.2） | 低 |
+| D-027 | 包目录**平铺** `packages/<name>`，并写死升级触发线：**超过 15 个包**或**出现第二个消费方**才按域分组 | **已定 2026-10-18（用户拍板 P-10=A）** | 12 个包平铺时一眼能读全；提前分组会多两层空目录且每次找文件多跳一次。keystatic 把 `design-system/` 放顶层是包多之后的解法，不是起点。触发线写死是为了避免「感觉有点多」这种模糊判断 | 低 |
+| D-028 | 工具链 = **ESLint 10 + typescript-eslint 8（type-aware）+ Prettier 3**；TypeScript **锁 6.0.x**，不跟 7.0 | **已定 2026-10-18（用户拍板 P-11=B）** | 实测（2026-10-18，npm registry）：`typescript-eslint@8.71.2` 的 peer 是 `typescript >=4.8.4 <6.1.0`，而 `typescript` 的 latest 已是 **7.0.2**（原生 Go 编译器线），且 typescript-eslint 没有 9.x（只有 `8.71.3-alpha.10` canary）——**TS 7 + type-aware lint 目前没有官方支持**。所以锁 `typescript@6.0.3`（6.x 是 JS 实现线的收官版本），升级触发条件写成「typescript-eslint 发布 9.x 且 peer 声明支持 7」才动。其余版本：eslint 10.13.0（peer 已含 `^10.0.0`，无冲突）、prettier 3.9.10、eslint-config-prettier 10.1.8、eslint-plugin-react-hooks 7.1.1、eslint-plugin-react-refresh 0.5.7、dependency-cruiser 18.6.0（包边界门禁）、lint-staged 17.6.0 + husky 9.1.7、vitest 5.0.5。**不装** `@stylistic/eslint-plugin`：格式全交给 Prettier，两套格式化器必然互相覆盖 | 中（TS 7 升级要等上游） |
+| D-029 | 产物清单**每语言一份**：`dist/<locale>/site-manifest.json` 自包含；根下只放 `dist/build-index.json` 做本机索引（不进 Git、不参与部署） | **已定 2026-10-18（评审 G-08 时采纳，取代 §11.6 早期措辞）** | D-018 要求任一语言可单独上传，清单若放根目录，单传一个语言就丢了自证；`build-index.json` 保持「本机有哪几个产物」的全局视图。早期 §11.6 写的「根下 site-manifest.json」是单语言假设的残留 | 低 |
+| D-030 | 页面落盘形态 = **`<slug>/index.html`**（目录式），不是 `<slug>.html` | **已定 2026-10-18** | 无扩展名 URL 更稳，部署到任意静态托管都不需要 rewrite；清单 `pages[].path` 抽象掉差异，模板不得自己拼路径。代价：清空目录时要连带删空目录，`git status` 会多一层 | 低 |
+| D-031 | `assets/originals/` **默认不进 Git**；搬迁靠导出器打包（M07-R07），缩小导出必须列出受影响记录 | **已定 2026-10-18（L-Q02）** | 「Git 是唯一正式历史」指**内容与配置**的历史，不是二进制资产的分发渠道：一张 24MP 原图 5–15MB，40 张组照就几百 MB，进 Git 会让每次改图产生无意义的历史膨胀，且克隆/备份成本失控。代价：克隆到新机器时原件必须另外带，缺件会进「缺件」状态 | 中 |
+| D-032 | 正文的**「每语言各写一份」结构先留着**（`Localized<string>`），首版只填 `sourceLocale`，界面不出现语言切换 | **已定 2026-10-18（用户拍板 Q-01=A）** | 结构留着，将来真加语言不用改 schema、也不用扫全部 `works/pages` 文件；首版不填就不产生翻译负担。反例是改成纯 `string` 再迁移，那要扫全部内容文件并为每条记录写迁移逻辑——省下的一层包装不值得 | 低 |
+| D-033 | 图片派生 = **4 档（≤2560）+ 默认不生成 `legacyJpeg`** | **已定 2026-10-18（用户拍板 B-Q02/B-Q03=A）** | 4 档覆盖手机到 2K 屏；legacy JPEG 会让产物体积约 ×1.5，而受众是有照片的学生摄影师、设备偏新（M01 受众），兼容收益低于带宽代价。预设可覆盖，不写死 | 低 |
+| D-034 | 改过地址的**旧跳转页保留最近 2 次发布**，更早的由用户显式清理 | **已定 2026-10-18（用户拍板 B-Q05=A）** | 两次足以接住外链与搜索引擎缓存，产物不无限膨胀。注意这条与「撤下页」不是一回事：撤下要 `noindex` 而不是靠删除 | 低 |
+| D-035 | `.drafts/` 保留期**做成设置项**：14 天 / 30 天 / 不自动清理，默认 14 天 | **已定 2026-10-18（用户自定义回应）** | 三个值对应三种真实场景：日常（14）、长稿期（30）、「我就是要留到我自己删」（不自动清理，启动时提示占用）。做成设置而不是写死，是因为删草稿是不可逆动作，不该由工具替用户决定节奏 | 低 |
+| D-036 | 模板**允许携带 `renderer.mjs`**，但必须跑在受控沙箱里（能力白名单 / 5s 超时 / 逃逸检测）；五套内置预设仍全部纯声明式 | **已定 2026-10-18（用户拍板 T-Q01，ADR-0002）** | 模板作者不必为了一个轮播图去改产品源码；代价是本 ADR 里唯一显著增加工作量的决定——白名单、超时、逃逸检测三件都要有测试。默认路径（纯声明式）不受影响，所以不做模板的人也付不到这个成本 | 中 |
+| D-037 | 构建指纹从 **4 个 scope 变 5 个**：新增 `assets`（`assets/originals/**` + `assets/public/**`），比较时用 `assets.json` 的 `(path, sha256)` + 实际 `(size, mtime)`，不符才重哈希；发布级对进产物的原图强制一次全量哈希 | **已定 2026-10-18（用户拍板 C-Q02，ADR-0002）** | 原图被外部工具原地换掉、路径与大小都不变时，四 scope 会判 `fresh` 而派生图早已过时——这是冻结文件之间的真实缺口。不逐字节重算全部原图（几十 GB）是性能约束，所以粗筛 + 发布前一次性全量 | 中 |
+| D-038 | **发布阻塞变严**：未映射模块硬阻塞发布（不再「允许发布 + 留档」）；一图组照「曾经公开过」时由 warning 升级为发布级阻塞并带 `reason: previously-published`，**不新增 code** | **已定 2026-10-18（用户拍板 T-Q09 / C-Q01，ADR-0002）** | 「带残缺上线」把可修的保存期问题变成线上故障；而同一个判定给两个级别，比造第二个 code 更能保住「一个 code 一个 severity」。代价：Studio 发布前必须把「哪些页面被挡住、挡在哪」列全，否则用户只觉得按钮坏了 | 中 |
+| D-039 | `.lock` 在四个必填字段（`pid` / `host` / `startedAt` / `appVersion`）之外，**允许三个可选字段** `mode`（`process`/`session`）/ `sessionId` / `task`，缺省视为 `process` | **已定 2026-10-18（用户拍板 S-Q01，ADR-0003）** | Studio 必须区分「AI 正在改」与「上次崩溃留下的锁」：只有前者该等、后者该解。不给这个语义，用户就只能看到「上次会话异常结束」，然后在 AI 仍在写的时候手动解锁——那是双写。可选字段保证旧版本写的锁仍能读 | 低 |
+| D-040 | 包数由 **12 改为 13**，清单以 `docs/architecture/packages.md` §1 为唯一权威 | **已定 2026-10-18（用户拍板 P-Q02，ADR-0004）** | 13 不是「加一个」，是三处偏差一起收口：`address` 并入 `core-schema`（地址池是 schema 级约束 + 纯函数，不是领域服务）、`ui-primitives`+`ui-workbench` 合并为 `ui-kit`（同一套令牌与基元，拆开会出现两套按钮）、`checks` 从 `validation` 拆出（判定器零 I/O 才能单测）、`templates` 与 `site-runtime` 收窄为包（壳留在 `apps/`）。`i18n` 是既有包，只是没被列进那张 12 行表 | 中 |
+| D-041 | 「`skill-cli` 只做三个命令」读作**阶段 1 的落地范围**，不是命令面上限；命令面 = 5 条业务命令（`init` / `check` / `build` / `publish` / `verify`）+ `session` 组 | **已定 2026-10-18（用户拍板 S-Q02/S-Q03，ADR-0005）** | 阶段 1 先做 `init` / `check` / `build` 是排期，不是产品边界；M09-R03 的只读锁与 `build-output.md` §10/§11 的发布撤回必须有 `session` 与 `publish` 才能落地。资产导入走 `init --assets <dir>`（只入 `Asset` 不建 `Work`），因为阶段 1 验收句写了「导入 3 张图」——不给入口，那句验收无法执行 | 低 |
+| D-042 | **分支与合并模型**：`main` 单一主干、禁直接 push；贡献者走 PR + **squash** 合并（保 `main` 线性），站长与 AI 会话本地也走「分支 → 验证 → 合并」，不再用规划仓的 `--no-ff` 保留合并节点；`release/*` 与 `hotfix/*` 仅 Owner 可建；分支名 `<类型>/<主题>`，类型六种（`feat` / `fix` / `docs` / `refactor` / `test` / `chore`），`release` / `hotfix` 属发布流程见 `docs/dev/release.md` | **已定 2026-10-18（G-11 收口）** | 保留合并节点在单人 + AI 会话的仓库里只增加读图成本，而 squash 让 `main` 的每个提交都等于一次「可回退的完整改动」；本条与规划仓（`cinematic-zen`，`--no-ff`）不同，是**有意分歧**，因为那个仓多会话并行、需要看合并拓扑 | 中 |
+
+## 3. 硬约束
+
+来源标注：`PRD` = 简洁主 PRD v0.32；`MODULES` = 模块详细规格；`原型` = v05 可点击原型。
+
+| 编号 | 约束 | 来源 | 工程含义 |
+| --- | --- | --- | --- |
+| C-01 | Windows 优先、离线可用，编辑与检查限本机 | PRD §2、MODULES M01-R04 | 不依赖任何云服务；本地起 HTTP 服务即可用 |
+| C-02 | 不提供云端账号、云存储、代部署；无内置 AI 任务中心 | MODULES M01-R04 / M09-R04 | 认证、上传、队列全部是本机能力；不要预埋 SaaS 多租户结构 |
+| C-03 | Git 是唯一正式项目历史；草稿只防丢，检查结果不是版本 | PRD §6、MODULES M07-R02 | 保存 = 一次 commit；**禁止引入第二套快照库**（CHG-007 已废弃） |
+| C-04 | 顺序固定为：保存 → 分级检查 → 所需 Git 记录 → 可用版本 | MODULES M07-R01 | 状态机必须显式建模，不能把「保存成功」当成「已生效」 |
+| C-05 | 素材身份与作品身份分开；按内容指纹判重，文件名不作依据 | PRD §5、CHG-021 | `media` 包以 sha256 为核心索引 |
+| C-06 | 一份照片可被多个组照引用，仍保留单图身份；被引用素材不可删 | MODULES M04-R02 | 引用完整性检查必须先于删除 |
+| C-07 | 页面与作品共用全站名字池，地址上限 60 字符，重名与保留字**不自动加序号**而是拦住保存 | MODULES M08-R01 | 地址注册表是独立领域对象，不是 slugify 工具函数 |
+| C-08 | 分级检查结论「绑定受检状态」，外部变化即过期 | MODULES M07-R03—R04 | 检查结果要带输入指纹，否则无法判断过期 |
+| C-09 | 只输出选定页面及实际引用；未使用素材不因导入自动公开 | PRD §6、MODULES M06-R01 | 发布 = 引用闭包计算，不是全量构建 |
+| C-10 | 真实预览必须区别于已生效结果 | PRD、MODULES M01-R03 / M05-R08 | UI 必须能同时表达两种状态，不允许混称 |
+| C-11 | 黑金视觉、低装饰密度、衬线标题 + 无衬线工具文字、**照片保留原色不被主题染色** | 原型、DESIGN 候选 | 令牌层必须保证媒体容器不参与主题着色 |
+| C-12 | **i18n**：多语言可切换，中文为一等公民 | 用户要求（D-005） | 见第 6 节 |
+| C-13 | 桌面优先，评审视口 1366×900 / 1366×768；宽度 <900px 或高度 <600px 回退自然滚动 | 原型 v05 | 布局必须支持「固定外壳 + 具名区域内部滚动」 |
+| C-14 | 只读锁定覆盖所有窗口与写入入口；中断与刷新不自动解锁 | MODULES M09-R03 | 必须是项目级文件锁，不是 UI 禁用 |
+
+## 4. 技术栈
+
+版本号为 2026-10-17 检索所得（npm registry / 官方 changelog），实现前建议复核一次。
+
+| 层 | 选型 | 状态 | 理由 | 复核点 |
+| --- | --- | --- | --- | --- |
+| 语言与包管理 | TypeScript strict + pnpm workspace + Node 24 LTS | 已定 | sharp / git / 子进程全在 Node 生态，一处复用 | 仓库 `engines` 钉版本，入口脚本统一选择 Node |
+| 运行形态 | 无头内核 + localhost Web UI | 已定（D-003） | 见 D-003 | 端口映射与占位预检要一开始就有 |
+| 桌面壳 | Electron 44（Tauri 2 备选） | 候选·实现时定 | 主进程原生带 Node，sharp 走 prebuilt；Tauri 的 sidecar 要按 target triple 命名外部二进制、更新器强制签名不可关，而 sharp + Git + spawn agent 全要 Node | 壳只在最后一步引入 |
+| Studio 前端框架 | **Vite + React**，自带轻量 Node 服务 | 已定（D-012） | 壳内只需 `http://127.0.0.1`；文件 IO / sharp / git 走同进程 API。不走 Next：打包进 Electron 要跑 Next 服务，静态导出又拿不到服务端能力 | 与运行时共享 `packages/i18n` 的 message 目录，不共享框架 |
+| 模板运行时 | Next.js App Router + static export | 已定（D-004） | 团队经验 + 图片优化 | 多语言下的静态导出策略（第 6.5 节） |
+| 数据层 | 无数据库；人类可读文件（`content/**` + `project/*.json`）+ 可重建的只读索引 | 已定 | Git 是唯一历史；用户 agent 要能读改；diff 可审 | 索引必须可删可重建，绝不可成为第二真相 |
+| 校验契约 | zod 单一事实源 → TS 类型 / 表单校验 / JSON Schema | 已定 | 同时服务 Studio、运行时与 Skill；JSON Schema 交给 agent 用 | 诊断文案必须走 code + params（第 6.2 节） |
+| Git 操作 | 抽象层 + 系统 git（execa）优先，isomorphic-git 兜底 | 已定 | 退出码与命令输出可留档，符合 PRD 证据要求 | 用户机器没有 git 时的降级路径 |
+| 媒体处理 | sharp；sha256 文件指纹；EXIF 读取 | 已定 | 与现仓一致（C-05） | 缩略图缓存目录不入 Git |
+| 样式与令牌 | `packages/design-tokens` 输出 CSS 变量；Tailwind 只做布局工具；组件自研 | 已定（D-007） | 黑金与照片保色必须自控 | 见 5.4 |
+| 行为基元 | Base UI `@base-ui/react` 1.9.0（1.0.0 于 2025-12-11） | 建议 | 弹层、选择、Tab、开关、Tooltip 的行为与无障碍不该自研，外观也不该外包 | 必须用新包名：旧名 `@base-ui-components/react` 停在 `1.0.0-rc.0`（2025-12-04）；1.x 内已有 3 次 breaking，故 `packages/ui-primitives` 封装为必需 |
+| 数据密集件 | TanStack Table **v9**（9.3.1，9.0.0 于 2026-08-04）+ TanStack Virtual 3.14.21 | 建议 | 队列、诊断列表、历史列表、素材表都靠它 | v8 自 2022-06 起长期为默认版本，实现要按 v9 API 写 |
+| 拖拽 | 分级：帧排序优先「按钮 + 键盘」；跨分组搬运用 pragmatic-drag-and-drop 4.0.0（2026-09-24） | 建议 | 组照帧排序规模小（≤20 帧），按键移动比拖拽更可靠、更易做无障碍；拖拽不进关键路径 | pragmatic 仅 3 名 contributor、无 Release/tag、57 条提交中 54 条是内部 monorepo 同步；dnd-kit 经典线停在 `@dnd-kit/core` 6.3.1（2024-12-05）但仓库仍在活动（12 周 31 次提交） |
+| 表单 | react-hook-form 7.90.0 + zod 4.6.7 | 建议 | 与 zod 单一事实源天然对齐 | 不用组件库自带 Form，避免双套校验 |
+| 状态 | zustand 5.0.15 | 建议 | 单一 store 足够；跨窗口一致性靠文件锁与文件监听 | — |
+| 富文本 | 暂不引入（Tiptap 3.32.0 备查；Lexical 仍 0.52 未到 1.0） | 暂缓 | PRD 正文是结构化字段（三段必交、可为空），先按字段存 | 只在「分章叙事页」需要自由版式时再评估 |
+| i18n | ICU MessageFormat 单一 message 目录；运行时用 next-intl，Studio 用自建轻量 `t()` 读同一目录 | 已定方向（D-005），细节待定 | 见第 6 节 | 见 6.5 |
+| 测试 | vitest（包）+ playwright（工作台 / 公开页） | 已定 | 与现仓习惯一致 | 单一 `pnpm check` 入口 |
+| CI | GitHub Actions（windows-latest） | 已定 | 产品本身是 Windows 优先 | 分支保护需 GitHub Pro |
+
+## 5. 组件库选型（Round 1 结论）
+
+### 5.1 先把问题问对
+
+被问的是「有没有比 Ant Design 更适合这类产品的组件库」。但真正的结构事实是：**这套工作台里，能交给组件库的只有交互基元；占版面最大的是固定外壳、分区内部滚动、真站预览 iframe、设备框、诊断列表、拖拽排序、状态表达——业内没有任何库能开箱提供**。
+
+所以比选的是三件事：① 它的视觉体系有多难被黑金覆盖（改造偏离度）；② 它到底替我们省掉了哪些真正贵的组件；③ 升级一次要还多少债。
+
+### 5.2 评分维度与权重
+
+权重由「策展感是产品卖点」与「单人主力 + 社区协作者」这两个前提反推。
+
+| 维度 | 权重 | 说明 |
+| --- | --- | --- |
+| 视觉可控 / 黑金改造偏离度 | 25% | 最终界面有多少由库决定 |
+| 可移交部分的覆盖度 | 15% | 只评它能真正替我们做的那些控件 |
+| 与项目模型（zod / 文件 / Git）贴合度 | 15% | 是否迫使我们维护双套状态或校验 |
+| 长期维护与升级 | 15% | 大版本迁移成本、维护活跃度 |
+| 交付风险与单人可持续性 | 20% | 缺这个维度会得出「自研必胜」的假结论 |
+| 社区贡献门槛 | 5% | 新人能否看懂并改 |
+| 体积与运行性能 | 5% | Electron 下安装体积由 Chromium 主导，权重应低 |
+
+### 5.3 四方案打分（1–5 分，分数为判断值，非实测）
+
+| 方案 | 视觉 25% | 覆盖 15% | 贴合 15% | 维护 15% | 风险 20% | 门槛 5% | 体积 5% | 加权 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Ant Design 6（6.6.6，v6.0.0 于 2025-11-21） | 2 | 5 | 2 | 4 | 5 | 5 | 2 | **3.50** |
+| Mantine 9（9.7.2，9.0.0 于 2026-03-31） | 3 | 5 | 3 | 4 | 4 | 3 | 3 | **3.65** |
+| Semi Design | 2 | 5 | 2 | 3 | 4 | 3 | 2 | **3.05** |
+| Base UI + 自研令牌与组件 | 5 | 2 | 5 | 5 | 2 | 2 | 5 | **3.80** |
+| ~~Arco Design~~（2.66.18，仅补丁） | — | — | — | 1 | 1 | 3 | 2 | 已排除（D-006） |
+
+**关键读数不是排名，而是分差**：3.80 / 3.65 / 3.50 之间不到 0.3，说明「选哪个库」根本不是主矛盾——**主矛盾是「外观层要不要外包」**。所以结论必须是分层，不是选一家。
+
+### 5.3.1 2026-10-18 复核后的修订
+
+| 方案 | 修订 | 修订后加权 |
+| --- | --- | --- |
+| Base UI + 自研 | 「维护」5 → 3：1.x 内三次 breaking（v1.3.0 / v1.5.0 / v1.6.0），且 1.0 时刚改过一次包名 | **3.50** |
+| Mantine 9 | 维持 3.65：triage 质量全表最好（纯 issue 仅 14 条），但 8 年 8 个大版本、无 codemod（改由 LLM 文档辅助迁移），peer 锁 `react ^19.2.0` | **3.65** |
+| Ant Design 6 | 维持 3.50：纯 issue 962 条但 contributor 2,780、大版本约 3 年一次且提供 codemod | **3.50** |
+
+修订后三个方向落在 **3.50–3.65**，差 0.15 小于判断值本身的误差；把「社区贡献门槛」从 5% 提到 15%（本项目明确要接社区协作者）即可让 AntD 反超。**结论：分数不能用来定案**，改用 5.10 的硬约束筛选与真实页面 A/B。
+
+### 5.4 结论：三层分工
+
+| 层 | 归属 | 内容 |
+| --- | --- | --- |
+| 行为层 | 外部库（Base UI） | 弹层、选择器、Combobox、Tab、开关、滑块、Tooltip 的行为与无障碍。**行为永不外包给外观库，外观永不由行为库决定** |
+| 数据层 | 外部库（TanStack Table / Virtual、pragmatic-drag-and-drop） | 队列、诊断表、历史列表、素材表、排序 |
+| 外观层 | 自研（`packages/design-tokens` + 约 18–25 个组件） | AppShell、SplitPane、Toolbar、SidebarQueue、FieldGroup、StatusBadge、DiagnosisList、DeviceFrame、PreviewFrame、AddressInput、EmptyState、ReadOnlyBanner、ImportQueueRow 等 |
+
+### 5.5 为什么不选 Ant Design（逐条给反例检查）
+
+1. **它最值钱的三个组件在我们这里恰好不成立**。
+   - 大表格 → TanStack Table 覆盖 90%，我们需要的行高、状态色、分组头本来就要自绘。
+   - 树 → 合集是「扁平列表 + 缩进 + 拖拽」，不是完整 ARIA tree，用 listbox 模式实现成本远低于自研一棵树。
+   - 日期选择器 → **本产品几乎不需要**：拍摄参数是「从照片读出、可改可删」的字段，历史与版本是显示型时间戳。这一条直接砍掉 AntD 的一大半价值。
+2. **Form 会与 zod 单一事实源打架**。AntD Form 自带状态与校验系统，而我们的校验契约必须是 zod（C 系列的 schema 要同时给运行时和 Skill 用）。引入它等于长期维护两套校验。
+3. **视觉偏离不可逆**。AntD v6 已默认 CSS 变量、默认支持 React 19，工程上没问题；问题是表单一多、表格一密，界面会稳定地长成「Ant 系统后台」，而产品卖点恰恰是「有立场的黑金策展感」。改造要覆盖 primary 色阶、中性色、圆角、动效、控件高度一整套。
+4. **它解决的是我们没有的痛点**。AntD 的价值在企业级多租户中后台；本产品是单用户本地工具，没有权限矩阵、没有多语言后台配置、没有海量表单。
+
+**反例边界（诚实记录）**：如果后续「任意模块配置器」或「多来源条件构建器」落地，出现 ≥3 个复杂条件配置界面，AntD 的 ProComponents 会明显划算——届时允许局部引入，但必须走 5.7 的闸门。
+
+### 5.6 业界同类产品的实证
+
+做「本地优先 + 内容编辑工作台 + Git 为历史」这一类产品的项目，主界面几乎都不交给通用组件库：Sanity 用自研 `@sanity/ui`；Payload v3 用自研 `@payloadcms/ui`；Keystatic 用自研 `@keystar/ui`（底层 React Aria）；TinaCMS、Directus、Ghost Admin 同样是自有 UI。共同点是：**它们的外观层就是产品本身**。
+
+（据各项目仓库结构判断，未逐行核对；若要把这条写进 ADR，应各取一个 PR 或目录作证据。）
+
+### 5.7 什么情况下回头引入 AntD（触发条件）
+
+任一触发即重新评估，且只允许**局部**引入并被隔离在 `packages/ui-*` 内：
+- 出现 ≥3 个复杂条件配置界面（规则构建器 / 任意模块配置器）；
+- MVP 排期失守，且缺口集中在「树 + 大表格」两类；
+- 团队扩张到 ≥3 名前端，需要降低新人上手门槛。
+
+### 5.8 已排除
+
+| 方案 | 排除理由 |
+| --- | --- |
+| Arco Design | D-006：功能停更 + React 19 兼容不完整 |
+| Semi Design | 外观不可控 + 生态薄（周下载 28,432，为 antd 的 0.7%）。**不再是「停更」理由**：GitHub Releases 停在 v2.88.2（2025-11-18，官方声明后续只在 npm 发布），npm 已到 2.104.0（2026-10-09）、12 周 85 次提交，维护仍在进行 |
+| MUI | Material 视觉与黑金冲突最大；每个大版本「几乎重写 API」，且 v4→v5 曾被 React 18 逼迁 |
+| Park UI | 仓库实为 `chakra-ui/park-ui`（`park-ui/park-ui` 是 404）、npm 无 `@park-ui/react`、12 周 0 提交、最新发布 2024-11-22（停更约 23 个月） |
+| Radix Themes | 2026-01 后无新版，节奏放缓（Radix Primitives 本身仍可用；注意其 GitHub Releases 数为 0，版本只能看 npm） |
+| dnd-kit | **排除理由改为「不用于关键路径」**：经典线 `@dnd-kit/core` 停在 6.3.1（2024-12-05），新线 `@dnd-kit/{react,state,vue,svelte,solid}@0.5.1`（2026-10-15）仍在发，仓库 12 周 31 次提交、周下载 28.7M（全表最高）——它没有停更，是「经典线冰封 + 版本线分裂」 |
+| 富文本（Tiptap / Lexical） | 正文是结构化字段，编辑器后置（见第 4 节） |
+
+### 5.9 数据来源与复核要求
+
+版本与活跃度检索于 2026-10-17，并于 2026-10-18 用四路调研（GitHub + npm 指标、中文社区、英文社区、9 个同类产品源码核对）复核；来源为 npm registry、GitHub API、包内实际文件清单、各项目官方 changelog。**实现前必须复核**：Base UI 版本与包名、TanStack Table 主版本、Electron 主版本三项。判断性结论（视觉偏离度、覆盖度打分）无实测支撑，属本轮判断值，不得写成营销口径。
+
+复核中已验证的四个坑（写入实现清单）：`@base-ui/react` 新包名（旧名停在 RC）、`@dnd-kit/core` 经典线冰封、`@park-ui/react` 不存在、TanStack Table 已在 v9。
+
+### 5.10 反证与硬约束筛选（2026-10-18 四路调研）
+
+调研结论先说清楚：**没有任何一家在四条硬线上全胜，加权分不能用于定案**。以下是复核后的事实、被推翻的说法，以及改用硬约束筛的结果。
+
+#### 5.10.1 被推翻或修正的说法
+
+| 上一版说法 | 复核后的事实 |
+| --- | --- |
+| dnd-kit 已停更 | 经典线 `@dnd-kit/core` 停在 6.3.1（2024-12-05），但仓库 12 周 31 次提交、新线 `@dnd-kit/{react,state,vue,svelte,solid}@0.5.1`（2026-10-15）仍在发，周下载 28.7M（全表最高）。它没停更，是经典线冰封 + 版本线分裂 |
+| pragmatic-drag-and-drop 可放心替代 | 仍推荐但须记账：contributor 仅 3 人、57 条提交中 54 条标题是 `Synchronise latest changes`（内部 monorepo 同步，不能当 changelog 读）、无 Release 无 tag，版本只能看 npm（4.0.0，2026-09-24） |
+| Semi Design 已停更 | GitHub Releases 停在 v2.88.2（2025-11-18，官方声明后续只在 npm 发），npm 已到 2.104.0（2026-10-09）、12 周 85 次提交。排除理由改为「外观不可控 + 生态薄」（周下载 28,432，antd 的 0.7%） |
+| Base UI 已 1.0 稳定 | 包名已改：必须 `@base-ui/react`（1.9.0）；旧名 `@base-ui-components/react` 仍停在 `1.0.0-rc.0`（2025-12-04），装错会锁死在 RC。1.x 内三次 breaking：v1.3.0、v1.5.0、v1.6.0 |
+| 未提 Table 版本 | TanStack Table 已在 **v9**（9.3.1，9.0.0 于 2026-08-04；v8 自 2022-06） |
+| Park UI「预设停更」 | 仓库实为 `chakra-ui/park-ui`（`park-ui/park-ui` 是 404）、npm 无 `@park-ui/react`、12 周 0 提交、最新发布 2024-11-22 → 从候选池剔除 |
+| Ghost Admin 自有 UI（Ember） | 已迁到 React + Vite + Tailwind + Radix（`apps/shade`），「自有 UI」要按版本说 |
+| 未比较 i18n 能力 | 包内 locale 文件：antd 76、Semi 57、Arco 84；**Mantine / Base UI / Radix / shadcn 均为 0** |
+| 未比较样式交付 | antd 与 Chakra 走 CSS-in-JS 运行时（antd 48 个运行时依赖）；Mantine 必须显式 `import '@mantine/core/styles.css'`（包内 212 个 CSS，静态、可离线）；Base UI 零 CSS |
+
+#### 5.10.2 同类产品源码核对（内容/CMS 后台）
+
+9 个「本地优先 + 内容编辑工作台 + Git 为历史」类项目的实际依赖：
+
+| 产品 | 外观/行为底座 |
+| --- | --- |
+| Sanity | 自研 `@sanity/ui`（仅 clsx、motion、floating-ui） |
+| Payload v3 | 自研 `@payloadcms/ui` + `@faceless-ui/*` + dnd-kit |
+| Keystatic | 自研 `@keystar/ui`，底层 React Aria 3.50 / React Stately 3.48 |
+| TinaCMS | Radix + Plate + Ariakit + TanStack Table + Tailwind |
+| Directus | 全自研 Vue（约 258 个组件） |
+| Strapi | 自研 `@strapi/design-system` + `@strapi/ui-primitives`（底层 14 个 Radix 包） |
+| Ghost Admin | React + Vite + Tailwind + Radix（`apps/shade`） |
+| Decap CMS | Emotion + `decap-cms-ui-default` |
+| VS Code | 零组件库（自研 DOM） |
+
+**没有一个用 AntD / MUI / Mantine。** 用 AntD 的反例全部集中在「低代码 / 数据表后台」：NocoDB 65,288 stars（ant-design-vue）、NocoBase 24,602（antd 5.24.2）、Apache Superset 75,175（antd 6.6.5）、Appsmith（Blueprint）、ToolJet（Bootstrap + Radix）。
+
+这条证据的意义不是「跟着抄」，而是划出产品类别的分界：**内容工作台（外观即产品）走自研或 headless；低代码/数据表后台走整库。**
+
+#### 5.10.3 四条硬约束的逐条比对
+
+| 硬约束 | Ant Design 6 | Mantine 9 | Base UI + 自研外观 |
+| --- | --- | --- | --- |
+| 黑金外观是卖点 | 库决定界面；token 生效边界无文档（antd #56603 维护者确认「Spin 的 token 覆盖掉 List 的样式」，且修复推到 v6）；社区强定制案例：为改一个 Select 下拉背景耗时 40 分钟、最终只能 `.ant-select-dropdown{background:#1f1f1f!important}` | 库决定界面；主题可覆盖到组件级，但**无量化实测**能证明能做成本产品要的黑金；英文社区有「over-engineered」的强烈反感证词（被公司强制使用的场景） | 外观 100% 自有（本仓已存在，见 5.10.4） |
+| i18n 硬要求（D-005） | 自带 76 个 locale，但只覆盖分页/日期/空态等几十个词；`message` / `notification` / `Modal.confirm` 等**静态方法拿不到 ConfigProvider context**（官方文档明写），而这正是工作台里确认/提示最主要的调用方式；CJS/ESM 混用会让 locale 静默失效（#56003、#57753，半年内两次） | 包内 0 个 locale：100% 自管，无静默英文风险；日期需自行接 dayjs locale | 同 Mantine：0 个 locale，100% 自管 |
+| Electron 本地优先 | CSS-in-JS 运行时 + 48 个运行时依赖；同构 dashboard 实测 1.3 MB（antd）vs 577 KB（shadcn） | 静态 CSS（212 个文件），可离线打包；5 个运行时依赖 | 零 CSS；5 个运行时依赖 |
+| 社区协作者能改 | 门槛最低（任何前台都认识 antd），但协作者会改 `antd` 的 props，而不是改我们的设计系统 | 中等；社区有现成 pattern 可抄 | 门槛最高；必须靠 `packages/ui-kit` 把「改外观」变成改一个包 |
+| 单人可持续性 | 最省决策 | 最省集成（单张表可省 150–200 行胶水代码） | 需自建；公开基线：**~43 人日 / 8–9 周**（含 token、Storybook、axe-core、CI，其中约 1/4 花在基建与 a11y 验收） |
+
+#### 5.10.4 本项目的决定性事实
+
+**外观层不是待开发项，而是已存在的资产**：原型已有 41 屏、`src/styles/app.css` 622 行 / 607 条规则、`src/styles/tokens.css` 40 行令牌、`src/components/ui.js` 34 行内的 15 个基元（icon / link / button / badge / infoTip / sectionHeading / notice / saveDock / empty / header / image / field / statusBand / photoCard / reportRow）。
+
+所以「买一套外观」等于买回来再覆盖，是纯亏；要买的是**行为、无障碍与数据件**。这一条不依赖市场数据，只依赖本仓已有物。
+
+#### 5.10.5 结论（按证据强度分层）
+
+1. **主路线不变**：Base UI（行为）+ TanStack Table/Virtual（数据）+ 自研黑金外观（卖点）。但风险要写实——`packages/ui-primitives` 封装从「可选」升为**必需**（12 个月内 3 次 breaking，禁止业务代码直接 import `@base-ui/react`）。
+2. **拖拽改为分级**：帧排序（≤20 帧）优先「上移/下移按钮 + 键盘」，拖拽只作增强；跨分组搬运才用 pragmatic-drag-and-drop。理由：它只有 3 名 contributor、提交历史不可读，不该进关键路径。
+3. **Mantine 保留为受控例外**：若第二批（批量维护 / 审计看板 / 内容治理）落地后，表格与字段密集页反复超预算，允许在 `apps/workbench` 的**单一路由**内引入 Mantine 的 Table / Pagination / DatePicker，覆写到黑金 token；不得扩散到首屏与访客站。
+4. **AntD 的 5.7 触发条件不变**，不因本次调研升级。
+5. **Rich text 维持暂缓**：正文是结构化字段，编辑器只在「分章叙事页」需自由版式时再评估。
+
+#### 5.10.6 为什么现在不应直接定案
+
+社区里最有操作性的判据是「当组件库开始妨碍你写功能时，才是换库的信号」。本产品还没有写过一行真实功能，现在任何定案都是**在市场印象上做决定**，不是在真实摩擦上做决定。
+
+建议 2–3 天做一次同页 A/B：A（Base UI + 现有令牌）与 B（AntD 6 + 主题覆写）各复现 **W06 作品列表 + 批量操作栏**（原型已有像素基准），用同一套验收：
+
+- 视觉：与原型截图逐项比对，偏离项计数（目标 A ≤ 2 处、B ≤ 5 处）；
+- 行为：批量选择、全选、跨页保持、确认弹窗、撤销；
+- 中文输入法：搜索框拼音输入不吞字、不误触发提交；
+- i18n：切英文后无残留中文、无库文案静默退回英文；
+- 键盘：Tab 走完列表 → 批量栏 → 弹窗，焦点不丢；
+- 打包：Electron 冷启动与首屏产物体积（目标 B ≤ A × 1.5）。
+
+任一项不过则该方案降级；两项都过则按「偏离项更少」定案。
+
+## 6. i18n 架构约定（C-12 展开）
+
+i18n 不是「界面文案抽个字典」，它先约束了**错误与状态的表达方式**。这一节是硬约定，违反会导致后期翻译要重写规则执行器。
+
+### 6.1 必须覆盖的四个层面
+
+| 层面 | 内容 | 边界 |
+| --- | --- | --- |
+| Studio 界面 | 菜单、表单标签、按钮、帮助、空态、错误提示 | 全部进 message 目录，不硬编码 |
+| 运行时公开站 | 导航、空态、错误页、复制链接、页脚、无障碍标签 | 与 Studio 共用 message 规范，独立 catalog |
+| 诊断与检查结论 | 分级检查的每条结果、阻塞理由、修复建议 | 必须是 code + params，见 6.2 |
+| 文档与社区 | 贡献者文档、issue 模板、提交规范 | 中文为主语言，英文为第二语言（推进节奏待定） |
+
+### 6.2 诊断与错误：code + params，禁止拼好的句子
+
+- 规则执行器只输出 `{ code, severity, params, target }`，**不允许**在规则里拼「标题超过 20 个字符」这样的成品句子。
+- 文案在 message 目录里按 `code` 查表，参数做 ICU 插值。
+- 理由：① 换语言不用改规则；② Skill 与 agent 拿到的是稳定 code，可判断与复现；③ 同 code 可聚合同类问题（PRD 要求「同问题合并影响位置」）。
+- 这条同时约束 Studio、运行时与 `skill-cli`：三者共用同一份 code 表。
+
+### 6.3 内容与语言的关系
+
+- 作者撰写的内容（标题、正文、图注）**不自动翻译**，也不做多语言内容副本；首版一种内容语言。
+- 站点壳层（导航、按钮、空态、错误页）跟随站点语言设置。
+- 检查器不得把「内容语言与界面语言不一致」判为错误。
+
+### 6.4 地址与名字池不受语言影响（已被 D-021 取代）
+
+- ~~地址是全站唯一标识（60 字符、共用名字池、父子联动、保留字拦截），按语言分池会直接破坏唯一性，明确不做。~~
+- **本节结论已被 D-021 推翻（2026-10-18）**：地址池按语言独立取名，唯一性只在同一 locale 内校验；跨语言重名允许，`hreflang` 靠 `pageId` 关联。保留本条只为说明当时为什么担心——担心的是「唯一性没有定义域」，D-021 的解法是**把定义域从全站改成单语言**，唯一性并没有被放弃。
+- 仍然成立的部分：60 字符上限、父子前缀联动、保留字拦截、改标题不改地址。
+
+### 6.5 技术选型（细节待定）
+
+- 统一使用 ICU MessageFormat 作为 message 格式，全仓一份规范。
+- 运行时（Next.js App Router + static export）：locale 策略已定 = **每种语言生成一份独立站点产物**（D-018），不做 `/en/` 子路径单产物；地址池按语言独立取名（D-021），唯一性只在同一语言内校验。
+- Studio（Vite + React，D-012）：自建轻量 `t()`，与运行时**共用同一份 message 目录**（`packages/i18n`），不共用框架与渲染层。
+- `packages/i18n` 作为独立包，向上暴露 `t(code, params)`；诊断 code 表与界面文案分文件存放，避免耦合。
+
+### 6.6 排版与字体
+
+- 中文衬线标题字体栈需要显式声明（现仓已有中文渲染踩坑记录，新仓直接内置字体栈与回退顺序）。
+- 中英混排：数字与英文使用无衬线工具字体，避免衬线在中英混排下断字。
+- 字号与行高必须在令牌层按语言给出差异（同一套令牌，不同语言的 measure 不同）。
+
+### 6.7 验收点
+
+- 切换到第二语言后：无硬编码中文残留、无布局溢出、无乱码。
+- 同一条诊断在两个语言下 code 相同、仅文案不同。
+- 地址、素材指纹、Git 提交内容不因语言切换而变化。
+
+## 7. 仓库结构（待建）
+
+```
+photography-site-builder/
+├─ AGENTS.md / CLAUDE.md            薄入口，只做路由
+├─ README.md / CONTRIBUTING.md / GOVERNANCE.md / CODE_OF_CONDUCT.md / SECURITY.md / LICENSE
+├─ .github/  workflows · ISSUE_TEMPLATE/ · pull_request_template.md · CODEOWNERS · copilot-instructions.md
+├─ apps/                             **不发布**的宿主与运行时
+│  ├─ studio/                       工作台（先本地 web，后套 Electron 壳）
+│  └─ site-runtime/                 模板运行时（访客站）
+├─ packages/                         **可发布 / 可被外部引用**的单元，13 个（ADR-0004）
+│  ├─ core-schema/                  zod 单一事实源 + 地址池/保留字（并入原 address）
+│  ├─ project-io/                   项目目录读写与版本迁移
+│  ├─ media/                        sharp、sha256 指纹、EXIF
+│  ├─ git-service/                  保存 = commit、历史、保护现场
+│  ├─ validation/                   装配、分级、Result、退出码
+│  ├─ checks/                       12 条判定器（一条规则一个纯函数，零 I/O）
+│  ├─ compose/                      取材、跟随/固定、模块 → 页面
+│  ├─ site-runtime/                 渲染内核（纯函数，不落盘）
+│  ├─ templates/                    模板加载器 + 5 套内置预设 + 加载校验
+│  ├─ ui-tokens/                    黑金令牌，媒体容器不参与着色
+│  ├─ ui-kit/                       行为基元（Base UI）+ 工作台自研组件
+│  ├─ i18n/                         文案目录 + t()（C-12 的落点）
+│  └─ skill-cli/                    命令白名单、参数校验、退出码
+├─ examples/                        可直接打开的完整样本项目（演示 / 验收 / 新人上手）
+├─ templates/                       （不存在：内置预设随 `packages/templates` 发布，见下）
+├─ fixtures/                        正常 / 异常 / 缺件 三个最小样本（测试用）
+├─ tests/e2e/
+└─ docs/                            ROADMAP · specs · architecture · adr · dev · contributing · records
+```
+
+**划分口径：能不能发出去。** `apps/` 里的东西只在本机跑、永不发布；`packages/` 里的东西要么发布、要么被 `skill-cli` 与外部模板引用，所以它们的公共入口与版本必须受控。同类项目的实证是 5/5 都用这条口径（payload 的 45 个可发布包 vs 只做宿主的 `app/`；directus 的 `api/` `app/` `sdk/`），但目录名各叫各的（`app/` `dev/` `dev-projects/` `examples/`）。我们保留 `apps/`（pnpm 与 Turborepo 生态的通用约定），**只吸收它们真正的分类规则，不吸收命名**。
+
+**`examples/` 与 `fixtures/` 不是同一件事**：`examples/` 是能给人看的完整项目（带真实照片与成品站），`fixtures/` 是给测试用的最小样本（几十 KB、字段边界齐全、故意含异常）。五个参照项目全部有前者（payload `examples/` 13 个、sanity `dev/` 14 个、keystatic `dev-projects/` 6 个、tina `examples/` 5 个）；只有把示例塞进 `apps/` 才会与 studio 争"谁是 app"。
+
+**模板是数据，但加载器是包**（P-Q01 / ADR-0004 修正了本节早期结论）：`packages/templates` 只做「读取 + 校验 + 5 套内置预设」，预设本身是随包发布的 JSON 数据（`packages/templates/presets/*`），不单独占一个根目录。用户的自定义模板永远放在**用户项目目录**里（`docs/specs/template-contract.md`），不经过 npm——一旦要求 `npm install` 才能用模板，就击穿了「项目文件自持」的产品前提（PRD 四件套）。
+
+### 7.1 包边界门禁（D-002 的配套，必须自动化）
+
+13 包细分只有在边界被机器检查时才成立，否则半年内会退化成一个平铺目录。规则分两层：
+
+**第一层：`package.json` 的 `exports` 白名单（最有效）**。每个包只导出明确列出的入口，深层路径一律不可达。同类项目里 sanity 的做法是 `boundaries/entry-point: error` + `default: disallow`（允许清单之外全部报错），这比"约定不许 import"强得多——因为违规会当场失败，而不是靠人 review 发现。
+
+**第二层：方向规则（eslint `import/no-restricted-paths` 或 `dependency-cruiser`，进 `pnpm check`）**：
+
+1. `packages/*` **不得** import `apps/*`
+2. `apps/site-runtime` **不得** import `apps/studio`（反向同样禁止）
+3. `ui-kit` / `ui-tokens` **不得** import 业务包（`compose` / `project-io` / `validation` / `checks`）
+4. `core-schema` 保持**零运行时依赖**（除 zod），任何包都不得反向 import 依赖它的上层
+
+执行方式：`dependency-cruiser` 或 eslint `import/no-restricted-paths` 写进 `pnpm check`，PR 时跑。规则文件本身纳入评审，改规则要说明理由。
+
+### 7.2 用户项目目录契约（D-015）
+
+这是**用户自己的摄影项目目录**，不是本仓。它同时是 Studio 的打开单位、Skill 的工作目录、Git 的仓库根：
+
+```
+我的作品集/                        ← 目录名由用户起，可含中文
+├─ project.json          必需。schemaVersion / site / navigation / addresses（**按语言分池**，约束 4）；不存作品内容
+├─ content/
+│  ├─ works/<ULID>.md    作品（单图与组照同一套 schema），一件一个文件，文件名是 id 不是 slug
+│  ├─ pages/<ULID>.md    站点页面（关于、联系等）
+│  ├─ assets.json        全部照片的元数据（指纹、EXIF 摘要）——高频结构化数据，不拆文件
+│  └─ collections.json   合集树
+├─ assets/
+│  ├─ originals/         原图副本（<sha256>.<ext>；默认不进 Git，见 D-031）
+│  └─ public/            响应式变体与缩略图（可重建，不进 Git）
+├─ .drafts/              未保存草稿：防丢，但不是版本（M07-R06）
+├─ .lock                 项目级独占锁（C-14）
+├─ .gitignore            工具生成，不手改
+└─ .git/                 唯一正式历史（M07-R02）
+```
+
+**`content/features/` 首版不建**（L-Q01 结论）：站点级设置归 `project.json`，不设第二处。将来真出现「大段站点文案」再回来加，届时按 ADR 流程。
+
+三条约束：
+
+1. `project.json` **不得**存作品内容——作品只在 `content/`，否则必然双写、必然漂移。
+2. 一切可重建的产物（变体图、索引、构建输出）都不进 Git，靠 `schemaVersion` + 重建命令恢复。
+3. `.drafts/` 与 Git 的关系必须显式写进文档：草稿是防丢不是版本；恢复前先保护当前现场。
+
+第四条（D-021 的落地）：`addresses` 是 `{ [locale]: { [pageId]: slug } }` 的两层结构，**不是**平铺的一个池。含义有三：唯一性只在同一 locale 内校验；某语言缺地址时视为「该语言未发布此页」，不自动继承中文地址；跨语言切换靠 `pageId` 关联，不靠地址相同。
+
+### 7.3 落地顺序（阶段 0–3）
+
+「先贯穿一条链路、再补齐骨架」（D-017）的具体排法。每个阶段都有可运行的验收，不靠「写完了」判断。
+
+**前置条件**：阶段 0 开工前，第 14 节的**批 1（G-01 数据模型 / G-02 目录契约 / G-08 产物契约）**必须先产出并冻结。理由是这三项决定 `packages/*` 的导出形状与 `types` 骨架，先建仓会让空壳包按「先用着」的形状定型，之后再改就要动全部调用方。
+
+**阶段 0 · 骨架（1–2 天，只写配置与空壳）**
+
+- 根配置：`pnpm-workspace.yaml`、`package.json`（`packageManager` + `engines.node >=24`）、`tsconfig.base.json`、`.npmrc`、`.gitignore`、`LICENSE`、`.changeset/config.json`（`fixed` 全包组，D-026）。
+- 入口四件：`AGENTS.md`（≤150 行）+ `CLAUDE.md`（一行 `@AGENTS.md`）+ 两个 3 行适配文件。
+- CI：**一个** `ci.yml`（install / lint / typecheck / test / docs:check），用 `paths:` 分流；PR 模板带 Before / After / Why / release-note 四段。
+- 门禁：`scripts/check-agent-docs.mjs` 先实现 8.4 的第 1、2、5、7、8 条（链接、路径、域封闭、无符号链接、命令存在性）。
+- 13 个 `packages/*`：`package.json` + `src/index.ts` 空导出 + `exports` 白名单，不含业务代码。
+- **验收**：`pnpm install && pnpm check` 全绿；故意把 AGENTS.md 里一条路径改错，`docs:check` 必须失败。
+
+**阶段 1 · 内核最小闭环（可无界面跑通）**
+
+- 实现顺序按依赖：`core-schema` → `project-io` → `media`（指纹）→ `git-service` → `validation`（先 3 条规则）→ `checks` → `compose`（先 1 个页面）→ `site-runtime` + `templates`（先 1 套预设）。**`project-io` 不得 import `media`**（P-Q04）：需要哈希时由调用方传入已算好的摘要。
+- `skill-cli` 阶段 1 的落地范围是 `init` / `check` / `build` 三条（D-041：命令面本身是 5 条业务命令 + `session` 组，不是上限）。
+- **验收**：在空目录里由命令行完成「初始化 → 导入 3 张图（`init --assets`）→ 写 3 件作品 → 检查 → 生成站点 → 自动 commit」；`dist/<locale>/site-manifest.json` 的 `inputs` 指纹与源文件一致；改一张图后对应页面结论变「过期」。
+
+**阶段 2 · Studio 与真实预览**
+
+- `apps/studio`（Vite + React）接入 11.2 的三条本机服务安全约定；预览写 `dist/.preview/`。
+- **验收**：浏览器里完成与阶段 1 相同的链路；端口被占用时报错并给出更换方式，**不静默换口**；断网可用。
+
+**阶段 3 · 骨架铺满 + 桌面壳**
+
+- 25 个管理对象按宿主分组实现、10 个公开页、≥5 套模板预设（D-017）。
+- Electron 壳：窗口、菜单、文件对话框、自动更新签名。
+- **验收**：安装包在干净 Windows 上跑通全链路；卸载后用户项目目录仍可被命令行继续使用（无壳依赖）。
+
+## 8. 文档结构与 AI 协作入口
+
+三层，各管一件事：**入口层**回答「我该读什么」，**事实层**回答「它是什么」，**记录层**回答「当初为什么这么定」。三层之间只许链接，不许复制。
+
+### 8.1 目录
+
+```text
+├─ AGENTS.md                  唯一权威入口（≤150 行，硬上限 300）：快照 / 读取顺序 / 红线 / 路由
+├─ CLAUDE.md                  一行 `@AGENTS.md` 转发（Claude Code 支持文件导入）
+├─ .cursor/rules/entry.mdc    3 行说明，指向 AGENTS.md（Cursor 不支持导入）
+├─ .github/copilot-instructions.md  同上
+├─ .github/                   PR 模板（Before/After/Why/Release note 四段）、ISSUE 模板、CODEOWNERS、workflows/ci.yml
+├─ .agents/skills/<name>/SKILL.md    高频流程（3–5 个起步；AGENTS.md 只写「何时加载哪个」）
+├─ README.md                  给人看的简介；**不写状态**
+├─ CONTRIBUTING.md  GOVERNANCE.md  CODE_OF_CONDUCT.md  SECURITY.md  LICENSE(AGPL-3.0)
+└─ docs/
+   ├─ README.md               文档地图：唯一的导航入口（由 frontmatter 生成）
+   ├─ ROADMAP.md              进度唯一权威：现在在哪、下一步做什么
+   ├─ specs/                  现行权威（D-008）：PRD、模块、追溯、数据契约、objects/
+   ├─ adr/                    NNNN-标题.md；只可 supersede；必带「否决了什么」
+   ├─ architecture/           packages.md：13 个包各拥有什么、依赖谁、允许/禁止边
+   ├─ dev/                    环境、命令、调试、测什么、怎么发布
+   ├─ contributing/           代码风格、提交规范、PR 检查单、review 期望
+   └─ records/                YYYY-MM-DD-主题.md，只增不改（调研、实验、迁移待办）
+```
+
+**`docs/ai/` 默认不建。** 我原本规划了 `MAP.md` / `RECIPES.md` / `PITFALLS.md` 三件，但横评 6 个开源项目（next.js、supabase、calcom、biome、TanStack Query、shadcn）后发现：**没有一家做到这个量级的分层**。主流形状是「一个 AGENTS.md + 一个 CONTRIBUTING.md + `.agents/skills/` 里 3–5 个流程」——supabase 22 个、next.js 21 个、biome 11 个 skill，全部是这个形状。所以改成：**先用单文件 + skills，真写不下再拆**；拆的门槛是 AGENTS.md 超过 300 行，或某个主题需要独立的输入输出契约。
+
+### 8.2 AGENTS.md 只做四件事（≤150 行，硬上限 300）
+
+1. **项目快照**：5 行——这是什么、给谁用、四件套各是什么。
+2. **首次读取顺序**：3 步以内；其余一律靠任务路由，不靠顺序表。
+3. **硬红线**：8 条以内，每条必须能被 grep 或脚本检查（例：`packages/*` 不得 import `apps/*`）。
+4. **路由表**：任务类型 → 只读 1–2 个文件或 1 个 skill。
+
+**参照系**：TanStack Query 的根 `AGENTS.md` 只有 **10 行**（纯路由，把 AI 条款引流到 34 行 `AI_POLICY.md`），next.js 的则是 **535 行**全量事实——两者都能工作，差别在于维护人数。单人 + 少量协作者取前者伸缩性更好；150 行是给「快照 + 红线 + 路由」留的余量，不是硬指标。
+
+**不放**：架构细节、命令全表、目录说明、历史决策——它们分别属于 `architecture/`、`dev/`、`README`、`adr/`。入口文件越长，越容易被工具整篇塞进上下文然后被忽略。
+
+### 8.3 六条硬规则
+
+1. **单一入口 + 薄适配**：只有 AGENTS.md 承载规则；其余三个工具文件各 ≤5 行，一句话指向它。
+2. **薄适配用「转发」，不用「复制」**。Claude Code 支持文件导入，因此 `CLAUDE.md` 只写一行 `@AGENTS.md`；Cursor 与 Copilot 不支持导入，各写 3 行说明并指向 AGENTS.md。先例：supabase 的 4 个 `CLAUDE.md` 全部只有一行 `@AGENTS.md`。**唯一不许的做法是符号链接**——Cherry Studio 的 `AGENTS.md` 就是 symlink→`CLAUDE.md`（git mode `120000`），在未开 Developer Mode 的 Windows 上 checkout 出来是 **0 字节**，读 AGENTS.md 的工具拿到空文件还照常开工，规则静默失效。本项目 Windows 优先，这条路直接封死。
+3. **一个事实一个家**：同一事实只在一处展开，其余地方只链接。
+4. **现行 / 决策 / 记录三分**：`specs/` 只放现行；被取代的进 `records/`；判断进 `adr/` 且必须写「否决了什么、为什么否决」。
+5. **状态单一写点**：`docs/ROADMAP.md`（本文件只记设计与决策，不记进度）；README 与 AGENTS.md 都不写状态。
+6. **编号由脚本分配**：ADR 与问题编号走取号器，禁止人工避让。
+
+### 8.4 门禁：八条可自动化检查
+
+`pnpm docs:check` 进 CI；本地 pre-commit 只跑第 1、2 条。**CI 用 `paths:` 限定触发**（只有 `docs/**` 与 `AGENTS.md` 变更时才跑），避免每次提交都等文档检查——biome 的 `lint_rule_docs.yml` 就是这么做的。
+
+| # | 检查 | 防的是什么 |
+| --- | --- | --- |
+| 1 | 所有相对链接可解析 | 文档互相指向已删除的文件 |
+| 2 | AGENTS.md 下**每一行提到的路径**真实存在 | 入口路由表腐化——这类体系最常见的死法 |
+| 3 | 每篇文档 frontmatter 的 `sources: [路径]` 逐条存在 | 代码目录一挪，文档当天变红（最便宜的抗腐烂手段） |
+| 4 | `docs/README.md` 由 frontmatter 生成，`--check` 防漂移 | 手写索引必然与内容脱节 |
+| 5 | **文档域封闭集**：`docs/` 只允许 7 个子目录，根目录禁散 `.md` | 随手往 docs/ 丢文件，半年后没人知道该读哪篇 |
+| 6 | ADR 与规格编号唯一且连续 | 人工避让撞号 |
+| 7 | 仓库内无符号链接 | Windows 上静默失效（见 8.3 第 2 条） |
+| 8 | AGENTS.md 里出现的每条 `pnpm <script>` 都存在于 `package.json`，且写明的 Node/pnpm 版本与 `engines`、`packageManager` 一致 | 规则里写了命令，命令早就不存在 |
+
+第 2、3、8 条是同一种病：**入口文件里写着路径和命令，被测对象却悄悄搬走了**。calcom 是现成的病例——`agents/README.md` 41 条规则链接里 1 条断链（指向 `patterns-workflow-triggers.md`，实际文件叫 `patterns-trigger-dev.md`），另有 2 个存在的规则文件没被索引，而全仓没有任何机制发现这件事。
+
+### 8.5 明确不做的四件
+
+1. **不做中英双语配对**（`foo.md` + `foo.zh.md` + hash sidecar）。本仓文档主语言是中文、社区以中文贡献者为主；双语把每次修订成本翻倍，而它保护的是「海外贡献者读文档」这个尚未出现的需求。**产品 i18n 是另一件事**（C-12 / D-005），不受此限。
+2. **不要求每个 PR 都写 ADR**。只有「维护者可能重新讨论的决定」需要写：架构、跨模块契约、磁盘/线路格式、流程变更、被否决的方案。琐碎改动强制留痕会把记录变成仪式，最后没人写。
+3. **不做手写文档索引**。`docs/README.md` 由 frontmatter 生成。反例：规划仓 README 称 `plans/` 有 9 份、实际 83 份——手写索引的漂移不需要任何理由。
+4. **不建「规则分节体系」**（`_sections.md` + `_template.md` + 按前缀分组的几十个规则文件）。calcom 这套有 47 个规则文件，需要人守索引，已经守漏了（见 8.4 末）。规则一旦多到需要自己的目录学，它就已经不是给 agent 读的，是给自己看的。
+
+### 8.6 记录层的边界
+
+`specs/` 写「现在必须怎样」，`adr/` 写「为什么是现在这样、当时否决了什么」，`records/` 写「那天发生了什么」。同一件事在三处各写一句概括可以，但**展开只能有一处**；发现两处都在展开时，删掉一处并留下链接。
+
+## 9. 待拍板项
+
+| 编号 | 事项 | 选项 | 推荐 |
+| --- | --- | --- | --- |
+| P-01 | 组件库路线（D-007） | A 三层分工不引通用库 / B AntD6 起步经封装层 / C Mantine 9 | **已拍板 A（2026-10-18）** |
+| P-02 | Studio 前端框架 | A Next.js（与运行时同栈）/ B Vite + React（更轻、与壳更贴） | **已拍板 B（2026-10-18）**，见 D-012 |
+| P-03 | 规格是否迁入本仓 `docs/specs/`（D-008） | A 迁入并宣布唯一权威 / B 规划仓保留权威 | **已拍板 A（2026-10-18）** |
+| P-04 | 运行时多语言地址策略 | A `/en/` 子路径 / B 每语言独立产物 / C 地址前缀不入名字池 | **已拍板 B（2026-10-18）**，见 D-018 |
+| P-05 | 正式产品名与正式预设命名 | — | **已拍板：首版前再定**，在此之前统一用占位作用域（D-019） |
+| P-06 | 是否执行 2–3 天同页 A/B（5.10.6） | A 执行（Base UI vs AntD 6 各复现 W06 + 批量栏）/ B 跳过，直接按 A 路线定案 | **已拍板 A（2026-10-18）**，待排期执行 |
+| P-07 | 首个可交付版本的范围 | A 垂直切片 / B 骨架铺满 / **C 两者都做** | **已拍板 C（2026-10-18）**：两者都做，按「先贯穿一条链路、再补齐骨架」的顺序，见 D-017 |
+| P-08 | 多语言下地址池是每语言一份还是跨语言共享 | A 每语言独立取名（允许同名）/ B 一套池跨语言共享 | **已拍板 A（2026-10-18）**，见 D-021 |
+| P-09 | monorepo 发版策略 | A changesets **fixed**（全包同号）/ B changesets independent（各包独立号） | **已拍板 A（2026-10-18）**，见 D-026 |
+| P-10 | 13 个包的目录分组 | A 平铺 `packages/<name>` / B 按域分组 `packages/<scope>/<name>` | **已拍板 A（2026-10-18）**，触发线写死于 D-027 |
+| P-11 | lint / format 工具链 | A Biome（单工具）/ B ESLint + Prettier | **已拍板 B（2026-10-18）**，见 D-028 |
+
+## 10. 原型资产的处理（v06 冻结方案）
+
+**现状**：规划仓 `prototypes/photography-site-builder/` 已到 v06，覆盖 15 个工作台屏（T01–T15）、9 个弹层（D01–D09）、10 个公开页（W01–W10，含 C01 大图），合计 25 个管理对象；零依赖、纯 HTML/CSS/ES modules + 内存假数据。配套证据在 `docs/product/photography-site-builder/evidence/v06/`（约 100 张截图 + VALIDATION.md + 两份 json）。
+
+### 10.1 定性：它是参考实现，不是产品代码，也不是规格
+
+- **不是产品代码**：vanilla JS + 内存 model + 假数据，与产品的 React + zod + Git 完全异构。把它搬进产品仓，等于把假实现焊进真架构。
+- **不是规格本身**：规格是文字契约（允许什么、禁止什么、失败如何反馈）；原型只是规格的一种可运行表达，二者冲突时以规格为准。
+- **是行为与像素的参考实现**：它把「空态/脏态/只读/失败/过期」这些状态真的画出来了——这是纯文字 PRD 最难表达的部分。
+
+### 10.2 只有三样东西进产品仓
+
+1. **`docs/specs/objects/`** — 25 个对象的登记表：身份、宿主页、形态（view/dialog/public）、所属模块、入口、**状态列表**。数据源是 `src/data.js` 的 `objectIndex`，状态列表直接转成验收用例。
+2. **`design/baseline/`** — 精选像素基准 **12–20 张**（不是 100 张）：W06 作品列表、T08 单图编辑、T12 编排、T03 导入队列、W03 目录入口、D01 重复检查，外加各自的 readonly / empty 关键态。用于 D-009 的 A/B 与后续实现的偏离判定。
+3. **`fixtures/states/`** — 状态矩阵（对象 × 状态 → 期望可见反馈），供 e2e 参数化。
+
+其余全部留在规划仓：原型代码、100 张历史证据、v01–v05 的迭代记录。理由是原型依赖本仓 `public/video_import/` 的素材（跨仓依赖），迁进产品仓会把一个历史资产变成产品依赖。
+
+### 10.3 四条纪律
+
+1. **v06 冻结**，原型不再演进。要改设计：先改产品仓 `docs/specs`，需要视觉验证再临时改原型，改完必须回写规格。**禁止只改原型不改规格**——这是这类项目最常见的死法。
+2. **引用一律带 commit**：产品仓文档引用原型时写 `prototype v06 @ <planning-repo commit>`，不写路径（路径会漂）。
+3. **不搬代码**：禁止复制 `src/objects/*.js` 或 `app.css` 进产品仓。令牌可以对照重写，不能直接 import。
+4. **用完就降级**：`docs/specs/objects/COVERAGE.md` 维护三列对照表（屏幕 / 产品里程碑 / 状态：参考·已实现·已降级），某屏实现通过像素基准后即降级，避免永远背着 41 屏。
+
+### 10.4 与 D-009 的关系
+
+A/B 的视觉基准**直接取 v06 已有的 W06 与批量操作栏截图**，不新画一版。这样 A/B 判定的不是「谁更好看」，而是「谁的偏离项更少」——基准是既有的，不可事后调整。
+
+## 11. 运行时架构（进程、并发与失败模型）
+
+这一节回答「代码怎么跑起来」：四层边界怎么切、重活在哪跑、失败长什么样。判据只有一条——**删掉整个界面层，`psb` 命令必须仍能完成「导入 → 检查 → 发布」全链路**。这条不成立，说明业务规则漏进了 UI。
+
+### 11.1 四层边界
+
+| 层 | 在哪 | 允许做 | 禁止做 |
+| --- | --- | --- | --- |
+| 内核 | `packages/*`（纯 Node，无 Electron API） | 读写项目文件、跑 Git、处理图片、执行规则、渲染站点 | 弹窗、菜单、任何窗口对象 |
+| 服务 | `apps/studio` 的本地服务（127.0.0.1） | 把内核能力暴露为 HTTP + SSE | 自己实现业务规则 |
+| 界面 | Vite + React（先浏览器，后 Electron 窗口） | 读接口、发命令、渲染诊断 | 直接碰 `fs` / `git` |
+| 壳 | Electron main | 窗口、菜单、文件对话框、自动更新、看护服务进程 | 业务逻辑 |
+
+**为什么走本机 HTTP 而不是 Electron IPC**：D-003 已定「先无头内核 + localhost Web UI」，界面本身就是个网页。用 HTTP 意味着同一个界面既能在浏览器调试，也能被 Electron 包起来，还能被 e2e 直接驱动；IPC 会把这三种能力锁在一种运行时上。代价是必须自己处理本机端口的安全（见 11.2）。
+
+**内核同时可被进程内直接调用**：`packages/*` 导出的是普通函数，`skill-cli` 直接 import，不经 HTTP。所以「删掉界面层仍能跑全链路」在类型层面就是成立的，不需要额外抽象。
+
+### 11.2 本机服务的三条安全约定
+
+localhost 不是安全边界——用户浏览器里任何一个网页都能向 `127.0.0.1:端口` 发请求。因此：
+
+1. 只 bind `127.0.0.1`，不 bind `0.0.0.0`（避免同网段可访问）。
+2. 启动时生成一次性 token，界面与接口都带它；token 写进 `.studio/session.json`，重启即失效。
+3. 校验 `Origin`/`Sec-Fetch-Site`，拒绝来自外部站点的跨源请求；写操作只接受 `POST` + JSON。
+
+这三条不做，一个恶意网页就能让用户机器上的工具「保存并发布」。
+
+### 11.3 重活不占界面线程
+
+- `sharp` 解码/编码、批量扫描、EXIF 读取、站点构建 → `worker_threads` 池（Electron 下用 `utilityProcess`，两者接口由 `packages/media` 抽象）。
+- 主进程只编排；进度用事件流 `{ taskId, phase, done, total }`，取消用 `AbortSignal` 逐层传到 worker。
+- 并发上限默认 `min(4, cores - 1)`：本产品的瓶颈是笔记本散热与磁盘 IO，不是 CPU。调高只会让风扇先响。
+
+### 11.4 一次操作 = 一个可回滚事务
+
+- 单文件写入：临时文件 + `rename`（原子替换）。
+- 多文件操作：先写 `.txn/<id>.json` 日志（列出待写/待删清单），再逐条落盘；失败按日志逆序回滚，成功后删除日志。进程被强杀时，下次启动看到残留日志就走「保护现场」而不是自动重放。
+- **Git 串行队列**：同一项目同时只允许一个 git 子进程。`index.lock` 冲突是桌面工具最常见的崩溃与丢数据来源，不能靠重试掩盖。
+- 项目级锁文件 `.lock`：写 pid、主机名、启动时间；**不让界面自动删锁**，交给「恢复现场」流程（对应 M07-R06）。
+
+### 11.5 失败用返回值，不用异常
+
+内核导出函数统一返回 `Result<T>`：
+
+```ts
+type Diagnostic = {
+  code: string;
+  severity: 'error' | 'warning' | 'info';          // 与 diagnostics.md §2 一致（早期写 'warn' 是笔误）
+  params: Record<string, string | number | string[]>;  // 允许数组：M07-R05 要求「列出全部位置」
+  target: { kind: 'asset' | 'work' | 'collection' | 'page' | 'module' | 'project' | 'address' | 'artifact' | 'repo' | 'check'; id: string };
+  evidence?: { path: string; range?: [number, number] };  // 行号区间，不是单个 line
+}
+
+type Conclusion = {          // C-08「结论必须绑定受检状态」的载体，定义见 checks.md §5
+  checkId: string; ruleId: string; verdict: 'pass' | 'fail';
+  diagnostics: Diagnostic[];
+  inputs: { path: string; sha256: string }[];
+  inputDigest: string; externalInputs: string[];
+  checkedAt: string;         // 仅展示，不参与过期判断
+}
+
+type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[] }
+```
+
+- 异常只表示「程序错误」（bug），不表示「用户操作不合法」。原因：分级检查（M07-R03）本来就要把失败当**结果**展示并留档；用异常会把结构化上下文（哪个文件、哪一段、什么参数）丢在栈里，UI 只能显示一句人话。
+- 界面一律按 `code` 查表渲染（与 6.2 同一条规则），内核不产出成品文案。
+- `evidence.path` 让界面能直接跳转到出错位置，这是「结论绑定受检状态」（C-08）能被用户信任的前提。
+
+### 11.6 产物契约
+
+- 输出 `dist/<locale>/`，每语言一份、**自包含**（D-018）；manifest 也每语言一份：`dist/<locale>/site-manifest.json`（D-029）。
+- manifest 记四类输入指纹（`content` / `project` / `templates` / `renderer`）+ 每页的 `inputs[]` 与 `inputDigest`，所以过期判断可以只读完成、精确到单页：任一 `inputs` 变化 → 该页结论标为过期（C-08），不必全量重跑。
+- 根下另有 `dist/build-index.json`，只做本机索引（现存哪些语言的产物），**不参与部署、不进 Git**。
+- 预览写 `dist/.preview/<locale>/`，发布走 `.staging` → 两步 `rename` 原子替换 `dist/<locale>/`——「真实预览必须区别于已生效结果」（C-10）在文件系统层面就被强制，而不是靠界面自觉；且 `publish` 必须重新构建，不接受把预览改名转正。
+- 页面落盘形态：`<slug>/index.html`（D-030），清单的 `pages[].path` 是唯一真相，模板不得自己拼路径。
+
+## 12. 同行参考台账（借用 / 不借用）
+
+调研实证来源：`gh api` 读 payload / keystatic / sanity / tinacms / directus / next.js / supabase / calcom / biome / TanStack Query / shadcn 共 11 个仓，加上本机实读的 Cherry Studio（`E:\project\code\cherrystudio`，HEAD `cc478e3b98`）。下表只记**被采纳或被明确否决**的点；没列的不代表没看，只代表不构成决策。
+
+### 12.1 采纳（已写进正文章节）
+
+| 来源 | 可借鉴点 | 落点 |
+| --- | --- | --- |
+| payload | 内核零 React 零 Next（`packages/payload` 依赖仅 commander / busboy / dotenv 等），UI 在 `@payloadcms/ui`、框架适配在 `@payloadcms/next`、CLI 是单 bin | §11.1（四层边界） |
+| payload | 全包 fixed 发版（root / ui / next 全 4.0.0-beta.2） | D-026 |
+| tina | `tina-lock.json`：配置旁必有机器可读产物，供 CLI 与 agent 免编译直读 | §11.6（`site-manifest.json`） |
+| tina | `@tinacms/cli` 起本地 server、`datalayer` 负责写 Git，内核与 UI 彻底分开 | §11.1 |
+| sanity | `boundaries/entry-point: error` —— 用入口白名单表达边界，而非目录约定 | §7.1（`exports` 白名单 + eslint 方向规则） |
+| keystatic / tina / directus | `.changeset/` 管发版流程 | D-020 |
+| keystatic / sanity / payload | 每个仓都有一层「现成样本」（`dev-projects/` 6 个、`dev/` 14 个、`examples/` 13 个） | §7（新增 `examples/`，与 `fixtures/` 分工） |
+| supabase | 四个工具文件各一行 `@AGENTS.md` 转发 | D-025 / 8.3 第 2 条 |
+| biome | 88 行纯路由 + 11 个 skill 索引，事实全部外置 | 8.1 / 8.2 |
+| biome | `lint_rule_docs.yml` 用 `paths:` 限定，文档检查只在相关路径变更时跑 | 8.4 |
+| Cherry Studio | 红线写成可跑命令（"跑 `pnpm lint`，不通就别交"），并点名禁用易错的错命令 | 8.2 第 3 条 |
+| Cherry Studio | `verify-doc-structure.ts`：24 项封闭域集，references 根禁散文件 | 8.4 第 5 条 |
+| Cherry Studio | `verify-doc-frontmatter.ts`：`sources` 逐条 `fs.existsSync` | 8.4 第 3 条 |
+| Cherry Studio | `gen-doc-index.ts --check`：索引生成而非手写 | 8.4 第 4 条 |
+| Cherry Studio | PR 描述正则校验（Before / After / Why / release-note 四段） | 阶段 0 的 PR 模板 |
+| Cherry Studio | `.agents/notes/{proposed,implemented,rejected}` + 强制 `## Alternatives considered` | 8.3 第 4 条（ADR 必写否决项） |
+| calcom | 反面病例：47 个规则文件 + 分节模板，索引已漂移（1 断链 + 2 未索引） | 8.5 第 4 条 + 8.4 第 8 条 |
+
+### 12.2 明确不采纳（附理由，防止以后重开）
+
+| 来源 | 做法 | 否决理由 |
+| --- | --- | --- |
+| Cherry Studio / next.js / calcom | 符号链接做工具适配 | Windows 上解成 0 字节，规则静默失效（8.3 第 2 条） |
+| Cherry Studio | 23 个 workflow + 多 OS 分片矩阵 | 那是应付每天几十个外部 PR 的组织规模；本仓一个 `ci.yml` 足够 |
+| Cherry Studio | 中英双语文档配对 + hash sidecar | 每次都欠一笔对侧改动；文档主语言是中文，产品 i18n 另走一套（8.5 第 1 条） |
+| next.js | 535 行 AGENTS.md 承载全部事实 | 依赖专职维护者；单人起步会被自己写的规则压住（8.2） |
+| calcom | `_sections.md` + `_template.md` 规则分节体系 | 规则多到需要目录学时，已经不是给 agent 读的（8.5 第 4 条） |
+| directus | independent 版本（api 40 / app 18 / sdk 27 / cli 12） | 每次升级写四份说明；我们不对外分发单个包（D-026） |
+| directus | 把 `@directus/app` 打进 api 的 dist 一起托管 | 与无头内核 + 独立界面冲突；我们要的是 CLI 可脱离界面跑（§11.1） |
+| payload / keystatic / sanity | 配置用需要编译的 TS（`payload.config.ts` / `keystatic.config.tsx` / `sanity.config.ts`） | 用户的 Skill 与编码智能体必须免编译直读项目（D-015 选 JSON 的依据） |
+| sanity | 插件拆到独立仓库（`sanity-plugin-*`） | 首版没有第三方插件生态；拆出去只会增加发布协调成本 |
+| shadcn（自用仓） | 干脆没有 AI 入口文件 | 它的规则由脚脚手架模板携带；我们是长期维护的单产品仓，需要入口 |
+
+### 12.3 一条方法性结论
+
+样本里**能长期活下来的门禁都只做一件事**：检查某个东西是否还存在（文件、路径、命令、索引项）。凡是想检查「文档写得对不对」的机制，最后都退化成人工审查。所以 8.4 的八条门禁全部是存在性与唯一性检查，没有一条判断文字质量。
+
+## 13. 轮次记录
+
+### Round 0（2026-10-18，规划仓对话）
+
+- **议题**：新项目仓库放哪里、目录怎么规划、技术栈选什么、适不适合 Arco Design、面向社区协作者的文档结构怎么设计。
+- **结论**：仓库独立 → 单仓 monorepo → 无头内核 + 本地 Web UI，壳后置 → 运行时 Next.js static export → 不用 Arco（当时的依据是一篇社区调查文章，Round 2 已用 registry 数据精确化）。
+- **产出**：未落文档（用户要求「本次只讨论」）；创建空目录 `E:\project\code\photography-site-builder`，0 条目、无 `.git`。
+- **遗留**：组件库结论待展开；i18n 尚未提出。
+
+### Round 1（2026-10-18，组件库与 i18n 补充）
+
+- **议题**：① 用户澄清「想知道的是业界有没有比 Ant Design 更适合这种东西的组件库」；② 新增硬要求 i18n；③ 建立本文件作为滚动架构文档。
+- **讨论要点**：
+  - 用 registry / 官方 changelog 复核上一版说法：Arco 2.66.18（2026-10-12）仍在发补丁，但大版本 2.67.0-beta.0 停在 2025-04-14；React 19 靠 issue 逐个补 → D-006 结论不变，理由更硬。
+  - 补齐版本事实：AntD 6.6.6（v6.0.0 2025-11-21，默认 CSS 变量、默认支持 React 19）；Mantine 9.7.2；Base UI 1.9.0；shadcn CLI 4.22.0（已 Base UI / React Aria / Radix 三轨 + Tailwind v4）；TanStack Table 9.3.1 / Virtual 3.14.21；pragmatic-drag-and-drop 4.0.0；RHF 7.90.0 + zod 4.6.7；zustand 5.0.15；Tiptap 3.32.0；Electron 44.9.0。
+  - 推翻上一版的一处建议：`dnd-kit`（最后发布 2024-12-05）→ `pragmatic-drag-and-drop`。
+- **结论**：D-007 采用三层分工（行为基元 Base UI + 数据件 TanStack/pragmatic + 外观自研）；不引入 AntD / Mantine / Semi 作为基座；同时补 D-005（i18n 硬约束）与第 6 节约定。
+- **未决**：P-01 待用户确认；P-02～P-04 待评估。
+- **下一轮议题（当时记为 Round 2，因插入组件库调研，顺延为 Round 3）**：项目架构设计细化、组件库或自研方案的落地验证、仓库结构与包边界、项目文档设计（对标 Cherry Studio 等知名开源项目）。**用户要求暂不启动**。
+
+### Round 2（2026-10-18，组件库深挖与反证）
+
+- **议题**：用户要求上 GitHub 与社区论坛调研组件库选型经验，做对比分析并给出最终应采取的方案。
+- **执行**：四路并行只读调研（GitHub + npm 指标 14 库 × 11 字段；中文社区经验；英文社区经验；9 个同类产品源码依赖核对），全部结论落到 5.10。
+- **推翻/修正 6 处**：dnd-kit「已停更」（实为经典线冰封 + 新线 0.5.1）、Semi「已停更」（GitHub release 停更但 npm 2.104.0 + 12 周 85 提交）、Base UI「1.0 稳定」（须用新包名 `@base-ui/react`，旧名停在 RC）、TanStack Table（已在 v9）、Park UI（仓库名与包名都错，剔除）、Ghost Admin（已迁 React + Radix）。
+- **新增证据**：i18n 自带 locale 计数（antd 76 / Semi 57 / Arco 84 / Mantine·Base UI·Radix·shadcn 均 0）；样式交付方式（antd CSS-in-JS 48 依赖 vs Mantine 212 个静态 CSS vs Base UI 零 CSS）；自研外观公开工期基线 ~43 人日 / 8–9 周；AntD 强定制黑箱的一手 bug（#56603）与 i18n 静默失效（#56003、#57753）；9 个内容/CMS 后台无一使用 antd/MUI/Mantine，antd 反例全部集中在低代码/数据表后台。
+- **改判**：Base UI 方案加权分 3.80 → 3.50（维护分下调），与 AntD 持平、Mantine 3.65 最高；据此明确**分数不可用于定案**，改用 5.10.3 硬约束比对 + 5.10.6 同页 A/B 验证。
+- **结论**：主路线不变（行为 Base UI + 数据 TanStack + 外观自研），但把 `packages/ui-primitives` 封装升为必需、拖拽降级为「按钮+键盘优先」、Mantine 保留为受控例外；AntD 触发条件不变。
+- **未决**：P-01 待用户确认；新增 P-06（是否执行 2–3 天同页 A/B）待拍板。
+
+### Round 2 收口：用户拍板（2026-10-18）
+
+用户回复「AB 方案我觉得可以，A，A」，即三项全部取 A，已落入决策表：
+
+- **P-01 = A** → 三层分工定案，D-007 由「建议」改为「已定」。
+- **P-06 = A** → 执行同页 A/B（Base UI 三层 vs AntD 6 封装，各复现 W06 作品列表 + 批量操作栏），新增 D-009，待排期。
+- **Q2 = A** → 帧排序「按钮 + 键盘」优先、拖拽降为增强，新增 D-010。
+- **Q3 = A** → Mantine 仅作「批量维护 / 审计看板」单路由受控例外，新增 D-011。
+
+> 注意：P-06 取 A 意味着**外观层尚未最终锁定**。D-007 锁的是「不引通用库作基座」这一结构判断，A/B 锁的是「自研外观 vs AntD 封装外观」哪个更省摩擦。A/B 结果出来前，`packages/ui-workbench` 只做与库无关的部分（布局、令牌、媒体容器）。
+
+### Round 3（2026-10-18，顶层架构与目录设计）
+
+- **议题**：仓库内目录与包边界、Studio 技术形态、用户项目目录契约、规格归属、开源协议——即第 7 节「待建」与第 8 节「未定」的落地。
+- **已在正文给出方案（不等拍板即可执行）**：`docs/` 六分层 + 顶层三件套、包边界门禁的四条方向规则、用户项目目录 `manifest + content + assets + .drafts + .git` 的骨架。
+- **待用户回答的六项**（已带推荐）：P-03 规格归属、P-02 Studio 框架、包粒度、预览架构、用户项目目录契约、开源协议。
+- **结果（第一轮）**：Studio = **Vite + React**（D-012）；预览 = **compose/runtime 是库、两个 app 是壳**（D-013）；包粒度 = **保持细分、不合并**（D-014；当时记作 12 包，后由 D-040 定为 13 包）。另三项用户表示「没听懂问的是什么」——是提问措辞的问题，分别给出通俗解释后重问。
+- **结果（第二轮）**：规格 = **迁入产品仓 `docs/specs/` 唯一权威**（D-008 转已定）；用户项目目录 = **要 `project.json`**（D-015）；协议 = **AGPL-3.0 + CLA**（D-016，用户原话是「比较想保护版权」，据此把诉求翻译为「防止闭源分叉」）。
+- **沉淀**：第 7 节补 7.1（包边界四条门禁）与 7.2（用户项目目录契约）；第 8 节从「未定」改为完整结构 + 四条硬规则（逐条对应规划仓暴露的四个实际问题）。
+- **本轮教训（保留给后续轮次）**：涉及「仓」「契约」「协议」这类有歧义的词，先给一句定义再提问；用户不选任何选项而写「没明白」时，说明问题本身没问对，不是用户不了解。
+
+### Round 4（2026-10-18，首版范围、多语言产物与原型资产）
+
+- **议题**：P-07 首版范围、P-04 多语言地址策略、P-05 产品名、changesets；以及「另一个对话已把 v06 原型全部画完，这些原型该怎么处理」。
+- **拍板**：P-07 = 两者都做（D-017）；P-04 = 每语言独立产物（D-018）；P-05 = 首版前再定、统一占位作用域（D-019）；changesets = 使用（D-020）。
+- **原型结论**：见第 10 节。核心判断是「代码留规划仓，只把状态矩阵、精选像素基准、25 对象登记表三样搬进产品仓」；v06 冻结，引用带 commit，禁止搬代码。
+- **衍生待决**：P-08（地址池是每语言一份还是跨语言共享）——D-018 的直接后果，尚未定。
+- **风险提示**：D-017 把首版范围定到原型全部 41 屏，是本次所有决策里最大的一项。若不在阶段 A 结束时做一次范围复核，最容易演变成「骨架铺完了、链路还不通」。
+
+### Round 5（2026-10-18，地址池归属、文档体系与运行时架构）
+
+- **议题**：P-08 地址池归属；顶层架构如何参考同类与著名开源项目；AI 协作文档如何参考 Cherry Studio。
+- **拍板**：P-08 = A 每语言独立取名（D-021）。
+- **实证一（相邻开源项目顶层结构）**：`gh api repos/<owner>/<repo>/contents` 读 payload / keystatic / sanity / tinacms / directus 五个仓，结论三条——① 5/5 都按「能否发 npm」划分，但 app 类目录命名各不相同（`app/` `dev/` `dev-projects/` `examples/`），`apps/` 是少数派；② 只有 payload 做到内核零 React 零 Next（`packages/payload` 依赖仅 commander/busboy/dotenv 等，UI 在 `@payloadcms/ui`、框架适配在 `@payloadcms/next`、CLI 是单 bin），这是「无头内核」最硬的同行先例；③ 五个项目的配置**全是需要编译的 TS/TSX**，唯一的机器可读产物是 `tina-lock.json` 与 `payload-types.ts`——反证本项目选 `project.json`（D-015）是对的，因为 Skill 与 agent 必须能免编译直读。
+- **实证二（Cherry Studio 文档体系，实读 `E:\project\code\cherrystudio`）**：它不是多文件体系，而是「一文件 + 硬门禁」——`AGENTS.md` 是 0 字节符号链接指向 225 行的 `CLAUDE.md`；红线几乎都落到脚本（`verify-doc-structure.ts` 24 项封闭域集、`verify-doc-frontmatter.ts` 的 `sources` 逐条存在性校验、`gen-doc-index.ts --check`、`i18n:hardcoded:strict`）；ADR 由 `.agents/notes/` 承担但格式门禁未实现。**抄三条**：封闭域集、frontmatter `sources` 存在性校验、红线写成可跑命令。**不抄三条**：符号链接（Windows 需开发者模式，失败形态是「AI 读到空规则还照常开工」）、23 个 workflow（单人团队的提交会等 20 分钟）、双语文档配对（作者自己承认每改一次就欠一笔）。
+- **产出**：§8 重写为 8.1–8.6（目录 / AGENTS.md 四件事 / 六条硬规则 / 八条门禁 / 四件不做 / 记录层边界）；新增 §11 运行时架构（四层边界、本机服务三条安全约定、worker 并发、事务与 Git 串行、`Result<T>` 失败模型、产物契约）；决策新增 D-022～D-024；待定新增 P-09（fixed vs independent）、P-10（包是否需要分组）。
+- **实证三（6 个开源项目的 AI 协作文档横评，`gh api` 实测）**：next.js 只有一个 535 行的 `AGENTS.md` + 6 处嵌套 + 21 个 skill；supabase 的 4 个 `CLAUDE.md` 每个只有一行 `@AGENTS.md`；calcom 用 `agents/rules/` 47 个规则文件 + `_sections.md` 模板，结果 README 的 41 条链接里 1 条断链、2 个规则文件没被索引；biome 88 行纯路由 + 11 个 skill，并有 `lint_rule_docs.yml` 做文档-代码同源校验；TanStack Query 只有 10 行 AGENTS.md；shadcn 自用仓干脆没有入口文件。据此同日修订：薄适配改用转发、`docs/ai/` 默认不建、门禁扩到 8 条并按 `paths:` 限定触发（D-025）。
+- **未完成**：P-09、P-10 待用户拍板。
+### Round 6（2026-10-18，参考台账收口与落地顺序）
+
+- **议题**：把三路调研（5 个项目顶层结构、Cherry Studio 文档体系、6 个项目 AI 协作文档横评）从「读过了」变成「写进决策」；收口发版与包分组；给出建仓顺序。
+- **拍板**：P-09 = A changesets `fixed` 全包同号（D-026）；P-10 = A 平铺 `packages/<name>`，触发线写死为「超过 15 个包或出现第二个消费方」才分组（D-027）。
+- **产出**：新增 §12 同行参考台账（12.1 采纳 17 条 / 12.2 明确不采纳 10 条 / 12.3 方法性结论）与 §7.3 落地顺序（阶段 0–3，每阶段带可执行验收）；P-02 从「待评估」校正为已拍板 B（D-012），消除与 §4 的自相矛盾。
+- **方法性结论**：样本里能长期活下来的门禁都只做「存在性检查」，凡是想检查「文档写得对不对」的机制最终都退化成人工审查——所以 8.4 的八条没有一条判断文字质量。
+- **一条自我修正**：Cherry Studio 的文档体系原本被我判断为「重门禁」，实读后确认它是「一文件 + 硬门禁」，真正可抄的是把红线写成可跑命令，而不是照搬 23 个 workflow。
+- **下一步**：进入阶段 0 建仓（骨架 + 入口四件 + 门禁八条 + 12 个空包），验收为 `pnpm install && pnpm check` 全绿且断链能被抓出。
+
+### Round 7（2026-10-18，不建仓，先把准备做全）
+
+- **用户决定**：暂不建仓，先把准备工作讨论清楚、准备全了再动手；工具链选 **ESLint + Prettier**（P-11=B → D-028）。
+- **一项实测发现（改变了工具链结论）**：`typescript-eslint@8.71.2` 的 peer 是 `typescript >=4.8.4 <6.1.0`，而 `typescript` latest 已是 `7.0.2`，且 typescript-eslint 无 9.x。也就是说「最新 TS + 类型感知 lint」目前根本组合不起来。若不查这一下，阶段 0 会在 `pnpm install` 时就撞墙，而且错误信息（peer 警告而非报错）很容易被忽略到 CI 才炸。
+- **产出**：D-028（工具链与版本锁定）+ §14 建仓前准备清单（G-01～G-12，三批）。
+- **判断**：准备工作的真正瓶颈不是「还有多少没写」，而是**谁依赖谁**——数据模型不定，目录契约就写不实；目录契约不定，产物契约与诊断表都没有落点。所以 §14 按依赖排批次，而不是按重要性。
+
+### Round 8（2026-10-18，三份草案与跨文件对账）
+
+- **用户决定**：先写三份草案（G-01 数据模型 / G-02 目录契约 / G-08 产物契约），再回来讨论草案里的问题，看哪些能当场解决。数据模型按 PRD 的模块建模（M03/M04/M05/M08 优先）。
+- **做法**：G-01 我自己写（它决定另外两份的形状），G-02 与 G-08 并行派子代理写，两份草案都要求「与 G-01 逐字对齐、不重复定义、单列待确认表」。
+- **产出**：`docs/specs/data-model.md`（341 行）、`docs/specs/project-layout.md`（231 行）、`docs/specs/build-output.md`（357 行），加 `docs/specs/README.md` 索引。
+- **对账发现的三处真冲突**（不是笔误，是设计没定）：
+  1. §7.2 的示意树还有 `content/features/`，而 G-01 把站点级设置收进 `project.json` —— 两处都自称权威。
+  2. §11.6 写「根下 `site-manifest.json`」，隐含单语言；但 D-018 要求每语言可单独上传，单传一种就丢了自证。
+  3. 页面落盘形态（`about.html` vs `about/index.html`）从未被决定，却同时影响相对路径深度、子路径部署和撤回时的文件清理。
+- **处理**：新增 D-029（清单每语言一份 + 根 `build-index.json`）、D-030（`<slug>/index.html`）、D-031（`assets/originals` 不进 Git），并回改 §7.2 与 §11.6。**教训**：草案的价值不在文本量，而在于它能逼出「两份文档都自称权威」的地方——这类冲突靠通读发现不了，只能靠让两个作者各自写一遍再对账。
+- **草案待确认项的收口（同日）**：24 条里 4 条被上述决策接管、14 条按技术默认定、5 条经用户拍板（D-032 正文多语言结构留、D-033 图片 4 档且不生成 legacy JPEG、D-034 旧地址页保留 2 次、D-035 草稿保留期做成设置项）。至此三份草案**全部可冻结**，冻结后改动必须走 ADR。用户对草稿保留的答复是「支持设置 14 / 30 / 不自动清理」——把决策做成可配置项，而不是替用户选一个天数。
+
+### Round 9（2026-10-18，冻结三份契约，进度权威迁出本文件）
+
+- **用户决定**：立即冻结；结论回写正文；G-03 + G-04 一起写、G-05 并行。
+- **冻结动作**：三份草案 `status: frozen`、标 v1.0、加冻结提示（改动必须开 ADR）、「待确认」节改名为「已关闭的待决项」，并逐条写上结论（技术默认由起草者裁定、产品项引用 D-032～D-035）。
+- **冻结前抓到的最后一类问题**：两份草案里还有 5 张「用空格对齐、没有竖线」的伪表格（建模原则、不变量、四件事、迁移约定、反例清单、待决项），渲染出来全是对齐错乱的文本。已全部转成标准 Markdown 表格并全仓扫描。**教训**：子代理回传「表格已校验」时，它校验的是自己以为的格式；冻结前的最后一道工序必须是实际的结构检查，不能只看它自报。
+- **结构决定**：进度不再记在本文件。新建 `docs/ROADMAP.md` 作为「现在在哪、下一步做什么」的唯一权威，本文件只留设计与决策（§2 决策、§11 运行时、§14 准备清单）。理由：一份 830 行的设计文档不适合承担「今天该干什么」，两处记进度必然分叉。
+- **并行的两份**：G-03 + G-04（诊断 code 表 + 检查规则，强耦合故合给一个作者）与 G-05（模板契约，无上游依赖）。
+
+### Round 10（2026-10-18，批 2 的前三份：诊断、检查、模板契约）
+
+- **任务**：按用户要求「G-03 + G-04 一起写，G-05 并行」产出三份契约草案。
+- **过程事实**：并行派出的子代理全部没有回传可用内容（会话内既无错误也无产物），三份文件最终由主会话直接写成。**教训**：把「并行」当默认解法时，必须同时准备「主会话自己写」的兜底路径；子代理的「已派发」不等于「有产出」，不能据此安排后续依赖。
+- **产出**：`diagnostics.md` 210 行（47 个 code / 10 个段）；`checks.md` 153 行（23 条规则分四级）；`template-contract.md` 207 行（10 个封闭插槽、6 种页面 kind、12 条加载校验、换版式三条兼容性检查）。**收口后按 ADR-0001 裁决**：`diagnostics.md` 371 行 / 45 code / 10 段，`checks.md` 267 行 / 12 条规则，`template-contract.md` 348 行 / 6 次版本冲突已消解。
+- **新增的两个判断**：
+  1. **诊断表是冻结后第一次修订**：写模板契约时发现需要独立的 `template` 段（15 个 code）。借 `page`/`build` 段表达会让外部 agent 无法区分「内容错了」与「模板不合契约」。已按 v1.1 追加，只增不改。
+  2. ~~**模板首版不允许带代码**（T-Q01）~~ → **已被 ADR-0002 推翻：允许 `renderer.mjs`，但必须跑在受控沙箱里**。当时的理由（五套预设全部纯声明式）仍然成立，只是不再作为禁令。一旦允许 `renderer.mjs`，就必须同时回答「能读什么、能写什么、超时怎么办、能不能联网」——那是整套沙箱设计，不该和首版一起开工。
+- **换版式不丢内容的落地**：不是承诺，是三条会拒绝切换的检查（contractVersion、layouts 覆盖、accepts 覆盖）。**丢内容的「成功切换」是最坏的失败**，所以宁可拒绝。
+- **同路径并行覆盖事故**：两条线各写了一遍同一批文件（`diagnostics.md` 出现 30 条与 47 条两版、`checks.md` 12 条与 23 条两版），最后由主会话逐条比对裁决。已开 [ADR-0001](adr/0001-diagnostic-code-set-and-template-segment.md) 记录：采用 30 条版、新增 `template` 段 15 条（合计 45）、模板检查并入 CHK-10 保持 12 条规则、放宽 `Diagnostic.params` 到 `string[]`/`boolean`、`severity` 统一 `warning`、`§6.4` 地址分池被 D-021 取代。**教训**：并行写必须按文件分领地，同一路径两个人写一定会互相覆盖，且覆盖是静默的。
+
+### Round 11（2026-10-18，七条拍板与三份规格冻结）
+
+- **用户拍板**（原话顺序：允许；引入第五个 scope assets；保存级保持 warning、发布级升级为阻塞并带 `reason: previously-published`，不新增 code；要新增；按你推荐的来；按你推荐的来；按你推荐的来）：T-Q01 允许脚本、C-Q02 第五个 scope、C-Q01 发布级升级、C-Q03 新增导航诊断、C-Q04 双档哈希、C-Q05 区分过期与失败、T-Q05 不提供降级。
+- **落盘**：新建 [ADR-0002](adr/0002-release-blocking-scope-assets-and-template-sandbox.md)（7 条决定 + 后果 + 被取代的表述 + 验证方法）；本文件加 D-036～D-038（脚本沙箱、五 scope、发布阻塞语义）；`diagnostics.md` / `checks.md` / `template-contract.md` 三份转 `frozen`，正文里的「待确认」小节改为「已关闭的待决项」并逐条写结论。
+- **连带的数**：诊断 code 45 → 46（新增 `page.nav_missing_translation`）；`checks.md` 的 CHK-06 改双档、CHK-12 的 scope 集合 4 → 5；`template-contract.md` §12 从「第二阶段开放」改为「首版即开放」。
+- **判据**：`docs/specs/` 六份文件全部 `status: frozen`，待拍板 0 条。阶段 0 与阶段 1 的内核闭环由此具备开工条件；Studio（G-07 + G-09）与 Skill（G-06）仍缺，但不挡内核。
+- **教训（本轮最值得记的一条）**：七条拍板里有四条是「按推荐值走」，看起来像走过场，实际每条都会改一份冻结文件。批量确认时必须把「这条改了哪份文件、改完谁要重跑」写在同一张表里，否则「同意」之后没人知道该动哪里——ADR 的 §3.1 就是为此存在的。
+
+### Round 12（2026-10-18，G-06 / G-07 / G-09 三份补齐与包结构收口）
+
+- **任务**：用户要求「一起补齐」三份剩余规格，并选定「先把新目录补到 AI 能自足」的选项 A。
+- **产出**：`docs/specs/skill-commands.md`（392 行 / 11 节 / 21 表）、`docs/architecture/packages.md`（446 行 / 9 节）、`docs/dev/testing.md`（345 行 / 13 节）。目录 `docs/architecture/` 与 `docs/dev/` 为新建。
+- **包结构收口（ADR-0004 + D-040）**：用户拍板「恢复 `i18n`、13 包」。落盘时发现 13 不是「12 + 1」，而是三处既有偏差一起收口：`address` 并入 `core-schema`、`ui-primitives` + `ui-workbench` 合并为 `ui-kit`、`checks` 从 `validation` 拆出，另加 `templates` / `site-runtime` 从壳收窄为包。§7 的仓库树因此重写。
+- **会话锁语义（ADR-0003 + D-039）**：`.lock` 在四个必填字段外允许 `mode` / `sessionId` / `task` 三个可选字段，缺省视为 `process`。理由是 Studio 必须能区分「AI 正在改」（该等）与「上次崩溃的残留」（该解），否则用户会在 AI 还在写时手动解锁，形成双写。
+- **命令面（D-041）**：「skill-cli 只做三个命令」读作**阶段 1 的落地范围**，命令面本身是 5 条业务命令 + `session` 组；资产导入走 `psb init --assets <dir>`（只入 `Asset` 不建 `Work`），不另开 `asset add`。
+- **三份契约的待确认项**：G-06 的 S-Q01～S-Q07、G-07 的 P-Q01～P-Q07、G-09 的 TS-Q01～TS-Q10 全部裁决，分别记录在 ADR-0003 / ADR-0004 与各文件正文。
+- **冻结与冲突回写（同日）**：三份补齐后逐条核对，修掉四处「规格与决策互相打架」——`project-layout.md` G2-11 的记录形状补上 ADR-0003 的三个可选字段（原表还是空格对齐的伪表格，一并改回竖线表）；`ARCHITECTURE.md` §7.3 的「只做三个命令」与验收句按 D-041 改写；D-039 的必填字段此前误写成 `heartbeatAt` / `mode: human|ai`，已改为 `host` / `mode: process|session`；ADR-0005 的会话子命令（`acquire`/`release`）与五位退出码表改为以 `skill-commands.md` 为真源（`begin`/`status`/`end`/`force-unlock` + 七值 0–6，删掉不存在的 `--fail-on-warning`）。三份规格 `status: frozen`。
+- **教训**：三份子代理文档的「未消解的差异」一栏这次立了功——`i18n` 缺席、`templates` 身份、库壳错位都是它们自己发现的，不是我事后审出来的。**给子代理的任务书里明确写「发现不一致不要自己裁定，登记下来」比写「按规格执行」更有价值。**
+
+### Round 13（2026-10-18，G-11 治理文件全套）
+
+- **任务**：用户要求「先写完 G-11；建仓时随 `package.json` 一起写」（即 G-11 先做完，G-10 留到建仓同批）。
+- **产出（17 个文件）**：`CONTRIBUTING.md`(151) · `GOVERNANCE.md`(169) · `CODE_OF_CONDUCT.md`(71) · `SECURITY.md`(74) · `LICENSE`(AGPL-3.0 全文 235 行) · `.github/CODEOWNERS`(19) · `.github/pull_request_template.md`(40) · `.github/ISSUE_TEMPLATE/{bug_report.md,feature_request.md,config.yml}` · `docs/contributing/{style,commits,review}.md`(107/98/75) · `docs/dev/release.md`(130) · `docs/contributing/cla-signees.md`(37) · `docs/records/README.md`(41) · `README.md`(66)。
+- **裁决（七处冲突）**：① `pnpm check` 不含文档门禁，文档门禁是独立命令 `pnpm docs:check`（与冻结的 `testing.md` §10 一致），`AGENTS.md` / `README.md` / `CONTRIBUTING.md` 三处错口径同批改正；② 文档路径引用统一用反引号，门禁第 1 条只校真实 markdown 链接（`package.json` 等未建文件因此不会断链）；③ 分支类型六种 + `release`/`hotfix` 属发布流程（`release` 仅 Owner 建），`CONTRIBUTING` 不重复 `GOVERNANCE` §6 的七种；④ 进度权威只有 `docs/ROADMAP.md` 一处，不另建 `STATUS.md`（否则又是双写）；⑤ 「9 份冻结契约」按实际落点表述为「`docs/specs/` 下 7 份 + `docs/architecture/packages.md` + `docs/dev/testing.md`」；⑥ `CODE_OF_CONDUCT` 不采用 Contributor Covenant 全文，改为 5 条行为准则 + 处理流程；⑦ `CLA` 用「评论签名 + `docs/contributing/cla-signees.md` 一行」的轻量形式，不接第三方机器人。
+- **新增决策**：D-042（`main` 单一主干 + PR squash；`release/*`、`hotfix/*` 仅 Owner；分支类型六种），并**明确与规划仓的 `--no-ff` 是有意分歧**——那个仓多会话并行需要看合并拓扑，本仓单人 + AI 会话以回退粒度优先。
+- **遗留**：G-10（工具链与版本锁定）与 G-12（性能预算）随建仓 / 阶段 0 补；`docs:check` 的具体八条实现与 `scripts/check-agent-docs.mjs` 属阶段 0 代码。
+
+### Round 14（2026-10-18，G-10 工具链与版本锁定先行成文）
+
+- **任务**：用户要求「把 `docs/dev/toolchain.md`（G-10）单独写出来」——先成文过目，配置文件留到建仓生成。
+- **产出**：`docs/dev/toolchain.md`（305 行，`status: frozen`，14 节）：§2 运行时（Node 24.11.1、`engines` 区间、`.node-version`）、§3 包管理器（pnpm 12.14.0 的三条实测理由）、§4 版本清单（按语言工具 / 内核运行时 / 界面 / 站点运行时 / 后置五组，逐条写「为什么是这个版本」）、§5 单点映射、§6 依赖准入六问与禁用清单、§7 升级纪律（安全 7 天 / patch+minor 季度 / major 走 ADR）、§8 已知不兼容、§9 Windows 约定、§10 落成文件、§11 CI 与本地一致、§12 不做什么、§13 改动流程、§14 阶段 0 验证清单。
+- **本轮的实测结论（写进 §8.1 / §8.4）**：`typescript-eslint@8.71.2` 的 peer 是 `typescript >=4.8.4 <6.1.0`，而 `typescript` latest 已是 **7.0.2**、无 9.x 稳定线 → TS 锁 **6.0.3**，升级触发条件是「typescript-eslint 发 9.x 且 peer 支持 7」。另发现 `@types/node` 的 minor 必须 ≤ 运行时 minor（latest 是 26.6.5，本项目锁 **24.11.2** 对齐 24.11.1），否则出现「TS 编过、运行时炸」。
+- **与既有决策的关系**：把 D-028 的十项锁版从「一条决策」扩成「一份可执行规范」，未改任何既有版本值；新增的只是 `@changesets/cli@3.0.3`、`@types/react(-dom)@19.3.0`、`@tanstack/react-virtual@3.14.21`、`react-hook-form@7.90.0`、`zustand@5.0.15`、`yaml@2.9.1`、`sharp@0.35.5`、`execa@10.1.1` 这几条清单项。
+- **遗留**：配置文件（`package.json` / `pnpm-workspace.yaml` / `.npmrc` / `.node-version` / `.gitattributes` / `.editorconfig` / `tsconfig.base.json` / `eslint.config.mjs` / `prettier.config.mjs` / `ci.yml`）随阶段 0 建仓生成；G-12 性能预算仍在阶段 0 末。
+
+## 14. 建仓前准备清单（G-01～G-12）
+**读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。
+
+**排序原则是依赖，不是重要性**：数据模型不定，目录契约写不实；目录契约不定，产物契约与诊断表没有落点；接口签名不定，门禁写出来也没东西可检查。
+
+### 14.1 清单
+
+> **状态（2026-10-18）**：12 项中 **11 项已就绪**——10 项 `status: frozen` 的契约：G-01 / G-02 / G-08、G-03（46 code）/ G-04（12 规则）/ G-05（模板契约）、G-06（命令面）/ G-07（13 包）/ G-09（测试策略）、G-10（工具链，Round 14）；外加 G-11（治理，Round 13，`living` 但内容定稿）。三份后补的规格共 24 条待确认（S-Q 7 / P-Q 7 / TS-Q 10）已全部裁决并入正文，分别由 ADR-0003 / ADR-0004 / ADR-0005 与各文件「已关闭的待决项」一节承载。索引与依赖图见 `docs/specs/README.md`。G-10 的配置文件随阶段 0 建仓生成，G-12 性能预算留到阶段 0 末；二者都不挡阶段 0 开工。
+
+| # | 准备项 | 产出物（写在哪） | 不先做的后果 | 批次 |
+| --- | --- | --- | --- | --- |
+| G-01 | **数据模型** | `docs/specs/data-model.md` + `packages/core-schema` 的 zod 定义：Work / Series / Frame / Page / Module / Address / ProjectManifest | schema 会被实现倒推成「好写的样子」，然后四处漏字段（M04-R02 的一图多组照、M08 的地址联动都会在这里破） | 1 |
+| G-02 | **用户项目目录契约 v1** | `docs/specs/project-layout.md`：`project.json` 字段表、`content/` 布局、`assets/` 放什么、`.drafts/` 语义、`.lock` 语义、`schemaVersion` 迁移位 | 目录一旦被用户数据填充就几乎不能改；这是**唯一改一次要写迁移器**的文件 | 1 |
+| G-03 | **诊断 code 表** | `docs/specs/diagnostics.md` + `packages/i18n` 的 code 目录：`{ code, severity, params[], 文案键 }`，先 20–30 条 | 规则里会开始拼中文句子，换语言要重写规则（C-12 已列此坑） | 2 |
+| G-04 | **分级检查规则清单** | `docs/specs/checks.md`：12 条左右的规则，每条写「读什么 → 判什么 → 输出哪个 code → 结论过期条件」 | 「检查」会变成一个越来越大的 if 块，且无法回答「哪条结论因为什么过期了」 | 2 |
+| G-05 | **模板运行时契约** | `docs/specs/template-contract.md`：模板如何声明模块、插槽、令牌消费、预设清单（≥5 套） | 模板格式会被第一套模板绑死，后面 4 套要重写 | 2 |
+| G-06 | **Skill 命令规范** | `docs/specs/skill-commands.md`：命令面 = 5 条业务命令 + `session` 组；参数校验、退出码表、`.lock` 语义、幂等断言 | Skill 与 agent 会各自发明参数，兼容性无从验证（PRD 明确三 agent 兼容未验证） | 2 |
+| G-07 | **13 个包的接口签名** | 每个包 `src/index.ts` 的导出清单 + `docs/architecture/packages.md` | 包边界门禁能跑，但「谁导出什么」靠实现决定 → 循环依赖从这里长出来 | 3 |
+| G-08 | **构建产物契约** | `docs/specs/build-output.md`：`dist/<locale>/` 结构、`site-manifest.json` 字段、`sourceFingerprints` 算法 | 结论过期判断、部署迁移、撤回都会各自实现一套指纹 | 1 |
+| G-09 | **测试策略** | `docs/dev/testing.md`：三层分工（单元 / 契约 / e2e）、minimal–typical–broken 三样本、10 条必测 e2e、结论过期的注入法 | e2e 会长成「截图冒烟」，而真正要防的是迁移与过期判断 | 3 |
+| G-10 | **工具链与版本锁定** | `docs/dev/toolchain.md`（已冻结，305 行）+ 建仓时生成的 `package.json` `engines` / `packageManager` / `.npmrc` / `tsconfig.base.json` / `eslint.config.mjs` / `prettier.config.mjs` | 版本漂移没人认领：本机能跑、CI 换台机器就挂（`@types/node` 与运行时大版本不对齐是最典型的一种） | 3（文档已冻结，配置随建仓生成） |
+| G-11 | **仓库治理** | `CONTRIBUTING.md` / `GOVERNANCE.md` / PR 模板 / `CODEOWNERS` / 分支与 release 步骤 | 第一个外部 PR 到来时才开始定，会被迫接受别人的默认 | 3 |
+| G-12 | **性能预算** | `docs/specs/performance.md`：导入 50 张图的耗时上限、单张变体生成上限、内存峰值、预览首屏时间 | 没有预算就没有「这版变慢了」的判断，优化永远排不上 | 3 |
+
+### 14.2 三批交付
+
+- **批 1（契约核心，G-01 / G-02 / G-08）**：这三项互相咬合，一起写才不会自相矛盾。产出后架构基本定形，可以开始建仓但还不写业务代码。
+- **批 2（规则与对外接口，G-03 / G-04 / G-05 / G-06）**：规则、诊断、模板、Skill 四者共享同一批 code 与同一套参数约定，分开写必然漂移。
+- **批 3（工程配套，G-07 / G-09 / G-10 / G-11 / G-12）**：可以边写骨架边补，但**不得晚于阶段 1 结束**。
+
+### 14.3 每项的验收写法
+
+准备物和代码一样要验收，否则会写成「看起来完整」的散文。四项验收标准：
+
+1. **能反向生成**：G-01 的 zod 能生成 TS 类型且 `z.infer` 通过 `tsc`；G-08 的 manifest 字段能从一次真实构建里填满。
+2. **能被脚本检查**：G-03 的每个 code 在文案目录里必须存在；G-04 的每条规则必须绑定至少一个 code。
+3. **有反例**：每个准备物至少举一个「这样写就是错的」的例子，否则读的人不知道边界在哪。
+4. **有冻结日期**：每条写「冻结于 YYYY-MM-DD」，未来改它时才知道要开 ADR。

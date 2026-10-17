@@ -1,0 +1,348 @@
+---
+title: 模板契约
+summary: 模板的身份、目录、插槽、令牌、图片与链接规则，以及换版式不丢内容的兼容性校验（G-05）
+status: frozen
+updated: 2026-10-18
+sources:
+  - docs/ARCHITECTURE.md
+  - docs/specs/data-model.md
+  - docs/specs/project-layout.md
+  - docs/specs/build-output.md
+  - docs/specs/diagnostics.md
+  - docs/specs/README.md
+  - ../../lnsylight-planning/prototypes/photography-site-builder/src/styles/tokens.css
+---
+
+# 模板契约（G-05）
+
+## 1. 这份文件管什么
+
+规定「一个模板必须提供什么、运行时会保证什么、模板绝对不能做什么」。
+
+不等同于「模板长什么样」——视觉设计是模板作者的创作自由，本文只规定**契约面**：目录形态、插槽名、模块接受度、令牌白名单、图片与链接的生成方式、换版式的兼容性判定。
+
+**第一条原则：模板是可以被拒绝加载的**。一个不合契约的模板必须报错并停止渲染，不能"尽力渲染"——尽力渲染的后果是用户以为网站好了，实际上缺了半页。
+
+条款编号 `TC-xx` 为本文件自有编号（`I-0x` 已由 `data-model.md` §7 用到 I-12，本文件不占用），G-04 接管检查实现时可原样引用。
+
+## 2. 身份与版本
+
+| 字段 | 含义 | 约束 |
+| --- | --- | --- |
+| `templateId` | 模板标识，全局唯一 | 小写字母+连字符，≤40；同 id 只能有一个版本在用 |
+| `version` | 模板自身版本 | semver；供用户回滚与模板作者发版 |
+| `contractVersion` | 模板遵守的本契约版本 | **整数**，必须等于运行时支持的版本；不等即拒绝加载 |
+| `minRuntime` | 最低运行时版本（可选） | semver；运行时不满足则提示升级程序，不是报模板错 |
+
+`contractVersion` 与 `templateId` 分开的理由：本契约改动（比如新增一个插槽）是**产品级**变更，模板作者改自己的 CSS 是**模板级**变更，两者不能共用版本号。
+
+## 3. 模板是什么：一个目录，不是一条配置
+
+### 3.1 目录形态
+
+模板是用户项目里的一个目录，**不是 npm 包**（`ARCHITECTURE.md` §7 / D-024）。`project.json` 里的 `site.preset` 只是一条**引用**（`data-model.md` §6.4：字符串 = `templates/` 下的目录名），配置本身不是模板。
+
+```text
+templates/
+└── editorial-black/            # = templateId
+    ├── template.json           # 必需，唯一入口
+    ├── styles/
+    │   ├── base.css            # 结构样式（作者负责）
+    │   └── theme.css           # 主题与令牌消费
+    ├── assets/                 # 可选，字体/纹理
+    │   └── fraunces.woff2
+    └── renderer.mjs            # 可选，受控渲染脚本（见 §12，ADR-0002 起首版即开放）
+```
+
+**为什么必须免编译**：项目文件要被用户的编码 agent 直接读写（M09）、要能被 Git 记录、要能在没有网络与 npm 的机器上打开（C-01、C-03）。JSON + CSS + ESM 是 Node 与浏览器都能直接吃下的三种格式；一旦要求 TSX 或 Tailwind，就必须引入构建步骤，`git clone` 之后不能直接跑——这条会直接击穿「项目文件自持」。
+
+**为什么用 JSON 声明而不是 TS**：`template.json` 是数据，不是程序。JSON 的好处是「读得懂就能改」——用户的 agent 改一个值为 3 列不需要理解类型系统，改完也不会因为缺一个 import 而编译失败；同时声明只描述结构，不能表达条件与循环，从**形态上**排除了「模板里写业务逻辑」这条滑坡。
+
+### 3.2 预设清单（≥5 套，D-017）
+
+程序自带五套，内置在 `apps/site-runtime/templates/` 下；中文名是占位（P-05 首版前再定正式命名，D-019）。
+
+| templateId | 中文名 | 气质 | 展列策略 | 侧重模块 | 主用页面 |
+| --- | --- | --- | --- | --- | --- |
+| `editorial-black` | 编辑黑金 | 默认；低装饰、硬边、衬线标题 | 固定三列，等宽 | 目录 + 展列 | 全部五类 |
+| `full-frame` | 满幅 | 单列贴边，图大于字 | 一图一行，通栏 | 章节 | home / gallery / about |
+| `contact-sheet` | 印样 | 密排小图 + 序号，弱标题 | 每行 4–5 张小图 | 目录 + 展列 | gallery / detail-preset / custom |
+| `salon-masonry` | 沙龙错落 | 保原比例、竖向错落 | 瀑布，不裁切 | 展列 | gallery / home / custom |
+| `folio` | 分册 | 一屏一章，靠章节切页 | 每章一屏，图随章走 | 章节 + 目录 | home / about / detail-preset |
+
+「主用页面」列是观感侧重，**不是可缺项**：`layouts` 必须覆盖全部五类 `Page.kind`（见 §4），表中没列的页面用该套最接近的排布。五套都必须能过 §11 的 14 条检查，否则不叫预设、叫半成品。
+
+### 3.3 用户覆盖内置
+
+用户项目里的 `templates/` 与内置同名时**用户优先**（整目录覆盖，不合并、不继承）。理由：部分合并会让「作者改的那一半」和「程序升级后的另一半」拼成一个没人测过的模板；整目录覆盖下，用户改过的模板就是冻结的，程序升级只影响没被覆盖的预设。加载检查里标注「内置模板 X 被本地覆盖」（T-Q02）。
+
+## 4. `template.json`
+
+```jsonc
+{
+  "templateId": "editorial-black",
+  "version": "1.0.0",
+  "contractVersion": 1,
+  "minRuntime": "0.1.0",
+  "name": { "zh-CN": "编辑黑金", "en-US": "Editorial Black" },   // 界面显示名，可翻译
+  "slots": [
+    { "name": "site.header",  "accepts": [], "required": true },
+    { "name": "page.body",    "accepts": ["catalog", "section", "gallery"], "required": true },
+    { "name": "page.footer",  "accepts": [], "required": false }
+  ],
+  "layouts": {
+    "home":          ["site.header", "page.body", "page.footer"],
+    "about":         ["site.header", "page.body", "page.footer"],
+    "gallery":       ["site.header", "page.body", "page.footer"],
+    "custom":        ["site.header", "page.body", "page.footer"],
+    "detail-preset": ["site.header", "page.body"]
+  },
+  "tokens": {
+    "allowed": ["--gold", "--serif", "--radius", "--canvas", "--ink"],
+    "defaults": { "--radius": "0px" }
+  },
+  "styles": ["styles/base.css", "styles/theme.css"]
+}
+```
+
+**`layouts` 覆盖五类 `Page.kind`**（`data-model.md` §6.2：`home` / `about` / `gallery` / `detail-preset` / `custom`），缺任一项 → 加载失败。理由：缺一种就等于「这类页面渲染不出来」；若允许缺省，用户发布时才发现某个子页是空白。
+
+不同 kind 允许复用同一个 layout 名（上例 `about` / `gallery` / `custom` 都是「页头 + 正文 + 页脚」）——复用的是排布，不是内容。版式层**不新增** `Page.kind` 之外的页面种类：`data-model.md` 是枚举的权威，多出来的 alias 只会让「哪类页面用哪套布局」变成两套真相。
+
+## 5. 模块契约
+
+模板不定义模块字段，只声明**它接受的模块类型**。三类模块的字段归 `data-model.md` §6.3，模板不得增删：
+
+| 模块 | 模板能做 | 模板不能做 |
+| --- | --- | --- |
+| `catalog`（目录入口） | 排成宫格/列表/文字索引，决定代表图尺寸与悬停 | 改条目的目标、加隐藏条目、把 `missing` 目标渲染成可点链接、把 `section` 目标的下标记错 |
+| `section`（章节） | 决定标题层级、导语位置、图片排列 | 改章节的取材方式（`follow` / `fixed`）、改 `includeDescendants` |
+| `gallery`（展列） | 决定列数、间距、比例、悬停 | 过滤掉合集里该展示的作品、改变默认跟随规则（M05-R03 默认跟随且含下级）、把组照拆成单图 |
+
+**一句话**：模板决定「怎么摆」，内容决定「摆什么」。任何让模板能过滤、排序、隐藏内容的开关都不予接受——那会变成"第二套内容模型"，且换版式保留承诺（M05-R08）立刻失效。
+
+**不得拆组照**（M05-R03）：`fixed` 里的一件组照是一个条目，不是 N 张单图；帧只在详情页出现。模板也不得把 `Work.members` 摊平成并列作品。
+
+展列模块的 `follow.collectionId` 存在性由数据层保证（I-11，删合集前先安置引用）；模板**不得**把失效引用降级渲染成「空展列」——那正是静默丢内容的一种，应显式报错。
+
+## 6. 插槽与顺序
+
+### 6.1 插槽封闭集
+
+`slots[].name` 只能取以下 10 个之一，新增要升 `contractVersion`：
+
+| 插槽 | 位置 | 接受模块 |
+| --- | --- | --- |
+| `site.header` | 全站页头（站名、站内导航） | — |
+| `site.nav` | 导航区（可从 header 分离出来） | — |
+| `page.hero` | 页面顶部大区 | — |
+| `page.body` | 页面的模块容器 | `catalog` / `section` / `gallery` |
+| `page.aside` | 侧栏 | `catalog` |
+| `page.footer` | 页脚 | — |
+| `detail.meta` | 作品详情页的拍摄参数区（M08-R05 的开关点） | — |
+| `detail.gallery` | 作品详情页的图片区 | — |
+| `list.item` | 列表内的单条（作品卡） | — |
+| `list.empty` | 列表为空时的占位 | — |
+
+插槽是**封闭集而不是自由字符串**：自由插槽听起来灵活，实际会让「换模板保留内容」变成不可能——没人能保证两个模板的 `foo-block` 语义一致。
+
+两个插槽带明确的渲染断言：`detail.meta` 是 I-12 的落点（`params.enabled=false` 时**不得**输出空参数容器，M08-R05），`list.empty` 是空列表的唯一占位（不得用假卡片凑数）。
+
+### 6.2 顺序的唯一权威是 `Page.modules` 数组
+
+模块按 `data-model.md` §6.2 的数组顺序入场，作者显式排序（M05-R07）。模板**不得重排、不得复制、不得丢弃**模块。
+
+硬理由一条就够：目录条目的 `target.kind="section"` 用**下标**指向本页章节（`data-model.md` §6.3 `{ kind: 'section', index }`）。一旦模板可以重排模块，换版式就会让「去向」指到另一个章节，而且这种错在数据层完全看不出来——它只在用户点进去时暴露。
+
+### 6.3 「版式引用」与「内容引用」怎么分开
+
+| 引用 | 谁持有 | 长什么样 | 换模板时 | 谁解析 |
+| --- | --- | --- | --- | --- |
+| 版式引用 | 模板 | `slots` / `layouts` / `tokens` / `styles` | 整体替换 | `apps/site-runtime` |
+| 内容引用 | 内容层 | `Page.modules[].source`（`collectionId` / `workIds`）、`catalog.entries[].target`（`pageId` / 章节 `index`） | **逐字不变** | `packages/compose` |
+| 连接 | 结构 | `module.type` → `slot.accepts` | 可能变（这就是换版式） | 运行时 |
+
+两条可静态检查的判据：`template.json` 里**不得出现任何实体 id**（26 位 ULID）——模板若认识某件作品，版式就绑定了内容；内容文件里**不得出现插槽名或 layout 名**——内容若认识插槽，换版式就得改内容。
+
+## 7. 令牌消费
+
+### 7.1 令牌清单从 `tokens.css` 派生
+
+`tokens.css`（原型 40 行，黑金）是唯一来源，落地为 `packages/ui-tokens/src/tokens.css`。模板侧只**消费**，不定义、不覆盖。
+
+| 类别 | 源变量 | 允许用途 | 约束 |
+| --- | --- | --- | --- |
+| 底面 | `--canvas` `--surface` `--raised` `--hover` `--media` | 页面底、卡片、悬停态、图片底板 | `--media` 只作图片未加载时的底板 |
+| 线 | `--line` `--surface-edge` `--help-surface` | 描边、分隔、提示面 | 不得覆盖在照片上 |
+| 文字 | `--ink` `--muted` `--subtle` | 主文字、次文字、辅注 | 对比度 ≥ 4.5:1 |
+| 强调 | `--gold` `--gold-dim` | 链接、焦点、强调线 | 不作大面积底色 |
+| 语义 | `--success` `--warning` `--danger` `--info` | 状态提示 | 公开站几乎不用 |
+| 字体族 | `--serif` `--sans` `--mono` | 标题 serif、工具文字 sans（C-11） | 不得引入外部字体 |
+| 字号 | `--text-xs/sm/base/lg/title` | 12/13/14/18/24 | 不得写裸 px 字号 |
+| 间距 | `--space-1`…`--space-7` | 4/8/12/16/24/32/48 | 不得写裸 px 间距 |
+| 圆角 | `--radius` `--radius-lg` | 当前均为 `0`（黑金硬边） | 非 0 圆角需先改令牌 |
+| 尺寸 | `--public-max` | 内容最大宽 1280 | `--sidebar` 归工作台，公开站不用 |
+| 焦点 | `--focus` | 只作 `:focus-visible` 环 | 不得改写成别的阴影 |
+
+**映射规则**：源变量名直接落进 `tokens.allowed`（不重命名、不加减前缀）——重命名会让「CSS 里写的是什么」与「tokens.css 里有什么」需要一张对照表，而对照表永远会过期。CSS 变量连字符与语义关键字 `--` 一致，`var(--gold)` 本身就是意图说明。
+
+### 7.2 断点是例外：CSS 变量不能进 `@media`
+
+`@media` 的条件不接受 `var()`，断点无法令牌化，只能以**白名单字面量**约束。`tokens.css` 当前没有断点；原型 `app.css` 的 1120 / 899 / 767 / 900+600 / 1600 是**工作台**外观，公开站断点尚未裁定（T-Q06）。
+
+首版建议白名单：`480` `767` `1120` `1600`。检查方式很简单：每个 `@media (…)` 里的数字必须落在集合内。理由与 §7.1 同构——改断点要改所有模板，说明它确实是全局决策，不该藏在单个模板的 CSS 里。
+
+注意别和 C-13 混用：C-13 的 900 / 600 是**工作台外壳**的回退判据（固定外壳 → 自然滚动），不是公开站断点，因此不进白名单。
+
+### 7.3 模板不允许做的事
+
+| 条款 | 禁止 | 为什么 |
+| --- | --- | --- |
+| TC-01 | 写死颜色（hex / `rgb()` / `hsl()` / 颜色关键字） | 令牌是换肤与对比度校验的唯一入口 |
+| TC-02 | 定义或覆盖设计令牌（`tokens.allowed` 与 ui-tokens 中的变量） | 模板互相污染，「谁的令牌算数」没有判据。模板私有变量只能用 `--tpl-` 前缀（T-Q04） |
+| TC-03 | 对照片加 `filter` / `backdrop-filter` / 混合模式，或用色块蒙住照片 | C-11：照片保留原色，不被主题染色 |
+| TC-04 | 对展列/详情主图用 `object-fit: cover` 造成裁切 | 只缩放不裁切（`build-output.md` §7、M06-R02 保原比例） |
+| TC-05 | `@import` 远程地址、`url(http…)`、`@font-face` 指向网络 | C-01 离线可用；防追踪像素 |
+| TC-06 | 写标签选择器，或用 `nth-child`/`+`/`~` 定位 `data-slot` 钩子 | 钩子是运行时的契约面，结构一变外观静默坏掉 |
+| TC-07 | 引入 `.js` / 内联事件属性 / `<script>` | 用户项目里不执行代码（见 §12） |
+| TC-08 | 用 `!important` 覆盖布局属性（`position` / `display` / `width` / `height`） | 换模板时用户自定义样式会串味（warning 级） |
+
+## 8. 图片
+
+模板**不产出 `<img>`，也不拼图片路径**。它只是通过展列/章节/目录条目拿到运行时给的 `asset.artifacts[]`，每项带 `{ path, width }`。
+
+| 项 | 规则 | 依据 |
+| --- | --- | --- |
+| `srcset` | 由 `AssetArtifact.files[]` 的 `w` 列表生成，`sizes` 由预设给出 | `build-output.md` §7「不得在模板里手写档位」 |
+| 档位数量 | 4 档、`maxWidth=2560`、默认不生成 `legacyJpeg`；模板不得改 | D-033 |
+| 原图 | 模板不得引用 `assets/originals/…` 或 `originalPath` | 原图永不进 `dist/` |
+| 闭包外 | 模板不得要求渲染「全部素材」或「随机推荐」 | C-09 / M06-R01：闭包外一个字节都不出 |
+| CLS | `width`/`height` 由运行时从资产元数据填，模板不写死像素高 | 无图时版式不跳 |
+| 比例 | 由模板 CSS 的容器比例表达，不得靠裁切凑比例 | C-11、TC-04 |
+
+可扫描的禁止项：出现 `assets/`、`srcset=`、`?w=`、sha 片段、`.avif`/`.webp` 字面量即视为模板自行拼路径。
+
+## 9. 链接与多语言
+
+模板**不得自己拼 URL**。它拿到的每个页面、每个资产都带运行时算好的路径：
+
+| 场景 | 允许 | 禁止 |
+| --- | --- | --- |
+| 页面链接 | `page.path`（运行时按 basePath 策略算好的相对路径） | `"/" + page.slug + "/"`、`/${locale}/${slug}` |
+| 子路径部署 | 相对路径，`basePath` 由构建参数统一加 | 以 `/` 或 `../` 开头的硬写路径 |
+| 跨语言链接 | `page.locales[]` 里的 `path` | 自己按语言拼、假设中英地址同形 |
+| 语言标记 | 由运行时写 `lang` / `hreflang` | 模板写 `<html lang="zh">` 或 `hreflang` |
+| 文案 | 只用 `packages/i18n` 的预置键（由 `compose` / `site-runtime` 解析，`packages/templates` 不直接依赖 `i18n`，见 ADR-0006） | 模板自带 message 字典（C-12 会漏翻） |
+| 地址长度 | 取自地址池，上限 60 字符（C-07） | 模板在链接里做截断或 slugify |
+
+这条不是洁癖：`build-output.md` §8 规定 basePath 策略由构建参数决定，模板一旦自己拼，部署到子路径就整站 404；D-018 / D-021 又让「语言」由产物目录决定，模板若感知语言，就会在第二种语言下写出第一种语言的地址。校验方式很直接——渲染产物里扫所有 `href`/`src`，与清单比对（`build.href_strategy_mismatch`）。
+
+## 10. 换版式不丢内容（M05-R08）
+
+### 10.1 切换前必须过的三条
+
+| 步骤 | 检查 | 不通过的表现 | code |
+| --- | --- | --- | --- |
+| 1 | 新模板 `contractVersion` 是否被支持 | 拒绝切换 | `template.contract_mismatch` |
+| 2 | 新模板 `layouts` 是否覆盖本站实际用到的全部页面 kind | 拒绝并列出缺的 kind | `template.missing_layout` |
+| 3 | 新模板的 `accepts` 是否覆盖本站实际用到的全部模块类型 | 拒绝并列出受影响的页面与模块 | `template.module_not_accepted` |
+
+**第 3 条是这套契约里最重要的一条**：假设甲模板接受 `gallery`，用户用了三个展列模块，切到不接受 `gallery` 的乙模板——正确的行为是**拒绝切换并告诉用户哪三个页面会失去内容**，而不是静默丢掉那三个模块。丢内容的「成功切换」是最坏的失败。
+
+### 10.2 哪些字段保留、哪些允许丢失
+
+| 类别 | 内容 | 结论 |
+| --- | --- | --- |
+| 必须保留（逐字） | `Page.title` / `intro`、`modules[]` 数组顺序、`catalog.entries[]` 全部字段（含 `target` 与章节 `index`）、`section` 自有/引用标题、`follow`/`fixed` 与 `includeDescendants` | 不保留即 bug |
+| 必须保留（结构） | `Page.parentId` / `inNavigation` / `order` / `kind`、`Project.navigation[]` | 版式不参与导航 |
+| 允许重算 | 插槽分配、生效的 `tokens.defaults`、CSS 生效规则、图片档位选择 | 由新模板重新决定 |
+| 允许丢失 | 仅「视觉临时态」：预览缩放、折叠展开、滚动位置 | 不进任何文件 |
+| 不允许丢失 | 任何已写入 `content/` 或 `project.json` 的字段 | 见 §10.1 |
+
+首版**没有** `Page.layoutId`、**没有** `site.templateOptions`：版式是整站级的（`site.preset` 一个字符串），模板参数不可实例化。这样「换版式」在数据层没有可丢的东西——M05-R08 由结构保证，而不是靠交互承诺（替代方案见 T-Q07、T-Q08）。
+
+### 10.3 新模板不认某个模块时
+
+1. 模块**不删除、不改数据**；运行时用内置兜底版式（`packages/compose` 的最小渲染）输出它。
+2. 必须显式标注：预览顶部横幅「本页有 N 个模块未被当前版式映射」，产物内对应块带 `data-unmapped="true"`，诊断报 `template.module_not_accepted` 并给出 `pageId` + `moduleType`。
+3. **不得静默替换**成别的模块，也不得渲染成「和别处一样」——那会让人误以为换版式无损。
+4. 是否阻塞发布：建议**允许发布但留档**（写进 `publish-record.json` 的 `blocking[]`），因为数据完整、只是视觉未映射；是否改硬阻塞见 T-Q09。
+
+## 11. 加载时校验
+
+加载 `template.json` 时按顺序执行，遇 error 即停：
+
+| # | 检查 | code | 级别 |
+| --- | --- | --- | --- |
+| 1 | 目录内存在 `template.json` 且是合法 JSON | `template.missing_manifest` / `template.invalid_json` | error |
+| 2 | `templateId` 与目录名一致且格式合法 | `template.duplicate_id` | error |
+| 3 | `contractVersion` 等于运行时支持版本 | `template.contract_mismatch` | error |
+| 4 | `slots` 名在封闭集内、无重复 | `template.slot_unknown` | error |
+| 5 | `accepts` 只含三类模块 | `template.module_not_accepted` | error |
+| 6 | `layouts` 覆盖五类页面 kind | `template.missing_layout` | error |
+| 7 | `layouts` 引用的插槽都已声明 | `template.slot_unknown` | error |
+| 8 | 每个 `required` 插槽至少被一种 layout 用到 | `template.slot_unknown` | warning |
+| 9 | `tokens.allowed` 全部存在于 ui-tokens | `template.token_unknown` | error |
+| 10 | `styles` 里的文件都存在且能被读 | `template.style_missing` | error |
+| 11 | CSS 里无 `!important` 覆盖布局（TC-08） | `template.important_override` | warning |
+| 12 | 样式体积 ≤ 200KB（性能预算，`assets/` 除外） | `template.style_budget` | warning |
+| 13 | CSS 无颜色字面量；字号/间距不用裸 px（TC-01、§7.1） | `template.color_literal`（warning）+ `template.style_missing`（裸 px 归入样式预算注记，不单独产 code） | warning |
+| 14 | `@media` 断点落在白名单内（§7.2） | `template.breakpoint_unknown` | error |
+
+> 已知偏差：`diagnostics.md` 对第 6 条（`template.missing_layout`）的描述写作「六种页面 kind」，是早期把版式层 alias 当成了数据层枚举；以 `data-model.md` §6.2 的**五个值**为准，**已处理**：`diagnostics.md` §6.10 已按 ADR-0001 统一为「五类」；第 13、14 条已分配 `template.color_literal`（warning）与 `template.breakpoint_unknown`（error），段内共 15 条。
+
+### 11.1 安装一个坏模板会发生什么
+
+1. **加载阶段拒绝**：模板不出现在可选列表（或标「不可用」并给出 code + 文件位置），`project.json` 的 `site.preset` **不被改写**，不写盘、不 commit（C-04 顺序：保存 → 检查 → Git → 可用）。
+2. **项目已引用、模板后被外部改坏**：打开项目即报错并定位到文件；预览与构建**拒绝产出该页**，其余页面照常；已生效的旧产物不改、不删（C-10：预览 ≠ 已生效）。
+3. **绝不发生**：静默退回默认模板并当作正常产物；删除任何内容；**部分加载**（只注入能解析的那部分样式，比完全不加载更危险——颜色会错一半）。
+4. **恢复路径**：诊断里给「切回上一个可用模板」的一次性动作；该动作不改内容（§10.2）。
+
+## 12. 受控渲染脚本（`renderer.mjs`）
+
+**首版允许，但必须跑在受控沙箱里**（T-Q01 由 ADR-0002 拍板改为允许）。代价是这四个问题必须在首版就答完：「它能读什么、能写什么、超时怎么办、能不能联网」——下面七条就是这四个问题的答案，不是「以后再补」。
+
+开放时的约束（ADR-0002：首版即开放，因此这七条是首版实现范围，不是「以后再说」）：
+
+1. 只在 `worker_threads` 里跑，超时 5s 即 `template.renderer_timeout`。
+2. 不传 `fs`、`net`、`child_process`，只传只读的数据对象。
+3. 输出必须是**字符串 SVG/HTML 片段**，由运行时插进插槽；不得返回可执行脚本。
+4. 违反即 `template.renderer_escape`，并禁用该模板直到作者修复。
+
+## 13. 反例
+
+| 反例 | 为什么会出事 |
+| --- | --- |
+| 模板里写 `href="/about"` | 部署到子路径或换语言立刻 404 |
+| 模板「只显示前 6 张」 | 变成第二套内容模型，换版式必丢内容 |
+| 模板按视觉需要重排 `modules` | 目录条目的章节 `index` 指错，数据层看不出来 |
+| 缺省 layout 时回退到 `page` | 用户发布后才发现子页排版错乱 |
+| `!important` 改结构尺寸 | 换模板时用户自定义样式会串味 |
+| 在模板 CSS 里写 `#ddc28e`，或在 `:root` 覆盖 `--gold` | 换肤与对比度校验失效；覆盖令牌还会让模板之间互相污染（TC-01/TC-02） |
+| 模板自带「阅读更多」等中文文案 | 多语言下漏翻（C-12） |
+| 模板带一个 `webpack.config.js` / `postcss.config.js` | 立刻引入构建步骤，项目不再自持 |
+| 允许模板 `import 'fs'` | 模板变成任意代码执行入口，安全边界消失 |
+| 把用户调过的模板参数写进 `project.json` | 换版式即丢设置，且没有迁移器 |
+
+## 14. 已关闭的待决项（2026-10-18 全部拍板）
+
+| 编号 | 问题 | 我的建议 | 影响 |
+| --- | --- | --- | --- |
+| T-Q01 | 首版是否允许 `renderer.mjs`？ | **允许（ADR-0002 拍板）**：受控沙箱，能力白名单见 §12；超时 5s；五套内置预设仍全部纯声明式，模板作者可选 | 首版工作量与安全面 |
+| T-Q02 | 用户自定义模板与内置同名时覆盖还是并存？ | 覆盖（用户优先），并在检查结果里标「内置模板 X 被本地覆盖」 | 升级行为 |
+| T-Q03 | 模板是否可带自定义字体文件？ | 可以，但总体积 ≤2MB，且必须是 woff2（许可与体积都可控） | 首屏与体积 |
+| T-Q04 | 模板可否声明自己的私有变量？ | 可以，但必须 `--tpl-` 前缀、只在自身样式表内生效、不写进 `tokens.allowed`（那里只放设计令牌）；且不得用作颜色，颜色只能来自令牌 | 扩展性 vs 污染 |
+| T-Q05 | 换模板遇到 `accepts` 不兼容时，是否提供「降级为纯文本」选项？ | 不提供：拒绝 + 列受影响页面，让用户先调整模块 | 换版式承诺 |
+| T-Q06 | 公开站断点白名单取哪些值？ | `480 / 767 / 1120 / 1600`，并让 ui-tokens 导出同名常量给 TS 侧复用 | §7.2 与所有模板 CSS |
+| T-Q07 | 是否允许**每页**覆盖版式（需 `Page.layoutId`）？ | 首版不做；整站级 `site.preset` 已覆盖 M05-R08 语义，改 schema 要 ADR | 数据模型是否改动 |
+| T-Q08 | 是否需要 `site.templateOptions`（按项目调模板参数）？ | 首版不做；真要做必须带 `schemaVersion` 迁移器 | 换版式是否丢设置 |
+| T-Q09 | 「未映射模块」是否硬阻塞发布？ | **硬阻塞**（ADR-0002 拍板）：宁可发布失败，不可带残缺上线；受影响页面与模块逐条列出 | 发布体验 vs 视觉残缺上线 |
+| T-Q10 | `templates` 指纹范围（哪些文件进 `presetDigest`）？ | 白名单 `.json/.css/.svg/.woff2` + `template.json.styles[]` 列全；忽略点开头文件与 `node_modules` | 过期判断抖动 |
+
+## 15. 冻结条件
+
+1. 10 个插槽与 5 类页面 kind 的对应关系写全，五套预设逐套能过 §11 的 14 条。
+2. `template.json` 的每个字段都有类型、必填性与缺省行为。
+3. 14 条加载校验每条都有 code（第 13/14 条已分配 `template.color_literal` / `template.breakpoint_unknown`），且 code 与 `diagnostics.md` §6.10 一致。
+4. 换版式三条兼容性检查有明确的拒绝语义与用户提示内容，§10.2 的「必须保留」逐条有测试。
+5. 冻结日期写上；此后 `contractVersion` 只在新增插槽/字段时 +1。

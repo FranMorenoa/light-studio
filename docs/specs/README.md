@@ -1,0 +1,177 @@
+---
+title: 规格索引
+summary: 准备物 G-01～G-12 的索引、依赖顺序、字段归属与已关闭的待确认项
+status: living
+updated: 2026-10-18
+sources:
+  - docs/ARCHITECTURE.md
+  - docs/specs/data-model.md
+  - docs/specs/project-layout.md
+  - docs/specs/build-output.md
+  - docs/specs/diagnostics.md
+  - docs/specs/checks.md
+  - docs/specs/template-contract.md
+---
+
+# 规格索引
+
+## 1. 读法
+
+三件事按顺序：先看本文第 3 节的依赖图，确认你要改的东西有没有下游；再看第 4 节确认**这件事归谁定义**；最后才打开那份文件。
+
+**改之前先问一句：这件事是不是已经在别处定义过了？** 本仓已经出现过两次「两份文档都自称权威」（`content/features/` 的存废、`site-manifest.json` 放根还是放语言目录），两次都是靠事后对账才发现的。
+
+## 2. 状态
+
+| 编号 | 文件 | 状态 | 行数 | 冻结与否 |
+| --- | --- | --- | --- | --- |
+| G-01 | [data-model.md](data-model.md) | **冻结** | 344 | 已冻结（2026-10-18） |
+| G-02 | [project-layout.md](project-layout.md) | **冻结** | 243 | 已冻结（2026-10-18） |
+| G-08 | [build-output.md](build-output.md) | **冻结** | 371 | 已冻结（2026-10-18） |
+| G-03 | [diagnostics.md](diagnostics.md) | **冻结** | 371 | 46 个 code、10 段；已冻结（2026-10-18，ADR-0002） |
+| G-04 | [checks.md](checks.md) | **冻结** | 267 | 12 条规则；已冻结（2026-10-18，ADR-0002） |
+| G-05 | [template-contract.md](template-contract.md) | **冻结** | 348 | 10 条待确认全部关闭；已冻结（2026-10-18，ADR-0002） |
+| G-06 | [skill-commands.md](skill-commands.md) | **冻结** | 437 | 命令面 5 + `session`；S-Q 7 条已关闭（ADR-0003 / ADR-0005） |
+| G-07 | [`docs/architecture/packages.md`](../architecture/packages.md) | **冻结** | 484 | 13 包；P-Q 7 条已关闭（ADR-0004）；P-Q 七条已裁决 |
+| G-09 | [`docs/dev/testing.md`](../dev/testing.md) | **冻结** | 349 | 分层 / 三样本 / 10 条 e2e；TS-Q 10 条已关闭 |
+| G-10 | `docs/dev/toolchain.md` | 部分（D-028 已定版本） | — | — |
+| G-11 | `CONTRIBUTING.md` 等 | 已写（2026-10-18，Round 13） | — | — |
+| G-12 | `performance.md` | 未写（阶段 0 末） | — | — |
+
+**十项冻结准备物的含义**：正文与附录里的「待确认」已全部有结论，之后任何改动都要开 ADR（见 `docs/adr/`）。G-06 / G-07 / G-09 三份后补规格的 24 条待确认项也已全部裁决并写进正文，同日转为 `frozen`；G-10（建仓同批写）与 G-12（阶段 0 末）还没写，不受此约束。
+
+## 3. 依赖图
+
+箭头方向 = 「上游一改，下游就得跟着改」。
+
+```
+G-01 数据模型
+ ├─→ G-02 目录契约          实体决定文件怎么落
+ │    └─→ G-08 产物契约     目录决定产物从哪读
+ ├─→ G-05 模板契约          模块类型来自 M05
+ └─→ G-04 检查规则          不变量 I-01～I-12 就是规则的判定依据
+
+G-03 诊断 code 表 ←→ G-04 检查规则    规则只能引 code，不许自己写句子
+G-02 + G-03 → G-06 Skill 命令         命令的退出码要能对上 code
+G-01 + G-08 → G-12 性能预算           什么算「一次完整构建」
+G-07 包接口 ← G-01/G-02/G-08          签名是这三份的投影，不是独立设计
+G-06 + G-07 → G-09 测试策略          契约的交叉点就是契约测试与 e2e 的出处
+```
+
+**由此得出一条排期结论**：G-01 不冻结，G-02 改了也白改；G-02 不冻结，G-08 的路径逻辑要重写。这也是 §14 把它们全放在批 1 的原因。
+
+## 4. 字段归属（唯一权威）
+
+| 这件事 | 只看这份 | 其他文件里应该是 |
+| --- | --- | --- |
+| 实体有哪些、字段叫什么、什么算合法 | `data-model.md` | 只写「字段见 data-model §x」，不抄字段表 |
+| `project.json` 里放什么、文件叫什么、放哪个目录 | `project-layout.md` | 不重述目录树以外的字段 |
+| `dist/` 内部结构、manifest 字段、指纹怎么算 | `build-output.md` | 不重复定义指纹 |
+| 决策编号（D-0xx）、硬约束（C-0x）、轮次 | `docs/ARCHITECTURE.md` | 只用编号引用，不改写理由 |
+| 诊断 code 与 severity | `diagnostics.md`（G-03） | 规则里只引 code |
+| 什么级别跑什么检查、拦不拦、何时过期 | `checks.md`（G-04） | 只写「按 G-04 R-16 阻塞」，不重述语义 |
+| 模板能声明什么、不能做什么 | `template-contract.md`（G-05） | 不重述插槽封闭集与兼容性三条 |
+| 命令叫什么、参数与退出码 | `skill-commands.md`（G-06） | 只说「按 G-06 命令表」，不自造参数 |
+| 哪个包导出什么、谁依赖谁 | `docs/architecture/packages.md`（G-07） | 只引用包名与入口，不重抄导出清单 |
+| 哪一层测什么、样本长什么样 | `docs/dev/testing.md`（G-09） | 只写「见 G-09 分层」，不自造样本 |
+
+**重述即分叉**：同一个字段在两处各写一遍，早晚会一处改一处不改。这是本仓已经踩过的坑。
+
+## 5. 待确认项的分流
+
+九份规格共 **68 条**待确认，**全部关闭**：首批三份 24 条见 §5.1–5.3；G-03/G-04/G-05 的 20 条见 §5.4–5.5；G-06/G-07/G-09 的 24 条见 §5.6。
+
+### 5.1 已关闭（被 ARCHITECTURE 决策接管）
+
+| 编号 | 结论 | 依据 |
+| --- | --- | --- |
+| L-Q01 | `content/features/` 首版不建 | §7.2 已回改 |
+| L-Q02 | `assets/originals/` 不进 Git | D-031 |
+| B-Q01 | 页面落盘 `<slug>/index.html` | D-030 |
+| B-Q09 | `build-index.json` 不入 Git | D-029 |
+
+### 5.2 采纳草案建议（技术默认，无需产品点头）
+
+| 编号 | 采纳值 | 理由 |
+| --- | --- | --- |
+| Q-02 | 字符计数按**字素簇** | 用户感知的「字数」与存储长度不是一回事；单点封装，换口径只改一处 |
+| Q-03 | 文字栏**按 key 判重、按 label 展示** | label 可改名，key 不可 |
+| Q-04 | `sceneNotes` 键用 **assetId** | 组内序号会在成员移出后错位 |
+| Q-05 | 同一照片**不允许**出现两个 single Work | 唯一约束交给校验器，不给「看起来都能用」的模糊地带 |
+| Q-06 | 合集排序**只用同级 order** | 跨层权重会让移动操作产生大批重排 |
+| L-Q03 | 原件不允许符号链接到项目外 | 搬迁必缺件；Win 上还要开发者模式 |
+| L-Q04 | 同图不同扩展名按字节算两份 | 指纹是字节级；UI 提示「疑似同图转码」 |
+| L-Q06 | 陈旧锁不设自动阈值 | 只显示时间与 pid，让人判断 |
+| L-Q07 | 产物一律 `webp`，原件保原格式 | 浏览器兼容性由产物层解决 |
+| L-Q08 | 允许网络盘但强警告 | Git 的 `index.lock` 在 SMB 上不可靠 |
+| B-Q04 | 首版**输出** `sitemap.xml` / `robots.txt` | 撤下页要能 `noindex`，没这两个文件这条保证不成立 |
+| B-Q06 | 首版就输出 `hreflang` | D-018 已有多产物，交叉引用靠 id，成本极低 |
+| B-Q07 | `toolVersion` = semver + `+g<sha>` | 本地未发布构建没有 semver |
+| B-Q08 | 预览每次全量重建 | 增量预览会让「预览与发布同构」出现裂缝 |
+
+### 5.3 产品拍板（2026-10-18 已全部关闭）
+
+| 编号 | 结论 | 决策 |
+| --- | --- | --- |
+| Q-01 | 正文多语言结构留、首版只填源语言 | D-032 |
+| B-Q02 | 图片 4 档，`maxWidth` = 2560 | D-033 |
+| B-Q03 | 默认不生成 `legacyJpeg` | D-033 |
+| B-Q05 | 旧地址页保留最近 2 次发布 | D-034 |
+| L-Q05 | 草稿保留做成设置项（14 / 30 / 不自动清理，默认 14 天） | D-035 |
+
+**结论**：前一批三份草案的 24 条待确认**全部有归属**。它们的下一步是把结论回写进正文后打冻结标记，冻结之后要改就得开 ADR。
+
+### 5.4 新增三份（G-03 / G-04 / G-05）的 20 条
+
+13 条按建议值定（正文已写定、ADR-0001 记录其中影响架构的四条）；另 7 条站长拍板，见 §5.5 与 ADR-0002。**20 条全部关闭。**
+
+| 编号 | 是什么 | 建议值 | 状态 |
+| --- | --- | --- | --- |
+| T-Q01 | 首版是否允许模板带 `renderer.mjs` | **允许，但进沙箱**（能力白名单 / 5s 超时 / 逃逸检测） | ADR-0002 已定 |
+| T-Q02 | 用户模板与内置同名时覆盖还是并存 | 覆盖（用户优先） | 已定 |
+| T-Q03 | 模板可带自定义字体（≤2MB、woff2、≤3 个） | 可以 | 已定 |
+| T-Q04 | 允许令牌白名单外的私有变量吗 | 允许 `--tpl-` 前缀，不得用作颜色 | 已定 |
+| T-Q05 | 换版式不兼容时是否提供「降级为纯文本」 | **不提供**，拒绝并列出受影响页面 | ADR-0002 已定 |
+| T-Q06 | 公开站断点白名单取哪些值 | 480 / 767 / 1120 / 1600 | 已定 |
+| T-Q07 | 是否允许每页覆盖版式（`Page.layoutId`） | 首版不做 | 已定 |
+| T-Q08 | 是否需要 `site.templateOptions` | 首版不做 | 已定 |
+| T-Q09 | 「未映射模块」是否硬阻塞发布 | **硬阻塞**（宁可发布失败，不带残缺上线） | ADR-0002 已定 |
+| T-Q10 | `templates` 指纹范围 | `template.json` + `styles/*` + 字体 | 已定 |
+| C-Q01 | 一图组照曾公开过时，发布级如何升级 | 保存级 warning；发布级升级为阻塞 + `reason: 'previously-published'` | ADR-0002 已定 |
+| C-Q02 | 原图字节不在四 scope 内，怎么补 | **新增第五个 scope `assets`** | ADR-0002 已定 |
+| C-Q03 | 导航项在某语言下没有地址，要不要 code | 新增 `page.nav_missing_translation`（warning） | ADR-0002 已定 |
+| C-Q04 | CHK-06 是否每次哈希原图 | 保存级粗筛、发布级对进产物的原图全量哈希 | ADR-0002 已定 |
+| C-Q05 | 升级程序后满屏「结论已过期」的观感 | 保留一律 stale，但 UI 区分「过期」与「失败」 | ADR-0002 已定 |
+| D-Q01 | severity 第三级拼 `warning` 还是 `warn` | `warning`（ADR-0001） | 已定 |
+| D-Q02 | code 的段要不要大写 | 全小写 | 已定 |
+| D-Q03 | `params` 是否允许 `string[]` | 允许（ADR-0001） | 已定 |
+| D-Q04 | `work.title_too_long` 一个 code 覆盖四类实体还是拆四个 | 一个 code + `entityKind` | 已定 |
+| D-Q05 | 地址保留字清单写死还是可配 | v1 写死 12 个，增补开 ADR | 已定 |
+
+### 5.5 拍板记录（2026-10-18 全部关闭）
+
+站长按 T-Q01 → C-Q02 → C-Q01 → C-Q03 → C-Q04 → C-Q05 → T-Q05 的顺序逐条拍板，结论见 [ADR-0002](../adr/0002-release-blocking-scope-assets-and-template-sandbox.md)。
+
+三份文件已据此从 `status: living` 转 `frozen`，正文里的「待确认」小节改为「已关闭的待决项」。此后再改任何一条，必须开新 ADR，不能就地改。
+
+### 5.6 后补三份（G-06 / G-07 / G-09）的 24 条
+
+| 组 | 数量 | 结论要点 | 落点 |
+| --- | --- | --- | --- |
+| S-Q（命令） | 7 | `.lock` 允许三个可选字段；资产导入并入 `init --assets`；命令面 = 5 业务 + `session` 组、「只做三个命令」按阶段 1 读；`--no-commit` 默认关闭；`check` 不取锁；`session end` 不加 `--confirm`；`verify` 是别名不参与目录比对 | `skill-commands.md` §10、ADR-0003、ADR-0005 |
+| P-Q（包） | 7 | 13 包；`site-runtime` / `templates` 按 `packages/*` 收窄；`checks` = 无 I/O 判定器、`validation` = 带 I/O 编排；`sha256File` 归 `media`；`address` 并入 `core-schema`；`ui-kit` 只吃自有 `DiagnosisView`；命令面以 G-06 为准 | `packages.md` §9、ADR-0004 |
+| TS-Q（测试） | 10 | 夹具进 Git；坏样本一项目一故障；首版不做像素回归；只读用注入 `EPERM`；PR 冒烟在 Windows runner；`pnpm check` ≤180s 暂不拆；`T-Q` 全改 `TS-Q`；沙箱三件进首版必测；夜间红灯次日处理；契约副本从 md 解析生成 | `testing.md` §13 |
+
+**三组里有两条改变了架构，不只是在答疑**：`.lock` 的 `mode` 字段（ADR-0003）让 Studio 能区分「AI 正在改」与「上次崩溃」；`i18n` 恢复为第 13 包（ADR-0004）修掉了「六份冻结规格引用一个不存在的包」这个洞。其余 22 条是把默认值写成结论。
+## 6. 决策记录
+
+跨文件的决策写在 `docs/adr/`，按编号追加、只可 supersede 不可改写：
+
+| 编号 | 标题 | 影响面 |
+| --- | --- | --- |
+| [ADR-0001](../adr/0001-diagnostic-code-set-and-template-segment.md) | 诊断 code 集合与 `template` 段 | code 30 → 45、段 9 → 10、CHK-10 吸收模板检查、§11.5 类型修订 |
+| [ADR-0002](../adr/0002-release-blocking-scope-assets-and-template-sandbox.md) | 冻结前七条拍板：发布阻塞语义、第五个 scope、模板脚本沙箱 | code 45 → 46、scope 4 → 5、CHK-06 双档哈希、CHK-12 五 scope、三份规格转 frozen |
+| [ADR-0003](../adr/0003-lock-record-optional-fields.md) | `.lock` 追加三个可选字段（`mode` / `sessionId` / `task`） | 解锁界面有了判据；向后兼容旧锁 |
+| [ADR-0004](../adr/0004-restore-i18n-package.md) | 恢复 `i18n` 包，包数定为 13 | §7 仓库树重写、D-040、`packages.md` §1 |
+| [ADR-0005](../adr/0005-command-surface-and-asset-import.md) | 命令面 = 5 条业务命令 + `session`；资产导入归 `psb init --assets` | G-06 命令表、退出码表、D-041 |
+| [ADR-0006](../adr/0006-template-text-vs-i18n-package.md) | 模板文案与 `i18n` 包的关系：澄清声明式文案键、不新增依赖边 | `template-contract.md` §9 括注；`packages.md` §3 边数不变 |

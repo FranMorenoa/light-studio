@@ -1,0 +1,23 @@
+# 只管编码 / 换行 / 缩进；格式化规则在 prettier.config.mjs（toolchain §5）。
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.md]
+# Markdown 行尾两个空格是硬换行，不能裁。
+trim_trailing_whitespace = false
+
+[*.{yml,yaml}]
+indent_size = 2
+
+[*.ps1]
+end_of_line = crlf
+
+[Makefile]
+indent_style = tab
