@@ -27,19 +27,19 @@ sources:
 
 ## 2. 现在在哪（2026-10-18）
 
-**阶段：阶段 0（仓骨架）已完成，阶段 1（内核最小闭环）未开始。仓库已 `git init` 并接上 pnpm workspace，13 个内核包与 2 个宿主都是能通过 `pnpm check` 的空壳（过程记录见 `docs/records/2026-10-18-stage-0.md`）。**
+**阶段：阶段 0（仓骨架）已完成；阶段 1（内核最小闭环）的第一批已落地在分支上，尚未合入 `main`。「第一批」= `core-schema` / `i18n` / `ui-tokens` / `media` / `project-io` / `git-service` / `checks` / `validation` 八个包有实现与测试，`compose` / `site-runtime` / `templates` / `skill-cli` 仍是空壳。过程记录见 `docs/records/2026-10-18-stage-0.md` 与 `docs/records/2026-10-18-worktree-integration.md`。**
 
 | 维度 | 状态 |
 | --- | --- |
-| 决策 | D-001～D-042 已拍板；P-01～P-11 全部收口；ADR-0001～ADR-0006 已记录 |
+| 决策 | D-001～D-058 已拍板；P-01～P-11 全部收口；ADR-0001～ADR-0009 已记录（0009 收口六工作树的 14 条裁定） |
 | 硬约束 | C-01～C-14 |
 | 准备物 | G-01 / G-02 / G-08 / G-03 / G-04 / G-05 / G-06 / G-07 / G-09 / G-10 / G-11 → **十一项已就绪**（10 项 `status: frozen` 的契约 + G-11 治理文件已定稿、属 `living`；24 条待确认全部裁决，2026-10-18）；G-10 的落地配置文件已在阶段 0 生成并验证 |
-| 待拍板 | **两项**（阶段 1 落地时暴露，详见 §4.3.1，**暂不实施**）：① `F-GIT-*` 故障注入用例该留在单测层还是搬去夹具层；② git 失败该不该新增 `repo.*` 诊断码。此前的 G-06 / G-07 / G-09 的 24 条待确认（S-Q 7 / P-Q 7 / TS-Q 10）仍已全部裁决并入正文并转 frozen；G-11 的七处文档口径冲突已同批改正 |
-| 未开始 | G-12 性能预算（阶段 0 末）；`.github/CODEOWNERS` 与 `.github/ISSUE_TEMPLATE/config.yml` 里的 `@OWNER` / `OWNER/REPO` 仍是占位，要等真实 GitHub 账号与仓库地址才换 |
+| 待拍板 | **四块，都不是「要不要做」而是「等契约修订」**（详见 §4.3.2）：① 五处跨包类型副本回填 `core-schema`（D-052）；② `CheckInput` 的三个扩展字段转正（D-056）；③ `NavigationItem.slug` 可选覆盖（D-057）；④ 地址保留字完整清单与可否自定义（D-054）。此前 §4.3.1 的两项已由 ADR-0009 裁定（D-055 / D-051） |
+| 未开始 | G-12 性能预算（阶段 0 末）；`.github/CODEOWNERS` 与 `.github/ISSUE_TEMPLATE/config.yml` 里的 `@OWNER` / `OWNER/REPO` 仍是占位，要等真实 GitHub 账号与仓库地址才换；阶段 1 的 `compose` / `site-runtime` / `templates` / `skill-cli` 四个包 |
 | 入口 | 根 `AGENTS.md`（80 行，唯一权威）+ `CLAUDE.md` / `.cursor/rules/entry.mdc` / `.github/copilot-instructions.md` 三个转发式薄适配 → **已建**（2026-10-18）；外部权威资料（PRD / MODULES / TRACEABILITY / 原型）路径已写进 `AGENTS.md` §5 并逐条验证存在 |
 | 治理 | `CONTRIBUTING.md` / `GOVERNANCE.md` / `CODE_OF_CONDUCT.md` / `SECURITY.md` / `LICENSE`（AGPL-3.0）/ `CODEOWNERS` / PR + ISSUE 模板 / `docs/contributing/` 三篇 / `docs/dev/release.md` → **已建**（2026-10-18，Round 13） |
 | 原型 | `E:\project\code\lnsylight-planning\prototypes\photography-site-builder`（v06 已冻结，是视觉与交互参考，不是产品代码） |
-| 本轮落地 | 阶段 0 的整套基座：15 个工作区空壳、根配置、eslint 10 + prettier 3、包边界门禁、文档门禁（五条规则）、单个 `ci.yml`、changesets → `pnpm check` 32 个测试全绿，两条门禁各有负例自测（细节见 `docs/records/2026-10-18-stage-0.md`） |
+| 本轮落地 | **Round 16（阶段 1 第一批）**：六个工作树并行做出八个包的实现与测试（`core-schema` / `i18n` / `ui-tokens` / `media` / `project-io` / `git-service` / `checks` / `validation`），汇流后 `pnpm check` 36 个测试文件 478 个测试全绿、`pnpm docs:check` 八条全绿；29 条越界与待拍板收口成 `ADR-0009` 的 14 条裁定（D-045～D-058），另同步五处冻结正文。阶段 0 的基座（15 个空壳、根配置、两条门禁、单 `ci.yml`、changesets）未回退 |
 
 ## 3. 已经有什么（文档地图）
 
@@ -84,12 +84,13 @@ sources:
 - [x] 建仓 `E:\project\code\photography-site-builder`，`pnpm` workspace，13 个空壳包（清单见 `docs/architecture/packages.md` §1）（2026-10-18：另加 `apps/studio` 与 `apps/site-runtime` 两个宿主空壳）
 - [x] 根配置：`package.json`（engines / packageManager）、tsconfig、eslint 10 + prettier 3、TS 锁 6.0.x（2026-10-18）
 - [x] 入口四件：`AGENTS.md`（80 行）+ `CLAUDE.md` / `.cursor/rules/entry.mdc` / `.github/copilot-instructions.md`（**转发不用复制，禁用 symlink**）→ 已完成 2026-10-18
-- [x] 单 `.github/workflows/ci.yml` + `paths` 分流；`check-agent-docs.mjs` 实现全部八条（1、2、5、7、8 先落；2026-10-17 补齐 3、4、6：`sources` 逐条存在、`docs/README.md` 由 frontmatter 生成并 `--check`、ADR 与规格编号唯一连续）
-- [x] 包边界门禁（dependency-cruiser：`packages/*` 不得 import `apps/*`）（2026-10-17：F1–F9 全部落地，含 F5 分层矩阵与 F8 型别造假检测，违规信息都带 F 编号）
+- [x] 单 `.github/workflows/ci.yml` + `paths` 分流；`check-agent-docs.mjs` 实现全部八条（1、2、5、7、8 先落；2026-10-18 补齐 3、4、6：`sources` 逐条存在、`docs/README.md` 由 frontmatter 生成并 `--check`、ADR 与规格编号唯一连续）
+- [x] 包边界门禁（dependency-cruiser：`packages/*` 不得 import `apps/*`）（2026-10-18：F1–F9 全部落地，含 F5 分层矩阵与 F8 型别造假检测，违规信息都带 F 编号；两处盲区见 D-053）
 - [ ] 把 `.github/CODEOWNERS` 与 `.github/ISSUE_TEMPLATE/config.yml` 里的 `@OWNER` / `OWNER/REPO` 占位换成真实账号与仓库地址（不换则讨论区与安全通告链接 404）→ **卡在缺 GitHub 账号与仓库地址，本轮没动**
-- [x] `pnpm check` 一条命令跑完（2026-10-17：typecheck + lint + deps:check + format:check + 43 个测试）
-- [x] 两个门禁各写一个负例自测，能在 CI 里证明「门禁真的会失败」（2026-10-17：`tests/gates/deps-gate.negative.test.ts` 8 例、`tests/gates/docs-gate.negative.test.ts` 15 例）
+- [x] `pnpm check` 一条命令跑完（2026-10-18：typecheck + lint + deps:check + format:check + 36 个测试文件 478 个测试）
+- [x] 两个门禁各写一个负例自测，能在 CI 里证明「门禁真的会失败」（2026-10-18：`tests/gates/deps-gate.negative.test.ts` 与 `tests/gates/docs-gate.negative.test.ts`，合计 23 例）
 - [x] `.changeset/config.json`（13 个包进同一个 `fixed` 组）+ 首个 changeset（2026-10-18）
+- [x] 阶段 1 第一批拆六个工作树并行（`core-schema` / `i18n`+`ui-tokens` / `media` / `project-io`+`git-service` / `checks`+`validation` / 门禁补全），各自分支、只写自己目录，越界处写成文档（2026-10-18：汇流成 `ADR-0009` 的 14 条裁定，`pnpm check` 478 个测试全绿）
 
 #### 4.2.1 与阶段 0 并行：P-06 组件库 A/B（已排期）
 
@@ -109,25 +110,26 @@ sources:
 
 验收：能初始化一个空项目、导入一张图、生成一个可打开的静态站。
 
-#### 4.3.1 落地 L2 时暴露的两项待拍板（2026-10-18，**暂不实施**）
+#### 4.3.1 落地 L2 时暴露的两项（2026-10-18 已由 `ADR-0009` 裁定）
 
-`L2` 的两个包（`project-io` / `git-service`）已按冻结契约落地，过程中的判断落 `docs/adr/0008-project-io-capability-injection.md`。下面两处是「契约与实现对不上、又不该由实现者自定」的地方，只记录、不动手：拍板前相关代码保持现状。
+`L2` 的两个包（`project-io` / `git-service`）已按冻结契约落地，过程中的判断落 `docs/adr/0008-project-io-capability-injection.md`。下面两处曾是「契约与实现对不上、又不该由实现者自定」的地方，现已裁定：
 
-**① `F-GIT-*` 故障注入用例该放哪一层**
+- **① `F-GIT-*` 故障注入用例放哪一层** → **D-055：搬**。这批用例现在 `tests/unit/git-service/` 里约 7.5s（`commands` 6.7s / `service` 3s），而 `docs/dev/testing.md` §3.1 给单元层定的是真 Git 禁入、单文件 ≤2s；裁定迁到夹具层 `tests/fixtures/git-service/`，单元层只留纯函数与内存 IO，**§3.1 一个字不改**。排期在阶段 2 第一批，搬运时同步更新 §7.3 的指针。
+- **② git 失败要不要 `repo.*` 诊断码** → **D-051：暂时不加**。维持 `GitServiceError` + `errorKind` / 退出码的现状；`packages.md` §5.4 写的「映射成 `repo.*`」等到 `docs/specs/diagnostics.md` §11 的冻结流程真的加出这组 code 之后再落地，在那之前 git 层不改走 `Result`。
 
-- 现状：`tests/unit/git-service/commands.test.ts` 约 6.7s、`service.test.ts` 约 3s，全量约 7.5s。
-- 冲突：`docs/dev/testing.md` §3.1 给单元层（`U-`）定的规矩是「无网络、无真实 Git」、单文件预算 ≤2s；而 `F-GIT-01`～`F-GIT-04` 必须在真实临时仓里跑，天然超预算。
-- 为什么没搬：这批断言是 `docs/dev/testing.md` §7.3 点名的行为，该文件 `status: frozen`；搬动等于单方面改分层，而且夹具层目录目前还不存在。
-- 可选：**A** 搬去皮具层目录、单元层只留纯函数（保持 §3.1 原样）／**B** 开 ADR 承认「本仓单元层包含进程内 IO 与真实 Git」，放宽 §3.1 的时限。
-- 归属：`docs/dev/testing.md` 的作者 + 用户。
+#### 4.3.2 下一批（阶段 1 第二批）建议批次
 
-**② git 失败要不要 `repo.*` 诊断码**
+四个批次按依赖排序，前三批可以在三个工作树里并行（划分建议见每批的「可并行」标记）：
 
-- 现状：`git-service` 的四类失败（git 未安装、不是仓库、命令失败、提交信息不合规）抛 `GitServiceError`，由 `skill-cli` 映射成 `errorKind` 与退出码。
-- 缺口：`docs/architecture/packages.md` §5.4 写「把 git 失败映射成 `repo.*` 诊断」，但 `docs/specs/diagnostics.md` 的 46 条 code 里没有 `repo.*` 这一组，git 组只有 `git.lock_conflict` 一条。
-- 为什么没加码：新增 code 要走 `docs/specs/diagnostics.md` §11 的冻结流程，实现者不能自开一条。
-- 可选：**A** 维持现状（异常 + `errorKind: 'env'`，退出码 4）／**B** 走 §11 新增 `repo.unavailable` 一类的 code，git 层改走 `Result`。
-- 归属：`docs/specs/diagnostics.md` 的作者 + 用户。
+| 批次 | 内容 | 依赖 | 完成判据 |
+| --- | --- | --- | --- |
+| **P1 收口** | 五处跨包类型副本回填 `core-schema` 并删除（D-052）；`customConditions: ["@psb/source"]` 接线；`git-service` 真实用例迁夹具层（D-055） | 无 | `grep` 不到「临时副本」注释；`pnpm check` 全绿且单元层无 >2s 文件 |
+| **P2 主链** | `compose`（L6）最小闭环：模板渲染 + `dist/` 写出 + `manifest.json`；`site-runtime`（L7）把渲染产物落成可打开的静态站 | P1 | 用三样本项目之一生成一个能在浏览器打开的站；`build-output.md` 的 scope 与指纹可复算 |
+| **P3 表面** | `templates`（L3）把五套预设里至少两套做成声明式清单；`skill-cli`（L8）只做 `init` / `check` / `build` 三条 | P2 | `node packages/skill-cli/dist/index.js build <dir>` 产出一个站；退出码与 `skill-commands.md` 一致 |
+| **P4 账外** | G-12 性能预算（`docs/specs/performance.md`）；`.github/CODEOWNERS` 与 `ISSUE_TEMPLATE/config.yml` 的占位替换；P-06 组件库 A/B | 无（可与 P1–P3 同时） | G-12 冻结；两处占位换成真实账号；A/B 记录四个数 |
+
+三条硬边界：① P1 不做完不进 P2——副本回填会改五个包的 import，与 P2 的 `compose` 同改一处签名必冲突；② `templates` 必须在 `compose` 之后动，否则模板能力没有执行者；③ P4 的 G-12 只写文档不写代码，`main` 合并前不做新依赖。
+
 
 ### 4.4 阶段 2 / 3
 
