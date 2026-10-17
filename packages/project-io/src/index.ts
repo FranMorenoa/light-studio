@@ -61,6 +61,21 @@ export { canonicalJson, stableJson } from './canonical.js';
 export type { ScopeDigestEntry, Sha256Hex } from './scope-digest.js';
 export { pageDigest, scopeDigest } from './scope-digest.js';
 
+// —— 单文件原子写（ARCHITECTURE.md §11.4、testing.md §7.1）——
+export { writeTextAtomic } from './atomic.js';
+
+// —— 读不出来 / 形状不合法（没有对应诊断 code，走类型化异常）——
+export type { ProjectFileErrorReason } from './errors.js';
+export { ProjectFileError } from './errors.js';
+
+// —— project.json 的读入与写出（project-layout.md §3、data-model.md §6.4）——
+export {
+  readProject,
+  readSchemaVersion,
+  schemaTooNewDiagnostic,
+  writeProject,
+} from './project-file.js';
+
 // —— 路径构造（project-layout.md §9：一律 path.join）——
 export {
   ASSETS_DIR_NAME,
