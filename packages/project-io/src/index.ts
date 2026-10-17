@@ -74,6 +74,7 @@ export {
   readSchemaVersion,
   schemaTooNewDiagnostic,
   writeProject,
+  writeProjectLocked,
 } from './project-file.js';
 
 // —— 项目锁（project-layout.md §7、skill-commands.md §4、ADR-0003 / D-039）——

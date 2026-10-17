@@ -15,12 +15,15 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import {
   canonicalJson,
+  lockFilePath,
   ProjectFileError,
   projectFilePath,
+  readLockInfo,
   readProject,
   readSchemaVersion,
   stableJson,
   writeProject,
+  writeProjectLocked,
   type Project,
 } from '../../../packages/project-io/src/index.js';
 import { makeTempDir, removeTempDir, sampleProject, writeSampleProject } from './helpers.js';
@@ -187,5 +190,78 @@ describe('writeProject', () => {
 
     // 用 canonicalJson 比较：忽略 undefined 与键序，只看语义。
     expect(canonicalJson(result.value)).toBe(canonicalJson(project));
+  });
+});
+
+describe('writeProjectLocked：写之前先取锁（AGENTS.md 红线 7）', () => {
+  const context = { appVersion: '0.1.0' };
+
+  /** 直接放一把别人的锁，绕开被测的获取逻辑（构造前置状态）。 */
+  async function writeForeignLock(root: string): Promise<void> {
+    const record = {
+      pid: 4242,
+      host: 'OTHER-PC',
+      startedAt: '2026-10-18T09:00:00.000Z',
+      appVersion: '0.1.0',
+    };
+    await writeFile(lockFilePath(root), `${JSON.stringify(record, null, 2)}\n`, 'utf8');
+  }
+
+  it('没人持锁时写完即释放：内容落盘，锁文件消失', async () => {
+    const root = await makeTempDir('project-file', created);
+    await writeSampleProject(root);
+
+    const result = await writeProjectLocked(root, sampleProject(), context);
+    expect(result.ok).toBe(true);
+
+    expect(await readLockInfo(root)).toEqual({ ok: true, value: null });
+    expect(await readProject(root)).toMatchObject({ ok: true });
+  });
+
+  it('别人持锁时返回 git.lock_conflict，且 project.json 一个字节都不动', async () => {
+    const root = await makeTempDir('project-file', created);
+    await writeSampleProject(root);
+    const before = await readFile(projectFilePath(root), 'utf8');
+    await writeForeignLock(root);
+
+    const result = await writeProjectLocked(root, sampleProject(), context);
+    expect(result.ok).toBe(false);
+    if (result.ok) throw new Error('预期被锁拦下');
+
+    expect(result.diagnostics[0]).toMatchObject({
+      code: 'git.lock_conflict',
+      params: { lockPath: lockFilePath(root), pid: 4242, holder: 'OTHER-PC' },
+    });
+
+    expect(await readFile(projectFilePath(root), 'utf8')).toBe(before);
+  });
+
+  it('session 模式：写完锁仍在（界面刷新不自动解锁，红线 7）', async () => {
+    const root = await makeTempDir('project-file', created);
+
+    const result = await writeProjectLocked(root, sampleProject(), {
+      ...context,
+      mode: 'session',
+      sessionId: 'SESSION-1',
+    });
+    expect(result.ok).toBe(true);
+
+    const held = await readLockInfo(root);
+    expect(held.ok && held.value).toMatchObject({
+      mode: 'session',
+      sessionId: 'SESSION-1',
+      appVersion: '0.1.0',
+    });
+  });
+
+  it('形状不合法时抛 ProjectFileError，且失败后不占着锁', async () => {
+    const root = await makeTempDir('project-file', created);
+
+    await expectFileError(
+      writeProjectLocked(root, { schemaVersion: 1 } as unknown as Project, context),
+      'invalid-shape',
+      projectFilePath(root),
+    );
+    expect(await readLockInfo(root)).toEqual({ ok: true, value: null });
   });
 });

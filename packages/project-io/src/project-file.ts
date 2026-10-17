@@ -16,9 +16,10 @@ import { readFile } from 'node:fs/promises';
 import { errorMessage, writeTextAtomic } from './atomic.js';
 import { stableJson } from './canonical.js';
 import { ProjectFileError } from './errors.js';
+import { withProjectLock } from './lock.js';
 import { projectFilePath, PROJECT_FILE_NAME } from './paths.js';
 import { SUPPORTED_SCHEMA_VERSION, parseProjectDocument, type Project } from './project.js';
-import type { Diagnostic, Result } from './types.js';
+import type { Diagnostic, LockContext, Result } from './types.js';
 
 const BOM = '\uFEFF';
 
@@ -104,4 +105,23 @@ export async function writeProject(root: string, project: Project): Promise<void
   // 形状不合法就不落盘：宁可这次保存失败，也不要把坏数据写成正式历史。
   const normalized = parseProjectDocument(project, file);
   await writeTextAtomic(file, stableJson(normalized));
+}
+
+/**
+ * 写出 `project.json`，**自带取锁**——红线 7 要求「任何写操作都先取 `.lock`」，
+ * 这里把「取锁 → 校验 → 原子替换 → 释放」合成一步，调用方没有漏掉锁的机会。
+ *
+ * 失败形状：被别人持有 → `Result.ok === false`（`git.lock_conflict`，与
+ * `withProjectLock` 一致）；形状不合法 → 抛 `ProjectFileError`（无对应诊断 code）。
+ * `mode: 'session'` 时锁不自动释放，语义照 §4.5。
+ */
+export async function writeProjectLocked(
+  root: string,
+  project: Project,
+  context: LockContext,
+): Promise<Result<Project>> {
+  return withProjectLock(root, context, async (): Promise<Project> => {
+    await writeProject(root, project);
+    return project;
+  });
 }
