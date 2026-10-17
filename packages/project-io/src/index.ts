@@ -1,5 +1,116 @@
 /**
- * @psb/project-io —— 阶段 0 空壳，尚无实现。
- * TODO(阶段 1)：按 docs/architecture/packages.md §5.2「project-io」实装；13 包清单见 §1 第 2 行。
+ * `@psb/project-io` —— 用户项目的目录结构与读写（packages.md §5.2）。
+ *
+ * 分层：L2，只可依赖 L0 `core-schema`（packages.md §3）。第三方运行时依赖为零。
+ * 写盘所有权：`project.json`、`content/**`、`.drafts/**`、`.lock`、`.txn/**` 的唯一
+ * 写者是本包（packages.md §2 G4、AGENTS.md 红线 5）。`.git/**` 不在这里——那是
+ * git-service 的地盘。
+ *
+ * 显式点名导出、无默认导出（packages.md §4 I1 / I3）。
  */
-export {};
+
+// —— 公共形状 ——
+// Result / Diagnostic / LockInfo / WritePermission 见 packages.md §5.2 与 ARCHITECTURE §11.5；
+// 临时同构副本的理由见 types.ts 顶部注释。
+export type {
+  Diagnostic,
+  DiagnosticParam,
+  DiagnosticTarget,
+  DiagnosticTargetKind,
+  LockContext,
+  LockDescription,
+  LockInfo,
+  LockMode,
+  Result,
+  Severity,
+  WritePermission,
+} from './types.js';
+
+// —— 项目根定位（project-layout.md §3）——
+export { isProjectRoot, isReadable, locateProjectRoot } from './locate.js';
+
+// —— 目录结构与必备目录校验（project-layout.md §2）——
+export type {
+  LayoutCheck,
+  LayoutEntry,
+  LayoutEntryKind,
+  LayoutEntryState,
+  LayoutRequirement,
+} from './layout.js';
+export { PROJECT_LAYOUT, checkProjectLayout, ensureProjectLayout } from './layout.js';
+
+// —— project.json 形状（data-model.md §6.4）——
+export type {
+  Localized,
+  Project,
+  ProjectNavigationItem,
+  ProjectSettings,
+  ProjectSite,
+} from './project.js';
+export {
+  ID_PATTERN,
+  LOCALE_PATTERN,
+  SUPPORTED_SCHEMA_VERSION,
+  parseProjectDocument,
+} from './project.js';
+
+// —— JSON 规范化（build-output.md §4.1）——
+export { canonicalJson, stableJson } from './canonical.js';
+
+// —— 摘要拼接口径（build-output.md §4.3 / §4.4；哈希原语由调用方注入，ADR-0008）——
+export type { ScopeDigestEntry, Sha256Hex } from './scope-digest.js';
+export { pageDigest, scopeDigest } from './scope-digest.js';
+
+// —— 单文件原子写（ARCHITECTURE.md §11.4、testing.md §7.1）——
+export { writeTextAtomic } from './atomic.js';
+
+// —— 读不出来 / 形状不合法（没有对应诊断 code，走类型化异常）——
+export type { ProjectFileErrorReason } from './errors.js';
+export { ProjectFileError } from './errors.js';
+
+// —— project.json 的读入与写出（project-layout.md §3、data-model.md §6.4）——
+export {
+  readProject,
+  readSchemaVersion,
+  schemaTooNewDiagnostic,
+  writeProject,
+  writeProjectLocked,
+} from './project-file.js';
+
+// —— 项目锁（project-layout.md §7、skill-commands.md §4、ADR-0003 / D-039）——
+export {
+  describeLock,
+  isPidAlive,
+  lockConflictDiagnostic,
+  readLockInfo,
+  resolveWritePermission,
+  withProjectLock,
+} from './lock.js';
+
+// —— 路径构造（project-layout.md §9：一律 path.join）——
+export {
+  ASSETS_DIR_NAME,
+  CONTENT_DIR_NAME,
+  DRAFTS_DIR_NAME,
+  GIT_DIR_NAME,
+  LOCK_FILE_NAME,
+  ORIGINALS_DIR_NAME,
+  PAGES_DIR_NAME,
+  PROJECT_FILE_NAME,
+  PUBLIC_DIR_NAME,
+  TXN_DIR_NAME,
+  WORKS_DIR_NAME,
+  assetsDirPath,
+  assetsIndexFilePath,
+  collectionsFilePath,
+  contentDirPath,
+  draftsDirPath,
+  gitDirPath,
+  lockFilePath,
+  originalsDirPath,
+  pagesDirPath,
+  projectFilePath,
+  publicDirPath,
+  txnDirPath,
+  worksDirPath,
+} from './paths.js';

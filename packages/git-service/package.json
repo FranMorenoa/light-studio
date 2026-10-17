@@ -12,5 +12,8 @@
   "files": [
     "dist"
   ],
-  "sideEffects": false
+  "sideEffects": false,
+  "dependencies": {
+    "execa": "10.1.1"
+  }
 }

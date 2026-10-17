@@ -34,7 +34,7 @@ sources:
 | 决策 | D-001～D-042 已拍板；P-01～P-11 全部收口；ADR-0001～ADR-0006 已记录 |
 | 硬约束 | C-01～C-14 |
 | 准备物 | G-01 / G-02 / G-08 / G-03 / G-04 / G-05 / G-06 / G-07 / G-09 / G-10 / G-11 → **十一项已就绪**（10 项 `status: frozen` 的契约 + G-11 治理文件已定稿、属 `living`；24 条待确认全部裁决，2026-10-18）；G-10 的落地配置文件已在阶段 0 生成并验证 |
-| 待拍板 | **无**。G-06 / G-07 / G-09 的 24 条待确认（S-Q 7 / P-Q 7 / TS-Q 10）已全部裁决并入正文并转 frozen；G-11 的七处文档口径冲突已同批改正 |
+| 待拍板 | **两项**（阶段 1 落地时暴露，详见 §4.3.1，**暂不实施**）：① `F-GIT-*` 故障注入用例该留在单测层还是搬去夹具层；② git 失败该不该新增 `repo.*` 诊断码。此前的 G-06 / G-07 / G-09 的 24 条待确认（S-Q 7 / P-Q 7 / TS-Q 10）仍已全部裁决并入正文并转 frozen；G-11 的七处文档口径冲突已同批改正 |
 | 未开始 | G-12 性能预算（阶段 0 末）；`.github/CODEOWNERS` 与 `.github/ISSUE_TEMPLATE/config.yml` 里的 `@OWNER` / `OWNER/REPO` 仍是占位，要等真实 GitHub 账号与仓库地址才换 |
 | 入口 | 根 `AGENTS.md`（80 行，唯一权威）+ `CLAUDE.md` / `.cursor/rules/entry.mdc` / `.github/copilot-instructions.md` 三个转发式薄适配 → **已建**（2026-10-18）；外部权威资料（PRD / MODULES / TRACEABILITY / 原型）路径已写进 `AGENTS.md` §5 并逐条验证存在 |
 | 治理 | `CONTRIBUTING.md` / `GOVERNANCE.md` / `CODE_OF_CONDUCT.md` / `SECURITY.md` / `LICENSE`（AGPL-3.0）/ `CODEOWNERS` / PR + ISSUE 模板 / `docs/contributing/` 三篇 / `docs/dev/release.md` → **已建**（2026-10-18，Round 13） |
@@ -108,6 +108,26 @@ sources:
 上一版把 `project-io` 排在 `media` 前面，与 §3 的层号相反，2026-10-18 按契约改正。
 
 验收：能初始化一个空项目、导入一张图、生成一个可打开的静态站。
+
+#### 4.3.1 落地 L2 时暴露的两项待拍板（2026-10-18，**暂不实施**）
+
+`L2` 的两个包（`project-io` / `git-service`）已按冻结契约落地，过程中的判断落 `docs/adr/0008-project-io-capability-injection.md`。下面两处是「契约与实现对不上、又不该由实现者自定」的地方，只记录、不动手：拍板前相关代码保持现状。
+
+**① `F-GIT-*` 故障注入用例该放哪一层**
+
+- 现状：`tests/unit/git-service/commands.test.ts` 约 6.7s、`service.test.ts` 约 3s，全量约 7.5s。
+- 冲突：`docs/dev/testing.md` §3.1 给单元层（`U-`）定的规矩是「无网络、无真实 Git」、单文件预算 ≤2s；而 `F-GIT-01`～`F-GIT-04` 必须在真实临时仓里跑，天然超预算。
+- 为什么没搬：这批断言是 `docs/dev/testing.md` §7.3 点名的行为，该文件 `status: frozen`；搬动等于单方面改分层，而且夹具层目录目前还不存在。
+- 可选：**A** 搬去皮具层目录、单元层只留纯函数（保持 §3.1 原样）／**B** 开 ADR 承认「本仓单元层包含进程内 IO 与真实 Git」，放宽 §3.1 的时限。
+- 归属：`docs/dev/testing.md` 的作者 + 用户。
+
+**② git 失败要不要 `repo.*` 诊断码**
+
+- 现状：`git-service` 的四类失败（git 未安装、不是仓库、命令失败、提交信息不合规）抛 `GitServiceError`，由 `skill-cli` 映射成 `errorKind` 与退出码。
+- 缺口：`docs/architecture/packages.md` §5.4 写「把 git 失败映射成 `repo.*` 诊断」，但 `docs/specs/diagnostics.md` 的 46 条 code 里没有 `repo.*` 这一组，git 组只有 `git.lock_conflict` 一条。
+- 为什么没加码：新增 code 要走 `docs/specs/diagnostics.md` §11 的冻结流程，实现者不能自开一条。
+- 可选：**A** 维持现状（异常 + `errorKind: 'env'`，退出码 4）／**B** 走 §11 新增 `repo.unavailable` 一类的 code，git 层改走 `Result`。
+- 归属：`docs/specs/diagnostics.md` 的作者 + 用户。
 
 ### 4.4 阶段 2 / 3
 

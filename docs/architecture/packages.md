@@ -194,9 +194,9 @@ export function checkAddressFormat(slug: string): Result<string>;  // 长度/字
 ```ts
 export function openProject(root: string, opts: { readOnly?: boolean }): Promise<Result<ProjectStore>>;
 export function canonicalJson(value: unknown): string;                             // build-output.md §4.1
-export function scopeDigest(entries: { path: string; sha256: string }[]): string;  // build-output.md §4.3；摘要由调用方算好传入
+export function scopeDigest(entries: { path: string; sha256: string }[], sha256Hex: (bytes: Uint8Array) => string): string;  // build-output.md §4.3；entries 的 sha256 与哈希原语都由调用方传入（ADR-0008）
 export function assertSafeRelPath(p: string): Result<string>;
-export function withProjectLock<T>(root: string, fn: () => Promise<T>): Promise<Result<T>>;
+export function withProjectLock<T>(root: string, context: LockContext, fn: () => Promise<T>): Promise<Result<T>>;  // context 提供 appVersion 与 ADR-0003 的三个可选字段（ADR-0008）
 export function readLockInfo(root: string): Promise<Result<LockInfo | null>>;
 export interface LockInfo { pid: number; host: string; startedAt: string; appVersion: string; mode?: 'process' | 'session'; sessionId?: string; task?: string; }  // ADR-0003：四必填 + 三可选
 export interface WritePermission { writable: boolean; blockedBy: 'none' | 'lock' | 'version'; lock: LockInfo | null; }

@@ -171,14 +171,16 @@ async function sha256File(relPath: string): Promise<string> {
 | `assets` | `assets/originals/**` 与 `assets/public/**` 的字节指纹（**ADR-0002 追加的第五个 scope**） | 原图被外部工具原地替换、或派生图被手改时，`content` 与 `project` 都不变，但产物已经错了 |
 
 ```ts
-function scopeDigest(entries: {path: string, sha256: string}[]): string {
+// ADR-0008：哈希原语由调用方注入——sha256Hex 的唯一实现在 packages/media（P-Q04），
+// project-io 只拥有拼接口径，源码里不落任何哈希实现（T8 / F9）。
+function scopeDigest(entries: {path: string, sha256: string}[], sha256Hex: (bytes: Uint8Array) => string): string {
   const sorted = [...entries].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
   const lines = sorted.map(e => `${e.path}\u0000${e.sha256}`).join('\n');
   return sha256Hex(Buffer.from(`v1\n${lines}\n`, 'utf8'));   // 前缀定版本，前置换行防拼接歧义
 }
 ```
 
-`sourceFingerprints[scope] = scopeDigest(files(scope))`；`presetDigest` 复用同一函数（只有 `templates` 这一组）。
+`sourceFingerprints[scope] = scopeDigest(files(scope), sha256Hex)`；`presetDigest` 复用同一函数（只有 `templates` 这一组）。
 
 **第五个 scope `assets` 的算法规格（ADR-0002）**：不逐字节重算全部原图（那是几十 GB）。scopeDigest 的输入是「`assets`.json 里记录的 (path, sha256)」+「实际文件的 (size, mtime)」两项的并集：size 或 mtime 与 `assets`.json 记录不符时，先重新哈希该文件并回写目录，再参与摘要。**发布级检查强制对实际进产物的原图做一次完整哈希**（数量有限、一次性），保存级只做 size/mtime 粗筛。这样「只换原图、路径与大小都不变」这一类在发布前一定会被抓到，而日常保存不会因 300 张图变慢。
 
@@ -190,8 +192,8 @@ function scopeDigest(entries: {path: string, sha256: string}[]): string {
 // 一个页面的输入 = 渲染它时真实读过的文件集合（由 compose 记录，不是猜）
 // 展开规则：页面 → 模块取材（follow 展开为合集成员、含下级）→ 作品 → 素材；
 //          再并入 project.json（地址、导航、站点设置）与模板片段文件。
-function pageDigest(inputs: {path: string, sha256: string}[]): string {
-  return scopeDigest(inputs);   // 与 scope 同一算法，只是输入集合不同
+function pageDigest(inputs: {path: string, sha256: string}[], sha256Hex: (bytes: Uint8Array) => string): string {
+  return scopeDigest(inputs, sha256Hex);   // 与 scope 同一算法，只是输入集合不同
 }
 ```
 
@@ -366,6 +368,6 @@ build  --preview--> dist/.staging/<locale>-<id>/  --rename--> dist/.preview/<loc
 
 1. B-Q01～B-Q09 全部有结论，或明确标注「首版不做，结构保留」。
 2. §12 的 10 条反例中，至少 6 条有对应的自动化测试（`packages/compose/tests/manifest.test.ts`、`packages/media/tests/fingerprint.test.ts`）。
-3. §4 的 `canonicalJson` / `sha256File` / `scopeDigest` 三函数在 `packages/project-io` 有唯一实现，且 `packages/compose` 不另写一份。
+3. §4 的 `canonicalJson` / `scopeDigest` 两函数在 `packages/project-io` 有唯一实现（`sha256File` 归 `packages/media`；`scopeDigest` 只拥有拼接口径，哈希原语由调用方注入，见 ADR-0008），且 `packages/compose` 不另写一份。
 4. `psb verify` 能在**故意破坏**的产物上报错：删一个 html、改一个字节、改掉 `basePath`、把 `moved-alias` 加上跳转。
 5. 一个真实样本（`fixtures/normal`）构建出两个语言产物，两份 `site-manifest.json` 的 `locale` / `pages[].address` / `assets[]` 均符合 §3 的约束。
