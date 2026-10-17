@@ -16,9 +16,20 @@ export type { Collection } from './collection.js';
 export type { CatalogEntry, GallerySource, Module, Page, PageKind } from './page.js';
 // 类型：project.json 根与站点 / 导航 / 设置（docs/specs/data-model.md §6.4）
 export type { NavigationItem, Project, Settings, Site } from './project.js';
+// 类型：结构诊断（docs/specs/diagnostics.md §5–§7）
+export type {
+  DiagnosticParamValue,
+  DiagnosticTarget,
+  DiagnosticTargetKind,
+  SchemaDiagnostic,
+  SchemaDiagnosticCode,
+  Severity,
+} from './schema-diagnostics.js';
 
 // 函数：纯计算，无 I/O（docs/specs/data-model.md §3、docs/architecture/packages.md §5.1）
 export { graphemeCount, zDisplayText, zLocalized } from './primitives.js';
+// 函数：zod 错误 → 结构诊断（docs/specs/diagnostics.md §7、docs/ARCHITECTURE.md §6）
+export { toSchemaDiagnostics } from './schema-diagnostics.js';
 
 // 常量：基础类型（docs/specs/data-model.md §3）
 export { zId, zLocale, zSha256 } from './primitives.js';
