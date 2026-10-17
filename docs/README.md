@@ -39,6 +39,8 @@ status: living
 - [ADR-0005 命令面：五条业务命令 + 一组会话命令，资产导入归 init](adr/0005-command-surface-and-asset-import.md) —— 把「skill-cli 只做三个命令」读作阶段 1 落地范围而非命令面上限，并确定资产导入由 psb init --assets 承担
 - [ADR-0006 模板文案与 i18n 包的关系：数据层约定，不新增依赖边](adr/0006-template-text-vs-i18n-package.md) —— 说清 template-contract §9「模板只用 i18n 预置键」是数据层约定，不是 packages/templates → packages/i18n 的包依赖
 - [ADR-0007 冻结件上的阶段性验收：允许在指定状态槽追加状态行，不改正文](adr/0007-frozen-docs-stage-gate-status.md) —— 说清 toolchain §14「阶段 0 建仓后逐条打勾」与「冻结文件不得就地改」如何共存；结论是只允许往 §14 追加带日期的验收状态行，六条正文与 §4 版本表都不动
+- [ADR-0008 project-io 的外部能力改为注入：哈希原语与持锁上下文由调用方传入](adr/0008-project-io-capability-injection.md) —— 冻结的 build-output.md §4.3 与 packages.md §5.2 让 project-io 自己调哈希、自己写 appVersion，与 F9 / T8 / G5 直接冲突；结论是把这两个外部能力改成函数参数注入，字节拼接口径仍只在 project-io 一份
+- [ADR-0009 阶段 1 六工作树汇流：十四处待拍板的裁定](adr/0009-stage-1-integration-decisions.md) —— 六个并行分支各自把越界处写成待拍板项；本轮把纯技术项按「长期最优」一次裁定成 D-045～D-058，并同步五处冻结正文（派生档位、令牌计数、诊断参数命名、模板地址诊断 code、门禁盲区）与两处契约缺口的下次修订时间点
 
 ## 开发与发布（dev/）
 
@@ -56,5 +58,7 @@ status: living
 ## 工作记录（records/）
 
 - [阶段 0 门禁补完：文档门禁 3/4/6 与 F5/F8](records/2026-10-17-gates-infra.md) —— 2026-10-17 把阶段 0 留下的八条门禁补满：文档门禁实现 frontmatter sources、README 地图生成与编号连续性；包边界门禁补 F5 分层矩阵与 F8 型别造假检测；两条门禁各带能在 CI 里证明会失败的负例；文末登记三处待拍板（只登记、未执行）
+- [i18n / ui-tokens 数据层落地与六项待拍板](records/2026-10-18-i18n-ui-tokens-待拍板.md) —— 工作树 B 把 @psb/i18n 文案骨架与 @psb/ui-tokens 令牌包写完后，pnpm check 只剩依赖门禁对包内相对导入的误伤；本记录留事实、证据与六件等拍板的事，未改任何冻结件
 - [阶段 0 仓骨架落地](records/2026-10-18-stage-0.md) —— 2026-10-18 建的基座：15 个工作区空壳、根配置、两条门禁与其负例自测、单个 ci.yml、changesets；含与冻结件的四处偏差与验收输出
+- [2026-10-18 阶段 1 六工作树并行与汇流](records/2026-10-18-worktree-integration.md) —— 六个工作树并行做出八个包的实现，汇流到 feat/stage-0-baseline；记下各树产出、合并顺序、冲突解法、29 条越界项的收口口径与验证数字
 - [记录层约定](records/README.md) —— docs/records/ 放什么、怎么命名、为什么只增不改；发布与治理变更记录的固定四项

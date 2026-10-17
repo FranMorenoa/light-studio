@@ -123,6 +123,8 @@ validation / checks / compose / site-runtime / skill-cli / ui-kit / apps/studio 
 
 **门禁实现**：`dependency-cruiser@18.6.0`（D-028）写 `packages/.dependency-cruiser.js`，规则与 F1–F9 一一对应，违规信息里引用编号（如 `F5: site-runtime 不得被 compose 依赖`），并开 `tsPreCompilationDeps: true`。`exports` 白名单（§4）是并行的第二道门，两层都要，缺一层都会退化。
 
+**门禁覆盖的是「边」，不是「写法」**（D-053）：F8 只能看见「`import type` 指向一个未声明的内部包」这一形态，读不到源码里的 `as unknown as` 字样——包若已声明依赖再靠断言伪造注入，结构规则不会响。同样，裸包名解析不到时 dependency-cruiser 把 `dependencyTypes` 记成 `unknown`，方向规则一并失效，此时由「内部包必须声明依赖」兜底。因此跨包引用**只认包名 + `exports` 白名单**，禁止相对路径跨包（D-049）；同包内部允许相对导入。
+
 ## 4. `exports` 白名单与 `src/index.ts` 约定
 
 每个包只暴露一个入口，深层路径**物理不可达**：
@@ -340,7 +342,7 @@ export function runRendererScript(script: string, data: unknown, opts: { timeout
 ### 5.10 `ui-tokens`
 
 **一句话**：黑金令牌的唯一来源——CSS 变量文件 + TS 侧名字常量 + 公开站断点白名单。
-**拥有**：`tokens.css`（`template-contract.md` §7.1 的 12 类变量）；`TOKEN_NAMES`；`BREAKPOINTS`（`480 / 767 / 1120 / 1600`，T-Q06 要求 TS 侧复用）；`cssVar()`。
+**拥有**：`tokens.css`（`template-contract.md` §7.1 的 **11 类 36 个**变量，D-047）；`TOKEN_NAMES`；`BREAKPOINTS`（`480 / 767 / 1120 / 1600`，T-Q06 要求 TS 侧复用）；`cssVar()`。
 **不拥有**：组件；主题切换（`ui-kit`）；工作台断点（C-13 的 900 / 600 属于外壳，**不进** `BREAKPOINTS`）；任何媒体着色规则（C-11 由组件层保证）。
 **依赖**：无（零依赖、无内部包）。第三方**零**。
 

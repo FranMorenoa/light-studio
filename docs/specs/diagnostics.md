@@ -121,7 +121,7 @@ sources:
 
 - 文案里的 ICU 占位符集合必须**等于**该 code 的 params 键集合（§8 的脚本会断言这一点）。
 - 想加参数 = 改契约 = 开 ADR；不许「实现时顺手多塞一个」。
-- 参数名用 `snake_case`，与 code 的 `name` 段同一风格。
+- 参数名用 lowerCamelCase（`assetId` / `manifestPath` / `basePath` / `workId` / `manifestVersion`…），**以 §6 的 code 表为准**；code 的 `name` 段仍用 `snake_case`（与 §4 开头那段命名规则一致）。集合型参数用「排序后逗号串」再加一个同名 `…Count` 数值参数，不塞数组——`params` 的取值域保持 `string | number`（D-046）。
 
 ---
 

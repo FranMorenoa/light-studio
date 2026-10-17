@@ -235,7 +235,7 @@ templates/
 | 文案 | 只用 `packages/i18n` 的预置键（由 `compose` / `site-runtime` 解析，`packages/templates` 不直接依赖 `i18n`，见 ADR-0006） | 模板自带 message 字典（C-12 会漏翻） |
 | 地址长度 | 取自地址池，上限 60 字符（C-07） | 模板在链接里做截断或 slugify |
 
-这条不是洁癖：`build-output.md` §8 规定 basePath 策略由构建参数决定，模板一旦自己拼，部署到子路径就整站 404；D-018 / D-021 又让「语言」由产物目录决定，模板若感知语言，就会在第二种语言下写出第一种语言的地址。校验方式很直接——渲染产物里扫所有 `href`/`src`，与清单比对（`build.href_strategy_mismatch`）。
+这条不是洁癖：`build-output.md` §8 规定 basePath 策略由构建参数决定，模板一旦自己拼，部署到子路径就整站 404；D-018 / D-021 又让「语言」由产物目录决定，模板若感知语言，就会在第二种语言下写出第一种语言的地址。校验方式很直接——渲染产物里扫所有 `href`/`src`，与清单比对（`build.link_policy_mixed`；原文点的 `build.href_strategy_mismatch` 在诊断 code 表里不存在，D-046 说明为何复用前者而不新造 code）。
 
 ## 10. 换版式不丢内容（M05-R08）
 

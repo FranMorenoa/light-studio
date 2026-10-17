@@ -95,6 +95,20 @@
 | D-042 | **分支与合并模型**：`main` 单一主干、禁直接 push；贡献者走 PR + **squash** 合并（保 `main` 线性），站长与 AI 会话本地也走「分支 → 验证 → 合并」，不再用规划仓的 `--no-ff` 保留合并节点；`release/*` 与 `hotfix/*` 仅 Owner 可建；分支名 `<类型>/<主题>`，类型六种（`feat` / `fix` / `docs` / `refactor` / `test` / `chore`），`release` / `hotfix` 属发布流程见 `docs/dev/release.md` | **已定 2026-10-18（G-11 收口）** | 保留合并节点在单人 + AI 会话的仓库里只增加读图成本，而 squash 让 `main` 的每个提交都等于一次「可回退的完整改动」；本条与规划仓（`cinematic-zen`，`--no-ff`）不同，是**有意分歧**，因为那个仓多会话并行、需要看合并拓扑 | 中 |
 | D-043 | **冻结件上的阶段性验收允许「状态槽」**：清单标题下可追加带日期的验收状态行，正文一律不动；只增不改、必须带证据指针（`docs/records/`），新增冻结件要各自开 ADR、不类推 | **已定 2026-10-18（用户拍板开 ADR，ADR-0007）** | `toolchain.md` §14 写着「建仓后逐条打勾」而它自己是 `status: frozen`——按字面打勾就是改正文，按红线不改则接手的人永远看到六条待办。开一个极窄的口（一个槽位、只增不改）比「为一次验收解冻整份文件」或「只在记录里留痕」都小；代价是冻结件从「逐字节不变」变成「正文不变、状态槽只增」，审计时要多看一眼 diff 改的是哪一块 | 低 |
 | D-044 | **`project-io` 的外部能力改为注入**：`scopeDigest(entries, sha256Hex)` 把哈希原语由调用方传入，`withProjectLock(root, context, fn)` 把 `appVersion` 与三个可选会话字段由调用方传入；拼接口径、锁记录形状、锁语义一律不变 | **已定 2026-10-18（用户拍板，ADR-0008）** | 冻结的 `build-output.md` §4.3 让 `scopeDigest` 自己调 `sha256Hex`，而同套契约又要求 `project-io` 里 `createHash`/`sha256File` 出现次数为 0（T8）、不得 import `media` 或自实现哈希（F9）——三条不能同时成立，且 packages.md §5.2 的注释「摘要由调用方算好传入」与函数体本来就自相矛盾。`withProjectLock` 同理：它拿不到 `appVersion`，而 G5 禁止包内读进程参数与自身 `package.json`。注入是唯一能同时保住「拼接口径唯一」「哈希实现唯一」「包边界干净」的解法；代价是 `compose` 与 apps 各多传一个实参 | 低 |
+| D-045 | 派生图档位 = **固定档 + 封顶档阶梯**：`cap = min(origWidth, preset.maxWidth, 2560)`，取固定档中所有 `< cap` 的档再以 `cap` 收尾，去重升序、永不放大，每图最多 4 档 | **已定 2026-10-18（ADR-0009）** | 冻结正文只说「固定档外加原尺寸档」没给组合规则，1440 宽的图在两份实现里会产出 `[480,960,1440]` 与 `[480,960,1500]` 两种文件名，内容寻址的跨项目复用随之失效；封顶档保住「大图不被 2160 截断」，4 档上限直接等于正文已有数字 | 中 |
+| D-046 | **诊断参数名以 `diagnostics.md` §6 的 code 表为准（lowerCamelCase）**；集合型参数改为「排序后逗号串 + `…Count`」；模板硬拼地址复用 `build.link_policy_mixed`，不新造 code | **已定 2026-10-18（ADR-0009）** | §7 的 `snake_case` 与 §6 里 46 条 `assetId` / `manifestPath` 自相矛盾，而 §6 是用户可见面；参数一旦铺成 snake_case，改回要动 46 条 ICU 文案。`params` 保持 `string \| number` 就不必引可辨识联合 | 中 |
+| D-047 | `tokens.css` 的覆盖范围以 `template-contract.md` §7.1 的 **11 类 36 个**为准，`packages.md` §5.10 原文「12 类」改正 | **已定 2026-10-18（ADR-0009）** | 变量清单的唯一出处是 §7.1；两处数字不一致时照「12 类」实现，测试要么断言一个不存在的变量、要么放过一个漏掉的 | 低 |
+| D-048 | `i18n` 文案放 `src/messages/<locale>/<namespace>.json`（构建后进 `dist/messages/`）；`t()` 缺键返回 key 本身，不打印、不抛错，缺口由 `missingKeys()` 暴露、CI 用「两语言键集合相等」把关 | **已定 2026-10-18（ADR-0009）** | 库代码里 `console.*` 会污染 `skill-cli` 的 stdout JSON 契约；缺键静默回落中文会让漏翻变成线上中英混排，做成可查询集合则既不打断渲染又能被 CI 一次抓完 | 低 |
+| D-049 | 跨包引用**只走包名 + `exports` 白名单**，禁止相对路径跨包；同包内部允许相对导入 | **已定 2026-10-18（ADR-0009）** | `exports` 白名单是第二层门禁，相对路径绕开它；跨包相对导入还会把别的包 `src` 拉进同一 program，`rootDir` 与声明输出随之错位 | 中 |
+| D-050 | `core-schema` **只管形状**：I-01 / I-02 / I-08 这类需要跨字段或跨实体的不变量归 `checks`，不进 `core-schema` | **已定 2026-10-18（ADR-0009）** | L0 包若开始判断「作品有没有页面」，就得读另一个实体，零依赖与零 I/O 两条性质同时破掉；判定器本来就在 `checks` | 低 |
+| D-051 | **失败模型两层**：有诊断 code 的失败返回 `Result<T, Diagnostic[]>`，无 code 的抛类型化异常并由 `skill-cli` 映射退出码；`core-schema` 不提供 `Result`；`template.slot_required_unused` 与 `repo.*` 在拿到 code 前不实现 | **已定 2026-10-18（ADR-0009）** | 「全都 `Result`」会强迫 L0 规定所有包的失败容器、绑死改形状的自由；「全都抛」则让诊断失去 code 与 severity。缺 code 的判定先不做，比自造 code 更守 §11 | 中 |
+| D-052 | **跨包共享形状只能来自 `@psb/core-schema`**；现有五处同构副本（`MediaProfile` / `IndexEntry` / `LockInfo` / `Diagnostic` / `ResolvedConfig`）在阶段 2 第一批回填后删除，过渡期文件头标「临时副本」 | **已定 2026-10-18（ADR-0009）** | 副本的代价不是今天多一份文件，而是「改字段要记得改五处」，且错误只在运行时炸、症状离原因很远。回填同批加一份只给 eslint 用的 `tsconfig.lint.json`（`customConditions: ["@psb/source"]`），`tsc -p tsconfig.json` 与 `vitest` 仍解析 `dist`，不把别的包 `src` 拉进主 program | 高 |
+| D-053 | 门禁的两处盲区写进 `packages.md` §3：F8 只识别「type-only 边指向未声明的内部包」，读不到 `as unknown as`；解析失败时 `dependencyTypes` 记 `unknown`，方向规则失效、由「内部包必须声明依赖」兜底 | **已定 2026-10-18（ADR-0009）** | 把 F8 当成「能抓 `as unknown as`」的规则，会让下一个人放弃真正的防线；写明「门禁覆盖边、不覆盖写法」才不会误用 | 低 |
+| D-054 | 地址保留字暂定 12 词（`index` / `about` / `works` / `work` / `collections` / `collection` / `contact` / `journal` / `posts` / `home` / `page` / `assets`），集合放 `core-schema` 的常量导出，加词不改签名；完整清单与可否自定义留 `data-model` 下次修订 | **已定 2026-10-18（ADR-0009）** | 没有集合就无法判「地址未被占用」，而产品级完整清单要用户拍板；常量导出让口径只有一个落点 | 低 |
+| D-055 | `git-service` 的 `F-GIT-01`～`F-GIT-04` **迁到夹具层** `tests/fixtures/git-service/`，单元层只留纯函数与内存 IO；`testing.md` §3.1 的「无网络、无真实 Git、≤2s」不动 | **已定 2026-10-18（ADR-0009）** | 真实临时仓在单元层天然超预算（现 6.7s / 3s）；搬用例是「分层」该有的修法，放宽时间预算则会连带放过真正的慢测试 | 低 |
+| D-056 | `CheckInput` 允许「冻结必填字段 + 可选扩展字段」：`prevManifest` / `indexEntries` / `linkTargets` 在阶段 2 走 ADR 修订为正式字段，**在此之前调用方不得依赖** | **已定 2026-10-18（ADR-0009）** | 冻结签名不足以表达 CHK-06 / CHK-10 / CHK-12 所需输入；先扩展但不承诺，能继续推进又不制造第二份契约 | 中 |
+| D-057 | `NavigationItem.slug` 在阶段 2 修订为**可选覆盖**（仅「地址由导航项决定」的场景使用）；当前实现按「模板不能覆盖地址段」处理 | **已定 2026-10-18（ADR-0009）** | `TemplateNavigationItem` 无 `slug`、数据模型有，两边对不上；地址归属是用户可感知的，不能由模板偷偷改 | 低 |
+| D-058 | 文档日期统一写实际日期，历史文件不回改；`ARCHITECTURE` §13 的轮次编号取现有最大号 +1（本轮 **Round 16**），不按工作树拆号 | **已定 2026-10-18（ADR-0009）** | 六树并行期间文档出现 `2026-10-17` / `2026-10-18` 混写；轮次按工作树拆会让「这一轮改了什么」变成六份互不引用的清单 | 低 |
 
 ## 3. 硬约束
 
@@ -882,6 +896,16 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **踩到的三个坑**：① dependency-cruiser 18 的 `forbidden` 里 `couldNotResolve` 不能和 `dependencyTypes` 同组（会报一长串 `oneOf` 必填错误），且 `workspace` 不是合法 `dependencyTypes` 值；② 文档门禁第一版先剥掉行内代码再去反引号里找路径，**规则 2 因此一次都没真正校验**，是它的负例测试当场抓出来的；③ PowerShell 双引号里给 `git commit -m` 转义引号会被截断成 pathspec 错误，提交正文一律改用单引号。
 - **教训**：负例测试的价值在本轮兑现了——它抓到的不是「门禁会不会失败」，而是「门禁根本没在检查」。凡是写「校验」的脚本，配一条反例再交付，顺序不能反。
 - **遗留**：G-12 性能预算；`.github/CODEOWNERS` 与 `.github/ISSUE_TEMPLATE/config.yml` 的 `@OWNER` / `OWNER/REPO` 占位（缺真实 GitHub 账号与仓库地址）；`feat/stage-0-baseline` 尚未合入 `main`（D-042 要求走 PR）；F5 分层矩阵与 F8 类型造假两条门禁等阶段 1 有真实依赖边再补。
+
+### Round 16（2026-10-18，阶段 1 六工作树并行落地与汇流）
+
+- **任务**：用户要求把阶段 1 的第一批实现拆成六个互不干扰的工作树并行推进（`E:\project\code\Photography` 下带大写字母后缀的目录），各树只写自己的目录，越界处写成文档而不是猜。做完后回到主会话汇流。
+- **产出（六分支 + 汇流）**：`core-schema-A`（zod 形状、地址纯函数、诊断 code 常量、`Result` 别名与类型测试）· `i18n-ui-tokens-B`（文案目录与 `createTranslator` / `missingKeys`、36 个令牌名与 `tokens.css`、窄化门禁一条）· `media-C`（`sharp` 探测与派生、内容寻址命名、档位阶梯、哈希）· `project-io-git-service-D`（`ADR-0008` 的能力注入、锁、原子写、索引与摘要、真实 Git 命令与错误映射）· `checks-validation-E`（判定器与校验器、诊断构造与文案）· `gates-infra-F`（补全 `check-agent-docs.mjs` 第 3/4/6 条、F5 分层矩阵与 F8 检测、生成 `docs/README.md` 索引）。
+- **汇流结果**：六个分支按 `A → D → F → E → B → C` 顺序合并进 `feat/stage-0-baseline`；合并前把 B/C 未提交的收尾各自补成一个提交；`pnpm install` 重链后 `pnpm check` 全绿（36 个测试文件、478 个测试）、`pnpm docs:check` 八条全绿。
+- **裁定（14 条，`ADR-0009`）**：派生档位阶梯（D-045）、诊断参数命名与 code 复用（D-046）、令牌计数以 §7.1 为准（D-047）、i18n 目录与缺键行为（D-048）、跨包只走包名（D-049）、`core-schema` 只管形状（D-050）、失败模型两层（D-051）、跨包类型唯一来源与五处副本限期回填（D-052）、门禁盲区写进 §3（D-053）、保留字 12 词（D-054）、真实 Git 用例迁夹具层（D-055）、`CheckInput` 可选扩展（D-056）、`NavigationItem.slug` 待修订（D-057）、日期与轮次口径（D-058）。
+- **同步改动的冻结正文**：`build-output.md` §7 档位一行、`packages.md` §3 门禁段与 §5.10 令牌计数、`template-contract.md` §9 诊断 code、`diagnostics.md` §4.2 参数命名——共五处，逐处对照见 `ADR-0009` §4。
+- **教训**：① 六个分支里唯一「门禁生效」的证据是 F 的门禁在 D 新增 `ADR-0008` 之后拒绝过——索引过期真的会红；② 让各树把越界项写进文档而不是就地绕，汇流时 29 条待拍板一次收口，比事后 grep 六份 diff 便宜得多；③ 分支并行不等于合并无痛：`i18n` / `ui-tokens` 两处 `src/index.ts` 与两份 record 都冲突过，冲突解法统一取「两边都要」。
+- **遗留**：五处跨包类型副本的回填（阶段 2 第一批第一条）、`git-service` 夹具层搬运、`CheckInput` 与 `NavigationItem.slug` 的契约修订、`.github` 两个 `OWNER` 占位、`main` 尚未合并。
 
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。

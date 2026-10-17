@@ -250,7 +250,7 @@ build  --preview--> dist/.staging/<locale>-<id>/  --rename--> dist/.preview/<loc
 | 项 | 规则 |
 | --- | --- |
 | 只缩放不裁切 | M05 要求展列保留原比例；裁切会把作者构图改掉（C-11 保色同理：不做滤镜、不改色彩空间为 sRGB 以外的值） |
-| 档位 | `480 / 960 / 1440 / 2160`，外加「不超过原宽的原尺寸档」（`w = min(origWidth, preset.maxWidth)`，默认 `maxWidth = 2560`，见 B-Q02） |
+| 档位 | 固定档 `480 / 960 / 1440 / 2160` 与「封顶档」组成阶梯（D-045）：`cap = min(origWidth, preset.maxWidth, 2560)`（默认 `maxWidth = 2560`，见 B-Q02）；取固定档中所有 `< cap` 的档，再以 `cap` 收尾，去重升序，**永不放大** |
 | 格式 | 主 `webp` + `avif`；`jpeg` 仅在 `preset.legacyJpeg === true` 时生成（默认 `false`，见 B-Q03） |
 | 命名 | `assets/<sha256 前 12 位>-<w>.<ext>`，**内容寻址**：图变了哈希就变，文件名随之变，缓存自然失效；不依赖时间戳或自增序号 |
 | `srcset` 依据 | 由 `AssetArtifact.files[]` 的 `w` 列表生成，`sizes` 由预设给出；不得在模板里手写档位 |
