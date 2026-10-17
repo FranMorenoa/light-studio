@@ -1,6 +1,6 @@
 ---
 title: 阶段 0 门禁补完：文档门禁 3/4/6 与 F5/F8
-summary: 2026-10-17 把阶段 0 留下的八条门禁补满：文档门禁实现 frontmatter sources、README 地图生成与编号连续性；包边界门禁补 F5 分层矩阵与 F8 型别造假检测；两条门禁各带能在 CI 里证明会失败的负例
+summary: 2026-10-17 把阶段 0 留下的八条门禁补满：文档门禁实现 frontmatter sources、README 地图生成与编号连续性；包边界门禁补 F5 分层矩阵与 F8 型别造假检测；两条门禁各带能在 CI 里证明会失败的负例；文末登记三处待拍板（只登记、未执行）
 status: living
 updated: 2026-10-17
 sources:
@@ -68,3 +68,17 @@ sources:
 - **未 push / merge / rebase**：只在本分支提交，合入方式留给用户。
 - **F8 的检测面有限**（见 §3），**第 3 条对仓外 sources 只跳过不校验**（见 §2）；两条都是有意的降级，已在记录里写明而不是假装覆盖完整。
 - **日期口径**：本机日期与全部提交日期都是 2026-10-17；上一份记录文件名与 ROADMAP 里的 `2026-10-18` 比本机日期晚一天，像是上一轮落笔时写错。记录只增不改，没去改旧文件；本轮新记录的日期用真实日期。`docs/ROADMAP.md` 的 §4.2 勾选已按本轮结果更新；§2 与 frontmatter 的日期不在本轮允许改动范围内，未动。
+
+## 7. 待拍板（2026-10-17 登记，均未执行）
+
+以下三项是收工时列出的开放决定。**只登记、不实施**：本轮没有为它们改动任何文件，也不在本轮做；拍板后另开一轮，按决定再动。
+
+1. **跨包相对路径导入是否维持全禁**。现状：`no-relative-path-out-of-workspace` 会拦截所有 `packages/a → packages/b` 的相对导入，跨包只能走 `@psb/*` + exports 白名单；F5/F8 的相对路径分支因此是纵深防御，不是唯一防线。
+   - 维持现状（推荐）：跨包只走包名 + exports，规则与测试都不动。
+   - 放开相对路径：需弱化 `no-relative-path-out-of-workspace`，F5/F8 成为唯一防线，必须补更多层间负例（含合法层边不被误伤）。
+2. **是否开 ADR，把 F8 的盲区写进冻结的 `docs/architecture/packages.md`**。盲区两条：dependency-cruiser 读不到源码，匹配不了 `as unknown as` 字样；依赖解析不到时 `dependencyTypes` 会退化成 `unknown`，`type-only` 匹配失效，由既有的 `internal-imports-must-be-declared` 兜底。另含「跨包走包名 + exports」的口径。
+   - 开 ADR 后补写（推荐）：在 `docs/adr/` 新增编号，写清原结论、新结论、为什么变、影响哪些下游，再在 `docs/ARCHITECTURE.md` §2 追加 D 编号。
+   - 暂不写：只保留在本记录 §3。
+3. **旧文档日期口径**。本机日期与全部提交都是 2026-10-17；`docs/records/2026-10-18-stage-0.md` 与 `docs/ROADMAP.md` 等旧文字写 2026-10-18（晚一天，疑似上一轮落笔时写错）。记录只增不改，本轮新记录用真实日期。
+   - 下一轮校正活文档日期（推荐）：只改 `ROADMAP.md`、`ARCHITECTURE.md` 这类活文档，`docs/records/` 的旧记录保持原样。
+   - 保持现状：只在本记录里说明，不再动日期。
