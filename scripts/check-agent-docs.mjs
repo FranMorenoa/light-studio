@@ -125,8 +125,8 @@ async function walkFiles(dir, filter) {
   return result;
 }
 
-/** 去掉围栏代码块与行内代码，避免把示例里的假链接当成真链接。 */
-function stripCode(markdown) {
+/** 去掉围栏代码块（示例代码里的链接与命令不算正文）。 */
+function stripFences(markdown) {
   const lines = [];
   let inFence = false;
   for (const line of markdown.split('\n')) {
@@ -137,7 +137,12 @@ function stripCode(markdown) {
     }
     lines.push(inFence ? '' : line);
   }
-  return lines.join('\n').replace(/`[^`\n]*`/g, '');
+  return lines.join('\n');
+}
+
+/** 再去掉行内代码，避免把示例里的假链接当成真链接。 */
+function stripInlineCode(markdown) {
+  return markdown.replace(/`[^`\n]*`/g, '');
 }
 
 function isExternalTarget(target) {
@@ -157,7 +162,7 @@ async function checkRelativeLinks(root) {
   const files = await walkFiles(root, (file) => file.endsWith('.md'));
 
   for (const file of files) {
-    const markdown = stripCode(await readFile(file, 'utf8'));
+    const markdown = stripInlineCode(stripFences(await readFile(file, 'utf8')));
     const regex = /\[[^\]]*\]\(\s*<?([^)\s>]+)>?\s*(?:"[^"]*")?\s*\)/g;
     for (const match of markdown.matchAll(regex)) {
       const rawTarget = match[1];
@@ -187,16 +192,14 @@ async function checkAgentMentions(root) {
   }
 
   const failures = [];
-  const text = stripCode(await readFile(agentsFile, 'utf8'));
-  const regex = /`([^`\n]+)`/g;
+  const seen = new Set();
+  const text = stripFences(await readFile(agentsFile, 'utf8'));
 
-  for (const match of text.matchAll(regex)) {
-    const token = match[1].trim();
-    const looksLikePath =
-      token.includes('/') || /\.(md|json|ya?ml|mdc|css|ts|tsx|mjs)$/i.test(token);
-    if (!looksLikePath) {
-      continue;
+  const checkMention = (token) => {
+    if (seen.has(token)) {
+      return;
     }
+    seen.add(token);
     // 命令、包名、通配符、URL、仓外绝对路径都不在这里校（仓外路径只存在于开发机）。
     if (
       /\s/.test(token) ||
@@ -207,7 +210,7 @@ async function checkAgentMentions(root) {
       token.startsWith('\\\\') ||
       token.startsWith('/')
     ) {
-      continue;
+      return;
     }
 
     const candidates = token.includes('/')
@@ -222,7 +225,28 @@ async function checkAgentMentions(root) {
     if (!candidates.some((candidate) => existsSync(candidate))) {
       failures.push(`AGENTS.md 提到的 ${token} 在仓库里不存在（根目录与 docs/ 下都找过）。`);
     }
+  };
+
+  // 反引号里的路径：本仓的书写习惯（docs/...、tests/...）。
+  // 只认带 `/` 的：AGENTS.md §5 会用反引号写 `MODULES.md` 这类指向仓外只读资料的裸文件名，
+  // 裸文件名不算「路径」，否则这条规则一上线就是红的。
+  for (const match of text.matchAll(/`([^`\n]+)`/g)) {
+    const token = match[1].trim();
+    if (token.includes('/')) {
+      checkMention(token);
+    }
   }
+
+  // 正文里裸写的路径：只认带 `/` 且带扩展名的。裸写目录名、以及「同目录 MODULES.md」
+  // 这类指向仓外资料的写法歧义太大，交给反引号那一轮去管。
+  const barePath =
+    /(?<![\w@:/.\-\\])(?:[\w.-]+\/)*[\w.-]+\.(?:md|json|yaml|yml|mdc|css|ts|tsx|mjs)\b/gi;
+  for (const match of text.matchAll(barePath)) {
+    if (match[0].includes('/')) {
+      checkMention(match[0]);
+    }
+  }
+
   return failures;
 }
 
