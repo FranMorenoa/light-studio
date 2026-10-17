@@ -31,10 +31,10 @@ sources:
 
 | 维度 | 状态 |
 | --- | --- |
-| 决策 | D-001～D-058 已拍板；P-01～P-11 全部收口；ADR-0001～ADR-0009 已记录（0009 收口六工作树的 14 条裁定） |
+| 决策 | D-001～D-059 已拍板；P-01～P-11 全部收口；ADR-0001～ADR-0010 已记录（0009 收口六工作树的 14 条裁定，0010 定下保留字的落点与「不可覆盖」） |
 | 硬约束 | C-01～C-14 |
 | 准备物 | G-01 / G-02 / G-08 / G-03 / G-04 / G-05 / G-06 / G-07 / G-09 / G-10 / G-11 → **十一项已就绪**（10 项 `status: frozen` 的契约 + G-11 治理文件已定稿、属 `living`；24 条待确认全部裁决，2026-10-18）；G-10 的落地配置文件已在阶段 0 生成并验证 |
-| 待拍板 | **四块，都不是「要不要做」而是「等契约修订」**（详见 §4.3.2）：① 五处跨包类型副本回填 `core-schema`（D-052）；② `CheckInput` 的三个扩展字段转正（D-056）；③ `NavigationItem.slug` 可选覆盖（D-057）；④ 地址保留字完整清单与可否自定义（D-054）。此前 §4.3.1 的两项已由 ADR-0009 裁定（D-055 / D-051） |
+| 待拍板 | **三块，都不是「要不要做」而是「等契约修订」**（详见 §4.3.2）：① 五处跨包类型副本回填 `core-schema`（D-052）；② `CheckInput` 的三个扩展字段转正（D-056）；③ `NavigationItem.slug` 可选覆盖（D-057）。地址保留字的两问已由 `ADR-0010` 裁定（D-059：12 词只由契约定义、落点收进 `core-schema/src/address-reserved.ts`、不允许用户自定义、加词开 ADR）；此前 §4.3.1 的两项由 `ADR-0009` 裁定（D-055 / D-051） |
 | 未开始 | G-12 性能预算（阶段 0 末）；`.github/CODEOWNERS` 与 `.github/ISSUE_TEMPLATE/config.yml` 里的 `@OWNER` / `OWNER/REPO` 仍是占位，要等真实 GitHub 账号与仓库地址才换；阶段 1 的 `compose` / `site-runtime` / `templates` / `skill-cli` 四个包 |
 | 入口 | 根 `AGENTS.md`（80 行，唯一权威）+ `CLAUDE.md` / `.cursor/rules/entry.mdc` / `.github/copilot-instructions.md` 三个转发式薄适配 → **已建**（2026-10-18）；外部权威资料（PRD / MODULES / TRACEABILITY / 原型）路径已写进 `AGENTS.md` §5 并逐条验证存在 |
 | 治理 | `CONTRIBUTING.md` / `GOVERNANCE.md` / `CODE_OF_CONDUCT.md` / `SECURITY.md` / `LICENSE`（AGPL-3.0）/ `CODEOWNERS` / PR + ISSUE 模板 / `docs/contributing/` 三篇 / `docs/dev/release.md` → **已建**（2026-10-18，Round 13） |
@@ -123,7 +123,7 @@ sources:
 
 | 批次 | 内容 | 依赖 | 完成判据 |
 | --- | --- | --- | --- |
-| **P1 收口** | 五处跨包类型副本回填 `core-schema` 并删除（D-052）；`customConditions: ["@psb/source"]` 接线；`git-service` 真实用例迁夹具层（D-055） | 无 | `grep` 不到「临时副本」注释；`pnpm check` 全绿且单元层无 >2s 文件 |
+| **P1 收口** | 五处跨包类型副本回填 `core-schema` 并删除（D-052）；补齐 `core-schema` 冻结公开面里一直缺的三项（`RESERVED_ADDRESSES` / `checkAddressFormat` / `DIAGNOSTIC_CODES` 之外缺的部分）；保留字落点收进 `core-schema/src/address-reserved.ts` 并删掉 `CheckInput.reservedAddresses` 覆盖口子（D-059）；`customConditions: ["@psb/source"]` 接线；`git-service` 真实用例迁夹具层（D-055） | 无 | `grep` 不到「临时副本」注释，也 grep 不到 `reservedAddresses` / `DEFAULT_RESERVED_ADDRESSES`；`pnpm check` 全绿且单元层无 >2s 文件 |
 | **P2 主链** | `compose`（L6）最小闭环：模板渲染 + `dist/` 写出 + `manifest.json`；`site-runtime`（L7）把渲染产物落成可打开的静态站 | P1 | 用三样本项目之一生成一个能在浏览器打开的站；`build-output.md` 的 scope 与指纹可复算 |
 | **P3 表面** | `templates`（L3）把五套预设里至少两套做成声明式清单；`skill-cli`（L8）只做 `init` / `check` / `build` 三条 | P2 | `node packages/skill-cli/dist/index.js build <dir>` 产出一个站；退出码与 `skill-commands.md` 一致 |
 | **P4 账外** | G-12 性能预算（`docs/specs/performance.md`）；`.github/CODEOWNERS` 与 `ISSUE_TEMPLATE/config.yml` 的占位替换；P-06 组件库 A/B | 无（可与 P1–P3 同时） | G-12 冻结；两处占位换成真实账号；A/B 记录四个数 |
@@ -136,6 +136,8 @@ sources:
 - **P1 合并后**：`templates` 一棵、`compose` + `site-runtime` 一棵，可以并行——两边的写范围不重叠，模板形状按已冻结的 `template-contract.md` 各自实现，谁都不许自创字段。
 - **P4 随时可插**：G-12 只写 `docs/specs/performance.md`，占位替换只改 `.github/`，与谁都不撞。
 - **`skill-cli` 放最后**：它调 `compose` 的产物，要等 `dist` 结构与 `manifest.json` 定下来才有可封装的东西。
+
+**P1 的写范围（仍是单树）**：`packages/core-schema`（新建 `address-reserved.ts`、补齐 §5.1 冻结公开面里缺的部分）、`packages/{checks,validation,compose,project-io,media,git-service}`（删掉各自的副本、改为按包名引用）、`tests/unit/*`（改断言、把 `F-GIT-01`～`04` 迁到 `tests/fixtures/git-service/`）。**不动根配置，不动任一 `status: frozen` 的 docs**；三条以上边界都靠 `D-052` / `D-055` / `D-059` 这三条已拍板的裁定走，不需要再问人。
 
 再往上拆（例如把 `compose` 的渲染与 `dist` 写出分给两个树）就是在同一批文件里抢写，那时并行比串行更慢。
 
