@@ -1,0 +1,10 @@
+{
+  "ui.action.save": "Save",
+  "ui.action.cancel": "Cancel",
+  "ui.action.retry": "Retry",
+  "ui.state.loading": "Loading…",
+  "ui.state.empty": "Nothing here yet",
+  "ui.label.required": "Required",
+  "ui.error.unknown": "Something went wrong (error code {code}); retry or contact support.",
+  "ui.state.readonly": "Read-only right now ({reason}); changes cannot be saved."
+}
