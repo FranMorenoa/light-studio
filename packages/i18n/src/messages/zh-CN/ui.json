@@ -1,0 +1,10 @@
+{
+  "ui.action.save": "保存",
+  "ui.action.cancel": "取消",
+  "ui.action.retry": "重试",
+  "ui.state.loading": "加载中…",
+  "ui.state.empty": "暂无内容",
+  "ui.label.required": "必填",
+  "ui.error.unknown": "发生未知错误（错误码 {code}），请重试或联系支持。",
+  "ui.state.readonly": "当前为只读状态（{reason}），无法修改。"
+}

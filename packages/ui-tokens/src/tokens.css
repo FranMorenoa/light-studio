@@ -1,0 +1,74 @@
+/*
+ * @psb/ui-tokens —— 黑金设计令牌的唯一来源。
+ *
+ * 来源：template-contract.md §7.1「令牌清单从 tokens.css 派生」+ packages.md §5.10「ui-tokens」。
+ * 令牌名本身是模板契约的一部分（§7.1 映射规则：源变量名直接落进 tokens.allowed，
+ * 不重命名、不加减前缀）；改名、增删必须先改契约，再改本文件。
+ * 模板侧只消费、不定义、不覆盖（§7.1 / §7.3 TC-02）。
+ *
+ * 本文件不收 --sidebar：§7.1 明说它归工作台，公开站不用。
+ * 本文件不含断点：媒体查询条件不接受 var()，公开站断点白名单见 template-contract.md §7.2
+ * （480 / 767 / 1120 / 1600，TS 侧由 BREAKPOINTS 复用）。
+ * 变量顺序按 §7.1 表的类别顺序：底面 → 线 → 文字 → 强调 → 语义 → 字体族 → 字号 → 间距 → 圆角 → 尺寸 → 焦点。
+ */
+:root {
+  color-scheme: dark;
+
+  /* 底面 —— 页面底、卡片、悬停态、图片底板（--media 只作图片未加载时的底板） */
+  --canvas: #111211;
+  --surface: #191b19;
+  --raised: #222521;
+  --hover: #2a2e28;
+  --media: #0b0c0b;
+
+  /* 线 —— 描边、分隔、提示面（不得覆盖在照片上） */
+  --line: #383d35;
+  --surface-edge: #2b3029;
+  --help-surface: #2b2e28;
+
+  /* 文字 —— 主文字、次文字、辅注（对比度 ≥ 4.5:1） */
+  --ink: #f0eee6;
+  --muted: #b1b3a8;
+  --subtle: #8f9488;
+
+  /* 强调 —— 链接、焦点、强调线（不作大面积底色） */
+  --gold: #ddc28e;
+  --gold-dim: #383124;
+
+  /* 语义 —— 状态提示（公开站几乎不用） */
+  --success: #a4c9aa;
+  --warning: #ebc782;
+  --danger: #f0a6a0;
+  --info: #a9c5dc;
+
+  /* 字体族 —— 标题 serif、工具文字 sans（C-11：不得引入外部字体） */
+  --serif: 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+  --sans: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  --mono: 'Cascadia Code', Consolas, monospace;
+
+  /* 字号 —— 12 / 13 / 14 / 18 / 24（不得写裸 px 字号） */
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-lg: 18px;
+  --text-title: 24px;
+
+  /* 间距 —— 4 / 8 / 12 / 16 / 24 / 32 / 48（不得写裸 px 间距） */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  /* 圆角 —— 当前均为 0（黑金硬边；非 0 圆角需先改令牌） */
+  --radius: 0;
+  --radius-lg: 0;
+
+  /* 尺寸 —— 内容最大宽 1280 */
+  --public-max: 1280px;
+
+  /* 焦点 —— 只作 :focus-visible 环（不得改写成别的阴影） */
+  --focus: 0 0 0 3px #ddc28e66;
+}
