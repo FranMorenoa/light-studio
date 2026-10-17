@@ -1,5 +1,809 @@
 /**
- * @psb/validation —— 阶段 0 空壳，尚无实现。
- * TODO(阶段 1)：按 docs/architecture/packages.md §5.7「validation」实装；13 包清单见 §1 第 5 行。
+ * `@psb/validation` — 诊断装配层。
+ *
+ * 职责边界（docs/architecture/packages.md §5.7、docs/specs/diagnostics.md）：
+ * - 只做结构：把 `checks` 的 `Diagnostic[]` 与 schema 校验错误合流成一张列表，
+ *   补 severity、按 code 查表、去重、分级阻塞；**不拼任何用户可见文案**（文案在 `i18n`）。
+ * - 不决定退出码（`skill-cli` 的事），不做规则判定（`checks` 的事）。
+ *
+ * 本文件在阶段 0 自包含：`@psb/checks` 还没有 dist，包边界又在
+ * `packages/.dependency-cruiser.js` 里禁止未声明的跨包 import，因此这里镜像一份 46 条
+ * code 的目录。两侧一致性由 `tests/unit/validation/` 下的跨包对拍测试保证；等各包能
+ * 构建后，把 `VALIDATION_CODES` 改成从 `@psb/checks` 的 `DIAGNOSTIC_CODES` 派生即可。
  */
-export {};
+
+/** 诊断严重级（diagnostics.md §3）：error 拦所属门，warning/info 不拦。 */
+export type DiagnosticSeverity = 'error' | 'warning' | 'info';
+
+/** 检查时机（checks.md §7）：保存 / 关系 / 源码 / 发布。 */
+export type DiagnosticStage = 'save' | 'relation' | 'source' | 'publish';
+
+/** code 的段名（diagnostics.md §2）。 */
+export type DiagnosticSegment =
+  | 'address'
+  | 'media'
+  | 'work'
+  | 'collection'
+  | 'page'
+  | 'project'
+  | 'build'
+  | 'git'
+  | 'check'
+  | 'template';
+
+/** target.kind 的封闭集（diagnostics.md §4）。 */
+export type TargetKind =
+  | 'project'
+  | 'asset'
+  | 'work'
+  | 'collection'
+  | 'page'
+  | 'module'
+  | 'address'
+  | 'artifact'
+  | 'repo'
+  | 'check';
+
+/** params 的值类型（diagnostics.md §4.2、ADR-0001）。 */
+export type ParamValue = string | number | boolean | readonly string[];
+
+export type DiagnosticParams = Readonly<Record<string, ParamValue>>;
+
+export interface DiagnosticTarget {
+  readonly kind: TargetKind;
+  readonly id: string;
+}
+
+export interface DiagnosticRange {
+  readonly startLine: number;
+  readonly startColumn: number;
+  readonly endLine: number;
+  readonly endColumn: number;
+}
+
+export interface DiagnosticEvidence {
+  readonly path: string;
+  readonly range?: DiagnosticRange;
+}
+
+/**
+ * 一条诊断。与 `@psb/checks` 的 `Diagnostic` 结构一致，便于直接接收规则输出。
+ * `severity` 由 code 表决定，调用方不要自行改。
+ */
+export interface Diagnostic {
+  readonly code: string;
+  readonly severity: DiagnosticSeverity;
+  readonly params: DiagnosticParams;
+  readonly target: DiagnosticTarget;
+  readonly evidence?: DiagnosticEvidence;
+}
+
+/**
+ * 外部传入的诊断（例如 `checks` 的返回值或反序列化的缓存结论）。
+ * `params` 放宽成 unknown，由 `adoptDiagnostic` 按 code 表校验后再收窄。
+ */
+export interface DiagnosticLike {
+  readonly code: string;
+  readonly params: Readonly<Record<string, unknown>>;
+  readonly target: DiagnosticTarget;
+  readonly evidence?: DiagnosticEvidence;
+}
+
+/** 一条 code 的结构化契约。 */
+export interface DiagnosticSpec {
+  readonly code: string;
+  readonly severity: DiagnosticSeverity;
+  readonly stage: DiagnosticStage;
+  readonly segment: DiagnosticSegment;
+  readonly params: readonly string[];
+  readonly targets: readonly TargetKind[];
+}
+
+/**
+ * schema / 解析层错误（zod 或 JSON 解析）。它们没有 code 表条目，
+ * 走 `Result.ok=false` 通道（diagnostics.md §11.5），但需要和规则诊断出现在同一张列表里。
+ */
+export interface SchemaIssue {
+  readonly code: 'schema.invalid';
+  readonly path: string;
+  readonly expected?: string;
+  readonly received?: string;
+}
+
+/** 最小可用的 zod issue 形状（避免在这里依赖 zod）。 */
+export interface ZodIssueLike {
+  readonly code: string;
+  readonly path: readonly (string | number)[];
+  readonly expected?: string;
+  readonly received?: string;
+}
+
+/** 46 条 code 的目录。severity/stage/params/targets 以 docs/specs/diagnostics.md §6 为准。 */
+export const VALIDATION_CODES: readonly DiagnosticSpec[] = [
+  // §6.1 address（5）
+  {
+    code: 'address.invalid_chars',
+    severity: 'error',
+    stage: 'save',
+    segment: 'address',
+    params: ['locale', 'entityId', 'slug', 'char'],
+    targets: ['address'],
+  },
+  {
+    code: 'address.too_long',
+    severity: 'error',
+    stage: 'save',
+    segment: 'address',
+    params: ['slug', 'length', 'max'],
+    targets: ['address'],
+  },
+  {
+    code: 'address.duplicate',
+    severity: 'error',
+    stage: 'save',
+    segment: 'address',
+    params: ['locale', 'slug', 'count', 'ids'],
+    targets: ['address'],
+  },
+  {
+    code: 'address.reserved_word',
+    severity: 'error',
+    stage: 'save',
+    segment: 'address',
+    params: ['slug', 'reserved'],
+    targets: ['address'],
+  },
+  {
+    code: 'address.parent_prefix_mismatch',
+    severity: 'error',
+    stage: 'save',
+    segment: 'address',
+    params: ['locale', 'pageId', 'slug', 'parentSlug'],
+    targets: ['page'],
+  },
+  // §6.2 media（4）
+  {
+    code: 'media.missing_original',
+    severity: 'error',
+    stage: 'relation',
+    segment: 'media',
+    params: ['assetId', 'path', 'reason'],
+    targets: ['asset'],
+  },
+  {
+    code: 'media.sha256_mismatch',
+    severity: 'error',
+    stage: 'relation',
+    segment: 'media',
+    params: ['assetId', 'expected', 'actual'],
+    targets: ['asset'],
+  },
+  {
+    code: 'media.duplicate_suspected',
+    severity: 'info',
+    stage: 'save',
+    segment: 'media',
+    params: ['assetId', 'candidateId', 'width', 'height'],
+    targets: ['asset'],
+  },
+  {
+    code: 'media.delete_blocked_by_reference',
+    severity: 'error',
+    stage: 'relation',
+    segment: 'media',
+    params: ['assetId', 'count', 'ids'],
+    targets: ['asset'],
+  },
+  // §6.3 work（5）
+  {
+    code: 'work.title_too_long',
+    severity: 'error',
+    stage: 'save',
+    segment: 'work',
+    params: ['entityKind', 'entityId', 'length', 'max'],
+    targets: ['work', 'asset', 'collection', 'page'],
+  },
+  {
+    code: 'work.single_asset_conflict',
+    severity: 'error',
+    stage: 'save',
+    segment: 'work',
+    params: ['assetId', 'count', 'workIds'],
+    targets: ['asset'],
+  },
+  {
+    code: 'work.series_single_member',
+    severity: 'warning',
+    stage: 'relation',
+    segment: 'work',
+    params: ['workId', 'memberCount'],
+    targets: ['work'],
+  },
+  {
+    code: 'work.cover_not_in_members',
+    severity: 'error',
+    stage: 'save',
+    segment: 'work',
+    params: ['workId', 'coverAssetId'],
+    targets: ['work'],
+  },
+  {
+    code: 'work.missing_asset',
+    severity: 'error',
+    stage: 'relation',
+    segment: 'work',
+    params: ['workId', 'assetId', 'field'],
+    targets: ['work'],
+  },
+  // §6.4 collection（2）
+  {
+    code: 'collection.delete_blocked_by_page',
+    severity: 'error',
+    stage: 'relation',
+    segment: 'collection',
+    params: ['collectionId', 'count', 'ids'],
+    targets: ['collection'],
+  },
+  {
+    code: 'collection.has_children',
+    severity: 'error',
+    stage: 'relation',
+    segment: 'collection',
+    params: ['collectionId', 'count', 'ids'],
+    targets: ['collection'],
+  },
+  // §6.5 page（5）
+  {
+    code: 'page.detail_preset_multiple',
+    severity: 'error',
+    stage: 'save',
+    segment: 'page',
+    params: ['count', 'ids'],
+    targets: ['page'],
+  },
+  {
+    code: 'page.module_follow_missing',
+    severity: 'error',
+    stage: 'relation',
+    segment: 'page',
+    params: ['pageId', 'moduleIndex', 'collectionId'],
+    targets: ['module'],
+  },
+  {
+    code: 'page.catalog_target_missing',
+    severity: 'warning',
+    stage: 'publish',
+    segment: 'page',
+    params: ['pageId', 'moduleIndex', 'entryIndex', 'entryTitle'],
+    targets: ['module'],
+  },
+  {
+    code: 'page.nav_missing_page',
+    severity: 'error',
+    stage: 'save',
+    segment: 'page',
+    params: ['navIndex', 'pageId'],
+    targets: ['project'],
+  },
+  {
+    code: 'page.nav_missing_translation',
+    severity: 'warning',
+    stage: 'relation',
+    segment: 'page',
+    params: ['navIndex', 'locale', 'pageId'],
+    targets: ['project'],
+  },
+  // §6.6 project（3）
+  {
+    code: 'project.schema_too_new',
+    severity: 'error',
+    stage: 'save',
+    segment: 'project',
+    params: ['found', 'supported'],
+    targets: ['project'],
+  },
+  {
+    code: 'project.locale_not_declared',
+    severity: 'warning',
+    stage: 'save',
+    segment: 'project',
+    params: ['locale', 'declared', 'path'],
+    targets: ['project'],
+  },
+  {
+    code: 'project.preset_missing',
+    severity: 'error',
+    stage: 'source',
+    segment: 'project',
+    params: ['preset', 'path'],
+    targets: ['project'],
+  },
+  // §6.7 build（4）
+  {
+    code: 'build.stale',
+    severity: 'warning',
+    stage: 'publish',
+    segment: 'build',
+    params: ['scopes', 'manifestPath'],
+    targets: ['artifact'],
+  },
+  {
+    code: 'build.asset_hash_mismatch',
+    severity: 'error',
+    stage: 'publish',
+    segment: 'build',
+    params: ['path', 'expected', 'actual'],
+    targets: ['artifact'],
+  },
+  {
+    code: 'build.link_policy_mixed',
+    severity: 'error',
+    stage: 'publish',
+    segment: 'build',
+    params: ['path', 'count', 'kind'],
+    targets: ['artifact'],
+  },
+  {
+    code: 'build.withdrawn_in_sitemap',
+    severity: 'error',
+    stage: 'publish',
+    segment: 'build',
+    params: ['pageId', 'slug', 'reason'],
+    targets: ['artifact'],
+  },
+  // §6.8 git（1）
+  {
+    code: 'git.lock_conflict',
+    severity: 'error',
+    stage: 'save',
+    segment: 'git',
+    params: ['lockPath', 'pid', 'holder'],
+    targets: ['repo'],
+  },
+  // §6.9 check（2）
+  {
+    code: 'check.result_stale',
+    severity: 'warning',
+    stage: 'relation',
+    segment: 'check',
+    params: ['checkId', 'ruleId', 'scopes'],
+    targets: ['check'],
+  },
+  {
+    code: 'check.rule_crashed',
+    severity: 'error',
+    stage: 'relation',
+    segment: 'check',
+    params: ['ruleId', 'stage', 'errorKind'],
+    targets: ['check'],
+  },
+  // §6.10 template（15）
+  {
+    code: 'template.missing_manifest',
+    severity: 'error',
+    stage: 'source',
+    segment: 'template',
+    params: ['templateId', 'path'],
+    targets: ['artifact'],
+  },
+  {
+    code: 'template.invalid_json',
+    severity: 'error',
+    stage: 'source',
+    segment: 'template',
+    params: ['path', 'line', 'reason'],
+    targets: ['artifact'],
+  },
+  {
+    code: 'template.duplicate_id',
+    severity: 'error',
+    stage: 'source',
+    segment: 'template',
+    params: ['templateId', 'directoryName'],
+    targets: ['artifact'],
+  },
+  {
+    code: 'template.contract_mismatch',
+    severity: 'error',
+    stage: 'source',
+    segment: 'template',
+    params: ['templateId', 'found', 'supported'],
+    targets: ['artifact'],
+  },
+  {
+    code: 'template.slot_unknown',
+    severity: 'error',
+    stage: 'source',
+    segment: 'template',
+    params: ['templateId', 'slot', 'location'],
+    targets: ['artifact'],
+  },
+  {
+    // 静态模板校验用 artifact，换版式时按页面模块用 page（diagnostics.md §6.10 的 target 列）。
+    code: 'template.module_not_accepted',
+    severity: 'error',
+    stage: 'source',
+    segment: 'template',
+    params: ['templateId', 'slot', 'moduleType', 'pageId'],
+    targets: ['page', 'artifact'],
+  },
+  {
+    code: 'template.missing_layout',
+    severity: 'error',
+    stage: 'source',
+    segment: 'template',
+    params: ['templateId', 'pageKind'],
+    targets: ['artifact'],
+  },
+  {
+    code: 'template.token_unknown',
+    severity: 'error',
+    stage: 'source',
+    segment: 'template',
+    params: ['templateId', 'token'],
+    targets: ['artifact'],
+  },
+  {
+    code: 'template.style_missing',
+    severity: 'error',
+    stage: 'source',
+    segment: 'template',
+    params: ['templateId', 'path'],
+    targets: ['artifact'],
+  },
+  {
+    code: 'template.important_override',
+    severity: 'warning',
+    stage: 'source',
+    segment: 'template',
+    params: ['templateId', 'selector', 'property'],
+    targets: ['artifact'],
+  },
+  {
+    code: 'template.style_budget',
+    severity: 'warning',
+    stage: 'source',
+    segment: 'template',
+    params: ['templateId', 'bytes', 'budget'],
+    targets: ['artifact'],
+  },
+  {
+    code: 'template.color_literal',
+    severity: 'warning',
+    stage: 'source',
+    segment: 'template',
+    params: ['templateId', 'path', 'line', 'literal'],
+    targets: ['artifact'],
+  },
+  {
+    code: 'template.breakpoint_unknown',
+    severity: 'error',
+    stage: 'source',
+    segment: 'template',
+    params: ['templateId', 'path', 'breakpoint'],
+    targets: ['artifact'],
+  },
+  {
+    code: 'template.renderer_timeout',
+    severity: 'error',
+    stage: 'source',
+    segment: 'template',
+    params: ['templateId', 'ms', 'scope'],
+    targets: ['artifact'],
+  },
+  {
+    code: 'template.renderer_escape',
+    severity: 'error',
+    stage: 'source',
+    segment: 'template',
+    params: ['templateId', 'capability'],
+    targets: ['artifact'],
+  },
+];
+
+const SPEC_BY_CODE: ReadonlyMap<string, DiagnosticSpec> = new Map(
+  VALIDATION_CODES.map((spec): [string, DiagnosticSpec] => [spec.code, spec]),
+);
+
+/** code → 契约条目。未知 code 返回 undefined。 */
+export function getDiagnosticSpec(code: string): DiagnosticSpec | undefined {
+  return SPEC_BY_CODE.get(code);
+}
+
+/** code → 严重级。未知 code 返回 undefined。 */
+export function getSeverity(code: string): DiagnosticSeverity | undefined {
+  return SPEC_BY_CODE.get(code)?.severity;
+}
+
+/** code → 检查时机。 */
+export function getStage(code: string): DiagnosticStage | undefined {
+  return SPEC_BY_CODE.get(code)?.stage;
+}
+
+/** code → 段名。 */
+export function getSegment(code: string): DiagnosticSegment | undefined {
+  return SPEC_BY_CODE.get(code)?.segment;
+}
+
+/** code → params 字段名（有序）。这就是「code → 字段」的查表入口。 */
+export function getParamKeys(code: string): readonly string[] | undefined {
+  return SPEC_BY_CODE.get(code)?.params;
+}
+
+/** code → 允许的 target.kind。 */
+export function getTargetKinds(code: string): readonly TargetKind[] | undefined {
+  return SPEC_BY_CODE.get(code)?.targets;
+}
+
+export function isKnownCode(code: string): boolean {
+  return SPEC_BY_CODE.has(code);
+}
+
+/** 某个时机下的全部 code（按目录顺序）。 */
+export function codesByStage(stage: DiagnosticStage): readonly string[] {
+  return VALIDATION_CODES.filter((spec) => spec.stage === stage).map((spec) => spec.code);
+}
+
+/** 某个段名下的全部 code。 */
+export function codesBySegment(segment: DiagnosticSegment): readonly string[] {
+  return VALIDATION_CODES.filter((spec) => spec.segment === segment).map((spec) => spec.code);
+}
+
+function isParamValue(value: unknown): value is ParamValue {
+  return (
+    typeof value === 'string' ||
+    typeof value === 'number' ||
+    typeof value === 'boolean' ||
+    (Array.isArray(value) && value.every((item) => typeof item === 'string'))
+  );
+}
+
+function assertParams(
+  code: string,
+  spec: DiagnosticSpec,
+  params: Readonly<Record<string, unknown>>,
+): void {
+  const actual = Object.keys(params).sort();
+  const expected = [...spec.params].sort();
+  const sameKeys =
+    actual.length === expected.length && actual.every((key, index) => key === expected[index]);
+  if (!sameKeys) {
+    throw new Error(
+      `diagnostic ${code}: params keys must be [${spec.params.join(', ')}], got [${actual.join(', ')}]`,
+    );
+  }
+  for (const key of expected) {
+    if (!isParamValue(params[key])) {
+      throw new Error(
+        `diagnostic ${code}: param ${key} must be string | number | boolean | string[]`,
+      );
+    }
+  }
+}
+
+/**
+ * 按 code 表构造诊断：severity 从表里取，params 键集与 target.kind 都校验。
+ * code 或参数不合法是编程错误（不是用户数据错误），直接抛。
+ */
+export function createDiagnostic(input: {
+  readonly code: string;
+  readonly params: Readonly<Record<string, unknown>>;
+  readonly target: DiagnosticTarget;
+  readonly evidence?: DiagnosticEvidence;
+}): Diagnostic {
+  const spec = getDiagnosticSpec(input.code);
+  if (spec === undefined) {
+    throw new Error(`unknown diagnostic code: ${input.code}`);
+  }
+  assertParams(input.code, spec, input.params);
+  if (!spec.targets.includes(input.target.kind)) {
+    throw new Error(
+      `diagnostic ${input.code}: target.kind must be one of [${spec.targets.join(', ')}], got ${input.target.kind}`,
+    );
+  }
+  const params: Record<string, ParamValue> = {};
+  for (const key of spec.params) {
+    const value = input.params[key];
+    if (value !== undefined) {
+      params[key] = value as ParamValue;
+    }
+  }
+  return {
+    code: spec.code,
+    severity: spec.severity,
+    params,
+    target: { kind: input.target.kind, id: input.target.id },
+    ...(input.evidence === undefined ? {} : { evidence: input.evidence }),
+  };
+}
+
+/** 接收外部诊断（规则返回值 / 缓存结论）：校验并补齐 severity。 */
+export function adoptDiagnostic(like: DiagnosticLike): Diagnostic {
+  return createDiagnostic({
+    code: like.code,
+    params: like.params,
+    target: like.target,
+    ...(like.evidence === undefined ? {} : { evidence: like.evidence }),
+  });
+}
+
+function canonicalParams(params: DiagnosticParams): string {
+  const keys = Object.keys(params).sort();
+  return JSON.stringify(keys.map((key) => [key, params[key]]));
+}
+
+/** 同一 code 同 target 同 params 视为重复（M07-R05）；保留首次出现顺序。 */
+export function aggregateDiagnostics(list: readonly Diagnostic[]): Diagnostic[] {
+  const seen = new Set<string>();
+  const output: Diagnostic[] = [];
+  for (const diagnostic of list) {
+    const key = `${diagnostic.code}\u0000${diagnostic.target.kind}\u0000${diagnostic.target.id}\u0000${canonicalParams(diagnostic.params)}`;
+    if (seen.has(key)) {
+      continue;
+    }
+    seen.add(key);
+    output.push(diagnostic);
+  }
+  return output;
+}
+
+export interface DiagnosticCounts {
+  readonly error: number;
+  readonly warning: number;
+  readonly info: number;
+  readonly total: number;
+}
+
+export function countDiagnostics(list: readonly Diagnostic[]): DiagnosticCounts {
+  let error = 0;
+  let warning = 0;
+  let info = 0;
+  for (const diagnostic of list) {
+    if (diagnostic.severity === 'error') {
+      error += 1;
+    } else if (diagnostic.severity === 'warning') {
+      warning += 1;
+    } else {
+      info += 1;
+    }
+  }
+  return { error, warning, info, total: error + warning + info };
+}
+
+/** 检查级别（packages.md §5.7）。 */
+export type CheckLevel = 'save' | 'publish';
+
+/**
+ * error 是否拦当前级别：
+ * - 保存：所有 error 都拦（写入单元是该实体）。
+ * - 发布：只有 `build.*` 拦整站发布；其余 error 的语义是「该件不进产物」。
+ */
+export function isBlocking(diagnostic: Diagnostic, level: CheckLevel): boolean {
+  if (diagnostic.severity !== 'error') {
+    return false;
+  }
+  return level === 'save' || getSegment(diagnostic.code) === 'build';
+}
+
+export interface BlockingItem {
+  readonly code: string;
+  readonly target: DiagnosticTarget;
+  /** 被拦的级别。 */
+  readonly gate: CheckLevel;
+  /** entity：该实体/改动被拦；site：整站发布被拦。 */
+  readonly scope: 'entity' | 'site';
+  /** 本次是否真的拦下（只读模式下为 false）。 */
+  readonly blocked: boolean;
+  /** 只读模式下「本应拦下」；可写模式下为 false。 */
+  readonly wouldBlock: boolean;
+}
+
+export interface ExcludedItem {
+  readonly code: string;
+  readonly target: DiagnosticTarget;
+  /** 发布语境下该实体不进产物；不是整站拒绝。 */
+  readonly reason: 'entity-not-in-artifact';
+}
+
+export type ReportItem =
+  | { readonly kind: 'diagnostic'; readonly diagnostic: Diagnostic }
+  | { readonly kind: 'schema'; readonly issue: SchemaIssue };
+
+/** 统一报告（packages.md §5.7 的 `CheckReport` 子集；退出码不在本包）。 */
+export interface CheckReport {
+  readonly level: CheckLevel;
+  readonly diagnostics: readonly Diagnostic[];
+  readonly schemaIssues: readonly SchemaIssue[];
+  readonly items: readonly ReportItem[];
+  readonly blocking: readonly BlockingItem[];
+  readonly excluded: readonly ExcludedItem[];
+  readonly counts: DiagnosticCounts;
+  readonly schemaCount: number;
+}
+
+export interface AssembleReportInput {
+  readonly level: CheckLevel;
+  readonly diagnostics?: readonly DiagnosticLike[];
+  readonly schemaIssues?: readonly SchemaIssue[];
+  /** 只读模式：error 保留 error 并标记 wouldBlock，不降级、不清空。 */
+  readonly readOnly?: boolean;
+}
+
+const SCHEMA_ISSUE_TARGET: DiagnosticTarget = { kind: 'project', id: 'project.json' };
+
+/**
+ * 装配统一报告：schema 错误 + 规则诊断 → 一张列表 + 分级阻塞 + 去重计数。
+ * 输入诊断必须能被 46 条表解释（未知 code / 参数不合法直接抛，属于程序 bug）。
+ */
+export function assembleReport(input: AssembleReportInput): CheckReport {
+  const readOnly = input.readOnly ?? false;
+  const schemaIssues = input.schemaIssues ?? [];
+  const diagnostics = aggregateDiagnostics(
+    (input.diagnostics ?? []).map((item) => adoptDiagnostic(item)),
+  );
+
+  const blocking: BlockingItem[] = [];
+  const excluded: ExcludedItem[] = [];
+
+  for (const issue of schemaIssues) {
+    blocking.push({
+      code: issue.code,
+      target: SCHEMA_ISSUE_TARGET,
+      gate: input.level,
+      scope: 'site',
+      blocked: !readOnly,
+      wouldBlock: readOnly,
+    });
+  }
+
+  for (const diagnostic of diagnostics) {
+    if (diagnostic.severity !== 'error') {
+      continue;
+    }
+    if (input.level === 'publish' && getSegment(diagnostic.code) !== 'build') {
+      excluded.push({
+        code: diagnostic.code,
+        target: diagnostic.target,
+        reason: 'entity-not-in-artifact',
+      });
+      continue;
+    }
+    blocking.push({
+      code: diagnostic.code,
+      target: diagnostic.target,
+      gate: input.level,
+      scope: input.level === 'publish' ? 'site' : 'entity',
+      blocked: !readOnly,
+      wouldBlock: readOnly,
+    });
+  }
+
+  const items: ReportItem[] = [
+    ...diagnostics.map((diagnostic): ReportItem => ({ kind: 'diagnostic', diagnostic })),
+    ...schemaIssues.map((issue): ReportItem => ({ kind: 'schema', issue })),
+  ];
+
+  return {
+    level: input.level,
+    diagnostics,
+    schemaIssues,
+    items,
+    blocking,
+    excluded,
+    counts: countDiagnostics(diagnostics),
+    schemaCount: schemaIssues.length,
+  };
+}
+
+/** zod issue → schema 错误（没有 code 表条目，走解析失败通道）。 */
+export function fromZodIssues(issues: readonly ZodIssueLike[]): SchemaIssue[] {
+  return issues.map((issue) => {
+    const path = issue.path.map((part) => String(part)).join('.');
+    return {
+      code: 'schema.invalid' as const,
+      path,
+      ...(issue.expected === undefined ? {} : { expected: issue.expected }),
+      ...(issue.received === undefined ? {} : { received: issue.received }),
+    };
+  });
+}
