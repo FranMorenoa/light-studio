@@ -25,3 +25,7 @@ desktop.ini
 # 日志
 *.log
 pnpm-debug.log*
+
+# 测试与构建产物（e2e 跑完会冒出这两个目录）
+test-results/
+playwright-report/
