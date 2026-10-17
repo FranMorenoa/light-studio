@@ -12,7 +12,7 @@
 2. **不提供云端账号、云存储、代部署**，没有内置 AI 任务中心。
 3. 目标用户是**有照片的学生摄影师**，不是企业后台用户。
 
-当前阶段：**准备期收尾**（九份契约已冻结，代码为零）。进度只看 `docs/ROADMAP.md` §2。
+当前阶段：**阶段 1（内核最小闭环）进行中**——阶段 0 基座已合入 `main`，八个内核包有实现与测试，`compose` / `site-runtime` / `templates` / `skill-cli` 仍是空壳。进度只看 `docs/ROADMAP.md` §2。
 
 ## 2. 首次读取顺序（三步，不要通读全仓）
 
@@ -47,7 +47,8 @@
 | 改包边界、导出清单 | `docs/architecture/packages.md` |
 | 写测试、选测试层级 | `docs/dev/testing.md` |
 | 加依赖、升版本、环境跑不起来 | `docs/dev/toolchain.md`（版本单点；改它要开 ADR） |
-| 为什么这么设计 / 有哪些决策 | `docs/ARCHITECTURE.md` §2 决策表（D-001～D-041） |
+| 为什么这么设计 / 有哪些决策 | `docs/ARCHITECTURE.md` §2 决策表（D-001～D-058） |
+| 拆并行工作树、写一轮结束的手记 | `docs/dev/parallel-worktrees.md`（本文件 §8 是硬规则） |
 
 ## 5. 外部权威资料（只读，不在本仓）
 
@@ -63,12 +64,13 @@
 
 ## 6. 命令
 
-仓库尚未 `git init`，`package.json` 还没有。阶段 0 建仓后统一入口：
+阶段 0 已建仓，统一入口只有下面这些（`test:e2e` 不在 `pnpm check` 里，另跑）：
 
 ```bash
 pnpm check      # 唯一必跑：类型 + lint（含包边界）+ 格式 + 单测（不含 e2e）
 pnpm docs:check # 文档门禁，CI 按 paths 触发（见 ARCHITECTURE §8.4）
 pnpm test       # 只跑单测
+pnpm test:e2e   # 可选，Playwright；首次要 pnpm exec playwright install chromium
 ```
 
 不要把命令散落到各文档：这条一旦有第二条写命令的地方，就会开始漂移。
@@ -80,3 +82,11 @@ pnpm test       # 只跑单测
 3. 受影响的那份契约或 ADR。
 
 三处之外不要再维护进度表。
+
+## 8. 在工作树里开发（并行会话）
+
+用 `git worktree` 拆并行开发时，除了「只改自己目录」，还有一条必须做到：
+
+**一轮工作结束前，把边界阻断与待拍板项写进本分支的文档并提交**——落在 `docs/records/YYYY-MM-DD-<字母>-工作树手记.md`，每条写清「卡在哪（文件与行）、试过什么、需要谁拍板、建议方案」。不写就等于主会话要在汇流时重新推一遍，六个树省下的时间会被汇流吃掉。
+
+完整流程（什么时候值得拆、目录与分支命名、五条硬边界、汇流检查单）见 `docs/dev/parallel-worktrees.md`。

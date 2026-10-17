@@ -27,7 +27,7 @@ sources:
 
 ## 2. 现在在哪（2026-10-18）
 
-**阶段：阶段 0（仓骨架）已完成；阶段 1（内核最小闭环）的第一批已落地在分支上，尚未合入 `main`。「第一批」= `core-schema` / `i18n` / `ui-tokens` / `media` / `project-io` / `git-service` / `checks` / `validation` 八个包有实现与测试，`compose` / `site-runtime` / `templates` / `skill-cli` 仍是空壳。过程记录见 `docs/records/2026-10-18-stage-0.md` 与 `docs/records/2026-10-18-worktree-integration.md`。**
+**阶段：阶段 0（仓骨架）已完成；阶段 1（内核最小闭环）第一批已合入 `main`（2026-10-18 快速前进合并，六个 `merge:` 提交全部保留）。「第一批」= `core-schema` / `i18n` / `ui-tokens` / `media` / `project-io` / `git-service` / `checks` / `validation` 八个包有实现与测试，`compose` / `site-runtime` / `templates` / `skill-cli` 仍是空壳。过程记录见 `docs/records/2026-10-18-stage-0.md` 与 `docs/records/2026-10-18-worktree-integration.md`；并行做法与「一轮结束写手记」的硬规则见 `docs/dev/parallel-worktrees.md` 与 `AGENTS.md` §8。**
 
 | 维度 | 状态 |
 | --- | --- |
@@ -39,7 +39,7 @@ sources:
 | 入口 | 根 `AGENTS.md`（80 行，唯一权威）+ `CLAUDE.md` / `.cursor/rules/entry.mdc` / `.github/copilot-instructions.md` 三个转发式薄适配 → **已建**（2026-10-18）；外部权威资料（PRD / MODULES / TRACEABILITY / 原型）路径已写进 `AGENTS.md` §5 并逐条验证存在 |
 | 治理 | `CONTRIBUTING.md` / `GOVERNANCE.md` / `CODE_OF_CONDUCT.md` / `SECURITY.md` / `LICENSE`（AGPL-3.0）/ `CODEOWNERS` / PR + ISSUE 模板 / `docs/contributing/` 三篇 / `docs/dev/release.md` → **已建**（2026-10-18，Round 13） |
 | 原型 | `E:\project\code\lnsylight-planning\prototypes\photography-site-builder`（v06 已冻结，是视觉与交互参考，不是产品代码） |
-| 本轮落地 | **Round 16（阶段 1 第一批）**：六个工作树并行做出八个包的实现与测试（`core-schema` / `i18n` / `ui-tokens` / `media` / `project-io` / `git-service` / `checks` / `validation`），汇流后 `pnpm check` 36 个测试文件 478 个测试全绿、`pnpm docs:check` 八条全绿；29 条越界与待拍板收口成 `ADR-0009` 的 14 条裁定（D-045～D-058），另同步五处冻结正文。阶段 0 的基座（15 个空壳、根配置、两条门禁、单 `ci.yml`、changesets）未回退 |
+| 本轮落地 | **Round 16（阶段 1 第一批）**：六个工作树并行做出八个包的实现与测试（`core-schema` / `i18n` / `ui-tokens` / `media` / `project-io` / `git-service` / `checks` / `validation`），汇流后 `pnpm check` 36 个测试文件 478 个测试全绿、`pnpm docs:check` 八条全绿；29 条越界与待拍板收口成 `ADR-0009` 的 14 条裁定（D-045～D-058），另同步五处冻结正文。阶段 0 的基座（15 个空壳、根配置、两条门禁、单 `ci.yml`、changesets）未回退。同日该分支以快速前进合入 `main`、六个工作树目录删除；并行流程落成 `docs/dev/parallel-worktrees.md`，`AGENTS.md` 增 §8 把「一轮结束必须写手记」定为硬规则 |
 
 ## 3. 已经有什么（文档地图）
 
@@ -128,7 +128,16 @@ sources:
 | **P3 表面** | `templates`（L3）把五套预设里至少两套做成声明式清单；`skill-cli`（L8）只做 `init` / `check` / `build` 三条 | P2 | `node packages/skill-cli/dist/index.js build <dir>` 产出一个站；退出码与 `skill-commands.md` 一致 |
 | **P4 账外** | G-12 性能预算（`docs/specs/performance.md`）；`.github/CODEOWNERS` 与 `ISSUE_TEMPLATE/config.yml` 的占位替换；P-06 组件库 A/B | 无（可与 P1–P3 同时） | G-12 冻结；两处占位换成真实账号；A/B 记录四个数 |
 
-三条硬边界：① P1 不做完不进 P2——副本回填会改五个包的 import，与 P2 的 `compose` 同改一处签名必冲突；② `templates` 必须在 `compose` 之后动，否则模板能力没有执行者；③ P4 的 G-12 只写文档不写代码，`main` 合并前不做新依赖。
+三条硬边界：① P1 不做完不进 P2——副本回填会改五个包的 import，与 P2 的 `compose` 同改一处签名必冲突；② `templates`（L3）必须先于 `compose`（L6）动：模板是能力清单，`compose` 是它的执行者，清单不定就没有可渲染的东西（上一版这里把先后写反了，2026-10-18 按 `packages.md` §3 的层号改正）；③ P4 的 G-12 只写文档不写代码，`main` 合并前不做新依赖。
+
+**并行度（拆树前先读这条）**：下一轮最多三个树，且第一段必须单树。
+
+- **P1 单树串行**：它改的是五个包的 `import` 面，拆成几个树等于把冲突从代码搬到合并时。
+- **P1 合并后**：`templates` 一棵、`compose` + `site-runtime` 一棵，可以并行——两边的写范围不重叠，模板形状按已冻结的 `template-contract.md` 各自实现，谁都不许自创字段。
+- **P4 随时可插**：G-12 只写 `docs/specs/performance.md`，占位替换只改 `.github/`，与谁都不撞。
+- **`skill-cli` 放最后**：它调 `compose` 的产物，要等 `dist` 结构与 `manifest.json` 定下来才有可封装的东西。
+
+再往上拆（例如把 `compose` 的渲染与 `dist` 写出分给两个树）就是在同一批文件里抢写，那时并行比串行更慢。
 
 
 ### 4.4 阶段 2 / 3
