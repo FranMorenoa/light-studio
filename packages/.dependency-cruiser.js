@@ -114,8 +114,14 @@ export default {
       comment:
         '不许用 ../../../ 跨出本包 src 去碰别的 workspace（跨包一律走包名 + exports 白名单）。',
       severity: 'error',
-      from: { path: '^(packages|apps)/' },
-      to: { path: '^(packages|apps)/', dependencyTypes: ['local'] },
+      // $1 = packages|apps，$2 = 包名；同 workspace 内部的相对 import 是合法的，
+      // 只有跨到别的 workspace 才算越界（否则一个包连第二个源文件都放不了）。
+      from: { path: '^(packages|apps)/([^/]+)/' },
+      to: {
+        path: '^(packages|apps)/',
+        pathNot: '^$1/$2/',
+        dependencyTypes: ['local'],
+      },
     },
   ],
   options: {
