@@ -1,0 +1,311 @@
+import { randomUUID } from 'node:crypto';
+import { mkdir, rename, rm, stat } from 'node:fs/promises';
+import path from 'node:path';
+
+import sharp, { type Metadata, type OutputInfo, type Sharp } from 'sharp';
+
+import { MEDIA_ERROR_CODES, MediaError, abortedError, asMediaError } from './errors.js';
+import {
+  VARIANT_ENCODINGS,
+  variantFileName,
+  variantParamsDigest,
+  type VariantFormat,
+  type VariantNamingKind,
+} from './formats.js';
+import { sha256File } from './hash.js';
+import type { MediaWorkerPool } from './pool.js';
+import type { VariantPlan } from './variants.js';
+
+/** 渲染输入：只给绝对路径、已算好的原图 sha256、输出目录与命名口径。 */
+export interface RenderVariantsInput {
+  /** 原图绝对路径（media 不解释项目目录）。 */
+  readonly absPath: string;
+  /** 原图内容指纹（sha256File 的结果，由调用方先算好）。 */
+  readonly sha256: string;
+  /** 派生文件输出目录（dist 的 assets/ 或项目缓存目录），media 只往里写，不清理。 */
+  readonly outDir: string;
+  /** 命名口径：dist 用 `<sha12>-<w>.<ext>`，项目缓存用 `<w>.<ext>`。默认 dist。 */
+  readonly naming?: VariantNamingKind;
+}
+
+/** 一个派生文件的结果。 */
+export interface RenderedVariant {
+  /** 落盘绝对路径。 */
+  readonly path: string;
+  readonly fileName: string;
+  readonly width: number;
+  readonly height: number;
+  readonly format: VariantFormat;
+  readonly bytes: number;
+  /** 编码后字节的 sha256（不是原图哈希），用于 verify 检测写入损坏。 */
+  readonly sha256: string;
+  /** true 表示命中已有文件、没有重新编码。 */
+  readonly cached: boolean;
+}
+
+export interface RenderVariantsResult {
+  /** 按宽度升序；同一宽度按 plan.formats 顺序（webp、avif、jpeg）。 */
+  readonly variants: readonly RenderedVariant[];
+  /** 本次参数表摘要，供上层写进构建记录；参数表变更时据此决定是否清缓存。 */
+  readonly paramsDigest: string;
+  /** 全部命中已有文件时为 true。 */
+  readonly cached: boolean;
+}
+
+/** 缓存不命中的原因，便于上层决定是清目录还是只记日志。 */
+export type VariantStaleReason = 'missing' | 'empty' | 'unreadable' | 'format' | 'width' | 'aspect';
+
+export type VariantFreshness =
+  | { readonly fresh: true; readonly height: number; readonly bytes: number }
+  | { readonly fresh: false; readonly reason: VariantStaleReason };
+
+export interface VariantExpectation {
+  readonly width: number;
+  readonly format: VariantFormat;
+  readonly sourceWidth: number;
+  readonly sourceHeight: number;
+}
+
+function isEnoent(error: unknown): boolean {
+  return (
+    typeof error === 'object' && error !== null && (error as { code?: unknown }).code === 'ENOENT'
+  );
+}
+
+function detectFormat(metadata: Metadata): VariantFormat | undefined {
+  if (metadata.format === 'webp' || metadata.format === 'jpeg') {
+    return metadata.format;
+  }
+  // libvips 把 AVIF 报告成 heif + av1 压缩；sharp 的 Metadata.format 里没有 'avif'。
+  if (metadata.format === 'heif' && metadata.compression === 'av1') {
+    return 'avif';
+  }
+  return undefined;
+}
+
+/**
+ * 判断一个已存在的派生文件能不能直接复用。
+ *
+ * 这里只承诺**路径即参数**能表达的三件事：身份（文件名里的 sha12 / 目录名）、宽度、
+ * 格式，外加「只缩放不裁切」推出的比例。编码质量/effort/libvips 版本无法从文件反推，
+ * 所以参数表一改必须靠 `VARIANT_ENCODER_VERSION` 让上层清缓存（契约允许整目录删除重建）。
+ */
+export async function inspectVariant(
+  absPath: string,
+  expected: VariantExpectation,
+): Promise<VariantFreshness> {
+  let info;
+  try {
+    info = await stat(absPath);
+  } catch (error) {
+    if (isEnoent(error)) {
+      return { fresh: false, reason: 'missing' };
+    }
+    throw asMediaError(
+      error,
+      MEDIA_ERROR_CODES.ioFailed,
+      `读取派生文件信息失败（${absPath}）`,
+      absPath,
+    );
+  }
+  if (!info.isFile() || info.size === 0) {
+    return { fresh: false, reason: 'empty' };
+  }
+
+  let metadata: Metadata;
+  try {
+    metadata = await sharp(absPath).metadata();
+  } catch {
+    // 文件在但解不开：当损坏处理，重新编码覆盖。
+    return { fresh: false, reason: 'unreadable' };
+  }
+
+  if (detectFormat(metadata) !== expected.format) {
+    return { fresh: false, reason: 'format' };
+  }
+  if (metadata.width !== expected.width) {
+    return { fresh: false, reason: 'width' };
+  }
+  const expectedHeight = Math.round(
+    (expected.width * expected.sourceHeight) / expected.sourceWidth,
+  );
+  if (metadata.height === undefined || Math.abs(metadata.height - expectedHeight) > 1) {
+    return { fresh: false, reason: 'aspect' };
+  }
+  return { fresh: true, height: metadata.height, bytes: info.size };
+}
+
+function createPipeline(absPath: string, width: number): Sharp {
+  // 只给 width、不传 height：保持比例，不裁切；rotate() 应用 EXIF 方向；
+  // keepIccProfile() 保留原色彩空间，不转 sRGB（契约 C-11 保色）。
+  // 不调用 withMetadata：EXIF/GPS 默认被剥离，不把作者隐私带进产物。
+  return sharp(absPath).rotate().resize({ width, withoutEnlargement: true }).keepIccProfile();
+}
+
+async function encodeToFile(
+  absPath: string,
+  tmpPath: string,
+  width: number,
+  format: VariantFormat,
+): Promise<OutputInfo> {
+  const pipeline = createPipeline(absPath, width);
+  switch (format) {
+    case 'webp':
+      return pipeline
+        .webp({
+          quality: VARIANT_ENCODINGS.webp.quality,
+          effort: VARIANT_ENCODINGS.webp.effort,
+        })
+        .toFile(tmpPath);
+    case 'avif':
+      return pipeline
+        .avif({
+          quality: VARIANT_ENCODINGS.avif.quality,
+          effort: VARIANT_ENCODINGS.avif.effort,
+        })
+        .toFile(tmpPath);
+    case 'jpeg':
+      return pipeline
+        .jpeg({
+          quality: VARIANT_ENCODINGS.jpeg.quality,
+          mozjpeg: VARIANT_ENCODINGS.jpeg.mozjpeg,
+          progressive: VARIANT_ENCODINGS.jpeg.progressive,
+        })
+        .toFile(tmpPath);
+  }
+}
+
+async function renderOne(
+  input: RenderVariantsInput,
+  plan: VariantPlan,
+  width: number,
+  format: VariantFormat,
+  fileName: string,
+  signal?: AbortSignal,
+): Promise<RenderedVariant> {
+  const targetPath = path.join(input.outDir, fileName);
+  const freshness = await inspectVariant(targetPath, {
+    width,
+    format,
+    sourceWidth: plan.sourceWidth,
+    sourceHeight: plan.sourceHeight,
+  });
+  if (freshness.fresh) {
+    return {
+      path: targetPath,
+      fileName,
+      width,
+      height: freshness.height,
+      format,
+      bytes: freshness.bytes,
+      sha256: await sha256File(targetPath),
+      cached: true,
+    };
+  }
+
+  if (signal?.aborted === true) {
+    throw abortedError(input.absPath);
+  }
+
+  const tmpPath = `${targetPath}.${randomUUID()}.tmp`;
+  try {
+    const info = await encodeToFile(input.absPath, tmpPath, width, format);
+    const encodedSha = await sha256File(tmpPath);
+    await rename(tmpPath, targetPath);
+    return {
+      path: targetPath,
+      fileName,
+      width: info.width,
+      height: info.height,
+      format,
+      bytes: info.size,
+      sha256: encodedSha,
+      cached: false,
+    };
+  } catch (error) {
+    await rm(tmpPath, { force: true }).catch(() => undefined);
+    throw asMediaError(
+      error,
+      MEDIA_ERROR_CODES.encodeFailed,
+      `编码 ${format} ${width}px 派生图失败（${input.absPath}）`,
+      input.absPath,
+    );
+  }
+}
+
+/**
+ * 生成一张原图的全部派生文件（宽度 × 格式），已存在的复用。
+ *
+ * 纯函数式边界：只读 `absPath`、只写 `outDir`，不读 `.lock`、不写 manifest、不改项目结构。
+ * 返回派生文件列表而不是 AssetArtifact：`assetId` / `usedBy` 属于 compose 与
+ * project-io 的知识，media 不知道也不该猜。
+ *
+ * 失败用 `MediaError` 抛出（`MEDIA_INVALID_INPUT` / `MEDIA_MISSING_FILE` /
+ * `MEDIA_ENCODE_FAILED` / `MEDIA_ABORTED`）。**偏差**：契约签名是
+ * `Promise<Result<AssetArtifact>>`，但 core-schema 尚未实装 Result、diagnostics 也还没有
+ * media 解码/编码 code，本包不伪造诊断，先抛带稳定错误码的异常，待 Result 落地再包一层。
+ *
+ * 并发：传 `pool` 则并行（受池上限约束），不传则串行，避免无界并发。
+ */
+export async function renderVariants(
+  input: RenderVariantsInput,
+  plan: VariantPlan,
+  pool?: MediaWorkerPool,
+  signal?: AbortSignal,
+): Promise<RenderVariantsResult> {
+  if (typeof input.absPath !== 'string' || input.absPath.length === 0) {
+    throw new MediaError(MEDIA_ERROR_CODES.invalidInput, 'absPath 不能为空');
+  }
+  if (typeof input.outDir !== 'string' || input.outDir.length === 0) {
+    throw new MediaError(MEDIA_ERROR_CODES.invalidInput, 'outDir 不能为空');
+  }
+  if (typeof input.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(input.sha256)) {
+    throw new MediaError(
+      MEDIA_ERROR_CODES.invalidInput,
+      `sha256 必须是 64 位小写十六进制：${input.sha256}`,
+    );
+  }
+
+  try {
+    await mkdir(input.outDir, { recursive: true });
+  } catch (error) {
+    throw asMediaError(
+      error,
+      MEDIA_ERROR_CODES.ioFailed,
+      `无法创建输出目录（${input.outDir}）`,
+      input.outDir,
+    );
+  }
+
+  const naming = input.naming ?? 'dist';
+  const slots: { width: number; format: VariantFormat }[] = [];
+  for (const width of plan.widths) {
+    for (const format of plan.formats) {
+      slots.push({ width, format });
+    }
+  }
+
+  const jobs = slots.map(({ width, format }) => {
+    const fileName = variantFileName(input.sha256, width, format, naming);
+    return async (): Promise<RenderedVariant> =>
+      renderOne(input, plan, width, format, fileName, signal);
+  });
+
+  const variants: RenderedVariant[] = [];
+  if (pool === undefined) {
+    for (const job of jobs) {
+      if (signal?.aborted === true) {
+        throw abortedError(input.absPath);
+      }
+      variants.push(await job());
+    }
+  } else {
+    variants.push(...(await Promise.all(jobs.map((job) => pool.run(job, signal)))));
+  }
+
+  return {
+    variants,
+    paramsDigest: variantParamsDigest(plan.widths, plan.formats),
+    cached: variants.every((variant) => variant.cached),
+  };
+}
