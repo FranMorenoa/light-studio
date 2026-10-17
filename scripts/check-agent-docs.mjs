@@ -2,24 +2,23 @@
 /**
  * 文档门禁（docs/ARCHITECTURE.md §8.4）。
  *
- * 已实现：
+ * 八条都实现了：
  *   1. 所有 .md 里的相对链接都能解析到真实文件；
  *   2. AGENTS.md 里提到的路径真实存在；
+ *   3. 每篇文档 frontmatter 的 sources 逐条存在（Windows 绝对路径与 `../` 开头的跨仓引用跳过，
+ *      它们是开发机上的只读权威资料，见 ARCHITECTURE §5）；
+ *   4. docs/README.md 由 frontmatter 生成：`--write-index` 重新生成，默认模式逐行比对防漂移；
  *   5. docs/ 是封闭域：只允许白名单子目录 + 三个根文件；
+ *   6. ADR 与规格编号唯一且连续（ADR 看文件名，规格看 docs/specs/README.md §2 的登记表）；
  *   7. 仓库内没有符号链接（Windows 未开开发者模式时 symlink 检出为 0 字节，D-022）；
  *   8. AGENTS.md 里的 `pnpm <script>` 都存在于根 package.json，且写明的 Node / pnpm 版本与
  *      engines、packageManager、.node-version 一致。
  *
- * 待实现（见 docs/ROADMAP.md §4.2 的标注）：
- *   3. frontmatter `sources` 逐条存在；
- *   4. docs/README.md 由 frontmatter 生成 + `--check`；
- *   6. ADR 与规格编号唯一且连续。
- *
- * 用法：node scripts/check-agent-docs.mjs [--root <目录>] [--verbose]
+ * 用法：node scripts/check-agent-docs.mjs [--root <目录>] [--verbose] [--write-index]
  * 退出码：0 全绿；1 有违规；2 用法错误。
  */
 import { existsSync } from 'node:fs';
-import { readdir, readFile, stat } from 'node:fs/promises';
+import { readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'coverage', '.turbo']);
@@ -34,6 +33,19 @@ const ALLOWED_DOC_DIRS = new Set([
   'specs',
 ]);
 const ALLOWED_DOC_ROOT_FILES = new Set(['README.md', 'ROADMAP.md', 'ARCHITECTURE.md']);
+
+const DOCS_DIR = 'docs';
+const DOC_INDEX_PATH = 'docs/README.md';
+
+/** 文档地图的分组顺序（照 §8.1 目录树的顺序）；没列出的目录排最后、按名字排。 */
+const DOC_GROUP_LABELS = new Map([
+  ['specs', '规格（specs/）'],
+  ['architecture', '架构（architecture/）'],
+  ['adr', '决策记录（adr/）'],
+  ['dev', '开发与发布（dev/）'],
+  ['contributing', '贡献与评审（contributing/）'],
+  ['records', '工作记录（records/）'],
+]);
 
 /** pnpm 自己的子命令，不是 package.json 里的脚本。 */
 const PNPM_BUILTIN_COMMANDS = new Set([
@@ -82,7 +94,7 @@ const PNPM_BUILTIN_COMMANDS = new Set([
 ]);
 
 function parseArgs(argv) {
-  const options = { root: process.cwd(), verbose: false };
+  const options = { root: process.cwd(), verbose: false, writeIndex: false };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === '--root') {
@@ -94,6 +106,8 @@ function parseArgs(argv) {
       index += 1;
     } else if (arg === '--verbose') {
       options.verbose = true;
+    } else if (arg === '--write-index') {
+      options.writeIndex = true;
     } else if (arg === '--help' || arg === '-h') {
       return { error: null, help: true };
     } else {
@@ -155,6 +169,92 @@ function isExternalTarget(target) {
 }
 
 const relative = (root, file) => path.relative(root, file).split(path.sep).join('/');
+
+const normalizeText = (text) => text.replace(/\r\n/g, '\n');
+
+function unquote(value) {
+  const trimmed = value.trim();
+  const quoted =
+    trimmed.length >= 2 &&
+    ((trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+      (trimmed.startsWith("'") && trimmed.endsWith("'")));
+  return quoted ? trimmed.slice(1, -1).trim() : trimmed;
+}
+
+/**
+ * 只解析本仓 frontmatter 实际用到的形状：
+ * `key: 值`、`key:` 后面跟一串 `- 列表项`、以及 `key: [a, b]` 行内列表。
+ * 返回 null 表示这篇文档没有 frontmatter。
+ */
+function parseFrontmatter(markdown) {
+  const lines = markdown.split('\n');
+  if (lines[0]?.trim() !== '---') {
+    return null;
+  }
+  let end = -1;
+  for (let index = 1; index < lines.length; index += 1) {
+    if (lines[index].trim() === '---') {
+      end = index;
+      break;
+    }
+  }
+  if (end === -1) {
+    return null;
+  }
+
+  const data = new Map();
+  let currentKey = null;
+  for (let index = 1; index < end; index += 1) {
+    const line = lines[index];
+    const item = line.match(/^\s*-\s+(.*)$/);
+    if (item !== null && currentKey !== null && Array.isArray(data.get(currentKey))) {
+      const value = unquote(item[1]);
+      if (value !== '') {
+        data.get(currentKey).push(value);
+      }
+      continue;
+    }
+    const pair = line.match(/^([A-Za-z0-9_-]+):\s*(.*)$/);
+    if (pair === null) {
+      continue;
+    }
+    currentKey = pair[1];
+    const value = pair[2].trim();
+    if (value === '') {
+      data.set(currentKey, []);
+    } else if (value.startsWith('[') && value.endsWith(']')) {
+      const items = value
+        .slice(1, -1)
+        .split(',')
+        .map((part) => unquote(part))
+        .filter((part) => part !== '');
+      data.set(currentKey, items);
+    } else {
+      data.set(currentKey, unquote(value));
+    }
+  }
+  return data;
+}
+
+async function readFrontmatter(file) {
+  return parseFrontmatter(normalizeText(await readFile(file, 'utf8')));
+}
+
+function textValue(data, key) {
+  const value = data?.get(key);
+  return typeof value === 'string' && value !== '' ? value : null;
+}
+
+/** 仓外权威资料（ARCHITECTURE §5）用绝对路径或 `../` 开头书写，不在本仓可校验范围内。 */
+function isExternalSource(source) {
+  const first = source.split(/[\\/]/)[0];
+  return (
+    /^[A-Za-z]:[\\/]/.test(source) ||
+    source.startsWith('\\\\') ||
+    source.startsWith('/') ||
+    first === '..'
+  );
+}
 
 /** 规则 1：所有 .md 里的相对链接都能解析。 */
 async function checkRelativeLinks(root) {
@@ -244,6 +344,247 @@ async function checkAgentMentions(root) {
   for (const match of text.matchAll(barePath)) {
     if (match[0].includes('/')) {
       checkMention(match[0]);
+    }
+  }
+
+  return failures;
+}
+
+/** 规则 3：frontmatter 的 sources 逐条存在。 */
+async function checkDocSources(root) {
+  const docsDir = path.join(root, DOCS_DIR);
+  if (!existsSync(docsDir)) {
+    return ['仓库根缺少 docs/ 目录，规则 3 无法执行。'];
+  }
+
+  const failures = [];
+  const files = await walkFiles(docsDir, (file) => file.endsWith('.md'));
+  for (const file of files) {
+    const data = await readFrontmatter(file);
+    if (data === null || !data.has('sources')) {
+      continue;
+    }
+    const sources = data.get('sources');
+    if (!Array.isArray(sources) || sources.length === 0) {
+      failures.push(
+        `${relative(root, file)} 的 frontmatter sources 必须是「每行一个 - 路径」的非空列表。`,
+      );
+      continue;
+    }
+    for (const source of sources) {
+      const entry = String(source).trim();
+      if (entry === '') {
+        failures.push(`${relative(root, file)} 的 frontmatter sources 里有空项。`);
+        continue;
+      }
+      if (isExternalSource(entry)) {
+        continue;
+      }
+      if (!existsSync(path.resolve(root, entry))) {
+        failures.push(
+          `${relative(root, file)} 的 frontmatter sources 里写了 ${entry}，但仓库里没有这个文件。`,
+        );
+      }
+    }
+  }
+  return failures;
+}
+
+/** 规则 4 的数据源：docs/ 下除地图本身以外的全部 .md，题名/摘要优先取 frontmatter。 */
+async function collectDocEntries(root) {
+  const docsDir = path.join(root, DOCS_DIR);
+  const indexFile = path.resolve(root, DOC_INDEX_PATH);
+  const entries = [];
+  for (const file of await walkFiles(docsDir, (item) => item.endsWith('.md'))) {
+    if (path.resolve(file) === indexFile) {
+      continue;
+    }
+    const markdown = normalizeText(await readFile(file, 'utf8'));
+    const data = parseFrontmatter(markdown);
+    const heading = markdown.match(/^#\s+(.+?)\s*$/m);
+    entries.push({
+      group: relative(docsDir, path.dirname(file)),
+      file: relative(docsDir, file),
+      title: textValue(data, 'title') ?? heading?.[1]?.trim() ?? path.basename(file, '.md'),
+      summary: textValue(data, 'summary') ?? '',
+    });
+  }
+  return entries;
+}
+
+async function buildDocIndex(root) {
+  const entries = await collectDocEntries(root);
+  const groups = new Map();
+  for (const entry of entries) {
+    const key = entry.group === '' ? '' : entry.group.split('/')[0];
+    const group = groups.get(key) ?? [];
+    group.push(entry);
+    groups.set(key, group);
+  }
+
+  const unknown = [...groups.keys()]
+    .filter((key) => key !== '' && !DOC_GROUP_LABELS.has(key))
+    .sort((left, right) => left.localeCompare(right, 'en'));
+  const order = ['', ...DOC_GROUP_LABELS.keys(), ...unknown];
+
+  const lines = [
+    '---',
+    'title: 文档地图',
+    'summary: docs/ 的唯一导航入口；按各篇 frontmatter 生成，不要手改',
+    'status: living',
+    '---',
+    '',
+    '# 文档地图',
+    '',
+    '> 本文件由 `node scripts/check-agent-docs.mjs --write-index` 生成，`pnpm docs:check` 会逐行比对防漂移。',
+    '> 要改地图，先改对应篇目的 frontmatter `title` / `summary`，再重新生成；手改必然与内容脱节。',
+    '> 收录范围是 `docs/**/*.md`（本文件除外）；没有 frontmatter 的篇目取文内一级标题。',
+  ];
+  for (const key of order) {
+    const group = groups.get(key);
+    if (group === undefined) {
+      continue;
+    }
+    const label = key === '' ? '根目录' : (DOC_GROUP_LABELS.get(key) ?? `${key}/`);
+    lines.push('', `## ${label}`, '');
+    group.sort((left, right) => left.file.localeCompare(right.file, 'en'));
+    for (const entry of group) {
+      const suffix = entry.summary === '' ? '' : ` —— ${entry.summary}`;
+      lines.push(`- [${entry.title}](${entry.file})${suffix}`);
+    }
+  }
+  return { text: `${lines.join('\n')}\n`, count: entries.length };
+}
+
+function describeLine(value) {
+  if (value === '（文件结束）') {
+    return value;
+  }
+  if (value === '') {
+    return '（空行）';
+  }
+  return value.length <= 120 ? value : `${value.slice(0, 120)}…`;
+}
+
+/** 规则 4：docs/README.md 必须与 frontmatter 生成结果一致。 */
+async function checkDocIndex(root) {
+  const docsDir = path.join(root, DOCS_DIR);
+  if (!existsSync(docsDir)) {
+    return ['仓库根缺少 docs/ 目录，规则 4 无法执行。'];
+  }
+
+  const { text: expected, count } = await buildDocIndex(root);
+  const indexFile = path.join(root, DOC_INDEX_PATH);
+  if (!existsSync(indexFile)) {
+    return [
+      `docs/README.md 不存在；它是 ${count} 篇文档的唯一导航入口，运行 node scripts/check-agent-docs.mjs --write-index 生成。`,
+    ];
+  }
+
+  const actual = normalizeText(await readFile(indexFile, 'utf8'));
+  if (actual === expected) {
+    return [];
+  }
+
+  const expectedLines = expected.split('\n');
+  const actualLines = actual.split('\n');
+  let line = 0;
+  while (
+    line < expectedLines.length &&
+    line < actualLines.length &&
+    expectedLines[line] === actualLines[line]
+  ) {
+    line += 1;
+  }
+  const want = describeLine(expectedLines[line] ?? '（文件结束）');
+  const got = describeLine(actualLines[line] ?? '（文件结束）');
+  return [
+    `docs/README.md 与 frontmatter 生成结果不一致：第 ${line + 1} 行应为「${want}」，实际是「${got}」。运行 node scripts/check-agent-docs.mjs --write-index 重新生成。`,
+  ];
+}
+
+const padNumber = (number, width) => String(number).padStart(width, '0');
+const specLabel = (number) => `G-${padNumber(number, 2)}`;
+
+/** 规则 6：ADR 与规格编号唯一且连续。 */
+async function checkDocNumbering(root) {
+  const failures = [];
+
+  const adrDir = path.join(root, 'docs', 'adr');
+  const adrFiles = existsSync(adrDir)
+    ? await walkFiles(adrDir, (file) => file.endsWith('.md'))
+    : [];
+  const adrByNumber = new Map();
+  for (const file of adrFiles) {
+    const match = path.basename(file).match(/^(\d{4})-.+\.md$/);
+    if (match === null) {
+      failures.push(`${relative(root, file)} 的文件名不是 NNNN-标题.md 形式，ADR 编号没法校验。`);
+      continue;
+    }
+    const number = Number.parseInt(match[1], 10);
+    const list = adrByNumber.get(number) ?? [];
+    list.push(relative(root, file));
+    adrByNumber.set(number, list);
+  }
+  for (const [number, files] of adrByNumber) {
+    if (files.length > 1) {
+      failures.push(
+        `docs/adr/ 里的 ${files.join('、')} 编号重复（都是 ${padNumber(number, 4)}）。`,
+      );
+    }
+  }
+  const adrNumbers = [...adrByNumber.keys()].sort((left, right) => left - right);
+  if (adrNumbers.length > 0) {
+    const missing = [];
+    for (let number = 1; number <= adrNumbers[adrNumbers.length - 1]; number += 1) {
+      if (!adrByNumber.has(number)) {
+        missing.push(padNumber(number, 4));
+      }
+    }
+    if (missing.length > 0) {
+      failures.push(
+        `docs/adr/ 的 ADR 编号不连续：缺 ${missing.join('、')}（现有 ${adrNumbers.map((number) => padNumber(number, 4)).join('、')}）。`,
+      );
+    }
+  }
+
+  const specIndexFile = path.join(root, 'docs', 'specs', 'README.md');
+  if (existsSync(specIndexFile)) {
+    const text = normalizeText(await readFile(specIndexFile, 'utf8'));
+    const counts = new Map();
+    for (const line of text.split('\n')) {
+      const match = line.match(/^\|\s*(G-\d{1,3})\s*\|/);
+      if (match === null) {
+        continue;
+      }
+      const number = Number.parseInt(match[1].slice(2), 10);
+      counts.set(number, (counts.get(number) ?? 0) + 1);
+    }
+    if (counts.size === 0) {
+      failures.push(
+        'docs/specs/README.md 里没有解析到任何 G-NN 规格编号（登记表每行应写成 | G-NN | ...），规则 6 没法校验。',
+      );
+    }
+    for (const [number, count] of counts) {
+      if (count > 1) {
+        failures.push(
+          `docs/specs/README.md 里的规格编号 ${specLabel(number)} 出现了 ${count} 次。`,
+        );
+      }
+    }
+    const specNumbers = [...counts.keys()].sort((left, right) => left - right);
+    if (specNumbers.length > 0) {
+      const missing = [];
+      for (let number = 1; number <= specNumbers[specNumbers.length - 1]; number += 1) {
+        if (!counts.has(number)) {
+          missing.push(specLabel(number));
+        }
+      }
+      if (missing.length > 0) {
+        failures.push(
+          `docs/specs/README.md 的规格编号不连续：缺 ${missing.join('、')}（现有 ${specNumbers.map(specLabel).join('、')}）。`,
+        );
+      }
     }
   }
 
@@ -415,7 +756,10 @@ function versionInRange(version, range) {
 const RULES = [
   ['规则 1', '所有 .md 的相对链接可解析', checkRelativeLinks],
   ['规则 2', 'AGENTS.md 提到的路径都存在', checkAgentMentions],
+  ['规则 3', 'frontmatter sources 逐条存在', checkDocSources],
+  ['规则 4', 'docs/README.md 与 frontmatter 生成结果一致', checkDocIndex],
   ['规则 5', 'docs/ 只允许白名单子目录与根文件', checkDocsShape],
+  ['规则 6', 'ADR 与规格编号唯一且连续', checkDocNumbering],
   ['规则 7', '仓库内没有符号链接', checkNoSymlinks],
   ['规则 8', 'AGENTS.md 的 pnpm 脚本与 Node/pnpm 版本一致', checkScriptsAndVersions],
 ];
@@ -423,7 +767,10 @@ const RULES = [
 async function main() {
   const parsed = parseArgs(process.argv.slice(2));
   if (parsed.help) {
-    console.log('用法：node scripts/check-agent-docs.mjs [--root <目录>] [--verbose]');
+    console.log(
+      '用法：node scripts/check-agent-docs.mjs [--root <目录>] [--verbose] [--write-index]',
+    );
+    console.log('  --write-index  按 frontmatter 重新生成 docs/README.md，再跑一遍检查。');
     return 0;
   }
   if (parsed.error ?? parsed.options === undefined) {
@@ -431,10 +778,20 @@ async function main() {
     return 2;
   }
 
-  const { root, verbose } = parsed.options;
+  const { root, verbose, writeIndex } = parsed.options;
   if (!existsSync(root)) {
     console.error(`用法错误：目录 ${root} 不存在。`);
     return 2;
+  }
+
+  if (writeIndex) {
+    if (!existsSync(path.join(root, DOCS_DIR))) {
+      console.error(`用法错误：目录 ${path.join(root, DOCS_DIR)} 不存在，没法生成文档地图。`);
+      return 2;
+    }
+    const { text, count } = await buildDocIndex(root);
+    await writeFile(path.join(root, DOC_INDEX_PATH), text, 'utf8');
+    console.log(`已重新生成 docs/README.md（收录 ${count} 篇文档）。`);
   }
 
   let failed = 0;
@@ -448,11 +805,6 @@ async function main() {
       allFailures.push(...failures.map((failure) => `${label}｜${failure}`));
     }
   }
-
-  console.log('');
-  console.log(
-    '未实现（TODO，见 docs/ROADMAP.md §4.2）：规则 3 frontmatter sources、规则 4 README 索引、规则 6 编号连续性。',
-  );
 
   if (failed > 0) {
     console.error('');

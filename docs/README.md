@@ -1,0 +1,60 @@
+---
+title: 文档地图
+summary: docs/ 的唯一导航入口；按各篇 frontmatter 生成，不要手改
+status: living
+---
+
+# 文档地图
+
+> 本文件由 `node scripts/check-agent-docs.mjs --write-index` 生成，`pnpm docs:check` 会逐行比对防漂移。
+> 要改地图，先改对应篇目的 frontmatter `title` / `summary`，再重新生成；手改必然与内容脱节。
+> 收录范围是 `docs/**/*.md`（本文件除外）；没有 frontmatter 的篇目取文内一级标题。
+
+## 根目录
+
+- [摄影建站工具 · 项目架构设计（Living Doc）](ARCHITECTURE.md)
+- [路线图（唯一状态入口）](ROADMAP.md) —— 这个项目现在在哪、还缺什么、下一步做什么；供任何 AI 会话在五分钟内接手
+
+## 规格（specs/）
+
+- [构建产物与指纹](specs/build-output.md) —— dist 结构、manifest 字段、指纹算法、过期判断、预览与发布（G-08）
+- [分级检查规则](specs/checks.md) —— 保存 / 关系 / 源码 / 发布四级检查的规则清单（G-04）；每条规则固定五栏并绑定 code、不变量与失效 scope
+- [数据模型](specs/data-model.md) —— 摄影建站工具的实体、字段、不变量与 open questions（G-01）
+- [诊断 code 表](specs/diagnostics.md) —— 诊断 code、severity、参数名与目标的唯一权威表（G-03）；规则只输出 code + params，任何面向用户的句子都在 packages/i18n
+- [用户项目目录契约](specs/project-layout.md) —— 用户摄影项目目录的形状、字段落位、迁移与路径安全（G-02）
+- [规格索引](specs/README.md) —— 准备物 G-01～G-12 的索引、依赖顺序、字段归属与已关闭的待确认项
+- [Skill 命令规范](specs/skill-commands.md) —— psb 命令面、参数校验、退出码、stdout 机器接口与 M09-R03 只读锁语义（G-06）
+- [模板契约](specs/template-contract.md) —— 模板的身份、目录、插槽、令牌、图片与链接规则，以及换版式不丢内容的兼容性校验（G-05）
+
+## 架构（architecture/）
+
+- [13 个包的接口与依赖](architecture/packages.md) —— 13 个包各自拥有什么、不拥有什么、导出什么符号、依赖谁，以及包边界的允许/禁止边与契约测试点（G-07）；第 13 包 i18n 由 ADR-0004 恢复
+
+## 决策记录（adr/）
+
+- [ADR-0001 诊断 code 集合与 template 段](adr/0001-diagnostic-code-set-and-template-segment.md) —— 裁决并行起草产出的两套 code 表；新增 template 段 15 条；模板检查并入 CHK-10 而不新增规则
+- [ADR-0002 冻结前七条拍板：发布阻塞语义、第五个 scope、模板脚本沙箱](adr/0002-release-blocking-scope-assets-and-template-sandbox.md) —— 把 G-03/G-04/G-05 最后 7 条待确认的结论固化为跨文件决策，并把三份规格从草案转为冻结
+- [ADR-0003 项目锁记录追加三个可选字段](adr/0003-lock-record-optional-fields.md) —— 在不改必填四字段的前提下，给 .lock 加 mode / sessionId / task，让 Studio 能区分「AI 正在改」与「上次崩溃」
+- [ADR-0004 恢复 packages/i18n 为第 13 个包](adr/0004-restore-i18n-package.md) —— 六份冻结规格有 5 处引用 packages/i18n，但 D-014 只列了 12 个包；补回该包，包数由 12 改 13
+- [ADR-0005 命令面：五条业务命令 + 一组会话命令，资产导入归 init](adr/0005-command-surface-and-asset-import.md) —— 把「skill-cli 只做三个命令」读作阶段 1 落地范围而非命令面上限，并确定资产导入由 psb init --assets 承担
+- [ADR-0006 模板文案与 i18n 包的关系：数据层约定，不新增依赖边](adr/0006-template-text-vs-i18n-package.md) —— 说清 template-contract §9「模板只用 i18n 预置键」是数据层约定，不是 packages/templates → packages/i18n 的包依赖
+- [ADR-0007 冻结件上的阶段性验收：允许在指定状态槽追加状态行，不改正文](adr/0007-frozen-docs-stage-gate-status.md) —— 说清 toolchain §14「阶段 0 建仓后逐条打勾」与「冻结文件不得就地改」如何共存；结论是只允许往 §14 追加带日期的验收状态行，六条正文与 §4 版本表都不动
+
+## 开发与发布（dev/）
+
+- [发布流程](dev/release.md) —— 主干与合并动作、changesets fixed 的六步发版、热修、回滚、0.x 版本号语义，以及 release note 面向用户的写法
+- [测试策略（G-09）](dev/testing.md) —— 摄影建站工具的测试分层、三样本项目、写死的 e2e 清单、过期与事务的注入式验证、Windows 专项、只读模式与快测时限预算
+- [工具链与版本锁定（G-10）](dev/toolchain.md) —— 这家仓库用哪个运行时、哪个包管理器、每个关键依赖锁在哪个版本、为什么锁在这里，以及什么条件下才允许升
+
+## 贡献与评审（contributing/）
+
+- [CLA 签署台账](contributing/cla-signees.md) —— 外部贡献者签署 CLA 的追加式记录；现阶段由站长在合并时登记，未来切换自动签署工具后冻结本表
+- [提交信息规范](contributing/commits.md) —— 本仓提交信息的写法：英文关键字加中文摘要、一条提交只做一件事、正文三段、BREAKING CHANGE 的触发条件、不提交生成物。
+- [评审](contributing/review.md) —— 本仓评审的顺序、阻塞项、时限期望、作者自检清单与分歧处理方式。
+- [代码风格](contributing/style.md) —— 本仓的 TypeScript 与命名约定：strict 与索引检查、kebab-case 文件命名、Result 失败模型、注释只写为什么、规则层只输出 code、禁 any 与文件规模建议。
+
+## 工作记录（records/）
+
+- [阶段 0 门禁补完：文档门禁 3/4/6 与 F5/F8](records/2026-10-17-gates-infra.md) —— 2026-10-17 把阶段 0 留下的八条门禁补满：文档门禁实现 frontmatter sources、README 地图生成与编号连续性；包边界门禁补 F5 分层矩阵与 F8 型别造假检测；两条门禁各带能在 CI 里证明会失败的负例；文末登记三处待拍板（只登记、未执行）
+- [阶段 0 仓骨架落地](records/2026-10-18-stage-0.md) —— 2026-10-18 建的基座：15 个工作区空壳、根配置、两条门禁与其负例自测、单个 ci.yml、changesets；含与冻结件的四处偏差与验收输出
+- [记录层约定](records/README.md) —— docs/records/ 放什么、怎么命名、为什么只增不改；发布与治理变更记录的固定四项

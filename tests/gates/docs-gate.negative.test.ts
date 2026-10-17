@@ -5,7 +5,7 @@
  * 跟着每次 pnpm test / CI 跑，不靠人记得手动验。
  */
 import { execFile } from 'node:child_process';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -24,8 +24,18 @@ const BASE_FILES: Record<string, string> = {
     '运行时：Node 24.11.1',
     '',
   ].join('\n'),
-  'docs/README.md': ['# docs', '', '- [路线图](ROADMAP.md)', ''].join('\n'),
-  'docs/ROADMAP.md': ['# ROADMAP', '', '回到 [README](README.md)。', ''].join('\n'),
+  'docs/ROADMAP.md': [
+    '---',
+    'title: 路线图',
+    'summary: 这个项目现在在哪、下一步做什么',
+    'status: living',
+    '---',
+    '',
+    '# ROADMAP',
+    '',
+    '回到 [README](README.md)。',
+    '',
+  ].join('\n'),
   'package.json': `${JSON.stringify(
     {
       name: 'docs-gate-fixture',
@@ -55,11 +65,11 @@ interface RunResult {
   output: string;
 }
 
-function runDocsGate(root: string): Promise<RunResult> {
+function runDocsGate(root: string, extraArgs: string[] = []): Promise<RunResult> {
   return new Promise((resolve, reject) => {
     execFile(
       process.execPath,
-      [scriptPath, '--root', root],
+      [scriptPath, '--root', root, ...extraArgs],
       { cwd: repoRoot, windowsHide: true },
       (error, stdout, stderr) => {
         const output = `${String(stdout)}\n${String(stderr)}`.trim();
@@ -71,6 +81,17 @@ function runDocsGate(root: string): Promise<RunResult> {
       },
     );
   });
+}
+
+/**
+ * 按 frontmatter 生成 docs/README.md。--write-index 会顺带跑检查，所以这里只把用法错误
+ * （退出码 2）当失败——负例样本本来就可能在别处踩红，退出码 1 是预期内的。
+ */
+async function writeIndex(root: string): Promise<void> {
+  const result = await runDocsGate(root, ['--write-index']);
+  if (result.code === 2) {
+    throw new Error(`生成 docs/README.md 时用法错误：\n${result.output}`);
+  }
 }
 
 describe('pnpm docs:check 的负例自测', () => {
@@ -88,10 +109,15 @@ describe('pnpm docs:check 的负例自测', () => {
     await rm(base, { recursive: true, force: true });
   });
 
+  /**
+   * 造一个样本，并按 frontmatter 生成 docs/README.md（规则 4 的基准），
+   * 这样后面的负例只需要破坏一处，不会因为索引缺失而顺带踩红别的规则。
+   */
   async function fixture(files: Record<string, string> = {}): Promise<string> {
     const dir = await mkdtemp(path.join(base, 'fixture-'));
     dirs.push(dir);
     await writeFixture(dir, files);
+    await writeIndex(dir);
     return dir;
   }
 
@@ -99,6 +125,9 @@ describe('pnpm docs:check 的负例自测', () => {
     const result = await runDocsGate(await fixture());
     expect(result.code, result.output).toBe(0);
     expect(result.output).toContain('规则 1');
+    expect(result.output).toContain('规则 3');
+    expect(result.output).toContain('规则 4');
+    expect(result.output).toContain('规则 6');
     expect(result.output).toContain('规则 8');
   });
 
@@ -123,6 +152,141 @@ describe('pnpm docs:check 的负例自测', () => {
     expect(result.code, result.output).toBe(1);
     expect(result.output).toContain('规则 2');
     expect(result.output).toContain('docs/MISSING.md');
+  });
+
+  it('frontmatter sources 里有不存在的仓内路径时规则 3 必须失败', async () => {
+    const result = await runDocsGate(
+      await fixture({
+        'docs/specs/sources.md': [
+          '---',
+          'title: 来源负例',
+          'summary: 有一条 source 不存在',
+          'status: living',
+          'sources:',
+          '  - docs/ROADMAP.md',
+          '  - docs/GONE.md',
+          '---',
+          '',
+          '# 来源负例',
+          '',
+        ].join('\n'),
+      }),
+    );
+    expect(result.code, result.output).toBe(1);
+    expect(result.output).toMatch(
+      /✗ 规则 3｜docs\/specs\/sources\.md 的 frontmatter sources 里写了 docs\/GONE\.md，但仓库里没有这个文件。/u,
+    );
+  });
+
+  it('sources 都真实存在、仓外只读资料跳过时规则 3 必须通过', async () => {
+    const result = await runDocsGate(
+      await fixture({
+        'docs/specs/sources.md': [
+          '---',
+          'title: 来源正例',
+          'summary: 仓内路径存在，仓外绝对路径跳过',
+          'status: living',
+          'sources:',
+          '  - docs/ROADMAP.md',
+          '  - E:\\project\\code\\lnsylight-planning\\docs\\product\\PRD.md',
+          '---',
+          '',
+          '# 来源正例',
+          '',
+        ].join('\n'),
+      }),
+    );
+    expect(result.code, result.output).toBe(0);
+    expect(result.output).toContain('规则 3');
+  });
+
+  it('docs/README.md 被手改后规则 4 必须失败', async () => {
+    const dir = await fixture();
+    const indexFile = path.join(dir, 'docs', 'README.md');
+    const original = await readFile(indexFile, 'utf8');
+    const tampered = original.replace('- [路线图](ROADMAP.md)', '- [路线图（手改）](ROADMAP.md)');
+    expect(tampered, '样本里没有找到可篡改的索引行').not.toBe(original);
+    await writeFile(indexFile, tampered);
+    const result = await runDocsGate(dir);
+    expect(result.code, result.output).toBe(1);
+    expect(result.output).toMatch(
+      /✗ 规则 4｜docs\/README\.md 与 frontmatter 生成结果不一致：第 \d+ 行应为「[^」]*」，实际是「[^」]*」。/u,
+    );
+    expect(result.output).toContain('--write-index');
+  });
+
+  it('缺 docs/README.md 时规则 4 必须失败', async () => {
+    const dir = await fixture();
+    await rm(path.join(dir, 'docs', 'README.md'));
+    const result = await runDocsGate(dir);
+    expect(result.code, result.output).toBe(1);
+    expect(result.output).toMatch(
+      /✗ 规则 4｜docs\/README\.md 不存在；它是 \d+ 篇文档的唯一导航入口/u,
+    );
+  });
+
+  it('ADR 编号跳号时规则 6 必须失败', async () => {
+    const result = await runDocsGate(
+      await fixture({
+        'docs/adr/0001-first.md': '# 第一篇\n',
+        'docs/adr/0003-third.md': '# 第三篇\n',
+      }),
+    );
+    expect(result.code, result.output).toBe(1);
+    expect(result.output).toMatch(/✗ 规则 6｜docs\/adr\/ 的 ADR 编号不连续：缺 0002/u);
+  });
+
+  it('ADR 编号重复时规则 6 必须失败', async () => {
+    const result = await runDocsGate(
+      await fixture({
+        'docs/adr/0001-first.md': '# 第一篇\n',
+        'docs/adr/0001-second.md': '# 撞号的第二篇\n',
+      }),
+    );
+    expect(result.code, result.output).toBe(1);
+    expect(result.output).toMatch(/✗ 规则 6｜docs\/adr\/ 里的 [^｜]*编号重复（都是 0001）。/u);
+  });
+
+  it('规格编号跳号时规则 6 必须失败', async () => {
+    const result = await runDocsGate(
+      await fixture({
+        'docs/specs/README.md': [
+          '# 规格索引',
+          '',
+          '| 编号 | 文件 | 内容 |',
+          '| --- | --- | --- |',
+          '| G-01 | [甲](g-01.md) | 甲 |',
+          '| G-03 | [丙](g-03.md) | 丙 |',
+          '',
+        ].join('\n'),
+        'docs/specs/g-01.md': '# 甲\n',
+        'docs/specs/g-03.md': '# 丙\n',
+      }),
+    );
+    expect(result.code, result.output).toBe(1);
+    expect(result.output).toMatch(/✗ 规则 6｜docs\/specs\/README\.md 的规格编号不连续：缺 G-02/u);
+  });
+
+  it('规格编号重复时规则 6 必须失败', async () => {
+    const result = await runDocsGate(
+      await fixture({
+        'docs/specs/README.md': [
+          '# 规格索引',
+          '',
+          '| 编号 | 文件 | 内容 |',
+          '| --- | --- | --- |',
+          '| G-01 | [甲](g-01.md) | 甲 |',
+          '| G-01 | [乙](g-02.md) | 乙 |',
+          '',
+        ].join('\n'),
+        'docs/specs/g-01.md': '# 甲\n',
+        'docs/specs/g-02.md': '# 乙\n',
+      }),
+    );
+    expect(result.code, result.output).toBe(1);
+    expect(result.output).toMatch(
+      /✗ 规则 6｜docs\/specs\/README\.md 里的规格编号 G-01 出现了 2 次。/u,
+    );
   });
 
   it('docs/ 下出现白名单外的子目录时规则 5 必须失败', async () => {
