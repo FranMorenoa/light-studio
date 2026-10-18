@@ -907,6 +907,14 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **收口（同日补记）**：`feat/stage-0-baseline` 以**快速前进**并入 `main`（保留六个 `merge:` 提交，D-042 同日补「本地多树汇流保留合并节点」例外），六个工作树目录随即删除。并行流程本身写成 `docs/dev/parallel-worktrees.md`；`AGENTS.md` 新增 §8，把「一轮结束必须把边界阻断与待拍板项写进本分支文档并提交」定为硬规则——这条直接来自本轮 29 条越界项全靠文档才收得住的教训，写进文件是为了下一个会话不必重新发明。
 - **收口（同日再补记）**：`ADR-0010` 把「地址保留字」从「四个未裁定项之一」变成一条硬决定（D-059：唯一来源是 `core-schema/src/address-reserved.ts`，12 词、不可自定义），核实过程顺带发现原清单根本不在契约点名的地方、而是写在 `checks` 里且是另一组系统目录词；`ADR-0011` 则推翻 `ADR-0009` §3.8 的半句（D-060：`tsc` 与 `vitest` 也读源码），因为阶段 1 没有 `dist`，P1 回填跨包引用会当场 `TS2307`。两条都是「先把地基修平再动下一批」的成本，比让 P1 的智能体在墙前猜便宜。
 
+### Round 17（2026-10-18，阶段 1 第二批 P1「收口」，单工作树）
+
+- **任务**：按 `docs/ROADMAP.md` §4.3.2 的 P1 收口——把跨包共享形状与常量收进 `core-schema`，让 `pnpm check` 的六条判据同时成立。**这一段必须单树**，因为它改的是六个包的 `import` 面（并行树在这里只会把冲突推迟到合并）。
+- **产出（6 个提交，`feat/a-core-schema-consolidation`）**：`121e97a` 接 `@psb/source` 解析；`a8dbf63` 把 46 条 code 表与保留字收进 `core-schema`；`88db16f` 四个包的 `Diagnostic`、五处 `DiagnosticTarget`、`LockInfo` 收敛到 `core-schema`（各包加 `workspace:*` 依赖）；`3e1c913` 删掉保留字覆盖口子（D-059）；`5317cef` 真实 Git 用例迁夹具层（D-055）；`c33622a` 工作树手记。
+- **主会话补的四件事**（都不在该树写范围内）：① A-01 裁定后改 `packages/.dependency-cruiser.js` 的 `conditionNames`（`@psb/source` 必须排第一，否则门禁先命中不存在的 `dist`，4 条误报）；② `ADR-0012`（D-061）把冻结正文与已拍决定对齐八处，包括 `Result` 移出 G1、`checkAddressFormat` 改 `boolean`、`LockInfo` 改 re-export、`Conclusion` 两处不再重述字段；③ 按 `checks.md` §5 补上 `Conclusion` 类型；④ 三份包内过时待拍板记录标成已裁定。
+- **结果**：`pnpm check` 37 个测试文件 482 个测试全绿（含 `deps:check` 的 63 模块 138 依赖 0 违规）、`pnpm docs:check` 八条全绿；六条完成判据逐条 grep 通过（跨包引用 10 处、形状定义只剩 `core-schema`、保留字覆盖口 0 命中）。以**快速前进**并入 `main`，工作树与分支删除。
+- **教训**：① 手记里的 A-01 是「冻结的门禁配置不认新解析条件」，这类阻断只有真跑一遍才会发现——所以「每块跑 `pnpm check`」的规矩救的正是这一步；② 同一份形状写两遍（`Result` 进 G1、`Conclusion` 的字段在 `packages.md` 与 `ARCHITECTURE.md` 各写一份）会持续生产新的不一致，`ADR-0012` 的办法是「只留权威定义，别处只许指针」；③ 工作树把「不猜契约」执行到位：A-02～A-08 全部停在手记里等人裁，没有一处自作主张改冻结文档。
+
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。
 
