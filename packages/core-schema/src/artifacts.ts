@@ -126,12 +126,12 @@ export const AssetArtifactSchema = z.object({
   sha256: zSha256,
   width: z.number().int().positive(),
   height: z.number().int().positive(),
-  files: z
-    .array(AssetArtifactFileSchema)
-    .refine(
-      (files) => files.every((file, index) => index === 0 || (files[index - 1]?.w ?? 0) < file.w),
-      'files 必须按 w 升序',
-    ),
+  files: z.array(AssetArtifactFileSchema).refine(
+    // §7 规定每档固定生成 webp + avif 两格式：同一 w 必然有两个文件，「升序」只能按
+    // 非严格（≤）校验；严格 < 会把契约自己要求的同宽双格式判成非法（D-094 接线实测）。
+    (files) => files.every((file, index) => index === 0 || (files[index - 1]?.w ?? 0) <= file.w),
+    'files 必须按 w 升序（同 w 允许多格式）',
+  ),
   usedBy: z.array(zId),
 });
 export type AssetArtifact = z.infer<typeof AssetArtifactSchema>;

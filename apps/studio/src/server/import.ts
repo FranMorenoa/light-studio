@@ -19,12 +19,13 @@ import { extname, join, relative, resolve, sep } from 'node:path';
 import type { Dirent } from 'node:fs';
 
 import { AssetSchema, WorkSchema, type Asset } from '@psb/core-schema';
-import { readImageMeta, sha256File } from '@psb/media';
+import { planVariants, readImageMeta, renderVariants, sha256File } from '@psb/media';
 import type { ImageMeta } from '@psb/media';
 import {
   assetsIndexFilePath,
   canonicalJson,
   originalsDirPath,
+  publicDirPath,
   worksDirPath,
   writeFrontMatter,
   writeTextAtomic,
@@ -280,6 +281,13 @@ async function applyInsideLock(
     if (!copyOutcome.ok) {
       return copyOutcome;
     }
+    // S5 / D-094（assetFiles 接线）：原图落地后立刻生成派生图，落到 assets/public/<sha>/<w>.webp|avif。
+    // 构建侧 `loadAssetFiles` 只扫这个目录，于是 manifest 的 `assets[].files` 才有值；
+    // 派生目录可重建（project-layout.md §5），失败按 env 报，已复制的原件留着不脏。
+    const variantsOutcome = await writePublicVariants(root, absPath, sha256, meta);
+    if (!variantsOutcome.ok) {
+      return variantsOutcome;
+    }
     const asset: Asset = {
       id: deps.newId(),
       sha256,
@@ -382,6 +390,24 @@ async function statOrSkip(
       skipped.push({ path: absPath, reason: 'missing' });
       return { ok: true, value: null };
     }
+    return ioFailure(error);
+  }
+}
+
+/** 派生图写入：`assets/public/<sha256>/<w>.webp|avif`（可重建目录，media 负责编码）。 */
+async function writePublicVariants(
+  root: string,
+  absPath: string,
+  sha256: string,
+  meta: ImageMeta,
+): Promise<{ readonly ok: true } | StudioFailure> {
+  try {
+    await renderVariants(
+      { absPath, sha256, outDir: join(publicDirPath(root), sha256), naming: 'public' },
+      planVariants(meta),
+    );
+    return { ok: true };
+  } catch (error) {
     return ioFailure(error);
   }
 }

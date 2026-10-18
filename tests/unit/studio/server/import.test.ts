@@ -10,7 +10,6 @@
 
 import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { deflateSync } from 'node:zlib';
 
 import { AssetSchema, WorkSchema } from '../../../../packages/core-schema/src/index.js';
 import { readFrontMatter } from '../../../../packages/project-io/src/index.js';
@@ -21,6 +20,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   api,
   freshDir,
+  makePng,
   startServerOnTypical,
   stopServer,
   TYPICAL_FIXTURE,
@@ -187,6 +187,9 @@ async function readAssets(): Promise<unknown[]> {
 describe('POST /api/import/apply', () => {
   it('快乐路径：复制原件、追加 assets.json、每张建单图作品，计数同步 +N', async () => {
     const files = [join(photosDir, 'fresh-a.png'), join(photosDir, 'fresh-b.png')];
+    // 与 files 一一对应的源宽。低于最小固定档 480 的原图，planVariants 只出一档 = 原宽
+    // （packages/media/src/variants.ts：cap = min(原宽, 2560)，固定档没有更小的）。
+    const sourceWidths = [8, 12];
     const response = await api(server, 'POST', '/api/import/apply', {
       body: { directory: photosDir, files, createWorks: true },
     });
@@ -204,6 +207,15 @@ describe('POST /api/import/apply', () => {
       const original = await readFile(join(root, entry.originalPath));
       const source = await readFile(files[index] as string);
       expect(original.equals(source)).toBe(true);
+      // S5 接线（D-094）：导入时派生图真的落盘——assets/public/<sha256>/<w>.webp 与 .avif
+      // 各一份（packages/media/src/formats.ts 的 publicVariantFileName：<w>.<ext>）。
+      const publicDir = join(root, 'assets', 'public', entry.sha256);
+      for (const format of ['webp', 'avif'] as const) {
+        const variant = join(publicDir, `${sourceWidths[index]}.${format}`);
+        const info = await stat(variant);
+        expect(info.isFile(), `派生图应存在：${variant}`).toBe(true);
+        expect(info.size, `派生图非空：${variant}`).toBeGreaterThan(0);
+      }
     }
 
     // assets.json：数量 +2，整份通过 AssetSchema
@@ -345,50 +357,3 @@ describe('POST /api/import/apply', () => {
     }
   });
 });
-
-// —— 手写的最小 PNG（8 位灰度）：zlib + CRC32，不引第三方 ——
-
-const CRC_TABLE = (() => {
-  const table = new Int32Array(256);
-  for (let n = 0; n < 256; n += 1) {
-    let c = n;
-    for (let k = 0; k < 8; k += 1) {
-      c = (c & 1) !== 0 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-    }
-    table[n] = c;
-  }
-  return table;
-})();
-
-function crc32(bytes: Buffer): number {
-  let c = 0xffffffff;
-  for (const byte of bytes) {
-    const entry = CRC_TABLE[(c ^ byte) & 0xff] ?? 0;
-    c = entry ^ (c >>> 8);
-  }
-  return (c ^ 0xffffffff) >>> 0;
-}
-
-function pngChunk(type: string, data: Buffer): Buffer {
-  const out = Buffer.alloc(12 + data.length);
-  out.writeUInt32BE(data.length, 0);
-  out.write(type, 4, 'ascii');
-  data.copy(out, 8);
-  out.writeUInt32BE(crc32(Buffer.concat([Buffer.from(type, 'ascii'), data])), 8 + data.length);
-  return out;
-}
-
-function makePng(width: number, height: number, fill: number): Buffer {
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(width, 0);
-  ihdr.writeUInt32BE(height, 4);
-  ihdr[8] = 8; // bit depth
-  ihdr[9] = 0; // color type：灰度
-  const raw = Buffer.alloc((width + 1) * height, fill); // 每行一个 filter=0 字节
-  return Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    pngChunk('IHDR', ihdr),
-    pngChunk('IDAT', deflateSync(raw)),
-    pngChunk('IEND', Buffer.alloc(0)),
-  ]);
-}

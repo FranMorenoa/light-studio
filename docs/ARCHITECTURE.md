@@ -170,6 +170,8 @@
 | D-117 | **坏内容文件不让项目总览整体失败，本轮不修**：单个作品 frontmatter 不合法时 state 仍 `internal`（编辑页可打开修正）；改读层与诊断出口单列后续片 | **已定 2026-10-18（ADR-0022）** | 容错要动 `project-io` 读层与诊断出口，塞进汇流会把两棵树的收口拖成半成品 | 中 |
 | D-118 | **`.avif` 暂不支持**：导入白名单以 `Asset.mime` 枚举为准，`.avif` 不进；视频只记 `kind: 'video'`，封面/时长留后续片 | **已定 2026-10-18（ADR-0022）** | 数据模型没有 avif 就不能假装支持；先加枚举会把迁移一起拖进来 | 低 |
 | D-119 | **新增界面文案先只用 zh**：导入/编辑页不新造第二套文案机制，locale 切换暂不覆盖；i18n 轮统一抽表补双语，规则诊断仍只发 code | **已定 2026-10-18（ADR-0022）** | 两棵树按提示词各写中文，硬抽双语会让本轮收口变文案工程；`§6` 的 code 查表不受影响 | 低 |
+| D-126 | **派生图在导入时生成、落 `assets/public/<sha256>/`，不写进 `assets.json`**：`apply` 复制原件后当场渲染派生图，构建侧 `loadAssetFiles` 读盘装配 `assets[].files`（D-094 的读盘口径落地），`AssetSchema` 零改动 | **已定 2026-10-19（ADR-0025）** | 目录可重建（`project-layout.md` §5），派生失败不脏输入侧；旁路元数据只会多一处会过期的真相 | 低 |
+| D-128 | **S5 接线依赖 D-099 的同一路径口径**：清单 `files[].path` 仍是产物路径 `assets/<sha12>-<w>.<format>`、与 HTML 引用同源；项目内路径只在 `loadAssetFiles` ↔ `copyAssets` 之间出现，`copyAssets` 按 assetId+宽度+格式回查源 | **已定 2026-10-19（ADR-0025）** | 两个目录的映射只在 `artifactPathOf` 一处发生；曾按「清单暴露项目内路径」出断言，与冻结契约冲突后修断言、不改产品口径 | 低 |
 
 ## 3. 硬约束
 
@@ -1040,6 +1042,13 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **汇流与契约对齐**：`main` 依次 `--no-ff` 并入 A（`d875684`）与 B（`1e18cd5`），唯一冲突在 `StudioApp` 同时接 `onImported` 与 `onWorkSaved`（取并集）；B 按提示词示例用了 `{ content, body, path }` 与 `invalid-state`，汇流时按冻结契约改成 `{ id, frontmatter, body }` 与 `precondition` / `not-found`（`ADR-0022` / D-113），类型、mock、界面与测试同步。另补启动预检：`serve.mjs` 用 `INIT_CWD` 解析 `--project`，`startStudio` 先 `isProjectRoot`，缺 `project.json` 退出 2（D-116）。
 - **门禁**：`.tsx` 测试纳入 vitest 与两份 tsconfig（D-114）；`apps/studio` 增 `@psb/media` 依赖（D-115）；`pnpm check` 84 文件 / 950 通过 + 1 跳过，`pnpm docs:check` 8 条规则全绿；两棵工作树与分支删除。
 - **教训**：① 提示词里的「示例形状」会被当成契约复刻——以后提示词只引用路由表与字段表，不写示例载荷；② 两棵树同时改 `StudioApp` 这类共享壳文件必然冲突，共享面归属要在脚手架提交里先写死，树只接 props；③ `pnpm --filter` 会把 cwd 换成包目录，任何「相对路径参数」都要用 `INIT_CWD` 解析并在启动前校验目标——错位置留下的会话文件比启动失败更难查。
+
+### Round 26（2026-10-18/19，阶段 2 Wave 3 夜间推进：S5 `assetFiles` 接线）
+
+- **任务**：按 `docs/dev/overnight-brief.md` 夜间串行推进 Wave 3。S1 e2e 冒烟、S2 预览收口、S3 坏文件容错、S4 界面双语文案四片各自交付并记 `ADR-0023`（D-120～D-122）/ `ADR-0024`（D-123～D-125）；S5 接上阶段 1 转来的 `assetFiles` 欠账（D-094），设计落 `ADR-0025`（D-126～D-128）。
+- **S5 的三处实质修正**：① `core-schema` 的 `AssetArtifactSchema.files` 升序校验由严格 `<` 改非严格 `<=`——`build-output.md` §7 要求每档固定 webp+avif 双格式，同 `w` 双文件是契约常态，严格升序会把契约自己要求的形状判非法（实测任何导入素材的构建都 `internal`）；② `skill-cli` 的 `copyAssets` 源回查键带 format——原来只按宽度，同宽 webp/avif 在 Map 里后写覆盖先写，dist 的 avif 产物装进 webp 字节（独立评审发现，stash 对照实证：撤修复即红）；③ 端到端断言按 D-099 产物路径口径修正，并把「产物可取」升级为响应体 sha256 与清单 `files[].sha256` 比对（预览路由 content-type 按扩展名取值，测不出字节错拷）。
+- **门禁**：`pnpm exec vitest run tests/unit/studio/server` 9 文件 68 用例全绿；`pnpm test` 88 文件 966 通过 + 1 跳过；`pnpm typecheck` 与触达文件 eslint / prettier 均绿；完整 `pnpm check` 与 e2e 留汇流验收。全部改动在分支 `feat/w3-overnight`，未并入 `main`。
+- **教训**：① 冻结契约的排序约束要对照正文读——「按 `w` 升序」在「每档双格式」的语境下只能是非严格读法，实现先写、测试后锁，就把误读固化成了两层；② 端到端断言只查「能取到」不查「字节对」时，搬运类 bug（错拷、串档）全部漏网，凡有内容指纹可比对的地方就直接比指纹；③ 「导入即发布」（自动给导入作品分配地址）是产品语义变化，本轮按待拍板处理、未替产品决定。
 
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。
