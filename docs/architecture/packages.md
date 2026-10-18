@@ -253,18 +253,23 @@ export function createGitService(root: string, opts: { queue?: GitQueue }): GitS
 **一句话**：模板声明格式的唯一 zod 源 + 加载与加载时校验（14 条）+ 预设解析 + 换版式兼容判定。
 **拥有**：`template.json` schema；10 个插槽的封闭集；`template-contract.md` §11 的 14 条校验（**与 CHK-10 共用同一实现**）；T-Q02 的用户目录覆盖解析；T-Q05 的三条切换前检查；T-Q10 的 digest 文件白名单；CSS 静态扫描（颜色字面量、`!important`、裸 px、断点）。
 **不拥有**：模板的视觉内容（那是 `templates/` 数据）；把模块塞进插槽（`site-runtime`）；模块字段本身（`data-model.md` §6.3）；发布阻塞判定（`validation`）。
-**依赖**：内部 `core-schema`（`PageKind`、`Diagnostic`）、`ui-tokens`（令牌名全集与断点常量）。第三方 `postcss`（只 parse、不装插件）——正则扫 CSS 会在 `@media` 嵌套与注释上误判，误判在用户侧表现为「模板莫名其妙不可用」。
+**依赖**：内部 `core-schema`（`PageKind`、`Diagnostic`）、`ui-tokens`（令牌名全集与断点常量）。第三方 `postcss`（只 parse、不装插件）——正则扫 CSS 会在 `@media` 嵌套与注释上误判，误判在用户侧表现为「模板莫名其妙不可用」；`zod@4.6.7`——公开面导出 `TemplateManifestSchema: z.ZodType`，类型签名里就带着 `z`（D-065，与 `core-schema` 同一精确版本，不新增第三方库）。
 
 ```ts
 export const TemplateManifestSchema: z.ZodType<TemplateManifest>;
 export const SLOT_NAMES: readonly SlotName[];   // 10 个：site.header / site.nav / page.hero / page.body / page.aside / page.footer / detail.meta / detail.gallery / list.item / list.empty
 export interface TemplateBundle { dir: string; manifest: TemplateManifest; styles: { path: string; text: string }[]; assets: string[]; rendererScript?: string; }
 export function loadTemplate(dir: string, ctx: { renderContractVersion: number }): Promise<Result<TemplateBundle>>;  // §11 顺序短路
-export function resolveTemplate(input: { preset: string; userTemplatesDir: string; renderContractVersion: number }): Promise<Result<{ bundle: TemplateBundle; overridesBuiltin: boolean }>>;
+export function resolveTemplate(input: { preset: string; userTemplatesDir: string; renderContractVersion: number; builtinTemplatesDir?: string }): Promise<Result<{ bundle: TemplateBundle; overridesBuiltin: boolean }>>;  // §3.3；根由 app 装配传入（D-064）
 export function collectPresetFiles(bundle: TemplateBundle): { path: string; bytes: Uint8Array }[];  // T-Q10 白名单，交给 compose 算 digest
 export function checkSwapCompatibility(current: TemplateBundle, next: TemplateBundle, used: { kinds: PageKind[]; moduleTypes: ModuleType[] }): Result<void>;
 export function scanStyles(bundle: TemplateBundle): Result<StyleFindings>;   // TC-01 / TC-03 / TC-08 / §7.2
 ```
+
+**两处装配约定**（D-064 / D-066，P2 收口时补齐）：
+
+- **内置预设根从哪来**：预设数据在 `apps/site-runtime/templates/`（`template-contract.md` §3.2），根目录由 `apps/site-runtime` 装配时作为 `builtinTemplatesDir` 传入；包内不硬编码 app 目录布局，不传即只查用户目录（`overridesBuiltin` 只在内置目录确实存在时才可能为 `true`）。
+- **warning 从哪里取**：`template-contract.md` §11 的 warning 级发现（第 8、11～13 条）**不走 `Result`**——`loadTemplate` 失败时把它们与 error 一起放进 `diagnostics`，成功时不返回；成功路径要拿 warning 就调 `scanStyles(bundle)`。`Result` 维持 D-051 的两态，不加第三态。
 
 ### 5.6 `checks`
 
@@ -475,7 +480,7 @@ export function missingKeys(locale: Locale): readonly string[];   // 开发态�
 
 | 编号 | 事项 | 已定结论 | 依据 |
 | --- | --- | --- | --- |
-| P-Q01 | `site-runtime` 在 §7 是 `apps/` 宿主、`templates` 在 D-024 是「数据不是包」，本文按 `packages/*` 写 | 已定：确认作为 `packages/*`，收窄形态按原文——`packages/site-runtime` 只收渲染内核（纯函数、不落盘），`apps/site-runtime` 只剩 Next 路由与静态导出驱动；`packages/templates` 收「加载器 + 内置 5 套预设数据」，用户自定义模板永远不装 npm 包 | 站长拍板（原三选一：改切法／`templates` 改名 `template-loader` 或并入 `compose`／`site-runtime` 退回 `apps/`，均不采用） |
+| P-Q01 | `site-runtime` 在 §7 是 `apps/` 宿主、`templates` 在 D-024 是「数据不是包」，本文按 `packages/*` 写 | 已定：确认作为 `packages/*`，收窄形态按原文——`packages/site-runtime` 只收渲染内核（纯函数、不落盘），`apps/site-runtime` 只剩 Next 路由与静态导出驱动；`packages/templates` 收加载器与预设清单逻辑，用户自定义模板永远不装 npm 包。**2026-10-18 追补（D-064）**：五套预设的**数据**在 `apps/site-runtime/templates/`（以 `template-contract.md` §3.2 为准），根目录由 app 装配时注入 `resolveTemplate`，包内不硬编码 | 站长拍板（原三选一：改切法／`templates` 改名 `template-loader` 或并入 `compose`／`site-runtime` 退回 `apps/`，均不采用） |
 | P-Q02 | `packages/i18n` 原不在包清单内，但六份冻结规格引用它 5 处 | 已定：ADR-0004——恢复 `packages/i18n` 为第 13 个包（§1 一行、§3 一条边、§5.13、§8.2 第 2 位）；D-014 的包计数由 12 改 13，其余三条（平铺、不加壳包、超 15 包或出现第二个消费方才分组）不变 | `docs/adr/0004-restore-i18n-package.md` |
 | P-Q03 | `checks.md` §14 要求 12 条规则在 `packages/checks` 里一条一函数，而 §7 只列 `validation` | 已定：`checks` = 判定器（无 I/O，一条规则一个纯函数），`validation` = 引擎（装配、分级、结论、过期）；退出码映射归 `skill-cli`（§5.7 / §5.12） | 站长拍板（单包合并的备选不采用） |
 | P-Q04 | `sha256File` 归属会逼 `media` 先于 `project-io` 实现，与 `ROADMAP.md` §4.3 相反 | 已定：`sha256File` 归 `media`（唯一实现）；实现顺序维持 `core-schema → project-io → media`，`project-io` 不依赖哈希；F9 禁止 `project-io` import `media`，需要摘要时由调用方传入已算好的 `sha256`。**不动 `ROADMAP.md`** | 站长拍板 |

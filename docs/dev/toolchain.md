@@ -91,7 +91,7 @@ sources:
 
 | 包 | 锁定版本 | 用在哪 | 为什么不用内置能力 |
 | --- | --- | --- | --- |
-| `zod` | 4.6.7 | `core-schema`：schema 与推断类型的唯一源 | Node 无 schema 校验；手写校验会让 TS 类型与磁盘格式各说各话 |
+| `zod` | 4.6.7 | `core-schema`：契约实体 schema 与推断类型的唯一源；`templates`：`TemplateManifestSchema: z.ZodType` 出现在公开面（ADR-0015 / D-065） | Node 无 schema 校验；手写校验会让 TS 类型与磁盘格式各说各话 |
 | `yaml` | 2.9.1 | `project-io`：frontmatter 与 `project.json` 的解析/序列化 | 手写 YAML 子集迟早遇到引号、多行折叠、锚点；这是唯一允许的解析器 |
 | `sharp` | 0.35.5 | `media`：缩放、转码、取尺寸 | Node 无图像解码；纯 JS 解码器慢 10 倍以上且在 HEIC 上不可靠 |
 | `execa` | 10.1.1 | `git-service`：调用系统 `git` | `child_process` 手拼参数在 Windows 上会被空格与引号坑（路径里带中文与空格是常态） |

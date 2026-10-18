@@ -114,6 +114,9 @@
 | D-061 | **冻结正文对齐已拍的 D**：八处逐条订正——G1 去掉 `Result`、§5.1 删 `Result` 行/`DIAGNOSTIC_CODES` 改 `DiagnosticCodeSpec[]`/`checkAddressFormat` 返回 `boolean`/补 `LockInfo`、§5.2 `LockInfo` 改 re-export、`testing.md` §3.3 补夹具层目录、`checks.md` §4 CHK-01 举例改路由词、`Conclusion` 两处不再重述字段 | **已定 2026-10-18（ADR-0012）** | P1 落地后冻结正文与实现/已拍决定有八处不一致，其中 3 处是旧的「五形状都归 L0」在扩散（`Result`、`Conclusion` 字段各写一遍）；订正正文而不是让代码迁就旧签名，才能保住 D-051 / D-052 / D-055 / D-059 的结论 | 低 |
 | D-062 | **`postcss@8.5.30` 进内核运行时依赖白名单**，只允许 `templates` 用它做 CSS 静态扫描（parse、不装插件）；其它包要用第三方解析器必须另开 ADR | **已定 2026-10-18（ADR-0013）** | `packages.md` §5.5 已经把 postcss 写成 templates 的依赖，而 `toolchain.md` §4.2 的白名单没有它——两条冻结契约对不上，templates 树第一步就会停在「不加白名单外依赖」；正则扫 CSS 又被 §5.5 明确否掉 | 低 |
 | D-063 | **冻结 G-12 性能预算**：导入 50 张 ≤90s、单图派生 ≤2s、内存峰值 ≤1GB、预览首屏 ≤1.5s；超上限 110% 阻塞、105%–110% 记 warning；预算不在 `pnpm check` 里测，基线机与实测值只进 `docs/records/` | **已定 2026-10-18（ADR-0014，站长直接拍板四个数字）** | `template-contract.md` §11-12 已经在引用「性能预算」而那份文件不存在（被引用的空指针）；且「B-01 只含缩略图档、B-02 才是完整派生」这条切分不写清，90s 与 2s×50 会自相矛盾 | 低 |
+| D-064 | **内置预设的根与归属**：预设数据在 `apps/site-runtime/templates/`（`template-contract.md` §3.2 已定），`resolveTemplate` 公开面加**可选** `builtinTemplatesDir?: string`，由 `apps/site-runtime` 装配时传入；包内不硬编码 app 目录布局，不传即只查用户目录 | **已定 2026-10-18（ADR-0015）** | `packages.md` §5.5 的签名只有 `userTemplatesDir`，照它实现，「用户无同名目录时回退内置」这条 §3.3 的路径没有输入；从 `@psb/site-runtime` 拿常量违反 L3↛L7，读环境变量/`cwd` 违反 G5 且库不该知道 app 布局 | 低 |
+| D-065 | **`templates` 可直接依赖 `zod@4.6.7`**（与 `core-schema` 同一精确版本）；`toolchain.md` §4.2 的 zod owner 改为「`core-schema`、`templates`」，`packages.md` §5.5 依赖行补上 | **已定 2026-10-18（ADR-0015）** | §5.5 要求公开面导出 `TemplateManifestSchema: z.ZodType<...>`，不依赖 zod 写不出；从 `core-schema` 转出 `z` 会把 L0 公开面绑到第三方版本，改宽冻结签名偏离更大 | 低 |
+| D-066 | **warning 不走 `Result`**：`loadTemplate` 成功时不返回 warning、失败时把已收集的 warning 随 `diagnostics` 一并给出；成功路径的复算入口是 `scanStyles(bundle)`；`Result` 维持 D-051 的两态 | **已定 2026-10-18（ADR-0015）** | §11 第 8、11～13 条是 warning 级，而 `Result` 成功侧没有字段能装；给失败侧加 `warnings` 是 D-051 级改动（两份同形别名 + §5.1 签名），远超 P2 边界 | 低 |
 
 ## 3. 硬约束
 
@@ -924,6 +927,14 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **四个预算与一条关键切分**：导入 50 张 ≤90s（只含原图复制 + sha256 + 元数据 + 480 档缩略图）、单图派生 ≤2s（完整 ≤4 档）、内存峰值 ≤1GB、预览首屏 ≤1.5s。**B-01 与 B-02 不叠加**——不把「导入」与「完整派生」混成一个端到端数字，否则 `50 × 2s = 100s` 会与 90s 直接打架。超上限 110% 阻塞发布（110% 是因为同机三次测量噪声约 ±8%），且**不许靠调大预算达标**。
 - **测量口径进契约、实测值进记录**：基准机 4 核 / 8GB / SSD / Windows 11；`performance.now()` 三次取中位数；内存取 RSS 采样 + Electron `app.getAppMetrics()` 合计；预算不在 `pnpm check` 里跑（CI 机器差异会让阈值变成假红灯），落地形态是本机脚本 + `docs/records/`，脚本排到 P3 渲染链之后。
 - **教训**：① 一个「被引用的空权威」能藏很久——模板契约引用了性能预算，而预算文件不存在，直到清点 §14 才发现；写契约时凡出现「见某预算/某表」，都要顺手确认那个文件真的存在。② `docs/specs/README.md` §6 的手工决策表从 ADR-0007 起就停了，而自动生成的 `docs/README.md` 只给标题不给「影响面」——手工表不会有人替你更新，改 ADR 时要一起改。③ 预算给两个数字时先问「它们是不是同一个工作量」，这次 B-01/B-02 的切分就是被这个问题逼出来的。
+
+### Round 19（2026-10-18，阶段 1 第二批 P2「`templates` 契约级实现」，单工作树）
+
+- **任务**：`packages/templates`（L3）从空壳做到契约级实现——`TemplateManifestSchema` + 10 个插槽封闭集、`loadTemplate` 的 §11 十四条顺序校验、`scanStyles`（`postcss@8.5.30`）、`checkSwapCompatibility`、`resolveTemplate`、`collectPresetFiles`，外加 `apps/site-runtime/templates/` 下两套真实预设数据。单树：链头，`compose` 在等它的 `TemplateBundle`，没有第二棵树可并。
+- **产出（6 个提交，`feat/c-templates`）**：`c1683c6` schema、插槽封闭集与诊断构造；`545030e` §11 十四条顺序短路加载 + postcss 静态扫描；`7a3f975` 换版检查、预设 digest 清单、`resolveTemplate` 与公开面；`38c9859` `editorial-black` / `full-frame` 两套预设数据；`9467377` 8 个测试文件 97 条用例（§11 逐条正反例 + 两套预设的真实目录用例）；`1da91a2` 工作树手记。`packages/templates/src` 11 个文件、总计 28 个文件 +3257/−5，未碰任何冻结文档与根配置。
+- **主会话裁定的四条**（手记 A-01～A-04）：A-01 补 `packages.md` §5.5 的可选 `builtinTemplatesDir` 并订正 P-Q01 对预设数据位置的表述（D-064；手记以为契约没写内置根，其实 `template-contract.md` §3.2 写明在 `apps/site-runtime/templates/`，真正的缺口是「根怎么进函数」）；A-02 允许 `templates` 直接依赖同版本 zod（D-065，改 `toolchain.md` §4.2 的 owner 与 §5.5 依赖行）；A-03 warning 级发现不走 `Result`，成功路径用 `scanStyles` 复算（D-066，§5.5 补「两处装配约定」）；A-04（schema 用 `z.partialRecord` 让第 6 条在校验层报出）只记录、不改契约。
+- **结果**：先 `git merge main` 把 Round 18 的文档并进来，再补 `ADR-0015`（D-064～D-066）与四份文档同步；`pnpm check` 45 个测试文件 579 个测试全绿（`deps:check` 73 模块 182 依赖 0 违规）、`pnpm docs:check` 八条全绿。以快速前进并入 `main`，工作树与分支删除。
+- **教训**：① 工作树「不猜契约」执行到位——三条待拍板全部停在手记里；但手记的自我诊断也会错（A-01 说「契约没写内置根」，实际 §3.2 写了），**主会话核实时要回到契约原文，而不是相信手记的问题描述**。② 冻结正文里的「旧表述」（P-Q01 的「收内置 5 套预设数据」）不会自己跟着后来的契约走，每轮收口要顺手 grep 一遍相关关键词。③ 一条 `Result` 装不下 warning 这件小事，暴露的是「失败容器」与「发现容器」的分工——在两态失败模型下，warning 必须是可查询的独立入口，而不是塞进返回值。
 
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。

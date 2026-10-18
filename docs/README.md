@@ -47,6 +47,7 @@ status: living
 - [ADR-0012 第二批：把冻结正文对齐已经拍板的 D-051 / D-052 / D-055 / D-059](adr/0012-frozen-body-sync-p1.md) —— P1 回填跨包形状时撞到六处「冻结正文与已拍决定或实现不一致」；逐处订正正文而不是让代码将就——Result 不进 core-schema、checkAddressFormat 返回 boolean、LockInfo 归 core-schema、DIAGNOSTIC_CODES 是 spec 行、夹具层目录入表、保留字举例改为路由词
 - [ADR-0013 模板 CSS 静态扫描需要 postcss：补进内核依赖白名单](adr/0013-postcss-in-whitelist.md) —— packages.md §5.5 把 postcss 写进 templates 的依赖，但 toolchain.md §4.2 的运行时白名单只有 zod / yaml / sharp / execa；templates 树第一步就会撞上「不加白名单外依赖」。本轮把 postcss@8.5.30 补进白名单（仅 templates 可用、只 parse 不装插件）
 - [ADR-0014 冻结 G-12 性能预算](adr/0014-performance-budget-freeze.md) —— G-12 是准备清单里唯一没写的契约，而 template-contract §11 第 12 条已经引用「性能预算」——一个被引用的空指针。本 ADR 冻结 docs/specs/performance.md：四个可测上限（导入 50 张 ≤90s、单图派生 ≤2s、内存峰值 ≤1GB、预览首屏 ≤1.5s）+ 测量口径 + 110% 判定阈值
+- [ADR-0015 P2 `templates` 收口：内置预设归属、zod 依赖与 warning 通道](adr/0015-templates-contract-closure.md) —— P2 工作树交上来三处契约没说清/两处正文不一致。本 ADR 一次裁定：内置预设根与归属（D-064）、`templates` 直接依赖 zod@4.6.7（D-065）、warning 级发现不走 `Result` 而走 `scanStyles`（D-066）
 
 ## 开发与发布（dev/）
 
@@ -66,6 +67,7 @@ status: living
 
 - [阶段 0 门禁补完：文档门禁 3/4/6 与 F5/F8](records/2026-10-17-gates-infra.md) —— 2026-10-17 把阶段 0 留下的八条门禁补满：文档门禁实现 frontmatter sources、README 地图生成与编号连续性；包边界门禁补 F5 分层矩阵与 F8 型别造假检测；两条门禁各带能在 CI 里证明会失败的负例；文末登记三处待拍板（只登记、未执行）
 - [2026-10-18 A 树工作手记（阶段 1 第二批 P1「收口」）](records/2026-10-18-A-工作树手记.md)
+- [2026-10-18 C 树工作手记（阶段 1 第二批 P2「`templates` 契约级实现」）](records/2026-10-18-C-工作树手记.md)
 - [i18n / ui-tokens 数据层落地与六项待拍板](records/2026-10-18-i18n-ui-tokens-待拍板.md) —— 工作树 B 把 @psb/i18n 文案骨架与 @psb/ui-tokens 令牌包写完后，pnpm check 只剩依赖门禁对包内相对导入的误伤；本记录留事实、证据与六件等拍板的事，未改任何冻结件
 - [阶段 0 仓骨架落地](records/2026-10-18-stage-0.md) —— 2026-10-18 建的基座：15 个工作区空壳、根配置、两条门禁与其负例自测、单个 ci.yml、changesets；含与冻结件的四处偏差与验收输出
 - [2026-10-18 并行工作树：合流规则与「一轮结束写手记」定成硬规则](records/2026-10-18-worktree-handoff-rule.md) —— 六工作树合入 main 的当天，把「并行树怎么拆、边界在哪、一轮结束必须写什么、主会话怎么汇流」写成 docs/dev/parallel-worktrees.md，并在 AGENTS.md 增 §8 定为硬规则；同时把 D-042 的「不用合并节点」补上本地多树汇流例外
