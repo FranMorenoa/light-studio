@@ -170,3 +170,49 @@ export type PreviewProbe =
   | Readonly<{ state: 'ready' }>
   | Readonly<{ state: 'missing' }>
   | Readonly<{ state: 'unreachable' }>;
+
+/** POST /api/import/scan 的候选行（studio-http.md §3 的 ImportCandidate 镜像）。 */
+export interface ImportCandidateView {
+  readonly path: string;
+  readonly fileName: string;
+  readonly bytes: number;
+  readonly mime: string;
+  readonly width: number;
+  readonly height: number;
+  readonly sha256: string;
+  /** 与已有素材同指纹时的 Asset id；无重复为 null（服务端按 assets.json 判）。 */
+  readonly duplicateOf: string | null;
+}
+
+/** POST /api/import/scan 的成功载荷。`total` 是扩展名命中的文件数（含列不出的）。 */
+export interface ImportScanPayload {
+  readonly directory: string;
+  readonly candidates: readonly ImportCandidateView[];
+  readonly total: number;
+}
+
+/** POST /api/import/apply 的请求（`files` 用 scan 回传的候选 `path` 原样带回）。 */
+export interface ImportApplyRequest {
+  readonly directory: string;
+  readonly files: readonly string[];
+  readonly createWorks: boolean;
+}
+
+export interface ImportedAssetView {
+  readonly assetId: string;
+  readonly sha256: string;
+  readonly originalPath: string;
+  /** `createWorks: false` 时为 null（studio-http.md §3）。 */
+  readonly workId: string | null;
+}
+
+export type ImportSkipReason = 'unsupported' | 'missing' | 'duplicate';
+
+/** POST /api/import/apply 的成功载荷。 */
+export interface ImportApplyPayload {
+  readonly imported: readonly ImportedAssetView[];
+  readonly skipped: readonly {
+    readonly path: string;
+    readonly reason: ImportSkipReason;
+  }[];
+}

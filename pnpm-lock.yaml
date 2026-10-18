@@ -219,6 +219,9 @@ importers:
       '@psb/core-schema':
         specifier: workspace:*
         version: link:../../packages/core-schema
+      '@psb/media':
+        specifier: workspace:*
+        version: link:../../packages/media
       '@psb/project-io':
         specifier: workspace:*
         version: link:../../packages/project-io

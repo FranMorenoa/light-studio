@@ -138,6 +138,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
           main={
             <MainArea
               route={route}
+              client={client}
               snapshot={snapshot}
               saveProject={saveProject}
               previewLocale={previewLocale}
@@ -187,6 +188,7 @@ function NavList(props: { route: RouteId }): ReactElement {
 
 function MainArea(props: {
   route: RouteId;
+  client: StudioClient;
   snapshot: SnapshotState;
   saveProject: (patch: Readonly<Record<string, unknown>>) => Promise<SaveOutcome>;
   previewLocale: string;
@@ -226,6 +228,14 @@ function MainArea(props: {
         <>
           {banner}
           <WorksPage works={data.works ?? []} total={data.counts.works} />
+        </>
+      );
+    case 'import':
+      // 契约桩：导入页在 features/import 落地前先占住路由位（本提交只通类型）。
+      return (
+        <>
+          {banner}
+          <p style={pageStyle}>{messages.import.heading}</p>
         </>
       );
     case 'pages':
