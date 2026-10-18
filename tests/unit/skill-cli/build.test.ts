@@ -1,0 +1,272 @@
+/**
+ * `psb build`（skill-commands.md §5.3）的端到端测试。
+ *
+ * 这一组用例同时是 P4 的验收证据：`tests/fixtures/minimal` 走完
+ * composeSite → renderPage → finalizeManifest → 落盘 → git 提交。
+ *
+ * ## 为什么成功路径都带 `--allow-partial`
+ *
+ * 夹具 `tests/fixtures/minimal/project.json` 把首页地址写成 `index`，而
+ * `index` 在 `RESERVED_ADDRESSES`（`packages/core-schema/src/address-reserved.ts:17`，
+ * ADR-0010 §2 的 12 个路由词）里——CHK-01 因此必发 `address.reserved_word`，
+ * 不带 `--allow-partial` 的 build 按 §5.3 一个字节都不写。这是夹具与 CHK-01 的跨包冲突，
+ * 不在本工作树的写范围（见手记 E-05），所以这里用契约给的 `--allow-partial` 跑通全链路，
+ * 另有一条用例专门锁住「没有 `--allow-partial` 就退出 1 且不写 dist」。
+ *
+ * 所有产物都落在 `tests/.tmp/skill-cli/**`，每个用例一个干净项目根。
+ */
+
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { gitInit, gitLog, gitStatus, runGit } from '../../../packages/git-service/src/index.js';
+import { main } from '../../../packages/skill-cli/src/main.js';
+import { writeTextAtomic } from '../../../packages/project-io/src/index.js';
+
+import { copyMinimalFixture, freshDir, makeDeps, removeDir } from './helpers.js';
+
+const created: string[] = [];
+
+afterEach(async () => {
+  while (created.length > 0) {
+    const dir = created.pop();
+    if (dir !== undefined) await removeDir(dir);
+  }
+});
+
+interface Envelope {
+  readonly ok: boolean;
+  readonly exitCode: number;
+  readonly command: string;
+  readonly errorKind?: string;
+  readonly diagnostics?: readonly { readonly code: string; readonly severity: string }[];
+  readonly precondition?: { readonly reason: string; readonly path?: string };
+  readonly value?: Record<string, unknown>;
+}
+
+/** 造一个「已 init 过」的项目：夹具 + `git init`（build 要提交输入侧，必须有仓库）。 */
+async function project(name: string): Promise<string> {
+  const dir = await copyMinimalFixture(name);
+  created.push(dir);
+  const init = await gitInit(dir);
+  expect(init.ok).toBe(true);
+  return dir;
+}
+
+async function run(
+  argv: readonly string[],
+  cwd: string,
+): Promise<{ code: number; json: Envelope; out: string }> {
+  const { deps, out } = makeDeps(cwd);
+  const code = await main([...argv], deps);
+  const stdout = out.join('');
+  // §3.2 第 1 条：stdout 只有一个 JSON 对象，LF 结尾。
+  expect(stdout.endsWith('\n')).toBe(true);
+  const lines = stdout.trimEnd().split('\n');
+  expect(lines).toHaveLength(1);
+  return { code, json: JSON.parse(lines[0] ?? '{}') as Envelope, out: stdout };
+}
+
+function manifestOf(dir: string, locale: string): Record<string, unknown> {
+  const file = join(dir, 'dist', locale, 'site-manifest.json');
+  return JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
+}
+
+/** §6：build 是「内容幂等、字节不幂等」——去掉 `buildId`/`builtAt` 后必须相等。 */
+function withoutVolatile(manifest: Record<string, unknown>): Record<string, unknown> {
+  const { buildId: _buildId, builtAt: _builtAt, ...rest } = manifest;
+  return rest;
+}
+
+async function subjects(dir: string, limit = 10): Promise<string[]> {
+  const log = await gitLog(dir, { limit });
+  expect(log.ok).toBe(true);
+  return log.ok ? log.value.map((entry) => entry.summary) : [];
+}
+
+describe('§5.3 build 全链路（compose → render → manifest → 落盘 → 提交）', () => {
+  it('minimal 夹具产出 dist/<locale>/ 与 site-manifest.json，并按 §7 提交输入侧', async () => {
+    const dir = await project('build-ok');
+    const result = await run(['build', '--root', dir, '--allow-partial'], dir);
+
+    expect(result.code).toBe(0);
+    expect(result.json.ok).toBe(true);
+    expect(result.json.exitCode).toBe(0);
+    expect(result.json.command).toBe('build');
+    expect(result.json.value?.['locales']).toEqual(['zh-CN']);
+    expect(result.json.value?.['preview']).toBe(false);
+
+    // 首页地址 `index` → 产物根下的 index.html；作品详情页在它自己的地址目录下。
+    expect(existsSync(join(dir, 'dist', 'zh-CN', 'index.html'))).toBe(true);
+    expect(existsSync(join(dir, 'dist', 'zh-CN', 'morning', 'index.html'))).toBe(true);
+    expect(existsSync(join(dir, 'dist', 'zh-CN', 'site-manifest.json'))).toBe(true);
+    expect(existsSync(join(dir, 'dist', 'build-index.json'))).toBe(true);
+
+    const manifest = manifestOf(dir, 'zh-CN');
+    expect(manifest['locale']).toBe('zh-CN');
+    expect(manifest['schemaVersion']).toBe(1);
+    expect(manifest['sourceLocale']).toBe('zh-CN');
+    expect(Array.isArray(manifest['pages'])).toBe(true);
+    expect((manifest['pages'] as unknown[]).length).toBe(2);
+    // build-output.md §3：`builtAt` 只作展示，必须存在但不是指纹输入。
+    expect(typeof manifest['builtAt']).toBe('string');
+    expect(typeof manifest['buildId']).toBe('string');
+
+    // §7：提交 message 是 `psb <command>: <summary>` + 每行 `- key: value`。
+    const commitSubjects = await subjects(dir);
+    expect(commitSubjects.some((subject) => subject.startsWith('psb build: '))).toBe(true);
+
+    // process 模式的锁在正常退出时释放（§4.4 只有这一种情况自动释放）。
+    expect(existsSync(join(dir, '.lock'))).toBe(false);
+    // staging 必须清干净（§2）：父目录可以留着（下一次构建还要用），但里面不能有残留。
+    const staging = join(dir, 'dist', '.staging');
+    expect(existsSync(staging) ? readdirSync(staging) : []).toEqual([]);
+  });
+
+  it('有 error 诊断且没有 --allow-partial → 退出 1，一个字节都不写 dist', async () => {
+    const dir = await project('build-blocked');
+
+    const result = await run(['build', '--root', dir], dir);
+
+    expect(result.code).toBe(1);
+    expect(result.json.ok).toBe(false);
+    expect(result.json.errorKind).toBe('diagnostics');
+    // 夹具首页地址 `index` 撞 CHK-01 的保留字（手记 E-05）。
+    expect(result.json.diagnostics?.map((entry) => entry.code)).toContain('address.reserved_word');
+    expect(existsSync(join(dir, 'dist'))).toBe(false);
+  });
+
+  it('第二次 build 是内容幂等的：去掉 buildId/builtAt 后 manifest 相等', async () => {
+    const dir = await project('build-twice');
+    expect((await run(['build', '--root', dir, '--allow-partial'], dir)).code).toBe(0);
+    const before = withoutVolatile(manifestOf(dir, 'zh-CN'));
+
+    expect((await run(['build', '--root', dir, '--allow-partial'], dir)).code).toBe(0);
+    const after = withoutVolatile(manifestOf(dir, 'zh-CN'));
+
+    expect(after).toEqual(before);
+    // 但 buildId 每次都是新的（build-output.md §3 的展示字段）。
+    expect(typeof manifestOf(dir, 'zh-CN')['buildId']).toBe('string');
+  });
+
+  it('--no-commit 不产生提交', async () => {
+    const dir = await project('build-no-commit');
+    const result = await run(['build', '--root', dir, '--no-commit', '--allow-partial'], dir);
+
+    expect(result.code).toBe(0);
+    expect(result.json.value?.['committed']).toBe(false);
+    expect(result.json.value?.['commit']).toBeUndefined();
+    expect(await subjects(dir)).toEqual([]);
+  });
+});
+
+describe('§5.3 build --preview 的物理分离', () => {
+  it('--preview 只写 dist/.preview/<locale>/，不碰正式目录', async () => {
+    const dir = await project('build-preview');
+    const result = await run(['build', '--root', dir, '--preview', '--allow-partial'], dir);
+
+    expect(result.code).toBe(0);
+    expect(result.json.value?.['preview']).toBe(true);
+    expect(existsSync(join(dir, 'dist', '.preview', 'zh-CN', 'index.html'))).toBe(true);
+    expect(existsSync(join(dir, 'dist', '.preview', 'zh-CN', 'site-manifest.json'))).toBe(true);
+    // C4：预览与正式产物物理分离，起一次 preview 不能顺手做出正式站。
+    expect(existsSync(join(dir, 'dist', 'zh-CN'))).toBe(false);
+  });
+});
+
+describe('§4.2 / §4.6 build 是写命令：先取锁，拿不到就 3', () => {
+  it('已有他人 process 锁 → 退出 3，且一个字节都不写 dist', async () => {
+    const dir = await project('build-locked');
+    await writeTextAtomic(
+      join(dir, '.lock'),
+      JSON.stringify({
+        pid: 999_001,
+        host: 'other-host',
+        startedAt: '2026-10-18T00:00:00.000Z',
+        appVersion: '0.0.0-test',
+        mode: 'process',
+      }),
+    );
+
+    const result = await run(['build', '--root', dir, '--allow-partial'], dir);
+
+    expect(result.code).toBe(3);
+    expect(result.json.ok).toBe(false);
+    expect(result.json.errorKind).toBe('locked');
+    expect(existsSync(join(dir, 'dist'))).toBe(false);
+    // §4.4：不许自动解锁；锁内容原样留着，供人读持有者与时间。
+    expect(existsSync(join(dir, '.lock'))).toBe(true);
+  });
+
+  it('本会话的 session 锁视为自己的：build 可以继续，且结束后不解锁', async () => {
+    const dir = await project('build-session-own');
+    const begun = await run(['session', 'begin', '--root', dir], dir);
+    expect(begun.code).toBe(0);
+    // §4.3 / §5.5：`begin` 自己发一把新 sessionId，后续写命令必须带它。
+    const sessionId = begun.json.value?.['sessionId'];
+    expect(typeof sessionId).toBe('string');
+
+    const result = await run(
+      ['build', '--root', dir, '--session', String(sessionId), '--allow-partial'],
+      dir,
+    );
+
+    expect(result.code).toBe(0);
+    expect(existsSync(join(dir, 'dist', 'zh-CN', 'index.html'))).toBe(true);
+    // session 模式不因命令结束就解锁（§4.4）。
+    expect(existsSync(join(dir, '.lock'))).toBe(true);
+  });
+});
+
+describe('§5.3 build 的前置与参数', () => {
+  it('--locale 未在 site.locales 里声明 → 退出 1 并带 project.locale_not_declared', async () => {
+    const dir = await project('build-bad-locale');
+    const result = await run(['build', '--root', dir, '--locale', 'en'], dir);
+
+    // §5.3 的参数行点名这个诊断 code，所以它走 diagnostics（§3.3「退出码由结论决定」），
+    // 不是 §3.4 的 usage 载荷——那里没有 code 字段。
+    expect(result.code).toBe(1);
+    expect(result.json.ok).toBe(false);
+    expect(result.json.errorKind).toBe('diagnostics');
+    expect(result.json.diagnostics?.map((entry) => entry.code)).toContain(
+      'project.locale_not_declared',
+    );
+    expect(existsSync(join(dir, 'dist'))).toBe(false);
+  });
+
+  it('--root 指到一个没有 project.json 的目录 → 2 / not-a-project', async () => {
+    const dir = await freshDir('build-not-a-project');
+    created.push(dir);
+
+    const result = await run(['build', '--root', dir], dir);
+
+    expect(result.code).toBe(2);
+    expect(result.json.ok).toBe(false);
+    expect(result.json.errorKind).toBe('precondition');
+    expect(result.json.precondition?.['reason']).toBe('not-a-project');
+  });
+});
+
+describe('§6 build 的 git 副作用是幂等的', () => {
+  it('dist/ 不进 Git：重复 build 之后没有暂存项，dist 也不在索引里', async () => {
+    const dir = await project('build-git-clean');
+    expect((await run(['build', '--root', dir, '--allow-partial'], dir)).code).toBe(0);
+    const firstSubjects = await subjects(dir);
+    expect((await run(['build', '--root', dir, '--allow-partial'], dir)).code).toBe(0);
+
+    const status = await gitStatus(dir);
+    expect(status.ok).toBe(true);
+    // 第二次 build 输入侧没变，不该再产生提交（§6「重复 build 不产生新提交」）。
+    expect(await subjects(dir)).toEqual(firstSubjects);
+    if (status.ok) {
+      expect(status.value.staged).toEqual([]);
+    }
+    // §6 / build-output.md §2：`dist/` 不进 Git。夹具没有 `.gitignore`（`init` 才写），
+    // 所以 dist 会作为未跟踪文件存在——判定口径是「索引里没有 dist 下的任何路径」。
+    const tracked = await runGit(dir, ['ls-files', '--', 'dist']);
+    expect(tracked.exitCode).toBe(0);
+    expect(tracked.stdout.trim()).toBe('');
+  });
+});
