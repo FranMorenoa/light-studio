@@ -38,5 +38,10 @@ D-094 把「构建时把 `assetFiles` 传给 manifest 的 `AssetArtifact.files`�
 - `packages/core-schema/src/artifacts.ts`：`AssetArtifactSchema.files` 升序校验改非严格（`<=`），「按 `w` 升序」按 `build-output.md` §3.2 + §7 的同宽双格式读法实现；冻结正文未动。
 - `packages/skill-cli/src/commands/build.ts`：`copyAssets` 源回查键带 format（D-128 的实现侧修正）。
 - 测试：`tests/unit/studio/server/import.test.ts`（派生图落盘断言）、`build.test.ts`（导入 → 发布作品 → 构建 → 清单按 assetId 断言 2 档 + 产物字节 sha256 与清单一致）、`helpers.ts`（`makePng` / `apiBytes` 脚手架）、`tests/unit/core-schema/artifacts.test.ts`（同宽双格式合法、乱序仍拒）。错拷回归用 stash 对照实证：撤 `copyAssets` 修复即红（`assets/…-8.avif` 响应体 sha256 与清单不符），恢复即绿。
-- 门禁数字（2026-10-19 本分支实跑）：`pnpm exec vitest run tests/unit/studio/server` 9 文件 68 用例全绿；`pnpm test` 88 文件 966 通过 + 1 跳过；`pnpm typecheck` 与触达文件 eslint / prettier 均绿。完整 `pnpm check` 与 e2e 未在本轮跑，留汇流验收。
+- 门禁数字（2026-10-19 本分支实跑）：`pnpm exec vitest run tests/unit/studio/server` 9 文件 68 用例全绿；`pnpm test` 88 文件 966 通过 + 1 跳过；`pnpm typecheck` 与触达文件 eslint / prettier 均绿。
+
+## 4. 汇流验收（2026-10-19 晨，主会话复核）
+
+- 在 `feat/w3-overnight` 终态实跑：`pnpm check` → 89 文件 975 通过 + 1 跳过；`pnpm test:e2e` → 1 passed (7.1s)；`pnpm docs:check` → 8 条规则全绿。
+- 复核期间首次 `pnpm check` 出现过一次未复现的失败（07:52），随后连续 5 次全量运行全绿，未定位到具体用例；按「不得把偶发当已决」记在这里，若再出现按失败用例名追。
 - 待拍板（不阻塞本 ADR）：导入的单图作品不自动分配地址，故不进引用闭包、不出现在 manifest——「导入即发布」是否要做由主会话裁。

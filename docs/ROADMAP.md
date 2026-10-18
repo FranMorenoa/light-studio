@@ -173,7 +173,7 @@ sources:
 | Skill / agent 接入 | G-06 + G-02 | ✅ 已冻结 |
 | Studio 界面 | G-07 + G-09 + G-05 | ✅ 已冻结 |
 
-**结论**：阶段 0 与阶段 1 的全部内核（层号顺序：`core-schema` → `i18n` → `media` → `project-io` → `git-service` → `checks` → `validation` → `templates` → `compose` → `site-runtime` → `skill-cli`）到 P4 为止全部走通，`init` / `check` / `build` 三条命令能在 `minimal` 夹具上跑出可打开的静态站；不需要新的准备物——十一项契约已冻结，G-12 性能预算也已在 Round 18 冻结（`ADR-0014`）。阶段 1 的收尾物（`typical` / `broken` 夹具、G-12 测量脚本与首条基线）已在 Round 23 清零（`ADR-0020` / D-100）；阶段 2 第一波已在 Round 24 汇入 `main`（`ADR-0021`），S4 的预览链路也已实测（D-111）；下一片是 Wave 2 的素材导入与作品编辑，唯一带过去的遗留是 `assetFiles` 接线（D-094，随导入链路一起做）。
+**结论**：阶段 0 与阶段 1 的全部内核（层号顺序：`core-schema` → `i18n` → `media` → `project-io` → `git-service` → `checks` → `validation` → `templates` → `compose` → `site-runtime` → `skill-cli`）到 P4 为止全部走通，`init` / `check` / `build` 三条命令能在 `minimal` 夹具上跑出可打开的静态站；不需要新的准备物——十一项契约已冻结，G-12 性能预算也已在 Round 18 冻结（`ADR-0014`）。阶段 1 的收尾物（`typical` / `broken` 夹具、G-12 测量脚本与首条基线）已在 Round 23 清零（`ADR-0020` / D-100）；阶段 2 第一波已在 Round 24 汇入 `main`（`ADR-0021`），S4 的预览链路也已实测（D-111）；Wave 2 的素材导入与作品编辑已在 Round 25 汇入 `main`（`ADR-0022`），`assetFiles` 接线（D-094）已在 Wave 3 的 S5 落地（`ADR-0025` / D-126～D-128）；Wave 3 的五片（e2e 冒烟、预览收口、坏文件容错、i18n 双语、派生图接线）加 S6 只读时间线已在 `feat/w3-overnight` 完成，待汇流验收后下一片是发布链路与 Electron 壳的取舍。
 
 ## 6. 怎么改（保护已冻结的东西）
 

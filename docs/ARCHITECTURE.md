@@ -144,7 +144,7 @@
 | D-091 | **产物级事实由读盘层注入**（`artifactMissing` → CHK-12 `build.stale`），规则仍不读盘；**一条命令一把锁**，落盘前只做只读复查 | **已定 2026-10-18（ADR-0019）** | 规则自己 `stat dist` 会破 `checks.md` §8 第 6 条；命令内二次取锁会把「可重入」变成竞态 | 中 |
 | D-092 | **`force-unlock` 原文回显口径**：信封 `value.contents` 是唯一副本，同一份原文原样写进 stderr；`--reason` 只进 stderr 人读行 | **已定 2026-10-18（ADR-0019）** | §4.3 要求「stdout 与 stderr 都回显」与 §3.2「stdout 恒为一个 JSON」必须合并成一条可执行口径 | 低 |
 | D-093 | **Markdown frontmatter 归 `project-io`，用 `yaml@2.9.1`**：新增 `readFrontMatter` / `readFrontMatterBody` / `writeFrontMatter`，`skill-cli` 与夹具都调它，`tests/fixtures/minimal` 改 YAML | **已定 2026-10-18（ADR-0019）** | `project-layout.md` §4 写的是 YAML，树只认 JSON 等于让用户手写的内容读不进来；手写 YAML 子集被 `toolchain.md` §4.2 否掉 | 中 |
-| D-094 | **`assetFiles` 阶段 1 未接**：构建与检查里 `AssetArtifact.files` 为空，`asset_missing`（CHK-06）不触发；随 `media` 接入在阶段 2 补 | **已定 2026-10-18（ADR-0019）** | 不造假字节绕过；把缺口写进 ADR 比让「永远通过」的检查静默通过更危险 | 中 |
+| D-094 | **`assetFiles` 阶段 1 未接**：构建与检查里 `AssetArtifact.files` 为空，`asset_missing`（CHK-06）不触发；随 `media` 接入在阶段 2 补（**已落地 2026-10-19：导入时生成派生图、构建读盘装配，见 D-126 / ADR-0025**） | **已定 2026-10-18（ADR-0019）；已落地（ADR-0025）** | 不造假字节绕过；把缺口写进 ADR 比让「永远通过」的检查静默通过更危险 | 中 |
 | D-095 | **`--locale` 未声明走诊断（退出码 1）**，不是用法错误（2） | **已定 2026-10-18（ADR-0019）** | 语言代码合法、只是项目没声明，属项目状态问题；与 `project.locale_not_declared` 的归属一致 | 低 |
 | D-096 | **`bin` 与 `check-skill-commands.mjs` 排阶段 2**：阶段 1 不构建 `dist`（`@psb/source` 直连 `src`），`bin` 暂不可执行 | **已定 2026-10-18（ADR-0019）** | 阶段 1 的验收是 `pnpm check`，不是 npm 包可安装性；提前做会把打包口径压进内核 | 低 |
 | D-097 | **`build-index.json` 字段取最小集**：`{ schemaVersion, buildId, builtAt, formal, preview }`，每语言记 `buildId/dir/pages/warnings/manifestDigest/builtAt` | **已定 2026-10-18（ADR-0019）** | 契约只钉用途没钉字段；它是缓存不是真相，真相在 `site-manifest.json` | 低 |
@@ -170,7 +170,14 @@
 | D-117 | **坏内容文件不让项目总览整体失败，本轮不修**：单个作品 frontmatter 不合法时 state 仍 `internal`（编辑页可打开修正）；改读层与诊断出口单列后续片 | **已定 2026-10-18（ADR-0022）** | 容错要动 `project-io` 读层与诊断出口，塞进汇流会把两棵树的收口拖成半成品 | 中 |
 | D-118 | **`.avif` 暂不支持**：导入白名单以 `Asset.mime` 枚举为准，`.avif` 不进；视频只记 `kind: 'video'`，封面/时长留后续片 | **已定 2026-10-18（ADR-0022）** | 数据模型没有 avif 就不能假装支持；先加枚举会把迁移一起拖进来 | 低 |
 | D-119 | **新增界面文案先只用 zh**：导入/编辑页不新造第二套文案机制，locale 切换暂不覆盖；i18n 轮统一抽表补双语，规则诊断仍只发 code | **已定 2026-10-18（ADR-0022）** | 两棵树按提示词各写中文，硬抽双语会让本轮收口变文案工程；`§6` 的 code 查表不受影响 | 低 |
+| D-120 | **容错读盘单独一条通道**：`skill-cli` 新增 `loadLayersTolerant`（坏条目跳过并记 `SchemaIssue`，不返回失败），`loadLayers` 成为严格薄包装；`check` / `build` / CLI 全走严格版 | **已定 2026-10-18（ADR-0023）** | 容错是界面读路径的策略，塞进 `loadLayers` 会让 `check` 静默漏检 | 中 |
+| D-121 | **`/api/state` 新增 `problems: { path, expected }[]`**：坏文件不进 `works` / `pages` 列表、不计入 `counts`；`POST /api/open` 载荷不变 | **已定 2026-10-18（ADR-0023）** | 列表条数与计数必须对齐（`studio-http.md` §3）；`expected` 是提示短句，不构成第二份诊断文案 | 中 |
+| D-122 | **坏文件仍可由 `GET /api/content/work/:id` 打开修补**：字段级坏可开、界面标题回退空串；YAML 级不可解析仍按 `schema` 拒 | **已定 2026-10-18（ADR-0023）** | 内容路由本就不按 `WorkSchema` 校验；能修才算「坏了不丢」 | 低 |
+| D-123 | **界面文案一份目录、两张同构表，语言在挂载前定一次**：`messages.ts` 出 `zhCNMessages` / `enMessages`，`messages` 是按当前语言的 Proxy；`?lang=en` 或 `site.locales` 在 `bootstrap` 定值 | **已定 2026-10-18（ADR-0024）** | 组件不感知语言，避免每个组件各读一次环境；Proxy 让漏键立即暴露 | 低 |
+| D-124 | **缺键回退 zh-CN，dev 下告警；两表键集由单测咬住** | **已定 2026-10-18（ADR-0024）** | 键集漂移是双语表最常见的腐化方式，靠类型与单测一起挡 | 低 |
+| D-125 | **作品编辑页保留自己的双表；`errorKindLabels` 跟随当前语言** | **已定 2026-10-18（ADR-0024）** | 编辑页文案面独立、体量大，硬并进全局表会让一处改动牵动全站 | 低 |
 | D-126 | **派生图在导入时生成、落 `assets/public/<sha256>/`，不写进 `assets.json`**：`apply` 复制原件后当场渲染派生图，构建侧 `loadAssetFiles` 读盘装配 `assets[].files`（D-094 的读盘口径落地），`AssetSchema` 零改动 | **已定 2026-10-19（ADR-0025）** | 目录可重建（`project-layout.md` §5），派生失败不脏输入侧；旁路元数据只会多一处会过期的真相 | 低 |
+| D-127 | **派生失败按 `env/io-error` 上报，HTTP 层回 200 + `errorKind: env`；已落地原件保留**：`renderVariants` 抛错整批失败，`assets.json` 只在全部成功后整份重写；半成派生文件留在可重建的 `assets/public/` | **已定 2026-10-19（ADR-0025）** | 业务失败统一 200（`studio-http.md` §3）；内容寻址原件重名幂等，不回滚也不脏 | 中 |
 | D-128 | **S5 接线依赖 D-099 的同一路径口径**：清单 `files[].path` 仍是产物路径 `assets/<sha12>-<w>.<format>`、与 HTML 引用同源；项目内路径只在 `loadAssetFiles` ↔ `copyAssets` 之间出现，`copyAssets` 按 assetId+宽度+格式回查源 | **已定 2026-10-19（ADR-0025）** | 两个目录的映射只在 `artifactPathOf` 一处发生；曾按「清单暴露项目内路径」出断言，与冻结契约冲突后修断言、不改产品口径 | 低 |
 
 ## 3. 硬约束
