@@ -1,0 +1,588 @@
+/**
+ * 项目状态服务：open / state / save / check / build 的进程内编排。
+ *
+ * 边界（ARCHITECTURE.md §11.1）：这一层**不实现业务规则**——读路径走 `project-io`，
+ * 检查走 `skill-cli` 的 `runCheck`（内部是 `checks` 的规则 + `validation` 的结论装配），
+ * 构建复用 `skill-cli` 的 `runBuild`（同一个进程内函数，不经 HTTP）。本文件只决定
+ * 「调谁、按什么顺序、结果怎么变成 studio-http.md 的载荷」，任何一条规则都不在这里写。
+ *
+ * 保存走 `.lock`（一次命令一把锁，ADR-0019 / D-091）：`withWriteLock` 就是 CLI 同款的
+ * §4.2 判定顺序，锁被他人持有 / 版本过新原样变成信封里的 `locked` / `version`。
+ */
+
+import { readFile } from 'node:fs/promises';
+import { join, relative, resolve, sep } from 'node:path';
+
+import {
+  CollectionSchema,
+  PageSchema,
+  ProjectSchema,
+  WorkSchema,
+  type Diagnostic,
+  type DiagnosticCategory,
+} from '@psb/core-schema';
+import {
+  ID_PATTERN,
+  PROJECT_FILE_NAME,
+  canonicalJson,
+  collectionsFilePath,
+  isProjectRoot,
+  pagesDirPath,
+  readFrontMatter,
+  readFrontMatterBody,
+  readLockInfo,
+  readProject,
+  worksDirPath,
+  writeFrontMatter,
+  writeProject,
+  writeTextAtomic,
+} from '@psb/project-io';
+import {
+  PSB_VERSION,
+  loadLayers,
+  runBuild,
+  runCheck,
+  systemDeps,
+  toLockSnapshot,
+  withWriteLock,
+  type CommandContext,
+  type EnvelopeConclusionSummary,
+  type Failure,
+  type KernelDeps,
+} from '@psb/skill-cli';
+import { fromZodIssues, type ZodIssueLike } from '@psb/validation';
+
+import type { TaskRunner } from './tasks.js';
+import type { StudioFailure } from './types.js';
+
+/** `state` / `open` 的实体计数（studio-http.md §3）。 */
+export interface ProjectCounts {
+  readonly pages: number;
+  readonly works: number;
+  readonly collections: number;
+  readonly assets: number;
+}
+
+export type SaveKind = 'page' | 'work' | 'collection' | 'project';
+
+export interface SaveInput {
+  readonly kind: SaveKind;
+  readonly id: string;
+  readonly patch: Record<string, unknown>;
+}
+
+export interface SaveValue {
+  readonly savedAt: string;
+  readonly revision: number;
+}
+
+/** `/api/check` 的成功载荷（studio-http.md §3：`{ report, conclusions }`，形状同 CLI 信封的 `value`）。 */
+export interface CheckValue {
+  readonly report: {
+    readonly level: readonly string[];
+    readonly only: readonly string[];
+    readonly diagnostics: readonly Diagnostic[];
+    readonly counts: Readonly<Record<'error' | 'warning' | 'info', number>>;
+    readonly readOnly: boolean;
+    readonly readonly: boolean;
+    readonly writable: boolean;
+    readonly artifactPresent: boolean;
+  };
+  readonly conclusions: readonly EnvelopeConclusionSummary[];
+}
+
+/** `runBuild` 成功值里服务层要用的字段（commands/build.ts 的返回形状）。 */
+interface BuildValueLike {
+  readonly buildId: string;
+  readonly locales: readonly string[];
+  readonly artifacts: readonly { readonly dir: string }[];
+}
+
+export type ServiceResult<T> = { readonly ok: true; readonly value: T } | StudioFailure;
+
+/** 失败半边的统一出口：CLI 的 `Failure` 加上信封的 `ok: false`。 */
+function failureOf(failure: Failure): StudioFailure {
+  return { ...failure, ok: false };
+}
+
+/** `diagnostics` 失败可以携带已算好的 `value`（check 的报告）；其余分支没有这个字段。 */
+function failureValue(failure: Failure | undefined): unknown {
+  if (failure === undefined || failure.errorKind !== 'diagnostics') {
+    return undefined;
+  }
+  return failure.value;
+}
+
+function preconditionFailure(
+  reason: 'not-a-project' | 'invalid-state',
+  path?: string,
+): StudioFailure {
+  return failureOf({
+    errorKind: 'precondition',
+    precondition: path === undefined ? { reason } : { reason, path },
+  });
+}
+
+function usageFailureOf(arg: string, expected: string, received: string): StudioFailure {
+  return failureOf({ errorKind: 'usage', usage: { arg, expected, received } });
+}
+
+/**
+ * zod 失败 → 信封的 `schema` 载荷。
+ *
+ * 走 `validation` 的 `fromZodIssues` 拼 path/expected/received，再补信封要求的
+ * `sourceFile`；zod 没给的字段用 `skill-cli` 同款占位（不是句子，是「不符合契约」的
+ * 机器描述），文案翻译在界面。
+ */
+function schemaFailure(sourceFile: string, zodError: ZodErrorLike): StudioFailure {
+  const issues = fromZodIssues(zodIssuesOf(zodError)).map((issue) => ({
+    path: issue.path,
+    expected: issue.expected ?? '符合 docs/specs/data-model.md 的字段形状',
+    received: issue.received ?? '不符合',
+    sourceFile,
+  }));
+  return failureOf({ errorKind: 'schema', issues });
+}
+
+/** zod v4 的 error 形状按结构收窄：只认 `issues` 数组。 */
+interface ZodErrorLike {
+  readonly issues: ReadonlyArray<{ readonly code: string; readonly path: PropertyKey[] }>;
+}
+
+function zodIssuesOf(error: ZodErrorLike): ZodIssueLike[] {
+  return error.issues.map((issue) => {
+    const path = issue.path.filter(
+      (part): part is string | number => typeof part === 'string' || typeof part === 'number',
+    );
+    const expected = readIssueText(issue, 'expected');
+    const received = readIssueText(issue, 'received');
+    return {
+      code: issue.code,
+      path,
+      ...(expected === undefined ? {} : { expected }),
+      ...(received === undefined ? {} : { received }),
+    };
+  });
+}
+
+function readIssueText(
+  issue: { readonly code: string; readonly path: PropertyKey[] },
+  key: string,
+): string | undefined {
+  const value = (issue as unknown as Record<string, unknown>)[key];
+  return typeof value === 'string' ? value : undefined;
+}
+
+function toPosix(path: string): string {
+  return sep === '/' ? path : path.split(sep).join('/');
+}
+
+function describe(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function ioFailure(error: unknown): StudioFailure {
+  return failureOf({
+    errorKind: 'env',
+    params: { reason: 'io-error', stderrTail: describe(error) },
+  });
+}
+
+export interface StudioServiceOptions {
+  readonly appVersion: string;
+  readonly builtinTemplatesDir?: string;
+  readonly now: () => Date;
+  readonly newId: () => string;
+  /** 保存刚写过的文件（相对项目根、POSIX）：监听器用来抑制自己的 `file.changed`。 */
+  readonly onFilesWritten: (paths: readonly string[]) => void;
+  readonly runner: TaskRunner;
+}
+
+export class StudioService {
+  private activeRoot: string | null = null;
+  private revision = 0;
+  private readonly deps: KernelDeps;
+
+  constructor(private readonly options: StudioServiceOptions) {
+    this.deps = systemDeps({
+      appVersion: options.appVersion,
+      now: options.now,
+      newId: options.newId,
+      // stdout/stderr 是 CLI 的机器接口；服务层一律吞掉，进度只走 SSE。
+      stdout: () => {},
+      stderr: () => {},
+      ...(options.builtinTemplatesDir === undefined
+        ? {}
+        : { builtinTemplatesDir: options.builtinTemplatesDir }),
+    });
+  }
+
+  /** 已打开的项目根；还没 `open` 过就是 `null`（preview 等路由据此 404）。 */
+  get root(): string | null {
+    return this.activeRoot;
+  }
+
+  /** 锁记录与 `/api/health` 用的 `appVersion`。 */
+  get appVersion(): string {
+    return this.options.appVersion;
+  }
+
+  /** —— POST /api/open —— */
+  async open(
+    rawRoot: string,
+  ): Promise<ServiceResult<{ root: string; project: unknown; counts: ProjectCounts }>> {
+    const root = resolve(rawRoot);
+    if (!(await isProjectRoot(root))) {
+      return preconditionFailure('not-a-project', root);
+    }
+    const layers = await loadLayers(root);
+    if (!layers.ok) {
+      return failureOf(layers.failure);
+    }
+    this.activeRoot = root;
+    this.revision = 0;
+    return { ok: true, value: layersPayload(layers.value, root) };
+  }
+
+  /** —— GET /api/state：每次都重新读盘，外部编辑器的改动当场可见 —— */
+  async state(): Promise<
+    ServiceResult<{ root: string; project: unknown; lock: unknown; counts: ProjectCounts }>
+  > {
+    const root = this.activeRoot;
+    if (root === null) {
+      return preconditionFailure('not-a-project');
+    }
+    const layers = await loadLayers(root);
+    if (!layers.ok) {
+      return failureOf(layers.failure);
+    }
+    return {
+      ok: true,
+      value: { ...layersPayload(layers.value, root), lock: await this.lockSnapshot(root) },
+    };
+  }
+
+  /**
+   * —— POST /api/save：一次命令一把锁 ——
+   *
+   * 锁内做三件事：读现状 → 浅合并补丁 → 按 core-schema 校验后原子写回。补丁是
+   * **顶层字段的替换**（数组整个换、嵌套对象整个换）——深度合并会把「用户删掉了
+   * 某个键」静默吞掉，宁可让界面发整个对象。
+   */
+  async save(input: SaveInput): Promise<ServiceResult<SaveValue>> {
+    const root = this.activeRoot;
+    if (root === null) {
+      return preconditionFailure('not-a-project');
+    }
+    const outcome = await withWriteLock(
+      root,
+      { appVersion: this.options.appVersion },
+      { waitSeconds: 0 },
+      async () => this.applyPatch(root, input),
+    );
+    if (!outcome.ok) {
+      return failureOf(outcome.failure);
+    }
+    // 锁的返回值里还包着一层业务结果：锁内失败（schema/env）也是信封的一部分。
+    const inner = outcome.value;
+    if (!inner.ok) {
+      return inner;
+    }
+    return { ok: true, value: inner.value };
+  }
+
+  /** —— POST /api/check：同一份判定（`runCheck`），值形状同 CLI 信封的 `value` —— */
+  async check(level: 'save' | 'publish'): Promise<ServiceResult<CheckValue>> {
+    const root = this.activeRoot;
+    if (root === null) {
+      return preconditionFailure('not-a-project');
+    }
+    const levels: readonly DiagnosticCategory[] =
+      level === 'publish'
+        ? ['save', 'relation', 'source', 'publish']
+        : ['save', 'relation', 'source'];
+    const outcome = await runCheck(this.commandContext(), {
+      global: { root, waitSeconds: 0, noCommit: false, quiet: true },
+      check: { levels, only: [], assertWritable: false },
+    });
+
+    // 有阻塞结论（errorKind: 'diagnostics'）时 CLI 把算好的 `value` 挂在 failure 上一起回：
+    // 那是检查的**结果**（report + conclusions），界面要照常渲染，不是 HTTP 层的失败。
+    const value = outcome.value !== undefined ? outcome.value : failureValue(outcome.failure);
+    if (isCheckValue(value)) {
+      const checkValue = value;
+      return {
+        ok: true,
+        value: {
+          report: {
+            level: [...checkValue.level],
+            only: [...checkValue.only],
+            diagnostics: checkValue.diagnostics,
+            counts: checkValue.counts,
+            readOnly: checkValue.readOnly,
+            readonly: checkValue.readonly,
+            writable: checkValue.writable,
+            artifactPresent: checkValue.artifactPresent,
+          },
+          conclusions: checkValue.conclusions,
+        },
+      };
+    }
+    if (outcome.failure !== undefined) {
+      return failureOf(outcome.failure);
+    }
+    return failureOf({ errorKind: 'internal', params: { stage: 'check' } });
+  }
+
+  /**
+   * —— POST /api/build：202 + taskId，进度走 SSE ——
+   *
+   * Studio 的构建恒为预览构建（`preview: true`，只写 `dist/.preview/`）：预览路由
+   * 只读这一个目录；正式产物的「发布」是阶段 2 的 publish 流程，不在本服务里。
+   * git 记录由界面侧的保存链负责，这里 `noCommit: true` 不抢记录职责。
+   */
+  async startBuild(allowPartial: boolean): Promise<ServiceResult<{ taskId: string }>> {
+    const root = this.activeRoot;
+    if (root === null) {
+      return preconditionFailure('not-a-project');
+    }
+    // 进度 `total` 用声明语言数；项目此刻读不出来就给 0——任务内的失败会原样上报。
+    const project = await readProject(root);
+    const total = project.ok ? project.value.site.locales.length : 0;
+    const taskId = this.options.newId();
+    const accepted = this.options.runner.submit(taskId, total, async () => {
+      const outcome = await runBuild(this.commandContext(), {
+        global: { root, waitSeconds: 0, noCommit: true, quiet: true },
+        build: { locales: [], preview: true, allowPartial },
+      });
+      const value = outcome.value;
+      if (isBuildValue(value)) {
+        return {
+          ok: true,
+          buildId: value.buildId,
+          locales: value.locales,
+          artifacts: value.artifacts.map((artifact) => artifact.dir),
+        };
+      }
+      return { ok: false, errorKind: outcome.failure?.errorKind ?? 'internal' };
+    });
+    // 队列忙：不排队、不抢占（G2-12 的口径），让调用方稍后重试。
+    if (!accepted) {
+      return failureOf({ errorKind: 'locked', lock: null, lockReadable: false });
+    }
+    return { ok: true, value: { taskId } };
+  }
+
+  private commandContext(): CommandContext {
+    return { cwd: process.cwd(), deps: this.deps, json: true };
+  }
+
+  /** 锁快照只读：读不出来就是 `null`，不伪造 pid/host（ADR-0019 / D-098）。 */
+  private async lockSnapshot(root: string): Promise<unknown> {
+    const read = await readLockInfo(root);
+    if (!read.ok || read.value === null) {
+      return null;
+    }
+    return toLockSnapshot(read.value);
+  }
+
+  private async applyPatch(root: string, input: SaveInput): Promise<ServiceResult<SaveValue>> {
+    switch (input.kind) {
+      case 'project':
+        return this.applyProjectPatch(root, input.patch);
+      case 'page':
+      case 'work':
+        return this.applyEntityPatch(root, input.kind, input.id, input.patch);
+      case 'collection':
+        return this.applyCollectionPatch(root, input.id, input.patch);
+    }
+  }
+
+  private async applyProjectPatch(
+    root: string,
+    patch: Record<string, unknown>,
+  ): Promise<ServiceResult<SaveValue>> {
+    const current = await readProject(root);
+    if (!current.ok) {
+      return schemaFailure(PROJECT_FILE_NAME, {
+        issues: [{ code: 'schema.invalid', path: [PROJECT_FILE_NAME] }],
+      });
+    }
+    const merged = { ...current.value, ...patch };
+    const parsed = ProjectSchema.safeParse(merged);
+    if (!parsed.success) {
+      return schemaFailure(PROJECT_FILE_NAME, parsed.error);
+    }
+    await writeProject(root, parsed.data);
+    return this.recordSaved([PROJECT_FILE_NAME]);
+  }
+
+  /** 页面/作品：`content/<pages|works>/<id>.md` 的 frontmatter 合并，正文原样保留。 */
+  private async applyEntityPatch(
+    root: string,
+    kind: 'page' | 'work',
+    id: string,
+    patch: Record<string, unknown>,
+  ): Promise<ServiceResult<SaveValue>> {
+    // id 直接拼进文件路径：不是 ULID 一律拒收（路径遍历在这里就死掉）。
+    if (!ID_PATTERN.test(id)) {
+      return usageFailureOf('id', 'ULID', id);
+    }
+    const dir = kind === 'page' ? pagesDirPath(root) : worksDirPath(root);
+    const file = join(dir, `${id}.md`);
+    const relativePath = toPosix(relative(root, file));
+
+    let text: string;
+    try {
+      text = await readFile(file, 'utf8');
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+        return preconditionFailure('invalid-state', relativePath);
+      }
+      return ioFailure(error);
+    }
+
+    const front = readFrontMatter(text);
+    if (typeof front !== 'object' || front === null || Array.isArray(front)) {
+      return schemaFailure(relativePath, {
+        issues: [{ code: 'schema.invalid', path: ['frontmatter'] }],
+      });
+    }
+    const body = readFrontMatterBody(text);
+    const merged = { ...front, ...patch };
+    const parsed = (kind === 'page' ? PageSchema : WorkSchema).safeParse(merged);
+    if (!parsed.success) {
+      return schemaFailure(relativePath, parsed.error);
+    }
+    await writeTextAtomic(file, writeFrontMatter(parsed.data, body));
+    return this.recordSaved([relativePath]);
+  }
+
+  /** 合集：`content/collections.json` 数组里按 id 定位一条，改完整数组原子写回。 */
+  private async applyCollectionPatch(
+    root: string,
+    id: string,
+    patch: Record<string, unknown>,
+  ): Promise<ServiceResult<SaveValue>> {
+    const file = collectionsFilePath(root);
+    const relativePath = toPosix(relative(root, file));
+
+    let list: unknown[];
+    try {
+      const parsedJson: unknown = JSON.parse(await readFile(file, 'utf8'));
+      if (!Array.isArray(parsedJson)) {
+        return schemaFailure(relativePath, {
+          issues: [{ code: 'schema.invalid', path: [] }],
+        });
+      }
+      list = parsedJson;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+        return preconditionFailure('invalid-state', relativePath);
+      }
+      if (error instanceof SyntaxError) {
+        return schemaFailure(relativePath, { issues: [{ code: 'schema.invalid', path: [] }] });
+      }
+      return ioFailure(error);
+    }
+
+    const index = list.findIndex((entry) => readEntryId(entry) === id);
+    if (index < 0) {
+      return preconditionFailure('invalid-state', relativePath);
+    }
+    const entry = list[index];
+    if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) {
+      return schemaFailure(relativePath, {
+        issues: [{ code: 'schema.invalid', path: [index] }],
+      });
+    }
+    const merged = { ...entry, ...patch };
+    const parsed = CollectionSchema.safeParse(merged);
+    if (!parsed.success) {
+      return schemaFailure(relativePath, parsed.error);
+    }
+    list[index] = parsed.data;
+    await writeTextAtomic(file, canonicalJson(list));
+    return this.recordSaved([relativePath]);
+  }
+
+  private recordSaved(paths: readonly string[]): ServiceResult<SaveValue> {
+    this.revision += 1;
+    this.options.onFilesWritten(paths);
+    return {
+      ok: true,
+      value: { savedAt: this.options.now().toISOString(), revision: this.revision },
+    };
+  }
+}
+
+/** `open` / `state` 共用的载荷部分（studio-http.md §3）。 */
+function layersPayload(
+  layers: { project: unknown } & Record<
+    'pages' | 'works' | 'collections' | 'assets',
+    readonly unknown[]
+  >,
+  root: string,
+): { root: string; project: unknown; counts: ProjectCounts } {
+  return {
+    root,
+    project: layers.project,
+    counts: {
+      pages: layers.pages.length,
+      works: layers.works.length,
+      collections: layers.collections.length,
+      assets: layers.assets.length,
+    },
+  };
+}
+
+function readEntryId(entry: unknown): unknown {
+  if (typeof entry !== 'object' || entry === null) {
+    return null;
+  }
+  return (entry as Record<string, unknown>)['id'];
+}
+
+function isCheckValue(value: unknown): value is CheckCommandValue {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'conclusions' in value &&
+    'artifactPresent' in value
+  );
+}
+
+/** `runCheck` 的完整值形状（commands/check.ts 的 `CheckCommandValue`，字段照抄）。 */
+interface CheckCommandValue {
+  readonly level: readonly string[];
+  readonly only: readonly string[];
+  readonly conclusions: readonly EnvelopeConclusionSummary[];
+  readonly diagnostics: readonly Diagnostic[];
+  readonly counts: Readonly<Record<'error' | 'warning' | 'info', number>>;
+  readonly readOnly: boolean;
+  readonly readonly: boolean;
+  readonly writable: boolean;
+  readonly artifactPresent: boolean;
+}
+
+function isBuildValue(value: unknown): value is BuildValueLike {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'buildId' in value &&
+    'artifacts' in value &&
+    Array.isArray((value as { artifacts: unknown }).artifacts)
+  );
+}
+
+/** `PSB_BUILTIN_TEMPLATES` → 仓库相对默认值：与 `skill-cli/src/deps.ts` 同一口径。 */
+export function defaultBuiltinTemplatesDir(): string | undefined {
+  const fromEnv = process.env['PSB_BUILTIN_TEMPLATES'];
+  if (typeof fromEnv === 'string' && fromEnv.length > 0) {
+    return fromEnv;
+  }
+  return join(process.cwd(), 'apps', 'site-runtime', 'templates');
+}
+
+/** 服务层的默认 appVersion：与 `psb` 同版本（锁记录要能对上工单）。 */
+export const SERVICE_APP_VERSION = PSB_VERSION;
