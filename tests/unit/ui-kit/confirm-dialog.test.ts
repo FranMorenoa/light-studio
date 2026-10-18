@@ -1,0 +1,110 @@
+/**
+ * ConfirmDialog 的专项断言（packages.md §5.11）。
+ *
+ * 已知边界：Base UI 1.9 的 Dialog.Popup 强制包在 Dialog.Portal 里，而 React 的
+ * `renderToStaticMarkup` 会丢弃传送门内容——开态 markup 恒为空串。因此开态结构
+ * 与回调接线用「直接调用组件函数」断言元素树（ConfirmDialog 自身不调 hooks，
+ * 直接调用只创建元素、不执行 Base UI 的 hooks，见 helpers.ts 的说明）。
+ */
+import { describe, expect, it } from 'vitest';
+
+import { ConfirmDialog } from '../../../packages/ui-kit/src/index.js';
+import { renderToStaticMarkup } from '../../../packages/ui-kit/src/test-ssr.js';
+import { findByPsb, findElement, invokeProp } from './helpers.js';
+
+describe('ConfirmDialog', () => {
+  it('关闭时不渲染任何内容', () => {
+    const html = renderToStaticMarkup(
+      ConfirmDialog({
+        open: false,
+        title: '删除作品',
+        message: '确定要删除吗？',
+        onConfirm: () => {},
+        onCancel: () => {},
+      }),
+    );
+    expect(html).toBe('');
+  });
+
+  it('开启时 markup 为空是 Portal 的已知行为（钉住，防 Base UI 变更无感）', () => {
+    const html = renderToStaticMarkup(
+      ConfirmDialog({
+        open: true,
+        title: '删除作品',
+        message: '确定要删除吗？',
+        onConfirm: () => {},
+        onCancel: () => {},
+      }),
+    );
+    expect(html).toBe('');
+  });
+
+  it('开态结构带标题与消息', () => {
+    const tree = ConfirmDialog({
+      open: true,
+      title: '删除作品',
+      message: '确定要删除吗？',
+      onConfirm: () => {},
+      onCancel: () => {},
+    });
+    expect(findByPsb(tree, 'confirm-dialog')).toBeDefined();
+    expect(JSON.stringify(tree)).toContain('删除作品');
+    expect(JSON.stringify(tree)).toContain('确定要删除吗？');
+  });
+
+  it('确认按钮只触发 onConfirm', () => {
+    let confirmed = 0;
+    let cancelled = 0;
+    const tree = ConfirmDialog({
+      open: true,
+      title: '删除作品',
+      message: '确定要删除吗？',
+      onConfirm: () => {
+        confirmed += 1;
+      },
+      onCancel: () => {
+        cancelled += 1;
+      },
+    });
+    invokeProp(findByPsb(tree, 'confirm-dialog-confirm')!, 'onClick');
+    expect(confirmed).toBe(1);
+    expect(cancelled).toBe(0);
+  });
+
+  it('取消按钮只触发 onCancel', () => {
+    let confirmed = 0;
+    let cancelled = 0;
+    const tree = ConfirmDialog({
+      open: true,
+      title: '删除作品',
+      message: '确定要删除吗？',
+      onConfirm: () => {
+        confirmed += 1;
+      },
+      onCancel: () => {
+        cancelled += 1;
+      },
+    });
+    invokeProp(findByPsb(tree, 'confirm-dialog-cancel')!, 'onClick');
+    expect(cancelled).toBe(1);
+    expect(confirmed).toBe(0);
+  });
+
+  it('Esc / 点背景经 onOpenChange(false) 归入取消', () => {
+    let cancelled = 0;
+    const tree = ConfirmDialog({
+      open: true,
+      title: '删除作品',
+      message: '确定要删除吗？',
+      onConfirm: () => {},
+      onCancel: () => {
+        cancelled += 1;
+      },
+    });
+    // Dialog.Root 的关闭事件（Esc、点背景、Close 按钮）都走 onOpenChange。
+    const root = findElement(tree, (element) => 'onOpenChange' in element.props);
+    expect(root).toBeDefined();
+    invokeProp(root!, 'onOpenChange', false, {});
+    expect(cancelled).toBe(1);
+  });
+});
