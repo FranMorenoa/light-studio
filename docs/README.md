@@ -30,6 +30,7 @@ status: living
 ## 架构（architecture/）
 
 - [13 个包的接口与依赖](architecture/packages.md) —— 13 个包各自拥有什么、不拥有什么、导出什么符号、依赖谁，以及包边界的允许/禁止边与契约测试点（G-07）；第 13 包 i18n 由 ADR-0004 恢复
+- [Studio 本机 HTTP 接口（阶段 2 第一波）](architecture/studio-http.md)
 
 ## 决策记录（adr/）
 

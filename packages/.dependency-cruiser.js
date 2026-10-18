@@ -251,12 +251,20 @@ export default {
       to: { path: '^@psb/(studio|site-runtime-app)(/|$)' },
     },
     {
-      name: 'F2-apps-must-not-import-each-other',
+      name: 'F2-studio-must-not-import-site-runtime',
       comment:
-        'F2：apps/site-runtime 与 apps/studio 互不 import。访客站不该装工作台依赖，两个 app 的发布节奏也不该绑死。',
+        'F2：apps/studio 不得 import apps/site-runtime。访客站不该装工作台依赖，两个 app 的发布节奏也不该绑死。app 内部的自身 import（如 main.tsx → ui/bootstrap.tsx）不算。',
       severity: 'error',
-      from: { path: '^apps/(site-runtime|studio)/' },
-      to: { path: '^apps/(site-runtime|studio)/' },
+      from: { path: '^apps/studio/' },
+      to: { path: '^apps/site-runtime/' },
+    },
+    {
+      name: 'F2-site-runtime-must-not-import-studio',
+      comment:
+        'F2 的另一半：apps/site-runtime 不得 import apps/studio。拆成两条是因为同一条规则会把 app 自己的模块当跨 app 引用（阶段 2 起 apps/studio 有内部拆分）。',
+      severity: 'error',
+      from: { path: '^apps/site-runtime/' },
+      to: { path: '^apps/studio/' },
     },
     {
       name: 'F2-bare-app-specifier',

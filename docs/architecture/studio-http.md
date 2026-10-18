@@ -1,0 +1,48 @@
+# Studio 本机 HTTP 接口（阶段 2 第一波）
+
+> 依据：`ARCHITECTURE.md` §11.1（四层边界）、§11.2（三条安全约定）、`docs/specs/skill-commands.md` §3（信封与退出码）。
+> 本文只冻结**路径、方法、载荷形状、错误码与 SSE 事件**；业务语义仍在各契约里。B 树按本文实现服务，C 树按本文写 mock。
+
+## 1. 地址与鉴权
+
+- 只 bind `127.0.0.1`，端口由服务启动时选空闲端口；开发期 Vite 在 `4317`，把 `/api` 与 `/preview` 反代到服务端口。
+- 启动时生成一次性 token，写入 `<项目>/.studio/session.json`（`{ token, pid, startedAt, port }`，`git` 忽略）。
+- 每个请求必须带 `x-psb-token`；缺失/不符 → `401 { ok: false, errorKind: 'precondition', reason: 'token' }`。
+- 校验 `Origin` 与 `Sec-Fetch-Site`：非同源 → `403 { ok: false, errorKind: 'precondition', reason: 'origin' }`。
+- 写操作只接受 `POST` + `Content-Type: application/json`。
+
+## 2. 信封
+
+成功：`{ ok: true, value: <载荷> }`；失败：`{ ok: false, errorKind, diagnostics? }`。
+`errorKind` 取值与 `skill-commands.md` §3.4 一致（`usage` / `precondition` / `schema` / `diagnostics` / `readonly` / `locked` / `env` / `internal` / `version`）。HTTP 状态码：业务失败统一 `200`（界面按 `errorKind` 分支），仅鉴权/路由错误用 `401/403/404`。
+
+## 3. 路由
+
+| 方法 | 路径 | 请求 | 成功载荷 |
+| --- | --- | --- | --- |
+| `GET` | `/api/health` | — | `{ version, appVersion, startedAt }` |
+| `POST` | `/api/open` | `{ root: string }` | `{ root, project, counts: { pages, works, collections, assets } }` |
+| `GET` | `/api/state` | — | `{ root, project, lock: LockSnapshot \| null, counts }` |
+| `POST` | `/api/save` | `{ kind: 'page' \| 'work' \| 'collection' \| 'project', id: string, patch: object }` | `{ savedAt, revision }` |
+| `POST` | `/api/check` | `{ level: 'save' \| 'publish' }` | `{ report, conclusions }`（形状同 CLI 信封的 `value`） |
+| `POST` | `/api/build` | `{ allowPartial?: boolean }` | `202 { taskId }`（进度走 SSE） |
+| `GET` | `/api/preview/:locale/*` | — | 静态文件（`dist/.preview/<locale>/…`，只读） |
+| `GET` | `/api/events` | — | `text/event-stream`（见 §4） |
+
+## 4. SSE 事件
+
+每条 `data:` 是一个 JSON，`event:` 按类型；客户端按 `type` 字段也能分辨。
+
+| type | 载荷 | 何时 |
+| --- | --- | --- |
+| `task.progress` | `{ taskId, phase: string, done: number, total: number }` | 构建/检查的阶段性进度 |
+| `task.done` | `{ taskId, ok: boolean, artifacts?: string[], errorKind?: string }` | 任务结束 |
+| `preview.ready` | `{ buildId, locales: string[] }` | `dist/.preview/` 更新完成，界面可换 `?v=` 刷新 iframe |
+| `file.changed` | `{ path: string }` | 外部编辑器改了项目文件（防抖后发） |
+
+## 5. 约定
+
+- 预览路由是**只读**的，不允许写；`dist/.preview/` 由构建写入。
+- `POST /api/save` 必须走项目 `.lock`（一次命令一把锁，ADR-0019 / D-091）。
+- 不许在服务层拼诊断文案：界面拿 `{ code, params }`，翻译在 `apps/studio`。
+- 新增路由必须先改本文，再写实现——否则 C 树的 mock 会与 B 树漂移。

@@ -3,7 +3,11 @@
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "customConditions": ["@psb/source"],
-    "noEmit": true
+    "noEmit": true,
+    // 与根 tsconfig.json 保持一致：type-aware lint 用的就是这个工程，
+    // apps/studio 与 ui-kit 的 .tsx 需要 JSX 与 DOM lib，否则 document 解析不出来。
+    "jsx": "react-jsx",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"]
   },
   "include": [
     "packages/*/src/**/*.ts",

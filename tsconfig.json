@@ -2,7 +2,12 @@
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "noEmit": true,
-    "customConditions": ["@psb/source"]
+    "customConditions": ["@psb/source"],
+    // apps/studio 与 ui-kit 的 .tsx 也被根 typecheck 收进来（契约：单一 tsc 入口）。
+    // DOM 只对这两个 React 宿主有意义，内核包靠 packages/.dependency-cruiser.js 与
+    // eslint 的 no-restricted-globals 守边界，不靠 lib 隔离。
+    "jsx": "react-jsx",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"]
   },
   "include": [
     "packages/*/src/**/*.ts",
