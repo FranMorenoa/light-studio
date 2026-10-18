@@ -1,0 +1,706 @@
+/**
+ * `composeSite`：把一个语言的页面、作品与素材编排成 `ComposedSite`（L6，ADR-0016 / D-073）。
+ *
+ * 两阶段构建的前半段：只产出**骨架 manifest**——`pages[]` 还没有 `bytes` / `sha256`，
+ * 也没有 `builtAt` / `warnings`；页面字节要等 `site-runtime` 渲染完再由
+ * `finalizeManifest` 回填（D-073）。
+ *
+ * 纯函数：不读盘、不写盘、不看时钟；`sha256Hex` 由调用方注入（ADR-0008 / D-051）。
+ */
+import type {
+  Asset,
+  AssetArtifact,
+  AssetArtifactFile,
+  CatalogEntry,
+  ComposedCatalogEntry,
+  ComposedImage,
+  ComposedModuleData,
+  ComposedPage,
+  ComposedSite,
+  ComposedWork,
+  ComposeInput,
+  Diagnostic,
+  HreflangEntry,
+  Module,
+  Page,
+  PageArtifact,
+  PageArtifactKind,
+  PageArtifactSkeleton,
+  PageKind,
+  Project,
+  ScopedSourceFile,
+  SiteManifestSkeleton,
+  SourceFileDigest,
+  Work,
+} from '@psb/core-schema';
+import { pageDigest, scopeDigest } from '@psb/project-io';
+
+import {
+  expandModule,
+  expandWork,
+  indexEntities,
+  workAssetReferences,
+  type EntityIndex,
+} from './closure.js';
+import { diagnostic, moduleTarget } from './diagnostics.js';
+import { computeSourceFingerprints } from './fingerprints.js';
+import { pageSkeleton } from './page-artifact.js';
+import { err, ok, type Result } from './result.js';
+
+const HOME_ADDRESS = 'index';
+const HOME_PATH = 'index.html';
+
+function comparePaths(left: string, right: string): number {
+  if (left < right) {
+    return -1;
+  }
+  if (left > right) {
+    return 1;
+  }
+  return 0;
+}
+
+function uniqueSorted(values: Iterable<string>): string[] {
+  return [...new Set(values)].sort(comparePaths);
+}
+
+/** 产物根下的页面路径：首页 `index.html`，其余（含旧地址页/撤下页）`<slug>/index.html`。 */
+function artifactPath(kind: PageArtifactKind, address: string): string {
+  if (kind === 'page' && address === HOME_ADDRESS) {
+    return HOME_PATH;
+  }
+  return `${address}/index.html`;
+}
+
+interface ComposeContext {
+  readonly project: Project;
+  readonly locale: string;
+  readonly addresses: Readonly<Record<string, string>>;
+  readonly index: EntityIndex;
+  readonly assetFiles: Readonly<Record<string, AssetArtifactFile[]>> | undefined;
+}
+
+/** 所有语言里同 id 且已发布地址的条目，按 locale 升序；含自身（D-018 / D-021）。 */
+function hreflangEntries(project: Project, entityId: string): HreflangEntry[] {
+  const entries: HreflangEntry[] = [];
+  for (const locale of [...project.site.locales].sort(comparePaths)) {
+    const address = project.addresses[locale]?.[entityId];
+    if (address !== undefined && address !== '') {
+      entries.push({ locale, address });
+    }
+  }
+  return entries;
+}
+
+function toComposedImage(asset: Asset, assetFiles: ComposeContext['assetFiles']): ComposedImage {
+  return {
+    assetId: asset.id,
+    sha256: asset.sha256,
+    width: asset.width,
+    height: asset.height,
+    alt: asset.title,
+    files: assetFiles?.[asset.id] ?? [],
+  };
+}
+
+function imageOf(assetId: string, ctx: ComposeContext): ComposedImage | null {
+  const asset = ctx.index.assets.get(assetId);
+  return asset === undefined ? null : toComposedImage(asset, ctx.assetFiles);
+}
+
+/** 一件作品在渲染期的视图；`assetIds` 是它在本次构建里实际用到的图（已去重升序）。 */
+interface ComposedWorkView {
+  readonly composed: ComposedWork;
+  readonly assetIds: string[];
+}
+
+function composeWork(work: Work, ctx: ComposeContext): ComposedWorkView {
+  const detailAddress = ctx.addresses[work.id];
+  const publishedAddress =
+    detailAddress === undefined || detailAddress === '' ? null : detailAddress;
+  const images: ComposedImage[] = [];
+  if (work.kind === 'single') {
+    const image = imageOf(work.assetId, ctx);
+    if (image !== null) {
+      images.push(image);
+    }
+  } else {
+    for (const memberId of work.members) {
+      const image = imageOf(memberId, ctx);
+      if (image !== null) {
+        images.push(image);
+      }
+    }
+  }
+  const firstImage = images[0] ?? null;
+  const cover: ComposedImage | null =
+    work.kind === 'series' && work.coverAssetId !== null
+      ? (imageOf(work.coverAssetId, ctx) ?? firstImage)
+      : firstImage;
+  const assetIds = uniqueSorted(
+    workAssetReferences(work)
+      .map((reference) => reference.assetId)
+      .filter((assetId) => ctx.index.assets.has(assetId)),
+  );
+  return {
+    composed: {
+      work,
+      cover,
+      images,
+      detailAddress: publishedAddress,
+      detailPath: publishedAddress === null ? null : artifactPath('detail', publishedAddress),
+    },
+    assetIds,
+  };
+}
+
+interface ResolvedTarget {
+  readonly address: string | null;
+  readonly path: string | null;
+}
+
+function resolveCatalogTarget(
+  entry: CatalogEntry,
+  page: Page,
+  moduleIndex: number,
+  entryIndex: number,
+  ctx: ComposeContext,
+  warnings: Diagnostic[],
+): ResolvedTarget {
+  const warn = (): void => {
+    warnings.push(
+      diagnostic('page.catalog_target_missing', moduleTarget(page.id, moduleIndex), {
+        pageId: page.id,
+        moduleIndex,
+        entryIndex,
+        entryTitle: entry.title,
+      }),
+    );
+  };
+
+  if (entry.target.kind === 'missing') {
+    warn();
+    return { address: null, path: null };
+  }
+  if (entry.target.kind === 'section') {
+    const address = ctx.addresses[page.id];
+    if (address === undefined || address === '') {
+      return { address: null, path: null };
+    }
+    return { address, path: artifactPath('page', address) };
+  }
+
+  const targetPage = ctx.index.pages.get(entry.target.pageId);
+  if (targetPage === undefined) {
+    warn();
+    return { address: null, path: null };
+  }
+  if (targetPage.withdrawn) {
+    // 撤下页的地址还在，但内容已经不可见；目录项指过去只会看到撤下说明，按缺目标处理。
+    warn();
+    return { address: null, path: null };
+  }
+  const address = ctx.addresses[entry.target.pageId];
+  if (address === undefined || address === '') {
+    // 目标页在本语言未发布是正常翻译缺口（D-021），不猜地址也不告警。
+    return { address: null, path: null };
+  }
+  return { address, path: artifactPath('page', address) };
+}
+
+interface ModuleDataResult {
+  readonly data: ComposedModuleData;
+  readonly warnings: Diagnostic[];
+}
+
+function composeModuleData(
+  module: Module,
+  expansionWorkIds: readonly string[],
+  page: Page,
+  moduleIndex: number,
+  ctx: ComposeContext,
+): ModuleDataResult {
+  if (module.type === 'catalog') {
+    const warnings: Diagnostic[] = [];
+    const entries: ComposedCatalogEntry[] = module.entries.map((entry, entryIndex) => {
+      const target = resolveCatalogTarget(entry, page, moduleIndex, entryIndex, ctx, warnings);
+      return {
+        title: entry.title,
+        intro: entry.intro,
+        showCount: entry.showCount,
+        targetAddress: target.address,
+        targetPath: target.path,
+        image:
+          entry.imageAssetId === null || !ctx.index.assets.has(entry.imageAssetId)
+            ? null
+            : imageOf(entry.imageAssetId, ctx),
+      };
+    });
+    return { data: { type: 'catalog', entries, works: [] }, warnings };
+  }
+
+  const works: ComposedWork[] = [];
+  for (const workId of expansionWorkIds) {
+    const work = ctx.index.works.get(workId);
+    if (work !== undefined) {
+      works.push(composeWork(work, ctx).composed);
+    }
+  }
+  return { data: { type: module.type, entries: [], works }, warnings: [] };
+}
+
+interface PageInputRefs {
+  readonly page: Page | null;
+  readonly workIds: readonly string[];
+  readonly assetIds: readonly string[];
+  readonly includeAssetsJson: boolean;
+  readonly includeCollectionsJson: boolean;
+}
+
+/**
+ * 一页的输入集合（build-output.md §4.4）：模板 + `project.json` + 本页内容链
+ * （页面 → 合集 → 作品 → 素材）。只取 `sourceFiles` 里真实存在的条目，按 path 升序。
+ */
+function pickPageInputs(
+  sourceFiles: readonly ScopedSourceFile[],
+  refs: PageInputRefs,
+  ctx: ComposeContext,
+): SourceFileDigest[] {
+  const wanted = new Set<string>();
+  for (const file of sourceFiles) {
+    if (file.scope === 'templates' || file.scope === 'project') {
+      wanted.add(file.path);
+    }
+  }
+  if (refs.page !== null) {
+    wanted.add(`content/pages/${refs.page.id}.md`);
+  }
+  for (const workId of refs.workIds) {
+    wanted.add(`content/works/${workId}.md`);
+  }
+  for (const assetId of refs.assetIds) {
+    const asset = ctx.index.assets.get(assetId);
+    if (asset !== undefined) {
+      wanted.add(asset.originalPath);
+    }
+  }
+  if (refs.includeAssetsJson) {
+    wanted.add('content/assets.json');
+  }
+  if (refs.includeCollectionsJson) {
+    wanted.add('content/collections.json');
+  }
+
+  const byPath = new Map<string, SourceFileDigest>();
+  for (const file of sourceFiles) {
+    if (wanted.has(file.path) && !byPath.has(file.path)) {
+      byPath.set(file.path, { path: file.path, sha256: file.sha256 });
+    }
+  }
+  return [...byPath.values()].sort((left, right) => comparePaths(left.path, right.path));
+}
+
+function buildAssetArtifacts(
+  assetIds: readonly string[],
+  usedBy: ReadonlyMap<string, readonly string[]>,
+  ctx: ComposeContext,
+): AssetArtifact[] {
+  const artifacts: AssetArtifact[] = [];
+  for (const assetId of uniqueSorted(assetIds)) {
+    const asset = ctx.index.assets.get(assetId);
+    if (asset === undefined) {
+      continue;
+    }
+    artifacts.push({
+      assetId: asset.id,
+      sha256: asset.sha256,
+      width: asset.width,
+      height: asset.height,
+      files: [...(ctx.assetFiles?.[asset.id] ?? [])].sort((left, right) => left.w - right.w),
+      usedBy: [...(usedBy.get(asset.id) ?? [])],
+    });
+  }
+  return artifacts;
+}
+
+interface MovedAliasSpec {
+  readonly id: string;
+  readonly address: string;
+  readonly path: string;
+  readonly title: string;
+  readonly layout: PageKind;
+  readonly target: { address: string; path: string; title: string };
+}
+
+function movedAliasPage(
+  spec: MovedAliasSpec,
+  ctx: ComposeContext,
+  inputs: SourceFileDigest[],
+  sha256Hex: (bytes: Uint8Array) => string,
+): ComposedPage {
+  return {
+    id: spec.id,
+    kind: 'moved-alias',
+    address: spec.address,
+    path: spec.path,
+    title: spec.title,
+    locale: ctx.locale,
+    sourceLocale: ctx.project.site.sourceLocale,
+    indexable: false,
+    layout: spec.layout,
+    page: null,
+    work: null,
+    modules: [],
+    moduleData: [],
+    hreflang: [],
+    movedFrom: spec.address,
+    movedTo: spec.target,
+    inputs,
+    inputDigest: pageDigest(inputs, sha256Hex),
+    blocking: [],
+  };
+}
+
+interface PageDraft {
+  readonly composed: ComposedPage;
+  readonly workIds: string[];
+  readonly assetIds: string[];
+  readonly hasFollow: boolean;
+}
+
+/**
+ * 编排一个语言的全部页面、详情页、旧地址页与素材产物（D-070 / D-073）。
+ *
+ * 只有「语言未声明」是整体失败；内容侧引用缺失记在页面的 `blocking` 上，
+ * 页面照常产出（D-067）。
+ */
+export function composeSite(input: ComposeInput): Promise<Result<ComposedSite>> {
+  return Promise.resolve(buildComposedSite(input));
+}
+
+function buildComposedSite(input: ComposeInput): Result<ComposedSite> {
+  const { project, locale } = input;
+  if (!project.site.locales.includes(locale)) {
+    return err([
+      diagnostic(
+        'project.locale_not_declared',
+        { kind: 'project', id: 'project' },
+        {
+          locale,
+          declared: [...project.site.locales],
+          path: 'project.json',
+        },
+      ),
+    ]);
+  }
+
+  const index = indexEntities(input);
+  const addresses = project.addresses[locale] ?? {};
+  const ctx: ComposeContext = {
+    project,
+    locale,
+    addresses,
+    index,
+    assetFiles: input.assetFiles,
+  };
+  const sourceLocale = project.site.sourceLocale;
+
+  const warnings: Diagnostic[] = [];
+  const blocking: Diagnostic[] = [];
+  const pageDrafts: PageDraft[] = [];
+  const usedBy = new Map<string, Set<string>>();
+  const siteWorkIds = new Set<string>();
+  const siteAssetIds = new Set<string>();
+  const siteCollectionIds = new Set<string>();
+  let selectedPageCount = 0;
+
+  const markUsed = (pageId: string, assetIds: readonly string[]): void => {
+    for (const assetId of assetIds) {
+      siteAssetIds.add(assetId);
+      const owners = usedBy.get(assetId) ?? new Set<string>();
+      owners.add(pageId);
+      usedBy.set(assetId, owners);
+    }
+  };
+
+  const aliasInputs = pickPageInputs(
+    input.sourceFiles,
+    {
+      page: null,
+      workIds: [],
+      assetIds: [],
+      includeAssetsJson: false,
+      includeCollectionsJson: false,
+    },
+    ctx,
+  );
+
+  for (const page of input.pages) {
+    const address = addresses[page.id];
+    if (address === undefined || address === '') {
+      // 没有本语言地址 = 这个语言没有发布此页（D-021），不生成产物也不报错。
+      continue;
+    }
+    selectedPageCount += 1;
+    const hreflang = hreflangEntries(project, page.id);
+    const pageBlocking: Diagnostic[] = [];
+    const pageWarnings: Diagnostic[] = [];
+    const moduleData: ComposedModuleData[] = [];
+    const workIds: string[] = [];
+    const assetIds: string[] = [];
+    let hasFollow = false;
+
+    if (!page.withdrawn) {
+      page.modules.forEach((module, moduleIndex) => {
+        const expansion = expandModule(module, page.id, moduleIndex, index);
+        pageBlocking.push(...expansion.diagnostics);
+        for (const workId of expansion.workIds) {
+          if (!workIds.includes(workId)) {
+            workIds.push(workId);
+          }
+          siteWorkIds.add(workId);
+        }
+        for (const assetId of expansion.assetIds) {
+          if (!assetIds.includes(assetId)) {
+            assetIds.push(assetId);
+          }
+        }
+        for (const collectionId of expansion.collectionIds) {
+          siteCollectionIds.add(collectionId);
+        }
+        if (module.type !== 'catalog' && module.source.mode === 'follow') {
+          hasFollow = true;
+        }
+        const result = composeModuleData(module, expansion.workIds, page, moduleIndex, ctx);
+        moduleData.push(result.data);
+        pageWarnings.push(...result.warnings);
+      });
+    }
+
+    const kind: PageArtifactKind = page.withdrawn ? 'withdrawn' : 'page';
+    const path = artifactPath(kind, address);
+    const inputs = pickPageInputs(
+      input.sourceFiles,
+      {
+        page,
+        workIds,
+        assetIds,
+        includeAssetsJson: assetIds.length > 0,
+        includeCollectionsJson: hasFollow,
+      },
+      ctx,
+    );
+    const inputDigest = pageDigest(inputs, input.sha256Hex);
+    markUsed(page.id, assetIds);
+    blocking.push(...pageBlocking);
+    warnings.push(...pageWarnings);
+
+    pageDrafts.push({
+      composed: {
+        id: page.id,
+        kind,
+        address,
+        path,
+        title: page.title,
+        locale,
+        sourceLocale,
+        indexable: kind === 'page',
+        layout: page.kind,
+        page,
+        work: null,
+        modules: page.withdrawn ? [] : page.modules,
+        moduleData,
+        hreflang,
+        movedFrom: null,
+        movedTo: null,
+        inputs,
+        inputDigest,
+        blocking: [...pageBlocking],
+      },
+      workIds,
+      assetIds,
+      hasFollow,
+    });
+  }
+
+  // 作品详情页：每件在本语言有地址的作品都产出一页（地址即发布状态，D-021 / D-067-3）。
+  for (const work of input.works) {
+    const address = addresses[work.id];
+    if (address === undefined || address === '') {
+      continue;
+    }
+    const expansion = expandWork(work.id, index, 'detail');
+    const view = composeWork(work, ctx);
+    const inputs = pickPageInputs(
+      input.sourceFiles,
+      {
+        page: null,
+        workIds: [work.id],
+        assetIds: view.assetIds,
+        includeAssetsJson: view.assetIds.length > 0,
+        includeCollectionsJson: false,
+      },
+      ctx,
+    );
+    const inputDigest = pageDigest(inputs, input.sha256Hex);
+    siteWorkIds.add(work.id);
+    markUsed(work.id, view.assetIds);
+    blocking.push(...expansion.diagnostics);
+
+    pageDrafts.push({
+      composed: {
+        id: work.id,
+        kind: 'detail',
+        address,
+        path: artifactPath('detail', address),
+        title: work.title,
+        locale,
+        sourceLocale,
+        indexable: true,
+        layout: 'detail-preset',
+        page: null,
+        work,
+        modules: [],
+        moduleData: [],
+        hreflang: hreflangEntries(project, work.id),
+        movedFrom: null,
+        movedTo: null,
+        inputs,
+        inputDigest,
+        blocking: [...expansion.diagnostics],
+      },
+      workIds: [work.id],
+      assetIds: view.assetIds,
+      hasFollow: false,
+    });
+  }
+
+  // 旧地址页（D-069）：旧 slug 来自上一次发布的 manifest；首次构建没有上一版就不生成。
+  const previousPages = input.prevManifest?.pages;
+  if (previousPages !== undefined) {
+    const occupied = new Set(pageDrafts.map((draft) => draft.composed.address));
+    const publishedById = new Map<string, PageArtifact>();
+    for (const artifact of previousPages) {
+      if (artifact.kind !== 'moved-alias') {
+        publishedById.set(artifact.id, artifact);
+      }
+    }
+
+    // 本次新移走的地址：同 id、address 变了，且旧地址没被当前产物占用。
+    for (const draft of [...pageDrafts]) {
+      const previous = publishedById.get(draft.composed.id);
+      if (previous === undefined || previous.address === draft.composed.address) {
+        continue;
+      }
+      if (occupied.has(previous.address)) {
+        continue;
+      }
+      const alias = movedAliasPage(
+        {
+          id: draft.composed.id,
+          address: previous.address,
+          // §9：旧地址页落在旧 slug 的 `<old-slug>/index.html`，不套首页的根 index.html 特例。
+          path: `${previous.address}/index.html`,
+          title: draft.composed.title,
+          layout: draft.composed.layout,
+          target: {
+            address: draft.composed.address,
+            path: draft.composed.path,
+            title: draft.composed.title,
+          },
+        },
+        ctx,
+        aliasInputs,
+        input.sha256Hex,
+      );
+      pageDrafts.push({ composed: alias, workIds: [], assetIds: [], hasFollow: false });
+      occupied.add(previous.address);
+    }
+
+    // D-034「保留最近 2 次发布」：结转上一版 manifest 里的 moved-alias，地址未被占用就原样带进。
+    for (const artifact of previousPages) {
+      if (artifact.kind !== 'moved-alias' || occupied.has(artifact.address)) {
+        continue;
+      }
+      const target = publishedById.get(artifact.id);
+      if (target === undefined) {
+        continue;
+      }
+      const current = pageDrafts.find((draft) => draft.composed.id === artifact.id);
+      const alias = movedAliasPage(
+        {
+          id: artifact.id,
+          address: artifact.address,
+          path: artifact.path,
+          title: artifact.title,
+          layout: current?.composed.layout ?? 'custom',
+          target: { address: target.address, path: target.path, title: target.title },
+        },
+        ctx,
+        aliasInputs,
+        input.sha256Hex,
+      );
+      pageDrafts.push({ composed: alias, workIds: [], assetIds: [], hasFollow: false });
+      occupied.add(artifact.address);
+    }
+  }
+
+  // 数组顺序固定按 path 升序，避免输入顺序影响产物清单（§4「数组顺序有语义」）。
+  const pages = pageDrafts
+    .map((draft) => draft.composed)
+    .sort((left, right) => comparePaths(left.path, right.path));
+
+  const usedByIds = new Map<string, string[]>();
+  for (const [assetId, owners] of usedBy) {
+    usedByIds.set(assetId, uniqueSorted(owners));
+  }
+  const assets = buildAssetArtifacts([...siteAssetIds], usedByIds, ctx);
+
+  const sourceFingerprints = computeSourceFingerprints({
+    sourceFiles: input.sourceFiles,
+    renderContractVersion: input.renderContractVersion,
+    toolVersion: input.toolVersion,
+    sha256Hex: input.sha256Hex,
+  });
+  const templateEntries: SourceFileDigest[] = input.sourceFiles
+    .filter((file) => file.scope === 'templates')
+    .map((file) => ({ path: file.path, sha256: file.sha256 }));
+
+  const manifestPages: PageArtifactSkeleton[] = pages.map(pageSkeleton);
+  const manifest: SiteManifestSkeleton = {
+    schemaVersion: 1,
+    toolVersion: input.toolVersion,
+    renderContractVersion: input.renderContractVersion,
+    buildId: input.buildId,
+    locale,
+    sourceLocale,
+    preset: project.site.preset,
+    presetDigest: scopeDigest(templateEntries, input.sha256Hex),
+    site: {
+      name: project.site.name,
+      author: project.site.author,
+      basePath: project.site.basePath,
+    },
+    pages: manifestPages,
+    assets,
+    sourceFingerprints,
+    inputCounts: {
+      works: siteWorkIds.size,
+      assets: assets.length,
+      pages: selectedPageCount,
+      collections: siteCollectionIds.size,
+    },
+  };
+
+  return ok({
+    locale,
+    sourceLocale,
+    preset: project.site.preset,
+    basePath: project.site.basePath,
+    pages,
+    assets,
+    manifest,
+    blocking,
+    warnings,
+  });
+}

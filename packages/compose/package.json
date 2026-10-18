@@ -13,5 +13,14 @@
   "files": [
     "dist"
   ],
-  "sideEffects": false
+  "sideEffects": false,
+  "dependencies": {
+    "@psb/core-schema": "workspace:*",
+    "@psb/git-service": "workspace:*",
+    "@psb/i18n": "workspace:*",
+    "@psb/media": "workspace:*",
+    "@psb/project-io": "workspace:*",
+    "@psb/templates": "workspace:*",
+    "@psb/ui-tokens": "workspace:*"
+  }
 }
