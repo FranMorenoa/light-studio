@@ -20,7 +20,7 @@ sources:
 ---
 
 > **本文回答什么**：谁导出什么、谁依赖谁、哪些边被机器禁止。不回答「功能怎么做」——那是 PRD 与 `docs/specs/` 的事。
-> **本文不管什么**：字段与不变量（`data-model.md`）、目录落位（`project-layout.md`）、产物结构（`build-output.md`）、46 条 code 逐条语义（`diagnostics.md`）、12 条规则判定条件（`checks.md`）、模板契约条款（`template-contract.md`）、命令面与退出码表（`skill-commands.md`）。**重述即分叉**，本文只引用编号。
+> **本文不管什么**：字段与不变量（`data-model.md`）、目录落位（`project-layout.md`）、产物结构（`build-output.md`）、50 条 code 逐条语义（`diagnostics.md`）、12 条规则判定条件（`checks.md`）、模板契约条款（`template-contract.md`）、命令面与退出码表（`skill-commands.md`）。**重述即分叉**，本文只引用编号。
 > **依据**：`ARCHITECTURE.md` §7（仓库结构）、§7.1（包边界门禁）、§11（运行时架构），D-012 / D-013 / D-014 / D-024 / D-026 / D-027。
 
 ## 1. 包清单与命名对照
@@ -168,8 +168,8 @@ validation / checks / compose / site-runtime / skill-cli / ui-kit / apps/studio 
 
 ### 5.1 `core-schema`
 
-**一句话**：全仓唯一的契约形状源——zod schema、TS 类型、46 条诊断 code 常量、地址约束与不变量纯函数。
-**拥有**：六类实体的 zod 与 `z.infer` 类型；`Diagnostic` / `Severity` / `DiagnosticTarget` / `Conclusion` 四个横切形状与 `DiagnosticCode` / `DiagnosticCodeSpec` / `DiagnosticCategory`；`DIAGNOSTIC_CODES`（46 条 spec 行）；`LockInfo` / `LockMode`；保留字清单 `RESERVED_ADDRESSES` 与 `ADDRESS_MAX_LENGTH`；`graphemeCount` 与 `checkAddressFormat` 纯函数；`schemaVersion` 比较。
+**一句话**：全仓唯一的契约形状源——zod schema、TS 类型、50 条诊断 code 常量、地址约束与不变量纯函数。
+**拥有**：六类实体的 zod 与 `z.infer` 类型；`Diagnostic` / `Severity` / `DiagnosticTarget` / `Conclusion` 四个横切形状与 `DiagnosticCode` / `DiagnosticCodeSpec` / `DiagnosticCategory`；`DIAGNOSTIC_CODES`（50 条 spec 行）；`LockInfo` / `LockMode`；保留字清单 `RESERVED_ADDRESSES` 与 `ADDRESS_MAX_LENGTH`；`graphemeCount` 与 `checkAddressFormat` 纯函数；`schemaVersion` 比较。
 **不拥有**：任何 I/O；任何判定逻辑（`checks`）；任何文案（ADR-0004 恢复的 `i18n`，见 §5.13）；地址唯一性判定（`project-io` 落盘时校验、规则在 `checks`）；`Result<T>` 的具体形状（D-051：各包自带同形别名，本包不导出）。
 **依赖**：内部 无。第三方仅 `zod@4.6.7`——同一份定义要出 Studio 表单校验、运行时校验、给 agent 的 JSON Schema，换 zod 等于换三处契约。
 
@@ -179,7 +179,7 @@ export interface Diagnostic { code: DiagnosticCode; severity: Severity; params: 
 // Conclusion 类型在本包导出，但**字段不在此重述**：以 docs/specs/checks.md §5 为唯一权威（ADR-0001 / D-061）
 export const WorkSchema: z.ZodType<Work>;  // Page / Asset / Collection / Project / Module / Frame / Localized 同构
 export type PageKind = 'home' | 'about' | 'gallery' | 'detail-preset' | 'custom';
-export const DIAGNOSTIC_CODES: readonly DiagnosticCodeSpec[];  // 46 条 spec 行；DiagnosticCode 是由它派生的联合（diagnostics.md §6）
+export const DIAGNOSTIC_CODES: readonly DiagnosticCodeSpec[];  // 50 条 spec 行；DiagnosticCode 是由它派生的联合（diagnostics.md §6）
 export const RESERVED_ADDRESSES: readonly string[];            // 12 个路由词（D-054 / D-059，清单见 D-054）；ADDRESS_MAX_LENGTH = 60
 export interface LockInfo { pid: number; host: string; startedAt: string; appVersion: string; mode?: 'process' | 'session'; sessionId?: string; task?: string; }  // 形状在这里，读写协议在 project-io（D-052、ADR-0003）
 export function graphemeCount(text: string): number;              // Intl.Segmenter，data-model.md §4
@@ -311,30 +311,30 @@ export function aggregateDiagnostics(list: Diagnostic[]): Diagnostic[];
 ### 5.8 `compose`
 
 **一句话**：纯函数取材层——引用闭包、模块 → 页面、每语言产物清单（zod 源）与过期判定。
-**拥有**：引用闭包（C-09：未引用素材一字节不出）；`follow` / `fixed` 展开；`Page.modules[]` 顺序（唯一权威）；每页 `inputs[]` 与 `inputDigest`；`SiteManifest` 的组装、回填（`finalizeManifest`）与序列化（**形状本身归 `core-schema`**，D-070）；五个 scope 的 `sourceFingerprints`；`hreflang` 表（D-021 靠 `pageId` 关联）；`ArtifactFreshness` 三态。
-**不拥有**：写 html（`site-runtime`）；写盘（`skill-cli`）；生成派生图（`media`）；「模板是否接受某模块」的规则（`templates` 提供，`compose` 只调用并据此返回阻塞项）。
-**依赖**：内部 `core-schema`（十一个共享形状，D-070）、`project-io`（`canonicalJson` / `scopeDigest`）、`media`（只取 `readImageMeta` / `planVariants`，不自己派生图）、`templates`、`i18n`（固定文案与 lang 回退，ADR-0016 / D-071）。第三方**零**——取材是产品核心语义，引第三方图/树库只是把复杂度搬进来。
+**拥有**：引用闭包（C-09：未引用素材一字节不出）；`follow` / `fixed` 展开；`Page.modules[]` 顺序（唯一权威）；每页 `inputs[]` 与 `inputDigest`；`SiteManifest` 的组装、回填（`finalizeManifest`）与序列化（**形状本身归 `core-schema`**，D-070）；五个 scope 的 `sourceFingerprints`；`hreflang` 表（D-021 靠 `pageId` 关联）；`ComposedSite.navigation` 的投影（顺序与文案取自 `Project.navigation`，渲染层不再排序，ADR-0017 / D-080）；`ComposedCatalogEntry.count` 的计算（ADR-0017 / D-078）；`ArtifactFreshness` 三态。
+**不拥有**：写 html（`site-runtime`）；写盘（`skill-cli`）；生成派生图（`media`）；「模板是否接受某模块」的规则（`templates` 提供，编排层 `loadTemplate` 后校验，`compose` 不加载模板，ADR-0017 / D-074）；把 `planVariants` 结果装进 `assetFiles`（编排层传，ADR-0017 / D-084）。
+**依赖**：内部只有 `core-schema`（十一个共享形状，D-070）与 `project-io`（`canonicalJson` / `scopeDigest` / `pageDigest`）。D-071 允许的 `media` / `i18n` 两条边本轮未用（派生图与固定文案都不在纯函数取材层）。第三方**零**——取材是产品核心语义，引第三方图/树库只是把复杂度搬进来。
 
 构建期分两阶段（ADR-0016 / D-073）：`composeSite()` 产出 `ComposedSite`，其中 `manifest` 是**骨架**（没有 `pages[].bytes` / `sha256` / `builtAt` / `warnings`）；`site-runtime` 渲完 html 后由 `finalizeManifest()` 回填成最终 `SiteManifest`。两个 digest 口径要分清：`RenderContext.manifestDigest` 对骨架算、`publish-record.json` 的 `manifestDigest` 对最终 manifest 算。
 
 ```ts
 // 十一个共享形状（SiteManifest / PageArtifact / AssetArtifact / ComposedSite / ComposedPage /
-// RenderedPage / SlotAssignment / ComposeInput / SourceFingerprintScope / ArtifactFreshness 等）
-// 全部定义在 core-schema（D-070），本包只 re-export 类型、转发 SiteManifestSchema
+// ComposedNavEntry / RenderedPage / ComposeInput / SourceFingerprintScope / ArtifactFreshness 等）
+// 定义在 core-schema（D-070）；SlotAssignment 例外，形状归 site-runtime（ADR-0017 / D-075）
 export const SiteManifestSchema: z.ZodType<SiteManifest>;    // 从 core-schema 转发，不在此定义
 export type SourceFingerprintScope = 'content' | 'project' | 'templates' | 'renderer' | 'assets';
 export type ArtifactFreshness = { state: 'fresh' } | { state: 'stale'; scopes: SourceFingerprintScope[] } | { state: 'unknown'; reason: 'tool-version' | 'schema-version' };
-export function composeSite(input: ComposeInput): Promise<Result<ComposedSite>>;   // 含 pages / assets / manifest 骨架 / blocking
+export function composeSite(input: ComposeInput): Promise<Result<ComposedSite>>;   // 纯函数，不读盘、不加载模板（D-074）
 export function finalizeManifest(input: { composed: ComposedSite; rendered: readonly RenderedPage[]; sha256Hex: (bytes: Uint8Array) => string; builtAt: string }): SiteManifest;  // D-073 回填
 export function collectClosure(input: { pages: Page[]; collections: Collection[]; works: Work[]; assets: Asset[] }): Result<Asset[]>;
 export function serializeManifest(manifest: SiteManifest): string;                 // canonicalJson，唯一序列化口径
-export function computeFreshness(manifest: SiteManifest, current: Record<SourceFingerprintScope, string>): ArtifactFreshness;
+export function computeFreshness(manifest: SiteManifest, current: Record<SourceFingerprintScope, string>, input: { toolVersion: string }): ArtifactFreshness;  // 当前版本由调用方注入（D-081）
 ```
 
 ### 5.9 `site-runtime`
 
 **一句话**：渲染内核——把 `ComposedSite` + `TemplateBundle` 变成 html 字符串与相对路径，纯函数、不落盘。
-**拥有**：插槽填充（`module.type` → `slot.accepts`）与 `data-slot` 钩子；`srcset` / `sizes`；`build-output.md` §8 的**唯一**路径实现（相对或 `basePath`，禁止混用）；`lang` / `hreflang` 输出；旧地址页与撤下页两种产物；`renderer.mjs` 受控沙箱（5s 超时、能力白名单、逃逸检测，ADR-0002）。
+**拥有**：插槽填充（`module.type` → `slot.accepts`）与 `data-slot` 钩子；`SlotAssignment` 形状本身（`slot` 字段类型 `SlotName` 归 `templates`，L0 不能依赖它，ADR-0017 / D-075）；`srcset` / `sizes`；`build-output.md` §8 的**唯一**路径实现（相对或 `basePath`，禁止混用）；`lang` / `hreflang` 输出；旧地址页与撤下页两种产物；`renderer.mjs` 受控沙箱（5s 超时、能力白名单、逃逸检测，ADR-0002；实现用 `node:vm`，ADR-0017 / D-083）。
 **不拥有**：写文件（返回 `{ path, html }`）；Next.js 路由与静态导出（`apps/site-runtime`）；manifest（`compose`）；模板内容（`templates`）；任何让 `Date.now()` 进 html 的机会。
 **依赖**：内部 `core-schema`（共享形状，D-070）、`templates`、`compose`（只用模型类型）、`ui-tokens`、`i18n`（旧地址页/撤下页固定文案与 lang 回退，ADR-0016 / D-071）。第三方 `react` + `react-dom/server`（`renderToStaticMarkup`，ADR-0016 / D-072 是「内核包不得有 React」的唯一例外，禁用 `react-dom/client` 与 `next`）。不引 `handlebars` / `eta`——模板已是 JSON 声明式，再加字符串模板引擎等于两套渲染语法。
 
@@ -347,7 +347,7 @@ export interface RenderContext { locale: string; sourceLocale: string; basePath:
 export function renderPage(input: { site: ComposedSite; bundle: TemplateBundle; page: ComposedPage; ctx: RenderContext }): Promise<Result<RenderedPage>>;
 export function renderMovedAlias(input: { page: ComposedPage; ctx: RenderContext }): Promise<Result<RenderedPage>>;
 export function renderWithdrawn(input: { page: ComposedPage; ctx: RenderContext }): Promise<Result<RenderedPage>>;
-export function runRendererScript(script: string, data: unknown, opts: { timeoutMs?: number }): Promise<Result<string>>;  // §12 沙箱
+export function runRendererScript(script: string, data: unknown, opts: { timeoutMs?: number; templateId?: string }): Promise<Result<string>>;  // §12 沙箱；templateId 进入诊断 target（D-076）
 ```
 
 ### 5.10 `ui-tokens`
@@ -401,7 +401,7 @@ export async function main(argv: string[], deps: KernelDeps): Promise<number>;  
 ### 5.13 `i18n`
 
 **一句话**：诊断与界面文案的唯一目录——`code` → 字符串，按 locale 取，缺键回退 `sourceLocale`；纯数据 + 插值，零 I/O、零第三方。
-**拥有**：`codes/<locale>/*.json` 文案目录（46 条 `DiagnosticCode` 全覆盖，每个 code 一个键）；`t(code, params, locale)` 插值（占位符 `{name}`）；`LOCALES` 与 `SOURCE_LOCALE`；缺键回退到 `sourceLocale` 并在开发模式打一条日志（不抛错，不阻塞构建）。
+**拥有**：`codes/<locale>/*.json` 文案目录（50 条 `DiagnosticCode` 全覆盖，每个 code 一个键）；`t(code, params, locale)` 插值（占位符 `{name}`）；`LOCALES` 与 `SOURCE_LOCALE`；缺键回退到 `sourceLocale` 并在开发模式打一条日志（不抛错，不阻塞构建）。
 **不拥有**：发 code（`checks` / `templates` / `git-service` 各自发，code 集合由 `core-schema` 的 `DIAGNOSTIC_CODES` 定）；severity 判定；任何业务规则；语言列表的读写与语言切换 UI（`project.json` 的 `locales` 由 `project-io` 读写，切换入口在 `apps/studio`）。
 **依赖**：内部只有 `core-schema`（取 `DiagnosticCode` 与 `Locale` 类型）；本包处在 `core-schema` 之上的最低层（§3 的 L0+），不依赖任何其他包。第三方**零**——插值是几十行纯函数，引 `i18next` 等于把「缺键怎么办」换成别人的默认值，还要把运行时拖进 CLI。
 
@@ -421,7 +421,7 @@ export function missingKeys(locale: Locale): readonly string[];   // 开发态�
 
 | # | 契约 | 测什么 | 位置 |
 | --- | --- | --- | --- |
-| T1 | `core-schema` × 六份规格 | 46 条 code 与 `diagnostics.md` §6 集合相等；12 条不变量各一条测试；`params` 键名与表一致 | `tests/contracts/schema--specs.test.ts` |
+| T1 | `core-schema` × 六份规格 | 50 条 code 与 `diagnostics.md` §6 集合相等；12 条不变量各一条测试；`params` 键名与表一致 | `tests/contracts/schema--specs.test.ts` |
 | T2 | `checks` × `diagnostics` | 每条规则声明的 code ⊆ 表；43 个非 `check.*` code 至少被一条规则引用（ADR-0001 §4） | `tests/contracts/checks--diagnostics.test.ts` |
 | T3 | `templates` × `diagnostics` | 14 条加载校验的 code、级别、**执行顺序**与 `template-contract.md` §11 一致；短路行为有测试 | `tests/contracts/templates--diagnostics.test.ts` |
 | T4 | `compose` × `templates` | `accepts` 不覆盖时返回阻塞项而非静默丢弃（T-Q05）；章节下标不因模板重排而漂移 | `tests/contracts/compose--templates.test.ts` |
@@ -432,7 +432,7 @@ export function missingKeys(locale: Locale): readonly string[];   // 开发态�
 | T9 | `site-runtime` × `build-output` §8 | 渲染出的 `href`/`src` 与 `resolveHref` 同源；相对与 `basePath` 不混用 | `tests/contracts/runtime--links.test.ts` |
 | T10 | `ui-tokens` × `templates` | `tokens.allowed` ⊆ `TOKEN_NAMES`；断点 ⊆ `BREAKPOINTS` | `tests/contracts/tokens--templates.test.ts` |
 | T11 | 全域边界 | F1–F9 无违规；13 包 `exports` 形状一致（只有 `.` 与已登记例外）；公共面快照与源码一致 | `tests/contracts/boundaries.test.ts` |
-| T12 | `i18n` × 六份冻结规格 | 规格里 5 处 `packages/i18n` 引用（`diagnostics.md` §6 头注与 §9 门禁 3、`build-output.md` §3 的 `warnings`、`template-contract.md` §9 的模板令牌可读名、`ARCHITECTURE.md` §6.5）都能在包内找到对应导出；46 条 code 在每个 locale 都有键（`missingKeys()` 为空集） | `tests/contracts/i18n--specs.test.ts` |
+| T12 | `i18n` × 六份冻结规格 | 规格里 5 处 `packages/i18n` 引用（`diagnostics.md` §6 头注与 §9 门禁 3、`build-output.md` §3 的 `warnings`、`template-contract.md` §9 的模板令牌可读名、`ARCHITECTURE.md` §6.5）都能在包内找到对应导出；50 条 code 在每个 locale 都有键（`missingKeys()` 为空集） | `tests/contracts/i18n--specs.test.ts` |
 
 ## 7. 反例清单
 
@@ -461,7 +461,7 @@ export function missingKeys(locale: Locale): readonly string[];   // 开发态�
 
 | 序 | 包 | 进入阶段 1 的范围 | 前置 |
 | --- | --- | --- | --- |
-| 1 | `core-schema` | 全部 schema + `Result`/`Diagnostic` + 46 条 code 常量 + 地址纯函数 | — |
+| 1 | `core-schema` | 全部 schema + `Result`/`Diagnostic` + 50 条 code 常量 + 地址纯函数 | — |
 | 2 | `i18n` | `codes/zh-CN` 全量 + `t()` + `LOCALES` + 缺键回退（ADR-0004：紧跟 `core-schema`） | 1 |
 | 3 | `ui-tokens` | `tokens.css` + `TOKEN_NAMES` + `BREAKPOINTS` | — |
 | 4 | `project-io` | 读写 + `canonicalJson` / `scopeDigest` + 原子写 + `.lock`（ADR-0003 三可选字段）+ `resolveWritePermission` | 1 |

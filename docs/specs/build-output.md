@@ -118,7 +118,7 @@ dist/
 | `sha256` | `sha256` | 原图内容指纹（与 `Asset.sha256` 一致，用于核对没有换成别的图） |
 | `width` / `height` | `number` | 原图尺寸（派生图只缩放不裁切，比例据此推导） |
 | `files` | `{path, w, format, bytes, sha256}[]` | 该图的所有派生档位，按 `w` 升序 |
-| `usedBy` | `ulid[]` | 引用它的作品 id（便于回答「删了会影响谁」） |
+| `usedBy` | `ulid[]` | 引用它的**产物 id**：正页/旧地址页/撤下页取 `PageArtifact.id`（即 `Page.id`），作品详情页取 `Work.id`（detail 页的 `PageArtifact.id` 就是作品 id）。同一素材被同一页的多个模块引用只计一次，按 id 排序（ADR-0017 / D-079） |
 
 ---
 

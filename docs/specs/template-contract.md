@@ -300,13 +300,13 @@ templates/
 
 ## 12. 受控渲染脚本（`renderer.mjs`）
 
-**首版允许，但必须跑在受控沙箱里**（T-Q01 由 ADR-0002 拍板改为允许）。代价是这四个问题必须在首版就答完：「它能读什么、能写什么、超时怎么办、能不能联网」——下面七条就是这四个问题的答案，不是「以后再补」。
+**首版允许，但必须跑在受控沙箱里**（T-Q01 由 ADR-0002 拍板改为允许）。代价是这四个问题必须在首版就答完：「它能读什么、能写什么、超时怎么办、能不能联网」——下面四条就是这四个问题的答案，不是「以后再补」。
 
-开放时的约束（ADR-0002：首版即开放，因此这七条是首版实现范围，不是「以后再说」）：
+开放时的约束（ADR-0002：首版即开放，因此这四条是首版实现范围，不是「以后再说」；机制在 ADR-0017 / D-077 定为 `node:vm`）：
 
-1. 只在 `worker_threads` 里跑，超时 5s 即 `template.renderer_timeout`。
-2. 不传 `fs`、`net`、`child_process`，只传只读的数据对象。
-3. 输出必须是**字符串 SVG/HTML 片段**，由运行时插进插槽；不得返回可执行脚本。
+1. 在独立 `vm` 上下文里**同步**执行，超时 5s 即 `template.renderer_timeout`。`node:vm` 不是安全边界，它只防「模板写错/死循环拖死构建」；真隔离（权限模型、子进程）留给未来的 `worker_threads` 或 `--experimental-permission`，换实现时这四条不变。
+2. 不传 `fs`、`net`、`child_process`，也不暴露 `require` / `process` / `import()`，只传只读的数据对象；数据先做可序列化校验，不可序列化即 `template.renderer_invalid`（`reason='data.not-serializable'`）。
+3. 输出必须是**字符串 SVG/HTML 片段**，由运行时插进插槽；不得返回可执行脚本。`render` 缺失、抛错或返回非字符串一律 `template.renderer_invalid`（`reason` 见 `diagnostics.md` §6）。
 4. 违反即 `template.renderer_escape`，并禁用该模板直到作者修复。
 
 ## 13. 反例

@@ -25,14 +25,14 @@ sources:
 
 | 编号 | 文件 | 状态 | 行数 | 冻结与否 |
 | --- | --- | --- | --- | --- |
-| G-01 | [data-model.md](data-model.md) | **冻结** | 344 | 已冻结（2026-10-18） |
+| G-01 | [data-model.md](data-model.md) | **冻结** | 349 | 已冻结（2026-10-18） |
 | G-02 | [project-layout.md](project-layout.md) | **冻结** | 246 | 已冻结（2026-10-18） |
-| G-08 | [build-output.md](build-output.md) | **冻结** | 373 | 已冻结（2026-10-18） |
-| G-03 | [diagnostics.md](diagnostics.md) | **冻结** | 371 | 46 个 code、10 段；已冻结（2026-10-18，ADR-0002） |
+| G-08 | [build-output.md](build-output.md) | **冻结** | 378 | 已冻结（2026-10-18） |
+| G-03 | [diagnostics.md](diagnostics.md) | **冻结** | 375 | 50 个 code、10 段；已冻结（2026-10-18，ADR-0002） |
 | G-04 | [checks.md](checks.md) | **冻结** | 267 | 12 条规则；已冻结（2026-10-18，ADR-0002） |
 | G-05 | [template-contract.md](template-contract.md) | **冻结** | 348 | 10 条待确认全部关闭；已冻结（2026-10-18，ADR-0002） |
 | G-06 | [skill-commands.md](skill-commands.md) | **冻结** | 437 | 命令面 5 + `session`；S-Q 7 条已关闭（ADR-0003 / ADR-0005） |
-| G-07 | [`docs/architecture/packages.md`](../architecture/packages.md) | **冻结** | 486 | 13 包；P-Q 7 条已关闭（ADR-0004）；P-Q 七条已裁决 |
+| G-07 | [`docs/architecture/packages.md`](../architecture/packages.md) | **冻结** | 497 | 13 包；P-Q 7 条已关闭（ADR-0004）；P-Q 七条已裁决 |
 | G-09 | [`docs/dev/testing.md`](../dev/testing.md) | **冻结** | 350 | 分层 / 三样本 / 10 条 e2e；TS-Q 10 条已关闭 |
 | G-10 | `docs/dev/toolchain.md` | 部分（D-028 已定版本） | — | — |
 | G-11 | `CONTRIBUTING.md` 等 | 已写（2026-10-18，Round 13） | — | — |
@@ -186,3 +186,4 @@ G-06 + G-07 → G-09 测试策略          契约的交叉点就是契约测试�
 | [ADR-0014](../adr/0014-performance-budget-freeze.md) | 冻结 G-12 性能预算：导入 50 张 ≤90s、单图派生 ≤2s、内存峰值 ≤1GB、预览首屏 ≤1.5s | D-063；新增 `performance.md`；`template-contract.md` §11-12 的「性能预算」终于有落点 |
 | [ADR-0015](../adr/0015-templates-contract-closure.md) | P2 `templates` 收口：内置预设根由 app 装配注入、`templates` 直接依赖 zod@4.6.7、warning 级发现不走 `Result` 走 `scanStyles` | D-064～D-066；`packages.md` §5.5 与 §10 的 P-Q01、`toolchain.md` §4.2 |
 | [ADR-0016](../adr/0016-render-chain-contract-closure.md) | P3 渲染链收口：五类指纹、`basePath` 字段化、撤下/旧地址来源、十一个共享形状归 `core-schema`、两包依赖边、`site-runtime` 的 React 例外、两阶段构建 | D-067～D-073；`build-output.md` §2/§3/§4/§5/§8/§9、`data-model.md` §6、`template-contract.md` §9、`packages.md` §3/§5.8/§5.9、`toolchain.md` §4.2、`.dependency-cruiser.js` |
+| [ADR-0017](../adr/0017-render-chain-integration.md) | P3 汇流 24 条裁定：`compose` 不接模板束、`SlotAssignment` 归 `site-runtime`、四个新诊断 code、沙箱定 `node:vm`、目录计数、导航投影、`toolVersion` 注入、文案条数由契约表推导 | D-074～D-083；`diagnostics.md` §6、`template-contract.md` §8/§12、`packages.md` §5.8/§5.9、`build-output.md` §9、`data-model.md` §6.3 |

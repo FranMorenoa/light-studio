@@ -41,7 +41,7 @@ sources:
 | 层 | 环境与工具 | 测什么（举到编号） | 明确不测 | 时长上限 |
 | --- | --- | --- | --- | --- |
 | 单元 `U-` | vitest 5.0.5，node 环境，无网络，无真实 Git | 纯函数：路径拼接与 240 字符预算（`project-layout.md` §9）、字素簇计数（Q-02）、规范化与指纹（`build-output.md` §4.1）、`Result` 失败模型与 `errorKind`（`ARCHITECTURE.md` §11.1）、code 渲染与 `params` 类型（`diagnostics.md` §4.1） | 跨文件一致性、窗口、写用户项目、文件锁 | 单文件 ≤2s，全量 ≤60s |
-| 契约 `K-` | vitest + 冻结规格的结构化副本 | `data-model.md` 的 zod 与 I-01～I-12 的映射；`diagnostics.md` §8.1 的四组断言（46 条 code 的 severity / `params` / `target` / 时机）；`checks.md` 的 12 条规则与 code 双向闭合（§9 第 3 条）；`template-contract.md` §11 的 14 条；`build-output.md` §11 的 8 项 | 行为路径、真实构建、真实模板渲染结果 | 全量 ≤30s |
+| 契约 `K-` | vitest + 冻结规格的结构化副本 | `data-model.md` 的 zod 与 I-01～I-12 的映射；`diagnostics.md` §8.1 的四组断言（50 条 code 的 severity / `params` / `target` / 时机）；`checks.md` 的 12 条规则与 code 双向闭合（§9 第 3 条）；`template-contract.md` §11 的 14 条；`build-output.md` §11 的 8 项 | 行为路径、真实构建、真实模板渲染结果 | 全量 ≤30s |
 | 夹具 `F-` | vitest + 真实临时目录 + 本地 `git init` | 三样本的打开 / 检查 / 构建（进程内），断言 **code 集合精确相等**、产物文件清单精确相等、不变量逐条成立 | Electron、浏览器、截图、跨重启 | 单样本 ≤120s，三样本合计 ≤180s |
 | 端到端 `E2E-` | playwright + Electron 壳 + 真实本地预览 | 真实窗口里的用户旅程、重启后的状态复原、跨进程边界（§5 十条，写死） | 校验器细节（属 `F-`）、像素比对、单组件渲染、接口契约 | 单条 ≤180s，全量 ≤15min |
 
@@ -80,7 +80,7 @@ sources:
 | 项 | 规格 |
 | --- | --- |
 | 规模 | 1 张图、1 件单图作品、1 个页面（`home`）、1 条导航项、1 种语言 |
-| 目录要点 | `project.json` 最小合法集；`content/assets.json` 1 条；`content/works/<slug>.md` 1 件 `kind=single`；`content/pages/home.md` 用 `catalog` 模块；`templates/` 用内置纯声明式预设 |
+| 目录要点 | `project.json` 最小合法集；`content/assets.json` 1 条；`content/works/<ULID>.md` 1 件 `kind=single`（作品文件名是 **ULID**，不是 slug；slug 只在 `project.addresses` 里，ADR-0017 / D-083）；`content/pages/home.md` 用 `catalog` 模块；`templates/` 用内置纯声明式预设 |
 | 覆盖不变量 | I-01、I-02、I-03、I-10；另加 C-06 的引用完整性（CHK-06 / CHK-07 的输入面） |
 | 覆盖 code | 干净态：**零 error、零 warning**（这条本身是断言）；演进态：改 `slug` 触发 `address.duplicate`、`address.invalid_chars`，改标题触发 `work.title_too_long` |
 | 用途 | `U-` 之外唯一允许「全绿基线」的样本；e2e 冒烟与首次构建的最短路径 |

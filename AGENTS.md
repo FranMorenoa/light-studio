@@ -12,7 +12,7 @@
 2. **不提供云端账号、云存储、代部署**，没有内置 AI 任务中心。
 3. 目标用户是**有照片的学生摄影师**，不是企业后台用户。
 
-当前阶段：**阶段 1（内核最小闭环）进行中**——阶段 0 基座与第一批八个内核包已合入 `main`；第二批的 P1「收口」（跨包唯一来源、开发期源码解析，Round 17）、P2「`templates` 契约级实现」（Round 19）与 P3 开工前的渲染链契约收口（Round 20，`ADR-0016`）也已完成；`compose` / `site-runtime` / `skill-cli` 仍是空壳，下一段是 P3 的「渲染链」（`compose` + `site-runtime` 单工作树）。进度只看 `docs/ROADMAP.md` §2。
+当前阶段：**阶段 1（内核最小闭环）进行中**——阶段 0 基座与第一批八个内核包已合入 `main`；第二批的 P1「收口」（Round 17）、P2「`templates` 契约级实现」（Round 19）、P3 开工前的渲染链契约收口（Round 20，`ADR-0016`）与 P3「渲染链」（`compose` + `site-runtime`，Round 21，`ADR-0017`）都已完成；只剩 `skill-cli` 一个空壳，下一段是 P4。进度只看 `docs/ROADMAP.md` §2。
 
 ## 2. 首次读取顺序（三步，不要通读全仓）
 
@@ -40,14 +40,14 @@
 | 改实体、字段、不变量 | `docs/specs/data-model.md`（12 条不变量 I-01～I-12） |
 | 改用户项目目录、文件名、迁移 | `docs/specs/project-layout.md` |
 | 改 dist 结构、manifest、指纹、过期判断 | `docs/specs/build-output.md`（五个 scope） |
-| 加/改诊断 code | `docs/specs/diagnostics.md`（46 条；新增要过 §11 冻结条件） |
+| 加/改诊断 code | `docs/specs/diagnostics.md`（50 条；新增要过 §11 冻结条件） |
 | 改检查时机、拦不拦、只读子集 | `docs/specs/checks.md`（12 条规则） |
 | 改模板能力、插槽、换版式 | `docs/specs/template-contract.md` |
 | 改 Skill 命令、退出码、锁语义 | `docs/specs/skill-commands.md` |
 | 改包边界、导出清单 | `docs/architecture/packages.md` |
 | 写测试、选测试层级 | `docs/dev/testing.md` |
 | 加依赖、升版本、环境跑不起来 | `docs/dev/toolchain.md`（版本单点；改它要开 ADR） |
-| 为什么这么设计 / 有哪些决策 | `docs/ARCHITECTURE.md` §2 决策表（D-001～D-073） |
+| 为什么这么设计 / 有哪些决策 | `docs/ARCHITECTURE.md` §2 决策表（D-001～D-083） |
 | 拆并行工作树、写一轮结束的手记 | `docs/dev/parallel-worktrees.md`（本文件 §8 是硬规则） |
 
 ## 5. 外部权威资料（只读，不在本仓）

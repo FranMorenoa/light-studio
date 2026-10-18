@@ -148,7 +148,7 @@ sources:
 
 ---
 
-## 6. code 表（46 条）
+## 6. code 表（50 条）
 
 列说明：`触发条件` 一列写的是**谓词**，不是文案。任何形如「地址 \"{slug}\" 超过 60 字符」的写法都是违规（见 §9 反例 1）。文案在 `packages/i18n/messages/<locale>/diagnostics.json`，按 code 查表 + ICU 插值。
 
@@ -171,7 +171,7 @@ sources:
 | `media.duplicate_suspected` | info | 两个 `Asset` 指纹不同，但 `width`、`height`、`exif.capturedAt`、`exif.camera` 全等——疑似同图转码（L-Q04 已定：不同扩展名按字节算两份，所以只提示、不改判） | `assetId: string`, `candidateId: string`, `width: number`, `height: number` | `asset` / `<assetId>` | 保存 |
 | `media.delete_blocked_by_reference` | error | 删除素材时它仍被 `Work.assetId`、`Work.members[]` 或 `sceneNotes` 键引用（I-04 / C-06） | `assetId: string`, `count: number`, `ids: string` | `asset` / `<assetId>` | 关系 |
 
-### 6.3 `work`（5）
+### 6.3 `work`（6）
 
 | code | severity | 触发条件 | params（字段名: 类型） | target | 归类 |
 | --- | --- | --- | --- | --- | --- |
@@ -180,13 +180,15 @@ sources:
 | `work.series_single_member` | warning | `SeriesWork.members.length === 1`（I-08：可保存、可排除出站；「曾公开则暂停本次发布」是发布级对同一条结论的升级，见 `checks.md` C-Q01） | `workId: string`, `memberCount: number` | `work` / `<workId>` | 关系 |
 | `work.cover_not_in_members` | error | `coverAssetId` 非 null 且不在 `members` 内（I-06） | `workId: string`, `coverAssetId: string` | `work` / `<workId>` | 保存 |
 | `work.missing_asset` | error | `work.assetId`、`members[]` 或 `sceneNotes` 的键指向 `assets.json` 里不存在的 `assetId` | `workId: string`, `assetId: string`, `field: string` | `work` / `<workId>` | 关系 |
+| `work.missing` | error | 页面模块或合集引用的 `workId` 在 `content/works/` 里不存在（引用已失效）；`field` 说明引用位置（ADR-0017 / D-077） | `workId: string`, `field: string` | `work` / `<workId>` | 关系 |
 
-### 6.4 `collection`（2）
+### 6.4 `collection`（3）
 
 | code | severity | 触发条件 | params（字段名: 类型） | target | 归类 |
 | --- | --- | --- | --- | --- | --- |
 | `collection.delete_blocked_by_page` | error | 删除合集时仍有 `Module.source.mode='follow'` 的 `collectionId` 指向它（I-11 / M05-R03） | `collectionId: string`, `count: number`, `ids: string` | `collection` / `<collectionId>` | 关系 |
 | `collection.has_children` | error | 删除父合集时其子合集 `parentId` 仍指向它、未被安置（M05-R01 异常分支） | `collectionId: string`, `count: number`, `ids: string` | `collection` / `<collectionId>` | 关系 |
+| `collection.cycle` | error | 合集父子链出现环（`parentId` 沿链回到自身，I-11 的阻断分支）；`ids` 是环上全部 id（ADR-0017 / D-077） | `collectionId: string`, `count: number`, `ids: string` | `collection` / `<collectionId>` | 关系 |
 
 ### 6.5 `page`（5）
 
@@ -230,7 +232,7 @@ sources:
 
 ---
 
-### 6.10 `template`（15）
+### 6.10 `template`（17）
 
 | code | severity | 触发条件 | params（字段名: 类型） | target | 归类 |
 | --- | --- | --- | --- | --- | --- |
@@ -239,8 +241,9 @@ sources:
 | `template.duplicate_id` | error | `templateId` 与目录名不一致，或同 id 出现两个模板 | `templateId: string`, `directoryName: string` | `artifact` / 路径 | 源码 |
 | `template.contract_mismatch` | error | `contractVersion` 与运行时支持版本不等 | `templateId: string`, `found: number`, `supported: number` | `artifact` / 路径 | 源码 |
 | `template.slot_unknown` | error | 插槽名不在封闭集内，或 layout 引用了未声明的插槽 | `templateId: string`, `slot: string`, `location: string` | `artifact` / 路径 | 源码 |
+| `template.slot_duplicate` | error | 同一 layout 里同一个插槽出现两次（`location='layout'`；重复不是「未知」，单独成条，ADR-0017 / D-076） | `templateId: string`, `slot: string`, `location: string` | `artifact` / 路径 | 源码 |
 | `template.module_not_accepted` | error | 模块类型不被该插槽接受（含换版式时的不兼容） | `templateId: string`, `slot: string`, `moduleType: string`, `pageId: string` | `page` / `<pageId>#<moduleIndex>` | 源码 |
-| `template.missing_layout` | error | `layouts` 未覆盖 **五类** 页面 kind 之一（`data-model.md` §6.2） | `templateId: string`, `pageKind: string` | `artifact` / 路径 | 源码 |
+| `template.missing_layout` | error | `layouts` 未覆盖 **五类** 页面 kind 之一（`data-model.md` §6.2） | `templateId: string`, `pageKind: string` | `artifact` / 路径；`page` / `<pageId>`（已知命中页时，ADR-0017 / D-083） | 源码 |
 | `template.token_unknown` | error | `tokens.allowed` 里出现 ui-tokens 不存在的变量 | `templateId: string`, `token: string` | `artifact` / 路径 | 源码 |
 | `template.style_missing` | error | `styles[]` 里的文件不存在或不可读 | `templateId: string`, `path: string` | `artifact` / 路径 | 源码 |
 | `template.important_override` | warning | CSS 里用 `!important` 覆盖布局属性 | `templateId: string`, `selector: string`, `property: string` | `artifact` / 路径 | 源码 |
@@ -249,6 +252,7 @@ sources:
 | `template.breakpoint_unknown` | error | `@media` 断点不在公开站白名单（480 / 767 / 1120 / 1600）内 | `templateId: string`, `path: string`, `breakpoint: string` | `artifact` / 路径 | 源码 |
 | `template.renderer_timeout` | error | `renderer.mjs` 执行超时（5s）——受控沙箱，超时 5s（ADR-0002 起首版即启用） | `templateId: string`, `ms: number`, `scope: string` | `artifact` / 路径 | 源码 |
 | `template.renderer_escape` | error | `renderer.mjs` 尝试访问未授权能力（能力白名单见 `template-contract.md` §12） | `templateId: string`, `capability: string` | `artifact` / 路径 | 源码 |
+| `template.renderer_invalid` | error | `renderer.mjs` 可解析但结果不合契约；`reason` ∈ `syntax` / `render.missing` / `render.return` / `script.result` / `data.not-serializable`（ADR-0017 / D-076） | `templateId: string`, `reason: string` | `artifact` / 路径 | 源码 |
 
 **为什么第 7 条写「五类」而不是「六种」**：`data-model.md` §6.2 的 `Page.kind` 只有 `home` / `about` / `gallery` / `detail-preset` / `custom` 五个值；早期 G-05 草稿把版式层的 alias 当成了数据层枚举，已按 ADR-0001 统一以数据模型为准。
 
@@ -365,7 +369,7 @@ console.log(`diagnostics ok: ${table.size} codes x ${locales.length} locales`);
 本文从「草案」转「冻结 v1」需要同时满足：
 
 1. ~~§10 的 D-Q01～D-Q05 全部有结论~~ —— 已于 ADR-0001 / ADR-0002 全部拍板。
-2. §6 的 46 条 code 在 `packages/core-schema` 里有一份 `DIAGNOSTIC_CODES` 常量，且 `tsc` 能证明 `emit()` 的参数类型是它的子集（类型层挡住「实现里偷偷加 code」）。
+2. §6 的 50 条 code 在 `packages/core-schema` 里有一份 `DIAGNOSTIC_CODES` 常量，且 `tsc` 能证明 `emit()` 的参数类型是它的子集（类型层挡住「实现里偷偷加 code」）。
 3. §8 的两条脚本（`check-diagnostics.mjs` + `check-checks.mjs`）进 CI，且故意删一条文案时构建**确实**变红（验证门禁本身有效）。
 4. `zh` 与 `en` 两份文案目录同时存在并通过 §8.1 第 4 条断言——否则「换语言要重写规则」这个坑只是被推迟。
 5. 至少有一条诊断在真实故障下走通全链路：规则发出 → 界面按 code 渲染 → 点击 `target`/`evidence` 跳到出错位置。
