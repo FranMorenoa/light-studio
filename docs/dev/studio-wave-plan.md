@@ -78,3 +78,18 @@ sources:
 - **Vite 8 + React 19 首次接入**：`apps/studio` 需要 DOM lib 与 `jsx: react-jsx`；`packages/*` 仍禁 React（`site-runtime` 例外），脚手架提交里把 tsconfig 拆清楚。
 - **预览同源与 token**：iframe 走同源路径，token 放 query 会进日志，按 `ARCHITECTURE.md` §11.2 用一次性 token + `Origin` 校验，预览路由只读。
 - **组件单测无 testing-library**：断言 HTML 字符串会漏交互细节，交互靠 S4 的 e2e 补，不另引库。
+
+## 8. Wave 2 执行方案（2026-10-18 定，S4 之后）
+
+第一波与 S4 已收口（`ADR-0021` D-101～D-112）。Wave 2 按 §5 的 feature 切法只开 **2 棵树**，共享面由主会话在汇流时改。
+
+**前置契约（已落 `studio-http.md` §3）**：`POST /api/import/scan`、`POST /api/import/apply`、`GET /api/content/work/:id` 三条新路由；`POST /api/save` 的 `work` 补丁允许 `body` 键写正文。
+
+| 树 | 目录 / 分支 | 写范围 | 验收 |
+| --- | --- | --- | --- |
+| **A `import`** | `E:\project\code\Photography\studio-w2-import-A`，`feat/w2-a-import` | 新增 `apps/studio/src/server/import.ts`、`apps/studio/src/ui/features/import/**`、`tests/unit/studio/server/import.test.ts`、`tests/unit/studio/ui/import-page.test.tsx`；`apps/studio/package.json` 加 `@psb/media`；共享面只做最小增量（`routes.ts` 一条 `case`、`data/client.ts` 两个方法、`router.ts` + `StudioApp.tsx` 一个路由、`messages.ts` 一段文案） | 扫描真实目录列出候选（sha256/尺寸/重复标记）→ apply 复制到 `assets/originals/<sha256>.<ext>`、追加 `content/assets.json`、`createWorks` 时建单图作品；带 `.lock`；`typical` 夹具上端到端跑通；新增单测 ≥15；`pnpm check` 绿 |
+| **B `work-editor`** | `E:\project\code\Photography\studio-w2-editor-B`，`feat/w2-b-work-editor` | 新增 `apps/studio/src/server/content.ts`、`apps/studio/src/ui/features/work-editor/**`、`tests/unit/studio/server/content.test.ts`、`tests/unit/studio/ui/work-editor-page.test.tsx`；共享面最小增量（`routes.ts` 一条 `case`、`state.ts` 的 work 补丁支持 `body`、`client.ts` 两个方法、`router.ts` + `StudioApp.tsx` 一个带 id 的详情路由、`messages.ts` 一段文案、`WorksPage` 行内一个链接） | 从作品列表点进编辑 → 读 `content/works/<id>.md` 的 frontmatter + 正文 → 改标题/正文保存（走 `.lock`）→ 保存后 revision 递增；文件不存在给 `precondition`；新增单测 ≥15；`pnpm check` 绿 |
+
+**合并顺序与规则**：A 先合（`--no-ff`），B 树在 A 合入后 `git merge main` 再收工；两棵树都改到的共享文件（`routes.ts` / `client.ts` / `router.ts` / `StudioApp.tsx` / `messages.ts`）冲突按「两边都要」解，合完由主会话跑 `pnpm check` 与 `docs:check`。两棵树都不改 `docs/**`（除自己的手记 `docs/records/2026-10-18-w2-<A|B>-工作树手记.md`）、不 merge、不 push。
+
+**e2e（D-112）不塞进两棵树**：由主会话在 A/B 合完后单独做一片（Playwright `webServer` 两进程 + 令牌注入 + `representative` 项目副本），先落「打开 → 作品列表可见 → 预览 iframe 有 HTML」一条冒烟。
