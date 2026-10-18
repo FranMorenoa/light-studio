@@ -1,5 +1,7 @@
 /**
- * @psb/ui-kit —— 阶段 0 空壳，尚无实现。
- * TODO(阶段 1)：按 docs/architecture/packages.md §5.11「ui-kit」实装；13 包清单见 §1 第 10 行。
+ * @psb/ui-kit 的公开面（契约桩，见 `docs/architecture/packages.md` §5.11）。
+ *
+ * 实现放在 `components.tsx`：`.ts` 文件里不能写 JSX，而公开面必须能被
+ * 根 tsconfig 与 typescript-eslint 同时接住（两者都按 `.tsx` 处理）。
  */
-export {};
+export * from './components.js';
