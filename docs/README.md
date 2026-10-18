@@ -21,6 +21,7 @@ status: living
 - [分级检查规则](specs/checks.md) —— 保存 / 关系 / 源码 / 发布四级检查的规则清单（G-04）；每条规则固定五栏并绑定 code、不变量与失效 scope
 - [数据模型](specs/data-model.md) —— 摄影建站工具的实体、字段、不变量与 open questions（G-01）
 - [诊断 code 表](specs/diagnostics.md) —— 诊断 code、severity、参数名与目标的唯一权威表（G-03）；规则只输出 code + params，任何面向用户的句子都在 packages/i18n
+- [性能预算](specs/performance.md) —— G-12 性能预算：导入 50 张图、单图派生、内存峰值、预览首屏四个可测上限，含基准机口径、超预算判定与反例
 - [用户项目目录契约](specs/project-layout.md) —— 用户摄影项目目录的形状、字段落位、迁移与路径安全（G-02）
 - [规格索引](specs/README.md) —— 准备物 G-01～G-12 的索引、依赖顺序、字段归属与已关闭的待确认项
 - [Skill 命令规范](specs/skill-commands.md) —— psb 命令面、参数校验、退出码、stdout 机器接口与 M09-R03 只读锁语义（G-06）
@@ -45,6 +46,7 @@ status: living
 - [开发期解析只用 @psb/source 一条条件](adr/0011-dev-time-source-resolution.md) —— P1 要做跨包引用，但阶段 1 没有 dist；ADR-0009 §3.8 的「tsc 与 vitest 仍解析 dist」不成立，改为 tsc 根 program / vitest / eslint 三处共用 @psb/source 条件，dist 只服务发布与产物
 - [ADR-0012 第二批：把冻结正文对齐已经拍板的 D-051 / D-052 / D-055 / D-059](adr/0012-frozen-body-sync-p1.md) —— P1 回填跨包形状时撞到六处「冻结正文与已拍决定或实现不一致」；逐处订正正文而不是让代码将就——Result 不进 core-schema、checkAddressFormat 返回 boolean、LockInfo 归 core-schema、DIAGNOSTIC_CODES 是 spec 行、夹具层目录入表、保留字举例改为路由词
 - [ADR-0013 模板 CSS 静态扫描需要 postcss：补进内核依赖白名单](adr/0013-postcss-in-whitelist.md) —— packages.md §5.5 把 postcss 写进 templates 的依赖，但 toolchain.md §4.2 的运行时白名单只有 zod / yaml / sharp / execa；templates 树第一步就会撞上「不加白名单外依赖」。本轮把 postcss@8.5.30 补进白名单（仅 templates 可用、只 parse 不装插件）
+- [ADR-0014 冻结 G-12 性能预算](adr/0014-performance-budget-freeze.md) —— G-12 是准备清单里唯一没写的契约，而 template-contract §11 第 12 条已经引用「性能预算」——一个被引用的空指针。本 ADR 冻结 docs/specs/performance.md：四个可测上限（导入 50 张 ≤90s、单图派生 ≤2s、内存峰值 ≤1GB、预览首屏 ≤1.5s）+ 测量口径 + 110% 判定阈值
 
 ## 开发与发布（dev/）
 
