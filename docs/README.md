@@ -84,6 +84,7 @@ status: living
 - [i18n / ui-tokens 数据层落地与六项待拍板](records/2026-10-18-i18n-ui-tokens-待拍板.md) —— 工作树 B 把 @psb/i18n 文案骨架与 @psb/ui-tokens 令牌包写完后，pnpm check 只剩依赖门禁对包内相对导入的误伤；本记录留事实、证据与六件等拍板的事，未改任何冻结件
 - [G-12 性能基线（第一条记录）](records/2026-10-18-perf-baseline.md)
 - [阶段 0 仓骨架落地](records/2026-10-18-stage-0.md) —— 2026-10-18 建的基座：15 个工作区空壳、根配置、两条门禁与其负例自测、单个 ci.yml、changesets；含与冻结件的四处偏差与验收输出
+- [2026-10-18 W2 B 树工作树手记（作品编辑）](records/2026-10-18-w2-B-工作树手记.md) —— W2-B 树在 feat/w2-b-work-editor 上交付「作品列表 → 编辑页 → 保存（.lock）→ 回读」全链路；记录 .tsx 测试门禁的三处配置增量、与 studio-http.md §3 的载荷口径偏差、JSX 在 tests 下不可用的替代写法，与四个待拍板项
 - [2026-10-18 并行工作树：合流规则与「一轮结束写手记」定成硬规则](records/2026-10-18-worktree-handoff-rule.md) —— 六工作树合入 main 的当天，把「并行树怎么拆、边界在哪、一轮结束必须写什么、主会话怎么汇流」写成 docs/dev/parallel-worktrees.md，并在 AGENTS.md 增 §8 定为硬规则；同时把 D-042 的「不用合并节点」补上本地多树汇流例外
 - [2026-10-18 阶段 1 六工作树并行与汇流](records/2026-10-18-worktree-integration.md) —— 六个工作树并行做出八个包的实现，汇流到 feat/stage-0-baseline；记下各树产出、合并顺序、冲突解法、29 条越界项的收口口径与验证数字
 - [记录层约定](records/README.md) —— docs/records/ 放什么、怎么命名、为什么只增不改；发布与治理变更记录的固定四项
