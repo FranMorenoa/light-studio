@@ -1,9 +1,9 @@
 /**
  * 读取 `tests/fixtures/minimal/` 的最小样本，供 compose / site-runtime 的集成用例使用。
  *
- * 仓库里没有 content/*.md 的正式解析器（那是 P4 skill-cli 的读盘层），所以这里只实现
- * 「够测试用」的最小读取：`---` 包住的 JSON frontmatter + 忽略正文。格式约定与
- * docs/specs/project-layout.md 一致（实体一个文件，文件名是实体 id）。
+ * `content/*.md` 的 frontmatter 解析器在 `@psb/project-io`（ADR-0019 / D-093，YAML），
+ * 这里直接调它，不再自带一份 JSON 读取——两份解析器等于两个磁盘格式。
+ * 格式约定与 docs/specs/project-layout.md 一致（实体一个文件，文件名是实体 id）。
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -24,7 +24,10 @@ import {
   WorkSchema,
 } from '../../../packages/core-schema/src/index.js';
 import { sha256Hex } from '../../../packages/media/src/index.js';
-import { canonicalJson } from '../../../packages/project-io/src/index.js';
+import {
+  canonicalJson,
+  readFrontMatter as readYamlFrontMatter,
+} from '../../../packages/project-io/src/index.js';
 
 export const MINIMAL_FIXTURE_DIR = join(process.cwd(), 'tests', 'fixtures', 'minimal');
 
@@ -61,11 +64,11 @@ function readJsonFile(absolutePath: string): unknown {
 
 export function readFrontMatter(absolutePath: string): unknown {
   const text = readFileSync(absolutePath, 'utf8');
-  const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(text);
-  if (match === null || match[1] === undefined) {
-    throw new Error(`${absolutePath}: 缺少 --- 包住的 JSON frontmatter`);
+  const value = readYamlFrontMatter(text);
+  if (value === null) {
+    throw new Error(`${absolutePath}: 缺少 --- 包住的 YAML frontmatter（或不是映射）`);
   }
-  return JSON.parse(match[1]) as unknown;
+  return value;
 }
 
 function listMarkdown(dir: string): string[] {

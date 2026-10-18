@@ -84,6 +84,17 @@ function hreflangEntries(project: Project, entityId: string): HreflangEntry[] {
   return entries;
 }
 
+/**
+ * 产物里一张派生图的路径（`build-output.md` §3.2：`assets/<sha12>-<w>.<ext>`，内容寻址）。
+ *
+ * 项目里的派生图在 `assets/public/<sha>/<w>.webp`（`project-layout.md` §5），产物里换成
+ * 短名同内容寻址——图一变哈希就变、文件名跟着变，缓存自然失效；两个目录的映射只在这里
+ * 发生一次，`build` 搬文件时按同一口径落盘（D-099）。
+ */
+function artifactPathOf(asset: Asset, file: AssetArtifactFile): string {
+  return `assets/${asset.sha256.slice(0, 12)}-${String(file.w)}.${file.format}`;
+}
+
 function toComposedImage(asset: Asset, assetFiles: ComposeContext['assetFiles']): ComposedImage {
   return {
     assetId: asset.id,
@@ -91,7 +102,10 @@ function toComposedImage(asset: Asset, assetFiles: ComposeContext['assetFiles'])
     width: asset.width,
     height: asset.height,
     alt: asset.title,
-    files: assetFiles?.[asset.id] ?? [],
+    files: (assetFiles?.[asset.id] ?? []).map((file) => ({
+      ...file,
+      path: artifactPathOf(asset, file),
+    })),
   };
 }
 
@@ -329,7 +343,10 @@ function buildAssetArtifacts(
       sha256: asset.sha256,
       width: asset.width,
       height: asset.height,
-      files: [...(ctx.assetFiles?.[asset.id] ?? [])].sort((left, right) => left.w - right.w),
+      // 与页面里引用的路径同一口径（`artifactPathOf`），否则清单与 HTML 各说各话（D-099）。
+      files: [...(ctx.assetFiles?.[asset.id] ?? [])]
+        .sort((left, right) => left.w - right.w)
+        .map((file) => ({ ...file, path: artifactPathOf(asset, file) })),
       usedBy: [...(usedBy.get(asset.id) ?? [])],
     });
   }

@@ -5,12 +5,10 @@
  * 的形状，谁把磁盘读成形状没有归属。字段来源只有 `project.json`、`content/**`、
  * `assets/**`，不重述任何契约。
  *
- * **frontmatter 的已知阻塞（见手记 E-01）**：`project-layout.md:58` 写的是「YAML
- * frontmatter + 正文」，`toolchain.md` §4.2 把 `yaml@2.9.1` 分配给了 `project-io`，
- * 而 `project-io` 目前没有 content 解析器、`skill-cli` 也**无权**把它作为自己的依赖
- * （分配表只写了 project-io）。因此这里只认**仓库内所有夹具实际使用的 JSON frontmatter**
- * （`tests/fixtures/minimal/content/**`），YAML 子集不自造——§4.2 已明确否掉手写子集。
- * 换成 project-io 的解析器时只需要改 `readFrontMatter` 一个函数。
+ * **frontmatter 归 `project-io` 解析（ADR-0019 / D-093）**：`project-layout.md:58` 写的是
+ * 「YAML frontmatter + 正文」，`toolchain.md` §4.2 把 `yaml@2.9.1` 分配给 `project-io`。
+ * 本文件直接调 `@psb/project-io` 的 `readFrontMatter`，不自己实现 YAML 子集——手写子集
+ * 遇到引号、多行折叠就要修，§4.2 已明确否掉。
  */
 
 import { readdir, readFile, stat } from 'node:fs/promises';
@@ -38,6 +36,7 @@ import {
   collectionsFilePath,
   pagesDirPath,
   projectFilePath,
+  readFrontMatter,
   readProject,
   readSchemaVersion,
   worksDirPath,
@@ -76,19 +75,6 @@ function relativePosix(root: string, absolute: string): string {
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
-}
-
-/** `---` 包住的 JSON frontmatter（见文件头 E-01）。 */
-export function readFrontMatter(text: string): unknown {
-  const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/u.exec(text);
-  if (match === null) {
-    return null;
-  }
-  try {
-    return JSON.parse(match[1] ?? '') as unknown;
-  } catch {
-    return null;
-  }
 }
 
 function issueOf(sourceFile: string, path: string): SchemaIssue {
@@ -174,7 +160,10 @@ export async function loadContent(root: string): Promise<LoadResult<ContentLayer
       const front = readFrontMatter(normalized);
       if (front === null) {
         issues.push(
-          issueOf(relativePosix(root, absolute), `${kindLabel} 的 frontmatter 不是可解析的 JSON`),
+          issueOf(
+            relativePosix(root, absolute),
+            `${kindLabel} 的 frontmatter 不是可解析的 YAML 映射`,
+          ),
         );
         continue;
       }

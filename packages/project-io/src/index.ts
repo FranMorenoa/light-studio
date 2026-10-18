@@ -1,7 +1,8 @@
 /**
  * `@psb/project-io` —— 用户项目的目录结构与读写（packages.md §5.2）。
  *
- * 分层：L2，只可依赖 L0 `core-schema`（packages.md §3）。第三方运行时依赖为零。
+ * 分层：L2，只可依赖 L0 `core-schema`（packages.md §3）。第三方运行时依赖只有
+ * `yaml@2.9.1`（`toolchain.md` §4.2 分配给本包：frontmatter 的解析/序列化）。
  * 写盘所有权：`project.json`、`content/**`、`.drafts/**`、`.lock`、`.txn/**` 的唯一
  * 写者是本包（packages.md §2 G4、AGENTS.md 红线 5）。`.git/**` 不在这里——那是
  * git-service 的地盘。
@@ -53,6 +54,9 @@ export {
   SUPPORTED_SCHEMA_VERSION,
   parseProjectDocument,
 } from './project.js';
+
+// —— Markdown frontmatter（project-layout.md §4：YAML frontmatter + 正文）——
+export { readFrontMatter, readFrontMatterBody, writeFrontMatter } from './frontmatter.js';
 
 // —— JSON 规范化（build-output.md §4.1）——
 export { canonicalJson, stableJson } from './canonical.js';

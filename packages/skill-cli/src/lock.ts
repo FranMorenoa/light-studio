@@ -7,13 +7,12 @@
  * 2. `--wait` 的有界等待（只读锁，不写锁、不改 mtime，§4.6）；
  * 3. 把 `WritePermission` 的 `blockedBy` 翻成 `locked` / `version` 两种失败（§3.4）。
  *
- * §6 的「可重入」也落在这里：写命令在**真正落盘前**再取一次权限（`assertStillWritable`），
- * 而不是只在开头取一次。
+ * §6 的「可重入」也落在这里：一条命令**只取一次锁**，真正落盘前由 `assertStillWritable` 做
+ * **只读复查**（重新读 `.lock` 确认持有者仍是自己），不二次抢锁（D-091）。
  */
 
 import type { LockInfo, WritePermission } from '@psb/project-io';
 import {
-  lockFilePath,
   readLockInfo,
   resolveWritePermission,
   withProjectLock,
@@ -53,9 +52,8 @@ export function failureForPermission(permission: WritePermission): CliFailure | 
     // 按「状态在脚下变了」报 precondition / invalid-state，让调用方重读。
     return preconditionError('invalid-state');
   }
-  return permission.lock === null
-    ? preconditionError('invalid-state')
-    : lockedError(toLockSnapshot(permission.lock));
+  // §4.2 第 4 步：`.lock` 在但读不出来，按「被占用」处理，退出码同样是 3。
+  return lockedError(permission.lock === null ? null : toLockSnapshot(permission.lock));
 }
 
 export interface WaitOptions {
@@ -135,15 +133,15 @@ export async function withWriteLock<T>(
 /**
  * `withProjectLock` 只回一条诊断，不回锁记录；这里补读一次拿原始快照（只读，不删不改）。
  *
- * §3.4 的 `locked` 载荷必须是完整的锁记录；读不出来（不可读/不可解析）时**不伪造**
- * 持有者事实，按 `precondition` / `invalid-state` 报（与 `session.ts` 同一先例）。
+ * §3.4 的 `locked` 载荷是「原始记录快照」；读不出来（不可读/不可解析）时**不伪造**一个
+ * pid/host，改回 `lock: null` + `lockReadable: false`——退出码仍是 3（§4.2 第 4 步）。
  */
 async function lockedErrorFromRead(root: string): Promise<CliFailure> {
   const read = await readLockInfo(root);
   if (read.ok && read.value !== null) {
     return lockedError(toLockSnapshot(read.value));
   }
-  return preconditionError('invalid-state', lockFilePath(root));
+  return lockedError(null);
 }
 
 /** §6 可重入：落盘前再确认一次仍然可写。 */

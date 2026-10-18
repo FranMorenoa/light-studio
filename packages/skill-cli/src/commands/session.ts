@@ -197,9 +197,9 @@ async function runEnd(ctx: CommandContext, input: SessionInput): Promise<Command
 
   const read = await readLockInfo(root);
   if (!read.ok) {
-    // 读不出来就不知道这把锁是谁的（§4.2 第 4 步：按有锁处理），而 `locked` 的载荷需要锁快照，
-    // 没有原始记录就填不出来；沿用 lock.ts 已有的先例回 `invalid-state`，不给假快照、也不删。
-    return failed(preconditionError('invalid-state', lockFilePath(root)));
+    // 读不出来就不知道这把锁是谁的（§4.2 第 4 步：按有锁处理，退出码 3）。载荷不给假快照：
+    // `lock: null` + `lockReadable: false`，文件一个字节都不动。
+    return failed(lockedError(null));
   }
 
   if (read.value === null) {
@@ -280,7 +280,8 @@ async function runForceUnlock(ctx: CommandContext, input: SessionInput): Promise
  * 回 `invalid-state`，不捏造一个 pid/host 假快照：status 的 pid 事实全靠它，造一次后面全错。
  */
 function denialForLock(lock: LockInfo | null): CliFailure {
-  return lock === null ? preconditionError('invalid-state') : lockedError(toLockSnapshot(lock));
+  // `null` = 锁在但读不出来（§4.2 第 4 步）：退出码 3，载荷说明「读不出来」而不编造记录。
+  return lockedError(lock === null ? null : toLockSnapshot(lock));
 }
 
 /**

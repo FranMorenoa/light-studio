@@ -4,14 +4,13 @@
  * 这一组用例同时是 P4 的验收证据：`tests/fixtures/minimal` 走完
  * composeSite → renderPage → finalizeManifest → 落盘 → git 提交。
  *
- * ## 为什么成功路径都带 `--allow-partial`
+ * ## 首页地址与保留字
  *
- * 夹具 `tests/fixtures/minimal/project.json` 把首页地址写成 `index`，而
- * `index` 在 `RESERVED_ADDRESSES`（`packages/core-schema/src/address-reserved.ts:17`，
- * ADR-0010 §2 的 12 个路由词）里——CHK-01 因此必发 `address.reserved_word`，
- * 不带 `--allow-partial` 的 build 按 §5.3 一个字节都不写。这是夹具与 CHK-01 的跨包冲突，
- * 不在本工作树的写范围（见手记 E-05），所以这里用契约给的 `--allow-partial` 跑通全链路，
- * 另有一条用例专门锁住「没有 `--allow-partial` 就退出 1 且不写 dist」。
+ * 夹具把首页地址写成 `index`。`index` 在 `RESERVED_ADDRESSES`（ADR-0010 §2 的 12 个
+ * 路由词）里，但 CHK-01 对 `kind === 'home'` 的页面豁免（ADR-0019 / D-085）：首页的地址
+ * 不是用户可选的自定义 slug，它由 `pageArtifactPath` 固定为根 `index.html`。因此成功路径
+ * **不带** `--allow-partial`，这条豁免由本文件的成功用例直接锁住；另有一条用例人为制造
+ * error 诊断，锁住「没有 `--allow-partial` 就退出 1 且不写 dist」。
  *
  * 所有产物都落在 `tests/.tmp/skill-cli/**`，每个用例一个干净项目根。
  */
@@ -89,7 +88,7 @@ async function subjects(dir: string, limit = 10): Promise<string[]> {
 describe('§5.3 build 全链路（compose → render → manifest → 落盘 → 提交）', () => {
   it('minimal 夹具产出 dist/<locale>/ 与 site-manifest.json，并按 §7 提交输入侧', async () => {
     const dir = await project('build-ok');
-    const result = await run(['build', '--root', dir, '--allow-partial'], dir);
+    const result = await run(['build', '--root', dir], dir);
 
     expect(result.code).toBe(0);
     expect(result.json.ok).toBe(true);
@@ -127,23 +126,32 @@ describe('§5.3 build 全链路（compose → render → manifest → 落盘 →
 
   it('有 error 诊断且没有 --allow-partial → 退出 1，一个字节都不写 dist', async () => {
     const dir = await project('build-blocked');
+    // 人为造一条 save 级 error：地址里的非法字符（CHK-01）。
+    const projectFile = join(dir, 'project.json');
+    const data = JSON.parse(readFileSync(projectFile, 'utf8')) as {
+      addresses: Record<string, Record<string, string>>;
+    };
+    data.addresses['zh-CN'] = {
+      ...data.addresses['zh-CN'],
+      '01JD8Q2W3X4Y5Z6A7B8C9D0E2G': 'works',
+    };
+    await writeTextAtomic(projectFile, `${JSON.stringify(data, null, 2)}\n`);
 
     const result = await run(['build', '--root', dir], dir);
 
     expect(result.code).toBe(1);
     expect(result.json.ok).toBe(false);
     expect(result.json.errorKind).toBe('diagnostics');
-    // 夹具首页地址 `index` 撞 CHK-01 的保留字（手记 E-05）。
     expect(result.json.diagnostics?.map((entry) => entry.code)).toContain('address.reserved_word');
     expect(existsSync(join(dir, 'dist'))).toBe(false);
   });
 
   it('第二次 build 是内容幂等的：去掉 buildId/builtAt 后 manifest 相等', async () => {
     const dir = await project('build-twice');
-    expect((await run(['build', '--root', dir, '--allow-partial'], dir)).code).toBe(0);
+    expect((await run(['build', '--root', dir], dir)).code).toBe(0);
     const before = withoutVolatile(manifestOf(dir, 'zh-CN'));
 
-    expect((await run(['build', '--root', dir, '--allow-partial'], dir)).code).toBe(0);
+    expect((await run(['build', '--root', dir], dir)).code).toBe(0);
     const after = withoutVolatile(manifestOf(dir, 'zh-CN'));
 
     expect(after).toEqual(before);
@@ -153,7 +161,7 @@ describe('§5.3 build 全链路（compose → render → manifest → 落盘 →
 
   it('--no-commit 不产生提交', async () => {
     const dir = await project('build-no-commit');
-    const result = await run(['build', '--root', dir, '--no-commit', '--allow-partial'], dir);
+    const result = await run(['build', '--root', dir, '--no-commit'], dir);
 
     expect(result.code).toBe(0);
     expect(result.json.value?.['committed']).toBe(false);
@@ -165,7 +173,7 @@ describe('§5.3 build 全链路（compose → render → manifest → 落盘 →
 describe('§5.3 build --preview 的物理分离', () => {
   it('--preview 只写 dist/.preview/<locale>/，不碰正式目录', async () => {
     const dir = await project('build-preview');
-    const result = await run(['build', '--root', dir, '--preview', '--allow-partial'], dir);
+    const result = await run(['build', '--root', dir, '--preview'], dir);
 
     expect(result.code).toBe(0);
     expect(result.json.value?.['preview']).toBe(true);
@@ -190,7 +198,7 @@ describe('§4.2 / §4.6 build 是写命令：先取锁，拿不到就 3', () => 
       }),
     );
 
-    const result = await run(['build', '--root', dir, '--allow-partial'], dir);
+    const result = await run(['build', '--root', dir], dir);
 
     expect(result.code).toBe(3);
     expect(result.json.ok).toBe(false);
@@ -208,10 +216,7 @@ describe('§4.2 / §4.6 build 是写命令：先取锁，拿不到就 3', () => 
     const sessionId = begun.json.value?.['sessionId'];
     expect(typeof sessionId).toBe('string');
 
-    const result = await run(
-      ['build', '--root', dir, '--session', String(sessionId), '--allow-partial'],
-      dir,
-    );
+    const result = await run(['build', '--root', dir, '--session', String(sessionId)], dir);
 
     expect(result.code).toBe(0);
     expect(existsSync(join(dir, 'dist', 'zh-CN', 'index.html'))).toBe(true);
@@ -252,9 +257,9 @@ describe('§5.3 build 的前置与参数', () => {
 describe('§6 build 的 git 副作用是幂等的', () => {
   it('dist/ 不进 Git：重复 build 之后没有暂存项，dist 也不在索引里', async () => {
     const dir = await project('build-git-clean');
-    expect((await run(['build', '--root', dir, '--allow-partial'], dir)).code).toBe(0);
+    expect((await run(['build', '--root', dir], dir)).code).toBe(0);
     const firstSubjects = await subjects(dir);
-    expect((await run(['build', '--root', dir, '--allow-partial'], dir)).code).toBe(0);
+    expect((await run(['build', '--root', dir], dir)).code).toBe(0);
 
     const status = await gitStatus(dir);
     expect(status.ok).toBe(true);

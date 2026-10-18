@@ -78,7 +78,7 @@ sources:
 
 | 规则 | 读什么 | 判什么 | 输出 code | 分级 | 结论过期条件 |
 | --- | --- | --- | --- | --- | --- |
-| CHK-01 地址合法性 | 正在保存实体的 `slug`、`locale`、`parentId` + 程序内置保留字表 | `slug` 是否满足 `^[a-z0-9]+(-[a-z0-9]+)*$`（I-02）；是否命中保留字（C-07 / M08-R01，不自动加序号）；有父页时是否以 `parentSlug + "/"` 开头（I-07） | `address.invalid_chars` / `address.reserved_word` / `address.parent_prefix_mismatch` | 保存 | 该实体 `slug` / `locale` / `parentId` 变，或父页 `slug` 变，或程序内置保留字表变（后者随 `toolVersion` 走 CHK-10） |
+| CHK-01 地址合法性 | 正在保存实体的 `slug`、`locale`、`parentId` + 程序内置保留字表 | `slug` 是否满足 `^[a-z0-9]+(-[a-z0-9]+)*$`（I-02）；是否命中保留字（C-07 / M08-R01，不自动加序号；**首页 `kind: 'home'` 豁免**，它正是占着 `index` 的那一个，D-085）；有父页时是否以 `parentSlug + "/"` 开头（I-07） | `address.invalid_chars` / `address.reserved_word` / `address.parent_prefix_mismatch` | 保存 | 该实体 `slug` / `locale` / `parentId` 变，或父页 `slug` 变，或程序内置保留字表变（后者随 `toolVersion` 走 CHK-10） |
 | CHK-02 地址长度 | 正在保存实体的 `slug` | 字素簇计数 > 60（I-02；Q-02 已定按字素，不按码点） | `address.too_long` | 保存 | 该实体 `slug` 变 |
 | CHK-03 同语言唯一 | 同 `locale` 下**全部**实体的 `slug`（作品 / 合集 / 页面 / **导航项**） | 是否存在两个及以上实体共用一个 `slug`；跨语言同名不报（I-01 / D-021） | `address.duplicate` | 保存 | 该语言地址池中任一 `slug` 增、删、改 |
 | CHK-04 标题长度 | 正在保存实体的标题字段（`Work.title` / `Asset.title` / `Collection.name` / `Page.title`） | 按字素簇计数 > 20（I-03） | `work.title_too_long` | 保存 | 该字段变 |

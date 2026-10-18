@@ -279,6 +279,9 @@ async function renderToDist(
       distRoot,
       stamp,
       plan,
+      // 清单里的路径是产物路径（`assets/<sha12>-<w>.<ext>`，D-099），源文件在
+      // `assets/public/<sha>/<w>.webp`；搬文件时按 assetId + w 回查源，不按清单路径猜。
+      assetFiles: layers.assetFiles,
       preview: build.preview,
       quiet: global.quiet,
     });
@@ -404,11 +407,13 @@ async function writeLocale(
     readonly distRoot: string;
     readonly stamp: string;
     readonly plan: LocalePlan;
+    /** 项目里派生图的实际位置（`assets/public/<sha>/<w>.webp`），按 `assetId + w` 回查。 */
+    readonly assetFiles: ProjectLayers['assetFiles'];
     readonly preview: boolean;
     readonly quiet: boolean;
   },
 ): Promise<Attempt<ArtifactRecord>> {
-  const { root, distRoot, stamp, plan, preview } = options;
+  const { root, distRoot, stamp, plan, preview, assetFiles } = options;
   const staging = join(distRoot, STAGING_DIR, `${plan.locale}-${plan.manifest.buildId}`);
   try {
     await mkdir(staging, { recursive: true });
@@ -418,7 +423,7 @@ async function writeLocale(
     // 清单写 staging 根，和 build-output.md §2 的产物树一致；不做 sitemap（阶段 1 未冻结那部分）。
     const serialized = serializeManifest(plan.manifest);
     await writeTextAtomic(join(staging, MANIFEST_FILE), serialized);
-    await copyAssets(root, staging, plan.manifest.assets);
+    await copyAssets(root, staging, plan.manifest.assets, assetFiles);
 
     const target = preview ? join(distRoot, PREVIEW_DIR, plan.locale) : join(distRoot, plan.locale);
     await promote(distRoot, staging, target, plan.locale, stamp);
@@ -451,11 +456,19 @@ async function copyAssets(
   root: string,
   staging: string,
   assets: readonly AssetArtifact[],
+  projectFiles: ProjectLayers['assetFiles'],
 ): Promise<void> {
   for (const asset of assets) {
+    // 清单里是产物路径，源文件在项目里另一个目录；按档位宽度回查，不拿清单路径当源（D-099）。
+    const sources = new Map(
+      (projectFiles[asset.assetId] ?? []).map((file) => [String(file.w), file.path]),
+    );
     for (const file of asset.files) {
-      // 清单里的 path 是相对项目根，源文件也在同一相对位置，搬过去后清单与实物才对得上。
-      const source = join(root, safeRelative(file.path));
+      const sourcePath = sources.get(String(file.w));
+      if (sourcePath === undefined) {
+        continue;
+      }
+      const source = join(root, safeRelative(sourcePath));
       if (!existsSync(source)) {
         continue;
       }

@@ -104,7 +104,7 @@ const FAILURE_INPUTS: Readonly<Record<ErrorKind, Failure>> = {
   },
   diagnostics: { errorKind: 'diagnostics', diagnostics: [ERROR] },
   readonly: { errorKind: 'readonly', state: { readonly: true } },
-  locked: { errorKind: 'locked', lock: LOCK },
+  locked: { errorKind: 'locked', lock: LOCK, lockReadable: true },
   env: {
     errorKind: 'env',
     params: { reason: 'git-nonzero', exitCode: 128, stderrTail: 'fatal: not a git repository' },
@@ -196,7 +196,7 @@ describe('failure（§3.3 / §3.4）', () => {
   });
 
   it('locked：退出码 3，lock 是原始记录快照（mode / sessionId 保留）', () => {
-    const envelope = failure(META, { errorKind: 'locked', lock: LOCK });
+    const envelope = failure(META, { errorKind: 'locked', lock: LOCK, lockReadable: true });
 
     expect(envelope.ok).toBe(false);
     expect(envelope.exitCode, '§3.3：locked ⇒ 3').toBe(3);

@@ -250,8 +250,10 @@ export function defaultPages(): Page[] {
 
 /** 一页的派生图档位；`w` 升序由 compose 保证，测试只给一条。 */
 export function makeAssetFile(assetId: string, w = 480): AssetArtifactFile {
+  // 入参是**项目里**的派生图路径（`project-layout.md` §5：`assets/public/<sha>/<w>.webp`）；
+  // 产物路径由 compose 换成 `assets/<sha12>-<w>.<ext>`（D-099）。
   return {
-    path: `assets/${digestOf(assetId).slice(0, 12)}-${String(w)}.webp`,
+    path: `assets/public/${digestOf(assetId)}/${String(w)}.webp`,
     w,
     format: 'webp',
     bytes: 2048,

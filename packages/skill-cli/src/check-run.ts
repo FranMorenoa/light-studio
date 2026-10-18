@@ -4,49 +4,20 @@
  * 分工按 `packages.md` 走：**判决**在 `packages/checks` 的 12 个纯函数里，**结论形状与
  * 阻塞语义**在 `packages/validation`，本文件只做「调谁、按什么顺序、退出码由什么决定」。
  *
- * 两个契约缺口（手记 E-02 / E-03），这里不自己发明语义，只做最小可行并标注：
- * 1. `validation` 导出里**没有** `runChecks` / `computeConclusion`（`packages.md` §5.7 写了），
- *    所以结论对象由本文件按 `checks.md` §5 的字段表拼；`inputs` / `inputDigest` 取「该级别
- *    实际读到的源文件集合」，不是 compose 记录的逐页输入集（§5 要求后者，需要 compose 回传）。
- * 2. `RuleDescriptor` 没有 `level` 字段（§5.6 的接口里也没有），而 §5 的结论必须带 `level`；
- *    这里用 `checks.md` §3 的小节分组硬编码一张 `RULE_LEVEL` 表，并在手记里列为待拍板。
+ * 分工（ADR-0019 / D-088、D-090）：**结论装配在装配层（本包）**，因为 `inputs` / `inputDigest`
+ * 要的「本次实际读到的文件集」只有读盘层知道；`validation` 保持纯装配件，不拥有读盘。
+ * 规则所属的检查时机取自 `@psb/checks` 的 `RuleDescriptor.level`（D-089），本包不再另存一张表。
  */
 
-import {
-  RULES,
-  emit,
-  runRule,
-  type CheckInput,
-  type RuleDescriptor,
-  type RuleId,
-} from '@psb/checks';
-import type { Diagnostic } from '@psb/core-schema';
+import { RULES, emit, runRule, type CheckInput, type RuleDescriptor } from '@psb/checks';
+import type { Diagnostic, DiagnosticCategory } from '@psb/core-schema';
 import { scopeDigest, type Sha256Hex } from '@psb/project-io';
 import { aggregateDiagnostics } from '@psb/validation';
 
 import type { EnvelopeConclusionSummary } from './envelope.js';
 
-/** 四级检查时机；`verify` 只用 `publish`。 */
-export type CheckLevel = 'save' | 'relation' | 'source' | 'publish';
-
-/**
- * 规则 → 检查时机（`checks.md` §3 的小节分组，逐条对过）：
- * §3.1 save = CHK-01…05，§3.2 relation = CHK-06…09，§3.3 source = CHK-10…11，§3.4 publish = CHK-12。
- */
-export const RULE_LEVEL: Readonly<Record<RuleId, CheckLevel>> = {
-  'CHK-01': 'save',
-  'CHK-02': 'save',
-  'CHK-03': 'save',
-  'CHK-04': 'save',
-  'CHK-05': 'save',
-  'CHK-06': 'relation',
-  'CHK-07': 'relation',
-  'CHK-08': 'relation',
-  'CHK-09': 'relation',
-  'CHK-10': 'source',
-  'CHK-11': 'source',
-  'CHK-12': 'publish',
-};
+/** 四级检查时机；`verify` 只用 `publish`。与 `DiagnosticCategory` 同一组值（D-089）。 */
+export type CheckLevel = DiagnosticCategory;
 
 /** 一条结论（`checks.md` §5 的字段表，一字不改）。 */
 export interface Conclusion {
@@ -96,7 +67,7 @@ function selectRules(options: CheckRunOptions): readonly RuleDescriptor[] {
     return RULES.filter((rule) => wanted.has(rule.id));
   }
   const wanted = new Set(options.levels);
-  return RULES.filter((rule) => wanted.has(RULE_LEVEL[rule.id]));
+  return RULES.filter((rule) => wanted.has(rule.level));
 }
 
 /**
@@ -113,10 +84,7 @@ function verdictOf(
   diagnostics: readonly Diagnostic[],
 ): Conclusion['verdict'] {
   const hasError = diagnostics.some((item) => item.severity === 'error');
-  if (
-    RULE_LEVEL[rule.id] === 'publish' &&
-    diagnostics.some((item) => item.code === 'build.stale')
-  ) {
+  if (rule.level === 'publish' && diagnostics.some((item) => item.code === 'build.stale')) {
     return 'stale';
   }
   return hasError ? 'fail' : 'pass';
@@ -142,12 +110,12 @@ export function runChecks(input: CheckInput, options: CheckRunOptions): CheckRun
     const execution =
       rule.id === 'CHK-12' && options.artifactMissing === true
         ? { diagnostics: missingArtifact() }
-        : runRule(rule, input, { stage: RULE_LEVEL[rule.id] });
+        : runRule(rule, input, { stage: rule.level });
     const verdict = verdictOf(rule, execution.diagnostics);
     conclusions.push({
       checkId: `${rule.id}:${options.checkedAt}`,
       ruleId: rule.id,
-      level: RULE_LEVEL[rule.id],
+      level: rule.level,
       verdict,
       diagnostics: execution.diagnostics,
       inputs,

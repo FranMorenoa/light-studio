@@ -259,6 +259,9 @@ importers:
       '@psb/core-schema':
         specifier: workspace:*
         version: link:../core-schema
+      yaml:
+        specifier: 2.9.1
+        version: 2.9.1
 
   packages/site-runtime:
     dependencies:

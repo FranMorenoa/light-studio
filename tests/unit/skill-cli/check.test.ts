@@ -74,21 +74,41 @@ function conclusionsOf(json: Envelope): readonly { ruleId: string; verdict: stri
 }
 
 describe('§5.2 check 的级别与只读性', () => {
-  it('默认跑 save/relation/source：夹具首页撞保留字 ⇒ 退出 1，且不建锁、不建 dist', async () => {
+  it('默认跑 save/relation/source：首页地址 index 豁免保留字 ⇒ 退出 0，且不建锁、不建 dist', async () => {
     const dir = await project('check-default');
+    const result = await invoke(['check', '--root', dir], dir);
+
+    // 首页的 `index` 不是用户可选 slug，CHK-01 对它豁免（ADR-0019 / D-085）。
+    expect(result.code).toBe(0);
+    expect(result.json.ok).toBe(true);
+    expect(result.json.value?.['level']).toEqual(['save', 'relation', 'source']);
+    expect(result.json.value?.['readOnly']).toBe(true);
+    expect(result.json.diagnostics ?? []).toEqual([]);
+
+    // §5.2「写：一个字节都不写」——只读命令也不取锁（§3.5）。
+    expect(existsSync(join(dir, '.lock'))).toBe(false);
+    expect(existsSync(join(dir, 'dist'))).toBe(false);
+  });
+
+  it('作品地址撞保留字仍然退出 1（豁免只给首页）', async () => {
+    const dir = await project('check-reserved-work');
+    const file = join(dir, 'project.json');
+    const { readFileSync, writeFileSync } = await import('node:fs');
+    const data = JSON.parse(readFileSync(file, 'utf8')) as {
+      addresses: Record<string, Record<string, string>>;
+    };
+    data.addresses['zh-CN'] = {
+      ...data.addresses['zh-CN'],
+      '01JD8Q2W3X4Y5Z6A7B8C9D0E2G': 'works',
+    };
+    writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`);
+
     const result = await invoke(['check', '--root', dir], dir);
 
     expect(result.code).toBe(1);
     expect(result.json.ok).toBe(false);
     expect(result.json.errorKind).toBe('diagnostics');
-    expect(result.json.value?.['level']).toEqual(['save', 'relation', 'source']);
-    expect(result.json.value?.['readOnly']).toBe(true);
-    // 夹具首页地址 `index` 撞 CHK-01 的保留字（手记 E-05）。
     expect(result.json.diagnostics?.map((entry) => entry.code)).toContain('address.reserved_word');
-
-    // §5.2「写：一个字节都不写」——只读命令也不取锁（§3.5）。
-    expect(existsSync(join(dir, '.lock'))).toBe(false);
-    expect(existsSync(join(dir, 'dist'))).toBe(false);
   });
 
   it('--only 赢过 --level：只跑 CHK-02 时没有保留字结论，退出 0', async () => {
@@ -134,7 +154,7 @@ describe('§5.2 发布级：没有产物是 stale，不是错误也不是通过'
 
   it('build 之后再 check --level publish：artifactPresent=true', async () => {
     const dir = await project('check-publish-present');
-    const built = await invoke(['build', '--root', dir, '--allow-partial'], dir);
+    const built = await invoke(['build', '--root', dir], dir);
     expect(built.code).toBe(0);
 
     const result = await invoke(['check', '--root', dir, '--level', 'publish'], dir);

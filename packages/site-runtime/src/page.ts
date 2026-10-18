@@ -189,12 +189,27 @@ function imageMarkup(image: ComposedImage, src: string, srcset: string): string 
   return `<img ${attributes.filter((attribute) => attribute !== '').join(' ')}>`;
 }
 
-/** 一张图的固定媒体框：没有文件时只留 `data-asset-id` 容器，绝不引用不存在的路径（§8）。 */
-function mediaFrame(image: ComposedImage | null, className: string): ReactElement | null {
+/**
+ * 一张图的固定媒体框：没有文件时只留 `data-asset-id` 容器，绝不引用不存在的路径（§8）。
+ *
+ * 图片路径和页面链接走**同一个** `resolveHref`（`build-output.md` §8 的唯一实现）：
+ * 清单里是产物根相对路径（`assets/<sha12>-<w>.<ext>`），嵌到 `<slug>/index.html` 里必须
+ * 按页面深度推成相对路径（或接 `basePath`），否则子目录页面会去 `<slug>/assets/` 找图。
+ */
+function mediaFrame(
+  image: ComposedImage | null,
+  className: string,
+  input: DocumentInput,
+): ReactElement | null {
   if (image === null) {
     return null;
   }
-  const primary = [...image.files].sort((left, right) => left.w - right.w)[0];
+  const { page, ctx } = input;
+  const files = image.files.map((file) => ({
+    ...file,
+    path: internalHref(page.path, file.path, ctx),
+  }));
+  const primary = [...files].sort((left, right) => left.w - right.w)[0];
   if (primary === undefined) {
     return create('div', {
       className,
@@ -203,7 +218,7 @@ function mediaFrame(image: ComposedImage | null, className: string): ReactElemen
       role: 'img',
     });
   }
-  const srcset = buildSrcset({ files: image.files, sizes: IMAGE_SIZES });
+  const srcset = buildSrcset({ files, sizes: IMAGE_SIZES });
   return create('div', {
     className,
     dangerouslySetInnerHTML: { __html: imageMarkup(image, primary.path, srcset) },
@@ -212,7 +227,7 @@ function mediaFrame(image: ComposedImage | null, className: string): ReactElemen
 
 function workItem(work: ComposedWork, input: DocumentInput): ReactElement {
   const { page, ctx } = input;
-  const media = mediaFrame(work.cover, FRAME_CLASSES);
+  const media = mediaFrame(work.cover, FRAME_CLASSES, input);
   const href = work.detailPath === null ? null : internalHref(page.path, work.detailPath, ctx);
   return create(
     'figure',
@@ -250,7 +265,7 @@ function catalogEntry(
   return create(
     'article',
     { key: `${entry.title}-${String(index)}`, className: 'tpl-item' },
-    mediaFrame(entry.image, FRAME_CLASSES),
+    mediaFrame(entry.image, FRAME_CLASSES, input),
     title,
     entry.showCount && entry.count !== null
       ? create('span', { className: 'tpl-count' }, String(entry.count))

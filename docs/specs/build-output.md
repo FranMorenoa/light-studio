@@ -68,6 +68,8 @@ dist/
 | `publish-record.json` | 发布留档：逐页阻塞结论、产物哈希、上一版 id | `skill-cli publish` | 工具（回滚判断）、用户查阅 |
 | `build-index.json` | 本机索引：现存语言的清单 | `skill-cli build` | 工具（不进入任何语言目录，不参与部署） |
 
+`build-index.json` 的字段取最小集（D-097）：`{ schemaVersion, buildId, builtAt, formal, preview }`，`formal` / `preview` 按语言各记 `buildId` / `dir` / `pages` / `warnings` / `manifestDigest` / `builtAt`。它只是缓存，真相在 `site-manifest.json`，缺了可重建。
+
 `.preview/` `.staging/` `.trash/` 三个目录**永不进入部署范围**；它们的名字以点开头，避免被常见静态托管上传。
 
 ---

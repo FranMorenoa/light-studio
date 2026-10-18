@@ -167,6 +167,10 @@ describe('composeSite', () => {
     const artifactA = site.assets.find((asset) => asset.assetId === IDS.assetA);
     expect(artifactA?.files).toHaveLength(1);
     expect(artifactA?.files[0]?.w).toBe(480);
+    // 清单里是产物路径（内容寻址短名），不是项目里的 `assets/public/<sha>/<w>.webp`（D-099）。
+    expect(artifactA?.files[0]?.path).toBe(
+      `assets/${(artifactA?.sha256 ?? '').slice(0, 12)}-480.webp`,
+    );
     expect(artifactA?.usedBy).toEqual([...(artifactA?.usedBy ?? [])].sort());
     expect(artifactA?.usedBy).toContain(IDS.pageGallery);
     expect(artifactA?.usedBy).toContain(IDS.workSingle);

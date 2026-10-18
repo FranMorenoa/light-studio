@@ -129,6 +129,40 @@ describe('renderPage / 内置预设 editorial-black', () => {
     expect(html).not.toContain('href=""');
   });
 
+  it('子目录页面里的图片按页面深度推路径；basePath 非空时改站根绝对路径（D-099）', async () => {
+    const bundle = await loadPreset('editorial-black');
+    const nestedPage = composedPage({ address: 'one', path: 'works/one/index.html' });
+    const nestedSite = composedSite([nestedPage]);
+    const nested = await renderPage({
+      site: nestedSite,
+      bundle,
+      page: nestedSite.pages[0]!,
+      ctx: renderContext(),
+    });
+    expect(nested.ok).toBe(true);
+    if (!nested.ok) {
+      return;
+    }
+    // 页面在 works/one/ 下（两级深），图在站根的 assets/ 下 → 必须往上走两级，
+    // 否则浏览器会去 works/one/assets/ 找。
+    expect(nested.value.html).toContain('src="../../assets/aaaaaaaaaaaa-480.webp"');
+    expect(nested.value.html).toContain('srcset="../../assets/aaaaaaaaaaaa-480.webp 480w');
+    expect(nested.value.html).not.toContain('src="assets/');
+
+    const basedSite = composedSite([nestedPage], { basePath: '/portfolio' });
+    const based = await renderPage({
+      site: basedSite,
+      bundle,
+      page: basedSite.pages[0]!,
+      ctx: renderContext({ basePath: '/portfolio' }),
+    });
+    expect(based.ok).toBe(true);
+    if (!based.ok) {
+      return;
+    }
+    expect(based.value.html).toContain('src="/portfolio/assets/aaaaaaaaaaaa-480.webp"');
+  });
+
   it('basePath 非空时所有站内链接改用站根绝对路径', async () => {
     const bundle = await loadPreset('editorial-black');
     const site = composedSite([homeOf(), aboutOf()], { basePath: '/portfolio' });

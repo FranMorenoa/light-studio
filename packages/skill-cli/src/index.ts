@@ -5,10 +5,9 @@
  * `CommandSpec`、`createProgram`、`main`。其余导出是让 Studio 与测试复用同一实现用的
  * （读盘层、检查装配、锁用法），不是第二套入口。
  *
- * 与 §5.12 的三处有意偏差（都在手记里列为待拍板，不在这里偷偷消化）：
- * 1. 第三方依赖 `commander` 不引入（`toolchain.md` §4.2 白名单里没有，两份冻结文档冲突）；
- * 2. `CommandSpec.args` 是自有选项描述，不是 `z.ZodTypeAny`（同上，零第三方依赖）；
- * 3. `CommandSpec.run` 回 `CommandOutcome`（带载荷），不是 `ErrorKind | 'none'`。
+ * 公开面按 ADR-0019 收口：零第三方依赖（D-086），`CommandSpec` / `Program` / `KernelDeps`
+ * 用本包自有类型而不是 `commander` 或 zod（D-087），`RuleDescriptor.level` 由 `@psb/checks`
+ * 提供、本包不再另存映射表（D-089）。
  */
 
 export {
@@ -66,22 +65,10 @@ export type {
   SessionArgs,
 } from './args.js';
 
-export {
-  RULE_LEVEL,
-  runChecks,
-  summarize,
-  blockingDiagnostics,
-  hasRuleCrashed,
-} from './check-run.js';
+export { runChecks, summarize, blockingDiagnostics, hasRuleCrashed } from './check-run.js';
 export type { CheckLevel, CheckRun, CheckRunOptions, Conclusion } from './check-run.js';
 
-export {
-  loadLayers,
-  loadContent,
-  loadAssetFiles,
-  versionGate,
-  readFrontMatter,
-} from './project.js';
+export { loadLayers, loadContent, loadAssetFiles, versionGate } from './project.js';
 export type { ContentLayers, LoadResult, ProjectLayers } from './project.js';
 
 export { loadPreset } from './templates.js';

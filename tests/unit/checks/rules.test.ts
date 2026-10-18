@@ -115,7 +115,7 @@ function deepFreeze<T>(value: T): T {
 }
 
 describe('规则注册表', () => {
-  it('12 条规则按 CHK-01…CHK-12 注册，引用的 code 都在 46 条表内', () => {
+  it('12 条规则按 CHK-01…CHK-12 注册，引用的 code 都在 50 条表内', () => {
     expect(RULES).toHaveLength(12);
     expect(RULES.map((descriptor) => descriptor.id)).toEqual([
       'CHK-01',
@@ -131,6 +131,14 @@ describe('规则注册表', () => {
       'CHK-11',
       'CHK-12',
     ]);
+    // 检查时机只此一张表（checks.md §3 分组），`Conclusion.level` 由它而来（D-089）。
+    const expectedLevels = [
+      ...Array<string>(5).fill('save'),
+      ...Array<string>(4).fill('relation'),
+      ...Array<string>(2).fill('source'),
+      'publish',
+    ];
+    expect(RULES.map((descriptor) => descriptor.level)).toEqual(expectedLevels);
     for (const descriptor of RULES) {
       expect(descriptor.readOnly).toBe(true);
       expect(descriptor.codes.length).toBeGreaterThan(0);
@@ -225,6 +233,20 @@ describe('CHK-01 / CHK-02 / CHK-03 地址', () => {
       parentSlug: 'parent',
     });
     expect(prefix?.target).toEqual({ kind: 'page', id: 'child' });
+  });
+
+  it('首页地址 index 豁免保留字，作品/自建页仍拦（D-085）', () => {
+    const home = run('CHK-01', {
+      pages: [page({ id: 'home', kind: 'home' })],
+      project: project({ addresses: { zh: { home: 'index' } } }),
+    });
+    expect(home).toEqual([]);
+
+    const custom = run('CHK-01', {
+      pages: [page({ id: 'custom', kind: 'custom' })],
+      project: project({ addresses: { zh: { custom: 'index' } } }),
+    });
+    expect(codes(custom)).toEqual(['address.reserved_word']);
   });
 
   it('父页缺该语言地址时跳过前缀检查', () => {

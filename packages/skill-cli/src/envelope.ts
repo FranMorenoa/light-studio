@@ -126,7 +126,16 @@ export interface LockSnapshot {
 }
 
 export interface LockedPayload {
-  readonly lock: LockSnapshot;
+  /**
+   * 锁的原始记录快照。
+   *
+   * `.lock` 存在但**读不出来**时是 `null`（§4.2 第 4 步：不可解析也按「被占用」处理），
+   * 此时 `lockReadable: false`——不伪造一个 pid/host 占位记录，否则 Studio 的
+   * 「谁持有」会显示成假事实。
+   */
+  readonly lock: LockSnapshot | null;
+  /** `.lock` 的原始记录是否读得出来（`lock === null` 时恒为 false）。 */
+  readonly lockReadable: boolean;
 }
 
 export interface EnvPayload {

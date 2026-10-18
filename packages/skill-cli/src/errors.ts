@@ -83,11 +83,20 @@ export function readonlyError(): CliFailure {
   return { errorKind: 'readonly', state: { readonly: true } };
 }
 
-/** §3.4 `locked`：`.lock` 被别人持有；快照是原始记录，`mode` 缺省补 `'process'`。 */
-export function lockedError(lock: LockSnapshot, diagnostics?: readonly Diagnostic[]): CliFailure {
+/**
+ * §3.4 `locked`：`.lock` 被别人持有；快照是原始记录，`mode` 缺省补 `'process'`。
+ *
+ * `lock === null` 专指「`.lock` 在、但读不出来」（§4.2 第 4 步）：退出码仍是 3，但载荷
+ * 不给假记录，改由 `lockReadable: false` 说明原因。
+ */
+export function lockedError(
+  lock: LockSnapshot | null,
+  diagnostics?: readonly Diagnostic[],
+): CliFailure {
   return {
     errorKind: 'locked',
     lock,
+    lockReadable: lock !== null,
     ...(diagnostics === undefined ? {} : { diagnostics }),
   };
 }

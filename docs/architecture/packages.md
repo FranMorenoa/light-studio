@@ -189,15 +189,18 @@ export function checkAddressFormat(slug: string): boolean;         // 只判长�
 ### 5.2 `project-io`
 
 **一句话**：用户项目目录的唯一读写口——落位、原子写、多文件事务、项目锁、schemaVersion 迁移、指纹两函数（哈希原语不在本包）。
-**拥有**：`project.json` / `content/**` / `.drafts/**` 读写；`canonicalJson` / `scopeDigest` 两个**唯一实现**（P-Q04：`sha256File` 归 `media`）；路径安全判定；`.lock` 与 `.txn/<id>.json` **协议**（含 ADR-0003 的 `mode` / `sessionId` / `task` 三个可选字段；`LockInfo` 的**形状**在 `core-schema`，本包 re-export，D-052）；迁移器注册表；草稿保留期（D-035）；写入门禁判定函数 `resolveWritePermission` 的唯一实现（skill-commands.md §3.5）。
+**拥有**：`project.json` / `content/**` / `.drafts/**` 读写；Markdown **YAML frontmatter** 的解析/序列化（`readFrontMatter` / `readFrontMatterBody` / `writeFrontMatter`，`project-layout.md` §4；解析器用 `yaml@2.9.1`，不自造子集——ADR-0019 / D-093）；`canonicalJson` / `scopeDigest` 两个**唯一实现**（P-Q04：`sha256File` 归 `media`）；路径安全判定；`.lock` 与 `.txn/<id>.json` **协议**（含 ADR-0003 的 `mode` / `sessionId` / `task` 三个可选字段；`LockInfo` 的**形状**在 `core-schema`，本包 re-export，D-052）；迁移器注册表；草稿保留期（D-035）；写入门禁判定函数 `resolveWritePermission` 的唯一实现（skill-commands.md §3.5）。
 **不拥有**：Git（`git-service`）；图片二进制与哈希计算（`media`；本包只接收调用方传入的 `sha256`）；地址唯一性的**判定**（只提供 `addresses` 读写，判定在 `checks`）；任何检查规则；诊断文案（`i18n`）。
-**依赖**：内部只有 `core-schema`——**不依赖** `media`（F9），需要摘要时由调用方把已算好的 `sha256` 传进来，本包不落任何哈希实现。第三方**零**——锁与事务是产品语义（§11.4），交给 `proper-lockfile` 之类等于把「锁过期怎么办」变成别人的默认值。
+**依赖**：内部只有 `core-schema`——**不依赖** `media`（F9），需要摘要时由调用方把已算好的 `sha256` 传进来，本包不落任何哈希实现。第三方只有 `yaml@2.9.1`（`toolchain.md` §4.2 分配：frontmatter 的解析/序列化；手写 YAML 子集会在引号、多行折叠上分叉）；锁与事务**不引库**——那是产品语义（§11.4），交给 `proper-lockfile` 之类等于把「锁过期怎么办」变成别人的默认值。
 
 ```ts
 export function openProject(root: string, opts: { readOnly?: boolean }): Promise<Result<ProjectStore>>;
 export function canonicalJson(value: unknown): string;                             // build-output.md §4.1
 export function scopeDigest(entries: { path: string; sha256: string }[], sha256Hex: (bytes: Uint8Array) => string): string;  // build-output.md §4.3；entries 的 sha256 与哈希原语都由调用方传入（ADR-0008）
 export function assertSafeRelPath(p: string): Result<string>;
+export function readFrontMatter(text: string): unknown;            // project-layout.md §4：`---` 包住的 YAML；读不出来回 null（D-093）
+export function readFrontMatterBody(text: string): string;         // frontmatter 之后的正文
+export function writeFrontMatter(data: unknown, body: string): string;  // `---\n<YAML>\n---\n\n<正文>`
 export function withProjectLock<T>(root: string, context: LockContext, fn: () => Promise<T>): Promise<Result<T>>;  // context 提供 appVersion 与 ADR-0003 的三个可选字段（ADR-0008）
 export function readLockInfo(root: string): Promise<Result<LockInfo | null>>;
 export type { LockInfo, LockMode } from '@psb/core-schema';  // 形状唯一来源在 core-schema（D-052）；四必填 + 三可选的语义见 ADR-0003
@@ -275,12 +278,12 @@ export function scanStyles(bundle: TemplateBundle): Result<StyleFindings>;   // 
 
 **一句话**：12 条规则的判定器集合——一条规则一个纯函数，输入内存快照，输出 `Diagnostic[]`，无 I/O。
 **拥有**：`CHK-01`～`CHK-12` 的判定；每条规则绑定的 code 集合（`codes.generated.ts`，由脚本从 `diagnostics.md` 生成）；只读子集的可跑性；`CHK-10` 对 14 条模板校验的编排。
-**不拥有**：读文件、解析项目、算 `inputDigest`、拼 `Conclusion`、分级（save/publish）、决定退出码——全是 `validation` 的事；任何文案。
+**不拥有**：读文件、解析项目、算 `inputDigest`、拼 `Conclusion`、决定退出码——读盘与结论装配是 `skill-cli` 的事（ADR-0019 / D-088）；分级（save/relation/source/publish）是 `checks.md` §3 的分组语义，本包只把它投影成 `RuleDescriptor.level` 只读字段（D-089）；任何文案。
 **依赖**：内部 `core-schema`、`templates`、`ui-tokens`（CHK-10 要令牌全集）。第三方**零**——规则必须能在 `vitest` 里用内存样本跑。
 
 ```ts
 export type RuleId = 'CHK-01' | 'CHK-02' | 'CHK-03' | 'CHK-04' | 'CHK-05' | 'CHK-06' | 'CHK-07' | 'CHK-08' | 'CHK-09' | 'CHK-10' | 'CHK-11' | 'CHK-12';
-export interface RuleDescriptor { id: RuleId; title: string; codes: readonly DiagnosticCode[]; readOnly: true; requiresExternal: boolean; fn: RuleFn; }
+export interface RuleDescriptor { id: RuleId; title: string; codes: readonly DiagnosticCode[]; level: DiagnosticCategory; readOnly: true; requiresExternal: boolean; fn: RuleFn; }  // level = checks.md §3 的分组（D-089）
 export type RuleFn = (input: CheckInput) => Diagnostic[];
 export const RULES: readonly RuleDescriptor[];      // 12 条，顺序与 checks.md §3 一致
 export interface CheckInput {                        // 只读快照，由 validation 装配
@@ -293,19 +296,21 @@ export interface CheckInput {                        // 只读快照，由 valid
 
 ### 5.7 `validation`
 
-**一句话**：分级检查引擎——装配只读快照 → 调度 `checks` → 产出 `Conclusion` → 分级阻塞（数字退出码交给 `skill-cli`）。
-**拥有**：`save` / `publish` 两级；结论与 `inputDigest` 计算；过期判断；同 code 聚合去重（M07-R05）；只读模式（不写缓存、结论只活内存）；`AbortSignal` 传播；发布阻塞语义（D-038：未映射模块硬阻塞、`reason: 'previously-published'` 升级）；**阻塞与否的判定**（输出 `blocking[]`，不产出数字退出码）；诊断文案渲染（调 `t(code, params, locale)`，文案本体在 `i18n`）。
-**不拥有**：规则判定（`checks`）；文案目录与插值实现（`i18n`）；构建；写 Git；解锁；退出码数值与 code→exit 映射表（`skill-cli`，真源 skill-commands.md §3.3/§3.4）。
+**一句话**：纯装配件——诊断 code 元数据、聚合去重、`blocking[]` / `excluded[]` 判定与报告形状；**不读盘、不跑规则、不拼 `Conclusion`**。
+**拥有**：诊断 code 的元数据表（`VALIDATION_CODES`，条数以 `diagnostics.md` §6 为准）与查询；同 code 聚合去重（M07-R05）；阻塞语义（D-038：未映射模块硬阻塞、`reason: 'previously-published'` 升级、只读模式下 `wouldBlock`）；`assembleReport` 的统一报告与计数；`fromZodIssues`；`createDiagnostic` / `adoptDiagnostic`。
+**不拥有**：规则判定（`checks`）；读盘、`CheckInput` 装配、`Conclusion` / `inputDigest` 计算、过期判断（`skill-cli`，ADR-0019 / D-088）；`RuleDescriptor.level` 的解释（`checks.md` §3，镜像在 `checks`）；退出码数值与 code→exit 映射表（`skill-cli`，真源 skill-commands.md §3.3/§3.4）；文案目录与插值（`i18n`）。
 **依赖**：内部 `core-schema`、`i18n`、`checks`、`templates`、`project-io`（只读）、`git-service`（只读 status）。第三方**零**。
 
+ADR-0019 的裁定（D-088）：`buildCheckInput` / `runChecks` / `computeConclusion` / `isConclusionFresh` 四个函数**不补进本包**——它们需要读盘层，与 §5.7「不拥有读盘」冲突；装配职责正式划给 `skill-cli`（`src/check-run.ts` / `src/check-input.ts`），本包只保留纯函数件。
+
 ```ts
-export type CheckLevel = 'save' | 'publish';
-export interface CheckReport { level: CheckLevel; conclusions: Conclusion[]; diagnostics: Diagnostic[]; blocking: BlockingItem[]; }  // 无 exitCode：映射在 skill-cli
-export function buildCheckInput(store: ProjectStore, opts: { level: CheckLevel }): Promise<Result<CheckInput>>;
-export function runChecks(input: CheckInput, opts: { level: CheckLevel; only?: RuleId[]; signal?: AbortSignal }): Promise<Result<CheckReport>>;
-export function computeConclusion(input: CheckInput, rule: RuleDescriptor, diagnostics: Diagnostic[], now: Date): Conclusion;
-export function isConclusionFresh(conclusion: Conclusion, current: { path: string; sha256: string }[]): boolean;
-export function aggregateDiagnostics(list: Diagnostic[]): Diagnostic[];
+export type CheckLevel = 'save' | 'publish';                    // 本包只关心这两级的阻塞语义
+export interface CheckReport { level: CheckLevel; diagnostics: readonly Diagnostic[]; schemaIssues: readonly SchemaIssue[]; items: readonly ReportItem[]; blocking: readonly BlockingItem[]; excluded: readonly ExcludedItem[]; counts: DiagnosticCounts; schemaCount: number; }  // 无 exitCode、无 Conclusion：映射在 skill-cli
+export function assembleReport(input: AssembleReportInput): CheckReport;
+export function isBlocking(diagnostic: Diagnostic, level: CheckLevel): boolean;
+export function aggregateDiagnostics(list: readonly Diagnostic[]): Diagnostic[];
+export function countDiagnostics(list: readonly Diagnostic[]): DiagnosticCounts;
+export function createDiagnostic(input: { code: string; params?: DiagnosticParams; target: DiagnosticTarget }): Diagnostic;
 ```
 
 ### 5.8 `compose`
@@ -347,7 +352,7 @@ export interface RenderContext { locale: string; sourceLocale: string; basePath:
 export function renderPage(input: { site: ComposedSite; bundle: TemplateBundle; page: ComposedPage; ctx: RenderContext }): Promise<Result<RenderedPage>>;
 export function renderMovedAlias(input: { page: ComposedPage; ctx: RenderContext }): Promise<Result<RenderedPage>>;
 export function renderWithdrawn(input: { page: ComposedPage; ctx: RenderContext }): Promise<Result<RenderedPage>>;
-export function runRendererScript(script: string, data: unknown, opts: { timeoutMs?: number; templateId?: string }): Promise<Result<string>>;  // §12 沙箱；data = ComposedPage 全量 JSON 快照（D-084）；templateId 进入诊断 target（D-076）
+export function runRendererScript(script: string, data: unknown, opts: { templateId: string; timeoutMs?: number }): Promise<Result<string>>;  // §12 沙箱；data = ComposedPage 全量 JSON 快照（D-084）；templateId 必填并进入诊断 target（D-076 / D-097）
 ```
 
 ### 5.10 `ui-tokens`
@@ -386,17 +391,24 @@ export function ThemeProvider(props: { children: React.ReactNode }): JSX.Element
 **一句话**：命令外壳——参数校验 → 调内核 → 落盘 → 退出码，零业务逻辑。
 **拥有**：命令注册表；参数与 JSON 输出；**退出码映射的唯一实现**（`EXIT_BY_ERROR_KIND`，真源 skill-commands.md §3.3/§3.4）；`ERROR_KINDS` 九值常量；`init` / `check` / `build` / `publish` / `verify` 与 `session`（`begin` / `status` / `end` / `force-unlock`）的编排；唯一可写 `dist/**` 的包；`bin` 入口（可执行名 `psb`）。
 **不拥有**：任何规则、任何 schema、任何渲染；不算指纹；不判断「能不能发布」（问 `validation`）；不做交互式提问；不自定义退出码语义（照抄 §3.3 的 0–6 七值）。
-**依赖**：内部 L0–L7 全部（含 `i18n`，用于 CLI 文本输出）。第三方 `commander`（与 payload 同款；子命令与退出码可控、无装饰性默认输出）。命令面与退出码表以 `docs/specs/skill-commands.md` 为准；**退出码表唯一真源在 skill-commands.md §3.3/§3.4**，本包常量只是它的镜像，不另起一套。
+**依赖**：内部 L0–L7 全部（含 `i18n`，用于 CLI 文本输出）。第三方**零**：参数解析、ULID 与命令编排都是本包自有实现（ADR-0019 / D-086，`toolchain.md` §4.2 白名单没有 `commander`）；自写 ULID 的取舍见 D-086（26 位 Crockford base32：48 位时间 + 80 位 `randomBytes(10)`）。命令面与退出码表以 `docs/specs/skill-commands.md` 为准；**退出码表唯一真源在 skill-commands.md §3.3/§3.4**，本包常量只是它的镜像，不另起一套。
+
+**公开面类型都是本包自有**（D-087）：`KernelDeps`（注入 now / newId / env / stdout，测试可复现）、`CommandSpec`（`options: readonly OptionSpec[]`，不用 zod）、`CommandOutcome`（`{ kind, value?, failure? }`，装得下成功载荷）、`Program`（`commands` / `globalOptions` / `run(argv)`，不是 commander `Command`）。
 
 ```ts
 export type ErrorKind = 'usage' | 'precondition' | 'schema' | 'diagnostics' | 'readonly' | 'locked' | 'env' | 'internal' | 'version';
 export const ERROR_KINDS: readonly ErrorKind[];                                    // 9 个，skill-commands.md §3.4
 export const EXIT_BY_ERROR_KIND: Readonly<Record<ErrorKind, 0 | 1 | 2 | 3 | 4 | 5 | 6>>;  // §3.3 的 0–6 七值，本包只做镜像
+export interface KernelDeps { version: string; appVersion: string; builtinTemplatesDir?: string; now(): Date; newId(): string; env: Readonly<Record<string, string | undefined>>; cwd: string; stdout(text: string): void; stderr(text: string): void; }
 export interface CommandContext { cwd: string; deps: KernelDeps; json: boolean; }
-export interface CommandSpec { name: 'init' | 'check' | 'build' | 'publish' | 'verify' | 'session'; args: z.ZodTypeAny; run(ctx: CommandContext): Promise<ErrorKind | 'none'>; }
-export function createProgram(deps: KernelDeps): Command;
+export interface CommandOutcome { kind: ErrorKind | 'none'; value?: unknown; failure?: Failure; }
+export interface CommandSpec { name: CommandName | `${CommandName} ${SessionAction}`; summary: string; options: readonly OptionSpec[]; writes: boolean; takesLock: boolean; implemented: boolean; }
+export interface Program { commands: readonly CommandSpec[]; globalOptions: readonly OptionSpec[]; run(argv: readonly string[]): Promise<number>; }
+export function createProgram(deps: KernelDeps): Program;
 export async function main(argv: string[], deps: KernelDeps): Promise<number>;   // 退出码 = EXIT_BY_ERROR_KIND[kind]；不自己 process.exit
 ```
+
+**内置预设根与逃生口**（D-095）：`KernelDeps.builtinTemplatesDir` 由装配方（`apps/site-runtime` / 测试）传入，仓内唯一实物是 `apps/site-runtime/templates`；未传时读 `PSB_BUILTIN_TEMPLATES` 环境变量（`BUILTIN_TEMPLATES_ENV`），这是开发期逃生口，不是产品契约。`bin` 指向 `dist/cli.js`，构建产物属阶段 2（D-096 的收尾轮）。
 
 ### 5.13 `i18n`
 

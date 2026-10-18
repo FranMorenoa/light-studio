@@ -1,7 +1,7 @@
 /**
  * @psb/checks —— 12 条检查规则（CHK-01～CHK-12）的纯函数实现。
  *
- * 契约：docs/specs/checks.md（12 条规则）、docs/specs/diagnostics.md（46 条 code）。
+ * 契约：docs/specs/checks.md（12 条规则）、docs/specs/diagnostics.md（50 条 code）。
  *
  * 三条设计约束：
  * 1. 规则只输出 `{ code, severity, params, target }`，不拼成品句子，也不决定「拦不拦」。
@@ -775,7 +775,11 @@ function collectAddressUses(
 // 保存级（CHK-01～CHK-05）
 // ---------------------------------------------------------------------------
 
-/** CHK-01：slug 格式（字符集、连续/首尾连字符）、保留字（ADR-0010 §2 的 12 个路由词）、子页前缀。 */
+/**
+ * CHK-01：slug 格式（字符集、连续/首尾连字符）、保留字（ADR-0010 §2 的 12 个路由词）、子页前缀。
+ * 首页（`kind === 'home'`）的地址不是用户可选的自定义 slug，由产物路径固定为 `index`
+ * （`pageArtifactPath`，D-030 / D-079），因此保留字对它豁免（ADR-0019 / D-085）。
+ */
 function checkAddressValidity(input: CheckInput): Diagnostic[] {
   const diagnostics: Diagnostic[] = [];
   const pagesById = new Map(input.pages.map((page) => [page.id, page] as const));
@@ -798,7 +802,8 @@ function checkAddressValidity(input: CheckInput): Diagnostic[] {
       );
       continue;
     }
-    if (reserved.has(use.slug)) {
+    const owner = use.pageId === null ? undefined : pagesById.get(use.pageId);
+    if (reserved.has(use.slug) && owner?.kind !== 'home') {
       diagnostics.push(
         emit('address.reserved_word', { slug: use.slug, reserved: use.slug }, target),
       );
@@ -1769,17 +1774,38 @@ export type RuleId =
 
 export type RuleFn = (input: CheckInput) => readonly Diagnostic[];
 
+/** 规则号 → 检查时机（checks.md §3 的小节分组，逐条对过）。 */
+const RULE_LEVELS: Readonly<Record<RuleId, DiagnosticCategory>> = {
+  'CHK-01': 'save',
+  'CHK-02': 'save',
+  'CHK-03': 'save',
+  'CHK-04': 'save',
+  'CHK-05': 'save',
+  'CHK-06': 'relation',
+  'CHK-07': 'relation',
+  'CHK-08': 'relation',
+  'CHK-09': 'relation',
+  'CHK-10': 'source',
+  'CHK-11': 'source',
+  'CHK-12': 'publish',
+};
+
 export interface RuleDescriptor {
   readonly id: RuleId;
   readonly title: string;
   readonly codes: readonly DiagnosticCode[];
+  /** 检查时机（§3 分组）；`Conclusion.level` 直接取自这里（ADR-0019 / D-089）。 */
+  readonly level: DiagnosticCategory;
   readonly readOnly: true;
   readonly requiresExternal: boolean;
   readonly fn: RuleFn;
 }
 
+/** 表里不重复写 `level`：分组只此一张，导出时补上。 */
+type RawRule = Omit<RuleDescriptor, 'level'>;
+
 /** 12 条规则（执行顺序与 checks.md §7 一致）。 */
-export const RULES: readonly RuleDescriptor[] = [
+const RAW_RULES: readonly RawRule[] = [
   {
     id: 'CHK-01',
     title: '地址合法性',
@@ -1911,6 +1937,12 @@ export const RULES: readonly RuleDescriptor[] = [
     fn: checkPublishArtifact,
   },
 ];
+
+/** 公开的规则表：`level` 由 §3 分组表补上，规则定义处不重复。 */
+export const RULES: readonly RuleDescriptor[] = RAW_RULES.map((rule) => ({
+  ...rule,
+  level: RULE_LEVELS[rule.id],
+}));
 
 export function findRule(id: RuleId): RuleDescriptor | undefined {
   return RULES.find((rule) => rule.id === id);

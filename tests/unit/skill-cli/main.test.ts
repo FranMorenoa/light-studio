@@ -7,6 +7,7 @@
  */
 
 import { existsSync, readFileSync } from 'node:fs';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
@@ -27,7 +28,8 @@ interface Envelope {
   readonly diagnostics?: readonly unknown[];
   readonly usage?: { readonly arg: string; readonly expected: string; readonly received: string };
   readonly precondition?: { readonly reason: string; readonly path?: string };
-  readonly lock?: Record<string, unknown>;
+  readonly lock?: Record<string, unknown> | null;
+  readonly lockReadable?: boolean;
   readonly state?: Record<string, unknown>;
   readonly params?: Record<string, unknown>;
 }
@@ -275,6 +277,26 @@ describe('§4.3 / §5.5 session 锁语义', () => {
     expect(again.envelope.value?.['removed']).toBe(false);
   });
 
+  it('`.lock` 读不出来：退出 3、lock 为 null，文件一个字节都不动', async () => {
+    const dir = await fixtureProject('session-end-unparsable');
+    const broken = '{ this is not a lock record';
+    await writeFile(join(dir, '.lock'), broken, 'utf8');
+
+    const ended = await run(['session', 'end', '--root', dir, '--session', ISOLATED], dir);
+    // §4.2 第 4 步：不可解析也按「被占用」处理，退出码 3。
+    expect(ended.code).toBe(3);
+    expect(ended.envelope.errorKind).toBe('locked');
+    // 不伪造 pid/host：载荷明说「读不出来」，文件不动。
+    expect(ended.envelope.lock).toBeNull();
+    expect(ended.envelope.lockReadable).toBe(false);
+    expect(readFileSync(join(dir, '.lock'), 'utf8')).toBe(broken);
+
+    const build = await run(['build', '--root', dir], dir);
+    expect(build.code).toBe(3);
+    expect(build.envelope.lockReadable).toBe(false);
+    expect(readFileSync(join(dir, '.lock'), 'utf8')).toBe(broken);
+  });
+
   it('force-unlock 必须带 --ack-i-checked，且把删掉的锁内容交还', async () => {
     const dir = await fixtureProject('session-force');
     await run(['session', 'begin', '--root', dir], dir);
@@ -287,6 +309,8 @@ describe('§4.3 / §5.5 session 锁语义', () => {
     expect(done.code).toBe(0);
     expect(done.envelope.value?.['removed']).toBe(true);
     expect(typeof done.envelope.value?.['contents']).toBe('string');
+    // §4.3 约定 4：CLI 不留副本，原内容必须回显到 stderr（让 agent 的日志成为证据）。
+    expect(done.err).toContain('"mode": "session"');
     expect(existsSync(join(dir, '.lock'))).toBe(false);
   });
 

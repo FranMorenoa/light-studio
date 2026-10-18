@@ -135,6 +135,21 @@
 | D-082 | **文案完整性由契约表驱动**：新增 4 个 code 的 zh-CN / en 文案各一条（占位符与 `params` 严格一致）；i18n 测试的条数断言不写死数字，由 `DIAGNOSTIC_CONTRACTS.length` / `UI_MESSAGE_KEYS.length` 推导 | **已定 2026-10-18（ADR-0017）** | 写死「46→50」会让每次加 code 都改两处测试，且改错时测试仍绿（两边一起错）；从单一表推导才能一次改对 | 低 |
 | D-083 | **四处正文订正**：`testing.md` §4.2 样本项目作品文件名 `<slug>.md` → `<ULID>.md`；`packages.md` §5.8 `compose` 依赖收窄为 `core-schema` + `project-io`（D-071 的 `media`/`i18n` 是允许边、本轮未用）；`build-output.md` §3.2 `usedBy` 措辞按 D-079；`template-contract.md` §12 条数笔误（「七条」实为四条）与沙箱机制按 D-077 | **已定 2026-10-18（ADR-0017）** | 都是「正文与已实现行为不一致」，不是新决定；不订正会让下一轮读者按错的文件名/依赖表/沙箱机制开工 | 低 |
 | D-084 | **渲染器数据面 = `ComposedPage` 全量 JSON 快照**：`render(data)` 的 `data` 就是 `ComposedPage` 的完整 JSON（深拷贝、只读、无函数/宿主引用），不再维护第二套「渲染视图」；字段随 `ComposedPage` 走，新增不升版本、删改字段要升 `contractVersion` | **已定 2026-10-18（ADR-0018，站长拍板）** | 受限摘要只给 `modules[].type`，模板渲染不了文字与图片；另立一套视图必然与 `data-model.md` / `build-output.md` 漂移（ADR-0017 的教训） | 中 |
+| D-085 | **首页（`kind: 'home'`）豁免 CHK-01 的保留字判定**：12 个路由词是占位，首页正是占着 `index` 的那一个；否则默认项目第一次检查就必然报错 | **已定 2026-10-18（ADR-0019）** | 规则一上线就教用户关掉它；豁免按页面 `kind` 判，不加新字段 | 低 |
+| D-086 | **`skill-cli` 零第三方运行时依赖**：参数解析、ULID、信封序列化自写，不引 `commander` / `ulid` | **已定 2026-10-18（ADR-0019）** | 第三方的错误消息与退出码对不上 `skill-commands.md` §3，包一层等于重写解析器 | 低 |
+| D-087 | **公开面用本包自有类型**：`KernelDeps` / `Program` / `CommandSpec` / `OptionSpec` / `CommandOutcome`，参数校验手写、不引 zod | **已定 2026-10-18（ADR-0019）** | 这些形状不进磁盘，zod 的职责是「磁盘格式」；混用会模糊 `core-schema` 的边界（D-051 同一取向） | 低 |
+| D-088 | **检查结论装配归 `skill-cli`**（`runChecks`），`validation` 只保留纯函数 | **已定 2026-10-18（ADR-0019）** | `inputs` / `inputDigest` 要「本次实际读到的文件集」，只有读盘层知道；塞进纯包会让它获得 I/O 义务 | 中 |
+| D-089 | **规则所属检查时机进 `checks` 的 `RuleDescriptor.level`**（`save` / `relation` / `source` / `publish`），调用方不再另存映射表 | **已定 2026-10-18（ADR-0019）** | 规则与时机两处维护必然漂移；四值枚举与 `DiagnosticCategory` 直接对应 | 低 |
+| D-090 | **`inputs` / `inputDigest` 由读盘层算**：`runChecks` 接收 `{ path, sha256 }[]`，结论里 `inputs` 只放排序后的路径 | **已定 2026-10-18（ADR-0019）** | 摘要字节口径（文本 LF 归一 / JSON `canonicalJson`）归读盘层，规则层不重复实现 | 低 |
+| D-091 | **产物级事实由读盘层注入**（`artifactMissing` → CHK-12 `build.stale`），规则仍不读盘；**一条命令一把锁**，落盘前只做只读复查 | **已定 2026-10-18（ADR-0019）** | 规则自己 `stat dist` 会破 `checks.md` §8 第 6 条；命令内二次取锁会把「可重入」变成竞态 | 中 |
+| D-092 | **`force-unlock` 原文回显口径**：信封 `value.contents` 是唯一副本，同一份原文原样写进 stderr；`--reason` 只进 stderr 人读行 | **已定 2026-10-18（ADR-0019）** | §4.3 要求「stdout 与 stderr 都回显」与 §3.2「stdout 恒为一个 JSON」必须合并成一条可执行口径 | 低 |
+| D-093 | **Markdown frontmatter 归 `project-io`，用 `yaml@2.9.1`**：新增 `readFrontMatter` / `readFrontMatterBody` / `writeFrontMatter`，`skill-cli` 与夹具都调它，`tests/fixtures/minimal` 改 YAML | **已定 2026-10-18（ADR-0019）** | `project-layout.md` §4 写的是 YAML，树只认 JSON 等于让用户手写的内容读不进来；手写 YAML 子集被 `toolchain.md` §4.2 否掉 | 中 |
+| D-094 | **`assetFiles` 阶段 1 未接**：构建与检查里 `AssetArtifact.files` 为空，`asset_missing`（CHK-06）不触发；随 `media` 接入在阶段 2 补 | **已定 2026-10-18（ADR-0019）** | 不造假字节绕过；把缺口写进 ADR 比让「永远通过」的检查静默通过更危险 | 中 |
+| D-095 | **`--locale` 未声明走诊断（退出码 1）**，不是用法错误（2） | **已定 2026-10-18（ADR-0019）** | 语言代码合法、只是项目没声明，属项目状态问题；与 `project.locale_not_declared` 的归属一致 | 低 |
+| D-096 | **`bin` 与 `check-skill-commands.mjs` 排阶段 2**：阶段 1 不构建 `dist`（`@psb/source` 直连 `src`），`bin` 暂不可执行 | **已定 2026-10-18（ADR-0019）** | 阶段 1 的验收是 `pnpm check`，不是 npm 包可安装性；提前做会把打包口径压进内核 | 低 |
+| D-097 | **`build-index.json` 字段取最小集**：`{ schemaVersion, buildId, builtAt, formal, preview }`，每语言记 `buildId/dir/pages/warnings/manifestDigest/builtAt` | **已定 2026-10-18（ADR-0019）** | 契约只钉用途没钉字段；它是缓存不是真相，真相在 `site-manifest.json` | 低 |
+| D-098 | **`locked` 载荷允许 `lock: null` 并新增 `lockReadable`**：`.lock` 不可解析时 `lock: null`、`lockReadable: false`，退出码仍为 3，不伪造 pid/host | **已定 2026-10-18（ADR-0019）** | §4.2 第 4 步（退出码 3）与 §3.4（载荷=原始快照）在「读不出来」时互斥；假快照会让 Studio 显示成事实 | 中 |
+| D-099 | **产物派生图路径规范化**：清单与 HTML 用 `assets/<sha12>-<w>.<ext>`，构建按 `assetId + w` 回查项目源文件，图片 URL 走 `resolveHref` | **已定 2026-10-18（ADR-0019）** | `build-output.md` §3.2 是内容寻址短名，项目里是 `assets/public/<sha>/<w>.webp`；不映射会让清单与实物对不上、子目录页面去 `<slug>/assets/` 找图 | 中 |
 
 ## 3. 硬约束
 
@@ -969,6 +984,14 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **结果**：汇流后 `pnpm check` 全绿并 ff 并入 `main`；P3 工作树与分支删除。
 - **教训**：① 树交回的 24 条里，真正需要「新决定」的只有 5 条（D-074/075/076/077/078），其余是「正文没写清 → 实现只能猜」——下一轮提示词要显式要求树**先读契约再写代码**，并把「契约未写」与「契约矛盾」分开记。② 借码是最容易在汇流时被漏掉的一类：测试全绿、行为正确，只有对照 `diagnostics.md` 段表才看得出「文案会指向错对象」；今后汇流检查单加一条「新增诊断 code 与段表逐一对照」。③ `node:vm` 与 `worker_threads` 的分歧说明**契约里的实现细节会随时间过期**，冻结正文应只写「约束」不写「机制」，机制挪进 ADR。
 
+### Round 22（2026-10-18，阶段 1 第二批 P4「Skill CLI」单工作树与汇流）
+
+- **任务**：阶段 1 的最后一段——把 `packages/skill-cli` 从空壳做到命令面可跑：`init` / `check` / `build` / `session` 组、信封与退出码、读盘层与 `CheckInput` 装配、`.lock` 语义、`bin` 入口。单工作树 `E:\project\code\Photography\skill-cli-E`（分支 `feat/e-skill-cli`，起点 `a8bbca5`）。
+- **树的产出**：6 个提交（`b1969fd` 渲染器数据面改 `ComposedPage` 全量 JSON、`672d1d3` 信封/参数/锁、`a654a7b` 读盘层与检查装配、`0d3b6f6` 五条命令编排、`7ce8fca` 74 条命令契约用例、`91112b4` 手记），32 文件 +6914/−19；`pnpm check` 62 文件 / 779 用例全绿；冻结正文零改动。手记 `docs/records/2026-10-18-E-工作树手记.md` 列 E-01～E-24 二十四个待裁点。
+- **主会话裁定**：新建 `docs/adr/0019-skill-cli-integration.md`（D-085～D-099）——首页豁免 CHK-01（D-085）、`skill-cli` 零第三方依赖（D-086）、公开面自有类型（D-087）、结论装配归 `skill-cli`（D-088）、规则时机进 `checks`（D-089）、`inputs` 口径（D-090）、产物事实由读盘层注入（D-091）、`force-unlock` 回显口径（D-092）、frontmatter 归 `project-io` 并用 `yaml@2.9.1`（D-093）、`assetFiles` 未接（D-094）、未声明语言走诊断（D-095）、`bin` 与验收脚本排阶段 2（D-096）、`build-index.json` 字段（D-097）、`locked` 载荷可空（D-098）、产物派生图路径规范化（D-099）。同步 `skill-commands.md` §3.4、`packages.md` §5.2 / §5.6 / §5.7 / §5.9 / §5.12、`ARCHITECTURE.md`、`ROADMAP.md`、`AGENTS.md`、`docs/specs/README.md`。
+- **结果**：汇流后 `pnpm check` 63 文件 / 792 用例、`docs:check` 八条全绿；ff 并入 `main`，P4 工作树与分支删除。阶段 1 的内核闭环到此完成。
+- **教训**：① 手记里最值钱的不是「卡在哪」，而是「实现与正文互斥」的那几条——E-01（YAML vs JSON）、E-20（锁读不出来）、E-15（产物图路径）都是照契约写就对、照直觉写就错的点，下一轮提示词要直接要求「先读契约再写代码」。② 「契约未写」不要用假实现补：`assetFiles` 没接就写清楚不触发，比造一份空壳数据让检查通过更安全（D-094）。③ 冻结正文自相矛盾时（D-098 的两条），订正要**同时**给出退出码与载荷口径，只改一半等于把矛盾挪到下一层。
+
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。
 
@@ -976,7 +999,7 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 
 ### 14.1 清单
 
-> **状态（2026-10-18，Round 18 更新）**：12 项 **全部就绪**——11 项 `status: frozen` 的契约：G-01 / G-02 / G-08、G-03（50 code）/ G-04（12 规则）/ G-05（模板契约）、G-06（命令面）/ G-07（13 包）/ G-09（测试策略）、G-10（工具链，Round 14）、G-12（性能预算，Round 18，`ADR-0014`）；外加 G-11（治理，Round 13，`living` 但内容定稿）。三份后补的规格共 24 条待确认（S-Q 7 / P-Q 7 / TS-Q 10）已全部裁决并入正文，分别由 ADR-0003 / ADR-0004 / ADR-0005 与各文件「已关闭的待决项」一节承载。索引与依赖图见 `docs/specs/README.md`。G-10 的配置文件随阶段 0 建仓生成（Round 15 已生成并验证：`pnpm check` / `pnpm docs:check` 全绿）；G-12 的测量脚本与首条基线记录排在 P3 渲染链之后（预算本身已冻结，不带脚本也能判「这版变慢了」）。
+> **状态（2026-10-18，Round 18 更新）**：12 项 **全部就绪**——11 项 `status: frozen` 的契约：G-01 / G-02 / G-08、G-03（50 code）/ G-04（12 规则）/ G-05（模板契约）、G-06（命令面）/ G-07（13 包）/ G-09（测试策略）、G-10（工具链，Round 14）、G-12（性能预算，Round 18，`ADR-0014`）；外加 G-11（治理，Round 13，`living` 但内容定稿）。三份后补的规格共 24 条待确认（S-Q 7 / P-Q 7 / TS-Q 10）已全部裁决并入正文，分别由 ADR-0003 / ADR-0004 / ADR-0005 与各文件「已关闭的待决项」一节承载。索引与依赖图见 `docs/specs/README.md`。G-10 的配置文件随阶段 0 建仓生成（Round 15 已生成并验证：`pnpm check` / `pnpm docs:check` 全绿）；G-12 的测量脚本与首条基线记录排在阶段 1 收尾之后（P3/P4 已完成，脚本进阶段 2 首轮；预算本身已冻结，不带脚本也能判「这版变慢了」）。
 
 | # | 准备项 | 产出物（写在哪） | 不先做的后果 | 批次 |
 | --- | --- | --- | --- | --- |

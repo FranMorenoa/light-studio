@@ -142,7 +142,7 @@ sources:
 | `schema` | 项目文件不过 zod | `issues: { path, expected, received, sourceFile }[]` | `diagnostics.md` §7 第 1 类 |
 | `diagnostics` | 业务失败，阻塞结论在顶层 `diagnostics[]` | `diagnostics[]` | `ARCHITECTURE.md` §11.5 |
 | `readonly` | 只读模式（版本过高、或会话锁让他人持有时被显式要求写） | `state: { readonly: true }` | `checks.md` §3.3 CHK-11 |
-| `locked` | `.lock` 被他人持有；`.lock` 不可解析也按此处理（G2-14） | `lock: { pid, host, startedAt, appVersion, mode, sessionId? }`——文件里的**原始记录快照**，缺 `mode` 时按 `'process'` 输出；**不含 `task`**（ADR-0003 §3：自由文本不进诊断） | `checks.md` §3.3、`project-layout.md` G2-12、ADR-0003 |
+| `locked` | `.lock` 被他人持有；`.lock` 存在但**不可解析**也按此处理（G2-14，退出码同样是 3） | `lock: { pid, host, startedAt, appVersion, mode, sessionId? } \| null` + `lockReadable: boolean`——文件里的**原始记录快照**，缺 `mode` 时按 `'process'` 输出；**不含 `task`**（ADR-0003 §3：自由文本不进诊断）。读不出来时 `lock: null`、`lockReadable: false`：**不伪造** pid/host（ADR-0019 / D-098） | `checks.md` §3.3、`project-layout.md` G2-12、ADR-0003、ADR-0019 |
 | `env` | 环境错误；**不带 code**，`params` 只放机器键 | `params: { reason, exitCode?, stderrTail? }` | `diagnostics.md` §7 第 2 类 |
 | `internal` | 未捕获异常 | `params: { stage }` + stderr 栈 | `ARCHITECTURE.md` §11.5 |
 | `version` | 版本门（§4.2 第 1 步） | `state: { found, supported }` | G2-19 |
@@ -308,7 +308,7 @@ sources:
 
 | 参数 | 类型 | 必填 | 默认 | 校验规则 |
 | --- | --- | --- | --- | --- |
-| `--locale <tag>` | 语言标签，可重复 | 否 | `project.site.locales` 全量 | 必须已在 `site.locales` 里声明，否则 `project.locale_not_declared` |
+| `--locale <tag>` | 语言标签，可重复 | 否 | `project.site.locales` 全量 | 必须已在 `site.locales` 里声明，否则 `project.locale_not_declared`——这是**项目状态问题，走诊断、退出码 1**，不是用法错误 2（D-095） |
 | `--preview` | 布尔 | 否 | 关闭 | 打开时写 `dist/.preview/<locale>/`，绝不写正式目录 |
 | `--allow-partial` | 布尔 | 否 | 关闭 | 存在 `error` 诊断时仍产出（按 `build-output.md` §1 C3 的引用闭包逐件排除），诊断照报 |
 
@@ -356,7 +356,9 @@ sources:
 | `session end` / `force-unlock` | 幂等：本来没锁也返回 `0` + `removed: false` | 让重试安全，不制造假失败 |
 | `build` 的 Git 副作用 | 幂等：`dist/` 不入 Git，重复 build 不产生任何新 commit | `build-output.md` §2 与 `project-layout.md` §2 |
 
-**重入的判定点**：任何写入类命令在**真正落盘之前**重跑一次 §4.2 的判定（锁可能在被检查之后被别人拿走）。这不是重复劳动——`ARCHITECTURE.md` §11.4 的「一次操作 = 一个可回滚事务」要求这个窗口尽量小，而不是假设它不存在。
+**重入的判定点**：一条命令**只取一次锁**（在 §4.2 的顺序里，命令开始处），真正落盘之前做的是**只读复查**——重新读一次 `.lock`，确认持有者仍是自己；**不二次取锁**，因为「检查之后再抢一次」会把窗口变成竞态（D-091）。这不是重复劳动——`ARCHITECTURE.md` §11.4 的「一次操作 = 一个可回滚事务」要求这个窗口尽量小，而不是假设它不存在。
+
+`force-unlock` 的回显口径（D-092）：被删掉的原文是**唯一副本**，信封 `value.contents`（字符串）里放它，同一条命令的 stderr 原样再写一遍；`--reason` 只进 stderr 的人读行，不进信封。
 
 ## 7. Git 记录
 

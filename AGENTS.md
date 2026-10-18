@@ -12,7 +12,7 @@
 2. **不提供云端账号、云存储、代部署**，没有内置 AI 任务中心。
 3. 目标用户是**有照片的学生摄影师**，不是企业后台用户。
 
-当前阶段：**阶段 1（内核最小闭环）进行中**——阶段 0 基座与第一批八个内核包已合入 `main`；第二批的 P1「收口」（Round 17）、P2「`templates` 契约级实现」（Round 19）、P3 开工前的渲染链契约收口（Round 20，`ADR-0016`）与 P3「渲染链」（`compose` + `site-runtime`，Round 21，`ADR-0017`）都已完成；只剩 `skill-cli` 一个空壳，下一段是 P4。进度只看 `docs/ROADMAP.md` §2。
+当前阶段：**阶段 1（内核最小闭环）已完成**——阶段 0 基座、第一批八个内核包，与第二批的 P1「收口」（Round 17）、P2「`templates`」（Round 19）、P3「渲染链」（`compose` + `site-runtime`，Round 21）、P4「`skill-cli`」（Round 22，`ADR-0019`）全部合入 `main`；`init` / `check` / `build` 能在 `minimal` 夹具上跑出可打开的静态站。阶段 2（Studio 界面）尚未开工，阶段 1 另有三件收尾物：`typical` / `broken` 夹具、G-12 测量脚本、`assetFiles` 接线。进度只看 `docs/ROADMAP.md` §2。
 
 ## 2. 首次读取顺序（三步，不要通读全仓）
 
@@ -47,7 +47,7 @@
 | 改包边界、导出清单 | `docs/architecture/packages.md` |
 | 写测试、选测试层级 | `docs/dev/testing.md` |
 | 加依赖、升版本、环境跑不起来 | `docs/dev/toolchain.md`（版本单点；改它要开 ADR） |
-| 为什么这么设计 / 有哪些决策 | `docs/ARCHITECTURE.md` §2 决策表（D-001～D-083） |
+| 为什么这么设计 / 有哪些决策 | `docs/ARCHITECTURE.md` §2 决策表（D-001～D-099） |
 | 拆并行工作树、写一轮结束的手记 | `docs/dev/parallel-worktrees.md`（本文件 §8 是硬规则） |
 
 ## 5. 外部权威资料（只读，不在本仓）
