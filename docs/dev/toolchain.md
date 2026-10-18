@@ -87,7 +87,7 @@ sources:
 
 ### 4.2 内核运行时依赖
 
-内核包（`packages/*`，除 `ui-*`）是纯 Node，**不得有 React / Next 依赖**。
+内核包（`packages/*`，除 `ui-*`）是纯 Node，**不得有 React / Next 依赖**——唯一例外是 `site-runtime`：渲染内核用 `react` + `react-dom/server` 的 `renderToStaticMarkup` 把 `ComposedSite` 渲成 html 字符串（ADR-0016 / D-072，版本见 §4.3）；禁用 `react-dom/client`、`next` 与任何浏览器端 React 能力。
 
 | 包 | 锁定版本 | 用在哪 | 为什么不用内置能力 |
 | --- | --- | --- | --- |

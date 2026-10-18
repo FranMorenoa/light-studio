@@ -47,9 +47,7 @@ dist/
 ├─ build-index.json                 # 工具读的索引：本机现存哪些语言的产物、各自 manifest 摘要
 └─ <locale>/                        # 正式产物，每语言一份，自包含
    ├─ index.html                    # 该语言的首页（页面地址由 addresses 决定，见 §8）
-   ├─ about.html …                  # 其余页面：一律 `<slug>.html`，或 `<slug>/index.html`（B-Q01）
-   ├─ moved/…                       # 旧地址提示页（§9）
-   ├─ withdrawn/…                   # 撤下说明页（§9）
+   ├─ about/index.html …            # 其余页面：一律 `<slug>/index.html`（D-030）；旧地址页与撤下页也落在各自 slug 下（§9），不单开目录
    ├─ assets/
    │  ├─ <sha12>-<w>.avif           # 派生图：内容寻址（§7）
    │  ├─ <sha12>-<w>.webp
@@ -92,18 +90,18 @@ dist/
 | `site` | `{ name, author, basePath }` | 否 | 站点级展示信息 + 部署子路径（`basePath` 缺省 `""`，C8） |
 | `pages` | `PageArtifact[]` | 否 | 本语言实际输出的页面（含旧地址页与撤下页），见 §3.1 |
 | `assets` | `AssetArtifact[]` | 否 | 引用闭包内的派生图，见 §3.2 |
-| `sourceFingerprints` | `Record<Scope, sha256>` | 否 | 输入指纹，见 §4。`Scope = 'content' \| 'project' \| 'templates' \| 'renderer'` |
-| `inputCounts` | `{ works, assets, pages, collections }` | 否 | 参与本次构建的实体数，用于人工核对「是不是少了一半」 |
-| `warnings` | `{[code]: count}` | 可空 | 构建期非阻塞问题计数；不存文案（文案走 `packages/i18n`） |
+| `sourceFingerprints` | `Record<Scope, sha256>` | 否 | 输入指纹，见 §4。`Scope = 'content' \| 'project' \| 'templates' \| 'renderer' \| 'assets'`（五个，ADR-0002 追加 `assets`；ADR-0016 订正此行的旧四值） |
+| `inputCounts` | `{ works, assets, pages, collections }` | 否 | 参与本次构建的**去重实体数**（不是引用次数），用于人工核对「是不是少了一半」 |
+| `warnings` | `{[code]: count}` | 可空 | 构建期非阻塞诊断**按 `code` 计数**，不存 `params` 与文案（文案走 `packages/i18n`） |
 
 ### 3.1 `PageArtifact`
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `id` | `ulid` | 页面 id（`data-model` 的 `Page.id`）；旧地址页指向**新地址所在页**的 id |
+| `id` | `ulid` | `kind` 为 `page` / `moved-alias` / `withdrawn` 时是 `Page.id`；为 `detail` 时是 `Work.id`（作品详情页不是 `Page` 实体，`detail-preset` 只是版式）。旧地址页指向**新地址所在页**的 id |
 | `kind` | `'page' \| 'detail' \| 'moved-alias' \| 'withdrawn'` | 四类产物，见 §9 |
-| `path` | `string` | 相对产物根的路径，含扩展名（`about.html`）；不带前导斜杠 |
-| `address` | `string` | 本语言的 slug（不含扩展名），来自 `project.addresses[locale][id]` |
+| `path` | `string` | 相对产物根的路径，含扩展名（`about/index.html`）；不带前导斜杠 |
+| `address` | `string` | 本语言的 slug（不含扩展名）：`detail` 取 `project.addresses[locale][workId]`，其余取 `[pageId]`；旧地址页填**旧 slug** |
 | `title` | `string` | 兜底标题（`<title>` 与 404 提示用） |
 | `bytes` | `number` | 文件字节数（`verify` 用） |
 | `sha256` | `sha256` | 该 html 文件内容摘要 |
@@ -167,7 +165,7 @@ async function sha256File(relPath: string): Promise<string> {
 | `content` | `content/**/*.md`、`content/*.json`（含 `assets.json`、`collections.json`） | 任何内容改动都可能改变某页输出 |
 | `project` | `project.json`（含 `addresses` 与 `site`） | 改地址会改变链接与 canonical；改 `preset` 会换模板 |
 | `templates` | 本次使用的**那一个**预设目录下全部文件（含 `template.json`） | 换模板但内容不变时，输出必然变 |
-| `renderer` | `renderContractVersion` + `toolVersion` 字符串拼接后的摘要 | 工具升级会改变渲染，内容没变也要作废 |
+| `renderer` | `renderContractVersion` + `toolVersion` 字符串拼接后的摘要（**没有文件列表**） | 工具升级会改变渲染，内容没变也要作废 |
 | `assets` | `assets/originals/**` 与 `assets/public/**` 的字节指纹（**ADR-0002 追加的第五个 scope**） | 原图被外部工具原地替换、或派生图被手改时，`content` 与 `project` 都不变，但产物已经错了 |
 
 ```ts
@@ -181,6 +179,8 @@ function scopeDigest(entries: {path: string, sha256: string}[], sha256Hex: (byte
 ```
 
 `sourceFingerprints[scope] = scopeDigest(files(scope), sha256Hex)`；`presetDigest` 复用同一函数（只有 `templates` 这一组）。
+
+**`renderer` 是唯一没有文件列表的 scope**：它不套 `scopeDigest(files(scope))`，直接用同一哈希原语算 `sha256Hex(Buffer.from('v1\n' + renderContractVersion + '\n' + toolVersion + '\n', 'utf8'))`——前缀沿用 `v1` 口径，两个版本号各占一行，避免拼接歧义（ADR-0016 / D-067）。
 
 **第五个 scope `assets` 的算法规格（ADR-0002）**：不逐字节重算全部原图（那是几十 GB）。scopeDigest 的输入是「`assets`.json 里记录的 (path, sha256)」+「实际文件的 (size, mtime)」两项的并集：size 或 mtime 与 `assets`.json 记录不符时，先重新哈希该文件并回写目录，再参与摘要。**发布级检查强制对实际进产物的原图做一次完整哈希**（数量有限、一次性），保存级只做 size/mtime 粗筛。这样「只换原图、路径与大小都不变」这一类在发布前一定会被抓到，而日常保存不会因 300 张图变慢。
 
@@ -222,6 +222,7 @@ type ArtifactFreshness =
 
 - `stale` 不自动重建，只把结论标为「过期，需重跑检查」（M07-R04）。
 - `renderer` scope 变更时，页面级判断**失去意义**（渲染行为变了），一律按产物级 stale 处理。
+- `unknown` 只由**版本对不上**触发（ADR-0016 / D-067）：`schema-version` = 产物 `schemaVersion ≠ 1`；`tool-version` = 产物 `toolVersion` 与当前工具版本**任意不等**（主/次/补丁任一不同都可能改变渲染）。版本相同而 scope 不同仍走 `stale`。
 - 判断过程**只读**：不得写入 `dist/`、不触碰 Git、不解锁任何东西。
 
 ---
@@ -269,8 +270,8 @@ build  --preview--> dist/.staging/<locale>-<id>/  --rename--> dist/.preview/<loc
 
 | 规则 | 说明 |
 | --- | --- |
-| 默认相对路径 | 页面内所有链接按**当前页深度**计算（`about.html` → `works/x.html`；`works/x.html` → `../about.html`）。这样任何子路径部署都成立，不需要用户配置 |
-| 可选绝对前缀 | `project.site.basePath`（如 `/portfolio`）存在时，改用 `<basePath>/...`；工具在构建时校验 `basePath` 以 `/` 开头且不以 `/` 结尾 |
+| 默认相对路径 | 页面内所有链接按**当前页深度**计算（`about/index.html` → `works/x/index.html`；`works/x/index.html` → `../../about/index.html`）。这样任何子路径部署都成立，不需要用户配置 |
+| 可选绝对前缀 | `project.site.basePath`（如 `/portfolio`）存在时，改用 `<basePath>/...`；工具在构建时校验 `basePath` 以 `/` 开头且不以 `/` 结尾。字段在 `project.json`，**不是构建参数**（ADR-0016 / D-068） |
 | 禁止混用 | 同一产物内不得一部分相对一部分绝对——`verify` 检查所有 `href`/`src` 是否符合同一策略 |
 | 地址不参与路径推导 | 页面文件路径由 `address`（slug）决定，但**不许**从地址反推别的地址（C2）；父子关系只从 `Page.parentId` 来 |
 | 外部链接 | 原样输出，加 `rel="noopener"`；不做重写 |
@@ -282,7 +283,7 @@ build  --preview--> dist/.staging/<locale>-<id>/  --rename--> dist/.preview/<loc
 | | 旧地址页 `moved-alias` | 撤下说明页 `withdrawn` |
 | --- | --- | --- |
 | 触发 | 页面/作品改了地址，旧地址仍需给提示 | 页面被撤下（不再公开） |
-| 产物位置 | 旧 slug 对应的路径 | 原位 slug 对应的路径（保留地址） |
+| 产物位置 | **旧 slug** 的 `<old-slug>/index.html` | **原位 slug** 的 `<slug>/index.html`（保留地址） |
 | 内容 | 标题 + 「已移至新地址」+ 指向新地址的链接 + 小字说明 | 标题 + 「已撤下」说明，**没有去向按钮** |
 | 自动跳转 | **禁止**（meta refresh / JS 跳转都不许） | 不适用 |
 | `indexable` | `false`（不进 sitemap，加 `noindex`） | `false` |
@@ -291,6 +292,10 @@ build  --preview--> dist/.staging/<locale>-<id>/  --rename--> dist/.preview/<loc
 | 保留期限 | 至少保留到下一次发布；之后是否清理见 B-Q05 | 同左 |
 
 两者的共同点是**都必须作为静态文件存在于产物里**（C7：没有服务器可以配 301/410），因此它们必须进 manifest，否则「产物里有什么」与「清单说有」会不一致。
+
+**旧 slug 从哪来**（ADR-0016 / D-069）：不新增项目字段，读上一次产物 `dist/<locale>/site-manifest.json` 里**同 `id`** 的 `address`——与当前 `address` 不同才生成 `moved-alias`。首次构建、`dist` 被删、或没有上一版时可用的清单 → 不生成，也不报错。D-034 的「保留最近 2 次发布」靠**结转**上一次 manifest 里的 `moved-alias` 条目实现（它们自带旧地址），更早的不再结转。
+
+**撤下的状态从哪来**（ADR-0016 / D-069）：`data-model.md` 的 `Page.withdrawn`（默认 `false`）；地址保留在 `project.addresses` 里（撤下 ≠ 该语言未发布此页）。恢复公开 = 置回 `false`，地址不变。
 
 ---
 

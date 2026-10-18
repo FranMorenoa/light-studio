@@ -12,7 +12,7 @@
 2. **不提供云端账号、云存储、代部署**，没有内置 AI 任务中心。
 3. 目标用户是**有照片的学生摄影师**，不是企业后台用户。
 
-当前阶段：**阶段 1（内核最小闭环）进行中**——阶段 0 基座与第一批八个内核包已合入 `main`，第二批的 P1「收口」（跨包唯一来源、开发期源码解析，Round 17）与 G-12 性能预算冻结（Round 18）也已完成；`compose` / `site-runtime` / `templates` / `skill-cli` 仍是空壳，下一段是 P2 的 `templates`。进度只看 `docs/ROADMAP.md` §2。
+当前阶段：**阶段 1（内核最小闭环）进行中**——阶段 0 基座与第一批八个内核包已合入 `main`；第二批的 P1「收口」（跨包唯一来源、开发期源码解析，Round 17）、P2「`templates` 契约级实现」（Round 19）与 P3 开工前的渲染链契约收口（Round 20，`ADR-0016`）也已完成；`compose` / `site-runtime` / `skill-cli` 仍是空壳，下一段是 P3 的「渲染链」（`compose` + `site-runtime` 单工作树）。进度只看 `docs/ROADMAP.md` §2。
 
 ## 2. 首次读取顺序（三步，不要通读全仓）
 
@@ -47,7 +47,7 @@
 | 改包边界、导出清单 | `docs/architecture/packages.md` |
 | 写测试、选测试层级 | `docs/dev/testing.md` |
 | 加依赖、升版本、环境跑不起来 | `docs/dev/toolchain.md`（版本单点；改它要开 ADR） |
-| 为什么这么设计 / 有哪些决策 | `docs/ARCHITECTURE.md` §2 决策表（D-001～D-063） |
+| 为什么这么设计 / 有哪些决策 | `docs/ARCHITECTURE.md` §2 决策表（D-001～D-073） |
 | 拆并行工作树、写一轮结束的手记 | `docs/dev/parallel-worktrees.md`（本文件 §8 是硬规则） |
 
 ## 5. 外部权威资料（只读，不在本仓）

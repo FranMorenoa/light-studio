@@ -216,10 +216,12 @@ export const zPage = z.object({
   modules: z.array(zModule),
   inNavigation: z.boolean(),    // 自建页默认 false（M05-R02「不自动入导航」）
   order: z.number().int(),
+  withdrawn: z.boolean().default(false), // 撤下：保留地址但不公开（ADR-0016 / D-069）
 });
 ```
 
 - `detail-preset` 表示「作品详情页的版式预设」，**不是**逐张照片建页（M01-R02 明确照片详情不是逐张手建）。
+- `withdrawn: true` 表示页面**撤下**：地址仍在地址池里、产物仍生成一个 `kind: 'withdrawn'` 的说明页，但不进导航、不进 sitemap；恢复公开只需置回 `false`（ADR-0016 / D-069）。「撤下」与「该语言未发布此页」是两件事——后者是地址池里没有该 id 的条目。
 - 页面不自带 `address` 字段：地址在 `Project.addresses` 里，按语言分开（P-3）。这样「某语言没有这个页面的地址」= 该语言未发布此页。
 
 ### 6.3 Module（页面里的展示单元）
@@ -265,6 +267,7 @@ export const zProject = z.object({
     preset: z.string(),           // 模板预设名，引用 templates/ 下的目录名
     favicon: z.string().nullable(),
     footer: zLocalized(z.string()),
+    basePath: zBasePath,          // 部署子路径，缺省 ""（ADR-0016 / D-068）
   }),
   settings: z.object({
     params: z.object({ enabled: z.boolean() }), // 站点级整体开关（M08-R05）
@@ -278,7 +281,9 @@ export const zProject = z.object({
 });
 ```
 
-`addresses` 的形状是 `{ [locale]: { [entityId]: slug } }`：一层语言、一层实体 id。**不是**平铺的 slug 池，也不是 `{ [slug]: entityId }`——后者在「同名不同语言」时无法表达（D-021 允许同名）。
+`addresses` 的形状是 `{ [locale]: { [entityId]: slug } }`：一层语言、一层实体 id。**不是**平铺的 slug 池，也不是 `{ [slug]: entityId }`——后者在「同名不同语言」时无法表达（D-021 允许同名）。撤下页面的条目**保留**，不因为 `withdrawn: true` 被删（ADR-0016 / D-069）。
+
+`basePath` 的约束（`zBasePath`，ADR-0016 / D-068）：空串，或以 `/` 开头、不以 `/` 结尾，只含路径安全字符（小写字母、数字、连字符，与 I-02 同集，另允许 `/` 分隔）；不合法按 schema 诊断拒绝，**不新增诊断 code**。它是站点的部署属性，不是某次构建的参数。
 
 ---
 

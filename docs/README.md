@@ -48,6 +48,7 @@ status: living
 - [ADR-0013 模板 CSS 静态扫描需要 postcss：补进内核依赖白名单](adr/0013-postcss-in-whitelist.md) —— packages.md §5.5 把 postcss 写进 templates 的依赖，但 toolchain.md §4.2 的运行时白名单只有 zod / yaml / sharp / execa；templates 树第一步就会撞上「不加白名单外依赖」。本轮把 postcss@8.5.30 补进白名单（仅 templates 可用、只 parse 不装插件）
 - [ADR-0014 冻结 G-12 性能预算](adr/0014-performance-budget-freeze.md) —— G-12 是准备清单里唯一没写的契约，而 template-contract §11 第 12 条已经引用「性能预算」——一个被引用的空指针。本 ADR 冻结 docs/specs/performance.md：四个可测上限（导入 50 张 ≤90s、单图派生 ≤2s、内存峰值 ≤1GB、预览首屏 ≤1.5s）+ 测量口径 + 110% 判定阈值
 - [ADR-0015 P2 `templates` 收口：内置预设归属、zod 依赖与 warning 通道](adr/0015-templates-contract-closure.md) —— P2 工作树交上来三处契约没说清/两处正文不一致。本 ADR 一次裁定：内置预设根与归属（D-064）、`templates` 直接依赖 zod@4.6.7（D-065）、warning 级发现不走 `Result` 而走 `scanStyles`（D-066）
+- [ADR-0016 P3 `compose` / `site-runtime` 开工前的契约收口](adr/0016-render-chain-contract-closure.md) —— P3 渲染链（L6 `compose` + L7 `site-runtime`）开工前的只读调研查出：十处冻结正文互斥或漏写、四个共享形状全仓没有定义、两条依赖边与门禁不一致、`site-runtime` 用 React 与工具链禁令冲突、构建期拿 manifest 摘要的顺序没有定。本 ADR 一次裁定：D-067 正文十处订正、D-068 `basePath` 字段化、D-069 撤下与旧地址页的语义与数据来源、D-070 十一个共享形状归 `core-schema`、D-071 依赖边（`compose`→`media`、两包→`i18n`）、D-072 `site-runtime` 的 React 例外、D-073 构建期两阶段与 `manifestDigest` 口径
 
 ## 开发与发布（dev/）
 

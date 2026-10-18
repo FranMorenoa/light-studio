@@ -117,6 +117,13 @@
 | D-064 | **内置预设的根与归属**：预设数据在 `apps/site-runtime/templates/`（`template-contract.md` §3.2 已定），`resolveTemplate` 公开面加**可选** `builtinTemplatesDir?: string`，由 `apps/site-runtime` 装配时传入；包内不硬编码 app 目录布局，不传即只查用户目录 | **已定 2026-10-18（ADR-0015）** | `packages.md` §5.5 的签名只有 `userTemplatesDir`，照它实现，「用户无同名目录时回退内置」这条 §3.3 的路径没有输入；从 `@psb/site-runtime` 拿常量违反 L3↛L7，读环境变量/`cwd` 违反 G5 且库不该知道 app 布局 | 低 |
 | D-065 | **`templates` 可直接依赖 `zod@4.6.7`**（与 `core-schema` 同一精确版本）；`toolchain.md` §4.2 的 zod owner 改为「`core-schema`、`templates`」，`packages.md` §5.5 依赖行补上 | **已定 2026-10-18（ADR-0015）** | §5.5 要求公开面导出 `TemplateManifestSchema: z.ZodType<...>`，不依赖 zod 写不出；从 `core-schema` 转出 `z` 会把 L0 公开面绑到第三方版本，改宽冻结签名偏离更大 | 低 |
 | D-066 | **warning 不走 `Result`**：`loadTemplate` 成功时不返回 warning、失败时把已收集的 warning 随 `diagnostics` 一并给出；成功路径的复算入口是 `scanStyles(bundle)`；`Result` 维持 D-051 的两态 | **已定 2026-10-18（ADR-0015）** | §11 第 8、11～13 条是 warning 级，而 `Result` 成功侧没有字段能装；给失败侧加 `warnings` 是 D-051 级改动（两份同形别名 + §5.1 签名），远超 P2 边界 | 低 |
+| D-067 | **P3 冻结正文十处订正**：`build-output.md` 的 `Scope` 补 `assets`（五值）、落盘统一 `<slug>/index.html`、删 `moved/` `withdrawn/` 子目录、`PageArtifact.id` 分 kind、`address` 补 detail 来源、`inputCounts`/`warnings` 计数口径、`renderer` 摘要公式、`unknown` 触发条件、§9 产物位置；`ARCHITECTURE` §11.6 同步「五类」 | **已定 2026-10-18（ADR-0016）** | 契约正文与 ADR-0002（五 scope）/D-030（目录式落盘）已经不一致，P3 实现时每条都要猜一遍；订正正文而不是让代码迁就旧表述，才能保住「一处权威」 | 低 |
+| D-068 | **`basePath` 字段化**：`Project.site.basePath: zBasePath`（空串或 `/` 开头、不以 `/` 结尾、路径安全字符，缺省 `''`），manifest、`RenderContext` 与 `resolveHref` 都取该字段；不是构建参数 | **已定 2026-10-18（ADR-0016）** | `build-output.md` 与 `template-contract.md` 都引用「构建参数」，而 `data-model.md` 没有这个字段——同一件事三份契约各说各话 | 低 |
+| D-069 | **撤下与旧地址**：`Page.withdrawn: z.boolean().default(false)`，撤下保留地址、产物是 `kind: 'withdrawn'` 说明页；`moved-alias` 的旧 slug 来自**上一次** `dist/<locale>/site-manifest.json` 同 id 的 `address`，首次构建不生成也不报错，D-034 的「保留 2 次发布」靠结转上一版条目 | **已定 2026-10-18（ADR-0016）** | 原文既说「旧地址页指向新地址」又说「address 来自当前地址池」，而产物要落在旧 slug；撤下时 `addresses` 若被删则地址无处可取——两条都会让 P3 实现自相矛盾 | 中 |
+| D-070 | **十一个共享形状归 `core-schema`**（`SiteManifest` / `PageArtifact` / `AssetArtifact` / `ComposedSite` / `ComposedPage` / `RenderedPage` / `SlotAssignment` / `ComposeInput` / `SourceFingerprintScope` / `ArtifactFreshness` 等 + 三个 schema）；`compose` / `site-runtime` 只转发，`compose` 因此不再依赖 zod | **已定 2026-10-18（ADR-0016）** | 两包共用的产物形状全仓只有签名引用、没有字段定义，谁先写都会把另一包钉死；归 L0 与 D-051/D-052 的「形状归 L0、逻辑归包」一致 | 中 |
+| D-071 | **依赖边**：`compose` 可用 `media`（只取 `readImageMeta` / `planVariants`）与 `i18n`；`site-runtime` 可用 `i18n`（旧地址页/撤下页固定文案与 lang 回退）；`packages/i18n` 的 `ui.json` 补 4 个键 | **已定 2026-10-18（ADR-0016）** | ADR-0004 已把这两包列进 i18n 消费方，但 §3 分层表与 `dependency-cruiser` 没同步；`compose` 要出 `AssetArtifact` 又必须拿到尺寸/派生计划，不引 `media` 只能重写解码 | 低 |
+| D-072 | **`site-runtime` 是内核包 React 禁令的唯一例外**：只许 `react` + `react-dom/server` 的 `renderToStaticMarkup`（版本沿用 `react`/`react-dom` 19.3.1、`@types/*` 19.3.0），禁用 `react-dom/client` / `next` | **已定 2026-10-18（ADR-0016）** | 渲染内核要按插槽把模块渲成 html，不引 React 就得自造一套组件树与转义；`ui-kit` 已经在用 React，版本口径现成 | 中 |
+| D-073 | **构建期两阶段**：`composeSite()` 产出带 manifest **骨架**的 `ComposedSite` → `site-runtime` 渲 html（`RenderContext.manifestDigest` 对骨架算）→ `compose.finalizeManifest()` 回填 `pages[].bytes` / `sha256` / `builtAt` / `warnings` 成最终 manifest；`publish-record.json` 的 `manifestDigest` 对最终 manifest 算 | **已定 2026-10-18（ADR-0016）** | `bytes`/`sha256` 渲染完才知道，而 manifest schema 归 `compose`、落盘归 `skill-cli`——不写清回填责任与 digest 口径，两个包会各自序列化一份 | 中 |
 
 ## 3. 硬约束
 
@@ -690,7 +697,7 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 ### 11.6 产物契约
 
 - 输出 `dist/<locale>/`，每语言一份、**自包含**（D-018）；manifest 也每语言一份：`dist/<locale>/site-manifest.json`（D-029）。
-- manifest 记四类输入指纹（`content` / `project` / `templates` / `renderer`）+ 每页的 `inputs[]` 与 `inputDigest`，所以过期判断可以只读完成、精确到单页：任一 `inputs` 变化 → 该页结论标为过期（C-08），不必全量重跑。
+- manifest 记**五类**输入指纹（`content` / `project` / `templates` / `renderer` / `assets`，D-067）+ 每页的 `inputs[]` 与 `inputDigest`，所以过期判断可以只读完成、精确到单页：任一 `inputs` 变化 → 该页结论标为过期（C-08），不必全量重跑。
 - 根下另有 `dist/build-index.json`，只做本机索引（现存哪些语言的产物），**不参与部署、不进 Git**。
 - 预览写 `dist/.preview/<locale>/`，发布走 `.staging` → 两步 `rename` 原子替换 `dist/<locale>/`——「真实预览必须区别于已生效结果」（C-10）在文件系统层面就被强制，而不是靠界面自觉；且 `publish` 必须重新构建，不接受把预览改名转正。
 - 页面落盘形态：`<slug>/index.html`（D-030），清单的 `pages[].path` 是唯一真相，模板不得自己拼路径。
@@ -935,6 +942,13 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **主会话裁定的四条**（手记 A-01～A-04）：A-01 补 `packages.md` §5.5 的可选 `builtinTemplatesDir` 并订正 P-Q01 对预设数据位置的表述（D-064；手记以为契约没写内置根，其实 `template-contract.md` §3.2 写明在 `apps/site-runtime/templates/`，真正的缺口是「根怎么进函数」）；A-02 允许 `templates` 直接依赖同版本 zod（D-065，改 `toolchain.md` §4.2 的 owner 与 §5.5 依赖行）；A-03 warning 级发现不走 `Result`，成功路径用 `scanStyles` 复算（D-066，§5.5 补「两处装配约定」）；A-04（schema 用 `z.partialRecord` 让第 6 条在校验层报出）只记录、不改契约。
 - **结果**：先 `git merge main` 把 Round 18 的文档并进来，再补 `ADR-0015`（D-064～D-066）与四份文档同步；`pnpm check` 45 个测试文件 579 个测试全绿（`deps:check` 73 模块 182 依赖 0 违规）、`pnpm docs:check` 八条全绿。以快速前进并入 `main`，工作树与分支删除。
 - **教训**：① 工作树「不猜契约」执行到位——三条待拍板全部停在手记里；但手记的自我诊断也会错（A-01 说「契约没写内置根」，实际 §3.2 写了），**主会话核实时要回到契约原文，而不是相信手记的问题描述**。② 冻结正文里的「旧表述」（P-Q01 的「收内置 5 套预设数据」）不会自己跟着后来的契约走，每轮收口要顺手 grep 一遍相关关键词。③ 一条 `Result` 装不下 warning 这件小事，暴露的是「失败容器」与「发现容器」的分工——在两态失败模型下，warning 必须是可查询的独立入口，而不是塞进返回值。
+
+### Round 20（2026-10-18，阶段 1 第二批 P3 前置「渲染链契约收口」）
+
+- **任务**：在 P3（`compose` + `site-runtime`）开工前，先把两包共用的契约缺口收口。三份只读调研（契约一致性、`build-output.md` 细读、仓库现状）共发现 **12 项矛盾**，其中 7 项高优先级：`Scope` 四值 vs 五值、`basePath` 无字段只有引用、`ComposedSite` / `RenderedPage` 等共享形状全仓无定义、`PageArtifact.bytes` 回填无归属、`moved-alias` / `withdrawn` 的 address 来源未定。不先裁，P3 的树第一步就要在「不猜契约」红线前停下。
+- **产出**：新建 `docs/adr/0016-render-chain-contract-closure.md`（D-067～D-073）；同步 `build-output.md`（十处）、`data-model.md`（`withdrawn` + `basePath`）、`template-contract.md`（§9 basePath）、`packages.md`（§3 L6/L7、§5.8/§5.9 依赖与公开面、`finalizeManifest`）、`toolchain.md`（§4.2 React 例外）、`packages/.dependency-cruiser.js`（两包 allowed）、`ARCHITECTURE.md`（§2 + §11.6 五类）、`ROADMAP.md`、`docs/specs/README.md` §6。切分是：能靠正文订正解决的进 D-067，需要新字段/新形状的进 D-068～D-070，依赖与工具链口径进 D-071/D-072，构建期时序进 D-073。
+- **同日 P3 工作树已就位**：`git worktree add E:\project\code\Photography\render-chain-D -b feat/d-render-chain`，`pnpm install --frozen-lockfile` 后基线 `pnpm check` 全绿（45 个测试文件 579 个测试）；提示词待合同步合入 `main` 后再发。
+- **教训**：① 最贵的缺口不是「写错了」而是「被引用但从未定义」——`ComposedSite` 在 `packages.md` 的签名里出现多次，全仓却没有一行字段表；冻结之后要按「下游读者能不能只靠契约写代码」通读一遍。② 同一个概念出现两套口径（`Scope` 四值 vs 五值）通常意味着某次 ADR 只改了表格没改正文，收口时用 grep 找同名词比读全文可靠。③ 契约矛盾要**先裁定再开工**，把这些留进工作树手记会让树在第一天就停下来等主会话，汇流成本高于提前一天的调研。
 
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。

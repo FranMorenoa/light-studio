@@ -185,3 +185,4 @@ G-06 + G-07 → G-09 测试策略          契约的交叉点就是契约测试�
 | [ADR-0013](../adr/0013-postcss-in-whitelist.md) | 模板 CSS 静态扫描需要 `postcss@8.5.30`：补进内核依赖白名单（只 `templates`、只 parse） | D-062；`toolchain.md` §4.2；`templates` 的 `dependencies` |
 | [ADR-0014](../adr/0014-performance-budget-freeze.md) | 冻结 G-12 性能预算：导入 50 张 ≤90s、单图派生 ≤2s、内存峰值 ≤1GB、预览首屏 ≤1.5s | D-063；新增 `performance.md`；`template-contract.md` §11-12 的「性能预算」终于有落点 |
 | [ADR-0015](../adr/0015-templates-contract-closure.md) | P2 `templates` 收口：内置预设根由 app 装配注入、`templates` 直接依赖 zod@4.6.7、warning 级发现不走 `Result` 走 `scanStyles` | D-064～D-066；`packages.md` §5.5 与 §10 的 P-Q01、`toolchain.md` §4.2 |
+| [ADR-0016](../adr/0016-render-chain-contract-closure.md) | P3 渲染链收口：五类指纹、`basePath` 字段化、撤下/旧地址来源、十一个共享形状归 `core-schema`、两包依赖边、`site-runtime` 的 React 例外、两阶段构建 | D-067～D-073；`build-output.md` §2/§3/§4/§5/§8/§9、`data-model.md` §6、`template-contract.md` §9、`packages.md` §3/§5.8/§5.9、`toolchain.md` §4.2、`.dependency-cruiser.js` |

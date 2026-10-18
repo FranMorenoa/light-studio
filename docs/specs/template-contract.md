@@ -229,7 +229,7 @@ templates/
 | 场景 | 允许 | 禁止 |
 | --- | --- | --- |
 | 页面链接 | `page.path`（运行时按 basePath 策略算好的相对路径） | `"/" + page.slug + "/"`、`/${locale}/${slug}` |
-| 子路径部署 | 相对路径，`basePath` 由构建参数统一加 | 以 `/` 或 `../` 开头的硬写路径 |
+| 子路径部署 | 相对路径，`basePath` 由 `project.site.basePath` 经 `resolveHref` 统一加（ADR-0016 / D-068） | 以 `/` 或 `../` 开头的硬写路径 |
 | 跨语言链接 | `page.locales[]` 里的 `path` | 自己按语言拼、假设中英地址同形 |
 | 语言标记 | 由运行时写 `lang` / `hreflang` | 模板写 `<html lang="zh">` 或 `hreflang` |
 | 文案 | 只用 `packages/i18n` 的预置键（由 `compose` / `site-runtime` 解析，`packages/templates` 不直接依赖 `i18n`，见 ADR-0006） | 模板自带 message 字典（C-12 会漏翻） |

@@ -77,12 +77,23 @@ const F5_PACKAGES = [
   {
     dir: 'compose',
     layer: 'L6',
-    allowed: ['core-schema', 'ui-tokens', 'project-io', 'git-service', 'templates'],
+    // ADR-0016 / D-071：media 是 L1，只取元数据与派生计划（readImageMeta / planVariants）；
+    // i18n 是 L0+，ADR-0004 的允许消费方。
+    allowed: [
+      'core-schema',
+      'ui-tokens',
+      'i18n',
+      'media',
+      'project-io',
+      'git-service',
+      'templates',
+    ],
   },
   {
     dir: 'site-runtime',
     layer: 'L7',
-    allowed: ['core-schema', 'ui-tokens', 'templates', 'compose'],
+    // ADR-0016 / D-071：i18n 用于旧地址页/撤下页固定文案与 lang 回退（ADR-0004 允许）。
+    allowed: ['core-schema', 'ui-tokens', 'i18n', 'templates', 'compose'],
   },
   {
     dir: 'skill-cli',

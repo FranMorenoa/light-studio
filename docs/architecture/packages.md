@@ -99,8 +99,8 @@ validation / checks / compose / site-runtime / skill-cli / ui-kit / apps/studio 
 | L3 | `templates` | L0（含 `ui-tokens`，令牌名是模板契约的一部分） |
 | L4 | `checks` | L0、L3 |
 | L5 | `validation` | L0（含 L0+ `i18n`）、L2（只读）、L3、L4 |
-| L6 | `compose` | L0、L2、L3 |
-| L7 | `site-runtime` | L0、L3、L6（只用模型类型） |
+| L6 | `compose` | L0（含 L0+ `i18n`）、L1（`media`，只取元数据与派生计划）、L2、L3 |
+| L7 | `site-runtime` | L0（含 L0+ `i18n`）、L3、L6（只用模型类型） |
 | L8 | `skill-cli` | L0–L7 |
 | L9 | `ui-kit` | 仅 `ui-tokens`；**不进入 L1–L8** |
 | — | `apps/studio` / `apps/site-runtime` | 前者 L0–L9、后者 L0/L3/L7；两者互不 import（F2），也都不被 `packages/*` 引用（F1） |
@@ -311,15 +311,21 @@ export function aggregateDiagnostics(list: Diagnostic[]): Diagnostic[];
 ### 5.8 `compose`
 
 **一句话**：纯函数取材层——引用闭包、模块 → 页面、每语言产物清单（zod 源）与过期判定。
-**拥有**：引用闭包（C-09：未引用素材一字节不出）；`follow` / `fixed` 展开；`Page.modules[]` 顺序（唯一权威）；每页 `inputs[]` 与 `inputDigest`；`SiteManifest` schema 与序列化；五个 scope 的 `sourceFingerprints`；`hreflang` 表（D-021 靠 `pageId` 关联）；`ArtifactFreshness` 三态。
+**拥有**：引用闭包（C-09：未引用素材一字节不出）；`follow` / `fixed` 展开；`Page.modules[]` 顺序（唯一权威）；每页 `inputs[]` 与 `inputDigest`；`SiteManifest` 的组装、回填（`finalizeManifest`）与序列化（**形状本身归 `core-schema`**，D-070）；五个 scope 的 `sourceFingerprints`；`hreflang` 表（D-021 靠 `pageId` 关联）；`ArtifactFreshness` 三态。
 **不拥有**：写 html（`site-runtime`）；写盘（`skill-cli`）；生成派生图（`media`）；「模板是否接受某模块」的规则（`templates` 提供，`compose` 只调用并据此返回阻塞项）。
-**依赖**：内部 `core-schema`、`project-io`（`canonicalJson` / `scopeDigest`）、`media`（`AssetArtifact`）、`templates`。第三方**零**——取材是产品核心语义，引第三方图/树库只是把复杂度搬进来。
+**依赖**：内部 `core-schema`（十一个共享形状，D-070）、`project-io`（`canonicalJson` / `scopeDigest`）、`media`（只取 `readImageMeta` / `planVariants`，不自己派生图）、`templates`、`i18n`（固定文案与 lang 回退，ADR-0016 / D-071）。第三方**零**——取材是产品核心语义，引第三方图/树库只是把复杂度搬进来。
+
+构建期分两阶段（ADR-0016 / D-073）：`composeSite()` 产出 `ComposedSite`，其中 `manifest` 是**骨架**（没有 `pages[].bytes` / `sha256` / `builtAt` / `warnings`）；`site-runtime` 渲完 html 后由 `finalizeManifest()` 回填成最终 `SiteManifest`。两个 digest 口径要分清：`RenderContext.manifestDigest` 对骨架算、`publish-record.json` 的 `manifestDigest` 对最终 manifest 算。
 
 ```ts
-export const SiteManifestSchema: z.ZodType<SiteManifest>;
+// 十一个共享形状（SiteManifest / PageArtifact / AssetArtifact / ComposedSite / ComposedPage /
+// RenderedPage / SlotAssignment / ComposeInput / SourceFingerprintScope / ArtifactFreshness 等）
+// 全部定义在 core-schema（D-070），本包只 re-export 类型、转发 SiteManifestSchema
+export const SiteManifestSchema: z.ZodType<SiteManifest>;    // 从 core-schema 转发，不在此定义
 export type SourceFingerprintScope = 'content' | 'project' | 'templates' | 'renderer' | 'assets';
 export type ArtifactFreshness = { state: 'fresh' } | { state: 'stale'; scopes: SourceFingerprintScope[] } | { state: 'unknown'; reason: 'tool-version' | 'schema-version' };
-export function composeSite(input: ComposeInput): Promise<Result<ComposedSite>>;   // 含 pages / assets / manifest / blocking
+export function composeSite(input: ComposeInput): Promise<Result<ComposedSite>>;   // 含 pages / assets / manifest 骨架 / blocking
+export function finalizeManifest(input: { composed: ComposedSite; rendered: readonly RenderedPage[]; sha256Hex: (bytes: Uint8Array) => string; builtAt: string }): SiteManifest;  // D-073 回填
 export function collectClosure(input: { pages: Page[]; collections: Collection[]; works: Work[]; assets: Asset[] }): Result<Asset[]>;
 export function serializeManifest(manifest: SiteManifest): string;                 // canonicalJson，唯一序列化口径
 export function computeFreshness(manifest: SiteManifest, current: Record<SourceFingerprintScope, string>): ArtifactFreshness;
@@ -330,7 +336,7 @@ export function computeFreshness(manifest: SiteManifest, current: Record<SourceF
 **一句话**：渲染内核——把 `ComposedSite` + `TemplateBundle` 变成 html 字符串与相对路径，纯函数、不落盘。
 **拥有**：插槽填充（`module.type` → `slot.accepts`）与 `data-slot` 钩子；`srcset` / `sizes`；`build-output.md` §8 的**唯一**路径实现（相对或 `basePath`，禁止混用）；`lang` / `hreflang` 输出；旧地址页与撤下页两种产物；`renderer.mjs` 受控沙箱（5s 超时、能力白名单、逃逸检测，ADR-0002）。
 **不拥有**：写文件（返回 `{ path, html }`）；Next.js 路由与静态导出（`apps/site-runtime`）；manifest（`compose`）；模板内容（`templates`）；任何让 `Date.now()` 进 html 的机会。
-**依赖**：内部 `core-schema`、`templates`、`compose`（只用模型类型）、`ui-tokens`。第三方 `react` + `react-dom/server`（`renderToStaticMarkup`）。不引 `handlebars` / `eta`——模板已是 JSON 声明式，再加字符串模板引擎等于两套渲染语法。
+**依赖**：内部 `core-schema`（共享形状，D-070）、`templates`、`compose`（只用模型类型）、`ui-tokens`、`i18n`（旧地址页/撤下页固定文案与 lang 回退，ADR-0016 / D-071）。第三方 `react` + `react-dom/server`（`renderToStaticMarkup`，ADR-0016 / D-072 是「内核包不得有 React」的唯一例外，禁用 `react-dom/client` 与 `next`）。不引 `handlebars` / `eta`——模板已是 JSON 声明式，再加字符串模板引擎等于两套渲染语法。
 
 ```ts
 export const RENDER_CONTRACT_VERSION: 1;
