@@ -1,7 +1,13 @@
 /**
- * @psb/ui-kit 的公开面（契约桩，见 `docs/architecture/packages.md` §5.11）。
+ * @psb/ui-kit 的公开面（`docs/architecture/packages.md` §5.11）。
  *
- * 实现放在 `components.tsx`：`.ts` 文件里不能写 JSX，而公开面必须能被
- * 根 tsconfig 与 typescript-eslint 同时接住（两者都按 `.tsx` 处理）。
+ * - 组件实现在 `components/`，签名与契约桩一致；行为基元封装 `@base-ui/react`
+ *   （全仓唯一允许 import 它的地方），外观只用 `@psb/ui-tokens` 的 CSS 变量。
+ * - 两个样式导入是外观层的入口：令牌先于组件样式（sideEffects: ['*.css']
+ *   保证不被摇掉）；宿主（apps/studio）无需再单独引样式。
+ * - `test-ssr.ts` 是 SSR 单测助手，刻意不进本 barrel，不属于公开面。
  */
-export * from './components.js';
+import '@psb/ui-tokens/tokens.css';
+import './ui-kit.css';
+
+export * from './components/index.js';

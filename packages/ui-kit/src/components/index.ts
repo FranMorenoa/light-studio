@@ -1,0 +1,41 @@
+/**
+ * @psb/ui-kit 组件桶（`docs/architecture/packages.md` §5.11）。
+ *
+ * 每个组件一个模块；本文件只做显式点名转发（packages.md §4 I1），
+ * 公开面符号与契约桩完全一致，C 树按桩写的代码不受影响。
+ */
+
+// 展示型诊断（本包自有形状，P-Q07）
+export type { DiagnosisView } from './diagnosis-view.js';
+
+// 外壳与布局
+export type { AppShellProps } from './app-shell.js';
+export { AppShell } from './app-shell.js';
+export type { SplitPaneProps } from './split-pane.js';
+export { SplitPane } from './split-pane.js';
+export type { ToolbarProps } from './toolbar.js';
+export { Toolbar } from './toolbar.js';
+export type { ThemeProviderProps } from './theme-provider.js';
+export { ThemeProvider } from './theme-provider.js';
+
+// 状态与提示
+export type { StatusState, StatusBadgeProps } from './status-badge.js';
+export { StatusBadge } from './status-badge.js';
+export type { ReadOnlyBannerProps } from './read-only-banner.js';
+export { ReadOnlyBanner } from './read-only-banner.js';
+export type { EmptyStateProps } from './empty-state.js';
+export { EmptyState } from './empty-state.js';
+
+// 预览与导入
+export type { DeviceKind, DeviceFrameProps } from './device-frame.js';
+export { DeviceFrame } from './device-frame.js';
+export type { PreviewFrameProps } from './preview-frame.js';
+export { PreviewFrame } from './preview-frame.js';
+export type { ImportQueueRowProps } from './import-queue-row.js';
+export { ImportQueueRow } from './import-queue-row.js';
+
+// 表单与数据
+export type { FieldGroupProps } from './field-group.js';
+export { FieldGroup } from './field-group.js';
+export type { WorkbenchTableColumn, WorkbenchTableProps } from './workbench-table.js';
+export { WorkbenchTable } from './workbench-table.js';
