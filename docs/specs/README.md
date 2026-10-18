@@ -26,19 +26,19 @@ sources:
 | 编号 | 文件 | 状态 | 行数 | 冻结与否 |
 | --- | --- | --- | --- | --- |
 | G-01 | [data-model.md](data-model.md) | **冻结** | 344 | 已冻结（2026-10-18） |
-| G-02 | [project-layout.md](project-layout.md) | **冻结** | 243 | 已冻结（2026-10-18） |
-| G-08 | [build-output.md](build-output.md) | **冻结** | 371 | 已冻结（2026-10-18） |
+| G-02 | [project-layout.md](project-layout.md) | **冻结** | 246 | 已冻结（2026-10-18） |
+| G-08 | [build-output.md](build-output.md) | **冻结** | 373 | 已冻结（2026-10-18） |
 | G-03 | [diagnostics.md](diagnostics.md) | **冻结** | 371 | 46 个 code、10 段；已冻结（2026-10-18，ADR-0002） |
 | G-04 | [checks.md](checks.md) | **冻结** | 267 | 12 条规则；已冻结（2026-10-18，ADR-0002） |
 | G-05 | [template-contract.md](template-contract.md) | **冻结** | 348 | 10 条待确认全部关闭；已冻结（2026-10-18，ADR-0002） |
 | G-06 | [skill-commands.md](skill-commands.md) | **冻结** | 437 | 命令面 5 + `session`；S-Q 7 条已关闭（ADR-0003 / ADR-0005） |
-| G-07 | [`docs/architecture/packages.md`](../architecture/packages.md) | **冻结** | 484 | 13 包；P-Q 7 条已关闭（ADR-0004）；P-Q 七条已裁决 |
-| G-09 | [`docs/dev/testing.md`](../dev/testing.md) | **冻结** | 349 | 分层 / 三样本 / 10 条 e2e；TS-Q 10 条已关闭 |
+| G-07 | [`docs/architecture/packages.md`](../architecture/packages.md) | **冻结** | 486 | 13 包；P-Q 7 条已关闭（ADR-0004）；P-Q 七条已裁决 |
+| G-09 | [`docs/dev/testing.md`](../dev/testing.md) | **冻结** | 350 | 分层 / 三样本 / 10 条 e2e；TS-Q 10 条已关闭 |
 | G-10 | `docs/dev/toolchain.md` | 部分（D-028 已定版本） | — | — |
 | G-11 | `CONTRIBUTING.md` 等 | 已写（2026-10-18，Round 13） | — | — |
-| G-12 | `performance.md` | 未写（阶段 0 末） | — | — |
+| G-12 | [performance.md](performance.md) | **冻结** | 108 | 四个预算（导入 90s / 派生 2s / 内存 1GB / 首屏 1.5s）+ 测量口径；已冻结（2026-10-18，ADR-0014） |
 
-**十项冻结准备物的含义**：正文与附录里的「待确认」已全部有结论，之后任何改动都要开 ADR（见 `docs/adr/`）。G-06 / G-07 / G-09 三份后补规格的 24 条待确认项也已全部裁决并写进正文，同日转为 `frozen`；G-10（建仓同批写）与 G-12（阶段 0 末）还没写，不受此约束。
+**十一项冻结准备物的含义**：12 项里已有 11 项冻结——G-01～G-09、G-10（工具链，Round 14）与 G-12（性能预算，Round 18）；只有 G-11（治理）是 `living`。正文与附录里的「待确认」已全部有结论，之后任何改动都要开 ADR（见 `docs/adr/`）。G-06 / G-07 / G-09 三份后补规格的 24 条待确认项也已全部裁决并写进正文，同日转为 `frozen`。
 
 ## 3. 依赖图
 
@@ -74,12 +74,13 @@ G-06 + G-07 → G-09 测试策略          契约的交叉点就是契约测试�
 | 命令叫什么、参数与退出码 | `skill-commands.md`（G-06） | 只说「按 G-06 命令表」，不自造参数 |
 | 哪个包导出什么、谁依赖谁 | `docs/architecture/packages.md`（G-07） | 只引用包名与入口，不重抄导出清单 |
 | 哪一层测什么、样本长什么样 | `docs/dev/testing.md`（G-09） | 只写「见 G-09 分层」，不自造样本 |
+| 导入 / 派生 / 内存 / 首屏的性能上限与测量口径 | `performance.md`（G-12） | 只引用编号与上限，不另立数字、不自己放宽 |
 
 **重述即分叉**：同一个字段在两处各写一遍，早晚会一处改一处不改。这是本仓已经踩过的坑。
 
 ## 5. 待确认项的分流
 
-九份规格共 **68 条**待确认，**全部关闭**：首批三份 24 条见 §5.1–5.3；G-03/G-04/G-05 的 20 条见 §5.4–5.5；G-06/G-07/G-09 的 24 条见 §5.6。
+十份规格共 **68 条**待确认，**全部关闭**：首批三份 24 条见 §5.1–5.3；G-03/G-04/G-05 的 20 条见 §5.4–5.5；G-06/G-07/G-09 的 24 条见 §5.6。G-12（性能预算）没有「待确认」项——四个数字由站长直接拍板（`ADR-0014`）。
 
 ### 5.1 已关闭（被 ARCHITECTURE 决策接管）
 
@@ -175,3 +176,11 @@ G-06 + G-07 → G-09 测试策略          契约的交叉点就是契约测试�
 | [ADR-0004](../adr/0004-restore-i18n-package.md) | 恢复 `i18n` 包，包数定为 13 | §7 仓库树重写、D-040、`packages.md` §1 |
 | [ADR-0005](../adr/0005-command-surface-and-asset-import.md) | 命令面 = 5 条业务命令 + `session`；资产导入归 `psb init --assets` | G-06 命令表、退出码表、D-041 |
 | [ADR-0006](../adr/0006-template-text-vs-i18n-package.md) | 模板文案与 `i18n` 包的关系：澄清声明式文案键、不新增依赖边 | `template-contract.md` §9 括注；`packages.md` §3 边数不变 |
+| [ADR-0007](../adr/0007-frozen-docs-stage-gate-status.md) | 冻结件上的阶段性验收允许「状态槽」 | `toolchain.md` §14 的验收打勾方式；D-043 |
+| [ADR-0008](../adr/0008-project-io-capability-injection.md) | `project-io` 的外部能力改为注入（`scopeDigest` / `withProjectLock` 多传实参） | D-044；`packages.md` §5.2 两处签名 |
+| [ADR-0009](../adr/0009-stage-1-integration-decisions.md) | 六工作树汇流的 14 条裁定 | D-045～D-058；`build-output.md` §7、`packages.md` §3 与 §5.10、`template-contract.md` §9、`diagnostics.md` §4.2 五处正文 |
+| [ADR-0010](../adr/0010-reserved-address-home-and-lock.md) | 地址保留字以契约为唯一来源、落点收进 `core-schema`、不许自定义 | D-059；新增 `core-schema/src/address-reserved.ts`；删 `CheckInput.reservedAddresses` |
+| [ADR-0011](../adr/0011-dev-time-source-resolution.md) | 开发期解析只用 `@psb/source` 一条条件（tsc / vitest / eslint / 门禁五处接线） | D-060；13 包 `exports`、根 `tsconfig.json`、`vitest.config.ts`、`tsconfig.lint.json`、`.dependency-cruiser.js` |
+| [ADR-0012](../adr/0012-frozen-body-sync-p1.md) | 冻结正文与已拍决定对齐八处（`Result` 移出 G1、`checkAddressFormat` 改 `boolean`、`LockInfo` 改 re-export、`Conclusion` 不再重述等） | D-061；`packages.md` §2 与 §5.1/§5.2、`testing.md` §3.3、`checks.md` §4、`ARCHITECTURE.md` §11.5 |
+| [ADR-0013](../adr/0013-postcss-in-whitelist.md) | 模板 CSS 静态扫描需要 `postcss@8.5.30`：补进内核依赖白名单（只 `templates`、只 parse） | D-062；`toolchain.md` §4.2；`templates` 的 `dependencies` |
+| [ADR-0014](../adr/0014-performance-budget-freeze.md) | 冻结 G-12 性能预算：导入 50 张 ≤90s、单图派生 ≤2s、内存峰值 ≤1GB、预览首屏 ≤1.5s | D-063；新增 `performance.md`；`template-contract.md` §11-12 的「性能预算」终于有落点 |

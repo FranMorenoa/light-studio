@@ -113,6 +113,7 @@
 | D-060 | **开发期解析只用 `@psb/source` 一条条件**：13 个包 `exports["."]` 加该条件、根 `tsconfig.json` 加 `customConditions`、`vitest` 加同名 `resolve.conditions`、`eslint` 的 `projectService` 指向 `tsconfig.lint.json`、`dependency-cruiser` 的 `conditionNames` 把它排第一（ADR-0011 §6 补记）；`dist` 只服务发布与产物，禁 `paths` 别名 | **已定 2026-10-18（ADR-0011）** | `ADR-0009` §3.8 的「`tsc` 与 `vitest` 仍解析 `dist`」在阶段 1 不成立——全仓没有一个 `dist`，也没有一条跨包 import，P1 第一步回填就会撞 `TS2307`；退化成「只有 `apps/*` 读源码」救不了 P1，因为回填本身就要按包名引用。门禁自己的解析器另算一处，缺它 `deps:check` 会误报「未声明依赖」 | 中 |
 | D-061 | **冻结正文对齐已拍的 D**：八处逐条订正——G1 去掉 `Result`、§5.1 删 `Result` 行/`DIAGNOSTIC_CODES` 改 `DiagnosticCodeSpec[]`/`checkAddressFormat` 返回 `boolean`/补 `LockInfo`、§5.2 `LockInfo` 改 re-export、`testing.md` §3.3 补夹具层目录、`checks.md` §4 CHK-01 举例改路由词、`Conclusion` 两处不再重述字段 | **已定 2026-10-18（ADR-0012）** | P1 落地后冻结正文与实现/已拍决定有八处不一致，其中 3 处是旧的「五形状都归 L0」在扩散（`Result`、`Conclusion` 字段各写一遍）；订正正文而不是让代码迁就旧签名，才能保住 D-051 / D-052 / D-055 / D-059 的结论 | 低 |
 | D-062 | **`postcss@8.5.30` 进内核运行时依赖白名单**，只允许 `templates` 用它做 CSS 静态扫描（parse、不装插件）；其它包要用第三方解析器必须另开 ADR | **已定 2026-10-18（ADR-0013）** | `packages.md` §5.5 已经把 postcss 写成 templates 的依赖，而 `toolchain.md` §4.2 的白名单没有它——两条冻结契约对不上，templates 树第一步就会停在「不加白名单外依赖」；正则扫 CSS 又被 §5.5 明确否掉 | 低 |
+| D-063 | **冻结 G-12 性能预算**：导入 50 张 ≤90s、单图派生 ≤2s、内存峰值 ≤1GB、预览首屏 ≤1.5s；超上限 110% 阻塞、105%–110% 记 warning；预算不在 `pnpm check` 里测，基线机与实测值只进 `docs/records/` | **已定 2026-10-18（ADR-0014，站长直接拍板四个数字）** | `template-contract.md` §11-12 已经在引用「性能预算」而那份文件不存在（被引用的空指针）；且「B-01 只含缩略图档、B-02 才是完整派生」这条切分不写清，90s 与 2s×50 会自相矛盾 | 低 |
 
 ## 3. 硬约束
 
@@ -916,6 +917,14 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **结果**：`pnpm check` 37 个测试文件 482 个测试全绿（含 `deps:check` 的 63 模块 138 依赖 0 违规）、`pnpm docs:check` 八条全绿；六条完成判据逐条 grep 通过（跨包引用 10 处、形状定义只剩 `core-schema`、保留字覆盖口 0 命中）。以**快速前进**并入 `main`，工作树与分支删除。
 - **教训**：① 手记里的 A-01 是「冻结的门禁配置不认新解析条件」，这类阻断只有真跑一遍才会发现——所以「每块跑 `pnpm check`」的规矩救的正是这一步；② 同一份形状写两遍（`Result` 进 G1、`Conclusion` 的字段在 `packages.md` 与 `ARCHITECTURE.md` 各写一份）会持续生产新的不一致，`ADR-0012` 的办法是「只留权威定义，别处只许指针」；③ 工作树把「不猜契约」执行到位：A-02～A-08 全部停在手记里等人裁，没有一处自作主张改冻结文档。
 
+### Round 18（2026-10-18，G-12 性能预算冻结，主会话直写）
+
+- **任务**：`ARCHITECTURE.md` §14 的十二项准备物里，G-12 是唯一还没写的一份；而 `template-contract.md` §11 第 12 条已经引用「性能预算」（诊断 code `template.style_budget`）——引用了一个不存在的权威。站长本轮直接拍板四个数字并要求「现在就写」，于是本轮不开工作树，主会话直接写契约。
+- **产出**：新建 `docs/specs/performance.md`（108 行，`status: frozen`）；`ADR-0014`（D-063）；`docs/specs/README.md` 的 G-12 行从「未写」转冻结，并补齐 §6 决策表里从 ADR-0007 起就断掉的八行；`ARCHITECTURE.md` §14 状态从「11 项已就绪」改为「12 项全部就绪」。
+- **四个预算与一条关键切分**：导入 50 张 ≤90s（只含原图复制 + sha256 + 元数据 + 480 档缩略图）、单图派生 ≤2s（完整 ≤4 档）、内存峰值 ≤1GB、预览首屏 ≤1.5s。**B-01 与 B-02 不叠加**——不把「导入」与「完整派生」混成一个端到端数字，否则 `50 × 2s = 100s` 会与 90s 直接打架。超上限 110% 阻塞发布（110% 是因为同机三次测量噪声约 ±8%），且**不许靠调大预算达标**。
+- **测量口径进契约、实测值进记录**：基准机 4 核 / 8GB / SSD / Windows 11；`performance.now()` 三次取中位数；内存取 RSS 采样 + Electron `app.getAppMetrics()` 合计；预算不在 `pnpm check` 里跑（CI 机器差异会让阈值变成假红灯），落地形态是本机脚本 + `docs/records/`，脚本排到 P3 渲染链之后。
+- **教训**：① 一个「被引用的空权威」能藏很久——模板契约引用了性能预算，而预算文件不存在，直到清点 §14 才发现；写契约时凡出现「见某预算/某表」，都要顺手确认那个文件真的存在。② `docs/specs/README.md` §6 的手工决策表从 ADR-0007 起就停了，而自动生成的 `docs/README.md` 只给标题不给「影响面」——手工表不会有人替你更新，改 ADR 时要一起改。③ 预算给两个数字时先问「它们是不是同一个工作量」，这次 B-01/B-02 的切分就是被这个问题逼出来的。
+
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。
 
@@ -923,7 +932,7 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 
 ### 14.1 清单
 
-> **状态（2026-10-18）**：12 项中 **11 项已就绪**——10 项 `status: frozen` 的契约：G-01 / G-02 / G-08、G-03（46 code）/ G-04（12 规则）/ G-05（模板契约）、G-06（命令面）/ G-07（13 包）/ G-09（测试策略）、G-10（工具链，Round 14）；外加 G-11（治理，Round 13，`living` 但内容定稿）。三份后补的规格共 24 条待确认（S-Q 7 / P-Q 7 / TS-Q 10）已全部裁决并入正文，分别由 ADR-0003 / ADR-0004 / ADR-0005 与各文件「已关闭的待决项」一节承载。索引与依赖图见 `docs/specs/README.md`。G-10 的配置文件随阶段 0 建仓生成（Round 15 已生成并验证：`pnpm check` / `pnpm docs:check` 全绿），G-12 性能预算留到阶段 0 末；二者都不挡阶段 0 开工。
+> **状态（2026-10-18，Round 18 更新）**：12 项 **全部就绪**——11 项 `status: frozen` 的契约：G-01 / G-02 / G-08、G-03（46 code）/ G-04（12 规则）/ G-05（模板契约）、G-06（命令面）/ G-07（13 包）/ G-09（测试策略）、G-10（工具链，Round 14）、G-12（性能预算，Round 18，`ADR-0014`）；外加 G-11（治理，Round 13，`living` 但内容定稿）。三份后补的规格共 24 条待确认（S-Q 7 / P-Q 7 / TS-Q 10）已全部裁决并入正文，分别由 ADR-0003 / ADR-0004 / ADR-0005 与各文件「已关闭的待决项」一节承载。索引与依赖图见 `docs/specs/README.md`。G-10 的配置文件随阶段 0 建仓生成（Round 15 已生成并验证：`pnpm check` / `pnpm docs:check` 全绿）；G-12 的测量脚本与首条基线记录排在 P3 渲染链之后（预算本身已冻结，不带脚本也能判「这版变慢了」）。
 
 | # | 准备项 | 产出物（写在哪） | 不先做的后果 | 批次 |
 | --- | --- | --- | --- | --- |
@@ -938,7 +947,7 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 | G-09 | **测试策略** | `docs/dev/testing.md`：三层分工（单元 / 契约 / e2e）、minimal–typical–broken 三样本、10 条必测 e2e、结论过期的注入法 | e2e 会长成「截图冒烟」，而真正要防的是迁移与过期判断 | 3 |
 | G-10 | **工具链与版本锁定** | `docs/dev/toolchain.md`（已冻结，305 行）+ 建仓时生成的 `package.json` `engines` / `packageManager` / `.npmrc` / `tsconfig.base.json` / `eslint.config.mjs` / `prettier.config.mjs` | 版本漂移没人认领：本机能跑、CI 换台机器就挂（`@types/node` 与运行时大版本不对齐是最典型的一种） | 3（文档已冻结，配置随建仓生成） |
 | G-11 | **仓库治理** | `CONTRIBUTING.md` / `GOVERNANCE.md` / PR 模板 / `CODEOWNERS` / 分支与 release 步骤 | 第一个外部 PR 到来时才开始定，会被迫接受别人的默认 | 3 |
-| G-12 | **性能预算** | `docs/specs/performance.md`：导入 50 张图的耗时上限、单张变体生成上限、内存峰值、预览首屏时间 | 没有预算就没有「这版变慢了」的判断，优化永远排不上 | 3 |
+| G-12 | **性能预算** | `docs/specs/performance.md`（**已冻结 2026-10-18，Round 18，`ADR-0014`**）：导入 50 张 ≤90s、单图派生 ≤2s、内存峰值 ≤1GB、预览首屏 ≤1.5s，附基准机与测量口径 | 没有预算就没有「这版变慢了」的判断，优化永远排不上 | 3（已完成） |
 
 ### 14.2 三批交付
 
