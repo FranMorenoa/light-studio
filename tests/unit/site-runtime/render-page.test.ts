@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { ComposedModuleData } from '../../../packages/core-schema/src/index.js';
+import type { ComposedModuleData, ComposedWork } from '../../../packages/core-schema/src/index.js';
 import { loadTemplate } from '../../../packages/templates/src/index.js';
 import { renderPage } from '../../../packages/site-runtime/src/index.js';
 
@@ -8,8 +8,10 @@ import { BUILTIN_TEMPLATES_DIR, CONTRACT_VERSION, failureCodes } from '../templa
 import {
   catalogEntry,
   catalogModule,
+  composedImage,
   composedPage,
   composedSite,
+  galleryModule,
   pageOf,
   renderContext,
   sectionModule,
@@ -194,7 +196,7 @@ describe('renderPage / 未映射模块与渲染脚本', () => {
   it('有 rendererScript 时把片段插进 data-renderer 容器', async () => {
     const bundle = templateBundle({
       rendererScript:
-        'function render(data) { return "<p class=\\"renderer\\">" + data.page.title + "</p>"; }',
+        'function render(data) { return "<p class=\\"renderer\\">" + data.title + "</p>"; }',
     });
     const page = composedPage();
     const site = composedSite([page]);
@@ -226,6 +228,176 @@ describe('renderPage / 未映射模块与渲染脚本', () => {
     expect(result.diagnostics[0]?.params).toMatchObject({
       templateId: 'test-preset',
       capability: 'require(',
+    });
+  });
+});
+
+/** 一件作品的渲染视图（`ComposedWork`）：模板按 `cover.files[].path` 取图片。 */
+function composedWork(): ComposedWork {
+  return {
+    work: {
+      id: 'w-snow',
+      kind: 'single',
+      title: '雪线',
+      text: { 'zh-CN': '雪地里的脚印' },
+      customFields: [],
+      createdAt: '2026-01-01T00:00:00.000Z',
+      assetId: 'asset-snow',
+    },
+    cover: composedImage(),
+    images: [composedImage()],
+    detailAddress: 'snow',
+    detailPath: 'snow/index.html',
+  };
+}
+
+/** 一页同时带正文（section 的文字）与图片（gallery 作品的封面档位）。 */
+function textAndImagePage(): ReturnType<typeof composedPage> {
+  return composedPage({
+    modules: [sectionModule('山雪'), galleryModule('雪线')],
+    moduleData: [
+      { type: 'section', entries: [], works: [] },
+      { type: 'gallery', entries: [], works: [composedWork()] },
+    ],
+  });
+}
+
+describe('renderPage / renderer.mjs 数据面（ADR-0018 / D-084）', () => {
+  it('模块正文与图片档位对模板可见（data = ComposedPage 全量投影）', async () => {
+    const bundle = templateBundle({
+      rendererScript: `
+        function render(data) {
+          var text = data.modules[0];
+          var gallery = data.modules[1];
+          var cover = data.moduleData[1].works[0].cover;
+          return '<p class="text">' + text.title + ' / ' + text.intro['zh-CN'] + '</p>' +
+            '<p class="image">' + gallery.title + ' / ' + cover.alt + ' / ' +
+            cover.files[0].path + ' @ ' + cover.files[0].w + '</p>' +
+            '<p class="raw">' + data.page.title + ' / ' + data.page.intro['zh-CN'] + '</p>';
+        }
+      `,
+    });
+    const page = textAndImagePage();
+    const site = composedSite([page]);
+
+    const result = await renderPage({ site, bundle, page, ctx: renderContext() });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) {
+      return;
+    }
+    const { html } = result.value;
+    // 文字：section 模块的标题与本地化正文。
+    expect(html).toContain('<p class="text">山雪 / 在北方拍雪</p>');
+    // 图片：作品的封面档位路径与宽度，模板能直接引用。
+    expect(html).toContain(
+      '<p class="image">雪线 / 雪地里的脚印 / assets/aaaaaaaaaaaa-480.webp @ 480</p>',
+    );
+    // `ComposedPage.page` 里那份原始 `Page` 也原样在场（不裁成摘要）。
+    expect(html).toContain('<p class="raw">首页 / 雪与山</p>');
+  });
+
+  it('字段集合 = ComposedPage ∪ {site, ctx}：不裁剪、不重排', async () => {
+    const bundle = templateBundle({
+      rendererScript: 'function render(data) { return Object.keys(data).sort().join(","); }',
+    });
+    const page = composedPage();
+    const site = composedSite([page]);
+
+    const result = await renderPage({ site, bundle, page, ctx: renderContext() });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) {
+      return;
+    }
+    // 期望值不手抄第二份字段清单：取调用方那份 ComposedPage 的键，再加两个命名空间。
+    const expected = [...Object.keys(page), 'site', 'ctx'].sort().join(',');
+    expect(result.value.html).toContain(`<div data-renderer="test-preset">${expected}</div>`);
+  });
+
+  it('site / ctx 命名空间沿用原有字段名（name / author / basePath 等）', async () => {
+    const bundle = templateBundle({
+      rendererScript: `
+        function render(data) {
+          return JSON.stringify({
+            name: data.site.name,
+            author: data.site.author,
+            basePath: data.site.basePath,
+            preset: data.site.preset,
+            locale: data.site.locale,
+            ctxLocale: data.ctx.locale,
+            ctxToken: data.ctx.tokenNames[0]
+          });
+        }
+      `,
+    });
+    const page = composedPage();
+    const site = composedSite([page]);
+
+    const result = await renderPage({ site, bundle, page, ctx: renderContext() });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) {
+      return;
+    }
+    const { html } = result.value;
+    expect(html).toContain('"name":"山雪"');
+    expect(html).toContain('"author":"沈见山"');
+    expect(html).toContain('"basePath":""');
+    expect(html).toContain('"preset":"editorial-black"');
+    expect(html).toContain('"locale":"zh-CN"');
+    expect(html).toContain('"ctxLocale":"zh-CN"');
+    expect(html).toContain('"ctxToken":"--canvas"');
+  });
+
+  it('模板内改 data 不回流：沙箱拿到的是深拷贝快照', async () => {
+    const bundle = templateBundle({
+      rendererScript: `
+        function render(data) {
+          var before = data.title;
+          data.title = '被模板改掉';
+          data.modules.length = 0;
+          data.moduleData[0].works.push({});
+          return '<p class="before">' + before + '</p><p class="after">' + data.title + '</p>';
+        }
+      `,
+    });
+    const page = composedPage();
+    const site = composedSite([page]);
+
+    const result = await renderPage({ site, bundle, page, ctx: renderContext() });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) {
+      return;
+    }
+    // 沙箱内确实改了（片段里能看到新值）……
+    expect(result.value.html).toContain('<p class="after">被模板改掉</p>');
+    // ……但调用方持有的对象原样不动，React 渲染仍用原值。
+    expect(page.title).toBe('首页');
+    expect(page.modules).toHaveLength(1);
+    expect(page.moduleData[0]?.works).toHaveLength(0);
+    expect(result.value.html).toContain('<p class="before">首页</p>');
+    expect(result.value.html).toContain('<title>首页</title>');
+  });
+
+  it('ComposedPage 里混进不可序列化值 → renderer_invalid（data.not-serializable），不降级', async () => {
+    const bundle = templateBundle({ rendererScript: 'function render() { return ""; }' });
+    const page = composedPage();
+    // BigInt 是 `JSON.stringify` 会抛的值：证明数据面不被悄悄剔除或替换成字符串。
+    Object.assign(page, { inputDigest: 1n });
+    const site = composedSite([page]);
+
+    const result = await renderPage({ site, bundle, page, ctx: renderContext() });
+
+    expect(result.ok).toBe(false);
+    if (result.ok) {
+      return;
+    }
+    expect(failureCodes(result)).toEqual(['template.renderer_invalid']);
+    expect(result.diagnostics[0]?.params).toMatchObject({
+      templateId: 'test-preset',
+      reason: 'data.not-serializable',
     });
   });
 });

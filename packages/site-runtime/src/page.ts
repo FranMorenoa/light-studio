@@ -426,26 +426,36 @@ function headElement(input: DocumentInput, bundle: TemplateBundle): ReactElement
   );
 }
 
-/** 渲染脚本的数据：只有纯 JSON 事实，不含函数、路径对象或宿主引用。 */
-function rendererData(input: DocumentInput): Record<string, unknown> {
+/**
+ * 渲染脚本的数据面（template-contract §12；ADR-0018 / D-084）：`ComposedPage` 的**全量 JSON
+ * 投影**，另加既有的 `site` / `ctx` 两个命名空间（沿用原字段名，不另造名字）。
+ *
+ * 三条纪律都不在这里实现，这里只取数：
+ * 1. JSON-only：不裁剪、不改写；一旦混进函数、类实例、路径对象、Buffer 等不可序列化的宿主
+ *    引用，由 `runRendererScript` 统一报 `template.renderer_invalid`（`reason: 'data.not-serializable'`），
+ *    本函数**不降级**（不剔除字段、不回退错误）。
+ * 2. 快照语义：深拷贝在沙箱边界完成（`sandbox.ts`：宿主 `JSON.stringify` → vm 内 `JSON.parse`），
+ *    模板改 `data` 不回流到调用方持有的对象。
+ * 3. 不做二次裁剪或重排：导航、计数等投影已在 `compose` 侧完成（D-078 / D-080），
+ *    `compose` 给什么就传什么。
+ */
+function rendererData(input: DocumentInput): ComposedPage & {
+  site: Pick<ComposedSite, 'locale' | 'sourceLocale' | 'preset' | 'basePath'> & {
+    name: string;
+    author: string;
+  };
+  ctx: RenderContext;
+} {
   const { site, page, ctx } = input;
   return {
-    page: {
-      id: page.id,
-      kind: page.kind,
-      address: page.address,
-      path: page.path,
-      title: page.title,
-      layout: page.layout,
-      locale: page.locale,
-      modules: page.modules.map((module) => ({ type: module.type })),
-    },
+    ...page,
     site: {
       locale: site.locale,
       sourceLocale: site.sourceLocale,
       preset: site.preset,
       basePath: site.basePath,
       name: site.manifest.site.name,
+      author: site.manifest.site.author,
     },
     ctx: { ...ctx },
   };
