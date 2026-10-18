@@ -1,0 +1,98 @@
+/**
+ * HTTP 基础件：JSON 体读取与信封写出（studio-http.md §2）。
+ *
+ * 业务失败统一 200（界面按 `errorKind` 分支），只有鉴权/路由失败用 401/403/404；
+ * 这条分流规则落在本文件的两个出口上：`sendEnvelope*`（200）与 `sendTransportFailure`。
+ */
+
+import type { IncomingMessage, ServerResponse } from 'node:http';
+
+import type { StudioEnvelope, TransportFailure } from './types.js';
+
+/** 请求体上限：保存补丁是结构化小对象，1 MiB 绰绰有余。 */
+export const MAX_BODY_BYTES = 1024 * 1024;
+
+export type JsonBodyResult =
+  | { readonly ok: true; readonly value: unknown }
+  | { readonly ok: false; readonly reason: 'too-large' | 'not-json' };
+
+/** 把请求体读完并解析成 JSON；超过上限或解析失败按结果返回，不抛异常。 */
+export function readJsonBody(req: IncomingMessage): Promise<JsonBodyResult> {
+  return new Promise((resolvePromise) => {
+    const chunks: Buffer[] = [];
+    let size = 0;
+    let failed: JsonBodyResult | null = null;
+
+    req.on('data', (chunk: Buffer) => {
+      if (failed !== null) {
+        return;
+      }
+      size += chunk.length;
+      if (size > MAX_BODY_BYTES) {
+        failed = { ok: false, reason: 'too-large' };
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('error', () => {
+      if (failed === null) {
+        failed = { ok: false, reason: 'not-json' };
+      }
+    });
+    req.on('end', () => {
+      if (failed !== null) {
+        resolvePromise(failed);
+        return;
+      }
+      const text = Buffer.concat(chunks).toString('utf8');
+      try {
+        resolvePromise({ ok: true, value: JSON.parse(text) as unknown });
+      } catch {
+        resolvePromise({ ok: false, reason: 'not-json' });
+      }
+    });
+  });
+}
+
+function writeJson(res: ServerResponse, status: number, body: unknown): void {
+  if (res.writableEnded) {
+    return;
+  }
+  const payload = JSON.stringify(body);
+  res.writeHead(status, {
+    'content-type': 'application/json; charset=utf-8',
+    'cache-control': 'no-store',
+    'content-length': Buffer.byteLength(payload),
+  });
+  res.end(payload);
+}
+
+export function sendEnvelope(res: ServerResponse, envelope: StudioEnvelope, status = 200): void {
+  writeJson(res, status, envelope);
+}
+
+export function sendTransportFailure(res: ServerResponse, failure: TransportFailure): void {
+  writeJson(res, failure.status, failure.body);
+}
+
+/** 路由未命中/方法不对（404）的统一响应体。 */
+export function notFound(received: string): TransportFailure {
+  return {
+    status: 404,
+    body: {
+      ok: false,
+      errorKind: 'usage',
+      usage: { arg: 'route', expected: 'studio-http.md §3 中的路由', received },
+    },
+  };
+}
+
+/** 请求载荷不是调用方该有的形状（200 + `usage`，参数层的拒绝）。 */
+export function usageFailure(arg: string, expected: string, received: string): StudioEnvelope {
+  return { ok: false, errorKind: 'usage', usage: { arg, expected, received } };
+}
+
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}

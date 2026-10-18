@@ -216,9 +216,21 @@ importers:
 
   apps/studio:
     dependencies:
+      '@psb/core-schema':
+        specifier: workspace:*
+        version: link:../../packages/core-schema
+      '@psb/project-io':
+        specifier: workspace:*
+        version: link:../../packages/project-io
+      '@psb/skill-cli':
+        specifier: workspace:*
+        version: link:../../packages/skill-cli
       '@psb/ui-kit':
         specifier: workspace:*
         version: link:../../packages/ui-kit
+      '@psb/validation':
+        specifier: workspace:*
+        version: link:../../packages/validation
       react:
         specifier: 19.3.1
         version: 19.3.1

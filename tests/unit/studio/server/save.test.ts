@@ -1,0 +1,213 @@
+/**
+ * POST /api/save（studio-http.md §3：一次命令一把锁，ADR-0019 / D-091）。
+ *
+ * 断言四件事：写真的发生了（frontmatter 合并、正文保留）、schema 不过就一个字节
+ * 都不动、project.json 不被实体保存误伤、锁被他人持有时回 `locked` 并带原始快照。
+ */
+
+import { readFile, rm, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { api, readBytes, startServerOnTypical, stopServer, type StudioServer } from './helpers.js';
+
+const WORK_FILE = '01JD8Q2W3X4Y5Z6A7B8C9DW002';
+const COLLECTION_ID = '01JD8Q2W3X4Y5Z6A7B8C9DC001';
+
+let server: StudioServer;
+let root: string;
+
+async function workText(): Promise<string> {
+  return readFile(join(root, 'content', 'works', `${WORK_FILE}.md`), 'utf8');
+}
+
+beforeAll(async () => {
+  const started = await startServerOnTypical('save-routes');
+  server = started.server;
+  root = started.root;
+  const opened = await api(server, 'POST', '/api/open', { body: { root } });
+  expect((opened.json() as { ok: boolean }).ok).toBe(true);
+});
+
+afterAll(async () => {
+  if (server !== undefined && root !== undefined) {
+    await stopServer(server, root);
+  }
+});
+
+describe('保存作品（frontmatter 合并）', () => {
+  it('改 title：frontmatter 更新、正文原样、project.json 字节不动', async () => {
+    const beforeProject = await readBytes(join(root, 'project.json'));
+    const before = await workText();
+
+    const response = await api(server, 'POST', '/api/save', {
+      body: { kind: 'work', id: WORK_FILE, patch: { title: '旷野独帧（改）' } },
+    });
+    expect(response.status).toBe(200);
+    const envelope = response.json() as {
+      ok: boolean;
+      value?: { savedAt: string; revision: number };
+      errorKind?: string;
+    };
+    expect(envelope.ok).toBe(true);
+    expect(envelope.value?.savedAt).toBe('2026-10-18T00:00:00.000Z');
+    expect(envelope.value?.revision).toBe(1);
+
+    const after = await workText();
+    expect(after).toContain('title: 旷野独帧（改）');
+    // 正文（frontmatter 之外）逐字保留
+    expect(after.slice(after.indexOf('---', 4))).toBe(before.slice(before.indexOf('---', 4)));
+    // 实体保存不碰 project.json
+    expect(await readBytes(join(root, 'project.json'))).toEqual(beforeProject);
+
+    // 第二次保存 revision 递增
+    const again = await api(server, 'POST', '/api/save', {
+      body: { kind: 'work', id: WORK_FILE, patch: { title: '旷野独帧（再改）' } },
+    });
+    expect((again.json() as { value?: { revision: number } }).value?.revision).toBe(2);
+  });
+
+  it('补丁不过 schema → 200 { errorKind: schema, issues[] }，文件字节不动', async () => {
+    const before = await readBytes(join(root, 'content', 'works', `${WORK_FILE}.md`));
+    const response = await api(server, 'POST', '/api/save', {
+      body: { kind: 'work', id: WORK_FILE, patch: { title: 42 } },
+    });
+    expect(response.status).toBe(200);
+    const envelope = response.json() as {
+      ok: boolean;
+      errorKind?: string;
+      issues?: Array<Record<string, unknown>>;
+    };
+    expect(envelope.ok).toBe(false);
+    expect(envelope.errorKind).toBe('schema');
+    expect(Array.isArray(envelope.issues)).toBe(true);
+    expect((envelope.issues ?? []).length).toBeGreaterThan(0);
+    expect(await readBytes(join(root, 'content', 'works', `${WORK_FILE}.md`))).toEqual(before);
+  });
+
+  it('不存在的实体 → 200 { precondition: invalid-state }', async () => {
+    const response = await api(server, 'POST', '/api/save', {
+      body: {
+        kind: 'work',
+        id: '01JD8Q2W3X4Y5Z6A7B8C9DZZZZ',
+        patch: { title: 'x' },
+      },
+    });
+    expect(response.status).toBe(200);
+    expect(response.json()).toMatchObject({
+      ok: false,
+      errorKind: 'precondition',
+      precondition: { reason: 'invalid-state' },
+    });
+  });
+
+  it('id 不是 ULID（路径逃逸尝试）→ 200 { errorKind: usage }，且没有写出文件', async () => {
+    const response = await api(server, 'POST', '/api/save', {
+      body: { kind: 'work', id: '../escaped', patch: { title: 'x' } },
+    });
+    expect(response.status).toBe(200);
+    expect(response.json()).toMatchObject({ ok: false, errorKind: 'usage' });
+    const escaped = await readFile(join(root, 'content', 'works', 'escaped.md'), 'utf8').catch(
+      () => null,
+    );
+    expect(escaped).toBeNull();
+  });
+});
+
+describe('保存合集（collections.json 定点改）', () => {
+  it('改 name：目标条目更新、兄弟条目不动', async () => {
+    const file = join(root, 'content', 'collections.json');
+    const before = await readBytes(file);
+
+    const response = await api(server, 'POST', '/api/save', {
+      body: { kind: 'collection', id: COLLECTION_ID, patch: { name: '山野合集（改）' } },
+    });
+    expect(response.status).toBe(200);
+    expect((response.json() as { ok: boolean }).ok).toBe(true);
+
+    const list = JSON.parse(await readFile(file, 'utf8')) as Array<{
+      id: string;
+      name: string;
+      workIds: string[];
+    }>;
+    expect(list.find((entry) => entry.id === COLLECTION_ID)?.name).toBe('山野合集（改）');
+    expect(list.find((entry) => entry.id === '01JD8Q2W3X4Y5Z6A7B8C9DC002')?.name).toBe('河岸子集');
+    expect(list.find((entry) => entry.id === COLLECTION_ID)?.workIds.length).toBe(3);
+    // 确实写盘了（不是原字节）
+    expect(await readBytes(file)).not.toEqual(before);
+  });
+});
+
+describe('保存 project（顶层字段替换）', () => {
+  it('替换 site：校验后写回，读取方立刻可见', async () => {
+    const stateBefore = await api(server, 'GET', '/api/state');
+    const project = (
+      stateBefore.json() as { value: { project: { site: Record<string, unknown> } } }
+    ).value.project;
+
+    const response = await api(server, 'POST', '/api/save', {
+      body: {
+        kind: 'project',
+        id: 'project',
+        patch: { site: { ...project.site, author: '测试作者（改）' } },
+      },
+    });
+    expect(response.status).toBe(200);
+    expect((response.json() as { ok: boolean }).ok).toBe(true);
+
+    const stateAfter = await api(server, 'GET', '/api/state');
+    const site = (stateAfter.json() as { value: { project: { site: Record<string, unknown> } } })
+      .value.project.site;
+    expect(site['author']).toBe('测试作者（改）');
+    // 没给的字段不被合并吞掉（浅替换语义下补丁带了整个 site，其余顶层键不该动）
+    expect(site['name']).toBe('典型样本');
+  });
+});
+
+describe('锁互斥（一次命令一把锁）', () => {
+  it('.lock 被他人持有 → 200 { errorKind: locked，lock 快照原样 }，文件不动', async () => {
+    const lockFile = join(root, '.lock');
+    await writeFile(
+      lockFile,
+      JSON.stringify({
+        pid: 999_999,
+        host: 'OTHER-HOST',
+        startedAt: '2026-10-17T00:00:00.000Z',
+        appVersion: '0.0.0-other',
+        mode: 'process',
+      }),
+      'utf8',
+    );
+    const before = await workText();
+
+    try {
+      const response = await api(server, 'POST', '/api/save', {
+        body: { kind: 'work', id: WORK_FILE, patch: { title: '不该写进去' } },
+      });
+      expect(response.status).toBe(200);
+      const envelope = response.json() as {
+        ok: boolean;
+        errorKind?: string;
+        lock?: Record<string, unknown> | null;
+        lockReadable?: boolean;
+      };
+      expect(envelope.ok).toBe(false);
+      expect(envelope.errorKind).toBe('locked');
+      expect(envelope.lock).toMatchObject({ pid: 999_999, host: 'OTHER-HOST', mode: 'process' });
+      expect(envelope.lockReadable).toBe(true);
+      expect(await workText()).toBe(before);
+    } finally {
+      await rm(lockFile, { force: true });
+    }
+  });
+
+  it('锁释放后同一保存可以成功（不残留失败状态）', async () => {
+    const response = await api(server, 'POST', '/api/save', {
+      body: { kind: 'work', id: WORK_FILE, patch: { title: '解锁后的标题' } },
+    });
+    expect(response.status).toBe(200);
+    expect((response.json() as { ok: boolean }).ok).toBe(true);
+    expect(await workText()).toContain('title: 解锁后的标题');
+  });
+});
