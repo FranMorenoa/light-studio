@@ -17,6 +17,7 @@ import {
   sendTransportFailure,
   usageFailure,
 } from './http.js';
+import { applyImport, scanDirectory } from './import.js';
 import { resolvePreviewPath, servePreviewFile } from './preview.js';
 import type { EventHub } from './tasks.js';
 import type { StudioService } from './state.js';
@@ -152,6 +153,47 @@ export async function handleRequest(
         const envelope = await deps.service.startBuild(allowPartial === true);
         // 接受 = 202 + taskId（studio-http.md §3 唯一的非 200 业务响应）；拒绝仍是 200。
         sendEnvelope(res, envelope, envelope.ok ? 202 : 200);
+      });
+      return;
+    case '/api/import/scan':
+      await respondWrite(res, req, method, pathname, async (body) => {
+        const directory = isRecord(body) ? body['directory'] : undefined;
+        if (typeof directory !== 'string' || directory.length === 0) {
+          sendEnvelope(res, usageFailure('directory', 'string', describeType(directory)));
+          return;
+        }
+        sendEnvelope(res, await scanDirectory(deps.service.root, { directory }));
+      });
+      return;
+    case '/api/import/apply':
+      await respondWrite(res, req, method, pathname, async (body) => {
+        if (!isRecord(body)) {
+          sendEnvelope(res, usageFailure('body', 'object', describeType(body)));
+          return;
+        }
+        const directory = body['directory'];
+        const files = body['files'];
+        const createWorks = body['createWorks'];
+        if (typeof directory !== 'string' || directory.length === 0) {
+          sendEnvelope(res, usageFailure('directory', 'string', describeType(directory)));
+          return;
+        }
+        if (!Array.isArray(files) || files.some((file) => typeof file !== 'string')) {
+          sendEnvelope(res, usageFailure('files', 'string[]', describeType(files)));
+          return;
+        }
+        if (typeof createWorks !== 'boolean') {
+          sendEnvelope(res, usageFailure('createWorks', 'boolean', describeType(createWorks)));
+          return;
+        }
+        sendEnvelope(
+          res,
+          await applyImport(
+            deps.service.root,
+            { directory, files, createWorks },
+            deps.service.importDeps,
+          ),
+        );
       });
       return;
     default:
