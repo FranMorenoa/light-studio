@@ -10,8 +10,24 @@
     },
     "./package.json": "./package.json"
   },
+  "bin": {
+    "psb": "./dist/cli.js"
+  },
   "files": [
     "dist"
   ],
-  "sideEffects": false
+  "sideEffects": false,
+  "dependencies": {
+    "@psb/checks": "workspace:*",
+    "@psb/compose": "workspace:*",
+    "@psb/core-schema": "workspace:*",
+    "@psb/git-service": "workspace:*",
+    "@psb/i18n": "workspace:*",
+    "@psb/media": "workspace:*",
+    "@psb/project-io": "workspace:*",
+    "@psb/site-runtime": "workspace:*",
+    "@psb/templates": "workspace:*",
+    "@psb/ui-tokens": "workspace:*",
+    "@psb/validation": "workspace:*"
+  }
 }
