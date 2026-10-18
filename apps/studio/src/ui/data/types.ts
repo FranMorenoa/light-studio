@@ -161,8 +161,12 @@ export interface BuildPayload {
   readonly taskId: string;
 }
 
-/** 预览可用性探测结果（GET /api/preview/:locale/ 的状态投影）。 */
+/**
+ * 预览可用性探测结果（GET /api/preview/:locale/ 的状态投影）；
+ * `unknown` 是还没探测过的初始态。
+ */
 export type PreviewProbe =
+  | Readonly<{ state: 'unknown' }>
   | Readonly<{ state: 'ready' }>
   | Readonly<{ state: 'missing' }>
   | Readonly<{ state: 'unreachable' }>;

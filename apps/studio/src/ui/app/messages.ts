@@ -74,6 +74,7 @@ export const messages = {
     emptyDescription: '首页、关于与展列页在项目初始化时生成，也可以自建页面。',
   },
   settings: {
+    readOnlyBanner: '本页只有部署子路径可改；其余字段等后续波次开放编辑。',
     readOnlyHeading: '站点信息（只读）',
     tableColumns: { field: '字段', value: '值' },
     rows: {
