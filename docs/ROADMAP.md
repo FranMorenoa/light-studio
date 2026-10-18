@@ -158,6 +158,7 @@ sources:
 
 - 阶段 2：Studio 与真实预览（依赖 G-03/G-04/G-05/G-07/G-09 全部冻结）
 - 阶段 3：骨架铺满 + Electron 壳
+- 阶段 2 第一波（Studio 壳 + 预览 + ui-kit）的并行方案见 [`docs/dev/studio-wave-plan.md`](dev/studio-wave-plan.md)：**一个共享脚手架前置提交 + 三棵树并行（ui-kit / Studio 本地服务 / Studio 界面壳）+ 汇流后的预览串行片**，写范围、合并顺序与门禁都写在里面。
 
 ## 5. 什么算「可以开始写代码」
 
