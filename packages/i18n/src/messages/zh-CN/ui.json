@@ -6,5 +6,9 @@
   "ui.state.empty": "暂无内容",
   "ui.label.required": "必填",
   "ui.error.unknown": "发生未知错误（错误码 {code}），请重试或联系支持。",
-  "ui.state.readonly": "当前为只读状态（{reason}），无法修改。"
+  "ui.state.readonly": "当前为只读状态（{reason}），无法修改。",
+  "ui.page.moved.title": "「{title}」已移至新地址",
+  "ui.page.moved.body": "「{title}」的原地址已变更，页面已移至新地址：{href}。请更新收藏或链接。",
+  "ui.page.withdrawn.title": "「{title}」已撤下",
+  "ui.page.withdrawn.body": "「{title}」已撤下，不再公开。如果你是通过旧链接来到这里，请从其他页面继续浏览。"
 }

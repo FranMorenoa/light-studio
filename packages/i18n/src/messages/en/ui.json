@@ -6,5 +6,9 @@
   "ui.state.empty": "Nothing here yet",
   "ui.label.required": "Required",
   "ui.error.unknown": "Something went wrong (error code {code}); retry or contact support.",
-  "ui.state.readonly": "Read-only right now ({reason}); changes cannot be saved."
+  "ui.state.readonly": "Read-only right now ({reason}); changes cannot be saved.",
+  "ui.page.moved.title": "“{title}” has moved",
+  "ui.page.moved.body": "The original address has changed. “{title}” now lives at {href}. Please update your bookmarks or links.",
+  "ui.page.withdrawn.title": "“{title}” has been withdrawn",
+  "ui.page.withdrawn.body": "“{title}” has been withdrawn and is no longer available. If you followed an old link, please continue browsing from another page."
 }

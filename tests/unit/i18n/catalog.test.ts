@@ -86,9 +86,9 @@ describe.each([...LOCALE_LIST])('diagnostics catalog（%s）', (locale) => {
 });
 
 describe('界面文案 catalog', () => {
-  it('fixture 恰好 8 个键，且键不重复', () => {
-    expect(UI_MESSAGE_KEYS).toHaveLength(8);
-    expect(new Set(UI_MESSAGE_KEYS).size).toBe(8);
+  it('fixture 恰好 12 个键，且键不重复', () => {
+    expect(UI_MESSAGE_KEYS).toHaveLength(12);
+    expect(new Set(UI_MESSAGE_KEYS).size).toBe(12);
   });
 
   it.each([...LOCALE_LIST])('ui 键集等于期望键集（%s）', (locale) => {

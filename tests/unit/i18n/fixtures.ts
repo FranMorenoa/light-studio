@@ -74,10 +74,18 @@ export const UI_MESSAGE_KEYS: readonly string[] = [
   'ui.label.required',
   'ui.error.unknown',
   'ui.state.readonly',
+  'ui.page.moved.title',
+  'ui.page.moved.body',
+  'ui.page.withdrawn.title',
+  'ui.page.withdrawn.body',
 ];
 
 /** 界面文案的占位符契约：未列出的键必须没有占位符。 */
 export const UI_MESSAGE_PLACEHOLDERS: Readonly<Record<string, readonly string[]>> = {
   'ui.error.unknown': ['code'],
   'ui.state.readonly': ['reason'],
+  'ui.page.moved.title': ['title'],
+  'ui.page.moved.body': ['title', 'href'],
+  'ui.page.withdrawn.title': ['title'],
+  'ui.page.withdrawn.body': ['title'],
 };
