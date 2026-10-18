@@ -77,8 +77,23 @@ export function StudioApp(props: StudioAppProps): ReactElement {
   }, [client]);
 
   useEffect(() => {
-    fetchSnapshot();
-  }, [fetchSnapshot]);
+    // 开发期没有 Electron 壳，没人替界面调 `POST /api/open`；vite.config.mjs 把
+    // `--project` 的根注入进 `VITE_STUDIO_PROJECT`，这里先打开再读状态。
+    // 生产壳会自己 open，注入的键为空，走原路径。
+    // 类型上 env 恒存在（vite-env.d.ts），单测里 vitest 也给空对象；直接取键。
+    const autoOpenRoot: string = import.meta.env.VITE_STUDIO_PROJECT ?? '';
+    if (autoOpenRoot.length === 0) {
+      fetchSnapshot();
+      return;
+    }
+    void client.open(autoOpenRoot).then((result) => {
+      if (result.ok) {
+        fetchSnapshot();
+      } else {
+        setSnapshot({ status: 'error', errorKind: result.errorKind });
+      }
+    });
+  }, [client, fetchSnapshot]);
 
   const previewLocale =
     snapshot.status === 'ready' ? snapshot.data.project.site.sourceLocale : DEFAULT_PREVIEW_LOCALE;

@@ -22,7 +22,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "test:e2e": "playwright test --pass-with-no-tests",
+    "test:e2e": "playwright test",
     "studio": "pnpm --filter @psb/studio serve",
     "perf:measure": "node scripts/measure-performance.mjs",
     "fixtures:verify": "node scripts/check-fixtures.mjs",
