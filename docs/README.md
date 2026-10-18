@@ -72,6 +72,7 @@ status: living
 - [2026-10-18 A 树工作手记（阶段 1 第二批 P1「收口」）](records/2026-10-18-A-工作树手记.md)
 - [2026-10-18 C 树工作手记（阶段 1 第二批 P2「`templates` 契约级实现」）](records/2026-10-18-C-工作树手记.md)
 - [2026-10-18 D 工作树手记（渲染链：compose + site-runtime）](records/2026-10-18-D-工作树手记.md)
+- [2026-10-18 E 工作树手记（P4 skill-cli：命令面、构建编排、D-084）](records/2026-10-18-E-工作树手记.md)
 - [i18n / ui-tokens 数据层落地与六项待拍板](records/2026-10-18-i18n-ui-tokens-待拍板.md) —— 工作树 B 把 @psb/i18n 文案骨架与 @psb/ui-tokens 令牌包写完后，pnpm check 只剩依赖门禁对包内相对导入的误伤；本记录留事实、证据与六件等拍板的事，未改任何冻结件
 - [阶段 0 仓骨架落地](records/2026-10-18-stage-0.md) —— 2026-10-18 建的基座：15 个工作区空壳、根配置、两条门禁与其负例自测、单个 ci.yml、changesets；含与冻结件的四处偏差与验收输出
 - [2026-10-18 并行工作树：合流规则与「一轮结束写手记」定成硬规则](records/2026-10-18-worktree-handoff-rule.md) —— 六工作树合入 main 的当天，把「并行树怎么拆、边界在哪、一轮结束必须写什么、主会话怎么汇流」写成 docs/dev/parallel-worktrees.md，并在 AGENTS.md 增 §8 定为硬规则；同时把 D-042 的「不用合并节点」补上本地多树汇流例外
