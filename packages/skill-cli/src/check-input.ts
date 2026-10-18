@@ -1,0 +1,210 @@
+/**
+ * `CheckInput` 的装配（`packages.md` §5.6 里 `checks` 要的只读事实）。
+ *
+ * 仓库里此前**没有**这层：`checks` 只吃内存快照，`validation` 只有 `assembleReport`，
+ * 谁把 `ProjectLayers` 变成 `CheckInput` 没有归属（P3 手记里记为待补）。P4 的归属就是
+ * 本文件——`skill-cli` 是唯一能读盘的地方，所以它也是唯一能造快照的地方。
+ *
+ * 三条纪律：
+ * 1. 只搬事实，不做判决（判决全在 `checks` 的 12 个规则函数里）；
+ * 2. 字段名一律照 `checks` 的 `*Snapshot`，不另起名字（否则等于第二份定义）；
+ * 3. 快照里不带任何「人类文本」——诊断文案由 `i18n` 按 code 查表。
+ */
+
+import { stat } from 'node:fs/promises';
+import { join } from 'node:path';
+
+import type { CheckInput, TemplateSnapshot } from '@psb/checks';
+import type { Asset, Collection, Module, Page, Work } from '@psb/core-schema';
+import type { Project } from '@psb/project-io';
+import type { StyleFindings } from '@psb/templates';
+import { TOKEN_NAMES } from '@psb/ui-tokens';
+
+import type { ProjectLayers } from './project.js';
+
+/** 模块 → 快照。`intro` 不进快照：`checks` 不判它，规则也不该读无用字段。 */
+function toModuleSnapshot(module: Module) {
+  switch (module.type) {
+    case 'catalog':
+      return {
+        type: 'catalog' as const,
+        entries: module.entries.map((entry) => ({
+          title: entry.title,
+          target:
+            entry.target.kind === 'page'
+              ? { kind: 'page' as const, pageId: entry.target.pageId }
+              : entry.target.kind === 'section'
+                ? { kind: 'section' as const, index: entry.target.index }
+                : { kind: 'missing' as const },
+        })),
+      };
+    case 'section':
+      return {
+        type: 'section' as const,
+        title: module.title,
+        source:
+          module.source.mode === 'follow'
+            ? {
+                mode: 'follow' as const,
+                collectionId: module.source.collectionId,
+                includeDescendants: module.source.includeDescendants,
+              }
+            : { mode: 'fixed' as const, workIds: module.source.workIds },
+      };
+    case 'gallery':
+      return {
+        type: 'gallery' as const,
+        title: module.title,
+        source:
+          module.source.mode === 'follow'
+            ? {
+                mode: 'follow' as const,
+                collectionId: module.source.collectionId,
+                includeDescendants: module.source.includeDescendants,
+              }
+            : { mode: 'fixed' as const, workIds: module.source.workIds },
+      };
+  }
+}
+
+function toPageSnapshot(page: Page, project: Project) {
+  const navEntry = project.navigation.find((item) => item.pageId === page.id);
+  return {
+    id: page.id,
+    kind: page.kind,
+    parentId: page.parentId,
+    title: page.title,
+    modules: page.modules.map(toModuleSnapshot),
+    inNavigation: navEntry !== undefined,
+    ...(navEntry === undefined ? {} : { order: navEntry.order }),
+  };
+}
+
+function toWorkSnapshot(work: Work) {
+  if (work.kind === 'single') {
+    return {
+      kind: 'single' as const,
+      id: work.id,
+      title: work.title,
+      createdAt: work.createdAt,
+      assetId: work.assetId,
+    };
+  }
+  return {
+    kind: 'series' as const,
+    id: work.id,
+    title: work.title,
+    createdAt: work.createdAt,
+    members: work.members,
+    coverAssetId: work.coverAssetId,
+  };
+}
+
+function toCollectionSnapshot(collection: Collection) {
+  return {
+    id: collection.id,
+    parentId: collection.parentId,
+    name: collection.name,
+    order: collection.order,
+    workIds: collection.workIds,
+  };
+}
+
+/** 原件是否存在/可读（CHK-06 的 `file` 事实）；缺失不等于用户删除（checks.md §8 第 7 条）。 */
+async function assetFileFacts(root: string, asset: Asset) {
+  // `originalPath` 已经是**相对项目根**的 `assets/originals/<sha>.<ext>`（`data-model.md` §4
+  // 与夹具实测），不是相对 `assets/originals/`；再拼一次目录名会让 CHK-06 对任何项目都误报
+  // `media.missing_original`。
+  const absolute = join(root, asset.originalPath);
+  try {
+    const info = await stat(absolute);
+    return { exists: info.isFile(), readable: info.isFile(), bytes: info.size };
+  } catch {
+    return { exists: false };
+  }
+}
+
+/**
+ * `core-schema` 的 `Localized<T>` 是 `Partial<Record<string, T>>`，而 `checks` 的
+ * `LocalizedText` 是 `Readonly<Record<string, string>>`——两者在「缺键」的语义上不同。
+ * 这里显式丢掉 `undefined` 值，不靠断言把两种形状混过去。
+ */
+function toLocalizedText(
+  label: Readonly<Record<string, string | undefined>> | undefined,
+): Readonly<Record<string, string>> | undefined {
+  if (label === undefined) {
+    return undefined;
+  }
+  const out: Record<string, string> = {};
+  for (const [locale, text] of Object.entries(label)) {
+    if (text !== undefined) {
+      out[locale] = text;
+    }
+  }
+  return out;
+}
+
+export interface CheckInputOptions {
+  /** 项目根。 */
+  readonly root: string;
+  /** 模板快照（`templates.ts` 造的，成功或 `{missing}`）。 */
+  readonly templates: TemplateSnapshot;
+  /** 模板样式扫描结果；没有就省掉 `styleFindings` 字段（`checks` 里是可选的）。 */
+  readonly styleFindings?: StyleFindings;
+  /** `git status` 是否干净；不知道就不填（不猜）。 */
+  readonly gitClean?: boolean;
+}
+
+/**
+ * 造 `CheckInput`。
+ *
+ * `renderContractVersion` 由调用方从 `site-runtime` 传入（ADR-0016/D-072）：它决定
+ * `templates` 快照是否与渲染器同版本，不能在这里硬编码。
+ */
+export async function buildCheckInput(
+  layers: ProjectLayers,
+  options: CheckInputOptions,
+): Promise<CheckInput> {
+  const { root, project } = { root: options.root, project: layers.project };
+
+  const assets = await Promise.all(
+    layers.assets.map(async (asset) => ({
+      id: asset.id,
+      sha256: asset.sha256,
+      width: asset.width,
+      height: asset.height,
+      title: asset.title,
+      originalPath: asset.originalPath,
+      file: await assetFileFacts(root, asset),
+    })),
+  );
+
+  return {
+    project: {
+      schemaVersion: project.schemaVersion,
+      site: {
+        name: project.site.name,
+        author: project.site.author,
+        sourceLocale: project.site.sourceLocale,
+        locales: project.site.locales,
+        preset: project.site.preset,
+      },
+      addresses: project.addresses,
+      navigation: project.navigation.map((item) => {
+        const label = toLocalizedText(item.label);
+        return {
+          pageId: item.pageId,
+          ...(label === undefined ? {} : { label }),
+          order: item.order,
+        };
+      }),
+    },
+    works: layers.works.map(toWorkSnapshot),
+    pages: layers.pages.map((page) => toPageSnapshot(page, project)),
+    assets,
+    collections: layers.collections.map(toCollectionSnapshot),
+    templates: options.templates,
+    tokenNames: TOKEN_NAMES,
+    external: options.gitClean === undefined ? {} : { gitClean: options.gitClean },
+  };
+}
