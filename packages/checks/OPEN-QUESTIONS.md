@@ -2,7 +2,8 @@
 
 - 分支 `feat/e-checks-validation`，记录基线 `d6f0f95`，日期 2026-10-17。
 - 状态：**只记录，未落地**。下面三处在拍板前不改代码、不改冻结契约、不新增诊断 code；当前实现按「不碰冻结件」的方式绕行，行为已在注释与测试里固定。
-- 完整冲突清单（12 条）与验证记录见 `E:\project\code\Photography\_handoff\E.md`。
+- 后续（2026-10-18 汇流后更新）：P-02 已由 `ADR-0010` / D-059 裁定（保留字以契约为唯一来源）；其余条目按 `ADR-0009` / `ADR-0011` 处理。**本文件保留作历史记录，现行结论以上述 ADR 为准**。
+- 完整冲突清单（12 条）与验证记录见 `docs/records/2026-10-18-worktree-integration.md` 与 `docs/adr/0009-stage-1-integration-decisions.md`。
 
 ## P-01 `template-contract.md` §11 第 8 条（required 插槽未被任何 layout 使用）
 
@@ -16,17 +17,9 @@
 
 **推荐**：A。落地面：`docs/adr/`（新 ADR）、`docs/specs/diagnostics.md` §6.10、`docs/specs/template-contract.md` §11、`packages/checks/src/index.ts`（CODE_TABLE 与 CHK-10 steps）、`packages/validation/src/index.ts`（镜像目录）、`tests/unit/checks/{codes,rules}.test.ts`、`tests/unit/validation/codes.test.ts`。
 
-## P-02 保留字地址表的权威位置
+## P-02 保留字地址表的权威位置（**已裁定，2026-10-18**）
 
-**背景**：`checks.md` 的 CHK-01 引用 C-07 / M08-R01 的保留字，但冻结契约都没有枚举具体词表。当前实现用 `DEFAULT_RESERVED_ADDRESSES` 暂定 12 词（admin、api、assets、build、content、dist、drafts、lock、preview、robots、sitemap、templates），并允许 `input.reservedAddresses` 覆盖；测试只锁定 `admin` 命中。风险：真实保留字（例如 search、tag、404、feed）与临时表不一致时，会漏报或误报。
-
-**候选**：
-
-- A. 在 `checks.md` 补一节「保留字表」→ 「检查时机与规则」本就归 checks，位置合理；需改冻结件并开 ADR。
-- B. 在 `data-model.md` 的地址约束里补注 → data-model 是地址字段的权威，但「哪些词不可用」属于规则，放这里会与 checks 分叉。
-- C. 不写进契约，完全由调用方注入 → 各调用方容易漂移，不推荐。
-
-**推荐**：A，同时拍板是否包含语言码（zh、en）、数字页（404）与 feed/search 这类约定词。落地面：`docs/specs/checks.md` CHK-01、`packages/checks/src/index.ts` 的 `DEFAULT_RESERVED_ADDRESSES`、`tests/unit/checks/rules.test.ts`。
+**结论**：采用候选 A 的变体——清单写进契约、落点在 `packages/core-schema/src/address-reserved.ts`，由 `ADR-0010` / D-059 定死：12 个固定页面路由词，**不允许调用方或用户自定义**（原先那个「调用方可以整份替换清单」的入口已被删除）。完整清单与判据见 `ADR-0010` §2。本批实现见 `packages/core-schema/src/address-reserved.ts` 与 `tests/unit/checks/rules.test.ts` 的逐词断言。
 
 ## P-03 `template.breakpoint_unknown.breakpoint` 的参数类型
 
@@ -45,5 +38,5 @@
 - 参数键按 §6 表的 camelCase，不按 §4.2 文字的 snake_case；以 code 表为权威。
 - `build-output.md` §11 第 1、2 条（manifest schema、目录名 = locale）没有对应 code，留给调用方走 `Result.ok=false`；CHK-12 只发码表内的 code。
 - `NavigationItem` 在 data-model 里没有 slug 字段，导航项地址按「可选覆盖 + 回退页面地址」处理。
-- `packages/.dependency-cruiser.js` 的 `no-relative-path-out-of-workspace` 实际拦截包内任意相对 import，两个包只能保持单文件；`CheckInput` 的缺口用可选扩展字段承载，合流后需要契约补写。
-- 阶段 0 各包 `exports` 指向未产出的 `dist`，跨包包名 import 不可用；validation 以镜像目录承载 46 条 code 表，并用 `tests/unit/validation/codes.test.ts` 与 checks 的 `DIAGNOSTIC_CODES` 逐条对拍，合流后改为 import 并声明 `workspace:*`。
+- `packages/.dependency-cruiser.js` 的 `no-relative-path-out-of-workspace` 当时会拦截包内任意相对 import（`ADR-0009` 的 D-049 之后已修：只拦跨包，同包内放行）；`CheckInput` 的缺口按 D-056 用可选扩展字段承载，正式字段等阶段 2 的契约修订。
+- 阶段 0 各包 `exports` 指向未产出的 `dist`，当时跨包包名 import 不可用；`ADR-0011` / D-060 已接上源码解析（`@psb/source` 条件），validation 已改为 `import` 并声明 `workspace:*`，镜像目录随 `DIAGNOSTIC_CODES` 上收一并删除。

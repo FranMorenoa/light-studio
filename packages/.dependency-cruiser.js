@@ -350,7 +350,9 @@ export default {
     exclude: { path: 'node_modules|/dist/|package\\.json$' },
     enhancedResolveOptions: {
       exportsFields: ['exports'],
-      conditionNames: ['import', 'types', 'node'],
+      // `@psb/source` 必须排第一：它指向 `./src/index.ts`，是阶段 1 唯一能被解析到实体的条件
+      // （`dist` 还不存在）。排在 import/types 后面会先命中不存在的 dist，等于没加（D-060）。
+      conditionNames: ['@psb/source', 'import', 'types', 'node'],
     },
     reporterOptions: {
       dot: { collapsePattern: 'node_modules/(?:@[^/]+/[^/]+|[^/]+)' },
