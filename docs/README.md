@@ -55,6 +55,7 @@ status: living
 - [ADR-0019 P4 skill-cli 工作树交付的契约裁定](adr/0019-skill-cli-integration.md) —— P4 工作树（`feat/e-skill-cli`，6 提交 / 32 文件 / 779 用例）交付后手记列了 E-01～E-24 二十四个待裁点。本 ADR 逐条裁定并归成四类：实现与冻结正文互斥（D-085 首页豁免 CHK-01、D-086 skill-cli 零第三方依赖、D-087 公开面用自有类型、D-093 YAML frontmatter 归 `project-io`、D-098 `locked` 载荷可空并带 `lockReadable`、D-099 产物图片路径规范化）；归属转移（D-088 结论装配归 `skill-cli`、D-089 规则时机进 `checks`、D-090 `inputs` 口径、D-091 产物事实由读盘层注入）；契约未写处的补全（D-092 `force-unlock` 回显口径、D-094 `assetFiles` 未接、D-095 未声明语言走诊断、D-096 打包与验收脚本排阶段 2、D-097 `build-index.json` 字段）。契约优先，只有「实现证明契约自相矛盾」才订正正文。
 - [ADR-0020：阶段 1 收尾——典型/坏样本夹具、G-12 测量脚本与三处正文订正](adr/0020-stage-1-closeout-fixtures-and-perf.md)
 - [ADR-0021：阶段 2 第一波——三树汇流裁定与预览链路](adr/0021-studio-wave-one-integration.md)
+- [ADR-0022：阶段 2 第二波——导入与作品编辑两树汇流](adr/0022-studio-wave-two-integration.md)
 
 ## 开发与发布（dev/）
 

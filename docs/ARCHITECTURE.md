@@ -161,6 +161,15 @@
 | D-108 | **项目目录新增 `.studio/`**（界面会话：端口与一次性令牌，运行态、不进 Git），`project-layout.md` §2 与 `init` 的 `GITIGNORE_TEXT` 同步加一行 | **已定 2026-10-18（ADR-0021）** | 会话文件写在项目里才能让服务与界面互相发现；不进 Git 与 `.lock` / `.drafts/` 同理 | 低 |
 | D-109 | **`revision` 只在服务内存单调，不落盘**：只回答「保存之后有没有人又写过」，重启归零 | **已定 2026-10-18（ADR-0021）** | 它是运行态不是版本；落盘会让「版本」出现第二个权威（M07-R02） | 低 |
 | D-110 | **构建进度第一波只发三帧**（`queued` / `precheck` / `write`），不接 `compose` 的逐语言钩子 | **已定 2026-10-18（ADR-0021）** | 进度条只需要「在动」；逐语言进度会逼 `compose` 为界面开回调口子，留给 S4 | 低 |
+| D-111 | **Studio 启动入口落为 `pnpm studio --project <dir> [--port n]`**：`apps/studio/scripts/serve.mjs` 用 Vite `ssrLoadModule` 加载 `src/server/main.ts`（Node 类型剥离不重写 `.js` 说明符；复用 `@psb/source` 条件，不引 tsx/ts-node）；界面仍单开 `pnpm --filter @psb/studio dev` | **已定 2026-10-18（ADR-0021 补记）** | 一条命令能起服务才算「本机应用」；tsx 会把 dev 解析再引一套，和 D-060 冲突 | 低 |
+| D-112 | **启动成功必须真的取到预览 HTML**：`open → build(allowPartial) → GET /api/preview/:locale/` 返回含 `<title>` 的页面，S4 才算收口；health/state 必须带 `x-psb-token`（裸请求 401 是预期） | **已定 2026-10-18（ADR-0021 补记）** | 预览是阶段 2 的存在理由；只看路由 200 会把空 iframe 当成功 | 中 |
+| D-113 | **作品详情与保存结果以冻结契约为准**：`GET /api/content/work/:id` 回 `{ id, frontmatter, body }`（不套 `content`、成功回执不带 `path`），`not-found` 的 reason 带作品 id；树内自创形状在汇流时改掉 | **已定 2026-10-18（ADR-0022）** | 提示词是任务说明不是契约；同一载荷两种形状会在第三棵树再分叉 | 中 |
+| D-114 | **`.tsx` 测试纳入门禁**：`vitest.config.ts` include 加 `tests/**/*.test.tsx`，根与 `apps/studio` 的 tsconfig include 同步；组件测试用 `@testing-library/react`（devDependency），`jsx`/DOM lib 不再改 | **已定 2026-10-18（ADR-0022）** | 组件测试要真渲染才能断言交互；不进 include 就等于没门禁 | 低 |
+| D-115 | **Studio 允许依赖 `@psb/media`**（`workspace:*`，裸包名），用于导入队列判定图片/视频与体积；`site-runtime` 仍在禁列（F2 不放宽） | **已定 2026-10-18（ADR-0022）** | 类型判定归 `media`，复制一份判定会让 mime 白名单出现第二处权威 | 低 |
+| D-116 | **`pnpm studio` 的相对 `--project` 按 `INIT_CWD` 解析，启动前校验项目根**：`serve.mjs` 以调用者目录为基准，`startStudio` 先 `isProjectRoot`，缺 `project.json` 报错退出 2，不建 `.studio/`、不监听 | **已定 2026-10-18（ADR-0022）** | `pnpm --filter` 把 cwd 换成 `apps/studio`；在错位置留下会话文件会把下一次排查带偏 | 中 |
+| D-117 | **坏内容文件不让项目总览整体失败，本轮不修**：单个作品 frontmatter 不合法时 state 仍 `internal`（编辑页可打开修正）；改读层与诊断出口单列后续片 | **已定 2026-10-18（ADR-0022）** | 容错要动 `project-io` 读层与诊断出口，塞进汇流会把两棵树的收口拖成半成品 | 中 |
+| D-118 | **`.avif` 暂不支持**：导入白名单以 `Asset.mime` 枚举为准，`.avif` 不进；视频只记 `kind: 'video'`，封面/时长留后续片 | **已定 2026-10-18（ADR-0022）** | 数据模型没有 avif 就不能假装支持；先加枚举会把迁移一起拖进来 | 低 |
+| D-119 | **新增界面文案先只用 zh**：导入/编辑页不新造第二套文案机制，locale 切换暂不覆盖；i18n 轮统一抽表补双语，规则诊断仍只发 code | **已定 2026-10-18（ADR-0022）** | 两棵树按提示词各写中文，硬抽双语会让本轮收口变文案工程；`§6` 的 code 查表不受影响 | 低 |
 
 ## 3. 硬约束
 
@@ -1023,6 +1032,14 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **裁定**：三份手记的十项待拍板（内核包依赖、列表载荷、dev 反代、SSE 令牌形态、ConfirmDialog Portal、诊断跳转回退、测试助手可见性、`.studio/`、revision、构建进度）全部落 `ADR-0021` / D-101～D-110；明细路由与逐语言进度留给 S4。
 - **S4 收口（同日补记）**：启动入口落成——`apps/studio/src/server/main.ts` + `scripts/serve.mjs` + 根脚本 `pnpm studio`（`ADR-0021` D-111）；实测 `POST /api/open` → `POST /api/build` → `GET /api/preview/zh-CN/` 返回 `<title>首页</title>`，`/api/state` 的 `works` 5 条 / `pages` 4 条，无令牌均 `401`。e2e 冒烟的「服务 + Vite dev + 令牌注入」编排留到 Wave 2 前置（D-112），`pnpm test:e2e` 仍为 0 用例。
 - **教训**：① 三棵树并行时手记文件名会撞（A 与 C 都按 `<日期>-<字母>-工作树手记.md` 起名并各自改名），说明「手记带树标识」要在提示词里写死，不能只靠 AGENTS §8 的模板。② 界面要的「列表」与服务要的「内容路由」是两件事：前者进 state 投影，后者各自一条路由，混在一起会让 state 变成第二个内容接口。③ 反代放 Vite 而不是服务端，是为了同源；令牌补在代理层是唯一不把它写进 URL 的位置。④ 服务端入口用 Vite 的 SSR 加载器是「零新依赖」与「不改构建步骤」约束下的自然解；`node --experimental-strip-types` 无法重写 `.js` 说明符，这条约束值得在新增入口时复用。
+
+### Round 25（2026-10-18，阶段 2 第二波：素材导入 + 作品编辑）
+
+- **任务**：按 `docs/dev/studio-wave-plan.md` §8 做第二波——先由主会话提交共享面（`7f22629`：`studio-http.md` §3 三条新路由 `/api/import/scan`、`/api/import/apply`、`/api/content/work/:id`，以及 `/api/save` 的 body 键与回执），再开两棵 feature 树并行：A `features/import`（扫描、导入队列、导入页）、B `features/work-editor`（作品编辑页、frontmatter、正文保存、诊断）。共享面（路由表、AppShell、i18n 表）只由主会话改。
+- **两树交付**：A（`feat/w2-a-import`，5 提交，HEAD `aaff74f`，22 条新测试）：`/api/import/scan` 回 `directory/files/mime/duplicateOf/imported`，`/api/import/apply` 在锁内复制原件、整份重写 `assets.json`、为单图建作品，导入页接 `onImported`。B（`feat/w2-b-work-editor`，5 提交，HEAD `50b2437`，23 条新测试）：`GET /api/content/work/:id`、`/api/save` 写正文、`#/works/:id` 编辑页与诊断面板。
+- **汇流与契约对齐**：`main` 依次 `--no-ff` 并入 A（`d875684`）与 B（`1e18cd5`），唯一冲突在 `StudioApp` 同时接 `onImported` 与 `onWorkSaved`（取并集）；B 按提示词示例用了 `{ content, body, path }` 与 `invalid-state`，汇流时按冻结契约改成 `{ id, frontmatter, body }` 与 `precondition` / `not-found`（`ADR-0022` / D-113），类型、mock、界面与测试同步。另补启动预检：`serve.mjs` 用 `INIT_CWD` 解析 `--project`，`startStudio` 先 `isProjectRoot`，缺 `project.json` 退出 2（D-116）。
+- **门禁**：`.tsx` 测试纳入 vitest 与两份 tsconfig（D-114）；`apps/studio` 增 `@psb/media` 依赖（D-115）；`pnpm check` 84 文件 / 950 通过 + 1 跳过，`pnpm docs:check` 8 条规则全绿；两棵工作树与分支删除。
+- **教训**：① 提示词里的「示例形状」会被当成契约复刻——以后提示词只引用路由表与字段表，不写示例载荷；② 两棵树同时改 `StudioApp` 这类共享壳文件必然冲突，共享面归属要在脚手架提交里先写死，树只接 props；③ `pnpm --filter` 会把 cwd 换成包目录，任何「相对路径参数」都要用 `INIT_CWD` 解析并在启动前校验目标——错位置留下的会话文件比启动失败更难查。
 
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。

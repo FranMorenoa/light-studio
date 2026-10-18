@@ -25,7 +25,11 @@ function argValue(name) {
   return index >= 0 ? process.argv[index + 1] : undefined;
 }
 
-const project = resolve(argValue('--project') ?? process.env.PSB_STUDIO_PROJECT ?? process.cwd());
+// `--project` 的相对路径按「用户敲命令的目录」解析：pnpm 会把本脚本的 cwd 换成
+// apps/studio，直接 resolve 会把项目建到 apps/studio/tests/.tmp 这类地方。
+// pnpm 提供 INIT_CWD（调用者目录），没有时再退回 process.cwd()。
+const baseDir = process.env.INIT_CWD ?? process.cwd();
+const project = resolve(baseDir, argValue('--project') ?? process.env.PSB_STUDIO_PROJECT ?? '.');
 const rawPort = argValue('--port');
 const port = rawPort === undefined ? undefined : Number(rawPort);
 if (port !== undefined && (!Number.isInteger(port) || port < 0 || port > 65_535)) {
@@ -46,6 +50,9 @@ const vite = await createServer({
 try {
   const module = await vite.ssrLoadModule('/src/server/main.ts');
   await module.startStudio({ root: project, port });
+} catch (error) {
+  process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
+  process.exitCode = 2;
 } finally {
   // 模块已经进 Node 的模块图，关掉 Vite 不会卸载它；关掉后不占文件锁与端口。
   await vite.close();

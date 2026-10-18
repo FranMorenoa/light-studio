@@ -15,6 +15,8 @@
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { isProjectRoot } from '@psb/project-io';
+
 import { createStudioServer } from './index.js';
 
 const SERVER_DIR = fileURLToPath(new URL('.', import.meta.url));
@@ -37,6 +39,11 @@ export interface StartStudioOptions {
  */
 export async function startStudio(options: StartStudioOptions): Promise<void> {
   const root = resolve(options.root);
+  // 启动前先确认项目根（studio-http.md §1）：`--project` 写错时不要在错位置
+  // 建 `.studio/` 与空目录，直接拒绝并让调用方报错退出。
+  if (!(await isProjectRoot(root))) {
+    throw new Error(`不是项目根（缺 project.json）：${root}`);
+  }
   const server = await createStudioServer({
     root,
     appVersion: '0.0.0',
