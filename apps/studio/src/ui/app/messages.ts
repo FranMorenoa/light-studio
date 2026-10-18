@@ -7,6 +7,8 @@
  * 汇流后若并入 i18n 目录，只动这一处（不散落硬编码）。
  */
 
+import type { ErrorKind } from '../data/types.js';
+
 /** `{name}` 形占位符的唯一插值实现；缺键保留 `{name}` 原样，方便发现漏传。 */
 export function interpolate(
   template: string,
@@ -156,3 +158,73 @@ export const errorKindLabels = {
   internal: '程序内部错误',
   version: '版本不匹配',
 } as const;
+
+/** 工作台界面的语言键；首版只有源语言 zh-CN 在用，en 随 work-editor 一起备好。 */
+export type StudioLang = 'zh-CN' | 'en';
+
+/**
+ * 作品编辑页（Wave 2 `features/work-editor`）的双语文案。
+ *
+ * 为什么单独一张表而不是并进上面的 `messages`：既有文案全是 zh-CN 单语直取
+ * （`messages.app.loading`），本功能是第一处要求 zh/en 两份的界面；等汇流后
+ * 界面文案整体进 i18n 目录时，只搬这一张表。`errorKinds` 的 zh-CN 直接复用
+ * `errorKindLabels`（同一件事只有一处权威）。
+ */
+export const workEditorMessages: Readonly<
+  Record<
+    StudioLang,
+    {
+      heading: string;
+      backToList: string;
+      loading: string;
+      loadFailed: string;
+      titleLabel: string;
+      bodyLabel: string;
+      save: string;
+      saving: string;
+      saved: string;
+      dirty: string;
+      fileMissing: string;
+      errorKinds: Readonly<Record<ErrorKind, string>>;
+    }
+  >
+> = {
+  'zh-CN': {
+    heading: '编辑作品',
+    backToList: '返回作品列表',
+    loading: '正在读取作品…',
+    loadFailed: '读取作品失败',
+    titleLabel: '标题',
+    bodyLabel: '正文（Markdown）',
+    save: '保存',
+    saving: '保存中…',
+    saved: '已保存。',
+    dirty: '有未保存的修改',
+    fileMissing: '文件不存在：{path}',
+    errorKinds: { ...errorKindLabels },
+  },
+  en: {
+    heading: 'Edit work',
+    backToList: 'Back to works',
+    loading: 'Loading work…',
+    loadFailed: 'Failed to load the work',
+    titleLabel: 'Title',
+    bodyLabel: 'Body (Markdown)',
+    save: 'Save',
+    saving: 'Saving…',
+    saved: 'Saved.',
+    dirty: 'Unsaved changes',
+    fileMissing: 'File not found: {path}',
+    errorKinds: {
+      usage: 'Invalid request',
+      precondition: 'Precondition failed (not connected or token expired)',
+      schema: 'Data does not match the project schema',
+      diagnostics: 'Check did not pass',
+      readonly: 'Read-only, cannot write',
+      locked: 'Project is locked',
+      env: 'Local environment unavailable',
+      internal: 'Internal error',
+      version: 'Version mismatch',
+    },
+  },
+};

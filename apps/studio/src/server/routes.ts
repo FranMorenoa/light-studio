@@ -9,6 +9,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
 import { checkAuth, isJsonWriteRequest } from './auth.js';
+import { readWorkContent } from './content.js';
 import {
   isRecord,
   notFound,
@@ -72,6 +73,31 @@ export async function handleRequest(
       return;
     }
     await servePreview(res, deps, preview[1] ?? '', preview[2] ?? '');
+    return;
+  }
+
+  // GET /api/content/work/:id：带路径参数，与预览同款用正则匹配（switch 只认整段）。
+  const contentWork = /^\/api\/content\/work\/([^/]+)$/u.exec(pathname);
+  if (contentWork !== null) {
+    await respondRead(res, method, pathname, async () => {
+      const root = deps.service.root;
+      if (root === null) {
+        sendEnvelope(res, {
+          ok: false,
+          errorKind: 'precondition',
+          precondition: { reason: 'not-a-project' },
+        });
+        return;
+      }
+      let id: string;
+      try {
+        id = decodeURIComponent(contentWork[1] ?? '');
+      } catch {
+        sendTransportFailure(res, notFound(`${method} ${pathname}`));
+        return;
+      }
+      sendEnvelope(res, await readWorkContent(root, id));
+    });
     return;
   }
 

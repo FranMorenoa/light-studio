@@ -1,10 +1,11 @@
 /**
- * 手写 hash 路由（阶段 2 第一波，五个入口）。
+ * 手写 hash 路由（阶段 2，五个入口 + Wave 2 的作品详情）。
  *
- * 为什么不引 react-router：依赖白名单（toolchain.md §4.2）没有它，五个平铺入口
+ * 为什么不引 react-router：依赖白名单（toolchain.md §4.2）没有它，平铺入口
  * 也用不上嵌套路由与 loader；hash 路由零依赖，Vite dev、静态 dist 与 Electron 壳
- * 下行为一致。形状只有一层、只认单段：`#/works` → `works`；空 hash、未知段或
- * 多段路径（第一波没有详情路由）一律回 `project`（项目概览是默认入口）。
+ * 下行为一致。形状最多两层：`#/works` → works 列表；`#/works/<id>` → 作品编辑
+ * （第二段任意非空内容都当作 id，是否真是 ULID 由编辑页按接口结果处理）；
+ * 空 hash、未知段或更深的路径一律回 `project`（项目概览是默认入口）。
  */
 export type RouteId = 'project' | 'works' | 'import' | 'pages' | 'settings' | 'preview';
 
@@ -18,19 +19,47 @@ export const ROUTE_ORDER: readonly RouteId[] = [
   'preview',
 ];
 
+/** 应用路由：五个入口之一；works 入口可带作品 id（详情/编辑页）。 */
+export interface AppRoute {
+  readonly page: RouteId;
+  /** 仅 `#/works/<id>` 时非空；列表入口与其它入口恒为 null。 */
+  readonly workId: string | null;
+}
+
 const HASH_PREFIX = '#/';
 
 export function routeToHash(route: RouteId): string {
   return `${HASH_PREFIX}${route}`;
 }
 
-export function parseHash(hash: string): RouteId {
+/** 作品编辑页的链接地址（WorksPage 行内链接与编辑页返回链接共用）。 */
+export function workEditorHash(workId: string): string {
+  return `${HASH_PREFIX}works/${workId}`;
+}
+
+export function parseHashRoute(hash: string): AppRoute {
   const rest = hash.startsWith(HASH_PREFIX) ? hash.slice(HASH_PREFIX.length) : hash;
-  const segment = rest.split(/[?#]/, 1)[0] ?? '';
-  return (ROUTE_ORDER as readonly string[]).includes(segment) ? (segment as RouteId) : 'project';
+  const path = rest.split(/[?#]/, 1)[0] ?? '';
+  const segments = path.split('/').filter((segment) => segment.length > 0);
+  if (segments.length === 2 && segments[0] === 'works') {
+    return { page: 'works', workId: segments[1] ?? null };
+  }
+  const single = segments.length === 1 ? segments[0] : undefined;
+  const page =
+    single !== undefined && (ROUTE_ORDER as readonly string[]).includes(single)
+      ? (single as RouteId)
+      : 'project';
+  return { page, workId: null };
+}
+
+/** 页面级的解析（导航高亮等只关心入口、不关心 id 的地方）。 */
+export function parseHash(hash: string): RouteId {
+  return parseHashRoute(hash).page;
 }
 
 /** 读取当前路由；Node/SSR 环境（单测）没有 window，回默认入口。 */
-export function readCurrentRoute(): RouteId {
-  return typeof window === 'undefined' ? 'project' : parseHash(window.location.hash);
+export function readCurrentRoute(): AppRoute {
+  return typeof window === 'undefined'
+    ? { page: 'project', workId: null }
+    : parseHashRoute(window.location.hash);
 }

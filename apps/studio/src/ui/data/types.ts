@@ -30,6 +30,11 @@ export interface ApiFailure {
   readonly ok: false;
   readonly errorKind: ErrorKind;
   readonly diagnostics?: readonly AppDiagnostic[];
+  /**
+   * 信封 `precondition` 载荷的镜像：invalid-state（文件不存在等）带 `path` 指向
+   * 相对项目根的文件，界面要能显示「哪个文件」；token/origin 这类没有 path。
+   */
+  readonly precondition?: Readonly<{ reason: string; path?: string }>;
 }
 
 export type ApiResult<T> = ApiSuccess<T> | ApiFailure;
@@ -145,6 +150,17 @@ export interface SaveRequest {
 export interface SavePayload {
   readonly savedAt: string;
   readonly revision: number;
+}
+
+/**
+ * GET /api/content/work/:id 的成功载荷（studio-http.md §3）。
+ * `frontmatter` 是 `Work` 去掉正文的字段（原始映射，界面只挑 title 用）；
+ * `body` 是 `.md` 里 frontmatter 之后的正文原样。
+ */
+export interface WorkContentPayload {
+  readonly id: string;
+  readonly frontmatter: Readonly<Record<string, unknown>>;
+  readonly body: string;
 }
 
 /**

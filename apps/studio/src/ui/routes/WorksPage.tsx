@@ -8,6 +8,7 @@ import { EmptyState, StatusBadge } from '@psb/ui-kit';
 import type { StatusState } from '@psb/ui-kit';
 
 import { interpolate, messages } from '../app/messages.js';
+import { workEditorHash } from '../app/router.js';
 import { headingStyle, mutedStyle, pageStyle } from '../app/styles.js';
 import type { WorkSummaryView } from '../data/types.js';
 
@@ -51,7 +52,9 @@ export function WorksPage(props: WorksPageProps): ReactElement {
               border: '1px solid var(--line)',
             }}
           >
-            <span>{work.title}</span>
+            <a href={workEditorHash(work.id)} style={{ color: 'var(--ink)' }}>
+              {work.title}
+            </a>
             <span style={mutedStyle}>{KIND_LABELS[work.kind]}</span>
             <WorkBadge state={work.badge} />
           </li>

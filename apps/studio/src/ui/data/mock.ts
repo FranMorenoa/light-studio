@@ -92,6 +92,15 @@ export function createMockClient(): StudioClient {
     },
   });
 
+  const save: StudioClient['save'] = (request) => {
+    revision += 1;
+    project = applyPatch(project, request.patch);
+    return Promise.resolve({
+      ok: true,
+      value: { savedAt: new Date().toISOString(), revision },
+    });
+  };
+
   return {
     mode: 'mock',
     health: () =>
@@ -113,14 +122,17 @@ export function createMockClient(): StudioClient {
         },
       }),
     state: () => Promise.resolve(snapshot()),
-    save: (request) => {
-      revision += 1;
-      project = applyPatch(project, request.patch);
-      return Promise.resolve({
+    save,
+    getWorkContent: (id) =>
+      Promise.resolve({
         ok: true,
-        value: { savedAt: new Date().toISOString(), revision },
-      });
-    },
+        value: {
+          id,
+          frontmatter: { id, kind: 'series', title: '潮汐之间' },
+          body: '（示例正文）这是 mock 里的一份作品正文。',
+        },
+      }),
+    saveWork: (id, patch) => save({ kind: 'work', id, patch }),
     runCheck: () => Promise.resolve(sampleCheck()),
     buildPreview: () => {
       previewBuilt = true;
