@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
 
-import type { StudioLang } from '../../app/messages.js';
+import { uiLanguage, type StudioLang } from '../../app/messages.js';
 import { useStudioClient } from '../../data/context.js';
 import { WorkEditorView } from './WorkEditorView.js';
 import type { WorkEditorViewState } from './WorkEditorView.js';
@@ -17,7 +17,7 @@ import type { WorkEditorViewState } from './WorkEditorView.js';
 export interface WorkEditorPageProps {
   /** 作品 id（路由 `#/works/<id>` 的第二段）。 */
   readonly workId: string;
-  /** 界面语言；首版工作台未接语言切换，缺省 zh-CN。 */
+  /** 界面语言；缺省取启动时定的界面语言（`?lang=en` 时为 en，见 ADR-0024）。 */
   readonly lang?: StudioLang;
   /** 保存成功后通知外层（StudioApp 重拉 /api/state，列表标题跟着变）。 */
   readonly onSaved?: () => void;
@@ -111,7 +111,7 @@ export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
 
   return (
     <WorkEditorView
-      lang={props.lang ?? 'zh-CN'}
+      lang={props.lang ?? uiLanguage()}
       state={state}
       onTitleChange={onTitleChange}
       onBodyChange={onBodyChange}

@@ -57,6 +57,7 @@ status: living
 - [ADR-0021：阶段 2 第一波——三树汇流裁定与预览链路](adr/0021-studio-wave-one-integration.md)
 - [ADR-0022：阶段 2 第二波——导入与作品编辑两树汇流](adr/0022-studio-wave-two-integration.md)
 - [ADR-0023：坏内容文件容错——总览不因一个坏文件挂掉](adr/0023-tolerant-state-reads.md)
+- [ADR-0024：Studio 界面双语文案——一次定语言、读时转发、两表同构](adr/0024-studio-ui-i18n.md)
 
 ## 开发与发布（dev/）
 

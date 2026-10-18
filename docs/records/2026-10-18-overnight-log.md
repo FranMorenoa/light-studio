@@ -47,3 +47,18 @@
 **验证**：`pnpm check` 87 文件 960 通过 + 1 跳过；`prettier --check` 绿。
 
 **边界**：YAML 级坏（连映射都解析不出）仍拒——这种文件编辑页帮不上，界面给路径让用户用外部编辑器改。README/契约里「坏文件容错」从此不再是待办。
+
+## S4 界面双语文案（本片）
+
+**动机**：界面文案分三处落（壳的 zh 单表、编辑页的 zh/en 双表、各页内联中文），`?lang=en` 无从生效；D-119 留的 i18n 轮。
+
+**改了什么**：
+- `apps/studio/src/ui/app/messages.ts`：`zhCNMessages` + `enMessages` 两张同构表（各 110 个叶子键），`UiMessages` 由 zh 表推形状、en 用 `satisfies` 咬住；`messages` 改为按 `activeLang` 读时转发的 Proxy，缺键回退 zh-CN 且 dev 下告警；`errorKindLabels` 同样双语；新增 `setUiLanguage` / `uiLanguage` / `resolveUiLanguage`。
+- `apps/studio/src/ui/bootstrap.tsx`：挂载前按 `window.location.search` 的 `?lang=en` 定一次语言（整页重载才变，不做运行时切换）；`vite-env.d.ts` 登记 `import.meta.env.DEV`。
+- `WorkEditorPage`：缺省 `lang` 从写死 `zh-CN` 改为 `uiLanguage()`，编辑页跟随界面语言；`workEditorMessages` 形状不同，保留独立双表（ADR-0024 / D-125）。
+- `tests/unit/studio/ui/messages.test.ts`（新）：键路径相等、en 无中文、`resolveUiLanguage` 四组输入、切换后读值、en 渲染壳无 CJK。
+- `docs/adr/0024-studio-ui-i18n.md`（新，D-123～D-125）。
+
+**验证**：`pnpm check` 88 文件 965 通过 + 1 跳过；prettier/eslint 绿。
+
+**边界**：`<html lang>` 没同步（宿主页仍 zh-CN）；诊断文案（`@psb/i18n`）不在本片；语言菜单不做。

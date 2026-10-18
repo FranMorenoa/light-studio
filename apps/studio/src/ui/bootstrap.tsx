@@ -8,9 +8,12 @@
 import type { ReactElement } from 'react';
 
 import { StudioApp } from './app/StudioApp.js';
+import { resolveUiLanguage, setUiLanguage } from './app/messages.js';
 import { createStudioClient } from './data/client.js';
 
 export function mountStudio(): ReactElement {
+  // 语言在挂载前定一次（ADR-0024）：`?lang=en` 走英文表，其余 zh-CN。
+  setUiLanguage(resolveUiLanguage(window.location.search));
   const client = createStudioClient({ mock: import.meta.env.VITE_MOCK === '1' });
   return <StudioApp client={client} />;
 }

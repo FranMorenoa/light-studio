@@ -8,6 +8,8 @@ interface ImportMetaEnv {
   readonly VITE_MOCK?: string;
   /** 开发期被 `vite.config.mjs` 注入的项目根；界面挂载时用它 `POST /api/open`。 */
   readonly VITE_STUDIO_PROJECT?: string;
+  /** Vite 内置：dev 为 true、build 为 false（本树只在缺键告警里用）。 */
+  readonly DEV?: boolean;
 }
 
 interface ImportMeta {
