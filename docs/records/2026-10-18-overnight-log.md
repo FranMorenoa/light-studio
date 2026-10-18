@@ -88,7 +88,7 @@
 - **化妆级**：`playwright.config.ts:14` 文件头注释仍写「界面 dev（Vite，4317）」，实际 `UI_PORT = 4320`（:27-28）；e2e 的照片目录（`import-photos*`、`build-import-photos`）跑完不删，靠 freshDir 同名覆盖，仅残留于已忽略的 `tests/.tmp`。
 - 评审确认项（备考，均已解决）：`import.ts` 幻影 ADR-0025 引用已在 3265304 修正为 D-094 + `project-layout.md` §5 并补写 ADR；core-schema 放宽与 D-099 路径断言均符合冻结契约（`build-output.md` :122「按 w 升序」非严格 + §7 每档双格式）；测试不污染仓库（全部写入被忽略的 `tests/.tmp/studio-server`，跑完 `git status --porcelain` 与跑前一致）。
 
-## S6 只读时间线（本片）
+## S6 只读时间线（提交 8b591ab；2026-10-19 01:49 完成）
 
 **动机**：任务书 S6（可选片）——Studio 界面能看项目最近 30 条提交；只读，不写 Git、不回滚。`git-service` 的 `gitLog`（`commands.ts:206`，`git log --max-count`，空仓返回空数组）已是只读日志接口且在 `index.ts:39` 导出，**不需要**在包内补新函数。
 
@@ -103,9 +103,12 @@
 **验证**：
 - 任务书指定自查 `pnpm exec vitest run tests/unit/studio/server`：Test Files 10 passed (10) / Tests 77 passed (77)。
 - `pnpm check` 全链（typecheck + eslint + deps:check + format:check + test）：Test Files 89 passed (89) / Tests 975 passed | 1 skipped (976)；新增 `apps/studio → @psb/git-service` 边过 dependency-cruiser。
+- e2e `pnpm test:e2e`（Playwright，API 4319 / UI 4320，未碰被占用的 4317）：1 passed (5.2s)。
 - `pnpm docs:check` 8 条规则全绿。
 
 **遗留 / 待拍板**：
-- 简报 S6 还提过「结论是否过期」提示（结论与提交的新旧对比）——超出本片任务书口径（列表 + 30 条上限 + 双语 + 测试），没有做；要做得先定「结论过期」的判定基准（D-088 的 `isConclusionFresh` 在 skill-cli，界面侧拿不到），留待拍板。
+- 简报 S6（`docs/dev/overnight-brief.md:56`）的「结论是否过期」提示未做（结论与提交的新旧对比）——超出本片任务书口径（列表 + 30 条上限 + 双语 + 测试）；要做得先定「结论过期」的判定基准，`packages.md:303` 明确过期判断（`isConclusionFresh`，ADR-0019 / D-088）归 `skill-cli`，界面侧拿不到；延后处理与包边界一致，**待拍板**。
+- （评审非阻塞意见，已复核）`apps/studio/src/ui/data/mock.ts:190` 起的 mock `timeline()` 返回两条固定假数据，但 `tests/unit/studio/ui/mock-client.test.ts` 对它零断言（`grep -c timeline` 该文件 0 命中；只测 state/save/runCheck/probePreview/health/open），`messages.test.ts` 的 en 壳渲染也只见 loading 态（Promise 在静态渲染后才 resolve）——载荷形状从未被测到。契约风险低（`TimelinePayload` 类型 + 服务端信封已测），建议后续补一条 mock 断言。
+- （评审非阻塞意见，复核**与现码不符**）评审称「Settings 页保存走 `saveProject`，其成功路径不调 `fetchSnapshot`，时间线短暂滞后」——复核 `StudioApp.tsx:166-175`：`saveProject` 成功分支实际调用 `fetchSnapshot()`（:173，timeline 拉取在 fetchSnapshot 内 :81），时间线随设置页保存一起刷新，不存在该滞后场景；此条按误报记档备考。
 - mock 客户端的样例提交文案（「保存『潮汐之间』的封面」等）是假数据，正式数据由服务端 `gitLog` 给出；mock 形状与契约一致。
 - 时间展示取作者时间（`%aI`）前 16 位（`YYYY-MM-DD HH:mm`），不做本地时区换算——摄影用户看到的即提交者本地时间；要不要本地化格式化留给后续 i18n 片。
