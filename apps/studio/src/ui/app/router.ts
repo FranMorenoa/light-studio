@@ -3,8 +3,8 @@
  *
  * 为什么不引 react-router：依赖白名单（toolchain.md §4.2）没有它，五个平铺入口
  * 也用不上嵌套路由与 loader；hash 路由零依赖，Vite dev、静态 dist 与 Electron 壳
- * 下行为一致。形状只有一层：`#/works` → `works`；空 hash 或未知段回 `project`
- * （项目概览是默认入口）。
+ * 下行为一致。形状只有一层、只认单段：`#/works` → `works`；空 hash、未知段或
+ * 多段路径（第一波没有详情路由）一律回 `project`（项目概览是默认入口）。
  */
 export type RouteId = 'project' | 'works' | 'pages' | 'settings' | 'preview';
 

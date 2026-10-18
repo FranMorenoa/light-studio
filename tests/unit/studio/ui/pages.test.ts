@@ -1,0 +1,184 @@
+/**
+ * U-：五个入口页面的展示断言（renderToStaticMarkup，纯 props 驱动）。
+ * 断言落在文案常量与 iframe 的 src 属性上，不依赖 ui-kit 桩的内部实现。
+ */
+import { describe, expect, it } from 'vitest';
+
+import { createElement, renderToStaticMarkup } from '../../../../apps/studio/src/ui/testing.js';
+import { messages } from '../../../../apps/studio/src/ui/app/messages.js';
+import { DiagnosticsPanel } from '../../../../apps/studio/src/ui/app/DiagnosticsPanel.js';
+import { ProjectOverviewPage } from '../../../../apps/studio/src/ui/routes/ProjectOverviewPage.js';
+import { WorksPage } from '../../../../apps/studio/src/ui/routes/WorksPage.js';
+import { PagesPage } from '../../../../apps/studio/src/ui/routes/PagesPage.js';
+import { SettingsPage } from '../../../../apps/studio/src/ui/routes/SettingsPage.js';
+import { PreviewPage } from '../../../../apps/studio/src/ui/routes/PreviewPage.js';
+import { createMockClient } from '../../../../apps/studio/src/ui/data/mock.js';
+import { toDiagnosisViews } from '../../../../apps/studio/src/ui/data/mapping.js';
+import type {
+  CountsPayload,
+  ProjectView,
+  SiteView,
+} from '../../../../apps/studio/src/ui/data/types.js';
+
+const SITE: SiteView = {
+  name: '临水映像',
+  author: '林晚',
+  sourceLocale: 'zh-CN',
+  locales: ['zh-CN', 'en'],
+  preset: 'editorial-black',
+  favicon: null,
+  footer: {},
+  basePath: '/photo',
+};
+
+const PROJECT: ProjectView = {
+  schemaVersion: 1,
+  site: SITE,
+  settings: { params: { enabled: true } },
+  navigation: [],
+  addresses: {},
+};
+
+const COUNTS: CountsPayload = { pages: 3, works: 2, collections: 1, assets: 12 };
+
+function render(component: React.ReactElement): string {
+  return renderToStaticMarkup(component);
+}
+
+describe('ProjectOverviewPage', () => {
+  it('展示名称、双语、结构版本与模板预设', () => {
+    const html = render(createElement(ProjectOverviewPage, { project: PROJECT, counts: COUNTS }));
+    expect(html).toContain('临水映像');
+    expect(html).toContain('zh-CN + en');
+    expect(html).toContain('v1');
+    expect(html).toContain('editorial-black');
+  });
+
+  it('展示内容计数', () => {
+    const html = render(createElement(ProjectOverviewPage, { project: PROJECT, counts: COUNTS }));
+    expect(html).toContain(messages.overview.countsHeading);
+    expect(html).toContain(`${messages.overview.countsLabels.works}：2</li>`);
+    expect(html).toContain(`${messages.overview.countsLabels.assets}：12</li>`);
+  });
+});
+
+describe('WorksPage', () => {
+  it('空作品显示空态', () => {
+    const html = render(createElement(WorksPage, { works: [], total: 0 }));
+    expect(html).toContain(messages.works.emptyTitle);
+    expect(html).toContain(messages.works.emptyDescription);
+  });
+
+  it('有作品时显示标题、单图/组照与状态徽标文案', () => {
+    const client = createMockClient();
+    return client.state().then((state) => {
+      if (!state.ok) {
+        throw new Error('mock state 不应失败');
+      }
+      const works = state.value.works ?? [];
+      const html = render(createElement(WorksPage, { works, total: state.value.counts.works }));
+      expect(html).toContain('潮汐之间');
+      expect(html).toContain('巷口');
+      expect(html).toContain(messages.works.kindSeries);
+      expect(html).toContain(messages.works.badges.dirty);
+    });
+  });
+});
+
+describe('PagesPage', () => {
+  it('空页面显示空态', () => {
+    const html = render(createElement(PagesPage, { pages: [] }));
+    expect(html).toContain(messages.pages.emptyTitle);
+  });
+
+  it('有页面时表格含标题、导航状态与撤下状态', () => {
+    const client = createMockClient();
+    return client.state().then((state) => {
+      if (!state.ok) {
+        throw new Error('mock state 不应失败');
+      }
+      const pages = (state.value.pages ?? []).map((page, index) =>
+        index === 2 ? { ...page, withdrawn: true } : page,
+      );
+      const html = render(createElement(PagesPage, { pages }));
+      expect(html).toContain('作品集');
+      expect(html).toContain(messages.pages.inNavigation);
+      expect(html).toContain(messages.pages.withdrawn);
+    });
+  });
+});
+
+describe('SettingsPage', () => {
+  it('只读站点信息 + 可编辑 basePath + 保存按钮', () => {
+    const html = render(
+      createElement(SettingsPage, {
+        site: SITE,
+        onSave: () => Promise.resolve({ ok: true as const, value: { savedAt: '', revision: 1 } }),
+      }),
+    );
+    expect(html).toContain(messages.settings.basePathLabel);
+    expect(html).toContain('value="/photo"');
+    expect(html).toContain(messages.settings.save);
+    expect(html).toContain('临水映像');
+    expect(html).toContain(messages.settings.rows.author);
+  });
+});
+
+describe('PreviewPage', () => {
+  it('未就绪时显示占位与状态，不渲染 iframe', () => {
+    const html = render(
+      createElement(PreviewPage, {
+        locale: 'zh-CN',
+        probe: { state: 'missing' },
+        buildState: 'idle',
+        onBuild: () => undefined,
+        onRefresh: () => undefined,
+      }),
+    );
+    expect(html).toContain(messages.preview.pendingTitle);
+    expect(html).toContain(messages.preview.statusMissing);
+    expect(html).not.toContain('<iframe');
+    expect(html).toContain(messages.preview.build);
+  });
+
+  it('就绪时 PreviewFrame 指向 /api/preview/zh-CN/', () => {
+    const html = render(
+      createElement(PreviewPage, {
+        locale: 'zh-CN',
+        probe: { state: 'ready' },
+        buildState: 'idle',
+        onBuild: () => undefined,
+        onRefresh: () => undefined,
+      }),
+    );
+    expect(html).toContain('src="/api/preview/zh-CN/"');
+    expect(html).not.toContain(messages.preview.pendingTitle);
+  });
+});
+
+describe('DiagnosticsPanel', () => {
+  it('空时显示引导文案；有诊断时列出 message 与 target 标签', () => {
+    const empty = render(
+      createElement(DiagnosticsPanel, { items: [], checking: false, onRunCheck: () => undefined }),
+    );
+    expect(empty).toContain(messages.aside.empty);
+    expect(empty).toContain(messages.aside.runCheck);
+
+    const client = createMockClient();
+    return client.runCheck('save').then((result) => {
+      if (!result.ok) {
+        throw new Error('mock check 不应失败');
+      }
+      const views = toDiagnosisViews(result.value.report.diagnostics ?? []);
+      const html = render(
+        createElement(DiagnosticsPanel, {
+          items: views,
+          checking: false,
+          onRunCheck: () => undefined,
+        }),
+      );
+      expect(html).toContain('组照封面不在成员里');
+      expect(html).toContain('作品 01');
+    });
+  });
+});

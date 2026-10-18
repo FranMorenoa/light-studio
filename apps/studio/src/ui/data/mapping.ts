@@ -12,7 +12,7 @@ import type { AppDiagnostic } from './types.js';
 /** code → 句子模板（占位符集合 = 该 code 的 params 键集合，diagnostics.md §4.2）。 */
 const CODE_MESSAGES: Readonly<Record<string, string>> = {
   'address.too_long': '地址 {slug} 超过上限（当前 {length} 个显示字符，上限 {max}）',
-  'address.duplicate': '语言 {locale} 下地址 {slug} 被 {count} 个实体使用',
+  'address.duplicate': '语言 {locale} 下地址 {slug} 被 {count} 个实体使用（{ids}）',
   'address.reserved_word': '地址 {slug} 用了保留字 {reserved}',
   'work.cover_not_in_members': '组照封面不在成员里（封面素材 {coverAssetId}）',
   'work.series_single_member': '组照只有 {memberCount} 张，建议改为单图作品',
