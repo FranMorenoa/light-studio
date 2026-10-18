@@ -35,6 +35,30 @@ export type {
 } from './diagnostics.js';
 // 类型：`.lock` 形状（D-052、docs/architecture/packages.md §5.2、ADR-0003）
 export type { LockInfo, LockMode } from './lock.js';
+// 类型：构建产物与渲染链共享形状（docs/specs/build-output.md §3–§5、§9；ADR-0016 / D-070）
+export type {
+  ArtifactFreshness,
+  AssetArtifact,
+  AssetArtifactFile,
+  ComposeInput,
+  ComposedCatalogEntry,
+  ComposedImage,
+  ComposedModuleData,
+  ComposedPage,
+  ComposedSite,
+  ComposedWork,
+  HreflangEntry,
+  PageArtifact,
+  PageArtifactKind,
+  PageArtifactSkeleton,
+  RenderedPage,
+  ScopedSourceFile,
+  Sha256Hex,
+  SiteManifest,
+  SiteManifestSkeleton,
+  SourceFileDigest,
+  SourceFingerprintScope,
+} from './artifacts.js';
 
 // 函数：纯计算，无 I/O（docs/specs/data-model.md §3、docs/architecture/packages.md §5.1）
 export { graphemeCount, zDisplayText, zLocalized } from './primitives.js';
@@ -44,7 +68,16 @@ export { toSchemaDiagnostics } from './schema-diagnostics.js';
 export { checkAddressFormat } from './address-reserved.js';
 
 // 常量：基础类型（docs/specs/data-model.md §3）
-export { zId, zLocale, zSha256 } from './primitives.js';
+export { zBasePath, zId, zLocale, zSha256 } from './primitives.js';
+// 常量：产物形状（docs/specs/build-output.md §3–§3.2；ADR-0016 / D-070）
+export {
+  AssetArtifactFileSchema,
+  AssetArtifactSchema,
+  PageArtifactKindSchema,
+  PageArtifactSchema,
+  SiteManifestSchema,
+  SourceFingerprintScopeSchema,
+} from './artifacts.js';
 // 常量：46 条诊断 code（docs/specs/diagnostics.md §6、§8.1）
 export { DIAGNOSTIC_CODES } from './diagnostics.js';
 // 常量：地址保留字与长度上限（docs/adr/0010 §2、docs/architecture/packages.md §5.1）

@@ -61,5 +61,10 @@ export const PageSchema = z.object({
   modules: z.array(ModuleSchema),
   inNavigation: z.boolean(),
   order: z.number().int(),
+  /**
+   * 撤下：地址保留在 `project.addresses`，页不进导航与 sitemap，
+   * 产物为 `kind: 'withdrawn'`（ADR-0016 / D-069、build-output.md §9）。
+   */
+  withdrawn: z.boolean().default(false),
 });
 export type Page = z.infer<typeof PageSchema>;

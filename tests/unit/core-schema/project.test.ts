@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ProjectSchema } from '../../../packages/core-schema/src/project.js';
+import { zBasePath } from '../../../packages/core-schema/src/primitives.js';
+import { ProjectSchema, SiteSchema } from '../../../packages/core-schema/src/project.js';
 import { pageIdA, pageIdB, projectFixture } from './fixtures.js';
 
 // U- 用例：覆盖 docs/specs/data-model.md §6.4 的 project.json 形状。
@@ -86,5 +87,33 @@ describe('ProjectSchema', () => {
         site: { ...projectFixture.site, favicon: null },
       }).success,
     ).toBe(true);
+  });
+});
+
+// U- 用例：Site.basePath 的缺省值与边界（data-model.md §6.4、ADR-0016 / D-068）。
+describe('SiteSchema.basePath', () => {
+  it('缺 basePath 时默认为空串', () => {
+    const withoutBasePath: Record<string, unknown> = { ...projectFixture.site };
+    delete withoutBasePath['basePath'];
+    expect(SiteSchema.parse(withoutBasePath).basePath).toBe('');
+  });
+
+  it('只接受空串或以 / 开头、不以 / 结尾的路径前缀', () => {
+    for (const basePath of ['', '/a/b', '/p-1']) {
+      expect(SiteSchema.safeParse({ ...projectFixture.site, basePath }).success).toBe(true);
+    }
+    for (const basePath of ['a', '/a/', '/a//b', '/a b']) {
+      expect(SiteSchema.safeParse({ ...projectFixture.site, basePath }).success).toBe(false);
+    }
+  });
+});
+
+describe('zBasePath', () => {
+  it('可直接从 primitives 导出使用', () => {
+    expect(zBasePath.safeParse('').success).toBe(true);
+    expect(zBasePath.safeParse('/a/b').success).toBe(true);
+    expect(zBasePath.safeParse('/p-1').success).toBe(true);
+    expect(zBasePath.safeParse('a').success).toBe(false);
+    expect(zBasePath.safeParse('/a/').success).toBe(false);
   });
 });

@@ -61,6 +61,14 @@ describe('PageSchema', () => {
     expect(ModuleSchema.safeParse({ type: 'html', html: '<p>x</p>' }).success).toBe(false);
   });
 
+  it('withdrawn 缺省 false，显式 true 保留', () => {
+    const withoutWithdrawn: Record<string, unknown> = { ...pageFixture };
+    delete withoutWithdrawn['withdrawn'];
+    expect(PageSchema.parse(withoutWithdrawn).withdrawn).toBe(false);
+    expect(PageSchema.parse({ ...pageFixture, withdrawn: true }).withdrawn).toBe(true);
+    expect(PageSchema.safeParse({ ...pageFixture, withdrawn: 'true' }).success).toBe(false);
+  });
+
   it('intro 可为空对象；modules / inNavigation / order 必填', () => {
     expect(PageSchema.safeParse({ ...pageFixture, intro: {} }).success).toBe(true);
     expect(PageSchema.safeParse({ ...pageFixture, modules: [] }).success).toBe(true);

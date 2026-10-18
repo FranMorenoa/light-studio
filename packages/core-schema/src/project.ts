@@ -3,7 +3,7 @@
  * 地址按 `{ [locale]: { [entityId]: slug } }` 分层存，不是平铺 slug 池（P-3、D-021）。
  */
 import { z } from 'zod';
-import { zId, zLocale, zLocalized } from './primitives.js';
+import { zBasePath, zId, zLocale, zLocalized } from './primitives.js';
 
 /** 导航项；pageId 必须存在是校验器规则 I-10，schema 不解析引用。 */
 export const NavigationItemSchema = z.object({
@@ -22,6 +22,8 @@ export const SiteSchema = z.object({
   preset: z.string(),
   favicon: z.string().nullable(),
   footer: zLocalized(z.string()),
+  /** 部署子路径前缀，缺省空串（ADR-0016 / D-068）。 */
+  basePath: zBasePath.default(''),
 });
 export type Site = z.infer<typeof SiteSchema>;
 

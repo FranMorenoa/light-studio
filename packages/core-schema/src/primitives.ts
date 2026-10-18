@@ -32,6 +32,15 @@ export const zDisplayText = (max: number) =>
   z.string().refine((text) => graphemeCount(text) <= max, `不得超过 ${max} 个显示字符`);
 
 /**
+ * 部署子路径前缀（data-model.md §6.4、ADR-0016 / D-068）：
+ * 空串，或以 `/` 开头、不以 `/` 结尾、只含路径安全字符（字母、数字、`.`、`_`、`~`、`-`）。
+ * 它是 `project.json` 的字段而不是构建参数——产物要自证自己部署在哪个前缀下。
+ */
+export const zBasePath = z
+  .string()
+  .regex(/^(?:|\/[A-Za-z0-9._~-]+(?:\/[A-Za-z0-9._~-]+)*)$/, 'basePath');
+
+/**
  * 按语言存的一份内容。缺某语言时渲染层回退到 `site.sourceLocale`，
  * 但地址不继承：没有该语言地址 = 该语言未发布（data-model.md §3、D-021）。
  */

@@ -107,6 +107,7 @@ export const pageFixture: Page = {
   ],
   inNavigation: true,
   order: 0,
+  withdrawn: false,
 };
 
 export const projectFixture: Project = {
@@ -119,6 +120,7 @@ export const projectFixture: Project = {
     preset: 'default',
     favicon: null,
     footer: { zh: '© 2026' },
+    basePath: '',
   },
   settings: { params: { enabled: true } },
   navigation: [{ pageId: pageIdB, label: { zh: '关于', en: 'About' }, order: 0 }],
