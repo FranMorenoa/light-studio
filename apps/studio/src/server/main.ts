@@ -1,0 +1,65 @@
+/**
+ * Studio 本机服务的**生产入口**（`pnpm studio` → `apps/studio/scripts/serve.mjs` → 本文件）。
+ *
+ * 为什么入口分两段：服务端是 TypeScript 源码（阶段 1/2 无构建步骤，D-060），
+ * 而 `node` 不能直接跑带 `.js` 说明符的 TS 源码；`scripts/serve.mjs` 先用 Vite 的
+ * SSR 加载器把本文件编译进内存，再由本文件起服务。这样做的代价是启动多一个
+ * Vite 实例（关闭后不占端口），好处是**与界面共用同一套 `@psb/source` 解析**，
+ * 不需要为服务端单独引 `tsx`/`ts-node` 或加构建步骤（toolchain.md 的依赖白名单不动）。
+ *
+ * 负责的三件事（studio-http.md §1）：
+ * 1. 解析项目根（`--project` / `PSB_STUDIO_PROJECT` / 当前目录）；
+ * 2. 调 `createStudioServer`（它自己生成令牌并写 `<项目>/.studio/session.json`）；
+ * 3. 把地址与令牌打到控制台，并把 Ctrl+C 转成优雅关闭。
+ */
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { createStudioServer } from './index.js';
+
+const SERVER_DIR = fileURLToPath(new URL('.', import.meta.url));
+/** `apps/studio/src/server` → `apps/site-runtime/templates`（builtin 模板根）。 */
+const BUILTIN_TEMPLATES = resolve(SERVER_DIR, '..', '..', '..', 'site-runtime', 'templates');
+
+export interface StartStudioOptions {
+  /** 被打开的项目根（绝对路径）。 */
+  readonly root: string;
+  /** 监听端口；缺省由内核选空闲端口。 */
+  readonly port?: number;
+}
+
+/**
+ * 起服务并打印接入信息。返回后由 `node:http` 的监听句柄让进程保持存活；
+ * 调用方（`scripts/serve.mjs`）可以在返回后关掉自己的 Vite 加载器。
+ *
+ * 注意：令牌是**控制台**可见的本地凭据（`.studio/session.json` 同一枚），
+ * 不从 `/api/health` 回传（D-103），界面由宿主注入到 sessionStorage。
+ */
+export async function startStudio(options: StartStudioOptions): Promise<void> {
+  const root = resolve(options.root);
+  const server = await createStudioServer({
+    root,
+    appVersion: '0.0.0',
+    builtinTemplatesDir: BUILTIN_TEMPLATES,
+    ...(options.port === undefined ? {} : { port: options.port }),
+  });
+
+  process.stdout.write(
+    [
+      '',
+      'Studio 已启动',
+      `  项目：${root}`,
+      `  地址：${server.url}`,
+      `  令牌：${server.token}`,
+      '',
+      '（界面另开一个终端：pnpm --filter @psb/studio dev；Ctrl+C 关闭服务）',
+      '',
+    ].join('\n'),
+  );
+
+  const shutdown = (): void => {
+    void server.close().then(() => process.exit(0));
+  };
+  process.once('SIGINT', shutdown);
+  process.once('SIGTERM', shutdown);
+}

@@ -1021,7 +1021,8 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **三树交付**：A（`feat/a-ui-kit`，4 提交，15 组件真实实现 + 30 单测）；B（`feat/b-studio-server`，7 提交，8 路由 + SSE + 39 测试，`apps/studio` 声明四个内核包依赖）；C（`feat/c-studio-shell`，5 提交，三栏壳 + 5 页面 + 31 单测，`VITE_MOCK` 与真 HTTP 两态）。三棵树都写了自己的手记并列出待拍板项，均未 merge / push。
 - **汇流与 Wave 1b**：`main` 依次 `--ff-only` 并入 A、`--no-ff` 并入 B 与 C；`pnpm install` 后 `pnpm check` 80 文件 / 900 用例全绿。随后补预览链路：`/api/state` 增加 `works`/`pages` 只读列表；`vite.config.mjs` 的 dev 反代（读 `.studio/session.json`、补 `x-psb-token`）；`studio-http.md` §1 记令牌注入、§3 记 state 列表；`read.test.ts` 增列表断言。`pnpm typecheck` 与 `tests/unit/studio` 70 条全绿。
 - **裁定**：三份手记的十项待拍板（内核包依赖、列表载荷、dev 反代、SSE 令牌形态、ConfirmDialog Portal、诊断跳转回退、测试助手可见性、`.studio/`、revision、构建进度）全部落 `ADR-0021` / D-101～D-110；明细路由与逐语言进度留给 S4。
-- **教训**：① 三棵树并行时手记文件名会撞（A 与 C 都按 `<日期>-<字母>-工作树手记.md` 起名并各自改名），说明「手记带树标识」要在提示词里写死，不能只靠 AGENTS §8 的模板。② 界面要的「列表」与服务要的「内容路由」是两件事：前者进 state 投影，后者各自一条路由，混在一起会让 state 变成第二个内容接口。③ 反代放 Vite 而不是服务端，是为了同源；令牌补在代理层是唯一不把它写进 URL 的位置。
+- **S4 收口（同日补记）**：启动入口落成——`apps/studio/src/server/main.ts` + `scripts/serve.mjs` + 根脚本 `pnpm studio`（`ADR-0021` D-111）；实测 `POST /api/open` → `POST /api/build` → `GET /api/preview/zh-CN/` 返回 `<title>首页</title>`，`/api/state` 的 `works` 5 条 / `pages` 4 条，无令牌均 `401`。e2e 冒烟的「服务 + Vite dev + 令牌注入」编排留到 Wave 2 前置（D-112），`pnpm test:e2e` 仍为 0 用例。
+- **教训**：① 三棵树并行时手记文件名会撞（A 与 C 都按 `<日期>-<字母>-工作树手记.md` 起名并各自改名），说明「手记带树标识」要在提示词里写死，不能只靠 AGENTS §8 的模板。② 界面要的「列表」与服务要的「内容路由」是两件事：前者进 state 投影，后者各自一条路由，混在一起会让 state 变成第二个内容接口。③ 反代放 Vite 而不是服务端，是为了同源；令牌补在代理层是唯一不把它写进 URL 的位置。④ 服务端入口用 Vite 的 SSR 加载器是「零新依赖」与「不改构建步骤」约束下的自然解；`node --experimental-strip-types` 无法重写 `.js` 说明符，这条约束值得在新增入口时复用。
 
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。

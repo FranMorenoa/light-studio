@@ -64,6 +64,18 @@ Studio 会话把端口与一次性令牌写在 `<项目根>/.studio/session.json
 
 `/api/build` 的 SSE 第一波只发 `queued` / `precheck` / `write` 三种状态，不接 `compose` 的逐语言钩子：进度条只需要「在动」，逐语言进度会逼 `compose` 为界面开回调口子，等 S4 做真进度时再说。
 
+### D-111 启动入口是 `pnpm studio`，服务端用 Vite 的 SSR 加载器跑源码
+
+服务入口分两段：`apps/studio/src/server/main.ts`（`startStudio`）+ `apps/studio/scripts/serve.mjs`，根脚本 `studio` 转发到包脚本 `serve`。为什么不用 `node --experimental-strip-types`：源码内部的相对导入写的是 `.js` 说明符（NodeNext 的要求），类型剥离不会把它重写成 `.ts`；用 Vite 的 SSR 加载器既复用 `@psb/source` 条件（D-060），又不需要 `tsx` / `ts-node` 或给服务端加构建步骤。代价是启动多一个 Vite 实例（关闭后不占端口与文件锁）。
+
+参数与端口：`--project <dir>`（缺省 `PSB_STUDIO_PROJECT`，再缺省当前目录）、`--port <n>`（缺省由内核选空闲端口）；界面另起 `pnpm --filter @psb/studio dev`（`4317`，反代到服务端口）。
+
+S4 实测（`tests/fixtures/typical` 的临时副本，端口 `4319`）：`POST /api/open` → `POST /api/build` → `GET /api/preview/zh-CN/` 返回 `<title>首页</title>` 的 HTML；`GET /api/state` 带 `works` 5 条、`pages` 4 条；`/api/health` 与 `/api/state` 无令牌均 `401`。
+
+### D-112 预览 e2e 冒烟排到 Wave 2 之前，先定启动编排
+
+S4 已用上面的实测验证预览链路，但 Playwright 用例要同时拉起「Studio 服务 + Vite dev」两个进程、把一次性令牌注入 `sessionStorage`、并准备一份临时项目副本；这套编排没定之前写出来的用例会很脆。决定：e2e 第一条用例作为 Wave 2 的**共享前置**（与路由表、`AppShell`、i18n 文案表同批由主会话串行做），不在 S4 硬塞；`pnpm test:e2e` 目前仍是 0 用例（`--pass-with-no-tests`）。代价：`ConfirmDialog` 开态与键盘交互继续只有单测覆盖，直到 e2e 落地。
+
 ## 3. 影响
 
 - `docs/specs/project-layout.md`（`.studio/`）、`docs/architecture/packages.md` §5.11 无需改（D-107 只作用于实现内部）。
