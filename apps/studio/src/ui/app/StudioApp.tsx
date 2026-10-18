@@ -18,10 +18,11 @@ import { messages } from './messages.js';
 import { errorKindLabels } from './messages.js';
 import { pageStyle } from './styles.js';
 import { ROUTE_ORDER, readCurrentRoute, routeToHash } from './router.js';
-import type { RouteId } from './router.js';
+import type { AppRoute, RouteId } from './router.js';
 import { DiagnosticsPanel } from './DiagnosticsPanel.js';
 import { ProjectOverviewPage } from '../routes/ProjectOverviewPage.js';
 import { WorksPage } from '../routes/WorksPage.js';
+import { WorkEditorPage } from '../features/work-editor/WorkEditorPage.js';
 import { PagesPage } from '../routes/PagesPage.js';
 import { SettingsPage } from '../routes/SettingsPage.js';
 import type { SaveOutcome } from '../routes/SettingsPage.js';
@@ -46,7 +47,7 @@ export interface StudioAppProps {
 export function StudioApp(props: StudioAppProps): ReactElement {
   const client = props.client;
 
-  const [route, setRoute] = useState<RouteId>(readCurrentRoute);
+  const [route, setRoute] = useState<AppRoute>(readCurrentRoute);
   const [snapshot, setSnapshot] = useState<SnapshotState>({ status: 'loading' });
   const [diagnosisViews, setDiagnosisViews] = useState<readonly DiagnosisView[]>([]);
   const [checkError, setCheckError] = useState<ErrorKind | null>(null);
@@ -86,7 +87,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
   }, [client, previewLocale]);
 
   useEffect(() => {
-    if (route === 'preview') {
+    if (route.page === 'preview') {
       refreshPreview();
     }
   }, [route, refreshPreview]);
@@ -134,12 +135,13 @@ export function StudioApp(props: StudioAppProps): ReactElement {
     <StudioClientContext.Provider value={client}>
       <ThemeProvider>
         <AppShell
-          nav={<NavList route={route} />}
+          nav={<NavList route={route.page} />}
           main={
             <MainArea
               route={route}
               snapshot={snapshot}
               saveProject={saveProject}
+              onWorkSaved={fetchSnapshot}
               previewLocale={previewLocale}
               preview={preview}
               buildState={buildState}
@@ -186,9 +188,11 @@ function NavList(props: { route: RouteId }): ReactElement {
 }
 
 function MainArea(props: {
-  route: RouteId;
+  route: AppRoute;
   snapshot: SnapshotState;
   saveProject: (patch: Readonly<Record<string, unknown>>) => Promise<SaveOutcome>;
+  /** 作品编辑保存成功后重拉全局状态（列表标题、计数）。 */
+  onWorkSaved: () => void;
   previewLocale: string;
   preview: PreviewProbe;
   buildState: BuildState;
@@ -213,7 +217,7 @@ function MainArea(props: {
   }
   const data = props.snapshot.data;
   const banner = data.lock === null ? null : <ReadOnlyBanner reason={messages.app.readonly} />;
-  switch (props.route) {
+  switch (props.route.page) {
     case 'project':
       return (
         <>
@@ -225,7 +229,15 @@ function MainArea(props: {
       return (
         <>
           {banner}
-          <WorksPage works={data.works ?? []} total={data.counts.works} />
+          {props.route.workId === null ? (
+            <WorksPage works={data.works ?? []} total={data.counts.works} />
+          ) : (
+            <WorkEditorPage
+              key={props.route.workId}
+              workId={props.route.workId}
+              onSaved={props.onWorkSaved}
+            />
+          )}
         </>
       );
     case 'pages':
