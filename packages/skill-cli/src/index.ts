@@ -28,6 +28,7 @@ export type {
   Failure,
   FailureEnvelope,
   LockSnapshot,
+  SchemaIssue,
   SuccessEnvelope,
 } from './envelope.js';
 
@@ -68,7 +69,13 @@ export type {
 export { runChecks, summarize, blockingDiagnostics, hasRuleCrashed } from './check-run.js';
 export type { CheckLevel, CheckRun, CheckRunOptions, Conclusion } from './check-run.js';
 
-export { loadLayers, loadContent, loadAssetFiles, versionGate } from './project.js';
+export {
+  loadLayers,
+  loadLayersTolerant,
+  loadContent,
+  loadAssetFiles,
+  versionGate,
+} from './project.js';
 export type { ContentLayers, LoadResult, ProjectLayers } from './project.js';
 
 export { loadPreset } from './templates.js';

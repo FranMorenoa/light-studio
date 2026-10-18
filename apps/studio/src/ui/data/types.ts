@@ -123,6 +123,14 @@ export interface PageSummaryView {
 }
 
 /** GET /api/state。 */
+/** 读不懂的内容文件（S3）：坏文件被跳过，项目仍能打开去修。 */
+export interface ContentProblem {
+  /** 项目根相对路径，如 `content/works/01J…md`。 */
+  readonly path: string;
+  /** 期望什么（zod issue 或「frontmatter 不是 YAML 映射」）。 */
+  readonly expected: string;
+}
+
 export interface StatePayload {
   readonly root: string;
   readonly project: ProjectView;
@@ -130,6 +138,7 @@ export interface StatePayload {
   readonly counts: CountsPayload;
   readonly works?: readonly WorkSummaryView[];
   readonly pages?: readonly PageSummaryView[];
+  readonly problems?: readonly ContentProblem[];
 }
 
 /** POST /api/open 的成功载荷。 */
@@ -231,4 +240,20 @@ export interface ImportApplyPayload {
     readonly path: string;
     readonly reason: ImportSkipReason;
   }[];
+}
+
+/** GET /api/timeline 的一条提交（git-service `CommitEntry` 的只读镜像）。 */
+export interface TimelineCommitView {
+  /** 完整 40 位 sha；界面自行截短展示。 */
+  readonly id: string;
+  /** 主题（subject 第一行）。 */
+  readonly summary: string;
+  readonly author: string;
+  /** 作者时间，ISO 8601 带时区。 */
+  readonly date: string;
+}
+
+/** GET /api/timeline 的成功载荷（服务端固定最近 30 条；空仓为空数组）。 */
+export interface TimelinePayload {
+  readonly commits: readonly TimelineCommitView[];
 }

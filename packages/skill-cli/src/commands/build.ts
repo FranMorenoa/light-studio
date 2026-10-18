@@ -280,7 +280,7 @@ async function renderToDist(
       stamp,
       plan,
       // 清单里的路径是产物路径（`assets/<sha12>-<w>.<ext>`，D-099），源文件在
-      // `assets/public/<sha>/<w>.webp`；搬文件时按 assetId + w 回查源，不按清单路径猜。
+      // `assets/public/<sha>/<w>.webp`；搬文件时按 assetId + w + format 回查源，不按清单路径猜。
       assetFiles: layers.assetFiles,
       preview: build.preview,
       quiet: global.quiet,
@@ -459,12 +459,17 @@ async function copyAssets(
   projectFiles: ProjectLayers['assetFiles'],
 ): Promise<void> {
   for (const asset of assets) {
-    // 清单里是产物路径，源文件在项目里另一个目录；按档位宽度回查，不拿清单路径当源（D-099）。
+    // 清单里是产物路径，源文件在项目里另一个目录；按「宽度+格式」回查，不拿清单路径当源
+    // （D-099）。同宽固定有 webp/avif 两档，只按宽度做键会互相覆盖（后写赢），把一种
+    // 格式的字节拷进另一种格式的产物名。
     const sources = new Map(
-      (projectFiles[asset.assetId] ?? []).map((file) => [String(file.w), file.path]),
+      (projectFiles[asset.assetId] ?? []).map((file) => [
+        `${String(file.w)}/${file.format}`,
+        file.path,
+      ]),
     );
     for (const file of asset.files) {
-      const sourcePath = sources.get(String(file.w));
+      const sourcePath = sources.get(`${String(file.w)}/${file.format}`);
       if (sourcePath === undefined) {
         continue;
       }

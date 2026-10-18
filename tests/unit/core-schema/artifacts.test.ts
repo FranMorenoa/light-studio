@@ -157,15 +157,26 @@ describe('AssetArtifactSchema', () => {
     expect(AssetArtifactSchema.safeParse(assetArtifactFixture).success).toBe(true);
   });
 
-  it('files 必须按 w 严格升序', () => {
+  it('files 必须按 w 升序（同 w 允许 webp/avif 双格式，乱序仍拒）', () => {
     const reversedFiles = [...assetArtifactFixture.files].reverse();
     expect(
       AssetArtifactSchema.safeParse({ ...assetArtifactFixture, files: reversedFiles }).success,
     ).toBe(false);
 
-    const duplicatedWidths = assetArtifactFixture.files.map((file) => ({ ...file, w: 480 }));
+    // §7 每档固定生成 webp + avif：同 w 双格式是契约要求的常态（D-094 接线实测），
+    // 「按 w 升序」按非严格（≤）校验。
+    const sameWidthPair = [
+      { ...assetFileFixture, w: 480, format: 'webp' as const },
+      { ...assetFileFixture, w: 480, format: 'avif' as const },
+    ];
     expect(
-      AssetArtifactSchema.safeParse({ ...assetArtifactFixture, files: duplicatedWidths }).success,
+      AssetArtifactSchema.safeParse({ ...assetArtifactFixture, files: sameWidthPair }).success,
+    ).toBe(true);
+
+    // 乱序（大 w 在前）依然非法。
+    const outOfOrder = [assetArtifactFixture.files[1], assetArtifactFixture.files[0]];
+    expect(
+      AssetArtifactSchema.safeParse({ ...assetArtifactFixture, files: outOfOrder }).success,
     ).toBe(false);
   });
 

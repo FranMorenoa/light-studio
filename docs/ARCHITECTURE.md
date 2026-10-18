@@ -144,7 +144,7 @@
 | D-091 | **产物级事实由读盘层注入**（`artifactMissing` → CHK-12 `build.stale`），规则仍不读盘；**一条命令一把锁**，落盘前只做只读复查 | **已定 2026-10-18（ADR-0019）** | 规则自己 `stat dist` 会破 `checks.md` §8 第 6 条；命令内二次取锁会把「可重入」变成竞态 | 中 |
 | D-092 | **`force-unlock` 原文回显口径**：信封 `value.contents` 是唯一副本，同一份原文原样写进 stderr；`--reason` 只进 stderr 人读行 | **已定 2026-10-18（ADR-0019）** | §4.3 要求「stdout 与 stderr 都回显」与 §3.2「stdout 恒为一个 JSON」必须合并成一条可执行口径 | 低 |
 | D-093 | **Markdown frontmatter 归 `project-io`，用 `yaml@2.9.1`**：新增 `readFrontMatter` / `readFrontMatterBody` / `writeFrontMatter`，`skill-cli` 与夹具都调它，`tests/fixtures/minimal` 改 YAML | **已定 2026-10-18（ADR-0019）** | `project-layout.md` §4 写的是 YAML，树只认 JSON 等于让用户手写的内容读不进来；手写 YAML 子集被 `toolchain.md` §4.2 否掉 | 中 |
-| D-094 | **`assetFiles` 阶段 1 未接**：构建与检查里 `AssetArtifact.files` 为空，`asset_missing`（CHK-06）不触发；随 `media` 接入在阶段 2 补 | **已定 2026-10-18（ADR-0019）** | 不造假字节绕过；把缺口写进 ADR 比让「永远通过」的检查静默通过更危险 | 中 |
+| D-094 | **`assetFiles` 阶段 1 未接**：构建与检查里 `AssetArtifact.files` 为空，`asset_missing`（CHK-06）不触发；随 `media` 接入在阶段 2 补（**已落地 2026-10-19：导入时生成派生图、构建读盘装配，见 D-126 / ADR-0025**） | **已定 2026-10-18（ADR-0019）；已落地（ADR-0025）** | 不造假字节绕过；把缺口写进 ADR 比让「永远通过」的检查静默通过更危险 | 中 |
 | D-095 | **`--locale` 未声明走诊断（退出码 1）**，不是用法错误（2） | **已定 2026-10-18（ADR-0019）** | 语言代码合法、只是项目没声明，属项目状态问题；与 `project.locale_not_declared` 的归属一致 | 低 |
 | D-096 | **`bin` 与 `check-skill-commands.mjs` 排阶段 2**：阶段 1 不构建 `dist`（`@psb/source` 直连 `src`），`bin` 暂不可执行 | **已定 2026-10-18（ADR-0019）** | 阶段 1 的验收是 `pnpm check`，不是 npm 包可安装性；提前做会把打包口径压进内核 | 低 |
 | D-097 | **`build-index.json` 字段取最小集**：`{ schemaVersion, buildId, builtAt, formal, preview }`，每语言记 `buildId/dir/pages/warnings/manifestDigest/builtAt` | **已定 2026-10-18（ADR-0019）** | 契约只钉用途没钉字段；它是缓存不是真相，真相在 `site-manifest.json` | 低 |
@@ -170,6 +170,15 @@
 | D-117 | **坏内容文件不让项目总览整体失败，本轮不修**：单个作品 frontmatter 不合法时 state 仍 `internal`（编辑页可打开修正）；改读层与诊断出口单列后续片 | **已定 2026-10-18（ADR-0022）** | 容错要动 `project-io` 读层与诊断出口，塞进汇流会把两棵树的收口拖成半成品 | 中 |
 | D-118 | **`.avif` 暂不支持**：导入白名单以 `Asset.mime` 枚举为准，`.avif` 不进；视频只记 `kind: 'video'`，封面/时长留后续片 | **已定 2026-10-18（ADR-0022）** | 数据模型没有 avif 就不能假装支持；先加枚举会把迁移一起拖进来 | 低 |
 | D-119 | **新增界面文案先只用 zh**：导入/编辑页不新造第二套文案机制，locale 切换暂不覆盖；i18n 轮统一抽表补双语，规则诊断仍只发 code | **已定 2026-10-18（ADR-0022）** | 两棵树按提示词各写中文，硬抽双语会让本轮收口变文案工程；`§6` 的 code 查表不受影响 | 低 |
+| D-120 | **容错读盘单独一条通道**：`skill-cli` 新增 `loadLayersTolerant`（坏条目跳过并记 `SchemaIssue`，不返回失败），`loadLayers` 成为严格薄包装；`check` / `build` / CLI 全走严格版 | **已定 2026-10-18（ADR-0023）** | 容错是界面读路径的策略，塞进 `loadLayers` 会让 `check` 静默漏检 | 中 |
+| D-121 | **`/api/state` 新增 `problems: { path, expected }[]`**：坏文件不进 `works` / `pages` 列表、不计入 `counts`；`POST /api/open` 载荷不变 | **已定 2026-10-18（ADR-0023）** | 列表条数与计数必须对齐（`studio-http.md` §3）；`expected` 是提示短句，不构成第二份诊断文案 | 中 |
+| D-122 | **坏文件仍可由 `GET /api/content/work/:id` 打开修补**：字段级坏可开、界面标题回退空串；YAML 级不可解析仍按 `schema` 拒 | **已定 2026-10-18（ADR-0023）** | 内容路由本就不按 `WorkSchema` 校验；能修才算「坏了不丢」 | 低 |
+| D-123 | **界面文案一份目录、两张同构表，语言在挂载前定一次**：`messages.ts` 出 `zhCNMessages` / `enMessages`，`messages` 是按当前语言的 Proxy；`?lang=en` 或 `site.locales` 在 `bootstrap` 定值 | **已定 2026-10-18（ADR-0024）** | 组件不感知语言，避免每个组件各读一次环境；Proxy 让漏键立即暴露 | 低 |
+| D-124 | **缺键回退 zh-CN，dev 下告警；两表键集由单测咬住** | **已定 2026-10-18（ADR-0024）** | 键集漂移是双语表最常见的腐化方式，靠类型与单测一起挡 | 低 |
+| D-125 | **作品编辑页保留自己的双表；`errorKindLabels` 跟随当前语言** | **已定 2026-10-18（ADR-0024）** | 编辑页文案面独立、体量大，硬并进全局表会让一处改动牵动全站 | 低 |
+| D-126 | **派生图在导入时生成、落 `assets/public/<sha256>/`，不写进 `assets.json`**：`apply` 复制原件后当场渲染派生图，构建侧 `loadAssetFiles` 读盘装配 `assets[].files`（D-094 的读盘口径落地），`AssetSchema` 零改动 | **已定 2026-10-19（ADR-0025）** | 目录可重建（`project-layout.md` §5），派生失败不脏输入侧；旁路元数据只会多一处会过期的真相 | 低 |
+| D-127 | **派生失败按 `env/io-error` 上报，HTTP 层回 200 + `errorKind: env`；已落地原件保留**：`renderVariants` 抛错整批失败，`assets.json` 只在全部成功后整份重写；半成派生文件留在可重建的 `assets/public/` | **已定 2026-10-19（ADR-0025）** | 业务失败统一 200（`studio-http.md` §3）；内容寻址原件重名幂等，不回滚也不脏 | 中 |
+| D-128 | **S5 接线依赖 D-099 的同一路径口径**：清单 `files[].path` 仍是产物路径 `assets/<sha12>-<w>.<format>`、与 HTML 引用同源；项目内路径只在 `loadAssetFiles` ↔ `copyAssets` 之间出现，`copyAssets` 按 assetId+宽度+格式回查源 | **已定 2026-10-19（ADR-0025）** | 两个目录的映射只在 `artifactPathOf` 一处发生；曾按「清单暴露项目内路径」出断言，与冻结契约冲突后修断言、不改产品口径 | 低 |
 
 ## 3. 硬约束
 
@@ -1040,6 +1049,13 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **汇流与契约对齐**：`main` 依次 `--no-ff` 并入 A（`d875684`）与 B（`1e18cd5`），唯一冲突在 `StudioApp` 同时接 `onImported` 与 `onWorkSaved`（取并集）；B 按提示词示例用了 `{ content, body, path }` 与 `invalid-state`，汇流时按冻结契约改成 `{ id, frontmatter, body }` 与 `precondition` / `not-found`（`ADR-0022` / D-113），类型、mock、界面与测试同步。另补启动预检：`serve.mjs` 用 `INIT_CWD` 解析 `--project`，`startStudio` 先 `isProjectRoot`，缺 `project.json` 退出 2（D-116）。
 - **门禁**：`.tsx` 测试纳入 vitest 与两份 tsconfig（D-114）；`apps/studio` 增 `@psb/media` 依赖（D-115）；`pnpm check` 84 文件 / 950 通过 + 1 跳过，`pnpm docs:check` 8 条规则全绿；两棵工作树与分支删除。
 - **教训**：① 提示词里的「示例形状」会被当成契约复刻——以后提示词只引用路由表与字段表，不写示例载荷；② 两棵树同时改 `StudioApp` 这类共享壳文件必然冲突，共享面归属要在脚手架提交里先写死，树只接 props；③ `pnpm --filter` 会把 cwd 换成包目录，任何「相对路径参数」都要用 `INIT_CWD` 解析并在启动前校验目标——错位置留下的会话文件比启动失败更难查。
+
+### Round 26（2026-10-18/19，阶段 2 Wave 3 夜间推进：S5 `assetFiles` 接线）
+
+- **任务**：按 `docs/dev/overnight-brief.md` 夜间串行推进 Wave 3。S1 e2e 冒烟、S2 预览收口、S3 坏文件容错、S4 界面双语文案四片各自交付并记 `ADR-0023`（D-120～D-122）/ `ADR-0024`（D-123～D-125）；S5 接上阶段 1 转来的 `assetFiles` 欠账（D-094），设计落 `ADR-0025`（D-126～D-128）。
+- **S5 的三处实质修正**：① `core-schema` 的 `AssetArtifactSchema.files` 升序校验由严格 `<` 改非严格 `<=`——`build-output.md` §7 要求每档固定 webp+avif 双格式，同 `w` 双文件是契约常态，严格升序会把契约自己要求的形状判非法（实测任何导入素材的构建都 `internal`）；② `skill-cli` 的 `copyAssets` 源回查键带 format——原来只按宽度，同宽 webp/avif 在 Map 里后写覆盖先写，dist 的 avif 产物装进 webp 字节（独立评审发现，stash 对照实证：撤修复即红）；③ 端到端断言按 D-099 产物路径口径修正，并把「产物可取」升级为响应体 sha256 与清单 `files[].sha256` 比对（预览路由 content-type 按扩展名取值，测不出字节错拷）。
+- **门禁**：`pnpm exec vitest run tests/unit/studio/server` 9 文件 68 用例全绿；`pnpm test` 88 文件 966 通过 + 1 跳过；`pnpm typecheck` 与触达文件 eslint / prettier 均绿；完整 `pnpm check` 与 e2e 留汇流验收。全部改动在分支 `feat/w3-overnight`，未并入 `main`。
+- **教训**：① 冻结契约的排序约束要对照正文读——「按 `w` 升序」在「每档双格式」的语境下只能是非严格读法，实现先写、测试后锁，就把误读固化成了两层；② 端到端断言只查「能取到」不查「字节对」时，搬运类 bug（错拷、串档）全部漏网，凡有内容指纹可比对的地方就直接比指纹；③ 「导入即发布」（自动给导入作品分配地址）是产品语义变化，本轮按待拍板处理、未替产品决定。
 
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。

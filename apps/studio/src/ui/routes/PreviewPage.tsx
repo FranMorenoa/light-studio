@@ -1,49 +1,47 @@
 /**
  * 预览：PreviewFrame 内嵌 `/api/preview/:locale/`，未就绪时显示占位与状态。
- * 预览是临时构建（dist/.preview/，C-10），与已发布产物分开；构建走
- * POST /api/build（异步任务），本波未接事件流，完成后点「刷新」重新探测。
+ * 预览是临时构建（dist/.preview/，C-10），与已发布产物分开。
+ *
+ * 构建进度来自 `/api/events` 的三帧事件（queued/precheck/write，ADR-0021 D-110），
+ * 状态由 `data/build-events.ts` 的状态机算出；`preview.ready` 后 iframe 的 src
+ * 带上 `?v=<buildId>`，浏览器不会拿旧缓存糊住新产物。
  */
 import type { ReactElement } from 'react';
 import { EmptyState, PreviewFrame, Toolbar } from '@psb/ui-kit';
 
-import { messages } from '../app/messages.js';
+import { interpolate, messages } from '../app/messages.js';
 import { buttonStyle, headingStyle, pageStyle } from '../app/styles.js';
+import type { BuildViewState } from '../data/build-events.js';
 import type { PreviewProbe } from '../data/types.js';
-
-export type BuildState = 'idle' | 'submitting' | 'submitted' | 'failed';
 
 export interface PreviewPageProps {
   readonly locale: string;
   readonly probe: PreviewProbe;
-  readonly buildState: BuildState;
+  readonly build: BuildViewState;
   readonly onBuild: () => void;
   readonly onRefresh: () => void;
 }
 
 export function PreviewPage(props: PreviewPageProps): ReactElement {
-  const src = `/api/preview/${props.locale}/`;
+  const buildId = props.build.status === 'done' ? props.build.buildId : null;
+  const src =
+    buildId === null
+      ? `/api/preview/${props.locale}/`
+      : `/api/preview/${props.locale}/?v=${encodeURIComponent(buildId)}`;
+  const running = props.build.status === 'running';
   return (
     <div style={pageStyle}>
       <h2 style={headingStyle}>{messages.nav.preview}</h2>
       <Toolbar>
-        <button
-          type="button"
-          style={buttonStyle}
-          disabled={props.buildState === 'submitting'}
-          onClick={props.onBuild}
-        >
-          {props.buildState === 'submitting'
-            ? messages.preview.buildSubmitting
-            : messages.preview.build}
+        <button type="button" style={buttonStyle} disabled={running} onClick={props.onBuild}>
+          {running ? messages.preview.buildRunning : messages.preview.build}
         </button>
         <button type="button" style={buttonStyle} onClick={props.onRefresh}>
           {messages.preview.refresh}
         </button>
       </Toolbar>
       <p role="status" style={{ color: 'var(--muted)' }}>
-        {statusText(props.probe)}
-        {props.buildState === 'submitted' ? ` ${messages.preview.buildSubmitted}` : ''}
-        {props.buildState === 'failed' ? ` ${messages.preview.buildFailed}` : ''}
+        {statusText(props.probe, props.build)}
       </p>
       {props.probe.state === 'ready' ? (
         <PreviewFrame src={src} kind="preview" />
@@ -57,7 +55,26 @@ export function PreviewPage(props: PreviewPageProps): ReactElement {
   );
 }
 
-function statusText(probe: PreviewProbe): string {
+function statusText(probe: PreviewProbe, build: BuildViewState): string {
+  if (build.status === 'running') {
+    return interpolate(messages.preview.buildRunning, {
+      phase: messages.preview.phaseLabels[build.phase],
+      done: build.done,
+      total: build.total,
+    });
+  }
+  if (build.status === 'failed') {
+    return interpolate(messages.preview.buildFailedDetail, { kind: build.errorKind });
+  }
+  const base = probeText(probe);
+  // 构建刚完成且探测也确认就绪：告诉用户不用再手点刷新。
+  if (build.status === 'done' && probe.state === 'ready') {
+    return `${base} ${messages.preview.buildReady}`;
+  }
+  return base;
+}
+
+function probeText(probe: PreviewProbe): string {
   switch (probe.state) {
     case 'ready':
       return messages.preview.statusReady;

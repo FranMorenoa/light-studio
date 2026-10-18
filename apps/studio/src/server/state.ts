@@ -21,6 +21,7 @@ import {
   type Diagnostic,
   type DiagnosticCategory,
 } from '@psb/core-schema';
+import { gitLog } from '@psb/git-service';
 import {
   ID_PATTERN,
   PROJECT_FILE_NAME,
@@ -39,7 +40,7 @@ import {
 } from '@psb/project-io';
 import {
   PSB_VERSION,
-  loadLayers,
+  loadLayersTolerant,
   runBuild,
   runCheck,
   systemDeps,
@@ -49,6 +50,7 @@ import {
   type EnvelopeConclusionSummary,
   type Failure,
   type KernelDeps,
+  type SchemaIssue,
 } from '@psb/skill-cli';
 import { fromZodIssues, type ZodIssueLike } from '@psb/validation';
 
@@ -61,6 +63,17 @@ export interface ProjectCounts {
   readonly works: number;
   readonly collections: number;
   readonly assets: number;
+}
+
+/**
+ * 读盘容错（ADR-0023 / D-120～D-122）：坏内容文件被跳过时，这里带出文件与期望，
+ * 界面据此提示「哪个文件要修」，而不是让整个总览失败。
+ */
+export interface StateProblem {
+  /** 相对项目根的文件路径（如 `content/works/<id>.md`）。 */
+  readonly path: string;
+  /** 哪一条不符合：字段路径 + 期望（中文短句，不拼成整句诊断）。 */
+  readonly expected: string;
 }
 
 export type SaveKind = 'page' | 'work' | 'collection' | 'project';
@@ -99,6 +112,20 @@ interface BuildValueLike {
 }
 
 export type ServiceResult<T> = { readonly ok: true; readonly value: T } | StudioFailure;
+
+/**
+ * `/api/timeline` 的固定条数上限（只读时间线）：写死 30，调用方给任何参数都
+ * 改变不了行为——上限是产品决定，不是接口参数。
+ */
+export const TIMELINE_LIMIT = 30;
+
+/** `/api/timeline` 的一条提交（git-service `CommitEntry` 的只读投影，字段原样）。 */
+export interface TimelineEntry {
+  readonly id: string;
+  readonly summary: string;
+  readonly author: string;
+  readonly date: string;
+}
 
 /** 失败半边的统一出口：CLI 的 `Failure` 加上信封的 `ok: false`。 */
 export function failureOf(failure: Failure): StudioFailure {
@@ -250,35 +277,74 @@ export class StudioService {
     if (!(await isProjectRoot(root))) {
       return preconditionFailure('not-a-project', root);
     }
-    const layers = await loadLayers(root);
+    // 容错读（S3）：坏内容文件跳过并进 problems，项目本身仍能打开去修。
+    const layers = await loadLayersTolerant(root);
     if (!layers.ok) {
       return failureOf(layers.failure);
     }
     this.activeRoot = root;
     this.revision = 0;
-    return { ok: true, value: layersPayload(layers.value, root) };
+    return { ok: true, value: layersPayload(layers.layers, root) };
   }
 
   /** —— GET /api/state：每次都重新读盘，外部编辑器的改动当场可见 —— */
   async state(): Promise<
-    ServiceResult<{ root: string; project: unknown; lock: unknown; counts: ProjectCounts }>
+    ServiceResult<{
+      root: string;
+      project: unknown;
+      lock: unknown;
+      counts: ProjectCounts;
+      problems: readonly StateProblem[];
+    }>
   > {
     const root = this.activeRoot;
     if (root === null) {
       return preconditionFailure('not-a-project');
     }
-    const layers = await loadLayers(root);
+    const layers = await loadLayersTolerant(root);
     if (!layers.ok) {
       return failureOf(layers.failure);
     }
     return {
       ok: true,
       value: {
-        ...layersPayload(layers.value, root),
-        ...summariesPayload(layers.value),
+        ...layersPayload(layers.layers, root),
+        ...summariesPayload(layers.layers),
+        problems: layers.issues.map((issue: SchemaIssue) => ({
+          path: issue.sourceFile,
+          expected: `${issue.path}：${issue.expected}`,
+        })),
         lock: await this.lockSnapshot(root),
       },
     };
+  }
+
+  /**
+   * —— GET /api/timeline：只读 git 日志 ——
+   *
+   * 只调 `git-service` 的 `gitLog`（commands.ts 的只读命令，`git log --max-count`），
+   * **不写 Git、不做回滚**；条数上限恒为 `TIMELINE_LIMIT`。git 没装 / 不是仓库会抛
+   * `GitServiceError`（无对应诊断 code），按 env 原样上报——读路径失败也要能落到
+   * 信封里，界面显示「读取失败」而不是白屏。
+   */
+  async timeline(): Promise<ServiceResult<{ readonly commits: readonly TimelineEntry[] }>> {
+    const root = this.activeRoot;
+    if (root === null) {
+      return preconditionFailure('not-a-project');
+    }
+    try {
+      const log = await gitLog(root, { limit: TIMELINE_LIMIT });
+      if (!log.ok) {
+        // 类型上存在、实现里从不出现的分支（gitLog 只抛错或返回 ok:true）；
+        // 真到了就把诊断 code 带进 env 的 stderrTail，不静默吞掉。
+        return ioFailure(
+          new Error(log.diagnostics.map((entry) => entry.code).join('; ') || 'git-log-failed'),
+        );
+      }
+      return { ok: true, value: { commits: log.value } };
+    } catch (error) {
+      return ioFailure(error);
+    }
   }
 
   /**

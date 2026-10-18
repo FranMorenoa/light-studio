@@ -15,6 +15,7 @@ import type {
   ProjectView,
   SiteView,
   StatePayload,
+  TimelinePayload,
 } from './types.js';
 
 /** ULID 形状的假 id（Crockford base32，26 位；不含 I/L/O/U）。 */
@@ -139,6 +140,8 @@ export function createMockClient(): StudioClient {
       return Promise.resolve({ ok: true, value: { taskId: '01JCQK5M7N9P2R4T6V8W0X2Z4F' } });
     },
     probePreview: () => Promise.resolve(previewBuilt ? { state: 'ready' } : { state: 'missing' }),
+    // mock 没有事件流：构建状态靠 buildPreview 的返回值自己推进（见 StudioApp）。
+    subscribe: () => () => undefined,
     importScan: (input) =>
       Promise.resolve({
         ok: true,
@@ -184,6 +187,26 @@ export function createMockClient(): StudioClient {
           skipped: [{ path: 'IMG_0002.png', reason: 'duplicate' }],
         },
       } satisfies ApiResult<ImportApplyPayload>),
+    timeline: () =>
+      Promise.resolve({
+        ok: true,
+        value: {
+          commits: [
+            {
+              id: 'a'.repeat(40),
+              summary: '保存「潮汐之间」的封面',
+              author: '林晚',
+              date: '2026-10-18T21:30:00+08:00',
+            },
+            {
+              id: 'b'.repeat(40),
+              summary: '导入 12 张照片',
+              author: '林晚',
+              date: '2026-10-18T20:05:00+08:00',
+            },
+          ],
+        },
+      } satisfies ApiResult<TimelinePayload>),
   };
 }
 

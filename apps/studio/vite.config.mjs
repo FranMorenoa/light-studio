@@ -12,7 +12,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 
 /**
  * 开发期反代的目标：Studio 本机服务启动时把 `{ port, token }` 写进
@@ -39,6 +39,12 @@ function readSession() {
 const session = readSession();
 const apiPort = session?.port ?? Number(process.env.PSB_STUDIO_PORT ?? 4318);
 const apiToken = session?.token ?? process.env.PSB_STUDIO_TOKEN ?? '';
+/**
+ * 界面启动时自动打开的项目根：`pnpm studio --project X` 起的服务只把 X 记在
+ * `.studio/session.json` 旁，HTTP 侧要显式 `POST /api/open`（契约如此，Electron 壳
+ * 负责调）。开发期没有壳，界面就从这里拿同一个根自己调，免得每次手点。
+ */
+const projectRoot = resolve(process.env.PSB_STUDIO_PROJECT ?? process.cwd());
 const apiProxy = {
   '/api': {
     target: `http://127.0.0.1:${apiPort}`,
@@ -49,6 +55,13 @@ const apiProxy = {
 
 export default defineConfig({
   plugins: [react()],
+  // 界面拿它做启动时 `POST /api/open`（见 StudioApp）。只在 dev 注入：生产构建里
+  // 硬编码绝对路径既无意义又会泄露布局，构建时置空，壳自己调 open。
+  define: {
+    'import.meta.env.VITE_STUDIO_PROJECT': JSON.stringify(
+      process.env.NODE_ENV === 'production' ? '' : projectRoot,
+    ),
+  },
   resolve: {
     conditions: ['@psb/source', 'import'],
   },

@@ -10,6 +10,7 @@
 
 import { cp, mkdir, readdir, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
+import { deflateSync } from 'node:zlib';
 
 import { createStudioServer, type StudioServer } from '../../../../apps/studio/src/server/index.js';
 
@@ -68,6 +69,26 @@ export interface ApiResponse {
   readonly contentType: string;
   readonly text: string;
   json(): unknown;
+}
+
+/** 二进制响应（断言「产物字节」用）：`api()` 的 text 会按 utf8 解码，字节早变了。 */
+export interface ApiBinaryResponse {
+  readonly status: number;
+  readonly contentType: string;
+  readonly bytes: Buffer;
+}
+
+/** 服务上发起一个 GET 并按原始字节读回（预览产物与清单 sha256 比对用）。 */
+export async function apiBytes(server: StudioServer, path: string): Promise<ApiBinaryResponse> {
+  const response = await fetch(`${server.url}${path}`, {
+    headers: { 'x-psb-token': server.token },
+  });
+  const bytes = Buffer.from(await response.arrayBuffer());
+  return {
+    status: response.status,
+    contentType: response.headers.get('content-type') ?? '',
+    bytes,
+  };
 }
 
 /** 服务上发起一个请求；`token: null` 表示故意不带 token。 */
@@ -244,4 +265,61 @@ export class SseReader {
 /** 读一个文件的原始字节（断言「字节不变」用）。 */
 export async function readBytes(file: string): Promise<Buffer> {
   return readFile(file);
+}
+
+// —— 手写的最小 PNG（8 位灰度）：zlib + CRC32，不引第三方 ——
+
+const CRC_TABLE = (() => {
+  const table = new Int32Array(256);
+  for (let n = 0; n < 256; n += 1) {
+    let c = n;
+    for (let k = 0; k < 8; k += 1) {
+      c = (c & 1) !== 0 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    }
+    table[n] = c;
+  }
+  return table;
+})();
+
+function crc32(bytes: Buffer): number {
+  let c = 0xffffffff;
+  for (const byte of bytes) {
+    const entry = CRC_TABLE[(c ^ byte) & 0xff] ?? 0;
+    c = entry ^ (c >>> 8);
+  }
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+function pngChunk(type: string, data: Buffer): Buffer {
+  const out = Buffer.alloc(12 + data.length);
+  out.writeUInt32BE(data.length, 0);
+  out.write(type, 4, 'ascii');
+  data.copy(out, 8);
+  out.writeUInt32BE(crc32(Buffer.concat([Buffer.from(type, 'ascii'), data])), 8 + data.length);
+  return out;
+}
+
+/**
+ * 造一张 sharp 真的能解码的最小灰度 PNG：每行开头一个 filter 字节（0 = None），
+ * 其余是像素；fill 不能连 filter 一起填，否则 libpng 报 invalid filter type，
+ * 而 sharp 只在真正解码时才拒绝（scan 阶段读元数据不报错）。
+ */
+export function makePng(width: number, height: number, fill: number): Buffer {
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(width, 0);
+  ihdr.writeUInt32BE(height, 4);
+  ihdr[8] = 8; // bit depth
+  ihdr[9] = 0; // color type：灰度
+  const raw = Buffer.alloc((width + 1) * height);
+  for (let y = 0; y < height; y += 1) {
+    const start = y * (width + 1);
+    raw[start] = 0;
+    raw.fill(fill, start + 1, start + 1 + width);
+  }
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    pngChunk('IHDR', ihdr),
+    pngChunk('IDAT', deflateSync(raw)),
+    pngChunk('IEND', Buffer.alloc(0)),
+  ]);
 }

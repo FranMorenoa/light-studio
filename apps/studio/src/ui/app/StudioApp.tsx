@@ -14,23 +14,25 @@ import type { ReactElement } from 'react';
 import { AppShell, ReadOnlyBanner, ThemeProvider } from '@psb/ui-kit';
 import type { DiagnosisView } from '@psb/ui-kit';
 
-import { messages } from './messages.js';
+import { interpolate, messages } from './messages.js';
 import { errorKindLabels } from './messages.js';
 import { pageStyle } from './styles.js';
 import { ROUTE_ORDER, readCurrentRoute, routeToHash } from './router.js';
 import type { AppRoute, RouteId } from './router.js';
 import { DiagnosticsPanel } from './DiagnosticsPanel.js';
 import { ProjectOverviewPage } from '../routes/ProjectOverviewPage.js';
+import type { TimelineBlock } from '../routes/ProjectOverviewPage.js';
 import { WorksPage } from '../routes/WorksPage.js';
 import { WorkEditorPage } from '../features/work-editor/WorkEditorPage.js';
 import { PagesPage } from '../routes/PagesPage.js';
 import { SettingsPage } from '../routes/SettingsPage.js';
 import type { SaveOutcome } from '../routes/SettingsPage.js';
 import { PreviewPage } from '../routes/PreviewPage.js';
-import type { BuildState } from '../routes/PreviewPage.js';
+import { initialBuildView, canStartBuild, reduceBuildEvent } from '../data/build-events.js';
+import type { BuildViewState } from '../data/build-events.js';
 import { StudioClientContext } from '../data/context.js';
 import type { StudioClient } from '../data/client.js';
-import { toDiagnosisViews } from '../data/mapping.js';
+import { toDiagnosisViews, toProblemViews } from '../data/mapping.js';
 import type { AppDiagnostic, ErrorKind, PreviewProbe, StatePayload } from '../data/types.js';
 import { ImportPage } from '../features/import/ImportPage.js';
 
@@ -50,11 +52,12 @@ export function StudioApp(props: StudioAppProps): ReactElement {
 
   const [route, setRoute] = useState<AppRoute>(readCurrentRoute);
   const [snapshot, setSnapshot] = useState<SnapshotState>({ status: 'loading' });
+  const [timeline, setTimeline] = useState<TimelineBlock>({ status: 'loading' });
   const [diagnosisViews, setDiagnosisViews] = useState<readonly DiagnosisView[]>([]);
   const [checkError, setCheckError] = useState<ErrorKind | null>(null);
   const [checking, setChecking] = useState(false);
   const [preview, setPreview] = useState<PreviewProbe>({ state: 'unknown' });
-  const [buildState, setBuildState] = useState<BuildState>('idle');
+  const [build, setBuild] = useState<BuildViewState>(initialBuildView);
 
   useEffect(() => {
     const onHashChange = (): void => {
@@ -74,11 +77,32 @@ export function StudioApp(props: StudioAppProps): ReactElement {
           : { status: 'error', errorKind: result.errorKind },
       );
     });
+    // 最近提交与总览同源刷新：只读时间线，失败不影响其它区块（概览页按三态展示）。
+    void client.timeline().then((result) => {
+      setTimeline(
+        result.ok ? { status: 'ready', commits: result.value.commits } : { status: 'error' },
+      );
+    });
   }, [client]);
 
   useEffect(() => {
-    fetchSnapshot();
-  }, [fetchSnapshot]);
+    // 开发期没有 Electron 壳，没人替界面调 `POST /api/open`；vite.config.mjs 把
+    // `--project` 的根注入进 `VITE_STUDIO_PROJECT`，这里先打开再读状态。
+    // 生产壳会自己 open，注入的键为空，走原路径。
+    // 类型上 env 恒存在（vite-env.d.ts），单测里 vitest 也给空对象；直接取键。
+    const autoOpenRoot: string = import.meta.env.VITE_STUDIO_PROJECT ?? '';
+    if (autoOpenRoot.length === 0) {
+      fetchSnapshot();
+      return;
+    }
+    void client.open(autoOpenRoot).then((result) => {
+      if (result.ok) {
+        fetchSnapshot();
+      } else {
+        setSnapshot({ status: 'error', errorKind: result.errorKind });
+      }
+    });
+  }, [client, fetchSnapshot]);
 
   const previewLocale =
     snapshot.status === 'ready' ? snapshot.data.project.site.sourceLocale : DEFAULT_PREVIEW_LOCALE;
@@ -94,16 +118,36 @@ export function StudioApp(props: StudioAppProps): ReactElement {
   }, [route, refreshPreview]);
 
   const buildPreview = useCallback(() => {
-    setBuildState('submitting');
+    if (!canStartBuild(build)) {
+      return;
+    }
+    // 先落「排队」：真实服务是异步任务，三帧进度由 /api/events 推进；
+    // mock 没有事件流，响应回来时直接标完成（iframe 带 taskId 当版本号）。
+    setBuild({ status: 'running', phase: 'queued', done: 0, total: 1 });
     void client.buildPreview().then((result) => {
-      setBuildState(result.ok ? 'submitted' : 'failed');
-      if (result.ok) {
-        // mock 里构建同步翻成就绪；真实服务是异步任务，探测仍会回 missing，
-        // 完成后由用户点「刷新」（事件流接入后改为自动）。
-        refreshPreview();
+      if (!result.ok) {
+        setBuild({ status: 'failed', errorKind: result.errorKind });
+        return;
       }
+      if (client.mode === 'mock') {
+        // mock 同步完成（probe 立刻 ready）；真实服务的完成信号只来自事件流。
+        setBuild({ status: 'done', buildId: result.value.taskId });
+      }
+      refreshPreview();
     });
-  }, [client, refreshPreview]);
+  }, [build, client, refreshPreview]);
+
+  useEffect(
+    () =>
+      client.subscribe((event) => {
+        setBuild((previous) => reduceBuildEvent(previous, event));
+        if (event.type === 'preview.ready') {
+          // 构建完成才探测：任务队列里 precheck/write 之间探测只会拿到旧的 missing。
+          refreshPreview();
+        }
+      }),
+    [client, refreshPreview],
+  );
 
   const runCheck = useCallback(() => {
     setChecking(true);
@@ -142,12 +186,13 @@ export function StudioApp(props: StudioAppProps): ReactElement {
               route={route}
               client={client}
               snapshot={snapshot}
+              timeline={timeline}
               saveProject={saveProject}
               onImported={fetchSnapshot}
               onWorkSaved={fetchSnapshot}
               previewLocale={previewLocale}
               preview={preview}
-              buildState={buildState}
+              build={build}
               onBuild={buildPreview}
               onRefresh={refreshPreview}
             />
@@ -159,7 +204,16 @@ export function StudioApp(props: StudioAppProps): ReactElement {
                   {messages.app.loadFailed}：{errorKindLabels[checkError]}
                 </p>
               )}
-              <DiagnosticsPanel items={diagnosisViews} checking={checking} onRunCheck={runCheck} />
+              <DiagnosticsPanel
+                items={[
+                  ...toProblemViews(
+                    snapshot.status === 'ready' ? (snapshot.data.problems ?? []) : [],
+                  ),
+                  ...diagnosisViews,
+                ]}
+                checking={checking}
+                onRunCheck={runCheck}
+              />
             </>
           }
         />
@@ -194,6 +248,8 @@ function MainArea(props: {
   route: AppRoute;
   client: StudioClient;
   snapshot: SnapshotState;
+  /** 最近提交（GET /api/timeline）的三态，随快照一起刷新。 */
+  timeline: TimelineBlock;
   saveProject: (patch: Readonly<Record<string, unknown>>) => Promise<SaveOutcome>;
   /** 导入完成后重拉全局状态（作品/素材计数与列表）。 */
   onImported: () => void;
@@ -201,7 +257,7 @@ function MainArea(props: {
   onWorkSaved: () => void;
   previewLocale: string;
   preview: PreviewProbe;
-  buildState: BuildState;
+  build: BuildViewState;
   onBuild: () => void;
   onRefresh: () => void;
 }): ReactElement {
@@ -223,18 +279,31 @@ function MainArea(props: {
   }
   const data = props.snapshot.data;
   const banner = data.lock === null ? null : <ReadOnlyBanner reason={messages.app.readonly} />;
+  const problems = data.problems ?? [];
+  // 坏文件不让整页失败：列表照常渲染，顶部提示一句、明细在右栏（S3）。
+  const problemsBanner =
+    problems.length === 0 ? null : (
+      <p role="alert" style={{ color: 'var(--danger, #b42318)' }}>
+        {interpolate(messages.app.problemsBanner, { count: problems.length })}
+      </p>
+    );
   switch (props.route.page) {
     case 'project':
       return (
         <>
           {banner}
-          <ProjectOverviewPage project={data.project} counts={data.counts} />
+          <ProjectOverviewPage
+            project={data.project}
+            counts={data.counts}
+            timeline={props.timeline}
+          />
         </>
       );
     case 'works':
       return (
         <>
           {banner}
+          {problemsBanner}
           {props.route.workId === null ? (
             <WorksPage works={data.works ?? []} total={data.counts.works} />
           ) : (
@@ -257,6 +326,7 @@ function MainArea(props: {
       return (
         <>
           {banner}
+          {problemsBanner}
           <PagesPage pages={data.pages ?? []} />
         </>
       );
@@ -272,7 +342,7 @@ function MainArea(props: {
         <PreviewPage
           locale={props.previewLocale}
           probe={props.preview}
-          buildState={props.buildState}
+          build={props.build}
           onBuild={props.onBuild}
           onRefresh={props.onRefresh}
         />

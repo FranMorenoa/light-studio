@@ -1,10 +1,15 @@
 /**
- * Studio 界面文案（本树常量，zh-CN）。
+ * Studio 界面文案（本树常量，zh-CN / en 两表）。
  *
  * 为什么不是 `@psb/i18n`：i18n 包管的是**诊断**文案（code → 句子）与 CLI 文本，
  * 工作台界面文案还没进它的目录；且 `apps/studio` 的 package.json（脚手架钉住）
  * 只声明了 `@psb/ui-kit`，F8 禁止 import 未声明的内部包。常量集中在本文件，
  * 汇流后若并入 i18n 目录，只动这一处（不散落硬编码）。
+ *
+ * 语言选择（ADR-0024）：启动时按 URL 的 `?lang=`（`en` → en，其余 zh-CN）定一次，
+ * 写进模块级 `activeLang`；组件仍按 `messages.x.y` 取值，读到的就是当前语言。
+ * **改语言要整页重载**——首版不做运行时切换。缺键回退 zh-CN，并在 dev 构建下
+ * 打一行 console.warn，避免静默显示 `undefined`。
  */
 
 import type { ErrorKind } from '../data/types.js';
@@ -20,8 +25,9 @@ export function interpolate(
   });
 }
 
-export const messages = {
+export const zhCNMessages = {
   app: {
+    problemsBanner: '有 {count} 个内容文件读不懂，见右栏诊断；修好文件后刷新。',
     loading: '正在读取项目…',
     loadFailed: '读取项目失败',
     readonly: '项目正被另一个进程占用，界面切到只读。',
@@ -49,6 +55,12 @@ export const messages = {
     appVersionLabel: '应用版本',
     countsHeading: '内容计数',
     countsLabels: { pages: '页面', works: '作品', collections: '合集', assets: '素材' },
+  },
+  timeline: {
+    heading: '最近提交',
+    loading: '正在读取提交…',
+    empty: '还没有提交记录。',
+    loadFailed: '提交记录读取失败',
   },
   works: {
     total: '共 {count} 件',
@@ -141,13 +153,215 @@ export const messages = {
     buildSubmitting: '正在提交构建…',
     buildSubmitted: '构建已提交，完成后点「刷新」查看。',
     buildFailed: '构建提交失败。',
+    buildRunning: '正在构建预览（{phase} {done}/{total}）…',
+    buildReady: '构建完成，预览已自动刷新。',
+    buildFailedDetail: '构建失败（{kind}），修好后重试。',
+    phaseLabels: {
+      queued: '排队中',
+      precheck: '前置检查',
+      write: '写入产物',
+    },
     pendingTitle: '预览还没有就绪',
     pendingDescription: '预览是临时构建，与已发布产物分开存放；构建完成后这里会内嵌展示站点。',
   },
-} as const;
+};
 
-/** `errorKind`（skill-commands.md §3.4 九值）→ 界面上的一句话。 */
-export const errorKindLabels = {
+/** 两表的形状由 zh-CN 表推出；en 表用 `satisfies` 咬住，缺键/多键都是类型错。 */
+export type UiMessages = typeof zhCNMessages;
+
+export const enMessages = {
+  app: {
+    problemsBanner:
+      '{count} content file(s) could not be read; see diagnostics on the right, then reload.',
+    loading: 'Loading project…',
+    loadFailed: 'Failed to load the project',
+    readonly: 'Another process holds the project; the workbench is read-only.',
+    navLabel: 'Workbench navigation',
+  },
+  nav: {
+    project: 'Project',
+    works: 'Works',
+    import: 'Import',
+    pages: 'Pages',
+    settings: 'Settings',
+    preview: 'Preview',
+  },
+  aside: {
+    heading: 'Diagnostics',
+    runCheck: 'Run check',
+    checking: 'Checking…',
+    empty: 'No check results yet. Edit content, then run a check; results appear here.',
+  },
+  overview: {
+    localesLabel: 'Site locales',
+    sourceLocaleLabel: 'Source locale',
+    versionLabel: 'Project schema version',
+    presetLabel: 'Template preset',
+    appVersionLabel: 'App version',
+    countsHeading: 'Content counts',
+    countsLabels: { pages: 'pages', works: 'works', collections: 'collections', assets: 'assets' },
+  },
+  timeline: {
+    heading: 'Recent commits',
+    loading: 'Loading commits…',
+    empty: 'No commits yet.',
+    loadFailed: 'Failed to load commits',
+  },
+  works: {
+    total: '{count} work(s)',
+    emptyTitle: 'No works yet',
+    emptyDescription: 'Import photos first, then create single or series works from them.',
+    kindSingle: 'Single',
+    kindSeries: 'Series',
+    badges: {
+      idle: 'Unchanged',
+      dirty: 'Unsaved changes',
+      saved: 'Saved',
+      checked: 'Checked',
+      fresh: 'Up to date',
+      stale: 'Outdated',
+      failed: 'Check failed',
+    },
+  },
+  import: {
+    heading: 'Import photos',
+    directoryLabel: 'Photo folder',
+    directoryPlaceholder: 'Folder holding the photos, e.g. E:\\photos\\2026-spring',
+    scan: 'Scan folder',
+    scanning: 'Scanning…',
+    apply: 'Import selected',
+    applying: 'Importing…',
+    createWorksLabel: 'Create one single work per photo',
+    scanSummary: '{total} image file(s) in the folder, {count} importable.',
+    selectedCount: '{count} selected',
+    columns: {
+      select: 'Select',
+      fileName: 'File name',
+      size: 'Dimensions',
+      bytes: 'Size',
+      duplicate: 'Duplicate',
+    },
+    duplicateMark: 'Same as an existing asset',
+    emptyTitle: 'No importable photos',
+    emptyDescription:
+      'The folder has no jpg / jpeg / png / webp / avif photos, or they were all imported.',
+    done: 'Import finished: {added} added, {skipped} skipped.',
+    skippedHeading: 'Skipped files',
+    skipReasons: {
+      unsupported: 'Unsupported format',
+      missing: 'File not found',
+      duplicate: 'Duplicate asset',
+    },
+    scanFailed: 'Scan failed',
+    applyFailed: 'Import failed',
+  },
+  pages: {
+    columns: { title: 'Title', kind: 'Kind', order: 'Order', navigation: 'Nav', life: 'State' },
+    inNavigation: 'In navigation',
+    notInNavigation: 'Not in navigation',
+    active: 'Live',
+    withdrawn: 'Withdrawn',
+    kindLabels: {
+      home: 'Home',
+      about: 'About',
+      gallery: 'Gallery',
+      'detail-preset': 'Detail preset',
+      custom: 'Custom',
+    },
+    emptyTitle: 'No pages yet',
+    emptyDescription:
+      'Home, About and Gallery pages are created when the project is initialised; you can add more.',
+  },
+  settings: {
+    readOnlyBanner: 'Only the deploy base path is editable here; other fields open in later waves.',
+    readOnlyHeading: 'Site info (read-only)',
+    tableColumns: { field: 'Field', value: 'Value' },
+    rows: {
+      name: 'Name',
+      author: 'Author',
+      sourceLocale: 'Source locale',
+      locales: 'Site locales',
+      preset: 'Template preset',
+    },
+    basePathLabel: 'Deploy base path (basePath)',
+    basePathHint:
+      'Leave empty to deploy at the root; otherwise start with / and do not end with /.',
+    save: 'Save',
+    saving: 'Saving…',
+    saved: 'Saved.',
+    saveFailed: 'Save failed',
+  },
+  preview: {
+    build: 'Build preview',
+    refresh: 'Refresh',
+    statusReady: 'Preview is ready.',
+    statusMissing: 'No preview artefacts yet; click "Build preview" first.',
+    statusUnreachable: 'Preview service unreachable (server not running or port not proxied).',
+    statusUnknown: 'Probing preview status…',
+    buildSubmitting: 'Submitting the build…',
+    buildSubmitted: 'Build submitted; click "Refresh" when it finishes.',
+    buildFailed: 'Could not submit the build.',
+    buildRunning: 'Building preview ({phase} {done}/{total})…',
+    buildReady: 'Build finished; the preview was refreshed automatically.',
+    buildFailedDetail: 'Build failed ({kind}); fix it and retry.',
+    phaseLabels: {
+      queued: 'Queued',
+      precheck: 'Pre-check',
+      write: 'Writing artefacts',
+    },
+    pendingTitle: 'Preview is not ready yet',
+    pendingDescription:
+      'The preview is a temporary build stored apart from the published artefacts; the site is embedded here once built.',
+  },
+} as const satisfies UiMessages;
+
+/** 工作台界面的语言键（URL `?lang=` 只认这两个；缺省 zh-CN）。 */
+export type StudioLang = 'zh-CN' | 'en';
+
+const TABLES: Readonly<Record<StudioLang, UiMessages>> = {
+  'zh-CN': zhCNMessages,
+  en: enMessages,
+};
+
+let activeLang: StudioLang = 'zh-CN';
+
+/** 启动时定一次语言（`bootstrap.tsx` / 测试调用）；不要在渲染中调用。 */
+export function setUiLanguage(lang: StudioLang): void {
+  activeLang = lang;
+}
+
+/** 当前语言（作品编辑页按它取自己的双语表）。 */
+export function uiLanguage(): StudioLang {
+  return activeLang;
+}
+
+/** URL `search` → 语言键：只认 `?lang=en`，其余一律 zh-CN（不猜别的写法）。 */
+export function resolveUiLanguage(search: string): StudioLang {
+  return new URLSearchParams(search).get('lang') === 'en' ? 'en' : 'zh-CN';
+}
+
+/**
+ * 界面文案的取值入口：`messages.x.y` 读的是当前语言。
+ *
+ * 用 Proxy 而不是给每个组件加 `t` 参数：既有十个组件都按 `messages.x` 直接取值，
+ * 改签名会把本轮改动摊到每个文件；语言启动时定死、整页重载才变，读时转发不引入
+ * 渲染期可变状态。缺键回退 zh-CN（两表键集相等由单测咬住）。
+ */
+export const messages: UiMessages = new Proxy(zhCNMessages, {
+  get(_target, key: string | symbol): unknown {
+    const table = TABLES[activeLang] as Record<string | symbol, unknown>;
+    const value = table[key];
+    if (value !== undefined) {
+      return value;
+    }
+    if (import.meta.env.DEV === true) {
+      console.warn(`[studio:i18n] ${String(key)} 在 ${activeLang} 表里缺键，回退 zh-CN`);
+    }
+    return (zhCNMessages as Record<string | symbol, unknown>)[key];
+  },
+});
+
+const zhErrorKindLabels = {
   usage: '参数或用法错误',
   precondition: '前置条件不满足（未连接或令牌失效）',
   schema: '数据不符合项目结构',
@@ -157,18 +371,35 @@ export const errorKindLabels = {
   env: '本地环境不可用',
   internal: '程序内部错误',
   version: '版本不匹配',
-} as const;
+} as const satisfies Readonly<Record<ErrorKind, string>>;
 
-/** 工作台界面的语言键；首版只有源语言 zh-CN 在用，en 随 work-editor 一起备好。 */
-export type StudioLang = 'zh-CN' | 'en';
+const enErrorKindLabels = {
+  usage: 'Invalid request',
+  precondition: 'Precondition failed (not connected or token expired)',
+  schema: 'Data does not match the project schema',
+  diagnostics: 'Check did not pass',
+  readonly: 'Read-only, cannot write',
+  locked: 'Project is locked',
+  env: 'Local environment unavailable',
+  internal: 'Internal error',
+  version: 'Version mismatch',
+} as const satisfies Readonly<Record<ErrorKind, string>>;
+
+/** `errorKind`（skill-commands.md §3.4 九值）→ 界面上的一句话（按当前语言）。 */
+export const errorKindLabels: Readonly<Record<ErrorKind, string>> = new Proxy(zhErrorKindLabels, {
+  get(_target, key: string): string {
+    const table: Record<string, string> =
+      activeLang === 'en' ? enErrorKindLabels : zhErrorKindLabels;
+    return table[key] ?? zhErrorKindLabels[key as ErrorKind];
+  },
+});
 
 /**
  * 作品编辑页（Wave 2 `features/work-editor`）的双语文案。
  *
- * 为什么单独一张表而不是并进上面的 `messages`：既有文案全是 zh-CN 单语直取
- * （`messages.app.loading`），本功能是第一处要求 zh/en 两份的界面；等汇流后
- * 界面文案整体进 i18n 目录时，只搬这一张表。`errorKinds` 的 zh-CN 直接复用
- * `errorKindLabels`（同一件事只有一处权威）。
+ * 为什么单独一张表而不是并进上面的 `messages`：编辑页是唯一带显式 `lang` 属性的
+ * 页面（`WorkEditorPage` 的 props），表形状与界面壳不同；等界面文案整体进 i18n
+ * 目录时一起搬。`errorKinds` 的 zh-CN 直接复用上面的 zh 表。
  */
 export const workEditorMessages: Readonly<
   Record<
@@ -201,7 +432,7 @@ export const workEditorMessages: Readonly<
     saved: '已保存。',
     dirty: '有未保存的修改',
     fileMissing: '文件不存在：{path}',
-    errorKinds: { ...errorKindLabels },
+    errorKinds: zhErrorKindLabels,
   },
   en: {
     heading: 'Edit work',
@@ -215,16 +446,6 @@ export const workEditorMessages: Readonly<
     saved: 'Saved.',
     dirty: 'Unsaved changes',
     fileMissing: 'File not found: {path}',
-    errorKinds: {
-      usage: 'Invalid request',
-      precondition: 'Precondition failed (not connected or token expired)',
-      schema: 'Data does not match the project schema',
-      diagnostics: 'Check did not pass',
-      readonly: 'Read-only, cannot write',
-      locked: 'Project is locked',
-      env: 'Local environment unavailable',
-      internal: 'Internal error',
-      version: 'Version mismatch',
-    },
+    errorKinds: enErrorKindLabels,
   },
 };
