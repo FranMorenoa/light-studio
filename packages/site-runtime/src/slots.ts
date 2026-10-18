@@ -63,7 +63,14 @@ export function fillSlots(bundle: TemplateBundle, page: ComposedPage): Result<Sl
       return fail([slotUnknown(templateId, slot, 'layout-not-in-closed-set', page)]);
     }
     if (seen.has(slot)) {
-      return fail([slotUnknown(templateId, slot, 'layout-duplicate', page)]);
+      // 重复不是「未知」：同一个插槽在一个版式里出现两次，单独一个 code（D-076）。
+      return fail([
+        diagnostic({
+          code: 'template.slot_duplicate',
+          params: { templateId, slot, location: 'layout' },
+          target: { kind: 'artifact', id: page.path },
+        }),
+      ]);
     }
     seen.add(slot);
 

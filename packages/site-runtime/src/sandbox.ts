@@ -65,18 +65,34 @@ function isTimeoutError(error: unknown): boolean {
   );
 }
 
-function escapeDiagnostic(capability: string): ReturnType<typeof diagnostic> {
+function escapeDiagnostic(templateId: string, capability: string): ReturnType<typeof diagnostic> {
   return diagnostic({
     code: 'template.renderer_escape',
-    params: { templateId: '', capability },
+    params: { templateId, capability },
     target: { kind: 'artifact', id: RENDERER_TARGET },
   });
 }
 
-function timeoutDiagnostic(ms: number): ReturnType<typeof diagnostic> {
+/** 脚本能跑但结果不合契约的稳定原因：诊断文案按值分支（diagnostics.md §6）。 */
+export type RendererFailureReason =
+  'syntax' | 'render.missing' | 'render.return' | 'script.result' | 'data.not-serializable';
+
+/** 脚本能跑但结果不合契约：`renderer_invalid`。 */
+function invalidDiagnostic(
+  templateId: string,
+  reason: RendererFailureReason,
+): ReturnType<typeof diagnostic> {
+  return diagnostic({
+    code: 'template.renderer_invalid',
+    params: { templateId, reason },
+    target: { kind: 'artifact', id: RENDERER_TARGET },
+  });
+}
+
+function timeoutDiagnostic(templateId: string, ms: number): ReturnType<typeof diagnostic> {
   return diagnostic({
     code: 'template.renderer_timeout',
-    params: { templateId: '', ms, scope: 'renderer' },
+    params: { templateId, ms, scope: 'renderer' },
     target: { kind: 'artifact', id: RENDERER_TARGET },
   });
 }
@@ -87,6 +103,19 @@ function resolveTimeout(value: number | undefined): number {
     return DEFAULT_TIMEOUT_MS;
   }
   return Math.floor(value);
+}
+
+/**
+ * vm context 里抛出的 `SyntaxError` 来自另一个 realm，`instanceof SyntaxError` 不成立；
+ * 这里按 `name` 认，编译期的语法错误才能稳定落到 `reason: 'syntax'`。
+ */
+function isSyntaxErrorLike(error: unknown): boolean {
+  return (
+    error instanceof SyntaxError ||
+    (typeof error === 'object' &&
+      error !== null &&
+      (error as { name?: unknown }).name === 'SyntaxError')
+  );
 }
 
 /**
@@ -121,19 +150,20 @@ function buildSource(script: string, dataJson: string): string {
 export function runRendererScript(
   script: string,
   data: unknown,
-  opts: { timeoutMs?: number },
+  opts: { templateId: string; timeoutMs?: number },
 ): Promise<Result<string>> {
+  const { templateId } = opts;
   const forbidden = FORBIDDEN_CAPABILITIES.find((entry) => entry.pattern.test(script));
   if (forbidden !== undefined) {
-    return Promise.resolve(fail([escapeDiagnostic(forbidden.capability)]));
+    return Promise.resolve(fail([escapeDiagnostic(templateId, forbidden.capability)]));
   }
 
   let dataJson: string;
   try {
     dataJson = JSON.stringify(data) ?? 'null';
   } catch {
-    // 数据本身不可 JSON 化：无法深拷贝，按逃逸处理而不是把宿主对象塞进沙箱。
-    return Promise.resolve(fail([escapeDiagnostic('data')]));
+    // 数据本身不可 JSON 化：无法深拷贝，按脚本结果不合契约处理，而不是把宿主对象塞进沙箱。
+    return Promise.resolve(fail([invalidDiagnostic(templateId, 'data.not-serializable')]));
   }
 
   const timeoutMs = resolveTimeout(opts.timeoutMs);
@@ -145,17 +175,25 @@ export function runRendererScript(
       timeout: timeoutMs,
     });
     if (!isRendererOutcome(outcome)) {
-      return Promise.resolve(fail([escapeDiagnostic('render')]));
+      return Promise.resolve(fail([invalidDiagnostic(templateId, 'script.result')]));
     }
     if (outcome.status === 'ok') {
       return Promise.resolve(ok(outcome.output));
     }
-    return Promise.resolve(fail([escapeDiagnostic('render.return')]));
+    return Promise.resolve(
+      fail([
+        invalidDiagnostic(
+          templateId,
+          outcome.status === 'missing-render' ? 'render.missing' : 'render.return',
+        ),
+      ]),
+    );
   } catch (error) {
     if (isTimeoutError(error)) {
-      return Promise.resolve(fail([timeoutDiagnostic(timeoutMs)]));
+      return Promise.resolve(fail([timeoutDiagnostic(templateId, timeoutMs)]));
     }
-    const capability = error instanceof Error ? error.name : 'script';
-    return Promise.resolve(fail([escapeDiagnostic(capability)]));
+    return Promise.resolve(
+      fail([invalidDiagnostic(templateId, isSyntaxErrorLike(error) ? 'syntax' : 'script.result')]),
+    );
   }
 }

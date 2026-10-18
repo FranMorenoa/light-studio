@@ -46,6 +46,7 @@ export function sampleProject(overrides: Partial<Project> = {}): Project {
       preset: 'editorial',
       favicon: null,
       footer: { zh: '© 2026 林小满' },
+      basePath: '',
     },
     settings: { params: { enabled: true } },
     navigation: [{ pageId: ULID, label: { zh: '首页', en: 'Home' }, order: 0 }],

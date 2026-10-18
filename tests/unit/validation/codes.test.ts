@@ -58,12 +58,12 @@ function parseDocTable(): DocRow[] {
   return rows;
 }
 
-describe('46 条 code 目录', () => {
+describe('50 条 code 目录', () => {
   it('数量、唯一性与冻结契约的诊断表逐条一致', () => {
     const rows = parseDocTable();
-    expect(rows).toHaveLength(46);
-    expect(VALIDATION_CODES).toHaveLength(46);
-    expect(new Set(VALIDATION_CODES.map((spec) => spec.code)).size).toBe(46);
+    expect(rows).toHaveLength(50);
+    expect(VALIDATION_CODES).toHaveLength(50);
+    expect(new Set(VALIDATION_CODES.map((spec) => spec.code)).size).toBe(50);
     expect(VALIDATION_CODES.map((spec) => spec.code)).toEqual(rows.map((row) => row.code));
 
     for (const [index, row] of rows.entries()) {
@@ -83,12 +83,12 @@ describe('46 条 code 目录', () => {
     for (const spec of VALIDATION_CODES) {
       bySeverity[spec.severity] += 1;
     }
-    expect(bySeverity).toEqual({ error: 36, warning: 9, info: 1 });
+    expect(bySeverity).toEqual({ error: 40, warning: 9, info: 1 });
     expect(codesByStage('save')).toHaveLength(14);
-    expect(codesByStage('relation')).toHaveLength(11);
-    expect(codesByStage('source')).toHaveLength(16);
+    expect(codesByStage('relation')).toHaveLength(13);
+    expect(codesByStage('source')).toHaveLength(18);
     expect(codesByStage('publish')).toHaveLength(5);
-    expect(codesBySegment('template')).toHaveLength(15);
+    expect(codesBySegment('template')).toHaveLength(17);
     expect(codesBySegment('address')).toHaveLength(5);
   });
 

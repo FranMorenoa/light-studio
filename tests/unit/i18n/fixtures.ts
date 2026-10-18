@@ -1,7 +1,7 @@
 /**
- * 诊断 code 契约的测试期望值：逐字抄自 docs/specs/diagnostics.md §6 的 46 条 code 表。
+ * 诊断 code 契约的测试期望值：逐字抄自 docs/specs/diagnostics.md §6 的 50 条 code 表。
  *
- * 46 条 code 与每条 code 的 params 键名是契约（diagnostics.md §4.2）：不增、不减、不改写。
+ * 50 条 code 与每条 code 的 params 键名是契约（diagnostics.md §4.2）：不增、不减、不改写。
  * 这份表是测试侧的唯一期望来源，任何一边漂移都会让 tests/unit/i18n 变红。
  */
 export interface DiagnosticContract {
@@ -24,8 +24,10 @@ export const DIAGNOSTIC_CONTRACTS: readonly DiagnosticContract[] = [
   { code: 'work.series_single_member', params: ['workId', 'memberCount'] },
   { code: 'work.cover_not_in_members', params: ['workId', 'coverAssetId'] },
   { code: 'work.missing_asset', params: ['workId', 'assetId', 'field'] },
+  { code: 'work.missing', params: ['workId', 'field'] },
   { code: 'collection.delete_blocked_by_page', params: ['collectionId', 'count', 'ids'] },
   { code: 'collection.has_children', params: ['collectionId', 'count', 'ids'] },
+  { code: 'collection.cycle', params: ['collectionId', 'count', 'ids'] },
   { code: 'page.detail_preset_multiple', params: ['count', 'ids'] },
   { code: 'page.module_follow_missing', params: ['pageId', 'moduleIndex', 'collectionId'] },
   {
@@ -49,6 +51,7 @@ export const DIAGNOSTIC_CONTRACTS: readonly DiagnosticContract[] = [
   { code: 'template.duplicate_id', params: ['templateId', 'directoryName'] },
   { code: 'template.contract_mismatch', params: ['templateId', 'found', 'supported'] },
   { code: 'template.slot_unknown', params: ['templateId', 'slot', 'location'] },
+  { code: 'template.slot_duplicate', params: ['templateId', 'slot', 'location'] },
   {
     code: 'template.module_not_accepted',
     params: ['templateId', 'slot', 'moduleType', 'pageId'],
@@ -62,6 +65,7 @@ export const DIAGNOSTIC_CONTRACTS: readonly DiagnosticContract[] = [
   { code: 'template.breakpoint_unknown', params: ['templateId', 'path', 'breakpoint'] },
   { code: 'template.renderer_timeout', params: ['templateId', 'ms', 'scope'] },
   { code: 'template.renderer_escape', params: ['templateId', 'capability'] },
+  { code: 'template.renderer_invalid', params: ['templateId', 'reason'] },
 ];
 
 /** 界面文案键（messages/<locale>/ui.json）的期望键集。 */

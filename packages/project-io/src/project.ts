@@ -31,6 +31,8 @@ export interface ProjectSite {
   preset: string;
   favicon: string | null;
   footer: Localized<string>;
+  /** 部署子路径：空串或 `/sub`（`zBasePath`，ADR-0016 / D-068）；`project.json` 缺省按空串读。 */
+  basePath: string;
 }
 
 /** `project.json` 的 `settings` 块。 */
@@ -82,6 +84,22 @@ function requireLocalizedString(value: unknown, path: string, field: string): Lo
     out[locale] = text;
   }
   return out;
+}
+
+/**
+ * `site.basePath`：缺省按空串（老项目文件不写这个字段）；一旦写了就必须符合 `zBasePath`
+ * 的形状——空串，或以 `/` 开头、不以 `/` 结尾的路径段序列（ADR-0016 / D-068）。
+ */
+const BASE_PATH_PATTERN = /^(?:|\/[A-Za-z0-9._~-]+(?:\/[A-Za-z0-9._~-]+)*)$/;
+
+function parseBasePath(value: unknown, path: string): string {
+  if (value === undefined) {
+    return '';
+  }
+  if (typeof value !== 'string' || !BASE_PATH_PATTERN.test(value)) {
+    invalid(path, 'site.basePath must be "" or start with "/" and not end with "/"');
+  }
+  return value;
 }
 
 /**
@@ -172,6 +190,7 @@ export function parseProjectDocument(value: unknown, path: string): Project {
       favicon:
         site['favicon'] === null ? null : requireString(site['favicon'], path, 'site.favicon'),
       footer: requireLocalizedString(site['footer'], path, 'site.footer'),
+      basePath: parseBasePath(site['basePath'], path),
     },
     settings: { params: { enabled: params['enabled'] } },
     navigation: parsedNavigation,

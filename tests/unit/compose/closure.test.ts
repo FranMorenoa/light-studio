@@ -87,7 +87,7 @@ describe('collectClosure', () => {
     });
   });
 
-  it('作品缺失 → 失败，诊断 work.missing_asset', () => {
+  it('作品缺失 → 失败，诊断 work.missing', () => {
     const page = makePage(IDS.pageGallery, 'gallery', '展列', [
       fixedGallery(['01ARZ3NDEKTSV4RRFFQ69G5FC2']),
     ]);
@@ -96,7 +96,11 @@ describe('collectClosure', () => {
     if (result.ok) {
       return;
     }
-    expect(result.diagnostics.map((item) => item.code)).toContain('work.missing_asset');
+    expect(result.diagnostics.map((item) => item.code)).toContain('work.missing');
+    expect(result.diagnostics[0]?.params).toMatchObject({
+      workId: '01ARZ3NDEKTSV4RRFFQ69G5FC2',
+      field: 'gallery.fixed.workIds',
+    });
   });
 
   it('作品引用的素材缺失 → 失败，诊断 work.missing_asset', () => {
@@ -138,7 +142,7 @@ describe('collectClosure', () => {
     expect(result.diagnostics.map((item) => item.code)).toContain('media.missing_original');
   });
 
-  it('合集父子成环 → 失败，诊断 collection.has_children 带环上 id', () => {
+  it('合集父子成环 → 失败，诊断 collection.cycle 带环上 id', () => {
     const collections = [
       makeCollection(IDS.collectionRoot, IDS.collectionChild, [IDS.workSingle]),
       makeCollection(IDS.collectionChild, IDS.collectionRoot, [IDS.workSeries]),
@@ -151,7 +155,7 @@ describe('collectClosure', () => {
     if (result.ok) {
       return;
     }
-    const cycle = result.diagnostics.find((item) => item.code === 'collection.has_children');
+    const cycle = result.diagnostics.find((item) => item.code === 'collection.cycle');
     expect(cycle).toBeDefined();
     expect(cycle?.params['collectionId']).toBe(IDS.collectionRoot);
     expect(cycle?.params['ids']).toEqual([

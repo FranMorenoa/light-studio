@@ -16,6 +16,7 @@ import type {
   Page,
   SiteManifestSkeleton,
 } from '../../../packages/core-schema/src/index.js';
+import { pageArtifactPath } from '../../../packages/core-schema/src/index.js';
 import type { RenderContext } from '../../../packages/site-runtime/src/index.js';
 import type {
   TemplateBundle,
@@ -62,6 +63,7 @@ export function catalogEntry(overrides: Partial<ComposedCatalogEntry> = {}): Com
     title: '雪线',
     intro: '十张雪地',
     showCount: true,
+    count: 10,
     targetAddress: 'gallery',
     targetPath: 'gallery/index.html',
     image: composedImage(),
@@ -125,7 +127,7 @@ export function composedPage(overrides: Partial<ComposedPage> = {}): ComposedPag
   return {
     id: 'page-home',
     kind: 'page',
-    address: '',
+    address: 'index',
     path: 'index.html',
     title: '首页',
     locale: LOCALE,
@@ -136,7 +138,7 @@ export function composedPage(overrides: Partial<ComposedPage> = {}): ComposedPag
     work: null,
     modules: [module],
     moduleData,
-    hreflang: [{ locale: LOCALE, address: '' }],
+    hreflang: [{ locale: LOCALE, address: 'index' }],
     movedFrom: null,
     movedTo: null,
     inputs: [],
@@ -185,6 +187,12 @@ export function composedSite(
     preset: 'editorial-black',
     basePath: '',
     pages,
+    navigation: pages.map((page, order) => ({
+      pageId: page.id,
+      label: { [LOCALE]: page.title },
+      order,
+      path: pageArtifactPath(page.address),
+    })),
     assets: [],
     manifest: skeletonManifest({ pages: pages.map(toSkeletonPage) }),
     blocking: [],

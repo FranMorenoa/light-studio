@@ -151,7 +151,7 @@ describe('fillSlots / 版式与插槽的失败面', () => {
     });
   });
 
-  it('版式里同名插槽重复 → template.slot_unknown（location=layout-duplicate）', () => {
+  it('版式里同名插槽重复 → template.slot_duplicate（location=layout）', () => {
     const bundle = bundleWith({ home: ['page.body', 'page.body'] });
 
     const result = fillSlots(bundle, composedPage());
@@ -162,7 +162,7 @@ describe('fillSlots / 版式与插槽的失败面', () => {
     }
     expect(failureParams(result)[0]).toMatchObject({
       slot: 'page.body',
-      location: 'layout-duplicate',
+      location: 'layout',
     });
   });
 });

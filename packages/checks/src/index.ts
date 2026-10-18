@@ -124,12 +124,18 @@ export interface DiagnosticParamsMap {
     readonly assetId: string;
     readonly field: string;
   };
+  'work.missing': { readonly workId: string; readonly field: string };
   'collection.delete_blocked_by_page': {
     readonly collectionId: string;
     readonly count: number;
     readonly ids: string;
   };
   'collection.has_children': {
+    readonly collectionId: string;
+    readonly count: number;
+    readonly ids: string;
+  };
+  'collection.cycle': {
     readonly collectionId: string;
     readonly count: number;
     readonly ids: string;
@@ -207,6 +213,11 @@ export interface DiagnosticParamsMap {
     readonly slot: string;
     readonly location: string;
   };
+  'template.slot_duplicate': {
+    readonly templateId: string;
+    readonly slot: string;
+    readonly location: string;
+  };
   'template.module_not_accepted': {
     readonly templateId: string;
     readonly slot: string;
@@ -243,6 +254,7 @@ export interface DiagnosticParamsMap {
     readonly scope: string;
   };
   'template.renderer_escape': { readonly templateId: string; readonly capability: string };
+  'template.renderer_invalid': { readonly templateId: string; readonly reason: string };
 }
 
 /**

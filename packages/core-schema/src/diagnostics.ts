@@ -129,6 +129,13 @@ const CODE_TABLE = [
     params: ['workId', 'assetId', 'field'],
     targets: ['work'],
   },
+  {
+    code: 'work.missing',
+    severity: 'error',
+    category: 'relation',
+    params: ['workId', 'field'],
+    targets: ['work'],
+  },
   // §6.4 作品集
   {
     code: 'collection.delete_blocked_by_page',
@@ -139,6 +146,13 @@ const CODE_TABLE = [
   },
   {
     code: 'collection.has_children',
+    severity: 'error',
+    category: 'relation',
+    params: ['collectionId', 'count', 'ids'],
+    targets: ['collection'],
+  },
+  {
+    code: 'collection.cycle',
     severity: 'error',
     category: 'relation',
     params: ['collectionId', 'count', 'ids'],
@@ -291,6 +305,13 @@ const CODE_TABLE = [
     targets: ['artifact'],
   },
   {
+    code: 'template.slot_duplicate',
+    severity: 'error',
+    category: 'source',
+    params: ['templateId', 'slot', 'location'],
+    targets: ['artifact'],
+  },
+  {
     code: 'template.module_not_accepted',
     severity: 'error',
     category: 'source',
@@ -302,7 +323,7 @@ const CODE_TABLE = [
     severity: 'error',
     category: 'source',
     params: ['templateId', 'pageKind'],
-    targets: ['artifact'],
+    targets: ['artifact', 'page'],
   },
   {
     code: 'template.token_unknown',
@@ -360,6 +381,13 @@ const CODE_TABLE = [
     params: ['templateId', 'capability'],
     targets: ['artifact'],
   },
+  {
+    code: 'template.renderer_invalid',
+    severity: 'error',
+    category: 'source',
+    params: ['templateId', 'reason'],
+    targets: ['artifact'],
+  },
 ] as const satisfies readonly CodeEntry[];
 export type DiagnosticCode = (typeof CODE_TABLE)[number]['code'];
 
@@ -371,12 +399,12 @@ export interface DiagnosticCodeSpec {
   readonly targets: readonly DiagnosticTargetKind[];
 }
 
-/** 46 条 code 的只读清单，供 checks / validation / tests 查表。 */
+/** 50 条 code 的只读清单，供 checks / validation / tests 查表。 */
 export const DIAGNOSTIC_CODES: readonly DiagnosticCodeSpec[] = CODE_TABLE;
 
 /**
  * 跨包统一的诊断形状（docs/architecture/packages.md §5.1、docs/ARCHITECTURE.md §11.5）。
- * `code` 收窄到 46 条业务 code；schema 级诊断另有 SchemaDiagnostic（diagnostics.md §7）。
+ * `code` 收窄到 50 条业务 code；schema 级诊断另有 SchemaDiagnostic（diagnostics.md §7）。
  */
 export interface Diagnostic {
   readonly code: DiagnosticCode;

@@ -44,6 +44,7 @@ export type {
   ComposedCatalogEntry,
   ComposedImage,
   ComposedModuleData,
+  ComposedNavEntry,
   ComposedPage,
   ComposedSite,
   ComposedWork,
@@ -64,6 +65,8 @@ export type {
 export { graphemeCount, zDisplayText, zLocalized } from './primitives.js';
 // 函数：zod 错误 → 结构诊断（docs/specs/diagnostics.md §7、docs/ARCHITECTURE.md §6）
 export { toSchemaDiagnostics } from './schema-diagnostics.js';
+// 函数：地址 → 页面产物路径（docs/specs/build-output.md §2、ADR-0017 / D-079）
+export { pageArtifactPath } from './artifacts.js';
 // 函数：地址格式判定，不含占用/唯一性（docs/architecture/packages.md §5.1、docs/adr/0010 §2）
 export { checkAddressFormat } from './address-reserved.js';
 

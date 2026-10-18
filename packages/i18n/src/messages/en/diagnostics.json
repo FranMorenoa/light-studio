@@ -13,8 +13,10 @@
   "work.series_single_member": "Series work {workId} has only {memberCount} member(s); add at least one more work or convert it to a single-asset work.",
   "work.cover_not_in_members": "The cover asset {coverAssetId} of work {workId} is not in its members; pick a member asset as the cover.",
   "work.missing_asset": "Field {field} of work {workId} points to asset {assetId}, which does not exist; pick another asset or remove the reference.",
+  "work.missing": "Work {workId} referenced by a page or collection does not exist (reference: {field}); restore the work or pick another one.",
   "collection.delete_blocked_by_page": "Collection {collectionId} is still referenced by {count} page module(s) ({ids}); update those modules' source before deleting it.",
   "collection.has_children": "Collection {collectionId} still has {count} child collection(s) ({ids}); move or reassign them first.",
+  "collection.cycle": "The parent chain of collection {collectionId} contains a cycle ({count} collection(s): {ids}); break one of those parent links.",
   "page.detail_preset_multiple": "The site has {count} detail preset pages ({ids}) but only one is allowed; delete the extra preset pages.",
   "page.module_follow_missing": "Module #{moduleIndex} of page {pageId} references collection {collectionId}, which does not exist; pick another collection or remove the module.",
   "page.catalog_target_missing": "Catalog entry #{entryIndex} \"{entryTitle}\" in module #{moduleIndex} of page {pageId} links to a missing target; fix or remove the entry.",
@@ -35,6 +37,7 @@
   "template.duplicate_id": "Template {templateId} does not match the directory name {directoryName}, or two templates share the same id; align the template id with the directory name.",
   "template.contract_mismatch": "Template {templateId} targets contract version {found} but this app supports {supported}; use a template built for the supported version.",
   "template.slot_unknown": "Template {templateId} uses unknown slot \"{slot}\" (location: {location}); use a declared slot instead.",
+  "template.slot_duplicate": "Slot \"{slot}\" appears more than once in a layout of template {templateId} (location: {location}); each slot may appear only once.",
   "template.module_not_accepted": "Module type {moduleType} of page {pageId} is not accepted by slot \"{slot}\" in template {templateId}; change the module or switch templates.",
   "template.missing_layout": "Template {templateId} is missing a layout for page kind {pageKind}; add that layout.",
   "template.token_unknown": "Template {templateId} references design token \"{token}\", which does not exist; use a published token instead.",
@@ -44,5 +47,6 @@
   "template.color_literal": "Template {templateId} uses color literal \"{literal}\" at \"{path}\" line {line}; use a design token instead.",
   "template.breakpoint_unknown": "Template {templateId} uses unknown breakpoint \"{breakpoint}\" in \"{path}\"; use one of 480 / 767 / 1120 / 1600.",
   "template.renderer_timeout": "renderer.mjs of template {templateId} timed out after {ms} ms in scope {scope}; check the render script for slow work.",
-  "template.renderer_escape": "renderer.mjs of template {templateId} tried to use the unauthorized capability \"{capability}\"; remove that call."
+  "template.renderer_escape": "renderer.mjs of template {templateId} tried to use the unauthorized capability \"{capability}\"; remove that call.",
+  "template.renderer_invalid": "renderer.mjs of template {templateId} could not run ({reason}); check the script syntax and what render() returns."
 }

@@ -227,24 +227,9 @@ importers:
       '@psb/core-schema':
         specifier: workspace:*
         version: link:../core-schema
-      '@psb/git-service':
-        specifier: workspace:*
-        version: link:../git-service
-      '@psb/i18n':
-        specifier: workspace:*
-        version: link:../i18n
-      '@psb/media':
-        specifier: workspace:*
-        version: link:../media
       '@psb/project-io':
         specifier: workspace:*
         version: link:../project-io
-      '@psb/templates':
-        specifier: workspace:*
-        version: link:../templates
-      '@psb/ui-tokens':
-        specifier: workspace:*
-        version: link:../ui-tokens
 
   packages/core-schema:
     dependencies:

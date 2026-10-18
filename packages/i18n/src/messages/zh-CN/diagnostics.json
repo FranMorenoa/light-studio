@@ -13,8 +13,10 @@
   "work.series_single_member": "系列作品 {workId} 只有 {memberCount} 个成员，请再加入至少一个作品，或改为单图作品。",
   "work.cover_not_in_members": "作品 {workId} 的封面素材 {coverAssetId} 不在成员列表中，请改选成员内的素材作为封面。",
   "work.missing_asset": "作品 {workId} 的字段 {field} 指向不存在的素材 {assetId}，请重新选择素材或删除该引用。",
+  "work.missing": "页面或合集引用的作品 {workId} 不存在（引用位置：{field}），请恢复该作品或改选其他作品。",
   "collection.delete_blocked_by_page": "合集 {collectionId} 仍被 {count} 个页面模块引用（{ids}），请先调整这些模块的数据来源再删除。",
   "collection.has_children": "合集 {collectionId} 下仍有 {count} 个子合集（{ids}），请先移出或重新分配这些子合集。",
+  "collection.cycle": "合集 {collectionId} 的父子关系中出现循环（共 {count} 个：{ids}），请断开其中一条父子引用。",
   "page.detail_preset_multiple": "站点共有 {count} 个详情预设页（{ids}），只允许存在一个，请删除多余的预设页。",
   "page.module_follow_missing": "页面 {pageId} 的第 {moduleIndex} 个模块引用了不存在的合集 {collectionId}，请重新选择合集或删除该模块。",
   "page.catalog_target_missing": "页面 {pageId} 第 {moduleIndex} 个模块中，第 {entryIndex} 个目录项「{entryTitle}」的跳转目标不存在，请修正或移除该目录项。",
@@ -35,6 +37,7 @@
   "template.duplicate_id": "模板 {templateId} 与目录名 {directoryName} 不一致，或同一 id 出现两个模板，请统一模板 id 与目录命名。",
   "template.contract_mismatch": "模板 {templateId} 的契约版本为 {found}，当前程序支持 {supported}，请改用版本匹配的模板。",
   "template.slot_unknown": "模板 {templateId} 的插槽「{slot}」不在允许列表内（位置：{location}），请改用已声明的插槽。",
+  "template.slot_duplicate": "模板 {templateId} 的版式中插槽「{slot}」重复出现（位置：{location}），请让每个插槽只出现一次。",
   "template.module_not_accepted": "页面 {pageId} 的模块类型 {moduleType} 不被模板 {templateId} 的插槽「{slot}」接受，请更换模块或切换模板。",
   "template.missing_layout": "模板 {templateId} 缺少页面类型 {pageKind} 的版式，请补齐该类型的 layout。",
   "template.token_unknown": "模板 {templateId} 引用了不存在的设计令牌「{token}」，请改用已公开的令牌。",
@@ -44,5 +47,6 @@
   "template.color_literal": "模板 {templateId} 在「{path}」第 {line} 行使用了颜色字面量「{literal}」，请改用设计令牌。",
   "template.breakpoint_unknown": "模板 {templateId} 的「{path}」使用了未公开的断点「{breakpoint}」，请改用 480 / 767 / 1120 / 1600 之一。",
   "template.renderer_timeout": "模板 {templateId} 的 renderer.mjs 在 {scope} 范围内执行超时（{ms} 毫秒），请检查渲染脚本中的耗时操作。",
-  "template.renderer_escape": "模板 {templateId} 的 renderer.mjs 尝试访问未授权能力「{capability}」，请移除该调用。"
+  "template.renderer_escape": "模板 {templateId} 的 renderer.mjs 尝试访问未授权能力「{capability}」，请移除该调用。",
+  "template.renderer_invalid": "模板 {templateId} 的 renderer.mjs 无法正常执行（{reason}），请检查脚本语法与 render 函数的返回值。"
 }

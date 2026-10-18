@@ -310,7 +310,7 @@ export interface ComposeInputOptions extends Partial<ComposeFixture> {
   readonly prevManifest?: ComposeInput['prevManifest'];
 }
 
-/** 组一份完整输入；`template` 故意给空对象——`composeSite` 当前不读模板束（手记 A-01）。 */
+/** 组一份完整输入；模板束不进 `ComposeInput`——模板兼容性由编排层校验（ADR-0017 / D-074）。 */
 export function makeComposeInput(options: ComposeInputOptions = {}): ComposeInput {
   const fixture = defaultFixture();
   const project = options.project ?? fixture.project;
@@ -327,7 +327,6 @@ export function makeComposeInput(options: ComposeInputOptions = {}): ComposeInpu
     locale: options.locale ?? 'zh',
     buildId: IDS.buildId,
     toolVersion: 'tool',
-    template: {},
     renderContractVersion: 1,
     sourceFiles: makeSourceFiles(pages, works, assets),
     assetFiles: {

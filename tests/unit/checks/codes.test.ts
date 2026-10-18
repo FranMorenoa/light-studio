@@ -169,9 +169,9 @@ const looseEmit = emit as unknown as (
 ) => Diagnostic;
 
 describe('diagnostics.md §6 code 表对齐', () => {
-  it('文档恰好 46 条，checks 的镜像与逐行一致', () => {
-    expect(DOC_ENTRIES).toHaveLength(46);
-    expect(DIAGNOSTIC_CODES).toHaveLength(46);
+  it('文档恰好 50 条，checks 的镜像与逐行一致', () => {
+    expect(DOC_ENTRIES).toHaveLength(50);
+    expect(DIAGNOSTIC_CODES).toHaveLength(50);
     expect(DOC_ENTRIES.map((entry) => entry.code)).toEqual(
       DIAGNOSTIC_CODES.map((spec) => spec.code),
     );
@@ -265,7 +265,7 @@ describe('diagnostics.md §6 code 表对齐', () => {
 });
 
 describe('checks.md 与 code 表反向对齐', () => {
-  it('规则引用的 code 都在 46 条表内', () => {
+  it('规则引用的 code 都在 50 条表内', () => {
     const segments = new Set([
       'address',
       'media',

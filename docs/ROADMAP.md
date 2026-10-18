@@ -27,20 +27,20 @@ sources:
 
 ## 2. 现在在哪（2026-10-18）
 
-**阶段：阶段 0（仓骨架）已完成；阶段 1（内核最小闭环）第一批已合入 `main`（2026-10-18 快速前进合并，六个 `merge:` 提交全部保留），第二批的 P1「收口」与 P2「`templates` 契约级实现」也已合入（同日，Round 17 / Round 19）；P3 开工前的「渲染链契约收口」同日在 `main` 上完成（Round 20，ADR-0016，D-067～D-073）。「第一批」= `core-schema` / `i18n` / `ui-tokens` / `media` / `project-io` / `git-service` / `checks` / `validation` 八个包有实现与测试；P2 之后 `templates` 也有实现，`compose` / `site-runtime` / `skill-cli` 仍是空壳。过程记录见 `docs/records/2026-10-18-stage-0.md` 与 `docs/records/2026-10-18-worktree-integration.md`；并行做法与「一轮结束写手记」的硬规则见 `docs/dev/parallel-worktrees.md` 与 `AGENTS.md` §8。**
+**阶段：阶段 0（仓骨架）已完成；阶段 1（内核最小闭环）进行中——第一批八个包与第二批 P1 / P2 / P3 均已合入 `main`（2026-10-18，Round 16 / 17 / 19 / 21）。P3 之后 `compose` 与 `site-runtime` 有实现，只剩 `skill-cli`（L8）是空壳，P4 是阶段 1 的最后一段。「第一批」= `core-schema` / `i18n` / `ui-tokens` / `media` / `project-io` / `git-service` / `checks` / `validation` 八个包有实现与测试；过程记录见 `docs/records/2026-10-18-stage-0.md` 与 `docs/records/2026-10-18-worktree-integration.md`；并行做法与「一轮结束写手记」的硬规则见 `docs/dev/parallel-worktrees.md` 与 `AGENTS.md` §8。**
 
 | 维度 | 状态 |
 | --- | --- |
-| 决策 | D-001～D-073 已拍板；P-01～P-11 全部收口；ADR-0001～ADR-0016 已记录（0009 收口六工作树的 14 条裁定，0010 定下保留字的落点与「不可覆盖」，0011 定下开发期只走 `@psb/source` 解析，0012 把冻结正文与已拍决定对齐，0013 补 postcss 白名单，0014 冻结 G-12 性能预算，0015 收口 templates 的三处契约缺口：内置预设根、zod 依赖、warning 通道，0016 收口渲染链的七处缺口：五类指纹、`basePath` 字段化、撤下/旧地址来源、十一个共享形状归 `core-schema`、`compose`/`site-runtime` 的依赖边、`site-runtime` 的 React 例外、两阶段构建与 `finalizeManifest`） |
+| 决策 | D-001～D-083 已拍板；P-01～P-11 全部收口；ADR-0001～ADR-0017 已记录（0009 收口六工作树的 14 条裁定，0010 定下保留字的落点与「不可覆盖」，0011 定下开发期只走 `@psb/source` 解析，0012 把冻结正文与已拍决定对齐，0013 补 postcss 白名单，0014 冻结 G-12 性能预算，0015 收口 templates 的三处契约缺口：内置预设根、zod 依赖、warning 通道，0016 收口渲染链的七处缺口：五类指纹、`basePath` 字段化、撤下/旧地址来源、十一个共享形状归 `core-schema`、`compose`/`site-runtime` 的依赖边、`site-runtime` 的 React 例外、两阶段构建与 `finalizeManifest`，0017 裁定 P3 手记的 24 条：`compose` 不接模板束、`SlotAssignment` 归 `site-runtime`、补四个诊断 code、沙箱定 `node:vm`、目录计数、`usedBy` 口径、导航投影、`toolVersion` 注入、文案条数由契约表推导、四处正文订正） |
 | 硬约束 | C-01～C-14 |
 | 准备物 | G-01～G-12 → **十二项全部就绪**（11 项 `status: frozen` 的契约：G-01～G-09 与 G-10、G-12；外加 G-11 治理文件已定稿、属 `living`；24 条待确认全部裁决，2026-10-18）；G-10 的落地配置文件已在阶段 0 生成并验证，G-12 已由 `ADR-0014` 冻结（Round 18），测量脚本排到 P3 之后 |
-| 待拍板 | **两块，都不是「要不要做」而是「等契约修订」**（详见 §4.3.2）：① `CheckInput` 的三个扩展字段转正（D-056）；② `NavigationItem.slug` 可选覆盖（D-057）。跨包类型副本回填（D-052）与地址保留字两问（D-054 → D-059）已分别由 P1 与 `ADR-0010` 收口；冻结正文与已拍决定的八处不一致由 `ADR-0012`（D-061）一次对齐；此前 §4.3.1 的两项由 `ADR-0009` 裁定（D-055 / D-051） |
-| 未开始 | `.github/CODEOWNERS` 与 `.github/ISSUE_TEMPLATE/config.yml` 里的 `@OWNER` / `OWNER/REPO` 仍是占位，要等真实 GitHub 账号与仓库地址才换（站长已定「继续搁置」）；阶段 1 的 `compose` / `site-runtime` / `skill-cli` 三个包 |
+| 待拍板 | **三块，都不是「要不要做」而是「等契约修订」**（详见 §4.3.2）：① `CheckInput` 的三个扩展字段转正（D-056）；② `NavigationItem.slug` 可选覆盖（D-057）；③ `renderer.mjs` 的 `render(data)` 数据契约（`ADR-0017` §4 的 A-10，P4 的 `build` 编排定稿前必须单独开 ADR）。跨包类型副本回填（D-052）与地址保留字两问（D-054 → D-059）已分别由 P1 与 `ADR-0010` 收口；冻结正文与已拍决定的八处不一致由 `ADR-0012`（D-061）一次对齐；此前 §4.3.1 的两项由 `ADR-0009` 裁定（D-055 / D-051） |
+| 未开始 | `.github/CODEOWNERS` 与 `.github/ISSUE_TEMPLATE/config.yml` 里的 `@OWNER` / `OWNER/REPO` 仍是占位，要等真实 GitHub 账号与仓库地址才换（站长已定「继续搁置」）；阶段 1 只剩 `skill-cli` 一个空壳（`compose` / `site-runtime` 已在 P3 落地），另有 `typical` / `broken` 两套夹具与 G-12 测量脚本排在 P4 之前 |
 | 入口 | 根 `AGENTS.md`（80 行，唯一权威）+ `CLAUDE.md` / `.cursor/rules/entry.mdc` / `.github/copilot-instructions.md` 三个转发式薄适配 → **已建**（2026-10-18）；外部权威资料（PRD / MODULES / TRACEABILITY / 原型）路径已写进 `AGENTS.md` §5 并逐条验证存在 |
 | 治理 | `CONTRIBUTING.md` / `GOVERNANCE.md` / `CODE_OF_CONDUCT.md` / `SECURITY.md` / `LICENSE`（AGPL-3.0）/ `CODEOWNERS` / PR + ISSUE 模板 / `docs/contributing/` 三篇 / `docs/dev/release.md` → **已建**（2026-10-18，Round 13） |
 | 原型 | `E:\project\code\lnsylight-planning\prototypes\photography-site-builder`（v06 已冻结，是视觉与交互参考，不是产品代码） |
 | 第一批落地（Round 16） | 六个工作树并行做出八个包的实现与测试（`core-schema` / `i18n` / `ui-tokens` / `media` / `project-io` / `git-service` / `checks` / `validation`），29 条越界与待拍板收口成 `ADR-0009` 的 14 条裁定（D-045～D-058），另同步五处冻结正文；同日以快速前进合入 `main`、六树目录删除，并行流程落成 `docs/dev/parallel-worktrees.md`，`AGENTS.md` 增 §8 手记硬规则 |
-| 最近落地 | **Round 20（阶段 1 第二批 P3 前置「渲染链契约收口」）**：三份只读调研列出 12 项契约矛盾（`Scope` 四值 vs 五值、`basePath` 只有引用没有字段、`ComposedSite` / `RenderedPage` 等十一个共享形状全仓无定义、`moved-alias` / `withdrawn` 的 address 来源未定等），据此新建 `ADR-0016`（D-067～D-073），把 `build-output.md` / `data-model.md` / `template-contract.md` / `packages.md` / `toolchain.md` / `.dependency-cruiser.js` 一次对齐；P3 工作树 `feat/d-render-chain` 已建好并跑通基线 `pnpm check`（45 文件 579 测试）。此前 **Round 19（阶段 1 第二批 P2「`templates` 契约级实现」）**：单工作树把 `packages/templates` 从空壳做到契约级（`TemplateManifestSchema` + 10 插槽封闭集、§11 十四条顺序校验、`scanStyles`、`checkSwapCompatibility`、`resolveTemplate`、`collectPresetFiles`）并落两套真实预设数据（`editorial-black` / `full-frame`），8 个测试文件 97 条用例；合并后 `pnpm check` 45 个测试文件 579 个测试全绿，同轮 `ADR-0015`（D-064～D-066）裁定内置预设根、`templates` 直接依赖 zod、warning 级发现不走 `Result`。此前 **Round 18（G-12 性能预算冻结）**：`docs/specs/performance.md` 落成并 `status: frozen`（导入 50 张 ≤90s、单图派生 ≤2s、内存峰值 ≤1GB、预览首屏 ≤1.5s，附基准机与测量口径），`ADR-0014`（D-063）；同轮把 `docs/specs/README.md` 的 G-12 行转冻结，并补齐 §6 决策表里从 ADR-0007 起断掉的八行。更早 **Round 17（阶段 1 第二批 P1「收口」）**：单工作树把 46 条诊断 code 表、横切形状（`Diagnostic` / `DiagnosticTarget` / `LockInfo` / `Conclusion`）与地址保留字收进 `core-schema`，删掉 `CheckInput.reservedAddresses` 覆盖口子，接上 `@psb/source` 开发期解析（五处接线），真实 Git 用例迁到 `tests/fixtures/git-service/`；合并后 `pnpm check` 37 个测试文件 482 个测试全绿，另出 `ADR-0010`～`ADR-0013` 与 D-059～D-062 |
+| 最近落地 | **Round 21（阶段 1 第二批 P3「渲染链」）**：单工作树 `feat/d-render-chain`（9 提交）把 L6 `compose` 与 L7 `site-runtime` 从空壳做到可跑通整条构建——共享形状与三个 schema、引用闭包、五类指纹、manifest 骨架与 `finalizeManifest` 回填、插槽填充、路径与 `srcset`、React 渲染入口、`node:vm` 沙箱、`minimal` 夹具与集成用例；`pnpm check` 57 文件 690 用例 24.5s 全绿。树交回手记 A-01～A-24 二十四个待裁点，汇流时新建 `ADR-0017`（D-074～D-083）逐条裁定并 ff 并入 `main`。此前 **Round 20（阶段 1 第二批 P3 前置「渲染链契约收口」）**：三份只读调研列出 12 项契约矛盾（`Scope` 四值 vs 五值、`basePath` 只有引用没有字段、`ComposedSite` / `RenderedPage` 等十一个共享形状全仓无定义、`moved-alias` / `withdrawn` 的 address 来源未定等），据此新建 `ADR-0016`（D-067～D-073），把 `build-output.md` / `data-model.md` / `template-contract.md` / `packages.md` / `toolchain.md` / `.dependency-cruiser.js` 一次对齐。此前 **Round 19（阶段 1 第二批 P2「`templates` 契约级实现」）**：单工作树把 `packages/templates` 从空壳做到契约级（`TemplateManifestSchema` + 10 插槽封闭集、§11 十四条顺序校验、`scanStyles`、`checkSwapCompatibility`、`resolveTemplate`、`collectPresetFiles`）并落两套真实预设数据（`editorial-black` / `full-frame`），8 个测试文件 97 条用例；合并后 `pnpm check` 45 个测试文件 579 个测试全绿，同轮 `ADR-0015`（D-064～D-066）裁定内置预设根、`templates` 直接依赖 zod、warning 级发现不走 `Result`。此前 **Round 18（G-12 性能预算冻结）**：`docs/specs/performance.md` 落成并 `status: frozen`（导入 50 张 ≤90s、单图派生 ≤2s、内存峰值 ≤1GB、预览首屏 ≤1.5s，附基准机与测量口径），`ADR-0014`（D-063）；同轮把 `docs/specs/README.md` 的 G-12 行转冻结，并补齐 §6 决策表里从 ADR-0007 起断掉的八行。更早 **Round 17（阶段 1 第二批 P1「收口」）**：单工作树把 46 条诊断 code 表、横切形状（`Diagnostic` / `DiagnosticTarget` / `LockInfo` / `Conclusion`）与地址保留字收进 `core-schema`，删掉 `CheckInput.reservedAddresses` 覆盖口子，接上 `@psb/source` 开发期解析（五处接线），真实 Git 用例迁到 `tests/fixtures/git-service/`；合并后 `pnpm check` 37 个测试文件 482 个测试全绿，另出 `ADR-0010`～`ADR-0013` 与 D-059～D-062 |
 
 ## 3. 已经有什么（文档地图）
 
@@ -51,13 +51,13 @@ sources:
 | `docs/specs/data-model.md` | 340+ | 实体、字段、12 条不变量 | 改数据结构前**必读** |
 | `docs/specs/project-layout.md` | 240+ | 用户项目目录长什么样、怎么迁移、路径安全 | 涉及文件落盘前**必读** |
 | `docs/specs/build-output.md` | 360+ | 产物结构、清单字段、指纹算法、过期判断 | 涉及构建/发布/撤回前**必读** |
-| `docs/specs/diagnostics.md` | 371 | 46 个诊断 code、severity 语义、参数形状 | 加规则前**必读** |
+| `docs/specs/diagnostics.md` | 371 | 50 个诊断 code、severity 语义、参数形状 | 加规则前**必读** |
 | `docs/specs/checks.md` | 267 | 12 条规则分四级、只读子集、过期判断 | 改检查行为前**必读** |
 | `docs/specs/template-contract.md` | 348 | 模板能做什么、不能做什么、换版式怎么不丢内容、脚本沙箱 | 做模板/预览前**必读** |
 | `docs/specs/skill-commands.md` | 430+ | 命令叫什么、参数、退出码、`.lock` 语义、幂等断言 | 写 CLI / Skill 前**必读** |
 | `docs/architecture/packages.md` | 480+ | 13 个包各拥有什么、导出什么、依赖谁、允许/禁止边 | 动包边界前**必读** |
 | `docs/dev/testing.md` | 350+ | 三层分工、三样本项目、10 条 e2e、过期与事务怎么测 | 写测试前**必读** |
-| `docs/adr/` | 6 份 | 冻结文件的每一次改动：原结论、新结论、为什么变 | 改冻结文件前必查 |
+| `docs/adr/` | 17 份 | 冻结文件的每一次改动：原结论、新结论、为什么变 | 改冻结文件前必查 |
 
 **外部权威资料**（只读，在规划仓）：PRD v0.32、`MODULES.md`（M01–M09 规则编号）、`TRACEABILITY.md`、`HISTORY-AND-OPEN-QUESTIONS.md`，路径 `E:\project\code\lnsylight-planning\docs\product\photography-site-builder\`。
 
@@ -120,24 +120,24 @@ sources:
 
 #### 4.3.2 下一批（阶段 1 第二批）建议批次
 
-四个批次按依赖排序。**P1 与 P2 已于 2026-10-18 完成并合入 `main`（Round 17 / Round 19）**。剩下的 P3 / P4 是一条**严格依赖链**，不能拆成并行的树：`compose`（L6，`packages.md` §5.8 的依赖列了 `templates`：要用 `TemplateBundle` / `loadTemplate`）→ `site-runtime`（L7，§5.9 的依赖列了 `compose`：入参是 `ComposedSite` / `ComposedPage`）→ `skill-cli`（L8，调前两者的产物）。**每棵树的产物就是下一棵的输入类型，硬拆只会让下游树红着等上游**：
+四个批次按依赖排序。**P1、P2、P3 已于 2026-10-18 完成并合入 `main`（Round 17 / 19 / 21）**。只剩 P4 一段：`skill-cli`（L8）是阶段 1 的最后一环，它的 `build` 编排同时消费 `compose` 的 `ComposedSite` 与 `site-runtime` 的 `RenderedPage`——这两样现在都齐了，P4 是**单树**，没有可并的第二棵树（理由见下面的并行度）。
 
 | 批次 | 内容 | 依赖 | 完成判据 |
 | --- | --- | --- | --- |
 | **P1 收口**（已完成 2026-10-18，Round 17） | 六处跨包类型副本回填 `core-schema` 并删除（D-052）；补齐 `core-schema` 冻结公开面缺的 `RESERVED_ADDRESSES` / `checkAddressFormat` / `Conclusion`，把 `DIAGNOSTIC_CODES` 收进 `core-schema`；保留字落点收进 `core-schema/src/address-reserved.ts` 并删掉 `CheckInput.reservedAddresses` 覆盖口子（D-059）；按 D-060 接源码解析（13 包 `exports["."]` 加 `@psb/source`、根 `tsconfig.json` 加 `customConditions`、`vitest` 加同名 conditions、`eslint` 指 `tsconfig.lint.json`、门禁 `conditionNames` 排第一）；`git-service` 真实用例迁夹具层（D-055） | 无 | 已全部满足：`interface Diagnostic/DiagnosticTarget/LockInfo` 只剩 `core-schema`；保留字覆盖口 0 命中；跨包引用 10 处；`pnpm check` 全绿（37 文件 482 测试）且单元层最慢 1.5s |
 | **P2 模板**（已完成 2026-10-18，Round 19） | `templates`（L3）最小闭环：`TemplateManifestSchema` + 10 个插槽的封闭集、`loadTemplate` 的 14 条顺序校验、预设解析、`checkSwapCompatibility`、`scanStyles`（`postcss@8.5.30`，D-062）；五套预设里至少两套做成声明式清单 | 无（链头） | 已全部满足：公开面与 `packages.md` §5.5 逐条对上（§5.5 同时按 D-064 / D-066 补了 `builtinTemplatesDir` 与 warning 约定）；§11 十四条逐条正反例加两套预设真实目录用例；`pnpm check` 全绿（45 文件 579 测试） |
-| **P3 渲染链**（契约已收口，Round 20；待开工） | `compose`（L6）：引用闭包、`Page.modules[]` 顺序、`SiteManifest` 骨架与 `finalizeManifest` 回填、五个 scope 的 `sourceFingerprints`、`ArtifactFreshness`；`site-runtime`（L7）：插槽填充、`srcset`/`sizes`、`build-output.md` §8 的唯一路径实现（`resolveHref`）、`lang`/`hreflang`、旧地址页与撤下页、`renderer.mjs` 沙箱；两包共用形状全部来自 `core-schema`（D-070），本树只补这十个共享形状的 schema/类型与两组逻辑 | P2（已完成）+ `ADR-0016`（已完成） | 用样本项目 `tests/fixtures/minimal/` 算出 `ComposedSite`，渲染出 html 并落成能在浏览器打开的静态站；`build-output.md` 的五个 scope 与指纹可复算；最小夹具由本树按 `docs/dev/testing.md` §4 建（先建 `minimal` 一套，`typical` / `broken` 留到 P4 之前） |
-| **P4 表面** | `skill-cli`（L8）只做 `init` / `check` / `build` 三条：`build` 走 compose → site-runtime → 写盘 | P3 | `node packages/skill-cli/dist/index.js build <dir>` 产出一个站；退出码与 `skill-commands.md` 一致 |
+| **P3 渲染链**（已完成 2026-10-18，Round 21） | `compose`（L6）：引用闭包、`Page.modules[]` 顺序、`SiteManifest` 骨架与 `finalizeManifest` 回填、五个 scope 的 `sourceFingerprints`、`ArtifactFreshness`；`site-runtime`（L7）：插槽填充、`srcset`/`sizes`、`build-output.md` §8 的唯一路径实现（`resolveHref`）、`lang`/`hreflang`、旧地址页与撤下页、`renderer.mjs` 沙箱；两包共用形状全部来自 `core-schema`（D-070） | P2（已完成）+ `ADR-0016`（已完成） | 已全部满足：`tests/fixtures/minimal/` 跑通 `composeSite` → `renderPage` → `finalizeManifest`，56 个 HTML 产出可直接打开；五类指纹与 `manifestDigest` 用冻结的正则复算；`pnpm check` 全绿（57 文件 690 测试，整条 24.5s）。手记 24 条由 `ADR-0017`（D-074～D-083）逐条裁定，`typical` / `broken` 两套夹具与 A-10 渲染器数据契约留给 P4 之前 |
+| **P4 表面** | `skill-cli`（L8）只做 `init` / `check` / `build` 三条：`build` 走 compose → site-runtime → 写盘；另补 `typical` / `broken` 两套夹具与 G-12 测量脚本 | P3（已完成）+ `ADR-0017` | `node packages/skill-cli/dist/index.js build <dir>` 产出一个站；退出码与 `skill-commands.md` 一致 |
 | **P5 账外** | G-12 性能预算（**已完成 2026-10-18，Round 18，`ADR-0014`**）；G-12 的测量脚本与首条基线记录（排 P3 之后）；`.github/CODEOWNERS` 与 `ISSUE_TEMPLATE/config.yml` 的占位替换（搁置，等真实账号）；P-06 组件库 A/B | 无（随时可插，不需要树） | 两处占位换成真实账号；A/B 记录四个数；测量脚本按 `performance.md` §3 口径产出四项数字 |
 
-一条硬边界：**P5 的 G-12 只写文档不写代码**（已完成），`main` 合并前不做新依赖；其余两段必须按 P3 → P4 的顺序串行，理由见上（每段的产物是下一段的输入类型）。
+一条硬边界：**P5 的 G-12 只写文档不写代码**（已完成），`main` 合并前不做新依赖；P4 在 P3 之后（P3 已完成，这个顺序现在只是历史约束）。
 
 **并行度（拆树前先读这条）**：**这一批没有安全的并行窗口**，建议全部单树串行；能并行的是「主会话写文档」与「一棵树写代码」这种组合：
 
 - **P2 单树**（已完成 Round 19）：`templates` 是链头，`compose` 在等它的 `TemplateBundle`，没有第二棵树可并。
-- **P3 单树**：`compose` 与 `site-runtime` 共用同一批产物形状（`ComposedSite` / `ComposedPage` / `RenderedPage` / `SlotAssignment`）——这些形状已由 `ADR-0016`（D-070）收进 `core-schema`，但仍由同一棵树补 schema 与类型；再加渲染链是「`composeSite` → `renderPage` → `finalizeManifest`」的强耦合时序（D-073），拆两棵会在同一份形状与同一个时序上抢写。
-- **P4 单树**：`skill-cli` 要等 `compose` + `site-runtime` 都有东西可调。
-- **P5 已完成的部分不需要树**：G-12 是主会话直写的契约，已冻结；剩下的测量脚本排在 P3 之后（有真实构建才有可测的耗时），占位替换继续搁置。
+- **P3 单树**（已完成 Round 21）：`compose` 与 `site-runtime` 共用同一批产物形状（`ComposedSite` / `ComposedPage` / `RenderedPage` / `SlotAssignment`），又处在「`composeSite` → `renderPage` → `finalizeManifest`」的强耦合时序（D-073）；实际做法就是一棵树。
+- **P4 单树**：`skill-cli` 要调 `compose` + `site-runtime` 的产物，且 `typical` / `broken` 夹具与 A-10 渲染器数据契约都在这一段补，仍是单树。
+- **P5 已完成的部分不需要树**：G-12 是主会话直写的契约，已冻结；剩下的测量脚本排在 P4 里（有真实构建才有可测的耗时），占位替换继续搁置。
 
 （2026-10-18 修正：上一版写「`templates` 与 `compose` + `site-runtime` 可以两棵树并行」是错的，与本节硬边界①和 `packages.md` §5.8 / §5.9 的依赖列矛盾；并入 `main` 的代码里 `compose` 若要 `import '@psb/templates'`，那棵树在 `templates` 落地前根本编译不过。）
 
@@ -145,9 +145,11 @@ sources:
 
 **P2 的写范围（已完成，留档备查）**：`packages/templates/src`（11 个文件：`slots` / `manifest` / `diagnostics` / `types` / `source` / `scan` / `load` / `preset-files` / `swap` / `resolve` / `index`）、`packages/templates/package.json`（`@psb/core-schema` / `@psb/ui-tokens` / `postcss@8.5.30` / `zod@4.6.7`，D-062 / D-065）、`apps/site-runtime/templates/<preset>/`（两套预设数据，D-064）、`tests/unit/templates/`（8 个文件）；`pnpm-lock.yaml` 因依赖变化而更新，属预期。冻结文档与根配置一律不碰，三条待拍板全部写进手记等主会话裁。
 
-**P3 的写范围（开工前预置，`ADR-0016` 之后）**：`packages/core-schema/src/`（十一个共享形状 + 三个 schema，D-070；`zBasePath`、`zPage.withdrawn` 的 schema 侧实现）、`packages/compose/src`、`packages/site-runtime/src`、`packages/templates/src`（仅当 `TemplateBundle` 需要补一个只读字段）、`packages/i18n/src/messages/{zh-CN,en}/ui.json`（4 个键，D-071）、`packages/compose/package.json` 与 `packages/site-runtime/package.json`（workspace 依赖与 `react`/`react-dom`，D-071 / D-072）、`tests/unit/compose/`、`tests/unit/site-runtime/`、`tests/unit/core-schema/`（新形状的 schema 用例）、新建 `tests/fixtures/minimal/`（只建一套最小样本项目）；`pnpm-lock.yaml` 因依赖变化而更新，属预期。冻结文档与根配置一律不碰。
+**P3 的写范围（已完成，留档备查）**：`packages/core-schema/src/`（十一个共享形状 + 三个 schema，D-070；`zBasePath`、`zPage.withdrawn` 的 schema 侧实现）、`packages/compose/src`、`packages/site-runtime/src`、`packages/i18n/src/messages/{zh-CN,en}/ui.json` 与 `diagnostics.json`（4 个 UI 键 + 4 个诊断 key，D-071 / D-076）、`packages/compose/package.json` 与 `packages/site-runtime/package.json`（workspace 依赖与 `react`/`react-dom`，D-071 / D-072）、`packages/checks/src/index.ts`（`DiagnosticParamsMap` 随新 code 补四个条目）、`tests/unit/{compose,site-runtime,core-schema,checks,validation,i18n}/`、新建 `tests/fixtures/minimal/`；`pnpm-lock.yaml` 因依赖变化而更新，属预期。冻结文档与根配置未碰（`ADR-0017` 的四处正文订正由主会话落）。
 
-**不动**：其余根配置、`.github/`、任一 `status: frozen` 的 `docs/`（`ADR-0012` / `ADR-0015` / `ADR-0016` 对齐的正文除外，那批由主会话执行）。
+**P4 的写范围（开工前预置）**：`packages/skill-cli/src` 与 `package.json`（L8；`init` / `check` / `build` 三条命令，退出码按 `skill-commands.md`）、新建 `tests/fixtures/typical/` 与 `tests/fixtures/broken/`（按 `docs/dev/testing.md` §4 的样本项目规格）、G-12 测量脚本（放 `scripts/`，口径按 `performance.md` §3，只测 P4 已有的真实构建路径）、`tests/unit/skill-cli/` 与 `tests/e2e/`（若有）；`pnpm-lock.yaml` 因依赖变化而更新，属预期。渲染器数据契约（A-10）先开 ADR 再动 `renderer.mjs` 相关签名。
+
+**不动**：其余根配置、`.github/`、任一 `status: frozen` 的 `docs/`（`ADR-0012` / `ADR-0015` / `ADR-0016` / `ADR-0017` 对齐的正文除外，那批由主会话执行）。
 
 再往上拆（例如把 `compose` 的渲染与 `dist` 写出分给两个树）就是在同一批文件里抢写，那时并行比串行更慢。
 
@@ -163,12 +165,12 @@ sources:
 | --- | --- | --- |
 | 数据结构 / 项目文件读写 | G-01 + G-02 | ✅ 已冻结 |
 | 构建、发布、撤回 | G-08 | ✅ 已冻结 |
-| 检查与诊断文案 | G-03 + G-04 | ✅ 已冻结（46 code / 12 规则） |
+| 检查与诊断文案 | G-03 + G-04 | ✅ 已冻结（50 code / 12 规则） |
 | 模板与预览 | G-05 + G-08 | ✅ 已冻结（含 `renderer.mjs` 沙箱约定） |
 | Skill / agent 接入 | G-06 + G-02 | ✅ 已冻结 |
 | Studio 界面 | G-07 + G-09 + G-05 | ✅ 已冻结 |
 
-**结论**：阶段 0 全部具备，阶段 1 的内核闭环（见 §4.3 的层号顺序：`core-schema` → `i18n` → `media` → `project-io` → `git-service` → `checks` → `validation` → `compose` → `site-runtime`）也具备——**现在可以建仓**。十一项准备物已冻结，唯一还没写的是 G-12 性能预算（阶段 0 末交），G-10 的配置文件已在阶段 0 第一步生成。
+**结论**：阶段 0 与阶段 1 的第一、二批内核（层号顺序：`core-schema` → `i18n` → `media` → `project-io` → `git-service` → `checks` → `validation` → `templates` → `compose` → `site-runtime`）到 P3 为止全部走通；剩余的唯一一段是 P4（`skill-cli`），它不需要新的准备物——十一项契约已冻结，G-12 性能预算也已在 Round 18 冻结（`ADR-0014`）。
 
 ## 6. 怎么改（保护已冻结的东西）
 

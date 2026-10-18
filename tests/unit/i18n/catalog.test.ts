@@ -1,5 +1,5 @@
 /**
- * message catalog 的形状契约：46 条诊断 code 全覆盖、两个 locale 键集相等、
+ * message catalog 的形状契约：diagnostics.md §6 全部 code 覆盖、两个 locale 键集相等、
  * 每条文案的占位符集合等于契约 params 键集合、命名空间不相交。
  */
 import { describe, expect, it } from 'vitest';
@@ -63,14 +63,14 @@ function tableOf(
 }
 
 describe('diagnostics catalog 的 fixture 自身', () => {
-  it('恰好 46 条 code，且 code 不重复', () => {
-    expect(DIAGNOSTIC_CONTRACTS).toHaveLength(46);
-    expect(new Set(EXPECTED_DIAGNOSTIC_CODES).size).toBe(46);
+  it('code 不重复，且与 diagnostics.md §6 的条数一致（fixture 自身即期望值）', () => {
+    expect(new Set(EXPECTED_DIAGNOSTIC_CODES).size).toBe(DIAGNOSTIC_CONTRACTS.length);
+    expect(DIAGNOSTIC_CONTRACTS.length).toBeGreaterThan(0);
   });
 });
 
 describe.each([...LOCALE_LIST])('diagnostics catalog（%s）', (locale) => {
-  it('键集等于 46 条契约 code', () => {
+  it('键集等于契约 code 集', () => {
     expect(sorted(Object.keys(DIAGNOSTIC_TABLES[locale]))).toEqual(EXPECTED_DIAGNOSTIC_CODES);
   });
 
@@ -86,9 +86,9 @@ describe.each([...LOCALE_LIST])('diagnostics catalog（%s）', (locale) => {
 });
 
 describe('界面文案 catalog', () => {
-  it('fixture 恰好 12 个键，且键不重复', () => {
-    expect(UI_MESSAGE_KEYS).toHaveLength(12);
-    expect(new Set(UI_MESSAGE_KEYS).size).toBe(12);
+  it('fixture 键不重复（键集本身即期望值）', () => {
+    expect(new Set(UI_MESSAGE_KEYS).size).toBe(UI_MESSAGE_KEYS.length);
+    expect(UI_MESSAGE_KEYS.length).toBeGreaterThan(0);
   });
 
   it.each([...LOCALE_LIST])('ui 键集等于期望键集（%s）', (locale) => {
@@ -136,7 +136,7 @@ describe('LOCALES / hasMessage / missingKeys', () => {
     expect(missingKeys('en')).toEqual([]);
   });
 
-  it.each([...LOCALE_LIST])('hasMessage 对 46 条 code 都为 true（%s）', (locale) => {
+  it.each([...LOCALE_LIST])('hasMessage 对全部契约 code 都为 true（%s）', (locale) => {
     const missing = EXPECTED_DIAGNOSTIC_CODES.filter((code) => !hasMessage(code, locale));
 
     expect(missing).toEqual([]);

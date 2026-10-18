@@ -15,6 +15,7 @@ import type {
   ComposedCatalogEntry,
   ComposedImage,
   ComposedModuleData,
+  ComposedNavEntry,
   ComposedPage,
   ComposedSite,
   ComposedWork,
@@ -33,6 +34,7 @@ import type {
   SourceFileDigest,
   Work,
 } from '@psb/core-schema';
+import { pageArtifactPath } from '@psb/core-schema';
 import { pageDigest, scopeDigest } from '@psb/project-io';
 
 import {
@@ -46,9 +48,6 @@ import { diagnostic, moduleTarget } from './diagnostics.js';
 import { computeSourceFingerprints } from './fingerprints.js';
 import { pageSkeleton } from './page-artifact.js';
 import { err, ok, type Result } from './result.js';
-
-const HOME_ADDRESS = 'index';
-const HOME_PATH = 'index.html';
 
 function comparePaths(left: string, right: string): number {
   if (left < right) {
@@ -65,13 +64,6 @@ function uniqueSorted(values: Iterable<string>): string[] {
 }
 
 /** 产物根下的页面路径：首页 `index.html`，其余（含旧地址页/撤下页）`<slug>/index.html`。 */
-function artifactPath(kind: PageArtifactKind, address: string): string {
-  if (kind === 'page' && address === HOME_ADDRESS) {
-    return HOME_PATH;
-  }
-  return `${address}/index.html`;
-}
-
 interface ComposeContext {
   readonly project: Project;
   readonly locale: string;
@@ -148,7 +140,7 @@ function composeWork(work: Work, ctx: ComposeContext): ComposedWorkView {
       cover,
       images,
       detailAddress: publishedAddress,
-      detailPath: publishedAddress === null ? null : artifactPath('detail', publishedAddress),
+      detailPath: publishedAddress === null ? null : pageArtifactPath(publishedAddress),
     },
     assetIds,
   };
@@ -187,7 +179,7 @@ function resolveCatalogTarget(
     if (address === undefined || address === '') {
       return { address: null, path: null };
     }
-    return { address, path: artifactPath('page', address) };
+    return { address, path: pageArtifactPath(address) };
   }
 
   const targetPage = ctx.index.pages.get(entry.target.pageId);
@@ -205,12 +197,32 @@ function resolveCatalogTarget(
     // 目标页在本语言未发布是正常翻译缺口（D-021），不猜地址也不告警。
     return { address: null, path: null };
   }
-  return { address, path: artifactPath('page', address) };
+  return { address, path: pageArtifactPath(address) };
 }
 
 interface ModuleDataResult {
   readonly data: ComposedModuleData;
   readonly warnings: Diagnostic[];
+}
+
+/**
+ * 目录项的 `count`：目标页跟合集时给该合集的作品数，其余一律 `null`（ADR-0017 / D-078）。
+ *
+ * 只在 `showCount` 为 true 时会被渲染层使用；这里不做「是否显示」的判断，避免两处各判一次。
+ */
+function resolveCatalogCount(target: CatalogEntry['target'], ctx: ComposeContext): number | null {
+  if (target.kind !== 'page') {
+    return null;
+  }
+  const page = ctx.index.pages.get(target.pageId);
+  if (page === undefined) {
+    return null;
+  }
+  const module = page.modules.find((candidate) => candidate.type !== 'catalog');
+  if (module === undefined || module.source.mode !== 'follow') {
+    return null;
+  }
+  return ctx.index.collections.get(module.source.collectionId)?.workIds.length ?? null;
 }
 
 function composeModuleData(
@@ -230,6 +242,7 @@ function composeModuleData(
         showCount: entry.showCount,
         targetAddress: target.address,
         targetPath: target.path,
+        count: resolveCatalogCount(entry.target, ctx),
         image:
           entry.imageAssetId === null || !ctx.index.assets.has(entry.imageAssetId)
             ? null
@@ -478,7 +491,7 @@ function buildComposedSite(input: ComposeInput): Result<ComposedSite> {
     }
 
     const kind: PageArtifactKind = page.withdrawn ? 'withdrawn' : 'page';
-    const path = artifactPath(kind, address);
+    const path = pageArtifactPath(address);
     const inputs = pickPageInputs(
       input.sourceFiles,
       {
@@ -552,7 +565,7 @@ function buildComposedSite(input: ComposeInput): Result<ComposedSite> {
         id: work.id,
         kind: 'detail',
         address,
-        path: artifactPath('detail', address),
+        path: pageArtifactPath(address),
         title: work.title,
         locale,
         sourceLocale,
@@ -692,12 +705,27 @@ function buildComposedSite(input: ComposeInput): Result<ComposedSite> {
     },
   };
 
+  // 导航只取 `Project.navigation` 里有地址、且本轮产物存在的正式页（M08、I-10）：
+  // 顺序与文案都来自项目数据，版式不参与；撤下页、详情页、旧地址页一律不进。
+  const pageById = new Map(
+    pages.filter((page) => page.kind === 'page').map((page) => [page.id, page]),
+  );
+  const navigation: ComposedNavEntry[] = project.navigation
+    .flatMap((entry) => {
+      const page = pageById.get(entry.pageId);
+      return page === undefined
+        ? []
+        : [{ pageId: entry.pageId, label: entry.label, order: entry.order, path: page.path }];
+    })
+    .sort((left, right) => left.order - right.order);
+
   return ok({
     locale,
     sourceLocale,
     preset: project.site.preset,
     basePath: project.site.basePath,
     pages,
+    navigation,
     assets,
     manifest,
     blocking,

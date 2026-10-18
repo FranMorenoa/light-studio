@@ -7,18 +7,18 @@ import type {
   ComposedPage,
   ComposedSite,
   ComposedWork,
-  Diagnostic,
   Localized,
   Module,
   RenderedPage,
 } from '@psb/core-schema';
+import { pageArtifactPath } from '@psb/core-schema';
 import type { TemplateBundle } from '@psb/templates';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { ReactElement, ReactNode } from 'react';
 
 import { create } from './element.js';
 import { resolveHref } from './href.js';
-import { fail, ok } from './result.js';
+import { ok } from './result.js';
 import type { Result } from './result.js';
 import type { RenderContext } from './render-context.js';
 import { runRendererScript } from './sandbox.js';
@@ -101,28 +101,21 @@ function internalHref(from: string, to: string, ctx: RenderContext): string {
   return resolveHref({ from, to, basePath: ctx.basePath });
 }
 
-/** 导航页：只收索引内、kind 为 `page` 的正式页；旧地址页与撤下页不进导航（M04）。 */
-function navigationPages(site: ComposedSite): ComposedPage[] {
-  const order = (page: ComposedPage): number => page.page?.order ?? Number.MAX_SAFE_INTEGER;
-  return site.pages
-    .filter((page) => page.kind === 'page' && page.indexable)
-    .sort((left, right) => order(left) - order(right) || left.path.localeCompare(right.path));
-}
-
 function homePage(site: ComposedSite): ComposedPage | undefined {
   return site.pages.find((page) => page.kind === 'page' && page.path === 'index.html');
 }
 
+/** 导航来自 `ComposedSite.navigation`（`Project.navigation` 的投影）：渲染层不排序、不筛页。 */
 function navElement(site: ComposedSite, page: ComposedPage, ctx: RenderContext): ReactElement {
-  const links = navigationPages(site).map((target) =>
+  const links = site.navigation.map((entry) =>
     create(
       'a',
       {
-        key: target.id,
+        key: entry.pageId,
         className: 'tpl-link',
-        href: internalHref(page.path, target.path, ctx),
+        href: internalHref(page.path, entry.path, ctx),
       },
-      target.title,
+      localized(entry.label, ctx),
     ),
   );
   return create('nav', { className: 'tpl-nav' }, links);
@@ -259,6 +252,9 @@ function catalogEntry(
     { key: `${entry.title}-${String(index)}`, className: 'tpl-item' },
     mediaFrame(entry.image, FRAME_CLASSES),
     title,
+    entry.showCount && entry.count !== null
+      ? create('span', { className: 'tpl-count' }, String(entry.count))
+      : null,
     entry.intro === '' ? null : create('p', { className: CAPTION_CLASSES }, entry.intro),
   );
 }
@@ -375,12 +371,9 @@ function asideSlot(modules: readonly Module[], input: DocumentInput): ReactEleme
   );
 }
 
-/** 某语言同一实体的产物路径：首页（`index` / 空地址）在根，其余 `<address>/index.html`。 */
+/** 某语言同一实体的产物路径：空地址按首页处理，其余走共享的 `pageArtifactPath`（ADR-0017 / D-079）。 */
 function localeArtifactPath(address: string): string {
-  if (address === '' || address === 'index') {
-    return 'index.html';
-  }
-  return `${address}/index.html`;
+  return pageArtifactPath(address === '' ? 'index' : address);
 }
 
 function alternateLinks(page: ComposedPage, ctx: RenderContext): ReactElement[] {
@@ -498,13 +491,6 @@ function documentElement(
   );
 }
 
-function withTemplateId(diagnostics: readonly Diagnostic[], templateId: string): Diagnostic[] {
-  return diagnostics.map((entry) => ({
-    ...entry,
-    params: { ...entry.params, templateId },
-  }));
-}
-
 /** 见 packages.md §5.9：渲染一页，返回整页 HTML（含 `<!doctype html>`）。 */
 export async function renderPage(input: {
   site: ComposedSite;
@@ -521,9 +507,11 @@ export async function renderPage(input: {
   const document: DocumentInput = { site, page, ctx };
   let rendererHtml: string | null = null;
   if (bundle.rendererScript !== undefined) {
-    const rendered = await runRendererScript(bundle.rendererScript, rendererData(document), {});
+    const rendered = await runRendererScript(bundle.rendererScript, rendererData(document), {
+      templateId: bundle.manifest.templateId,
+    });
     if (!rendered.ok) {
-      return fail(withTemplateId(rendered.diagnostics, bundle.manifest.templateId));
+      return rendered;
     }
     rendererHtml = rendered.value;
   }

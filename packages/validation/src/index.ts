@@ -8,7 +8,7 @@
  *
  * 横切形状（`Diagnostic` / `DiagnosticTarget` / `Severity` / `TargetKind` / 参数值）按 D-052
  * 只有一个源：`@psb/core-schema`。本文件只保留装配层自己的 `stage` / `segment` 目录
- * （`VALIDATION_CODES`）；它的 46 条 code 与 core-schema 的 `DIAGNOSTIC_CODES` 由
+ * （`VALIDATION_CODES`）；它的 50 条 code 与 core-schema 的 `DIAGNOSTIC_CODES` 由
  * `tests/unit/validation/` 下的跨包对拍测试保证一致。
  */
 
@@ -208,7 +208,15 @@ export const VALIDATION_CODES: readonly DiagnosticSpec[] = [
     params: ['workId', 'assetId', 'field'],
     targets: ['work'],
   },
-  // §6.4 collection（2）
+  {
+    code: 'work.missing',
+    severity: 'error',
+    stage: 'relation',
+    segment: 'work',
+    params: ['workId', 'field'],
+    targets: ['work'],
+  },
+  // §6.4 collection（3）
   {
     code: 'collection.delete_blocked_by_page',
     severity: 'error',
@@ -219,6 +227,14 @@ export const VALIDATION_CODES: readonly DiagnosticSpec[] = [
   },
   {
     code: 'collection.has_children',
+    severity: 'error',
+    stage: 'relation',
+    segment: 'collection',
+    params: ['collectionId', 'count', 'ids'],
+    targets: ['collection'],
+  },
+  {
+    code: 'collection.cycle',
     severity: 'error',
     stage: 'relation',
     segment: 'collection',
@@ -350,7 +366,7 @@ export const VALIDATION_CODES: readonly DiagnosticSpec[] = [
     params: ['ruleId', 'stage', 'errorKind'],
     targets: ['check'],
   },
-  // §6.10 template（15）
+  // §6.10 template（17）
   {
     code: 'template.missing_manifest',
     severity: 'error',
@@ -392,6 +408,14 @@ export const VALIDATION_CODES: readonly DiagnosticSpec[] = [
     targets: ['artifact'],
   },
   {
+    code: 'template.slot_duplicate',
+    severity: 'error',
+    stage: 'source',
+    segment: 'template',
+    params: ['templateId', 'slot', 'location'],
+    targets: ['artifact'],
+  },
+  {
     // 静态模板校验用 artifact，换版式时按页面模块用 page（diagnostics.md §6.10 的 target 列）。
     code: 'template.module_not_accepted',
     severity: 'error',
@@ -406,7 +430,7 @@ export const VALIDATION_CODES: readonly DiagnosticSpec[] = [
     stage: 'source',
     segment: 'template',
     params: ['templateId', 'pageKind'],
-    targets: ['artifact'],
+    targets: ['artifact', 'page'],
   },
   {
     code: 'template.token_unknown',
@@ -470,6 +494,14 @@ export const VALIDATION_CODES: readonly DiagnosticSpec[] = [
     stage: 'source',
     segment: 'template',
     params: ['templateId', 'capability'],
+    targets: ['artifact'],
+  },
+  {
+    code: 'template.renderer_invalid',
+    severity: 'error',
+    stage: 'source',
+    segment: 'template',
+    params: ['templateId', 'reason'],
     targets: ['artifact'],
   },
 ];

@@ -72,15 +72,13 @@ export function expandWork(
   const diagnostics: Diagnostic[] = [];
   const work = index.works.get(workId);
   if (work === undefined) {
-    // 没有「作品不存在」的专用 code；用 work.missing_asset 并把 assetId 留空，
-    // 表示缺的是作品引用本身（见手记 A-04）。
+    // 作品本身不存在：`work.missing` 的 `field` 说明引用位置（dist 起稿来源见 ADR-0017 / D-077）。
     diagnostics.push(
       diagnostic(
-        'work.missing_asset',
+        'work.missing',
         { kind: 'work', id: workId },
         {
           workId,
-          assetId: '',
           field: missingField,
         },
       ),
@@ -157,10 +155,10 @@ export function expandModule(
     ancestors: readonly string[],
   ): void => {
     if (ancestors.includes(collectionId)) {
-      // 合集父子成环：没有专用 code，用 collection.has_children 承载环上的 id（见手记 A-05）。
+      // 合集父子成环：`collection.cycle` 携带环上的全部 id（ADR-0017 / D-077）。
       diagnostics.push(
         diagnostic(
-          'collection.has_children',
+          'collection.cycle',
           { kind: 'collection', id: collectionId },
           {
             collectionId,

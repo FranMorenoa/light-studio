@@ -114,7 +114,6 @@ async function buildMinimalSite(): Promise<{
     buildId: BUILD_ID,
     toolVersion: TOOL_VERSION,
     renderContractVersion: RENDER_CONTRACT_VERSION,
-    template: bundle,
     sourceFiles,
     assetFiles,
     sha256Hex,

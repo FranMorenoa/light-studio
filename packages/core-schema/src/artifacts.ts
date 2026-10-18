@@ -2,14 +2,15 @@
  * 构建产物与渲染链的共享形状：docs/specs/build-output.md §3、§3.1、§3.2、§4、§5、§9，
  * ADR-0016 / D-067～D-073。
  *
- * 本文件只放**形状与 zod schema**，不放任何算法：指纹怎么算、过期怎么判在 `compose`，
- * 渲染上下文与插槽填充在 `site-runtime`。两个包都只从这里转发类型，不另写一份（D-052 / D-070）。
+ * 本文件只放**形状、zod schema 与纯路径约定**，不放任何带 I/O 的算法：指纹怎么算、
+ * 过期怎么判在 `compose`，渲染上下文与插槽填充在 `site-runtime`。两个包都只从这里转发
+ * 类型，不另写一份（D-052 / D-070）。
  *
- * 两个刻意的取舍（`docs/records/2026-10-18-D-工作树手记.md` 里记为 A-xx）：
- * 1. `ComposeInput` 的模板束用泛型 `TTemplate` 占位：模板束（`TemplateBundle`）的类型归
- *    `packages/templates`（L3），而本包是 L0，不能反向依赖它；`compose` 再把它具体化。
- * 2. `SlotAssignment` 不在这里：它的 `slot` 字段类型（`SlotName`）同样归 `templates`，
- *    且只有 `site-runtime` 消费，所以落在 `site-runtime`。
+ * 两个刻意的取舍：
+ * 1. `ComposeInput` 不接收模板束：`compose` 是纯函数、不读盘也不做模板加载；契约校验
+ *    （`contractVersion` / `slots.accepts`）归编排层先 `loadTemplate` 再调 `composeSite`（ADR-0017 / D-074）。
+ * 2. `SlotAssignment` 不在这里：它的 `slot` 字段类型（`SlotName`）归 `templates`（L3），
+ *    且只有 `site-runtime` 消费，所以落在 `site-runtime`（ADR-0017 / D-075）。
  */
 import { z } from 'zod';
 import type { Asset } from './asset.js';
@@ -17,6 +18,7 @@ import type { Collection } from './collection.js';
 import type { Diagnostic } from './diagnostics.js';
 import type { Module, Page, PageKind } from './page.js';
 import type { Project } from './project.js';
+import type { Localized } from './primitives.js';
 import type { Work } from './work.js';
 import { zBasePath, zId, zLocale, zSha256 } from './primitives.js';
 
@@ -206,6 +208,8 @@ export interface ComposedCatalogEntry {
   title: string;
   intro: string;
   showCount: boolean;
+  /** `showCount` 要显示的数字：目标可数时给数字，算不出时 `null`（ADR-0017 / D-079）。 */
+  count: number | null;
   targetAddress: string | null;
   targetPath: string | null;
   image: ComposedImage | null;
@@ -225,6 +229,15 @@ export interface ComposedModuleData {
   type: Module['type'];
   entries: ComposedCatalogEntry[];
   works: ComposedWork[];
+}
+
+/** 导航项：顺序与文案来自 `Project.navigation`，路径来自本次地址池（M08、I-10）。 */
+export interface ComposedNavEntry {
+  pageId: string;
+  /** 自定义导航文案；缺目标语言时按 `Localized` 规则回退（D-021）。 */
+  label: Localized<string>;
+  order: number;
+  path: string;
 }
 
 /** 一个待渲染页面：`PageArtifact` 的渲染期视图（D-070 的最小字段集）。 */
@@ -263,6 +276,8 @@ export interface ComposedSite {
   preset: string;
   basePath: string;
   pages: ComposedPage[];
+  /** 站内导航（`Project.navigation` 的投影，已过滤掉本语言未发布的页）；渲染层不再自行排序。 */
+  navigation: ComposedNavEntry[];
   assets: AssetArtifact[];
   manifest: SiteManifestSkeleton;
   /** 阻塞级诊断（内容侧）：有这些的页面不得发布，但产物仍可生成以供排障。 */
@@ -272,10 +287,9 @@ export interface ComposedSite {
 }
 
 /**
- * `composeSite` 的输入。`template` 是泛型：模板束的类型归 `packages/templates`（L3），
- * 本包是 L0 不能依赖它；`compose` 把 `TTemplate` 具体化为 `TemplateBundle`（见手记 A-01）。
+ * `composeSite` 的输入。不接收模板束：加载与契约校验归编排层（ADR-0017 / D-074）。
  */
-export interface ComposeInput<TTemplate = unknown> {
+export interface ComposeInput {
   project: Project;
   pages: Page[];
   works: Work[];
@@ -287,8 +301,6 @@ export interface ComposeInput<TTemplate = unknown> {
   buildId: string;
   /** 工具版本（B-Q07：semver，本地构建可带 `+g<sha>`）。 */
   toolVersion: string;
-  /** 已加载的模板束；`compose` 只读它，不读盘、不重新加载。 */
-  template: TTemplate;
   /** 渲染契约版本（`RENDER_CONTRACT_VERSION`，同时写进 manifest 与 renderer 指纹）。 */
   renderContractVersion: number;
   /** `project.json` 与本次模板文件的摘要（`templates` scope 由 `scope` 标记的条目组成）。 */
@@ -310,4 +322,13 @@ export interface RenderedPage {
   kind: PageArtifactKind;
   path: string;
   html: string;
+}
+
+/**
+ * 地址 → 页面产物路径（`build-output.md` §2 目录树）：首页固定根 `index.html`，其余
+ * `<address>/index.html`。`index` 是首页保留字（ADR-0010 / D-059），所以只有首页会命中特例；
+ * compose 与 site-runtime 共用本函数，避免两处各写一份（ADR-0017 / D-079）。
+ */
+export function pageArtifactPath(address: string): string {
+  return address === 'index' ? 'index.html' : `${address}/index.html`;
 }

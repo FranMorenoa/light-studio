@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import type { SiteManifest } from '../../../packages/core-schema/src/index.js';
 import {
@@ -28,24 +28,24 @@ async function makeManifest(): Promise<SiteManifest> {
   });
 }
 
-afterEach(() => {
-  delete process.env.PSB_TOOL_VERSION;
-});
-
 describe('computeFreshness', () => {
   it('五类指纹全等且版本一致 → fresh', async () => {
     const manifest = await makeManifest();
-    process.env.PSB_TOOL_VERSION = manifest.toolVersion;
-    expect(computeFreshness(manifest, { ...manifest.sourceFingerprints })).toEqual({
-      state: 'fresh',
-    });
+    expect(
+      computeFreshness(
+        manifest,
+        { ...manifest.sourceFingerprints },
+        {
+          toolVersion: manifest.toolVersion,
+        },
+      ),
+    ).toEqual({ state: 'fresh' });
   });
 
   it('一个 scope 不等 → stale，并只报该 scope', async () => {
     const manifest = await makeManifest();
-    process.env.PSB_TOOL_VERSION = manifest.toolVersion;
     const current = { ...manifest.sourceFingerprints, content: '0'.repeat(64) };
-    expect(computeFreshness(manifest, current)).toEqual({
+    expect(computeFreshness(manifest, current, { toolVersion: manifest.toolVersion })).toEqual({
       state: 'stale',
       scopes: ['content'],
     });
@@ -53,13 +53,12 @@ describe('computeFreshness', () => {
 
   it('多个 scope 不等 → 按 content/project/templates/renderer/assets 固定顺序', async () => {
     const manifest = await makeManifest();
-    process.env.PSB_TOOL_VERSION = manifest.toolVersion;
     const current = {
       ...manifest.sourceFingerprints,
       project: '1'.repeat(64),
       assets: '2'.repeat(64),
     };
-    expect(computeFreshness(manifest, current)).toEqual({
+    expect(computeFreshness(manifest, current, { toolVersion: manifest.toolVersion })).toEqual({
       state: 'stale',
       scopes: ['project', 'assets'],
     });
@@ -67,19 +66,22 @@ describe('computeFreshness', () => {
 
   it('schemaVersion 不是 1 → unknown/schema-version', async () => {
     const manifest = await makeManifest();
-    process.env.PSB_TOOL_VERSION = manifest.toolVersion;
     const broken = { ...manifest, schemaVersion: 2 } as unknown as SiteManifest;
-    expect(computeFreshness(broken, { ...manifest.sourceFingerprints })).toEqual({
-      state: 'unknown',
-      reason: 'schema-version',
-    });
+    expect(
+      computeFreshness(
+        broken,
+        { ...manifest.sourceFingerprints },
+        {
+          toolVersion: manifest.toolVersion,
+        },
+      ),
+    ).toEqual({ state: 'unknown', reason: 'schema-version' });
   });
 
   it('toolVersion 不一致 → unknown/tool-version，优先于 scope 比较', async () => {
     const manifest = await makeManifest();
-    process.env.PSB_TOOL_VERSION = 'other-tool';
     const current = { ...manifest.sourceFingerprints, content: '3'.repeat(64) };
-    expect(computeFreshness(manifest, current)).toEqual({
+    expect(computeFreshness(manifest, current, { toolVersion: 'other-tool' })).toEqual({
       state: 'unknown',
       reason: 'tool-version',
     });
