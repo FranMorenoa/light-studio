@@ -134,6 +134,7 @@
 | D-081 | **`computeFreshness` 收 `input.toolVersion`**：签名改为 `(manifest, current, { toolVersion })`，包内不再读 `package.json`；工具版本由 CLI/编排层注入 | **已定 2026-10-18（ADR-0017）** | 纯函数不读盘才能单测与跨包复用；`package.json` 在打包后位置会变，读它等于把部署形态钉进内核 | 低 |
 | D-082 | **文案完整性由契约表驱动**：新增 4 个 code 的 zh-CN / en 文案各一条（占位符与 `params` 严格一致）；i18n 测试的条数断言不写死数字，由 `DIAGNOSTIC_CONTRACTS.length` / `UI_MESSAGE_KEYS.length` 推导 | **已定 2026-10-18（ADR-0017）** | 写死「46→50」会让每次加 code 都改两处测试，且改错时测试仍绿（两边一起错）；从单一表推导才能一次改对 | 低 |
 | D-083 | **四处正文订正**：`testing.md` §4.2 样本项目作品文件名 `<slug>.md` → `<ULID>.md`；`packages.md` §5.8 `compose` 依赖收窄为 `core-schema` + `project-io`（D-071 的 `media`/`i18n` 是允许边、本轮未用）；`build-output.md` §3.2 `usedBy` 措辞按 D-079；`template-contract.md` §12 条数笔误（「七条」实为四条）与沙箱机制按 D-077 | **已定 2026-10-18（ADR-0017）** | 都是「正文与已实现行为不一致」，不是新决定；不订正会让下一轮读者按错的文件名/依赖表/沙箱机制开工 | 低 |
+| D-084 | **渲染器数据面 = `ComposedPage` 全量 JSON 快照**：`render(data)` 的 `data` 就是 `ComposedPage` 的完整 JSON（深拷贝、只读、无函数/宿主引用），不再维护第二套「渲染视图」；字段随 `ComposedPage` 走，新增不升版本、删改字段要升 `contractVersion` | **已定 2026-10-18（ADR-0018，站长拍板）** | 受限摘要只给 `modules[].type`，模板渲染不了文字与图片；另立一套视图必然与 `data-model.md` / `build-output.md` 漂移（ADR-0017 的教训） | 中 |
 
 ## 3. 硬约束
 

@@ -50,6 +50,7 @@ status: living
 - [ADR-0015 P2 `templates` 收口：内置预设归属、zod 依赖与 warning 通道](adr/0015-templates-contract-closure.md) —— P2 工作树交上来三处契约没说清/两处正文不一致。本 ADR 一次裁定：内置预设根与归属（D-064）、`templates` 直接依赖 zod@4.6.7（D-065）、warning 级发现不走 `Result` 而走 `scanStyles`（D-066）
 - [ADR-0016 P3 `compose` / `site-runtime` 开工前的契约收口](adr/0016-render-chain-contract-closure.md) —— P3 渲染链（L6 `compose` + L7 `site-runtime`）开工前的只读调研查出：十处冻结正文互斥或漏写、四个共享形状全仓没有定义、两条依赖边与门禁不一致、`site-runtime` 用 React 与工具链禁令冲突、构建期拿 manifest 摘要的顺序没有定。本 ADR 一次裁定：D-067 正文十处订正、D-068 `basePath` 字段化、D-069 撤下与旧地址页的语义与数据来源、D-070 十一个共享形状归 `core-schema`、D-071 依赖边（`compose`→`media`、两包→`i18n`）、D-072 `site-runtime` 的 React 例外、D-073 构建期两阶段与 `manifestDigest` 口径
 - [ADR-0017 P3 渲染链工作树交付的契约裁定](adr/0017-render-chain-integration.md) —— P3 工作树（`feat/d-render-chain`，9 提交 / 57 文件 / 690 用例）交付后手记列了 A-01～A-24 二十四个待裁点。本 ADR 逐条裁定并区分三类：契约正文与已实现行为互斥（D-074 `compose` 不接模板束、D-075 `SlotAssignment` 归 `site-runtime`、D-076 补四个诊断 code、D-077 沙箱定 `node:vm`、D-083 四处正文订正）；数据与签名不完整（D-078 目录计数、D-079 `usedBy` 口径、D-080 导航投影、D-081 `toolVersion` 注入）；测试与文案纪律（D-082 条数由契约表推导）。契约优先、不为实现方便改契约，唯 A-10 渲染数据契约留待 P4 前单独定。
+- [ADR-0018 渲染器数据面定为 ComposedPage 全量 JSON](adr/0018-renderer-data-surface.md) —— A-10（`renderer.mjs` 的 `render(data)` 到底能看到什么）在 ADR-0017 里被留成待拍板。站长拍板取**全量**：渲染器拿到的是 `ComposedPage` 的完整 JSON 快照，而不是受限摘要视图；理由是模板更自由，且 `ComposedPage` 已是 `core-schema` 的公共形状，再定义第二套「渲染视图」必然与它漂移。约束维持 JSON-only、只读、深拷贝、不进宿主对象；字段随 `ComposedPage` 走，删改字段要升 `contractVersion`。
 
 ## 开发与发布（dev/）
 

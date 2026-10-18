@@ -347,7 +347,7 @@ export interface RenderContext { locale: string; sourceLocale: string; basePath:
 export function renderPage(input: { site: ComposedSite; bundle: TemplateBundle; page: ComposedPage; ctx: RenderContext }): Promise<Result<RenderedPage>>;
 export function renderMovedAlias(input: { page: ComposedPage; ctx: RenderContext }): Promise<Result<RenderedPage>>;
 export function renderWithdrawn(input: { page: ComposedPage; ctx: RenderContext }): Promise<Result<RenderedPage>>;
-export function runRendererScript(script: string, data: unknown, opts: { timeoutMs?: number; templateId?: string }): Promise<Result<string>>;  // §12 沙箱；templateId 进入诊断 target（D-076）
+export function runRendererScript(script: string, data: unknown, opts: { timeoutMs?: number; templateId?: string }): Promise<Result<string>>;  // §12 沙箱；data = ComposedPage 全量 JSON 快照（D-084）；templateId 进入诊断 target（D-076）
 ```
 
 ### 5.10 `ui-tokens`

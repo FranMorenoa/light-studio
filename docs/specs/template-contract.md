@@ -305,7 +305,7 @@ templates/
 开放时的约束（ADR-0002：首版即开放，因此这四条是首版实现范围，不是「以后再说」；机制在 ADR-0017 / D-077 定为 `node:vm`）：
 
 1. 在独立 `vm` 上下文里**同步**执行，超时 5s 即 `template.renderer_timeout`。`node:vm` 不是安全边界，它只防「模板写错/死循环拖死构建」；真隔离（权限模型、子进程）留给未来的 `worker_threads` 或 `--experimental-permission`，换实现时这四条不变。
-2. 不传 `fs`、`net`、`child_process`，也不暴露 `require` / `process` / `import()`，只传只读的数据对象；数据先做可序列化校验，不可序列化即 `template.renderer_invalid`（`reason='data.not-serializable'`）。
+2. 不传 `fs`、`net`、`child_process`，也不暴露 `require` / `process` / `import()`，只传只读的数据对象；数据先做可序列化校验，不可序列化即 `template.renderer_invalid`（`reason='data.not-serializable'`）。**数据面 = `ComposedPage` 的完整 JSON 快照**（ADR-0018 / D-084）：模板只读、深拷贝、字段随 `ComposedPage` 走，新增字段不升版本，删字段或改语义要升 `contractVersion`。
 3. 输出必须是**字符串 SVG/HTML 片段**，由运行时插进插槽；不得返回可执行脚本。`render` 缺失、抛错或返回非字符串一律 `template.renderer_invalid`（`reason` 见 `diagnostics.md` §6）。
 4. 违反即 `template.renderer_escape`，并禁用该模板直到作者修复。
 
