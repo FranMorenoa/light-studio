@@ -13,5 +13,11 @@
   "files": [
     "dist"
   ],
-  "sideEffects": false
+  "sideEffects": false,
+  "dependencies": {
+    "@psb/core-schema": "workspace:*",
+    "@psb/ui-tokens": "workspace:*",
+    "postcss": "8.5.30",
+    "zod": "4.6.7"
+  }
 }
