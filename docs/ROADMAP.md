@@ -27,7 +27,7 @@ sources:
 
 ## 2. 现在在哪（2026-10-18）
 
-**阶段：阶段 0（仓骨架）已完成；阶段 1（内核最小闭环）已完成——第一批八个包与第二批 P1 / P2 / P3 / P4 均已合入 `main`（2026-10-18，Round 16 / 17 / 19 / 21 / 22）。`templates` / `compose` / `site-runtime` / `skill-cli` 都有实现，阶段 2（Studio 界面）尚未开工；阶段 1 的收尾物（`typical` / `broken` 夹具、G-12 测量脚本与首条基线）已在 Round 23 清零（`ADR-0020` / D-100），唯一遗留是 `assetFiles` 接线（D-094，随阶段 2 的导入链路一起做）。「第一批」= `core-schema` / `i18n` / `ui-tokens` / `media` / `project-io` / `git-service` / `checks` / `validation` 八个包有实现与测试；过程记录见 `docs/records/2026-10-18-stage-0.md` 与 `docs/records/2026-10-18-worktree-integration.md`；并行做法与「一轮结束写手记」的硬规则见 `docs/dev/parallel-worktrees.md` 与 `AGENTS.md` §8。**
+**阶段：阶段 0（仓骨架）已完成；阶段 1（内核最小闭环）已完成——第一批八个包与第二批 P1 / P2 / P3 / P4 均已合入 `main`（2026-10-18，Round 16 / 17 / 19 / 21 / 22），收尾轮 Round 23 也已合入。`templates` / `compose` / `site-runtime` / `skill-cli` 都有实现，阶段 2（Studio 界面）尚未开工；阶段 1 的收尾物（`typical` / `broken` 夹具、G-12 测量脚本与首条基线）已在 Round 23 清零（`ADR-0020` / D-100），唯一遗留是 `assetFiles` 接线（D-094，随阶段 2 的导入链路一起做）。「第一批」= `core-schema` / `i18n` / `ui-tokens` / `media` / `project-io` / `git-service` / `checks` / `validation` 八个包有实现与测试；过程记录见 `docs/records/2026-10-18-stage-0.md` 与 `docs/records/2026-10-18-worktree-integration.md`；并行做法与「一轮结束写手记」的硬规则见 `docs/dev/parallel-worktrees.md` 与 `AGENTS.md` §8。**
 
 | 维度 | 状态 |
 | --- | --- |
