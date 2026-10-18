@@ -385,3 +385,30 @@ export interface Diagnostic {
   readonly target: DiagnosticTarget;
   readonly evidence?: { readonly path: string; readonly range?: readonly [number, number] };
 }
+
+/**
+ * 结论的形状（C-08「结论必须绑定受检状态」的载体）。
+ *
+ * **字段以 `docs/specs/checks.md` §5 为唯一权威**（ADR-0001），本文件只是该形状在
+ * `core-schema` 里的落地，不构成第二份定义：改字段先改 checks.md §5。`verdict` 里
+ * 的 `stale` / `unknown` 与 `pass` / `fail` 在界面上必须分得开（ADR-0002）。
+ */
+export interface Conclusion {
+  /** 一次执行的 id。 */
+  readonly checkId: string;
+  /** 规则号，形如 `CHK-0x`。 */
+  readonly ruleId: string;
+  /** 分级：保存 / 关系 / 源码 / 发布（与 `DiagnosticCategory` 同一组值）。 */
+  readonly level: DiagnosticCategory;
+  /** `stale`（输入变过）与 `unknown`（说不清）不得被折叠成 `fail`。 */
+  readonly verdict: 'pass' | 'fail' | 'stale' | 'unknown';
+  readonly diagnostics: readonly Diagnostic[];
+  /** 受检文件（相对项目根），用于「变没变」的粗筛。 */
+  readonly inputs: readonly string[];
+  /** 受检输入的规范化哈希（`build-output.md` §4.1 的规范化规则）。 */
+  readonly inputDigest: string;
+  /** `project.json` / `templates/` / `toolVersion` 等非受检文件的指纹。 */
+  readonly externalInputs: readonly string[];
+  /** 仅用于展示；**不参与任何过期判断**（`checks.md` §5 第 3 条）。 */
+  readonly checkedAt: string;
+}

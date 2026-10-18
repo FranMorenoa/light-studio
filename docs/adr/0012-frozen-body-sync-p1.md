@@ -48,7 +48,8 @@ P1 把跨包共享形状收进 `core-schema` 时，实现与冻结正文撞了�
 
 1. `pnpm check` 全绿；`core-schema` 的导出面与 `packages.md` §5.1 逐条对得上（`Diagnostic` / `Severity` / `DiagnosticTarget` / `Conclusion` / `DiagnosticCode` / `DiagnosticCodeSpec` / `DiagnosticCategory` / `DIAGNOSTIC_CODES` / `LockInfo` / `LockMode` / `RESERVED_ADDRESSES` / `ADDRESS_MAX_LENGTH` / `graphemeCount` / `checkAddressFormat` / 六类 schema）。
 2. `pnpm docs:check` 八条全绿（新增 ADR 后索引由 `--write-index` 重生成、编号连续）。
-3. `git diff` 对三份冻结文件只有 §2 表列出的七处，没有顺手改别的句子。
+3. `git diff` 对三份冻结文件只有 §2 表列出的八处，没有顺手改别的句子。
+4. `Conclusion` 类型的字段与 `checks.md` §5 逐字一致（`level` 四值、`verdict` 含 `stale`/`unknown`、`inputs` 是 `string[]`）；`tests/unit/core-schema/conclusion.test.ts` 固定这四条。
 
 ## 5 被否决方案
 

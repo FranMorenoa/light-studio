@@ -27,6 +27,7 @@ export type {
 } from './schema-diagnostics.js';
 // 类型：跨包统一诊断与 46 条 code 表（docs/specs/diagnostics.md §6、§8.1）
 export type {
+  Conclusion,
   Diagnostic,
   DiagnosticCategory,
   DiagnosticCode,
