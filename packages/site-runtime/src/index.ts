@@ -1,6 +1,6 @@
 /**
  * site-runtime 的公开面（docs/architecture/packages.md §5.9；ADR-0016 / D-072）。
- * 本切片只交付插槽填充、路径与链接；React 渲染入口与 renderer 沙箱随后补齐。
+ * 三件事：插槽填充与路径、React 静态渲染、renderer.mjs 受控沙箱。
  */
 export const RENDER_CONTRACT_VERSION = 1;
 
@@ -12,3 +12,6 @@ export type { RenderedPage } from '@psb/core-schema';
 export { fillSlots } from './slots.js';
 export { resolveHref } from './href.js';
 export { buildSrcset } from './srcset.js';
+export { renderPage } from './page.js';
+export { renderMovedAlias, renderWithdrawn } from './aliases.js';
+export { runRendererScript } from './sandbox.js';
