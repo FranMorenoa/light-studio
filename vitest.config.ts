@@ -18,7 +18,7 @@ export default defineConfig({
     },
   },
   test: {
-    include: ['tests/**/*.test.ts'],
+    include: ['tests/**/*.test.ts', 'tests/**/*.test.tsx'],
     // `tests/perf/` 是 G-12 的测量脚本，会真构建一遍样本，只在人工跑
     // `pnpm perf:measure` 时执行（performance.md §3.4：不进 pnpm check）。
     exclude: ['node_modules/**', 'tests/.tmp/**', 'tests/e2e/**', 'tests/perf/**', '**/dist/**'],

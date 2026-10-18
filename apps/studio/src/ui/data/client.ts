@@ -22,6 +22,7 @@ import type {
   SavePayload,
   SaveRequest,
   StatePayload,
+  WorkContentPayload,
 } from './types.js';
 
 export type ClientMode = 'http' | 'mock';
@@ -32,6 +33,10 @@ export interface StudioClient {
   open(root: string): Promise<ApiResult<OpenPayload>>;
   state(): Promise<ApiResult<StatePayload>>;
   save(request: SaveRequest): Promise<ApiResult<SavePayload>>;
+  /** 读一件作品的 frontmatter 与正文（`GET /api/content/work/:id`，Wave 2 编辑页）。 */
+  getWorkContent(id: string): Promise<ApiResult<WorkContentPayload>>;
+  /** 保存一件作品的补丁（`POST /api/save` 的 `kind: 'work'`；补丁可含 `body` 写正文）。 */
+  saveWork(id: string, patch: Readonly<Record<string, unknown>>): Promise<ApiResult<SavePayload>>;
   runCheck(level: 'save' | 'publish'): Promise<ApiResult<CheckPayload>>;
   buildPreview(input?: { allowPartial?: boolean }): Promise<ApiResult<BuildPayload>>;
   /** 探测某语言的预览是否可展示（只读路由，`/api/preview/:locale/`）。 */
@@ -103,6 +108,9 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
     open: (root) => post<OpenPayload>('/api/open', { root }),
     state: () => request<StatePayload>('/api/state'),
     save: (input) => post<SavePayload>('/api/save', input),
+    getWorkContent: (id) =>
+      request<WorkContentPayload>(`/api/content/work/${encodeURIComponent(id)}`),
+    saveWork: (id, patch) => post<SavePayload>('/api/save', { kind: 'work', id, patch }),
     runCheck: (level) => post<CheckPayload>('/api/check', { level }),
     buildPreview: (input) => post<BuildPayload>('/api/build', input ?? {}),
     async probePreview(locale): Promise<PreviewProbe> {
