@@ -1,0 +1,166 @@
+/**
+ * 内存 mock：与 HTTP client 同一个 `StudioClient` 形状（studio-http.md 的载荷照抄）。
+ *
+ * 服务（B 树）没交付也能跑 dev 与单测；数据是一个典型项目的假样，不追求真实。
+ * 与契约的差异只有两处，都登记在工作树手记的待拍板项里：
+ * - `/api/state` 的 `works` / `pages` 明细是 C 树的扩展假设（契约只给了 counts）；
+ * - `buildPreview` 在 mock 里同步把预览翻成就绪（真实服务走异步任务 + 事件流）。
+ */
+import type { StudioClient } from './client.js';
+import type { ApiResult, CheckPayload, ProjectView, SiteView, StatePayload } from './types.js';
+
+/** ULID 形状的假 id（Crockford base32，26 位；不含 I/L/O/U）。 */
+function mockId(tail: string): string {
+  return `01JCQK5M7N9P2R4T6V8W0X2Z${tail}`.slice(0, 26);
+}
+
+const WORK_COVER = mockId('4A');
+const WORK_ALLEY = mockId('4B');
+const PAGE_HOME = mockId('6C');
+const PAGE_GALLERY = mockId('6D');
+const PAGE_ABOUT = mockId('6E');
+
+function initialProject(): ProjectView {
+  return {
+    schemaVersion: 1,
+    site: {
+      name: '临水映像',
+      author: '林晚',
+      sourceLocale: 'zh-CN',
+      locales: ['zh-CN', 'en'],
+      preset: 'editorial-black',
+      favicon: null,
+      footer: { 'zh-CN': '© 临水映像' },
+      basePath: '',
+    },
+    settings: { params: { enabled: true } },
+    navigation: [],
+    addresses: { 'zh-CN': { [PAGE_HOME]: 'home', [PAGE_GALLERY]: 'works' } },
+  };
+}
+
+export function createMockClient(): StudioClient {
+  let project = initialProject();
+  let revision = 0;
+  let previewBuilt = false;
+
+  const snapshot = (): ApiResult<StatePayload> => ({
+    ok: true,
+    value: {
+      root: 'C:/Users/demo/Pictures/linshui-site',
+      project: structuredClone(project),
+      lock: null,
+      counts: { pages: 3, works: 2, collections: 1, assets: 12 },
+      works: [
+        { id: WORK_COVER, kind: 'series', title: '潮汐之间', badge: 'idle' },
+        { id: WORK_ALLEY, kind: 'single', title: '巷口', badge: 'dirty' },
+      ],
+      pages: [
+        {
+          id: PAGE_HOME,
+          kind: 'home',
+          title: '首页',
+          order: 0,
+          inNavigation: true,
+          withdrawn: false,
+        },
+        {
+          id: PAGE_GALLERY,
+          kind: 'gallery',
+          title: '作品集',
+          order: 1,
+          inNavigation: true,
+          withdrawn: false,
+        },
+        {
+          id: PAGE_ABOUT,
+          kind: 'about',
+          title: '关于',
+          order: 2,
+          inNavigation: false,
+          withdrawn: false,
+        },
+      ],
+    },
+  });
+
+  return {
+    mode: 'mock',
+    health: () =>
+      Promise.resolve({
+        ok: true,
+        value: {
+          version: '0.0.0-mock',
+          appVersion: '0.0.0-mock',
+          startedAt: new Date(0).toISOString(),
+        },
+      }),
+    open: (root) =>
+      Promise.resolve({
+        ok: true,
+        value: {
+          root,
+          project: structuredClone(project),
+          counts: { pages: 3, works: 2, collections: 1, assets: 12 },
+        },
+      }),
+    state: () => Promise.resolve(snapshot()),
+    save: (request) => {
+      revision += 1;
+      project = applyPatch(project, request.patch);
+      return Promise.resolve({
+        ok: true,
+        value: { savedAt: new Date().toISOString(), revision },
+      });
+    },
+    runCheck: () => Promise.resolve(sampleCheck()),
+    buildPreview: () => {
+      previewBuilt = true;
+      return Promise.resolve({ ok: true, value: { taskId: '01JCQK5M7N9P2R4T6V8W0X2Z4F' } });
+    },
+    probePreview: () => Promise.resolve(previewBuilt ? { state: 'ready' } : { state: 'missing' }),
+  };
+}
+
+/** 第一波设置页只改 `site.*`；其余 patch 键忽略（服务端才是校验权威）。 */
+function applyPatch(current: ProjectView, patch: Readonly<Record<string, unknown>>): ProjectView {
+  const nextSite = (patch as { site?: Partial<SiteView> }).site;
+  if (nextSite === undefined) {
+    return current;
+  }
+  return { ...current, site: { ...current.site, ...nextSite } };
+}
+
+/**
+ * 假检查报告：三条样例覆盖 error / warning 两级与三种 target（真实 code 与
+ * params 键名照 diagnostics.md §6 抄，文案映射走 data/mapping.ts）。
+ * save / publish 两级在 mock 里返回同一份（真实服务按 checks.md 分级）。
+ */
+function sampleCheck(): ApiResult<CheckPayload> {
+  const diagnostics: CheckPayload['report']['diagnostics'] = [
+    {
+      code: 'work.cover_not_in_members',
+      severity: 'error',
+      params: { workId: WORK_COVER, coverAssetId: mockId('7F') },
+      target: { kind: 'work', id: WORK_COVER },
+      evidence: { path: 'content/works/cover.md', range: [12, 15] },
+    },
+    {
+      code: 'page.nav_missing_translation',
+      severity: 'warning',
+      params: { navIndex: 1, locale: 'en', pageId: PAGE_GALLERY },
+      target: { kind: 'project', id: 'project.json' },
+    },
+    {
+      code: 'address.too_long',
+      severity: 'error',
+      params: {
+        slug: 'spring-collection-2026-portrait-series-selection',
+        length: 63,
+        max: 60,
+      },
+      target: { kind: 'address', id: 'zh-CN:spring-collection-2026-portrait-series-selection' },
+    },
+  ];
+  return { ok: true, value: { report: { diagnostics }, conclusions: [] } };
+}

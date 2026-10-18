@@ -1,0 +1,162 @@
+/**
+ * Studio 数据入口：本机 HTTP 接口的唯一封装（`docs/architecture/studio-http.md`）。
+ *
+ * 界面层不碰 fs / git（ARCHITECTURE.md §11.1）；一切数据经 `StudioClient`。
+ * - 鉴权：`x-psb-token` 一次性令牌（§1）。来源按序：sessionStorage（壳或开发工具
+ *   注入，键 `psb.studio.token`）→ `/api/health` 载荷里的可选 `token` 字段。
+ *   两处都没有时请求照发，401 由 errorKind 分支兜住。
+ * - 信封（§2）：成功 `{ ok: true, value }`，失败 `{ ok: false, errorKind }`；
+ *   业务失败 HTTP 200，401/403/404 只用于鉴权与路由，非信封响应按状态码映射。
+ * - mock：`createStudioClient({ mock: true })` 换同形状的内存实现，
+ *   服务（B 树）没交付也能跑 dev（bootstrap 按 `VITE_MOCK=1` 选择）。
+ */
+import { createMockClient } from './mock.js';
+import type {
+  ApiFailure,
+  ApiResult,
+  BuildPayload,
+  CheckPayload,
+  HealthPayload,
+  OpenPayload,
+  PreviewProbe,
+  SavePayload,
+  SaveRequest,
+  StatePayload,
+} from './types.js';
+
+export type ClientMode = 'http' | 'mock';
+
+export interface StudioClient {
+  readonly mode: ClientMode;
+  health(): Promise<ApiResult<HealthPayload>>;
+  open(root: string): Promise<ApiResult<OpenPayload>>;
+  state(): Promise<ApiResult<StatePayload>>;
+  save(request: SaveRequest): Promise<ApiResult<SavePayload>>;
+  runCheck(level: 'save' | 'publish'): Promise<ApiResult<CheckPayload>>;
+  buildPreview(input?: { allowPartial?: boolean }): Promise<ApiResult<BuildPayload>>;
+  /** 探测某语言的预览是否可展示（只读路由，`/api/preview/:locale/`）。 */
+  probePreview(locale: string): Promise<PreviewProbe>;
+}
+
+export interface CreateStudioClientOptions {
+  readonly mock?: boolean;
+}
+
+export function createStudioClient(options: CreateStudioClientOptions = {}): StudioClient {
+  return options.mock === true ? createMockClient() : createHttpClient();
+}
+
+export interface HttpClientOptions {
+  /** 测试注入；缺省用全局 fetch（浏览器与 Node 24 都有）。 */
+  readonly fetchImpl?: typeof fetch;
+  /** 显式令牌；缺省从 sessionStorage 读。 */
+  readonly token?: string;
+}
+
+const TOKEN_STORAGE_KEY = 'psb.studio.token';
+
+export function createHttpClient(options: HttpClientOptions = {}): StudioClient {
+  const doFetch = options.fetchImpl ?? fetch;
+  let token: string | undefined = options.token ?? readStoredToken();
+
+  function readStoredToken(): string | undefined {
+    if (typeof sessionStorage === 'undefined') {
+      return undefined;
+    }
+    return sessionStorage.getItem(TOKEN_STORAGE_KEY) ?? undefined;
+  }
+
+  async function request<T>(path: string, init?: RequestInit): Promise<ApiResult<T>> {
+    const headers = new Headers(init?.headers);
+    if (token !== undefined) {
+      headers.set('x-psb-token', token);
+    }
+    let response: Response;
+    try {
+      response = await doFetch(path, { ...init, headers });
+    } catch {
+      // 连接被拒 / 服务没起：不是用户的错，也不是某条诊断，归环境错误。
+      return failure('env');
+    }
+    const body: unknown = await readJson(response);
+    if (isEnvelope<T>(body)) {
+      const maybeToken = readEnvelopeToken(body);
+      if (maybeToken !== undefined) {
+        token = maybeToken;
+      }
+      return body;
+    }
+    return failure(statusToErrorKind(response.status));
+  }
+
+  function post<T>(path: string, payload: unknown): Promise<ApiResult<T>> {
+    return request<T>(path, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+  }
+
+  return {
+    mode: 'http',
+    health: () => request<HealthPayload>('/api/health'),
+    open: (root) => post<OpenPayload>('/api/open', { root }),
+    state: () => request<StatePayload>('/api/state'),
+    save: (input) => post<SavePayload>('/api/save', input),
+    runCheck: (level) => post<CheckPayload>('/api/check', { level }),
+    buildPreview: (input) => post<BuildPayload>('/api/build', input ?? {}),
+    async probePreview(locale): Promise<PreviewProbe> {
+      const headers = new Headers();
+      if (token !== undefined) {
+        headers.set('x-psb-token', token);
+      }
+      let response: Response;
+      try {
+        response = await doFetch(`/api/preview/${encodeURIComponent(locale)}/`, { headers });
+      } catch {
+        return { state: 'unreachable' };
+      }
+      if (response.ok) {
+        return { state: 'ready' };
+      }
+      return response.status === 404 ? { state: 'missing' } : { state: 'unreachable' };
+    },
+  };
+}
+
+async function readJson(response: Response): Promise<unknown> {
+  try {
+    return (await response.json()) as unknown;
+  } catch {
+    return null;
+  }
+}
+
+function isEnvelope<T>(body: unknown): body is ApiResult<T> {
+  return typeof body === 'object' && body !== null && 'ok' in body && typeof body.ok === 'boolean';
+}
+
+/** 宽容位：健康载荷若带 `token` 字段，后续请求直接复用（见文件头鉴权说明）。 */
+function readEnvelopeToken(envelope: ApiResult<unknown>): string | undefined {
+  if (envelope.ok && typeof envelope.value === 'object' && envelope.value !== null) {
+    const token = (envelope.value as { token?: unknown }).token;
+    if (typeof token === 'string') {
+      return token;
+    }
+  }
+  return undefined;
+}
+
+function statusToErrorKind(status: number): ApiFailure['errorKind'] {
+  if (status === 401 || status === 403) {
+    return 'precondition';
+  }
+  if (status === 404) {
+    return 'usage';
+  }
+  return 'internal';
+}
+
+function failure(errorKind: ApiFailure['errorKind']): ApiFailure {
+  return { ok: false, errorKind };
+}

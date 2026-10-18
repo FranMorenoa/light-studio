@@ -1,0 +1,168 @@
+/**
+ * Studio HTTP 接口的载荷类型（`docs/architecture/studio-http.md` 的形状镜像）。
+ *
+ * 为什么本树自带一份：`apps/studio` 的 package.json（脚手架钉住）只声明了
+ * `@psb/ui-kit`，F8 禁止 import 未声明的内部包，core-schema 的类型拿不到；
+ * 这里只镜像界面消费到的形状，字段名以 studio-http.md / data-model.md 为准。
+ * B 树交付后若形状有出入，以契约为准改这里，不改接口路由。
+ */
+
+/** skill-commands.md §3.4 的九值；HTTP 信封与本地分支共用。 */
+export type ErrorKind =
+  | 'usage'
+  | 'precondition'
+  | 'schema'
+  | 'diagnostics'
+  | 'readonly'
+  | 'locked'
+  | 'env'
+  | 'internal'
+  | 'version';
+
+/** studio-http.md §2：成功 `{ ok: true, value }`。 */
+export interface ApiSuccess<T> {
+  readonly ok: true;
+  readonly value: T;
+}
+
+/** studio-http.md §2：失败 `{ ok: false, errorKind, diagnostics? }`（业务失败 HTTP 200）。 */
+export interface ApiFailure {
+  readonly ok: false;
+  readonly errorKind: ErrorKind;
+  readonly diagnostics?: readonly AppDiagnostic[];
+}
+
+export type ApiResult<T> = ApiSuccess<T> | ApiFailure;
+
+/** ARCHITECTURE.md §11.5 的 Diagnostic 形状（界面侧只读镜像）。 */
+export interface AppDiagnostic {
+  readonly code: string;
+  readonly severity: 'error' | 'warning' | 'info';
+  readonly params: Readonly<Record<string, string | number | boolean | readonly string[]>>;
+  readonly target: Readonly<{ kind: string; id: string }>;
+  readonly evidence?: Readonly<{ path: string; range?: readonly [number, number] }>;
+}
+
+/** GET /api/health。`token` 是 C 树的宽容位：B 树若把一次性令牌放进健康载荷，界面就直接取用。 */
+export interface HealthPayload {
+  readonly version: string;
+  readonly appVersion: string;
+  readonly startedAt: string;
+  readonly token?: string;
+}
+
+/** data-model.md §3 的 Localized（缺语言键回退 sourceLocale）。 */
+export type Localized<T> = Partial<Record<string, T>>;
+
+export interface SiteView {
+  readonly name: string;
+  readonly author: string;
+  readonly sourceLocale: string;
+  readonly locales: readonly string[];
+  readonly preset: string;
+  readonly favicon: string | null;
+  readonly footer: Localized<string>;
+  readonly basePath: string;
+}
+
+export interface ProjectView {
+  readonly schemaVersion: number;
+  readonly site: SiteView;
+  readonly settings: Readonly<{ params: Readonly<{ enabled: boolean }> }>;
+  readonly navigation: readonly Readonly<{
+    pageId: string;
+    label: Localized<string>;
+    order: number;
+  }>[];
+  readonly addresses: Readonly<Record<string, Readonly<Record<string, string>>>>;
+}
+
+/** `.lock` 快照（core-schema LockInfo 形状）；null = 无锁、可写。 */
+export interface LockSnapshotView {
+  readonly pid: number;
+  readonly host: string;
+  readonly startedAt: string;
+  readonly appVersion: string;
+  readonly mode?: 'process' | 'session';
+  readonly sessionId?: string;
+  readonly task?: string;
+}
+
+export interface CountsPayload {
+  readonly pages: number;
+  readonly works: number;
+  readonly collections: number;
+  readonly assets: number;
+}
+
+/**
+ * 作品列表行（界面视图）。注意：studio-http.md 第一波只给了 `counts`，没有
+ * 作品/页面明细的成文路由——本字段是 C 树在 `/api/state` 上的**扩展假设**，
+ * B 树未提供时为 undefined，界面显示空态（见工作树手记的待拍板项）。
+ */
+export interface WorkSummaryView {
+  readonly id: string;
+  readonly kind: 'single' | 'series';
+  readonly title: string;
+  readonly badge: 'idle' | 'dirty' | 'saved' | 'checked' | 'fresh' | 'stale' | 'failed';
+}
+
+/** 页面列表行（界面视图），同上：B 树未提供时为 undefined。 */
+export interface PageSummaryView {
+  readonly id: string;
+  readonly kind: 'home' | 'about' | 'gallery' | 'detail-preset' | 'custom';
+  readonly title: string;
+  readonly order: number;
+  readonly inNavigation: boolean;
+  readonly withdrawn: boolean;
+}
+
+/** GET /api/state。 */
+export interface StatePayload {
+  readonly root: string;
+  readonly project: ProjectView;
+  readonly lock: LockSnapshotView | null;
+  readonly counts: CountsPayload;
+  readonly works?: readonly WorkSummaryView[];
+  readonly pages?: readonly PageSummaryView[];
+}
+
+/** POST /api/open 的成功载荷。 */
+export interface OpenPayload {
+  readonly root: string;
+  readonly project: ProjectView;
+  readonly counts: CountsPayload;
+}
+
+/** POST /api/save 的请求与成功载荷。 */
+export interface SaveRequest {
+  readonly kind: 'page' | 'work' | 'collection' | 'project';
+  /** project 级没有实体 id，按 diagnostics.md §5 的 target 约定用相对路径。 */
+  readonly id: string;
+  readonly patch: Readonly<Record<string, unknown>>;
+}
+
+export interface SavePayload {
+  readonly savedAt: string;
+  readonly revision: number;
+}
+
+/**
+ * POST /api/check 的成功载荷。完整 report / conclusions 形状以 skill-commands.md §3
+ * 为唯一权威；第一波界面只消费 `report.diagnostics`，其余字段原样透传不解析。
+ */
+export interface CheckPayload {
+  readonly report: Readonly<{ diagnostics?: readonly AppDiagnostic[] }>;
+  readonly conclusions: readonly unknown[];
+}
+
+/** POST /api/build → `202 { taskId }`（进度事件本波未接，见工作树手记）。 */
+export interface BuildPayload {
+  readonly taskId: string;
+}
+
+/** 预览可用性探测结果（GET /api/preview/:locale/ 的状态投影）。 */
+export type PreviewProbe =
+  | Readonly<{ state: 'ready' }>
+  | Readonly<{ state: 'missing' }>
+  | Readonly<{ state: 'unreachable' }>;
