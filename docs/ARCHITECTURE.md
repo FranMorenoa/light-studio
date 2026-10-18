@@ -112,6 +112,7 @@
 | D-059 | 地址保留字**以契约为唯一来源**：12 词就是 D-054 那 12 个路由词，冻结在 `core-schema/src/address-reserved.ts`；删掉 `CheckInput.reservedAddresses` 覆盖口子；加词开 ADR（沿用 D-Q05） | **已定 2026-10-18（ADR-0010）** | 核实发现清单根本不在契约点名的 `address-reserved.ts`（该文件从未创建），而是写在 `checks` 里且是另一组系统目录词，还留着「调用方整份替换」的口子；站长拍板「只由契约定义，不给用户自定义」 | 低 |
 | D-060 | **开发期解析只用 `@psb/source` 一条条件**：13 个包 `exports["."]` 加该条件、根 `tsconfig.json` 加 `customConditions`、`vitest` 加同名 `resolve.conditions`、`eslint` 的 `projectService` 指向 `tsconfig.lint.json`、`dependency-cruiser` 的 `conditionNames` 把它排第一（ADR-0011 §6 补记）；`dist` 只服务发布与产物，禁 `paths` 别名 | **已定 2026-10-18（ADR-0011）** | `ADR-0009` §3.8 的「`tsc` 与 `vitest` 仍解析 `dist`」在阶段 1 不成立——全仓没有一个 `dist`，也没有一条跨包 import，P1 第一步回填就会撞 `TS2307`；退化成「只有 `apps/*` 读源码」救不了 P1，因为回填本身就要按包名引用。门禁自己的解析器另算一处，缺它 `deps:check` 会误报「未声明依赖」 | 中 |
 | D-061 | **冻结正文对齐已拍的 D**：八处逐条订正——G1 去掉 `Result`、§5.1 删 `Result` 行/`DIAGNOSTIC_CODES` 改 `DiagnosticCodeSpec[]`/`checkAddressFormat` 返回 `boolean`/补 `LockInfo`、§5.2 `LockInfo` 改 re-export、`testing.md` §3.3 补夹具层目录、`checks.md` §4 CHK-01 举例改路由词、`Conclusion` 两处不再重述字段 | **已定 2026-10-18（ADR-0012）** | P1 落地后冻结正文与实现/已拍决定有八处不一致，其中 3 处是旧的「五形状都归 L0」在扩散（`Result`、`Conclusion` 字段各写一遍）；订正正文而不是让代码迁就旧签名，才能保住 D-051 / D-052 / D-055 / D-059 的结论 | 低 |
+| D-062 | **`postcss@8.5.30` 进内核运行时依赖白名单**，只允许 `templates` 用它做 CSS 静态扫描（parse、不装插件）；其它包要用第三方解析器必须另开 ADR | **已定 2026-10-18（ADR-0013）** | `packages.md` §5.5 已经把 postcss 写成 templates 的依赖，而 `toolchain.md` §4.2 的白名单没有它——两条冻结契约对不上，templates 树第一步就会停在「不加白名单外依赖」；正则扫 CSS 又被 §5.5 明确否掉 | 低 |
 
 ## 3. 硬约束
 

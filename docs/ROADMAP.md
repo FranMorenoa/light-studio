@@ -121,23 +121,28 @@ sources:
 
 #### 4.3.2 下一批（阶段 1 第二批）建议批次
 
-四个批次按依赖排序。**P1 已于 2026-10-18 完成并合入 `main`（Round 17）**；接下来 P2（`compose` + `site-runtime`）与 P3 的第一段（`templates`）写范围不重叠，**可以两棵树并行**；`skill-cli` 等 P2 定下产物结构后再单树做：
+四个批次按依赖排序。**P1 已于 2026-10-18 完成并合入 `main`（Round 17）**。剩下的 P2 / P3 是一条**严格依赖链**，不能拆成并行的树：`templates`（L3）→ `compose`（L6，`packages.md` §5.8 的依赖列了 `templates`：要用 `TemplateBundle` / `loadTemplate`）→ `site-runtime`（L7，§5.9 的依赖列了 `compose`：入参是 `ComposedSite` / `ComposedPage`）→ `skill-cli`（L8，调前两者的产物）。**每棵树的产物就是下一棵的输入类型，硬拆只会让下游树红着等上游**：
 
 | 批次 | 内容 | 依赖 | 完成判据 |
 | --- | --- | --- | --- |
 | **P1 收口**（已完成 2026-10-18，Round 17） | 六处跨包类型副本回填 `core-schema` 并删除（D-052）；补齐 `core-schema` 冻结公开面缺的 `RESERVED_ADDRESSES` / `checkAddressFormat` / `Conclusion`，把 `DIAGNOSTIC_CODES` 收进 `core-schema`；保留字落点收进 `core-schema/src/address-reserved.ts` 并删掉 `CheckInput.reservedAddresses` 覆盖口子（D-059）；按 D-060 接源码解析（13 包 `exports["."]` 加 `@psb/source`、根 `tsconfig.json` 加 `customConditions`、`vitest` 加同名 conditions、`eslint` 指 `tsconfig.lint.json`、门禁 `conditionNames` 排第一）；`git-service` 真实用例迁夹具层（D-055） | 无 | 已全部满足：`interface Diagnostic/DiagnosticTarget/LockInfo` 只剩 `core-schema`；保留字覆盖口 0 命中；跨包引用 10 处；`pnpm check` 全绿（37 文件 482 测试）且单元层最慢 1.5s |
-| **P2 主链** | `compose`（L6）最小闭环：模板渲染 + `dist/` 写出 + `manifest.json`；`site-runtime`（L7）把渲染产物落成可打开的静态站 | P1（已完成） | 用三样本项目之一生成一个能在浏览器打开的站；`build-output.md` 的 scope 与指纹可复算 |
-| **P3 表面** | `templates`（L3）把五套预设里至少两套做成声明式清单（可与 P2 并行）；`skill-cli`（L8）只做 `init` / `check` / `build` 三条（等 P2 的产物结构定下来） | templates 无；skill-cli 依赖 P2 | `node packages/skill-cli/dist/index.js build <dir>` 产出一个站；退出码与 `skill-commands.md` 一致 |
-| **P4 账外** | G-12 性能预算（`docs/specs/performance.md`）；`.github/CODEOWNERS` 与 `ISSUE_TEMPLATE/config.yml` 的占位替换；P-06 组件库 A/B | 无（可与 P2–P3 同时） | G-12 冻结；两处占位换成真实账号；A/B 记录四个数 |
+| **P2 模板** | `templates`（L3）最小闭环：`TemplateManifestSchema` + 10 个插槽的封闭集、`loadTemplate` 的 14 条顺序校验、预设解析、`checkSwapCompatibility`、`scanStyles`（`postcss@8.5.30`，D-062）；五套预设里至少两套做成声明式清单 | 无（链头） | `packages/templates` 的公开面与 `packages.md` §5.5 逐条对上；单元 + 契约测试覆盖 §11 的 14 条；`pnpm check` 全绿 |
+| **P3 渲染链** | `compose`（L6）：引用闭包、`Page.modules[]` 顺序、`SiteManifest` 与五个 scope 的 `sourceFingerprints`、`ArtifactFreshness`；`site-runtime`（L7）：插槽填充、`srcset`/`sizes`、`build-output.md` §8 的唯一路径实现、`lang`/`hreflang`、旧地址页与撤下页、`renderer.mjs` 沙箱 | P2 | 用三样本项目之一算出 `ComposedSite`，渲染出 html 并落成能在浏览器打开的静态站；`build-output.md` 的 scope 与指纹可复算 |
+| **P4 表面** | `skill-cli`（L8）只做 `init` / `check` / `build` 三条：`build` 走 compose → site-runtime → 写盘 | P3 | `node packages/skill-cli/dist/index.js build <dir>` 产出一个站；退出码与 `skill-commands.md` 一致 |
+| **P5 账外** | G-12 性能预算（`docs/specs/performance.md`）；`.github/CODEOWNERS` 与 `ISSUE_TEMPLATE/config.yml` 的占位替换；P-06 组件库 A/B | 无（随时可插，不需要树） | G-12 冻结；两处占位换成真实账号；A/B 记录四个数 |
 
-两条硬边界（第三条随 P1 完成失效）：① `templates`（L3）必须先于 `compose`（L6）动：模板是能力清单，`compose` 是它的执行者，清单不定就没有可渲染的东西（2026-10-18 按 `packages.md` §3 的层号改正）；② P4 的 G-12 只写文档不写代码，`main` 合并前不做新依赖。
+一条硬边界：**P5 的 G-12 只写文档不写代码**，`main` 合并前不做新依赖；其余三段必须按 P2 → P3 → P4 的顺序串行，理由见上（每段的产物是下一段的输入类型）。
 
-**并行度（拆树前先读这条）**：接下来最多两个树。
+**并行度（拆树前先读这条）**：**这一批没有安全的并行窗口**，建议全部单树串行；能并行的是「主会话写文档」与「一棵树写代码」这种组合：
 
-- **P2 相邻段单树**：`compose` + `site-runtime` 一棵（`compose` 依赖 `build-output.md` 的产物契约，两包共用同一批指纹与 manifest 定义，拆开就是抢写同一份形状）。
-- **与它并行的第二棵**：`templates`，只用已冻结的 `template-contract.md`，写范围是 `packages/templates` 与它自己的测试，不碰 `compose`。
-- **P4 随时可插**：G-12 只写 `docs/specs/performance.md`，占位替换只改 `.github/`，与谁都不撞。
-- **`skill-cli` 放最后**：它调 `compose` 的产物，要等 `dist` 结构与 `manifest.json` 定下来才有可封装的东西。
+- **P2 单树**：`templates` 是链头，`compose` 在等它的 `TemplateBundle`，没有第二棵树可并。
+- **P3 单树**：`compose` 与 `site-runtime` 共用同一批类型（`ComposedSite` / `ComposedPage`），拆两棵就是抢写同一份形状。
+- **P4 单树**：`skill-cli` 要等 `compose` + `site-runtime` 都有东西可调。
+- **P5 可随时插**：G-12 只写 `docs/specs/performance.md`，占位替换只改 `.github/`，与代码树不撞——但它不需要工作树，主会话直接做即可。
+
+（2026-10-18 修正：上一版写「`templates` 与 `compose` + `site-runtime` 可以两棵树并行」是错的，与本节硬边界①和 `packages.md` §5.8 / §5.9 的依赖列矛盾；并入 `main` 的代码里 `compose` 若要 `import '@psb/templates'`，那棵树在 `templates` 落地前根本编译不过。）
+
+**P1 的写范围（已完成，留档备查）**：六个包的 `src`（删副本、改按包名引用）与它们的 `package.json`（新增 `"@psb/core-schema": "workspace:*"`，D-049）、`packages/core-schema`（新建 `diagnostics.ts` / `address-reserved.ts` / `lock.ts`，补公开面）、13 个包 `exports["."]` 里的 `@psb/source` 条件（D-060）、`tests/unit/*` 与新建的 `tests/fixtures/git-service/`（D-055）、**以及只这四处根文件**：根 `tsconfig.json`、新建 `tsconfig.lint.json`、`vitest.config.ts`、`eslint.config.mjs`；另加一处门禁配置 `packages/.dependency-cruiser.js` 的 `conditionNames`（A-01 裁定后由主会话落）。`pnpm-lock.yaml` 因 workspace 依赖变化而更新，属预期。
 
 **P1 的写范围（已完成，留档备查）**：六个包的 `src`（删副本、改按包名引用）与它们的 `package.json`（新增 `"@psb/core-schema": "workspace:*"`，D-049）、`packages/core-schema`（新建 `diagnostics.ts` / `address-reserved.ts` / `lock.ts`，补公开面）、13 个包 `exports["."]` 里的 `@psb/source` 条件（D-060）、`tests/unit/*` 与新建的 `tests/fixtures/git-service/`（D-055）、**以及只这四处根文件**：根 `tsconfig.json`、新建 `tsconfig.lint.json`、`vitest.config.ts`、`eslint.config.mjs`；另加一处门禁配置 `packages/.dependency-cruiser.js` 的 `conditionNames`（A-01 裁定后由主会话落）。`pnpm-lock.yaml` 因 workspace 依赖变化而更新，属预期。
 
