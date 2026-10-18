@@ -68,8 +68,8 @@ function writeJson(res: ServerResponse, status: number, body: unknown): void {
   res.end(payload);
 }
 
-export function sendEnvelope(res: ServerResponse, envelope: StudioEnvelope): void {
-  writeJson(res, 200, envelope);
+export function sendEnvelope(res: ServerResponse, envelope: StudioEnvelope, status = 200): void {
+  writeJson(res, status, envelope);
 }
 
 export function sendTransportFailure(res: ServerResponse, failure: TransportFailure): void {

@@ -149,7 +149,9 @@ export async function handleRequest(
           );
           return;
         }
-        sendEnvelope(res, await deps.service.startBuild(allowPartial === true));
+        const envelope = await deps.service.startBuild(allowPartial === true);
+        // 接受 = 202 + taskId（studio-http.md §3 唯一的非 200 业务响应）；拒绝仍是 200。
+        sendEnvelope(res, envelope, envelope.ok ? 202 : 200);
       });
       return;
     default:
