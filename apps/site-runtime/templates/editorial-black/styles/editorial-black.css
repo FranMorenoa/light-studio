@@ -1,0 +1,59 @@
+/*
+ * 编辑黑金 / editorial-black.css —— 主题层。
+ *
+ * 只覆盖令牌取值与少量强调（金线、字距、衬线标题），不改结构：用户换主题时不必
+ * 重读 base.css，也不会因为漏抄一条栅格规则把版式改塌。
+ */
+
+[data-slot='site.header'] {
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.tpl-eyebrow {
+  margin: 0 0 var(--space-2);
+  font-family: var(--sans);
+  font-size: var(--text-xs);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.tpl-title {
+  font-weight: 400;
+}
+
+.tpl-item-media {
+  box-shadow: 0 0 0 1px var(--gold);
+}
+
+[data-slot='detail.meta'] {
+  max-width: var(--public-max);
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+[data-slot='detail.gallery'] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: var(--public-max);
+  margin: 0 auto;
+  padding: var(--space-5);
+}
+
+[data-slot='list.item'] {
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--gold);
+}
+
+[data-slot='list.empty'] {
+  padding: var(--space-6) 0;
+  font-family: var(--sans);
+  font-size: var(--text-sm);
+  color: var(--subtle);
+}

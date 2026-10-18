@@ -1,0 +1,163 @@
+/*
+ * 满幅 / full-frame.css —— 单列贴边，图大于字。
+ *
+ * 与编辑黑金相反：这里不设公共最大宽度（`--public-max` 故意不用），画面直接顶到视口
+ * 两侧；字号大、间距大，文字只作说明。同一份样式服务五类页面的 layout，差异靠
+ * `data-slot` 钩子分派。
+ *
+ * 静态红线同 §7.3：无标签选择器、无色字面量、无 !important；断点只用 767 / 1120。
+ */
+
+.tpl-canvas {
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: var(--sans);
+}
+
+[data-slot='site.header'] {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+}
+
+.tpl-brand {
+  font-family: var(--serif);
+  font-size: var(--text-base);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.tpl-nav {
+  display: flex;
+  gap: var(--space-4);
+  font-size: var(--text-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.tpl-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.tpl-link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+[data-slot='page.hero'] {
+  padding: var(--space-6) var(--space-5) var(--space-5);
+}
+
+.tpl-title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: var(--text-title);
+  line-height: 1.05;
+  color: var(--ink);
+}
+
+.tpl-lede {
+  max-width: 30em;
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-base);
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+[data-slot='page.body'] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-5);
+}
+
+.tpl-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.tpl-frame {
+  background-color: var(--media);
+}
+
+.tpl-frame-wide {
+  aspect-ratio: 3 / 2;
+}
+
+.tpl-frame-tall {
+  aspect-ratio: 4 / 5;
+}
+
+.tpl-caption {
+  margin: 0;
+  padding: var(--space-2) 0 0;
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  color: var(--subtle);
+}
+
+[data-slot='detail.gallery'] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+}
+
+[data-slot='detail.meta'] {
+  padding: var(--space-3) var(--space-5) var(--space-5);
+  border-top: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+[data-slot='page.aside'] {
+  padding: 0 var(--space-5);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+[data-slot='page.footer'] {
+  padding: var(--space-5);
+  border-top: 1px solid var(--line);
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+[data-slot='list.item'] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+[data-slot='list.empty'] {
+  padding: var(--space-6) 0;
+  font-size: var(--text-sm);
+  color: var(--subtle);
+}
+
+@media (min-width: 1120px) {
+  [data-slot='page.body'] {
+    padding: var(--space-6);
+  }
+
+  [data-slot='page.hero'] {
+    padding: var(--space-6);
+  }
+}
+
+@media (max-width: 767px) {
+  .tpl-title {
+    font-size: var(--text-lg);
+  }
+
+  [data-slot='page.hero'] {
+    padding: var(--space-5) var(--space-4);
+  }
+}
