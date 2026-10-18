@@ -54,3 +54,11 @@ sources:
 | `paths` 别名映射 `@psb/*` | 第二套机制；vitest 还要再配 `alias`，两处将来必然漂移，且它与 `exports` 白名单是两套真相 |
 | 退化成「只有 `apps/*` 解析源码」 | 救不了 P1：回填本身就要按包名引用 |
 | 各包继续留副本 | 正是本批要消灭的东西（D-052 / D-059） |
+
+## 6 补记（2026-10-18，第五处接线：依赖门禁）
+
+P1 落地后实测，`pnpm deps:check` 仍报 4 条 `internal-imports-must-be-declared`（`checks` / `validation` / `project-io` / `git-service` → `@psb/core-schema`）。原因是 `packages/.dependency-cruiser.js` 的 `enhancedResolveOptions.conditionNames` 只有 `['import', 'types', 'node']`，dependency-cruiser 用 enhanced-resolve 自己解析，**不读 `customConditions`**，于是先命中 `exports["."].types → ./dist/index.d.ts`（不存在）→ 判定为未解析。
+
+**接线表补第五处**：`packages/.dependency-cruiser.js` 的 `conditionNames` 改为 `['@psb/source', 'import', 'types', 'node']`。顺序不能反：`@psb/source` 必须排第一，否则前三个条件先命中不存在的 `dist`，等于没加。改后实测 `✔ no dependency violations found (63 modules, 138 dependencies cruised)`。
+
+这条只影响门禁自己的解析器，不改门的规则；`@psb/source` 是内部条件，不构成对外承诺（同 §3 最后一条）。

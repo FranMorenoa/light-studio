@@ -110,7 +110,7 @@
 | D-057 | `NavigationItem.slug` 在阶段 2 修订为**可选覆盖**（仅「地址由导航项决定」的场景使用）；当前实现按「模板不能覆盖地址段」处理 | **已定 2026-10-18（ADR-0009）** | `TemplateNavigationItem` 无 `slug`、数据模型有，两边对不上；地址归属是用户可感知的，不能由模板偷偷改 | 低 |
 | D-058 | 文档日期统一写实际日期，历史文件不回改；`ARCHITECTURE` §13 的轮次编号取现有最大号 +1（本轮 **Round 16**），不按工作树拆号 | **已定 2026-10-18（ADR-0009）** | 六树并行期间文档出现 `2026-10-17` / `2026-10-18` 混写；轮次按工作树拆会让「这一轮改了什么」变成六份互不引用的清单 | 低 |
 | D-059 | 地址保留字**以契约为唯一来源**：12 词就是 D-054 那 12 个路由词，冻结在 `core-schema/src/address-reserved.ts`；删掉 `CheckInput.reservedAddresses` 覆盖口子；加词开 ADR（沿用 D-Q05） | **已定 2026-10-18（ADR-0010）** | 核实发现清单根本不在契约点名的 `address-reserved.ts`（该文件从未创建），而是写在 `checks` 里且是另一组系统目录词，还留着「调用方整份替换」的口子；站长拍板「只由契约定义，不给用户自定义」 | 低 |
-| D-060 | **开发期解析只用 `@psb/source` 一条条件**：13 个包 `exports["."]` 加该条件、根 `tsconfig.json` 加 `customConditions`、`vitest` 加同名 `resolve.conditions`、`eslint` 的 `projectService` 指向 `tsconfig.lint.json`；`dist` 只服务发布与产物，禁 `paths` 别名 | **已定 2026-10-18（ADR-0011）** | `ADR-0009` §3.8 的「`tsc` 与 `vitest` 仍解析 `dist`」在阶段 1 不成立——全仓没有一个 `dist`，也没有一条跨包 import，P1 第一步回填就会撞 `TS2307`；退化成「只有 `apps/*` 读源码」救不了 P1，因为回填本身就要按包名引用 | 中 |
+| D-060 | **开发期解析只用 `@psb/source` 一条条件**：13 个包 `exports["."]` 加该条件、根 `tsconfig.json` 加 `customConditions`、`vitest` 加同名 `resolve.conditions`、`eslint` 的 `projectService` 指向 `tsconfig.lint.json`、`dependency-cruiser` 的 `conditionNames` 把它排第一（ADR-0011 §6 补记）；`dist` 只服务发布与产物，禁 `paths` 别名 | **已定 2026-10-18（ADR-0011）** | `ADR-0009` §3.8 的「`tsc` 与 `vitest` 仍解析 `dist`」在阶段 1 不成立——全仓没有一个 `dist`，也没有一条跨包 import，P1 第一步回填就会撞 `TS2307`；退化成「只有 `apps/*` 读源码」救不了 P1，因为回填本身就要按包名引用。门禁自己的解析器另算一处，缺它 `deps:check` 会误报「未声明依赖」 | 中 |
 
 ## 3. 硬约束
 
