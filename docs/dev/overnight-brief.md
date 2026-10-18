@@ -1,7 +1,7 @@
 # 夜间推进简报（Wave 3）
 
 > 这份文件是给「一个人连续跑一晚」的智能体的任务书。读完它、`docs/AGENTS` 与 `docs/roadmap` 指定材料后直接开工；不要在群里等人回话。
-> 工作目录：`E:\project\code\Photography\studio-w3-overnight`（工作树）；分支：`feat/w3-overnight`；基线：`main` 的 `e4be442`。
+> 工作目录：`E:\project\code\Photography\studio-w3-overnight`（工作树）；分支：`feat/w3-overnight`；基线：`f7ed27b`（main 上含本简报）。
 > 主线仓库 `E:\project\code\photography-site-builder` 的 `main` 今晚**不要动**：所有提交留在本工作树的分支上。
 
 ## 0. 你是谁来着
