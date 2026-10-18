@@ -1,16 +1,16 @@
 /**
- * Studio 界面的装配入口（脚手架占位，C 树替换为真实 AppShell）。
+ * Studio 界面的装配入口（`main.tsx` 只调用本函数）。
  *
- * 约定：`main.tsx` 只调用本函数；路由、三栏壳、页面都在 `src/ui/` 下。
+ * 约定：`main.tsx` 只做 React 挂载；壳、路由、数据、页面都在 `src/ui/` 下，
  * C 树只写 `src/ui/**`，不改 `main.tsx` 与 `vite.config.mjs`。
+ * 数据模式：`VITE_MOCK=1` 换内存 mock（服务没起也能跑 dev），否则走本机 HTTP。
  */
 import type { ReactElement } from 'react';
 
+import { StudioApp } from './app/StudioApp.js';
+import { createStudioClient } from './data/client.js';
+
 export function mountStudio(): ReactElement {
-  return (
-    <main style={{ fontFamily: 'system-ui, sans-serif', padding: '2rem' }}>
-      <h1>Studio</h1>
-      <p>界面脚手架：等待 C 树按 feature 目录填充。</p>
-    </main>
-  );
+  const client = createStudioClient({ mock: import.meta.env.VITE_MOCK === '1' });
+  return <StudioApp client={client} />;
 }

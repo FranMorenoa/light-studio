@@ -77,6 +77,7 @@ status: living
 - [2026-10-18 A 树工作手记（阶段 1 第二批 P1「收口」）](records/2026-10-18-A-工作树手记.md)
 - [2026-10-18 B 树工作树手记（Studio 本机服务第一波）](records/2026-10-18-B-工作树手记.md) —— B 树在 feat/b-studio-server 上实现 127.0.0.1 的 Studio HTTP+SSE 服务；记录依赖接线的边界偏离、六处解释性口径、与 C 树对接的载荷细节与四个待拍板项
 - [2026-10-18 C 树工作手记（阶段 1 第二批 P2「`templates` 契约级实现」）](records/2026-10-18-C-工作树手记.md)
+- [2026-10-18 C2 工作树手记（阶段 2 第一波：Studio 界面壳）](records/2026-10-18-C2-工作树手记.md)
 - [2026-10-18 D 工作树手记（渲染链：compose + site-runtime）](records/2026-10-18-D-工作树手记.md)
 - [2026-10-18 E 工作树手记（P4 skill-cli：命令面、构建编排、D-084）](records/2026-10-18-E-工作树手记.md)
 - [i18n / ui-tokens 数据层落地与六项待拍板](records/2026-10-18-i18n-ui-tokens-待拍板.md) —— 工作树 B 把 @psb/i18n 文案骨架与 @psb/ui-tokens 令牌包写完后，pnpm check 只剩依赖门禁对包内相对导入的误伤；本记录留事实、证据与六件等拍板的事，未改任何冻结件

@@ -1,0 +1,256 @@
+/**
+ * 工作台容器：三栏壳（AppShell）+ hash 路由 + 数据装配。
+ *
+ * - 数据只经 StudioClient（本机 HTTP 或 mock）；界面层不碰 fs / git（§11.1）。
+ * - 右栏诊断：界面拿 `{ code, params }`，按 code 查表渲染（§6.2 / §11.5），
+ *   `Diagnostic` → `DiagnosisView` 的映射在 data/mapping.ts（P-Q07）。
+ * - hash 变化由浏览器原生 `hashchange` 驱动，导航项是普通 `<a href="#/…">`。
+ * - `.lock` 非空时主区顶部挂 ReadOnlyBanner（M09-R03：不自动解锁，只提示）。
+ * - Node/SSR 环境（单测）没有 window，`readCurrentRoute` 回默认入口；副作用
+ *   都在 effect 里，renderToStaticMarkup 只会渲染加载态与壳结构。
+ */
+import { useCallback, useEffect, useState } from 'react';
+import type { ReactElement } from 'react';
+import { AppShell, ReadOnlyBanner, ThemeProvider } from '@psb/ui-kit';
+import type { DiagnosisView } from '@psb/ui-kit';
+
+import { messages } from './messages.js';
+import { errorKindLabels } from './messages.js';
+import { pageStyle } from './styles.js';
+import { ROUTE_ORDER, readCurrentRoute, routeToHash } from './router.js';
+import type { RouteId } from './router.js';
+import { DiagnosticsPanel } from './DiagnosticsPanel.js';
+import { ProjectOverviewPage } from '../routes/ProjectOverviewPage.js';
+import { WorksPage } from '../routes/WorksPage.js';
+import { PagesPage } from '../routes/PagesPage.js';
+import { SettingsPage } from '../routes/SettingsPage.js';
+import type { SaveOutcome } from '../routes/SettingsPage.js';
+import { PreviewPage } from '../routes/PreviewPage.js';
+import type { BuildState } from '../routes/PreviewPage.js';
+import { StudioClientContext } from '../data/context.js';
+import type { StudioClient } from '../data/client.js';
+import { toDiagnosisViews } from '../data/mapping.js';
+import type { AppDiagnostic, ErrorKind, PreviewProbe, StatePayload } from '../data/types.js';
+
+type SnapshotState =
+  | Readonly<{ status: 'loading' }>
+  | Readonly<{ status: 'ready'; data: StatePayload }>
+  | Readonly<{ status: 'error'; errorKind: ErrorKind }>;
+
+const DEFAULT_PREVIEW_LOCALE = 'zh-CN';
+
+export interface StudioAppProps {
+  readonly client: StudioClient;
+}
+
+export function StudioApp(props: StudioAppProps): ReactElement {
+  const client = props.client;
+
+  const [route, setRoute] = useState<RouteId>(readCurrentRoute);
+  const [snapshot, setSnapshot] = useState<SnapshotState>({ status: 'loading' });
+  const [diagnosisViews, setDiagnosisViews] = useState<readonly DiagnosisView[]>([]);
+  const [checkError, setCheckError] = useState<ErrorKind | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [preview, setPreview] = useState<PreviewProbe>({ state: 'unknown' });
+  const [buildState, setBuildState] = useState<BuildState>('idle');
+
+  useEffect(() => {
+    const onHashChange = (): void => {
+      setRoute(readCurrentRoute());
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => {
+      window.removeEventListener('hashchange', onHashChange);
+    };
+  }, []);
+
+  const fetchSnapshot = useCallback((): void => {
+    void client.state().then((result) => {
+      setSnapshot(
+        result.ok
+          ? { status: 'ready', data: result.value }
+          : { status: 'error', errorKind: result.errorKind },
+      );
+    });
+  }, [client]);
+
+  useEffect(() => {
+    fetchSnapshot();
+  }, [fetchSnapshot]);
+
+  const previewLocale =
+    snapshot.status === 'ready' ? snapshot.data.project.site.sourceLocale : DEFAULT_PREVIEW_LOCALE;
+
+  const refreshPreview = useCallback((): void => {
+    void client.probePreview(previewLocale).then(setPreview);
+  }, [client, previewLocale]);
+
+  useEffect(() => {
+    if (route === 'preview') {
+      refreshPreview();
+    }
+  }, [route, refreshPreview]);
+
+  const buildPreview = useCallback(() => {
+    setBuildState('submitting');
+    void client.buildPreview().then((result) => {
+      setBuildState(result.ok ? 'submitted' : 'failed');
+      if (result.ok) {
+        // mock 里构建同步翻成就绪；真实服务是异步任务，探测仍会回 missing，
+        // 完成后由用户点「刷新」（事件流接入后改为自动）。
+        refreshPreview();
+      }
+    });
+  }, [client, refreshPreview]);
+
+  const runCheck = useCallback(() => {
+    setChecking(true);
+    void client.runCheck('save').then((result) => {
+      setChecking(false);
+      if (result.ok) {
+        setCheckError(null);
+        const diagnostics: readonly AppDiagnostic[] = result.value.report.diagnostics ?? [];
+        setDiagnosisViews(toDiagnosisViews(diagnostics));
+      } else {
+        setCheckError(result.errorKind);
+      }
+    });
+  }, [client]);
+
+  const saveProject = useCallback(
+    (patch: Readonly<Record<string, unknown>>): Promise<SaveOutcome> =>
+      client.save({ kind: 'project', id: 'project.json', patch }).then((result) => {
+        if (!result.ok) {
+          return { ok: false, errorKind: result.errorKind };
+        }
+        // 保存成功后拉一遍最新状态，概览与设置读到的就是同一份。
+        fetchSnapshot();
+        return { ok: true, value: result.value };
+      }),
+    [client, fetchSnapshot],
+  );
+
+  return (
+    <StudioClientContext.Provider value={client}>
+      <ThemeProvider>
+        <AppShell
+          nav={<NavList route={route} />}
+          main={
+            <MainArea
+              route={route}
+              snapshot={snapshot}
+              saveProject={saveProject}
+              previewLocale={previewLocale}
+              preview={preview}
+              buildState={buildState}
+              onBuild={buildPreview}
+              onRefresh={refreshPreview}
+            />
+          }
+          aside={
+            <>
+              {checkError === null ? null : (
+                <p role="alert" style={pageStyle}>
+                  {messages.app.loadFailed}：{errorKindLabels[checkError]}
+                </p>
+              )}
+              <DiagnosticsPanel items={diagnosisViews} checking={checking} onRunCheck={runCheck} />
+            </>
+          }
+        />
+      </ThemeProvider>
+    </StudioClientContext.Provider>
+  );
+}
+
+function NavList(props: { route: RouteId }): ReactElement {
+  return (
+    <ul aria-label={messages.app.navLabel} style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+      {ROUTE_ORDER.map((id) => (
+        <li key={id}>
+          <a
+            href={routeToHash(id)}
+            aria-current={props.route === id ? 'page' : undefined}
+            style={{
+              color: 'var(--gold)',
+              fontFamily: 'var(--sans)',
+              fontSize: 'var(--text-base)',
+            }}
+          >
+            {messages.nav[id]}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function MainArea(props: {
+  route: RouteId;
+  snapshot: SnapshotState;
+  saveProject: (patch: Readonly<Record<string, unknown>>) => Promise<SaveOutcome>;
+  previewLocale: string;
+  preview: PreviewProbe;
+  buildState: BuildState;
+  onBuild: () => void;
+  onRefresh: () => void;
+}): ReactElement {
+  if (props.snapshot.status === 'loading') {
+    return (
+      <div style={pageStyle}>
+        <p>{messages.app.loading}</p>
+      </div>
+    );
+  }
+  if (props.snapshot.status === 'error') {
+    return (
+      <div style={pageStyle}>
+        <p role="alert">
+          {messages.app.loadFailed}：{errorKindLabels[props.snapshot.errorKind]}
+        </p>
+      </div>
+    );
+  }
+  const data = props.snapshot.data;
+  const banner = data.lock === null ? null : <ReadOnlyBanner reason={messages.app.readonly} />;
+  switch (props.route) {
+    case 'project':
+      return (
+        <>
+          {banner}
+          <ProjectOverviewPage project={data.project} counts={data.counts} />
+        </>
+      );
+    case 'works':
+      return (
+        <>
+          {banner}
+          <WorksPage works={data.works ?? []} total={data.counts.works} />
+        </>
+      );
+    case 'pages':
+      return (
+        <>
+          {banner}
+          <PagesPage pages={data.pages ?? []} />
+        </>
+      );
+    case 'settings':
+      return (
+        <>
+          {banner}
+          <SettingsPage site={data.project.site} onSave={props.saveProject} />
+        </>
+      );
+    case 'preview':
+      return (
+        <PreviewPage
+          locale={props.previewLocale}
+          probe={props.preview}
+          buildState={props.buildState}
+          onBuild={props.onBuild}
+          onRefresh={props.onRefresh}
+        />
+      );
+  }
+}
