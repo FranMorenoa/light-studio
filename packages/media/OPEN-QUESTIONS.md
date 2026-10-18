@@ -3,6 +3,8 @@
 - 记录时间：2026-10-17
 - 状态：实现与 44 个媒体单测已完成，`typecheck` / `lint` / `format:check` / `test` 全绿；`deps:check` 被既有门禁误伤；分支**未提交**。
 - 本文件用途：把当前待拍板项固定下来。**收到拍板前，以下 1–5 均不实施**，代码、配置、依赖与提交状态都不动。
+- 后续（2026-10-18 汇流后更新）：第 1、2 项随门禁修复与分支合入已解决；第 3、4、5 项已由 `ADR-0009` 裁定（D-045 / D-051）；与 `core-schema` 相关的描述按该批落地更新。**本文件保留作历史记录，现行结论以 ADR 为准**。
+- 完整记录见 `docs/records/2026-10-18-worktree-integration.md`。
 
 ## 1. 包边界门禁误伤（阻塞 `pnpm check` 与提交）
 
@@ -35,11 +37,9 @@
 
 ## 4. 失败模型
 
-- 契约原文：`docs/architecture/packages.md:228` 的 `renderVariants` 返回 `Promise<Result<AssetArtifact>>`；`Result`/`Diagnostic` 五形状归 core-schema（G1），但 core-schema 目前是空壳；`docs/specs/diagnostics.md` 没有媒体解码/编码失败的 code。
+- 契约原文：`docs/architecture/packages.md` 的 `renderVariants` 返回 `Promise<Result<AssetArtifact>>`；`Diagnostic` / `Severity` 等形状归 core-schema（G1），但**本包当时没有任何可导入的实现**（core-schema 尚未落地，现已落地并接上源码解析，D-060）；`docs/specs/diagnostics.md` 没有媒体解码/编码失败的 code。
 - 已实现：`MediaError` 异常 + `MEDIA_*` 码（invalidInput / missingFile / ioFailed / unsupportedFormat / decodeFailed / encodeFailed / aborted），JSDoc 注明与契约的偏差及迁移路径。
-- 候选：
-  - A：维持异常模型，等 core-schema 落地后再包一层 `Result`（建议，不伪造诊断 code）。
-  - B：现在就造本地 `Result` 形状 + 本地诊断 code（与 core-schema 重复、且新增 code 要过 `diagnostics.md` §11 冻结条件）。
+- 裁定（`ADR-0009` D-051）：**维持异常模型**，无诊断 code 的失败不走 `Result`；等 `diagnostics.md` 后续真的加出媒体失败 code，再按那批 ADR 改签名。不伪造 code，也不在 `media` 里自造一份 `Result`。
 - 影响：公共 API 返回值与错误处理约定，以及上层 compose / checks 的调用方式。
 
 ## 5. 编码参数与延后项

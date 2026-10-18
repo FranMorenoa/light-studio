@@ -51,7 +51,7 @@ sources:
 
 | # | 约定 | 为什么 |
 | --- | --- | --- |
-| G1 | `Result<T>` / `Diagnostic` / `Severity` / `DiagnosticTarget` / `Conclusion` 五个形状定义在 `core-schema`，任何包不得另立一份 | §11.5 要求内核统一返回 `Result<T>`；每包自带一份，`ok:false` 的诊断会在包边界被丢掉 |
+| G1 | `Diagnostic` / `Severity` / `DiagnosticTarget` / `Conclusion` **四个**形状定义在 `core-schema`，任何包不得另立一份；**`Result<T>` 不共享**，各包自带同形别名（D-051） | 内核统一返回 `Result<T>` 是 §11.5 的要求，但「失败容器」的形状不该由 L0 规定——规定死了，将来想换成分类型错误就得动 13 个包。诊断本身必须共享，否则 `ok:false` 的诊断会在包边界被丢掉 |
 | G2 | 每份冻结规格对应**唯一**一个 zod 源：`data-model.md` → `core-schema`；`template-contract.md` §4 → `templates`；`build-output.md` §3 → `compose` | 「单一事实源」指单一，不是集中；三个格式互不重叠，各自可生成 TS 类型与 JSON Schema |
 | G3 | 内核**不产出面向用户的句子**，只产出 `{ code, severity, params, target }`（§6.2 / §11.5） | 换语言不改规则；Skill 拿到的是稳定 code |
 | G4 | 写盘只有一个出口，见下表 | 两个包同时写同一文件，故障只在用户机器上复现 |
@@ -169,27 +169,27 @@ validation / checks / compose / site-runtime / skill-cli / ui-kit / apps/studio 
 ### 5.1 `core-schema`
 
 **一句话**：全仓唯一的契约形状源——zod schema、TS 类型、46 条诊断 code 常量、地址约束与不变量纯函数。
-**拥有**：六类实体的 zod 与 `z.infer` 类型；`Result` / `Diagnostic` / `Severity` / `DiagnosticTarget` / `Conclusion` 五个横切形状；`DIAGNOSTIC_CODES`；保留字清单；60 字符与字素计数纯函数；`schemaVersion` 比较。
-**不拥有**：任何 I/O；任何判定逻辑（`checks`）；任何文案（ADR-0004 恢复的 `i18n`，见 §5.13）；地址唯一性判定（`project-io` 落盘时校验、规则在 `checks`）。
+**拥有**：六类实体的 zod 与 `z.infer` 类型；`Diagnostic` / `Severity` / `DiagnosticTarget` / `Conclusion` 四个横切形状与 `DiagnosticCode` / `DiagnosticCodeSpec` / `DiagnosticCategory`；`DIAGNOSTIC_CODES`（46 条 spec 行）；`LockInfo` / `LockMode`；保留字清单 `RESERVED_ADDRESSES` 与 `ADDRESS_MAX_LENGTH`；`graphemeCount` 与 `checkAddressFormat` 纯函数；`schemaVersion` 比较。
+**不拥有**：任何 I/O；任何判定逻辑（`checks`）；任何文案（ADR-0004 恢复的 `i18n`，见 §5.13）；地址唯一性判定（`project-io` 落盘时校验、规则在 `checks`）；`Result<T>` 的具体形状（D-051：各包自带同形别名，本包不导出）。
 **依赖**：内部 无。第三方仅 `zod@4.6.7`——同一份定义要出 Studio 表单校验、运行时校验、给 agent 的 JSON Schema，换 zod 等于换三处契约。
 
 ```ts
-export type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[] };
 export type Severity = 'error' | 'warning' | 'info';
 export interface Diagnostic { code: DiagnosticCode; severity: Severity; params: Record<string, string | number | string[] | boolean>; target: DiagnosticTarget; evidence?: { path: string; range?: [number, number] }; }
-export interface Conclusion { checkId: string; ruleId: string; verdict: 'pass' | 'fail'; diagnostics: Diagnostic[]; inputs: { path: string; sha256: string }[]; inputDigest: string; externalInputs: string[]; checkedAt: string; }
+// Conclusion 类型在本包导出，但**字段不在此重述**：以 docs/specs/checks.md §5 为唯一权威（ADR-0001 / D-061）
 export const WorkSchema: z.ZodType<Work>;  // Page / Asset / Collection / Project / Module / Frame / Localized 同构
 export type PageKind = 'home' | 'about' | 'gallery' | 'detail-preset' | 'custom';
-export const DIAGNOSTIC_CODES: readonly DiagnosticCode[];   // 46 条，见 diagnostics.md §6
-export const RESERVED_ADDRESSES: readonly string[];         // 12 个（D-Q05 写死）；ADDRESS_MAX_LENGTH = 60
+export const DIAGNOSTIC_CODES: readonly DiagnosticCodeSpec[];  // 46 条 spec 行；DiagnosticCode 是由它派生的联合（diagnostics.md §6）
+export const RESERVED_ADDRESSES: readonly string[];            // 12 个路由词（D-054 / D-059，清单见 D-054）；ADDRESS_MAX_LENGTH = 60
+export interface LockInfo { pid: number; host: string; startedAt: string; appVersion: string; mode?: 'process' | 'session'; sessionId?: string; task?: string; }  // 形状在这里，读写协议在 project-io（D-052、ADR-0003）
 export function graphemeCount(text: string): number;              // Intl.Segmenter，data-model.md §4
-export function checkAddressFormat(slug: string): Result<string>;  // 长度/字符集/父前缀，不含唯一性
+export function checkAddressFormat(slug: string): boolean;         // 只判长度（60 显示字符）与字符集；父前缀与唯一性在 checks（D-050、D-061）
 ```
 
 ### 5.2 `project-io`
 
 **一句话**：用户项目目录的唯一读写口——落位、原子写、多文件事务、项目锁、schemaVersion 迁移、指纹两函数（哈希原语不在本包）。
-**拥有**：`project.json` / `content/**` / `.drafts/**` 读写；`canonicalJson` / `scopeDigest` 两个**唯一实现**（P-Q04：`sha256File` 归 `media`）；路径安全判定；`.lock` 与 `.txn/<id>.json` 协议（含 ADR-0003 的 `mode` / `sessionId` / `task` 三个可选字段）；迁移器注册表；草稿保留期（D-035）；写入门禁判定函数 `resolveWritePermission` 的唯一实现（skill-commands.md §3.5）。
+**拥有**：`project.json` / `content/**` / `.drafts/**` 读写；`canonicalJson` / `scopeDigest` 两个**唯一实现**（P-Q04：`sha256File` 归 `media`）；路径安全判定；`.lock` 与 `.txn/<id>.json` **协议**（含 ADR-0003 的 `mode` / `sessionId` / `task` 三个可选字段；`LockInfo` 的**形状**在 `core-schema`，本包 re-export，D-052）；迁移器注册表；草稿保留期（D-035）；写入门禁判定函数 `resolveWritePermission` 的唯一实现（skill-commands.md §3.5）。
 **不拥有**：Git（`git-service`）；图片二进制与哈希计算（`media`；本包只接收调用方传入的 `sha256`）；地址唯一性的**判定**（只提供 `addresses` 读写，判定在 `checks`）；任何检查规则；诊断文案（`i18n`）。
 **依赖**：内部只有 `core-schema`——**不依赖** `media`（F9），需要摘要时由调用方把已算好的 `sha256` 传进来，本包不落任何哈希实现。第三方**零**——锁与事务是产品语义（§11.4），交给 `proper-lockfile` 之类等于把「锁过期怎么办」变成别人的默认值。
 
@@ -200,7 +200,7 @@ export function scopeDigest(entries: { path: string; sha256: string }[], sha256H
 export function assertSafeRelPath(p: string): Result<string>;
 export function withProjectLock<T>(root: string, context: LockContext, fn: () => Promise<T>): Promise<Result<T>>;  // context 提供 appVersion 与 ADR-0003 的三个可选字段（ADR-0008）
 export function readLockInfo(root: string): Promise<Result<LockInfo | null>>;
-export interface LockInfo { pid: number; host: string; startedAt: string; appVersion: string; mode?: 'process' | 'session'; sessionId?: string; task?: string; }  // ADR-0003：四必填 + 三可选
+export type { LockInfo, LockMode } from '@psb/core-schema';  // 形状唯一来源在 core-schema（D-052）；四必填 + 三可选的语义见 ADR-0003
 export interface WritePermission { writable: boolean; blockedBy: 'none' | 'lock' | 'version'; lock: LockInfo | null; }
 export function resolveWritePermission(root: string, sessionId: string): Promise<Result<WritePermission>>;  // skill-commands.md §3.5 唯一判定实现
 export type TxPlan = { write?: { path: string; bytes: Uint8Array }[]; delete?: string[] };

@@ -62,6 +62,7 @@ sources:
 | `tests/fixtures/minimal/` `tests/fixtures/typical/` | 两个干净样本项目（图片为占位 PNG） | 是 |
 | `tests/fixtures/broken/<case>/` | 坏样本，**每目录只坏一处**（§4.4） | 是（由生成脚本产出，脚本也进 Git） |
 | `tests/fixtures/broken/**/*.expected.json` | 该样本的期望 code 集合与关键 `params` | 是 |
+| `tests/fixtures/git-service/` | `F-GIT-01`～`04` 的夹具：真实临时仓库的行为用例（从单元层迁入，D-055） | 是 |
 | `tests/e2e/**` | playwright 用例与固定装置（启动壳、等就绪） | 是 |
 | `tests/.tmp/**` | 运行时复制出来的样本工作副本 | 否（`.gitignore`） |
 
