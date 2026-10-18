@@ -151,6 +151,16 @@
 | D-098 | **`locked` 载荷允许 `lock: null` 并新增 `lockReadable`**：`.lock` 不可解析时 `lock: null`、`lockReadable: false`，退出码仍为 3，不伪造 pid/host | **已定 2026-10-18（ADR-0019）** | §4.2 第 4 步（退出码 3）与 §3.4（载荷=原始快照）在「读不出来」时互斥；假快照会让 Studio 显示成事实 | 中 |
 | D-099 | **产物派生图路径规范化**：清单与 HTML 用 `assets/<sha12>-<w>.<ext>`，构建按 `assetId + w` 回查项目源文件，图片 URL 走 `resolveHref` | **已定 2026-10-18（ADR-0019）** | `build-output.md` §3.2 是内容寻址短名，项目里是 `assets/public/<sha>/<w>.webp`；不映射会让清单与实物对不上、子目录页面去 `<slug>/assets/` 找图 | 中 |
 | D-100 | **阶段 1 收尾轮**：① `typical` 的源语言按实现记为 `zh-CN`（订正 `testing.md` 两处 `zh-Hans`）；② `broken/*` 落地六个一项目一故障的样本，`sha-mismatch` 因检查输入还没有哈希通道而 `it.skip`，`readonly-acl` 维持人工验证；③ G-12 测量脚本落地为 `pnpm perf:measure`（`scripts/measure-performance.mjs` + `tests/perf/measure.test.ts`，不进 `pnpm check`），首条基线 `docs/records/2026-10-18-perf-baseline.md`；④ 三样本验收入口 `pnpm fixtures:verify`；⑤ 夹具直接进 Git，不写生成脚本（订正 `testing.md` §4.1 / §4.6） | **已定 2026-10-18（ADR-0020）** | 语言标签与夹具断言都只有一处权威，`zh-Hans` 与 `zh-CN` 并存会让 `E2E-09` 永远对不上；夹具的稳定性由验收用例兜住（sha256 / code 集合），生成器反而把内容维护两份；B-01 / B-02 / B-04 现在没有被测实现，记 `not-measurable` 而不是「通过」 | 低 |
+| D-101 | **`apps/studio` 允许依赖四个内核包**：`project-io` / `checks` / `skill-cli` / `core-schema` 按 `workspace:*` 声明、导入走裸包名；`packages/*` 仍不得 import `apps/*`，studio 不 import `site-runtime`（F1–F9 不放宽） | **已定 2026-10-18（ADR-0021）** | Studio 服务要在进程内复用内核，走 CLI 子进程会把错误模型拆成两套；裸包名 + `@psb/source` 条件（D-060）让 dev 期无需构建 | 低 |
+| D-102 | **`/api/state` 增加 `works` / `pages` 只读摘要列表**（`badge` 恒 `'idle'`，不缓存、不写盘，不把模块/素材/合集塞进 state） | **已定 2026-10-18（ADR-0021）** | 界面第一波需要列表，但每类内容已有 `/api/content/:kind`；state 只做「一眼看清项目」的投影 | 低 |
+| D-103 | **dev 期 `/api` 反代归 Vite**：`vite.config.mjs` 读 `.studio/session.json`，代理并替请求补 `x-psb-token`；界面令牌来自 `sessionStorage['psb.studio.token']`；`/api/health` 不回传 token | **已定 2026-10-18（ADR-0021）** | 预览 iframe 必须同源才能带自定义头访问 `/api/preview`；令牌不进 URL 才不进日志与截图 | 中 |
+| D-104 | **SSE 用 `x-psb-token` 请求头**（客户端 `fetch` 读流 + 自管重连），不改查询参数 | **已定 2026-10-18（ADR-0021）** | `EventSource` 不能带自定义头，但查询参数会把令牌写进访问日志；两者相较取头 | 中 |
+| D-105 | **`ConfirmDialog` 开态 SSR 为空不修**：Base UI 的 `Dialog.Popup` 强制 Portal，`renderToStaticMarkup` 会丢内容；真实交互交给 e2e | **已定 2026-10-18（ADR-0021）** | 为 SSR 加测试专用分支会偏离 Base UI 行为，且阶段 2 的验收靠 e2e 而非静态快照 | 低 |
+| D-106 | **`DiagnosisList` 跳转回退 `evidencePath ?? targetLabel`**，映射在界面层做，不改 `packages.md` §5.11 签名 | **已定 2026-10-18（ADR-0021）** | 诊断的目标可能是页面/作品/模块，`evidencePath` 只对文件类目标有意义 | 低 |
+| D-107 | **ui-kit 的 `src/test-ssr.ts` 不进包导出**：公开面仍是 15 个组件 + `toStudioCssTokens` | **已定 2026-10-18（ADR-0021）** | 测试助手一旦进公开面就会被消费方当成 API 依赖，之后不敢改 | 低 |
+| D-108 | **项目目录新增 `.studio/`**（界面会话：端口与一次性令牌，运行态、不进 Git），`project-layout.md` §2 与 `init` 的 `GITIGNORE_TEXT` 同步加一行 | **已定 2026-10-18（ADR-0021）** | 会话文件写在项目里才能让服务与界面互相发现；不进 Git 与 `.lock` / `.drafts/` 同理 | 低 |
+| D-109 | **`revision` 只在服务内存单调，不落盘**：只回答「保存之后有没有人又写过」，重启归零 | **已定 2026-10-18（ADR-0021）** | 它是运行态不是版本；落盘会让「版本」出现第二个权威（M07-R02） | 低 |
+| D-110 | **构建进度第一波只发三帧**（`queued` / `precheck` / `write`），不接 `compose` 的逐语言钩子 | **已定 2026-10-18（ADR-0021）** | 进度条只需要「在动」；逐语言进度会逼 `compose` 为界面开回调口子，留给 S4 | 低 |
 
 ## 3. 硬约束
 
@@ -1003,6 +1013,15 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **首条基线** `docs/records/2026-10-18-perf-baseline.md`：基准机 i9-14900HX / 32 核 / 31.6GiB / NVMe SSD / Windows 11 / Node 24.11.1；B-03 内存峰值 137.3MB（预算 1GB，通过）；B-01 / B-02 / B-04 依赖导入、派生、预览服务三条还没实现的链路，记 `not-measurable` 并写明升级条件；另测两条工程参考值（内核进程内 `check` 15.5ms、`build` 141.2ms，不含 pnpm 启动与类型检查）不进预算。
 - **结果**：`pnpm check` 65 文件 / 800 用例全绿，`docs:check` 八条全绿；三份冻结正文订正（`testing.md` §4.1 / §4.2 / §4.6、`performance.md` §3 测量口径两处澄清）落 `ADR-0020` / D-100。
 - **教训**：① 夹具不是数据是契约回归——每一项断言都必须指向一条 code，否则它只是「程序能跑」的另一份证据。② 测量脚本的第一价值不是数字，是「让不可测项显式记为不可测」：B-01/B-02/B-04 若强行测空壳会给出假绿色。③ 子代理做只读调研（两份需求清单）与主会话做实现并行，是对的省时方式；但两份清单的合并必须由主会话对照实现做一遍，因为「规格要求」与「现有代码能报」不是一回事。
+
+### Round 24（2026-10-18，阶段 2 第一波：Studio 壳 + 本机服务 + ui-kit）
+
+- **任务**：按 `docs/dev/studio-wave-plan.md` 做阶段 2 第一波——一个共享脚手架提交（`apps/studio` 的 Vite/React 依赖、`vite.config.mjs`、`docs/architecture/studio-http.md` 九路由契约、ui-kit 契约桩），然后三棵工作树并行：A `ui-kit` 组件、B `apps/studio` 本机服务、C 界面壳。用户要求「先在这个对话里做前置提交，再开三棵树并给提示词」。
+- **脚手架**：`dedac72`（studio 依赖与 Vite 入口、F2 门禁拆成 studio→site-runtime 与 site-runtime→studio 两条单向规则、`studio-http.md` 冻结九路由与三条安全约定）+ `de4545b`（ui-kit 15 组件契约桩 + `toStudioCssTokens`）。三棵树各建工作树并跑基线，均 800 通过 / 1 跳过。
+- **三树交付**：A（`feat/a-ui-kit`，4 提交，15 组件真实实现 + 30 单测）；B（`feat/b-studio-server`，7 提交，8 路由 + SSE + 39 测试，`apps/studio` 声明四个内核包依赖）；C（`feat/c-studio-shell`，5 提交，三栏壳 + 5 页面 + 31 单测，`VITE_MOCK` 与真 HTTP 两态）。三棵树都写了自己的手记并列出待拍板项，均未 merge / push。
+- **汇流与 Wave 1b**：`main` 依次 `--ff-only` 并入 A、`--no-ff` 并入 B 与 C；`pnpm install` 后 `pnpm check` 80 文件 / 900 用例全绿。随后补预览链路：`/api/state` 增加 `works`/`pages` 只读列表；`vite.config.mjs` 的 dev 反代（读 `.studio/session.json`、补 `x-psb-token`）；`studio-http.md` §1 记令牌注入、§3 记 state 列表；`read.test.ts` 增列表断言。`pnpm typecheck` 与 `tests/unit/studio` 70 条全绿。
+- **裁定**：三份手记的十项待拍板（内核包依赖、列表载荷、dev 反代、SSE 令牌形态、ConfirmDialog Portal、诊断跳转回退、测试助手可见性、`.studio/`、revision、构建进度）全部落 `ADR-0021` / D-101～D-110；明细路由与逐语言进度留给 S4。
+- **教训**：① 三棵树并行时手记文件名会撞（A 与 C 都按 `<日期>-<字母>-工作树手记.md` 起名并各自改名），说明「手记带树标识」要在提示词里写死，不能只靠 AGENTS §8 的模板。② 界面要的「列表」与服务要的「内容路由」是两件事：前者进 state 投影，后者各自一条路由，混在一起会让 state 变成第二个内容接口。③ 反代放 Vite 而不是服务端，是为了同源；令牌补在代理层是唯一不把它写进 URL 的位置。
 
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。

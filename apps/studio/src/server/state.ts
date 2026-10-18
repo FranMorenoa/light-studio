@@ -258,7 +258,11 @@ export class StudioService {
     }
     return {
       ok: true,
-      value: { ...layersPayload(layers.value, root), lock: await this.lockSnapshot(root) },
+      value: {
+        ...layersPayload(layers.value, root),
+        ...summariesPayload(layers.value),
+        lock: await this.lockSnapshot(root),
+      },
     };
   }
 
@@ -533,6 +537,57 @@ function layersPayload(
       collections: layers.collections.length,
       assets: layers.assets.length,
     },
+  };
+}
+
+/**
+ * `state` 追加的列表视图（studio-http.md §3 的 `works?` / `pages?`）。
+ *
+ * 只做投影：不读检查结论、不猜「脏/新」。`badge` 第一波恒为 `idle`，界面拿到
+ * CHK 结果后自己标；服务端不维护第二份状态（红线 2：同一件事只有一处权威）。
+ */
+function summariesPayload(layers: {
+  readonly pages: readonly unknown[];
+  readonly works: readonly unknown[];
+}): {
+  works: readonly {
+    readonly id: string;
+    readonly kind: 'single' | 'series';
+    readonly title: string;
+    readonly badge: 'idle';
+  }[];
+  pages: readonly {
+    readonly id: string;
+    readonly kind: 'home' | 'about' | 'gallery' | 'detail-preset' | 'custom';
+    readonly title: string;
+    readonly order: number;
+    readonly inNavigation: boolean;
+    readonly withdrawn: boolean;
+  }[];
+} {
+  return {
+    works: layers.works.map((entry) => {
+      const work = entry as { id: string; kind: 'single' | 'series'; title: string };
+      return { id: work.id, kind: work.kind, title: work.title, badge: 'idle' as const };
+    }),
+    pages: layers.pages.map((entry) => {
+      const page = entry as {
+        id: string;
+        kind: 'home' | 'about' | 'gallery' | 'detail-preset' | 'custom';
+        title: string;
+        order: number;
+        inNavigation: boolean;
+        withdrawn: boolean;
+      };
+      return {
+        id: page.id,
+        kind: page.kind,
+        title: page.title,
+        order: page.order,
+        inNavigation: page.inNavigation,
+        withdrawn: page.withdrawn,
+      };
+    }),
   };
 }
 

@@ -75,6 +75,7 @@ const GITIGNORE_TEXT = [
   '.lock',
   '.txn/',
   '.drafts/',
+  '.studio/',
   'dist/',
   'assets/originals/',
   '',

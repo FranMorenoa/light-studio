@@ -11,6 +11,42 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+/**
+ * 开发期反代的目标：Studio 本机服务启动时把 `{ port, token }` 写进
+ * `<项目>/.studio/session.json`（studio-http.md §1）。环境变量
+ * `PSB_STUDIO_PROJECT` 指向被打开的项目；没给就试当前目录。
+ *
+ * 为什么在这里注入令牌：`/api/preview/...` 是 iframe 的地址，浏览器不会给
+ * iframe 请求加自定义头，令牌只能由反代补；其余 API 也从这里统一补，界面侧
+ * 只需在 `sessionStorage` 里放同一枚令牌（壳或开发工具注入）。
+ */
+function readSession() {
+  const root = process.env.PSB_STUDIO_PROJECT ?? process.cwd();
+  try {
+    const parsed = JSON.parse(readFileSync(join(root, '.studio', 'session.json'), 'utf8'));
+    if (typeof parsed.port === 'number' && typeof parsed.token === 'string') {
+      return parsed;
+    }
+  } catch {
+    // 服务还没起过：退回环境变量/默认端口，请求会拿到 401，界面按未连接处理。
+  }
+  return undefined;
+}
+
+const session = readSession();
+const apiPort = session?.port ?? Number(process.env.PSB_STUDIO_PORT ?? 4318);
+const apiToken = session?.token ?? process.env.PSB_STUDIO_TOKEN ?? '';
+const apiProxy = {
+  '/api': {
+    target: `http://127.0.0.1:${apiPort}`,
+    changeOrigin: false,
+    headers: apiToken.length > 0 ? { 'x-psb-token': apiToken } : {},
+  },
+};
+
 export default defineConfig({
   plugins: [react()],
   resolve: {
@@ -29,5 +65,7 @@ export default defineConfig({
     host: '127.0.0.1',
     port: 4317,
     strictPort: true,
+    // 开发期同源：界面请求 `/api/**`（含预览 iframe）都转给本机 Studio 服务。
+    proxy: apiProxy,
   },
 });

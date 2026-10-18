@@ -100,6 +100,8 @@ describe('GET /api/state（已打开）', () => {
         project: { site: { name: string } };
         lock: unknown;
         counts: Record<string, number>;
+        works: { id: string; kind: string; title: string; badge: string }[];
+        pages: { id: string; kind: string; title: string; inNavigation: boolean }[];
       };
     };
     expect(envelope.ok).toBe(true);
@@ -107,6 +109,11 @@ describe('GET /api/state（已打开）', () => {
     expect(envelope.value.project.site.name).toBe('典型样本');
     expect(envelope.value.lock).toBeNull();
     expect(envelope.value.counts.works).toBe(5);
+    // 列表是只读投影（studio-http.md §3）：条数与 counts 对齐，badge 恒为 idle。
+    expect(envelope.value.works).toHaveLength(5);
+    expect(envelope.value.works.map((work) => work.badge)).toEqual(Array(5).fill('idle'));
+    expect(envelope.value.pages).toHaveLength(4);
+    expect(envelope.value.pages.some((page) => page.kind === 'home')).toBe(true);
 
     expect(await readBytes(join(root, 'project.json'))).toEqual(before);
   });

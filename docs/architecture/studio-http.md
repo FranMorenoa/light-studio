@@ -5,11 +5,12 @@
 
 ## 1. 地址与鉴权
 
-- 只 bind `127.0.0.1`，端口由服务启动时选空闲端口；开发期 Vite 在 `4317`，把 `/api` 与 `/preview` 反代到服务端口。
+- 只 bind `127.0.0.1`，端口由服务启动时选空闲端口；开发期 Vite 在 `4317`，把 `/api` 反代到服务端口。
 - 启动时生成一次性 token，写入 `<项目>/.studio/session.json`（`{ token, pid, startedAt, port }`，`git` 忽略）。
 - 每个请求必须带 `x-psb-token`；缺失/不符 → `401 { ok: false, errorKind: 'precondition', reason: 'token' }`。
 - 校验 `Origin` 与 `Sec-Fetch-Site`：非同源 → `403 { ok: false, errorKind: 'precondition', reason: 'origin' }`。
 - 写操作只接受 `POST` + `Content-Type: application/json`。
+- **令牌怎么进界面**：宿主（Electron 壳 / 开发工具）读 `session.json` 后写 `sessionStorage` 的 `psb.studio.token`；开发期 Vite 反代从同一个文件读端口与令牌，替 `/api/**` 补 `x-psb-token`——`/api/preview/...` 是 iframe 地址，浏览器不会给 iframe 请求加自定义头，预览只能靠反代补。健康载荷**不回传** token（它本身就要令牌才能访问）。
 
 ## 2. 信封
 
@@ -22,7 +23,7 @@
 | --- | --- | --- | --- |
 | `GET` | `/api/health` | — | `{ version, appVersion, startedAt }` |
 | `POST` | `/api/open` | `{ root: string }` | `{ root, project, counts: { pages, works, collections, assets } }` |
-| `GET` | `/api/state` | — | `{ root, project, lock: LockSnapshot \| null, counts }` |
+| `GET` | `/api/state` | — | `{ root, project, lock: LockSnapshot \| null, counts, works?: WorkSummary[], pages?: PageSummary[] }`（列表是只读投影：`WorkSummary = { id, kind, title, badge }`，`badge` 第一波恒 `idle`；`PageSummary = { id, kind, title, order, inNavigation, withdrawn }`） |
 | `POST` | `/api/save` | `{ kind: 'page' \| 'work' \| 'collection' \| 'project', id: string, patch: object }` | `{ savedAt, revision }` |
 | `POST` | `/api/check` | `{ level: 'save' \| 'publish' }` | `{ report, conclusions }`（形状同 CLI 信封的 `value`） |
 | `POST` | `/api/build` | `{ allowPartial?: boolean }` | `202 { taskId }`（进度走 SSE） |
