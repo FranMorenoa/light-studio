@@ -130,7 +130,7 @@ describe('PreviewPage', () => {
       createElement(PreviewPage, {
         locale: 'zh-CN',
         probe: { state: 'missing' },
-        buildState: 'idle',
+        build: { status: 'idle' },
         onBuild: () => undefined,
         onRefresh: () => undefined,
       }),
@@ -146,13 +146,41 @@ describe('PreviewPage', () => {
       createElement(PreviewPage, {
         locale: 'zh-CN',
         probe: { state: 'ready' },
-        buildState: 'idle',
+        build: { status: 'idle' },
         onBuild: () => undefined,
         onRefresh: () => undefined,
       }),
     );
     expect(html).toContain('src="/api/preview/zh-CN/"');
     expect(html).not.toContain(messages.preview.pendingTitle);
+  });
+
+  it('构建完成后 iframe 带上 buildId 做版本，避免旧缓存', () => {
+    const html = render(
+      createElement(PreviewPage, {
+        locale: 'zh-CN',
+        probe: { state: 'ready' },
+        build: { status: 'done', buildId: 'b-42' },
+        onBuild: () => undefined,
+        onRefresh: () => undefined,
+      }),
+    );
+    expect(html).toContain('src="/api/preview/zh-CN/?v=b-42"');
+    expect(html).toContain(messages.preview.buildReady);
+  });
+
+  it('构建失败时状态行给出 errorKind，按钮仍可重试', () => {
+    const html = render(
+      createElement(PreviewPage, {
+        locale: 'zh-CN',
+        probe: { state: 'missing' },
+        build: { status: 'failed', errorKind: 'internal' },
+        onBuild: () => undefined,
+        onRefresh: () => undefined,
+      }),
+    );
+    expect(html).toContain('internal');
+    expect(html).not.toContain('disabled');
   });
 });
 

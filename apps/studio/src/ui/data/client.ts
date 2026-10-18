@@ -10,6 +10,7 @@
  * - mock：`createStudioClient({ mock: true })` 换同形状的内存实现，
  *   服务（B 树）没交付也能跑 dev（bootstrap 按 `VITE_MOCK=1` 选择）。
  */
+import type { BuildEvent } from './build-events.js';
 import { createMockClient } from './mock.js';
 import type {
   ApiFailure,
@@ -44,6 +45,11 @@ export interface StudioClient {
   buildPreview(input?: { allowPartial?: boolean }): Promise<ApiResult<BuildPayload>>;
   /** 探测某语言的预览是否可展示（只读路由，`/api/preview/:locale/`）。 */
   probePreview(locale: string): Promise<PreviewProbe>;
+  /**
+   * 订阅构建事件流（`/api/events`，SSE）。返回取消函数；连接失败不抛，
+   * 界面照旧可用（只是退回手动刷新）。EventSource 带不了 `x-psb-token`，走 fetch 流。
+   */
+  subscribe(onEvent: (event: BuildEvent) => void): () => void;
   /** 扫描一个目录，列出可导入的照片候选（只读，studio-http.md §3）。 */
   importScan(input: { directory: string }): Promise<ApiResult<ImportScanPayload>>;
   /** 把选中的候选导入项目（复制原件、写 assets.json，可选建单图作品）。 */
@@ -142,7 +148,69 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
       }
       return response.status === 404 ? { state: 'missing' } : { state: 'unreachable' };
     },
+    subscribe(onEvent) {
+      const controller = new AbortController();
+      void (async () => {
+        const headers = new Headers({ accept: 'text/event-stream' });
+        if (token !== undefined) {
+          headers.set('x-psb-token', token);
+        }
+        try {
+          const response = await doFetch('/api/events', { headers, signal: controller.signal });
+          if (!response.ok || response.body === null) {
+            return;
+          }
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = '';
+          for (;;) {
+            const chunk = await reader.read();
+            if (chunk.done) {
+              return;
+            }
+            buffer += decoder.decode(chunk.value, { stream: true });
+            let boundary = buffer.indexOf('\n\n');
+            while (boundary >= 0) {
+              const frame = buffer.slice(0, boundary);
+              buffer = buffer.slice(boundary + 2);
+              const event = parseSseFrame(frame);
+              if (event !== null) {
+                onEvent(event);
+              }
+              boundary = buffer.indexOf('\n\n');
+            }
+          }
+        } catch {
+          // abort（组件卸载）或网络中断：只进不吵，界面保留最后一次已知状态。
+        }
+      })();
+      return () => {
+        controller.abort();
+      };
+    },
   };
+}
+
+/** 一帧 SSE：取 `data:` 行并解析成构建事件；注释行（心跳 `: ping`）返回 null。 */
+function parseSseFrame(frame: string): BuildEvent | null {
+  for (const line of frame.split('\n')) {
+    if (!line.startsWith('data:')) {
+      continue;
+    }
+    try {
+      const parsed: unknown = JSON.parse(line.slice('data:'.length).trim());
+      if (
+        typeof parsed === 'object' &&
+        parsed !== null &&
+        typeof (parsed as { type?: unknown }).type === 'string'
+      ) {
+        return parsed as BuildEvent;
+      }
+    } catch {
+      return null;
+    }
+  }
+  return null;
 }
 
 async function readJson(response: Response): Promise<unknown> {

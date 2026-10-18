@@ -139,6 +139,8 @@ export function createMockClient(): StudioClient {
       return Promise.resolve({ ok: true, value: { taskId: '01JCQK5M7N9P2R4T6V8W0X2Z4F' } });
     },
     probePreview: () => Promise.resolve(previewBuilt ? { state: 'ready' } : { state: 'missing' }),
+    // mock 没有事件流：构建状态靠 buildPreview 的返回值自己推进（见 StudioApp）。
+    subscribe: () => () => undefined,
     importScan: (input) =>
       Promise.resolve({
         ok: true,

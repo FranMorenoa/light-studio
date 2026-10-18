@@ -27,7 +27,8 @@ import { PagesPage } from '../routes/PagesPage.js';
 import { SettingsPage } from '../routes/SettingsPage.js';
 import type { SaveOutcome } from '../routes/SettingsPage.js';
 import { PreviewPage } from '../routes/PreviewPage.js';
-import type { BuildState } from '../routes/PreviewPage.js';
+import { initialBuildView, canStartBuild, reduceBuildEvent } from '../data/build-events.js';
+import type { BuildViewState } from '../data/build-events.js';
 import { StudioClientContext } from '../data/context.js';
 import type { StudioClient } from '../data/client.js';
 import { toDiagnosisViews } from '../data/mapping.js';
@@ -54,7 +55,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
   const [checkError, setCheckError] = useState<ErrorKind | null>(null);
   const [checking, setChecking] = useState(false);
   const [preview, setPreview] = useState<PreviewProbe>({ state: 'unknown' });
-  const [buildState, setBuildState] = useState<BuildState>('idle');
+  const [build, setBuild] = useState<BuildViewState>(initialBuildView);
 
   useEffect(() => {
     const onHashChange = (): void => {
@@ -109,16 +110,36 @@ export function StudioApp(props: StudioAppProps): ReactElement {
   }, [route, refreshPreview]);
 
   const buildPreview = useCallback(() => {
-    setBuildState('submitting');
+    if (!canStartBuild(build)) {
+      return;
+    }
+    // 先落「排队」：真实服务是异步任务，三帧进度由 /api/events 推进；
+    // mock 没有事件流，响应回来时直接标完成（iframe 带 taskId 当版本号）。
+    setBuild({ status: 'running', phase: 'queued', done: 0, total: 1 });
     void client.buildPreview().then((result) => {
-      setBuildState(result.ok ? 'submitted' : 'failed');
-      if (result.ok) {
-        // mock 里构建同步翻成就绪；真实服务是异步任务，探测仍会回 missing，
-        // 完成后由用户点「刷新」（事件流接入后改为自动）。
-        refreshPreview();
+      if (!result.ok) {
+        setBuild({ status: 'failed', errorKind: result.errorKind });
+        return;
       }
+      if (client.mode === 'mock') {
+        // mock 同步完成（probe 立刻 ready）；真实服务的完成信号只来自事件流。
+        setBuild({ status: 'done', buildId: result.value.taskId });
+      }
+      refreshPreview();
     });
-  }, [client, refreshPreview]);
+  }, [build, client, refreshPreview]);
+
+  useEffect(
+    () =>
+      client.subscribe((event) => {
+        setBuild((previous) => reduceBuildEvent(previous, event));
+        if (event.type === 'preview.ready') {
+          // 构建完成才探测：任务队列里 precheck/write 之间探测只会拿到旧的 missing。
+          refreshPreview();
+        }
+      }),
+    [client, refreshPreview],
+  );
 
   const runCheck = useCallback(() => {
     setChecking(true);
@@ -162,7 +183,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
               onWorkSaved={fetchSnapshot}
               previewLocale={previewLocale}
               preview={preview}
-              buildState={buildState}
+              build={build}
               onBuild={buildPreview}
               onRefresh={refreshPreview}
             />
@@ -216,7 +237,7 @@ function MainArea(props: {
   onWorkSaved: () => void;
   previewLocale: string;
   preview: PreviewProbe;
-  buildState: BuildState;
+  build: BuildViewState;
   onBuild: () => void;
   onRefresh: () => void;
 }): ReactElement {
@@ -287,7 +308,7 @@ function MainArea(props: {
         <PreviewPage
           locale={props.previewLocale}
           probe={props.preview}
-          buildState={props.buildState}
+          build={props.build}
           onBuild={props.onBuild}
           onRefresh={props.onRefresh}
         />
