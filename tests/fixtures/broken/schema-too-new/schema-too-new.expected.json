@@ -1,0 +1,12 @@
+{
+  "codes": ["project.schema_too_new"],
+  "checks": [
+    {
+      "code": "project.schema_too_new",
+      "severity": "error",
+      "target": { "kind": "project", "id": "project.json" },
+      "params": { "found": 2, "supported": 1 }
+    }
+  ],
+  "note": "project.json 的 schemaVersion 改成 2，程序支持 1。版本门（project.ts 的 versionGate）先于规则执行，所以 check 与 build 都返回 errorKind=version、退出码 6、state={found:2,supported:1}，该 code 不进 diagnostics[]；build 不写 dist，project.json 不被改写（G2-19：只读打开、拒绝写入）。"
+}

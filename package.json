@@ -23,6 +23,9 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:e2e": "playwright test --pass-with-no-tests",
+    "perf:measure": "node scripts/measure-performance.mjs",
+    "fixtures:verify": "node scripts/check-fixtures.mjs",
+    "test:fixtures": "node scripts/check-fixtures.mjs",
     "docs:check": "node scripts/check-agent-docs.mjs",
     "gates:selftest": "vitest run tests/gates",
     "prepare": "husky"

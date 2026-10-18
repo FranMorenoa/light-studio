@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 2,
+  "site": {
+    "name": "Minimal",
+    "author": "测试作者",
+    "sourceLocale": "zh-CN",
+    "locales": ["zh-CN"],
+    "preset": "editorial-black",
+    "favicon": null,
+    "footer": { "zh-CN": "© 2026 Minimal" },
+    "basePath": ""
+  },
+  "settings": {
+    "params": { "enabled": false }
+  },
+  "navigation": [
+    {
+      "pageId": "01JD8Q2W3X4Y5Z6A7B8C9D0E3H",
+      "label": { "zh-CN": "首页" },
+      "order": 0
+    }
+  ],
+  "addresses": {
+    "zh-CN": {
+      "01JD8Q2W3X4Y5Z6A7B8C9D0E2G": "morning",
+      "01JD8Q2W3X4Y5Z6A7B8C9D0E3H": "index"
+    }
+  }
+}

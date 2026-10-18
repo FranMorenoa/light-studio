@@ -1,0 +1,189 @@
+[
+  {
+    "id": "01JD8Q2W3X4Y5Z6A7B8C9DA001",
+    "sha256": "017f106070fc52d36283942ca5215e72bbf52dc864e8916fd84b39fbdb29fe07",
+    "bytes": 74,
+    "mime": "image/png",
+    "width": 8,
+    "height": 8,
+    "originalPath": "assets/originals/017f106070fc52d36283942ca5215e72bbf52dc864e8916fd84b39fbdb29fe07.png",
+    "importedAt": "2026-10-18T00:00:00.000Z",
+    "title": "山径 01",
+    "text": {
+      "zh-CN": "山径第一帧。",
+      "en": "First frame on the ridge."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01JD8Q2W3X4Y5Z6A7B8C9DA002",
+    "sha256": "a331707b7a16dcbd9d4616f981674a27a3afbf81f2e312e168ca962c68e80429",
+    "bytes": 74,
+    "mime": "image/png",
+    "width": 8,
+    "height": 8,
+    "originalPath": "assets/originals/a331707b7a16dcbd9d4616f981674a27a3afbf81f2e312e168ca962c68e80429.png",
+    "importedAt": "2026-10-18T00:00:00.000Z",
+    "title": "山径 02",
+    "text": {
+      "zh-CN": "山径第二帧。",
+      "en": "Second frame on the ridge."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01JD8Q2W3X4Y5Z6A7B8C9DA003",
+    "sha256": "1a3b1cf6560f1b92f6d82516cb34303fa017a0e13cd23cae358d26a8cd61c47e",
+    "bytes": 74,
+    "mime": "image/png",
+    "width": 8,
+    "height": 8,
+    "originalPath": "assets/originals/1a3b1cf6560f1b92f6d82516cb34303fa017a0e13cd23cae358d26a8cd61c47e.png",
+    "importedAt": "2026-10-18T00:00:00.000Z",
+    "title": "山径 03",
+    "text": {
+      "zh-CN": "山径第三帧。",
+      "en": "Third frame on the ridge."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01JD8Q2W3X4Y5Z6A7B8C9DA004",
+    "sha256": "f3a0cb80ad6350d7feadec922bd910b306c2695fb6787de92431b90e578d892b",
+    "bytes": 74,
+    "mime": "image/png",
+    "width": 8,
+    "height": 8,
+    "originalPath": "assets/originals/f3a0cb80ad6350d7feadec922bd910b306c2695fb6787de92431b90e578d892b.png",
+    "importedAt": "2026-10-18T00:00:00.000Z",
+    "title": "山径 04",
+    "text": {
+      "zh-CN": "山径第四帧。",
+      "en": "Fourth frame on the ridge."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01JD8Q2W3X4Y5Z6A7B8C9DA005",
+    "sha256": "d3ff5b38487428bc2d7189d08d00d1ce4154a866ee0d551c1b52da40af3c109e",
+    "bytes": 74,
+    "mime": "image/png",
+    "width": 8,
+    "height": 8,
+    "originalPath": "assets/originals/d3ff5b38487428bc2d7189d08d00d1ce4154a866ee0d551c1b52da40af3c109e.png",
+    "importedAt": "2026-10-18T00:00:00.000Z",
+    "title": "山径 05",
+    "text": {
+      "zh-CN": "山径第五帧。",
+      "en": "Fifth frame on the ridge."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01JD8Q2W3X4Y5Z6A7B8C9DA006",
+    "sha256": "e98afa4a7400310809f6fe372db78adb689b6cc3f6c41f2ccc5ec60f437e08fd",
+    "bytes": 74,
+    "mime": "image/png",
+    "width": 8,
+    "height": 8,
+    "originalPath": "assets/originals/e98afa4a7400310809f6fe372db78adb689b6cc3f6c41f2ccc5ec60f437e08fd.png",
+    "importedAt": "2026-10-18T00:00:00.000Z",
+    "title": "山径 06",
+    "text": {
+      "zh-CN": "山径第六帧。",
+      "en": "Sixth frame on the ridge."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01JD8Q2W3X4Y5Z6A7B8C9DA007",
+    "sha256": "9a8aa11523272dbc016ee938529df882ff6afdec19bc10eb4c314dcfe660b9cf",
+    "bytes": 74,
+    "mime": "image/png",
+    "width": 8,
+    "height": 8,
+    "originalPath": "assets/originals/9a8aa11523272dbc016ee938529df882ff6afdec19bc10eb4c314dcfe660b9cf.png",
+    "importedAt": "2026-10-18T00:00:00.000Z",
+    "title": "山径 07",
+    "text": {
+      "zh-CN": "山径第七帧。",
+      "en": "Seventh frame on the ridge."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01JD8Q2W3X4Y5Z6A7B8C9DA008",
+    "sha256": "e57ef4d85b81e783dbbca4a793e73ef69df2076e952b0728814552282d9e4a11",
+    "bytes": 74,
+    "mime": "image/png",
+    "width": 8,
+    "height": 8,
+    "originalPath": "assets/originals/e57ef4d85b81e783dbbca4a793e73ef69df2076e952b0728814552282d9e4a11.png",
+    "importedAt": "2026-10-18T00:00:00.000Z",
+    "title": "山径 08",
+    "text": {
+      "zh-CN": "山径第八帧。",
+      "en": "Eighth frame on the ridge."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01JD8Q2W3X4Y5Z6A7B8C9DA009",
+    "sha256": "19f0e2efb888a3c0f128875a501b856c991655dd55e6a5e9ec6b942f22dcbc94",
+    "bytes": 74,
+    "mime": "image/png",
+    "width": 8,
+    "height": 8,
+    "originalPath": "assets/originals/19f0e2efb888a3c0f128875a501b856c991655dd55e6a5e9ec6b942f22dcbc94.png",
+    "importedAt": "2026-10-18T00:00:00.000Z",
+    "title": "旷野",
+    "text": {
+      "zh-CN": "草原上的独照。",
+      "en": "A lone frame on the grassland."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01JD8Q2W3X4Y5Z6A7B8C9DA010",
+    "sha256": "6eac9fdad36d7877f1f3daa1a7be6b6fd517a256e6179faeaa1aa19eb6da399d",
+    "bytes": 74,
+    "mime": "image/png",
+    "width": 8,
+    "height": 8,
+    "originalPath": "assets/originals/6eac9fdad36d7877f1f3daa1a7be6b6fd517a256e6179faeaa1aa19eb6da399d.png",
+    "importedAt": "2026-10-18T00:00:00.000Z",
+    "title": "河岸",
+    "text": {
+      "zh-CN": "河岸速写。",
+      "en": "A sketch by the river."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01JD8Q2W3X4Y5Z6A7B8C9DA011",
+    "sha256": "2af1b4fa40bbf93b1e9e5f84bdabaa744852c179e5cbbdec9995722dc56c2c52",
+    "bytes": 74,
+    "mime": "image/png",
+    "width": 8,
+    "height": 8,
+    "originalPath": "assets/originals/2af1b4fa40bbf93b1e9e5f84bdabaa744852c179e5cbbdec9995722dc56c2c52.png",
+    "importedAt": "2026-10-18T00:00:00.000Z",
+    "title": "夜窗",
+    "text": {
+      "zh-CN": "夜里从窗口回望。",
+      "en": "Looking back from the window at night."
+    },
+    "exif": null,
+    "params": []
+  }
+]

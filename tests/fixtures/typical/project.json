@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "site": {
+    "name": "典型样本",
+    "author": "测试作者",
+    "sourceLocale": "zh-CN",
+    "locales": ["zh-CN", "en"],
+    "preset": "user-xx",
+    "favicon": null,
+    "footer": {
+      "zh-CN": "典型样本 · 仅用于测试。",
+      "en": "Typical fixture, for tests only."
+    },
+    "basePath": ""
+  },
+  "settings": {
+    "params": {
+      "enabled": true
+    }
+  },
+  "navigation": [
+    {
+      "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP001",
+      "label": {
+        "zh-CN": "首页",
+        "en": "Home"
+      },
+      "order": 0
+    },
+    {
+      "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP002",
+      "label": {
+        "zh-CN": "展列",
+        "en": "Gallery"
+      },
+      "order": 1
+    },
+    {
+      "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP003",
+      "label": {
+        "zh-CN": "关于",
+        "en": "About"
+      },
+      "order": 2
+    }
+  ],
+  "addresses": {
+    "zh-CN": {
+      "01JD8Q2W3X4Y5Z6A7B8C9DP001": "index",
+      "01JD8Q2W3X4Y5Z6A7B8C9DP002": "portfolio",
+      "01JD8Q2W3X4Y5Z6A7B8C9DP003": "studio",
+      "01JD8Q2W3X4Y5Z6A7B8C9DP004": "detail",
+      "01JD8Q2W3X4Y5Z6A7B8C9DW001": "series-ridge",
+      "01JD8Q2W3X4Y5Z6A7B8C9DW002": "single-field",
+      "01JD8Q2W3X4Y5Z6A7B8C9DW003": "single-river",
+      "01JD8Q2W3X4Y5Z6A7B8C9DW004": "single-night",
+      "01JD8Q2W3X4Y5Z6A7B8C9DW005": "series-one"
+    },
+    "en": {
+      "01JD8Q2W3X4Y5Z6A7B8C9DP001": "index",
+      "01JD8Q2W3X4Y5Z6A7B8C9DP002": "portfolio",
+      "01JD8Q2W3X4Y5Z6A7B8C9DP004": "detail",
+      "01JD8Q2W3X4Y5Z6A7B8C9DW001": "series-ridge",
+      "01JD8Q2W3X4Y5Z6A7B8C9DW002": "single-field",
+      "01JD8Q2W3X4Y5Z6A7B8C9DW003": "single-river",
+      "01JD8Q2W3X4Y5Z6A7B8C9DW004": "single-night",
+      "01JD8Q2W3X4Y5Z6A7B8C9DW005": "series-one"
+    }
+  }
+}

@@ -71,8 +71,8 @@ sources:
 ### 3.4 测量在哪跑
 
 - **不在 `pnpm check` 里跑**。预算依赖机器性能，CI 跑出来的数字没有可比性，把它塞进必跑门禁只会制造假红灯。
-- 落地形态（后续批次）：一个 `scripts/measure-performance.mjs`，按 §3.1 口径产出四项数字的 JSON + 一行人读摘要，人工在本机跑、把结果记进 `docs/records/`。
-- 在脚本落地前，数字由人工按本节口径测量并在记录里注明「用哪台机器、什么日期」。
+- 落地形态（2026-10-18 已落地，ADR-0020 D-100）：`pnpm perf:measure` → `scripts/measure-performance.mjs` 起 `tests/perf/measure.test.ts`（独立 `scripts/measure.vitest.config.mjs`，默认 `pnpm check` 的 vitest 配置用 `exclude` 排除 `tests/perf/**`）。按 §3.1 口径产出四项数字的 JSON + 一行人读摘要，人工在本机跑、把结果记进 `docs/records/`。
+- 测量脚本落地前，数字由人工按本节口径测量并在记录里注明「用哪台机器、什么日期」；第一条基线记录是 `docs/records/2026-10-18-perf-baseline.md`。
 
 ## 4. 附加预算（继承自既有契约，不新增数字）
 

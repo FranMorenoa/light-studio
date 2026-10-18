@@ -12,7 +12,7 @@
 2. **不提供云端账号、云存储、代部署**，没有内置 AI 任务中心。
 3. 目标用户是**有照片的学生摄影师**，不是企业后台用户。
 
-当前阶段：**阶段 1（内核最小闭环）已完成**——阶段 0 基座、第一批八个内核包，与第二批的 P1「收口」（Round 17）、P2「`templates`」（Round 19）、P3「渲染链」（`compose` + `site-runtime`，Round 21）、P4「`skill-cli`」（Round 22，`ADR-0019`）全部合入 `main`；`init` / `check` / `build` 能在 `minimal` 夹具上跑出可打开的静态站。阶段 2（Studio 界面）尚未开工，阶段 1 另有三件收尾物：`typical` / `broken` 夹具、G-12 测量脚本、`assetFiles` 接线。进度只看 `docs/ROADMAP.md` §2。
+当前阶段：**阶段 1（内核最小闭环）已完成**——阶段 0 基座、第一批八个内核包，与第二批的 P1「收口」（Round 17）、P2「`templates`」（Round 19）、P3「渲染链」（`compose` + `site-runtime`，Round 21）、P4「`skill-cli`」（Round 22，`ADR-0019`）、收尾轮「三样本夹具 + G-12 测量脚本」（Round 23，`ADR-0020`）全部合入 `main`；`init` / `check` / `build` 能在 `minimal` 与 `typical` 夹具上跑出可打开的静态站。阶段 2（Studio 界面）尚未开工；阶段 1 唯一遗留是 `assetFiles` 接线（`ADR-0019` D-094，随阶段 2 的导入链路一起做）。进度只看 `docs/ROADMAP.md` §2。
 
 ## 2. 首次读取顺序（三步，不要通读全仓）
 
@@ -47,7 +47,8 @@
 | 改包边界、导出清单 | `docs/architecture/packages.md` |
 | 写测试、选测试层级 | `docs/dev/testing.md` |
 | 加依赖、升版本、环境跑不起来 | `docs/dev/toolchain.md`（版本单点；改它要开 ADR） |
-| 为什么这么设计 / 有哪些决策 | `docs/ARCHITECTURE.md` §2 决策表（D-001～D-099） |
+| 为什么这么设计 / 有哪些决策 | `docs/ARCHITECTURE.md` §2 决策表（D-001～D-100） |
+| 看性能预算 / 跑测量脚本 | `docs/specs/performance.md`（G-12；`pnpm perf:measure`，首条基线在 `docs/records/2026-10-18-perf-baseline.md`） |
 | 拆并行工作树、写一轮结束的手记 | `docs/dev/parallel-worktrees.md`（本文件 §8 是硬规则） |
 
 ## 5. 外部权威资料（只读，不在本仓）
@@ -67,10 +68,12 @@
 阶段 0 已建仓，统一入口只有下面这些（`test:e2e` 不在 `pnpm check` 里，另跑）：
 
 ```bash
-pnpm check      # 唯一必跑：类型 + lint（含包边界）+ 格式 + 单测（不含 e2e）
-pnpm docs:check # 文档门禁，CI 按 paths 触发（见 ARCHITECTURE §8.4）
-pnpm test       # 只跑单测
-pnpm test:e2e   # 可选，Playwright；首次要 pnpm exec playwright install chromium
+pnpm check         # 唯一必跑：类型 + lint（含包边界）+ 格式 + 单测（不含 e2e / perf）
+pnpm docs:check    # 文档门禁，CI 按 paths 触发（见 ARCHITECTURE §8.4）
+pnpm test          # 只跑单测
+pnpm test:e2e      # 可选，Playwright；首次要 pnpm exec playwright install chromium
+pnpm fixtures:verify  # 三样本夹具验收（typical 零诊断 / broken 逐个命中 code）
+pnpm perf:measure     # G-12 四个预算的测量脚本（不进门禁，见 performance.md §3）
 ```
 
 不要把命令散落到各文档：这条一旦有第二条写命令的地方，就会开始漂移。

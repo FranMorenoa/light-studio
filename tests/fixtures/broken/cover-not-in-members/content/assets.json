@@ -1,0 +1,50 @@
+[
+  {
+    "id": "01JD8Q2W3X4Y5Z6A7B8C9D0E1F",
+    "sha256": "ebf4f635a17d10d6eb46ba680b70142419aa3220f228001a036d311a22ee9d2a",
+    "bytes": 67,
+    "mime": "image/png",
+    "width": 1,
+    "height": 1,
+    "originalPath": "assets/originals/ebf4f635a17d10d6eb46ba680b70142419aa3220f228001a036d311a22ee9d2a.png",
+    "importedAt": "2026-10-18T00:00:00.000Z",
+    "title": "占位图",
+    "text": {
+      "zh-CN": "最小样本的占位图。"
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01JD8Q2W3X4Y5Z6A7B8C9D0E4J",
+    "sha256": "6a34118ba2e0bf5da5ab14cb63b121e2e8b2987a876668a9b2f9c30e1357470b",
+    "bytes": 70,
+    "mime": "image/png",
+    "width": 1,
+    "height": 1,
+    "originalPath": "assets/originals/6a34118ba2e0bf5da5ab14cb63b121e2e8b2987a876668a9b2f9c30e1357470b.png",
+    "importedAt": "2026-10-18T00:00:00.000Z",
+    "title": "封面占位图",
+    "text": {
+      "zh-CN": "封面占位图。"
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01JD8Q2W3X4Y5Z6A7B8C9D0E5K",
+    "sha256": "619b0e8b0c8741604b8628c64323444df334846a0dfe13963662586a3603f14c",
+    "bytes": 70,
+    "mime": "image/png",
+    "width": 1,
+    "height": 1,
+    "originalPath": "assets/originals/619b0e8b0c8741604b8628c64323444df334846a0dfe13963662586a3603f14c.png",
+    "importedAt": "2026-10-18T00:00:00.000Z",
+    "title": "成员占位图",
+    "text": {
+      "zh-CN": "成员占位图。"
+    },
+    "exif": null,
+    "params": []
+  }
+]

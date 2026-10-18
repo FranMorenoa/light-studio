@@ -1,0 +1,17 @@
+{
+  "codes": ["address.duplicate"],
+  "checks": [
+    {
+      "code": "address.duplicate",
+      "severity": "error",
+      "target": { "kind": "address", "id": "zh-CN:morning" },
+      "params": {
+        "locale": "zh-CN",
+        "slug": "morning",
+        "count": 2,
+        "ids": "01JD8Q2W3X4Y5Z6A7B8C9D0E2G,01JD8Q2W3X4Y5Z6A7B8C9D0E3H"
+      }
+    }
+  ],
+  "note": "首页 content/pages/01JD8Q2W3X4Y5Z6A7B8C9D0E3H.md 的地址由 zh-CN: index 改成 zh-CN: morning，与作品详情页同语言同 slug。morning 不是保留字，所以只剩这一条 error，没有别的诊断；check 与 build 都退出码 1。"
+}

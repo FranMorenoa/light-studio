@@ -1,0 +1,15 @@
+{
+  "codes": ["work.cover_not_in_members"],
+  "checks": [
+    {
+      "code": "work.cover_not_in_members",
+      "severity": "error",
+      "target": { "kind": "work", "id": "01JD8Q2W3X4Y5Z6A7B8C9D0E2G" },
+      "params": {
+        "workId": "01JD8Q2W3X4Y5Z6A7B8C9D0E2G",
+        "coverAssetId": "01JD8Q2W3X4Y5Z6A7B8C9D0E4J"
+      }
+    }
+  ],
+  "note": "作品由 single 改成 series：members = [01JD8Q2W3X4Y5Z6A7B8C9D0E1F, 01JD8Q2W3X4Y5Z6A7B8C9D0E5K]，封面指向真实存在但不属于 members 的 01JD8Q2W3X4Y5Z6A7B8C9D0E4J。成员有两个，所以不会附带 work.series_single_member 警告，整份样本只有这一条诊断。"
+}

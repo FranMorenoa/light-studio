@@ -60,7 +60,7 @@ sources:
 | `tests/unit/**` | `U-` 用例，与被测模块同名同目录结构 | 是 |
 | `tests/contract/**` | `K-` 用例 + 从冻结规格抽出的结构化清单（code 表、规则表、插槽表） | 是 |
 | `tests/fixtures/minimal/` `tests/fixtures/typical/` | 两个干净样本项目（图片为占位 PNG） | 是 |
-| `tests/fixtures/broken/<case>/` | 坏样本，**每目录只坏一处**（§4.4） | 是（由生成脚本产出，脚本也进 Git） |
+| `tests/fixtures/broken/<case>/` | 坏样本，**每目录只坏一处**（§4.4） | 是（直接进 Git；生成脚本目前没有，理由见 §4.6） |
 | `tests/fixtures/broken/**/*.expected.json` | 该样本的期望 code 集合与关键 `params` | 是 |
 | `tests/fixtures/git-service/` | `F-GIT-01`～`04` 的夹具：真实临时仓库的行为用例（从单元层迁入，D-055） | 是 |
 | `tests/e2e/**` | playwright 用例与固定装置（启动壳、等就绪） | 是 |
@@ -90,7 +90,7 @@ sources:
 
 | 项 | 规格 |
 | --- | --- |
-| 规模 | 1 组组照（8 张，含 1 条 `sceneNotes`）＋ 3 件单图；2 种语言（源语言 zh-Hans，另加 en）；2 个合集（父子各一）；3 个页面 + 1 个 `detail-preset`；1 套用户自定义模板（`templates/user-xx/`，10 个插槽中用到 7 个，覆盖 5 类页面 kind） |
+| 规模 | 1 组组照（8 张，含 1 条 `sceneNotes`）＋ 3 件单图；2 种语言（源语言 zh-CN，另加 en）；2 个合集（父子各一）；3 个页面 + 1 个 `detail-preset`；1 套用户自定义模板（`templates/user-xx/`，10 个插槽中用到 7 个，覆盖 5 类页面 kind） |
 | 目录要点 | 每件作品两种语言的地址；一份 `catalog` 含 `section` 目标与一个 `target.kind='missing'` 的条目；模板样式只消费令牌、断点落在白名单（`template-contract.md` §7.2） |
 | 覆盖不变量 | I-01（跨语言同名合法）、I-04、I-05（同一照片进两个组照、各自顺序独立）、I-06、I-07、I-08、I-09、I-10、I-11、I-12 |
 | 覆盖 code | `page.catalog_target_missing`（warning）、`page.nav_missing_translation`（warning）、`work.series_single_member` 的一图变体、`template.important_override` / `template.style_budget` 两个 warning 各一条变体 |
@@ -102,12 +102,12 @@ sources:
 | 目录 | 造的故障 | 期望命中 | 该用例还必须断言 |
 | --- | --- | --- | --- |
 | `missing-original/` | 从 `assets/originals/` 删掉一张被引用的原图 | `media.missing_original`（error） | 其余检查照常出结论；构建拒绝产出该件，其他页不受影响 |
-| `sha-mismatch/` | 用同尺寸不同内容覆盖原图（保留文件名） | `media.sha256_mismatch`（error，发布级必报） | 保存级「只 `stat` 跳过」与发布级「强制哈希」的**两档差异**各自成立（`checks.md` §5 CHK-06） |
+| `sha-mismatch/` | 用同尺寸不同内容覆盖原图（保留文件名） | `media.sha256_mismatch`（error，发布级必报） | 保存级「只 `stat` 跳过」与发布级「强制哈希」的**两档差异**各自成立（`checks.md` §5 CHK-06）。**当前 `it.skip`**：检查输入的资产事实还没有哈希通道（D-100） |
 | `dup-slug/` | 两个页面同语言同 `slug` | `address.duplicate`（error） | 保存被拦的是**该实体**，另一个实体仍可保存（`diagnostics.md` §2.2） |
 | `cover-not-in-members/` | 组照封面指向非成员素材 | `work.cover_not_in_members`（error） | 该组照其余字段不被回滚改写；修复后同一条结论变 `pass` |
 | `missing-layout/` | 模板 `layouts` 缺一类页面 kind | `template.missing_layout`（error） | 模板不出现在可选列表；`project.json` 的 `site.preset` **不被改写**（`template-contract.md` §11.1） |
 | `schema-too-new/` | `project.json.schemaVersion` 高于程序支持 | `project.schema_too_new`（error） | 只读打开、拒绝写入（G2-19）；不产生部分写 |
-| `readonly-acl/` | 目录 ACL 拒绝写入（Windows 用 `icacls /deny`，见 §9） | 不产 code，返回 `Result.ok=false` + `errorKind='readonly'` | 检查仍跑完、结论标 `wouldBlock`（§9） |
+| `readonly-acl/` | 目录 ACL 拒绝写入（Windows 用 `icacls /deny`，见 §9） | 不产 code，返回 `Result.ok=false` + `errorKind='readonly'` | 检查仍跑完、结论标 `wouldBlock`（§9）。**只做人工验证**：自动化回归靠注入 `EPERM`（§9），不做 `icacls` |
 
 **为什么不是「一个坏项目装七种错」**：一个项目多处故障时，断言退化成「诊断列表集合相等」的快照，用户改一处、快照全变，失败信息还指不出是哪一处坏了。一项目一故障，才能写「期望集合精确相等」。
 
@@ -133,7 +133,7 @@ sources:
 
 ### 4.6 夹具的稳定性要求
 
-- 生成脚本 `tests/fixtures/generate.mjs` 必须幂等：连跑两次产物目录指纹相同（这同时验证了 `build-output.md` §4.1 的规范化：LF、键序、无 BOM）。
+- 夹具直接进 Git，**目前没有生成脚本**（ADR-0020 D-100：生成器会把内容维护两份，收益不抵风险；等样本增多或占位图换成真实照片时再补）。若将来引入生成脚本，它必须幂等：连跑两次产物目录指纹相同（这同时验证了 `build-output.md` §4.1 的规范化：LF、键序、无 BOM）。
 - 样本内所有文本文件以 LF 落盘，`git` 属性 `* text=auto eol=lf` 之外不依赖本机配置。
 - 样本不得含绝对路径；迁移用例需要路径时才在运行时替换（`E2E-04`）。
 
@@ -151,7 +151,7 @@ sources:
 | `E2E-06` | 只读会话 | 只读模式下：能打开、能检查、结论完整展示且标记 `wouldBlock`；点保存时报只读（`Result.ok=false`），磁盘上零改动；界面上「过期」用中性色 + 「升级后需重查」，「失败」才是红（C-Q05） | 权限模型细节 | 90s |
 | `E2E-07` | 崩溃恢复与失败现场 | 构建/保存在写入中途强杀进程：重启后 `.txn` 被识别并回滚到一致状态，旧产物仍在（C-10：预览 ≠ 已生效），诊断能指向残留现场；再次构建成功 | 断电、文件系统损坏 | 150s |
 | `E2E-08` | 装入坏模板 | 把 `missing-layout` 模板放进 `templates/`：模板不可用并给出 code 与文件位置；`project.json` 未被改写；项目内容零改动；恢复路径（切回上一个可用模板）不改内容 | 模板作者自查流程 | 90s |
-| `E2E-09` | 多语言产物 | 双语样本构建后：`dist/zh-Hans` 与 `dist/en` 目录名 = locale；两站交叉引用靠 id 不靠路径；`hreflang` 双向齐全（B-Q06）；某语言缺块的页面不被静默生成空页 | 语言回退策略（未定义） | 120s |
+| `E2E-09` | 多语言产物 | 双语样本构建后：`dist/zh-CN` 与 `dist/en` 目录名 = locale；两站交叉引用靠 id 不靠路径；`hreflang` 双向齐全（B-Q06）；某语言缺块的页面不被静默生成空页 | 语言回退策略（未定义） | 120s |
 | `E2E-10` | 长路径与设备名 | 构造接近 240 字符的项目路径 + 长 `slug`：保存级就把超限拦下（`address.too_long` / 路径预算错误），不出现在构建中途报「找不到文件」；设备名 slug 在保存级被拒 | 超过 260 字符的注册表长路径开关 | 120s |
 
 运行编排：PR 只跑 `E2E-01` / `E2E-02` / `E2E-07` 三条（冒烟三件套），夜间跑满十条，发版前在 Windows 真机跑满十条一次并留日志。

@@ -1,0 +1,37 @@
+/* user-xx · 主题细节。仍然只用令牌，不写颜色字面量。 */
+::selection {
+  background: var(--gold-dim);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.tpl-brand,
+.tpl-nav .tpl-link {
+  transition: color 120ms ease;
+}
+
+[data-slot='page.body'] .tpl-item {
+  padding: var(--space-2);
+  background: var(--raised);
+  border-radius: var(--radius-lg);
+}
+
+[data-slot='page.body'] .tpl-item:hover {
+  background: var(--hover);
+}
+
+[data-slot='page.hero'] .tpl-title {
+  max-width: 24em;
+}
+
+@media (min-width: 1600px) {
+  main,
+  [data-slot='page.footer'] {
+    padding-left: var(--space-7);
+    padding-right: var(--space-7);
+  }
+}

@@ -150,6 +150,7 @@
 | D-097 | **`build-index.json` 字段取最小集**：`{ schemaVersion, buildId, builtAt, formal, preview }`，每语言记 `buildId/dir/pages/warnings/manifestDigest/builtAt` | **已定 2026-10-18（ADR-0019）** | 契约只钉用途没钉字段；它是缓存不是真相，真相在 `site-manifest.json` | 低 |
 | D-098 | **`locked` 载荷允许 `lock: null` 并新增 `lockReadable`**：`.lock` 不可解析时 `lock: null`、`lockReadable: false`，退出码仍为 3，不伪造 pid/host | **已定 2026-10-18（ADR-0019）** | §4.2 第 4 步（退出码 3）与 §3.4（载荷=原始快照）在「读不出来」时互斥；假快照会让 Studio 显示成事实 | 中 |
 | D-099 | **产物派生图路径规范化**：清单与 HTML 用 `assets/<sha12>-<w>.<ext>`，构建按 `assetId + w` 回查项目源文件，图片 URL 走 `resolveHref` | **已定 2026-10-18（ADR-0019）** | `build-output.md` §3.2 是内容寻址短名，项目里是 `assets/public/<sha>/<w>.webp`；不映射会让清单与实物对不上、子目录页面去 `<slug>/assets/` 找图 | 中 |
+| D-100 | **阶段 1 收尾轮**：① `typical` 的源语言按实现记为 `zh-CN`（订正 `testing.md` 两处 `zh-Hans`）；② `broken/*` 落地六个一项目一故障的样本，`sha-mismatch` 因检查输入还没有哈希通道而 `it.skip`，`readonly-acl` 维持人工验证；③ G-12 测量脚本落地为 `pnpm perf:measure`（`scripts/measure-performance.mjs` + `tests/perf/measure.test.ts`，不进 `pnpm check`），首条基线 `docs/records/2026-10-18-perf-baseline.md`；④ 三样本验收入口 `pnpm fixtures:verify`；⑤ 夹具直接进 Git，不写生成脚本（订正 `testing.md` §4.1 / §4.6） | **已定 2026-10-18（ADR-0020）** | 语言标签与夹具断言都只有一处权威，`zh-Hans` 与 `zh-CN` 并存会让 `E2E-09` 永远对不上；夹具的稳定性由验收用例兜住（sha256 / code 集合），生成器反而把内容维护两份；B-01 / B-02 / B-04 现在没有被测实现，记 `not-measurable` 而不是「通过」 | 低 |
 
 ## 3. 硬约束
 
@@ -991,6 +992,17 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **主会话裁定**：新建 `docs/adr/0019-skill-cli-integration.md`（D-085～D-099）——首页豁免 CHK-01（D-085）、`skill-cli` 零第三方依赖（D-086）、公开面自有类型（D-087）、结论装配归 `skill-cli`（D-088）、规则时机进 `checks`（D-089）、`inputs` 口径（D-090）、产物事实由读盘层注入（D-091）、`force-unlock` 回显口径（D-092）、frontmatter 归 `project-io` 并用 `yaml@2.9.1`（D-093）、`assetFiles` 未接（D-094）、未声明语言走诊断（D-095）、`bin` 与验收脚本排阶段 2（D-096）、`build-index.json` 字段（D-097）、`locked` 载荷可空（D-098）、产物派生图路径规范化（D-099）。同步 `skill-commands.md` §3.4、`packages.md` §5.2 / §5.6 / §5.7 / §5.9 / §5.12、`ARCHITECTURE.md`、`ROADMAP.md`、`AGENTS.md`、`docs/specs/README.md`。
 - **结果**：汇流后 `pnpm check` 63 文件 / 792 用例、`docs:check` 八条全绿；ff 并入 `main`，P4 工作树与分支删除。阶段 1 的内核闭环到此完成。
 - **教训**：① 手记里最值钱的不是「卡在哪」，而是「实现与正文互斥」的那几条——E-01（YAML vs JSON）、E-20（锁读不出来）、E-15（产物图路径）都是照契约写就对、照直觉写就错的点，下一轮提示词要直接要求「先读契约再写代码」。② 「契约未写」不要用假实现补：`assetFiles` 没接就写清楚不触发，比造一份空壳数据让检查通过更安全（D-094）。③ 冻结正文自相矛盾时（D-098 的两条），订正要**同时**给出退出码与载荷口径，只改一半等于把矛盾挪到下一层。
+
+### Round 23（2026-10-18，阶段 1 收尾轮：三样本夹具与 G-12 测量脚本）
+
+- **任务**：阶段 1 的最后三件账外物——`typical` 夹具、`broken/*` 样本、G-12 测量脚本与首条基线。用户明确定序：先收完阶段 1，再进阶段 2（Studio）。
+- **调研先行**：两个只读子代理分别扫 `docs/dev/testing.md` §3.3 / §4 与 `E2E-01`～`E2E-10`（典型夹具）和 `K-10` / `F-09`～`F-15` 逐条列出故障夹具需求；主会话读 `diagnostics.md`、`project-layout.md`、`project-io` 与 `media` 的实现，按「现有 `check` 能报出来的」划定六类故障（`missing-original` / `missing-derived` / `sha-mismatch` / `duplicate-work` / `broken-reference` / `unknown-fields`）。
+- **夹具**：`tests/fixtures/typical`（27 文件：`project.json`、`content/{assets,collections}.json`、四个 `content/pages/01JD8Q2W3X4Y5Z6A7B8C9DP00{1..4}.md`、11 张 8×8 PNG 原图与 8 张派生图、`themes/<preset>/template.json` 与 `styles/`）与 `tests/fixtures/broken/` 六个一项目一故障的样本目录；`tests/fixtures/broken/README.md` 一表说明每个目录对应的 code、命中规则与触发时机。全部夹具直接进 Git，不写生成脚本（订正 `testing.md` §4.1）。
+- **验收入口**：`pnpm fixtures:verify` → `tests/gates/fixtures.test.ts`（8 passed / 1 skipped；`sha-mismatch` 因检查输入还没有哈希通道而 `it.skip` 并写清升级条件）。夹具里每一项断言都指向某条 code，`typical` 必须零诊断——这两条是把「夹具」变成「契约回归」的关键。
+- **G-12 测量**：`scripts/measure-performance.mjs`（壳：起 vitest 子进程、读 `PERF_RESULT` JSON、打印人读摘要；`WINDOWS` 上需 `shell: true` 才能跑 `pnpm exec`）、`scripts/measure.vitest.config.mjs`（独立 config，`test.include` 只含 `tests/perf`，不进 `pnpm check`）、`tests/perf/measure.test.ts`（B-01～B-04 分项、单项失败不拖整体、三次取中位数、结果写 `/tmp` 临时文件再交壳）。根 `package.json` 加 `perf:measure`、`fixtures:verify` 两个脚本；根 `vitest.config.ts` 排除 `tests/perf/**` 防止被日常门禁带跑。
+- **首条基线** `docs/records/2026-10-18-perf-baseline.md`：基准机 i9-14900HX / 32 核 / 31.6GiB / NVMe SSD / Windows 11 / Node 24.11.1；B-03 内存峰值 137.3MB（预算 1GB，通过）；B-01 / B-02 / B-04 依赖导入、派生、预览服务三条还没实现的链路，记 `not-measurable` 并写明升级条件；另测两条工程参考值（`pnpm check` 15.5s、`pnpm build` 141.2s）不进预算。
+- **结果**：`pnpm check` 65 文件 / 800 用例全绿，`docs:check` 八条全绿；三份冻结正文订正（`testing.md` §4.1 / §4.2 / §4.6、`performance.md` §3 测量口径两处澄清）落 `ADR-0020` / D-100。
+- **教训**：① 夹具不是数据是契约回归——每一项断言都必须指向一条 code，否则它只是「程序能跑」的另一份证据。② 测量脚本的第一价值不是数字，是「让不可测项显式记为不可测」：B-01/B-02/B-04 若强行测空壳会给出假绿色。③ 子代理做只读调研（两份需求清单）与主会话做实现并行，是对的省时方式；但两份清单的合并必须由主会话对照实现做一遍，因为「规格要求」与「现有代码能报」不是一回事。
 
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。

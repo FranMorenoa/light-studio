@@ -1,0 +1,16 @@
+{
+  "codes": ["media.missing_original"],
+  "checks": [
+    {
+      "code": "media.missing_original",
+      "severity": "error",
+      "target": { "kind": "asset", "id": "01JD8Q2W3X4Y5Z6A7B8C9D0E1F" },
+      "params": {
+        "assetId": "01JD8Q2W3X4Y5Z6A7B8C9D0E1F",
+        "path": "assets/originals/ebf4f635a17d10d6eb46ba680b70142419aa3220f228001a036d311a22ee9d2a.png",
+        "reason": "not_found"
+      }
+    }
+  ],
+  "note": "删掉被 assets.json 引用的原图文件（文件名保留在 originalPath 里）。check 与 build 都以退出码 1 结束，build 不写 dist。"
+}

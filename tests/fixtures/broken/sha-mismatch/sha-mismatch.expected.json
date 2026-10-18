@@ -1,0 +1,16 @@
+{
+  "codes": ["media.sha256_mismatch"],
+  "checks": [
+    {
+      "code": "media.sha256_mismatch",
+      "severity": "error",
+      "target": { "kind": "asset", "id": "01JD8Q2W3X4Y5Z6A7B8C9D0E1F" },
+      "params": {
+        "assetId": "01JD8Q2W3X4Y5Z6A7B8C9D0E1F",
+        "expected": "ebf4f635a17d10d6eb46ba680b70142419aa3220f228001a036d311a22ee9d2a",
+        "actual": "4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5"
+      }
+    }
+  ],
+  "note": "原图文件名与尺寸不变，只把内容换成另一张同尺寸 PNG：实际 sha256 = 4ff6ab67…，assets.json 仍记 ebf4f635…。当前实现不产出此诊断（check-input.ts 的 assetFileFacts 不返回 sha256），本样本的用例被 it.skip；build 在这份样本上仍以退出码 0 通过。"
+}

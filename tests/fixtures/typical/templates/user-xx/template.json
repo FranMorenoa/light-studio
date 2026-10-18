@@ -1,0 +1,136 @@
+{
+  "templateId": "user-xx",
+  "version": "1.0.0",
+  "contractVersion": 1,
+  "minRuntime": "0.1.0",
+  "name": {
+    "zh-CN": "用户模板 XX",
+    "en": "User XX"
+  },
+  "slots": [
+    {
+      "name": "site.header",
+      "accepts": [],
+      "required": true
+    },
+    {
+      "name": "site.nav",
+      "accepts": [],
+      "required": false
+    },
+    {
+      "name": "page.hero",
+      "accepts": [],
+      "required": true
+    },
+    {
+      "name": "page.body",
+      "accepts": ["catalog", "section", "gallery"],
+      "required": true
+    },
+    {
+      "name": "page.aside",
+      "accepts": ["catalog"],
+      "required": false
+    },
+    {
+      "name": "page.footer",
+      "accepts": [],
+      "required": true
+    },
+    {
+      "name": "detail.meta",
+      "accepts": [],
+      "required": true
+    },
+    {
+      "name": "detail.gallery",
+      "accepts": [],
+      "required": true
+    },
+    {
+      "name": "list.item",
+      "accepts": [],
+      "required": false
+    },
+    {
+      "name": "list.empty",
+      "accepts": [],
+      "required": false
+    }
+  ],
+  "layouts": {
+    "home": ["site.header", "site.nav", "page.hero", "page.body", "page.footer"],
+    "about": ["site.header", "site.nav", "page.hero", "page.body", "page.footer"],
+    "gallery": ["site.header", "site.nav", "page.hero", "page.body", "page.footer"],
+    "detail-preset": ["site.header", "page.hero", "detail.meta", "detail.gallery", "page.footer"],
+    "custom": ["site.header", "page.hero", "page.body", "page.footer"]
+  },
+  "tokens": {
+    "allowed": [
+      "--canvas",
+      "--surface",
+      "--raised",
+      "--hover",
+      "--media",
+      "--line",
+      "--ink",
+      "--muted",
+      "--subtle",
+      "--gold",
+      "--gold-dim",
+      "--focus",
+      "--serif",
+      "--sans",
+      "--mono",
+      "--text-xs",
+      "--text-sm",
+      "--text-base",
+      "--text-lg",
+      "--text-title",
+      "--space-1",
+      "--space-2",
+      "--space-3",
+      "--space-4",
+      "--space-5",
+      "--space-6",
+      "--space-7",
+      "--radius",
+      "--radius-lg",
+      "--public-max"
+    ],
+    "defaults": {
+      "--canvas": "#f7f4ee",
+      "--surface": "#fbf9f5",
+      "--raised": "#efe9df",
+      "--hover": "#e7dfd2",
+      "--media": "#e3dccf",
+      "--line": "#d8cfc0",
+      "--ink": "#1f1c18",
+      "--muted": "#5d564c",
+      "--subtle": "#8a8175",
+      "--gold": "#9a7b3f",
+      "--gold-dim": "#c8b189",
+      "--focus": "#9a7b3f",
+      "--serif": "'Iowan Old Style', 'Palatino Linotype', Georgia, serif",
+      "--sans": "'Segoe UI', 'Noto Sans SC', system-ui, sans-serif",
+      "--mono": "'Cascadia Mono', 'SFMono-Regular', Consolas, monospace",
+      "--text-xs": "0.75rem",
+      "--text-sm": "0.875rem",
+      "--text-base": "1rem",
+      "--text-lg": "1.125rem",
+      "--text-title": "2.5rem",
+      "--space-1": "0.25rem",
+      "--space-2": "0.5rem",
+      "--space-3": "0.75rem",
+      "--space-4": "1rem",
+      "--space-5": "1.5rem",
+      "--space-6": "2.5rem",
+      "--space-7": "4rem",
+      "--radius": "2px",
+      "--radius-lg": "6px",
+      "--public-max": "68rem"
+    }
+  },
+  "styles": ["styles/base.css", "styles/theme.css"]
+}

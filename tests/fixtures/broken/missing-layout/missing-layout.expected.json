@@ -1,0 +1,12 @@
+{
+  "codes": ["template.missing_layout"],
+  "checks": [
+    {
+      "code": "template.missing_layout",
+      "severity": "error",
+      "target": { "kind": "artifact", "id": "template.json" },
+      "params": { "templateId": "editorial-black", "pageKind": "detail-preset" }
+    }
+  ],
+  "note": "项目内置模板 templates/editorial-black/template.json 的 layouts 删掉 detail-preset 一项（其余四类齐全）。实现里 target.id 是 'template.json'——由 templates 包的 manifestTarget 产出，不是 diagnostics.md §6 写的完整路径；这里按当前代码的真值记。build 拒绝且不写 dist，project.json 不被改写。"
+}

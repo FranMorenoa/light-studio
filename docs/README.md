@@ -52,6 +52,7 @@ status: living
 - [ADR-0017 P3 渲染链工作树交付的契约裁定](adr/0017-render-chain-integration.md) —— P3 工作树（`feat/d-render-chain`，9 提交 / 57 文件 / 690 用例）交付后手记列了 A-01～A-24 二十四个待裁点。本 ADR 逐条裁定并区分三类：契约正文与已实现行为互斥（D-074 `compose` 不接模板束、D-075 `SlotAssignment` 归 `site-runtime`、D-076 补四个诊断 code、D-077 沙箱定 `node:vm`、D-083 四处正文订正）；数据与签名不完整（D-078 目录计数、D-079 `usedBy` 口径、D-080 导航投影、D-081 `toolVersion` 注入）；测试与文案纪律（D-082 条数由契约表推导）。契约优先、不为实现方便改契约，唯 A-10 渲染数据契约留待 P4 前单独定。
 - [ADR-0018 渲染器数据面定为 ComposedPage 全量 JSON](adr/0018-renderer-data-surface.md) —— A-10（`renderer.mjs` 的 `render(data)` 到底能看到什么）在 ADR-0017 里被留成待拍板。站长拍板取**全量**：渲染器拿到的是 `ComposedPage` 的完整 JSON 快照，而不是受限摘要视图；理由是模板更自由，且 `ComposedPage` 已是 `core-schema` 的公共形状，再定义第二套「渲染视图」必然与它漂移。约束维持 JSON-only、只读、深拷贝、不进宿主对象；字段随 `ComposedPage` 走，删改字段要升 `contractVersion`。
 - [ADR-0019 P4 skill-cli 工作树交付的契约裁定](adr/0019-skill-cli-integration.md) —— P4 工作树（`feat/e-skill-cli`，6 提交 / 32 文件 / 779 用例）交付后手记列了 E-01～E-24 二十四个待裁点。本 ADR 逐条裁定并归成四类：实现与冻结正文互斥（D-085 首页豁免 CHK-01、D-086 skill-cli 零第三方依赖、D-087 公开面用自有类型、D-093 YAML frontmatter 归 `project-io`、D-098 `locked` 载荷可空并带 `lockReadable`、D-099 产物图片路径规范化）；归属转移（D-088 结论装配归 `skill-cli`、D-089 规则时机进 `checks`、D-090 `inputs` 口径、D-091 产物事实由读盘层注入）；契约未写处的补全（D-092 `force-unlock` 回显口径、D-094 `assetFiles` 未接、D-095 未声明语言走诊断、D-096 打包与验收脚本排阶段 2、D-097 `build-index.json` 字段）。契约优先，只有「实现证明契约自相矛盾」才订正正文。
+- [ADR-0020：阶段 1 收尾——典型/坏样本夹具、G-12 测量脚本与三处正文订正](adr/0020-stage-1-closeout-fixtures-and-perf.md)
 
 ## 开发与发布（dev/）
 
@@ -75,6 +76,7 @@ status: living
 - [2026-10-18 D 工作树手记（渲染链：compose + site-runtime）](records/2026-10-18-D-工作树手记.md)
 - [2026-10-18 E 工作树手记（P4 skill-cli：命令面、构建编排、D-084）](records/2026-10-18-E-工作树手记.md)
 - [i18n / ui-tokens 数据层落地与六项待拍板](records/2026-10-18-i18n-ui-tokens-待拍板.md) —— 工作树 B 把 @psb/i18n 文案骨架与 @psb/ui-tokens 令牌包写完后，pnpm check 只剩依赖门禁对包内相对导入的误伤；本记录留事实、证据与六件等拍板的事，未改任何冻结件
+- [G-12 性能基线（第一条记录）](records/2026-10-18-perf-baseline.md)
 - [阶段 0 仓骨架落地](records/2026-10-18-stage-0.md) —— 2026-10-18 建的基座：15 个工作区空壳、根配置、两条门禁与其负例自测、单个 ci.yml、changesets；含与冻结件的四处偏差与验收输出
 - [2026-10-18 并行工作树：合流规则与「一轮结束写手记」定成硬规则](records/2026-10-18-worktree-handoff-rule.md) —— 六工作树合入 main 的当天，把「并行树怎么拆、边界在哪、一轮结束必须写什么、主会话怎么汇流」写成 docs/dev/parallel-worktrees.md，并在 AGENTS.md 增 §8 定为硬规则；同时把 D-042 的「不用合并节点」补上本地多树汇流例外
 - [2026-10-18 阶段 1 六工作树并行与汇流](records/2026-10-18-worktree-integration.md) —— 六个工作树并行做出八个包的实现，汇流到 feat/stage-0-baseline；记下各树产出、合并顺序、冲突解法、29 条越界项的收口口径与验证数字

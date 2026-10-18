@@ -1,0 +1,16 @@
+[
+  {
+    "id": "01JD8Q2W3X4Y5Z6A7B8C9D0E1F",
+    "sha256": "ebf4f635a17d10d6eb46ba680b70142419aa3220f228001a036d311a22ee9d2a",
+    "bytes": 67,
+    "mime": "image/png",
+    "width": 1,
+    "height": 1,
+    "originalPath": "assets/originals/ebf4f635a17d10d6eb46ba680b70142419aa3220f228001a036d311a22ee9d2a.png",
+    "importedAt": "2026-10-18T00:00:00.000Z",
+    "title": "占位图",
+    "text": { "zh-CN": "最小样本的占位图。" },
+    "exif": null,
+    "params": []
+  }
+]
