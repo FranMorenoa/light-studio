@@ -170,7 +170,7 @@ sources:
 | Skill / agent 接入 | G-06 + G-02 | ✅ 已冻结 |
 | Studio 界面 | G-07 + G-09 + G-05 | ✅ 已冻结 |
 
-**结论**：阶段 0 与阶段 1 的全部内核（层号顺序：`core-schema` → `i18n` → `media` → `project-io` → `git-service` → `checks` → `validation` → `templates` → `compose` → `site-runtime` → `skill-cli`）到 P4 为止全部走通，`init` / `check` / `build` 三条命令能在 `minimal` 夹具上跑出可打开的静态站；不需要新的准备物——十一项契约已冻结，G-12 性能预算也已在 Round 18 冻结（`ADR-0014`）。下一段是阶段 2（Studio 界面）与阶段 1 的三件收尾物（`typical` / `broken` 夹具、G-12 测量脚本、`assetFiles` 接线）。
+**结论**：阶段 0 与阶段 1 的全部内核（层号顺序：`core-schema` → `i18n` → `media` → `project-io` → `git-service` → `checks` → `validation` → `templates` → `compose` → `site-runtime` → `skill-cli`）到 P4 为止全部走通，`init` / `check` / `build` 三条命令能在 `minimal` 夹具上跑出可打开的静态站；不需要新的准备物——十一项契约已冻结，G-12 性能预算也已在 Round 18 冻结（`ADR-0014`）。阶段 1 的收尾物（`typical` / `broken` 夹具、G-12 测量脚本与首条基线）已在 Round 23 清零（`ADR-0020` / D-100）；下一段是阶段 2（Studio 界面），唯一带过去的遗留是 `assetFiles` 接线（D-094）。
 
 ## 6. 怎么改（保护已冻结的东西）
 
