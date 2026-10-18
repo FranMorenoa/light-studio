@@ -1,72 +1,49 @@
-# 夜间推进晨报（2026-10-18 夜 → 2026-10-19 晨）
+# 夜间推进晨报（2026-10-18 夜 → 2026-10-19 晨）· 终版
 
-读者：早上来看进度的人。唯一权威记录是 `docs/records/2026-10-18-overnight-log.md`（S1–S4 每片的动机、改动、遗留细节以它为准）；本报告只给结论、证据与下一步。
+读者：早上来看进度的人。唯一权威记录是 `docs/records/2026-10-18-overnight-log.md`（S1–S6 每片的动机、改动、遗留细节以它为准）；本报告只给结论、证据与下一步。
 
-工作树：`E:\project\code\Photography\studio-w3-overnight`，分支 `feat/w3-overnight`，基线 `e4be442`。
+工作树：`E:\project\code\Photography\studio-w3-overnight`，分支 `feat/w3-overnight`，基线 `e4be442`（日志 ：3），当前工作区干净（证据 D）。
+
+> 本版覆盖早前的中途快照（提交 `1aac7a7`）。那份快照记的「S5 中断未提交、S6 跳过」已被夜间后续推进推翻：S5、S6 均已修绿并提交，下表为准。
 
 ## 夜间完成一览
 
-| 片 | 内容 | 结果 | 提交 | 验证数字 |
+| 片 | 内容 | 结果 | 提交 | 验证数字（出处见日志对应段） |
 | --- | --- | --- | --- | --- |
-| S1 | e2e 冒烟编排 | 完成 | `2612f71` | `pnpm exec playwright test` 1 passed；`pnpm check` 84 文件 950 通过 + 1 跳过（日志 S1，第 17 行） |
-| S2 | 预览收口（构建事件驱动） | 完成 | `1f371c1` | `pnpm check` 86 文件 958 通过 + 1 跳过（日志 S2，第 31 行） |
-| S3 | 坏文件容错（总览不塌） | 完成 | `1af6c10` | `pnpm check` 87 文件 960 通过 + 1 跳过；`prettier --check` 绿（日志 S3，第 47 行） |
-| S4 | 界面双语文案（zh/en） | 完成 | `05deee9` | `pnpm check` 88 文件 965 通过 + 1 跳过；prettier/eslint 绿（日志 S4，第 62 行） |
-| S5 | assetFiles 接线（D-094，导入链路） | **异常中断，未提交** | — | 夜间门禁没跑成（自动化拉起 `pnpm` 失败，见待拍板 1）；工作区遗留 4 个未提交文件；今晨补跑 `pnpm test`：**1 failed / 965 passed / 1 skipped**，失败正是 S5 的 D-094 红测（见证据 C、E） |
-| S6 | （按任务书排在 S5 后） | 跳过 | — | S5 未完成提交，按任务书不做 S6 |
+| S1 | e2e 冒烟编排（prepare + webServer 链） | 完成 | `2612f71` | `pnpm exec playwright test` 1 passed；`pnpm check` 84 文件 / 950 通过 + 1 跳过（日志 ：17） |
+| S2 | 预览收口（构建事件驱动） | 完成 | `1f371c1` | `pnpm check` 86 文件 / 958 通过 + 1 跳过（日志 ：31） |
+| S3 | 坏文件容错（总览页不塌） | 完成 | `1af6c10` | `pnpm check` 87 文件 / 960 通过 + 1 跳过；prettier 绿（日志 ：47） |
+| S4 | 界面双语文案（zh/en，`?lang=en`） | 完成 | `05deee9` | `pnpm check` 88 文件 / 965 通过 + 1 跳过（日志 ：62） |
+| S5 | `assetFiles` 接线（D-094 收口，导入链路） | 完成 | `3265304`（附 `3ca17c4` 门禁忽略 `.zcode`、`ad483e1` 日志） | 全链 `pnpm check` 88 文件 / 966 通过 + 1 跳过；e2e 1 passed (6.0s)；`pnpm docs:check` 8 条规则全绿；目标测试 `tests/unit/studio/server` 9 文件 / 68 通过（日志 ：77-82） |
+| S6 | 只读时间线 `/api/timeline` + 概览页最近提交 | 完成 | `8b591ab`（附 `f93e4f7` 日志） | 全链 `pnpm check` 89 文件 / 975 通过 + 1 跳过；e2e 1 passed (5.2s)；`pnpm docs:check` 8 条规则全绿；目标测试 10 文件 / 77 通过（日志 ：103-107） |
+
+S1–S4 的提交号由 `git log --oneline -12` 核得（与本机仓库一致）；S1–S4 段的验证数字是当时基座的记录，最终状态以 S6 的全链数字与本报告证据节为准。
 
 ## 证据
 
-**夜间状态说明**：夜间 S5 的门禁没有留下任何输出——自动化在拉起 `pnpm` 时进程直接失败（`world.run 'pnpm' did not run to completion (spawn_error): spawn E:\software\develop\envs\npm-global\pnpm ENOENT`，来自夜间运行记录）。因此 S5 阶段的 `pnpm check` / `pnpm test:e2e` **未运行、无数字可贴**。下面证据 B–E 均为**今晨（2026-10-19）补跑**的实际输出，跑的是当前工作区（含 S5 遗留的 4 个未提交文件）。
+以下三组均为本报告撰写时（2026-10-19 晨）在当前工作树实跑的原文输出，非转抄自日志。
 
-### A. git log（今晨补跑，命令 `git log --oneline -6`）
-
-```text
-05deee9 feat: localize the Studio shell with zh-CN and en
-1af6c10 feat: keep the overview alive with a broken content file
-1f371c1 feat: drive preview from build events
-2612f71 test: run Studio e2e smoke through a prepared project
-43c47c7 docs: 校正夜间简报的基线提交
-f7ed27b docs: 写夜间推进简报（Wave 3）
-```
-
-### B. pnpm check（今晨补跑，命令 `pnpm check 2>&1`，退出码 1）
-
-类型检查（`tsc -p tsconfig.json`）通过；**lint 阶段失败**，报错全部落在 `.zcode\` 下夜间/晨报自动化自己生成的临时文件上，未进入 deps:check / format:check / test 阶段，所以这次 `pnpm check` 没有产生 Test Files / Tests 两行：
+### A. `git log --oneline -6`
 
 ```text
-$ pnpm typecheck && pnpm lint && pnpm deps:check && pnpm format:check && pnpm test
-$ tsc -p tsconfig.json
-$ eslint .
-
-E:\project\code\Photography\studio-w3-overnight\.zcode\workflow-drafts\Wave-3-夜间推进S5S6-与晨报.dwf.ts
-  0:0  error  Parsing error: "parserOptions.project" has been provided for @typescript-eslint/parser.
-The file was not found in any of the provided project(s): .zcode\workflow-drafts\Wave-3-夜间推进S5S6-与晨报.dwf.ts
-
-E:\project\code\Photography\studio-w3-overnight\.zcode\workflow-runs\dwfrun-ee3ef899-be23-4d30-81b2-4713ddd70d9a.mjs
-  236:5  error  The value assigned to 'isProcessEntry' is not used in subsequent statements  no-useless-assignment
-
-✖ 2 problems (2 errors, 0 warnings)
-
-[ELIFECYCLE] Command failed with exit code 1.
+f93e4f7 docs: 夜间日志记录 S6
+8b591ab feat: 只读时间线 /api/timeline 与概览页最近提交区块
+ad483e1 docs: 夜间日志记录 S5
+1aac7a7 docs: 补交夜间推进晨报（2026-10-18 夜 → 2026-10-19 晨）
+3ca17c4 chore: 门禁忽略 .zcode 运行时产物目录
+3265304 feat: 导入时生成派生图并让清单带上 files
 ```
 
-### C. 单测两行原文（今晨补跑，命令 `pnpm test 2>&1`；即 `pnpm check` 的 test 步单独执行，非完整 `pnpm check`）
+### B. `pnpm check`（命令 `pnpm check 2>&1`，退出码 0）
+
+五段链全过：typecheck、eslint、deps:check（`✔ no dependency violations found (174 modules, 593 dependencies cruised)`）、format:check（`All matched files use Prettier code style!`）、vitest。末两行原文：
 
 ```text
- Test Files  1 failed | 87 passed (88)
-      Tests  1 failed | 965 passed | 1 skipped (967)
+ Test Files  89 passed (89)
+      Tests  975 passed | 1 skipped (976)
 ```
 
-唯一失败即 S5 红测（工作区当前状态）：
-
-```text
-FAIL  tests/unit/studio/server/build.test.ts > 导入 → 构建 → manifest.assets[].files（S5 / D-094） > 新导入的图在本次预览清单里按 assetId 带上 2 个档位，路径以 assets/public/<sha256>/ 开头
-AssertionError: manifest.assets 里应有新素材 01JD8Q2W3X4Y5Z6A7B8C9DT001: expected undefined to be defined
-❯ tests/unit/studio/server/build.test.ts:226:61
-```
-
-### D. e2e（今晨补跑，命令 `pnpm test:e2e 2>&1`）
+### C. `pnpm test:e2e`（命令 `pnpm test:e2e 2>&1`，结果行 `1 passed (5.2s)`）
 
 ```text
 $ playwright test
@@ -74,28 +51,26 @@ $ playwright test
 
 Running 1 test using 1 worker
 
-  ok 1 [chromium] › tests\e2e\studio-smoke.spec.ts:33:1 › 打开项目 → 作品列表 5 件 → 构建预览后 iframe 有内容 (838ms)
+  ok 1 [chromium] › tests\e2e\studio-smoke.spec.ts:33:1 › 打开项目 → 作品列表 5 件 → 构建预览后 iframe 有内容 (934ms)
 
-  1 passed (5.1s)
+  1 passed (5.2s)
 ```
 
-### E. 工作区现场（今晨补跑，命令 `git status --short`）
+### D. 工作区现场（命令 `git status --short`；无输出即干净；`git branch --show-current` = `feat/w3-overnight`）
 
 ```text
- M apps/studio/src/server/import.ts
- M tests/unit/studio/server/build.test.ts
- M tests/unit/studio/server/helpers.ts
- M tests/unit/studio/server/import.test.ts
+（无输出）
 ```
-
-这 4 个文件就是 S5 被中断时留下的未提交改动（S5 = assetFiles 接线 / D-094，红测标题与 `AGENTS.md`「阶段 1 唯一遗留 assetFiles 接线，随阶段 2 导入链路一起做」相互印证）。
 
 ## 待拍板清单
 
-1. **S5 现场怎么处理**（夜间遗留项，本报告已代看现场，见证据 E）：是在这 4 个未提交文件上继续把 `tests/unit/studio/server/build.test.ts:226` 的 D-094 红测修绿后提交，还是先评估半成品再决定续做/重做。
-2. **`.zcode\` 临时文件挡住 `pnpm check` 的 lint**（今晨新发现，见证据 B）：`.zcode` 已被 git 忽略（`git check-ignore` 确认 `.zcode/workflow-drafts/.gitignore:1`），但 eslint 不忽略它，导致门禁在 lint 阶段必挂。需要拍板：把 `.zcode` 加进 eslint 的 ignore 清单，还是用别的收口方式。注意报错文件里有一个正是本晨报工作流的运行脚本，**不能删文件**，只能改忽略配置。
-3. **夜间自动化的 `pnpm` 拉起失败要不要排查**：夜间记录是 `spawn E:\software\develop\envs\npm-global\pnpm ENOENT`；今晨在同一工作树手动跑 `pnpm check` / `pnpm test` / `pnpm test:e2e` 都能执行（证据 B–D），说明 pnpm 本体在，问题出在夜间自动化拉起进程的那一层。是否需要修夜间脚本/环境，待拍板。
+1. **「导入即发布」**：导入的单图作品是否自动分配地址进引用闭包。A：维持导入不发布，用户分配地址后才进 manifest（推荐，与现实现一致）；B：导入即自动写 `project.addresses`，需同步 `/api/import` 契约（ADR-0025 待拍板项，日志 S5 遗留）。
+2. **文档同步尾巴**：`ARCHITECTURE.md:147` 的 D-094 行改「已接」口径、§2 回填 D-120～D-125 六行（内容在 ADR-0023/0024）、`ROADMAP.md` §4.3.2 与 §5 结论同步（§2 已同步）。汇流时回填还是保持现状，由主会话决。
+3. **派生失败路径无单测**：`writePublicVariants` 失败走 HTTP 200 + `errorKind: 'env'` 信封、`assets.json` 不追加、原件保留，整条路径无自动化覆盖；是否按日志 S5 建议的补法排一轮补齐。
+4. **「结论是否过期」提示未做**：判定基准 `isConclusionFresh` 归 `skill-cli`（`docs/architecture/packages.md:303`，ADR-0019 / D-088），界面侧拿不到；要做需先定判定基准与取数口（已记日志 S6 段）。
+5. **mock 客户端 `timeline()` 零断言**：`apps/studio/src/ui/data/mock.ts:190` 起的 mock 返回固定假数据，`mock-client.test.ts` 对它零断言；是否补一条 mock 断言由主会话定。
+6. **提交时间展示格式**：现取作者时间 ISO 前 16 位（`YYYY-MM-DD HH:mm`，不做时区换算）；是否本地化格式化留后续 i18n 片拍板。
 
 ## 下一个人从哪开始
 
-先拍板第 2 条让 `pnpm check` 能完整跑起来，然后在证据 E 的 4 个未提交文件上把 `tests/unit/studio/server/build.test.ts:226` 的 D-094 红测修绿、跑通完整 `pnpm check` 后提交 S5。
+先拍板第 1 条「导入即发布」（它决定 Wave 2 作品编辑与 `/api/import` 的地址、引用闭包口径），然后按 `docs/ROADMAP.md` §4 接着推进 Wave 2 的作品编辑。

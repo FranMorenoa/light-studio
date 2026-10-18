@@ -89,7 +89,7 @@ status: living
 - [i18n / ui-tokens 数据层落地与六项待拍板](records/2026-10-18-i18n-ui-tokens-待拍板.md) —— 工作树 B 把 @psb/i18n 文案骨架与 @psb/ui-tokens 令牌包写完后，pnpm check 只剩依赖门禁对包内相对导入的误伤；本记录留事实、证据与六件等拍板的事，未改任何冻结件
 - [夜间推进记录：Wave 3（studio-w3-overnight）](records/2026-10-18-night-run.md)
 - [夜间推进日志（2026-10-18 → 2026-10-19）](records/2026-10-18-overnight-log.md)
-- [夜间推进晨报（2026-10-18 夜 → 2026-10-19 晨）](records/2026-10-18-overnight-report.md)
+- [夜间推进晨报（2026-10-18 夜 → 2026-10-19 晨）· 终版](records/2026-10-18-overnight-report.md)
 - [G-12 性能基线（第一条记录）](records/2026-10-18-perf-baseline.md)
 - [阶段 0 仓骨架落地](records/2026-10-18-stage-0.md) —— 2026-10-18 建的基座：15 个工作区空壳、根配置、两条门禁与其负例自测、单个 ci.yml、changesets；含与冻结件的四处偏差与验收输出
 - [Wave 2 A 树（素材导入）工作树手记](records/2026-10-18-w2-A-工作树手记.md) —— feat/w2-a-import 上「素材导入」闭环的做到哪、实现取舍、验收结果与待拍板项（载荷形状以冻结路由表为准、avif 进不了 Asset 数据模型、messages 未加 en 段等）
