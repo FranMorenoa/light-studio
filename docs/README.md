@@ -44,6 +44,7 @@ status: living
 - [ADR-0010 地址保留字：12 词按契约冻结，落点收进 core-schema，且不允许任何调用方或用户覆盖](adr/0010-reserved-address-home-and-lock.md) —— D-054 留下的两问本轮拍板（清单按已冻结的 12 词、不支持自定义）；核实实况时又发现清单根本不在契约指定的 core-schema/src/address-reserved.ts，而是写在 checks 里另一组 12 词，并留着 reservedAddresses 覆盖口子。本 ADR 定下落点与不可覆盖，代码在 P1 批内收口
 - [开发期解析只用 @psb/source 一条条件](adr/0011-dev-time-source-resolution.md) —— P1 要做跨包引用，但阶段 1 没有 dist；ADR-0009 §3.8 的「tsc 与 vitest 仍解析 dist」不成立，改为 tsc 根 program / vitest / eslint 三处共用 @psb/source 条件，dist 只服务发布与产物
 - [ADR-0012 第二批：把冻结正文对齐已经拍板的 D-051 / D-052 / D-055 / D-059](adr/0012-frozen-body-sync-p1.md) —— P1 回填跨包形状时撞到六处「冻结正文与已拍决定或实现不一致」；逐处订正正文而不是让代码将就——Result 不进 core-schema、checkAddressFormat 返回 boolean、LockInfo 归 core-schema、DIAGNOSTIC_CODES 是 spec 行、夹具层目录入表、保留字举例改为路由词
+- [ADR-0013 模板 CSS 静态扫描需要 postcss：补进内核依赖白名单](adr/0013-postcss-in-whitelist.md) —— packages.md §5.5 把 postcss 写进 templates 的依赖，但 toolchain.md §4.2 的运行时白名单只有 zod / yaml / sharp / execa；templates 树第一步就会撞上「不加白名单外依赖」。本轮把 postcss@8.5.30 补进白名单（仅 templates 可用、只 parse 不装插件）
 
 ## 开发与发布（dev/）
 
