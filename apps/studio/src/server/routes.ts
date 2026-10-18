@@ -1,0 +1,232 @@
+/**
+ * 路由分发（studio-http.md §3 的路由表，一一对应）。
+ *
+ * 每个请求的过门顺序：鉴权（token/来路）→ SSE / 预览（GET 专用）→ API 表
+ * （写路由再过「POST + JSON」这道门）。表里没有的路径与方法统一 404——契约里
+ * 业务失败统一 200，只有鉴权与路由错误才动用 401/403/404。
+ */
+
+import type { IncomingMessage, ServerResponse } from 'node:http';
+
+import { checkAuth, isJsonWriteRequest } from './auth.js';
+import {
+  isRecord,
+  notFound,
+  readJsonBody,
+  sendEnvelope,
+  sendTransportFailure,
+  usageFailure,
+} from './http.js';
+import { resolvePreviewPath, servePreviewFile } from './preview.js';
+import type { EventHub } from './tasks.js';
+import type { StudioService } from './state.js';
+
+/** 事件流订阅：`/api/events`（token 照查——EventSource 带不了头，客户端用 fetch 流）。 */
+function openEventStream(res: ServerResponse, hub: EventHub): void {
+  res.writeHead(200, {
+    'content-type': 'text/event-stream; charset=utf-8',
+    'cache-control': 'no-store',
+  });
+  res.write('retry: 3000\n\n');
+  hub.add(res);
+}
+
+export interface RouterDeps {
+  readonly token: string;
+  readonly service: StudioService;
+  readonly hub: EventHub;
+  readonly startedAt: string;
+  /** `/api/health` 的 `version`（Studio 服务自身版本，非 `psb` 版本）。 */
+  readonly version: string;
+}
+
+export async function handleRequest(
+  req: IncomingMessage,
+  res: ServerResponse,
+  deps: RouterDeps,
+): Promise<void> {
+  const auth = checkAuth(req.headers, deps.token);
+  if (auth !== null) {
+    sendTransportFailure(res, auth);
+    return;
+  }
+
+  const url = new URL(req.url ?? '/', 'http://127.0.0.1');
+  const pathname = url.pathname;
+  const method = req.method ?? 'GET';
+
+  if (pathname === '/api/events') {
+    if (method !== 'GET') {
+      sendTransportFailure(res, notFound(`${method} ${pathname}`));
+      return;
+    }
+    openEventStream(res, deps.hub);
+    return;
+  }
+
+  const preview = /^\/api\/preview\/([^/]+)(?:\/(.*))?$/u.exec(pathname);
+  if (preview !== null) {
+    if (method !== 'GET') {
+      sendTransportFailure(res, notFound(`${method} ${pathname}`));
+      return;
+    }
+    await servePreview(res, deps, preview[1] ?? '', preview[2] ?? '');
+    return;
+  }
+
+  switch (pathname) {
+    case '/api/health':
+      await respondRead(res, method, pathname, () => {
+        sendEnvelope(res, {
+          ok: true,
+          value: {
+            version: deps.version,
+            appVersion: deps.service.appVersion,
+            startedAt: deps.startedAt,
+          },
+        });
+      });
+      return;
+    case '/api/open':
+      await respondWrite(res, req, method, pathname, async (body) => {
+        const root = isRecord(body) ? body['root'] : undefined;
+        if (typeof root !== 'string' || root.length === 0) {
+          sendEnvelope(res, usageFailure('root', 'string', describeType(root)));
+          return;
+        }
+        sendEnvelope(res, await deps.service.open(root));
+      });
+      return;
+    case '/api/state':
+      await respondRead(res, method, pathname, async () => {
+        sendEnvelope(res, await deps.service.state());
+      });
+      return;
+    case '/api/save':
+      await respondWrite(res, req, method, pathname, async (body) => {
+        if (!isRecord(body)) {
+          sendEnvelope(res, usageFailure('body', 'object', describeType(body)));
+          return;
+        }
+        const kind = body['kind'];
+        const id = body['id'];
+        const patch = body['patch'];
+        if (kind !== 'page' && kind !== 'work' && kind !== 'collection' && kind !== 'project') {
+          sendEnvelope(
+            res,
+            usageFailure('kind', 'page | work | collection | project', describeType(kind)),
+          );
+          return;
+        }
+        if (typeof id !== 'string') {
+          sendEnvelope(res, usageFailure('id', 'string', describeType(id)));
+          return;
+        }
+        if (!isRecord(patch)) {
+          sendEnvelope(res, usageFailure('patch', 'object', describeType(patch)));
+          return;
+        }
+        sendEnvelope(res, await deps.service.save({ kind, id, patch }));
+      });
+      return;
+    case '/api/check':
+      await respondWrite(res, req, method, pathname, async (body) => {
+        const level = isRecord(body) ? body['level'] : undefined;
+        if (level !== 'save' && level !== 'publish') {
+          sendEnvelope(res, usageFailure('level', '"save" | "publish"', describeType(level)));
+          return;
+        }
+        sendEnvelope(res, await deps.service.check(level));
+      });
+      return;
+    case '/api/build':
+      await respondWrite(res, req, method, pathname, async (body) => {
+        const allowPartial = isRecord(body) ? body['allowPartial'] : undefined;
+        if (allowPartial !== undefined && typeof allowPartial !== 'boolean') {
+          sendEnvelope(
+            res,
+            usageFailure('allowPartial', 'boolean | undefined', describeType(allowPartial)),
+          );
+          return;
+        }
+        sendEnvelope(res, await deps.service.startBuild(allowPartial === true));
+      });
+      return;
+    default:
+      sendTransportFailure(res, notFound(`${method} ${pathname}`));
+  }
+}
+
+/** —— GET /api/preview/:locale/* —— */
+async function servePreview(
+  res: ServerResponse,
+  deps: RouterDeps,
+  locale: string,
+  rest: string,
+): Promise<void> {
+  const root = deps.service.root;
+  if (root === null) {
+    // 还没打开项目就没有预览目录可谈；与「文件不存在」一样按 404 处理。
+    sendTransportFailure(res, notFound(`/api/preview/${locale}/${rest}`));
+    return;
+  }
+  let segments: string[];
+  try {
+    segments = rest
+      .split('/')
+      .filter((segment) => segment.length > 0)
+      .map((segment) => decodeURIComponent(segment));
+  } catch {
+    sendTransportFailure(res, notFound(`/api/preview/${locale}/${rest}`));
+    return;
+  }
+  const target = resolvePreviewPath(root, locale, segments);
+  if (target === null || !(await servePreviewFile(res, target))) {
+    sendTransportFailure(res, notFound(`/api/preview/${locale}/${rest}`));
+  }
+}
+
+/** GET 专用路由的公共门：方法不对就是 404。 */
+async function respondRead(
+  res: ServerResponse,
+  method: string,
+  pathname: string,
+  respond: () => void | Promise<void>,
+): Promise<void> {
+  if (method !== 'GET') {
+    sendTransportFailure(res, notFound(`${method} ${pathname}`));
+    return;
+  }
+  await respond();
+}
+
+/** 写路由的公共门：POST + JSON → 读体 → 交给回调（回调负责发响应）。 */
+async function respondWrite(
+  res: ServerResponse,
+  req: IncomingMessage,
+  method: string,
+  pathname: string,
+  handle: (body: unknown) => Promise<void> | void,
+): Promise<void> {
+  const shape = isJsonWriteRequest(method, req.headers);
+  if (shape !== null) {
+    sendTransportFailure(res, shape);
+    return;
+  }
+  const body = await readJsonBody(req);
+  if (!body.ok) {
+    sendEnvelope(res, usageFailure('body', 'application/json', body.reason));
+    return;
+  }
+  await handle(body.value);
+}
+
+function describeType(value: unknown): string {
+  if (value === null) {
+    return 'null';
+  }
+  if (Array.isArray(value)) {
+    return 'array';
+  }
+  return typeof value;
+}
