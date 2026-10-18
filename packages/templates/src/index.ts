@@ -1,5 +1,47 @@
 /**
- * @psb/templates —— 阶段 0 空壳，尚无实现。
- * TODO(阶段 1)：按 docs/architecture/packages.md §5.5「templates」实装；13 包清单见 §1 第 8 行。
+ * `@psb/templates` 的公开面（docs/architecture/packages.md §5.5）。
+ *
+ * 本包是 L3：只能依赖 L0 的 `core-schema` 与 `ui-tokens`（packages.md §3 F5）。
+ * 尤其**不要**从这里转发 `@psb/site-runtime` 的任何东西——`renderContractVersion` 由调用方
+ * 传数字，就是为了不让「运行时版本」变成 L3 对 L7 的依赖。
+ *
+ * 导出清单是白名单而不是约定：§5.5 之外的东西不从这里出去，否则每个下游都会开始依赖内部
+ * 实现，而 §11 的 14 条校验就没法单独改了。
  */
-export {};
+
+// ---- 类型 ----
+
+/** 模板束：加载期读齐的声明 + 样式源 + 素材清单（§5.5）。 */
+export type { TemplateBundle, TemplateStyle } from './types.js';
+/** `template.json` 的解析结果类型（§4）。 */
+export type { SlotDeclaration, TemplateManifest, TemplateTokens } from './manifest.js';
+/** 10 个插槽名的联合类型（§6.1）。 */
+export type { SlotName } from './slots.js';
+/** 模板可接受的模块类型（§6.2）。 */
+export type { ModuleType } from './slots.js';
+/** 跨包一致的 `Result` 形状（D-051）。 */
+export type { Result } from './types.js';
+/** `scanStyles` 的发现结果（§7.2、§7.3）。 */
+export type { BreakpointFinding, StyleFinding, StyleFindings } from './types.js';
+/** `collectPresetFiles` 的元素类型（§14 T-Q10）。 */
+export type { PresetFile } from './types.js';
+
+// ---- 函数 ----
+
+/** 按 §11 的 14 条校验加载模板目录；顺序短路，返回 §5.5 的 `Result`。 */
+export { loadTemplate } from './load.js';
+/** 用户目录优先、同名内置预设整目录覆盖的解析（§3.3、T-Q02）。 */
+export { resolveTemplate } from './resolve.js';
+/** `presetDigest` 的文件白名单（§14 T-Q10）。 */
+export { collectPresetFiles } from './preset-files.js';
+/** 换版式前的三条兼容检查（§10.1、T-Q05）。 */
+export { checkSwapCompatibility } from './swap.js';
+/** 用 postcss 解析样式源，报告颜色字面量/滤镜/裸 px/断点（§7.1、§7.2、§7.3）。 */
+export { scanStyles } from './scan.js';
+
+// ---- 常量 ----
+
+/** 10 个插槽名，顺序与 §6.1 的表格一致。 */
+export { SLOT_NAMES } from './slots.js';
+/** `template.json` 的 zod schema（§4；字段严格照表，不自创）。 */
+export { TemplateManifestSchema } from './manifest.js';
