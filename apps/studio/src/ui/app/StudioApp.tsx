@@ -31,6 +31,7 @@ import { StudioClientContext } from '../data/context.js';
 import type { StudioClient } from '../data/client.js';
 import { toDiagnosisViews } from '../data/mapping.js';
 import type { AppDiagnostic, ErrorKind, PreviewProbe, StatePayload } from '../data/types.js';
+import { ImportPage } from '../features/import/ImportPage.js';
 
 type SnapshotState =
   | Readonly<{ status: 'loading' }>
@@ -138,8 +139,10 @@ export function StudioApp(props: StudioAppProps): ReactElement {
           main={
             <MainArea
               route={route}
+              client={client}
               snapshot={snapshot}
               saveProject={saveProject}
+              onImported={fetchSnapshot}
               previewLocale={previewLocale}
               preview={preview}
               buildState={buildState}
@@ -187,8 +190,10 @@ function NavList(props: { route: RouteId }): ReactElement {
 
 function MainArea(props: {
   route: RouteId;
+  client: StudioClient;
   snapshot: SnapshotState;
   saveProject: (patch: Readonly<Record<string, unknown>>) => Promise<SaveOutcome>;
+  onImported: () => void;
   previewLocale: string;
   preview: PreviewProbe;
   buildState: BuildState;
@@ -226,6 +231,13 @@ function MainArea(props: {
         <>
           {banner}
           <WorksPage works={data.works ?? []} total={data.counts.works} />
+        </>
+      );
+    case 'import':
+      return (
+        <>
+          {banner}
+          <ImportPage client={props.client} onImported={props.onImported} />
         </>
       );
     case 'pages':

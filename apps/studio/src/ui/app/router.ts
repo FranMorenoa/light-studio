@@ -6,10 +6,17 @@
  * 下行为一致。形状只有一层、只认单段：`#/works` → `works`；空 hash、未知段或
  * 多段路径（第一波没有详情路由）一律回 `project`（项目概览是默认入口）。
  */
-export type RouteId = 'project' | 'works' | 'pages' | 'settings' | 'preview';
+export type RouteId = 'project' | 'works' | 'import' | 'pages' | 'settings' | 'preview';
 
 /** 导航顺序（左侧导航栏按此渲染，active 高亮用同一份）。 */
-export const ROUTE_ORDER: readonly RouteId[] = ['project', 'works', 'pages', 'settings', 'preview'];
+export const ROUTE_ORDER: readonly RouteId[] = [
+  'project',
+  'works',
+  'import',
+  'pages',
+  'settings',
+  'preview',
+];
 
 const HASH_PREFIX = '#/';
 

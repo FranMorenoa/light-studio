@@ -7,7 +7,15 @@
  * - `buildPreview` 在 mock 里同步把预览翻成就绪（真实服务走异步任务 + 事件流）。
  */
 import type { StudioClient } from './client.js';
-import type { ApiResult, CheckPayload, ProjectView, SiteView, StatePayload } from './types.js';
+import type {
+  ApiResult,
+  CheckPayload,
+  ImportApplyPayload,
+  ImportScanPayload,
+  ProjectView,
+  SiteView,
+  StatePayload,
+} from './types.js';
 
 /** ULID 形状的假 id（Crockford base32，26 位；不含 I/L/O/U）。 */
 function mockId(tail: string): string {
@@ -119,6 +127,51 @@ export function createMockClient(): StudioClient {
       return Promise.resolve({ ok: true, value: { taskId: '01JCQK5M7N9P2R4T6V8W0X2Z4F' } });
     },
     probePreview: () => Promise.resolve(previewBuilt ? { state: 'ready' } : { state: 'missing' }),
+    importScan: (input) =>
+      Promise.resolve({
+        ok: true,
+        value: {
+          directory: input.directory,
+          total: 2,
+          candidates: [
+            {
+              path: `${input.directory.replace(/\\/g, '/')}/IMG_0001.png`,
+              fileName: 'IMG_0001.png',
+              bytes: 74,
+              mime: 'image/png',
+              width: 8,
+              height: 8,
+              sha256: 'a'.repeat(64),
+              duplicateOf: null,
+            },
+            {
+              path: `${input.directory.replace(/\\/g, '/')}/IMG_0002.png`,
+              fileName: 'IMG_0002.png',
+              bytes: 74,
+              mime: 'image/png',
+              width: 8,
+              height: 8,
+              sha256: '017f106070fc52d36283942ca5215e72bbf52dc864e8916fd84b39fbdb29fe07',
+              duplicateOf: '01JD8Q2W3X4Y5Z6A7B8C9DA001',
+            },
+          ],
+        },
+      } satisfies ApiResult<ImportScanPayload>),
+    importApply: () =>
+      Promise.resolve({
+        ok: true,
+        value: {
+          imported: [
+            {
+              assetId: '01JD8Q2W3X4Y5Z6A7B8C9DBA01',
+              sha256: 'b'.repeat(64),
+              originalPath: 'assets/originals/' + 'b'.repeat(64) + '.png',
+              workId: '01JD8Q2W3X4Y5Z6A7B8C9DBW01',
+            },
+          ],
+          skipped: [{ path: 'IMG_0002.png', reason: 'duplicate' }],
+        },
+      } satisfies ApiResult<ImportApplyPayload>),
   };
 }
 

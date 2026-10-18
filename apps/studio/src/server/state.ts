@@ -101,7 +101,7 @@ interface BuildValueLike {
 export type ServiceResult<T> = { readonly ok: true; readonly value: T } | StudioFailure;
 
 /** 失败半边的统一出口：CLI 的 `Failure` 加上信封的 `ok: false`。 */
-function failureOf(failure: Failure): StudioFailure {
+export function failureOf(failure: Failure): StudioFailure {
   return { ...failure, ok: false };
 }
 
@@ -113,7 +113,7 @@ function failureValue(failure: Failure | undefined): unknown {
   return failure.value;
 }
 
-function preconditionFailure(
+export function preconditionFailure(
   reason: 'not-a-project' | 'invalid-state',
   path?: string,
 ): StudioFailure {
@@ -123,7 +123,7 @@ function preconditionFailure(
   });
 }
 
-function usageFailureOf(arg: string, expected: string, received: string): StudioFailure {
+export function usageFailureOf(arg: string, expected: string, received: string): StudioFailure {
   return failureOf({ errorKind: 'usage', usage: { arg, expected, received } });
 }
 
@@ -134,7 +134,7 @@ function usageFailureOf(arg: string, expected: string, received: string): Studio
  * `sourceFile`；zod 没给的字段用 `skill-cli` 同款占位（不是句子，是「不符合契约」的
  * 机器描述），文案翻译在界面。
  */
-function schemaFailure(sourceFile: string, zodError: ZodErrorLike): StudioFailure {
+export function schemaFailure(sourceFile: string, zodError: ZodErrorLike): StudioFailure {
   const issues = fromZodIssues(zodIssuesOf(zodError)).map((issue) => ({
     path: issue.path,
     expected: issue.expected ?? '符合 docs/specs/data-model.md 的字段形状',
@@ -145,7 +145,7 @@ function schemaFailure(sourceFile: string, zodError: ZodErrorLike): StudioFailur
 }
 
 /** zod v4 的 error 形状按结构收窄：只认 `issues` 数组。 */
-interface ZodErrorLike {
+export interface ZodErrorLike {
   readonly issues: ReadonlyArray<{ readonly code: string; readonly path: PropertyKey[] }>;
 }
 
@@ -181,7 +181,7 @@ function describe(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-function ioFailure(error: unknown): StudioFailure {
+export function ioFailure(error: unknown): StudioFailure {
   return failureOf({
     errorKind: 'env',
     params: { reason: 'io-error', stderrTail: describe(error) },
@@ -225,6 +225,21 @@ export class StudioService {
   /** 锁记录与 `/api/health` 用的 `appVersion`。 */
   get appVersion(): string {
     return this.options.appVersion;
+  }
+
+  /**
+   * 素材导入（import.ts）复用的注入点：进锁记录的版本、时钟、id 生成与
+   * 「刚写过哪些文件」。与构造参数同源，不做任何加工；类型按结构匹配，
+   * 这里不 import import.ts（避免互相引用）。
+   */
+  get importDeps() {
+    const options = this.options;
+    return {
+      appVersion: options.appVersion,
+      now: options.now,
+      newId: options.newId,
+      onFilesWritten: options.onFilesWritten,
+    };
   }
 
   /** —— POST /api/open —— */

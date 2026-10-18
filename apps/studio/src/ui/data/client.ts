@@ -17,6 +17,9 @@ import type {
   BuildPayload,
   CheckPayload,
   HealthPayload,
+  ImportApplyPayload,
+  ImportApplyRequest,
+  ImportScanPayload,
   OpenPayload,
   PreviewProbe,
   SavePayload,
@@ -36,6 +39,10 @@ export interface StudioClient {
   buildPreview(input?: { allowPartial?: boolean }): Promise<ApiResult<BuildPayload>>;
   /** 探测某语言的预览是否可展示（只读路由，`/api/preview/:locale/`）。 */
   probePreview(locale: string): Promise<PreviewProbe>;
+  /** 扫描一个目录，列出可导入的照片候选（只读，studio-http.md §3）。 */
+  importScan(input: { directory: string }): Promise<ApiResult<ImportScanPayload>>;
+  /** 把选中的候选导入项目（复制原件、写 assets.json，可选建单图作品）。 */
+  importApply(input: ImportApplyRequest): Promise<ApiResult<ImportApplyPayload>>;
 }
 
 export interface CreateStudioClientOptions {
@@ -105,6 +112,12 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
     save: (input) => post<SavePayload>('/api/save', input),
     runCheck: (level) => post<CheckPayload>('/api/check', { level }),
     buildPreview: (input) => post<BuildPayload>('/api/build', input ?? {}),
+    importScan: (input) => post<ImportScanPayload>('/api/import/scan', input),
+    importApply: (input) =>
+      post<ImportApplyPayload>('/api/import/apply', {
+        ...input,
+        files: [...input.files],
+      }),
     async probePreview(locale): Promise<PreviewProbe> {
       const headers = new Headers();
       if (token !== undefined) {
