@@ -26,6 +26,7 @@ import type {
   SavePayload,
   SaveRequest,
   StatePayload,
+  TimelinePayload,
   WorkContentPayload,
 } from './types.js';
 
@@ -54,6 +55,8 @@ export interface StudioClient {
   importScan(input: { directory: string }): Promise<ApiResult<ImportScanPayload>>;
   /** 把选中的候选导入项目（复制原件、写 assets.json，可选建单图作品）。 */
   importApply(input: ImportApplyRequest): Promise<ApiResult<ImportApplyPayload>>;
+  /** 项目最近 30 条提交（GET /api/timeline，只读；不写 Git、不做回滚）。 */
+  timeline(): Promise<ApiResult<TimelinePayload>>;
 }
 
 export interface CreateStudioClientOptions {
@@ -132,6 +135,7 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
         ...input,
         files: [...input.files],
       }),
+    timeline: () => request<TimelinePayload>('/api/timeline'),
     async probePreview(locale): Promise<PreviewProbe> {
       const headers = new Headers();
       if (token !== undefined) {

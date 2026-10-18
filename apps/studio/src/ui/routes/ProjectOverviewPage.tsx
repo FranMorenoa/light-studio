@@ -1,6 +1,7 @@
 /**
- * 项目概览：名称 / 双语 / 版本 + 内容计数。
- * 数据来自 GET /api/state（project 与 counts），本页零判断，纯展示。
+ * 项目概览：名称 / 双语 / 版本 + 内容计数 + 最近提交（只读时间线）。
+ * 数据来自 GET /api/state（project 与 counts）与 GET /api/timeline（commits），
+ * 本页零判断，纯展示。
  */
 import type { ReactElement } from 'react';
 
@@ -12,12 +13,20 @@ import {
   pageStyle,
   stackStyle,
 } from '../app/styles.js';
-import type { CountsPayload, ProjectView } from '../data/types.js';
+import type { CountsPayload, ProjectView, TimelineCommitView } from '../data/types.js';
+
+/** 「最近提交」块的三态（StudioApp 拉取后传入；undefined = 界面还没开始拉）。 */
+export type TimelineBlock =
+  | Readonly<{ status: 'loading' }>
+  | Readonly<{ status: 'ready'; commits: readonly TimelineCommitView[] }>
+  | Readonly<{ status: 'error' }>;
 
 export interface ProjectOverviewPageProps {
   readonly project: ProjectView;
   readonly counts: CountsPayload;
   readonly appVersion?: string;
+  /** `| undefined` 是给 exactOptionalPropertyTypes 的：调用方原样转发自己的可空态。 */
+  readonly timeline?: TimelineBlock | undefined;
 }
 
 export function ProjectOverviewPage(props: ProjectOverviewPageProps): ReactElement {
@@ -60,8 +69,68 @@ export function ProjectOverviewPage(props: ProjectOverviewPageProps): ReactEleme
           </li>
         </ul>
       </section>
+      <TimelineSection timeline={props.timeline} />
     </div>
   );
+}
+
+/** 最近提交（GET /api/timeline，只读）：加载中 / 失败 / 空仓 / 列表四态。 */
+function TimelineSection(props: { timeline?: TimelineBlock | undefined }): ReactElement | null {
+  const timeline = props.timeline;
+  if (timeline === undefined || timeline.status === 'loading') {
+    return (
+      <section aria-label={messages.timeline.heading}>
+        <h3>{messages.timeline.heading}</h3>
+        <p style={mutedStyle}>{messages.timeline.loading}</p>
+      </section>
+    );
+  }
+  if (timeline.status === 'error') {
+    return (
+      <section aria-label={messages.timeline.heading}>
+        <h3>{messages.timeline.heading}</h3>
+        <p role="alert" style={mutedStyle}>
+          {messages.timeline.loadFailed}
+        </p>
+      </section>
+    );
+  }
+  return (
+    <section aria-label={messages.timeline.heading}>
+      <h3>{messages.timeline.heading}</h3>
+      {timeline.commits.length === 0 ? (
+        <p style={mutedStyle}>{messages.timeline.empty}</p>
+      ) : (
+        <ul style={{ ...stackStyle, listStyle: 'none', margin: 0, padding: 0 }}>
+          {timeline.commits.map((commit) => (
+            <li
+              key={commit.id}
+              style={{
+                border: '1px solid var(--line)',
+                padding: 'var(--space-2) var(--space-3)',
+              }}
+            >
+              <div>{commit.summary}</div>
+              <div style={{ color: 'var(--muted)', fontSize: 'var(--text-sm)' }}>
+                {shortHash(commit.id)} · {commit.author} · {formatCommitDate(commit.date)}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/** 40 位 sha 截短成 git 惯例的 7 位展示；短了就原样（不猜）。 */
+function shortHash(id: string): string {
+  return id.slice(0, 7);
+}
+
+/** ISO 作者时间 → `YYYY-MM-DD HH:mm`；解析不动就原样展示（不做时区换算）。 */
+function formatCommitDate(iso: string): string {
+  const compact = `${iso.slice(0, 10)} ${iso.slice(11, 16)}`.trim();
+  return compact.length === 16 ? compact : iso;
 }
 
 function OverviewRow(props: { label: string; value: string }): ReactElement {

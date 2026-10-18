@@ -219,6 +219,9 @@ importers:
       '@psb/core-schema':
         specifier: workspace:*
         version: link:../../packages/core-schema
+      '@psb/git-service':
+        specifier: workspace:*
+        version: link:../../packages/git-service
       '@psb/media':
         specifier: workspace:*
         version: link:../../packages/media

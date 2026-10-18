@@ -87,3 +87,25 @@
 - **文档同步尾巴**：`ARCHITECTURE.md` §2 的 D-094 行（:147）仍写「`assetFiles` 阶段 1 未接」，与同表新增的 D-126（已接）并存，汇流时应改为已接口径；§2 还缺 D-120～D-125 六行（S3/S4 只写了 ADR 没进表）。`ROADMAP.md` §2 已同步，§4 的 4.3.2 段与 §5 结论仍按「未接」描述（P4 写范围段标「留档备查」属历史记录可不动）。
 - **化妆级**：`playwright.config.ts:14` 文件头注释仍写「界面 dev（Vite，4317）」，实际 `UI_PORT = 4320`（:27-28）；e2e 的照片目录（`import-photos*`、`build-import-photos`）跑完不删，靠 freshDir 同名覆盖，仅残留于已忽略的 `tests/.tmp`。
 - 评审确认项（备考，均已解决）：`import.ts` 幻影 ADR-0025 引用已在 3265304 修正为 D-094 + `project-layout.md` §5 并补写 ADR；core-schema 放宽与 D-099 路径断言均符合冻结契约（`build-output.md` :122「按 w 升序」非严格 + §7 每档双格式）；测试不污染仓库（全部写入被忽略的 `tests/.tmp/studio-server`，跑完 `git status --porcelain` 与跑前一致）。
+
+## S6 只读时间线（本片）
+
+**动机**：任务书 S6（可选片）——Studio 界面能看项目最近 30 条提交；只读，不写 Git、不回滚。`git-service` 的 `gitLog`（`commands.ts:206`，`git log --max-count`，空仓返回空数组）已是只读日志接口且在 `index.ts:39` 导出，**不需要**在包内补新函数。
+
+**改了什么**：
+- `apps/studio/package.json` + `pnpm-lock.yaml`：新增 workspace 依赖 `@psb/git-service`。边界依据 `packages.md` §3 分层表（:106 `apps/studio` 允许 L0–L9；`git-service` 是 L2，:98），属允许集合；`packages.md` 的边界表一行没动。没有引任何白名单外第三方依赖。
+- `apps/studio/src/server/state.ts`：`TIMELINE_LIMIT = 30` 常量 + `StudioService.timeline()`——只调 `gitLog(root, { limit: 30 })`，不写 Git；`GitServiceError`（git 没装/不是仓库）按 `env` 落信封，不炸服务。
+- `apps/studio/src/server/routes.ts`：`GET /api/timeline` 走 `respondRead`（GET 专用门，POST 即 404）；不读任何 query，行为不随参数变。
+- `docs/architecture/studio-http.md` §3：补路由表一行（活文档，非冻结；按 §5「新增路由必须先改本文」）。
+- 界面：`ui/data/types.ts` 加 `TimelineCommitView` / `TimelinePayload` 镜像；`client.ts` 的 `StudioClient` 加 `timeline()`（http 实现）；`mock.ts` 加两条样例提交；`StudioApp` 随快照一起拉 timeline 并传给 `ProjectOverviewPage`；概览页新增「最近提交」区块（加载/失败/空仓/列表四态，哈希截短 7 位、时间取 ISO 前 16 位不做时区换算）；文案进 `messages.ts` zh-CN/en 双表各 4 键（`timeline.heading/loading/empty/loadFailed`），无硬编码文案。
+- 测试：`tests/unit/studio/server/timeline.test.ts`（新，9 条）——mock `git-service` 的相对源路径（tests/ 下解析不了 `@psb/` 包名，该路径与 `state.ts` 的 `@psb/git-service` 解析到同一绝对模块）；断言恒以 `{ limit: 30 }` 调 `gitLog`、query 改变不了调用、30 条新→旧原样透传、空仓空数组、gitLog 抛错回 `200 { errorKind: 'env' }`、请求前后项目目录逐字节一致 + `gitAdd`/`gitCommit`/`gitInit` 零调用（只读语义）、无 token/错 token 401 且不触 gitLog、POST 404、未打开项目 `precondition`。
+
+**验证**：
+- 任务书指定自查 `pnpm exec vitest run tests/unit/studio/server`：Test Files 10 passed (10) / Tests 77 passed (77)。
+- `pnpm check` 全链（typecheck + eslint + deps:check + format:check + test）：Test Files 89 passed (89) / Tests 975 passed | 1 skipped (976)；新增 `apps/studio → @psb/git-service` 边过 dependency-cruiser。
+- `pnpm docs:check` 8 条规则全绿。
+
+**遗留 / 待拍板**：
+- 简报 S6 还提过「结论是否过期」提示（结论与提交的新旧对比）——超出本片任务书口径（列表 + 30 条上限 + 双语 + 测试），没有做；要做得先定「结论过期」的判定基准（D-088 的 `isConclusionFresh` 在 skill-cli，界面侧拿不到），留待拍板。
+- mock 客户端的样例提交文案（「保存『潮汐之间』的封面」等）是假数据，正式数据由服务端 `gitLog` 给出；mock 形状与契约一致。
+- 时间展示取作者时间（`%aI`）前 16 位（`YYYY-MM-DD HH:mm`），不做本地时区换算——摄影用户看到的即提交者本地时间；要不要本地化格式化留给后续 i18n 片。

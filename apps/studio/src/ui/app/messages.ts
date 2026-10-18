@@ -56,6 +56,12 @@ export const zhCNMessages = {
     countsHeading: '内容计数',
     countsLabels: { pages: '页面', works: '作品', collections: '合集', assets: '素材' },
   },
+  timeline: {
+    heading: '最近提交',
+    loading: '正在读取提交…',
+    empty: '还没有提交记录。',
+    loadFailed: '提交记录读取失败',
+  },
   works: {
     total: '共 {count} 件',
     emptyTitle: '还没有作品',
@@ -194,6 +200,12 @@ export const enMessages = {
     appVersionLabel: 'App version',
     countsHeading: 'Content counts',
     countsLabels: { pages: 'pages', works: 'works', collections: 'collections', assets: 'assets' },
+  },
+  timeline: {
+    heading: 'Recent commits',
+    loading: 'Loading commits…',
+    empty: 'No commits yet.',
+    loadFailed: 'Failed to load commits',
   },
   works: {
     total: '{count} work(s)',

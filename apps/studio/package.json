@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@psb/core-schema": "workspace:*",
+    "@psb/git-service": "workspace:*",
     "@psb/media": "workspace:*",
     "@psb/project-io": "workspace:*",
     "@psb/skill-cli": "workspace:*",

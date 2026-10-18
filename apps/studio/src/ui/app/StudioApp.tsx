@@ -21,6 +21,7 @@ import { ROUTE_ORDER, readCurrentRoute, routeToHash } from './router.js';
 import type { AppRoute, RouteId } from './router.js';
 import { DiagnosticsPanel } from './DiagnosticsPanel.js';
 import { ProjectOverviewPage } from '../routes/ProjectOverviewPage.js';
+import type { TimelineBlock } from '../routes/ProjectOverviewPage.js';
 import { WorksPage } from '../routes/WorksPage.js';
 import { WorkEditorPage } from '../features/work-editor/WorkEditorPage.js';
 import { PagesPage } from '../routes/PagesPage.js';
@@ -51,6 +52,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
 
   const [route, setRoute] = useState<AppRoute>(readCurrentRoute);
   const [snapshot, setSnapshot] = useState<SnapshotState>({ status: 'loading' });
+  const [timeline, setTimeline] = useState<TimelineBlock>({ status: 'loading' });
   const [diagnosisViews, setDiagnosisViews] = useState<readonly DiagnosisView[]>([]);
   const [checkError, setCheckError] = useState<ErrorKind | null>(null);
   const [checking, setChecking] = useState(false);
@@ -73,6 +75,12 @@ export function StudioApp(props: StudioAppProps): ReactElement {
         result.ok
           ? { status: 'ready', data: result.value }
           : { status: 'error', errorKind: result.errorKind },
+      );
+    });
+    // 最近提交与总览同源刷新：只读时间线，失败不影响其它区块（概览页按三态展示）。
+    void client.timeline().then((result) => {
+      setTimeline(
+        result.ok ? { status: 'ready', commits: result.value.commits } : { status: 'error' },
       );
     });
   }, [client]);
@@ -178,6 +186,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
               route={route}
               client={client}
               snapshot={snapshot}
+              timeline={timeline}
               saveProject={saveProject}
               onImported={fetchSnapshot}
               onWorkSaved={fetchSnapshot}
@@ -239,6 +248,8 @@ function MainArea(props: {
   route: AppRoute;
   client: StudioClient;
   snapshot: SnapshotState;
+  /** 最近提交（GET /api/timeline）的三态，随快照一起刷新。 */
+  timeline: TimelineBlock;
   saveProject: (patch: Readonly<Record<string, unknown>>) => Promise<SaveOutcome>;
   /** 导入完成后重拉全局状态（作品/素材计数与列表）。 */
   onImported: () => void;
@@ -281,7 +292,11 @@ function MainArea(props: {
       return (
         <>
           {banner}
-          <ProjectOverviewPage project={data.project} counts={data.counts} />
+          <ProjectOverviewPage
+            project={data.project}
+            counts={data.counts}
+            timeline={props.timeline}
+          />
         </>
       );
     case 'works':

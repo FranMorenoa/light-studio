@@ -241,3 +241,19 @@ export interface ImportApplyPayload {
     readonly reason: ImportSkipReason;
   }[];
 }
+
+/** GET /api/timeline 的一条提交（git-service `CommitEntry` 的只读镜像）。 */
+export interface TimelineCommitView {
+  /** 完整 40 位 sha；界面自行截短展示。 */
+  readonly id: string;
+  /** 主题（subject 第一行）。 */
+  readonly summary: string;
+  readonly author: string;
+  /** 作者时间，ISO 8601 带时区。 */
+  readonly date: string;
+}
+
+/** GET /api/timeline 的成功载荷（服务端固定最近 30 条；空仓为空数组）。 */
+export interface TimelinePayload {
+  readonly commits: readonly TimelineCommitView[];
+}

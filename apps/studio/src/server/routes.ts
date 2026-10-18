@@ -129,6 +129,12 @@ export async function handleRequest(
         sendEnvelope(res, await deps.service.state());
       });
       return;
+    case '/api/timeline':
+      // 只读时间线（本轮 S6）：GET 专用、无参数——query 一律不读，上限在服务层写死。
+      await respondRead(res, method, pathname, async () => {
+        sendEnvelope(res, await deps.service.timeline());
+      });
+      return;
     case '/api/save':
       await respondWrite(res, req, method, pathname, async (body) => {
         if (!isRecord(body)) {
