@@ -421,7 +421,10 @@ export class StudioService {
     return this.recordSaved([PROJECT_FILE_NAME]);
   }
 
-  /** 页面/作品：`content/<pages|works>/<id>.md` 的 frontmatter 合并，正文原样保留。 */
+  /**
+   * 页面/作品：`content/<pages|works>/<id>.md` 的 frontmatter 合并。正文默认
+   * 原样保留；work 补丁带 `body` 键时整体替换（见下方实现内的注释）。
+   */
   private async applyEntityPatch(
     root: string,
     kind: 'page' | 'work',
@@ -452,8 +455,22 @@ export class StudioService {
         issues: [{ code: 'schema.invalid', path: ['frontmatter'] }],
       });
     }
-    const body = readFrontMatterBody(text);
-    const merged = { ...front, ...patch };
+    // Wave 2（studio-http.md §3）：work 补丁允许 `body` 键写正文。正文不是
+    // frontmatter 字段，先摘出来、不进 WorkSchema；不给 body 就是「正文原样保留」，
+    // 给了就整体替换。文件读取在 withWriteLock 内，锁内读到的就是最新盘面。
+    let patchFields = patch;
+    let bodyOverride: string | undefined;
+    if (kind === 'work' && 'body' in patch) {
+      const requested = patch['body'];
+      if (typeof requested !== 'string') {
+        return usageFailureOf('body', 'string', typeof requested);
+      }
+      const { body: _dropped, ...rest } = patch;
+      patchFields = rest;
+      bodyOverride = requested;
+    }
+    const body = bodyOverride ?? readFrontMatterBody(text);
+    const merged = { ...front, ...patchFields };
     const parsed = (kind === 'page' ? PageSchema : WorkSchema).safeParse(merged);
     if (!parsed.success) {
       return schemaFailure(relativePath, parsed.error);
