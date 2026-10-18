@@ -26,11 +26,17 @@ export { ReadOnlyBanner } from './read-only-banner.js';
 export type { EmptyStateProps } from './empty-state.js';
 export { EmptyState } from './empty-state.js';
 
+// 诊断与检查
+export type { DiagnosisListProps } from './diagnosis-list.js';
+export { DiagnosisList } from './diagnosis-list.js';
+
 // 预览与导入
 export type { DeviceKind, DeviceFrameProps } from './device-frame.js';
 export { DeviceFrame } from './device-frame.js';
 export type { PreviewFrameProps } from './preview-frame.js';
 export { PreviewFrame } from './preview-frame.js';
+export type { AddressInputProps } from './address-input.js';
+export { AddressInput } from './address-input.js';
 export type { ImportQueueRowProps } from './import-queue-row.js';
 export { ImportQueueRow } from './import-queue-row.js';
 
@@ -39,3 +45,7 @@ export type { FieldGroupProps } from './field-group.js';
 export { FieldGroup } from './field-group.js';
 export type { WorkbenchTableColumn, WorkbenchTableProps } from './workbench-table.js';
 export { WorkbenchTable } from './workbench-table.js';
+
+// 对话框
+export type { ConfirmDialogProps } from './confirm-dialog.js';
+export { ConfirmDialog } from './confirm-dialog.js';
