@@ -8,3 +8,6 @@ node_modules/
 dist/
 coverage/
 tests/.tmp/
+
+# 工作流运行时自产文件（永不入库），格式不受 prettier 管。
+.zcode/

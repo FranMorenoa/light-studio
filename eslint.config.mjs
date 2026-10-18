@@ -22,6 +22,9 @@ export default [
       '**/dist/**',
       '**/coverage/**',
       'tests/.tmp/**',
+      // 工作流运行时自产文件（.gitignore 已忽略，永不入库）；类型感知规则也会因它
+      // 不在任何 tsconfig project 里而报 parsing error。
+      '**/.zcode/**',
       '.changeset/**',
     ],
   },
