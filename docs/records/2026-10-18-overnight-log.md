@@ -9,7 +9,7 @@
 
 **改了什么**：
 - `tests/e2e/prepare-project.mjs`：把 `tests/fixtures/typical` 复制到 `tests/.tmp/studio-e2e`，清掉旧 `.studio/`，供 e2e 用。
-- `playwright.config.ts`：`webServer` 数组起两个进程——先 `prepare-project`，再 `serve.mjs --project … --port 4319`；就绪探针用 `/api/health`；`baseURL` 与第二个 `webServer` 指向 4319。
+- `playwright.config.ts`：`webServer` 数组起两个进程——先 `prepare-project`，再 `serve.mjs --project … --port 4319`；就绪探针用 `/api/health`。端口口径校正（2026-10-19，以现码为准）：API 固定 4319（`playwright.config.ts:26`），界面 dev 用 4320 避开开发机默认占用的 4317（:27-28），`baseURL` 指向界面 4320（:29、:40）；本段初稿误写「`baseURL` 与第二个 `webServer` 指向 4319」。
 - `tests/e2e/studio-smoke.spec.ts`：起浏览器 → 读 `.studio/session.json` 的 token 注入 `sessionStorage` → 断言导航、5 条作品、构建后预览 iframe 的 `title`。
 
 **踩坑（重要）**：Playwright 的 config 会在 worker 里再求值一次，`prepare-project` 不能写在 config 顶层——否则第二个 worker 复制时会删掉正在用的 `.studio/session.json`，服务端 token 与浏览器不一致，全 401。结论：**准备工作挂进 webServer 的 command 链**。
@@ -62,3 +62,28 @@
 **验证**：`pnpm check` 88 文件 965 通过 + 1 跳过；prettier/eslint 绿。
 
 **边界**：`<html lang>` 没同步（宿主页仍 zh-CN）；诊断文案（`@psb/i18n`）不在本片；语言菜单不做。
+
+## S5 `assetFiles` 接线（提交 3265304；2026-10-18 夜落红测 → 2026-10-19 修绿）
+
+**动机**：阶段 1 转来的唯一遗留（D-094）——导入链路不生成派生图，构建清单里 `assets[].files` 恒为空。按任务书「先证明再优化」：第一轮先把两条真实断言写出来跑红，失败输出即链路断点的工作单；后续按断点逐处修产品代码，不绕。
+
+**改了什么**：
+- `apps/studio/src/server/import.ts`：`apply` 复制原件后当场 `writePublicVariants` 渲染派生图，落 `assets/public/<sha256>/<w>.webp|avif`；派生元数据不进 `assets.json`（`ADR-0025` / D-126，构建侧 `loadAssetFiles` 读盘装配）。
+- `packages/core-schema/src/artifacts.ts`：`AssetArtifact.files` 升序校验由严格 `<` 改非严格 `<=`——`build-output.md` §7 每档固定 webp+avif 双格式，同 `w` 双文件是契约要求的常态，严格升序会把契约自己要求的形状判非法（未修前任何导入素材的构建都回 `internal`，探针实测 ZodError「files 必须按 w 升序」）。
+- `packages/skill-cli/src/commands/build.ts`：`copyAssets` 源回查键由「宽度」改「宽度+格式」——同宽 webp/avif 在只按宽度的 Map 里后写覆盖先写，dist 的 avif 产物装进 webp 字节（独立评审发现；stash 对照实证：撤修复即红，恢复即绿）。
+- 测试：`import.test.ts` 快乐路径断言派生图盘上存在（`assets/public/<sha256>/8.webp|.avif`、`12.webp|.avif` 非空）；`build.test.ts` 新增「导入 → `/api/save` 补地址发布 → 构建 → SseReader 等 task.done → 用本次 buildId 的清单按 assetId 断言 2 档、D-099 产物路径、产物字节 sha256 与清单 `files[].sha256` 一致」；`helpers.ts` 增 `makePng`（含 filter 字节修正的可解码最小 PNG 工厂）/`apiBytes`（二进制响应读取）；`tests/unit/core-schema/artifacts.test.ts` 排序用例改「同 w 双格式合法、乱序仍拒」。
+- 文档：新建 `docs/adr/0025-asset-variants-at-import.md`（D-126 派生图导入时生成不进 assets.json；D-127 失败按 env 上报且 HTTP 200 非 500、已落地原件保留；D-128 依赖 D-099 同一路径口径）；`ARCHITECTURE.md` §2 加 D-126/D-128、§13 加 Round 26；`ROADMAP.md` §2 同步 D-094 已落地。后续补丁提交：`3ca17c4`（chore：eslint/.prettierignore 忽略 `.zcode` 运行时产物，否则 `pnpm check` 在 lint/format 两段必挂）、`1aac7a7`（docs：补交晨报快照）。
+
+**验证**：
+- 目标测试 `pnpm exec vitest run tests/unit/studio/server`：Test Files 9 passed (9) / Tests 68 passed (68)。
+- `pnpm check` 全链：Test Files 88 passed (88) / Tests 966 passed | 1 skipped (967)。
+- `pnpm docs:check` 8 条规则全绿；e2e 1 passed (6.0s)。
+- `copyAssets` 修复做 stash 红绿对照：撤修复即红（`AssertionError: 产物字节应与清单 sha256 一致：assets/…-8.avif`），恢复即绿——证明新断言有鉴别力。
+- 独立评审核实两条核心断言为真断言（非恒真）：`files.length===2` 由 planVariants 档位推导（8px 原宽只出一档 × webp+avif）；清单侧按 D-099 断产物路径并用 taskId 过滤等本次完成、buildId 钉死 SSE 帧，读到旧产物会响亮失败。
+
+**遗留**：
+- **派生失败路径无单测**（简报硬规则 5 的已知缺口）：`writePublicVariants` 失败走 ioFailure（`errorKind: 'env'`），经 `sendEnvelope` 以 HTTP 200 信封返回、`assets.json` 不追加、原件保留——评审已核实任务书「失败回 500」的前提不成立（`studio-http.md` §3「业务失败统一 200」，实现是对的），但「200+env + 原件保留」整条路径没有自动化覆盖；建议补法：预置让 `renderVariants` 失败的输入，断言 200+env、`assets.json` 未追加、`assets/originals/<sha256>.<ext>` 仍在。
+- **「导入即发布」待拍板**：导入的单图作品不自动分配地址，不进引用闭包就不出现在 manifest.assets；测试里用 `/api/save` 补地址代表真实发布动作，产品语义是否要「导入即分配地址」由主会话裁（ADR-0025 待拍板项）。
+- **文档同步尾巴**：`ARCHITECTURE.md` §2 的 D-094 行（:147）仍写「`assetFiles` 阶段 1 未接」，与同表新增的 D-126（已接）并存，汇流时应改为已接口径；§2 还缺 D-120～D-125 六行（S3/S4 只写了 ADR 没进表）。`ROADMAP.md` §2 已同步，§4 的 4.3.2 段与 §5 结论仍按「未接」描述（P4 写范围段标「留档备查」属历史记录可不动）。
+- **化妆级**：`playwright.config.ts:14` 文件头注释仍写「界面 dev（Vite，4317）」，实际 `UI_PORT = 4320`（:27-28）；e2e 的照片目录（`import-photos*`、`build-import-photos`）跑完不删，靠 freshDir 同名覆盖，仅残留于已忽略的 `tests/.tmp`。
+- 评审确认项（备考，均已解决）：`import.ts` 幻影 ADR-0025 引用已在 3265304 修正为 D-094 + `project-layout.md` §5 并补写 ADR；core-schema 放宽与 D-099 路径断言均符合冻结契约（`build-output.md` :122「按 w 升序」非严格 + §7 每档双格式）；测试不污染仓库（全部写入被忽略的 `tests/.tmp/studio-server`，跑完 `git status --porcelain` 与跑前一致）。
