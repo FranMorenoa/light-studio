@@ -7,7 +7,7 @@
 import type { DiagnosisView } from '@psb/ui-kit';
 
 import { interpolate } from '../app/messages.js';
-import type { AppDiagnostic } from './types.js';
+import type { AppDiagnostic, ContentProblem } from './types.js';
 
 /** code → 句子模板（占位符集合 = 该 code 的 params 键集合，diagnostics.md §4.2）。 */
 const CODE_MESSAGES: Readonly<Record<string, string>> = {
@@ -39,6 +39,20 @@ const TARGET_KIND_LABELS: Readonly<Record<string, string>> = {
 function targetLabelOf(target: AppDiagnostic['target']): string {
   const kindLabel = TARGET_KIND_LABELS[target.kind] ?? target.kind;
   return `${kindLabel} ${target.id}`;
+}
+
+/**
+ * 读盘问题（state.problems）→ 右栏诊断条目。它们不是规则 code（diagnostics.md §7
+ * 第一类：schema 级错误不进表），所以直接给文案与文件路径，不给 `[code]` 占位。
+ */
+export function toProblemViews(problems: readonly ContentProblem[]): readonly DiagnosisView[] {
+  return problems.map((problem) => ({
+    code: 'schema.invalid',
+    severity: 'error' as const,
+    message: `${problem.path}：${problem.expected}`,
+    targetLabel: '内容文件',
+    evidencePath: problem.path,
+  }));
 }
 
 function messageOf(diagnostic: AppDiagnostic): string {

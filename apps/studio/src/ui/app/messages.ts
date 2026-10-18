@@ -22,6 +22,7 @@ export function interpolate(
 
 export const messages = {
   app: {
+    problemsBanner: '有 {count} 个内容文件读不懂，见右栏诊断；修好文件后刷新。',
     loading: '正在读取项目…',
     loadFailed: '读取项目失败',
     readonly: '项目正被另一个进程占用，界面切到只读。',

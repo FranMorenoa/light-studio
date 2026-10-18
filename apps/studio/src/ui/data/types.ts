@@ -123,6 +123,14 @@ export interface PageSummaryView {
 }
 
 /** GET /api/state。 */
+/** 读不懂的内容文件（S3）：坏文件被跳过，项目仍能打开去修。 */
+export interface ContentProblem {
+  /** 项目根相对路径，如 `content/works/01J…md`。 */
+  readonly path: string;
+  /** 期望什么（zod issue 或「frontmatter 不是 YAML 映射」）。 */
+  readonly expected: string;
+}
+
 export interface StatePayload {
   readonly root: string;
   readonly project: ProjectView;
@@ -130,6 +138,7 @@ export interface StatePayload {
   readonly counts: CountsPayload;
   readonly works?: readonly WorkSummaryView[];
   readonly pages?: readonly PageSummaryView[];
+  readonly problems?: readonly ContentProblem[];
 }
 
 /** POST /api/open 的成功载荷。 */

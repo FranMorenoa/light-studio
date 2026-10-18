@@ -24,7 +24,7 @@
 | --- | --- | --- | --- |
 | `GET` | `/api/health` | — | `{ version, appVersion, startedAt }` |
 | `POST` | `/api/open` | `{ root: string }` | `{ root, project, counts: { pages, works, collections, assets } }` |
-| `GET` | `/api/state` | — | `{ root, project, lock: LockSnapshot \| null, counts, works?: WorkSummary[], pages?: PageSummary[] }`（列表是只读投影：`WorkSummary = { id, kind, title, badge }`，`badge` 第一波恒 `idle`；`PageSummary = { id, kind, title, order, inNavigation, withdrawn }`） |
+| `GET` | `/api/state` | — | `{ root, project, lock: LockSnapshot \| null, counts, works?: WorkSummary[], pages?: PageSummary[], problems?: StateProblem[] }`（`StateProblem = { path, expected }`：坏内容文件被跳过时的提示，见 ADR-0023；`path` 相对项目根）（列表是只读投影：`WorkSummary = { id, kind, title, badge }`，`badge` 第一波恒 `idle`；`PageSummary = { id, kind, title, order, inNavigation, withdrawn }`） |
 | `POST` | `/api/save` | `{ kind: 'page' \| 'work' \| 'collection' \| 'project', id: string, patch: object }` | `{ savedAt, revision }` |
 | `POST` | `/api/check` | `{ level: 'save' \| 'publish' }` | `{ report, conclusions }`（形状同 CLI 信封的 `value`） |
 | `POST` | `/api/build` | `{ allowPartial?: boolean }` | `202 { taskId }`（进度走 SSE） |

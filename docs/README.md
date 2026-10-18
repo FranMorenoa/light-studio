@@ -56,9 +56,11 @@ status: living
 - [ADR-0020：阶段 1 收尾——典型/坏样本夹具、G-12 测量脚本与三处正文订正](adr/0020-stage-1-closeout-fixtures-and-perf.md)
 - [ADR-0021：阶段 2 第一波——三树汇流裁定与预览链路](adr/0021-studio-wave-one-integration.md)
 - [ADR-0022：阶段 2 第二波——导入与作品编辑两树汇流](adr/0022-studio-wave-two-integration.md)
+- [ADR-0023：坏内容文件容错——总览不因一个坏文件挂掉](adr/0023-tolerant-state-reads.md)
 
 ## 开发与发布（dev/）
 
+- [夜间推进简报（Wave 3）](dev/overnight-brief.md)
 - [并行工作树](dev/parallel-worktrees.md) —— 什么时候值得拆工作树、目录与分支怎么命名、每个树的硬边界、一轮结束必须写什么、主会话怎么汇流并删树
 - [发布流程](dev/release.md) —— 主干与合并动作、changesets fixed 的六步发版、热修、回滚、0.x 版本号语义，以及 release note 面向用户的写法
 - [阶段 2 第一波：Studio 壳、预览与 ui-kit 的并行方案](dev/studio-wave-plan.md) —— 第一波切成「ui-kit 外观层 / Studio 本地服务 / Studio 界面壳」三棵树并行，外加一个必须先落地的共享脚手架提交与一个汇流后的预览串行片；给出写范围、依赖、合并顺序、门禁与不可并行的理由
@@ -83,6 +85,8 @@ status: living
 - [2026-10-18 D 工作树手记（渲染链：compose + site-runtime）](records/2026-10-18-D-工作树手记.md)
 - [2026-10-18 E 工作树手记（P4 skill-cli：命令面、构建编排、D-084）](records/2026-10-18-E-工作树手记.md)
 - [i18n / ui-tokens 数据层落地与六项待拍板](records/2026-10-18-i18n-ui-tokens-待拍板.md) —— 工作树 B 把 @psb/i18n 文案骨架与 @psb/ui-tokens 令牌包写完后，pnpm check 只剩依赖门禁对包内相对导入的误伤；本记录留事实、证据与六件等拍板的事，未改任何冻结件
+- [夜间推进记录：Wave 3（studio-w3-overnight）](records/2026-10-18-night-run.md)
+- [夜间推进日志（2026-10-18 → 2026-10-19）](records/2026-10-18-overnight-log.md)
 - [G-12 性能基线（第一条记录）](records/2026-10-18-perf-baseline.md)
 - [阶段 0 仓骨架落地](records/2026-10-18-stage-0.md) —— 2026-10-18 建的基座：15 个工作区空壳、根配置、两条门禁与其负例自测、单个 ci.yml、changesets；含与冻结件的四处偏差与验收输出
 - [Wave 2 A 树（素材导入）工作树手记](records/2026-10-18-w2-A-工作树手记.md) —— feat/w2-a-import 上「素材导入」闭环的做到哪、实现取舍、验收结果与待拍板项（载荷形状以冻结路由表为准、avif 进不了 Asset 数据模型、messages 未加 en 段等）

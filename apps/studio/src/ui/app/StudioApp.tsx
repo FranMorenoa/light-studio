@@ -14,7 +14,7 @@ import type { ReactElement } from 'react';
 import { AppShell, ReadOnlyBanner, ThemeProvider } from '@psb/ui-kit';
 import type { DiagnosisView } from '@psb/ui-kit';
 
-import { messages } from './messages.js';
+import { interpolate, messages } from './messages.js';
 import { errorKindLabels } from './messages.js';
 import { pageStyle } from './styles.js';
 import { ROUTE_ORDER, readCurrentRoute, routeToHash } from './router.js';
@@ -31,7 +31,7 @@ import { initialBuildView, canStartBuild, reduceBuildEvent } from '../data/build
 import type { BuildViewState } from '../data/build-events.js';
 import { StudioClientContext } from '../data/context.js';
 import type { StudioClient } from '../data/client.js';
-import { toDiagnosisViews } from '../data/mapping.js';
+import { toDiagnosisViews, toProblemViews } from '../data/mapping.js';
 import type { AppDiagnostic, ErrorKind, PreviewProbe, StatePayload } from '../data/types.js';
 import { ImportPage } from '../features/import/ImportPage.js';
 
@@ -195,7 +195,16 @@ export function StudioApp(props: StudioAppProps): ReactElement {
                   {messages.app.loadFailed}：{errorKindLabels[checkError]}
                 </p>
               )}
-              <DiagnosticsPanel items={diagnosisViews} checking={checking} onRunCheck={runCheck} />
+              <DiagnosticsPanel
+                items={[
+                  ...toProblemViews(
+                    snapshot.status === 'ready' ? (snapshot.data.problems ?? []) : [],
+                  ),
+                  ...diagnosisViews,
+                ]}
+                checking={checking}
+                onRunCheck={runCheck}
+              />
             </>
           }
         />
@@ -259,6 +268,14 @@ function MainArea(props: {
   }
   const data = props.snapshot.data;
   const banner = data.lock === null ? null : <ReadOnlyBanner reason={messages.app.readonly} />;
+  const problems = data.problems ?? [];
+  // 坏文件不让整页失败：列表照常渲染，顶部提示一句、明细在右栏（S3）。
+  const problemsBanner =
+    problems.length === 0 ? null : (
+      <p role="alert" style={{ color: 'var(--danger, #b42318)' }}>
+        {interpolate(messages.app.problemsBanner, { count: problems.length })}
+      </p>
+    );
   switch (props.route.page) {
     case 'project':
       return (
@@ -271,6 +288,7 @@ function MainArea(props: {
       return (
         <>
           {banner}
+          {problemsBanner}
           {props.route.workId === null ? (
             <WorksPage works={data.works ?? []} total={data.counts.works} />
           ) : (
@@ -293,6 +311,7 @@ function MainArea(props: {
       return (
         <>
           {banner}
+          {problemsBanner}
           <PagesPage pages={data.pages ?? []} />
         </>
       );

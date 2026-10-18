@@ -122,6 +122,22 @@ export interface ContentLayers {
  * `canonicalJson(JSON.parse(...))`，二进制（原件）直接喂原始字节。
  */
 export async function loadContent(root: string): Promise<LoadResult<ContentLayers>> {
+  const loaded = await loadContentTolerant(root);
+  if (loaded.issues.length > 0) {
+    return { ok: false, failure: schemaError(loaded.issues) };
+  }
+  return { ok: true, value: loaded.value };
+}
+
+/**
+ * 容错版读盘：坏文件跳过并记一条 issue，其余照读（Studio 总览与编辑页要用）。
+ *
+ * 严格版 `loadContent` 只是它在 issues 非空时回 `schemaError`——check/build 仍按
+ * 契约在坏文件上失败（`skill-commands.md`），容错只服务「界面能打开并修」。
+ */
+export async function loadContentTolerant(
+  root: string,
+): Promise<{ value: ContentLayers; issues: readonly SchemaIssue[] }> {
   const sourceFiles: ScopedSourceFile[] = [];
   const issues: SchemaIssue[] = [];
 
@@ -265,11 +281,10 @@ export async function loadContent(root: string): Promise<LoadResult<ContentLayer
     }
   }
 
-  if (issues.length > 0) {
-    return { ok: false, failure: schemaError(issues) };
-  }
-
-  return { ok: true, value: { works, pages, assets, collections, sourceFiles } };
+  return {
+    value: { works, pages, assets, collections, sourceFiles },
+    issues,
+  };
 }
 
 /** 递归列文件（不含隐藏目录与符号链接；`assets/**` 里没有这两类）。 */
@@ -426,5 +441,49 @@ export async function loadLayers(root: string): Promise<LoadResult<ProjectLayers
       sourceFiles: content.sourceFiles,
       assetFiles,
     },
+  };
+}
+
+/**
+ * 容错版 `loadLayers`：坏内容文件跳过并在 `issues` 里报出来，供 Studio 的
+ * `open` / `state` 使用（S3）。项目根、版本门与 `project.json` 仍严格——
+ * 那三样坏了没有「修一修还能用」的中间态。
+ */
+export async function loadLayersTolerant(
+  root: string,
+): Promise<
+  | { readonly ok: true; readonly layers: ProjectLayers; readonly issues: readonly SchemaIssue[] }
+  | { readonly ok: false; readonly failure: CliFailure }
+> {
+  if (!(await isProjectRoot(root))) {
+    return { ok: false, failure: preconditionError('not-a-project', root) };
+  }
+  const gate = await versionGate(root);
+  if (gate !== null) {
+    return { ok: false, failure: gate };
+  }
+  const projectResult = await readProject(root);
+  if (!projectResult.ok) {
+    return {
+      ok: false,
+      failure: schemaError([
+        issueOf(PROJECT_FILE_NAME, 'project.json 不符合 docs/specs/data-model.md §4'),
+      ]),
+    };
+  }
+  const loaded = await loadContentTolerant(root);
+  return {
+    ok: true,
+    layers: {
+      root,
+      project: projectResult.value,
+      works: loaded.value.works,
+      pages: loaded.value.pages,
+      assets: loaded.value.assets,
+      collections: loaded.value.collections,
+      sourceFiles: loaded.value.sourceFiles,
+      assetFiles: await loadAssetFiles(root, loaded.value.assets),
+    },
+    issues: loaded.issues,
   };
 }

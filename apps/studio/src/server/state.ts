@@ -39,7 +39,7 @@ import {
 } from '@psb/project-io';
 import {
   PSB_VERSION,
-  loadLayers,
+  loadLayersTolerant,
   runBuild,
   runCheck,
   systemDeps,
@@ -49,6 +49,7 @@ import {
   type EnvelopeConclusionSummary,
   type Failure,
   type KernelDeps,
+  type SchemaIssue,
 } from '@psb/skill-cli';
 import { fromZodIssues, type ZodIssueLike } from '@psb/validation';
 
@@ -61,6 +62,17 @@ export interface ProjectCounts {
   readonly works: number;
   readonly collections: number;
   readonly assets: number;
+}
+
+/**
+ * 读盘容错（ADR-0023 / D-120～D-122）：坏内容文件被跳过时，这里带出文件与期望，
+ * 界面据此提示「哪个文件要修」，而不是让整个总览失败。
+ */
+export interface StateProblem {
+  /** 相对项目根的文件路径（如 `content/works/<id>.md`）。 */
+  readonly path: string;
+  /** 哪一条不符合：字段路径 + 期望（中文短句，不拼成整句诊断）。 */
+  readonly expected: string;
 }
 
 export type SaveKind = 'page' | 'work' | 'collection' | 'project';
@@ -250,32 +262,43 @@ export class StudioService {
     if (!(await isProjectRoot(root))) {
       return preconditionFailure('not-a-project', root);
     }
-    const layers = await loadLayers(root);
+    // 容错读（S3）：坏内容文件跳过并进 problems，项目本身仍能打开去修。
+    const layers = await loadLayersTolerant(root);
     if (!layers.ok) {
       return failureOf(layers.failure);
     }
     this.activeRoot = root;
     this.revision = 0;
-    return { ok: true, value: layersPayload(layers.value, root) };
+    return { ok: true, value: layersPayload(layers.layers, root) };
   }
 
   /** —— GET /api/state：每次都重新读盘，外部编辑器的改动当场可见 —— */
   async state(): Promise<
-    ServiceResult<{ root: string; project: unknown; lock: unknown; counts: ProjectCounts }>
+    ServiceResult<{
+      root: string;
+      project: unknown;
+      lock: unknown;
+      counts: ProjectCounts;
+      problems: readonly StateProblem[];
+    }>
   > {
     const root = this.activeRoot;
     if (root === null) {
       return preconditionFailure('not-a-project');
     }
-    const layers = await loadLayers(root);
+    const layers = await loadLayersTolerant(root);
     if (!layers.ok) {
       return failureOf(layers.failure);
     }
     return {
       ok: true,
       value: {
-        ...layersPayload(layers.value, root),
-        ...summariesPayload(layers.value),
+        ...layersPayload(layers.layers, root),
+        ...summariesPayload(layers.layers),
+        problems: layers.issues.map((issue: SchemaIssue) => ({
+          path: issue.sourceFile,
+          expected: `${issue.path}：${issue.expected}`,
+        })),
         lock: await this.lockSnapshot(root),
       },
     };
