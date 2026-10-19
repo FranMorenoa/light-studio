@@ -143,6 +143,12 @@ export function LibraryPage(props: LibraryPageProps): ReactElement {
       });
   }, [client, coverAssetId, creating, props, selectedIds]);
 
+  // 「在文件夹中显示」（D-148，仅壳路径）：素材路径是相对项目根的，交给主进程
+  // resolve + 校验后再 shell.showItemInFolder。
+  const revealAsset = useCallback((assetPath: string): void => {
+    void window.psbDesktop?.revealInFolder(assetPath);
+  }, []);
+
   return (
     <LibraryView
       query={query}
@@ -164,6 +170,7 @@ export function LibraryPage(props: LibraryPageProps): ReactElement {
       creating={creating}
       createError={createError}
       onClearSelection={clearSelection}
+      onReveal={revealAsset}
     />
   );
 }
@@ -191,6 +198,8 @@ export interface LibraryViewProps {
   readonly creating: boolean;
   readonly createError: ErrorKind | null;
   readonly onClearSelection: () => void;
+  /** 「在文件夹中显示」（仅壳路径；可选——renderToStaticMarkup 测试不用传）。 */
+  readonly onReveal?: (assetPath: string) => void;
 }
 
 export function LibraryView(props: LibraryViewProps): ReactElement {
@@ -266,6 +275,7 @@ export function LibraryView(props: LibraryViewProps): ReactElement {
         works={props.works}
         assets={props.assets}
         onClose={props.onCloseDetail}
+        onReveal={props.onReveal}
       />
     </div>
   );
@@ -414,12 +424,14 @@ function AssetGrid(props: {
   );
 }
 
-/** 详情侧栏：尺寸、sha256 前 8 位、被哪些作品/组照引用（workId 翻标题）。 */
+/** 详情侧栏：尺寸、sha256 前 8 位、被哪些作品/组照引用（workId 翻标题）；
+ * 桌面壳里多一个「在文件夹中显示」按钮（D-148）。 */
 function DetailSidebar(props: {
   readonly detail: LibraryDetailState;
   readonly works: readonly WorkSummaryView[];
   readonly assets: readonly AssetSummaryView[];
   readonly onClose: () => void;
+  readonly onReveal?: ((assetPath: string) => void) | undefined;
 }): ReactElement {
   if (props.detail.phase === 'idle') {
     return <></>;
@@ -428,6 +440,11 @@ function DetailSidebar(props: {
     props.works.find((work) => work.id === workId)?.title ?? workId;
   const ready = props.detail.phase === 'ready' ? props.detail.detail : null;
   const readyAssetId = props.detail.phase === 'ready' ? props.detail.assetId : null;
+  const readyAssetPath =
+    readyAssetId === null
+      ? null
+      : (props.assets.find((asset) => asset.id === readyAssetId)?.path ?? null);
+  const canReveal = typeof window !== 'undefined' && window.psbDesktop !== undefined;
   const usage = ready === null ? null : ready.usage;
   const seriesTitles = usage === null ? [] : usage.seriesWorkIds.map(workTitle);
   return (
@@ -473,6 +490,17 @@ function DetailSidebar(props: {
             <dt style={mutedStyle}>{messages.library.detailLabels.sha256}</dt>
             <dd style={{ margin: 0 }}>{ready.sha256.slice(0, 8)}</dd>
           </dl>
+          {canReveal && readyAssetPath !== null && props.onReveal !== undefined ? (
+            <button
+              type="button"
+              style={{ ...buttonStyle, marginTop: 'var(--space-2)' }}
+              onClick={() => {
+                props.onReveal?.(readyAssetPath);
+              }}
+            >
+              {messages.library.revealInFolder}
+            </button>
+          ) : null}
           <h4 style={{ margin: 'var(--space-3) 0 var(--space-1)' }}>
             {messages.library.usageHeading}
           </h4>

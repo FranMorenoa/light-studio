@@ -1,0 +1,28 @@
+/*
+ * Electron preload（沙箱模式，ADR-0028 / D-147～D-149）。
+ *
+ * 为什么是纯 CJS 的 .cjs 而不是 .ts：探针实测 Electron 44 的沙箱 preload 不走
+ * Node 的类型剥离（main.ts 能直接加载，preload.ts 直接语法错误），见 ADR-0028
+ * 执行记录。构建时 sync-preload.mjs 把本文件拷进 dist，与编译产物同目录。
+ *
+ * 桥面是具名方法白名单（D-149：不提供通用 invoke 透传，每个通道可单独审阅）：
+ * - getSession：同步取一次会话（sendSync，D-147——界面挂载前令牌已就位）；
+ * - pickProject / openProject：选目录与切换项目（S3）；
+ * - revealInFolder / getPathForFile / importPaths：拖拽导入与「在文件夹里显示」（S4）。
+ */
+'use strict';
+
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
+
+const session = ipcRenderer.sendSync('psb:session:sync');
+
+contextBridge.exposeInMainWorld('psbDesktop', {
+  getSession: () => session,
+  pickProject: () => ipcRenderer.invoke('psb:project:pick'),
+  openProject: (root) => ipcRenderer.invoke('psb:project:open', root),
+  // 「在文件夹里显示」：路径由主进程校验在项目根内才放行。
+  revealInFolder: (target) => ipcRenderer.invoke('psb:reveal', target),
+  // 拖拽：File → 绝对路径（Electron 32+ 官方路径，沙箱可用）；路径 → 来源目录。
+  getPathForFile: (file) => webUtils.getPathForFile(file),
+  importPaths: (paths) => ipcRenderer.invoke('psb:import:paths', paths),
+});

@@ -15,3 +15,38 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
+
+/**
+ * 桌面壳经 contextBridge 暴露的桥（ADR-0028 D-147/D-149）。只在 Electron 壳里
+ * 存在，浏览器与 Playwright 里是 undefined——用到的地方都要可选链兜底。
+ */
+interface PsbDesktopSession {
+  readonly root: string;
+  readonly apiPort: number;
+  readonly token: string;
+  readonly uiUrl: string;
+}
+
+interface PsbDesktopBridge {
+  /** 启动时同步取一次会话（壳路径下非 null）。 */
+  getSession(): PsbDesktopSession | null;
+  /** 原生目录选择器选一个项目根；取消返回 null。 */
+  pickProject(): Promise<string | null>;
+  /** 打开/切换项目（无参走选择器）；完成返回是否成功。 */
+  openProject(root?: string): Promise<{ ok: boolean }>;
+  /** 在资源管理器里显示项目根内的文件；越界/不存在返回 false。 */
+  revealInFolder(target: string): Promise<boolean>;
+  /** 拖入的 File 的绝对路径（Electron webUtils；浏览器无此能力）。 */
+  getPathForFile(file: File): string;
+  /** 拖入路径 → 校验并收敛到一个可扫描的来源目录。 */
+  importPaths(
+    paths: readonly string[],
+  ): Promise<
+    | { ok: true; directory: string }
+    | { ok: false; reason: 'no-project' | 'outside-root' | 'expect-one-directory' }
+  >;
+}
+
+interface Window {
+  readonly psbDesktop?: PsbDesktopBridge;
+}

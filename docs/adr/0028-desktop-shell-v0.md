@@ -88,3 +88,27 @@ Electron 版本用 `docs/dev/toolchain.md` §4.2 已登记的 `44.9.0`（此前�
 2. 自动更新——产品不提供云服务，离线更新包还是「下载新版本覆盖」需要单独设计。
 3. 壳内的多窗口 / 多项目并开——v0 单窗口单项目。
 4. `--exclude` 摘除产物与用户模板管理——Wave 7 的 Studio 深度项，与本 ADR 无耦合。
+
+## 4. 执行记录（Wave 6 A 树，2026-10-19 实测）
+
+### 4.1 TS 加载方案：第三条路（tsc 编 dist），preload 落纯 CJS
+
+探针（`tests/.tmp/electron-probe/`，临时产物未入库）实测：Electron 44.9.0 内嵌 **Node 24.22.0**，类型剥离默认开——`main.ts` 写进 `package.json` 的 `main` 字段能被直接加载；**沙箱 preload 不走 Node 加载器**，同一份探针里 `preload.ts` 直接语法错误。而多文件 TS 的相对导入写 `.ts` 后缀过不了根 tsc（NodeNext 报 TS2307），写 `.js` 后缀则 Node 剥离不重写、运行时找不到模块——「main.ts 直接跑 + 多文件 + 根 typecheck」三者无法同时成立。故按任务书第三条退路落地：`apps/desktop` 自带 `tsconfig.json`（`noEmit: false`，`outDir: dist`），`main` 指向 `dist/main.js`，`build` 脚本 = `tsc -p tsconfig.json && node scripts/sync-preload.mjs`（把纯 CJS 的 `src/preload.cjs` 拷进产物）；只在 `apps/desktop` 内加 `build`，不进根 `pnpm check`。
+
+### 4.2 端口策略：`listen(0)` 选后即关 + 重选重试三次
+
+API 不传 `--port`（内核选，D-111 不变）；界面端口 `net.createServer().listen(0)` 拿到即关（竞态写在 `pickFreePort` 注释里），Vite `strictPort: true` 抢不到会退，`startUiWithRetry` 重选重试至多 3 次、失败路径杀半成品（依赖注入，单测覆盖）。实测补充：4317 常驻的 `node tools/studio/server.mjs` 全程未受影响。
+
+### 4.3 拖拽实现路径：`webUtils.getPathForFile` + 主进程校验 + 既有扫描导入
+
+拖入的 File 经 preload 的 `webUtils.getPathForFile`（沙箱可用）拿绝对路径 → IPC `psb:import:paths` → 主进程校验（全部落在项目根内、目录原样认、文件取所在目录、收敛到**一个**来源目录，拒收只回原因码）→ 界面把目录交给既有 `importScan`（用户仍走候选表确认），壳不读文件内容、不直接调 `import/apply`。`revealInFolder` 接受相对素材路径，主进程 resolve 到会话根 + `isInside` + 存在性双校验后才 `shell.showItemInFolder`。
+
+### 4.4 与拍板的偏差（均已实测或在单测覆盖）
+
+1. **IPC 面**：D-149 定四个具名通道，实际为六个——`getSession` / `pickProject` / `openProject` / `revealInFolder` / `getPathForFile` / `importPaths`。多出的两个是拖拽链所需（`webUtils.getPathForFile` 必须经 preload 暴露；路径校验必须在主进程做），仍是具名白名单、无通用 `invoke` 透传（D-149 的安全意图不变）。命名从 D-147/D-149 的 `session` 字段 + `revealPath` 改为任务书的 `getSession()` + `revealInFolder`。
+2. **界面子进程**：D-145 写「`pnpm --filter @psb/studio dev`」——照做，但经 `ComSpec /d /s /c` 包一层（`spawn` 不解析 .cmd 垫片）；`ELECTRON_RUN_AS_NODE` 只给 API 进程。
+3. **最近项目格式**：D-146 定「绝对路径 + 最后打开时间」，实现为 `{ root, openedAt }`（上限 5、去重置顶、读写失败静默降级、读取时丢弃失效条目）；任务书曾写「只存路径数组」，以 ADR 为准。
+4. **壳级项目校验**：`project.json` 存在且含 `schemaVersion` 字段（number 或 string 都认）即放行给服务端再验——真实夹具的 `schemaVersion` 是数字。
+5. **单测位置**：D-152 写 `tests/unit/desktop/*`，实落 `tests/unit/studio/desktop/`（本轮任务书允许改动范围限定 `tests/unit/studio/**`；vitest 收 `tests/**`，语义无差）。
+6. **`pnpm install` 后 Electron 二进制缺失**：pnpm 12 默认不跑第三方 postinstall，`scripts/ensure-electron.mjs` 在启动/冒烟前自检并补下（默认国内镜像，`ELECTRON_MIRROR` 环境变量优先）。
+7. **冒烟隔离**：`main.ts` 支持 `PSB_DESKTOP_USER_DATA` 重定向 userData——冒烟不碰真实最近项目，也不与在跑的壳抢单实例锁。
