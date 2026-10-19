@@ -37,6 +37,7 @@ import type { AppDiagnostic, ErrorKind, PreviewProbe, StatePayload } from '../da
 import { ImportPage } from '../features/import/ImportPage.js';
 import { LibraryPage } from '../features/library/LibraryPage.js';
 import { SeriesEditorPage } from '../features/series-editor/SeriesEditorPage.js';
+import { CollectionsPage } from '../features/collections/CollectionsPage.js';
 
 type SnapshotState =
   | Readonly<{ status: 'loading' }>
@@ -367,6 +368,17 @@ function MainArea(props: {
             assets={data.assets ?? []}
             works={data.works ?? []}
             onOpenWork={props.onOpenWork}
+          />
+        </>
+      );
+    case 'collections':
+      return (
+        <>
+          {banner}
+          <CollectionsPage
+            collections={data.collections ?? []}
+            works={data.works ?? []}
+            onSaved={props.onWorkSaved}
           />
         </>
       );

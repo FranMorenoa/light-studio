@@ -1,0 +1,218 @@
+/**
+ * 合集树页的容器：`/api/state` 的 collections 投影（容器由 StudioApp 传入）→
+ * 纯展示层（CollectionsView）→ 建 / 改名 / 换父 / 删 / 上移下移。
+ *
+ * 请求口径（studio-http.md §3）：建走 `POST /api/content/collection`（order 同级
+ * +1 在服务端）；改名 / 换父 / 调序走 `POST /api/save` 的 collection 补丁（顶层
+ * 字段替换）；删走 `POST /api/content/collection/:id/delete`（confirm 门）。上移
+ * 下移是**两条补丁**（交换相邻同级的 order，见 collections-model 的 swapSiblings），
+ * 全成功才算一次操作。「移到自己的子孙下」在容器里用 `canReparentTo` 再拦一道；
+ * 服务端 save 补丁不查跨条目约束（登记在日志待拍板）。
+ *
+ * 保存成功后经 `onSaved` 通知外层重拉 state（StudioApp 的 fetchSnapshot）；选中态
+ * 与草稿在选择时从当前合集值重置（换合集/删合集后草稿不会串）。
+ */
+import { useCallback, useState } from 'react';
+import type { ReactElement } from 'react';
+
+import { useStudioClient } from '../../data/context.js';
+import type { CollectionSummaryView, ErrorKind, WorkSummaryView } from '../../data/types.js';
+import { canReparentTo, reparentOptions, swapSiblings, treeRows } from './collections-model.js';
+import { CollectionsView } from './CollectionsView.js';
+import type { CollectionsDeleteState, CollectionsOutcome } from './CollectionsView.js';
+
+export interface CollectionsPageProps {
+  /** `/api/state` 的 collections 投影（容器随快照刷新重传）。 */
+  readonly collections: readonly CollectionSummaryView[];
+  /** 作品列表：合集 workIds 翻标题用。 */
+  readonly works: readonly WorkSummaryView[];
+  /** 任一写操作成功后通知外层（StudioApp 重拉 /api/state，树跟着变）。 */
+  readonly onSaved?: () => void;
+}
+
+export function CollectionsPage(props: CollectionsPageProps): ReactElement {
+  const client = useStudioClient();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [renameDraft, setRenameDraft] = useState('');
+  const [reparentDraft, setReparentDraft] = useState('');
+  const [createName, setCreateName] = useState('');
+  const [createParentId, setCreateParentId] = useState('');
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState<ErrorKind | null>(null);
+  const [opSaving, setOpSaving] = useState(false);
+  const [outcome, setOutcome] = useState<CollectionsOutcome>(null);
+  const [deleteState, setDeleteState] = useState<CollectionsDeleteState>({ phase: 'idle' });
+
+  const selected = props.collections.find((entry) => entry.id === selectedId) ?? null;
+
+  const select = useCallback(
+    (id: string): void => {
+      setSelectedId(id);
+      const target = props.collections.find((entry) => entry.id === id) ?? null;
+      setRenameDraft(target?.name ?? '');
+      setReparentDraft(target?.parentId ?? '');
+      setDeleteState({ phase: 'idle' });
+      setOutcome(null);
+    },
+    [props.collections],
+  );
+
+  const onCreate = useCallback((): void => {
+    const name = createName.trim();
+    if (creating || name.length === 0) {
+      return;
+    }
+    setCreating(true);
+    setCreateError(null);
+    void client
+      .createCollection({ name, parentId: createParentId === '' ? null : createParentId })
+      .then((result) => {
+        setCreating(false);
+        if (result.ok) {
+          setCreateName('');
+          setCreateParentId('');
+          props.onSaved?.();
+        } else {
+          setCreateError(result.errorKind);
+        }
+      });
+  }, [client, createName, createParentId, creating, props]);
+
+  const runPatch = useCallback(
+    (id: string, patch: Readonly<Record<string, unknown>>): void => {
+      setOpSaving(true);
+      setOutcome(null);
+      void client.saveCollection(id, patch).then((result) => {
+        setOpSaving(false);
+        if (result.ok) {
+          setOutcome({ kind: 'saved' });
+          props.onSaved?.();
+        } else {
+          setOutcome({ kind: 'failed', errorKind: result.errorKind });
+        }
+      });
+    },
+    [client, props],
+  );
+
+  const onRename = useCallback((): void => {
+    const name = renameDraft.trim();
+    if (selectedId === null || opSaving || name.length === 0) {
+      return;
+    }
+    runPatch(selectedId, { name });
+  }, [opSaving, renameDraft, runPatch, selectedId]);
+
+  const onReparent = useCallback((): void => {
+    if (selectedId === null || opSaving) {
+      return;
+    }
+    const newParentId = reparentDraft === '' ? null : reparentDraft;
+    // 环拦截（自己 / 自己的后代不可选，服务端 save 不查跨条目约束）。
+    if (!canReparentTo(props.collections, selectedId, newParentId)) {
+      return;
+    }
+    runPatch(selectedId, { parentId: newParentId });
+  }, [opSaving, props.collections, reparentDraft, runPatch, selectedId]);
+
+  const onMove = useCallback(
+    (id: string, direction: 'up' | 'down'): void => {
+      if (opSaving) {
+        return;
+      }
+      const patches = swapSiblings(props.collections, id, direction);
+      if (patches.length === 0) {
+        return;
+      }
+      setOpSaving(true);
+      setOutcome(null);
+      void Promise.all(
+        patches.map((patch) => client.saveCollection(patch.id, { order: patch.order })),
+      ).then((results) => {
+        setOpSaving(false);
+        const failed = results.find((result) => !result.ok);
+        if (failed === undefined) {
+          setOutcome({ kind: 'saved' });
+          props.onSaved?.();
+        } else {
+          setOutcome({ kind: 'failed', errorKind: failed.errorKind });
+        }
+      });
+    },
+    [client, opSaving, props],
+  );
+
+  const onArmDelete = useCallback((): void => {
+    setDeleteState({ phase: 'armed' });
+  }, []);
+  const onCancelDelete = useCallback((): void => {
+    setDeleteState({ phase: 'idle' });
+  }, []);
+  const onDelete = useCallback((): void => {
+    if (selectedId === null || deleteState.phase !== 'armed') {
+      return;
+    }
+    setDeleteState({ phase: 'running' });
+    void client.deleteCollection(selectedId).then((result) => {
+      if (result.ok) {
+        setSelectedId(null);
+        setRenameDraft('');
+        setReparentDraft('');
+        setDeleteState({ phase: 'idle' });
+        props.onSaved?.();
+        return;
+      }
+      setDeleteState({
+        phase: 'failed',
+        errorKind: result.errorKind,
+        ...(result.children === undefined ? {} : { children: result.children }),
+      });
+    });
+  }, [client, deleteState.phase, props, selectedId]);
+
+  return (
+    <CollectionsView
+      rows={treeRows(props.collections)}
+      works={props.works}
+      selectedId={selectedId}
+      onSelect={select}
+      createName={createName}
+      onCreateNameChange={setCreateName}
+      createParentId={createParentId}
+      onCreateParentChange={setCreateParentId}
+      createParentOptions={props.collections.map((entry) => ({ id: entry.id, name: entry.name }))}
+      onCreate={onCreate}
+      creating={creating}
+      createError={createError}
+      selected={
+        selected === null
+          ? null
+          : {
+              id: selected.id,
+              name: selected.name,
+              parentId: selected.parentId,
+              parentName:
+                selected.parentId === null
+                  ? null
+                  : (props.collections.find((entry) => entry.id === selected.parentId)?.name ??
+                    selected.parentId),
+              workIds: selected.workIds,
+            }
+      }
+      renameDraft={renameDraft}
+      onRenameDraftChange={setRenameDraft}
+      onRename={onRename}
+      reparentDraft={reparentDraft}
+      onReparentDraftChange={setReparentDraft}
+      reparentOptions={selectedId === null ? [] : reparentOptions(props.collections, selectedId)}
+      onReparent={onReparent}
+      onMove={onMove}
+      opSaving={opSaving}
+      outcome={outcome}
+      deleteState={deleteState}
+      onArmDelete={onArmDelete}
+      onCancelDelete={onCancelDelete}
+      onDelete={onDelete}
+    />
+  );
+}

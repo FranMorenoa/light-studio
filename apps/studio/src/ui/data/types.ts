@@ -37,9 +37,11 @@ export interface ApiFailure {
   readonly precondition?: Readonly<{ reason: string; path?: string }>;
   /**
    * delete 失败信封顶层的附加机器字段（studio-http.md §3 的 delete 行，S1 落地）：
-   * 作品仍被页面引用时 `paths` 列出引用它的页面文件（相对项目根）。
+   * 作品仍被页面引用时 `paths` 列出引用它的页面文件（相对项目根）；
+   * 合集仍有下级时 `children` 列出下级合集 id（S4，界面翻译成名称回显）。
    */
   readonly paths?: readonly string[];
+  readonly children?: readonly string[];
 }
 
 export type ApiResult<T> = ApiSuccess<T> | ApiFailure;
@@ -158,6 +160,19 @@ export interface AssetDetailPayload {
   readonly usage: AssetUsageView;
 }
 
+/**
+ * 合集列表行（studio-http.md §3 的 `CollectionSummary` 镜像，Wave 4 S4 起接入）。
+ * `workIds` 是合集内的作品引用（点节点显示成员用）；`memberCount` 恒等于其长度。
+ */
+export interface CollectionSummaryView {
+  readonly id: string;
+  readonly parentId: string | null;
+  readonly name: string;
+  readonly order: number;
+  readonly memberCount: number;
+  readonly workIds: readonly string[];
+}
+
 /** GET /api/state。 */
 /** 读不懂的内容文件（S3）：坏文件被跳过，项目仍能打开去修。 */
 export interface ContentProblem {
@@ -175,6 +190,7 @@ export interface StatePayload {
   readonly works?: readonly WorkSummaryView[];
   readonly pages?: readonly PageSummaryView[];
   readonly assets?: readonly AssetSummaryView[];
+  readonly collections?: readonly CollectionSummaryView[];
   readonly problems?: readonly ContentProblem[];
 }
 
@@ -220,6 +236,11 @@ export type CreateWorkRequest =
 
 /** POST /api/content/work 与 POST /api/content/work/:id/delete 的成功载荷。 */
 export interface WorkIdPayload {
+  readonly id: string;
+}
+
+/** POST /api/content/collection 与 POST /api/content/collection/:id/delete 的成功载荷。 */
+export interface CollectionIdPayload {
   readonly id: string;
 }
 

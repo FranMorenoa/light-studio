@@ -70,6 +70,38 @@ const MOCK_ASSETS = [
   },
 ] as const;
 
+/** 合集树假样（Wave 4 S4）：根级「山野合集」+ 其下「河岸子集」，成员引用 mock 作品。 */
+const COLLECTION_MTN = mockId('1C');
+const COLLECTION_RIVER = mockId('2C');
+
+/** mock 里一条合集（`content/collections.json` 的一条，S4 起可变）。 */
+interface MockCollection {
+  readonly id: string;
+  readonly parentId: string | null;
+  readonly name: string;
+  readonly order: number;
+  readonly workIds: readonly string[];
+}
+
+function initialCollections(): MockCollection[] {
+  return [
+    {
+      id: COLLECTION_MTN,
+      parentId: null,
+      name: '山野合集',
+      order: 0,
+      workIds: [WORK_COVER, WORK_ALLEY],
+    },
+    {
+      id: COLLECTION_RIVER,
+      parentId: COLLECTION_MTN,
+      name: '河岸子集',
+      order: 0,
+      workIds: [],
+    },
+  ];
+}
+
 /** mock 里一件作品的内容（`GET /api/content/work/:id` 的 frontmatter + 正文）。 */
 interface MockWorkContent {
   readonly frontmatter: Record<string, unknown>;
@@ -156,10 +188,22 @@ export function createMockClient(): StudioClient {
   let project = initialProject();
   let revision = 0;
   let previewBuilt = false;
+  let collectionCounter = 0;
   const workContents = initialWorkContents();
+  const collections = initialCollections();
 
   const workSummaries = (): NonNullable<StatePayload['works']> =>
     [...workContents.values()].map(workSummaryOf);
+
+  const collectionSummaries = (): NonNullable<StatePayload['collections']> =>
+    collections.map((collection) => ({
+      id: collection.id,
+      parentId: collection.parentId,
+      name: collection.name,
+      order: collection.order,
+      memberCount: collection.workIds.length,
+      workIds: [...collection.workIds],
+    }));
 
   const usageOf = (assetId: string): AssetDetailPayload['usage'] => {
     // 与真实服务同一口径（studio-http.md §3 的 usage 行）：works 反向查。
@@ -188,11 +232,12 @@ export function createMockClient(): StudioClient {
       counts: {
         pages: 3,
         works: workContents.size,
-        collections: 1,
+        collections: collections.length,
         assets: MOCK_ASSETS.length,
       },
       works: workSummaries(),
       assets: [...MOCK_ASSETS],
+      collections: collectionSummaries(),
       pages: [
         {
           id: PAGE_HOME,
@@ -248,7 +293,12 @@ export function createMockClient(): StudioClient {
         value: {
           root,
           project: structuredClone(project),
-          counts: { pages: 3, works: workContents.size, collections: 1, assets: 3 },
+          counts: {
+            pages: 3,
+            works: workContents.size,
+            collections: collections.length,
+            assets: 3,
+          },
         },
       }),
     state: () => Promise.resolve(snapshot()),
@@ -360,13 +410,99 @@ export function createMockClient(): StudioClient {
           precondition: { reason: 'invalid-state', path: `content/works/${id}.md` },
         });
       }
-      // 与真实服务同一口径：body 键写正文、其余键按顶层字段替换（studio-http.md §3）。
+      // 与真实服务同一口径：body 键写正文、其余键顶层替换（studio-http.md §3）。
       const requestedBody: unknown = patch['body'];
       const { body: _dropped, ...fields } = patch;
       workContents.set(id, {
         frontmatter: { ...content.frontmatter, ...fields },
         body: typeof requestedBody === 'string' ? requestedBody : content.body,
       });
+      revision += 1;
+      return Promise.resolve({
+        ok: true as const,
+        value: { savedAt: new Date().toISOString(), revision },
+      });
+    },
+    createCollection: (input) => {
+      // 与真实服务同一口径（studio-http.md §3）：parentId 给了但不存在 → precondition。
+      if (input.parentId !== null && input.parentId !== undefined) {
+        const parent = collections.find((collection) => collection.id === input.parentId);
+        if (parent === undefined) {
+          return Promise.resolve({
+            ok: false as const,
+            errorKind: 'precondition' as const,
+            precondition: { reason: 'not-found', path: 'content/collections.json' },
+          });
+        }
+      }
+      // order 取同级最大值 +1（空同级为 0），与 createCollectionInsideLock 相同。
+      const siblings = collections.filter(
+        (collection) => collection.parentId === (input.parentId ?? null),
+      );
+      const order = siblings.length === 0 ? 0 : Math.max(...siblings.map((s) => s.order)) + 1;
+      collectionCounter += 1;
+      const id = mockId(`${String(collectionCounter).padStart(2, '0')}C`);
+      collections.push({
+        id,
+        parentId: input.parentId ?? null,
+        name: input.name,
+        order,
+        workIds: [],
+      });
+      revision += 1;
+      return Promise.resolve({ ok: true as const, value: { id } });
+    },
+    deleteCollection: (id) => {
+      const target = collections.find((collection) => collection.id === id);
+      if (target === undefined) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'not-found', path: 'content/collections.json' },
+        });
+      }
+      const children = collections
+        .filter((collection) => collection.parentId === id)
+        .map((collection) => collection.id);
+      if (children.length > 0) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'has-children', path: 'content/collections.json' },
+          children,
+        });
+      }
+      const index = collections.indexOf(target);
+      if (index >= 0) {
+        collections.splice(index, 1);
+      }
+      revision += 1;
+      return Promise.resolve({ ok: true as const, value: { id } });
+    },
+    saveCollection: (id, patch) => {
+      const target = collections.find((collection) => collection.id === id);
+      if (target === undefined) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'invalid-state', path: 'content/collections.json' },
+        });
+      }
+      const index = collections.indexOf(target);
+      const merged: MockCollection = {
+        ...target,
+        name: typeof patch['name'] === 'string' ? patch['name'] : target.name,
+        parentId:
+          'parentId' in patch &&
+          (typeof patch['parentId'] === 'string' || patch['parentId'] === null)
+            ? patch['parentId']
+            : target.parentId,
+        order: typeof patch['order'] === 'number' ? patch['order'] : target.order,
+        workIds: Array.isArray(patch['workIds'])
+          ? (patch['workIds'] as readonly string[])
+          : target.workIds,
+      };
+      collections[index] = merged;
       revision += 1;
       return Promise.resolve({
         ok: true as const,

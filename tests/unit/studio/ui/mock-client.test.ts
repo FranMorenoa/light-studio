@@ -16,10 +16,11 @@ describe('createMockClient', () => {
     }
     expect(result.value.lock).toBeNull();
     expect(result.value.project.site.locales).toEqual(['zh-CN', 'en']);
-    expect(result.value.counts).toEqual({ pages: 3, works: 2, collections: 1, assets: 3 });
+    expect(result.value.counts).toEqual({ pages: 3, works: 2, collections: 2, assets: 3 });
     expect(result.value.works).toHaveLength(2);
     expect(result.value.pages).toHaveLength(3);
     expect(result.value.assets).toHaveLength(3);
+    expect(result.value.collections).toHaveLength(2);
   });
 
   it('assetDetail() 给详情与 usage；未知素材给 precondition / not-found', async () => {
@@ -173,6 +174,74 @@ describe('createMockClient', () => {
     const state = await client.state();
     if (state.ok) {
       expect(state.value.project.site.basePath).toBe('/photo');
+    }
+  });
+
+  it('合集三方法（Wave 4 S4）：建（order 同级 +1）/ 换父改名 / 拒删有子合集，state 投影带 workIds', async () => {
+    const client = createMockClient();
+    const state = await client.state();
+    expect(state.ok).toBe(true);
+    if (!state.ok) {
+      return;
+    }
+    const root = (state.value.collections ?? []).find((collection) => collection.parentId === null);
+    expect(root).toBeDefined();
+    if (root === undefined) {
+      return;
+    }
+    // state 投影：workIds 原样带出，memberCount 恒等长度（S4 契约的镜像）。
+    expect(root.workIds.length).toBe(root.memberCount);
+
+    // 建：挂在根合集下，order 取同级最大 +1（根合集下原本 order 0 的河岸子集）。
+    const created = await client.createCollection({ name: '新子集', parentId: root.id });
+    expect(created.ok).toBe(true);
+    if (!created.ok) {
+      return;
+    }
+    const afterCreate = await client.state();
+    if (afterCreate.ok) {
+      const createdRow = (afterCreate.value.collections ?? []).find(
+        (collection) => collection.id === created.value.id,
+      );
+      expect(createdRow).toMatchObject({
+        name: '新子集',
+        parentId: root.id,
+        order: 1,
+        workIds: [],
+      });
+      expect(afterCreate.value.counts.collections).toBe(3);
+    }
+    await expect(
+      client.createCollection({ name: '孤儿', parentId: '01JCQK5M7N9P2R4T6V8W0XZZZ' }),
+    ).resolves.toEqual({
+      ok: false,
+      errorKind: 'precondition',
+      precondition: { reason: 'not-found', path: 'content/collections.json' },
+    });
+
+    // 改名 + 换父（saveCollection 的补丁顶层替换）。
+    expect((await client.saveCollection(created.value.id, { name: '改名子集' })).ok).toBe(true);
+    expect((await client.saveCollection(created.value.id, { parentId: null })).ok).toBe(true);
+    const afterSave = await client.state();
+    if (afterSave.ok) {
+      const row = (afterSave.value.collections ?? []).find(
+        (collection) => collection.id === created.value.id,
+      );
+      expect(row).toMatchObject({ name: '改名子集', parentId: null });
+    }
+
+    // 拒删有子合集：precondition has-children + 信封顶层 children（子合集 id 列表）。
+    await expect(client.deleteCollection(root.id)).resolves.toMatchObject({
+      ok: false,
+      errorKind: 'precondition',
+      precondition: { reason: 'has-children', path: 'content/collections.json' },
+    });
+    // 删叶子：只删该条。
+    const deleted = await client.deleteCollection(created.value.id);
+    expect(deleted.ok).toBe(true);
+    const afterDelete = await client.state();
+    if (afterDelete.ok) {
+      expect(afterDelete.value.counts.collections).toBe(2);
     }
   });
 

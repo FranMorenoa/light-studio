@@ -18,6 +18,7 @@ import type {
   AssetDetailPayload,
   BuildPayload,
   CheckPayload,
+  CollectionIdPayload,
   CreateWorkRequest,
   HealthPayload,
   ImportApplyPayload,
@@ -59,6 +60,27 @@ export interface StudioClient {
   deleteWork(id: string): Promise<ApiResult<WorkIdPayload>>;
   /** 保存一件作品的补丁（`POST /api/save` 的 `kind: 'work'`；补丁可含 `body` 写正文）。 */
   saveWork(id: string, patch: Readonly<Record<string, unknown>>): Promise<ApiResult<SavePayload>>;
+  /**
+   * 建合集（`POST /api/content/collection`，studio-http.md §3）：服务端生成 ULID，
+   * order 取同级最大值 +1；parentId 不存在给 precondition。Wave 4 S4 的建合集入口。
+   */
+  createCollection(input: {
+    readonly name: string;
+    readonly parentId?: string | null;
+  }): Promise<ApiResult<CollectionIdPayload>>;
+  /**
+   * 删除合集（`POST /api/content/collection/:id/delete`，studio-http.md §3）：只删
+   * 该条，作品与页面引用不动；仍有下级合集给 precondition 并在信封顶层回 `children`。
+   */
+  deleteCollection(id: string): Promise<ApiResult<CollectionIdPayload>>;
+  /**
+   * 保存一条合集的补丁（`POST /api/save` 的 `kind: 'collection'`）：改名 `{ name }`、
+   * 换父 `{ parentId }`、调序 `{ order }`。「移到自己的子孙下」由界面拦截（S4）。
+   */
+  saveCollection(
+    id: string,
+    patch: Readonly<Record<string, unknown>>,
+  ): Promise<ApiResult<SavePayload>>;
   runCheck(level: 'save' | 'publish'): Promise<ApiResult<CheckPayload>>;
   buildPreview(input?: { allowPartial?: boolean }): Promise<ApiResult<BuildPayload>>;
   /** 探测某语言的预览是否可展示（只读路由，`/api/preview/:locale/`）。 */
@@ -155,6 +177,17 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
         confirm: true,
       }),
     saveWork: (id, patch) => post<SavePayload>('/api/save', { kind: 'work', id, patch }),
+    createCollection: (input) =>
+      post<CollectionIdPayload>('/api/content/collection', {
+        name: input.name,
+        parentId: input.parentId ?? null,
+      }),
+    deleteCollection: (id) =>
+      post<CollectionIdPayload>(`/api/content/collection/${encodeURIComponent(id)}/delete`, {
+        confirm: true,
+      }),
+    saveCollection: (id, patch) =>
+      post<SavePayload>('/api/save', { kind: 'collection', id, patch }),
     runCheck: (level) => post<CheckPayload>('/api/check', { level }),
     buildPreview: (input) => post<BuildPayload>('/api/build', input ?? {}),
     importScan: (input) => post<ImportScanPayload>('/api/import/scan', input),

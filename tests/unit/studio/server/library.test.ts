@@ -15,6 +15,8 @@ const ASSET_WILDERNESS = '01JD8Q2W3X4Y5Z6A7B8C9DA009';
 const WORK_RIDGE_SERIES = '01JD8Q2W3X4Y5Z6A7B8C9DW001';
 const WORK_SINGLE_FRAME = '01JD8Q2W3X4Y5Z6A7B8C9DW005';
 const WORK_WILDERNESS = '01JD8Q2W3X4Y5Z6A7B8C9DW002';
+const WORK_RIVERSIDE = '01JD8Q2W3X4Y5Z6A7B8C9DW003';
+const WORK_NIGHT_WINDOW = '01JD8Q2W3X4Y5Z6A7B8C9DW004';
 const COLLECTION_ROOT = '01JD8Q2W3X4Y5Z6A7B8C9DC001';
 const COLLECTION_CHILD = '01JD8Q2W3X4Y5Z6A7B8C9DC002';
 /** 合法 ULID 形状、夹具里没有的 id。 */
@@ -83,24 +85,32 @@ describe('GET /api/state 的 assets / collections 投影', () => {
     });
   });
 
-  it('collections 字段照抄 CollectionSummary（id, parentId, name, order, memberCount），memberCount 是 workIds 长度', async () => {
+  it('collections 字段照抄 CollectionSummary（id, parentId, name, order, memberCount, workIds），memberCount 是 workIds 长度（S4 起带 workIds）', async () => {
     const response = await api(server, 'GET', '/api/state');
     const envelope = response.json() as Envelope;
     const collections = envelope.value?.collections;
     expect(collections).toHaveLength(2);
     for (const collection of collections ?? []) {
       expect(Object.keys(collection).sort()).toEqual(
-        ['id', 'memberCount', 'name', 'order', 'parentId'].sort(),
+        ['id', 'memberCount', 'name', 'order', 'parentId', 'workIds'].sort(),
       );
     }
-    expect(collections).toMatchObject([
-      { id: COLLECTION_ROOT, parentId: null, name: '山野合集', order: 0, memberCount: 3 },
+    expect(collections).toEqual([
+      {
+        id: COLLECTION_ROOT,
+        parentId: null,
+        name: '山野合集',
+        order: 0,
+        memberCount: 3,
+        workIds: [WORK_RIDGE_SERIES, WORK_WILDERNESS, WORK_SINGLE_FRAME],
+      },
       {
         id: COLLECTION_CHILD,
         parentId: COLLECTION_ROOT,
         name: '河岸子集',
         order: 0,
         memberCount: 2,
+        workIds: [WORK_RIVERSIDE, WORK_NIGHT_WINDOW],
       },
     ]);
   });

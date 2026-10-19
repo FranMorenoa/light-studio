@@ -665,6 +665,8 @@ export interface CollectionSummary {
   readonly name: string;
   readonly order: number;
   readonly memberCount: number;
+  /** 合集内的作品引用原样带出（S4 合集树点节点显示成员；只读投影，改它走 save）。 */
+  readonly workIds: readonly string[];
 }
 
 export interface StateSummaries {
@@ -749,6 +751,7 @@ function summariesPayload(layers: {
         name: collection.name,
         order: collection.order,
         memberCount: collection.workIds.length,
+        workIds: [...collection.workIds],
       };
     }),
   };

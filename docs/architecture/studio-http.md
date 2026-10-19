@@ -24,7 +24,7 @@
 | --- | --- | --- | --- |
 | `GET` | `/api/health` | — | `{ version, appVersion, startedAt }` |
 | `POST` | `/api/open` | `{ root: string }` | `{ root, project, counts: { pages, works, collections, assets } }` |
-| `GET` | `/api/state` | — | `{ root, project, lock: LockSnapshot \| null, counts, works?: WorkSummary[], pages?: PageSummary[], assets?: AssetSummary[], collections?: CollectionSummary[], problems?: StateProblem[] }`（`StateProblem = { path, expected }`：坏内容文件被跳过时的提示，见 ADR-0023；`path` 相对项目根）（只读投影：`WorkSummary = { id, kind, title, badge }`，`badge` 第一波恒 `idle`；`PageSummary = { id, kind, title, order, inNavigation, withdrawn }`；`AssetSummary = { id, path, mime, width, height, sha256, title }`；`CollectionSummary = { id, parentId, name, order, memberCount }`） |
+| `GET` | `/api/state` | — | `{ root, project, lock: LockSnapshot \| null, counts, works?: WorkSummary[], pages?: PageSummary[], assets?: AssetSummary[], collections?: CollectionSummary[], problems?: StateProblem[] }`（`StateProblem = { path, expected }`：坏内容文件被跳过时的提示，见 ADR-0023；`path` 相对项目根）（只读投影：`WorkSummary = { id, kind, title, badge }`，`badge` 第一波恒 `idle`；`PageSummary = { id, kind, title, order, inNavigation, withdrawn }`；`AssetSummary = { id, path, mime, width, height, sha256, title }`；`CollectionSummary = { id, parentId, name, order, memberCount, workIds }`，`workIds` 是合集内的作品引用（S4 合集树页点节点显示成员用，与 `collections.json` 同源只读投影）） |
 | `POST` | `/api/save` | `{ kind: 'page' \| 'work' \| 'collection' \| 'project', id: string, patch: object }` | `{ savedAt, revision }` |
 | `POST` | `/api/check` | `{ level: 'save' \| 'publish' }` | `{ report, conclusions }`（形状同 CLI 信封的 `value`） |
 | `POST` | `/api/build` | `{ allowPartial?: boolean }` | `202 { taskId }`（进度走 SSE） |

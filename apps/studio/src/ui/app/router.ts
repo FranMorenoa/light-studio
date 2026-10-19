@@ -1,5 +1,5 @@
 /**
- * 手写 hash 路由（阶段 2，六个入口 + Wave 2 的作品详情）。
+ * 手写 hash 路由（阶段 2；八个入口：Wave 4 S4 起加合集）。
  *
  * 为什么不引 react-router：依赖白名单（toolchain.md §4.2）没有它，平铺入口
  * 也用不上嵌套路由与 loader；hash 路由零依赖，Vite dev、静态 dist 与 Electron 壳
@@ -7,12 +7,14 @@
  * （第二段任意非空内容都当作 id，是否真是 ULID 由编辑页按接口结果处理）；
  * 空 hash、未知段或更深的路径一律回 `project`（项目概览是默认入口）。
  */
-export type RouteId = 'project' | 'works' | 'import' | 'library' | 'pages' | 'settings' | 'preview';
+export type RouteId =
+  'project' | 'works' | 'collections' | 'import' | 'library' | 'pages' | 'settings' | 'preview';
 
 /** 导航顺序（左侧导航栏按此渲染，active 高亮用同一份）。 */
 export const ROUTE_ORDER: readonly RouteId[] = [
   'project',
   'works',
+  'collections',
   'import',
   'library',
   'pages',
