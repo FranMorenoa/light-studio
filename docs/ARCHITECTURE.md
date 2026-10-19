@@ -1050,11 +1050,12 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **门禁**：`.tsx` 测试纳入 vitest 与两份 tsconfig（D-114）；`apps/studio` 增 `@psb/media` 依赖（D-115）；`pnpm check` 84 文件 / 950 通过 + 1 跳过，`pnpm docs:check` 8 条规则全绿；两棵工作树与分支删除。
 - **教训**：① 提示词里的「示例形状」会被当成契约复刻——以后提示词只引用路由表与字段表，不写示例载荷；② 两棵树同时改 `StudioApp` 这类共享壳文件必然冲突，共享面归属要在脚手架提交里先写死，树只接 props；③ `pnpm --filter` 会把 cwd 换成包目录，任何「相对路径参数」都要用 `INIT_CWD` 解析并在启动前校验目标——错位置留下的会话文件比启动失败更难查。
 
-### Round 26（2026-10-18/19，阶段 2 Wave 3 夜间推进：S5 `assetFiles` 接线）
+### Round 26（2026-10-18/19，阶段 2 Wave 3 夜间推进：六片串行）
 
-- **任务**：按 `docs/dev/overnight-brief.md` 夜间串行推进 Wave 3。S1 e2e 冒烟、S2 预览收口、S3 坏文件容错、S4 界面双语文案四片各自交付并记 `ADR-0023`（D-120～D-122）/ `ADR-0024`（D-123～D-125）；S5 接上阶段 1 转来的 `assetFiles` 欠账（D-094），设计落 `ADR-0025`（D-126～D-128）。
+- **任务**：按 `docs/dev/overnight-brief.md` 用一个智能体夜间串行推进 Wave 3。S1 e2e 冒烟、S2 预览收口、S3 坏文件容错、S4 界面双语文案四片各自交付并记 `ADR-0023`（D-120～D-122）/ `ADR-0024`（D-123～D-125）；S5 接上阶段 1 转来的 `assetFiles` 欠账（D-094），设计落 `ADR-0025`（D-126～D-128）；S6 只读 Git 时间线进概览页。分支 `feat/w3-overnight` 共 7 笔提交。
 - **S5 的三处实质修正**：① `core-schema` 的 `AssetArtifactSchema.files` 升序校验由严格 `<` 改非严格 `<=`——`build-output.md` §7 要求每档固定 webp+avif 双格式，同 `w` 双文件是契约常态，严格升序会把契约自己要求的形状判非法（实测任何导入素材的构建都 `internal`）；② `skill-cli` 的 `copyAssets` 源回查键带 format——原来只按宽度，同宽 webp/avif 在 Map 里后写覆盖先写，dist 的 avif 产物装进 webp 字节（独立评审发现，stash 对照实证：撤修复即红）；③ 端到端断言按 D-099 产物路径口径修正，并把「产物可取」升级为响应体 sha256 与清单 `files[].sha256` 比对（预览路由 content-type 按扩展名取值，测不出字节错拷）。
-- **门禁**：`pnpm exec vitest run tests/unit/studio/server` 9 文件 68 用例全绿；`pnpm test` 88 文件 966 通过 + 1 跳过；`pnpm typecheck` 与触达文件 eslint / prettier 均绿；完整 `pnpm check` 与 e2e 留汇流验收。全部改动在分支 `feat/w3-overnight`，未并入 `main`。
+- **门禁**：`pnpm exec vitest run tests/unit/studio/server` 9 文件 68 用例全绿；`pnpm test` 88 文件 966 通过 + 1 跳过；`pnpm typecheck` 与触达文件 eslint / prettier 均绿；完整 `pnpm check` 与 e2e 留汇流验收。
+- **汇流验收（主会话，2026-10-19 晨）**：分支终态 `pnpm check` 89 文件 975 通过 + 1 跳过、`pnpm test:e2e` 1 passed、`pnpm docs:check` 8 条规则全绿；`--no-ff` 并入 `main`（`eefd333`），另补 `98df4a8` 把 D-120～D-127 落进决策表、D-094 标为已落地。合并后 `main` 复跑 `pnpm check`（89 文件 975 + 1 跳过）、`pnpm docs:check`、`pnpm test:e2e`（1 passed，6.4s）全绿。复核期间有一次未复现的 `pnpm check` 失败（07:52），此后连续 5 次全量运行全绿，按偶发记录在 `ADR-0025` §4，不当作已解决。
 - **教训**：① 冻结契约的排序约束要对照正文读——「按 `w` 升序」在「每档双格式」的语境下只能是非严格读法，实现先写、测试后锁，就把误读固化成了两层；② 端到端断言只查「能取到」不查「字节对」时，搬运类 bug（错拷、串档）全部漏网，凡有内容指纹可比对的地方就直接比指纹；③ 「导入即发布」（自动给导入作品分配地址）是产品语义变化，本轮按待拍板处理、未替产品决定。
 
 ## 14. 建仓前准备清单（G-01～G-12）

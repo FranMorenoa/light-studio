@@ -2,7 +2,7 @@
 title: 阶段 2 第一波：Studio 壳、预览与 ui-kit 的并行方案
 summary: 第一波切成「ui-kit 外观层 / Studio 本地服务 / Studio 界面壳」三棵树并行，外加一个必须先落地的共享脚手架提交与一个汇流后的预览串行片；给出写范围、依赖、合并顺序、门禁与不可并行的理由
 status: living
-updated: 2026-10-18
+updated: 2026-10-19
 sources:
   - AGENTS.md
   - docs/ROADMAP.md
@@ -93,3 +93,14 @@ sources:
 **合并顺序与规则**：A 先合（`--no-ff`），B 树在 A 合入后 `git merge main` 再收工；两棵树都改到的共享文件（`routes.ts` / `client.ts` / `router.ts` / `StudioApp.tsx` / `messages.ts`）冲突按「两边都要」解，合完由主会话跑 `pnpm check` 与 `docs:check`。两棵树都不改 `docs/**`（除自己的手记 `docs/records/2026-10-18-w2-<A|B>-工作树手记.md`）、不 merge、不 push。
 
 **e2e（D-112）不塞进两棵树**：由主会话在 A/B 合完后单独做一片（Playwright `webServer` 两进程 + 令牌注入 + `representative` 项目副本），先落「打开 → 作品列表可见 → 预览 iframe 有 HTML」一条冒烟。
+
+## 9. Wave 4：素材与组照 / 合集与页面（2026-10-19 定）
+
+Wave 3 的六片已汇入 `main`（Round 26：89 文件 975 通过 + 1 跳过，e2e 1 passed）。下一波仍按 §5 按 feature 切 **2 棵树**，共享契约先落 `studio-http.md` §3：
+
+- 新增 `GET /api/content/asset/:id`（含 `usage` 反查）、`POST /api/content/work`（建单图/组照）、`POST /api/content/work/:id/delete`、`GET /api/content/page/:id`、`POST /api/content/collection`、`POST /api/content/collection/:id/delete`；`/api/state` 增 `assets` 与 `collections` 只读投影。
+- 树 A `features/library`（`feat/w4-a-library`）：素材库页、照片详情与使用位置、单图身份建/撤、组照建/成员/封面/移出/解散。
+- 树 B `features/collections`（`feat/w4-b-collections`）：合集树建/改名/换父/删（有子合集先拦）、从合集取作品、页面编辑（标题/简介/导航/撤下）。
+- 合并顺序 A → B，共享面（`routes.ts` / `client.ts` / `router.ts` / `StudioApp.tsx` / `messages.ts`）冲突按「两边都要」解；两棵树都不改 `packages/**`、不改冻结契约、不 merge。
+- **不在本波**：发布面板与 `dist` 产物视图、页面模块编排（`Page.modules[]`）、模板换版、e2e 扩到 10 条、`perf` 的 B-01/B-02 复测——统一排 Wave 5。
+- 任务书全文（含每棵树的读序、写范围、验收与提交切片）：[`wave4-prompts.md`](wave4-prompts.md)。

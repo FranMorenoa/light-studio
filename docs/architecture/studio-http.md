@@ -24,7 +24,7 @@
 | --- | --- | --- | --- |
 | `GET` | `/api/health` | — | `{ version, appVersion, startedAt }` |
 | `POST` | `/api/open` | `{ root: string }` | `{ root, project, counts: { pages, works, collections, assets } }` |
-| `GET` | `/api/state` | — | `{ root, project, lock: LockSnapshot \| null, counts, works?: WorkSummary[], pages?: PageSummary[], problems?: StateProblem[] }`（`StateProblem = { path, expected }`：坏内容文件被跳过时的提示，见 ADR-0023；`path` 相对项目根）（列表是只读投影：`WorkSummary = { id, kind, title, badge }`，`badge` 第一波恒 `idle`；`PageSummary = { id, kind, title, order, inNavigation, withdrawn }`） |
+| `GET` | `/api/state` | — | `{ root, project, lock: LockSnapshot \| null, counts, works?: WorkSummary[], pages?: PageSummary[], assets?: AssetSummary[], collections?: CollectionSummary[], problems?: StateProblem[] }`（`StateProblem = { path, expected }`：坏内容文件被跳过时的提示，见 ADR-0023；`path` 相对项目根）（只读投影：`WorkSummary = { id, kind, title, badge }`，`badge` 第一波恒 `idle`；`PageSummary = { id, kind, title, order, inNavigation, withdrawn }`；`AssetSummary = { id, path, mime, width, height, sha256, title }`；`CollectionSummary = { id, parentId, name, order, memberCount }`） |
 | `POST` | `/api/save` | `{ kind: 'page' \| 'work' \| 'collection' \| 'project', id: string, patch: object }` | `{ savedAt, revision }` |
 | `POST` | `/api/check` | `{ level: 'save' \| 'publish' }` | `{ report, conclusions }`（形状同 CLI 信封的 `value`） |
 | `POST` | `/api/build` | `{ allowPartial?: boolean }` | `202 { taskId }`（进度走 SSE） |
@@ -34,6 +34,12 @@
 | `POST` | `/api/import/apply` | `{ directory, files: string[], createWorks: boolean }` | `{ imported: ImportedAsset[], skipped: { path, reason }[] }`（`ImportedAsset = { assetId, sha256, originalPath, workId }`，`workId` 在 `createWorks=false` 时为 `null`；复制原件、写 `content/assets.json`、可选建单图作品） |
 | `GET` | `/api/content/work/:id` | — | `{ id, frontmatter, body }`（`frontmatter` 是 `Work` 去掉正文的字段，`body` 是 `.md` 的正文；找不到给 `precondition` / `not-found`） |
 | `GET` | `/api/timeline` | —（query 一律忽略） | `{ commits: { id, summary, author, date }[] }`（git-service 的只读 `gitLog`，固定最近 30 条、空仓为 `[]`；**不写 Git、不做回滚**；git 不可用给 `env`） |
+| `GET` | `/api/content/asset/:id` | — | `{ id, path, mime, width, height, sha256, usage }`（`usage = { singleWorkId: string \| null, seriesWorkIds: string[] }`，由 `works` 反向查：单图看 `assetId`、组照看 `members` 含该 id；素材不在 `assets.json` 给 `not-found`） |
+| `POST` | `/api/content/work` | `{ kind: 'single', assetId }` 或 `{ kind: 'series', members: string[], coverAssetId?: string \| null }` | `{ id }`（服务端生成 ULID 与 `createdAt`，`title` 取素材文件名或「未命名组照」、`text` 空、`customFields: []`；`series` 的 `coverAssetId` 必须属于 `members`；写 `content/works/<id>.md` 走 `.lock`，**不自动提交 Git**；被引用不存在的 asset 给 `precondition`） |
+| `POST` | `/api/content/work/:id/delete` | `{ confirm: true }` | `{ id }`（只删 `content/works/<id>.md`；素材、其它组照与页面引用一律不动；仍被页面引用给 `precondition` 并回 `paths`） |
+| `GET` | `/api/content/page/:id` | — | `{ id, frontmatter, body }`（形状同 `work` 那条；找不到给 `precondition` / `not-found`） |
+| `POST` | `/api/content/collection` | `{ name, parentId?: string \| null }` | `{ id }`（服务端生成 ULID、`order` 取同级最大值 +1、`workIds: []`；`parentId` 不存在给 `precondition`） |
+| `POST` | `/api/content/collection/:id/delete` | `{ confirm: true }` | `{ id }`（有子合集给 `precondition` 并回 `children`；只删该条，`workIds` 里的作品不动） |
 
 `POST /api/save` 的 `patch` 对 `kind='work'` 额外允许一个 `body: string` 键：`body` 写正文，其余键按顶层字段替换——正文不是 frontmatter 字段，不能混进 `Write` 之外的缓存。
 

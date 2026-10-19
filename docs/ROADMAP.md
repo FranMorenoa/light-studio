@@ -162,6 +162,8 @@ sources:
 
 **Wave 2 切法（2026-10-18 定）**：按 feature 目录切两棵树——`features/import/**`（素材导入队列 + `assetFiles` 接线 D-094）与 `features/work-editor/**`（作品编辑与保存）；共享面（路由表、`AppShell`、i18n 文案表、e2e 编排、服务端内容路由）由主会话在开树前串行改。同一时刻最多 2 棵树，理由见 `studio-wave-plan.md` §5。
 
+**Wave 3 / Wave 4 状态（2026-10-19）**：Wave 3 的六片（e2e 冒烟、预览收口、坏文件容错、i18n 双语、派生图接线、只读时间线）已汇入 `main`（Round 26，`eefd333`；89 文件 975 通过 + 1 跳过，e2e 1 passed，`ADR-0023`～`ADR-0025`）。Wave 4 仍切两棵树——`features/library`（素材库与组照：单图身份、建组、成员/封面、移出/解散）与 `features/collections`（合集树与页面编辑：建/改名/换父/删、页面标题/简介/导航/撤下）；契约已落 `studio-http.md` §3，任务书见 [`wave4-prompts.md`](dev/wave4-prompts.md)，合并顺序 A → B。发布面板、页面模块编排、模板换版与 e2e 扩到 10 条排 Wave 5。
+
 ## 5. 什么算「可以开始写代码」
 
 | 要动的部分 | 需要先有 | 现在具备吗 |
