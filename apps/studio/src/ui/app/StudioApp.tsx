@@ -369,6 +369,7 @@ function MainArea(props: {
             assets={data.assets ?? []}
             works={data.works ?? []}
             onOpenWork={props.onOpenWork}
+            onImported={props.onImported}
           />
         </>
       );

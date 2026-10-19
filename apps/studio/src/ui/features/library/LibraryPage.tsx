@@ -47,6 +47,11 @@ export interface LibraryPageProps {
   readonly works: readonly WorkSummaryView[];
   /** 建组照成功后跳到组照编辑（外层实现成设置 hash；测试可注入假函数）。 */
   readonly onOpenWork?: (workId: string) => void;
+  /**
+   * 建组照成功后通知外层重拉 `/api/state`（Wave 5 S6 修）：不刷新的话，路由按
+   * 旧的作品列表找不到新 series，会把组照 id 渲染成单图编辑页（e2e 实测踩中）。
+   */
+  readonly onImported?: () => void;
 }
 
 export function LibraryPage(props: LibraryPageProps): ReactElement {
@@ -130,6 +135,7 @@ export function LibraryPage(props: LibraryPageProps): ReactElement {
         if (result.ok) {
           setSelectedIds([]);
           setCoverAssetId(null);
+          props.onImported?.();
           props.onOpenWork?.(result.value.id);
         } else {
           setCreateError(result.errorKind);
