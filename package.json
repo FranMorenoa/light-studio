@@ -24,6 +24,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "studio": "pnpm --filter @psb/studio serve",
+    "desktop": "pnpm --filter @psb/desktop start",
     "perf:measure": "node scripts/measure-performance.mjs",
     "fixtures:verify": "node scripts/check-fixtures.mjs",
     "test:fixtures": "node scripts/check-fixtures.mjs",

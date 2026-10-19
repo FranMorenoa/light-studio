@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // 只有这个 app 需要编译（探针结论：Electron 44 内嵌 Node 24.22 能直接跑 .ts，
+    // 但跨文件导入过不了根 tsc 的 NodeNext 校验，见 ADR-0028 执行记录）；
+    // 产物只给 Electron 用，不进根 pnpm check。
+    "noEmit": false,
+    "outDir": "dist",
+    "rootDir": "src",
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts"]
+}
