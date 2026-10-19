@@ -179,6 +179,14 @@
 | D-126 | **派生图在导入时生成、落 `assets/public/<sha256>/`，不写进 `assets.json`**：`apply` 复制原件后当场渲染派生图，构建侧 `loadAssetFiles` 读盘装配 `assets[].files`（D-094 的读盘口径落地），`AssetSchema` 零改动 | **已定 2026-10-19（ADR-0025）** | 目录可重建（`project-layout.md` §5），派生失败不脏输入侧；旁路元数据只会多一处会过期的真相 | 低 |
 | D-127 | **派生失败按 `env/io-error` 上报，HTTP 层回 200 + `errorKind: env`；已落地原件保留**：`renderVariants` 抛错整批失败，`assets.json` 只在全部成功后整份重写；半成派生文件留在可重建的 `assets/public/` | **已定 2026-10-19（ADR-0025）** | 业务失败统一 200（`studio-http.md` §3）；内容寻址原件重名幂等，不回滚也不脏 | 中 |
 | D-128 | **S5 接线依赖 D-099 的同一路径口径**：清单 `files[].path` 仍是产物路径 `assets/<sha12>-<w>.<format>`、与 HTML 引用同源；项目内路径只在 `loadAssetFiles` ↔ `copyAssets` 之间出现，`copyAssets` 按 assetId+宽度+格式回查源 | **已定 2026-10-19（ADR-0025）** | 两个目录的映射只在 `artifactPathOf` 一处发生；曾按「清单暴露项目内路径」出断言，与冻结契约冲突后修断言、不改产品口径 | 低 |
+| D-129 | **素材库只读**：列表走 `/api/state` 的 `assets` 投影，详情与 usage 走 `GET /api/content/asset/:id`；不改 `assets.json`、不建作品，写盘面留给导入与组照链路。素材标题落 `Asset.title`（原件按内容寻址改名后唯一可溯源字段） | **已定 2026-10-19（ADR-0026）** | 素材库回答「图在哪、被谁用」，读路径独立成页才不会和导入队列、作品编辑互相牵动 | 低 |
+| D-130 | **组照成员顺序 = `members` 数组顺序**：勾选顺序即成员顺序，上移/下移只做相邻交换，保存按顶层字段整条替换；移出封面成员时 `coverAssetId` 归 `null`（跟随首张），界面不发 cover ∉ members 的补丁 | **已定 2026-10-19（ADR-0026）** | 顺序语义只留数组下标一处权威；「跟随首张」给无封面组照一个不需要额外字段的默认 | 低 |
+| D-131 | **合集删除不级联**：只删 `collections.json` 一条，`workIds` 与页面引用不动；有子合集给 `precondition / has-children` 并回 `children`；换父的越界只做界面拦截（服务端校验见 D-136） | **已定 2026-10-19（ADR-0026）** | 本地单用户工具里级联删除是高破坏低收益；失效引用由 `work.missing` / `collection.*` 检查兜住 | 低 |
+| D-132 | **页面编辑只动 `title` / `intro` / `inNavigation` / `withdrawn` 四键**：`intro` 整对象替换但保留读盘时的其它语言键，撤下只改 `withdrawn` 不删文件；正文 `body` 特权当时不开放（D-136 放开） | **已定 2026-10-19（ADR-0026）** | 契约没允许的字段不碰；正文是否开放是要改冻结契约的独立决定 | 低 |
+| D-133 | **`CollectionSummary` 增 `workIds`**：先按 `studio-http.md` §5「先改本文再实现」补契约一行，再实现树页成员展示；`docs/specs/*.md` 冻结集未动 | **已定 2026-10-19（ADR-0026）** | 按契约文档自身流程补形状，不在界面私造第二种；本 ADR 即该增补的追认记录 | 低 |
+| D-134 | **删除失败信封的 `paths` / `children` 放顶层，`skill-cli` 的 `Failure` 类型不扩**：服务端用本地 `BlockedDeleteFailure` 扩展，界面以 `ApiFailure.paths` / `children` 镜像 | **已定 2026-10-19（ADR-0026）** | 契约已明文要求回这两个字段；跨包类型统一待真有第三方消费方时再议 | 低 |
+| D-135 | **界面组件测试沿用纯视图 `renderToStaticMarkup`，不引入 DOM 测试渲染器**：`@testing-library/react` 与 jsdom 都不在依赖白名单；数据链路在 mock `StudioClient` 上断，输入/点击交互归 e2e（D-112） | **已定 2026-10-19（ADR-0026）** | 测试基建是依赖白名单内的事，缺了就按既有惯例补覆盖，不破例加依赖 | 低 |
+| D-136 | **Wave 4 八项拍板落地**：① page 补丁开放 `body` 键（与 work 同款特权）；② collection 换父加服务端校验（`invalid-parent` / `parent-cycle`）；③ 新增 `GET /api/library` 聚合路由（素材带 usage、组照带 memberCount，`?kind=` / `?q=` 服务端过滤）；④ `PageSummary` 增 `intro` 投影；precondition `reason` 八 token 词表固化进 ADR-0026 §3 | **已定 2026-10-19（ADR-0026 §3 拍板）** | 四项都动契约或既有行为面，用一条编号记「拍板 → 落地」；先改契约再实现，避免漂移 | 中 |
 
 ## 3. 硬约束
 
@@ -1071,6 +1079,13 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **门禁**：`pnpm check` 退出码 0（tsc 通过、eslint 0 问题、depcruise no dependency violations（185 modules, 649 dependencies）、prettier 通过，Test Files 97 passed (97) / Tests 1092 passed | 1 skipped (1093)）；`pnpm docs:check` 8 条规则全过；`pnpm test:e2e` 2 passed（原作品链路冒烟 + 素材库冒烟，双服务 4319/4320，4317 未触碰）。待汇流验收。
 - **要点**：契约改动全部由拍板记录背书（`studio-http.md` §3 三处：state 行 `intro`、新路由行、`body` 注改写），`docs/specs/*.md` 冻结集仍未动；「schema 管形状、precondition 管语义」的分工未破——非 ULID 的 `parentId` 仍走 `schema` 失败，跨条目校验只认 ULID 形状的 id；usage 反向查询提公共函数，`asset/:id` 与 `/api/library` 一处实现。
 - **教训**：拍板项落地先定「校验归谁」再写实现——服务端环校验若抢了形状校验的活，既有契约测试（非 ULID → schema）会立刻咬住；既有的失败口径测试是变更面的第一道探测器，动行为前先读它。满载跑测时 F-GIT-02（git-service 并发保存超时）再次偶发，单独重跑全绿后复跑全量通过，仍按既有偶发口径记录、不改那些测试。另一条：界面侧（`src/ui/**`）不 import Node 侧内核包——mock 为复用 `ID_PATTERN` 引了 `@psb/project-io`，浏览器 bundle 随之拉进 `node:fs`，e2e 两条全挂（页面白屏），改本地同式常量后恢复；一个正则的复用不值得一条跨端依赖边。
+
+### Round 29（2026-10-19，阶段 2 Wave 4 汇流验收）
+
+- **任务**：把 `feat/w4-solo` 以 `--no-ff` 并入 `main`（`09d74cb`，父 `1fbe4b3` / `bddd6d6`），独立复跑三门禁并核对交付面；按 `ADR-0026` §4 的清单由主会话把 D-129～D-136 落进 `ARCHITECTURE.md` §2 决策表，同步 `ROADMAP.md` §2 / §4.4 / §5，删工作树与分支。
+- **门禁（合并后 `main` 实跑）**：`pnpm check` 97 文件 1092 通过 + 1 跳过；`pnpm docs:check` 8 条规则全过；`pnpm test:e2e` 2 passed（8.9s，端口 4319/4320，4317 未触碰）。与分支终态同口径。
+- **要点**：分支上的 Round 27 / Round 28 记录保留原样（历史不改写），验收结论与决策表回填在主会话；`ADR-0026` §2 的七条树内判断与 §3 八项拍板逐条对过，无悬置项。
+- **教训**：本轮再次验证「任务书不是契约」——`wave4-brief.md` 里的 `GET /api/library` 与 `@testing-library/react` 都与当时契约/依赖白名单不符，执行侧按契约做并记偏差，汇流侧只需核对偏差是否被记录，不必重推实现。
 
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。
