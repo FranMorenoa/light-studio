@@ -25,6 +25,7 @@ import type {
   ImportApplyRequest,
   ImportScanPayload,
   OpenPayload,
+  PageContentPayload,
   PreviewProbe,
   SavePayload,
   SaveRequest,
@@ -44,6 +45,8 @@ export interface StudioClient {
   save(request: SaveRequest): Promise<ApiResult<SavePayload>>;
   /** 读一件作品的 frontmatter 与正文（`GET /api/content/work/:id`，Wave 2 编辑页）。 */
   getWorkContent(id: string): Promise<ApiResult<WorkContentPayload>>;
+  /** 读一个页面的 frontmatter 与正文（`GET /api/content/page/:id`，Wave 4 S5 页面编辑）。 */
+  getPageContent(id: string): Promise<ApiResult<PageContentPayload>>;
   /** 读一件素材的详情与引用（`GET /api/content/asset/:id`，Wave 4 素材库）。 */
   assetDetail(id: string): Promise<ApiResult<AssetDetailPayload>>;
   /**
@@ -60,6 +63,12 @@ export interface StudioClient {
   deleteWork(id: string): Promise<ApiResult<WorkIdPayload>>;
   /** 保存一件作品的补丁（`POST /api/save` 的 `kind: 'work'`；补丁可含 `body` 写正文）。 */
   saveWork(id: string, patch: Readonly<Record<string, unknown>>): Promise<ApiResult<SavePayload>>;
+  /**
+   * 保存一个页面的补丁（`POST /api/save` 的 `kind: 'page'`）：顶层字段替换，
+   * 只发 title / intro / inNavigation / withdrawn 四个可编辑字段——契约（§3 注）
+   * 只给 kind='work' 允许 `body` 键，page 补丁不许带（服务端会丢弃）。
+   */
+  savePage(id: string, patch: Readonly<Record<string, unknown>>): Promise<ApiResult<SavePayload>>;
   /**
    * 建合集（`POST /api/content/collection`，studio-http.md §3）：服务端生成 ULID，
    * order 取同级最大值 +1；parentId 不存在给 precondition。Wave 4 S4 的建合集入口。
@@ -165,6 +174,8 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
     save: (input) => post<SavePayload>('/api/save', input),
     getWorkContent: (id) =>
       request<WorkContentPayload>(`/api/content/work/${encodeURIComponent(id)}`),
+    getPageContent: (id) =>
+      request<PageContentPayload>(`/api/content/page/${encodeURIComponent(id)}`),
     assetDetail: (id) =>
       request<AssetDetailPayload>(`/api/content/asset/${encodeURIComponent(id)}`),
     createWork: (input) =>
@@ -177,6 +188,7 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
         confirm: true,
       }),
     saveWork: (id, patch) => post<SavePayload>('/api/save', { kind: 'work', id, patch }),
+    savePage: (id, patch) => post<SavePayload>('/api/save', { kind: 'page', id, patch }),
     createCollection: (input) =>
       post<CollectionIdPayload>('/api/content/collection', {
         name: input.name,

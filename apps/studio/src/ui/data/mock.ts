@@ -108,6 +108,79 @@ interface MockWorkContent {
   readonly body: string;
 }
 
+/**
+ * mock 里一个页面的内容（`GET /api/content/page/:id` 的 frontmatter + 正文，
+ * Wave 4 S5）：形状照 PageSchema（data-model.md §6.2）；`savePage` 真改这份
+ * 存储，页面编辑在 mock 下也能往返，列表投影从同一份存储推导（标题/导航/撤下
+ * 与编辑结果同源）。
+ */
+interface MockPageContent {
+  readonly frontmatter: Record<string, unknown>;
+  readonly body: string;
+}
+
+const MOCK_INTRO = {
+  home: { 'zh-CN': '临水映像的门面：一份目录、一章近作。', en: 'The front page of Linshui.' },
+  gallery: { 'zh-CN': '近作都在这里，按合集组织。', en: 'Recent works, organised by collection.' },
+  about: { 'zh-CN': '摄影师林晚，常驻江南。', en: 'Lin Wan, a photographer based in Jiangnan.' },
+} as const;
+
+function initialPageContents(): Map<string, MockPageContent> {
+  return new Map<string, MockPageContent>([
+    [
+      PAGE_HOME,
+      {
+        frontmatter: {
+          id: PAGE_HOME,
+          kind: 'home',
+          parentId: null,
+          title: '首页',
+          intro: { ...MOCK_INTRO.home },
+          modules: [],
+          inNavigation: true,
+          order: 0,
+          withdrawn: false,
+        },
+        body: '首页正文。',
+      },
+    ],
+    [
+      PAGE_GALLERY,
+      {
+        frontmatter: {
+          id: PAGE_GALLERY,
+          kind: 'gallery',
+          parentId: null,
+          title: '作品集',
+          intro: { ...MOCK_INTRO.gallery },
+          modules: [],
+          inNavigation: true,
+          order: 1,
+          withdrawn: false,
+        },
+        body: '作品集正文。',
+      },
+    ],
+    [
+      PAGE_ABOUT,
+      {
+        frontmatter: {
+          id: PAGE_ABOUT,
+          kind: 'about',
+          parentId: null,
+          title: '关于',
+          intro: { ...MOCK_INTRO.about },
+          modules: [],
+          inNavigation: false,
+          order: 2,
+          withdrawn: false,
+        },
+        body: '关于正文。',
+      },
+    ],
+  ]);
+}
+
 const MOCK_CREATED_AT = '2026-10-18T12:00:00.000Z';
 
 function initialWorkContents(): Map<string, MockWorkContent> {
@@ -184,12 +257,30 @@ function workSummaryOf(content: MockWorkContent): MockWorkSummary {
   };
 }
 
+/** 页面列表行的投影：四个列表字段都从同一份页面存储推导（保存后跟着变，S5）。 */
+function pageSummaryOf(content: MockPageContent): NonNullable<StatePayload['pages']>[number] {
+  const front = content.frontmatter;
+  const kind = front['kind'];
+  return {
+    id: typeof front['id'] === 'string' ? front['id'] : '',
+    kind:
+      kind === 'home' || kind === 'about' || kind === 'gallery' || kind === 'detail-preset'
+        ? kind
+        : 'custom',
+    title: typeof front['title'] === 'string' ? front['title'] : '',
+    order: typeof front['order'] === 'number' ? front['order'] : 0,
+    inNavigation: front['inNavigation'] === true,
+    withdrawn: front['withdrawn'] === true,
+  };
+}
+
 export function createMockClient(): StudioClient {
   let project = initialProject();
   let revision = 0;
   let previewBuilt = false;
   let collectionCounter = 0;
   const workContents = initialWorkContents();
+  const pageContents = initialPageContents();
   const collections = initialCollections();
 
   const workSummaries = (): NonNullable<StatePayload['works']> =>
@@ -238,32 +329,7 @@ export function createMockClient(): StudioClient {
       works: workSummaries(),
       assets: [...MOCK_ASSETS],
       collections: collectionSummaries(),
-      pages: [
-        {
-          id: PAGE_HOME,
-          kind: 'home',
-          title: '首页',
-          order: 0,
-          inNavigation: true,
-          withdrawn: false,
-        },
-        {
-          id: PAGE_GALLERY,
-          kind: 'gallery',
-          title: '作品集',
-          order: 1,
-          inNavigation: true,
-          withdrawn: false,
-        },
-        {
-          id: PAGE_ABOUT,
-          kind: 'about',
-          title: '关于',
-          order: 2,
-          inNavigation: false,
-          withdrawn: false,
-        },
-      ],
+      pages: [...pageContents.values()].map(pageSummaryOf),
     },
   });
 
@@ -311,6 +377,25 @@ export function createMockClient(): StudioClient {
           ok: false as const,
           errorKind: 'precondition' as const,
           precondition: { reason: 'not-found', path: `content/works/${id}.md` },
+        });
+      }
+      return Promise.resolve({
+        ok: true as const,
+        value: {
+          id,
+          frontmatter: structuredClone(content.frontmatter),
+          body: content.body,
+        },
+      });
+    },
+    getPageContent: (id) => {
+      const content = pageContents.get(id);
+      if (content === undefined) {
+        // 与真实服务一致：页面文件不存在给 precondition / not-found（§3）。
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'not-found', path: `content/pages/${id}.md` },
         });
       }
       return Promise.resolve({
@@ -416,6 +501,27 @@ export function createMockClient(): StudioClient {
       workContents.set(id, {
         frontmatter: { ...content.frontmatter, ...fields },
         body: typeof requestedBody === 'string' ? requestedBody : content.body,
+      });
+      revision += 1;
+      return Promise.resolve({
+        ok: true as const,
+        value: { savedAt: new Date().toISOString(), revision },
+      });
+    },
+    savePage: (id, patch) => {
+      const content = pageContents.get(id);
+      if (content === undefined) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'invalid-state', path: `content/pages/${id}.md` },
+        });
+      }
+      // 与真实服务同一口径（studio-http.md §3）：page 补丁没有 body 键的特权，
+      // 全部键按顶层字段替换；校验权威在服务端（PageSchema），mock 只做合并。
+      pageContents.set(id, {
+        frontmatter: { ...content.frontmatter, ...patch },
+        body: content.body,
       });
       revision += 1;
       return Promise.resolve({

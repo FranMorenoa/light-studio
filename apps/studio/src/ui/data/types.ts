@@ -226,6 +226,13 @@ export interface WorkContentPayload {
 }
 
 /**
+ * GET /api/content/page/:id 的成功载荷（studio-http.md §3：形状同 work 那条）。
+ * `frontmatter` 是 `Page` 的字段原始映射（页面编辑只挑 title / intro /
+ * inNavigation / withdrawn 四个可编辑字段，§3 注只给 kind='work' 允许 body 键）。
+ */
+export type PageContentPayload = WorkContentPayload;
+
+/**
  * POST /api/content/work 的请求（studio-http.md §3 的判别联合）：
  * 单图看 `assetId`；组照看有序 `members`（至少一张）与可选 `coverAssetId`
  * （必须属于 members，null = 跟随首张）。

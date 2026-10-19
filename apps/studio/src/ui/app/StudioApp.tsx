@@ -38,6 +38,7 @@ import { ImportPage } from '../features/import/ImportPage.js';
 import { LibraryPage } from '../features/library/LibraryPage.js';
 import { SeriesEditorPage } from '../features/series-editor/SeriesEditorPage.js';
 import { CollectionsPage } from '../features/collections/CollectionsPage.js';
+import { PageEditorPage } from '../features/page-editor/PageEditorPage.js';
 
 type SnapshotState =
   | Readonly<{ status: 'loading' }>
@@ -387,7 +388,17 @@ function MainArea(props: {
         <>
           {banner}
           {problemsBanner}
-          <PagesPage pages={data.pages ?? []} />
+          {/* `#/pages/<id>` 进页面编辑（S5）；编辑保存成功重拉 state，列表投影跟着变。 */}
+          {props.route.pageId === null ? (
+            <PagesPage pages={data.pages ?? []} />
+          ) : (
+            <PageEditorPage
+              key={props.route.pageId}
+              pageId={props.route.pageId}
+              sourceLocale={data.project.site.sourceLocale}
+              onSaved={props.onWorkSaved}
+            />
+          )}
         </>
       );
     case 'settings':
