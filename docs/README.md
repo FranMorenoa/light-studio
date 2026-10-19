@@ -71,6 +71,7 @@ status: living
 - [工具链与版本锁定（G-10）](dev/toolchain.md) —— 这家仓库用哪个运行时、哪个包管理器、每个关键依赖锁在哪个版本、为什么锁在这里，以及什么条件下才允许升
 - [Wave 4 单树任务书：素材库、组照、合集树、页面编辑](dev/wave4-brief.md)
 - [Wave 4 两棵树的任务书（素材与组照 / 合集与页面）](dev/wave4-prompts.md)
+- [Wave 5 单树任务书：发布链路、模板换版、页面模块编排、e2e 扩容](dev/wave5-brief.md)
 
 ## 贡献与评审（contributing/）
 
