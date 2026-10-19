@@ -42,7 +42,7 @@ const COMMAND_SUMMARY: Readonly<Record<CommandName, string>> = {
   init: '初始化项目并做首次提交',
   check: '只读检查，不写盘不提交',
   build: '构建站点产物到 dist/',
-  publish: '发布（阶段 2）',
+  publish: '构建（强制重建）并发布到正式目录',
   verify: 'check --level publish 的纯别名',
   session: '会话锁：begin / status / end / force-unlock',
 };
@@ -55,7 +55,8 @@ const SESSION_SUMMARY: Readonly<Record<SessionAction, string>> = {
 };
 
 /** 阶段 1 未实现的两条命令（`skill-commands.md` §2 的「阶段」列）。 */
-const NOT_IMPLEMENTED: ReadonlySet<CommandName> = new Set<CommandName>(['publish']);
+// Wave 5 起 publish 已实现（skill-commands.md §5.4）；本集合为空，留给未来未实现的命令。
+const NOT_IMPLEMENTED: ReadonlySet<CommandName> = new Set<CommandName>([]);
 
 function specFor(name: CommandName): readonly CommandSpec[] {
   if (name === 'session') {

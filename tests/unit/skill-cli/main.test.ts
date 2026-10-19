@@ -107,12 +107,15 @@ describe('§3.2 stdout 与 §3.3 退出码', () => {
 });
 
 describe('§2.1 未实现的命令', () => {
-  it('publish 必须显式拒绝（2 / precondition / not-implemented），不许静默成功', async () => {
-    const dir = await fixtureProject('publish');
+  // Wave 5 起publish 已实现（skill-commands.md §5.4），此前的 not-implemented 拒绝随之
+  // 退役；命令面仍要求「未实现的命令必须显式拒绝」，由未来新增命令延续这一条。
+  it('publish 在非项目目录上显式拒绝（2 / precondition / not-a-project），不许静默成功', async () => {
+    const dir = await freshDir('publish-empty');
+    dirs.push(dir);
     const result = await run(['publish', '--root', dir], dir);
     expect(result.code).toBe(2);
     expect(result.envelope.errorKind).toBe('precondition');
-    expect(result.envelope.precondition?.reason).toBe('not-implemented');
+    expect(result.envelope.precondition?.reason).toBe('not-a-project');
   });
 });
 
