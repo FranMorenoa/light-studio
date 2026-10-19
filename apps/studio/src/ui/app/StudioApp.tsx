@@ -405,7 +405,12 @@ function MainArea(props: {
       return (
         <>
           {banner}
-          <SettingsPage site={data.project.site} onSave={props.saveProject} />
+          <SettingsPage
+            site={data.project.site}
+            onSave={props.saveProject}
+            client={props.client}
+            lang={data.project.site.sourceLocale}
+          />
         </>
       );
     case 'preview':

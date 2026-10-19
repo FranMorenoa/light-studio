@@ -355,6 +355,28 @@ export const zhCNMessages = {
     },
     failuresFallback: '发布失败（{kind}）。',
   },
+  templates: {
+    heading: '版式',
+    intro: '换版式会校验现有内容是否放得下；通过后才改设置，不会自动重新构建。',
+    loading: '正在读取版式清单…',
+    loadFailed: '版式清单读取失败（{kind}）。',
+    currentMark: '当前',
+    swap: '换用此版式',
+    swapping: '正在换版…',
+    swapDone: '已换版式。',
+    rebuildHint: '需要重新构建后才能在预览与发布里生效。',
+    failures: {
+      usage: '版式名不合法。',
+      precondition: '当前状态不允许换版。',
+      'precondition:not-found': '这个版式不存在或读不出来。',
+      'precondition:incompatible': '现有内容在这个版式下放不下，先处理下列不兼容项。',
+      'precondition:invalid-state': '当前版式本身读不出来，先在检查里处理模板问题。',
+      locked: '项目被另一个进程占用，稍后重试。',
+      env: '本地环境不可用。',
+      internal: '程序内部错误。',
+    },
+    failuresFallback: '换版失败（{kind}）。',
+  },
 };
 
 /** 两表的形状由 zh-CN 表推出；en 表用 `satisfies` 咬住，缺键/多键都是类型错。 */
@@ -703,6 +725,31 @@ export const enMessages = {
       version: 'The project schema is newer than this tool; upgrade first.',
     },
     failuresFallback: 'Publish failed ({kind}).',
+  },
+  templates: {
+    heading: 'Template',
+    intro:
+      'Switching templates checks whether existing content still fits; the setting changes only after it passes, and nothing is rebuilt automatically.',
+    loading: 'Loading the template list…',
+    loadFailed: 'Could not load the template list ({kind}).',
+    currentMark: 'current',
+    swap: 'Use this template',
+    swapping: 'Switching…',
+    swapDone: 'Template switched.',
+    rebuildHint: 'Rebuild to make it visible in preview and publishing.',
+    failures: {
+      usage: 'Invalid template id.',
+      precondition: 'The current state does not allow a switch.',
+      'precondition:not-found': 'This template does not exist or cannot be read.',
+      'precondition:incompatible':
+        'Existing content does not fit this template; resolve the items below.',
+      'precondition:invalid-state':
+        'The current template itself cannot be read; fix the template findings first.',
+      locked: 'The project is held by another process; retry later.',
+      env: 'Local environment unavailable.',
+      internal: 'Internal error.',
+    },
+    failuresFallback: 'Template switch failed ({kind}).',
   },
 } as const satisfies UiMessages;
 

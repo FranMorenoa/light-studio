@@ -30,6 +30,8 @@ import type {
   PreviewProbe,
   PublishPayload,
   PublishRecordPayload,
+  TemplateSwapPayload,
+  TemplatesPayload,
   SavePayload,
   SaveRequest,
   StatePayload,
@@ -109,6 +111,13 @@ export interface StudioClient {
   publish(): Promise<ApiResult<PublishPayload>>;
   /** 最近一次发布记录（`GET /api/publish-record`；没有发布过给 precondition / not-found）。 */
   publishRecord(): Promise<ApiResult<PublishRecordPayload>>;
+  /** 模板清单（`GET /api/templates`，Wave 5 S4）：内置预设 + 当前预设（用户模板时）。 */
+  templates(): Promise<ApiResult<TemplatesPayload>>;
+  /**
+   * 换版式（`POST /api/template`，Wave 5 S4）：服务端校验兼容后写 `site.preset`，
+   * **不自动构建**；不兼容 / 未知 preset 给 precondition + 顶层 diagnostics。
+   */
+  swapTemplate(preset: string): Promise<ApiResult<TemplateSwapPayload>>;
   /** 探测某语言的预览是否可展示（只读路由，`/api/preview/:locale/`）。 */
   probePreview(locale: string): Promise<PreviewProbe>;
   /**
@@ -222,6 +231,8 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
     buildPreview: (input) => post<BuildPayload>('/api/build', input ?? {}),
     publish: () => post<PublishPayload>('/api/publish', {}),
     publishRecord: () => request<PublishRecordPayload>('/api/publish-record'),
+    templates: () => request<TemplatesPayload>('/api/templates'),
+    swapTemplate: (preset) => post<TemplateSwapPayload>('/api/template', { preset }),
     importScan: (input) => post<ImportScanPayload>('/api/import/scan', input),
     importApply: (input) =>
       post<ImportApplyPayload>('/api/import/apply', {

@@ -30,6 +30,7 @@ import {
 import { applyImport, scanDirectory } from './import.js';
 import { resolvePreviewPath, servePreviewFile } from './preview.js';
 import { readLatestPublishRecord } from './publish.js';
+import { listTemplates, swapTemplate } from './template.js';
 import type { EventHub } from './tasks.js';
 import type { StudioService } from './state.js';
 import type { StudioEnvelope } from './types.js';
@@ -325,6 +326,51 @@ export async function handleRequest(
         }
         const envelope = await deps.service.startPublish();
         sendEnvelope(res, envelope, envelope.ok ? 202 : 200);
+      });
+      return;
+    case '/api/templates':
+      // 模板清单（studio-http.md §3，Wave 5 S4）：GET 专用、无参数——只读列清单。
+      await respondRead(res, method, pathname, async () => {
+        if (deps.service.root === null) {
+          sendEnvelope(res, notOpen());
+          return;
+        }
+        sendEnvelope(
+          res,
+          await listTemplates(
+            deps.service.root,
+            deps.service.builtinTemplatesDir === undefined
+              ? {}
+              : { builtinTemplatesDir: deps.service.builtinTemplatesDir },
+          ),
+        );
+      });
+      return;
+    case '/api/template':
+      // 换版式（studio-http.md §3，Wave 5 S4）：body 只收 `{ preset }`。
+      await respondWrite(res, req, method, pathname, async (body) => {
+        if (deps.service.root === null) {
+          sendEnvelope(res, notOpen());
+          return;
+        }
+        const preset = isRecord(body) ? body['preset'] : undefined;
+        if (typeof preset !== 'string') {
+          sendEnvelope(res, usageFailure('preset', 'string', describeType(preset)));
+          return;
+        }
+        sendEnvelope(
+          res,
+          await swapTemplate(
+            deps.service.root,
+            { preset },
+            deps.service.builtinTemplatesDir === undefined
+              ? { appVersion: deps.service.appVersion }
+              : {
+                  builtinTemplatesDir: deps.service.builtinTemplatesDir,
+                  appVersion: deps.service.appVersion,
+                },
+          ),
+        );
       });
       return;
     case '/api/publish-record':

@@ -295,6 +295,29 @@ export interface BuildPayload {
   readonly taskId: string;
 }
 
+/**
+ * GET /api/templates 的清单行（studio-http.md §3，Wave 5 S4）。
+ * `name` 是 `template.json` 的 Localized 原样；界面按当前语言挑一条显示。
+ */
+export interface TemplateSummaryView {
+  readonly templateId: string;
+  readonly name: Readonly<Record<string, string>>;
+  readonly contractVersion: number;
+  readonly slots: readonly { readonly name: string; readonly accepts: readonly string[] }[];
+  readonly source: 'builtin' | 'project';
+}
+
+/** GET /api/templates 的载荷：内置预设 + 当前预设（用户模板时）。 */
+export interface TemplatesPayload {
+  readonly presets: readonly TemplateSummaryView[];
+  readonly current: string;
+}
+
+/** POST /api/template 的成功载荷：换版不自动构建，界面据此提示「需要重新构建」。 */
+export interface TemplateSwapPayload {
+  readonly preset: string;
+}
+
 /** POST /api/publish → `202 { taskId }`（进度走 SSE，事件形状同 build；Wave 5）。 */
 export interface PublishPayload {
   readonly taskId: string;

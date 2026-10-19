@@ -78,8 +78,11 @@ export {
 } from './project.js';
 export type { ContentLayers, LoadResult, ProjectLayers } from './project.js';
 
-export { loadPreset } from './templates.js';
+export { loadPreset, RENDER_CONTRACT_VERSION } from './templates.js';
 export type { PresetLoad, PresetLoadInput } from './templates.js';
+
+/** 换版式校验的转口（Wave 5 S4）：Studio 与 CLI 复用 templates 的同一实现，不是第二套。 */
+export { checkSwapCompatibility } from '@psb/templates';
 
 export { buildCheckInput } from './check-input.js';
 export type { CheckInputOptions } from './check-input.js';

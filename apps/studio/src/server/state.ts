@@ -255,6 +255,11 @@ export class StudioService {
     return this.options.appVersion;
   }
 
+  /** 内置模板根（模板清单/换版路由用；与 loadPreset 的注入同源，Wave 5 S4）。 */
+  get builtinTemplatesDir(): string | undefined {
+    return this.options.builtinTemplatesDir;
+  }
+
   /**
    * 素材导入（import.ts）复用的注入点：进锁记录的版本、时钟、id 生成与
    * 「刚写过哪些文件」。与构造参数同源，不做任何加工；类型按结构匹配，

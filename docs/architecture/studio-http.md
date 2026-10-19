@@ -43,6 +43,8 @@
 | `GET` | `/api/content/page/:id` | — | `{ id, frontmatter, body }`（形状同 `work` 那条；找不到给 `precondition` / `not-found`） |
 | `POST` | `/api/content/collection` | `{ name, parentId?: string \| null }` | `{ id }`（服务端生成 ULID、`order` 取同级最大值 +1、`workIds: []`；`parentId` 不存在给 `precondition`） |
 | `POST` | `/api/content/collection/:id/delete` | `{ confirm: true }` | `{ id }`（有子合集给 `precondition` 并回 `children`；只删该条，`workIds` 里的作品不动） |
+| `GET` | `/api/templates` | —（query 一律忽略） | `{ presets: { templateId, name: Localized, contractVersion, slots: { name, accepts }[], source: 'builtin' \| 'project' }[], current: string }`（内置预设清单 + 当前预设若是用户模板且加载得出也列进 `source: 'project'`；加载失败的预设跳过——缺失由 CHK-10 在检查里报，清单路由不拦。兼容性语义归 `template-contract.md` §10，本路由只列清单） |
+| `POST` | `/api/template` | `{ preset: string }`（匹配 `[a-z0-9-]+`） | `{ preset }`（换版式：服务端加载当前与新模板 bundle，用 `templates` 的 `checkSwapCompatibility(current, next, used)` 校验，`used` 从项目页面 kind 与内容模块类型汇总；通过则经 `.lock` 原子写 `project.json` 的 `site.preset`。**不自动构建**——换版后由用户决定何时重建。未知 preset → `precondition` / `not-found` + 顶层 `diagnostics`（模板加载诊断原样）；不兼容 → `precondition` / `incompatible` + `diagnostics`；当前模板本身加载失败 → `precondition` / `invalid-state` + `diagnostics`） |
 
 `POST /api/save` 的 `patch` 对 `kind='work'` 与 `kind='page'` 都额外允许一个 `body: string` 键：`body` 写正文，其余键按顶层字段替换——正文不是 frontmatter 字段，不能混进 `Write` 之外的缓存。（`kind='page'` 的 `body` 特权由 ADR-0026 §3 第 4 项于 2026-10-19 拍板开放。）
 

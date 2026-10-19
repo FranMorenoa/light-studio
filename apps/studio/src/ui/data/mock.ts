@@ -689,6 +689,33 @@ export function createMockClient(): StudioClient {
       previewBuilt = true;
       return Promise.resolve({ ok: true, value: { taskId: '01JCQK5M7N9P2R4T6V8W0X2Z4F' } });
     },
+    templates: () =>
+      Promise.resolve({
+        ok: true as const,
+        value: {
+          presets: [
+            {
+              templateId: 'editorial-black',
+              name: { 'zh-CN': '编辑黑金', 'en-US': 'Editorial Black' },
+              contractVersion: 1,
+              slots: [{ name: 'page.body', accepts: ['catalog', 'section', 'gallery'] }],
+              source: 'builtin' as const,
+            },
+            {
+              templateId: 'full-frame',
+              name: { 'zh-CN': '满幅画廊', 'en-US': 'Full Frame' },
+              contractVersion: 1,
+              slots: [{ name: 'page.body', accepts: ['catalog', 'section', 'gallery'] }],
+              source: 'builtin' as const,
+            },
+          ],
+          current: project.site.preset,
+        },
+      }),
+    swapTemplate: (preset: string) => {
+      project = { ...project, site: { ...project.site, preset } };
+      return Promise.resolve({ ok: true as const, value: { preset } });
+    },
     // mock 的发布：第一次没有记录（not-found），发布成功后回一份 §10 形状的样例记录。
     publish: () => {
       mockPublished = true;
