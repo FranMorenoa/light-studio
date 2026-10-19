@@ -3,7 +3,9 @@
  * - `GET /api/state` 的 `assets` / `collections` 投影：字段照抄 AssetSummary /
  *   CollectionSummary，`counts` 四个数不受影响；
  * - `GET /api/content/asset/:id`：详情 + `usage` 反向引用（单图看 assetId、组照看
- *   members 含该 id），不在 assets.json 给 `not-found`。
+ *   members 含该 id），不在 assets.json 给 `not-found`；
+ * - `GET /api/library`（ADR-0026 §3-5 拍板，2026-10-19）：素材带 usage 的聚合 +
+ *   组照作品的 memberCount，支持 `?kind=` / `?q=` 服务端过滤。
  */
 
 import { beforeAll, afterAll, describe, expect, it } from 'vitest';
@@ -31,12 +33,14 @@ interface Envelope {
     readonly counts?: Record<string, number>;
     readonly assets?: readonly Record<string, unknown>[];
     readonly collections?: readonly Record<string, unknown>[];
+    readonly series?: readonly Record<string, unknown>[];
     readonly id?: string;
     readonly path?: string;
     readonly mime?: string;
     readonly width?: number;
     readonly height?: number;
     readonly sha256?: string;
+    readonly title?: string;
     readonly usage?: {
       readonly singleWorkId: string | null;
       readonly seriesWorkIds: readonly string[];
@@ -168,5 +172,63 @@ describe('GET /api/content/asset/:id', () => {
     expect(envelope.ok).toBe(false);
     expect(envelope.errorKind).toBe('usage');
     expect(envelope.usage?.arg).toBe('id');
+  });
+});
+
+describe('GET /api/library（ADR-0026 §3-5 拍板：聚合路由）', () => {
+  it('成功载荷：assets 带 usage（与 asset/:id 同一实现），series 是组照作品的 memberCount', async () => {
+    const response = await api(server, 'GET', '/api/library');
+    expect(response.status).toBe(200);
+    const envelope = response.json() as Envelope;
+    expect(envelope.ok).toBe(true);
+    const assets = envelope.value?.assets;
+    expect(assets).toHaveLength(11);
+    // LibraryAsset = AssetSummary 加 usage：字段集合 = 七字段 + usage。
+    const ridge = assets?.find((asset) => asset['id'] === ASSET_RIDGE_01);
+    expect(Object.keys(ridge ?? {}).sort()).toEqual(
+      ['height', 'id', 'mime', 'path', 'sha256', 'title', 'usage', 'width'].sort(),
+    );
+    expect(ridge?.['usage']).toEqual({
+      singleWorkId: null,
+      seriesWorkIds: [WORK_RIDGE_SERIES, WORK_SINGLE_FRAME],
+    });
+    // series 是组照作品（kind='series'）的 { id, memberCount }：夹具两条组照。
+    expect(envelope.value?.series).toEqual([
+      { id: WORK_RIDGE_SERIES, memberCount: 8 },
+      { id: WORK_SINGLE_FRAME, memberCount: 1 },
+    ]);
+  });
+
+  it('?kind=video 按 mime 前缀服务端过滤（夹具全是 png，命中 0）；?kind=image 全量', async () => {
+    const videos = await api(server, 'GET', '/api/library?kind=video');
+    const videosEnvelope = videos.json() as Envelope;
+    expect(videosEnvelope.ok).toBe(true);
+    expect(videosEnvelope.value?.assets).toHaveLength(0);
+    expect(videosEnvelope.value?.series).toHaveLength(2);
+
+    const images = await api(server, 'GET', '/api/library?kind=image');
+    const imagesEnvelope = images.json() as Envelope;
+    expect(imagesEnvelope.value?.assets).toHaveLength(11);
+  });
+
+  it('?q= 按标题与路径末段文件名大小写不敏感匹配', async () => {
+    const byTitle = await api(server, 'GET', '/api/library?q=%E5%B1%B1%E5%BE%84');
+    const byTitleEnvelope = byTitle.json() as Envelope;
+    expect(byTitleEnvelope.ok).toBe(true);
+    expect(byTitleEnvelope.value?.assets).toHaveLength(8);
+
+    const byFileName = await api(server, 'GET', '/api/library?q=017f1060');
+    const byFileNameEnvelope = byFileName.json() as Envelope;
+    expect(byFileNameEnvelope.value?.assets).toHaveLength(1);
+    expect(byFileNameEnvelope.value?.assets?.[0]?.['id']).toBe(ASSET_RIDGE_01);
+  });
+
+  it('kind 不是 image|video → 200 { errorKind: usage }', async () => {
+    const response = await api(server, 'GET', '/api/library?kind=audio');
+    expect(response.status).toBe(200);
+    const envelope = response.json() as Envelope;
+    expect(envelope.ok).toBe(false);
+    expect(envelope.errorKind).toBe('usage');
+    expect(envelope.usage?.arg).toBe('kind');
   });
 });

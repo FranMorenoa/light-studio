@@ -390,7 +390,7 @@ function MainArea(props: {
           {problemsBanner}
           {/* `#/pages/<id>` 进页面编辑（S5）；编辑保存成功重拉 state，列表投影跟着变。 */}
           {props.route.pageId === null ? (
-            <PagesPage pages={data.pages ?? []} />
+            <PagesPage pages={data.pages ?? []} sourceLocale={data.project.site.sourceLocale} />
           ) : (
             <PageEditorPage
               key={props.route.pageId}

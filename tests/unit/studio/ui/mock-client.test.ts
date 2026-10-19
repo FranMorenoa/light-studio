@@ -45,6 +45,30 @@ describe('createMockClient', () => {
     });
   });
 
+  it('library()（ADR-0026 拍板的聚合路由）：assets 带 usage、series 带组照 memberCount', async () => {
+    const client = createMockClient();
+    const result = await client.library();
+    expect(result.ok).toBe(true);
+    if (!result.ok) {
+      return;
+    }
+    expect(result.value.assets).toHaveLength(3);
+    for (const asset of result.value.assets) {
+      expect(asset.usage).toHaveProperty('singleWorkId');
+      expect(Array.isArray(asset.usage.seriesWorkIds)).toBe(true);
+    }
+    // mock 初盘只有一件组照（潮汐之间，members 一张）：series 精确给出 memberCount。
+    expect(result.value.series).toHaveLength(1);
+    expect(result.value.series[0]?.memberCount).toBe(1);
+    // usage 与 assetDetail() 同口径：被单图引用的素材 singleWorkId 命中。
+    const state = await client.state();
+    const alley = state.ok ? state.value.assets?.find((a) => a.title === '巷口') : undefined;
+    if (alley !== undefined) {
+      const row = result.value.assets.find((asset) => asset.id === alley.id);
+      expect(row?.usage.singleWorkId).not.toBeNull();
+    }
+  });
+
   it('createWork() 建组照（Wave 4 S3）：members 按传入顺序落进作品，usage 反向查跟着变', async () => {
     const client = createMockClient();
     const state = await client.state();
@@ -228,6 +252,31 @@ describe('createMockClient', () => {
         (collection) => collection.id === created.value.id,
       );
       expect(row).toMatchObject({ name: '改名子集', parentId: null });
+    }
+
+    // 换父的跨条目校验（ADR-0026 拍板，与真实服务同信封）：指向不存在的合集给
+    // invalid-parent；指向自己或自己的后代给 parent-cycle（河岸子集挂在根合集下）。
+    await expect(
+      client.saveCollection(created.value.id, { parentId: '01JCQK5M7N9P2R4T6V8W0XZZZZ' }),
+    ).resolves.toEqual({
+      ok: false,
+      errorKind: 'precondition',
+      precondition: { reason: 'invalid-parent', path: 'content/collections.json' },
+    });
+    await expect(client.saveCollection(root.id, { parentId: root.id })).resolves.toEqual({
+      ok: false,
+      errorKind: 'precondition',
+      precondition: { reason: 'parent-cycle', path: 'content/collections.json' },
+    });
+    const river = (afterSave.ok ? (afterSave.value.collections ?? []) : []).find(
+      (collection) => collection.parentId === root.id,
+    );
+    if (river !== undefined) {
+      await expect(client.saveCollection(root.id, { parentId: river.id })).resolves.toEqual({
+        ok: false,
+        errorKind: 'precondition',
+        precondition: { reason: 'parent-cycle', path: 'content/collections.json' },
+      });
     }
 
     // 拒删有子合集：precondition has-children + 信封顶层 children（子合集 id 列表）。

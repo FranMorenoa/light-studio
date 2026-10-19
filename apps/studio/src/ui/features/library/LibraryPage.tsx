@@ -1,11 +1,13 @@
 /**
- * 素材库页（Wave 4 S2 网格与详情；S3 加多选建组照）：网格、搜索（按文件名/标题）、
- * 类型筛选、空态、被引用标记、多选 →「建组照」。
+ * 素材库页（Wave 4 S2 网格与详情；S3 加多选建组照；ADR-0026 §3-5 拍板后接
+ * 聚合路由）：网格、搜索（按文件名/标题）、类型筛选、空态、被引用标记、
+ * 多选 →「建组照」。
  *
- * 数据面（studio-http.md §3，本树 S1 已交付）：列表来自 `/api/state` 的 `assets`
- * 投影（容器由 StudioApp 传入）；usage 只在 `GET /api/content/asset/:id` 上——契约
- * 没有批量路由，网格的「被引用」标记靠挂载时逐个取一次详情（本地单用户工具，
- * N 次轻量 GET 可接受；失败的素材只是不亮标记，不挡整页）。
+ * 数据面（studio-http.md §3）：列表来自 `/api/state` 的 `assets` 投影（容器由
+ * StudioApp 传入）；「被引用」标记走 `GET /api/library` 一次拿全量 usage（与
+ * `GET /api/content/asset/:id` 同一处实现的反向查询，替代此前逐素材 N 次轻量
+ * GET）；详情侧栏点开时仍按 id 调 asset/:id（单份详情带引用，不用为侧栏再
+ * 解析聚合载荷）。失败的素材只是不亮标记，不挡整页。
  *
  * 展示逻辑全部收在 `LibraryView`（纯 props），容器只管状态与请求——与导入页同款，
  * renderToStaticMarkup 测视图（输入与点击的交互归 e2e，D-112）。建组照走
@@ -59,20 +61,18 @@ export function LibraryPage(props: LibraryPageProps): ReactElement {
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<ErrorKind | null>(null);
 
-  // 网格「被引用」标记：挂载（或列表刷新）后按素材取一次 usage；失败的不亮标记。
-  // 空列表走 Promise.all([]) 的同一条回调，不在 effect 体里同步 setState。
+  // 网格「被引用」标记：`GET /api/library` 一次拿全量 usage（ADR-0026 §3-5
+  // 拍板，替代逐素材 N 次 asset/:id）；失败的素材只是不亮标记，不挡整页。
+  // 空载荷同一条回调，不在 effect 体里同步 setState。
   useEffect(() => {
     let cancelled = false;
-    void Promise.all(props.assets.map((asset) => client.assetDetail(asset.id))).then((results) => {
-      if (cancelled) {
+    void client.library().then((result) => {
+      if (cancelled || !result.ok) {
         return;
       }
       const next: Record<string, AssetUsageView> = {};
-      props.assets.forEach((asset, index) => {
-        const result = results[index];
-        if (result !== undefined && result.ok) {
-          next[asset.id] = result.value.usage;
-        }
+      result.value.assets.forEach((asset) => {
+        next[asset.id] = asset.usage;
       });
       setUsageById(next);
     });

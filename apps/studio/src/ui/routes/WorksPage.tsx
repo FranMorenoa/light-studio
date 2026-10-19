@@ -1,14 +1,13 @@
 /**
  * 作品列表（容器 + 纯视图）：状态徽标 + 空态 + 组照的「组照 · N 张」。
  *
- * WorkSummary 契约只有 `{ id, kind, title, badge }`（studio-http.md §3 state 行，
- * 不改契约）：组照的成员数按任务书口径按需调 `GET /api/content/work/:id` 取
- * `members` 数出来——与素材库的 usage 标记同款（本地单用户工具，N 次轻量 GET
- * 可接受；取不到的组照回退显示「组照」，不打挂列表）。更好的口径（WorkSummary
- * 直接带 memberCount）记在 S3 日志的待拍板项里。
+ * 组照成员数走 `GET /api/library` 的 `series`（studio-http.md §3，ADR-0026
+ * §3-5 拍板）：一次拿全部组照作品的 `{ id, memberCount }`，替代此前逐组照调
+ * `GET /api/content/work/:id` 的 N 次请求；取不到的组照回退显示「组照」，
+ * 不打挂列表。
  *
- * 明细来自 /api/state 的 `works`（契约未成文前的扩展，B 树未提供时显示空态——
- * 见工作树手记的待拍板项）；本页不做业务判断，状态文案按徽标态查表。
+ * 明细来自 /api/state 的 `works`（B 树未提供时显示空态——见工作树手记的
+ * 待拍板项）；本页不做业务判断，状态文案按徽标态查表。
  */
 import { useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
@@ -27,7 +26,7 @@ export interface WorksPageProps {
   readonly total: number;
 }
 
-/** 组照 id → 成员数（`GET /api/content/work/:id` 的 members 长度；取不到不进表）。 */
+/** 组照 id → 成员数（`GET /api/library` 的 `series`；取不到不进表，回退「组照」）。 */
 function useSeriesCounts(
   client: StudioClient,
   works: readonly WorkSummaryView[],
@@ -35,21 +34,13 @@ function useSeriesCounts(
   const [counts, setCounts] = useState<Readonly<Record<string, number>>>({});
   useEffect(() => {
     let cancelled = false;
-    const seriesWorks = works.filter((work) => work.kind === 'series');
-    void Promise.all(seriesWorks.map((work) => client.getWorkContent(work.id))).then((results) => {
-      if (cancelled) {
+    void client.library().then((result) => {
+      if (cancelled || !result.ok) {
         return;
       }
       const next: Record<string, number> = {};
-      seriesWorks.forEach((work, index) => {
-        const result = results[index];
-        if (result === undefined || !result.ok) {
-          return;
-        }
-        const members = result.value.frontmatter['members'];
-        if (Array.isArray(members)) {
-          next[work.id] = members.length;
-        }
+      result.value.series.forEach((entry) => {
+        next[entry.id] = entry.memberCount;
       });
       setCounts(next);
     });

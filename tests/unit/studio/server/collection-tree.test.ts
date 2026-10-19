@@ -2,13 +2,12 @@
  * Wave 4 S4 合集树的服务端读写面（studio-http.md §3）：
  *
  * - 建与删的成功路径、confirm 门在 `collection-write.test.ts`（S1）已覆盖；
- *   本文件补齐树的另外四类：改名、换父、同级顺序交换（都是 `POST /api/save`
+ *   本文件补齐树的另外几类：改名、换父、同级顺序交换（都是 `POST /api/save`
  *   的 `kind: 'collection'` 补丁，顶层字段替换）、拒绝有子合集的删除
- *   （precondition has-children + 信封顶层 `children`）。
- *
- * 已知边界（登记在 2026-10-19-w4-log.md 待拍板）：save 的 collection 补丁只做
- * schema 校验，「parentId 指向不存在的合集 / 指向自己的后代」不由服务端拦——
- * 「移到自己的子孙下」目前是界面侧（collections-model）的职责。
+ *   （precondition has-children + 信封顶层 `children`）；
+ * - 换父的跨条目校验（ADR-0026 §3-3 拍板，2026-10-19）：parentId 指向不存在的
+ *   合集给 precondition `invalid-parent`，指向自己或自己的后代给
+ *   precondition `parent-cycle`——与界面侧拦截（collections-model）互为兜底。
  */
 
 import { readFile } from 'node:fs/promises';
@@ -118,6 +117,53 @@ describe('POST /api/save（kind: collection）的换父', () => {
     expect(envelope.ok).toBe(false);
     expect(envelope.errorKind).toBe('schema');
     expect((envelope.issues ?? []).length).toBeGreaterThan(0);
+  });
+});
+
+describe('POST /api/save（kind: collection）的换父跨条目校验（ADR-0026 拍板）', () => {
+  it('parentId 指向不存在的合集 → 200 { precondition: invalid-parent }，索引不动', async () => {
+    const before = await readCollections();
+    const envelope = await save(COLLECTION_LEAF, { parentId: MISSING_COLLECTION });
+    expect(envelope.ok).toBe(false);
+    expect(envelope.errorKind).toBe('precondition');
+    expect(envelope.precondition).toEqual({
+      reason: 'invalid-parent',
+      path: 'content/collections.json',
+    });
+    expect(await readCollections()).toEqual(before);
+  });
+
+  it('parentId 指向自己 → 200 { precondition: parent-cycle }，索引不动', async () => {
+    const before = await readCollections();
+    const envelope = await save(COLLECTION_LEAF, { parentId: COLLECTION_LEAF });
+    expect(envelope.ok).toBe(false);
+    expect(envelope.precondition).toEqual({
+      reason: 'parent-cycle',
+      path: 'content/collections.json',
+    });
+    expect(await readCollections()).toEqual(before);
+  });
+
+  it('parentId 指向自己的后代 → 200 { precondition: parent-cycle }，索引不动', async () => {
+    // 根合集（山野合集）的子树含河岸子集：把根挂到自己后代下会成环，服务端拒。
+    const before = await readCollections();
+    const envelope = await save(COLLECTION_ROOT, { parentId: COLLECTION_LEAF });
+    expect(envelope.ok).toBe(false);
+    expect(envelope.precondition).toEqual({
+      reason: 'parent-cycle',
+      path: 'content/collections.json',
+    });
+    expect(await readCollections()).toEqual(before);
+  });
+
+  it('parentId 给 null（移到根级）不做存在性校验，照常通过', async () => {
+    const envelope = await save(COLLECTION_LEAF, { parentId: null });
+    expect(envelope.ok).toBe(true);
+    const child = (await readCollections()).find((collection) => collection.id === COLLECTION_LEAF);
+    expect(child?.parentId).toBeNull();
+    // 还原：换回父合集，后续用例的树形保持夹具原状。
+    const restore = await save(COLLECTION_LEAF, { parentId: COLLECTION_ROOT });
+    expect(restore.ok).toBe(true);
   });
 });
 

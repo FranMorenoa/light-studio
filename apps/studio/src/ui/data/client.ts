@@ -24,6 +24,7 @@ import type {
   ImportApplyPayload,
   ImportApplyRequest,
   ImportScanPayload,
+  LibraryPayload,
   OpenPayload,
   PageContentPayload,
   PreviewProbe,
@@ -50,6 +51,12 @@ export interface StudioClient {
   /** 读一件素材的详情与引用（`GET /api/content/asset/:id`，Wave 4 素材库）。 */
   assetDetail(id: string): Promise<ApiResult<AssetDetailPayload>>;
   /**
+   * 素材库聚合（`GET /api/library`，studio-http.md §3，ADR-0026 拍板）：
+   * 一次拿全部素材（带 usage 反向引用）与组照作品（带 memberCount），消掉
+   * 素材网格「被引用」与作品列表「组照 · N 张」的逐条 N 次轻量 GET。
+   */
+  library(): Promise<ApiResult<LibraryPayload>>;
+  /**
    * 建作品（`POST /api/content/work`，studio-http.md §3）：单图给 assetId，
    * 组照给有序 members 与可选 coverAssetId（必须属于 members）；服务端生成
    * ULID 与 createdAt，不自动提交 Git。Wave 4 S3 的「建组照」入口。
@@ -65,8 +72,8 @@ export interface StudioClient {
   saveWork(id: string, patch: Readonly<Record<string, unknown>>): Promise<ApiResult<SavePayload>>;
   /**
    * 保存一个页面的补丁（`POST /api/save` 的 `kind: 'page'`）：顶层字段替换，
-   * 只发 title / intro / inNavigation / withdrawn 四个可编辑字段——契约（§3 注）
-   * 只给 kind='work' 允许 `body` 键，page 补丁不许带（服务端会丢弃）。
+   * 补丁可含 `body` 写正文（studio-http.md §3 注对 work 与 page 同样开放
+   * `body` 键，ADR-0026 拍板）与 title / intro / inNavigation / withdrawn。
    */
   savePage(id: string, patch: Readonly<Record<string, unknown>>): Promise<ApiResult<SavePayload>>;
   /**
@@ -178,6 +185,7 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
       request<PageContentPayload>(`/api/content/page/${encodeURIComponent(id)}`),
     assetDetail: (id) =>
       request<AssetDetailPayload>(`/api/content/asset/${encodeURIComponent(id)}`),
+    library: () => request<LibraryPayload>('/api/library'),
     createWork: (input) =>
       post<WorkIdPayload>('/api/content/work', {
         ...input,

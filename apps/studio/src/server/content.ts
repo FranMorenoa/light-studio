@@ -13,7 +13,7 @@
 import { readFile, rm } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 
-import { CollectionSchema, WorkSchema, type Page } from '@psb/core-schema';
+import { CollectionSchema, WorkSchema, type Page, type Work } from '@psb/core-schema';
 import {
   ID_PATTERN,
   canonicalJson,
@@ -165,6 +165,26 @@ export interface AssetUsage {
   readonly seriesWorkIds: readonly string[];
 }
 
+/**
+ * works 反向引用的唯一实现（studio-http.md §3 的 `usage`）：单图看 `assetId`、
+ * 组照看 `members` 含该 id。`GET /api/content/asset/:id` 与 `GET /api/library`
+ * 共用这一个函数，不造第二套（红线 2）。
+ */
+export function assetUsageFromWorks(works: readonly Work[], assetId: string): AssetUsage {
+  let singleWorkId: string | null = null;
+  const seriesWorkIds: string[] = [];
+  for (const work of works) {
+    if (work.kind === 'single') {
+      if (singleWorkId === null && work.assetId === assetId) {
+        singleWorkId = work.id;
+      }
+    } else if (work.members.includes(assetId)) {
+      seriesWorkIds.push(work.id);
+    }
+  }
+  return { singleWorkId, seriesWorkIds };
+}
+
 export interface AssetDetail {
   readonly id: string;
   readonly path: string;
@@ -194,17 +214,6 @@ export async function readAssetDetail(
       precondition: { reason: 'not-found', path: ASSETS_INDEX_REL },
     });
   }
-  let singleWorkId: string | null = null;
-  const seriesWorkIds: string[] = [];
-  for (const work of layers.layers.works) {
-    if (work.kind === 'single') {
-      if (singleWorkId === null && work.assetId === rawId) {
-        singleWorkId = work.id;
-      }
-    } else if (work.members.includes(rawId)) {
-      seriesWorkIds.push(work.id);
-    }
-  }
   return {
     ok: true,
     value: {
@@ -214,9 +223,88 @@ export async function readAssetDetail(
       width: asset.width,
       height: asset.height,
       sha256: asset.sha256,
-      usage: { singleWorkId, seriesWorkIds },
+      usage: assetUsageFromWorks(layers.layers.works, rawId),
     },
   };
+}
+
+/**
+ * —— GET /api/library：素材库与作品列表的一次性聚合（studio-http.md §3）——
+ *
+ * `assets` 是 `AssetSummary` 加 `usage`（与 asset/:id 同一处实现，见上），
+ * `series` 是组照作品的 `{ id, memberCount }`（`memberCount` = `members.length`），
+ * 消掉素材网格「被引用」与作品列表「组照 · N 张」的逐条 N 次轻量 GET
+ * （ADR-0026 §3 第 5 项拍板，2026-10-19）。`kind` / `q` 是服务端过滤：
+ * kind 按 mime 前缀，q 按标题与路径末段文件名大小写不敏感匹配。
+ */
+export interface LibraryAsset {
+  readonly id: string;
+  readonly path: string;
+  readonly mime: string;
+  readonly width: number;
+  readonly height: number;
+  readonly sha256: string;
+  readonly title: string;
+  readonly usage: AssetUsage;
+}
+
+export interface SeriesSummary {
+  readonly id: string;
+  readonly memberCount: number;
+}
+
+export interface LibraryPayload {
+  readonly assets: readonly LibraryAsset[];
+  readonly series: readonly SeriesSummary[];
+}
+
+export type LibraryKindQuery = 'image' | 'video';
+
+export interface LibraryQuery {
+  readonly kind?: LibraryKindQuery;
+  readonly q?: string;
+}
+
+function fileNameOf(assetPath: string): string {
+  return assetPath.split(/[\\/]/).pop() ?? assetPath;
+}
+
+export async function readLibrary(
+  root: string | null,
+  query: LibraryQuery,
+): Promise<ContentResult<LibraryPayload>> {
+  if (root === null) {
+    return preconditionFailure('not-a-project');
+  }
+  // 容错读：坏内容文件只少一条引用/一件作品，聚合照常回。
+  const layers = await loadLayersTolerant(root);
+  if (!layers.ok) {
+    return failureOf(layers.failure);
+  }
+  const kindPrefix = query.kind === undefined ? null : `${query.kind}/`;
+  const needle = (query.q ?? '').trim().toLowerCase();
+  const assets = layers.layers.assets
+    .filter((asset) => kindPrefix === null || asset.mime.startsWith(kindPrefix))
+    .filter(
+      (asset) =>
+        needle.length === 0 ||
+        asset.title.toLowerCase().includes(needle) ||
+        fileNameOf(asset.originalPath).toLowerCase().includes(needle),
+    )
+    .map((asset) => ({
+      id: asset.id,
+      path: asset.originalPath,
+      mime: asset.mime,
+      width: asset.width,
+      height: asset.height,
+      sha256: asset.sha256,
+      title: asset.title,
+      usage: assetUsageFromWorks(layers.layers.works, asset.id),
+    }));
+  const series = layers.layers.works
+    .filter((work) => work.kind === 'series')
+    .map((work) => ({ id: work.id, memberCount: work.members.length }));
+  return { ok: true, value: { assets, series } };
 }
 
 /**

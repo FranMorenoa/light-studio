@@ -18,6 +18,7 @@ import type {
   CreateWorkRequest,
   ImportApplyPayload,
   ImportScanPayload,
+  LibraryPayload,
   ProjectView,
   SiteView,
   StatePayload,
@@ -28,6 +29,14 @@ import type {
 function mockId(tail: string): string {
   return `01JCQK5M7N9P2R4T6V8W0X2Z${tail}`.slice(0, 26);
 }
+
+/**
+ * ULID 形状判定（与 `@psb/project-io` 的 `ID_PATTERN` 同式）：mock 的换父环校验
+ * 只认 ULID 形状的 id（形状校验归 schema 的口径与真实服务一致）。不直接 import
+ * project-io——它是 Node 侧包，进浏览器 bundle 会拉进 `node:fs` 打挂 dev 页面；
+ * 权威式样变了这里会由 mock-client 测试（invalid-parent 用例）咬出偏差。
+ */
+const ULID_SHAPE = /^[0-9A-HJKMNP-TV-Z]{26}$/;
 
 const WORK_COVER = mockId('4A');
 const WORK_ALLEY = mockId('4B');
@@ -257,10 +266,11 @@ function workSummaryOf(content: MockWorkContent): MockWorkSummary {
   };
 }
 
-/** 页面列表行的投影：四个列表字段都从同一份页面存储推导（保存后跟着变，S5）。 */
+/** 页面列表行的投影：列表字段都从同一份页面存储推导（保存后跟着变，S5）；intro 原样带出。 */
 function pageSummaryOf(content: MockPageContent): NonNullable<StatePayload['pages']>[number] {
   const front = content.frontmatter;
   const kind = front['kind'];
+  const intro = front['intro'];
   return {
     id: typeof front['id'] === 'string' ? front['id'] : '',
     kind:
@@ -268,6 +278,8 @@ function pageSummaryOf(content: MockPageContent): NonNullable<StatePayload['page
         ? kind
         : 'custom',
     title: typeof front['title'] === 'string' ? front['title'] : '',
+    intro:
+      typeof intro === 'object' && intro !== null ? { ...(intro as Record<string, string>) } : {},
     order: typeof front['order'] === 'number' ? front['order'] : 0,
     inNavigation: front['inNavigation'] === true,
     withdrawn: front['withdrawn'] === true,
@@ -422,6 +434,24 @@ export function createMockClient(): StudioClient {
         value: { ...asset, usage: usageOf(id) } satisfies AssetDetailPayload,
       });
     },
+    library: () => {
+      // 与真实服务同一口径（studio-http.md §3 的 /api/library 行）：usage 由
+      // usageOf 反向推导，series 是组照作品的 memberCount。无服务端过滤参数。
+      return Promise.resolve({
+        ok: true as const,
+        value: {
+          assets: MOCK_ASSETS.map((asset) => ({ ...asset, usage: usageOf(asset.id) })),
+          series: [...workContents.values()]
+            .filter((content) => content.frontmatter['kind'] === 'series')
+            .map((content) => ({
+              id: typeof content.frontmatter['id'] === 'string' ? content.frontmatter['id'] : '',
+              memberCount: Array.isArray(content.frontmatter['members'])
+                ? (content.frontmatter['members'] as readonly unknown[]).length
+                : 0,
+            })),
+        } satisfies LibraryPayload,
+      });
+    },
     createWork: (input: CreateWorkRequest) => {
       const cover = input.kind === 'series' ? input.coverAssetId : undefined;
       const referenced =
@@ -517,11 +547,14 @@ export function createMockClient(): StudioClient {
           precondition: { reason: 'invalid-state', path: `content/pages/${id}.md` },
         });
       }
-      // 与真实服务同一口径（studio-http.md §3）：page 补丁没有 body 键的特权，
-      // 全部键按顶层字段替换；校验权威在服务端（PageSchema），mock 只做合并。
+      // 与真实服务同一口径（studio-http.md §3 注）：body 键写正文、其余键顶层
+      // 替换（page 与 work 同款 body 特权，ADR-0026 拍板）；frontmatter 校验
+      // 权威在服务端（PageSchema），mock 只做合并。
+      const requestedBody: unknown = patch['body'];
+      const { body: _dropped, ...fields } = patch;
       pageContents.set(id, {
-        frontmatter: { ...content.frontmatter, ...patch },
-        body: content.body,
+        frontmatter: { ...content.frontmatter, ...fields },
+        body: typeof requestedBody === 'string' ? requestedBody : content.body,
       });
       revision += 1;
       return Promise.resolve({
@@ -593,6 +626,41 @@ export function createMockClient(): StudioClient {
           errorKind: 'precondition' as const,
           precondition: { reason: 'invalid-state', path: 'content/collections.json' },
         });
+      }
+      // 与真实服务同一口径（studio-http.md §3，ADR-0026 拍板）：换父的跨条目
+      // 校验——parentId 指向不存在的合集给 invalid-parent，指向自己或自己的
+      // 后代给 parent-cycle；形状校验归 schema（非 ULID 字符串不在这里抢）。
+      if (typeof patch['parentId'] === 'string' && ULID_SHAPE.test(patch['parentId'])) {
+        const requested = patch['parentId'];
+        if (!collections.some((collection) => collection.id === requested)) {
+          return Promise.resolve({
+            ok: false as const,
+            errorKind: 'precondition' as const,
+            precondition: {
+              reason: 'invalid-parent',
+              path: 'content/collections.json',
+            },
+          });
+        }
+        const parentOf = new Map(collections.map((c) => [c.id, c.parentId]));
+        let cursor: string | null | undefined = requested;
+        const seen = new Set<string>();
+        let cyclic = requested === id;
+        while (typeof cursor === 'string' && !seen.has(cursor)) {
+          seen.add(cursor);
+          if (cursor === id) {
+            cyclic = true;
+            break;
+          }
+          cursor = parentOf.get(cursor);
+        }
+        if (cyclic) {
+          return Promise.resolve({
+            ok: false as const,
+            errorKind: 'precondition' as const,
+            precondition: { reason: 'parent-cycle', path: 'content/collections.json' },
+          });
+        }
       }
       const index = collections.indexOf(target);
       const merged: MockCollection = {

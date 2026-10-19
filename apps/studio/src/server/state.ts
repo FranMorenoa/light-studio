@@ -506,7 +506,8 @@ export class StudioService {
 
   /**
    * 页面/作品：`content/<pages|works>/<id>.md` 的 frontmatter 合并。正文默认
-   * 原样保留；work 补丁带 `body` 键时整体替换（见下方实现内的注释）。
+   * 原样保留；补丁带 `body` 键时整体替换（work 与 page 同款特权，studio-http.md
+   * §3 注，ADR-0026 拍板）。
    */
   private async applyEntityPatch(
     root: string,
@@ -538,12 +539,13 @@ export class StudioService {
         issues: [{ code: 'schema.invalid', path: ['frontmatter'] }],
       });
     }
-    // Wave 2（studio-http.md §3）：work 补丁允许 `body` 键写正文。正文不是
-    // frontmatter 字段，先摘出来、不进 WorkSchema；不给 body 就是「正文原样保留」，
-    // 给了就整体替换。文件读取在 withWriteLock 内，锁内读到的就是最新盘面。
+    // studio-http.md §3 注（ADR-0026 §3-4 拍板，2026-10-19）：work 与 page 补丁都
+    // 允许 `body` 键写正文。正文不是 frontmatter 字段，先摘出来、不进 Page/WorkSchema；
+    // 不给 body 就是「正文原样保留」，给了就整体替换。文件读取在 withWriteLock 内，
+    // 锁内读到的就是最新盘面。
     let patchFields = patch;
     let bodyOverride: string | undefined;
-    if (kind === 'work' && 'body' in patch) {
+    if ('body' in patch) {
       const requested = patch['body'];
       if (typeof requested !== 'string') {
         return usageFailureOf('body', 'string', typeof requested);
@@ -599,6 +601,28 @@ export class StudioService {
       return schemaFailure(relativePath, {
         issues: [{ code: 'schema.invalid', path: [index] }],
       });
+    }
+    // 换父的跨条目校验（studio-http.md §3，ADR-0026 §3-3 拍板，2026-10-19）：
+    // parentId 指向不存在的合集给 `invalid-parent`，指向自己或自己的后代给
+    // `parent-cycle`——树不能成环，且本地 API 与界面不是唯一调用方，界面拦截
+    // 只做第一道，服务端是最终权限。形状校验仍归 CollectionSchema（非 ULID 的
+    // 字符串走 schema 失败，不在这里抢）。
+    if ('parentId' in patch) {
+      const requested = patch['parentId'];
+      if (typeof requested === 'string' && ID_PATTERN.test(requested)) {
+        if (!list.some((other) => readEntryId(other) === requested)) {
+          return failureOf({
+            errorKind: 'precondition',
+            precondition: { reason: 'invalid-parent', path: relativePath },
+          });
+        }
+        if (requested === id || isDescendant(list, id, requested)) {
+          return failureOf({
+            errorKind: 'precondition',
+            precondition: { reason: 'parent-cycle', path: relativePath },
+          });
+        }
+      }
     }
     const merged = { ...entry, ...patch };
     const parsed = CollectionSchema.safeParse(merged);
@@ -680,6 +704,8 @@ export interface StateSummaries {
     readonly id: string;
     readonly kind: 'home' | 'about' | 'gallery' | 'detail-preset' | 'custom';
     readonly title: string;
+    /** `Localized<string>` 原样投影（studio-http.md §3 state 行，ADR-0026 拍板）。 */
+    readonly intro: Readonly<Record<string, string>>;
     readonly order: number;
     readonly inNavigation: boolean;
     readonly withdrawn: boolean;
@@ -704,6 +730,7 @@ function summariesPayload(layers: {
         id: string;
         kind: 'home' | 'about' | 'gallery' | 'detail-preset' | 'custom';
         title: string;
+        intro: Record<string, string>;
         order: number;
         inNavigation: boolean;
         withdrawn: boolean;
@@ -712,6 +739,9 @@ function summariesPayload(layers: {
         id: page.id,
         kind: page.kind,
         title: page.title,
+        // intro 是 Localized<string>（PageSchema 值原样投影，studio-http.md §3
+        // state 行）：浅拷贝防外部改到层缓存，界面列表取源语言那条显示。
+        intro: { ...page.intro },
         order: page.order,
         inNavigation: page.inNavigation,
         withdrawn: page.withdrawn,
@@ -762,6 +792,32 @@ function readEntryId(entry: unknown): unknown {
     return null;
   }
   return (entry as Record<string, unknown>)['id'];
+}
+
+/**
+ * `target` 是否在 `id` 的子树里（合集树换父的环校验）。只认结构化的
+ * `parentId` 映射；坏条目当成无父处理（容错读同款口径，不让一条坏数据打挂校验）。
+ */
+function isDescendant(list: readonly unknown[], id: string, target: unknown): boolean {
+  const parentOf = new Map<string, string | null>();
+  for (const entry of list) {
+    const entryId = readEntryId(entry);
+    if (typeof entryId !== 'string') {
+      continue;
+    }
+    const parent = (entry as Record<string, unknown>)['parentId'];
+    parentOf.set(entryId, typeof parent === 'string' ? parent : null);
+  }
+  let cursor: unknown = target;
+  const seen = new Set<string>();
+  while (typeof cursor === 'string' && !seen.has(cursor)) {
+    seen.add(cursor);
+    if (cursor === id) {
+      return true;
+    }
+    cursor = parentOf.get(cursor);
+  }
+  return false;
 }
 
 function isCheckValue(value: unknown): value is CheckCommandValue {

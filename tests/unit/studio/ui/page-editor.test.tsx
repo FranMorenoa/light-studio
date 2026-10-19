@@ -1,5 +1,6 @@
 /**
- * U-：页面编辑（Wave 4 S5，renderToStaticMarkup + 纯函数 + mock client 数据链路）。
+ * U-：页面编辑（Wave 4 S5，renderToStaticMarkup + 纯函数 + mock client 数据链路；
+ * ADR-0026 §3-4 拍板后正文开放）。
  *
  * 任务书 S5 的验收主轴：
  * - **改标题 → 保存 → 再读回**：走与容器完全相同的 StudioClient 通道
@@ -7,11 +8,12 @@
  *   `getPageContent` 与 `/api/state`），断言数据真的落盘又读得回来（本仓库没有
  *   DOM 测试渲染器——`@testing-library/react`/jsdom 都不在依赖白名单，交互细节
  *   归 e2e（D-112），与 work-editor / series-editor 同款分工）；
+ * - 正文（body）：拍板后 page 补丁带 `body` 键随同一笔保存落盘（studio-http.md
+ *   §3 注对 page 与 work 同样开放），改正文 → 保存 → 读回同链路断言；
  * - 撤下：`withdrawn` 补丁落盘后 `/api/state` 的列表投影标「已撤下」，页面文件
  *   不删（读回仍成功）；
- * - 契约口径：page 补丁只发 title / intro / inNavigation / withdrawn 四键
- *   （studio-http.md §3 注：body 键只对 kind='work' 开放）；intro 整对象替换时
- *   其它语言键保留。
+ * - 契约口径：page 补丁发 title / intro / inNavigation / withdrawn 四键 + body；
+ *   intro 整对象替换时其它语言键保留。
  */
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -49,6 +51,7 @@ const CLEAN_DRAFT: PageDraft = {
   intro: '临水映像的门面。',
   inNavigation: true,
   withdrawn: false,
+  body: '首页正文。',
 };
 
 function readyState(overrides: Partial<Extract<PageEditorViewState, { status: 'ready' }>> = {}) {
@@ -68,6 +71,7 @@ function renderView(
     sourceLocale?: string;
     onTitleChange?: (title: string) => void;
     onIntroChange?: (intro: string) => void;
+    onBodyChange?: (body: string) => void;
     onNavigationChange?: (value: boolean) => void;
     onWithdrawnChange?: (value: boolean) => void;
     onSave?: () => void;
@@ -79,6 +83,7 @@ function renderView(
       sourceLocale: overrides.sourceLocale ?? 'zh-CN',
       onTitleChange: overrides.onTitleChange ?? (() => undefined),
       onIntroChange: overrides.onIntroChange ?? (() => undefined),
+      onBodyChange: overrides.onBodyChange ?? (() => undefined),
       onNavigationChange: overrides.onNavigationChange ?? (() => undefined),
       onWithdrawnChange: overrides.onWithdrawnChange ?? (() => undefined),
       onSave: overrides.onSave ?? (() => undefined),
@@ -107,7 +112,7 @@ async function homePageId(): Promise<string> {
 }
 
 describe('页面编辑 · 数据链路（mock client，任务书 S5 验收主轴）', () => {
-  it('改标题 → 保存 → 再读回：内容与列表投影都是新标题', async () => {
+  it('改标题与正文 → 保存 → 再读回：内容与列表投影都是新值（ADR-0026 拍板后正文开放）', async () => {
     const client = createMockClient();
     const pageId = await homePageId();
 
@@ -115,35 +120,38 @@ describe('页面编辑 · 数据链路（mock client，任务书 S5 验收主轴
     if (!loaded.ok) {
       throw new Error('mock 读取页面不应失败');
     }
-    const saved = readPageDraft(loaded.value.frontmatter, 'zh-CN');
+    const saved = readPageDraft(loaded.value.frontmatter, 'zh-CN', loaded.value.body);
     expect(saved.title).toBe('首页');
     const introBefore = saved.intro;
     expect(introBefore.length).toBeGreaterThan(0);
+    expect(saved.body.length).toBeGreaterThan(0);
 
-    // 改标题（与容器 onSave 同一条补丁构造路径）
-    const draft = { ...saved, title: '山门' };
+    // 改标题 + 改正文（与容器 onSave 同一条补丁构造路径）
+    const draft = { ...saved, title: '山门', body: '新的正文。\n\n第二段。' };
     const save = await client.savePage(pageId, buildPagePatch(draft, {}, 'zh-CN'));
     if (!save.ok) {
       throw new Error('mock 保存页面不应失败');
     }
 
-    // 再读回：frontmatter 是新标题，intro 原样
+    // 再读回：frontmatter 与正文都是新值，intro 原样
     const again = await client.getPageContent(pageId);
     if (!again.ok) {
       throw new Error('mock 重读页面不应失败');
     }
-    const readBack = readPageDraft(again.value.frontmatter, 'zh-CN');
+    const readBack = readPageDraft(again.value.frontmatter, 'zh-CN', again.value.body);
     expect(readBack.title).toBe('山门');
+    expect(readBack.body).toBe('新的正文。\n\n第二段。');
     expect(readBack.intro).toBe(introBefore);
     expect(readBack.inNavigation).toBe(true);
 
-    // /api/state 的列表投影同步
+    // /api/state 的列表投影同步：标题跟新，intro 按 Localized 原样带出（拍板第 7 项）
     const state = await client.state();
     if (!state.ok) {
       throw new Error('mock state 不应失败');
     }
     const row = (state.value.pages ?? []).find((page: PageSummaryView) => page.id === pageId);
     expect(row?.title).toBe('山门');
+    expect(row?.intro).toMatchObject({ 'zh-CN': introBefore });
   });
 
   it('撤下 → 保存 → 列表标「已撤下」，页面文件不删（读回仍成功）', async () => {
@@ -153,7 +161,10 @@ describe('页面编辑 · 数据链路（mock client，任务书 S5 验收主轴
     if (!loaded.ok) {
       throw new Error('mock 读取页面不应失败');
     }
-    const draft = { ...readPageDraft(loaded.value.frontmatter, 'zh-CN'), withdrawn: true };
+    const draft = {
+      ...readPageDraft(loaded.value.frontmatter, 'zh-CN', loaded.value.body),
+      withdrawn: true,
+    };
     const save = await client.savePage(pageId, buildPagePatch(draft, {}, 'zh-CN'));
     expect(save.ok).toBe(true);
 
@@ -181,45 +192,58 @@ describe('页面编辑 · 数据链路（mock client，任务书 S5 验收主轴
 });
 
 describe('page-editor-model（纯函数）', () => {
-  it('readPageDraft：宽容缺省——intro 非映射给空串，布尔缺失给 false', () => {
-    expect(readPageDraft({}, 'zh-CN')).toEqual({
+  it('readPageDraft：宽容缺省——intro/body 缺失给空串，布尔缺失给 false', () => {
+    expect(readPageDraft({}, 'zh-CN', '')).toEqual({
       title: '',
       intro: '',
       inNavigation: false,
       withdrawn: false,
+      body: '',
     });
   });
 
-  it('readPageDraft：intro 缺源语言键时回退第一条字符串值', () => {
-    expect(readPageDraft({ ...FRONTMATTER, intro: { en: 'Only English.' } }, 'zh-CN').intro).toBe(
-      'Only English.',
+  it('readPageDraft：intro 缺源语言键时回退第一条字符串值；正文原样进草稿', () => {
+    const draft = readPageDraft(
+      { ...FRONTMATTER, intro: { en: 'Only English.' } },
+      'zh-CN',
+      '正文。',
     );
+    expect(draft.intro).toBe('Only English.');
+    expect(draft.body).toBe('正文。');
   });
 
-  it('buildPagePatch：只发四个可编辑键，intro 整对象替换时保留其它语言键', () => {
+  it('buildPagePatch：发四个可编辑键 + body，intro 整对象替换时保留其它语言键', () => {
     const patch = buildPagePatch(
-      { title: '新标题', intro: '新简介', inNavigation: false, withdrawn: true },
+      { title: '新标题', intro: '新简介', inNavigation: false, withdrawn: true, body: '新正文' },
       introAllOf(FRONTMATTER),
       'zh-CN',
     );
-    expect(Object.keys(patch).sort()).toEqual(['inNavigation', 'intro', 'title', 'withdrawn']);
+    expect(Object.keys(patch).sort()).toEqual([
+      'body',
+      'inNavigation',
+      'intro',
+      'title',
+      'withdrawn',
+    ]);
     expect(patch['intro']).toEqual({ 'zh-CN': '新简介', en: 'The front page.' });
     expect(patch['title']).toBe('新标题');
     expect(patch['inNavigation']).toBe(false);
     expect(patch['withdrawn']).toBe(true);
+    expect(patch['body']).toBe('新正文');
   });
 
-  it('isPageDirty：四字段任一不同即为脏', () => {
+  it('isPageDirty：四键 + 正文任一不同即为脏', () => {
     expect(isPageDirty(CLEAN_DRAFT, CLEAN_DRAFT)).toBe(false);
     expect(isPageDirty({ ...CLEAN_DRAFT, title: '改' }, CLEAN_DRAFT)).toBe(true);
     expect(isPageDirty({ ...CLEAN_DRAFT, intro: '改' }, CLEAN_DRAFT)).toBe(true);
     expect(isPageDirty({ ...CLEAN_DRAFT, inNavigation: false }, CLEAN_DRAFT)).toBe(true);
     expect(isPageDirty({ ...CLEAN_DRAFT, withdrawn: true }, CLEAN_DRAFT)).toBe(true);
+    expect(isPageDirty({ ...CLEAN_DRAFT, body: '改' }, CLEAN_DRAFT)).toBe(true);
   });
 });
 
 describe('PageEditorView（renderToStaticMarkup）', () => {
-  it('就绪态：标题输入框、简介文本域、两个复选框、保存按钮与返回链接', () => {
+  it('就绪态：标题输入框、简介文本域、正文 Markdown 编辑区、两个复选框、保存按钮与返回链接', () => {
     const html = renderView(readyState());
     expect(html).toContain(TEXT.editorHeading);
     expect(html).toContain(`value="首页"`);
@@ -227,6 +251,8 @@ describe('PageEditorView（renderToStaticMarkup）', () => {
     expect(html).toContain(TEXT.titleLabel);
     expect(html).toContain(TEXT.introLabel);
     expect(html).toContain('（zh-CN）');
+    expect(html).toContain(TEXT.bodyLabel);
+    expect(html).toContain('>首页正文。</textarea>');
     expect(html).toContain('checked');
     expect(html).toContain(`>${TEXT.save}</button>`);
     expect(html).toContain('href="#/pages"');
@@ -248,11 +274,14 @@ describe('PageEditorView（renderToStaticMarkup）', () => {
     expect(clean).not.toContain(TEXT.dirty);
   });
 
-  it('脏标记：任一字段与落盘值不同就显示', () => {
+  it('脏标记：任一字段（含正文）与落盘值不同就显示', () => {
     expect(renderView(readyState({ draft: { ...CLEAN_DRAFT, title: '改' } }))).toContain(
       TEXT.dirty,
     );
     expect(renderView(readyState({ draft: { ...CLEAN_DRAFT, inNavigation: false } }))).toContain(
+      TEXT.dirty,
+    );
+    expect(renderView(readyState({ draft: { ...CLEAN_DRAFT, body: '改正文' } }))).toContain(
       TEXT.dirty,
     );
   });

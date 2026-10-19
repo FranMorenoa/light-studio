@@ -1,11 +1,11 @@
 /**
- * 页面编辑页的容器（Wave 4 S5）：取数（`getPageContent`）→ 交给纯展示层
- * （PageEditorView）→ 保存（`savePage`，服务端走 `.lock`）→ 成功后通知外层
- * 重拉全局状态（列表的标题/导航/撤下标记跟着变）。
+ * 页面编辑页的容器（Wave 4 S5；ADR-0026 §3-4 拍板后正文开放）：取数
+ * （`getPageContent`）→ 交给纯展示层（PageEditorView）→ 保存（`savePage`，
+ * 服务端走 `.lock`）→ 成功后通知外层重拉全局状态（列表的标题/导航/撤下标记跟着变）。
  *
- * 只编辑契约允许的四个顶层字段：title / intro（源语言那条，其它语言键保留）/
- * inNavigation / withdrawn；modules、order、parentId 不进补丁（studio-http.md
- * §3 注：body 键只对 kind='work' 开放，页面 Markdown 正文本轮不可编辑）。
+ * 可编辑五个键：title / intro（源语言那条，其它语言键保留）/ inNavigation /
+ * withdrawn 四个 frontmatter 键 + `body` 正文（studio-http.md §3 注对 page 与
+ * work 同样开放，ADR-0026 拍板）；modules、order、parentId 不进补丁。
  * 界面层不碰 fs / git（ARCHITECTURE.md §11.1）。
  */
 import { useCallback, useEffect, useState } from 'react';
@@ -50,7 +50,7 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
         });
         return;
       }
-      const saved = readPageDraft(result.value.frontmatter, props.sourceLocale);
+      const saved = readPageDraft(result.value.frontmatter, props.sourceLocale, result.value.body);
       setIntroAll(readIntroAll(result.value.frontmatter));
       setState({
         status: 'ready',
@@ -77,6 +77,11 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
   const onIntroChange = useCallback(
     (intro: string): void =>
       patchReady((current) => ({ ...current, draft: { ...current.draft, intro } })),
+    [patchReady],
+  );
+  const onBodyChange = useCallback(
+    (body: string): void =>
+      patchReady((current) => ({ ...current, draft: { ...current.draft, body } })),
     [patchReady],
   );
   const onNavigationChange = useCallback(
@@ -132,6 +137,7 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
       sourceLocale={props.sourceLocale}
       onTitleChange={onTitleChange}
       onIntroChange={onIntroChange}
+      onBodyChange={onBodyChange}
       onNavigationChange={onNavigationChange}
       onWithdrawnChange={onWithdrawnChange}
       onSave={onSave}

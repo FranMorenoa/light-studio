@@ -124,6 +124,12 @@ export interface PageSummaryView {
   readonly id: string;
   readonly kind: 'home' | 'about' | 'gallery' | 'detail-preset' | 'custom';
   readonly title: string;
+  /**
+   * `Localized<string>` 原样投影（studio-http.md §3 state 行，ADR-0026 拍板）：
+   * 与 title 同为 PageSchema 值原样带出——title 在 schema 里是纯字符串、intro
+   * 是本地化映射；界面列表取源语言那条显示。
+   */
+  readonly intro: Localized<string>;
   readonly order: number;
   readonly inNavigation: boolean;
   readonly withdrawn: boolean;
@@ -158,6 +164,29 @@ export interface AssetDetailPayload {
   readonly height: number;
   readonly sha256: string;
   readonly usage: AssetUsageView;
+}
+
+/**
+ * `GET /api/library` 的素材行（studio-http.md §3，ADR-0026 拍板）：
+ * `AssetSummary` 加 `usage`，usage 与 asset/:id 同一处实现。
+ */
+export interface LibraryAssetView extends AssetSummaryView {
+  readonly usage: AssetUsageView;
+}
+
+/**
+ * `GET /api/library` 的组照行：组照作品（kind='series'）的
+ * `{ id, memberCount }`，`memberCount` = `members.length`（作品列表「组照 · N 张」一次取齐）。
+ */
+export interface SeriesSummaryView {
+  readonly id: string;
+  readonly memberCount: number;
+}
+
+/** `GET /api/library` 的成功载荷。 */
+export interface LibraryPayload {
+  readonly assets: readonly LibraryAssetView[];
+  readonly series: readonly SeriesSummaryView[];
 }
 
 /**
@@ -227,8 +256,9 @@ export interface WorkContentPayload {
 
 /**
  * GET /api/content/page/:id 的成功载荷（studio-http.md §3：形状同 work 那条）。
- * `frontmatter` 是 `Page` 的字段原始映射（页面编辑只挑 title / intro /
- * inNavigation / withdrawn 四个可编辑字段，§3 注只给 kind='work' 允许 body 键）。
+ * `frontmatter` 是 `Page` 的字段原始映射（页面编辑挑 title / intro /
+ * inNavigation / withdrawn 四个可编辑字段与 `body` 正文；§3 注对 work 与 page
+ * 同样开放 `body` 键，ADR-0026 拍板）。
  */
 export type PageContentPayload = WorkContentPayload;
 

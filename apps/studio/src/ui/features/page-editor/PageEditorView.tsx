@@ -18,6 +18,7 @@ import {
   stackStyle,
 } from '../../app/styles.js';
 import type { ErrorKind } from '../../data/types.js';
+import { isPageDirty } from './page-editor-model.js';
 import type { PageDraft } from './page-editor-model.js';
 
 /** 一次保存的结局；失败保留信封的 errorKind 与可选文件路径。 */
@@ -43,6 +44,7 @@ export interface PageEditorViewProps {
   readonly sourceLocale: string;
   readonly onTitleChange: (title: string) => void;
   readonly onIntroChange: (intro: string) => void;
+  readonly onBodyChange: (body: string) => void;
   readonly onNavigationChange: (inNavigation: boolean) => void;
   readonly onWithdrawnChange: (withdrawn: boolean) => void;
   readonly onSave: () => void;
@@ -54,6 +56,15 @@ const introAreaStyle: CSSProperties = {
   width: '100%',
   minHeight: '6rem',
   resize: 'vertical',
+};
+
+/** 正文区：Markdown 源文编辑（与作品编辑页的正文同款，保存随同一笔补丁落盘）。 */
+const bodyAreaStyle: CSSProperties = {
+  ...inputStyle,
+  width: '100%',
+  minHeight: '10rem',
+  resize: 'vertical',
+  fontFamily: 'var(--mono, monospace)',
 };
 
 const statusStyle: CSSProperties = {
@@ -90,11 +101,7 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
   }
 
   const current = props.state;
-  const dirty =
-    current.draft.title !== current.saved.title ||
-    current.draft.intro !== current.saved.intro ||
-    current.draft.inNavigation !== current.saved.inNavigation ||
-    current.draft.withdrawn !== current.saved.withdrawn;
+  const dirty = isPageDirty(current.draft, current.saved);
   return (
     <div style={pageStyle}>
       <h2 style={headingStyle}>{text.editorHeading}</h2>
@@ -122,6 +129,18 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
             props.onIntroChange(event.currentTarget.value)
           }
           style={introAreaStyle}
+          spellCheck={false}
+        />
+        <label htmlFor="page-editor-body" style={mutedStyle}>
+          {text.bodyLabel}
+        </label>
+        <textarea
+          id="page-editor-body"
+          value={current.draft.body}
+          onChange={(event: ChangeEvent<HTMLTextAreaElement>) =>
+            props.onBodyChange(event.currentTarget.value)
+          }
+          style={bodyAreaStyle}
           spellCheck={false}
         />
         <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>

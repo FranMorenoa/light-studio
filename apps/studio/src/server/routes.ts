@@ -15,6 +15,7 @@ import {
   deleteCollection,
   deleteWork,
   readAssetDetail,
+  readLibrary,
   readPageContent,
   readWorkContent,
 } from './content.js';
@@ -234,6 +235,25 @@ export async function handleRequest(
     case '/api/state':
       await respondRead(res, method, pathname, async () => {
         sendEnvelope(res, await deps.service.state());
+      });
+      return;
+    case '/api/library':
+      // 素材库聚合（studio-http.md §3）：query 可选——kind 只认 image|video，
+      // q 任意字符串（服务端按标题与文件名过滤，与界面 library-filter 同口径）。
+      await respondRead(res, method, pathname, async () => {
+        const kind = url.searchParams.get('kind');
+        if (kind !== null && kind !== 'image' && kind !== 'video') {
+          sendEnvelope(res, usageFailure('kind', 'image | video | （省略）', kind));
+          return;
+        }
+        const q = url.searchParams.get('q') ?? undefined;
+        sendEnvelope(
+          res,
+          await readLibrary(deps.service.root, {
+            ...(kind === null ? {} : { kind }),
+            ...(q === undefined ? {} : { q }),
+          }),
+        );
       });
       return;
     case '/api/timeline':

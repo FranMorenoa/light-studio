@@ -249,6 +249,7 @@ export const zhCNMessages = {
     titleLabel: '标题',
     introLabel: '简介',
     introLocale: '（{locale}）',
+    bodyLabel: '正文（Markdown）',
     navigationLabel: '进导航',
     withdrawnLabel: '撤下页面',
     withdrawnHint: '撤下后不进导航与站点地图，页面文件保留，可随时恢复。',
@@ -545,6 +546,7 @@ export const enMessages = {
     titleLabel: 'Title',
     introLabel: 'Intro',
     introLocale: ' ({locale})',
+    bodyLabel: 'Body (Markdown)',
     navigationLabel: 'Show in navigation',
     withdrawnLabel: 'Withdraw the page',
     withdrawnHint:
