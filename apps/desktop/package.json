@@ -8,7 +8,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json && node scripts/sync-preload.mjs",
     "start": "pnpm run build && node scripts/start.mjs",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "pnpm run build && node scripts/smoke.mjs"
   },
   "devDependencies": {
     "electron": "44.9.0"

@@ -13,8 +13,7 @@
  * token, uiUrl }`，preload 转交界面。
  */
 import { existsSync } from 'node:fs';
-import { stat } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import type { ChildProcess } from 'node:child_process';
 
 import { app, BrowserWindow, dialog, ipcMain, shell, type OpenDialogOptions } from 'electron';
@@ -24,8 +23,10 @@ import {
   isProjectRootDir,
   killTree,
   pickFreePort,
+  resolveImportPaths,
   startApi,
   startUi,
+  startUiWithRetry,
   waitForUi,
 } from './services.js';
 import { addRecent, readRecentFile, writeRecentFile } from './session.js';
@@ -35,8 +36,6 @@ import type { ShellState } from './window.js';
 
 /** API 与界面的就绪超时（任务书 S2：15s）。 */
 const START_TIMEOUT_MS = 15_000;
-/** 界面端口竞态重试上限（Vite `strictPort: true`，抢不到就重选）。 */
-const UI_PORT_ATTEMPTS = 3;
 /** 目录选择器的不合格重选上限（任务书 S3：3 次后退出）。 */
 const PICK_ATTEMPTS = 3;
 
@@ -48,9 +47,6 @@ interface DesktopSession {
   readonly uiUrl: string;
 }
 
-/** 拖拽路径被拒的原因（界面按它出文案，壳不拼成品句子）。 */
-type ImportPathsReason = 'no-project' | 'outside-root' | 'expect-one-directory';
-
 /** 取 `--name value` 形式的参数（与 `apps/studio/scripts/serve.mjs` 同款）。 */
 function argValue(argv: readonly string[], name: string): string | undefined {
   const index = argv.indexOf(name);
@@ -60,6 +56,13 @@ function argValue(argv: readonly string[], name: string): string | undefined {
 const state: ShellState = {
   projectRoot: argValue(process.argv, '--project') ?? null,
 };
+
+// 冒烟与自动化测试的隔离开关：重定向 userData（最近项目、Chromium 缓存都进去），
+// 不碰真实用户数据，也不与正在运行的壳抢单实例锁。必须先于 app ready 调用。
+const userDataOverride = process.env.PSB_DESKTOP_USER_DATA;
+if (userDataOverride !== undefined && userDataOverride.length > 0) {
+  app.setPath('userData', userDataOverride);
+}
 
 /** 本壳拉起的两棵子进程树；null = 还没起或已经收尾。 */
 let running: { api: ChildProcess; ui: ChildProcess } | null = null;
@@ -78,7 +81,7 @@ ipcMain.on('psb:session:sync', (event) => {
 ipcMain.handle('psb:project:pick', () => pickProjectRoot(1));
 ipcMain.handle('psb:project:open', (_event, root: unknown) => openProject(root));
 ipcMain.handle('psb:reveal', (_event, target: unknown) => revealInFolder(target));
-ipcMain.handle('psb:import:paths', (_event, paths: unknown) => resolveImportPaths(paths));
+ipcMain.handle('psb:import:paths', (_event, paths: unknown) => resolveImportPathsForSession(paths));
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
@@ -161,7 +164,12 @@ async function startSession(projectRoot: string): Promise<void> {
   try {
     const { child: api, session: apiSession } = await startApi(projectRoot, START_TIMEOUT_MS);
     watchForCrash(api, 'API 服务');
-    const ui = await startUiWithRetry(projectRoot);
+    const ui = await startUiWithRetry(projectRoot, {
+      pickPort: pickFreePort,
+      start: startUi,
+      wait: (uiPort) => waitForUi(uiPort, START_TIMEOUT_MS),
+      kill: killTree,
+    });
     watchForCrash(ui.child, '界面');
     running = { api, ui: ui.child };
     state.projectRoot = projectRoot;
@@ -205,27 +213,6 @@ async function restartSession(projectRoot: string): Promise<void> {
     win.destroy();
   }
   await startSession(projectRoot);
-}
-
-/** 起界面并轮询就绪；端口竞态（选完被抢、Vite strictPort 退出）重选重试。 */
-async function startUiWithRetry(
-  projectRoot: string,
-): Promise<{ child: ChildProcess; port: number }> {
-  let lastError: unknown = new Error('界面未启动');
-  for (let attempt = 1; attempt <= UI_PORT_ATTEMPTS; attempt += 1) {
-    const port = await pickFreePort();
-    const child = startUi(projectRoot, port);
-    try {
-      await waitForUi(port, START_TIMEOUT_MS);
-      return { child, port };
-    } catch (error: unknown) {
-      lastError = error;
-      if (child.pid !== undefined) {
-        killTree(child.pid);
-      }
-    }
-  }
-  throw lastError;
 }
 
 function watchForCrash(child: ChildProcess, label: string): void {
@@ -295,42 +282,19 @@ function revealInFolder(target: unknown): boolean {
 }
 
 /**
- * 拖拽导入的路径校验（D-148）：目录原样认；文件取所在目录；全部必须落在项目
- * 根之内。最终必须收敛到**一个**来源目录（v0 不做逐文件选择），交给既有的
- * `POST /api/import/scan`——壳不读文件内容，只转交路径。
+ * 拖拽导入的路径校验（D-148）：真正的校验逻辑在 services（可单测）；这里只补
+ * 「还没有项目」这层会话判断。
  */
-async function resolveImportPaths(
+async function resolveImportPathsForSession(
   paths: unknown,
-): Promise<{ ok: true; directory: string } | { ok: false; reason: ImportPathsReason }> {
+): Promise<
+  | { ok: true; directory: string }
+  | { ok: false; reason: 'no-project' | 'outside-root' | 'expect-one-directory' }
+> {
   if (session === null) {
     return { ok: false, reason: 'no-project' };
   }
-  if (!Array.isArray(paths) || paths.length === 0) {
-    return { ok: false, reason: 'expect-one-directory' };
-  }
-  const directories = new Set<string>();
-  for (const entry of paths) {
-    if (typeof entry !== 'string' || entry.trim().length === 0) {
-      continue;
-    }
-    const abs = resolve(entry);
-    if (!isInside(session.root, abs)) {
-      return { ok: false, reason: 'outside-root' };
-    }
-    try {
-      const info = await stat(abs);
-      directories.add(info.isDirectory() ? abs : dirname(abs));
-    } catch {
-      return { ok: false, reason: 'outside-root' };
-    }
-  }
-  if (directories.size !== 1) {
-    return { ok: false, reason: 'expect-one-directory' };
-  }
-  const directory = [...directories][0];
-  return directory === undefined
-    ? { ok: false, reason: 'expect-one-directory' }
-    : { ok: true, directory };
+  return resolveImportPaths(session.root, paths);
 }
 
 /** 记最近项目（写失败忽略——壳私有状态，不值得打扰用户）。 */

@@ -10,9 +10,9 @@
  * 不按名字杀（用户可能有别的 electron/node 进程）。
  */
 import { spawn, type ChildProcess } from 'node:child_process';
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { createServer as createNetServer, type AddressInfo } from 'node:net';
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** dist/services.js → apps/desktop → 仓库根（spawn 的 cwd 与既有入口都在这）。 */
@@ -101,6 +101,30 @@ export function pickFreePort(): Promise<number> {
 }
 
 /**
+ * 轮询 `session.json` 直到它属于 `expectedPid` 这个进程（防陈旧文件：上一轮没清
+ * 干净的文件 pid 不符，继续等本次服务覆写）。纯 Node 逻辑（D-152 单测：临时目录
+ * + 假 pid，含陈旧与超时分支）；`read` 供测试注入。
+ */
+export async function waitForSession(
+  sessionFile: string,
+  expectedPid: number,
+  timeoutMs: number,
+  read: (path: string) => Promise<string> = readFileOrEmpty,
+): Promise<ApiSession> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const session = parseSessionFile(await read(sessionFile), expectedPid);
+    if (session !== null) {
+      return session;
+    }
+    if (Date.now() > deadline) {
+      throw new Error(`等待 API 就绪超时（${String(timeoutMs)}ms）：${sessionFile}`);
+    }
+    await sleep(250);
+  }
+}
+
+/**
  * 起 API 子进程：Electron 自带 Node（`ELECTRON_RUN_AS_NODE=1`）直接跑
  * `serve.mjs`，参数只有 `--project`（端口由内核选，D-111 的入口不变）；
  * `INIT_CWD` 指向项目根，serve.mjs 按它解析相对路径。返回子进程与会话。
@@ -128,14 +152,17 @@ export async function startApi(
       if (child.exitCode !== null || child.signalCode !== null) {
         throw new Error(`API 子进程提前退出（退出码 ${String(child.exitCode)}）\n${stderrTail()}`);
       }
-      const session = parseSessionFile(await readFileOrEmpty(sessionFile), pid);
-      if (session !== null) {
-        return { child, session };
-      }
-      if (Date.now() > deadline) {
+      const remaining = deadline - Date.now();
+      if (remaining <= 0) {
         throw new Error(`等待 API 就绪超时（${String(timeoutMs)}ms）\n${stderrTail()}`);
       }
-      await sleep(250);
+      try {
+        // 短窗轮询：窗口内要么拿到会话，要么回头检查子进程是否已退、时间是否耗尽。
+        const session = await waitForSession(sessionFile, pid, Math.min(remaining, 250));
+        return { child, session };
+      } catch {
+        // 本轮窗口没等到：回循环顶。
+      }
     }
   } catch (error: unknown) {
     // 失败路径不留孤儿：ELECTRON_RUN_AS_NODE 的进程名仍是 electron.exe，只能按 pid 杀。
@@ -229,4 +256,82 @@ function createTail(child: ChildProcess, maxLines = 12): () => string {
     }
   });
   return () => lines.join('\n');
+}
+
+/** 拖拽路径被拒的原因（界面按它出文案，壳不拼成品句子）。 */
+export type ImportPathsReason = 'outside-root' | 'expect-one-directory';
+
+/**
+ * 拖拽导入的路径校验（D-148）：目录原样认；文件取所在目录；全部必须落在项目根
+ * 之内。最终必须收敛到**一个**来源目录（v0 不做逐文件选择），交给既有的
+ * `POST /api/import/scan`——壳不读文件内容，只转交路径。纯 Node + fs（单测用
+ * 临时目录覆盖根内 / 根外 / 文件 / 多目录分支）；「还没有项目」由 main 侧判断。
+ */
+export async function resolveImportPaths(
+  root: string,
+  paths: unknown,
+): Promise<{ ok: true; directory: string } | { ok: false; reason: ImportPathsReason }> {
+  if (!Array.isArray(paths) || paths.length === 0) {
+    return { ok: false, reason: 'expect-one-directory' };
+  }
+  const directories = new Set<string>();
+  for (const entry of paths) {
+    if (typeof entry !== 'string' || entry.trim().length === 0) {
+      continue;
+    }
+    const abs = resolve(entry);
+    if (!isInside(root, abs)) {
+      return { ok: false, reason: 'outside-root' };
+    }
+    try {
+      const info = await stat(abs);
+      directories.add(info.isDirectory() ? abs : dirname(abs));
+    } catch {
+      return { ok: false, reason: 'outside-root' };
+    }
+  }
+  if (directories.size !== 1) {
+    return { ok: false, reason: 'expect-one-directory' };
+  }
+  const directory = [...directories][0];
+  return directory === undefined
+    ? { ok: false, reason: 'expect-one-directory' }
+    : { ok: true, directory };
+}
+
+/** 起界面子进程的外部依赖（main 注入真实实现，单测注入假件）。 */
+export interface UiStartHooks {
+  readonly pickPort: () => Promise<number>;
+  readonly start: (projectRoot: string, uiPort: number) => ChildProcess;
+  readonly wait: (uiPort: number) => Promise<void>;
+  readonly kill: (pid: number) => void;
+}
+
+/** 界面端口竞态重试上限（Vite `strictPort: true`，抢不到就重选）。 */
+export const UI_PORT_ATTEMPTS = 3;
+
+/**
+ * 起界面并轮询就绪；端口竞态（选完被抢、Vite strictPort 退出）重选重试至多
+ * `UI_PORT_ATTEMPTS` 次，失败路径杀掉起了一半的子进程。逻辑在这里收拢成纯编排
+ * （D-152），依赖经 `hooks` 注入，单测用假件覆盖「失败重试 / 耗尽抛错」分支。
+ */
+export async function startUiWithRetry(
+  projectRoot: string,
+  hooks: UiStartHooks,
+): Promise<{ child: ChildProcess; port: number }> {
+  let lastError: unknown = new Error('界面未启动');
+  for (let attempt = 1; attempt <= UI_PORT_ATTEMPTS; attempt += 1) {
+    const port = await hooks.pickPort();
+    const child = hooks.start(projectRoot, port);
+    try {
+      await hooks.wait(port);
+      return { child, port };
+    } catch (error: unknown) {
+      lastError = error;
+      if (child.pid !== undefined) {
+        hooks.kill(child.pid);
+      }
+    }
+  }
+  throw lastError;
 }

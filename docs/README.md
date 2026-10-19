@@ -108,4 +108,5 @@ status: living
 - [Wave 5 工作树日志（E 树：studio-w5-publish）](records/2026-10-19-w5-log.md)
 - [Wave 5 单树交付报告（E 树：studio-w5-publish → 主会话）](records/2026-10-19-w5-report.md)
 - [Wave 6 工作树日志（A 树：w6-a-desktop）](records/2026-10-19-w6-log.md)
+- [Wave 6 单树交付报告（A 树：w6-a-desktop → 主会话）](records/2026-10-19-w6-report.md)
 - [记录层约定](records/README.md) —— docs/records/ 放什么、怎么命名、为什么只增不改；发布与治理变更记录的固定四项
