@@ -289,13 +289,15 @@ export class StudioService {
 
   /** —— GET /api/state：每次都重新读盘，外部编辑器的改动当场可见 —— */
   async state(): Promise<
-    ServiceResult<{
-      root: string;
-      project: unknown;
-      lock: unknown;
-      counts: ProjectCounts;
-      problems: readonly StateProblem[];
-    }>
+    ServiceResult<
+      {
+        root: string;
+        project: unknown;
+        lock: unknown;
+        counts: ProjectCounts;
+        problems: readonly StateProblem[];
+      } & StateSummaries
+    >
   > {
     const root = this.activeRoot;
     if (root === null) {
@@ -639,15 +641,33 @@ function layersPayload(
 }
 
 /**
- * `state` 追加的列表视图（studio-http.md §3 的 `works?` / `pages?`）。
+ * `state` 追加的列表视图（studio-http.md §3 的 `works?` / `pages?` / `assets?` /
+ * `collections?`，字段照抄）。
  *
  * 只做投影：不读检查结论、不猜「脏/新」。`badge` 第一波恒为 `idle`，界面拿到
  * CHK 结果后自己标；服务端不维护第二份状态（红线 2：同一件事只有一处权威）。
+ * `AssetSummary.path` 是 Asset 的 `originalPath`（相对项目根）；
+ * `CollectionSummary.memberCount` 是 `workIds.length`。
  */
-function summariesPayload(layers: {
-  readonly pages: readonly unknown[];
-  readonly works: readonly unknown[];
-}): {
+export interface AssetSummary {
+  readonly id: string;
+  readonly path: string;
+  readonly mime: string;
+  readonly width: number;
+  readonly height: number;
+  readonly sha256: string;
+  readonly title: string;
+}
+
+export interface CollectionSummary {
+  readonly id: string;
+  readonly parentId: string | null;
+  readonly name: string;
+  readonly order: number;
+  readonly memberCount: number;
+}
+
+export interface StateSummaries {
   works: readonly {
     readonly id: string;
     readonly kind: 'single' | 'series';
@@ -662,7 +682,16 @@ function summariesPayload(layers: {
     readonly inNavigation: boolean;
     readonly withdrawn: boolean;
   }[];
-} {
+  assets: readonly AssetSummary[];
+  collections: readonly CollectionSummary[];
+}
+
+function summariesPayload(layers: {
+  readonly pages: readonly unknown[];
+  readonly works: readonly unknown[];
+  readonly assets: readonly unknown[];
+  readonly collections: readonly unknown[];
+}): StateSummaries {
   return {
     works: layers.works.map((entry) => {
       const work = entry as { id: string; kind: 'single' | 'series'; title: string };
@@ -684,6 +713,42 @@ function summariesPayload(layers: {
         order: page.order,
         inNavigation: page.inNavigation,
         withdrawn: page.withdrawn,
+      };
+    }),
+    assets: layers.assets.map((entry) => {
+      const asset = entry as {
+        id: string;
+        originalPath: string;
+        mime: string;
+        width: number;
+        height: number;
+        sha256: string;
+        title: string;
+      };
+      return {
+        id: asset.id,
+        path: asset.originalPath,
+        mime: asset.mime,
+        width: asset.width,
+        height: asset.height,
+        sha256: asset.sha256,
+        title: asset.title,
+      };
+    }),
+    collections: layers.collections.map((entry) => {
+      const collection = entry as {
+        id: string;
+        parentId: string | null;
+        name: string;
+        order: number;
+        workIds: readonly string[];
+      };
+      return {
+        id: collection.id,
+        parentId: collection.parentId,
+        name: collection.name,
+        order: collection.order,
+        memberCount: collection.workIds.length,
       };
     }),
   };
