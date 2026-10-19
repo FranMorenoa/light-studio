@@ -1058,6 +1058,13 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **汇流验收（主会话，2026-10-19 晨）**：分支终态 `pnpm check` 89 文件 975 通过 + 1 跳过、`pnpm test:e2e` 1 passed、`pnpm docs:check` 8 条规则全绿；`--no-ff` 并入 `main`（`eefd333`），另补 `98df4a8` 把 D-120～D-127 落进决策表、D-094 标为已落地。合并后 `main` 复跑 `pnpm check`（89 文件 975 + 1 跳过）、`pnpm docs:check`、`pnpm test:e2e`（1 passed，6.4s）全绿。复核期间有一次未复现的 `pnpm check` 失败（07:52），此后连续 5 次全量运行全绿，按偶发记录在 `ADR-0025` §4，不当作已解决。
 - **教训**：① 冻结契约的排序约束要对照正文读——「按 `w` 升序」在「每档双格式」的语境下只能是非严格读法，实现先写、测试后锁，就把误读固化成了两层；② 端到端断言只查「能取到」不查「字节对」时，搬运类 bug（错拷、串档）全部漏网，凡有内容指纹可比对的地方就直接比指纹；③ 「导入即发布」（自动给导入作品分配地址）是产品语义变化，本轮按待拍板处理、未替产品决定。
 
+### Round 27（2026-10-19，阶段 2 Wave 4 单树连续推进：素材库 + 组照 + 合集树 + 页面编辑）
+
+- **任务**：按 `docs/dev/wave4-brief.md` 用一个智能体在单树 `feat/w4-solo` 串行推进 Wave 4 六片：S1 服务端读写面（`/api/state` 增 `assets` / `collections` 只读投影、`/api/content/asset/:id` 详情与 usage 反查、work 建/删、page 读、collection 建/删）、S2 素材库（只读网格 + 搜索筛选 + 引用详情侧栏）、S3 组照（素材库多选建组、成员有序编辑、设封面、解散）、S4 合集树（树形增删改移，`CollectionSummary` 按该活文档 §5 流程先补 `workIds` 再实现）、S5 页面编辑（只改 `title` / `intro` / `inNavigation` / `withdrawn` 四键，正文 `body` 特权不开放）、S6 收尾（e2e 素材库冒烟、收尾报告与本轮记录）。判断落 `ADR-0026`：D-129～D-135 七条树内判断 + §2 其余实现判断逐条收录；§3 八项契约/行为悬置点待拍板（失败信封 `paths`/`children` 形状、precondition `reason` 词表、save 的 `parentId` 跨条目约束、page 补丁 `body` 特权、批量 usage 通道、`WorkSummary.memberCount` 口径、`PageSummary` intro 摘要、组照编辑标题输入去留）。
+- **门禁（分支终态，收尾轮实跑）**：`pnpm check` 退出码 0（tsc 通过、eslint 0 问题、depcruise no dependency violations（185 modules, 646 dependencies）、prettier 通过，Test Files 97 passed (97) / Tests 1080 passed | 1 skipped (1081)）；`pnpm docs:check` 8 条规则全过；`pnpm test:e2e` 2 passed（5.7s，原作品链路冒烟 + 素材库冒烟，双服务 4319/4320）。待汇流验收。
+- **要点**：素材库只读（浏览与引用反查不写盘）；组照成员顺序 = `members` 数组顺序，移出封面成员回落 `null`（跟随首张）；合集删除不级联（只删自身，有子给 `has-children` 拒删）；「导入不发布、用户分配地址后进闭包」口径维持（`ADR-0025` 待拍板项）；`docs/specs/*.md` 冻结集全程未动。
+- **教训**：任务书不是契约——brief S1 写的 `GET /api/library` 路由与 §5.6 的 `@testing-library/react` 都与实际交付面/依赖白名单不符，实现以契约为准并逐条记进日志偏差；e2e 冒烟的断言数字以夹具实况为准（素材 11 份，不是任务书写的 5 张）。
+
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。
 
