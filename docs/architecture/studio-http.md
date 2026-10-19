@@ -28,6 +28,8 @@
 | `POST` | `/api/save` | `{ kind: 'page' \| 'work' \| 'collection' \| 'project', id: string, patch: object }` | `{ savedAt, revision }` |
 | `POST` | `/api/check` | `{ level: 'save' \| 'publish' }` | `{ report, conclusions }`（形状同 CLI 信封的 `value`） |
 | `POST` | `/api/build` | `{ allowPartial?: boolean }` | `202 { taskId }`（进度走 SSE） |
+| `POST` | `/api/publish` | `{}`（body 可省略；**不接受任何参数**） | `202 { taskId }`（进度走 SSE，事件形状同 build；服务端内部调 `runPublish`——**强制重建**并发布到 `dist/<locale>/`，`task.done` 的 `artifacts` 是各语言正式目录；发布不更新 `.preview/`，`task.done.ok` 时**不发** `preview.ready`。发布语义（含 `--exclude` 与逐件留档）以 `skill-commands.md` §5.4 为准，本路由不透传任何发布参数；同一时刻最多一个发布任务，发布已在跑时第二个请求给 `precondition` / `publish-in-progress`） |
+| `GET` | `/api/publish-record` | —（query 一律忽略） | `PublishRecord`（形状 = `build-output.md` §10 的七个字段；按 `project.site.locales` 顺序取第一份存在的 `dist/<locale>/publish-record.json`——一次发布各语言记录的 `publishId` 相同，取哪份等价；没有发布过给 `precondition` / `not-found`） |
 | `GET` | `/api/preview/:locale/*` | — | 静态文件（`dist/.preview/<locale>/…`，只读） |
 | `GET` | `/api/events` | — | `text/event-stream`（见 §4） |
 | `POST` | `/api/import/scan` | `{ directory?: string }` | `{ directory, candidates: ImportCandidate[] }`（`ImportCandidate = { path, fileName, bytes, mime, width, height, sha256, duplicateOf }`；`duplicateOf` 是已存在 Asset 的 id，无重复为 `null`；只读，不写盘） |

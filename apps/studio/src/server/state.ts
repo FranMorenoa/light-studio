@@ -43,6 +43,7 @@ import {
   loadLayersTolerant,
   runBuild,
   runCheck,
+  runPublish,
   systemDeps,
   toLockSnapshot,
   withWriteLock,
@@ -437,7 +438,7 @@ export class StudioService {
     const project = await readProject(root);
     const total = project.ok ? project.value.site.locales.length : 0;
     const taskId = this.options.newId();
-    const accepted = this.options.runner.submit(taskId, total, async () => {
+    const accepted = this.options.runner.submit(taskId, total, 'build', async () => {
       const outcome = await runBuild(this.commandContext(), {
         global: { root, waitSeconds: 0, noCommit: true, quiet: true },
         build: { locales: [], preview: true, allowPartial },
@@ -455,6 +456,55 @@ export class StudioService {
     });
     // 队列忙：不排队、不抢占（G2-12 的口径），让调用方稍后重试。
     if (!accepted) {
+      return failureOf({ errorKind: 'locked', lock: null, lockReadable: false });
+    }
+    return { ok: true, value: { taskId } };
+  }
+
+  /**
+   * —— POST /api/publish：202 + taskId，进度走 SSE（studio-http.md §3）——
+   *
+   * 服务端内部调 `runPublish`（与 CLI 同一实现，不经 HTTP、不复制发布逻辑）：强制重建、
+   * 清单核对、发布级检查、`publish-record.json` 全在内核。Studio 侧 `noCommit: true`——
+   * 发布的 git 记录语义（§7「发布记录与输入状态成对」）归 CLI 场景；Studio 的保存链
+   * 已在每次保存时提交，这里不再追加（与 startBuild 同一取舍）。
+   */
+  async startPublish(): Promise<ServiceResult<{ taskId: string }>> {
+    const root = this.activeRoot;
+    if (root === null) {
+      return preconditionFailure('not-a-project');
+    }
+    const project = await readProject(root);
+    const total = project.ok ? project.value.site.locales.length : 0;
+    const taskId = this.options.newId();
+    // 先提交再分流：忙/闲的判定与提交之间没有 await，第二个请求拿到的分支由
+    // **提交时**执行槽里的任务种类决定（studio-http.md §3 /api/publish 行）。
+    const accepted = this.options.runner.submit(taskId, total, 'publish', async () => {
+      const outcome = await runPublish(this.commandContext(), {
+        global: { root, waitSeconds: 0, noCommit: true, quiet: true },
+        publish: { locales: [], excludes: [] },
+      });
+      const value = outcome.value;
+      if (isPublishValue(value)) {
+        return {
+          ok: true,
+          publish: true,
+          buildId: value.buildId,
+          locales: value.locales,
+          artifacts: value.artifacts.map((artifact) => artifact.dir),
+        };
+      }
+      return { ok: false, errorKind: outcome.failure?.errorKind ?? 'internal', publish: true };
+    });
+    if (!accepted) {
+      // 发布已在跑：同一时刻最多一个发布任务（「当前状态不接受第二次发布」→ precondition）。
+      // 占着执行槽的是构建时回 locked（另一个任务占槽，与 build 同款）。
+      if (this.options.runner.runningKind === 'publish') {
+        return failureOf({
+          errorKind: 'precondition',
+          precondition: { reason: 'publish-in-progress' },
+        });
+      }
       return failureOf({ errorKind: 'locked', lock: null, lockReadable: false });
     }
     return { ok: true, value: { taskId } };
@@ -847,6 +897,24 @@ function isBuildValue(value: unknown): value is BuildValueLike {
     typeof value === 'object' &&
     value !== null &&
     'buildId' in value &&
+    'artifacts' in value &&
+    Array.isArray((value as { artifacts: unknown }).artifacts)
+  );
+}
+
+/** `runPublish` 成功值里服务层要用的字段（commands/publish.ts 的返回形状）。 */
+interface PublishValueLike {
+  readonly buildId: string;
+  readonly locales: readonly string[];
+  readonly artifacts: readonly { readonly dir: string }[];
+}
+
+function isPublishValue(value: unknown): value is PublishValueLike {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'buildId' in value &&
+    'publishId' in value &&
     'artifacts' in value &&
     Array.isArray((value as { artifacts: unknown }).artifacts)
   );

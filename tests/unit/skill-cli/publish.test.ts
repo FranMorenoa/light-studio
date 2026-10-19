@@ -187,6 +187,22 @@ describe('§5.4 publish 成功路径（typical 夹具副本）', () => {
     expect(replacedRecord.publishId).toBe((first.json.value ?? {})['publishId']);
   });
 
+  it('同一时间戳连发三次不撞 trash 同名（Windows rename 到已存在目录是确定性 EPERM）', async () => {
+    const dir = await project('publish-trash-same-stamp');
+    const sharedIds = sharedIdFactory();
+    // 固定时钟下三次发布的 `<locale>-<ts>` trash 名完全相同：第三次必须照常成功。
+    for (let round = 1; round <= 3; round += 1) {
+      const result = await run(['publish', '--root', dir, '--no-commit'], dir, {
+        newId: sharedIds,
+      });
+      expect(result.code, `第 ${round} 次发布应成功`).toBe(0);
+    }
+    const kept = readdirSync(join(dir, 'dist', '.trash')).filter((name) =>
+      name.startsWith('zh-CN-'),
+    );
+    expect(kept).toHaveLength(1);
+  });
+
   it('默认提交输入侧（§7）：git log 出现 `psb publish: ` 摘要', async () => {
     const dir = await project('publish-git');
     const init = await gitInit(dir);

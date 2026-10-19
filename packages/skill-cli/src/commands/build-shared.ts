@@ -303,6 +303,12 @@ async function promote(
   if (existsSync(target)) {
     const trash = join(distRoot, TRASH_DIR, `${locale}-${stamp}`);
     await mkdir(join(distRoot, TRASH_DIR), { recursive: true });
+    // 同名 trash 先让路：保留策略本来就只留最近 1 份，留着的必然是上一轮换下来的
+    // 旧产物，本轮的新 trash 一到它就该走。Windows 不允许 rename 到已存在的目录，
+    // 时间戳同毫秒（或测试的固定时钟）会让同名撞车变成确定性 EPERM。
+    if (existsSync(trash)) {
+      await rm(trash, { recursive: true, force: true });
+    }
     await renameWithRetry(target, trash);
     await pruneTrash(distRoot, locale);
   }
