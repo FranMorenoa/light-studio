@@ -11,6 +11,7 @@
 - 校验 `Origin` 与 `Sec-Fetch-Site`：非同源 → `403 { ok: false, errorKind: 'precondition', reason: 'origin' }`。
 - 写操作只接受 `POST` + `Content-Type: application/json`。
 - **启动**：`pnpm studio --project <dir> [--port <n>]` 起服务（根脚本转发 `apps/studio` 的 `serve`；`scripts/serve.mjs` 用 Vite 的 SSR 加载器跑 `src/server/main.ts`，不引 `tsx` / `ts-node`、不加构建步骤，见 `ADR-0021` D-111）；界面另起 `pnpm --filter @psb/studio dev`（`4317`，`/api` 反代到服务端口）。相对 `--project` 按调用者目录解析（`INIT_CWD`）；启动前校验目标含 `project.json`，不满足直接退出 2，不建 `.studio/`、不监听端口（`ADR-0022` D-116）。
+- 桌面壳（阶段 3）：`apps/desktop` 以子进程拉起同一个 `scripts/serve.mjs`（`ELECTRON_RUN_AS_NODE=1`，只传 `--project`，端口由内核选），读 `session.json` 并校验 `pid` 后经 preload 同步交给界面；窗口只加载 `http://127.0.0.1:<port>`（`ADR-0028` D-145 / D-147）。浏览器与 e2e 的启动方式不变。
 - 令牌怎么进界面：宿主（Electron 壳 / 开发工具）读 `session.json` 后写 `sessionStorage` 的 `psb.studio.token`；开发期 Vite 反代从同一个文件读端口与令牌，替 `/api/**` 补 `x-psb-token`——`/api/preview/...` 是 iframe 地址，浏览器不会给 iframe 请求加自定义头，预览只能靠反代补。健康载荷**不回传** token（它本身就要令牌才能访问）。
 
 ## 2. 信封

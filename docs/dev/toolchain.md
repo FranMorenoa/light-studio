@@ -129,7 +129,7 @@ sources:
 
 | 包 | 版本（观测值） | 什么时候装 |
 | --- | --- | --- |
-| `electron` | 44.9.0 | 阶段 3 做桌面壳时。**不进当前 `package.json`**，避免「装了但没用」的依赖腐烂 |
+| `electron` | 44.9.0 | 已启用（ADR-0028 / D-144）：`apps/desktop` 的 devDependency，根脚本 `pnpm desktop`；只做壳 v0，不做打包与签名 |
 | `@mantine/*` 其余包 | 9.7.2 | 只有 D-011 那一个路由需要时才装 |
 
 ## 5. 单点在哪

@@ -74,9 +74,10 @@ export default defineConfig({
     emptyOutDir: true,
   },
   server: {
-    // D-003：localhost Web UI，默认 4317。
+    // D-003：localhost Web UI，默认 4317。桌面壳（ADR-0028 D-145）先选空闲端口，
+    // 用 PSB_STUDIO_UI_PORT 传进来；浏览器开发仍走默认值。
     host: '127.0.0.1',
-    port: 4317,
+    port: Number(process.env.PSB_STUDIO_UI_PORT ?? 4317),
     strictPort: true,
     // 开发期同源：界面请求 `/api/**`（含预览 iframe）都转给本机 Studio 服务。
     proxy: apiProxy,

@@ -104,6 +104,7 @@ validation / checks / compose / site-runtime / skill-cli / ui-kit / apps/studio 
 | L8 | `skill-cli` | L0–L7 |
 | L9 | `ui-kit` | 仅 `ui-tokens`；**不进入 L1–L8** |
 | — | `apps/studio` / `apps/site-runtime` | 前者 L0–L9、后者 L0/L3/L7；两者互不 import（F2），也都不被 `packages/*` 引用（F1） |
+| — | `apps/desktop` | Electron 主进程 + preload（`@psb/desktop`，不发布）；**不 import 任何包**，只 spawn `apps/studio/scripts/serve.mjs` 并加载其本地 URL（ADR-0028 / D-144）；`electron@44.9.0` 仅在此 app |
 
 `i18n` 的消费方封闭为 7 处：`validation` / `checks` / `compose` / `site-runtime` / `skill-cli` / `ui-kit` / `apps/studio`（ADR-0004 的被依赖名单；这是**允许集合**而非必须集合——`ui-kit` 目前只依赖 `ui-tokens`，`DiagnosisView.message` 由调用方给字符串，见 §5.11）。其他包要加这条边，先改 ADR-0004，不在实现里临时 import。
 

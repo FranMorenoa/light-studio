@@ -61,6 +61,7 @@ status: living
 - [ADR-0025：素材派生图在导入时生成——`assets/public` 落盘、构建读盘装配](adr/0025-asset-variants-at-import.md)
 - [ADR-0026：Wave 4 单树——素材库、组照、合集树与页面编辑的判断记录](adr/0026-wave4-studio.md)
 - [ADR-0027：Wave 5 单树——发布链路、模板换版、页面模块编排与 e2e 扩容的判断记录](adr/0027-wave5-publish.md)
+- [ADR-0028：阶段 3 起步——Electron 薄壳 v0 的判断记录](adr/0028-desktop-shell-v0.md)
 
 ## 开发与发布（dev/）
 
@@ -73,6 +74,7 @@ status: living
 - [Wave 4 单树任务书：素材库、组照、合集树、页面编辑](dev/wave4-brief.md)
 - [Wave 4 两棵树的任务书（素材与组照 / 合集与页面）](dev/wave4-prompts.md)
 - [Wave 5 单树任务书：发布链路、模板换版、页面模块编排、e2e 扩容](dev/wave5-brief.md)
+- [Wave 6 任务书：Electron 薄壳（v0）](dev/wave6-brief.md)
 
 ## 贡献与评审（contributing/）
 

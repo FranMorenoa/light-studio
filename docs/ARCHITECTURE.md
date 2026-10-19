@@ -194,6 +194,15 @@
 | D-141 | **模板换版判定归 `templates` 包**：`POST /api/template` 调 `checkSwapCompatibility`（经 skill-cli 转口），`used` 由页面 kind + 模块类型汇总；锁内重读、`ProjectSchema` 校验、原子写 `site.preset` 单字段；换成自己是幂等 no-op；不自动构建 | **已定 2026-10-19（ADR-0027）** | 三条兼容规则只有一份实现，Studio 只做加载/汇总/变信封；不自动构建与 C-10「保存 ≠ 检查 ≠ 上线」同源 | 低 |
 | D-142 | **页面模块编排只动数组顺序与成员**：上移/下移/删除（删除过 `ConfirmDialog`），实现持 frontmatter 原对象引用，保存补丁发 `modules` 整数组；不做模块字段编辑、不做新增、不动 gallery 取材选择器 | **已定 2026-10-19（ADR-0027）** | 范围裁剪是任务书原话；原对象引用让「不改内部字段」成为结构保证而非纪律约定 | 低 |
 | D-143 | **e2e 定为 10 条、单 worker 顺序共享同一夹具**：状态累积（发布 → 换版 → 改页面 → 导入）是有意设计，计数类断言排在前；端口 4319/4320；顺手修「建组照后 state 未刷新落错编辑器」 | **已定 2026-10-19（ADR-0027）** | Playwright 单文件本就顺序执行，把顺序写进契约比假装用例独立更诚实；共享夹具省去 10 次准备成本 | 低 |
+| D-144 | **阶段 3 的壳落在 `apps/desktop`（`@psb/desktop`，不发布）**：只做 Electron 主进程、preload、窗口与生命周期，不 import 任何 `packages/*`；`electron@44.9.0` 为该 app 的 devDependency，根脚本 `pnpm desktop` 转发 | **已定 2026-10-19（ADR-0028）** | 壳越薄，内核与 Studio 的测试越快；Electron 隔离在不发布的 app 里，包边界不加例外 | 低 |
+| D-145 | **壳以子进程拉起 `serve.mjs`，端口由内核选**：`process.execPath` + `ELECTRON_RUN_AS_NODE=1`、只传 `--project`；轮询 `.studio/session.json` 且 `pid` 匹配子进程才认；15s 超时；退出杀进程树；单实例锁 | **已定 2026-10-19（ADR-0028）** | 服务端已有 `startStudio` 与完整契约，壳再实现一遍就是第二份权威；子进程隔离让服务崩溃不等于应用崩溃 | 中 |
+| D-146 | **项目根用原生目录选择器 + 最近项目**：`dialog.showOpenDialog` → 校验 `project.json`（服务端再验一次为准）→ 起服务；最近 5 个存 `userData/recent-projects.json`，命令行 `--project` 优先 | **已定 2026-10-19（ADR-0028）** | 普通用户入口只有壳，必须把「这不是项目」在起服务之前说清楚（D-116 上移一层） | 低 |
+| D-147 | **令牌经 preload 同步交接**：主进程 `psb:session:sync` 回 `{root,port,token}`，preload `sendSync` 取一次；`bootstrap` 在建界面前写 `sessionStorage`；令牌不进 URL/日志 | **已定 2026-10-19（ADR-0028）** | 一次同步 IPC 换「界面挂载前令牌就位」，避免首屏 401 竞态；浏览器与 e2e 路径不变 | 低 |
+| D-148 | **拖拽与 reveal 只转交绝对路径**：`webUtils.getPathForFile`；拖入文件夹 → 项目根则打开、否则作导入目录交给 `/api/import/scan`；`shell.showItemInFolder` 限项目根内 | **已定 2026-10-19（ADR-0028）** | 浏览器拿不到路径，这正是壳的价值；读图/解码/复制仍归 `media` / `project-io` | 低 |
+| D-149 | **IPC 固定四个具名通道，禁止通用透传**：`pickProject`、`revealPath`、`getPathForFile`、`psb:session:sync`；不暴露 `ipcMain` | **已定 2026-10-19（ADR-0028）** | 通用 `invoke` 等于把主进程能力全量开放；四个具名通道够 v0 且可逐个审阅 | 低 |
+| D-150 | **窗口安全基线**：`contextIsolation`/`sandbox` 开、`nodeIntegration` 关、开窗一律 deny、`will-navigate` 只允同源 | **已定 2026-10-19（ADR-0028）** | 页面渲染本地项目内容，不能当可信页面；偏离默认必须有单独理由 | 中 |
+| D-151 | **v0 不打包、不签名、不自动更新、无托盘/多窗口**：交付是 `pnpm desktop` 与 `apps/desktop` 目录 | **已定 2026-10-19（ADR-0028）** | 分发成本不是产品能力；IPC 与生命周期还可能变，先打包会让签名与更新一起返工 | 低 |
+| D-152 | **壳的测试边界**：纯函数进 `tests/unit/desktop/*`；`_electron` e2e 不进 `pnpm test:e2e`（Windows 二进制 + CI 无显示会造假红）；手工冒烟记日志 | **已定 2026-10-19（ADR-0028）** | 门禁要能在任何机器上稳定跑；Electron 进程级验证等壳稳定后单开 `test:desktop` | 低 |
 
 ## 3. 硬约束
 
@@ -1101,6 +1110,14 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **门禁（合并后 `main` 实跑）**：`pnpm check` 102 文件 1146 通过 + 1 跳过；`pnpm docs:check` 8 条全过；`pnpm test:e2e` 10 passed（9.2s）。
 - **偏差记录**：① 树侧因 `tests/e2e/helpers.ts` 的 F-GIT-02 在 102 文件并行下耗时 5.26s 超过 vitest 默认 5s 而红（单跑 1.24s），改为 20s 显式超时（`bdf8500`）——是测试门限问题，不是行为缺陷；② 任务书 S2 写「body 可带 `allowPartial`」，冻结契约里发布无此参数，服务端只收空 body，已在 `wave5-brief.md` 就地标注；③ `--exclude` 只留档不摘除（D-139），是任务书范围裁剪，扩展条件写在 `ADR-0027` §5。
 - **教训**：「跑得慢」也会让门禁红。用例的默认超时按单跑耗时设，遇到全量并行会翻几倍；跨 Git 子进程的用例应显式给足超时，而不是依赖默认值。
+
+### Round 31（2026-10-19，阶段 3 规划与薄壳脚手架）
+
+- **任务**：站长定「薄壳优先、深度随后」的方向后，把阶段 3 的第一切片切成可交给外部智能体的任务书并开树——写 `ADR-0028`（D-144～D-152）、补 `apps/desktop` 的架构位与 Electron 版本单点、让 Studio 的界面端口可由壳注入、写 `docs/dev/wave6-brief.md`、建工作树 `desktop-shell-A`。
+- **拍板要点**：`apps/desktop` 作为第二个 app（不是包里的一片）；Node 24 起是真实最低版本（Node 22.18+ 才有稳定类型剥离）；壳不复制内核，以 `ELECTRON_RUN_AS_NODE=1` 拉起 `serve.mjs`，并另起 Vite 界面，端口都由系统/内核选；窗口只加载本机界面，`contextIsolation` + `sandbox`，preload 只开四个方法；壳不引第三方依赖；打包/签名/更新延后。
+- **脚手架改动**：`apps/studio/vite.config.mjs` 读 `PSB_STUDIO_UI_PORT`（默认仍 4317，`strictPort` 不变）；`studio-http.md` §1 补壳的启动路径；`toolchain.md` §4.2 与 `packages.md` §2 补 `electron@44.9.0` 与 `apps/desktop` 行；`ROADMAP.md` §2 / §4.4 / §5 记 Wave 6。
+- **门禁（脚手架提交前实跑）**：`pnpm check` 102 文件 1146 通过 + 1 跳过；`pnpm docs:check` 8 条全过。
+- **未做**：壳本体（工作树里做）；打包、e2e 出壳、托盘/通知都排 v0 之后（D-151）。
 
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。
