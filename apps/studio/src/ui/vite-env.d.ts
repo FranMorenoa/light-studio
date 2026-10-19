@@ -34,6 +34,17 @@ interface PsbDesktopBridge {
   pickProject(): Promise<string | null>;
   /** 打开/切换项目（无参走选择器）；完成返回是否成功。 */
   openProject(root?: string): Promise<{ ok: boolean }>;
+  /** 在资源管理器里显示项目根内的文件；越界/不存在返回 false。 */
+  revealInFolder(target: string): Promise<boolean>;
+  /** 拖入的 File 的绝对路径（Electron webUtils；浏览器无此能力）。 */
+  getPathForFile(file: File): string;
+  /** 拖入路径 → 校验并收敛到一个可扫描的来源目录。 */
+  importPaths(
+    paths: readonly string[],
+  ): Promise<
+    | { ok: true; directory: string }
+    | { ok: false; reason: 'no-project' | 'outside-root' | 'expect-one-directory' }
+  >;
 }
 
 interface Window {

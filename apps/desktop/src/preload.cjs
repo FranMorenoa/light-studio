@@ -12,7 +12,7 @@
  */
 'use strict';
 
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 const session = ipcRenderer.sendSync('psb:session:sync');
 
@@ -20,4 +20,9 @@ contextBridge.exposeInMainWorld('psbDesktop', {
   getSession: () => session,
   pickProject: () => ipcRenderer.invoke('psb:project:pick'),
   openProject: (root) => ipcRenderer.invoke('psb:project:open', root),
+  // 「在文件夹里显示」：路径由主进程校验在项目根内才放行。
+  revealInFolder: (target) => ipcRenderer.invoke('psb:reveal', target),
+  // 拖拽：File → 绝对路径（Electron 32+ 官方路径，沙箱可用）；路径 → 来源目录。
+  getPathForFile: (file) => webUtils.getPathForFile(file),
+  importPaths: (paths) => ipcRenderer.invoke('psb:import:paths', paths),
 });

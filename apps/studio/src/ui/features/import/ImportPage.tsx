@@ -23,6 +23,7 @@ import type {
   ImportCandidateView,
   ImportScanPayload,
 } from '../../data/types.js';
+import { DropZone } from './dropzone.js';
 
 type ScanState =
   | Readonly<{ phase: 'idle' }>
@@ -50,18 +51,40 @@ export function ImportPage(props: ImportPageProps): ReactElement {
   const [selected, setSelected] = useState<readonly string[]>([]);
   const [createWorks, setCreateWorks] = useState(true);
 
+  // 扫描按显式目录执行：拖拽进来的目录要立刻扫（state 还没来得及更新，不能读
+  // 闭包里的旧值）；工具栏按钮仍走 runScan（读当前输入框）。
+  const runScanDirectory = useCallback(
+    (directory: string) => {
+      const target = directory.trim();
+      if (target.length === 0) {
+        return;
+      }
+      setScan({ phase: 'scanning' });
+      setApply({ phase: 'idle' });
+      setSelected([]);
+      void client.importScan({ directory: target }).then((result) => {
+        setScan(
+          result.ok
+            ? { phase: 'ready', payload: result.value }
+            : { phase: 'failed', errorKind: result.errorKind },
+        );
+      });
+    },
+    [client],
+  );
+
   const runScan = useCallback(() => {
-    setScan({ phase: 'scanning' });
-    setApply({ phase: 'idle' });
-    setSelected([]);
-    void client.importScan({ directory }).then((result) => {
-      setScan(
-        result.ok
-          ? { phase: 'ready', payload: result.value }
-          : { phase: 'failed', errorKind: result.errorKind },
-      );
-    });
-  }, [client, directory]);
+    runScanDirectory(directory);
+  }, [directory, runScanDirectory]);
+
+  // 拖拽校验通过（仅壳路径）：填输入框并直接触发既有扫描（D-148）。
+  const handleDropDirectory = useCallback(
+    (directory: string) => {
+      setDirectory(directory);
+      runScanDirectory(directory);
+    },
+    [runScanDirectory],
+  );
 
   const toggle = useCallback((path: string) => {
     setSelected((current) =>
@@ -110,6 +133,7 @@ export function ImportPage(props: ImportPageProps): ReactElement {
       onApply={runApply}
       applyResult={apply.phase === 'done' ? apply.payload : null}
       applyError={apply.phase === 'failed' ? apply.errorKind : null}
+      onDropDirectory={handleDropDirectory}
     />
   );
 }
@@ -129,6 +153,8 @@ export interface ImportViewProps {
   readonly onApply: () => void;
   readonly applyResult: ImportApplyPayload | null;
   readonly applyError: ErrorKind | null;
+  /** 拖拽导入（仅壳路径；可选——renderToStaticMarkup 测试不用传）。 */
+  readonly onDropDirectory?: (directory: string) => void;
 }
 
 export function ImportView(props: ImportViewProps): ReactElement {
@@ -137,6 +163,7 @@ export function ImportView(props: ImportViewProps): ReactElement {
   return (
     <div style={pageStyle}>
       <h2 style={headingStyle}>{messages.import.heading}</h2>
+      <DropZone onDirectory={props.onDropDirectory ?? (() => undefined)} />
       <label style={{ display: 'block', marginBottom: 'var(--space-2)' }}>
         <span style={mutedStyle}>{messages.import.directoryLabel}</span>
         <input

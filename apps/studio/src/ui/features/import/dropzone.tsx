@@ -1,0 +1,116 @@
+/**
+ * 拖拽导入区（Wave 6 / ADR-0028 D-148，任务书 S4）。
+ *
+ * 只在桌面壳里渲染：`window.psbDesktop` 不存在（浏览器 / Playwright）时返回
+ * null，版面与既有 renderToStaticMarkup 测试不受影响。拖入的 File 经 preload
+ * 的 `getPathForFile` 拿绝对路径，交给主进程 `importPaths` 校验（全部落在项目
+ * 根内、收敛到**一个**来源目录）；通过后把目录回调给导入页——扫描与导入仍走
+ * 既有 `importScan` / `importApply`（D-148：壳只转交路径，不读文件内容）。
+ */
+import { useCallback, useState } from 'react';
+import type { DragEvent, ReactElement } from 'react';
+
+import { messages } from '../../app/messages.js';
+
+type DropState =
+  | Readonly<{ phase: 'idle' }>
+  | Readonly<{ phase: 'hover' }>
+  | Readonly<{ phase: 'busy' }>
+  | Readonly<{
+      phase: 'failed';
+      reason: 'no-project' | 'outside-root' | 'expect-one-directory' | 'bridge';
+    }>;
+
+export interface DropZoneProps {
+  /** 校验通过：把来源目录交给导入页（填输入框并触发既有扫描）。 */
+  readonly onDirectory: (directory: string) => void;
+}
+
+export function DropZone(props: DropZoneProps): ReactElement | null {
+  const [state, setState] = useState<DropState>({ phase: 'idle' });
+
+  const handleDrop = useCallback(
+    (event: DragEvent<HTMLDivElement>) => {
+      event.preventDefault();
+      const bridge = window.psbDesktop;
+      if (bridge === undefined) {
+        return;
+      }
+      setState({ phase: 'busy' });
+      let paths: string[];
+      try {
+        paths = Array.from(event.dataTransfer.files, (file) => bridge.getPathForFile(file));
+      } catch {
+        setState({ phase: 'failed', reason: 'bridge' });
+        return;
+      }
+      void bridge.importPaths(paths).then((result) => {
+        if (result.ok) {
+          setState({ phase: 'idle' });
+          props.onDirectory(result.directory);
+        } else {
+          setState({ phase: 'failed', reason: result.reason });
+        }
+      });
+    },
+    [props],
+  );
+
+  const handleOver = useCallback((event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setState({ phase: 'hover' });
+  }, []);
+
+  const handleLeave = useCallback(() => {
+    setState({ phase: 'idle' });
+  }, []);
+
+  // 浏览器 / Node（renderToStaticMarkup）里没有壳的桥：整块不渲染。
+  if (typeof window === 'undefined' || window.psbDesktop === undefined) {
+    return null;
+  }
+
+  const hint =
+    state.phase === 'hover'
+      ? messages.import.drop.hover
+      : state.phase === 'busy'
+        ? messages.import.drop.busy
+        : messages.import.drop.hint;
+  return (
+    <div
+      onDragOver={handleOver}
+      onDragLeave={handleLeave}
+      onDrop={handleDrop}
+      style={{
+        border: state.phase === 'hover' ? '2px dashed var(--ink)' : '2px dashed var(--line)',
+        padding: 'var(--space-3)',
+        marginBottom: 'var(--space-3)',
+        textAlign: 'center',
+        color: 'var(--ink)',
+      }}
+    >
+      <p style={{ margin: 0 }}>{hint}</p>
+      {state.phase === 'failed' ? (
+        <p role="alert" style={{ margin: 0 }}>
+          {failureText(state.reason)}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** 主进程的拒收原因码（kebab）→ 文案键（驼峰）的显式映射。 */
+function failureText(
+  reason: 'no-project' | 'outside-root' | 'expect-one-directory' | 'bridge',
+): string {
+  switch (reason) {
+    case 'no-project':
+      return messages.import.drop.failures.noProject;
+    case 'outside-root':
+      return messages.import.drop.failures.outsideRoot;
+    case 'expect-one-directory':
+      return messages.import.drop.failures.expectOneDirectory;
+    case 'bridge':
+      return messages.import.drop.failures.bridge;
+  }
+}

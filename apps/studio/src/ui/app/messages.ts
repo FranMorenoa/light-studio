@@ -152,6 +152,17 @@ export const zhCNMessages = {
     },
     scanFailed: '扫描失败',
     applyFailed: '导入失败',
+    drop: {
+      hint: '把照片或文件夹拖到这里，直接扫描',
+      hover: '松开即扫描该目录',
+      busy: '正在核对拖入的路径…',
+      failures: {
+        noProject: '还没有打开项目。',
+        outsideRoot: '只能拖入项目文件夹之内的照片。',
+        expectOneDirectory: '一次请拖入同一个文件夹（或同一文件夹里的多张照片）。',
+        bridge: '拿不到拖入文件的路径（此功能只在桌面壳里可用）。',
+      },
+    },
   },
   library: {
     heading: '素材库',
@@ -179,6 +190,7 @@ export const zhCNMessages = {
     usageSingleLabel: '单图作品',
     usageSeriesLabel: '组照成员',
     usageNone: '还没有作品引用这份素材。',
+    revealInFolder: '在文件夹中显示',
     selectAria: '选择「{title}」',
     selectedCount: '已选 {count} 张',
     createSeriesBarLabel: '建组照',
@@ -524,6 +536,17 @@ export const enMessages = {
     },
     scanFailed: 'Scan failed',
     applyFailed: 'Import failed',
+    drop: {
+      hint: 'Drop photos or a folder here to scan',
+      hover: 'Release to scan the folder',
+      busy: 'Checking dropped paths…',
+      failures: {
+        noProject: 'No project is open yet.',
+        outsideRoot: 'Only photos inside the project folder can be dropped.',
+        expectOneDirectory: 'Drop one folder at a time (or several photos from the same folder).',
+        bridge: 'Cannot resolve dropped file paths (desktop shell only).',
+      },
+    },
   },
   library: {
     heading: 'Library',
@@ -551,6 +574,7 @@ export const enMessages = {
     usageSingleLabel: 'Single work',
     usageSeriesLabel: 'Series member of',
     usageNone: 'No work references this asset yet.',
+    revealInFolder: 'Reveal in folder',
     selectAria: 'Select "{title}"',
     selectedCount: '{count} selected',
     createSeriesBarLabel: 'Create series',

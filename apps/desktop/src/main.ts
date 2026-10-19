@@ -12,12 +12,15 @@
  * 会话交接（D-147）：`psb:session:sync` 在窗口加载前可同步取 `{ root, apiPort,
  * token, uiUrl }`，preload 转交界面。
  */
-import { resolve } from 'node:path';
+import { existsSync } from 'node:fs';
+import { stat } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
 import type { ChildProcess } from 'node:child_process';
 
-import { app, BrowserWindow, dialog, ipcMain, type OpenDialogOptions } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, shell, type OpenDialogOptions } from 'electron';
 
 import {
+  isInside,
   isProjectRootDir,
   killTree,
   pickFreePort,
@@ -45,6 +48,9 @@ interface DesktopSession {
   readonly uiUrl: string;
 }
 
+/** 拖拽路径被拒的原因（界面按它出文案，壳不拼成品句子）。 */
+type ImportPathsReason = 'no-project' | 'outside-root' | 'expect-one-directory';
+
 /** 取 `--name value` 形式的参数（与 `apps/studio/scripts/serve.mjs` 同款）。 */
 function argValue(argv: readonly string[], name: string): string | undefined {
   const index = argv.indexOf(name);
@@ -71,6 +77,8 @@ ipcMain.on('psb:session:sync', (event) => {
 });
 ipcMain.handle('psb:project:pick', () => pickProjectRoot(1));
 ipcMain.handle('psb:project:open', (_event, root: unknown) => openProject(root));
+ipcMain.handle('psb:reveal', (_event, target: unknown) => revealInFolder(target));
+ipcMain.handle('psb:import:paths', (_event, paths: unknown) => resolveImportPaths(paths));
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
@@ -268,6 +276,61 @@ function focusMainWindow(): void {
     }
     win.focus();
   }
+}
+
+/**
+ * 「在文件夹里显示」（D-148）：只接受项目根之内的路径——渲染进程传来的一般是
+ * 相对 `session.root` 的素材路径，绝对路径也认（resolve 后落在根下才放行）。
+ */
+function revealInFolder(target: unknown): boolean {
+  if (session === null || typeof target !== 'string' || target.trim().length === 0) {
+    return false;
+  }
+  const abs = resolve(session.root, target);
+  if (!isInside(session.root, abs) || !existsSync(abs)) {
+    return false;
+  }
+  shell.showItemInFolder(abs);
+  return true;
+}
+
+/**
+ * 拖拽导入的路径校验（D-148）：目录原样认；文件取所在目录；全部必须落在项目
+ * 根之内。最终必须收敛到**一个**来源目录（v0 不做逐文件选择），交给既有的
+ * `POST /api/import/scan`——壳不读文件内容，只转交路径。
+ */
+async function resolveImportPaths(
+  paths: unknown,
+): Promise<{ ok: true; directory: string } | { ok: false; reason: ImportPathsReason }> {
+  if (session === null) {
+    return { ok: false, reason: 'no-project' };
+  }
+  if (!Array.isArray(paths) || paths.length === 0) {
+    return { ok: false, reason: 'expect-one-directory' };
+  }
+  const directories = new Set<string>();
+  for (const entry of paths) {
+    if (typeof entry !== 'string' || entry.trim().length === 0) {
+      continue;
+    }
+    const abs = resolve(entry);
+    if (!isInside(session.root, abs)) {
+      return { ok: false, reason: 'outside-root' };
+    }
+    try {
+      const info = await stat(abs);
+      directories.add(info.isDirectory() ? abs : dirname(abs));
+    } catch {
+      return { ok: false, reason: 'outside-root' };
+    }
+  }
+  if (directories.size !== 1) {
+    return { ok: false, reason: 'expect-one-directory' };
+  }
+  const directory = [...directories][0];
+  return directory === undefined
+    ? { ok: false, reason: 'expect-one-directory' }
+    : { ok: true, directory };
 }
 
 /** 记最近项目（写失败忽略——壳私有状态，不值得打扰用户）。 */
