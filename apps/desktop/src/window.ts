@@ -10,14 +10,23 @@ import { fileURLToPath } from 'node:url';
 
 import { BrowserWindow, Menu, dialog, shell, type MenuItemConstructorOptions } from 'electron';
 
-/** 主进程里流转的「当前会话状态」：S1 只有项目根；S2 起加端口与令牌。 */
+/** 主进程里流转的「当前会话状态」：项目根随会话更新（S3 起由 main 维护）。 */
 export interface ShellState {
   projectRoot: string | null;
 }
 
+/** 窗口回调：菜单动作转回 main 处理（选目录 + 重启会话）。 */
+export interface WindowHandlers {
+  onOpenProject: () => void;
+}
+
 const WINDOW_SIZE = { width: 1200, height: 800 } as const;
 
-export function createMainWindow(state: ShellState, uiUrl: string): BrowserWindow {
+export function createMainWindow(
+  state: ShellState,
+  uiUrl: string,
+  handlers: WindowHandlers,
+): BrowserWindow {
   const win = new BrowserWindow({
     title: 'Studio',
     width: WINDOW_SIZE.width,
@@ -44,16 +53,17 @@ export function createMainWindow(state: ShellState, uiUrl: string): BrowserWindo
     }
   });
 
-  installMenu(win, state);
+  installMenu(win, state, handlers);
   void win.loadURL(uiUrl);
   return win;
 }
 
 /**
  * 菜单只留两组（任务书 S1）：文件 → 打开项目…/在文件夹中显示/退出，视图 → 重新
- * 加载/开发者工具。「在文件夹中显示」S1 先作用于项目根本身；S4 换成素材路径。
+ * 加载/开发者工具。「打开项目…」走 main 的选目录 + 重启会话（S3）；「在文件夹中
+ * 显示」S1 先作用于项目根本身，S4 换成素材路径。
  */
-function installMenu(win: BrowserWindow, state: ShellState): void {
+function installMenu(win: BrowserWindow, state: ShellState, handlers: WindowHandlers): void {
   const template: MenuItemConstructorOptions[] = [
     {
       label: '文件',
@@ -62,12 +72,7 @@ function installMenu(win: BrowserWindow, state: ShellState): void {
           label: '打开项目…',
           accelerator: 'CmdOrCtrl+O',
           click: () => {
-            void pickDirectory(win).then((picked) => {
-              if (picked !== null) {
-                state.projectRoot = picked;
-                win.setTitle(`Studio — ${picked}`);
-              }
-            });
+            handlers.onOpenProject();
           },
         },
         {
@@ -93,14 +98,4 @@ function installMenu(win: BrowserWindow, state: ShellState): void {
     },
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
-}
-
-/** 原生目录选择器（D-146）；用户取消返回 null。是否「真的是项目根」S3 起才校验。 */
-function pickDirectory(win: BrowserWindow): Promise<string | null> {
-  return dialog
-    .showOpenDialog(win, { title: '选择项目文件夹', properties: ['openDirectory'] })
-    .then((result) => {
-      const first = result.filePaths[0];
-      return result.canceled || first === undefined ? null : first;
-    });
 }

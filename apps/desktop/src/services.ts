@@ -63,6 +63,26 @@ export function isInside(root: string, target: string): boolean {
 }
 
 /**
+ * 壳级最小项目根校验（D-146）：`project.json` 存在且能读出 `schemaVersion`
+ * 字段即认；是否真的是合法项目由服务端 `startStudio` 再验一次（不合法退出码 2，
+ * 走启动失败路径），两次校验以服务端那次为准。
+ */
+export async function isProjectRootDir(dir: string): Promise<boolean> {
+  try {
+    const parsed = JSON.parse(await readFile(join(dir, 'project.json'), 'utf8')) as unknown;
+    if (typeof parsed !== 'object' || parsed === null) {
+      return false;
+    }
+    return (
+      typeof (parsed as Record<string, unknown>).schemaVersion === 'string' ||
+      typeof (parsed as Record<string, unknown>).schemaVersion === 'number'
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
  * 选一个空闲端口：`listen(0)` 由内核分配后立刻关掉再用。竞态明写在这里——
  * close 到 Vite 真正 listen 之间端口可能被抢；Vite 是 `strictPort: true`，抢不到
  * 会直接报错退出，壳在外面重选重试（见 main.ts 的 boot，最多 3 次）。

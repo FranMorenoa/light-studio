@@ -5,14 +5,19 @@
  * Node 的类型剥离（main.ts 能直接加载，preload.ts 直接语法错误），见 ADR-0028
  * 执行记录。构建时 sync-preload.mjs 把本文件拷进 dist，与编译产物同目录。
  *
- * S3/S4 在这里经 contextBridge 暴露 getSession / pickProject / revealInFolder /
- * getPathForFile 四个具名方法（D-149：不提供通用 invoke 透传）。
+ * 桥面是具名方法白名单（D-149：不提供通用 invoke 透传，每个通道可单独审阅）：
+ * - getSession：同步取一次会话（sendSync，D-147——界面挂载前令牌已就位）；
+ * - pickProject / openProject：选目录与切换项目（S3）；
+ * - revealInFolder / getPathForFile / importPaths：拖拽导入与「在文件夹里显示」（S4）。
  */
 'use strict';
 
-const { contextBridge } = require('electron');
+const { contextBridge, ipcRenderer } = require('electron');
 
-// S1 占位：先证明沙箱 preload 能加载；S3 换成四个具名通道。
+const session = ipcRenderer.sendSync('psb:session:sync');
+
 contextBridge.exposeInMainWorld('psbDesktop', {
-  ready: true,
+  getSession: () => session,
+  pickProject: () => ipcRenderer.invoke('psb:project:pick'),
+  openProject: (root) => ipcRenderer.invoke('psb:project:open', root),
 });
