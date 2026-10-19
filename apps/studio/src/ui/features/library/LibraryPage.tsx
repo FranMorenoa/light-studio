@@ -1,5 +1,6 @@
 /**
- * 素材库页（Wave 4 S2）：网格、搜索（按文件名/标题）、类型筛选、空态、被引用标记。
+ * 素材库页（Wave 4 S2 网格与详情；S3 加多选建组照）：网格、搜索（按文件名/标题）、
+ * 类型筛选、空态、被引用标记、多选 →「建组照」。
  *
  * 数据面（studio-http.md §3，本树 S1 已交付）：列表来自 `/api/state` 的 `assets`
  * 投影（容器由 StudioApp 传入）；usage 只在 `GET /api/content/asset/:id` 上——契约
@@ -7,8 +8,10 @@
  * N 次轻量 GET 可接受；失败的素材只是不亮标记，不挡整页）。
  *
  * 展示逻辑全部收在 `LibraryView`（纯 props），容器只管状态与请求——与导入页同款，
- * renderToStaticMarkup 测视图（输入与点击的交互归 e2e，D-112）。本页只读：不改
- * assets.json、不建作品（建组照入口在 S3），不在界面里重写服务端校验。
+ * renderToStaticMarkup 测视图（输入与点击的交互归 e2e，D-112）。建组照走
+ * `POST /api/content/work`（kind series，members = 勾选顺序，封面可选），成功后经
+ * `onOpenWork` 跳到组照编辑；不在界面里重写服务端校验（cover ∈ members 由服务端
+ * 拦，界面只在选项里给已勾选的素材）。
  */
 import { useCallback, useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
@@ -40,6 +43,8 @@ export interface LibraryPageProps {
   readonly assets: readonly AssetSummaryView[];
   /** 作品列表：把 usage 里的 workId 翻成标题（没有的回落显示 id）。 */
   readonly works: readonly WorkSummaryView[];
+  /** 建组照成功后跳到组照编辑（外层实现成设置 hash；测试可注入假函数）。 */
+  readonly onOpenWork?: (workId: string) => void;
 }
 
 export function LibraryPage(props: LibraryPageProps): ReactElement {
@@ -48,6 +53,11 @@ export function LibraryPage(props: LibraryPageProps): ReactElement {
   const [kind, setKind] = useState<LibraryKindFilter>('all');
   const [usageById, setUsageById] = useState<Readonly<Record<string, AssetUsageView>>>({});
   const [detail, setDetail] = useState<LibraryDetailState>({ phase: 'idle' });
+  // 多选建组照：勾选顺序即 members 顺序（先选的排前面，所见即所得）。
+  const [selectedIds, setSelectedIds] = useState<readonly string[]>([]);
+  const [coverAssetId, setCoverAssetId] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState<ErrorKind | null>(null);
 
   // 网格「被引用」标记：挂载（或列表刷新）后按素材取一次 usage；失败的不亮标记。
   // 空列表走 Promise.all([]) 的同一条回调，不在 effect 体里同步 setState。
@@ -89,6 +99,44 @@ export function LibraryPage(props: LibraryPageProps): ReactElement {
     setDetail({ phase: 'idle' });
   }, []);
 
+  const toggleSelect = useCallback((id: string, selected: boolean): void => {
+    setSelectedIds((current) =>
+      selected
+        ? current.includes(id)
+          ? current
+          : [...current, id]
+        : current.filter((member) => member !== id),
+    );
+  }, []);
+
+  const clearSelection = useCallback((): void => {
+    setSelectedIds([]);
+    setCoverAssetId(null);
+    setCreateError(null);
+  }, []);
+
+  const createSeries = useCallback((): void => {
+    if (creating || selectedIds.length === 0) {
+      return;
+    }
+    // 封面只能从当前勾选里选：集合变化后残留的旧选择回落「跟随首张」。
+    const cover = coverAssetId !== null && selectedIds.includes(coverAssetId) ? coverAssetId : null;
+    setCreating(true);
+    setCreateError(null);
+    void client
+      .createWork({ kind: 'series', members: selectedIds, coverAssetId: cover })
+      .then((result) => {
+        setCreating(false);
+        if (result.ok) {
+          setSelectedIds([]);
+          setCoverAssetId(null);
+          props.onOpenWork?.(result.value.id);
+        } else {
+          setCreateError(result.errorKind);
+        }
+      });
+  }, [client, coverAssetId, creating, props, selectedIds]);
+
   return (
     <LibraryView
       query={query}
@@ -102,6 +150,14 @@ export function LibraryPage(props: LibraryPageProps): ReactElement {
       detail={detail}
       onCloseDetail={closeDetail}
       works={props.works}
+      selectedIds={selectedIds}
+      onToggleSelect={toggleSelect}
+      coverAssetId={coverAssetId}
+      onCoverChange={setCoverAssetId}
+      onCreateSeries={createSeries}
+      creating={creating}
+      createError={createError}
+      onClearSelection={clearSelection}
     />
   );
 }
@@ -120,6 +176,15 @@ export interface LibraryViewProps {
   readonly detail: LibraryDetailState;
   readonly onCloseDetail: () => void;
   readonly works: readonly WorkSummaryView[];
+  /** 多选建组照：勾选顺序即 members 顺序（S3）。 */
+  readonly selectedIds: readonly string[];
+  readonly onToggleSelect: (id: string, selected: boolean) => void;
+  readonly coverAssetId: string | null;
+  readonly onCoverChange: (id: string | null) => void;
+  readonly onCreateSeries: () => void;
+  readonly creating: boolean;
+  readonly createError: ErrorKind | null;
+  readonly onClearSelection: () => void;
 }
 
 export function LibraryView(props: LibraryViewProps): ReactElement {
@@ -168,9 +233,27 @@ export function LibraryView(props: LibraryViewProps): ReactElement {
       <p style={mutedStyle}>
         {interpolate(messages.library.total, { count: props.filtered.length })}
       </p>
+      {props.selectedIds.length > 0 ? (
+        <CreateSeriesBar
+          selectedIds={props.selectedIds}
+          assets={props.assets}
+          coverAssetId={props.coverAssetId}
+          onCoverChange={props.onCoverChange}
+          onCreate={props.onCreateSeries}
+          creating={props.creating}
+          createError={props.createError}
+          onClearSelection={props.onClearSelection}
+        />
+      ) : null}
       {empty}
       {props.filtered.length === 0 ? null : (
-        <AssetGrid filtered={props.filtered} usageById={props.usageById} onOpen={props.onOpen} />
+        <AssetGrid
+          filtered={props.filtered}
+          usageById={props.usageById}
+          onOpen={props.onOpen}
+          selectedIds={props.selectedIds}
+          onToggleSelect={props.onToggleSelect}
+        />
       )}
       <DetailSidebar
         detail={props.detail}
@@ -182,11 +265,80 @@ export function LibraryView(props: LibraryViewProps): ReactElement {
   );
 }
 
-/** 素材网格：每个卡片可点开详情；usage 已知的按 `isUsed` 亮「被引用」标记。 */
+/**
+ * 建组照操作条：有勾选时出现——已选计数、封面下拉（跟随首张 / 已勾选素材）、
+ * 「建组照」与「取消选择」。封面选项只列已勾选的素材，选项集合本身保证了
+ * 「cover ∈ members」，服务端仍是最终权限（studio-http.md §3 的 precondition）。
+ */
+function CreateSeriesBar(props: {
+  readonly selectedIds: readonly string[];
+  readonly assets: readonly AssetSummaryView[];
+  readonly coverAssetId: string | null;
+  readonly onCoverChange: (id: string | null) => void;
+  readonly onCreate: () => void;
+  readonly creating: boolean;
+  readonly createError: ErrorKind | null;
+  readonly onClearSelection: () => void;
+}): ReactElement {
+  const selectedAssets = props.selectedIds
+    .map((id) => props.assets.find((asset) => asset.id === id))
+    .filter((asset): asset is AssetSummaryView => asset !== undefined);
+  return (
+    <section
+      aria-label={messages.library.createSeriesBarLabel}
+      style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        gap: 'var(--space-2)',
+        padding: 'var(--space-2) var(--space-3)',
+        border: '1px solid var(--line)',
+        marginBottom: 'var(--space-3)',
+      }}
+    >
+      <strong>
+        {interpolate(messages.library.selectedCount, { count: props.selectedIds.length })}
+      </strong>
+      <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)' }}>
+        <span style={mutedStyle}>{messages.library.coverLabel}</span>
+        <select
+          style={inputStyle}
+          value={props.coverAssetId ?? ''}
+          aria-label={messages.library.coverLabel}
+          onChange={(event) => {
+            props.onCoverChange(event.target.value === '' ? null : event.target.value);
+          }}
+        >
+          <option value="">{messages.library.coverFollowFirst}</option>
+          {selectedAssets.map((asset) => (
+            <option key={asset.id} value={asset.id}>
+              {asset.title}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button type="button" style={buttonStyle} disabled={props.creating} onClick={props.onCreate}>
+        {props.creating ? messages.library.creating : messages.library.createSeries}
+      </button>
+      <button type="button" style={buttonStyle} onClick={props.onClearSelection}>
+        {messages.library.clearSelection}
+      </button>
+      {props.createError === null ? null : (
+        <p role="alert" style={{ margin: 0 }}>
+          {messages.library.createFailed}：{errorKindLabels[props.createError]}
+        </p>
+      )}
+    </section>
+  );
+}
+
+/** 素材网格：卡片可点开详情，卡片前的勾选框进建组照的多选（勾选顺序 = members 顺序）。 */
 function AssetGrid(props: {
   readonly filtered: readonly AssetSummaryView[];
   readonly usageById: Readonly<Record<string, AssetUsageView>>;
   readonly onOpen: (id: string) => void;
+  readonly selectedIds: readonly string[];
+  readonly onToggleSelect: (id: string, selected: boolean) => void;
 }): ReactElement {
   const cardStyle = {
     display: 'flex',
@@ -217,21 +369,38 @@ function AssetGrid(props: {
       {props.filtered.map((asset) => {
         const usage = props.usageById[asset.id];
         const used = usage === undefined ? false : isUsed(usage);
+        const selected = props.selectedIds.includes(asset.id);
         return (
           <li key={asset.id}>
-            <button
-              type="button"
-              style={cardStyle}
-              onClick={() => {
-                props.onOpen(asset.id);
+            <label
+              style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: 'var(--space-1)',
               }}
             >
-              <span>{asset.title}</span>
-              <span style={mutedStyle}>
-                {asset.width}×{asset.height}
-              </span>
-              {used ? <span>{messages.library.usageMark}</span> : null}
-            </button>
+              <input
+                type="checkbox"
+                checked={selected}
+                aria-label={interpolate(messages.library.selectAria, { title: asset.title })}
+                onChange={(event) => {
+                  props.onToggleSelect(asset.id, event.currentTarget.checked);
+                }}
+              />
+              <button
+                type="button"
+                style={cardStyle}
+                onClick={() => {
+                  props.onOpen(asset.id);
+                }}
+              >
+                <span>{asset.title}</span>
+                <span style={mutedStyle}>
+                  {asset.width}×{asset.height}
+                </span>
+                {used ? <span>{messages.library.usageMark}</span> : null}
+              </button>
+            </label>
           </li>
         );
       })}

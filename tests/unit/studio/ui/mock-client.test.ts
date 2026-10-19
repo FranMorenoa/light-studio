@@ -44,6 +44,121 @@ describe('createMockClient', () => {
     });
   });
 
+  it('createWork() 建组照（Wave 4 S3）：members 按传入顺序落进作品，usage 反向查跟着变', async () => {
+    const client = createMockClient();
+    const state = await client.state();
+    expect(state.ok).toBe(true);
+    if (!state.ok) {
+      return;
+    }
+    const assets = state.value.assets ?? [];
+    const members = [assets[1]?.id ?? '', assets[0]?.id ?? ''];
+    const created = await client.createWork({
+      kind: 'series',
+      members,
+      coverAssetId: members[0] ?? null,
+    });
+    expect(created.ok).toBe(true);
+    if (!created.ok) {
+      return;
+    }
+    expect(created.value.id).toMatch(/^[0-9A-HJKMNP-TV-Z]{26}$/);
+
+    const after = await client.state();
+    if (after.ok) {
+      expect(after.value.counts.works).toBe(3);
+      const createdSummary = (after.value.works ?? []).find((work) => work.id === created.value.id);
+      expect(createdSummary?.kind).toBe('series');
+      expect(createdSummary?.title).toBe('未命名组照');
+    }
+
+    // 成员顺序与封面经 getWorkContent 读回（members[0] 在前、coverAssetId 原样）。
+    const content = await client.getWorkContent(created.value.id);
+    expect(content.ok).toBe(true);
+    if (content.ok) {
+      expect(content.value.frontmatter['members']).toEqual(members);
+      expect(content.value.frontmatter['coverAssetId']).toBe(members[0]);
+    }
+    // usage 反向查：被选中的素材多了这条组照引用（studio-http.md §3 的 usage 口径）。
+    const detail = await client.assetDetail(members[0] ?? '');
+    if (detail.ok) {
+      expect(detail.value.usage.seriesWorkIds).toContain(created.value.id);
+    }
+  });
+
+  it('createWork() 的 cover ∉ members 与未知素材给 precondition（信封形状同真实服务）', async () => {
+    const client = createMockClient();
+    const state = await client.state();
+    expect(state.ok).toBe(true);
+    if (!state.ok) {
+      return;
+    }
+    const assets = state.value.assets ?? [];
+    await expect(
+      client.createWork({
+        kind: 'series',
+        members: [assets[0]?.id ?? ''],
+        coverAssetId: assets[2]?.id ?? '',
+      }),
+    ).resolves.toEqual({
+      ok: false,
+      errorKind: 'precondition',
+      precondition: { reason: 'cover-not-in-members' },
+    });
+    await expect(
+      client.createWork({ kind: 'single', assetId: '01JCQK5M7N9P2R4T6V8W0XZZZ' }),
+    ).resolves.toEqual({
+      ok: false,
+      errorKind: 'precondition',
+      precondition: { reason: 'not-found', path: 'content/assets.json' },
+    });
+  });
+
+  it('saveWork() 按 body 键写正文、其余键顶层替换；deleteWork() 移除作品并更新计数', async () => {
+    const client = createMockClient();
+    const state = await client.state();
+    expect(state.ok).toBe(true);
+    if (!state.ok) {
+      return;
+    }
+    const cover = (state.value.works ?? []).find((work) => work.kind === 'series');
+    const assets = state.value.assets ?? [];
+    const tide = assets.find((asset) => asset.title === '潮汐之间 01');
+    const alley = assets.find((asset) => asset.title === '巷口');
+    if (cover === undefined || tide === undefined || alley === undefined) {
+      return;
+    }
+    // 换封面 + 调序一起落：members 换成 潮汐01 → 巷口，封面钉在巷口上。
+    const saved = await client.saveWork(cover.id, {
+      title: '潮汐之间（改）',
+      members: [tide.id, alley.id],
+      coverAssetId: alley.id,
+    });
+    expect(saved.ok).toBe(true);
+    const content = await client.getWorkContent(cover.id);
+    if (content.ok) {
+      expect(content.value.frontmatter['title']).toBe('潮汐之间（改）');
+      expect(content.value.frontmatter['members']).toEqual([tide.id, alley.id]);
+      expect(content.value.frontmatter['coverAssetId']).toBe(alley.id);
+    }
+
+    const deleted = await client.deleteWork(cover.id);
+    expect(deleted.ok).toBe(true);
+    const after = await client.state();
+    if (after.ok) {
+      expect(after.value.counts.works).toBe(1);
+    }
+    await expect(client.getWorkContent(cover.id)).resolves.toMatchObject({
+      ok: false,
+      errorKind: 'precondition',
+      precondition: { reason: 'not-found', path: `content/works/${cover.id}.md` },
+    });
+    await expect(client.deleteWork(cover.id)).resolves.toMatchObject({
+      ok: false,
+      errorKind: 'precondition',
+    });
+  });
+
   it('save() 接受 { site: { basePath } } 分层 patch 并递增 revision', async () => {
     const client = createMockClient();
     const first = await client.save({

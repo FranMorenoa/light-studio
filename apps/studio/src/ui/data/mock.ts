@@ -5,12 +5,17 @@
  * 与契约的差异只有两处，都登记在工作树手记的待拍板项里：
  * - `/api/state` 的 `works` / `pages` 明细是 C 树的扩展假设（契约只给了 counts）；
  * - `buildPreview` 在 mock 里同步把预览翻成就绪（真实服务走异步任务 + 事件流）。
+ *
+ * Wave 4 S3 起 works 是可变内存存储：`createWork` / `saveWork` / `deleteWork`
+ * 真的改这份存储（usage 由 works 反向推导，与真实服务同一口径），组照编辑在
+ * mock 下也能往返。
  */
 import type { StudioClient } from './client.js';
 import type {
   ApiResult,
   AssetDetailPayload,
   CheckPayload,
+  CreateWorkRequest,
   ImportApplyPayload,
   ImportScanPayload,
   ProjectView,
@@ -65,18 +70,49 @@ const MOCK_ASSETS = [
   },
 ] as const;
 
-/** mock 里素材 → 作品的引用（与上面两件作品对上：单图「巷口」、组照「潮汐之间」）。 */
-function mockUsageOf(assetId: string): AssetDetailPayload['usage'] | null {
-  switch (assetId) {
-    case ASSET_ALLEY:
-      return { singleWorkId: WORK_ALLEY, seriesWorkIds: [] };
-    case ASSET_TIDE_1:
-      return { singleWorkId: null, seriesWorkIds: [WORK_COVER] };
-    case ASSET_CLIP:
-      return { singleWorkId: null, seriesWorkIds: [] };
-    default:
-      return null;
-  }
+/** mock 里一件作品的内容（`GET /api/content/work/:id` 的 frontmatter + 正文）。 */
+interface MockWorkContent {
+  readonly frontmatter: Record<string, unknown>;
+  readonly body: string;
+}
+
+const MOCK_CREATED_AT = '2026-10-18T12:00:00.000Z';
+
+function initialWorkContents(): Map<string, MockWorkContent> {
+  return new Map<string, MockWorkContent>([
+    [
+      WORK_COVER,
+      {
+        frontmatter: {
+          id: WORK_COVER,
+          kind: 'series',
+          title: '潮汐之间',
+          text: {},
+          customFields: [],
+          createdAt: MOCK_CREATED_AT,
+          members: [ASSET_TIDE_1],
+          coverAssetId: null,
+          sceneNotes: {},
+        },
+        body: '（示例正文）这是 mock 里的一份组照正文。',
+      },
+    ],
+    [
+      WORK_ALLEY,
+      {
+        frontmatter: {
+          id: WORK_ALLEY,
+          kind: 'single',
+          title: '巷口',
+          text: {},
+          customFields: [],
+          createdAt: MOCK_CREATED_AT,
+          assetId: ASSET_ALLEY,
+        },
+        body: '（示例正文）这是 mock 里的一份单图正文。',
+      },
+    ],
+  ]);
 }
 
 function initialProject(): ProjectView {
@@ -98,10 +134,50 @@ function initialProject(): ProjectView {
   };
 }
 
+/** works 列表行的投影：只挑列表需要的四个字段（badge 第一波恒 idle，dirty 是假样）。 */
+interface MockWorkSummary {
+  readonly id: string;
+  readonly kind: 'single' | 'series';
+  readonly title: string;
+  readonly badge: 'idle' | 'dirty';
+}
+
+function workSummaryOf(content: MockWorkContent): MockWorkSummary {
+  const front = content.frontmatter;
+  return {
+    id: typeof front['id'] === 'string' ? front['id'] : '',
+    kind: front['kind'] === 'series' ? 'series' : 'single',
+    title: typeof front['title'] === 'string' ? front['title'] : '',
+    badge: front['id'] === WORK_ALLEY ? 'dirty' : 'idle',
+  };
+}
+
 export function createMockClient(): StudioClient {
   let project = initialProject();
   let revision = 0;
   let previewBuilt = false;
+  const workContents = initialWorkContents();
+
+  const workSummaries = (): NonNullable<StatePayload['works']> =>
+    [...workContents.values()].map(workSummaryOf);
+
+  const usageOf = (assetId: string): AssetDetailPayload['usage'] => {
+    // 与真实服务同一口径（studio-http.md §3 的 usage 行）：works 反向查。
+    let singleWorkId: string | null = null;
+    const seriesWorkIds: string[] = [];
+    for (const content of workContents.values()) {
+      const front = content.frontmatter;
+      const workId = typeof front['id'] === 'string' ? front['id'] : '';
+      if (front['kind'] === 'single') {
+        if (singleWorkId === null && front['assetId'] === assetId) {
+          singleWorkId = workId;
+        }
+      } else if (Array.isArray(front['members']) && front['members'].includes(assetId)) {
+        seriesWorkIds.push(workId);
+      }
+    }
+    return { singleWorkId, seriesWorkIds };
+  };
 
   const snapshot = (): ApiResult<StatePayload> => ({
     ok: true,
@@ -109,11 +185,13 @@ export function createMockClient(): StudioClient {
       root: 'C:/Users/demo/Pictures/linshui-site',
       project: structuredClone(project),
       lock: null,
-      counts: { pages: 3, works: 2, collections: 1, assets: 3 },
-      works: [
-        { id: WORK_COVER, kind: 'series', title: '潮汐之间', badge: 'idle' },
-        { id: WORK_ALLEY, kind: 'single', title: '巷口', badge: 'dirty' },
-      ],
+      counts: {
+        pages: 3,
+        works: workContents.size,
+        collections: 1,
+        assets: MOCK_ASSETS.length,
+      },
+      works: workSummaries(),
       assets: [...MOCK_ASSETS],
       pages: [
         {
@@ -170,20 +248,30 @@ export function createMockClient(): StudioClient {
         value: {
           root,
           project: structuredClone(project),
-          counts: { pages: 3, works: 2, collections: 1, assets: 3 },
+          counts: { pages: 3, works: workContents.size, collections: 1, assets: 3 },
         },
       }),
     state: () => Promise.resolve(snapshot()),
     save,
-    getWorkContent: (id) =>
-      Promise.resolve({
-        ok: true,
+    getWorkContent: (id) => {
+      const content = workContents.get(id);
+      if (content === undefined) {
+        // 与真实服务一致：作品文件不存在给 precondition / not-found（§3）。
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'not-found', path: `content/works/${id}.md` },
+        });
+      }
+      return Promise.resolve({
+        ok: true as const,
         value: {
           id,
-          frontmatter: { id, kind: 'series', title: '潮汐之间' },
-          body: '（示例正文）这是 mock 里的一份作品正文。',
+          frontmatter: structuredClone(content.frontmatter),
+          body: content.body,
         },
-      }),
+      });
+    },
     assetDetail: (id) => {
       const asset = MOCK_ASSETS.find((entry) => entry.id === id);
       if (asset === undefined) {
@@ -194,16 +282,97 @@ export function createMockClient(): StudioClient {
           precondition: { reason: 'not-found', path: 'content/assets.json' },
         });
       }
-      const usage = mockUsageOf(id);
-      if (usage === null) {
-        return Promise.resolve({ ok: false as const, errorKind: 'internal' as const });
-      }
       return Promise.resolve({
         ok: true as const,
-        value: { ...asset, usage } satisfies AssetDetailPayload,
+        value: { ...asset, usage: usageOf(id) } satisfies AssetDetailPayload,
       });
     },
-    saveWork: (id, patch) => save({ kind: 'work', id, patch }),
+    createWork: (input: CreateWorkRequest) => {
+      const cover = input.kind === 'series' ? input.coverAssetId : undefined;
+      const referenced =
+        input.kind === 'single'
+          ? [input.assetId]
+          : [...input.members, ...(cover === undefined || cover === null ? [] : [cover])];
+      if (referenced.some((assetId) => !MOCK_ASSETS.some((asset) => asset.id === assetId))) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'not-found', path: 'content/assets.json' },
+        });
+      }
+      if (
+        input.kind === 'series' &&
+        input.coverAssetId !== undefined &&
+        input.coverAssetId !== null &&
+        !input.members.includes(input.coverAssetId)
+      ) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'cover-not-in-members' },
+        });
+      }
+      const id = mockId(String(workContents.size + 1).padStart(2, '0') + 'W');
+      const frontmatter: Record<string, unknown> =
+        input.kind === 'single'
+          ? {
+              id,
+              kind: 'single',
+              title: MOCK_ASSETS.find((asset) => asset.id === input.assetId)?.title ?? '',
+              text: {},
+              customFields: [],
+              createdAt: new Date().toISOString(),
+              assetId: input.assetId,
+            }
+          : {
+              id,
+              kind: 'series',
+              title: '未命名组照',
+              text: {},
+              customFields: [],
+              createdAt: new Date().toISOString(),
+              members: [...input.members],
+              coverAssetId: input.coverAssetId ?? null,
+              sceneNotes: {},
+            };
+      workContents.set(id, { frontmatter, body: '' });
+      revision += 1;
+      return Promise.resolve({ ok: true as const, value: { id } });
+    },
+    deleteWork: (id) => {
+      if (!workContents.has(id)) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'not-found', path: `content/works/${id}.md` },
+        });
+      }
+      workContents.delete(id);
+      revision += 1;
+      return Promise.resolve({ ok: true as const, value: { id } });
+    },
+    saveWork: (id, patch) => {
+      const content = workContents.get(id);
+      if (content === undefined) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'invalid-state', path: `content/works/${id}.md` },
+        });
+      }
+      // 与真实服务同一口径：body 键写正文、其余键按顶层字段替换（studio-http.md §3）。
+      const requestedBody: unknown = patch['body'];
+      const { body: _dropped, ...fields } = patch;
+      workContents.set(id, {
+        frontmatter: { ...content.frontmatter, ...fields },
+        body: typeof requestedBody === 'string' ? requestedBody : content.body,
+      });
+      revision += 1;
+      return Promise.resolve({
+        ok: true as const,
+        value: { savedAt: new Date().toISOString(), revision },
+      });
+    },
     runCheck: () => Promise.resolve(sampleCheck()),
     buildPreview: () => {
       previewBuilt = true;

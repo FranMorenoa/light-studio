@@ -80,6 +80,14 @@ function baseProps(overrides: Partial<LibraryViewProps> = {}): LibraryViewProps 
     detail: { phase: 'idle' } satisfies LibraryDetailState,
     onCloseDetail: () => undefined,
     works: WORKS,
+    selectedIds: [],
+    onToggleSelect: () => undefined,
+    coverAssetId: null,
+    onCoverChange: () => undefined,
+    onCreateSeries: () => undefined,
+    creating: false,
+    createError: null,
+    onClearSelection: () => undefined,
     ...overrides,
   };
 }
@@ -212,6 +220,47 @@ describe('LibraryView 详情侧栏', () => {
     expect(failed).toContain('role="alert"');
 
     expect(renderView(baseProps())).not.toContain(TEXT.detailHeading);
+  });
+});
+
+describe('LibraryView 建组照（Wave 4 S3）', () => {
+  it('无勾选：不出现建组照操作条，网格没有勾选框的选中态', () => {
+    const html = renderView(baseProps());
+    expect(html).not.toContain(TEXT.createSeries);
+    expect(html).not.toContain(TEXT.selectedCount);
+    expect(html).toContain(`type="checkbox"`);
+  });
+
+  it('有勾选（建组前置）：操作条给出已选计数、封面下拉（跟随首张 + 已选素材）与「建组照」', () => {
+    const html = renderView(
+      baseProps({
+        selectedIds: [TIDE.id, ALLEY.id],
+        coverAssetId: ALLEY.id,
+      }),
+    );
+    expect(html).toContain(`aria-label="${TEXT.createSeriesBarLabel}"`);
+    expect(html).toContain(interpolate(TEXT.selectedCount, { count: 2 }));
+    expect(html).toContain(TEXT.createSeries);
+    expect(html).toContain(TEXT.clearSelection);
+    expect(html).toContain(TEXT.coverLabel);
+    // 封面下拉：跟随首张 + 两个已选素材（选项集合即 cover ∈ members 的界面侧保证）
+    expect(html).toContain(`<option value="">${TEXT.coverFollowFirst}</option>`);
+    // 当前封面（巷口）带 selected，另一个已选素材是普通选项
+    expect(html).toContain(`<option value="${ALLEY.id}" selected="">${ALLEY.title}</option>`);
+    expect(html).toContain(`<option value="${TIDE.id}">${TIDE.title}</option>`);
+    expect(html).not.toContain(`<option value="${CLIP.id}"`);
+    // 勾选框选中态跟 selectedIds 走
+    expect(html).toContain(`checked`);
+  });
+
+  it('建组照进行中按钮禁用并显示「正在建组照…」；失败显示 errorKind 提示', () => {
+    const creating = renderView(baseProps({ selectedIds: [ALLEY.id], creating: true }));
+    expect(creating).toContain(TEXT.creating);
+    expect(creating).toContain('disabled');
+
+    const failed = renderView(baseProps({ selectedIds: [ALLEY.id], createError: 'precondition' }));
+    expect(failed).toContain(TEXT.createFailed);
+    expect(failed).toContain('role="alert"');
   });
 });
 

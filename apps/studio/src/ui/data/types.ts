@@ -35,6 +35,11 @@ export interface ApiFailure {
    * 相对项目根的文件，界面要能显示「哪个文件」；token/origin 这类没有 path。
    */
   readonly precondition?: Readonly<{ reason: string; path?: string }>;
+  /**
+   * delete 失败信封顶层的附加机器字段（studio-http.md §3 的 delete 行，S1 落地）：
+   * 作品仍被页面引用时 `paths` 列出引用它的页面文件（相对项目根）。
+   */
+  readonly paths?: readonly string[];
 }
 
 export type ApiResult<T> = ApiSuccess<T> | ApiFailure;
@@ -202,6 +207,20 @@ export interface WorkContentPayload {
   readonly id: string;
   readonly frontmatter: Readonly<Record<string, unknown>>;
   readonly body: string;
+}
+
+/**
+ * POST /api/content/work 的请求（studio-http.md §3 的判别联合）：
+ * 单图看 `assetId`；组照看有序 `members`（至少一张）与可选 `coverAssetId`
+ * （必须属于 members，null = 跟随首张）。
+ */
+export type CreateWorkRequest =
+  | Readonly<{ kind: 'single'; assetId: string }>
+  | Readonly<{ kind: 'series'; members: readonly string[]; coverAssetId?: string | null }>;
+
+/** POST /api/content/work 与 POST /api/content/work/:id/delete 的成功载荷。 */
+export interface WorkIdPayload {
+  readonly id: string;
 }
 
 /**

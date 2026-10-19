@@ -18,6 +18,7 @@ import type {
   AssetDetailPayload,
   BuildPayload,
   CheckPayload,
+  CreateWorkRequest,
   HealthPayload,
   ImportApplyPayload,
   ImportApplyRequest,
@@ -29,6 +30,7 @@ import type {
   StatePayload,
   TimelinePayload,
   WorkContentPayload,
+  WorkIdPayload,
 } from './types.js';
 
 export type ClientMode = 'http' | 'mock';
@@ -43,6 +45,18 @@ export interface StudioClient {
   getWorkContent(id: string): Promise<ApiResult<WorkContentPayload>>;
   /** 读一件素材的详情与引用（`GET /api/content/asset/:id`，Wave 4 素材库）。 */
   assetDetail(id: string): Promise<ApiResult<AssetDetailPayload>>;
+  /**
+   * 建作品（`POST /api/content/work`，studio-http.md §3）：单图给 assetId，
+   * 组照给有序 members 与可选 coverAssetId（必须属于 members）；服务端生成
+   * ULID 与 createdAt，不自动提交 Git。Wave 4 S3 的「建组照」入口。
+   */
+  createWork(input: CreateWorkRequest): Promise<ApiResult<WorkIdPayload>>;
+  /**
+   * 解散作品（`POST /api/content/work/:id/delete`，studio-http.md §3）：只删
+   * `content/works/<id>.md`，素材与页面引用不动；仍被页面引用给 precondition
+   * 并在信封顶层回 `paths`。
+   */
+  deleteWork(id: string): Promise<ApiResult<WorkIdPayload>>;
   /** 保存一件作品的补丁（`POST /api/save` 的 `kind: 'work'`；补丁可含 `body` 写正文）。 */
   saveWork(id: string, patch: Readonly<Record<string, unknown>>): Promise<ApiResult<SavePayload>>;
   runCheck(level: 'save' | 'publish'): Promise<ApiResult<CheckPayload>>;
@@ -131,6 +145,15 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
       request<WorkContentPayload>(`/api/content/work/${encodeURIComponent(id)}`),
     assetDetail: (id) =>
       request<AssetDetailPayload>(`/api/content/asset/${encodeURIComponent(id)}`),
+    createWork: (input) =>
+      post<WorkIdPayload>('/api/content/work', {
+        ...input,
+        ...(input.kind === 'series' ? { members: [...input.members] } : {}),
+      }),
+    deleteWork: (id) =>
+      post<WorkIdPayload>(`/api/content/work/${encodeURIComponent(id)}/delete`, {
+        confirm: true,
+      }),
     saveWork: (id, patch) => post<SavePayload>('/api/save', { kind: 'work', id, patch }),
     runCheck: (level) => post<CheckPayload>('/api/check', { level }),
     buildPreview: (input) => post<BuildPayload>('/api/build', input ?? {}),
