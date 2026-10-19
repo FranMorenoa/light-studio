@@ -122,6 +122,37 @@ export interface PageSummaryView {
   readonly withdrawn: boolean;
 }
 
+/**
+ * 素材列表行（studio-http.md §3 的 `AssetSummary` 镜像，Wave 4 S1 落地）。
+ * `path` 是相对项目根的 originalPath（导入后按内容寻址改名）。
+ */
+export interface AssetSummaryView {
+  readonly id: string;
+  readonly path: string;
+  readonly mime: string;
+  readonly width: number;
+  readonly height: number;
+  readonly sha256: string;
+  readonly title: string;
+}
+
+/** `GET /api/content/asset/:id` 的 `usage`（works 反向查，studio-http.md §3）。 */
+export interface AssetUsageView {
+  readonly singleWorkId: string | null;
+  readonly seriesWorkIds: readonly string[];
+}
+
+/** `GET /api/content/asset/:id` 的成功载荷（studio-http.md §3）。 */
+export interface AssetDetailPayload {
+  readonly id: string;
+  readonly path: string;
+  readonly mime: string;
+  readonly width: number;
+  readonly height: number;
+  readonly sha256: string;
+  readonly usage: AssetUsageView;
+}
+
 /** GET /api/state。 */
 /** 读不懂的内容文件（S3）：坏文件被跳过，项目仍能打开去修。 */
 export interface ContentProblem {
@@ -138,6 +169,7 @@ export interface StatePayload {
   readonly counts: CountsPayload;
   readonly works?: readonly WorkSummaryView[];
   readonly pages?: readonly PageSummaryView[];
+  readonly assets?: readonly AssetSummaryView[];
   readonly problems?: readonly ContentProblem[];
 }
 

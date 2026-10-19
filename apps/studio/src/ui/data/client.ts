@@ -15,6 +15,7 @@ import { createMockClient } from './mock.js';
 import type {
   ApiFailure,
   ApiResult,
+  AssetDetailPayload,
   BuildPayload,
   CheckPayload,
   HealthPayload,
@@ -40,6 +41,8 @@ export interface StudioClient {
   save(request: SaveRequest): Promise<ApiResult<SavePayload>>;
   /** 读一件作品的 frontmatter 与正文（`GET /api/content/work/:id`，Wave 2 编辑页）。 */
   getWorkContent(id: string): Promise<ApiResult<WorkContentPayload>>;
+  /** 读一件素材的详情与引用（`GET /api/content/asset/:id`，Wave 4 素材库）。 */
+  assetDetail(id: string): Promise<ApiResult<AssetDetailPayload>>;
   /** 保存一件作品的补丁（`POST /api/save` 的 `kind: 'work'`；补丁可含 `body` 写正文）。 */
   saveWork(id: string, patch: Readonly<Record<string, unknown>>): Promise<ApiResult<SavePayload>>;
   runCheck(level: 'save' | 'publish'): Promise<ApiResult<CheckPayload>>;
@@ -126,6 +129,8 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
     save: (input) => post<SavePayload>('/api/save', input),
     getWorkContent: (id) =>
       request<WorkContentPayload>(`/api/content/work/${encodeURIComponent(id)}`),
+    assetDetail: (id) =>
+      request<AssetDetailPayload>(`/api/content/asset/${encodeURIComponent(id)}`),
     saveWork: (id, patch) => post<SavePayload>('/api/save', { kind: 'work', id, patch }),
     runCheck: (level) => post<CheckPayload>('/api/check', { level }),
     buildPreview: (input) => post<BuildPayload>('/api/build', input ?? {}),

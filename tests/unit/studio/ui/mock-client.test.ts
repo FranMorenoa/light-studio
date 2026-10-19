@@ -16,9 +16,32 @@ describe('createMockClient', () => {
     }
     expect(result.value.lock).toBeNull();
     expect(result.value.project.site.locales).toEqual(['zh-CN', 'en']);
-    expect(result.value.counts).toEqual({ pages: 3, works: 2, collections: 1, assets: 12 });
+    expect(result.value.counts).toEqual({ pages: 3, works: 2, collections: 1, assets: 3 });
     expect(result.value.works).toHaveLength(2);
     expect(result.value.pages).toHaveLength(3);
+    expect(result.value.assets).toHaveLength(3);
+  });
+
+  it('assetDetail() 给详情与 usage；未知素材给 precondition / not-found', async () => {
+    const client = createMockClient();
+    const state = await client.state();
+    expect(state.ok).toBe(true);
+    const first = state.ok ? state.value.assets?.[0] : undefined;
+    if (!state.ok || first === undefined) {
+      return;
+    }
+    const detail = await client.assetDetail(first.id);
+    expect(detail.ok).toBe(true);
+    if (detail.ok) {
+      expect(detail.value.width).toBe(first.width);
+      expect(typeof detail.value.usage.singleWorkId).toBe('string');
+      expect(Array.isArray(detail.value.usage.seriesWorkIds)).toBe(true);
+    }
+    await expect(client.assetDetail('01JCQK5M7N9P2R4T6V8W0XZZZ')).resolves.toEqual({
+      ok: false,
+      errorKind: 'precondition',
+      precondition: { reason: 'not-found', path: 'content/assets.json' },
+    });
   });
 
   it('save() 接受 { site: { basePath } } 分层 patch 并递增 revision', async () => {

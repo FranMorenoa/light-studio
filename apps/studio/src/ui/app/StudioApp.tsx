@@ -35,6 +35,7 @@ import type { StudioClient } from '../data/client.js';
 import { toDiagnosisViews, toProblemViews } from '../data/mapping.js';
 import type { AppDiagnostic, ErrorKind, PreviewProbe, StatePayload } from '../data/types.js';
 import { ImportPage } from '../features/import/ImportPage.js';
+import { LibraryPage } from '../features/library/LibraryPage.js';
 
 type SnapshotState =
   | Readonly<{ status: 'loading' }>
@@ -320,6 +321,13 @@ function MainArea(props: {
         <>
           {banner}
           <ImportPage client={props.client} onImported={props.onImported} />
+        </>
+      );
+    case 'library':
+      return (
+        <>
+          {banner}
+          <LibraryPage client={props.client} assets={data.assets ?? []} works={data.works ?? []} />
         </>
       );
     case 'pages':

@@ -9,6 +9,7 @@
 import type { StudioClient } from './client.js';
 import type {
   ApiResult,
+  AssetDetailPayload,
   CheckPayload,
   ImportApplyPayload,
   ImportScanPayload,
@@ -28,6 +29,55 @@ const WORK_ALLEY = mockId('4B');
 const PAGE_HOME = mockId('6C');
 const PAGE_GALLERY = mockId('6D');
 const PAGE_ABOUT = mockId('6E');
+
+/** 素材库假样：单图作品一张、组照封面一张、未引用视频一段（Wave 4 S2）。 */
+const ASSET_ALLEY = mockId('8A');
+const ASSET_TIDE_1 = mockId('8B');
+const ASSET_CLIP = mockId('8C');
+
+const MOCK_ASSETS = [
+  {
+    id: ASSET_ALLEY,
+    path: 'assets/originals/aa71f0f1e6e4a2d8c3b0a9f8e7d6c5b4a39281706f5e4d3c2b1a0987654321fe.png',
+    mime: 'image/png',
+    width: 1200,
+    height: 800,
+    sha256: 'aa71f0f1e6e4a2d8c3b0a9f8e7d6c5b4a39281706f5e4d3c2b1a0987654321fe',
+    title: '巷口',
+  },
+  {
+    id: ASSET_TIDE_1,
+    path: 'assets/originals/bb82e1f2d5c3a4b6c7d8e9f0a1b2c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3f.png',
+    mime: 'image/png',
+    width: 1600,
+    height: 900,
+    sha256: 'bb82e1f2d5c3a4b6c7d8e9f0a1b2c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3f',
+    title: '潮汐之间 01',
+  },
+  {
+    id: ASSET_CLIP,
+    path: 'assets/originals/cc93d2e3c4b5a6d7e8f9a0b1c2d3e4f5061728394a5b6c7d8e9f0a1b2c3d4e5f.mp4',
+    mime: 'video/mp4',
+    width: 1920,
+    height: 1080,
+    sha256: 'cc93d2e3c4b5a6d7e8f9a0b1c2d3e4f5061728394a5b6c7d8e9f0a1b2c3d4e5f',
+    title: '街景短片',
+  },
+] as const;
+
+/** mock 里素材 → 作品的引用（与上面两件作品对上：单图「巷口」、组照「潮汐之间」）。 */
+function mockUsageOf(assetId: string): AssetDetailPayload['usage'] | null {
+  switch (assetId) {
+    case ASSET_ALLEY:
+      return { singleWorkId: WORK_ALLEY, seriesWorkIds: [] };
+    case ASSET_TIDE_1:
+      return { singleWorkId: null, seriesWorkIds: [WORK_COVER] };
+    case ASSET_CLIP:
+      return { singleWorkId: null, seriesWorkIds: [] };
+    default:
+      return null;
+  }
+}
 
 function initialProject(): ProjectView {
   return {
@@ -59,11 +109,12 @@ export function createMockClient(): StudioClient {
       root: 'C:/Users/demo/Pictures/linshui-site',
       project: structuredClone(project),
       lock: null,
-      counts: { pages: 3, works: 2, collections: 1, assets: 12 },
+      counts: { pages: 3, works: 2, collections: 1, assets: 3 },
       works: [
         { id: WORK_COVER, kind: 'series', title: '潮汐之间', badge: 'idle' },
         { id: WORK_ALLEY, kind: 'single', title: '巷口', badge: 'dirty' },
       ],
+      assets: [...MOCK_ASSETS],
       pages: [
         {
           id: PAGE_HOME,
@@ -119,7 +170,7 @@ export function createMockClient(): StudioClient {
         value: {
           root,
           project: structuredClone(project),
-          counts: { pages: 3, works: 2, collections: 1, assets: 12 },
+          counts: { pages: 3, works: 2, collections: 1, assets: 3 },
         },
       }),
     state: () => Promise.resolve(snapshot()),
@@ -133,6 +184,25 @@ export function createMockClient(): StudioClient {
           body: '（示例正文）这是 mock 里的一份作品正文。',
         },
       }),
+    assetDetail: (id) => {
+      const asset = MOCK_ASSETS.find((entry) => entry.id === id);
+      if (asset === undefined) {
+        // 与真实服务一致：素材不在 assets.json 给 precondition / not-found（§3）。
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'not-found', path: 'content/assets.json' },
+        });
+      }
+      const usage = mockUsageOf(id);
+      if (usage === null) {
+        return Promise.resolve({ ok: false as const, errorKind: 'internal' as const });
+      }
+      return Promise.resolve({
+        ok: true as const,
+        value: { ...asset, usage } satisfies AssetDetailPayload,
+      });
+    },
     saveWork: (id, patch) => save({ kind: 'work', id, patch }),
     runCheck: () => Promise.resolve(sampleCheck()),
     buildPreview: () => {

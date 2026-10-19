@@ -13,7 +13,7 @@ describe('parseHash', () => {
     expect(parseHash('#/')).toBe('project');
   });
 
-  it('五个入口都能解析', () => {
+  it('六个入口都能解析', () => {
     for (const route of ROUTE_ORDER) {
       expect(parseHash(routeToHash(route))).toBe(route);
     }
