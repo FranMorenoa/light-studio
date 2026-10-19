@@ -59,6 +59,7 @@ status: living
 - [ADR-0023：坏内容文件容错——总览不因一个坏文件挂掉](adr/0023-tolerant-state-reads.md)
 - [ADR-0024：Studio 界面双语文案——一次定语言、读时转发、两表同构](adr/0024-studio-ui-i18n.md)
 - [ADR-0025：素材派生图在导入时生成——`assets/public` 落盘、构建读盘装配](adr/0025-asset-variants-at-import.md)
+- [ADR-0026：Wave 4 单树——素材库、组照、合集树与页面编辑的判断记录](adr/0026-wave4-studio.md)
 
 ## 开发与发布（dev/）
 
@@ -99,5 +100,5 @@ status: living
 - [2026-10-18 并行工作树：合流规则与「一轮结束写手记」定成硬规则](records/2026-10-18-worktree-handoff-rule.md) —— 六工作树合入 main 的当天，把「并行树怎么拆、边界在哪、一轮结束必须写什么、主会话怎么汇流」写成 docs/dev/parallel-worktrees.md，并在 AGENTS.md 增 §8 定为硬规则；同时把 D-042 的「不用合并节点」补上本地多树汇流例外
 - [2026-10-18 阶段 1 六工作树并行与汇流](records/2026-10-18-worktree-integration.md) —— 六个工作树并行做出八个包的实现，汇流到 feat/stage-0-baseline；记下各树产出、合并顺序、冲突解法、29 条越界项的收口口径与验证数字
 - [Wave 4 工作树日志（2026-10-19，feat/w4-solo）](records/2026-10-19-w4-log.md)
-- [Wave 4 午间报告（2026-10-19）](records/2026-10-19-w4-report.md)
+- [Wave 4 收尾报告（2026-10-19）](records/2026-10-19-w4-report.md)
 - [记录层约定](records/README.md) —— docs/records/ 放什么、怎么命名、为什么只增不改；发布与治理变更记录的固定四项
