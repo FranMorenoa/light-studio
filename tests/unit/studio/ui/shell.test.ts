@@ -15,7 +15,7 @@ function renderShell(): string {
 }
 
 describe('StudioApp 壳结构', () => {
-  it('左侧导航包含五个入口链接，顺序固定', () => {
+  it('左侧导航包含六个入口链接，顺序固定', () => {
     const html = renderShell();
     let cursor = -1;
     for (const route of ROUTE_ORDER) {

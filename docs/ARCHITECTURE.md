@@ -1058,6 +1058,20 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **汇流验收（主会话，2026-10-19 晨）**：分支终态 `pnpm check` 89 文件 975 通过 + 1 跳过、`pnpm test:e2e` 1 passed、`pnpm docs:check` 8 条规则全绿；`--no-ff` 并入 `main`（`eefd333`），另补 `98df4a8` 把 D-120～D-127 落进决策表、D-094 标为已落地。合并后 `main` 复跑 `pnpm check`（89 文件 975 + 1 跳过）、`pnpm docs:check`、`pnpm test:e2e`（1 passed，6.4s）全绿。复核期间有一次未复现的 `pnpm check` 失败（07:52），此后连续 5 次全量运行全绿，按偶发记录在 `ADR-0025` §4，不当作已解决。
 - **教训**：① 冻结契约的排序约束要对照正文读——「按 `w` 升序」在「每档双格式」的语境下只能是非严格读法，实现先写、测试后锁，就把误读固化成了两层；② 端到端断言只查「能取到」不查「字节对」时，搬运类 bug（错拷、串档）全部漏网，凡有内容指纹可比对的地方就直接比指纹；③ 「导入即发布」（自动给导入作品分配地址）是产品语义变化，本轮按待拍板处理、未替产品决定。
 
+### Round 27（2026-10-19，阶段 2 Wave 4 单树连续推进：素材库 + 组照 + 合集树 + 页面编辑）
+
+- **任务**：按 `docs/dev/wave4-brief.md` 用一个智能体在单树 `feat/w4-solo` 串行推进 Wave 4 六片：S1 服务端读写面（`/api/state` 增 `assets` / `collections` 只读投影、`/api/content/asset/:id` 详情与 usage 反查、work 建/删、page 读、collection 建/删）、S2 素材库（只读网格 + 搜索筛选 + 引用详情侧栏）、S3 组照（素材库多选建组、成员有序编辑、设封面、解散）、S4 合集树（树形增删改移，`CollectionSummary` 按该活文档 §5 流程先补 `workIds` 再实现）、S5 页面编辑（只改 `title` / `intro` / `inNavigation` / `withdrawn` 四键，正文 `body` 特权不开放）、S6 收尾（e2e 素材库冒烟、收尾报告与本轮记录）。判断落 `ADR-0026`：D-129～D-135 七条树内判断 + §2 其余实现判断逐条收录；§3 八项契约/行为悬置点待拍板（失败信封 `paths`/`children` 形状、precondition `reason` 词表、save 的 `parentId` 跨条目约束、page 补丁 `body` 特权、批量 usage 通道、`WorkSummary.memberCount` 口径、`PageSummary` intro 摘要、组照编辑标题输入去留）。
+- **门禁（分支终态，收尾轮实跑）**：`pnpm check` 退出码 0（tsc 通过、eslint 0 问题、depcruise no dependency violations（185 modules, 646 dependencies）、prettier 通过，Test Files 97 passed (97) / Tests 1080 passed | 1 skipped (1081)）；`pnpm docs:check` 8 条规则全过；`pnpm test:e2e` 2 passed（5.7s，原作品链路冒烟 + 素材库冒烟，双服务 4319/4320）。待汇流验收。
+- **要点**：素材库只读（浏览与引用反查不写盘）；组照成员顺序 = `members` 数组顺序，移出封面成员回落 `null`（跟随首张）；合集删除不级联（只删自身，有子给 `has-children` 拒删）；「导入不发布、用户分配地址后进闭包」口径维持（`ADR-0025` 待拍板项）；`docs/specs/*.md` 冻结集全程未动。
+- **教训**：任务书不是契约——brief S1 写的 `GET /api/library` 路由与 §5.6 的 `@testing-library/react` 都与实际交付面/依赖白名单不符，实现以契约为准并逐条记进日志偏差；e2e 冒烟的断言数字以夹具实况为准（素材 11 份，不是任务书写的 5 张）。
+
+### Round 28（2026-10-19，阶段 2 Wave 4 拍板落地：page body 特权 + 服务端环校验 + `/api/library` 聚合路由）
+
+- **任务**：站长对 `ADR-0026` §3 八项待拍板逐项定夺后，在 `feat/w4-solo` 单树内当日落地（D-136）：① page 补丁开放 `body` 键（`studio-http.md` §3 注改「work 与 page 双 kind」，页面编辑器加正文 Markdown 编辑区随同一笔 `POST /api/save` 提交）；② collection 换父加服务端跨条目校验（`invalid-parent` / `parent-cycle`，界面拦截保留互为兜底）；③ 新增 `GET /api/library` 聚合路由（素材带 usage、组照作品带 memberCount，`?kind=` / `?q=` 服务端过滤；素材网格「被引用」与作品列表「组照 · N 张」的 N 次轻量 GET 由此消掉）；④ `PageSummary` 增 `intro`（`Localized<string>` 原样投影，页面列表显示简介摘要）；precondition `reason` 词表八 token 固化进 `ADR-0026` §3，其余四项（信封 `paths`/`children` 形状、组照标题编辑保留、两笔过期报告提交不改写等）为追认/记录。
+- **门禁**：`pnpm check` 退出码 0（tsc 通过、eslint 0 问题、depcruise no dependency violations（185 modules, 649 dependencies）、prettier 通过，Test Files 97 passed (97) / Tests 1092 passed | 1 skipped (1093)）；`pnpm docs:check` 8 条规则全过；`pnpm test:e2e` 2 passed（原作品链路冒烟 + 素材库冒烟，双服务 4319/4320，4317 未触碰）。待汇流验收。
+- **要点**：契约改动全部由拍板记录背书（`studio-http.md` §3 三处：state 行 `intro`、新路由行、`body` 注改写），`docs/specs/*.md` 冻结集仍未动；「schema 管形状、precondition 管语义」的分工未破——非 ULID 的 `parentId` 仍走 `schema` 失败，跨条目校验只认 ULID 形状的 id；usage 反向查询提公共函数，`asset/:id` 与 `/api/library` 一处实现。
+- **教训**：拍板项落地先定「校验归谁」再写实现——服务端环校验若抢了形状校验的活，既有契约测试（非 ULID → schema）会立刻咬住；既有的失败口径测试是变更面的第一道探测器，动行为前先读它。满载跑测时 F-GIT-02（git-service 并发保存超时）再次偶发，单独重跑全绿后复跑全量通过，仍按既有偶发口径记录、不改那些测试。另一条：界面侧（`src/ui/**`）不 import Node 侧内核包——mock 为复用 `ID_PATTERN` 引了 `@psb/project-io`，浏览器 bundle 随之拉进 `node:fs`，e2e 两条全挂（页面白屏），改本地同式常量后恢复；一个正则的复用不值得一条跨端依赖边。
+
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。
 

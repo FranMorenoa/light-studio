@@ -9,7 +9,16 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
 import { checkAuth, isJsonWriteRequest } from './auth.js';
-import { readWorkContent } from './content.js';
+import {
+  createCollection,
+  createWork,
+  deleteCollection,
+  deleteWork,
+  readAssetDetail,
+  readLibrary,
+  readPageContent,
+  readWorkContent,
+} from './content.js';
 import {
   isRecord,
   notFound,
@@ -22,6 +31,7 @@ import { applyImport, scanDirectory } from './import.js';
 import { resolvePreviewPath, servePreviewFile } from './preview.js';
 import type { EventHub } from './tasks.js';
 import type { StudioService } from './state.js';
+import type { StudioEnvelope } from './types.js';
 
 /** 事件流订阅：`/api/events`（token 照查——EventSource 带不了头，客户端用 fetch 流）。 */
 function openEventStream(res: ServerResponse, hub: EventHub): void {
@@ -76,17 +86,13 @@ export async function handleRequest(
     return;
   }
 
-  // GET /api/content/work/:id：带路径参数，与预览同款用正则匹配（switch 只认整段）。
+  // GET /api/content/work/:id 与 GET /api/content/page/:id、GET /api/content/asset/:id：
+  // 带路径参数，与预览同款用正则匹配（switch 只认整段）。
   const contentWork = /^\/api\/content\/work\/([^/]+)$/u.exec(pathname);
   if (contentWork !== null) {
     await respondRead(res, method, pathname, async () => {
-      const root = deps.service.root;
-      if (root === null) {
-        sendEnvelope(res, {
-          ok: false,
-          errorKind: 'precondition',
-          precondition: { reason: 'not-a-project' },
-        });
+      if (deps.service.root === null) {
+        sendEnvelope(res, notOpen());
         return;
       }
       let id: string;
@@ -96,7 +102,109 @@ export async function handleRequest(
         sendTransportFailure(res, notFound(`${method} ${pathname}`));
         return;
       }
-      sendEnvelope(res, await readWorkContent(root, id));
+      sendEnvelope(res, await readWorkContent(deps.service.root, id));
+    });
+    return;
+  }
+
+  const contentPage = /^\/api\/content\/page\/([^/]+)$/u.exec(pathname);
+  if (contentPage !== null) {
+    await respondRead(res, method, pathname, async () => {
+      if (deps.service.root === null) {
+        sendEnvelope(res, notOpen());
+        return;
+      }
+      let id: string;
+      try {
+        id = decodeURIComponent(contentPage[1] ?? '');
+      } catch {
+        sendTransportFailure(res, notFound(`${method} ${pathname}`));
+        return;
+      }
+      sendEnvelope(res, await readPageContent(deps.service.root, id));
+    });
+    return;
+  }
+
+  const contentAsset = /^\/api\/content\/asset\/([^/]+)$/u.exec(pathname);
+  if (contentAsset !== null) {
+    await respondRead(res, method, pathname, async () => {
+      if (deps.service.root === null) {
+        sendEnvelope(res, notOpen());
+        return;
+      }
+      let id: string;
+      try {
+        id = decodeURIComponent(contentAsset[1] ?? '');
+      } catch {
+        sendTransportFailure(res, notFound(`${method} ${pathname}`));
+        return;
+      }
+      sendEnvelope(res, await readAssetDetail(deps.service.root, id));
+    });
+    return;
+  }
+
+  // POST /api/content/work/:id/delete（studio-http.md §3）：confirm 门在 body 校验里。
+  const contentWorkDelete = /^\/api\/content\/work\/([^/]+)\/delete$/u.exec(pathname);
+  if (contentWorkDelete !== null) {
+    await respondWrite(res, req, method, pathname, async (body) => {
+      if (deps.service.root === null) {
+        sendEnvelope(res, notOpen());
+        return;
+      }
+      const confirm = isRecord(body) ? body['confirm'] : undefined;
+      if (!isRecord(body) || confirm !== true) {
+        sendEnvelope(
+          res,
+          usageFailure(
+            'confirm',
+            'true',
+            isRecord(body) ? describeType(confirm) : describeType(body),
+          ),
+        );
+        return;
+      }
+      let id: string;
+      try {
+        id = decodeURIComponent(contentWorkDelete[1] ?? '');
+      } catch {
+        sendTransportFailure(res, notFound(`${method} ${pathname}`));
+        return;
+      }
+      sendEnvelope(res, await deleteWork(deps.service.root, id, deps.service.importDeps));
+    });
+    return;
+  }
+
+  // POST /api/content/collection/:id/delete（studio-http.md §3）：同 work delete 的 confirm 门。
+  const collectionDelete = /^\/api\/content\/collection\/([^/]+)\/delete$/u.exec(pathname);
+  if (collectionDelete !== null) {
+    await respondWrite(res, req, method, pathname, async (body) => {
+      if (deps.service.root === null) {
+        sendEnvelope(res, notOpen());
+        return;
+      }
+      const confirm = isRecord(body) ? body['confirm'] : undefined;
+      if (!isRecord(body) || confirm !== true) {
+        sendEnvelope(
+          res,
+          usageFailure(
+            'confirm',
+            'true',
+            isRecord(body) ? describeType(confirm) : describeType(body),
+          ),
+        );
+        return;
+      }
+      let id: string;
+      try {
+        id = decodeURIComponent(collectionDelete[1] ?? '');
+      } catch {
+        sendTransportFailure(res, notFound(`${method} ${pathname}`));
+        return;
+      }
+      sendEnvelope(res, await deleteCollection(deps.service.root, id, deps.service.importDeps));
     });
     return;
   }
@@ -127,6 +235,25 @@ export async function handleRequest(
     case '/api/state':
       await respondRead(res, method, pathname, async () => {
         sendEnvelope(res, await deps.service.state());
+      });
+      return;
+    case '/api/library':
+      // 素材库聚合（studio-http.md §3）：query 可选——kind 只认 image|video，
+      // q 任意字符串（服务端按标题与文件名过滤，与界面 library-filter 同口径）。
+      await respondRead(res, method, pathname, async () => {
+        const kind = url.searchParams.get('kind');
+        if (kind !== null && kind !== 'image' && kind !== 'video') {
+          sendEnvelope(res, usageFailure('kind', 'image | video | （省略）', kind));
+          return;
+        }
+        const q = url.searchParams.get('q') ?? undefined;
+        sendEnvelope(
+          res,
+          await readLibrary(deps.service.root, {
+            ...(kind === null ? {} : { kind }),
+            ...(q === undefined ? {} : { q }),
+          }),
+        );
       });
       return;
     case '/api/timeline':
@@ -228,6 +355,99 @@ export async function handleRequest(
         );
       });
       return;
+    case '/api/content/work':
+      // 建作品（studio-http.md §3）：body 形状在路由层把关（usage），存在性与
+      // 业务约束（asset 在 assets.json、cover ∈ members）在服务层（precondition）。
+      await respondWrite(res, req, method, pathname, async (body) => {
+        if (!isRecord(body)) {
+          sendEnvelope(res, usageFailure('body', 'object', describeType(body)));
+          return;
+        }
+        const kind = body['kind'];
+        if (kind !== 'single' && kind !== 'series') {
+          sendEnvelope(res, usageFailure('kind', '"single" | "series"', describeType(kind)));
+          return;
+        }
+        if (kind === 'single') {
+          const assetId = body['assetId'];
+          if (typeof assetId !== 'string') {
+            sendEnvelope(res, usageFailure('assetId', 'string', describeType(assetId)));
+            return;
+          }
+          sendEnvelope(
+            res,
+            await createWork(
+              deps.service.root,
+              { kind: 'single', assetId },
+              deps.service.importDeps,
+            ),
+          );
+          return;
+        }
+        const members = body['members'];
+        if (!Array.isArray(members) || members.some((member) => typeof member !== 'string')) {
+          sendEnvelope(res, usageFailure('members', 'string[]', describeType(members)));
+          return;
+        }
+        const coverAssetId = body['coverAssetId'];
+        if (
+          coverAssetId !== undefined &&
+          coverAssetId !== null &&
+          typeof coverAssetId !== 'string'
+        ) {
+          sendEnvelope(
+            res,
+            usageFailure('coverAssetId', 'string | null | undefined', describeType(coverAssetId)),
+          );
+          return;
+        }
+        sendEnvelope(
+          res,
+          await createWork(
+            deps.service.root,
+            {
+              kind: 'series',
+              members,
+              ...(coverAssetId === undefined ? {} : { coverAssetId }),
+            },
+            deps.service.importDeps,
+          ),
+        );
+      });
+      return;
+    case '/api/content/collection':
+      // 建合集（studio-http.md §3）：order 取同级最大值 +1 在服务层。
+      await respondWrite(res, req, method, pathname, async (body) => {
+        if (!isRecord(body)) {
+          sendEnvelope(res, usageFailure('body', 'object', describeType(body)));
+          return;
+        }
+        const name = body['name'];
+        if (typeof name !== 'string') {
+          sendEnvelope(res, usageFailure('name', 'string', describeType(name)));
+          return;
+        }
+        const parentId = body['parentId'];
+        if (parentId !== undefined && parentId !== null && typeof parentId !== 'string') {
+          sendEnvelope(
+            res,
+            usageFailure('parentId', 'string | null | undefined', describeType(parentId)),
+          );
+          return;
+        }
+        sendEnvelope(
+          res,
+          await createCollection(
+            deps.service.root,
+            {
+              name,
+              ...(parentId === undefined ? {} : { parentId }),
+            },
+            deps.service.importDeps,
+          ),
+        );
+      });
+      return;
     default:
       sendTransportFailure(res, notFound(`${method} ${pathname}`));
   }
@@ -305,4 +525,13 @@ function describeType(value: unknown): string {
     return 'array';
   }
   return typeof value;
+}
+
+/** 项目还没 open 时的统一业务失败（200 + precondition，studio-http.md §3）。 */
+function notOpen(): StudioEnvelope {
+  return {
+    ok: false,
+    errorKind: 'precondition',
+    precondition: { reason: 'not-a-project' },
+  };
 }

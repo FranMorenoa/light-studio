@@ -13,6 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { api, readBytes, startServerOnTypical, stopServer, type StudioServer } from './helpers.js';
 
 const WORK_FILE = '01JD8Q2W3X4Y5Z6A7B8C9DW002';
+const PAGE_FILE = '01JD8Q2W3X4Y5Z6A7B8C9DP002';
 const COLLECTION_ID = '01JD8Q2W3X4Y5Z6A7B8C9DC001';
 
 let server: StudioServer;
@@ -112,6 +113,56 @@ describe('保存作品（frontmatter 合并）', () => {
       () => null,
     );
     expect(escaped).toBeNull();
+  });
+});
+
+describe('保存页面（body 特权与 work 同款，ADR-0026 §3-4 拍板）', () => {
+  it('kind=page 补丁带 body：frontmatter 合并 + 正文整体替换，读回可见', async () => {
+    const before = await workText(); // 无关文件字节不动的对照
+
+    const response = await api(server, 'POST', '/api/save', {
+      body: {
+        kind: 'page',
+        id: PAGE_FILE,
+        patch: { title: '展列（改）', body: '新的展列正文。\n\n第二段。' },
+      },
+    });
+    expect(response.status).toBe(200);
+    expect((response.json() as { ok: boolean }).ok).toBe(true);
+
+    const read = await api(server, 'GET', `/api/content/page/${PAGE_FILE}`);
+    const page = read.json() as {
+      ok: boolean;
+      value?: { frontmatter: Record<string, unknown>; body: string };
+    };
+    expect(page.ok).toBe(true);
+    expect(page.value?.frontmatter['title']).toBe('展列（改）');
+    expect(page.value?.body).toBe('新的展列正文。\n\n第二段。');
+    expect(page.value?.frontmatter['inNavigation']).toBe(true); // 补丁没带的键原样
+    expect(await workText()).toBe(before); // 作品文件不受 page 保存影响
+  });
+
+  it('kind=page 补丁不带 body：正文原样保留', async () => {
+    const response = await api(server, 'POST', '/api/save', {
+      body: { kind: 'page', id: PAGE_FILE, patch: { title: '展列（再改）' } },
+    });
+    expect((response.json() as { ok: boolean }).ok).toBe(true);
+    const read = await api(server, 'GET', `/api/content/page/${PAGE_FILE}`);
+    const page = read.json() as { ok: boolean; value?: { body: string } };
+    expect(page.value?.body).toBe('新的展列正文。\n\n第二段。');
+  });
+
+  it('kind=page 的 body 不是字符串 → 200 { errorKind: usage }，文件不动', async () => {
+    const before = await readBytes(join(root, 'content', 'pages', `${PAGE_FILE}.md`));
+    const response = await api(server, 'POST', '/api/save', {
+      body: { kind: 'page', id: PAGE_FILE, patch: { body: 42 } },
+    });
+    expect(response.status).toBe(200);
+    const envelope = response.json() as { ok: boolean; errorKind?: string; usage?: unknown };
+    expect(envelope.ok).toBe(false);
+    expect(envelope.errorKind).toBe('usage');
+    expect(envelope.usage).toMatchObject({ arg: 'body', expected: 'string' });
+    expect(await readBytes(join(root, 'content', 'pages', `${PAGE_FILE}.md`))).toEqual(before);
   });
 });
 

@@ -17,7 +17,7 @@ import type { DiagnosisView } from '@psb/ui-kit';
 import { interpolate, messages } from './messages.js';
 import { errorKindLabels } from './messages.js';
 import { pageStyle } from './styles.js';
-import { ROUTE_ORDER, readCurrentRoute, routeToHash } from './router.js';
+import { ROUTE_ORDER, readCurrentRoute, routeToHash, workEditorHash } from './router.js';
 import type { AppRoute, RouteId } from './router.js';
 import { DiagnosticsPanel } from './DiagnosticsPanel.js';
 import { ProjectOverviewPage } from '../routes/ProjectOverviewPage.js';
@@ -35,6 +35,10 @@ import type { StudioClient } from '../data/client.js';
 import { toDiagnosisViews, toProblemViews } from '../data/mapping.js';
 import type { AppDiagnostic, ErrorKind, PreviewProbe, StatePayload } from '../data/types.js';
 import { ImportPage } from '../features/import/ImportPage.js';
+import { LibraryPage } from '../features/library/LibraryPage.js';
+import { SeriesEditorPage } from '../features/series-editor/SeriesEditorPage.js';
+import { CollectionsPage } from '../features/collections/CollectionsPage.js';
+import { PageEditorPage } from '../features/page-editor/PageEditorPage.js';
 
 type SnapshotState =
   | Readonly<{ status: 'loading' }>
@@ -176,6 +180,19 @@ export function StudioApp(props: StudioAppProps): ReactElement {
     [client, fetchSnapshot],
   );
 
+  // 程序化跳转只有两处（建组照成功 → 组照编辑；解散成功 → 作品列表）：
+  // 导航本身是 hashchange 驱动，这里只改 hash。SSR/单测没有 window，跳过即可。
+  const openWork = useCallback((workId: string): void => {
+    if (typeof window !== 'undefined') {
+      window.location.hash = workEditorHash(workId);
+    }
+  }, []);
+  const openWorksList = useCallback((): void => {
+    if (typeof window !== 'undefined') {
+      window.location.hash = routeToHash('works');
+    }
+  }, []);
+
   return (
     <StudioClientContext.Provider value={client}>
       <ThemeProvider>
@@ -190,6 +207,8 @@ export function StudioApp(props: StudioAppProps): ReactElement {
               saveProject={saveProject}
               onImported={fetchSnapshot}
               onWorkSaved={fetchSnapshot}
+              onOpenWork={openWork}
+              onOpenWorksList={openWorksList}
               previewLocale={previewLocale}
               preview={preview}
               build={build}
@@ -255,6 +274,10 @@ function MainArea(props: {
   onImported: () => void;
   /** 作品编辑保存成功后重拉全局状态（列表标题、计数）。 */
   onWorkSaved: () => void;
+  /** 建组照成功后跳到组照编辑（改 hash）。 */
+  onOpenWork: (workId: string) => void;
+  /** 解散整组成功后回作品列表（改 hash）。 */
+  onOpenWorksList: () => void;
   previewLocale: string;
   preview: PreviewProbe;
   build: BuildViewState;
@@ -299,13 +322,27 @@ function MainArea(props: {
           />
         </>
       );
-    case 'works':
+    case 'works': {
+      // kind=series 的作品进组照编辑（S3）；works 明细拿不到（B 树缺席）或单图
+      // 走原单图编辑页——路由分发只认列表投影，内容读不出由编辑页自己兜底。
+      const workSummary =
+        props.route.workId === null
+          ? undefined
+          : (data.works ?? []).find((work) => work.id === props.route.workId);
       return (
         <>
           {banner}
           {problemsBanner}
           {props.route.workId === null ? (
-            <WorksPage works={data.works ?? []} total={data.counts.works} />
+            <WorksPage client={props.client} works={data.works ?? []} total={data.counts.works} />
+          ) : workSummary?.kind === 'series' ? (
+            <SeriesEditorPage
+              key={props.route.workId}
+              workId={props.route.workId}
+              assets={data.assets ?? []}
+              onSaved={props.onWorkSaved}
+              onDissolved={props.onOpenWorksList}
+            />
           ) : (
             <WorkEditorPage
               key={props.route.workId}
@@ -315,6 +352,7 @@ function MainArea(props: {
           )}
         </>
       );
+    }
     case 'import':
       return (
         <>
@@ -322,12 +360,45 @@ function MainArea(props: {
           <ImportPage client={props.client} onImported={props.onImported} />
         </>
       );
+    case 'library':
+      return (
+        <>
+          {banner}
+          <LibraryPage
+            client={props.client}
+            assets={data.assets ?? []}
+            works={data.works ?? []}
+            onOpenWork={props.onOpenWork}
+          />
+        </>
+      );
+    case 'collections':
+      return (
+        <>
+          {banner}
+          <CollectionsPage
+            collections={data.collections ?? []}
+            works={data.works ?? []}
+            onSaved={props.onWorkSaved}
+          />
+        </>
+      );
     case 'pages':
       return (
         <>
           {banner}
           {problemsBanner}
-          <PagesPage pages={data.pages ?? []} />
+          {/* `#/pages/<id>` 进页面编辑（S5）；编辑保存成功重拉 state，列表投影跟着变。 */}
+          {props.route.pageId === null ? (
+            <PagesPage pages={data.pages ?? []} sourceLocale={data.project.site.sourceLocale} />
+          ) : (
+            <PageEditorPage
+              key={props.route.pageId}
+              pageId={props.route.pageId}
+              sourceLocale={data.project.site.sourceLocale}
+              onSaved={props.onWorkSaved}
+            />
+          )}
         </>
       );
     case 'settings':

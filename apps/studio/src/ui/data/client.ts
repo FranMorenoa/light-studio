@@ -15,19 +15,25 @@ import { createMockClient } from './mock.js';
 import type {
   ApiFailure,
   ApiResult,
+  AssetDetailPayload,
   BuildPayload,
   CheckPayload,
+  CollectionIdPayload,
+  CreateWorkRequest,
   HealthPayload,
   ImportApplyPayload,
   ImportApplyRequest,
   ImportScanPayload,
+  LibraryPayload,
   OpenPayload,
+  PageContentPayload,
   PreviewProbe,
   SavePayload,
   SaveRequest,
   StatePayload,
   TimelinePayload,
   WorkContentPayload,
+  WorkIdPayload,
 } from './types.js';
 
 export type ClientMode = 'http' | 'mock';
@@ -40,8 +46,57 @@ export interface StudioClient {
   save(request: SaveRequest): Promise<ApiResult<SavePayload>>;
   /** 读一件作品的 frontmatter 与正文（`GET /api/content/work/:id`，Wave 2 编辑页）。 */
   getWorkContent(id: string): Promise<ApiResult<WorkContentPayload>>;
+  /** 读一个页面的 frontmatter 与正文（`GET /api/content/page/:id`，Wave 4 S5 页面编辑）。 */
+  getPageContent(id: string): Promise<ApiResult<PageContentPayload>>;
+  /** 读一件素材的详情与引用（`GET /api/content/asset/:id`，Wave 4 素材库）。 */
+  assetDetail(id: string): Promise<ApiResult<AssetDetailPayload>>;
+  /**
+   * 素材库聚合（`GET /api/library`，studio-http.md §3，ADR-0026 拍板）：
+   * 一次拿全部素材（带 usage 反向引用）与组照作品（带 memberCount），消掉
+   * 素材网格「被引用」与作品列表「组照 · N 张」的逐条 N 次轻量 GET。
+   */
+  library(): Promise<ApiResult<LibraryPayload>>;
+  /**
+   * 建作品（`POST /api/content/work`，studio-http.md §3）：单图给 assetId，
+   * 组照给有序 members 与可选 coverAssetId（必须属于 members）；服务端生成
+   * ULID 与 createdAt，不自动提交 Git。Wave 4 S3 的「建组照」入口。
+   */
+  createWork(input: CreateWorkRequest): Promise<ApiResult<WorkIdPayload>>;
+  /**
+   * 解散作品（`POST /api/content/work/:id/delete`，studio-http.md §3）：只删
+   * `content/works/<id>.md`，素材与页面引用不动；仍被页面引用给 precondition
+   * 并在信封顶层回 `paths`。
+   */
+  deleteWork(id: string): Promise<ApiResult<WorkIdPayload>>;
   /** 保存一件作品的补丁（`POST /api/save` 的 `kind: 'work'`；补丁可含 `body` 写正文）。 */
   saveWork(id: string, patch: Readonly<Record<string, unknown>>): Promise<ApiResult<SavePayload>>;
+  /**
+   * 保存一个页面的补丁（`POST /api/save` 的 `kind: 'page'`）：顶层字段替换，
+   * 补丁可含 `body` 写正文（studio-http.md §3 注对 work 与 page 同样开放
+   * `body` 键，ADR-0026 拍板）与 title / intro / inNavigation / withdrawn。
+   */
+  savePage(id: string, patch: Readonly<Record<string, unknown>>): Promise<ApiResult<SavePayload>>;
+  /**
+   * 建合集（`POST /api/content/collection`，studio-http.md §3）：服务端生成 ULID，
+   * order 取同级最大值 +1；parentId 不存在给 precondition。Wave 4 S4 的建合集入口。
+   */
+  createCollection(input: {
+    readonly name: string;
+    readonly parentId?: string | null;
+  }): Promise<ApiResult<CollectionIdPayload>>;
+  /**
+   * 删除合集（`POST /api/content/collection/:id/delete`，studio-http.md §3）：只删
+   * 该条，作品与页面引用不动；仍有下级合集给 precondition 并在信封顶层回 `children`。
+   */
+  deleteCollection(id: string): Promise<ApiResult<CollectionIdPayload>>;
+  /**
+   * 保存一条合集的补丁（`POST /api/save` 的 `kind: 'collection'`）：改名 `{ name }`、
+   * 换父 `{ parentId }`、调序 `{ order }`。「移到自己的子孙下」由界面拦截（S4）。
+   */
+  saveCollection(
+    id: string,
+    patch: Readonly<Record<string, unknown>>,
+  ): Promise<ApiResult<SavePayload>>;
   runCheck(level: 'save' | 'publish'): Promise<ApiResult<CheckPayload>>;
   buildPreview(input?: { allowPartial?: boolean }): Promise<ApiResult<BuildPayload>>;
   /** 探测某语言的预览是否可展示（只读路由，`/api/preview/:locale/`）。 */
@@ -126,7 +181,33 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
     save: (input) => post<SavePayload>('/api/save', input),
     getWorkContent: (id) =>
       request<WorkContentPayload>(`/api/content/work/${encodeURIComponent(id)}`),
+    getPageContent: (id) =>
+      request<PageContentPayload>(`/api/content/page/${encodeURIComponent(id)}`),
+    assetDetail: (id) =>
+      request<AssetDetailPayload>(`/api/content/asset/${encodeURIComponent(id)}`),
+    library: () => request<LibraryPayload>('/api/library'),
+    createWork: (input) =>
+      post<WorkIdPayload>('/api/content/work', {
+        ...input,
+        ...(input.kind === 'series' ? { members: [...input.members] } : {}),
+      }),
+    deleteWork: (id) =>
+      post<WorkIdPayload>(`/api/content/work/${encodeURIComponent(id)}/delete`, {
+        confirm: true,
+      }),
     saveWork: (id, patch) => post<SavePayload>('/api/save', { kind: 'work', id, patch }),
+    savePage: (id, patch) => post<SavePayload>('/api/save', { kind: 'page', id, patch }),
+    createCollection: (input) =>
+      post<CollectionIdPayload>('/api/content/collection', {
+        name: input.name,
+        parentId: input.parentId ?? null,
+      }),
+    deleteCollection: (id) =>
+      post<CollectionIdPayload>(`/api/content/collection/${encodeURIComponent(id)}/delete`, {
+        confirm: true,
+      }),
+    saveCollection: (id, patch) =>
+      post<SavePayload>('/api/save', { kind: 'collection', id, patch }),
     runCheck: (level) => post<CheckPayload>('/api/check', { level }),
     buildPreview: (input) => post<BuildPayload>('/api/build', input ?? {}),
     importScan: (input) => post<ImportScanPayload>('/api/import/scan', input),

@@ -5,13 +5,20 @@
  * 与契约的差异只有两处，都登记在工作树手记的待拍板项里：
  * - `/api/state` 的 `works` / `pages` 明细是 C 树的扩展假设（契约只给了 counts）；
  * - `buildPreview` 在 mock 里同步把预览翻成就绪（真实服务走异步任务 + 事件流）。
+ *
+ * Wave 4 S3 起 works 是可变内存存储：`createWork` / `saveWork` / `deleteWork`
+ * 真的改这份存储（usage 由 works 反向推导，与真实服务同一口径），组照编辑在
+ * mock 下也能往返。
  */
 import type { StudioClient } from './client.js';
 import type {
   ApiResult,
+  AssetDetailPayload,
   CheckPayload,
+  CreateWorkRequest,
   ImportApplyPayload,
   ImportScanPayload,
+  LibraryPayload,
   ProjectView,
   SiteView,
   StatePayload,
@@ -23,11 +30,204 @@ function mockId(tail: string): string {
   return `01JCQK5M7N9P2R4T6V8W0X2Z${tail}`.slice(0, 26);
 }
 
+/**
+ * ULID 形状判定（与 `@psb/project-io` 的 `ID_PATTERN` 同式）：mock 的换父环校验
+ * 只认 ULID 形状的 id（形状校验归 schema 的口径与真实服务一致）。不直接 import
+ * project-io——它是 Node 侧包，进浏览器 bundle 会拉进 `node:fs` 打挂 dev 页面；
+ * 权威式样变了这里会由 mock-client 测试（invalid-parent 用例）咬出偏差。
+ */
+const ULID_SHAPE = /^[0-9A-HJKMNP-TV-Z]{26}$/;
+
 const WORK_COVER = mockId('4A');
 const WORK_ALLEY = mockId('4B');
 const PAGE_HOME = mockId('6C');
 const PAGE_GALLERY = mockId('6D');
 const PAGE_ABOUT = mockId('6E');
+
+/** 素材库假样：单图作品一张、组照封面一张、未引用视频一段（Wave 4 S2）。 */
+const ASSET_ALLEY = mockId('8A');
+const ASSET_TIDE_1 = mockId('8B');
+const ASSET_CLIP = mockId('8C');
+
+const MOCK_ASSETS = [
+  {
+    id: ASSET_ALLEY,
+    path: 'assets/originals/aa71f0f1e6e4a2d8c3b0a9f8e7d6c5b4a39281706f5e4d3c2b1a0987654321fe.png',
+    mime: 'image/png',
+    width: 1200,
+    height: 800,
+    sha256: 'aa71f0f1e6e4a2d8c3b0a9f8e7d6c5b4a39281706f5e4d3c2b1a0987654321fe',
+    title: '巷口',
+  },
+  {
+    id: ASSET_TIDE_1,
+    path: 'assets/originals/bb82e1f2d5c3a4b6c7d8e9f0a1b2c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3f.png',
+    mime: 'image/png',
+    width: 1600,
+    height: 900,
+    sha256: 'bb82e1f2d5c3a4b6c7d8e9f0a1b2c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3f',
+    title: '潮汐之间 01',
+  },
+  {
+    id: ASSET_CLIP,
+    path: 'assets/originals/cc93d2e3c4b5a6d7e8f9a0b1c2d3e4f5061728394a5b6c7d8e9f0a1b2c3d4e5f.mp4',
+    mime: 'video/mp4',
+    width: 1920,
+    height: 1080,
+    sha256: 'cc93d2e3c4b5a6d7e8f9a0b1c2d3e4f5061728394a5b6c7d8e9f0a1b2c3d4e5f',
+    title: '街景短片',
+  },
+] as const;
+
+/** 合集树假样（Wave 4 S4）：根级「山野合集」+ 其下「河岸子集」，成员引用 mock 作品。 */
+const COLLECTION_MTN = mockId('1C');
+const COLLECTION_RIVER = mockId('2C');
+
+/** mock 里一条合集（`content/collections.json` 的一条，S4 起可变）。 */
+interface MockCollection {
+  readonly id: string;
+  readonly parentId: string | null;
+  readonly name: string;
+  readonly order: number;
+  readonly workIds: readonly string[];
+}
+
+function initialCollections(): MockCollection[] {
+  return [
+    {
+      id: COLLECTION_MTN,
+      parentId: null,
+      name: '山野合集',
+      order: 0,
+      workIds: [WORK_COVER, WORK_ALLEY],
+    },
+    {
+      id: COLLECTION_RIVER,
+      parentId: COLLECTION_MTN,
+      name: '河岸子集',
+      order: 0,
+      workIds: [],
+    },
+  ];
+}
+
+/** mock 里一件作品的内容（`GET /api/content/work/:id` 的 frontmatter + 正文）。 */
+interface MockWorkContent {
+  readonly frontmatter: Record<string, unknown>;
+  readonly body: string;
+}
+
+/**
+ * mock 里一个页面的内容（`GET /api/content/page/:id` 的 frontmatter + 正文，
+ * Wave 4 S5）：形状照 PageSchema（data-model.md §6.2）；`savePage` 真改这份
+ * 存储，页面编辑在 mock 下也能往返，列表投影从同一份存储推导（标题/导航/撤下
+ * 与编辑结果同源）。
+ */
+interface MockPageContent {
+  readonly frontmatter: Record<string, unknown>;
+  readonly body: string;
+}
+
+const MOCK_INTRO = {
+  home: { 'zh-CN': '临水映像的门面：一份目录、一章近作。', en: 'The front page of Linshui.' },
+  gallery: { 'zh-CN': '近作都在这里，按合集组织。', en: 'Recent works, organised by collection.' },
+  about: { 'zh-CN': '摄影师林晚，常驻江南。', en: 'Lin Wan, a photographer based in Jiangnan.' },
+} as const;
+
+function initialPageContents(): Map<string, MockPageContent> {
+  return new Map<string, MockPageContent>([
+    [
+      PAGE_HOME,
+      {
+        frontmatter: {
+          id: PAGE_HOME,
+          kind: 'home',
+          parentId: null,
+          title: '首页',
+          intro: { ...MOCK_INTRO.home },
+          modules: [],
+          inNavigation: true,
+          order: 0,
+          withdrawn: false,
+        },
+        body: '首页正文。',
+      },
+    ],
+    [
+      PAGE_GALLERY,
+      {
+        frontmatter: {
+          id: PAGE_GALLERY,
+          kind: 'gallery',
+          parentId: null,
+          title: '作品集',
+          intro: { ...MOCK_INTRO.gallery },
+          modules: [],
+          inNavigation: true,
+          order: 1,
+          withdrawn: false,
+        },
+        body: '作品集正文。',
+      },
+    ],
+    [
+      PAGE_ABOUT,
+      {
+        frontmatter: {
+          id: PAGE_ABOUT,
+          kind: 'about',
+          parentId: null,
+          title: '关于',
+          intro: { ...MOCK_INTRO.about },
+          modules: [],
+          inNavigation: false,
+          order: 2,
+          withdrawn: false,
+        },
+        body: '关于正文。',
+      },
+    ],
+  ]);
+}
+
+const MOCK_CREATED_AT = '2026-10-18T12:00:00.000Z';
+
+function initialWorkContents(): Map<string, MockWorkContent> {
+  return new Map<string, MockWorkContent>([
+    [
+      WORK_COVER,
+      {
+        frontmatter: {
+          id: WORK_COVER,
+          kind: 'series',
+          title: '潮汐之间',
+          text: {},
+          customFields: [],
+          createdAt: MOCK_CREATED_AT,
+          members: [ASSET_TIDE_1],
+          coverAssetId: null,
+          sceneNotes: {},
+        },
+        body: '（示例正文）这是 mock 里的一份组照正文。',
+      },
+    ],
+    [
+      WORK_ALLEY,
+      {
+        frontmatter: {
+          id: WORK_ALLEY,
+          kind: 'single',
+          title: '巷口',
+          text: {},
+          customFields: [],
+          createdAt: MOCK_CREATED_AT,
+          assetId: ASSET_ALLEY,
+        },
+        body: '（示例正文）这是 mock 里的一份单图正文。',
+      },
+    ],
+  ]);
+}
 
 function initialProject(): ProjectView {
   return {
@@ -48,10 +248,83 @@ function initialProject(): ProjectView {
   };
 }
 
+/** works 列表行的投影：只挑列表需要的四个字段（badge 第一波恒 idle，dirty 是假样）。 */
+interface MockWorkSummary {
+  readonly id: string;
+  readonly kind: 'single' | 'series';
+  readonly title: string;
+  readonly badge: 'idle' | 'dirty';
+}
+
+function workSummaryOf(content: MockWorkContent): MockWorkSummary {
+  const front = content.frontmatter;
+  return {
+    id: typeof front['id'] === 'string' ? front['id'] : '',
+    kind: front['kind'] === 'series' ? 'series' : 'single',
+    title: typeof front['title'] === 'string' ? front['title'] : '',
+    badge: front['id'] === WORK_ALLEY ? 'dirty' : 'idle',
+  };
+}
+
+/** 页面列表行的投影：列表字段都从同一份页面存储推导（保存后跟着变，S5）；intro 原样带出。 */
+function pageSummaryOf(content: MockPageContent): NonNullable<StatePayload['pages']>[number] {
+  const front = content.frontmatter;
+  const kind = front['kind'];
+  const intro = front['intro'];
+  return {
+    id: typeof front['id'] === 'string' ? front['id'] : '',
+    kind:
+      kind === 'home' || kind === 'about' || kind === 'gallery' || kind === 'detail-preset'
+        ? kind
+        : 'custom',
+    title: typeof front['title'] === 'string' ? front['title'] : '',
+    intro:
+      typeof intro === 'object' && intro !== null ? { ...(intro as Record<string, string>) } : {},
+    order: typeof front['order'] === 'number' ? front['order'] : 0,
+    inNavigation: front['inNavigation'] === true,
+    withdrawn: front['withdrawn'] === true,
+  };
+}
+
 export function createMockClient(): StudioClient {
   let project = initialProject();
   let revision = 0;
   let previewBuilt = false;
+  let collectionCounter = 0;
+  const workContents = initialWorkContents();
+  const pageContents = initialPageContents();
+  const collections = initialCollections();
+
+  const workSummaries = (): NonNullable<StatePayload['works']> =>
+    [...workContents.values()].map(workSummaryOf);
+
+  const collectionSummaries = (): NonNullable<StatePayload['collections']> =>
+    collections.map((collection) => ({
+      id: collection.id,
+      parentId: collection.parentId,
+      name: collection.name,
+      order: collection.order,
+      memberCount: collection.workIds.length,
+      workIds: [...collection.workIds],
+    }));
+
+  const usageOf = (assetId: string): AssetDetailPayload['usage'] => {
+    // 与真实服务同一口径（studio-http.md §3 的 usage 行）：works 反向查。
+    let singleWorkId: string | null = null;
+    const seriesWorkIds: string[] = [];
+    for (const content of workContents.values()) {
+      const front = content.frontmatter;
+      const workId = typeof front['id'] === 'string' ? front['id'] : '';
+      if (front['kind'] === 'single') {
+        if (singleWorkId === null && front['assetId'] === assetId) {
+          singleWorkId = workId;
+        }
+      } else if (Array.isArray(front['members']) && front['members'].includes(assetId)) {
+        seriesWorkIds.push(workId);
+      }
+    }
+    return { singleWorkId, seriesWorkIds };
+  };
 
   const snapshot = (): ApiResult<StatePayload> => ({
     ok: true,
@@ -59,37 +332,16 @@ export function createMockClient(): StudioClient {
       root: 'C:/Users/demo/Pictures/linshui-site',
       project: structuredClone(project),
       lock: null,
-      counts: { pages: 3, works: 2, collections: 1, assets: 12 },
-      works: [
-        { id: WORK_COVER, kind: 'series', title: '潮汐之间', badge: 'idle' },
-        { id: WORK_ALLEY, kind: 'single', title: '巷口', badge: 'dirty' },
-      ],
-      pages: [
-        {
-          id: PAGE_HOME,
-          kind: 'home',
-          title: '首页',
-          order: 0,
-          inNavigation: true,
-          withdrawn: false,
-        },
-        {
-          id: PAGE_GALLERY,
-          kind: 'gallery',
-          title: '作品集',
-          order: 1,
-          inNavigation: true,
-          withdrawn: false,
-        },
-        {
-          id: PAGE_ABOUT,
-          kind: 'about',
-          title: '关于',
-          order: 2,
-          inNavigation: false,
-          withdrawn: false,
-        },
-      ],
+      counts: {
+        pages: 3,
+        works: workContents.size,
+        collections: collections.length,
+        assets: MOCK_ASSETS.length,
+      },
+      works: workSummaries(),
+      assets: [...MOCK_ASSETS],
+      collections: collectionSummaries(),
+      pages: [...pageContents.values()].map(pageSummaryOf),
     },
   });
 
@@ -119,21 +371,318 @@ export function createMockClient(): StudioClient {
         value: {
           root,
           project: structuredClone(project),
-          counts: { pages: 3, works: 2, collections: 1, assets: 12 },
+          counts: {
+            pages: 3,
+            works: workContents.size,
+            collections: collections.length,
+            assets: 3,
+          },
         },
       }),
     state: () => Promise.resolve(snapshot()),
     save,
-    getWorkContent: (id) =>
-      Promise.resolve({
-        ok: true,
+    getWorkContent: (id) => {
+      const content = workContents.get(id);
+      if (content === undefined) {
+        // 与真实服务一致：作品文件不存在给 precondition / not-found（§3）。
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'not-found', path: `content/works/${id}.md` },
+        });
+      }
+      return Promise.resolve({
+        ok: true as const,
         value: {
           id,
-          frontmatter: { id, kind: 'series', title: '潮汐之间' },
-          body: '（示例正文）这是 mock 里的一份作品正文。',
+          frontmatter: structuredClone(content.frontmatter),
+          body: content.body,
         },
-      }),
-    saveWork: (id, patch) => save({ kind: 'work', id, patch }),
+      });
+    },
+    getPageContent: (id) => {
+      const content = pageContents.get(id);
+      if (content === undefined) {
+        // 与真实服务一致：页面文件不存在给 precondition / not-found（§3）。
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'not-found', path: `content/pages/${id}.md` },
+        });
+      }
+      return Promise.resolve({
+        ok: true as const,
+        value: {
+          id,
+          frontmatter: structuredClone(content.frontmatter),
+          body: content.body,
+        },
+      });
+    },
+    assetDetail: (id) => {
+      const asset = MOCK_ASSETS.find((entry) => entry.id === id);
+      if (asset === undefined) {
+        // 与真实服务一致：素材不在 assets.json 给 precondition / not-found（§3）。
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'not-found', path: 'content/assets.json' },
+        });
+      }
+      return Promise.resolve({
+        ok: true as const,
+        value: { ...asset, usage: usageOf(id) } satisfies AssetDetailPayload,
+      });
+    },
+    library: () => {
+      // 与真实服务同一口径（studio-http.md §3 的 /api/library 行）：usage 由
+      // usageOf 反向推导，series 是组照作品的 memberCount。无服务端过滤参数。
+      return Promise.resolve({
+        ok: true as const,
+        value: {
+          assets: MOCK_ASSETS.map((asset) => ({ ...asset, usage: usageOf(asset.id) })),
+          series: [...workContents.values()]
+            .filter((content) => content.frontmatter['kind'] === 'series')
+            .map((content) => ({
+              id: typeof content.frontmatter['id'] === 'string' ? content.frontmatter['id'] : '',
+              memberCount: Array.isArray(content.frontmatter['members'])
+                ? (content.frontmatter['members'] as readonly unknown[]).length
+                : 0,
+            })),
+        } satisfies LibraryPayload,
+      });
+    },
+    createWork: (input: CreateWorkRequest) => {
+      const cover = input.kind === 'series' ? input.coverAssetId : undefined;
+      const referenced =
+        input.kind === 'single'
+          ? [input.assetId]
+          : [...input.members, ...(cover === undefined || cover === null ? [] : [cover])];
+      if (referenced.some((assetId) => !MOCK_ASSETS.some((asset) => asset.id === assetId))) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'not-found', path: 'content/assets.json' },
+        });
+      }
+      if (
+        input.kind === 'series' &&
+        input.coverAssetId !== undefined &&
+        input.coverAssetId !== null &&
+        !input.members.includes(input.coverAssetId)
+      ) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'cover-not-in-members' },
+        });
+      }
+      const id = mockId(String(workContents.size + 1).padStart(2, '0') + 'W');
+      const frontmatter: Record<string, unknown> =
+        input.kind === 'single'
+          ? {
+              id,
+              kind: 'single',
+              title: MOCK_ASSETS.find((asset) => asset.id === input.assetId)?.title ?? '',
+              text: {},
+              customFields: [],
+              createdAt: new Date().toISOString(),
+              assetId: input.assetId,
+            }
+          : {
+              id,
+              kind: 'series',
+              title: '未命名组照',
+              text: {},
+              customFields: [],
+              createdAt: new Date().toISOString(),
+              members: [...input.members],
+              coverAssetId: input.coverAssetId ?? null,
+              sceneNotes: {},
+            };
+      workContents.set(id, { frontmatter, body: '' });
+      revision += 1;
+      return Promise.resolve({ ok: true as const, value: { id } });
+    },
+    deleteWork: (id) => {
+      if (!workContents.has(id)) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'not-found', path: `content/works/${id}.md` },
+        });
+      }
+      workContents.delete(id);
+      revision += 1;
+      return Promise.resolve({ ok: true as const, value: { id } });
+    },
+    saveWork: (id, patch) => {
+      const content = workContents.get(id);
+      if (content === undefined) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'invalid-state', path: `content/works/${id}.md` },
+        });
+      }
+      // 与真实服务同一口径：body 键写正文、其余键顶层替换（studio-http.md §3）。
+      const requestedBody: unknown = patch['body'];
+      const { body: _dropped, ...fields } = patch;
+      workContents.set(id, {
+        frontmatter: { ...content.frontmatter, ...fields },
+        body: typeof requestedBody === 'string' ? requestedBody : content.body,
+      });
+      revision += 1;
+      return Promise.resolve({
+        ok: true as const,
+        value: { savedAt: new Date().toISOString(), revision },
+      });
+    },
+    savePage: (id, patch) => {
+      const content = pageContents.get(id);
+      if (content === undefined) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'invalid-state', path: `content/pages/${id}.md` },
+        });
+      }
+      // 与真实服务同一口径（studio-http.md §3 注）：body 键写正文、其余键顶层
+      // 替换（page 与 work 同款 body 特权，ADR-0026 拍板）；frontmatter 校验
+      // 权威在服务端（PageSchema），mock 只做合并。
+      const requestedBody: unknown = patch['body'];
+      const { body: _dropped, ...fields } = patch;
+      pageContents.set(id, {
+        frontmatter: { ...content.frontmatter, ...fields },
+        body: typeof requestedBody === 'string' ? requestedBody : content.body,
+      });
+      revision += 1;
+      return Promise.resolve({
+        ok: true as const,
+        value: { savedAt: new Date().toISOString(), revision },
+      });
+    },
+    createCollection: (input) => {
+      // 与真实服务同一口径（studio-http.md §3）：parentId 给了但不存在 → precondition。
+      if (input.parentId !== null && input.parentId !== undefined) {
+        const parent = collections.find((collection) => collection.id === input.parentId);
+        if (parent === undefined) {
+          return Promise.resolve({
+            ok: false as const,
+            errorKind: 'precondition' as const,
+            precondition: { reason: 'not-found', path: 'content/collections.json' },
+          });
+        }
+      }
+      // order 取同级最大值 +1（空同级为 0），与 createCollectionInsideLock 相同。
+      const siblings = collections.filter(
+        (collection) => collection.parentId === (input.parentId ?? null),
+      );
+      const order = siblings.length === 0 ? 0 : Math.max(...siblings.map((s) => s.order)) + 1;
+      collectionCounter += 1;
+      const id = mockId(`${String(collectionCounter).padStart(2, '0')}C`);
+      collections.push({
+        id,
+        parentId: input.parentId ?? null,
+        name: input.name,
+        order,
+        workIds: [],
+      });
+      revision += 1;
+      return Promise.resolve({ ok: true as const, value: { id } });
+    },
+    deleteCollection: (id) => {
+      const target = collections.find((collection) => collection.id === id);
+      if (target === undefined) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'not-found', path: 'content/collections.json' },
+        });
+      }
+      const children = collections
+        .filter((collection) => collection.parentId === id)
+        .map((collection) => collection.id);
+      if (children.length > 0) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'has-children', path: 'content/collections.json' },
+          children,
+        });
+      }
+      const index = collections.indexOf(target);
+      if (index >= 0) {
+        collections.splice(index, 1);
+      }
+      revision += 1;
+      return Promise.resolve({ ok: true as const, value: { id } });
+    },
+    saveCollection: (id, patch) => {
+      const target = collections.find((collection) => collection.id === id);
+      if (target === undefined) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'invalid-state', path: 'content/collections.json' },
+        });
+      }
+      // 与真实服务同一口径（studio-http.md §3，ADR-0026 拍板）：换父的跨条目
+      // 校验——parentId 指向不存在的合集给 invalid-parent，指向自己或自己的
+      // 后代给 parent-cycle；形状校验归 schema（非 ULID 字符串不在这里抢）。
+      if (typeof patch['parentId'] === 'string' && ULID_SHAPE.test(patch['parentId'])) {
+        const requested = patch['parentId'];
+        if (!collections.some((collection) => collection.id === requested)) {
+          return Promise.resolve({
+            ok: false as const,
+            errorKind: 'precondition' as const,
+            precondition: {
+              reason: 'invalid-parent',
+              path: 'content/collections.json',
+            },
+          });
+        }
+        const parentOf = new Map(collections.map((c) => [c.id, c.parentId]));
+        let cursor: string | null | undefined = requested;
+        const seen = new Set<string>();
+        let cyclic = requested === id;
+        while (typeof cursor === 'string' && !seen.has(cursor)) {
+          seen.add(cursor);
+          if (cursor === id) {
+            cyclic = true;
+            break;
+          }
+          cursor = parentOf.get(cursor);
+        }
+        if (cyclic) {
+          return Promise.resolve({
+            ok: false as const,
+            errorKind: 'precondition' as const,
+            precondition: { reason: 'parent-cycle', path: 'content/collections.json' },
+          });
+        }
+      }
+      const index = collections.indexOf(target);
+      const merged: MockCollection = {
+        ...target,
+        name: typeof patch['name'] === 'string' ? patch['name'] : target.name,
+        parentId:
+          'parentId' in patch &&
+          (typeof patch['parentId'] === 'string' || patch['parentId'] === null)
+            ? patch['parentId']
+            : target.parentId,
+        order: typeof patch['order'] === 'number' ? patch['order'] : target.order,
+        workIds: Array.isArray(patch['workIds'])
+          ? (patch['workIds'] as readonly string[])
+          : target.workIds,
+      };
+      collections[index] = merged;
+      revision += 1;
+      return Promise.resolve({
+        ok: true as const,
+        value: { savedAt: new Date().toISOString(), revision },
+      });
+    },
     runCheck: () => Promise.resolve(sampleCheck()),
     buildPreview: () => {
       previewBuilt = true;

@@ -5,10 +5,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { createElement, renderToStaticMarkup } from '../../../../apps/studio/src/ui/testing.js';
-import { messages } from '../../../../apps/studio/src/ui/app/messages.js';
+import { interpolate, messages } from '../../../../apps/studio/src/ui/app/messages.js';
 import { DiagnosticsPanel } from '../../../../apps/studio/src/ui/app/DiagnosticsPanel.js';
 import { ProjectOverviewPage } from '../../../../apps/studio/src/ui/routes/ProjectOverviewPage.js';
-import { WorksPage } from '../../../../apps/studio/src/ui/routes/WorksPage.js';
+import { WorksPage, WorksView } from '../../../../apps/studio/src/ui/routes/WorksPage.js';
 import { PagesPage } from '../../../../apps/studio/src/ui/routes/PagesPage.js';
 import { SettingsPage } from '../../../../apps/studio/src/ui/routes/SettingsPage.js';
 import { PreviewPage } from '../../../../apps/studio/src/ui/routes/PreviewPage.js';
@@ -64,34 +64,61 @@ describe('ProjectOverviewPage', () => {
 
 describe('WorksPage', () => {
   it('空作品显示空态', () => {
-    const html = render(createElement(WorksPage, { works: [], total: 0 }));
+    const html = render(
+      createElement(WorksPage, { client: createMockClient(), works: [], total: 0 }),
+    );
     expect(html).toContain(messages.works.emptyTitle);
     expect(html).toContain(messages.works.emptyDescription);
   });
 
-  it('有作品时显示标题、单图/组照与状态徽标文案', () => {
+  it('有作品时显示标题、单图/组照与状态徽标文案（组照成员数异步补齐前先显示「组照」）', () => {
     const client = createMockClient();
     return client.state().then((state) => {
       if (!state.ok) {
         throw new Error('mock state 不应失败');
       }
       const works = state.value.works ?? [];
-      const html = render(createElement(WorksPage, { works, total: state.value.counts.works }));
+      const html = render(
+        createElement(WorksPage, { client, works, total: state.value.counts.works }),
+      );
       expect(html).toContain('潮汐之间');
       expect(html).toContain('巷口');
       expect(html).toContain(messages.works.kindSeries);
       expect(html).toContain(messages.works.badges.dirty);
     });
   });
+
+  it('WorksView 纯视图：组照成员数已知时显示「组照 · N 张」，单图不受影响', () => {
+    const client = createMockClient();
+    return client.state().then((state) => {
+      if (!state.ok) {
+        throw new Error('mock state 不应失败');
+      }
+      const works = state.value.works ?? [];
+      const cover = works.find((work) => work.kind === 'series');
+      if (cover === undefined) {
+        throw new Error('mock 里应有一件组照');
+      }
+      const html = render(
+        createElement(WorksView, {
+          works,
+          total: works.length,
+          seriesCounts: { [cover.id]: 12 },
+        }),
+      );
+      expect(html).toContain(interpolate(messages.works.seriesCount, { count: 12 }));
+      expect(html).toContain(messages.works.kindSingle);
+    });
+  });
 });
 
 describe('PagesPage', () => {
   it('空页面显示空态', () => {
-    const html = render(createElement(PagesPage, { pages: [] }));
+    const html = render(createElement(PagesPage, { pages: [], sourceLocale: 'zh-CN' }));
     expect(html).toContain(messages.pages.emptyTitle);
   });
 
-  it('有页面时表格含标题、导航状态与撤下状态', () => {
+  it('有页面时表格含标题、导航状态、撤下状态与简介摘要（ADR-0026 拍板：intro 原样投影）', () => {
     const client = createMockClient();
     return client.state().then((state) => {
       if (!state.ok) {
@@ -100,10 +127,13 @@ describe('PagesPage', () => {
       const pages = (state.value.pages ?? []).map((page, index) =>
         index === 2 ? { ...page, withdrawn: true } : page,
       );
-      const html = render(createElement(PagesPage, { pages }));
+      const html = render(createElement(PagesPage, { pages, sourceLocale: 'zh-CN' }));
       expect(html).toContain('作品集');
       expect(html).toContain(messages.pages.inNavigation);
       expect(html).toContain(messages.pages.withdrawn);
+      // 简介摘要取源语言那条（mock 里「作品集」的 zh-CN 简介原样显示）
+      expect(html).toContain('近作都在这里，按合集组织。');
+      expect(html).not.toContain('Recent works, organised by collection.');
     });
   });
 });

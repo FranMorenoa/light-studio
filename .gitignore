@@ -18,6 +18,8 @@ tests/.tmp/
 !.vscode/extensions.json
 !.vscode/settings.json
 .idea/
+# 编码智能体工作流运行时产物（3ca17c4 声明「永不入库」，本行补齐）
+.zcode/
 .DS_Store
 Thumbs.db
 desktop.ini

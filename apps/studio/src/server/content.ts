@@ -1,17 +1,34 @@
 /**
- * GET /api/content/work/:id（studio-http.md §3）：读一件作品的 frontmatter 与正文。
+ * `content/**` 的读写路由服务（studio-http.md §3 的 `/api/content/**` 各行）。
  *
- * 只读路由，不取 `.lock`（锁拦的是写，project-layout.md §7；读盘让外部编辑器
- * 的改动当场可见）。也不按 WorkSchema 校验——编辑页要能打开「有病」的文件去修它，
- * 只有 frontmatter 连映射都解析不出来（连标题都给不出）时才按 schema 拒。
+ * 只读路由（work / page / asset）不取 `.lock`（锁拦的是写，project-layout.md §7；
+ * 读盘让外部编辑器的改动当场可见）。写路由（建 work / 删 work / 建合集 / 删合集）
+ * 与 save / import 同一条口径：`withWriteLock` 一次命令一把锁，锁内读盘 →
+ * 按 core-schema 校验 → project-io 原子写，**不自动提交 Git**。
+ *
+ * 读盘一律走 `loadLayersTolerant`（ADR-0023）：坏内容文件被跳过并进 state.problems，
+ * 一条坏 YAML 不许把素材引用查询或删除判定整个打挂。
  */
 
-import { readFile } from 'node:fs/promises';
+import { readFile, rm } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 
-import { ID_PATTERN, readFrontMatter, readFrontMatterBody, worksDirPath } from '@psb/project-io';
-import type { Failure } from '@psb/skill-cli';
+import { CollectionSchema, WorkSchema, type Page, type Work } from '@psb/core-schema';
+import {
+  ID_PATTERN,
+  canonicalJson,
+  collectionsFilePath,
+  pagesDirPath,
+  readFrontMatter,
+  readFrontMatterBody,
+  worksDirPath,
+  writeFrontMatter,
+  writeTextAtomic,
+} from '@psb/project-io';
+import { loadLayersTolerant, withWriteLock } from '@psb/skill-cli';
 
+import type { ImportDeps } from './import.js';
+import { failureOf, ioFailure, preconditionFailure, schemaFailure } from './state.js';
 import type { StudioFailure } from './types.js';
 
 export interface WorkContent {
@@ -21,13 +38,22 @@ export interface WorkContent {
   readonly body: string;
 }
 
-export type ContentResult = { readonly ok: true; readonly value: WorkContent } | StudioFailure;
+export type ContentResult<T> = { readonly ok: true; readonly value: T } | StudioFailure;
 
-/** 失败半边的统一出口：CLI 的 `Failure` 加上信封的 `ok: false`（state.ts 同款；`Omit` 会把联合压扁）。 */
-function failureOf(failure: Failure): StudioFailure {
-  return { ...failure, ok: false };
+/**
+ * 删除被拦下的失败信封：`precondition` 之外按 studio-http.md §3 的 delete 行
+ * 附加机器字段——被页面引用回 `paths`（引用它的页面文件），有子合集回 `children`
+ * （子合集 id 列表）。字段是机器数据不是文案，翻译在界面。
+ */
+export interface BlockedDeleteFailure {
+  readonly ok: false;
+  readonly errorKind: 'precondition';
+  readonly precondition: { readonly reason: 'referenced' | 'has-children'; readonly path: string };
+  readonly paths?: readonly string[];
+  readonly children?: readonly string[];
 }
 
+/** 失败半边的统一出口 `failureOf` 复用 state.ts 的导出（CLI 的 `Failure` + 信封的 `ok: false`）。 */
 function toPosix(path: string): string {
   return sep === '/' ? path : path.split(sep).join('/');
 }
@@ -36,15 +62,32 @@ function describe(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-export async function readWorkContent(root: string, rawId: string): Promise<ContentResult> {
-  // id 直接拼进文件路径：不是 ULID 一律拒收（路径遍历在这里就死掉，save 同款）。
+/** id 直接拼进文件路径：不是 ULID 一律拒收（路径遍历在这里就死掉，save 同款）。 */
+function idShapeFailure(rawId: string): StudioFailure {
+  return failureOf({
+    errorKind: 'usage',
+    usage: { arg: 'id', expected: 'ULID', received: rawId },
+  });
+}
+
+/** `content/assets.json` / `content/collections.json` 相对项目根的路径（失败载荷的 `path`）。 */
+const ASSETS_INDEX_REL = 'content/assets.json';
+const COLLECTIONS_INDEX_REL = 'content/collections.json';
+const WORKS_REL_PREFIX = 'content/works';
+const PAGES_REL_PREFIX = 'content/pages';
+
+/** —— GET /api/content/work/:id 与 GET /api/content/page/:id 共用的读法 —— */
+async function readEntityContent(
+  root: string,
+  rawId: string,
+  dirPath: string,
+  relPrefix: string,
+  frontmatterExpectation: string,
+): Promise<ContentResult<WorkContent>> {
   if (!ID_PATTERN.test(rawId)) {
-    return failureOf({
-      errorKind: 'usage',
-      usage: { arg: 'id', expected: 'ULID', received: rawId },
-    });
+    return idShapeFailure(rawId);
   }
-  const file = join(worksDirPath(root), `${rawId}.md`);
+  const file = join(dirPath, `${rawId}.md`);
   const relativePath = toPosix(relative(root, file));
 
   let text: string;
@@ -70,7 +113,7 @@ export async function readWorkContent(root: string, rawId: string): Promise<Cont
       issues: [
         {
           path: 'frontmatter',
-          expected: 'docs/specs/data-model.md §5 的 Work frontmatter 映射',
+          expected: frontmatterExpectation,
           received: 'frontmatter 缺失或不是映射',
           sourceFile: relativePath,
         },
@@ -82,4 +125,527 @@ export async function readWorkContent(root: string, rawId: string): Promise<Cont
     ok: true,
     value: { id: rawId, frontmatter, body: readFrontMatterBody(text) },
   };
+}
+
+/** GET /api/content/work/:id：编辑页要能打开「有病」的文件去修它，这里不做 schema 校验（见 readEntityContent）。 */
+export async function readWorkContent(
+  root: string,
+  rawId: string,
+): Promise<ContentResult<WorkContent>> {
+  return readEntityContent(
+    root,
+    rawId,
+    worksDirPath(root),
+    WORKS_REL_PREFIX,
+    'docs/specs/data-model.md §5 的 Work frontmatter 映射',
+  );
+}
+
+/** GET /api/content/page/:id（studio-http.md §3）：形状同 work 那条。 */
+export async function readPageContent(
+  root: string,
+  rawId: string,
+): Promise<ContentResult<WorkContent>> {
+  return readEntityContent(
+    root,
+    rawId,
+    pagesDirPath(root),
+    PAGES_REL_PREFIX,
+    'docs/specs/data-model.md §6.2 的 Page frontmatter 映射',
+  );
+}
+
+/**
+ * GET /api/content/asset/:id：素材详情 + works 反向引用（studio-http.md §3）。
+ *
+ * `path` 是 Asset 的 `originalPath`（相对项目根）；素材库只读，不动 `assets.json`。
+ */
+export interface AssetUsage {
+  readonly singleWorkId: string | null;
+  readonly seriesWorkIds: readonly string[];
+}
+
+/**
+ * works 反向引用的唯一实现（studio-http.md §3 的 `usage`）：单图看 `assetId`、
+ * 组照看 `members` 含该 id。`GET /api/content/asset/:id` 与 `GET /api/library`
+ * 共用这一个函数，不造第二套（红线 2）。
+ */
+export function assetUsageFromWorks(works: readonly Work[], assetId: string): AssetUsage {
+  let singleWorkId: string | null = null;
+  const seriesWorkIds: string[] = [];
+  for (const work of works) {
+    if (work.kind === 'single') {
+      if (singleWorkId === null && work.assetId === assetId) {
+        singleWorkId = work.id;
+      }
+    } else if (work.members.includes(assetId)) {
+      seriesWorkIds.push(work.id);
+    }
+  }
+  return { singleWorkId, seriesWorkIds };
+}
+
+export interface AssetDetail {
+  readonly id: string;
+  readonly path: string;
+  readonly mime: string;
+  readonly width: number;
+  readonly height: number;
+  readonly sha256: string;
+  readonly usage: AssetUsage;
+}
+
+export async function readAssetDetail(
+  root: string,
+  rawId: string,
+): Promise<ContentResult<AssetDetail>> {
+  if (!ID_PATTERN.test(rawId)) {
+    return idShapeFailure(rawId);
+  }
+  // 容错读：某件作品的 YAML 坏了，只少一条引用，素材详情照常回。
+  const layers = await loadLayersTolerant(root);
+  if (!layers.ok) {
+    return failureOf(layers.failure);
+  }
+  const asset = layers.layers.assets.find((entry) => entry.id === rawId);
+  if (asset === undefined) {
+    return failureOf({
+      errorKind: 'precondition',
+      precondition: { reason: 'not-found', path: ASSETS_INDEX_REL },
+    });
+  }
+  return {
+    ok: true,
+    value: {
+      id: asset.id,
+      path: asset.originalPath,
+      mime: asset.mime,
+      width: asset.width,
+      height: asset.height,
+      sha256: asset.sha256,
+      usage: assetUsageFromWorks(layers.layers.works, rawId),
+    },
+  };
+}
+
+/**
+ * —— GET /api/library：素材库与作品列表的一次性聚合（studio-http.md §3）——
+ *
+ * `assets` 是 `AssetSummary` 加 `usage`（与 asset/:id 同一处实现，见上），
+ * `series` 是组照作品的 `{ id, memberCount }`（`memberCount` = `members.length`），
+ * 消掉素材网格「被引用」与作品列表「组照 · N 张」的逐条 N 次轻量 GET
+ * （ADR-0026 §3 第 5 项拍板，2026-10-19）。`kind` / `q` 是服务端过滤：
+ * kind 按 mime 前缀，q 按标题与路径末段文件名大小写不敏感匹配。
+ */
+export interface LibraryAsset {
+  readonly id: string;
+  readonly path: string;
+  readonly mime: string;
+  readonly width: number;
+  readonly height: number;
+  readonly sha256: string;
+  readonly title: string;
+  readonly usage: AssetUsage;
+}
+
+export interface SeriesSummary {
+  readonly id: string;
+  readonly memberCount: number;
+}
+
+export interface LibraryPayload {
+  readonly assets: readonly LibraryAsset[];
+  readonly series: readonly SeriesSummary[];
+}
+
+export type LibraryKindQuery = 'image' | 'video';
+
+export interface LibraryQuery {
+  readonly kind?: LibraryKindQuery;
+  readonly q?: string;
+}
+
+function fileNameOf(assetPath: string): string {
+  return assetPath.split(/[\\/]/).pop() ?? assetPath;
+}
+
+export async function readLibrary(
+  root: string | null,
+  query: LibraryQuery,
+): Promise<ContentResult<LibraryPayload>> {
+  if (root === null) {
+    return preconditionFailure('not-a-project');
+  }
+  // 容错读：坏内容文件只少一条引用/一件作品，聚合照常回。
+  const layers = await loadLayersTolerant(root);
+  if (!layers.ok) {
+    return failureOf(layers.failure);
+  }
+  const kindPrefix = query.kind === undefined ? null : `${query.kind}/`;
+  const needle = (query.q ?? '').trim().toLowerCase();
+  const assets = layers.layers.assets
+    .filter((asset) => kindPrefix === null || asset.mime.startsWith(kindPrefix))
+    .filter(
+      (asset) =>
+        needle.length === 0 ||
+        asset.title.toLowerCase().includes(needle) ||
+        fileNameOf(asset.originalPath).toLowerCase().includes(needle),
+    )
+    .map((asset) => ({
+      id: asset.id,
+      path: asset.originalPath,
+      mime: asset.mime,
+      width: asset.width,
+      height: asset.height,
+      sha256: asset.sha256,
+      title: asset.title,
+      usage: assetUsageFromWorks(layers.layers.works, asset.id),
+    }));
+  const series = layers.layers.works
+    .filter((work) => work.kind === 'series')
+    .map((work) => ({ id: work.id, memberCount: work.members.length }));
+  return { ok: true, value: { assets, series } };
+}
+
+/**
+ * —— POST /api/content/work：建单图作品或组照（studio-http.md §3）——
+ *
+ * 服务端生成 ULID 与 createdAt；`title` 取素材的文件名（导入时落在 `Asset.title`
+ * 里的那份）或「未命名组照」；`text` 空、`customFields: []`；组照的 `sceneNotes`
+ * 是 schema 必填字段，初始为空表。coverAssetId 缺省按 null 落盘（跟随首张，M04-R02）。
+ */
+export type CreateWorkInput =
+  | { readonly kind: 'single'; readonly assetId: string }
+  | {
+      readonly kind: 'series';
+      readonly members: readonly string[];
+      readonly coverAssetId?: string | null;
+    };
+
+export type CreatedId = { readonly id: string };
+
+const SERIES_UNTITLED_TITLE = '未命名组照';
+
+export async function createWork(
+  root: string | null,
+  input: CreateWorkInput,
+  deps: ImportDeps,
+): Promise<ContentResult<CreatedId>> {
+  if (root === null) {
+    return preconditionFailure('not-a-project');
+  }
+  const outcome = await withWriteLock(
+    root,
+    { appVersion: deps.appVersion },
+    { waitSeconds: 0 },
+    () => createWorkInsideLock(root, input, deps),
+  );
+  if (!outcome.ok) {
+    return failureOf(outcome.failure);
+  }
+  return outcome.value;
+}
+
+async function createWorkInsideLock(
+  root: string,
+  input: CreateWorkInput,
+  deps: ImportDeps,
+): Promise<ContentResult<CreatedId>> {
+  const layers = await loadLayersTolerant(root);
+  if (!layers.ok) {
+    return failureOf(layers.failure);
+  }
+  const knownAssets = new Set(layers.layers.assets.map((asset) => asset.id));
+
+  // 被引用的 asset 不存在 → precondition（studio-http.md §3）：单图看 assetId，
+  // 组照看 members 与 coverAssetId。
+  const referencedIds =
+    input.kind === 'single'
+      ? [input.assetId]
+      : [
+          ...input.members,
+          ...(input.coverAssetId === null || input.coverAssetId === undefined
+            ? []
+            : [input.coverAssetId]),
+        ];
+  if (referencedIds.some((assetId) => !knownAssets.has(assetId))) {
+    return failureOf({
+      errorKind: 'precondition',
+      precondition: { reason: 'not-found', path: ASSETS_INDEX_REL },
+    });
+  }
+  if (
+    input.kind === 'series' &&
+    input.coverAssetId !== undefined &&
+    input.coverAssetId !== null &&
+    !input.members.includes(input.coverAssetId)
+  ) {
+    return failureOf({
+      errorKind: 'precondition',
+      precondition: { reason: 'cover-not-in-members' },
+    });
+  }
+
+  const workId = deps.newId();
+  const base = {
+    id: workId,
+    text: {},
+    customFields: [],
+    createdAt: deps.now().toISOString(),
+  };
+  const work =
+    input.kind === 'single'
+      ? {
+          ...base,
+          kind: 'single' as const,
+          // 「素材文件名」= 导入时按文件名落进 Asset.title 的那份（原件已是内容寻址名，
+          // 原始文件名无处可查；I-03 的 20 字显示上限是检查器的事，不在 schema）。
+          title: layers.layers.assets.find((asset) => asset.id === input.assetId)?.title ?? '',
+          assetId: input.assetId,
+        }
+      : {
+          ...base,
+          kind: 'series' as const,
+          title: SERIES_UNTITLED_TITLE,
+          members: [...input.members],
+          coverAssetId: input.coverAssetId ?? null,
+          sceneNotes: {},
+        };
+  const workFile = join(worksDirPath(root), `${workId}.md`);
+  const relativePath = toPosix(relative(root, workFile));
+  const parsed = WorkSchema.safeParse(work);
+  if (!parsed.success) {
+    return schemaFailure(relativePath, parsed.error);
+  }
+  try {
+    await writeTextAtomic(workFile, writeFrontMatter(parsed.data, ''));
+  } catch (error) {
+    return ioFailure(error);
+  }
+  deps.onFilesWritten([relativePath]);
+  return { ok: true, value: { id: workId } };
+}
+
+/**
+ * —— POST /api/content/work/:id/delete：只删 `content/works/<id>.md` ——
+ *
+ * 素材、其它组照与页面引用一律不动；仍被页面引用给 precondition 并回 `paths`
+ * （studio-http.md §3）。页面引用作品只有一条通道：模块 `source.mode === 'fixed'`
+ * 的 `workIds`（data-model.md §6.3；follow 模式跟的是合集）。
+ */
+export async function deleteWork(
+  root: string | null,
+  rawId: string,
+  deps: ImportDeps,
+): Promise<ContentResult<CreatedId> | BlockedDeleteFailure> {
+  if (root === null) {
+    return preconditionFailure('not-a-project');
+  }
+  if (!ID_PATTERN.test(rawId)) {
+    return idShapeFailure(rawId);
+  }
+  const outcome = await withWriteLock(
+    root,
+    { appVersion: deps.appVersion },
+    { waitSeconds: 0 },
+    () => deleteWorkInsideLock(root, rawId, deps),
+  );
+  if (!outcome.ok) {
+    return failureOf(outcome.failure);
+  }
+  return outcome.value;
+}
+
+function pageReferencesWork(page: Page, workId: string): boolean {
+  return page.modules.some((module) => {
+    if (module.type !== 'section' && module.type !== 'gallery') {
+      return false;
+    }
+    return module.source.mode === 'fixed' && module.source.workIds.includes(workId);
+  });
+}
+
+async function deleteWorkInsideLock(
+  root: string,
+  rawId: string,
+  deps: ImportDeps,
+): Promise<ContentResult<CreatedId> | BlockedDeleteFailure> {
+  const layers = await loadLayersTolerant(root);
+  if (!layers.ok) {
+    return failureOf(layers.failure);
+  }
+  const workFile = join(worksDirPath(root), `${rawId}.md`);
+  const workRel = toPosix(relative(root, workFile));
+  if (!layers.layers.works.some((work) => work.id === rawId)) {
+    return failureOf({
+      errorKind: 'precondition',
+      precondition: { reason: 'not-found', path: workRel },
+    });
+  }
+  const paths = layers.layers.pages
+    .filter((page) => pageReferencesWork(page, rawId))
+    .map((page) => `${PAGES_REL_PREFIX}/${page.id}.md`);
+  if (paths.length > 0) {
+    return {
+      ok: false,
+      errorKind: 'precondition',
+      precondition: { reason: 'referenced', path: workRel },
+      paths,
+    };
+  }
+  try {
+    await rm(workFile);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      // 容错读刚认出它、文件却没了（外部编辑器并发删）：按 not-found 回，不编造成功。
+      return failureOf({
+        errorKind: 'precondition',
+        precondition: { reason: 'not-found', path: workRel },
+      });
+    }
+    return ioFailure(error);
+  }
+  deps.onFilesWritten([workRel]);
+  return { ok: true, value: { id: rawId } };
+}
+
+/**
+ * —— POST /api/content/collection：建合集（studio-http.md §3）——
+ *
+ * 服务端生成 ULID；`order` 取同级（同 parentId，含根级）最大值 +1，空同级为 0；
+ * `workIds: []`。parentId 给了但不存在 → precondition。
+ */
+export interface CreateCollectionInput {
+  readonly name: string;
+  readonly parentId?: string | null;
+}
+
+export async function createCollection(
+  root: string | null,
+  input: CreateCollectionInput,
+  deps: ImportDeps,
+): Promise<ContentResult<CreatedId>> {
+  if (root === null) {
+    return preconditionFailure('not-a-project');
+  }
+  const outcome = await withWriteLock(
+    root,
+    { appVersion: deps.appVersion },
+    { waitSeconds: 0 },
+    () => createCollectionInsideLock(root, input, deps),
+  );
+  if (!outcome.ok) {
+    return failureOf(outcome.failure);
+  }
+  return outcome.value;
+}
+
+async function createCollectionInsideLock(
+  root: string,
+  input: CreateCollectionInput,
+  deps: ImportDeps,
+): Promise<ContentResult<CreatedId>> {
+  const layers = await loadLayersTolerant(root);
+  if (!layers.ok) {
+    return failureOf(layers.failure);
+  }
+  const collections = [...layers.layers.collections];
+  const parentId = input.parentId ?? null;
+  if (parentId !== null && !collections.some((collection) => collection.id === parentId)) {
+    return failureOf({
+      errorKind: 'precondition',
+      precondition: { reason: 'not-found', path: COLLECTIONS_INDEX_REL },
+    });
+  }
+  const siblingOrders = collections
+    .filter((collection) => collection.parentId === parentId)
+    .map((collection) => collection.order);
+  const order = siblingOrders.length === 0 ? 0 : Math.max(...siblingOrders) + 1;
+
+  const collectionId = deps.newId();
+  const parsed = CollectionSchema.safeParse({
+    id: collectionId,
+    parentId,
+    name: input.name,
+    order,
+    workIds: [],
+  });
+  if (!parsed.success) {
+    return schemaFailure(COLLECTIONS_INDEX_REL, parsed.error);
+  }
+  collections.push(parsed.data);
+  const file = collectionsFilePath(root);
+  try {
+    await writeTextAtomic(file, canonicalJson(collections));
+  } catch (error) {
+    return ioFailure(error);
+  }
+  deps.onFilesWritten([toPosix(relative(root, file))]);
+  return { ok: true, value: { id: collectionId } };
+}
+
+/**
+ * —— POST /api/content/collection/:id/delete：只删该条 ——
+ *
+ * 有子合集给 precondition 并回 `children`（studio-http.md §3）；workIds 里的作品
+ * 与页面引用一律不动（失效引用由检查器的 `work.missing` / `collection.follow_*` 兜住）。
+ */
+export async function deleteCollection(
+  root: string | null,
+  rawId: string,
+  deps: ImportDeps,
+): Promise<ContentResult<CreatedId> | BlockedDeleteFailure> {
+  if (root === null) {
+    return preconditionFailure('not-a-project');
+  }
+  if (!ID_PATTERN.test(rawId)) {
+    return idShapeFailure(rawId);
+  }
+  const outcome = await withWriteLock(
+    root,
+    { appVersion: deps.appVersion },
+    { waitSeconds: 0 },
+    () => deleteCollectionInsideLock(root, rawId, deps),
+  );
+  if (!outcome.ok) {
+    return failureOf(outcome.failure);
+  }
+  return outcome.value;
+}
+
+async function deleteCollectionInsideLock(
+  root: string,
+  rawId: string,
+  deps: ImportDeps,
+): Promise<ContentResult<CreatedId> | BlockedDeleteFailure> {
+  const layers = await loadLayersTolerant(root);
+  if (!layers.ok) {
+    return failureOf(layers.failure);
+  }
+  const collections = [...layers.layers.collections];
+  if (!collections.some((collection) => collection.id === rawId)) {
+    return failureOf({
+      errorKind: 'precondition',
+      precondition: { reason: 'not-found', path: COLLECTIONS_INDEX_REL },
+    });
+  }
+  const children = collections
+    .filter((collection) => collection.parentId === rawId)
+    .map((collection) => collection.id);
+  if (children.length > 0) {
+    return {
+      ok: false,
+      errorKind: 'precondition',
+      precondition: { reason: 'has-children', path: COLLECTIONS_INDEX_REL },
+      children,
+    };
+  }
+  const file = collectionsFilePath(root);
+  try {
+    await writeTextAtomic(file, canonicalJson(collections.filter((entry) => entry.id !== rawId)));
+  } catch (error) {
+    return ioFailure(error);
+  }
+  deps.onFilesWritten([toPosix(relative(root, file))]);
+  return { ok: true, value: { id: rawId } };
 }

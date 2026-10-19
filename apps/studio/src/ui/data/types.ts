@@ -35,6 +35,13 @@ export interface ApiFailure {
    * 相对项目根的文件，界面要能显示「哪个文件」；token/origin 这类没有 path。
    */
   readonly precondition?: Readonly<{ reason: string; path?: string }>;
+  /**
+   * delete 失败信封顶层的附加机器字段（studio-http.md §3 的 delete 行，S1 落地）：
+   * 作品仍被页面引用时 `paths` 列出引用它的页面文件（相对项目根）；
+   * 合集仍有下级时 `children` 列出下级合集 id（S4，界面翻译成名称回显）。
+   */
+  readonly paths?: readonly string[];
+  readonly children?: readonly string[];
 }
 
 export type ApiResult<T> = ApiSuccess<T> | ApiFailure;
@@ -117,9 +124,82 @@ export interface PageSummaryView {
   readonly id: string;
   readonly kind: 'home' | 'about' | 'gallery' | 'detail-preset' | 'custom';
   readonly title: string;
+  /**
+   * `Localized<string>` 原样投影（studio-http.md §3 state 行，ADR-0026 拍板）：
+   * 与 title 同为 PageSchema 值原样带出——title 在 schema 里是纯字符串、intro
+   * 是本地化映射；界面列表取源语言那条显示。
+   */
+  readonly intro: Localized<string>;
   readonly order: number;
   readonly inNavigation: boolean;
   readonly withdrawn: boolean;
+}
+
+/**
+ * 素材列表行（studio-http.md §3 的 `AssetSummary` 镜像，Wave 4 S1 落地）。
+ * `path` 是相对项目根的 originalPath（导入后按内容寻址改名）。
+ */
+export interface AssetSummaryView {
+  readonly id: string;
+  readonly path: string;
+  readonly mime: string;
+  readonly width: number;
+  readonly height: number;
+  readonly sha256: string;
+  readonly title: string;
+}
+
+/** `GET /api/content/asset/:id` 的 `usage`（works 反向查，studio-http.md §3）。 */
+export interface AssetUsageView {
+  readonly singleWorkId: string | null;
+  readonly seriesWorkIds: readonly string[];
+}
+
+/** `GET /api/content/asset/:id` 的成功载荷（studio-http.md §3）。 */
+export interface AssetDetailPayload {
+  readonly id: string;
+  readonly path: string;
+  readonly mime: string;
+  readonly width: number;
+  readonly height: number;
+  readonly sha256: string;
+  readonly usage: AssetUsageView;
+}
+
+/**
+ * `GET /api/library` 的素材行（studio-http.md §3，ADR-0026 拍板）：
+ * `AssetSummary` 加 `usage`，usage 与 asset/:id 同一处实现。
+ */
+export interface LibraryAssetView extends AssetSummaryView {
+  readonly usage: AssetUsageView;
+}
+
+/**
+ * `GET /api/library` 的组照行：组照作品（kind='series'）的
+ * `{ id, memberCount }`，`memberCount` = `members.length`（作品列表「组照 · N 张」一次取齐）。
+ */
+export interface SeriesSummaryView {
+  readonly id: string;
+  readonly memberCount: number;
+}
+
+/** `GET /api/library` 的成功载荷。 */
+export interface LibraryPayload {
+  readonly assets: readonly LibraryAssetView[];
+  readonly series: readonly SeriesSummaryView[];
+}
+
+/**
+ * 合集列表行（studio-http.md §3 的 `CollectionSummary` 镜像，Wave 4 S4 起接入）。
+ * `workIds` 是合集内的作品引用（点节点显示成员用）；`memberCount` 恒等于其长度。
+ */
+export interface CollectionSummaryView {
+  readonly id: string;
+  readonly parentId: string | null;
+  readonly name: string;
+  readonly order: number;
+  readonly memberCount: number;
+  readonly workIds: readonly string[];
 }
 
 /** GET /api/state。 */
@@ -138,6 +218,8 @@ export interface StatePayload {
   readonly counts: CountsPayload;
   readonly works?: readonly WorkSummaryView[];
   readonly pages?: readonly PageSummaryView[];
+  readonly assets?: readonly AssetSummaryView[];
+  readonly collections?: readonly CollectionSummaryView[];
   readonly problems?: readonly ContentProblem[];
 }
 
@@ -170,6 +252,33 @@ export interface WorkContentPayload {
   readonly id: string;
   readonly frontmatter: Readonly<Record<string, unknown>>;
   readonly body: string;
+}
+
+/**
+ * GET /api/content/page/:id 的成功载荷（studio-http.md §3：形状同 work 那条）。
+ * `frontmatter` 是 `Page` 的字段原始映射（页面编辑挑 title / intro /
+ * inNavigation / withdrawn 四个可编辑字段与 `body` 正文；§3 注对 work 与 page
+ * 同样开放 `body` 键，ADR-0026 拍板）。
+ */
+export type PageContentPayload = WorkContentPayload;
+
+/**
+ * POST /api/content/work 的请求（studio-http.md §3 的判别联合）：
+ * 单图看 `assetId`；组照看有序 `members`（至少一张）与可选 `coverAssetId`
+ * （必须属于 members，null = 跟随首张）。
+ */
+export type CreateWorkRequest =
+  | Readonly<{ kind: 'single'; assetId: string }>
+  | Readonly<{ kind: 'series'; members: readonly string[]; coverAssetId?: string | null }>;
+
+/** POST /api/content/work 与 POST /api/content/work/:id/delete 的成功载荷。 */
+export interface WorkIdPayload {
+  readonly id: string;
+}
+
+/** POST /api/content/collection 与 POST /api/content/collection/:id/delete 的成功载荷。 */
+export interface CollectionIdPayload {
+  readonly id: string;
 }
 
 /**
