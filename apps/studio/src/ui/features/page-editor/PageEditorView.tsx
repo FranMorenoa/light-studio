@@ -5,7 +5,9 @@
  * （PageEditorPage）负责取数与落库；输入与点击的交互归 e2e（D-112）。
  * 文案走 `messages.pages` 的双语表（语言由启动时的 `?lang=` 定，见 ADR-0024）。
  */
+import { useState } from 'react';
 import type { ChangeEvent, CSSProperties, ReactElement } from 'react';
+import { ConfirmDialog } from '@psb/ui-kit';
 
 import { interpolate, messages } from '../../app/messages.js';
 import { routeToHash } from '../../app/router.js';
@@ -47,6 +49,9 @@ export interface PageEditorViewProps {
   readonly onBodyChange: (body: string) => void;
   readonly onNavigationChange: (inNavigation: boolean) => void;
   readonly onWithdrawnChange: (withdrawn: boolean) => void;
+  /** 模块编排（Wave 5 S5）：上移/下移只换位置，删除要经确认（onRemoveConfirm）。 */
+  readonly onModuleMove: (index: number, delta: -1 | 1) => void;
+  readonly onRemoveConfirm: (index: number) => void;
   readonly onSave: () => void;
 }
 
@@ -107,6 +112,11 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
       <h2 style={headingStyle}>{text.editorHeading}</h2>
       <BackLink label={text.backToList} />
       <StatusLine dirty={dirty} saving={current.saving} outcome={current.outcome} />
+      <ModuleList
+        draft={current.draft}
+        onModuleMove={props.onModuleMove}
+        onRemoveConfirm={props.onRemoveConfirm}
+      />
       <div style={stackStyle}>
         <label htmlFor="page-editor-title" style={mutedStyle}>
           {text.titleLabel}
@@ -177,6 +187,111 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
       </div>
     </div>
   );
+}
+
+/**
+ * 模块编排区（Wave 5 S5）：只展示与排序，不编辑模块内部字段（范围限定）。
+ * 删除经 ConfirmDialog 确认一次（确认态在本组件内，不进草稿）。
+ */
+function ModuleList(props: {
+  draft: PageDraft;
+  onModuleMove: (index: number, delta: -1 | 1) => void;
+  onRemoveConfirm: (index: number) => void;
+}): ReactElement {
+  const text = messages.pages.modulesSection;
+  const [pendingRemove, setPendingRemove] = useState<number | null>(null);
+  if (props.draft.modules.length === 0) {
+    return (
+      <p style={mutedStyle} data-testid="page-modules-empty">
+        {text.empty}
+      </p>
+    );
+  }
+  return (
+    <fieldset style={{ border: '1px solid var(--line)', margin: 0, padding: 'var(--space-2)' }}>
+      <legend style={mutedStyle}>{text.heading}</legend>
+      <ol
+        style={{ margin: 0, paddingInlineStart: 'var(--space-4)' }}
+        data-testid="page-modules-list"
+      >
+        {props.draft.modules.map((module, index) => (
+          <li key={index} style={{ marginBottom: 'var(--space-1)' }}>
+            {moduleLabel(module)}
+            <button
+              type="button"
+              style={buttonStyle}
+              disabled={index === 0}
+              aria-label={interpolate(text.moveUp, { index })}
+              onClick={() => {
+                props.onModuleMove(index, -1);
+              }}
+            >
+              {text.moveUp}
+            </button>
+            <button
+              type="button"
+              style={buttonStyle}
+              disabled={index === props.draft.modules.length - 1}
+              aria-label={interpolate(text.moveDown, { index })}
+              onClick={() => {
+                props.onModuleMove(index, 1);
+              }}
+            >
+              {text.moveDown}
+            </button>
+            <button
+              type="button"
+              style={buttonStyle}
+              aria-label={interpolate(text.remove, { index })}
+              onClick={() => {
+                setPendingRemove(index);
+              }}
+            >
+              {text.remove}
+            </button>
+          </li>
+        ))}
+      </ol>
+      <ConfirmDialog
+        open={pendingRemove !== null}
+        title={text.removeConfirmTitle}
+        message={interpolate(text.removeConfirmMessage, {
+          label:
+            pendingRemove === null
+              ? ''
+              : (moduleLabel(props.draft.modules[pendingRemove] ?? null) ?? ''),
+        })}
+        onConfirm={() => {
+          if (pendingRemove !== null) {
+            props.onRemoveConfirm(pendingRemove);
+          }
+          setPendingRemove(null);
+        }}
+        onCancel={() => {
+          setPendingRemove(null);
+        }}
+      />
+    </fieldset>
+  );
+}
+
+/** 一个模块的列表标签：类型 + 标题/条目数/取材方式（关键字段，不拼句子）。 */
+function moduleLabel(module: PageDraft['modules'][number] | null): string {
+  if (module === null) {
+    return '';
+  }
+  const text = messages.pages.modulesSection;
+  const parts = [text.typeLabels[module.display.type]];
+  if (module.display.title !== null && module.display.title !== '') {
+    parts.push(module.display.title);
+  }
+  if (module.display.entryCount !== null) {
+    parts.push(interpolate(text.entryCount, { count: module.display.entryCount }));
+  }
+  if (module.display.sourceKind !== null) {
+    parts.push(text.sourceLabels[module.display.sourceKind]);
+  }
+  return parts.join(' · ');
 }
 
 function BackLink(props: { label: string }): ReactElement {

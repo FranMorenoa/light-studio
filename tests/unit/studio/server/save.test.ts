@@ -166,6 +166,69 @@ describe('保存页面（body 特权与 work 同款，ADR-0026 §3-4 拍板）',
   });
 });
 
+describe('保存页面的 modules 编排（Wave 5 S5：形状校验归 PageSchema）', () => {
+  it('modules 重排后的合法数组 → 保存成功，frontmatter 里顺序跟着变、模块字段原样', async () => {
+    // 先读现状（typical 夹具的 DP002 是 gallery 页，frontmatter 里有 modules）。
+    const before = await readFile(join(root, 'content', 'pages', `${PAGE_FILE}.md`), 'utf8');
+    const modulesMatch = /modules:(\s|[\s\S])*/u.exec(before);
+    expect(modulesMatch, '夹具页面应有 modules').not.toBeNull();
+
+    // 用「合法但模块顺序换位」的数组做补丁：直接构造两类模块（gallery + section），
+    // 服务端合并后 PageSchema 必须放行。
+    const response = await api(server, 'POST', '/api/save', {
+      body: {
+        kind: 'page',
+        id: PAGE_FILE,
+        patch: {
+          modules: [
+            {
+              type: 'section',
+              title: '编排测试章节',
+              intro: { 'zh-CN': '简介' },
+              source: { mode: 'fixed', workIds: [WORK_FILE] },
+            },
+            {
+              type: 'gallery',
+              title: '编排测试展列',
+              source: { mode: 'fixed', workIds: [COLLECTION_ID.replace('C', 'W')] },
+            },
+          ],
+        },
+      },
+    });
+    expect(response.status).toBe(200);
+    const envelope = response.json() as { ok: boolean; errorKind?: string };
+    expect(envelope.ok, `保存应成功：${envelope.errorKind ?? ''}`).toBe(true);
+
+    const after = await readFile(join(root, 'content', 'pages', `${PAGE_FILE}.md`), 'utf8');
+    // 顺序：section 在前、gallery 在后；字段原样（title / source.mode 都没被加工）。
+    expect(after.indexOf('编排测试章节')).toBeGreaterThan(-1);
+    expect(after.indexOf('编排测试章节')).toBeLessThan(after.indexOf('编排测试展列'));
+    expect(after).toContain('mode: fixed');
+  });
+
+  it('modules 里混入未知 type → 200 { errorKind: schema }，文件字节不动', async () => {
+    const beforeBytes = await readFile(join(root, 'content', 'pages', `${PAGE_FILE}.md`), 'utf8');
+    const response = await api(server, 'POST', '/api/save', {
+      body: {
+        kind: 'page',
+        id: PAGE_FILE,
+        patch: {
+          modules: [{ type: 'freeform-html', html: '<script>alert(1)</script>' }],
+        },
+      },
+    });
+    expect(response.status).toBe(200);
+    const envelope = response.json() as { ok: boolean; errorKind?: string };
+    expect(envelope.ok).toBe(false);
+    expect(envelope.errorKind).toBe('schema');
+    // 校验失败 = 一个字节都不动（save.test.ts 的既有红线，modules 也不例外）。
+    expect(await readFile(join(root, 'content', 'pages', `${PAGE_FILE}.md`), 'utf8')).toBe(
+      beforeBytes,
+    );
+  });
+});
+
 describe('保存合集（collections.json 定点改）', () => {
   it('改 name：目标条目更新、兄弟条目不动', async () => {
     const file = join(root, 'content', 'collections.json');
