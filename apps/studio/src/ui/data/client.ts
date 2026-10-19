@@ -28,6 +28,8 @@ import type {
   OpenPayload,
   PageContentPayload,
   PreviewProbe,
+  PublishPayload,
+  PublishRecordPayload,
   SavePayload,
   SaveRequest,
   StatePayload,
@@ -99,6 +101,14 @@ export interface StudioClient {
   ): Promise<ApiResult<SavePayload>>;
   runCheck(level: 'save' | 'publish'): Promise<ApiResult<CheckPayload>>;
   buildPreview(input?: { allowPartial?: boolean }): Promise<ApiResult<BuildPayload>>;
+  /**
+   * 发布（`POST /api/publish`，studio-http.md §3，Wave 5）：body 恒为 `{}`——发布
+   * 语义（强制重建、排除留档）由内核参数面定义，路由不接受参数。进度走 SSE，
+   * 事件形状同 build；发布不更新 `.preview/`，结束**没有** `preview.ready`。
+   */
+  publish(): Promise<ApiResult<PublishPayload>>;
+  /** 最近一次发布记录（`GET /api/publish-record`；没有发布过给 precondition / not-found）。 */
+  publishRecord(): Promise<ApiResult<PublishRecordPayload>>;
   /** 探测某语言的预览是否可展示（只读路由，`/api/preview/:locale/`）。 */
   probePreview(locale: string): Promise<PreviewProbe>;
   /**
@@ -210,6 +220,8 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
       post<SavePayload>('/api/save', { kind: 'collection', id, patch }),
     runCheck: (level) => post<CheckPayload>('/api/check', { level }),
     buildPreview: (input) => post<BuildPayload>('/api/build', input ?? {}),
+    publish: () => post<PublishPayload>('/api/publish', {}),
+    publishRecord: () => request<PublishRecordPayload>('/api/publish-record'),
     importScan: (input) => post<ImportScanPayload>('/api/import/scan', input),
     importApply: (input) =>
       post<ImportApplyPayload>('/api/import/apply', {

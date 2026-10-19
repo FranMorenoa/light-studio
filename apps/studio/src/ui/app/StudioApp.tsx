@@ -416,6 +416,7 @@ function MainArea(props: {
           build={props.build}
           onBuild={props.onBuild}
           onRefresh={props.onRefresh}
+          client={props.client}
         />
       );
   }
