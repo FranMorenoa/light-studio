@@ -2,7 +2,7 @@
  * 主窗口与菜单（ADR-0028 / D-150 的安全基线都在这里）。
  *
  * D-150：`contextIsolation` / `sandbox` 开、`nodeIntegration` 关；新开窗口一律 deny；
- * 导航只放行 about:blank 与本机地址（S2 换成 Vite 地址后收窄到该源）。preload 是
+ * 导航只放行本机 UI 这一个源。preload 是
  * `src/preload.cjs`（纯 CJS——探针实测沙箱 preload 不走 Node 的类型剥离，见
  * ADR-0028 执行记录），构建时被 sync-preload.mjs 拷进 dist，与本文件同目录。
  */
@@ -17,7 +17,7 @@ export interface ShellState {
 
 const WINDOW_SIZE = { width: 1200, height: 800 } as const;
 
-export function createMainWindow(state: ShellState): BrowserWindow {
+export function createMainWindow(state: ShellState, uiUrl: string): BrowserWindow {
   const win = new BrowserWindow({
     title: 'Studio',
     width: WINDOW_SIZE.width,
@@ -35,16 +35,17 @@ export function createMainWindow(state: ShellState): BrowserWindow {
     win.show();
   });
 
-  // D-150：页面不可信——新开窗口一律拒绝；导航只放行空白页（S2 收窄到 UI 源）。
+  // D-150：页面不可信——新开窗口一律拒绝；导航只放行本机 UI 这一个源
+  // （hash 路由不触发 will-navigate，不受影响）。
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (event, url) => {
-    if (!url.startsWith('about:blank')) {
+    if (!url.startsWith(uiUrl)) {
       event.preventDefault();
     }
   });
 
   installMenu(win, state);
-  void win.loadURL('about:blank');
+  void win.loadURL(uiUrl);
   return win;
 }
 
