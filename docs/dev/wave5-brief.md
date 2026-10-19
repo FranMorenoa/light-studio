@@ -74,7 +74,7 @@ pnpm check        # 基线必须全绿，记下文件数/用例数
 
 先在 `docs/architecture/studio-http.md` §3 补行（活文档，直接改），再实现：
 
-- `POST /api/publish` —— body 可选 `{ allowPartial?: boolean }`，回 `202 { taskId }`；进度复用 `task.progress` / `task.done`（SSE 事件形状见 §4）。
+- `POST /api/publish` —— body 可省略；回 `202 { taskId }`，进度复用 `task.progress` / `task.done`（SSE 事件形状见 §4）。**汇流注记（2026-10-19）**：原句写的 `{ allowPartial?: boolean }` 在冻结契约里没有对应物（`skill-commands.md` §5.4 的发布是强制重建、无部分产物），服务端只接受空 body；以契约为准，`ADR-0027` D-140 记录了这条偏差。
 - `GET /api/publish-record` —— 回最近一次发布记录（形状 = `build-output.md` §10）；没有发布过给 `precondition` / `not-found`。
 - 服务端内部调 S1 的发布内核（同进程 import），**不要**在 Studio 里复制一遍发布逻辑；错误映射按 §2 信封（`precondition` / `diagnostics` / `locked` / `readonly`）。
 

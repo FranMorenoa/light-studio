@@ -187,6 +187,13 @@
 | D-134 | **删除失败信封的 `paths` / `children` 放顶层，`skill-cli` 的 `Failure` 类型不扩**：服务端用本地 `BlockedDeleteFailure` 扩展，界面以 `ApiFailure.paths` / `children` 镜像 | **已定 2026-10-19（ADR-0026）** | 契约已明文要求回这两个字段；跨包类型统一待真有第三方消费方时再议 | 低 |
 | D-135 | **界面组件测试沿用纯视图 `renderToStaticMarkup`，不引入 DOM 测试渲染器**：`@testing-library/react` 与 jsdom 都不在依赖白名单；数据链路在 mock `StudioClient` 上断，输入/点击交互归 e2e（D-112） | **已定 2026-10-19（ADR-0026）** | 测试基建是依赖白名单内的事，缺了就按既有惯例补覆盖，不破例加依赖 | 低 |
 | D-136 | **Wave 4 八项拍板落地**：① page 补丁开放 `body` 键（与 work 同款特权）；② collection 换父加服务端校验（`invalid-parent` / `parent-cycle`）；③ 新增 `GET /api/library` 聚合路由（素材带 usage、组照带 memberCount，`?kind=` / `?q=` 服务端过滤）；④ `PageSummary` 增 `intro` 投影；precondition `reason` 八 token 词表固化进 ADR-0026 §3 | **已定 2026-10-19（ADR-0026 §3 拍板）** | 四项都动契约或既有行为面，用一条编号记「拍板 → 落地」；先改契约再实现，避免漂移 | 中 |
+| D-137 | **publish 与 build 共用同一条流水线**：`build.ts` 的 compose → render → staging → 落盘抽到 `commands/build-shared.ts`，publish 不走 `.preview/`、staging 恒 rename 到 `dist/<locale>/`；`publish-record.json` 经 `writeLocale` 的 `extraFiles` 与产物同一次 rename 落地；两步 rename 加有界重试（EPERM/EBUSY/EACCES，50ms×5），`.trash` 同名先让路 | **已定 2026-10-19（ADR-0027）** | 发布语义复用构建的全部物理过程，分叉实现等于第二份权威；同毫秒两次发布时 trash 同名是确定性 EPERM，实测第三次发布必挂 | 中 |
+| D-138 | **清单核对 = 锁内重读工作区的四类文件型指纹**：内容/项目/模板/素材四个 scope 用 `scopeDigest` 重算，与刚构建的 manifest 逐一比对，漂移即 `precondition` / `manifest-mismatch` / 退出 2；`renderer` 无文件列表不核对 | **已定 2026-10-19（ADR-0027）** | 核对点放在写盘前最后一刻，才能「脚下变了就整批不写」；renderer 是纯函数，拉进核对只会把恒等式写成检查 | 低 |
+| D-139 | **`--exclude` 本轮只逐件留档，不摘除产物**：做存在性校验、`blocking[].decision: 'exclude'`、进 `excluded[]`；被排除实体仍渲染进产物，`code` 留空串不私编 | **已定 2026-10-19（ADR-0027）** | §5.4 的字面要求是留档；摘除要 compose 开排除通道并影响引用闭包与 C3 口径，是独立的一步 | 中 |
+| D-140 | **Studio 发布面同进程调 `runPublish(noCommit: true)`**：任务槽单并发（发布中再发 `precondition` / `publish-in-progress`，构建中发 `locked`），发布不发 `preview.ready`；发布路由不收参数（body 可省略） | **已定 2026-10-19（ADR-0027）** | 服务层不实现业务规则；发布不动 `.preview/`，发 `preview.ready` 会让界面白刷 iframe；任务书写的 `allowPartial` 在冻结契约里没有对应物 | 中 |
+| D-141 | **模板换版判定归 `templates` 包**：`POST /api/template` 调 `checkSwapCompatibility`（经 skill-cli 转口），`used` 由页面 kind + 模块类型汇总；锁内重读、`ProjectSchema` 校验、原子写 `site.preset` 单字段；换成自己是幂等 no-op；不自动构建 | **已定 2026-10-19（ADR-0027）** | 三条兼容规则只有一份实现，Studio 只做加载/汇总/变信封；不自动构建与 C-10「保存 ≠ 检查 ≠ 上线」同源 | 低 |
+| D-142 | **页面模块编排只动数组顺序与成员**：上移/下移/删除（删除过 `ConfirmDialog`），实现持 frontmatter 原对象引用，保存补丁发 `modules` 整数组；不做模块字段编辑、不做新增、不动 gallery 取材选择器 | **已定 2026-10-19（ADR-0027）** | 范围裁剪是任务书原话；原对象引用让「不改内部字段」成为结构保证而非纪律约定 | 低 |
+| D-143 | **e2e 定为 10 条、单 worker 顺序共享同一夹具**：状态累积（发布 → 换版 → 改页面 → 导入）是有意设计，计数类断言排在前；端口 4319/4320；顺手修「建组照后 state 未刷新落错编辑器」 | **已定 2026-10-19（ADR-0027）** | Playwright 单文件本就顺序执行，把顺序写进契约比假装用例独立更诚实；共享夹具省去 10 次准备成本 | 低 |
 
 ## 3. 硬约束
 
@@ -1086,6 +1093,14 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **门禁（合并后 `main` 实跑）**：`pnpm check` 97 文件 1092 通过 + 1 跳过；`pnpm docs:check` 8 条规则全过；`pnpm test:e2e` 2 passed（8.9s，端口 4319/4320，4317 未触碰）。与分支终态同口径。
 - **要点**：分支上的 Round 27 / Round 28 记录保留原样（历史不改写），验收结论与决策表回填在主会话；`ADR-0026` §2 的七条树内判断与 §3 八项拍板逐条对过，无悬置项。
 - **教训**：本轮再次验证「任务书不是契约」——`wave4-brief.md` 里的 `GET /api/library` 与 `@testing-library/react` 都与当时契约/依赖白名单不符，执行侧按契约做并记偏差，汇流侧只需核对偏差是否被记录，不必重推实现。
+
+### Round 30（2026-10-19，Wave 5 发布链路）
+
+- **任务**：把 `feat/w5-publish` 以 `--no-ff` 并入 `main`（`047c0c2`，父 `c05a9fe` / `45cd5e7`），独立复跑三门禁并核对交付面；把 `ADR-0027` 的 D-137～D-143 落进 §2 决策表，同步 `ROADMAP.md`，清理工作树。
+- **交付面**：7 笔提交、工作区干净。S1 `publish` 从 `not-implemented` 变真实现（`build-shared.ts` 抽出公共流水线，`ensureTrashDir` + `renameWithRetry` 治 Windows EPERM）；S2 `POST /api/publish` 同进程 `runPublish(noCommit)`、构建/发布共用单并发；S3 预览页发布面板；S4 `POST /api/template` 换版（`checkSwapCompatibility` 三条规则）；S5 页面模块上下移/删除（持原对象引用）；S6 e2e 5→10 条；S7 `ADR-0027`。
+- **门禁（合并后 `main` 实跑）**：`pnpm check` 102 文件 1146 通过 + 1 跳过；`pnpm docs:check` 8 条全过；`pnpm test:e2e` 10 passed（9.2s）。
+- **偏差记录**：① 树侧因 `tests/e2e/helpers.ts` 的 F-GIT-02 在 102 文件并行下耗时 5.26s 超过 vitest 默认 5s 而红（单跑 1.24s），改为 20s 显式超时（`bdf8500`）——是测试门限问题，不是行为缺陷；② 任务书 S2 写「body 可带 `allowPartial`」，冻结契约里发布无此参数，服务端只收空 body，已在 `wave5-brief.md` 就地标注；③ `--exclude` 只留档不摘除（D-139），是任务书范围裁剪，扩展条件写在 `ADR-0027` §5。
+- **教训**：「跑得慢」也会让门禁红。用例的默认超时按单跑耗时设，遇到全量并行会翻几倍；跨 Git 子进程的用例应显式给足超时，而不是依赖默认值。
 
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。
