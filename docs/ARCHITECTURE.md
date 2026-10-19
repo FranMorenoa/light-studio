@@ -1123,7 +1123,7 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 
 - **任务**：在单工作树 `desktop-shell-A`（分支 `feat/w6-a-desktop`）按 `docs/dev/wave6-brief.md` 做薄壳 v0，主会话独立复验后汇流。
 - **交付**：7 提交（HEAD `86c8533`），`apps/desktop` 落地 `src/main.ts`（点单例、菜单、窗口与外壳事件）、`preload.ts`（五个方法）、`session.ts`（内核回传端口、同源会话取 token）、`window-state.ts`、`open-path.ts`（拖拽与打开所在文件夹）、`smoke.ts`（无窗自检）；根命令 `pnpm desktop --project <dir> [--smoke]`；`apps/studio/vite.config.mjs` 的界面端口可注入是上一轮的脚手架。
-- **独立验证**：`pnpm check` 107 文件 1187 通过 + 1 跳过；`pnpm test:e2e`（Studio）10 passed 9.6s；壳冒烟 1.2s 通过（退出码 0、`.studio/session.json` 有 `token`/`port`）；`packages/skill-cli` 与 `packages/templates` 单跑 30 文件 125 通过。
+- **独立验证**：`pnpm check` 106 文件 1169 通过 + 1 跳过（`tests/perf` 按设计不进 `check`，故 107 个测试文件中有 1 个不计）；`pnpm test:e2e`（Studio）10 passed 9.6s；壳冒烟 1.2s 通过（退出码 0、`.studio/session.json` 有 `token`/`port`）；`packages/skill-cli` 与 `packages/templates` 单跑 30 文件 125 通过。
 - **汇流**：`--no-ff` 并入 `main` = `8fefaee`（父 `f195ca4` / `86c8533`）。
 - **拍板补记**：D-145 的 mac 位留着不启用（v0 只做 Windows）；D-149 的「壳自选根目录」在 v0 = 必须显式 `--project` 或拖拽，不读上次；D-152 的桥面为五个方法（`openProject`/`currentProject`/`importPaths`/`revealInFolder`/`onProjectChanged`）。
 - **未做**：打包 / 签名 / 自动更新（D-151）、托盘与通知、壳的完整 e2e、Vite dev 模式的外网可达收紧、`--smoke` 与 dev 代理同时开的端口双占风险（记在 `docs/records/2026-10-19-w6-report.md` §6）。
