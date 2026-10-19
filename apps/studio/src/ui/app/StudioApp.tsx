@@ -369,6 +369,7 @@ function MainArea(props: {
             assets={data.assets ?? []}
             works={data.works ?? []}
             onOpenWork={props.onOpenWork}
+            onImported={props.onImported}
           />
         </>
       );
@@ -405,7 +406,12 @@ function MainArea(props: {
       return (
         <>
           {banner}
-          <SettingsPage site={data.project.site} onSave={props.saveProject} />
+          <SettingsPage
+            site={data.project.site}
+            onSave={props.saveProject}
+            client={props.client}
+            lang={data.project.site.sourceLocale}
+          />
         </>
       );
     case 'preview':
@@ -416,6 +422,7 @@ function MainArea(props: {
           build={props.build}
           onBuild={props.onBuild}
           onRefresh={props.onRefresh}
+          client={props.client}
         />
       );
   }

@@ -22,6 +22,9 @@ import {
   type TemplateBundle,
 } from '@psb/templates';
 
+/** 渲染契约版本的转口：Studio 的模板清单/换版路由与 loadPreset 用同一个数（Wave 5 S4）。 */
+export { RENDER_CONTRACT_VERSION } from '@psb/site-runtime';
+
 export interface PresetLoad {
   /** 解析成功的模板束；失败为 `null`（诊断在 `diagnostics` 里）。 */
   readonly bundle: TemplateBundle | null;

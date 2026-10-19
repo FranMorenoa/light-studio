@@ -46,6 +46,12 @@ export function readJsonBody(req: IncomingMessage): Promise<JsonBodyResult> {
         return;
       }
       const text = Buffer.concat(chunks).toString('utf8');
+      if (text.trim() === '') {
+        // 空 body = 「没带载荷」（studio-http.md §3 /api/publish 行「body 可省略」）：
+        // 返回 undefined 让路由自己决定收不收；要载荷的路由的 isRecord 守卫会照常拒收。
+        resolvePromise({ ok: true, value: undefined });
+        return;
+      }
       try {
         resolvePromise({ ok: true, value: JSON.parse(text) as unknown });
       } catch {

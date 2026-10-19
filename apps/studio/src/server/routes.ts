@@ -29,6 +29,8 @@ import {
 } from './http.js';
 import { applyImport, scanDirectory } from './import.js';
 import { resolvePreviewPath, servePreviewFile } from './preview.js';
+import { readLatestPublishRecord } from './publish.js';
+import { listTemplates, swapTemplate } from './template.js';
 import type { EventHub } from './tasks.js';
 import type { StudioService } from './state.js';
 import type { StudioEnvelope } from './types.js';
@@ -312,6 +314,73 @@ export async function handleRequest(
         const envelope = await deps.service.startBuild(allowPartial === true);
         // 接受 = 202 + taskId（studio-http.md §3 唯一的非 200 业务响应）；拒绝仍是 200。
         sendEnvelope(res, envelope, envelope.ok ? 202 : 200);
+      });
+      return;
+    case '/api/publish':
+      // 发布（studio-http.md §3）：body 可省略且**不接受参数**——发布语义（强制重建、
+      // 排除留档）由内核参数面定义，本路由不透传；传了参数就按 usage 拒收，不留假开关。
+      await respondWrite(res, req, method, pathname, async (body) => {
+        if (body !== undefined && (!isRecord(body) || Object.keys(body).length > 0)) {
+          sendEnvelope(res, usageFailure('body', '{} 或省略', describeType(body)));
+          return;
+        }
+        const envelope = await deps.service.startPublish();
+        sendEnvelope(res, envelope, envelope.ok ? 202 : 200);
+      });
+      return;
+    case '/api/templates':
+      // 模板清单（studio-http.md §3，Wave 5 S4）：GET 专用、无参数——只读列清单。
+      await respondRead(res, method, pathname, async () => {
+        if (deps.service.root === null) {
+          sendEnvelope(res, notOpen());
+          return;
+        }
+        sendEnvelope(
+          res,
+          await listTemplates(
+            deps.service.root,
+            deps.service.builtinTemplatesDir === undefined
+              ? {}
+              : { builtinTemplatesDir: deps.service.builtinTemplatesDir },
+          ),
+        );
+      });
+      return;
+    case '/api/template':
+      // 换版式（studio-http.md §3，Wave 5 S4）：body 只收 `{ preset }`。
+      await respondWrite(res, req, method, pathname, async (body) => {
+        if (deps.service.root === null) {
+          sendEnvelope(res, notOpen());
+          return;
+        }
+        const preset = isRecord(body) ? body['preset'] : undefined;
+        if (typeof preset !== 'string') {
+          sendEnvelope(res, usageFailure('preset', 'string', describeType(preset)));
+          return;
+        }
+        sendEnvelope(
+          res,
+          await swapTemplate(
+            deps.service.root,
+            { preset },
+            deps.service.builtinTemplatesDir === undefined
+              ? { appVersion: deps.service.appVersion }
+              : {
+                  builtinTemplatesDir: deps.service.builtinTemplatesDir,
+                  appVersion: deps.service.appVersion,
+                },
+          ),
+        );
+      });
+      return;
+    case '/api/publish-record':
+      // 最近一次发布记录（studio-http.md §3）：只读 GET；没有发布过给 precondition / not-found。
+      await respondRead(res, method, pathname, async () => {
+        if (deps.service.root === null) {
+          sendEnvelope(res, notOpen());
+          return;
+        }
+        sendEnvelope(res, await readLatestPublishRecord(deps.service.root));
       });
       return;
     case '/api/import/scan':

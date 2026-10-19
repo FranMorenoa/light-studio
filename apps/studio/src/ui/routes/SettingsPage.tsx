@@ -12,7 +12,9 @@ import { FieldGroup, ReadOnlyBanner, WorkbenchTable } from '@psb/ui-kit';
 
 import { errorKindLabels, messages } from '../app/messages.js';
 import { buttonStyle, headingStyle, inputStyle, mutedStyle, pageStyle } from '../app/styles.js';
+import type { StudioClient } from '../data/client.js';
 import type { ErrorKind, SavePayload, SiteView } from '../data/types.js';
+import { TemplateSwapCard } from '../features/templates/TemplateSwapCard.js';
 
 export type SaveOutcome =
   Readonly<{ ok: true; value: SavePayload }> | Readonly<{ ok: false; errorKind: ErrorKind }>;
@@ -20,6 +22,10 @@ export type SaveOutcome =
 export interface SettingsPageProps {
   readonly site: SiteView;
   readonly onSave: (patch: Readonly<Record<string, unknown>>) => Promise<SaveOutcome>;
+  /** 版式卡片的数据入口（Wave 5 S4；SSR/单测不传就不渲染卡片）。 */
+  readonly client?: StudioClient;
+  /** 站点语言（版式卡片的 name 挑键用；缺省 zh-CN）。 */
+  readonly lang?: string;
 }
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'failed';
@@ -94,6 +100,9 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
         {status === 'saving' ? messages.settings.saving : messages.settings.save}
       </button>
       {status === 'saved' ? <p role="status">{messages.settings.saved}</p> : null}
+      {props.client === undefined ? null : (
+        <TemplateSwapCard client={props.client} lang={props.lang ?? 'zh-CN'} />
+      )}
     </div>
   );
 }

@@ -1,11 +1,19 @@
 /**
- * Studio 冒烟（Wave 3 S1；Wave 4 评审修复轮加素材库一条，任务书 S6-a）。
+ * Studio 冒烟（Wave 3 S1；Wave 4 评审修复轮加素材库一条；Wave 5 S6 扩到 10 条）。
  *
  * 只验「产品能当产品用」的最小链路：
  * 1. 壳起来了，左侧导航可见；
  * 2. 作品列表读到真实项目（夹具 5 件）；
  * 3. 预览页点「构建预览」后 iframe 命中 `/api/preview/zh-CN/`，且页面 <title> 非空；
- * 4. 素材库读到夹具的 11 份素材，点开一份看到引用信息（Wave 4 S2/S6-a）。
+ * 4. 素材库读到夹具的 11 份素材，点开一份看到引用信息（Wave 4 S2/S6-a）；
+ * 5–10（Wave 5 S6 新增）：发布链路（面板出现 publishId → `publish-record.json`
+ *    落盘）、模板换版（切预设 → 提示重建）、页面模块编排（下移 → 保存 → 刷新
+ *    回显）、素材库过滤、建组照、建合集、导入扫描 + 应用。
+ *
+ * 用例在**单 worker 内按声明顺序跑**（共享同一份夹具项目，状态会累积）：
+ * 发布在前、换版在中（改 `site.preset` 不影响后续构建/发布的正确性）、
+ * 模块编排改了首页内容，随后的导入再建两件作品——后面的用例不断言会被
+ * 前面用例改变的计数（除素材总数在导入前断言）。
  *
  * 令牌：服务把 `{ port, token }` 写在 `<项目>/.studio/session.json`；界面从
  * `sessionStorage['psb.studio.token']` 读（client.ts），所以在导航前注入。
@@ -13,10 +21,11 @@
  */
 import { expect, test } from '@playwright/test';
 
-import { readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const PROJECT_DIR = join(process.cwd(), 'tests', '.tmp', 'e2e-studio');
+const IMPORT_SOURCE_DIR = join(process.cwd(), 'tests', '.tmp', 'e2e-import-src');
 
 function readToken(): string {
   const raw = readFileSync(join(PROJECT_DIR, '.studio', 'session.json'), 'utf8');
@@ -104,4 +113,179 @@ test('素材库：夹具 11 份素材 → 点开「山径 01」看到组照引�
   await expect(detail.getByText('被引用', { exact: true })).toBeVisible();
   // usage 反查把 workId 翻成作品标题：夹具 DA001 在组照「山径八帧」的 members 里。
   await expect(detail.getByText('山径八帧')).toBeVisible();
+});
+
+test('发布：预览页点发布 → 面板出现 publishId（Wave 5 S6-3）', async ({ page }) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/');
+  const nav = page.getByRole('list', { name: '工作台导航' });
+  await nav.getByRole('link', { name: '预览', exact: true }).click();
+
+  // 发布面板随预览页挂载：先显示「还没有发布过」，发布完成后记录自动刷新。
+  await expect(page.getByTestId('publish-button')).toBeVisible();
+  await page.getByTestId('publish-button').click();
+
+  const record = page.getByTestId('publish-record');
+  await expect(record).toBeVisible({ timeout: 120_000 });
+  // 记录的关键字段：publishId / buildId / 上一次发布（首次为「（首次发布）」）。
+  await expect(record).toContainText('publishId');
+  await expect(record).toContainText('buildId');
+  await expect(record).toContainText('首次发布');
+});
+
+test('发布后 dist/<locale>/publish-record.json 存在且字段齐全（Wave 5 S6-4）', () => {
+  // 上一条用例已完成发布；这里只做文件断言（§10 七字段，抽样锚点字段）。
+  const file = join(PROJECT_DIR, 'dist', 'zh-CN', 'publish-record.json');
+  expect(existsSync(file)).toBe(true);
+  const raw: unknown = JSON.parse(readFileSync(file, 'utf8'));
+  expect(typeof (raw as { publishId?: unknown }).publishId).toBe('string');
+  expect(typeof (raw as { buildId?: unknown }).buildId).toBe('string');
+  expect((raw as { previousPublishId?: unknown }).previousPublishId).toBeNull();
+  expect(Array.isArray((raw as { blocking?: unknown }).blocking)).toBe(true);
+  expect(Array.isArray((raw as { excluded?: unknown }).excluded)).toBe(true);
+  expect(typeof (raw as { manifestDigest?: unknown }).manifestDigest).toBe('string');
+});
+
+test('模板换版：设置页选内置预设 → 换用 → 提示需要重新构建（Wave 5 S6-5）', async ({ page }) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/');
+  const nav = page.getByRole('list', { name: '工作台导航' });
+  await nav.getByRole('link', { name: '设置', exact: true }).click();
+
+  // 版式卡片：内置两个预设 + 当前用户模板；选「编辑黑金」换过去。
+  const radio = page.getByRole('radio', { name: /编辑黑金/ });
+  await expect(radio).toBeVisible();
+  await radio.check();
+  await page.getByRole('button', { name: '换用此版式' }).click();
+
+  const done = page.getByTestId('template-swap-done');
+  await expect(done).toBeVisible({ timeout: 30_000 });
+  // 不自动构建的口径在界面上可读：提示「需要重新构建」。
+  await expect(done).toContainText('需要重新构建');
+});
+
+test('页面模块：下移首个模块 → 保存 → 刷新回显新顺序（Wave 5 S6-6）', async ({ page }) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/');
+  const nav = page.getByRole('list', { name: '工作台导航' });
+  await nav.getByRole('link', { name: '页面', exact: true }).click();
+  // 首页（DP001）有三个模块：目录 → 章节 → 展列。
+  await page.getByRole('link', { name: '首页' }).click();
+
+  const list = page.getByTestId('page-modules-list');
+  await expect(list).toBeVisible();
+  await expect(list.locator('li')).toHaveCount(3);
+  await expect(list.locator('li').first()).toContainText('目录');
+
+  // 下移第一个模块 → 保存 → 状态行出现「已保存。」。
+  await list.locator('li').first().getByRole('button', { name: '下移' }).click();
+  await page.getByRole('button', { name: '保存', exact: true }).click();
+  await expect(page.getByText('已保存。')).toBeVisible({ timeout: 30_000 });
+
+  // 刷新后从服务重新读：顺序真的变了（章节排到最前）。
+  await page.reload();
+  const reloaded = page.getByTestId('page-modules-list');
+  await expect(reloaded.locator('li').first()).toContainText('章节');
+  await expect(reloaded.locator('li')).toHaveCount(3);
+});
+
+test('素材库过滤：类型选 video → 共 0 份；选回 image → 共 11 份（Wave 5 S6-7）', async ({
+  page,
+}) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/');
+  const nav = page.getByRole('list', { name: '工作台导航' });
+  await nav.getByRole('link', { name: '素材库', exact: true }).click();
+  await expect(page.getByText('共 11 份素材')).toBeVisible();
+
+  // 夹具 11 份全是 PNG：video 桶为空、image 桶为全量——过滤在服务端按 mime 生效。
+  const filter = page.getByRole('combobox', { name: '类型' });
+  await filter.selectOption('video');
+  await expect(page.getByText('共 0 份素材')).toBeVisible();
+  await filter.selectOption('image');
+  await expect(page.getByText('共 11 份素材')).toBeVisible();
+});
+
+test('建组照：素材库勾选两张 → 建组照 → 跳转组照编辑（Wave 5 S6-8）', async ({ page }) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/');
+  const nav = page.getByRole('list', { name: '工作台导航' });
+  await nav.getByRole('link', { name: '素材库', exact: true }).click();
+
+  // 勾选顺序 = members 顺序（先选的排前面）；勾选后出现「建组照」操作条。
+  await page.getByRole('checkbox', { name: '选择「山径 01」' }).check();
+  await page.getByRole('checkbox', { name: '选择「山径 02」' }).check();
+  await page.getByRole('button', { name: '建组照', exact: true }).click();
+
+  // 成功后跳到组照编辑页：成员数「共 2 张」可读。
+  await expect(page.getByRole('heading', { name: '编辑组照' })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText('共 2 张')).toBeVisible();
+});
+
+test('建合集：填名称 → 建合集 → 树上出现新节点（Wave 5 S6-9）', async ({ page }) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/');
+  const nav = page.getByRole('list', { name: '工作台导航' });
+  await nav.getByRole('link', { name: '合集', exact: true }).click();
+
+  await page.getByRole('textbox', { name: '名称' }).fill('山野四季');
+  await page.getByRole('button', { name: '建合集', exact: true }).click();
+
+  // 合集树刷新后出现新节点。
+  const tree = page.getByRole('list', { name: '合集树' });
+  await expect(tree).toBeVisible();
+  await expect(tree.getByText('山野四季')).toBeVisible({ timeout: 30_000 });
+});
+
+test('导入：扫描目录 → 勾选候选 → 应用（建单图作品）（Wave 5 S6-10）', async ({ page }) => {
+  // 造两张新图（夹具没有的字节，避免判成重复跳过）：最小合法 PNG 即可被 sharp 解码。
+  mkdirSync(IMPORT_SOURCE_DIR, { recursive: true });
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+    'base64',
+  );
+  writeFileSync(join(IMPORT_SOURCE_DIR, 'e2e-alpha.png'), png);
+  // beta 在 IEND 后补几个字节：解码器忽略尾料，但 sha256 不同——不会被当重复跳过。
+  writeFileSync(join(IMPORT_SOURCE_DIR, 'e2e-beta.png'), Buffer.concat([png, Buffer.from('beta')]));
+
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/');
+  const nav = page.getByRole('list', { name: '工作台导航' });
+  await nav.getByRole('link', { name: '导入', exact: true }).click();
+
+  await page.getByRole('textbox', { name: '照片目录' }).fill(IMPORT_SOURCE_DIR);
+  await page.getByRole('button', { name: '扫描目录' }).click();
+  await expect(page.getByText('目录里共 2 个图片文件，可导入 2 张。')).toBeVisible({
+    timeout: 30_000,
+  });
+
+  // 勾选两张候选 + 建单图作品，应用后状态行给出计数。
+  await page.getByRole('checkbox', { name: 'e2e-alpha.png' }).check();
+  await page.getByRole('checkbox', { name: 'e2e-beta.png' }).check();
+  await page.getByRole('checkbox', { name: '每张照片建一个单图作品' }).check();
+  await page.getByRole('button', { name: '导入所选' }).click();
+  await expect(page.getByText('导入完成：新增 2 张，跳过 0 张。')).toBeVisible({
+    timeout: 60_000,
+  });
 });

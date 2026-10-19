@@ -12,7 +12,9 @@ import { EmptyState, PreviewFrame, Toolbar } from '@psb/ui-kit';
 import { interpolate, messages } from '../app/messages.js';
 import { buttonStyle, headingStyle, pageStyle } from '../app/styles.js';
 import type { BuildViewState } from '../data/build-events.js';
+import type { StudioClient } from '../data/client.js';
 import type { PreviewProbe } from '../data/types.js';
+import { PublishPanel } from '../features/publish/PublishPanel.js';
 
 export interface PreviewPageProps {
   readonly locale: string;
@@ -20,6 +22,8 @@ export interface PreviewPageProps {
   readonly build: BuildViewState;
   readonly onBuild: () => void;
   readonly onRefresh: () => void;
+  /** 发布面板走的数据入口（与页面同一条本机 HTTP；SSR/单测可传 mock）。 */
+  readonly client?: StudioClient;
 }
 
 export function PreviewPage(props: PreviewPageProps): ReactElement {
@@ -51,6 +55,7 @@ export function PreviewPage(props: PreviewPageProps): ReactElement {
           description={messages.preview.pendingDescription}
         />
       )}
+      {props.client === undefined ? null : <PublishPanel client={props.client} buildId={buildId} />}
     </div>
   );
 }

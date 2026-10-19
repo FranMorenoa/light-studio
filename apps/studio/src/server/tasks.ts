@@ -82,18 +82,29 @@ export class EventHub {
   }
 }
 
-/** 构建任务的执行结果：成功带 buildId / 语言 / 产物目录；失败只带 errorKind。 */
+/**
+ * 构建任务的执行结果：成功带 buildId / 语言 / 产物目录；失败只带 errorKind。
+ *
+ * `publish: true` 是 Wave 5 的发布任务标记（`POST /api/publish`）：发布写的是正式目录
+ * `dist/<locale>/`，不动 `.preview/`，所以结束帧**不发** `preview.ready`——那一条的
+ * 语义是「预览产物可刷新」（studio-http.md §4），发了会让界面白刷一次 iframe。
+ */
 export type BuildExecution =
   | {
       readonly ok: true;
       readonly buildId: string;
       readonly locales: readonly string[];
       readonly artifacts: readonly string[];
+      readonly publish?: boolean;
     }
-  | { readonly ok: false; readonly errorKind: string };
+  | { readonly ok: false; readonly errorKind: string; readonly publish?: boolean };
+
+/** 执行槽里正在跑的任务种类（同槽互斥是产品口径：构建与发布都独占 dist）。 */
+export type TaskKind = 'build' | 'publish';
 
 export class TaskRunner {
   private busy = false;
+  private active: TaskKind | null = null;
 
   constructor(private readonly hub: EventHub) {}
 
@@ -101,17 +112,29 @@ export class TaskRunner {
     return this.busy;
   }
 
+  /** 正在跑的任务种类；空闲为 `null`（`/api/publish` 的并发拒绝按这个分流）。 */
+  get runningKind(): TaskKind | null {
+    return this.active;
+  }
+
   /**
-   * 提交一个构建任务。忙时返回 `false`（调用方回 `locked`），否则立刻返回并后台执行。
+   * 提交一个构建/发布任务。忙时返回 `false`（调用方按种类决定回 locked 还是 precondition），
+   * 否则立刻返回并后台执行。
    *
    * 进度是**阶段性**的（studio-http.md §4）：排队 → 前置检查 → 写完 → 结束。
-   * 更细的逐语言进度需要 `runBuild` 暴露进度钩子，当前没有——不编造进度。
+   * 更细的逐语言进度需要 `runBuild` / `runPublish` 暴露进度钩子，当前没有——不编造进度。
    */
-  submit(taskId: string, total: number, execute: () => Promise<BuildExecution>): boolean {
+  submit(
+    taskId: string,
+    total: number,
+    kind: TaskKind,
+    execute: () => Promise<BuildExecution>,
+  ): boolean {
     if (this.busy) {
       return false;
     }
     this.busy = true;
+    this.active = kind;
     this.hub.broadcast({ type: 'task.progress', taskId, phase: 'queued', done: 0, total });
     void (async () => {
       try {
@@ -131,11 +154,13 @@ export class TaskRunner {
             ok: true,
             artifacts: [...outcome.artifacts],
           });
-          this.hub.broadcast({
-            type: 'preview.ready',
-            buildId: outcome.buildId,
-            locales: [...outcome.locales],
-          });
+          if (outcome.publish !== true) {
+            this.hub.broadcast({
+              type: 'preview.ready',
+              buildId: outcome.buildId,
+              locales: [...outcome.locales],
+            });
+          }
         } else {
           this.hub.broadcast({
             type: 'task.done',
@@ -145,10 +170,11 @@ export class TaskRunner {
           });
         }
       } catch {
-        // execute 里不该抛（runBuild 自己返回值化失败）；抛了就是程序 bug（§3.4 internal）。
+        // execute 里不该抛（runBuild/runPublish 自己返回值化失败）；抛了就是程序 bug（§3.4 internal）。
         this.hub.broadcast({ type: 'task.done', taskId, ok: false, errorKind: 'internal' });
       } finally {
         this.busy = false;
+        this.active = null;
       }
     })();
     return true;

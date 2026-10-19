@@ -45,7 +45,7 @@ export const HELP_TEXT = [
   '  init                          初始化项目（写 project.json / 目录骨架 / git）',
   '  check                         只读检查（不写盘、不取锁、不提交）',
   '  build                         构建站点产物到 dist/',
-  '  publish                       发布（阶段 2，未实现）',
+  '  publish                       构建（强制重建）并发布到 dist/<locale>/',
   '  verify                        check --level publish 的别名',
   '  session begin|status|end|force-unlock   会话锁',
   '',

@@ -14,7 +14,13 @@ import type { ReactElement } from 'react';
 import { useStudioClient } from '../../data/context.js';
 import { PageEditorView } from './PageEditorView.js';
 import type { PageEditorViewState } from './PageEditorView.js';
-import { buildPagePatch, isPageDirty, readPageDraft } from './page-editor-model.js';
+import {
+  buildPagePatch,
+  isPageDirty,
+  moveModule,
+  readPageDraft,
+  removeModule,
+} from './page-editor-model.js';
 import type { PageDraft } from './page-editor-model.js';
 
 export interface PageEditorPageProps {
@@ -95,6 +101,24 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
     [patchReady],
   );
 
+  // 模块编排（Wave 5 S5）：上移/下移/删除只动数组的顺序与成员，raw 原样保留。
+  const onModuleMove = useCallback(
+    (index: number, delta: -1 | 1): void =>
+      patchReady((current) => ({
+        ...current,
+        draft: { ...current.draft, modules: moveModule(current.draft.modules, index, delta) },
+      })),
+    [patchReady],
+  );
+  const onRemoveConfirm = useCallback(
+    (index: number): void =>
+      patchReady((current) => ({
+        ...current,
+        draft: { ...current.draft, modules: removeModule(current.draft.modules, index) },
+      })),
+    [patchReady],
+  );
+
   const onSave = useCallback((): void => {
     if (state.status !== 'ready' || state.saving) {
       return;
@@ -140,6 +164,8 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
       onBodyChange={onBodyChange}
       onNavigationChange={onNavigationChange}
       onWithdrawnChange={onWithdrawnChange}
+      onModuleMove={onModuleMove}
+      onRemoveConfirm={onRemoveConfirm}
       onSave={onSave}
     />
   );

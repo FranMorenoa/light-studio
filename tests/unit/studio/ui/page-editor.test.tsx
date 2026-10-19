@@ -24,7 +24,10 @@ import { PageEditorPage } from '../../../../apps/studio/src/ui/features/page-edi
 import {
   buildPagePatch,
   isPageDirty,
+  moveModule,
+  readModules,
   readPageDraft,
+  removeModule,
 } from '../../../../apps/studio/src/ui/features/page-editor/page-editor-model.js';
 import type { PageDraft } from '../../../../apps/studio/src/ui/features/page-editor/page-editor-model.js';
 import { StudioClientContext } from '../../../../apps/studio/src/ui/data/context.js';
@@ -52,6 +55,7 @@ const CLEAN_DRAFT: PageDraft = {
   inNavigation: true,
   withdrawn: false,
   body: '首页正文。',
+  modules: [],
 };
 
 function readyState(overrides: Partial<Extract<PageEditorViewState, { status: 'ready' }>> = {}) {
@@ -74,6 +78,8 @@ function renderView(
     onBodyChange?: (body: string) => void;
     onNavigationChange?: (value: boolean) => void;
     onWithdrawnChange?: (value: boolean) => void;
+    onModuleMove?: (index: number, delta: -1 | 1) => void;
+    onRemoveConfirm?: (index: number) => void;
     onSave?: () => void;
   } = {},
 ): string {
@@ -86,6 +92,8 @@ function renderView(
       onBodyChange: overrides.onBodyChange ?? (() => undefined),
       onNavigationChange: overrides.onNavigationChange ?? (() => undefined),
       onWithdrawnChange: overrides.onWithdrawnChange ?? (() => undefined),
+      onModuleMove: overrides.onModuleMove ?? (() => undefined),
+      onRemoveConfirm: overrides.onRemoveConfirm ?? (() => undefined),
       onSave: overrides.onSave ?? (() => undefined),
     }),
   );
@@ -199,6 +207,7 @@ describe('page-editor-model（纯函数）', () => {
       inNavigation: false,
       withdrawn: false,
       body: '',
+      modules: [],
     });
   });
 
@@ -214,14 +223,23 @@ describe('page-editor-model（纯函数）', () => {
 
   it('buildPagePatch：发四个可编辑键 + body，intro 整对象替换时保留其它语言键', () => {
     const patch = buildPagePatch(
-      { title: '新标题', intro: '新简介', inNavigation: false, withdrawn: true, body: '新正文' },
+      {
+        title: '新标题',
+        intro: '新简介',
+        inNavigation: false,
+        withdrawn: true,
+        body: '新正文',
+        modules: [],
+      },
       introAllOf(FRONTMATTER),
       'zh-CN',
     );
+    // Wave 5 S5 起补丁带 modules（顶层字段替换；此处草稿无模块，发空数组）。
     expect(Object.keys(patch).sort()).toEqual([
       'body',
       'inNavigation',
       'intro',
+      'modules',
       'title',
       'withdrawn',
     ]);
@@ -356,5 +374,184 @@ describe('PageEditorPage 容器（mock client）', () => {
     expect(html).toContain(TEXT.editorHeading);
     expect(html).toContain(TEXT.loading);
     expect(html).not.toContain('<input');
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* Wave 5 S5：模块编排（读 / 上移 / 下移 / 删除 / 脏标记 / 补丁原样发回） */
+/* ------------------------------------------------------------------ */
+
+const MODULES_FRONTMATTER: Readonly<Record<string, unknown>> = {
+  id: '01JD8Q2W3X4Y5Z6A7B8C9DP001',
+  kind: 'home',
+  parentId: null,
+  title: '首页',
+  intro: { 'zh-CN': '门面。' },
+  inNavigation: true,
+  order: 0,
+  withdrawn: false,
+  modules: [
+    {
+      type: 'catalog',
+      entries: [
+        {
+          title: '作品一',
+          intro: '',
+          imageAssetId: null,
+          target: { kind: 'missing' },
+          showCount: true,
+        },
+      ],
+    },
+    {
+      type: 'section',
+      title: '章节一',
+      intro: { 'zh-CN': '章节简介' },
+      source: {
+        mode: 'follow',
+        collectionId: '01JD8Q2W3X4Y5Z6A7B8C9DC001',
+        includeDescendants: true,
+      },
+    },
+    {
+      type: 'gallery',
+      title: '展列一',
+      source: {
+        mode: 'fixed',
+        workIds: ['01JD8Q2W3X4Y5Z6A7B8C9DW001', '01JD8Q2W3X4Y5Z6A7B8C9DW002'],
+      },
+    },
+  ],
+};
+
+function draftOf(frontmatter: Readonly<Record<string, unknown>>): PageDraft {
+  return readPageDraft(frontmatter, 'zh-CN', '正文');
+}
+
+describe('S5 模块编排（page-editor-model）', () => {
+  it('readModules：读出三类模块的关键字段摘要，raw 保持原对象', () => {
+    const modules = readModules(MODULES_FRONTMATTER);
+    expect(modules).toHaveLength(3);
+    expect(modules[0]?.display).toEqual({
+      type: 'catalog',
+      title: null,
+      entryCount: 1,
+      sourceKind: null,
+    });
+    expect(modules[1]?.display).toEqual({
+      type: 'section',
+      title: '章节一',
+      entryCount: null,
+      sourceKind: 'follow',
+    });
+    expect(modules[2]?.display).toEqual({
+      type: 'gallery',
+      title: '展列一',
+      entryCount: 2,
+      sourceKind: 'fixed',
+    });
+    // raw 就是 frontmatter 里的原对象（引用相等）：编排不改模块内部字段的锚点。
+    const source = MODULES_FRONTMATTER['modules'] as readonly unknown[];
+    expect(modules[1]?.raw).toBe(source[1]);
+  });
+
+  it('moveModule：上移换位置、raw 引用不变；越界原样返回', () => {
+    const modules = readModules(MODULES_FRONTMATTER);
+    const moved = moveModule(modules, 1, -1);
+    expect(moved[0]?.display.type).toBe('section');
+    expect(moved[1]?.display.type).toBe('catalog');
+    expect(moved[0]?.raw).toBe(modules[1]?.raw);
+    expect(moveModule(modules, 0, -1)).toBe(modules);
+    expect(moveModule(modules, 2, 1)).toBe(modules);
+  });
+
+  it('removeModule：按位置移除，其余 raw 原样；越界原样返回', () => {
+    const modules = readModules(MODULES_FRONTMATTER);
+    const removed = removeModule(modules, 1);
+    expect(removed).toHaveLength(2);
+    expect(removed[0]?.raw).toBe(modules[0]?.raw);
+    expect(removed[1]?.raw).toBe(modules[2]?.raw);
+    expect(removeModule(modules, 3)).toBe(modules);
+  });
+
+  it('isPageDirty：只动顺序/成员即为脏；未动模块不脏', () => {
+    const saved = draftOf(MODULES_FRONTMATTER);
+    expect(isPageDirty(saved, saved)).toBe(false);
+    const moved = { ...saved, modules: moveModule(saved.modules, 0, 1) };
+    expect(isPageDirty(moved, saved)).toBe(true);
+    const removed = { ...saved, modules: removeModule(saved.modules, 2) };
+    expect(isPageDirty(removed, saved)).toBe(true);
+    // 内容相同但引用不同（例如重读盘）也算脏——保守方向，宁可多提示一次。
+    const reloaded = draftOf(MODULES_FRONTMATTER);
+    expect(isPageDirty(reloaded, saved)).toBe(false);
+  });
+
+  it('buildPagePatch：modules 数组原样发回（排序只改顺序、不改内部字段）', () => {
+    const saved = draftOf(MODULES_FRONTMATTER);
+    const moved: PageDraft = { ...saved, modules: moveModule(saved.modules, 0, 1) };
+    const patch = buildPagePatch(moved, {}, 'zh-CN');
+    const sent = patch['modules'] as readonly unknown[];
+    const original = MODULES_FRONTMATTER['modules'] as readonly unknown[];
+    expect(sent).toHaveLength(3);
+    expect(sent[0]).toBe(original[1]);
+    expect(sent[1]).toBe(original[0]);
+    expect(sent[2]).toBe(original[2]);
+    // 删除后的补丁：数组短一截，且成员是原对象。
+    const removed: PageDraft = { ...saved, modules: removeModule(saved.modules, 0) };
+    const removedPatch = buildPagePatch(removed, {}, 'zh-CN');
+    expect(removedPatch['modules']).toEqual([original[1], original[2]]);
+  });
+
+  it('readModules：非数组/非对象成员丢弃（编辑器不背坏数据）', () => {
+    expect(readModules({ modules: 'nope' })).toEqual([]);
+    expect(readModules({})).toEqual([]);
+    const modules = readModules({ modules: [{ type: 'gallery', title: 'x' }, 'junk', 42] });
+    expect(modules).toHaveLength(1);
+  });
+});
+
+describe('S5 模块编排（PageEditorView 渲染）', () => {
+  const saved = draftOf(MODULES_FRONTMATTER);
+
+  it('就绪态列出模块摘要（类型 · 标题 · 条目数 · 取材方式）与三个操作按钮', () => {
+    const out = renderView({ status: 'ready', draft: saved, saved, saving: false, outcome: null });
+    expect(out).toContain('page-modules-list');
+    expect(out).toContain('目录');
+    expect(out).toContain('章节一');
+    expect(out).toContain('展列一');
+    expect(out).toContain('固定作品');
+    expect(out).toContain('跟随合集');
+    expect(out).toContain('上移');
+    expect(out).toContain('下移');
+    expect(out).toContain('删除');
+  });
+
+  it('首项的上移与末项的下移禁用；空模块列表显示空态', () => {
+    const out = renderView({ status: 'ready', draft: saved, saved, saving: false, outcome: null });
+    // renderToStaticMarkup 里 disabled 输出为 disabled=""，且属性序在 aria-label 之前：
+    // 首项只有「上移」带 disabled，末项只有「下移」带 disabled。
+    expect(out).toContain('disabled="" aria-label="上移"');
+    expect(out).toContain('disabled="" aria-label="下移"');
+    const emptyDraft: PageDraft = { ...saved, modules: [] };
+    const empty = renderView({
+      status: 'ready',
+      draft: emptyDraft,
+      saved: emptyDraft,
+      saving: false,
+      outcome: null,
+    });
+    expect(empty).toContain('page-modules-empty');
+  });
+
+  it('模块动了即为脏：保存按钮可用，状态行出现「有未保存修改」', () => {
+    const moved: PageDraft = { ...saved, modules: moveModule(saved.modules, 0, 1) };
+    const out = renderView({
+      status: 'ready',
+      draft: moved,
+      saved,
+      saving: false,
+      outcome: null,
+    });
+    expect(out).toContain(TEXT.dirty);
   });
 });

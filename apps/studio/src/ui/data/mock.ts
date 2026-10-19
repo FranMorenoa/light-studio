@@ -290,6 +290,7 @@ export function createMockClient(): StudioClient {
   let project = initialProject();
   let revision = 0;
   let previewBuilt = false;
+  let mockPublished = false;
   let collectionCounter = 0;
   const workContents = initialWorkContents();
   const pageContents = initialPageContents();
@@ -688,6 +689,62 @@ export function createMockClient(): StudioClient {
       previewBuilt = true;
       return Promise.resolve({ ok: true, value: { taskId: '01JCQK5M7N9P2R4T6V8W0X2Z4F' } });
     },
+    templates: () =>
+      Promise.resolve({
+        ok: true as const,
+        value: {
+          presets: [
+            {
+              templateId: 'editorial-black',
+              name: { 'zh-CN': '编辑黑金', 'en-US': 'Editorial Black' },
+              contractVersion: 1,
+              slots: [{ name: 'page.body', accepts: ['catalog', 'section', 'gallery'] }],
+              source: 'builtin' as const,
+            },
+            {
+              templateId: 'full-frame',
+              name: { 'zh-CN': '满幅画廊', 'en-US': 'Full Frame' },
+              contractVersion: 1,
+              slots: [{ name: 'page.body', accepts: ['catalog', 'section', 'gallery'] }],
+              source: 'builtin' as const,
+            },
+          ],
+          current: project.site.preset,
+        },
+      }),
+    swapTemplate: (preset: string) => {
+      project = { ...project, site: { ...project.site, preset } };
+      return Promise.resolve({ ok: true as const, value: { preset } });
+    },
+    // mock 的发布：第一次没有记录（not-found），发布成功后回一份 §10 形状的样例记录。
+    publish: () => {
+      mockPublished = true;
+      return Promise.resolve({
+        ok: true as const,
+        value: { taskId: '01JCQK5M7N9P2R4T6V8W0X2Z4F' },
+      });
+    },
+    publishRecord: () =>
+      Promise.resolve(
+        mockPublished
+          ? {
+              ok: true as const,
+              value: {
+                publishId: '01JCQK5M7N9P2R4T6V8W0X2Z4F',
+                buildId: '01JCQK5M7N9P2R4T6V8W0X2Z4F',
+                publishedAt: '2026-10-18T00:00:00.000Z',
+                previousPublishId: null,
+                manifestDigest: 'aa'.repeat(32),
+                blocking: [],
+                excluded: [],
+              },
+            }
+          : {
+              ok: false as const,
+              errorKind: 'precondition' as const,
+              precondition: { reason: 'not-found' },
+            },
+      ),
     probePreview: () => Promise.resolve(previewBuilt ? { state: 'ready' } : { state: 'missing' }),
     // mock 没有事件流：构建状态靠 buildPreview 的返回值自己推进（见 StudioApp）。
     subscribe: () => () => undefined,

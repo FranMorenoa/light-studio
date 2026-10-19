@@ -11,11 +11,12 @@
  * 3. 快照里不带任何「人类文本」——诊断文案由 `i18n` 按 code 查表。
  */
 
-import { stat } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import type { CheckInput, TemplateSnapshot } from '@psb/checks';
 import type { Asset, Collection, Module, Page, Work } from '@psb/core-schema';
+import { sha256Hex } from '@psb/media';
 import type { Project } from '@psb/project-io';
 import type { StyleFindings } from '@psb/templates';
 import { TOKEN_NAMES } from '@psb/ui-tokens';
@@ -110,17 +111,40 @@ function toCollectionSnapshot(collection: Collection) {
   };
 }
 
-/** 原件是否存在/可读（CHK-06 的 `file` 事实）；缺失不等于用户删除（checks.md §8 第 7 条）。 */
-async function assetFileFacts(root: string, asset: Asset) {
+/**
+ * 原件是否存在/可读（CHK-06 的 `file` 事实）；缺失不等于用户删除（checks.md §8 第 7 条）。
+ *
+ * `fullHash` 是发布级口径（checks.md §3：发布前对原图强制全量哈希一次）：读出字节算
+ * sha256 放进 `file.sha256`，规则才比得出来。日常保存不传它——「size+mtime 一致就当没变」
+ * 的快路径是日常保存不被 300 张图拖慢的前提，只有 publish 这一次性的动作付得起全量哈希。
+ */
+async function assetFileFacts(root: string, asset: Asset, fullHash: boolean) {
   // `originalPath` 已经是**相对项目根**的 `assets/originals/<sha>.<ext>`（`data-model.md` §4
   // 与夹具实测），不是相对 `assets/originals/`；再拼一次目录名会让 CHK-06 对任何项目都误报
   // `media.missing_original`。
   const absolute = join(root, asset.originalPath);
   try {
     const info = await stat(absolute);
-    return { exists: info.isFile(), readable: info.isFile(), bytes: info.size };
-  } catch {
-    return { exists: false };
+    if (!info.isFile()) {
+      return { exists: false };
+    }
+    if (!fullHash) {
+      return { exists: true, readable: true, bytes: info.size };
+    }
+    const bytes = await readFile(absolute);
+    return {
+      exists: true,
+      readable: true,
+      bytes: info.size,
+      sha256: sha256Hex(new Uint8Array(bytes)),
+    };
+  } catch (error) {
+    // stat 失败按「不存在」；读得出来 stat、读不出字节才是「不可读」（发布级才走这条）。
+    if (!fullHash) {
+      return { exists: false };
+    }
+    const code = (error as NodeJS.ErrnoException).code;
+    return code === 'ENOENT' ? { exists: false } : { exists: true, readable: false };
   }
 }
 
@@ -153,6 +177,8 @@ export interface CheckInputOptions {
   readonly styleFindings?: StyleFindings;
   /** `git status` 是否干净；不知道就不填（不猜）。 */
   readonly gitClean?: boolean;
+  /** 发布级口径：CHK-06 的素材事实带全量 sha256（仅 publish 传；日常保存保持快路径）。 */
+  readonly assetFullHash?: boolean;
 }
 
 /**
@@ -167,6 +193,7 @@ export async function buildCheckInput(
 ): Promise<CheckInput> {
   const { root, project } = { root: options.root, project: layers.project };
 
+  const fullHash = options.assetFullHash === true;
   const assets = await Promise.all(
     layers.assets.map(async (asset) => ({
       id: asset.id,
@@ -175,7 +202,7 @@ export async function buildCheckInput(
       height: asset.height,
       title: asset.title,
       originalPath: asset.originalPath,
-      file: await assetFileFacts(root, asset),
+      file: await assetFileFacts(root, asset, fullHash),
     })),
   );
 

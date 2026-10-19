@@ -28,6 +28,8 @@
 | `POST` | `/api/save` | `{ kind: 'page' \| 'work' \| 'collection' \| 'project', id: string, patch: object }` | `{ savedAt, revision }` |
 | `POST` | `/api/check` | `{ level: 'save' \| 'publish' }` | `{ report, conclusions }`（形状同 CLI 信封的 `value`） |
 | `POST` | `/api/build` | `{ allowPartial?: boolean }` | `202 { taskId }`（进度走 SSE） |
+| `POST` | `/api/publish` | `{}`（body 可省略；**不接受任何参数**） | `202 { taskId }`（进度走 SSE，事件形状同 build；服务端内部调 `runPublish`——**强制重建**并发布到 `dist/<locale>/`，`task.done` 的 `artifacts` 是各语言正式目录；发布不更新 `.preview/`，`task.done.ok` 时**不发** `preview.ready`。发布语义（含 `--exclude` 与逐件留档）以 `skill-commands.md` §5.4 为准，本路由不透传任何发布参数；同一时刻最多一个发布任务，发布已在跑时第二个请求给 `precondition` / `publish-in-progress`） |
+| `GET` | `/api/publish-record` | —（query 一律忽略） | `PublishRecord`（形状 = `build-output.md` §10 的七个字段；按 `project.site.locales` 顺序取第一份存在的 `dist/<locale>/publish-record.json`——一次发布各语言记录的 `publishId` 相同，取哪份等价；没有发布过给 `precondition` / `not-found`） |
 | `GET` | `/api/preview/:locale/*` | — | 静态文件（`dist/.preview/<locale>/…`，只读） |
 | `GET` | `/api/events` | — | `text/event-stream`（见 §4） |
 | `POST` | `/api/import/scan` | `{ directory?: string }` | `{ directory, candidates: ImportCandidate[] }`（`ImportCandidate = { path, fileName, bytes, mime, width, height, sha256, duplicateOf }`；`duplicateOf` 是已存在 Asset 的 id，无重复为 `null`；只读，不写盘） |
@@ -41,6 +43,8 @@
 | `GET` | `/api/content/page/:id` | — | `{ id, frontmatter, body }`（形状同 `work` 那条；找不到给 `precondition` / `not-found`） |
 | `POST` | `/api/content/collection` | `{ name, parentId?: string \| null }` | `{ id }`（服务端生成 ULID、`order` 取同级最大值 +1、`workIds: []`；`parentId` 不存在给 `precondition`） |
 | `POST` | `/api/content/collection/:id/delete` | `{ confirm: true }` | `{ id }`（有子合集给 `precondition` 并回 `children`；只删该条，`workIds` 里的作品不动） |
+| `GET` | `/api/templates` | —（query 一律忽略） | `{ presets: { templateId, name: Localized, contractVersion, slots: { name, accepts }[], source: 'builtin' \| 'project' }[], current: string }`（内置预设清单 + 当前预设若是用户模板且加载得出也列进 `source: 'project'`；加载失败的预设跳过——缺失由 CHK-10 在检查里报，清单路由不拦。兼容性语义归 `template-contract.md` §10，本路由只列清单） |
+| `POST` | `/api/template` | `{ preset: string }`（匹配 `[a-z0-9-]+`） | `{ preset }`（换版式：服务端加载当前与新模板 bundle，用 `templates` 的 `checkSwapCompatibility(current, next, used)` 校验，`used` 从项目页面 kind 与内容模块类型汇总；通过则经 `.lock` 原子写 `project.json` 的 `site.preset`。**不自动构建**——换版后由用户决定何时重建。未知 preset → `precondition` / `not-found` + 顶层 `diagnostics`（模板加载诊断原样）；不兼容 → `precondition` / `incompatible` + `diagnostics`；当前模板本身加载失败 → `precondition` / `invalid-state` + `diagnostics`） |
 
 `POST /api/save` 的 `patch` 对 `kind='work'` 与 `kind='page'` 都额外允许一个 `body: string` 键：`body` 写正文，其余键按顶层字段替换——正文不是 frontmatter 字段，不能混进 `Write` 之外的缓存。（`kind='page'` 的 `body` 特权由 ADR-0026 §3 第 4 项于 2026-10-19 拍板开放。）
 

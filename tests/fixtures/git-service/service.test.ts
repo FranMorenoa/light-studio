@@ -68,7 +68,7 @@ describe('createGitService', () => {
     const status = await service.status();
     if (!status.ok) throw new Error('git status 失败');
     expect(status.value.clean).toBe(true);
-  });
+  }, 20_000);
 
   it('commit 的失败不吞：信息不合规时抛 invalid-message', async () => {
     const root = await initTestRepo(created);

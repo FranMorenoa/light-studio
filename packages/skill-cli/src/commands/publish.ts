@@ -1,39 +1,459 @@
 /**
- * `psb publish`——阶段 2 的命令（skill-commands.md §5.4）。
+ * `psb publish`——把站点发布到正式目录（skill-commands.md §5.4、build-output.md §6/§9/§10）。
  *
- * 阶段 1 **不实现**它，而且必须按 §2.1 第 2 条**明确拒绝**：
- * 退出码 2、`errorKind: 'precondition'`、`reason: 'not-implemented'`。
+ * 与 `build` 的四点不同，顺序不能换：
+ * 1. **强制重建**：发布自己跑一次完整构建，绝不把 `.preview/` 改名转正（§6「预览可能被
+ *    工具之外的进程改过」）。实现上就是走 `build-shared` 的同一条流水线，只是目标恒为
+ *    正式目录、没有 `--preview` / `--allow-partial`。
+ * 2. **发布级检查**：预检用发布级口径——CHK-06 对原图**全量哈希**（checks.md §3：
+ *    「size+mtime 一致」的快路径只在日常保存用），有阻塞结论退出 1 且不写正式产物。
+ * 3. **清单核对**：写盘前用**重新读盘**的源摘要核对刚构建出的 manifest 五类指纹
+ *    （build-output.md §10「不允许拿旧构建发新内容」）。`renderer` 例外：它没有文件列表
+ *    （D-067-6），同一进程同一工具版本内不可能漂移，没有可核对的对象。
+ * 4. **发布留档**：`publish-record.json` 随产物一起进 staging、一次 rename 落地（§10 的
+ *    七个字段一字不差）；`previousPublishId` 从被替换目录里的旧记录读出，`.trash/` 只留
+ *    最近 1 份（§6）。
  *
- * 原文（§2.1 第 2 条）：阶段 1 只要求 init / check / build + session 组，
- * publish 与 verify 的语义先定义、实现留到后面；**未实现的命令必须返回退出码 2 且
- * reason 为 `not-implemented`，绝不能悄悄返回 0**——否则 Skill 会把「发布成功」
- * 当成既成事实写进用户项目的历史里。
- *
- * 为什么不在阶段 1 先凑一个能跑的版本：发布涉及 `publish-record.json`、
- * `.trash/` 保留策略、撤回与旧地址页（build-output.md §9/§10），还要按 §5.4
- * 强制重建而不是把 `.preview/` 改名顶替；这些语义在阶段 2 才冻结。
+ * `--exclude` 的边界（本轮拍板，见 ADR-0027）：契约要求的是**逐件留档**（§5.4「写进
+ * publish-record.json 的 blocking[].decision，同时进 excluded[]」），不是把实体从产物里
+ * 摘除——摘除需要 compose 开一条排除通道，属后续轮。本实现把每条 `--exclude` 记成
+ * `decision: 'exclude'`，并优先带上该实体当时的阻塞 code（没有则空串）。
  */
 
-import type { GlobalArgs, PublishArgs } from '../args.js';
-import { preconditionError } from '../errors.js';
-import { failed } from '../types.js';
+import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
+import { serializeManifest } from '@psb/compose';
+import type { SourceFingerprintScope } from '@psb/core-schema';
+import { sha256Hex } from '@psb/media';
+import { canonicalJson, scopeDigest } from '@psb/project-io';
+
+import { diagnosticsError, preconditionError, usageError, type CliFailure } from '../errors.js';
+import { withWriteLock } from '../lock.js';
+import { loadLayers, type ProjectLayers } from '../project.js';
 import type { CommandContext, CommandOutcome } from '../types.js';
+import { failed, succeeded } from '../types.js';
+import type { GlobalArgs, PublishArgs } from '../args.js';
+import {
+  DIST_DIR,
+  ENCODER,
+  PUBLISH_RECORD_FILE,
+  dedupe,
+  describe,
+  distinctLocales,
+  inputDiagnostics,
+  loadPresetOf,
+  note,
+  planLocale,
+  recordInputs,
+  stampOf,
+  undeclaredLocale,
+  writeIndex,
+  writeLocale,
+  type ArtifactRecord,
+  type LocalePlan,
+} from './build-shared.js';
+
+/** 四个有文件列表的指纹作用域；`renderer` 没有文件列表，不参与核对（见文件头第 3 点）。 */
+const FILE_SCOPES: readonly Exclude<SourceFingerprintScope, 'renderer'>[] = [
+  'content',
+  'project',
+  'templates',
+  'assets',
+];
 
 /**
- * `psb publish` 的命令入口（skill-commands.md §5.4，阶段 2 实现）。
+ * `publish-record.json` 的形状（build-output.md §10 的七个字段，一字不差）。
  *
- * 现在只做一件事：按 §2.1 第 2 条返回「未实现」，不校验参数、不读项目、不碰盘。
+ * `blocking[].target` 是 `page` / `work`（§10 表格里 `pageId` 字段名固定，即使排的是
+ * 作品——契约原文如此，不为作品另起字段名）。`decision` 目前只有 `'exclude'`（用户
+ * `--exclude`）；`'revalidate'`（修复后重发）要等逐件修复流程，不是本轮范围。
  */
-// 签名必须与其它命令一致地是 async（main.ts 统一 await），但未实现的命令没有异步工作可等。
-// eslint-disable-next-line @typescript-eslint/require-await -- 阶段 2 的实现才会真的等 I/O
+export interface PublishRecord {
+  readonly publishId: string;
+  readonly buildId: string;
+  readonly publishedAt: string;
+  readonly previousPublishId: string | null;
+  readonly manifestDigest: string;
+  readonly blocking: readonly {
+    readonly code: string;
+    readonly pageId: string;
+    readonly target: 'page' | 'work';
+    readonly decision: 'exclude';
+  }[];
+  readonly excluded: readonly {
+    readonly kind: 'page' | 'work';
+    readonly id: string;
+    readonly code: string;
+  }[];
+}
+
+/** 从正式产物目录读最近一次发布记录；没有 / 坏了都按「没有」处理（首次发布是常态）。 */
+export async function readPublishRecord(localeDir: string): Promise<PublishRecord | null> {
+  const file = join(localeDir, PUBLISH_RECORD_FILE);
+  if (!existsSync(file)) {
+    return null;
+  }
+  try {
+    const raw: unknown = JSON.parse(await readFile(file, 'utf8'));
+    if (typeof raw !== 'object' || raw === null) {
+      return null;
+    }
+    const record = raw as Record<string, unknown>;
+    const publishId = record['publishId'];
+    if (typeof publishId !== 'string' || publishId === '') {
+      return null;
+    }
+    // 只信 `publishId`（previousPublishId 链的锚点）；其余字段以各语言 manifest 为准，
+    // 不在这里复检——记录是留档，不是真相源（§2：真相在 site-manifest.json）。
+    return raw as PublishRecord;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 清单核对（build-output.md §10「发布前置」）。
+ *
+ * 导出为独立函数只有一个理由：契约把「清单与工作区不一致」定为**拒绝**（precondition /
+ * manifest-mismatch / 退出 2）而不是诊断，这条拒绝必须可被直接测试——走完整 publish 流程
+ * 无法在同进程内制造「构建之后、写盘之前文件被改」的窗口，测试就得靠注入造假。
+ */
+export function manifestMismatchFailure(
+  plans: readonly LocalePlan[],
+  fresh: Readonly<Record<Exclude<SourceFingerprintScope, 'renderer'>, string>>,
+  root: string,
+): CliFailure | null {
+  for (const plan of plans) {
+    const fingerprints = plan.manifest.sourceFingerprints;
+    const drifted = FILE_SCOPES.some((scope) => fingerprints[scope] !== fresh[scope]);
+    if (drifted) {
+      return preconditionError('manifest-mismatch', root);
+    }
+  }
+  return null;
+}
+
+/**
+ * `psb publish` 的命令入口（skill-commands.md §5.4）。
+ *
+ * 退出码：0 成功；1 有阻塞结论（发布级检查或内容侧）；2 清单不一致、`--exclude` 指向
+ * 不存在的实体、非项目；3 拿不到写锁；4 渲染/落盘/环境；5 未预期异常；6 版本过新。
+ */
 export async function runPublish(
   ctx: CommandContext,
   input: { readonly global: GlobalArgs; readonly publish: PublishArgs },
 ): Promise<CommandOutcome> {
-  // 失败要说明「为什么」，但这句是解释失败、不是进度，所以不受 `--quiet` 抑制。
-  // 走注入的 stderr（`KernelDeps`）而不是 `process.stderr`，测试才拿得到这句输出。
-  ctx.deps.stderr(
-    'psb: publish 属于阶段 2（skill-commands.md §5.4），本版本未实现：退出码 2 / precondition / not-implemented。\n',
-  );
-  return failed(preconditionError('not-implemented', input.global.root));
+  const { global, publish } = input;
+  const root = global.root;
+
+  try {
+    // 1. 版本闸 + 读盘（同 build；`loadLayers` 内部先跑版本门，过新直接 6）。
+    const layers = await loadLayers(root);
+    if (!layers.ok) {
+      return failed(layers.failure);
+    }
+
+    // 2. 语言校验：与 build 同口径（§5.4 表里 `--locale` 的规则是「同上」）。
+    const declared = layers.value.project.site.locales;
+    const locales = dedupe(publish.locales.length > 0 ? publish.locales : declared);
+    const undeclared = locales.filter((locale) => !declared.includes(locale));
+    if (undeclared.length > 0) {
+      return failed(
+        diagnosticsError(undeclared.map((locale) => undeclaredLocale(locale, declared))),
+      );
+    }
+
+    // 3. `--exclude` 的 id 必须存在（§5.4 校验规则列）。形状（kind / ULID）在参数层已经
+    //    拦成 usage；「实体不在项目里」同样是参数与当前项目对不上，按 usage 回（退出码 2）。
+    const rejected = rejectUnknownExcludes(publish.excludes, layers.value);
+    if (rejected !== null) {
+      return failed(rejected);
+    }
+
+    // 4. 发布级检查（锁外、只读）：CHK-06 全量哈希 + CHK-07/08/09 关系（§5.4「发布级检查
+    //    ……有阻塞结论 → 退出码 1，不写正式产物」）。save/source 级一起跑：它们是 publish
+    //    内部那次构建的前置（§5.3），一次过完，不给「save 级过了、relation 级没跑」的中间态。
+    const checked = await inputDiagnostics(ctx, layers.value, { fullHash: true });
+    if (!checked.ok) {
+      return failed(checked.failure);
+    }
+    if (checked.value.length > 0) {
+      return failed(diagnosticsError(checked.value));
+    }
+
+    // 5. 写锁：渲染 → 清单核对 → 留档 → 落地，全程在锁内（与 build 同一事务边界）。
+    const locked = await withWriteLock(
+      root,
+      {
+        appVersion: ctx.deps.appVersion,
+        ...(global.session === undefined ? {} : { sessionId: global.session }),
+      },
+      { waitSeconds: global.waitSeconds },
+      async () => publishToDist(ctx, { global, publish, layers: layers.value, locales }),
+    );
+    if (!locked.ok) {
+      return failed(locked.failure);
+    }
+    if (!locked.value.ok) {
+      return failed(locked.value.failure);
+    }
+    const report = locked.value.value;
+
+    // 6. git：与 build 同一笔输入侧提交（§7：publish 也产生记录，`--no-commit` 可关）。
+    const recorded = await recordInputs(ctx, {
+      command: 'publish',
+      global,
+      summary: `发布 ${distinctLocales(report.artifacts)} 的站点产物`,
+      details: {
+        locales: distinctLocales(report.artifacts),
+        pages: report.artifacts.reduce((sum, artifact) => sum + artifact.pages, 0),
+        warnings: report.artifacts.reduce((sum, artifact) => sum + artifact.warnings, 0),
+      },
+    });
+    if (!recorded.ok) {
+      return failed(recorded.failure);
+    }
+
+    return succeeded({
+      locales: [...locales],
+      publishId: report.publishId,
+      buildId: report.buildId,
+      artifacts: report.artifacts.map(({ locale, dir, pages, warnings, previousPublishId }) => ({
+        locale,
+        dir,
+        pages,
+        warnings,
+        previousPublishId,
+      })),
+      blocking: report.blocking,
+      excluded: report.excluded,
+      committed: recorded.value !== null,
+      ...(recorded.value === null ? {} : { commit: recorded.value }),
+    });
+  } catch (error) {
+    note(ctx, false, `psb: 发布内部错误：${describe(error)}\n`);
+    return failed({ errorKind: 'internal', params: { stage: 'publish' } });
+  }
+}
+
+/** `--exclude` 指向不存在的实体 → usage（退出码 2，§5.4）。 */
+function rejectUnknownExcludes(
+  excludes: readonly { readonly kind: 'page' | 'work'; readonly id: string }[],
+  layers: ProjectLayers,
+): CliFailure | null {
+  const pageIds = new Set(layers.pages.map((page) => page.id));
+  const workIds = new Set(layers.works.map((work) => work.id));
+  for (const exclude of excludes) {
+    const known = exclude.kind === 'page' ? pageIds.has(exclude.id) : workIds.has(exclude.id);
+    if (!known) {
+      return usageError({
+        arg: '--exclude',
+        expected: '项目里存在的 page / work 实体（26 位大写 ULID）',
+        received: `${exclude.kind}:${exclude.id}`,
+      });
+    }
+  }
+  return null;
+}
+
+interface PublishReport {
+  readonly publishId: string;
+  readonly buildId: string;
+  readonly artifacts: readonly (ArtifactRecord & { readonly previousPublishId: string | null })[];
+  readonly blocking: PublishRecord['blocking'];
+  readonly excluded: PublishRecord['excluded'];
+}
+
+/**
+ * 锁内主流程：完整重建 → 重新读盘核对清单 → 留档 → staging 落正式目录。
+ *
+ * 「强制重建」在这里成立：本函数对 `--preview` / `--allow-partial` 没有任何入口，
+ * staging 永远 rename 到 `dist/<locale>/`（§6 的正式分支）。
+ */
+async function publishToDist(
+  ctx: CommandContext,
+  options: {
+    readonly global: GlobalArgs;
+    readonly publish: PublishArgs;
+    readonly layers: ProjectLayers;
+    readonly locales: readonly string[];
+  },
+): Promise<
+  | { readonly ok: true; readonly value: PublishReport }
+  | { readonly ok: false; readonly failure: CliFailure }
+> {
+  const { global, publish, layers, locales } = options;
+  const root = layers.root;
+
+  const preset = await loadPresetOf(ctx, root, layers.project.site.preset);
+  if (!preset.ok) {
+    return preset;
+  }
+
+  // 一次发布一个 buildId / publishId：跨语言共用（build-output.md §3 / §10）。
+  const buildId = ctx.deps.newId();
+  const publishId = ctx.deps.newId();
+  const sourceFiles = [...layers.sourceFiles, ...preset.sourceFiles];
+
+  const plans: LocalePlan[] = [];
+  for (const locale of locales) {
+    const plan = await planLocale(ctx, {
+      layers,
+      bundle: preset.bundle,
+      buildId,
+      locale,
+      sourceFiles,
+      allowPartial: false,
+    });
+    if (!plan.ok) {
+      return { ok: false, failure: plan.failure };
+    }
+    plans.push(plan.value);
+  }
+
+  // 2'. 清单核对：**重新读盘**（内容 + 模板再各读一遍），四个文件型作用域逐一比对。
+  //  在锁内做——写盘前的最后一刻发现「脚下变了」还来得及整批不写（§10 这是拒绝）。
+  const fresh = await reReadWorkspaceFingerprints(ctx, root);
+  if (!fresh.ok) {
+    return fresh;
+  }
+  const mismatch = manifestMismatchFailure(plans, fresh.value, root);
+  if (mismatch !== null) {
+    return { ok: false, failure: mismatch };
+  }
+
+  // 3'. 留档：--exclude 逐件落 blocking[].decision + excluded[]（M07-R08）。
+  const archive = excludeArchive(publish.excludes);
+  const publishedAt = ctx.deps.now().toISOString();
+
+  const distRoot = join(root, DIST_DIR);
+  const stamp = stampOf(ctx.deps.now());
+  const artifacts: (ArtifactRecord & { readonly previousPublishId: string | null })[] = [];
+
+  for (const plan of plans) {
+    // previousPublishId 在**替换前**从旧正式目录读出（§10：回滚指针）。
+    const previous = await readPublishRecord(join(distRoot, plan.locale));
+    const record: PublishRecord = {
+      publishId,
+      buildId: plan.manifest.buildId,
+      publishedAt,
+      previousPublishId: previous?.publishId ?? null,
+      manifestDigest: digestOf(plan),
+      blocking: archive.blocking,
+      excluded: archive.excluded,
+    };
+    const written = await writeLocale(ctx, {
+      root,
+      distRoot,
+      stamp,
+      plan,
+      assetFiles: layers.assetFiles,
+      preview: false,
+      quiet: global.quiet,
+      // 记录进 staging：与产物同一次 rename 落地，不留「产物已换、记录还是旧版」的中间态。
+      extraFiles: [
+        {
+          path: PUBLISH_RECORD_FILE,
+          content: canonicalJson(record),
+        },
+      ],
+    });
+    if (!written.ok) {
+      return { ok: false, failure: written.failure };
+    }
+    artifacts.push({ ...written.value, previousPublishId: record.previousPublishId });
+    note(
+      ctx,
+      global.quiet,
+      `psb: ${plan.locale} 已发布到 ${written.value.dir}（${written.value.pages} 页）\n`,
+    );
+  }
+
+  const indexed = await writeIndex(ctx, distRoot, buildId, artifacts);
+  if (!indexed.ok) {
+    return { ok: false, failure: indexed.failure };
+  }
+  return {
+    ok: true,
+    value: {
+      publishId,
+      buildId,
+      artifacts,
+      blocking: archive.blocking,
+      excluded: archive.excluded,
+    },
+  };
+}
+
+function digestOf(plan: LocalePlan): string {
+  // 与 build 的 manifestDigest 同源：规范序列化后的 sha256（§10 `manifestDigest` 的口径）。
+  return sha256Hex(ENCODER.encode(serializeManifest(plan.manifest)));
+}
+
+/**
+ * `--exclude` → 留档条目。`code` 留空串：走到这里的发布里**不可能**有阻塞诊断——
+ * 发布级检查（第 4 步）有阻塞就整批退出 1，锁内必然是干净工作区；而契约没给
+ * 「用户主动排除干净实体」的 code，编一个等于私改码表（AGENTS.md §3.3）。
+ * 等逐件「修复后重发」流程接上时，这里再填实 code。
+ */
+function excludeArchive(
+  excludes: readonly { readonly kind: 'page' | 'work'; readonly id: string }[],
+): Pick<PublishRecord, 'blocking' | 'excluded'> {
+  const blocking = excludes.map((exclude) => ({
+    code: '',
+    pageId: exclude.id,
+    target: exclude.kind,
+    decision: 'exclude' as const,
+  }));
+  const excluded = excludes.map((exclude) => ({
+    kind: exclude.kind,
+    id: exclude.id,
+    code: '',
+  }));
+  return { blocking, excluded };
+}
+
+/**
+ * 重新读盘的四个文件型作用域摘要（build-output.md §10「与当前工作区一致」的工作区一侧）。
+ *
+ * 与首次 loadLayers 相同的读法（内容 + 模板各再读一遍），失败原样带回——发布途中项目
+ * 坏掉是真实状态，不降级成「当没变」。
+ */
+async function reReadWorkspaceFingerprints(
+  ctx: CommandContext,
+  root: string,
+): Promise<
+  | {
+      readonly ok: true;
+      readonly value: Readonly<Record<Exclude<SourceFingerprintScope, 'renderer'>, string>>;
+    }
+  | { readonly ok: false; readonly failure: CliFailure }
+> {
+  const fresh = await loadLayers(root);
+  if (!fresh.ok) {
+    return fresh;
+  }
+  const preset = await loadPresetOf(ctx, root, fresh.value.project.site.preset);
+  if (!preset.ok) {
+    return preset;
+  }
+  const sourceFiles = [...fresh.value.sourceFiles, ...preset.sourceFiles];
+  const digestOfScope = (scope: SourceFingerprintScope): string =>
+    scopeDigest(
+      sourceFiles
+        .filter((file) => file.scope === scope)
+        .map((file) => ({ path: file.path, sha256: file.sha256 })),
+      sha256Hex,
+    );
+  return {
+    ok: true,
+    value: {
+      content: digestOfScope('content'),
+      project: digestOfScope('project'),
+      templates: digestOfScope('templates'),
+      assets: digestOfScope('assets'),
+    },
+  };
 }

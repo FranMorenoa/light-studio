@@ -16,6 +16,7 @@ import type { KernelDeps } from '../../../packages/skill-cli/src/index.js';
 
 export const REPO_ROOT = process.cwd();
 export const MINIMAL_FIXTURE = join(REPO_ROOT, 'tests', 'fixtures', 'minimal');
+export const TYPICAL_FIXTURE = join(REPO_ROOT, 'tests', 'fixtures', 'typical');
 export const BUILTIN_TEMPLATES = join(REPO_ROOT, 'apps', 'site-runtime', 'templates');
 export const TMP_ROOT = join(REPO_ROOT, 'tests', '.tmp', 'skill-cli');
 
@@ -68,6 +69,15 @@ export async function copyMinimalFixture(name: string): Promise<string> {
   const dir = await freshDir(name);
   for (const entry of await readdir(MINIMAL_FIXTURE)) {
     await cp(join(MINIMAL_FIXTURE, entry), join(dir, entry), { recursive: true });
+  }
+  return dir;
+}
+
+/** 把 `tests/fixtures/typical`（零诊断、多页多作品带图）复制到临时项目根。 */
+export async function copyTypicalFixture(name: string): Promise<string> {
+  const dir = await freshDir(name);
+  for (const entry of await readdir(TYPICAL_FIXTURE)) {
+    await cp(join(TYPICAL_FIXTURE, entry), join(dir, entry), { recursive: true });
   }
   return dir;
 }
