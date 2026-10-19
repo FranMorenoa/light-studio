@@ -12,7 +12,7 @@
 2. **不提供云端账号、云存储、代部署**，没有内置 AI 任务中心。
 3. 目标用户是**有照片的学生摄影师**，不是企业后台用户。
 
-当前阶段：**阶段 2（Studio 界面）进行中**——第一波（`ui-kit`、`apps/studio` 的本机服务与界面壳）已三树汇流入 `main`（Round 24，`ADR-0021`），预览链路（Vite 反代 + `/api/state` 列表 + `pnpm studio` 启动入口）已通并实测；下一步是 Wave 2 的素材导入与作品编辑（e2e 编排作为 Wave 2 前置，D-112）。阶段 1（内核最小闭环）全部完成：阶段 0 基座、第一批八个内核包，与第二批 P1「收口」（Round 17）、P2「`templates`」（Round 19）、P3「渲染链」（Round 21）、P4「`skill-cli`」（Round 22，`ADR-0019`）、收尾轮（Round 23，`ADR-0020`）全部合入 `main`；阶段 1 唯一遗留是 `assetFiles` 接线（`ADR-0019` D-094，随阶段 2 的导入链路一起做）。进度只看 `docs/ROADMAP.md` §2。
+当前阶段：**阶段 3（桌面壳）进行中**——薄壳 v0 已合入 `main`（Round 32，`ADR-0028` D-144～D-152）：`pnpm desktop --project <dir>` 自己拉 API 与界面、开窗、拖文件导入、在资源管理器显示；打包/签名/更新排在其后（D-151）。阶段 2（Studio 界面）全部完成：第一波（`ui-kit` + 本机服务 + 界面壳，`ADR-0021`）、Wave 2（素材导入 + 作品编辑，`ADR-0022`）、Wave 3（e2e / 预览收口 / 坏文件容错 / i18n，`ADR-0023`、`ADR-0024`）、Wave 4（素材库 / 组照 / 合集 / 页面编辑，`ADR-0026`）、Wave 5（发布链路 / 模板换版 / 模块编排，`ADR-0027`）。阶段 1（内核最小闭环）全部完成：阶段 0 基座、第一批八个内核包，与第二批 P1「收口」（Round 17）、P2「`templates`」（Round 19）、P3「渲染链」（Round 21）、P4「`skill-cli`」（Round 22，`ADR-0019`）、收尾轮（Round 23，`ADR-0020`）全部合入 `main`；`assetFiles` 接线已在 Wave 3 随导入链路落地（D-094）。进度只看 `docs/ROADMAP.md` §2。
 
 ## 2. 首次读取顺序（三步，不要通读全仓）
 
@@ -73,6 +73,7 @@ pnpm docs:check    # 文档门禁，CI 按 paths 触发（见 ARCHITECTURE §8.4
 pnpm test          # 只跑单测
 pnpm test:e2e      # 可选，Playwright；首次要 pnpm exec playwright install chromium
 pnpm studio        # 起 Studio 本机服务（--project <dir> 指定项目，--port 固定端口）
+pnpm desktop       # 起 Electron 薄壳（自带内核与界面，见 ADR-0028；smoke 模式不开窗）
 pnpm --filter @psb/studio dev  # 另开一个终端跑界面（4317，/api 反代到服务端口）
 pnpm fixtures:verify  # 三样本夹具验收（typical 零诊断 / broken 逐个命中 code）
 pnpm perf:measure     # G-12 四个预算的测量脚本（不进门禁，见 performance.md §3）

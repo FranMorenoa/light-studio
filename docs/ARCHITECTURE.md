@@ -195,14 +195,14 @@
 | D-142 | **页面模块编排只动数组顺序与成员**：上移/下移/删除（删除过 `ConfirmDialog`），实现持 frontmatter 原对象引用，保存补丁发 `modules` 整数组；不做模块字段编辑、不做新增、不动 gallery 取材选择器 | **已定 2026-10-19（ADR-0027）** | 范围裁剪是任务书原话；原对象引用让「不改内部字段」成为结构保证而非纪律约定 | 低 |
 | D-143 | **e2e 定为 10 条、单 worker 顺序共享同一夹具**：状态累积（发布 → 换版 → 改页面 → 导入）是有意设计，计数类断言排在前；端口 4319/4320；顺手修「建组照后 state 未刷新落错编辑器」 | **已定 2026-10-19（ADR-0027）** | Playwright 单文件本就顺序执行，把顺序写进契约比假装用例独立更诚实；共享夹具省去 10 次准备成本 | 低 |
 | D-144 | **阶段 3 的壳落在 `apps/desktop`（`@psb/desktop`，不发布）**：只做 Electron 主进程、preload、窗口与生命周期，不 import 任何 `packages/*`；`electron@44.9.0` 为该 app 的 devDependency，根脚本 `pnpm desktop` 转发 | **已定 2026-10-19（ADR-0028）** | 壳越薄，内核与 Studio 的测试越快；Electron 隔离在不发布的 app 里，包边界不加例外 | 低 |
-| D-145 | **壳以子进程拉起 `serve.mjs`，端口由内核选**：`process.execPath` + `ELECTRON_RUN_AS_NODE=1`、只传 `--project`；轮询 `.studio/session.json` 且 `pid` 匹配子进程才认；15s 超时；退出杀进程树；单实例锁 | **已定 2026-10-19（ADR-0028）** | 服务端已有 `startStudio` 与完整契约，壳再实现一遍就是第二份权威；子进程隔离让服务崩溃不等于应用崩溃 | 中 |
+| D-145 | **壳以子进程拉起「API + 界面」两棵树，端口由内核/系统选**：API 用 `process.execPath` + `ELECTRON_RUN_AS_NODE=1` 只传 `--project`；界面用 `ComSpec` 包 `pnpm --filter @psb/studio dev` 并注入 `PSB_STUDIO_UI_PORT`；先 API 后界面；轮询 `.studio/session.json` 且 `pid` 匹配才认；15s 超时；退出杀两棵进程树；单实例锁（执行记录见 ADR-0028 §4.2） | **已定 2026-10-19（ADR-0028）** | 服务端已有 `startStudio` 与完整契约，壳再实现一遍就是第二份权威；子进程隔离让服务崩溃不等于应用崩溃；界面必须晚于 API 起，否则 Vite 反代读到旧端口 | 中 |
 | D-146 | **项目根用原生目录选择器 + 最近项目**：`dialog.showOpenDialog` → 校验 `project.json`（服务端再验一次为准）→ 起服务；最近 5 个存 `userData/recent-projects.json`，命令行 `--project` 优先 | **已定 2026-10-19（ADR-0028）** | 普通用户入口只有壳，必须把「这不是项目」在起服务之前说清楚（D-116 上移一层） | 低 |
 | D-147 | **令牌经 preload 同步交接**：主进程 `psb:session:sync` 回 `{root,port,token}`，preload `sendSync` 取一次；`bootstrap` 在建界面前写 `sessionStorage`；令牌不进 URL/日志 | **已定 2026-10-19（ADR-0028）** | 一次同步 IPC 换「界面挂载前令牌就位」，避免首屏 401 竞态；浏览器与 e2e 路径不变 | 低 |
 | D-148 | **拖拽与 reveal 只转交绝对路径**：`webUtils.getPathForFile`；拖入文件夹 → 项目根则打开、否则作导入目录交给 `/api/import/scan`；`shell.showItemInFolder` 限项目根内 | **已定 2026-10-19（ADR-0028）** | 浏览器拿不到路径，这正是壳的价值；读图/解码/复制仍归 `media` / `project-io` | 低 |
-| D-149 | **IPC 固定四个具名通道，禁止通用透传**：`pickProject`、`revealPath`、`getPathForFile`、`psb:session:sync`；不暴露 `ipcMain` | **已定 2026-10-19（ADR-0028）** | 通用 `invoke` 等于把主进程能力全量开放；四个具名通道够 v0 且可逐个审阅 | 低 |
+| D-149 | **IPC 固定具名通道，禁止通用透传**：`getSession`（`psb:session:sync`）、`pickProject`、`openProject`、`revealInFolder`、`getPathForFile`、`importPaths` 六个；不暴露 `ipcMain`（执行记录见 ADR-0028 §4.4） | **已定 2026-10-19（ADR-0028）** | 通用 `invoke` 等于把主进程能力全量开放；具名通道够 v0 且可逐个审阅；拖拽链多出的两个都由 preload 白名单收口 | 低 |
 | D-150 | **窗口安全基线**：`contextIsolation`/`sandbox` 开、`nodeIntegration` 关、开窗一律 deny、`will-navigate` 只允同源 | **已定 2026-10-19（ADR-0028）** | 页面渲染本地项目内容，不能当可信页面；偏离默认必须有单独理由 | 中 |
 | D-151 | **v0 不打包、不签名、不自动更新、无托盘/多窗口**：交付是 `pnpm desktop` 与 `apps/desktop` 目录 | **已定 2026-10-19（ADR-0028）** | 分发成本不是产品能力；IPC 与生命周期还可能变，先打包会让签名与更新一起返工 | 低 |
-| D-152 | **壳的测试边界**：纯函数进 `tests/unit/desktop/*`；`_electron` e2e 不进 `pnpm test:e2e`（Windows 二进制 + CI 无显示会造假红）；手工冒烟记日志 | **已定 2026-10-19（ADR-0028）** | 门禁要能在任何机器上稳定跑；Electron 进程级验证等壳稳定后单开 `test:desktop` | 低 |
+| D-152 | **壳的测试边界**：纯函数进 `tests/unit/studio/desktop/*`（23 条，不起 Electron）；`_electron` e2e 不进 `pnpm test:e2e`（Windows 二进制 + CI 无显示会造假红）；`pnpm --filter @psb/desktop smoke` 只带三重隔离手工/本机跑并记日志 | **已定 2026-10-19（ADR-0028）** | 门禁要能在任何机器上稳定跑；Electron 进程级验证等壳稳定后单开 `test:desktop` | 低 |
 
 ## 3. 硬约束
 
@@ -1118,6 +1118,15 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **脚手架改动**：`apps/studio/vite.config.mjs` 读 `PSB_STUDIO_UI_PORT`（默认仍 4317，`strictPort` 不变）；`studio-http.md` §1 补壳的启动路径；`toolchain.md` §4.2 与 `packages.md` §2 补 `electron@44.9.0` 与 `apps/desktop` 行；`ROADMAP.md` §2 / §4.4 / §5 记 Wave 6。
 - **门禁（脚手架提交前实跑）**：`pnpm check` 102 文件 1146 通过 + 1 跳过；`pnpm docs:check` 8 条全过。
 - **未做**：壳本体（工作树里做）；打包、e2e 出壳、托盘/通知都排 v0 之后（D-151）。
+
+### Round 32（2026-10-19，阶段 3 第一片：Electron 薄壳 v0）
+
+- **任务**：在单工作树 `desktop-shell-A`（分支 `feat/w6-a-desktop`）按 `docs/dev/wave6-brief.md` 做薄壳 v0，主会话独立复验后汇流。
+- **交付**：7 提交（HEAD `86c8533`），`apps/desktop` 落地 `src/main.ts`（点单例、菜单、窗口与外壳事件）、`preload.ts`（五个方法）、`session.ts`（内核回传端口、同源会话取 token）、`window-state.ts`、`open-path.ts`（拖拽与打开所在文件夹）、`smoke.ts`（无窗自检）；根命令 `pnpm desktop --project <dir> [--smoke]`；`apps/studio/vite.config.mjs` 的界面端口可注入是上一轮的脚手架。
+- **独立验证**：`pnpm check` 107 文件 1187 通过 + 1 跳过；`pnpm test:e2e`（Studio）10 passed 9.6s；壳冒烟 1.2s 通过（退出码 0、`.studio/session.json` 有 `token`/`port`）；`packages/skill-cli` 与 `packages/templates` 单跑 30 文件 125 通过。
+- **汇流**：`--no-ff` 并入 `main` = `8fefaee`（父 `f195ca4` / `86c8533`）。
+- **拍板补记**：D-145 的 mac 位留着不启用（v0 只做 Windows）；D-149 的「壳自选根目录」在 v0 = 必须显式 `--project` 或拖拽，不读上次；D-152 的桥面为五个方法（`openProject`/`currentProject`/`importPaths`/`revealInFolder`/`onProjectChanged`）。
+- **未做**：打包 / 签名 / 自动更新（D-151）、托盘与通知、壳的完整 e2e、Vite dev 模式的外网可达收紧、`--smoke` 与 dev 代理同时开的端口双占风险（记在 `docs/records/2026-10-19-w6-report.md` §6）。
 
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。
