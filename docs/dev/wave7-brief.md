@@ -10,6 +10,8 @@
 
 `pnpm --filter @psb/desktop package` 产出 `apps/desktop/release/` 里的 Windows 安装包与 `win-unpacked/`；双击安装后的应用能选项目、开窗、看到 Studio、跑通「导入 → 预览 → 发布」，且关窗后不残留子进程。
 
+**已拍板（2026-10-19，用户）**：产物范围先按本任务书——能下载到 NSIS 就交安装包，下载失败降级交 `--dir` 的 `win-unpacked` 并写清风险；安装包未签名、被 SmartScreen 拦是**可接受的交付状态**，签名留到以后（与 D-151 一致）。
+
 ## 1. 现状（先读，别猜）
 
 - `apps/desktop/src/services.ts` 现在**只走开发模式**：`REPO_ROOT` 从 `dist/services.js` 往上三级算；API 用 `process.execPath` + `ELECTRON_RUN_AS_NODE=1` 直接跑 `apps/studio/scripts/serve.mjs`；界面用 `cmd.exe /c pnpm --filter @psb/studio dev` 起 Vite（端口经 `PSB_STUDIO_UI_PORT` 注入）。打包后没有 `pnpm`、没有 Vite dev、也没有 `apps/studio/src` 的 TS 源码。
