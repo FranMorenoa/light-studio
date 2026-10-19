@@ -170,6 +170,8 @@ sources:
 
 **Wave 6 任务书（阶段 3 第一切片：Electron 薄壳 v0，2026-10-19 定，单树）**：完整任务书写在 [`wave6-brief.md`](dev/wave6-brief.md)，共七片——S1 壳骨架与窗口（含「Electron 能否直接加载 `.ts`」的探针，三条退路写在任务书里）、S2 子进程编排（API 由内核选端口 + 界面由 `PSB_STUDIO_UI_PORT` 注入端口，先 API 后界面）、S3 项目选择与会话交接（无参数弹目录选择、最近项目、`getSession` 交给界面）、S4 拖拽导入与「在文件夹里显示」、S5 冒烟与收口（单测 + `smoke.mjs` + 报告）。工作树 `E:\project\code\Photography\desktop-shell-A`，分支 `feat/w6-a-desktop`；**打包/签名/更新不在 v0**（D-151），用完由主会话按 Round 30 的口径汇流复验。阶段 3 后续（打包、e2e 出壳、托盘/通知）等 v0 合入后再排。
 
+**Wave 7 任务书（2026-10-19 定，单树）**：完整任务书写在 [`wave7-brief.md`](dev/wave7-brief.md)——把薄壳推进到可安装：生产模式同源静态服务（内核 `--ui-dir`）、esbuild 打内核单文件（`sharp` 走 `asarUnpack`）、`electron-builder` 产出 NSIS 与 `win-unpacked`、`app.isPackaged` 下的启动路径、打包冒烟与报告；签名 / 自动更新 / 托盘通知不在本波。工作树 `E:\project\code\Photography\desktop-package-A`，分支 `feat/w7-a-package`；执行完由主会话按 Round 32 口径复验。
+
 ## 5. 什么算「可以开始写代码」
 
 | 要动的部分 | 需要先有 | 现在具备吗 |
