@@ -40,6 +40,8 @@ sources:
 
 签名状态来自 `Get-AuthenticodeSignature` 实测；拿不到或返回其它状态时清单写 `unknown`，不推测。
 
+> 本版产物构建于 `0e0392e`；从该提交到汇流（`fef949e`）之间只有 `docs/` 提交，运行时产物无需按汇流提交重打。终产物已留存到主工作树 `apps/desktop/release/0.0.0-0e0392e/`（gitignored），§3 的人工项可直接用该目录里的安装包与 `win-unpacked` 复验。
+
 ## 2. 自动化证据（2026-10-20 实跑）
 
 ### 2.1 免安装产物冒烟

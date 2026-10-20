@@ -1177,7 +1177,7 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **未验证**：用户模板复制未加 e2e（任务书允许只做单测并在报告写明），浏览器/服务端/组件测试已覆盖；模块 follow/fixed 切换与 catalog 条目增删只在单测覆盖，e2e 只走「改 section 标题」；未在桌面壳/安装包内复跑本波。
 - **汇流**：`--no-ff` 并入 `main` = `e89e59a`（父 `bd11afb` / `15613df`）；主会话补修 `ea4730d` 后终验如上。工作树 `E:\project\code\Photography\studio-w9-depth` 与分支 `feat/w9-depth` 已删除，无句柄锁残留。
 
-### Round 36（2026-10-20，阶段 3 第四切片：Wave 10 发布工程化与人工验收收口，待汇流）
+### Round 36（2026-10-20，阶段 3 第四切片：Wave 10 发布工程化与人工验收收口）
 
 - **任务**：单工作树 `studio-w10-release`（分支 `feat/w10-release`，基线 `603367d`）按 `docs/dev/wave10-brief.md` 完成 S1～S4：版本化打包输出、产物清单与校验、发布验收单与本机实跑、收尾。不改冻结契约、不新增 D、不引依赖、不碰签名与自动更新、不新增 e2e 条目。
 - **交付**：4 提交——S1 `e2b8247`（`scripts/release-env.mjs` / `scripts/package-app.mjs`，输出 `release/<version>-<shortSha>`，`PSB_RELEASE_ID` 只接受单层目录名）+ `db0dee5`（可选 `PSB_ELECTRON_DIST` 目录模式）、S2 `0e0392e`（`scripts/release-manifest.mjs` + 3 条 CLI 集成测试；完整打包自动挂 `manifest.json`，缺产物退出 1，`package:dir` 不挂）、S3 `8f10c1e`（`docs/dev/release-acceptance.md` 与安装/卸载实跑），S4 收尾（`release.md` §9、本记录、路线图、日志与报告、索引）。
@@ -1187,7 +1187,7 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **S4**：`release.md` 增 §9（版本化输出、清单、验收指针、宿主锁已知问题），修正两处「安装包要等阶段 3」的过时描述；`ROADMAP.md` §2/§4.4/§5 记 Wave 10；`docs/records/2026-10-20-w10-log.md` / `w10-report.md` 落真实数字与残留清单；`docs/README.md` 重建索引。
 - **门禁（本树实跑）**：`pnpm check` 109 文件 1226 通过 + 1 跳过（测试段 13.96s）；`pnpm docs:check` 8 条全绿；`pnpm test:e2e` 10 passed（10.3s，端口 4319/4320，4317 未触碰）。本片未复跑 `pnpm test:desktop`（未改壳运行时）。
 - **偏差 / 未验证**：`pnpm install` 因 `ERR_PNPM_IGNORED_BUILDS` 改用 `--config.strictDepBuilds=false`，未改工作区策略；宿主文件锁导致的失败目录 `release/0.0.0-e2b8247*` 与 `release/copy-probe` 未清理（句柄仍在）；原生选择器自动选中、SmartScreen、托盘右键、真实系统 toast、portable 首跑、交互式卸载均需人工验收。详见 `docs/records/2026-10-20-w10-report.md` §5～§7。
-- **汇流**：未 push、未 merge、未删工作树；由主会话按既有口径复验后 `--no-ff` 并入 `main`。
+- **汇流（2026-10-20）**：分支 6 提交以 `--no-ff` 并入 `main` = `fef949e`（父 `603367d` / `4de70f8`）。主会话独立复跑：`pnpm check` 109 文件 1226 通过 + 1 跳过（14.16s）、`docs:check` 8 条、`test:e2e` 10 passed（9.7s，端口 4319/4320）；独立复算 NSIS 118,859,554 B / portable 118,603,692 B / exe 247,199,744 B 的 SHA-256，与 `manifest.json` 一致。产物锚点为 `0e0392e`，其后 `8f10c1e` / `e9b151f` / `4de70f8` 只改 `docs/`，运行时产物无需按 `fef949e` 重打。工作树与分支已删除；终产物 `0.0.0-0e0392e` 移到主工作树 `apps/desktop/release/` 供人工验收。孤儿目录仅剩宿主锁住的 `default_app.asar` 与父目录（`release/0.0.0-db0dee5`、`release/0.0.0-e2b8247*`、`release/copy-probe`、`node_modules/.pnpm/electron@44.9.0.../dist/resources/default_app.asar`，共约 620 KB），待重启宿主后删除。
 
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。
