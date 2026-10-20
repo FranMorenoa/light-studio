@@ -1150,7 +1150,7 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 
 ### Round 34（2026-10-20，阶段 3 第三片：桌面壳收口）
 
-- **任务**：单工作树 `desktop-finish-A`（分支 `feat/w8-a-finish`）按 `docs/dev/wave8-brief.md` 完成安装器实跑、壳的 Electron e2e、托盘与「构建完成」通知、签名/更新决策草案与收尾；本片结束时未 push、未 merge。
+- **任务**：单工作树 `desktop-finish-A`（分支 `feat/w8-a-finish`）按 `docs/dev/wave8-brief.md` 完成安装器实跑、壳的 Electron e2e、托盘与「构建完成」通知、签名/更新决策草案与收尾；工作树交付后由主会话复验并汇流。
 - **交付**：5 提交（S1 `ea619a1` / S2 `63303f3` / S3 `4468a1f` / S4 `5e13760` / S5 收尾）——新增 `tests/e2e/desktop-shell.spec.ts`、`playwright.desktop.config.ts`、`test:desktop`；壳加托盘、关窗到托盘、构建完成通知与单实例唤回；`scripts/make-icon.mjs` 产物进 `resources/icon.png`；`docs/adr/0030-desktop-signing-and-update-proposal.md` 草案；`docs/records/2026-10-20-w8-install-log.md` 与 `2026-10-20-w8-log.md`/`w8-report.md`。
 - **S1 安装器**：Wave 7 产物静默安装 3 次均 exit 0（9,820 / 9,515 ms）；最终 S3 后产物 `release/pkg-2` 重新静默安装 exit 0（11,447 ms），安装目录 213 文件 / 411,456,347 B；首启无 `--project` 出现「选择项目文件夹」，取消后退出；`--project` 启动标题「摄影建站工具 · Studio」、health 401/200、state 4/5/2/11、build 202、preview 200（508 ms）；静默卸载 exit 0（796 ms + 约 6.5 s 收尾），安装目录、开始菜单、桌面快捷方式、HKCU 卸载键全清，用户数据（70 文件 / 13,778,827 B）与项目（48 文件 / 162,225 B）保留。
 - **S2 e2e**：`pnpm test:desktop` 6 passed（23.9 s）——起窗与桥、`--project` 自动打开、CDP 真实拖拽经 `webUtils.getPathForFile` 扫描 11 张、reveal 根内放行/根外拒绝、单实例退出、托盘隐藏与第二实例唤回、构建完成通知。发布到默认 `test:e2e` 之外，CI 不跑 Electron。
@@ -1158,6 +1158,7 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **S4/S5 签名与更新**：`ADR-0030` 保持 `draft`（证书类型/预算、主体材料、私钥载体、发布渠道、版本策略均未拍板）；§2 只落 D-158～D-161，不引 `electron-updater`，产物仍 `NotSigned`。
 - **最终产物**：`release/pkg-2/摄影建站工具-0.0.0-x64.exe` 118,853,101 B（SHA-256 `ddfa54a9…b363df`）、portable 118,597,243 B（`8a6cfe5f…31486c`）、`win-unpacked/摄影建站工具.exe` 247,199,744 B（`534c28b8…51cb7`）、`resources/app.asar` 41,433 B、`resources/icon.png` 34,218 B；三个二进制 `Get-AuthenticodeSignature` 均为 `NotSigned`。
 - **门禁**：`pnpm check` 107 文件 / 1173 通过 + 1 跳过；`pnpm docs:check` 8 条全绿；`pnpm --filter @psb/desktop smoke` PASS（窗口标题「摄影建站工具 · Studio」）；`PSB_SMOKE_DIR=<repo>/apps/desktop/release/pkg-2/win-unpacked pnpm --filter @psb/desktop smoke:packaged` PASS（会话就绪、无令牌 401、带令牌 200、界面 200）。
+- **汇流**：`--no-ff` 并入 `main` = `e50e552`（父 `8ff7b70` / `bb7f45b`）；主会话独立复跑——`pnpm check` 107 文件 / 1173 通过 + 1 跳过、`pnpm docs:check` 8 条全绿、`pnpm test:desktop` 6 passed（23.7 s）、`pnpm test:e2e` 10 passed（10.3 s）、dev smoke 与 pkg-2 `smoke:packaged` PASS；S1 在最终产物上独立重跑静默安装（9,537 ms、213 文件 / 411,456,347 B）与卸载（6,108 ms 后安装目录、快捷方式、注册表全清），三个产物 SHA-256 与 `NotSigned` 复核一致。
 - **偏差 / 风险**：本机宿主锁住 `release/win-unpacked/resources/app.asar`，裸 `pnpm package` 报 EBUSY，最终产物用 `pnpm --filter @psb/desktop exec electron-builder --config.directories.output=release/pkg-2` 构建；`smoke:packaged` 新增 `PSB_SMOKE_DIR` 覆盖实际产物目录。真实系统 toast 的显示/点击与托盘右键菜单未自动化（不做全局输入）；原生选择器自动选中夹具仍未做成；SmartScreen 真实双击与 portable 首次运行未实测；装配版只验证了「安装 → 起窗 → API/预览 → 退出」，未在安装包里跑完整界面动作。
 
 ## 14. 建仓前准备清单（G-01～G-12）

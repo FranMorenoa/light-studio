@@ -12,7 +12,7 @@
 2. **不提供云端账号、云存储、代部署**，没有内置 AI 任务中心。
 3. 目标用户是**有照片的学生摄影师**，不是企业后台用户。
 
-当前阶段：**阶段 3（桌面壳）进行中**——薄壳 v0 已合入 `main`（Round 32，`ADR-0028` D-144～D-152）：`pnpm desktop --project <dir>` 自己拉 API 与界面、开窗、拖文件导入、在资源管理器显示；打包与生产模式也已合入（Round 33，`ADR-0029` D-153～D-157），`pnpm package` 产出未签名的 `win-unpacked` 与 NSIS/portable 安装包，打包后只起内核、不再依赖 pnpm/Vite；安装器实跑、签名、自动更新、壳的完整 e2e 与托盘通知排在其后（D-151）。阶段 2（Studio 界面）全部完成：第一波（`ui-kit` + 本机服务 + 界面壳，`ADR-0021`）、Wave 2（素材导入 + 作品编辑，`ADR-0022`）、Wave 3（e2e / 预览收口 / 坏文件容错 / i18n，`ADR-0023`、`ADR-0024`）、Wave 4（素材库 / 组照 / 合集 / 页面编辑，`ADR-0026`）、Wave 5（发布链路 / 模板换版 / 模块编排，`ADR-0027`）。阶段 1（内核最小闭环）全部完成：阶段 0 基座、第一批八个内核包，与第二批 P1「收口」（Round 17）、P2「`templates`」（Round 19）、P3「渲染链」（Round 21）、P4「`skill-cli`」（Round 22，`ADR-0019`）、收尾轮（Round 23，`ADR-0020`）全部合入 `main`；`assetFiles` 接线已在 Wave 3 随导入链路落地（D-094）。进度只看 `docs/ROADMAP.md` §2。
+当前阶段：**阶段 3（桌面壳）进行中**——薄壳 v0 已合入 `main`（Round 32，`ADR-0028` D-144～D-152）：`pnpm desktop --project <dir>` 自己拉 API 与界面、开窗、拖文件导入、在资源管理器显示；打包与生产模式也已合入（Round 33，`ADR-0029` D-153～D-157），`pnpm package` 产出未签名的 `win-unpacked` 与 NSIS/portable 安装包，打包后只起内核、不再依赖 pnpm/Vite；Wave 8 又补齐安装器实跑、壳 e2e、托盘与构建完成通知（Round 34，`e50e552`，D-158～D-161），只剩签名与自动更新（`ADR-0030` draft）和真实 SmartScreen / 托盘通知 UI 的人工验收。阶段 2（Studio 界面）全部完成：第一波（`ui-kit` + 本机服务 + 界面壳，`ADR-0021`）、Wave 2（素材导入 + 作品编辑，`ADR-0022`）、Wave 3（e2e / 预览收口 / 坏文件容错 / i18n，`ADR-0023`、`ADR-0024`）、Wave 4（素材库 / 组照 / 合集 / 页面编辑，`ADR-0026`）、Wave 5（发布链路 / 模板换版 / 模块编排，`ADR-0027`）。阶段 1（内核最小闭环）全部完成：阶段 0 基座、第一批八个内核包，与第二批 P1「收口」（Round 17）、P2「`templates`」（Round 19）、P3「渲染链」（Round 21）、P4「`skill-cli`」（Round 22，`ADR-0019`）、收尾轮（Round 23，`ADR-0020`）全部合入 `main`；`assetFiles` 接线已在 Wave 3 随导入链路落地（D-094）。进度只看 `docs/ROADMAP.md` §2。
 
 ## 2. 首次读取顺序（三步，不要通读全仓）
 
@@ -47,7 +47,7 @@
 | 改包边界、导出清单 | `docs/architecture/packages.md` |
 | 写测试、选测试层级 | `docs/dev/testing.md` |
 | 加依赖、升版本、环境跑不起来 | `docs/dev/toolchain.md`（版本单点；改它要开 ADR） |
-| 为什么这么设计 / 有哪些决策 | `docs/ARCHITECTURE.md` §2 决策表（D-001～D-157） |
+| 为什么这么设计 / 有哪些决策 | `docs/ARCHITECTURE.md` §2 决策表（D-001～D-161） |
 | 看性能预算 / 跑测量脚本 | `docs/specs/performance.md`（G-12；`pnpm perf:measure`，首条基线在 `docs/records/2026-10-18-perf-baseline.md`） |
 | 拆并行工作树、写一轮结束的手记 | `docs/dev/parallel-worktrees.md`（本文件 §8 是硬规则） |
 
@@ -65,13 +65,14 @@
 
 ## 6. 命令
 
-阶段 0 已建仓，统一入口只有下面这些（`test:e2e` 不在 `pnpm check` 里，另跑）：
+阶段 0 已建仓，统一入口只有下面这些（`test:e2e` / `test:desktop` 不在 `pnpm check` 里，另跑）：
 
 ```bash
 pnpm check         # 唯一必跑：类型 + lint（含包边界）+ 格式 + 单测（不含 e2e / perf）
 pnpm docs:check    # 文档门禁，CI 按 paths 触发（见 ARCHITECTURE §8.4）
 pnpm test          # 只跑单测
 pnpm test:e2e      # 可选，Playwright；首次要 pnpm exec playwright install chromium
+pnpm test:desktop  # 可选，Electron 壳 e2e（Windows；不进 CI / pnpm check）
 pnpm studio        # 起 Studio 本机服务（--project <dir> 指定项目，--port 固定端口）
 pnpm desktop       # 起 Electron 薄壳（自带内核与界面，见 ADR-0028；smoke 模式不开窗）
 pnpm package       # electron-builder 打包（未签名；产物在 apps/desktop/release，见 ADR-0029）
