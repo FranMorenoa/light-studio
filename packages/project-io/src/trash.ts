@@ -119,6 +119,11 @@ export type TrashOutcome =
       readonly path: string;
       /** IO 异常的一行摘要（只进调试日志，不进用户文案）。 */
       readonly detail?: string;
+      /**
+       * 被引用 / 有子合集时的牵连清单（ADR-0037 §2.4.2：删除被拦时的顶层
+       * `diagnostics[]` 就是牵连清单，命令层据此发既有诊断 code）。其余失败不带。
+       */
+      readonly references?: TrashReferences;
     };
 
 /** 删除入参。`deletedAt` 由调用方注入（内核不看时钟，ADR-0008 同款口径）。 */
@@ -155,6 +160,18 @@ function toPosix(path: string): string {
 
 function sortedUnique(values: readonly string[]): string[] {
   return [...new Set(values)].sort((left, right) => (left < right ? -1 : left > right ? 1 : 0));
+}
+
+/** 牵连清单的空底座：只填给定子集，其余为空数组（删除被拦时回给命令层）。 */
+function emptyReferencesExcept(fill: Partial<TrashReferences>): TrashReferences {
+  return {
+    collectionIds: fill.collectionIds ?? [],
+    pageIds: fill.pageIds ?? [],
+    workIds: fill.workIds ?? [],
+    childCollectionIds: fill.childCollectionIds ?? [],
+    childPageIds: fill.childPageIds ?? [],
+    navigationSlots: fill.navigationSlots ?? [],
+  };
 }
 
 /** frontmatter 里的 `title` 字段：缺失或不是字符串一律按空串（删除继续，不因标题丢而失败）。 */
@@ -344,7 +361,12 @@ export async function moveWorkToTrash(root: string, input: TrashInput): Promise<
     pages.filter((page) => page.fixedWorkIds.includes(input.id)).map((page) => page.id),
   );
   if (referencingPageIds.length > 0) {
-    return { ok: false, reason: 'referenced-by-page', path: sourceRelative };
+    return {
+      ok: false,
+      reason: 'referenced-by-page',
+      path: sourceRelative,
+      references: emptyReferencesExcept({ pageIds: referencingPageIds }),
+    };
   }
 
   const collectionsResult = await readCollections(root);
@@ -454,7 +476,12 @@ export async function moveCollectionToTrash(
       .map((entry) => entry.id),
   );
   if (childCollectionIds.length > 0) {
-    return { ok: false, reason: 'has-children', path: collectionsRelative };
+    return {
+      ok: false,
+      reason: 'has-children',
+      path: collectionsRelative,
+      references: emptyReferencesExcept({ childCollectionIds }),
+    };
   }
 
   const pages = await scanPages(root);
@@ -462,7 +489,12 @@ export async function moveCollectionToTrash(
     pages.filter((page) => page.followCollectionIds.includes(input.id)).map((page) => page.id),
   );
   if (referencingPageIds.length > 0) {
-    return { ok: false, reason: 'referenced-by-page', path: collectionsRelative };
+    return {
+      ok: false,
+      reason: 'referenced-by-page',
+      path: collectionsRelative,
+      references: emptyReferencesExcept({ pageIds: referencingPageIds }),
+    };
   }
 
   // —— 动盘：先补 .gitignore，再落快照（原条目原样），最后改正本 ——

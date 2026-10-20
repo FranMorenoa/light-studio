@@ -181,10 +181,19 @@ describe('moveWorkToTrash（ADR-0037 §2.3 ④ / ADR-0038）', () => {
     );
 
     const outcome = await moveWorkToTrash(root, { id: ULID, deletedAt: DELETED_AT });
+    // ADR-0037 §2.4.2：删除被拦时的 diagnostics[] 就是牵连清单，失败分支带回引用页。
     expect(outcome).toEqual({
       ok: false,
       reason: 'referenced-by-page',
       path: `content/works/${ULID}.md`,
+      references: {
+        collectionIds: [],
+        pageIds: [ULID_ALT],
+        workIds: [],
+        childCollectionIds: [],
+        childPageIds: [],
+        navigationSlots: [],
+      },
     });
     expect(existsSync(join(root, 'content', 'works', `${ULID}.md`)), '文件应留在原位').toBe(true);
     expect(existsSync(join(root, '.trash', 'manifest.json')), '不应写 manifest').toBe(false);
@@ -308,10 +317,19 @@ describe('moveCollectionToTrash（ADR-0037 §2.3 ⑥）', () => {
       id: COLLECTION_ID,
       deletedAt: DELETED_AT,
     });
+    // ADR-0037 §2.4.2：`collection.has_children` 的 params.ids 即牵连清单，失败分支带回子合集。
     expect(withChildren).toEqual({
       ok: false,
       reason: 'has-children',
       path: 'content/collections.json',
+      references: {
+        collectionIds: [],
+        pageIds: [],
+        workIds: [],
+        childCollectionIds: [CHILD_COLLECTION_ID],
+        childPageIds: [],
+        navigationSlots: [],
+      },
     });
 
     await seedPage(
@@ -330,10 +348,19 @@ describe('moveCollectionToTrash（ADR-0037 §2.3 ⑥）', () => {
       id: CHILD_COLLECTION_ID,
       deletedAt: DELETED_AT,
     });
+    // ADR-0037 §2.4.2：follow 引用的页面清单随失败带回（delete_blocked_by_page 的 ids）。
     expect(referenced).toEqual({
       ok: false,
       reason: 'referenced-by-page',
       path: 'content/collections.json',
+      references: {
+        collectionIds: [],
+        pageIds: [ULID_ALT],
+        workIds: [],
+        childCollectionIds: [],
+        childPageIds: [],
+        navigationSlots: [],
+      },
     });
     // 两次拒绝都没有动 collections.json。
     const collections = JSON.parse(await readFile(collectionsFilePath(root), 'utf8')) as unknown[];

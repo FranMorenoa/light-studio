@@ -102,3 +102,10 @@ export { runCheck } from './commands/check.js';
 export { runBuild } from './commands/build.js';
 export { runPublish } from './commands/publish.js';
 export { runSession } from './commands/session.js';
+export { runContent } from './commands/content.js';
+export { runLinkSet } from './commands/link.js';
+export { runExport } from './commands/export.js';
+
+/** 零依赖 zip 打包（`psb export` 用；导出为测试与后续消费方）。 */
+export { createZip, dosDateTimeOf } from './zip.js';
+export type { ZipArchive, ZipEntryInput } from './zip.js';
