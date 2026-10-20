@@ -1,5 +1,5 @@
 /**
- * 构建完成 toast XML 的单测（D-165）：协议激活属性必须存在，文本要转义。
+ * 构建完成 toast XML 的单测（D-166）：协议激活属性必须存在，文本要转义。
  */
 import { describe, expect, it } from 'vitest';
 

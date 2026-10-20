@@ -186,6 +186,8 @@ sources:
 
 **Wave 10 状态（2026-10-20）**：已在工作树 `studio-w10-release`（分支 `feat/w10-release`，基线 `603367d`）完成，并以 `--no-ff` 并入 `main`（`fef949e`，Round 36）。S1 `e2b8247` + `db0dee5`（版本化目录与 `PSB_ELECTRON_DIST` 兜底）、S2 `0e0392e`（`release-manifest.mjs` + 3 条 CLI 集成测试 + `pnpm package` 自动挂清单）、S3 `8f10c1e`（`docs/dev/release-acceptance.md` 与本机安装/卸载实跑）、S4 收尾。真实数字：构建 63,369 ms（`PSB_ELECTRON_DIST` 绕过宿主锁），NSIS 118,859,554 B / portable 118,603,692 B / exe 247,199,744 B，均 `NotSigned`；静默安装 11,758 ms、213 文件 / 411,493,542 B；安装目录冒烟 1,642 ms PASS；静默卸载 906 ms + 6,038 ms 收尾，目录 / 快捷方式 / 注册表全清，用户数据与项目目录保留。主会话独立复跑 `pnpm check` 109 文件 1226 通过 + 1 跳过、`docs:check` 8 条、`test:e2e` 10 passed（9.7s），并复算三件产物哈希与 `manifest.json` 一致；产物锚点 `0e0392e`，其后至汇流仅 `docs/` 提交。判断与偏差见 `docs/records/2026-10-20-w10-report.md`；不新增 D 编号。工作树与分支已删除；终产物 `0.0.0-0e0392e` 移到主工作树 `apps/desktop/release/` 供人工验收，孤儿目录只剩宿主锁住的 `default_app.asar` 与父目录（约 620 KB，含 `0.0.0-db0dee5` / `0.0.0-e2b8247*` / `copy-probe` 与 electron 包的 `default_app.asar`），待重启清理。
 
+**产品观感缺口盘点（2026-10-20，待站长拍板切片顺序）**：站长人工使用后指出「界面与设计稿差距非常大」「模板是占位」，并质疑 Electron 壳的投入排序。三路调研（PRD/MODULES ↔ 仓内实况 ↔ 竞品克隆）已完成，结论落 [`docs/records/2026-10-20-gap-review.md`](records/2026-10-20-gap-review.md)：**①** Studio 界面从未做过视觉还原（C-11 只落 token 层，原型 v06 的观感未被切成任何一片）；**②** 站点模板只有机制没有内容（两套内置预设是验证夹具，PRD 要求的是 Directory/Narrative/Gallery/Detail 四类页面身份的排版成品）；**③** skill-cli 约五千行但零内容编辑命令（AI 协作建站的核心缺口）；**④** 部署出口缺国内可达路径（竞品标配 zip / 纯静态 + 国内托管）。建议顺序：① 视觉还原 → ② 模板内容（可与 ③ skill-cli 命令面双树并行）→ ④ 部署出口 + 卸载「删除用户数据」（已拍板）→ 自动更新（阿里云 OSS，不急）。此后进度汇报区分「工程口径完成」与「产品口径完成」。
+
 ## 5. 什么算「可以开始写代码」
 
 | 要动的部分 | 需要先有 | 现在具备吗 |

@@ -91,7 +91,7 @@ if (process.platform === 'win32') {
 }
 
 /**
- * D-165：toast 点击唤回走协议激活（通知中心里 Electron `click` 不触发，
+ * D-166：toast 点击唤回走协议激活（通知中心里 Electron `click` 不触发，
  * electron#49002），协议由壳运行时注册。测试/冒烟隔离模式下跳过——注册写
  * HKCU，是机器级共享状态，不随自动化测试产生。
  */
@@ -510,7 +510,7 @@ function notifyBuildDone(): boolean {
     const notification = new Notification({
       title,
       body,
-      // D-165：Windows 用协议激活的 toast XML——通知中心里 Electron 的 click
+      // D-166：Windows 用协议激活的 toast XML——通知中心里 Electron 的 click
       // 不触发（electron#49002），点击经 psb-studio:// 第二次启动转发回壳；
       // 弹出期点击与 macOS 仍走下面的 click 回调，两条路径都收敛到 showMainWindow。
       ...(process.platform === 'win32' ? { toastXml: buildToastXml(title, body) } : {}),
