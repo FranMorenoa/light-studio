@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "skillCount": 16,
+  "skills": {
+    "psb-audit": "50c0040a8f359fcc",
+    "psb-compose": "ffaffe9f93080f63",
+    "psb-copy": "8670b16568c736b3",
+    "psb-curate": "10e94cbdc9441d95",
+    "psb-detail": "953dc908a49cf657",
+    "psb-fix": "3d10ffed8a9de1d6",
+    "psb-frame": "9c3fde4f933a3fb8",
+    "psb-home": "98cb02963260b93f",
+    "psb-mobile": "19b13a62bbd53211",
+    "psb-new": "30b54398e9a744aa",
+    "psb-organize": "b3f51581550005a1",
+    "psb-plan": "70fe34caeed50310",
+    "psb-protect": "c2f847c552212cc4",
+    "psb-publish": "8c35931ea2963020",
+    "psb-site": "bb88cb8df5ee4118",
+    "psb-skin": "52883904483cdd76"
+  }
+}

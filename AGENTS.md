@@ -47,7 +47,7 @@
 | 改包边界、导出清单 | `docs/architecture/packages.md` |
 | 写测试、选测试层级 | `docs/dev/testing.md` |
 | 加依赖、升版本、环境跑不起来 | `docs/dev/toolchain.md`（版本单点；改它要开 ADR） |
-| 为什么这么设计 / 有哪些决策 | `docs/ARCHITECTURE.md` §2 决策表（D-001～D-161） |
+| 为什么这么设计 / 有哪些决策 | `docs/ARCHITECTURE.md` §2 决策表（D-001～D-165） |
 | 看性能预算 / 跑测量脚本 | `docs/specs/performance.md`（G-12；`pnpm perf:measure`，首条基线在 `docs/records/2026-10-18-perf-baseline.md`） |
 | 拆并行工作树、写一轮结束的手记 | `docs/dev/parallel-worktrees.md`（本文件 §8 是硬规则） |
 
@@ -98,3 +98,12 @@ pnpm perf:measure     # G-12 四个预算的测量脚本（不进门禁，见 pe
 **一轮工作结束前，把边界阻断与待拍板项写进本分支的文档并提交**——落在 `docs/records/YYYY-MM-DD-<字母>-工作树手记.md`，每条写清「卡在哪（文件与行）、试过什么、需要谁拍板、建议方案」。不写就等于主会话要在汇流时重新推一遍，六个树省下的时间会被汇流吃掉。
 
 完整流程（什么时候值得拆、目录与分支命名、五条硬边界、汇流检查单）见 `docs/dev/parallel-worktrees.md`。
+
+## 9. 用户侧 Skill 资产（`.agents/skills/`）
+
+`.agents/skills/` 是**产品产出物**，不是本仓库的编码规约：16 份说明书服务的是「用户在 `psb init` 出来的站点项目里用编码智能体干活」，由 `skill-cli` 在 init 时写进用户项目；仓库里这一份是唯一真源（`packages/skill-cli` 从它打包，不另存一份）。
+
+- 入口 `psb-site`（守则层：红线、路由表、四条横切规则），其余 15 份是任务卡，按路由表加载。
+- 版本：`.agents/_shared/version.json` 记录每份 sha256 前 16 位；改任何一份都要重算，否则升级比对会误判。
+- 改这里等于改产品行为：同步 `docs/adr/0032-skill-command-surface.md` 与另外三份（0033～0035）、跑 `pnpm docs:check`。
+- 在本仓库做开发时不要按这些卡行事——它们描述的是用户的站点项目。

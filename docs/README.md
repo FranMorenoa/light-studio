@@ -65,6 +65,10 @@ status: living
 - [ADR-0029：桌面打包与生产模式（Windows 安装包）](adr/0029-desktop-packaging.md)
 - [ADR-0030：Windows 签名与自动更新的决策草案](adr/0030-desktop-signing-and-update-proposal.md)
 - [ADR-0031：阶段 2 深度三项——排除产物、用户模板与模块字段编辑](adr/0031-stage2-depth-closure.md)
+- [ADR-0032：Skill 命令面 5 条扩到 15 条——结构写走命令，文字仍走文件](adr/0032-skill-command-surface.md)
+- [ADR-0033：init 默认把 16 份说明书写进项目（`--no-skill` 可关）](adr/0033-skill-bundle-in-project.md)
+- [ADR-0034：收工兜底提交——`session end` 在释放锁前补一笔](adr/0034-session-end-fallback-commit.md)
+- [ADR-0035：模板是可改的项目文件，升级只覆盖没被改过的](adr/0035-template-editable-upgrade.md)
 
 ## 开发与发布（dev/）
 
