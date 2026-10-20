@@ -401,6 +401,10 @@ function MainArea(props: {
               key={props.route.pageId}
               pageId={props.route.pageId}
               sourceLocale={data.project.site.sourceLocale}
+              pages={data.pages ?? []}
+              collections={data.collections ?? []}
+              works={data.works ?? []}
+              assets={data.assets ?? []}
               onSaved={props.onWorkSaved}
             />
           )}

@@ -42,6 +42,11 @@ export interface ApiFailure {
    */
   readonly paths?: readonly string[];
   readonly children?: readonly string[];
+  /**
+   * `errorKind: 'schema'` 时的定位列表（服务端 `schemaFailure` 的载荷）：
+   * `path` 是相对实体根的键路径（如 `modules.0.title`），界面逐条显示。
+   */
+  readonly issues?: readonly Readonly<{ path: string; expected?: string; received?: string }>[];
 }
 
 export type ApiResult<T> = ApiSuccess<T> | ApiFailure;
