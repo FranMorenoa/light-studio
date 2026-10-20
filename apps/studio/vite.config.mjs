@@ -72,6 +72,14 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     emptyOutDir: true,
+    rollupOptions: {
+      // `@psb/ui-kit` 的 package.json 写的是 `sideEffects: ["*.css"]`，匹配不到
+      // 嵌套的 `src/ui-kit.css`；dev 由 Vite 逐模块注入不受影响，生产构建里
+      // Rollup 会把这条 CSS 导入当无副作用丢掉（界面裸文本、无任何样式）。
+      // 关闭 treeshake 才能保留 CSS 导入（Vite 8/Rolldown 不认函数式
+      // moduleSideEffects；试过 true 也仍被丢）。包体 +10.5 KB，本机界面可接受。
+      treeshake: false,
+    },
   },
   server: {
     // D-003：localhost Web UI，默认 4317。桌面壳（ADR-0028 D-145）先选空闲端口，
