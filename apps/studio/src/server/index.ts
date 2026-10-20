@@ -26,8 +26,18 @@ import { ProjectWatcher } from './watch.js';
 
 const require = createRequire(import.meta.url);
 
-/** Studio 服务自身版本（`/api/health` 的 `version`；`appVersion` 才是 `psb` 的）。 */
-const STUDIO_VERSION: string = (require('../../package.json') as { version: string }).version;
+/**
+ * Studio 服务自身版本（`/api/health` 的 `version`；`appVersion` 才是 `psb` 的）。
+ * 打包后内核在 `resources/kernel/`，`../../package.json` 指向安装根（不存在）；
+ * 读不到时退回服务版本，不因版本展示而拒绝启动。
+ */
+const STUDIO_VERSION: string = (() => {
+  try {
+    return (require('../../package.json') as { version: string }).version;
+  } catch {
+    return SERVICE_APP_VERSION;
+  }
+})();
 
 export type { StudioServer, StudioServerOptions } from './types.js';
 

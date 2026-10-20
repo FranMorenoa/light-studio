@@ -20,8 +20,16 @@ import { isProjectRoot } from '@psb/project-io';
 import { createStudioServer } from './index.js';
 
 const SERVER_DIR = fileURLToPath(new URL('.', import.meta.url));
-/** `apps/studio/src/server` → `apps/site-runtime/templates`（builtin 模板根）。 */
-const BUILTIN_TEMPLATES = resolve(SERVER_DIR, '..', '..', '..', 'site-runtime', 'templates');
+/**
+ * `apps/studio/src/server` → `apps/site-runtime/templates`（builtin 模板根）。
+ *
+ * 打包后源码目录不存在（内核是 esbuild 单文件），模板作为数据随安装包放在
+ * `resources/templates`；Electron 壳用 `PSB_BUILTIN_TEMPLATES` 显式指向它，
+ * 开发路径仍按相对仓库根的默认值解析。
+ */
+const BUILTIN_TEMPLATES =
+  process.env.PSB_BUILTIN_TEMPLATES ??
+  resolve(SERVER_DIR, '..', '..', '..', 'site-runtime', 'templates');
 
 export interface StartStudioOptions {
   /** 被打开的项目根（绝对路径）。 */
