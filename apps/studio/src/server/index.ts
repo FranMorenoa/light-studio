@@ -26,13 +26,24 @@ import { ProjectWatcher } from './watch.js';
 
 const require = createRequire(import.meta.url);
 
-/** Studio 服务自身版本（`/api/health` 的 `version`；`appVersion` 才是 `psb` 的）。 */
-const STUDIO_VERSION: string = (require('../../package.json') as { version: string }).version;
+/**
+ * Studio 服务自身版本（`/api/health` 的 `version`；`appVersion` 才是 `psb` 的）。
+ * 打包后内核在 `resources/kernel/`，`../../package.json` 指向安装根（不存在）；
+ * 读不到时退回服务版本，不因版本展示而拒绝启动。
+ */
+const STUDIO_VERSION: string = (() => {
+  try {
+    return (require('../../package.json') as { version: string }).version;
+  } catch {
+    return SERVICE_APP_VERSION;
+  }
+})();
 
 export type { StudioServer, StudioServerOptions } from './types.js';
 
 export async function createStudioServer(options: StudioServerOptions): Promise<StudioServer> {
   const root = resolve(options.root);
+  const uiDir = options.uiDir === undefined ? undefined : resolve(options.uiDir);
   const now = options.now ?? (() => new Date());
   const startedAt = now().toISOString();
   const token = generateToken();
@@ -64,6 +75,7 @@ export async function createStudioServer(options: StudioServerOptions): Promise<
       hub,
       startedAt,
       version: STUDIO_VERSION,
+      ...(uiDir === undefined ? {} : { uiDir }),
     };
     handleRequest(req, res, deps).catch((error: unknown) => {
       // 走到这里是程序 bug：按信封的 `internal` 回（头还没发时），并把栈留在 stderr。

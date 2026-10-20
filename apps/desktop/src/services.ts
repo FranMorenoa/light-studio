@@ -1,23 +1,49 @@
 /**
- * 子进程编排（ADR-0028 / D-145）：壳不复制服务端启动逻辑，spawn 既有入口——
- * 先 API（`apps/studio/scripts/serve.mjs`，端口由内核选）再界面（Vite dev，
- * 端口由壳选好经 `PSB_STUDIO_UI_PORT` 传入；Vite 配置加载时读 `session.json`
- * 配反代，顺序反了会拿到旧端口）。
+ * 子进程编排（ADR-0028 / D-145）：壳不复制服务端启动逻辑，spawn 既有入口。
+ *
+ * 两条路径（Wave 7 / ADR-0029）：
+ * - 开发（`app.isPackaged === false`）：先 API（`apps/studio/scripts/serve.mjs`，
+ *   端口由内核选）再界面（Vite dev，端口由壳选好经 `PSB_STUDIO_UI_PORT` 传入；
+ *   Vite 配置加载时读 `session.json` 配反代，顺序反了会拿到旧端口）。
+ * - 安装包（`true`）：只起 `resources/kernel/server.mjs`（esbuild 单文件，S2），
+ *   内核同源提供 `resources/ui`；不起 pnpm，也不起第二个子进程。
  *
  * 就绪判定：API 侧轮询 `<项目>/.studio/session.json` 且 `pid === 子进程 pid`
- * 才认（防陈旧文件）；界面侧轮询 `http://127.0.0.1:<uiPort>/` 返回 200。
+ * 才认（防陈旧文件）；开发界面的就绪另轮询 `http://127.0.0.1:<uiPort>/`。
  * 退出：Windows `taskkill /pid <pid> /T /F` 杀整棵树；只杀自己 spawn 的 pid，
  * 不按名字杀（用户可能有别的 electron/node 进程）。
  */
 import { spawn, type ChildProcess } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import { createServer as createNetServer, type AddressInfo } from 'node:net';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-/** dist/services.js → apps/desktop → 仓库根（spawn 的 cwd 与既有入口都在这）。 */
+/**
+ * 开发布局：`dist/services.js`（apps/desktop/dist）→ 上三层 = 仓库根。
+ *
+ * 安装包里本文件在 `resources/app.asar/dist/services.js`，这个常量会指进 asar
+ * 内部，**生产路径一律不用它**；内核、界面、模板都从 `process.resourcesPath`
+ * 拼（见 `packagedLayout`）。保留模块级计算是为了开发路径零改动。
+ */
 const REPO_ROOT = fileURLToPath(new URL('../../..', import.meta.url));
 const SERVE_SCRIPT = join(REPO_ROOT, 'apps', 'studio', 'scripts', 'serve.mjs');
+
+/** 安装包内的固定布局（electron-builder.yml 的 extraResources 与它对账）。 */
+export interface PackagedLayout {
+  readonly kernelEntry: string;
+  readonly uiDir: string;
+  readonly templatesDir: string;
+}
+
+export function packagedLayout(resourcesPath: string): PackagedLayout {
+  return {
+    kernelEntry: join(resourcesPath, 'kernel', 'server.mjs'),
+    uiDir: join(resourcesPath, 'ui'),
+    templatesDir: join(resourcesPath, 'templates'),
+  };
+}
 
 /** API 就绪后从 `.studio/session.json` 读出的会话（形状见 studio-http.md §1）。 */
 export interface ApiSession {
@@ -139,6 +165,48 @@ export async function startApi(
     stdio: ['ignore', 'pipe', 'pipe'],
     windowsHide: true,
   });
+  return awaitWithSession(child, projectRoot, timeoutMs);
+}
+
+/**
+ * 安装包路径（Wave 7 S4）：`process.execPath` 就是 `摄影建站工具.exe`，带
+ * `ELECTRON_RUN_AS_NODE=1` 仍按 Node 跑 `resources/kernel/server.mjs`；`--ui-dir`
+ * 让内核同源提供构建后的界面（S1），`PSB_BUILTIN_TEMPLATES` 指向随包模板。
+ * 不再 spawn pnpm / Vite。
+ */
+export async function startPackagedApi(
+  projectRoot: string,
+  resourcesPath: string,
+  timeoutMs: number,
+): Promise<{ child: ChildProcess; session: ApiSession }> {
+  const layout = packagedLayout(resourcesPath);
+  if (!existsSync(layout.kernelEntry)) {
+    throw new Error(`安装包缺少内核：${layout.kernelEntry}`);
+  }
+  const child = spawn(
+    process.execPath,
+    [layout.kernelEntry, '--project', projectRoot, '--ui-dir', layout.uiDir],
+    {
+      cwd: projectRoot,
+      env: {
+        ...process.env,
+        ELECTRON_RUN_AS_NODE: '1',
+        INIT_CWD: projectRoot,
+        PSB_BUILTIN_TEMPLATES: layout.templatesDir,
+      },
+      stdio: ['ignore', 'pipe', 'pipe'],
+      windowsHide: true,
+    },
+  );
+  return awaitWithSession(child, projectRoot, timeoutMs);
+}
+
+/** 等子进程写出的 `session.json` 并认 pid；失败路径按 pid 杀树，不留孤儿。 */
+async function awaitWithSession(
+  child: ChildProcess,
+  projectRoot: string,
+  timeoutMs: number,
+): Promise<{ child: ChildProcess; session: ApiSession }> {
   const stderrTail = createTail(child);
   const pid = child.pid;
   if (pid === undefined) {
@@ -148,7 +216,7 @@ export async function startApi(
   const deadline = Date.now() + timeoutMs;
   try {
     for (;;) {
-      // 子进程先退了就不必等超时（多半是 --project 无效，serve.mjs 退出码 2）。
+      // 子进程先退了就不必等超时（多半是 --project 无效，入口退出码 2）。
       if (child.exitCode !== null || child.signalCode !== null) {
         throw new Error(`API 子进程提前退出（退出码 ${String(child.exitCode)}）\n${stderrTail()}`);
       }

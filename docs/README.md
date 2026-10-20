@@ -62,6 +62,7 @@ status: living
 - [ADR-0026：Wave 4 单树——素材库、组照、合集树与页面编辑的判断记录](adr/0026-wave4-studio.md)
 - [ADR-0027：Wave 5 单树——发布链路、模板换版、页面模块编排与 e2e 扩容的判断记录](adr/0027-wave5-publish.md)
 - [ADR-0028：阶段 3 起步——Electron 薄壳 v0 的判断记录](adr/0028-desktop-shell-v0.md)
+- [ADR-0029：桌面打包与生产模式（Windows 安装包）](adr/0029-desktop-packaging.md)
 
 ## 开发与发布（dev/）
 
@@ -110,4 +111,6 @@ status: living
 - [Wave 5 单树交付报告（E 树：studio-w5-publish → 主会话）](records/2026-10-19-w5-report.md)
 - [Wave 6 工作树日志（A 树：w6-a-desktop）](records/2026-10-19-w6-log.md)
 - [Wave 6 单树交付报告（A 树：w6-a-desktop → 主会话）](records/2026-10-19-w6-report.md)
+- [Wave 7 工作树日志（A 树：w7-a-package）](records/2026-10-19-w7-log.md)
+- [Wave 7 收尾报告：Windows 安装包与生产模式](records/2026-10-19-w7-report.md)
 - [记录层约定](records/README.md) —— docs/records/ 放什么、怎么命名、为什么只增不改；发布与治理变更记录的固定四项

@@ -7,8 +7,13 @@
   "main": "dist/main.js",
   "scripts": {
     "build": "tsc -p tsconfig.json && node scripts/sync-preload.mjs",
+    "build:ui": "pnpm --filter @psb/studio build",
+    "build:kernel": "node scripts/build-kernel.mjs && node scripts/copy-native.mjs",
     "start": "pnpm run build && node scripts/start.mjs",
-    "smoke": "pnpm run build && node scripts/smoke.mjs"
+    "smoke": "pnpm run build && node scripts/smoke.mjs",
+    "smoke:packaged": "node scripts/smoke-packaged.mjs",
+    "package:dir": "pnpm run build:ui && pnpm run build && pnpm run build:kernel && node scripts/make-icon.mjs && electron-builder --dir",
+    "package": "pnpm run build:ui && pnpm run build && pnpm run build:kernel && node scripts/make-icon.mjs && electron-builder"
   },
   "devDependencies": {
     "electron": "44.9.0"

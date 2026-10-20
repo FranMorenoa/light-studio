@@ -11,6 +11,7 @@
  *   pnpm studio                     # 打开当前目录的项目
  *   pnpm studio --project ../某项目  # 指定项目根
  *   pnpm studio --port 4318         # 固定端口（默认由内核选空闲端口）
+ *   pnpm studio --ui-dir apps/studio/dist  # 生产模式：同源提供构建后的界面
  */
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,6 +31,8 @@ function argValue(name) {
 // pnpm 提供 INIT_CWD（调用者目录），没有时再退回 process.cwd()。
 const baseDir = process.env.INIT_CWD ?? process.cwd();
 const project = resolve(baseDir, argValue('--project') ?? process.env.PSB_STUDIO_PROJECT ?? '.');
+const rawUiDir = argValue('--ui-dir');
+const uiDir = rawUiDir === undefined ? undefined : resolve(baseDir, rawUiDir);
 const rawPort = argValue('--port');
 const port = rawPort === undefined ? undefined : Number(rawPort);
 if (port !== undefined && (!Number.isInteger(port) || port < 0 || port > 65_535)) {
@@ -49,7 +52,11 @@ const vite = await createServer({
 
 try {
   const module = await vite.ssrLoadModule('/src/server/main.ts');
-  await module.startStudio({ root: project, port });
+  await module.startStudio({
+    root: project,
+    port,
+    ...(uiDir === undefined ? {} : { uiDir }),
+  });
 } catch (error) {
   process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
   process.exitCode = 2;

@@ -12,6 +12,7 @@
 - 写操作只接受 `POST` + `Content-Type: application/json`。
 - **启动**：`pnpm studio --project <dir> [--port <n>]` 起服务（根脚本转发 `apps/studio` 的 `serve`；`scripts/serve.mjs` 用 Vite 的 SSR 加载器跑 `src/server/main.ts`，不引 `tsx` / `ts-node`、不加构建步骤，见 `ADR-0021` D-111）；界面另起 `pnpm --filter @psb/studio dev`（`4317`，`/api` 反代到服务端口）。相对 `--project` 按调用者目录解析（`INIT_CWD`）；启动前校验目标含 `project.json`，不满足直接退出 2，不建 `.studio/`、不监听端口（`ADR-0022` D-116）。
 - 桌面壳（阶段 3）：`apps/desktop` 以子进程拉起同一个 `scripts/serve.mjs`（`ELECTRON_RUN_AS_NODE=1`，只传 `--project`，端口由内核选），读 `session.json` 并校验 `pid` 后经 preload 同步交给界面；窗口只加载 `http://127.0.0.1:<port>`（`ADR-0028` D-145 / D-147）。浏览器与 e2e 的启动方式不变。
+- **生产模式（安装包，`ADR-0029`）**：壳起 `resources/kernel/server.mjs`（`ELECTRON_RUN_AS_NODE=1`，传 `--project` 与 `--ui-dir`），内核在**同一个** `127.0.0.1:<port>` 提供 `resources/ui` 的静态文件与 `index.html` 兜底；非 `/api/*` 的 GET 不再经过 Vite，`/api/*` 的鉴权与路由完全不变。生产界面没有 `VITE_STUDIO_PROJECT`，壳在开窗前调 `POST /api/open { root }`；预览 iframe 的 `x-psb-token` 由壳按 origin 只对 `http://127.0.0.1:<port>/api/preview/*` 注入。端口仍由内核 `listen(0)` 选，壳只读 `session.json`，不占 4317。
 - 令牌怎么进界面：宿主（Electron 壳 / 开发工具）读 `session.json` 后写 `sessionStorage` 的 `psb.studio.token`；开发期 Vite 反代从同一个文件读端口与令牌，替 `/api/**` 补 `x-psb-token`——`/api/preview/...` 是 iframe 地址，浏览器不会给 iframe 请求加自定义头，预览只能靠反代补。健康载荷**不回传** token（它本身就要令牌才能访问）。
 
 ## 2. 信封

@@ -96,6 +96,8 @@ sources:
 | `sharp` | 0.35.5 | `media`：缩放、转码、取尺寸 | Node 无图像解码；纯 JS 解码器慢 10 倍以上且在 HEIC 上不可靠 |
 | `execa` | 10.1.1 | `git-service`：调用系统 `git` | `child_process` 手拼参数在 Windows 上会被空格与引号坑（路径里带中文与空格是常态） |
 | `postcss` | 8.5.30 | `templates`：CSS 静态扫描只 parse、不装插件（ADR-0013 / D-062） | 正则扫 CSS 会在 `@media` 嵌套与注释上误判，误判在用户侧表现为「模板莫名其妙不可用」（`packages.md` §5.5） |
+| `esbuild` | 0.28.2 | `apps/desktop/scripts/build-kernel.mjs`：把 Studio 服务端与内核包打成单文件（ADR-0029） | 安装包不能带 Vite 与 TS 源码；Node 无内置打包器，esbuild 是唯一新增的构建工具 |
+| `electron-builder` | 26.15.3 | `apps/desktop/electron-builder.yml`：产出 win-unpacked、NSIS 安装包与 portable（ADR-0029） | 手写 asar/NSIS 脚本工作量与出错面都大；electron-builder 是事实标准，且直接复用已装的 Electron 版本 |
 
 **`sha256File` 归 `media`**，`project-io` 不得 import `media`（P-Q04：哈希由调用方传入，见 `docs/architecture/packages.md`）。
 

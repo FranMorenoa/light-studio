@@ -20,14 +20,27 @@ import { isProjectRoot } from '@psb/project-io';
 import { createStudioServer } from './index.js';
 
 const SERVER_DIR = fileURLToPath(new URL('.', import.meta.url));
-/** `apps/studio/src/server` → `apps/site-runtime/templates`（builtin 模板根）。 */
-const BUILTIN_TEMPLATES = resolve(SERVER_DIR, '..', '..', '..', 'site-runtime', 'templates');
+/**
+ * `apps/studio/src/server` → `apps/site-runtime/templates`（builtin 模板根）。
+ *
+ * 打包后源码目录不存在（内核是 esbuild 单文件），模板作为数据随安装包放在
+ * `resources/templates`；Electron 壳用 `PSB_BUILTIN_TEMPLATES` 显式指向它，
+ * 开发路径仍按相对仓库根的默认值解析。
+ */
+const BUILTIN_TEMPLATES =
+  process.env.PSB_BUILTIN_TEMPLATES ??
+  resolve(SERVER_DIR, '..', '..', '..', 'site-runtime', 'templates');
 
 export interface StartStudioOptions {
   /** 被打开的项目根（绝对路径）。 */
   readonly root: string;
   /** 监听端口；缺省由内核选空闲端口。 */
   readonly port?: number;
+  /**
+   * 生产模式界面目录（Wave 7 S1）：有值时由本服务提供界面静态文件与 SPA
+   * 兜底，界面与 `/api/*` 同源；缺省不提供（开发 / 测试路径零回归）。
+   */
+  readonly uiDir?: string;
 }
 
 /**
@@ -49,6 +62,7 @@ export async function startStudio(options: StartStudioOptions): Promise<void> {
     appVersion: '0.0.0',
     builtinTemplatesDir: BUILTIN_TEMPLATES,
     ...(options.port === undefined ? {} : { port: options.port }),
+    ...(options.uiDir === undefined ? {} : { uiDir: options.uiDir }),
   });
 
   process.stdout.write(

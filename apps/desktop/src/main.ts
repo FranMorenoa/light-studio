@@ -16,7 +16,15 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { ChildProcess } from 'node:child_process';
 
-import { app, BrowserWindow, dialog, ipcMain, shell, type OpenDialogOptions } from 'electron';
+import {
+  app,
+  BrowserWindow,
+  dialog,
+  ipcMain,
+  session as electronSession,
+  shell,
+  type OpenDialogOptions,
+} from 'electron';
 
 import {
   isInside,
@@ -25,6 +33,7 @@ import {
   pickFreePort,
   resolveImportPaths,
   startApi,
+  startPackagedApi,
   startUi,
   startUiWithRetry,
   waitForUi,
@@ -64,8 +73,8 @@ if (userDataOverride !== undefined && userDataOverride.length > 0) {
   app.setPath('userData', userDataOverride);
 }
 
-/** 本壳拉起的两棵子进程树；null = 还没起或已经收尾。 */
-let running: { api: ChildProcess; ui: ChildProcess } | null = null;
+/** 本壳拉起的子进程（安装包里只有内核，没有界面子进程）；null = 还没起或已收尾。 */
+let running: { api: ChildProcess; ui: ChildProcess | null } | null = null;
 let session: DesktopSession | null = null;
 /** 主动退出时置位：子进程 exit 监听只在意外退出时弹窗，避免退出途中自我触发。 */
 let quitting = false;
@@ -155,27 +164,42 @@ async function pickProjectRoot(attempts: number): Promise<string | null> {
   return null;
 }
 
-/** 起一整套会话：API → 界面 → 窗口，成功后记最近项目。失败弹框退出。 */
+/** 已起好的会话（开发两棵树 / 安装包只有内核，界面由内核同源提供）。 */
+interface StartedSession {
+  readonly api: ChildProcess;
+  readonly ui: ChildProcess | null;
+  readonly apiPort: number;
+  readonly token: string;
+  readonly uiUrl: string;
+}
+
+/** 起一整套会话：API →（开发期）界面 → 窗口，成功后记最近项目。失败弹框退出。 */
 async function startSession(projectRoot: string): Promise<void> {
   if (booting) {
     return;
   }
   booting = true;
   try {
-    const { child: api, session: apiSession } = await startApi(projectRoot, START_TIMEOUT_MS);
-    watchForCrash(api, 'API 服务');
-    const ui = await startUiWithRetry(projectRoot, {
-      pickPort: pickFreePort,
-      start: startUi,
-      wait: (uiPort) => waitForUi(uiPort, START_TIMEOUT_MS),
-      kill: killTree,
-    });
-    watchForCrash(ui.child, '界面');
-    running = { api, ui: ui.child };
+    const started = app.isPackaged
+      ? await startPackagedSession(projectRoot)
+      : await startDevSession(projectRoot);
+    running = { api: started.api, ui: started.ui };
     state.projectRoot = projectRoot;
-    const uiUrl = `http://127.0.0.1:${String(ui.port)}/`;
-    session = { root: projectRoot, apiPort: apiSession.port, token: apiSession.token, uiUrl };
-    createMainWindow(state, uiUrl, { onOpenProject: () => void openProject(undefined) });
+    session = {
+      root: projectRoot,
+      apiPort: started.apiPort,
+      token: started.token,
+      uiUrl: started.uiUrl,
+    };
+    if (app.isPackaged) {
+      // 安装包内核不带 Vite 反代：界面里预览 iframe 的令牌头由壳补（S4）。
+      installPreviewToken(started.apiPort, started.token);
+      // 生产界面构建时 VITE_STUDIO_PROJECT 为空，壳负责调 open（D-147 的交接面不变）。
+      await openProjectOnServer(started.uiUrl, started.token, projectRoot);
+    }
+    createMainWindow(state, started.uiUrl, {
+      onOpenProject: () => void openProject(undefined),
+    });
     void recordRecent(projectRoot);
   } catch (error: unknown) {
     stopRunning();
@@ -184,6 +208,90 @@ async function startSession(projectRoot: string): Promise<void> {
     app.quit();
   } finally {
     booting = false;
+  }
+}
+
+/** 开发路径（D-145）：serve.mjs + Vite dev，两棵子进程都看护。 */
+async function startDevSession(projectRoot: string): Promise<StartedSession> {
+  const { child: api, session: apiSession } = await startApi(projectRoot, START_TIMEOUT_MS);
+  watchForCrash(api, 'API 服务');
+  const ui = await startUiWithRetry(projectRoot, {
+    pickPort: pickFreePort,
+    start: startUi,
+    wait: (uiPort) => waitForUi(uiPort, START_TIMEOUT_MS),
+    kill: killTree,
+  });
+  watchForCrash(ui.child, '界面');
+  return {
+    api,
+    ui: ui.child,
+    apiPort: apiSession.port,
+    token: apiSession.token,
+    uiUrl: `http://127.0.0.1:${String(ui.port)}/`,
+  };
+}
+
+/** 安装包路径（S4）：只起 resources/kernel，界面也由它提供，不再依赖 pnpm。 */
+async function startPackagedSession(projectRoot: string): Promise<StartedSession> {
+  const { child: api, session: apiSession } = await startPackagedApi(
+    projectRoot,
+    process.resourcesPath,
+    START_TIMEOUT_MS,
+  );
+  watchForCrash(api, '内核进程');
+  return {
+    api,
+    ui: null,
+    apiPort: apiSession.port,
+    token: apiSession.token,
+    uiUrl: `http://127.0.0.1:${String(apiSession.port)}/`,
+  };
+}
+
+/**
+ * 安装包里预览是同源 iframe（`/api/preview/:locale/`），浏览器不给 iframe 加
+ * 自定义头；开发期由 Vite 反代补 `x-psb-token`（vite.config.mjs），生产由壳在
+ * 会话层补。filter 只命中本会话 API 的预览路径，不碰别的请求。
+ */
+function installPreviewToken(apiPort: number, token: string): void {
+  const origin = `http://127.0.0.1:${String(apiPort)}`;
+  electronSession.defaultSession.webRequest.onBeforeSendHeaders(
+    { urls: [`${origin}/api/preview/*`] },
+    (details, callback) => {
+      if (details.url.startsWith(`${origin}/api/preview/`)) {
+        details.requestHeaders['x-psb-token'] = token;
+      }
+      callback({ requestHeaders: details.requestHeaders });
+    },
+  );
+}
+
+/** 显式 `POST /api/open`（生产界面不会自己开项目）；信封 `ok !== true` 即失败。 */
+async function openProjectOnServer(
+  baseUrl: string,
+  token: string,
+  projectRoot: string,
+): Promise<void> {
+  let response: Response;
+  try {
+    response = await fetch(new URL('/api/open', baseUrl), {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-psb-token': token },
+      body: JSON.stringify({ root: projectRoot }),
+      signal: AbortSignal.timeout(10_000),
+    });
+  } catch (error: unknown) {
+    throw new Error(`无法连接内核服务：${error instanceof Error ? error.message : String(error)}`, {
+      cause: error,
+    });
+  }
+  const payload = (await response.json().catch(() => null)) as {
+    ok?: unknown;
+    errorKind?: unknown;
+  } | null;
+  if (payload === null || payload.ok !== true) {
+    const kind = typeof payload?.errorKind === 'string' ? ` / ${payload.errorKind}` : '';
+    throw new Error(`内核拒绝打开项目（HTTP ${String(response.status)}${kind}）`);
   }
 }
 
@@ -236,7 +344,7 @@ function stopRunning(): void {
     return;
   }
   for (const child of [running.api, running.ui]) {
-    if (child.pid !== undefined) {
+    if (child !== null && child.pid !== undefined) {
       killTree(child.pid);
     }
   }
