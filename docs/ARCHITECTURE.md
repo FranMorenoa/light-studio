@@ -1196,6 +1196,7 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **修复（`1e6fd85`）**：新增 `apps/desktop/src/toast.ts`（`buildToastXml`：`launch="psb-studio://build-done"` + `activationType="protocol"`，文本转义）；`notifyBuildDone` 在 Windows 传 `toastXml`，点击经 shell 转成第二次启动，由既有单实例锁转发回 `showMainWindow`；壳启动时 `setAsDefaultProtocolClient('psb-studio')` 注册协议，`PSB_DESKTOP_USER_DATA` 隔离模式跳过（不写 HKCU）；macOS 与弹出期点击保留 `click` 回调。D-166 落 §2。
 - **测试**：单测 `tests/unit/desktop/toast.test.ts` 2 条（launch / activationType 属性、XML 转义）；壳 e2e 新增「协议激活：第二实例带 `psb-studio://` 参数把收进托盘的窗口唤回」（真实 toast 点击无法自动化，验接收端链路）。门禁（主会话实跑）：`pnpm check` 110 文件 1228 通过 + 1 跳过；`pnpm test:desktop` 7 passed（29.7s，含新增 1 条）。
 - **未验证 / 后续**：真实 Windows 通知中心点击唤回需用新产物人工复验——现有 `release/0.0.0-0e0392e` 不含本修复，重打后按 `docs/dev/release-acceptance.md` M-07 复测。
+- **复测与拍板（2026-10-20）**：重打产物 `0.0.0-8d38d33`（NSIS 118,943,716 B / portable 118,687,805 B / exe 247,199,744 B，均 `NotSigned`，冒烟 PASS）后站长复测 M-07 **通过**——通知中心点击正常唤回窗口，本通知问题收口。同日拍板：签名暂不办理、以未签名状态分发；自动更新托管渠道定阿里云 OSS（账号与桶未建，暂不启动）；卸载「同时删除用户数据」选项确认要做，排下一片。三项记录落 `ADR-0030` §9 与 `release-acceptance.md` §4。
 
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。
