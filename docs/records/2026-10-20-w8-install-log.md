@@ -111,4 +111,76 @@ spawnSync(installer, ['/S', `/D=${installDir}`], { timeout: 300_000 })
 
 1. 原生目录选择器自动选中夹具目录未完成（S2 可用对话框桩覆盖；安装版需人工点选补齐截图）。
 2. 卸载是否提供「同时删除用户数据」选项，属于产品决策，S4/S5 再定。
-3. 本记录基于 S3 之前的产物；S3 完成后需要重新打包并在最终产物上复跑安装/首启/卸载。
+3. ~~本记录基于 S3 之前的产物；S3 完成后需要重新打包并在最终产物上复跑安装/首启/卸载。~~ 已在 §6 用最终 `release/pkg-2` 产物复跑。
+
+## 6. 最终产物（S3 之后）复跑：`release/pkg-2`
+
+S3 加了托盘与通知后，裸 `pnpm package` 因宿主锁住 `release/win-unpacked/resources/app.asar` 报 EBUSY；最终产物改用 `pnpm --filter @psb/desktop exec electron-builder --config.directories.output=release/pkg-2` 构建。本节全部证据来自该产物，不再引用 Wave 7 的旧安装包。
+
+### 6.1 被测产物与签名
+
+| 产物 | 路径 | 体积 | SHA-256 | 签名 |
+| --- | --- | --- | --- | --- |
+| NSIS | `apps/desktop/release/pkg-2/摄影建站工具-0.0.0-x64.exe` | 118,853,101 B | `ddfa54a9c4d66f4f373a29cdfacd18b221a92e4b80366008761970d24fb363df` | `NotSigned` |
+| Portable | `apps/desktop/release/pkg-2/摄影建站工具-0.0.0-x64-portable.exe` | 118,597,243 B | `8a6cfe5f1dcebae97ab017817d962e09d46dc026c128179f9a75103d2b31486c` | `NotSigned` |
+| 主程序（免安装目录） | `apps/desktop/release/pkg-2/win-unpacked/摄影建站工具.exe` | 247,199,744 B | `534c28b80c357c253217f20b6ad955ed32f000cb8a07fe939119acf46ea51cb7` | `NotSigned` |
+
+`resources/app.asar` 41,433 B，`resources/icon.png` 34,218 B（托盘图标由 `extraResources` 落到 asar 外）。
+
+### 6.2 静默安装
+
+安装目录：`%TEMP%\psb-install-w8final-RpZCK1\app`（本机实际 `C:\Users\fzp\AppData\Local\Temp\psb-install-w8final-RpZCK1\app`）。命令与 S1 相同：Node `spawnSync(installer, ['/S', '/D=<installDir>'])`。
+
+| 项 | 结果 |
+| --- | --- |
+| 退出码 / 耗时 | 0 / 11,447 ms |
+| 安装目录 | 213 文件 / 411,456,347 B |
+| 主程序 | `摄影建站工具.exe`，247,199,744 B |
+| 卸载器 | `Uninstall 摄影建站工具.exe` 存在 |
+| stdout / stderr | 均为空 |
+
+### 6.3 首启（无 `--project`）与目录选择器
+
+用干净 userData（`%TEMP%\psb-install-w8final-RpZCK1\userdata-first-final`）启动，不带 `--project`：
+
+- 15 s 内出现原生对话框：窗口类 `#32770`，标题「选择项目文件夹」；UIA 树里可见「选择文件夹」「取消」「地址: 下载」等控件。
+- 只对进程内对话框发 `WM_CLOSE` 取消后，壳在 6 s 内退出（选择器返回 `null` → `app.quit()`）。
+- 与 S1 相同：自动选中 `tests/fixtures/typical` 仍未做成；本节只证明选择器出现与取消路径。
+
+### 6.4 安装版运行（`--project`，S3 后语义）
+
+项目为 `tests/fixtures/typical` 的副本（删掉 `.studio`），userData 为 `%TEMP%\psb-install-w8final-RpZCK1\userdata`：
+
+| 检查 | 结果 |
+| --- | --- |
+| 窗口 | 可见；标题「摄影建站工具 · Studio」；URL `http://127.0.0.1:52798/` |
+| 会话 | 内核 pid 59,376，端口 52,798，令牌 48 字符 |
+| `/api/health` | 无令牌 401；带令牌 200，`ok=true`，版本 `0.0.0` |
+| `/api/state` | 200；pages 4 / works 5 / collections 2 / assets 11 |
+| `POST /api/build` | 202；taskId `01M5BHQDVT1PK274G4D2M48QWD` |
+| 预览 | `GET /api/preview/zh-CN/` 200，508 ms；`.preview/zh-CN/index.html` 存在 |
+| 关窗（`WM_CLOSE`） | 窗口隐藏到托盘，壳与内核继续运行（S3 新语义，预期） |
+| 真正退出（另一轮 `app.quit()`） | `closed=true`；内核 pid 不再存活；端口关闭 |
+
+说明：S3 之前「关窗即退出」的验证不再是当前行为；托盘可用时关闭只隐藏，退出走托盘「退出」或 `before-quit`。本轮用 Playwright `_electron.launch` 对安装版调用 `app.quit()`，验证退出时 `before-quit` 会销毁托盘并停掉内核（`tests/.tmp/w8-s1/final-quit.json`）。
+
+### 6.5 静默卸载与残留
+
+重装同一目录后执行 `Uninstall 摄影建站工具.exe /S`：
+
+| 项 | 卸载前 | 卸载后 |
+| --- | --- | --- |
+| 退出码 / 耗时 | — | 0 / 796 ms，另等 6,514 ms 收尾 |
+| 安装目录 | 213 文件 / 411,456,347 B | 已删除 |
+| 开始菜单快捷方式 | `%APPDATA%\Microsoft\Windows\Start Menu\Programs\摄影建站工具.lnk`，2,630 B | 已删除 |
+| 桌面快捷方式 | `E:\desktop\摄影建站工具.lnk`，2,494 B | 已删除 |
+| 公共桌面 | 无 | 无 |
+| HKCU 卸载键 | `...\Uninstall\a1fd0617-4c14-5fe1-b1fc-4d71c455247b` 存在 | 已删除 |
+| 用户数据 | `userdata` 70 文件 / 13,778,827 B | 保留（卸载器不删） |
+| 项目目录 | 48 文件 / 162,225 B | 保留（卸载器不删） |
+
+快捷方式不是随安装目录一起消失的：卸载器退出后约 6.5 s 才完成快捷方式与注册表清理，因此证据脚本改为等「安装目录 + 快捷方式 + 注册表」三项都清掉再落 `after` 快照。用户数据与项目目录保留是当前行为，是否提供「同时删除用户数据」仍是产品侧待拍板项。
+
+### 6.6 结论
+
+**PASS**：最终产物静默安装、首启选择器出现与取消、安装版 API/预览、托盘关闭语义、真正退出、静默卸载与安装痕迹清理均实测通过；三个二进制均 `NotSigned`。仍未验证：原生选择器自动选中夹具、SmartScreen 真实双击、portable 首次运行、卸载时删除用户数据选项。

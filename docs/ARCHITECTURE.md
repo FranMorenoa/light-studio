@@ -208,6 +208,10 @@
 | D-155 | **electron-builder 26.15.3 打 Windows 包**：只进根 `devDependencies`，桌面 `dependencies` 保持空；`asar + extraResources`（kernel / ui / templates）；目标 NSIS + portable x64；图标由零依赖脚本生成 | **已定 2026-10-20（ADR-0029）** | 手写 asar/NSIS 出错面更大；内核与原生件放 asar 外避免 `ERR_DLOPEN_FAILED` | 中 |
 | D-156 | **启动按 `app.isPackaged` 分支**：生产只起内核（`resources/kernel/server.mjs` + `--ui-dir`）并加载其地址，不再 spawn pnpm；壳负责开窗前 `/api/open`；预览 iframe 的 `x-psb-token` 只对 `/api/preview/*` 注入；`REPO_ROOT` 只服务开发路径 | **已定 2026-10-20（ADR-0029）** | 分支点收在「怎么起服务」一处，窗口与 IPC 不复制 | 中 |
 | D-157 | **本轮不签名、不自动更新**：产物为 `NotSigned`，SmartScreen 拦截是可接受交付；打包冒烟 `smoke:packaged` 独立于 `pnpm check`，以装出来的 exe 为准 | **已定 2026-10-20（ADR-0029）** | 签名与更新是分发成本；Electron 进 `check` 会在无显示环境假红 | 中 |
+| D-158 | **壳的 Electron e2e 独立成套**：`tests/e2e/desktop-shell.spec.ts` + `playwright.desktop.config.ts` + `pnpm test:desktop`，覆盖起窗/项目/真实拖拽/reveal/单实例/托盘通知；不并入 `test:e2e` 默认集、不进 `pnpm check`，CI 不跑 Electron | **已定 2026-10-20（Wave 8 / S2）** | Windows 二进制与无显示环境会让 CI 假红；壳交互只能在真实 Electron 里验证，独立入口既跑得到又不拖累默认门禁 | 低 |
+| D-159 | **托盘与关窗收口**：托盘可用时 close 只 hide，真正退出只经托盘「退出」/`before-quit`；第二实例唤回窗口；SSE `task.done` 成功且窗口不可见时发系统通知、点击聚焦；托盘/通知失败降级为日志，不阻断主流程 | **已定 2026-10-20（Wave 8 / S3）** | 最小可用且不新增依赖；失败时退回「关窗即退出」，避免窗口藏进无法唤回的状态 | 中 |
+| D-160 | **安装器验收口径**：NSIS per-user 静默安装/卸载以最终产物实测为准；安装目录、开始菜单/桌面快捷方式与 HKCU 卸载键必须清干净；用户数据与项目目录不删（本片不开删除选项）；宿主锁住旧输出时构建到 `release/pkg-<n>`，`smoke:packaged` 用 `PSB_SMOKE_DIR` 指向实际产物 | **已定 2026-10-20（Wave 8 / S1、S5）** | 安装器副作用只能实测；用户项目是正式历史，卸载不能替用户删；宿主文件锁是工具链问题，但产物仍必须可验证 | 中 |
+| D-161 | **签名与自动更新仍不实现**：最终产物 `NotSigned`；`ADR-0030` 保持 draft，不引 `electron-updater`；证书类型/预算/主体/私钥载体/发布渠道/版本策略未拍板前不改变构建链 | **已定 2026-10-20（Wave 8 / S4、S5）** | 签名与更新是分发成本与供应链入口；输入未定时实现会把版本号、证书与更新通道一起返工 | 中 |
 
 ## 3. 硬约束
 
@@ -1143,6 +1147,18 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **偏差（均记 ADR-0029 §3.4）**：根 `eslint.config.mjs` 加 `**/release/**` 忽略（不加则打包产物被 `eslint .` 当源码扫，`check` 必红）；内核入口放 `apps/studio/scripts/`（放 desktop 会触发跨 workspace 相对 import 门禁）；静态能力落 `routes.ts`/`index.ts`/`types.ts`/`static.ts`（必须挂在同一 `handleRequest`）；`--smoke` 只是标记、冒烟判定看会话文件与健康接口；生产界面只用 API 走通「导入 → 预览 → 发布」，未把 CDP 驱动界面入库；产物版本仍是 `0.0.0`。
 - **未做 / 风险**：安装器未实跑（验收在 `win-unpacked` 上完成，NSIS/portable 只验证了构建产物）；打包包上的首次原生选择器与 `recent.json` 未复测；签名、自动更新、托盘通知、壳完整 e2e 仍后置；构建机对 `app.asar` 有只写句柄，需 `release/pkg-<n>` 镜像后再覆盖（本机工具链问题，`release/` 已 gitignore）；`apps/desktop/release-tmp/` 是被句柄占住的空壳，未入库。
 - **生产构建补修**：`@psb/ui-kit` 的 CSS 在生产构建被 treeshake 丢掉（dev 不受影响），在 `apps/studio/vite.config.mjs` 设 `build.rollupOptions.treeshake: false` 恢复，CSS 6.78 KB、JS +10.5 KB（ADR-0029 §3.2）。
+
+### Round 34（2026-10-20，阶段 3 第三片：桌面壳收口）
+
+- **任务**：单工作树 `desktop-finish-A`（分支 `feat/w8-a-finish`）按 `docs/dev/wave8-brief.md` 完成安装器实跑、壳的 Electron e2e、托盘与「构建完成」通知、签名/更新决策草案与收尾；本片结束时未 push、未 merge。
+- **交付**：5 提交（S1 `ea619a1` / S2 `63303f3` / S3 `4468a1f` / S4 `5e13760` / S5 收尾）——新增 `tests/e2e/desktop-shell.spec.ts`、`playwright.desktop.config.ts`、`test:desktop`；壳加托盘、关窗到托盘、构建完成通知与单实例唤回；`scripts/make-icon.mjs` 产物进 `resources/icon.png`；`docs/adr/0030-desktop-signing-and-update-proposal.md` 草案；`docs/records/2026-10-20-w8-install-log.md` 与 `2026-10-20-w8-log.md`/`w8-report.md`。
+- **S1 安装器**：Wave 7 产物静默安装 3 次均 exit 0（9,820 / 9,515 ms）；最终 S3 后产物 `release/pkg-2` 重新静默安装 exit 0（11,447 ms），安装目录 213 文件 / 411,456,347 B；首启无 `--project` 出现「选择项目文件夹」，取消后退出；`--project` 启动标题「摄影建站工具 · Studio」、health 401/200、state 4/5/2/11、build 202、preview 200（508 ms）；静默卸载 exit 0（796 ms + 约 6.5 s 收尾），安装目录、开始菜单、桌面快捷方式、HKCU 卸载键全清，用户数据（70 文件 / 13,778,827 B）与项目（48 文件 / 162,225 B）保留。
+- **S2 e2e**：`pnpm test:desktop` 6 passed（23.9 s）——起窗与桥、`--project` 自动打开、CDP 真实拖拽经 `webUtils.getPathForFile` 扫描 11 张、reveal 根内放行/根外拒绝、单实例退出、托盘隐藏与第二实例唤回、构建完成通知。发布到默认 `test:e2e` 之外，CI 不跑 Electron。
+- **S3 托盘/通知**：关窗 hide、托盘「退出」才真退；`task.done` 成功且窗口不可见时发通知、点击聚焦；图标缺失/通知不支持时降级日志。e2e 用 `Notification.prototype` 桩记录 title/body，不弹真实 toast。
+- **S4/S5 签名与更新**：`ADR-0030` 保持 `draft`（证书类型/预算、主体材料、私钥载体、发布渠道、版本策略均未拍板）；§2 只落 D-158～D-161，不引 `electron-updater`，产物仍 `NotSigned`。
+- **最终产物**：`release/pkg-2/摄影建站工具-0.0.0-x64.exe` 118,853,101 B（SHA-256 `ddfa54a9…b363df`）、portable 118,597,243 B（`8a6cfe5f…31486c`）、`win-unpacked/摄影建站工具.exe` 247,199,744 B（`534c28b8…51cb7`）、`resources/app.asar` 41,433 B、`resources/icon.png` 34,218 B；三个二进制 `Get-AuthenticodeSignature` 均为 `NotSigned`。
+- **门禁**：`pnpm check` 107 文件 / 1173 通过 + 1 跳过；`pnpm docs:check` 8 条全绿；`pnpm --filter @psb/desktop smoke` PASS（窗口标题「摄影建站工具 · Studio」）；`PSB_SMOKE_DIR=<repo>/apps/desktop/release/pkg-2/win-unpacked pnpm --filter @psb/desktop smoke:packaged` PASS（会话就绪、无令牌 401、带令牌 200、界面 200）。
+- **偏差 / 风险**：本机宿主锁住 `release/win-unpacked/resources/app.asar`，裸 `pnpm package` 报 EBUSY，最终产物用 `pnpm --filter @psb/desktop exec electron-builder --config.directories.output=release/pkg-2` 构建；`smoke:packaged` 新增 `PSB_SMOKE_DIR` 覆盖实际产物目录。真实系统 toast 的显示/点击与托盘右键菜单未自动化（不做全局输入）；原生选择器自动选中夹具仍未做成；SmartScreen 真实双击与 portable 首次运行未实测；装配版只验证了「安装 → 起窗 → API/预览 → 退出」，未在安装包里跑完整界面动作。
 
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。

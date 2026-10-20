@@ -22,7 +22,13 @@ const APP_DIR = fileURLToPath(new URL('..', import.meta.url));
 const REPO_ROOT = resolve(APP_DIR, '..', '..');
 const FIXTURE = join(REPO_ROOT, 'tests', 'fixtures', 'typical');
 const PROJECT_DIR = join(REPO_ROOT, 'tests', '.tmp', 'pkg-studio', 'project');
-const EXE = join(APP_DIR, 'release', 'win-unpacked', '摄影建站工具.exe');
+// 宿主可能锁住 release/win-unpacked/resources/app.asar（ADR-0029 §3.3），
+// 此时构建到 release/pkg-<n>；用这个变量把冒烟指向实际产物目录。
+const PACKAGED_DIR =
+  process.env.PSB_SMOKE_DIR === undefined
+    ? join(APP_DIR, 'release', 'win-unpacked')
+    : resolve(process.env.PSB_SMOKE_DIR);
+const EXE = join(PACKAGED_DIR, '摄影建站工具.exe');
 const TIMEOUT_MS = 60_000;
 const POLL_MS = 500;
 
@@ -107,7 +113,7 @@ try {
   await cp(FIXTURE, PROJECT_DIR, { recursive: true });
 
   child = spawn(EXE, ['--smoke', '--project', PROJECT_DIR], {
-    cwd: APP_DIR,
+    cwd: PACKAGED_DIR,
     env: { ...process.env, PSB_DESKTOP_USER_DATA: userData },
     stdio: ['ignore', 'pipe', 'pipe'],
     windowsHide: true,
