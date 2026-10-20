@@ -105,8 +105,13 @@ Wave 4 单树（`feat/w4-solo`）把 Studio 从「能导入、能编单张、能
 | `cover-not-in-members` | 组照封面不在 members 里 | Wave 4 S1 新增 |
 | `invalid-parent` | 换父时 `parentId` 指向不存在的合集 | 2026-10-19 拍板新增 |
 | `parent-cycle` | 换父时 `parentId` 指向自己或自己的后代 | 2026-10-19 拍板新增 |
+| `nav-slot-occupied` | 设导航槽时目标下标已有其他导航项，或该页已在导航中 | 2026-10-20 ADR-0037 §2.4 新增 |
 
 新增 token 必须先进本表再实现（与 studio-http.md §5「先改本文再写实现」同款纪律）。
+
+### 追记（2026-10-20）：页面撤下保留说明页，与 ADR-0038 删除语义对齐
+
+D-132「撤下只改 `withdrawn`，文件不删」的口径不变，此处补一句对齐：撤下（`withdrawn: true`）的页面**保留地址、保留文件、产物保留 `kind:'withdrawn'` 说明页**（`build-output.md` §9 既有机制，无去向按钮）；它与服务端的删除（`content work|collection delete` 移入项目根 `.trash/`，ADR-0038）是**两条路**——撤下的可恢复性靠 `withdrawn` 翻回（`content restore`），删除的可恢复性靠回收区人工取回，两者不互相承担。
 
 ## 4. 影响
 

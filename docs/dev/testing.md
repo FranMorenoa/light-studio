@@ -317,7 +317,7 @@ Windows 专项在 Linux CI 上**只能跑可移植子集**（`W-04`、`W-06` 可
 
 ## 12. 验收与冻结条件
 
-本文从 `draft` 转 `frozen` 需同时满足：
+本文结论已冻结；文中『草案』字样为历史遗留，以 frontmatter status 为准。下列转冻结条件保留为达成记录：
 
 1. 四个层（`U-` / `K-` / `F-` / `E2E-`）各自有至少一个可运行的样板用例，且 `pnpm check` 有实测耗时记录（TS-Q06：目标 ≤180s，首月实测后校准，不提前拆 `check:fast`）。
 2. 三样本项目落地并能被 `pnpm fixtures:verify` 一次跑完：`minimal` 与 `typical` 零 error，`broken/*` 每个目录的 code 集合与 `.expected.json` 精确相等。

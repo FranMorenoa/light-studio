@@ -70,6 +70,9 @@ status: living
 - [ADR-0034：收工兜底提交——`session end` 在释放锁前补一笔](adr/0034-session-end-fallback-commit.md)
 - [ADR-0035：模板是可改的项目文件，升级只覆盖没被改过的](adr/0035-template-editable-upgrade.md)
 - [ADR-0036：说明书的出厂形态——生成成代码，构建期校验摘要](adr/0036-skill-bundle-packaging-form.md)
+- [ADR-0037：命令面 5 → 18——内容读、结构写、撤下取回与打包导出](adr/0037-command-surface-5-to-18.md)
+- [ADR-0038：删除语义与回收区——可恢复删除、旧链接落点与界面告知](adr/0038-delete-semantics-and-trash.md)
+- [ADR-0039：交卷清单由提交时对着真实改动算](adr/0039-delivery-manifest-from-git.md)
 
 ## 开发与发布（dev/）
 

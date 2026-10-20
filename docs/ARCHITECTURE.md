@@ -221,6 +221,11 @@
 | D-168 | **`psb init` 默认写 `.agents/` 16 份说明书与 `AGENTS.md` 转发行**（`--no-skill` 关闭），`.agents/` 进 Git；二次 init 除 `.agents/` 外零字节变化，`.agents/` 内按 sha256 摘要决定是否更新；另写用户级五家与 `~/.agents` 兜底 | **已定 2026-10-20（ADR-0033）** | 目标用户不会自己配 skill 目录；说明书跟项目走才能换机可用；改过的文件是用户资产，升级不能覆盖 | 中 |
 | D-169 | **`session end` 在删锁前兜底提交一笔**（无变更不提交），提交失败保留锁并报错；end 仍只由人执行，Agent 被明令禁止 | **已定 2026-10-20（ADR-0034）** | 项目文件与 Git 是唯一正式历史，忘了保存等于没发生；提交失败时装成功会让人继续在不确定状态上改 | 中 |
 | D-170 | **模板是可改的项目文件**：改外观直接改 `templates/<id>/`，不碰 ui-tokens；`init` 不写 `templates/`，任何命令都不覆盖已存在模板；说明书与模板升级只覆盖与出厂摘要一致的文件，改过的保留并提示 | **已定 2026-10-20（ADR-0035）** | template-contract §3.3 本就有「用户优先、整目录覆盖」，缺的是 AI 改哪里与升级不覆盖的明文 | 中 |
+| D-172 | **Skill 命令面 5 → 18**：既有 5 条业务命令语义不改 + 13 条新命令——`content list` / `content show`（2 读）、`content work create\|delete`、`content collection create\|delete`、`link set --work\|--collection\|--nav\|--page`（8 结构写）、`content hide` / `content restore`（撤下/取回）、`export`（打包，不联网、不产生「已上线」）；铁律 = 参数零文本（无 `--title/--text/--description/--name`，会印在站上的字只能改文件）；参数错 errorKind + 退出码 2、引用断链用既有码 + 退出码 1；逐条参数 / 信封 / 退出码以 ADR-0037 §2.3 为唯一权威，实现轮并入 `skill-commands.md` §5 | **已定 2026-10-20（ADR-0037）** | 承 D-167；撤下 / 取回 / 打包定名后命令面封口；导航槽冲突因冻结退出码表无对应 code，按 `precondition` + `nav-slot-occupied` 落退出码 2（任务书原写 1，待站长复核） | 中 |
+| D-173 | **删除语义与回收区**：项目根 `.trash/`（原相对路径结构 + 顶层 `manifest.json`；collection 以单实体快照落盘）；不进 Git（`init` 写 `.gitignore`，存量项目幂等补行）、CLI 永不自动清理、永久清空只在界面由人点；删除提交标题带被删标题（程序从文件读出，不是参数）；旧链接落点：作品 / 合集回原归属（组照 / 父合集）、页面保留「此页已撤下」说明页，回收区缺失退化为无去向说明页；界面必须写明「回收区仅在本机项目文件夹完整时有效」 | **已定 2026-10-20（ADR-0038）** | 「删错了还能救」是第一优先；回收区跟本机文件夹走（不进 Git）是接受的代价，界面明说即可 | 中 |
+| D-174 | **交卷清单由提交时对着真实改动算**：`session end` 兜底提交的正文由程序对 `git diff --name-status HEAD` + 未跟踪新文件分类计算（实体级 + 名称读自文件），subject `psb session end: <n> 项改动`；不新增任何让 AI 自报清单的参数；无改动不提交、提交失败保留锁 | **已定 2026-10-20（ADR-0039）** | 清单由系统算不由 AI 报，交卷才可信（承 D-169 / ADR-0034） | 低 |
+| D-175 | **ADR-0032 的 15 条口径被 ADR-0037 承接**：D-167 的条数与「待定增量」由 18 条定名版取代；ADR-0032 的三条判据（语义 / 来源 / 存档）、拒绝处置与落地纪律继续有效 | **已定 2026-10-20（ADR-0037 §1）** | 一个口径一个权威，承接关系必须可追溯 | 低 |
+| D-176 | **页面撤下保留说明页**：`withdrawn: true` 的页面地址保留、产物保留 `kind:'withdrawn'` 说明页（build-output §9 既有机制，无去向按钮），与 ADR-0038 的删除语义对齐——撤下（文件在、`content restore` 翻回）与删除（进回收区、人工取回）是两条路 | **已定 2026-10-20（ADR-0038 §2.6 / ADR-0026 追记）** | D-132 的撤下口径不变；删除的可恢复性不靠撤下机制承担 | 低 |
 
 ## 3. 硬约束
 
@@ -1210,6 +1215,15 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **订正**：新四份 ADR 原自标 D-162～D-165，与 ADR-0031（Wave 9）占用的同号重复，`ARCHITECTURE.md` §2 出现两套同名行；按先到先得改为 D-167～D-170 并调整行序，ADR 标题同步。
 - **门禁**：`pnpm docs:check` 8 条全绿；本回合不碰代码，未跑 `pnpm check`。
 - **未决**：`skill-commands.md` 正文仍是 5 条命令（ADR 先于正文，契约修订排实现轮）；`gen-skills.mjs` 与 `init` 写 `.agents/` 尚未实现；`check-skill-refs.mjs` 未写；16 份说明书的防混触发验收测试排在 B4。
+
+### Round 39（2026-10-20，skill-cli 命令面与删除语义落 ADR）
+
+- **任务**：无人值守夜间批（分支 `feat/skill-cli-night`，纯文档批次）按 `docs/records/2026-10-20-skill-cli-规划清单.md` 落五件文书；只改文档，不碰代码，不由本批提交（总控脚本统一验收后提交）。
+- **结论（D-172～D-176）**：① 命令面 5 → 18：既有 5 条不改 + 13 条新命令（2 读 + 8 结构写 + 2 撤下/取回 + 1 打包）逐条定名定参，参数零文本铁律，参数错 errorKind + 退出码 2、引用断链用既有码 + 退出码 1（D-172 / ADR-0037）；② 删除语义与回收区：项目根 `.trash/`（原相对路径 + 顶层 `manifest.json`）、不进 Git、CLI 永不自动清理、删除提交标题带被删标题（程序读出）、旧链接落点（作品/合集回原归属、页面留「此页已撤下」说明页）、界面必须写明「回收区仅在本机项目文件夹完整时有效」（D-173 / ADR-0038）；③ 交卷清单由提交时对着真实改动算：`session end` 对 `git diff --name-status HEAD` + 未跟踪新文件分类写提交正文，清单不由 AI 提供，无改动不提交（D-174 / ADR-0039）；④ ADR-0032 的 15 条口径被 ADR-0037 承接（D-175）；⑤ 页面撤下保留说明页，与删除语义对齐（D-176 / ADR-0026 追记）。
+- **交付**：新增 `docs/adr/0037-command-surface-5-to-18.md`、`0038-delete-semantics-and-trash.md`、`0039-delivery-manifest-from-git.md`；修订 `docs/adr/0032-skill-command-surface.md`（加承接行）、`docs/adr/0026-wave4-studio.md`（§3 追记对齐条 + reason 词表增补 `nav-slot-occupied`）；修订 `docs/specs/skill-commands.md` 五节——§2.1（18 条命令表 + 约定 4「新命令未实现纪律」）、§2.2（回收区例外）、§2.3（自由文本参数 / 批量 / 清空回收区 / export 联网四条新拒绝）、§7（提交表增 13 行）、§9（断言 7），frontmatter 保持 frozen；勘误三处「自称草案」状态句（`skill-commands.md` :22、`checks.md` :17、`testing.md` :320，结论不动）；`docs/ROADMAP.md` §2 / §4 同步。
+- **门禁（本批自查实跑）**：改动前后各跑一次 `pnpm docs:check`——改动前基线 8 条全绿；新增 ADR 后规则 4 报索引缺条目，按批次授权 `node scripts/check-agent-docs.mjs --write-index` 重建 `docs/README.md`（107 篇）后复跑 8 条全绿。`pnpm check` 本批未跑（零代码改动，由总控统一实跑作准）。
+- **偏差 / 待拍板**：① 导航槽冲突退出码落 2（`precondition` + `nav-slot-occupied`）——任务书原写 1，但冻结退出码表要求退出码 1 必须携带诊断表内 code、既有 46 条无导航槽冲突条目且本批禁止新增 code（ADR-0037 §2.4 注记，待站长复核）；② 重建的 `docs/README.md` 不在批次 add 清单内，但为规则 4 门禁必需，随批暂存；③ §2 决策表既有缺口：D-171（ADR-0036）从未落 §2 行（表尾 D-170 后直接 §3），本批按指示只追加 D-172～D-176、未越权补行；④ 三处冻结契约的后续授权修订点：`.trash/` 收编进 `project-layout.md`、旧地址去向页收编进 `build-output.md` §9、作品/合集 hide 的持久标记字段进 `data-model.md`——均已记入对应 ADR 未决节；⑤ 三处勘误按「只改状态句」执行：`skill-commands.md` 与 `checks.md` 各删去一句已失效的「未冻结」从句，`testing.md` 只换引导句、条件列表保留为达成记录。
+- **未决**：「挪到第一张/最后一张」排序命令（`link set --work --position`）、回收区界面文案最终措辞、`testing.md` :275 夹具勘误、`content list` 游标形状、`export` 的 zip 细节——见 ADR-0037 §6 与 `ROADMAP.md` §2 待拍板行。
 
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。

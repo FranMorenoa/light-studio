@@ -1,6 +1,7 @@
 # ADR-0032：Skill 命令面 5 条扩到 15 条——结构写走命令，文字仍走文件
 
 - 状态：已接受（2026-10-20 站长拍板；`docs/specs/skill-commands.md` 正文的修改列为 §4 落地项）
+- 承接（2026-10-20）：**已被 ADR-0037 承接**——命令面条数由 15 扩到 18（撤下 / 取回 / 打包定名入列），逐条参数、退出码与信封字段以 ADR-0037 §2.3 为准；本文 §2.2 三条判据、§2.3 拒绝处置与落地纪律继续有效。
 - 日期：2026-10-20
 - 决策者：站长（产品负责人）
 - 关联：`docs/specs/skill-commands.md`（冻结）、`docs/specs/data-model.md`（I-01～I-12）、`docs/records/2026-10-20-gap-review.md` B3、`.agents/skills/psb-site/SKILL.md`
