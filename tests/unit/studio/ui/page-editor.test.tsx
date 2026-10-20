@@ -25,6 +25,7 @@ import {
   addCatalogEntry,
   addFixedWork,
   buildPagePatch,
+  hasInvalidSectionTarget,
   isPageDirty,
   isSectionTargetValid,
   moveCatalogEntry,
@@ -881,6 +882,21 @@ describe('S3 模块字段改（纯函数）', () => {
     expect(isSectionTargetValid(modules, 99)).toBe(false);
   });
 
+  it('hasInvalidSectionTarget：只有指向越界 / 非章节的目录条目才算失效', () => {
+    const modules = readModules(MODULES_FRONTMATTER);
+    expect(hasInvalidSectionTarget(modules)).toBe(false);
+    expect(
+      hasInvalidSectionTarget(
+        updateCatalogEntry(modules, 0, 0, { target: { kind: 'section', index: 9 } }),
+      ),
+    ).toBe(true);
+    expect(
+      hasInvalidSectionTarget(
+        updateCatalogEntry(modules, 0, 0, { target: { kind: 'section', index: 2 } }),
+      ),
+    ).toBe(true); // 2 是 gallery，不是章节
+  });
+
   it('字段编辑不改变模块顺序；脏标记与补丁都随 raw 走', () => {
     const saved = draftOf(MODULES_FRONTMATTER);
     const editedModules = updateModuleTitle(saved.modules, 1, '章节一（改）');
@@ -950,6 +966,10 @@ function renderModules(
       ...overrides,
     },
   );
+}
+
+function buttonTag(html: string, testId: string): string {
+  return new RegExp(`<button[^>]*data-testid="${testId}"[^>]*>`).exec(html)?.[0] ?? '';
 }
 
 describe('S3 模块字段编辑（PageEditorView 渲染）', () => {
@@ -1026,6 +1046,25 @@ describe('S3 模块字段编辑（PageEditorView 渲染）', () => {
     expect(out).not.toContain('data-testid="module-0-entry-0-section-option-9"');
     expect(out).toContain('data-testid="module-0-entry-1-section-invalid"');
     expect(out).toContain('data-testid="module-0-entry-1-section-warning"');
+  });
+
+  it('非法 section 目标阻断保存：按钮禁用并显示重选原因', () => {
+    const saved = draftOf(MODULES_FRONTMATTER);
+    const draft: PageDraft = {
+      ...saved,
+      title: '改标题',
+      modules: updateCatalogEntry(saved.modules, 0, 0, { target: { kind: 'section', index: 9 } }),
+    };
+    const html = renderView(
+      { status: 'ready', draft, saved, saving: false, outcome: null },
+      { pages: VIEW_PAGES, collections: COLLECTIONS, works: VIEW_WORKS, assets: VIEW_ASSETS },
+    );
+    expect(html).toContain('data-testid="page-save-blocked"');
+    expect(buttonTag(html, 'page-save')).toContain('disabled');
+
+    const valid = renderView(readyState({ draft: { ...CLEAN_DRAFT, title: '改标题' } }));
+    expect(valid).not.toContain('data-testid="page-save-blocked"');
+    expect(buttonTag(valid, 'page-save')).not.toContain('disabled');
   });
 
   it('catalog 的 page 目标：页面选择器带页面标题', () => {

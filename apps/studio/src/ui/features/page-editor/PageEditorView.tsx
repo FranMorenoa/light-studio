@@ -31,7 +31,7 @@ import type {
   PageSummaryView,
   WorkSummaryView,
 } from '../../data/types.js';
-import { isPageDirty, sectionTargetOptions } from './page-editor-model.js';
+import { hasInvalidSectionTarget, isPageDirty, sectionTargetOptions } from './page-editor-model.js';
 import type {
   CatalogEntryDraft,
   CatalogTargetDraft,
@@ -190,6 +190,8 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
 
   const current = props.state;
   const dirty = isPageDirty(current.draft, current.saved);
+  // D-164：section 目标必须落在本页章节上；失效值不能带进保存补丁。
+  const sectionTargetInvalid = hasInvalidSectionTarget(current.draft.modules);
   return (
     <div style={pageStyle}>
       <h2 style={headingStyle}>{text.editorHeading}</h2>
@@ -262,11 +264,17 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
           <button
             type="button"
             onClick={props.onSave}
-            disabled={!dirty || current.saving}
+            disabled={!dirty || current.saving || sectionTargetInvalid}
             style={buttonStyle}
+            data-testid="page-save"
           >
             {current.saving ? text.saving : text.save}
           </button>
+          {sectionTargetInvalid ? (
+            <p data-testid="page-save-blocked" role="alert" style={mutedStyle}>
+              {text.modulesSection.fields.sectionWarning}
+            </p>
+          ) : null}
         </div>
       </div>
     </div>

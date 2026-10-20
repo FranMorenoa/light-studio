@@ -91,3 +91,10 @@ Wave 5 收口了发布、换版与模块编排，但留下三处「界面能点�
 - `--exclude`：typical 夹具上排除作品/非首页页面后，HTML、manifest、导航与专属派生图均消失；首页与悬空目录目标各退出 2；`publish-record.json` 七字段与实跑一致。证据：`tests/unit/compose/closure.test.ts`、`compose-site.test.ts`、`tests/unit/skill-cli/publish.test.ts`（详见 `docs/records/2026-10-20-w9-report.md` §2）。
 - 用户模板：清单合并/覆盖/无效跳过；复制成功、非法 id、目标已存在、覆盖内置、源不存在、路径穿越拒绝、失败不留临时目录。证据：`tests/unit/templates/list.test.ts`、`tests/unit/studio/server/template.test.ts`、`tests/unit/studio/ui/template-card.test.tsx`。
 - 模块字段：三种模块的读改写、本地化 intro、follow/fixed 切换、catalog 条目增删移动、非法 section 序号被 UI 拦住；非法模块形状保存被拒且文件未改。证据：`tests/unit/studio/ui/page-editor.test.tsx`（44 条）、`tests/unit/studio/server/save.test.ts`（15 条，含新增读回一致与字段级定位两条）；既有 e2e 场景补「改标题 → 保存 → 重开仍在」，e2e 仍 10 条。
+
+## 6. 汇流复核（2026-10-20，主会话）
+
+- **独立门禁**：`pnpm check` 108 文件 / 1221 通过 + 1 跳过；`pnpm docs:check` 8 条；`pnpm test:e2e` 10 passed（11.4s，端口 4319/4320）；工作树干净。与 §5 的差异只有下面一条补修新增的 2 条单测。
+- **补修**：§5 所称「非法 section 序号被 UI 拦住」在树内只做到告警，保存仍可提交失效目标。主会话补 `hasInvalidSectionTarget`，任一 catalog 的 section 目标越界或指向非章节时禁用保存按钮并显示重选原因；`page-editor.test.tsx` 增至 46 条。发布级语义校验仍不做，保持 D-164「服务端只做 PageSchema 形状校验」与 D-165「不新增诊断 code」。
+- **§4 结论**：1. gallery 不提供 `intro`，以冻结的 `data-model.md` §6.3 为准；确有需要时另开 ADR。2. catalog 条目增删保留，属任务书允许的模块字段编辑边界。3. 悬空目录目标保留「拒绝」，比静默丢弃更早暴露死链。4. 复制保留「只从内置源、项目内同目标拒绝、同名只覆盖内置」；原措辞里「同名覆盖时旧用户模板会被整目录替换」不成立——项目内同目标已拒绝，不存在旧项目模板被替换。5. 保存失败保留 `schema` + `issues[]`，不改 `state.ts` / 既有测试 / `studio-http.md`。6. 模块数组保留页面顶层 `modules` 键，`body` 原样保留，仍只有一条 page 补丁通道。
+- **合并**：本分支以 `--no-ff` 并入 `main`；合并哈希与合并后复跑数字在 `docs/ARCHITECTURE.md` §13 Round 35 与 `docs/records/2026-10-20-w9-report.md` §10 补记。

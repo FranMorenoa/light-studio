@@ -628,6 +628,18 @@ export function isSectionTargetValid(modules: readonly PageModuleDraft[], index:
   return modules[index]?.content.type === 'section';
 }
 
+/** 是否存在失效的 section 目录目标（越界或指向非章节）：保存前必须重选。 */
+export function hasInvalidSectionTarget(modules: readonly PageModuleDraft[]): boolean {
+  return modules.some(
+    (module) =>
+      module.content.type === 'catalog' &&
+      module.content.entries.some(
+        (entry) =>
+          entry.target.kind === 'section' && !isSectionTargetValid(modules, entry.target.index),
+      ),
+  );
+}
+
 /**
  * 按 follow 语义展开一个合集的作品（与 compose 的 `expandModule` 同序：先本
  * 合集 workIds，再按 collections 数组顺序递归子合集；去重、防环）。
