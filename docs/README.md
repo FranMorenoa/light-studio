@@ -125,6 +125,7 @@ status: living
 - [Wave 7 工作树日志（A 树：w7-a-package）](records/2026-10-19-w7-log.md)
 - [Wave 7 收尾报告：Windows 安装包与生产模式](records/2026-10-19-w7-report.md)
 - [缺口盘点：产品观感与排期盲区（2026-10-20）](records/2026-10-20-gap-review.md)
+- [skill-cli 规划清单（2026-10-20 八题探讨合并稿）](records/2026-10-20-skill-cli-规划清单.md)
 - [Wave 10 日志：发布工程化与人工验收收口](records/2026-10-20-w10-log.md)
 - [Wave 10 报告：发布工程化与人工验收收口](records/2026-10-20-w10-report.md)
 - [Wave 8 S1 安装器实跑与首启记录](records/2026-10-20-w8-install-log.md)
