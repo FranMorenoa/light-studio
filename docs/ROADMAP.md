@@ -174,6 +174,8 @@ sources:
 
 **Wave 7 状态（2026-10-20）**：已在单工作树 `desktop-package-A`（7 提交，HEAD `789f472`）完成并 `--no-ff` 汇入 `main`（`abca5c7`，Round 33）。打包后壳只起「内核单文件 + 界面静态目录」，不再依赖 `pnpm` / Vite；产物为未签名 `win-unpacked`（exe 247,199,744 B）、NSIS 118,819,029 B、portable 118,563,170 B，签名状态 `NotSigned`。主会话独立复验：`pnpm check` 107 文件 1173 通过 + 1 跳过、`docs:check` 8 条、`smoke:packaged` PASS（无令牌 401 / 带令牌 200 / 界面 200）。判断落 `ADR-0029`（D-153～D-157）：内核 `--ui-dir` 同源静态、esbuild 单文件内核与 `sharp` 原生件外置、`electron-builder@26.15.3`、`app.isPackaged` 启动分支、未签名交付且打包冒烟不并入 `pnpm check`。剩下的是安装器实跑与首启复测、签名、自动更新、壳的完整 e2e（起窗 / 拖拽 / `reveal`）、托盘与通知（D-151）。
 
+**Wave 8 任务书（阶段 3 第三切片：壳收口，2026-10-20 定，单树）**：完整任务书写在 [`wave8-brief.md`](dev/wave8-brief.md)——S1 安装器静默安装与首启实跑（含残留清单）、S2 壳的自动化 e2e（起窗 / 项目 / 拖拽 / reveal / 单实例）、S3 托盘与「构建完成」通知、S4 签名与自动更新只出决策草案（`ADR-0030` draft）、S5 收尾。工作树 `E:\project\code\Photography\desktop-finish-A`，分支 `feat/w8-a-finish`；签名与自动更新不在本片实现，执行完由主会话按 Round 33 口径复验。
+
 ## 5. 什么算「可以开始写代码」
 
 | 要动的部分 | 需要先有 | 现在具备吗 |

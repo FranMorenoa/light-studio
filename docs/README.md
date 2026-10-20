@@ -77,6 +77,7 @@ status: living
 - [Wave 5 单树任务书：发布链路、模板换版、页面模块编排、e2e 扩容](dev/wave5-brief.md)
 - [Wave 6 任务书：Electron 薄壳（v0）](dev/wave6-brief.md)
 - [Wave 7 任务书：打包与生产模式（可安装的桌面应用）](dev/wave7-brief.md)
+- [Wave 8 任务书：桌面壳收口（安装器实跑 / 壳 e2e / 托盘与通知）](dev/wave8-brief.md)
 
 ## 贡献与评审（contributing/）
 
