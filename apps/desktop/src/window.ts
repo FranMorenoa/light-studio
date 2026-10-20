@@ -15,9 +15,11 @@ export interface ShellState {
   projectRoot: string | null;
 }
 
-/** 窗口回调：菜单动作转回 main 处理（选目录 + 重启会话）。 */
+/** 窗口回调：菜单动作转回 main 处理（选目录 + 重启会话 / 关窗收托盘）。 */
 export interface WindowHandlers {
   onOpenProject: () => void;
+  /** true = 拦截关闭并隐藏（托盘可用且不在退出）；false = 正常关闭。 */
+  shouldHideOnClose: () => boolean;
 }
 
 const WINDOW_SIZE = { width: 1200, height: 800 } as const;
@@ -42,6 +44,15 @@ export function createMainWindow(
 
   win.once('ready-to-show', () => {
     win.show();
+  });
+
+  // S3 关窗到托盘：真正的退出走托盘「退出」或菜单「退出」（都会进 before-quit，
+  // 由 shouldHideOnClose 放行）。
+  win.on('close', (event) => {
+    if (handlers.shouldHideOnClose()) {
+      event.preventDefault();
+      win.hide();
+    }
   });
 
   // D-150：页面不可信——新开窗口一律拒绝；导航只放行本机 UI 这一个源

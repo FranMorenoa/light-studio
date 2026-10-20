@@ -25,4 +25,6 @@ contextBridge.exposeInMainWorld('psbDesktop', {
   // 拖拽：File → 绝对路径（Electron 32+ 官方路径，沙箱可用）；路径 → 来源目录。
   getPathForFile: (file) => webUtils.getPathForFile(file),
   importPaths: (paths) => ipcRenderer.invoke('psb:import:paths', paths),
+  // 构建完成：主进程只在窗口不可见时发系统通知，返回是否发出。
+  notifyBuildDone: () => ipcRenderer.invoke('psb:notify:build-done'),
 });

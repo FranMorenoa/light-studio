@@ -26,6 +26,8 @@
 - 产出 `docs/records/2026-10-20-w8-install-log.md`：命令、耗时、退出码、残留清单、失败重试记录。
 - 若静默安装不可行，记录实际弹窗流程与截图路径，并把「自动化安装」记为待办——不要伪造成 PASS。
 
+> **执行注记（2026-10-20）**：静默安装 3 次与卸载均 exit 0；最终 S3 后产物 `release/pkg-2` 上又复跑一轮。原生选择器自动选中夹具未做成（UIA 无可用 Pattern；全局键鼠注入在误落用户窗口后已停），首启「选择器出现 + 项目根校验」有证据，安装版运行验证改用 `--project`。S3 后关窗语义变为隐藏到托盘：WM_CLOSE 只隐藏，`app.quit()` 才让内核与端口退出（安装日志 §6）。
+
 ### S2 壳的自动化 e2e
 
 - 新建 `tests/e2e/desktop-shell.spec.ts`，用 Playwright `_electron.launch({ args })` 起已构建的 `apps/desktop`（先 `pnpm --filter @psb/desktop build`）。
@@ -38,12 +40,16 @@
 - 该 spec 不并入 `pnpm test:e2e` 的默认集（与 `studio-smoke` 分开跑或加 `test.describe.configure`），在任务书里写清跑法；CI 不跑 Electron。
 - 报告里给出实跑命令与 `N passed`。
 
+> **执行注记**：实际 6 条（S3 又加托盘、通知 2 条），`pnpm test:desktop` → `6 passed (23.9s)`。拖拽走真实 CDP `Input.dispatchDragEvent` + `webUtils.getPathForFile`，没有降级到 IPC 桩；reveal 用主进程 `shell.showItemInFolder` 桩；套件不并入默认 `test:e2e`，CI 不跑 Electron。
+
 ### S3 托盘与「构建完成」通知
 
 - `Tray`：图标复用 `scripts/make-icon.mjs` 的产物；菜单至少「显示窗口 / 打开最近项目 / 退出」。
 - 窗口关闭到托盘（`close` 拦截 + `hide`），托盘退出才真正 `app.quit()`；单实例第二次启动时把窗口唤到前台。
 - 通知：Studio 构建任务完成（SSE `task.done` 成功）时，若窗口不可见则发 `new Notification({ title, body })`，点击聚焦窗口；不做通知中心与历史。
 - 托盘/通知失败（无图标、系统禁用通知）必须降级为日志，不得让主流程抛错。
+
+> **执行注记**：通知实现为「任意成功 `task.done`」——预览与发布都会在窗口不可见时通知，未区分任务类型。真实系统 toast 的显示/点击与托盘右键菜单未自动化（需要全局输入）；e2e 用 `Notification.prototype.show/on` 桩验证 title/body 与点击聚焦。托盘创建失败时 `tray === null`，关窗退回「关窗即退出」。
 
 ### S4 签名与自动更新：只出决策草案
 
@@ -53,12 +59,16 @@
   - 需要用户提供的东西（证书、发布渠道、预算）。
 - 明确本片**不实现**签名与更新，不引新依赖。
 
+> **执行注记**：保持 `draft`；S5 在 ADR §8 写明理由（证书类型/预算、主体材料、私钥载体、发布渠道、版本策略、未签名公开分发均待拍板）。§2 只落 D-161「不实现签名与更新」，不产生签名/更新的 D 编号。
+
 ### S5 收尾
 
 - `ADR-0030` 定稿或保持 draft（二选一写清理由）；把本片结论补进 `docs/ARCHITECTURE.md` §2（新 D 编号从 **D-158** 起）与 §13 Round 34。
 - 写 `docs/records/2026-10-20-w8-report.md`（含真实 `pnpm check`、e2e、安装日志摘要）。
 - 同步 `docs/ROADMAP.md` §2 / §4.4 / §5；`docs/dev/wave8-brief.md` 的偏差就地注记。
 - 门禁：`pnpm check`、`pnpm docs:check` 全绿；`pnpm --filter @psb/desktop smoke` 通过。
+
+> **执行注记**：实际 5 提交（S1～S5 各一，前四笔 `ea619a1` / `63303f3` / `4468a1f` / `5e13760`）。最终产物构建受阻于宿主对 `release/win-unpacked/resources/app.asar` 的句柄锁（裸 `pnpm package` EBUSY），改用 `electron-builder --config.directories.output=release/pkg-2`；`smoke:packaged` 新增 `PSB_SMOKE_DIR` 指向实际产物。四道门禁均绿，详见 `docs/records/2026-10-20-w8-report.md`。
 
 ## 3. 硬规则
 
