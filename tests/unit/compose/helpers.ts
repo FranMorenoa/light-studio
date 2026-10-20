@@ -310,6 +310,7 @@ export const defaultFixture = (): ComposeFixture => ({
 export interface ComposeInputOptions extends Partial<ComposeFixture> {
   readonly locale?: string;
   readonly prevManifest?: ComposeInput['prevManifest'];
+  readonly exclude?: ComposeInput['exclude'];
 }
 
 /** 组一份完整输入；模板束不进 `ComposeInput`——模板兼容性由编排层校验（ADR-0017 / D-074）。 */
@@ -336,6 +337,7 @@ export function makeComposeInput(options: ComposeInputOptions = {}): ComposeInpu
       [IDS.assetB]: [makeAssetFile(IDS.assetB, 960)],
     },
     ...(options.prevManifest === undefined ? {} : { prevManifest: options.prevManifest }),
+    ...(options.exclude === undefined ? {} : { exclude: options.exclude }),
     sha256Hex,
   };
 }

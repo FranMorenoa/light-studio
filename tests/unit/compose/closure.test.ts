@@ -19,12 +19,14 @@ function closureOf(overrides: {
   collections?: ReturnType<typeof defaultCollections>;
   works?: ReturnType<typeof defaultWorks>;
   assets?: ReturnType<typeof defaultAssets>;
+  exclude?: { pageIds: readonly string[]; workIds: readonly string[] };
 }) {
   return collectClosure({
     pages: overrides.pages ?? defaultPages(),
     collections: overrides.collections ?? defaultCollections(),
     works: overrides.works ?? defaultWorks(),
     assets: overrides.assets ?? defaultAssets(),
+    ...(overrides.exclude === undefined ? {} : { exclude: overrides.exclude }),
   });
 }
 
@@ -62,6 +64,32 @@ describe('collectClosure', () => {
 
     const single = makePage(IDS.pageAbout, 'gallery', '关于', [fixedGallery([IDS.workSingle])]);
     expect(assetIds(closureOf({ pages: [single] }))).toEqual([IDS.assetA]);
+  });
+
+  it('exclude：被排除作品直接过滤，不报 work.missing，也不带出它的素材', () => {
+    const page = makePage(IDS.pageGallery, 'gallery', '展列', [
+      fixedGallery([IDS.workSeries, IDS.workSingle]),
+    ]);
+    const result = closureOf({
+      pages: [page],
+      exclude: { pageIds: [], workIds: [IDS.workSeries] },
+    });
+    expect(result.ok).toBe(true);
+    expect(assetIds(result)).toEqual([IDS.assetA]);
+  });
+
+  it('exclude：被排除页面不参与取材', () => {
+    const home = makePage(IDS.pageHome, 'home', '首页', [fixedGallery([IDS.workSeries])]);
+    const gallery = makePage(IDS.pageGallery, 'gallery', '展列', [fixedGallery([IDS.workSingle])]);
+    expect(assetIds(closureOf({ pages: [home, gallery] }))).toEqual([IDS.assetA, IDS.assetB]);
+    expect(
+      assetIds(
+        closureOf({
+          pages: [home, gallery],
+          exclude: { pageIds: [IDS.pageHome], workIds: [] },
+        }),
+      ),
+    ).toEqual([IDS.assetA]);
   });
 
   it('同一张图被多页引用时只出现一次', () => {

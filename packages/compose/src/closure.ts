@@ -18,6 +18,9 @@ export interface EntityIndex {
   readonly collections: ReadonlyMap<string, Collection>;
   readonly works: ReadonlyMap<string, Work>;
   readonly assets: ReadonlyMap<string, Asset>;
+  /** 发布级排除的作品（ADR-0031 / D-162）：引用处直接过滤，不报缺件。 */
+  readonly excludedWorks: ReadonlySet<string>;
+  readonly excludedPages: ReadonlySet<string>;
 }
 
 export interface ClosureInput {
@@ -25,6 +28,10 @@ export interface ClosureInput {
   collections: readonly Collection[];
   works: readonly Work[];
   assets: readonly Asset[];
+  exclude?: {
+    readonly pageIds: readonly string[];
+    readonly workIds: readonly string[];
+  };
 }
 
 /** 建索引；输入顺序不影响结果。 */
@@ -34,6 +41,8 @@ export function indexEntities(input: ClosureInput): EntityIndex {
     collections: new Map(input.collections.map((collection) => [collection.id, collection])),
     works: new Map(input.works.map((work) => [work.id, work])),
     assets: new Map(input.assets.map((asset) => [asset.id, asset])),
+    excludedWorks: new Set(input.exclude?.workIds ?? []),
+    excludedPages: new Set(input.exclude?.pageIds ?? []),
   };
 }
 
@@ -70,6 +79,10 @@ export function expandWork(
   missingField: string,
 ): WorkExpansion {
   const diagnostics: Diagnostic[] = [];
+  if (index.excludedWorks.has(workId)) {
+    // 用户显式排除不是内容缺件：引用处静默过滤（ADR-0031 / D-162）。
+    return { work: null, assetIds: [], diagnostics };
+  }
   const work = index.works.get(workId);
   if (work === undefined) {
     // 作品本身不存在：`work.missing` 的 `field` 说明引用位置（dist 起稿来源见 ADR-0017 / D-077）。
@@ -245,7 +258,7 @@ export function collectClosure(input: ClosureInput): Result<Asset[]> {
   const referencedAssetIds = new Set<string>();
 
   for (const page of input.pages) {
-    if (page.withdrawn) {
+    if (page.withdrawn || index.excludedPages.has(page.id)) {
       continue;
     }
     page.modules.forEach((module, moduleIndex) => {

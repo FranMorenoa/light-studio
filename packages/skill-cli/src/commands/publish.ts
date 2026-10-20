@@ -14,10 +14,11 @@
  *    七个字段一字不差）；`previousPublishId` 从被替换目录里的旧记录读出，`.trash/` 只留
  *    最近 1 份（§6）。
  *
- * `--exclude` 的边界（本轮拍板，见 ADR-0027）：契约要求的是**逐件留档**（§5.4「写进
- * publish-record.json 的 blocking[].decision，同时进 excluded[]」），不是把实体从产物里
- * 摘除——摘除需要 compose 开一条排除通道，属后续轮。本实现把每条 `--exclude` 记成
- * `decision: 'exclude'`，并优先带上该实体当时的阻塞 code（没有则空串）。
+ * `--exclude` 的真实语义（ADR-0031 / D-162）：实体**从产物中摘除**并逐件留档。排除集合
+ * 经 compose 的 `exclude` 通道生效——被排除页面不进 HTML / manifest / 导航，被排除作品
+ * 不进 `follow` / `fixed` 与详情页，只有它引用的素材不进 dist。首页不可排除；未排除页面的
+ * catalog 条目指向被排除页面时整批拒绝（precondition / invalid-state / 退出 2）。
+ * `publish-record.json` 的形状不变，`code` 留空串（契约没有「用户主动排除」的 code）。
  */
 
 import { existsSync } from 'node:fs';
@@ -25,9 +26,10 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { serializeManifest } from '@psb/compose';
-import type { SourceFingerprintScope } from '@psb/core-schema';
+import type { Diagnostic, SourceFingerprintScope } from '@psb/core-schema';
 import { sha256Hex } from '@psb/media';
 import { canonicalJson, scopeDigest } from '@psb/project-io';
+import { createDiagnostic } from '@psb/validation';
 
 import { diagnosticsError, preconditionError, usageError, type CliFailure } from '../errors.js';
 import { withWriteLock } from '../lock.js';
@@ -171,6 +173,15 @@ export async function runPublish(
     if (rejected !== null) {
       return failed(rejected);
     }
+    const excludes = dedupeExcludes(publish.excludes);
+    const homeRejected = rejectHomeExclude(excludes, layers.value);
+    if (homeRejected !== null) {
+      return failed(homeRejected);
+    }
+    const dangling = danglingCatalogFailure(excludes, layers.value, root);
+    if (dangling !== null) {
+      return failed(dangling);
+    }
 
     // 4. 发布级检查（锁外、只读）：CHK-06 全量哈希 + CHK-07/08/09 关系（§5.4「发布级检查
     //    ……有阻塞结论 → 退出码 1，不写正式产物」）。save/source 级一起跑：它们是 publish
@@ -191,7 +202,7 @@ export async function runPublish(
         ...(global.session === undefined ? {} : { sessionId: global.session }),
       },
       { waitSeconds: global.waitSeconds },
-      async () => publishToDist(ctx, { global, publish, layers: layers.value, locales }),
+      async () => publishToDist(ctx, { global, excludes, layers: layers.value, locales }),
     );
     if (!locked.ok) {
       return failed(locked.failure);
@@ -238,9 +249,24 @@ export async function runPublish(
   }
 }
 
+type ExcludeInput = { readonly kind: 'page' | 'work'; readonly id: string };
+
+/** 同一条 `--exclude` 重复出现只算一次，留档与排除集合都不重复。 */
+function dedupeExcludes(excludes: readonly ExcludeInput[]): readonly ExcludeInput[] {
+  const seen = new Set<string>();
+  return excludes.filter((exclude) => {
+    const key = `${exclude.kind}:${exclude.id}`;
+    if (seen.has(key)) {
+      return false;
+    }
+    seen.add(key);
+    return true;
+  });
+}
+
 /** `--exclude` 指向不存在的实体 → usage（退出码 2，§5.4）。 */
 function rejectUnknownExcludes(
-  excludes: readonly { readonly kind: 'page' | 'work'; readonly id: string }[],
+  excludes: readonly ExcludeInput[],
   layers: ProjectLayers,
 ): CliFailure | null {
   const pageIds = new Set(layers.pages.map((page) => page.id));
@@ -256,6 +282,80 @@ function rejectUnknownExcludes(
     }
   }
   return null;
+}
+
+/** 首页不可排除：产物必须有首页（ADR-0031 / D-162）。 */
+function rejectHomeExclude(
+  excludes: readonly ExcludeInput[],
+  layers: ProjectLayers,
+): CliFailure | null {
+  const home = layers.pages.find((page) => page.kind === 'home');
+  if (home === undefined) {
+    return null;
+  }
+  if (!excludes.some((exclude) => exclude.kind === 'page' && exclude.id === home.id)) {
+    return null;
+  }
+  return usageError({
+    arg: '--exclude',
+    expected: '首页不可排除（产物必须有首页）',
+    received: `page:${home.id}`,
+  });
+}
+
+/**
+ * 未排除页面的 catalog 条目指向被排除页面 → precondition / invalid-state / 退出 2。
+ *
+ * 复用 `page.catalog_target_missing`：从产物看，目标页就是缺了；额外补出引用页与条目，
+ * 让人知道该改哪一条（ADR-0031 / D-162）。导航项不走这里——直接移除不算悬空。
+ */
+function danglingCatalogFailure(
+  excludes: readonly ExcludeInput[],
+  layers: ProjectLayers,
+  root: string,
+): CliFailure | null {
+  const excludedPages = new Set(
+    excludes.filter((exclude) => exclude.kind === 'page').map((exclude) => exclude.id),
+  );
+  if (excludedPages.size === 0) {
+    return null;
+  }
+  const diagnostics: Diagnostic[] = [];
+  for (const page of layers.pages) {
+    if (excludedPages.has(page.id)) {
+      continue;
+    }
+    page.modules.forEach((module, moduleIndex) => {
+      if (module.type !== 'catalog') {
+        return;
+      }
+      module.entries.forEach((entry, entryIndex) => {
+        if (entry.target.kind !== 'page' || !excludedPages.has(entry.target.pageId)) {
+          return;
+        }
+        diagnostics.push(
+          createDiagnostic({
+            code: 'page.catalog_target_missing',
+            params: {
+              pageId: page.id,
+              moduleIndex,
+              entryIndex,
+              entryTitle: entry.title,
+            },
+            target: { kind: 'module', id: `${page.id}#${String(moduleIndex)}` },
+          }),
+        );
+      });
+    });
+  }
+  if (diagnostics.length === 0) {
+    return null;
+  }
+  return {
+    errorKind: 'precondition',
+    precondition: { reason: 'invalid-state', path: root },
+    diagnostics,
+  };
 }
 
 interface PublishReport {
@@ -276,7 +376,7 @@ async function publishToDist(
   ctx: CommandContext,
   options: {
     readonly global: GlobalArgs;
-    readonly publish: PublishArgs;
+    readonly excludes: readonly ExcludeInput[];
     readonly layers: ProjectLayers;
     readonly locales: readonly string[];
   },
@@ -284,8 +384,12 @@ async function publishToDist(
   | { readonly ok: true; readonly value: PublishReport }
   | { readonly ok: false; readonly failure: CliFailure }
 > {
-  const { global, publish, layers, locales } = options;
+  const { global, excludes, layers, locales } = options;
   const root = layers.root;
+  const exclude = {
+    pageIds: excludes.filter((item) => item.kind === 'page').map((item) => item.id),
+    workIds: excludes.filter((item) => item.kind === 'work').map((item) => item.id),
+  };
 
   const preset = await loadPresetOf(ctx, root, layers.project.site.preset);
   if (!preset.ok) {
@@ -306,6 +410,7 @@ async function publishToDist(
       locale,
       sourceFiles,
       allowPartial: false,
+      exclude,
     });
     if (!plan.ok) {
       return { ok: false, failure: plan.failure };
@@ -325,7 +430,7 @@ async function publishToDist(
   }
 
   // 3'. 留档：--exclude 逐件落 blocking[].decision + excluded[]（M07-R08）。
-  const archive = excludeArchive(publish.excludes);
+  const archive = excludeArchive(excludes);
   const publishedAt = ctx.deps.now().toISOString();
 
   const distRoot = join(root, DIST_DIR);
@@ -399,7 +504,7 @@ function digestOf(plan: LocalePlan): string {
  * 等逐件「修复后重发」流程接上时，这里再填实 code。
  */
 function excludeArchive(
-  excludes: readonly { readonly kind: 'page' | 'work'; readonly id: string }[],
+  excludes: readonly ExcludeInput[],
 ): Pick<PublishRecord, 'blocking' | 'excluded'> {
   const blocking = excludes.map((exclude) => ({
     code: '',

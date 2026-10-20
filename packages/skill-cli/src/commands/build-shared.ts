@@ -105,6 +105,10 @@ export async function planLocale(
     readonly locale: string;
     readonly sourceFiles: readonly ScopedSourceFile[];
     readonly allowPartial: boolean;
+    readonly exclude?: {
+      readonly pageIds: readonly string[];
+      readonly workIds: readonly string[];
+    };
   },
 ): Promise<Attempt<LocalePlan>> {
   const { layers, bundle, buildId, locale, sourceFiles } = options;
@@ -121,6 +125,7 @@ export async function planLocale(
     renderContractVersion: RENDER_CONTRACT_VERSION,
     sourceFiles: [...sourceFiles],
     assetFiles: layers.assetFiles,
+    ...(options.exclude === undefined ? {} : { exclude: options.exclude }),
     sha256Hex,
   });
   if (!composed.ok) {
