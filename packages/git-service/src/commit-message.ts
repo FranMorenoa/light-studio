@@ -29,8 +29,8 @@ export interface CommitMessageInput {
   details?: Readonly<Record<string, string | number>>;
 }
 
-/** subject 必须是 `psb <command>: <非空摘要>`。 */
-const SUBJECT_PATTERN = /^psb [a-z][a-z-]*: \S/;
+/** subject 必须是 `psb <command>: <非空摘要>`；`command` 是空格分隔的小写词序列（如 `content work delete`，skill-commands.md §2.1 / §7、ADR-0038 §2.3）。 */
+const SUBJECT_PATTERN = /^psb [a-z][a-z0-9-]*(?: [a-z0-9-]+)*: \S/;
 
 /** 正文字段行必须是 `- <key>: <value>`。 */
 const DETAIL_PATTERN = /^- [^:\n]+: /;
@@ -55,7 +55,10 @@ function invalid(message: string): GitServiceError {
  */
 export function formatCommitMessage(input: CommitMessageInput): string {
   const command = input.command.trim();
-  if (!/^[a-z][a-z-]*$/.test(command)) {
+  // 命令名是空格分隔的小写词序列：既有 `init` / `build`，也有多词的内容命令
+  // `content work delete`（skill-commands.md §2.1 / §7、ADR-0038 §2.3——提交标题
+  // `psb content work delete: <标题>` 是契约要求，不是实现选择）。
+  if (!/^[a-z][a-z0-9-]*(?: [a-z0-9-]+)*$/.test(command)) {
     throw invalid(`提交信息的命令名不合法: ${JSON.stringify(input.command)}`);
   }
 

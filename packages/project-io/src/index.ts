@@ -96,12 +96,14 @@ export {
   ASSETS_DIR_NAME,
   CONTENT_DIR_NAME,
   DRAFTS_DIR_NAME,
+  GITIGNORE_FILE_NAME,
   GIT_DIR_NAME,
   LOCK_FILE_NAME,
   ORIGINALS_DIR_NAME,
   PAGES_DIR_NAME,
   PROJECT_FILE_NAME,
   PUBLIC_DIR_NAME,
+  TRASH_DIR_NAME,
   TXN_DIR_NAME,
   WORKS_DIR_NAME,
   assetsDirPath,
@@ -115,6 +117,32 @@ export {
   pagesDirPath,
   projectFilePath,
   publicDirPath,
+  trashContentEntityPath,
+  trashDirPath,
+  trashManifestPath,
   txnDirPath,
   worksDirPath,
 } from './paths.js';
+
+// —— 删除 = 移入回收区（project-layout.md §2 的 .trash/、ADR-0038、ADR-0037 §2.3 ④⑥）——
+export type {
+  TrashFailureReason,
+  TrashInput,
+  TrashKind,
+  TrashLanding,
+  TrashManifestEntry,
+  TrashOutcome,
+  TrashRecord,
+  TrashReferences,
+} from './trash.js';
+export {
+  ensureTrashGitignoreLine,
+  moveCollectionToTrash,
+  movePageToTrash,
+  moveWorkToTrash,
+  readTrashManifest,
+} from './trash.js';
+
+// —— 页面撤下 / 取回的状态层（ADR-0037 §2.3 ⑪⑫；命令外壳在后续批次）——
+export type { WithdrawnOutcome } from './withdrawn.js';
+export { setPageWithdrawn } from './withdrawn.js';

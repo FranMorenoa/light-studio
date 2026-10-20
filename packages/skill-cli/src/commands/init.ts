@@ -70,6 +70,8 @@ const IMAGE_EXTENSIONS: ReadonlySet<string> = new Set([
  *
  * 只忽略「本机状态」与「可重建产物」：草稿、事务目录、锁、派生图与产物清单都在里面，
  * 而 `assets/originals/` 按 D-031 默认不提交——原件大、有备份、可由用户自己决定。
+ * `.trash/` 是删除回收区，不进 Git（ADR-0038 §2.2）：既有项目由写入 `.trash/` 的
+ * 命令幂等补该行（`@psb/project-io` 的 `ensureTrashGitignoreLine`）。
  */
 const GITIGNORE_TEXT = [
   '# 由 psb init 生成（project-layout.md §10）',
@@ -77,6 +79,7 @@ const GITIGNORE_TEXT = [
   '.txn/',
   '.drafts/',
   '.studio/',
+  '.trash/',
   'dist/',
   'assets/originals/',
   '',
