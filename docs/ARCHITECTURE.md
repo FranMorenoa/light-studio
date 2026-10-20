@@ -203,6 +203,11 @@
 | D-150 | **窗口安全基线**：`contextIsolation`/`sandbox` 开、`nodeIntegration` 关、开窗一律 deny、`will-navigate` 只允同源 | **已定 2026-10-19（ADR-0028）** | 页面渲染本地项目内容，不能当可信页面；偏离默认必须有单独理由 | 中 |
 | D-151 | **v0 不打包、不签名、不自动更新、无托盘/多窗口**：交付是 `pnpm desktop` 与 `apps/desktop` 目录 | **已定 2026-10-19（ADR-0028）** | 分发成本不是产品能力；IPC 与生命周期还可能变，先打包会让签名与更新一起返工 | 低 |
 | D-152 | **壳的测试边界**：纯函数进 `tests/unit/studio/desktop/*`（23 条，不起 Electron）；`_electron` e2e 不进 `pnpm test:e2e`（Windows 二进制 + CI 无显示会造假红）；`pnpm --filter @psb/desktop smoke` 只带三重隔离手工/本机跑并记日志 | **已定 2026-10-19（ADR-0028）** | 门禁要能在任何机器上稳定跑；Electron 进程级验证等壳稳定后单开 `test:desktop` | 低 |
+| D-153 | **生产界面由内核同源提供**：`startStudio` 增可选 `--ui-dir`，有值时非 `/api/*` 的 GET/HEAD 走静态文件并回退 `index.html`；URL 解码后拒 `.`/`..`/盘符/反斜杠，`realpath` 复核必须落在 `uiDir` 内 | **已定 2026-10-20（ADR-0029）** | 安装包不能带 Vite；另起静态服务器会多一个端口与一套跨源令牌处理 | 低 |
+| D-154 | **生产内核打单文件**：esbuild（`@psb/source` 条件、external `sharp`/`@img/*`、ESM `createRequire` 垫片）产出 `apps/desktop/dist/kernel/server.mjs`；入口在 `apps/studio/scripts/kernel-entry.mjs`；sharp 等原生件复制到 `kernel/node_modules` 并随 `extraResources` 分发 | **已定 2026-10-20（ADR-0029）** | 安装包不能带 TS 源码与 Vite；入口放 desktop 会触发跨 workspace 相对 import 门禁 | 中 |
+| D-155 | **electron-builder 26.15.3 打 Windows 包**：只进根 `devDependencies`，桌面 `dependencies` 保持空；`asar + extraResources`（kernel / ui / templates）；目标 NSIS + portable x64；图标由零依赖脚本生成 | **已定 2026-10-20（ADR-0029）** | 手写 asar/NSIS 出错面更大；内核与原生件放 asar 外避免 `ERR_DLOPEN_FAILED` | 中 |
+| D-156 | **启动按 `app.isPackaged` 分支**：生产只起内核（`resources/kernel/server.mjs` + `--ui-dir`）并加载其地址，不再 spawn pnpm；壳负责开窗前 `/api/open`；预览 iframe 的 `x-psb-token` 只对 `/api/preview/*` 注入；`REPO_ROOT` 只服务开发路径 | **已定 2026-10-20（ADR-0029）** | 分支点收在「怎么起服务」一处，窗口与 IPC 不复制 | 中 |
+| D-157 | **本轮不签名、不自动更新**：产物为 `NotSigned`，SmartScreen 拦截是可接受交付；打包冒烟 `smoke:packaged` 独立于 `pnpm check`，以装出来的 exe 为准 | **已定 2026-10-20（ADR-0029）** | 签名与更新是分发成本；Electron 进 `check` 会在无显示环境假红 | 中 |
 
 ## 3. 硬约束
 
@@ -1127,6 +1132,17 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **汇流**：`--no-ff` 并入 `main` = `8fefaee`（父 `f195ca4` / `86c8533`）。
 - **拍板补记**：D-145 的 mac 位留着不启用（v0 只做 Windows）；D-149 的「壳自选根目录」在 v0 = 必须显式 `--project` 或拖拽，不读上次；D-152 的桥面为五个方法（`openProject`/`currentProject`/`importPaths`/`revealInFolder`/`onProjectChanged`）。
 - **未做**：打包 / 签名 / 自动更新（D-151）、托盘与通知、壳的完整 e2e、Vite dev 模式的外网可达收紧、`--smoke` 与 dev 代理同时开的端口双占风险（记在 `docs/records/2026-10-19-w6-report.md` §6）。
+
+### Round 33（2026-10-20，阶段 3 第二片：桌面打包与生产模式）
+
+- **任务**：在单工作树 `desktop-package-A`（分支 `feat/w7-a-package`）按 `docs/dev/wave7-brief.md` 把薄壳推进到可安装：生产界面同源静态、内核打单文件、electron-builder 出安装包、`app.isPackaged` 启动分支、打包冒烟；主会话独立复验后汇流。
+- **交付**：7 提交（HEAD `789f472`）——S0 可行性探针、S1 内核 `--ui-dir` 同源静态、S2 esbuild 内核 + sharp 原生件、S3 electron-builder 配置与产物、S4 生产启动分支、S5 冒烟/ADR/报告、补记未实跑路径；新增 `apps/studio/src/server/static.ts`、`apps/studio/scripts/kernel-entry.mjs`、`apps/desktop/electron-builder.yml` 与四个构建/冒烟脚本；`docs/adr/0029-desktop-packaging.md`。
+- **产物（实测）**：`release/win-unpacked/摄影建站工具.exe` 247,199,744 B、`release/摄影建站工具-0.0.0-x64.exe` 118,819,029 B、`摄影建站工具-0.0.0-x64-portable.exe` 118,563,170 B；`win-unpacked` 约 393 MB；签名状态 `NotSigned`；`resources` 布局 app.asar 36 KB / kernel ≈24 MB / ui 473 KB / templates 20 KB。
+- **独立验证**：`pnpm check` 107 文件 1173 通过 + 1 跳过；`pnpm docs:check` 8 条全绿；`pnpm --filter @psb/desktop smoke:packaged` → PASS（会话就绪、无令牌 401、带令牌 200、界面 200）；合并后在 `main` 复跑同样数字。
+- **汇流**：`--no-ff` 并入 `main` = `abca5c7`（父 `831c622` / `789f472`）；D-153～D-157 进 §2，`ADR-0029` 转「已接受」。
+- **偏差（均记 ADR-0029 §3.4）**：根 `eslint.config.mjs` 加 `**/release/**` 忽略（不加则打包产物被 `eslint .` 当源码扫，`check` 必红）；内核入口放 `apps/studio/scripts/`（放 desktop 会触发跨 workspace 相对 import 门禁）；静态能力落 `routes.ts`/`index.ts`/`types.ts`/`static.ts`（必须挂在同一 `handleRequest`）；`--smoke` 只是标记、冒烟判定看会话文件与健康接口；生产界面只用 API 走通「导入 → 预览 → 发布」，未把 CDP 驱动界面入库；产物版本仍是 `0.0.0`。
+- **未做 / 风险**：安装器未实跑（验收在 `win-unpacked` 上完成，NSIS/portable 只验证了构建产物）；打包包上的首次原生选择器与 `recent.json` 未复测；签名、自动更新、托盘通知、壳完整 e2e 仍后置；构建机对 `app.asar` 有只写句柄，需 `release/pkg-<n>` 镜像后再覆盖（本机工具链问题，`release/` 已 gitignore）；`apps/desktop/release-tmp/` 是被句柄占住的空壳，未入库。
+- **生产构建补修**：`@psb/ui-kit` 的 CSS 在生产构建被 treeshake 丢掉（dev 不受影响），在 `apps/studio/vite.config.mjs` 设 `build.rollupOptions.treeshake: false` 恢复，CSS 6.78 KB、JS +10.5 KB（ADR-0029 §3.2）。
 
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。

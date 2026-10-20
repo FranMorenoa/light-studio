@@ -4,7 +4,7 @@ status: active
 
 # ADR-0029：桌面打包与生产模式（Windows 安装包）
 
-- 状态：待汇流（建议 D-153～D-157；主会话落 `ARCHITECTURE.md` §2 后转「已接受」）
+- 状态：已接受（2026-10-20 汇流，D-153～D-157 已落 `ARCHITECTURE.md` §2，Round 33）
 - 日期：2026-10-20
 - 决策者：Wave 7 A 树按 `docs/dev/wave7-brief.md` 执行；产物范围与「未签名可接受」由站长在 2026-10-19 拍板
 - 关联：`docs/adr/0028-desktop-shell-v0.md`（D-151 把打包排到 v0 之后）、`docs/dev/wave7-brief.md`（任务书）、`docs/dev/toolchain.md` §4.2（electron / esbuild / electron-builder 版本单点）、`docs/architecture/studio-http.md` §1（生产模式启动一段）
