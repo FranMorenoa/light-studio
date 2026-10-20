@@ -14,6 +14,7 @@ import { _electron as electron, expect, test } from '@playwright/test';
 import type { ElectronApplication, Page } from '@playwright/test';
 
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import type { ChildProcess } from 'node:child_process';
 import { cpSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
@@ -27,6 +28,12 @@ const PROJECT_DIR = join(TMP_ROOT, 'project');
 const ELECTRON_EXE = createRequire(join(APP_DIR, 'package.json'))('electron') as string;
 
 const apps: ElectronApplication[] = [];
+
+/** 测试在主进程里留下的通知桩（S3 通知用例）。 */
+interface NotifyProbe {
+  __psbNotifyShown?: { title: string; body: string }[];
+  __psbNotifyClick?: (() => void) | null;
+}
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolveSleep) => {
@@ -66,6 +73,39 @@ function baseEnv(userData: string): Record<string, string> {
 
 function userDataFor(label: string): string {
   return mkdtempSync(join(TMP_ROOT, `userdata-${label}-`));
+}
+
+/** 共用同一 userData 的第二个实例（单实例锁落在 userData 上）。 */
+function launchSecond(userData: string): ChildProcess {
+  return spawn(ELECTRON_EXE, [APP_DIR], {
+    cwd: REPO_ROOT,
+    env: baseEnv(userData),
+    stdio: 'ignore',
+    windowsHide: true,
+  });
+}
+
+function waitForExit(child: ChildProcess, timeoutMs: number): Promise<number | null> {
+  return new Promise<number | null>((resolveExit, rejectExit) => {
+    const timer = setTimeout(() => {
+      child.kill();
+      rejectExit(new Error(`第二个实例 ${String(timeoutMs)}ms 内没有退出`));
+    }, timeoutMs);
+    child.once('exit', (exitCode) => {
+      clearTimeout(timer);
+      resolveExit(exitCode);
+    });
+    child.once('error', (error) => {
+      clearTimeout(timer);
+      rejectExit(error);
+    });
+  });
+}
+
+function isWindowVisible(app: ElectronApplication): Promise<boolean> {
+  return app.evaluate(
+    ({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.isVisible() ?? false,
+  );
 }
 
 async function launchApp(
@@ -201,26 +241,94 @@ test('reveal：根内素材放行到 shell.showItemInFolder，根外路径拒绝
 test('单实例：同一 userData 再起一个进程立即退出，首窗还在', async () => {
   // launchApp 返回它实际使用的 userData；第二个进程必须共用它才会撞单实例锁。
   const { page, userData } = await launchApp('single');
-  const second = spawn(ELECTRON_EXE, [APP_DIR], {
-    cwd: REPO_ROOT,
-    env: baseEnv(userData),
-    stdio: 'ignore',
-    windowsHide: true,
-  });
-  const code = await new Promise<number | null>((resolveExit, rejectExit) => {
-    const timer = setTimeout(() => {
-      second.kill();
-      rejectExit(new Error('第二个实例 30 秒内没有退出'));
-    }, 30_000);
-    second.once('exit', (exitCode) => {
-      clearTimeout(timer);
-      resolveExit(exitCode);
-    });
-    second.once('error', (error) => {
-      clearTimeout(timer);
-      rejectExit(error);
-    });
-  });
+  const code = await waitForExit(launchSecond(userData), 30_000);
   expect(code).toBe(0);
   await expect(page.getByRole('list', { name: '工作台导航' })).toBeVisible();
+});
+
+test('托盘：关窗只隐藏不退出，第二个实例把窗口唤回', async () => {
+  const { app, page, userData } = await launchApp('tray');
+  await app.evaluate(({ BrowserWindow }) => {
+    BrowserWindow.getAllWindows()[0]?.close();
+  });
+  // 关窗被 close 拦截 → hide；进程仍在（还能 evaluate），说明走的是托盘路径。
+  await expect.poll(() => isWindowVisible(app)).toBe(false);
+  const code = await waitForExit(launchSecond(userData), 30_000);
+  expect(code).toBe(0);
+  await expect.poll(() => isWindowVisible(app)).toBe(true);
+  await expect(page.getByRole('list', { name: '工作台导航' })).toBeVisible();
+});
+
+test('通知：窗口隐藏时构建完成才通知，点击回到窗口', async () => {
+  const { app, page } = await launchApp('notify');
+  // Notification 导出不可替换（getter），改桩原型：show 只记录，不发真 toast；
+  // on 捕获 click，测试里直接调用回调来验证「点击聚焦」。
+  await app.evaluate(({ Notification }) => {
+    const scope = globalThis as unknown as NotifyProbe;
+    scope.__psbNotifyShown = [];
+    scope.__psbNotifyClick = null;
+    Object.defineProperty(Notification.prototype, 'show', {
+      configurable: true,
+      writable: true,
+      value(this: { title: string; body: string }) {
+        scope.__psbNotifyShown?.push({ title: this.title, body: this.body });
+      },
+    });
+    Object.defineProperty(Notification.prototype, 'on', {
+      configurable: true,
+      writable: true,
+      value(event: string, listener: () => void) {
+        if (event === 'click') {
+          scope.__psbNotifyClick = listener;
+        }
+      },
+    });
+  });
+
+  // 窗口可见：调桥不弹通知。
+  expect(await page.evaluate(() => window.psbDesktop?.notifyBuildDone() ?? false)).toBe(false);
+  await expect
+    .poll(() =>
+      app.evaluate(() => (globalThis as unknown as NotifyProbe).__psbNotifyShown?.length ?? 0),
+    )
+    .toBe(0);
+
+  // 隐藏窗口后走真实构建：SSE task.done → StudioApp 调桥 → 通知。
+  await page
+    .getByRole('list', { name: '工作台导航' })
+    .getByRole('link', { name: '预览', exact: true })
+    .click();
+  await expect(page.getByRole('heading', { name: '预览', exact: true })).toBeVisible();
+  await app.evaluate(({ BrowserWindow }) => {
+    BrowserWindow.getAllWindows()[0]?.hide();
+  });
+  // 窗口已隐藏，Playwright 的可见性检查会拦住 click；直接触发 DOM click，
+  // 模拟「用户点了构建之后把窗口收进托盘」。
+  await page.evaluate(() => {
+    const button = [...document.querySelectorAll('button')].find(
+      (node) => node.textContent === '构建预览',
+    );
+    if (!(button instanceof HTMLButtonElement)) {
+      throw new Error('没有构建预览按钮');
+    }
+    button.click();
+  });
+  await expect
+    .poll(
+      () =>
+        app.evaluate(() => (globalThis as unknown as NotifyProbe).__psbNotifyShown?.length ?? 0),
+      { timeout: 120_000 },
+    )
+    .toBe(1);
+
+  const shown = await app.evaluate(
+    () => (globalThis as unknown as NotifyProbe).__psbNotifyShown ?? [],
+  );
+  expect(shown[0]?.title).toBe('构建完成');
+  expect(shown[0]?.body).toContain('预览已更新');
+
+  await app.evaluate(() => {
+    (globalThis as unknown as NotifyProbe).__psbNotifyClick?.();
+  });
+  await expect.poll(() => isWindowVisible(app)).toBe(true);
 });

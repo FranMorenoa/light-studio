@@ -45,6 +45,8 @@ interface PsbDesktopBridge {
     | { ok: true; directory: string }
     | { ok: false; reason: 'no-project' | 'outside-root' | 'expect-one-directory' }
   >;
+  /** 构建任务成功完成：主进程在窗口不可见时发系统通知，返回是否发出。 */
+  notifyBuildDone(): Promise<boolean>;
 }
 
 interface Window {

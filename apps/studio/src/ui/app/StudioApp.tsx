@@ -145,6 +145,10 @@ export function StudioApp(props: StudioAppProps): ReactElement {
     () =>
       client.subscribe((event) => {
         setBuild((previous) => reduceBuildEvent(previous, event));
+        if (event.type === 'task.done' && event.ok) {
+          // 预览与发布走同一条成功收尾；壳只在窗口不可见时发通知，失败不打扰。
+          void window.psbDesktop?.notifyBuildDone().catch(() => undefined);
+        }
         if (event.type === 'preview.ready') {
           // 构建完成才探测：任务队列里 precheck/write 之间探测只会拿到旧的 missing。
           refreshPreview();

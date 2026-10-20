@@ -8,12 +8,16 @@
  * 启动编排（D-145 / D-146）：项目根按 `--project` → 最近项目 → 原生选择器（最多
  * 3 次）解析；先 API 再界面（Vite 配置加载时读 `session.json` 配反代），界面端口
  * 由壳选好重试至多三次；任一子进程意外退出 → 弹错误框并退出，不做静默重启。
- * 单实例：第二次启动聚焦已有窗口，带 `--project` 时直接切到那个项目。
- * 会话交接（D-147）：`psb:session:sync` 在窗口加载前可同步取 `{ root, apiPort,
- * token, uiUrl }`，preload 转交界面。
+ * 单实例：第二次启动聚焦已有窗口（被收进托盘时先唤出），带 `--project` 时直接
+ * 切到那个项目。会话交接（D-147）：`psb:session:sync` 在窗口加载前可同步取
+ * `{ root, apiPort, token, uiUrl }`，preload 转交界面。
+ *
+ * Wave 8 S3：窗口关闭改为收进托盘（托盘不可用时退回关窗即退出），托盘菜单提供
+ * 显示窗口 / 打开最近项目 / 退出；构建任务成功完成且窗口不可见时发系统通知，
+ * 点击唤回窗口。托盘与通知的失败一律只记日志，不阻断主流程。
  */
 import { existsSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import type { ChildProcess } from 'node:child_process';
 
 import {
@@ -21,8 +25,13 @@ import {
   BrowserWindow,
   dialog,
   ipcMain,
+  Menu,
+  nativeImage,
+  Notification,
   session as electronSession,
   shell,
+  Tray,
+  type MenuItemConstructorOptions,
   type OpenDialogOptions,
 } from 'electron';
 
@@ -73,6 +82,13 @@ if (userDataOverride !== undefined && userDataOverride.length > 0) {
   app.setPath('userData', userDataOverride);
 }
 
+// Windows 通知按 AppUserModelID 归组；安装包的开始菜单快捷方式由 electron-builder
+// 按同一个 appId 写入。开发期没有快捷方式时系统可能静默不显示（notifyBuildDone
+// 已把它降级为日志），不影响主流程。
+if (process.platform === 'win32') {
+  app.setAppUserModelId('com.psb.studio');
+}
+
 /** 本壳拉起的子进程（安装包里只有内核，没有界面子进程）；null = 还没起或已收尾。 */
 let running: { api: ChildProcess; ui: ChildProcess | null } | null = null;
 let session: DesktopSession | null = null;
@@ -82,6 +98,10 @@ let quitting = false;
 let generation = 0;
 /** 起会话进行中（防重入：openProject 与启动流程并发时后者直接拒绝）。 */
 let booting = false;
+/** 托盘：创建失败保持 null，此时关窗走「关窗即退出」。 */
+let tray: Tray | null = null;
+/** 最近一条通知的引用：持有到关闭，避免通知对象被回收后点击回调失效。 */
+let lastNotification: Notification | null = null;
 
 // D-147：preload 在窗口加载时 sendSync 一次，处理器必须先于第一个窗口注册。
 ipcMain.on('psb:session:sync', (event) => {
@@ -91,6 +111,7 @@ ipcMain.handle('psb:project:pick', () => pickProjectRoot(1));
 ipcMain.handle('psb:project:open', (_event, root: unknown) => openProject(root));
 ipcMain.handle('psb:reveal', (_event, target: unknown) => revealInFolder(target));
 ipcMain.handle('psb:import:paths', (_event, paths: unknown) => resolveImportPathsForSession(paths));
+ipcMain.handle('psb:notify:build-done', () => notifyBuildDone());
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
@@ -104,7 +125,7 @@ if (!app.requestSingleInstanceLock()) {
   });
 }
 
-// 关窗即退出：Studio 服务是壳的子进程，before-quit 里收尾，壳死了服务跟着死。
+// 托盘可用时关窗只隐藏；托盘不可用（或正在退出）才走到这里，此时关窗即退出。
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
     app.quit();
@@ -113,6 +134,8 @@ app.on('window-all-closed', () => {
 
 app.on('before-quit', () => {
   quitting = true;
+  tray?.destroy();
+  tray = null;
   stopRunning();
 });
 
@@ -199,8 +222,11 @@ async function startSession(projectRoot: string): Promise<void> {
     }
     createMainWindow(state, started.uiUrl, {
       onOpenProject: () => void openProject(undefined),
+      shouldHideOnClose: () => tray !== null && !quitting,
     });
-    void recordRecent(projectRoot);
+    createTray();
+    // 最近项目写完再刷一次托盘菜单：本次打开的项目排在最前。
+    void recordRecent(projectRoot).then(() => refreshTrayMenu());
   } catch (error: unknown) {
     stopRunning();
     session = null;
@@ -361,15 +387,124 @@ async function handleSecondInstance(argv: readonly string[]): Promise<void> {
       return;
     }
   }
-  focusMainWindow();
+  showMainWindow();
 }
 
-function focusMainWindow(): void {
-  for (const win of BrowserWindow.getAllWindows()) {
-    if (win.isMinimized()) {
-      win.restore();
+/** 托盘与第二实例共用的前台动作：隐藏/最小化的窗口先恢复再聚焦。 */
+function showMainWindow(): void {
+  const win = BrowserWindow.getAllWindows()[0];
+  if (win === undefined) {
+    return;
+  }
+  if (win.isMinimized()) {
+    win.restore();
+  }
+  if (!win.isVisible()) {
+    win.show();
+  }
+  win.focus();
+}
+
+/** 托盘图标：开发期读 build/icon.png（make-icon 产物），安装包读 extraResources。 */
+function trayIconPath(): string {
+  return app.isPackaged
+    ? join(process.resourcesPath, 'icon.png')
+    : join(app.getAppPath(), 'build', 'icon.png');
+}
+
+/**
+ * 建托盘。图标缺失 / 系统不允许 tray 时只记日志并保持 tray === null——关窗随之
+ * 退回「关窗即退出」，不会把窗口藏进一个无法唤回的状态。
+ */
+function createTray(): void {
+  if (tray !== null) {
+    return;
+  }
+  try {
+    const icon = nativeImage.createFromPath(trayIconPath());
+    if (icon.isEmpty()) {
+      throw new Error(`图标为空：${trayIconPath()}`);
     }
-    win.focus();
+    tray = new Tray(icon.resize({ width: 16, height: 16 }));
+    tray.setToolTip('摄影建站工具');
+    tray.on('click', showMainWindow);
+    void refreshTrayMenu();
+  } catch (error) {
+    tray = null;
+    console.warn('[psb-desktop] 托盘不可用，关窗将直接退出：', error);
+  }
+}
+
+/** 托盘菜单（显示窗口 / 打开最近项目 / 退出）；读盘失败按「没有最近项目」处理。 */
+async function refreshTrayMenu(): Promise<void> {
+  if (tray === null) {
+    return;
+  }
+  let recent: RecentEntry[] = [];
+  try {
+    recent = await readValidRecent();
+  } catch (error) {
+    console.warn('[psb-desktop] 读取最近项目失败，托盘菜单退回空表：', error);
+  }
+  if (tray === null) {
+    return;
+  }
+  const recentItems: MenuItemConstructorOptions[] =
+    recent.length === 0
+      ? [{ label: '（没有最近项目）', enabled: false }]
+      : recent.map((entry) => ({
+          label: basename(entry.root),
+          click: () => {
+            void openProject(entry.root);
+          },
+        }));
+  tray.setContextMenu(
+    Menu.buildFromTemplate([
+      { label: '显示窗口', click: showMainWindow },
+      { label: '打开最近项目', submenu: recentItems },
+      { type: 'separator' },
+      {
+        label: '退出',
+        click: () => {
+          app.quit();
+        },
+      },
+    ]),
+  );
+}
+
+/**
+ * 构建完成通知（S3）：窗口可见时不打扰；不可见（含最小化/收进托盘）才发。
+ * 通知不可用或创建失败只记日志，返回 false。
+ */
+function notifyBuildDone(): boolean {
+  const win = BrowserWindow.getAllWindows()[0];
+  if (win !== undefined && win.isVisible() && !win.isMinimized()) {
+    return false;
+  }
+  try {
+    if (!Notification.isSupported()) {
+      console.warn('[psb-desktop] 系统通知不可用，跳过构建完成通知');
+      return false;
+    }
+    const notification = new Notification({
+      title: '构建完成',
+      body: '预览已更新，点击回到 Studio。',
+    });
+    lastNotification = notification;
+    notification.on('click', () => {
+      showMainWindow();
+    });
+    notification.on('close', () => {
+      if (lastNotification === notification) {
+        lastNotification = null;
+      }
+    });
+    notification.show();
+    return true;
+  } catch (error) {
+    console.warn('[psb-desktop] 构建完成通知失败：', error);
+    return false;
   }
 }
 
