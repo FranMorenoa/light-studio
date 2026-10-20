@@ -229,6 +229,81 @@ describe('保存页面的 modules 编排（Wave 5 S5：形状校验归 PageSchem
   });
 });
 
+describe('保存页面的模块字段（Wave 9 S3：走既有 page body 替换）', () => {
+  const EDITED_MODULES = [
+    {
+      type: 'section',
+      title: '章节字段（改）',
+      intro: { 'zh-CN': '中文简介（改）', en: 'English intro' },
+      source: { mode: 'fixed', workIds: [WORK_FILE] },
+    },
+    {
+      type: 'catalog',
+      entries: [
+        {
+          title: '条目一',
+          intro: '条目简介',
+          imageAssetId: null,
+          // 指向本页第 0 个模块（section 的 index 是模块下标，template-contract §6.2）。
+          target: { kind: 'section', index: 0 },
+          showCount: true,
+        },
+      ],
+    },
+    {
+      type: 'gallery',
+      title: '展列字段（改）',
+      source: { mode: 'follow', collectionId: COLLECTION_ID, includeDescendants: true },
+    },
+  ] as const;
+
+  it('三类模块字段一起改 → 保存成功，重新读取逐字段一致', async () => {
+    const response = await api(server, 'POST', '/api/save', {
+      body: { kind: 'page', id: PAGE_FILE, patch: { modules: EDITED_MODULES } },
+    });
+    expect(response.status).toBe(200);
+    expect((response.json() as { ok: boolean }).ok).toBe(true);
+
+    const read = await api(server, 'GET', `/api/content/page/${PAGE_FILE}`);
+    const page = read.json() as {
+      ok: boolean;
+      value?: { frontmatter: Record<string, unknown> };
+    };
+    expect(page.ok).toBe(true);
+    // 读回的数组与写入的逐字段相等（顺序、本地化 intro、catalog target、source 都算）。
+    expect(page.value?.frontmatter['modules']).toEqual(EDITED_MODULES);
+  });
+
+  it('字段级非法形状（section.title 是数字）→ schema + issues 定位，文件字节不动', async () => {
+    const file = join(root, 'content', 'pages', `${PAGE_FILE}.md`);
+    const beforeBytes = await readFile(file, 'utf8');
+    const response = await api(server, 'POST', '/api/save', {
+      body: {
+        kind: 'page',
+        id: PAGE_FILE,
+        // 字段层面的错（不是整个模块未知）：标题给数字，PageSchema 应逐条指出位置。
+        patch: {
+          modules: [
+            { type: 'section', title: 42, intro: {}, source: { mode: 'fixed', workIds: [] } },
+          ],
+        },
+      },
+    });
+    expect(response.status).toBe(200);
+    const envelope = response.json() as {
+      ok: boolean;
+      errorKind?: string;
+      issues?: readonly { path: string; sourceFile?: string }[];
+    };
+    expect(envelope.ok).toBe(false);
+    expect(envelope.errorKind).toBe('schema');
+    const located = envelope.issues?.find((issue) => issue.path === 'modules.0.title');
+    expect(located, 'issues 应给出模块字段的位置').toBeDefined();
+    expect(located?.sourceFile).toBe(`content/pages/${PAGE_FILE}.md`);
+    expect(await readFile(file, 'utf8')).toBe(beforeBytes);
+  });
+});
+
 describe('保存合集（collections.json 定点改）', () => {
   it('改 name：目标条目更新、兄弟条目不动', async () => {
     const file = join(root, 'content', 'collections.json');

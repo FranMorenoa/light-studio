@@ -3,7 +3,7 @@ title: 构建产物与指纹
 summary: dist 结构、manifest 字段、指纹算法、过期判断、预览与发布（G-08）
 status: frozen
 frozen: 2026-10-18
-updated: 2026-10-18
+updated: 2026-10-20
 sources:
   - docs/specs/data-model.md
   - docs/specs/project-layout.md
@@ -25,7 +25,7 @@ sources:
 | --- | --- | --- | --- |
 | C1 | 每种语言一份**独立**产物，不做 `/en/` 子路径单产物 | D-018 | `dist/<locale>/` 自包含：自己的地址池快照、自己的导航、自己的 manifest。任一语言可单独上传 |
 | C2 | 地址池按语言独立，允许跨语言同名 | D-021 | 产物内不得出现「从别的语言的地址推导本语言地址」的逻辑；跨语言关联只靠 `pageId` |
-| C3 | 只输出「选定页面 + 实际引用的合格作品与必要图片」 | M06-R01 | 素材库里未发布的照片**一个字节都不进 dist**；`assets[]` 是引用闭包的结果，不是全库拷贝 |
+| C3 | 只输出「选定页面 + 实际引用的合格作品与必要图片」 | M06-R01 | 素材库里未发布的照片**一个字节都不进 dist**；`assets[]` 是引用闭包的结果，不是全库拷贝；发布级 `--exclude` 先于闭包计算生效，被排除页面/作品及其专属素材不进入产物（`skill-commands.md` §5.4） |
 | C4 | 保存 ≠ 检查 ≠ 上线；真实预览必须与已生效结果区分 | M01-R03 | 预览目录与正式目录物理分离；发布只从新构建的产物走，不接受「预览就地转正」 |
 | C5 | 检查结论绑定受检状态，外部变化要让结论过期 | M07-R04 | 产物必须记录**输入指纹**，让人在只读状态下也能判断「结论还算不算数」 |
 | C6 | 撤下保留地址、旧地址不自动跳转 | M06-R05 | 旧地址页与撤下页是**两类不同产物**，都要进清单，都不能自动跳转 |
@@ -313,7 +313,7 @@ build  --preview--> dist/.staging/<locale>-<id>/  --rename--> dist/.preview/<loc
 | `previousPublishId` | `ulid｜null` | 上一次发布（回滚指针） |
 | `manifestDigest` | `sha256` | 整个 `site-manifest.json` 规范序列化后的摘要 |
 | `blocking[]` | `{code, pageId, target, decision}` | 逐件阻塞留档（M07-R08）：被排除的页面/作品、原因 code、用户选择（排除 / 修复后重发） |
-| `excluded[]` | `{kind, id, code}` | 被排除出本次发布的实体（如只剩一张图的组照，M04-R05） |
+| `excluded[]` | `{kind, id, code}` | **实际未进入本次产物的实体**（显式 `--exclude` 的 `code` 为空串；如只剩一张图的组照，M04-R05） |
 
 **撤回**：撤回不是删除产物，而是用一次新发布覆盖（`previousPublishId` 指向被撤回的那次），并在 `blocking[]` 里记录撤回依据（引用影响清单）。产物文件本身由 `.trash/` 保留上一版，可与 `previousPublishId` 交叉核对。
 

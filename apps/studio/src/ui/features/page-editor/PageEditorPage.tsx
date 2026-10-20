@@ -1,38 +1,66 @@
 /**
- * 页面编辑页的容器（Wave 4 S5；ADR-0026 §3-4 拍板后正文开放）：取数
- * （`getPageContent`）→ 交给纯展示层（PageEditorView）→ 保存（`savePage`，
- * 服务端走 `.lock`）→ 成功后通知外层重拉全局状态（列表的标题/导航/撤下标记跟着变）。
+ * 页面编辑页的容器（Wave 4 S5；ADR-0026 §3-4 拍板后正文开放；Wave 9 S3 模块
+ * 字段编辑）：取数（`getPageContent`）→ 交给纯展示层（PageEditorView）→ 保存
+ * （`savePage`，服务端走 `.lock`）→ 成功后通知外层重拉全局状态（列表的标题/
+ * 导航/撤下标记跟着变）。
  *
- * 可编辑五个键：title / intro（源语言那条，其它语言键保留）/ inNavigation /
- * withdrawn 四个 frontmatter 键 + `body` 正文（studio-http.md §3 注对 page 与
- * work 同样开放，ADR-0026 拍板）；modules、order、parentId 不进补丁。
+ * 可编辑的 frontmatter 键：title / intro（源语言那条，其它语言键保留）/
+ * inNavigation / withdrawn + `body` 正文 + `modules`（只编辑已有模块的字段与
+ * 顺序，不新增模块类型；ADR-0031 / D-164）。order、parentId 不进补丁。
  * 界面层不碰 fs / git（ARCHITECTURE.md §11.1）。
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactElement } from 'react';
 
 import { useStudioClient } from '../../data/context.js';
+import type {
+  AssetSummaryView,
+  CollectionSummaryView,
+  PageSummaryView,
+  WorkSummaryView,
+} from '../../data/types.js';
 import { PageEditorView } from './PageEditorView.js';
 import type { PageEditorViewState } from './PageEditorView.js';
 import {
+  addCatalogEntry,
+  addFixedWork,
   buildPagePatch,
   isPageDirty,
+  moveCatalogEntry,
+  moveFixedWork,
   moveModule,
   readPageDraft,
+  removeCatalogEntry,
+  removeFixedWork,
   removeModule,
+  switchSourceMode,
+  updateCatalogEntry,
+  updateFollowSource,
+  updateModuleTitle,
+  updateSectionIntro,
 } from './page-editor-model.js';
-import type { PageDraft } from './page-editor-model.js';
+import type { CatalogEntryDraft, PageDraft, PageModuleDraft } from './page-editor-model.js';
 
 export interface PageEditorPageProps {
   /** 页面 id（路由 `#/pages/<id>` 的第二段）。 */
   readonly pageId: string;
   /** 站点源语言（project.site.sourceLocale）：简介编辑与保存都按它取/放。 */
   readonly sourceLocale: string;
+  /**
+   * 模块字段编辑的候选项（`/api/state` 的同一次快照）：目标页面、合集、
+   * 作品与素材。缺省空数组——SSR / 旧调用方仍可渲染只读摘要。
+   */
+  readonly pages?: readonly PageSummaryView[];
+  readonly collections?: readonly CollectionSummaryView[];
+  readonly works?: readonly WorkSummaryView[];
+  readonly assets?: readonly AssetSummaryView[];
   /** 保存成功后通知外层（StudioApp 重拉 /api/state，列表投影跟着变）。 */
   readonly onSaved?: () => void;
 }
 
 type ReadyState = Extract<PageEditorViewState, { status: 'ready' }>;
+
+const NO_COLLECTIONS: readonly CollectionSummaryView[] = [];
 
 export function PageEditorPage(props: PageEditorPageProps): ReactElement {
   const client = useStudioClient();
@@ -75,6 +103,15 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
     setState((current) => (current.status === 'ready' ? patch(current) : current));
   }, []);
 
+  const patchModules = useCallback(
+    (update: (modules: readonly PageModuleDraft[]) => readonly PageModuleDraft[]): void =>
+      patchReady((current) => ({
+        ...current,
+        draft: { ...current.draft, modules: update(current.draft.modules) },
+      })),
+    [patchReady],
+  );
+
   const onTitleChange = useCallback(
     (title: string): void =>
       patchReady((current) => ({ ...current, draft: { ...current.draft, title } })),
@@ -104,19 +141,72 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
   // 模块编排（Wave 5 S5）：上移/下移/删除只动数组的顺序与成员，raw 原样保留。
   const onModuleMove = useCallback(
     (index: number, delta: -1 | 1): void =>
-      patchReady((current) => ({
-        ...current,
-        draft: { ...current.draft, modules: moveModule(current.draft.modules, index, delta) },
-      })),
-    [patchReady],
+      patchModules((modules) => moveModule(modules, index, delta)),
+    [patchModules],
   );
   const onRemoveConfirm = useCallback(
-    (index: number): void =>
-      patchReady((current) => ({
-        ...current,
-        draft: { ...current.draft, modules: removeModule(current.draft.modules, index) },
-      })),
-    [patchReady],
+    (index: number): void => patchModules((modules) => removeModule(modules, index)),
+    [patchModules],
+  );
+
+  // 模块字段（Wave 9 S3）：模型函数保证「未改动的模块保持引用、无操作返回原数组」，
+  // 脏标记仍按引用比对；未知模块类型由模型层忽略。
+  const collections = useMemo(() => props.collections ?? NO_COLLECTIONS, [props.collections]);
+  const onModuleTitleChange = useCallback(
+    (index: number, title: string): void =>
+      patchModules((modules) => updateModuleTitle(modules, index, title)),
+    [patchModules],
+  );
+  const onSectionIntroChange = useCallback(
+    (index: number, locale: string, text: string): void =>
+      patchModules((modules) => updateSectionIntro(modules, index, locale, text)),
+    [patchModules],
+  );
+  const onSourceModeChange = useCallback(
+    (index: number, mode: 'follow' | 'fixed'): void =>
+      patchModules((modules) => switchSourceMode(modules, index, mode, collections)),
+    [collections, patchModules],
+  );
+  const onFollowSourceChange = useCallback(
+    (
+      index: number,
+      patch: Readonly<{ collectionId?: string; includeDescendants?: boolean }>,
+    ): void => patchModules((modules) => updateFollowSource(modules, index, patch)),
+    [patchModules],
+  );
+  const onFixedWorkAdd = useCallback(
+    (index: number, workId: string): void =>
+      patchModules((modules) => addFixedWork(modules, index, workId)),
+    [patchModules],
+  );
+  const onFixedWorkRemove = useCallback(
+    (index: number, position: number): void =>
+      patchModules((modules) => removeFixedWork(modules, index, position)),
+    [patchModules],
+  );
+  const onFixedWorkMove = useCallback(
+    (index: number, position: number, delta: -1 | 1): void =>
+      patchModules((modules) => moveFixedWork(modules, index, position, delta)),
+    [patchModules],
+  );
+  const onCatalogEntryChange = useCallback(
+    (moduleIndex: number, entryIndex: number, patch: Partial<CatalogEntryDraft>): void =>
+      patchModules((modules) => updateCatalogEntry(modules, moduleIndex, entryIndex, patch)),
+    [patchModules],
+  );
+  const onCatalogEntryAdd = useCallback(
+    (moduleIndex: number): void => patchModules((modules) => addCatalogEntry(modules, moduleIndex)),
+    [patchModules],
+  );
+  const onCatalogEntryRemove = useCallback(
+    (moduleIndex: number, entryIndex: number): void =>
+      patchModules((modules) => removeCatalogEntry(modules, moduleIndex, entryIndex)),
+    [patchModules],
+  );
+  const onCatalogEntryMove = useCallback(
+    (moduleIndex: number, entryIndex: number, delta: -1 | 1): void =>
+      patchModules((modules) => moveCatalogEntry(modules, moduleIndex, entryIndex, delta)),
+    [patchModules],
   );
 
   const onSave = useCallback((): void => {
@@ -149,6 +239,7 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
               ...(result.precondition?.path === undefined
                 ? {}
                 : { path: result.precondition.path }),
+              ...(result.issues === undefined ? {} : { issues: result.issues }),
             },
           }));
         }
@@ -159,6 +250,10 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
     <PageEditorView
       state={state}
       sourceLocale={props.sourceLocale}
+      pages={props.pages ?? []}
+      collections={collections}
+      works={props.works ?? []}
+      assets={props.assets ?? []}
       onTitleChange={onTitleChange}
       onIntroChange={onIntroChange}
       onBodyChange={onBodyChange}
@@ -166,6 +261,17 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
       onWithdrawnChange={onWithdrawnChange}
       onModuleMove={onModuleMove}
       onRemoveConfirm={onRemoveConfirm}
+      onModuleTitleChange={onModuleTitleChange}
+      onSectionIntroChange={onSectionIntroChange}
+      onSourceModeChange={onSourceModeChange}
+      onFollowSourceChange={onFollowSourceChange}
+      onFixedWorkAdd={onFixedWorkAdd}
+      onFixedWorkRemove={onFixedWorkRemove}
+      onFixedWorkMove={onFixedWorkMove}
+      onCatalogEntryChange={onCatalogEntryChange}
+      onCatalogEntryAdd={onCatalogEntryAdd}
+      onCatalogEntryRemove={onCatalogEntryRemove}
+      onCatalogEntryMove={onCatalogEntryMove}
       onSave={onSave}
     />
   );

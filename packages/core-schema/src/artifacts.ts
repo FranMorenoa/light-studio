@@ -313,6 +313,14 @@ export interface ComposeInput {
   assetFiles?: Record<string, AssetArtifactFile[]>;
   /** 上一次发布的产物清单；首次构建不传（ADR-0016 / D-069）。 */
   prevManifest?: SiteManifest;
+  /**
+   * 发布级排除集合（ADR-0031 / D-162）：页面与作品不进产物，引用闭包按排除后重算。
+   * 只在 `publish --exclude` 传入；`build` / 预览不接。
+   */
+  exclude?: {
+    readonly pageIds: readonly string[];
+    readonly workIds: readonly string[];
+  };
   /** 哈希原语，由调用方注入（ADR-0008）。 */
   sha256Hex: Sha256Hex;
 }

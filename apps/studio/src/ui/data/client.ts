@@ -30,6 +30,7 @@ import type {
   PreviewProbe,
   PublishPayload,
   PublishRecordPayload,
+  TemplateDuplicatePayload,
   TemplateSwapPayload,
   TemplatesPayload,
   SavePayload,
@@ -118,6 +119,14 @@ export interface StudioClient {
    * **不自动构建**；不兼容 / 未知 preset 给 precondition + 顶层 diagnostics。
    */
   swapTemplate(preset: string): Promise<ApiResult<TemplateSwapPayload>>;
+  /**
+   * 复制内置模板成项目模板（`POST /api/templates/duplicate`，Wave 9 S2）：
+   * 目标已存在于项目给 precondition / target-not-empty；成功不自动换版。
+   */
+  duplicateTemplate(input: {
+    readonly from: string;
+    readonly to: string;
+  }): Promise<ApiResult<TemplateDuplicatePayload>>;
   /** 探测某语言的预览是否可展示（只读路由，`/api/preview/:locale/`）。 */
   probePreview(locale: string): Promise<PreviewProbe>;
   /**
@@ -233,6 +242,7 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
     publishRecord: () => request<PublishRecordPayload>('/api/publish-record'),
     templates: () => request<TemplatesPayload>('/api/templates'),
     swapTemplate: (preset) => post<TemplateSwapPayload>('/api/template', { preset }),
+    duplicateTemplate: (input) => post<TemplateDuplicatePayload>('/api/templates/duplicate', input),
     importScan: (input) => post<ImportScanPayload>('/api/import/scan', input),
     importApply: (input) =>
       post<ImportApplyPayload>('/api/import/apply', {

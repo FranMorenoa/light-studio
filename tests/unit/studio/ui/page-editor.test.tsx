@@ -22,18 +22,37 @@ import { PageEditorView } from '../../../../apps/studio/src/ui/features/page-edi
 import type { PageEditorViewState } from '../../../../apps/studio/src/ui/features/page-editor/PageEditorView.js';
 import { PageEditorPage } from '../../../../apps/studio/src/ui/features/page-editor/PageEditorPage.js';
 import {
+  addCatalogEntry,
+  addFixedWork,
   buildPagePatch,
+  hasInvalidSectionTarget,
   isPageDirty,
+  isSectionTargetValid,
+  moveCatalogEntry,
+  moveFixedWork,
   moveModule,
   readModules,
   readPageDraft,
+  removeCatalogEntry,
+  removeFixedWork,
   removeModule,
+  sectionTargetOptions,
+  switchSourceMode,
+  updateCatalogEntry,
+  updateFollowSource,
+  updateModuleTitle,
+  updateSectionIntro,
 } from '../../../../apps/studio/src/ui/features/page-editor/page-editor-model.js';
 import type { PageDraft } from '../../../../apps/studio/src/ui/features/page-editor/page-editor-model.js';
 import { StudioClientContext } from '../../../../apps/studio/src/ui/data/context.js';
 import { createMockClient } from '../../../../apps/studio/src/ui/data/mock.js';
 import { setUiLanguage, zhCNMessages } from '../../../../apps/studio/src/ui/app/messages.js';
-import type { PageSummaryView } from '../../../../apps/studio/src/ui/data/types.js';
+import type {
+  AssetSummaryView,
+  CollectionSummaryView,
+  PageSummaryView,
+  WorkSummaryView,
+} from '../../../../apps/studio/src/ui/data/types.js';
 
 const TEXT = zhCNMessages.pages;
 
@@ -73,6 +92,10 @@ function renderView(
   state: PageEditorViewState,
   overrides: {
     sourceLocale?: string;
+    pages?: readonly PageSummaryView[];
+    collections?: readonly CollectionSummaryView[];
+    works?: readonly WorkSummaryView[];
+    assets?: readonly AssetSummaryView[];
     onTitleChange?: (title: string) => void;
     onIntroChange?: (intro: string) => void;
     onBodyChange?: (body: string) => void;
@@ -80,6 +103,24 @@ function renderView(
     onWithdrawnChange?: (value: boolean) => void;
     onModuleMove?: (index: number, delta: -1 | 1) => void;
     onRemoveConfirm?: (index: number) => void;
+    onModuleTitleChange?: (index: number, title: string) => void;
+    onSectionIntroChange?: (index: number, locale: string, text: string) => void;
+    onSourceModeChange?: (index: number, mode: 'follow' | 'fixed') => void;
+    onFollowSourceChange?: (
+      index: number,
+      patch: { collectionId?: string; includeDescendants?: boolean },
+    ) => void;
+    onFixedWorkAdd?: (index: number, workId: string) => void;
+    onFixedWorkRemove?: (index: number, position: number) => void;
+    onFixedWorkMove?: (index: number, position: number, delta: -1 | 1) => void;
+    onCatalogEntryChange?: (
+      moduleIndex: number,
+      entryIndex: number,
+      patch: Parameters<typeof updateCatalogEntry>[3],
+    ) => void;
+    onCatalogEntryAdd?: (moduleIndex: number) => void;
+    onCatalogEntryRemove?: (moduleIndex: number, entryIndex: number) => void;
+    onCatalogEntryMove?: (moduleIndex: number, entryIndex: number, delta: -1 | 1) => void;
     onSave?: () => void;
   } = {},
 ): string {
@@ -87,6 +128,10 @@ function renderView(
     createElement(PageEditorView, {
       state,
       sourceLocale: overrides.sourceLocale ?? 'zh-CN',
+      pages: overrides.pages ?? [],
+      collections: overrides.collections ?? [],
+      works: overrides.works ?? [],
+      assets: overrides.assets ?? [],
       onTitleChange: overrides.onTitleChange ?? (() => undefined),
       onIntroChange: overrides.onIntroChange ?? (() => undefined),
       onBodyChange: overrides.onBodyChange ?? (() => undefined),
@@ -94,6 +139,17 @@ function renderView(
       onWithdrawnChange: overrides.onWithdrawnChange ?? (() => undefined),
       onModuleMove: overrides.onModuleMove ?? (() => undefined),
       onRemoveConfirm: overrides.onRemoveConfirm ?? (() => undefined),
+      onModuleTitleChange: overrides.onModuleTitleChange ?? (() => undefined),
+      onSectionIntroChange: overrides.onSectionIntroChange ?? (() => undefined),
+      onSourceModeChange: overrides.onSourceModeChange ?? (() => undefined),
+      onFollowSourceChange: overrides.onFollowSourceChange ?? (() => undefined),
+      onFixedWorkAdd: overrides.onFixedWorkAdd ?? (() => undefined),
+      onFixedWorkRemove: overrides.onFixedWorkRemove ?? (() => undefined),
+      onFixedWorkMove: overrides.onFixedWorkMove ?? (() => undefined),
+      onCatalogEntryChange: overrides.onCatalogEntryChange ?? (() => undefined),
+      onCatalogEntryAdd: overrides.onCatalogEntryAdd ?? (() => undefined),
+      onCatalogEntryRemove: overrides.onCatalogEntryRemove ?? (() => undefined),
+      onCatalogEntryMove: overrides.onCatalogEntryMove ?? (() => undefined),
       onSave: overrides.onSave ?? (() => undefined),
     }),
   );
@@ -553,5 +609,532 @@ describe('S5 模块编排（PageEditorView 渲染）', () => {
       outcome: null,
     });
     expect(out).toContain(TEXT.dirty);
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* Wave 9 S3：模块字段编辑（typed content 读 / 改，全部纯函数）          */
+/* ------------------------------------------------------------------ */
+
+const C001 = '01JD8Q2W3X4Y5Z6A7B8C9DC001';
+const C002 = '01JD8Q2W3X4Y5Z6A7B8C9DC002';
+const C003 = '01JD8Q2W3X4Y5Z6A7B8C9DC003';
+const W001 = '01JD8Q2W3X4Y5Z6A7B8C9DW001';
+const W002 = '01JD8Q2W3X4Y5Z6A7B8C9DW002';
+const W003 = '01JD8Q2W3X4Y5Z6A7B8C9DW003';
+const W004 = '01JD8Q2W3X4Y5Z6A7B8C9DW004';
+const P002 = '01JD8Q2W3X4Y5Z6A7B8C9DP002';
+
+const COLLECTIONS: readonly CollectionSummaryView[] = [
+  { id: C001, parentId: null, name: '山野', order: 0, memberCount: 2, workIds: [W001, W002] },
+  { id: C002, parentId: C001, name: '河岸子集', order: 1, memberCount: 1, workIds: [W003] },
+  { id: C003, parentId: null, name: '其它', order: 2, memberCount: 1, workIds: [W004] },
+];
+
+function moduleAt(modules: ReturnType<typeof readModules>, index: number) {
+  const module = modules[index];
+  if (module === undefined) {
+    throw new Error(`缺少第 ${index} 个模块`);
+  }
+  return module;
+}
+
+function fixedIdsOf(module: ReturnType<typeof readModules>[number]): readonly string[] {
+  const content = module.content;
+  if (content.type !== 'gallery' && content.type !== 'section') {
+    throw new Error('不是章节/展列模块');
+  }
+  return content.source?.mode === 'fixed' ? content.source.workIds : [];
+}
+
+describe('S3 模块字段读（typed content）', () => {
+  it('readModules：三类模块解析出条目 / 标题 / 本地化 intro / 取材', () => {
+    const modules = readModules(MODULES_FRONTMATTER);
+    expect(moduleAt(modules, 0).content).toEqual({
+      type: 'catalog',
+      entries: [
+        {
+          title: '作品一',
+          intro: '',
+          imageAssetId: null,
+          target: { kind: 'missing' },
+          showCount: true,
+        },
+      ],
+    });
+    expect(moduleAt(modules, 1).content).toEqual({
+      type: 'section',
+      title: '章节一',
+      intro: { 'zh-CN': '章节简介' },
+      source: { mode: 'follow', collectionId: C001, includeDescendants: true },
+    });
+    expect(moduleAt(modules, 2).content).toEqual({
+      type: 'gallery',
+      title: '展列一',
+      source: { mode: 'fixed', workIds: [W001, W002] },
+    });
+  });
+
+  it('readModules：未知 type 归 unknown（不冒充目录，避免编辑器改坏原对象）', () => {
+    const modules = readModules({ modules: [{ type: 'freeform-html', html: '<b>x</b>' }] });
+    expect(moduleAt(modules, 0).display.type).toBe('unknown');
+    expect(moduleAt(modules, 0).content).toEqual({ type: 'unknown' });
+  });
+
+  it('readModules：非法 source / target 降级，不抛错', () => {
+    const modules = readModules({
+      modules: [
+        {
+          type: 'gallery',
+          title: '坏来源',
+          source: { mode: 'nope' },
+        },
+        {
+          type: 'catalog',
+          entries: [{ title: 'x', target: { kind: 'section', index: 1.5 }, showCount: 1 }],
+        },
+      ],
+    });
+    expect(moduleAt(modules, 0).content).toEqual({
+      type: 'gallery',
+      title: '坏来源',
+      source: null,
+    });
+    const content = moduleAt(modules, 1).content;
+    expect(content.type).toBe('catalog');
+    if (content.type === 'catalog') {
+      expect(content.entries[0]?.target).toEqual({ kind: 'missing' });
+      expect(content.entries[0]?.showCount).toBe(false);
+      expect(content.entries[0]?.intro).toBe('');
+      expect(content.entries[0]?.imageAssetId).toBeNull();
+    }
+  });
+});
+
+describe('S3 模块字段改（纯函数）', () => {
+  it('updateModuleTitle：只改目标模块 title，顺序与其它模块引用不变，未知字段保留', () => {
+    const modules = readModules(MODULES_FRONTMATTER);
+    const next = updateModuleTitle(modules, 1, '章节一（改）');
+    expect(moduleAt(next, 1).content).toMatchObject({ type: 'section', title: '章节一（改）' });
+    expect(moduleAt(next, 1).raw['title']).toBe('章节一（改）');
+    expect(next[0]).toBe(modules[0]);
+    expect(next[2]).toBe(modules[2]);
+    // 同值不改：返回原数组（不制造脏标记）
+    expect(updateModuleTitle(modules, 1, '章节一')).toBe(modules);
+    // 目录没有 title 字段；越界原样返回
+    expect(updateModuleTitle(modules, 0, 'x')).toBe(modules);
+    expect(updateModuleTitle(modules, 9, 'x')).toBe(modules);
+  });
+
+  it('updateSectionIntro：写当前语言与 en，保留其它语言键；gallery 没有 intro', () => {
+    const modules = readModules(MODULES_FRONTMATTER);
+    const withEn = updateSectionIntro(modules, 1, 'en', 'Section intro');
+    expect(moduleAt(withEn, 1).content).toMatchObject({
+      type: 'section',
+      intro: { 'zh-CN': '章节简介', en: 'Section intro' },
+    });
+    const withZh = updateSectionIntro(withEn, 1, 'zh-CN', '新简介');
+    expect(moduleAt(withZh, 1).content).toMatchObject({
+      intro: { 'zh-CN': '新简介', en: 'Section intro' },
+    });
+    expect(moduleAt(withZh, 1).raw['source']).toEqual({
+      mode: 'follow',
+      collectionId: C001,
+      includeDescendants: true,
+    });
+    expect(updateSectionIntro(modules, 2, 'en', 'x')).toBe(modules);
+    expect(updateSectionIntro(modules, 1, 'zh-CN', '章节简介')).toBe(modules);
+  });
+
+  it('switchSourceMode：follow → fixed 保留当前作品（含后代），fixed → follow 取第一个合集', () => {
+    const modules = readModules(MODULES_FRONTMATTER);
+    const fixed = switchSourceMode(modules, 1, 'fixed', COLLECTIONS);
+    expect(fixedIdsOf(moduleAt(fixed, 1))).toEqual([W001, W002, W003]);
+    expect(moduleAt(fixed, 0)).toBe(modules[0]);
+    expect(moduleAt(fixed, 2)).toBe(modules[2]);
+
+    const follow = switchSourceMode(modules, 2, 'follow', COLLECTIONS);
+    expect(moduleAt(follow, 2).content).toMatchObject({
+      source: { mode: 'follow', collectionId: C001, includeDescendants: true },
+    });
+
+    // 同模式 / 没有合集 / 目录模块：都不改
+    expect(switchSourceMode(modules, 2, 'fixed', COLLECTIONS)).toBe(modules);
+    expect(switchSourceMode(modules, 2, 'follow', [])).toBe(modules);
+    expect(switchSourceMode(modules, 0, 'fixed', COLLECTIONS)).toBe(modules);
+  });
+
+  it('updateFollowSource：改合集或 includeDescendants，其它字段原样', () => {
+    const modules = readModules(MODULES_FRONTMATTER);
+    const changed = updateFollowSource(modules, 1, {
+      collectionId: C003,
+      includeDescendants: false,
+    });
+    expect(moduleAt(changed, 1).content).toMatchObject({
+      type: 'section',
+      title: '章节一',
+      intro: { 'zh-CN': '章节简介' },
+      source: { mode: 'follow', collectionId: C003, includeDescendants: false },
+    });
+    expect(updateFollowSource(modules, 1, { collectionId: C001 })).toBe(modules);
+    expect(updateFollowSource(modules, 2, { collectionId: C003 })).toBe(modules); // gallery fixed
+  });
+
+  it('fixed 作品增删移动：去重、越界与非法位置原样返回', () => {
+    const modules = readModules(MODULES_FRONTMATTER);
+    const added = addFixedWork(modules, 2, W003);
+    expect(fixedIdsOf(moduleAt(added, 2))).toEqual([W001, W002, W003]);
+    expect(addFixedWork(added, 2, W003)).toBe(added);
+    expect(addFixedWork(added, 2, '')).toBe(added);
+    expect(addFixedWork(modules, 1, W003)).toBe(modules); // section 是 follow
+
+    const removed = removeFixedWork(added, 2, 1);
+    expect(fixedIdsOf(moduleAt(removed, 2))).toEqual([W001, W003]);
+    expect(removeFixedWork(added, 2, 9)).toBe(added);
+
+    const moved = moveFixedWork(added, 2, 0, 1);
+    expect(fixedIdsOf(moduleAt(moved, 2))).toEqual([W002, W001, W003]);
+    expect(moveFixedWork(added, 2, 0, -1)).toBe(added);
+  });
+
+  it('catalog 条目增删移动：默认值、越界与目录类型守卫', () => {
+    const modules = readModules(MODULES_FRONTMATTER);
+    const added = addCatalogEntry(modules, 0);
+    const catalog = moduleAt(added, 0).content;
+    expect(catalog.type).toBe('catalog');
+    if (catalog.type !== 'catalog') {
+      throw new Error('应为目录');
+    }
+    expect(catalog.entries).toHaveLength(2);
+    expect(catalog.entries[1]).toEqual({
+      title: '',
+      intro: '',
+      imageAssetId: null,
+      target: { kind: 'missing' },
+      showCount: false,
+    });
+    expect(addCatalogEntry(modules, 1)).toBe(modules);
+
+    const moved = moveCatalogEntry(added, 0, 0, 1);
+    const movedContent = moduleAt(moved, 0).content;
+    if (movedContent.type !== 'catalog') {
+      throw new Error('应为目录');
+    }
+    expect(movedContent.entries[0]?.title).toBe('');
+    expect(movedContent.entries[1]?.title).toBe('作品一');
+    expect(moveCatalogEntry(added, 0, 1, 1)).toBe(added);
+
+    const removed = removeCatalogEntry(added, 0, 0);
+    const removedContent = moduleAt(removed, 0).content;
+    if (removedContent.type !== 'catalog') {
+      throw new Error('应为目录');
+    }
+    expect(removedContent.entries).toHaveLength(1);
+    expect(removeCatalogEntry(added, 0, 9)).toBe(added);
+  });
+
+  it('updateCatalogEntry：字段与三种 target；未知字段不阻塞、非法章节序号只是 UI 判无效', () => {
+    const modules = readModules(MODULES_FRONTMATTER);
+    const pageTarget = updateCatalogEntry(modules, 0, 0, {
+      title: '作品一（改）',
+      intro: '短简介',
+      imageAssetId: '01JD8Q2W3X4Y5Z6A7B8C9DA001',
+      target: { kind: 'page', pageId: P002 },
+      showCount: false,
+    });
+    const content = moduleAt(pageTarget, 0).content;
+    if (content.type !== 'catalog') {
+      throw new Error('应为目录');
+    }
+    expect(content.entries[0]).toEqual({
+      title: '作品一（改）',
+      intro: '短简介',
+      imageAssetId: '01JD8Q2W3X4Y5Z6A7B8C9DA001',
+      target: { kind: 'page', pageId: P002 },
+      showCount: false,
+    });
+    expect(moduleAt(pageTarget, 0).raw['entries']).toEqual([
+      {
+        title: '作品一（改）',
+        intro: '短简介',
+        imageAssetId: '01JD8Q2W3X4Y5Z6A7B8C9DA001',
+        target: { kind: 'page', pageId: P002 },
+        showCount: false,
+      },
+    ]);
+
+    const sectionTarget = updateCatalogEntry(modules, 0, 0, {
+      target: { kind: 'section', index: 1 },
+    });
+    expect(isSectionTargetValid(sectionTarget, 1)).toBe(true);
+    expect(isSectionTargetValid(sectionTarget, 0)).toBe(false); // 0 是目录，不是章节
+    expect(isSectionTargetValid(sectionTarget, 9)).toBe(false);
+    expect(updateCatalogEntry(modules, 0, 0, { target: { kind: 'missing' } })).toBe(modules); // 原本就是 missing
+    expect(updateCatalogEntry(modules, 7, 0, { title: 'x' })).toBe(modules);
+    expect(updateCatalogEntry(modules, 0, 7, { title: 'x' })).toBe(modules);
+  });
+
+  it('sectionTargetOptions：只列章节模块，带模块下标；越界 / 非章节不在选项里', () => {
+    const modules = readModules(MODULES_FRONTMATTER);
+    expect(sectionTargetOptions(modules)).toEqual([{ index: 1, title: '章节一' }]);
+    expect(sectionTargetOptions([])).toEqual([]);
+    expect(isSectionTargetValid(modules, 1)).toBe(true);
+    expect(isSectionTargetValid(modules, 99)).toBe(false);
+  });
+
+  it('hasInvalidSectionTarget：只有指向越界 / 非章节的目录条目才算失效', () => {
+    const modules = readModules(MODULES_FRONTMATTER);
+    expect(hasInvalidSectionTarget(modules)).toBe(false);
+    expect(
+      hasInvalidSectionTarget(
+        updateCatalogEntry(modules, 0, 0, { target: { kind: 'section', index: 9 } }),
+      ),
+    ).toBe(true);
+    expect(
+      hasInvalidSectionTarget(
+        updateCatalogEntry(modules, 0, 0, { target: { kind: 'section', index: 2 } }),
+      ),
+    ).toBe(true); // 2 是 gallery，不是章节
+  });
+
+  it('字段编辑不改变模块顺序；脏标记与补丁都随 raw 走', () => {
+    const saved = draftOf(MODULES_FRONTMATTER);
+    const editedModules = updateModuleTitle(saved.modules, 1, '章节一（改）');
+    const edited: PageDraft = { ...saved, modules: editedModules };
+    expect(editedModules.map((module) => module.display.type)).toEqual([
+      'catalog',
+      'section',
+      'gallery',
+    ]);
+    expect(isPageDirty(edited, saved)).toBe(true);
+
+    const patch = buildPagePatch(edited, {}, 'zh-CN');
+    const sent = patch['modules'] as readonly Record<string, unknown>[];
+    expect(sent.map((module) => module['type'])).toEqual(['catalog', 'section', 'gallery']);
+    expect(sent[1]?.['title']).toBe('章节一（改）');
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* Wave 9 S3：模块字段编辑的视图（renderToStaticMarkup，纯 props）      */
+/* ------------------------------------------------------------------ */
+
+const ASSET_A = '01JD8Q2W3X4Y5Z6A7B8C9DA001';
+
+const VIEW_PAGES: readonly PageSummaryView[] = [
+  {
+    id: P002,
+    kind: 'gallery',
+    title: '作品集',
+    intro: {},
+    order: 1,
+    inNavigation: true,
+    withdrawn: false,
+  },
+];
+
+const VIEW_WORKS: readonly WorkSummaryView[] = [
+  { id: W001, kind: 'single', title: '山径一', badge: 'idle' },
+  { id: W002, kind: 'single', title: '山径二', badge: 'idle' },
+  { id: W003, kind: 'single', title: '山径三', badge: 'idle' },
+];
+
+const VIEW_ASSETS: readonly AssetSummaryView[] = [
+  {
+    id: ASSET_A,
+    path: 'assets/originals/山径-01.png',
+    mime: 'image/png',
+    width: 1200,
+    height: 800,
+    sha256: 'abc',
+    title: '山径 01',
+  },
+];
+
+function renderModules(
+  frontmatter: Readonly<Record<string, unknown>>,
+  overrides: Parameters<typeof renderView>[1] = {},
+): string {
+  const saved = draftOf(frontmatter);
+  return renderView(
+    { status: 'ready', draft: saved, saved, saving: false, outcome: null },
+    {
+      pages: VIEW_PAGES,
+      collections: COLLECTIONS,
+      works: VIEW_WORKS,
+      assets: VIEW_ASSETS,
+      ...overrides,
+    },
+  );
+}
+
+function buttonTag(html: string, testId: string): string {
+  return new RegExp(`<button[^>]*data-testid="${testId}"[^>]*>`).exec(html)?.[0] ?? '';
+}
+
+describe('S3 模块字段编辑（PageEditorView 渲染）', () => {
+  it('section：标题、当前语言与 en 的简介、follow 合集与含后代都可编辑', () => {
+    const out = renderModules(MODULES_FRONTMATTER);
+    expect(out).toContain('data-testid="module-1-title"');
+    expect(out).toContain('value="章节一"');
+    expect(out).toContain('data-testid="module-1-intro-zh-CN"');
+    expect(out).toContain('章节简介');
+    expect(out).toContain('data-testid="module-1-intro-en"');
+    expect(out).toContain('data-testid="module-1-source-mode"');
+    expect(out).toContain('data-testid="module-1-follow-collection"');
+    expect(out).toContain('山野');
+    expect(out).toContain('data-testid="module-1-follow-descendants"');
+  });
+
+  it('gallery：只有标题与 source，不出现 intro 编辑（data-model.md §6.3）', () => {
+    const out = renderModules(MODULES_FRONTMATTER);
+    expect(out).toContain('data-testid="module-2-title"');
+    expect(out).toContain('value="展列一"');
+    expect(out).not.toContain('data-testid="module-2-intro-');
+    expect(out).toContain('data-testid="module-2-fixed-list"');
+    expect(out).toContain('山径一');
+    expect(out).toContain('data-testid="module-2-fixed-picker"');
+  });
+
+  it('catalog：条目字段、代表图、目标与增删移动控件齐全；missing 不显示页面/章节选择', () => {
+    const out = renderModules(MODULES_FRONTMATTER);
+    expect(out).toContain('data-testid="module-0-entry-0-title"');
+    expect(out).toContain('data-testid="module-0-entry-0-intro"');
+    expect(out).toContain('data-testid="module-0-entry-0-image"');
+    expect(out).toContain('不设代表图');
+    expect(out).toContain('山径 01');
+    expect(out).toContain('data-testid="module-0-entry-0-target-kind"');
+    expect(out).toContain('data-testid="module-0-entry-0-show-count"');
+    expect(out).toContain('data-testid="module-0-entry-add"');
+    expect(out).not.toContain('data-testid="module-0-entry-0-target-page"');
+    expect(out).not.toContain('data-testid="module-0-entry-0-target-section"');
+  });
+
+  it('catalog 的 section 目标：只列本页章节下标；越界值标红并带警告', () => {
+    const frontmatter = {
+      modules: [
+        {
+          type: 'catalog',
+          entries: [
+            {
+              title: '去章节',
+              intro: '',
+              imageAssetId: null,
+              target: { kind: 'section', index: 1 },
+              showCount: false,
+            },
+            {
+              title: '去越界',
+              intro: '',
+              imageAssetId: null,
+              target: { kind: 'section', index: 9 },
+              showCount: false,
+            },
+          ],
+        },
+        {
+          type: 'section',
+          title: '章节一',
+          intro: { 'zh-CN': '' },
+          source: { mode: 'follow', collectionId: C001, includeDescendants: true },
+        },
+      ],
+    };
+    const out = renderModules(frontmatter);
+    expect(out).toContain('data-testid="module-0-entry-0-target-section"');
+    expect(out).toContain('data-testid="module-0-entry-0-section-option-1"');
+    expect(out).not.toContain('data-testid="module-0-entry-0-section-option-9"');
+    expect(out).toContain('data-testid="module-0-entry-1-section-invalid"');
+    expect(out).toContain('data-testid="module-0-entry-1-section-warning"');
+  });
+
+  it('非法 section 目标阻断保存：按钮禁用并显示重选原因', () => {
+    const saved = draftOf(MODULES_FRONTMATTER);
+    const draft: PageDraft = {
+      ...saved,
+      title: '改标题',
+      modules: updateCatalogEntry(saved.modules, 0, 0, { target: { kind: 'section', index: 9 } }),
+    };
+    const html = renderView(
+      { status: 'ready', draft, saved, saving: false, outcome: null },
+      { pages: VIEW_PAGES, collections: COLLECTIONS, works: VIEW_WORKS, assets: VIEW_ASSETS },
+    );
+    expect(html).toContain('data-testid="page-save-blocked"');
+    expect(buttonTag(html, 'page-save')).toContain('disabled');
+
+    const valid = renderView(readyState({ draft: { ...CLEAN_DRAFT, title: '改标题' } }));
+    expect(valid).not.toContain('data-testid="page-save-blocked"');
+    expect(buttonTag(valid, 'page-save')).not.toContain('disabled');
+  });
+
+  it('catalog 的 page 目标：页面选择器带页面标题', () => {
+    const frontmatter = {
+      modules: [
+        {
+          type: 'catalog',
+          entries: [
+            {
+              title: '去作品集',
+              intro: '',
+              imageAssetId: null,
+              target: { kind: 'page', pageId: P002 },
+              showCount: true,
+            },
+          ],
+        },
+      ],
+    };
+    const out = renderModules(frontmatter);
+    expect(out).toContain('data-testid="module-0-entry-0-target-page"');
+    expect(out).toContain('作品集');
+    expect(out).toContain('data-testid="module-0-entry-0-show-count"');
+    expect(out).toContain('checked');
+  });
+
+  it('未知模块只读：给提示，不渲染任何字段输入', () => {
+    const frontmatter = { modules: [{ type: 'freeform-html', html: '<b>x</b>' }] };
+    const out = renderModules(frontmatter);
+    expect(out).toContain('data-testid="module-0-unknown"');
+    expect(out).not.toContain('data-testid="module-0-title"');
+    expect(out).not.toContain('data-testid="module-0-entry-add"');
+  });
+
+  it('保存失败带 schema issues：路径与期望值可定位', () => {
+    const out = renderView(
+      readyState({
+        outcome: {
+          kind: 'failed',
+          errorKind: 'schema',
+          issues: [
+            {
+              path: 'modules.0.entries.0.target',
+              expected: 'object',
+            },
+          ],
+        },
+      }),
+    );
+    expect(out).toContain('data-testid="page-save-issues"');
+    expect(out).toContain('modules.0.entries.0.target');
+    expect(out).toContain('object');
+  });
+
+  it('字段改了即为脏：状态行提示，输入框回显新值', () => {
+    const saved = draftOf(MODULES_FRONTMATTER);
+    const edited: PageDraft = {
+      ...saved,
+      modules: updateModuleTitle(saved.modules, 1, '章节一（改）'),
+    };
+    const out = renderView(
+      { status: 'ready', draft: edited, saved, saving: false, outcome: null },
+      {
+        pages: VIEW_PAGES,
+        collections: COLLECTIONS,
+        works: VIEW_WORKS,
+        assets: VIEW_ASSETS,
+      },
+    );
+    expect(out).toContain(TEXT.dirty);
+    expect(out).toContain('value="章节一（改）"');
   });
 });

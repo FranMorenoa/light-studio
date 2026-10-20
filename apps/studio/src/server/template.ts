@@ -1,25 +1,41 @@
 /**
- * GET /api/templates 与 POST /api/template 的服务端实现（studio-http.md §3，Wave 5 S4）。
+ * GET /api/templates、POST /api/template 与 POST /api/templates/duplicate 的服务端实现
+ * （studio-http.md §3；Wave 5 S4 / Wave 9 S2）。
  *
- * 两条边界写死：
+ * 三条边界写死：
  * 1. **兼容性判定只有一份实现**——`templates` 包的 `checkSwapCompatibility`（本包经
  *    `skill-cli` 转口引用），这里只负责「加载两个 bundle、从项目数据汇总 `used`、
  *    把结果变成信封」，任何一条兼容性规则都不在这里写；
  * 2. **换版只写 `site.preset` 一个字段**——经 `.lock` + `ProjectSchema` 校验 + 原子写
  *    （与 /api/save 的 project 补丁同一条路径），**不自动构建**：换版后什么时候重建
- *    是用户的决定，产物侧的 `presetDigest` 会让旧产物在下一次检查里自然过期。
+ *    是用户的决定，产物侧的 `presetDigest` 会让旧产物在下一次检查里自然过期；
+ * 3. **复制只走「内置 → 项目」**——清单合并与逐目录校验是 `templates` 的 `listTemplates`，
+ *    这里只做源目录防穿越、锁内临时目录 + 校验 + 原子 rename，校验规则一条不复制。
  */
 
-import { readdir } from 'node:fs/promises';
-import { join } from 'node:path';
+import {
+  cp,
+  lstat,
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  realpath,
+  rename,
+  rm,
+  writeFile,
+} from 'node:fs/promises';
+import { join, relative, sep } from 'node:path';
 
 import { ProjectSchema, type Diagnostic } from '@psb/core-schema';
 import { PROJECT_FILE_NAME, readProject, writeProject } from '@psb/project-io';
 import {
   RENDER_CONTRACT_VERSION,
   checkSwapCompatibility,
+  listTemplates as listTemplateListings,
   loadLayersTolerant,
   loadPreset,
+  loadTemplate,
   withWriteLock,
   type PresetLoad,
 } from '@psb/skill-cli';
@@ -34,6 +50,9 @@ import {
 
 /** 模板目录名（project-layout.md §2：项目根的 `templates/` 覆盖内置预设）。 */
 const USER_TEMPLATES_DIR = 'templates';
+
+/** 复制路由与换版路由共用的模板 id 形状（ADR-0031 / D-163）。 */
+const TEMPLATE_ID_PATTERN = /^[a-z0-9-]+$/u;
 
 /** 清单里的一条预设（studio-http.md §3 /api/templates 行的字段照抄）。 */
 export interface TemplateSummary {
@@ -50,31 +69,6 @@ export interface TemplatesPayload {
   readonly current: string;
 }
 
-/** `PresetLoad` 的 bundle 侧摘要（加载失败为 null，诊断在 `diagnostics`）。 */
-function summarize(load: PresetLoad, source: TemplateSummary['source']): TemplateSummary | null {
-  const bundle = load.bundle;
-  if (bundle === null) {
-    return null;
-  }
-  const manifest = bundle.manifest;
-  const name: Record<string, string> = {};
-  for (const [locale, text] of Object.entries(manifest.name)) {
-    if (text !== undefined) {
-      name[locale] = text;
-    }
-  }
-  return {
-    templateId: manifest.templateId,
-    name,
-    contractVersion: manifest.contractVersion,
-    slots: manifest.slots.map((slot) => ({
-      name: slot.name,
-      accepts: [...slot.accepts],
-    })),
-    source,
-  };
-}
-
 async function loadOne(
   root: string,
   preset: string,
@@ -89,7 +83,7 @@ async function loadOne(
   });
 }
 
-/** —— GET /api/templates：内置预设清单 + 当前预设（用户模板时） —— */
+/** —— GET /api/templates：全部有效内置/项目模板 + 当前预设 —— */
 export async function listTemplates(
   root: string,
   options: { readonly builtinTemplatesDir?: string } = {},
@@ -102,31 +96,24 @@ export async function listTemplates(
   }
   const current = project.value.site.preset;
 
-  const presets: TemplateSummary[] = [];
-  const seen = new Set<string>();
-  let builtinNames: string[] = [];
-  if (options.builtinTemplatesDir !== undefined) {
-    try {
-      const entries = await readdir(options.builtinTemplatesDir, { withFileTypes: true });
-      builtinNames = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
-    } catch (error) {
-      return ioFailure(error);
-    }
-  }
-  for (const name of builtinNames) {
-    const summary = summarize(await loadOne(root, name, options.builtinTemplatesDir), 'builtin');
-    if (summary !== null) {
-      presets.push(summary);
-      seen.add(summary.templateId);
-    }
-  }
-
-  // 当前预设若是用户模板（不在内置清单里）也列出来，界面才有「当前是哪个」可显示；
-  // 加载失败就跳过——模板缺失由 CHK-10 在检查里报（project.preset_*），这里不拦清单。
-  const currentLoad = await loadOne(root, current, options.builtinTemplatesDir);
-  const currentSummary = summarize(currentLoad, 'project');
-  if (currentSummary !== null && !seen.has(currentSummary.templateId)) {
-    presets.push(currentSummary);
+  let presets: TemplateSummary[];
+  try {
+    const listed = await listTemplateListings({
+      userTemplatesDir: join(root, USER_TEMPLATES_DIR),
+      renderContractVersion: RENDER_CONTRACT_VERSION,
+      ...(options.builtinTemplatesDir === undefined
+        ? {}
+        : { builtinTemplatesDir: options.builtinTemplatesDir }),
+    });
+    presets = listed.map((entry) => ({
+      templateId: entry.templateId,
+      name: { ...entry.name },
+      contractVersion: entry.contractVersion,
+      slots: entry.slots.map((slot) => ({ name: slot.name, accepts: [...slot.accepts] })),
+      source: entry.source,
+    }));
+  } catch (error) {
+    return ioFailure(error);
   }
 
   return { ok: true, value: { presets, current } };
@@ -218,6 +205,193 @@ export async function swapTemplate(
     return failureOf(outcome.failure);
   }
   return outcome.value;
+}
+
+/** POST /api/templates/duplicate 的成功值（studio-http.md §3）。 */
+export interface DuplicateTemplateValue {
+  readonly templateId: string;
+  readonly source: 'project';
+  /** 复制出的 id 与某个内置模板同名：运行时用户目录会整目录覆盖内置。 */
+  readonly shadowsBuiltin: boolean;
+}
+
+/**
+ * —— POST /api/templates/duplicate：内置模板整目录复制成项目模板 ——
+ *
+ * 只接受内置源（D-163）：项目模板之间互拷会变成第二套版本管理，任意目录导入则把
+ * 文件系统边界带进 API。源目录必须是非符号链接的真实目录，并用 `realpath` 再确认
+ * 仍在内置根内；复制先落 `.duplicate-*` 临时目录，`loadTemplate` 通过后才 `rename`。
+ */
+export async function duplicateTemplate(
+  root: string,
+  input: { readonly from: string; readonly to: string },
+  options: {
+    readonly builtinTemplatesDir?: string;
+    readonly appVersion: string;
+    /** 复制出的文件（相对项目根、POSIX）：监听器用来抑制自己的 `file.changed`。 */
+    readonly onFilesWritten?: (paths: readonly string[]) => void;
+  },
+): Promise<ServiceResult<DuplicateTemplateValue>> {
+  // 路由已拦一次；服务层是最终权限，直接调用者也走同一条形状门。
+  if (!TEMPLATE_ID_PATTERN.test(input.from)) {
+    return usageFailureOf('from', '匹配 [a-z0-9-]+ 的模板 id', input.from);
+  }
+  if (!TEMPLATE_ID_PATTERN.test(input.to)) {
+    return usageFailureOf('to', '匹配 [a-z0-9-]+ 的模板 id', input.to);
+  }
+
+  const project = await readProject(root);
+  if (!project.ok) {
+    return schemaFailure(PROJECT_FILE_NAME, {
+      issues: [{ code: 'schema.invalid', path: [PROJECT_FILE_NAME] }],
+    });
+  }
+
+  const builtinRoot = options.builtinTemplatesDir;
+  if (builtinRoot === undefined) {
+    return preconditionWithDiagnostics('not-found', []);
+  }
+  const sourceDir = join(builtinRoot, input.from);
+  if (!(await isPlainDirectory(sourceDir)) || !(await isInside(builtinRoot, sourceDir))) {
+    return preconditionWithDiagnostics('not-found', []);
+  }
+  const source = await loadTemplate(sourceDir, { renderContractVersion: RENDER_CONTRACT_VERSION });
+  if (!source.ok) {
+    // 内置目录存在但自身不合法：不在项目里复制一份坏模板。
+    return preconditionWithDiagnostics('invalid-state', source.diagnostics);
+  }
+
+  const shadowsBuiltin = await isPlainDirectory(join(builtinRoot, input.to));
+  const userTemplatesDir = join(root, USER_TEMPLATES_DIR);
+  const targetDir = join(userTemplatesDir, input.to);
+  const targetPath = toPosix(relative(root, targetDir));
+
+  const outcome = await withWriteLock(
+    root,
+    { appVersion: options.appVersion },
+    { waitSeconds: 0 },
+    async (): Promise<ServiceResult<DuplicateTemplateValue>> => {
+      // 锁内复核：目标可能在锁外的校验期间被创建（同一服务的另一请求或外部工具）。
+      if (await pathExists(targetDir)) {
+        return failureOf({
+          errorKind: 'precondition',
+          precondition: { reason: 'target-not-empty', path: targetPath },
+        });
+      }
+
+      let tempParent: string;
+      try {
+        await mkdir(userTemplatesDir, { recursive: true });
+        tempParent = await mkdtemp(join(userTemplatesDir, '.duplicate-'));
+      } catch (error) {
+        return ioFailure(error);
+      }
+      try {
+        const staged = join(tempParent, input.to);
+        await cp(sourceDir, staged, {
+          recursive: true,
+          errorOnExist: true,
+          force: false,
+          dereference: false,
+        });
+        await rewriteTemplateId(staged, input.to);
+        // 目录名 == templateId（第 2 条校验），所以临时目录里也必须用 to 命名。
+        const copied = await loadTemplate(staged, {
+          renderContractVersion: RENDER_CONTRACT_VERSION,
+        });
+        if (!copied.ok) {
+          return preconditionWithDiagnostics('invalid-state', copied.diagnostics);
+        }
+        const written = await listRelativeFiles(staged);
+        try {
+          await rename(staged, targetDir);
+        } catch (error) {
+          // Windows 的 rename 覆盖已有目录报 EPERM/EACCES 而不是 EEXIST：先看目标是否真的在了。
+          if (await pathExists(targetDir)) {
+            return failureOf({
+              errorKind: 'precondition',
+              precondition: { reason: 'target-not-empty', path: targetPath },
+            });
+          }
+          return ioFailure(error);
+        }
+        options.onFilesWritten?.(
+          written.map((path) => `${USER_TEMPLATES_DIR}/${input.to}/${path}`),
+        );
+        return {
+          ok: true as const,
+          value: { templateId: input.to, source: 'project', shadowsBuiltin },
+        };
+      } catch (error) {
+        return ioFailure(error);
+      } finally {
+        // rename 成功后 staged 已不在；这里只清掉空的临时父目录。失败时整个暂存区被删。
+        await rm(tempParent, { recursive: true, force: true, maxRetries: 10, retryDelay: 20 });
+      }
+    },
+  );
+  if (!outcome.ok) {
+    return failureOf(outcome.failure);
+  }
+  return outcome.value;
+}
+
+/** 源目录必须是非符号链接的真实目录（`lstat` 不跟随）。 */
+async function isPlainDirectory(dir: string): Promise<boolean> {
+  try {
+    return (await lstat(dir)).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
+/** `dir` 的真实路径必须落在 `root` 之内（D-163 的 realpath 复核）。 */
+async function isInside(root: string, dir: string): Promise<boolean> {
+  try {
+    const [rootReal, dirReal] = await Promise.all([realpath(root), realpath(dir)]);
+    return dirReal === rootReal || dirReal.startsWith(rootReal + sep);
+  } catch {
+    return false;
+  }
+}
+
+async function pathExists(path: string): Promise<boolean> {
+  try {
+    await lstat(path);
+    return true;
+  } catch (error) {
+    // 读不到（EACCES 等）按「已存在」处理：宁可拒绝复制，也不覆盖未知状态。
+    return (error as NodeJS.ErrnoException).code !== 'ENOENT';
+  }
+}
+
+/** 复制后把声明里的 `templateId` 改成目标 id；源已通过 `loadTemplate`，JSON 形状可信。 */
+async function rewriteTemplateId(dir: string, templateId: string): Promise<void> {
+  const file = join(dir, 'template.json');
+  const parsed: unknown = JSON.parse(await readFile(file, 'utf8'));
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+    throw new Error('template.json is not an object');
+  }
+  const manifest = { ...(parsed as Record<string, unknown>), templateId };
+  await writeFile(file, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
+}
+
+/** 暂存目录内的文件（相对暂存根、POSIX）；目录不单独登记（父目录抑制已覆盖）。 */
+async function listRelativeFiles(dir: string, prefix = ''): Promise<string[]> {
+  const found: string[] = [];
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const relativePath = prefix.length === 0 ? entry.name : `${prefix}/${entry.name}`;
+    if (entry.isDirectory()) {
+      found.push(...(await listRelativeFiles(join(dir, entry.name), relativePath)));
+    } else {
+      found.push(relativePath);
+    }
+  }
+  return found;
+}
+
+function toPosix(path: string): string {
+  return sep === '/' ? path : path.split(sep).join('/');
 }
 
 /** `precondition` + 顶层 `diagnostics`（studio-http.md §3 /api/template 行的失败形状）。 */

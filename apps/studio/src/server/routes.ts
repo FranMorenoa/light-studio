@@ -31,7 +31,7 @@ import { applyImport, scanDirectory } from './import.js';
 import { resolvePreviewPath, servePreviewFile } from './preview.js';
 import { readLatestPublishRecord } from './publish.js';
 import { serveUiRequest } from './static.js';
-import { listTemplates, swapTemplate } from './template.js';
+import { duplicateTemplate, listTemplates, swapTemplate } from './template.js';
 import type { EventHub } from './tasks.js';
 import type { StudioService } from './state.js';
 import type { StudioEnvelope } from './types.js';
@@ -359,6 +359,40 @@ export async function handleRequest(
             deps.service.builtinTemplatesDir === undefined
               ? {}
               : { builtinTemplatesDir: deps.service.builtinTemplatesDir },
+          ),
+        );
+      });
+      return;
+    case '/api/templates/duplicate':
+      // 复制内置模板成项目模板（studio-http.md §3，Wave 9 S2）：body 只收 `{ from, to }`；
+      // id 形状与「目标已存在」由服务层判定（usage / precondition）。
+      await respondWrite(res, req, method, pathname, async (body) => {
+        if (deps.service.root === null) {
+          sendEnvelope(res, notOpen());
+          return;
+        }
+        const from = isRecord(body) ? body['from'] : undefined;
+        const to = isRecord(body) ? body['to'] : undefined;
+        if (typeof from !== 'string') {
+          sendEnvelope(res, usageFailure('from', 'string', describeType(from)));
+          return;
+        }
+        if (typeof to !== 'string') {
+          sendEnvelope(res, usageFailure('to', 'string', describeType(to)));
+          return;
+        }
+        sendEnvelope(
+          res,
+          await duplicateTemplate(
+            deps.service.root,
+            { from, to },
+            {
+              appVersion: deps.service.appVersion,
+              onFilesWritten: deps.service.importDeps.onFilesWritten,
+              ...(deps.service.builtinTemplatesDir === undefined
+                ? {}
+                : { builtinTemplatesDir: deps.service.builtinTemplatesDir }),
+            },
           ),
         );
       });

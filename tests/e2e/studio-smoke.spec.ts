@@ -182,20 +182,29 @@ test('页面模块：下移首个模块 → 保存 → 刷新回显新顺序（W
   await page.getByRole('link', { name: '首页' }).click();
 
   const list = page.getByTestId('page-modules-list');
+  // 只数模块行：S3 起每个模块下方还有字段编辑器，fixed 取材的作品行也是 li。
+  const rows = list.locator(':scope > li');
   await expect(list).toBeVisible();
-  await expect(list.locator('li')).toHaveCount(3);
-  await expect(list.locator('li').first()).toContainText('目录');
+  await expect(rows).toHaveCount(3);
+  await expect(rows.first()).toContainText('目录');
 
-  // 下移第一个模块 → 保存 → 状态行出现「已保存。」。
-  await list.locator('li').first().getByRole('button', { name: '下移' }).click();
+  // 下移第一个模块；章节此时排到第 0 位，顺手改它的标题（Wave 9 S3 字段编辑），
+  // 顺序与字段一起走同一笔保存。
+  // exact：模块编辑器里 catalog 条目的移动按钮也带「下移 N」。
+  await rows.first().getByRole('button', { name: '下移', exact: true }).click();
+  const sectionTitle = page.getByTestId('module-0-title');
+  await expect(sectionTitle).toHaveValue('近作');
+  await sectionTitle.fill('近作（改）');
   await page.getByRole('button', { name: '保存', exact: true }).click();
   await expect(page.getByText('已保存。')).toBeVisible({ timeout: 30_000 });
 
-  // 刷新后从服务重新读：顺序真的变了（章节排到最前）。
+  // 刷新后从服务重新读：顺序真的变了（章节排到最前），改过的字段也还在。
   await page.reload();
   const reloaded = page.getByTestId('page-modules-list');
-  await expect(reloaded.locator('li').first()).toContainText('章节');
-  await expect(reloaded.locator('li')).toHaveCount(3);
+  const reloadedRows = reloaded.locator(':scope > li');
+  await expect(reloadedRows.first()).toContainText('章节');
+  await expect(reloadedRows).toHaveCount(3);
+  await expect(page.getByTestId('module-0-title')).toHaveValue('近作（改）');
 });
 
 test('素材库过滤：类型选 video → 共 0 份；选回 image → 共 11 份（Wave 5 S6-7）', async ({

@@ -197,7 +197,7 @@ function resolveCatalogTarget(
   }
 
   const targetPage = ctx.index.pages.get(entry.target.pageId);
-  if (targetPage === undefined) {
+  if (targetPage === undefined || ctx.index.excludedPages.has(entry.target.pageId)) {
     warn();
     return { address: null, path: null };
   }
@@ -229,14 +229,19 @@ function resolveCatalogCount(target: CatalogEntry['target'], ctx: ComposeContext
     return null;
   }
   const page = ctx.index.pages.get(target.pageId);
-  if (page === undefined) {
+  if (page === undefined || ctx.index.excludedPages.has(target.pageId)) {
     return null;
   }
   const module = page.modules.find((candidate) => candidate.type !== 'catalog');
   if (module === undefined || module.source.mode !== 'follow') {
     return null;
   }
-  return ctx.index.collections.get(module.source.collectionId)?.workIds.length ?? null;
+  const collection = ctx.index.collections.get(module.source.collectionId);
+  if (collection === undefined) {
+    return null;
+  }
+  // 计数也按排除后的集合算（ADR-0031 / D-162）：目录上的数字不能把被排除作品算进去。
+  return collection.workIds.filter((workId) => !ctx.index.excludedWorks.has(workId)).length;
 }
 
 function composeModuleData(
@@ -466,6 +471,10 @@ function buildComposedSite(input: ComposeInput): Result<ComposedSite> {
   );
 
   for (const page of input.pages) {
+    if (index.excludedPages.has(page.id)) {
+      // 发布级排除：不进 HTML / manifest / 导航，地址不输出（ADR-0031 / D-162）。
+      continue;
+    }
     const address = addresses[page.id];
     if (address === undefined || address === '') {
       // 没有本语言地址 = 这个语言没有发布此页（D-021），不生成产物也不报错。
@@ -555,6 +564,9 @@ function buildComposedSite(input: ComposeInput): Result<ComposedSite> {
 
   // 作品详情页：每件在本语言有地址的作品都产出一页（地址即发布状态，D-021 / D-067-3）。
   for (const work of input.works) {
+    if (index.excludedWorks.has(work.id)) {
+      continue;
+    }
     const address = addresses[work.id];
     if (address === undefined || address === '') {
       continue;
@@ -648,8 +660,14 @@ function buildComposedSite(input: ComposeInput): Result<ComposedSite> {
     }
 
     // D-034「保留最近 2 次发布」：结转上一版 manifest 里的 moved-alias，地址未被占用就原样带进。
+    // 被排除实体不结转：目标页/作品本轮不存在，别名只会指向空地址（D-162）。
+    const excludedIds = new Set([...index.excludedPages, ...index.excludedWorks]);
     for (const artifact of previousPages) {
-      if (artifact.kind !== 'moved-alias' || occupied.has(artifact.address)) {
+      if (
+        artifact.kind !== 'moved-alias' ||
+        occupied.has(artifact.address) ||
+        excludedIds.has(artifact.id)
+      ) {
         continue;
       }
       const target = publishedById.get(artifact.id);

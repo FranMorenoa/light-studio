@@ -3,7 +3,7 @@ title: 用户项目目录契约
 summary: 用户摄影项目目录的形状、字段落位、迁移与路径安全（G-02）
 status: frozen
 frozen: 2026-10-18
-updated: 2026-10-18
+updated: 2026-10-20
 sources:
   - E:\project\code\lnsylight-planning\docs\plans\2026-10-07-摄影建站工具PRD初稿.md
   - docs/specs/data-model.md
@@ -46,6 +46,8 @@ sources:
 ├─ assets/
 │  ├─ originals/<sha256>.<ext>    ← 原件副本，一个指纹一份
 │  └─ public/<sha256>/<w>.webp    ← 响应式变体，可重建
+├─ templates/<templateId>/        ← 用户模板（可选；与内置同 id 时整目录覆盖）
+│  └─ template.json
 ├─ .drafts/                       ← 未保存草稿（防丢，不是版本）
 ├─ .studio/                       ← 界面会话（端口与一次性令牌，运行态）
 ├─ .lock                          ← 项目级独占锁（C-14）
@@ -62,6 +64,7 @@ sources:
 | `content/collections.json` | `Collection[]` 合集树 | ✅ | 工具 |
 | `assets/originals/` | 原图副本，文件名为内容指纹 | ❌（默认） | 工具（导入时复制） |
 | `assets/public/` | 变体图与缩略图，按指纹分目录 | ❌ | 工具（按需生成，可全删重建） |
+| `templates/<templateId>/` | 用户模板（可选）；目录名 = `templateId`，与内置同 id 时整目录覆盖内置 | ✅ | 用户/工具（`init` 不创建；第一次复制内置模板时创建） |
 | `.drafts/` | 未保存草稿 | ❌ | 工具（每次编辑节流写） |
 | `.studio/` | 界面会话：服务端口与一次性令牌 | ❌ | Studio 服务（启动时写，退出可留） |
 | `.lock` | 独占锁 | ❌ | 工具（进程启动取、退出放） |

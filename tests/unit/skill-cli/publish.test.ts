@@ -1,13 +1,15 @@
 /**
  * `psb publish`（skill-commands.md §5.4、build-output.md §6/§9/§10）的端到端测试。
  *
- * 覆盖任务书 S1 的六条验收：
+ * 覆盖任务书 S1 的验收：
  * 1. 成功发布（typical 夹具副本，`publish-record.json` 七字段齐全）；
  * 2. 第二次发布推进 `previousPublishId`；
  * 3. `--exclude` 指向不存在的实体 → 退出码 2；
  * 4. `--exclude` 合法实体 → 留档进 `blocking[].decision` 与 `excluded[]`；
- * 5. 有阻塞结论（发布级 CHK-06 全量哈希抓到 `media.sha256_mismatch`）→ 退出 1 且不写产物；
- * 6. `.trash/` 只留最近 1 份。
+ * 5. 排除首页 → usage / 2；未排除页面的 catalog 指向被排除页 → precondition / 2；
+ * 6. 被排除页面不再进 HTML / manifest / 导航；被排除作品的详情页与专属派生图不落盘；
+ * 7. 有阻塞结论（发布级 CHK-06 全量哈希抓到 `media.sha256_mismatch`）→ 退出 1 且不写产物；
+ * 8. `.trash/` 只留最近 1 份。
  *
  * 清单核对（manifest-mismatch）是**拒绝不是诊断**，完整流程在同进程内造不出「构建之后、
  * 写盘之前文件被改」的窗口，所以 `manifestMismatchFailure` 单独直测（见文件中部）。
@@ -15,7 +17,7 @@
  * 所有产物都落在 `tests/.tmp/skill-cli/**`，每个用例一个干净项目根。
  */
 
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -51,10 +53,28 @@ afterEach(async () => {
 });
 
 /** typical 夹具里已知的实体 id（`tests/fixtures/typical/content/**` 的文件名即 id）。 */
-const PAGE_ID = '01JD8Q2W3X4Y5Z6A7B8C9DP001';
+const HOME_PAGE_ID = '01JD8Q2W3X4Y5Z6A7B8C9DP001';
+const GALLERY_PAGE_ID = '01JD8Q2W3X4Y5Z6A7B8C9DP002';
+const ABOUT_PAGE_ID = '01JD8Q2W3X4Y5Z6A7B8C9DP003';
 const WORK_ID = '01JD8Q2W3X4Y5Z6A7B8C9DW001';
+/** 只被自身引用 DA009 的单图作品：排除它，DA009 就应从闭包里消失。 */
+const UNIQUE_WORK_ID = '01JD8Q2W3X4Y5Z6A7B8C9DW002';
 /** 形状合法（26 位 ULID）但项目里不存在的 id：拦它的必须是「存在性」，不是 ULID 校验。 */
 const UNKNOWN_ULID = '01JD8Q2W3X4Y5Z6A7B8C9DP999';
+
+/** `content/assets.json` 里 DA001 / DA009 的 sha256（派生图目录名与产物短名都源自它）。 */
+const DA001_SHA = '017f106070fc52d36283942ca5215e72bbf52dc864e8916fd84b39fbdb29fe07';
+const DA009_SHA = '19f0e2efb888a3c0f128875a501b856c991655dd55e6a5e9ec6b942f22dcbc94';
+
+/**
+ * 在项目里造一档派生图（`assets/public/<sha>/<w>.webp`，project-layout.md §5）。
+ * 夹具只带 `.gitkeep`；发布要证明「被排除作品的专属派生图不落盘」，就得先有可搬的文件。
+ */
+function writeDerived(dir: string, sha: string, width = 480): void {
+  const folder = join(dir, 'assets', 'public', sha);
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(join(folder, `${String(width)}.webp`), Buffer.from(`derived:${sha.slice(0, 8)}`));
+}
 
 interface Envelope {
   readonly ok: boolean;
@@ -63,7 +83,11 @@ interface Envelope {
   readonly errorKind?: string;
   readonly precondition?: { readonly reason: string };
   readonly usage?: { readonly arg: string };
-  readonly diagnostics?: readonly { readonly code: string; readonly severity: string }[];
+  readonly diagnostics?: readonly {
+    readonly code: string;
+    readonly severity: string;
+    readonly params?: Record<string, unknown>;
+  }[];
   readonly value?: Record<string, unknown>;
 }
 
@@ -219,7 +243,7 @@ describe('§5.4 publish 成功路径（typical 夹具副本）', () => {
   });
 });
 
-describe('§5.4 publish --exclude（M07-R08 逐件留档）', () => {
+describe('§5.4 publish --exclude（摘除 + 逐件留档）', () => {
   it('指向不存在的实体 → usage（退出码 2）', async () => {
     const dir = await project('publish-exclude-missing');
 
@@ -250,7 +274,7 @@ describe('§5.4 publish --exclude（M07-R08 逐件留档）', () => {
         dir,
         '--no-commit',
         '--exclude',
-        `page:${PAGE_ID}`,
+        `page:${GALLERY_PAGE_ID}`,
         '--exclude',
         `work:${WORK_ID}`,
       ],
@@ -260,13 +284,109 @@ describe('§5.4 publish --exclude（M07-R08 逐件留档）', () => {
 
     const record = recordOf(dir);
     expect(record.blocking).toEqual([
-      { code: '', pageId: PAGE_ID, target: 'page', decision: 'exclude' },
+      { code: '', pageId: GALLERY_PAGE_ID, target: 'page', decision: 'exclude' },
       { code: '', pageId: WORK_ID, target: 'work', decision: 'exclude' },
     ]);
     expect(record.excluded).toEqual([
-      { kind: 'page', id: PAGE_ID, code: '' },
+      { kind: 'page', id: GALLERY_PAGE_ID, code: '' },
       { kind: 'work', id: WORK_ID, code: '' },
     ]);
+  });
+
+  it('排除首页 → usage（退出码 2），不写产物', async () => {
+    const dir = await project('publish-exclude-home');
+    const result = await run(
+      ['publish', '--root', dir, '--no-commit', '--exclude', `page:${HOME_PAGE_ID}`],
+      dir,
+    );
+    expect(result.code).toBe(2);
+    expect(result.json.errorKind).toBe('usage');
+    expect(result.json.usage?.['arg']).toBe('--exclude');
+    expect(existsSync(join(dir, 'dist'))).toBe(false);
+  });
+
+  it('未排除页面的 catalog 指向被排除页 → precondition / invalid-state（退出码 2）', async () => {
+    const dir = await project('publish-exclude-dangling');
+    // 首页目录的「关于页」条目指向 P003；排除 P003 而不改条目 = 产物里悬空。
+    const result = await run(
+      ['publish', '--root', dir, '--no-commit', '--exclude', `page:${ABOUT_PAGE_ID}`],
+      dir,
+    );
+    expect(result.code).toBe(2);
+    expect(result.json.errorKind).toBe('precondition');
+    expect(result.json.precondition?.['reason']).toBe('invalid-state');
+    // 复用既有 code，severity 随码表（warning）；拒绝本身由 precondition 承担。
+    expect(result.json.diagnostics?.[0]).toMatchObject({
+      code: 'page.catalog_target_missing',
+      severity: 'warning',
+      params: { pageId: HOME_PAGE_ID, entryTitle: '关于页' },
+    });
+    expect(existsSync(join(dir, 'dist'))).toBe(false);
+  });
+
+  it('排除页面 → 页面 HTML 与 manifest 条目消失、导航项移除', async () => {
+    const dir = await project('publish-exclude-page');
+    const result = await run(
+      ['publish', '--root', dir, '--no-commit', '--exclude', `page:${GALLERY_PAGE_ID}`],
+      dir,
+    );
+    expect(result.code).toBe(0);
+
+    expect(existsSync(join(dir, 'dist', 'zh-CN', 'portfolio', 'index.html'))).toBe(false);
+    const manifest = JSON.parse(
+      readFileSync(join(dir, 'dist', 'zh-CN', 'site-manifest.json'), 'utf8'),
+    ) as { pages: { id: string }[] };
+    expect(manifest.pages.map((page) => page.id)).not.toContain(GALLERY_PAGE_ID);
+    expect(manifest.pages.map((page) => page.id)).toContain(HOME_PAGE_ID);
+
+    // 导航项直接移除：P002 的 zh 标签「展列」不该再出现在首页 HTML 里。
+    const html = readFileSync(join(dir, 'dist', 'zh-CN', 'index.html'), 'utf8');
+    expect(html).not.toContain('展列');
+  });
+
+  it('排除作品 → 详情页、计数与专属派生图都不进产物', async () => {
+    const dir = await project('publish-exclude-work');
+    writeDerived(dir, DA001_SHA);
+    writeDerived(dir, DA009_SHA);
+
+    const result = await run(
+      ['publish', '--root', dir, '--no-commit', '--exclude', `work:${UNIQUE_WORK_ID}`],
+      dir,
+    );
+    expect(result.code).toBe(0);
+
+    const manifest = JSON.parse(
+      readFileSync(join(dir, 'dist', 'zh-CN', 'site-manifest.json'), 'utf8'),
+    ) as {
+      pages: { id: string }[];
+      assets: { assetId: string; files: { path: string }[] }[];
+      inputCounts: { works: number };
+    };
+    expect(manifest.pages.map((page) => page.id)).not.toContain(UNIQUE_WORK_ID);
+    expect(existsSync(join(dir, 'dist', 'zh-CN', 'single-field', 'index.html'))).toBe(false);
+    // 五件作品排掉一件；只被它使用的 DA009 也不在闭包里。
+    expect(manifest.inputCounts.works).toBe(4);
+    expect(manifest.assets.map((asset) => asset.assetId)).not.toContain(
+      '01JD8Q2W3X4Y5Z6A7B8C9DA009',
+    );
+
+    const da009Artifact = join(
+      dir,
+      'dist',
+      'zh-CN',
+      'assets',
+      `${DA009_SHA.slice(0, 12)}-480.webp`,
+    );
+    const da001Artifact = join(
+      dir,
+      'dist',
+      'zh-CN',
+      'assets',
+      `${DA001_SHA.slice(0, 12)}-480.webp`,
+    );
+    expect(existsSync(da009Artifact)).toBe(false);
+    // DA001 同时被 W001 / W005 使用，仍应正常落盘：证明过滤发生在闭包层，不是一刀切。
+    expect(existsSync(da001Artifact)).toBe(true);
   });
 });
 

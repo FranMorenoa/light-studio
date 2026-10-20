@@ -42,6 +42,11 @@ export interface ApiFailure {
    */
   readonly paths?: readonly string[];
   readonly children?: readonly string[];
+  /**
+   * `errorKind: 'schema'` 时的定位列表（服务端 `schemaFailure` 的载荷）：
+   * `path` 是相对实体根的键路径（如 `modules.0.title`），界面逐条显示。
+   */
+  readonly issues?: readonly Readonly<{ path: string; expected?: string; received?: string }>[];
 }
 
 export type ApiResult<T> = ApiSuccess<T> | ApiFailure;
@@ -316,6 +321,14 @@ export interface TemplatesPayload {
 /** POST /api/template 的成功载荷：换版不自动构建，界面据此提示「需要重新构建」。 */
 export interface TemplateSwapPayload {
   readonly preset: string;
+}
+
+/** POST /api/templates/duplicate 的成功载荷（ADR-0031 / D-163）。 */
+export interface TemplateDuplicatePayload {
+  readonly templateId: string;
+  readonly source: 'project';
+  /** 同名内置模板存在：复制出的项目模板会整目录覆盖它。 */
+  readonly shadowsBuiltin: boolean;
 }
 
 /** POST /api/publish → `202 { taskId }`（进度走 SSE，事件形状同 build；Wave 5）。 */

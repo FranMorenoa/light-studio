@@ -1,33 +1,72 @@
 /**
- * 页面编辑的纯函数层（Wave 4 S5；ADR-0026 §3-4 拍板后正文开放）：
- * frontmatter + 正文 ↔ 编辑草稿 ↔ 保存补丁。
+ * 页面编辑的纯函数层（Wave 4 S5；ADR-0026 §3-4 拍板后正文开放；Wave 9 S3 模块
+ * 字段编辑）：frontmatter + 正文 ↔ 编辑草稿 ↔ 保存补丁。
  *
  * 契约口径（studio-http.md §3 注 + data-model.md §6.2）：
  * - `POST /api/save` 的 `kind: 'page'` 补丁按**顶层字段替换**，`body` 键与
  *   `kind: 'work'` 同款特权（ADR-0026 拍板，2026-10-19）——正文随补丁整体替换；
  * - 发 title / intro / inNavigation / withdrawn 四个 frontmatter 键 + `body`
- *   正文键 + `modules` 数组（Wave 5 S5 起页面编辑页可编排模块：上移/下移/删除，
- *   **只改数组顺序与成员，不改任何模块内部字段**）；parentId / order 不进补丁；
+ *   正文键 + `modules` 数组（Wave 5 S5 起页面编辑页可编排模块；Wave 9 S3 起
+ *   可编辑已有模块的字段，模块顺序只随显式上移/下移改变）；parentId / order
+ *   不进补丁；
  * - 「简介」编辑的是 frontmatter 的 `intro`（Localized<string>）源语言那条，
  *   其它语言键保留。
+ *
+ * S3 的模块编辑仍然只改 `modules` 数组里的对象，不改模块类型：`content` 是
+ * 渲染与编辑用的 typed 视图，`raw` 是 frontmatter 原对象；每次字段修改都从
+ * `raw` 展开出新对象，未动的模块保持引用不变（脏标记按引用比对）。
  */
-import type { Localized } from '../../data/types.js';
+import type { CollectionSummaryView, Localized } from '../../data/types.js';
+
+/** 目录条目的目标（data-model.md §6.3）：section 的 index 是**本页模块下标**。 */
+export type CatalogTargetDraft =
+  | Readonly<{ kind: 'page'; pageId: string }>
+  | Readonly<{ kind: 'section'; index: number }>
+  | Readonly<{ kind: 'missing' }>;
+
+/** 目录条目（catalog.entries[]）的编辑视图。 */
+export interface CatalogEntryDraft {
+  readonly title: string;
+  readonly intro: string;
+  readonly imageAssetId: string | null;
+  readonly target: CatalogTargetDraft;
+  readonly showCount: boolean;
+}
+
+/** 展列/章节取材（GallerySourceSchema 的编辑视图）。 */
+export type GallerySourceDraft =
+  | Readonly<{ mode: 'follow'; collectionId: string; includeDescendants: boolean }>
+  | Readonly<{ mode: 'fixed'; workIds: readonly string[] }>;
+
+/** 一个模块的编辑视图；unknown 只读（不冒充三类中的任何一类）。 */
+export type PageModuleContent =
+  | Readonly<{ type: 'catalog'; entries: readonly CatalogEntryDraft[] }>
+  | Readonly<{
+      type: 'section';
+      title: string;
+      intro: Readonly<Record<string, string>>;
+      source: GallerySourceDraft | null;
+    }>
+  | Readonly<{ type: 'gallery'; title: string; source: GallerySourceDraft | null }>
+  | Readonly<{ type: 'unknown' }>;
 
 /**
- * 一个模块的编辑视图（Wave 5 S5）：`raw` 是 frontmatter 里的**原对象**（编排时
- * 原样搬移/移除，一个字段都不改），`display` 是列表要显示的关键字段摘要。
+ * 一个模块的编辑视图：`raw` 是 frontmatter 里的**原对象**（编排时原样搬移/
+ * 移除；字段修改时从它展开），`display` 是列表要显示的关键字段摘要，
+ * `content` 是字段编辑用的 typed 视图。
  */
 export interface PageModuleDraft {
   readonly raw: Readonly<Record<string, unknown>>;
   readonly display: {
-    readonly type: 'catalog' | 'section' | 'gallery';
+    readonly type: 'catalog' | 'section' | 'gallery' | 'unknown';
     /** section / gallery 的标题；catalog 没有标题字段，给 null。 */
     readonly title: string | null;
-    /** 条目数：catalog 的 entries、fixed 取材的 workIds；follow 取材数不出来，给 null。 */
+    /** 条目数：catalog 的 entries、fixed 取材的 workIds；follow 取不出来，给 null。 */
     readonly entryCount: number | null;
-    /** 取材方式（source.kind）：follow / fixed；catalog 没有取材，给 null。 */
+    /** 取材方式（source.mode）：follow / fixed；catalog 没有取材，给 null。 */
     readonly sourceKind: 'follow' | 'fixed' | null;
   };
+  readonly content: PageModuleContent;
 }
 
 /** 编辑器草稿的五个 frontmatter 字段 + 正文 + 模块数组（intro/body 是源语言那份）。 */
@@ -99,8 +138,9 @@ export function buildPagePatch(
     inNavigation: draft.inNavigation,
     withdrawn: draft.withdrawn,
     body: draft.body,
-    // 顶层字段替换：数组整体发回。编排只动顺序与成员（raw 原样），服务端
-    // PageSchema（ModuleSchema）会校验形状——形状坏了是 schema 失败，不是静默落盘。
+    // 顶层字段替换：数组整体发回。编排只动顺序与成员，字段编辑只动 raw 的
+    // 展开副本；服务端 PageSchema（ModuleSchema）会校验形状——形状坏了是
+    // schema 失败，不是静默落盘。
     modules: draft.modules.map((module) => module.raw),
   };
 }
@@ -116,10 +156,10 @@ function localizedStrings(introAll: Readonly<Record<string, unknown>>): Record<s
 }
 
 /**
- * 脏标记：五字段（四键 + 正文）任一不同，或模块数组的顺序/成员变了。
+ * 脏标记：五字段（四键 + 正文）任一不同，或模块数组的顺序/成员/字段变了。
  *
- * 模块按**位置 + raw 引用**比对：编排操作只搬引用不改内容，与落盘数组逐位比
- * 引用即可；引用不同但内容相同的情形（重挂载重读）两边都来自同一次读盘，不会出现。
+ * 模块按**位置 + raw 引用**比对：编排操作只搬引用，字段编辑从 raw 展开新对象；
+ * 引用不同即脏。同值修改由各 update 函数提前返回原数组，不会制造假脏标记。
  */
 export function isPageDirty(draft: PageDraft, saved: PageSaved): boolean {
   if (
@@ -154,50 +194,141 @@ export function readModules(
     if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
       continue;
     }
-    const record = raw as Record<string, unknown>;
-    out.push({ raw: record, display: moduleDisplay(record) });
+    out.push(buildModuleDraft(raw as Record<string, unknown>));
   }
   return out;
 }
 
-/** 摘要一个模块的关键字段（display 规则见 PageModuleDraft 注释）。 */
-function moduleDisplay(raw: Readonly<Record<string, unknown>>): PageModuleDraft['display'] {
+function buildModuleDraft(raw: Readonly<Record<string, unknown>>): PageModuleDraft {
+  const content = readModuleContent(raw);
+  return { raw, display: moduleDisplay(content), content };
+}
+
+function readModuleContent(raw: Readonly<Record<string, unknown>>): PageModuleContent {
   const type = raw['type'];
   if (type === 'catalog') {
     const entries = raw['entries'];
     return {
       type: 'catalog',
+      entries: Array.isArray(entries) ? entries.map(readCatalogEntry) : [],
+    };
+  }
+  if (type === 'section') {
+    return {
+      type: 'section',
+      title: stringOrEmpty(raw['title']),
+      intro: stringMap(raw['intro']),
+      source: readSource(raw['source']),
+    };
+  }
+  if (type === 'gallery') {
+    return {
+      type: 'gallery',
+      title: stringOrEmpty(raw['title']),
+      source: readSource(raw['source']),
+    };
+  }
+  // 不认识的类型不在三类闭集里：按原样保留（raw 不动），编辑器只读。
+  return { type: 'unknown' };
+}
+
+function readCatalogEntry(value: unknown): CatalogEntryDraft {
+  if (!isRecord(value)) {
+    return emptyCatalogEntry();
+  }
+  const image = value['imageAssetId'];
+  return {
+    title: stringOrEmpty(value['title']),
+    intro: stringOrEmpty(value['intro']),
+    imageAssetId: typeof image === 'string' && image !== '' ? image : null,
+    target: readTarget(value['target']),
+    showCount: value['showCount'] === true,
+  };
+}
+
+function readTarget(value: unknown): CatalogTargetDraft {
+  if (!isRecord(value)) {
+    return { kind: 'missing' };
+  }
+  if (value['kind'] === 'page') {
+    const pageId = value['pageId'];
+    return typeof pageId === 'string' && pageId !== ''
+      ? { kind: 'page', pageId }
+      : { kind: 'missing' };
+  }
+  if (value['kind'] === 'section') {
+    const index = value['index'];
+    return typeof index === 'number' && Number.isInteger(index)
+      ? { kind: 'section', index }
+      : { kind: 'missing' };
+  }
+  return { kind: 'missing' };
+}
+
+function readSource(value: unknown): GallerySourceDraft | null {
+  if (!isRecord(value)) {
+    return null;
+  }
+  if (value['mode'] === 'follow') {
+    const collectionId = value['collectionId'];
+    return typeof collectionId === 'string' && collectionId !== ''
+      ? {
+          mode: 'follow',
+          collectionId,
+          includeDescendants: value['includeDescendants'] === true,
+        }
+      : null;
+  }
+  if (value['mode'] === 'fixed') {
+    const workIds = value['workIds'];
+    return Array.isArray(workIds)
+      ? {
+          mode: 'fixed',
+          workIds: workIds.filter(
+            (workId): workId is string => typeof workId === 'string' && workId !== '',
+          ),
+        }
+      : null;
+  }
+  return null;
+}
+
+function moduleDisplay(content: PageModuleContent): PageModuleDraft['display'] {
+  if (content.type === 'catalog') {
+    return {
+      type: 'catalog',
       title: null,
-      entryCount: Array.isArray(entries) ? entries.length : null,
+      entryCount: content.entries.length,
       sourceKind: null,
     };
   }
-  if (type === 'section' || type === 'gallery') {
-    const title = raw['title'];
-    const source = raw['source'];
-    const sourceKind =
-      typeof source === 'object' && source !== null && (source as Record<string, unknown>)['mode']
-        ? (source as Record<string, unknown>)['mode'] === 'fixed'
-          ? 'fixed'
-          : 'follow'
-        : null;
-    let entryCount: number | null = null;
-    if (sourceKind === 'fixed') {
-      const workIds =
-        typeof source === 'object' && source !== null
-          ? (source as Record<string, unknown>)['workIds']
-          : undefined;
-      entryCount = Array.isArray(workIds) ? workIds.length : null;
-    }
+  if (content.type === 'section' || content.type === 'gallery') {
     return {
-      type,
-      title: typeof title === 'string' ? title : null,
-      entryCount,
-      sourceKind,
+      type: content.type,
+      title: content.title,
+      entryCount: content.source?.mode === 'fixed' ? content.source.workIds.length : null,
+      sourceKind: content.source?.mode ?? null,
     };
   }
-  // 不认识的类型不在三类闭集里：按原样保留（raw 不动），摘要给未知占位。
-  return { type: 'catalog', title: null, entryCount: null, sourceKind: null };
+  return { type: 'unknown', title: null, entryCount: null, sourceKind: null };
+}
+
+function isGalleryLike(
+  content: PageModuleContent,
+): content is Extract<PageModuleContent, { type: 'section' | 'gallery' }> {
+  return content.type === 'section' || content.type === 'gallery';
+}
+
+/** 用一个新 raw 重建目标模块（display/content 跟着重算），其它模块引用不变。 */
+function replaceModule(
+  modules: readonly PageModuleDraft[],
+  index: number,
+  raw: Readonly<Record<string, unknown>>,
+): readonly PageModuleDraft[] {
+  if (modules[index] === undefined) {
+    return modules;
+  }
+  return modules.map((module, position) => (position === index ? buildModuleDraft(raw) : module));
 }
 
 /** 上移（delta = -1）/ 下移（delta = +1）；越界原样返回（按钮在视图层已禁用，双保险）。 */
@@ -226,4 +357,444 @@ export function removeModule(
     return modules;
   }
   return modules.filter((_, position) => position !== index);
+}
+
+/* ------------------------------------------------------------------ */
+/* 模块字段编辑（Wave 9 S3：只改已有模块，不新增/删除模块类型）        */
+/* ------------------------------------------------------------------ */
+
+/** 改 section / gallery 的标题；catalog 没有该字段，原样返回。 */
+export function updateModuleTitle(
+  modules: readonly PageModuleDraft[],
+  index: number,
+  title: string,
+): readonly PageModuleDraft[] {
+  const module = modules[index];
+  if (module === undefined || !isGalleryLike(module.content)) {
+    return modules;
+  }
+  if (module.content.title === title) {
+    return modules;
+  }
+  return replaceModule(modules, index, { ...module.raw, title });
+}
+
+/** 改 section 的本地化 intro（写一条语言键，其它语言键保留）；gallery 没有 intro。 */
+export function updateSectionIntro(
+  modules: readonly PageModuleDraft[],
+  index: number,
+  locale: string,
+  text: string,
+): readonly PageModuleDraft[] {
+  const module = modules[index];
+  if (module === undefined || module.content.type !== 'section') {
+    return modules;
+  }
+  if (module.content.intro[locale] === text) {
+    return modules;
+  }
+  return replaceModule(modules, index, {
+    ...module.raw,
+    intro: { ...module.content.intro, [locale]: text },
+  });
+}
+
+/**
+ * 切换取材方式：follow → fixed 保留当前展示结果（按合集展开，含后代与否照旧），
+ * fixed → follow 取第一个合集（没有合集时不动）。
+ */
+export function switchSourceMode(
+  modules: readonly PageModuleDraft[],
+  index: number,
+  mode: 'follow' | 'fixed',
+  collections: readonly CollectionSummaryView[],
+): readonly PageModuleDraft[] {
+  const module = modules[index];
+  if (module === undefined || !isGalleryLike(module.content)) {
+    return modules;
+  }
+  const current = module.content.source;
+  if (current?.mode === mode) {
+    return modules;
+  }
+  if (mode === 'follow') {
+    const first = collections[0];
+    if (first === undefined) {
+      return modules;
+    }
+    return writeSource(modules, index, {
+      mode: 'follow',
+      collectionId: first.id,
+      includeDescendants: true,
+    });
+  }
+  const workIds =
+    current?.mode === 'follow'
+      ? expandCollectionWorkIds(collections, current.collectionId, current.includeDescendants)
+      : [];
+  return writeSource(modules, index, { mode: 'fixed', workIds });
+}
+
+/** 改 follow 取材的合集或「含后代」；仅在当前就是 follow 时生效。 */
+export function updateFollowSource(
+  modules: readonly PageModuleDraft[],
+  index: number,
+  patch: Readonly<{ collectionId?: string; includeDescendants?: boolean }>,
+): readonly PageModuleDraft[] {
+  const module = modules[index];
+  if (module === undefined || !isGalleryLike(module.content)) {
+    return modules;
+  }
+  const current = module.content.source;
+  if (current?.mode !== 'follow') {
+    return modules;
+  }
+  const next: GallerySourceDraft = {
+    mode: 'follow',
+    collectionId: patch.collectionId ?? current.collectionId,
+    includeDescendants: patch.includeDescendants ?? current.includeDescendants,
+  };
+  if (
+    next.collectionId === current.collectionId &&
+    next.includeDescendants === current.includeDescendants
+  ) {
+    return modules;
+  }
+  return writeSource(modules, index, next);
+}
+
+/** fixed 来源追加一件作品（已存在 / 空 id 原样返回）。 */
+export function addFixedWork(
+  modules: readonly PageModuleDraft[],
+  index: number,
+  workId: string,
+): readonly PageModuleDraft[] {
+  const current = fixedSourceOf(modules[index]);
+  if (current === null || workId === '' || current.workIds.includes(workId)) {
+    return modules;
+  }
+  return writeSource(modules, index, { mode: 'fixed', workIds: [...current.workIds, workId] });
+}
+
+/** fixed 来源移除第 position 件作品；越界原样返回。 */
+export function removeFixedWork(
+  modules: readonly PageModuleDraft[],
+  index: number,
+  position: number,
+): readonly PageModuleDraft[] {
+  const current = fixedSourceOf(modules[index]);
+  if (current === null || position < 0 || position >= current.workIds.length) {
+    return modules;
+  }
+  return writeSource(modules, index, {
+    mode: 'fixed',
+    workIds: current.workIds.filter((_, i) => i !== position),
+  });
+}
+
+/** fixed 来源上移/下移第 position 件作品；越界原样返回。 */
+export function moveFixedWork(
+  modules: readonly PageModuleDraft[],
+  index: number,
+  position: number,
+  delta: -1 | 1,
+): readonly PageModuleDraft[] {
+  const current = fixedSourceOf(modules[index]);
+  const target = position + delta;
+  if (
+    current === null ||
+    position < 0 ||
+    position >= current.workIds.length ||
+    target < 0 ||
+    target >= current.workIds.length
+  ) {
+    return modules;
+  }
+  const workIds = [...current.workIds];
+  const moved = workIds[target];
+  workIds[target] = workIds[position] as string;
+  workIds[position] = moved as string;
+  return writeSource(modules, index, { mode: 'fixed', workIds });
+}
+
+/** 目录追加一条空条目（missing 目标，发布前需处理）。 */
+export function addCatalogEntry(
+  modules: readonly PageModuleDraft[],
+  index: number,
+): readonly PageModuleDraft[] {
+  const module = modules[index];
+  if (module === undefined || module.content.type !== 'catalog') {
+    return modules;
+  }
+  return writeCatalogEntries(modules, index, [...module.content.entries, emptyCatalogEntry()]);
+}
+
+/** 删除目录条目；越界原样返回。 */
+export function removeCatalogEntry(
+  modules: readonly PageModuleDraft[],
+  moduleIndex: number,
+  entryIndex: number,
+): readonly PageModuleDraft[] {
+  const module = modules[moduleIndex];
+  if (
+    module === undefined ||
+    module.content.type !== 'catalog' ||
+    entryIndex < 0 ||
+    entryIndex >= module.content.entries.length
+  ) {
+    return modules;
+  }
+  return writeCatalogEntries(
+    modules,
+    moduleIndex,
+    module.content.entries.filter((_, i) => i !== entryIndex),
+  );
+}
+
+/** 上移/下移目录条目；越界原样返回。 */
+export function moveCatalogEntry(
+  modules: readonly PageModuleDraft[],
+  moduleIndex: number,
+  entryIndex: number,
+  delta: -1 | 1,
+): readonly PageModuleDraft[] {
+  const module = modules[moduleIndex];
+  const target = entryIndex + delta;
+  if (
+    module === undefined ||
+    module.content.type !== 'catalog' ||
+    entryIndex < 0 ||
+    entryIndex >= module.content.entries.length ||
+    target < 0 ||
+    target >= module.content.entries.length
+  ) {
+    return modules;
+  }
+  const entries = [...module.content.entries];
+  const moved = entries[target];
+  entries[target] = entries[entryIndex] as CatalogEntryDraft;
+  entries[entryIndex] = moved as CatalogEntryDraft;
+  return writeCatalogEntries(modules, moduleIndex, entries);
+}
+
+/** 改目录条目的部分字段；同值原样返回。 */
+export function updateCatalogEntry(
+  modules: readonly PageModuleDraft[],
+  moduleIndex: number,
+  entryIndex: number,
+  patch: Partial<CatalogEntryDraft>,
+): readonly PageModuleDraft[] {
+  const module = modules[moduleIndex];
+  if (module === undefined || module.content.type !== 'catalog') {
+    return modules;
+  }
+  const current = module.content.entries[entryIndex];
+  if (current === undefined) {
+    return modules;
+  }
+  const next: CatalogEntryDraft = {
+    title: patch.title ?? current.title,
+    intro: patch.intro ?? current.intro,
+    imageAssetId: patch.imageAssetId === undefined ? current.imageAssetId : patch.imageAssetId,
+    target: patch.target ?? current.target,
+    showCount: patch.showCount ?? current.showCount,
+  };
+  if (sameEntry(current, next)) {
+    return modules;
+  }
+  return writeCatalogEntries(
+    modules,
+    moduleIndex,
+    module.content.entries.map((entry, i) => (i === entryIndex ? next : entry)),
+  );
+}
+
+/** 本页可选的章节目标（index = 本页模块下标）；只有 section 模块在选项里。 */
+export function sectionTargetOptions(
+  modules: readonly PageModuleDraft[],
+): readonly Readonly<{ index: number; title: string }>[] {
+  const out: { index: number; title: string }[] = [];
+  for (let index = 0; index < modules.length; index += 1) {
+    const content = modules[index]?.content;
+    if (content?.type === 'section') {
+      out.push({ index, title: content.title });
+    }
+  }
+  return out;
+}
+
+/** section 目标是否仍落在本页的章节模块上（UI 用；PageSchema 只表达整数）。 */
+export function isSectionTargetValid(modules: readonly PageModuleDraft[], index: number): boolean {
+  return modules[index]?.content.type === 'section';
+}
+
+/** 是否存在失效的 section 目录目标（越界或指向非章节）：保存前必须重选。 */
+export function hasInvalidSectionTarget(modules: readonly PageModuleDraft[]): boolean {
+  return modules.some(
+    (module) =>
+      module.content.type === 'catalog' &&
+      module.content.entries.some(
+        (entry) =>
+          entry.target.kind === 'section' && !isSectionTargetValid(modules, entry.target.index),
+      ),
+  );
+}
+
+/**
+ * 按 follow 语义展开一个合集的作品（与 compose 的 `expandModule` 同序：先本
+ * 合集 workIds，再按 collections 数组顺序递归子合集；去重、防环）。
+ */
+export function expandCollectionWorkIds(
+  collections: readonly CollectionSummaryView[],
+  collectionId: string,
+  includeDescendants: boolean,
+): readonly string[] {
+  const byId = new Map(collections.map((collection) => [collection.id, collection] as const));
+  const workIds: string[] = [];
+  const visited = new Set<string>();
+  const walk = (id: string, includeChildren: boolean): void => {
+    if (visited.has(id)) {
+      return;
+    }
+    visited.add(id);
+    const collection = byId.get(id);
+    if (collection === undefined) {
+      return;
+    }
+    for (const workId of collection.workIds) {
+      if (!workIds.includes(workId)) {
+        workIds.push(workId);
+      }
+    }
+    if (!includeChildren) {
+      return;
+    }
+    for (const child of collections) {
+      if (child.parentId === id) {
+        walk(child.id, true);
+      }
+    }
+  };
+  walk(collectionId, includeDescendants);
+  return workIds;
+}
+
+/* ------------------------------------------------------------------ */
+/* 内部工具                                                           */
+/* ------------------------------------------------------------------ */
+
+function writeSource(
+  modules: readonly PageModuleDraft[],
+  index: number,
+  source: GallerySourceDraft,
+): readonly PageModuleDraft[] {
+  const module = modules[index];
+  if (module === undefined || !isGalleryLike(module.content)) {
+    return modules;
+  }
+  return replaceModule(modules, index, { ...module.raw, source: sourceToRaw(source) });
+}
+
+function writeCatalogEntries(
+  modules: readonly PageModuleDraft[],
+  index: number,
+  entries: readonly CatalogEntryDraft[],
+): readonly PageModuleDraft[] {
+  const module = modules[index];
+  if (module === undefined || module.content.type !== 'catalog') {
+    return modules;
+  }
+  return replaceModule(modules, index, {
+    ...module.raw,
+    entries: entries.map(entryToRaw),
+  });
+}
+
+function fixedSourceOf(
+  module: PageModuleDraft | undefined,
+): Extract<GallerySourceDraft, { mode: 'fixed' }> | null {
+  if (module === undefined || !isGalleryLike(module.content)) {
+    return null;
+  }
+  const source = module.content.source;
+  return source?.mode === 'fixed' ? source : null;
+}
+
+function sourceToRaw(source: GallerySourceDraft): Record<string, unknown> {
+  return source.mode === 'follow'
+    ? {
+        mode: 'follow',
+        collectionId: source.collectionId,
+        includeDescendants: source.includeDescendants,
+      }
+    : { mode: 'fixed', workIds: [...source.workIds] };
+}
+
+function entryToRaw(entry: CatalogEntryDraft): Record<string, unknown> {
+  return {
+    title: entry.title,
+    intro: entry.intro,
+    imageAssetId: entry.imageAssetId,
+    target:
+      entry.target.kind === 'page'
+        ? { kind: 'page', pageId: entry.target.pageId }
+        : entry.target.kind === 'section'
+          ? { kind: 'section', index: entry.target.index }
+          : { kind: 'missing' },
+    showCount: entry.showCount,
+  };
+}
+
+function emptyCatalogEntry(): CatalogEntryDraft {
+  return {
+    title: '',
+    intro: '',
+    imageAssetId: null,
+    target: { kind: 'missing' },
+    showCount: false,
+  };
+}
+
+function sameEntry(left: CatalogEntryDraft, right: CatalogEntryDraft): boolean {
+  return (
+    left.title === right.title &&
+    left.intro === right.intro &&
+    left.imageAssetId === right.imageAssetId &&
+    left.showCount === right.showCount &&
+    sameTarget(left.target, right.target)
+  );
+}
+
+function sameTarget(left: CatalogTargetDraft, right: CatalogTargetDraft): boolean {
+  if (left.kind !== right.kind) {
+    return false;
+  }
+  if (left.kind === 'page' && right.kind === 'page') {
+    return left.pageId === right.pageId;
+  }
+  if (left.kind === 'section' && right.kind === 'section') {
+    return left.index === right.index;
+  }
+  return true;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function stringOrEmpty(value: unknown): string {
+  return typeof value === 'string' ? value : '';
+}
+
+function stringMap(value: unknown): Record<string, string> {
+  if (!isRecord(value)) {
+    return {};
+  }
+  const result: Record<string, string> = {};
+  for (const [key, entry] of Object.entries(value)) {
+    if (typeof entry === 'string') {
+      result[key] = entry;
+    }
+  }
+  return result;
 }

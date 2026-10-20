@@ -187,6 +187,69 @@ describe('composeSite', () => {
     });
   });
 
+  it('exclude 作品：不进 fixed/follow 展开与详情页，专属素材与 inputCounts 一并裁剪', async () => {
+    const site = await compose(
+      makeComposeInput({ exclude: { pageIds: [], workIds: [IDS.workSeries] } }),
+    );
+
+    expect(pageById(site, IDS.workSeries)).toBeUndefined();
+    expect(site.manifest.pages.some((page) => page.id === IDS.workSeries)).toBe(false);
+    expect(site.manifest.inputCounts.works).toBe(1);
+
+    const homeWorks =
+      pageById(site, IDS.pageHome)?.moduleData.flatMap((data) =>
+        data.works.map((work) => work.work.id),
+      ) ?? [];
+    expect(homeWorks).not.toContain(IDS.workSeries);
+    const gallery = pageById(site, IDS.pageGallery)?.moduleData[0];
+    expect(gallery?.works).toEqual([]);
+
+    // assetB 只被 workSeries 使用；assetA 还被 workSingle 使用，所以只剩一张。
+    expect(site.assets.map((asset) => asset.assetId)).toEqual([IDS.assetA]);
+    expect(site.blocking.map((item) => item.code)).not.toContain('work.missing');
+  });
+
+  it('exclude 页面：页面与导航项消失，地址不输出，指向它的目录项目标置空', async () => {
+    const project = makeProject();
+    project.navigation = [
+      { pageId: IDS.pageGallery, label: { zh: '展列' }, order: 1 },
+      { pageId: IDS.pageHome, label: { zh: '首页' }, order: 0 },
+    ];
+    const site = await compose(
+      makeComposeInput({
+        project,
+        exclude: { pageIds: [IDS.pageGallery], workIds: [] },
+      }),
+    );
+
+    expect(pageById(site, IDS.pageGallery)).toBeUndefined();
+    expect(site.manifest.pages.some((page) => page.id === IDS.pageGallery)).toBe(false);
+    expect(site.navigation.map((entry) => entry.pageId)).toEqual([IDS.pageHome]);
+    expect(site.pages.some((page) => page.address === 'gallery')).toBe(false);
+
+    const homeCatalog = pageById(site, IDS.pageHome)?.moduleData[0];
+    expect(homeCatalog?.entries[0]?.targetAddress).toBeNull();
+    expect(site.warnings.map((item) => item.code)).toContain('page.catalog_target_missing');
+  });
+
+  it('exclude 页面：上一版 manifest 里该实体的 moved-alias 不结转', async () => {
+    const first = finalize(await compose());
+    const movedProject = makeProject();
+    const zh = movedProject.addresses['zh'];
+    if (zh !== undefined) {
+      zh[IDS.pageGallery] = 'photos';
+    }
+    const second = await compose(
+      makeComposeInput({
+        project: movedProject,
+        prevManifest: first,
+        exclude: { pageIds: [IDS.pageGallery], workIds: [] },
+      }),
+    );
+    expect(second.pages.some((page) => page.id === IDS.pageGallery)).toBe(false);
+    expect(second.pages.some((page) => page.address === 'gallery')).toBe(false);
+  });
+
   it('旧地址页：首构建不生成，第二次地址变化生成旧 slug 的 moved-alias', async () => {
     const first = await compose();
     expect(first.pages.some((page) => page.kind === 'moved-alias')).toBe(false);

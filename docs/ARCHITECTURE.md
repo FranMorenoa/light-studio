@@ -212,6 +212,10 @@
 | D-159 | **托盘与关窗收口**：托盘可用时 close 只 hide，真正退出只经托盘「退出」/`before-quit`；第二实例唤回窗口；SSE `task.done` 成功且窗口不可见时发系统通知、点击聚焦；托盘/通知失败降级为日志，不阻断主流程 | **已定 2026-10-20（Wave 8 / S3）** | 最小可用且不新增依赖；失败时退回「关窗即退出」，避免窗口藏进无法唤回的状态 | 中 |
 | D-160 | **安装器验收口径**：NSIS per-user 静默安装/卸载以最终产物实测为准；安装目录、开始菜单/桌面快捷方式与 HKCU 卸载键必须清干净；用户数据与项目目录不删（本片不开删除选项）；宿主锁住旧输出时构建到 `release/pkg-<n>`，`smoke:packaged` 用 `PSB_SMOKE_DIR` 指向实际产物 | **已定 2026-10-20（Wave 8 / S1、S5）** | 安装器副作用只能实测；用户项目是正式历史，卸载不能替用户删；宿主文件锁是工具链问题，但产物仍必须可验证 | 中 |
 | D-161 | **签名与自动更新仍不实现**：最终产物 `NotSigned`；`ADR-0030` 保持 draft，不引 `electron-updater`；证书类型/预算/主体/私钥载体/发布渠道/版本策略未拍板前不改变构建链 | **已定 2026-10-20（Wave 8 / S4、S5）** | 签名与更新是分发成本与供应链入口；输入未定时实现会把版本号、证书与更新通道一起返工 | 中 |
+| D-162 | **`--exclude` 在 compose 引用闭包之前真正摘除**：`ComposeInput` 增可选 `exclude.pageIds/workIds`，被排除页不进 HTML / manifest / 导航 / 地址，被排除作品从 `follow`/`fixed`/目录计数中过滤、只属于它的素材不进 dist；`fixed` 里的被排除作品静默过滤；首页排除走 `usage`/2，未排除页的 catalog 指向被排除页走 `precondition`/2 并复用 `page.catalog_target_missing`；`publish-record.json` 七字段形状不变 | **已定 2026-10-20（ADR-0031 / Wave 9 / S1）** | 排除必须先于闭包，否则「先删实体」会把用户决定误报成内容缺件；悬空目录目标是可见死链，静默保留比拒绝发布更难发现 | 中 |
+| D-163 | **项目模板清单与复制内置分离**：`templates/<id>/` 为可选目录（进 Git，`init` 不建）；`listTemplates` 合并内置与项目模板、同 id 项目优先、无效目录跳过；`GET /api/templates` 列出全部有效项目模板，新增 `POST /api/templates/duplicate` 只从内置复制，取 `.lock`、临时目录 + `loadTemplate` 校验 + 原子 rename，目标已存在于项目则拒绝，允许同名覆盖内置并回 `shadowsBuiltin` | **已定 2026-10-20（ADR-0031 / Wave 9 / S2）** | 模板是随项目搬迁的数据；复制只留「内置 → 项目」一条可验证路径，避免任意文件系统导入成为安全口子 | 中 |
+| D-164 | **页面模块字段编辑只改已有模块**：`section` 改 title / 本地化 intro / source，`gallery` 改 title / source（无 intro，以 `data-model.md` §6.3 为准），`catalog` 条目可增删移动并改 title / intro / imageAssetId / target / showCount；section 目标序号只列本页 section 的模块下标，非法值只读告警；保存把完整 `modules` 作为 page 顶层字段走既有 `POST /api/save`，失败照旧回 `schema` + `issues[]` 且不写盘 | **已定 2026-10-20（ADR-0031 / Wave 9 / S3）** | 模块字段编辑复用页面保存通道，另开模块补丁协议会出现第二份权威；本页章节序号是编辑器上下文，磁盘只表达整数 | 中 |
+| D-165 | **Wave 9 边界与验证**：不新增诊断 code / e2e 条目、不碰桌面壳与签名更新；树内三门禁——`pnpm check` S1 1182 + S2 1197 + S3 1219 通过（各 +1 跳过）、`docs:check` 8 条、`test:e2e` 10 passed（9.9s，4319/4320）；工作树 `feat/w9-depth` 4 提交待主会话汇流 | **已定 2026-10-20（ADR-0031 / Wave 9 / S4）** | 阶段 2 深度缺口到此收口；汇流复验与合并由主会话按 Round 34 口径执行 | 低 |
 
 ## 3. 硬约束
 
@@ -1160,6 +1164,18 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **门禁**：`pnpm check` 107 文件 / 1173 通过 + 1 跳过；`pnpm docs:check` 8 条全绿；`pnpm --filter @psb/desktop smoke` PASS（窗口标题「摄影建站工具 · Studio」）；`PSB_SMOKE_DIR=<repo>/apps/desktop/release/pkg-2/win-unpacked pnpm --filter @psb/desktop smoke:packaged` PASS（会话就绪、无令牌 401、带令牌 200、界面 200）。
 - **汇流**：`--no-ff` 并入 `main` = `e50e552`（父 `8ff7b70` / `bb7f45b`）；主会话独立复跑——`pnpm check` 107 文件 / 1173 通过 + 1 跳过、`pnpm docs:check` 8 条全绿、`pnpm test:desktop` 6 passed（23.7 s）、`pnpm test:e2e` 10 passed（10.3 s）、dev smoke 与 pkg-2 `smoke:packaged` PASS；S1 在最终产物上独立重跑静默安装（9,537 ms、213 文件 / 411,456,347 B）与卸载（6,108 ms 后安装目录、快捷方式、注册表全清），三个产物 SHA-256 与 `NotSigned` 复核一致。
 - **偏差 / 风险**：本机宿主锁住 `release/win-unpacked/resources/app.asar`，裸 `pnpm package` 报 EBUSY，最终产物用 `pnpm --filter @psb/desktop exec electron-builder --config.directories.output=release/pkg-2` 构建；`smoke:packaged` 新增 `PSB_SMOKE_DIR` 覆盖实际产物目录。真实系统 toast 的显示/点击与托盘右键菜单未自动化（不做全局输入）；原生选择器自动选中夹具仍未做成；SmartScreen 真实双击与 portable 首次运行未实测；装配版只验证了「安装 → 起窗 → API/预览 → 退出」，未在安装包里跑完整界面动作。
+
+### Round 35（2026-10-20，阶段 2 深度三项：Wave 9 单树交付，待汇流）
+
+- **任务**：单工作树 `studio-w9-depth`（分支 `feat/w9-depth`，基线 `bd11afb`）按 `docs/dev/wave9-brief.md` 补齐阶段 2 三项深度缺口：`--exclude` 真正摘除产物、用户模板清单与复制、页面模块字段编辑；不碰桌面壳/签名/自动更新，不新增诊断 code 与 e2e 条目。
+- **交付**：4 提交——S0 `a0dac61`（`ADR-0031` / D-162～D-165，冻结正文按 ADR 最小条目改 `skill-commands.md` §5.4、`build-output.md` §1/§10、`project-layout.md` §2）、S1 `cb9f44f`（compose 排除通道、首页与悬空目录目标拒绝、CLI `--exclude` 接线）、S2 `1349648`（`listTemplates`、`/api/templates` 合并项目模板、`/api/templates/duplicate`、`TemplateSwapCard` 复制与打开目录）、S3 `3add338`（模块字段模型/视图/容器、`ApiFailure.issues`、服务端读回与字段级定位测试、既有 e2e 补字段断言）、S4 收尾（ADR 回填、本记录、路线图、日志与报告、文档索引）。主要范围：`packages/compose`、`packages/core-schema`、`packages/skill-cli`、`packages/templates`、`apps/studio` 服务端与页面编辑 UI、`tests/unit/**`、`tests/e2e/studio-smoke.spec.ts`。
+- **S1 `--exclude`**：`ComposeInput` 增 `exclude`，闭包按排除后实体重算；被排除页不进 HTML/manifest/导航/地址，被排除作品从 follow/fixed/计数中过滤且专属素材不进 dist；首页排除 `usage`/2、未排除页 catalog 指向被排除页 `precondition`/2（复用 `page.catalog_target_missing`）；`publish-record.json` 七字段不变。新增/扩展 `closure.test.ts`、`compose-site.test.ts`、`publish.test.ts` 覆盖。
+- **S2 用户模板**：`project-layout.md` 增可选 `templates/<id>/`；`listTemplates` 合并内置与项目、同 id 项目优先、无效跳过；`GET /api/templates` 列全部有效项目模板；`POST /api/templates/duplicate` 只从内置复制，`.lock` + 临时目录 + 校验 + 原子 rename，目标已存在于项目拒绝、允许同名覆盖内置（`shadowsBuiltin`）；`TemplateSwapCard` 支持复制与打开目录（浏览器模式隐藏后者），复制后刷新清单、不自动换版。
+- **S3 模块字段**：模型层提供三类模块 typed 视图与 `update*`/`switchSourceMode`/catalog 条目增删移动；follow→fixed 切换按 compose 同序展开合集作品；section 目标序号只列本页 section 的模块下标，越界值禁用并告警；gallery 无 intro（以 `data-model.md` §6.3 为准）；保存仍走 `POST /api/save` 的 page 顶层 `modules` 字段，失败沿用 `schema` + `issues[]` 且不写盘。
+- **门禁（实跑）**：`pnpm check`——S1 107 文件 1182 通过 + 1 跳过；S2 108 文件 1197 通过 + 1 跳过；S3/S4 108 文件 1219 通过 + 1 跳过。`pnpm docs:check` 8 条全绿。`pnpm test:e2e` 10 passed（9.9s，端口 4319/4320，4317 未触碰；e2e 仍 10 条，既有页面场景补「改标题 → 保存 → 重开仍在」）。
+- **偏差 / 待复核**：保存失败的 `errorKind` 沿用既有 `schema` + `issues[]`（任务书与 D-164 草稿写 `precondition`）；模块数组走顶层 `modules` 而非 `body` 键（同一保存通道，无第二套协议）；任务书 S3 写 gallery 可编辑 intro，与冻结 `data-model.md` §6.3 冲突，本树按数据模型不提供；catalog 条目允许增删（任务书允许、ADR 留待复核）；复制只支持内置源与同名覆盖内置。详见 `docs/records/2026-10-20-w9-report.md` §6。
+- **未验证**：用户模板复制未加 e2e（任务书允许只做单测并在报告写明），浏览器/服务端/组件测试已覆盖；模块 follow/fixed 切换与 catalog 条目增删只在单测覆盖，e2e 只走「改 section 标题」；未在桌面壳/安装包内复跑本波；Windows 句柄锁本波未出现。
+- **汇流**：本树不自推、不合并；待主会话按 Round 34 口径独立复跑三门禁后 `--no-ff` 汇入 `main`，并在 §13 补合并哈希与复验数字。
 
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。
