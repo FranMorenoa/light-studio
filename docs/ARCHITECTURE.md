@@ -1177,6 +1177,18 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **未验证**：用户模板复制未加 e2e（任务书允许只做单测并在报告写明），浏览器/服务端/组件测试已覆盖；模块 follow/fixed 切换与 catalog 条目增删只在单测覆盖，e2e 只走「改 section 标题」；未在桌面壳/安装包内复跑本波。
 - **汇流**：`--no-ff` 并入 `main` = `e89e59a`（父 `bd11afb` / `15613df`）；主会话补修 `ea4730d` 后终验如上。工作树 `E:\project\code\Photography\studio-w9-depth` 与分支 `feat/w9-depth` 已删除，无句柄锁残留。
 
+### Round 36（2026-10-20，阶段 3 第四切片：Wave 10 发布工程化与人工验收收口，待汇流）
+
+- **任务**：单工作树 `studio-w10-release`（分支 `feat/w10-release`，基线 `603367d`）按 `docs/dev/wave10-brief.md` 完成 S1～S4：版本化打包输出、产物清单与校验、发布验收单与本机实跑、收尾。不改冻结契约、不新增 D、不引依赖、不碰签名与自动更新、不新增 e2e 条目。
+- **交付**：4 提交——S1 `e2b8247`（`scripts/release-env.mjs` / `scripts/package-app.mjs`，输出 `release/<version>-<shortSha>`，`PSB_RELEASE_ID` 只接受单层目录名）+ `db0dee5`（可选 `PSB_ELECTRON_DIST` 目录模式）、S2 `0e0392e`（`scripts/release-manifest.mjs` + 3 条 CLI 集成测试；完整打包自动挂 `manifest.json`，缺产物退出 1，`package:dir` 不挂）、S3 `8f10c1e`（`docs/dev/release-acceptance.md` 与安装/卸载实跑），S4 收尾（`release.md` §9、本记录、路线图、日志与报告、索引）。
+- **S1**：`pnpm package` / `package:dir` 输出按 HEAD 绑定；完整打包在本机连续两次 `EPERM: rename 'win-unpacked.tmp' -> 'win-unpacked'`，Restart Manager 指向宿主 `Qoder CN` 持有 `default_app.asar`；未杀进程、未重试，新增可选 `PSB_ELECTRON_DIST` 以目录模式复制已解压 Electron 绕行。成功构建 63,490 ms，产物 NSIS 118,859,604 B / portable 118,603,695 B / exe 247,199,744 B，冒烟 PASS（1,837 ms）。
+- **S2**：清单字段 `releaseId` / `version` / `commit.full` / `commit.short` / `builtAt` / `platform` / `arch` / `artifacts[].{kind,file,bytes,sha256,signatureStatus}` / `toolchain`；签名只认 `Valid` 与 `NotSigned`，其余 `unknown`；缺产物先删旧清单再退出 1。最终构建 63,369 ms（`release/0.0.0-0e0392e`）：NSIS 118,859,554 B（SHA-256 `821cff84…8343`）、portable 118,603,692 B（`703039a6…922d`）、exe 247,199,744 B（`534c28b8…1cb7`），均 `NotSigned`；免安装冒烟 PASS（1,909 ms）。
+- **S3**：静默安装（Node `spawnSync`，`/S` + `/D=`）退出 0 / 11,758 ms，213 文件 / 411,493,542 B，开始菜单与 `E:\desktop` 快捷方式、HKCU 卸载键均写入；安装版运行会话 pid 60,660 / 端口 60,425 / 令牌 48 字符，401/200/200，用户数据 66 文件 / 13,804,203 B；安装目录冒烟 PASS（1,642 ms）；静默卸载退出 0 / 906 ms，另 6,038 ms 收尾后目录、快捷方式、注册表全清，用户数据与项目目录保留。人工项（SmartScreen、托盘菜单、系统通知、原生选择器、portable 首跑、交互式卸载）分列在验收单，未写 PASS。
+- **S4**：`release.md` 增 §9（版本化输出、清单、验收指针、宿主锁已知问题），修正两处「安装包要等阶段 3」的过时描述；`ROADMAP.md` §2/§4.4/§5 记 Wave 10；`docs/records/2026-10-20-w10-log.md` / `w10-report.md` 落真实数字与残留清单；`docs/README.md` 重建索引。
+- **门禁（本树实跑）**：`pnpm check` 109 文件 1226 通过 + 1 跳过（测试段 13.96s）；`pnpm docs:check` 8 条全绿；`pnpm test:e2e` 10 passed（10.3s，端口 4319/4320，4317 未触碰）。本片未复跑 `pnpm test:desktop`（未改壳运行时）。
+- **偏差 / 未验证**：`pnpm install` 因 `ERR_PNPM_IGNORED_BUILDS` 改用 `--config.strictDepBuilds=false`，未改工作区策略；宿主文件锁导致的失败目录 `release/0.0.0-e2b8247*` 与 `release/copy-probe` 未清理（句柄仍在）；原生选择器自动选中、SmartScreen、托盘右键、真实系统 toast、portable 首跑、交互式卸载均需人工验收。详见 `docs/records/2026-10-20-w10-report.md` §5～§7。
+- **汇流**：未 push、未 merge、未删工作树；由主会话按既有口径复验后 `--no-ff` 并入 `main`。
+
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。
 

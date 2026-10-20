@@ -1,8 +1,8 @@
 ---
 title: 发布流程
-summary: 主干与合并动作、changesets fixed 的六步发版、热修、回滚、0.x 版本号语义，以及 release note 面向用户的写法
+summary: 主干与合并动作、changesets fixed 的六步发版、热修、回滚、0.x 版本号语义、release note 面向用户的写法，以及桌面安装包的版本化输出与产物清单
 status: living
-updated: 2026-10-18
+updated: 2026-10-20
 sources:
   - AGENTS.md
   - GOVERNANCE.md
@@ -12,6 +12,10 @@ sources:
   - docs/architecture/packages.md
   - docs/specs/build-output.md
   - docs/specs/template-contract.md
+  - docs/dev/release-acceptance.md
+  - apps/desktop/scripts/package-app.mjs
+  - apps/desktop/scripts/release-manifest.mjs
+  - apps/desktop/electron-builder.yml
 ---
 
 # 发布流程
@@ -49,7 +53,7 @@ sources:
 | 起点 | 包内 `version` 初始为 `0.0.0`（`docs/architecture/packages.md` §4 的示例），首次发版由 changeset 一次性升到 `0.1.0` | 首个交付版本 |
 | 包可见性 | 13 个包**保持可发布**（不写 `private: true`），因为「能否发 npm」是包划分的口径之一（D-024） | 划分口径与当前是否发布是两件事 |
 | 是否发 npm | **首版不发**。`pnpm publish` 不在本流程里；将来要不要发，另开 ADR 决定 | 用户拿到的是应用，不是 npm 包 |
-| 交付形态 | 首版 = 源码 tag + GitHub Release 正文（AGPL-3.0）；Windows 安装包要等 Electron 壳落地（阶段 3，D-003） | D-016、D-003 |
+| 交付形态 | 首版 = 源码 tag + GitHub Release 正文（AGPL-3.0）；Windows 安装包自 Wave 7 起可产出（未签名），版本化输出与产物清单见 §9 | D-016、D-003、ADR-0029 |
 | 版本号来源 | `pnpm changeset version` 改 `package.json` 与 `CHANGELOG.md` | 手改版本号必错 |
 | 发版权 | 只有 Owner；Maintainer 不发版、不打 tag | `GOVERNANCE.md` §7 |
 
@@ -63,7 +67,7 @@ sources:
 2. **准备发版时执行 `pnpm changeset version`**：它把 13 个包的版本号统一改成新版本，并生成或更新 `CHANGELOG.md`；随后在 `release/<版本>` 分支上开一个**只改版本号与 CHANGELOG** 的 PR，标题固定为 `chore: 发布 vX.Y.Z`（`release` 是分支类型，提交类型仍取 `chore`）。
 3. **该 PR 通过 `pnpm check` 与构建后由 Owner 合并**：这个 PR 里不允许夹带功能改动；`pnpm check` 或构建任一失败就退回第 2 步，不在 PR 里手工修版本号。
 4. **在 `main` 上打 tag `vX.Y.Z` 并推 tag**：tag 是「这一版」的唯一锚点，命名与该版本 `package.json` 一致；推送前确认 `main` 的 HEAD 就是第 3 步合并后的提交。
-5. **用 tag 触发构建与校验，再建 GitHub Release**：Release 标题用 `vX.Y.Z`，正文取该版本 `CHANGELOG.md` 的内容。首版只发源码，不带安装包；Electron 壳落地（阶段 3，D-003）后才把 Windows 安装包加为附件。构建失败就不发 Release，tag 保留，按 §5 处理。
+5. **用 tag 触发构建与校验，再建 GitHub Release**：Release 标题用 `vX.Y.Z`，正文取该版本 `CHANGELOG.md` 的内容。安装包已可产出（§9），但仍未签名（`ADR-0030` draft）；签名与发布渠道拍板前，Release 是否附安装包由 Owner 决定。构建失败就不发 Release，tag 保留，按 §5 处理。
 6. **发布后在 `docs/records/` 写一条 `YYYY-MM-DD-发布-vX.Y.Z.md`**：必写四项——版本号、变更摘要（面向用户）、已知问题、验证方式（哪台机器、跑了哪条链路）。
 
 第 6 步不是可选项：`docs/records/` 是只增不改的记录层（`docs/ARCHITECTURE.md` §8.1 / §8.6），下一次出问题时第一个要看的就是它。
@@ -124,7 +128,48 @@ release note 是**面向用户的一句话**：说清「你现在能多做什么
 | --- | --- | --- |
 | `docs/records/` 目录 | 第 6 步的落点，热修与回滚也写这里 | 发完版无处留档，出问题只能翻 PR |
 | 发布 workflow | 第 5 步用 tag 触发构建并上传安装包 | tag 推上去什么也不发生 |
-| Electron 壳与安装包 | 第 5 步上传的产物 | 阶段 3 之前只有源码，Release 无包可传（D-003） |
+| Electron 壳与安装包 | 第 5 步上传的产物 | 已能产出未签名安装包（§9）；签名与发布渠道未定（`ADR-0030` draft） |
 | `docs/contributing/cla-signees.md` 与 CLA 正文 | 合并时记录签署人（`GOVERNANCE.md` §3.1 / §3.3） | 外部 PR 只能停在「待补签」 |
 
-这些前置物目前都还没有落地，落地先后以 `docs/ROADMAP.md` 为准；哪一件就位后，把它补进本节「用途」列的指向即可，规则正文不动。
+这些前置物里，`docs/records/` 与桌面安装包已就位；发布 workflow 尚未落地，先后以 `docs/ROADMAP.md` 为准。哪一件就位后，把它补进本节「用途」列的指向即可，规则正文不动。
+
+## 9. 桌面安装包：版本化输出与产物清单
+
+### 9.1 输出目录
+
+`pnpm package` 与 `pnpm --filter @psb/desktop package:dir` 都输出到 `apps/desktop/release/<version>-<shortSha>`：版本取 `apps/desktop/package.json`，短 SHA 取仓库 `HEAD` 的 7 位。这样同一台机器上多次构建不会互相覆盖，产物目录本身就能对上提交。
+
+- `PSB_RELEASE_ID` 可覆盖目录名（例如宿主锁住旧目录时换一个名字重打）；只接受 `release/` 下的单层目录名，拒绝 `.`、`..`、路径分隔符、控制字符与末尾点/空格。
+- `pnpm package` 产出 NSIS、portable 与 `win-unpacked`；`package:dir` 只产 `win-unpacked`，用于快速验证。
+- 打包目标、安装器语义与签名状态不变，配置仍以 `apps/desktop/electron-builder.yml` 为准（`ADR-0029`）。
+
+### 9.2 产物清单
+
+`pnpm package` 成功后自动执行 `apps/desktop/scripts/release-manifest.mjs`，在 `<releaseDir>/manifest.json` 写清单，并在 stdout 打印同样内容的 markdown 表格。**清单失败会让整次打包退出 1**：任何一件预期产物缺失都视为打包失败，不留下「看起来成功」的半套产物。
+
+`package:dir` 不自动生成清单（它本来就不产安装包）；需要时单独跑 `pnpm --filter @psb/desktop manifest`，默认目录按 9.1 的规则计算，也可用 `--dir <releaseDir>` 指定。
+
+清单字段：
+
+| 字段 | 内容 |
+| --- | --- |
+| `releaseId` / `version` | 输出目录名与产品版本 |
+| `commit.full` / `commit.short` | 打包时的 HEAD |
+| `builtAt` | 三件产物中最新的 mtime（ISO 8601） |
+| `platform` / `arch` | `win32` / `x64` |
+| `artifacts[]` | `kind`、`file`、`bytes`、`sha256`、`signatureStatus` |
+| `toolchain` | `node` / `pnpm` / `electronBuilder` 版本 |
+
+`signatureStatus` 只来自 `Get-AuthenticodeSignature` 实测：仅 `Valid` 与 `NotSigned` 原样写入，读不到或返回其它状态一律写 `unknown`，不推测。`PSB_POWERSHELL` 可替换 PowerShell 命令（测试用）；替换后仍按同一口径降级。
+
+缺产物时清单脚本先删除旧 `manifest.json` 再退出 1，避免上一次的清单被误当成本次产物。
+
+### 9.3 验收
+
+自动化证据（产物冒烟、静默安装、安装目录冒烟、静默卸载与残留）与人工待办（SmartScreen、托盘菜单、系统通知、原生选择器、portable 首跑）统一记在 [`release-acceptance.md`](release-acceptance.md)。安装器必须用 Node `spawnSync(installer, ['/S', '/D=<dir>'])` 调用——Git Bash / MSYS 会改写 `/S`，Wave 8 已踩过。
+
+### 9.4 已知问题：宿主锁住 Electron 的 `default_app.asar`
+
+本机打包偶发 `EPERM: rename 'win-unpacked.tmp' -> 'win-unpacked'`：宿主进程持有 Electron 解压目录里的 `resources/default_app.asar`，导致整目录无法重命名（Wave 8 报 EBUSY，Wave 10 报 EPERM）。可用 Restart Manager 查持有进程；**不要杀用户进程、也不要反复重试**。
+
+兜底：把已解压的 Electron 目录通过 `PSB_ELECTRON_DIST=<目录>` 传给 `pnpm package`，electron-builder 会以目录模式直接复制，跳过解压与重命名。该变量默认不设，标准机器行为不变；它是本机工具链问题的绕行，不是发布流程的一部分。

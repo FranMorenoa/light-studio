@@ -70,7 +70,8 @@ status: living
 
 - [夜间推进简报（Wave 3）](dev/overnight-brief.md)
 - [并行工作树](dev/parallel-worktrees.md) —— 什么时候值得拆工作树、目录与分支怎么命名、每个树的硬边界、一轮结束必须写什么、主会话怎么汇流并删树
-- [发布流程](dev/release.md) —— 主干与合并动作、changesets fixed 的六步发版、热修、回滚、0.x 版本号语义，以及 release note 面向用户的写法
+- [发布验收单（桌面安装包）](dev/release-acceptance.md) —— 桌面安装包的自动化验收证据与人工待办清单——版本化产物、清单哈希、冒烟、静默安装/卸载；SmartScreen、托盘菜单、系统通知等只能人工确认的项不写 PASS
+- [发布流程](dev/release.md) —— 主干与合并动作、changesets fixed 的六步发版、热修、回滚、0.x 版本号语义、release note 面向用户的写法，以及桌面安装包的版本化输出与产物清单
 - [阶段 2 第一波：Studio 壳、预览与 ui-kit 的并行方案](dev/studio-wave-plan.md) —— 第一波切成「ui-kit 外观层 / Studio 本地服务 / Studio 界面壳」三棵树并行，外加一个必须先落地的共享脚手架提交与一个汇流后的预览串行片；给出写范围、依赖、合并顺序、门禁与不可并行的理由
 - [测试策略（G-09）](dev/testing.md) —— 摄影建站工具的测试分层、三样本项目、写死的 e2e 清单、过期与事务的注入式验证、Windows 专项、只读模式与快测时限预算
 - [工具链与版本锁定（G-10）](dev/toolchain.md) —— 这家仓库用哪个运行时、哪个包管理器、每个关键依赖锁在哪个版本、为什么锁在这里，以及什么条件下才允许升
@@ -118,6 +119,8 @@ status: living
 - [Wave 6 单树交付报告（A 树：w6-a-desktop → 主会话）](records/2026-10-19-w6-report.md)
 - [Wave 7 工作树日志（A 树：w7-a-package）](records/2026-10-19-w7-log.md)
 - [Wave 7 收尾报告：Windows 安装包与生产模式](records/2026-10-19-w7-report.md)
+- [Wave 10 日志：发布工程化与人工验收收口](records/2026-10-20-w10-log.md)
+- [Wave 10 报告：发布工程化与人工验收收口](records/2026-10-20-w10-report.md)
 - [Wave 8 S1 安装器实跑与首启记录](records/2026-10-20-w8-install-log.md)
 - [Wave 8 工作日志（desktop-finish-A）](records/2026-10-20-w8-log.md)
 - [Wave 8 收尾报告：桌面壳收口（安装器 / e2e / 托盘与通知）](records/2026-10-20-w8-report.md)
