@@ -216,6 +216,7 @@
 | D-163 | **项目模板清单与复制内置分离**：`templates/<id>/` 为可选目录（进 Git，`init` 不建）；`listTemplates` 合并内置与项目模板、同 id 项目优先、无效目录跳过；`GET /api/templates` 列出全部有效项目模板，新增 `POST /api/templates/duplicate` 只从内置复制，取 `.lock`、临时目录 + `loadTemplate` 校验 + 原子 rename，目标已存在于项目则拒绝，允许同名覆盖内置并回 `shadowsBuiltin` | **已定 2026-10-20（ADR-0031 / Wave 9 / S2）** | 模板是随项目搬迁的数据；复制只留「内置 → 项目」一条可验证路径，避免任意文件系统导入成为安全口子 | 中 |
 | D-164 | **页面模块字段编辑只改已有模块**：`section` 改 title / 本地化 intro / source，`gallery` 改 title / source（无 intro，以 `data-model.md` §6.3 为准），`catalog` 条目可增删移动并改 title / intro / imageAssetId / target / showCount；section 目标序号只列本页 section 的模块下标，编排换位 / 删除按位置重映射，指向被删章节的失效值禁用保存并提示重选；保存把完整 `modules` 作为 page 顶层字段走既有 `POST /api/save`，失败照旧回 `schema` + `issues[]` 且不写盘 | **已定 2026-10-20（ADR-0031 / Wave 9 / S3、S5）** | 模块字段编辑复用页面保存通道，另开模块补丁协议会出现第二份权威；本页章节序号是编辑器上下文，磁盘只表达整数 | 中 |
 | D-165 | **Wave 9 边界与验证**：不新增诊断 code / e2e 条目、不碰桌面壳与签名更新；树内三门禁——`pnpm check` S1 1182 + S2 1197 + S3 1219 通过（各 +1 跳过）、`docs:check` 8 条、`test:e2e` 10 passed（9.9s，4319/4320）；分支 6 提交已 `--no-ff` 汇入 `main`（`e89e59a`），主会话再补 `ea4730d`；汇流后复验 `pnpm check` 1223 通过 + 1 跳过、`test:e2e` 10 passed（10.3s） | **已定 2026-10-20（ADR-0031 / Wave 9 / S5 汇流）** | 阶段 2 深度缺口到此收口；汇流复验与合并由主会话按 Round 34 口径执行 | 低 |
+| D-166 | **构建完成通知走协议激活唤回**：Windows 通知中心里 Electron `Notification` 的 `click` 不触发（electron#49002，维护者确认自 Electron 15 起如此），toast 改用自定义 `toastXml`——`launch="psb-studio://build-done"` + `activationType="protocol"`，点击经 shell 转成第二次启动，由既有单实例锁转发回运行中的壳（`handleSecondInstance` → `showMainWindow`）；协议由壳启动时 `setAsDefaultProtocolClient('psb-studio')` 注册，`PSB_DESKTOP_USER_DATA` 隔离（测试/冒烟）模式跳过注册避免自动化写 HKCU；macOS 与 Windows 弹出期点击仍走 `click` 回调，两条路径收敛到同一前台动作 | **已定 2026-10-20（Round 37）** | 构建耗时长，用户实际点到的几乎都是通知中心条目；应用层 click 事件在通知中心不可靠，唤回必须落在 shell 激活层 | 中 |
 
 ## 3. 硬约束
 
@@ -1188,6 +1189,13 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **门禁（本树实跑）**：`pnpm check` 109 文件 1226 通过 + 1 跳过（测试段 13.96s）；`pnpm docs:check` 8 条全绿；`pnpm test:e2e` 10 passed（10.3s，端口 4319/4320，4317 未触碰）。本片未复跑 `pnpm test:desktop`（未改壳运行时）。
 - **偏差 / 未验证**：`pnpm install` 因 `ERR_PNPM_IGNORED_BUILDS` 改用 `--config.strictDepBuilds=false`，未改工作区策略；宿主文件锁导致的失败目录 `release/0.0.0-e2b8247*` 与 `release/copy-probe` 未清理（句柄仍在）；原生选择器自动选中、SmartScreen、托盘右键、真实系统 toast、portable 首跑、交互式卸载均需人工验收。详见 `docs/records/2026-10-20-w10-report.md` §5～§7。
 - **汇流（2026-10-20）**：分支 6 提交以 `--no-ff` 并入 `main` = `fef949e`（父 `603367d` / `4de70f8`）。主会话独立复跑：`pnpm check` 109 文件 1226 通过 + 1 跳过（14.16s）、`docs:check` 8 条、`test:e2e` 10 passed（9.7s，端口 4319/4320）；独立复算 NSIS 118,859,554 B / portable 118,603,692 B / exe 247,199,744 B 的 SHA-256，与 `manifest.json` 一致。产物锚点为 `0e0392e`，其后 `8f10c1e` / `e9b151f` / `4de70f8` 只改 `docs/`，运行时产物无需按 `fef949e` 重打。工作树与分支已删除；终产物 `0.0.0-0e0392e` 移到主工作树 `apps/desktop/release/` 供人工验收。孤儿目录仅剩宿主锁住的 `default_app.asar` 与父目录（`release/0.0.0-db0dee5`、`release/0.0.0-e2b8247*`、`release/copy-probe`、`node_modules/.pnpm/electron@44.9.0.../dist/resources/default_app.asar`，共约 620 KB），待重启宿主后删除。
+
+### Round 37（2026-10-20，阶段 3 通知唤回修复：构建完成 toast 协议激活）
+
+- **背景**：站长人工验收反馈「构建完成 / 预览已更新，点击回到 Studio。」在通知中心点击后窗口不出现；其余人工项全部通过。根因取证走 electron#49002：Electron `Notification` 在 Windows 通知中心点击不触发 `click`（维护者确认自 Electron 15 起如此，弹出期短暂点击才有效）；本机证据——安装版快捷方式 AUMID `com.psb.studio` 与 ToastActivatorCLSID `{6007CC6E-…}` 均在，HKCU COM LocalServer32（「Electron Notification Activator」）也在且由 Electron 运行时自写（electron-builder 模板只 `SetLnkAUMI`），COM 激活同样到不了运行实例。构建耗时长，用户实际点到的几乎都是通知中心条目。修复与决策见 D-166。
+- **修复（`1e6fd85`）**：新增 `apps/desktop/src/toast.ts`（`buildToastXml`：`launch="psb-studio://build-done"` + `activationType="protocol"`，文本转义）；`notifyBuildDone` 在 Windows 传 `toastXml`，点击经 shell 转成第二次启动，由既有单实例锁转发回 `showMainWindow`；壳启动时 `setAsDefaultProtocolClient('psb-studio')` 注册协议，`PSB_DESKTOP_USER_DATA` 隔离模式跳过（不写 HKCU）；macOS 与弹出期点击保留 `click` 回调。D-166 落 §2。
+- **测试**：单测 `tests/unit/desktop/toast.test.ts` 2 条（launch / activationType 属性、XML 转义）；壳 e2e 新增「协议激活：第二实例带 `psb-studio://` 参数把收进托盘的窗口唤回」（真实 toast 点击无法自动化，验接收端链路）。门禁（主会话实跑）：`pnpm check` 110 文件 1228 通过 + 1 跳过；`pnpm test:desktop` 7 passed（29.7s，含新增 1 条）。
+- **未验证 / 后续**：真实 Windows 通知中心点击唤回需用新产物人工复验——现有 `release/0.0.0-0e0392e` 不含本修复，重打后按 `docs/dev/release-acceptance.md` M-07 复测。
 
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。
