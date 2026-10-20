@@ -31,3 +31,8 @@ pnpm-debug.log*
 # 测试与构建产物（e2e 跑完会冒出这两个目录）
 test-results/
 playwright-report/
+
+# 桌面壳打包产物（Wave 7 / ADR-0029）：安装包、内核 bundle 与生成的图标
+release/
+apps/desktop/dist/kernel/
+apps/desktop/build/icon.png
