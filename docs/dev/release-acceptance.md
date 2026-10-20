@@ -129,13 +129,13 @@ pnpm package
 PSB_SMOKE_DIR=apps/desktop/release/<releaseId>/win-unpacked pnpm --filter @psb/desktop smoke:packaged
 
 # 3. 静默安装（必须用 Node spawnSync，参数 '/S' 与 '/D=<dir>'）
-node -e "const{spawnSync}=require('node:child_process');const r=spawnSync(process.argv[1],['/S','/D='+process.argv[2]],{stdio:'inherit'});process.exit(r.status??1)" "<安装包>" "%TEMP%\\psb-release-check\\app"
+node -e "const{spawnSync}=require('node:child_process');const r=spawnSync(process.argv[1],['/S','/D='+process.argv[2]],{stdio:'inherit'});process.exit(r.status??1)" "<安装包>" "<临时安装目录>"
 
 # 4. 安装目录冒烟
-PSB_SMOKE_DIR="%TEMP%\\psb-release-check\\app" pnpm --filter @psb/desktop smoke:packaged
+PSB_SMOKE_DIR="<临时安装目录>" pnpm --filter @psb/desktop smoke:packaged
 
 # 5. 静默卸载并等待清理
-node -e "const{spawnSync}=require('node:child_process');const r=spawnSync(process.argv[1],['/S'],{stdio:'inherit'});process.exit(r.status??1)" "%TEMP%\\psb-release-check\\app\\Uninstall 摄影建站工具.exe"
+node -e "const{spawnSync}=require('node:child_process');const r=spawnSync(process.argv[1],['/S'],{stdio:'inherit'});process.exit(r.status??1)" "<临时安装目录>/Uninstall 摄影建站工具.exe"
 ```
 
 > 本机打包如遇 `EPERM: rename 'win-unpacked.tmp' -> 'win-unpacked'`，是宿主进程锁住 Electron 的 `default_app.asar` 导致（Wave 8 / Wave 10 均出现）。可把 Electron 解压目录通过 `PSB_ELECTRON_DIST` 传给 `pnpm package` 绕过解压重命名；默认不设，标准机器行为不变。
