@@ -2,7 +2,7 @@
 title: Skill 命令规范
 summary: psb 命令面、参数校验、退出码、stdout 机器接口与 M09-R03 只读锁语义（G-06）
 status: frozen
-updated: 2026-10-18
+updated: 2026-10-20
 sources:
   - docs/ROADMAP.md
   - docs/ARCHITECTURE.md
@@ -322,11 +322,14 @@ sources:
 | 参数 | 类型 | 必填 | 默认 | 校验规则 |
 | --- | --- | --- | --- | --- |
 | `--locale <tag>` | 语言标签，可重复 | 否 | 全部已声明的语言 | 同上 |
-| `--exclude <kind:id>` | `kind:id`，可重复 | 否 | 无 | `kind` ∈ `page` / `work`；`id` 是 ULID 且必须存在；写进 `publish-record.json` 的 `blocking[].decision`（M07-R08 逐件留档） |
+| `--exclude <kind:id>` | `kind:id`，可重复 | 否 | 无 | `kind` ∈ `page` / `work`；`id` 是 ULID 且必须存在；**实际从产物中排除**并写进 `publish-record.json` 的 `blocking[].decision`（M07-R08 逐件留档）；首页不可排除 |
 
+- **排除语义（D-162）**：被排除页面不进 HTML / `site-manifest.json` / 导航，地址不输出；被排除作品不进任何 `follow` / `fixed` 来源的解析与计数，只有它引用的素材不进 dist；`fixed` 里显式列出的被排除作品直接过滤，不报错。引用闭包按排除后的集合重算（`build-output.md` §1 C3）。`publish-record.json` 的形状不变：`blocking[]` 保留 `decision: 'exclude'`，`excluded[]` 只记实际未进入产物的实体，显式排除的 `code` 为空串。
+- **首页不可排除**：`--exclude page:<首页 id>` 以 `usage`、退出码 2 拒绝（产物必须有首页）。
+- **悬空目录目标拒绝**：任一未排除页面的 `catalog` 条目 `target.kind = 'page'` 指向被排除页面时，以 `precondition`、`reason: 'invalid-state'`、退出码 2 拒绝，顶层 `diagnostics[]` 用 `page.catalog_target_missing` 列出引用页、模块序号与条目；导航项指向被排除页面则直接移除，不算悬空。
 - **前置**：必须**重新构建**（`build-output.md` §6：不接受把 `.preview/` 改名转正）。构建后校验 `site-manifest.sourceFingerprints` 与工作区一致，不一致即 `errorKind: 'precondition'`、`reason: 'manifest-mismatch'`、退出码 2（`build-output.md` §10：这是拒绝，不是诊断）。
 - **写**：`dist/<locale>/`（原子替换）、`dist/<locale>/publish-record.json`、`dist/.trash/`（只留最近 1 次）。
-- **退出码**：`0`；`1` 有阻塞结论；`2` 清单不一致、`--exclude` 指向不存在的实体；`3`；`4`；`6`。
+- **退出码**：`0`；`1` 有阻塞结论；`2` 清单不一致、`--exclude` 指向不存在的实体、排除首页、未排除页面的目录项指向被排除页面；`3`；`4`；`6`。
 - **不幂等**：每次新 `publishId`、`previousPublishId` 推进、产物整体替换（§6）。
 
 ### 5.5 `psb session`
