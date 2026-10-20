@@ -55,7 +55,7 @@ Wave 5 收口了发布、换版与模块编排，但留下三处「界面能点�
 - `section`：`title`、`intro`（本地化，至少当前语言与 `en`）、`source`（`follow`：合集 + `includeDescendants`；`fixed`：作品多选，可增删与上下移动）。
 - `gallery`：`title`、`source`（同上）。**不编辑 `intro`**：冻结的 `data-model.md` §6.3 里 `gallery` 只有 `title` + `source`；任务书写的「`title`/`intro`/`source`」与数据模型冲突，以数据模型为准，偏差记入 §4。
 - `catalog`：条目可增删与上下移动；每条编辑 `title`、`intro`、`imageAssetId`（可空，从素材库选）、`target`（`page` + 页面选择 / `section` + 本页章节序号 / `missing`）、`showCount`。`target.kind = 'section'` 的序号由 UI 限制在**本页**章节范围内；服务端仍只做 `PageSchema` 形状校验，不新增字段白名单或语义校验器。
-- 保存走现有 `POST /api/save` 的 page `body` 替换（D-136 已开放 `body` 键）：界面把改后的完整模块数组写回 `body`，`PageSchema` 校验失败时不写盘、回 `precondition` 与可定位错误；不新增服务端字段白名单，不新增诊断 code。
+- 保存走现有 `POST /api/save` 的 page 补丁通道：界面把改后的完整 `modules` 数组作为页面顶层字段提交（与 Wave 5 的模块编排同一条路径，`body` 正文键不参与），`PageSchema` 校验失败时不写盘，照既有服务端口径回 `schema` + `issues[]`（`path` 如 `modules.0.title`，界面逐条显示；任务书写的 `precondition` 与既有实现不一致，偏差记 §4-5）；不新增服务端字段白名单，不新增诊断 code。
 - 字段编辑不得改变模块顺序，除非用户显式上移/下移；`intro` 保存时保留读盘时的其它语言键，与 D-132 同口径。
 
 **理由**：字段编辑的落点必须是页面正文本身，另开一套「模块补丁」协议会与 `body` 形成两份权威；把 section 序号限制在 UI，是因为 `PageSchema` 只表达「整数」，跨页语义（本页第几个章节）属于编辑器上下文，不是磁盘契约。
@@ -82,10 +82,12 @@ Wave 5 收口了发布、换版与模块编排，但留下三处「界面能点�
 2. **catalog 条目增删**：任务书写「只编辑已有模块」又允许「条目可增删」，条目增删会改变模块内部的条目数量。本树按任务书实现，视为「模块字段编辑」的合法边界；若产品认为应只改现有条目，需要收回删除/新增按钮。
 3. **悬空目录目标选择「拒绝」**：与任务书一致，但会阻止一种「先排除页面、再逐个清理目录项」的工作流；备选是静默丢弃并留档。
 4. **复制只支持内置源、允许同名覆盖内置**：与任务书一致；项目模板之间不能互拷，同名覆盖时旧用户模板会被整目录替换（原子 rename 前先备份？本树不做备份，按「目标已存在于项目则拒绝」只拦项目内已存在的非同名目标；同名覆盖内置不涉及旧项目目录）。汇流时确认这条是否够用。
+5. **保存失败的 errorKind**：任务书 S3 与 D-164 草稿写 `precondition`，但既有 `applyEntityPatch` 对 `PageSchema` 失败一直回 `schema` + 顶层 `issues[]`（每条带 `path` / `expected` / `received` / `sourceFile`），`tests/unit/studio/server/save.test.ts` 早已锁定这一形状。本树不改错误分类：界面把 `issues` 逐条显示（`page-save-issues`），服务端测试锁定字段级定位（`modules.0.title`）且失败时文件字节不动。汇流时若要把口径统一成 `precondition`，需要同时改 `state.ts`、既有测试与 `studio-http.md`，不属于本树。
+6. **模块数组的保存键**：任务书写「保存走现有 page body 替换」，实现沿用 Wave 5 的顶层 `modules` 字段（`buildPagePatch`），`body` 正文原样保留。两者都经过同一条 `POST /api/save`；`studio-http.md` §3 的 page 补丁本就是顶层字段替换，因此未新增协议，也不存在第二套模块补丁。
 
 ## 5. 验收（树内执行，S4 回填实测）
 
-- `pnpm check` 每片绿；`pnpm docs:check` 全绿；`pnpm test:e2e` 10 passed（4319/4320 或空闲端口，不碰 4317）。
-- `--exclude`：typical 夹具上排除作品/非首页页面后，HTML、manifest、导航与专属派生图均消失；首页与悬空目录目标各退出 2；`publish-record.json` 七字段与实跑一致。
-- 用户模板：清单合并/覆盖/无效跳过；复制成功、非法 id、目标已存在、覆盖内置、源不存在、路径穿越拒绝、失败不留临时目录。
-- 模块字段：三种模块的读改写、本地化 intro、follow/fixed 切换、catalog 条目增删移动、非法 section 序号被 UI 拦住；非法模块形状保存被拒且文件未改。
+- `pnpm check` 每片绿：S0/S1 107 文件 1182 通过 + 1 跳过（S0 基线 1173），S2 108 文件 1197 通过 + 1 跳过，S3 108 文件 1219 通过 + 1 跳过；`pnpm docs:check` 8 条规则全绿；`pnpm test:e2e` 10 passed（10.5s，端口 4319/4320，4317 未触碰）。
+- `--exclude`：typical 夹具上排除作品/非首页页面后，HTML、manifest、导航与专属派生图均消失；首页与悬空目录目标各退出 2；`publish-record.json` 七字段与实跑一致。证据：`tests/unit/compose/closure.test.ts`、`compose-site.test.ts`、`tests/unit/skill-cli/publish.test.ts`（详见 `docs/records/2026-10-20-w9-report.md` §2）。
+- 用户模板：清单合并/覆盖/无效跳过；复制成功、非法 id、目标已存在、覆盖内置、源不存在、路径穿越拒绝、失败不留临时目录。证据：`tests/unit/templates/list.test.ts`、`tests/unit/studio/server/template.test.ts`、`tests/unit/studio/ui/template-card.test.tsx`。
+- 模块字段：三种模块的读改写、本地化 intro、follow/fixed 切换、catalog 条目增删移动、非法 section 序号被 UI 拦住；非法模块形状保存被拒且文件未改。证据：`tests/unit/studio/ui/page-editor.test.tsx`（44 条）、`tests/unit/studio/server/save.test.ts`（15 条，含新增读回一致与字段级定位两条）；既有 e2e 场景补「改标题 → 保存 → 重开仍在」，e2e 仍 10 条。

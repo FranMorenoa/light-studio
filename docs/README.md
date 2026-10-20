@@ -64,6 +64,7 @@ status: living
 - [ADR-0028：阶段 3 起步——Electron 薄壳 v0 的判断记录](adr/0028-desktop-shell-v0.md)
 - [ADR-0029：桌面打包与生产模式（Windows 安装包）](adr/0029-desktop-packaging.md)
 - [ADR-0030：Windows 签名与自动更新的决策草案](adr/0030-desktop-signing-and-update-proposal.md)
+- [ADR-0031：阶段 2 深度三项——排除产物、用户模板与模块字段编辑](adr/0031-stage2-depth-closure.md)
 
 ## 开发与发布（dev/）
 
@@ -119,4 +120,6 @@ status: living
 - [Wave 8 S1 安装器实跑与首启记录](records/2026-10-20-w8-install-log.md)
 - [Wave 8 工作日志（desktop-finish-A）](records/2026-10-20-w8-log.md)
 - [Wave 8 收尾报告：桌面壳收口（安装器 / e2e / 托盘与通知）](records/2026-10-20-w8-report.md)
+- [Wave 9 工作日志（studio-w9-depth）](records/2026-10-20-w9-log.md)
+- [Wave 9 收尾报告：阶段 2 深度三项（排除产物 / 用户模板 / 模块字段编辑）](records/2026-10-20-w9-report.md)
 - [记录层约定](records/README.md) —— docs/records/ 放什么、怎么命名、为什么只增不改；发布与治理变更记录的固定四项
