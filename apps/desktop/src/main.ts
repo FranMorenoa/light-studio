@@ -49,6 +49,7 @@ import {
 } from './services.js';
 import { addRecent, readRecentFile, writeRecentFile } from './session.js';
 import type { RecentEntry } from './session.js';
+import { BUILD_DONE_PROTOCOL, buildToastXml } from './toast.js';
 import { createMainWindow } from './window.js';
 import type { ShellState } from './window.js';
 
@@ -87,6 +88,23 @@ if (userDataOverride !== undefined && userDataOverride.length > 0) {
 // 已把它降级为日志），不影响主流程。
 if (process.platform === 'win32') {
   app.setAppUserModelId('com.psb.studio');
+}
+
+/**
+ * D-165：toast 点击唤回走协议激活（通知中心里 Electron `click` 不触发，
+ * electron#49002），协议由壳运行时注册。测试/冒烟隔离模式下跳过——注册写
+ * HKCU，是机器级共享状态，不随自动化测试产生。
+ */
+if (process.platform === 'win32' && userDataOverride === undefined) {
+  const registered =
+    process.defaultApp && process.argv[1] !== undefined
+      ? app.setAsDefaultProtocolClient(BUILD_DONE_PROTOCOL, process.execPath, [
+          resolve(process.argv[1]),
+        ])
+      : app.setAsDefaultProtocolClient(BUILD_DONE_PROTOCOL);
+  if (!registered) {
+    console.warn(`[psb-desktop] 协议 ${BUILD_DONE_PROTOCOL} 注册失败，通知中心点击无法唤回窗口`);
+  }
 }
 
 /** 本壳拉起的子进程（安装包里只有内核，没有界面子进程）；null = 还没起或已收尾。 */
@@ -487,9 +505,15 @@ function notifyBuildDone(): boolean {
       console.warn('[psb-desktop] 系统通知不可用，跳过构建完成通知');
       return false;
     }
+    const title = '构建完成';
+    const body = '预览已更新，点击回到 Studio。';
     const notification = new Notification({
-      title: '构建完成',
-      body: '预览已更新，点击回到 Studio。',
+      title,
+      body,
+      // D-165：Windows 用协议激活的 toast XML——通知中心里 Electron 的 click
+      // 不触发（electron#49002），点击经 psb-studio:// 第二次启动转发回壳；
+      // 弹出期点击与 macOS 仍走下面的 click 回调，两条路径都收敛到 showMainWindow。
+      ...(process.platform === 'win32' ? { toastXml: buildToastXml(title, body) } : {}),
     });
     lastNotification = notification;
     notification.on('click', () => {

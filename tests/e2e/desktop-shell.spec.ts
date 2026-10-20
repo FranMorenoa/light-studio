@@ -259,6 +259,26 @@ test('托盘：关窗只隐藏不退出，第二个实例把窗口唤回', async
   await expect(page.getByRole('list', { name: '工作台导航' })).toBeVisible();
 });
 
+test('协议激活（D-165）：第二实例带 psb-studio:// 参数把收进托盘的窗口唤回', async () => {
+  // 真实 toast 点击无法自动化；这里验证协议激活链路的接收端——Windows 把
+  // 通知中心点击转成 shell 打开 psb-studio://，落到壳上是第二次启动带该参数。
+  const { app, page, userData } = await launchApp('protocol');
+  await app.evaluate(({ BrowserWindow }) => {
+    BrowserWindow.getAllWindows()[0]?.close();
+  });
+  await expect.poll(() => isWindowVisible(app)).toBe(false);
+  const second = spawn(ELECTRON_EXE, [APP_DIR, 'psb-studio://build-done'], {
+    cwd: REPO_ROOT,
+    env: baseEnv(userData),
+    stdio: 'ignore',
+    windowsHide: true,
+  });
+  const code = await waitForExit(second, 30_000);
+  expect(code).toBe(0);
+  await expect.poll(() => isWindowVisible(app)).toBe(true);
+  await expect(page.getByRole('list', { name: '工作台导航' })).toBeVisible();
+});
+
 test('通知：窗口隐藏时构建完成才通知，点击回到窗口', async () => {
   const { app, page } = await launchApp('notify');
   // Notification 导出不可替换（getter），改桩原型：show 只记录，不发真 toast；
