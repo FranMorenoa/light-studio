@@ -30,6 +30,8 @@ const UI_ORIGIN = `http://127.0.0.1:${String(UI_PORT)}`;
 
 export default defineConfig({
   testDir: './tests/e2e',
+  // 桌面壳 spec 自己拉 Electron，跑法见 playwright.desktop.config.ts（pnpm test:desktop）。
+  testIgnore: /desktop-shell\.spec\.ts/,
   // 冒烟要起两个进程并等一次构建，单个用例给足时间；整体超时兜住挂死的服务。
   timeout: 180_000,
   expect: { timeout: 15_000 },

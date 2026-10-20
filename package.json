@@ -23,6 +23,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:desktop": "pnpm --filter @psb/desktop build && playwright test -c playwright.desktop.config.ts",
     "studio": "pnpm --filter @psb/studio serve",
     "desktop": "pnpm --filter @psb/desktop start",
     "package": "pnpm --filter @psb/desktop package",
