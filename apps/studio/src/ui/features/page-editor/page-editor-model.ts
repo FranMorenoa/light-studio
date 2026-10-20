@@ -345,7 +345,11 @@ export function moveModule(
   const swapped = next[target];
   next[target] = next[index] as PageModuleDraft;
   next[index] = swapped as PageModuleDraft;
-  return next;
+  return next.map((module) =>
+    remapSectionTargets(module, (position) =>
+      position === index ? target : position === target ? index : position,
+    ),
+  );
 }
 
 /** 删除第 index 个模块；越界原样返回。 */
@@ -356,7 +360,11 @@ export function removeModule(
   if (index < 0 || index >= modules.length) {
     return modules;
   }
-  return modules.filter((_, position) => position !== index);
+  return modules
+    .filter((_, position) => position !== index)
+    .map((module) =>
+      remapSectionTargets(module, (position) => (position > index ? position - 1 : position)),
+    );
 }
 
 /* ------------------------------------------------------------------ */
@@ -708,6 +716,30 @@ function writeCatalogEntries(
     ...module.raw,
     entries: entries.map(entryToRaw),
   });
+}
+
+/** section 目标是模块位置引用：编排换位后按位置映射改下标，目标模块才不变。 */
+function remapSectionTargets(
+  module: PageModuleDraft,
+  mapIndex: (index: number) => number,
+): PageModuleDraft {
+  if (module.content.type !== 'catalog') {
+    return module;
+  }
+  let changed = false;
+  const entries = module.content.entries.map((entry) => {
+    if (entry.target.kind !== 'section') {
+      return entry;
+    }
+    const index = mapIndex(entry.target.index);
+    if (index === entry.target.index) {
+      return entry;
+    }
+    changed = true;
+    const target: CatalogTargetDraft = { kind: 'section', index };
+    return { ...entry, target };
+  });
+  return changed ? buildModuleDraft({ ...module.raw, entries: entries.map(entryToRaw) }) : module;
 }
 
 function fixedSourceOf(

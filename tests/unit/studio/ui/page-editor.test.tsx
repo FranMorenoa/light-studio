@@ -530,6 +530,62 @@ describe('S5 模块编排（page-editor-model）', () => {
     expect(removeModule(modules, 3)).toBe(modules);
   });
 
+  /** 目录条目目标指向第 1 个模块（章节）。 */
+  function withSectionTarget(): PageDraft {
+    const saved = draftOf(MODULES_FRONTMATTER);
+    return {
+      ...saved,
+      modules: updateCatalogEntry(saved.modules, 0, 0, { target: { kind: 'section', index: 1 } }),
+    };
+  }
+
+  it('moveModule：section 目标随模块换位改下标（目录下移 / 章节上移都不失效）', () => {
+    const saved = withSectionTarget();
+    const catalogDown = moveModule(saved.modules, 0, 1);
+    expect(catalogDown[1]?.content).toMatchObject({
+      type: 'catalog',
+      entries: [{ target: { kind: 'section', index: 0 } }],
+    });
+    expect(hasInvalidSectionTarget(catalogDown)).toBe(false);
+
+    const sectionUp = moveModule(saved.modules, 1, -1);
+    expect(sectionUp[1]?.content).toMatchObject({
+      type: 'catalog',
+      entries: [{ target: { kind: 'section', index: 0 } }],
+    });
+    expect(hasInvalidSectionTarget(sectionUp)).toBe(false);
+  });
+
+  it('removeModule：删除前面的模块后目标下标前移；指向被删模块则失效等重选', () => {
+    const modules = readModules({
+      modules: [
+        { type: 'gallery', title: 'g', source: { mode: 'fixed', workIds: [] } },
+        {
+          type: 'catalog',
+          entries: [
+            {
+              title: 't',
+              intro: '',
+              imageAssetId: null,
+              target: { kind: 'section', index: 2 },
+              showCount: false,
+            },
+          ],
+        },
+        { type: 'section', title: 's', intro: {} },
+      ],
+    });
+    const shifted = removeModule(modules, 0);
+    expect(shifted[0]?.content).toMatchObject({
+      type: 'catalog',
+      entries: [{ target: { kind: 'section', index: 1 } }],
+    });
+    expect(hasInvalidSectionTarget(shifted)).toBe(false);
+
+    const dangling = removeModule(withSectionTarget().modules, 1);
+    expect(hasInvalidSectionTarget(dangling)).toBe(true);
+  });
+
   it('isPageDirty：只动顺序/成员即为脏；未动模块不脏', () => {
     const saved = draftOf(MODULES_FRONTMATTER);
     expect(isPageDirty(saved, saved)).toBe(false);
