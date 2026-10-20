@@ -15,7 +15,9 @@
     }
   },
   "scripts": {
-    "check": "pnpm typecheck && pnpm lint && pnpm deps:check && pnpm format:check && pnpm test",
+    "check": "pnpm skills:check && pnpm typecheck && pnpm lint && pnpm deps:check && pnpm format:check && pnpm test",
+    "skills:gen": "node scripts/gen-skills.mjs",
+    "skills:check": "node scripts/gen-skills.mjs --check",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
     "deps:check": "depcruise --config packages/.dependency-cruiser.js packages apps",

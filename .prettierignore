@@ -4,6 +4,10 @@
 # pnpm 生成并自己维护，不要让 prettier 改写（会打断 pnpm 的 diff 习惯）。
 pnpm-lock.yaml
 
+# 说明书生成物（ADR-0036）：scripts/gen-skills.mjs 的产出，是原稿的机械投影，
+# 格式由 skills:check 把关，prettier 不掺手。
+packages/skill-cli/src/skills.generated.ts
+
 node_modules/
 dist/
 coverage/
