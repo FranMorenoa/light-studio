@@ -72,6 +72,7 @@ Wave 5 收口了发布、换版与模块编排，但留下三处「界面能点�
 2. `docs/specs/build-output.md` §1 C3：注明发布级 `--exclude` 先于引用闭包生效；§10 `excluded[]` 口径改为「实际未进入本次产物的实体」；`updated` 改 `2026-10-20`。
 3. `docs/specs/project-layout.md` §2：补可选 `templates/<templateId>/template.json` 树与归属行；`updated` 改 `2026-10-20`。
 4. `docs/architecture/studio-http.md`（活文档，S2）：`/api/templates` 行改为「全部有效项目模板」，新增 `/api/templates/duplicate` 行。
+5. `docs/architecture/packages.md` §5.5：公开面补 `listTemplates` 一行（D-163 的包级出口）；其余包边界、依赖不变；`updated` 改 `2026-10-20`。
 
 `data-model.md`、`template-contract.md`、`diagnostics.md`、`checks.md` 不改；不新增诊断 code。
 

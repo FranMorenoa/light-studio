@@ -2,7 +2,7 @@
 title: 13 个包的接口与依赖
 summary: 13 个包各自拥有什么、不拥有什么、导出什么符号、依赖谁，以及包边界的允许/禁止边与契约测试点（G-07）；第 13 包 i18n 由 ADR-0004 恢复
 status: frozen
-updated: 2026-10-18
+updated: 2026-10-20
 sources:
   - docs/ARCHITECTURE.md
   - docs/ROADMAP.md
@@ -265,6 +265,7 @@ export const SLOT_NAMES: readonly SlotName[];   // 10 个：site.header / site.n
 export interface TemplateBundle { dir: string; manifest: TemplateManifest; styles: { path: string; text: string }[]; assets: string[]; rendererScript?: string; }
 export function loadTemplate(dir: string, ctx: { renderContractVersion: number }): Promise<Result<TemplateBundle>>;  // §11 顺序短路
 export function resolveTemplate(input: { preset: string; userTemplatesDir: string; renderContractVersion: number; builtinTemplatesDir?: string }): Promise<Result<{ bundle: TemplateBundle; overridesBuiltin: boolean }>>;  // §3.3；根由 app 装配传入（D-064）
+export function listTemplates(input: { builtinTemplatesDir?: string; userTemplatesDir: string; renderContractVersion: number }): Promise<readonly TemplateListing[]>;  // ADR-0031 / D-163：合并内置与项目模板，同 id 项目优先，无效跳过
 export function collectPresetFiles(bundle: TemplateBundle): { path: string; bytes: Uint8Array }[];  // T-Q10 白名单，交给 compose 算 digest
 export function checkSwapCompatibility(current: TemplateBundle, next: TemplateBundle, used: { kinds: PageKind[]; moduleTypes: ModuleType[] }): Result<void>;
 export function scanStyles(bundle: TemplateBundle): Result<StyleFindings>;   // TC-01 / TC-03 / TC-08 / §7.2

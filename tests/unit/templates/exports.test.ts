@@ -12,12 +12,13 @@ import { MODULE_TYPES } from '../../../packages/templates/src/slots.js';
 import { SLOT_NAMES, TemplateManifestSchema } from '../../../packages/templates/src/index.js';
 
 describe('公开面（packages.md §5.5）', () => {
-  it('值导出恰为 §5.5 的 6 个函数 + SLOT_NAMES + TemplateManifestSchema，不多不少', () => {
+  it('值导出恰为 §5.5 的 6 个函数 + listTemplates + SLOT_NAMES + TemplateManifestSchema', () => {
     expect(Object.keys(templates).sort()).toEqual([
       'SLOT_NAMES',
       'TemplateManifestSchema',
       'checkSwapCompatibility',
       'collectPresetFiles',
+      'listTemplates',
       'loadTemplate',
       'resolveTemplate',
       'scanStyles',

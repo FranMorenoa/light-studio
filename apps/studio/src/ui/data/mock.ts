@@ -22,6 +22,8 @@ import type {
   ProjectView,
   SiteView,
   StatePayload,
+  TemplateDuplicatePayload,
+  TemplateSummaryView,
   TimelinePayload,
 } from './types.js';
 
@@ -295,6 +297,23 @@ export function createMockClient(): StudioClient {
   const workContents = initialWorkContents();
   const pageContents = initialPageContents();
   const collections = initialCollections();
+  // 模板清单在 mock 里可变：duplicateTemplate 真的往列表里加一条项目模板。
+  const templatePresets: TemplateSummaryView[] = [
+    {
+      templateId: 'editorial-black',
+      name: { 'zh-CN': '编辑黑金', 'en-US': 'Editorial Black' },
+      contractVersion: 1,
+      slots: [{ name: 'page.body', accepts: ['catalog', 'section', 'gallery'] }],
+      source: 'builtin',
+    },
+    {
+      templateId: 'full-frame',
+      name: { 'zh-CN': '满幅画廊', 'en-US': 'Full Frame' },
+      contractVersion: 1,
+      slots: [{ name: 'page.body', accepts: ['catalog', 'section', 'gallery'] }],
+      source: 'builtin',
+    },
+  ];
 
   const workSummaries = (): NonNullable<StatePayload['works']> =>
     [...workContents.values()].map(workSummaryOf);
@@ -693,28 +712,44 @@ export function createMockClient(): StudioClient {
       Promise.resolve({
         ok: true as const,
         value: {
-          presets: [
-            {
-              templateId: 'editorial-black',
-              name: { 'zh-CN': '编辑黑金', 'en-US': 'Editorial Black' },
-              contractVersion: 1,
-              slots: [{ name: 'page.body', accepts: ['catalog', 'section', 'gallery'] }],
-              source: 'builtin' as const,
-            },
-            {
-              templateId: 'full-frame',
-              name: { 'zh-CN': '满幅画廊', 'en-US': 'Full Frame' },
-              contractVersion: 1,
-              slots: [{ name: 'page.body', accepts: ['catalog', 'section', 'gallery'] }],
-              source: 'builtin' as const,
-            },
-          ],
+          presets: templatePresets.map((preset) => ({ ...preset })),
           current: project.site.preset,
         },
       }),
     swapTemplate: (preset: string) => {
       project = { ...project, site: { ...project.site, preset } };
       return Promise.resolve({ ok: true as const, value: { preset } });
+    },
+    duplicateTemplate: ({ from, to }): Promise<ApiResult<TemplateDuplicatePayload>> => {
+      const index = templatePresets.findIndex((preset) => preset.templateId === from);
+      const source = index < 0 ? undefined : templatePresets[index];
+      if (source === undefined || source.source !== 'builtin') {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'not-found' },
+        });
+      }
+      const existing = templatePresets.find((preset) => preset.templateId === to);
+      if (existing?.source === 'project') {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'target-not-empty', path: `templates/${to}` },
+        });
+      }
+      const shadowsBuiltin = existing !== undefined;
+      // 同 id 项目模板整目录覆盖内置：清单里只留一条 project（与真实合并口径一致）。
+      const next = templatePresets.filter((preset) => preset.templateId !== to);
+      next.push({ ...source, templateId: to, source: 'project' });
+      next.sort((left, right) =>
+        left.templateId < right.templateId ? -1 : left.templateId > right.templateId ? 1 : 0,
+      );
+      templatePresets.splice(0, templatePresets.length, ...next);
+      return Promise.resolve({
+        ok: true as const,
+        value: { templateId: to, source: 'project' as const, shadowsBuiltin },
+      });
     },
     // mock 的发布：第一次没有记录（not-found），发布成功后回一份 §10 形状的样例记录。
     publish: () => {

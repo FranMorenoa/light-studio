@@ -318,6 +318,14 @@ export interface TemplateSwapPayload {
   readonly preset: string;
 }
 
+/** POST /api/templates/duplicate 的成功载荷（ADR-0031 / D-163）。 */
+export interface TemplateDuplicatePayload {
+  readonly templateId: string;
+  readonly source: 'project';
+  /** 同名内置模板存在：复制出的项目模板会整目录覆盖它。 */
+  readonly shadowsBuiltin: boolean;
+}
+
 /** POST /api/publish → `202 { taskId }`（进度走 SSE，事件形状同 build；Wave 5）。 */
 export interface PublishPayload {
   readonly taskId: string;

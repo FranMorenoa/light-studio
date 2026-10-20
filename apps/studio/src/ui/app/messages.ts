@@ -400,6 +400,29 @@ export const zhCNMessages = {
       internal: '程序内部错误。',
     },
     failuresFallback: '换版失败（{kind}）。',
+    sourceBuiltin: '内置',
+    sourceProject: '项目',
+    revealFolder: '在文件夹中显示',
+    copyHeading: '复制内置模板',
+    copyIntro: '复制一份内置模板到项目的 templates/ 下再修改；复制不会自动切换版式。',
+    copyFrom: '源模板',
+    copyTo: '新模板 id',
+    copyToHint: '只用小写字母、数字与连字符；项目里已有同名目录会被拒绝。',
+    copyShadowHint: '与内置模板同名：复制后项目模板会整目录覆盖内置。',
+    copy: '复制到项目',
+    copying: '正在复制…',
+    copyDone: '已复制 {id}。',
+    copyFailures: {
+      usage: '模板 id 不合法。',
+      precondition: '当前状态不允许复制。',
+      'precondition:not-found': '内置模板不存在或读不出来。',
+      'precondition:target-not-empty': '项目里已有同名模板目录，先换个 id。',
+      'precondition:invalid-state': '模板校验没通过，没有写入项目。',
+      locked: '项目被另一个进程占用，稍后重试。',
+      env: '本地环境不可用。',
+      internal: '程序内部错误。',
+    },
+    copyFailuresFallback: '复制失败（{kind}）。',
   },
 };
 
@@ -799,6 +822,33 @@ export const enMessages = {
       internal: 'Internal error.',
     },
     failuresFallback: 'Template switch failed ({kind}).',
+    sourceBuiltin: 'built-in',
+    sourceProject: 'project',
+    revealFolder: 'Reveal in folder',
+    copyHeading: 'Copy a built-in template',
+    copyIntro:
+      'Copy a built-in template into the project’s templates/ folder before editing it; copying does not switch the current template.',
+    copyFrom: 'Source template',
+    copyTo: 'New template id',
+    copyToHint:
+      'Lowercase letters, digits and hyphens only; an existing project folder with the same name is rejected.',
+    copyShadowHint:
+      'Same id as a built-in template: the project copy will override the built-in one entirely.',
+    copy: 'Copy into project',
+    copying: 'Copying…',
+    copyDone: 'Copied {id}.',
+    copyFailures: {
+      usage: 'Invalid template id.',
+      precondition: 'The current state does not allow copying.',
+      'precondition:not-found': 'The built-in template does not exist or cannot be read.',
+      'precondition:target-not-empty':
+        'The project already has a template folder with this id; choose another id.',
+      'precondition:invalid-state': 'The template failed validation; nothing was written.',
+      locked: 'The project is held by another process; retry later.',
+      env: 'Local environment unavailable.',
+      internal: 'Internal error.',
+    },
+    copyFailuresFallback: 'Copy failed ({kind}).',
   },
 } as const satisfies UiMessages;
 

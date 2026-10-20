@@ -25,6 +25,8 @@ export type { Result } from './types.js';
 export type { BreakpointFinding, StyleFinding, StyleFindings } from './types.js';
 /** `collectPresetFiles` 的元素类型（§14 T-Q10）。 */
 export type { PresetFile } from './types.js';
+/** 模板清单项（ADR-0031 / D-163）。 */
+export type { ListTemplatesInput, TemplateListing } from './list.js';
 
 // ---- 函数 ----
 
@@ -32,6 +34,8 @@ export type { PresetFile } from './types.js';
 export { loadTemplate } from './load.js';
 /** 用户目录优先、同名内置预设整目录覆盖的解析（§3.3、T-Q02）。 */
 export { resolveTemplate } from './resolve.js';
+/** 合并内置与项目模板的有效清单（ADR-0031 / D-163）。 */
+export { listTemplates } from './list.js';
 /** `presetDigest` 的文件白名单（§14 T-Q10）。 */
 export { collectPresetFiles } from './preset-files.js';
 /** 换版式前的三条兼容检查（§10.1、T-Q05）。 */
