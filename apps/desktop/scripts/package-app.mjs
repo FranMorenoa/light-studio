@@ -5,12 +5,15 @@
  * electron-builder 的 target、签名与安装器语义不变，只覆盖
  * `directories.output`；参数走数组、不经 shell，路径含中文或空格也不会被拆开。
  * `pnpm package` 与 `package:dir` 共用本脚本，后者只多一个 `--dir`。
+ * 完整打包在成功后生成 `manifest.json`；清单失败（缺产物）即整次打包失败。
+ * `package:dir` 只出 `win-unpacked`，不满足三件产物，故不自动生成清单。
  */
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { renderMarkdown, writeManifest } from './release-manifest.mjs';
 import { resolveReleaseDir } from './release-env.mjs';
 
 const APP_DIR = fileURLToPath(new URL('..', import.meta.url));
@@ -57,6 +60,23 @@ if (result.error !== undefined) {
 if (result.status !== 0) {
   console.error(`[package] electron-builder 退出码 ${String(result.status)}`);
   process.exit(result.status ?? 1);
+}
+
+if (!dirOnly) {
+  const manifestResult = await writeManifest({
+    releaseDir: release.dir,
+    appDir: APP_DIR,
+    repoRoot: REPO_ROOT,
+  });
+  if (!manifestResult.ok) {
+    console.error(`[package] 产物清单失败，缺少 ${String(manifestResult.missing.length)} 件：`);
+    for (const file of manifestResult.missing) {
+      console.error(`  - ${file}`);
+    }
+    process.exit(1);
+  }
+  console.log(renderMarkdown(manifestResult.manifest));
+  console.log(`[package] 清单：${join(release.dir, 'manifest.json')}`);
 }
 
 console.log(`[package] 完成，输出目录：${release.dir}`);
