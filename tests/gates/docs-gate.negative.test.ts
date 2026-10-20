@@ -129,6 +129,7 @@ describe('pnpm docs:check 的负例自测', () => {
     expect(result.output).toContain('规则 4');
     expect(result.output).toContain('规则 6');
     expect(result.output).toContain('规则 8');
+    expect(result.output).toContain('规则 9');
   });
 
   it('断链时规则 1 必须失败，并且首条错误是一句能读懂的话', async () => {
@@ -321,6 +322,29 @@ describe('pnpm docs:check 的负例自测', () => {
     expect(result.code, result.output).toBe(1);
     expect(result.output).toContain('规则 8');
     expect(result.output).toContain('24.10.0');
+  });
+
+  it('check 链里出现 test:trigger 时规则 9 必须失败（触发测试不进 check）', async () => {
+    const result = await runDocsGate(
+      await fixture({
+        'package.json': `${JSON.stringify(
+          {
+            name: 'docs-gate-fixture',
+            private: true,
+            type: 'module',
+            engines: { node: '>=24.11.0 <25' },
+            packageManager: 'pnpm@12.14.0',
+            scripts: { check: 'pnpm typecheck && pnpm test:trigger' },
+          },
+          null,
+          2,
+        )}
+`,
+      }),
+    );
+    expect(result.code, result.output).toBe(1);
+    expect(result.output).toContain('规则 9');
+    expect(result.output).toContain('test:trigger');
   });
 
   it('--root 指向不存在的目录时按用法错误退出', async () => {
