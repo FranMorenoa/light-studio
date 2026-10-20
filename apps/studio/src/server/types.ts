@@ -70,6 +70,11 @@ export interface StudioServerOptions {
   readonly appVersion?: string;
   /** 内置模板根（`apps/site-runtime/templates`）；生产入口显式传，测试也显式传。 */
   readonly builtinTemplatesDir?: string;
+  /**
+   * 生产模式界面目录（Wave 7 S1）：有值时非 `/api/*` 的 GET 由本服务提供静态
+   * 文件与 SPA 兜底；缺省（开发 / 测试）不提供静态面。
+   */
+  readonly uiDir?: string;
   /** 注入时钟/ULID：只为了测试可复现，生产用真实时钟。 */
   readonly now?: () => Date;
   readonly newId?: () => string;

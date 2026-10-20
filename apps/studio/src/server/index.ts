@@ -33,6 +33,7 @@ export type { StudioServer, StudioServerOptions } from './types.js';
 
 export async function createStudioServer(options: StudioServerOptions): Promise<StudioServer> {
   const root = resolve(options.root);
+  const uiDir = options.uiDir === undefined ? undefined : resolve(options.uiDir);
   const now = options.now ?? (() => new Date());
   const startedAt = now().toISOString();
   const token = generateToken();
@@ -64,6 +65,7 @@ export async function createStudioServer(options: StudioServerOptions): Promise<
       hub,
       startedAt,
       version: STUDIO_VERSION,
+      ...(uiDir === undefined ? {} : { uiDir }),
     };
     handleRequest(req, res, deps).catch((error: unknown) => {
       // 走到这里是程序 bug：按信封的 `internal` 回（头还没发时），并把栈留在 stderr。

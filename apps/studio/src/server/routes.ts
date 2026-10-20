@@ -30,6 +30,7 @@ import {
 import { applyImport, scanDirectory } from './import.js';
 import { resolvePreviewPath, servePreviewFile } from './preview.js';
 import { readLatestPublishRecord } from './publish.js';
+import { serveUiRequest } from './static.js';
 import { listTemplates, swapTemplate } from './template.js';
 import type { EventHub } from './tasks.js';
 import type { StudioService } from './state.js';
@@ -52,6 +53,11 @@ export interface RouterDeps {
   readonly startedAt: string;
   /** `/api/health` 的 `version`（Studio 服务自身版本，非 `psb` 版本）。 */
   readonly version: string;
+  /**
+   * 生产模式界面目录（Wave 7 S1）：有值时非 `/api/*` 的 GET 走静态文件与
+   * `index.html` 兜底；没有值时行为与开发/测试路径完全一致。
+   */
+  readonly uiDir?: string;
 }
 
 export async function handleRequest(
@@ -59,15 +65,26 @@ export async function handleRequest(
   res: ServerResponse,
   deps: RouterDeps,
 ): Promise<void> {
+  const url = new URL(req.url ?? '/', 'http://127.0.0.1');
+  const pathname = url.pathname;
+  const method = req.method ?? 'GET';
+
+  // 生产模式（S1）：界面静态文件与 API 同源。静态面不是业务数据、也不在
+  // 令牌契约里，只有 `/api/*` 过鉴权门；开发路径（无 uiDir）保持原顺序。
+  const apiPath = pathname === '/api' || pathname.startsWith('/api/');
+  if (!apiPath && deps.uiDir !== undefined) {
+    // 静态面用**原始** pathname：`new URL` 会把 `%2e%2e` 规范化成普通路径，
+    // 那样就分不清「编码的穿越」与「合法文件」；原始串交给 static.ts 严格判定。
+    const rawPathname = (req.url ?? '/').split('?')[0] ?? '/';
+    await serveUiRequest(res, deps.uiDir, rawPathname, method);
+    return;
+  }
+
   const auth = checkAuth(req.headers, deps.token);
   if (auth !== null) {
     sendTransportFailure(res, auth);
     return;
   }
-
-  const url = new URL(req.url ?? '/', 'http://127.0.0.1');
-  const pathname = url.pathname;
-  const method = req.method ?? 'GET';
 
   if (pathname === '/api/events') {
     if (method !== 'GET') {
