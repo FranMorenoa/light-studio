@@ -5,8 +5,10 @@
  * 读 `.agents/skills/` 下各卡目录里的 `SKILL.md`（递归），产出两份文件：
  * 1. `packages/skill-cli/src/skills.generated.ts` —— 说明书编进代码的唯一出厂载体，
  *    `psb init` 从这里的常量写用户项目，不读任何外部资源目录；
- * 2. `.agents/skills/_shared/version.json` —— 每份 sha256 前 16 位的出厂摘要
+ * 2. `.agents/_shared/version.json` —— 每份 sha256 前 16 位的出厂摘要
  *    （升级比对用，ADR-0033 §2.4），自此由本脚本计算，不再手算。
+ *    路径唯一（ADR-0040）：仓库与用户项目同一口径，`.agents/skills/_shared/`
+ *    的重复清单已删除。
  *
  * 用法（`package.json` 的 `skills:gen` / `skills:check`）：
  *   node scripts/gen-skills.mjs              生成（内容没变就不写盘）
@@ -21,7 +23,7 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, sep } from 'node:path';
 
 const SKILLS_DIR_RELATIVE = '.agents/skills';
-const MANIFEST_RELATIVE = '.agents/skills/_shared/version.json';
+const MANIFEST_RELATIVE = '.agents/_shared/version.json';
 const GENERATED_RELATIVE = 'packages/skill-cli/src/skills.generated.ts';
 
 /** 生成物文件头（ADR-0036 §2.2 写死的第一行，后面是几行事实说明）。 */

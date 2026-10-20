@@ -344,7 +344,9 @@ async function writeSkillBundle(root: string, written: string[]): Promise<string
     created.push(relativePath);
   }
 
-  const manifestRelative = '.agents/skills/_shared/version.json';
+  // 清单在 `.agents/_shared/`，不在 `.agents/skills/` 里：仓库与用户项目同一口径，
+  // 唯一真源（ADR-0040；ADR-0033 §2.1 原文即此路径）。
+  const manifestRelative = '.agents/_shared/version.json';
   const manifestAbsolute = join(root, ...manifestRelative.split('/'));
   if (!(await existsFile(manifestAbsolute))) {
     await writeTextAtomic(manifestAbsolute, SHARED_VERSION_JSON);

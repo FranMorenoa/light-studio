@@ -226,6 +226,7 @@
 | D-174 | **交卷清单由提交时对着真实改动算**：`session end` 兜底提交的正文由程序对 `git diff --name-status HEAD` + 未跟踪新文件分类计算（实体级 + 名称读自文件），subject `psb session end: <n> 项改动`；不新增任何让 AI 自报清单的参数；无改动不提交、提交失败保留锁 | **已定 2026-10-20（ADR-0039）** | 清单由系统算不由 AI 报，交卷才可信（承 D-169 / ADR-0034） | 低 |
 | D-175 | **ADR-0032 的 15 条口径被 ADR-0037 承接**：D-167 的条数与「待定增量」由 18 条定名版取代；ADR-0032 的三条判据（语义 / 来源 / 存档）、拒绝处置与落地纪律继续有效 | **已定 2026-10-20（ADR-0037 §1）** | 一个口径一个权威，承接关系必须可追溯 | 低 |
 | D-176 | **页面撤下保留说明页**：`withdrawn: true` 的页面地址保留、产物保留 `kind:'withdrawn'` 说明页（build-output §9 既有机制，无去向按钮），与 ADR-0038 的删除语义对齐——撤下（文件在、`content restore` 翻回）与删除（进回收区、人工取回）是两条路 | **已定 2026-10-20（ADR-0038 §2.6 / ADR-0026 追记）** | D-132 的撤下口径不变；删除的可恢复性不靠撤下机制承担 | 低 |
+| D-177 | **说明书版本清单路径唯一**：出厂摘要唯一真源为 `.agents/_shared/version.json`，仓库（`skills:gen` 产出）与用户项目（`init` 落盘）同一口径；夜间批次 2 按施工令多写的 `.agents/skills/_shared/version.json` 删除，`gen-skills.mjs` / `skills:check` / `init` 全部对齐唯一路径；`link set --nav` 槽位冲突退出码经站长拍板维持 2（ADR-0037 §2.4 口径不变） | **已定 2026-10-21（ADR-0040）** | 同一件事只有一处权威；两份逐字节一致的清单在首次重算时必然分叉，升级比对读哪份会成悬案 | 低 |
 
 ## 3. 硬约束
 
@@ -1224,6 +1225,14 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **门禁（本批自查实跑）**：改动前后各跑一次 `pnpm docs:check`——改动前基线 8 条全绿；新增 ADR 后规则 4 报索引缺条目，按批次授权 `node scripts/check-agent-docs.mjs --write-index` 重建 `docs/README.md`（107 篇）后复跑 8 条全绿。`pnpm check` 本批未跑（零代码改动，由总控统一实跑作准）。
 - **偏差 / 待拍板**：① 导航槽冲突退出码落 2（`precondition` + `nav-slot-occupied`）——任务书原写 1，但冻结退出码表要求退出码 1 必须携带诊断表内 code、既有 46 条无导航槽冲突条目且本批禁止新增 code（ADR-0037 §2.4 注记，待站长复核）；② 重建的 `docs/README.md` 不在批次 add 清单内，但为规则 4 门禁必需，随批暂存；③ §2 决策表既有缺口：D-171（ADR-0036）从未落 §2 行（表尾 D-170 后直接 §3），本批按指示只追加 D-172～D-176、未越权补行；④ 三处冻结契约的后续授权修订点：`.trash/` 收编进 `project-layout.md`、旧地址去向页收编进 `build-output.md` §9、作品/合集 hide 的持久标记字段进 `data-model.md`——均已记入对应 ADR 未决节；⑤ 三处勘误按「只改状态句」执行：`skill-commands.md` 与 `checks.md` 各删去一句已失效的「未冻结」从句，`testing.md` 只换引导句、条件列表保留为达成记录。
 - **未决**：「挪到第一张/最后一张」排序命令（`link set --work --position`）、回收区界面文案最终措辞、`testing.md` :275 夹具勘误、`content list` 游标形状、`export` 的 zip 细节——见 ADR-0037 §6 与 `ROADMAP.md` §2 待拍板行。
+
+### Round 40（2026-10-21，拍板执行轮批次 A：说明书版本清单路径统一）
+
+- **任务**：对夜间手记「待拍板」的站长三项决定执行第一项（另两项由同轮后续批次执行）。唯一真源定为 `.agents/_shared/version.json`（仓库与用户项目同口径），删除夜间批次 2 按施工令多写的 `.agents/skills/_shared/version.json`；`gen-skills.mjs` / `skills:check` / `init` 全部对齐唯一路径，开 ADR-0040 收口；`link set --nav` 槽位冲突退出码维持 2 的拍板结论一并落档（不改代码）。
+- **结论（D-177）**：版本清单路径唯一，见 §2；ADR-0037 §2.4 的退出码 2 口径经拍板确认不变（落档于 ADR-0040 §1 背景 2）。
+- **交付**：新增 `docs/adr/0040-skill-manifest-single-path.md`；`scripts/gen-skills.mjs` 的 `MANIFEST_RELATIVE` 改 `.agents/_shared/version.json`（头部注释同步）；删除 `.agents/skills/_shared/version.json`（含空目录）；`packages/skill-cli/src/commands/init.ts` 的 `writeSkillBundle` 落盘路径与 `tests/unit/skill-cli/init-skills.test.ts` 的断言随唯一口径更新；`packages/skill-cli/src/skills.generated.ts` 经 `node scripts/gen-skills.mjs` 复核逐字节不变（清单内容不随路径变，未列入本批改动）。`docs/specs/project-layout.md` 经查全文不含 `.agents/` 条目、本决策与其无冲突，ADR-0040 §2.4 明确无需修订（`.agents/` 收编进目录树属 ADR-0033 §4 遗留，另批处理）。`docs/ROADMAP.md` §2 同步（D-177、ADR-0040、待拍板行销项）。
+- **门禁（本批自查实跑）**：`node scripts/gen-skills.mjs`（未落盘，生成物与清单逐字节不变）→ `node scripts/gen-skills.mjs --check` 与 `pnpm skills:check` 退出 0；`pnpm exec vitest run tests/unit/skill-cli/init-skills.test.ts tests/gates/skills-gate.negative.test.ts` 2 文件 5 用例全绿。`pnpm check` 全量与 `pnpm docs:check` 由总控统一实跑作准。
+- **偏差 / 待拍板**：无新增。夜间遗留的 `ARCHITECTURE.md` §8.4「门禁八条 vs 实际 9 条」与 `AGENTS.md` §6 缺 `commands:check` / `test:trigger` 两行不在本批授权（批次任务只点名 §2 与 §13），照旧挂账。
 
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。

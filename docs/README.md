@@ -73,6 +73,7 @@ status: living
 - [ADR-0037：命令面 5 → 18——内容读、结构写、撤下取回与打包导出](adr/0037-command-surface-5-to-18.md)
 - [ADR-0038：删除语义与回收区——可恢复删除、旧链接落点与界面告知](adr/0038-delete-semantics-and-trash.md)
 - [ADR-0039：交卷清单由提交时对着真实改动算](adr/0039-delivery-manifest-from-git.md)
+- [ADR-0040：说明书版本清单统一到 `.agents/_shared/`——唯一真源，仓库与用户项目同口径](adr/0040-skill-manifest-single-path.md)
 
 ## 开发与发布（dev/）
 

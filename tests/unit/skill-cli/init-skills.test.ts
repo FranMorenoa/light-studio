@@ -1,8 +1,9 @@
 /**
  * init 的说明书落盘契约（ADR-0033 §2.1 + ADR-0036 §2.5）。
  *
- * `psb init` 要把 16 份 `SKILL.md` 与 `_shared/version.json` 写进用户项目的
- * `.agents/skills/`，内容与出厂生成物逐字节一致——这里从 `main()` 入口走真实流程，
+ * `psb init` 要把 16 份 `SKILL.md` 写进用户项目的 `.agents/skills/`、
+ * `_shared/version.json` 写进 `.agents/_shared/`（唯一真源，ADR-0040），
+ * 内容与出厂生成物逐字节一致——这里从 `main()` 入口走真实流程，
  * 不 mock 写盘。生成物 `skills.generated.ts` 由 `scripts/gen-skills.mjs` 产出，
  * `skills:check` 保证它和 `.agents/skills/` 原稿一致，所以「与生成物一致」就是
  * 「与原稿一致」。
@@ -56,7 +57,7 @@ describe('init 写说明书出厂包（ADR-0033 §2.1 / ADR-0036）', () => {
       expect(bytes.toString('utf8'), key).toBe(file.content);
     }
 
-    const manifest = join(dir, '.agents', 'skills', '_shared', 'version.json');
+    const manifest = join(dir, '.agents', '_shared', 'version.json');
     expect(await readFile(manifest, 'utf8')).toBe(SHARED_VERSION_JSON);
 
     // `created`（信封 value）要列出说明书：它同时是首笔提交的 stage 清单，
@@ -64,6 +65,6 @@ describe('init 写说明书出厂包（ADR-0033 §2.1 / ADR-0036）', () => {
     const envelope = JSON.parse(out.join('')) as InitEnvelope;
     const created = envelope.value?.created ?? [];
     expect(created).toContain('.agents/skills/psb-site/SKILL.md');
-    expect(created).toContain('.agents/skills/_shared/version.json');
+    expect(created).toContain('.agents/_shared/version.json');
   });
 });
