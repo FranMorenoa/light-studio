@@ -212,15 +212,15 @@
 | D-159 | **托盘与关窗收口**：托盘可用时 close 只 hide，真正退出只经托盘「退出」/`before-quit`；第二实例唤回窗口；SSE `task.done` 成功且窗口不可见时发系统通知、点击聚焦；托盘/通知失败降级为日志，不阻断主流程 | **已定 2026-10-20（Wave 8 / S3）** | 最小可用且不新增依赖；失败时退回「关窗即退出」，避免窗口藏进无法唤回的状态 | 中 |
 | D-160 | **安装器验收口径**：NSIS per-user 静默安装/卸载以最终产物实测为准；安装目录、开始菜单/桌面快捷方式与 HKCU 卸载键必须清干净；用户数据与项目目录不删（本片不开删除选项）；宿主锁住旧输出时构建到 `release/pkg-<n>`，`smoke:packaged` 用 `PSB_SMOKE_DIR` 指向实际产物 | **已定 2026-10-20（Wave 8 / S1、S5）** | 安装器副作用只能实测；用户项目是正式历史，卸载不能替用户删；宿主文件锁是工具链问题，但产物仍必须可验证 | 中 |
 | D-161 | **签名与自动更新仍不实现**：最终产物 `NotSigned`；`ADR-0030` 保持 draft，不引 `electron-updater`；证书类型/预算/主体/私钥载体/发布渠道/版本策略未拍板前不改变构建链 | **已定 2026-10-20（Wave 8 / S4、S5）** | 签名与更新是分发成本与供应链入口；输入未定时实现会把版本号、证书与更新通道一起返工 | 中 |
-| D-162 | **Skill 命令面 5 → 15**：5 业务 + 8 结构写 + 2 读，零文本参数；三条判据（语义 / 来源 / 存档）；文字仍走改文件 + `psb check --level save`；`psb content edit` 与 `psb module` 的拒绝中，骨架面与编排面改由结构命令承担 | **已定 2026-10-20（ADR-0032）** | 结构写要过不变量校验（成员、封面、父子环、导航槽），手改 JSON 会坏；文字没有结构化输入，命令化只会变成第二编辑器 | 高 |
-| D-163 | **`psb init` 默认写 `.agents/` 16 份说明书与 `AGENTS.md` 转发行**（`--no-skill` 关闭），`.agents/` 进 Git；二次 init 除 `.agents/` 外零字节变化，`.agents/` 内按 sha256 摘要决定是否更新；另写用户级五家与 `~/.agents` 兜底 | **已定 2026-10-20（ADR-0033）** | 目标用户不会自己配 skill 目录；说明书跟项目走才能换机可用；改过的文件是用户资产，升级不能覆盖 | 中 |
-| D-164 | **`session end` 在删锁前兜底提交一笔**（无变更不提交），提交失败保留锁并报错；end 仍只由人执行，Agent 被明令禁止 | **已定 2026-10-20（ADR-0034）** | 项目文件与 Git 是唯一正式历史，忘了保存等于没发生；提交失败时装成功会让人继续在不确定状态上改 | 中 |
-| D-165 | **模板是可改的项目文件**：改外观直接改 `templates/<id>/`，不碰 ui-tokens；`init` 不写 `templates/`，任何命令都不覆盖已存在模板；说明书与模板升级只覆盖与出厂摘要一致的文件，改过的保留并提示 | **已定 2026-10-20（ADR-0035）** | template-contract §3.3 本就有「用户优先、整目录覆盖」，缺的是 AI 改哪里与升级不覆盖的明文 | 中 |
 | D-162 | **`--exclude` 在 compose 引用闭包之前真正摘除**：`ComposeInput` 增可选 `exclude.pageIds/workIds`，被排除页不进 HTML / manifest / 导航 / 地址，被排除作品从 `follow`/`fixed`/目录计数中过滤、只属于它的素材不进 dist；`fixed` 里的被排除作品静默过滤；首页排除走 `usage`/2，未排除页的 catalog 指向被排除页走 `precondition`/2 并复用 `page.catalog_target_missing`；`publish-record.json` 七字段形状不变 | **已定 2026-10-20（ADR-0031 / Wave 9 / S1）** | 排除必须先于闭包，否则「先删实体」会把用户决定误报成内容缺件；悬空目录目标是可见死链，静默保留比拒绝发布更难发现 | 中 |
 | D-163 | **项目模板清单与复制内置分离**：`templates/<id>/` 为可选目录（进 Git，`init` 不建）；`listTemplates` 合并内置与项目模板、同 id 项目优先、无效目录跳过；`GET /api/templates` 列出全部有效项目模板，新增 `POST /api/templates/duplicate` 只从内置复制，取 `.lock`、临时目录 + `loadTemplate` 校验 + 原子 rename，目标已存在于项目则拒绝，允许同名覆盖内置并回 `shadowsBuiltin` | **已定 2026-10-20（ADR-0031 / Wave 9 / S2）** | 模板是随项目搬迁的数据；复制只留「内置 → 项目」一条可验证路径，避免任意文件系统导入成为安全口子 | 中 |
 | D-164 | **页面模块字段编辑只改已有模块**：`section` 改 title / 本地化 intro / source，`gallery` 改 title / source（无 intro，以 `data-model.md` §6.3 为准），`catalog` 条目可增删移动并改 title / intro / imageAssetId / target / showCount；section 目标序号只列本页 section 的模块下标，编排换位 / 删除按位置重映射，指向被删章节的失效值禁用保存并提示重选；保存把完整 `modules` 作为 page 顶层字段走既有 `POST /api/save`，失败照旧回 `schema` + `issues[]` 且不写盘 | **已定 2026-10-20（ADR-0031 / Wave 9 / S3、S5）** | 模块字段编辑复用页面保存通道，另开模块补丁协议会出现第二份权威；本页章节序号是编辑器上下文，磁盘只表达整数 | 中 |
 | D-165 | **Wave 9 边界与验证**：不新增诊断 code / e2e 条目、不碰桌面壳与签名更新；树内三门禁——`pnpm check` S1 1182 + S2 1197 + S3 1219 通过（各 +1 跳过）、`docs:check` 8 条、`test:e2e` 10 passed（9.9s，4319/4320）；分支 6 提交已 `--no-ff` 汇入 `main`（`e89e59a`），主会话再补 `ea4730d`；汇流后复验 `pnpm check` 1223 通过 + 1 跳过、`test:e2e` 10 passed（10.3s） | **已定 2026-10-20（ADR-0031 / Wave 9 / S5 汇流）** | 阶段 2 深度缺口到此收口；汇流复验与合并由主会话按 Round 34 口径执行 | 低 |
 | D-166 | **构建完成通知走协议激活唤回**：Windows 通知中心里 Electron `Notification` 的 `click` 不触发（electron#49002，维护者确认自 Electron 15 起如此），toast 改用自定义 `toastXml`——`launch="psb-studio://build-done"` + `activationType="protocol"`，点击经 shell 转成第二次启动，由既有单实例锁转发回运行中的壳（`handleSecondInstance` → `showMainWindow`）；协议由壳启动时 `setAsDefaultProtocolClient('psb-studio')` 注册，`PSB_DESKTOP_USER_DATA` 隔离（测试/冒烟）模式跳过注册避免自动化写 HKCU；macOS 与 Windows 弹出期点击仍走 `click` 回调，两条路径收敛到同一前台动作 | **已定 2026-10-20（Round 37）** | 构建耗时长，用户实际点到的几乎都是通知中心条目；应用层 click 事件在通知中心不可靠，唤回必须落在 shell 激活层 | 中 |
+| D-167 | **Skill 命令面 5 → 15**：5 业务 + 8 结构写 + 2 读，零文本参数；三条判据（语义 / 来源 / 存档）；文字仍走改文件 + `psb check --level save`；`psb content edit` 与 `psb module` 的拒绝中，骨架面与编排面改由结构命令承担 | **已定 2026-10-20（ADR-0032）** | 结构写要过不变量校验（成员、封面、父子环、导航槽），手改 JSON 会坏；文字没有结构化输入，命令化只会变成第二编辑器 | 高 |
+| D-168 | **`psb init` 默认写 `.agents/` 16 份说明书与 `AGENTS.md` 转发行**（`--no-skill` 关闭），`.agents/` 进 Git；二次 init 除 `.agents/` 外零字节变化，`.agents/` 内按 sha256 摘要决定是否更新；另写用户级五家与 `~/.agents` 兜底 | **已定 2026-10-20（ADR-0033）** | 目标用户不会自己配 skill 目录；说明书跟项目走才能换机可用；改过的文件是用户资产，升级不能覆盖 | 中 |
+| D-169 | **`session end` 在删锁前兜底提交一笔**（无变更不提交），提交失败保留锁并报错；end 仍只由人执行，Agent 被明令禁止 | **已定 2026-10-20（ADR-0034）** | 项目文件与 Git 是唯一正式历史，忘了保存等于没发生；提交失败时装成功会让人继续在不确定状态上改 | 中 |
+| D-170 | **模板是可改的项目文件**：改外观直接改 `templates/<id>/`，不碰 ui-tokens；`init` 不写 `templates/`，任何命令都不覆盖已存在模板；说明书与模板升级只覆盖与出厂摘要一致的文件，改过的保留并提示 | **已定 2026-10-20（ADR-0035）** | template-contract §3.3 本就有「用户优先、整目录覆盖」，缺的是 AI 改哪里与升级不覆盖的明文 | 中 |
 
 ## 3. 硬约束
 
@@ -1201,6 +1201,15 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **测试**：单测 `tests/unit/desktop/toast.test.ts` 2 条（launch / activationType 属性、XML 转义）；壳 e2e 新增「协议激活：第二实例带 `psb-studio://` 参数把收进托盘的窗口唤回」（真实 toast 点击无法自动化，验接收端链路）。门禁（主会话实跑）：`pnpm check` 110 文件 1228 通过 + 1 跳过；`pnpm test:desktop` 7 passed（29.7s，含新增 1 条）。
 - **未验证 / 后续**：真实 Windows 通知中心点击唤回需用新产物人工复验——现有 `release/0.0.0-0e0392e` 不含本修复，重打后按 `docs/dev/release-acceptance.md` M-07 复测。
 - **复测与拍板（2026-10-20）**：重打产物 `0.0.0-8d38d33`（NSIS 118,943,716 B / portable 118,687,805 B / exe 247,199,744 B，均 `NotSigned`，冒烟 PASS）后站长复测 M-07 **通过**——通知中心点击正常唤回窗口，本通知问题收口。同日拍板：签名暂不办理、以未签名状态分发；自动更新托管渠道定阿里云 OSS（账号与桶未建，暂不启动）；卸载「同时删除用户数据」选项确认要做，排下一片。三项记录落 `ADR-0030` §9 与 `release-acceptance.md` §4。
+
+### Round 38（2026-10-20，skill-cli 编排设计探讨落 ADR）
+
+- **任务**：主会话主持 skill-cli 编排设计八题探讨——高频动作拆分、触发与输入输出、按意图动态编排、Skill 触发与执行双层测试、Skill 与 CLI 结合面、渐进式披露、决策/Skill/CLI/Agent 四层判据、能力边界——由站长逐题拍板，产物是 skill-cli 规划清单（扩充 `skill-commands.md` 的 ADR 输入）。全程约束：冻结契约改必开 ADR；规则只出 `{code,severity,params,target}`；写操作先取 `.lock` 且不自动解锁；项目文件与 Git 是唯一正式历史；skill-cli 零第三方依赖。
+- **结论（D-167～D-171）**：① 命令面 5 → 15（8 条结构写、零文本参数 + 2 条读），文字仍走改文件 + `psb check --level save`（D-167 / ADR-0032）；② `init` 默认写 `.agents/` 16 份说明书与 `AGENTS.md` 转发行，`--no-skill` 可关，二次 init 除 `.agents/` 外零字节变化（D-168 / ADR-0033）；③ `session end` 在删锁前兜底提交一笔、无变更不提交，人默认、Agent 经用户明确确认可代收尾（D-169 / ADR-0034，§2.3 于本日修订）；④ 模板是可改的项目文件，升级只覆盖与出厂摘要一致的文件（D-170 / ADR-0035）；⑤ 说明书的出厂载体取「生成成代码」：`scripts/gen-skills.mjs` 产出 `skills.generated.ts`，构建期按 sha256 校验，打包清单不动（D-171 / ADR-0036）。
+- **产出**：`.agents/skills/` 16 份（`psb-site` + 15 张任务卡）与 `_shared/version.json`（`858402f`）；ADR-0032～0035（`858402f`）与 ADR-0036；`psb-site` 与 ADR-0034 的收尾口径修订（本回合，未提交）。
+- **订正**：新四份 ADR 原自标 D-162～D-165，与 ADR-0031（Wave 9）占用的同号重复，`ARCHITECTURE.md` §2 出现两套同名行；按先到先得改为 D-167～D-170 并调整行序，ADR 标题同步。
+- **门禁**：`pnpm docs:check` 8 条全绿；本回合不碰代码，未跑 `pnpm check`。
+- **未决**：`skill-commands.md` 正文仍是 5 条命令（ADR 先于正文，契约修订排实现轮）；`gen-skills.mjs` 与 `init` 写 `.agents/` 尚未实现；`check-skill-refs.mjs` 未写；16 份说明书的防混触发验收测试排在 B4。
 
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。

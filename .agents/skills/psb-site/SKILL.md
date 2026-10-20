@@ -13,10 +13,10 @@ version: 1
 ## 1. 进门三件事
 1. 先读这一页，再读一张任务卡；两张都读完才动手。
 2. 没听到“开始改”就只讨论、只出方案，不改任何文件；聊多久由用户定。
-3. 动手前 `psb session begin`；收工时只交还，`session end` 永远由人执行。
+3. 动手前 `psb session begin`；收工默认交还，由人点「结束并保存」；只有用户明确说「结束／收尾」才代跑一次 `session end`。
 
 ## 2. 红线（不可商量）
-- 永不调用 `session end`；永不私自 `force-unlock`。
+- 不主动调用 `session end`（仅用户明说「结束／收尾」后一次）；永不私自 `force-unlock`。
 - 写操作先确认没有锁；锁被占就停，不重试、不等。
 - 不编事实：拍摄者、地点、参数、日期照实，不知道就问。
 - 不抄参数表、字段表、诊断码、退出码；要查跑 `psb --help`。
@@ -48,9 +48,9 @@ version: 1
 
 ## 5. 四条横切
 - 开工：`psb session begin`，记下 session id；不并发。
-- 收工：先跑 `psb check --level save`（可带 warning），再交还。
+- 收工：先跑 `psb check --level save`（可带 warning），再交还；代收尾前同样要过这一关。
 - 检查：保存级只读、不取锁、不写盘；不过先交 psb-fix。
-- 提交：命令自带；改文件由工作台保存或收工兜底提交。
+- 提交：命令自带；改文件由工作台保存或 `session end` 兜底提交。
 
 ## 6. 读输出
 - stdout 只有一个 JSON：成功看 `value`，失败看 `errorKind`；退出码查 `--help`；人话放对话，不写进 stdout。
