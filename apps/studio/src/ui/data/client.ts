@@ -27,6 +27,7 @@ import type {
   LibraryPayload,
   OpenPayload,
   PageContentPayload,
+  PageIdPayload,
   PreviewProbe,
   PublishPayload,
   PublishRecordPayload,
@@ -81,6 +82,12 @@ export interface StudioClient {
    * `body` 键，ADR-0026 拍板）与 title / intro / inNavigation / withdrawn。
    */
   savePage(id: string, patch: Readonly<Record<string, unknown>>): Promise<ApiResult<SavePayload>>;
+  /**
+   * 删除页面（`POST /api/content/page/:id/delete`，studio-http.md §3，ADR-0043 /
+   * D-182）：移入项目文件夹的回收区 `.trash/`（与 CLI 同一条写路径），指向该页的
+   * 导航条目一并移除（I-10）；没有「被引用先拒绝」前置（ADR-0043 §2.2）。
+   */
+  deletePage(id: string): Promise<ApiResult<PageIdPayload>>;
   /**
    * 建合集（`POST /api/content/collection`，studio-http.md §3）：服务端生成 ULID，
    * order 取同级最大值 +1；parentId 不存在给 precondition。Wave 4 S4 的建合集入口。
@@ -226,6 +233,10 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
       }),
     saveWork: (id, patch) => post<SavePayload>('/api/save', { kind: 'work', id, patch }),
     savePage: (id, patch) => post<SavePayload>('/api/save', { kind: 'page', id, patch }),
+    deletePage: (id) =>
+      post<PageIdPayload>(`/api/content/page/${encodeURIComponent(id)}/delete`, {
+        confirm: true,
+      }),
     createCollection: (input) =>
       post<CollectionIdPayload>('/api/content/collection', {
         name: input.name,

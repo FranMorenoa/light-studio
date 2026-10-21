@@ -558,6 +558,18 @@ export function createMockClient(): StudioClient {
         value: { savedAt: new Date().toISOString(), revision },
       });
     },
+    deletePage: (id) => {
+      if (!pageContents.has(id)) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'not-found', path: `content/pages/${id}.md` },
+        });
+      }
+      pageContents.delete(id);
+      revision += 1;
+      return Promise.resolve({ ok: true as const, value: { id } });
+    },
     savePage: (id, patch) => {
       const content = pageContents.get(id);
       if (content === undefined) {

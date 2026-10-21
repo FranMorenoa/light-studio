@@ -269,6 +269,14 @@ export const zhCNMessages = {
     navigationLabel: '进导航',
     withdrawnLabel: '撤下页面',
     withdrawnHint: '撤下后不进导航与站点地图，页面文件保留，可随时恢复。',
+    deleteHeading: '删除页面',
+    delete: '删除页面',
+    deleteConfirm:
+      '确认删除？页面会移入项目文件夹里的回收区（.trash/），指向它的导航条目一并移除。回收区仅在本机项目文件夹完整时有效。',
+    deleteConfirmYes: '确认删除',
+    deleteCancel: '取消',
+    deleting: '正在删除…',
+    deleteFailed: '删除失败',
     modulesSection: {
       heading: '页面模块（按展示顺序）',
       empty: '这个页面还没有模块。',
@@ -720,6 +728,14 @@ export const enMessages = {
     withdrawnLabel: 'Withdraw the page',
     withdrawnHint:
       'A withdrawn page leaves the navigation and the sitemap; the file is kept and can be restored.',
+    deleteHeading: 'Delete page',
+    delete: 'Delete page',
+    deleteConfirm:
+      'Delete for sure? The page moves into the project folder\u2019s trash (.trash/); navigation entries pointing to it are removed as well. The trash only works while the project folder on this machine stays complete.',
+    deleteConfirmYes: 'Delete',
+    deleteCancel: 'Cancel',
+    deleting: 'Deleting…',
+    deleteFailed: 'Delete failed',
     modulesSection: {
       heading: 'Page modules (in display order)',
       empty: 'This page has no modules yet.',

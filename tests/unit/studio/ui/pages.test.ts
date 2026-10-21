@@ -5,7 +5,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { createElement, renderToStaticMarkup } from '../../../../apps/studio/src/ui/testing.js';
-import { interpolate, messages } from '../../../../apps/studio/src/ui/app/messages.js';
+import {
+  enMessages,
+  interpolate,
+  messages,
+  zhCNMessages,
+} from '../../../../apps/studio/src/ui/app/messages.js';
 import { DiagnosticsPanel } from '../../../../apps/studio/src/ui/app/DiagnosticsPanel.js';
 import { ProjectOverviewPage } from '../../../../apps/studio/src/ui/routes/ProjectOverviewPage.js';
 import { WorksPage, WorksView } from '../../../../apps/studio/src/ui/routes/WorksPage.js';
@@ -114,7 +119,9 @@ describe('WorksPage', () => {
 
 describe('PagesPage', () => {
   it('空页面显示空态', () => {
-    const html = render(createElement(PagesPage, { pages: [], sourceLocale: 'zh-CN' }));
+    const html = render(
+      createElement(PagesPage, { client: createMockClient(), pages: [], sourceLocale: 'zh-CN' }),
+    );
     expect(html).toContain(messages.pages.emptyTitle);
   });
 
@@ -127,13 +134,32 @@ describe('PagesPage', () => {
       const pages = (state.value.pages ?? []).map((page, index) =>
         index === 2 ? { ...page, withdrawn: true } : page,
       );
-      const html = render(createElement(PagesPage, { pages, sourceLocale: 'zh-CN' }));
+      const html = render(createElement(PagesPage, { client, pages, sourceLocale: 'zh-CN' }));
       expect(html).toContain('作品集');
       expect(html).toContain(messages.pages.inNavigation);
       expect(html).toContain(messages.pages.withdrawn);
       // 简介摘要取源语言那条（mock 里「作品集」的 zh-CN 简介原样显示）
       expect(html).toContain('近作都在这里，按合集组织。');
       expect(html).not.toContain('Recent works, organised by collection.');
+    });
+  });
+
+  it('每行有「删除页面」入口；确认文案含 ADR-0038 §2.5 硬要求「回收区仅在本机项目文件夹完整时有效」（中英同款）', () => {
+    const client = createMockClient();
+    return client.state().then((state) => {
+      if (!state.ok) {
+        throw new Error('mock state 不应失败');
+      }
+      const pages = state.value.pages ?? [];
+      const html = render(createElement(PagesPage, { client, pages, sourceLocale: 'zh-CN' }));
+      // 初始态（未确认）：只有入口按钮，不出现确认句与确认按钮
+      expect(html).toContain(messages.pages.delete);
+      expect(html).not.toContain(messages.pages.deleteConfirm);
+      // 硬要求原句在两表里都在（ADR-0038 §2.5 / ADR-0043 §2.2 第 2 项）
+      expect(zhCNMessages.pages.deleteConfirm).toContain('回收区仅在本机项目文件夹完整时有效');
+      expect(enMessages.pages.deleteConfirm).toContain(
+        'The trash only works while the project folder on this machine stays complete.',
+      );
     });
   });
 });
