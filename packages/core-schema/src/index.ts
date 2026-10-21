@@ -49,6 +49,7 @@ export type {
   ComposedSite,
   ComposedWork,
   DeletedPageLanding,
+  DeletedWorkLanding,
   HreflangEntry,
   PageArtifact,
   PageArtifactKind,

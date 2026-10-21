@@ -321,6 +321,7 @@ export interface ComposeInputOptions extends Partial<ComposeFixture> {
   readonly prevManifest?: ComposeInput['prevManifest'];
   readonly exclude?: ComposeInput['exclude'];
   readonly deletedPages?: ComposeInput['deletedPages'];
+  readonly deletedWorks?: ComposeInput['deletedWorks'];
 }
 
 /** 组一份完整输入；模板束不进 `ComposeInput`——模板兼容性由编排层校验（ADR-0017 / D-074）。 */
@@ -349,6 +350,7 @@ export function makeComposeInput(options: ComposeInputOptions = {}): ComposeInpu
     ...(options.prevManifest === undefined ? {} : { prevManifest: options.prevManifest }),
     ...(options.exclude === undefined ? {} : { exclude: options.exclude }),
     ...(options.deletedPages === undefined ? {} : { deletedPages: options.deletedPages }),
+    ...(options.deletedWorks === undefined ? {} : { deletedWorks: options.deletedWorks }),
     sha256Hex,
   };
 }

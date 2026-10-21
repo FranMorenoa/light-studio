@@ -20,6 +20,7 @@ import type {
   ComposedSite,
   ComposedWork,
   ComposeInput,
+  DeletedWorkLanding,
   Diagnostic,
   HreflangEntry,
   Module,
@@ -454,6 +455,69 @@ interface PageDraft {
 }
 
 /**
+ * 删除作品落点的去向解析（ADR-0038 §2.4「回原归属」；映射以 `data-model.md` §5/§6.1
+ * 为准，站长 2026-10-21 拍板写死）：
+ *
+ * ① 单图作品的照片是某组照成员 → 该组照详情（works 顺序第一个；组照撤下/排除时
+ *    跳过——撤下详情只剩说明页，排除作品在产物里没有地址）；
+ * ② 否则按删除时点快照的所属合集顺序，取第一个「仍有页面 follow 它」的合集，呈现页
+ *    取 pages 顺序第一个——多页引用同一合集的最小取值，ROADMAP §4 执行条目 2 已定
+ *    不回炉拍板（页面同样跳过撤下/排除）；
+ * ③ 都解析不出 → `null`，落点退化为无去向说明页。
+ *
+ * 候选在本语言没有地址（D-021 未发布）等同不可用，继续试下一候选；解析基于**当前**
+ * 内容而非删除时点快照（快照只用于合集顺序），代码注释登记，待契约实现轮并入 §5 复核。
+ */
+function resolveDeletedWorkTarget(
+  deleted: DeletedWorkLanding,
+  ctx: ComposeContext,
+): { readonly address: string; readonly path: string; readonly title: string } | null {
+  const addressOf = (entityId: string): string | null => {
+    const address = ctx.addresses[entityId];
+    return address === undefined || address === '' ? null : address;
+  };
+  if (deleted.assetId !== null) {
+    for (const work of ctx.index.works.values()) {
+      if (work.kind !== 'series' || !work.members.includes(deleted.assetId)) {
+        continue;
+      }
+      if (ctx.index.withdrawnWorks.has(work.id) || ctx.index.excludedWorks.has(work.id)) {
+        continue;
+      }
+      const address = addressOf(work.id);
+      if (address !== null) {
+        return { address, path: pageArtifactPath(address), title: work.title };
+      }
+    }
+  }
+  for (const collectionId of deleted.collectionIds) {
+    if (!ctx.index.collections.has(collectionId)) {
+      // 合集自身也已删除或不存在：呈现页无从谈起，试下一候选。
+      continue;
+    }
+    for (const page of ctx.index.pages.values()) {
+      if (page.withdrawn || ctx.index.excludedPages.has(page.id)) {
+        continue;
+      }
+      const follows = page.modules.some(
+        (module) =>
+          module.type !== 'catalog' &&
+          module.source.mode === 'follow' &&
+          module.source.collectionId === collectionId,
+      );
+      if (!follows) {
+        continue;
+      }
+      const address = addressOf(page.id);
+      if (address !== null) {
+        return { address, path: pageArtifactPath(address), title: page.title };
+      }
+    }
+  }
+  return null;
+}
+
+/**
  * 编排一个语言的全部页面、详情页、旧地址页与素材产物（D-070 / D-073）。
  *
  * 只有「语言未声明」是整体失败；内容侧引用缺失记在页面的 `blocking` 上，
@@ -806,6 +870,53 @@ function buildComposedSite(input: ComposeInput): Result<ComposedSite> {
       null,
     );
     pageDrafts.push({ composed: landing, workIds: [], assetIds: [], hasFollow: false });
+    occupiedAddresses.add(address);
+  }
+
+  // 删除作品的旧地址落点（ADR-0038 §2.4「回原归属」、ROADMAP §4 执行条目 2）：
+  // 详情地址保留（地址条目不因删除移除），产物在其地址上落点。去向按原归属解析
+  // （见 `resolveDeletedWorkTarget`）：解析得出 → `moved-alias` 形态（带去向链接、
+  // 禁自动跳转，§9 既有唯一带去向形态）；解析不出 → 退化为无去向的 `withdrawn`
+  // 说明页（同删除页面口径，回收区缺失/清单损坏时整个输入为空，同样不报错）。
+  // 地址被现有产物占用（如同址的 moved-alias 先落，ADR-0041 §2.1 口径）时让位。
+  // 合集没有地址（data-model.md §6.1），删除合集不产生落点产物——「回父合集/最外层」
+  // 只记在删除时点的 `.trash/` 落点判定（`project-io` 的 `TrashLanding`）里。
+  for (const deleted of input.deletedWorks ?? []) {
+    if (index.excludedWorks.has(deleted.id)) {
+      // 被排除实体不输出地址（D-162）。
+      continue;
+    }
+    const address = addresses[deleted.id];
+    if (address === undefined || address === '' || occupiedAddresses.has(address)) {
+      // 本语言未发布过该作品 → 无地址可落（D-021）；地址被占用 → 让位。
+      continue;
+    }
+    const title = deleted.title === '' ? deleted.id : deleted.title;
+    const target = resolveDeletedWorkTarget(deleted, ctx);
+    const composed =
+      target === null
+        ? withdrawnLandingPage(
+            { id: deleted.id, address, title, layout: 'detail-preset', hreflang: [] },
+            ctx,
+            aliasInputs,
+            input.sha256Hex,
+            null,
+          )
+        : movedAliasPage(
+            {
+              id: deleted.id,
+              address,
+              // §9：旧地址页落在旧 slug 的 `<old-slug>/index.html`，不套首页的根 index.html 特例。
+              path: `${address}/index.html`,
+              title,
+              layout: 'detail-preset',
+              target,
+            },
+            ctx,
+            aliasInputs,
+            input.sha256Hex,
+          );
+    pageDrafts.push({ composed, workIds: [], assetIds: [], hasFollow: false });
     occupiedAddresses.add(address);
   }
 

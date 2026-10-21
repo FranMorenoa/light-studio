@@ -22,11 +22,18 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { gitInit, gitLog, gitStatus, runGit } from '../../../packages/git-service/src/index.js';
 import { main } from '../../../packages/skill-cli/src/main.js';
-import { movePageToTrash, writeTextAtomic } from '../../../packages/project-io/src/index.js';
+import {
+  movePageToTrash,
+  moveWorkToTrash,
+  writeTextAtomic,
+} from '../../../packages/project-io/src/index.js';
 
 import { copyMinimalFixture, freshDir, makeDeps, removeDir } from './helpers.js';
 
 const created: string[] = [];
+
+/** 夹具里唯一的作品（`第一张照片`，single，地址 `morning`）。 */
+const WORK_ID = '01JD8Q2W3X4Y5Z6A7B8C9D0E2G';
 
 afterEach(async () => {
   while (created.length > 0) {
@@ -326,5 +333,135 @@ describe('删除页面的旧地址落点（build-output.md §9、ADR-0038 §2.4�
     const landing = pages.find((page) => page.id === pageId);
     expect(landing?.kind).toBe('withdrawn');
     expect(landing?.indexable).toBe(false);
+  });
+
+  it('作品进回收区后构建：旧详情地址落 moved-alias，去向指回组照详情（ADR-0038 §2.4 回原归属）', async () => {
+    const dir = await project('build-deleted-work-landing');
+    // 给一个组照（成员含被删单图作品的同一张照片）发地址；作品删除后落点应指回它。
+    const seriesId = '01JD8Q2W3X4Y5Z6A7B8C9D0E5G';
+    const projectFile = join(dir, 'project.json');
+    const projectJson = JSON.parse(readFileSync(projectFile, 'utf8')) as {
+      addresses: Record<string, Record<string, string>>;
+    };
+    const zhAddresses = projectJson.addresses['zh-CN'];
+    expect(zhAddresses).toBeDefined();
+    if (zhAddresses !== undefined) {
+      zhAddresses[seriesId] = 'series-page';
+    }
+    await writeTextAtomic(projectFile, `${JSON.stringify(projectJson, null, 2)}\n`);
+    await writeTextAtomic(
+      join(dir, 'content', 'works', `${seriesId}.md`),
+      [
+        '---',
+        `id: ${seriesId}`,
+        'kind: series',
+        'title: 一组两张',
+        'text:',
+        '  zh-CN: 组照。',
+        'customFields: []',
+        'createdAt: 2026-10-18T00:00:00.000Z',
+        'withdrawn: false',
+        'members:',
+        '  - 01JD8Q2W3X4Y5Z6A7B8C9D0E1F',
+        'coverAssetId: null',
+        'sceneNotes: {}',
+        '---',
+        '',
+        '组照正文。',
+      ].join('\n'),
+    );
+
+    const deleted = await moveWorkToTrash(dir, {
+      id: WORK_ID,
+      deletedAt: '2026-10-21T00:00:00.000Z',
+    });
+    expect(deleted.ok).toBe(true);
+
+    const result = await run(['build', '--root', dir], dir);
+    expect(result.code).toBe(0);
+    expect(result.json.ok).toBe(true);
+
+    expect(existsSync(join(dir, 'dist', 'zh-CN', 'morning', 'index.html'))).toBe(true);
+    const manifest = manifestOf(dir, 'zh-CN');
+    const pages = manifest['pages'] as { id: string; kind: string; indexable: boolean }[];
+    const landing = pages.find((page) => page.id === WORK_ID);
+    expect(landing?.kind).toBe('moved-alias');
+    expect(landing?.indexable).toBe(false);
+    const html = readFileSync(join(dir, 'dist', 'zh-CN', 'morning', 'index.html'), 'utf8');
+    expect(html).toContain('series-page');
+  });
+
+  it('删除合集成员作品后构建：无组照时旧详情地址去向指回所属合集的呈现页', async () => {
+    const dir = await project('build-deleted-work-collection-landing');
+    const collectionId = '01JD8Q2W3X4Y5Z6A7B8C9D0E6G';
+    const pageId = '01JD8Q2W3X4Y5Z6A7B8C9D0E7G';
+    const projectFile = join(dir, 'project.json');
+    const projectJson = JSON.parse(readFileSync(projectFile, 'utf8')) as {
+      addresses: Record<string, Record<string, string>>;
+    };
+    const zhAddresses = projectJson.addresses['zh-CN'];
+    expect(zhAddresses).toBeDefined();
+    if (zhAddresses !== undefined) {
+      zhAddresses[pageId] = 'col-page';
+    }
+    await writeTextAtomic(projectFile, `${JSON.stringify(projectJson, null, 2)}\n`);
+    // 合集含被删作品（删除写路径会把成员摘除，manifest 的 references 快照留给落点解析）。
+    await writeTextAtomic(
+      join(dir, 'content', 'collections.json'),
+      `${JSON.stringify(
+        [
+          {
+            id: collectionId,
+            parentId: null,
+            name: '海边',
+            order: 0,
+            workIds: [WORK_ID],
+            withdrawn: false,
+          },
+        ],
+        null,
+        2,
+      )}\n`,
+    );
+    await writeTextAtomic(
+      join(dir, 'content', 'pages', `${pageId}.md`),
+      [
+        '---',
+        `id: ${pageId}`,
+        'kind: gallery',
+        'parentId: null',
+        'title: 海边合集',
+        'intro: {}',
+        'modules:',
+        '  - type: gallery',
+        '    title: 展列',
+        '    source:',
+        '      mode: follow',
+        `      collectionId: ${collectionId}`,
+        '      includeDescendants: false',
+        'inNavigation: false',
+        'order: 1',
+        'withdrawn: false',
+        '---',
+        '',
+        '正文。',
+      ].join('\n'),
+    );
+
+    const deleted = await moveWorkToTrash(dir, {
+      id: WORK_ID,
+      deletedAt: '2026-10-21T00:00:00.000Z',
+    });
+    expect(deleted.ok).toBe(true);
+
+    const result = await run(['build', '--root', dir], dir);
+    expect(result.code).toBe(0);
+    expect(result.json.ok).toBe(true);
+
+    const manifest = manifestOf(dir, 'zh-CN');
+    const pages = manifest['pages'] as { id: string; kind: string }[];
+    expect(pages.find((page) => page.id === WORK_ID)?.kind).toBe('moved-alias');
+    const html = readFileSync(join(dir, 'dist', 'zh-CN', 'morning', 'index.html'), 'utf8');
+    expect(html).toContain('col-page');
   });
 });

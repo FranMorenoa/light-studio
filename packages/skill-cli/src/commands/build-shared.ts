@@ -20,6 +20,7 @@ import type {
   AssetArtifact,
   ComposedPage,
   ComposedSite,
+  DeletedWorkLanding,
   Diagnostic,
   ScopedSourceFile,
   SiteManifest,
@@ -30,7 +31,9 @@ import {
   CONTENT_DIR_NAME,
   PROJECT_FILE_NAME,
   canonicalJson,
+  readFrontMatter,
   readTrashManifest,
+  trashContentEntityPath,
   writeTextAtomic,
 } from '@psb/project-io';
 import {
@@ -122,6 +125,23 @@ export async function planLocale(
     .filter((entry) => entry.kind === 'page')
     .map((entry) => ({ id: entry.id, title: entry.title }));
 
+  // 删除作品的落点输入（ADR-0038 §2.4「回原归属」、ROADMAP §4 执行条目 2）：
+  // manifest 的 work 条目 + 回收区作品文件的 frontmatter（kind/assetId 供组照归属
+  // 解析）。frontmatter 读不出（文件被人工动过 / 损坏）一律 null，组照分支自然跳过，
+  // 解析在 compose 内退化——不因回收区文件状态让构建失败。
+  const deletedWorks: DeletedWorkLanding[] = [];
+  for (const entry of trashManifest ?? []) {
+    if (entry.kind !== 'work') {
+      continue;
+    }
+    deletedWorks.push({
+      id: entry.id,
+      title: entry.title,
+      assetId: await trashWorkAssetId(layers.root, entry.id),
+      collectionIds: entry.references.collectionIds,
+    });
+  }
+
   const composed = await composeSite({
     project: layers.project,
     pages: [...layers.pages],
@@ -136,6 +156,7 @@ export async function planLocale(
     assetFiles: layers.assetFiles,
     ...(options.exclude === undefined ? {} : { exclude: options.exclude }),
     deletedPages,
+    deletedWorks,
     sha256Hex,
   });
   if (!composed.ok) {
@@ -185,6 +206,25 @@ function finalizeManifestOf(
     sha256Hex,
     builtAt: ctx.deps.now().toISOString(),
   });
+}
+
+/**
+ * 读回收区作品 frontmatter 里的照片 id（`kind:'single'` 才有，`DeletedWorkLanding.assetId`）。
+ * 任何读不出（缺文件 / 坏 frontmatter / 组照）都回 null——落点解析在 compose 内退化，
+ * 这里不做第二套解析纪律。
+ */
+async function trashWorkAssetId(root: string, id: string): Promise<string | null> {
+  try {
+    const text = await readFile(join(trashContentEntityPath(root, 'works'), `${id}.md`), 'utf8');
+    const front = readFrontMatter(text);
+    if (typeof front !== 'object' || front === null || Array.isArray(front)) {
+      return null;
+    }
+    const map = front as Record<string, unknown>;
+    return map['kind'] === 'single' && typeof map['assetId'] === 'string' ? map['assetId'] : null;
+  } catch {
+    return null;
+  }
 }
 
 /** 按页面种类选渲染入口：旧地址页与撤下页不走模板（ADR-0017 / build-output.md §9）。 */

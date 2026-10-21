@@ -5,8 +5,10 @@
  * 1. **零文本**（ADR-0037 §2.2）：参数只收 id / 枚举 / 数字 / 路径；CLI 补的缺省只有占位
  *    （新作品「未命名作品」、新合集「未命名合集」），绝不产出会印在站上的文案；
  * 2. **复用 `@psb/project-io` 的写路径**（ADR-0032 判据 2）：删除走 `moveWorkToTrash` /
- *    `moveCollectionToTrash`，页面撤下走 `setPageWithdrawn`，文件写走 `writeTextAtomic` /
- *    `writeFrontMatter`，`project.json` 走 `readProject` / `writeProject`——不另写一套；
+ *    `moveCollectionToTrash`，撤下/取回三类实体走 `setPageWithdrawn` /
+ *    `setWorkWithdrawn` / `setCollectionWithdrawn`（ADR-0041 §2.2 / D-179），文件写走
+ *    `writeTextAtomic` / `writeFrontMatter`，`project.json` 走 `readProject` /
+ *    `writeProject`——不另写一套；
  * 3. **参数错一律退出码 2**（`usage` / `precondition`）；引用断链用既有诊断 code + 退出码 1
  *    （`work.missing` / `collection.delete_blocked_by_page` / `collection.has_children`）；
  * 4. **写入动作取 `.lock`**（§4.2 顺序：版本门 → 项目根 → 锁），读命令一个字节都不写。
@@ -26,6 +28,8 @@ import {
   readFrontMatter,
   readTrashManifest,
   setPageWithdrawn,
+  setCollectionWithdrawn,
+  setWorkWithdrawn,
   trashManifestPath,
   writeFrontMatter,
   writeTextAtomic,
@@ -60,6 +64,7 @@ export interface ContentListItem {
   readonly title: string;
   /** work：所属合集 id 列表；collection：父合集 id（根为 null）；page：父页 id。 */
   readonly ownership: readonly string[] | string | null;
+  /** `withdrawn` 是三类实体共用的状态字段（ADR-0041 / D-179）；`hidden` 预留未用。 */
   readonly status: 'normal' | 'withdrawn' | 'hidden';
   /** 相对项目根的 POSIX 路径。 */
   readonly path: string;
@@ -155,7 +160,7 @@ async function runList(
       kind: work.kind === 'series' ? 'series' : 'work',
       title: work.title,
       ownership: owningCollections.get(work.id) ?? [],
-      status: 'normal',
+      status: work.withdrawn ? 'withdrawn' : 'normal',
       path: `content/works/${work.id}.md`,
     });
   }
@@ -165,7 +170,7 @@ async function runList(
       kind: 'collection',
       title: collection.name,
       ownership: collection.parentId,
-      status: 'normal',
+      status: collection.withdrawn ? 'withdrawn' : 'normal',
       path: 'content/collections.json',
     });
   }
@@ -722,10 +727,12 @@ async function runCollectionCreate(
 /**
  * ⑪⑫ `content hide` / `content restore`（撤下 / 取回）。
  *
- * page → `setPageWithdrawn`（ADR-0016 / D-069 既有机制；首页一律 usage 拒绝，同
- * skill-commands.md §5.4「首页不可排除」口径）。work / collection 的持久标记字段
- * schema 落点不在授权内（ADR-0037 §8.2），按「未实现」纪律显式拒绝（退出码 2），
- * 不许静默成功（§2.1 注 2）。
+ * 三类实体同一套翻转（ADR-0041 §2.2 / D-179 的字段授权 + 站长 2026-10-21 拍板⑥）：
+ * page → `setPageWithdrawn`、work → `setWorkWithdrawn`、collection →
+ * `setCollectionWithdrawn`。语义（ADR-0037 ⑪⑫）：站点不出现、文件保留、地址保留；
+ * 信封 `{ id, type, status }`。首页（`kind:'home'`）一律 usage 拒绝（退出码 2，同
+ * skill-commands.md §5.4「首页不可排除」口径）；`restore` 不做回收区取回
+ * （ADR-0038 §2.6）。
  */
 async function runHideOrRestore(
   ctx: CommandContext,
@@ -737,16 +744,6 @@ async function runHideOrRestore(
     return failed(internalError('content.hideRestore.args'));
   }
   const root = global.root;
-  if (args.type !== 'page') {
-    // ADR-0037 §8.2 未决：作品 / 合集的 hide 标记字段未进数据模型，命令不得私加。
-    return failed(
-      preconditionError(
-        'not-implemented',
-        `content/${args.type === 'work' ? 'works' : 'collections'}`,
-      ),
-    );
-  }
-
   const gate = await versionGate(root);
   if (gate !== null) {
     return failed(gate);
@@ -755,31 +752,33 @@ async function runHideOrRestore(
     return failed(preconditionError('not-a-project', root));
   }
 
-  // 首页不可撤下（usage、退出码 2）：要在取锁前读文件才知道 kind——只读，不构成写前置。
-  const pageFile = join(pagesDirPath(root), `${args.id}.md`);
-  let front: unknown;
-  try {
-    const text = await readFile(pageFile, 'utf8');
-    front = readFrontMatter(text);
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-      return failed(preconditionError('not-found', `content/pages/${args.id}.md`));
+  if (args.type === 'page') {
+    // 首页不可撤下（usage、退出码 2）：要在取锁前读文件才知道 kind——只读，不构成写前置。
+    const pageFile = join(pagesDirPath(root), `${args.id}.md`);
+    let front: unknown;
+    try {
+      const text = await readFile(pageFile, 'utf8');
+      front = readFrontMatter(text);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+        return failed(preconditionError('not-found', `content/pages/${args.id}.md`));
+      }
+      return failed(
+        envError({
+          reason: 'io-error',
+          stderrTail: error instanceof Error ? error.message : String(error),
+        }),
+      );
     }
-    return failed(
-      envError({
-        reason: 'io-error',
-        stderrTail: error instanceof Error ? error.message : String(error),
-      }),
-    );
-  }
-  const kind =
-    typeof front === 'object' && front !== null && !Array.isArray(front)
-      ? (front as Record<string, unknown>)['kind']
-      : undefined;
-  if (kind === 'home') {
-    return failed(
-      usageError({ arg: '--id', expected: '非首页（kind: home 不可撤下）', received: args.id }),
-    );
+    const kind =
+      typeof front === 'object' && front !== null && !Array.isArray(front)
+        ? (front as Record<string, unknown>)['kind']
+        : undefined;
+    if (kind === 'home') {
+      return failed(
+        usageError({ arg: '--id', expected: '非首页（kind: home 不可撤下）', received: args.id }),
+      );
+    }
   }
 
   const locked = await withWriteLock(
@@ -790,37 +789,33 @@ async function runHideOrRestore(
     },
     { waitSeconds: global.waitSeconds },
     async () => {
-      const outcome = await setPageWithdrawn(root, args.id, hide);
+      const outcome =
+        args.type === 'work'
+          ? await setWorkWithdrawn(root, args.id, hide)
+          : args.type === 'collection'
+            ? await setCollectionWithdrawn(root, args.id, hide)
+            : await setPageWithdrawn(root, args.id, hide);
       if (!outcome.ok) {
-        return {
-          failure:
-            outcome.reason === 'not-found'
-              ? preconditionError('not-found', outcome.path)
-              : // frontmatter 解析不了 / 写盘失败：前者是项目状态问题（invalid-state），
-                // 后者带 detail 时按 IO 处理（§3.4）。
-                outcome.detail === undefined
-                ? preconditionError('invalid-state', outcome.path)
-                : envError({
-                    reason: 'io-error',
-                    stderrTail: `${outcome.path}: ${outcome.detail}`,
-                  }),
-        };
+        return { failure: withdrawnFailure(outcome) };
       }
-      const changedPaths = [`content/pages/${args.id}.md`];
+      const changedPath =
+        args.type === 'collection'
+          ? 'content/collections.json'
+          : `content/${args.type === 'work' ? 'works' : 'pages'}/${args.id}.md`;
       const committed = await commitChanges({
         root,
         command: hide ? 'content hide' : 'content restore',
         summary: args.id,
-        details: { type: 'page' },
-        paths: changedPaths,
+        details: { type: args.type },
+        paths: [changedPath],
         noCommit: global.noCommit,
       });
       if (!committed.ok) {
         return { failure: committed.failure };
       }
-      note(ctx, global, `content ${hide ? 'hide' : 'restore'}：content/pages/${args.id}.md`);
+      note(ctx, global, `content ${hide ? 'hide' : 'restore'}：${changedPath}`);
       return {
-        value: { id: args.id, type: 'page', status: hide ? 'hidden' : 'normal' },
+        value: { id: args.id, type: args.type, status: hide ? 'hidden' : 'normal' },
       };
     },
   );
@@ -829,4 +824,22 @@ async function runHideOrRestore(
     return failed(locked.failure);
   }
   return 'failure' in locked.value ? failed(locked.value.failure) : succeeded(locked.value.value);
+}
+
+/** 撤下写路径的失败映射（三类实体同一形状）：参数错 2，不产诊断 code（红线 3/4）。 */
+function withdrawnFailure(outcome: {
+  readonly reason: 'not-found' | 'unreadable';
+  readonly path: string;
+  readonly detail?: string;
+}): CliFailure {
+  return outcome.reason === 'not-found'
+    ? preconditionError('not-found', outcome.path)
+    : // frontmatter / JSON 解析不了 / 写盘失败：前者是项目状态问题（invalid-state），
+      // 后者带 detail 时按 IO 处理（§3.4）。
+      outcome.detail === undefined
+      ? preconditionError('invalid-state', outcome.path)
+      : envError({
+          reason: 'io-error',
+          stderrTail: `${outcome.path}: ${outcome.detail}`,
+        });
 }

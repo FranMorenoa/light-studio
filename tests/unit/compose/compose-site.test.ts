@@ -19,6 +19,7 @@ import {
   makeComposeInput,
   makePage,
   makeProject,
+  makeSeriesWork,
   makeSingleWork,
   sectionModule,
   utf8,
@@ -589,5 +590,178 @@ describe('composeSite', () => {
       second.pages.some((page) => page.kind === 'moved-alias' && page.address === 'gallery'),
     ).toBe(true);
     expect(pageById(second, IDS.pageDraft)).toBeUndefined();
+  });
+
+  it('删除作品落点：照片在组照里 → moved-alias 落旧详情地址，去向指回组照详情（ADR-0038 §2.4 组照优先）', async () => {
+    const site = await compose(
+      makeComposeInput({
+        // workSingle 已删（不在 works 里），其照片 assetA 是 workSeries 的成员。
+        works: [makeSeriesWork(IDS.workSeries, [IDS.assetA, IDS.assetB], IDS.assetB)],
+        collections: [],
+        deletedWorks: [
+          {
+            id: IDS.workSingle,
+            title: '单图作品',
+            assetId: IDS.assetA,
+            collectionIds: [],
+          },
+        ],
+      }),
+    );
+
+    const landing = pageById(site, IDS.workSingle);
+    expect(landing?.kind).toBe('moved-alias');
+    expect(landing?.path).toBe('photo-one/index.html');
+    expect(landing?.indexable).toBe(false);
+    expect(landing?.movedTo?.address).toBe('photo-two');
+    expect(landing?.movedTo?.path).toBe('photo-two/index.html');
+    expect(landing?.movedTo?.title).toBe('组照作品');
+    expect(
+      site.manifest.pages.some((page) => page.id === IDS.workSingle && page.kind === 'moved-alias'),
+    ).toBe(true);
+  });
+
+  it('删除作品落点：无组照 → 指回所属合集的呈现页（follow 该合集的页面，pages 顺序第一个）', async () => {
+    const project = makeProject();
+    const zh = project.addresses['zh'];
+    if (zh !== undefined) {
+      zh[IDS.pageCollection] = 'col-page';
+      zh[IDS.pageAbout] = 'col-page-too';
+    }
+    const followColRoot = galleryModule(IDS.collectionRoot);
+    const pages = [
+      makePage(IDS.pageCollection, 'gallery', '合集呈现页', [followColRoot]),
+      makePage(IDS.pageAbout, 'about', '另一个呈现页', [galleryModule(IDS.collectionRoot)]),
+    ];
+    const site = await compose(
+      makeComposeInput({
+        project,
+        // workSingle 已删；assetId 为 null（照片不在任何组照）；合集的 workIds 在删除时
+        // 已摘除该作品——落点只用 manifest 快照的 collectionIds。
+        pages,
+        works: [],
+        collections: [makeCollection(IDS.collectionRoot, null, [])],
+        assets: [],
+        deletedWorks: [
+          {
+            id: IDS.workSingle,
+            title: '单图作品',
+            assetId: null,
+            collectionIds: [IDS.collectionRoot],
+          },
+        ],
+      }),
+    );
+
+    const landing = pageById(site, IDS.workSingle);
+    expect(landing?.kind).toBe('moved-alias');
+    expect(landing?.movedTo?.address).toBe('col-page');
+    expect(landing?.movedTo?.title).toBe('合集呈现页');
+  });
+
+  it('删除作品落点：组照已撤下跳过、合集无呈现页/合集已删除退化 → 无去向 withdrawn 说明页', async () => {
+    const project = makeProject();
+    const zh = project.addresses['zh'];
+    if (zh !== undefined) {
+      zh[IDS.pageCollection] = 'col-page';
+    }
+    // ① 组照撤下 → 组照候选跳过，合集呈现页接住。
+    const withWithdrawnSeries = await compose(
+      makeComposeInput({
+        project,
+        pages: [
+          makePage(IDS.pageCollection, 'gallery', '合集呈现页', [
+            galleryModule(IDS.collectionRoot),
+          ]),
+        ],
+        works: [
+          makeSeriesWork(IDS.workSeries, [IDS.assetA, IDS.assetB], IDS.assetB, '组照作品', true),
+        ],
+        collections: [makeCollection(IDS.collectionRoot, null, [])],
+        assets: [],
+        deletedWorks: [
+          {
+            id: IDS.workSingle,
+            title: '单图作品',
+            assetId: IDS.assetA,
+            collectionIds: [IDS.collectionRoot],
+          },
+        ],
+      }),
+    );
+    const fallback = pageById(withWithdrawnSeries, IDS.workSingle);
+    expect(fallback?.kind).toBe('moved-alias');
+    expect(fallback?.movedTo?.address).toBe('col-page');
+
+    // ② 合集自身已删除（不在 collections 里）且无组照 → 无去向 withdrawn。
+    const degraded = await compose(
+      makeComposeInput({
+        project: makeProject(),
+        pages: [],
+        works: [],
+        collections: [],
+        assets: [],
+        deletedWorks: [
+          {
+            id: IDS.workSingle,
+            title: '单图作品',
+            assetId: null,
+            collectionIds: [IDS.collectionDraft],
+          },
+        ],
+      }),
+    );
+    const withdrawn = pageById(degraded, IDS.workSingle);
+    expect(withdrawn?.kind).toBe('withdrawn');
+    expect(withdrawn?.movedTo).toBeNull();
+    expect(withdrawn?.indexable).toBe(false);
+    expect(withdrawn?.path).toBe('photo-one/index.html');
+  });
+
+  it('删除作品落点：回收区缺省不生成；无本语言地址不生成；地址被现有产物占用让位', async () => {
+    // ① 回收区缺省（deletedWorks 缺省）→ 地址在、实体不在，也不生成落点。
+    const withoutTrash = await compose(
+      makeComposeInput({ pages: [], works: [], collections: [], assets: [] }),
+    );
+    expect(pageById(withoutTrash, IDS.workSingle)).toBeUndefined();
+
+    // ② 被删作品在本语言没有地址 → 无地址可落（D-021）。
+    const noAddress = await compose(
+      makeComposeInput({
+        pages: [],
+        works: [],
+        collections: [],
+        assets: [],
+        deletedWorks: [
+          { id: IDS.workWithdrawn, title: '撤下作品', assetId: null, collectionIds: [] },
+        ],
+      }),
+    );
+    expect(pageById(noAddress, IDS.workWithdrawn)).toBeUndefined();
+
+    // ③ 地址被现有产物占用（组照改用 photo-one）→ 落点让位。
+    const project = makeProject();
+    const zh = project.addresses['zh'];
+    if (zh !== undefined) {
+      zh[IDS.workSeries] = 'photo-one';
+    }
+    const occupied = await compose(
+      makeComposeInput({
+        project,
+        works: [makeSeriesWork(IDS.workSeries, [IDS.assetB], IDS.assetB)],
+        collections: [],
+        assets: [],
+        deletedWorks: [
+          {
+            id: IDS.workSingle,
+            title: '单图作品',
+            assetId: IDS.assetA,
+            collectionIds: [],
+          },
+        ],
+      }),
+    );
+    expect(pageById(occupied, IDS.workSingle)).toBeUndefined();
+    expect(occupied.pages.filter((page) => page.address === 'photo-one')).toHaveLength(1);
   });
 });

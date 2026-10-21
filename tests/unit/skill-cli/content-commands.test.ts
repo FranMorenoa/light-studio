@@ -30,7 +30,7 @@ interface Envelope {
   readonly errorKind?: string;
   readonly diagnostics?: readonly { code: string }[];
   readonly usage?: { readonly arg: string };
-  readonly precondition?: { readonly reason: string };
+  readonly precondition?: { readonly reason: string; readonly path?: string };
 }
 
 /** 跨调用递增的 ULID：同一用例里多个实体不得撞 id。 */
@@ -577,14 +577,107 @@ describe('⑪⑫ content hide / restore', () => {
     expect(envelope.usage?.arg).toBe('--id');
   });
 
-  it('work / collection 的撤下标记字段未授权：显式 not-implemented，不许静默成功', async () => {
-    const dir = await fixture('hide-work');
-    const { code, envelope } = await run(
+  it('happy：作品撤下置 withdrawn=true、文件保留、目录卡转 withdrawn；取回翻回 false', async () => {
+    const dir = await fixture('hide-work-happy');
+
+    const hidden = await run(
       ['content', 'hide', '--root', dir, '--type', 'work', '--id', WORK_ID],
       dir,
     );
-    expect(code).toBe(2);
-    expect(envelope.precondition?.reason).toBe('not-implemented');
+    expect(hidden.code).toBe(0);
+    expect(hidden.envelope.value).toEqual({ id: WORK_ID, type: 'work', status: 'hidden' });
+    const hiddenFront = readFrontMatter(
+      readFileSync(join(dir, 'content', 'works', `${WORK_ID}.md`), 'utf8'),
+    ) as Record<string, unknown>;
+    expect(hiddenFront['withdrawn']).toBe(true);
+    expect(existsSync(join(dir, 'content', 'works', `${WORK_ID}.md`))).toBe(true);
+
+    const listed = await run(['content', 'list', '--root', dir, '--type', 'work'], dir);
+    expect(listed.code).toBe(0);
+    const items = listed.envelope.value?.['items'] as { id: string; status: string }[];
+    expect(items.find((item) => item.id === WORK_ID)?.status).toBe('withdrawn');
+
+    const restored = await run(
+      ['content', 'restore', '--root', dir, '--type', 'work', '--id', WORK_ID],
+      dir,
+    );
+    expect(restored.code).toBe(0);
+    expect(restored.envelope.value).toEqual({ id: WORK_ID, type: 'work', status: 'normal' });
+    const restoredFront = readFrontMatter(
+      readFileSync(join(dir, 'content', 'works', `${WORK_ID}.md`), 'utf8'),
+    ) as Record<string, unknown>;
+    expect(restoredFront['withdrawn']).toBe(false);
+  }, 15_000);
+
+  it('happy：合集撤下翻 collections.json 条目的 withdrawn；取回翻回 false', async () => {
+    const dir = await fixture('hide-collection-happy');
+    const created = await run(['content', 'collection', 'create', '--root', dir], dir);
+    expect(created.code).toBe(0);
+    const collectionId = String(created.envelope.value?.['id']);
+
+    const hidden = await run(
+      ['content', 'hide', '--root', dir, '--type', 'collection', '--id', collectionId],
+      dir,
+    );
+    expect(hidden.code).toBe(0);
+    expect(hidden.envelope.value).toEqual({
+      id: collectionId,
+      type: 'collection',
+      status: 'hidden',
+    });
+    let entries = JSON.parse(readFileSync(join(dir, 'content', 'collections.json'), 'utf8')) as {
+      id: string;
+      withdrawn?: boolean;
+    }[];
+    expect(entries.find((entry) => entry.id === collectionId)?.withdrawn).toBe(true);
+
+    const restored = await run(
+      ['content', 'restore', '--root', dir, '--type', 'collection', '--id', collectionId],
+      dir,
+    );
+    expect(restored.code).toBe(0);
+    expect(restored.envelope.value).toEqual({
+      id: collectionId,
+      type: 'collection',
+      status: 'normal',
+    });
+    entries = JSON.parse(readFileSync(join(dir, 'content', 'collections.json'), 'utf8')) as {
+      id: string;
+      withdrawn?: boolean;
+    }[];
+    expect(entries.find((entry) => entry.id === collectionId)?.withdrawn).toBe(false);
+  }, 15_000);
+
+  it('参数错：work / collection 的 id 不存在 → precondition not-found 退出码 2', async () => {
+    const dir = await fixture('hide-work-ghost');
+    const ghostWork = await run(
+      ['content', 'hide', '--root', dir, '--type', 'work', '--id', ABSENT_ID],
+      dir,
+    );
+    expect(ghostWork.code).toBe(2);
+    expect(ghostWork.envelope.precondition?.reason).toBe('not-found');
+    expect(ghostWork.envelope.precondition?.['path']).toBe(`content/works/${ABSENT_ID}.md`);
+
+    const ghostCollection = await run(
+      ['content', 'restore', '--root', dir, '--type', 'collection', '--id', ABSENT_ID],
+      dir,
+    );
+    expect(ghostCollection.code).toBe(2);
+    expect(ghostCollection.envelope.precondition?.reason).toBe('not-found');
+  });
+
+  it('参数错：缺 --id → usage 退出码 2（work / collection 同口径）', async () => {
+    const dir = await fixture('hide-work-missing-id');
+    const missingWork = await run(['content', 'hide', '--root', dir, '--type', 'work'], dir);
+    expect(missingWork.code).toBe(2);
+    expect(missingWork.envelope.usage?.arg).toBe('--id');
+
+    const missingCollection = await run(
+      ['content', 'restore', '--root', dir, '--type', 'collection'],
+      dir,
+    );
+    expect(missingCollection.code).toBe(2);
+    expect(missingCollection.envelope.usage?.arg).toBe('--id');
   });
 
   it('参数错：--type 越界 / 缺 --id → usage 退出码 2；页面不存在 → not-found', async () => {
