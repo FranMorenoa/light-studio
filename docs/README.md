@@ -92,6 +92,7 @@ status: living
 - [测试策略（G-09）](dev/testing.md) —— 摄影建站工具的测试分层、三样本项目、写死的 e2e 清单、过期与事务的注入式验证、Windows 专项、只读模式与快测时限预算
 - [工具链与版本锁定（G-10）](dev/toolchain.md) —— 这家仓库用哪个运行时、哪个包管理器、每个关键依赖锁在哪个版本、为什么锁在这里，以及什么条件下才允许升
 - [视觉还原规划清单（定稿）](dev/visual-restoration-plan.md)
+- [Wave 1 任务书：B1 Studio 视觉还原](dev/visual-wave1-brief.md)
 - [Wave 10 任务书：发布工程化与人工验收收口](dev/wave10-brief.md)
 - [Wave 4 单树任务书：素材库、组照、合集树、页面编辑](dev/wave4-brief.md)
 - [Wave 4 两棵树的任务书（素材与组照 / 合集与页面）](dev/wave4-prompts.md)

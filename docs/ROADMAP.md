@@ -190,7 +190,9 @@ sources:
 
 **视觉还原规划清单已定稿并汇入 `main`（2026-10-21，`15790b5`）**：清单见 [`visual-restoration-plan.md`](dev/visual-restoration-plan.md)，竞品事实见 [`2026-10-21-竞品调研-在线建站与发布.md`](records/2026-10-21-竞品调研-在线建站与发布.md)。产品决策已全部拍定；下一步是 Wave 1 的 B1 视觉还原（单树，S0 壳层与主题 → S1 基础组件 → S2 图片通道与总览/导入/素材库 → S3 编辑类页面 → S4 页面搭建器/模板 → S5 预览发布 → S6 收口）。开工前先落两个执行前置：视觉回归范围 ADR（修订冻结的 `testing.md` TS-Q03）与只读取图通道（先改 `studio-http.md` 再写路由）。
 
-**B1 两个执行前置已落（Round 45，2026-10-21，`ADR-0047` / D-186）**：P1 视觉回归层——新增 `ADR-0047` 并按其修订冻结的 `testing.md`（TS-Q03、§2 原则 4、新增 §4.7；独立 `pnpm test:visual`、Windows 基线、不进 `pnpm check`）；P2 只读取图通道——`studio-http.md` §3 / §5 先行增两条路由与安全约定，服务端新增 `apps/studio/src/server/media.ts`（`/api/asset/:id/image` 宽度白名单与缺档回退、`/api/import/thumb/:sha` 扫描会话 + 128px WebP + LRU 256）与界面 `apps/studio/src/ui/data/images.ts`（带令牌取 Blob → object URL、引用计数释放），端点测试 `tests/unit/studio/server/media.test.ts` 15 条、界面缓存测试 9 条。S0 的命令、配置、夹具、基线与 CI job 归 B1 工作树实现（见任务书 §3）。
+**B1 两个执行前置已落（Round 45，2026-10-21，`ADR-0047` / D-186）**：P1 视觉回归层——新增 `ADR-0047` 并按其修订冻结的 `testing.md`（TS-Q03、§2 原则 4、新增 §4.7；独立 `pnpm test:visual`、Windows 基线、不进 `pnpm check`）；P2 只读取图通道——`studio-http.md` §3 / §5 先行增两条路由与安全约定，服务端新增 `apps/studio/src/server/media.ts`（`/api/asset/:id/image` 宽度白名单与缺档回退、`/api/import/thumb/:sha` 扫描会话 + 128px WebP + LRU 256）与界面 `apps/studio/src/ui/data/images.ts`（带令牌取 Blob → object URL、引用计数释放），端点测试 `tests/unit/studio/server/media.test.ts` 15 条、界面缓存测试 9 条。S0 的命令、配置、夹具、基线与 CI job 归 B1 工作树实现。
+
+**B1 任务书已落（Round 45，2026-10-21）**：完整任务书见 [`visual-wave1-brief.md`](dev/visual-wave1-brief.md)——S0 视觉工具链 + 壳层（4 张基线 + Windows 非阻塞 CI job）→ S1 P0 组件 → S2 图片消费与总览/导入/素材库（8 张）→ S3 编辑类页面（7 张）→ S4 搭建器/设置（7 张）→ S5 预览发布（5 张）→ S6 收口；硬规则、已知坑与复核点见该文件 §4～§6。工作树 `E:\project\code\Photography\studio-visual-A`，分支 `feat/b1-visual`。
 
 **2026-10-21 第二批拍板执行项（站长已决，本轮开工；条目自包含，不依赖任何对话上下文，照做即可）**：
 
