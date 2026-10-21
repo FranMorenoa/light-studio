@@ -68,9 +68,9 @@ export interface StudioClient {
    */
   createWork(input: CreateWorkRequest): Promise<ApiResult<WorkIdPayload>>;
   /**
-   * 解散作品（`POST /api/content/work/:id/delete`，studio-http.md §3）：只删
-   * `content/works/<id>.md`，素材与页面引用不动；仍被页面引用给 precondition
-   * 并在信封顶层回 `paths`。
+   * 解散作品（`POST /api/content/work/:id/delete`，studio-http.md §3）：移入项目
+   * 文件夹的回收区 `.trash/`（ADR-0041 §2.3，与 CLI 同一条写路径），素材与页面引用
+   * 不动；仍被页面引用给 precondition 并在信封顶层回 `paths`。
    */
   deleteWork(id: string): Promise<ApiResult<WorkIdPayload>>;
   /** 保存一件作品的补丁（`POST /api/save` 的 `kind: 'work'`；补丁可含 `body` 写正文）。 */
@@ -90,8 +90,9 @@ export interface StudioClient {
     readonly parentId?: string | null;
   }): Promise<ApiResult<CollectionIdPayload>>;
   /**
-   * 删除合集（`POST /api/content/collection/:id/delete`，studio-http.md §3）：只删
-   * 该条，作品与页面引用不动；仍有下级合集给 precondition 并在信封顶层回 `children`。
+   * 删除合集（`POST /api/content/collection/:id/delete`，studio-http.md §3）：条目
+   * 移入项目文件夹的回收区 `.trash/`（ADR-0041 §2.3），作品文件不动；仍有下级合集
+   * 给 precondition 回 `children`，被页面 follow 引用给 precondition 回 `paths`。
    */
   deleteCollection(id: string): Promise<ApiResult<CollectionIdPayload>>;
   /**

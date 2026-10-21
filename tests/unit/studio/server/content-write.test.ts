@@ -4,12 +4,13 @@
  *   title 取素材文件名（导入落进 Asset.title 的那份）或「未命名组照」，写
  *   `content/works/<id>.md` 走 `.lock`，不自动提交 Git；引用不存在的 asset 与
  *   cover ∉ members 都给 precondition；
- * - `POST /api/content/work/:id/delete`：只删作品文件；仍被页面引用给 precondition
- *   并回 paths；confirm 门与 not-found；
+ * - `POST /api/content/work/:id/delete`：移入回收区 `.trash/`（ADR-0041 §2.3），
+ *   原位置消失、manifest 记账、返回 trashPath 与 detached 牵连清单；仍被页面引用
+ *   给 precondition 并回 paths；confirm 门与 not-found；人工取回后照常可读；
  * - `GET /api/content/page/:id`：形状同 work 读，找不到给 precondition / not-found。
  */
 
-import { readFile, readdir } from 'node:fs/promises';
+import { copyFile, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -26,6 +27,8 @@ const MISSING_WORK = '01JD8Q2W3X4Y5Z6A7B8C9DZZZZ';
 
 let server: StudioServer;
 let root: string;
+/** 上一个用例删进回收区的作品 id（「人工取回」用例从这里接手）。 */
+let lastTrashedWorkId = '';
 
 interface Envelope {
   readonly ok: boolean;
@@ -33,11 +36,28 @@ interface Envelope {
     readonly id?: string;
     readonly frontmatter?: Record<string, unknown>;
     readonly body?: string;
+    /** 删除成功载荷（ADR-0041 §2.3）：回收区落点与一并解除的引用。 */
+    readonly trashPath?: string;
+    readonly detached?: readonly string[];
   };
   readonly errorKind?: string;
   readonly precondition?: { readonly reason: string; readonly path?: string };
   readonly usage?: { readonly arg?: string };
   readonly paths?: readonly string[];
+}
+
+interface TrashManifestEntryLike {
+  readonly kind: string;
+  readonly id: string;
+  readonly commit: string;
+  readonly originalPath: string;
+  readonly trashPath: string;
+}
+
+async function readTrashManifest(rootDir: string): Promise<TrashManifestEntryLike[]> {
+  return JSON.parse(
+    await readFile(join(rootDir, '.trash', 'manifest.json'), 'utf8'),
+  ) as TrashManifestEntryLike[];
 }
 
 async function worksDirFileNames(): Promise<string[]> {
@@ -163,24 +183,113 @@ describe('POST /api/content/work', () => {
 });
 
 describe('POST /api/content/work/:id/delete', () => {
-  it('删自己建的作品：文件消失，素材与其它作品不动', async () => {
+  it('删自己建的作品：移入回收区、原位置消失、返回 trashPath 与 detached，manifest 记账', async () => {
     const created = await api(server, 'POST', '/api/content/work', {
       body: { kind: 'single', assetId: ASSET_WILDERNESS },
     });
     const id = (created.json() as Envelope).value?.id ?? '';
+    const originalBytes = await readFile(join(root, 'content', 'works', `${id}.md`));
     expect(await worksDirFileNames()).toContain(`${id}.md`);
 
     const response = await api(server, 'POST', `/api/content/work/${id}/delete`, {
       body: { confirm: true },
     });
     expect(response.status).toBe(200);
-    expect(response.json()).toMatchObject({ ok: true, value: { id } });
+    const envelope = response.json() as Envelope;
+    expect(envelope.ok).toBe(true);
+    expect(envelope.value).toEqual({
+      id,
+      trashPath: `.trash/content/works/${id}.md`,
+      detached: [],
+    });
+    // 原位置消失，回收区里字节原样（移入，不是销毁，ADR-0038 §2.2）
     expect(await worksDirFileNames()).not.toContain(`${id}.md`);
+    expect(await readFile(join(root, '.trash', 'content', 'works', `${id}.md`))).toEqual(
+      originalBytes,
+    );
+    // manifest 逐次记账（ADR-0038 §2.1 全字段集 + references）：commit 留空串待提交回填
+    const entry = (await readTrashManifest(root)).find(
+      (item) => item.kind === 'work' && item.id === id,
+    );
+    expect(entry).toEqual({
+      kind: 'work',
+      id,
+      commit: '',
+      originalPath: `content/works/${id}.md`,
+      trashPath: `.trash/content/works/${id}.md`,
+      command: 'content work delete',
+      deletedAt: FIXED_NOW.toISOString(),
+      title: '旷野',
+      detached: [],
+      references: {
+        collectionIds: [],
+        pageIds: [],
+        workIds: [],
+        childCollectionIds: [],
+        childPageIds: [],
+        navigationSlots: [],
+      },
+    });
     // 素材索引与其它作品原样
+    expect(await worksDirFileNames()).toContain(`${WORK_WILDERNESS}.md`);
+    lastTrashedWorkId = id;
+  });
+
+  it('人工从回收区把文件搬回原位后照常可读（删除可恢复，ADR-0038 §2.2）', async () => {
+    expect(lastTrashedWorkId).not.toBe('');
+    await copyFile(
+      join(root, '.trash', 'content', 'works', `${lastTrashedWorkId}.md`),
+      join(root, 'content', 'works', `${lastTrashedWorkId}.md`),
+    );
+    const read = await api(server, 'GET', `/api/content/work/${lastTrashedWorkId}`);
+    const readEnvelope = read.json() as Envelope;
+    expect(readEnvelope.ok).toBe(true);
+    expect(readEnvelope.value?.id).toBe(lastTrashedWorkId);
+    expect(readEnvelope.value?.frontmatter?.['title']).toBe('旷野');
+  });
+
+  it('删所属合集里的作品：合集索引同步摘除（detached 记录），作品文件进回收区', async () => {
+    const createdWork = await api(server, 'POST', '/api/content/work', {
+      body: { kind: 'single', assetId: ASSET_WILDERNESS },
+    });
+    const workId = (createdWork.json() as Envelope).value?.id ?? '';
+    const createdCollection = await api(server, 'POST', '/api/content/collection', {
+      body: { name: '牵连合集' },
+    });
+    const collectionId = (createdCollection.json() as Envelope).value?.id ?? '';
+
+    // 把作品写进合集索引（save 补丁不收 workIds；测试直改文件，loadLayersTolerant 同源可读）
+    const collectionsPath = join(root, 'content', 'collections.json');
+    const collections = JSON.parse(await readFile(collectionsPath, 'utf8')) as Array<{
+      id: string;
+      workIds: string[];
+    }>;
+    const target = collections.find((entry) => entry.id === collectionId);
+    expect(target).toBeDefined();
+    target?.workIds.push(workId);
+    await writeFile(collectionsPath, JSON.stringify(collections));
+
+    const response = await api(server, 'POST', `/api/content/work/${workId}/delete`, {
+      body: { confirm: true },
+    });
+    expect(response.status).toBe(200);
+    const envelope = response.json() as Envelope;
+    expect(envelope.ok).toBe(true);
+    expect(envelope.value?.detached).toEqual([collectionId]);
+    expect(envelope.value?.trashPath).toBe(`.trash/content/works/${workId}.md`);
+
+    // 合集索引里这条引用已同步摘除（牵连清单里报过的就是被解除的）
+    const after = JSON.parse(await readFile(collectionsPath, 'utf8')) as Array<{
+      id: string;
+      workIds: string[];
+    }>;
+    expect(after.find((entry) => entry.id === collectionId)?.workIds).not.toContain(workId);
+    // 作品文件进了回收区
+    expect(await worksDirFileNames()).not.toContain(`${workId}.md`);
     expect(await worksDirFileNames()).toContain(`${WORK_WILDERNESS}.md`);
   });
 
-  it('仍被页面引用（夹具 DW002 在关于页的 fixed source 里）→ 200 { precondition: referenced, paths }，文件不动', async () => {
+  it('仍被页面引用（夹具 DW002 在关于页的 fixed source 里）→ 200 { precondition: referenced, paths }，文件不动也不进回收区', async () => {
     const before = await readFile(join(root, 'content', 'works', `${WORK_WILDERNESS}.md`), 'utf8');
     const response = await api(server, 'POST', `/api/content/work/${WORK_WILDERNESS}/delete`, {
       body: { confirm: true },
@@ -194,6 +303,11 @@ describe('POST /api/content/work/:id/delete', () => {
     expect(await readFile(join(root, 'content', 'works', `${WORK_WILDERNESS}.md`), 'utf8')).toBe(
       before,
     );
+    // 被拦的删除不进回收区
+    const trashed = await readdir(join(root, '.trash', 'content', 'works')).catch(
+      () => [] as string[],
+    );
+    expect(trashed).not.toContain(`${WORK_WILDERNESS}.md`);
   });
 
   it('作品不存在 → 200 { precondition: not-found, path 指向作品文件 }', async () => {

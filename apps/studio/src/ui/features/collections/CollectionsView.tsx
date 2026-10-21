@@ -20,12 +20,21 @@ import { workLabel } from './collections-model.js';
 export type CollectionsOutcome =
   null | Readonly<{ kind: 'saved' }> | Readonly<{ kind: 'failed'; errorKind: ErrorKind }>;
 
-/** 删除（delete 路由）的进行态与结局；仍有下级时失败信封顶层带 `children`。 */
+/**
+ * 删除（delete 路由）的进行态与结局；失败信封顶层带牵连清单：仍有下级时是
+ * `children`，被页面 follow 引用时是 `paths`（删除接回收区写路径后的新拦截，
+ * ADR-0041 §2.3）。
+ */
 export type CollectionsDeleteState =
   | Readonly<{ phase: 'idle' }>
   | Readonly<{ phase: 'armed' }>
   | Readonly<{ phase: 'running' }>
-  | Readonly<{ phase: 'failed'; errorKind: ErrorKind; children?: readonly string[] }>;
+  | Readonly<{
+      phase: 'failed';
+      errorKind: ErrorKind;
+      children?: readonly string[];
+      paths?: readonly string[];
+    }>;
 
 export interface CollectionsViewProps {
   /** 树行（容器用 collections-model 的 treeRows 算好：顺序、深度、上移下移可用性）。 */
@@ -416,7 +425,18 @@ function CollectionDetail(props: {
       ) : null}
       {props.deleteState.phase === 'failed' ? (
         <>
-          <p role="alert">{messages.collections.deleteBlocked}</p>
+          <p role="alert">
+            {props.deleteState.paths === undefined
+              ? messages.collections.deleteBlocked
+              : messages.collections.deleteBlockedReferenced}
+          </p>
+          {props.deleteState.paths === undefined ? null : (
+            <p>
+              {interpolate(messages.collections.deleteReferencedPaths, {
+                paths: props.deleteState.paths.join('、'),
+              })}
+            </p>
+          )}
           {props.deleteState.children === undefined ? null : (
             <p>
               {interpolate(messages.collections.deleteChildren, {

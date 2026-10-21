@@ -166,6 +166,7 @@ export function CollectionsPage(props: CollectionsPageProps): ReactElement {
         phase: 'failed',
         errorKind: result.errorKind,
         ...(result.children === undefined ? {} : { children: result.children }),
+        ...(result.paths === undefined ? {} : { paths: result.paths }),
       });
     });
   }, [client, deleteState.phase, props, selectedId]);

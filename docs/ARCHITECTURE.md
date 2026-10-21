@@ -229,6 +229,7 @@
 | D-177 | **说明书版本清单路径唯一**：出厂摘要唯一真源为 `.agents/_shared/version.json`，仓库（`skills:gen` 产出）与用户项目（`init` 落盘）同一口径；夜间批次 2 按施工令多写的 `.agents/skills/_shared/version.json` 删除，`gen-skills.mjs` / `skills:check` / `init` 全部对齐唯一路径；`link set --nav` 槽位冲突退出码经站长拍板维持 2（ADR-0037 §2.4 口径不变） | **已定 2026-10-21（ADR-0040）** | 同一件事只有一处权威；两份逐字节一致的清单在首次重算时必然分叉，升级比对读哪份会成悬案 | 低 |
 | D-178 | **撤下落点页**：删除页面（实体进项目根 `.trash/`）的保留地址与撤下作品的详情地址，在构建产物中都落 `kind: 'withdrawn'` 的「此页已撤下」说明页——`withdrawn` 产物不再以「实体存在于 `content/`」为前提（`build-output.md` §9 授权修订，ADR-0041 §2.1）；落点数据来自 `.trash/manifest.json`（编排层读出传入 compose），回收区缺失/损坏按 ADR-0038 §2.4 退化：不生成、不报错 | **已定 2026-10-21（ADR-0041）** | C7 静态导出无服务器可配 410，地址保留却不落点就是 404；删除作品/合集的「回原归属」落点仍待产品定夺（ADR-0041 §4） | 低 |
 | D-179 | **作品/合集撤下字段**：`Work` 与 `Collection` 各增 `withdrawn: boolean`（schema `.default(false)`，镜像 `Page.withdrawn`）——站点不出现、文件保留、地址保留；撤下作品详情地址落 D-178 的说明页，取材展开静默过滤（同 D-162 排除口径，不产诊断），撤下合集的 `follow` 不再展开其成员、子合集不受牵连（`data-model.md` §5 / §6.1 授权修订，ADR-0041 §2.2） | **已定 2026-10-21（ADR-0041）** | ADR-0037 ⑪「同款语义」需要持久落点；12 条不变量不触碰，既有项目零迁移；CLI `content hide/restore` 的作品/合集分支接线待后续批 | 低 |
+| D-180 | **Studio 删除接回收区**：界面删除端点（`/api/content/work/:id/delete`、`/api/content/collection/:id/delete`）改调 `project-io` 的回收区写路径（`moveWorkToTrash` / `moveCollectionToTrash`），与 CLI 同一条写路径、不另造第二份删除语义；成功载荷带回 `trashPath` 与 `detached` 牵连清单，被拦复用既有 precondition 形状（`paths` / `children`，不新增诊断 code）；合集新增「被页面 `follow` 引用即拒绝」拦截（ADR-0037 §2.3 ⑥）；锁语义不变（一次删除一把 `.lock`）；界面删除确认文案写明「回收区仅在本机项目文件夹完整时有效」（ADR-0038 §2.5 硬要求，ADR-0041 §2.3） | **已定 2026-10-21（ADR-0041 §2.3，实现批次 C）** | 三条删除入口（CLI、界面、文件管理器）里界面曾是唯一硬删，误删即真丢；`studio-http.md` §3 的成功载荷以「`{ id }` 加机器字段」扩充、页面删除路由仍不存在（写路径 `movePageToTrash` 已就绪，开路由须先改 studio-http.md §5 规则） | 低 |
 
 ## 3. 硬约束
 
@@ -1244,6 +1245,15 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **测试**：`tests/unit/project-io/withdrawn.test.ts`（新，4 用例：作品/合集翻转、正文与条目字段保留、not-found / unreadable 拒绝）；`compose-site.test.ts` 增 5 用例（撤下作品落点+取材过滤+素材裁剪+取回恢复、撤下合集 follow 过滤+子合集不牵连、目录计数两向、删除页面落点+导航过滤、退化三态、moved-alias 同址优先）；`build.test.ts` 增端到端 1 用例（`movePageToTrash` 真实删除 → `psb build` → `dist` 落点页进 manifest 且 `indexable: false`）；既有 4 处严断言随 schema 增字段对齐（studio collection 三处 + `content work create` 骨架）。
 - **门禁（本批自查实跑）**：`pnpm typecheck` 退出 0；`pnpm test` 全量 121 文件 / 1330 通过 + 1 跳过（仓库既有 skip）。`pnpm check` 全量与 `pnpm docs:check` 由总控统一实跑作准。
 - **偏差 / 待拍板**：① 删除作品/合集的旧地址落点（ADR-0038 §2.4「回原归属」）未做——「所属合集页 / 父合集页」多页引用时取哪个是产品判断（手记批次 3 卡在哪 1b），ADR-0041 §4 未决；② CLI `content hide` / `restore` 的作品/合集分支仍是显式未实现（命令层不在本批 add 范围，现 comment 引用的 ADR-0037 §8.2 缺口已由 ADR-0041 §2.2 补上）；③ `inputCounts.works` 现计入撤下作品（其落点页仍在产物里，与撤下页面计入 `inputCounts.pages` 同口径）。
+
+#### Round 40 · 批次 C（同日续，Studio 界面删除接回收区与拍板追记，ADR-0041 §2.3 / D-180）
+
+- **任务**：拍板执行轮第 3 项的界面半边（批次 B 只记录决定）——Studio 删除端点改调 `project-io` 回收区写路径、删除确认文案按 ADR-0038 §2.5 写明回收区仅在本机有效；端点级测试覆盖「删除进回收区、原位置消失、牵连清单返回、取回后恢复」；把手记草稿并入夜间手记追记节；§2 落 D-180、本小节。
+- **结论（D-180）**：见 §2。`deleteWork` / `deleteCollection`（`apps/studio/src/server/content.ts`）在原 `withWriteLock` 锁内改调 `moveWorkToTrash` / `moveCollectionToTrash`——锁语义不变，写路径自身不查锁；成功载荷扩为 `{ id, trashPath, detached }`；失败映射：`referenced-by-page` → `precondition` / `referenced` + `paths`（引用页面文件，与既有 UI 契约同形）、`has-children` → `children`、`not-found` 照旧、`unreadable` 与 manifest 损坏抛出 → `env` / `io-error`；零新增诊断 code。
+- **交付**：`apps/studio` 服务端 `content.ts` 重写两个 delete；`routes.ts` 未动（路由表无新行）；界面两处两段式确认文案（`messages.ts` 中英：组照解散与合集删除的 confirm 句）按硬要求改写；合集删除的失败分支新增「被页面 follow 引用」处理（`CollectionsView` / `CollectionsPage`：`paths` → `deleteBlockedReferenced` + 引用文件回显——这是接写路径带来的收紧，此前硬删不查 follow）；`client.ts` 两条 delete 注释随新语义更新；夜间手记追记节并删除草稿 `_decision-notes-scratch.md`。
+- **测试**：`content-write.test.ts` 删除面重写（移入回收区、回收区文件字节原样、manifest 全字段记账、返回 `trashPath`/`detached`、从所属合集删除时索引同步摘除、人工取回后照常可读、被拦不进回收区）；`collection-write.test.ts`（follow 引用的合集被拒、无引用合集删除的快照/manifest/作品原样、canonicalJson 断言改「键升序 + 五契约字段在场」——回收区写路径按原条目重写不改未知字段，夹具旧条目本无 `withdrawn`，逐键清单断言随实现口径更新）；`collections-page.test.tsx` 增 referenced 失败分支断言。全套 `pnpm test` 121 文件 / 1333 通过 + 1 跳过（仓库既有）。
+- **门禁（本批自查实跑）**：`pnpm typecheck` 退出 0；受影响 5 个测试文件 68 用例全绿；改动 8 文件 eslint 0 error、prettier 全过。`pnpm check` 全量与 `pnpm docs:check` 由总控统一实跑作准。
+- **偏差 / 待拍板**：① Studio 没有页面删除端点（`studio-http.md` §3 路由表本就无此行，界面也无入口）——本批任务书「作品/合集/页面删除进 `.trash/`」中页面一项无从落地：开新路由须先改 `studio-http.md`（§5：新增路由必须先改本文），该文件不在本批 add 清单；`movePageToTrash` 写路径已就绪，待下一批授权后接线。② 成功载荷 `{ id }` → `{ id, trashPath, detached }` 是对 `studio-http.md` §3 两行载荷的加字段扩充（向后兼容），该文件同不在本批 add 清单，需文书批把两行载荷与 D-180 口径收编。
 
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。
