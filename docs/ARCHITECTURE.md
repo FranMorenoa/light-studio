@@ -1297,6 +1297,14 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **结论（D-185）**：见 §2。原结论（`docs/dev/testing.md` frontmatter 第 4 行 `status: frozen` 为冻结文档；其 §12 引导句 :320 的「自称草案」勘误由站长施工令批次 1 明文列出并已随 `d0cefec` 落盘，因当时误认活文档而未开 ADR，ADR-0045 §2.1 对照 3 与 §4 登记未决）；新结论（本批补授，`testing.md:320` 自此有 ADR 背书，ADR-0045 §4 未决就此关闭，`testing.md` 正文一字不动）；为什么（同 ADR-0042 / 0045：授权在站长层一直存在，缺的只是 ADR 形式这一环）；影响下游（无代码影响；至此冻结文档改动逐文件有 ADR 背书——`skill-commands.md` ← ADR-0037、`data-model.md` 与 `build-output.md` ← ADR-0041、`project-layout.md` ← ADR-0042、`checks.md` ← ADR-0045、`testing.md` ← ADR-0046）。
 - **交付**：`docs/adr/0046-testing-status-sentence-erratum-backfill.md`（新增）；`docs/ARCHITECTURE.md` §2 落 D-185 与本小节；`docs/ROADMAP.md` §2（决策行 D-001～D-185 / ADR-0001～ADR-0046、最近落地行）与 §4（「2026-10-21 第五批拍板执行项」自包含条目）；`docs/README.md` ADR 索引收编 0046；`docs/records/2026-10-21-skill-cli-夜间工作手记.md` 追记节补「ADR-0046 补授（授权链终验）」小段。本批零代码改动，冻结文档（含 `testing.md`）一字未动，ADR-0045 正文未改（其 §4「未决」表述原样保留，由 ADR-0046 承接）。
 
+### Round 44（2026-10-21，feat/skill-cli-night 汇流回 `main`）
+
+- **任务**：站长拍板合流——把夜间六批施工与四轮拍板执行所在的分支 `feat/skill-cli-night`（顶端 `b9d7192`，20 个提交，起点即当时 `main` 顶点 `e371538`）按 `docs/dev/parallel-worktrees.md` §5 汇流检查单并回 `main`；第二～五批拍板的「暂不合流」就此解除。
+- **执行**：预检（工作区干净、`main` 顶点 `e371538` 为分支直接祖先、无远端）；合并前在分支树实跑 `pnpm check` 全绿（121 文件 1353 通过 + 1 既有跳过）；`git merge --no-ff feat/skill-cli-night`（提交信息「merge: feat/skill-cli-night — skill-cli 命令面、删除可恢复、说明书出厂与四轮拍板执行」）零冲突完成，合并提交 `b1a6134`（89 文件，+10807/−189）；合并后依次实跑 `pnpm install --frozen-lockfile`（退出 0）→ `pnpm check`（121 文件 1353 通过 + 1 既有跳过，退出 0）→ `pnpm docs:check`（9 条规则全过，退出 0），三条全绿，汇流完成。
+- **逐树手记**：`docs/records/2026-10-21-skill-cli-夜间工作手记.md` 已通读；各批「待拍板」已经四轮拍板全部落档（ADR-0037～0046、D-172～D-185），无需新增裁定；仍开放的零星项（publish 用例 5s 级偶发超时的三个候选方案、ADR-0026 §3 `home-protected` 词表回填挂账、页面删除确认文案的 catalog 提示等）均已登记在 `ROADMAP.md` §2 待拍板行，不因汇流变化。
+- **分支处置**：确认并入后删除分支 `feat/skill-cli-night`（`git branch -d`；删前 `git branch --no-merged HEAD` 因他树在途分支 `docs/visual-planning` 非空，该分支不属本轮汇流范围、未动；本分支无独立工作树目录，检出于主仓目录，无可删树）。
+- **交付**：合并提交 `b1a6134`；本小节、`ROADMAP.md` §2（Round 44 句、待拍板行合流拍板、最近落地行）与 §4（四条「暂不合流」销项注记）；`docs/records/2026-10-21-skill-cli-汇流.md` 新增；`docs/README.md` 索引收编该记录。不新增 D 编号、不改冻结文档、不 push（仓库无远端）。
+
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。
 
