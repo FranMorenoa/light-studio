@@ -274,9 +274,9 @@ describe('POST /api/content/collection/:id/delete', () => {
       const keys = Object.keys(collection);
       // 键升序（canonicalJson）
       expect(keys).toEqual([...keys].sort());
-      // 五个契约字段都在；withdrawn 只在经 schema 建过的条目上出现（回收区写路径按
-      // 原条目重写、不改未知字段，夹具旧条目没有该字段属 ADR-0041 §2.2 的零迁移口径）
-      expect(keys).toEqual(expect.arrayContaining(['id', 'name', 'order', 'parentId', 'workIds']));
+      // 恰为六字段全集：ADR-0041 §2.2（D-179）给 Collection 契约加了 withdrawn，
+      // 写回索引一律 schema 形状（2026-10-21 拍板收紧，撤第三轮的 arrayContaining 放宽）。
+      expect(keys).toEqual(['id', 'name', 'order', 'parentId', 'withdrawn', 'workIds']);
     }
   });
 });

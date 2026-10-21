@@ -205,7 +205,7 @@ sources:
 
 1. **暂不合流（延续）**：分支 `feat/skill-cli-night` 继续留在本地，不合并回 `main`；本轮各批继续在该分支施工，汇流时机另行拍板。
 2. **ADR-0045 补授 checks.md 状态句勘误（已完成，2026-10-21 第四轮批次A）**：`docs/specs/checks.md` 第 17 行「自称草案」状态句勘误由昨夜施工令批次 1 明文要求、已随提交 `d0cefec` 落盘，原缺专属 ADR（红线复核记可疑）；`docs/adr/0045-checks-status-sentence-erratum-backfill.md`（D-184）补录授权——原结论 / 新结论 / 为什么变 / 影响下游与三处同句勘误的授权状态对照见该 ADR；`checks.md` 正文自本轮起一字不动。同型缺口 `testing.md:320`（该文件 frontmatter 为 `status: frozen`、勘误无专属 ADR）不在本条拍板点名范围，登记于 ADR-0045 §4 未决，待站长拍板。
-3. **合集读回键集断言收紧（归第四轮批次B）**：`tests/unit/studio/server/collection-write.test.ts` 第 274-278 行被放宽的合集读回键集断言，收紧为「恰为新 6 字段全集」的精确断言（含 `withdrawn`；字段授权见 `ADR-0041` §2.2 / D-179），消除上一处放宽。
+3. **合集读回键集断言收紧（已完成，2026-10-21 第四轮批次B，提交「见本提交」）**：`tests/unit/studio/server/collection-write.test.ts` 第 274-278 行被放宽的合集读回键集断言，已收紧为「恰为新 6 字段全集」的精确断言 `['id', 'name', 'order', 'parentId', 'withdrawn', 'workIds']`（键升序、含 `withdrawn`；字段授权见 `ADR-0041` §2.2 / D-179），原 `arrayContaining` 放宽断言及其理由注释撤除，消除上一处放宽。**落地形态**：实现零改动即绿——该流程的索引读写本就经 `CollectionSchema` 往返归一（`packages/skill-cli/src/project.ts:266` 读入补默认值、studio 建合集整表写回 `apps/studio/src/server/content.ts:604-635`），读回键集与契约（`data-model.md` §6.1）一致；验证实跑定向 vitest（collection-write 10 用例 + trash / content-commands 回归 39 用例）与 `pnpm typecheck` 全绿，全量门禁由总控统一实跑。
 
 ## 5. 什么算「可以开始写代码」
 
