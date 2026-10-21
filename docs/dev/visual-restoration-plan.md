@@ -36,10 +36,20 @@
 - **组件缺口**：`packages/ui-kit` 实际导出 15 个组件（任务书“17”为文件数口径，§4 细算），正在使用 11 个；缺页头、卡片、指标、步骤、吸底保存、抽屉、灯箱/Toast、动效基元。
 - **视觉回归基线为零**：B1 需为 8 条路由建立 1366×900 截图基线，至少覆盖总览、编辑、搭建器、发布四类身份。
 
-## 2. 视觉方向（待拍板）
+## 2. 视觉方向
 
-- 方案 A：沿用原型 v06 黑金。
-- 方案 B：备选方向（待讨论）。
+### 2.1 结论
+
+- **B1 采用方案 A：原型 v06 黑金。** 色板、衬线标题 + 无衬线工具文字、低装饰密度、照片保留原色（C-11）不变。
+- 方案 B 不在 B1 并行探索；保留为后续换肤方向。B1 的截图基线只覆盖 A，避免一套界面两套基线。
+
+### 2.2 为后续换肤预留
+
+- **皮肤与骨架分离**：工作台的颜色、字体角色、控件高度、动效收进一层可替换的工作台主题变量（`--psb-*`）；页面组件只引用“背景 / 表面 / 主文字 / 次文字 / 强调 / 线 / 成功 / 警告 / 危险”等角色，不写死色值。
+- **两层边界**：`@psb/ui-tokens` 继续作为公开站模板契约，B1 不改；工作台主题层放在 `packages/ui-kit`。公开站与工作台的换肤互不牵连。
+- **浅色模式可行性**：`ThemeProvider` 预留 `data-theme` 入口，默认 `dark`；B1 不交付浅色主题、不暴露切换开关，只保留主题块位置。后续浅色模式只补一套角色变量，不改页面结构。
+- **整体大改可行性**：页面由组件 + 布局角色组成；换肤最多替换主题变量与少量版式参数，不重写页面。若未来改到信息架构，再按新波次评估。
+- **验收**：暗色 A 的 1366×900 / 1600×900 / 1120×900 / 900×600 基线；另做一次开发态角色变量覆写检查（临时改背景/文字/强调三个角色），确认没有组件写死颜色。浅色值不提交、不对外可见。
 
 ## 3. 布局规范
 
@@ -155,10 +165,132 @@
 - 1366×900 每路由至少一张截图；编辑类页面额外覆盖“抽屉展开/收起”两种状态。
 - 900×600 只验证不溢出、不遮挡、可滚动；B1 不做移动端布局。
 
-## 4. 组件系统规划（待填）
+## 4. 组件系统规划
 
-- 现有：`packages/ui-kit` 17 个文件、15 个导出组件、`ui-tokens` token 层；样式仅 `styles.ts` 65 行 + `ui-kit.css` 392 行，全站 323 处 `style=`（79 个 `style={{` 对象）。
-- 待填：新增 / 重构 / 废弃清单、token 扩展、内联 style 消除路径。
+### 4.1 现状盘点
+
+`packages/ui-kit` 现有 17 个文件、15 个导出组件；apps 直接使用 11 个。`DeviceFrame` 只被 `PreviewFrame` 内部使用；`SplitPane`、`AddressInput`、`ImportQueueRow` 没有调用。
+
+| 组件 | 现状 | 处置 |
+| --- | --- | --- |
+| AppShell | 三栏，列宽靠内联 style，无品牌/分组/抽屉 | 改造 |
+| SplitPane | 无调用 | 暂不动 |
+| Toolbar | 已用，行为基元正常 | 保留 |
+| ThemeProvider | 已用，只包一层主题类 | 扩展 `data-theme` 入口 |
+| StatusBadge | 已用，语义状态 | 保留，复用 Badge 视觉 |
+| ReadOnlyBanner | 已用 | 改造为 InlineAlert 的只读变体 |
+| EmptyState | 已用，无图标/紧凑态 | 改造 |
+| DiagnosisList | 已用 | 保留 |
+| DeviceFrame | 内部使用，只有 desktop/tablet | 改造 |
+| PreviewFrame | 已用 | 改造（mobile + 设备切换） |
+| AddressInput | 无调用 | 暂不动 |
+| ImportQueueRow | 无调用 | 改造并接线 |
+| FieldGroup | 已用，无 hint/required | 改造 |
+| WorkbenchTable | 已用，只收字符串 | 改造 |
+| ConfirmDialog | 已用，无 danger/pending | 改造 |
+
+能力缺口：
+
+- 没有页面级组件：页头、卡片、指标、步骤、吸底保存、抽屉、分段控制、Toast、资产卡、灯箱、通用徽标、内联提示、骨架。
+- 表格只能渲染字符串，页面只好退回原生 table 或边框列表。
+- 空态没有图标与紧凑变体，错误/加载态各页各写。
+- 设备框没有 mobile，预览页无法做设备切换。
+
+### 4.2 新增清单
+
+| 组件 | 用途 | 使用页面 | 优先级 |
+| --- | --- | --- | --- |
+| PageHeader | 标题、描述、右侧动作 | 全部 | P0 |
+| SurfaceCard | 统一表面卡片（标题/内容/底部） | 总览、编辑、设置、发布 | P0 |
+| SaveDock | 吸底保存/状态/动作 | 作品、组照、页面编辑 | P0 |
+| Drawer | 诊断抽屉（推挤/覆盖两种形态） | 全局 | P0 |
+| Badge | 类型/状态通用徽标（neutral/gold/success/warning/danger） | 列表、表格、详情 | P0 |
+| InlineAlert | 页内提示（info/success/warning/danger + 动作） | 全部 | P0 |
+| Skeleton | 内容区加载骨架（行/卡/网格） | 全部 | P0 |
+| MetricCard | 指标数字 + 标签 + 提示 | 总览 | P1 |
+| Steps | 3 步进度 | 导入 | P1 |
+| AssetCard | 图片卡（选中、角标、元信息） | 素材库、作品编辑、组照 | P1 |
+| SegmentedControl | 设备/视图切换 | 预览、搭建器 | P1 |
+| Toast | 瞬时成功/失败反馈 | 全局 | P1 |
+| Lightbox | 大图查看/切换 | 素材库、作品编辑 | P1 |
+
+> P0 为所有页面共用，先落；P1 为页面身份件，随对应切片落。全部进 B1，不把 P1 推到下一波。
+
+### 4.3 改造清单
+
+- **AppShell**：品牌区、3 组导航、底部状态条、可选诊断列；列宽改 CSS 变量与 `data-*`，去掉内联 grid。
+- **WorkbenchTable**：单元格支持 ReactNode（缩略图、徽章、按钮组）；增加行操作、选择、空态；不新建 DataTable。
+- **EmptyState**：增加图标、紧凑变体、动作槽；文案仍由页面传入。
+- **FieldGroup**：增加 hint、required/optional 标记；错误联动继续走 Base UI Field。
+- **ConfirmDialog**：增加 danger 变体、pending/disabled、可自定义确认文案；行为仍由 Base UI Dialog。
+- **PreviewFrame / DeviceFrame**：`DeviceKind` 增加 `mobile`；预览页与搭建器共用设备切换。
+- **ImportQueueRow**：缩略图、状态、进度、失败原因；接入导入页队列。
+- **ReadOnlyBanner**：改为 InlineAlert 的只读变体，保持现有语义与文案。
+- **ThemeProvider**：支持 `data-theme`，默认 `dark`；不新增切换 UI。
+- **StatusBadge**：保留语义状态；内部复用 Badge 的视觉变体。
+
+### 4.4 不新增 / 暂不动
+
+- **不新增 Button / Input 组件**：沿用 `.psb-button` / `.psb-input` 类与变体（primary / secondary / ghost / danger / sm），避免第二行为层；按钮行为仍用原生元素或 Base UI。
+- **不引图标库**：在 ui-kit 内做 8–10 个 16px 线性 SVG（总览、导入、作品、组照、素材库、页面、设置、预览、检查、关闭、加号、上移/下移）。
+- **不引通用组件库 / Tailwind**：遵守 D-007。
+- **SplitPane、AddressInput**：B1 无调用，暂不删除，避免包契约变更；后续单独评估。
+- **Toolbar、DiagnosisList、ReadOnlyBanner 的公开签名**：尽量只加可选 props，不破坏现有调用。
+
+### 4.5 Token 扩展（两层）
+
+**第一层：公开站令牌（B1 不改）**
+
+- `@psb/ui-tokens` 继续只放公开模板契约的色板、字体族、字号、间距、圆角、`--public-max`、focus。
+- 工作台专用宽度（侧栏/抽屉）、角色字号、动效、z-index 不塞进这一层，避免改冻结的 `template-contract.md`。
+
+**第二层：工作台主题（新增 `packages/ui-kit/src/workbench-theme.css`）**
+
+- 样式导入顺序：`tokens.css` → `workbench-theme.css` → `ui-kit.css`。
+- 颜色角色：`--psb-bg`、`--psb-surface`、`--psb-surface-raised`、`--psb-media`、`--psb-text`、`--psb-text-muted`、`--psb-text-subtle`、`--psb-accent`、`--psb-accent-dim`、`--psb-line`、`--psb-line-soft`、`--psb-success`、`--psb-warning`、`--psb-danger`、`--psb-info`。暗色值直接映射 `@psb/ui-tokens`。
+- 字体角色：页标题 18、区块标题 14、正文 13/14、辅注 12、指标 26、eyebrow 11 + 0.14em；行高 1.4 / 1.6 / 1.9；字重 400 / 500。
+- 布局角色：侧栏 192、抽屉 320、主区 max 1600、页内边距 16/28/40、保存条 56、控件 36、缩略图 40/65/94×115。
+- 动效：120ms（hover/按压）、180ms（抽屉/Toast）；`prefers-reduced-motion` 时全部关闭。
+- 层级：导航 10、抽屉 20、保存条 30、遮罩 40、对话框 100、Toast 110。
+- 阴影：卡片无阴影；只有对话框/Toast 用轻阴影。
+- 主题选择：`.psb-theme[data-theme='dark']` 为默认；预留 `[data-theme='light']` 块位置但不提交浅色值。
+- 现有 `ui-kit.css` 直接引用的 `--surface/--ink/--gold` 等改为引用 `--psb-*` 角色；公开站样式不动。
+
+**换肤路径**
+
+- 浅色模式：新增一组 `[data-theme='light']` 角色值，组件零改动。
+- 整体大改：替换 `workbench-theme.css` 的字体/间距/颜色角色，必要时调整布局 token；页面结构不动。若信息架构变化，另开波次。
+
+### 4.6 内联 style 消除路径
+
+**现状**：323 处 `style=`（79 个对象）分布 16 个文件；前六：PageEditorView 76、CollectionsView 42、LibraryPage 36、SeriesEditorView 35、ImportPage 23、TemplateSwapCard 21。
+
+**规则**
+
+1. 静态布局/外观 → 类或组件：`psb-page`、`psb-page-header`、`psb-surface`、`psb-grid-2`、`psb-grid-editor`、`psb-stack`、`psb-row`、`psb-save-dock`。
+2. 组件差异 → props/变体：按钮、徽标、空态、提示、表格列。
+3. 运行时值才留内联：优先在容器上设 CSS 自定义属性（`--progress`、`--columns`），不在每个元素上写 `style`。
+
+**迁移顺序**
+
+1. 壳层与导航、诊断抽屉、`styles.ts` 的 `pageStyle/headingStyle` 下线。
+2. 总览、导入、素材库。
+3. 作品列表/编辑、组照。
+4. 页面列表/三栏搭建器、设置、预览/发布。
+
+**验收**
+
+- 触及文件里静态 `style={{ ... }}` 清零；全站 `style=` 从 323 降到 ≤64（降 80%）。
+- 新代码不允许静态内联；唯一例外是运行时值，且集中到容器 CSS 变量。
+- `styles.ts` 在最后一个页面迁移完成后删除，全仓无引用。
+- 视觉回归基线通过；无新增裸色值/裸字号/裸间距（主题层除外）。
+
+### 4.7 组件验收
+
+- 新增组件各有 SSR 单测：渲染槽位、`data-psb` 钩子、ARIA（标签/对话框/抽屉关闭）。
+- 表格、抽屉、Toast、灯箱补交互测试：键盘焦点、Esc、焦点归还。
+- 页面截图覆盖按 §3.6；组件状态覆盖 loading / empty / error / disabled / saving。
+- `pnpm check` 全绿；不新增依赖（若 Base UI 当前版本无 Toast，允许用其 Dialog/Portal 组合，不引第三方 Toast 库）。
 
 ## 5. 交互设计清单（待填）
 
@@ -176,11 +308,11 @@
 
 ## 8. 待拍板项汇总
 
-- **视觉方向**（§2）：方案 A 沿用 v06 黑金 / 方案 B 备选，待议题二讨论后拍板。
-- **组件系统**（§4）：新增 / 重构 / 废弃清单与 token 扩展，待议题二。
+- **视觉方向**（§2）：已定方案 A（v06 黑金）；方案 B 留作后续换肤，B1 不并行。
+- **组件系统**（§4）：已定两层主题、13 个新增、10 项改造、无删除；技术口径按长期最优执行。
 - **交互设计**（§5）：主链路细节、焦点恢复与状态反馈，待议题三。
 - **竞品结论**（§6）：借鉴 / 不借鉴 / 差异化，待议题四。
-- 议题一已对齐项见 §9，不再重复列入本表。
+- 议题一、二已对齐项见 §9，不再重复列入本表。
 
 ## 9. 讨论记录
 
@@ -193,3 +325,9 @@
   - 编辑类页面统一「左内容 + 右表单 + 吸底保存」；页面搭建器三栏；B1 预览接现有构建产物，实时联动不进 B1。
   - 主区断点用容器查询：≥820px 两栏、≥1080px 搭建器三栏。
   - 待议题二：视觉方向（黑金 A / 备选 B）、组件与 token。
+- 2026-10-21：议题二（组件系统）对齐。
+  - 视觉方向：B1 采用方案 A（v06 黑金）；架构上把“皮肤”与“骨架”分开，预留浅色模式与整体换肤，B1 不交付浅色主题。
+  - token 边界：公开站令牌层不动；新增工作台主题层 `--psb-*`，组件只引用角色。
+  - 组件范围：新增 13 个页面级/反馈级组件，改造 10 项；不新增 Button/Input 包装组件，不引图标库/通用组件库；SplitPane、AddressInput 暂不动。
+  - 内联样式：静态清零；全站 `style=` 323 → ≤64；`styles.ts` 在 B1 结束删除。
+  - 站长授权技术口径按长期最优选择；后续讨论只谈用户/产品视角。
