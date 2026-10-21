@@ -1,0 +1,125 @@
+/**
+ * 视觉回归的公共工具：令牌注入、等待可截图、壳层尺寸读数。
+ *
+ * 等待只用可观察状态（内容出现、字体就绪、图片 decode、抽屉属性），不用
+ * `waitForTimeout` 当同步原语；截图参数在 `playwright.visual.config.ts` 统一。
+ */
+import { expect, type Page } from '@playwright/test';
+
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const PROJECT_DIR = join(process.cwd(), 'tests', '.tmp', 'visual-studio');
+
+export function readToken(): string {
+  const raw = readFileSync(join(PROJECT_DIR, '.studio', 'session.json'), 'utf8');
+  const parsed: unknown = JSON.parse(raw);
+  if (
+    typeof parsed !== 'object' ||
+    parsed === null ||
+    typeof (parsed as { token?: unknown }).token !== 'string'
+  ) {
+    throw new Error(`session.json 形状不对：${raw}`);
+  }
+  return (parsed as { token: string }).token;
+}
+
+/** 打开工作台默认入口（项目总览），等状态与时间线都读出来。 */
+export async function openStudio(page: Page): Promise<void> {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+  await page.goto('/#/project');
+  await expect(page.getByRole('heading', { name: '内容计数' })).toBeVisible();
+  await expect(page.getByText('正在读取提交…')).toHaveCount(0);
+}
+
+/** 截图前等字体与所有 `<img>` 解码完成；失败图不阻塞截图。 */
+export async function waitForStablePixels(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all(
+      Array.from(document.images, (image) => image.decode().catch(() => undefined)),
+    );
+  });
+}
+
+/**
+ * 固定视口截图。iframe 内容随公开站版式变化（B2），统一遮罩；本片没有 iframe，
+ * 空 locator 也安全。
+ */
+export async function expectScreenshot(page: Page, name: string): Promise<void> {
+  await waitForStablePixels(page);
+  await expect(page).toHaveScreenshot(name, {
+    mask: [page.locator('iframe')],
+  });
+}
+
+export interface ShellMetrics {
+  readonly htmlOverflow: string;
+  readonly bodyOverflow: string;
+  readonly mainOverflow: string;
+  readonly sidebarOverflow: string;
+  readonly drawerOverflow: string;
+  readonly sidebarWidth: number;
+  readonly drawerWidth: number;
+  readonly drawerPosition: string;
+  readonly mainWidth: number;
+}
+
+export async function readShellMetrics(page: Page): Promise<ShellMetrics> {
+  return page.evaluate(() => {
+    const element = (selector: string): HTMLElement => {
+      const found = document.querySelector(selector);
+      if (!(found instanceof HTMLElement)) {
+        throw new Error(`找不到壳层元素：${selector}`);
+      }
+      return found;
+    };
+    const rectWidth = (selector: string): number =>
+      Math.round(element(selector).getBoundingClientRect().width);
+    return {
+      htmlOverflow: getComputedStyle(document.documentElement).overflow,
+      bodyOverflow: getComputedStyle(document.body).overflow,
+      mainOverflow: getComputedStyle(element('.psb-main')).overflowY,
+      sidebarOverflow: getComputedStyle(element('.psb-sidebar-nav')).overflowY,
+      drawerOverflow: getComputedStyle(element('.psb-drawer-body')).overflowY,
+      sidebarWidth: rectWidth('.psb-sidebar'),
+      drawerWidth: rectWidth('.psb-drawer'),
+      drawerPosition: getComputedStyle(element('.psb-drawer')).position,
+      mainWidth: rectWidth('.psb-workspace'),
+    };
+  });
+}
+
+/** 状态条是抽屉的唯一开关；用鼠标点它开合（鼠标点击不产生焦点环）。 */
+export async function openDrawerWithTrigger(page: Page): Promise<void> {
+  await page.locator('[data-psb="drawer-trigger"]').click();
+  await expect(page.locator('[data-psb="drawer"]')).toHaveAttribute('data-open', 'true');
+}
+
+export async function closeDrawerWithTrigger(page: Page): Promise<void> {
+  await page.locator('[data-psb="drawer-trigger"]').click();
+  await expect(page.locator('[data-psb="drawer"]')).toHaveAttribute('data-open', 'false');
+}
+
+/** 等抽屉的 visibility 过渡走完，避免截图抓到半透明 / 半位移的中间帧。 */
+export async function expectDrawerHidden(page: Page): Promise<void> {
+  await expect
+    .poll(() =>
+      page
+        .locator('[data-psb="drawer"]')
+        .evaluate((element) => getComputedStyle(element).visibility),
+    )
+    .toBe('hidden');
+}
+
+export async function expectDrawerVisible(page: Page): Promise<void> {
+  await expect
+    .poll(() =>
+      page
+        .locator('[data-psb="drawer"]')
+        .evaluate((element) => getComputedStyle(element).visibility),
+    )
+    .toBe('visible');
+}

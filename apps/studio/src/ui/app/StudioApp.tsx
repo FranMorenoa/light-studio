@@ -1,25 +1,33 @@
 /**
- * 工作台容器：三栏壳（AppShell）+ hash 路由 + 数据装配。
+ * 工作台容器：侧栏 + 主区 + 诊断抽屉（AppShell）+ hash 路由 + 数据装配。
  *
  * - 数据只经 StudioClient（本机 HTTP 或 mock）；界面层不碰 fs / git（§11.1）。
- * - 右栏诊断：界面拿 `{ code, params }`，按 code 查表渲染（§6.2 / §11.5），
+ * - 诊断：界面拿 `{ code, params }`，按 code 查表渲染（§6.2 / §11.5），
  *   `Diagnostic` → `DiagnosisView` 的映射在 data/mapping.ts（P-Q07）。
  * - hash 变化由浏览器原生 `hashchange` 驱动，导航项是普通 `<a href="#/…">`。
  * - `.lock` 非空时主区顶部挂 ReadOnlyBanner（M09-R03：不自动解锁，只提示）。
+ * - 抽屉开合按路由记默认值：project / preview 展开，其余收起；<1366 是带遮罩
+ *   的覆盖式，默认全收起（自动展开会挡住刚进入的页面）。手动开合在本次会话
+ *   内按路由保留。侧栏底部状态条是唯一入口。
  * - Node/SSR 环境（单测）没有 window，`readCurrentRoute` 回默认入口；副作用
  *   都在 effect 里，renderToStaticMarkup 只会渲染加载态与壳结构。
  */
 import { useCallback, useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
-import { AppShell, ReadOnlyBanner, ThemeProvider } from '@psb/ui-kit';
+import { AppShell, NavIcon, ReadOnlyBanner, ThemeProvider } from '@psb/ui-kit';
 import type { DiagnosisView } from '@psb/ui-kit';
 
 import { interpolate, messages } from './messages.js';
 import { errorKindLabels } from './messages.js';
-import { pageStyle } from './styles.js';
-import { ROUTE_ORDER, readCurrentRoute, routeToHash, workEditorHash } from './router.js';
+import { readCurrentRoute, routeToHash, workEditorHash } from './router.js';
 import type { AppRoute, RouteId } from './router.js';
-import { DiagnosticsPanel } from './DiagnosticsPanel.js';
+import {
+  DEFAULT_DRAWER_CLOSED,
+  DEFAULT_DRAWER_OPEN,
+  DIAGNOSTICS_DRAWER_ID,
+  NAV_GROUPS,
+} from './navigation.js';
+import { DiagnosticsPanel, DiagnosticsTrigger } from './DiagnosticsPanel.js';
 import { ProjectOverviewPage } from '../routes/ProjectOverviewPage.js';
 import type { TimelineBlock } from '../routes/ProjectOverviewPage.js';
 import { WorksPage } from '../routes/WorksPage.js';
@@ -47,6 +55,15 @@ type SnapshotState =
 
 const DEFAULT_PREVIEW_LOCALE = 'zh-CN';
 
+/** 推挤与覆盖的分界（visual-restoration-plan.md §3.4）。SSR 无 window 时按推挤式渲染。 */
+function initialDrawerState(): Readonly<Record<RouteId, boolean>> {
+  const push =
+    typeof window === 'undefined' || typeof window.matchMedia !== 'function'
+      ? true
+      : window.matchMedia('(min-width: 1366px)').matches;
+  return push ? DEFAULT_DRAWER_OPEN : DEFAULT_DRAWER_CLOSED;
+}
+
 export interface StudioAppProps {
   readonly client: StudioClient;
 }
@@ -62,6 +79,9 @@ export function StudioApp(props: StudioAppProps): ReactElement {
   const [checking, setChecking] = useState(false);
   const [preview, setPreview] = useState<PreviewProbe>({ state: 'unknown' });
   const [build, setBuild] = useState<BuildViewState>(initialBuildView);
+  const [drawerByRoute, setDrawerByRoute] =
+    useState<Readonly<Record<RouteId, boolean>>>(initialDrawerState);
+  const drawerOpen = drawerByRoute[route.page];
 
   useEffect(() => {
     const onHashChange = (): void => {
@@ -197,11 +217,37 @@ export function StudioApp(props: StudioAppProps): ReactElement {
     }
   }, []);
 
+  const toggleDrawer = useCallback((): void => {
+    setDrawerByRoute((previous) => ({ ...previous, [route.page]: !previous[route.page] }));
+  }, [route.page]);
+  const closeDrawer = useCallback((): void => {
+    setDrawerByRoute((previous) => ({ ...previous, [route.page]: false }));
+  }, [route.page]);
+
+  const diagnosisItems = [
+    ...toProblemViews(snapshot.status === 'ready' ? (snapshot.data.problems ?? []) : []),
+    ...diagnosisViews,
+  ];
+
   return (
     <StudioClientContext.Provider value={client}>
       <ThemeProvider>
         <AppShell
+          brand={
+            <div className="psb-brand-block">
+              <span aria-hidden="true" className="psb-brand-mark">
+                PS
+              </span>
+              <span className="psb-brand-text">
+                <span className="psb-brand-title">{messages.brand.title}</span>
+                <span className="psb-brand-subtitle">{messages.brand.subtitle}</span>
+              </span>
+            </div>
+          }
           nav={<NavList route={route.page} />}
+          status={
+            <DiagnosticsTrigger items={diagnosisItems} onToggle={toggleDrawer} open={drawerOpen} />
+          }
           main={
             <MainArea
               route={route}
@@ -220,23 +266,19 @@ export function StudioApp(props: StudioAppProps): ReactElement {
               onRefresh={refreshPreview}
             />
           }
+          drawerOpen={drawerOpen}
+          drawerTitle={messages.drawer.title}
+          drawerCloseLabel={messages.drawer.close}
+          drawerId={DIAGNOSTICS_DRAWER_ID}
+          onDrawerClose={closeDrawer}
           aside={
             <>
               {checkError === null ? null : (
-                <p role="alert" style={pageStyle}>
+                <p className="psb-drawer-error" role="alert">
                   {messages.app.loadFailed}：{errorKindLabels[checkError]}
                 </p>
               )}
-              <DiagnosticsPanel
-                items={[
-                  ...toProblemViews(
-                    snapshot.status === 'ready' ? (snapshot.data.problems ?? []) : [],
-                  ),
-                  ...diagnosisViews,
-                ]}
-                checking={checking}
-                onRunCheck={runCheck}
-              />
+              <DiagnosticsPanel items={diagnosisItems} checking={checking} onRunCheck={runCheck} />
             </>
           }
         />
@@ -247,20 +289,24 @@ export function StudioApp(props: StudioAppProps): ReactElement {
 
 function NavList(props: { route: RouteId }): ReactElement {
   return (
-    <ul aria-label={messages.app.navLabel} style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-      {ROUTE_ORDER.map((id) => (
-        <li key={id}>
-          <a
-            href={routeToHash(id)}
-            aria-current={props.route === id ? 'page' : undefined}
-            style={{
-              color: 'var(--gold)',
-              fontFamily: 'var(--sans)',
-              fontSize: 'var(--text-base)',
-            }}
-          >
-            {messages.nav[id]}
-          </a>
+    <ul aria-label={messages.app.navLabel} className="psb-nav">
+      {NAV_GROUPS.map((group) => (
+        <li className="psb-nav-group" key={group.id}>
+          <span className="psb-nav-caption">{messages.navGroups[group.id]}</span>
+          <ul className="psb-nav-group-list">
+            {group.items.map((item) => (
+              <li key={item.id}>
+                <a
+                  aria-current={props.route === item.id ? 'page' : undefined}
+                  className="psb-nav-item"
+                  href={routeToHash(item.id)}
+                >
+                  <NavIcon name={item.icon} />
+                  <span className="psb-nav-label">{messages.nav[item.id]}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </li>
       ))}
     </ul>
@@ -289,19 +335,13 @@ function MainArea(props: {
   onRefresh: () => void;
 }): ReactElement {
   if (props.snapshot.status === 'loading') {
-    return (
-      <div style={pageStyle}>
-        <p>{messages.app.loading}</p>
-      </div>
-    );
+    return <p>{messages.app.loading}</p>;
   }
   if (props.snapshot.status === 'error') {
     return (
-      <div style={pageStyle}>
-        <p role="alert">
-          {messages.app.loadFailed}：{errorKindLabels[props.snapshot.errorKind]}
-        </p>
-      </div>
+      <p role="alert">
+        {messages.app.loadFailed}：{errorKindLabels[props.snapshot.errorKind]}
+      </p>
     );
   }
   const data = props.snapshot.data;

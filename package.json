@@ -26,6 +26,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:visual": "playwright test -c playwright.visual.config.ts",
     "test:trigger": "node scripts/trigger-scenarios.mjs",
     "test:desktop": "pnpm --filter @psb/desktop build && playwright test -c playwright.desktop.config.ts",
     "studio": "pnpm --filter @psb/studio serve",

@@ -43,6 +43,23 @@ export const zhCNMessages = {
     settings: '设置',
     preview: '预览',
   },
+  navGroups: {
+    workspace: '工作区',
+    content: '内容',
+    site: '网站',
+  },
+  brand: {
+    title: '摄影建站',
+    subtitle: 'LOCAL STUDIO',
+  },
+  status: {
+    pass: '检查 · 通过',
+    count: '检查 · {count}',
+  },
+  drawer: {
+    title: '诊断',
+    close: '关闭诊断',
+  },
   aside: {
     heading: '诊断',
     runCheck: '运行检查',
@@ -494,6 +511,23 @@ export const enMessages = {
     pages: 'Pages',
     settings: 'Settings',
     preview: 'Preview',
+  },
+  navGroups: {
+    workspace: 'Workspace',
+    content: 'Content',
+    site: 'Site',
+  },
+  brand: {
+    title: 'Photo Studio',
+    subtitle: 'LOCAL STUDIO',
+  },
+  status: {
+    pass: 'Checks · Passed',
+    count: 'Checks · {count}',
+  },
+  drawer: {
+    title: 'Diagnostics',
+    close: 'Close diagnostics',
   },
   aside: {
     heading: 'Diagnostics',

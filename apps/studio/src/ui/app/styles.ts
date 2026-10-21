@@ -8,8 +8,9 @@
  */
 import type { CSSProperties } from 'react';
 
+// 页面留白统一由壳层 `.psb-page` 提供，内层不再叠一层 padding。
 export const pageStyle: CSSProperties = {
-  padding: 'var(--space-5)',
+  padding: 0,
   fontFamily: 'var(--sans)',
   fontSize: 'var(--text-base)',
   color: 'var(--ink)',

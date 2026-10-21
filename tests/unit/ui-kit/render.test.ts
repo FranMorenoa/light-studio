@@ -32,17 +32,18 @@ describe('ThemeProvider', () => {
 });
 
 describe('AppShell', () => {
-  it('渲染导航与主区', () => {
+  it('渲染侧栏导航与主区，未给 aside 时不渲染抽屉', () => {
     const html = renderToStaticMarkup(AppShell({ nav: '导航', main: '主区' }));
     expect(html).toContain('data-psb="app-shell"');
+    expect(html).toContain('data-psb="sidebar"');
     expect(html).toContain('导航');
     expect(html).toContain('主区');
-    expect(html).not.toContain('<aside');
+    expect(html).not.toContain('data-psb="drawer"');
   });
 
-  it('提供 aside 时渲染右栏', () => {
+  it('提供 aside 时渲染抽屉与内容', () => {
     const html = renderToStaticMarkup(AppShell({ nav: '导航', main: '主区', aside: '右栏' }));
-    expect(html).toContain('<aside');
+    expect(html).toContain('data-psb="drawer"');
     expect(html).toContain('右栏');
   });
 });

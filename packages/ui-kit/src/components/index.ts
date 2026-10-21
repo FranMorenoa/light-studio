@@ -11,6 +11,10 @@ export type { DiagnosisView } from './diagnosis-view.js';
 // 外壳与布局
 export type { AppShellProps } from './app-shell.js';
 export { AppShell } from './app-shell.js';
+export type { DrawerProps } from './drawer.js';
+export { Drawer } from './drawer.js';
+export type { NavIconName, NavIconProps } from './nav-icon.js';
+export { NavIcon } from './nav-icon.js';
 export type { SplitPaneProps } from './split-pane.js';
 export { SplitPane } from './split-pane.js';
 export type { ToolbarProps } from './toolbar.js';
