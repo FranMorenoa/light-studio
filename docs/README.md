@@ -79,6 +79,7 @@ status: living
 - [ADR-0043：Studio 页面删除路由——契约先行授权与路由形状](adr/0043-studio-page-delete-route.md)
 - [ADR-0044：首页禁止删除与删除载荷契约收编](adr/0044-home-delete-guard-and-payload-contract.md)
 - [ADR-0045：补授 checks.md 的状态句勘误](adr/0045-checks-status-sentence-erratum-backfill.md)
+- [ADR-0046：补授 testing.md 的状态句勘误](adr/0046-testing-status-sentence-erratum-backfill.md)
 
 ## 开发与发布（dev/）
 
