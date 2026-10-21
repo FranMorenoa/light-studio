@@ -243,7 +243,9 @@ describe('③ content work create', () => {
     expect(log.ok && log.value.length === 2).toBe(true); // collection create + work create
     const subjects = (log.ok ? log.value : []).map((entry) => entry.summary);
     expect(subjects.some((s) => s.startsWith(`psb content work create: ${id}`))).toBe(true);
-  });
+    // 全量并行下这条要起 10 个 git 子进程（2×status/add/commit/rev-parse + init + log），
+    // Windows 上偶发越过默认 5s（2026-10-21 手记追记有计时）：只放宽时限，断言原样。
+  }, 15_000);
 
   it('happy：多个素材按参数顺序建 series', async () => {
     const dir = await fixture('work-create-series');

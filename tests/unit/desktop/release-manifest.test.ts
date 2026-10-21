@@ -115,7 +115,9 @@ describe('release-manifest', () => {
       expect(artifact?.sha256).toBe(createHash('sha256').update(content).digest('hex'));
       expect(['Valid', 'NotSigned', 'unknown']).toContain(artifact?.signatureStatus);
     }
-  });
+    // 脚本内逐件串行起 3 次 powershell 探签名（release-manifest.mjs:76）+ pnpm/git 子进程，
+    // 全量并行下偶发越过默认 5s（2026-10-21 手记追记有计时与复现）：只放宽时限，断言原样。
+  }, 15_000);
 
   it('缺一件时退出 1、列出缺项并删掉旧清单', () => {
     const files = artifactFiles();
