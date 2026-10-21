@@ -231,6 +231,7 @@
 | D-179 | **作品/合集撤下字段**：`Work` 与 `Collection` 各增 `withdrawn: boolean`（schema `.default(false)`，镜像 `Page.withdrawn`）——站点不出现、文件保留、地址保留；撤下作品详情地址落 D-178 的说明页，取材展开静默过滤（同 D-162 排除口径，不产诊断），撤下合集的 `follow` 不再展开其成员、子合集不受牵连（`data-model.md` §5 / §6.1 授权修订，ADR-0041 §2.2） | **已定 2026-10-21（ADR-0041）** | ADR-0037 ⑪「同款语义」需要持久落点；12 条不变量不触碰，既有项目零迁移；CLI `content hide/restore` 的作品/合集分支接线待后续批 | 低 |
 | D-180 | **Studio 删除接回收区**：界面删除端点（`/api/content/work/:id/delete`、`/api/content/collection/:id/delete`）改调 `project-io` 的回收区写路径（`moveWorkToTrash` / `moveCollectionToTrash`），与 CLI 同一条写路径、不另造第二份删除语义；成功载荷带回 `trashPath` 与 `detached` 牵连清单，被拦复用既有 precondition 形状（`paths` / `children`，不新增诊断 code）；合集新增「被页面 `follow` 引用即拒绝」拦截（ADR-0037 §2.3 ⑥）；锁语义不变（一次删除一把 `.lock`）；界面删除确认文案写明「回收区仅在本机项目文件夹完整时有效」（ADR-0038 §2.5 硬要求，ADR-0041 §2.3） | **已定 2026-10-21（ADR-0041 §2.3，实现批次 C）** | 三条删除入口（CLI、界面、文件管理器）里界面曾是唯一硬删，误删即真丢；`studio-http.md` §3 的成功载荷以「`{ id }` 加机器字段」扩充、页面删除路由仍不存在（写路径 `movePageToTrash` 已就绪，开路由须先改 studio-http.md §5 规则） | 低 |
 | D-181 | **project-layout.md 的 .trash/ 目录定义补授**：提交 `d71a725` 给冻结契约 `docs/specs/project-layout.md` 落盘的两行 `.trash/` 定义（§2 目录树行、职责表行）由 ADR-0042 正式补授——站长施工令 §3 批次 3 明文要求「docs/specs/project-layout.md 补 .trash/ 目录定义」，视为站长授权，本文补录 ADR 形式；此后该文件以含 `.trash/` 的版本为准，ADR-0038 §3-1 的「后续授权点」全部收口（`build-output.md` §9 半边已由 ADR-0041 §2.1 / D-178 补授）（ADR-0042 §2.1） | **已定 2026-10-21（ADR-0042）** | 冻结契约「改动必过 ADR」的授权链要自洽：修订有站长层面的明文依据、已验收落盘，缺的只是 ADR 这一环；无代码影响，`project-layout.md` 无需进一步修订 | 低 |
+| D-182 | **Studio 页面删除路由（契约先行）**：`studio-http.md` §3 增 `POST /api/content/page/:id/delete`（按该文 §5 规则先改本文再写实现，ADR-0043 作授权载体）——删除 = 把 `content/pages/<id>.md` 移入项目根 `.trash/`，走 `project-io` 的 `movePageToTrash`，与 CLI 及既有两条 delete 同一写路径；指向该页的导航条目同步移除（I-10），牵连清单（导航槽位、子页）记入 `detached`，`project.addresses` 保留（ADR-0038 §2.4）；没有「被引用先拒绝」前置（catalog 失效目标交既有检查在下次 `check` 报告）；成功载荷 `{ id, trashPath, detached }`，失败复用既有 precondition 信封形状（业务失败 HTTP 200 + `errorKind`），零新增诊断 code；界面补删除入口与两段式确认文案，写明「回收区仅在本机项目文件夹完整时有效」（ADR-0038 §2.5）；实现归本轮后续批（本轮开工） | **已定 2026-10-21（ADR-0043，站长第二批拍板）** | Studio 曾无页面删除端点与入口（D-180 只覆盖作品/合集两条），`movePageToTrash` 与产物落点（D-178）已就位，缺的只是路由与入口这一层；对齐后三条删除入口（CLI、界面、文件管理器）语义一致 | 低 |
 
 ## 3. 硬约束
 
@@ -1262,6 +1263,14 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **结论（D-181）**：见 §2。ADR-0042 记载：原结论（ADR-0038 §3-1 将 `project-layout.md` 的 `.trash/` 收编列为「后续授权点」，ADR-0041 只补授了 `build-output.md` §9 半边）；新结论（施工令 §3 批次 3 的明文要求视为站长授权，正式补授 `d71a725` 已落盘的第 52 行与第 70 行，此后该文件以含 `.trash/` 的版本为准）；为什么（授权链自洽：夜间施工令即站长指令，缺的只是 ADR 形式）；影响下游（无代码影响，`project-layout.md` 无需进一步修订）。
 - **交付**：`docs/adr/0042-project-layout-trash-backfill.md`（新增）；`docs/ROADMAP.md` §2 决策行（D-001～D-181、ADR-0001～0042）与「最近落地」行同步；`docs/README.md` ADR 索引收编 0042；夜间手记追记节补批次台账条目。
 - **门禁（本批自查实跑）**：`pnpm docs:check` 实跑全绿（9 条规则全过；首跑曾因 README 索引行多写描述后缀被规则 4 拦下，修正后复跑通过）；全量 `pnpm check` 与其余门禁由总控统一实跑作准。
+
+### Round 41（2026-10-21，第二批拍板：三项开工决定落档与 ADR-0043 契约先行）
+
+- **任务**：站长对遗留三项做出第二批决定（2026-10-21，不得翻案），并要求全部明确写入项目文档（不依赖对话上下文可照做）——①**暂不合流**：`feat/skill-cli-night` 继续留在本地，不合并回 `main`；②⑤⑥ 本轮开做：删除作品/合集旧地址落点按 ADR-0038 §2.4 既有口径写死、CLI `content hide`/`restore` 作品/合集分支接线（字段授权 ADR-0041 §2.2 已就位）；③⑦ 授权修订 `docs/architecture/studio-http.md` 并补 Studio「删除页面」入口：先开 ADR-0043 承载授权与路由形状，再按该文件 §5 规则「先改本文再写实现」，实现归本轮后续批。本批（落档批）承担文书：ADR-0043、studio-http.md §3 增行、ROADMAP ⑤⑥⑦ 改写为自包含执行条目、§2 落 D-182 与本小节。
+- **结论（D-182）**：见 §2。`POST /api/content/page/:id/delete`：请求 `{ confirm: true }`、取 `.lock`；删除进回收区（`movePageToTrash`——导航条目同步移除记牵连清单、`project.addresses` 保留、无「被引用先拒绝」前置，catalog 失效目标交既有检查）；成功载荷 `{ id, trashPath, detached }`；失败复用既有 precondition 信封（找不到 `not-found`，盘面 / `project.json` / 回收区清单损坏 `env` / `io-error`），零新增诊断 code；界面入口与两段式确认文案写明 ADR-0038 §2.5 硬要求原句。
+- **交付**：新增 `docs/adr/0043-studio-page-delete-route.md`；`docs/architecture/studio-http.md` §3 增页面删除路由行（其余未动；§5 为约定本身、无修订记录规则，无追加）；`docs/ROADMAP.md` §2（Round 41 句、决策行 D-182 / ADR-0043、待拍板行⑤⑥⑦改写为已决执行项＋暂不合流）与 §4（「2026-10-21 第二批拍板执行项」四条自包含条目：暂不合流、⑤落点、⑥CLI 接线、⑦页面删除路由的 a–d 具体缺口）；`docs/README.md` ADR 索引收编 0043；`docs/records/2026-10-21-skill-cli-夜间工作手记.md` 追记节补「2026-10-21 第二批拍板」小节。本批零代码改动。
+- **门禁（本批自查实跑）**：`pnpm docs:check` 实跑全绿（9 条规则全过，新 ADR 已进索引）；全量 `pnpm check` 由总控统一实跑作准。
+- **偏差 / 待拍板**：① 既有两条 delete 行（work / collection）的成功载荷在 `studio-http.md` §3 仍写 `{ id }`，D-180 实现已扩为 `{ id, trashPath, detached }`——本批授权范围只有增路由行（「其余不动」），两行收编归 ⑦ 的实现批（`ROADMAP.md` §4 执行条目 d 已写明）；② 首页（`kind:'home'`）删除是否在路由层拒绝属产品判断，写路径层未拦，ADR-0043 §4 按最小改动记未决（实现批不特判，交既有检查报告；要拦则一行改动待拍板）。
 
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。
