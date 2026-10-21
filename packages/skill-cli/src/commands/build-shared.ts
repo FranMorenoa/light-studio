@@ -30,6 +30,7 @@ import {
   CONTENT_DIR_NAME,
   PROJECT_FILE_NAME,
   canonicalJson,
+  readTrashManifest,
   writeTextAtomic,
 } from '@psb/project-io';
 import {
@@ -113,6 +114,14 @@ export async function planLocale(
 ): Promise<Attempt<LocalePlan>> {
   const { layers, bundle, buildId, locale, sourceFiles } = options;
 
+  // 删除页面的旧地址落点输入（build-output.md §9、ADR-0038 §2.4、ADR-0041 §2.1）：
+  // 读 `.trash/manifest.json` 的 page 条目传给 compose（compose 保持纯函数不读盘）。
+  // 清单缺失或损坏（null）按退化口径传空——不生成落点页、不报错。
+  const trashManifest = await readTrashManifest(layers.root);
+  const deletedPages = (trashManifest ?? [])
+    .filter((entry) => entry.kind === 'page')
+    .map((entry) => ({ id: entry.id, title: entry.title }));
+
   const composed = await composeSite({
     project: layers.project,
     pages: [...layers.pages],
@@ -126,6 +135,7 @@ export async function planLocale(
     sourceFiles: [...sourceFiles],
     assetFiles: layers.assetFiles,
     ...(options.exclude === undefined ? {} : { exclude: options.exclude }),
+    deletedPages,
     sha256Hex,
   });
   if (!composed.ok) {

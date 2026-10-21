@@ -143,6 +143,6 @@ export {
   readTrashManifest,
 } from './trash.js';
 
-// —— 页面撤下 / 取回的状态层（ADR-0037 §2.3 ⑪⑫；命令外壳在后续批次）——
+// —— 撤下 / 取回的状态层（ADR-0037 §2.3 ⑪⑫；ADR-0041 §2.2 扩展到三类实体）——
 export type { WithdrawnOutcome } from './withdrawn.js';
-export { setPageWithdrawn } from './withdrawn.js';
+export { setCollectionWithdrawn, setPageWithdrawn, setWorkWithdrawn } from './withdrawn.js';

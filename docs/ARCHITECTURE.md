@@ -227,6 +227,8 @@
 | D-175 | **ADR-0032 的 15 条口径被 ADR-0037 承接**：D-167 的条数与「待定增量」由 18 条定名版取代；ADR-0032 的三条判据（语义 / 来源 / 存档）、拒绝处置与落地纪律继续有效 | **已定 2026-10-20（ADR-0037 §1）** | 一个口径一个权威，承接关系必须可追溯 | 低 |
 | D-176 | **页面撤下保留说明页**：`withdrawn: true` 的页面地址保留、产物保留 `kind:'withdrawn'` 说明页（build-output §9 既有机制，无去向按钮），与 ADR-0038 的删除语义对齐——撤下（文件在、`content restore` 翻回）与删除（进回收区、人工取回）是两条路 | **已定 2026-10-20（ADR-0038 §2.6 / ADR-0026 追记）** | D-132 的撤下口径不变；删除的可恢复性不靠撤下机制承担 | 低 |
 | D-177 | **说明书版本清单路径唯一**：出厂摘要唯一真源为 `.agents/_shared/version.json`，仓库（`skills:gen` 产出）与用户项目（`init` 落盘）同一口径；夜间批次 2 按施工令多写的 `.agents/skills/_shared/version.json` 删除，`gen-skills.mjs` / `skills:check` / `init` 全部对齐唯一路径；`link set --nav` 槽位冲突退出码经站长拍板维持 2（ADR-0037 §2.4 口径不变） | **已定 2026-10-21（ADR-0040）** | 同一件事只有一处权威；两份逐字节一致的清单在首次重算时必然分叉，升级比对读哪份会成悬案 | 低 |
+| D-178 | **撤下落点页**：删除页面（实体进项目根 `.trash/`）的保留地址与撤下作品的详情地址，在构建产物中都落 `kind: 'withdrawn'` 的「此页已撤下」说明页——`withdrawn` 产物不再以「实体存在于 `content/`」为前提（`build-output.md` §9 授权修订，ADR-0041 §2.1）；落点数据来自 `.trash/manifest.json`（编排层读出传入 compose），回收区缺失/损坏按 ADR-0038 §2.4 退化：不生成、不报错 | **已定 2026-10-21（ADR-0041）** | C7 静态导出无服务器可配 410，地址保留却不落点就是 404；删除作品/合集的「回原归属」落点仍待产品定夺（ADR-0041 §4） | 低 |
+| D-179 | **作品/合集撤下字段**：`Work` 与 `Collection` 各增 `withdrawn: boolean`（schema `.default(false)`，镜像 `Page.withdrawn`）——站点不出现、文件保留、地址保留；撤下作品详情地址落 D-178 的说明页，取材展开静默过滤（同 D-162 排除口径，不产诊断），撤下合集的 `follow` 不再展开其成员、子合集不受牵连（`data-model.md` §5 / §6.1 授权修订，ADR-0041 §2.2） | **已定 2026-10-21（ADR-0041）** | ADR-0037 ⑪「同款语义」需要持久落点；12 条不变量不触碰，既有项目零迁移；CLI `content hide/restore` 的作品/合集分支接线待后续批 | 低 |
 
 ## 3. 硬约束
 
@@ -1233,6 +1235,15 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **交付**：新增 `docs/adr/0040-skill-manifest-single-path.md`；`scripts/gen-skills.mjs` 的 `MANIFEST_RELATIVE` 改 `.agents/_shared/version.json`（头部注释同步）；删除 `.agents/skills/_shared/version.json`（含空目录）；`packages/skill-cli/src/commands/init.ts` 的 `writeSkillBundle` 落盘路径与 `tests/unit/skill-cli/init-skills.test.ts` 的断言随唯一口径更新；`packages/skill-cli/src/skills.generated.ts` 经 `node scripts/gen-skills.mjs` 复核逐字节不变（清单内容不随路径变，未列入本批改动）。`docs/specs/project-layout.md` 经查全文不含 `.agents/` 条目、本决策与其无冲突，ADR-0040 §2.4 明确无需修订（`.agents/` 收编进目录树属 ADR-0033 §4 遗留，另批处理）。`docs/ROADMAP.md` §2 同步（D-177、ADR-0040、待拍板行销项）。
 - **门禁（本批自查实跑）**：`node scripts/gen-skills.mjs`（未落盘，生成物与清单逐字节不变）→ `node scripts/gen-skills.mjs --check` 与 `pnpm skills:check` 退出 0；`pnpm exec vitest run tests/unit/skill-cli/init-skills.test.ts tests/gates/skills-gate.negative.test.ts` 2 文件 5 用例全绿。`pnpm check` 全量与 `pnpm docs:check` 由总控统一实跑作准。
 - **偏差 / 待拍板**：无新增。夜间遗留的 `ARCHITECTURE.md` §8.4「门禁八条 vs 实际 9 条」与 `AGENTS.md` §6 缺 `commands:check` / `test:trigger` 两行不在本批授权（批次任务只点名 §2 与 §13），照旧挂账。
+
+#### Round 40 · 批次 B（同日续，撤下落点页与作品/合集撤下，ADR-0041 / D-178～D-179）
+
+- **任务**：拍板执行轮第 3 项——撤下页在构建产物中保留「此页已撤下」落点页（授权修订 `build-output.md` §9）、作品与合集增加撤下字段（授权修订 `data-model.md`）、Studio 界面删除接回收区（本 ADR 记录决定，实现归批次 C）；内核实现产物链路读撤下状态生成落点页、project-io 把 hide/restore 从页面扩展到作品与合集。
+- **结论（D-178 / D-179）**：见 §2。落点页形态为 `kind: 'withdrawn'`（删除页面旧地址 + 撤下作品详情地址共用，`site-runtime` 的 `renderWithdrawn` 零改动复用）；撤下字段镜像页面语义，取材过滤走 D-162 排除口径（静默、不产诊断），目录计数同口径排除。
+- **交付**：新增 `docs/adr/0041-withdrawn-landing-and-entity-fields.md`；`build-output.md` §9 增补落点页两触发表、`data-model.md` §5 / §6.1 增字段（两文 frontmatter `updated` 随修订，其余一字未动）；`core-schema` 的 `Work` / `Collection` 增 `withdrawn`、`ComposeInput` 增 `deletedPages`（`DeletedPageLanding` 形状）；`compose` 的取材层过滤撤下作品/合集、撤下作品详情落点、删除页面落点块（`moved-alias` 同址时让位）；`skill-cli` 的 `planLocale` 读 `.trash/manifest.json` 传 `deletedPages`（`build` / `publish` / Studio 进程内 `runBuild` 三条入口同源生效）；`project-io` 撤下状态层扩展 `setWorkWithdrawn` / `setCollectionWithdrawn`；`content work create` 骨架补 `withdrawn: false`（schema 增字段的编译对齐，新建作品不撤下）。
+- **测试**：`tests/unit/project-io/withdrawn.test.ts`（新，4 用例：作品/合集翻转、正文与条目字段保留、not-found / unreadable 拒绝）；`compose-site.test.ts` 增 5 用例（撤下作品落点+取材过滤+素材裁剪+取回恢复、撤下合集 follow 过滤+子合集不牵连、目录计数两向、删除页面落点+导航过滤、退化三态、moved-alias 同址优先）；`build.test.ts` 增端到端 1 用例（`movePageToTrash` 真实删除 → `psb build` → `dist` 落点页进 manifest 且 `indexable: false`）；既有 4 处严断言随 schema 增字段对齐（studio collection 三处 + `content work create` 骨架）。
+- **门禁（本批自查实跑）**：`pnpm typecheck` 退出 0；`pnpm test` 全量 121 文件 / 1330 通过 + 1 跳过（仓库既有 skip）。`pnpm check` 全量与 `pnpm docs:check` 由总控统一实跑作准。
+- **偏差 / 待拍板**：① 删除作品/合集的旧地址落点（ADR-0038 §2.4「回原归属」）未做——「所属合集页 / 父合集页」多页引用时取哪个是产品判断（手记批次 3 卡在哪 1b），ADR-0041 §4 未决；② CLI `content hide` / `restore` 的作品/合集分支仍是显式未实现（命令层不在本批 add 范围，现 comment 引用的 ADR-0037 §8.2 缺口已由 ADR-0041 §2.2 补上）；③ `inputCounts.works` 现计入撤下作品（其落点页仍在产物里，与撤下页面计入 `inputCounts.pages` 同口径）。
 
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。

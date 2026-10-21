@@ -22,7 +22,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { gitInit, gitLog, gitStatus, runGit } from '../../../packages/git-service/src/index.js';
 import { main } from '../../../packages/skill-cli/src/main.js';
-import { writeTextAtomic } from '../../../packages/project-io/src/index.js';
+import { movePageToTrash, writeTextAtomic } from '../../../packages/project-io/src/index.js';
 
 import { copyMinimalFixture, freshDir, makeDeps, removeDir } from './helpers.js';
 
@@ -273,5 +273,58 @@ describe('§6 build 的 git 副作用是幂等的', () => {
     const tracked = await runGit(dir, ['ls-files', '--', 'dist']);
     expect(tracked.exitCode).toBe(0);
     expect(tracked.stdout.trim()).toBe('');
+  });
+});
+
+describe('删除页面的旧地址落点（build-output.md §9、ADR-0038 §2.4、ADR-0041 §2.1）', () => {
+  it('页面进回收区后构建：旧地址生成「此页已撤下」说明页，进 manifest 且 indexable false', async () => {
+    const dir = await project('build-deleted-landing');
+    // 造一个带地址、不在导航里的额外页面，再走真实删除路径（movePageToTrash）移入回收区。
+    const pageId = '01JD8Q2W3X4Y5Z6A7B8C9D0E4G';
+    const projectFile = join(dir, 'project.json');
+    const parsed: unknown = JSON.parse(readFileSync(projectFile, 'utf8'));
+    expect(typeof parsed === 'object' && parsed !== null).toBe(true);
+    const projectJson = parsed as { addresses: Record<string, Record<string, string>> };
+    const zhAddresses = projectJson.addresses['zh-CN'];
+    expect(zhAddresses).toBeDefined();
+    if (zhAddresses !== undefined) {
+      zhAddresses[pageId] = 'gone-page';
+    }
+    await writeTextAtomic(projectFile, `${JSON.stringify(projectJson, null, 2)}\n`);
+    await writeTextAtomic(
+      join(dir, 'content', 'pages', `${pageId}.md`),
+      [
+        '---',
+        `id: ${pageId}`,
+        'kind: custom',
+        'parentId: null',
+        'title: 旧页',
+        'intro: {}',
+        'modules: []',
+        'inNavigation: false',
+        'order: 1',
+        'withdrawn: false',
+        '---',
+        '',
+        '正文。',
+      ].join('\n'),
+    );
+
+    const deleted = await movePageToTrash(dir, {
+      id: pageId,
+      deletedAt: '2026-10-21T00:00:00.000Z',
+    });
+    expect(deleted.ok).toBe(true);
+
+    const result = await run(['build', '--root', dir], dir);
+    expect(result.code).toBe(0);
+    expect(result.json.ok).toBe(true);
+
+    expect(existsSync(join(dir, 'dist', 'zh-CN', 'gone-page', 'index.html'))).toBe(true);
+    const manifest = manifestOf(dir, 'zh-CN');
+    const pages = manifest['pages'] as { id: string; kind: string; indexable: boolean }[];
+    const landing = pages.find((page) => page.id === pageId);
+    expect(landing?.kind).toBe('withdrawn');
+    expect(landing?.indexable).toBe(false);
   });
 });

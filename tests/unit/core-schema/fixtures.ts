@@ -51,6 +51,7 @@ export const singleWorkFixture: SingleWork = {
   text: { zh: '海边' },
   customFields: [{ key: 'location', label: '地点', value: '青岛' }],
   createdAt: '2026-10-18T10:00:00Z',
+  withdrawn: false,
   assetId: assetIdA,
 };
 
@@ -61,6 +62,7 @@ export const seriesWorkFixture: SeriesWork = {
   text: { zh: '一次旅行' },
   customFields: [],
   createdAt: '2026-10-18T10:00:00Z',
+  withdrawn: false,
   members: [assetIdA, assetIdB],
   coverAssetId: assetIdB,
   sceneNotes: { [assetIdA]: '清晨', [assetIdB]: '傍晚' },
@@ -72,6 +74,7 @@ export const collectionFixture: Collection = {
   name: '旅行',
   order: 0,
   workIds: [workIdA, workIdB],
+  withdrawn: false,
 };
 
 export const pageFixture: Page = {

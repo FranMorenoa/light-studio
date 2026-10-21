@@ -3,7 +3,7 @@ title: 构建产物与指纹
 summary: dist 结构、manifest 字段、指纹算法、过期判断、预览与发布（G-08）
 status: frozen
 frozen: 2026-10-18
-updated: 2026-10-20
+updated: 2026-10-21
 sources:
   - docs/specs/data-model.md
   - docs/specs/project-layout.md
@@ -298,6 +298,18 @@ build  --preview--> dist/.staging/<locale>-<id>/  --rename--> dist/.preview/<loc
 **旧 slug 从哪来**（ADR-0016 / D-069）：不新增项目字段，读上一次产物 `dist/<locale>/site-manifest.json` 里**同 `id`** 的 `address`——与当前 `address` 不同才生成 `moved-alias`。首次构建、`dist` 被删、或没有上一版时可用的清单 → 不生成，也不报错。D-034 的「保留最近 2 次发布」靠**结转**上一次 manifest 里的 `moved-alias` 条目实现（它们自带旧地址），更早的不再结转。
 
 **撤下的状态从哪来**（ADR-0016 / D-069）：`data-model.md` 的 `Page.withdrawn`（默认 `false`）；地址保留在 `project.addresses` 里（撤下 ≠ 该语言未发布此页）。恢复公开 = 置回 `false`，地址不变。
+
+**删除页面的落点页与撤下作品的详情落点**（ADR-0038 §2.4 / ADR-0041 §2.1）：落点页共有两种触发——
+
+| | 删除页面的落点页 | 撤下作品的详情落点 |
+| --- | --- | --- |
+| 触发 | 页面被删除（移入项目根 `.trash/`），实体已不在 `content/` | 作品 `withdrawn = true`（ADR-0041 §2.2，镜像页面撤下） |
+| 产物位置 | 保留地址的 `<slug>/index.html`（地址条目按 ADR-0038 §2.4 保留） | 作品详情地址的 `<slug>/index.html`（地址保留） |
+| 内容 | 标题 + 「已撤下」说明，**没有去向按钮**（复用 `withdrawn` 形态） | 同左 |
+| 落点数据来源 | `.trash/manifest.json` 的 page 条目（标题取删除时记录的 `title`，空串回退 id）；清单在构建期由编排层读出后传入 compose | `content/works/<id>.md` 的 `withdrawn` 字段与标题 |
+| 退化 | 回收区缺失、清单损坏或该页在本语言没有地址：**不生成、不报错**（ADR-0038 §2.4） | 无（字段在实体上，随内容走） |
+
+两者都与撤下说明页同款约束：`indexable: false`、不进导航、不进 sitemap、进 manifest（`kind: 'withdrawn'`）、不做任何跳转。这是产物里允许出现的**新的页面形态**——`withdrawn` 产物不再以「实体存在于 `content/`」为前提。同址冲突时 `moved-alias`（地址变化场景）优先，删除落点让位（ADR-0041 §2.1）。
 
 ---
 

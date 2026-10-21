@@ -48,6 +48,7 @@ export type {
   ComposedPage,
   ComposedSite,
   ComposedWork,
+  DeletedPageLanding,
   HreflangEntry,
   PageArtifact,
   PageArtifactKind,

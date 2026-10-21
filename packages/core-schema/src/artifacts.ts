@@ -287,6 +287,20 @@ export interface ComposedSite {
 }
 
 /**
+ * 已删除页面的落点输入（`build-output.md` §9、ADR-0038 §2.4、ADR-0041 §2.1）。
+ *
+ * 页面移入项目根 `.trash/` 后实体已不在 `content/`，但地址保留；compose 据此在
+ * 旧地址上生成 `kind: 'withdrawn'` 说明页。由构建编排读 `.trash/manifest.json`
+ * 后传入（compose 保持纯函数不读盘）；回收区缺失或清单损坏时调用方传空——
+ * 退化为不生成、不报错（ADR-0038 §2.4）。只覆盖页面：删除作品/合集的
+ * 「回原归属」落点待产品定夺（ADR-0041 §4）。
+ */
+export interface DeletedPageLanding {
+  readonly id: string;
+  readonly title: string;
+}
+
+/**
  * `composeSite` 的输入。不接收模板束：加载与契约校验归编排层（ADR-0017 / D-074）。
  */
 export interface ComposeInput {
@@ -321,6 +335,11 @@ export interface ComposeInput {
     readonly pageIds: readonly string[];
     readonly workIds: readonly string[];
   };
+  /**
+   * 已删除页面的落点输入（ADR-0041 §2.1，形状见 `DeletedPageLanding`）：
+   * 旧地址生成 `kind: 'withdrawn'` 说明页；缺省 = 回收区不可用，不生成也不报错。
+   */
+  deletedPages?: readonly DeletedPageLanding[];
   /** 哈希原语，由调用方注入（ADR-0008）。 */
   sha256Hex: Sha256Hex;
 }

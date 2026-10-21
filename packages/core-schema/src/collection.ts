@@ -13,5 +13,10 @@ export const CollectionSchema = z.object({
   name: z.string(),
   order: z.number().int(),
   workIds: z.array(zId),
+  /**
+   * 撤下：成员不进 `follow` 展开与目录计数（ADR-0041 / D-179，镜像 `Page.withdrawn`）；
+   * 子合集不受牵连（D-131 不级联）。合集无地址，撤下不产生任何产物形态。
+   */
+  withdrawn: z.boolean().default(false),
 });
 export type Collection = z.infer<typeof CollectionSchema>;

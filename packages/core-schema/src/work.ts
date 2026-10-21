@@ -21,6 +21,12 @@ const WorkBaseSchema = z.object({
   text: zLocalized(z.string()),
   customFields: z.array(CustomFieldSchema),
   createdAt: z.iso.datetime(),
+  /**
+   * 撤下：文件与地址保留、站点不出现（ADR-0041 / D-179，镜像 `Page.withdrawn`）。
+   * 详情地址的产物落 `kind: 'withdrawn'` 说明页（build-output.md §9）；
+   * 取材展开按静默过滤处理，不产诊断（D-162 排除口径）。
+   */
+  withdrawn: z.boolean().default(false),
 });
 
 /** 单图作品：恰好一张图。 */

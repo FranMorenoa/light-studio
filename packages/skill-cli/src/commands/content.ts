@@ -332,6 +332,7 @@ async function runWorkCreate(
       }
 
       const id = ctx.deps.newId();
+      // `withdrawn: false`：新建作品不撤下（ADR-0041 / D-179 的字段进骨架，缺省同 schema default）。
       const work: Work =
         assets.length === 1
           ? {
@@ -341,6 +342,7 @@ async function runWorkCreate(
               text: {},
               customFields: [],
               createdAt: ctx.deps.now().toISOString(),
+              withdrawn: false,
               assetId: assets[0] ?? id,
             }
           : {
@@ -350,6 +352,7 @@ async function runWorkCreate(
               text: {},
               customFields: [],
               createdAt: ctx.deps.now().toISOString(),
+              withdrawn: false,
               members: [...assets],
               coverAssetId: null,
               sceneNotes: {},

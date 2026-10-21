@@ -10,10 +10,16 @@ import { sha256Hex } from '../../../packages/media/src/index.js';
 import {
   IDS,
   catalogEntry,
+  catalogModule,
   defaultAssets,
+  defaultPages,
+  fixedGallery,
+  galleryModule,
+  makeCollection,
   makeComposeInput,
   makePage,
   makeProject,
+  makeSingleWork,
   sectionModule,
   utf8,
 } from './helpers.js';
@@ -379,5 +385,209 @@ describe('composeSite', () => {
     expect(ids).toContain(IDS.pageGallery);
     expect(ids).toContain(IDS.workSingle);
     expect(ids).toContain(IDS.workSeries);
+  });
+
+  it('撤下作品：详情地址落「此页已撤下」说明页，取材与素材按撤下过滤，取回后恢复 detail（ADR-0041）', async () => {
+    const project = makeProject();
+    const zh = project.addresses['zh'];
+    if (zh !== undefined) {
+      zh[IDS.workWithdrawn] = 'hidden-one';
+    }
+    const works = [
+      makeSingleWork(IDS.workWithdrawn, IDS.assetD, '撤下作品', true),
+      makeSingleWork(IDS.workSingle, IDS.assetA),
+    ];
+    const pages = [
+      makePage(IDS.pageGallery, 'gallery', '展列', [
+        fixedGallery([IDS.workWithdrawn, IDS.workSingle]),
+      ]),
+    ];
+    const hidden = await compose(
+      makeComposeInput({ project, pages, works, collections: [], assets: defaultAssets() }),
+    );
+
+    const landing = pageById(hidden, IDS.workWithdrawn);
+    expect(landing?.kind).toBe('withdrawn');
+    expect(landing?.indexable).toBe(false);
+    expect(landing?.path).toBe('hidden-one/index.html');
+    expect(landing?.work?.id).toBe(IDS.workWithdrawn);
+    expect(landing?.modules).toEqual([]);
+    expect(landing?.inputs.map((entry) => entry.path)).toContain(
+      `content/works/${IDS.workWithdrawn}.md`,
+    );
+
+    // 引用它的页面按撤下语义呈现：fixed 展开静默过滤（同 D-162 排除口径），不报缺件。
+    const galleryWorks =
+      pageById(hidden, IDS.pageGallery)?.moduleData[0]?.works.map((item) => item.work.id) ?? [];
+    expect(galleryWorks).toEqual([IDS.workSingle]);
+    expect(hidden.blocking).toEqual([]);
+    expect(hidden.warnings).toEqual([]);
+    // 撤下作品的专属素材不进产物（站点不出现，ADR-0038 §2.6）。
+    expect(hidden.assets.map((asset) => asset.assetId)).not.toContain(IDS.assetD);
+
+    // restore：置回 false 后详情页恢复 kind detail。
+    const restored = await compose(
+      makeComposeInput({
+        project,
+        pages,
+        works: works.map((work) => ({ ...work, withdrawn: false })),
+        collections: [],
+        assets: defaultAssets(),
+      }),
+    );
+    expect(pageById(restored, IDS.workWithdrawn)?.kind).toBe('detail');
+  });
+
+  it('撤下合集：follow 不再展开其成员，子合集成员不受牵连（D-131 不级联，ADR-0041）', async () => {
+    const collections = [
+      makeCollection(IDS.collectionRoot, null, [IDS.workSingle], '根合集', true),
+      makeCollection(IDS.collectionChild, IDS.collectionRoot, [IDS.workSeries]),
+    ];
+    const pages = [
+      makePage(IDS.pageGallery, 'gallery', '展列', [galleryModule(IDS.collectionRoot, true)]),
+    ];
+    const site = await compose(makeComposeInput({ pages, collections }));
+
+    const galleryWorks =
+      pageById(site, IDS.pageGallery)?.moduleData[0]?.works.map((item) => item.work.id) ?? [];
+    expect(galleryWorks).toEqual([IDS.workSeries]);
+    // 撤下的合集不计入 inputCounts.collections（成员与合集本体都不参与取材）。
+    expect(site.manifest.inputCounts.collections).toBe(1);
+    // 引用处静默过滤，不报缺件。
+    expect(site.blocking).toEqual([]);
+  });
+
+  it('目录计数：撤下的合集按「算不出」返回 null；正常合集中撤下作品不计入数字（ADR-0041）', async () => {
+    const homeCatalog = catalogModule([
+      catalogEntry({
+        title: '作品',
+        target: { kind: 'page', pageId: IDS.pageGallery },
+        showCount: true,
+      }),
+    ]);
+    const pages = [
+      makePage(IDS.pageHome, 'home', '首页', [homeCatalog]),
+      makePage(IDS.pageGallery, 'gallery', '展列', [galleryModule(IDS.collectionDraft)]),
+    ];
+
+    const hiddenCollection = await compose(
+      makeComposeInput({
+        pages,
+        collections: [
+          makeCollection(
+            IDS.collectionDraft,
+            null,
+            [IDS.workSingle, IDS.workWithdrawn],
+            '合集',
+            true,
+          ),
+        ],
+      }),
+    );
+    expect(pageById(hiddenCollection, IDS.pageHome)?.moduleData[0]?.entries[0]?.count).toBeNull();
+
+    const mixed = await compose(
+      makeComposeInput({
+        pages,
+        collections: [
+          makeCollection(IDS.collectionDraft, null, [IDS.workSingle, IDS.workWithdrawn]),
+        ],
+        works: [
+          makeSingleWork(IDS.workSingle, IDS.assetA),
+          makeSingleWork(IDS.workWithdrawn, IDS.assetD, '撤下作品', true),
+        ],
+      }),
+    );
+    expect(pageById(mixed, IDS.pageHome)?.moduleData[0]?.entries[0]?.count).toBe(1);
+  });
+
+  it('删除页面落点：旧地址产物为 withdrawn 说明页，不进导航，manifest 含该产物（ADR-0041 §2.1）', async () => {
+    const project = makeProject();
+    const zh = project.addresses['zh'];
+    if (zh !== undefined) {
+      zh[IDS.pageDraft] = 'gone-page';
+    }
+    // 被删页面的陈旧导航条目：产物按 kind 过滤，落点页不进导航。
+    project.navigation = [{ pageId: IDS.pageDraft, label: { zh: '旧页' }, order: 0 }];
+    const site = await compose(
+      makeComposeInput({
+        project,
+        pages: [makePage(IDS.pageHome, 'home', '首页')],
+        works: [],
+        collections: [],
+        assets: [],
+        deletedPages: [{ id: IDS.pageDraft, title: '草稿' }],
+      }),
+    );
+
+    const landing = pageById(site, IDS.pageDraft);
+    expect(landing?.kind).toBe('withdrawn');
+    expect(landing?.path).toBe('gone-page/index.html');
+    expect(landing?.title).toBe('草稿');
+    expect(landing?.indexable).toBe(false);
+    expect(landing?.movedTo).toBeNull();
+    expect(landing?.modules).toEqual([]);
+    expect(site.navigation).toEqual([]);
+    expect(
+      site.manifest.pages.some((page) => page.id === IDS.pageDraft && page.kind === 'withdrawn'),
+    ).toBe(true);
+  });
+
+  it('删除页面落点：回收区缺失不生成；无本语言地址不生成；空标题回退 id（ADR-0038 §2.4 退化）', async () => {
+    const project = makeProject();
+    const zh = project.addresses['zh'];
+    if (zh !== undefined) {
+      zh[IDS.pageDraft] = 'gone-page';
+    }
+    const base = {
+      project,
+      pages: [makePage(IDS.pageHome, 'home', '首页')],
+      works: [],
+      collections: [],
+      assets: [],
+    };
+
+    // 回收区缺失（deletedPages 缺省）→ 不生成、不报错。
+    const withoutTrash = await compose(makeComposeInput(base));
+    expect(pageById(withoutTrash, IDS.pageDraft)).toBeUndefined();
+
+    // 清单有条目但该页在本语言无地址 → 无地址可落（D-021），不生成。
+    const noAddress = await compose(
+      makeComposeInput({
+        ...base,
+        project: makeProject(),
+        deletedPages: [{ id: IDS.pageDraft, title: '草稿' }],
+      }),
+    );
+    expect(pageById(noAddress, IDS.pageDraft)).toBeUndefined();
+
+    // 空标题 → 回退 id 作兜底标题（与 trash.ts 的 subject 兜底同口径）。
+    const fallbackTitle = await compose(
+      makeComposeInput({ ...base, deletedPages: [{ id: IDS.pageDraft, title: '' }] }),
+    );
+    expect(pageById(fallbackTitle, IDS.pageDraft)?.title).toBe(IDS.pageDraft);
+  });
+
+  it('删除页面落点与 moved-alias 同址：地址变化场景优先，删除落点让位（ADR-0041 §2.1）', async () => {
+    const first = finalize(await compose());
+    const movedProject = makeProject();
+    const zh = movedProject.addresses['zh'];
+    if (zh !== undefined) {
+      zh[IDS.pageGallery] = 'photos';
+      // 被删除的页面恰好保留了 pageGallery 改地址前的旧 slug。
+      zh[IDS.pageDraft] = 'gallery';
+    }
+    const second = await compose(
+      makeComposeInput({
+        project: movedProject,
+        pages: defaultPages().filter((page) => page.id !== IDS.pageDraft),
+        prevManifest: first,
+        deletedPages: [{ id: IDS.pageDraft, title: '草稿' }],
+      }),
+    );
+    expect(
+      second.pages.some((page) => page.kind === 'moved-alias' && page.address === 'gallery'),
+    ).toBe(true);
+    expect(pageById(second, IDS.pageDraft)).toBeUndefined();
   });
 });

@@ -80,6 +80,7 @@ describe('POST /api/save（kind: collection）的改名', () => {
       parentId: null,
       name: '山野合集（改）',
       order: 0,
+      withdrawn: false,
       workIds: [
         '01JD8Q2W3X4Y5Z6A7B8C9DW001',
         '01JD8Q2W3X4Y5Z6A7B8C9DW002',

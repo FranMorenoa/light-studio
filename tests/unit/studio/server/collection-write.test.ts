@@ -80,6 +80,7 @@ describe('POST /api/content/collection', () => {
       parentId: null,
       name: '夜色',
       order: 1, // 夹具根级只有 order 0 的山野合集
+      withdrawn: false,
       workIds: [],
     });
   });
@@ -99,6 +100,7 @@ describe('POST /api/content/collection', () => {
       parentId: COLLECTION_ROOT,
       name: '山脊细分',
       order: 1, // 同级只有 order 0 的河岸子集
+      withdrawn: false,
       workIds: [],
     });
   });
@@ -209,7 +211,15 @@ describe('POST /api/content/collection/:id/delete', () => {
     expect(Array.isArray(collections)).toBe(true);
     expect(collections.length).toBeGreaterThan(0);
     for (const collection of collections) {
-      expect(Object.keys(collection)).toEqual(['id', 'name', 'order', 'parentId', 'workIds']);
+      // 键升序（canonicalJson）：withdrawn 在 workIds 前（ADR-0041 / D-179 增字段）。
+      expect(Object.keys(collection)).toEqual([
+        'id',
+        'name',
+        'order',
+        'parentId',
+        'withdrawn',
+        'workIds',
+      ]);
     }
   });
 });

@@ -237,11 +237,18 @@ function resolveCatalogCount(target: CatalogEntry['target'], ctx: ComposeContext
     return null;
   }
   const collection = ctx.index.collections.get(module.source.collectionId);
-  if (collection === undefined) {
+  if (
+    collection === undefined ||
+    // 撤下的合集不可数（站点不出现，ADR-0041 / D-179），按「算不出」处理。
+    ctx.index.withdrawnCollections.has(collection.id)
+  ) {
     return null;
   }
-  // 计数也按排除后的集合算（ADR-0031 / D-162）：目录上的数字不能把被排除作品算进去。
-  return collection.workIds.filter((workId) => !ctx.index.excludedWorks.has(workId)).length;
+  // 计数也按排除与撤下后的集合算（ADR-0031 / D-162、ADR-0041 / D-179）：
+  // 目录上的数字不能把被排除或撤下的作品算进去。
+  return collection.workIds.filter(
+    (workId) => !ctx.index.excludedWorks.has(workId) && !ctx.index.withdrawnWorks.has(workId),
+  ).length;
 }
 
 function composeModuleData(
@@ -390,6 +397,49 @@ function movedAliasPage(
     hreflang: [],
     movedFrom: spec.address,
     movedTo: spec.target,
+    inputs,
+    inputDigest: pageDigest(inputs, sha256Hex),
+    blocking: [],
+  };
+}
+
+interface WithdrawnLandingSpec {
+  readonly id: string;
+  readonly address: string;
+  readonly title: string;
+  readonly layout: PageKind;
+  readonly hreflang: HreflangEntry[];
+}
+
+/**
+ * 「此页已撤下」落点页（build-output.md §9、ADR-0041 §2.1）：删除页面的旧地址与
+ * 撤下作品的详情地址共用的产物形态——无去向按钮、`indexable: false`、不进导航。
+ * `work` 只在撤下作品时携带（实体仍在），删除页面实体已进回收区、恒为 `null`。
+ */
+function withdrawnLandingPage(
+  spec: WithdrawnLandingSpec,
+  ctx: ComposeContext,
+  inputs: SourceFileDigest[],
+  sha256Hex: (bytes: Uint8Array) => string,
+  work: Work | null,
+): ComposedPage {
+  return {
+    id: spec.id,
+    kind: 'withdrawn',
+    address: spec.address,
+    path: pageArtifactPath(spec.address),
+    title: spec.title,
+    locale: ctx.locale,
+    sourceLocale: ctx.project.site.sourceLocale,
+    indexable: false,
+    layout: spec.layout,
+    page: null,
+    work,
+    modules: [],
+    moduleData: [],
+    hreflang: spec.hreflang,
+    movedFrom: null,
+    movedTo: null,
     inputs,
     inputDigest: pageDigest(inputs, sha256Hex),
     blocking: [],
@@ -563,12 +613,43 @@ function buildComposedSite(input: ComposeInput): Result<ComposedSite> {
   }
 
   // 作品详情页：每件在本语言有地址的作品都产出一页（地址即发布状态，D-021 / D-067-3）。
+  // 撤下作品（ADR-0041 / D-179）的地址保留，产物落「此页已撤下」说明页；内容与
+  // 素材不进产物（站点不出现，ADR-0038 §2.6 hide 口径）。
   for (const work of input.works) {
     if (index.excludedWorks.has(work.id)) {
       continue;
     }
     const address = addresses[work.id];
     if (address === undefined || address === '') {
+      continue;
+    }
+    if (work.withdrawn) {
+      const inputs = pickPageInputs(
+        input.sourceFiles,
+        {
+          page: null,
+          workIds: [work.id],
+          assetIds: [],
+          includeAssetsJson: false,
+          includeCollectionsJson: false,
+        },
+        ctx,
+      );
+      const landing = withdrawnLandingPage(
+        {
+          id: work.id,
+          address,
+          title: work.title,
+          layout: 'detail-preset',
+          hreflang: hreflangEntries(project, work.id),
+        },
+        ctx,
+        inputs,
+        input.sha256Hex,
+        work,
+      );
+      siteWorkIds.add(work.id);
+      pageDrafts.push({ composed: landing, workIds: [], assetIds: [], hasFollow: false });
       continue;
     }
     const expansion = expandWork(work.id, index, 'detail');
@@ -691,6 +772,41 @@ function buildComposedSite(input: ComposeInput): Result<ComposedSite> {
       pageDrafts.push({ composed: alias, workIds: [], assetIds: [], hasFollow: false });
       occupied.add(artifact.address);
     }
+  }
+
+  // 删除页面的旧地址落点（build-output.md §9、ADR-0038 §2.4、ADR-0041 §2.1）：
+  // 实体已进回收区、地址保留，产物在其地址上落「此页已撤下」说明页。
+  // `deletedPages` 由编排层读 `.trash/manifest.json` 传入；回收区缺失/损坏时为空，
+  // 按退化口径不生成、不报错。地址被现有产物占用（如 moved-alias 先落）时让位。
+  const occupiedAddresses = new Set(pageDrafts.map((draft) => draft.composed.address));
+  for (const deleted of input.deletedPages ?? []) {
+    if (index.excludedPages.has(deleted.id)) {
+      // 被排除实体不输出地址（D-162）。
+      continue;
+    }
+    const address = addresses[deleted.id];
+    if (address === undefined || address === '') {
+      // 本语言未发布过该页 → 无地址可落（D-021），不猜地址。
+      continue;
+    }
+    if (occupiedAddresses.has(address)) {
+      continue;
+    }
+    const landing = withdrawnLandingPage(
+      {
+        id: deleted.id,
+        address,
+        title: deleted.title === '' ? deleted.id : deleted.title,
+        layout: 'custom',
+        hreflang: [],
+      },
+      ctx,
+      aliasInputs,
+      input.sha256Hex,
+      null,
+    );
+    pageDrafts.push({ composed: landing, workIds: [], assetIds: [], hasFollow: false });
+    occupiedAddresses.add(address);
   }
 
   // 数组顺序固定按 path 升序，避免输入顺序影响产物清单（§4「数组顺序有语义」）。
