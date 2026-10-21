@@ -28,6 +28,9 @@ export default [
       // 不在任何 tsconfig project 里而报 parsing error。
       '**/.zcode/**',
       '.changeset/**',
+      // 说明书生成物（ADR-0036）：scripts/gen-skills.mjs 的产出，内容一致性由
+      // pnpm skills:check 把关，lint 不掺手。
+      'packages/skill-cli/src/skills.generated.ts',
     ],
   },
   js.configs.recommended,

@@ -39,6 +39,7 @@ import {
 } from '../errors.js';
 import { withWriteLock } from '../lock.js';
 import { versionGate } from '../project.js';
+import { SHARED_VERSION_JSON, SKILL_FILES } from '../skills.generated.js';
 import { failed, succeeded, type CommandContext, type CommandOutcome } from '../types.js';
 
 /** 骨架顶层文件名（`project-layout.md` §2）。 */
@@ -69,6 +70,8 @@ const IMAGE_EXTENSIONS: ReadonlySet<string> = new Set([
  *
  * 只忽略「本机状态」与「可重建产物」：草稿、事务目录、锁、派生图与产物清单都在里面，
  * 而 `assets/originals/` 按 D-031 默认不提交——原件大、有备份、可由用户自己决定。
+ * `.trash/` 是删除回收区，不进 Git（ADR-0038 §2.2）：既有项目由写入 `.trash/` 的
+ * 命令幂等补该行（`@psb/project-io` 的 `ensureTrashGitignoreLine`）。
  */
 const GITIGNORE_TEXT = [
   '# 由 psb init 生成（project-layout.md §10）',
@@ -76,6 +79,7 @@ const GITIGNORE_TEXT = [
   '.txn/',
   '.drafts/',
   '.studio/',
+  '.trash/',
   'dist/',
   'assets/originals/',
   '',
@@ -281,6 +285,14 @@ async function writeSkeleton(
 
   created.push(...SKELETON_ENTRIES);
 
+  // 说明书出厂包（ADR-0033 §2.1 / ADR-0036）：内容一律来自生成物常量（D-171，
+  // init 不读任何外部资源目录）；目标已存在则跳过，不覆盖用户改过的文件。
+  const skillFiles = await writeSkillBundle(root, written);
+  created.push(...skillFiles);
+  if (skillFiles.length > 0) {
+    progress(`说明书 ${skillFiles.length} 个文件 → .agents/skills/`);
+  }
+
   if (init.assetsDir !== undefined) {
     progress(`导入素材：${init.assetsDir}`);
     const result = await importAssets(ctx, init, root, written);
@@ -303,6 +315,43 @@ async function writeSkeleton(
   // §5.1 / §7：`--no-commit` 只管首次 commit，`git init` 照跑。
   if (!global.noCommit) {
     await commitInitial(ctx, root, project, created, written, progress);
+  }
+
+  return created;
+}
+
+/**
+ * 写说明书出厂包（ADR-0033 §2.1、ADR-0036 §2.5）。
+ *
+ * 16 份 `SKILL.md` 与 `_shared/version.json` 的内容一律来自生成物
+ * `skills.generated.ts`（D-171：init 不读任何外部资源目录，开发态 / npm 包 /
+ * 安装包走同一条代码路径）。「目标已存在则跳过，不覆盖」：被用户或 AI 改过的
+ * 说明书是用户资产（ADR-0033 §2.4），init 只补缺失的文件。
+ *
+ * 返回 POSIX 相对路径（进 `created`，即首笔提交的 stage 清单——`.agents/` 进 Git）。
+ */
+async function writeSkillBundle(root: string, written: string[]): Promise<string[]> {
+  const created: string[] = [];
+
+  for (const [key, file] of Object.entries(SKILL_FILES)) {
+    const relativePath = `.agents/skills/${key}`;
+    const absolute = join(root, ...relativePath.split('/'));
+    if (await existsFile(absolute)) {
+      continue;
+    }
+    await writeTextAtomic(absolute, file.content);
+    written.push(absolute);
+    created.push(relativePath);
+  }
+
+  // 清单在 `.agents/_shared/`，不在 `.agents/skills/` 里：仓库与用户项目同一口径，
+  // 唯一真源（ADR-0040；ADR-0033 §2.1 原文即此路径）。
+  const manifestRelative = '.agents/_shared/version.json';
+  const manifestAbsolute = join(root, ...manifestRelative.split('/'));
+  if (!(await existsFile(manifestAbsolute))) {
+    await writeTextAtomic(manifestAbsolute, SHARED_VERSION_JSON);
+    written.push(manifestAbsolute);
+    created.push(manifestRelative);
   }
 
   return created;

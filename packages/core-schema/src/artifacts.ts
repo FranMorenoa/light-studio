@@ -287,6 +287,42 @@ export interface ComposedSite {
 }
 
 /**
+ * 已删除页面的落点输入（`build-output.md` §9、ADR-0038 §2.4、ADR-0041 §2.1）。
+ *
+ * 页面移入项目根 `.trash/` 后实体已不在 `content/`，但地址保留；compose 据此在
+ * 旧地址上生成 `kind: 'withdrawn'` 说明页。由构建编排读 `.trash/manifest.json`
+ * 后传入（compose 保持纯函数不读盘）；回收区缺失或清单损坏时调用方传空——
+ * 退化为不生成、不报错（ADR-0038 §2.4）。
+ */
+export interface DeletedPageLanding {
+  readonly id: string;
+  readonly title: string;
+}
+
+/**
+ * 已删除作品的落点输入（ADR-0038 §2.4「回原归属」、ROADMAP §4 执行条目 2）。
+ *
+ * 作品移入项目根 `.trash/` 后详情地址保留；compose 在旧地址上生成落点页——能解析出
+ * 原归属（组照详情 / 所属合集的呈现页）时落 `moved-alias` 形态（带去向链接、无自动
+ * 跳转，§9 既有唯一带去向的产物形态），解析不出时退化为无去向的 `withdrawn` 说明页。
+ * 由构建编排读 `.trash/manifest.json` 与回收区作品文件后传入（compose 保持纯函数
+ * 不读盘）；回收区缺失或清单损坏时调用方传空——不生成、不报错。
+ *
+ * 删除合集不进这里：合集没有地址（`data-model.md` §6.1），「回父合集/最外层」
+ * （站长 2026-10-21 拍板）只记在删除时 `.trash/` 落点判定（`project-io` 的
+ * `TrashLanding`）里，产物层没有可落的地址。
+ */
+export interface DeletedWorkLanding {
+  readonly id: string;
+  /** 删除时记录的标题（manifest `title`）；空串由 compose 回退 id。 */
+  readonly title: string;
+  /** 单图作品的照片 id（`kind:'single'` 且回收区 frontmatter 可读时才有；组照为 null）。 */
+  readonly assetId: string | null;
+  /** 删除时点所属合集 id（manifest `references.collectionIds` 快照，顺序即 collections.json 顺序）。 */
+  readonly collectionIds: readonly string[];
+}
+
+/**
  * `composeSite` 的输入。不接收模板束：加载与契约校验归编排层（ADR-0017 / D-074）。
  */
 export interface ComposeInput {
@@ -321,6 +357,17 @@ export interface ComposeInput {
     readonly pageIds: readonly string[];
     readonly workIds: readonly string[];
   };
+  /**
+   * 已删除页面的落点输入（ADR-0041 §2.1，形状见 `DeletedPageLanding`）：
+   * 旧地址生成 `kind: 'withdrawn'` 说明页；缺省 = 回收区不可用，不生成也不报错。
+   */
+  deletedPages?: readonly DeletedPageLanding[];
+  /**
+   * 已删除作品的落点输入（ADR-0038 §2.4「回原归属」，形状见 `DeletedWorkLanding`）：
+   * 旧地址按原归属生成带去向的 `moved-alias` 落点页，解析不出退化为 `withdrawn`；
+   * 缺省 = 回收区不可用，不生成也不报错。
+   */
+  deletedWorks?: readonly DeletedWorkLanding[];
   /** 哈希原语，由调用方注入（ADR-0008）。 */
   sha256Hex: Sha256Hex;
 }

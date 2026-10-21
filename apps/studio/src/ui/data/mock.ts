@@ -558,6 +558,28 @@ export function createMockClient(): StudioClient {
         value: { savedAt: new Date().toISOString(), revision },
       });
     },
+    deletePage: (id) => {
+      const content = pageContents.get(id);
+      if (content === undefined) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'not-found', path: `content/pages/${id}.md` },
+        });
+      }
+      // 首页禁止删除（ADR-0044 / D-183）：与真实服务同一信封——路由层 precondition
+      // home-protected（studio-http.md §3 的 page delete 行），mock 不另造语义。
+      if (content.frontmatter['kind'] === 'home') {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'home-protected', path: `content/pages/${id}.md` },
+        });
+      }
+      pageContents.delete(id);
+      revision += 1;
+      return Promise.resolve({ ok: true as const, value: { id } });
+    },
     savePage: (id, patch) => {
       const content = pageContents.get(id);
       if (content === undefined) {

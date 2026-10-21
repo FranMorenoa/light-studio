@@ -34,7 +34,13 @@ export const ENV_REASONS = [
   'io-error',
 ] as const;
 
-/** `precondition.reason` 的封闭集合。 */
+/**
+ * `precondition.reason` 的封闭集合。
+ *
+ * `not-found` / `invalid-parent` / `parent-cycle` / `nav-slot-occupied` 四个键是
+ * ADR-0037 §2.3 ②④⑥⑧ 与 §2.4.3 点名的机器键（id 不存在、换父非法、换父成环、
+ * 导航槽被占），不是实现自造；新增键仍等于改契约。
+ */
 export const PRECONDITION_REASONS = [
   'not-a-project',
   'target-not-empty',
@@ -42,6 +48,10 @@ export const PRECONDITION_REASONS = [
   'manifest-mismatch',
   'dist-missing',
   'invalid-state',
+  'not-found',
+  'invalid-parent',
+  'parent-cycle',
+  'nav-slot-occupied',
 ] as const;
 
 export type EnvReason = (typeof ENV_REASONS)[number];

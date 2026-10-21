@@ -14,7 +14,7 @@ sources:
 
 # 分级检查规则（G-04 · 草案 v0.1）
 
-> **状态：草案 2026-10-18，未冻结。** 冻结前 §9 的 5 条待确认需要有结论。
+> **状态：本文结论已冻结；文中『草案』字样为历史遗留，以 frontmatter status 为准。**
 > **上游**：`MODULES.md` M07-R03 / M07-R04 / M07-R05 / M07-R08（分级与结论绑定）、`ARCHITECTURE.md` C-05 / C-08 / C-12 / C-14 与 §11.4、`data-model.md` §7 不变量 I-01～I-12、`build-output.md` §4 指纹与 §5 过期判断、`project-layout.md` §9 路径安全。
 > **下游**：`diagnostics.md`（每条规则只能发它表里的 code）、`packages/checks`（每条规则一个纯函数）、`packages/skill-cli`（命令与退出码）。
 

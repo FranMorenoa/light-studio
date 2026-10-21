@@ -15,7 +15,10 @@
     }
   },
   "scripts": {
-    "check": "pnpm typecheck && pnpm lint && pnpm deps:check && pnpm format:check && pnpm test",
+    "check": "pnpm skills:check && pnpm commands:check && pnpm typecheck && pnpm lint && pnpm deps:check && pnpm format:check && pnpm test",
+    "skills:gen": "node scripts/gen-skills.mjs",
+    "skills:check": "node scripts/gen-skills.mjs --check",
+    "commands:check": "node scripts/check-commands-docs.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
     "deps:check": "depcruise --config packages/.dependency-cruiser.js packages apps",
@@ -23,6 +26,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:trigger": "node scripts/trigger-scenarios.mjs",
     "test:desktop": "pnpm --filter @psb/desktop build && playwright test -c playwright.desktop.config.ts",
     "studio": "pnpm --filter @psb/studio serve",
     "desktop": "pnpm --filter @psb/desktop start",

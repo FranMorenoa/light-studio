@@ -276,6 +276,7 @@ function composedWork(): ComposedWork {
       text: { 'zh-CN': '雪地里的脚印' },
       customFields: [],
       createdAt: '2026-01-01T00:00:00.000Z',
+      withdrawn: false,
       assetId: 'asset-snow',
     },
     cover: composedImage(),

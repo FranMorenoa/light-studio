@@ -3,7 +3,7 @@ title: 数据模型
 summary: 摄影建站工具的实体、字段、不变量与 open questions（G-01）
 status: frozen
 frozen: 2026-10-18
-updated: 2026-10-18
+updated: 2026-10-21
 sources:
   - E:\project\code\lnsylight-planning\docs\plans\2026-10-07-摄影建站工具PRD初稿.md
   - E:\project\code\lnsylight-planning\docs\product\photography-site-builder\MODULES.md
@@ -155,6 +155,7 @@ export const zWorkBase = z.object({
   text: zLocalized(z.string()), // 作品级正文，可空；与 Asset.text 是两份，互不覆盖
   customFields: z.array(zCustomField), // M03-R05 自定义文字栏，各件值独立
   createdAt: z.string().datetime(),
+  withdrawn: z.boolean().default(false), // 撤下：文件与地址保留、站点不出现（ADR-0041 / D-179）
 });
 
 export const zSingleWork = zWorkBase.extend({
@@ -184,6 +185,7 @@ export const zCustomField = z.object({
 2. **`text` 出现两处（Asset 与 Work）是刻意的**：照片的共用正文跟着照片走，组照的正文跟着组照走；M04-R01 要求两者分开。任何「把组正文写进成员照片」的实现都会在移出成员时丢字。
 3. **`sceneNotes` 用 `Record<assetId, string>`**：它只在组内语境成立，离开这个组就该消失，所以不写进 Asset。
 4. **`coverAssetId` 允许 null**：M04-R02 默认首张；用 null 表示「跟随首张」，这样重排成员时封面自动跟着动，而不是记住一个已失效的 id。
+5. **`withdrawn` 镜像 `Page.withdrawn`**（ADR-0041 / D-179）：撤下 = 站点不出现、文件保留、地址保留；详情地址的产物落 `kind: 'withdrawn'` 说明页（`build-output.md` §9），取材展开按静默过滤处理（同 D-162 排除口径，不产诊断）。取回 = 置回 `false`。
 
 ---
 
@@ -198,10 +200,12 @@ export const zCollection = z.object({
   name: z.string(),             // 显示字符 ≤20
   order: z.number().int(),      // 同级排序
   workIds: z.array(zId),        // 成员是引用，不复制（M05-R01）
+  withdrawn: z.boolean().default(false), // 撤下：成员不进 follow 展开（ADR-0041 / D-179）；合集无地址，无产物形态
 });
 ```
 
 - 合集**没有** `path` / `slug` 字段：M05-R01 明确「与文件夹/路径/导航分离」，地址只属于页面与作品。
+- `withdrawn: true` 表示合集**撤下**（ADR-0041 / D-179）：`follow` 展开不再取其成员，目录计数同口径排除；子合集不受牵连（D-131 不级联），各自独立。合集无地址，撤下不产生任何产物形态。
 - 删除父合集前必须先把子合集安置（M05-R01 的异常），这是校验规则（G-04），不是 schema 约束。
 
 ### 6.2 Page

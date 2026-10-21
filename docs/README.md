@@ -70,6 +70,16 @@ status: living
 - [ADR-0034：收工兜底提交——`session end` 在释放锁前补一笔](adr/0034-session-end-fallback-commit.md)
 - [ADR-0035：模板是可改的项目文件，升级只覆盖没被改过的](adr/0035-template-editable-upgrade.md)
 - [ADR-0036：说明书的出厂形态——生成成代码，构建期校验摘要](adr/0036-skill-bundle-packaging-form.md)
+- [ADR-0037：命令面 5 → 18——内容读、结构写、撤下取回与打包导出](adr/0037-command-surface-5-to-18.md)
+- [ADR-0038：删除语义与回收区——可恢复删除、旧链接落点与界面告知](adr/0038-delete-semantics-and-trash.md)
+- [ADR-0039：交卷清单由提交时对着真实改动算](adr/0039-delivery-manifest-from-git.md)
+- [ADR-0040：说明书版本清单统一到 `.agents/_shared/`——唯一真源，仓库与用户项目同口径](adr/0040-skill-manifest-single-path.md)
+- [ADR-0041：删除可恢复收尾授权——撤下落点页、作品/合集撤下字段与界面删除接线](adr/0041-withdrawn-landing-and-entity-fields.md)
+- [ADR-0042：补授 project-layout.md 的 .trash/ 目录定义](adr/0042-project-layout-trash-backfill.md)
+- [ADR-0043：Studio 页面删除路由——契约先行授权与路由形状](adr/0043-studio-page-delete-route.md)
+- [ADR-0044：首页禁止删除与删除载荷契约收编](adr/0044-home-delete-guard-and-payload-contract.md)
+- [ADR-0045：补授 checks.md 的状态句勘误](adr/0045-checks-status-sentence-erratum-backfill.md)
+- [ADR-0046：补授 testing.md 的状态句勘误](adr/0046-testing-status-sentence-erratum-backfill.md)
 
 ## 开发与发布（dev/）
 
@@ -133,4 +143,5 @@ status: living
 - [Wave 8 收尾报告：桌面壳收口（安装器 / e2e / 托盘与通知）](records/2026-10-20-w8-report.md)
 - [Wave 9 工作日志（studio-w9-depth）](records/2026-10-20-w9-log.md)
 - [Wave 9 收尾报告：阶段 2 深度三项（排除产物 / 用户模板 / 模块字段编辑）](records/2026-10-20-w9-report.md)
+- [skill-cli 夜间工作手记（2026-10-21）](records/2026-10-21-skill-cli-夜间工作手记.md)
 - [记录层约定](records/README.md) —— docs/records/ 放什么、怎么命名、为什么只增不改；发布与治理变更记录的固定四项

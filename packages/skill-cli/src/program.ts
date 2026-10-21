@@ -14,10 +14,12 @@
 import {
   COMMAND_NAMES,
   COMMAND_OPTIONS,
+  CONTENT_OPTIONS,
   GLOBAL_OPTIONS,
   SESSION_ACTIONS,
   SESSION_OPTIONS,
   type CommandName,
+  type ContentActionPath,
   type OptionSpec,
   type SessionAction,
 } from './args.js';
@@ -26,15 +28,15 @@ import type { KernelDeps } from './types.js';
 
 /** 一条命令的公开描述：名字、一句话摘要、参数面、是否写盘、是否取锁（§2.1 的表）。 */
 export interface CommandSpec {
-  readonly name: CommandName | `${CommandName} ${SessionAction}`;
+  readonly name: CommandName | `${CommandName} ${SessionAction}` | `content ${string}`;
   readonly summary: string;
   /** 本命令自己的选项（不含全局选项）。 */
   readonly options: readonly OptionSpec[];
-  /** 是否写盘（`check` / `verify` / `session status` 为 false）。 */
+  /** 是否写盘（`check` / `verify` / `session status` / 读命令与 `export` 为 false）。 */
   readonly writes: boolean;
   /** 是否需要在写之前取 `.lock`。 */
   readonly takesLock: boolean;
-  /** 阶段 1 是否已实现；未实现的必须回 `precondition: 'not-implemented'`（§2.1 注 2）。 */
+  /** 是否已实现；未实现的必须回 `precondition: 'not-implemented'`（§2.1 注 2）。 */
   readonly implemented: boolean;
 }
 
@@ -45,6 +47,9 @@ const COMMAND_SUMMARY: Readonly<Record<CommandName, string>> = {
   publish: '构建（强制重建）并发布到正式目录',
   verify: 'check --level publish 的纯别名',
   session: '会话锁：begin / status / end / force-unlock',
+  content: '内容目录与结构：list / show / work|collection create|delete / hide / restore',
+  link: '结构关系：link set --work | --collection | --nav | --page',
+  export: '打包既有 dist/ 为 zip（不联网、不产生「已上线」）',
 };
 
 const SESSION_SUMMARY: Readonly<Record<SessionAction, string>> = {
@@ -54,9 +59,29 @@ const SESSION_SUMMARY: Readonly<Record<SessionAction, string>> = {
   'force-unlock': '人工确认后强制释放任意锁（不回滚、不留副本）',
 };
 
-/** 阶段 1 未实现的两条命令（`skill-commands.md` §2 的「阶段」列）。 */
-// Wave 5 起 publish 已实现（skill-commands.md §5.4）；本集合为空，留给未来未实现的命令。
-const NOT_IMPLEMENTED: ReadonlySet<CommandName> = new Set<CommandName>([]);
+/** ADR-0037 §2.3 的 13 条内容与结构命令（规范动作路径 → 摘要）。 */
+const CONTENT_SUMMARY: Readonly<Record<ContentActionPath, string>> = {
+  list: '目录卡：id、名称、所属、状态、路径；坏文件列末尾并计数',
+  show: '单实体完整 JSON + 源文件路径 + 引用它的页面',
+  'work create': '由素材 id 建作品骨架（1 个 = single、多个 = series）',
+  'work delete': '移入 .trash/（ADR-0038），返回牵连清单',
+  'collection create': '建合集骨架，缺省名「未命名合集」',
+  'collection delete': '移入 .trash/，返回牵连清单；不级联',
+  hide: '撤下：站点不出现，文件与地址保留（页面走 withdrawn）',
+  restore: '取回撤下的内容',
+};
+
+/**
+ * 读命令与写命令的划分（skill-commands.md §2.1 的「写盘 / 取锁」列 + ADR-0037 §2.1.4：
+ * 所有写入类新命令取锁；读命令与 export 不取锁）。
+ */
+const CONTENT_READ_ACTIONS: ReadonlySet<ContentActionPath> = new Set<ContentActionPath>([
+  'list',
+  'show',
+]);
+
+/** 阶段 1 未实现的命令；本集合为空，留给未来未实现的命令（§2.1 注 2 的纪律常驻）。 */
+const NOT_IMPLEMENTED: ReadonlySet<string> = new Set<string>([]);
 
 function specFor(name: CommandName): readonly CommandSpec[] {
   if (name === 'session') {
@@ -69,14 +94,24 @@ function specFor(name: CommandName): readonly CommandSpec[] {
       implemented: true,
     }));
   }
+  if (name === 'content') {
+    return (Object.keys(CONTENT_SUMMARY) as ContentActionPath[]).map((action) => ({
+      name: `content ${action}`,
+      summary: CONTENT_SUMMARY[action],
+      options: CONTENT_OPTIONS[action],
+      writes: !CONTENT_READ_ACTIONS.has(action),
+      takesLock: !CONTENT_READ_ACTIONS.has(action),
+      implemented: !NOT_IMPLEMENTED.has(`content ${action}`),
+    }));
+  }
   return [
     {
       name,
       summary: COMMAND_SUMMARY[name],
       options: COMMAND_OPTIONS[name],
-      writes: name === 'init' || name === 'build' || name === 'publish',
-      // `check` / `verify` 永不取锁（§5.2 / §4.2）。
-      takesLock: name === 'init' || name === 'build' || name === 'publish',
+      writes: name === 'init' || name === 'build' || name === 'publish' || name === 'link',
+      // `check` / `verify` / 读命令 / `export` 永不取锁（§5.2 / §4.2 / ADR-0037 §2.1.4）。
+      takesLock: name === 'init' || name === 'build' || name === 'publish' || name === 'link',
       implemented: !NOT_IMPLEMENTED.has(name),
     },
   ];

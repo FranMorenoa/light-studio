@@ -21,6 +21,10 @@ export interface EntityIndex {
   /** 发布级排除的作品（ADR-0031 / D-162）：引用处直接过滤，不报缺件。 */
   readonly excludedWorks: ReadonlySet<string>;
   readonly excludedPages: ReadonlySet<string>;
+  /** 撤下的作品（ADR-0041 / D-179）：与排除同口径，引用处直接过滤，不报缺件。 */
+  readonly withdrawnWorks: ReadonlySet<string>;
+  /** 撤下的合集（ADR-0041 / D-179）：`follow` 不再展开其成员，子合集不受牵连。 */
+  readonly withdrawnCollections: ReadonlySet<string>;
 }
 
 export interface ClosureInput {
@@ -43,6 +47,12 @@ export function indexEntities(input: ClosureInput): EntityIndex {
     assets: new Map(input.assets.map((asset) => [asset.id, asset])),
     excludedWorks: new Set(input.exclude?.workIds ?? []),
     excludedPages: new Set(input.exclude?.pageIds ?? []),
+    withdrawnWorks: new Set(input.works.filter((work) => work.withdrawn).map((work) => work.id)),
+    withdrawnCollections: new Set(
+      input.collections
+        .filter((collection) => collection.withdrawn)
+        .map((collection) => collection.id),
+    ),
   };
 }
 
@@ -79,8 +89,9 @@ export function expandWork(
   missingField: string,
 ): WorkExpansion {
   const diagnostics: Diagnostic[] = [];
-  if (index.excludedWorks.has(workId)) {
-    // 用户显式排除不是内容缺件：引用处静默过滤（ADR-0031 / D-162）。
+  if (index.excludedWorks.has(workId) || index.withdrawnWorks.has(workId)) {
+    // 用户显式排除（ADR-0031 / D-162）与撤下（ADR-0041 / D-179）都不是内容缺件：
+    // 引用处静默过滤，不报缺件；详情页的落点由 composeSite 的详情循环单独处理。
     return { work: null, assetIds: [], diagnostics };
   }
   const work = index.works.get(workId);
@@ -191,6 +202,20 @@ export function expandModule(
           collectionId,
         }),
       );
+      return;
+    }
+    if (index.withdrawnCollections.has(collectionId)) {
+      // 撤下的合集（ADR-0041 / D-179）：成员不进取材（站点不出现），也不计入展开到的
+      // 合集；子合集不受牵连（D-131 不级联），各自按自己的状态继续展开。
+      if (!includeDescendants) {
+        return;
+      }
+      const hiddenAncestors = [...ancestors, collectionId];
+      for (const child of index.collections.values()) {
+        if (child.parentId === collectionId) {
+          walkCollection(child.id, true, hiddenAncestors);
+        }
+      }
       return;
     }
     if (!collectionIds.includes(collectionId)) {

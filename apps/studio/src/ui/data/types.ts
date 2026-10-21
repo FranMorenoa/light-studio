@@ -287,6 +287,15 @@ export interface CollectionIdPayload {
 }
 
 /**
+ * POST /api/content/page/:id/delete 的成功载荷（studio-http.md §3，ADR-0043 / D-182）。
+ * 服务端还回 `trashPath` 与 `detached`（牵连清单：导航槽位、子页 id），界面删除后
+ * 重拉 state，不逐字段消费，类型只声明用到的 `id`。
+ */
+export interface PageIdPayload {
+  readonly id: string;
+}
+
+/**
  * POST /api/check 的成功载荷。完整 report / conclusions 形状以 skill-commands.md §3
  * 为唯一权威；第一波界面只消费 `report.diagnostics`，其余字段原样透传不解析。
  */

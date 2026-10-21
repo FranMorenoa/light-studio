@@ -104,7 +104,8 @@ export const zhCNMessages = {
     dirty: '有未保存的修改',
     dissolveHeading: '解散整组',
     dissolve: '解散整组',
-    dissolveConfirm: '确认解散？只删除这件组照作品，照片素材保留。',
+    dissolveConfirm:
+      '确认解散？作品会移入项目文件夹里的回收区（.trash/），照片素材保留。回收区仅在本机项目文件夹完整时有效。',
     dissolveConfirmYes: '确认解散',
     dissolveCancel: '取消',
     dissolving: '正在解散…',
@@ -229,12 +230,15 @@ export const zhCNMessages = {
     worksEmpty: '这个合集还没有作品。',
     deleteHeading: '删除合集',
     delete: '删除合集',
-    deleteConfirm: '确认删除？只删除这条合集本身，里面的作品文件不受影响。',
+    deleteConfirm:
+      '确认删除？合集会移入项目文件夹里的回收区（.trash/），里面的作品文件不受影响。回收区仅在本机项目文件夹完整时有效。',
     deleteConfirmYes: '确认删除',
     deleteCancel: '取消',
     deleting: '正在删除…',
     deleteBlocked: '删除失败：这个合集还有下级合集，先把它们移走或删除。',
+    deleteBlockedReferenced: '删除失败：这个合集被页面展列引用，先在对应页面里移除引用。',
     deleteChildren: '下级合集：{names}',
+    deleteReferencedPaths: '引用文件：{paths}',
     saving: '保存中…',
     saved: '已保存。',
     saveFailed: '保存失败',
@@ -265,6 +269,15 @@ export const zhCNMessages = {
     navigationLabel: '进导航',
     withdrawnLabel: '撤下页面',
     withdrawnHint: '撤下后不进导航与站点地图，页面文件保留，可随时恢复。',
+    deleteHeading: '删除页面',
+    delete: '删除页面',
+    deleteConfirm:
+      '确认删除？页面会移入项目文件夹里的回收区（.trash/），指向它的导航条目一并移除。回收区仅在本机项目文件夹完整时有效。',
+    deleteConfirmYes: '确认删除',
+    deleteCancel: '取消',
+    deleting: '正在删除…',
+    deleteFailed: '删除失败',
+    deleteBlockedHome: '删除失败：首页是站点入口，不能删除。',
     modulesSection: {
       heading: '页面模块（按展示顺序）',
       empty: '这个页面还没有模块。',
@@ -543,7 +556,8 @@ export const enMessages = {
     dirty: 'Unsaved changes',
     dissolveHeading: 'Dissolve the series',
     dissolve: 'Dissolve the series',
-    dissolveConfirm: 'Dissolve for sure? Only this series work is deleted; the photos stay.',
+    dissolveConfirm:
+      'Dissolve for sure? The work moves into the project folder\u2019s trash (.trash/); the photos stay. The trash only works while the project folder on this machine stays complete.',
     dissolveConfirmYes: 'Dissolve',
     dissolveCancel: 'Cancel',
     dissolving: 'Dissolving…',
@@ -673,13 +687,16 @@ export const enMessages = {
     deleteHeading: 'Delete collection',
     delete: 'Delete collection',
     deleteConfirm:
-      'Delete for sure? Only this collection entry is removed; the work files inside are untouched.',
+      'Delete for sure? The collection moves into the project folder\u2019s trash (.trash/); the work files inside are untouched. The trash only works while the project folder on this machine stays complete.',
     deleteConfirmYes: 'Delete',
     deleteCancel: 'Cancel',
     deleting: 'Deleting…',
     deleteBlocked:
       'Cannot delete: this collection still has child collections; move or delete them first.',
+    deleteBlockedReferenced:
+      'Cannot delete: this collection is shown by a page (follow); remove the reference there first.',
     deleteChildren: 'Child collections: {names}',
+    deleteReferencedPaths: 'Referencing files: {paths}',
     saving: 'Saving…',
     saved: 'Saved.',
     saveFailed: 'Save failed',
@@ -712,6 +729,15 @@ export const enMessages = {
     withdrawnLabel: 'Withdraw the page',
     withdrawnHint:
       'A withdrawn page leaves the navigation and the sitemap; the file is kept and can be restored.',
+    deleteHeading: 'Delete page',
+    delete: 'Delete page',
+    deleteConfirm:
+      'Delete for sure? The page moves into the project folder\u2019s trash (.trash/); navigation entries pointing to it are removed as well. The trash only works while the project folder on this machine stays complete.',
+    deleteConfirmYes: 'Delete',
+    deleteCancel: 'Cancel',
+    deleting: 'Deleting…',
+    deleteFailed: 'Delete failed',
+    deleteBlockedHome: 'Cannot delete: the home page is the site entry and cannot be removed.',
     modulesSection: {
       heading: 'Page modules (in display order)',
       empty: 'This page has no modules yet.',

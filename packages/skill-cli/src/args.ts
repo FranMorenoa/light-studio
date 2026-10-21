@@ -22,11 +22,44 @@ import { findRule, type RuleId } from '@psb/checks';
 
 import { usageError, type CliFailure } from './errors.js';
 
-/** 五条业务命令 + 会话锁组。 */
-export type CommandName = 'init' | 'check' | 'build' | 'publish' | 'verify' | 'session';
+/**
+ * 业务命令：既有 5 条 + 会话锁组 + ADR-0037 的 13 条内容与结构命令
+ * （`content` 6 个动作路径、`link set`、`export`）。
+ */
+export type CommandName =
+  'init' | 'check' | 'build' | 'publish' | 'verify' | 'session' | 'content' | 'link' | 'export';
 
 /** `psb session` 的四个动作。 */
 export type SessionAction = 'begin' | 'status' | 'end' | 'force-unlock';
+
+/** `psb content` 的第一级动作（ADR-0037 §2.3）。 */
+export type ContentAction = 'list' | 'show' | 'work' | 'collection' | 'hide' | 'restore';
+
+/** `content work|collection` 的第二级动作；list/show/hide/restore 到第一级为止。 */
+export type ContentEntityAction = 'create' | 'delete';
+
+/** 内容实体的目录类型（①②用四值；⑪⑫ hide/restore 不含 series，见 ADR-0037 §2.3）。 */
+export type ContentKind = 'work' | 'collection' | 'page' | 'series';
+
+/** hide / restore 的类型枚举（ADR-0037 ⑪）。 */
+export type HideKind = 'work' | 'collection' | 'page';
+
+/**
+ * `content` 命令的规范动作路径（信封 `command` 字段与提交 subject 的命令名）。
+ * 例如 `content work create` 是三个 argv 词、一个动作。
+ */
+export type ContentActionPath =
+  | 'list'
+  | 'show'
+  | 'hide'
+  | 'restore'
+  | 'work create'
+  | 'work delete'
+  | 'collection create'
+  | 'collection delete';
+
+/** `psb link set` 的四种模式（ADR-0037 ⑦⑧⑨⑩）。 */
+export type LinkMode = 'work' | 'collection' | 'nav' | 'page';
 
 /** §3.1 的四级检查时机（与 `core-schema` 的 `DiagnosticCategory` 同值）。 */
 export const CHECK_LEVELS: readonly DiagnosticCategory[] = [
@@ -85,6 +118,70 @@ export interface SessionArgs {
   readonly reason?: string;
 }
 
+/** ① `content list`（ADR-0037 §2.3 ①）。 */
+export interface ContentListArgs {
+  readonly type?: ContentKind;
+  readonly limit: number;
+  readonly cursor?: string;
+}
+
+/** ② `content show`。 */
+export interface ContentShowArgs {
+  readonly type: ContentKind;
+  readonly id: string;
+}
+
+/** ③ `content work create`。 */
+export interface WorkCreateArgs {
+  readonly collection: string;
+  readonly assets?: readonly string[];
+}
+
+/** ④⑥ `content work delete` / `content collection delete` 共用。 */
+export interface EntityDeleteArgs {
+  readonly id: string;
+}
+
+/** ⑤ `content collection create`。 */
+export interface CollectionCreateArgs {
+  readonly parent?: string;
+}
+
+/** ⑪⑫ `content hide` / `content restore` 共用。 */
+export interface ContentHideArgs {
+  readonly type: HideKind;
+  readonly id: string;
+}
+
+/** ⑦⑧⑨⑩ `link set` 的四模式参数；`mode` 由出现的目标选项唯一决定。 */
+export interface LinkSetArgs {
+  readonly mode: LinkMode;
+  readonly work?: string;
+  readonly collection?: string;
+  readonly parent?: string;
+  readonly page?: string;
+  readonly slot?: number;
+  readonly modules?: string;
+}
+
+/** ⑬ `export`。 */
+export interface ExportArgs {
+  readonly out: string;
+}
+
+/** `content` 一条调用解析后的完整参数；载荷按 `action` 二选一。 */
+export interface ContentArgs {
+  readonly action: ContentActionPath;
+  readonly list?: ContentListArgs;
+  readonly show?: ContentShowArgs;
+  readonly workCreate?: WorkCreateArgs;
+  readonly workDelete?: EntityDeleteArgs;
+  readonly collectionCreate?: CollectionCreateArgs;
+  readonly collectionDelete?: EntityDeleteArgs;
+  readonly hide?: ContentHideArgs;
+  readonly restore?: ContentHideArgs;
+}
+
 export interface Invocation {
   readonly command: CommandName;
   readonly sessionAction?: SessionAction;
@@ -94,6 +191,9 @@ export interface Invocation {
   readonly build?: BuildArgs;
   readonly publish?: PublishArgs;
   readonly session?: SessionArgs;
+  readonly content?: ContentArgs;
+  readonly link?: LinkSetArgs;
+  readonly export?: ExportArgs;
   /** 规范化后的命令名，用于信封的 `command` 字段（如 `session begin`）。 */
   readonly commandLabel: string;
 }
@@ -154,6 +254,46 @@ export const COMMAND_OPTIONS: Readonly<Record<CommandName, readonly OptionSpec[]
   ],
   verify: [],
   session: [],
+  // `content` 的专属选项按动作路径放 CONTENT_OPTIONS，命令级为空（同 session 的分法）。
+  content: [],
+  link: [
+    { name: 'work', kind: 'value' },
+    { name: 'collection', kind: 'value' },
+    { name: 'parent', kind: 'value' },
+    { name: 'nav', kind: 'flag' },
+    { name: 'page', kind: 'value' },
+    { name: 'slot', kind: 'value' },
+    { name: 'modules', kind: 'value' },
+  ],
+  export: [{ name: 'out', kind: 'value' }],
+};
+
+/** `psb content` 各动作路径的专属选项（ADR-0037 §2.3 ①②③④⑤⑥⑪⑫）。 */
+export const CONTENT_OPTIONS: Readonly<Record<ContentActionPath, readonly OptionSpec[]>> = {
+  list: [
+    { name: 'type', kind: 'value' },
+    { name: 'limit', kind: 'value' },
+    { name: 'cursor', kind: 'value' },
+  ],
+  show: [
+    { name: 'type', kind: 'value' },
+    { name: 'id', kind: 'value' },
+  ],
+  hide: [
+    { name: 'type', kind: 'value' },
+    { name: 'id', kind: 'value' },
+  ],
+  restore: [
+    { name: 'type', kind: 'value' },
+    { name: 'id', kind: 'value' },
+  ],
+  'work create': [
+    { name: 'collection', kind: 'value' },
+    { name: 'assets', kind: 'value' },
+  ],
+  'work delete': [{ name: 'id', kind: 'value' }],
+  'collection create': [{ name: 'parent', kind: 'value' }],
+  'collection delete': [{ name: 'id', kind: 'value' }],
 };
 
 export const SESSION_OPTIONS: Readonly<Record<SessionAction, readonly OptionSpec[]>> = {
@@ -173,9 +313,34 @@ export const COMMAND_NAMES: readonly CommandName[] = [
   'publish',
   'verify',
   'session',
+  'content',
+  'link',
+  'export',
 ];
 
 export const SESSION_ACTIONS: readonly SessionAction[] = ['begin', 'status', 'end', 'force-unlock'];
+
+export const CONTENT_ACTIONS: readonly ContentAction[] = [
+  'list',
+  'show',
+  'work',
+  'collection',
+  'hide',
+  'restore',
+];
+
+export const CONTENT_ENTITY_ACTIONS: readonly ContentEntityAction[] = ['create', 'delete'];
+
+export const CONTENT_KINDS: readonly ContentKind[] = ['work', 'collection', 'page', 'series'];
+
+export const HIDE_KINDS: readonly HideKind[] = ['work', 'collection', 'page'];
+
+/** `link` 的子命令；v1 只有 `set`（ADR-0037 §2.3 ⑦–⑩）。 */
+export const LINK_ACTIONS = ['set'] as const;
+export type LinkAction = (typeof LINK_ACTIONS)[number];
+
+/** `link set` 允许的目标选项全集（越出本模式的选项在判值期按 usage 拒绝）。 */
+export const LINK_OPTIONS: readonly OptionSpec[] = COMMAND_OPTIONS.link;
 
 /* ------------------------------------------------------------------------------------------ */
 /* 切词                                                                                        */
@@ -184,6 +349,8 @@ export const SESSION_ACTIONS: readonly SessionAction[] = ['begin', 'status', 'en
 interface RawTokens {
   readonly command: string;
   readonly subcommand: string | undefined;
+  /** `content` 的第二级动作（`work create` 的 `create`）；其余命令恒为 undefined。 */
+  readonly sub2: string | undefined;
   readonly values: ReadonlyMap<string, readonly string[]>;
   readonly flags: ReadonlySet<string>;
 }
@@ -196,7 +363,21 @@ function isSessionAction(value: string): value is SessionAction {
   return (SESSION_ACTIONS as readonly string[]).includes(value);
 }
 
-/** 取值型的选项后面必须跟一个非选项的值；缺失时报 `usage`（§3.4）。 */
+function isContentAction(value: string): value is ContentAction {
+  return (CONTENT_ACTIONS as readonly string[]).includes(value);
+}
+
+function isContentEntityAction(value: string): value is ContentEntityAction {
+  return (CONTENT_ENTITY_ACTIONS as readonly string[]).includes(value);
+}
+
+/**
+ * 取值型的选项后面必须跟一个非选项的值；缺失时报 `usage`（§3.4）。
+ *
+ * 选项归属三层：全局 → 命令级 → 子命令级（`session <action>` 与
+ * `content <path>` 各有一张表）；`link set` 的选项全部挂在命令级一张表上，
+ * 越出所选模式的选项在判值期拒绝。
+ */
 function tokenize(argv: readonly string[]): RawTokens | CliFailure {
   const values = new Map<string, string[]>();
   const flags = new Set<string>();
@@ -204,6 +385,7 @@ function tokenize(argv: readonly string[]): RawTokens | CliFailure {
 
   let command: string | undefined;
   let subcommand: string | undefined;
+  let sub2: string | undefined;
   let commandSpecs: readonly OptionSpec[] = [];
 
   const findSpec = (name: string): OptionSpec | undefined => {
@@ -217,7 +399,15 @@ function tokenize(argv: readonly string[]): RawTokens | CliFailure {
     }
     const sessionSpec =
       command === 'session' ? SESSION_OPTIONS[subcommand as SessionAction] : undefined;
-    return sessionSpec?.find((option) => option.name === name);
+    const found = sessionSpec?.find((option) => option.name === name);
+    if (found !== undefined) {
+      return found;
+    }
+    const contentSpec =
+      command === 'content' && subcommand !== undefined
+        ? CONTENT_OPTIONS[contentActionPathOf(subcommand, sub2) as ContentActionPath]
+        : undefined;
+    return contentSpec?.find((option) => option.name === name);
   };
 
   for (let index = 0; index < argv.length; index += 1) {
@@ -262,22 +452,54 @@ function tokenize(argv: readonly string[]): RawTokens | CliFailure {
       if (!isCommandName(token)) {
         return usageError({
           arg: 'command',
-          expected: 'init | check | build | publish | verify | session',
+          expected: 'init | check | build | publish | verify | session | content | link | export',
           received: token,
         });
       }
       commandSpecs = COMMAND_OPTIONS[token];
       continue;
     }
-    if (command === 'session' && subcommand === undefined) {
-      if (!isSessionAction(token)) {
+    if (subcommand === undefined) {
+      if (command === 'session') {
+        if (!isSessionAction(token)) {
+          return usageError({
+            arg: 'session 的子命令',
+            expected: 'begin | status | end | force-unlock',
+            received: token,
+          });
+        }
+        subcommand = token;
+        continue;
+      }
+      if (command === 'content') {
+        if (!isContentAction(token)) {
+          return usageError({
+            arg: 'content 的子命令',
+            expected: 'list | show | work | collection | hide | restore',
+            received: token,
+          });
+        }
+        subcommand = token;
+        continue;
+      }
+      if (command === 'link') {
+        if (!(LINK_ACTIONS as readonly string[]).includes(token)) {
+          return usageError({ arg: 'link 的子命令', expected: 'set', received: token });
+        }
+        subcommand = token;
+        continue;
+      }
+      return usageError({ arg: `多余的位置参数`, expected: '无', received: token });
+    }
+    if (command === 'content' && sub2 === undefined && isContentEntityActionWorthy(subcommand)) {
+      if (!isContentEntityAction(token)) {
         return usageError({
-          arg: 'session 的子命令',
-          expected: 'begin | status | end | force-unlock',
+          arg: `content ${subcommand} 的子命令`,
+          expected: 'create | delete',
           received: token,
         });
       }
-      subcommand = token;
+      sub2 = token;
       continue;
     }
     return usageError({ arg: `多余的位置参数`, expected: '无', received: token });
@@ -286,12 +508,30 @@ function tokenize(argv: readonly string[]): RawTokens | CliFailure {
   if (command === undefined) {
     return usageError({
       arg: 'command',
-      expected: 'init | check | build | publish | verify | session',
+      expected: 'init | check | build | publish | verify | session | content | link | export',
+      received: '',
+    });
+  }
+  // `content work|collection` 必须落到第二级动作；只写 `psb content work` 不构成调用。
+  if (command === 'content' && isContentEntityActionWorthy(subcommand) && sub2 === undefined) {
+    return usageError({
+      arg: `content ${subcommand} 的子命令`,
+      expected: 'create | delete',
       received: '',
     });
   }
 
-  return { command, subcommand, values, flags };
+  return { command, subcommand, sub2, values, flags };
+}
+
+/** `work` / `collection` 还有第二级动作；list/show/hide/restore 到此为止。 */
+function isContentEntityActionWorthy(action: string | undefined): boolean {
+  return action === 'work' || action === 'collection';
+}
+
+/** 由两级子命令拼出规范动作路径（tokenizer 判值前的选项查表也用它）。 */
+function contentActionPathOf(sub1: string, sub2: string | undefined): string {
+  return sub2 === undefined ? sub1 : `${sub1} ${sub2}`;
 }
 
 /* ------------------------------------------------------------------------------------------ */
@@ -586,30 +826,322 @@ function parseSession(tokens: RawTokens): SessionArgs | CliFailure {
   };
 }
 
-/** `--no-commit` / `--wait` 只对写命令合法（§3.1）；多传是 `usage`，不是被忽略。 */
+/** —— ADR-0037 §2.3 的 13 条命令判值 —— */
+
+function isContentKind(value: string): value is ContentKind {
+  return (CONTENT_KINDS as readonly string[]).includes(value);
+}
+
+function isHideKind(value: string): value is HideKind {
+  return (HIDE_KINDS as readonly string[]).includes(value);
+}
+
+function parseContentKind(arg: string, raw: string): ContentKind | CliFailure {
+  if (!isContentKind(raw)) {
+    return usageError({ arg, expected: 'work | collection | page | series', received: raw });
+  }
+  return raw;
+}
+
+function parseContentId(arg: string, raw: string): string | CliFailure {
+  const parsed = zId.safeParse(raw);
+  if (!parsed.success) {
+    return usageError({ arg, expected: '26 位大写 ULID', received: raw });
+  }
+  return parsed.data;
+}
+
+function parseContentList(tokens: RawTokens): ContentListArgs | CliFailure {
+  const typeRaw = single(tokens, 'type');
+  const type = typeRaw === undefined ? undefined : parseContentKind('--type', typeRaw);
+  if (isFailure(type)) {
+    return type;
+  }
+  const limitRaw = single(tokens, 'limit');
+  let limit = 10;
+  if (limitRaw !== undefined) {
+    if (!/^\d+$/u.test(limitRaw)) {
+      return usageError({ arg: '--limit', expected: '整数 1–50', received: limitRaw });
+    }
+    limit = Number.parseInt(limitRaw, 10);
+    if (limit < 1 || limit > 50) {
+      return usageError({ arg: '--limit', expected: '整数 1–50', received: limitRaw });
+    }
+  }
+  const cursor = single(tokens, 'cursor');
+  if (cursor !== undefined && cursor.trim() === '') {
+    return usageError({ arg: '--cursor', expected: '非空游标', received: cursor });
+  }
+  return {
+    ...(type === undefined ? {} : { type }),
+    limit,
+    ...(cursor === undefined ? {} : { cursor }),
+  };
+}
+
+function parseContentShow(tokens: RawTokens): ContentShowArgs | CliFailure {
+  const typeRaw = single(tokens, 'type');
+  if (typeRaw === undefined) {
+    return usageError({
+      arg: '--type',
+      expected: '必填：work | collection | page | series',
+      received: '',
+    });
+  }
+  const type = parseContentKind('--type', typeRaw);
+  if (isFailure(type)) {
+    return type;
+  }
+  const idRaw = single(tokens, 'id');
+  if (idRaw === undefined) {
+    return usageError({ arg: '--id', expected: '必填：26 位大写 ULID', received: '' });
+  }
+  const id = parseContentId('--id', idRaw);
+  if (isFailure(id)) {
+    return id;
+  }
+  return { type, id };
+}
+
+function parseWorkCreate(tokens: RawTokens): WorkCreateArgs | CliFailure {
+  const collectionRaw = single(tokens, 'collection');
+  if (collectionRaw === undefined) {
+    return usageError({ arg: '--collection', expected: '必填：26 位大写 ULID', received: '' });
+  }
+  const collection = parseContentId('--collection', collectionRaw);
+  if (isFailure(collection)) {
+    return collection;
+  }
+  const assetsRaw = single(tokens, 'assets');
+  if (assetsRaw === undefined) {
+    // 数据模型里 Work 必须有图（single 的 assetId / series 的 members min(1)），
+    // 「零素材骨架」落不了盘，所以 --assets 实为必填（手记已记待拍板）。
+    return usageError({ arg: '--assets', expected: '至少一个素材 id（逗号分隔）', received: '' });
+  }
+  const assets: string[] = [];
+  for (const part of assetsRaw.split(',')) {
+    const id = parseContentId('--assets', part.trim());
+    if (isFailure(id)) {
+      return id;
+    }
+    assets.push(id);
+  }
+  return { collection, assets };
+}
+
+function parseEntityDelete(tokens: RawTokens, label: string): EntityDeleteArgs | CliFailure {
+  const idRaw = single(tokens, 'id');
+  if (idRaw === undefined) {
+    return usageError({ arg: '--id', expected: `必填：${label} 的 26 位大写 ULID`, received: '' });
+  }
+  const id = parseContentId('--id', idRaw);
+  if (isFailure(id)) {
+    return id;
+  }
+  return { id };
+}
+
+function parseCollectionCreate(tokens: RawTokens): CollectionCreateArgs | CliFailure {
+  const parentRaw = single(tokens, 'parent');
+  if (parentRaw === undefined) {
+    return {};
+  }
+  const parent = parseContentId('--parent', parentRaw);
+  if (isFailure(parent)) {
+    return parent;
+  }
+  return { parent };
+}
+
+function parseContentHide(tokens: RawTokens): ContentHideArgs | CliFailure {
+  const typeRaw = single(tokens, 'type');
+  if (typeRaw === undefined) {
+    return usageError({ arg: '--type', expected: '必填：work | collection | page', received: '' });
+  }
+  if (!isHideKind(typeRaw)) {
+    return usageError({ arg: '--type', expected: 'work | collection | page', received: typeRaw });
+  }
+  const idRaw = single(tokens, 'id');
+  if (idRaw === undefined) {
+    return usageError({ arg: '--id', expected: '必填：26 位大写 ULID', received: '' });
+  }
+  const id = parseContentId('--id', idRaw);
+  if (isFailure(id)) {
+    return id;
+  }
+  return { type: typeRaw, id };
+}
+
+/** 某模式不允许再出现的选项（一个调用一个意图，ADR-0037 §2.2 / skill-commands.md §2.3）。 */
+const LINK_MODE_FORBIDDEN: Readonly<Record<LinkMode, readonly string[]>> = {
+  work: ['parent', 'page', 'slot', 'modules'],
+  collection: ['work', 'page', 'slot', 'modules'],
+  nav: ['work', 'collection', 'parent', 'modules'],
+  page: ['work', 'collection', 'parent', 'slot'],
+};
+
+function parseLinkSet(tokens: RawTokens): LinkSetArgs | CliFailure {
+  const has = (name: string): boolean => tokens.values.has(name) || tokens.flags.has(name);
+  // 模式由出现的目标选项唯一决定；判定顺序固定，保证同一条 argv 只有一种读法。
+  let mode: LinkMode;
+  if (tokens.values.has('work')) {
+    mode = 'work';
+  } else if (tokens.values.has('modules')) {
+    mode = 'page';
+  } else if (tokens.flags.has('nav')) {
+    mode = 'nav';
+  } else if (tokens.values.has('collection')) {
+    mode = 'collection';
+  } else if (tokens.values.has('page')) {
+    return usageError({
+      arg: '--modules',
+      expected: 'link set --page 模式必填：JSON 文件路径',
+      received: '',
+    });
+  } else {
+    return usageError({
+      arg: 'link set 的模式',
+      expected:
+        '--work <id> --collection <id> | --collection <id> [--parent <id>] | --nav --page <id> --slot <n> | --page <id> --modules <file>',
+      received: '',
+    });
+  }
+
+  for (const name of LINK_MODE_FORBIDDEN[mode]) {
+    if (has(name)) {
+      return usageError({
+        arg: `--${name}`,
+        expected: `link set --${mode} 模式不接受 --${name}（一次调用一个意图）`,
+        received: `--${name}`,
+      });
+    }
+  }
+
+  const parseId = (name: string): string | CliFailure => {
+    const raw = single(tokens, name);
+    if (raw === undefined) {
+      return usageError({ arg: `--${name}`, expected: '必填：26 位大写 ULID', received: '' });
+    }
+    return parseContentId(`--${name}`, raw);
+  };
+
+  switch (mode) {
+    case 'work': {
+      const work = parseId('work');
+      if (isFailure(work)) {
+        return work;
+      }
+      const collection = parseId('collection');
+      if (isFailure(collection)) {
+        return collection;
+      }
+      return { mode, work, collection };
+    }
+    case 'collection': {
+      const collection = parseId('collection');
+      if (isFailure(collection)) {
+        return collection;
+      }
+      const parentRaw = single(tokens, 'parent');
+      if (parentRaw === undefined) {
+        // 省略 --parent = 提到最外层（parentId: null），不是缺参。
+        return { mode, collection };
+      }
+      const parent = parseContentId('--parent', parentRaw);
+      if (isFailure(parent)) {
+        return parent;
+      }
+      return { mode, collection, parent };
+    }
+    case 'nav': {
+      const page = parseId('page');
+      if (isFailure(page)) {
+        return page;
+      }
+      const slotRaw = single(tokens, 'slot');
+      if (slotRaw === undefined) {
+        return usageError({ arg: '--slot', expected: '必填：整数（1 起）', received: '' });
+      }
+      if (!/^\d+$/u.test(slotRaw)) {
+        return usageError({ arg: '--slot', expected: '整数（1 起）', received: slotRaw });
+      }
+      const slot = Number.parseInt(slotRaw, 10);
+      if (slot < 1) {
+        return usageError({ arg: '--slot', expected: '整数（1 起）', received: slotRaw });
+      }
+      return { mode, page, slot };
+    }
+    case 'page': {
+      const page = parseId('page');
+      if (isFailure(page)) {
+        return page;
+      }
+      const modules = single(tokens, 'modules');
+      if (modules === undefined) {
+        return usageError({ arg: '--modules', expected: '必填：JSON 文件路径', received: '' });
+      }
+      return { mode, page, modules };
+    }
+  }
+}
+
+function parseExport(tokens: RawTokens): ExportArgs | CliFailure {
+  const out = single(tokens, 'out');
+  if (out === undefined || out.trim() === '') {
+    return usageError({ arg: '--out', expected: '必填：输出的 zip 路径', received: out ?? '' });
+  }
+  return { out };
+}
+
+/**
+ * `--no-commit` / `--wait` 只对写入类命令合法（§3.1；ADR-0037 §3 把 §7 的 Git 记录表
+ * 扩到 10 条新写入命令，所以这些命令也接受 `--no-commit`）；多传是 `usage`，不是被忽略。
+ */
+function isWriteCommand(
+  command: CommandName,
+  action: SessionAction | undefined,
+  contentAction: string | undefined,
+): boolean {
+  if (command === 'init' || command === 'build' || command === 'publish') {
+    return true;
+  }
+  if (command === 'session') {
+    return action !== undefined && action !== 'status';
+  }
+  if (command === 'content') {
+    return contentAction !== 'list' && contentAction !== 'show';
+  }
+  if (command === 'link') {
+    return true;
+  }
+  return false;
+}
+
 function rejectReadOnlyGlobalFlags(
   tokens: RawTokens,
   command: CommandName,
   action: SessionAction | undefined,
+  contentAction: string | undefined,
 ): CliFailure | null {
-  const writeCommands: readonly CommandName[] = ['init', 'build', 'publish'];
-  const isWriteSession = command === 'session' && action !== undefined && action !== 'status';
-  const writable = writeCommands.includes(command) || isWriteSession;
-  if (writable) {
+  if (isWriteCommand(command, action, contentAction)) {
     return null;
   }
+  const label =
+    command +
+    (action === undefined ? '' : ` ${action}`) +
+    (contentAction === undefined ? '' : ` ${contentAction}`);
   if (tokens.flags.has('no-commit')) {
     return usageError({
       arg: '--no-commit',
-      expected: '只在 init / build / publish 上合法',
-      received: `--no-commit（命令 ${command}${action === undefined ? '' : ` ${action}`}）`,
+      expected: '只在写入类命令上合法',
+      received: `--no-commit（命令 ${label}）`,
     });
   }
   if (tokens.values.has('wait')) {
     return usageError({
       arg: '--wait',
       expected: '只在写命令上合法',
-      received: `--wait（命令 ${command}${action === undefined ? '' : ` ${action}`}）`,
+      received: `--wait（命令 ${label}）`,
     });
   }
   return null;
@@ -653,8 +1185,12 @@ export function parseInvocation(
 
   const command = tokens.command as CommandName;
   const action = tokens.subcommand as SessionAction | undefined;
+  const contentAction =
+    command === 'content' && tokens.subcommand !== undefined
+      ? contentActionPathOf(tokens.subcommand, tokens.sub2)
+      : undefined;
 
-  const rejected = rejectReadOnlyGlobalFlags(tokens, command, action);
+  const rejected = rejectReadOnlyGlobalFlags(tokens, command, action, contentAction);
   if (rejected !== null) {
     return rejected;
   }
@@ -721,6 +1257,79 @@ export function parseInvocation(
           commandLabel: `session ${session.action}`,
         },
       };
+    }
+    case 'content': {
+      // tokenize 已保证 work/collection 落到第二级、list/show/hide/restore 停在第一级。
+      const path = (contentAction ?? '') as ContentActionPath;
+      const content = parseContentByPath(tokens, path);
+      if (isFailure(content)) {
+        return content;
+      }
+      return {
+        help: false,
+        version: false,
+        invocation: { command, global, content, commandLabel: `content ${path}` },
+      };
+    }
+    case 'link': {
+      const link = parseLinkSet(tokens);
+      if (isFailure(link)) {
+        return link;
+      }
+      return {
+        help: false,
+        version: false,
+        invocation: { command, global, link, commandLabel: 'link set' },
+      };
+    }
+    case 'export': {
+      const exp = parseExport(tokens);
+      if (isFailure(exp)) {
+        return exp;
+      }
+      return {
+        help: false,
+        version: false,
+        invocation: { command, global, export: exp, commandLabel: 'export' },
+      };
+    }
+  }
+}
+
+/** 按动作路径判值（tokenize 已挡住路径残缺，这里只判选项值）。 */
+function parseContentByPath(tokens: RawTokens, path: ContentActionPath): ContentArgs | CliFailure {
+  switch (path) {
+    case 'list': {
+      const list = parseContentList(tokens);
+      return isFailure(list) ? list : { action: path, list };
+    }
+    case 'show': {
+      const show = parseContentShow(tokens);
+      return isFailure(show) ? show : { action: path, show };
+    }
+    case 'work create': {
+      const workCreate = parseWorkCreate(tokens);
+      return isFailure(workCreate) ? workCreate : { action: path, workCreate };
+    }
+    case 'work delete': {
+      const workDelete = parseEntityDelete(tokens, '作品');
+      return isFailure(workDelete) ? workDelete : { action: path, workDelete };
+    }
+    case 'collection create': {
+      const collectionCreate = parseCollectionCreate(tokens);
+      return isFailure(collectionCreate) ? collectionCreate : { action: path, collectionCreate };
+    }
+    case 'collection delete': {
+      const collectionDelete = parseEntityDelete(tokens, '合集');
+      return isFailure(collectionDelete) ? collectionDelete : { action: path, collectionDelete };
+    }
+    case 'hide': {
+      const hide = parseContentHide(tokens);
+      return isFailure(hide) ? hide : { action: path, hide };
+    }
+    case 'restore': {
+      const restore = parseContentHide(tokens);
+      return isFailure(restore) ? restore : { action: path, restore };
     }
   }
 }

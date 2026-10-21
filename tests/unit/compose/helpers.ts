@@ -66,7 +66,12 @@ export function makeAsset(id: string, title: string, width = 4000, height = 3000
   };
 }
 
-export function makeSingleWork(id: string, assetId: string, title = '单图作品'): Work {
+export function makeSingleWork(
+  id: string,
+  assetId: string,
+  title = '单图作品',
+  withdrawn = false,
+): Work {
   return {
     id,
     kind: 'single',
@@ -74,6 +79,7 @@ export function makeSingleWork(id: string, assetId: string, title = '单图作�
     text: { zh: title },
     customFields: [],
     createdAt: '2026-10-18T00:00:00.000Z',
+    withdrawn,
     assetId,
   };
 }
@@ -83,6 +89,7 @@ export function makeSeriesWork(
   members: string[],
   coverAssetId: string | null,
   title = '组照作品',
+  withdrawn = false,
 ): Work {
   return {
     id,
@@ -91,6 +98,7 @@ export function makeSeriesWork(
     text: { zh: title },
     customFields: [],
     createdAt: '2026-10-18T00:00:00.000Z',
+    withdrawn,
     members,
     coverAssetId,
     sceneNotes: {},
@@ -102,8 +110,9 @@ export function makeCollection(
   parentId: string | null,
   workIds: string[],
   name = '合集',
+  withdrawn = false,
 ): Collection {
-  return { id, parentId, name, order: 0, workIds };
+  return { id, parentId, name, order: 0, workIds, withdrawn };
 }
 
 export function makePage(
@@ -311,6 +320,8 @@ export interface ComposeInputOptions extends Partial<ComposeFixture> {
   readonly locale?: string;
   readonly prevManifest?: ComposeInput['prevManifest'];
   readonly exclude?: ComposeInput['exclude'];
+  readonly deletedPages?: ComposeInput['deletedPages'];
+  readonly deletedWorks?: ComposeInput['deletedWorks'];
 }
 
 /** 组一份完整输入；模板束不进 `ComposeInput`——模板兼容性由编排层校验（ADR-0017 / D-074）。 */
@@ -338,6 +349,8 @@ export function makeComposeInput(options: ComposeInputOptions = {}): ComposeInpu
     },
     ...(options.prevManifest === undefined ? {} : { prevManifest: options.prevManifest }),
     ...(options.exclude === undefined ? {} : { exclude: options.exclude }),
+    ...(options.deletedPages === undefined ? {} : { deletedPages: options.deletedPages }),
+    ...(options.deletedWorks === undefined ? {} : { deletedWorks: options.deletedWorks }),
     sha256Hex,
   };
 }

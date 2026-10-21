@@ -16,7 +16,10 @@ import { performance } from 'node:perf_hooks';
 import { parseInvocation, type Invocation } from './args.js';
 import { runBuild } from './commands/build.js';
 import { runCheck } from './commands/check.js';
+import { runContent } from './commands/content.js';
+import { runExport } from './commands/export.js';
 import { runInit } from './commands/init.js';
+import { runLinkSet } from './commands/link.js';
 import { runPublish } from './commands/publish.js';
 import { runSession } from './commands/session.js';
 import { internalError, usageError } from './errors.js';
@@ -48,12 +51,18 @@ export const HELP_TEXT = [
   '  publish                       构建（强制重建）并发布到 dist/<locale>/',
   '  verify                        check --level publish 的别名',
   '  session begin|status|end|force-unlock   会话锁',
+  '  content list|show             内容目录与单实体详情（只读）',
+  '  content work create|delete    建作品骨架 / 移入回收区',
+  '  content collection create|delete   建合集 / 移入回收区',
+  '  content hide|restore          撤下 / 取回（work|collection|page）',
+  '  link set --work|--collection|--nav|--page   挪成员 / 父子 / 导航槽 / 页面模块',
+  '  export --out <file.zip>       打包既有 dist/（不联网）',
   '',
   '全局选项：',
   '  --root <path>      项目根目录，默认当前目录',
   '  --session <id>     会话 id（26 位大写 ULID），默认读环境变量 PSB_SESSION_ID',
   '  --wait <秒>        等待锁的时长 0–300，默认 0（只对写命令有效）',
-  '  --no-commit        不产生 git 提交（只对 init / build / publish 有效）',
+  '  --no-commit        不产生 git 提交（只对写入类命令有效）',
   '  --quiet            抑制 stderr 上的人类摘要，不影响 stdout 与退出码',
   '  --help / --version 打印本帮助或版本号后退出 0',
   '',
@@ -61,6 +70,9 @@ export const HELP_TEXT = [
   '  mode=process  pid 是取锁的进程；进程正常退出会释放，异常残留需人确认后释放。',
   '  mode=session  pid 是申请会话的进程；只有 session end 或 force-unlock 会释放，',
   '                正常退出不释放；pid 不存活时 UI 才允许点亮「释放」按钮。',
+  '',
+  '会印在站上的字（标题、正文、介绍、alt、合集名、导航标签）只能改项目文件；',
+  '这 13 条内容与结构命令一律不收自由文本参数（ADR-0037 §2.2 零文本铁律）。',
   '',
   'stdout 恒为一个 JSON 对象；人类文本只在 stderr。',
 ].join('\n');
@@ -126,6 +138,24 @@ async function dispatch(invocation: Invocation, ctx: CommandContext): Promise<Co
       }
       return runSession(ctx, { global, session: invocation.session });
     }
+    case 'content': {
+      if (invocation.content === undefined) {
+        return { kind: 'internal', failure: internalError('dispatch.content') };
+      }
+      return runContent(ctx, { global, content: invocation.content });
+    }
+    case 'link': {
+      if (invocation.link === undefined) {
+        return { kind: 'internal', failure: internalError('dispatch.link') };
+      }
+      return runLinkSet(ctx, { global, link: invocation.link });
+    }
+    case 'export': {
+      if (invocation.export === undefined) {
+        return { kind: 'internal', failure: internalError('dispatch.export') };
+      }
+      return runExport(ctx, { global, exportArgs: invocation.export });
+    }
   }
 }
 
@@ -163,7 +193,7 @@ export async function main(argv: string[], deps: KernelDeps): Promise<number> {
         meta,
         usageError({
           arg: 'command',
-          expected: 'init | check | build | publish | verify | session',
+          expected: 'init | check | build | publish | verify | session | content | link | export',
           received: '',
         }),
       ),

@@ -27,6 +27,7 @@ import type {
   LibraryPayload,
   OpenPayload,
   PageContentPayload,
+  PageIdPayload,
   PreviewProbe,
   PublishPayload,
   PublishRecordPayload,
@@ -68,9 +69,9 @@ export interface StudioClient {
    */
   createWork(input: CreateWorkRequest): Promise<ApiResult<WorkIdPayload>>;
   /**
-   * 解散作品（`POST /api/content/work/:id/delete`，studio-http.md §3）：只删
-   * `content/works/<id>.md`，素材与页面引用不动；仍被页面引用给 precondition
-   * 并在信封顶层回 `paths`。
+   * 解散作品（`POST /api/content/work/:id/delete`，studio-http.md §3）：移入项目
+   * 文件夹的回收区 `.trash/`（ADR-0041 §2.3，与 CLI 同一条写路径），素材与页面引用
+   * 不动；仍被页面引用给 precondition 并在信封顶层回 `paths`。
    */
   deleteWork(id: string): Promise<ApiResult<WorkIdPayload>>;
   /** 保存一件作品的补丁（`POST /api/save` 的 `kind: 'work'`；补丁可含 `body` 写正文）。 */
@@ -82,6 +83,13 @@ export interface StudioClient {
    */
   savePage(id: string, patch: Readonly<Record<string, unknown>>): Promise<ApiResult<SavePayload>>;
   /**
+   * 删除页面（`POST /api/content/page/:id/delete`，studio-http.md §3，ADR-0043 /
+   * D-182）：移入项目文件夹的回收区 `.trash/`（与 CLI 同一条写路径），指向该页的
+   * 导航条目一并移除（I-10）；没有「被引用先拒绝」前置（ADR-0043 §2.2）。首页拒绝
+   * （ADR-0044 / D-183）：precondition / home-protected，界面首页不提供删除入口。
+   */
+  deletePage(id: string): Promise<ApiResult<PageIdPayload>>;
+  /**
    * 建合集（`POST /api/content/collection`，studio-http.md §3）：服务端生成 ULID，
    * order 取同级最大值 +1；parentId 不存在给 precondition。Wave 4 S4 的建合集入口。
    */
@@ -90,8 +98,9 @@ export interface StudioClient {
     readonly parentId?: string | null;
   }): Promise<ApiResult<CollectionIdPayload>>;
   /**
-   * 删除合集（`POST /api/content/collection/:id/delete`，studio-http.md §3）：只删
-   * 该条，作品与页面引用不动；仍有下级合集给 precondition 并在信封顶层回 `children`。
+   * 删除合集（`POST /api/content/collection/:id/delete`，studio-http.md §3）：条目
+   * 移入项目文件夹的回收区 `.trash/`（ADR-0041 §2.3），作品文件不动；仍有下级合集
+   * 给 precondition 回 `children`，被页面 follow 引用给 precondition 回 `paths`。
    */
   deleteCollection(id: string): Promise<ApiResult<CollectionIdPayload>>;
   /**
@@ -225,6 +234,10 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
       }),
     saveWork: (id, patch) => post<SavePayload>('/api/save', { kind: 'work', id, patch }),
     savePage: (id, patch) => post<SavePayload>('/api/save', { kind: 'page', id, patch }),
+    deletePage: (id) =>
+      post<PageIdPayload>(`/api/content/page/${encodeURIComponent(id)}/delete`, {
+        confirm: true,
+      }),
     createCollection: (input) =>
       post<CollectionIdPayload>('/api/content/collection', {
         name: input.name,

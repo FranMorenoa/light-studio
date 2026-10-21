@@ -380,6 +380,23 @@ describe('视图（选中详情 / 作品 / 状态条 / 空态）', () => {
     expect(blocked).toContain(TEXT.deleteBlocked);
     expect(blocked).toContain(TEXT.deleteChildren.replace('{names}', '河岸子集、溪流子集'));
 
+    // 被页面 follow 引用（接回收区写路径后的新拦截，ADR-0041 §2.3）：换 referenced 文案并回显引用文件
+    const blockedByPage = renderView(
+      baseProps({
+        ...selectedOverrides(),
+        deleteState: {
+          phase: 'failed',
+          errorKind: 'precondition',
+          paths: ['content/pages/p2.md'],
+        },
+      }),
+    );
+    expect(blockedByPage).toContain(TEXT.deleteBlockedReferenced);
+    expect(blockedByPage).toContain(
+      TEXT.deleteReferencedPaths.replace('{paths}', 'content/pages/p2.md'),
+    );
+    expect(blockedByPage).not.toContain(TEXT.deleteBlocked);
+
     const idle = renderView(baseProps(selectedOverrides()));
     expect(idle).toContain(TEXT.delete);
     expect(idle).not.toContain(TEXT.deleteConfirm);

@@ -67,10 +67,18 @@ describe('formatCommitMessage', () => {
     expectInvalidMessage(() => formatCommitMessage({ command: 'init', summary: '   ' }));
   });
 
-  it('命令名不合法（含空格/大写/中文）→ invalid-message', () => {
-    for (const command of ['Init', 'init now', '初始化', '']) {
+  it('命令名不合法（大写/中文/空串/双空格/标点）→ invalid-message', () => {
+    // 多词命令（`content work delete`）自 ADR-0038 §2.3 起是合法形态；这里只拦
+    // 契约真正排除的：大小写不符、非 ASCII、空串、连续空格、标点。
+    for (const command of ['Init', '初始化', '', 'content  work delete', 'content work delete!']) {
       expectInvalidMessage(() => formatCommitMessage({ command, summary: 'x' }));
     }
+  });
+
+  it('多词命令名合法：提交标题 `psb content work delete: <标题>`（ADR-0038 §2.3）', () => {
+    const message = formatCommitMessage({ command: 'content work delete', summary: '晨光' });
+    expect(message).toBe('psb content work delete: 晨光');
+    expect(() => assertCommitMessage(message)).not.toThrow();
   });
 
   it('摘要里含时间戳 → invalid-message（§7 明令禁止）', () => {

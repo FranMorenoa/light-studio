@@ -2,18 +2,22 @@
  * `content/**` 的读写路由服务（studio-http.md §3 的 `/api/content/**` 各行）。
  *
  * 只读路由（work / page / asset）不取 `.lock`（锁拦的是写，project-layout.md §7；
- * 读盘让外部编辑器的改动当场可见）。写路由（建 work / 删 work / 建合集 / 删合集）
- * 与 save / import 同一条口径：`withWriteLock` 一次命令一把锁，锁内读盘 →
- * 按 core-schema 校验 → project-io 原子写，**不自动提交 Git**。
+ * 读盘让外部编辑器的改动当场可见）。写路由（建 work / 删 work / 建合集 / 删合集 /
+ * 删页面）与 save / import 同一条口径：`withWriteLock` 一次命令一把锁，锁内读盘 →
+ * 按 core-schema 校验 → project-io 原子写，**不自动提交 Git**。删除不是销毁：
+ * work / collection / page 走 project-io 的回收区写路径移入 `.trash/`（ADR-0038 §2.2、
+ * ADR-0041 §2.3、ADR-0043 §2.2——界面与 CLI 同一条写路径，不另造第二份删除语义）；
+ * 唯首页例外：`kind: 'home'` 的页面删除在路由层拒绝（ADR-0044 / D-183，站点入口不提供
+ * 删除出口），信封用既有 precondition 形状 + `home-protected` token。
  *
  * 读盘一律走 `loadLayersTolerant`（ADR-0023）：坏内容文件被跳过并进 state.problems，
  * 一条坏 YAML 不许把素材引用查询或删除判定整个打挂。
  */
 
-import { readFile, rm } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 
-import { CollectionSchema, WorkSchema, type Page, type Work } from '@psb/core-schema';
+import { CollectionSchema, WorkSchema, type Work } from '@psb/core-schema';
 import {
   ID_PATTERN,
   canonicalJson,
@@ -24,6 +28,11 @@ import {
   worksDirPath,
   writeFrontMatter,
   writeTextAtomic,
+  moveCollectionToTrash,
+  movePageToTrash,
+  moveWorkToTrash,
+  type TrashOutcome,
+  type TrashRecord,
 } from '@psb/project-io';
 import { loadLayersTolerant, withWriteLock } from '@psb/skill-cli';
 
@@ -48,9 +57,35 @@ export type ContentResult<T> = { readonly ok: true; readonly value: T } | Studio
 export interface BlockedDeleteFailure {
   readonly ok: false;
   readonly errorKind: 'precondition';
-  readonly precondition: { readonly reason: 'referenced' | 'has-children'; readonly path: string };
+  readonly precondition: {
+    readonly reason: 'referenced' | 'has-children' | 'home-protected';
+    readonly path: string;
+  };
   readonly paths?: readonly string[];
   readonly children?: readonly string[];
+}
+
+/**
+ * 删除成功载荷：`{ id }` 之外带回回收区落点与牵连清单（ADR-0041 §2.3「返回牵连清单」）。
+ * `trashPath` 是文件 / 快照在 `.trash/` 里的相对路径（人工取回就从这里搬）；
+ * `detached` 是删除时一并解除的引用：work 是所属合集 id，collection 是脱管成员 id。
+ */
+export interface DeletedEntityPayload {
+  readonly id: string;
+  readonly trashPath: string;
+  readonly detached: readonly string[];
+}
+
+/**
+ * 页面删除成功载荷（studio-http.md §3 的 page delete 行，ADR-0043 / D-182）。
+ * `detached` 按契约记**牵连清单**——被移除的导航槽位（数字，删除前在
+ * `project.navigation` 里的下标）与子页 id（字符串，原地保留不级联）；与 work /
+ * collection 两行的「解除的引用 id」不同形，故单独成类型。机器数据，翻译在界面。
+ */
+export interface PageDeletedPayload {
+  readonly id: string;
+  readonly trashPath: string;
+  readonly detached: readonly (string | number)[];
 }
 
 /** 失败半边的统一出口 `failureOf` 复用 state.ts 的导出（CLI 的 `Failure` + 信封的 `ok: false`）。 */
@@ -427,17 +462,20 @@ async function createWorkInsideLock(
 }
 
 /**
- * —— POST /api/content/work/:id/delete：只删 `content/works/<id>.md` ——
+ * —— POST /api/content/work/:id/delete：移入回收区，不是销毁 ——
  *
- * 素材、其它组照与页面引用一律不动；仍被页面引用给 precondition 并回 `paths`
- * （studio-http.md §3）。页面引用作品只有一条通道：模块 `source.mode === 'fixed'`
- * 的 `workIds`（data-model.md §6.3；follow 模式跟的是合集）。
+ * 走 project-io 的 `moveWorkToTrash`（与 CLI 同一条写路径，ADR-0041 §2.3）：文件按
+ * 原相对路径移入 `.trash/content/works/<id>.md`，从所属合集 `workIds` 移除并在返回值
+ * 里记 `detached`，`project.addresses` 条目保留（ADR-0038 §2.4）。仍被页面 `fixed`
+ * 引用时**拒绝删除**并回 `paths`（引用它的页面文件，studio-http.md §3）；页面引用
+ * 作品只有这一条通道（模块 `source.mode === 'fixed'` 的 `workIds`，data-model.md §6.3）。
+ * 锁语义不变：仍是一次删除一把 `.lock`，写路径自身不查锁。
  */
 export async function deleteWork(
   root: string | null,
   rawId: string,
   deps: ImportDeps,
-): Promise<ContentResult<CreatedId> | BlockedDeleteFailure> {
+): Promise<ContentResult<DeletedEntityPayload> | BlockedDeleteFailure> {
   if (root === null) {
     return preconditionFailure('not-a-project');
   }
@@ -456,57 +494,75 @@ export async function deleteWork(
   return outcome.value;
 }
 
-function pageReferencesWork(page: Page, workId: string): boolean {
-  return page.modules.some((module) => {
-    if (module.type !== 'section' && module.type !== 'gallery') {
-      return false;
-    }
-    return module.source.mode === 'fixed' && module.source.workIds.includes(workId);
+/**
+ * 回收区失败 → studio-http.md 信封：删除被拦复用既有 precondition 形状（被页面引用
+ * 回 `paths`、有子合集回 `children`——失败载荷里的引用清单就是牵连清单），不新增
+ * 诊断 code（ADR-0041 §2.3 影响下游；红线 4）。
+ */
+function trashFailureToEnvelope(
+  outcome: Extract<TrashOutcome, { ok: false }>,
+): BlockedDeleteFailure | StudioFailure {
+  if (outcome.reason === 'referenced-by-page') {
+    return {
+      ok: false,
+      errorKind: 'precondition',
+      precondition: { reason: 'referenced', path: outcome.path },
+      paths: (outcome.references?.pageIds ?? []).map(
+        (pageId) => `${PAGES_REL_PREFIX}/${pageId}.md`,
+      ),
+    };
+  }
+  if (outcome.reason === 'has-children') {
+    return {
+      ok: false,
+      errorKind: 'precondition',
+      precondition: { reason: 'has-children', path: outcome.path },
+      children: [...(outcome.references?.childCollectionIds ?? [])],
+    };
+  }
+  if (outcome.reason === 'not-found') {
+    return failureOf({
+      errorKind: 'precondition',
+      precondition: { reason: 'not-found', path: outcome.path },
+    });
+  }
+  // unreadable：盘上的东西读不了或写不动（索引损坏、rename 失败等），按 env 报。
+  return failureOf({
+    errorKind: 'env',
+    params: { reason: 'io-error', stderrTail: outcome.detail ?? `unreadable: ${outcome.path}` },
   });
+}
+
+/** 删除成功载荷：id + 回收区落点 + 一并解除的引用（ADR-0041 §2.3）。 */
+function trashedValue(record: TrashRecord): DeletedEntityPayload {
+  return { id: record.id, trashPath: record.trashPath, detached: record.detached };
+}
+
+/**
+ * 本次删除动过的盘面（监听抑制用）：原位置（文件没了）、回收区（文件进了）与
+ * Git 面上的连带改动（`.gitignore` / `collections.json` / `project.json`）。
+ */
+function suppressPathsOf(record: TrashRecord): readonly string[] {
+  return [...record.changedPaths, record.originalPath, record.trashPath];
 }
 
 async function deleteWorkInsideLock(
   root: string,
   rawId: string,
   deps: ImportDeps,
-): Promise<ContentResult<CreatedId> | BlockedDeleteFailure> {
-  const layers = await loadLayersTolerant(root);
-  if (!layers.ok) {
-    return failureOf(layers.failure);
-  }
-  const workFile = join(worksDirPath(root), `${rawId}.md`);
-  const workRel = toPosix(relative(root, workFile));
-  if (!layers.layers.works.some((work) => work.id === rawId)) {
-    return failureOf({
-      errorKind: 'precondition',
-      precondition: { reason: 'not-found', path: workRel },
-    });
-  }
-  const paths = layers.layers.pages
-    .filter((page) => pageReferencesWork(page, rawId))
-    .map((page) => `${PAGES_REL_PREFIX}/${page.id}.md`);
-  if (paths.length > 0) {
-    return {
-      ok: false,
-      errorKind: 'precondition',
-      precondition: { reason: 'referenced', path: workRel },
-      paths,
-    };
-  }
+): Promise<ContentResult<DeletedEntityPayload> | BlockedDeleteFailure> {
+  let outcome: TrashOutcome;
   try {
-    await rm(workFile);
+    outcome = await moveWorkToTrash(root, { id: rawId, deletedAt: deps.now().toISOString() });
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-      // 容错读刚认出它、文件却没了（外部编辑器并发删）：按 not-found 回，不编造成功。
-      return failureOf({
-        errorKind: 'precondition',
-        precondition: { reason: 'not-found', path: workRel },
-      });
-    }
+    // `.trash/manifest.json` 损坏时写路径抛出：没有清单就没有取回依据，按 env 报，不伪造成功。
     return ioFailure(error);
   }
-  deps.onFilesWritten([workRel]);
-  return { ok: true, value: { id: rawId } };
+  if (!outcome.ok) {
+    return trashFailureToEnvelope(outcome);
+  }
+  deps.onFilesWritten(suppressPathsOf(outcome.record));
+  return { ok: true, value: trashedValue(outcome.record) };
 }
 
 /**
@@ -585,16 +641,20 @@ async function createCollectionInsideLock(
 }
 
 /**
- * —— POST /api/content/collection/:id/delete：只删该条 ——
+ * —— POST /api/content/collection/:id/delete：移入回收区 ——
  *
- * 有子合集给 precondition 并回 `children`（studio-http.md §3）；workIds 里的作品
- * 与页面引用一律不动（失效引用由检查器的 `work.missing` / `collection.follow_*` 兜住）。
+ * 走 project-io 的 `moveCollectionToTrash`（ADR-0041 §2.3）：条目从 `collections.json`
+ * 移除、单实体快照落 `.trash/content/collections/<id>.json`（原条目含 order 等全部
+ * 字段原样保留），成员作品原地保留并在返回值里记 `detached`（脱管清单，D-131 不级联）。
+ * 有子合集**或仍被页面 `follow` 引用**时拒绝删除（ADR-0037 §2.3 ⑥）：前者回 `children`、
+ * 后者回 `paths`（引用它的页面文件）——follow 拦截是接回收区写路径带来的收紧，此前
+ * 硬删不查页面引用。锁语义不变。
  */
 export async function deleteCollection(
   root: string | null,
   rawId: string,
   deps: ImportDeps,
-): Promise<ContentResult<CreatedId> | BlockedDeleteFailure> {
+): Promise<ContentResult<DeletedEntityPayload> | BlockedDeleteFailure> {
   if (root === null) {
     return preconditionFailure('not-a-project');
   }
@@ -617,35 +677,115 @@ async function deleteCollectionInsideLock(
   root: string,
   rawId: string,
   deps: ImportDeps,
-): Promise<ContentResult<CreatedId> | BlockedDeleteFailure> {
-  const layers = await loadLayersTolerant(root);
-  if (!layers.ok) {
-    return failureOf(layers.failure);
-  }
-  const collections = [...layers.layers.collections];
-  if (!collections.some((collection) => collection.id === rawId)) {
-    return failureOf({
-      errorKind: 'precondition',
-      precondition: { reason: 'not-found', path: COLLECTIONS_INDEX_REL },
-    });
-  }
-  const children = collections
-    .filter((collection) => collection.parentId === rawId)
-    .map((collection) => collection.id);
-  if (children.length > 0) {
-    return {
-      ok: false,
-      errorKind: 'precondition',
-      precondition: { reason: 'has-children', path: COLLECTIONS_INDEX_REL },
-      children,
-    };
-  }
-  const file = collectionsFilePath(root);
+): Promise<ContentResult<DeletedEntityPayload> | BlockedDeleteFailure> {
+  let outcome: TrashOutcome;
   try {
-    await writeTextAtomic(file, canonicalJson(collections.filter((entry) => entry.id !== rawId)));
+    outcome = await moveCollectionToTrash(root, { id: rawId, deletedAt: deps.now().toISOString() });
   } catch (error) {
+    // `.trash/manifest.json` 损坏时写路径抛出：没有清单就没有取回依据，按 env 报，不伪造成功。
     return ioFailure(error);
   }
-  deps.onFilesWritten([toPosix(relative(root, file))]);
-  return { ok: true, value: { id: rawId } };
+  if (!outcome.ok) {
+    return trashFailureToEnvelope(outcome);
+  }
+  deps.onFilesWritten(suppressPathsOf(outcome.record));
+  return { ok: true, value: trashedValue(outcome.record) };
+}
+
+/**
+ * 页面删除成功载荷：写路径的 `TrashRecord.detached` 对页面恒为空（trash.ts 的字段
+ * 语义是「解除的引用 id」），牵连清单在 `record.references` 里——按 studio-http.md
+ * §3 本行契约把导航槽位与子页 id 装进载荷的 `detached`。
+ */
+function pageTrashedValue(record: TrashRecord): PageDeletedPayload {
+  return {
+    id: record.id,
+    trashPath: record.trashPath,
+    detached: [...record.references.navigationSlots, ...record.references.childPageIds],
+  };
+}
+
+/**
+ * —— POST /api/content/page/:id/delete：移入回收区（studio-http.md §3，ADR-0043 / D-182）——
+ *
+ * 走 project-io 的 `movePageToTrash`（与 CLI / 既有两条 delete 同一写路径，不另造
+ * 第二份删除语义）：文件按原相对路径移入 `.trash/content/pages/<id>.md`，`project.json`
+ * 里指向它的导航条目同步移除（I-10），`project.addresses` 条目保留（ADR-0038 §2.4）。
+ * 页面删除**没有「被引用先拒绝」前置**（ADR-0043 §2.2）——其它页面 catalog 指向它的
+ * 失效目标交既有检查在下次 `check` 报告（ADR-0037 §6.5 同款），写路径只拦「不存在 /
+ * 读不了」。首页（`kind: 'home'`）**在路由层拒绝**（ADR-0044 / D-183）：锁内先判定再
+ * 调写路径，给既有 precondition 信封形状 + 既有 kebab 风格 reason token
+ * `home-protected`，零新增诊断 code（红线 4）。锁语义不变：仍是一次删除一把 `.lock`。
+ */
+export async function deletePage(
+  root: string | null,
+  rawId: string,
+  deps: ImportDeps,
+): Promise<ContentResult<PageDeletedPayload> | BlockedDeleteFailure> {
+  if (root === null) {
+    return preconditionFailure('not-a-project');
+  }
+  if (!ID_PATTERN.test(rawId)) {
+    return idShapeFailure(rawId);
+  }
+  const outcome = await withWriteLock(
+    root,
+    { appVersion: deps.appVersion },
+    { waitSeconds: 0 },
+    () => deletePageInsideLock(root, rawId, deps),
+  );
+  if (!outcome.ok) {
+    return failureOf(outcome.failure);
+  }
+  return outcome.value;
+}
+
+async function deletePageInsideLock(
+  root: string,
+  rawId: string,
+  deps: ImportDeps,
+): Promise<ContentResult<PageDeletedPayload> | BlockedDeleteFailure> {
+  // —— 首页禁止删除（ADR-0044 / D-183）：锁内先判定，再动盘 ——
+  // 判定直接读 frontmatter 的 `kind`（仓库对首页的既有定义：Page.kind === 'home'，
+  // core-schema 的 PageKindSchema / data-model.md §6.2），不整页 schema 校验——有
+  // 「病」的页面也能认出首页身份，修好之前更不许删站点入口。文件不存在或读不了时
+  // 落到下面写路径的既有 not-found / unreadable 分支，信封形状不变。
+  const sourceFile = join(pagesDirPath(root), `${rawId}.md`);
+  const sourceRelative = toPosix(relative(root, sourceFile));
+  let text: string | null = null;
+  try {
+    text = await readFile(sourceFile, 'utf8');
+  } catch {
+    // 读不了（不存在 / 无权限）：落到下面写路径的既有 not-found / unreadable 分支。
+  }
+  if (text !== null) {
+    const front = readFrontMatter(text);
+    if (
+      typeof front === 'object' &&
+      front !== null &&
+      !Array.isArray(front) &&
+      (front as Record<string, unknown>)['kind'] === 'home'
+    ) {
+      return {
+        ok: false,
+        errorKind: 'precondition',
+        precondition: { reason: 'home-protected', path: sourceRelative },
+      };
+    }
+  }
+
+  let outcome: TrashOutcome;
+  try {
+    outcome = await movePageToTrash(root, { id: rawId, deletedAt: deps.now().toISOString() });
+  } catch (error) {
+    // `.trash/manifest.json` 损坏时写路径抛出：没有清单就没有取回依据，按 env 报，不伪造成功。
+    return ioFailure(error);
+  }
+  if (!outcome.ok) {
+    // 页面删除实际只会得到 not-found / unreadable；referenced / has-children 两个
+    // 分支对页面不可达，但函数是三类删除共用的映射，形状保持一致（红线 2）。
+    return trashFailureToEnvelope(outcome);
+  }
+  deps.onFilesWritten(suppressPathsOf(outcome.record));
+  return { ok: true, value: pageTrashedValue(outcome.record) };
 }

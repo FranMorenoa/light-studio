@@ -12,7 +12,9 @@
  *   6. ADR 与规格编号唯一且连续（ADR 看文件名，规格看 docs/specs/README.md §2 的登记表）；
  *   7. 仓库内没有符号链接（Windows 未开开发者模式时 symlink 检出为 0 字节，D-022）；
  *   8. AGENTS.md 里的 `pnpm <script>` 都存在于根 package.json，且写明的 Node / pnpm 版本与
- *      engines、packageManager、.node-version 一致。
+ *      engines、packageManager、.node-version 一致；
+ *   9. `pnpm check` 的链里不出现 `test:trigger`：触发测试要用真实智能体跑，不确定、花钱、
+ *      慢，只能单列（skill-cli 规划清单 §5.1；本条在 ARCHITECTURE §8.4 的八条之外）。
  *
  * 用法：node scripts/check-agent-docs.mjs [--root <目录>] [--verbose] [--write-index]
  * 退出码：0 全绿；1 有违规；2 用法错误。
@@ -753,6 +755,22 @@ function versionInRange(version, range) {
   return true;
 }
 
+/** 规则 9：check 链不含 test:trigger（触发测试单列，规划清单 §5.1）。 */
+async function checkCheckChainExcludesTrigger(root) {
+  const packageJsonFile = path.join(root, 'package.json');
+  if (!existsSync(packageJsonFile)) {
+    return ['仓库根缺少 package.json，规则 9 无法执行。'];
+  }
+  const manifest = JSON.parse(await readFile(packageJsonFile, 'utf8'));
+  const checkScript = String(manifest?.scripts?.check ?? '');
+  if (/(^|[&&\s])test:trigger(?![\w:-])/u.test(checkScript)) {
+    return [
+      'pnpm check 的链里出现了 test:trigger：触发测试不确定、花钱、慢，只能单列跑（规划清单 §5.1），不许进 check。',
+    ];
+  }
+  return [];
+}
+
 const RULES = [
   ['规则 1', '所有 .md 的相对链接可解析', checkRelativeLinks],
   ['规则 2', 'AGENTS.md 提到的路径都存在', checkAgentMentions],
@@ -762,6 +780,7 @@ const RULES = [
   ['规则 6', 'ADR 与规格编号唯一且连续', checkDocNumbering],
   ['规则 7', '仓库内没有符号链接', checkNoSymlinks],
   ['规则 8', 'AGENTS.md 的 pnpm 脚本与 Node/pnpm 版本一致', checkScriptsAndVersions],
+  ['规则 9', 'check 链不含 test:trigger', checkCheckChainExcludesTrigger],
 ];
 
 async function main() {

@@ -13,6 +13,7 @@ import {
   createCollection,
   createWork,
   deleteCollection,
+  deletePage,
   deleteWork,
   readAssetDetail,
   readLibrary,
@@ -224,6 +225,39 @@ export async function handleRequest(
         return;
       }
       sendEnvelope(res, await deleteCollection(deps.service.root, id, deps.service.importDeps));
+    });
+    return;
+  }
+
+  // POST /api/content/page/:id/delete（studio-http.md §3，ADR-0043 / D-182）：
+  // confirm 门与 work / collection 两条 delete 同款；成功载荷 { id, trashPath, detached }。
+  const pageDelete = /^\/api\/content\/page\/([^/]+)\/delete$/u.exec(pathname);
+  if (pageDelete !== null) {
+    await respondWrite(res, req, method, pathname, async (body) => {
+      if (deps.service.root === null) {
+        sendEnvelope(res, notOpen());
+        return;
+      }
+      const confirm = isRecord(body) ? body['confirm'] : undefined;
+      if (!isRecord(body) || confirm !== true) {
+        sendEnvelope(
+          res,
+          usageFailure(
+            'confirm',
+            'true',
+            isRecord(body) ? describeType(confirm) : describeType(body),
+          ),
+        );
+        return;
+      }
+      let id: string;
+      try {
+        id = decodeURIComponent(pageDelete[1] ?? '');
+      } catch {
+        sendTransportFailure(res, notFound(`${method} ${pathname}`));
+        return;
+      }
+      sendEnvelope(res, await deletePage(deps.service.root, id, deps.service.importDeps));
     });
     return;
   }

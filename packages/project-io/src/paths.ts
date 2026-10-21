@@ -16,6 +16,9 @@ export const PROJECT_FILE_NAME = 'project.json';
 /** 项目级锁文件（`project-layout.md` §7、G2-10）。 */
 export const LOCK_FILE_NAME = '.lock';
 
+/** git 忽略清单（`project-layout.md` §2、§10：由工具生成，不手改）。 */
+export const GITIGNORE_FILE_NAME = '.gitignore';
+
 /** 项目根下的固定目录名（`project-layout.md` §2）。 */
 export const CONTENT_DIR_NAME = 'content';
 export const WORKS_DIR_NAME = 'works';
@@ -26,6 +29,8 @@ export const PUBLIC_DIR_NAME = 'public';
 export const DRAFTS_DIR_NAME = '.drafts';
 export const TXN_DIR_NAME = '.txn';
 export const GIT_DIR_NAME = '.git';
+/** 删除回收区目录（`project-layout.md` §2、ADR-0038 §2.1）。 */
+export const TRASH_DIR_NAME = '.trash';
 
 /** `<root>/project.json`。 */
 export function projectFilePath(root: string): string {
@@ -90,4 +95,26 @@ export function draftsDirPath(root: string): string {
 /** `<root>/.txn`。 */
 export function txnDirPath(root: string): string {
   return join(root, TXN_DIR_NAME);
+}
+
+/** `<root>/.trash`（删除回收区；是否已存在由调用方判断，ADR-0038 §2.1）。 */
+export function trashDirPath(root: string): string {
+  return join(root, TRASH_DIR_NAME);
+}
+
+/** `<root>/.trash/manifest.json`：逐次追加的删除记录（ADR-0038 §2.1）。 */
+export function trashManifestPath(root: string): string {
+  return join(root, TRASH_DIR_NAME, 'manifest.json');
+}
+
+/**
+ * 回收区里保留「原相对路径结构」的落点（ADR-0038 §2.1）：
+ * work / page → `.trash/content/<works|pages>/<id>.md`，collection 快照 →
+ * `.trash/content/collections/<id>.json`。
+ */
+export function trashContentEntityPath(
+  root: string,
+  kind: 'works' | 'pages' | 'collections',
+): string {
+  return join(root, TRASH_DIR_NAME, CONTENT_DIR_NAME, kind);
 }
