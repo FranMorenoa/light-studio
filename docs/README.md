@@ -77,6 +77,7 @@ status: living
 - [ADR-0041：删除可恢复收尾授权——撤下落点页、作品/合集撤下字段与界面删除接线](adr/0041-withdrawn-landing-and-entity-fields.md)
 - [ADR-0042：补授 project-layout.md 的 .trash/ 目录定义](adr/0042-project-layout-trash-backfill.md)
 - [ADR-0043：Studio 页面删除路由——契约先行授权与路由形状](adr/0043-studio-page-delete-route.md)
+- [ADR-0044：首页禁止删除与删除载荷契约收编](adr/0044-home-delete-guard-and-payload-contract.md)
 
 ## 开发与发布（dev/）
 
