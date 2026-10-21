@@ -18,10 +18,26 @@ export interface ConfirmDialogProps {
   readonly message: string;
   readonly onConfirm: () => void;
   readonly onCancel: () => void;
+  readonly confirmLabel?: string;
+  readonly cancelLabel?: string;
+  readonly tone?: 'default' | 'danger';
+  readonly pending?: boolean;
+  readonly pendingLabel?: string;
 }
 
 export function ConfirmDialog(props: ConfirmDialogProps): ReactElement | null {
-  const { open, title, message, onConfirm, onCancel } = props;
+  const {
+    open,
+    title,
+    message,
+    onConfirm,
+    onCancel,
+    confirmLabel,
+    cancelLabel,
+    tone,
+    pending,
+    pendingLabel,
+  } = props;
   if (!open) {
     return null;
   }
@@ -29,7 +45,7 @@ export function ConfirmDialog(props: ConfirmDialogProps): ReactElement | null {
     <Dialog.Root
       open={open}
       onOpenChange={(next) => {
-        if (!next) {
+        if (!next && pending !== true) {
           onCancel();
         }
       }}
@@ -40,21 +56,31 @@ export function ConfirmDialog(props: ConfirmDialogProps): ReactElement | null {
           <Dialog.Title className="psb-dialog-title">{title}</Dialog.Title>
           <Dialog.Description className="psb-dialog-message">{message}</Dialog.Description>
           <div className="psb-dialog-actions">
+            {/* 取消按钮在前：Base UI 默认把焦点给第一个可聚焦项，安全选项即默认焦点。 */}
             <button
               className="psb-button"
               data-psb="confirm-dialog-cancel"
+              disabled={pending === true}
               type="button"
               onClick={onCancel}
             >
-              取消
+              {cancelLabel ?? '取消'}
             </button>
             <button
-              className="psb-button psb-button--primary"
+              aria-busy={pending === true ? 'true' : undefined}
+              className={
+                tone === 'danger'
+                  ? 'psb-button psb-button--danger'
+                  : 'psb-button psb-button--primary'
+              }
               data-psb="confirm-dialog-confirm"
+              disabled={pending === true}
               type="button"
               onClick={onConfirm}
             >
-              确认
+              {pending === true
+                ? (pendingLabel ?? confirmLabel ?? '确认')
+                : (confirmLabel ?? '确认')}
             </button>
           </div>
         </Dialog.Popup>

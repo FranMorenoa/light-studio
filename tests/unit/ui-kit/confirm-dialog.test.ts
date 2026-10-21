@@ -107,4 +107,63 @@ describe('ConfirmDialog', () => {
     invokeProp(root!, 'onOpenChange', false, {});
     expect(cancelled).toBe(1);
   });
+
+  it('自定义文案与 danger 变体落在确认按钮上', () => {
+    const tree = ConfirmDialog({
+      open: true,
+      title: '删除页面',
+      message: '删除后不可恢复',
+      confirmLabel: '删除页面',
+      cancelLabel: '保留',
+      tone: 'danger',
+      onConfirm: () => {},
+      onCancel: () => {},
+    });
+    const confirm = findByPsb(tree, 'confirm-dialog-confirm')!;
+    const cancel = findByPsb(tree, 'confirm-dialog-cancel')!;
+    expect(confirm.props['children']).toBe('删除页面');
+    expect(cancel.props['children']).toBe('保留');
+    expect(String(confirm.props['className'])).toContain('psb-button--danger');
+  });
+
+  it('安全项（取消）排在确认之前，且确认按钮不抢默认焦点', () => {
+    const tree = ConfirmDialog({
+      open: true,
+      title: '删除作品',
+      message: '确定要删除吗？',
+      onConfirm: () => {},
+      onCancel: () => {},
+    });
+    const serialized = JSON.stringify(tree);
+    expect(serialized.indexOf('confirm-dialog-cancel')).toBeLessThan(
+      serialized.indexOf('confirm-dialog-confirm'),
+    );
+    expect(JSON.stringify(findByPsb(tree, 'confirm-dialog-cancel'))).not.toContain('autoFocus');
+    expect(JSON.stringify(findByPsb(tree, 'confirm-dialog-confirm'))).not.toContain('autoFocus');
+  });
+
+  it('pending 禁用两个按钮并忽略关闭请求', () => {
+    let cancelled = 0;
+    const tree = ConfirmDialog({
+      open: true,
+      title: '发布站点',
+      message: '发布不能撤回',
+      pending: true,
+      pendingLabel: '发布中…',
+      onConfirm: () => {},
+      onCancel: () => {
+        cancelled += 1;
+      },
+    });
+    const confirm = findByPsb(tree, 'confirm-dialog-confirm')!;
+    const cancel = findByPsb(tree, 'confirm-dialog-cancel')!;
+    expect(confirm.props['disabled']).toBe(true);
+    expect(cancel.props['disabled']).toBe(true);
+    expect(confirm.props['aria-busy']).toBe('true');
+    expect(confirm.props['children']).toBe('发布中…');
+
+    const root = findElement(tree, (element) => 'onOpenChange' in element.props);
+    invokeProp(root!, 'onOpenChange', false, {});
+    expect(cancelled).toBe(0);
+  });
 });

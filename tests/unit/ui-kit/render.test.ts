@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   AppShell,
+  Badge,
   DeviceFrame,
   EmptyState,
   FieldGroup,
@@ -22,6 +23,7 @@ import {
   type StatusState,
 } from '../../../packages/ui-kit/src/index.js';
 import { renderToStaticMarkup } from '../../../packages/ui-kit/src/test-ssr.js';
+import { findByPsb, invokeProp } from './helpers.js';
 
 describe('ThemeProvider', () => {
   it('渲染主题根并带出子内容', () => {
@@ -85,6 +87,23 @@ describe('StatusBadge', () => {
       expect(html).toContain('状态');
     }
   });
+
+  it('复用 Badge 视觉，语义状态映射到 tone', () => {
+    const tones: readonly (readonly [StatusState, string])[] = [
+      ['idle', 'neutral'],
+      ['dirty', 'warning'],
+      ['saved', 'success'],
+      ['checked', 'success'],
+      ['fresh', 'success'],
+      ['stale', 'warning'],
+      ['failed', 'danger'],
+    ];
+    for (const [state, tone] of tones) {
+      const html = renderToStaticMarkup(StatusBadge({ state, label: '状态' }));
+      expect(html).toContain('psb-badge');
+      expect(html).toContain(`data-tone="${tone}"`);
+    }
+  });
 });
 
 describe('DeviceFrame', () => {
@@ -124,12 +143,34 @@ describe('EmptyState', () => {
     expect(html).toContain('先导入一组作品');
     expect(html).toContain('导入照片');
   });
+
+  it('图标、动作槽与紧凑变体都有钩子', () => {
+    const html = renderToStaticMarkup(
+      EmptyState({
+        title: '还没有页面',
+        description: '先建一个首页',
+        icon: '页面图标',
+        action: '新建页面',
+        compact: true,
+      }),
+    );
+    expect(html).toContain('data-compact="true"');
+    expect(html).toContain('data-psb="empty-state-icon"');
+    expect(html).toContain('页面图标');
+    expect(html).toContain('data-psb="empty-state-action"');
+    expect(html).toContain('新建页面');
+    const plain = renderToStaticMarkup(EmptyState({ title: '空', description: '无' }));
+    expect(plain).not.toContain('data-compact');
+    expect(plain).not.toContain('data-psb="empty-state-icon"');
+  });
 });
 
 describe('ReadOnlyBanner', () => {
-  it('以 role=status 播报只读原因', () => {
+  it('以 role=status 播报只读原因，视觉走 InlineAlert 警告变体', () => {
     const html = renderToStaticMarkup(ReadOnlyBanner({ reason: '项目被另一个会话锁定' }));
     expect(html).toContain('role="status"');
+    expect(html).toContain('data-psb="inline-alert"');
+    expect(html).toContain('data-tone="warning"');
     expect(html).toContain('项目被另一个会话锁定');
   });
 });
@@ -170,6 +211,28 @@ describe('FieldGroup', () => {
     const html = renderToStaticMarkup(FieldGroup({ label: '站点地址', children: '输入框占位' }));
     expect(html).not.toContain('role="alert"');
   });
+
+  it('hint 走 Field.Description，required 带标记与钩子', () => {
+    const html = renderToStaticMarkup(
+      FieldGroup({
+        label: '站点地址',
+        hint: '用于公开站路径，保存后不可随意更改',
+        required: true,
+        requiredLabel: '必填',
+        children: '输入框占位',
+      }),
+    );
+    expect(html).toContain('data-psb="field-group-hint"');
+    expect(html).toContain('用于公开站路径，保存后不可随意更改');
+    expect(html).toContain('data-required="true"');
+    expect(html).toContain('必填');
+
+    const hintless = renderToStaticMarkup(
+      FieldGroup({ label: '站点地址', children: '输入框占位' }),
+    );
+    expect(hintless).not.toContain('data-psb="field-group-hint"');
+    expect(hintless).not.toContain('data-required');
+  });
 });
 
 describe('WorkbenchTable', () => {
@@ -187,5 +250,94 @@ describe('WorkbenchTable', () => {
     expect(html).toContain('缺失列');
     expect(html).toContain('海边');
     expect(html).toContain('<td></td>');
+  });
+
+  it('单元格可放节点，行操作回传行 id', () => {
+    let acted = '';
+    const tree = WorkbenchTable({
+      columns: [{ key: 'name', label: '作品' }],
+      rows: [
+        {
+          id: 'w-1',
+          cells: { name: Badge({ tone: 'gold', children: '海边' }) },
+        },
+      ],
+      rowActions: [
+        {
+          key: 'edit',
+          label: '编辑',
+          onSelect: (rowId) => {
+            acted = rowId;
+          },
+        },
+      ],
+      actionsLabel: '操作',
+    });
+    const html = renderToStaticMarkup(tree);
+    expect(html).toContain('data-psb="badge"');
+    expect(html).toContain('data-tone="gold"');
+    expect(html).toContain('操作');
+    const action = findByPsb(tree, 'table-row-action');
+    expect(action).toBeDefined();
+    invokeProp(action!, 'onClick');
+    expect(acted).toBe('w-1');
+  });
+
+  it('选择列回传勾选状态，全选在表头', () => {
+    const toggled: (readonly [string, boolean])[] = [];
+    let toggledAll: boolean | null = null;
+    const tree = WorkbenchTable({
+      columns: [{ key: 'name', label: '作品' }],
+      rows: [
+        { id: 'w-1', cells: { name: '海边' }, selected: true },
+        { id: 'w-2', cells: { name: '山谷' } },
+      ],
+      selection: {
+        selectedIds: ['w-1'],
+        onToggle: (id, selected) => {
+          toggled.push([id, selected]);
+        },
+        onToggleAll: (selected) => {
+          toggledAll = selected;
+        },
+        rowLabel: '选择作品',
+        allLabel: '全选作品',
+      },
+    });
+    const html = renderToStaticMarkup(tree);
+    expect(html).toContain('data-psb="table-select-all"');
+    expect(html).toContain('data-psb="table-select-row"');
+    expect(html).toContain('aria-label="选择作品"');
+    expect(html).toContain('aria-label="全选作品"');
+
+    const rowBox = findByPsb(tree, 'table-select-row');
+    invokeProp(rowBox!, 'onChange', { currentTarget: { checked: false } });
+    expect(toggled).toEqual([['w-1', false]]);
+
+    const allBox = findByPsb(tree, 'table-select-all');
+    invokeProp(allBox!, 'onChange', { currentTarget: { checked: true } });
+    expect(toggledAll).toBe(true);
+  });
+
+  it('空态占满整行并计入选择 / 操作列', () => {
+    const html = renderToStaticMarkup(
+      WorkbenchTable({
+        columns: [{ key: 'name', label: '作品' }],
+        rows: [],
+        rowActions: [{ key: 'edit', label: '编辑', onSelect: () => {} }],
+        actionsLabel: '操作',
+        selection: {
+          selectedIds: [],
+          onToggle: () => {},
+          rowLabel: '选择作品',
+          allLabel: '全选作品',
+        },
+        empty: EmptyState({ title: '还没有作品', description: '先导入照片', compact: true }),
+      }),
+    );
+    expect(html).toContain('data-psb="workbench-table-empty"');
+    expect(html).toContain('还没有作品');
+    // React 服务端渲染保留 JSX 的 colSpan 大写，HTML 属性名不区分大小写。
+    expect(html.toLowerCase()).toContain('colspan="3"');
   });
 });

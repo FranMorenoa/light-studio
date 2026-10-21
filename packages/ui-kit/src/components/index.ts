@@ -22,7 +22,21 @@ export { Toolbar } from './toolbar.js';
 export type { ThemeProviderProps } from './theme-provider.js';
 export { ThemeProvider } from './theme-provider.js';
 
+// 页面骨架
+export type { PageHeaderProps } from './page-header.js';
+export { PageHeader } from './page-header.js';
+export type { SurfaceCardProps } from './surface-card.js';
+export { SurfaceCard } from './surface-card.js';
+export type { SaveDockProps, SaveDockState, SaveShortcutEvent } from './save-dock.js';
+export { isSaveShortcut, SaveDock } from './save-dock.js';
+export type { SkeletonProps, SkeletonVariant } from './skeleton.js';
+export { Skeleton } from './skeleton.js';
+
 // 状态与提示
+export type { BadgeProps, BadgeTone } from './badge.js';
+export { Badge } from './badge.js';
+export type { InlineAlertProps, InlineAlertTone } from './inline-alert.js';
+export { InlineAlert } from './inline-alert.js';
 export type { StatusState, StatusBadgeProps } from './status-badge.js';
 export { StatusBadge } from './status-badge.js';
 export type { ReadOnlyBannerProps } from './read-only-banner.js';
