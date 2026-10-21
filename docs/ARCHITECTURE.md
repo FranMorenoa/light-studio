@@ -1,6 +1,6 @@
 # 摄影建站工具 · 项目架构设计（Living Doc）
 
-> 状态：准备中（未建仓）｜ 最后更新：2026-10-18 ｜ 已记录轮次：Round 0–13 ｜ 下一步见 [`docs/ROADMAP.md`](ROADMAP.md)（进度权威）
+> 状态：准备中（未建仓）｜ 最后更新：2026-10-21 ｜ 已记录轮次：Round 0–45 ｜ 下一步见 [`docs/ROADMAP.md`](ROADMAP.md)（进度权威）
 >
 > **维护规则**：本文件记设计与决策，**不记进度**（进度在 `docs/ROADMAP.md`）。每轮讨论在第 13 节追加一节记录；已拍板决策只可新增，或新增一行标注「取代 D-0xx」，**不改写历史行**。
 >每轮讨论在第 13 节追加一节记录；已拍板决策只可新增，或新增一行标注「取代 D-0xx」，**不改写历史行**。
@@ -235,6 +235,7 @@
 | D-183 | **首页禁止删除与删除载荷契约收编**：①`studio-http.md` §3 第 44/47 行（work / collection 两条 delete）成功载荷从 `{ id }` 收编为 `{ id, trashPath, detached }`，与 D-180 已落地实现一致（纯契约对齐，实现与既有测试零改动，ADR-0043 §2.4「本授权不含」挂账就此关闭）；②首页（`kind: 'home'`）禁止删除——路由层拒绝（`POST /api/content/page/:id/delete` 目标页为 `kind: 'home'` 给 `precondition` / `home-protected`，复用既有 precondition 信封形状与 kebab 风格 reason 命名，新 token `home-protected` 由 ADR-0044 登记、词表回填归后续批，零新增诊断 code）+ 界面拦截（首页行不提供删除入口（隐藏或置灰）并保留兜底拦截）；ADR-0043 §4 未决就此关闭（ADR-0044 §2.2） | **已定 2026-10-21（ADR-0044，站长第三批拍板）** | 首页是站点入口，误删让全站导航失去落点，靠回收区人工取回兜底不合算；双层拦截里路由层是权威、界面层是引导，代价一行级别；契约描述落后于实现即制造分叉（红线 2） | 低 |
 | D-184 | **checks.md 状态句勘误补授**：提交 `d0cefec` 给冻结契约 `docs/specs/checks.md` 落盘的第 17 行状态句勘误（「自称草案、未冻结」句换为「本文结论已冻结；文中『草案』字样为历史遗留，以 frontmatter status 为准」，规则结论一字未动）由 ADR-0045 正式补授——站长施工令批次 1 明文要求勘误三处「自称草案」，视为站长授权，本文补录 ADR 形式；对照：`skill-commands.md:22` 同句勘误在 ADR-0037 对该文件正文的修订授权范围内、`testing.md:320` 同句勘误经核为 frozen 文档（frontmatter `status: frozen`，非活文档）上的同型缺口，不在本条拍板点名范围、留待站长另行补授（ADR-0045 §2.1 / §4） | **已定 2026-10-21（ADR-0045，站长第四批拍板）** | 冻结契约「改动必过 ADR」的授权链要自洽：勘误有站长施工令的明文依据、已验收落盘，缺的只是 ADR 这一环（ADR-0042 同型先例）；无代码影响，`checks.md` 无需进一步修订；此后冻结文档改动一律先 ADR 后改 | 低 |
 | D-185 | **testing.md 状态句勘误补授**：提交 `d0cefec` 给冻结契约 `docs/dev/testing.md` 落盘的第 320 行状态句勘误（「本文从 `draft` 转 `frozen` 需同时满足：」换为「本文结论已冻结；文中『草案』字样为历史遗留，以 frontmatter status 为准。下列转冻结条件保留为达成记录：」，测试分层与结论一字未动）由 ADR-0046 正式补授——该文件 frontmatter 第 4 行 `status: frozen`、勘误落盘时误认活文档而未开 ADR，ADR-0045 §2.1 对照 3 与 §4 已如实登记未决；站长 2026-10-21 拍板「授权链彻底闭环」，本文补录 ADR 形式并承接该未决项。至此冻结文档改动逐文件有 ADR 背书：`skill-commands.md` ← ADR-0037、`data-model.md` 与 `build-output.md` ← ADR-0041、`project-layout.md` ← ADR-0042、`checks.md` ← ADR-0045、`testing.md` ← ADR-0046（ADR-0046 §2.1） | **已定 2026-10-21（ADR-0046）** | 同 D-181 / D-184：授权在站长层一直存在（施工令批次 1 逐一列名三处勘误），缺的只是 ADR 形式这一环；无代码影响，`testing.md` 无需进一步修订；复核口径——日后凡改冻结文档，先开 ADR 再动笔 | 低 |
+| D-186 | **Studio 视觉回归层（B1 前置 P1）**：冻结的 `testing.md` TS-Q03 从「首版不做像素比对」改为「Studio 工作台自 B1 起引入独立视觉回归层」——Playwright `toHaveScreenshot`、`playwright.visual.config.ts`（`testDir: tests/visual`）、根命令 `pnpm test:visual`、API/UI 端口 4321/4322、只在 Windows 生成与比对基线、`maxDiffPixelRatio: 0.002`、夹具复制 `typical` 到 `tests/.tmp/visual-studio` 且遮罩预览 iframe；不进 `pnpm check`，CI 在 S0 新增 `windows-latest` 独立 `visual` job 并先非阻塞跑通（连续三次 `main` 全绿后再议阻塞）；基线是验收资产、不能替代语义断言。同步修订 `testing.md` §2 原则 4 / 新增 §4.7 / §13 TS-Q03 与 frontmatter `updated`（ADR-0047 §2.2） | **已定 2026-10-21（ADR-0047，站长 B1 前置拍板）** | B1 的验收对象从内核数据正确变为工作台界面长期可维护，7 个切片 × 3 种宽度 × 多状态靠人工比图不可复核；独立层与独立命令把像素漂移隔离在 `pnpm check` 的 180s 预算之外，也不把「看起来对」写进 e2e | 低 |
 
 ## 3. 硬约束
 
@@ -1304,6 +1305,14 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **逐树手记**：`docs/records/2026-10-21-skill-cli-夜间工作手记.md` 已通读；各批「待拍板」已经四轮拍板全部落档（ADR-0037～0046、D-172～D-185），无需新增裁定；仍开放的零星项（publish 用例 5s 级偶发超时的三个候选方案、ADR-0026 §3 `home-protected` 词表回填挂账、页面删除确认文案的 catalog 提示等）均已登记在 `ROADMAP.md` §2 待拍板行，不因汇流变化。
 - **分支处置**：确认并入后删除分支 `feat/skill-cli-night`（`git branch -d`；删前 `git branch --no-merged HEAD` 因他树在途分支 `docs/visual-planning` 非空，该分支不属本轮汇流范围、未动；本分支无独立工作树目录，检出于主仓目录，无可删树）。
 - **交付**：合并提交 `b1a6134`；本小节、`ROADMAP.md` §2（Round 44 句、待拍板行合流拍板、最近落地行）与 §4（四条「暂不合流」销项注记）；`docs/records/2026-10-21-skill-cli-汇流.md` 新增；`docs/README.md` 索引收编该记录。不新增 D 编号、不改冻结文档、不 push（仓库无远端）。
+
+### Round 45（2026-10-21，B1 视觉还原前置：视觉回归 ADR 与只读图片通道）
+
+- **任务**：站长确认 B1 视觉还原的开工顺序（写任务书 → 主会话落两个前置 → 开 B1 工作树）。本批承担前置 P1：修订冻结的 `testing.md` TS-Q03，建立 Studio 视觉回归层规则；前置 P2（只读取图通道）随本批同树落地。
+- **结论（D-186）**：见 §2。`testing.md` 从「首版不做视觉回归」改为「Studio 工作台自 B1 起引入独立视觉回归层」——Playwright 固定视口基线、Windows 生成与比对、独立命令 `pnpm test:visual`、不进 `pnpm check`、CI `windows-latest` 独立 job 先非阻塞；基线是验收资产、不能替代语义断言。修订落在 §2 原则 4、新增 §4.7、§13 TS-Q03 与 frontmatter `updated`，授权载体为 ADR-0047。
+- **P2（只读图片通道）**：`studio-http.md` §3 增 `GET /api/asset/:id/image?width=480|960|1440|2160`（按 assets.json 的 id 找 sha，读 `assets/public/<sha>/<w>.webp`，缺档取不大于请求宽度的最大档、再缺回原件；`Cache-Control: private, max-age=86400, immutable` + `ETag`）与 `GET /api/import/thumb/:sha`（只认本次扫描会话的 64 位 sha，`renderVariants` 单档 128px/WebP 到系统临时目录、读入内存后删除，LRU 上限 256）；两条都走现有 token/Origin 门，不接受任意路径，不新增项目目录。界面侧新增 `images.ts`（带令牌取二进制 → object URL，按 id+width / sha 缓存，引用计数归零时释放）。
+- **交付**：`docs/adr/0047-studio-visual-regression-layer.md`（新增）；`docs/dev/testing.md`（§2 / §4.7 / §13 / frontmatter）；`docs/dev/visual-restoration-plan.md` §7.0 P1 状态；`docs/dev/visual-wave1-brief.md`（新增）；`docs/architecture/studio-http.md` §3；`apps/studio/src/server/media.ts` 与路由/装配；`apps/studio/src/ui/data/client.ts` / `mock.ts` / 新增 `images.ts`；`tests/unit/studio/server/media.test.ts`、`tests/unit/studio/ui/images.test.ts`；`docs/ROADMAP.md` §2 / §4 与本小节；`docs/README.md` 索引。
+- **偏差 / 未验证**：视觉回归的实际截图能力、`playwright.visual.config.ts`、S0 的 4 张壳层基线与 CI `visual` job 归 B1 S0——本批只落规则与前置代码，不声称「视觉回归已验收」；`pnpm test:visual` 在 S0 之前不存在。
 
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。

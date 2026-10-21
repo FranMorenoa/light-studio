@@ -44,6 +44,9 @@ import type {
 
 export type ClientMode = 'http' | 'mock';
 
+/** 契约允许的派生图宽度（studio-http.md §3 的 `/api/asset/:id/image`）。 */
+export type AssetImageWidth = 480 | 960 | 1440 | 2160;
+
 export interface StudioClient {
   readonly mode: ClientMode;
   health(): Promise<ApiResult<HealthPayload>>;
@@ -56,6 +59,16 @@ export interface StudioClient {
   getPageContent(id: string): Promise<ApiResult<PageContentPayload>>;
   /** 读一件素材的详情与引用（`GET /api/content/asset/:id`，Wave 4 素材库）。 */
   assetDetail(id: string): Promise<ApiResult<AssetDetailPayload>>;
+  /**
+   * 取素材派生图（`GET /api/asset/:id/image?width=`，B1 前置 P2）：返回二进制，
+   * 界面用 `images.ts` 转 object URL；失败（鉴权 / 缺档且原件不可读）返回 null。
+   */
+  assetImage(id: string, width?: AssetImageWidth): Promise<Blob | null>;
+  /**
+   * 取导入候选缩略图（`GET /api/import/thumb/:sha`，B1 前置 P2）：
+   * sha 必须是最近一次成功扫描里出现过的；未命中返回 null。
+   */
+  importThumb(sha: string): Promise<Blob | null>;
   /**
    * 素材库聚合（`GET /api/library`，studio-http.md §3，ADR-0026 拍板）：
    * 一次拿全部素材（带 usage 反向引用）与组照作品（带 memberCount），消掉
@@ -210,6 +223,23 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
     });
   }
 
+  /** 二进制读（图片通道）：非 2xx / 网络失败都返回 null，调用方显示占位。 */
+  async function requestBinary(path: string): Promise<Blob | null> {
+    const headers = new Headers();
+    if (token !== undefined) {
+      headers.set('x-psb-token', token);
+    }
+    try {
+      const response = await doFetch(path, { headers });
+      if (!response.ok) {
+        return null;
+      }
+      return await response.blob();
+    } catch {
+      return null;
+    }
+  }
+
   return {
     mode: 'http',
     health: () => request<HealthPayload>('/api/health'),
@@ -222,6 +252,9 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
       request<PageContentPayload>(`/api/content/page/${encodeURIComponent(id)}`),
     assetDetail: (id) =>
       request<AssetDetailPayload>(`/api/content/asset/${encodeURIComponent(id)}`),
+    assetImage: (id, width = 480) =>
+      requestBinary(`/api/asset/${encodeURIComponent(id)}/image?width=${String(width)}`),
+    importThumb: (sha) => requestBinary(`/api/import/thumb/${encodeURIComponent(sha)}`),
     library: () => request<LibraryPayload>('/api/library'),
     createWork: (input) =>
       post<WorkIdPayload>('/api/content/work', {

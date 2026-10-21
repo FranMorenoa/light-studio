@@ -492,11 +492,13 @@
 
 **P1 视觉回归范围修订（新增 ADR）**
 
+> **已落（2026-10-21，ADR-0047 / D-186）**：`testing.md` 的 TS-Q03 / §2 原则 4 / §4.7 已按 ADR 修订；`pnpm test:visual`、`playwright.visual.config.ts` 与 `windows-latest` 视觉 job 归 S0 落地。以下为原始前置口径，保留作验收对照。
+
 `docs/dev/testing.md` 已冻结，TS-Q03 写明“首版不做视觉回归”。B1 要建立基线，必须先开 ADR 修订范围：
 
 - 新增 Studio B1 视觉回归：Windows 本机生成与比对，覆盖 §7.2 的 8 条业务路由、壳层与关键状态；基线是验收资产，不能替代语义断言。
 - 新命令 `pnpm test:visual`（S0 加根脚本与 `playwright.visual.config.ts`），不进 `pnpm check`；CI 新增 `windows-latest` 的独立 job（`.github/workflows/ci.yml`），先跑通再议是否阻塞合并。
-- 按 ADR 同步 `testing.md` 的 TS-Q03/§11 与 `ARCHITECTURE.md` §2（ADR 编号在开写时取全仓下一个空闲号：`main` 当前到 D-171 / ADR-0036，skill-cli 分支仍在追加占用，汇入后以 `main` 实际最高号为准）。
+- 按 ADR 同步 `testing.md` 的 TS-Q03/§11 与 `ARCHITECTURE.md` §2（ADR 编号开写时取全仓下一个空闲号；本轮已占用 ADR-0047 / D-186，后续以 `main` 实际最高号为准）。
 - ADR 通过前：截图只作人工验收留档，S0–S6 不得声称“视觉回归验收通过”。
 
 **P2 只读图片通道（先改契约，再写代码）**

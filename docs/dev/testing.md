@@ -2,7 +2,7 @@
 title: 测试策略（G-09）
 summary: 摄影建站工具的测试分层、三样本项目、写死的 e2e 清单、过期与事务的注入式验证、Windows 专项、只读模式与快测时限预算
 status: frozen
-updated: 2026-10-18
+updated: 2026-10-21
 sources:
   - docs/ROADMAP.md
   - docs/ARCHITECTURE.md
@@ -31,7 +31,7 @@ sources:
 1. **判定逻辑放纯函数，测试只断言纯函数。** 校验器、指纹、路径拼接、过期比较都不许在测试里被「重新实现一遍」——测试若自己算一遍期望值，两边一起错就永远测不出来。期望值只能来自冻结规格的编号与夹具期望文件。
 2. **平台边界不是「最好测一下」，是必须测。** Windows 是唯一交付平台，Linux CI 全绿不等于能交付；`project-layout.md` §9 的每一条都要有对应用例（§8）。
 3. **「等一等」不是同步原语。** 任何 `sleep`、`setTimeout` 轮询、`waitForTimeout` 都不允许出现在断言路径上；等待只能等可观察事件（进程退出码、文件系统 watcher 的明确事件、`page.waitForResponse`）。
-4. **夹具是被断言的对象，不是被截图的对象。** 期望结果一律以「code 集合 + 关键 params + 产物文件清单」表达；整页 HTML 快照与整窗截图都不能作为通过条件（§11）。
+4. **夹具是被断言的对象，不是被截图的对象。** 期望结果一律以「code 集合 + 关键 params + 产物文件清单」表达；整页 HTML 快照与整窗截图都不能作为通过条件（§11）。唯一例外是 Studio 工作台的视觉回归层（§4.7）：它只比较固定视口下的界面基线，是**独立的验收层**，且不能替代语义断言。
 5. **失败必须可归因。** 测试失败时输出：命中的 code、code 的 `params`、目标实体的 `target`、以及触发它的那一次写入/那一条规则（`diagnostics.md` §4/§5）。只报「断言 false」的测试视为不合格。
 
 ## 3. 测试分层
@@ -136,6 +136,17 @@ sources:
 - 夹具直接进 Git，**目前没有生成脚本**（ADR-0020 D-100：生成器会把内容维护两份，收益不抵风险；等样本增多或占位图换成真实照片时再补）。若将来引入生成脚本，它必须幂等：连跑两次产物目录指纹相同（这同时验证了 `build-output.md` §4.1 的规范化：LF、键序、无 BOM）。
 - 样本内所有文本文件以 LF 落盘，`git` 属性 `* text=auto eol=lf` 之外不依赖本机配置。
 - 样本不得含绝对路径；迁移用例需要路径时才在运行时替换（`E2E-04`）。
+
+### 4.7 视觉回归层（Studio 工作台，ADR-0047 / D-186）
+
+- **定位**：独立测试层，只对 Studio 工作台的壳与面板负责；不是 e2e，不替代语义断言（保存成功、发布记录、I-04 / I-05 / I-08 等仍由单测 / e2e 证明）。公开站版式归 B2，不进本层基线。
+- **工具与命令**：Playwright `toHaveScreenshot`；`playwright.visual.config.ts`（`testDir: tests/visual`）；根命令 `pnpm test:visual`。**不进 `pnpm check`**，不占用 e2e 的 `4319` / `4320` 与开发期 `4317`。
+- **平台**：只在 Windows 生成与比对基线；Ubuntu 的 `pnpm check` 不跑视觉。CI 在 S0 新增 `windows-latest` 的独立 `visual` job，先非阻塞跑通，连续三次 `main` 全绿后再议是否阻塞合并。
+- **夹具**：`tests/visual/prepare-project.mjs` 把 `tests/fixtures/typical` 复制到 `tests/.tmp/visual-studio`，固定内容与时钟；需要预览的切片先生成一次 `.preview`；截图不写回夹具；预览 iframe 用 `mask` 遮住内容。
+- **确定性**：`deviceScaleFactor: 1`、`locale: zh-CN`、`timezoneId: Asia/Shanghai`、`reducedMotion: reduce`、`animations: disabled`、`caret: hide`；等字体与所有图片 `decode()` 完成再截。
+- **阈值与更新**：`maxDiffPixelRatio: 0.002`；超过即失败，不自动更新。只有确认是预期变化才跑 `--update-snapshots`，并在提交说明写「哪一处视觉变了、为什么」。
+- **命名与范围**：`tests/visual/baselines/<route>-<width>x<height>-<state>.png`；覆盖矩阵以 `docs/dev/visual-restoration-plan.md` §7.2 为准。
+- **责任**：基线由实现者生成，站长 / 设计评审看一次；合入后改基线视为视觉变更，必须写原因。
 
 ## 5. 必须的 e2e 清单（写死）
 
@@ -338,7 +349,7 @@ Windows 专项在 Linux CI 上**只能跑可移植子集**（`W-04`、`W-06` 可
 | --- | --- | --- | --- |
 | TS-Q01 | 三样本项目是否进 Git（含占位图片二进制） | **进 Git**，`broken/*` 由生成脚本产出、脚本也进 Git | §4.1 |
 | TS-Q02 | 坏样本按「一项目一故障」还是「一项目多故障 + 开关」 | **一项目一故障** | §4.4 |
-| TS-Q03 | 是否引入视觉回归（像素比对）作为独立层 | **首版不做**；用结构断言 + 三条固定版式人工截图留档 | §4.5、§5 |
+| TS-Q03 | 是否引入视觉回归（像素比对）作为独立层 | **Studio 工作台自 B1 起引入**（ADR-0047 / D-186）：Playwright 固定视口基线，只在 Windows 生成与比对，独立命令 `pnpm test:visual`、不进 `pnpm check`；内核与公开站仍用结构断言 + 人工截图留档 | §4.7、§11 |
 | TS-Q04 | 只读测试用注入 `EPERM` 还是真 ACL | **注入 `EPERM` 跑常规回归**，真 ACL 只保留 `broken/readonly-acl` 一条人工验证 | §9 |
 | TS-Q05 | e2e 的 Electron 壳在 CI 里用 xvfb 还是只 Windows runner | **PR 冒烟三条在 Windows runner 跑**；Linux 只跑可移植子集 | §10 |
 | TS-Q06 | `pnpm check` 的 180s 预算是否可接受，要不要拆 `check:fast` | **先按单一 `pnpm check` ≤180s**（目标预算，首月实测后校准，不提前拆）；体验确实差再拆，但 PR 必须跑完整 `check` | §10 |

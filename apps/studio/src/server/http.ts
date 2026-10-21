@@ -94,6 +94,36 @@ export function notFound(received: string): TransportFailure {
   };
 }
 
+/** 图片等二进制响应：不走 JSON 信封（studio-http.md §3 的两条只读取图路由）。 */
+export interface BinaryResponse {
+  readonly bytes: Buffer;
+  readonly contentType: string;
+  readonly cacheControl: string;
+  readonly etag?: string;
+}
+
+export function sendBinary(res: ServerResponse, body: BinaryResponse, status = 200): void {
+  if (res.writableEnded) {
+    return;
+  }
+  res.writeHead(status, {
+    'content-type': body.contentType,
+    'content-length': body.bytes.length,
+    'cache-control': body.cacheControl,
+    ...(body.etag === undefined ? {} : { etag: body.etag }),
+  });
+  res.end(body.bytes);
+}
+
+/** `If-None-Match` 命中：304 只回头，不带正文。 */
+export function sendNotModified(res: ServerResponse, cacheControl: string, etag: string): void {
+  if (res.writableEnded) {
+    return;
+  }
+  res.writeHead(304, { 'cache-control': cacheControl, etag });
+  res.end();
+}
+
 /** 请求载荷不是调用方该有的形状（200 + `usage`，参数层的拒绝）。 */
 export function usageFailure(arg: string, expected: string, received: string): StudioEnvelope {
   return { ok: false, errorKind: 'usage', usage: { arg, expected, received } };

@@ -358,4 +358,22 @@ describe('createMockClient', () => {
       expect(open.value.root).toBe('C:/demo/site');
     }
   });
+
+  it('assetImage() / importThumb() 给占位 Blob；未知 id 与非法 sha 给 null', async () => {
+    const client = createMockClient();
+    const state = await client.state();
+    expect(state.ok).toBe(true);
+    const first = state.ok ? state.value.assets?.[0] : undefined;
+    if (!state.ok || first === undefined) {
+      throw new Error('mock 里应有素材');
+    }
+    const image = await client.assetImage(first.id, 960);
+    expect(image).toBeInstanceOf(Blob);
+    expect(image?.type).toBe('image/svg+xml');
+    await expect(client.assetImage('01JCQK5M7N9P2R4T6V8W0XZZZ')).resolves.toBeNull();
+
+    const thumb = await client.importThumb('a'.repeat(64));
+    expect(thumb).toBeInstanceOf(Blob);
+    await expect(client.importThumb('not-a-sha')).resolves.toBeNull();
+  });
 });

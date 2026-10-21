@@ -18,6 +18,7 @@ import { createUlid } from '@psb/skill-cli';
 
 import { generateToken, writeSessionFile } from './auth.js';
 import { sendEnvelope } from './http.js';
+import { MediaSession } from './media.js';
 import { handleRequest, type RouterDeps } from './routes.js';
 import { SERVICE_APP_VERSION, StudioService } from './state.js';
 import { EventHub, TaskRunner } from './tasks.js';
@@ -49,6 +50,7 @@ export async function createStudioServer(options: StudioServerOptions): Promise<
   const token = generateToken();
 
   const hub = new EventHub();
+  const media = new MediaSession();
   const watcher = new ProjectWatcher((path) => {
     hub.broadcast({ type: 'file.changed', path });
   });
@@ -73,6 +75,7 @@ export async function createStudioServer(options: StudioServerOptions): Promise<
       token,
       service,
       hub,
+      media,
       startedAt,
       version: STUDIO_VERSION,
       ...(uiDir === undefined ? {} : { uiDir }),

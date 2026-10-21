@@ -33,6 +33,8 @@
 | `POST` | `/api/publish` | `{}`（body 可省略；**不接受任何参数**） | `202 { taskId }`（进度走 SSE，事件形状同 build；服务端内部调 `runPublish`——**强制重建**并发布到 `dist/<locale>/`，`task.done` 的 `artifacts` 是各语言正式目录；发布不更新 `.preview/`，`task.done.ok` 时**不发** `preview.ready`。发布语义（含 `--exclude` 与逐件留档）以 `skill-commands.md` §5.4 为准，本路由不透传任何发布参数；同一时刻最多一个发布任务，发布已在跑时第二个请求给 `precondition` / `publish-in-progress`） |
 | `GET` | `/api/publish-record` | —（query 一律忽略） | `PublishRecord`（形状 = `build-output.md` §10 的七个字段；按 `project.site.locales` 顺序取第一份存在的 `dist/<locale>/publish-record.json`——一次发布各语言记录的 `publishId` 相同，取哪份等价；没有发布过给 `precondition` / `not-found`） |
 | `GET` | `/api/preview/:locale/*` | — | 静态文件（`dist/.preview/<locale>/…`，只读） |
+| `GET` | `/api/asset/:id/image` | query `width`：`480` \| `960` \| `1440` \| `2160`（默认 `480`；其它值给 `usage`） | 图片二进制（派生档为 `image/webp`，回原件时按 `Asset.mime`）。按 `content/assets.json` 的 id 找 `sha256`，读 `assets/public/<sha>/<w>.webp`；缺该档位时取不大于请求宽度的最大档，再缺回原件（`originalPath`）。响应头 `cache-control: private, max-age=86400, immutable` 与 `ETag`；`If-None-Match` 命中给 `304`。素材不在 `assets.json`、id 形状不合法或原件缺失给 `precondition` / `not-found`；不接受任何路径参数 |
+| `GET` | `/api/import/thumb/:sha` | —（`sha` 必须是本次扫描会话里出现过的 64 位小写十六进制；不接受任何路径参数） | 图片二进制（`image/webp`，单档 128px；`cache-control: no-store`）。用 `@psb/media` 的 `renderVariants` 渲染到系统临时目录，读入内存后删临时文件；内存 LRU 上限 256 张。未扫描、重新扫描后未命中或 `sha` 形状不符给 `precondition` / `not-found` |
 | `GET` | `/api/events` | — | `text/event-stream`（见 §4） |
 | `POST` | `/api/import/scan` | `{ directory?: string }` | `{ directory, candidates: ImportCandidate[] }`（`ImportCandidate = { path, fileName, bytes, mime, width, height, sha256, duplicateOf }`；`duplicateOf` 是已存在 Asset 的 id，无重复为 `null`；只读，不写盘） |
 | `POST` | `/api/import/apply` | `{ directory, files: string[], createWorks: boolean }` | `{ imported: ImportedAsset[], skipped: { path, reason }[] }`（`ImportedAsset = { assetId, sha256, originalPath, workId }`，`workId` 在 `createWorks=false` 时为 `null`；复制原件、写 `content/assets.json`、可选建单图作品） |
@@ -66,6 +68,7 @@
 ## 5. 约定
 
 - 预览路由是**只读**的，不允许写；`dist/.preview/` 由构建写入。
+- 图片通道（`/api/asset/:id/image` 与 `/api/import/thumb/:sha`）也是**只读**的：只认 `assets.json` 的 id 与扫描会话的 sha，不接受路径；令牌仍走 `x-psb-token`，界面用 `apps/studio/src/ui/data/images.ts` 取 Blob 后转 object URL，不把令牌放进 URL。
 - `POST /api/save` 必须走项目 `.lock`（一次命令一把锁，ADR-0019 / D-091）。
 - 不许在服务层拼诊断文案：界面拿 `{ code, params }`，翻译在 `apps/studio`。
 - 新增路由必须先改本文，再写实现——否则 C 树的 mock 会与 B 树漂移。

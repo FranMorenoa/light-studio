@@ -24,11 +24,21 @@ import {
   isRecord,
   notFound,
   readJsonBody,
+  sendBinary,
   sendEnvelope,
+  sendNotModified,
   sendTransportFailure,
   usageFailure,
 } from './http.js';
 import { applyImport, scanDirectory } from './import.js';
+import {
+  isImageWidth,
+  readAssetImage,
+  readImportThumb,
+  type ImageWidth,
+  type MediaSession,
+  type ScanSessionEntry,
+} from './media.js';
 import { resolvePreviewPath, servePreviewFile } from './preview.js';
 import { readLatestPublishRecord } from './publish.js';
 import { serveUiRequest } from './static.js';
@@ -51,6 +61,8 @@ export interface RouterDeps {
   readonly token: string;
   readonly service: StudioService;
   readonly hub: EventHub;
+  /** 扫描会话与缩略图 LRU（studio-http.md §3 的 `/api/import/thumb/:sha`）。 */
+  readonly media: MediaSession;
   readonly startedAt: string;
   /** `/api/health` 的 `version`（Studio 服务自身版本，非 `psb` 版本）。 */
   readonly version: string;
@@ -103,6 +115,75 @@ export async function handleRequest(
       return;
     }
     await servePreview(res, deps, preview[1] ?? '', preview[2] ?? '');
+    return;
+  }
+
+  // GET /api/asset/:id/image?width=（studio-http.md §3，B1 前置 P2）：只读、只认 id；
+  // 派生档缺省回退到不大于请求宽度的最大档，再缺回原件。
+  const assetImage = /^\/api\/asset\/([^/]+)\/image$/u.exec(pathname);
+  if (assetImage !== null) {
+    await respondRead(res, method, pathname, async () => {
+      const root = deps.service.root;
+      if (root === null) {
+        sendEnvelope(res, notOpen());
+        return;
+      }
+      let id: string;
+      try {
+        id = decodeURIComponent(assetImage[1] ?? '');
+      } catch {
+        sendTransportFailure(res, notFound(`${method} ${pathname}`));
+        return;
+      }
+      const rawWidth = url.searchParams.get('width');
+      let width: ImageWidth = 480;
+      if (rawWidth !== null) {
+        const parsed = Number(rawWidth);
+        if (!Number.isInteger(parsed) || !isImageWidth(parsed)) {
+          sendEnvelope(res, usageFailure('width', '480 | 960 | 1440 | 2160', rawWidth));
+          return;
+        }
+        width = parsed;
+      }
+      const result = await readAssetImage(root, id, width);
+      if (!result.ok) {
+        sendEnvelope(res, result);
+        return;
+      }
+      const value = result.value;
+      const ifNoneMatch = req.headers['if-none-match'];
+      if (
+        value.etag !== undefined &&
+        typeof ifNoneMatch === 'string' &&
+        ifNoneMatch.split(',').some((tag) => tag.trim() === value.etag)
+      ) {
+        sendNotModified(res, value.cacheControl, value.etag);
+        return;
+      }
+      sendBinary(res, value);
+    });
+    return;
+  }
+
+  // GET /api/import/thumb/:sha（studio-http.md §3）：只认本次扫描会话出现过的 sha，
+  // 不接受任何路径参数；渲染与 LRU 在 media.ts。
+  const importThumb = /^\/api\/import\/thumb\/([^/]+)$/u.exec(pathname);
+  if (importThumb !== null) {
+    await respondRead(res, method, pathname, async () => {
+      let sha: string;
+      try {
+        sha = decodeURIComponent(importThumb[1] ?? '');
+      } catch {
+        sendTransportFailure(res, notFound(`${method} ${pathname}`));
+        return;
+      }
+      const result = await readImportThumb(deps.media, sha);
+      if (!result.ok) {
+        sendEnvelope(res, result);
+        return;
+      }
+      sendBinary(res, result.value);
+    });
     return;
   }
 
@@ -475,7 +556,17 @@ export async function handleRequest(
           sendEnvelope(res, usageFailure('directory', 'string', describeType(directory)));
           return;
         }
-        sendEnvelope(res, await scanDirectory(deps.service.root, { directory }));
+        const result = await scanDirectory(deps.service.root, { directory });
+        if (result.ok) {
+          // 缩略图会话只保留最近一次成功扫描（studio-http.md §3 的 thumb 行）。
+          deps.media.replaceScan(
+            result.value.candidates.map((candidate): readonly [string, ScanSessionEntry] => [
+              candidate.sha256,
+              { path: candidate.path, width: candidate.width, height: candidate.height },
+            ]),
+          );
+        }
+        sendEnvelope(res, result);
       });
       return;
     case '/api/import/apply':

@@ -454,6 +454,13 @@ export function createMockClient(): StudioClient {
         value: { ...asset, usage: usageOf(id) } satisfies AssetDetailPayload,
       });
     },
+    // mock 没有真实图片字节：给一张同尺寸占位 SVG，只为让界面在无服务时可显示。
+    assetImage: (id) => {
+      const asset = MOCK_ASSETS.find((entry) => entry.id === id);
+      return Promise.resolve(asset === undefined ? null : mockImageBlob(asset.width, asset.height));
+    },
+    importThumb: (sha) =>
+      Promise.resolve(/^[0-9a-f]{64}$/u.test(sha) ? mockImageBlob(128, 128) : null),
     library: () => {
       // 与真实服务同一口径（studio-http.md §3 的 /api/library 行）：usage 由
       // usageOf 反向推导，series 是组照作品的 memberCount。无服务端过滤参数。
@@ -873,8 +880,18 @@ export function createMockClient(): StudioClient {
   };
 }
 
-/** 第一波设置页只改 `site.*`；其余 patch 键忽略（服务端才是校验权威）。 */
-function applyPatch(current: ProjectView, patch: Readonly<Record<string, unknown>>): ProjectView {
+/** mock 的图片字节：一张中性灰块的 SVG，宽高照素材元数据。 */
+function mockImageBlob(width: number, height: number): Blob {
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${String(width)}" height="${String(height)}">` +
+    '<rect width="100%" height="100%" fill="#8b8b8b"/></svg>';
+  return new Blob([svg], { type: 'image/svg+xml' });
+}
+
+/** 第一波设置页只改 `site.*`；其余 patch 键忽略（服务端才是校验权威）。 */ function applyPatch(
+  current: ProjectView,
+  patch: Readonly<Record<string, unknown>>,
+): ProjectView {
   const nextSite = (patch as { site?: Partial<SiteView> }).site;
   if (nextSite === undefined) {
     return current;

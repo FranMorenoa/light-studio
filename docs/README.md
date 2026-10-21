@@ -80,6 +80,7 @@ status: living
 - [ADR-0044：首页禁止删除与删除载荷契约收编](adr/0044-home-delete-guard-and-payload-contract.md)
 - [ADR-0045：补授 checks.md 的状态句勘误](adr/0045-checks-status-sentence-erratum-backfill.md)
 - [ADR-0046：补授 testing.md 的状态句勘误](adr/0046-testing-status-sentence-erratum-backfill.md)
+- [ADR-0047：Studio 视觉回归层——范围、基线与门禁](adr/0047-studio-visual-regression-layer.md)
 
 ## 开发与发布（dev/）
 
