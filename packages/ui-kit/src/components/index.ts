@@ -31,6 +31,12 @@ export type { SaveDockProps, SaveDockState, SaveShortcutEvent } from './save-doc
 export { isSaveShortcut, SaveDock } from './save-dock.js';
 export type { SkeletonProps, SkeletonVariant } from './skeleton.js';
 export { Skeleton } from './skeleton.js';
+export type { StepItem, StepsProps } from './steps.js';
+export { Steps } from './steps.js';
+
+// 数据展示
+export type { MetricCardProps } from './metric-card.js';
+export { MetricCard } from './metric-card.js';
 
 // 状态与提示
 export type { BadgeProps, BadgeTone } from './badge.js';
@@ -49,6 +55,10 @@ export type { DiagnosisListProps } from './diagnosis-list.js';
 export { DiagnosisList } from './diagnosis-list.js';
 
 // 预览与导入
+export type { AssetCardKind, AssetCardProps } from './asset-card.js';
+export { AssetCard } from './asset-card.js';
+export type { LightboxItem, LightboxProps } from './lightbox.js';
+export { lightboxIndex, Lightbox } from './lightbox.js';
 export type { DeviceKind, DeviceFrameProps } from './device-frame.js';
 export { DeviceFrame } from './device-frame.js';
 export type { PreviewFrameProps } from './preview-frame.js';

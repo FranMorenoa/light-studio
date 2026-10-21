@@ -6,10 +6,23 @@
  */
 import { expect, type Page } from '@playwright/test';
 
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const PROJECT_DIR = join(process.cwd(), 'tests', '.tmp', 'visual-studio');
+
+/**
+ * 把夹具退回准备脚本的根提交：导入用例会真实落盘并提交，不重置的话同一轮里
+ * 后面跑的壳层截图会带上新增素材与作品。`.studio/` 放的是运行期令牌，不能清。
+ */
+export function resetVisualProject(): void {
+  const git = (args: readonly string[]): string =>
+    execFileSync('git', args, { cwd: PROJECT_DIR, encoding: 'utf8', stdio: 'pipe' });
+  const root = git(['rev-list', '--max-parents=0', 'HEAD']).trim();
+  git(['reset', '-q', '--hard', root]);
+  git(['clean', '-q', '-fd', '-e', '.studio', '-e', '.lock']);
+}
 
 export function readToken(): string {
   const raw = readFileSync(join(PROJECT_DIR, '.studio', 'session.json'), 'utf8');
@@ -24,12 +37,17 @@ export function readToken(): string {
   return (parsed as { token: string }).token;
 }
 
-/** 打开工作台默认入口（项目总览），等状态与时间线都读出来。 */
-export async function openStudio(page: Page): Promise<void> {
+/** 注入令牌并打开指定 hash 路由；页面级等待由调用方负责。 */
+export async function openStudioRoute(page: Page, route: string): Promise<void> {
   await page.addInitScript((token: string) => {
     window.sessionStorage.setItem('psb.studio.token', token);
   }, readToken());
-  await page.goto('/#/project');
+  await page.goto(`/#/${route}`);
+}
+
+/** 打开工作台默认入口（项目总览），等状态与时间线都读出来。 */
+export async function openStudio(page: Page): Promise<void> {
+  await openStudioRoute(page, 'project');
   await expect(page.getByRole('heading', { name: '内容计数' })).toBeVisible();
   await expect(page.getByText('正在读取提交…')).toHaveCount(0);
 }

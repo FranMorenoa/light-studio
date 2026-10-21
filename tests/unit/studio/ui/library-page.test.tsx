@@ -1,10 +1,13 @@
 /**
- * U-：素材库页的三态与过滤（renderToStaticMarkup，纯 props 驱动，Wave 4 S2）。
+ * 素材库页的展示断言（renderToStaticMarkup，纯 props 驱动）。
  *
- * 覆盖任务书 S2 的三个局面：「空库」「有图」「筛选后为空」，另加过滤规则
- * （filterAssets 纯函数）、详情侧栏（尺寸 / sha256 前 8 位 / 被引用列表）与
- * 容器初渲。输入与点击的交互归 e2e（D-112），这里不引 testing-library——
- * 依赖白名单里没有它，testing.ts 的注释记了同一条规矩。
+ * 覆盖任务书 S2 的局面：「空库」「有图」「筛选后为空」；工具栏（搜索 / 类型 /
+ * 计数 / 视图）、320px 详情卡（未选时占位）、多选条（全选当前筛选 / 清除 /
+ * 建组照）、卡片选中态与「已选但不在当前筛选」提示。输入与点击的交互归 e2e
+ * （D-112），这里不引 testing-library。
+ *
+ * 卡片与灯箱都走 `useAssetImageUrl`，所以视图渲染要包一层 ImageStoreContext
+ * （SSR 不跑 effect，空 store 即可）。
  */
 import { describe, expect, it } from 'vitest';
 
@@ -27,12 +30,15 @@ import {
   zhCNMessages,
 } from '../../../../apps/studio/src/ui/app/messages.js';
 import { createMockClient } from '../../../../apps/studio/src/ui/data/mock.js';
+import { ImageStoreContext } from '../../../../apps/studio/src/ui/data/image-context.js';
+import { createImageStore } from '../../../../apps/studio/src/ui/data/images.js';
 import type {
   AssetSummaryView,
   WorkSummaryView,
 } from '../../../../apps/studio/src/ui/data/types.js';
 
 const TEXT = zhCNMessages.library;
+const IMAGE_STORE = createImageStore(createMockClient());
 
 const ALLEY: AssetSummaryView = {
   id: '01JCQK5M7N9P2R4T6V8W0X8A',
@@ -82,6 +88,7 @@ function baseProps(overrides: Partial<LibraryViewProps> = {}): LibraryViewProps 
     works: WORKS,
     selectedIds: [],
     onToggleSelect: () => undefined,
+    onSelectAllFiltered: () => undefined,
     coverAssetId: null,
     onCoverChange: () => undefined,
     onCreateSeries: () => undefined,
@@ -92,34 +99,51 @@ function baseProps(overrides: Partial<LibraryViewProps> = {}): LibraryViewProps 
   };
 }
 
+function renderWithImages(node: ReturnType<typeof createElement>): string {
+  return renderToStaticMarkup(
+    createElement(ImageStoreContext.Provider, { value: IMAGE_STORE }, node),
+  );
+}
+
 function renderView(props: LibraryViewProps): string {
-  return renderToStaticMarkup(createElement(LibraryView, props));
+  return renderWithImages(createElement(LibraryView, props));
 }
 
 describe('LibraryView 三态', () => {
-  it('空库：显示空态文案，没有网格与被引用标记', () => {
+  it('空库：显示空态文案，没有网格与被引用标记；详情卡给出占位提示', () => {
     const html = renderView(baseProps({ assets: [], filtered: [] }));
     expect(html).toContain(TEXT.emptyTitle);
     expect(html).toContain(TEXT.emptyDescription);
     expect(html).not.toContain(TEXT.usageMark);
-    expect(html).not.toContain(`<ul`);
+    expect(html).not.toContain(`data-psb="asset-card"`);
+    expect(html).toContain(`aria-label="${TEXT.detailHeading}"`);
+    expect(html).toContain(TEXT.detailPlaceholder);
     // 空库也显示「共 0 份素材」
     expect(html).toContain(interpolatedTotal(0));
   });
 
-  it('有图：标题、尺寸在网格里，被引用的素材亮「被引用」标记', () => {
+  it('有图：页头、工具栏、卡片网格与被引用标记齐全', () => {
     const html = renderView(
       baseProps({
         usageById: { [ALLEY.id]: { singleWorkId: WORKS[1]?.id ?? null, seriesWorkIds: [] } },
       }),
     );
+    expect(html).toContain(`>${TEXT.heading}</h1>`);
+    expect(html).toContain(`aria-label="${TEXT.searchLabel}"`);
+    expect(html).toContain(`aria-label="${TEXT.filterLabel}"`);
+    expect(html).toContain(`aria-label="${TEXT.viewLabel}"`);
+    expect(html).toContain(TEXT.viewGrid);
+    expect(html).toContain(TEXT.viewList);
+    expect(html).toContain(`data-view="grid"`);
+    expect(html.split(`data-psb="asset-card"`).length - 1).toBe(3);
     expect(html).toContain(ALLEY.title);
     expect(html).toContain(CLIP.title);
     expect(html).toContain('1200×800');
     expect(html).toContain('1920×1080');
+    expect(html).toContain(`data-psb="asset-card-video"`);
+    expect(html).toContain(`data-psb="asset-card-fallback"`);
     // 只有一个素材被引用：标记恰好出现一次
     expect(html.split(TEXT.usageMark).length - 1).toBe(1);
-    expect(html).toContain(`>${TEXT.heading}</h2>`);
     expect(html).toContain(interpolatedTotal(3));
   });
 
@@ -160,7 +184,7 @@ describe('filterAssets 过滤规则（纯函数）', () => {
   });
 });
 
-describe('LibraryView 详情侧栏', () => {
+describe('LibraryView 详情卡', () => {
   it('就绪态：尺寸、sha256 前 8 位、单图与组照引用都翻成作品标题', () => {
     const detail: LibraryDetailState = {
       phase: 'ready',
@@ -180,6 +204,7 @@ describe('LibraryView 详情侧栏', () => {
     };
     const html = renderView(baseProps({ detail }));
     expect(html).toContain(`aria-label="${TEXT.detailHeading}"`);
+    expect(html).toContain(`class="psb-library-detail"`);
     expect(html).toContain('1200×800');
     expect(html).toContain(ALLEY.sha256.slice(0, 8));
     expect(html).toContain(TEXT.usageSingleLabel);
@@ -208,7 +233,7 @@ describe('LibraryView 详情侧栏', () => {
     expect(html).not.toContain(TEXT.usageSingleLabel);
   });
 
-  it('读取中与失败各有状态条；未打开时不渲染侧栏', () => {
+  it('读取中与失败各有状态条；未打开时详情卡显示占位而不是空白', () => {
     const loading = renderView(baseProps({ detail: { phase: 'loading', assetId: ALLEY.id } }));
     expect(loading).toContain(TEXT.detailLoading);
     expect(loading).toContain('role="status"');
@@ -219,19 +244,26 @@ describe('LibraryView 详情侧栏', () => {
     expect(failed).toContain(TEXT.detailLoadFailed);
     expect(failed).toContain('role="alert"');
 
-    expect(renderView(baseProps())).not.toContain(TEXT.detailHeading);
+    const idle = renderView(baseProps());
+    expect(idle).toContain(`aria-label="${TEXT.detailHeading}"`);
+    expect(idle).toContain(TEXT.detailPlaceholder);
   });
 });
 
-describe('LibraryView 建组照（Wave 4 S3）', () => {
-  it('无勾选：不出现建组照操作条，网格没有勾选框的选中态', () => {
+describe('LibraryView 多选建组照', () => {
+  it('无勾选：多选条仍在，建组照禁用；卡片没有选中态', () => {
     const html = renderView(baseProps());
-    expect(html).not.toContain(TEXT.createSeries);
-    expect(html).not.toContain(TEXT.selectedCount);
+    expect(html).toContain(`aria-label="${TEXT.createSeriesBarLabel}"`);
+    expect(html).toContain(TEXT.selectAll);
+    expect(html).toContain(interpolate(TEXT.selectedCount, { count: 0 }));
+    expect(html).toContain(TEXT.createSeries);
+    expect(html).toContain('disabled');
+    expect(html).not.toContain(`data-selected="true"`);
+    expect(html).not.toContain(`data-psb="asset-card-corner"`);
     expect(html).toContain(`type="checkbox"`);
   });
 
-  it('有勾选（建组前置）：操作条给出已选计数、封面下拉（跟随首张 + 已选素材）与「建组照」', () => {
+  it('有勾选：卡片金框与角标、封面下拉（跟随首张 + 已选素材）与「建组照」', () => {
     const html = renderView(
       baseProps({
         selectedIds: [TIDE.id, ALLEY.id],
@@ -243,14 +275,31 @@ describe('LibraryView 建组照（Wave 4 S3）', () => {
     expect(html).toContain(TEXT.createSeries);
     expect(html).toContain(TEXT.clearSelection);
     expect(html).toContain(TEXT.coverLabel);
+    // 卡片选中态：两张卡片带 data-selected 与角标
+    expect(html.split(`data-selected="true"`).length - 1).toBe(2);
+    expect(html.split(`data-psb="asset-card-corner"`).length - 1).toBe(2);
     // 封面下拉：跟随首张 + 两个已选素材（选项集合即 cover ∈ members 的界面侧保证）
     expect(html).toContain(`<option value="">${TEXT.coverFollowFirst}</option>`);
     // 当前封面（巷口）带 selected，另一个已选素材是普通选项
     expect(html).toContain(`<option value="${ALLEY.id}" selected="">${ALLEY.title}</option>`);
     expect(html).toContain(`<option value="${TIDE.id}">${TIDE.title}</option>`);
     expect(html).not.toContain(`<option value="${CLIP.id}"`);
-    // 勾选框选中态跟 selectedIds 走
-    expect(html).toContain(`checked`);
+  });
+
+  it('筛选变化保留已选，并提示其中多少张不在当前筛选', () => {
+    const hidden = renderView(
+      baseProps({
+        selectedIds: [ALLEY.id, TIDE.id],
+        filtered: [ALLEY],
+      }),
+    );
+    expect(hidden).toContain(interpolate(TEXT.selectedHidden, { count: 2, hidden: 1 }));
+    expect(hidden).toContain('psb-library-hint');
+
+    const visible = renderView(
+      baseProps({ selectedIds: [ALLEY.id, TIDE.id], filtered: [ALLEY, TIDE] }),
+    );
+    expect(visible).not.toContain(interpolate(TEXT.selectedHidden, { count: 2, hidden: 0 }));
   });
 
   it('建组照进行中按钮禁用并显示「正在建组照…」；失败显示 errorKind 提示', () => {
@@ -266,7 +315,7 @@ describe('LibraryView 建组照（Wave 4 S3）', () => {
 
 describe('LibraryPage 容器（mock client）', () => {
   it('初渲直接显示传入素材（usage 标记等异步回包后才有），空列表显示空态', () => {
-    const withAssets = renderToStaticMarkup(
+    const withAssets = renderWithImages(
       createElement(LibraryPage, {
         client: createMockClient(),
         assets: [ALLEY, TIDE, CLIP],
@@ -277,7 +326,7 @@ describe('LibraryPage 容器（mock client）', () => {
     expect(withAssets).toContain(ALLEY.title);
     expect(withAssets).not.toContain(TEXT.usageMark);
 
-    const empty = renderToStaticMarkup(
+    const empty = renderWithImages(
       createElement(LibraryPage, { client: createMockClient(), assets: [], works: [] }),
     );
     expect(empty).toContain(TEXT.emptyTitle);

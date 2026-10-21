@@ -14,7 +14,12 @@ import {
   openDrawerWithTrigger,
   openStudio,
   readShellMetrics,
+  resetVisualProject,
 } from './helpers.js';
+
+test.beforeEach(() => {
+  resetVisualProject();
+});
 
 test('壳层基线：1366×900 抽屉展开（推挤式）', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 900 });

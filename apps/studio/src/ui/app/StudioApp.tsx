@@ -12,7 +12,7 @@
  * - Node/SSR 环境（单测）没有 window，`readCurrentRoute` 回默认入口；副作用
  *   都在 effect 里，renderToStaticMarkup 只会渲染加载态与壳结构。
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactElement } from 'react';
 import { AppShell, NavIcon, ReadOnlyBanner, ThemeProvider } from '@psb/ui-kit';
 import type { DiagnosisView } from '@psb/ui-kit';
@@ -39,6 +39,8 @@ import { PreviewPage } from '../routes/PreviewPage.js';
 import { initialBuildView, canStartBuild, reduceBuildEvent } from '../data/build-events.js';
 import type { BuildViewState } from '../data/build-events.js';
 import { StudioClientContext } from '../data/context.js';
+import { ImageStoreContext } from '../data/image-context.js';
+import { createImageStore } from '../data/images.js';
 import type { StudioClient } from '../data/client.js';
 import { toDiagnosisViews, toProblemViews } from '../data/mapping.js';
 import type { AppDiagnostic, ErrorKind, PreviewProbe, StatePayload } from '../data/types.js';
@@ -70,6 +72,14 @@ export interface StudioAppProps {
 
 export function StudioApp(props: StudioAppProps): ReactElement {
   const client = props.client;
+  const imageStore = useMemo(() => createImageStore(client), [client]);
+
+  useEffect(
+    () => () => {
+      imageStore.clear();
+    },
+    [imageStore],
+  );
 
   const [route, setRoute] = useState<AppRoute>(readCurrentRoute);
   const [snapshot, setSnapshot] = useState<SnapshotState>({ status: 'loading' });
@@ -230,60 +240,70 @@ export function StudioApp(props: StudioAppProps): ReactElement {
   ];
 
   return (
-    <StudioClientContext.Provider value={client}>
-      <ThemeProvider>
-        <AppShell
-          brand={
-            <div className="psb-brand-block">
-              <span aria-hidden="true" className="psb-brand-mark">
-                PS
-              </span>
-              <span className="psb-brand-text">
-                <span className="psb-brand-title">{messages.brand.title}</span>
-                <span className="psb-brand-subtitle">{messages.brand.subtitle}</span>
-              </span>
-            </div>
-          }
-          nav={<NavList route={route.page} />}
-          status={
-            <DiagnosticsTrigger items={diagnosisItems} onToggle={toggleDrawer} open={drawerOpen} />
-          }
-          main={
-            <MainArea
-              route={route}
-              client={client}
-              snapshot={snapshot}
-              timeline={timeline}
-              saveProject={saveProject}
-              onImported={fetchSnapshot}
-              onWorkSaved={fetchSnapshot}
-              onOpenWork={openWork}
-              onOpenWorksList={openWorksList}
-              previewLocale={previewLocale}
-              preview={preview}
-              build={build}
-              onBuild={buildPreview}
-              onRefresh={refreshPreview}
-            />
-          }
-          drawerOpen={drawerOpen}
-          drawerTitle={messages.drawer.title}
-          drawerCloseLabel={messages.drawer.close}
-          drawerId={DIAGNOSTICS_DRAWER_ID}
-          onDrawerClose={closeDrawer}
-          aside={
-            <>
-              {checkError === null ? null : (
-                <p className="psb-drawer-error" role="alert">
-                  {messages.app.loadFailed}：{errorKindLabels[checkError]}
-                </p>
-              )}
-              <DiagnosticsPanel items={diagnosisItems} checking={checking} onRunCheck={runCheck} />
-            </>
-          }
-        />
-      </ThemeProvider>
-    </StudioClientContext.Provider>
+    <ImageStoreContext.Provider value={imageStore}>
+      <StudioClientContext.Provider value={client}>
+        <ThemeProvider>
+          <AppShell
+            brand={
+              <div className="psb-brand-block">
+                <span aria-hidden="true" className="psb-brand-mark">
+                  PS
+                </span>
+                <span className="psb-brand-text">
+                  <span className="psb-brand-title">{messages.brand.title}</span>
+                  <span className="psb-brand-subtitle">{messages.brand.subtitle}</span>
+                </span>
+              </div>
+            }
+            nav={<NavList route={route.page} />}
+            status={
+              <DiagnosticsTrigger
+                items={diagnosisItems}
+                onToggle={toggleDrawer}
+                open={drawerOpen}
+              />
+            }
+            main={
+              <MainArea
+                route={route}
+                client={client}
+                snapshot={snapshot}
+                timeline={timeline}
+                saveProject={saveProject}
+                onImported={fetchSnapshot}
+                onWorkSaved={fetchSnapshot}
+                onOpenWork={openWork}
+                onOpenWorksList={openWorksList}
+                previewLocale={previewLocale}
+                preview={preview}
+                build={build}
+                onBuild={buildPreview}
+                onRefresh={refreshPreview}
+              />
+            }
+            drawerOpen={drawerOpen}
+            drawerTitle={messages.drawer.title}
+            drawerCloseLabel={messages.drawer.close}
+            drawerId={DIAGNOSTICS_DRAWER_ID}
+            onDrawerClose={closeDrawer}
+            aside={
+              <>
+                {checkError === null ? null : (
+                  <p className="psb-drawer-error" role="alert">
+                    {messages.app.loadFailed}：{errorKindLabels[checkError]}
+                  </p>
+                )}
+                <DiagnosticsPanel
+                  items={diagnosisItems}
+                  checking={checking}
+                  onRunCheck={runCheck}
+                />
+              </>
+            }
+          />
+        </ThemeProvider>
+      </StudioClientContext.Provider>
+    </ImageStoreContext.Provider>
   );
 }
 
@@ -363,6 +383,9 @@ function MainArea(props: {
             project={data.project}
             counts={data.counts}
             timeline={props.timeline}
+            assets={data.assets ?? []}
+            works={data.works ?? []}
+            pages={data.pages ?? []}
           />
         </>
       );

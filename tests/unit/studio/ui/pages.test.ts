@@ -19,11 +19,15 @@ import { SettingsPage } from '../../../../apps/studio/src/ui/routes/SettingsPage
 import { PreviewPage } from '../../../../apps/studio/src/ui/routes/PreviewPage.js';
 import { createMockClient } from '../../../../apps/studio/src/ui/data/mock.js';
 import { toDiagnosisViews } from '../../../../apps/studio/src/ui/data/mapping.js';
+import { ImageStoreContext } from '../../../../apps/studio/src/ui/data/image-context.js';
+import { createImageStore } from '../../../../apps/studio/src/ui/data/images.js';
 import type {
+  AssetSummaryView,
   CountsPayload,
   PageSummaryView,
   ProjectView,
   SiteView,
+  WorkSummaryView,
 } from '../../../../apps/studio/src/ui/data/types.js';
 
 const SITE: SiteView = {
@@ -51,6 +55,17 @@ function render(component: React.ReactElement): string {
   return renderToStaticMarkup(component);
 }
 
+/** 页面里的叶子组件按需取图；SSR 不跑 effect，注入一个空 store 即可。 */
+function renderWithImages(component: React.ReactElement): string {
+  const store = createImageStore({
+    assetImage: () => Promise.resolve(null),
+    importThumb: () => Promise.resolve(null),
+  });
+  return renderToStaticMarkup(
+    createElement(ImageStoreContext.Provider, { value: store }, component),
+  );
+}
+
 describe('ProjectOverviewPage', () => {
   it('展示名称、双语、结构版本与模板预设', () => {
     const html = render(createElement(ProjectOverviewPage, { project: PROJECT, counts: COUNTS }));
@@ -60,11 +75,67 @@ describe('ProjectOverviewPage', () => {
     expect(html).toContain('editorial-black');
   });
 
-  it('展示内容计数', () => {
+  it('四项指标卡展示内容计数，并保留「内容计数」可访问标题', () => {
     const html = render(createElement(ProjectOverviewPage, { project: PROJECT, counts: COUNTS }));
     expect(html).toContain(messages.overview.countsHeading);
-    expect(html).toContain(`${messages.overview.countsLabels.works}：2</li>`);
-    expect(html).toContain(`${messages.overview.countsLabels.assets}：12</li>`);
+    // 四项指标：页面 3 / 作品 2 / 合集 1 / 素材 12
+    expect(html.split('data-psb="metric-card"').length - 1).toBe(4);
+    expect(html).toContain(`${messages.overview.countsLabels.works}</span>`);
+    expect(html).toContain('>2</strong>');
+    expect(html).toContain('>12</strong>');
+  });
+
+  it('最近素材：11 份以内逐条显示标题；没有素材时给出导入引导', () => {
+    const assets: readonly AssetSummaryView[] = [
+      {
+        id: '01JCQK5M7N9P2R4T6V8W0X8A',
+        path: 'assets/originals/aa71f0f1.png',
+        mime: 'image/png',
+        width: 1200,
+        height: 800,
+        sha256: 'aa71f0f1',
+        title: '巷口',
+      },
+    ];
+    const withAssets = renderWithImages(
+      createElement(ProjectOverviewPage, {
+        project: PROJECT,
+        counts: COUNTS,
+        assets,
+      }),
+    );
+    expect(withAssets).toContain(messages.overview.recentHeading);
+    expect(withAssets).toContain('巷口');
+    expect(withAssets).toContain('psb-overview-recent-item');
+
+    const empty = render(createElement(ProjectOverviewPage, { project: PROJECT, counts: COUNTS }));
+    expect(empty).toContain(messages.overview.recentEmptyTitle);
+    expect(empty).not.toContain('psb-overview-recent-item');
+  });
+
+  it('待办卡只列有计数的作品状态，全部干净时给「没有待办」', () => {
+    const works: readonly WorkSummaryView[] = [
+      { id: 'w1', kind: 'single', title: '巷口', badge: 'dirty' },
+      { id: 'w2', kind: 'series', title: '潮汐之间', badge: 'stale' },
+      { id: 'w3', kind: 'single', title: '窗', badge: 'idle' },
+    ];
+    const html = render(
+      createElement(ProjectOverviewPage, { project: PROJECT, counts: COUNTS, works }),
+    );
+    expect(html).toContain(messages.overview.todoHeading);
+    expect(html).toContain(messages.overview.todoDirty);
+    expect(html).toContain(messages.overview.todoStale);
+    expect(html).not.toContain(messages.overview.todoFailed);
+    expect(html).toContain(interpolate(messages.overview.todoCount, { count: 1 }));
+
+    const clean = render(
+      createElement(ProjectOverviewPage, {
+        project: PROJECT,
+        counts: COUNTS,
+        works: [{ id: 'w3', kind: 'single', title: '窗', badge: 'idle' }],
+      }),
+    );
+    expect(clean).toContain(messages.overview.todoNone);
   });
 });
 

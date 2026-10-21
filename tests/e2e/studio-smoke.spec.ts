@@ -26,6 +26,7 @@ import { join } from 'node:path';
 
 const PROJECT_DIR = join(process.cwd(), 'tests', '.tmp', 'e2e-studio');
 const IMPORT_SOURCE_DIR = join(process.cwd(), 'tests', '.tmp', 'e2e-import-src');
+const IMPORT_SUMMARY_SOURCE_DIR = join(process.cwd(), 'tests', '.tmp', 'e2e-import-summary-src');
 
 function readToken(): string {
   const raw = readFileSync(join(PROJECT_DIR, '.studio', 'session.json'), 'utf8');
@@ -105,14 +106,69 @@ test('素材库：夹具 11 份素材 → 点开「山径 01」看到组照引�
   await expect(page.getByRole('heading', { name: '素材库' })).toBeVisible();
   await expect(page.getByText('共 11 份素材')).toBeVisible();
 
-  // 点开被组照引用的素材：详情侧栏给出尺寸、指纹与引用信息（S2）。
-  await page.getByRole('button', { name: /山径 01/ }).click();
-  const detail = page.getByRole('region', { name: '素材详情' });
+  // 点开被组照引用的素材：先出灯箱；Esc 关掉后焦点回卡片，详情侧栏给出尺寸、
+  // 指纹与引用信息（B1 S2 起卡片点击同时打开灯箱与详情）。
+  const opener = page.getByRole('button', { name: '查看「山径 01」大图' });
+  await opener.click();
+  // Base UI 的 Dialog.Title 会成为可访问名（图片标题），按稳定钩子定位灯箱本身。
+  const lightbox = page.locator('[data-psb="lightbox"]');
+  await expect(lightbox).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(lightbox).toBeHidden();
+  await expect(opener).toBeFocused();
+
+  const detail = page.getByRole('complementary', { name: '素材详情' });
   await expect(detail).toBeVisible();
   await expect(detail.getByText('山径 01')).toBeVisible();
   await expect(detail.getByText('被引用', { exact: true })).toBeVisible();
   // usage 反查把 workId 翻成作品标题：夹具 DA001 在组照「山径八帧」的 members 里。
   await expect(detail.getByText('山径八帧')).toBeVisible();
+});
+
+test('素材库：勾选两张 → 灯箱 ←/→/Esc 计数与焦点归还（B1 S2）', async ({ page }) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/');
+  const nav = page.getByRole('list', { name: '工作台导航' });
+  await nav.getByRole('link', { name: '素材库', exact: true }).click();
+  await expect(page.getByText('共 11 份素材')).toBeVisible();
+
+  // 灯箱：11 张图按网格顺序排列，首尾循环由 ArrowLeft / ArrowRight 驱动。
+  const opener = page.getByRole('button', { name: '查看「山径 01」大图' });
+  await opener.click();
+  // Base UI 的 Dialog.Title 会成为可访问名（图片标题），按稳定钩子定位灯箱本身。
+  const lightbox = page.locator('[data-psb="lightbox"]');
+  const counter = page.locator('[data-psb="lightbox-counter"]');
+  await expect(lightbox).toBeVisible();
+  await expect(counter).toHaveText('1 / 11');
+  await expect(lightbox.getByRole('heading', { name: '山径 01' })).toBeVisible();
+
+  await page.keyboard.press('ArrowRight');
+  await expect(counter).toHaveText('2 / 11');
+  await expect(lightbox.getByRole('heading', { name: '山径 02' })).toBeVisible();
+
+  await page.keyboard.press('ArrowLeft');
+  await expect(counter).toHaveText('1 / 11');
+
+  // Esc 关闭后焦点回到打开它的卡片按钮。
+  await page.keyboard.press('Escape');
+  await expect(lightbox).toBeHidden();
+  await expect(opener).toBeFocused();
+
+  // 勾选与打开分离：勾选框进多选，选中态出金框与角标。
+  await page.getByRole('checkbox', { name: '选择「山径 01」' }).check();
+  await page.getByRole('checkbox', { name: '选择「山径 02」' }).check();
+  const selection = page.getByRole('region', { name: '建组照' });
+  await expect(selection.getByText('已选 2 张')).toBeVisible();
+  await expect(page.locator('[data-psb="asset-card"][data-selected="true"]')).toHaveCount(2);
+  await expect(page.getByRole('button', { name: '建组照', exact: true })).toBeEnabled();
+
+  // 收尾清空选择，避免影响后续「建组照」用例的勾选顺序。
+  await page.getByRole('button', { name: '取消选择' }).click();
+  await expect(selection.getByText('已选 0 张')).toBeVisible();
+  await expect(page.getByRole('button', { name: '建组照', exact: true })).toBeDisabled();
 });
 
 test('发布：预览页点发布 → 面板出现 publishId（Wave 5 S6-3）', async ({ page }) => {
@@ -297,4 +353,63 @@ test('导入：扫描目录 → 勾选候选 → 应用（建单图作品）（W
   await expect(page.getByText('导入完成：新增 2 张，跳过 0 张。')).toBeVisible({
     timeout: 60_000,
   });
+});
+
+test('导入：默认全选与建作品 → 应用后停留摘要四计数 + 去预览（B1 S2）', async ({ page }) => {
+  // 独立来源目录：与上一条用例字节不同，避免被判成重复而默认不选。
+  mkdirSync(IMPORT_SUMMARY_SOURCE_DIR, { recursive: true });
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+    'base64',
+  );
+  writeFileSync(
+    join(IMPORT_SUMMARY_SOURCE_DIR, 'e2e-summary-a.png'),
+    Buffer.concat([png, Buffer.from('summary-a')]),
+  );
+  writeFileSync(
+    join(IMPORT_SUMMARY_SOURCE_DIR, 'e2e-summary-b.png'),
+    Buffer.concat([png, Buffer.from('summary-b')]),
+  );
+
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/');
+  const nav = page.getByRole('list', { name: '工作台导航' });
+  await nav.getByRole('link', { name: '导入', exact: true }).click();
+
+  await page.getByRole('textbox', { name: '照片目录' }).fill(IMPORT_SUMMARY_SOURCE_DIR);
+  await page.getByRole('button', { name: '扫描目录' }).click();
+  await expect(page.getByText('目录里共 2 个图片文件，可导入 2 张。')).toBeVisible({
+    timeout: 30_000,
+  });
+
+  // 新图默认全选、创建作品默认开；吸底条给出已选计数。
+  await expect(page.getByRole('checkbox', { name: 'e2e-summary-a.png' })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'e2e-summary-b.png' })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: '每张照片建一个单图作品' })).toBeChecked();
+  await expect(page.getByText('已选 2 张')).toBeVisible();
+
+  await page.getByRole('button', { name: '导入所选' }).click();
+  await expect(page.getByRole('status')).toHaveText('导入完成：新增 2 张，跳过 0 张。', {
+    timeout: 60_000,
+  });
+
+  // 不自动跳页：摘要留在导入页，四行计数齐全，「去预览」是次按钮。
+  await expect(page.getByRole('heading', { name: '导入摘要' })).toBeVisible();
+  const rows = page.locator('.psb-import-summary .psb-import-summary-row');
+  await expect(rows).toHaveCount(4);
+  await expect(rows.nth(0)).toHaveText(/本次处理\s*2/);
+  await expect(rows.nth(1)).toHaveText(/新增\s*2/);
+  await expect(rows.nth(2)).toHaveText(/跳过\s*0/);
+  await expect(rows.nth(3)).toHaveText(/异常\s*0/);
+  await expect(page.getByRole('link', { name: '去预览' })).toHaveAttribute('href', '#/preview');
+
+  // 应用后重扫：已导入的两行标「已导入」，勾选清空但摘要不被覆盖。
+  await expect(page.locator('.psb-import-dock-count')).toHaveText('已选 0 张', {
+    timeout: 30_000,
+  });
+  await expect(page.locator('[data-psb="import-queue-row"][data-status="done"]')).toHaveCount(2);
+  await expect(page.getByRole('status')).toHaveText('导入完成：新增 2 张，跳过 0 张。');
 });
