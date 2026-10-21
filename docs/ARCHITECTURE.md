@@ -230,6 +230,7 @@
 | D-178 | **撤下落点页**：删除页面（实体进项目根 `.trash/`）的保留地址与撤下作品的详情地址，在构建产物中都落 `kind: 'withdrawn'` 的「此页已撤下」说明页——`withdrawn` 产物不再以「实体存在于 `content/`」为前提（`build-output.md` §9 授权修订，ADR-0041 §2.1）；落点数据来自 `.trash/manifest.json`（编排层读出传入 compose），回收区缺失/损坏按 ADR-0038 §2.4 退化：不生成、不报错 | **已定 2026-10-21（ADR-0041）** | C7 静态导出无服务器可配 410，地址保留却不落点就是 404；删除作品/合集的「回原归属」落点仍待产品定夺（ADR-0041 §4） | 低 |
 | D-179 | **作品/合集撤下字段**：`Work` 与 `Collection` 各增 `withdrawn: boolean`（schema `.default(false)`，镜像 `Page.withdrawn`）——站点不出现、文件保留、地址保留；撤下作品详情地址落 D-178 的说明页，取材展开静默过滤（同 D-162 排除口径，不产诊断），撤下合集的 `follow` 不再展开其成员、子合集不受牵连（`data-model.md` §5 / §6.1 授权修订，ADR-0041 §2.2） | **已定 2026-10-21（ADR-0041）** | ADR-0037 ⑪「同款语义」需要持久落点；12 条不变量不触碰，既有项目零迁移；CLI `content hide/restore` 的作品/合集分支接线待后续批 | 低 |
 | D-180 | **Studio 删除接回收区**：界面删除端点（`/api/content/work/:id/delete`、`/api/content/collection/:id/delete`）改调 `project-io` 的回收区写路径（`moveWorkToTrash` / `moveCollectionToTrash`），与 CLI 同一条写路径、不另造第二份删除语义；成功载荷带回 `trashPath` 与 `detached` 牵连清单，被拦复用既有 precondition 形状（`paths` / `children`，不新增诊断 code）；合集新增「被页面 `follow` 引用即拒绝」拦截（ADR-0037 §2.3 ⑥）；锁语义不变（一次删除一把 `.lock`）；界面删除确认文案写明「回收区仅在本机项目文件夹完整时有效」（ADR-0038 §2.5 硬要求，ADR-0041 §2.3） | **已定 2026-10-21（ADR-0041 §2.3，实现批次 C）** | 三条删除入口（CLI、界面、文件管理器）里界面曾是唯一硬删，误删即真丢；`studio-http.md` §3 的成功载荷以「`{ id }` 加机器字段」扩充、页面删除路由仍不存在（写路径 `movePageToTrash` 已就绪，开路由须先改 studio-http.md §5 规则） | 低 |
+| D-181 | **project-layout.md 的 .trash/ 目录定义补授**：提交 `d71a725` 给冻结契约 `docs/specs/project-layout.md` 落盘的两行 `.trash/` 定义（§2 目录树行、职责表行）由 ADR-0042 正式补授——站长施工令 §3 批次 3 明文要求「docs/specs/project-layout.md 补 .trash/ 目录定义」，视为站长授权，本文补录 ADR 形式；此后该文件以含 `.trash/` 的版本为准，ADR-0038 §3-1 的「后续授权点」全部收口（`build-output.md` §9 半边已由 ADR-0041 §2.1 / D-178 补授）（ADR-0042 §2.1） | **已定 2026-10-21（ADR-0042）** | 冻结契约「改动必过 ADR」的授权链要自洽：修订有站长层面的明文依据、已验收落盘，缺的只是 ADR 这一环；无代码影响，`project-layout.md` 无需进一步修订 | 低 |
 
 ## 3. 硬约束
 
@@ -1254,6 +1255,13 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **测试**：`content-write.test.ts` 删除面重写（移入回收区、回收区文件字节原样、manifest 全字段记账、返回 `trashPath`/`detached`、从所属合集删除时索引同步摘除、人工取回后照常可读、被拦不进回收区）；`collection-write.test.ts`（follow 引用的合集被拒、无引用合集删除的快照/manifest/作品原样、canonicalJson 断言改「键升序 + 五契约字段在场」——回收区写路径按原条目重写不改未知字段，夹具旧条目本无 `withdrawn`，逐键清单断言随实现口径更新）；`collections-page.test.tsx` 增 referenced 失败分支断言。全套 `pnpm test` 121 文件 / 1333 通过 + 1 跳过（仓库既有）。
 - **门禁（本批自查实跑）**：`pnpm typecheck` 退出 0；受影响 5 个测试文件 68 用例全绿；改动 8 文件 eslint 0 error、prettier 全过。`pnpm check` 全量与 `pnpm docs:check` 由总控统一实跑作准。
 - **偏差 / 待拍板**：① Studio 没有页面删除端点（`studio-http.md` §3 路由表本就无此行，界面也无入口）——本批任务书「作品/合集/页面删除进 `.trash/`」中页面一项无从落地：开新路由须先改 `studio-http.md`（§5：新增路由必须先改本文），该文件不在本批 add 清单；`movePageToTrash` 写路径已就绪，待下一批授权后接线。② 成功载荷 `{ id }` → `{ id, trashPath, detached }` 是对 `studio-http.md` §3 两行载荷的加字段扩充（向后兼容），该文件同不在本批 add 清单，需文书批把两行载荷与 D-180 口径收编。
+
+#### Round 40 · 批次 D（修复收口轮，补授 project-layout.md 的 .trash/ 目录定义，ADR-0042 / D-181）
+
+- **任务**：修复收口轮的授权链缺口——昨夜提交 `d71a725` 给冻结契约 `docs/specs/project-layout.md` 加了两行 `.trash/` 定义（§2 目录树行、职责表行），ADR-0038 §3-1 原文明言该批未授权修订此文件、后续 ADR 未补授；站长施工令 §3 批次 3 明文要求「docs/specs/project-layout.md 补 .trash/ 目录定义」。开 ADR-0042 把站长层面的授权补录成 ADR 形式；§2 落 D-181、本小节。
+- **结论（D-181）**：见 §2。ADR-0042 记载：原结论（ADR-0038 §3-1 将 `project-layout.md` 的 `.trash/` 收编列为「后续授权点」，ADR-0041 只补授了 `build-output.md` §9 半边）；新结论（施工令 §3 批次 3 的明文要求视为站长授权，正式补授 `d71a725` 已落盘的第 52 行与第 70 行，此后该文件以含 `.trash/` 的版本为准）；为什么（授权链自洽：夜间施工令即站长指令，缺的只是 ADR 形式）；影响下游（无代码影响，`project-layout.md` 无需进一步修订）。
+- **交付**：`docs/adr/0042-project-layout-trash-backfill.md`（新增）；`docs/ROADMAP.md` §2 决策行（D-001～D-181、ADR-0001～0042）与「最近落地」行同步；`docs/README.md` ADR 索引收编 0042；夜间手记追记节补批次台账条目。
+- **门禁（本批自查实跑）**：`pnpm docs:check` 实跑全绿（9 条规则全过；首跑曾因 README 索引行多写描述后缀被规则 4 拦下，修正后复跑通过）；全量 `pnpm check` 与其余门禁由总控统一实跑作准。
 
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。

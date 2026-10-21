@@ -75,6 +75,7 @@ status: living
 - [ADR-0039：交卷清单由提交时对着真实改动算](adr/0039-delivery-manifest-from-git.md)
 - [ADR-0040：说明书版本清单统一到 `.agents/_shared/`——唯一真源，仓库与用户项目同口径](adr/0040-skill-manifest-single-path.md)
 - [ADR-0041：删除可恢复收尾授权——撤下落点页、作品/合集撤下字段与界面删除接线](adr/0041-withdrawn-landing-and-entity-fields.md)
+- [ADR-0042：补授 project-layout.md 的 .trash/ 目录定义](adr/0042-project-layout-trash-backfill.md)
 
 ## 开发与发布（dev/）
 
