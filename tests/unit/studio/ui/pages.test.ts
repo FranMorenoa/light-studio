@@ -21,6 +21,7 @@ import { createMockClient } from '../../../../apps/studio/src/ui/data/mock.js';
 import { toDiagnosisViews } from '../../../../apps/studio/src/ui/data/mapping.js';
 import type {
   CountsPayload,
+  PageSummaryView,
   ProjectView,
   SiteView,
 } from '../../../../apps/studio/src/ui/data/types.js';
@@ -161,6 +162,53 @@ describe('PagesPage', () => {
         'The trash only works while the project folder on this machine stays complete.',
       );
     });
+  });
+
+  it('首页行没有删除入口（ADR-0044 / D-183）：删除按钮只出现在非首页行', () => {
+    const client = createMockClient();
+    const pages: PageSummaryView[] = [
+      {
+        id: '01JD8Q2W3X4Y5Z6A7B8C9DP001',
+        kind: 'home',
+        title: '首页',
+        intro: { 'zh-CN': '站点入口。' },
+        order: 0,
+        inNavigation: true,
+        withdrawn: false,
+      },
+      {
+        id: '01JD8Q2W3X4Y5Z6A7B8C9DP003',
+        kind: 'about',
+        title: '关于',
+        intro: {},
+        order: 1,
+        inNavigation: false,
+        withdrawn: false,
+      },
+    ];
+    const html = render(createElement(PagesPage, { client, pages, sourceLocale: 'zh-CN' }));
+    expect(html).toContain('首页');
+    // 整页只出现非首页那一行的「删除页面」入口（首页行不渲染按钮）
+    expect(html.split(messages.pages.delete)).toHaveLength(2);
+  });
+
+  it('只有首页时不出现任何删除入口（ADR-0044 / D-183）', () => {
+    const client = createMockClient();
+    const pages: PageSummaryView[] = [
+      {
+        id: '01JD8Q2W3X4Y5Z6A7B8C9DP001',
+        kind: 'home',
+        title: '首页',
+        intro: {},
+        order: 0,
+        inNavigation: true,
+        withdrawn: false,
+      },
+    ];
+    const html = render(createElement(PagesPage, { client, pages, sourceLocale: 'zh-CN' }));
+    expect(html).toContain('首页');
+    expect(html).not.toContain(messages.pages.delete);
+    expect(html).not.toContain(messages.pages.deleteConfirm);
   });
 });
 

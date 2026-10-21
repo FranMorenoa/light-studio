@@ -6,7 +6,9 @@
  * 删页面）与 save / import 同一条口径：`withWriteLock` 一次命令一把锁，锁内读盘 →
  * 按 core-schema 校验 → project-io 原子写，**不自动提交 Git**。删除不是销毁：
  * work / collection / page 走 project-io 的回收区写路径移入 `.trash/`（ADR-0038 §2.2、
- * ADR-0041 §2.3、ADR-0043 §2.2——界面与 CLI 同一条写路径，不另造第二份删除语义）。
+ * ADR-0041 §2.3、ADR-0043 §2.2——界面与 CLI 同一条写路径，不另造第二份删除语义）；
+ * 唯首页例外：`kind: 'home'` 的页面删除在路由层拒绝（ADR-0044 / D-183，站点入口不提供
+ * 删除出口），信封用既有 precondition 形状 + `home-protected` token。
  *
  * 读盘一律走 `loadLayersTolerant`（ADR-0023）：坏内容文件被跳过并进 state.problems，
  * 一条坏 YAML 不许把素材引用查询或删除判定整个打挂。
@@ -55,7 +57,10 @@ export type ContentResult<T> = { readonly ok: true; readonly value: T } | Studio
 export interface BlockedDeleteFailure {
   readonly ok: false;
   readonly errorKind: 'precondition';
-  readonly precondition: { readonly reason: 'referenced' | 'has-children'; readonly path: string };
+  readonly precondition: {
+    readonly reason: 'referenced' | 'has-children' | 'home-protected';
+    readonly path: string;
+  };
   readonly paths?: readonly string[];
   readonly children?: readonly string[];
 }
@@ -708,8 +713,9 @@ function pageTrashedValue(record: TrashRecord): PageDeletedPayload {
  * 里指向它的导航条目同步移除（I-10），`project.addresses` 条目保留（ADR-0038 §2.4）。
  * 页面删除**没有「被引用先拒绝」前置**（ADR-0043 §2.2）——其它页面 catalog 指向它的
  * 失效目标交既有检查在下次 `check` 报告（ADR-0037 §6.5 同款），写路径只拦「不存在 /
- * 读不了」。首页（`kind: 'home'`）按 ADR-0043 §4 的最小改动同样不特判。锁语义不变：
- * 仍是一次删除一把 `.lock`。
+ * 读不了」。首页（`kind: 'home'`）**在路由层拒绝**（ADR-0044 / D-183）：锁内先判定再
+ * 调写路径，给既有 precondition 信封形状 + 既有 kebab 风格 reason token
+ * `home-protected`，零新增诊断 code（红线 4）。锁语义不变：仍是一次删除一把 `.lock`。
  */
 export async function deletePage(
   root: string | null,
@@ -739,6 +745,35 @@ async function deletePageInsideLock(
   rawId: string,
   deps: ImportDeps,
 ): Promise<ContentResult<PageDeletedPayload> | BlockedDeleteFailure> {
+  // —— 首页禁止删除（ADR-0044 / D-183）：锁内先判定，再动盘 ——
+  // 判定直接读 frontmatter 的 `kind`（仓库对首页的既有定义：Page.kind === 'home'，
+  // core-schema 的 PageKindSchema / data-model.md §6.2），不整页 schema 校验——有
+  // 「病」的页面也能认出首页身份，修好之前更不许删站点入口。文件不存在或读不了时
+  // 落到下面写路径的既有 not-found / unreadable 分支，信封形状不变。
+  const sourceFile = join(pagesDirPath(root), `${rawId}.md`);
+  const sourceRelative = toPosix(relative(root, sourceFile));
+  let text: string | null = null;
+  try {
+    text = await readFile(sourceFile, 'utf8');
+  } catch {
+    // 读不了（不存在 / 无权限）：落到下面写路径的既有 not-found / unreadable 分支。
+  }
+  if (text !== null) {
+    const front = readFrontMatter(text);
+    if (
+      typeof front === 'object' &&
+      front !== null &&
+      !Array.isArray(front) &&
+      (front as Record<string, unknown>)['kind'] === 'home'
+    ) {
+      return {
+        ok: false,
+        errorKind: 'precondition',
+        precondition: { reason: 'home-protected', path: sourceRelative },
+      };
+    }
+  }
+
   let outcome: TrashOutcome;
   try {
     outcome = await movePageToTrash(root, { id: rawId, deletedAt: deps.now().toISOString() });

@@ -11,6 +11,11 @@
  * 由服务端一并移除（I-10）；成功后 `onSaved` 通知外层重拉 state。确认文案按
  * ADR-0038 §2.5 硬要求写明「回收区仅在本机项目文件夹完整时有效」（中英同款）；
  * 失败按 errorKind 展示，不拼成品句子。
+ *
+ * 首页不提供删除出口（ADR-0044 / D-183，双层拦截的界面半边）：`kind: 'home'` 的
+ * 行**不渲染**删除按钮（双层取「隐藏」），`armDelete` / `confirmDelete` 再各拦一道
+ * ——客户端对首页不发出删除请求；服务端拒绝（precondition / home-protected）按
+ * reason token 查 `messages.pages.deleteBlockedHome` 展示（中英双份，不拼句子）。
  */
 import { useState } from 'react';
 import type { ReactElement } from 'react';
@@ -22,6 +27,12 @@ import { buttonStyle, headingStyle, mutedStyle, pageStyle } from '../app/styles.
 import { localizedIntroText } from '../features/page-editor/page-editor-model.js';
 import type { StudioClient } from '../data/client.js';
 import type { ErrorKind, PageSummaryView } from '../data/types.js';
+
+/** 删除失败态：errorKind 之外带上 precondition 的 reason token（home-protected 按它翻文案）。 */
+interface DeleteFailure {
+  readonly errorKind: ErrorKind;
+  readonly reason?: string;
+}
 
 export interface PagesPageProps {
   /** Studio 数据入口（删除走 `POST /api/content/page/:id/delete`）。 */
@@ -38,9 +49,18 @@ export function PagesPage(props: PagesPageProps): ReactElement {
   // 两段式删除的进行态：armed 的页面 id（null = 没有在确认中的行）、请求进行中、失败信封的 errorKind。
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const [failure, setFailure] = useState<ErrorKind | null>(null);
+  const [failure, setFailure] = useState<DeleteFailure | null>(null);
+
+  /** 首页判定（ADR-0044 / D-183）：与路由层同一语义（Page.kind === 'home'）。 */
+  const isHomeProtected = (id: string): boolean =>
+    props.pages.find((page) => page.id === id)?.kind === 'home';
 
   const armDelete = (id: string): void => {
+    // 兜底拦截：首页不进入确认流程、不发删除请求（入口已隐藏，这里防的是路径残留）。
+    if (isHomeProtected(id)) {
+      setFailure({ errorKind: 'precondition', reason: 'home-protected' });
+      return;
+    }
     setFailure(null);
     setDeleteId(id);
   };
@@ -49,7 +69,8 @@ export function PagesPage(props: PagesPageProps): ReactElement {
     setDeleteId(null);
   };
   const confirmDelete = (id: string): void => {
-    if (deleting) {
+    // 第二道兜底：props 在确认间隙变化时也不对首页发请求（静默拦截，入口层已拦过）。
+    if (deleting || isHomeProtected(id)) {
       return;
     }
     setDeleting(true);
@@ -61,7 +82,12 @@ export function PagesPage(props: PagesPageProps): ReactElement {
         props.onSaved?.();
         return;
       }
-      setFailure(result.errorKind);
+      const preconditionReason = result.precondition?.reason;
+      setFailure(
+        preconditionReason === undefined
+          ? { errorKind: result.errorKind }
+          : { errorKind: result.errorKind, reason: preconditionReason },
+      );
     });
   };
 
@@ -112,7 +138,8 @@ export function PagesPage(props: PagesPageProps): ReactElement {
                 {page.withdrawn ? text.withdrawn : text.active}
               </span>
               {intro.length === 0 ? null : <span style={mutedStyle}>{intro}</span>}
-              {armed ? null : (
+              {/* 首页行不提供删除入口（ADR-0044 / D-183：隐藏，站点入口不给删除出口）。 */}
+              {armed || page.kind === 'home' ? null : (
                 <span style={{ marginLeft: 'auto' }}>
                   <button
                     type="button"
@@ -159,7 +186,10 @@ export function PagesPage(props: PagesPageProps): ReactElement {
       {deleting ? <p role="status">{text.deleting}</p> : null}
       {failure === null ? null : (
         <p role="alert">
-          {text.deleteFailed}：{errorKindLabels[failure]}
+          {/* home-protected 按 reason token 查表（ADR-0044 / D-183），其余按 errorKind 分支。 */}
+          {failure.reason === 'home-protected'
+            ? text.deleteBlockedHome
+            : `${text.deleteFailed}：${errorKindLabels[failure.errorKind]}`}
         </p>
       )}
     </div>

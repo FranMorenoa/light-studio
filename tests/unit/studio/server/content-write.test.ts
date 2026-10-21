@@ -12,7 +12,9 @@
  *   回收区 `.trash/`、原位置消失、manifest 记账（references.navigationSlots 等）、
  *   载荷 detached 记牵连清单（导航槽位、子页 id）、project.json 导航条目同步摘除而
  *   addresses 保留、没有「被引用先拒绝」前置（首页 catalog 指向它不拦）、confirm 门
- *   与 not-found；人工取回后照常可读。
+ *   与 not-found；人工取回后照常可读；首页（kind: 'home'）删除在路由层拒绝——
+ *   precondition / home-protected、页面原位不动、回收区与 manifest 零写入
+ *   （ADR-0044 / D-183）。
  */
 
 import { copyFile, readFile, readdir, writeFile } from 'node:fs/promises';
@@ -26,6 +28,7 @@ const ASSET_WILDERNESS = '01JD8Q2W3X4Y5Z6A7B8C9DA009';
 const ASSET_RIDGE_02 = '01JD8Q2W3X4Y5Z6A7B8C9DA002';
 const ASSET_RIDGE_03 = '01JD8Q2W3X4Y5Z6A7B8C9DA003';
 const WORK_WILDERNESS = '01JD8Q2W3X4Y5Z6A7B8C9DW002';
+const PAGE_HOME = '01JD8Q2W3X4Y5Z6A7B8C9DP001';
 const PAGE_GALLERY = '01JD8Q2W3X4Y5Z6A7B8C9DP002';
 const PAGE_ABOUT = '01JD8Q2W3X4Y5Z6A7B8C9DP003';
 const PAGE_CHILD = '01JD8Q2W3X4Y5Z6A7B8C9DP005';
@@ -389,6 +392,35 @@ describe('GET /api/content/page/:id', () => {
 });
 
 describe('POST /api/content/page/:id/delete', () => {
+  it('首页删除被拒：precondition / home-protected，页面原位不动，回收区与 manifest 零写入（ADR-0044 / D-183）', async () => {
+    // 夹具首页（kind: home）在 navigation 下标 0：删除请求必须被路由层拦下
+    const manifestBefore = await readTrashManifest(root);
+    const originalBytes = await readFile(join(root, 'content', 'pages', `${PAGE_HOME}.md`));
+
+    const response = await api(server, 'POST', `/api/content/page/${PAGE_HOME}/delete`, {
+      body: { confirm: true },
+    });
+    expect(response.status).toBe(200);
+    const envelope = response.json() as Envelope;
+    expect(envelope.ok).toBe(false);
+    // 既有 precondition 信封形状 + 既有 kebab 风格 reason token，零新增诊断 code
+    expect(envelope.errorKind).toBe('precondition');
+    expect(envelope.precondition).toEqual({
+      reason: 'home-protected',
+      path: `content/pages/${PAGE_HOME}.md`,
+    });
+    // 首页文件原位字节不动；回收区里没有它（.trash/content/pages 此时还不存在）
+    expect(await readFile(join(root, 'content', 'pages', `${PAGE_HOME}.md`))).toEqual(
+      originalBytes,
+    );
+    const trashedPages = await readdir(join(root, '.trash', 'content', 'pages')).catch(
+      () => [] as string[],
+    );
+    expect(trashedPages).not.toContain(`${PAGE_HOME}.md`);
+    // manifest 零追加（被拦的删除不记 manifest，ADR-0038 §2.1 逐次记账口径不变）
+    expect(await readTrashManifest(root)).toEqual(manifestBefore);
+  });
+
   it('删在导航里的页面：移入回收区、原位置消失、manifest 记账、载荷 detached 记导航槽位，project.json 摘除条目而 addresses 保留', async () => {
     const originalBytes = await readFile(join(root, 'content', 'pages', `${PAGE_GALLERY}.md`));
     expect(await pagesDirFileNames()).toContain(`${PAGE_GALLERY}.md`);

@@ -85,7 +85,8 @@ export interface StudioClient {
   /**
    * 删除页面（`POST /api/content/page/:id/delete`，studio-http.md §3，ADR-0043 /
    * D-182）：移入项目文件夹的回收区 `.trash/`（与 CLI 同一条写路径），指向该页的
-   * 导航条目一并移除（I-10）；没有「被引用先拒绝」前置（ADR-0043 §2.2）。
+   * 导航条目一并移除（I-10）；没有「被引用先拒绝」前置（ADR-0043 §2.2）。首页拒绝
+   * （ADR-0044 / D-183）：precondition / home-protected，界面首页不提供删除入口。
    */
   deletePage(id: string): Promise<ApiResult<PageIdPayload>>;
   /**

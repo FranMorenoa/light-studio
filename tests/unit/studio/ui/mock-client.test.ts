@@ -294,6 +294,35 @@ describe('createMockClient', () => {
     }
   });
 
+  it('deletePage() 对首页拒绝（ADR-0044 / D-183）：precondition home-protected，页面保留；非首页照常可删', async () => {
+    const client = createMockClient();
+    const state = await client.state();
+    if (!state.ok) {
+      throw new Error('mock state 不应失败');
+    }
+    const home = (state.value.pages ?? []).find((page) => page.kind === 'home');
+    if (home === undefined) {
+      throw new Error('mock 里应有首页');
+    }
+    // 与真实服务同一信封（studio-http.md §3 的 page delete 行）
+    await expect(client.deletePage(home.id)).resolves.toEqual({
+      ok: false,
+      errorKind: 'precondition',
+      precondition: { reason: 'home-protected', path: `content/pages/${home.id}.md` },
+    });
+    const afterReject = await client.state();
+    expect(
+      afterReject.ok ? (afterReject.value.pages ?? []).some((page) => page.id === home.id) : false,
+    ).toBe(true);
+    // 非首页不受影响
+    const other = (state.value.pages ?? []).find((page) => page.kind !== 'home');
+    if (other === undefined) {
+      throw new Error('mock 里应有非首页');
+    }
+    const deleted = await client.deletePage(other.id);
+    expect(deleted.ok).toBe(true);
+  });
+
   it('runCheck() 给出真实 code 的样例诊断（含 error 与 warning 两级）', async () => {
     const client = createMockClient();
     const result = await client.runCheck('save');

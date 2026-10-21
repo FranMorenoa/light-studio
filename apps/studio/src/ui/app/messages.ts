@@ -277,6 +277,7 @@ export const zhCNMessages = {
     deleteCancel: '取消',
     deleting: '正在删除…',
     deleteFailed: '删除失败',
+    deleteBlockedHome: '删除失败：首页是站点入口，不能删除。',
     modulesSection: {
       heading: '页面模块（按展示顺序）',
       empty: '这个页面还没有模块。',
@@ -736,6 +737,7 @@ export const enMessages = {
     deleteCancel: 'Cancel',
     deleting: 'Deleting…',
     deleteFailed: 'Delete failed',
+    deleteBlockedHome: 'Cannot delete: the home page is the site entry and cannot be removed.',
     modulesSection: {
       heading: 'Page modules (in display order)',
       empty: 'This page has no modules yet.',
