@@ -486,17 +486,17 @@
 
 ## 7. 实施切片
 
-> 顺序即依赖顺序；每片独立可合、可验收。产品代码只动 `apps/studio/**`、`packages/ui-kit/**`、`packages/ui-tokens/**`；`tests/**`、Playwright 配置与视觉基线是验收资产，不属于产品代码。每片合入前跑 `pnpm check`；S2 起加跑 `pnpm test:e2e`；视觉基线按 §7.2 跑（ADR-0044 通过后才进 CI）。
+> 顺序即依赖顺序；每片独立可合、可验收。产品代码只动 `apps/studio/**`、`packages/ui-kit/**`、`packages/ui-tokens/**`；`tests/**`、Playwright 配置与视觉基线是验收资产，不属于产品代码。每片合入前跑 `pnpm check`；S2 起加跑 `pnpm test:e2e`；视觉基线按 §7.2 跑（视觉 ADR 通过后才进 CI）。
 
 ### 7.0 两个执行前置（不是产品决策）
 
-**P1 视觉回归范围修订（ADR-0044）**
+**P1 视觉回归范围修订（新增 ADR）**
 
 `docs/dev/testing.md` 已冻结，TS-Q03 写明“首版不做视觉回归”。B1 要建立基线，必须先开 ADR 修订范围：
 
 - 新增 Studio B1 视觉回归：Windows 本机生成与比对，覆盖 §7.2 的 8 条业务路由、壳层与关键状态；基线是验收资产，不能替代语义断言。
 - 新命令 `pnpm test:visual`（S0 加根脚本与 `playwright.visual.config.ts`），不进 `pnpm check`；CI 新增 `windows-latest` 的独立 job（`.github/workflows/ci.yml`），先跑通再议是否阻塞合并。
-- 按 ADR 同步 `testing.md` 的 TS-Q03/§11 与 `ARCHITECTURE.md` §2（视觉 ADR 取 **ADR-0044 / D-180**：`main` 当前到 D-171 / ADR-0036，未合并的 skill-cli 分支已占用 ADR-0037～0043 / D-172～179，编号不得复用）。
+- 按 ADR 同步 `testing.md` 的 TS-Q03/§11 与 `ARCHITECTURE.md` §2（ADR 编号在开写时取全仓下一个空闲号：`main` 当前到 D-171 / ADR-0036，skill-cli 分支仍在追加占用，汇入后以 `main` 实际最高号为准）。
 - ADR 通过前：截图只作人工验收留档，S0–S6 不得声称“视觉回归验收通过”。
 
 **P2 只读图片通道（先改契约，再写代码）**
@@ -549,7 +549,7 @@
 | settings | ✓ | — | — | 默认 / 换模板预览 / 不兼容 |
 | preview | ✓ | ✓ | ✓ | 阻断 / 成功 |
 
-- CI：ADR-0044 通过后加 `windows-latest` 的 `visual` job；基线只在 Windows 生成，Ubuntu 的 `pnpm check` 不跑视觉。
+- CI：视觉 ADR 通过后加 `windows-latest` 的 `visual` job；基线只在 Windows 生成，Ubuntu 的 `pnpm check` 不跑视觉。
 - 责任：基线由实现者生成，站长 / 设计评审看一次；合入后改基线视为视觉变更，必须写原因。
 
 ### 7.3 分片说明
@@ -745,7 +745,7 @@
   - 随主链路一并采用：预览手动刷新 + 过期提示；拖拽排序不进 B1；发布中不取消；素材库批量只做选择 / 全选，不做批量删除；发布结果只给「在文件夹中显示」与「去预览」。
 - **竞品结论**（§6）：已定借鉴 / 不借鉴 / 差异化（2026-10-21）；研究事实见记录，不再回填本表。
 - **执行前置**（不是产品取舍，需主会话在 Wave 1 任务书里落）：
-  1. ADR-0044 修订视觉回归范围（§7.0 P1）；通过前截图只作人工验收留档。
+  1. 新增 ADR 修订视觉回归范围（§7.0 P1）；通过前截图只作人工验收留档。
   2. 只读图片通道先改 `studio-http.md` 再实现（§7.0 P2）；不新增项目目录。
   3. 视觉基线测试资产与 `windows-latest` CI job 在 S0 一并建立；不改 `ui-tokens` 公开层。
 - 议题一至四已对齐项见 §9，不再重复列入本表。
