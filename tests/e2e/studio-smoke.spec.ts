@@ -21,7 +21,7 @@
  */
 import { expect, test } from '@playwright/test';
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const PROJECT_DIR = join(process.cwd(), 'tests', '.tmp', 'e2e-studio');
@@ -521,4 +521,86 @@ test('合集：删除含下级合集被阻止并回显牵连名称（B1 S3；替
   await expect(
     page.locator('[data-psb="collection-row"]').filter({ hasText: '山野合集' }),
   ).toBeVisible();
+});
+
+test('模板换版：新模板不接受现有模块 → 预检拦住确认（B1 S4）', async ({ page }) => {
+  // 造一份「只接受 catalog」的项目模板：首页还有 section / gallery 模块，
+  // 预检应给出不兼容清单并禁止确认；服务端不收到换版请求。
+  const source = join(PROJECT_DIR, 'templates', 'user-xx');
+  const target = join(PROJECT_DIR, 'templates', 'incompat-xx');
+  rmSync(target, { recursive: true, force: true });
+  cpSync(source, target, { recursive: true });
+  const manifestPath = join(target, 'template.json');
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
+    templateId: string;
+    name: Record<string, string>;
+    slots: { name: string; accepts: string[] }[];
+  };
+  manifest.templateId = 'incompat-xx';
+  manifest.name = { 'zh-CN': '受限模板', en: 'Incompat XX' };
+  const bodySlot = manifest.slots.find((slot) => slot.name === 'page.body');
+  if (bodySlot === undefined) {
+    throw new Error('夹具模板缺少 page.body 槽位');
+  }
+  bodySlot.accepts = ['catalog'];
+  writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+
+  const projectPath = join(PROJECT_DIR, 'project.json');
+  const presetBefore = (
+    JSON.parse(readFileSync(projectPath, 'utf8')) as {
+      site: { preset: string };
+    }
+  ).site.preset;
+
+  try {
+    await page.addInitScript((token: string) => {
+      window.sessionStorage.setItem('psb.studio.token', token);
+    }, readToken());
+
+    await page.goto('/');
+    const nav = page.getByRole('list', { name: '工作台导航' });
+    await nav.getByRole('link', { name: '设置', exact: true }).click();
+
+    const radio = page.getByRole('radio', { name: /受限模板/ });
+    await expect(radio).toBeAttached();
+    await radio.check({ force: true });
+    await page.getByTestId('template-preview-button').click();
+
+    const compatibility = page.getByTestId('swap-block-compatibility');
+    await expect(compatibility).toContainText('这些模块类型不被新模板接受', {
+      timeout: 30_000,
+    });
+    await expect(compatibility).toContainText('section');
+    await expect(compatibility).toContainText('gallery');
+    await expect(page.getByRole('button', { name: '确认更换' })).toBeDisabled();
+
+    // 关掉弹层后设置未变：预检只是预览，确认不可达就不会写盘。
+    await page.locator('[data-psb="confirm-dialog-cancel"]').click();
+    await expect(page.getByTestId('swap-block-compatibility')).toHaveCount(0);
+    const presetAfter = (
+      JSON.parse(readFileSync(projectPath, 'utf8')) as {
+        site: { preset: string };
+      }
+    ).site.preset;
+    expect(presetAfter).toBe(presetBefore);
+  } finally {
+    rmSync(target, { recursive: true, force: true });
+  }
+});
+
+test('模板复制：新 id 与项目已有模板重名 → 行内报错并禁用复制（B1 S4）', async ({ page }) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/');
+  const nav = page.getByRole('list', { name: '工作台导航' });
+  await nav.getByRole('link', { name: '设置', exact: true }).click();
+
+  const copyTo = page.getByRole('textbox', { name: '新模板 id' });
+  await expect(copyTo).toBeVisible();
+  await copyTo.fill('user-xx');
+
+  await expect(page.getByTestId('template-copy-id-error')).toContainText('项目里已有同名模板');
+  await expect(page.getByRole('button', { name: '复制到项目' })).toBeDisabled();
 });
