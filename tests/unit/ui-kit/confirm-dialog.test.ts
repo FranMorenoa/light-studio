@@ -142,6 +142,56 @@ describe('ConfirmDialog', () => {
     expect(JSON.stringify(findByPsb(tree, 'confirm-dialog-confirm'))).not.toContain('autoFocus');
   });
 
+  it('可选第三动作（未保存离开的「放弃改动」）：顺序在取消之后、确认之前，只触发自己', () => {
+    let discarded = 0;
+    let cancelled = 0;
+    let confirmed = 0;
+    const tree = ConfirmDialog({
+      open: true,
+      title: '有未保存的修改',
+      message: '离开前要先保存吗？',
+      alternateAction: {
+        label: '放弃改动',
+        onClick: () => {
+          discarded += 1;
+        },
+      },
+      onConfirm: () => {
+        confirmed += 1;
+      },
+      onCancel: () => {
+        cancelled += 1;
+      },
+    });
+    const alternate = findByPsb(tree, 'confirm-dialog-alternate')!;
+    expect(alternate.props['children']).toBe('放弃改动');
+    invokeProp(alternate, 'onClick');
+    expect(discarded).toBe(1);
+    expect(confirmed).toBe(0);
+    expect(cancelled).toBe(0);
+
+    const serialized = JSON.stringify(tree);
+    expect(serialized.indexOf('confirm-dialog-cancel')).toBeLessThan(
+      serialized.indexOf('confirm-dialog-alternate'),
+    );
+    expect(serialized.indexOf('confirm-dialog-alternate')).toBeLessThan(
+      serialized.indexOf('confirm-dialog-confirm'),
+    );
+  });
+
+  it('pending 同时禁用第三动作', () => {
+    const tree = ConfirmDialog({
+      open: true,
+      title: '有未保存的修改',
+      message: '离开前要先保存吗？',
+      pending: true,
+      alternateAction: { label: '放弃改动', onClick: () => {} },
+      onConfirm: () => {},
+      onCancel: () => {},
+    });
+    expect(findByPsb(tree, 'confirm-dialog-alternate')!.props['disabled']).toBe(true);
+  });
+
   it('pending 禁用两个按钮并忽略关闭请求', () => {
     let cancelled = 0;
     const tree = ConfirmDialog({

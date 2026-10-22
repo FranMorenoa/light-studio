@@ -20,6 +20,12 @@ export interface ConfirmDialogProps {
   readonly onCancel: () => void;
   readonly confirmLabel?: string;
   readonly cancelLabel?: string;
+  /** 第三动作（未保存离开的「放弃改动」）：排在取消之后、确认之前。 */
+  readonly alternateAction?: Readonly<{
+    readonly label: string;
+    readonly onClick: () => void;
+    readonly disabled?: boolean;
+  }>;
   readonly tone?: 'default' | 'danger';
   readonly pending?: boolean;
   readonly pendingLabel?: string;
@@ -34,6 +40,7 @@ export function ConfirmDialog(props: ConfirmDialogProps): ReactElement | null {
     onCancel,
     confirmLabel,
     cancelLabel,
+    alternateAction,
     tone,
     pending,
     pendingLabel,
@@ -66,6 +73,17 @@ export function ConfirmDialog(props: ConfirmDialogProps): ReactElement | null {
             >
               {cancelLabel ?? '取消'}
             </button>
+            {alternateAction === undefined ? null : (
+              <button
+                className="psb-button"
+                data-psb="confirm-dialog-alternate"
+                disabled={pending === true || alternateAction.disabled === true}
+                type="button"
+                onClick={alternateAction.onClick}
+              >
+                {alternateAction.label}
+              </button>
+            )}
             <button
               aria-busy={pending === true ? 'true' : undefined}
               className={

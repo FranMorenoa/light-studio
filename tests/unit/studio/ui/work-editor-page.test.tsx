@@ -1,9 +1,9 @@
 /**
  * U-：作品编辑页的展示断言（renderToStaticMarkup，纯 props 驱动）。
  *
- * 覆盖三局面（loading / 读取失败 / 就绪）与就绪态下的脏标记、保存中、成功、
- * 三类失败信封（precondition / locked / schema）、文件路径提示与英文文案表；
- * 输入与点击的交互归 e2e（D-112），这里不引 testing-library。
+ * 覆盖三局面（loading / 读取失败 / 就绪）与就绪态下的媒体台、缩略图条、
+ * 照片信息、所属组照、标题字素计数、脏标记、保存中、成功时间、失败信封；
+ * 输入与点击的交互（含未保存离开）归 e2e（D-112），这里不引 testing-library。
  * 用 createElement 而非 JSX：JSX 运行时（react/jsx-runtime）要从 tests 目录向上
  * 解析，落不到 apps/studio 的依赖里（testing.ts 注释记了同一条教训）。
  */
@@ -11,14 +11,21 @@ import { describe, expect, it } from 'vitest';
 
 import { createElement, renderToStaticMarkup } from '../../../../apps/studio/src/ui/testing.js';
 import { WorkEditorView } from '../../../../apps/studio/src/ui/features/work-editor/WorkEditorView.js';
-import type { WorkEditorViewState } from '../../../../apps/studio/src/ui/features/work-editor/WorkEditorView.js';
+import type {
+  WorkEditorMedia,
+  WorkEditorViewState,
+} from '../../../../apps/studio/src/ui/features/work-editor/WorkEditorView.js';
 import { WorkEditorPage } from '../../../../apps/studio/src/ui/features/work-editor/WorkEditorPage.js';
-import { workEditorMessages } from '../../../../apps/studio/src/ui/app/messages.js';
+import { interpolate, workEditorMessages } from '../../../../apps/studio/src/ui/app/messages.js';
 import { StudioClientContext } from '../../../../apps/studio/src/ui/data/context.js';
 import { createMockClient } from '../../../../apps/studio/src/ui/data/mock.js';
+import { withImageStore } from './image-store-fixture.js';
 
 const TEXT = workEditorMessages['zh-CN'];
 const BODY = '山脊上的八帧，按拍摄顺序排列。';
+const WORK_ID = '01JD8Q2W3X4Y5Z6A7B8C9DW001';
+const ASSET_ID = '01JD8Q2W3X4Y5Z6A7B8C9DA001';
+const SERIES_ID = '01JD8Q2W3X4Y5Z6A7B8C9DW009';
 
 const CLEAN: WorkEditorViewState = {
   status: 'ready',
@@ -30,67 +37,142 @@ const CLEAN: WorkEditorViewState = {
   outcome: null,
 };
 
-function renderView(state: WorkEditorViewState, lang: 'zh-CN' | 'en' = 'zh-CN'): string {
+const MEDIA: WorkEditorMedia = {
+  photo: {
+    assetId: ASSET_ID,
+    width: 6000,
+    height: 4000,
+    mime: 'image/jpeg',
+    path: 'photos/2026/ridge-08.jpg',
+    sha256: 'a'.repeat(64),
+  },
+  strip: [
+    { workId: WORK_ID, title: '山径八帧', assetId: ASSET_ID, current: true },
+    { workId: '01JD8Q2W3X4Y5Z6A7B8C9DW002', title: '巷口', assetId: null, current: false },
+  ],
+  usages: [{ workId: SERIES_ID, title: '山与雾' }],
+};
+
+function renderView(
+  state: WorkEditorViewState,
+  lang: 'zh-CN' | 'en' = 'zh-CN',
+  media: WorkEditorMedia | undefined = MEDIA,
+): string {
   return renderToStaticMarkup(
-    createElement(WorkEditorView, {
-      lang,
-      state,
-      onTitleChange: () => undefined,
-      onBodyChange: () => undefined,
-      onSave: () => undefined,
-    }),
+    withImageStore(
+      createElement(WorkEditorView, {
+        lang,
+        state,
+        ...(media === undefined ? {} : { media }),
+        onTitleChange: () => undefined,
+        onBodyChange: () => undefined,
+        onSave: () => undefined,
+      }),
+    ),
   );
 }
 
 describe('WorkEditorView 就绪态', () => {
-  it('标题在输入框、正文在多行文本域，保存按钮与返回链接都在', () => {
+  it('统一骨架：页头返回、标题/正文表单、吸底保存条都在', () => {
     const html = renderView(CLEAN);
     expect(html).toContain(TEXT.heading);
+    expect(html).toContain('href="#/works"');
+    expect(html).toContain(TEXT.backToList);
+    expect(html).toContain('data-psb="save-dock"');
     expect(html).toContain(`value="山径八帧"`);
     expect(html).toContain(BODY);
     expect(html).toContain(TEXT.titleLabel);
     expect(html).toContain(TEXT.bodyLabel);
     expect(html).toContain(`>${TEXT.save}</button>`);
-    expect(html).toContain('href="#/works"');
-    expect(html).toContain(TEXT.backToList);
   });
 
-  it('未落盘的改动显示脏标记，落盘一致时不显示', () => {
-    const dirty: WorkEditorViewState = { ...CLEAN, title: '山径八帧（改）' };
-    expect(renderView(dirty)).toContain(TEXT.dirty);
-    expect(renderView(CLEAN)).not.toContain(TEXT.dirty);
+  it('媒体台 960 档占位、6 列缩略图条标出当前作品、使用位置给出组照链接', () => {
+    const html = renderView(CLEAN);
+    expect(html).toContain('data-psb="work-editor-media"');
+    expect(html).toContain('data-psb="work-editor-stage"');
+    expect(html).toContain('data-image="placeholder"');
+    expect(html).toContain(TEXT.photoPreview);
+    expect(html).toContain(TEXT.originalRatio);
+    expect(html).toContain('data-psb="work-editor-strip"');
+    expect(html).toContain(`href="#/works/${WORK_ID}"`);
+    expect(html).toContain('data-current="true"');
+    expect(html).toContain(TEXT.stripLabel);
+    expect(html).toContain(TEXT.usageTitle);
+    expect(html).toContain(`href="#/works/${SERIES_ID}"`);
+    expect(html).toContain('山与雾');
   });
 
-  it('保存中显示状态条、按钮换文案并禁用', () => {
+  it('照片信息只读展示现有字段：尺寸、格式、文件、校验和；并说明没有 EXIF', () => {
+    const html = renderView(CLEAN);
+    expect(html).toContain(TEXT.photoInfoTitle);
+    expect(html).toContain(TEXT.metaSize);
+    expect(html).toContain('6000 × 4000');
+    expect(html).toContain(TEXT.metaFormat);
+    expect(html).toContain('JPEG');
+    expect(html).toContain(TEXT.metaPath);
+    expect(html).toContain('photos/2026/ridge-08.jpg');
+    expect(html).toContain(TEXT.metaChecksum);
+    expect(html).toContain('aaaaaaaaaaaaaaaa…');
+    expect(html).toContain(TEXT.photoInfoHint);
+  });
+
+  it('找不到素材时照片台与照片信息都给出占位说明，而不是伪造字段', () => {
+    const html = renderView(CLEAN, 'zh-CN', {
+      photo: null,
+      strip: [{ workId: WORK_ID, title: '山径八帧', assetId: null, current: true }],
+      usages: [],
+    });
+    expect(html).toContain('data-image="missing"');
+    expect(html).toContain(TEXT.photoInfoUnavailable);
+    expect(html).toContain(TEXT.usageEmpty);
+  });
+
+  it('标题实时字素计数 n/20，emoji 组合序列算 1', () => {
+    const html = renderView({ ...CLEAN, title: '👨‍👩‍👧‍👦' });
+    expect(html).toContain('1 / 20');
+  });
+
+  it('超过 20 个字素时字段报错、保存按钮禁用（不自动截断）', () => {
+    const html = renderView({ ...CLEAN, title: '一二三四五六七八九十一二三四五六七八九十多' });
+    expect(html).toContain('21 / 20');
+    expect(html).toContain(interpolate(TEXT.titleLimit, { limit: 20 }));
+    expect(html).toMatch(/data-psb="save-dock-save"[^>]*disabled/);
+  });
+
+  it('未落盘的改动让保存条变「未保存」，干净时显示已保存状态', () => {
+    const dirty = renderView({ ...CLEAN, title: '山径八帧（改）' });
+    expect(dirty).toContain('data-state="dirty"');
+    expect(dirty).toContain(TEXT.dirty);
+
+    const clean = renderView(CLEAN);
+    expect(clean).toContain('data-state="saved"');
+    expect(clean).toContain(TEXT.clean);
+    expect(clean).not.toContain(TEXT.dirty);
+    expect(clean).toMatch(/data-psb="save-dock-save"[^>]*disabled/);
+  });
+
+  it('保存中：按钮换文案并禁用，状态条 aria-busy', () => {
     const html = renderView({ ...CLEAN, saving: true });
+    expect(html).toContain('data-state="saving"');
     expect(html).toContain(TEXT.saving);
     expect(html).not.toContain(`>${TEXT.save}</button>`);
-    expect(html).toContain('disabled');
+    expect(html).toContain('aria-busy="true"');
+    expect(html).toMatch(/data-psb="save-dock-save"[^>]*disabled/);
   });
 
-  it('保存成功显示成功状态条', () => {
-    const html = renderView({ ...CLEAN, outcome: { kind: 'saved' } });
-    expect(html).toContain(TEXT.saved);
+  it('保存成功显示「已保存 HH:mm」', () => {
+    const html = renderView({ ...CLEAN, outcome: { kind: 'saved' }, savedAt: '09:41' });
+    expect(html).toContain(interpolate(TEXT.savedAt, { time: '09:41' }));
     expect(html).toContain('role="status"');
   });
 
-  it('保存失败按信封 errorKind 显示：locked 与 schema 各自的文案', () => {
-    const locked = renderView({
-      ...CLEAN,
-      outcome: { kind: 'failed', errorKind: 'locked' },
-    });
+  it('保存失败按信封 errorKind 显示摘要，带 invalid-state 路径', () => {
+    const locked = renderView({ ...CLEAN, outcome: { kind: 'failed', errorKind: 'locked' } });
+    expect(locked).toContain('data-state="failed"');
     expect(locked).toContain(TEXT.errorKinds.locked);
     expect(locked).toContain('role="alert"');
 
     const schema = renderView({
-      ...CLEAN,
-      outcome: { kind: 'failed', errorKind: 'schema' },
-    });
-    expect(schema).toContain(TEXT.errorKinds.schema);
-  });
-
-  it('失败带 invalid-state 的文件路径时，把路径插值进提示', () => {
-    const html = renderView({
       ...CLEAN,
       outcome: {
         kind: 'failed',
@@ -98,35 +180,44 @@ describe('WorkEditorView 就绪态', () => {
         path: 'content/works/01JD8Q2W3X4Y5Z6A7B8C9DZZZZ.md',
       },
     });
-    expect(html).toContain(TEXT.errorKinds.precondition);
-    expect(html).toContain('content/works/01JD8Q2W3X4Y5Z6A7B8C9DZZZZ.md');
+    expect(schema).toContain(TEXT.errorKinds.precondition);
+    expect(schema).toContain('content/works/01JD8Q2W3X4Y5Z6A7B8C9DZZZZ.md');
   });
 });
 
 describe('WorkEditorView 读取失败与语言', () => {
+  it('loading：页头骨架 + 读取中，不出现输入框与媒体台', () => {
+    const html = renderView({ status: 'loading' }, 'zh-CN', undefined);
+    expect(html).toContain(TEXT.heading);
+    expect(html).toContain(TEXT.loading);
+    expect(html).toContain('data-psb="skeleton"');
+    expect(html).toContain('href="#/works"');
+    expect(html).not.toContain('<input');
+    expect(html).not.toContain('data-psb="work-editor-stage"');
+  });
+
   it('loadFailed：errorKind 文案 + 文件路径提示', () => {
-    const html = renderView({
-      status: 'loadFailed',
-      errorKind: 'precondition',
-      path: 'content/works/01JD8Q2W3X4Y5Z6A7B8C9DZZZZ.md',
-    });
+    const html = renderView(
+      {
+        status: 'loadFailed',
+        errorKind: 'precondition',
+        path: 'content/works/01JD8Q2W3X4Y5Z6A7B8C9DZZZZ.md',
+      },
+      'zh-CN',
+      undefined,
+    );
     expect(html).toContain(TEXT.loadFailed);
     expect(html).toContain(TEXT.errorKinds.precondition);
     expect(html).toContain('content/works/01JD8Q2W3X4Y5Z6A7B8C9DZZZZ.md');
   });
 
-  it('loading：只显示读取中与返回链接', () => {
-    const html = renderView({ status: 'loading' });
-    expect(html).toContain(TEXT.loading);
-    expect(html).toContain('href="#/works"');
-    expect(html).not.toContain('<input');
-  });
-
-  it('en 表：标题、按钮与脏标记都是英文', () => {
+  it('en 表：标题、按钮、脏标记与照片信息都是英文', () => {
+    const text = workEditorMessages.en;
     const html = renderView({ ...CLEAN, title: '山径八帧（改）' }, 'en');
-    expect(html).toContain(workEditorMessages.en.heading);
-    expect(html).toContain(workEditorMessages.en.dirty);
-    expect(html).toContain(`>${workEditorMessages.en.save}</button>`);
+    expect(html).toContain(text.heading);
+    expect(html).toContain(text.dirty);
+    expect(html).toContain(`>${text.save}</button>`);
+    expect(html).toContain(text.photoInfoTitle);
     expect(html).not.toContain(TEXT.dirty);
   });
 });
@@ -134,10 +225,12 @@ describe('WorkEditorView 读取失败与语言', () => {
 describe('WorkEditorPage 容器（mock client）', () => {
   it('初渲是读取中；SSR 不等 promise，不出现输入框', () => {
     const html = renderToStaticMarkup(
-      createElement(
-        StudioClientContext.Provider,
-        { value: createMockClient() },
-        createElement(WorkEditorPage, { workId: '01JD8Q2W3X4Y5Z6A7B8C9DW001' }),
+      withImageStore(
+        createElement(
+          StudioClientContext.Provider,
+          { value: createMockClient() },
+          createElement(WorkEditorPage, { workId: WORK_ID }),
+        ),
       ),
     );
     expect(html).toContain(TEXT.heading);

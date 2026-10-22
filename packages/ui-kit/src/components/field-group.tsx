@@ -14,18 +14,23 @@ export interface FieldGroupProps {
   readonly hint?: string;
   readonly required?: boolean;
   readonly requiredLabel?: string;
+  /** 原生控件 id：子节点不是 Field.Control 时用它把 label 关联到输入框。 */
+  readonly htmlFor?: string;
   readonly children: ReactNode;
 }
 
 export function FieldGroup(props: FieldGroupProps): ReactElement {
-  const { label, error, hint, required, requiredLabel, children } = props;
+  const { label, error, hint, required, requiredLabel, htmlFor, children } = props;
   return (
     <Field.Root
       className="psb-field-group"
       data-psb="field-group"
       data-required={required === true ? 'true' : undefined}
     >
-      <Field.Label className="psb-field-group-label">
+      <Field.Label
+        className="psb-field-group-label"
+        {...(htmlFor === undefined ? {} : { htmlFor })}
+      >
         {label}
         {required === true ? (
           <span className="psb-field-group-required" data-psb="field-group-required">

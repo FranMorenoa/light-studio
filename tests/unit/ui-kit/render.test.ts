@@ -212,6 +212,17 @@ describe('FieldGroup', () => {
     expect(html).not.toContain('role="alert"');
   });
 
+  it('给出 htmlFor 时 label 用 for 关联同 id 的原生控件', () => {
+    const html = renderToStaticMarkup(
+      FieldGroup({
+        label: '标题',
+        htmlFor: 'work-editor-title',
+        children: '输入框占位',
+      }),
+    );
+    expect(html).toContain('for="work-editor-title"');
+  });
+
   it('hint 走 Field.Description，required 带标记与钩子', () => {
     const html = renderToStaticMarkup(
       FieldGroup({

@@ -401,7 +401,12 @@ function MainArea(props: {
           {banner}
           {problemsBanner}
           {props.route.workId === null ? (
-            <WorksPage client={props.client} works={data.works ?? []} total={data.counts.works} />
+            <WorksPage
+              client={props.client}
+              works={data.works ?? []}
+              total={data.counts.works}
+              assets={data.assets ?? []}
+            />
           ) : workSummary?.kind === 'series' ? (
             <SeriesEditorPage
               key={props.route.workId}
@@ -414,6 +419,8 @@ function MainArea(props: {
             <WorkEditorPage
               key={props.route.workId}
               workId={props.route.workId}
+              assets={data.assets ?? []}
+              works={data.works ?? []}
               onSaved={props.onWorkSaved}
             />
           )}

@@ -413,3 +413,98 @@ test('导入：默认全选与建作品 → 应用后停留摘要四计数 + 去
   await expect(page.locator('[data-psb="import-queue-row"][data-status="done"]')).toHaveCount(2);
   await expect(page.getByRole('status')).toHaveText('导入完成：新增 2 张，跳过 0 张。');
 });
+
+test('单图编辑器：改标题 → 保存 → 刷新仍在（B1 S3）', async ({ page }) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/#/works/01JD8Q2W3X4Y5Z6A7B8C9DW002');
+  await expect(page.getByRole('heading', { name: '编辑作品' })).toBeVisible();
+  const title = page.getByRole('textbox', { name: '标题' });
+  await expect(title).toHaveValue('旷野独帧');
+
+  // 用页面内的保存主按钮（不走 Ctrl+S，避免和浏览器快捷键抢焦点）。
+  await title.fill('旷野独帧（B1）');
+  await page.locator('[data-psb="save-dock-save"]').click();
+  await expect(page.locator('[data-psb="save-dock"]')).toHaveAttribute('data-state', 'saved', {
+    timeout: 30_000,
+  });
+
+  // 刷新是重新读盘：标题来自 frontmatter，不是会话态。
+  await page.reload();
+  await expect(page.getByRole('textbox', { name: '标题' })).toHaveValue('旷野独帧（B1）');
+});
+
+test('未保存离开：三选一齐全，留在本页 / 放弃改动 / 保存并离开（B1 S3）', async ({ page }) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/#/works/01JD8Q2W3X4Y5Z6A7B8C9DW002');
+  await expect(page.getByRole('heading', { name: '编辑作品' })).toBeVisible();
+  const title = page.getByRole('textbox', { name: '标题' });
+  const savedTitle = await title.inputValue();
+  const nav = page.getByRole('list', { name: '工作台导航' });
+  const dialog = page.getByRole('dialog', { name: '有未保存的修改' });
+
+  // 一：留在本页——对话框关掉，输入保持原样，路由不变。
+  await title.fill('未保存的标题');
+  await nav.getByRole('link', { name: '素材库', exact: true }).click();
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('button', { name: '留在本页' })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: '放弃改动' })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: '保存并离开' })).toBeVisible();
+  await dialog.getByRole('button', { name: '留在本页' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(/#\/works\/01JD8Q2W3X4Y5Z6A7B8C9DW002/);
+  await expect(title).toHaveValue('未保存的标题');
+
+  // 二：放弃改动——离开到素材库，再回来读到的仍是上次落盘的标题。
+  await nav.getByRole('link', { name: '素材库', exact: true }).click();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: '放弃改动' }).click();
+  await expect(page.getByRole('heading', { name: '素材库' })).toBeVisible();
+  await page.goto('/#/works/01JD8Q2W3X4Y5Z6A7B8C9DW002');
+  await expect(page.getByRole('textbox', { name: '标题' })).toHaveValue(savedTitle);
+
+  // 三：保存并离开——先落盘再走，回到编辑器能读出新标题。
+  const nextTitle = page.getByRole('textbox', { name: '标题' });
+  await nextTitle.fill('保存并离开（B1）');
+  await nav.getByRole('link', { name: '作品', exact: true }).click();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: '保存并离开' }).click();
+  await expect(page.getByRole('heading', { name: '作品', exact: true })).toBeVisible();
+  await page.goto('/#/works/01JD8Q2W3X4Y5Z6A7B8C9DW002');
+  await expect(page.getByRole('textbox', { name: '标题' })).toHaveValue('保存并离开（B1）');
+});
+
+test('合集：删除含下级合集被阻止并回显牵连名称（B1 S3；替代素材删除用例）', async ({ page }) => {
+  // 交付说明：B1 任务书要求「删除被引用素材被阻止」，但客户端没有素材删除接口
+  //（client.ts 只有 work / page / collection 三条 delete）；这里用同族的
+  //「删除有子合集的合集」覆盖引用阻止与提示链路，差额登记在工作树手记。
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/#/collections');
+  await expect(page.getByRole('heading', { name: '合集', exact: true })).toBeVisible();
+  const row = page.locator('[data-psb="collection-row"]').filter({ hasText: '山野合集' });
+  await row.locator('[data-psb="collection-select"]').click();
+  await expect(page.locator('[data-psb="collection-row"][data-selected="true"]')).toHaveCount(1);
+
+  await page.locator('[data-psb="collection-delete"]').click();
+  const dialog = page.getByRole('dialog', { name: '删除合集' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: '确认删除' }).click();
+
+  const danger = page.locator('[data-psb="collection-danger"]');
+  await expect(
+    danger.getByText('删除失败：这个合集还有下级合集，先把它们移走或删除。'),
+  ).toBeVisible({ timeout: 30_000 });
+  await expect(danger.getByText(/河岸子集/)).toBeVisible();
+  await expect(page.locator('[data-psb="collection-delete-cancel"]')).toBeVisible();
+  await expect(
+    page.locator('[data-psb="collection-row"]').filter({ hasText: '山野合集' }),
+  ).toBeVisible();
+});

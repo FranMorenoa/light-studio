@@ -155,7 +155,7 @@ describe('WorksPage', () => {
         throw new Error('mock state 不应失败');
       }
       const works = state.value.works ?? [];
-      const html = render(
+      const html = renderWithImages(
         createElement(WorksPage, { client, works, total: state.value.counts.works }),
       );
       expect(html).toContain('潮汐之间');
@@ -176,11 +176,13 @@ describe('WorksPage', () => {
       if (cover === undefined) {
         throw new Error('mock 里应有一件组照');
       }
-      const html = render(
+      const html = renderWithImages(
         createElement(WorksView, {
           works,
           total: works.length,
+          assets: [],
           seriesCounts: { [cover.id]: 12 },
+          usageByAssetId: {},
         }),
       );
       expect(html).toContain(interpolate(messages.works.seriesCount, { count: 12 }));

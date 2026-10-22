@@ -95,11 +95,24 @@ export const zhCNMessages = {
   },
   works: {
     total: '共 {count} 件',
+    description: '共 {count} 件作品',
     emptyTitle: '还没有作品',
     emptyDescription: '先在素材区导入照片，再从照片建立单图或组照作品。',
     kindSingle: '单图',
     kindSeries: '组照',
     seriesCount: '组照 · {count} 张',
+    columns: {
+      title: '作品',
+      kind: '类型',
+      series: '所属组照',
+      status: '状态',
+      actions: '操作',
+    },
+    importAction: '导入照片',
+    editAction: '编辑',
+    editSeriesAction: '编辑组照',
+    noSeries: '—',
+    thumbnailPlaceholder: '无预览',
     badges: {
       idle: '未改动',
       dirty: '有未保存修改',
@@ -117,22 +130,40 @@ export const zhCNMessages = {
     loadFailed: '读取组照失败',
     fileMissing: '文件不存在：{path}',
     titleLabel: '标题',
-    membersHeading: '成员（按展示顺序）',
+    titleHint: '最多 20 个字（按字素计）',
+    titleLimit: '标题最多 {limit} 个字',
+    infoHeading: '整组信息',
+    membersHeading: '成员与顺序',
     memberCount: '共 {count} 张',
+    memberCountBadge: '{count} 张',
+    membersLabel: '成员',
+    membersEmpty: '组照还没有成员，先从作品里加入照片。',
+    seriesNote: '组照只记录成员顺序与封面；每张照片仍保留自己的单图作品与正文。',
+    coverLabel: '封面',
+    coverRadio: '用作封面',
     moveUp: '上移',
     moveDown: '下移',
     setCover: '设为封面',
     coverMark: '封面',
     coverFollowsFirst: '封面跟随首张',
+    coverFollowsFirstHint: '不指定封面时，组照封面用第一张成员。',
     removeMember: '移出成员',
     removeLastHint: '组照至少要有一张照片，最后一张不能移出。',
     save: '保存',
     saving: '保存中…',
     saved: '已保存。',
+    savedAt: '已保存 {time}',
+    clean: '没有未保存的修改',
     saveFailed: '保存失败',
     dirty: '有未保存的修改',
+    leaveTitle: '有未保存的修改',
+    leaveMessage: '离开前要先保存吗？放弃改动会丢失这次编辑。',
+    leaveStay: '留在本页',
+    leaveDiscard: '放弃改动',
+    leaveSaveAndLeave: '保存并离开',
     dissolveHeading: '解散整组',
     dissolve: '解散整组',
+    dissolveHint: '解散后组照会移入项目文件夹的回收区（.trash/），照片素材保留。',
     dissolveConfirm:
       '确认解散？作品会移入项目文件夹里的回收区（.trash/），照片素材保留。回收区仅在本机项目文件夹完整时有效。',
     dissolveConfirmYes: '确认解散',
@@ -625,11 +656,24 @@ export const enMessages = {
   },
   works: {
     total: '{count} work(s)',
+    description: '{count} work(s)',
     emptyTitle: 'No works yet',
     emptyDescription: 'Import photos first, then create single or series works from them.',
     kindSingle: 'Single',
     kindSeries: 'Series',
     seriesCount: 'Series · {count} photo(s)',
+    columns: {
+      title: 'Work',
+      kind: 'Type',
+      series: 'Series',
+      status: 'Status',
+      actions: 'Actions',
+    },
+    importAction: 'Import photos',
+    editAction: 'Edit',
+    editSeriesAction: 'Edit series',
+    noSeries: '—',
+    thumbnailPlaceholder: 'No preview',
     badges: {
       idle: 'Unchanged',
       dirty: 'Unsaved changes',
@@ -647,22 +691,42 @@ export const enMessages = {
     loadFailed: 'Failed to load the series',
     fileMissing: 'File not found: {path}',
     titleLabel: 'Title',
-    membersHeading: 'Members (in display order)',
-    memberCount: '{count} photo(s)',
+    titleHint: 'Up to 20 characters (grapheme count)',
+    titleLimit: 'Title can be at most {limit} characters',
+    infoHeading: 'Series info',
+    membersHeading: 'Members and order',
+    memberCount: '{count} photo(s) in total',
+    memberCountBadge: '{count} photos',
+    membersLabel: 'Members',
+    membersEmpty: 'This series has no members yet; add photos from a work first.',
+    seriesNote:
+      'A series only records member order and cover; every photo keeps its own single work and text.',
+    coverLabel: 'Cover',
+    coverRadio: 'Use as cover',
     moveUp: 'Move up',
     moveDown: 'Move down',
     setCover: 'Set as cover',
     coverMark: 'Cover',
     coverFollowsFirst: 'Cover follows first photo',
+    coverFollowsFirstHint: 'With no cover pinned, the first member is the cover.',
     removeMember: 'Remove member',
     removeLastHint: 'A series needs at least one photo; the last one cannot be removed.',
     save: 'Save',
     saving: 'Saving…',
     saved: 'Saved.',
+    savedAt: 'Saved {time}',
+    clean: 'All changes saved',
     saveFailed: 'Save failed',
     dirty: 'Unsaved changes',
+    leaveTitle: 'Unsaved changes',
+    leaveMessage: 'Save before leaving? Discarding will lose these edits.',
+    leaveStay: 'Stay on this page',
+    leaveDiscard: 'Discard changes',
+    leaveSaveAndLeave: 'Save and leave',
     dissolveHeading: 'Dissolve the series',
     dissolve: 'Dissolve the series',
+    dissolveHint:
+      'Dissolving moves the series into the project folder trash (.trash/); the photos are kept.',
     dissolveConfirm:
       'Dissolve for sure? The work moves into the project folder\u2019s trash (.trash/); the photos stay. The trash only works while the project folder on this machine stays complete.',
     dissolveConfirmYes: 'Dissolve',
@@ -1207,12 +1271,35 @@ export const workEditorMessages: Readonly<
       loading: string;
       loadFailed: string;
       titleLabel: string;
+      titleHint: string;
+      titleLimit: string;
       bodyLabel: string;
       save: string;
       saving: string;
       saved: string;
+      savedAt: string;
+      clean: string;
       dirty: string;
+      saveFailed: string;
       fileMissing: string;
+      photoPreview: string;
+      originalRatio: string;
+      stripLabel: string;
+      usageTitle: string;
+      usageEmpty: string;
+      photoInfoTitle: string;
+      photoInfoHint: string;
+      photoInfoUnavailable: string;
+      metaSize: string;
+      metaFormat: string;
+      metaPath: string;
+      metaChecksum: string;
+      untitled: string;
+      leaveTitle: string;
+      leaveMessage: string;
+      leaveStay: string;
+      leaveDiscard: string;
+      leaveSaveAndLeave: string;
       errorKinds: Readonly<Record<ErrorKind, string>>;
     }
   >
@@ -1223,12 +1310,35 @@ export const workEditorMessages: Readonly<
     loading: '正在读取作品…',
     loadFailed: '读取作品失败',
     titleLabel: '标题',
+    titleHint: '最多 20 个字符（按字素计）',
+    titleLimit: '标题最多 {limit} 个字符',
     bodyLabel: '正文（Markdown）',
     save: '保存',
     saving: '保存中…',
-    saved: '已保存。',
+    saved: '已保存',
+    savedAt: '已保存 {time}',
+    clean: '所有修改已保存',
     dirty: '有未保存的修改',
+    saveFailed: '保存失败',
     fileMissing: '文件不存在：{path}',
+    photoPreview: '照片预览',
+    originalRatio: '原比例',
+    stripLabel: '作品照片',
+    usageTitle: '使用位置',
+    usageEmpty: '尚未加入组照',
+    photoInfoTitle: '照片信息',
+    photoInfoHint: '只读；当前素材接口不含拍摄参数（EXIF）。',
+    photoInfoUnavailable: '找不到对应素材，照片信息暂不可用。',
+    metaSize: '尺寸',
+    metaFormat: '格式',
+    metaPath: '文件',
+    metaChecksum: '校验和',
+    untitled: '未命名作品',
+    leaveTitle: '有未保存的修改',
+    leaveMessage: '离开前要先保存吗？放弃改动会丢失这次编辑。',
+    leaveStay: '留在本页',
+    leaveDiscard: '放弃改动',
+    leaveSaveAndLeave: '保存并离开',
     errorKinds: zhErrorKindLabels,
   },
   en: {
@@ -1237,12 +1347,35 @@ export const workEditorMessages: Readonly<
     loading: 'Loading work…',
     loadFailed: 'Failed to load the work',
     titleLabel: 'Title',
+    titleHint: 'Up to 20 characters (grapheme count)',
+    titleLimit: 'Title can be at most {limit} characters',
     bodyLabel: 'Body (Markdown)',
     save: 'Save',
     saving: 'Saving…',
-    saved: 'Saved.',
+    saved: 'Saved',
+    savedAt: 'Saved {time}',
+    clean: 'All changes saved',
     dirty: 'Unsaved changes',
+    saveFailed: 'Save failed',
     fileMissing: 'File not found: {path}',
+    photoPreview: 'Photo preview',
+    originalRatio: 'Original ratio',
+    stripLabel: 'Work photos',
+    usageTitle: 'Used in',
+    usageEmpty: 'Not in any series yet',
+    photoInfoTitle: 'Photo info',
+    photoInfoHint: 'Read-only; the asset API does not provide EXIF capture data.',
+    photoInfoUnavailable: 'No matching asset; photo info is unavailable.',
+    metaSize: 'Dimensions',
+    metaFormat: 'Format',
+    metaPath: 'File',
+    metaChecksum: 'Checksum',
+    untitled: 'Untitled work',
+    leaveTitle: 'Unsaved changes',
+    leaveMessage: 'Save before leaving? Discarding will lose these edits.',
+    leaveStay: 'Stay on this page',
+    leaveDiscard: 'Discard changes',
+    leaveSaveAndLeave: 'Save and leave',
     errorKinds: enErrorKindLabels,
   },
 };

@@ -1,15 +1,16 @@
 /**
- * U-：组照编辑（Wave 4 S3，renderToStaticMarkup + 纯函数，纯 props 驱动）。
+ * U-：组照编辑（Wave 4 S3 / B1 S3-C，renderToStaticMarkup + 纯函数，纯 props 驱动）。
  *
  * 任务书 S3 验收的三条主轴都在这里：
- * - 建组后的编辑面：成员有序列表按顺序渲染、顺序号、封面标记；
+ * - 建组后的编辑面：1.5fr/1fr 网格、成员有序列表按顺序渲染、94×115 缩略图、
+ *   序号与「3 / 8」位置提示、封面单选；
  * - 换封面：`setCover` / `buildPatch` 只把 `coverAssetId` 变更写进补丁（顶层
- *   字段替换语义下，未改的键不覆盖），视图在封面成员上亮「封面」并给出换回
- *   「跟随首张」的出口；
+ *   字段替换语义下，未改的键不覆盖），视图给出「跟随首张」出口；
  * - 移出到最后一张：`canRemoveMember` 在剩一张时为 false，视图禁用移出按钮并
  *   给提示；移出的成员是封面时封面回落「跟随首张」（不发 cover ∉ members 的补丁）。
  *
- * 输入与点击的交互归 e2e（D-112），与 work-editor / library 两页同款分工。
+ * 输入与点击的交互归 e2e（D-112），与 work-editor / library 两页同款分工；
+ * 解散的确认框走 Base UI Portal，SSR 不出内容，开态结构由 e2e 验证。
  */
 import { describe, expect, it } from 'vitest';
 
@@ -34,6 +35,7 @@ import {
 } from '../../../../apps/studio/src/ui/features/series-editor/series-editor-model.js';
 import type { SeriesDraft } from '../../../../apps/studio/src/ui/features/series-editor/series-editor-model.js';
 import { interpolate, zhCNMessages } from '../../../../apps/studio/src/ui/app/messages.js';
+import { withImageStore } from './image-store-fixture.js';
 
 const TEXT = zhCNMessages.series;
 
@@ -88,29 +90,264 @@ function baseProps(
 }
 
 function renderView(props: SeriesEditorViewProps): string {
-  return renderToStaticMarkup(createElement(SeriesEditorView, props));
+  return renderToStaticMarkup(withImageStore(createElement(SeriesEditorView, props)));
 }
 
-describe('建组后的编辑面（成员有序列表）', () => {
-  it('成员按顺序渲染：顺序号、标题（id 翻译）、上移/下移按钮在边界禁用', () => {
+function buttonTags(html: string, hook: string): string[] {
+  return [...html.matchAll(new RegExp(`<button[^>]*data-psb="${hook}"[^>]*>`, 'g'))].map(
+    (match) => match[0],
+  );
+}
+
+describe('编辑面骨架（1.5fr/1fr + SaveDock）', () => {
+  it('页头、返回列表、网格、成员列与信息表单同时在场', () => {
     const html = renderView(baseProps());
+    expect(html).toContain('data-psb="series-editor"');
+    expect(html).toContain('data-psb="page-header"');
+    expect(html).toContain('data-psb="series-editor-grid"');
+    expect(html).toContain('data-psb="save-dock"');
+    expect(html).toContain('href="#/works"');
     expect(html).toContain(TEXT.heading);
     expect(html).toContain(TEXT.membersHeading);
-    expect(html).toContain('潮汐之间 01');
-    expect(html).toContain('潮汐之间 02');
-    expect(html).toContain('巷口');
-    // 顺序号 1..3 都在
-    for (const n of [1, 2, 3]) {
-      expect(html).toContain(`>${n}</span>`);
-    }
+    expect(html).toContain(TEXT.infoHeading);
+    expect(html).toContain(`id="series-editor-title"`);
+  });
+
+  it('成员按顺序渲染：序号、94×115 缩略图、位置「n / total」与标题', () => {
+    const html = renderView(baseProps());
+    expect(html.match(/data-psb="series-member"/g)).toHaveLength(3);
+    expect(html.match(/data-psb="series-thumb"/g)).toHaveLength(3);
+    // SSR 不跑 effect，取图 URL 恒为 null → 三张都走占位（e2e 验真图）
+    expect(html.match(/data-image="placeholder"/g)).toHaveLength(3);
+
+    const first = html.indexOf('潮汐之间 01');
+    const second = html.indexOf('潮汐之间 02');
+    const third = html.indexOf('巷口');
+    expect(first).toBeGreaterThan(-1);
+    expect(first).toBeLessThan(second);
+    expect(second).toBeLessThan(third);
+
+    expect(html).toContain('>01<');
+    expect(html).toContain('>02<');
+    expect(html).toContain('>03<');
+    expect(html).toContain('data-psb="series-position">1 / 3<');
+    expect(html).toContain('data-psb="series-position">2 / 3<');
+    expect(html).toContain('data-psb="series-position">3 / 3<');
     expect(html).toContain(interpolate(TEXT.memberCount, { count: 3 }));
-    // 第一行的上移禁用、最后一行的下移禁用；干净草稿下保存按钮也禁用 → 恰好 3 处
+    expect(html).toContain(interpolate(TEXT.memberCountBadge, { count: 3 }));
+  });
+
+  it('首行上移、末行下移禁用；干净草稿保存按钮禁用（恰 3 处）', () => {
+    const html = renderView(baseProps());
+    const ups = buttonTags(html, 'series-up');
+    const downs = buttonTags(html, 'series-down');
+    expect(ups).toHaveLength(3);
+    expect(downs).toHaveLength(3);
+    expect(ups.filter((tag) => tag.includes('disabled'))).toHaveLength(1);
+    expect(downs.filter((tag) => tag.includes('disabled'))).toHaveLength(1);
+    expect(
+      buttonTags(html, 'series-remove').filter((tag) => tag.includes('disabled')),
+    ).toHaveLength(0);
     expect(html.split('disabled').length - 1).toBe(3);
     expect(html).toContain(TEXT.moveUp);
     expect(html).toContain(TEXT.moveDown);
   });
 
-  it('draftFromFrontmatter：组照读出草稿；kind 非 series 回 null（容器转 loadFailed/schema）', () => {
+  it('读取中 / 读取失败两种局面各有状态，不渲染输入框', () => {
+    const loading = renderView(baseProps({ status: 'loading' }));
+    expect(loading).toContain(TEXT.loading);
+    expect(loading).toContain('data-psb="skeleton"');
+    expect(loading).not.toContain('id="series-editor-title"');
+
+    const failed = renderView(
+      baseProps({
+        status: 'loadFailed',
+        errorKind: 'precondition',
+        path: 'content/works/01JCQK5M7N9P2R4T6V8W0X2ZA1.md',
+      }),
+    );
+    expect(failed).toContain(TEXT.loadFailed);
+    expect(failed).toContain('role="alert"');
+    expect(failed).toContain(
+      TEXT.fileMissing.replace('{path}', 'content/works/01JCQK5M7N9P2R4T6V8W0X2ZA1.md'),
+    );
+    expect(failed).not.toContain('id="series-editor-title"');
+  });
+
+  it('成员为空的坏文件也能进编辑面：空提示 + 跟随首张选中 + 移出提示', () => {
+    const emptyDraft: SeriesDraft = { ...DRAFT, members: [] };
+    const html = renderView(baseProps(readyState({ draft: emptyDraft, saved: emptyDraft })));
+    expect(html).toContain(TEXT.membersEmpty);
+    expect(html.match(/data-psb="series-member"/g)).toBeNull();
+    expect(html).toMatch(/data-psb="series-cover-follow"[^>]*checked/);
+    expect(html).toContain(TEXT.removeLastHint);
+  });
+});
+
+describe('封面（单选 + 跟随首张）', () => {
+  it('钉住封面时该成员的「用作封面」选中，跟随首张未选中', () => {
+    const html = renderView(baseProps(readyState({ draft: { ...DRAFT, coverAssetId: ASSET_B } })));
+    expect(html.match(/checked=""/g)).toHaveLength(1);
+    const memberRadio = html.match(new RegExp(`<input[^>]*data-asset="${ASSET_B}"[^>]*>`))?.[0];
+    expect(memberRadio).toContain('checked=""');
+    expect(html.match(/data-psb="series-cover-follow"[^>]*checked/g)).toBeNull();
+    expect(html).toContain(TEXT.coverMark);
+    expect(html).toMatch(new RegExp(`data-psb="series-cover-value">${'潮汐之间 02'}<`));
+  });
+
+  it('未钉封面时跟随首张选中，信息卡显示「封面跟随首张」', () => {
+    const html = renderView(baseProps());
+    expect(html.match(/checked=""/g)).toHaveLength(1);
+    expect(html).toMatch(/data-psb="series-cover-follow"[^>]*checked/);
+    expect(html).toMatch(new RegExp(`data-psb="series-cover-value">${TEXT.coverFollowsFirst}<`));
+    expect(html).toContain(TEXT.coverFollowsFirstHint);
+  });
+
+  it('setCover 把封面钉到成员上；buildPatch 只含 coverAssetId', () => {
+    const next = setCover(DRAFT, ASSET_C);
+    expect(next.coverAssetId).toBe(ASSET_C);
+    expect(isDirty(next, DRAFT)).toBe(true);
+    expect(buildPatch(next, DRAFT)).toEqual({ coverAssetId: ASSET_C });
+  });
+
+  it('封面跟随首张（null）与「null → 有值」两个方向的补丁都正确', () => {
+    const pinned: SeriesDraft = { ...DRAFT, coverAssetId: ASSET_A };
+    expect(buildPatch(coverFollowsFirst(pinned), pinned)).toEqual({ coverAssetId: null });
+    expect(buildPatch(pinned, DRAFT)).toEqual({ coverAssetId: ASSET_A });
+  });
+
+  it('setCover 对不在成员里的 id 原样返回（界面不发非法封面）', () => {
+    expect(setCover(DRAFT, '01JCQK5M7N9P2R4T6V8W0X2ZZZ')).toBe(DRAFT);
+  });
+});
+
+describe('标题字素计数与保存条', () => {
+  it('标题实时计数 n / 20；超限给错误、标红并禁用保存', () => {
+    const short = renderView(
+      baseProps(
+        readyState({ draft: { ...DRAFT, title: '潮汐' }, saved: { ...DRAFT, title: '潮汐' } }),
+      ),
+    );
+    expect(short).toContain('>2 / 20<');
+    expect(short).not.toContain('data-over="true"');
+
+    const overTitle = '一二三四五六七八九十一二三四五六七八九十一';
+    const over = renderView(baseProps(readyState({ draft: { ...DRAFT, title: overTitle } })));
+    expect(over).toContain('>21 / 20<');
+    expect(over).toContain('data-over="true"');
+    expect(over).toContain(interpolate(TEXT.titleLimit, { limit: 20 }));
+    expect(over).toContain('aria-invalid="true"');
+    expect(buttonTags(over, 'save-dock-save')[0]).toContain('disabled');
+  });
+
+  it('保存条按 clean / dirty / saving / savedAt / failed 切换', () => {
+    const clean = renderView(baseProps());
+    expect(clean).toContain('data-state="saved"');
+    expect(clean).toContain(TEXT.clean);
+
+    const dirty = renderView(baseProps(readyState({ draft: { ...DRAFT, title: '改名' } })));
+    expect(dirty).toContain('data-state="dirty"');
+    expect(dirty).toContain(TEXT.dirty);
+    expect(buttonTags(dirty, 'save-dock-save')[0]).not.toContain('disabled');
+
+    const saving = renderView(
+      baseProps(readyState({ draft: { ...DRAFT, title: '改名' }, saving: true })),
+    );
+    expect(saving).toContain('data-state="saving"');
+    expect(saving).toContain(TEXT.saving);
+    expect(buttonTags(saving, 'save-dock-save')[0]).toContain('disabled');
+
+    const saved = renderView(baseProps(readyState({ savedAt: '09:41' })));
+    expect(saved).toContain('data-state="saved"');
+    expect(saved).toContain(interpolate(TEXT.savedAt, { time: '09:41' }));
+
+    const failed = renderView(
+      baseProps(
+        readyState({
+          draft: { ...DRAFT, title: '改名' },
+          outcome: { kind: 'failed', errorKind: 'schema' },
+        }),
+      ),
+    );
+    expect(failed).toContain('data-state="failed"');
+    expect(failed).toContain(TEXT.saveFailed);
+    expect(failed).toContain(TEXT.errorKinds.schema);
+    expect(failed).toContain('role="alert"');
+  });
+});
+
+describe('移出与解散', () => {
+  it('剩一张时 canRemoveMember 为 false，视图禁用移出并给提示；多张时不禁用', () => {
+    expect(canRemoveMember([ASSET_A])).toBe(false);
+    expect(canRemoveMember([ASSET_A, ASSET_B])).toBe(true);
+
+    const one: SeriesDraft = { ...DRAFT, members: [ASSET_A] };
+    const html = renderView(baseProps(readyState({ draft: one, saved: one })));
+    expect(html).toContain(TEXT.removeLastHint);
+    expect(buttonTags(html, 'series-remove')[0]).toContain('disabled');
+    expect(html).toContain(`title="${TEXT.removeLastHint}"`);
+
+    const twoDraft: SeriesDraft = { ...DRAFT, members: [ASSET_A, ASSET_B] };
+    const two = renderView(baseProps(readyState({ draft: twoDraft, saved: twoDraft })));
+    expect(two).not.toContain(TEXT.removeLastHint);
+    expect(buttonTags(two, 'series-remove')[0]).not.toContain('disabled');
+  });
+
+  it('removeMember 移出普通成员只改 members；移出的是封面时封面回落 null（跟随首张）', () => {
+    const pinned: SeriesDraft = { ...DRAFT, coverAssetId: ASSET_B };
+    const plain = removeMember(DRAFT, ASSET_B);
+    expect(plain.members).toEqual([ASSET_A, ASSET_C]);
+    expect(plain.coverAssetId).toBeNull();
+
+    const coverRemoved = removeMember(pinned, ASSET_B);
+    expect(coverRemoved.members).toEqual([ASSET_A, ASSET_C]);
+    expect(coverRemoved.coverAssetId).toBeNull();
+    // 补丁同时带 members 与 coverAssetId，服务端一次落盘
+    expect(buildPatch(coverRemoved, pinned)).toEqual({
+      members: [ASSET_A, ASSET_C],
+      coverAssetId: null,
+    });
+    expect(removeMember(DRAFT, '01JCQK5M7N9P2R4T6V8W0X2ZZZ')).toBe(DRAFT);
+  });
+
+  it('解散区：idle 有入口；armed / running 禁用入口；failed 列出引用文件', () => {
+    const idle = renderView(baseProps());
+    expect(idle).toContain(TEXT.dissolveHeading);
+    expect(idle).toContain(TEXT.dissolveHint);
+    expect(buttonTags(idle, 'series-dissolve')).toHaveLength(1);
+    expect(buttonTags(idle, 'series-dissolve')[0]).not.toContain('disabled');
+
+    const armed = renderView(
+      baseProps(readyState({ dissolve: { phase: 'armed' } satisfies DissolveState })),
+    );
+    expect(buttonTags(armed, 'series-dissolve')[0]).toContain('disabled');
+
+    const running = renderView(
+      baseProps(readyState({ dissolve: { phase: 'running' } satisfies DissolveState })),
+    );
+    expect(running).toContain(TEXT.dissolving);
+    expect(buttonTags(running, 'series-dissolve')[0]).toContain('disabled');
+
+    const blocked = renderView(
+      baseProps(
+        readyState({
+          dissolve: {
+            phase: 'failed',
+            errorKind: 'precondition',
+            paths: ['content/pages/01JCQK5M7N9P2R4T6V8W0X2ZP1.md'],
+          } satisfies DissolveState,
+        }),
+      ),
+    );
+    expect(blocked).toContain(TEXT.dissolveBlocked);
+    expect(blocked).toContain(TEXT.errorKinds.precondition);
+    expect(blocked).toContain('content/pages/01JCQK5M7N9P2R4T6V8W0X2ZP1.md');
+    expect(blocked).toContain('role="alert"');
+  });
+});
+
+describe('草稿解析与顺序运算', () => {
+  it('draftFromFrontmatter：组照读出草稿；kind 非 series 回 null', () => {
     expect(
       draftFromFrontmatter({ kind: 'series', title: 't', members: [ASSET_A], coverAssetId: null }),
     ).toEqual({
@@ -140,153 +377,10 @@ describe('建组后的编辑面（成员有序列表）', () => {
     expect(memberLabel(ASSETS, ASSET_A)).toBe('潮汐之间 01');
     expect(memberLabel(ASSETS, '01JCQK5M7N9P2R4T6V8W0X2ZZZ')).toBe('01JCQK5M7N9P2R4T6V8W0X2ZZZ');
   });
-});
 
-describe('换封面（保存补丁只带变更键）', () => {
-  it('setCover 把封面钉到成员上；buildPatch 只含 coverAssetId', () => {
-    const next = setCover(DRAFT, ASSET_C);
-    expect(next.coverAssetId).toBe(ASSET_C);
-    expect(isDirty(next, DRAFT)).toBe(true);
-    expect(buildPatch(next, DRAFT)).toEqual({ coverAssetId: ASSET_C });
-  });
-
-  it('封面跟随首张（null）与「null → 有值」两个方向的补丁都正确', () => {
-    const pinned: SeriesDraft = { ...DRAFT, coverAssetId: ASSET_A };
-    expect(buildPatch(coverFollowsFirst(pinned), pinned)).toEqual({ coverAssetId: null });
-    expect(buildPatch(pinned, DRAFT)).toEqual({ coverAssetId: ASSET_A });
-  });
-
-  it('视图在封面成员上亮「封面」，钉住时提供「跟随首张」出口', () => {
-    const html = renderView(baseProps(readyState({ draft: { ...DRAFT, coverAssetId: ASSET_B } })));
-    expect(html).toContain(TEXT.coverMark);
-    expect(html).toContain(TEXT.coverFollowsFirst);
-    // 未钉封面时不出现「跟随首张」按钮
-    expect(renderView(baseProps())).not.toContain(TEXT.coverFollowsFirst);
-  });
-
-  it('setCover 对不在成员里的 id 原样返回（界面不发非法封面）', () => {
-    expect(setCover(DRAFT, '01JCQK5M7N9P2R4T6V8W0X2ZZZ')).toBe(DRAFT);
-  });
-});
-
-describe('移出到最后一张时的处理', () => {
-  it('剩一张时 canRemoveMember 为 false，视图禁用移出并给提示；多张时不禁用', () => {
-    expect(canRemoveMember([ASSET_A])).toBe(false);
-    expect(canRemoveMember([ASSET_A, ASSET_B])).toBe(true);
-
-    const lastOne = readyState({
-      draft: { ...DRAFT, members: [ASSET_A] },
-      saved: { ...DRAFT, members: [ASSET_A] },
-    });
-    const html = renderView(baseProps(lastOne));
-    expect(html).toContain(`title="${TEXT.removeLastHint}"`);
-    expect(html).toContain(TEXT.removeLastHint);
-    expect(html.split('disabled').length - 1).toBeGreaterThanOrEqual(1);
-
-    const two = renderView(
-      baseProps(readyState({ draft: { ...DRAFT, members: [ASSET_A, ASSET_B] } })),
-    );
-    expect(two).not.toContain(TEXT.removeLastHint);
-  });
-
-  it('removeMember 移出普通成员只改 members；移出的是封面时封面回落 null（跟随首张）', () => {
-    const pinned: SeriesDraft = { ...DRAFT, coverAssetId: ASSET_B };
-    const plain = removeMember(DRAFT, ASSET_B);
-    expect(plain.members).toEqual([ASSET_A, ASSET_C]);
-    expect(plain.coverAssetId).toBeNull();
-
-    const coverRemoved = removeMember(pinned, ASSET_B);
-    expect(coverRemoved.members).toEqual([ASSET_A, ASSET_C]);
-    expect(coverRemoved.coverAssetId).toBeNull();
-    // 补丁同时带 members 与 coverAssetId，服务端一次落盘
-    expect(buildPatch(coverRemoved, pinned)).toEqual({
-      members: [ASSET_A, ASSET_C],
-      coverAssetId: null,
-    });
-  });
-
-  it('removeMember 对不存在的成员原样返回；isDirty 对顺序变化敏感', () => {
-    expect(removeMember(DRAFT, '01JCQK5M7N9P2R4T6V8W0X2ZZZ')).toBe(DRAFT);
+  it('isDirty 对顺序变化敏感；removeMember 对不存在的成员原样返回', () => {
     const swapped: SeriesDraft = { ...DRAFT, members: [ASSET_B, ASSET_A, ASSET_C] };
     expect(isDirty(swapped, DRAFT)).toBe(true);
     expect(isDirty(DRAFT, DRAFT)).toBe(false);
-  });
-});
-
-describe('保存与解散的状态条', () => {
-  it('读取中 / 读取失败 / 加载完成三种局面各有状态', () => {
-    const loading = renderView(baseProps({ status: 'loading' }));
-    expect(loading).toContain(TEXT.loading);
-
-    const failed = renderView(
-      baseProps({
-        status: 'loadFailed',
-        errorKind: 'precondition',
-        path: 'content/works/01JCQK5M7N9P2R4T6V8W0X2ZA1.md',
-      }),
-    );
-    expect(failed).toContain(TEXT.loadFailed);
-    expect(failed).toContain('role="alert"');
-    expect(failed).toContain(
-      TEXT.fileMissing.replace('{path}', 'content/works/01JCQK5M7N9P2R4T6V8W0X2ZA1.md'),
-    );
-
-    const ready = renderView(baseProps());
-    expect(ready).toContain(TEXT.titleLabel);
-    expect(ready).toContain(`id="series-editor-title"`);
-  });
-
-  it('保存中 / 失败 / 已保存的状态条按进行态切换；干净时保存按钮禁用', () => {
-    const saving = renderView(baseProps(readyState({ saving: true })));
-    expect(saving).toContain(TEXT.saving);
-    expect(saving).toContain('role="status"');
-
-    const failedSave = renderView(
-      baseProps(readyState({ outcome: { kind: 'failed', errorKind: 'schema' } })),
-    );
-    expect(failedSave).toContain(TEXT.saveFailed);
-    expect(failedSave).toContain('role="alert"');
-
-    const saved = renderView(baseProps(readyState({ outcome: { kind: 'saved' } })));
-    expect(saved).toContain(TEXT.saved);
-
-    // 未改动：保存禁用；有未保存修改：dirty 提示出现、按钮文本仍在
-    const clean = renderView(baseProps());
-    expect(clean).toContain('disabled');
-    const dirty = renderView(baseProps(readyState({ draft: { ...DRAFT, title: '改名' } })));
-    expect(dirty).toContain(TEXT.dirty);
-    expect(dirty).toContain(TEXT.save);
-  });
-
-  it('解散整组：armed 态给确认问句与确认/取消；失败带引用文件列表', () => {
-    const armed = renderView(
-      baseProps(readyState({ dissolve: { phase: 'armed' } satisfies DissolveState })),
-    );
-    expect(armed).toContain(TEXT.dissolveConfirm);
-    expect(armed).toContain(TEXT.dissolveConfirmYes);
-    expect(armed).toContain(TEXT.dissolveCancel);
-
-    const running = renderView(
-      baseProps(readyState({ dissolve: { phase: 'running' } satisfies DissolveState })),
-    );
-    expect(running).toContain(TEXT.dissolving);
-
-    const blocked = renderView(
-      baseProps(
-        readyState({
-          dissolve: {
-            phase: 'failed',
-            errorKind: 'precondition',
-            paths: ['content/pages/01JCQK5M7N9P2R4T6V8W0X2ZP1.md'],
-          } satisfies DissolveState,
-        }),
-      ),
-    );
-    expect(blocked).toContain(TEXT.dissolveBlocked);
-    expect(blocked).toContain('content/pages/01JCQK5M7N9P2R4T6V8W0X2ZP1.md');
-
-    const idle = renderView(baseProps());
-    expect(idle).toContain(TEXT.dissolve);
-    expect(idle).not.toContain(TEXT.dissolveConfirm);
   });
 });
