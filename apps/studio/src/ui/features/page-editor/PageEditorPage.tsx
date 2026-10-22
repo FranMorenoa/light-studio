@@ -13,6 +13,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactElement } from 'react';
 
 import { useStudioClient } from '../../data/context.js';
+import { markPreviewStale, previewStaleSince } from '../../app/preview-staleness.js';
 import type {
   AssetSummaryView,
   CollectionSummaryView,
@@ -20,7 +21,7 @@ import type {
   WorkSummaryView,
 } from '../../data/types.js';
 import { PageEditorView } from './PageEditorView.js';
-import type { PageEditorViewState } from './PageEditorView.js';
+import type { PageEditorViewState, PagePreviewState } from './PageEditorView.js';
 import {
   addCatalogEntry,
   addFixedWork,
@@ -67,6 +68,29 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
   const [state, setState] = useState<PageEditorViewState>({ status: 'loading' });
   // 读盘时的 intro 完整映射：保存补丁要整对象替换，其它语言键从这里带回。
   const [introAll, setIntroAll] = useState<Readonly<Record<string, unknown>>>({});
+  // 预览是旁路信息：探测失败/没有构建不影响编辑；undefined = 还没探过。
+  const [preview, setPreview] = useState<PagePreviewState | undefined>(undefined);
+
+  const refreshPreview = useCallback((): void => {
+    void Promise.all([
+      client.probePreview(props.sourceLocale),
+      client.previewBuild(props.sourceLocale),
+    ]).then(([probe, build]) => {
+      const buildId = build?.buildId ?? null;
+      const builtAt = build?.builtAt ?? null;
+      setPreview({
+        probe,
+        buildId,
+        builtAt,
+        // 保存 / 换版留下的时间戳跨页面共享；构建比它新时自然恢复最新。
+        stale: build === null ? false : previewStaleSince(builtAt),
+      });
+    });
+  }, [client, props.sourceLocale]);
+
+  useEffect(() => {
+    refreshPreview();
+  }, [refreshPreview]);
 
   useEffect(() => {
     let alive = true;
@@ -228,6 +252,9 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
             saved: draft,
             outcome: { kind: 'saved' },
           }));
+          // 落盘了但 .preview/ 还是旧的：标过期，构建完成后再探测会清掉。
+          markPreviewStale();
+          setPreview((current) => (current === undefined ? current : { ...current, stale: true }));
           props.onSaved?.();
         } else {
           patchReady((current) => ({
@@ -273,6 +300,8 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
       onCatalogEntryRemove={onCatalogEntryRemove}
       onCatalogEntryMove={onCatalogEntryMove}
       onSave={onSave}
+      {...(preview === undefined ? {} : { preview })}
+      onRefreshPreview={refreshPreview}
     />
   );
 }

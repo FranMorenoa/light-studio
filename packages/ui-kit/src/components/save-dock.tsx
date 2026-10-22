@@ -33,10 +33,13 @@ export interface SaveDockProps {
   readonly message: string;
   readonly saveLabel: string;
   readonly onSave: () => void;
-  readonly error?: string;
+  /** 失败摘要；需要列 schema issues 时可传节点，容器负责语义（`role="alert"`）。 */
+  readonly error?: ReactNode;
   readonly actions?: ReactNode;
   readonly saveDisabled?: boolean;
   readonly shortcutLabel?: string;
+  /** 宿主页面已有的测试定位（页面保存按钮同时保留 `data-psb`）。 */
+  readonly saveTestId?: string;
 }
 
 export function SaveDock(props: SaveDockProps): ReactElement {
@@ -76,9 +79,9 @@ export function SaveDock(props: SaveDockProps): ReactElement {
           )}
         </p>
         {props.error === undefined ? null : (
-          <p className="psb-save-dock-error" role="alert">
+          <div className="psb-save-dock-error" role="alert">
             {props.error}
-          </p>
+          </div>
         )}
       </div>
       <div className="psb-save-dock-actions">
@@ -87,6 +90,7 @@ export function SaveDock(props: SaveDockProps): ReactElement {
           aria-busy={state === 'saving' ? 'true' : undefined}
           className="psb-button psb-button--primary"
           data-psb="save-dock-save"
+          data-testid={props.saveTestId}
           disabled={blocked}
           onClick={onSave}
           type="button"

@@ -205,7 +205,9 @@ test('发布后 dist/<locale>/publish-record.json 存在且字段齐全（Wave 5
   expect(typeof (raw as { manifestDigest?: unknown }).manifestDigest).toBe('string');
 });
 
-test('模板换版：设置页选内置预设 → 换用 → 提示需要重新构建（Wave 5 S6-5）', async ({ page }) => {
+test('模板换版：选预设 → 四块变更预览 → 确认 → 提示需要重新构建（Wave 5 S6-5 / B1 S4）', async ({
+  page,
+}) => {
   await page.addInitScript((token: string) => {
     window.sessionStorage.setItem('psb.studio.token', token);
   }, readToken());
@@ -214,11 +216,23 @@ test('模板换版：设置页选内置预设 → 换用 → 提示需要重新�
   const nav = page.getByRole('list', { name: '工作台导航' });
   await nav.getByRole('link', { name: '设置', exact: true }).click();
 
-  // 版式卡片：内置两个预设 + 当前用户模板；选「编辑黑金」换过去。
+  // 版式卡片：内置两个预设 + 当前用户模板；选「编辑黑金」，先看变更预览。
+  // 单选输入是视觉隐藏的（卡片整体可点），直接 check() 会卡在 actionability。
   const radio = page.getByRole('radio', { name: /编辑黑金/ });
-  await expect(radio).toBeVisible();
-  await radio.check();
-  await page.getByRole('button', { name: '换用此版式' }).click();
+  await expect(radio).toBeAttached();
+  await radio.check({ force: true });
+  await page.getByTestId('template-preview-button').click();
+
+  const dialog = page.locator('[data-psb="confirm-dialog"]');
+  await expect(dialog).toBeVisible();
+  for (const block of ['compatibility', 'retention', 'schematic', 'impact']) {
+    await expect(page.getByTestId(`swap-block-${block}`)).toBeVisible();
+  }
+  // 预检读接口是异步的：等兼容性结论落地再点确认。
+  await expect(page.getByTestId('swap-block-compatibility')).not.toContainText('正在读取');
+  const confirm = page.getByRole('button', { name: '确认更换' });
+  await expect(confirm).toBeEnabled();
+  await confirm.click();
 
   const done = page.getByTestId('template-swap-done');
   await expect(done).toBeVisible({ timeout: 30_000 });

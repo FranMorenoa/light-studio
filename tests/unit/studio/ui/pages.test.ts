@@ -283,19 +283,67 @@ describe('PagesPage', () => {
     expect(html).not.toContain(messages.pages.delete);
     expect(html).not.toContain(messages.pages.deleteConfirm);
   });
+
+  it('S4 视觉骨架：页头计数 + 表格列齐全；删除入口只出现在非首页行', () => {
+    const pages: PageSummaryView[] = [
+      {
+        id: '01JD8Q2W3X4Y5Z6A7B8C9DP001',
+        kind: 'home',
+        title: '首页',
+        intro: {},
+        order: 0,
+        inNavigation: true,
+        withdrawn: false,
+      },
+      {
+        id: '01JD8Q2W3X4Y5Z6A7B8C9DP002',
+        kind: 'about',
+        title: '关于',
+        intro: { 'zh-CN': '作者与联系方式。' },
+        order: 1,
+        inNavigation: true,
+        withdrawn: false,
+      },
+      {
+        id: '01JD8Q2W3X4Y5Z6A7B8C9DP003',
+        kind: 'gallery',
+        title: '作品集',
+        intro: { 'zh-CN': '按合集组织。' },
+        order: 2,
+        inNavigation: false,
+        withdrawn: true,
+      },
+    ];
+    const html = render(
+      createElement(PagesPage, { client: createMockClient(), pages, sourceLocale: 'zh-CN' }),
+    );
+    expect(html).toContain(interpolate(messages.pages.total, { count: 3 }));
+    expect(html).toContain('data-psb="pages-page"');
+    expect(html).toContain('data-psb="workbench-table"');
+    expect(html).toContain(messages.pages.columns.intro);
+    expect(html).toContain(messages.pages.columns.actions);
+    expect(html).toContain(messages.pages.withdrawn);
+    expect([...html.matchAll(/data-psb="page-delete"/gu)]).toHaveLength(2);
+  });
 });
 
 describe('SettingsPage', () => {
-  it('只读站点信息 + 可编辑 basePath + 保存按钮', () => {
+  it('两栏：站点信息 + 可编辑 basePath + 吸底保存 + 版式卡区域', () => {
     const html = render(
       createElement(SettingsPage, {
         site: SITE,
         onSave: () => Promise.resolve({ ok: true as const, value: { savedAt: '', revision: 1 } }),
+        client: createMockClient(),
       }),
     );
+    expect(html).toContain('data-psb="settings-page"');
+    expect(html).toContain('data-psb="settings-grid"');
+    expect(html).toContain(messages.settings.siteCardTitle);
+    expect(html).toContain(messages.templates.heading);
     expect(html).toContain(messages.settings.basePathLabel);
     expect(html).toContain('value="/photo"');
     expect(html).toContain(messages.settings.save);
+    expect(html).toContain('data-psb="save-dock"');
     expect(html).toContain('临水映像');
     expect(html).toContain(messages.settings.rows.author);
   });

@@ -494,6 +494,8 @@ function MainArea(props: {
             onSave={props.saveProject}
             client={props.client}
             lang={data.project.site.sourceLocale}
+            pages={data.pages ?? []}
+            onBuildPreview={props.onBuild}
           />
         </>
       );

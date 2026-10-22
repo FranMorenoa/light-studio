@@ -52,6 +52,21 @@ describe('ConfirmDialog', () => {
     expect(JSON.stringify(tree)).toContain('确定要删除吗？');
   });
 
+  it('Portal 容器带主题作用域类，弹层在页面外也能拿到 --psb-* 角色', () => {
+    const tree = ConfirmDialog({
+      open: true,
+      title: '删除作品',
+      message: '确定要删除吗？',
+      onConfirm: () => {},
+      onCancel: () => {},
+    });
+    const portal = findElement(
+      tree,
+      (element) => element.props['className'] === 'psb-dialog-portal',
+    );
+    expect(portal).toBeDefined();
+  });
+
   it('确认按钮只触发 onConfirm', () => {
     let confirmed = 0;
     let cancelled = 0;
@@ -190,6 +205,22 @@ describe('ConfirmDialog', () => {
       onCancel: () => {},
     });
     expect(findByPsb(tree, 'confirm-dialog-alternate')!.props['disabled']).toBe(true);
+  });
+
+  it('children 渲染在描述之后；wide 与 confirmDisabled 落到弹层与确认按钮', () => {
+    const tree = ConfirmDialog({
+      open: true,
+      wide: true,
+      title: '变更预览',
+      message: '确认后才会换版',
+      confirmDisabled: true,
+      children: '四块预览内容',
+      onConfirm: () => {},
+      onCancel: () => {},
+    });
+    expect(JSON.stringify(findByPsb(tree, 'confirm-dialog-body'))).toContain('四块预览内容');
+    expect(findByPsb(tree, 'confirm-dialog')!.props['data-wide']).toBe('true');
+    expect(findByPsb(tree, 'confirm-dialog-confirm')!.props['disabled']).toBe(true);
   });
 
   it('pending 禁用两个按钮并忽略关闭请求', () => {

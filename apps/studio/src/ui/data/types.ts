@@ -379,6 +379,15 @@ export type PreviewProbe =
   | Readonly<{ state: 'missing' }>
   | Readonly<{ state: 'unreachable' }>;
 
+/**
+ * 预览产物的构建信息（`site-manifest.json` 的只读投影）：`buildId` 同时是
+ * 刷新缓存用的版本号，`builtAt` 是 ISO UTC 时间串。
+ */
+export interface PreviewBuildView {
+  readonly buildId: string;
+  readonly builtAt: string;
+}
+
 /** POST /api/import/scan 的候选行（studio-http.md §3 的 ImportCandidate 镜像）。 */
 export interface ImportCandidateView {
   readonly path: string;

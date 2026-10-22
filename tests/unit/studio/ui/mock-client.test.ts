@@ -348,6 +348,16 @@ describe('createMockClient', () => {
     await expect(client.probePreview('zh-CN')).resolves.toEqual({ state: 'ready' });
   });
 
+  it('previewBuild()：未构建给 null；构建后给 buildId 与 builtAt', async () => {
+    const client = createMockClient();
+    await expect(client.previewBuild('zh-CN')).resolves.toBeNull();
+    const build = await client.buildPreview();
+    expect(build.ok).toBe(true);
+    const info = await client.previewBuild('zh-CN');
+    expect(info?.buildId).toBe('01JCQK5M7N9P2R4T6V8W0X2Z4F');
+    expect(typeof info?.builtAt).toBe('string');
+  });
+
   it('health() / open() 也是信封成功值', async () => {
     const client = createMockClient();
     const health = await client.health();

@@ -63,6 +63,8 @@ export type { DeviceKind, DeviceFrameProps } from './device-frame.js';
 export { DeviceFrame } from './device-frame.js';
 export type { PreviewFrameProps } from './preview-frame.js';
 export { PreviewFrame } from './preview-frame.js';
+export type { SegmentedControlOption, SegmentedControlProps } from './segmented-control.js';
+export { SegmentedControl } from './segmented-control.js';
 export type { AddressInputProps } from './address-input.js';
 export { AddressInput } from './address-input.js';
 export type { ImportQueueRowProps } from './import-queue-row.js';

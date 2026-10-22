@@ -9,7 +9,8 @@
  */
 
 .psb-theme,
-.psb-theme[data-theme='dark'] {
+.psb-theme[data-theme='dark'],
+.psb-dialog-portal {
   /* 颜色角色：暗色值直接映射公开站令牌 */
   --psb-bg: var(--canvas);
   --psb-surface: var(--surface);

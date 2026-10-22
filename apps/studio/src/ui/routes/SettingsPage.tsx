@@ -1,19 +1,17 @@
 /**
- * 设置：站点信息只读展示 + 一个可编辑字段（部署子路径 basePath），保存走
- * POST /api/save（kind: 'project'，id: 'project.json'，patch 按 data-model 的
- * project.json 分层给 `{ site: { basePath } }`）。
+ * 设置：左列站点信息（只读事实 + 唯一可编辑字段 basePath），右列版式卡。
  *
- * 本页不做格式校验：basePath 的合法性是数据契约（data-model.md §6.4），判定在
- * 服务端；界面只展示失败原因（errorKind），这是 §11.1「界面不实现业务规则」。
+ * basePath 的合法性是数据契约（data-model.md §6.4），判定在服务端；界面只展示
+ * 失败原因（errorKind），这是 §11.1「界面不实现业务规则」。
  */
 import { useState } from 'react';
 import type { ReactElement } from 'react';
-import { FieldGroup, ReadOnlyBanner, WorkbenchTable } from '@psb/ui-kit';
+import { FieldGroup, PageHeader, SaveDock, SurfaceCard } from '@psb/ui-kit';
+import type { SaveDockState } from '@psb/ui-kit';
 
 import { errorKindLabels, messages } from '../app/messages.js';
-import { buttonStyle, headingStyle, inputStyle, mutedStyle, pageStyle } from '../app/styles.js';
 import type { StudioClient } from '../data/client.js';
-import type { ErrorKind, SavePayload, SiteView } from '../data/types.js';
+import type { ErrorKind, PageSummaryView, SavePayload, SiteView } from '../data/types.js';
 import { TemplateSwapCard } from '../features/templates/TemplateSwapCard.js';
 
 export type SaveOutcome =
@@ -26,6 +24,10 @@ export interface SettingsPageProps {
   readonly client?: StudioClient;
   /** 站点语言（版式卡片的 name 挑键用；缺省 zh-CN）。 */
   readonly lang?: string;
+  /** 换版预检用的页面清单（kind + 标题）。 */
+  readonly pages?: readonly PageSummaryView[];
+  /** 换版成功后「重建预览」的宿主入口。 */
+  readonly onBuildPreview?: () => void;
 }
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'failed';
@@ -50,59 +52,82 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
     });
   };
 
+  const dockState: SaveDockState =
+    status === 'saving' ? 'saving' : status === 'failed' ? 'failed' : dirty ? 'dirty' : 'saved';
+  const dockMessage =
+    status === 'saving'
+      ? messages.settings.saving
+      : status === 'failed'
+        ? messages.settings.saveFailed
+        : status === 'saved'
+          ? messages.settings.saved
+          : dirty
+            ? messages.settings.dirty
+            : messages.settings.unchanged;
+
   return (
-    <div style={pageStyle}>
-      <h2 style={headingStyle}>{messages.nav.settings}</h2>
-      <ReadOnlyBanner reason={messages.settings.readOnlyBanner} />
-      <h3>{messages.settings.readOnlyHeading}</h3>
-      <WorkbenchTable
-        columns={[
-          { key: 'field', label: messages.settings.tableColumns.field },
-          { key: 'value', label: messages.settings.tableColumns.value },
-        ]}
-        rows={[
-          { id: 'name', field: messages.settings.rows.name, value: props.site.name },
-          { id: 'author', field: messages.settings.rows.author, value: props.site.author },
-          {
-            id: 'sourceLocale',
-            field: messages.settings.rows.sourceLocale,
-            value: props.site.sourceLocale,
-          },
-          {
-            id: 'locales',
-            field: messages.settings.rows.locales,
-            value: props.site.locales.join(' + '),
-          },
-          { id: 'preset', field: messages.settings.rows.preset, value: props.site.preset },
-        ]}
-      />
-      <FieldGroup
-        label={messages.settings.basePathLabel}
-        {...(failureKind === undefined
-          ? {}
-          : { error: `${messages.settings.saveFailed}：${errorKindLabels[failureKind]}` })}
-      >
-        <input
-          style={inputStyle}
-          value={basePath}
-          onChange={(event) => {
-            setBasePath(event.target.value);
-          }}
-        />
-      </FieldGroup>
-      <p style={mutedStyle}>{messages.settings.basePathHint}</p>
-      <button
-        type="button"
-        style={buttonStyle}
-        disabled={!dirty || status === 'saving'}
-        onClick={handleSave}
-      >
-        {status === 'saving' ? messages.settings.saving : messages.settings.save}
-      </button>
-      {status === 'saved' ? <p role="status">{messages.settings.saved}</p> : null}
-      {props.client === undefined ? null : (
-        <TemplateSwapCard client={props.client} lang={props.lang ?? 'zh-CN'} />
-      )}
+    <div className="psb-settings-page" data-psb="settings-page">
+      <PageHeader title={messages.nav.settings} description={messages.settings.description} />
+      <div className="psb-settings-grid" data-psb="settings-grid">
+        <SurfaceCard
+          title={messages.settings.siteCardTitle}
+          description={messages.settings.siteCardDescription}
+        >
+          <dl className="psb-fact-list" data-psb="settings-facts">
+            <Fact label={messages.settings.rows.name} value={props.site.name} />
+            <Fact label={messages.settings.rows.author} value={props.site.author} />
+            <Fact label={messages.settings.rows.sourceLocale} value={props.site.sourceLocale} />
+            <Fact label={messages.settings.rows.locales} value={props.site.locales.join(' + ')} />
+            <Fact label={messages.settings.rows.preset} value={props.site.preset} />
+          </dl>
+          <p className="psb-hint">{messages.settings.readOnlyNote}</p>
+          <FieldGroup
+            htmlFor="settings-base-path"
+            label={messages.settings.basePathLabel}
+            hint={messages.settings.basePathHint}
+            {...(failureKind === undefined
+              ? {}
+              : { error: `${messages.settings.saveFailed}：${errorKindLabels[failureKind]}` })}
+          >
+            <input
+              className="psb-input"
+              id="settings-base-path"
+              value={basePath}
+              onChange={(event) => {
+                setBasePath(event.target.value);
+              }}
+            />
+          </FieldGroup>
+          <SaveDock
+            message={dockMessage}
+            onSave={handleSave}
+            saveDisabled={!dirty}
+            saveLabel={status === 'saving' ? messages.settings.saving : messages.settings.save}
+            saveTestId="settings-save"
+            state={dockState}
+          />
+        </SurfaceCard>
+
+        {props.client === undefined ? null : (
+          <TemplateSwapCard
+            client={props.client}
+            lang={props.lang ?? 'zh-CN'}
+            {...(props.pages === undefined ? {} : { pages: props.pages })}
+            {...(props.onBuildPreview === undefined
+              ? {}
+              : { onRebuildPreview: props.onBuildPreview })}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Fact(props: { readonly label: string; readonly value: string }): ReactElement {
+  return (
+    <div className="psb-fact">
+      <dt>{props.label}</dt>
+      <dd>{props.value}</dd>
     </div>
   );
 }
