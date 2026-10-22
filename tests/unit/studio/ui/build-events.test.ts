@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import {
   canStartBuild,
   initialBuildView,
+  isEventForBuildTask,
   reduceBuildEvent,
 } from '../../../../apps/studio/src/ui/data/build-events.js';
 import type { BuildViewState } from '../../../../apps/studio/src/ui/data/build-events.js';
@@ -63,5 +64,26 @@ describe('build-events 状态机', () => {
     expect(reduceBuildEvent(done, { type: 'task.done', taskId: 't1', ok: true })).toEqual(done);
     expect(canStartBuild(done)).toBe(true);
     expect(canStartBuild({ status: 'running', phase: 'queued', done: 0, total: 1 })).toBe(false);
+  });
+
+  it('只认领本次构建任务的事件：发布任务的事件不能推进预览状态', () => {
+    const publishProgress = {
+      type: 'task.progress' as const,
+      taskId: 'publish-1',
+      phase: 'write' as const,
+      done: 1,
+      total: 2,
+    };
+    const publishDone = { type: 'task.done' as const, taskId: 'publish-1', ok: true };
+    const buildProgress = { ...publishProgress, taskId: 'build-1' };
+    expect(isEventForBuildTask(publishProgress, 'build-1')).toBe(false);
+    expect(isEventForBuildTask(publishDone, 'build-1')).toBe(false);
+    // 还没拿到本次任务 id 时一律不认领，避免发布先到一步污染预览。
+    expect(isEventForBuildTask(publishProgress, null)).toBe(false);
+    expect(isEventForBuildTask(buildProgress, 'build-1')).toBe(true);
+    // preview.ready 不带 taskId，只由构建产生。
+    expect(
+      isEventForBuildTask({ type: 'preview.ready', buildId: 'b-1', locales: ['zh-CN'] }, null),
+    ).toBe(true);
   });
 });

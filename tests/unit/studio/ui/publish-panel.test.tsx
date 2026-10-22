@@ -1,28 +1,31 @@
 /**
- * 发布面板的三态展示（renderToStaticMarkup，纯 props 驱动，Wave 5 S3）。
+ * 发布面板（B1 S5）：自检 → 确认 → 进行中 → 成功 / 失败五段展示。
  *
- * 覆盖任务书 S3 验收的三种展示：
- * 1. 成功：publishId / buildId / previousPublishId 可读，precheck 绿；
- * 2. 阻塞：发布级检查的阻塞项列表（code + 目标，不拼句子）+ 任务失败 diagnostics；
- * 3. 清单不一致：任务失败 precondition + reason → 专门的可操作提示。
- *
- * 另锁两个纯状态机：事件按 taskId 认领（预览构建的事件不串台）与
- * not-found 归「还没发布过」。容器里的网络副作用归 e2e（S6）。
+ * 纯 props 驱动 + renderToStaticMarkup；确认框内容单独调 `PublishConfirmContent`
+ * （Portal 内容不进 SSR）。状态判定的权威仍是服务端，这里只锁「界面不让用户
+ * 绕过阻塞、不让重复发布、失败不抹掉上一次成功记录」。
  */
 import { describe, expect, it } from 'vitest';
 
 import { createElement, renderToStaticMarkup } from '../../../../apps/studio/src/ui/testing.js';
-import { PublishPanelView } from '../../../../apps/studio/src/ui/features/publish/PublishPanel.js';
+import {
+  PublishConfirmContent,
+  PublishPanelView,
+} from '../../../../apps/studio/src/ui/features/publish/PublishPanel.js';
 import type { PublishPanelViewProps } from '../../../../apps/studio/src/ui/features/publish/PublishPanel.js';
 import {
+  canPublish,
   failureText,
+  filePathForTarget,
   initialPrecheck,
   initialPublishAction,
   initialRecord,
   precheckFromPayload,
   recordFromResult,
   reducePublishEvent,
+  targetHash,
 } from '../../../../apps/studio/src/ui/features/publish/publish-state.js';
+import type { BlockingItem } from '../../../../apps/studio/src/ui/features/publish/publish-state.js';
 import { zhCNMessages } from '../../../../apps/studio/src/ui/app/messages.js';
 
 const TEXT = zhCNMessages.publish;
@@ -37,13 +40,42 @@ const OK_RECORD = {
   excluded: [] as readonly { kind: string; id: string; code: string }[],
 };
 
+const WORK_BLOCKER: BlockingItem = {
+  code: 'work.title_too_long',
+  target: 'work:W1',
+  targetKind: 'work',
+  targetId: 'W1',
+  message: '作品标题超过 20 个字。',
+  evidencePath: 'content/works/W1.md',
+};
+
+const FILE_BLOCKER: BlockingItem = {
+  code: 'template.missing_layout',
+  target: 'artifact:templates/user-xx/template.json',
+  targetKind: 'artifact',
+  targetId: 'templates/user-xx/template.json',
+  message: '模板没有「home」页面版式。',
+  evidencePath: 'templates/user-xx/template.json',
+};
+
 function viewProps(overrides: Partial<PublishPanelViewProps> = {}): PublishPanelViewProps {
   return {
     buildId: '01JD8Q2W3X4Y5Z6A7B8C9DB001',
-    precheck: initialPrecheck,
+    siteName: '典型样本',
+    locale: 'zh-CN',
+    precheck: { status: 'ready', errors: 0, warnings: 0, blocking: [] },
     action: initialPublishAction,
     record: initialRecord,
-    onPublish: () => undefined,
+    confirmOpen: false,
+    canReveal: false,
+    copiedPath: null,
+    onOpenConfirm: () => undefined,
+    onCancelConfirm: () => undefined,
+    onConfirmPublish: () => undefined,
+    onRecheck: () => undefined,
+    onOpenTarget: () => undefined,
+    onCopyPath: () => undefined,
+    onRevealPath: () => undefined,
     ...overrides,
   };
 }
@@ -52,150 +84,202 @@ function html(props: PublishPanelViewProps): string {
   return renderToStaticMarkup(createElement(PublishPanelView, props));
 }
 
-describe('S3 成功展示', () => {
-  it('记录就绪：publishId / buildId / previousPublishId / 发布时间全部可读', () => {
-    const out = html(
-      viewProps({
-        record: { status: 'ready', record: OK_RECORD },
-        action: { status: 'done' },
-        precheck: { status: 'ready', errors: 0, warnings: 2, blocking: [] },
-      }),
-    );
-    expect(out).toContain('data-testid="publish-record"');
-    expect(out).toContain(OK_RECORD.publishId);
-    expect(out).toContain(OK_RECORD.buildId);
-    expect(out).toContain(OK_RECORD.previousPublishId);
-    expect(out).toContain(TEXT.doneMessage);
-    expect(out).toContain(TEXT.precheckOk.replace('{warnings}', '2'));
+function buttonTag(out: string, testId: string): string {
+  const match = new RegExp(`<button[^>]*data-testid="${testId}"[^>]*>`, 'u').exec(out);
+  if (match === null) {
+    throw new Error(`找不到按钮：${testId}`);
+  }
+  return match[0];
+}
+
+describe('S5 发布按钮的可用性', () => {
+  it('自检通过且无阻塞：发布按钮可点，点的是「打开确认框」而不是直接发布', () => {
+    const out = html(viewProps());
+    expect(out).toContain('data-testid="publish-button"');
+    expect(buttonTag(out, 'publish-button')).not.toContain('disabled');
+    expect(out).toContain(TEXT.publish);
   });
 
-  it('首次发布：previousPublishId 为空时显示「（首次发布）」', () => {
-    const out = html(
-      viewProps({
-        record: {
-          status: 'ready',
-          record: { ...OK_RECORD, previousPublishId: null },
-        },
-      }),
-    );
-    expect(out).toContain(TEXT.previousNone);
-  });
-
-  it('排除与阻塞留档逐件列出（code + 目标，不拼句子）', () => {
-    const out = html(
-      viewProps({
-        record: {
-          status: 'ready',
-          record: {
-            ...OK_RECORD,
-            excluded: [{ kind: 'page', id: '01JD8Q2W3X4Y5Z6A7B8C9DP001', code: '' }],
-            blocking: [
-              {
-                code: 'work.series_single_member',
-                pageId: '01JD8Q2W3X4Y5Z6A7B8C9DW001',
-                target: 'work',
-                decision: 'exclude',
-              },
-            ],
-          },
-        },
-      }),
-    );
-    expect(out).toContain('data-testid="publish-excluded-list"');
-    expect(out).toContain('page:01JD8Q2W3X4Y5Z6A7B8C9DP001');
-    expect(out).toContain('data-testid="publish-blocking-archive"');
-    expect(out).toContain('work.series_single_member');
-  });
-});
-
-describe('S3 阻塞展示', () => {
-  it('发布级检查有阻塞：阻塞项列表（code + target），按钮可点（重试是合法动作）', () => {
+  it('有阻塞：按钮禁用，阻塞项列出 code / 目标 / 可读文案与「去处理」', () => {
     const out = html(
       viewProps({
         precheck: {
           status: 'ready',
           errors: 1,
           warnings: 0,
-          blocking: [{ code: 'media.sha256_mismatch', target: 'asset:01JD8Q2W3X4Y5Z6A7B8C9DA001' }],
+          blocking: [WORK_BLOCKER],
         },
-        action: { status: 'failed', errorKind: 'diagnostics' },
       }),
     );
+    expect(buttonTag(out, 'publish-button')).toContain('disabled');
     expect(out).toContain('data-testid="publish-blocking-list"');
-    expect(out).toContain('media.sha256_mismatch');
-    expect(out).toContain('asset:01JD8Q2W3X4Y5Z6A7B8C9DA001');
-    expect(out).toContain(TEXT.precheckBlocked.replace('{errors}', '1').replace('{warnings}', '0'));
-    expect(out).toContain(TEXT.failures.diagnostics ?? '');
+    expect(out).toContain(WORK_BLOCKER.code);
+    expect(out).toContain(WORK_BLOCKER.target);
+    expect(out).toContain(WORK_BLOCKER.message);
+    expect(out).toContain(TEXT.openTarget);
   });
 
-  it('发布被拒后的失败文案：diagnostics 给可操作提示', () => {
-    expect(failureText('diagnostics')).toBe(TEXT.failures['diagnostics']);
-    expect(failureText('locked')).toBe(TEXT.failures['locked']);
+  it('自检加载中 / 失败：按钮都禁用；失败态可以重新检查', () => {
+    expect(
+      buttonTag(html(viewProps({ precheck: { status: 'loading' } })), 'publish-button'),
+    ).toContain('disabled');
+    const failed = html(viewProps({ precheck: { status: 'failed', errorKind: 'env' } }));
+    expect(buttonTag(failed, 'publish-button')).toContain('disabled');
+    expect(failed).toContain('data-testid="publish-recheck"');
+  });
+
+  it('进行中：按钮禁用、显示进度条与阶段，且没有取消入口', () => {
+    const out = html(
+      viewProps({ action: { status: 'running', phase: 'write', done: 1, total: 2 } }),
+    );
+    expect(buttonTag(out, 'publish-button')).toContain('disabled');
+    expect(out).toContain('data-testid="publish-progress"');
+    expect(out).toContain(TEXT.runningHint);
+    expect(out).not.toContain('取消发布');
+    expect(out).not.toContain('>取消<');
   });
 });
 
-describe('S3 清单不一致展示', () => {
-  it('precondition + manifest-mismatch → 专门的「重新发布即可」提示', () => {
+describe('S5 文件级阻断项', () => {
+  it('给「复制路径」；无桌面桥时不给「在文件夹中显示」，有桥才给', () => {
+    const withoutBridge = html(
+      viewProps({
+        precheck: { status: 'ready', errors: 1, warnings: 0, blocking: [FILE_BLOCKER] },
+      }),
+    );
+    expect(withoutBridge).toContain(TEXT.copyPath);
+    expect(withoutBridge).not.toContain(TEXT.revealPath);
+
+    const withBridge = html(
+      viewProps({
+        canReveal: true,
+        precheck: { status: 'ready', errors: 1, warnings: 0, blocking: [FILE_BLOCKER] },
+      }),
+    );
+    expect(withBridge).toContain(TEXT.revealPath);
+  });
+
+  it('复制成功后回显路径', () => {
+    const out = html(viewProps({ copiedPath: 'templates/user-xx/template.json' }));
+    expect(out).toContain(TEXT.copiedPath.replace('{path}', 'templates/user-xx/template.json'));
+  });
+});
+
+describe('S5 确认框', () => {
+  it('写清站点名、输出目录、覆盖哪次发布与不可撤回', () => {
+    const out = renderToStaticMarkup(
+      createElement(PublishConfirmContent, {
+        siteName: '典型样本',
+        locale: 'zh-CN',
+        record: { status: 'ready', record: OK_RECORD },
+      }),
+    );
+    expect(out).toContain('典型样本');
+    expect(out).toContain('dist/zh-CN/');
+    expect(out).toContain(OK_RECORD.publishId);
+    expect(out).toContain(OK_RECORD.publishedAt);
+    expect(out).toContain(TEXT.irreversible);
+  });
+
+  it('首次发布明确写「尚无发布」', () => {
+    const out = renderToStaticMarkup(
+      createElement(PublishConfirmContent, {
+        siteName: '典型样本',
+        locale: 'zh-CN',
+        record: { status: 'missing' },
+      }),
+    );
+    expect(out).toContain(TEXT.confirmFirst);
+  });
+});
+
+describe('S5 成功与失败', () => {
+  it('成功卡：发布号 / 时间 / 上一次 / 输出目录；无桥时不显示「在文件夹中显示」', () => {
     const out = html(
       viewProps({
-        action: { status: 'failed', errorKind: 'precondition', reason: 'manifest-mismatch' },
+        action: { status: 'done' },
+        record: { status: 'ready', record: OK_RECORD },
       }),
     );
-    expect(out).toContain(TEXT.failures['precondition:manifest-mismatch']);
+    expect(out).toContain('data-testid="publish-success"');
+    expect(out).toContain(OK_RECORD.publishId);
+    expect(out).toContain(OK_RECORD.publishedAt);
+    expect(out).toContain(OK_RECORD.previousPublishId);
+    expect(out).toContain('dist/zh-CN/');
+    expect(out).not.toContain(TEXT.revealFolder);
+    // 成功卡已给出同一组事实，记录块不再重复一遍。
+    expect(out).not.toContain('data-testid="publish-record"');
   });
 
-  it('precondition 无 reason（task.done 只带 errorKind）→ 回退通用前置失败文案', () => {
-    expect(failureText('precondition')).toBe(TEXT.failures.precondition);
-    const out = html(viewProps({ action: { status: 'failed', errorKind: 'precondition' } }));
-    expect(out).toContain(TEXT.failures.precondition);
+  it('成功卡在有桌面桥时给「在文件夹中显示」', () => {
+    const out = html(
+      viewProps({
+        canReveal: true,
+        action: { status: 'done' },
+        record: { status: 'ready', record: OK_RECORD },
+      }),
+    );
+    expect(out).toContain(TEXT.revealFolder);
+  });
+
+  it('失败：显示失败文案，上一次成功记录仍在', () => {
+    const out = html(
+      viewProps({
+        action: { status: 'failed', errorKind: 'locked' },
+        record: { status: 'ready', record: OK_RECORD },
+      }),
+    );
+    expect(out).toContain('data-testid="publish-failure"');
+    expect(out).toContain(TEXT.failures['locked']);
+    expect(out).toContain('data-testid="publish-record"');
+    expect(out).toContain(OK_RECORD.publishId);
+  });
+
+  it('「下一步上线」三行齐全', () => {
+    const out = html(viewProps());
+    expect(out).toContain(TEXT.nextHeading);
+    for (const item of TEXT.nextItems) {
+      expect(out).toContain(item);
+    }
   });
 });
 
-describe('publish-state 纯状态机', () => {
-  it('事件按 taskId 认领：预览构建的任务不串台', () => {
-    const started = initialPublishAction;
-    const progressed = reducePublishEvent(started, 'task-A', {
-      type: 'task.progress',
-      taskId: 'task-B',
-      phase: 'write',
-      done: 1,
-      total: 1,
-    });
-    expect(progressed).toBe(started);
-
-    const mine = reducePublishEvent(started, 'task-A', {
-      type: 'task.progress',
-      taskId: 'task-A',
-      phase: 'write',
-      done: 1,
-      total: 1,
-    });
-    expect(mine).toEqual({ status: 'running', phase: 'write', done: 1, total: 1 });
-
-    const failed = reducePublishEvent(mine, 'task-A', {
-      type: 'task.done',
-      taskId: 'task-A',
-      ok: false,
-      errorKind: 'diagnostics',
-    });
-    expect(failed).toEqual({ status: 'failed', errorKind: 'diagnostics' });
+describe('S5 纯状态机', () => {
+  it('canPublish：只有自检通过且无阻塞、且不在发布中才为真', () => {
+    expect(
+      canPublish({ status: 'ready', errors: 0, warnings: 1, blocking: [] }, initialPublishAction),
+    ).toBe(true);
+    expect(
+      canPublish(
+        { status: 'ready', errors: 1, warnings: 0, blocking: [WORK_BLOCKER] },
+        initialPublishAction,
+      ),
+    ).toBe(false);
+    expect(canPublish({ status: 'loading' }, initialPublishAction)).toBe(false);
+    expect(
+      canPublish(
+        { status: 'ready', errors: 0, warnings: 0, blocking: [] },
+        { status: 'running', phase: 'queued', done: 0, total: 1 },
+      ),
+    ).toBe(false);
   });
 
-  it('precheckFromPayload：error 计数进 blocking，warning 只计数', () => {
+  it('precheckFromPayload：阻塞项带 kind/id/可读文案/证据路径', () => {
     const state = precheckFromPayload({
       report: {
         diagnostics: [
           {
-            code: 'media.sha256_mismatch',
+            code: 'work.title_too_long',
             severity: 'error',
-            params: {},
-            target: { kind: 'asset', id: 'A1' },
+            params: { entityKind: 'work', entityId: 'W1', length: 25, max: 20 },
+            target: { kind: 'work', id: 'W1' },
+            evidence: { path: 'content/works/W1.md' },
           },
           {
             code: 'work.series_single_member',
             severity: 'warning',
-            params: {},
-            target: { kind: 'work', id: 'W1' },
+            params: { workId: 'W2', memberCount: 1 },
+            target: { kind: 'work', id: 'W2' },
           },
         ],
       },
@@ -203,28 +287,62 @@ describe('publish-state 纯状态机', () => {
     });
     expect(state.status === 'ready' && state.errors).toBe(1);
     expect(state.status === 'ready' && state.warnings).toBe(1);
-    expect(state.status === 'ready' && state.blocking).toEqual([
-      { code: 'media.sha256_mismatch', target: 'asset:A1' },
-    ]);
+    const item = state.status === 'ready' ? state.blocking[0] : undefined;
+    expect(item).toMatchObject({
+      code: 'work.title_too_long',
+      target: 'work:W1',
+      targetKind: 'work',
+      targetId: 'W1',
+      evidencePath: 'content/works/W1.md',
+    });
+    expect(item?.message).not.toBe('work.title_too_long');
+    expect((item?.message.length ?? 0) > 0).toBe(true);
   });
 
-  it('recordFromResult：not-found 归 missing（常态），其余 errorKind 归 failed', () => {
+  it('targetHash：实体目标能跳到对应编辑器，文件级目标返回 null', () => {
+    expect(targetHash('work', 'W1')).toBe('#/works/W1');
+    expect(targetHash('page', 'P1')).toBe('#/pages/P1');
+    expect(targetHash('module', 'P1#2')).toBe('#/pages/P1');
+    expect(targetHash('collection', 'C1')).toBe('#/collections');
+    expect(targetHash('asset', 'A1')).toBe('#/library');
+    expect(targetHash('project', 'project.json')).toBeNull();
+    expect(targetHash('artifact', 'dist/x.html')).toBeNull();
+  });
+
+  it('filePathForTarget：优先 evidence，项目级回退 project.json，实体无证据返回 null', () => {
+    expect(filePathForTarget('project', 'project.json')).toBe('project.json');
+    expect(filePathForTarget('artifact', 'templates/x/template.json')).toBe(
+      'templates/x/template.json',
+    );
+    expect(filePathForTarget('work', 'W1', 'content/works/W1.md')).toBe('content/works/W1.md');
+    expect(filePathForTarget('work', 'W1')).toBeNull();
+  });
+
+  it('事件按 taskId 认领；not-found 归「还没发布过」', () => {
+    const progressed = reducePublishEvent(initialPublishAction, 'task-A', {
+      type: 'task.progress',
+      taskId: 'task-B',
+      phase: 'write',
+      done: 1,
+      total: 1,
+    });
+    expect(progressed).toBe(initialPublishAction);
+
+    const failed = reducePublishEvent(
+      { status: 'running', phase: 'write', done: 1, total: 1 },
+      'task-A',
+      { type: 'task.done', taskId: 'task-A', ok: false, errorKind: 'diagnostics' },
+    );
+    expect(failed).toEqual({ status: 'failed', errorKind: 'diagnostics' });
+
     expect(
       recordFromResult({
         ok: false,
         errorKind: 'precondition',
         precondition: { reason: 'not-found' },
       }),
-    ).toEqual({
-      status: 'missing',
-    });
-    expect(recordFromResult({ ok: false, errorKind: 'env' })).toEqual({
-      status: 'failed',
-      errorKind: 'env',
-    });
-    expect(recordFromResult({ ok: true, value: OK_RECORD })).toEqual({
-      status: 'ready',
-      record: OK_RECORD,
-    });
+    ).toEqual({ status: 'missing' });
+    expect(failureText('locked')).toBe(TEXT.failures['locked']);
+    expect(initialPrecheck).toEqual({ status: 'idle' });
   });
 });

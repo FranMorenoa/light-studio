@@ -12,7 +12,7 @@
  * - Node/SSR 环境（单测）没有 window，`readCurrentRoute` 回默认入口；副作用
  *   都在 effect 里，renderToStaticMarkup 只会渲染加载态与壳结构。
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { AppShell, NavIcon, ReadOnlyBanner, ThemeProvider } from '@psb/ui-kit';
 import type { DiagnosisView } from '@psb/ui-kit';
@@ -36,7 +36,12 @@ import { PagesPage } from '../routes/PagesPage.js';
 import { SettingsPage } from '../routes/SettingsPage.js';
 import type { SaveOutcome } from '../routes/SettingsPage.js';
 import { PreviewPage } from '../routes/PreviewPage.js';
-import { initialBuildView, canStartBuild, reduceBuildEvent } from '../data/build-events.js';
+import {
+  initialBuildView,
+  canStartBuild,
+  isEventForBuildTask,
+  reduceBuildEvent,
+} from '../data/build-events.js';
 import type { BuildViewState } from '../data/build-events.js';
 import { StudioClientContext } from '../data/context.js';
 import { ImageStoreContext } from '../data/image-context.js';
@@ -89,6 +94,8 @@ export function StudioApp(props: StudioAppProps): ReactElement {
   const [checking, setChecking] = useState(false);
   const [preview, setPreview] = useState<PreviewProbe>({ state: 'unknown' });
   const [build, setBuild] = useState<BuildViewState>(initialBuildView);
+  // 本次构建任务的 id：发布任务走同一条事件流，只有认领自己发起的构建才更新预览态。
+  const buildTaskId = useRef<string | null>(null);
   const [drawerByRoute, setDrawerByRoute] =
     useState<Readonly<Record<RouteId, boolean>>>(initialDrawerState);
   const drawerOpen = drawerByRoute[route.page];
@@ -157,12 +164,14 @@ export function StudioApp(props: StudioAppProps): ReactElement {
     }
     // 先落「排队」：真实服务是异步任务，三帧进度由 /api/events 推进；
     // mock 没有事件流，响应回来时直接标完成（iframe 带 taskId 当版本号）。
+    buildTaskId.current = null;
     setBuild({ status: 'running', phase: 'queued', done: 0, total: 1 });
     void client.buildPreview().then((result) => {
       if (!result.ok) {
         setBuild({ status: 'failed', errorKind: result.errorKind });
         return;
       }
+      buildTaskId.current = result.value.taskId;
       if (client.mode === 'mock') {
         // mock 同步完成（probe 立刻 ready）；真实服务的完成信号只来自事件流。
         setBuild({ status: 'done', buildId: result.value.taskId });
@@ -174,7 +183,6 @@ export function StudioApp(props: StudioAppProps): ReactElement {
   useEffect(
     () =>
       client.subscribe((event) => {
-        setBuild((previous) => reduceBuildEvent(previous, event));
         if (event.type === 'task.done' && event.ok) {
           // 预览与发布走同一条成功收尾；壳只在窗口不可见时发通知，失败不打扰。
           void window.psbDesktop?.notifyBuildDone().catch(() => undefined);
@@ -183,6 +191,10 @@ export function StudioApp(props: StudioAppProps): ReactElement {
           // 构建完成才探测：任务队列里 precheck/write 之间探测只会拿到旧的 missing。
           refreshPreview();
         }
+        if (!isEventForBuildTask(event, buildTaskId.current)) {
+          return;
+        }
+        setBuild((previous) => reduceBuildEvent(previous, event));
       }),
     [client, refreshPreview],
   );
@@ -507,6 +519,7 @@ function MainArea(props: {
           build={props.build}
           onBuild={props.onBuild}
           onRefresh={props.onRefresh}
+          siteName={data.project.site.name}
           client={props.client}
         />
       );

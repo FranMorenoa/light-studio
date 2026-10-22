@@ -1,47 +1,50 @@
 /**
- * 发布面板（Wave 5 S3）：挂在预览页底部，回答「现在能不能发、发了没有、上次发的
- * 是什么」三个问题。
+ * 发布面板（B1 S5）：自检 → 确认 → 进行中 → 成功 / 失败五段。
  *
  * 结构分两层（与 LibraryPage 同款）：
  * - `PublishPanel`（容器）：持有 client 副作用——挂载时拉发布级检查与发布记录、
- *   点发布时提交任务、订阅 SSE 按 taskId 认领进度。事件形状与 build 共用
- *   （studio-http.md §4），按 taskId 过滤的状态机在 `publish-state.ts`。
+ *   确认后提交任务、订阅 SSE 按 taskId 认领进度；复制路径 / 在文件夹中显示
+ *   只经浏览器与桌面桥，不新增服务端接口。
  * - `PublishPanelView`（纯展示）：全部状态走 props，单测用 renderToStaticMarkup
- *   直接驱动三态（成功 / 阻塞 / 清单不一致），不碰网络。
+ *   直接驱动五态，不碰网络。
  *
- * 阻塞项只列 `{ code, target }`（不拼句子）；诊断文案按 code 查表归右栏诊断面板，
- * 本面板不翻译诊断（红线 3）。
+ * 阻塞项给机器字段（code / target）与按 code 查表的可读句子；实体目标给
+ * 「去处理」，文件级目标给「复制路径」，有壳桥时才给「在文件夹中显示」。
  */
 import { useCallback, useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
-import { Toolbar } from '@psb/ui-kit';
+import { Badge, ConfirmDialog, InlineAlert, SurfaceCard } from '@psb/ui-kit';
 
 import { interpolate, messages } from '../../app/messages.js';
-import {
-  buttonStyle,
-  definitionListStyle,
-  headingStyle,
-  mutedStyle,
-  stackStyle,
-} from '../../app/styles.js';
 import type { StudioClient } from '../../data/client.js';
 import type { PublishRecordPayload } from '../../data/types.js';
 import {
-  canStartPublish,
+  canPublish,
   failureText,
+  filePathForTarget,
   initialPrecheck,
   initialPublishAction,
   initialRecord,
   precheckFromPayload,
   recordFromResult,
   reducePublishEvent,
+  targetHash,
 } from './publish-state.js';
-import type { PrecheckState, PublishActionState, RecordState } from './publish-state.js';
+import type {
+  BlockingItem,
+  PrecheckState,
+  PublishActionState,
+  RecordState,
+} from './publish-state.js';
 
 export interface PublishPanelProps {
   readonly client: StudioClient;
   /** 最近一次预览构建的 buildId（发布前状态；null = 还没构建过）。 */
   readonly buildId: string | null;
+  /** 确认框里的站点名（来自 project.json）。 */
+  readonly siteName: string;
+  /** 输出语言，拼正式目录 `dist/<locale>/`。 */
+  readonly locale: string;
 }
 
 export function PublishPanel(props: PublishPanelProps): ReactElement {
@@ -50,6 +53,10 @@ export function PublishPanel(props: PublishPanelProps): ReactElement {
   const [action, setAction] = useState<PublishActionState>(initialPublishAction);
   const [record, setRecord] = useState<RecordState>(initialRecord);
   const [taskId, setTaskId] = useState<string | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [copiedPath, setCopiedPath] = useState<string | null>(null);
+
+  const canReveal = typeof window !== 'undefined' && window.psbDesktop !== undefined;
 
   const refreshRecord = useCallback((): void => {
     void client.publishRecord().then((result) => {
@@ -96,10 +103,27 @@ export function PublishPanel(props: PublishPanelProps): ReactElement {
     refreshPrecheck();
   }, [action.status, refreshPrecheck, refreshRecord]);
 
-  const publish = useCallback((): void => {
-    if (!canStartPublish(action)) {
+  const recheck = useCallback((): void => {
+    if (precheck.status === 'loading' || action.status === 'running') {
       return;
     }
+    setPrecheck({ status: 'loading' });
+    setCopiedPath(null);
+    refreshPrecheck();
+  }, [action.status, precheck.status, refreshPrecheck]);
+
+  const openConfirm = useCallback((): void => {
+    if (!canPublish(precheck, action)) {
+      return;
+    }
+    setConfirmOpen(true);
+  }, [action, precheck]);
+
+  const publish = useCallback((): void => {
+    if (!canPublish(precheck, action)) {
+      return;
+    }
+    setConfirmOpen(false);
     void client.publish().then((result) => {
       if (!result.ok) {
         setAction({
@@ -112,7 +136,7 @@ export function PublishPanel(props: PublishPanelProps): ReactElement {
       setTaskId(result.value.taskId);
       setAction({ status: 'running', phase: 'queued', done: 0, total: 1 });
     });
-  }, [action, client]);
+  }, [action, client, precheck]);
 
   useEffect(
     () =>
@@ -129,147 +153,378 @@ export function PublishPanel(props: PublishPanelProps): ReactElement {
     [client, taskId],
   );
 
+  const openTarget = useCallback((kind: string, id: string): void => {
+    const hash = targetHash(kind, id);
+    if (hash !== null) {
+      window.location.hash = hash;
+    }
+  }, []);
+
+  const copyPath = useCallback((path: string): void => {
+    const clipboard = typeof navigator === 'undefined' ? undefined : navigator.clipboard;
+    if (clipboard === undefined) {
+      return;
+    }
+    void clipboard.writeText(path).then(
+      () => {
+        setCopiedPath(path);
+      },
+      () => undefined,
+    );
+  }, []);
+
+  const revealPath = useCallback((path: string): void => {
+    void window.psbDesktop?.revealInFolder(path).catch(() => undefined);
+  }, []);
+
   return (
     <PublishPanelView
       buildId={props.buildId}
+      siteName={props.siteName}
+      locale={props.locale}
       precheck={precheck}
       action={action}
       record={record}
-      onPublish={publish}
+      confirmOpen={confirmOpen}
+      canReveal={canReveal}
+      copiedPath={copiedPath}
+      onOpenConfirm={openConfirm}
+      onCancelConfirm={() => {
+        setConfirmOpen(false);
+      }}
+      onConfirmPublish={publish}
+      onRecheck={recheck}
+      onOpenTarget={openTarget}
+      onCopyPath={copyPath}
+      onRevealPath={revealPath}
     />
   );
 }
 
 export interface PublishPanelViewProps {
   readonly buildId: string | null;
+  readonly siteName: string;
+  readonly locale: string;
   readonly precheck: PrecheckState;
   readonly action: PublishActionState;
   readonly record: RecordState;
-  readonly onPublish: () => void;
+  readonly confirmOpen: boolean;
+  readonly canReveal: boolean;
+  readonly copiedPath: string | null;
+  readonly onOpenConfirm: () => void;
+  readonly onCancelConfirm: () => void;
+  readonly onConfirmPublish: () => void;
+  readonly onRecheck: () => void;
+  readonly onOpenTarget: (kind: string, id: string) => void;
+  readonly onCopyPath: (path: string) => void;
+  readonly onRevealPath: (path: string) => void;
 }
 
 export function PublishPanelView(props: PublishPanelViewProps): ReactElement {
   const text = messages.publish;
   const running = props.action.status === 'running';
+  const publishable = canPublish(props.precheck, props.action);
   return (
-    <section aria-label={text.heading} style={stackStyle}>
-      <h3 style={{ ...headingStyle, margin: 0 }}>{text.heading}</h3>
-      <p style={mutedStyle}>{text.intro}</p>
+    <>
+      <SurfaceCard title={text.heading} description={text.intro}>
+        <div className="psb-publish-panel" data-psb="publish-panel">
+          <div className="psb-publish-meta">
+            <span>
+              {text.latestBuild}：<code>{props.buildId ?? text.noBuild}</code>
+            </span>
+            {props.copiedPath === null ? null : (
+              <InlineAlert tone="success">
+                {interpolate(text.copiedPath, { path: props.copiedPath })}
+              </InlineAlert>
+            )}
+          </div>
 
-      <dl style={definitionListStyle}>
-        <dt>{text.latestBuild}</dt>
-        <dd>{props.buildId ?? text.noBuild}</dd>
-      </dl>
+          <PrecheckBlock state={props.precheck} />
 
-      <PrecheckBlock state={props.precheck} />
-      {props.precheck.status === 'ready' && props.precheck.blocking.length > 0 ? (
-        <div>
-          <p style={{ ...mutedStyle, marginBottom: 0 }}>
-            {interpolate(text.blockingHeading, { count: props.precheck.blocking.length })}
-          </p>
-          <ul data-testid="publish-blocking-list">
-            {props.precheck.blocking.map((item) => (
-              <li key={`${item.code}:${item.target}`}>
-                <code>{item.code}</code> {item.target}
-              </li>
-            ))}
-          </ul>
+          <div className="psb-publish-actions">
+            <button
+              className="psb-button psb-button--primary"
+              data-testid="publish-button"
+              disabled={!publishable}
+              onClick={props.onOpenConfirm}
+              type="button"
+            >
+              {running ? text.publishing : text.publish}
+            </button>
+            {running ? null : (
+              <button
+                className="psb-button"
+                data-testid="publish-recheck"
+                disabled={props.precheck.status === 'loading'}
+                onClick={props.onRecheck}
+                type="button"
+              >
+                {text.recheck}
+              </button>
+            )}
+          </div>
+
+          {running ? <PublishProgress action={props.action} /> : null}
+          {props.action.status === 'done' ? <SuccessCard {...props} /> : null}
+          {props.action.status === 'failed' ? (
+            <div data-testid="publish-failure">
+              <InlineAlert
+                tone="danger"
+                title={failureText(props.action.errorKind, props.action.reason)}
+              />
+            </div>
+          ) : null}
+
+          {props.precheck.status === 'ready' && props.precheck.blocking.length > 0 ? (
+            <BlockingList
+              items={props.precheck.blocking}
+              canReveal={props.canReveal}
+              onOpenTarget={props.onOpenTarget}
+              onCopyPath={props.onCopyPath}
+              onRevealPath={props.onRevealPath}
+            />
+          ) : null}
+
+          <RecordBlock state={props.record} hideFacts={props.action.status === 'done'} />
+
+          <section aria-label={text.nextHeading} className="psb-publish-next">
+            <h3>{text.nextHeading}</h3>
+            <ol>
+              {text.nextItems.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ol>
+          </section>
         </div>
-      ) : null}
+      </SurfaceCard>
 
-      <Toolbar>
-        <button
-          type="button"
-          style={buttonStyle}
-          disabled={running}
-          onClick={props.onPublish}
-          data-testid="publish-button"
-        >
-          {running ? text.publishing : text.publish}
-        </button>
-        <span role="status">{actionStatusText(props.action)}</span>
-      </Toolbar>
-
-      <RecordBlock state={props.record} />
-    </section>
+      <ConfirmDialog
+        open={props.confirmOpen}
+        title={text.confirmTitle}
+        message={text.confirmIntro}
+        confirmLabel={text.confirmPublish}
+        cancelLabel={text.confirmCancel}
+        confirmDisabled={!publishable}
+        onCancel={props.onCancelConfirm}
+        onConfirm={props.onConfirmPublish}
+      >
+        <PublishConfirmContent
+          siteName={props.siteName}
+          locale={props.locale}
+          record={props.record}
+        />
+      </ConfirmDialog>
+    </>
   );
 }
 
-function actionStatusText(action: PublishActionState): string {
-  const text = messages.publish;
-  switch (action.status) {
-    case 'idle':
-      return '';
-    case 'running':
-      return interpolate(text.publishing, {
-        phase: text.phaseLabels[action.phase],
-        done: action.done,
-        total: action.total,
-      });
-    case 'done':
-      return text.doneMessage;
-    case 'failed':
-      return failureText(action.errorKind, action.reason);
-  }
-}
-
-function PrecheckBlock(props: { state: PrecheckState }): ReactElement | null {
+function PrecheckBlock(props: { state: PrecheckState }): ReactElement {
   const text = messages.publish;
   switch (props.state.status) {
     case 'idle':
     case 'loading':
-      return <p style={mutedStyle}>{text.precheckRunning}</p>;
+      return <InlineAlert tone="info">{text.precheckRunning}</InlineAlert>;
     case 'failed':
       return (
-        <p role="alert" style={mutedStyle}>
+        <InlineAlert tone="danger">
           {interpolate(text.precheckFailed, { kind: props.state.errorKind })}
-        </p>
+        </InlineAlert>
       );
     case 'ready':
       return (
-        <p style={mutedStyle} data-testid="publish-precheck">
-          {props.state.blocking.length > 0
-            ? interpolate(text.precheckBlocked, {
-                errors: props.state.errors,
-                warnings: props.state.warnings,
-              })
-            : interpolate(text.precheckOk, { warnings: props.state.warnings })}
-        </p>
+        <div data-testid="publish-precheck">
+          <InlineAlert tone={props.state.blocking.length > 0 ? 'danger' : 'success'}>
+            {props.state.blocking.length > 0
+              ? interpolate(text.precheckBlocked, {
+                  errors: props.state.errors,
+                  warnings: props.state.warnings,
+                })
+              : interpolate(text.precheckOk, { warnings: props.state.warnings })}
+          </InlineAlert>
+        </div>
       );
   }
 }
 
-function RecordBlock(props: { state: RecordState }): ReactElement | null {
+function BlockingList(props: {
+  items: readonly BlockingItem[];
+  canReveal: boolean;
+  onOpenTarget: (kind: string, id: string) => void;
+  onCopyPath: (path: string) => void;
+  onRevealPath: (path: string) => void;
+}): ReactElement {
+  const text = messages.publish;
+  return (
+    <div className="psb-publish-blockers">
+      <p className="psb-publish-blockers-heading">
+        {interpolate(text.blockingHeading, { count: props.items.length })}
+      </p>
+      <ul data-testid="publish-blocking-list">
+        {props.items.map((item) => {
+          const hash = targetHash(item.targetKind, item.targetId);
+          const filePath = filePathForTarget(item.targetKind, item.targetId, item.evidencePath);
+          return (
+            <li className="psb-publish-blocker" key={`${item.code}:${item.target}`}>
+              <div className="psb-publish-blocker-main">
+                <code>{item.code}</code>
+                <span className="psb-publish-blocker-target">{item.target}</span>
+                <p>{item.message}</p>
+              </div>
+              <div className="psb-publish-blocker-actions">
+                {hash === null ? null : (
+                  <button
+                    className="psb-button"
+                    onClick={() => {
+                      props.onOpenTarget(item.targetKind, item.targetId);
+                    }}
+                    type="button"
+                  >
+                    {text.openTarget}
+                  </button>
+                )}
+                {filePath === null ? null : (
+                  <>
+                    <button
+                      className="psb-button"
+                      onClick={() => {
+                        props.onCopyPath(filePath);
+                      }}
+                      type="button"
+                    >
+                      {text.copyPath}
+                    </button>
+                    {props.canReveal ? (
+                      <button
+                        className="psb-button"
+                        onClick={() => {
+                          props.onRevealPath(filePath);
+                        }}
+                        type="button"
+                      >
+                        {text.revealPath}
+                      </button>
+                    ) : null}
+                  </>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+function PublishProgress(props: {
+  action: Readonly<{ status: 'running'; phase: string; done: number; total: number }>;
+}): ReactElement {
+  const text = messages.publish;
+  const { phase, done, total } = props.action;
+  const label = (text.phaseLabels as Readonly<Record<string, string>>)[phase] ?? phase;
+  return (
+    <div className="psb-publish-progress" data-testid="publish-progress">
+      <div className="psb-publish-progress-head">
+        <span>{interpolate(text.publishing, { phase: label, done, total })}</span>
+        <span>{total > 0 ? `${done}/${total}` : '—'}</span>
+      </div>
+      {total > 0 ? <progress max={total} value={done} /> : <progress />}
+      <p>{text.runningHint}</p>
+    </div>
+  );
+}
+
+function SuccessCard(props: PublishPanelViewProps): ReactElement {
+  const text = messages.publish;
+  const output = `dist/${props.locale}/`;
+  return (
+    <div className="psb-publish-success" data-testid="publish-success">
+      <div className="psb-publish-success-head">
+        <Badge tone="success">{text.successTitle}</Badge>
+        <p>{text.successHint}</p>
+      </div>
+      {props.record.status === 'ready' ? (
+        <dl className="psb-publish-facts">
+          <dt>{text.publishIdLabel}</dt>
+          <dd>
+            <code>{props.record.record.publishId}</code>
+          </dd>
+          <dt>{text.publishedAtLabel}</dt>
+          <dd>{props.record.record.publishedAt}</dd>
+          <dt>{text.previousLabel}</dt>
+          <dd>{props.record.record.previousPublishId ?? text.previousNone}</dd>
+          <dt>{text.confirmOutput}</dt>
+          <dd>
+            <code>{output}</code>
+          </dd>
+        </dl>
+      ) : (
+        <p>
+          {text.confirmOutput}：<code>{output}</code>
+        </p>
+      )}
+      {props.canReveal ? (
+        <button
+          className="psb-button"
+          onClick={() => {
+            props.onRevealPath(`dist/${props.locale}`);
+          }}
+          type="button"
+        >
+          {text.revealFolder}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+function RecordBlock(props: {
+  state: RecordState;
+  /** 成功卡已展示同一组事实；为真时记录块只留归档明细。 */
+  hideFacts: boolean;
+}): ReactElement | null {
   const text = messages.publish;
   switch (props.state.status) {
     case 'idle':
     case 'loading':
-      return <p style={mutedStyle}>{text.recordLoading}</p>;
+      return <p className="psb-publish-note">{text.recordLoading}</p>;
     case 'missing':
-      return <p style={mutedStyle}>{text.recordNone}</p>;
+      return <p className="psb-publish-note">{text.recordNone}</p>;
     case 'failed':
       return (
-        <p role="alert" style={mutedStyle}>
+        <p className="psb-publish-note" role="alert">
           {interpolate(text.recordFailed, { kind: props.state.errorKind })}
         </p>
       );
     case 'ready': {
       const record = props.state.record;
+      const hasArchive = record.excluded.length > 0 || record.blocking.length > 0;
+      if (props.hideFacts && !hasArchive) {
+        return null;
+      }
       return (
-        <div data-testid="publish-record">
-          <dl style={definitionListStyle}>
-            <dt>{text.publishIdLabel}</dt>
-            <dd>{record.publishId}</dd>
-            <dt>{text.buildIdLabel}</dt>
-            <dd>{record.buildId}</dd>
-            <dt>{text.previousLabel}</dt>
-            <dd>{record.previousPublishId ?? text.previousNone}</dd>
-            <dt>{text.publishedAtLabel}</dt>
-            <dd>{record.publishedAt}</dd>
-          </dl>
+        <div className="psb-publish-record" data-testid="publish-record">
+          {props.hideFacts ? null : (
+            <>
+              <h3>{text.recordHeading}</h3>
+              <dl className="psb-publish-facts">
+                <dt>{text.publishIdLabel}</dt>
+                <dd>
+                  <code>{record.publishId}</code>
+                </dd>
+                <dt>{text.buildIdLabel}</dt>
+                <dd>
+                  <code>{record.buildId}</code>
+                </dd>
+                <dt>{text.previousLabel}</dt>
+                <dd>{record.previousPublishId ?? text.previousNone}</dd>
+                <dt>{text.publishedAtLabel}</dt>
+                <dd>{record.publishedAt}</dd>
+              </dl>
+            </>
+          )}
           {record.excluded.length > 0 ? (
             <div>
-              <p style={{ ...mutedStyle, marginBottom: 0 }}>
+              <p className="psb-publish-note">
                 {interpolate(text.excludedHeading, { count: record.excluded.length })}
               </p>
               <ul data-testid="publish-excluded-list">
@@ -283,7 +538,7 @@ function RecordBlock(props: { state: RecordState }): ReactElement | null {
           ) : null}
           {record.blocking.length > 0 ? (
             <div>
-              <p style={{ ...mutedStyle, marginBottom: 0 }}>
+              <p className="psb-publish-note">
                 {interpolate(text.blockingArchiveHeading, { count: record.blocking.length })}
               </p>
               <ul data-testid="publish-blocking-archive">
@@ -302,6 +557,39 @@ function RecordBlock(props: { state: RecordState }): ReactElement | null {
       );
     }
   }
+}
+
+export interface PublishConfirmContentProps {
+  readonly siteName: string;
+  readonly locale: string;
+  readonly record: RecordState;
+}
+
+/** 确认框正文：站点 / 输出目录 / 覆盖哪次发布 / 不可撤回（Portal 内容不进 SSR，单测直调）。 */
+export function PublishConfirmContent(props: PublishConfirmContentProps): ReactElement {
+  const text = messages.publish;
+  const site = props.siteName.trim() === '' ? text.siteFallback : props.siteName;
+  const previous =
+    props.record.status === 'ready'
+      ? `${props.record.record.publishId} · ${props.record.record.publishedAt}`
+      : props.record.status === 'missing'
+        ? text.confirmFirst
+        : text.confirmUnknown;
+  return (
+    <div className="psb-publish-confirm">
+      <dl className="psb-publish-facts">
+        <dt>{text.confirmSite}</dt>
+        <dd>{site}</dd>
+        <dt>{text.confirmOutput}</dt>
+        <dd>
+          <code>{`dist/${props.locale}/`}</code>
+        </dd>
+        <dt>{text.confirmOverwrite}</dt>
+        <dd>{previous}</dd>
+      </dl>
+      <InlineAlert tone="warning">{text.irreversible}</InlineAlert>
+    </div>
+  );
 }
 
 /** 供容器与测试复用的载荷形状（服务端 §10 投影的字段原样）。 */

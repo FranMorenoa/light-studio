@@ -171,25 +171,85 @@ test('素材库：勾选两张 → 灯箱 ←/→/Esc 计数与焦点归还（B1
   await expect(page.getByRole('button', { name: '建组照', exact: true })).toBeDisabled();
 });
 
-test('发布：预览页点发布 → 面板出现 publishId（Wave 5 S6-3）', async ({ page }) => {
-  await page.addInitScript((token: string) => {
-    window.sessionStorage.setItem('psb.studio.token', token);
-  }, readToken());
+test('发布：阻断 → 去处理 → 修复 → 重检 → 确认 → 成功；失败保留上次记录（B1 S5）', async ({
+  page,
+}) => {
+  const workFile = join(PROJECT_DIR, 'content', 'works', '01JD8Q2W3X4Y5Z6A7B8C9DW002.md');
+  const original = readFileSync(workFile, 'utf8');
+  const blockedTitle = '这是一个明显超过二十个字符上限的作品标题用于发布阻断验证';
+  writeFileSync(workFile, original.replace('title: 旷野独帧', `title: ${blockedTitle}`), 'utf8');
+  try {
+    await page.addInitScript((token: string) => {
+      window.sessionStorage.setItem('psb.studio.token', token);
+    }, readToken());
 
-  await page.goto('/');
-  const nav = page.getByRole('list', { name: '工作台导航' });
-  await nav.getByRole('link', { name: '预览', exact: true }).click();
+    await page.goto('/');
+    const nav = page.getByRole('list', { name: '工作台导航' });
+    await nav.getByRole('link', { name: '预览', exact: true }).click();
+    await expect(page.getByRole('heading', { name: '站点预览', exact: true })).toBeVisible();
 
-  // 发布面板随预览页挂载：先显示「还没有发布过」，发布完成后记录自动刷新。
-  await expect(page.getByTestId('publish-button')).toBeVisible();
-  await page.getByTestId('publish-button').click();
+    // 发布级检查发现超长标题：按钮禁用，阻塞项可直达编辑器。
+    const blockers = page.getByTestId('publish-blocking-list');
+    await expect(blockers).toBeVisible({ timeout: 120_000 });
+    await expect(blockers).toContainText('work.title_too_long');
+    await expect(blockers).toContainText(blockedTitle.length.toString());
+    await expect(page.getByTestId('publish-button')).toBeDisabled();
+    await blockers.getByRole('button', { name: '去处理' }).first().click();
 
-  const record = page.getByTestId('publish-record');
-  await expect(record).toBeVisible({ timeout: 120_000 });
-  // 记录的关键字段：publishId / buildId / 上一次发布（首次为「（首次发布）」）。
-  await expect(record).toContainText('publishId');
-  await expect(record).toContainText('buildId');
-  await expect(record).toContainText('首次发布');
+    // 改回合法标题并保存；保存成功后回预览，自检应放行。
+    await expect(page.getByRole('heading', { name: '编辑作品' })).toBeVisible();
+    await expect(page.locator('#work-editor-title')).toHaveValue(blockedTitle);
+    await page.locator('#work-editor-title').fill('旷野独帧');
+    await page.locator('[data-psb="save-dock-save"]').click();
+    await expect(page.locator('[data-psb="save-dock"]')).toHaveAttribute('data-state', 'saved', {
+      timeout: 30_000,
+    });
+
+    await nav.getByRole('link', { name: '预览', exact: true }).click();
+    await expect(page.getByTestId('publish-precheck')).toContainText('无阻塞结论', {
+      timeout: 120_000,
+    });
+    await expect(page.getByTestId('publish-button')).toBeEnabled();
+    await page.getByTestId('publish-recheck').click();
+    await expect(page.getByTestId('publish-precheck')).toContainText('无阻塞结论');
+
+    // 发布前确认：站点名 / 输出目录 / 覆盖哪次发布 / 不可撤回。
+    await page.getByTestId('publish-button').click();
+    const dialog = page.locator('[data-psb="confirm-dialog"]');
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText('典型样本');
+    await expect(dialog).toContainText('dist/zh-CN/');
+    await expect(dialog).toContainText('首次发布');
+    await expect(dialog).toContainText('不能从界面撤回');
+    await dialog.locator('[data-psb="confirm-dialog-confirm"]').click();
+
+    // 成功卡就地显示；记录刷新后卡里补出 publishId（成功态不重复记录块）。
+    const success = page.getByTestId('publish-success');
+    await expect(success).toBeVisible({ timeout: 120_000 });
+    const publishIdCell = success.locator('dd code').first();
+    await expect(publishIdCell).toBeVisible({ timeout: 30_000 });
+    const publishId = (await publishIdCell.textContent()) ?? '';
+    expect(publishId.length).toBeGreaterThan(0);
+
+    // 失败分支：POST 失败不抹掉上一次成功记录。
+    await page.route('**/api/publish', (route) =>
+      route.fulfill({
+        status: 500,
+        contentType: 'application/json',
+        body: JSON.stringify({ ok: false, errorKind: 'internal' }),
+      }),
+    );
+    await page.getByTestId('publish-button').click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText('覆盖的发布');
+    await dialog.locator('[data-psb="confirm-dialog-confirm"]').click();
+    const failure = page.getByTestId('publish-failure');
+    await expect(failure).toBeVisible({ timeout: 30_000 });
+    await expect(failure).toContainText('程序内部错误');
+    await expect(page.getByTestId('publish-record')).toContainText(publishId);
+  } finally {
+    writeFileSync(workFile, original, 'utf8');
+  }
 });
 
 test('发布后 dist/<locale>/publish-record.json 存在且字段齐全（Wave 5 S6-4）', () => {
