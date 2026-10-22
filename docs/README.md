@@ -151,4 +151,5 @@ status: living
 - [竞品调研：在线建站与发布（2026-10-21）](records/2026-10-21-竞品调研-在线建站与发布.md) —— 十款在线/本地建站产品与六组开源项目的实测、官网与帮助中心核对；含国内可达性实测、来源清单与 B1 取舍依据
 - [B1 报告：Studio 视觉还原（工作树交付）](records/2026-10-22-b1-report.md)
 - [B1 工作树手记：Studio 视觉还原（feat/b1-visual）](records/2026-10-22-b1-工作树手记.md)
+- [B1 汇流记录：Studio 视觉还原（feat/b1-visual → main）](records/2026-10-22-b1-汇流.md)
 - [记录层约定](records/README.md) —— docs/records/ 放什么、怎么命名、为什么只增不改；发布与治理变更记录的固定四项

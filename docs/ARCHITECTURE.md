@@ -1,6 +1,6 @@
 # 摄影建站工具 · 项目架构设计（Living Doc）
 
-> 状态：准备中（未建仓）｜ 最后更新：2026-10-21 ｜ 已记录轮次：Round 0–45 ｜ 下一步见 [`docs/ROADMAP.md`](ROADMAP.md)（进度权威）
+> 状态：准备中（未建仓）｜ 最后更新：2026-10-22 ｜ 已记录轮次：Round 0–47 ｜ 下一步见 [`docs/ROADMAP.md`](ROADMAP.md)（进度权威）
 >
 > **维护规则**：本文件记设计与决策，**不记进度**（进度在 `docs/ROADMAP.md`）。每轮讨论在第 13 节追加一节记录；已拍板决策只可新增，或新增一行标注「取代 D-0xx」，**不改写历史行**。
 >每轮讨论在第 13 节追加一节记录；已拍板决策只可新增，或新增一行标注「取代 D-0xx」，**不改写历史行**。
@@ -1321,6 +1321,13 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **门禁**：本树实跑 `pnpm check` 131 文件 1483 通过 + 1 跳过、`pnpm fixtures:verify` 8 通过 + 1 跳过、`pnpm test:e2e` 17 passed（15.7s）、`pnpm test:visual` 35 passed（39.6s）；e2e 端口 4319 / 4320、视觉端口 4321 / 4322，开发端口 4317 未触碰，视觉配置 `reuseExistingServer: false`。
 - **偏差 / 未验证**：33 张基线只经执行者目检，站长 / 设计评审未开始，B1 视觉验收不算完成；Windows 视觉 CI job 从未在真实 runner 执行（无远端、未 push）；Electron 壳内界面与跨浏览器未验证；四项契约缺口按「不夹带」留档——页面创建无接口（`PagesPage.tsx:20`）、换版 `layouts` 无法预检（`template-swap-model.ts:5`）、作品投影无 `updatedAt`（`types.ts:120`）、素材删除入口缺失（`visual-wave1-brief.md:117` 的要求只有只读半边）。不新增 D 编号、不改冻结契约、不新增诊断 code、不改发布 / 检查 / 构建内核语义。
 - **交付**：`docs/records/2026-10-22-b1-report.md`、`docs/records/2026-10-22-b1-工作树手记.md`（新增）；`docs/dev/visual-restoration-plan.md` §9；本小节；`docs/ROADMAP.md` §2 / §4.4；`docs/README.md` 索引。汇流由主会话按 `docs/dev/parallel-worktrees.md` §5 复跑门禁并组织基线评审后决定。
+
+### Round 47（2026-10-22，B1 汇流验收）
+
+- **任务**：主会话验收 `feat/b1-visual`（工作树 `studio-visual-A`，基线 `main@0d38272`，分支 HEAD `be7621d`）并本地汇流：预检、越界审计、工作树与合并后各复跑五条门禁、基线抽查、收尾文档；不 push、不改冻结契约、不新增 D 编号。
+- **结果**：`git merge --no-ff feat/b1-visual` 零冲突，合并提交 `d540f3d`；8 笔提交、136 文件 +15,228/−3,050。越界审计：冻结契约零改动；`package.json` 仅新增 `test:visual`，锁文件未变；内联 `style={{` 仅 1 个运行时对象；`styles.ts` 已删；33 张基线。工作树终态与合并后主仓均全绿：`pnpm check` 131 文件 1483 通过 + 1 跳过、`fixtures:verify` 8 通过 + 1 跳过、`test:e2e` 17 passed（16.8s / 15.3s）、`test:visual` 35 passed（35.4s / 36.0s）、`docs:check` 9 条。
+- **偏差 / 未验证**：33 张基线仍待站长 / 设计评审，B1 视觉验收按产品口径未完成；Windows 视觉 CI job 未在真实 runner 执行；Electron 壳内与跨浏览器未验证；四项契约缺口（页面创建、换版 `layouts` 预检、作品 `updatedAt`、素材删除）保持原状。首轮并行门禁出现 5s 超时，经主仓同批失败、单文件通过、默认并发复跑全绿，判定为机器负载抖动，非代码回归。
+- **交付**：`docs/records/2026-10-22-b1-汇流.md`（新增）；`docs/ROADMAP.md` §2 / §4.4；本小节；`docs/README.md` 索引。工作树暂保留，待站长确认可清理后再移除。
 
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。
