@@ -1314,6 +1314,14 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **交付**：`docs/adr/0047-studio-visual-regression-layer.md`（新增）；`docs/dev/testing.md`（§2 / §4.7 / §13 / frontmatter）；`docs/dev/visual-restoration-plan.md` §7.0 P1 状态；`docs/dev/visual-wave1-brief.md`（新增）；`docs/architecture/studio-http.md` §3；`apps/studio/src/server/media.ts` 与路由/装配；`apps/studio/src/ui/data/client.ts` / `mock.ts` / 新增 `images.ts`；`tests/unit/studio/server/media.test.ts`、`tests/unit/studio/ui/images.test.ts`；`docs/ROADMAP.md` §2 / §4 与本小节；`docs/README.md` 索引。
 - **偏差 / 未验证**：视觉回归的实际截图能力、`playwright.visual.config.ts`、S0 的 4 张壳层基线与 CI `visual` job 归 B1 S0——本批只落规则与前置代码，不声称「视觉回归已验收」；`pnpm test:visual` 在 S0 之前不存在。
 
+### Round 46（2026-10-22，B1 Studio 视觉还原：工作树交付，待汇流）
+
+- **任务**：按 `docs/dev/visual-wave1-brief.md` 在单工作树 `E:\project\code\Photography\studio-visual-A`（分支 `feat/b1-visual`，基线 `main@0d38272`）执行 B1 S0～S6：对照原型 v06 黑金方向还原 8 条路由，建立视觉回归层，收口内联样式；不 push、不 merge、不动 `main`。
+- **结果**：八笔提交——S0 `74f62b3`（主题层 / 壳层 / 诊断抽屉 / 视觉配置与 4 张基线 / Windows 非阻塞 CI job）、S1 `5031081`（P0 组件与既有组件改造）、S2 `1577d1d`（图片消费与总览 / 导入 / 素材库）、S3 `4021724`（作品 / 组照 / 合集编辑器）、S4 `c190e7b` + S4-D `fc05f12`（页面列表 / 三栏搭建器 / 设置换版与基线）、S5 `7bc0fe4`（预览与发布五态）、S6（`Toast` / 跳到主内容 / 错误与保存中基线 / 样式收尾 / 文档）。`@psb/ui-kit` 扩到 29 个组件（另导出 2 个辅助函数）；视觉基线 33 张，覆盖 8 路由 × 1366×900、1600 / 1120 / 900×600 与空 / 错误 / 保存中 / 发布阻断 / 发布成功；独立 `pnpm test:visual` 不进 `pnpm check`（ADR-0047）；内联 `style={{` 从 81 个对象降到 1 个运行时对象（`packages/ui-kit/src/components/split-pane.tsx:21`），`apps/studio/src/ui/app/styles.ts` 删除。
+- **门禁**：本树实跑 `pnpm check` 131 文件 1483 通过 + 1 跳过、`pnpm fixtures:verify` 8 通过 + 1 跳过、`pnpm test:e2e` 17 passed（15.7s）、`pnpm test:visual` 35 passed（39.6s）；e2e 端口 4319 / 4320、视觉端口 4321 / 4322，开发端口 4317 未触碰，视觉配置 `reuseExistingServer: false`。
+- **偏差 / 未验证**：33 张基线只经执行者目检，站长 / 设计评审未开始，B1 视觉验收不算完成；Windows 视觉 CI job 从未在真实 runner 执行（无远端、未 push）；Electron 壳内界面与跨浏览器未验证；四项契约缺口按「不夹带」留档——页面创建无接口（`PagesPage.tsx:20`）、换版 `layouts` 无法预检（`template-swap-model.ts:5`）、作品投影无 `updatedAt`（`types.ts:120`）、素材删除入口缺失（`visual-wave1-brief.md:117` 的要求只有只读半边）。不新增 D 编号、不改冻结契约、不新增诊断 code、不改发布 / 检查 / 构建内核语义。
+- **交付**：`docs/records/2026-10-22-b1-report.md`、`docs/records/2026-10-22-b1-工作树手记.md`（新增）；`docs/dev/visual-restoration-plan.md` §9；本小节；`docs/ROADMAP.md` §2 / §4.4；`docs/README.md` 索引。汇流由主会话按 `docs/dev/parallel-worktrees.md` §5 复跑门禁并组织基线评审后决定。
+
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。
 

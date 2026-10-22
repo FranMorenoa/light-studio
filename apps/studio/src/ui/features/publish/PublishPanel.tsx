@@ -13,7 +13,7 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
-import { Badge, ConfirmDialog, InlineAlert, SurfaceCard } from '@psb/ui-kit';
+import { Badge, ConfirmDialog, InlineAlert, SurfaceCard, Toast } from '@psb/ui-kit';
 
 import { interpolate, messages } from '../../app/messages.js';
 import type { StudioClient } from '../../data/client.js';
@@ -173,6 +173,19 @@ export function PublishPanel(props: PublishPanelProps): ReactElement {
     );
   }, []);
 
+  useEffect(() => {
+    if (copiedPath === null) {
+      return;
+    }
+    // 规划 §5.7：复制反馈 3 秒自动消失；重复复制会重置计时（依赖变化先清旧定时器）。
+    const timer = window.setTimeout(() => {
+      setCopiedPath(null);
+    }, 3000);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [copiedPath]);
+
   const revealPath = useCallback((path: string): void => {
     void window.psbDesktop?.revealInFolder(path).catch(() => undefined);
   }, []);
@@ -232,11 +245,6 @@ export function PublishPanelView(props: PublishPanelViewProps): ReactElement {
             <span>
               {text.latestBuild}：<code>{props.buildId ?? text.noBuild}</code>
             </span>
-            {props.copiedPath === null ? null : (
-              <InlineAlert tone="success">
-                {interpolate(text.copiedPath, { path: props.copiedPath })}
-              </InlineAlert>
-            )}
           </div>
 
           <PrecheckBlock state={props.precheck} />
@@ -297,6 +305,14 @@ export function PublishPanelView(props: PublishPanelViewProps): ReactElement {
           </section>
         </div>
       </SurfaceCard>
+
+      <Toast
+        message={
+          props.copiedPath === null
+            ? null
+            : interpolate(text.copiedPath, { path: props.copiedPath })
+        }
+      />
 
       <ConfirmDialog
         open={props.confirmOpen}

@@ -159,9 +159,12 @@ describe('S5 文件级阻断项', () => {
     expect(withBridge).toContain(TEXT.revealPath);
   });
 
-  it('复制成功后回显路径', () => {
+  it('复制成功后用 Toast 回显路径（polite，不抢焦点）', () => {
     const out = html(viewProps({ copiedPath: 'templates/user-xx/template.json' }));
     expect(out).toContain(TEXT.copiedPath.replace('{path}', 'templates/user-xx/template.json'));
+    expect(out).toContain('data-psb="toast"');
+    expect(out).toContain('aria-live="polite"');
+    expect(out).not.toContain('data-psb="toast" tabindex');
   });
 });
 

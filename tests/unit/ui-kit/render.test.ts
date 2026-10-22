@@ -18,6 +18,7 @@ import {
   SplitPane,
   StatusBadge,
   ThemeProvider,
+  Toast,
   Toolbar,
   WorkbenchTable,
   type StatusState,
@@ -47,6 +48,33 @@ describe('AppShell', () => {
     const html = renderToStaticMarkup(AppShell({ nav: '导航', main: '主区', aside: '右栏' }));
     expect(html).toContain('data-psb="drawer"');
     expect(html).toContain('右栏');
+  });
+
+  it('首个停靠点是「跳到主内容」，主区可编程聚焦', () => {
+    const html = renderToStaticMarkup(AppShell({ nav: '导航', main: '主区' }));
+    expect(html).toContain('跳到主内容');
+    expect(html).toContain('href="#psb-main-content"');
+    expect(html.indexOf('psb-skip-link')).toBeLessThan(html.indexOf('data-psb="sidebar"'));
+    expect(html).toContain('id="psb-main-content"');
+    expect(html).toContain('tabindex="-1"');
+  });
+});
+
+describe('Toast', () => {
+  it('是 polite 状态区，不进入 Tab 顺序', () => {
+    const html = renderToStaticMarkup(
+      Toast({ message: '已复制：templates/user-xx/template.json' }),
+    );
+    expect(html).toContain('data-psb="toast"');
+    expect(html).toContain('role="status"');
+    expect(html).toContain('aria-live="polite"');
+    expect(html).toContain('已复制：templates/user-xx/template.json');
+    expect(html).not.toContain('tabindex');
+    expect(html).not.toContain('<button');
+  });
+
+  it('没有消息时不渲染', () => {
+    expect(renderToStaticMarkup(Toast({ message: null }))).toBe('');
   });
 });
 

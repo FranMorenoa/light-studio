@@ -100,6 +100,16 @@ test('预览基线：1366×900 发布阻断（抽屉开）', async ({ page }) =>
   await expect(page.getByTestId('publish-button')).toBeDisabled();
   await expect(page.locator('[data-psb="drawer"]')).toHaveAttribute('data-open', 'true');
   await expectScreenshot(page, 'preview-1366x900-blocked.png');
+
+  // 复制路径：Toast 走 polite 状态区回显，不抢按钮焦点，3 秒后自动消失。
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  const copyPath = page.getByRole('button', { name: '复制路径', exact: true }).first();
+  await copyPath.click();
+  const toast = page.locator('[data-psb="toast"]');
+  await expect(toast).toContainText('已复制');
+  await expect(toast).toHaveAttribute('aria-live', 'polite');
+  await expect(copyPath).toBeFocused();
+  await expect(toast).toBeHidden({ timeout: 6_000 });
 });
 
 test('预览基线：1366×900 发布成功', async ({ page }) => {

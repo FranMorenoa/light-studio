@@ -32,6 +32,7 @@ export const zhCNMessages = {
     loadFailed: '读取项目失败',
     readonly: '项目正被另一个进程占用，界面切到只读。',
     navLabel: '工作台导航',
+    skipToMain: '跳到主内容',
   },
   nav: {
     project: '项目',
@@ -710,6 +711,7 @@ export const enMessages = {
     loadFailed: 'Failed to load the project',
     readonly: 'Another process holds the project; the workbench is read-only.',
     navLabel: 'Workbench navigation',
+    skipToMain: 'Skip to main content',
   },
   nav: {
     project: 'Project',

@@ -256,6 +256,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
       <StudioClientContext.Provider value={client}>
         <ThemeProvider>
           <AppShell
+            skipLabel={messages.app.skipToMain}
             brand={
               <div className="psb-brand-block">
                 <span aria-hidden="true" className="psb-brand-mark">
@@ -382,7 +383,7 @@ function MainArea(props: {
   // 坏文件不让整页失败：列表照常渲染，顶部提示一句、明细在右栏（S3）。
   const problemsBanner =
     problems.length === 0 ? null : (
-      <p role="alert" style={{ color: 'var(--danger, #b42318)' }}>
+      <p className="psb-problems-banner" role="alert">
         {interpolate(messages.app.problemsBanner, { count: problems.length })}
       </p>
     );

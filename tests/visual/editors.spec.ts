@@ -95,6 +95,40 @@ test('单图编辑器基线：900×600（保存条仍可见）', async ({ page }
   await expectScreenshot(page, 'work-editor-900x600.png');
 });
 
+test('单图编辑器基线：1366×900 读取失败', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.route('**/api/content/work/*', (route) =>
+    route.fulfill({ status: 500, contentType: 'application/json', body: '{"ok":false}' }),
+  );
+  await openStudioRoute(page, `works/${WORK_SINGLE}`);
+  await expect(page.locator('[data-psb="work-editor"]')).toBeVisible();
+  await expect(page.getByRole('alert')).toContainText('失败');
+  await expectScreenshot(page, 'work-editor-1366x900-error.png');
+});
+
+test('单图编辑器基线：1366×900 保存中', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  let releaseSave = (): void => undefined;
+  const saveGate = new Promise<void>((resolve) => {
+    releaseSave = resolve;
+  });
+  await page.route('**/api/save', async (route) => {
+    await saveGate;
+    await route.abort();
+  });
+  await openWorkEditor(page, WORK_SINGLE);
+
+  await page.locator('#work-editor-title').fill('保存中样本');
+  const dock = page.locator('[data-psb="save-dock"]');
+  await expect(dock).toHaveAttribute('data-state', 'dirty');
+  await page.locator('[data-psb="save-dock-save"]').click();
+  await expect(dock).toHaveAttribute('data-state', 'saving');
+  await expect(page.locator('[data-psb="save-dock-save"]')).toBeDisabled();
+  await expect(page.locator('[data-psb="save-dock-status"]')).toHaveAttribute('aria-busy', 'true');
+  await expectScreenshot(page, 'work-editor-1366x900-saving.png');
+  releaseSave();
+});
+
 test('组照编辑器基线：1366×900', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 900 });
   await openStudioRoute(page, `works/${WORK_SERIES}`);

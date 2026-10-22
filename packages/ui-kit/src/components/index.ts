@@ -49,6 +49,8 @@ export type { ReadOnlyBannerProps } from './read-only-banner.js';
 export { ReadOnlyBanner } from './read-only-banner.js';
 export type { EmptyStateProps } from './empty-state.js';
 export { EmptyState } from './empty-state.js';
+export type { ToastProps, ToastTone } from './toast.js';
+export { Toast } from './toast.js';
 
 // 诊断与检查
 export type { DiagnosisListProps } from './diagnosis-list.js';

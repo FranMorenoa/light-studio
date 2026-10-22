@@ -301,6 +301,12 @@ body:has(.psb-theme) {
   container-type: inline-size;
 }
 
+/* 坏文件提示：列表照常渲染，只在页顶留一行错误色说明。 */
+.psb-problems-banner {
+  margin: 0 0 var(--space-3);
+  color: var(--psb-danger);
+}
+
 /* -------------------------------------------------------------- 页面件 */
 
 .psb-page-header {
@@ -1867,6 +1873,26 @@ body:has(.psb-theme) {
 }
 
 /* -------------------------------------------------------------- 导入页 */
+
+.psb-dropzone {
+  margin-bottom: var(--space-3);
+  padding: var(--space-3);
+  border: 2px dashed var(--psb-line);
+  color: var(--psb-text);
+  text-align: center;
+}
+
+.psb-dropzone[data-phase='hover'] {
+  border-color: var(--psb-accent);
+}
+
+.psb-dropzone p {
+  margin: 0;
+}
+
+.psb-dropzone-error {
+  color: var(--psb-danger);
+}
 
 .psb-import-steps {
   margin-bottom: 16px;
@@ -4094,5 +4120,70 @@ body:has(.psb-theme) {
 
   .psb-preview-viewport {
     min-height: 360px;
+  }
+}
+
+/* ------------------------------------------------- 瞬时反馈与跳过导航（S6） */
+
+/* 默认移出视口，键盘聚焦时落回左上角；不参与视觉布局。 */
+.psb-skip-link {
+  position: absolute;
+  top: -48px;
+  left: 8px;
+  z-index: var(--psb-z-toast);
+  padding: 8px 14px;
+  color: var(--psb-accent);
+  background-color: var(--psb-surface);
+  border: 1px solid var(--psb-accent);
+  font-size: var(--psb-text-note);
+  text-decoration: none;
+}
+
+.psb-skip-link:focus-visible {
+  top: 8px;
+}
+
+/* 主区由跳过链接程序化聚焦；整块区域不需要焦点环。 */
+.psb-main:focus {
+  outline: none;
+}
+
+/* Toast 固定底部居中，3 秒消失由调用方定时器控制；不响应指针、不抢焦点。 */
+.psb-toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  z-index: var(--psb-z-toast);
+  width: max-content;
+  max-width: calc(100vw - 40px);
+  padding: 12px 18px;
+  color: var(--psb-text);
+  background-color: var(--psb-surface-raised);
+  border: 1px solid var(--psb-line);
+  box-shadow: var(--psb-shadow-overlay);
+  font-size: var(--psb-text-compact);
+  line-height: var(--psb-leading-tight);
+  transform: translateX(-50%);
+  animation: psb-toast-in var(--psb-motion-slow) var(--psb-ease);
+  pointer-events: none;
+}
+
+.psb-toast[data-tone='success'] {
+  border-color: var(--psb-success);
+}
+
+.psb-toast[data-tone='danger'] {
+  border-color: var(--psb-danger);
+}
+
+@keyframes psb-toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
   }
 }

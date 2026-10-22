@@ -13,6 +13,7 @@ import {
   expectScreenshot,
   openDrawerWithTrigger,
   openStudio,
+  openStudioRoute,
   readShellMetrics,
   resetVisualProject,
 } from './helpers.js';
@@ -108,6 +109,24 @@ test('壳层基线：900×600 抽屉收起（最小视口）', async ({ page }) 
   expect(metrics.drawerOverflow).toBe('auto');
 
   await expectScreenshot(page, 'shell-900x600-drawer-closed.png');
+});
+
+test('键盘：第一个停靠点是「跳到主内容」，回车聚焦主区且不改路由', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  // 从作品页进入：若跳过链接按原生 hash 跳转，路由会被打回项目总览。
+  await openStudioRoute(page, 'works');
+  await expect(page.getByRole('heading', { name: '作品' })).toBeVisible();
+
+  await page.keyboard.press('Tab');
+  const skip = page.locator('.psb-skip-link');
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeVisible();
+  await expect(skip).toContainText('跳到主内容');
+
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#psb-main-content')).toBeFocused();
+  await expect(page).toHaveURL(/#\/works$/);
+  await expect(page.getByRole('heading', { name: '作品' })).toBeVisible();
 });
 
 test('键盘开合抽屉，Esc 后焦点回状态条', async ({ page }) => {
