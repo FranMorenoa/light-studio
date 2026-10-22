@@ -78,20 +78,15 @@ export function DropZone(props: DropZoneProps): ReactElement | null {
         : messages.import.drop.hint;
   return (
     <div
+      className="psb-dropzone"
+      data-phase={state.phase}
       onDragOver={handleOver}
       onDragLeave={handleLeave}
       onDrop={handleDrop}
-      style={{
-        border: state.phase === 'hover' ? '2px dashed var(--ink)' : '2px dashed var(--line)',
-        padding: 'var(--space-3)',
-        marginBottom: 'var(--space-3)',
-        textAlign: 'center',
-        color: 'var(--ink)',
-      }}
     >
-      <p style={{ margin: 0 }}>{hint}</p>
+      <p>{hint}</p>
       {state.phase === 'failed' ? (
-        <p role="alert" style={{ margin: 0 }}>
+        <p className="psb-dropzone-error" role="alert">
           {failureText(state.reason)}
         </p>
       ) : null}

@@ -19,6 +19,7 @@ import type {
   ImportApplyPayload,
   ImportScanPayload,
   LibraryPayload,
+  PreviewBuildView,
   ProjectView,
   SiteView,
   StatePayload,
@@ -810,6 +811,16 @@ export function createMockClient(): StudioClient {
             },
       ),
     probePreview: () => Promise.resolve(previewBuilt ? { state: 'ready' } : { state: 'missing' }),
+    // 与 buildPreview 的任务 id 同一份假版本号；时间是固定值，测试不做时区断言。
+    previewBuild: (): Promise<PreviewBuildView | null> =>
+      Promise.resolve(
+        previewBuilt
+          ? {
+              buildId: '01JCQK5M7N9P2R4T6V8W0X2Z4F',
+              builtAt: '2026-10-18T00:00:00.000Z',
+            }
+          : null,
+      ),
     // mock 没有事件流：构建状态靠 buildPreview 的返回值自己推进（见 StudioApp）。
     subscribe: () => () => undefined,
     importScan: (input) =>

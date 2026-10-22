@@ -17,11 +17,11 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
-import { EmptyState } from '@psb/ui-kit';
+import { AssetCard, EmptyState, Lightbox, PageHeader } from '@psb/ui-kit';
 
 import { errorKindLabels, interpolate, messages } from '../../app/messages.js';
-import { buttonStyle, headingStyle, inputStyle, mutedStyle, pageStyle } from '../../app/styles.js';
 import type { StudioClient } from '../../data/client.js';
+import { useAssetImageUrl } from '../../data/image-context.js';
 import type {
   AssetDetailPayload,
   AssetSummaryView,
@@ -65,6 +65,8 @@ export function LibraryPage(props: LibraryPageProps): ReactElement {
   const [coverAssetId, setCoverAssetId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<ErrorKind | null>(null);
+
+  const filtered = filterAssets(props.assets, query, kind);
 
   // 网格「被引用」标记：`GET /api/library` 一次拿全量 usage（ADR-0026 §3-5
   // 拍板，替代逐素材 N 次 asset/:id）；失败的素材只是不亮标记，不挡整页。
@@ -114,6 +116,19 @@ export function LibraryPage(props: LibraryPageProps): ReactElement {
     );
   }, []);
 
+  // 全选当前筛选：与已有勾选取并集（先选顺序不变，新勾的按网格顺序追加）。
+  const selectAllFiltered = useCallback((): void => {
+    setSelectedIds((current) => {
+      const next = [...current];
+      filtered.forEach((asset) => {
+        if (!next.includes(asset.id)) {
+          next.push(asset.id);
+        }
+      });
+      return next;
+    });
+  }, [filtered]);
+
   const clearSelection = useCallback((): void => {
     setSelectedIds([]);
     setCoverAssetId(null);
@@ -156,7 +171,7 @@ export function LibraryPage(props: LibraryPageProps): ReactElement {
       kind={kind}
       onKindChange={setKind}
       assets={props.assets}
-      filtered={filterAssets(props.assets, query, kind)}
+      filtered={filtered}
       usageById={usageById}
       onOpen={openDetail}
       detail={detail}
@@ -164,6 +179,7 @@ export function LibraryPage(props: LibraryPageProps): ReactElement {
       works={props.works}
       selectedIds={selectedIds}
       onToggleSelect={toggleSelect}
+      onSelectAllFiltered={selectAllFiltered}
       coverAssetId={coverAssetId}
       onCoverChange={setCoverAssetId}
       onCreateSeries={createSeries}
@@ -192,6 +208,8 @@ export interface LibraryViewProps {
   /** 多选建组照：勾选顺序即 members 顺序（S3）。 */
   readonly selectedIds: readonly string[];
   readonly onToggleSelect: (id: string, selected: boolean) => void;
+  /** 全选当前筛选：并集，不清掉筛选之外的已选。 */
+  readonly onSelectAllFiltered: () => void;
   readonly coverAssetId: string | null;
   readonly onCoverChange: (id: string | null) => void;
   readonly onCreateSeries: () => void;
@@ -203,6 +221,25 @@ export interface LibraryViewProps {
 }
 
 export function LibraryView(props: LibraryViewProps): ReactElement {
+  const [view, setView] = useState<'grid' | 'list'>('grid');
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
+  // 灯箱只收图片：视频没有首帧，点开只进详情，不装成一张空图。
+  const lightboxAssets = props.filtered.filter((asset) => asset.mime.startsWith('image/'));
+
+  const openAsset = useCallback(
+    (assetId: string): void => {
+      props.onOpen(assetId);
+      const index = lightboxAssets.findIndex((asset) => asset.id === assetId);
+      setLightboxIndex(index >= 0 ? index : null);
+    },
+    [lightboxAssets, props],
+  );
+
+  const closeLightbox = useCallback((): void => {
+    setLightboxIndex(null);
+  }, []);
+
   const empty =
     props.assets.length === 0 ? (
       <EmptyState
@@ -215,13 +252,13 @@ export function LibraryView(props: LibraryViewProps): ReactElement {
         description={messages.library.noMatchDescription}
       />
     ) : null;
+
   return (
-    <div style={pageStyle}>
-      <h2 style={headingStyle}>{messages.library.heading}</h2>
-      <label style={{ display: 'block', marginBottom: 'var(--space-2)' }}>
-        <span style={mutedStyle}>{messages.library.searchLabel}</span>
+    <div className="psb-page">
+      <PageHeader title={messages.library.heading} description={messages.library.description} />
+      <div className="psb-library-toolbar">
         <input
-          style={inputStyle}
+          className="psb-input"
           value={props.query}
           placeholder={messages.library.searchPlaceholder}
           aria-label={messages.library.searchLabel}
@@ -229,11 +266,8 @@ export function LibraryView(props: LibraryViewProps): ReactElement {
             props.onQueryChange(event.target.value);
           }}
         />
-      </label>
-      <label style={{ display: 'block', marginBottom: 'var(--space-2)' }}>
-        <span style={mutedStyle}>{messages.library.filterLabel}</span>
         <select
-          style={inputStyle}
+          className="psb-input"
           value={props.kind}
           aria-label={messages.library.filterLabel}
           onChange={(event) => {
@@ -244,103 +278,174 @@ export function LibraryView(props: LibraryViewProps): ReactElement {
           <option value="image">{messages.library.filterImage}</option>
           <option value="video">{messages.library.filterVideo}</option>
         </select>
-      </label>
-      <p style={mutedStyle}>
-        {interpolate(messages.library.total, { count: props.filtered.length })}
-      </p>
-      {props.selectedIds.length > 0 ? (
-        <CreateSeriesBar
-          selectedIds={props.selectedIds}
+        <span className="psb-library-count">
+          {interpolate(messages.library.total, { count: props.filtered.length })}
+        </span>
+        <div className="psb-library-view" role="group" aria-label={messages.library.viewLabel}>
+          <button
+            type="button"
+            data-active={view === 'grid'}
+            aria-pressed={view === 'grid'}
+            onClick={() => {
+              setView('grid');
+            }}
+          >
+            {messages.library.viewGrid}
+          </button>
+          <button
+            type="button"
+            data-active={view === 'list'}
+            aria-pressed={view === 'list'}
+            onClick={() => {
+              setView('list');
+            }}
+          >
+            {messages.library.viewList}
+          </button>
+        </div>
+      </div>
+      <div className="psb-library-layout">
+        <div className="psb-library-main">
+          {empty}
+          {props.filtered.length === 0 ? null : (
+            <ul className="psb-library-grid" data-view={view}>
+              {props.filtered.map((asset) => {
+                const usage = props.usageById[asset.id];
+                const used = usage === undefined ? false : isUsed(usage);
+                const selected = props.selectedIds.includes(asset.id);
+                return (
+                  <li key={asset.id}>
+                    <LibraryAssetCard
+                      asset={asset}
+                      used={used}
+                      selected={selected}
+                      onSelect={(next) => {
+                        props.onToggleSelect(asset.id, next);
+                      }}
+                      onOpen={() => {
+                        openAsset(asset.id);
+                      }}
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+        <DetailSidebar
+          detail={props.detail}
+          works={props.works}
           assets={props.assets}
+          onClose={props.onCloseDetail}
+          onReveal={props.onReveal}
+        />
+      </div>
+      {props.assets.length === 0 ? null : (
+        <SelectionBar
+          assets={props.assets}
+          filteredIds={props.filtered.map((asset) => asset.id)}
+          selectedIds={props.selectedIds}
           coverAssetId={props.coverAssetId}
           onCoverChange={props.onCoverChange}
           onCreate={props.onCreateSeries}
           creating={props.creating}
           createError={props.createError}
           onClearSelection={props.onClearSelection}
-        />
-      ) : null}
-      {empty}
-      {props.filtered.length === 0 ? null : (
-        <AssetGrid
-          filtered={props.filtered}
-          usageById={props.usageById}
-          onOpen={props.onOpen}
-          selectedIds={props.selectedIds}
-          onToggleSelect={props.onToggleSelect}
+          onSelectAll={props.onSelectAllFiltered}
         />
       )}
-      <DetailSidebar
-        detail={props.detail}
-        works={props.works}
-        assets={props.assets}
-        onClose={props.onCloseDetail}
-        onReveal={props.onReveal}
+      <LibraryLightbox
+        assets={lightboxAssets}
+        index={lightboxIndex}
+        onIndexChange={setLightboxIndex}
+        onClose={closeLightbox}
       />
     </div>
   );
 }
 
 /**
- * 建组照操作条：有勾选时出现——已选计数、封面下拉（跟随首张 / 已勾选素材）、
- * 「建组照」与「取消选择」。封面选项只列已勾选的素材，选项集合本身保证了
- * 「cover ∈ members」，服务端仍是最终权限（studio-http.md §3 的 precondition）。
+ * 多选条：已选计数、「不在当前筛选」提示、全选当前筛选 / 清除 / 建组照。
+ * 封面选项只列已勾选的素材——选项集合本身保证了 cover ∈ members，服务端
+ * 仍是最终权限（studio-http.md §3 的 precondition）。
  */
-function CreateSeriesBar(props: {
-  readonly selectedIds: readonly string[];
+function SelectionBar(props: {
   readonly assets: readonly AssetSummaryView[];
+  readonly filteredIds: readonly string[];
+  readonly selectedIds: readonly string[];
   readonly coverAssetId: string | null;
   readonly onCoverChange: (id: string | null) => void;
   readonly onCreate: () => void;
   readonly creating: boolean;
   readonly createError: ErrorKind | null;
   readonly onClearSelection: () => void;
+  readonly onSelectAll: () => void;
 }): ReactElement {
   const selectedAssets = props.selectedIds
     .map((id) => props.assets.find((asset) => asset.id === id))
     .filter((asset): asset is AssetSummaryView => asset !== undefined);
+  const hidden = props.selectedIds.filter((id) => !props.filteredIds.includes(id)).length;
+  const allSelected =
+    props.filteredIds.length > 0 && props.filteredIds.every((id) => props.selectedIds.includes(id));
   return (
-    <section
-      aria-label={messages.library.createSeriesBarLabel}
-      style={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'center',
-        gap: 'var(--space-2)',
-        padding: 'var(--space-2) var(--space-3)',
-        border: '1px solid var(--line)',
-        marginBottom: 'var(--space-3)',
-      }}
-    >
-      <strong>
+    <section aria-label={messages.library.createSeriesBarLabel} className="psb-library-selection">
+      <span className="psb-library-selection-count">
         {interpolate(messages.library.selectedCount, { count: props.selectedIds.length })}
-      </strong>
-      <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)' }}>
-        <span style={mutedStyle}>{messages.library.coverLabel}</span>
-        <select
-          style={inputStyle}
-          value={props.coverAssetId ?? ''}
-          aria-label={messages.library.coverLabel}
-          onChange={(event) => {
-            props.onCoverChange(event.target.value === '' ? null : event.target.value);
-          }}
-        >
-          <option value="">{messages.library.coverFollowFirst}</option>
-          {selectedAssets.map((asset) => (
-            <option key={asset.id} value={asset.id}>
-              {asset.title}
-            </option>
-          ))}
-        </select>
-      </label>
-      <button type="button" style={buttonStyle} disabled={props.creating} onClick={props.onCreate}>
-        {props.creating ? messages.library.creating : messages.library.createSeries}
+      </span>
+      {hidden > 0 ? (
+        <span className="psb-library-hint">
+          {interpolate(messages.library.selectedHidden, {
+            count: props.selectedIds.length,
+            hidden,
+          })}
+        </span>
+      ) : null}
+      <button
+        type="button"
+        className="psb-button psb-button--ghost psb-button--sm"
+        disabled={props.filteredIds.length === 0 || allSelected}
+        onClick={props.onSelectAll}
+      >
+        {messages.library.selectAll}
       </button>
-      <button type="button" style={buttonStyle} onClick={props.onClearSelection}>
+      <button
+        type="button"
+        className="psb-button psb-button--ghost psb-button--sm"
+        disabled={props.selectedIds.length === 0}
+        onClick={props.onClearSelection}
+      >
         {messages.library.clearSelection}
       </button>
+      {props.selectedIds.length === 0 ? null : (
+        <label className="psb-library-selection-cover">
+          <span>{messages.library.coverLabel}</span>
+          <select
+            className="psb-input"
+            value={props.coverAssetId ?? ''}
+            aria-label={messages.library.coverLabel}
+            onChange={(event) => {
+              props.onCoverChange(event.target.value === '' ? null : event.target.value);
+            }}
+          >
+            <option value="">{messages.library.coverFollowFirst}</option>
+            {selectedAssets.map((asset) => (
+              <option key={asset.id} value={asset.id}>
+                {asset.title}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <button
+        type="button"
+        className="psb-button psb-button--primary"
+        disabled={props.creating || props.selectedIds.length === 0}
+        onClick={props.onCreate}
+      >
+        {props.creating ? messages.library.creating : messages.library.createSeries}
+      </button>
       {props.createError === null ? null : (
-        <p role="alert" style={{ margin: 0 }}>
+        <p role="alert" className="psb-library-hint">
           {messages.library.createFailed}：{errorKindLabels[props.createError]}
         </p>
       )}
@@ -348,83 +453,34 @@ function CreateSeriesBar(props: {
   );
 }
 
-/** 素材网格：卡片可点开详情，卡片前的勾选框进建组照的多选（勾选顺序 = members 顺序）。 */
-function AssetGrid(props: {
-  readonly filtered: readonly AssetSummaryView[];
-  readonly usageById: Readonly<Record<string, AssetUsageView>>;
-  readonly onOpen: (id: string) => void;
-  readonly selectedIds: readonly string[];
-  readonly onToggleSelect: (id: string, selected: boolean) => void;
+/** 单张素材卡：取 480 档缩略图；视频不取图，只显示类型图标。 */
+function LibraryAssetCard(props: {
+  readonly asset: AssetSummaryView;
+  readonly used: boolean;
+  readonly selected: boolean;
+  readonly onSelect: (selected: boolean) => void;
+  readonly onOpen: () => void;
 }): ReactElement {
-  const cardStyle = {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'flex-start',
-    gap: 'var(--space-1)',
-    padding: 'var(--space-3)',
-    border: '1px solid var(--line)',
-    background: 'var(--raised)',
-    cursor: 'pointer',
-    textAlign: 'left',
-    width: '100%',
-    fontFamily: 'var(--sans)',
-    fontSize: 'var(--text-base)',
-    color: 'var(--ink)',
-  } as const;
+  const isVideo = props.asset.mime.startsWith('video/');
+  const imageUrl = useAssetImageUrl(isVideo ? null : props.asset.id, 480);
   return (
-    <ul
-      style={{
-        listStyle: 'none',
-        margin: 0,
-        padding: 0,
-        display: 'grid',
-        gap: 'var(--space-3)',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(10rem, 1fr))',
-      }}
-    >
-      {props.filtered.map((asset) => {
-        const usage = props.usageById[asset.id];
-        const used = usage === undefined ? false : isUsed(usage);
-        const selected = props.selectedIds.includes(asset.id);
-        return (
-          <li key={asset.id}>
-            <label
-              style={{
-                display: 'flex',
-                alignItems: 'flex-start',
-                gap: 'var(--space-1)',
-              }}
-            >
-              <input
-                type="checkbox"
-                checked={selected}
-                aria-label={interpolate(messages.library.selectAria, { title: asset.title })}
-                onChange={(event) => {
-                  props.onToggleSelect(asset.id, event.currentTarget.checked);
-                }}
-              />
-              <button
-                type="button"
-                style={cardStyle}
-                onClick={() => {
-                  props.onOpen(asset.id);
-                }}
-              >
-                <span>{asset.title}</span>
-                <span style={mutedStyle}>
-                  {asset.width}×{asset.height}
-                </span>
-                {used ? <span>{messages.library.usageMark}</span> : null}
-              </button>
-            </label>
-          </li>
-        );
-      })}
-    </ul>
+    <AssetCard
+      title={props.asset.title}
+      fallbackLabel={fileNameOf(props.asset.path)}
+      meta={`${props.asset.width}×${props.asset.height}`}
+      imageUrl={imageUrl}
+      kind={isVideo ? 'video' : 'image'}
+      selected={props.selected}
+      selectionLabel={interpolate(messages.library.selectAria, { title: props.asset.title })}
+      onSelect={props.onSelect}
+      openLabel={interpolate(messages.library.openAria, { title: props.asset.title })}
+      onOpen={props.onOpen}
+      usageLabel={props.used ? messages.library.usageMark : undefined}
+    />
   );
 }
 
-/** 详情侧栏：尺寸、sha256 前 8 位、被哪些作品/组照引用（workId 翻标题）；
+/** 详情卡：未选时占位；就绪后显示尺寸、sha256 前 8 位与被引用作品；
  * 桌面壳里多一个「在文件夹中显示」按钮（D-148）。 */
 function DetailSidebar(props: {
   readonly detail: LibraryDetailState;
@@ -433,101 +489,115 @@ function DetailSidebar(props: {
   readonly onClose: () => void;
   readonly onReveal?: ((assetPath: string) => void) | undefined;
 }): ReactElement {
-  if (props.detail.phase === 'idle') {
-    return <></>;
-  }
   const workTitle = (workId: string): string =>
     props.works.find((work) => work.id === workId)?.title ?? workId;
   const ready = props.detail.phase === 'ready' ? props.detail.detail : null;
   const readyAssetId = props.detail.phase === 'ready' ? props.detail.assetId : null;
-  const readyAssetPath =
-    readyAssetId === null
-      ? null
-      : (props.assets.find((asset) => asset.id === readyAssetId)?.path ?? null);
+  const readyAsset =
+    readyAssetId === null ? undefined : props.assets.find((asset) => asset.id === readyAssetId);
   const canReveal = typeof window !== 'undefined' && window.psbDesktop !== undefined;
   const usage = ready === null ? null : ready.usage;
   const seriesTitles = usage === null ? [] : usage.seriesWorkIds.map(workTitle);
   return (
-    <section
-      aria-label={messages.library.detailHeading}
-      style={{
-        marginTop: 'var(--space-4)',
-        padding: 'var(--space-3)',
-        border: '1px solid var(--line)',
-        background: 'var(--raised)',
-      }}
-    >
-      <h3 style={{ ...headingStyle, margin: '0 0 var(--space-2)' }}>
-        {messages.library.detailHeading}
-      </h3>
-      <button type="button" style={buttonStyle} onClick={props.onClose}>
-        {messages.library.detailClose}
-      </button>
+    <aside aria-label={messages.library.detailHeading} className="psb-library-detail">
+      <div className="psb-library-detail-head">
+        <h2 className="psb-library-detail-title">
+          {readyAsset?.title ?? messages.library.detailHeading}
+        </h2>
+        {props.detail.phase === 'idle' ? null : (
+          <button
+            type="button"
+            className="psb-button psb-button--ghost psb-button--sm"
+            onClick={props.onClose}
+          >
+            {messages.library.detailClose}
+          </button>
+        )}
+      </div>
+      {props.detail.phase === 'idle' ? (
+        <p className="psb-library-detail-empty">{messages.library.detailPlaceholder}</p>
+      ) : null}
       {props.detail.phase === 'loading' ? (
-        <p role="status">{messages.library.detailLoading}</p>
+        <p className="psb-library-detail-empty" role="status">
+          {messages.library.detailLoading}
+        </p>
       ) : null}
       {props.detail.phase === 'failed' ? (
-        <p role="alert">
+        <p className="psb-library-detail-empty" role="alert">
           {messages.library.detailLoadFailed}：{errorKindLabels[props.detail.errorKind]}
         </p>
       ) : null}
       {ready !== null && usage !== null ? (
         <>
-          <p>{props.assets.find((asset) => asset.id === readyAssetId)?.title ?? readyAssetId}</p>
-          <dl
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'max-content 1fr',
-              columnGap: 'var(--space-4)',
-              rowGap: 'var(--space-1)',
-              margin: 0,
-            }}
-          >
-            <dt style={mutedStyle}>{messages.library.detailLabels.dimensions}</dt>
-            <dd style={{ margin: 0 }}>
+          <dl className="psb-library-detail-list">
+            <dt>{messages.library.detailLabels.dimensions}</dt>
+            <dd>
               {ready.width}×{ready.height}
             </dd>
-            <dt style={mutedStyle}>{messages.library.detailLabels.sha256}</dt>
-            <dd style={{ margin: 0 }}>{ready.sha256.slice(0, 8)}</dd>
+            <dt>{messages.library.detailLabels.sha256}</dt>
+            <dd>{ready.sha256.slice(0, 8)}</dd>
           </dl>
-          {canReveal && readyAssetPath !== null && props.onReveal !== undefined ? (
+          {canReveal && readyAsset !== undefined && props.onReveal !== undefined ? (
             <button
               type="button"
-              style={{ ...buttonStyle, marginTop: 'var(--space-2)' }}
+              className="psb-button psb-button--ghost psb-button--sm"
               onClick={() => {
-                props.onReveal?.(readyAssetPath);
+                props.onReveal?.(readyAsset.path);
               }}
             >
               {messages.library.revealInFolder}
             </button>
           ) : null}
-          <h4 style={{ margin: 'var(--space-3) 0 var(--space-1)' }}>
-            {messages.library.usageHeading}
-          </h4>
+          <h3 className="psb-library-detail-subheading">{messages.library.usageHeading}</h3>
           {isUsed(usage) ? (
-            <dl
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'max-content 1fr',
-                columnGap: 'var(--space-4)',
-                rowGap: 'var(--space-1)',
-                margin: 0,
-              }}
-            >
-              <dt style={mutedStyle}>{messages.library.usageSingleLabel}</dt>
-              <dd style={{ margin: 0 }}>
-                {usage.singleWorkId === null ? '—' : workTitle(usage.singleWorkId)}
-              </dd>
-              <dt style={mutedStyle}>{messages.library.usageSeriesLabel}</dt>
-              <dd style={{ margin: 0 }}>
-                {seriesTitles.length === 0 ? '—' : seriesTitles.join('、')}
-              </dd>
+            <dl className="psb-library-detail-list">
+              <dt>{messages.library.usageSingleLabel}</dt>
+              <dd>{usage.singleWorkId === null ? '—' : workTitle(usage.singleWorkId)}</dd>
+              <dt>{messages.library.usageSeriesLabel}</dt>
+              <dd>{seriesTitles.length === 0 ? '—' : seriesTitles.join('、')}</dd>
             </dl>
           ) : (
-            <p style={mutedStyle}>{messages.library.usageNone}</p>
+            <p className="psb-library-detail-empty">{messages.library.usageNone}</p>
           )}
         </>
       ) : null}
-    </section>
+    </aside>
   );
+}
+
+/** 灯箱：1440 档；开态结构走 Portal（SSR 不渲染），交互由 e2e 断言。 */
+function LibraryLightbox(props: {
+  readonly assets: readonly AssetSummaryView[];
+  readonly index: number | null;
+  readonly onIndexChange: (index: number) => void;
+  readonly onClose: () => void;
+}): ReactElement {
+  const count = props.assets.length;
+  const clamped =
+    props.index === null || count === 0 ? null : Math.min(Math.max(props.index, 0), count - 1);
+  const current = clamped === null ? null : (props.assets[clamped] ?? null);
+  const imageUrl = useAssetImageUrl(current?.id, 1440);
+  return (
+    <Lightbox
+      open={clamped !== null}
+      items={props.assets.map((asset) => ({
+        id: asset.id,
+        title: asset.title,
+        imageUrl: current !== null && asset.id === current.id ? imageUrl : null,
+        caption: `${asset.width}×${asset.height}`,
+      }))}
+      index={clamped ?? 0}
+      onIndexChange={props.onIndexChange}
+      onClose={props.onClose}
+      label={messages.library.lightboxLabel}
+      closeLabel={messages.library.lightboxClose}
+      prevLabel={messages.library.lightboxPrev}
+      nextLabel={messages.library.lightboxNext}
+      failedLabel={current === null ? undefined : fileNameOf(current.path)}
+    />
+  );
+}
+
+function fileNameOf(assetPath: string): string {
+  return assetPath.split('/').pop() ?? assetPath;
 }

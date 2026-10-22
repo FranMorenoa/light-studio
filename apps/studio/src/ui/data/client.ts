@@ -28,6 +28,7 @@ import type {
   OpenPayload,
   PageContentPayload,
   PageIdPayload,
+  PreviewBuildView,
   PreviewProbe,
   PublishPayload,
   PublishRecordPayload,
@@ -151,6 +152,11 @@ export interface StudioClient {
   }): Promise<ApiResult<TemplateDuplicatePayload>>;
   /** 探测某语言的预览是否可展示（只读路由，`/api/preview/:locale/`）。 */
   probePreview(locale: string): Promise<PreviewProbe>;
+  /**
+   * 预览产物的构建版本与时间（读预览目录下的 `site-manifest.json`，只读；
+   * 没构建 / 清单读不出来给 null）。
+   */
+  previewBuild(locale: string): Promise<PreviewBuildView | null>;
   /**
    * 订阅构建事件流（`/api/events`，SSE）。返回取消函数；连接失败不抛，
    * 界面照旧可用（只是退回手动刷新）。EventSource 带不了 `x-psb-token`，走 fetch 流。
@@ -311,6 +317,39 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
         return { state: 'ready' };
       }
       return response.status === 404 ? { state: 'missing' } : { state: 'unreachable' };
+    },
+    async previewBuild(locale): Promise<PreviewBuildView | null> {
+      const headers = new Headers();
+      if (token !== undefined) {
+        headers.set('x-psb-token', token);
+      }
+      let response: Response;
+      try {
+        response = await doFetch(`/api/preview/${encodeURIComponent(locale)}/site-manifest.json`, {
+          headers,
+        });
+      } catch {
+        return null;
+      }
+      if (!response.ok) {
+        return null;
+      }
+      let body: unknown;
+      try {
+        body = await response.json();
+      } catch {
+        return null;
+      }
+      if (typeof body !== 'object' || body === null) {
+        return null;
+      }
+      const record = body as Record<string, unknown>;
+      const buildId = record['buildId'];
+      const builtAt = record['builtAt'];
+      if (typeof buildId !== 'string' || typeof builtAt !== 'string') {
+        return null;
+      }
+      return { buildId, builtAt };
     },
     subscribe(onEvent) {
       const controller = new AbortController();

@@ -7,6 +7,7 @@
  */
 
 import type { CheckPayload, PublishRecordPayload } from '../../data/types.js';
+import { diagnosticMessage } from '../../data/mapping.js';
 import { interpolate, messages } from '../../app/messages.js';
 
 /** 发布任务的阶段；与 build 共用同一套三帧（queued / precheck / write），不另造形状。 */
@@ -59,15 +60,27 @@ export function reducePublishEvent(
   return { status: 'failed', errorKind: event.errorKind ?? 'internal' };
 }
 
-/** 「发布」按钮什么时候可点：进行中不可重复点；失败/完成后允许重试。 */
-export function canStartPublish(state: PublishActionState): boolean {
-  return state.status !== 'running';
+/**
+ * 「发布」按钮什么时候可点：自检通过且没有阻塞，且不在发布中。
+ * 警告只是提示，不拦发布（CHK-06 的 error/warning 分层）。
+ */
+export function canPublish(precheck: PrecheckState, action: PublishActionState): boolean {
+  return (
+    precheck.status === 'ready' &&
+    precheck.errors === 0 &&
+    precheck.blocking.length === 0 &&
+    action.status !== 'running'
+  );
 }
 
-/** 发布前状态里的阻塞项：code + 目标（kind:id），不拼句子。 */
+/** 发布前状态里的阻塞项：机器字段原样 + 按 code 查表得到的可读句子。 */
 export interface BlockingItem {
   readonly code: string;
   readonly target: string;
+  readonly targetKind: string;
+  readonly targetId: string;
+  readonly message: string;
+  readonly evidencePath?: string;
 }
 
 /** 发布级检查（CHK-06 全量哈希 + 关系级）的摘要状态。 */
@@ -93,12 +106,61 @@ export function precheckFromPayload(payload: CheckPayload): PrecheckState {
   for (const item of diagnostics) {
     if (item.severity === 'error') {
       errors += 1;
-      blocking.push({ code: item.code, target: `${item.target.kind}:${item.target.id}` });
+      const base = {
+        code: item.code,
+        target: `${item.target.kind}:${item.target.id}`,
+        targetKind: item.target.kind,
+        targetId: item.target.id,
+        message: diagnosticMessage(item),
+      };
+      blocking.push(
+        item.evidence?.path === undefined ? base : { ...base, evidencePath: item.evidence.path },
+      );
     } else if (item.severity === 'warning') {
       warnings += 1;
     }
   }
   return { status: 'ready', errors, warnings, blocking };
+}
+
+/**
+ * 实体目标 → 界面路由 hash；文件级（project / artifact / repo / check）与
+ * 地址目标没有可直达的编辑器，返回 null（这类目标给「复制路径」）。
+ */
+export function targetHash(kind: string, id: string): string | null {
+  switch (kind) {
+    case 'work':
+      return `#/works/${id}`;
+    case 'page':
+      return `#/pages/${id}`;
+    case 'module': {
+      const pageId = id.split('#')[0];
+      return pageId === '' ? null : `#/pages/${pageId}`;
+    }
+    case 'collection':
+      return '#/collections';
+    case 'asset':
+      return '#/library';
+    default:
+      return null;
+  }
+}
+
+/**
+ * 文件级目标的路径：诊断给的 evidence 最具体；项目级回退 `project.json`，
+ * 产物/仓库的 id 本身就是相对路径。实体目标没有证据时返回 null。
+ */
+export function filePathForTarget(kind: string, id: string, evidencePath?: string): string | null {
+  if (evidencePath !== undefined) {
+    return evidencePath;
+  }
+  if (kind === 'project') {
+    return 'project.json';
+  }
+  if (kind === 'artifact' || kind === 'repo') {
+    return id;
+  }
+  return null;
 }
 
 /** 最近一次发布记录的读取状态；`missing` 是「还没发布过」（常态，不是错误）。 */

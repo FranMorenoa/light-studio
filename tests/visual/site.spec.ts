@@ -1,0 +1,123 @@
+/**
+ * S4 站点页基线：页面列表（正常 / 空）、三栏搭建器（1366 / 1600 抽屉开 / 1120）、
+ * 设置页与换版四块变更预览。
+ *
+ * 搭建器预览栏没有构建产物时显示「去构建」占位，夹具未构建，截图状态稳定；
+ * 若后续准备脚本开始构建，需遮罩 iframe（helpers.expectScreenshot 已统一处理）。
+ * 换版弹层走真实预检接口，等兼容性结论落地再截，避免截到「正在读取」。
+ */
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+
+import {
+  expectScreenshot,
+  openDrawerWithTrigger,
+  openStudioRoute,
+  resetVisualProject,
+} from './helpers.js';
+
+const HOME_PAGE = '01JD8Q2W3X4Y5Z6A7B8C9DP001';
+
+test.beforeEach(() => {
+  resetVisualProject();
+});
+
+async function openPages(page: Page): Promise<void> {
+  await openStudioRoute(page, 'pages');
+  await expect(page.getByRole('heading', { name: '页面', exact: true })).toBeVisible();
+  await expect(page.getByText('共 4 个页面')).toBeVisible();
+  await expect(page.locator('[data-psb="pages-page"] table')).toBeVisible();
+}
+
+async function openBuilder(page: Page): Promise<void> {
+  await openStudioRoute(page, `pages/${HOME_PAGE}`);
+  await expect(page.getByRole('heading', { name: '编辑页面' })).toBeVisible();
+  await expect(page.locator('[data-psb="builder-grid"]')).toBeVisible();
+  await expect(page.getByTestId('page-modules-list')).toBeVisible();
+  await expect(page.locator('[data-testid="page-modules-list"] > li')).toHaveCount(3);
+}
+
+test('页面列表基线：1366×900', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await openPages(page);
+  await expectScreenshot(page, 'pages-1366x900.png');
+});
+
+test('页面列表基线：1366×900 空态', async ({ page }) => {
+  await page.route('**/api/state', async (route) => {
+    const response = await route.fetch();
+    const envelope = (await response.json()) as {
+      readonly ok?: unknown;
+      readonly value?: Record<string, unknown> & { readonly counts?: Record<string, number> };
+    };
+    if (envelope.ok !== true) {
+      await route.fulfill({ response });
+      return;
+    }
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        ...envelope,
+        value: {
+          ...envelope.value,
+          counts: { ...(envelope.value?.counts ?? {}), pages: 0 },
+          pages: [],
+        },
+      }),
+    });
+  });
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await openStudioRoute(page, 'pages');
+  await expect(page.getByRole('heading', { name: '页面', exact: true })).toBeVisible();
+  await expect(page.getByText('还没有页面')).toBeVisible();
+  await expectScreenshot(page, 'pages-1366x900-empty.png');
+});
+
+test('搭建器基线：1366×900', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await openBuilder(page);
+  await expectScreenshot(page, 'builder-1366x900.png');
+});
+
+test('搭建器基线：1600×900 抽屉展开', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await openBuilder(page);
+  // pages 路由默认收起；显式展开验证三栏 + 抽屉在宽屏下的完整布局。
+  await openDrawerWithTrigger(page);
+  await expectScreenshot(page, 'builder-1600x900-drawer-open.png');
+});
+
+test('搭建器基线：1120×900（抽屉收起）', async ({ page }) => {
+  await page.setViewportSize({ width: 1120, height: 900 });
+  await openBuilder(page);
+  await expect(page.locator('[data-psb="drawer"]')).toHaveAttribute('data-open', 'false');
+  await expectScreenshot(page, 'builder-1120x900.png');
+});
+
+test('设置页基线：1366×900', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await openStudioRoute(page, 'settings');
+  await expect(page.getByRole('heading', { name: '设置', exact: true })).toBeVisible();
+  await expect(page.getByTestId('template-card-user-xx')).toBeVisible();
+  await expect(page.getByTestId('template-card-editorial-black')).toBeVisible();
+  await expectScreenshot(page, 'settings-1366x900.png');
+});
+
+test('换版变更预览基线：1366×900', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await openStudioRoute(page, 'settings');
+  await expect(page.getByTestId('template-card-editorial-black')).toBeVisible();
+
+  // 单选输入视觉隐藏（卡片整体可点），force 勾选避免卡在 actionability。
+  await page.getByRole('radio', { name: /编辑黑金/u }).check({ force: true });
+  await page.getByTestId('template-preview-button').click();
+  const dialog = page.locator('[data-psb="confirm-dialog"]');
+  await expect(dialog).toBeVisible();
+  for (const block of ['compatibility', 'retention', 'schematic', 'impact']) {
+    await expect(page.getByTestId(`swap-block-${block}`)).toBeVisible();
+  }
+  await expect(page.getByTestId('swap-block-compatibility')).toContainText('契约版本 v1');
+  await expect(page.getByRole('button', { name: '确认更换' })).toBeEnabled();
+  await expectScreenshot(page, 'settings-swap-preview-1366x900.png');
+});

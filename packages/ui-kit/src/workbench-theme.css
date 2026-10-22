@@ -1,0 +1,100 @@
+/*
+ * 工作台主题层（B1 S0）：把公开站令牌映射成工作台角色，页面只消费 `--psb-*`。
+ *
+ * 两层约定见 docs/dev/visual-restoration-plan.md §4.5：
+ * - 第一层 `@psb/ui-tokens` 是公开模板契约，本文件只读不改；
+ * - 第二层就是这里：颜色角色、字体角色、布局、动效、层级。
+ * 换肤时只替换本文件的角色值，组件与页面不动；浅色主题只预留选择器位置，
+ * B1 不交付浅色值，也不提供切换 UI。
+ */
+
+.psb-theme,
+.psb-theme[data-theme='dark'],
+.psb-dialog-portal {
+  /* 颜色角色：暗色值直接映射公开站令牌 */
+  --psb-bg: var(--canvas);
+  --psb-surface: var(--surface);
+  --psb-surface-raised: var(--raised);
+  --psb-media: var(--media);
+  --psb-text: var(--ink);
+  --psb-text-muted: var(--muted);
+  --psb-text-subtle: var(--subtle);
+  --psb-accent: var(--gold);
+  --psb-accent-dim: var(--gold-dim);
+  --psb-line: var(--line);
+  --psb-line-soft: var(--surface-edge);
+  --psb-hover: var(--hover);
+  --psb-help-surface: var(--help-surface);
+  --psb-success: var(--success);
+  --psb-warning: var(--warning);
+  --psb-danger: var(--danger);
+  --psb-info: var(--info);
+  --psb-focus: var(--focus);
+
+  /* 字体角色 */
+  --psb-font-sans: var(--sans);
+  --psb-font-serif: var(--serif);
+  --psb-font-mono: var(--mono);
+  --psb-text-page: 18px;
+  --psb-text-section: 14px;
+  --psb-text-body: 14px;
+  --psb-text-compact: 13px;
+  --psb-text-note: 12px;
+  --psb-text-eyebrow: 11px;
+  --psb-text-caption: 10px;
+  --psb-text-metric: 26px;
+  --psb-leading-tight: 1.4;
+  --psb-leading-body: 1.6;
+  --psb-leading-relaxed: 1.9;
+  --psb-weight-regular: 400;
+  --psb-weight-medium: 500;
+
+  /* 布局角色 */
+  --psb-sidebar-width: 192px;
+  --psb-drawer-width: 320px;
+  --psb-brand-height: 64px;
+  --psb-status-height: 40px;
+  --psb-drawer-header-height: 48px;
+  --psb-main-max: 1600px;
+  --psb-page-pad-top: 16px;
+  --psb-page-pad-inline: 28px;
+  --psb-page-pad-bottom: 40px;
+  --psb-control-height: 36px;
+  --psb-save-dock-height: 56px;
+  --psb-icon: 16px;
+  --psb-thumb-sm: 40px;
+  --psb-thumb-md: 65px;
+  --psb-thumb-card-w: 94px;
+  --psb-thumb-card-h: 115px;
+
+  /* 动效 */
+  --psb-motion-fast: 120ms;
+  --psb-motion-slow: 180ms;
+  --psb-ease: cubic-bezier(0.2, 0.6, 0.2, 1);
+
+  /* 层级 */
+  --psb-z-nav: 10;
+  --psb-z-drawer: 20;
+  --psb-z-save: 30;
+  --psb-z-backdrop: 40;
+  --psb-z-dialog: 100;
+  --psb-z-toast: 110;
+  --psb-shadow-overlay: 0 12px 32px rgb(0 0 0 / 35%);
+  --psb-backdrop: rgb(0 0 0 / 55%);
+}
+
+/*
+ * 浅色主题预留位：后续只补一组 `[data-theme='light']` 角色值，组件零改动。
+ * B1 不提交浅色值（任务书 §1.4）。
+ */
+
+@media (prefers-reduced-motion: reduce) {
+  .psb-theme *,
+  .psb-theme *::before,
+  .psb-theme *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

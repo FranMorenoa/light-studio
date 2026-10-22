@@ -1,14 +1,18 @@
 /**
- * U-：合集树（Wave 4 S4，renderToStaticMarkup + 纯函数，纯 props 驱动）。
+ * U-：合集树（Wave 4 S4 + B1 S3-D 视觉，renderToStaticMarkup + 纯函数，纯 props 驱动）。
  *
- * 任务书 S4 的验收主轴：
- * - 树：根 → 子合集缩进（treeRows 的深度与同级 order 排序），点节点显示该合集的
- *   `workIds` 作品（id 翻标题，空合集给提示）；
+ * 任务书 S3 的验收主轴：
+ * - 骨架构图：PageHeader + 1.5fr/1fr 双栏（树 / 详情），树卡片页脚内嵌建合集；
+ * - 树：根 → 子合集缩进（treeRows 的深度与同级 order 排序），选中行金边
+ *   （data-selected / aria-pressed），点节点显示该合集的 `workIds` 作品（id 翻
+ *   标题，空合集给提示）；
  * - 换父的环拦截：「自己 / 自己的后代」不进换父候选（`reparentOptions`），视图
  *   的 select 因此不可能发出成环补丁；`canReparentTo` 再兜一道；
  * - 顺序：上移 / 下移只交换相邻同级（`swapSiblings` 返回两条 order 补丁，边界
  *   返回空），视图在同级边界禁用按钮；
- * - 删除：仍有下级时失败信封顶层 `children` 翻成名称回显。
+ * - 删除：危险按钮打开 ConfirmDialog（Portal 不进 SSR，所以这里只断言触发按钮
+ *   的禁用态）；仍有下级 / 被页面引用时失败信封的 `children` / `paths` 在详情区
+ *   翻成名称与路径回显。
  *
  * 交互细节归 e2e（D-112），与 work-editor / library / series-editor 同款分工。
  */
@@ -26,7 +30,7 @@ import {
   workLabel,
 } from '../../../../apps/studio/src/ui/features/collections/collections-model.js';
 import type { CollectionSummaryView } from '../../../../apps/studio/src/ui/data/types.js';
-import { zhCNMessages } from '../../../../apps/studio/src/ui/app/messages.js';
+import { errorKindLabels, zhCNMessages } from '../../../../apps/studio/src/ui/app/messages.js';
 
 const TEXT = zhCNMessages.collections;
 
@@ -98,7 +102,7 @@ function renderView(props: CollectionsViewProps): string {
   return renderToStaticMarkup(createElement(CollectionsView, props));
 }
 
-/** 选中「山野合集」的详情态：outcome / opSaving / deleteState 都渲染在详情区内。 */
+/** 选中「山野合集」的详情态：outcome / opSaving / deleteState 都渲染在详情卡片内。 */
 function selectedOverrides(): Partial<CollectionsViewProps> {
   return {
     selectedId: ROOT_A,
@@ -113,6 +117,17 @@ function selectedOverrides(): Partial<CollectionsViewProps> {
     reparentDraft: '',
     createParentOptions: [],
   };
+}
+
+/** 取带某个 data-psb 钩子的开标签（断言 disabled 等属性用，避免全局计数脆弱）。 */
+function tagsWithHook(html: string, hook: string): readonly string[] {
+  return [...html.matchAll(new RegExp(`<[^>]*data-psb="${hook}"[^>]*>`, 'g'))].map(
+    (match) => match[0],
+  );
+}
+
+function isDisabled(html: string, hook: string): boolean {
+  return tagsWithHook(html, hook).some((tag) => tag.includes('disabled'));
 }
 
 describe('树（treeRows：同级按 order、子级缩进、上移下移按相邻可用）', () => {
@@ -232,21 +247,86 @@ describe('顺序（swapSiblings：只与相邻同级交换）', () => {
   });
 });
 
-describe('视图（选中详情 / 作品 / 状态条 / 空态）', () => {
-  it('树按摊平顺序渲染；选中行亮 aria-pressed；未选中给提示', () => {
+describe('视图骨架（页头 / 双栏 / 树卡片内嵌建合集）', () => {
+  it('PageHeader + 1.5fr/1fr 双栏 + 两张卡片；建合集在树卡片页脚', () => {
     const html = renderView(baseProps());
+    expect(html).toContain('data-psb="page-header"');
+    expect(html).toContain(TEXT.heading);
+    expect(html).toContain('共 4 个合集');
+    expect(html).toContain('data-psb="collections-grid"');
+    expect(html.split('data-psb="surface-card"').length - 1).toBe(2);
+    // 树在页脚前、建合集表单在详情之前（双栏顺序：树卡片 → 详情卡片）。
+    expect(html.indexOf('data-psb="collection-tree"')).toBeLessThan(
+      html.indexOf('data-psb="collection-create"'),
+    );
+    expect(html.indexOf('data-psb="collection-create"')).toBeLessThan(
+      html.indexOf(TEXT.detailEmpty),
+    );
+    expect(html).toContain(TEXT.detailEmpty);
+  });
+
+  it('树按摊平顺序渲染；深度落在 data-depth；选中行金边标记唯一', () => {
+    const html = renderView(baseProps({ selectedId: CHILD_B }));
     const order = ['山野合集', '河岸子集', '溪流子集', '街拍合集'].map((name) =>
       html.indexOf(name),
     );
     expect(order.every((index) => index >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
-    expect(html).not.toContain('aria-pressed="true"');
-    expect(html).toContain(TEXT.detailEmpty);
 
-    const selectedHtml = renderView(baseProps({ selectedId: CHILD_B }));
-    expect(selectedHtml).toContain('aria-pressed="true"');
+    const rows = tagsWithHook(html, 'collection-row');
+    expect(rows).toHaveLength(4);
+    expect(rows.map((row) => /data-depth="(\d+)"/.exec(row)?.[1])).toEqual(['0', '1', '1', '0']);
+    expect(rows.filter((row) => row.includes('data-selected="true"'))).toHaveLength(1);
+    expect(html.split('aria-pressed="true"').length - 1).toBe(1);
+
+    const unselected = renderView(baseProps());
+    expect(unselected).not.toContain('data-selected="true"');
   });
 
+  it('树的同级边界禁用：首行无上移、末行无下移（逐行按钩子断言）', () => {
+    const html = renderView(baseProps());
+    expect(tagsWithHook(html, 'collection-up').map((tag) => tag.includes('disabled'))).toEqual([
+      true,
+      true,
+      false,
+      false,
+    ]);
+    expect(tagsWithHook(html, 'collection-down').map((tag) => tag.includes('disabled'))).toEqual([
+      false,
+      false,
+      true,
+      true,
+    ]);
+  });
+
+  it('空合集列表给空态；建合集表单仍在（空名称禁用提交）', () => {
+    const empty = renderView(baseProps({ rows: [], createName: '' }));
+    expect(empty).toContain(TEXT.emptyTitle);
+    expect(empty).toContain(TEXT.emptyDescription);
+    expect(empty).toContain('data-psb="collection-create"');
+    expect(empty).toContain('共 0 个合集');
+    expect(isDisabled(empty, 'collection-create')).toBe(true);
+
+    const named = renderView(baseProps());
+    expect(isDisabled(named, 'collection-create')).toBe(false);
+    expect(isDisabled(renderView(baseProps({ createName: '  ' })), 'collection-create')).toBe(true);
+    expect(isDisabled(renderView(baseProps({ creating: true })), 'collection-create')).toBe(true);
+  });
+
+  it('建合集表单有根级 / 各合集候选；失败给 InlineAlert', () => {
+    const html = renderView(baseProps());
+    expect(html).toContain(`>${TEXT.parentRoot}</option>`);
+    expect(html).toContain(`<option value="${ROOT_A}">山野合集</option>`);
+    expect(html).toContain(TEXT.createHeading);
+
+    const failed = renderView(baseProps({ createError: 'precondition' }));
+    expect(failed).toContain(TEXT.createFailed);
+    expect(failed).toContain(errorKindLabels.precondition);
+    expect(failed).toContain('role="alert"');
+  });
+});
+
+describe('视图（选中详情 / 作品 / 状态条 / 删除）', () => {
   it('选中合集：workIds 翻作品标题；空合集给「还没有作品」提示', () => {
     const mountain = renderView(
       baseProps({
@@ -265,6 +345,7 @@ describe('视图（选中详情 / 作品 / 状态条 / 空态）', () => {
     expect(mountain).toContain('山径八帧');
     expect(mountain).toContain('旷野独帧');
     expect(mountain).not.toContain(TEXT.worksEmpty);
+    expect(mountain).toContain(TEXT.parentRoot);
 
     const riverside = renderView(
       baseProps({
@@ -305,8 +386,8 @@ describe('视图（选中详情 / 作品 / 状态条 / 空态）', () => {
         createParentOptions: [],
       }),
     );
-    // 干净草稿：树的四处边界（A.up、B.up、C.down、D.down）+ 改名 + 换父 = 6 处禁用
-    expect(clean.split('disabled').length - 1).toBe(6);
+    expect(isDisabled(clean, 'collection-rename')).toBe(true);
+    expect(isDisabled(clean, 'collection-reparent')).toBe(true);
     expect(clean).toContain(TEXT.rename);
     expect(clean).toContain(TEXT.reparent);
 
@@ -319,27 +400,15 @@ describe('视图（选中详情 / 作品 / 状态条 / 空态）', () => {
         createParentOptions: [],
       }),
     );
-    // 改名与换父都有变更：只剩树的四处边界禁用
-    expect(dirty.split('disabled').length - 1).toBe(4);
+    expect(isDisabled(dirty, 'collection-rename')).toBe(false);
+    expect(isDisabled(dirty, 'collection-reparent')).toBe(false);
   });
 
-  it('空合集列表给空态；空名称禁用「建合集」', () => {
-    const empty = renderView(baseProps({ rows: [] }));
-    expect(empty).toContain(TEXT.emptyTitle);
-    expect(empty).toContain(TEXT.emptyDescription);
-
-    const baseCount = renderView(baseProps()).split('disabled').length - 1;
-    const noNameCount = renderView(baseProps({ createName: '  ' })).split('disabled').length - 1;
-    // 空名称只多一处禁用：建合集按钮（树的四处边界照旧）。
-    expect(baseCount).toBe(4);
-    expect(noNameCount).toBe(baseCount + 1);
-    expect(renderView(baseProps({ createName: '  ' }))).toContain(TEXT.create);
-  });
-
-  it('保存进行态 / 结局条：saving、saved、failed 各有提示（都在详情区内）', () => {
+  it('保存进行态 / 结局条：saving、saved、failed 各有提示', () => {
     const saving = renderView(baseProps({ ...selectedOverrides(), opSaving: true }));
     expect(saving).toContain(TEXT.saving);
     expect(saving).toContain('role="status"');
+    expect(isDisabled(saving, 'collection-rename')).toBe(true);
 
     const saved = renderView(baseProps({ ...selectedOverrides(), outcome: { kind: 'saved' } }));
     expect(saved).toContain(TEXT.saved);
@@ -351,22 +420,30 @@ describe('视图（选中详情 / 作品 / 状态条 / 空态）', () => {
       }),
     );
     expect(failed).toContain(TEXT.saveFailed);
+    expect(failed).toContain(errorKindLabels.precondition);
     expect(failed).toContain('role="alert"');
   });
 
-  it('删除两段式：armed 给确认问句；仍有下级时 children 翻成名称回显', () => {
+  it('删除：idle 可点；armed / running 触发按钮禁用（确认框走 Portal，不进 SSR）', () => {
+    const idle = renderView(baseProps(selectedOverrides()));
+    expect(idle).toContain(TEXT.delete);
+    expect(isDisabled(idle, 'collection-delete')).toBe(false);
+    expect(idle).not.toContain(TEXT.deleteConfirm);
+    expect(idle).not.toContain('data-psb="confirm-dialog"');
+
     const armed = renderView(
       baseProps({ ...selectedOverrides(), deleteState: { phase: 'armed' } }),
     );
-    expect(armed).toContain(TEXT.deleteConfirm);
-    expect(armed).toContain(TEXT.deleteConfirmYes);
-    expect(armed).toContain(TEXT.deleteCancel);
+    expect(isDisabled(armed, 'collection-delete')).toBe(true);
+    expect(armed).not.toContain(TEXT.deleteConfirm);
 
     const running = renderView(
       baseProps({ ...selectedOverrides(), deleteState: { phase: 'running' } }),
     );
-    expect(running).toContain(TEXT.deleting);
+    expect(isDisabled(running, 'collection-delete')).toBe(true);
+  });
 
+  it('删除被拦：仍有下级时 children 翻成名称回显，给取消入口', () => {
     const blocked = renderView(
       baseProps({
         ...selectedOverrides(),
@@ -379,8 +456,11 @@ describe('视图（选中详情 / 作品 / 状态条 / 空态）', () => {
     );
     expect(blocked).toContain(TEXT.deleteBlocked);
     expect(blocked).toContain(TEXT.deleteChildren.replace('{names}', '河岸子集、溪流子集'));
+    expect(blocked).toContain('data-psb="collection-delete-cancel"');
+    expect(blocked).toContain('role="alert"');
+  });
 
-    // 被页面 follow 引用（接回收区写路径后的新拦截，ADR-0041 §2.3）：换 referenced 文案并回显引用文件
+  it('删除被页面 follow 引用：换 referenced 文案并回显引用文件', () => {
     const blockedByPage = renderView(
       baseProps({
         ...selectedOverrides(),
@@ -396,9 +476,5 @@ describe('视图（选中详情 / 作品 / 状态条 / 空态）', () => {
       TEXT.deleteReferencedPaths.replace('{paths}', 'content/pages/p2.md'),
     );
     expect(blockedByPage).not.toContain(TEXT.deleteBlocked);
-
-    const idle = renderView(baseProps(selectedOverrides()));
-    expect(idle).toContain(TEXT.delete);
-    expect(idle).not.toContain(TEXT.deleteConfirm);
   });
 });

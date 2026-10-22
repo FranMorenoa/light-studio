@@ -19,7 +19,10 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { createElement, renderToStaticMarkup } from '../../../../apps/studio/src/ui/testing.js';
 import { PageEditorView } from '../../../../apps/studio/src/ui/features/page-editor/PageEditorView.js';
-import type { PageEditorViewState } from '../../../../apps/studio/src/ui/features/page-editor/PageEditorView.js';
+import type {
+  PageEditorViewState,
+  PagePreviewState,
+} from '../../../../apps/studio/src/ui/features/page-editor/PageEditorView.js';
 import { PageEditorPage } from '../../../../apps/studio/src/ui/features/page-editor/PageEditorPage.js';
 import {
   addCatalogEntry,
@@ -121,6 +124,8 @@ function renderView(
     onCatalogEntryAdd?: (moduleIndex: number) => void;
     onCatalogEntryRemove?: (moduleIndex: number, entryIndex: number) => void;
     onCatalogEntryMove?: (moduleIndex: number, entryIndex: number, delta: -1 | 1) => void;
+    preview?: PagePreviewState;
+    onRefreshPreview?: () => void;
     onSave?: () => void;
   } = {},
 ): string {
@@ -150,6 +155,10 @@ function renderView(
       onCatalogEntryAdd: overrides.onCatalogEntryAdd ?? (() => undefined),
       onCatalogEntryRemove: overrides.onCatalogEntryRemove ?? (() => undefined),
       onCatalogEntryMove: overrides.onCatalogEntryMove ?? (() => undefined),
+      ...(overrides.preview === undefined ? {} : { preview: overrides.preview }),
+      ...(overrides.onRefreshPreview === undefined
+        ? {}
+        : { onRefreshPreview: overrides.onRefreshPreview }),
       onSave: overrides.onSave ?? (() => undefined),
     }),
   );
@@ -1192,5 +1201,65 @@ describe('S3 模块字段编辑（PageEditorView 渲染）', () => {
     );
     expect(out).toContain(TEXT.dirty);
     expect(out).toContain('value="章节一（改）"');
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* B1 S4：三栏搭建器（模块列表 / 预览 / 设置）与预览状态                  */
+/* ------------------------------------------------------------------ */
+
+describe('S4 三栏搭建器（PageEditorView 渲染）', () => {
+  const saved = draftOf(MODULES_FRONTMATTER);
+  const ready = { status: 'ready' as const, draft: saved, saved, saving: false, outcome: null };
+
+  it('三栏骨架齐全：模块列表 / 预览 / 设置，模块编辑仍在设置栏内', () => {
+    const out = renderView(ready, {
+      pages: VIEW_PAGES,
+      collections: COLLECTIONS,
+      works: VIEW_WORKS,
+      assets: VIEW_ASSETS,
+    });
+    expect(out).toContain('data-psb="builder-grid"');
+    expect(out).toContain('data-psb="builder-modules"');
+    expect(out).toContain('data-psb="builder-preview"');
+    expect(out).toContain('data-psb="builder-settings"');
+    expect(out).toContain('data-psb="segmented-control"');
+    // 模块摘要仍在列表里，字段编辑不丢（折叠在设置栏的 details 中）。
+    expect(out).toContain('page-modules-list');
+    expect(out).toContain('module-1-title');
+  });
+
+  it('选中模块落在 data-selected，首个模块默认选中', () => {
+    const out = renderView(ready);
+    expect(out).toMatch(
+      /data-selected="true"[^>]*data-testid="module-0-select"|data-testid="module-0-select"[^>]*data-selected="true"/,
+    );
+    expect((out.match(/data-testid="module-\d-select"/g) ?? []).length).toBe(3);
+  });
+
+  it('无预览构建：显示待构建占位与去预览页入口，不渲染 iframe', () => {
+    const out = renderView(ready);
+    expect(out).toContain(TEXT.preview.pendingTitle);
+    expect(out).toContain('href="#/preview"');
+    expect(out).not.toContain('data-psb="preview-frame"');
+  });
+
+  it('预览就绪：iframe 带构建版本，上次构建时间与过期标记可见', () => {
+    const out = renderView(ready, {
+      preview: {
+        probe: { state: 'ready' },
+        buildId: '01JCQK5M7N9P2R4T6V8W0X2Z4F',
+        builtAt: '2026-10-15T10:40:00.000Z',
+        stale: true,
+      },
+    });
+    expect(out).toContain('data-psb="preview-frame"');
+    expect(out).toContain('?v=01JCQK5M7N9P2R4T6V8W0X2Z4F');
+    expect(out).toContain(TEXT.preview.builtAtPrefix);
+    expect(out).toContain(TEXT.preview.stale);
+    // 基线的数据设备默认桌面；切换按钮是分段控件的两段。
+    expect(out).toContain('data-device="desktop"');
+    expect(out).toContain(TEXT.preview.deviceDesktop);
+    expect(out).toContain(TEXT.preview.deviceMobile);
   });
 });

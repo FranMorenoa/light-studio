@@ -1,16 +1,26 @@
 /**
- * 预览：PreviewFrame 内嵌 `/api/preview/:locale/`，未就绪时显示占位与状态。
- * 预览是临时构建（dist/.preview/，C-10），与已发布产物分开。
+ * 预览与发布：左侧预览台（工具条 + 设备切换 + iframe），右侧发布面板。
  *
- * 构建进度来自 `/api/events` 的三帧事件（queued/precheck/write，ADR-0021 D-110），
- * 状态由 `data/build-events.ts` 的状态机算出；`preview.ready` 后 iframe 的 src
- * 带上 `?v=<buildId>`，浏览器不会拿旧缓存糊住新产物。
+ * 预览是临时构建（dist/.preview/，C-10），与已发布产物分开；构建进度来自
+ * `/api/events` 的三帧事件（ADR-0021 D-110），状态由 `data/build-events.ts` 算出。
+ * `preview.ready` 后 iframe 的 src 带上 `?v=<buildId>`，浏览器不会拿旧缓存糊住新产物。
+ *
+ * 布局按任务书 S5：1.6fr / minmax(320px, 1fr)；可用宽度不足时发布面板降为
+ * 下方单列，不压预览（断点由 `.psb-page` 容器查询负责）。
  */
+import { useState } from 'react';
 import type { ReactElement } from 'react';
-import { EmptyState, PreviewFrame, Toolbar } from '@psb/ui-kit';
+import {
+  Badge,
+  EmptyState,
+  PageHeader,
+  PreviewFrame,
+  SegmentedControl,
+  Toolbar,
+} from '@psb/ui-kit';
+import type { DeviceKind } from '@psb/ui-kit';
 
 import { interpolate, messages } from '../app/messages.js';
-import { buttonStyle, headingStyle, pageStyle } from '../app/styles.js';
 import type { BuildViewState } from '../data/build-events.js';
 import type { StudioClient } from '../data/client.js';
 import type { PreviewProbe } from '../data/types.js';
@@ -22,11 +32,16 @@ export interface PreviewPageProps {
   readonly build: BuildViewState;
   readonly onBuild: () => void;
   readonly onRefresh: () => void;
+  /** 站点名（发布确认框里写清「发的是哪个站」）。 */
+  readonly siteName: string;
   /** 发布面板走的数据入口（与页面同一条本机 HTTP；SSR/单测可传 mock）。 */
   readonly client?: StudioClient;
 }
 
+type PreviewDevice = Extract<DeviceKind, 'desktop' | 'mobile'>;
+
 export function PreviewPage(props: PreviewPageProps): ReactElement {
+  const [device, setDevice] = useState<PreviewDevice>('desktop');
   const buildId = props.build.status === 'done' ? props.build.buildId : null;
   const src =
     buildId === null
@@ -34,28 +49,69 @@ export function PreviewPage(props: PreviewPageProps): ReactElement {
       : `/api/preview/${props.locale}/?v=${encodeURIComponent(buildId)}`;
   const running = props.build.status === 'running';
   return (
-    <div style={pageStyle}>
-      <h2 style={headingStyle}>{messages.nav.preview}</h2>
-      <Toolbar>
-        <button type="button" style={buttonStyle} disabled={running} onClick={props.onBuild}>
-          {running ? messages.preview.buildRunning : messages.preview.build}
-        </button>
-        <button type="button" style={buttonStyle} onClick={props.onRefresh}>
-          {messages.preview.refresh}
-        </button>
-      </Toolbar>
-      <p role="status" style={{ color: 'var(--muted)' }}>
-        {statusText(props.probe, props.build)}
-      </p>
-      {props.probe.state === 'ready' ? (
-        <PreviewFrame src={src} kind="preview" />
-      ) : (
-        <EmptyState
-          title={messages.preview.pendingTitle}
-          description={messages.preview.pendingDescription}
-        />
-      )}
-      {props.client === undefined ? null : <PublishPanel client={props.client} buildId={buildId} />}
+    <div className="psb-preview-page" data-psb="preview-page">
+      <PageHeader
+        title={messages.preview.heading}
+        description={messages.preview.description}
+        actions={<Badge tone="info">{props.locale}</Badge>}
+      />
+      <div className="psb-preview-grid" data-psb="preview-grid">
+        <section
+          aria-label={messages.preview.heading}
+          className="psb-surface-card psb-preview-stage"
+          data-device={device}
+        >
+          <Toolbar>
+            <div className="psb-preview-toolbar">
+              <div className="psb-preview-toolbar-actions">
+                <button
+                  className="psb-button psb-button--primary"
+                  type="button"
+                  disabled={running}
+                  onClick={props.onBuild}
+                >
+                  {running ? messages.preview.buildRunning : messages.preview.build}
+                </button>
+                <button className="psb-button" type="button" onClick={props.onRefresh}>
+                  {messages.preview.refresh}
+                </button>
+              </div>
+              <SegmentedControl<PreviewDevice>
+                label={messages.preview.device}
+                value={device}
+                options={[
+                  { value: 'desktop', label: messages.preview.deviceDesktop },
+                  { value: 'mobile', label: messages.preview.deviceMobile },
+                ]}
+                onChange={setDevice}
+              />
+            </div>
+          </Toolbar>
+          <p className="psb-preview-status" role="status">
+            {statusText(props.probe, props.build)}
+          </p>
+          <div className="psb-preview-viewport">
+            {props.probe.state === 'ready' ? (
+              <PreviewFrame src={src} kind="preview" device={device} />
+            ) : (
+              <EmptyState
+                title={messages.preview.pendingTitle}
+                description={messages.preview.pendingDescription}
+              />
+            )}
+          </div>
+        </section>
+        {props.client === undefined ? null : (
+          <aside className="psb-preview-publish" aria-label={messages.publish.heading}>
+            <PublishPanel
+              client={props.client}
+              buildId={buildId}
+              siteName={props.siteName}
+              locale={props.locale}
+            />
+          </aside>
+        )}
+      </div>
     </div>
   );
 }

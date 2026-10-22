@@ -52,6 +52,21 @@ describe('ConfirmDialog', () => {
     expect(JSON.stringify(tree)).toContain('确定要删除吗？');
   });
 
+  it('Portal 容器带主题作用域类，弹层在页面外也能拿到 --psb-* 角色', () => {
+    const tree = ConfirmDialog({
+      open: true,
+      title: '删除作品',
+      message: '确定要删除吗？',
+      onConfirm: () => {},
+      onCancel: () => {},
+    });
+    const portal = findElement(
+      tree,
+      (element) => element.props['className'] === 'psb-dialog-portal',
+    );
+    expect(portal).toBeDefined();
+  });
+
   it('确认按钮只触发 onConfirm', () => {
     let confirmed = 0;
     let cancelled = 0;
@@ -106,5 +121,130 @@ describe('ConfirmDialog', () => {
     expect(root).toBeDefined();
     invokeProp(root!, 'onOpenChange', false, {});
     expect(cancelled).toBe(1);
+  });
+
+  it('自定义文案与 danger 变体落在确认按钮上', () => {
+    const tree = ConfirmDialog({
+      open: true,
+      title: '删除页面',
+      message: '删除后不可恢复',
+      confirmLabel: '删除页面',
+      cancelLabel: '保留',
+      tone: 'danger',
+      onConfirm: () => {},
+      onCancel: () => {},
+    });
+    const confirm = findByPsb(tree, 'confirm-dialog-confirm')!;
+    const cancel = findByPsb(tree, 'confirm-dialog-cancel')!;
+    expect(confirm.props['children']).toBe('删除页面');
+    expect(cancel.props['children']).toBe('保留');
+    expect(String(confirm.props['className'])).toContain('psb-button--danger');
+  });
+
+  it('安全项（取消）排在确认之前，且确认按钮不抢默认焦点', () => {
+    const tree = ConfirmDialog({
+      open: true,
+      title: '删除作品',
+      message: '确定要删除吗？',
+      onConfirm: () => {},
+      onCancel: () => {},
+    });
+    const serialized = JSON.stringify(tree);
+    expect(serialized.indexOf('confirm-dialog-cancel')).toBeLessThan(
+      serialized.indexOf('confirm-dialog-confirm'),
+    );
+    expect(JSON.stringify(findByPsb(tree, 'confirm-dialog-cancel'))).not.toContain('autoFocus');
+    expect(JSON.stringify(findByPsb(tree, 'confirm-dialog-confirm'))).not.toContain('autoFocus');
+  });
+
+  it('可选第三动作（未保存离开的「放弃改动」）：顺序在取消之后、确认之前，只触发自己', () => {
+    let discarded = 0;
+    let cancelled = 0;
+    let confirmed = 0;
+    const tree = ConfirmDialog({
+      open: true,
+      title: '有未保存的修改',
+      message: '离开前要先保存吗？',
+      alternateAction: {
+        label: '放弃改动',
+        onClick: () => {
+          discarded += 1;
+        },
+      },
+      onConfirm: () => {
+        confirmed += 1;
+      },
+      onCancel: () => {
+        cancelled += 1;
+      },
+    });
+    const alternate = findByPsb(tree, 'confirm-dialog-alternate')!;
+    expect(alternate.props['children']).toBe('放弃改动');
+    invokeProp(alternate, 'onClick');
+    expect(discarded).toBe(1);
+    expect(confirmed).toBe(0);
+    expect(cancelled).toBe(0);
+
+    const serialized = JSON.stringify(tree);
+    expect(serialized.indexOf('confirm-dialog-cancel')).toBeLessThan(
+      serialized.indexOf('confirm-dialog-alternate'),
+    );
+    expect(serialized.indexOf('confirm-dialog-alternate')).toBeLessThan(
+      serialized.indexOf('confirm-dialog-confirm'),
+    );
+  });
+
+  it('pending 同时禁用第三动作', () => {
+    const tree = ConfirmDialog({
+      open: true,
+      title: '有未保存的修改',
+      message: '离开前要先保存吗？',
+      pending: true,
+      alternateAction: { label: '放弃改动', onClick: () => {} },
+      onConfirm: () => {},
+      onCancel: () => {},
+    });
+    expect(findByPsb(tree, 'confirm-dialog-alternate')!.props['disabled']).toBe(true);
+  });
+
+  it('children 渲染在描述之后；wide 与 confirmDisabled 落到弹层与确认按钮', () => {
+    const tree = ConfirmDialog({
+      open: true,
+      wide: true,
+      title: '变更预览',
+      message: '确认后才会换版',
+      confirmDisabled: true,
+      children: '四块预览内容',
+      onConfirm: () => {},
+      onCancel: () => {},
+    });
+    expect(JSON.stringify(findByPsb(tree, 'confirm-dialog-body'))).toContain('四块预览内容');
+    expect(findByPsb(tree, 'confirm-dialog')!.props['data-wide']).toBe('true');
+    expect(findByPsb(tree, 'confirm-dialog-confirm')!.props['disabled']).toBe(true);
+  });
+
+  it('pending 禁用两个按钮并忽略关闭请求', () => {
+    let cancelled = 0;
+    const tree = ConfirmDialog({
+      open: true,
+      title: '发布站点',
+      message: '发布不能撤回',
+      pending: true,
+      pendingLabel: '发布中…',
+      onConfirm: () => {},
+      onCancel: () => {
+        cancelled += 1;
+      },
+    });
+    const confirm = findByPsb(tree, 'confirm-dialog-confirm')!;
+    const cancel = findByPsb(tree, 'confirm-dialog-cancel')!;
+    expect(confirm.props['disabled']).toBe(true);
+    expect(cancel.props['disabled']).toBe(true);
+    expect(confirm.props['aria-busy']).toBe('true');
+    expect(confirm.props['children']).toBe('发布中…');
+
+    const root = findElement(tree, (element) => 'onOpenChange' in element.props);
+    invokeProp(root!, 'onOpenChange', false, {});
+    expect(cancelled).toBe(0);
   });
 });

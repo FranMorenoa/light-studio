@@ -1,0 +1,93 @@
+/**
+ * NavIcon——侧栏导航的 16px 线性图标。
+ *
+ * 不引图标库（任务书 S0）：八个入口各一条 24×24 视框的描边路径，颜色跟随
+ * `currentColor`；图标只做装饰，`aria-hidden`，可访问名来自链接文字。
+ */
+import type { ReactElement, ReactNode } from 'react';
+
+export type NavIconName =
+  'project' | 'works' | 'collections' | 'import' | 'library' | 'pages' | 'settings' | 'preview';
+
+const PATHS: Readonly<Record<NavIconName, ReactNode>> = {
+  project: (
+    <>
+      <rect x="3.5" y="3.5" width="7" height="7" />
+      <rect x="13.5" y="3.5" width="7" height="7" />
+      <rect x="3.5" y="13.5" width="7" height="7" />
+      <rect x="13.5" y="13.5" width="7" height="7" />
+    </>
+  ),
+  works: (
+    <>
+      <rect x="3.5" y="4.5" width="17" height="15" />
+      <circle cx="8.5" cy="9.5" r="1.5" />
+      <path d="m4 17 5-5 4 4 3-3 4 4" />
+    </>
+  ),
+  collections: (
+    <>
+      <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+      <path d="m3 12 9 5 9-5" />
+      <path d="m3 16 9 5 9-5" />
+    </>
+  ),
+  import: (
+    <>
+      <path d="M12 3v11" />
+      <path d="m7.5 10 4.5 4.5L16.5 10" />
+      <path d="M4 15v4.5h16V15" />
+    </>
+  ),
+  library: (
+    <>
+      <path d="M3.5 6.5h6l2 2h9v10h-17z" />
+      <path d="M3.5 6.5v-2h6l2 2" />
+    </>
+  ),
+  pages: (
+    <>
+      <path d="M6 3.5h8l4 4v13H6z" />
+      <path d="M14 3.5v4h4" />
+      <path d="M9 12h6M9 15.5h6" />
+    </>
+  ),
+  settings: (
+    <>
+      <path d="M4 7h4M12 7h8" />
+      <circle cx="10" cy="7" r="2" />
+      <path d="M4 17h8M16 17h4" />
+      <circle cx="14" cy="17" r="2" />
+    </>
+  ),
+  preview: (
+    <>
+      <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
+      <circle cx="12" cy="12" r="2.5" />
+    </>
+  ),
+};
+
+export interface NavIconProps {
+  readonly name: NavIconName;
+}
+
+export function NavIcon(props: NavIconProps): ReactElement {
+  return (
+    <svg
+      className="psb-nav-icon"
+      data-icon={props.name}
+      data-psb="nav-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {PATHS[props.name]}
+    </svg>
+  );
+}

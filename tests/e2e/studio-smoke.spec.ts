@@ -21,11 +21,12 @@
  */
 import { expect, test } from '@playwright/test';
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const PROJECT_DIR = join(process.cwd(), 'tests', '.tmp', 'e2e-studio');
 const IMPORT_SOURCE_DIR = join(process.cwd(), 'tests', '.tmp', 'e2e-import-src');
+const IMPORT_SUMMARY_SOURCE_DIR = join(process.cwd(), 'tests', '.tmp', 'e2e-import-summary-src');
 
 function readToken(): string {
   const raw = readFileSync(join(PROJECT_DIR, '.studio', 'session.json'), 'utf8');
@@ -105,9 +106,18 @@ test('素材库：夹具 11 份素材 → 点开「山径 01」看到组照引�
   await expect(page.getByRole('heading', { name: '素材库' })).toBeVisible();
   await expect(page.getByText('共 11 份素材')).toBeVisible();
 
-  // 点开被组照引用的素材：详情侧栏给出尺寸、指纹与引用信息（S2）。
-  await page.getByRole('button', { name: /山径 01/ }).click();
-  const detail = page.getByRole('region', { name: '素材详情' });
+  // 点开被组照引用的素材：先出灯箱；Esc 关掉后焦点回卡片，详情侧栏给出尺寸、
+  // 指纹与引用信息（B1 S2 起卡片点击同时打开灯箱与详情）。
+  const opener = page.getByRole('button', { name: '查看「山径 01」大图' });
+  await opener.click();
+  // Base UI 的 Dialog.Title 会成为可访问名（图片标题），按稳定钩子定位灯箱本身。
+  const lightbox = page.locator('[data-psb="lightbox"]');
+  await expect(lightbox).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(lightbox).toBeHidden();
+  await expect(opener).toBeFocused();
+
+  const detail = page.getByRole('complementary', { name: '素材详情' });
   await expect(detail).toBeVisible();
   await expect(detail.getByText('山径 01')).toBeVisible();
   await expect(detail.getByText('被引用', { exact: true })).toBeVisible();
@@ -115,25 +125,131 @@ test('素材库：夹具 11 份素材 → 点开「山径 01」看到组照引�
   await expect(detail.getByText('山径八帧')).toBeVisible();
 });
 
-test('发布：预览页点发布 → 面板出现 publishId（Wave 5 S6-3）', async ({ page }) => {
+test('素材库：勾选两张 → 灯箱 ←/→/Esc 计数与焦点归还（B1 S2）', async ({ page }) => {
   await page.addInitScript((token: string) => {
     window.sessionStorage.setItem('psb.studio.token', token);
   }, readToken());
 
   await page.goto('/');
   const nav = page.getByRole('list', { name: '工作台导航' });
-  await nav.getByRole('link', { name: '预览', exact: true }).click();
+  await nav.getByRole('link', { name: '素材库', exact: true }).click();
+  await expect(page.getByText('共 11 份素材')).toBeVisible();
 
-  // 发布面板随预览页挂载：先显示「还没有发布过」，发布完成后记录自动刷新。
-  await expect(page.getByTestId('publish-button')).toBeVisible();
-  await page.getByTestId('publish-button').click();
+  // 灯箱：11 张图按网格顺序排列，首尾循环由 ArrowLeft / ArrowRight 驱动。
+  const opener = page.getByRole('button', { name: '查看「山径 01」大图' });
+  await opener.click();
+  // Base UI 的 Dialog.Title 会成为可访问名（图片标题），按稳定钩子定位灯箱本身。
+  const lightbox = page.locator('[data-psb="lightbox"]');
+  const counter = page.locator('[data-psb="lightbox-counter"]');
+  await expect(lightbox).toBeVisible();
+  await expect(counter).toHaveText('1 / 11');
+  await expect(lightbox.getByRole('heading', { name: '山径 01' })).toBeVisible();
 
-  const record = page.getByTestId('publish-record');
-  await expect(record).toBeVisible({ timeout: 120_000 });
-  // 记录的关键字段：publishId / buildId / 上一次发布（首次为「（首次发布）」）。
-  await expect(record).toContainText('publishId');
-  await expect(record).toContainText('buildId');
-  await expect(record).toContainText('首次发布');
+  await page.keyboard.press('ArrowRight');
+  await expect(counter).toHaveText('2 / 11');
+  await expect(lightbox.getByRole('heading', { name: '山径 02' })).toBeVisible();
+
+  await page.keyboard.press('ArrowLeft');
+  await expect(counter).toHaveText('1 / 11');
+
+  // Esc 关闭后焦点回到打开它的卡片按钮。
+  await page.keyboard.press('Escape');
+  await expect(lightbox).toBeHidden();
+  await expect(opener).toBeFocused();
+
+  // 勾选与打开分离：勾选框进多选，选中态出金框与角标。
+  await page.getByRole('checkbox', { name: '选择「山径 01」' }).check();
+  await page.getByRole('checkbox', { name: '选择「山径 02」' }).check();
+  const selection = page.getByRole('region', { name: '建组照' });
+  await expect(selection.getByText('已选 2 张')).toBeVisible();
+  await expect(page.locator('[data-psb="asset-card"][data-selected="true"]')).toHaveCount(2);
+  await expect(page.getByRole('button', { name: '建组照', exact: true })).toBeEnabled();
+
+  // 收尾清空选择，避免影响后续「建组照」用例的勾选顺序。
+  await page.getByRole('button', { name: '取消选择' }).click();
+  await expect(selection.getByText('已选 0 张')).toBeVisible();
+  await expect(page.getByRole('button', { name: '建组照', exact: true })).toBeDisabled();
+});
+
+test('发布：阻断 → 去处理 → 修复 → 重检 → 确认 → 成功；失败保留上次记录（B1 S5）', async ({
+  page,
+}) => {
+  const workFile = join(PROJECT_DIR, 'content', 'works', '01JD8Q2W3X4Y5Z6A7B8C9DW002.md');
+  const original = readFileSync(workFile, 'utf8');
+  const blockedTitle = '这是一个明显超过二十个字符上限的作品标题用于发布阻断验证';
+  writeFileSync(workFile, original.replace('title: 旷野独帧', `title: ${blockedTitle}`), 'utf8');
+  try {
+    await page.addInitScript((token: string) => {
+      window.sessionStorage.setItem('psb.studio.token', token);
+    }, readToken());
+
+    await page.goto('/');
+    const nav = page.getByRole('list', { name: '工作台导航' });
+    await nav.getByRole('link', { name: '预览', exact: true }).click();
+    await expect(page.getByRole('heading', { name: '站点预览', exact: true })).toBeVisible();
+
+    // 发布级检查发现超长标题：按钮禁用，阻塞项可直达编辑器。
+    const blockers = page.getByTestId('publish-blocking-list');
+    await expect(blockers).toBeVisible({ timeout: 120_000 });
+    await expect(blockers).toContainText('work.title_too_long');
+    await expect(blockers).toContainText(blockedTitle.length.toString());
+    await expect(page.getByTestId('publish-button')).toBeDisabled();
+    await blockers.getByRole('button', { name: '去处理' }).first().click();
+
+    // 改回合法标题并保存；保存成功后回预览，自检应放行。
+    await expect(page.getByRole('heading', { name: '编辑作品' })).toBeVisible();
+    await expect(page.locator('#work-editor-title')).toHaveValue(blockedTitle);
+    await page.locator('#work-editor-title').fill('旷野独帧');
+    await page.locator('[data-psb="save-dock-save"]').click();
+    await expect(page.locator('[data-psb="save-dock"]')).toHaveAttribute('data-state', 'saved', {
+      timeout: 30_000,
+    });
+
+    await nav.getByRole('link', { name: '预览', exact: true }).click();
+    await expect(page.getByTestId('publish-precheck')).toContainText('无阻塞结论', {
+      timeout: 120_000,
+    });
+    await expect(page.getByTestId('publish-button')).toBeEnabled();
+    await page.getByTestId('publish-recheck').click();
+    await expect(page.getByTestId('publish-precheck')).toContainText('无阻塞结论');
+
+    // 发布前确认：站点名 / 输出目录 / 覆盖哪次发布 / 不可撤回。
+    await page.getByTestId('publish-button').click();
+    const dialog = page.locator('[data-psb="confirm-dialog"]');
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText('典型样本');
+    await expect(dialog).toContainText('dist/zh-CN/');
+    await expect(dialog).toContainText('首次发布');
+    await expect(dialog).toContainText('不能从界面撤回');
+    await dialog.locator('[data-psb="confirm-dialog-confirm"]').click();
+
+    // 成功卡就地显示；记录刷新后卡里补出 publishId（成功态不重复记录块）。
+    const success = page.getByTestId('publish-success');
+    await expect(success).toBeVisible({ timeout: 120_000 });
+    const publishIdCell = success.locator('dd code').first();
+    await expect(publishIdCell).toBeVisible({ timeout: 30_000 });
+    const publishId = (await publishIdCell.textContent()) ?? '';
+    expect(publishId.length).toBeGreaterThan(0);
+
+    // 失败分支：POST 失败不抹掉上一次成功记录。
+    await page.route('**/api/publish', (route) =>
+      route.fulfill({
+        status: 500,
+        contentType: 'application/json',
+        body: JSON.stringify({ ok: false, errorKind: 'internal' }),
+      }),
+    );
+    await page.getByTestId('publish-button').click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText('覆盖的发布');
+    await dialog.locator('[data-psb="confirm-dialog-confirm"]').click();
+    const failure = page.getByTestId('publish-failure');
+    await expect(failure).toBeVisible({ timeout: 30_000 });
+    await expect(failure).toContainText('程序内部错误');
+    await expect(page.getByTestId('publish-record')).toContainText(publishId);
+  } finally {
+    writeFileSync(workFile, original, 'utf8');
+  }
 });
 
 test('发布后 dist/<locale>/publish-record.json 存在且字段齐全（Wave 5 S6-4）', () => {
@@ -149,7 +265,9 @@ test('发布后 dist/<locale>/publish-record.json 存在且字段齐全（Wave 5
   expect(typeof (raw as { manifestDigest?: unknown }).manifestDigest).toBe('string');
 });
 
-test('模板换版：设置页选内置预设 → 换用 → 提示需要重新构建（Wave 5 S6-5）', async ({ page }) => {
+test('模板换版：选预设 → 四块变更预览 → 确认 → 提示需要重新构建（Wave 5 S6-5 / B1 S4）', async ({
+  page,
+}) => {
   await page.addInitScript((token: string) => {
     window.sessionStorage.setItem('psb.studio.token', token);
   }, readToken());
@@ -158,11 +276,23 @@ test('模板换版：设置页选内置预设 → 换用 → 提示需要重新�
   const nav = page.getByRole('list', { name: '工作台导航' });
   await nav.getByRole('link', { name: '设置', exact: true }).click();
 
-  // 版式卡片：内置两个预设 + 当前用户模板；选「编辑黑金」换过去。
+  // 版式卡片：内置两个预设 + 当前用户模板；选「编辑黑金」，先看变更预览。
+  // 单选输入是视觉隐藏的（卡片整体可点），直接 check() 会卡在 actionability。
   const radio = page.getByRole('radio', { name: /编辑黑金/ });
-  await expect(radio).toBeVisible();
-  await radio.check();
-  await page.getByRole('button', { name: '换用此版式' }).click();
+  await expect(radio).toBeAttached();
+  await radio.check({ force: true });
+  await page.getByTestId('template-preview-button').click();
+
+  const dialog = page.locator('[data-psb="confirm-dialog"]');
+  await expect(dialog).toBeVisible();
+  for (const block of ['compatibility', 'retention', 'schematic', 'impact']) {
+    await expect(page.getByTestId(`swap-block-${block}`)).toBeVisible();
+  }
+  // 预检读接口是异步的：等兼容性结论落地再点确认。
+  await expect(page.getByTestId('swap-block-compatibility')).not.toContainText('正在读取');
+  const confirm = page.getByRole('button', { name: '确认更换' });
+  await expect(confirm).toBeEnabled();
+  await confirm.click();
 
   const done = page.getByTestId('template-swap-done');
   await expect(done).toBeVisible({ timeout: 30_000 });
@@ -297,4 +427,240 @@ test('导入：扫描目录 → 勾选候选 → 应用（建单图作品）（W
   await expect(page.getByText('导入完成：新增 2 张，跳过 0 张。')).toBeVisible({
     timeout: 60_000,
   });
+});
+
+test('导入：默认全选与建作品 → 应用后停留摘要四计数 + 去预览（B1 S2）', async ({ page }) => {
+  // 独立来源目录：与上一条用例字节不同，避免被判成重复而默认不选。
+  mkdirSync(IMPORT_SUMMARY_SOURCE_DIR, { recursive: true });
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+    'base64',
+  );
+  writeFileSync(
+    join(IMPORT_SUMMARY_SOURCE_DIR, 'e2e-summary-a.png'),
+    Buffer.concat([png, Buffer.from('summary-a')]),
+  );
+  writeFileSync(
+    join(IMPORT_SUMMARY_SOURCE_DIR, 'e2e-summary-b.png'),
+    Buffer.concat([png, Buffer.from('summary-b')]),
+  );
+
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/');
+  const nav = page.getByRole('list', { name: '工作台导航' });
+  await nav.getByRole('link', { name: '导入', exact: true }).click();
+
+  await page.getByRole('textbox', { name: '照片目录' }).fill(IMPORT_SUMMARY_SOURCE_DIR);
+  await page.getByRole('button', { name: '扫描目录' }).click();
+  await expect(page.getByText('目录里共 2 个图片文件，可导入 2 张。')).toBeVisible({
+    timeout: 30_000,
+  });
+
+  // 新图默认全选、创建作品默认开；吸底条给出已选计数。
+  await expect(page.getByRole('checkbox', { name: 'e2e-summary-a.png' })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'e2e-summary-b.png' })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: '每张照片建一个单图作品' })).toBeChecked();
+  await expect(page.getByText('已选 2 张')).toBeVisible();
+
+  await page.getByRole('button', { name: '导入所选' }).click();
+  await expect(page.getByRole('status')).toHaveText('导入完成：新增 2 张，跳过 0 张。', {
+    timeout: 60_000,
+  });
+
+  // 不自动跳页：摘要留在导入页，四行计数齐全，「去预览」是次按钮。
+  await expect(page.getByRole('heading', { name: '导入摘要' })).toBeVisible();
+  const rows = page.locator('.psb-import-summary .psb-import-summary-row');
+  await expect(rows).toHaveCount(4);
+  await expect(rows.nth(0)).toHaveText(/本次处理\s*2/);
+  await expect(rows.nth(1)).toHaveText(/新增\s*2/);
+  await expect(rows.nth(2)).toHaveText(/跳过\s*0/);
+  await expect(rows.nth(3)).toHaveText(/异常\s*0/);
+  await expect(page.getByRole('link', { name: '去预览' })).toHaveAttribute('href', '#/preview');
+
+  // 应用后重扫：已导入的两行标「已导入」，勾选清空但摘要不被覆盖。
+  await expect(page.locator('.psb-import-dock-count')).toHaveText('已选 0 张', {
+    timeout: 30_000,
+  });
+  await expect(page.locator('[data-psb="import-queue-row"][data-status="done"]')).toHaveCount(2);
+  await expect(page.getByRole('status')).toHaveText('导入完成：新增 2 张，跳过 0 张。');
+});
+
+test('单图编辑器：改标题 → 保存 → 刷新仍在（B1 S3）', async ({ page }) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/#/works/01JD8Q2W3X4Y5Z6A7B8C9DW002');
+  await expect(page.getByRole('heading', { name: '编辑作品' })).toBeVisible();
+  const title = page.getByRole('textbox', { name: '标题' });
+  await expect(title).toHaveValue('旷野独帧');
+
+  // 用页面内的保存主按钮（不走 Ctrl+S，避免和浏览器快捷键抢焦点）。
+  await title.fill('旷野独帧（B1）');
+  await page.locator('[data-psb="save-dock-save"]').click();
+  await expect(page.locator('[data-psb="save-dock"]')).toHaveAttribute('data-state', 'saved', {
+    timeout: 30_000,
+  });
+
+  // 刷新是重新读盘：标题来自 frontmatter，不是会话态。
+  await page.reload();
+  await expect(page.getByRole('textbox', { name: '标题' })).toHaveValue('旷野独帧（B1）');
+});
+
+test('未保存离开：三选一齐全，留在本页 / 放弃改动 / 保存并离开（B1 S3）', async ({ page }) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/#/works/01JD8Q2W3X4Y5Z6A7B8C9DW002');
+  await expect(page.getByRole('heading', { name: '编辑作品' })).toBeVisible();
+  const title = page.getByRole('textbox', { name: '标题' });
+  const savedTitle = await title.inputValue();
+  const nav = page.getByRole('list', { name: '工作台导航' });
+  const dialog = page.getByRole('dialog', { name: '有未保存的修改' });
+
+  // 一：留在本页——对话框关掉，输入保持原样，路由不变。
+  await title.fill('未保存的标题');
+  await nav.getByRole('link', { name: '素材库', exact: true }).click();
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('button', { name: '留在本页' })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: '放弃改动' })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: '保存并离开' })).toBeVisible();
+  await dialog.getByRole('button', { name: '留在本页' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(/#\/works\/01JD8Q2W3X4Y5Z6A7B8C9DW002/);
+  await expect(title).toHaveValue('未保存的标题');
+
+  // 二：放弃改动——离开到素材库，再回来读到的仍是上次落盘的标题。
+  await nav.getByRole('link', { name: '素材库', exact: true }).click();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: '放弃改动' }).click();
+  await expect(page.getByRole('heading', { name: '素材库' })).toBeVisible();
+  await page.goto('/#/works/01JD8Q2W3X4Y5Z6A7B8C9DW002');
+  await expect(page.getByRole('textbox', { name: '标题' })).toHaveValue(savedTitle);
+
+  // 三：保存并离开——先落盘再走，回到编辑器能读出新标题。
+  const nextTitle = page.getByRole('textbox', { name: '标题' });
+  await nextTitle.fill('保存并离开（B1）');
+  await nav.getByRole('link', { name: '作品', exact: true }).click();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: '保存并离开' }).click();
+  await expect(page.getByRole('heading', { name: '作品', exact: true })).toBeVisible();
+  await page.goto('/#/works/01JD8Q2W3X4Y5Z6A7B8C9DW002');
+  await expect(page.getByRole('textbox', { name: '标题' })).toHaveValue('保存并离开（B1）');
+});
+
+test('合集：删除含下级合集被阻止并回显牵连名称（B1 S3；替代素材删除用例）', async ({ page }) => {
+  // 交付说明：B1 任务书要求「删除被引用素材被阻止」，但客户端没有素材删除接口
+  //（client.ts 只有 work / page / collection 三条 delete）；这里用同族的
+  //「删除有子合集的合集」覆盖引用阻止与提示链路，差额登记在工作树手记。
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/#/collections');
+  await expect(page.getByRole('heading', { name: '合集', exact: true })).toBeVisible();
+  const row = page.locator('[data-psb="collection-row"]').filter({ hasText: '山野合集' });
+  await row.locator('[data-psb="collection-select"]').click();
+  await expect(page.locator('[data-psb="collection-row"][data-selected="true"]')).toHaveCount(1);
+
+  await page.locator('[data-psb="collection-delete"]').click();
+  const dialog = page.getByRole('dialog', { name: '删除合集' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: '确认删除' }).click();
+
+  const danger = page.locator('[data-psb="collection-danger"]');
+  await expect(
+    danger.getByText('删除失败：这个合集还有下级合集，先把它们移走或删除。'),
+  ).toBeVisible({ timeout: 30_000 });
+  await expect(danger.getByText(/河岸子集/)).toBeVisible();
+  await expect(page.locator('[data-psb="collection-delete-cancel"]')).toBeVisible();
+  await expect(
+    page.locator('[data-psb="collection-row"]').filter({ hasText: '山野合集' }),
+  ).toBeVisible();
+});
+
+test('模板换版：新模板不接受现有模块 → 预检拦住确认（B1 S4）', async ({ page }) => {
+  // 造一份「只接受 catalog」的项目模板：首页还有 section / gallery 模块，
+  // 预检应给出不兼容清单并禁止确认；服务端不收到换版请求。
+  const source = join(PROJECT_DIR, 'templates', 'user-xx');
+  const target = join(PROJECT_DIR, 'templates', 'incompat-xx');
+  rmSync(target, { recursive: true, force: true });
+  cpSync(source, target, { recursive: true });
+  const manifestPath = join(target, 'template.json');
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
+    templateId: string;
+    name: Record<string, string>;
+    slots: { name: string; accepts: string[] }[];
+  };
+  manifest.templateId = 'incompat-xx';
+  manifest.name = { 'zh-CN': '受限模板', en: 'Incompat XX' };
+  const bodySlot = manifest.slots.find((slot) => slot.name === 'page.body');
+  if (bodySlot === undefined) {
+    throw new Error('夹具模板缺少 page.body 槽位');
+  }
+  bodySlot.accepts = ['catalog'];
+  writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+
+  const projectPath = join(PROJECT_DIR, 'project.json');
+  const presetBefore = (
+    JSON.parse(readFileSync(projectPath, 'utf8')) as {
+      site: { preset: string };
+    }
+  ).site.preset;
+
+  try {
+    await page.addInitScript((token: string) => {
+      window.sessionStorage.setItem('psb.studio.token', token);
+    }, readToken());
+
+    await page.goto('/');
+    const nav = page.getByRole('list', { name: '工作台导航' });
+    await nav.getByRole('link', { name: '设置', exact: true }).click();
+
+    const radio = page.getByRole('radio', { name: /受限模板/ });
+    await expect(radio).toBeAttached();
+    await radio.check({ force: true });
+    await page.getByTestId('template-preview-button').click();
+
+    const compatibility = page.getByTestId('swap-block-compatibility');
+    await expect(compatibility).toContainText('这些模块类型不被新模板接受', {
+      timeout: 30_000,
+    });
+    await expect(compatibility).toContainText('section');
+    await expect(compatibility).toContainText('gallery');
+    await expect(page.getByRole('button', { name: '确认更换' })).toBeDisabled();
+
+    // 关掉弹层后设置未变：预检只是预览，确认不可达就不会写盘。
+    await page.locator('[data-psb="confirm-dialog-cancel"]').click();
+    await expect(page.getByTestId('swap-block-compatibility')).toHaveCount(0);
+    const presetAfter = (
+      JSON.parse(readFileSync(projectPath, 'utf8')) as {
+        site: { preset: string };
+      }
+    ).site.preset;
+    expect(presetAfter).toBe(presetBefore);
+  } finally {
+    rmSync(target, { recursive: true, force: true });
+  }
+});
+
+test('模板复制：新 id 与项目已有模板重名 → 行内报错并禁用复制（B1 S4）', async ({ page }) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/');
+  const nav = page.getByRole('list', { name: '工作台导航' });
+  await nav.getByRole('link', { name: '设置', exact: true }).click();
+
+  const copyTo = page.getByRole('textbox', { name: '新模板 id' });
+  await expect(copyTo).toBeVisible();
+  await copyTo.fill('user-xx');
+
+  await expect(page.getByTestId('template-copy-id-error')).toContainText('项目里已有同名模板');
+  await expect(page.getByRole('button', { name: '复制到项目' })).toBeDisabled();
 });

@@ -1,25 +1,33 @@
 /**
- * 工作台容器：三栏壳（AppShell）+ hash 路由 + 数据装配。
+ * 工作台容器：侧栏 + 主区 + 诊断抽屉（AppShell）+ hash 路由 + 数据装配。
  *
  * - 数据只经 StudioClient（本机 HTTP 或 mock）；界面层不碰 fs / git（§11.1）。
- * - 右栏诊断：界面拿 `{ code, params }`，按 code 查表渲染（§6.2 / §11.5），
+ * - 诊断：界面拿 `{ code, params }`，按 code 查表渲染（§6.2 / §11.5），
  *   `Diagnostic` → `DiagnosisView` 的映射在 data/mapping.ts（P-Q07）。
  * - hash 变化由浏览器原生 `hashchange` 驱动，导航项是普通 `<a href="#/…">`。
  * - `.lock` 非空时主区顶部挂 ReadOnlyBanner（M09-R03：不自动解锁，只提示）。
+ * - 抽屉开合按路由记默认值：project / preview 展开，其余收起；<1366 是带遮罩
+ *   的覆盖式，默认全收起（自动展开会挡住刚进入的页面）。手动开合在本次会话
+ *   内按路由保留。侧栏底部状态条是唯一入口。
  * - Node/SSR 环境（单测）没有 window，`readCurrentRoute` 回默认入口；副作用
  *   都在 effect 里，renderToStaticMarkup 只会渲染加载态与壳结构。
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
-import { AppShell, ReadOnlyBanner, ThemeProvider } from '@psb/ui-kit';
+import { AppShell, NavIcon, ReadOnlyBanner, ThemeProvider } from '@psb/ui-kit';
 import type { DiagnosisView } from '@psb/ui-kit';
 
 import { interpolate, messages } from './messages.js';
 import { errorKindLabels } from './messages.js';
-import { pageStyle } from './styles.js';
-import { ROUTE_ORDER, readCurrentRoute, routeToHash, workEditorHash } from './router.js';
+import { readCurrentRoute, routeToHash, workEditorHash } from './router.js';
 import type { AppRoute, RouteId } from './router.js';
-import { DiagnosticsPanel } from './DiagnosticsPanel.js';
+import {
+  DEFAULT_DRAWER_CLOSED,
+  DEFAULT_DRAWER_OPEN,
+  DIAGNOSTICS_DRAWER_ID,
+  NAV_GROUPS,
+} from './navigation.js';
+import { DiagnosticsPanel, DiagnosticsTrigger } from './DiagnosticsPanel.js';
 import { ProjectOverviewPage } from '../routes/ProjectOverviewPage.js';
 import type { TimelineBlock } from '../routes/ProjectOverviewPage.js';
 import { WorksPage } from '../routes/WorksPage.js';
@@ -28,9 +36,16 @@ import { PagesPage } from '../routes/PagesPage.js';
 import { SettingsPage } from '../routes/SettingsPage.js';
 import type { SaveOutcome } from '../routes/SettingsPage.js';
 import { PreviewPage } from '../routes/PreviewPage.js';
-import { initialBuildView, canStartBuild, reduceBuildEvent } from '../data/build-events.js';
+import {
+  initialBuildView,
+  canStartBuild,
+  isEventForBuildTask,
+  reduceBuildEvent,
+} from '../data/build-events.js';
 import type { BuildViewState } from '../data/build-events.js';
 import { StudioClientContext } from '../data/context.js';
+import { ImageStoreContext } from '../data/image-context.js';
+import { createImageStore } from '../data/images.js';
 import type { StudioClient } from '../data/client.js';
 import { toDiagnosisViews, toProblemViews } from '../data/mapping.js';
 import type { AppDiagnostic, ErrorKind, PreviewProbe, StatePayload } from '../data/types.js';
@@ -47,12 +62,29 @@ type SnapshotState =
 
 const DEFAULT_PREVIEW_LOCALE = 'zh-CN';
 
+/** 推挤与覆盖的分界（visual-restoration-plan.md §3.4）。SSR 无 window 时按推挤式渲染。 */
+function initialDrawerState(): Readonly<Record<RouteId, boolean>> {
+  const push =
+    typeof window === 'undefined' || typeof window.matchMedia !== 'function'
+      ? true
+      : window.matchMedia('(min-width: 1366px)').matches;
+  return push ? DEFAULT_DRAWER_OPEN : DEFAULT_DRAWER_CLOSED;
+}
+
 export interface StudioAppProps {
   readonly client: StudioClient;
 }
 
 export function StudioApp(props: StudioAppProps): ReactElement {
   const client = props.client;
+  const imageStore = useMemo(() => createImageStore(client), [client]);
+
+  useEffect(
+    () => () => {
+      imageStore.clear();
+    },
+    [imageStore],
+  );
 
   const [route, setRoute] = useState<AppRoute>(readCurrentRoute);
   const [snapshot, setSnapshot] = useState<SnapshotState>({ status: 'loading' });
@@ -62,6 +94,11 @@ export function StudioApp(props: StudioAppProps): ReactElement {
   const [checking, setChecking] = useState(false);
   const [preview, setPreview] = useState<PreviewProbe>({ state: 'unknown' });
   const [build, setBuild] = useState<BuildViewState>(initialBuildView);
+  // 本次构建任务的 id：发布任务走同一条事件流，只有认领自己发起的构建才更新预览态。
+  const buildTaskId = useRef<string | null>(null);
+  const [drawerByRoute, setDrawerByRoute] =
+    useState<Readonly<Record<RouteId, boolean>>>(initialDrawerState);
+  const drawerOpen = drawerByRoute[route.page];
 
   useEffect(() => {
     const onHashChange = (): void => {
@@ -127,12 +164,14 @@ export function StudioApp(props: StudioAppProps): ReactElement {
     }
     // 先落「排队」：真实服务是异步任务，三帧进度由 /api/events 推进；
     // mock 没有事件流，响应回来时直接标完成（iframe 带 taskId 当版本号）。
+    buildTaskId.current = null;
     setBuild({ status: 'running', phase: 'queued', done: 0, total: 1 });
     void client.buildPreview().then((result) => {
       if (!result.ok) {
         setBuild({ status: 'failed', errorKind: result.errorKind });
         return;
       }
+      buildTaskId.current = result.value.taskId;
       if (client.mode === 'mock') {
         // mock 同步完成（probe 立刻 ready）；真实服务的完成信号只来自事件流。
         setBuild({ status: 'done', buildId: result.value.taskId });
@@ -144,7 +183,6 @@ export function StudioApp(props: StudioAppProps): ReactElement {
   useEffect(
     () =>
       client.subscribe((event) => {
-        setBuild((previous) => reduceBuildEvent(previous, event));
         if (event.type === 'task.done' && event.ok) {
           // 预览与发布走同一条成功收尾；壳只在窗口不可见时发通知，失败不打扰。
           void window.psbDesktop?.notifyBuildDone().catch(() => undefined);
@@ -153,6 +191,10 @@ export function StudioApp(props: StudioAppProps): ReactElement {
           // 构建完成才探测：任务队列里 precheck/write 之间探测只会拿到旧的 missing。
           refreshPreview();
         }
+        if (!isEventForBuildTask(event, buildTaskId.current)) {
+          return;
+        }
+        setBuild((previous) => reduceBuildEvent(previous, event));
       }),
     [client, refreshPreview],
   );
@@ -197,70 +239,107 @@ export function StudioApp(props: StudioAppProps): ReactElement {
     }
   }, []);
 
+  const toggleDrawer = useCallback((): void => {
+    setDrawerByRoute((previous) => ({ ...previous, [route.page]: !previous[route.page] }));
+  }, [route.page]);
+  const closeDrawer = useCallback((): void => {
+    setDrawerByRoute((previous) => ({ ...previous, [route.page]: false }));
+  }, [route.page]);
+
+  const diagnosisItems = [
+    ...toProblemViews(snapshot.status === 'ready' ? (snapshot.data.problems ?? []) : []),
+    ...diagnosisViews,
+  ];
+
   return (
-    <StudioClientContext.Provider value={client}>
-      <ThemeProvider>
-        <AppShell
-          nav={<NavList route={route.page} />}
-          main={
-            <MainArea
-              route={route}
-              client={client}
-              snapshot={snapshot}
-              timeline={timeline}
-              saveProject={saveProject}
-              onImported={fetchSnapshot}
-              onWorkSaved={fetchSnapshot}
-              onOpenWork={openWork}
-              onOpenWorksList={openWorksList}
-              previewLocale={previewLocale}
-              preview={preview}
-              build={build}
-              onBuild={buildPreview}
-              onRefresh={refreshPreview}
-            />
-          }
-          aside={
-            <>
-              {checkError === null ? null : (
-                <p role="alert" style={pageStyle}>
-                  {messages.app.loadFailed}：{errorKindLabels[checkError]}
-                </p>
-              )}
-              <DiagnosticsPanel
-                items={[
-                  ...toProblemViews(
-                    snapshot.status === 'ready' ? (snapshot.data.problems ?? []) : [],
-                  ),
-                  ...diagnosisViews,
-                ]}
-                checking={checking}
-                onRunCheck={runCheck}
+    <ImageStoreContext.Provider value={imageStore}>
+      <StudioClientContext.Provider value={client}>
+        <ThemeProvider>
+          <AppShell
+            skipLabel={messages.app.skipToMain}
+            brand={
+              <div className="psb-brand-block">
+                <span aria-hidden="true" className="psb-brand-mark">
+                  PS
+                </span>
+                <span className="psb-brand-text">
+                  <span className="psb-brand-title">{messages.brand.title}</span>
+                  <span className="psb-brand-subtitle">{messages.brand.subtitle}</span>
+                </span>
+              </div>
+            }
+            nav={<NavList route={route.page} />}
+            status={
+              <DiagnosticsTrigger
+                items={diagnosisItems}
+                onToggle={toggleDrawer}
+                open={drawerOpen}
               />
-            </>
-          }
-        />
-      </ThemeProvider>
-    </StudioClientContext.Provider>
+            }
+            main={
+              <MainArea
+                route={route}
+                client={client}
+                snapshot={snapshot}
+                timeline={timeline}
+                saveProject={saveProject}
+                onImported={fetchSnapshot}
+                onWorkSaved={fetchSnapshot}
+                onOpenWork={openWork}
+                onOpenWorksList={openWorksList}
+                previewLocale={previewLocale}
+                preview={preview}
+                build={build}
+                onBuild={buildPreview}
+                onRefresh={refreshPreview}
+              />
+            }
+            drawerOpen={drawerOpen}
+            drawerTitle={messages.drawer.title}
+            drawerCloseLabel={messages.drawer.close}
+            drawerId={DIAGNOSTICS_DRAWER_ID}
+            onDrawerClose={closeDrawer}
+            aside={
+              <>
+                {checkError === null ? null : (
+                  <p className="psb-drawer-error" role="alert">
+                    {messages.app.loadFailed}：{errorKindLabels[checkError]}
+                  </p>
+                )}
+                <DiagnosticsPanel
+                  items={diagnosisItems}
+                  checking={checking}
+                  onRunCheck={runCheck}
+                />
+              </>
+            }
+          />
+        </ThemeProvider>
+      </StudioClientContext.Provider>
+    </ImageStoreContext.Provider>
   );
 }
 
 function NavList(props: { route: RouteId }): ReactElement {
   return (
-    <ul aria-label={messages.app.navLabel} style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-      {ROUTE_ORDER.map((id) => (
-        <li key={id}>
-          <a
-            href={routeToHash(id)}
-            aria-current={props.route === id ? 'page' : undefined}
-            style={{
-              color: 'var(--gold)',
-              fontFamily: 'var(--sans)',
-              fontSize: 'var(--text-base)',
-            }}
-          >
-            {messages.nav[id]}
-          </a>
+    <ul aria-label={messages.app.navLabel} className="psb-nav">
+      {NAV_GROUPS.map((group) => (
+        <li className="psb-nav-group" key={group.id}>
+          <span className="psb-nav-caption">{messages.navGroups[group.id]}</span>
+          <ul className="psb-nav-group-list">
+            {group.items.map((item) => (
+              <li key={item.id}>
+                <a
+                  aria-current={props.route === item.id ? 'page' : undefined}
+                  className="psb-nav-item"
+                  href={routeToHash(item.id)}
+                >
+                  <NavIcon name={item.icon} />
+                  <span className="psb-nav-label">{messages.nav[item.id]}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </li>
       ))}
     </ul>
@@ -289,19 +368,13 @@ function MainArea(props: {
   onRefresh: () => void;
 }): ReactElement {
   if (props.snapshot.status === 'loading') {
-    return (
-      <div style={pageStyle}>
-        <p>{messages.app.loading}</p>
-      </div>
-    );
+    return <p>{messages.app.loading}</p>;
   }
   if (props.snapshot.status === 'error') {
     return (
-      <div style={pageStyle}>
-        <p role="alert">
-          {messages.app.loadFailed}：{errorKindLabels[props.snapshot.errorKind]}
-        </p>
-      </div>
+      <p role="alert">
+        {messages.app.loadFailed}：{errorKindLabels[props.snapshot.errorKind]}
+      </p>
     );
   }
   const data = props.snapshot.data;
@@ -310,7 +383,7 @@ function MainArea(props: {
   // 坏文件不让整页失败：列表照常渲染，顶部提示一句、明细在右栏（S3）。
   const problemsBanner =
     problems.length === 0 ? null : (
-      <p role="alert" style={{ color: 'var(--danger, #b42318)' }}>
+      <p className="psb-problems-banner" role="alert">
         {interpolate(messages.app.problemsBanner, { count: problems.length })}
       </p>
     );
@@ -323,6 +396,9 @@ function MainArea(props: {
             project={data.project}
             counts={data.counts}
             timeline={props.timeline}
+            assets={data.assets ?? []}
+            works={data.works ?? []}
+            pages={data.pages ?? []}
           />
         </>
       );
@@ -338,7 +414,12 @@ function MainArea(props: {
           {banner}
           {problemsBanner}
           {props.route.workId === null ? (
-            <WorksPage client={props.client} works={data.works ?? []} total={data.counts.works} />
+            <WorksPage
+              client={props.client}
+              works={data.works ?? []}
+              total={data.counts.works}
+              assets={data.assets ?? []}
+            />
           ) : workSummary?.kind === 'series' ? (
             <SeriesEditorPage
               key={props.route.workId}
@@ -351,6 +432,8 @@ function MainArea(props: {
             <WorkEditorPage
               key={props.route.workId}
               workId={props.route.workId}
+              assets={data.assets ?? []}
+              works={data.works ?? []}
               onSaved={props.onWorkSaved}
             />
           )}
@@ -424,6 +507,8 @@ function MainArea(props: {
             onSave={props.saveProject}
             client={props.client}
             lang={data.project.site.sourceLocale}
+            pages={data.pages ?? []}
+            onBuildPreview={props.onBuild}
           />
         </>
       );
@@ -435,6 +520,7 @@ function MainArea(props: {
           build={props.build}
           onBuild={props.onBuild}
           onRefresh={props.onRefresh}
+          siteName={data.project.site.name}
           client={props.client}
         />
       );

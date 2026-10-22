@@ -17,6 +17,8 @@ const CODE_MESSAGES: Readonly<Record<string, string>> = {
   'work.cover_not_in_members': '组照封面不在成员里（封面素材 {coverAssetId}）',
   'work.series_single_member': '组照只有 {memberCount} 张，建议改为单图作品',
   'work.missing_asset': '作品引用的素材 {assetId} 不存在（字段 {field}）',
+  'work.title_too_long':
+    '{entityKind} {entityId} 的标题共 {length} 个字符，超过上限 {max}，请缩短后再保存',
   'page.nav_missing_translation': '导航第 {navIndex} 项缺 {locale} 文案',
   'page.catalog_target_missing': '目录项没有目标页',
   'project.locale_not_declared': '语言 {locale} 未在项目里声明（声明于 {path}）',
@@ -55,7 +57,8 @@ export function toProblemViews(problems: readonly ContentProblem[]): readonly Di
   }));
 }
 
-function messageOf(diagnostic: AppDiagnostic): string {
+/** 诊断 code + params → 可读句子；缺表回 code 本身（发布面板与右栏共用）。 */
+export function diagnosticMessage(diagnostic: AppDiagnostic): string {
   const template = CODE_MESSAGES[diagnostic.code];
   if (template === undefined) {
     // 缺键回 code 本身（与 @psb/i18n 的 `[code]` 占位同一思路）：
@@ -77,7 +80,7 @@ export function toDiagnosisView(diagnostic: AppDiagnostic): DiagnosisView {
   const view: DiagnosisView = {
     code: diagnostic.code,
     severity: diagnostic.severity,
-    message: messageOf(diagnostic),
+    message: diagnosticMessage(diagnostic),
     targetLabel: targetLabelOf(diagnostic.target),
   };
   const evidencePath = diagnostic.evidence?.path;

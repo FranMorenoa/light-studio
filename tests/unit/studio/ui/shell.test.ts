@@ -7,7 +7,8 @@ import { describe, expect, it } from 'vitest';
 import { createElement, renderToStaticMarkup } from '../../../../apps/studio/src/ui/testing.js';
 import { StudioApp } from '../../../../apps/studio/src/ui/app/StudioApp.js';
 import { messages } from '../../../../apps/studio/src/ui/app/messages.js';
-import { ROUTE_ORDER, routeToHash } from '../../../../apps/studio/src/ui/app/router.js';
+import { NAV_GROUPS } from '../../../../apps/studio/src/ui/app/navigation.js';
+import { routeToHash } from '../../../../apps/studio/src/ui/app/router.js';
 import { createMockClient } from '../../../../apps/studio/src/ui/data/mock.js';
 
 function renderShell(): string {
@@ -15,13 +16,18 @@ function renderShell(): string {
 }
 
 describe('StudioApp 壳结构', () => {
-  it('左侧导航包含六个入口链接，顺序固定', () => {
+  it('左侧导航包含八个入口链接，按分组顺序排列', () => {
     const html = renderShell();
     let cursor = -1;
-    for (const route of ROUTE_ORDER) {
-      const at = html.indexOf(`href="${routeToHash(route)}"`);
-      expect(at, `缺少入口 ${route}`).toBeGreaterThan(cursor);
-      cursor = at;
+    for (const group of NAV_GROUPS) {
+      const captionAt = html.indexOf(`>${messages.navGroups[group.id]}<`);
+      expect(captionAt, `缺少分组 ${group.id}`).toBeGreaterThan(cursor);
+      cursor = captionAt;
+      for (const item of group.items) {
+        const at = html.indexOf(`href="${routeToHash(item.id)}"`);
+        expect(at, `缺少入口 ${item.id}`).toBeGreaterThan(cursor);
+        cursor = at;
+      }
     }
   });
 

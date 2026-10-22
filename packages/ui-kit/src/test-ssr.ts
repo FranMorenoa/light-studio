@@ -6,4 +6,5 @@
  * `renderToStaticMarkup` 由本文件从包内转发给单测使用。
  * 业务代码不得 import 本文件。
  */
+export { createElement } from 'react';
 export { renderToStaticMarkup } from 'react-dom/server';

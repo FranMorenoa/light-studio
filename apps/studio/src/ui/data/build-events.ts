@@ -60,6 +60,17 @@ export function reduceBuildEvent(state: BuildViewState, event: BuildEvent): Buil
   }
 }
 
+/**
+ * 事件是否属于本次构建：发布任务也走 `task.progress` / `task.done`，不按 taskId
+ * 认领会把发布进度画进预览工具条。`preview.ready` 不带 taskId，只由构建产生。
+ */
+export function isEventForBuildTask(event: BuildEvent, taskId: string | null): boolean {
+  if (event.type === 'preview.ready') {
+    return true;
+  }
+  return taskId !== null && event.taskId === taskId;
+}
+
 /** 「构建预览」按钮在什么时候可点：只有空闲/失败/已完成时；进行中与提交中不可重复点。 */
 export function canStartBuild(state: BuildViewState): boolean {
   return state.status !== 'running';

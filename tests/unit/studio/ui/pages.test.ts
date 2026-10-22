@@ -19,11 +19,15 @@ import { SettingsPage } from '../../../../apps/studio/src/ui/routes/SettingsPage
 import { PreviewPage } from '../../../../apps/studio/src/ui/routes/PreviewPage.js';
 import { createMockClient } from '../../../../apps/studio/src/ui/data/mock.js';
 import { toDiagnosisViews } from '../../../../apps/studio/src/ui/data/mapping.js';
+import { ImageStoreContext } from '../../../../apps/studio/src/ui/data/image-context.js';
+import { createImageStore } from '../../../../apps/studio/src/ui/data/images.js';
 import type {
+  AssetSummaryView,
   CountsPayload,
   PageSummaryView,
   ProjectView,
   SiteView,
+  WorkSummaryView,
 } from '../../../../apps/studio/src/ui/data/types.js';
 
 const SITE: SiteView = {
@@ -51,6 +55,17 @@ function render(component: React.ReactElement): string {
   return renderToStaticMarkup(component);
 }
 
+/** 页面里的叶子组件按需取图；SSR 不跑 effect，注入一个空 store 即可。 */
+function renderWithImages(component: React.ReactElement): string {
+  const store = createImageStore({
+    assetImage: () => Promise.resolve(null),
+    importThumb: () => Promise.resolve(null),
+  });
+  return renderToStaticMarkup(
+    createElement(ImageStoreContext.Provider, { value: store }, component),
+  );
+}
+
 describe('ProjectOverviewPage', () => {
   it('展示名称、双语、结构版本与模板预设', () => {
     const html = render(createElement(ProjectOverviewPage, { project: PROJECT, counts: COUNTS }));
@@ -60,11 +75,67 @@ describe('ProjectOverviewPage', () => {
     expect(html).toContain('editorial-black');
   });
 
-  it('展示内容计数', () => {
+  it('四项指标卡展示内容计数，并保留「内容计数」可访问标题', () => {
     const html = render(createElement(ProjectOverviewPage, { project: PROJECT, counts: COUNTS }));
     expect(html).toContain(messages.overview.countsHeading);
-    expect(html).toContain(`${messages.overview.countsLabels.works}：2</li>`);
-    expect(html).toContain(`${messages.overview.countsLabels.assets}：12</li>`);
+    // 四项指标：页面 3 / 作品 2 / 合集 1 / 素材 12
+    expect(html.split('data-psb="metric-card"').length - 1).toBe(4);
+    expect(html).toContain(`${messages.overview.countsLabels.works}</span>`);
+    expect(html).toContain('>2</strong>');
+    expect(html).toContain('>12</strong>');
+  });
+
+  it('最近素材：11 份以内逐条显示标题；没有素材时给出导入引导', () => {
+    const assets: readonly AssetSummaryView[] = [
+      {
+        id: '01JCQK5M7N9P2R4T6V8W0X8A',
+        path: 'assets/originals/aa71f0f1.png',
+        mime: 'image/png',
+        width: 1200,
+        height: 800,
+        sha256: 'aa71f0f1',
+        title: '巷口',
+      },
+    ];
+    const withAssets = renderWithImages(
+      createElement(ProjectOverviewPage, {
+        project: PROJECT,
+        counts: COUNTS,
+        assets,
+      }),
+    );
+    expect(withAssets).toContain(messages.overview.recentHeading);
+    expect(withAssets).toContain('巷口');
+    expect(withAssets).toContain('psb-overview-recent-item');
+
+    const empty = render(createElement(ProjectOverviewPage, { project: PROJECT, counts: COUNTS }));
+    expect(empty).toContain(messages.overview.recentEmptyTitle);
+    expect(empty).not.toContain('psb-overview-recent-item');
+  });
+
+  it('待办卡只列有计数的作品状态，全部干净时给「没有待办」', () => {
+    const works: readonly WorkSummaryView[] = [
+      { id: 'w1', kind: 'single', title: '巷口', badge: 'dirty' },
+      { id: 'w2', kind: 'series', title: '潮汐之间', badge: 'stale' },
+      { id: 'w3', kind: 'single', title: '窗', badge: 'idle' },
+    ];
+    const html = render(
+      createElement(ProjectOverviewPage, { project: PROJECT, counts: COUNTS, works }),
+    );
+    expect(html).toContain(messages.overview.todoHeading);
+    expect(html).toContain(messages.overview.todoDirty);
+    expect(html).toContain(messages.overview.todoStale);
+    expect(html).not.toContain(messages.overview.todoFailed);
+    expect(html).toContain(interpolate(messages.overview.todoCount, { count: 1 }));
+
+    const clean = render(
+      createElement(ProjectOverviewPage, {
+        project: PROJECT,
+        counts: COUNTS,
+        works: [{ id: 'w3', kind: 'single', title: '窗', badge: 'idle' }],
+      }),
+    );
+    expect(clean).toContain(messages.overview.todoNone);
   });
 });
 
@@ -84,7 +155,7 @@ describe('WorksPage', () => {
         throw new Error('mock state 不应失败');
       }
       const works = state.value.works ?? [];
-      const html = render(
+      const html = renderWithImages(
         createElement(WorksPage, { client, works, total: state.value.counts.works }),
       );
       expect(html).toContain('潮汐之间');
@@ -105,11 +176,13 @@ describe('WorksPage', () => {
       if (cover === undefined) {
         throw new Error('mock 里应有一件组照');
       }
-      const html = render(
+      const html = renderWithImages(
         createElement(WorksView, {
           works,
           total: works.length,
+          assets: [],
           seriesCounts: { [cover.id]: 12 },
+          usageByAssetId: {},
         }),
       );
       expect(html).toContain(interpolate(messages.works.seriesCount, { count: 12 }));
@@ -210,19 +283,67 @@ describe('PagesPage', () => {
     expect(html).not.toContain(messages.pages.delete);
     expect(html).not.toContain(messages.pages.deleteConfirm);
   });
+
+  it('S4 视觉骨架：页头计数 + 表格列齐全；删除入口只出现在非首页行', () => {
+    const pages: PageSummaryView[] = [
+      {
+        id: '01JD8Q2W3X4Y5Z6A7B8C9DP001',
+        kind: 'home',
+        title: '首页',
+        intro: {},
+        order: 0,
+        inNavigation: true,
+        withdrawn: false,
+      },
+      {
+        id: '01JD8Q2W3X4Y5Z6A7B8C9DP002',
+        kind: 'about',
+        title: '关于',
+        intro: { 'zh-CN': '作者与联系方式。' },
+        order: 1,
+        inNavigation: true,
+        withdrawn: false,
+      },
+      {
+        id: '01JD8Q2W3X4Y5Z6A7B8C9DP003',
+        kind: 'gallery',
+        title: '作品集',
+        intro: { 'zh-CN': '按合集组织。' },
+        order: 2,
+        inNavigation: false,
+        withdrawn: true,
+      },
+    ];
+    const html = render(
+      createElement(PagesPage, { client: createMockClient(), pages, sourceLocale: 'zh-CN' }),
+    );
+    expect(html).toContain(interpolate(messages.pages.total, { count: 3 }));
+    expect(html).toContain('data-psb="pages-page"');
+    expect(html).toContain('data-psb="workbench-table"');
+    expect(html).toContain(messages.pages.columns.intro);
+    expect(html).toContain(messages.pages.columns.actions);
+    expect(html).toContain(messages.pages.withdrawn);
+    expect([...html.matchAll(/data-psb="page-delete"/gu)]).toHaveLength(2);
+  });
 });
 
 describe('SettingsPage', () => {
-  it('只读站点信息 + 可编辑 basePath + 保存按钮', () => {
+  it('两栏：站点信息 + 可编辑 basePath + 吸底保存 + 版式卡区域', () => {
     const html = render(
       createElement(SettingsPage, {
         site: SITE,
         onSave: () => Promise.resolve({ ok: true as const, value: { savedAt: '', revision: 1 } }),
+        client: createMockClient(),
       }),
     );
+    expect(html).toContain('data-psb="settings-page"');
+    expect(html).toContain('data-psb="settings-grid"');
+    expect(html).toContain(messages.settings.siteCardTitle);
+    expect(html).toContain(messages.templates.heading);
     expect(html).toContain(messages.settings.basePathLabel);
     expect(html).toContain('value="/photo"');
     expect(html).toContain(messages.settings.save);
+    expect(html).toContain('data-psb="save-dock"');
     expect(html).toContain('临水映像');
     expect(html).toContain(messages.settings.rows.author);
   });
@@ -235,6 +356,7 @@ describe('PreviewPage', () => {
         locale: 'zh-CN',
         probe: { state: 'missing' },
         build: { status: 'idle' },
+        siteName: '临水映像',
         onBuild: () => undefined,
         onRefresh: () => undefined,
       }),
@@ -251,6 +373,7 @@ describe('PreviewPage', () => {
         locale: 'zh-CN',
         probe: { state: 'ready' },
         build: { status: 'idle' },
+        siteName: '临水映像',
         onBuild: () => undefined,
         onRefresh: () => undefined,
       }),
@@ -265,6 +388,7 @@ describe('PreviewPage', () => {
         locale: 'zh-CN',
         probe: { state: 'ready' },
         build: { status: 'done', buildId: 'b-42' },
+        siteName: '临水映像',
         onBuild: () => undefined,
         onRefresh: () => undefined,
       }),
@@ -279,6 +403,7 @@ describe('PreviewPage', () => {
         locale: 'zh-CN',
         probe: { state: 'missing' },
         build: { status: 'failed', errorKind: 'internal' },
+        siteName: '临水映像',
         onBuild: () => undefined,
         onRefresh: () => undefined,
       }),

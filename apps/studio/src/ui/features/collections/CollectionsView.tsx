@@ -1,17 +1,28 @@
 /**
  * 合集树的纯展示层：全部状态由 props 给出，无数据请求、无副作用。
  *
+ * 骨架与 S3 统一：页头 + 1.5fr/1fr 双栏（合集树 / 合集详情），树卡片的页脚
+ * 内嵌建合集表单，详情卡片承担改名、换父、作品清单与删除。树行按 `data-depth`
+ * 缩进、选中行金色描边；删除入口走 ConfirmDialog（危险色），失败信封的
+ * `children` / `paths` 在详情区翻成名称与路径回显。
+ *
  * 与组照编辑（SeriesEditorView）同款分工：单测用 renderToStaticMarkup 逐态断言，
  * 容器（CollectionsPage）负责取数与请求，输入点击的交互细节归 e2e（D-112）。
  * 「移到自己的子孙下」的拦截落在换父下拉的候选集合上（容器用 reparentOptions
- * 算好传入），视图不做业务判断；删除有下级时的 `children` 是机器 id，这里翻译
- * 成名称回显。
+ * 算好传入），视图不做业务判断。
  */
 import type { ReactElement } from 'react';
+import {
+  Badge,
+  ConfirmDialog,
+  EmptyState,
+  FieldGroup,
+  InlineAlert,
+  PageHeader,
+  SurfaceCard,
+} from '@psb/ui-kit';
 
 import { errorKindLabels, interpolate, messages } from '../../app/messages.js';
-import { buttonStyle, headingStyle, inputStyle, mutedStyle, pageStyle } from '../../app/styles.js';
-import { EmptyState } from '@psb/ui-kit';
 import type { ErrorKind } from '../../data/types.js';
 import type { CollectionTreeRow } from './collections-model.js';
 import { workLabel } from './collections-model.js';
@@ -82,6 +93,7 @@ export interface CollectionsViewProps {
 }
 
 export function CollectionsView(props: CollectionsViewProps): ReactElement {
+  const text = messages.collections;
   const nameOf = (id: string): string =>
     props.rows.find((row) => row.collection.id === id)?.collection.name ?? id;
   const canRename =
@@ -93,59 +105,79 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
     props.selected !== null &&
     !props.opSaving &&
     props.reparentDraft !== (props.selected.parentId ?? '');
+
   return (
-    <div style={pageStyle}>
-      <h2 style={headingStyle}>{messages.collections.heading}</h2>
-      {props.rows.length === 0 ? (
-        <EmptyState
-          title={messages.collections.emptyTitle}
-          description={messages.collections.emptyDescription}
-        />
-      ) : (
-        <p style={mutedStyle}>
-          {interpolate(messages.collections.total, { count: props.rows.length })}
-        </p>
-      )}
-      <CollectionTree
-        rows={props.rows}
-        selectedId={props.selectedId}
-        onSelect={props.onSelect}
-        onMove={props.onMove}
+    <div className="psb-editor-page" data-psb="collections-page">
+      <PageHeader
+        title={text.heading}
+        description={interpolate(text.total, { count: props.rows.length })}
       />
-      <CreateForm
-        createName={props.createName}
-        onCreateNameChange={props.onCreateNameChange}
-        createParentId={props.createParentId}
-        onCreateParentChange={props.onCreateParentChange}
-        createParentOptions={props.createParentOptions}
-        onCreate={props.onCreate}
-        creating={props.creating}
-        createError={props.createError}
-      />
-      {props.selected === null ? (
-        <p style={mutedStyle}>{messages.collections.detailEmpty}</p>
-      ) : (
-        <CollectionDetail
-          selected={props.selected}
-          works={props.works}
-          nameOf={nameOf}
-          renameDraft={props.renameDraft}
-          onRenameDraftChange={props.onRenameDraftChange}
-          onRename={props.onRename}
-          canRename={canRename}
-          reparentDraft={props.reparentDraft}
-          onReparentDraftChange={props.onReparentDraftChange}
-          reparentOptions={props.reparentOptions}
-          onReparent={props.onReparent}
-          canReparent={canReparent}
-          opSaving={props.opSaving}
-          outcome={props.outcome}
-          deleteState={props.deleteState}
-          onArmDelete={props.onArmDelete}
-          onCancelDelete={props.onCancelDelete}
-          onDelete={props.onDelete}
-        />
-      )}
+      <div className="psb-collections-grid" data-psb="collections-grid">
+        <SurfaceCard
+          flush
+          footer={
+            <CreateForm
+              createName={props.createName}
+              onCreateNameChange={props.onCreateNameChange}
+              createParentId={props.createParentId}
+              onCreateParentChange={props.onCreateParentChange}
+              createParentOptions={props.createParentOptions}
+              onCreate={props.onCreate}
+              creating={props.creating}
+              createError={props.createError}
+            />
+          }
+          title={text.treeLabel}
+        >
+          {props.rows.length === 0 ? (
+            <div className="psb-collections-empty">
+              <EmptyState title={text.emptyTitle} description={text.emptyDescription} />
+            </div>
+          ) : (
+            <CollectionTree
+              rows={props.rows}
+              selectedId={props.selectedId}
+              onSelect={props.onSelect}
+              onMove={props.onMove}
+            />
+          )}
+        </SurfaceCard>
+        <SurfaceCard
+          actions={
+            props.selected === null ? undefined : (
+              <Badge>
+                {interpolate(text.memberCount, { count: props.selected.workIds.length })}
+              </Badge>
+            )
+          }
+          title={text.detailHeading}
+        >
+          {props.selected === null ? (
+            <p className="psb-editor-muted">{text.detailEmpty}</p>
+          ) : (
+            <CollectionDetail
+              selected={props.selected}
+              works={props.works}
+              nameOf={nameOf}
+              renameDraft={props.renameDraft}
+              onRenameDraftChange={props.onRenameDraftChange}
+              onRename={props.onRename}
+              canRename={canRename}
+              reparentDraft={props.reparentDraft}
+              onReparentDraftChange={props.onReparentDraftChange}
+              reparentOptions={props.reparentOptions}
+              onReparent={props.onReparent}
+              canReparent={canReparent}
+              opSaving={props.opSaving}
+              outcome={props.outcome}
+              deleteState={props.deleteState}
+              onArmDelete={props.onArmDelete}
+              onCancelDelete={props.onCancelDelete}
+              onDelete={props.onDelete}
+            />
+          )}
+        </SurfaceCard>
+      </div>
     </div>
   );
 }
@@ -157,63 +189,57 @@ function CollectionTree(props: {
   readonly onSelect: (id: string) => void;
   readonly onMove: (id: string, direction: 'up' | 'down') => void;
 }): ReactElement {
+  const text = messages.collections;
   return (
-    <ul
-      aria-label={messages.collections.treeLabel}
-      style={{ listStyle: 'none', margin: 0, padding: 0 }}
-    >
+    <ul aria-label={text.treeLabel} className="psb-collection-tree" data-psb="collection-tree">
       {props.rows.map((row) => {
         const selected = row.collection.id === props.selectedId;
         return (
           <li
+            className="psb-collection-row"
+            data-depth={row.depth}
+            data-psb="collection-row"
+            data-selected={selected ? 'true' : undefined}
             key={row.collection.id}
-            style={{
-              paddingLeft: `calc(var(--space-4) * ${row.depth})`,
-              borderTop: '1px solid var(--line)',
-            }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+            <button
+              aria-pressed={selected}
+              className="psb-collection-select"
+              data-psb="collection-select"
+              onClick={() => {
+                props.onSelect(row.collection.id);
+              }}
+              type="button"
+            >
+              <span className="psb-collection-name">{row.collection.name}</span>
+              <span className="psb-collection-count">
+                {interpolate(text.memberCount, { count: row.collection.memberCount })}
+              </span>
+            </button>
+            <span className="psb-collection-actions">
               <button
-                type="button"
-                aria-pressed={selected}
-                style={{
-                  ...buttonStyle,
-                  fontWeight: selected ? 700 : 400,
-                }}
+                className="psb-button psb-button--ghost psb-button--sm"
+                data-psb="collection-up"
+                disabled={!row.canMoveUp}
                 onClick={() => {
-                  props.onSelect(row.collection.id);
+                  props.onMove(row.collection.id, 'up');
                 }}
+                type="button"
               >
-                {row.collection.name}
+                {text.moveUp}
               </button>
-              <span style={mutedStyle}>
-                {interpolate(messages.collections.memberCount, {
-                  count: row.collection.memberCount,
-                })}
-              </span>
-              <span style={{ marginLeft: 'auto', display: 'flex', gap: 'var(--space-1)' }}>
-                <button
-                  type="button"
-                  style={buttonStyle}
-                  disabled={!row.canMoveUp}
-                  onClick={() => {
-                    props.onMove(row.collection.id, 'up');
-                  }}
-                >
-                  {messages.collections.moveUp}
-                </button>
-                <button
-                  type="button"
-                  style={buttonStyle}
-                  disabled={!row.canMoveDown}
-                  onClick={() => {
-                    props.onMove(row.collection.id, 'down');
-                  }}
-                >
-                  {messages.collections.moveDown}
-                </button>
-              </span>
-            </div>
+              <button
+                className="psb-button psb-button--ghost psb-button--sm"
+                data-psb="collection-down"
+                disabled={!row.canMoveDown}
+                onClick={() => {
+                  props.onMove(row.collection.id, 'down');
+                }}
+                type="button"
+              >
+                {text.moveDown}
+              </button>
+            </span>
           </li>
         );
       })}
@@ -232,64 +258,62 @@ function CreateForm(props: {
   readonly creating: boolean;
   readonly createError: ErrorKind | null;
 }): ReactElement {
+  const text = messages.collections;
   const canCreate = props.createName.trim().length > 0 && !props.creating;
   return (
-    <section
-      aria-label={messages.collections.createHeading}
-      style={{
-        margin: 'var(--space-4) 0',
-        padding: 'var(--space-3)',
-        border: '1px solid var(--line)',
-      }}
-    >
-      <h3 style={{ ...headingStyle, margin: '0 0 var(--space-2)' }}>
-        {messages.collections.createHeading}
-      </h3>
-      <label style={{ display: 'block', marginBottom: 'var(--space-2)' }}>
-        <span style={mutedStyle}>{messages.collections.nameLabel}</span>
-        <input
-          style={inputStyle}
-          value={props.createName}
-          placeholder={messages.collections.namePlaceholder}
-          aria-label={messages.collections.nameLabel}
-          onChange={(event) => {
-            props.onCreateNameChange(event.target.value);
-          }}
-        />
-      </label>
-      <label style={{ display: 'block', marginBottom: 'var(--space-2)' }}>
-        <span style={mutedStyle}>{messages.collections.parentLabel}</span>
-        <select
-          style={inputStyle}
-          value={props.createParentId}
-          aria-label={messages.collections.parentLabel}
-          onChange={(event) => {
-            props.onCreateParentChange(event.target.value);
-          }}
-        >
-          <option value="">{messages.collections.parentRoot}</option>
-          {props.createParentOptions.map((option) => (
-            <option key={option.id} value={option.id}>
-              {option.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <button type="button" style={buttonStyle} disabled={!canCreate} onClick={props.onCreate}>
-        {props.creating ? messages.collections.creating : messages.collections.create}
+    <div className="psb-collections-create" data-psb="collection-create-form">
+      <h3 className="psb-collections-create-title">{text.createHeading}</h3>
+      <div className="psb-collections-create-fields">
+        <FieldGroup htmlFor="collection-create-name" label={text.nameLabel}>
+          <input
+            className="psb-input"
+            id="collection-create-name"
+            onChange={(event) => {
+              props.onCreateNameChange(event.target.value);
+            }}
+            placeholder={text.namePlaceholder}
+            value={props.createName}
+          />
+        </FieldGroup>
+        <FieldGroup htmlFor="collection-create-parent" label={text.parentLabel}>
+          <select
+            className="psb-input"
+            id="collection-create-parent"
+            onChange={(event) => {
+              props.onCreateParentChange(event.target.value);
+            }}
+            value={props.createParentId}
+          >
+            <option value="">{text.parentRoot}</option>
+            {props.createParentOptions.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.name}
+              </option>
+            ))}
+          </select>
+        </FieldGroup>
+      </div>
+      <button
+        className="psb-button psb-button--primary psb-button--sm"
+        data-psb="collection-create"
+        disabled={!canCreate}
+        onClick={props.onCreate}
+        type="button"
+      >
+        {props.creating ? text.creating : text.create}
       </button>
       {props.createError === null ? null : (
-        <p role="alert" style={{ margin: 'var(--space-2) 0 0' }}>
-          {messages.collections.createFailed}：{errorKindLabels[props.createError]}
-        </p>
+        <InlineAlert title={text.createFailed} tone="danger">
+          <p>{errorKindLabels[props.createError]}</p>
+        </InlineAlert>
       )}
-    </section>
+    </div>
   );
 }
 
 /**
- * 选中合集的详情：改名、换父（候选不含自己与后代）、合集内作品、两段式删除。
- * 删除被拦时把信封顶层的 `children` id 翻成名称回显。
+ * 选中合集的详情：改名、换父（候选不含自己与后代）、合集内作品、删除。
+ * 删除确认走 ConfirmDialog；被拦时把信封顶层的 `children` / `paths` 回显。
  */
 function CollectionDetail(props: {
   readonly selected: {
@@ -316,139 +340,152 @@ function CollectionDetail(props: {
   readonly onCancelDelete: () => void;
   readonly onDelete: () => void;
 }): ReactElement {
+  const text = messages.collections;
+  const blocked = props.deleteState.phase === 'failed';
   return (
-    <section
-      aria-label={messages.collections.detailHeading}
-      style={{
-        padding: 'var(--space-3)',
-        border: '1px solid var(--line)',
-        background: 'var(--raised)',
-      }}
-    >
-      <h3 style={{ ...headingStyle, margin: '0 0 var(--space-2)' }}>
-        {messages.collections.detailHeading}
-      </h3>
-      <p style={mutedStyle}>
+    <div className="psb-collections-detail" data-psb="collection-detail">
+      <p className="psb-collections-parent">
         {props.selected.parentName === null
-          ? messages.collections.parentRoot
-          : `${messages.collections.parentLabel}：${props.selected.parentName}`}
+          ? text.parentRoot
+          : `${text.parentLabel}：${props.selected.parentName}`}
       </p>
-      {props.opSaving ? <p role="status">{messages.collections.saving}</p> : null}
+      {props.opSaving ? <InlineAlert title={text.saving} /> : null}
       {props.outcome === null ? null : props.outcome.kind === 'saved' ? (
-        <p role="status">{messages.collections.saved}</p>
+        <InlineAlert title={text.saved} tone="success" />
       ) : (
-        <p role="alert">
-          {messages.collections.saveFailed}：{errorKindLabels[props.outcome.errorKind]}
-        </p>
+        <InlineAlert title={text.saveFailed} tone="danger">
+          <p>{errorKindLabels[props.outcome.errorKind]}</p>
+        </InlineAlert>
       )}
-      <label style={{ display: 'block', marginBottom: 'var(--space-2)' }}>
-        <span style={mutedStyle}>{messages.collections.renameLabel}</span>
-        <input
-          style={inputStyle}
-          value={props.renameDraft}
-          aria-label={messages.collections.renameLabel}
-          onChange={(event) => {
-            props.onRenameDraftChange(event.target.value);
-          }}
-        />
-      </label>
-      <button
-        type="button"
-        style={buttonStyle}
-        disabled={!props.canRename}
-        onClick={props.onRename}
-      >
-        {messages.collections.rename}
-      </button>
-      <label style={{ display: 'block', margin: 'var(--space-2) 0' }}>
-        <span style={mutedStyle}>{messages.collections.reparentLabel}</span>
-        <select
-          style={inputStyle}
-          value={props.reparentDraft}
-          aria-label={messages.collections.reparentLabel}
-          onChange={(event) => {
-            props.onReparentDraftChange(event.target.value);
-          }}
+      <div className="psb-collections-form">
+        <FieldGroup htmlFor="collection-rename" label={text.renameLabel}>
+          <input
+            className="psb-input"
+            id="collection-rename"
+            onChange={(event) => {
+              props.onRenameDraftChange(event.target.value);
+            }}
+            value={props.renameDraft}
+          />
+        </FieldGroup>
+        <button
+          className="psb-button psb-button--primary psb-button--sm"
+          data-psb="collection-rename"
+          disabled={!props.canRename}
+          onClick={props.onRename}
+          type="button"
         >
-          <option value="">{messages.collections.parentRoot}</option>
-          {props.reparentOptions.map((option) => (
-            <option key={option.id} value={option.id}>
-              {option.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <button
-        type="button"
-        style={buttonStyle}
-        disabled={!props.canReparent}
-        onClick={props.onReparent}
-      >
-        {messages.collections.reparent}
-      </button>
-      <p style={mutedStyle}>{messages.collections.reparentHint}</p>
-
-      <h4 style={{ margin: 'var(--space-3) 0 var(--space-1)' }}>
-        {messages.collections.worksHeading}
-      </h4>
-      {props.selected.workIds.length === 0 ? (
-        <p style={mutedStyle}>{messages.collections.worksEmpty}</p>
-      ) : (
-        <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-          {props.selected.workIds.map((workId) => (
-            <li key={workId}>{workLabel(props.works, workId)}</li>
-          ))}
-        </ul>
-      )}
-
-      <h4 style={{ margin: 'var(--space-3) 0 var(--space-1)' }}>
-        {messages.collections.deleteHeading}
-      </h4>
-      {props.deleteState.phase === 'idle' ? (
-        <button type="button" style={buttonStyle} onClick={props.onArmDelete}>
-          {messages.collections.delete}
+          {text.rename}
         </button>
-      ) : null}
-      {props.deleteState.phase === 'armed' ? (
-        <>
-          <p>{messages.collections.deleteConfirm}</p>
-          <button type="button" style={buttonStyle} onClick={props.onDelete}>
-            {messages.collections.deleteConfirmYes}
+        <FieldGroup
+          hint={text.reparentHint}
+          htmlFor="collection-reparent"
+          label={text.reparentLabel}
+        >
+          <select
+            className="psb-input"
+            id="collection-reparent"
+            onChange={(event) => {
+              props.onReparentDraftChange(event.target.value);
+            }}
+            value={props.reparentDraft}
+          >
+            <option value="">{text.parentRoot}</option>
+            {props.reparentOptions.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.name}
+              </option>
+            ))}
+          </select>
+        </FieldGroup>
+        <button
+          className="psb-button psb-button--primary psb-button--sm"
+          data-psb="collection-reparent"
+          disabled={!props.canReparent}
+          onClick={props.onReparent}
+          type="button"
+        >
+          {text.reparent}
+        </button>
+      </div>
+
+      <section className="psb-collections-works" data-psb="collection-works">
+        <h3 className="psb-collections-section-title">{text.worksHeading}</h3>
+        {props.selected.workIds.length === 0 ? (
+          <p className="psb-editor-muted">{text.worksEmpty}</p>
+        ) : (
+          <ul className="psb-collections-work-list">
+            {props.selected.workIds.map((workId) => (
+              <li className="psb-collection-work" key={workId}>
+                {workLabel(props.works, workId)}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="psb-collections-danger" data-psb="collection-danger">
+        <h3 className="psb-collections-section-title">{text.deleteHeading}</h3>
+        {blocked ? (
+          <InlineAlert
+            title={
+              props.deleteState.paths === undefined
+                ? text.deleteBlocked
+                : text.deleteBlockedReferenced
+            }
+            tone="danger"
+          >
+            {props.deleteState.paths === undefined ? null : (
+              <p>
+                {interpolate(text.deleteReferencedPaths, {
+                  paths: props.deleteState.paths.join('、'),
+                })}
+              </p>
+            )}
+            {props.deleteState.children === undefined ? null : (
+              <p>
+                {interpolate(text.deleteChildren, {
+                  names: props.deleteState.children.map(props.nameOf).join('、'),
+                })}
+              </p>
+            )}
+          </InlineAlert>
+        ) : null}
+        <div className="psb-collections-danger-actions">
+          <button
+            className="psb-button psb-button--danger psb-button--sm"
+            data-psb="collection-delete"
+            disabled={props.deleteState.phase !== 'idle'}
+            onClick={props.onArmDelete}
+            type="button"
+          >
+            {text.delete}
           </button>
-          <button type="button" style={buttonStyle} onClick={props.onCancelDelete}>
-            {messages.collections.deleteCancel}
-          </button>
-        </>
-      ) : null}
-      {props.deleteState.phase === 'running' ? (
-        <p role="status">{messages.collections.deleting}</p>
-      ) : null}
-      {props.deleteState.phase === 'failed' ? (
-        <>
-          <p role="alert">
-            {props.deleteState.paths === undefined
-              ? messages.collections.deleteBlocked
-              : messages.collections.deleteBlockedReferenced}
-          </p>
-          {props.deleteState.paths === undefined ? null : (
-            <p>
-              {interpolate(messages.collections.deleteReferencedPaths, {
-                paths: props.deleteState.paths.join('、'),
-              })}
-            </p>
-          )}
-          {props.deleteState.children === undefined ? null : (
-            <p>
-              {interpolate(messages.collections.deleteChildren, {
-                names: props.deleteState.children.map(props.nameOf).join('、'),
-              })}
-            </p>
-          )}
-          <button type="button" style={buttonStyle} onClick={props.onCancelDelete}>
-            {messages.collections.deleteCancel}
-          </button>
-        </>
-      ) : null}
-    </section>
+          {blocked ? (
+            <button
+              className="psb-button psb-button--sm"
+              data-psb="collection-delete-cancel"
+              onClick={props.onCancelDelete}
+              type="button"
+            >
+              {text.deleteCancel}
+            </button>
+          ) : null}
+        </div>
+      </section>
+
+      <ConfirmDialog
+        cancelLabel={text.deleteCancel}
+        confirmLabel={text.deleteConfirmYes}
+        message={text.deleteConfirm}
+        onCancel={props.onCancelDelete}
+        onConfirm={props.onDelete}
+        open={props.deleteState.phase === 'armed' || props.deleteState.phase === 'running'}
+        pending={props.deleteState.phase === 'running'}
+        pendingLabel={text.deleting}
+        title={text.deleteHeading}
+        tone="danger"
+      />
+    </div>
   );
 }

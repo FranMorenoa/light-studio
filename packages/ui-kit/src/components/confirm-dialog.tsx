@@ -10,7 +10,7 @@
  * 丢弃传送门），开态结构由单测直接调组件断言元素树，见 `tests/unit/ui-kit/`。
  */
 import { Dialog } from '@base-ui/react/dialog';
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 
 export interface ConfirmDialogProps {
   readonly open: boolean;
@@ -18,10 +18,39 @@ export interface ConfirmDialogProps {
   readonly message: string;
   readonly onConfirm: () => void;
   readonly onCancel: () => void;
+  readonly confirmLabel?: string;
+  readonly cancelLabel?: string;
+  /** 描述与动作之间的扩展内容（变更预览等需要比一句话更长的内容）。 */
+  readonly children?: ReactNode;
+  /** 放宽弹层（≤ 860px）并让内容区滚动；用于四块式预览。 */
+  readonly wide?: boolean;
+  /** 已知不可继续时禁用确认，同时保留取消（例如换版预检不通过）。 */
+  readonly confirmDisabled?: boolean;
+  /** 第三动作（未保存离开的「放弃改动」）：排在取消之后、确认之前。 */
+  readonly alternateAction?: Readonly<{
+    readonly label: string;
+    readonly onClick: () => void;
+    readonly disabled?: boolean;
+  }>;
+  readonly tone?: 'default' | 'danger';
+  readonly pending?: boolean;
+  readonly pendingLabel?: string;
 }
 
 export function ConfirmDialog(props: ConfirmDialogProps): ReactElement | null {
-  const { open, title, message, onConfirm, onCancel } = props;
+  const {
+    open,
+    title,
+    message,
+    onConfirm,
+    onCancel,
+    confirmLabel,
+    cancelLabel,
+    alternateAction,
+    tone,
+    pending,
+    pendingLabel,
+  } = props;
   if (!open) {
     return null;
   }
@@ -29,32 +58,62 @@ export function ConfirmDialog(props: ConfirmDialogProps): ReactElement | null {
     <Dialog.Root
       open={open}
       onOpenChange={(next) => {
-        if (!next) {
+        if (!next && pending !== true) {
           onCancel();
         }
       }}
     >
-      <Dialog.Portal>
+      <Dialog.Portal className="psb-dialog-portal">
         <Dialog.Backdrop className="psb-dialog-backdrop" />
-        <Dialog.Popup className="psb-dialog" data-psb="confirm-dialog">
+        <Dialog.Popup
+          className="psb-dialog"
+          data-psb="confirm-dialog"
+          data-wide={props.wide === true ? 'true' : undefined}
+        >
           <Dialog.Title className="psb-dialog-title">{title}</Dialog.Title>
           <Dialog.Description className="psb-dialog-message">{message}</Dialog.Description>
+          {props.children === undefined ? null : (
+            <div className="psb-dialog-body" data-psb="confirm-dialog-body">
+              {props.children}
+            </div>
+          )}
           <div className="psb-dialog-actions">
+            {/* 取消按钮在前：Base UI 默认把焦点给第一个可聚焦项，安全选项即默认焦点。 */}
             <button
               className="psb-button"
               data-psb="confirm-dialog-cancel"
+              disabled={pending === true}
               type="button"
               onClick={onCancel}
             >
-              取消
+              {cancelLabel ?? '取消'}
             </button>
+            {alternateAction === undefined ? null : (
+              <button
+                className="psb-button"
+                data-psb="confirm-dialog-alternate"
+                disabled={pending === true || alternateAction.disabled === true}
+                type="button"
+                onClick={alternateAction.onClick}
+              >
+                {alternateAction.label}
+              </button>
+            )}
             <button
-              className="psb-button psb-button--primary"
+              aria-busy={pending === true ? 'true' : undefined}
+              className={
+                tone === 'danger'
+                  ? 'psb-button psb-button--danger'
+                  : 'psb-button psb-button--primary'
+              }
               data-psb="confirm-dialog-confirm"
+              disabled={pending === true || props.confirmDisabled === true}
               type="button"
               onClick={onConfirm}
             >
-              确认
+              {pending === true
+                ? (pendingLabel ?? confirmLabel ?? '确认')
+                : (confirmLabel ?? '确认')}
             </button>
           </div>
         </Dialog.Popup>
