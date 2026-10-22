@@ -24,7 +24,7 @@ import {
   SaveDock,
   SegmentedControl,
 } from '@psb/ui-kit';
-import type { SaveDockState } from '@psb/ui-kit';
+import type { PageHeaderBreadcrumb, SaveDockState } from '@psb/ui-kit';
 
 import { interpolate, messages } from '../../app/messages.js';
 import { routeToHash } from '../../app/router.js';
@@ -137,11 +137,25 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
   const text = messages.pages;
   const [selected, setSelected] = useState(0);
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
+  // 面包屑只在就绪后出现（页面 → 标题）；读取中 / 读取失败只渲染一级会被
+  // 标成「当前页」，语义不对，留给返回链接承担导航。
+  const breadcrumb: readonly PageHeaderBreadcrumb[] | undefined =
+    props.state.status === 'ready'
+      ? [
+          { label: messages.nav.pages, href: routeToHash('pages') },
+          { label: props.state.draft.title.trim() || text.untitled },
+        ]
+      : undefined;
 
   if (props.state.status === 'loading') {
     return (
       <div className="psb-editor-page" data-psb="page-editor">
-        <PageHeader title={text.editorHeading} actions={<BackLink label={text.backToList} />} />
+        <PageHeader
+          breadcrumb={breadcrumb}
+          breadcrumbLabel={messages.app.breadcrumbLabel}
+          title={text.editorHeading}
+          actions={<BackLink label={text.backToList} />}
+        />
         <p className="psb-builder-empty">{text.loading}</p>
       </div>
     );
@@ -149,7 +163,12 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
   if (props.state.status === 'loadFailed') {
     return (
       <div className="psb-editor-page" data-psb="page-editor">
-        <PageHeader title={text.editorHeading} actions={<BackLink label={text.backToList} />} />
+        <PageHeader
+          breadcrumb={breadcrumb}
+          breadcrumbLabel={messages.app.breadcrumbLabel}
+          title={text.editorHeading}
+          actions={<BackLink label={text.backToList} />}
+        />
         <p className="psb-builder-empty" role="alert">
           {text.loadFailed}：{text.errorKinds[props.state.errorKind]}
           {props.state.path === undefined
@@ -186,7 +205,12 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
 
   return (
     <div className="psb-editor-page" data-psb="page-editor">
-      <PageHeader title={text.editorHeading} actions={<BackLink label={text.backToList} />} />
+      <PageHeader
+        breadcrumb={breadcrumb}
+        breadcrumbLabel={messages.app.breadcrumbLabel}
+        title={text.editorHeading}
+        actions={<BackLink label={text.backToList} />}
+      />
       <div className="psb-builder-grid" data-psb="builder-grid">
         <aside className="psb-builder-modules" data-psb="builder-modules">
           <div className="psb-builder-panel-head">

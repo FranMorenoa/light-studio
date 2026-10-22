@@ -8,6 +8,7 @@
  * 桥面是具名方法白名单（D-149：不提供通用 invoke 透传，每个通道可单独审阅）：
  * - getSession：同步取一次会话（sendSync，D-147——界面挂载前令牌已就位）；
  * - pickProject / openProject：选目录与切换项目（S3）；
+ * - pickDirectory：导入页的照片来源目录（任意本机文件夹）；
  * - revealInFolder / getPathForFile / importPaths：拖拽导入与「在文件夹里显示」（S4）。
  */
 'use strict';
@@ -19,6 +20,8 @@ const session = ipcRenderer.sendSync('psb:session:sync');
 contextBridge.exposeInMainWorld('psbDesktop', {
   getSession: () => session,
   pickProject: () => ipcRenderer.invoke('psb:project:pick'),
+  // 导入页的照片来源目录：任意本机文件夹，取消返回 null。
+  pickDirectory: () => ipcRenderer.invoke('psb:directory:pick'),
   openProject: (root) => ipcRenderer.invoke('psb:project:open', root),
   // 「在文件夹里显示」：路径由主进程校验在项目根内才放行。
   revealInFolder: (target) => ipcRenderer.invoke('psb:reveal', target),

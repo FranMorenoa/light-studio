@@ -19,7 +19,7 @@ import {
   Skeleton,
   SurfaceCard,
 } from '@psb/ui-kit';
-import type { SaveDockState } from '@psb/ui-kit';
+import type { PageHeaderBreadcrumb, SaveDockState } from '@psb/ui-kit';
 
 import { interpolate, workEditorMessages } from '../../app/messages.js';
 import type { StudioLang } from '../../app/messages.js';
@@ -101,11 +101,25 @@ export function WorkEditorView(props: WorkEditorViewProps): ReactElement {
       {text.backToList}
     </a>
   );
+  // 面包屑只在就绪后出现（作品 → 标题）；读取中 / 读取失败只渲染一级会被
+  // 标成「当前页」，语义不对，留给返回链接承担导航。
+  const breadcrumb: readonly PageHeaderBreadcrumb[] | undefined =
+    props.state.status === 'ready'
+      ? [
+          { label: text.worksLabel, href: routeToHash('works') },
+          { label: props.state.title.trim() || text.untitled },
+        ]
+      : undefined;
 
   if (props.state.status === 'loading') {
     return (
       <div className="psb-editor-page" data-psb="work-editor">
-        <PageHeader title={text.heading} actions={backLink} />
+        <PageHeader
+          breadcrumb={breadcrumb}
+          breadcrumbLabel={text.breadcrumbLabel}
+          title={text.heading}
+          actions={backLink}
+        />
         <Skeleton label={text.loading} variant="card" lines={4} />
       </div>
     );
@@ -113,7 +127,12 @@ export function WorkEditorView(props: WorkEditorViewProps): ReactElement {
   if (props.state.status === 'loadFailed') {
     return (
       <div className="psb-editor-page" data-psb="work-editor">
-        <PageHeader title={text.heading} actions={backLink} />
+        <PageHeader
+          breadcrumb={breadcrumb}
+          breadcrumbLabel={text.breadcrumbLabel}
+          title={text.heading}
+          actions={backLink}
+        />
         <InlineAlert tone="danger" title={text.loadFailed}>
           <p>
             {text.errorKinds[props.state.errorKind]}
@@ -148,7 +167,12 @@ export function WorkEditorView(props: WorkEditorViewProps): ReactElement {
 
   return (
     <div className="psb-editor-page" data-psb="work-editor">
-      <PageHeader title={text.heading} actions={backLink} />
+      <PageHeader
+        breadcrumb={breadcrumb}
+        breadcrumbLabel={text.breadcrumbLabel}
+        title={text.heading}
+        actions={backLink}
+      />
       <div className="psb-editor-grid" data-psb="work-editor-grid">
         <section className="psb-editor-media" data-psb="work-editor-media">
           <div className="psb-editor-panel-head">

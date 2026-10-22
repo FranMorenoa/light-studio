@@ -61,6 +61,8 @@ function renderView(overrides: {
   appliedPaths?: string[];
   scanError?: ErrorKind | null;
   applyError?: ErrorKind | null;
+  onPickDirectory?: () => void;
+  picking?: boolean;
 }): string {
   return renderToStaticMarkup(
     createElement(
@@ -83,6 +85,10 @@ function renderView(overrides: {
         applyRequested: overrides.applyRequested ?? null,
         appliedPaths: overrides.appliedPaths ?? [],
         applyError: overrides.applyError ?? null,
+        ...(overrides.onPickDirectory === undefined
+          ? {}
+          : { onPickDirectory: overrides.onPickDirectory }),
+        ...(overrides.picking === undefined ? {} : { picking: overrides.picking }),
       }),
     ),
   );
@@ -107,6 +113,20 @@ describe('ImportView（空态与步骤）', () => {
     expect(html).toContain(messages.import.emptyTitle);
     expect(html).toContain(messages.import.emptyDescription);
     expect(html).toContain('data-state="done"');
+  });
+
+  it('桌面壳传入 onPickDirectory 才有「选择文件夹…」按钮；选取中禁用并换文案', () => {
+    const browser = renderView({});
+    expect(browser).not.toContain('data-psb="import-pick-directory"');
+
+    const shell = renderView({ onPickDirectory: NOOP });
+    expect(shell).toContain('data-psb="import-pick-directory"');
+    expect(shell).toContain(`>${messages.import.pickDirectory}</button>`);
+    expect(shell).not.toContain('disabled=""');
+
+    const picking = renderView({ onPickDirectory: NOOP, picking: true });
+    expect(picking).toContain(`>${messages.import.picking}</button>`);
+    expect(picking).toContain('disabled=""');
   });
 });
 

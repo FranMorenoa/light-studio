@@ -94,6 +94,29 @@ export function ImportPage(props: ImportPageProps): ReactElement {
     runScanDirectory(directory);
   }, [directory, runScanDirectory]);
 
+  // 原生目录选择器（仅桌面壳里渲染按钮）：选完填输入框并直接扫描，与拖入同款。
+  const [picking, setPicking] = useState(false);
+  const canPickDirectory = typeof window !== 'undefined' && window.psbDesktop !== undefined;
+  const pickDirectory = useCallback(() => {
+    if (typeof window === 'undefined' || window.psbDesktop === undefined) {
+      return;
+    }
+    setPicking(true);
+    void window.psbDesktop
+      .pickDirectory()
+      .then((picked) => {
+        setPicking(false);
+        if (picked === null) {
+          return;
+        }
+        setDirectory(picked);
+        runScanDirectory(picked);
+      })
+      .catch(() => {
+        setPicking(false);
+      });
+  }, [runScanDirectory]);
+
   // 拖拽校验通过（仅壳路径）：填输入框并直接触发既有扫描（D-148）。
   const handleDropDirectory = useCallback(
     (directory: string) => {
@@ -156,6 +179,7 @@ export function ImportPage(props: ImportPageProps): ReactElement {
       appliedPaths={apply.phase === 'idle' ? [] : apply.paths}
       applyError={apply.phase === 'failed' ? apply.errorKind : null}
       onDropDirectory={handleDropDirectory}
+      {...(canPickDirectory ? { onPickDirectory: pickDirectory, picking } : {})}
     />
   );
 }
@@ -181,6 +205,10 @@ export interface ImportViewProps {
   readonly applyError: ErrorKind | null;
   /** 拖拽导入（仅壳路径；可选——renderToStaticMarkup 测试不用传）。 */
   readonly onDropDirectory?: (directory: string) => void;
+  /** 原生目录选择器（仅桌面壳；浏览器渲染不出这个按钮）。 */
+  readonly onPickDirectory?: () => void;
+  /** 选择器打开中（按钮禁用并换文案）。 */
+  readonly picking?: boolean;
 }
 
 export function ImportView(props: ImportViewProps): ReactElement {
@@ -234,6 +262,17 @@ export function ImportView(props: ImportViewProps): ReactElement {
                   }}
                 />
               </label>
+              {props.onPickDirectory === undefined ? null : (
+                <button
+                  className="psb-button psb-button--ghost"
+                  data-psb="import-pick-directory"
+                  disabled={props.scanning || props.picking === true}
+                  onClick={props.onPickDirectory}
+                  type="button"
+                >
+                  {props.picking === true ? messages.import.picking : messages.import.pickDirectory}
+                </button>
+              )}
               <button
                 className="psb-button psb-button--primary"
                 type="button"

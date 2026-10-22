@@ -32,6 +32,8 @@ interface PsbDesktopBridge {
   getSession(): PsbDesktopSession | null;
   /** 原生目录选择器选一个项目根；取消返回 null。 */
   pickProject(): Promise<string | null>;
+  /** 导入页：原生目录选择器选一个照片来源目录；取消返回 null。 */
+  pickDirectory(): Promise<string | null>;
   /** 打开/切换项目（无参走选择器）；完成返回是否成功。 */
   openProject(root?: string): Promise<{ ok: boolean }>;
   /** 在资源管理器里显示项目根内的文件；越界/不存在返回 false。 */

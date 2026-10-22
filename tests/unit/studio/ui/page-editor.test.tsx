@@ -343,6 +343,20 @@ describe('PageEditorView（renderToStaticMarkup）', () => {
     expect(html).toContain(TEXT.withdrawnHint);
   });
 
+  it('页头面包屑：页面 → 草稿标题；读取中没有当前项', () => {
+    const html = renderView(readyState());
+    expect(html).toContain('data-psb="page-breadcrumbs"');
+    expect(html).toContain('href="#/pages"');
+    expect(html).toContain('aria-current="page"');
+    expect(html).toContain('>首页</span>');
+
+    const empty = renderView(readyState({ draft: { ...CLEAN_DRAFT, title: '' } }));
+    expect(empty).toContain(`>${TEXT.untitled}</span>`);
+
+    const loading = renderView({ status: 'loading' });
+    expect(loading).not.toContain('data-psb="page-breadcrumbs"');
+  });
+
   it('撤下页面的草稿：撤下复选框勾选；干净时保存禁用、无脏标记', () => {
     const withdrawn = readyState({
       draft: { ...CLEAN_DRAFT, withdrawn: true },

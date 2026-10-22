@@ -113,6 +113,17 @@ describe('编辑面骨架（1.5fr/1fr + SaveDock）', () => {
     expect(html).toContain(`id="series-editor-title"`);
   });
 
+  it('页头面包屑：作品 → 草稿标题；读取中没有当前项', () => {
+    const html = renderView(baseProps());
+    expect(html).toContain('data-psb="page-breadcrumbs"');
+    expect(html).toContain('href="#/works"');
+    expect(html).toContain('aria-current="page"');
+    expect(html).toContain('>潮汐之间</span>');
+
+    const loading = renderView(baseProps({ status: 'loading' }));
+    expect(loading).not.toContain('data-psb="page-breadcrumbs"');
+  });
+
   it('成员按顺序渲染：序号、94×115 缩略图、位置「n / total」与标题', () => {
     const html = renderView(baseProps());
     expect(html.match(/data-psb="series-member"/g)).toHaveLength(3);

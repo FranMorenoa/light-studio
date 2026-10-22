@@ -126,6 +126,10 @@ ipcMain.on('psb:session:sync', (event) => {
   event.returnValue = session;
 });
 ipcMain.handle('psb:project:pick', () => pickProjectRoot(1));
+// 导入页的照片来源目录：任意本机文件夹（校验与扫描由内核导入链路负责）。
+ipcMain.handle('psb:directory:pick', (event) =>
+  pickDirectory(BrowserWindow.fromWebContents(event.sender) ?? undefined, '选择照片文件夹'),
+);
 ipcMain.handle('psb:project:open', (_event, root: unknown) => openProject(root));
 ipcMain.handle('psb:reveal', (_event, target: unknown) => revealInFolder(target));
 ipcMain.handle('psb:import:paths', (_event, paths: unknown) => resolveImportPathsForSession(paths));
@@ -588,9 +592,12 @@ async function readValidRecent(): Promise<RecentEntry[]> {
   return valid;
 }
 
-/** 原生目录选择器；用户取消返回 null。 */
-async function pickDirectory(win: BrowserWindow | undefined): Promise<string | null> {
-  const options: OpenDialogOptions = { title: '选择项目文件夹', properties: ['openDirectory'] };
+/** 原生目录选择器；用户取消返回 null。标题按用途区分（项目根 / 照片来源）。 */
+async function pickDirectory(
+  win: BrowserWindow | undefined,
+  title: string = '选择项目文件夹',
+): Promise<string | null> {
+  const options: OpenDialogOptions = { title, properties: ['openDirectory'] };
   const result = await (win === undefined
     ? dialog.showOpenDialog(options)
     : dialog.showOpenDialog(win, options));

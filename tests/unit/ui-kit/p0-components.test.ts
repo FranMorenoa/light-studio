@@ -39,6 +39,23 @@ describe('PageHeader', () => {
     expect(html).not.toContain('psb-page-header-description');
     expect(html).not.toContain('data-psb="page-header-actions"');
   });
+
+  it('面包屑：末项标 aria-current，前项是链接并带分隔符；缺省不渲染', () => {
+    const html = renderToStaticMarkup(
+      PageHeader({
+        title: '编辑作品',
+        breadcrumb: [{ label: '作品', href: '#/works' }, { label: '河岸速写' }],
+      }),
+    );
+    expect(html).toContain('data-psb="page-breadcrumbs"');
+    expect(html).toContain('href="#/works"');
+    expect(html).toContain('>作品</a>');
+    expect(html).toContain('aria-current="page"');
+    expect(html).toContain('psb-breadcrumbs-separator');
+
+    const plain = renderToStaticMarkup(PageHeader({ title: '作品' }));
+    expect(plain).not.toContain('data-psb="page-breadcrumbs"');
+  });
 });
 
 describe('SurfaceCard', () => {

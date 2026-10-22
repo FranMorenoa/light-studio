@@ -33,6 +33,7 @@ export const zhCNMessages = {
     readonly: '项目正被另一个进程占用，界面切到只读。',
     navLabel: '工作台导航',
     skipToMain: '跳到主内容',
+    breadcrumbLabel: '当前位置',
   },
   nav: {
     project: '项目',
@@ -127,6 +128,7 @@ export const zhCNMessages = {
   series: {
     heading: '编辑组照',
     backToList: '返回作品列表',
+    untitled: '未命名组照',
     loading: '正在读取组照…',
     loadFailed: '读取组照失败',
     fileMissing: '文件不存在：{path}',
@@ -188,6 +190,8 @@ export const zhCNMessages = {
     heading: '导入素材',
     directoryLabel: '照片目录',
     directoryPlaceholder: '照片所在的文件夹，例如 E:\\照片\\2026 春季扫街',
+    pickDirectory: '选择文件夹…',
+    picking: '正在选择…',
     scan: '扫描目录',
     scanning: '扫描中…',
     apply: '导入所选',
@@ -207,7 +211,7 @@ export const zhCNMessages = {
       apply: '逐张写进项目',
     },
     sourceHeading: '照片来源',
-    sourceDescription: '桌面壳可拖入文件夹；浏览器开发态输入目录路径。',
+    sourceDescription: '桌面应用里可直接选文件夹，也可以把文件夹拖进来；浏览器开发态输入目录路径。',
     queueHeading: '导入队列',
     queueDescription: '扫描结果按文件逐条显示；重复项默认不选。',
     queueEmpty: '扫描目录后，这里会列出待导入的照片。',
@@ -379,6 +383,7 @@ export const zhCNMessages = {
     emptyDescription: '首页、关于与展列页在项目初始化时生成，也可以自建页面。',
     editorHeading: '编辑页面',
     backToList: '返回页面列表',
+    untitled: '未命名页面',
     loading: '正在读取页面…',
     loadFailed: '读取页面失败',
     titleLabel: '标题',
@@ -712,6 +717,7 @@ export const enMessages = {
     readonly: 'Another process holds the project; the workbench is read-only.',
     navLabel: 'Workbench navigation',
     skipToMain: 'Skip to main content',
+    breadcrumbLabel: 'Breadcrumb',
   },
   nav: {
     project: 'Project',
@@ -806,6 +812,7 @@ export const enMessages = {
   series: {
     heading: 'Edit series',
     backToList: 'Back to works',
+    untitled: 'Untitled series',
     loading: 'Loading the series…',
     loadFailed: 'Failed to load the series',
     fileMissing: 'File not found: {path}',
@@ -870,6 +877,8 @@ export const enMessages = {
     heading: 'Import photos',
     directoryLabel: 'Photo folder',
     directoryPlaceholder: 'Folder holding the photos, e.g. E:\\photos\\2026-spring',
+    pickDirectory: 'Choose folder…',
+    picking: 'Choosing…',
     scan: 'Scan folder',
     scanning: 'Scanning…',
     apply: 'Import selected',
@@ -889,7 +898,8 @@ export const enMessages = {
       apply: 'Write into the project one by one',
     },
     sourceHeading: 'Photo source',
-    sourceDescription: 'Drop a folder in the desktop shell, or type a path in browser dev mode.',
+    sourceDescription:
+      'In the desktop app pick a folder directly, or drop one in; type a path in browser dev mode.',
     queueHeading: 'Import queue',
     queueDescription: 'One row per scanned file; duplicates start unselected.',
     queueEmpty: 'Scan a folder and the photos to import will be listed here.',
@@ -1068,6 +1078,7 @@ export const enMessages = {
       'Home, About and Gallery pages are created when the project is initialised; you can add more.',
     editorHeading: 'Edit page',
     backToList: 'Back to pages',
+    untitled: 'Untitled page',
     loading: 'Loading the page…',
     loadFailed: 'Failed to load the page',
     titleLabel: 'Title',
@@ -1515,6 +1526,8 @@ export const workEditorMessages: Readonly<
     {
       heading: string;
       backToList: string;
+      breadcrumbLabel: string;
+      worksLabel: string;
       loading: string;
       loadFailed: string;
       titleLabel: string;
@@ -1554,6 +1567,8 @@ export const workEditorMessages: Readonly<
   'zh-CN': {
     heading: '编辑作品',
     backToList: '返回作品列表',
+    breadcrumbLabel: '当前位置',
+    worksLabel: '作品',
     loading: '正在读取作品…',
     loadFailed: '读取作品失败',
     titleLabel: '标题',
@@ -1591,6 +1606,8 @@ export const workEditorMessages: Readonly<
   en: {
     heading: 'Edit work',
     backToList: 'Back to works',
+    breadcrumbLabel: 'Breadcrumb',
+    worksLabel: 'Works',
     loading: 'Loading work…',
     loadFailed: 'Failed to load the work',
     titleLabel: 'Title',

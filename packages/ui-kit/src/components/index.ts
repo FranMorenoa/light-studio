@@ -23,7 +23,7 @@ export type { ThemeProviderProps } from './theme-provider.js';
 export { ThemeProvider } from './theme-provider.js';
 
 // 页面骨架
-export type { PageHeaderProps } from './page-header.js';
+export type { PageHeaderBreadcrumb, PageHeaderProps } from './page-header.js';
 export { PageHeader } from './page-header.js';
 export type { SurfaceCardProps } from './surface-card.js';
 export { SurfaceCard } from './surface-card.js';

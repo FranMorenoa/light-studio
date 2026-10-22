@@ -86,6 +86,20 @@ describe('WorkEditorView 就绪态', () => {
     expect(html).toContain(`>${TEXT.save}</button>`);
   });
 
+  it('页头面包屑：作品 → 当前标题；空标题用「未命名作品」，读取中没有当前项', () => {
+    const html = renderView(CLEAN);
+    expect(html).toContain('data-psb="page-breadcrumbs"');
+    expect(html).toContain('href="#/works"');
+    expect(html).toContain('aria-current="page"');
+    expect(html).toContain('>山径八帧</span>');
+
+    const empty = renderView({ ...CLEAN, title: '', savedTitle: '' });
+    expect(empty).toContain(`>${TEXT.untitled}</span>`);
+
+    const loading = renderView({ status: 'loading' });
+    expect(loading).not.toContain('data-psb="page-breadcrumbs"');
+  });
+
   it('媒体台 960 档占位、6 列缩略图条标出当前作品、使用位置给出组照链接', () => {
     const html = renderView(CLEAN);
     expect(html).toContain('data-psb="work-editor-media"');

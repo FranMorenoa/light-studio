@@ -22,7 +22,7 @@ import {
   Skeleton,
   SurfaceCard,
 } from '@psb/ui-kit';
-import type { SaveDockState } from '@psb/ui-kit';
+import type { PageHeaderBreadcrumb, SaveDockState } from '@psb/ui-kit';
 
 import { interpolate, messages } from '../../app/messages.js';
 import { routeToHash } from '../../app/router.js';
@@ -95,11 +95,25 @@ export function SeriesEditorView(props: SeriesEditorViewProps): ReactElement {
       {text.backToList}
     </a>
   );
+  // 面包屑只在就绪后出现（作品 → 标题）；读取中 / 读取失败只渲染一级会被
+  // 标成「当前页」，语义不对，留给返回链接承担导航。
+  const breadcrumb: readonly PageHeaderBreadcrumb[] | undefined =
+    props.state.status === 'ready'
+      ? [
+          { label: messages.nav.works, href: routeToHash('works') },
+          { label: props.state.draft.title.trim() || text.untitled },
+        ]
+      : undefined;
 
   if (props.state.status === 'loading') {
     return (
       <div className="psb-editor-page" data-psb="series-editor">
-        <PageHeader title={text.heading} actions={backLink} />
+        <PageHeader
+          breadcrumb={breadcrumb}
+          breadcrumbLabel={messages.app.breadcrumbLabel}
+          title={text.heading}
+          actions={backLink}
+        />
         <Skeleton label={text.loading} variant="card" lines={4} />
       </div>
     );
@@ -107,7 +121,12 @@ export function SeriesEditorView(props: SeriesEditorViewProps): ReactElement {
   if (props.state.status === 'loadFailed') {
     return (
       <div className="psb-editor-page" data-psb="series-editor">
-        <PageHeader title={text.heading} actions={backLink} />
+        <PageHeader
+          breadcrumb={breadcrumb}
+          breadcrumbLabel={messages.app.breadcrumbLabel}
+          title={text.heading}
+          actions={backLink}
+        />
         <InlineAlert tone="danger" title={text.loadFailed}>
           <p>
             {text.errorKinds[props.state.errorKind]}
@@ -146,7 +165,12 @@ export function SeriesEditorView(props: SeriesEditorViewProps): ReactElement {
 
   return (
     <div className="psb-editor-page" data-psb="series-editor">
-      <PageHeader title={text.heading} actions={backLink} />
+      <PageHeader
+        breadcrumb={breadcrumb}
+        breadcrumbLabel={messages.app.breadcrumbLabel}
+        title={text.heading}
+        actions={backLink}
+      />
       <div className="psb-series-grid" data-psb="series-editor-grid">
         <section className="psb-series-members" data-psb="series-members">
           <div className="psb-editor-panel-head">
