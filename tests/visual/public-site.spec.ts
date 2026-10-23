@@ -17,6 +17,13 @@
  * 目录追加了一条跟合集的入口：count 非 null 显示、showCount=true 但 count=null
  * 的条目运行时不输出计数位——`packages/compose/src/compose-site.ts` 的
  * `resolveCatalogCount`，D-078）。
+ * B2 S4 起补：detail 手机档（390）；`site-detail-meta-off` 用无 customFields 的
+ * 作品（河岸速写）当参数关闭态样本——`settings.params.enabled` 今天无运行时
+ * 消费者（竞品手记 §2.4，缺口 G-4），渲染层的真实开关是「customFields 是否为
+ * 空」，断言的是同一个渲染分支：`detail.meta` 整块不输出（I-12 不输出空容器）；
+ * `site-withdrawn` 用 prepare 副本里撤下的 DP004（地址 `detail`）——撤下页由
+ * `renderWithdrawn` 渲染、不走模板（build-shared.ts renderOne），断言无任何
+ * `data-slot` 钩子，基线钉住「纯文字 + 浏览器默认样式」的现状（缺口 G-2）。
  */
 import { expect, test } from '@playwright/test';
 
@@ -34,11 +41,12 @@ const SITE_PAGES = [
   { name: 'site-custom-1366x900.png', path: '/zh-CN/notes/', slot: 'page.body' },
 ] as const;
 
-/** B2 S1 起补手机档（任务书 §3 S1 基线）：home / about 各一张 390×844；B2 S3 起补 gallery。 */
+/** B2 S1 起补手机档（任务书 §3 S1 基线）：home / about 各一张 390×844；B2 S3 起补 gallery；B2 S4 起补 detail。 */
 const SITE_MOBILE_PAGES = [
   { name: 'site-home-390x844.png', path: '/zh-CN/', slot: 'page.hero' },
   { name: 'site-about-390x844.png', path: '/zh-CN/studio/', slot: 'page.body' },
   { name: 'site-gallery-390x844.png', path: '/zh-CN/portfolio/', slot: 'page.body' },
+  { name: 'site-detail-390x844.png', path: '/zh-CN/series-ridge/', slot: 'detail.meta' },
 ] as const;
 
 for (const target of SITE_PAGES) {
@@ -92,6 +100,41 @@ test('公开站目录计数：count 非 null 显示、null 不留空位', async 
   const counts = page.locator('[data-slot="page.body"] .tpl-count');
   await expect(counts).toHaveCount(1);
   await expect(counts).toHaveText('2');
+});
+
+/**
+ * B2 S4 参数关闭态基线：河岸速写（夹具里唯一 `customFields: []` 且不在撤下样本
+ * 路径上的单图作品）的详情页——运行时整块不输出 `detail.meta`（page.ts
+ * detailMetaSlot 空 fields 返回 null，I-12「不输出空容器」），页面上的
+ * `.tpl-caption` 只剩页脚作者一行。这是任务书 S4 要求的「关闭态证据」：参数区
+ * 缺席时不留空容器，模板 CSS 也不留残留样式（规则全挂在 [data-slot='detail.meta']）。
+ */
+test('公开站基线：site-detail-meta-off-1366x900.png（参数区不输出空容器）', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.goto(`${SITE_ORIGIN}/zh-CN/single-river/`);
+  await expect(page.locator('[data-slot="site.header"]')).toBeVisible();
+  await expect(page.locator('[data-slot="detail.meta"]')).toHaveCount(0);
+  await expect(page.locator('[data-slot="page.footer"]')).toBeVisible();
+  await expect(page.locator('.tpl-caption')).toHaveCount(1);
+  await expectScreenshot(page, 'site-detail-meta-off-1366x900.png');
+});
+
+/**
+ * B2 S4 撤下页基线：prepare 副本里 `withdrawn: true` 的 DP004（地址 `detail`）。
+ * 撤下页由 `renderWithdrawn` 渲染（aliases.ts）：完整 HTML 但**不注入模板 CSS**、
+ * 无任何 `data-slot` 钩子（build-shared.ts renderOne 按种类分流，契约
+ * build-output.md §9 + ADR-0017）——`toHaveCount(0)` 钉住「不走模板」这一事实，
+ * 基线图钉住「纯文字 + 浏览器默认样式」的现状（竞品手记缺口 G-2，模板改不动，
+ * 已登记交主会话）。内容断言只到标题/说明可见，不锁文案全文（文案归 i18n）。
+ */
+test('公开站基线：site-withdrawn-1366x900.png（撤下说明页）', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.goto(`${SITE_ORIGIN}/zh-CN/detail/`);
+  await expect(page.locator('h1.tpl-title')).toBeVisible();
+  await expect(page.locator('p.tpl-lede')).toBeVisible();
+  await expect(page.locator('[data-slot]')).toHaveCount(0);
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(1);
+  await expectScreenshot(page, 'site-withdrawn-1366x900.png');
 });
 
 /**

@@ -16,6 +16,12 @@
  *    B2 S2 起另补：一个 `modules: []` 的空态页（地址 `empty`，`list.empty` 唯一
  *    占位的基线），与首页目录追加一条「跟合集」入口（count 非 null，做计数位
  *    显示 / null 不留空位的同屏证据）——同样只改副本，夹具原文不动。
+ *    B2 S4 起再补：把 `kind: detail-preset` 的结构占位页（DP004，地址 `detail`）
+ *    撤下——它的产物落 `kind: 'withdrawn'` 说明页（build-output.md §9、
+ *    compose-site.ts 的 `page.withdrawn` 分支），是撤下页基线
+ *    `site-withdrawn-1366x900.png` 的样本。选它而不撤某件作品：该页不进导航、
+ *    不被任何目录条目或模块引用，撤下不改变其余页面的产物（作品撤下会从
+ *    about/首页的作品列表里消失，动到既有 about/home 基线）。
  * 3. 派生图 + 正式构建在同一个命令链里完成（见 `prepare-site.entry.ts`）：
  *    派生图走导入链同款 `renderVariants`，构建直接调 `runBuild`（Studio 构建复用的
  *    就是它，`apps/studio/src/server/state.ts`），产出 `dist/<locale>/` 后由
@@ -210,6 +216,23 @@ if (insertAt < 1) {
 writeFileSync(
   homePagePath,
   `${homePageMd.slice(0, insertAt)}${COUNT_ENTRY_MD}${homePageMd.slice(insertAt)}`,
+  'utf8',
+);
+
+// 2c) B2 S4：撤下 DP004（`kind: detail-preset` 结构占位页，地址 `detail`）——
+//     `Page.withdrawn=true` 的产物是 `kind: 'withdrawn'` 说明页（compose-site.ts
+//     的 `page.withdrawn` 分支），由 `renderWithdrawn` 渲染（不走模板，
+//     build-shared.ts renderOne）。选这页是因为它零引用：撤下不影响任何既有
+//     基线页面。只改副本，夹具原文不动。
+const WITHDRAWN_PAGE_ID = '01JD8Q2W3X4Y5Z6A7B8C9DP004';
+const withdrawnPagePath = join(PROJECT_DIR, 'content', 'pages', `${WITHDRAWN_PAGE_ID}.md`);
+const withdrawnPageMd = readFileSync(withdrawnPagePath, 'utf8');
+if (!withdrawnPageMd.includes('\nwithdrawn: false')) {
+  throw new Error(`DP004 frontmatter 缺 withdrawn: false，无法置为撤下样本：${withdrawnPagePath}`);
+}
+writeFileSync(
+  withdrawnPagePath,
+  withdrawnPageMd.replace('\nwithdrawn: false', '\nwithdrawn: true'),
   'utf8',
 );
 

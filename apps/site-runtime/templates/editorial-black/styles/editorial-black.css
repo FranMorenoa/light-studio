@@ -71,6 +71,14 @@
   color: var(--gold);
 }
 
+/* 拍摄参数区（S4）：每条参数左侧是金色刻度线（与模块标题竖向金线同一出处，
+ * 参数区没有标题，用读数标记补层级）；mono 小字微调字距。文字保持次级色，
+ * 金只作 2px 线状点缀（§7.1 金不作大面积底色）。 */
+[data-slot='detail.meta'] .tpl-caption {
+  border-left-color: var(--gold);
+  letter-spacing: 0.04em;
+}
+
 /* ---------- 链接与媒体框 ---------- */
 
 .tpl-link:hover {
