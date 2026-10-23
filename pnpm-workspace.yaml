@@ -4,8 +4,9 @@ packages:
   - 'apps/*'
 minimumReleaseAgeExclude:
   - eslint@10.13.0
-# 这两个包的 postinstall 本就不需要跑（esbuild 走平台二进制可选依赖；主仓各工作树现状即忽略），
-# 显式登记让新工作树首装不再报 ERR_PNPM_IGNORED_BUILDS。
-ignoredBuiltDependencies:
-  - esbuild
-  - electron-winstaller
+# pnpm 11+ 构建脚本审批（ERR_PNPM_IGNORED_BUILDS）：这两个包的 postinstall 本就不需要跑
+# （esbuild 走平台二进制可选依赖；主仓与既有工作树的 node_modules 现状即忽略它们），
+# 显式记 false 让新工作树首装不再被拦。要加新包的 true/false 走 pnpm approve-builds。
+allowBuilds:
+  esbuild: false
+  electron-winstaller: false
