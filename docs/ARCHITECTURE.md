@@ -1,6 +1,6 @@
 # 摄影建站工具 · 项目架构设计（Living Doc）
 
-> 状态：准备中（未建仓）｜ 最后更新：2026-10-22 ｜ 已记录轮次：Round 0–47 ｜ 下一步见 [`docs/ROADMAP.md`](ROADMAP.md)（进度权威）
+> 状态：准备中（未建仓）｜ 最后更新：2026-10-24 ｜ 已记录轮次：Round 0–48 ｜ 下一步见 [`docs/ROADMAP.md`](ROADMAP.md)（进度权威）
 >
 > **维护规则**：本文件记设计与决策，**不记进度**（进度在 `docs/ROADMAP.md`）。每轮讨论在第 13 节追加一节记录；已拍板决策只可新增，或新增一行标注「取代 D-0xx」，**不改写历史行**。
 >每轮讨论在第 13 节追加一节记录；已拍板决策只可新增，或新增一行标注「取代 D-0xx」，**不改写历史行**。
@@ -1328,6 +1328,14 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **结果**：`git merge --no-ff feat/b1-visual` 零冲突，合并提交 `d540f3d`；8 笔提交、136 文件 +15,228/−3,050。越界审计：冻结契约零改动；`package.json` 仅新增 `test:visual`，锁文件未变；内联 `style={{` 仅 1 个运行时对象；`styles.ts` 已删；33 张基线。工作树终态与合并后主仓均全绿：`pnpm check` 131 文件 1483 通过 + 1 跳过、`fixtures:verify` 8 通过 + 1 跳过、`test:e2e` 17 passed（16.8s / 15.3s）、`test:visual` 35 passed（35.4s / 36.0s）、`docs:check` 9 条。
 - **偏差 / 未验证**：33 张基线仍待站长 / 设计评审，B1 视觉验收按产品口径未完成；Windows 视觉 CI job 未在真实 runner 执行；Electron 壳内与跨浏览器未验证；四项契约缺口（页面创建、换版 `layouts` 预检、作品 `updatedAt`、素材删除）保持原状。首轮并行门禁出现 5s 超时，经主仓同批失败、单文件通过、默认并发复跑全绿，判定为机器负载抖动，非代码回归。
 - **交付**：`docs/records/2026-10-22-b1-汇流.md`（新增）；`docs/ROADMAP.md` §2 / §4.4；本小节；`docs/README.md` 索引。工作树暂保留，待站长确认可清理后再移除。
+
+### Round 48（2026-10-24，B2 站点模板内容：工作树交付，待汇流）
+
+- **任务**：按 `docs/dev/b2-templates-brief.md` 在单工作树 `E:\project\code\Photography\templates-b2`（分支 `feat/b2-templates`，基线 `main` 含 `82bb75a`）执行 B2 S0～S6：把 `apps/site-runtime/templates/editorial-black` 从验证夹具重建为产品级黑金预设，建立公开站视觉基线（B8），实测换版式链路（C1），竞品深挖落档（C2）；不 push、不 merge、不碰 `packages/templates` / `packages/site-runtime` / `packages/compose` / `packages/ui-tokens` / `apps/studio` / `apps/desktop` / `full-frame` 与冻结契约、不新增插槽或版式键、不新增依赖与诊断 code。
+- **结果**：七笔施工提交——S0 `581b502`（公开站基线工具链：`tests/visual/prepare-site.mjs` / `serve-site.mjs` / 端口 4326 的第三个 webServer 与 `site` 项目、五版式重建前参考图 5 张）＋硬化 `b85a3e3`（EADDRINUSE 明确报错、就绪超时 240s）；S1 `d38d2ba`（`base.css` 结构层 + `editorial-black.css` 黑金主题层，`template.json` 2.0.0，`slots`/`layouts`/`tokens.allowed` 逐字未动；`tokens.defaults` 扩到全部 23 个 allowed 令牌——升级裁决 2026-10-23 放行，公开站令牌唯一通道是 defaults → `:root` 注入）；S2 `796df38`（page.body 三类模块、hero、空态、叙事页排版与计数位证据）；S3 `7b70bcc`（gallery masonry 网格 = CSS multi-column，3/2/1 列随 767/480 断点递减；aside 双布局；gallery 空态；justified 判定 CSS 契约内做不到，四条障碍落档）；S4 `daea542`（`detail.meta` 参数带成品、撤下样本与 detail 四基线、实测发现 G-9）；S5 `02c62be`（full-frame ↔ editorial-black 换版实测四条 + e2e 新增 `template-swap.spec.ts` 2 条）。S6 收口（基线全量复核：13 张 `site-*` ↔ 用例 ↔ dist 页面三方一一对应、hreflang 45 链 0 断链；`docs/ROADMAP.md` §2/§4 与本小节；报告与手记）已落盘待随文档批提交。
+- **门禁**：每片由外部脚本代跑回传全绿（S5 终态 `pnpm run check` / `test:visual` / `fixtures:verify` / `test:e2e` 均 0 失败）；树内实跑数字见各提交正文与 `docs/records/2026-10-23-b2-report.md` §2（S5：`node tests/.tmp/s5-swap.mjs` 终轮 0 失败、`template-swap.spec.ts` 2 passed / 8.4s）。
+- **偏差 / 未验证**：数据面缺口 G-1～G-9 落档（`docs/records/2026-10-23-b2-竞品深挖.md` §2.5/§四/§五、`docs/records/2026-10-23-b2-工作树手记.md` §4），其中 G-1（作品详情页 `moduleData` 恒空 → `detail.gallery` 恒不渲染）、G-8（详情页无标题块）、G-9（`prevManifest` 接线缺失 → 改地址后旧地址 404）的修补都属 `compose` / `site-runtime` / `skill-cli` 包源码改动，超出 B2 改动面未做；撤下页与旧地址页不走模板是契约行为（build-output.md §9 / ADR-0017），模板侧工作量为零；灯箱 CSS-only 结论「机制可行、体验不合格，不做」；13 张 site 基线与重建后页面**待站长评审**；Windows 视觉 CI 未在真实 runner 执行；390 档仅四页、767/1120 未扩充（任务书 §6 开放项）。工作区另有接手前已存在的 4 个 Windows 测试基建改动（rm 重试 / 单测超时 30s），不属 B2 改动面、未提交，处置待主会话（手记 §3）。
+- **交付**：重建后的 `apps/site-runtime/templates/editorial-black/**`（`template.json` 2.0.0 + `styles/base.css` 437 行 + `styles/editorial-black.css` 108 行）；`tests/visual/**` 公开站项目与 13 张 `site-*` 基线；`tests/e2e/template-swap.spec.ts` + `prepare-swap-site.mjs`；`docs/records/2026-10-23-b2-before/`（5 张）；`docs/records/2026-10-23-b2-竞品深挖.md`（S0～S5 追记）、`docs/records/2026-10-23-b2-report.md`、`docs/records/2026-10-23-b2-工作树手记.md`（新增）；`docs/ROADMAP.md` §2/§4 与本小节；`docs/README.md` 索引。不新增依赖、不改冻结契约、不新增诊断 code、不新增 D 编号。
 
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。

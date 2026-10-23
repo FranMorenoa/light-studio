@@ -154,5 +154,7 @@ status: living
 - [B1 工作树手记：Studio 视觉还原（feat/b1-visual）](records/2026-10-22-b1-工作树手记.md)
 - [B1 汇流记录：Studio 视觉还原（feat/b1-visual → main）](records/2026-10-22-b1-汇流.md)
 - [重建前参考图（editorial-black v1.0.0 夹具态，B2 S0）](records/2026-10-23-b2-before/README.md)
+- [B2 报告：站点模板内容（工作树交付）](records/2026-10-23-b2-report.md)
+- [B2 工作树手记：站点模板内容（feat/b2-templates）](records/2026-10-23-b2-工作树手记.md)
 - [B2 竞品深挖与数据面盘点（S0，2026-10-23）](records/2026-10-23-b2-竞品深挖.md) —— 本地三项只读深挖（hugo-theme-gallery / bridget / Publii）逐个写「它怎么做、值不值得抄、在我们契约下能不能做」；在线参考清单 21 条来源；五种版式数据面盘点与缺口 G-1～G-7
 - [记录层约定](records/README.md) —— docs/records/ 放什么、怎么命名、为什么只增不改；发布与治理变更记录的固定四项
