@@ -34,10 +34,11 @@ const SITE_PAGES = [
   { name: 'site-custom-1366x900.png', path: '/zh-CN/notes/', slot: 'page.body' },
 ] as const;
 
-/** B2 S1 起补手机档（任务书 §3 S1 基线）：home / about 各一张 390×844。 */
+/** B2 S1 起补手机档（任务书 §3 S1 基线）：home / about 各一张 390×844；B2 S3 起补 gallery。 */
 const SITE_MOBILE_PAGES = [
   { name: 'site-home-390x844.png', path: '/zh-CN/', slot: 'page.hero' },
   { name: 'site-about-390x844.png', path: '/zh-CN/studio/', slot: 'page.body' },
+  { name: 'site-gallery-390x844.png', path: '/zh-CN/portfolio/', slot: 'page.body' },
 ] as const;
 
 for (const target of SITE_PAGES) {
@@ -91,4 +92,25 @@ test('公开站目录计数：count 非 null 显示、null 不留空位', async 
   const counts = page.locator('[data-slot="page.body"] .tpl-count');
   await expect(counts).toHaveCount(1);
   await expect(counts).toHaveText('2');
+});
+
+/**
+ * B2 S3 gallery 版式空态基线：`kind: gallery` 的页面跟一个空合集（prepare 副本里
+ * `workIds: []` 的 DC003）——`page.body` 里是「模块标题 + list.empty 占位」，
+ * 零个 `.tpl-item`（不凑假卡片）。同页没有目录模块 → `page.aside` 只剩占位，
+ * S3 降级规则把它整条收纳：元素仍在 DOM（`toHaveCount(1)` 只断言挂载），
+ * 但不可见（display:none），正文上方不再出现「暂无内容」带。
+ */
+test('公开站基线：site-gallery-empty-1366x900.png（gallery 版式空态）', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.goto(`${SITE_ORIGIN}/zh-CN/gallery-empty/`);
+  await expect(page.locator('[data-slot="site.header"]')).toBeVisible();
+  const body = page.locator('[data-slot="page.body"]');
+  await expect(body).toBeVisible();
+  await expect(body.locator('.tpl-empty')).toHaveCount(1);
+  await expect(body.locator('.tpl-item')).toHaveCount(0);
+  const aside = page.locator('[data-slot="page.aside"]');
+  await expect(aside).toHaveCount(1);
+  await expect(aside).not.toBeVisible();
+  await expectScreenshot(page, 'site-gallery-empty-1366x900.png');
 });

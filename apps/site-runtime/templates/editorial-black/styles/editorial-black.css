@@ -48,6 +48,12 @@
   color: var(--gold);
 }
 
+/* gallery 版式目录侧栏（有目录内容、升为左栏时）的顶部金色短线：侧栏没有标题，
+ * 用与模块标题竖向金线同一出处的 2px 金线给它一个「刊头」标记。 */
+.tpl-canvas:has(> [data-slot='page.aside'] .tpl-grid) > [data-slot='page.aside'] {
+  border-top: 2px solid var(--gold);
+}
+
 /* 模块标题的竖向金线：编辑刊物式的小节标记（base 已给标题 serif 与降档字号）。 */
 .tpl-stack > .tpl-title {
   padding-left: var(--space-3);

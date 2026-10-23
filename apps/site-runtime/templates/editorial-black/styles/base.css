@@ -176,11 +176,97 @@
   padding-bottom: var(--space-6);
 }
 
-/* 侧栏（gallery 版式）：S3 定稿前先给最小骨架；空态占位文案居中。 */
+/* ---------- gallery 版式（S3）：aside 有无两种布局 + 作品卡瀑布网格 ----------
+ *
+ * 页面判据：五种版式里只有 gallery 声明 page.aside，且运行时对 gallery 版式恒输出
+ * aside 元素（page.ts 的 asideSlot——页面没有目录模块时里面只剩 list.empty 占位）。
+ * 因此「canvas 直接子级存在 page.aside」即 gallery 版式，「aside 里有无 .tpl-grid」
+ * 即「有无目录内容」——全部用 :has() 判定，结构变化时安全退化为纵向流。 */
+
+/* 布局一（有目录）：canvas 从纵向流切双栏网格，目录升为左侧栏。
+ * 版心收在 canvas 上（栏内插槽各自的 max-width 在更窄的网格区域里不再起约束），
+ * 左右边缘与页头页脚同一条 1280 线对齐。 */
+.tpl-canvas:has(> [data-slot='page.aside'] .tpl-grid) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    'header header'
+    'aside body'
+    'footer footer';
+  column-gap: var(--space-6);
+  max-width: var(--public-max);
+  margin-right: auto;
+  margin-left: auto;
+}
+
+/* 格位命名对四种非网格版式是惰性声明（flex 容器不消费 grid-area），常挂不分叉。 */
+[data-slot='site.header'] {
+  grid-area: header;
+}
+
 [data-slot='page.aside'] {
-  padding-top: var(--space-4);
-  padding-bottom: var(--space-4);
-  border-bottom: 1px solid var(--line);
+  grid-area: aside;
+}
+
+[data-slot='page.body'] {
+  grid-area: body;
+}
+
+[data-slot='page.footer'] {
+  grid-area: footer;
+}
+
+/* 侧栏不随行高拉伸、长展列滚动时保持可见（sticky 的活动范围被限制在所在
+ * 网格区域内：窄屏堆叠成单列后区域即内容高，自动失效，无需另写覆盖）。 */
+.tpl-canvas:has(> [data-slot='page.aside'] .tpl-grid) > [data-slot='page.aside'] {
+  align-self: start;
+  position: sticky;
+  top: var(--space-4);
+}
+
+/* 布局二（无目录）降级：aside 只剩 list.empty 占位（没有 .tpl-grid）时整条收纳。
+ * 理由：占位文案描述的是「本页没有目录」，横在作品列表上方会被读成「页面为空」；
+ * 正文真的为空时 page.body 自己仍有 tpl-empty（bodySlot），空态语义不丢，
+ * 这里只是不再让「没有侧栏内容」冒充空态。 */
+[data-slot='page.aside']:not(:has(.tpl-grid)) {
+  display: none;
+}
+
+/* 目录进侧栏后收成单列纵排：catalogBlock 与正文共用 tpl-grid 三列类，
+ * 侧栏宽度装不下三列，这里按类覆盖回纵向栈。 */
+[data-slot='page.aside'] .tpl-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* 作品卡网格定稿：瀑布流（等宽多列、保原比例、不裁切）。
+ * justified（等高行）在 CSS 契约内做不到——运行时给图片写死行内
+ * width:100%;height:auto（page.ts），模板拿不到任何单图纵横比入口，等高行
+ * 只剩 object-fit:cover 统一比例一条路（TC-04 禁止对展列主图裁切），renderer.mjs
+ * 的输出又只能追加在 body 末尾、无法原位重构列表——原因全文落竞品手记 S3 追记。
+ * CSS multi-column 表达瀑布：列等宽（契约 §3.2「固定三列，等宽」仍成立），
+ * 零 JS（TC-07）；已知取舍：视觉流按列优先（DOM 顺序与阅读顺序不变）。 */
+.tpl-canvas:has(> [data-slot='page.aside']) [data-slot='page.body'] .tpl-grid {
+  display: block;
+  columns: 3;
+  column-gap: var(--space-5);
+}
+
+/* 卡片禁跨列断开；multi-column 不消费 flex/grid 的 gap，纵向节奏走 margin。 */
+.tpl-canvas:has(> [data-slot='page.aside']) [data-slot='page.body'] .tpl-grid .tpl-item {
+  break-inside: avoid;
+  margin-bottom: var(--space-5);
+}
+
+/* 孤件兜底：列表只剩一张时不进瀑布（否则缩在左列三分之一宽），改单列通栏。
+ * :only-child 依赖「条目是列表容器的直接子元素」这一运行时结构
+ * （page.ts worksList），结构变了只是退回瀑布，不会破版。 */
+.tpl-canvas:has(> [data-slot='page.aside'])
+  [data-slot='page.body']
+  .tpl-grid:has(> .tpl-item:only-child) {
+  columns: 1;
 }
 
 /* ---------- 页脚 ---------- */
@@ -219,6 +305,8 @@
 }
 
 /* 内容网格：契约 §3.2 的「固定三列，等宽」；窄档递减见断点区。
+ * 这是 home / about / custom 正文列表的基础形态；gallery 版式的作品卡网格
+ * 在上方 S3 区改写为瀑布流（gallery 页可由 canvas 上的 aside 判得）。
  * align-items: start——行内各条目高度随内容（图片比例不同），不等高时不拉伸盒子，
  * 让媒体框按各自图片的自然比例收边，避免空盒底被撑成整行高。 */
 .tpl-grid {
@@ -289,6 +377,26 @@
     gap: var(--space-4);
   }
 
+  /* gallery 版式窄档：双栏收成上下堆叠（aside 按源顺序回到作品上方，全宽带），
+   * 瀑布降到两列，纵向节奏随窄档网格收紧。 */
+  .tpl-canvas:has(> [data-slot='page.aside'] .tpl-grid) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-areas:
+      'header'
+      'aside'
+      'body'
+      'footer';
+  }
+
+  .tpl-canvas:has(> [data-slot='page.aside']) [data-slot='page.body'] .tpl-grid {
+    columns: 2;
+  }
+
+  .tpl-canvas:has(> [data-slot='page.aside']) [data-slot='page.body'] .tpl-grid .tpl-item {
+    margin-bottom: var(--space-4);
+  }
+
   [data-slot='page.body'] {
     gap: var(--space-6);
   }
@@ -309,5 +417,10 @@
 
   .tpl-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* 手机档瀑布退单列：卡片通栏，等价于纵向流。 */
+  .tpl-canvas:has(> [data-slot='page.aside']) [data-slot='page.body'] .tpl-grid {
+    columns: 1;
   }
 }

@@ -89,6 +89,40 @@ withdrawn: false
 `;
 
 /**
+ * B2 S3：gallery 版式的空态页（地址 `gallery-empty`）——`kind: gallery` + 一个
+ * follow 空合集（`workIds: []`，schema 只约束 `z.array(zId)` 不设下限）的展列模块：
+ * 运行时给出「模块标题 + list.empty 占位」（`page.ts` renderModule 的
+ * `worksList ?? emptyMessage` 分支），正是任务书 S3 的「list.empty 在 gallery 版式
+ * 的空态」。同页没有目录模块 → page.aside 只剩占位，S3 降级规则把它整条收纳，
+ * 截图同时钉住两种表现。只改副本，夹具原文不动。
+ */
+const GALLERY_EMPTY_PAGE_ID = '01JD8Q2W3X4Y5Z6A7B8C9DP007';
+const GALLERY_EMPTY_ADDRESS = 'gallery-empty';
+const GALLERY_EMPTY_COLLECTION_ID = '01JD8Q2W3X4Y5Z6A7B8C9DC003';
+const GALLERY_EMPTY_PAGE_MD = `---
+id: ${GALLERY_EMPTY_PAGE_ID}
+kind: gallery
+parentId: null
+title: 空展列
+intro:
+  zh-CN: gallery 版式空态：展列模块跟着一个空合集。
+  en: A gallery layout empty state following an empty collection.
+modules:
+  - type: gallery
+    title: 空合集
+    source:
+      mode: follow
+      collectionId: ${GALLERY_EMPTY_COLLECTION_ID}
+      includeDescendants: false
+inNavigation: false
+order: 6
+withdrawn: false
+---
+
+空展列正文。
+`;
+
+/**
  * B2 S2：给副本首页目录追加一条「跟合集」的入口（目标 = 展列页，其 gallery 模块
  * follow 河岸子集 → compose 按该合集作品数给 count=2，D-078）。夹具原有三条目录里
  * 「关于页」showCount=true 但目标是普通页（count=null），运行时不输出计数位——
@@ -115,7 +149,7 @@ rmSync(PROJECT_DIR, { recursive: true, force: true, maxRetries: 10, retryDelay: 
 mkdirSync(dirname(PROJECT_DIR), { recursive: true });
 cpSync(FIXTURE_DIR, PROJECT_DIR, { recursive: true });
 
-// 1) 预设换内置 editorial-black，并登记 custom 页的双语地址。
+// 1) 预设换内置 editorial-black，并登记 custom / 空态 / gallery 空态页的双语地址。
 const projectPath = join(PROJECT_DIR, 'project.json');
 const project = JSON.parse(readFileSync(projectPath, 'utf8'));
 project.site.preset = 'editorial-black';
@@ -123,6 +157,8 @@ project.addresses['zh-CN'][CUSTOM_PAGE_ID] = CUSTOM_PAGE_ADDRESS;
 project.addresses['en'][CUSTOM_PAGE_ID] = CUSTOM_PAGE_ADDRESS;
 project.addresses['zh-CN'][EMPTY_PAGE_ID] = EMPTY_PAGE_ADDRESS;
 project.addresses['en'][EMPTY_PAGE_ID] = EMPTY_PAGE_ADDRESS;
+project.addresses['zh-CN'][GALLERY_EMPTY_PAGE_ID] = GALLERY_EMPTY_ADDRESS;
+project.addresses['en'][GALLERY_EMPTY_PAGE_ID] = GALLERY_EMPTY_ADDRESS;
 writeFileSync(projectPath, `${JSON.stringify(project, null, 2)}\n`, 'utf8');
 
 // 2) custom / empty 页面文件（frontmatter 用 yaml 解析，格式照抄夹具页面）。
@@ -132,6 +168,25 @@ writeFileSync(
   'utf8',
 );
 writeFileSync(join(PROJECT_DIR, 'content', 'pages', `${EMPTY_PAGE_ID}.md`), EMPTY_PAGE_MD, 'utf8');
+
+// 2a) B2 S3：空合集（workIds 为空数组）+ gallery 空态页。合集 schema 对 workIds
+//     只约束 id 形状不设下限（core-schema collection.ts），compose 对空合集产出
+//     `works: []`，渲染层走 `worksList ?? emptyMessage` 的空态分支。
+const collectionsPath = join(PROJECT_DIR, 'content', 'collections.json');
+const collections = JSON.parse(readFileSync(collectionsPath, 'utf8'));
+collections.push({
+  id: GALLERY_EMPTY_COLLECTION_ID,
+  parentId: null,
+  name: '空合集',
+  order: 0,
+  workIds: [],
+});
+writeFileSync(collectionsPath, `${JSON.stringify(collections, null, 2)}\n`, 'utf8');
+writeFileSync(
+  join(PROJECT_DIR, 'content', 'pages', `${GALLERY_EMPTY_PAGE_ID}.md`),
+  GALLERY_EMPTY_PAGE_MD,
+  'utf8',
+);
 
 // 2b) 首页目录追加「河岸展列」条目（见 COUNT_ENTRY_YAML 注）：插在目录 entries 的
 //     最后一条之后、下一个模块（`  - type:`，两格缩进）或 frontmatter 收尾之前——
