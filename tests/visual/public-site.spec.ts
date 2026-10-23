@@ -10,6 +10,8 @@
  * 详情，夹具里 `series-ridge` 带 customFields，能看到 `detail.meta` 参数区）、
  * about（关于页）、custom（prepare 补的叙事页）。多语言取 zh-CN；en 页面留待
  * 后续切片验 hreflang（任务书 §5：en 挑一张即可）。
+ * B2 S1 起补手机档：home / about 各一张 390×844（任务书 §3 S1 基线），并断言
+ * 390 宽不横向滚动。
  */
 import { expect, test } from '@playwright/test';
 
@@ -27,6 +29,12 @@ const SITE_PAGES = [
   { name: 'site-custom-1366x900.png', path: '/zh-CN/notes/', slot: 'page.body' },
 ] as const;
 
+/** B2 S1 起补手机档（任务书 §3 S1 基线）：home / about 各一张 390×844。 */
+const SITE_MOBILE_PAGES = [
+  { name: 'site-home-390x844.png', path: '/zh-CN/', slot: 'page.hero' },
+  { name: 'site-about-390x844.png', path: '/zh-CN/studio/', slot: 'page.body' },
+] as const;
+
 for (const target of SITE_PAGES) {
   test(`公开站基线：${target.name}`, async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 900 });
@@ -34,6 +42,20 @@ for (const target of SITE_PAGES) {
     // 到的是渲染完成的产物页：站头与目标版式的钩子都在 DOM 里。
     await expect(page.locator('[data-slot="site.header"]')).toBeVisible();
     await expect(page.locator(`[data-slot="${target.slot}"]`).first()).toBeVisible();
+    await expectScreenshot(page, target.name);
+  });
+}
+
+for (const target of SITE_MOBILE_PAGES) {
+  test(`公开站基线：${target.name}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${SITE_ORIGIN}${target.path}`);
+    await expect(page.locator('[data-slot="site.header"]')).toBeVisible();
+    await expect(page.locator(`[data-slot="${target.slot}"]`).first()).toBeVisible();
+    // S1 验收口径：390 宽不横向滚动（文档元素不超视口宽）。
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+      .toBeLessThanOrEqual(390);
     await expectScreenshot(page, target.name);
   });
 }

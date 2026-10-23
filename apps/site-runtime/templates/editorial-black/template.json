@@ -1,6 +1,6 @@
 {
   "templateId": "editorial-black",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "contractVersion": 1,
   "minRuntime": "0.1.0",
   "name": {
@@ -56,7 +56,31 @@
       "--radius",
       "--public-max"
     ],
-    "defaults": { "--radius": "0px" }
+    "defaults": {
+      "--canvas": "#111211",
+      "--ink": "#f0eee6",
+      "--muted": "#b1b3a8",
+      "--subtle": "#8f9488",
+      "--line": "#383d35",
+      "--gold": "#ddc28e",
+      "--focus": "0 0 0 3px #ddc28e66",
+      "--raised": "#222521",
+      "--surface-edge": "#2b3029",
+      "--serif": "'Noto Serif SC', 'Songti SC', 'SimSun', serif",
+      "--sans": "'Microsoft YaHei', 'PingFang SC', sans-serif",
+      "--mono": "'Cascadia Code', Consolas, monospace",
+      "--text-title": "24px",
+      "--text-base": "14px",
+      "--text-sm": "13px",
+      "--text-xs": "12px",
+      "--space-2": "8px",
+      "--space-3": "12px",
+      "--space-4": "16px",
+      "--space-5": "24px",
+      "--space-6": "32px",
+      "--radius": "0px",
+      "--public-max": "1280px"
+    }
   },
   "styles": ["styles/base.css", "styles/editorial-black.css"]
 }

@@ -1,150 +1,289 @@
 /*
- * 编辑黑金 / base.css —— 全站骨架。
+ * 编辑黑金 / base.css —— 结构层：骨架与排版，不含配色倾向。
  *
- * 只写结构（页头、正文容器、页脚、三列栅格）与令牌引用；具体配色在
- * editorial-black.css。两文件拆开是因为用户改主题时通常只动后者（§3.1 只要求
- * `styles[]` 列全，不限制文件数）。
+ * 与 editorial-black.css 的分工：本文件只管「东西放在哪、多大、什么字体、什么节奏」，
+ * 换主题时只动主题层，不必重读本文件。结构钩子全部来自运行时产出
+ * （packages/site-runtime/src/page.ts：data-slot 插槽 + tpl-* 类，见竞品深挖手记 §2.6）。
  *
- * 三条静态红线（§7.3）在这里就守住：选择器只用 data-slot 钩子与模板自有类
- * （不写标签选择器，TC-06）；颜色一律 var()（TC-01）；不写 !important（TC-08）。
+ * 契约红线（template-contract.md §7.3）：无标签选择器、无 nth-child/+/~ 定位钩子（TC-06）、
+ * 无 <script>（TC-07）、无 !important（TC-08）；字号只走 --text-*（display 级用 calc 倍数，
+ * 见 .tpl-title 注释），间距只走 --space-*；断点只用白名单 480 / 767 / 1120 / 1600。
+ *
+ * 颜色纪律：本文件只消费四个结构令牌（--canvas 底、--ink 主文字、--line 分隔线、
+ * --focus 焦点环）；金色与表面填充、次级文字色全部在 editorial-black.css。
  */
 
+/* ---------- 最小重置 ---------- */
+
+.tpl-canvas,
+.tpl-canvas *,
+.tpl-canvas *::before,
+.tpl-canvas *::after {
+  box-sizing: border-box;
+}
+
+/* 所有插槽都是 body 的直接子元素：纵向一维流；min-height 让短页面页脚仍贴底。 */
 .tpl-canvas {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
   background-color: var(--canvas);
   color: var(--ink);
   font-family: var(--sans);
+  font-size: var(--text-base);
+  line-height: 1.7;
+  overflow-wrap: break-word;
 }
+
+/* ---------- 版心：--public-max 上限，左右留白走 --space-5（手机收到 --space-4） ---------- */
+
+[data-slot='site.header'],
+[data-slot='site.nav'],
+[data-slot='page.hero'],
+[data-slot='page.body'],
+[data-slot='page.aside'],
+[data-slot='detail.meta'],
+[data-slot='detail.gallery'],
+[data-slot='page.footer'] {
+  width: 100%;
+  max-width: var(--public-max);
+  margin-right: auto;
+  margin-left: auto;
+  padding-right: var(--space-5);
+  padding-left: var(--space-5);
+}
+
+/* ---------- 页头：站名 + 导航的刊物刊头骨架 ---------- */
 
 [data-slot='site.header'] {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--space-4);
-  max-width: var(--public-max);
-  margin: 0 auto;
-  padding: var(--space-5) var(--space-5) var(--space-4);
+  column-gap: var(--space-5);
+  row-gap: var(--space-1);
+  padding-top: var(--space-5);
+  padding-bottom: var(--space-4);
   border-bottom: 1px solid var(--line);
 }
 
 .tpl-brand {
   font-family: var(--serif);
   font-size: var(--text-title);
-  letter-spacing: 0.02em;
-  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.2;
 }
 
+/* 导航行：header 内一份；site.nav 插槽若被 layout 启用则是页头下的独立一条（同骨架）。 */
 .tpl-nav {
   display: flex;
-  gap: var(--space-4);
-  font-family: var(--sans);
-  font-size: var(--text-sm);
-  color: var(--muted);
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
 }
 
+[data-slot='site.nav'] {
+  padding-top: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+
+/* 链接统一走 tpl-link：继承所在文字行的颜色与字级，交互色在主题层；触控目标加一档纵向内距。 */
 .tpl-link {
   color: inherit;
   text-decoration: none;
-  border-bottom: 1px solid transparent;
 }
+
+.tpl-nav .tpl-link {
+  padding: var(--space-2) 0;
+}
+
+/* ---------- 焦点态：--focus 只作 :focus-visible 环（§7.1，不改作他用） ---------- */
 
 .tpl-link:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+  box-shadow: var(--focus);
 }
 
-[data-slot='page.hero'] {
-  max-width: var(--public-max);
-  margin: 0 auto;
-  padding: var(--space-6) var(--space-5) var(--space-5);
-}
+/* ---------- 排版层级：衬线标题（--serif）+ 无衬线正文（--sans）+ 等宽参数（--mono） ---------- */
 
 .tpl-title {
   margin: 0;
   font-family: var(--serif);
   font-size: var(--text-title);
-  line-height: 1.2;
-  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.25;
 }
 
+/* 首页大区标题是全站唯一 display 级：字号令牌最大 24px，display 档用 calc 倍数
+ * （值仍由 --text-title 单点决定，不引入第二套字号来源）。 */
+[data-slot='page.hero'] .tpl-title {
+  font-size: calc(var(--text-title) * 2);
+  line-height: 1.15;
+}
+
+/* 眉题是页面身份（page.kind 原文），mono 小字；金色与字距在主题层。 */
+.tpl-eyebrow {
+  margin: 0 0 var(--space-3);
+  font-family: var(--mono);
+  font-size: var(--text-xs);
+}
+
+/* 导语与段落：限可读行长（参照竞品手记：hugo-theme-zen 用行长上限控制版心）。 */
 .tpl-lede {
-  max-width: 34em;
-  margin: var(--space-3) 0 0;
-  font-family: var(--sans);
-  font-size: var(--text-base);
-  line-height: 1.6;
-  color: var(--muted);
+  margin: var(--space-4) 0 0;
+  max-width: 38em;
+  line-height: 1.8;
 }
 
-[data-slot='page.body'] {
-  max-width: var(--public-max);
-  margin: 0 auto;
-  padding: var(--space-4) var(--space-5) var(--space-6);
-}
-
-[data-slot='page.aside'] {
-  max-width: var(--public-max);
-  margin: 0 auto;
-  padding: 0 var(--space-5);
-  font-family: var(--sans);
+/* 图注、参数行、计数等短文字。 */
+.tpl-caption {
+  margin: 0;
   font-size: var(--text-sm);
-  color: var(--muted);
+  line-height: 1.6;
 }
+
+.tpl-count {
+  font-family: var(--mono);
+  font-size: var(--text-xs);
+}
+
+/* 拍摄参数区：--mono 参数字体的落点（数据面 = customFields 的 label: value 短行）。 */
+[data-slot='detail.meta'] {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-5);
+  row-gap: var(--space-1);
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+[data-slot='detail.meta'] .tpl-caption {
+  font-family: var(--mono);
+  font-size: var(--text-xs);
+}
+
+/* 详情图片区：与正文同版心，纵向节奏由 tpl-stack 给。 */
+[data-slot='detail.gallery'] {
+  padding-top: var(--space-5);
+  padding-bottom: var(--space-6);
+}
+
+/* 侧栏（gallery 版式）：S3 定稿前先给最小骨架；空态占位文案居中。 */
+[data-slot='page.aside'] {
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+/* ---------- 页脚 ---------- */
 
 [data-slot='page.footer'] {
-  max-width: var(--public-max);
-  margin: 0 auto;
-  padding: var(--space-5);
+  margin-top: auto;
+  padding-top: var(--space-5);
+  padding-bottom: var(--space-6);
   border-top: 1px solid var(--line);
-  font-family: var(--sans);
-  font-size: var(--text-xs);
-  color: var(--muted);
 }
 
-.tpl-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+/* ---------- 纵向节奏与内容网格 ---------- */
+
+/* 通用纵向栈：模块内部（标题/导语/列表之间）的节奏。 */
+.tpl-stack {
+  display: flex;
+  flex-direction: column;
   gap: var(--space-4);
 }
 
+/* 正文列：模块之间的节奏大于模块内部，形成段落呼吸。 */
+[data-slot='page.body'] {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-6) * 1.5);
+  padding-top: var(--space-5);
+  padding-bottom: calc(var(--space-6) * 2);
+}
+
+/* 首页大区：上松下紧，标题成为入屏第一层级。 */
+[data-slot='page.hero'] {
+  padding-top: calc(var(--space-6) * 2);
+  padding-bottom: var(--space-5);
+}
+
+/* 内容网格：契约 §3.2 的「固定三列，等宽」；窄档递减由 S3 定稿，这里先给安全默认。 */
+.tpl-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+/* 单件作品 / 目录条目：媒体框 + 文字行的纵向小栈。 */
 .tpl-item {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  margin: 0;
 }
 
-.tpl-item-media {
+/* 媒体框只给占位底与比例意向：aspect-ratio 仅对无图占位（data-asset-id 空框）生效，
+ * 有图时高度由图片自然比例决定——比例不靠裁切凑（TC-04，图片行内 height:auto 由运行时写死）。 */
+.tpl-frame {
+  position: relative;
+  overflow: hidden;
   aspect-ratio: 4 / 3;
-  background-color: var(--raised);
-  border: 1px solid var(--surface-edge);
-  border-radius: var(--radius);
 }
 
-.tpl-item-caption {
-  font-family: var(--sans);
-  font-size: var(--text-xs);
-  color: var(--subtle);
-}
-
+/* 空态：唯一占位（list.empty 语义），不造假卡片。 */
 .tpl-empty {
+  margin: 0;
   padding: var(--space-6) 0;
-  font-family: var(--sans);
   font-size: var(--text-sm);
-  color: var(--subtle);
   text-align: center;
 }
 
+/* 未映射模块兜底块与自定义渲染块：给正文同款节奏，避免裸贴边。 */
+[data-unmapped] {
+  padding-bottom: var(--space-6);
+}
+
+[data-renderer] {
+  padding-right: var(--space-5);
+  padding-left: var(--space-5);
+}
+
+/* ---------- 响应式（白名单断点；390 宽不横向滚动是验收口径） ---------- */
+
 @media (max-width: 767px) {
-  .tpl-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-3);
+  [data-slot='page.hero'] .tpl-title {
+    font-size: calc(var(--text-title) * 1.5);
   }
 
   [data-slot='page.hero'] {
-    padding: var(--space-5) var(--space-4) var(--space-4);
+    padding-top: calc(var(--space-6) * 1.5);
+  }
+
+  .tpl-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  [data-slot='page.body'] {
+    gap: var(--space-6);
   }
 }
 
 @media (max-width: 480px) {
+  [data-slot='site.header'],
+  [data-slot='site.nav'],
+  [data-slot='page.hero'],
+  [data-slot='page.body'],
+  [data-slot='page.aside'],
+  [data-slot='detail.meta'],
+  [data-slot='detail.gallery'],
+  [data-slot='page.footer'] {
+    padding-right: var(--space-4);
+    padding-left: var(--space-4);
+  }
+
   .tpl-grid {
     grid-template-columns: minmax(0, 1fr);
   }

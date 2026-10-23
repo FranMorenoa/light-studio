@@ -1,59 +1,87 @@
 /*
- * 编辑黑金 / editorial-black.css —— 主题层。
+ * 编辑黑金 / editorial-black.css —— 主题层（黑金）。
  *
- * 只覆盖令牌取值与少量强调（金线、字距、衬线标题），不改结构：用户换主题时不必
- * 重读 base.css，也不会因为漏抄一条栅格规则把版式改塌。
+ * 与 base.css 的分工：这里只放「黑金」的气质——颜色经令牌消费、金色点缀、字距。
+ * 令牌取值不在本文件定义（TC-02：模板不得定义或覆盖设计令牌）：值由 template.json
+ * 的 tokens.defaults 声明、渲染时经 page.ts 的 tokenStyle 注入 :root，与
+ * packages/ui-tokens/src/tokens.css 同源同值。用户换主题 = 换这一份文件。
+ *
+ * 红线同 §7.3：零颜色字面量（TC-01，金色只作点缀不作大面积底色 §7.1）、
+ * 零裸 px 字号/间距、无标签选择器（TC-06）、无 !important（TC-08）。
  */
 
-[data-slot='site.header'] {
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+/* ---------- 文字色阶：主文字由 base 的 --ink 承担，这里给次级与辅注 ---------- */
+
+.tpl-lede,
+.tpl-caption {
+  color: var(--muted);
 }
 
-.tpl-eyebrow {
-  margin: 0 0 var(--space-2);
-  font-family: var(--sans);
+.tpl-empty {
+  color: var(--subtle);
+}
+
+[data-slot='page.footer'] .tpl-caption {
   font-size: var(--text-xs);
+  letter-spacing: 0.06em;
+  color: var(--subtle);
+}
+
+/* ---------- 刊头与导航：小字距的刊物气质（中文字形不受 uppercase 影响，西文生效） ---------- */
+
+.tpl-brand {
+  letter-spacing: 0.04em;
+}
+
+.tpl-nav {
+  letter-spacing: 0.08em;
+}
+
+/* ---------- 金色：只作眉批、计数、强调线、悬停，不作大面积底色 ---------- */
+
+/* 眉题是页面身份（page.kind 原文），按刊物眉批处理：金色 mono 小字。 */
+.tpl-eyebrow {
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--gold);
 }
 
-.tpl-title {
-  font-weight: 400;
-}
-
-.tpl-item-media {
-  box-shadow: 0 0 0 1px var(--gold);
-}
-
-[data-slot='detail.meta'] {
-  max-width: var(--public-max);
-  margin: 0 auto;
-  padding: var(--space-3) var(--space-5);
-  border-bottom: 1px solid var(--line);
-  font-family: var(--mono);
-  font-size: var(--text-xs);
-  color: var(--muted);
-}
-
-[data-slot='detail.gallery'] {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-  max-width: var(--public-max);
-  margin: 0 auto;
-  padding: var(--space-5);
-}
-
-[data-slot='list.item'] {
+/* 模块标题的竖向金线：编辑刊物式的小节标记（base 已给标题 serif 与层级）。 */
+.tpl-stack > .tpl-title {
   padding-left: var(--space-3);
-  border-left: 1px solid var(--gold);
+  border-left: 2px solid var(--gold);
 }
 
-[data-slot='list.empty'] {
-  padding: var(--space-6) 0;
-  font-family: var(--sans);
-  font-size: var(--text-sm);
-  color: var(--subtle);
+/* 目录条目计数：金色等宽数字，像印样的编号。 */
+.tpl-count {
+  letter-spacing: 0.08em;
+  color: var(--gold);
+}
+
+/* ---------- 链接与媒体框 ---------- */
+
+.tpl-link:hover {
+  color: var(--gold);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+/* 媒体框：加载中的底板与硬边框（黑金硬边 --radius 为 0）；悬停描边走金色。 */
+.tpl-frame {
+  background-color: var(--raised);
+  border: 1px solid var(--surface-edge);
+}
+
+.tpl-item .tpl-link:hover .tpl-frame,
+.tpl-item .tpl-link:focus-visible .tpl-frame {
+  border-color: var(--gold);
+}
+
+/* ---------- 点缀 ---------- */
+
+/* 选中文字用金底黑字，是黑金主题里少数允许金色成面的位置（小面积、瞬态）。 */
+.tpl-canvas ::selection {
+  background-color: var(--gold);
+  color: var(--canvas);
 }
