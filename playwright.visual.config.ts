@@ -84,7 +84,7 @@ export default defineConfig({
       // health 需要令牌，裸请求是 401；Playwright 把 400–403 也当「服务已就绪」。
       url: `http://127.0.0.1:${String(API_PORT)}/api/health`,
       reuseExistingServer: false,
-      timeout: 120_000,
+      timeout: 240_000,
       stdout: 'ignore',
       stderr: 'pipe',
     },
@@ -96,14 +96,14 @@ export default defineConfig({
         PSB_STUDIO_PORT: String(API_PORT),
       },
       reuseExistingServer: false,
-      timeout: 120_000,
+      timeout: 240_000,
     },
     {
       // 公开站：先准备并构建夹具，再起静态服务；同一条命令链，同样不在配置顶层动文件。
       command: `node tests/visual/prepare-site.mjs && node tests/visual/serve-site.mjs --root "${SITE_DIST_DIR}" --port ${String(SITE_PORT)}`,
       url: `${SITE_ORIGIN}/zh-CN/`,
       reuseExistingServer: false,
-      timeout: 180_000,
+      timeout: 240_000,
       stdout: 'ignore',
       stderr: 'pipe',
     },

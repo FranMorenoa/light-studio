@@ -103,6 +103,20 @@ const server = createServer(async (req, res) => {
   }
 });
 
+server.on('error', (error) => {
+  // 端口被占是这台机器的现实状态（并行会话共用一批本地服务）：报清端口与处置建议，
+  // 不吐裸栈。Playwright 侧 `reuseExistingServer: false` 就是要撞上时失败，不误连。
+  if (error && typeof error === 'object' && 'code' in error && error.code === 'EADDRINUSE') {
+    process.stderr.write(
+      `serve-site: 端口 ${String(port)} 已被占用（上次运行的残留进程或并行会话）。` +
+        `先确认 127.0.0.1:${String(port)} 的监听者，再重跑。\n`,
+    );
+    process.exit(3);
+  }
+  process.stderr.write(`serve-site: ${error instanceof Error ? error.message : String(error)}\n`);
+  process.exit(4);
+});
+
 server.listen(port, '127.0.0.1', () => {
   process.stdout.write(`serving: ${root} at http://127.0.0.1:${String(port)}/\n`);
 });
