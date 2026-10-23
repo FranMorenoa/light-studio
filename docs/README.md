@@ -84,6 +84,7 @@ status: living
 
 ## 开发与发布（dev/）
 
+- [B2 任务书：站点模板内容（黑金单方向，产品级重建）](dev/b2-templates-brief.md)
 - [夜间推进简报（Wave 3）](dev/overnight-brief.md)
 - [并行工作树](dev/parallel-worktrees.md) —— 什么时候值得拆工作树、目录与分支怎么命名、每个树的硬边界、一轮结束必须写什么、主会话怎么汇流并删树
 - [发布验收单（桌面安装包）](dev/release-acceptance.md) —— 桌面安装包的自动化验收证据与人工待办清单——版本化产物、清单哈希、冒烟、静默安装/卸载；SmartScreen、托盘菜单、系统通知等只能人工确认的项不写 PASS
