@@ -10,7 +10,8 @@
 2. **跳过外部 AI 原型生成**（Stitch 等）：直接开工，视觉参考用竞品克隆库与原型 v06 的公开站部分。
 3. 参考资料路径（只读，不要改它们）：
    - 竞品克隆库：`E:\project\code\Photography website product\competitor-clones`（约 30 项目；重点 `hugo-theme-gallery`、`bridget`、`Publii` 三者——justified 网格、灯箱、EXIF、页头页脚的完成度基准）；
-   - 原型 v06 公开站部分：`E:\project\code\lnsylight-planning\prototypes\photography-site-builder`（黑金 tokens 来源，`packages/ui-tokens/src/tokens.css` 已落地）。
+   - 原型 v06 公开站部分：`E:\project\code\lnsylight-planning\prototypes\photography-site-builder`（黑金 tokens 来源，`packages/ui-tokens/src/tokens.css` 已落地）；
+   - **在线模板资料与 GitHub 开源项目同样是一等参考**：执行时可用网络检索与网页抓取，广泛看摄影作品集模板与开源主题——Hugo / Jekyll / Astro / Gatsby 的 photography / portfolio 主题库、Cargo / Format / SmugMug / Squarespace 的模板演示页、GitHub 上 star 数高的摄影站模板。取材重点是排版手法（网格、比例、留白、标题层级、图片编排），不是代码；任何在线做法落进 CSS 前先对照 §4 的契约禁令。C2 手记里「深挖三个本地克隆项目」不变，另加一节「在线参考清单」记录看了哪些站 / 仓库、各取了什么。
 
 ### 1.2 现状
 
@@ -56,7 +57,7 @@
 
 **口径**
 
-- **C2 手记**：只读深挖 `hugo-theme-gallery` / `bridget` / `Publii` 三个项目（网格算法、图片比例策略、页头页脚、EXIF 排版、空态与灯箱交互），落 `docs/records/2026-10-23-b2-竞品深挖.md`——每项写「它怎么做、值不值得抄、在我们契约下能不能做」。竞品做法与我们的 CSS 禁令冲突时（如它们用 JS 灯箱），如实记录「契约不允许，替代方案是 X」。
+- **C2 手记**：只读深挖 `hugo-theme-gallery` / `bridget` / `Publii` 三个项目（网格算法、图片比例策略、页头页脚、EXIF 排版、空态与灯箱交互），并**广泛检索在线模板资料与 GitHub 开源摄影主题**（§1.1 第 3 条），落 `docs/records/2026-10-23-b2-竞品深挖.md`——本地三项逐个写「它怎么做、值不值得抄、在我们契约下能不能做」；在线参考以清单形式记录「看了哪些、各取了什么排版手法」。竞品做法与我们的 CSS 禁令冲突时（如它们用 JS 灯箱），如实记录「契约不允许，替代方案是 X」。
 - **数据面盘点**：通读 `ComposedPage` / `ComposedWork` / `ComposedImage` / `ExifSummary` / `ParamItem`（`packages/core-schema/src/artifacts.ts`、`asset.ts`），列出五种版式各自「模板能拿到什么字段」；`detail.meta` 能显示哪些拍摄参数、`readOk=false` 与 `params.enabled=false` 的降级要求（I-12 / M08-R05）。落同一份手记第二节。
 - **公开站基线工具链**：扩 `tests/visual/`——新增 prepare 脚本：复制 `tests/fixtures/typical` → `tests/.tmp/visual-site`，按 e2e 现有构建路径（先看 `tests/e2e` 的 prepare 怎么调 `compose` + `site-runtime`，复用同一路径，不另起炉灶）产出 `dist/`，再用静态服务器（Node 内置或既有 serve 脚本）供 Playwright 截图；`playwright.visual.config.ts` 增加对应 webServer 与项目（端口建议 4323，避开 4321/4322）。截图 helper 复用 B1 的字体 / 图片 `decode()` 等待与禁动画参数；公开站无登录态，不需要 token 注入。
 - 用**重建前的** editorial-black 对五种版式各截一张「重建前参考图」，存 `docs/records/2026-10-23-b2-before/`（进 Git，作为前后对比证据，不进基线）。
