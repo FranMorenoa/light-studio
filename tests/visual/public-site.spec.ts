@@ -12,6 +12,11 @@
  * 后续切片验 hreflang（任务书 §5：en 挑一张即可）。
  * B2 S1 起补手机档：home / about 各一张 390×844（任务书 §3 S1 基线），并断言
  * 390 宽不横向滚动。
+ * B2 S2 起补：empty 空态页基线（prepare 副本里 `modules: []` 的 custom 页，
+ * 断言 `page.body` 只有 `list.empty` 占位、无假卡片）；目录计数断言（副本首页
+ * 目录追加了一条跟合集的入口：count 非 null 显示、showCount=true 但 count=null
+ * 的条目运行时不输出计数位——`packages/compose/src/compose-site.ts` 的
+ * `resolveCatalogCount`，D-078）。
  */
 import { expect, test } from '@playwright/test';
 
@@ -59,3 +64,31 @@ for (const target of SITE_MOBILE_PAGES) {
     await expectScreenshot(page, target.name);
   });
 }
+
+/**
+ * B2 S2 空态基线：`page.body` 里只有 `list.empty` 占位这一种东西——
+ * 一条 `.tpl-empty`，零个 `.tpl-item`（不凑假卡片，template-contract §6.1）。
+ */
+test('公开站基线：site-empty-1366x900.png（空态唯一占位）', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.goto(`${SITE_ORIGIN}/zh-CN/empty/`);
+  await expect(page.locator('[data-slot="site.header"]')).toBeVisible();
+  const body = page.locator('[data-slot="page.body"]');
+  await expect(body).toBeVisible();
+  await expect(body.locator('.tpl-empty')).toHaveCount(1);
+  await expect(body.locator('.tpl-item')).toHaveCount(0);
+  await expectScreenshot(page, 'site-empty-1366x900.png');
+});
+
+/**
+ * B2 S2 目录计数位：副本首页目录四条里只有「河岸展列」（目标页跟合集）有计数；
+ * 「关于页」showCount=true 但 count=null → 运行时不输出计数位，页面上的
+ * `.tpl-count` 恰好 1 个（既证明非 null 会显示，也证明 null 不留空位）。
+ */
+test('公开站目录计数：count 非 null 显示、null 不留空位', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.goto(`${SITE_ORIGIN}/zh-CN/`);
+  const counts = page.locator('[data-slot="page.body"] .tpl-count');
+  await expect(counts).toHaveCount(1);
+  await expect(counts).toHaveText('2');
+});

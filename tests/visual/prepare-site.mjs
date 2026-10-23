@@ -13,6 +13,9 @@
  * 2. 补一个 `kind: custom` 的叙事页：夹具四个页面只覆盖 home / gallery / about /
  *    detail-preset 四种版式，五种版式基线缺 custom。页 id 沿用夹具的编号段
  *    （Crockford base32，过 `zId`），中英双地址、双语 intro——不给夹具添预期外告警。
+ *    B2 S2 起另补：一个 `modules: []` 的空态页（地址 `empty`，`list.empty` 唯一
+ *    占位的基线），与首页目录追加一条「跟合集」入口（count 非 null，做计数位
+ *    显示 / null 不留空位的同屏证据）——同样只改副本，夹具原文不动。
  * 3. 派生图 + 正式构建在同一个命令链里完成（见 `prepare-site.entry.ts`）：
  *    派生图走导入链同款 `renderVariants`，构建直接调 `runBuild`（Studio 构建复用的
  *    就是它，`apps/studio/src/server/state.ts`），产出 `dist/<locale>/` 后由
@@ -61,6 +64,49 @@ withdrawn: false
 自定义版式正文。
 `;
 
+/**
+ * B2 S2：空态页（`modules: []` → `page.body` 只剩 `list.empty` 占位），地址 `empty`。
+ * 任务书 §3 S2 的空态基线用「临时清空内容的副本项目」方式取得：只改 `tests/.tmp`
+ * 副本，夹具原文不动（`fixtures:verify` 读的是原文，不受影响）。
+ */
+const EMPTY_PAGE_ID = '01JD8Q2W3X4Y5Z6A7B8C9DP006';
+const EMPTY_PAGE_ADDRESS = 'empty';
+const EMPTY_PAGE_MD = `---
+id: ${EMPTY_PAGE_ID}
+kind: custom
+parentId: null
+title: 空态
+intro:
+  zh-CN: 空态基线页：正文没有配置任何模块。
+  en: An empty-state baseline page without any module.
+modules: []
+inNavigation: false
+order: 5
+withdrawn: false
+---
+
+空态正文。
+`;
+
+/**
+ * B2 S2：给副本首页目录追加一条「跟合集」的入口（目标 = 展列页，其 gallery 模块
+ * follow 河岸子集 → compose 按该合集作品数给 count=2，D-078）。夹具原有三条目录里
+ * 「关于页」showCount=true 但目标是普通页（count=null），运行时不输出计数位——
+ * 两者同屏，正好做「count 非 null 显示 / null 不留空位」的基线证据。只在副本追加，
+ * 夹具原文不动。
+ */
+const HOME_PAGE_ID = '01JD8Q2W3X4Y5Z6A7B8C9DP001';
+const COUNT_ENTRY_YAML = [
+  '      - title: 河岸展列',
+  '        intro: 打开展列页，计数跟河岸子集走。',
+  '        imageAssetId: null',
+  '        target:',
+  '          kind: page',
+  '          pageId: 01JD8Q2W3X4Y5Z6A7B8C9DP002',
+  '        showCount: true',
+].join('\n');
+const COUNT_ENTRY_MD = `${COUNT_ENTRY_YAML}\n`;
+
 /** 固定提交时间（带时区偏移），与 `prepare-project.mjs` 同款，保证副本可复现。 */
 const FIXED_DATE = '2026-01-01T08:00:00+08:00';
 
@@ -75,12 +121,40 @@ const project = JSON.parse(readFileSync(projectPath, 'utf8'));
 project.site.preset = 'editorial-black';
 project.addresses['zh-CN'][CUSTOM_PAGE_ID] = CUSTOM_PAGE_ADDRESS;
 project.addresses['en'][CUSTOM_PAGE_ID] = CUSTOM_PAGE_ADDRESS;
+project.addresses['zh-CN'][EMPTY_PAGE_ID] = EMPTY_PAGE_ADDRESS;
+project.addresses['en'][EMPTY_PAGE_ID] = EMPTY_PAGE_ADDRESS;
 writeFileSync(projectPath, `${JSON.stringify(project, null, 2)}\n`, 'utf8');
 
-// 2) custom 页面文件（frontmatter 用 yaml 解析，格式照抄夹具页面）。
+// 2) custom / empty 页面文件（frontmatter 用 yaml 解析，格式照抄夹具页面）。
 writeFileSync(
   join(PROJECT_DIR, 'content', 'pages', `${CUSTOM_PAGE_ID}.md`),
   CUSTOM_PAGE_MD,
+  'utf8',
+);
+writeFileSync(join(PROJECT_DIR, 'content', 'pages', `${EMPTY_PAGE_ID}.md`), EMPTY_PAGE_MD, 'utf8');
+
+// 2b) 首页目录追加「河岸展列」条目（见 COUNT_ENTRY_YAML 注）：插在目录 entries 的
+//     最后一条之后、下一个模块（`  - type:`，两格缩进）或 frontmatter 收尾之前——
+//     不能锚 `inNavigation:`（它在整个 modules 列表之后，插那里会把条目塞进
+//     gallery 模块，YAML 直接解析失败，首跑已踩）。
+const homePagePath = join(PROJECT_DIR, 'content', 'pages', `${HOME_PAGE_ID}.md`);
+const homePageMd = readFileSync(homePagePath, 'utf8');
+const entriesMarker = homePageMd.indexOf('    entries:');
+if (entriesMarker < 0) {
+  throw new Error(`首页 frontmatter 缺目录 entries，无法追加条目：${homePagePath}`);
+}
+const nextModuleMarker = homePageMd.indexOf('\n  - type:', entriesMarker);
+const navMarker = homePageMd.indexOf('\ninNavigation:', entriesMarker);
+const insertAt =
+  nextModuleMarker >= 0 && (navMarker < 0 || nextModuleMarker < navMarker)
+    ? nextModuleMarker + 1
+    : navMarker + 1;
+if (insertAt < 1) {
+  throw new Error(`首页 frontmatter 既无后续模块也无 inNavigation 行：${homePagePath}`);
+}
+writeFileSync(
+  homePagePath,
+  `${homePageMd.slice(0, insertAt)}${COUNT_ENTRY_MD}${homePageMd.slice(insertAt)}`,
   'utf8',
 );
 

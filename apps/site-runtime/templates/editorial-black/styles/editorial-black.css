@@ -18,6 +18,8 @@
 }
 
 .tpl-empty {
+  border: 1px dashed var(--line);
+  letter-spacing: 0.08em;
   color: var(--subtle);
 }
 
@@ -46,10 +48,15 @@
   color: var(--gold);
 }
 
-/* 模块标题的竖向金线：编辑刊物式的小节标记（base 已给标题 serif 与层级）。 */
+/* 模块标题的竖向金线：编辑刊物式的小节标记（base 已给标题 serif 与降档字号）。 */
 .tpl-stack > .tpl-title {
   padding-left: var(--space-3);
   border-left: 2px solid var(--gold);
+}
+
+/* 目录条目标题：升回主文字色，与简介/图注（次级色）拉开层级；衬线与字号在 base。 */
+.tpl-item .tpl-link.tpl-item-caption {
+  color: var(--ink);
 }
 
 /* 目录条目计数：金色等宽数字，像印样的编号。 */

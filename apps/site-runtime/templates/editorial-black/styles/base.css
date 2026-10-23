@@ -114,6 +114,13 @@
   line-height: 1.25;
 }
 
+/* 正文里的模块标题（section/gallery 的 h2）：比刊头与站名低一档，仍是衬线。
+ * 档位从 --text-title 单点 calc 派生（0.75 倍），不引入第二套字号来源。 */
+.tpl-stack > .tpl-title {
+  font-size: calc(var(--text-title) * 0.75);
+  line-height: 1.4;
+}
+
 /* 首页大区标题是全站唯一 display 级：字号令牌最大 24px，display 档用 calc 倍数
  * （值仍由 --text-title 单点决定，不引入第二套字号来源）。 */
 [data-slot='page.hero'] .tpl-title {
@@ -203,16 +210,21 @@
   padding-bottom: calc(var(--space-6) * 2);
 }
 
-/* 首页大区：上松下紧，标题成为入屏第一层级。 */
+/* 首页大区：上松下紧，标题成为入屏第一层级；底部分隔线把刊头区与正文模块
+ * 划成两段（与页头/页脚同一根 1px 分隔线的节奏）。 */
 [data-slot='page.hero'] {
   padding-top: calc(var(--space-6) * 2);
   padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--line);
 }
 
-/* 内容网格：契约 §3.2 的「固定三列，等宽」；窄档递减由 S3 定稿，这里先给安全默认。 */
+/* 内容网格：契约 §3.2 的「固定三列，等宽」；窄档递减见断点区。
+ * align-items: start——行内各条目高度随内容（图片比例不同），不等高时不拉伸盒子，
+ * 让媒体框按各自图片的自然比例收边，避免空盒底被撑成整行高。 */
 .tpl-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
   gap: var(--space-5);
 }
 
@@ -224,6 +236,16 @@
   margin: 0;
 }
 
+/* 目录条目的标题行（可点目标带 tpl-link）：与简介共用 tpl-item-caption 类，
+ * 层级靠字号与衬线拉开——标题升到正文档、走衬线，与刊头同一字族（结构在 base，
+ * 颜色差在主题层）。目标缺失（targetPath=null）时运行时输出不带 tpl-link 的
+ * 纯图注段，保持次级观感，正好是「待补目标」的正确分量。 */
+.tpl-item .tpl-link.tpl-item-caption {
+  font-family: var(--serif);
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+
 /* 媒体框只给占位底与比例意向：aspect-ratio 仅对无图占位（data-asset-id 空框）生效，
  * 有图时高度由图片自然比例决定——比例不靠裁切凑（TC-04，图片行内 height:auto 由运行时写死）。 */
 .tpl-frame {
@@ -232,10 +254,11 @@
   aspect-ratio: 4 / 3;
 }
 
-/* 空态：唯一占位（list.empty 语义），不造假卡片。 */
+/* 空态：唯一占位（list.empty 语义），不造假卡片；四向留白让虚线框（主题层）
+ * 有内衬，单独成面。 */
 .tpl-empty {
   margin: 0;
-  padding: var(--space-6) 0;
+  padding: var(--space-6);
   font-size: var(--text-sm);
   text-align: center;
 }
