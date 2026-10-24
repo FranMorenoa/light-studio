@@ -3,7 +3,7 @@
 - 状态：已接受（2026-10-24 站长拍板，B2 工作树 R1 修复片）
 - 日期：2026-10-24
 - 决策者：站长（产品负责人）
-- 关联：ADR-0016 §2 D-069（旧地址页语义与「旧 slug 从上一次产物 manifest 来」的原始裁定）、ADR-0017 / `docs/specs/build-output.md` §9（旧地址页与撤下页的产物形态；本文**不改**该契约一字）、`packages/core-schema/src/artifacts.ts`（`ComposeSiteInput.prevManifest`、`PageArtifactSchema`）、`packages/compose/src/compose-site.ts`（`prevManifest` 消费端）、`packages/skill-cli/src/commands/build-shared.ts`（接线点）、`docs/records/2026-10-23-b2-工作树手记.md` §4.1（G-9 待拍板项，本文将其关闭）、`docs/records/2026-10-23-b2-report.md` §5（S5 实测第 2 条，本文使其可 PASS）、`docs/records/2026-10-23-b2-竞品深挖.md` §4.5 / §5.1（G-9 三轮复现实录）、B2 任务书 `docs/dev/b2-templates-brief.md` §1.4「`skill-cli` 任何改动」不动条的授权例外
+- 关联：ADR-0016 §2 D-069（旧地址页语义与「旧 slug 从上一次产物 manifest 来」的原始裁定）、ADR-0017 / `docs/specs/build-output.md` §9（旧地址页与撤下页的产物形态；本文**不改**该契约一字）、`packages/core-schema/src/artifacts.ts`（`ComposeSiteInput.prevManifest`、`PageArtifactSchema`）、`packages/compose/src/compose-site.ts`（`prevManifest` 消费端）、`packages/skill-cli/src/commands/build-shared.ts`（接线点：`planLocale` 新增 `prevLocaleDir` 与上一版清单读点）、`packages/skill-cli/src/commands/build.ts` / `packages/skill-cli/src/commands/publish.ts`（调用点传参——`build` 传正式 `dist/<locale>/`、`build --preview` 传 `dist/.preview/<locale>/`、`publish` 传正式目录；**2026-10-25 review 修复补登**：原文此处只点名 `build-shared.ts`，两个调用点文件按 `git show 449a9e4 --stat` 补全，决策内容不变）、`docs/records/2026-10-23-b2-工作树手记.md` §4.1（G-9 待拍板项，本文将其关闭）、`docs/records/2026-10-23-b2-report.md` §5（S5 实测第 2 条，本文使其可 PASS）、`docs/records/2026-10-23-b2-竞品深挖.md` §4.5 / §5.1（G-9 三轮复现实录）、B2 任务书 `docs/dev/b2-templates-brief.md` §1.4「`skill-cli` 任何改动」不动条的授权例外
 
 ## 1. 背景
 
@@ -21,7 +21,7 @@
 
 ### 2.2 新结论（站长 2026-10-24 拍板授权）
 
-`planLocale` 新增可选参数 `prevLocaleDir`（上一版该语言产物目录），构建前读其中的 `site-manifest.json` 传给 `composeSite` 的 `prevManifest`：
+`planLocale` 新增可选参数 `prevLocaleDir`（上一版该语言产物目录），构建前读其中的 `site-manifest.json` 传给 `composeSite` 的 `prevManifest`（**落地落点共三个文件**：`build-shared.ts` 承载 `planLocale` 的读点与传参，`build.ts` / `publish.ts` 两个调用点各自传入目录；2026-10-25 review 修复补全改动面申报，决策本身零变化）：
 
 1. **来源按产物目标分系**：`build` 正式构建读 `dist/<locale>/`；`build --preview` 读 `dist/.preview/<locale>/`（预览与正式产物物理分离，C4，各自对照各自的上一版，不从正式清单结转）；`publish` 读 `dist/<locale>/`（发布只写正式目录）。读点在 `planLocale`（staging 落盘之前），读到的是 promote 替换前的上一版。
 2. **退化口径照抄 §9**：文件缺失（首次构建、`dist` 被删）、JSON 损坏、形状不对（非对象 / 无 `pages` 数组）一律不传、不生成旧地址页、不报错——清单是缓存不是真相，坏清单不值得让构建失败（与 `readIndex` / `readTrashManifest` 同一口径）。不整表过 zod：compose 只消费 `pages`，清单由本工具 `serializeManifest` 写出。
