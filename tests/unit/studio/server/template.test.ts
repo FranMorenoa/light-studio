@@ -102,8 +102,11 @@ describe('GET /api/templates', () => {
     // B2 T2：同口径新增 editorial-mono（无彩黑白第三套），排序落在 ivory 之后。
     // B2 U1：同口径新增 editorial-cascade（Stitch 导出板块第四套），按 templateId
     // 稳定排序落在 editorial-black 之后（cascade < ivory）。
+    // B2 U2：同口径新增 editorial-archival（Stitch 导出板块第五套），按 templateId
+    // 稳定排序落在最前（archival < black）。
     const ids = value.presets.map((preset) => preset.templateId).sort();
     expect(ids).toEqual([
+      'editorial-archival',
       'editorial-black',
       'editorial-cascade',
       'editorial-ivory',

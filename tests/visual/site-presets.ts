@@ -1,6 +1,6 @@
 /**
  * 公开站视觉基线的多预设清单与夹具（B2 T1；B2 T2 增 editorial-mono；B2 U1 增
- * editorial-cascade）。
+ * editorial-cascade；B2 U2 增 editorial-archival）。
  *
  * 工具链按预设参数化的单一真相：`playwright.visual.config.ts` 从这里读清单生成
  * 「每预设一个 webServer + 一个 Playwright 项目」（端口/项目名唯一），spec 从这里
@@ -11,7 +11,8 @@
  * 被 photography-site-builder 主检出的另一会话占用（S0 实测，不杀别人进程）；
  * editorial-black 沿用 S0 落定的 4326，editorial-ivory 顺延 4327，editorial-mono
  * 顺延 4328（T2），editorial-cascade 顺延 4329（U1；任务书给的 4328 已被 mono
- * 占用，台账顺延）。
+ * 占用，台账顺延），editorial-archival 顺延 4330（U2；任务书给的 4328 已被
+ * mono/cascade 先后占用，台账继续顺延）。
  */
 
 import { test as base } from '@playwright/test';
@@ -28,6 +29,7 @@ export const SITE_PRESETS: readonly SitePresetConfig[] = [
   { id: 'editorial-ivory', port: 4327 },
   { id: 'editorial-mono', port: 4328 },
   { id: 'editorial-cascade', port: 4329 },
+  { id: 'editorial-archival', port: 4330 },
 ];
 
 /** 项目自述夹具：`{ option: true }` 强制每个 site 项目显式声明自己测哪套预设。 */

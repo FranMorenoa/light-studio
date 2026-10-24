@@ -5,7 +5,8 @@
  * （选预设 → 四块变更预览 → 确认 → 提示重建），这边断的是**换版之后的构建产物**：
  * full-frame ↔ editorial-black 互换各构建一次，产物包含五版式页面（home /
  * gallery / about / custom / detail-preset）且关键 `data-slot` 钩子在。
- * B2 T2 起新增预设（editorial-ivory / editorial-mono）各构建一次，由末尾的
+ * B2 T2 起新增预设（editorial-ivory / editorial-mono / B2 U2 的
+ * editorial-archival）各构建一次，由末尾的
  * 轻量断言覆盖：五版式页齐全 + 两套令牌锚点互斥。
  *
  * 夹具由 `prepare-swap-site.mjs` 在 beforeAll 里准备（不挂 webServer 命令链：
@@ -21,7 +22,8 @@
  * （全套 CSS 零 `var(--gold)`）、以 `--media` 作图片底板（template-contract.md
  * §7.1 该令牌的批准用途）——两两互斥。
  *
- * 时长（testing.md §10 预算口径）：beforeAll 两次构建实测见提交说明；断言
+ * 时长（testing.md §10 预算口径）：beforeAll 五次构建（B2 U2 起，S5 时为两次；
+ * prepare-swap-site.mjs 全程实测 2.4s wall——单 Vite 会话内五次 buildSite）；断言
  * 本身纯读文件，不增加可感知时长。
  */
 import { execFileSync } from 'node:child_process';
@@ -34,7 +36,14 @@ const SWAP_DIR = join(process.cwd(), 'tests', '.tmp', 'e2e-swap');
 const FF_DIR = join(SWAP_DIR, 'dist-fullframe', 'zh-CN');
 const EB_DIR = join(SWAP_DIR, 'dist-editorial', 'zh-CN');
 
-/** B2 T2 两个新预设的产物目录与样式锚点（互斥对：ivory↔--gold、mono↔--media）。 */
+/** B2 T2 两个新预设的产物目录与样式锚点（互斥对：ivory↔--gold、mono↔--media）。
+ * B2 U2 增 editorial-archival：锚点 var(--raised)（.tpl-frame 装裱框面层与
+ * detail.meta 规格面板消费 background-color: var(--raised)），他套锚点取
+ * var(--radius)（cascade 的卡框锚点，暗档全套零圆角令牌消费）；互斥残差：
+ * editorial-black / editorial-ivory 的 CSS 同样是「含 --raised ∧ 不含 --radius」
+ * 签名——23 令牌集合内只有一个全局自由令牌（--radius）的必然结果，与既有
+ * ivory↔black 共用（gold ∧ ¬media）签名的先例同构；本对（archival ↔ cascade）
+ * 仍两两严格互斥。 */
 const NEW_PRESET_DISTS = [
   {
     id: 'editorial-ivory',
@@ -47,6 +56,12 @@ const NEW_PRESET_DISTS = [
     dir: join(SWAP_DIR, 'dist-editorial-mono', 'zh-CN'),
     anchor: 'var(--media)',
     other: 'var(--gold)',
+  },
+  {
+    id: 'editorial-archival',
+    dir: join(SWAP_DIR, 'dist-editorial-archival', 'zh-CN'),
+    anchor: 'var(--raised)',
+    other: 'var(--radius)',
   },
 ] as const;
 
@@ -141,7 +156,7 @@ test('换到 editorial-black 重建：五版式页面齐全、detail.meta 上产
   ).toBe(2);
 });
 
-test('换到两个新预设重建：五版式页齐全、令牌锚点互斥（B2 T2）', () => {
+test('换到新预设重建：五版式页齐全、令牌锚点互斥（B2 T2 / B2 U2）', () => {
   for (const preset of NEW_PRESET_DISTS) {
     for (const target of FIVE_LAYOUT_PAGES) {
       const html = readPage(preset.dir, target.file);

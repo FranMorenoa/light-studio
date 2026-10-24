@@ -1,0 +1,262 @@
+/*
+ * 编辑暗档 / editorial-archival.css —— 主题层（冷暗档案致密墙，B2 U2）。
+ *
+ * 与 base.css 的分工：这里只放「暗档」的气质——颜色经令牌消费、发丝线卡框、
+ * mono 规格行、金点状态行。令牌取值不在本文件定义（TC-02：模板不得定义或覆盖
+ * 设计令牌）：值由 template.json 的 tokens.defaults 声明、渲染时经 page.ts 的
+ * tokenStyle 注入 :root。用户换主题 = 换这一份文件。
+ *
+ * 红线同 §7.3：零颜色字面量（TC-01，金色只作点缀不作大面积底色 §7.1）、
+ * 零裸 px 字号/间距、无标签选择器（TC-06）、无 !important（TC-08）、无 <script>。
+ * 硬边纪律：全套文件（含本文件与 base.css）零圆角声明——值由 tokens.defaults 的
+ * 0px 圆角令牌占位而不被消费，保住 e2e 的字面 grep 口径（同 cascade 对 --raised
+ * 的反向纪律）；因此本文件任何位置（含注释）都不出现该令牌的消费字面串。
+ *
+ * 配色口径（Stitch #eac249 surface-tint 档降饱和归入既有色域；对 --canvas/--raised
+ * 实算 WCAG 对比度，tests/.tmp/u2-anchor/contrast.mjs 实跑）：ink/canvas 15.01、
+ * muted/canvas 8.58、subtle/canvas 5.61、gold/canvas 10.07、ink/raised 13.14、
+ * muted/raised 7.51、subtle/raised 4.91、gold/raised 8.82，全部 ≥4.5:1。
+ *
+ * 主题性格与另外四套内置预设的明确差异（出处 = Stitch 原稿，勘察根目录
+ * E:\source\Photography website，只读；文件名均相对
+ * stitch_modern_waterfall_gallery2.zip 包内 stitch_modern_waterfall_gallery/ 目录）：
+ * ① 发丝线卡框：条目一律 1px var(--line) 卡框，照片贴框内缘，悬停 var(--line) →
+ *    var(--surface-edge)（`6/code.html:161` 卡片 `border border-[#262729]
+ *    hover:border-outline-strong` 的直译；`7/code.html:141` 的 1px 发丝缝背景法
+ *    改由条目描边表达，见 base.css 头注 ②）。原稿的图片缩放（scale-1.02）与
+ *    强制裁切墙（aspect-[9/16] 等）不搬（TC-03 照片保原色、TC-04 不裁切）。
+ * ② 图下元数据条：条目文字行排成 mono 规格行——1px 上缘细线分行 + 等宽小字 +
+ *    宽字距（`6/code.html:167` micro label bar `border-t` 单行元数据条、
+ *    `5_2/code.html` Technical Parameter Matrix Sheet 的规格行手法的并读）；
+ *    标签声（计数）var(--muted) 大写宽字距、值声（可点标题）var(--ink)，
+ *    字号一律 --text-xs。数据面残差：detail.meta 参数行是「label: value」单串
+ *    文本（page.ts:173），标签/值双色在单串上不可表达（cascade 同款登记），
+ *    行整行走 var(--muted)、金色只作左侧刻度线。
+ * ③ 装裱框面层：媒体框给 var(--raised) 内衬面层（加载中/无图空框的底板），
+ *    细边框由所在条目的 1px 卡框承担（照片贴框内缘 = 框缘）。原稿规格卡的面底
+ *    （`5_2` 的 bg-surface-container-low #1b1c1d 档）归入 var(--raised) #1d1e20。
+ *    残差：规格卡的上缘标签行（`5_2` 卡顶 `#MONO-114` 金号 + 机身行）在运行时
+ *    条目结构（媒体框 + 文字行，page.ts workItem/catalogEntry）里没有 DOM 落点，
+ *    模板不造文案，登记数据面缺口。
+ * ④ 状态栏装饰行：金色方点 + mono 大写状态字译为眉题与页脚的装饰行（金方点 +
+ *    次级色小字；`6/code.html:486-492` 底部状态条 `w-1.5 h-1.5 bg-primary-container`
+ *    + mono 大写状态字、`50_50/code.html:12` kicker 金点行的同源手法）。
+ *    原稿 CONTACT SHEET 顶栏、DENSITY/SORT 筛选、scrubber、满幅横向胶片带、
+ *    h-screen 双轨数据格与多行横向流（`_2`/`_3`/`_4`）是脚本行为或工作台式
+ *    视口锁高，一律不翻译（勘察 conflicts 在案）。
+ */
+
+/* ---------- 文字色阶：主文字由 base 的 --ink 承担，这里给次级与辅注 ---------- */
+
+.tpl-lede,
+.tpl-caption {
+  color: var(--muted);
+}
+
+.tpl-empty {
+  border: 1px dashed var(--line);
+  letter-spacing: 0.12em;
+  color: var(--subtle);
+}
+
+[data-slot='page.footer'] .tpl-caption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--subtle);
+}
+
+/* 页脚状态行（头注 ④）：金方点 + 大写小字，像档案库底的运行状态条。 */
+[data-slot='page.footer'] .tpl-caption::before {
+  content: '';
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  background-color: var(--gold);
+}
+
+/* ---------- 刊头与导航：站名字距 + 描边小牌 ---------- */
+
+.tpl-brand {
+  letter-spacing: 0.04em;
+}
+
+/* 导航链接 = 描边小牌：常置态 1px 发丝线描边 + 次级字，悬停升描边与主文字——
+ * `7/code.html:127-135` 顶栏控制器按钮（`border` + `text-on-surface-variant
+ * hover:text-on-surface`）的静态观感直译；悬停升档用 `6` 的
+ * hover:border-outline-strong 手法（var(--surface-edge)）。与 cascade 的金描边
+ * 徽牌刻意区分：暗档的金只留给状态方点与刻度线（§7.1 金不作大面积底色）。 */
+.tpl-nav .tpl-link {
+  display: inline-block;
+  border: 1px solid var(--line);
+  padding: calc(var(--space-2) / 2) var(--space-3);
+  font-family: var(--mono);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.tpl-nav .tpl-link:hover {
+  border-color: var(--surface-edge);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+/* ---------- 眉题行三段式（头注 ④ + 50_50 kicker）：金点 + 大写小字 + 尾随细线 ---------- */
+
+.tpl-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* 金色方点：0.5em 跟随眉题字级（12px 档 ≈ 原稿 6px 方点）。 */
+.tpl-eyebrow::before {
+  content: '';
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  background-color: var(--gold);
+}
+
+/* 尾随弹性细线：把眉题行拉通版心（50_50 kicker 的 h-px 细线，颜色走分隔线）。 */
+.tpl-eyebrow::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--line);
+}
+
+/* 首页大区标题：display 级字距收紧 + 大写（50_50 `code.html:49` headline 的
+ * tracking-tight/uppercase；中文字形不受 uppercase 影响，西文生效）。 */
+[data-slot='page.hero'] .tpl-title {
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+/* ---------- 金色：只作状态方点、刻度线、侧栏刊头、悬停，不作大面积底色 ---------- */
+
+/* gallery 版式目录侧栏（有目录内容、升为左栏时）的顶部金色短线：与模块标题
+ * 竖向金线同一出处的 2px 金线（黑金/银盐/叠瀑同构的侧栏刊头标记）。 */
+.tpl-canvas:has(> [data-slot='page.aside'] .tpl-grid) > [data-slot='page.aside'] {
+  border-top: 2px solid var(--gold);
+}
+
+/* 模块标题的竖向金线：编辑刊物式的小节标记（base 已给标题 serif 与降档字号）。 */
+.tpl-stack > .tpl-title {
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--gold);
+}
+
+/* 目录条目计数：标签声——mono 大写宽字距次级色（头注 ②；`6` 元数据条里
+ * EXIF 小字的 outline-strong 档归入 var(--muted)）。 */
+.tpl-item .tpl-count {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+/* ---------- 发丝线卡框（头注 ①）：条目即档案卡 ---------- */
+
+/* 卡框：1px 分隔线外框；卡内行距归零、行自身的上缘细线承担分行（下一块）。
+ * 照片贴框内缘（`6` 卡片照片直贴卡缘），圆角 0 硬边由令牌占位不在此消费。 */
+.tpl-item {
+  gap: 0;
+  border: 1px solid var(--line);
+}
+
+/* 图下元数据条（头注 ②）：mono 等宽小字 + 1px 上缘细线 + 微距内衬——
+ * `6` micro label bar 的 border-t 单行条、`5_2` 规格表的分行手法并读。
+ * 字号一律 --text-xs；选择器带足三类名以压过 base 的衬线标题行（同 (0,3,0)
+ * 特异性、本文件后载即胜）。 */
+.tpl-item .tpl-caption.tpl-item-caption,
+.tpl-item .tpl-count {
+  display: block;
+  margin: 0;
+  padding: var(--space-2);
+  border-top: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  letter-spacing: 0.08em;
+}
+
+/* 值声（头注 ②）：条目带直挂链接（展列卡媒体链接 / 目录卡可点标题）时，
+ * 文字行升主文字色——`6` 元数据条标题的 text-on-surface 档。
+ * 取舍登记：目录卡的简介行与标题同类名（page.ts CAPTION_CLASSES 共用），
+ * 此规则会一并升色；规格行并读的观感，登记为本预设的已知取舍。 */
+.tpl-item:has(> .tpl-link) > .tpl-item-caption {
+  color: var(--ink);
+}
+
+/* 卡框悬停：var(--line) → var(--surface-edge)（`6` hover:border-outline-strong；
+ * :has 判定挂在条目内的链接上，含键盘焦点态）。 */
+.tpl-item:has(> .tpl-link:hover),
+.tpl-item:has(> .tpl-link:focus-visible) {
+  border-color: var(--surface-edge);
+}
+
+/* 卡框悬停的另一半：文字行变金（`6` group-hover:text-primary）。 */
+.tpl-item:has(> .tpl-link:hover) .tpl-item-caption,
+.tpl-item:has(> .tpl-link:focus-visible) .tpl-item-caption {
+  color: var(--gold);
+}
+
+.tpl-item .tpl-link.tpl-item-caption:hover {
+  color: var(--gold);
+}
+
+/* ---------- 装裱框（头注 ③）：raised 内衬面层 ---------- */
+
+/* 媒体框给 var(--raised) 面层：加载中与无图空框（data-asset-id 占位）的底板，
+ * 有图后被照片覆盖——黑金同款先例；面层色 = 原稿规格卡 #1b1c1d 档的归档
+ * （mapping：对应该套 #1d1e20）。细边框由所在条目的 1px 卡框承担（头注 ③）。 */
+.tpl-frame {
+  background-color: var(--raised);
+}
+
+/* ---------- 拍摄参数区：raised 规格面板 ---------- */
+
+/* 参数区排成规格面板：var(--raised) 面层拉层级（mapping：原稿 #292a2b 规格条底
+ * → 面层令牌；照片详情页 `_1/code.html:7` 参数面的 bg-surface-container-low
+ * 同档归入），1px 上缘细线分行 + 金色刻度线（家族竖向金线同款），mono 小字宽字距。
+ * 残差（头注 ②）：运行时参数行是「label: value」单串文本，规格行值色 var(--gold)
+ * 在单串上不可表达，行整行走 var(--muted)；拆双色需数据面先行，登记缺口。 */
+[data-slot='detail.meta'] {
+  background-color: var(--raised);
+}
+
+[data-slot='detail.meta'] .tpl-caption {
+  border-top: 1px solid var(--line);
+  border-left-color: var(--gold);
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-2);
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+/* ---------- 链接 ---------- */
+
+/* 正文链接悬停：金字 + 发丝下划线（家族同款）；导航小牌的悬停已在上文升档，
+ * 更特异的选择器胜出，不受此条影响。 */
+.tpl-link:hover {
+  color: var(--gold);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+/* ---------- 点缀 ---------- */
+
+/* 选中文字用金底画布字，是本主题少数允许金色成面的位置（小面积、瞬态；
+ * `6/code.html:105` 的 selection:bg-primary-container 同款，黑金/叠瀑家族先例）。 */
+.tpl-canvas ::selection {
+  background-color: var(--gold);
+  color: var(--canvas);
+}
