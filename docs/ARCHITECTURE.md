@@ -1352,6 +1352,13 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **门禁**：T1/T2/F1 三片的五条门禁均由外部脚本代跑回传全绿（记录于各片提交正文：`check:0 / test:visual:0 / docs:check:0 / fixtures:verify:0 / test:e2e:0`）；收口重跑会话的五条门禁由外部脚本代跑、结论以当轮回传为准，树内只做轻量复核。
 - **偏差 / 待拍板**：T1/T2 的 `tests/unit/studio/server/template.test.ts` 清单断言 +2 落在任务书 §4.3 授权清单外，按 §4.13/§4.14 同型口径登记待追认（手记 §4.15；`86767f0` 的追认 §4.14 亦仍开放）；**二期指令对任务书 §1.4「不加第二套预设/浅色主题」旧拍板的覆盖同挂待站长追认**（2026-10-24 review 复核扩界：授权原文只在 T1/T2 提交正文转述、仓内无独立拍板记录，追认/处置路径见手记 §4.15 与报告 §7.4-7）；二期后 23 张 `site-*` 基线与三套预设的公开站页面**待站长评审**，评审通过前不写 B2 视觉验收完成。不新增依赖、不改冻结契约、不新增 D 编号（D-187 见 R1 追记）。
 
+### Round 48 · 复验批追记（2026-10-24～25，S3/S4 复验片、S5 视觉基线修复与 S6 收口重跑第二轮，待汇流）
+
+- **任务**：F1 入档（`82ce7c4`）后的复验批：S3/S4 复验片（`7523afe`/`13b3adb`，零跟踪文件改动，当片验证数字记于各笔提交正文）；S5 视觉基线竞态修复 `2db2067`——单图编辑器基线（`tests/visual/editors.spec.ts`，+8 行）补「strip 占位清零」等待（StripThumb 在图片租约解析前渲染占位 span，不在 `waitForStablePixels` 的 `document.images` decode 等待列；测试层等待缺口，模板与 `site-*` 基线零改动）；S6 收口重跑第二轮（2026-10-25，docs-only 对账）；同批入档站长两项追认与三项去向登记（`0db6680`/`613c733`：手记 §4.14/§4.15 销项、G-1/G-4/G-8 排入后续轮次）。
+- **结果**：复验全部一手实跑（HEAD `2db2067`）：`tests/.tmp/s5-swap.mjs` 0 失败 / exit=0（S5 四条实测全 PASS）；`tests/.tmp/r1-alias.mjs` 13 项断言 ALL PASS / exit=0（G-9 / ADR-0048 修复后 exp② 证据：manifest `{"page":4,"detail":5,"moved-alias":1}`，旧地址 `GET /zh-CN/studio/index.html` → 200）；三套编辑系列预设 CSS 禁令审计 AUDIT CLEAN (0 hit) ×3；hreflang 23 页 41 条 HTML 链接 0 断链；视觉基线 56 张 PNG（`site-*` 23：black 13 + ivory 5 + mono 5）↔ `public-site.spec.ts` 用例 ↔ dist 页面三方对应，本轮零基线更新（`site-*` 最后一次变更仍为 T2 `50cd5b9`）。台账补登 `82ce7c4` 后八笔，分支 S0 起 32 笔（`git rev-list --count 82bb75a..HEAD` = 36）。
+- **门禁**：五条门禁（`check` / `test:visual` / `docs:check` / `fixtures:verify` / `test:e2e`）由外部脚本代跑，结论以当轮回传为准（此前各轮回传记录见报告 §2）。
+- **偏差**：零——复验批不新增依赖、不改冻结契约、不新增 D 编号、不新增插槽/版式键/诊断 code；`2db2067` 的 `tests/visual/editors.spec.ts` 改动属 B1 视觉测试层的等待补齐（任务书 §4.3 授权的 `tests/visual/**` 面），模板内容零改动。产品口径仍**待站长评审**。
+
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。
 
