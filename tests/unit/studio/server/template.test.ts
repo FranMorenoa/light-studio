@@ -100,9 +100,12 @@ describe('GET /api/templates', () => {
     // 按 templateId 稳定排序后插在 editorial-black 与 full-frame 之间（站长 2026-10-24
     // 拍板的第二套预设；清单按目录扫描自动收录，packages/templates/src/list.ts）。
     // B2 T2：同口径新增 editorial-mono（无彩黑白第三套），排序落在 ivory 之后。
+    // B2 U1：同口径新增 editorial-cascade（Stitch 导出板块第四套），按 templateId
+    // 稳定排序落在 editorial-black 之后（cascade < ivory）。
     const ids = value.presets.map((preset) => preset.templateId).sort();
     expect(ids).toEqual([
       'editorial-black',
+      'editorial-cascade',
       'editorial-ivory',
       'editorial-mono',
       'full-frame',
