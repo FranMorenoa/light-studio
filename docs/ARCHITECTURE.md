@@ -1342,7 +1342,7 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 
 - **任务**：站长 2026-10-24 对 B2 工作树四项待办拍板：① 追认 S1 升级裁决（`tokens.defaults` 扩 23 令牌 + `tests/unit/site-runtime/render-page.test.ts:88-97` 断言同步，手记 §4.13 销项）；② 追认 S3 定稿（gallery masonry、灯箱 CSS-only 不做，手记 §4.11 销项）；③ G-9（`prevManifest` 接线缺失）开 ADR 修复——原结论 / 新结论 / 为什么变 / 影响下游见 **ADR-0048 与 D-187**（`docs/adr/0048-prevmanifest-wiring-moved-alias.md`；契约语义零改动，记录的是实现层接线决定：`planLocale` 读上一版 `dist/<locale>/site-manifest.json` 传 `composeSite`，preview 与正式各自分系，缺失/损坏退化不传）；④ 工作树接手前的 4 个 Windows 测试基建改动拍板「保留并归属提交」（手记 §3 销项）。
 - **结果**：两笔提交——遗留四文件归属一笔（`tests/fixtures/verify-broken.test.ts` / `verify-typical.test.ts` / `tests/unit/skill-cli/helpers.ts` 的 `rm` 重试与 `vitest.config.ts` 超时 30s）；ADR-0048 + D-187 + 修复（`build-shared.ts` 的 `readPrevManifest` + `planLocale` 传参、`build.ts`/`publish.ts` 传 `prevLocaleDir`）+ `tests/unit/skill-cli/build.test.ts` 四条新用例 + 文档对账（报告 §5 第 2 条改判 PASS、手记 §3/§4.1/§4.11/§4.13 更新、竞品手记 §4.5/§5.1 追记、ROADMAP 决策行）。S5 换版式实测第 2 条在 `tests/.tmp/r1-alias.mjs` 副本实跑改判 PASS：改 `studio` → `studio-log` 两趟构建后旧地址 `GET /zh-CN/studio/index.html` → 200、manifest 恰 1 条 `moved-alias`、页面 noindex + `tpl-title`/`tpl-lede` 钩子 + 去向链接指新地址、head 零 `<style>`（不走模板 CSS 仍为 ADR-0017 契约行为）。
-- **门禁**：树内实跑 `pnpm exec vitest run tests/unit/skill-cli/build.test.ts` → 17 passed（13 既有 + 4 新增）；五条门禁由外部脚本代跑回传（当轮记录为准）。
+- **门禁**：树内实跑 `pnpm exec vitest run tests/unit/skill-cli/build.test.ts` → 17 passed（13 既有 + 4 新增）；五条门禁由外部脚本代跑**回传全绿**（check:0 / test:visual:0 / docs:check:0 / fixtures:verify:0 / test:e2e:0）。
 - **偏差**：本批新增 D-187 / ADR-0048 与 `skill-cli` 三文件改动，均为站长 2026-10-24 拍板的授权例外（Round 48 正文「不新增 D 编号」仅指 S0～S6 模板施工批）；对账 G-9 自缺口清单移除，G-1 / G-8 仍开放。
 
 ## 14. 建仓前准备清单（G-01～G-12）
