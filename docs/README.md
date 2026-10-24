@@ -157,5 +157,5 @@ status: living
 - [重建前参考图（editorial-black v1.0.0 夹具态，B2 S0）](records/2026-10-23-b2-before/README.md)
 - [B2 报告：站点模板内容（工作树交付）](records/2026-10-23-b2-report.md)
 - [B2 工作树手记：站点模板内容（feat/b2-templates）](records/2026-10-23-b2-工作树手记.md)
-- [B2 竞品深挖与数据面盘点（S0，2026-10-23）](records/2026-10-23-b2-竞品深挖.md) —— 本地三项只读深挖（hugo-theme-gallery / bridget / Publii）逐个写「它怎么做、值不值得抄、在我们契约下能不能做」；在线参考清单 21 条来源；五种版式数据面盘点与缺口 G-1～G-7
+- [B2 竞品深挖与数据面盘点（S0，2026-10-23）](records/2026-10-23-b2-竞品深挖.md) —— 本地三项只读深挖（hugo-theme-gallery / bridget / Publii）逐个写「它怎么做、值不值得抄、在我们契约下能不能做」；在线参考清单两批共 20 条来源（webAccess=ok）；数据面盘点：ComposedPage 全量投影、五种版式可及字段、detail.meta 拍摄参数口径与 I-12 / M08-R05 降级要求、落点清单
 - [记录层约定](records/README.md) —— docs/records/ 放什么、怎么命名、为什么只增不改；发布与治理变更记录的固定四项
