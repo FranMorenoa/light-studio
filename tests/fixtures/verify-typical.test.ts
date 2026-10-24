@@ -43,8 +43,9 @@ const created: string[] = [];
 afterAll(async () => {
   while (created.length > 0) {
     const dir = created.pop();
+    // Windows 上句柄释放有延迟，删目录要带重试（同 `tests/fixtures/git-service/helpers.ts`）。
     if (dir !== undefined && existsSync(dir)) {
-      await rm(dir, { recursive: true, force: true });
+      await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 20 });
     }
   }
 });
