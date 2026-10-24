@@ -410,6 +410,8 @@ async function publishToDist(
       locale,
       sourceFiles,
       allowPartial: false,
+      // 发布只写正式目录：旧地址页的旧 slug 对照上一版正式清单（build-output.md §9 / ADR-0048）。
+      prevLocaleDir: join(root, DIST_DIR, locale),
       exclude,
     });
     if (!plan.ok) {

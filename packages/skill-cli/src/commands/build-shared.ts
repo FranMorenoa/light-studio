@@ -99,7 +99,7 @@ export interface LocalePlan {
   readonly manifest: SiteManifest;
 }
 
-/** 单语言：compose → 阻塞判定 → render → finalizeManifest。全程不碰盘。 */
+/** 单语言：compose → 阻塞判定 → render → finalizeManifest。全程不写盘。 */
 export async function planLocale(
   ctx: CommandContext,
   options: {
@@ -109,6 +109,12 @@ export async function planLocale(
     readonly locale: string;
     readonly sourceFiles: readonly ScopedSourceFile[];
     readonly allowPartial: boolean;
+    /**
+     * 上一版该语言产物的目录（如 `dist/zh-CN`；preview 构建传 `dist/.preview/zh-CN`）。
+     * 旧地址页的旧 slug 从这里的 `site-manifest.json` 来（build-output.md §9、ADR-0016
+     * D-069、ADR-0048）；缺省或清单读不出按 §9 退化——不生成旧地址页、不报错。
+     */
+    readonly prevLocaleDir?: string;
     readonly exclude?: {
       readonly pageIds: readonly string[];
       readonly workIds: readonly string[];
@@ -142,6 +148,15 @@ export async function planLocale(
     });
   }
 
+  // 旧地址页输入（build-output.md §9「旧 slug 从哪来」、ADR-0016 D-069、ADR-0048 接线）：
+  // 读上一版产物 `dist/<locale>/site-manifest.json` 传给 compose。清单是缓存不是真相
+  // （§2）：文件缺失（首次构建、dist 被删）或损坏时按 §9 的退化口径不传——
+  // 不生成旧地址页，也不报错。
+  const prevManifest =
+    options.prevLocaleDir === undefined
+      ? undefined
+      : await readPrevManifest(join(options.prevLocaleDir, MANIFEST_FILE));
+
   const composed = await composeSite({
     project: layers.project,
     pages: [...layers.pages],
@@ -155,6 +170,7 @@ export async function planLocale(
     sourceFiles: [...sourceFiles],
     assetFiles: layers.assetFiles,
     ...(options.exclude === undefined ? {} : { exclude: options.exclude }),
+    ...(prevManifest === undefined ? {} : { prevManifest }),
     deletedPages,
     deletedWorks,
     sha256Hex,
@@ -206,6 +222,35 @@ function finalizeManifestOf(
     sha256Hex,
     builtAt: ctx.deps.now().toISOString(),
   });
+}
+
+/**
+ * 读上一版产物清单（build-output.md §9、ADR-0016 D-069）：旧地址页的旧 slug 从这里来。
+ *
+ * 与 `readIndex` 同一口径——清单是缓存不是真相：文件缺失（首次构建、`dist` 被删）、
+ * JSON 损坏、形状不对（不是对象 / 没有 `pages` 数组）都返回 undefined，按 §9 的退化
+ * 口径不生成旧地址页、不报错。解析不整表过 zod：compose 只消费 `pages`，坏清单
+ * 不值得让整个构建失败；清单本身是本工具 `serializeManifest` 写出的。
+ */
+async function readPrevManifest(file: string): Promise<SiteManifest | undefined> {
+  let text: string;
+  try {
+    text = await readFile(file, 'utf8');
+  } catch {
+    return undefined;
+  }
+  try {
+    const parsed: unknown = JSON.parse(text.replace(/^\uFEFF/u, ''));
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+      return undefined;
+    }
+    if (!Array.isArray((parsed as { pages?: unknown }).pages)) {
+      return undefined;
+    }
+    return parsed as SiteManifest;
+  } catch {
+    return undefined;
+  }
 }
 
 /**

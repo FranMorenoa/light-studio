@@ -81,6 +81,7 @@ status: living
 - [ADR-0045：补授 checks.md 的状态句勘误](adr/0045-checks-status-sentence-erratum-backfill.md)
 - [ADR-0046：补授 testing.md 的状态句勘误](adr/0046-testing-status-sentence-erratum-backfill.md)
 - [ADR-0047：Studio 视觉回归层——范围、基线与门禁](adr/0047-studio-visual-regression-layer.md)
+- [ADR-0048：`prevManifest` 接线——`skill-cli` 构建链读上一版产物清单，使 `moved-alias` 旧地址页按既有契约生效](adr/0048-prevmanifest-wiring-moved-alias.md)
 
 ## 开发与发布（dev/）
 
