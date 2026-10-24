@@ -1,5 +1,5 @@
 /**
- * 公开站视觉基线的多预设清单与夹具（B2 T1）。
+ * 公开站视觉基线的多预设清单与夹具（B2 T1；B2 T2 增 editorial-mono）。
  *
  * 工具链按预设参数化的单一真相：`playwright.visual.config.ts` 从这里读清单生成
  * 「每预设一个 webServer + 一个 Playwright 项目」（端口/项目名唯一），spec 从这里
@@ -8,7 +8,8 @@
  *
  * 端口台账：4317 开发 / 4319·4320 e2e / 4321·4322 Studio 视觉 / 4323·4324·4325
  * 被 photography-site-builder 主检出的另一会话占用（S0 实测，不杀别人进程）；
- * editorial-black 沿用 S0 落定的 4326，editorial-ivory 顺延 4327。
+ * editorial-black 沿用 S0 落定的 4326，editorial-ivory 顺延 4327，editorial-mono
+ * 顺延 4328（T2）。
  */
 
 import { test as base } from '@playwright/test';
@@ -23,6 +24,7 @@ export interface SitePresetConfig {
 export const SITE_PRESETS: readonly SitePresetConfig[] = [
   { id: 'editorial-black', port: 4326 },
   { id: 'editorial-ivory', port: 4327 },
+  { id: 'editorial-mono', port: 4328 },
 ];
 
 /** 项目自述夹具：`{ option: true }` 强制每个 site 项目显式声明自己测哪套预设。 */

@@ -1,17 +1,20 @@
 /**
- * 换模板 e2e 夹具（B2 S5）——把 `tests/fixtures/typical` 副本按 full-frame 与
- * editorial-black 各构建一次，产物分别留在 `dist-fullframe/<locale>/` 与
- * `dist-editorial/<locale>/`，供 `template-swap.spec.ts` 做产物断言。
+ * 换模板 e2e 夹具（B2 S5；B2 T2 起新增预设各构建一次）——把
+ * `tests/fixtures/typical` 副本按 full-frame / editorial-black / editorial-ivory /
+ * editorial-mono 各构建一次，产物分别留在 `dist-fullframe/<locale>/`、
+ * `dist-editorial/<locale>/`、`dist-editorial-ivory/<locale>/` 与
+ * `dist-editorial-mono/<locale>/`，供 `template-swap.spec.ts` 做产物断言。
  *
  * 与 `tests/visual/prepare-site.mjs` 的三点差异：
  * 1. 构建两次、中间换模板：换版动作按产品语义只写 `project.json` 的
  *    `site.preset` 一个字段、不自动构建（`apps/studio/src/server/template.ts`
  *    头注三条边界之 2）——改完重建就是「换模板 → 构建」的完整链路；
- * 2. 副本增强只保留五版式与空态断言需要的部分：custom 页（夹具只有 home /
+ * 2. 副本增强只保留五版式与空态断言需要的部分（T2 起后两档构建只断言五版式
+ *    页齐全与令牌锚点，同用这一份增强）：custom 页（夹具只有 home /
  *    gallery / about / detail 四种 kind，五版式缺 custom）、`modules: []` 的
  *    空态页、跟空合集的 gallery 空态页。不追加目录计数条目、不撤下任何页
  *    （那是 `tests/.tmp/s5-swap.mjs` 实测驱动的职责，见竞品手记 §五）；
- * 3. 两次构建共用一次 Vite SSR 会话（`prepare-site.entry.ts` 的 `runBuild`，
+ * 3. 各次构建共用一次 Vite SSR 会话（`prepare-site.entry.ts` 的 `runBuild`，
  *    Studio 构建同款），每次构建后把 `dist/` 改名存放。
  *
  * 由 spec 的 beforeAll 调用（不挂 webServer 命令链）：本夹具不与 Studio 服务
@@ -170,7 +173,16 @@ async function main() {
     setPreset('editorial-black'); // 换模板 = 产品语义的 site.preset 单字段改写
     await entry.buildSite(REPO_ROOT, PROJECT_DIR);
     renameSync(join(PROJECT_DIR, 'dist'), join(PROJECT_DIR, 'dist-editorial'));
-    process.stdout.write('e2e 换模板夹具已就绪（full-frame 与 editorial-black 各一份产物）\n');
+    // B2 T2：两个新预设各构建一份（同一份增强副本，只换 preset 单字段）。
+    setPreset('editorial-ivory');
+    await entry.buildSite(REPO_ROOT, PROJECT_DIR);
+    renameSync(join(PROJECT_DIR, 'dist'), join(PROJECT_DIR, 'dist-editorial-ivory'));
+    setPreset('editorial-mono');
+    await entry.buildSite(REPO_ROOT, PROJECT_DIR);
+    renameSync(join(PROJECT_DIR, 'dist'), join(PROJECT_DIR, 'dist-editorial-mono'));
+    process.stdout.write(
+      'e2e 换模板夹具已就绪（full-frame / editorial-black / editorial-ivory / editorial-mono 各一份产物）\n',
+    );
   } finally {
     await server.close();
   }

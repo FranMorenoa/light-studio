@@ -5,6 +5,8 @@
  * （选预设 → 四块变更预览 → 确认 → 提示重建），这边断的是**换版之后的构建产物**：
  * full-frame ↔ editorial-black 互换各构建一次，产物包含五版式页面（home /
  * gallery / about / custom / detail-preset）且关键 `data-slot` 钩子在。
+ * B2 T2 起新增预设（editorial-ivory / editorial-mono）各构建一次，由末尾的
+ * 轻量断言覆盖：五版式页齐全 + 两套令牌锚点互斥。
  *
  * 夹具由 `prepare-swap-site.mjs` 在 beforeAll 里准备（不挂 webServer 命令链：
  * 本夹具不与 Studio 服务共享目录，也不抢 `.studio/session.json`）。换版动作
@@ -12,9 +14,12 @@
  * 头注三条边界之 2），构建走 `prepare-site.entry.ts` 的 `runBuild`（Studio
  * 构建同款函数）。断言全部读盘上的产物 HTML，不起浏览器页面。
  *
- * 模板样式的锚点：两套模板 CSS 的令牌消费互斥——full-frame 只消费 `--media`，
+ * 模板样式的锚点：模板 CSS 的令牌消费互斥——full-frame 只消费 `--media`，
  * editorial-black 只消费 `--gold`（各自 styles 文件 grep 实证），head 里的
- * `<style>` 内联了模板全文，用它能钉住「产物用的是哪套模板」。
+ * `<style>` 内联了模板全文，用它能钉住「产物用的是哪套模板」。T2 的两个新预设
+ * 同法：editorial-ivory 消费 `--gold` 不消费 `--media`，editorial-mono 去金
+ * （全套 CSS 零 `var(--gold)`）、以 `--media` 作图片底板（template-contract.md
+ * §7.1 该令牌的批准用途）——两两互斥。
  *
  * 时长（testing.md §10 预算口径）：beforeAll 两次构建实测见提交说明；断言
  * 本身纯读文件，不增加可感知时长。
@@ -28,6 +33,22 @@ import { expect, test } from '@playwright/test';
 const SWAP_DIR = join(process.cwd(), 'tests', '.tmp', 'e2e-swap');
 const FF_DIR = join(SWAP_DIR, 'dist-fullframe', 'zh-CN');
 const EB_DIR = join(SWAP_DIR, 'dist-editorial', 'zh-CN');
+
+/** B2 T2 两个新预设的产物目录与样式锚点（互斥对：ivory↔--gold、mono↔--media）。 */
+const NEW_PRESET_DISTS = [
+  {
+    id: 'editorial-ivory',
+    dir: join(SWAP_DIR, 'dist-editorial-ivory', 'zh-CN'),
+    anchor: 'var(--gold)',
+    other: 'var(--media)',
+  },
+  {
+    id: 'editorial-mono',
+    dir: join(SWAP_DIR, 'dist-editorial-mono', 'zh-CN'),
+    anchor: 'var(--media)',
+    other: 'var(--gold)',
+  },
+] as const;
 
 /** 五版式 × 两模板的关键 data-slot 钩子（实测自两套产物的真实输出）。 */
 const FIVE_LAYOUT_PAGES = [
@@ -118,4 +139,22 @@ test('换到 editorial-black 重建：五版式页面齐全、detail.meta 上产
     (emptyGallery.match(/class="[^"]*tpl-empty[^"]*"/g) ?? []).length,
     '空态占位恰 2（body+aside）',
   ).toBe(2);
+});
+
+test('换到两个新预设重建：五版式页齐全、令牌锚点互斥（B2 T2）', () => {
+  for (const preset of NEW_PRESET_DISTS) {
+    for (const target of FIVE_LAYOUT_PAGES) {
+      const html = readPage(preset.dir, target.file);
+      for (const slot of [
+        ...target.slots,
+        ...('editorialOnlySlots' in target ? target.editorialOnlySlots : []),
+      ]) {
+        expect(html, `${preset.id} 的 ${target.layout} 版式含 data-slot="${slot}"`).toContain(
+          `data-slot="${slot}"`,
+        );
+      }
+      expect(html, `${preset.id} head 消费自有锚点 ${preset.anchor}`).toContain(preset.anchor);
+      expect(html, `${preset.id} head 不含他套锚点 ${preset.other}`).not.toContain(preset.other);
+    }
+  }
 });

@@ -10,10 +10,10 @@
  * 其余预设 `site-<presetId>-`；每个预设有自己的页面表（哪些页面出基线）。用例按
  * 「页面并集」注册，用例体内按所在项目的 `sitePreset` 夹具取自己的表——表里没有
  * 的页面对本预设跳过。
- * B2 T1 为 editorial-ivory 出任务书要求的五张：home/about/gallery/detail 四页 1366
- * + home 390；附加态基线（空态/参数关闭/撤下/gallery 空态）暂只由 editorial-black
- * 出图——它们钉的运行时行为与预设无关（撤下页甚至不走模板），不为每套预设复制
- * 一份同像素基线。
+ * B2 T1 为 editorial-ivory、B2 T2 为 editorial-mono 各出同一矩阵的五张：
+ * home/about/gallery/detail 四页 1366 + home 390；附加态基线（空态/参数关闭/撤下/
+ * gallery 空态）暂只由 editorial-black 出图——它们钉的运行时行为与预设无关（撤下页
+ * 甚至不走模板），不为每套预设复制一份同像素基线。
  *
  * 五种版式各一张 1366×900：home（首页）、gallery（展列页）、detail-preset（组照
  * 详情，夹具里 `series-ridge` 带 customFields，能看到 `detail.meta` 参数区）、
@@ -61,6 +61,13 @@ const DESKTOP_PAGES: Readonly<Record<string, readonly SitePageTarget[]>> = {
     { page: 'detail', path: '/zh-CN/series-ridge/', slot: 'detail.meta' },
     { page: 'about', path: '/zh-CN/studio/', slot: 'page.body' },
   ],
+  // B2 T2：editorial-mono 与 ivory 同矩阵（四页桌面 + home 手机）。
+  'editorial-mono': [
+    { page: 'home', path: '/zh-CN/', slot: 'page.hero' },
+    { page: 'gallery', path: '/zh-CN/portfolio/', slot: 'page.body' },
+    { page: 'detail', path: '/zh-CN/series-ridge/', slot: 'detail.meta' },
+    { page: 'about', path: '/zh-CN/studio/', slot: 'page.body' },
+  ],
 };
 
 /** 手机档基线表（390×844，含不横向滚动断言），按预设 id 配置。 */
@@ -72,6 +79,7 @@ const MOBILE_PAGES: Readonly<Record<string, readonly SitePageTarget[]>> = {
     { page: 'detail', path: '/zh-CN/series-ridge/', slot: 'detail.meta' },
   ],
   'editorial-ivory': [{ page: 'home', path: '/zh-CN/', slot: 'page.hero' }],
+  'editorial-mono': [{ page: 'home', path: '/zh-CN/', slot: 'page.hero' }],
 };
 
 /**

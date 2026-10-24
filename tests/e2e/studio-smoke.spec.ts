@@ -317,7 +317,7 @@ test('模板换版：选预设 → 四块变更预览 → 确认 → 提示需�
   const nav = page.getByRole('list', { name: '工作台导航' });
   await nav.getByRole('link', { name: '设置', exact: true }).click();
 
-  // 版式卡片：内置两个预设 + 当前用户模板；选「编辑黑金」，先看变更预览。
+  // 版式卡片：内置三个预设（B2 T2 起）+ 当前用户模板；选「编辑黑金」，先看变更预览。
   // 单选输入是视觉隐藏的（卡片整体可点），直接 check() 会卡在 actionability。
   const radio = page.getByRole('radio', { name: /编辑黑金/ });
   await expect(radio).toBeAttached();
