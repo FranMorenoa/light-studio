@@ -26,6 +26,10 @@
  *    派生图走导入链同款 `renderVariants`，构建直接调 `runBuild`（Studio 构建复用的
  *    就是它，`apps/studio/src/server/state.ts`），产出 `dist/<locale>/` 后由
  *    `serve-site.mjs` 静态伺服给 Playwright 截图。
+ *
+ * B2 T1 起按预设参数化：`--preset <id>`（缺省 editorial-black）决定
+ * `site.preset` 与副本目录（`tests/.tmp/visual-site-<preset>/`），每预设一套
+ * dist 与静态服务，互不覆盖。预设清单的单一真相在 `tests/visual/site-presets.ts`。
  */
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -33,8 +37,14 @@ import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+const argValue = (name) => {
+  const index = process.argv.indexOf(name);
+  return index >= 0 ? process.argv[index + 1] : undefined;
+};
+
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const PROJECT_DIR = join(REPO_ROOT, 'tests', '.tmp', 'visual-site');
+const PRESET = argValue('--preset') ?? 'editorial-black';
+const PROJECT_DIR = join(REPO_ROOT, 'tests', '.tmp', `visual-site-${PRESET}`);
 const FIXTURE_DIR = join(REPO_ROOT, 'tests', 'fixtures', 'typical');
 
 // vite 只在 apps/studio 的依赖里声明（pnpm 不提升到仓库根），从这里解析它的 ESM 入口。
@@ -155,10 +165,11 @@ rmSync(PROJECT_DIR, { recursive: true, force: true, maxRetries: 10, retryDelay: 
 mkdirSync(dirname(PROJECT_DIR), { recursive: true });
 cpSync(FIXTURE_DIR, PROJECT_DIR, { recursive: true });
 
-// 1) 预设换内置 editorial-black，并登记 custom / 空态 / gallery 空态页的双语地址。
+// 1) 预设换本命令行指定的内置预设（T1 起多预设参数化），并登记 custom / 空态 /
+//    gallery 空态页的双语地址。
 const projectPath = join(PROJECT_DIR, 'project.json');
 const project = JSON.parse(readFileSync(projectPath, 'utf8'));
-project.site.preset = 'editorial-black';
+project.site.preset = PRESET;
 project.addresses['zh-CN'][CUSTOM_PAGE_ID] = CUSTOM_PAGE_ADDRESS;
 project.addresses['en'][CUSTOM_PAGE_ID] = CUSTOM_PAGE_ADDRESS;
 project.addresses['zh-CN'][EMPTY_PAGE_ID] = EMPTY_PAGE_ADDRESS;
@@ -256,7 +267,7 @@ const vite = await createServer({
   logLevel: 'error',
   server: {
     middlewareMode: true,
-    // 只当「编译器」不当「观察者」：watcher 会对 tests/.tmp/visual-site/dist/.staging/**
+    // 只当「编译器」不当「观察者」：watcher 会对副本项目 dist/.staging/**
     // 持目录句柄，Windows 上把构建收尾的两次 rename 挡成确定性 EPERM（实测两次复现，
     // 关掉后通过）。这里不热更新任何东西，全量忽略是安全的。
     watch: { ignored: ['**'] },
@@ -270,7 +281,7 @@ try {
   await entry.deriveOriginals(PROJECT_DIR);
   const summary = await entry.buildSite(REPO_ROOT, PROJECT_DIR);
   process.stdout.write(
-    `公开站夹具已就绪：${PROJECT_DIR}\n原图派生：${String(originals)} 张；${summary}\n`,
+    `公开站夹具已就绪（preset=${PRESET}）：${PROJECT_DIR}\n原图派生：${String(originals)} 张；${summary}\n`,
   );
 } catch (error) {
   process.stderr.write(

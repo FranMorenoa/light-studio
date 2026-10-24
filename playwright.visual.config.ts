@@ -7,12 +7,13 @@
  *   运行的服务刚写下的 `.studio/session.json`（e2e 踩过的坑）。
  * - 端口 4321 / 4322：避开开发 4317 与 e2e 4319 / 4320；`reuseExistingServer: false`
  *   让端口被占时直接失败，不误连别的项目。
- * - B2 S0 起第三个 webServer 服务公开站基线：`tests/fixtures/typical` →
- *   `tests/.tmp/visual-site`，经 `runBuild` 产出 `dist/<locale>/` 后由
- *   `tests/visual/serve-site.mjs` 静态伺服（端口 4326——任务书建议 4323，实配时
- *   4323/4324/4325 被另一会话在 photography-site-builder 主检出里的服务占着，
- *   本会话不杀别人进程，顺延取空闲的 4326）。公开站无登录态，不需要令牌注入；
- *   对应 spec 只在 `site` 项目里跑。
+ * - B2 S0 起公开站基线：`tests/fixtures/typical` → `tests/.tmp/visual-site-<preset>`，
+ *   经 `runBuild` 产出 `dist/<locale>/` 后由 `tests/visual/serve-site.mjs` 静态伺服。
+ *   B2 T1 起按预设参数化（tests/visual/site-presets.ts 的 SITE_PRESETS 单一真相）：
+ *   每预设一组「prepare（--preset <id>）+ serve + Playwright 项目」，端口取空闲顺延
+ *   （4323/4324/4325 被另一会话在 photography-site-builder 主检出里的服务占着，
+ *   本会话不杀别人进程——editorial-black 用 S0 落定的 4326，editorial-ivory 用 4327）。
+ *   公开站无登录态，不需要令牌注入；对应 spec 只在 `site*` 项目里跑。
  * - 只认 Windows 基线；跨机器字体 / 滚动条差异先查字体栈与视口，不抬阈值掩盖。
  */
 import { defineConfig, devices } from '@playwright/test';
@@ -20,16 +21,35 @@ import { defineConfig, devices } from '@playwright/test';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { SITE_PRESETS, type SitePresetFixtures } from './tests/visual/site-presets.js';
+
 const REPO_ROOT = dirname(fileURLToPath(import.meta.url));
 const PROJECT_DIR = join(REPO_ROOT, 'tests', '.tmp', 'visual-studio');
 const API_PORT = 4321;
 const UI_PORT = 4322;
 const UI_ORIGIN = `http://127.0.0.1:${String(UI_PORT)}`;
-const SITE_PORT = 4326;
-const SITE_ORIGIN = `http://127.0.0.1:${String(SITE_PORT)}`;
-const SITE_DIST_DIR = join(REPO_ROOT, 'tests', '.tmp', 'visual-site', 'dist');
 
-export default defineConfig({
+/** 公开站项目命名：editorial-black 沿用 S0 起的项目名 `site`，其余 `site-<id>`。 */
+const SITE_PROJECT_NAMES: Readonly<Record<string, string>> = {
+  'editorial-black': 'site',
+};
+
+const siteProjectName = (id: string): string => SITE_PROJECT_NAMES[id] ?? `site-${id}`;
+
+const siteDistDir = (id: string): string =>
+  join(REPO_ROOT, 'tests', '.tmp', `visual-site-${id}`, 'dist');
+
+/** 公开站预设 × 1 的静态伺服与构建：同一条命令链，同样不在配置顶层动文件。 */
+const siteWebServers = SITE_PRESETS.map((preset) => ({
+  command: `node tests/visual/prepare-site.mjs --preset ${preset.id} && node tests/visual/serve-site.mjs --root "${siteDistDir(preset.id)}" --port ${String(preset.port)}`,
+  url: `http://127.0.0.1:${String(preset.port)}/zh-CN/`,
+  reuseExistingServer: false,
+  timeout: 240_000,
+  stdout: 'ignore' as const,
+  stderr: 'pipe' as const,
+}));
+
+export default defineConfig<SitePresetFixtures>({
   testDir: './tests/visual',
   // 基线按调用方给的文件名落到 tests/visual/baselines/<route>-<width>x<height>-<state>.png。
   snapshotPathTemplate: '{testDir}/baselines/{arg}{ext}',
@@ -60,7 +80,7 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      // 公开站基线归 `site` 项目；这里排除，避免同一 spec 被两个项目各跑一遍。
+      // 公开站基线归 `site*` 项目；这里排除，避免同一 spec 被两个项目各跑一遍。
       testIgnore: /public-site\.spec\.ts/,
       use: {
         ...devices['Desktop Chrome'],
@@ -68,15 +88,16 @@ export default defineConfig({
         deviceScaleFactor: 1,
       },
     },
-    {
-      name: 'site',
+    ...SITE_PRESETS.map((preset) => ({
+      name: siteProjectName(preset.id),
       testMatch: /public-site\.spec\.ts/,
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1366, height: 900 },
         deviceScaleFactor: 1,
+        sitePreset: { id: preset.id, port: preset.port },
       },
-    },
+    })),
   ],
   webServer: [
     {
@@ -98,14 +119,6 @@ export default defineConfig({
       reuseExistingServer: false,
       timeout: 240_000,
     },
-    {
-      // 公开站：先准备并构建夹具，再起静态服务；同一条命令链，同样不在配置顶层动文件。
-      command: `node tests/visual/prepare-site.mjs && node tests/visual/serve-site.mjs --root "${SITE_DIST_DIR}" --port ${String(SITE_PORT)}`,
-      url: `${SITE_ORIGIN}/zh-CN/`,
-      reuseExistingServer: false,
-      timeout: 240_000,
-      stdout: 'ignore',
-      stderr: 'pipe',
-    },
+    ...siteWebServers,
   ],
 });

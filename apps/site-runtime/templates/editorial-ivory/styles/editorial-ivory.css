@@ -1,0 +1,125 @@
+/*
+ * 编辑纸白 / editorial-ivory.css —— 主题层（纸白/象牙：黑金的反转色温，B2 T1）。
+ *
+ * 与 base.css 的分工：这里只放「纸白」的气质——颜色经令牌消费、深铜点缀、字距。
+ * 令牌取值不在本文件定义（TC-02：模板不得定义或覆盖设计令牌）：值由 template.json
+ * 的 tokens.defaults 声明、渲染时经 page.ts 的 tokenStyle 注入 :root，与
+ * packages/ui-tokens/src/tokens.css 同源。用户换主题 = 换这一份文件。
+ *
+ * 红线同 §7.3：零颜色字面量（TC-01，铜金只作点缀不作大面积底色 §7.1）、
+ * 零裸 px 字号/间距、无标签选择器（TC-06）、无 !important（TC-08）。
+ *
+ * 色温口径：暖白纸底（--canvas）、墨字（--ink）、金色收成深铜（--gold）。
+ * 文字与点缀的对比度按契约 §7.1 ≥4.5:1 取值（对 --canvas 计算）：
+ * --ink ≈ 14.8:1、--muted ≈ 5.4:1、--subtle ≈ 4.6:1、--gold ≈ 4.6:1。
+ *
+ * 与 editorial-black.css 主题性格的三处明确差异（出处=竞品深挖手记
+ * docs/records/2026-10-23-b2-竞品深挖.md）：
+ * ① 图片框从「1px 硬边框 + 悬停描边变金」改为「相纸装裱：中性衬底留边、无边框、
+ *    悬停不动图」——衬底占位手法取自 hugo-theme-gallery 的 figure 底色占位
+ *    （§1.1「值得抄 3」，主色计算不可得故用中性衬底表达同一意图）；悬停不出现在
+ *    照片上的兜底立场见 Squarespace hover 族在触屏退化为文字反馈（§1.4.2 条 3）
+ *    与 C-11（照片保留原色）；
+ * ② 小节标记从「标题左侧 2px 金竖线」改为「题上 1px 细线」——hugo-theme-gallery
+ *    分类胶囊的 1px 细线语言（§1.1）与 novela 编辑部条目的细线分隔节奏（§1.4.1 条 4）；
+ * ③ 链接悬停从「文字变金 + 下划线」改为「文字保持墨色、下划线用金」——印刷批注
+ *    式的克制强调，金仍只作线状点缀（§7.1）。
+ * 另：眉题不做黑金版的大写变换，收成「题花上线」（细分隔线压底）的 quieter 变体。
+ */
+
+/* ---------- 文字色阶：主文字由 base 的 --ink 承担，这里给次级与辅注 ---------- */
+
+.tpl-lede,
+.tpl-caption {
+  color: var(--muted);
+}
+
+.tpl-empty {
+  border: 1px dashed var(--line);
+  letter-spacing: 0.08em;
+  color: var(--subtle);
+}
+
+[data-slot='page.footer'] .tpl-caption {
+  font-size: var(--text-xs);
+  letter-spacing: 0.06em;
+  color: var(--subtle);
+}
+
+/* ---------- 刊头与导航：小字距的刊物气质（中文字形不受 uppercase 影响，西文生效） ---------- */
+
+.tpl-brand {
+  letter-spacing: 0.04em;
+}
+
+.tpl-nav {
+  letter-spacing: 0.08em;
+}
+
+/* ---------- 深铜：只作眉批、计数、强调线、悬停线，不作大面积底色 ---------- */
+
+/* 眉题是页面身份（page.kind 原文），按刊物题花处理：深铜 mono 小字压一条细分隔线，
+ * 收在字宽以内；黑金版的 uppercase 大写在纸白版不用——浅色页面上弱化首屏装饰密度。 */
+.tpl-eyebrow {
+  letter-spacing: 0.18em;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--line);
+  color: var(--gold);
+}
+
+/* gallery 版式目录侧栏（有目录内容、升为左栏时）的顶部标记：黑金版是 2px 金线，
+ * 纸白版与模块题上细线同一语言，用 1px 边线（出处见头注 ②）。 */
+.tpl-canvas:has(> [data-slot='page.aside'] .tpl-grid) > [data-slot='page.aside'] {
+  border-top: 1px solid var(--surface-edge);
+}
+
+/* 模块标题的题上细线：编辑部小节标记（base 已给标题 serif 与降档字号）。
+ * 黑金版用左侧金色竖线，纸白版改题上线（出处见头注 ②）。 */
+.tpl-stack > .tpl-title {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+/* 目录条目标题：升回主文字色，与简介/图注（次级色）拉开层级；衬线与字号在 base。 */
+.tpl-item .tpl-link.tpl-item-caption {
+  color: var(--ink);
+}
+
+/* 目录条目计数：深铜等宽数字，像印样的编号。 */
+.tpl-count {
+  letter-spacing: 0.08em;
+  color: var(--gold);
+}
+
+/* 拍摄参数区（S4）：每条参数左侧是深铜刻度线（与黑金版同一出处——参数区没有标题，
+ * 用读数标记补层级）；mono 小字微调字距。文字保持次级色，铜只作 2px 线状点缀
+ * （§7.1 金不作大面积底色）。 */
+[data-slot='detail.meta'] .tpl-caption {
+  border-left-color: var(--gold);
+  letter-spacing: 0.04em;
+}
+
+/* ---------- 链接与媒体框 ---------- */
+
+/* 链接悬停：文字保持墨色、下划线用深铜（出处见头注 ③）。 */
+.tpl-link:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+/* 媒体框：相纸装裱——中性衬底 + base 预留的留边位，无边框、悬停不动图
+ * （出处见头注 ①；硬边框语言归黑金版）。 */
+.tpl-frame {
+  background-color: var(--raised);
+}
+
+/* ---------- 点缀 ---------- */
+
+/* 选中文字用铜底纸字，是纸白主题里少数允许铜成面的位置（小面积、瞬态）。 */
+.tpl-canvas ::selection {
+  background-color: var(--gold);
+  color: var(--canvas);
+}

@@ -96,8 +96,17 @@ describe('GET /api/templates', () => {
     expect(value.current).toBe('user-xx');
     // Wave 9（ADR-0031 / D-163）：清单列**全部有效**项目模板，不再只列当前那一个；
     // strict-swap 因此也在这里（它是有效模板，只是换版时会被判不兼容）。
+    // B2 T1：内置目录新增 editorial-ivory（apps/site-runtime/templates/editorial-ivory），
+    // 按 templateId 稳定排序后插在 editorial-black 与 full-frame 之间（站长 2026-10-24
+    // 拍板的第二套预设；清单按目录扫描自动收录，packages/templates/src/list.ts）。
     const ids = value.presets.map((preset) => preset.templateId).sort();
-    expect(ids).toEqual(['editorial-black', 'full-frame', 'strict-swap', 'user-xx']);
+    expect(ids).toEqual([
+      'editorial-black',
+      'editorial-ivory',
+      'full-frame',
+      'strict-swap',
+      'user-xx',
+    ]);
     const user = value.presets.find((preset) => preset.templateId === 'user-xx');
     expect(user?.source).toBe('project');
     expect(user?.name['zh-CN']).toBe('用户模板 XX');
