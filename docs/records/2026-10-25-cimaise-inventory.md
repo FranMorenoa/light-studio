@@ -2,7 +2,7 @@
 title: Cimaise 只读盘点与布局映射表（cimaise 迁移 S1+S2，2026-10-25）
 summary: 迁移任务书 §5-S1 七项盘点：49 张截图索引与 3 张目验；导航/图像比例/标题层级/元数据 EXIF/空态页面结构；入口文件、PHP/Twig/Vite 依赖与运行时假设；可重建视觉规则与不可迁移服务端能力分界；许可证结论承接 M1（零可复用）；与本项目五类页面、三类模块、23 项令牌的映射；§5-S2 三张七行映射表（editorial 刊头 / masonry 原比例墙 / filmstrip+bento 帧序），templateId 暂定 cimaise-portfolio，三项待拍板
 status: final
-updated: 2026-10-25
+updated: 2026-10-26
 ---
 
 # Cimaise 只读盘点与布局映射表（迁移任务书 §5 S1+S2，切片 M2）
@@ -44,7 +44,7 @@ updated: 2026-10-25
 
 ### 2.2 导航
 
-`_layout.twig`（2916 行）统一骨架：粘性顶栏（左：站名/logo，**div 非 h1**，注释明言避免每页双 h1，`_layout.twig:259-267`）；桌面导航 Home / Galleries / About / 分类 mega menu（每分类 4:3 封面卡 + 子分类） / 标签下拉（`:272-362`）；搜索面板（表单提交到 `/search`，`:414-434`）；增强筛选面板（胶片/数码工艺 + 排序 + 器材搜索，`:530-570`）；移动端汉堡抽屉（分类手风琴，`:437-527`）；页脚版权 + 许可证/隐私/cookie 链接（`:604-627`）。
+`_layout.twig`（2915 行）统一骨架：粘性顶栏（左：站名/logo，**div 非 h1**，注释明言避免每页双 h1，`_layout.twig:259-267`）；桌面导航 Home / Galleries / About / 分类 mega menu（每分类 4:3 封面卡 + 子分类） / 标签下拉（`:272-362`）；搜索面板（表单提交到 `/search`，`:414-434`）；增强筛选面板（胶片/数码工艺 + 排序 + 器材搜索，`:530-570`）；移动端汉堡抽屉（分类手风琴，`:437-527`）；页脚版权 + 许可证/隐私/cookie 链接（`:604-627`）。
 
 ### 2.3 图像比例
 
@@ -64,7 +64,7 @@ updated: 2026-10-25
 
 ### 2.5 元数据与 EXIF
 
-`_caption.twig` 的 `build(image)` 宏是唯一元数据组装点（`_caption.twig:2-69`）：说明文字 → 机身 → 镜头 → 胶片 → 地点 → 药液 → 冲洗店 → 焦距/光圈/快门/ISO → 拍摄日期/GPS/作者/版权 → 自定义字段；**每个数据位独立条件渲染，缺失即不输出该行**（无空容器）。挂载点覆盖相册页全部编排变体与 contact_sheet/panorama/polaroid 等 10 处（grep 实测清单见本节）。灯箱 EXIF 由 `window.__showExifInLightbox` 开关（`_layout.twig:5`），PhotoSwipe 动态加载（`_layout.twig:185-186,629`）。详情页另出 ImageGallery JSON-LD（`album.twig:181-228`）。EXIF 数据本身来自服务端上传时用 PEL + `exif_read_data` 抽提入库（`docs/exif-metadati.md` §Panoramica）。
+`_caption.twig` 的 `build(image)` 宏是唯一元数据组装点（`_caption.twig:2-69`）：说明文字 → 机身 → 镜头 → 胶片 → 地点 → 药液 → 冲洗店 → 焦距/光圈/快门/ISO → 拍摄日期/GPS/作者/版权 → 自定义字段；**每个数据位独立条件渲染，缺失即不输出该行**（无空容器）。挂载点实测（2026-10-26 复验逐项重查，修正原稿「contact_sheet/panorama/polaroid 等 10 处」误计）：`_caption.twig` 的 import/include 共 **9 处 / 9 文件**——`album.twig`、`gallery.twig`、`_album_gallery.twig`、`_gallery_content.twig`、`_gallery_magazine_content.twig`、`_gallery_item.twig`、`_gallery_creative_layout.twig`、`_gallery_masonry_portfolio.twig`、`_gallery_wall_scroll.twig`（相册页全部编排变体均在其列），`Caption.build` 调用点共 20 处；galleries 系的 contact_sheet / panorama / polaroid **不引用**该宏，各自自有 caption 标记（`galleries_contact_sheet.twig:307` `.cs-caption`、`galleries_panorama.twig:251` `.panorama-caption`、`galleries_polaroid.twig` 无 Caption 引用），其元数据组装不经过 `_caption.twig`。灯箱 EXIF 由 `window.__showExifInLightbox` 开关（`_layout.twig:5`），PhotoSwipe 动态加载（`_layout.twig:185-186,629`）。详情页另出 ImageGallery JSON-LD（`album.twig:181-228`）。EXIF 数据本身来自服务端上传时用 PEL + `exif_read_data` 抽提入库（`docs/exif-metadati.md` §Panoramica）。
 
 ### 2.6 空态与异常态
 
@@ -81,7 +81,7 @@ Cimaise 自用 Tailwind 惯例断点 640/641/768/1024/1025（`home_masonry.twig:
 
 - **入口**：根 `index.php` = 通用路由（子目录/子域自适应 basePath、静态文件 MIME、`/media/*` 经 PHP 做访问控制，`index.php:1-30`）→ `public/index.php`（Slim 4 应用）。
 - **服务端依赖**（`composer.json:4-19`）：PHP `^8.2`、Slim 4 + PSR-7、Twig、MySQL/SQLite（`database/schema.mysql.sql`/`schema.sqlite.sql` + 迁移脚本目录）、`fileeye/pel`（EXIF）、geoip2、reCAPTCHA、sitemap 生成器。
-- **前端栈**：Vite + Tailwind（`composer.json:4` description）；vendor JS 按需加载——Swiper（轮播）、GSAP + ScrollTrigger（入场动画，默认开）、Masonry + imagesLoaded（`_layout.twig:631-657`）；PhotoSwipe 灯箱本地自带。
+- **前端栈**：Vite + Tailwind（`composer.json:3` description）；vendor JS 按需加载——Swiper（轮播）、GSAP + ScrollTrigger（入场动画，默认开）、Masonry + imagesLoaded（`_layout.twig:631-657`）；PhotoSwipe 灯箱本地自带。
 - **模板机制**：版式不是文件系统模板而是**数据库记录 + Twig 视图**——`template_settings`（layout/columns/gap/aspect_ratio/hero 等）存库（`album.twig:446-451`），后台「Pages → Home」切换（`docs/home-pages.md:5`）；插件经 `do_action`/`hook` 钩子注入（`home.twig:6,10,21,…`）。
 - **运行时假设（全部不可迁移）**：PHP-FPM 常驻、数据库、会话与 CSRF（`album.twig:40`、`album_password.twig:22`）、服务端图片变体引擎（libvips/Imagick，`composer.json` suggest 节）、CSP nonce 服务端签发、访客暗色切换存 localStorage（`_layout.twig:573-597`）、AJAX 搜索/筛选打服务端接口。
 
@@ -115,11 +115,11 @@ Cimaise 自用 Tailwind 惯例断点 640/641/768/1024/1025（`home_masonry.twig:
 
 | 项目 | 内容 |
 | --- | --- |
-| Cimaise 来源 | `app/Views/frontend/home_editorial.twig`（77 行，逐行读）；截图 `screenshot/home-editorial.jpg`（已目验）；运行地址：无（本机未部署，未运行） |
+| Cimaise 来源 | `app/Views/frontend/home_editorial.twig`（76 行，逐行读）；截图 `screenshot/home-editorial.jpg`（已目验）；运行地址：无（本机未部署，未运行） |
 | 本项目身份 | `cimaise-portfolio`（暂定）的 `home` layout：`site.header + page.hero（刊头）+ page.body + page.footer`；同一刊头三段式作 about/custom 正文头 |
 | 输入字段 | `ComposedPage.title`（h1）、`page.intro`（副题，Localized 可空，data-model.md:219）；`page.body` 中 `gallery`/`section` 模块的 `moduleData.works[]`（`ComposedWork.cover/images`，core-schema/src/artifacts.ts:219-225）；`catalog.entries[]` 可作刊头下的索引条 |
 | 不可得字段 | ① `home_settings.hero_title/hero_subtitle/albums_subtitle` 三个后台文案位（home_editorial.twig:45-47）→ 以 Page.title/intro 承接，不新增字段；② 固定比例格 + `object-fit:cover`（:22,42）**与 TC-04 禁裁切直接冲突**（template-contract.md:204）→ 保留 12 栏跨度节奏、弃固定比例，格高随原图比例；③ 每项跨度按 7 循环（:41,52-53）→ TC-06 禁 nth-child 定位钩子（template-contract.md:206；既有六模板同口径自述 editorial-cascade/styles/base.css:8），须经 renderer.mjs 按索引输出行内跨度（§12 输出 HTML 片段合法性待 S3 实测）或退化为均匀网格 |
-| 交互替代 | hover 缩放 + 字幕浮层：纯 CSS 保留（含源码已有的 `:focus-within` 键盘可达与 reduced-motion 降级，:27,30）；点击进相册 → `work.detailAddress` / `page.path`（null 时不得造链接，artifacts.ts:223 注释）；LQIP 模糊占位 → `--media` 底板（template-contract.md:175「只作图片未加载时的底板」） |
+| 交互替代 | hover 缩放 + 字幕浮层：纯 CSS 保留（含源码已有的 `:focus-within` 键盘可达与 reduced-motion 降级，:27,30）；点击进相册 → `work.detailAddress` / `page.path`（null 时不得造链接，artifacts.ts:218 注释「详情页地址可能为空」，`detailAddress` 字段在 :223）；LQIP 模糊占位 → `--media` 底板（template-contract.md:175「只作图片未加载时的底板」） |
 | 风险 | 许可证：独立重写（审查记录 §6）；颜色：kicker `#d70261`、字幕白、遮罩 `rgba(17,24,39,.55)` 全为字面量 → 换令牌（TC-01）；`clamp()` 字号 → `--text-*`；断点 640/1024 → 480/767/1120 映射；跨度节奏若走 renderer，需过 `template.renderer_timeout`（5s）与可序列化校验 |
 | 验收证据 | **未验证**（M3 起补）：`home` 真实构建产物；390/767/1120/1600 视觉基线；与既有模板来回换版内容不丢；`list.empty` 空态产物 |
 
@@ -127,7 +127,7 @@ Cimaise 自用 Tailwind 惯例断点 640/641/768/1024/1025（`home_masonry.twig:
 
 | 项目 | 内容 |
 | --- | --- |
-| Cimaise 来源 | `app/Views/frontend/home_masonry.twig`（200 行，逐行读）+ `_gallery_masonry_portfolio.twig`（相册页同族变体，未逐行读）；截图 `home-masonry.jpg`（已目验）、`home pure masonry.jpg`、`gallery-2-masonry-portfolio.jpg`（未目验）；运行地址：无 |
+| Cimaise 来源 | `app/Views/frontend/home_masonry.twig`（199 行，逐行读）+ `_gallery_masonry_portfolio.twig`（相册页同族变体，未逐行读）；截图 `home-masonry.jpg`（已目验）、`home pure masonry.jpg`、`gallery-2-masonry-portfolio.jpg`（未目验）；运行地址：无 |
 | 本项目身份 | `cimaise-portfolio` 的 `gallery` layout：`site.header + page.aside（catalog 分类入口）+ page.body（gallery 模块 = 原比例墙）+ page.footer` |
 | 输入字段 | `moduleData[type=gallery].works[]`（cover + `detailAddress`，全量展开）；`section` 模块的标题/导语可作墙间分节；`page.aside` 的 `catalog` 替代 Cimaise 分类 mega menu 的导航语义 |
 | 不可得字段 | ① 列数/间距/boxed 后台参数（`masonry_col_*`/`masonry_gap_*`/`masonry_layout_mode`，home_masonry.twig:18-19,74-89,111-118）→ 本项目无模板参数（T-Q08，template-contract.md:338）→ 列数写死 CSS：480 以下 1–2 列 / 767 2–3 列 / 1120+ 4–5 列；② `has_more`+`shownImageIds` 服务端分页与无限加载（:163-178）→ 展列一次性全量，模板不得自行过滤/分页（template-contract.md:120「不得过滤该展示的作品」）；③ 无限 loop 克隆（docs/home-pages.md:322-324「Clona automaticamente」）→ 模板不得复制内容，禁 |
@@ -139,7 +139,7 @@ Cimaise 自用 Tailwind 惯例断点 640/641/768/1024/1025（`home_masonry.twig:
 
 | 项目 | 内容 |
 | --- | --- |
-| Cimaise 来源 | `app/Views/frontend/home_filmstrip.twig`（80 行）+ `galleries_filmstrip.twig`（未逐行读）+ `home_bento.twig`（73 行，逐行读）；截图 `home-filmstrip.jpg`（已目验）、`home-bento.jpg`（未目验）；运行地址：无 |
+| Cimaise 来源 | `app/Views/frontend/home_filmstrip.twig`（79 行）+ `galleries_filmstrip.twig`（未逐行读）+ `home_bento.twig`（72 行，逐行读）；截图 `home-filmstrip.jpg`（已目验）、`home-bento.jpg`（未目验）；运行地址：无 |
 | 本项目身份 | `cimaise-portfolio` 的 `detail-preset` layout：`site.header + detail.meta（胶片参数区）+ detail.gallery（组照帧序连排）+ page.footer`；bento 编排作 `custom` layout |
 | 输入字段 | detail：`ComposedPage.work`（`zSeriesWork.members` 有序 / `coverAssetId` / `sceneNotes` / `text` / `customFields`，data-model.md:150-173）+ `moduleData`；custom：`page.body` 三类模块；组照必须整体呈现，成员顺序模板不得改（template-contract.md:124） |
 | 不可得字段 | ① **EXIF 全部数据位**（机身/镜头/胶片/地点/药液/冲洗店、焦距/光圈/快门/ISO、日期/GPS/作者/版权——`_caption.twig:2-69` 每行所需的服务端抽提数据）：本项目 Work/Asset 无 EXIF 字段 → **登记缺口，不偷偷补字段**（任务书 §5-S2）；替代 = `detail.meta` 渲染 `work.text`/`customFields`/`sceneNotes`（作者手填），逐条条件渲染、缺失不输出空容器——恰合 `detail.meta` 断言（template-contract.md:142,149）；② 灯箱 PhotoSwipe（_layout.twig:185,629）→ TC-07 模板禁 `<script>`（template-contract.md:207）、renderer 只产静态 SVG/HTML 片段（§12）→ **真灯箱不可表达**；替代 = 详情页纵向连排大图（一帧一图、原比例）；CSS-only `:target`/`<details>` 方案留 S3 验证，不可表达则按任务书 §4.1 登记边界；③ 帧号 `01A…`（home_filmstrip.twig:59）按索引变化 → 同 TC-06 限制，弃或走 renderer |
@@ -160,3 +160,23 @@ Cimaise 自用 Tailwind 惯例断点 640/641/768/1024/1025（`home_masonry.twig:
 - **读码覆盖**：逐行读了三候选视图、`_layout.twig` 前 1016 行（head/nav/搜索/筛选/页脚/vendor 装载）、`album.twig` 前 260 行 + 关键 grep 点、`about/404/album_password/_caption/_home_photo/_empty_state/galleries(前 120 行)`；`galleries` 其余 13 变体与 `_layout.twig` 后半（约 1900 行 JS 交互）未逐行读——均属不可迁移交互或非首批候选，S3 若选中原型差异需回读。
 - **renderer.mjs 行内跨度 / CSS-only 灯箱的可表达性**：§12 契约面上未禁止，但未实测 → S3 垂直切片验证。
 - **本片门禁**：`pnpm run docs:check`、`pnpm run check` 未自跑，按切片规则由外部脚本代跑（铁律 ⑥）；本片自跑的快速命令 = `node scripts/check-agent-docs.mjs --write-index`（索引再生成）与 `git status --short`（改动面核对）。
+
+## 10. 复验补记（2026-10-26，M2 复验片）
+
+本节由 M2 复验片（工作树 `templates-b2` @ `feat/b2-templates`，会话 `cimaise-m2-recheck-templates-b2-20261026-a2f7`）追加。复验口径同 M1 复验先例：已追认定稿事项（源仓认定 / GPL-3.0-only / 零复制路线 / templateId 定名，1afa7bf）不复议，仅逐项重新取证。复验期间持有 session 锁（G2-11 四必填 + mode/sessionId/task），片毕正常释放。
+
+**复验维持成立的（逐项实跑/实读）**：
+
+- 源仓 `E:\project\code\cimaise-src` `git status --short` 净，HEAD 仍 `24659cd8fec914f1d6e76ca85462becfe4603335`（chore(release): 1.4.27），`LICENSE` 35,824 字节，`README.md:231`「MIT licensed」笔误原样在位（GPL-3.0-only 裁定维持）；`screenshot/` 49 张 jpg + 根目录 `screenshot.png`（2074×1486）逐项复核。
+- §1–§3 结构断言全部重验吻合：首页 12 视图 / 图库 14 视图清单、`album.twig` 1845 / `about.twig` 166 / `404.twig` 18 行、§1 表内 13 个截图文件名逐一在位；§2.2–§2.7、§3、§7 各表的行级锚点（`home_editorial.twig:22,41-48,52-53`、`home_masonry.twig:74-89,107,151,163-178,180-188`、`home_filmstrip.twig:24-35,47-50,59`、`home_bento.twig:15-17,39-46`、`_caption.twig:1-70` 逐位条件渲染、`_layout.twig:5,185-186,259-267,414-434,437-527,530-570,573-597,604-629,631-657`、`album.twig:9,40,181,233-235,446-451,493-495`、`album_password.twig:22`、`galleries.twig:14-33` 七维筛选、`_album_gallery.twig:46,118,121`、`home/_empty_state.twig:2-8`、`404.twig:5-16`、`about.twig:98-163`、`composer.json` require 清单与 schema 两文件、`docs/home-pages.md:3,5,322-324,748-763`）逐点实读无误。
+- 契约侧引用重验吻合：`template-contract.md:32,108,120,122,124,142/145/149,175,193,201-207,217,338`、`data-model.md:150-173,219,234-238`、`core-schema/src/artifacts.ts:218-225,231,244-248`、`editorial-cascade/template.json:34-58`（23 项令牌逐一计数）与 `:59-84` 暗色 defaults、`editorial-cascade/styles/base.css:8`。
+- S2 映射表「本项目身份」行与 M3 落位逐字一致：`apps/site-runtime/templates/cimaise-portfolio/template.json:2` templateId、`:27-31` 五类 layouts（home 带 `page.hero`、gallery 带 `page.aside`、detail-preset 带 `detail.meta+detail.gallery`）与 §6/§7 提案一致；「映射表未完成前不开始批量迁移」时序成立（本记录 cf44edf 先于 9d2d0b1）。`docs/README.md:161` 索引在位。
+
+**本片修正的（实查与原稿不符处，均同次改入上文正文）**：
+
+1. 五处文件行数总数多计 1：`home_editorial` 77→**76**、`home_masonry` 200→**199**、`home_filmstrip` 80→**79**、`home_bento` 73→**72**（§7 三表）、`_layout.twig` 2916→**2915**（§2.2）；`wc -l` 与 `grep -c ''` 双口径一致，行尾均有换行符。行级锚点不受影响。
+2. §2.5 `_caption.twig` 挂载点句重写：实测 9 文件 9 处 import / 20 处 `Caption.build` 调用；contact_sheet / panorama / polaroid **不**引用该宏（原稿「等 10 处」误计，且「grep 实测清单见本节」原为悬空引用）。
+3. §3 前端栈出处 `composer.json:4`→**:3**（description 实际行号）。
+4. §7.1 `artifacts.ts:223 注释`→**:218**（注释「详情页地址可能为空」在 :218，`detailAddress` 字段行在 :223）。
+
+**本片自跑命令与结果**：`git status --short`（开工净）、`node -v`/`pnpm -v`（v24.11.1 / 12.14.0）、`git worktree list`（三树，主检出 e410e94 零改动）、源仓 HEAD/LICENSE/README/截图计数、上述全部锚点 sed/Read 实读、`wc -l`+`grep -c ''` 双计行、Caption 挂载点与 `Caption.build` 调用点 grep 计数、`ls apps/site-runtime/templates/`（9 套：cimaise-portfolio + 既有 6 套 + W1 批后续落地的 colonnade/lattice，§8.2「既有 6 套」系原稿时点口径，无冲突）。本片净改动 = 本文件一处；`docs:check` 门禁按切片规则由外部脚本代跑。
