@@ -100,6 +100,14 @@ const DESKTOP_PAGES: Readonly<Record<string, readonly SitePageTarget[]>> = {
     { page: 'detail', path: '/zh-CN/series-ridge/', slot: 'detail.meta' },
     { page: 'about', path: '/zh-CN/studio/', slot: 'page.body' },
   ],
+  // B2 格窗批 U2：editorial-lattice 与 colonnade 同矩阵（home/about/gallery/detail
+  // 四页 1366 + home 390，规划片基线口径）。
+  'editorial-lattice': [
+    { page: 'home', path: '/zh-CN/', slot: 'page.hero' },
+    { page: 'gallery', path: '/zh-CN/portfolio/', slot: 'page.body' },
+    { page: 'detail', path: '/zh-CN/series-ridge/', slot: 'detail.meta' },
+    { page: 'about', path: '/zh-CN/studio/', slot: 'page.body' },
+  ],
   // cimaise 迁移 M3：画轨四页桌面 + home 手机（同 cascade/archival 矩阵）；
   // 单图/组照/无图/无 EXIF 数据面/缺可选文案/英文页/相对链接的切片状态断言见文末专用用例。
   // cimaise 迁移 M4：补 custom（叙事页基线）与 empty（画轨主题的 list.empty 空态基线
@@ -127,6 +135,7 @@ const MOBILE_PAGES: Readonly<Record<string, readonly SitePageTarget[]>> = {
   'editorial-cascade': [{ page: 'home', path: '/zh-CN/', slot: 'page.hero' }],
   'editorial-archival': [{ page: 'home', path: '/zh-CN/', slot: 'page.hero' }],
   'editorial-colonnade': [{ page: 'home', path: '/zh-CN/', slot: 'page.hero' }],
+  'editorial-lattice': [{ page: 'home', path: '/zh-CN/', slot: 'page.hero' }],
   'cimaise-portfolio': [{ page: 'home', path: '/zh-CN/', slot: 'page.hero' }],
 };
 

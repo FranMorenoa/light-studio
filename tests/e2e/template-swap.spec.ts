@@ -6,8 +6,8 @@
  * full-frame ↔ editorial-black 互换各构建一次，产物包含五版式页面（home /
  * gallery / about / custom / detail-preset）且关键 `data-slot` 钩子在。
  * B2 T2 起新增预设（editorial-ivory / editorial-mono / B2 U2 的
- * editorial-archival / B2 柱廊批 U1 的 editorial-colonnade）各构建一次，由末尾的
- * 轻量断言覆盖：五版式页齐全 + 两套令牌锚点互斥。
+ * editorial-archival / B2 柱廊批 U1 的 editorial-colonnade / B2 格窗批 U2 的
+ * editorial-lattice）各构建一次，由末尾的轻量断言覆盖：五版式页齐全 + 两套令牌锚点互斥。
  *
  * cimaise 迁移 M6（迁移任务书 §5-S6 换模板与内容保留）：夹具链加入
  * full-frame → cimaise-portfolio → full-frame（换回）的来回，并在夹具副本上补
@@ -37,10 +37,15 @@
  * tests/.tmp/u1-colonnade-verify.mjs grep 矩阵实查），他套取 `var(--surface)`
  * （柱廊两份 CSS 全文含注释零该字面串——<style> 原样内联进 head，注释一并参与
  * includes 判定，头注按 cascade 头注 ② 同款纪律规避自伤）。
+ * B2 格窗批 U2：editorial-lattice 的锚点取 `var(--surface)`（卡片面，消费点 = 首页
+ * 斑马纹键值格奇数行面层与详情装裱展台衬底，全仓 8 套 16 份 CSS 对该串零消费，
+ * tests/.tmp/u2-lattice-verify.mjs grep 矩阵实查），他套取 `var(--hover)`（悬停态
+ * 表面，柱廊的锚点——格窗两份 CSS 全文含注释零该字面串，同款纪律规避自伤）。
  *
- * 时长（testing.md §10 预算口径）：beforeAll 七次构建（M6 起，S5 时为两次；
- * 单 Vite 会话内七次 buildSite）加纯读文件断言，本 spec 全程实测 11.7s
- * （7 passed，含 Studio 冒烟双 webServer 启动以外的全部开销）。
+ * 时长（testing.md §10 预算口径）：beforeAll 九次构建（U2 起，M6 时为七次；
+ * 单 Vite 会话内九次 buildSite）加纯读文件断言；E2E-02 单条预算 120s、冒烟
+ * 三条 ≤300s（testing.md §3 / §10.1），加一次构建仍在预算内（本次未实测全程
+ * 秒数，由门禁代跑回传）。
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -89,6 +94,17 @@ const NEW_PRESET_DISTS = [
     dir: join(SWAP_DIR, 'dist-editorial-colonnade', 'zh-CN'),
     anchor: 'var(--hover)',
     other: 'var(--surface)',
+  },
+  // B2 格窗批 U2：editorial-lattice 锚点取 var(--surface)（卡片面，消费点 = 首页
+  // 斑马纹键值格奇数行面层与详情装裱展台衬底；全仓 8 套 16 份 CSS 对 var(--surface)
+  // 零消费，tests/.tmp/u2-lattice-verify.mjs grep 矩阵实查），互斥对 other 取
+  // var(--hover)（悬停态表面，A 套柱廊的锚点——格窗两份 CSS 全文含注释零该字面串，
+  // 悬停反馈全部收在文字变金与下划线，头注按 colonnade 头注 ① 同款纪律规避自伤）。
+  {
+    id: 'editorial-lattice',
+    dir: join(SWAP_DIR, 'dist-editorial-lattice', 'zh-CN'),
+    anchor: 'var(--surface)',
+    other: 'var(--hover)',
   },
 ] as const;
 
@@ -222,7 +238,7 @@ test('换到 editorial-black 重建：五版式页面齐全、detail.meta 上产
   ).toBe(2);
 });
 
-test('换到新预设重建：五版式页齐全、令牌锚点互斥（B2 T2 / B2 U2 / B2 柱廊批 U1）', () => {
+test('换到新预设重建：五版式页齐全、令牌锚点互斥（B2 T2 / B2 U2 / B2 柱廊批 U1 / B2 格窗批 U2）', () => {
   for (const preset of NEW_PRESET_DISTS) {
     for (const target of FIVE_LAYOUT_PAGES) {
       const html = readPage(preset.dir, target.file);

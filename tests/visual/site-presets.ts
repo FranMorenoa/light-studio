@@ -1,7 +1,7 @@
 /**
  * 公开站视觉基线的多预设清单与夹具（B2 T1；B2 T2 增 editorial-mono；B2 U1 增
  * editorial-cascade；B2 U2 增 editorial-archival；B2 柱廊批 U1 增
- * editorial-colonnade）。
+ * editorial-colonnade；B2 格窗批 U2 增 editorial-lattice）。
  *
  * 工具链按预设参数化的单一真相：`playwright.visual.config.ts` 从这里读清单生成
  * 「每预设一个 webServer + 一个 Playwright 项目」（端口/项目名唯一），spec 从这里
@@ -16,7 +16,8 @@
  * mono/cascade 先后占用，台账继续顺延），cimaise-portfolio 顺延 4331（cimaise
  * 迁移 M3，迁移任务书 docs/dev/cimaise-template-migration-brief.md），
  * editorial-colonnade 顺延 4332（柱廊批 U1；任务书给的 4328 已被 mono/cascade/
- * archival 先后占用，台账继续顺延）。
+ * archival 先后占用，台账继续顺延），editorial-lattice 顺延 4333（格窗批 U2；
+ * 任务书给的 4328 已被 mono/cascade/archival/colonnade 先后占用，台账继续顺延）。
  */
 
 import { test as base } from '@playwright/test';
@@ -36,6 +37,7 @@ export const SITE_PRESETS: readonly SitePresetConfig[] = [
   { id: 'editorial-archival', port: 4330 },
   { id: 'cimaise-portfolio', port: 4331 },
   { id: 'editorial-colonnade', port: 4332 },
+  { id: 'editorial-lattice', port: 4333 },
 ];
 
 /** 项目自述夹具：`{ option: true }` 强制每个 site 项目显式声明自己测哪套预设。 */

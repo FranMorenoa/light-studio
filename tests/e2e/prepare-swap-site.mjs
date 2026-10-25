@@ -2,10 +2,11 @@
  * 换模板 e2e 夹具（B2 S5；B2 T2 起新增预设各构建一次）——把
  * `tests/fixtures/typical` 副本按 full-frame / cimaise-portfolio / full-frame（换回）/
  * editorial-black / editorial-ivory / editorial-mono / editorial-archival /
- * editorial-colonnade 各构建一次，产物分别留在 `dist-fullframe/<locale>/`、
+ * editorial-colonnade / editorial-lattice 各构建一次，产物分别留在 `dist-fullframe/<locale>/`、
  * `dist-cimaise/<locale>/`、`dist-fullframe-again/<locale>/`、`dist-editorial/<locale>/`、
  * `dist-editorial-ivory/<locale>/`、`dist-editorial-mono/<locale>/`、
- * `dist-editorial-archival/<locale>/` 与 `dist-editorial-colonnade/<locale>/`，
+ * `dist-editorial-archival/<locale>/`、`dist-editorial-colonnade/<locale>/` 与
+ * `dist-editorial-lattice/<locale>/`，
  * 供 `template-swap.spec.ts` 做产物断言。
  *
  * 与 `tests/visual/prepare-site.mjs` 的三点差异：
@@ -273,6 +274,10 @@ async function main() {
     setPreset('editorial-colonnade');
     await entry.buildSite(REPO_ROOT, PROJECT_DIR);
     archive('dist-editorial-colonnade');
+    // ⑥ 格窗批 U2：editorial-lattice 各构建一份（同一份增强副本，只换 preset 单字段）。
+    setPreset('editorial-lattice');
+    await entry.buildSite(REPO_ROOT, PROJECT_DIR);
+    archive('dist-editorial-lattice');
     rmSync(join(PROJECT_DIR, 'dist'), {
       recursive: true,
       force: true,
@@ -280,7 +285,7 @@ async function main() {
       retryDelay: 20,
     });
     process.stdout.write(
-      'e2e 换模板夹具已就绪（full-frame / cimaise-portfolio / full-frame 换回 / editorial-black / editorial-ivory / editorial-mono / editorial-archival / editorial-colonnade 各一份产物）\n',
+      'e2e 换模板夹具已就绪（full-frame / cimaise-portfolio / full-frame 换回 / editorial-black / editorial-ivory / editorial-mono / editorial-archival / editorial-colonnade / editorial-lattice 各一份产物）\n',
     );
   } finally {
     await server.close();
