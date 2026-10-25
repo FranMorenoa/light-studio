@@ -158,6 +158,7 @@ status: living
 - [B2 报告：站点模板内容（工作树交付）](records/2026-10-23-b2-report.md)
 - [B2 工作树手记：站点模板内容（feat/b2-templates）](records/2026-10-23-b2-工作树手记.md)
 - [B2 竞品深挖与数据面盘点（S0，2026-10-23）](records/2026-10-23-b2-竞品深挖.md) —— 本地三项只读深挖（hugo-theme-gallery / bridget / Publii）逐个写「它怎么做、值不值得抄、在我们契约下能不能做」；在线参考清单两批共 20 条来源（webAccess=ok）；数据面盘点：ComposedPage 全量投影、五种版式可及字段、detail.meta 拍摄参数口径与 I-12 / M08-R05 降级要求、落点清单
+- [Cimaise 只读盘点与布局映射表（cimaise 迁移 S1+S2，2026-10-25）](records/2026-10-25-cimaise-inventory.md) —— 迁移任务书 §5-S1 七项盘点：49 张截图索引与 3 张目验；导航/图像比例/标题层级/元数据 EXIF/空态页面结构；入口文件、PHP/Twig/Vite 依赖与运行时假设；可重建视觉规则与不可迁移服务端能力分界；许可证结论承接 M1（零可复用）；与本项目五类页面、三类模块、23 项令牌的映射；§5-S2 三张七行映射表（editorial 刊头 / masonry 原比例墙 / filmstrip+bento 帧序），templateId 暂定 cimaise-portfolio，三项待拍板
 - [Cimaise 迁移工作树手记（cimaise-template-migration，M1/S0）](records/2026-10-25-cimaise-工作树手记.md)
 - [Cimaise 来源与许可证审查（cimaise 迁移 S0，2026-10-25）](records/2026-10-25-cimaise-来源与许可证审查.md) —— 任务书 §3 五项审查：仓库 URL/commit/下载时间/本地只读路径；根 LICENSE 与 README 许可证说明（GPL-3.0-only 与 README:231「MIT licensed」冲突的裁定）；目标模板目录现状与逐文件来源规则；字体/图标/示例图/插件/外部脚本独立许可证状态；§3.3 资产四分法结论（零复制、可重建优先）与 S0 最小基线实测
 - [记录层约定](records/README.md) —— docs/records/ 放什么、怎么命名、为什么只增不改；发布与治理变更记录的固定四项
