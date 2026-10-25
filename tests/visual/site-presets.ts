@@ -12,7 +12,8 @@
  * editorial-black 沿用 S0 落定的 4326，editorial-ivory 顺延 4327，editorial-mono
  * 顺延 4328（T2），editorial-cascade 顺延 4329（U1；任务书给的 4328 已被 mono
  * 占用，台账顺延），editorial-archival 顺延 4330（U2；任务书给的 4328 已被
- * mono/cascade 先后占用，台账继续顺延）。
+ * mono/cascade 先后占用，台账继续顺延），cimaise-portfolio 顺延 4331（cimaise
+ * 迁移 M3，迁移任务书 §5-S3：docs/dev/cimaise-template-migration-brief.md）。
  */
 
 import { test as base } from '@playwright/test';
@@ -30,6 +31,7 @@ export const SITE_PRESETS: readonly SitePresetConfig[] = [
   { id: 'editorial-mono', port: 4328 },
   { id: 'editorial-cascade', port: 4329 },
   { id: 'editorial-archival', port: 4330 },
+  { id: 'cimaise-portfolio', port: 4331 },
 ];
 
 /** 项目自述夹具：`{ option: true }` 强制每个 site 项目显式声明自己测哪套预设。 */

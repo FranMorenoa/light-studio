@@ -83,6 +83,14 @@ const DESKTOP_PAGES: Readonly<Record<string, readonly SitePageTarget[]>> = {
     { page: 'detail', path: '/zh-CN/series-ridge/', slot: 'detail.meta' },
     { page: 'about', path: '/zh-CN/studio/', slot: 'page.body' },
   ],
+  // cimaise 迁移 M3：画轨与 cascade 同矩阵（四页桌面 + home 手机）；单图/组照/
+  // 无图/无 EXIF 数据面/缺可选文案/英文页/相对链接的切片状态断言见文末专用用例。
+  'cimaise-portfolio': [
+    { page: 'home', path: '/zh-CN/', slot: 'page.hero' },
+    { page: 'gallery', path: '/zh-CN/portfolio/', slot: 'page.body' },
+    { page: 'detail', path: '/zh-CN/series-ridge/', slot: 'detail.meta' },
+    { page: 'about', path: '/zh-CN/studio/', slot: 'page.body' },
+  ],
 };
 
 /** 手机档基线表（390×844，含不横向滚动断言），按预设 id 配置。 */
@@ -97,6 +105,7 @@ const MOBILE_PAGES: Readonly<Record<string, readonly SitePageTarget[]>> = {
   'editorial-mono': [{ page: 'home', path: '/zh-CN/', slot: 'page.hero' }],
   'editorial-cascade': [{ page: 'home', path: '/zh-CN/', slot: 'page.hero' }],
   'editorial-archival': [{ page: 'home', path: '/zh-CN/', slot: 'page.hero' }],
+  'cimaise-portfolio': [{ page: 'home', path: '/zh-CN/', slot: 'page.hero' }],
 };
 
 /**
@@ -280,4 +289,69 @@ test('公开站基线：site-gallery-empty-1366x900.png（gallery 版式空态�
   await expect(aside).toHaveCount(1);
   await expect(aside).not.toBeVisible();
   await expectScreenshot(page, 'site-gallery-empty-1366x900.png');
+});
+
+/**
+ * cimaise 迁移 M3 状态断言（迁移任务书 §5-S3 的垂直切片状态），只对
+ * cimaise-portfolio 项目跑、全部走 DOM 断言不出基线图：
+ * ① 组照整体：首页「近作」一章恰 2 条（八帧组照与单帧组照各一条，成员不摊平，
+ *    template-contract §5 不得拆组照）；
+ * ② 无图 + missing 目标：目录「待补目标」条目无媒体框、无可点链接
+ *    （targetPath=null 不得渲染成链接，page.ts catalogEntry）；
+ * ③ 无 EXIF 数据面、有手填参数：山径八帧详情 detail.meta 恰 2 行——公开站数据面
+ *    只有 work.customFields（core-schema artifacts.ts），EXIF 不在数据面上，
+ *    「无 EXIF」是常态而非降级；
+ * ④ 缺失可选文案：河岸速写（customFields: []）详情整块不输出 detail.meta
+ *    （I-12 不输出空容器，page.ts detailMetaSlot）；
+ * ⑤ 英文页 / hreflang / 相对链接：en 首页可达；zh 首页 head 带 alternate；
+ *    页内所有 href/src 都是相对路径（不以 / 或协议开头——模板零 URL 字面量，
+ *    basePath 由运行时 resolveHref 统一加，build-output.md §8）。
+ */
+test('公开站状态断言：cimaise-portfolio 单图/组照/无图/无EXIF/缺文案/英文页/相对链接', async ({
+  page,
+  sitePreset,
+}) => {
+  test.skip(sitePreset.id !== 'cimaise-portfolio', '仅 cimaise-portfolio 的切片状态断言');
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.goto(`${siteOrigin(sitePreset.port)}/zh-CN/`);
+
+  // ① 组照整体：标题恰为「近作」的章节模块，列表 2 条。
+  const recent = page
+    .locator('[data-slot="page.body"] > section')
+    .filter({ has: page.getByRole('heading', { name: '近作', exact: true }) });
+  await expect(recent.locator('.tpl-item')).toHaveCount(2);
+
+  // ② 无图 + missing 目标：无媒体框、无链接。
+  const missing = page.locator('[data-slot="page.body"] .tpl-item', { hasText: '待补目标' });
+  await expect(missing.locator('.tpl-frame')).toHaveCount(0);
+  await expect(missing.locator('a')).toHaveCount(0);
+
+  // ⑤zh hreflang 与相对链接（在 zh 首页上断言完再走）。
+  await expect(page.locator('link[rel="alternate"]')).toHaveCount(2);
+  const absoluteTargets = await page.evaluate(() => {
+    const offenders: string[] = [];
+    for (const el of document.querySelectorAll('a[href], img[src]')) {
+      const raw = el.getAttribute('href') ?? el.getAttribute('src') ?? '';
+      if (/^(?:[a-z][a-z0-9+.-]*:|\/|\/\/)/i.test(raw)) {
+        offenders.push(raw);
+      }
+    }
+    return offenders;
+  });
+  expect(absoluteTargets).toEqual([]);
+
+  // ③ 有手填参数：2 行 customFields（地点 / 胶片）。
+  await page.goto(`${siteOrigin(sitePreset.port)}/zh-CN/series-ridge/`);
+  const meta = page.locator('[data-slot="detail.meta"]');
+  await expect(meta).toHaveCount(1);
+  await expect(meta.locator('.tpl-caption')).toHaveCount(2);
+
+  // ④ 缺失可选文案：整块不输出（不出空容器）。
+  await page.goto(`${siteOrigin(sitePreset.port)}/zh-CN/single-river/`);
+  await expect(page.locator('[data-slot="detail.meta"]')).toHaveCount(0);
+
+  // ⑤en 英文首页可达（产物真实构建，非跳转壳）。
+  await page.goto(`${siteOrigin(sitePreset.port)}/en/`);
+  await expect(page.locator('[data-slot="site.header"]')).toBeVisible();
+  await expect(page.locator('[data-slot="page.hero"] .tpl-title')).toHaveText('首页');
 });
