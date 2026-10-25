@@ -38,8 +38,13 @@
  * 与黑金套不同像素故在画轨项目出图）；文末画轨状态断言扩到组照单入口/封面不变、
  * 详情缺图（G-1）、叙事页不被图库布局套用、撤下页与旧地址页不走模板（prepare
  * 两遍构建真实触发 moved-alias，D-069）。
+ * cimaise 迁移 M5 起（迁移任务书 §5-S5「至少验证 390、767、1120、1600 宽度」）：
+ * ① 响应式像素基线补 767 与 1600 两个新档位（390 已有 home、1366 已有六页）；
+ * ② 画轨四宽 × 六页 DOM 扫描（不横向滚动、槽位不越界、槽位两两不重叠、导航可见、
+ *    图片原比例呈现不被裁切、srcset/alt 就位）；③ 画轨 zh/en 全站链接爬取（由
+ *    dist 的 site-manifest.json 枚举地址，零死链、零绝对路径）。
  */
-import { expectScreenshot } from './helpers.js';
+import { expectScreenshot, waitForStablePixels } from './helpers.js';
 import { expect, test } from './site-presets.js';
 
 interface SitePageTarget {
@@ -459,4 +464,234 @@ test('公开站状态断言：cimaise-portfolio 组照边界/无图/无EXIF/缺�
   await page.goto(`${siteOrigin(sitePreset.port)}/en/`);
   await expect(page.locator('[data-slot="site.header"]')).toBeVisible();
   await expect(page.locator('[data-slot="page.hero"] .tpl-title')).toHaveText('首页');
+});
+
+/**
+ * cimaise 迁移 M5：响应式像素基线（迁移任务书 §5-S5 四宽验证的出图部分）。
+ * 390（home）与 1366（六页）已有基线，这里补 767 与 1600 两个新档位：
+ * 767 是 max-width:767 与 min-width:767 两档规则**同时命中**的收窄态（刊头字号降档、
+ * gallery 双栏收成上下堆叠且墙两列），1600 钉「桌面三列 + 版心 --public-max 上限留白」。
+ * 基线名沿用 `<prefix>-<page>-<width>x900` 约定；其余预设未配置本表即整组跳过。
+ */
+const RESPONSIVE_BASELINE_WIDTHS: readonly number[] = [767, 1600];
+const RESPONSIVE_BASELINE_PAGES: Readonly<Record<string, readonly SitePageTarget[]>> = {
+  'cimaise-portfolio': [
+    { page: 'home', path: '/zh-CN/', slot: 'page.hero' },
+    { page: 'gallery', path: '/zh-CN/portfolio/', slot: 'page.body' },
+    { page: 'detail', path: '/zh-CN/series-ridge/', slot: 'detail.meta' },
+  ],
+};
+
+const RESPONSIVE_BASELINE_UNION = [
+  ...new Map(
+    Object.values(RESPONSIVE_BASELINE_PAGES)
+      .flat()
+      .map((t) => [t.page, t]),
+  ).values(),
+];
+
+for (const width of RESPONSIVE_BASELINE_WIDTHS) {
+  for (const target of RESPONSIVE_BASELINE_UNION) {
+    test(`公开站基线：${target.page}-${String(width)}x900`, async ({ page, sitePreset }) => {
+      const pages = RESPONSIVE_BASELINE_PAGES[sitePreset.id];
+      test.skip(pages === undefined, `预设 ${sitePreset.id} 未配置响应式基线表`);
+      if (pages === undefined) {
+        return;
+      }
+      const entry = pages.find((item) => item.page === target.page);
+      test.skip(
+        entry === undefined,
+        `预设 ${sitePreset.id} 不为 ${target.page} 出 ${String(width)} 宽基线`,
+      );
+      if (entry === undefined) {
+        return;
+      }
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${siteOrigin(sitePreset.port)}${entry.path}`);
+      await expect(page.locator('[data-slot="site.header"]')).toBeVisible();
+      await expect(page.locator(`[data-slot="${entry.slot}"]`).first()).toBeVisible();
+      await expectScreenshot(
+        page,
+        `${baselinePrefix(sitePreset.id)}-${entry.page}-${String(width)}x900.png`,
+      );
+    });
+  }
+}
+
+/** 一次四宽扫描的单页读数（槽位盒 + 导航 + 图片语义）。 */
+interface ResponsiveScan {
+  readonly scrollWidth: number;
+  readonly outOfViewport: readonly string[];
+  readonly overlaps: readonly string[];
+  readonly navLinks: number;
+  readonly images: readonly {
+    readonly alt: string;
+    readonly complete: boolean;
+    readonly naturalWidth: number;
+    readonly boxRatio: number;
+    readonly attrRatio: number;
+    readonly srcset: string;
+  }[];
+}
+
+/**
+ * cimaise 迁移 M5：四宽（390/767/1120/1600）× 六页 DOM 扫描——迁移任务书 §5-S5
+ * 「标题、导航、图片和元数据无重叠或溢出；图片不因模板被裁掉关键内容，响应式变体
+ * 和 alt 语义正确」的断言面。四个宽度都落在白名单档位的两侧边界上：390（<480，
+ * 验收视口不是断点）、767（=767，max/min 两档同时命中）、1120（=1120，墙升三列）、
+ * 1600（>1120 桌面档 + 版心上限）；断点本身只允许白名单值，由 packages/templates
+ * 的 scanStyles 守住（M5 记录 §CSS 扫描另附文本级扫描证据）。
+ *
+ * 溢出：documentElement.scrollWidth ≤ 视口宽 + 每个槽位盒都在视口内；
+ * 重叠：body.tpl-canvas 直接子元素（全部是 data-slot 槽位）两两求交，交叠宽高都
+ *   >1px 记一次——纵向 flex 流与 gallery 双栏 grid 里槽位本应互不相交；
+ * 图片：加载完成（complete/naturalWidth>0，先整页滚动触发 lazy）、alt 非空、
+ *   srcset 非空、渲染盒宽高比与 width/height 属性比一致（≤2%，即 height:auto
+ *   原比例呈现、无 cover 裁切——TC-04 的产物级证据）。
+ */
+test('公开站响应式扫描：cimaise-portfolio 390/767/1120/1600 无溢出无重叠、图片原比例', async ({
+  page,
+  sitePreset,
+}) => {
+  test.skip(sitePreset.id !== 'cimaise-portfolio', '仅 cimaise-portfolio 的 S5 响应式扫描');
+  const pages = [
+    { name: 'home', path: '/zh-CN/' },
+    { name: 'gallery', path: '/zh-CN/portfolio/' },
+    { name: 'detail', path: '/zh-CN/series-ridge/' },
+    { name: 'about', path: '/zh-CN/studio/' },
+    { name: 'custom', path: '/zh-CN/notes/' },
+    { name: 'empty', path: '/zh-CN/empty/' },
+  ] as const;
+  for (const width of [390, 767, 1120, 1600]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const target of pages) {
+      await page.goto(`${siteOrigin(sitePreset.port)}${target.path}`);
+      await expect(page.locator('[data-slot="site.header"]')).toBeVisible();
+      // 整页滚一遍再回顶：loading="lazy" 的图不进视口就不加载（helpers.ts 同款处理）。
+      await waitForStablePixels(page);
+      const scan = await page.evaluate((vw: number): ResponsiveScan => {
+        const canvas = document.querySelector('body.tpl-canvas');
+        const children = canvas === null ? [] : Array.from(canvas.children);
+        const boxes = children.map((element) => {
+          const rect = element.getBoundingClientRect();
+          return {
+            label:
+              element.getAttribute('data-slot') ??
+              element.getAttribute('data-renderer') ??
+              element.tagName,
+            left: rect.left,
+            right: rect.right,
+            top: rect.top,
+            bottom: rect.bottom,
+          };
+        });
+        const overlaps: string[] = [];
+        for (const [index, first] of boxes.entries()) {
+          for (const second of boxes.slice(index + 1)) {
+            const crossWidth =
+              Math.min(first.right, second.right) - Math.max(first.left, second.left);
+            const crossHeight =
+              Math.min(first.bottom, second.bottom) - Math.max(first.top, second.top);
+            if (crossWidth > 1 && crossHeight > 1) {
+              overlaps.push(`${first.label}×${second.label}`);
+            }
+          }
+        }
+        return {
+          scrollWidth: document.documentElement.scrollWidth,
+          outOfViewport: boxes
+            .filter((box) => box.left < -0.51 || box.right > vw + 0.51)
+            .map((box) => `${box.label} [${Math.round(box.left)}, ${Math.round(box.right)}]`),
+          overlaps,
+          navLinks: Array.from(document.querySelectorAll('.tpl-nav .tpl-link')).filter((link) => {
+            const rect = link.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          }).length,
+          images: Array.from(document.images).map((image) => {
+            const rect = image.getBoundingClientRect();
+            const widthAttr = image.getAttribute('width');
+            const heightAttr = image.getAttribute('height');
+            return {
+              alt: image.alt,
+              complete: image.complete,
+              naturalWidth: image.naturalWidth,
+              boxRatio: rect.height > 0 ? rect.width / rect.height : 0,
+              attrRatio:
+                widthAttr !== null && heightAttr !== null && Number(heightAttr) > 0
+                  ? Number(widthAttr) / Number(heightAttr)
+                  : 0,
+              srcset: image.getAttribute('srcset') ?? '',
+            };
+          }),
+        };
+      }, width);
+      const label = `${String(width)} 宽 @ ${target.name}`;
+      expect(scan.scrollWidth, `${label} 文档横向溢出`).toBeLessThanOrEqual(width);
+      expect(scan.outOfViewport, `${label} 槽位越出视口`).toEqual([]);
+      expect(scan.overlaps, `${label} 槽位两两重叠`).toEqual([]);
+      expect(scan.navLinks, `${label} 可见导航链接数`).toBeGreaterThanOrEqual(1);
+      for (const image of scan.images) {
+        expect(image.complete, `${label} 图片未加载完成`).toBe(true);
+        expect(image.naturalWidth, `${label} 图片解码宽度为 0`).toBeGreaterThan(0);
+        expect(image.alt.trim(), `${label} 图片 alt 为空`).not.toBe('');
+        expect(image.srcset, `${label} 图片缺 srcset 响应式变体`).not.toBe('');
+        expect(
+          Math.abs(image.boxRatio - image.attrRatio) / image.attrRatio,
+          `${label} 图片盒宽高比偏离原比例（疑似裁切）`,
+        ).toBeLessThanOrEqual(0.02);
+      }
+    }
+  }
+});
+
+/**
+ * cimaise 迁移 M5：zh/en 全站链接爬取——迁移任务书 §5-S5「所有链接在多语言下仍可达」。
+ * 地址清单取自产物 `site-manifest.json` 的 `pages[].address`（含首页 `index` 特例、
+ * 撤下页与 moved-alias 旧地址页，映射见 core-schema pageArtifactPath），对每页收集
+ * `<a href>` 与 `<img src>` 逐个请求：全部 200、零绝对路径（basePath='' 构建，与
+ * M3/M4 的零绝对路径口径一致）；basePath 非空构建见 M5 记录的临时脚本实测。
+ */
+test('公开站链接可达：cimaise-portfolio zh/en 全站爬取零死链零绝对路径', async ({
+  page,
+  sitePreset,
+}) => {
+  test.skip(sitePreset.id !== 'cimaise-portfolio', '仅 cimaise-portfolio 的 S5 全站链接爬取');
+  for (const locale of ['zh-CN', 'en']) {
+    const origin = siteOrigin(sitePreset.port);
+    const manifestRes = await page.request.get(`${origin}/${locale}/site-manifest.json`);
+    expect(manifestRes.status(), `${locale} site-manifest.json 可达`).toBe(200);
+    const manifest = (await manifestRes.json()) as {
+      readonly pages: readonly { readonly address: string }[];
+    };
+    const addresses = manifest.pages.map((entry) => entry.address);
+    expect(addresses.length, `${locale} 清单页面数下限`).toBeGreaterThanOrEqual(12);
+    const failures: string[] = [];
+    const absolutePaths: string[] = [];
+    let checkedLinks = 0;
+    for (const address of addresses) {
+      // core-schema pageArtifactPath：地址 `index` 是首页特例（locale 根 index.html）。
+      const pageUrl = `${origin}/${locale}/${address === 'index' ? 'index.html' : `${address}/index.html`}`;
+      const pageRes = await page.request.get(pageUrl);
+      expect(pageRes.status(), `${pageUrl} 可达`).toBe(200);
+      const html = await pageRes.text();
+      for (const match of html.matchAll(/(?:<a[^>]*\bhref|<img[^>]*\bsrc)="([^"]+)"/g)) {
+        const raw = match[1] ?? '';
+        if (/^(?:[a-z][a-z0-9+.-]*:|\/|\/\/)/i.test(raw)) {
+          absolutePaths.push(`${pageUrl} → ${raw}`);
+        }
+        const target = new URL(raw, pageUrl);
+        if (target.origin !== origin) {
+          continue;
+        }
+        const linkRes = await page.request.get(target.href);
+        checkedLinks += 1;
+        if (linkRes.status() !== 200) {
+          failures.push(`${pageUrl} → ${target.href}（${String(linkRes.status())}）`);
+        }
+      }
+    }
+    expect(failures, `${locale} 死链`).toEqual([]);
+    expect(absolutePaths, `${locale} 绝对路径`).toEqual([]);
+    expect(checkedLinks, `${locale} 检查的链接数下限`).toBeGreaterThanOrEqual(30);
+  }
 });
