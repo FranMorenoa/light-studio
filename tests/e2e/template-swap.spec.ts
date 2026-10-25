@@ -9,6 +9,15 @@
  * editorial-archival）各构建一次，由末尾的
  * 轻量断言覆盖：五版式页齐全 + 两套令牌锚点互斥。
  *
+ * cimaise 迁移 M6（迁移任务书 §5-S6 换模板与内容保留）：夹具链加入
+ * full-frame → cimaise-portfolio → full-frame（换回）的来回，并在夹具副本上补
+ * 迁址样本（DP008，两阶段地址触发 moved-alias）与撤下样本（DP004），逐条断言：
+ * ① 画轨产物五版式页齐全、head 是画轨样式（`var(--gold-dim)` 锚点，全仓七套
+ *   模板唯画轨消费，M3 §5-4 预登记）；② 同一份夹具换到画轨再换回，页面清单、
+ *   manifest 页面表、地址、导航链接与输入计数逐项一致，alias / 撤下页产物与
+ *   模板无关（跨预设逐字节相等）；③ 换回 full-frame 的产物与首版逐字节一致
+ *   （除迁址样本按设计变化），preset / presetDigest 符合预期。
+ *
  * 夹具由 `prepare-swap-site.mjs` 在 beforeAll 里准备（不挂 webServer 命令链：
  * 本夹具不与 Studio 服务共享目录，也不抢 `.studio/session.json`）。换版动作
  * 按产品语义只写 `site.preset` 一个字段（`apps/studio/src/server/template.ts`
@@ -20,14 +29,16 @@
  * `<style>` 内联了模板全文，用它能钉住「产物用的是哪套模板」。T2 的两个新预设
  * 同法：editorial-ivory 消费 `--gold` 不消费 `--media`，editorial-mono 去金
  * （全套 CSS 零 `var(--gold)`）、以 `--media` 作图片底板（template-contract.md
- * §7.1 该令牌的批准用途）——两两互斥。
+ * §7.1 该令牌的批准用途）——两两互斥。cimaise-portfolio 的锚点取
+ * `var(--gold-dim)`：七套模板中唯画轨消费（styles grep 实证），画轨另消费
+ * `--gold` / `--media` / `--radius` / `--raised`，不能反向他套取斥。
  *
- * 时长（testing.md §10 预算口径）：beforeAll 五次构建（B2 U2 起，S5 时为两次；
- * prepare-swap-site.mjs 全程实测 2.4s wall——单 Vite 会话内五次 buildSite）；断言
- * 本身纯读文件，不增加可感知时长。
+ * 时长（testing.md §10 预算口径）：beforeAll 七次构建（M6 起，S5 时为两次；
+ * 单 Vite 会话内七次 buildSite）加纯读文件断言，本 spec 全程实测 11.7s
+ * （7 passed，含 Studio 冒烟双 webServer 启动以外的全部开销）。
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { expect, test } from '@playwright/test';
@@ -35,6 +46,11 @@ import { expect, test } from '@playwright/test';
 const SWAP_DIR = join(process.cwd(), 'tests', '.tmp', 'e2e-swap');
 const FF_DIR = join(SWAP_DIR, 'dist-fullframe', 'zh-CN');
 const EB_DIR = join(SWAP_DIR, 'dist-editorial', 'zh-CN');
+// cimaise 迁移 M6：画轨产物与「换回 full-frame」产物（两版都是迁址后的输入版本）。
+const CIM_DIR = join(SWAP_DIR, 'dist-cimaise', 'zh-CN');
+const CIM_EN_DIR = join(SWAP_DIR, 'dist-cimaise', 'en');
+const FF2_DIR = join(SWAP_DIR, 'dist-fullframe-again', 'zh-CN');
+const FF2_EN_DIR = join(SWAP_DIR, 'dist-fullframe-again', 'en');
 
 /** B2 T2 两个新预设的产物目录与样式锚点（互斥对：ivory↔--gold、mono↔--media）。
  * B2 U2 增 editorial-archival：锚点 var(--raised)（.tpl-frame 装裱框面层与
@@ -106,6 +122,45 @@ const readPage = (dir: string, file: string): string => {
 /** 剥掉内联模板 CSS 再做类名计数（<style> 里的选择器会污染全文计数）。 */
 const stripStyles = (html: string): string => html.replace(/<style[\s\S]*?<\/style>/gi, ' ');
 
+/** site-manifest.json 里本 spec 用到的最小结构（字段定义见 build-output.md §3）。 */
+interface ManifestPage {
+  readonly id: string;
+  readonly kind: string;
+  readonly address: string;
+  readonly path: string;
+  readonly indexable: boolean;
+}
+
+interface SwapManifest {
+  readonly preset: string;
+  readonly presetDigest: string;
+  readonly locale: string;
+  readonly pages: readonly ManifestPage[];
+  readonly inputCounts: Record<string, number>;
+  readonly sourceFingerprints: Record<string, string>;
+}
+
+const readManifest = (dir: string): SwapManifest =>
+  JSON.parse(readFileSync(join(dir, 'site-manifest.json'), 'utf8')) as SwapManifest;
+
+/** 递归列出目录下的 html 文件（正斜杠相对路径，升序），用于产物清单比对。 */
+const walkHtml = (dir: string, prefix = ''): string[] =>
+  readdirSync(join(dir, prefix), { withFileTypes: true })
+    .flatMap((entry) =>
+      entry.isDirectory()
+        ? walkHtml(dir, `${prefix}${entry.name}/`)
+        : entry.name.endsWith('.html')
+          ? [`${prefix}${entry.name}`]
+          : [],
+    )
+    .sort();
+
+/** manifest 页面表的身份键（id + 产物种类 + 地址 + 路径 + 可索引位）。 */
+const pageKey = (page: ManifestPage): string =>
+  `${page.id}|${page.kind}|${page.address}|${page.path}|${String(page.indexable)}`;
+
+const pageKeys = (manifest: SwapManifest): string[] => manifest.pages.map(pageKey).sort();
+
 test.beforeAll(() => {
   execFileSync('node', ['tests/e2e/prepare-swap-site.mjs'], {
     cwd: process.cwd(),
@@ -172,4 +227,161 @@ test('换到新预设重建：五版式页齐全、令牌锚点互斥（B2 T2 / 
       expect(html, `${preset.id} head 不含他套锚点 ${preset.other}`).not.toContain(preset.other);
     }
   }
+});
+
+// ---------------------------------------------------------------------------
+// cimaise 迁移 M6（迁移任务书 §5-S6）：同一份夹具，画轨 ↔ full-frame 来回切换，
+// 逐条断言内容与地址保留、状态页产物正确、presetDigest 符合预期。
+// ---------------------------------------------------------------------------
+
+test('画轨产物：五版式页齐全、head 是画轨样式、全部模块已映射', () => {
+  for (const target of FIVE_LAYOUT_PAGES) {
+    const html = readPage(CIM_DIR, target.file);
+    for (const slot of [
+      ...target.slots,
+      ...('editorialOnlySlots' in target ? target.editorialOnlySlots : []),
+    ]) {
+      expect(html, `画轨 ${target.layout} 版式含 data-slot="${slot}"`).toContain(
+        `data-slot="${slot}"`,
+      );
+    }
+    // 画轨锚点：var(--gold-dim) 全仓七套模板唯画轨消费（styles grep 实证，M3 §5-4）。
+    expect(html, 'head 内联样式消费 --gold-dim（画轨独有）').toContain('var(--gold-dim)');
+    // 全部模块进了插槽或兜底位（page.ts 的 data-unmapped 兜底渲染）——
+    // 画轨 accepts 覆盖三类模块，产物里不允许出现未映射标记。
+    const markup = stripStyles(html);
+    expect(markup, `${target.layout} 版式零未映射模块（不静默消失）`).not.toContain(
+      'data-unmapped="true"',
+    );
+  }
+  // 锚点互斥的反方向：他套产物零 --gold-dim。
+  expect(readPage(FF_DIR, 'index.html'), 'full-frame 产物不含画轨锚点').not.toContain(
+    'var(--gold-dim)',
+  );
+  expect(readPage(EB_DIR, 'index.html'), 'editorial-black 产物不含画轨锚点').not.toContain(
+    'var(--gold-dim)',
+  );
+});
+
+test('换到画轨再换回 full-frame：页面、地址、导航与输入计数一致', () => {
+  const cim = readManifest(CIM_DIR);
+  const cimEn = readManifest(CIM_EN_DIR);
+  const ff2 = readManifest(FF2_DIR);
+  const ff2En = readManifest(FF2_EN_DIR);
+
+  // 换版不丢页面：两版产物（同输入版本）html 清单逐项相等，zh 与 en 各一份。
+  expect(walkHtml(CIM_DIR), 'zh 产物清单一致').toEqual(walkHtml(FF2_DIR));
+  expect(walkHtml(CIM_EN_DIR), 'en 产物清单一致').toEqual(walkHtml(FF2_EN_DIR));
+
+  // manifest 页面表一致：id / kind / address / path / indexable 全等（含 alias 行）。
+  expect(pageKeys(cim), 'zh manifest 页面表一致').toEqual(pageKeys(ff2));
+  expect(pageKeys(cimEn), 'en manifest 页面表一致').toEqual(pageKeys(ff2En));
+  expect(cim.locale).toBe('zh-CN');
+  expect(cimEn.locale).toBe('en');
+
+  // 作品 / 组照 / 合集 / 页面的输入计数不因换版丢失。
+  expect(cim.inputCounts).toEqual(ff2.inputCounts);
+
+  // preset 与 presetDigest 符合预期：换了模板 → 两者都变；内容指纹不变。
+  expect(cim.preset).toBe('cimaise-portfolio');
+  expect(ff2.preset).toBe('full-frame');
+  expect(cim.presetDigest, '换模板必变 presetDigest（build-output.md §3）').not.toBe(
+    ff2.presetDigest,
+  );
+  expect(cim.sourceFingerprints.content).toEqual(ff2.sourceFingerprints.content);
+  expect(cim.sourceFingerprints.templates).not.toEqual(ff2.sourceFingerprints.templates);
+
+  // 导航与站内链接一致：首页全部 href（导航 + 模块链接）逐项相等，且全相对
+  // （无前导斜杠 → 产物可独立打开；basePath 语义同源 resolveHref）。
+  for (const [cimHome, ff2Home] of [
+    [CIM_DIR, FF2_DIR],
+    [CIM_EN_DIR, FF2_EN_DIR],
+  ] as const) {
+    const hrefs = (dir: string): string[] =>
+      [...stripStyles(readPage(dir, 'index.html')).matchAll(/href="([^"]+)"/g)]
+        .flatMap((match) => (match[1] === undefined ? [] : [match[1]]))
+        .sort();
+    expect(hrefs(cimHome), '首页链接与换回后一致').toEqual(hrefs(ff2Home));
+  }
+
+  // 走模板的页面产物随模板变（这正是换版的意义），但与模板无关的状态页
+  // （renderOne 分流，aliases.ts）跨预设逐字节相等。
+  for (const file of ['old-address/index.html', 'detail/index.html']) {
+    expect(readFileSync(join(CIM_DIR, file), 'utf8'), `${file} 与模板无关（跨预设相等）`).toBe(
+      readFileSync(join(FF2_DIR, file), 'utf8'),
+    );
+  }
+
+  // 静态产物可独立打开：画轨全部产物（zh + en）零绝对路径引用。
+  for (const dir of [CIM_DIR, CIM_EN_DIR]) {
+    for (const file of walkHtml(dir)) {
+      const html = readFileSync(join(dir, file), 'utf8');
+      expect(html, `${file} 无绝对路径引用`).not.toMatch(/(?:href|src)="\//);
+    }
+  }
+});
+
+test('换回 full-frame：内容与地址和首版一致（仅迁址样本按设计变化）', () => {
+  const ff = readManifest(FF_DIR);
+  const ff2 = readManifest(FF2_DIR);
+
+  // manifest：同一模板 → preset / presetDigest 复原；页面表恰差迁址样本三行。
+  expect(ff2.preset).toBe(ff.preset);
+  expect(ff2.presetDigest).toBe(ff.presetDigest);
+  const keys1 = pageKeys(ff);
+  const keys2 = pageKeys(ff2);
+  const ffOnly = keys1.filter((key) => !keys2.includes(key));
+  const ff2Only = keys2.filter((key) => !keys1.includes(key));
+  expect(ffOnly, '首版独有：旧地址上的正页').toEqual([
+    '01JD8Q2W3X4Y5Z6A7B8C9DP008|page|old-address|old-address/index.html|true',
+  ]);
+  expect(ff2Only, '换回版独有：新地址正页 + 旧地址别名（indexable=false）').toEqual([
+    '01JD8Q2W3X4Y5Z6A7B8C9DP008|moved-alias|old-address|old-address/index.html|false',
+    '01JD8Q2W3X4Y5Z6A7B8C9DP008|page|new-address|new-address/index.html|true',
+  ]);
+  expect(ff2.inputCounts).toEqual(ff.inputCounts);
+
+  // 产物字节：除迁址样本的两处落点外，首版与换回版逐字节一致（地址、内容零漂移）。
+  const ffFiles = walkHtml(FF_DIR);
+  expect(walkHtml(FF2_DIR).filter((file) => !ffFiles.includes(file))).toEqual([
+    'new-address/index.html',
+  ]);
+  for (const file of ffFiles) {
+    if (file === 'old-address/index.html') {
+      continue; // 首版是正页、换回版是别名，字节必然不同——内容归属已在 manifest 断言。
+    }
+    expect(readFileSync(join(FF_DIR, file), 'utf8'), `${file} 换回后逐字节一致`).toBe(
+      readFileSync(join(FF2_DIR, file), 'utf8'),
+    );
+  }
+});
+
+test('画轨产物中的旧地址页、撤下页与空态（迁移任务书 §5-S6）', () => {
+  // 旧地址页：不走模板（零 <style>、零 data-slot）、noindex 终端页，
+  // 带指向新地址的相对链接（禁 meta refresh / 脚本跳转，build-output.md §9）。
+  const alias = readPage(CIM_DIR, 'old-address/index.html');
+  expect(alias, '零模板样式').not.toContain('<style');
+  expect(alias, '零模板钩子').not.toContain('data-slot=');
+  expect(alias, 'noindex').toContain('content="noindex"');
+  expect(alias, '指向新地址的相对链接').toContain('href="../new-address/index.html"');
+  expect(alias, '禁自动跳转').not.toContain('http-equiv');
+
+  // 撤下页：同走 renderWithdrawn，零模板痕迹、noindex、无去向链接。
+  const withdrawn = readPage(CIM_DIR, 'detail/index.html');
+  expect(withdrawn, '零模板样式').not.toContain('<style');
+  expect(withdrawn, '零模板钩子').not.toContain('data-slot=');
+  expect(withdrawn, 'noindex').toContain('content="noindex"');
+  expect(withdrawn, '无去向链接').not.toContain('tpl-link');
+
+  // 空态：modules: [] 的正文页恰 1 个 .tpl-empty 占位、0 张假卡；跟空合集的
+  // gallery 空态页正文与 aside 各 1 个占位（aside 挂版式但无目录模块）。
+  const emptyPage = stripStyles(readPage(CIM_DIR, 'empty/index.html'));
+  expect((emptyPage.match(/class="[^"]*tpl-item[^"]*"/g) ?? []).length, '零假卡片').toBe(0);
+  expect((emptyPage.match(/class="[^"]*tpl-empty[^"]*"/g) ?? []).length, '空态占位恰 1').toBe(1);
+  const emptyGallery = stripStyles(readPage(CIM_DIR, 'gallery-empty/index.html'));
+  expect((emptyGallery.match(/class="[^"]*tpl-item[^"]*"/g) ?? []).length, '零假卡片').toBe(0);
+  expect(
+    (emptyGallery.match(/class="[^"]*tpl-empty[^"]*"/g) ?? []).length,
+    '空态占位恰 2（body+aside）',
+  ).toBe(2);
 });
