@@ -65,12 +65,24 @@
  * 邻档并以 calc(var(--space-2)/8) 表达 1px 缝、max-w-[2100px]/max-w-4xl 并入
  * var(--public-max) 派生；定高图墙与 hover 缩放整组不搬（TC-04/TC-03）。
  *
- * 定位伪类登记（主会话复核点）：本文件在两处使用 :first-child / :last-child /
- * :nth-child(odd)——① 嵌合网格首/末条目跨度（头注 ①）；② 首页斑马纹键值格的奇数行
- * 面层（规划片映射「奇数行面层」逐字口径，机制上是斑马纹的唯一 CSS 表达）。三者锚定
- * 的是 .tpl-grid 直接子层的 tpl-* 条目类，不是 data-slot 槽位本身；TC-06 字面禁的是
- * 「nth-child/+/~ 定位 data-slot 钩子」。降级面：运行时结构变化时跨度/斑马纹错位，
- * 不破版、不丢内容（:only-child 家族先例同款论证，colonnade base.css:357）。
+ * 定位伪类登记（主会话复核点，2026-10-26 review 修复后四处选择器全列）：本文件使用
+ * :first-child / :last-child / :nth-child(odd) 共四处选择器出现、三个用途——① 嵌合网格
+ * 首/末条目跨度（:first-child/:last-child，头注 ①）；② 首页斑马纹键值格的奇数行面层
+ * （:nth-child(odd)，主题层 editorial-lattice.css；规划片映射「奇数行面层」逐字口径，
+ * 机制上是斑马纹的唯一 CSS 表达）；③ detail.meta 画廊标签条非首 caption 的竖线分隔
+ * （.tpl-caption:not(:first-child)——此前仅行内注释援引本段、头注漏列，review 修复补入）。
+ * 四处锚定的都是 .tpl-* 自有条目类，不是 data-slot 槽位本身；TC-06 字面禁的是
+ * 「nth-child/+/~ 定位 data-slot 钩子」。降级面：运行时结构变化时跨度/斑马纹/竖线分隔
+ * 错位，不破版、不丢内容（:only-child 家族先例同款论证，colonnade base.css:357）。
+ *
+ * 标签参数 :has 探测登记（第二个复核点，2026-10-26 review 修复补入）：`:has(> img)`
+ * 代码恰两处、均为 `:not(:has(> img))` 形式——嵌合孤件无图框与 detail 印相格占位框
+ * 挂 aspect-ratio 比例意向（自述见「媒体框只给占位比例意向」注）：无图空框挂比例
+ * 意向、有图框不设比例即交还图片自然高度（TC-04，比例不靠裁切凑）。img 是 :has 的
+ * 类型选择器参数，不是直接写标签选择器定位钩子，是否落在 TC-06「写标签选择器」
+ * 字面内可辩；家族先例（black base.css 的 :has 参数只有 [data-slot] 属性与 .tpl-* 类，
+ * 另具 :only-child）无标签参数先例，本两处为家族首例，与定位伪类一并留主会话复核。
+ * 降级面：判性翻转只影响 aspect-ratio 挂载（比例意向 vs 自然高度），不破版、不丢内容。
  */
 
 /* ---------- 最小重置 ---------- */
