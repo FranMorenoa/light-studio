@@ -104,6 +104,9 @@ describe('GET /api/templates', () => {
     // 稳定排序落在 editorial-black 之后（cascade < ivory）。
     // B2 U2：同口径新增 editorial-archival（Stitch 导出板块第五套），按 templateId
     // 稳定排序落在最前（archival < black）。
+    // B2 柱廊批 U1（站长 2026-10-24 指令）：同口径新增 editorial-colonnade（编辑柱廊，
+    // Stitch 导出板块第六套），按 templateId 稳定排序落在 cascade 之后、ivory 之前
+    //（colonnade > cascade < ivory）。
     // cimaise 迁移 M3：同口径新增 cimaise-portfolio（画轨，迁移任务书
     // docs/dev/cimaise-template-migration-brief.md §5-S3），c < e，排序仍落最前。
     const ids = value.presets.map((preset) => preset.templateId).sort();
@@ -112,6 +115,7 @@ describe('GET /api/templates', () => {
       'editorial-archival',
       'editorial-black',
       'editorial-cascade',
+      'editorial-colonnade',
       'editorial-ivory',
       'editorial-mono',
       'full-frame',

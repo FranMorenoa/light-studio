@@ -13,7 +13,9 @@
  *   每预设一组「prepare（--preset <id>）+ serve + Playwright 项目」，端口取空闲顺延
  *   （4323/4324/4325 被另一会话在 photography-site-builder 主检出里的服务占着，
  *   本会话不杀别人进程——editorial-black 用 S0 落定的 4326，editorial-ivory 4327、
- *   editorial-mono 4328、editorial-cascade 4329 顺延）。
+ *   editorial-mono 4328、editorial-cascade 4329 顺延；后续 archival 4330、
+ *   cimaise-portfolio 4331、editorial-colonnade 4332 台账继续顺延，见
+ *   site-presets.ts 头注的端口台账）。
  *   公开站无登录态，不需要令牌注入；对应 spec 只在 `site*` 项目里跑。
  * - 只认 Windows 基线；跨机器字体 / 滚动条差异先查字体栈与视口，不抬阈值掩盖。
  */

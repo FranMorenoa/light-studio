@@ -11,7 +11,7 @@
  * 「页面并集」注册，用例体内按所在项目的 `sitePreset` 夹具取自己的表——表里没有
  * 的页面对本预设跳过。
  * B2 T1 为 editorial-ivory、B2 T2 为 editorial-mono、B2 U1 为 editorial-cascade、
- * B2 U2 为 editorial-archival 各出同一矩阵的五张：
+ * B2 U2 为 editorial-archival、B2 柱廊批 U1 为 editorial-colonnade 各出同一矩阵的五张：
  * home/about/gallery/detail 四页 1366 + home 390；附加态基线（空态/参数关闭/撤下/
  * gallery 空态）暂只由 editorial-black 出图——它们钉的运行时行为与预设无关（撤下页
  * 甚至不走模板），不为每套预设复制一份同像素基线。
@@ -92,6 +92,14 @@ const DESKTOP_PAGES: Readonly<Record<string, readonly SitePageTarget[]>> = {
     { page: 'detail', path: '/zh-CN/series-ridge/', slot: 'detail.meta' },
     { page: 'about', path: '/zh-CN/studio/', slot: 'page.body' },
   ],
+  // B2 柱廊批 U1：editorial-colonnade 与 archival 同矩阵（home/about/gallery/detail
+  // 四页 1366 + home 390，规划片基线口径）。
+  'editorial-colonnade': [
+    { page: 'home', path: '/zh-CN/', slot: 'page.hero' },
+    { page: 'gallery', path: '/zh-CN/portfolio/', slot: 'page.body' },
+    { page: 'detail', path: '/zh-CN/series-ridge/', slot: 'detail.meta' },
+    { page: 'about', path: '/zh-CN/studio/', slot: 'page.body' },
+  ],
   // cimaise 迁移 M3：画轨四页桌面 + home 手机（同 cascade/archival 矩阵）；
   // 单图/组照/无图/无 EXIF 数据面/缺可选文案/英文页/相对链接的切片状态断言见文末专用用例。
   // cimaise 迁移 M4：补 custom（叙事页基线）与 empty（画轨主题的 list.empty 空态基线
@@ -118,6 +126,7 @@ const MOBILE_PAGES: Readonly<Record<string, readonly SitePageTarget[]>> = {
   'editorial-mono': [{ page: 'home', path: '/zh-CN/', slot: 'page.hero' }],
   'editorial-cascade': [{ page: 'home', path: '/zh-CN/', slot: 'page.hero' }],
   'editorial-archival': [{ page: 'home', path: '/zh-CN/', slot: 'page.hero' }],
+  'editorial-colonnade': [{ page: 'home', path: '/zh-CN/', slot: 'page.hero' }],
   'cimaise-portfolio': [{ page: 'home', path: '/zh-CN/', slot: 'page.hero' }],
 };
 

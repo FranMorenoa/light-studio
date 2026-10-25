@@ -1,11 +1,12 @@
 /**
  * 换模板 e2e 夹具（B2 S5；B2 T2 起新增预设各构建一次）——把
  * `tests/fixtures/typical` 副本按 full-frame / cimaise-portfolio / full-frame（换回）/
- * editorial-black / editorial-ivory / editorial-mono / editorial-archival
- * 各构建一次，产物分别留在 `dist-fullframe/<locale>/`、`dist-cimaise/<locale>/`、
- * `dist-fullframe-again/<locale>/`、`dist-editorial/<locale>/`、
- * `dist-editorial-ivory/<locale>/`、`dist-editorial-mono/<locale>/` 与
- * `dist-editorial-archival/<locale>/`，供 `template-swap.spec.ts` 做产物断言。
+ * editorial-black / editorial-ivory / editorial-mono / editorial-archival /
+ * editorial-colonnade 各构建一次，产物分别留在 `dist-fullframe/<locale>/`、
+ * `dist-cimaise/<locale>/`、`dist-fullframe-again/<locale>/`、`dist-editorial/<locale>/`、
+ * `dist-editorial-ivory/<locale>/`、`dist-editorial-mono/<locale>/`、
+ * `dist-editorial-archival/<locale>/` 与 `dist-editorial-colonnade/<locale>/`，
+ * 供 `template-swap.spec.ts` 做产物断言。
  *
  * 与 `tests/visual/prepare-site.mjs` 的三点差异：
  * 1. 逐预设构建、中间换模板：换版动作按产品语义只写 `project.json` 的
@@ -268,6 +269,10 @@ async function main() {
     setPreset('editorial-archival');
     await entry.buildSite(REPO_ROOT, PROJECT_DIR);
     archive('dist-editorial-archival');
+    // ⑤ 柱廊批 U1：editorial-colonnade 各构建一份（同一份增强副本，只换 preset 单字段）。
+    setPreset('editorial-colonnade');
+    await entry.buildSite(REPO_ROOT, PROJECT_DIR);
+    archive('dist-editorial-colonnade');
     rmSync(join(PROJECT_DIR, 'dist'), {
       recursive: true,
       force: true,
@@ -275,7 +280,7 @@ async function main() {
       retryDelay: 20,
     });
     process.stdout.write(
-      'e2e 换模板夹具已就绪（full-frame / cimaise-portfolio / full-frame 换回 / editorial-black / editorial-ivory / editorial-mono / editorial-archival 各一份产物）\n',
+      'e2e 换模板夹具已就绪（full-frame / cimaise-portfolio / full-frame 换回 / editorial-black / editorial-ivory / editorial-mono / editorial-archival / editorial-colonnade 各一份产物）\n',
     );
   } finally {
     await server.close();

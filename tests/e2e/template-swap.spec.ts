@@ -6,7 +6,7 @@
  * full-frame ↔ editorial-black 互换各构建一次，产物包含五版式页面（home /
  * gallery / about / custom / detail-preset）且关键 `data-slot` 钩子在。
  * B2 T2 起新增预设（editorial-ivory / editorial-mono / B2 U2 的
- * editorial-archival）各构建一次，由末尾的
+ * editorial-archival / B2 柱廊批 U1 的 editorial-colonnade）各构建一次，由末尾的
  * 轻量断言覆盖：五版式页齐全 + 两套令牌锚点互斥。
  *
  * cimaise 迁移 M6（迁移任务书 §5-S6 换模板与内容保留）：夹具链加入
@@ -32,6 +32,11 @@
  * §7.1 该令牌的批准用途）——两两互斥。cimaise-portfolio 的锚点取
  * `var(--gold-dim)`：七套模板中唯画轨消费（styles grep 实证），画轨另消费
  * `--gold` / `--media` / `--radius` / `--raised`，不能反向他套取斥。
+ * B2 柱廊批 U1：editorial-colonnade 的锚点取 `var(--hover)`（悬停态表面，消费点 =
+ * 导航方形角标与条目卡脚悬停底带；全仓 7 套 14 份 CSS 对 var(--hover) 零消费，
+ * tests/.tmp/u1-colonnade-verify.mjs grep 矩阵实查），他套取 `var(--surface)`
+ * （柱廊两份 CSS 全文含注释零该字面串——<style> 原样内联进 head，注释一并参与
+ * includes 判定，头注按 cascade 头注 ② 同款纪律规避自伤）。
  *
  * 时长（testing.md §10 预算口径）：beforeAll 七次构建（M6 起，S5 时为两次；
  * 单 Vite 会话内七次 buildSite）加纯读文件断言，本 spec 全程实测 11.7s
@@ -78,6 +83,12 @@ const NEW_PRESET_DISTS = [
     dir: join(SWAP_DIR, 'dist-editorial-archival', 'zh-CN'),
     anchor: 'var(--raised)',
     other: 'var(--radius)',
+  },
+  {
+    id: 'editorial-colonnade',
+    dir: join(SWAP_DIR, 'dist-editorial-colonnade', 'zh-CN'),
+    anchor: 'var(--hover)',
+    other: 'var(--surface)',
   },
 ] as const;
 
@@ -211,7 +222,7 @@ test('换到 editorial-black 重建：五版式页面齐全、detail.meta 上产
   ).toBe(2);
 });
 
-test('换到新预设重建：五版式页齐全、令牌锚点互斥（B2 T2 / B2 U2）', () => {
+test('换到新预设重建：五版式页齐全、令牌锚点互斥（B2 T2 / B2 U2 / B2 柱廊批 U1）', () => {
   for (const preset of NEW_PRESET_DISTS) {
     for (const target of FIVE_LAYOUT_PAGES) {
       const html = readPage(preset.dir, target.file);

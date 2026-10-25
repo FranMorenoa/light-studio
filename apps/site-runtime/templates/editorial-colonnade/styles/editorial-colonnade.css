@@ -1,0 +1,253 @@
+/*
+ * 编辑柱廊 / editorial-colonnade.css —— 主题层（深灰石墨暗面，B2 柱廊批 U1）。
+ *
+ * 与 base.css 的分工：这里只放「柱廊」的气质——颜色经令牌消费、悬停底面、金色点缀、
+ * 徽牌与取景角标。令牌取值不在本文件定义（TC-02：模板不得定义或覆盖设计令牌）：值由
+ * template.json 的 tokens.defaults 声明、渲染时经 page.ts 的 tokenStyle 注入 :root。
+ * 用户换主题 = 换这一份文件。
+ *
+ * 红线同 §7.3：零颜色字面量（TC-01，金色只作点缀不作大面积底色 §7.1）、零裸 px 字号/
+ * 间距、无标签选择器（TC-06）、无 !important（TC-08）、无 <script>。
+ *
+ * 配色口径（Stitch「Functional Monochrome Modern」共享设计系统直系降饱和：勘察根目录
+ * E:\source\Photography website 四份同 md5 的 functional_monochrome_modern/DESIGN.md，
+ * 画布出自其 Layer 1 #121314、muted 出自 on-surface-variant #d0c5af、金出自
+ * primary-container #f2ca50、直线直角零投影与 --radius 0 同源；对 --canvas/--raised/
+ * --hover 实算 WCAG 对比度——tests/.tmp/u1-colonnade-verify.mjs 本轮实跑，全部 ≥4.5:1）：
+ * ink/canvas 14.91、muted/canvas 10.68、subtle/canvas 6.68、gold/canvas 10.12、
+ * ink/raised 13.50、muted/raised 9.67、subtle/raised 6.04、gold/raised 9.16、
+ * ink/hover 11.91、muted/hover 8.53、subtle/hover 5.33、gold/hover 8.08。
+ *
+ * 主题性格与既有七套内置预设的明确差异（出处 = Stitch 原稿，文件名相对其包内
+ * stitch_modern_waterfall_gallery/ 目录）：
+ * ① e2e 样式锚点：本文件显式消费 var(--hover)（§7.1 批准用途「悬停态」表面）于两处
+ *    悬停底色——导航文字链的方形角标（②）与条目卡脚悬停底带（③）。全仓既有 7 套
+ *    14 份 CSS 对 var(--hover) 零消费（本轮 grep 矩阵实查，tests/.tmp
+ *    u1-colonnade-verify.mjs），互斥对取他套的字面串「--surface 的 var() 消费」：
+ *    本套两份 CSS 全文（含注释）零该写法，e2e 的 not.toContain 口径因此成立——
+ *    本注释亦不写该串（cascade 头注 ② 同款纪律）。--hover 取 DESIGN.md 表面分层
+ *    第 4 层（Hover states / Row hover 的 #292a2b 降饱和档）。
+ * ② 导航 = 「文字链 + 方形角标」的克制 CTA（首页图文板块 `_6/code.html` 底部
+ *    Micro Minimalist Trigger：文字链 + w-7 h-7 方形按钮，悬停按钮填色）：角标取
+ *    0.5em 方形细线框，悬停填 var(--hover) 底；与 cascade 的「金描边徽牌」导航
+ *    明确分档（柱廊走 _6 的克制款，不走 50_50 的通栏金 CTA）。
+ * ③ 条目卡脚悬停 = 行悬停底带（DESIGN.md「Row Hover: Background #292a2b +
+ *    150ms transition」与 g1 `_1` hover:bg-surface-container 的行悬停手法）：悬停
+ *    不上照片——原稿的 hover 暗渐变显影 EXIF、图片 scale-105 放大与照片上编号蒙层
+ *    全部不搬（TC-03 照片上蒙层/动效禁令），EXIF 转图下常驻卡脚（base.css 结构），
+ *    悬停反馈收在卡脚行底色与标题变金两处（ivory 相纸装裱「悬停不出现在照片上」
+ *    同一兜底立场，editorial-ivory.css 头注 ①）。
+ * ④ 徽牌：眉题收成静态徽牌（1px 细线边 + --raised 面 + 大写字距小字 + 金色方点）——
+ *    g1 `_1` 筛选带 chips 与 DESIGN.md「Neutral Chip」的静态观感（data-tag 静态
+ *    语义类译法）；原稿 chips/排序/列数切换是脚本行为（`_1/code.html:453-531`），
+ *    行为一律不翻译。目录条目计数取同款细线徽牌（`_1` 卡脚右侧等宽计数的徽牌化）。
+ * ⑤ 详情 = 信息柱 + 画布：detail.meta 升 --raised 信息柱（照片详情页 `_1` 左柱
+ *    bg-surface-container-low 的直译），柱底 2px 金线是原稿通栏金钮的降档——§7.1
+ *    金不作大面积底色，按钮无数据面对应（运行时不产出按钮），常置态收成金线；
+ *    detail.gallery 取 --media 画布底（`_1` 右画布 bg-surface-container-lowest =
+ *    Layer 0；§7.1 批准用途「图片未加载时的底板」），四角 + 号取景标记在两枚伪元素
+ *    预算内取对角两枚（左上/右下；`_1` 的 corner marks + 中心十字的手法收编），
+ *    原稿 grayscale contrast-125 滤镜与 hover 缩放不搬（TC-03）。
+ * ⑥ 金色只作方点、悬停文字、选中反白、柱底金线，不作大面积底色（§7.1）；链接悬停
+ *    = 文字变金 + 细下划线（家族同款语言，黑金/叠瀑先例）。
+ * ⑦ --media 的消费不在 tokens.allowed（allowed = 家族 23 集 + --hover 共 24 项，
+ *    规划片锚点口径逐字执行；--media 在 tokens.defaults 里声明，渲染时经 :root
+ *    注入、消费可解析）——消费不列 allowed 的先例是 editorial-mono（全套消费
+ *    var(--media)，allowed 维持家族 23 集，editorial-mono.css:116）。
+ */
+
+/* ---------- 文字色阶：主文字由 base 的 --ink 承担，这里给次级与辅注 ---------- */
+
+.tpl-lede,
+.tpl-caption {
+  color: var(--muted);
+}
+
+.tpl-empty {
+  border: 1px dashed var(--line);
+  letter-spacing: 0.08em;
+  color: var(--subtle);
+}
+
+[data-slot='page.footer'] .tpl-caption {
+  font-size: var(--text-xs);
+  letter-spacing: 0.06em;
+  color: var(--subtle);
+}
+
+/* ---------- 刊头与导航：文字链 + 方形角标（头注 ②） ---------- */
+
+.tpl-brand {
+  letter-spacing: 0.04em;
+}
+
+.tpl-nav .tpl-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* 方形角标：0.5em 跟随导航字级（原稿 w-7 h-7 方形按钮的降档）；常置态 1px 细线框，
+ * 悬停填 var(--hover) 底（§7.1 悬停态表面，e2e 锚点消费点之一）。 */
+.tpl-nav .tpl-link::after {
+  content: '';
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  border: 1px solid var(--line);
+}
+
+.tpl-nav .tpl-link:hover {
+  color: var(--gold);
+}
+
+.tpl-nav .tpl-link:hover::after {
+  background-color: var(--hover);
+}
+
+/* ---------- 眉题徽牌（头注 ④）：细线边 + 石墨面 + 金色方点 + 大写字距 ---------- */
+
+.tpl-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-2);
+  padding: calc(var(--space-2) / 2) var(--space-3);
+  border: 1px solid var(--line);
+  background-color: var(--raised);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* 金色方点：0.5em 跟随眉题字级（12px 档 ≈ 原稿 6px 方点；50_50 kicker 与
+ * 详情页 `_1` 类别标的方点手法）。 */
+.tpl-eyebrow::before {
+  content: '';
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  background-color: var(--gold);
+}
+
+/* 首页大区标题：display 级字距收紧 + 大写（50_50 headline 的
+ * tracking-tight/uppercase；中文字形不受 uppercase 影响，西文生效）。 */
+[data-slot='page.hero'] .tpl-title {
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+/* ---------- 模块标题：金色方点类别标（详情页 `_1` 类别标手法，头注 ⑤） ---------- */
+
+/* 小节标题前置金色方点：与眉题徽牌同一枚点，串联「页面身份—章节—详情类别」的
+ * 标记语言；cascade 的「2px 金竖线」在柱廊换成方点（同 §7.1 线状/点状点缀档）。 */
+.tpl-stack > .tpl-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.tpl-stack > .tpl-title::before {
+  content: '';
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  background-color: var(--gold);
+}
+
+/* ---------- 金色：只作方点、悬停文字、计数徽牌、柱底金线、选中反白 ---------- */
+
+/* 目录条目标题：升回主文字色，与简介/参数行（次级色）拉开层级。 */
+.tpl-item .tpl-item-caption {
+  color: var(--ink);
+}
+
+/* 目录条目计数：细线徽牌 + 等宽数字，像印样的编号（`_1` 卡脚右侧等宽计数的
+ * 徽牌化；align-self 让徽牌按内容收宽，不占满卡脚行）。 */
+.tpl-count {
+  align-self: flex-start;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  color: var(--subtle);
+}
+
+/* ---------- 裸图卡脚的悬停底带（头注 ③）：行悬停，不上照片 ---------- */
+
+/* 悬停面挂在「条目内链接悬停/键盘焦点」上（:has 从媒体链接与标题链接双向传导）：
+ * 卡脚全部文字行升 var(--hover) 底（Row Hover 手法），标题随之变金。背景变化
+ * 不改盒尺寸，零布局位移。 */
+.tpl-item:has(> .tpl-link:hover) .tpl-caption,
+.tpl-item:has(> .tpl-link:focus-visible) .tpl-caption {
+  background-color: var(--hover);
+}
+
+.tpl-item:has(> .tpl-link:hover) .tpl-item-caption,
+.tpl-item:has(> .tpl-link:focus-visible) .tpl-item-caption {
+  color: var(--gold);
+}
+
+/* ---------- 链接与媒体框 ---------- */
+
+.tpl-link:hover {
+  color: var(--gold);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+/* 媒体框：裸图占位——--media 底板（§7.1 批准用途「图片未加载时的底板」，头注 ⑦），
+ * 无外框无内衬（与 cascade 卡纸装裱分档：柱廊的框就是照片自己的边）。 */
+.tpl-frame {
+  background-color: var(--media);
+}
+
+/* ---------- 拍摄参数区：--raised 信息柱 + 柱底金线（头注 ⑤） ---------- */
+
+/* 信息柱面：--raised（DESIGN.md 表面分层第 2 层 Cards/Panels 的降饱和档）。
+ * 行的上缘细线在 base；行文本整行走次级色——运行时输出的参数行是「label: value」
+ * 单串文本（page.ts:173），标签/值双色与两端对齐在单串上不可表达，登记为数据面
+ * 缺口（cascade 头注同款登记）。柱底 2px 金线 = 原稿通栏金钮的常置降档（§7.1）：
+ * 数据面没有按钮位，金钮收成柱底的通栏金线。 */
+[data-slot='detail.meta'] {
+  background-color: var(--raised);
+  border-bottom: 2px solid var(--gold);
+}
+
+/* 详情画布：--media 底板 + 对角取景角标（照片详情页 `_1` 右画布 + corner marks，
+ * 头注 ⑤）。今天运行时对作品详情页不产出 detail.gallery（数据面缺口 G-1），钩子
+ * 样式保留：数据面补上后 4/8 网格（base.css）与画布直接生效。 */
+[data-slot='detail.gallery'] {
+  position: relative;
+  background-color: var(--media);
+}
+
+[data-slot='detail.gallery']::before,
+[data-slot='detail.gallery']::after {
+  content: '+';
+  position: absolute;
+  font-family: var(--mono);
+  font-size: var(--text-base);
+  line-height: 1;
+  color: var(--subtle);
+}
+
+[data-slot='detail.gallery']::before {
+  top: var(--space-3);
+  left: var(--space-3);
+}
+
+[data-slot='detail.gallery']::after {
+  right: var(--space-3);
+  bottom: var(--space-3);
+}
+
+/* ---------- 点缀 ---------- */
+
+/* 选中文字用金底画布字，是本主题少数允许金色成面的位置（小面积、瞬态；
+ * 黑金/叠瀑同款先例）。 */
+.tpl-canvas ::selection {
+  background-color: var(--gold);
+  color: var(--canvas);
+}
