@@ -1,6 +1,6 @@
 # 摄影建站工具 · 项目架构设计（Living Doc）
 
-> 状态：准备中（未建仓）｜ 最后更新：2026-10-24 ｜ 已记录轮次：Round 0–48 ｜ 下一步见 [`docs/ROADMAP.md`](ROADMAP.md)（进度权威）
+> 状态：准备中（未建仓）｜ 最后更新：2026-10-25 ｜ 已记录轮次：Round 0–48 ｜ 下一步见 [`docs/ROADMAP.md`](ROADMAP.md)（进度权威）
 >
 > **维护规则**：本文件记设计与决策，**不记进度**（进度在 `docs/ROADMAP.md`）。每轮讨论在第 13 节追加一节记录；已拍板决策只可新增，或新增一行标注「取代 D-0xx」，**不改写历史行**。
 >每轮讨论在第 13 节追加一节记录；已拍板决策只可新增，或新增一行标注「取代 D-0xx」，**不改写历史行**。
@@ -1358,6 +1358,13 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **结果**：复验全部一手实跑（HEAD `2db2067`）：`tests/.tmp/s5-swap.mjs` 0 失败 / exit=0（S5 四条实测全 PASS）；`tests/.tmp/r1-alias.mjs` 13 项断言 ALL PASS / exit=0（G-9 / ADR-0048 修复后 exp② 证据：manifest `{"page":4,"detail":5,"moved-alias":1}`，旧地址 `GET /zh-CN/studio/index.html` → 200）；三套编辑系列预设 CSS 禁令审计 AUDIT CLEAN (0 hit) ×3；hreflang 23 页 41 条 HTML 链接 0 断链；视觉基线 56 张 PNG（`site-*` 23：black 13 + ivory 5 + mono 5）↔ `public-site.spec.ts` 用例 ↔ dist 页面三方对应，本轮零基线更新（`site-*` 最后一次变更仍为 T2 `50cd5b9`）。台账补登 `82ce7c4` 后八笔，分支 S0 起 32 笔（`git rev-list --count 82bb75a..HEAD` = 36）。
 - **门禁**：五条门禁（`check` / `test:visual` / `docs:check` / `fixtures:verify` / `test:e2e`）由外部脚本代跑，结论以当轮回传为准（此前各轮回传记录见报告 §2）。
 - **偏差**：零——复验批不新增依赖、不改冻结契约、不新增 D 编号、不新增插槽/版式键/诊断 code；`2db2067` 的 `tests/visual/editors.spec.ts` 改动属 B1 视觉测试层的等待补齐（任务书 §4.3 授权的 `tests/visual/**` 面），模板内容零改动。产品口径仍**待站长评审**。
+
+### Round 48 · cimaise 追记（2026-10-25，Cimaise 模板迁移 S0～S7，待汇流）
+
+- **任务**：按迁移任务书 `E:\project\code\photography-site-builder\docs\dev\cimaise-template-migration-brief.md`（跨仓只读权威，主仓零改动）在同一工作树（分支 `feat/b2-templates`）完成外部开源项目 Cimaise 的版式重建：先来源与许可证审查，再只读盘点与布局映射，最后在本项目模板契约内逐片重建与验证；不碰冻结契约、既有 ADR、`packages/**`、`apps/studio`、`apps/desktop`、既有模板，不新增插槽/版式键/诊断 code/依赖。
+- **结果**：七片交付（M1 `3fddbe5` / M2 `cf44edf` / M3 `9d2d0b1` / M4 `3923cab` / M5 `c98afd9` / M6 `ac361b3` / M7 收口）。来源裁定：Cimaise=`github.com/fabiodalez-dev/Cimaise` @ `24659cd8f…`，GPL-3.0-only（README「MIT licensed」判笔误）；零复制、全量独立重写。新模板 **cimaise-portfolio「画轨」**（全仓第七套）：`template.json` v1.0.0 五类 layouts、28 令牌，`slots` 逐字同既有口径；CSS 零颜色字面量/零裸 px/零 `!important`/零 `<script>`，断点只用白名单 480/767/1120/1600；三候选版式映射（editorial 刊头→home、masonry 原比例墙→gallery、filmstrip 帧序+bento→detail-preset/custom）。验证面：六状态、四宽 DOM 扫描 + 767/1600 像素基线、zh/en 链接爬取零死链、basePath 134 引用全可达、WCAG 8 组 ≥4.5:1、七轮换版构建链内容保留全组断言。灯箱「未支持」（TC-07 禁 `<script>`，CSS-only 方案体验不合格不硬凑）与 EXIF「有限支持」（`detail.meta` 手填参数）边界如实落档；renderer 逐项跨度不可表达坐实（`packages/site-runtime/src/page.ts:503-510` 单容器插入），退均匀 12 栏。
+- **偏差 / 待拍板**：本批零 ADR、零契约改动；M1 三项裁定（仓库认定/许可证裁定/零复制路线）待站长追认；跨预设共性缺口两项待拍板（叙事页无页题、hreflang alternate 目标不跨语言，均为运行时缺口非本批引入）；G-1 帧序可视验待数据面。**13 张画轨基线与画轨页面待站长评审。**
+- **交付**：`apps/site-runtime/templates/cimaise-portfolio/**`；`tests/visual/**` 与 13 张 `site-cimaise-portfolio-*` 基线（`site-*` 33→46 张）；`tests/e2e/**` 换版链扩画轨档；`docs/records/2026-10-25-cimaise-*.md` 七份（来源审查/盘点/手记/M3–M6 记录/验收报告）；`docs/ROADMAP.md` §2/§4；本小节；`docs/README.md` 索引。不新增 D 编号。
 
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。

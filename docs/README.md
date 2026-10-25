@@ -165,4 +165,5 @@ status: living
 - [画轨（cimaise-portfolio）换模板与内容保留验证（cimaise 迁移 M6/S6，2026-10-25）](records/2026-10-25-cimaise-m6-换模板与内容保留.md) —— 迁移任务书 §5-S6 + §7 提交 5：同一份 typical 夹具上 full-frame → 画轨 → full-frame（换回）来回切换——页面清单/manifest 页面表/地址/导航链接/输入计数逐项一致，换回版与首版除迁址样本外 12/12 页逐字节一致且 presetDigest 复原；画轨锚点 var(--gold-dim)（七套模板唯画轨消费）；旧地址页/撤下页跨预设逐字节相等、空态占位正确、零绝对路径可独立打开；未映射模块双机制（换版检查阻断 + 渲染兜底标记）登记并实测
 - [Cimaise 迁移工作树手记（cimaise-template-migration，M1/S0）](records/2026-10-25-cimaise-工作树手记.md)
 - [Cimaise 来源与许可证审查（cimaise 迁移 S0，2026-10-25）](records/2026-10-25-cimaise-来源与许可证审查.md) —— 任务书 §3 五项审查：仓库 URL/commit/下载时间/本地只读路径；根 LICENSE 与 README 许可证说明（GPL-3.0-only 与 README:231「MIT licensed」冲突的裁定）；目标模板目录现状与逐文件来源规则；字体/图标/示例图/插件/外部脚本独立许可证状态；§3.3 资产四分法结论（零复制、可重建优先）与 S0 最小基线实测
+- [Cimaise 模板迁移验收报告（cimaise 迁移 M7/S7，2026-10-25）](records/2026-10-25-cimaise-验收报告.md) —— 迁移任务书 §5-S7 + §7 提交 6 + §8 验收清单销项：S0～S7 七片交付台账（M1 来源与许可证审查 → M2 盘点与映射 → M3 画轨垂直切片 → M4 页面与状态 → M5 响应式与可访问构建 → M6 换版内容保留 → M7 收尾）、各片门禁与验证真实数字、画轨 13 张基线清单、§8 十一项逐条销项、已实测/人工待办/未验证+原因/需要 ADR 四分清单
 - [记录层约定](records/README.md) —— docs/records/ 放什么、怎么命名、为什么只增不改；发布与治理变更记录的固定四项
