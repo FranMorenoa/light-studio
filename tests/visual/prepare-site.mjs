@@ -22,6 +22,9 @@
  *    `site-withdrawn-1366x900.png` 的样本。选它而不撤某件作品：该页不进导航、
  *    不被任何目录条目或模块引用，撤下不改变其余页面的产物（作品撤下会从
  *    about/首页的作品列表里消失，动到既有 about/home 基线）。
+ *    cimaise 迁移 M4 再补：迁址样本页（DP008，零模块 custom 页）做**两遍正式构建**
+ *    ——第一遍落 `old-address`，改地址后第二遍经上一版 manifest 真实触发
+ *    `moved-alias` 旧地址页（D-069；不走模板，build-output.md §9）。
  * 3. 派生图 + 正式构建在同一个命令链里完成（见 `prepare-site.entry.ts`）：
  *    派生图走导入链同款 `renderVariants`，构建直接调 `runBuild`（Studio 构建复用的
  *    就是它，`apps/studio/src/server/state.ts`），产出 `dist/<locale>/` 后由
@@ -139,6 +142,36 @@ withdrawn: false
 `;
 
 /**
+ * cimaise 迁移 M4：旧地址页样本（地址两阶段变更 `old-address` → `new-address`）。
+ * `moved-alias` 产物的真实触发路径是「上一版 manifest + 本轮同 id 地址变化」
+ * （compose-site.ts 的 `input.prevManifest` 分支，D-069；首次构建没有上一版就不生成），
+ * 因此 prepare 跑**两遍正式构建**：第一遍落在 `old-address`，随后改写地址再构建，
+ * 第二遍从 `dist/<locale>/site-manifest.json` 读到上一版，在旧地址落 moved-alias
+ * （带去向链接、不走模板——build-shared.ts renderOne 分流，契约 build-output.md §9）。
+ * 选零模块 custom 页且不进导航、不被引用：旧地址变化不影响任何既有基线页面。
+ * 只改副本，夹具原文不动。
+ */
+const MOVED_PAGE_ID = '01JD8Q2W3X4Y5Z6A7B8C9DP008';
+const MOVED_PAGE_OLD_ADDRESS = 'old-address';
+const MOVED_PAGE_NEW_ADDRESS = 'new-address';
+const movedPageMd = (address) => `---
+id: ${MOVED_PAGE_ID}
+kind: custom
+parentId: null
+title: 迁址样本
+intro:
+  zh-CN: 旧地址页样本：构建间变更地址，旧地址落 moved-alias 说明页。
+  en: A moved-alias sample rebuilt at a new address between builds.
+modules: []
+inNavigation: false
+order: 7
+withdrawn: false
+---
+
+迁址样本正文（地址 ${address}）。
+`;
+
+/**
  * B2 S2：给副本首页目录追加一条「跟合集」的入口（目标 = 展列页，其 gallery 模块
  * follow 河岸子集 → compose 按该合集作品数给 count=2，D-078）。夹具原有三条目录里
  * 「关于页」showCount=true 但目标是普通页（count=null），运行时不输出计数位——
@@ -176,6 +209,9 @@ project.addresses['zh-CN'][EMPTY_PAGE_ID] = EMPTY_PAGE_ADDRESS;
 project.addresses['en'][EMPTY_PAGE_ID] = EMPTY_PAGE_ADDRESS;
 project.addresses['zh-CN'][GALLERY_EMPTY_PAGE_ID] = GALLERY_EMPTY_ADDRESS;
 project.addresses['en'][GALLERY_EMPTY_PAGE_ID] = GALLERY_EMPTY_ADDRESS;
+// 迁址样本先落旧地址（第一遍构建），两遍构建之间再改写为 new-address（见下方第 4 步）。
+project.addresses['zh-CN'][MOVED_PAGE_ID] = MOVED_PAGE_OLD_ADDRESS;
+project.addresses['en'][MOVED_PAGE_ID] = MOVED_PAGE_OLD_ADDRESS;
 writeFileSync(projectPath, `${JSON.stringify(project, null, 2)}\n`, 'utf8');
 
 // 2) custom / empty 页面文件（frontmatter 用 yaml 解析，格式照抄夹具页面）。
@@ -202,6 +238,12 @@ writeFileSync(collectionsPath, `${JSON.stringify(collections, null, 2)}\n`, 'utf
 writeFileSync(
   join(PROJECT_DIR, 'content', 'pages', `${GALLERY_EMPTY_PAGE_ID}.md`),
   GALLERY_EMPTY_PAGE_MD,
+  'utf8',
+);
+// 迁址样本页文件（正文注明当前地址，两遍构建间随地址一起重写）。
+writeFileSync(
+  join(PROJECT_DIR, 'content', 'pages', `${MOVED_PAGE_ID}.md`),
+  movedPageMd(MOVED_PAGE_OLD_ADDRESS),
   'utf8',
 );
 
@@ -279,9 +321,22 @@ try {
   const entry = await vite.ssrLoadModule('/tests/visual/prepare-site.entry.ts');
   const originals = await entry.countOriginals(PROJECT_DIR);
   await entry.deriveOriginals(PROJECT_DIR);
+  // cimaise 迁移 M4：两遍正式构建——第一遍落旧地址清单，改写迁址样本地址后第二遍
+  // 从上一版 manifest 触发 moved-alias（compose-site.ts 的 prevManifest 分支，D-069）。
+  const firstSummary = await entry.buildSite(REPO_ROOT, PROJECT_DIR);
+  const movedProject = JSON.parse(readFileSync(projectPath, 'utf8'));
+  movedProject.addresses['zh-CN'][MOVED_PAGE_ID] = MOVED_PAGE_NEW_ADDRESS;
+  movedProject.addresses['en'][MOVED_PAGE_ID] = MOVED_PAGE_NEW_ADDRESS;
+  writeFileSync(projectPath, `${JSON.stringify(movedProject, null, 2)}\n`, 'utf8');
+  writeFileSync(
+    join(PROJECT_DIR, 'content', 'pages', `${MOVED_PAGE_ID}.md`),
+    movedPageMd(MOVED_PAGE_NEW_ADDRESS),
+    'utf8',
+  );
   const summary = await entry.buildSite(REPO_ROOT, PROJECT_DIR);
   process.stdout.write(
-    `公开站夹具已就绪（preset=${PRESET}）：${PROJECT_DIR}\n原图派生：${String(originals)} 张；${summary}\n`,
+    `公开站夹具已就绪（preset=${PRESET}）：${PROJECT_DIR}\n原图派生：${String(originals)} 张；` +
+      `第一遍（旧地址）：${firstSummary}；第二遍（迁址后）：${summary}\n`,
   );
 } catch (error) {
   process.stderr.write(

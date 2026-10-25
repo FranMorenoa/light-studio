@@ -34,6 +34,10 @@
  * `site-withdrawn` 用 prepare 副本里撤下的 DP004（地址 `detail`）——撤下页由
  * `renderWithdrawn` 渲染、不走模板（build-shared.ts renderOne），断言无任何
  * `data-slot` 钩子，基线钉住「纯文字 + 浏览器默认样式」的现状（缺口 G-2）。
+ * cimaise 迁移 M4 起：画轨桌面表补 custom（叙事页）与 empty（主题虚线框空态，
+ * 与黑金套不同像素故在画轨项目出图）；文末画轨状态断言扩到组照单入口/封面不变、
+ * 详情缺图（G-1）、叙事页不被图库布局套用、撤下页与旧地址页不走模板（prepare
+ * 两遍构建真实触发 moved-alias，D-069）。
  */
 import { expectScreenshot } from './helpers.js';
 import { expect, test } from './site-presets.js';
@@ -83,13 +87,17 @@ const DESKTOP_PAGES: Readonly<Record<string, readonly SitePageTarget[]>> = {
     { page: 'detail', path: '/zh-CN/series-ridge/', slot: 'detail.meta' },
     { page: 'about', path: '/zh-CN/studio/', slot: 'page.body' },
   ],
-  // cimaise 迁移 M3：画轨与 cascade 同矩阵（四页桌面 + home 手机）；单图/组照/
-  // 无图/无 EXIF 数据面/缺可选文案/英文页/相对链接的切片状态断言见文末专用用例。
+  // cimaise 迁移 M3：画轨四页桌面 + home 手机（同 cascade/archival 矩阵）；
+  // 单图/组照/无图/无 EXIF 数据面/缺可选文案/英文页/相对链接的切片状态断言见文末专用用例。
+  // cimaise 迁移 M4：补 custom（叙事页基线）与 empty（画轨主题的 list.empty 空态基线
+  // ——虚线框是主题层样式，与黑金套不同像素，故在画轨项目出图）。
   'cimaise-portfolio': [
     { page: 'home', path: '/zh-CN/', slot: 'page.hero' },
     { page: 'gallery', path: '/zh-CN/portfolio/', slot: 'page.body' },
     { page: 'detail', path: '/zh-CN/series-ridge/', slot: 'detail.meta' },
     { page: 'about', path: '/zh-CN/studio/', slot: 'page.body' },
+    { page: 'custom', path: '/zh-CN/notes/', slot: 'page.body' },
+    { page: 'empty', path: '/zh-CN/empty/', slot: 'page.body' },
   ],
 };
 
@@ -292,22 +300,34 @@ test('公开站基线：site-gallery-empty-1366x900.png（gallery 版式空态�
 });
 
 /**
- * cimaise 迁移 M3 状态断言（迁移任务书 §5-S3 的垂直切片状态），只对
- * cimaise-portfolio 项目跑、全部走 DOM 断言不出基线图：
- * ① 组照整体：首页「近作」一章恰 2 条（八帧组照与单帧组照各一条，成员不摊平，
- *    template-contract §5 不得拆组照）；
+ * cimaise 迁移 M3/M4 状态断言（迁移任务书 §5-S3/S4 的页面与状态补齐），只对
+ * cimaise-portfolio 项目跑、全部走 DOM 断言不出基线图（empty 的画轨主题空态基线
+ * 走上方 DESKTOP_PAGES 页面表）：
+ * ① 组照边界（M4 扩）：首页「近作」恰 2 条（八帧组照与单帧组照各一条，成员不摊平，
+ *    template-contract §5 不得拆组照）；山径八帧条目恰 1 个媒体框、恰 1 个指向
+ *    series-ridge 的链接（组照是一个详情入口，不出逐帧链接）；两条组照渲染**同一
+ *    封面文件**——夹具里两者 coverAssetId 同为 DA001（DW001/DW005 frontmatter），
+ *    compose 投影同封面，模板无从改写封面规则（data-model §6.3 归内容层）。
  * ② 无图 + missing 目标：目录「待补目标」条目无媒体框、无可点链接
  *    （targetPath=null 不得渲染成链接，page.ts catalogEntry）；
- * ③ 无 EXIF 数据面、有手填参数：山径八帧详情 detail.meta 恰 2 行——公开站数据面
- *    只有 work.customFields（core-schema artifacts.ts），EXIF 不在数据面上，
- *    「无 EXIF」是常态而非降级；
- * ④ 缺失可选文案：河岸速写（customFields: []）详情整块不输出 detail.meta
- *    （I-12 不输出空容器，page.ts detailMetaSlot）；
- * ⑤ 英文页 / hreflang / 相对链接：en 首页可达；zh 首页 head 带 alternate；
- *    页内所有 href/src 都是相对路径（不以 / 或协议开头——模板零 URL 字面量，
- *    basePath 由运行时 resolveHref 统一加，build-output.md §8）。
+ * ③ 缺图 / 缺元数据详情（M4 扩）：山径八帧与河岸速写详情页整页 0 张 img——
+ *    作品详情页 `moduleData: []`，`detail.gallery` 恒不产出（数据面缺口 G-1，
+ *    B2 S0 登记、模板改不动），「缺图」是数据面现状而非模板裁剪；河岸速写另无
+ *    detail.meta（customFields 为空整块不输出，I-12 不输出空容器）；
+ * ④ 叙事页不被图库布局套用（M4）：about/custom 的 layouts 不含 page.aside
+ *    （template.json），DOM 无 aside、canvas 不进双栏网格（仍 display:flex）、
+ *    正文列表是 12 栏 grid 而非 multi-col 瀑布（column-count:auto、12 条轨）；
+ * ⑤ list.empty 空态（M4）：empty 页正文恰 1 个 `.tpl-empty` 占位、0 张假卡
+ *    （template-contract §6.1），画轨主题虚线框生效（border-style:dashed）；
+ *    gallery-empty 页同占位语义，且 page.aside 挂载不可见（S3 收纳规则）；
+ * ⑥ 撤下页与旧地址页（M4）：契约规定不走模板（build-output.md §9、G-2）——
+ *    两页零 `data-slot`、head 零 `<style>`（模板 CSS 未注入）；旧地址页带指向
+ *    新地址的**相对**链接且点击可达（D-069，禁自动跳转的终端页）；
+ * ⑦ 英文页 / hreflang / 相对链接：en 首页可达；zh 首页 head 带 alternate；
+ *    页内所有 href/src 都是相对路径（模板零 URL 字面量，basePath 由运行时
+ *    resolveHref 统一加，build-output.md §8）。
  */
-test('公开站状态断言：cimaise-portfolio 单图/组照/无图/无EXIF/缺文案/英文页/相对链接', async ({
+test('公开站状态断言：cimaise-portfolio 组照边界/无图/无EXIF/缺文案/叙事页/空态/撤下/旧地址/英文页', async ({
   page,
   sitePreset,
 }) => {
@@ -321,12 +341,22 @@ test('公开站状态断言：cimaise-portfolio 单图/组照/无图/无EXIF/缺
     .filter({ has: page.getByRole('heading', { name: '近作', exact: true }) });
   await expect(recent.locator('.tpl-item')).toHaveCount(2);
 
+  // ① 组照是一个详情入口 + 封面规则不变：山径八帧恰 1 框 1 链接，两条组照同封面文件。
+  const ridgeItem = recent.locator('.tpl-item', { hasText: '山径八帧' });
+  await expect(ridgeItem.locator('.tpl-frame')).toHaveCount(1);
+  await expect(ridgeItem.locator('a[href*="series-ridge"]')).toHaveCount(1);
+  const singleItem = recent.locator('.tpl-item', { hasText: '单帧组照' });
+  const ridgeSrc = await ridgeItem.locator('.tpl-frame img').getAttribute('src');
+  const singleSrc = await singleItem.locator('.tpl-frame img').getAttribute('src');
+  expect(ridgeSrc).not.toBeNull();
+  expect(ridgeSrc).toBe(singleSrc);
+
   // ② 无图 + missing 目标：无媒体框、无链接。
   const missing = page.locator('[data-slot="page.body"] .tpl-item', { hasText: '待补目标' });
   await expect(missing.locator('.tpl-frame')).toHaveCount(0);
   await expect(missing.locator('a')).toHaveCount(0);
 
-  // ⑤zh hreflang 与相对链接（在 zh 首页上断言完再走）。
+  // ⑦zh hreflang 与相对链接（在 zh 首页上断言完再走）。
   await expect(page.locator('link[rel="alternate"]')).toHaveCount(2);
   const absoluteTargets = await page.evaluate(() => {
     const offenders: string[] = [];
@@ -340,17 +370,92 @@ test('公开站状态断言：cimaise-portfolio 单图/组照/无图/无EXIF/缺
   });
   expect(absoluteTargets).toEqual([]);
 
-  // ③ 有手填参数：2 行 customFields（地点 / 胶片）。
+  /** ④ 叙事页版式判据：无 aside、canvas 仍纵向流、正文列表是 12 栏 grid 非瀑布。 */
+  const expectNarrativeLayout = async (): Promise<void> => {
+    await expect(page.locator('[data-slot="page.aside"]')).toHaveCount(0);
+    const layout = await page.evaluate(() => {
+      const canvas = document.querySelector('.tpl-canvas');
+      const grid = document.querySelector('[data-slot="page.body"] .tpl-grid');
+      return {
+        canvasDisplay: canvas === null ? null : getComputedStyle(canvas).display,
+        gridDisplay: grid === null ? null : getComputedStyle(grid).display,
+        gridColumnCount: grid === null ? null : getComputedStyle(grid).columnCount,
+        gridTracks:
+          grid === null ? 0 : getComputedStyle(grid).gridTemplateColumns.split(' ').length,
+      };
+    });
+    expect(layout).toEqual({
+      canvasDisplay: 'flex',
+      gridDisplay: 'grid',
+      gridColumnCount: 'auto',
+      gridTracks: 12,
+    });
+  };
+
+  // ④ about 叙事页：长文阅读节奏，不被 gallery 的双栏 + 瀑布套用。
+  await page.goto(`${siteOrigin(sitePreset.port)}/zh-CN/studio/`);
+  await expectNarrativeLayout();
+
+  // ④ custom 叙事页：同判据。
+  await page.goto(`${siteOrigin(sitePreset.port)}/zh-CN/notes/`);
+  await expectNarrativeLayout();
+
+  // ⑤ list.empty：唯一占位、零假卡、画轨虚线框生效。
+  await page.goto(`${siteOrigin(sitePreset.port)}/zh-CN/empty/`);
+  const emptyBody = page.locator('[data-slot="page.body"]');
+  await expect(emptyBody.locator('.tpl-empty')).toHaveCount(1);
+  await expect(emptyBody.locator('.tpl-item')).toHaveCount(0);
+  await expect(page.locator('[data-slot="page.aside"]')).toHaveCount(0);
+  const emptyBorderStyle = await page.evaluate(
+    () =>
+      getComputedStyle(document.querySelector('[data-slot="page.body"] .tpl-empty') as Element)
+        .borderStyle,
+  );
+  expect(emptyBorderStyle).toBe('dashed');
+
+  // ⑤ gallery 版式空态：同占位语义 + aside 收纳（挂载但不可见）。
+  await page.goto(`${siteOrigin(sitePreset.port)}/zh-CN/gallery-empty/`);
+  const galleryBody = page.locator('[data-slot="page.body"]');
+  await expect(galleryBody.locator('.tpl-empty')).toHaveCount(1);
+  await expect(galleryBody.locator('.tpl-item')).toHaveCount(0);
+  const galleryAside = page.locator('[data-slot="page.aside"]');
+  await expect(galleryAside).toHaveCount(1);
+  await expect(galleryAside).not.toBeVisible();
+
+  // ③ 有手填参数：2 行 customFields（地点 / 胶片）；缺图详情：整页 0 张 img（G-1）。
   await page.goto(`${siteOrigin(sitePreset.port)}/zh-CN/series-ridge/`);
   const meta = page.locator('[data-slot="detail.meta"]');
   await expect(meta).toHaveCount(1);
   await expect(meta.locator('.tpl-caption')).toHaveCount(2);
+  await expect(page.locator('img')).toHaveCount(0);
 
-  // ④ 缺失可选文案：整块不输出（不出空容器）。
+  // ③④ 缺失可选文案：整块不输出（不出空容器）；详情同样 0 张 img（G-1）。
   await page.goto(`${siteOrigin(sitePreset.port)}/zh-CN/single-river/`);
   await expect(page.locator('[data-slot="detail.meta"]')).toHaveCount(0);
+  await expect(page.locator('img')).toHaveCount(0);
 
-  // ⑤en 英文首页可达（产物真实构建，非跳转壳）。
+  // ⑥ 撤下页：不走模板（零 data-slot、head 零 style），noindex 终端页。
+  await page.goto(`${siteOrigin(sitePreset.port)}/zh-CN/detail/`);
+  await expect(page.locator('h1.tpl-title')).toBeVisible();
+  await expect(page.locator('[data-slot]')).toHaveCount(0);
+  await expect(page.locator('head style')).toHaveCount(0);
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(1);
+
+  // ⑥ 旧地址页：不走模板；带指向新地址的相对链接，点击可达新页（禁自动跳转的终端页）。
+  await page.goto(`${siteOrigin(sitePreset.port)}/zh-CN/old-address/`);
+  await expect(page.locator('h1.tpl-title')).toHaveText('「迁址样本」已移至新地址');
+  const movedLink = page.locator('a.tpl-link');
+  await expect(movedLink).toHaveCount(1);
+  const movedHref = await movedLink.getAttribute('href');
+  expect(movedHref).not.toBeNull();
+  expect(movedHref === null || /^(?:[a-z][a-z0-9+.-]*:|\/|\/\/)/i.test(movedHref)).toBe(false);
+  await expect(page.locator('[data-slot]')).toHaveCount(0);
+  await expect(page.locator('head style')).toHaveCount(0);
+  await movedLink.click();
+  await expect(page).toHaveURL(/\/zh-CN\/new-address/);
+  await expect(page.locator('[data-slot="site.header"]')).toBeVisible();
+
+  // ⑦en 英文首页可达（产物真实构建，非跳转壳）。
   await page.goto(`${siteOrigin(sitePreset.port)}/en/`);
   await expect(page.locator('[data-slot="site.header"]')).toBeVisible();
   await expect(page.locator('[data-slot="page.hero"] .tpl-title')).toHaveText('首页');
