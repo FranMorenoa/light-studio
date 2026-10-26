@@ -21,7 +21,7 @@
  * 保存 / 删除；studio-http.md §3 无 page create），B1 不摆假入口，登记在
  * 工作树手记与交付报告。
  */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import {
   Badge,
@@ -34,6 +34,7 @@ import {
 } from '@psb/ui-kit';
 import type { WorkbenchTableColumn } from '@psb/ui-kit';
 
+import { neighborIdAfterDelete } from '../app/focus-after-delete.js';
 import { errorKindLabels, interpolate, messages } from '../app/messages.js';
 import { pageEditorHash } from '../app/router.js';
 import { localizedIntroText } from '../features/page-editor/page-editor-model.js';
@@ -72,6 +73,36 @@ export function PagesPage(props: PagesPageProps): ReactElement {
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [failure, setFailure] = useState<DeleteFailure | null>(null);
+  // 删除后的焦点迁移（visual-restoration-plan.md:354）：成功瞬间把目标记进 ref
+  // （下一条 → 上一条 → 空态），等 onSaved 重拉的 props.pages 落地后在效果里落焦。
+  // 用 ref 不用 state：效果里只改 ref，不触发 react-hooks/set-state-in-effect。
+  // 'empty-anchor' 是哨兵串（页面 id 都是 ULID 形状，不会撞）＝空态落页面容器。
+  const focusRequestRef = useRef<string | null>(null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const request = focusRequestRef.current;
+    if (request === null) {
+      return;
+    }
+    const root = rootRef.current;
+    if (root === null) {
+      return;
+    }
+    if (request === 'empty-anchor') {
+      // 页面列表空态没有主按钮（页面创建接口不存在，不摆假入口）：落点 = 页面容器。
+      if (props.pages.length === 0) {
+        focusRequestRef.current = null;
+        root.focus();
+      }
+      return;
+    }
+    const target = root.querySelector(`a[data-psb-id="${request}"]`);
+    if (target instanceof HTMLElement) {
+      focusRequestRef.current = null;
+      target.focus();
+    }
+  }, [props.pages]);
 
   /** 首页判定（ADR-0044 / D-183）：与路由层同一语义（Page.kind === 'home'）。 */
   const isHomeProtected = (id: string): boolean =>
@@ -100,6 +131,12 @@ export function PagesPage(props: PagesPageProps): ReactElement {
       setDeleting(false);
       setDeleteId(null);
       if (result.ok) {
+        // 焦点迁移目标按删除前的行序算（下一条 → 上一条 → 空态容器）。
+        focusRequestRef.current =
+          neighborIdAfterDelete(
+            props.pages.map((page) => page.id),
+            id,
+          ) ?? 'empty-anchor';
         props.onSaved?.();
         return;
       }
@@ -121,7 +158,7 @@ export function PagesPage(props: PagesPageProps): ReactElement {
 
   if (props.pages.length === 0) {
     return (
-      <div className="psb-editor-page" data-psb="pages-page">
+      <div className="psb-editor-page" data-psb="pages-page" ref={rootRef} tabIndex={-1}>
         {header}
         <EmptyState title={text.emptyTitle} description={text.emptyDescription} />
       </div>
@@ -134,7 +171,7 @@ export function PagesPage(props: PagesPageProps): ReactElement {
       id: page.id,
       cells: {
         title: (
-          <a className="psb-pages-title-link" href={pageEditorHash(page.id)}>
+          <a className="psb-pages-title-link" data-psb-id={page.id} href={pageEditorHash(page.id)}>
             {page.title}
           </a>
         ),
@@ -181,7 +218,7 @@ export function PagesPage(props: PagesPageProps): ReactElement {
   const armed = deleteId === null ? null : props.pages.find((page) => page.id === deleteId);
 
   return (
-    <div className="psb-editor-page" data-psb="pages-page">
+    <div className="psb-editor-page" data-psb="pages-page" ref={rootRef} tabIndex={-1}>
       {header}
       <SurfaceCard flush>
         <WorkbenchTable columns={COLUMNS} label={messages.nav.pages} rows={rows} />

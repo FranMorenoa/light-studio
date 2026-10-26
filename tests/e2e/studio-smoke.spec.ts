@@ -624,6 +624,42 @@ test('合集：删除含下级合集被阻止并回显牵连名称（B1 S3；替
   ).toBeVisible();
 });
 
+test('页面删除：键盘走查——焦点迁到下一条（wave3 S3，visual-restoration-plan:354）', async ({
+  page,
+}) => {
+  // 键盘链路覆盖删除后焦点恢复：Enter 起确认、Tab+Enter 确认删除；删「关于」
+  // （四页之三）后焦点应落在「详情预设」的标题链接（下一条），不是留在 body。
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/#/pages');
+  await expect(page.getByRole('heading', { name: '页面', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: '关于' })).toBeVisible();
+
+  // 只用键盘：聚焦「关于」行删除按钮 → Enter 起确认对话框（默认焦点在取消）。
+  // 注意 nth 下标：首页行没有删除按钮，页面上第 0/1/2 个删除钮分别是
+  // 展列 / 关于 / 详情预设——「关于」是 nth(1)。
+  await page.locator('[data-psb="page-delete"]').nth(1).focus();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  // 等 Base UI 把初始焦点放到「取消」，再 Tab 一次到「确认」、Enter 确认删除
+  //（不等焦点就按键会与对话框初始聚焦竞态，打到错误按钮上）。
+  await expect(page.locator('[data-psb="confirm-dialog-cancel"]')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('[data-psb="confirm-dialog-confirm"]')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeHidden({ timeout: 30_000 });
+  await expect(page.getByRole('link', { name: '关于' })).toBeHidden();
+  // 焦点迁移断言：activeElement = 下一条「详情预设」的标题链接。
+  await expect
+    .poll(() => page.evaluate(() => document.activeElement?.textContent ?? ''))
+    .toBe('详情预设');
+  const focusedId = await page.evaluate(() => document.activeElement?.getAttribute('data-psb-id'));
+  expect(focusedId).toBe('01JD8Q2W3X4Y5Z6A7B8C9DP004');
+});
+
 test('模板换版：新模板不接受现有模块 → 预检拦住确认（B1 S4）', async ({ page }) => {
   // 造一份「只接受 catalog」的项目模板：首页还有 section / gallery 模块，
   // 预检应给出不兼容清单并禁止确认；服务端不收到换版请求。
