@@ -169,5 +169,8 @@ status: living
 - [Cimaise 迁移工作树手记（cimaise-template-migration，M1/S0）](records/2026-10-25-cimaise-工作树手记.md)
 - [Cimaise 来源与许可证审查（cimaise 迁移 S0，2026-10-25）](records/2026-10-25-cimaise-来源与许可证审查.md) —— 任务书 §3 五项审查：仓库 URL/commit/下载时间/本地只读路径；根 LICENSE 与 README 许可证说明（GPL-3.0-only 与 README:231「MIT licensed」冲突的裁定）；目标模板目录现状与逐文件来源规则；字体/图标/示例图/插件/外部脚本独立许可证状态；§3.3 资产四分法结论（零复制、可重建优先）与 S0 最小基线实测
 - [Cimaise 模板迁移验收报告（cimaise 迁移 M7/S7，2026-10-25）](records/2026-10-25-cimaise-验收报告.md) —— 迁移任务书 §5-S7 + §7 提交 6 + §8 验收清单销项：S0～S7 七片交付台账（M1 来源与许可证审查 → M2 盘点与映射 → M3 画轨垂直切片 → M4 页面与状态 → M5 响应式与可访问构建 → M6 换版内容保留 → M7 收尾）、各片门禁与验证真实数字、画轨 13 张基线清单、§8 十一项逐条销项、已实测/人工待办/未验证+原因/需要 ADR 四分清单
+- [B5 复核记录：字素计数（CHK-02 / CHK-04 与 UI countGraphemes 的证据链）](records/2026-10-26-b5-字素复核.md)
+- [CHK-08 发布级升级（M04-R05 / previously-published）停工手记](records/2026-10-26-chk08-发布级-手记.md)
+- [G-12 性能预算复测记录（B-01/B-02/B-04 首次实测）](records/2026-10-26-perf-rebaseline.md) —— 波次 3 S2 用 pnpm perf:measure 复测四个预算：B-03/B-04 达标，B-01（端到端超集）与 B-02 实测超预算且 B-01 规格口径通路不存在；另发现空项目首次导入被拒的产品缺陷
 - [W11 工作树手记：波次 3 收尾批（feat/wave11-deploy）](records/2026-10-26-w11-工作树手记.md)
 - [记录层约定](records/README.md) —— docs/records/ 放什么、怎么命名、为什么只增不改；发布与治理变更记录的固定四项

@@ -60,6 +60,9 @@ lines.push('预算项：');
 for (const [id, budget] of Object.entries(data.budgets)) {
   const status = budget.status === 'measured' ? budget.measured : 'not-measurable';
   lines.push(`  ${id}  ${budget.title}  上限 ${budget.limit}  实测 ${status}`);
+  if (budget.verdict !== undefined) {
+    lines.push(`        ▸ ${budget.verdict}`);
+  }
   if (budget.reason !== undefined) {
     lines.push(`        —— ${budget.reason}`);
   }
@@ -69,6 +72,20 @@ lines.push('信息项（无预算，只作归因用）：');
 lines.push(`  check 中位数  ${String(data.info.checkMs)}ms`);
 lines.push(`  build 中位数  ${String(data.info.buildMs)}ms`);
 lines.push(`  build 内存峰值 ${String(data.info.buildRssPeakMb)}MB`);
+if (Array.isArray(data.info.b01ImportSeconds)) {
+  lines.push(
+    `  B-01 导入三跑  ${data.info.b01ImportSeconds.join(' / ')}s（样本合计 ${String(data.info.b01PhotoBytesTotal)}B）`,
+  );
+}
+if (Array.isArray(data.info.b01ImportRssPeakMb)) {
+  lines.push(`  B-01 导入内存峰值三跑  ${data.info.b01ImportRssPeakMb.join(' / ')}MB`);
+}
+if (Array.isArray(data.info.b02Seconds)) {
+  lines.push(`  B-02 单图派生三跑  ${data.info.b02Seconds.join(' / ')}s`);
+}
+if (Array.isArray(data.info.b04Ms)) {
+  lines.push(`  B-04 预览首屏三跑  ${data.info.b04Ms.join(' / ')}ms`);
+}
 lines.push('');
 lines.push(`JSON：${JSON.stringify(data)}`);
 console.log(lines.join('\n'));

@@ -1,16 +1,19 @@
 /**
- * 内存 mock：与 HTTP client 同一个 `StudioClient` 形状（studio-http.md 的载荷照抄）。
+ * 测试夹具：与 HTTP client 同一个 `StudioClient` 形状的内存实现
+ * （studio-http.md 的信封与载荷照抄），供 `tests/unit/studio/ui/**` 的界面
+ * 单测当数据源用。数据是一个典型项目的假样，不追求真实。
  *
- * 服务（B 树）没交付也能跑 dev 与单测；数据是一个典型项目的假样，不追求真实。
- * 与契约的差异只有两处，都登记在工作树手记的待拍板项里：
- * - `/api/state` 的 `works` / `pages` 明细是 C 树的扩展假设（契约只给了 counts）；
- * - `buildPreview` 在 mock 里同步把预览翻成就绪（真实服务走异步任务 + 事件流）。
+ * 来源：建仓期「dev 无服务也能跑」的内存数据层（原 apps/studio/src/ui/data/ 内，已删）
+ * 随波次 3 S2 删通路时整体迁入测试树改名保留——8 个界面套件依赖其可变行为
+ * （保存/删除/换父环/usage 反推），重写紧凑桩的失真风险大于收益；主会话可
+ * 另立瘦身批。与契约的已知差异两处（`/api/state` 的 works/pages 明细是契约
+ * 未冻结的扩展假设；`buildPreview` 同步翻就绪而真实服务走事件流）。
  *
- * Wave 4 S3 起 works 是可变内存存储：`createWork` / `saveWork` / `deleteWork`
- * 真的改这份存储（usage 由 works 反向推导，与真实服务同一口径），组照编辑在
- * mock 下也能往返。
+ * 与真实服务的信封语义一致：precondition reason、`paths`/`children` 牵连、
+ * home-protected 等按 studio-http.md §3 抄——`client-fixture.test.ts` 把这些
+ * 当「可执行样例」钉住，权威变了会咬出偏差。
  */
-import type { StudioClient } from './client.js';
+import type { StudioClient } from '../../../../apps/studio/src/ui/data/client.js';
 import type {
   ApiResult,
   AssetDetailPayload,
@@ -26,33 +29,34 @@ import type {
   TemplateDuplicatePayload,
   TemplateSummaryView,
   TimelinePayload,
-} from './types.js';
+} from '../../../../apps/studio/src/ui/data/types.js';
 
 /** ULID 形状的假 id（Crockford base32，26 位；不含 I/L/O/U）。 */
-function mockId(tail: string): string {
+function fixtureId(tail: string): string {
   return `01JCQK5M7N9P2R4T6V8W0X2Z${tail}`.slice(0, 26);
 }
 
 /**
- * ULID 形状判定（与 `@psb/project-io` 的 `ID_PATTERN` 同式）：mock 的换父环校验
- * 只认 ULID 形状的 id（形状校验归 schema 的口径与真实服务一致）。不直接 import
- * project-io——它是 Node 侧包，进浏览器 bundle 会拉进 `node:fs` 打挂 dev 页面；
- * 权威式样变了这里会由 mock-client 测试（invalid-parent 用例）咬出偏差。
+ * ULID 形状判定（与 `@psb/project-io` 的 `ID_PATTERN` 同式）：换父环校验只认
+ * ULID 形状的 id（形状校验归 schema 的口径与真实服务一致）。不直接 import
+ * project-io——它是 Node 侧包，走 tsx/vitest 的 Node 环境虽无 bundle 问题，
+ * 但夹具保持零依赖；权威式样变了这里会由 client-fixture 测试（invalid-parent
+ * 用例）咬出偏差。
  */
 const ULID_SHAPE = /^[0-9A-HJKMNP-TV-Z]{26}$/;
 
-const WORK_COVER = mockId('4A');
-const WORK_ALLEY = mockId('4B');
-const PAGE_HOME = mockId('6C');
-const PAGE_GALLERY = mockId('6D');
-const PAGE_ABOUT = mockId('6E');
+const WORK_COVER = fixtureId('4A');
+const WORK_ALLEY = fixtureId('4B');
+const PAGE_HOME = fixtureId('6C');
+const PAGE_GALLERY = fixtureId('6D');
+const PAGE_ABOUT = fixtureId('6E');
 
 /** 素材库假样：单图作品一张、组照封面一张、未引用视频一段（Wave 4 S2）。 */
-const ASSET_ALLEY = mockId('8A');
-const ASSET_TIDE_1 = mockId('8B');
-const ASSET_CLIP = mockId('8C');
+const ASSET_ALLEY = fixtureId('8A');
+const ASSET_TIDE_1 = fixtureId('8B');
+const ASSET_CLIP = fixtureId('8C');
 
-const MOCK_ASSETS = [
+const FIXTURE_ASSETS = [
   {
     id: ASSET_ALLEY,
     path: 'assets/originals/aa71f0f1e6e4a2d8c3b0a9f8e7d6c5b4a39281706f5e4d3c2b1a0987654321fe.png',
@@ -82,12 +86,12 @@ const MOCK_ASSETS = [
   },
 ] as const;
 
-/** 合集树假样（Wave 4 S4）：根级「山野合集」+ 其下「河岸子集」，成员引用 mock 作品。 */
-const COLLECTION_MTN = mockId('1C');
-const COLLECTION_RIVER = mockId('2C');
+/** 合集树假样（Wave 4 S4）：根级「山野合集」+ 其下「河岸子集」，成员引用夹具作品。 */
+const COLLECTION_MTN = fixtureId('1C');
+const COLLECTION_RIVER = fixtureId('2C');
 
-/** mock 里一条合集（`content/collections.json` 的一条，S4 起可变）。 */
-interface MockCollection {
+/** 夹具里一条合集（`content/collections.json` 的一条，S4 起可变）。 */
+interface FixtureCollection {
   readonly id: string;
   readonly parentId: string | null;
   readonly name: string;
@@ -95,7 +99,7 @@ interface MockCollection {
   readonly workIds: readonly string[];
 }
 
-function initialCollections(): MockCollection[] {
+function initialCollections(): FixtureCollection[] {
   return [
     {
       id: COLLECTION_MTN,
@@ -114,31 +118,31 @@ function initialCollections(): MockCollection[] {
   ];
 }
 
-/** mock 里一件作品的内容（`GET /api/content/work/:id` 的 frontmatter + 正文）。 */
-interface MockWorkContent {
+/** 夹具里一件作品的内容（`GET /api/content/work/:id` 的 frontmatter + 正文）。 */
+interface FixtureWorkContent {
   readonly frontmatter: Record<string, unknown>;
   readonly body: string;
 }
 
 /**
- * mock 里一个页面的内容（`GET /api/content/page/:id` 的 frontmatter + 正文，
+ * 夹具里一个页面的内容（`GET /api/content/page/:id` 的 frontmatter + 正文，
  * Wave 4 S5）：形状照 PageSchema（data-model.md §6.2）；`savePage` 真改这份
- * 存储，页面编辑在 mock 下也能往返，列表投影从同一份存储推导（标题/导航/撤下
+ * 存储，页面编辑在夹具 下也能往返，列表投影从同一份存储推导（标题/导航/撤下
  * 与编辑结果同源）。
  */
-interface MockPageContent {
+interface FixturePageContent {
   readonly frontmatter: Record<string, unknown>;
   readonly body: string;
 }
 
-const MOCK_INTRO = {
+const FIXTURE_INTRO = {
   home: { 'zh-CN': '临水映像的门面：一份目录、一章近作。', en: 'The front page of Linshui.' },
   gallery: { 'zh-CN': '近作都在这里，按合集组织。', en: 'Recent works, organised by collection.' },
   about: { 'zh-CN': '摄影师林晚，常驻江南。', en: 'Lin Wan, a photographer based in Jiangnan.' },
 } as const;
 
-function initialPageContents(): Map<string, MockPageContent> {
-  return new Map<string, MockPageContent>([
+function initialPageContents(): Map<string, FixturePageContent> {
+  return new Map<string, FixturePageContent>([
     [
       PAGE_HOME,
       {
@@ -147,7 +151,7 @@ function initialPageContents(): Map<string, MockPageContent> {
           kind: 'home',
           parentId: null,
           title: '首页',
-          intro: { ...MOCK_INTRO.home },
+          intro: { ...FIXTURE_INTRO.home },
           modules: [],
           inNavigation: true,
           order: 0,
@@ -164,7 +168,7 @@ function initialPageContents(): Map<string, MockPageContent> {
           kind: 'gallery',
           parentId: null,
           title: '作品集',
-          intro: { ...MOCK_INTRO.gallery },
+          intro: { ...FIXTURE_INTRO.gallery },
           modules: [],
           inNavigation: true,
           order: 1,
@@ -181,7 +185,7 @@ function initialPageContents(): Map<string, MockPageContent> {
           kind: 'about',
           parentId: null,
           title: '关于',
-          intro: { ...MOCK_INTRO.about },
+          intro: { ...FIXTURE_INTRO.about },
           modules: [],
           inNavigation: false,
           order: 2,
@@ -193,10 +197,10 @@ function initialPageContents(): Map<string, MockPageContent> {
   ]);
 }
 
-const MOCK_CREATED_AT = '2026-10-18T12:00:00.000Z';
+const FIXTURE_CREATED_AT = '2026-10-18T12:00:00.000Z';
 
-function initialWorkContents(): Map<string, MockWorkContent> {
-  return new Map<string, MockWorkContent>([
+function initialWorkContents(): Map<string, FixtureWorkContent> {
+  return new Map<string, FixtureWorkContent>([
     [
       WORK_COVER,
       {
@@ -206,12 +210,12 @@ function initialWorkContents(): Map<string, MockWorkContent> {
           title: '潮汐之间',
           text: {},
           customFields: [],
-          createdAt: MOCK_CREATED_AT,
+          createdAt: FIXTURE_CREATED_AT,
           members: [ASSET_TIDE_1],
           coverAssetId: null,
           sceneNotes: {},
         },
-        body: '（示例正文）这是 mock 里的一份组照正文。',
+        body: '（示例正文）这是 夹具里的一份组照正文。',
       },
     ],
     [
@@ -223,10 +227,10 @@ function initialWorkContents(): Map<string, MockWorkContent> {
           title: '巷口',
           text: {},
           customFields: [],
-          createdAt: MOCK_CREATED_AT,
+          createdAt: FIXTURE_CREATED_AT,
           assetId: ASSET_ALLEY,
         },
-        body: '（示例正文）这是 mock 里的一份单图正文。',
+        body: '（示例正文）这是 夹具里的一份单图正文。',
       },
     ],
   ]);
@@ -252,14 +256,14 @@ function initialProject(): ProjectView {
 }
 
 /** works 列表行的投影：只挑列表需要的四个字段（badge 第一波恒 idle，dirty 是假样）。 */
-interface MockWorkSummary {
+interface FixtureWorkSummary {
   readonly id: string;
   readonly kind: 'single' | 'series';
   readonly title: string;
   readonly badge: 'idle' | 'dirty';
 }
 
-function workSummaryOf(content: MockWorkContent): MockWorkSummary {
+function workSummaryOf(content: FixtureWorkContent): FixtureWorkSummary {
   const front = content.frontmatter;
   return {
     id: typeof front['id'] === 'string' ? front['id'] : '',
@@ -270,7 +274,7 @@ function workSummaryOf(content: MockWorkContent): MockWorkSummary {
 }
 
 /** 页面列表行的投影：列表字段都从同一份页面存储推导（保存后跟着变，S5）；intro 原样带出。 */
-function pageSummaryOf(content: MockPageContent): NonNullable<StatePayload['pages']>[number] {
+function pageSummaryOf(content: FixturePageContent): NonNullable<StatePayload['pages']>[number] {
   const front = content.frontmatter;
   const kind = front['kind'];
   const intro = front['intro'];
@@ -289,16 +293,16 @@ function pageSummaryOf(content: MockPageContent): NonNullable<StatePayload['page
   };
 }
 
-export function createMockClient(): StudioClient {
+export function createClientFixture(): StudioClient {
   let project = initialProject();
   let revision = 0;
   let previewBuilt = false;
-  let mockPublished = false;
+  let fixturePublished = false;
   let collectionCounter = 0;
   const workContents = initialWorkContents();
   const pageContents = initialPageContents();
   const collections = initialCollections();
-  // 模板清单在 mock 里可变：duplicateTemplate 真的往列表里加一条项目模板。
+  // 模板清单在 夹具里可变：duplicateTemplate 真的往列表里加一条项目模板。
   const templatePresets: TemplateSummaryView[] = [
     {
       templateId: 'editorial-black',
@@ -357,10 +361,10 @@ export function createMockClient(): StudioClient {
         pages: 3,
         works: workContents.size,
         collections: collections.length,
-        assets: MOCK_ASSETS.length,
+        assets: FIXTURE_ASSETS.length,
       },
       works: workSummaries(),
-      assets: [...MOCK_ASSETS],
+      assets: [...FIXTURE_ASSETS],
       collections: collectionSummaries(),
       pages: [...pageContents.values()].map(pageSummaryOf),
     },
@@ -376,13 +380,12 @@ export function createMockClient(): StudioClient {
   };
 
   return {
-    mode: 'mock',
     health: () =>
       Promise.resolve({
         ok: true,
         value: {
-          version: '0.0.0-mock',
-          appVersion: '0.0.0-mock',
+          version: '0.0.0-fixture',
+          appVersion: '0.0.0-fixture',
           startedAt: new Date(0).toISOString(),
         },
       }),
@@ -441,7 +444,7 @@ export function createMockClient(): StudioClient {
       });
     },
     assetDetail: (id) => {
-      const asset = MOCK_ASSETS.find((entry) => entry.id === id);
+      const asset = FIXTURE_ASSETS.find((entry) => entry.id === id);
       if (asset === undefined) {
         // 与真实服务一致：素材不在 assets.json 给 precondition / not-found（§3）。
         return Promise.resolve({
@@ -455,20 +458,22 @@ export function createMockClient(): StudioClient {
         value: { ...asset, usage: usageOf(id) } satisfies AssetDetailPayload,
       });
     },
-    // mock 没有真实图片字节：给一张同尺寸占位 SVG，只为让界面在无服务时可显示。
+    // 夹具没有真实图片字节：给一张同尺寸占位 SVG，只为让界面在无服务时可显示。
     assetImage: (id) => {
-      const asset = MOCK_ASSETS.find((entry) => entry.id === id);
-      return Promise.resolve(asset === undefined ? null : mockImageBlob(asset.width, asset.height));
+      const asset = FIXTURE_ASSETS.find((entry) => entry.id === id);
+      return Promise.resolve(
+        asset === undefined ? null : fixtureImageBlob(asset.width, asset.height),
+      );
     },
     importThumb: (sha) =>
-      Promise.resolve(/^[0-9a-f]{64}$/u.test(sha) ? mockImageBlob(128, 128) : null),
+      Promise.resolve(/^[0-9a-f]{64}$/u.test(sha) ? fixtureImageBlob(128, 128) : null),
     library: () => {
       // 与真实服务同一口径（studio-http.md §3 的 /api/library 行）：usage 由
       // usageOf 反向推导，series 是组照作品的 memberCount。无服务端过滤参数。
       return Promise.resolve({
         ok: true as const,
         value: {
-          assets: MOCK_ASSETS.map((asset) => ({ ...asset, usage: usageOf(asset.id) })),
+          assets: FIXTURE_ASSETS.map((asset) => ({ ...asset, usage: usageOf(asset.id) })),
           series: [...workContents.values()]
             .filter((content) => content.frontmatter['kind'] === 'series')
             .map((content) => ({
@@ -486,7 +491,7 @@ export function createMockClient(): StudioClient {
         input.kind === 'single'
           ? [input.assetId]
           : [...input.members, ...(cover === undefined || cover === null ? [] : [cover])];
-      if (referenced.some((assetId) => !MOCK_ASSETS.some((asset) => asset.id === assetId))) {
+      if (referenced.some((assetId) => !FIXTURE_ASSETS.some((asset) => asset.id === assetId))) {
         return Promise.resolve({
           ok: false as const,
           errorKind: 'precondition' as const,
@@ -505,13 +510,13 @@ export function createMockClient(): StudioClient {
           precondition: { reason: 'cover-not-in-members' },
         });
       }
-      const id = mockId(String(workContents.size + 1).padStart(2, '0') + 'W');
+      const id = fixtureId(String(workContents.size + 1).padStart(2, '0') + 'W');
       const frontmatter: Record<string, unknown> =
         input.kind === 'single'
           ? {
               id,
               kind: 'single',
-              title: MOCK_ASSETS.find((asset) => asset.id === input.assetId)?.title ?? '',
+              title: FIXTURE_ASSETS.find((asset) => asset.id === input.assetId)?.title ?? '',
               text: {},
               customFields: [],
               createdAt: new Date().toISOString(),
@@ -576,7 +581,7 @@ export function createMockClient(): StudioClient {
         });
       }
       // 首页禁止删除（ADR-0044 / D-183）：与真实服务同一信封——路由层 precondition
-      // home-protected（studio-http.md §3 的 page delete 行），mock 不另造语义。
+      // home-protected（studio-http.md §3 的 page delete 行），夹具不另造语义。
       if (content.frontmatter['kind'] === 'home') {
         return Promise.resolve({
           ok: false as const,
@@ -599,7 +604,7 @@ export function createMockClient(): StudioClient {
       }
       // 与真实服务同一口径（studio-http.md §3 注）：body 键写正文、其余键顶层
       // 替换（page 与 work 同款 body 特权，ADR-0026 拍板）；frontmatter 校验
-      // 权威在服务端（PageSchema），mock 只做合并。
+      // 权威在服务端（PageSchema），夹具只做合并。
       const requestedBody: unknown = patch['body'];
       const { body: _dropped, ...fields } = patch;
       pageContents.set(id, {
@@ -630,7 +635,7 @@ export function createMockClient(): StudioClient {
       );
       const order = siblings.length === 0 ? 0 : Math.max(...siblings.map((s) => s.order)) + 1;
       collectionCounter += 1;
-      const id = mockId(`${String(collectionCounter).padStart(2, '0')}C`);
+      const id = fixtureId(`${String(collectionCounter).padStart(2, '0')}C`);
       collections.push({
         id,
         parentId: input.parentId ?? null,
@@ -713,7 +718,7 @@ export function createMockClient(): StudioClient {
         }
       }
       const index = collections.indexOf(target);
-      const merged: MockCollection = {
+      const merged: FixtureCollection = {
         ...target,
         name: typeof patch['name'] === 'string' ? patch['name'] : target.name,
         parentId:
@@ -781,9 +786,9 @@ export function createMockClient(): StudioClient {
         value: { templateId: to, source: 'project' as const, shadowsBuiltin },
       });
     },
-    // mock 的发布：第一次没有记录（not-found），发布成功后回一份 §10 形状的样例记录。
+    // 夹具的发布：第一次没有记录（not-found），发布成功后回一份 §10 形状的样例记录。
     publish: () => {
-      mockPublished = true;
+      fixturePublished = true;
       return Promise.resolve({
         ok: true as const,
         value: { taskId: '01JCQK5M7N9P2R4T6V8W0X2Z4F' },
@@ -791,7 +796,7 @@ export function createMockClient(): StudioClient {
     },
     publishRecord: () =>
       Promise.resolve(
-        mockPublished
+        fixturePublished
           ? {
               ok: true as const,
               value: {
@@ -821,7 +826,7 @@ export function createMockClient(): StudioClient {
             }
           : null,
       ),
-    // mock 没有事件流：构建状态靠 buildPreview 的返回值自己推进（见 StudioApp）。
+    // 夹具没有事件流：构建状态靠 buildPreview 的返回值自己推进（见 StudioApp）。
     subscribe: () => () => undefined,
     importScan: (input) =>
       Promise.resolve({
@@ -891,8 +896,8 @@ export function createMockClient(): StudioClient {
   };
 }
 
-/** mock 的图片字节：一张中性灰块的 SVG，宽高照素材元数据。 */
-function mockImageBlob(width: number, height: number): Blob {
+/** 夹具的图片字节：一张中性灰块的 SVG，宽高照素材元数据。 */
+function fixtureImageBlob(width: number, height: number): Blob {
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="${String(width)}" height="${String(height)}">` +
     '<rect width="100%" height="100%" fill="#8b8b8b"/></svg>';
@@ -913,14 +918,14 @@ function mockImageBlob(width: number, height: number): Blob {
 /**
  * 假检查报告：三条样例覆盖 error / warning 两级与三种 target（真实 code 与
  * params 键名照 diagnostics.md §6 抄，文案映射走 data/mapping.ts）。
- * save / publish 两级在 mock 里返回同一份（真实服务按 checks.md 分级）。
+ * save / publish 两级在 夹具里返回同一份（真实服务按 checks.md 分级）。
  */
 function sampleCheck(): ApiResult<CheckPayload> {
   const diagnostics: CheckPayload['report']['diagnostics'] = [
     {
       code: 'work.cover_not_in_members',
       severity: 'error',
-      params: { workId: WORK_COVER, coverAssetId: mockId('7F') },
+      params: { workId: WORK_COVER, coverAssetId: fixtureId('7F') },
       target: { kind: 'work', id: WORK_COVER },
       evidence: { path: 'content/works/cover.md', range: [12, 15] },
     },

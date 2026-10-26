@@ -29,7 +29,7 @@ import {
   messages,
   zhCNMessages,
 } from '../../../../apps/studio/src/ui/app/messages.js';
-import { createMockClient } from '../../../../apps/studio/src/ui/data/mock.js';
+import { createClientFixture } from './client-fixture.js';
 import { ImageStoreContext } from '../../../../apps/studio/src/ui/data/image-context.js';
 import { createImageStore } from '../../../../apps/studio/src/ui/data/images.js';
 import type {
@@ -38,7 +38,7 @@ import type {
 } from '../../../../apps/studio/src/ui/data/types.js';
 
 const TEXT = zhCNMessages.library;
-const IMAGE_STORE = createImageStore(createMockClient());
+const IMAGE_STORE = createImageStore(createClientFixture());
 
 const ALLEY: AssetSummaryView = {
   id: '01JCQK5M7N9P2R4T6V8W0X8A',
@@ -313,11 +313,11 @@ describe('LibraryView 多选建组照', () => {
   });
 });
 
-describe('LibraryPage 容器（mock client）', () => {
+describe('LibraryPage 容器（client fixture）', () => {
   it('初渲直接显示传入素材（usage 标记等异步回包后才有），空列表显示空态', () => {
     const withAssets = renderWithImages(
       createElement(LibraryPage, {
-        client: createMockClient(),
+        client: createClientFixture(),
         assets: [ALLEY, TIDE, CLIP],
         works: WORKS,
       }),
@@ -327,7 +327,7 @@ describe('LibraryPage 容器（mock client）', () => {
     expect(withAssets).not.toContain(TEXT.usageMark);
 
     const empty = renderWithImages(
-      createElement(LibraryPage, { client: createMockClient(), assets: [], works: [] }),
+      createElement(LibraryPage, { client: createClientFixture(), assets: [], works: [] }),
     );
     expect(empty).toContain(TEXT.emptyTitle);
   });

@@ -17,7 +17,7 @@ import { WorksPage, WorksView } from '../../../../apps/studio/src/ui/routes/Work
 import { PagesPage } from '../../../../apps/studio/src/ui/routes/PagesPage.js';
 import { SettingsPage } from '../../../../apps/studio/src/ui/routes/SettingsPage.js';
 import { PreviewPage } from '../../../../apps/studio/src/ui/routes/PreviewPage.js';
-import { createMockClient } from '../../../../apps/studio/src/ui/data/mock.js';
+import { createClientFixture } from './client-fixture.js';
 import { toDiagnosisViews } from '../../../../apps/studio/src/ui/data/mapping.js';
 import { ImageStoreContext } from '../../../../apps/studio/src/ui/data/image-context.js';
 import { createImageStore } from '../../../../apps/studio/src/ui/data/images.js';
@@ -142,14 +142,14 @@ describe('ProjectOverviewPage', () => {
 describe('WorksPage', () => {
   it('空作品显示空态', () => {
     const html = render(
-      createElement(WorksPage, { client: createMockClient(), works: [], total: 0 }),
+      createElement(WorksPage, { client: createClientFixture(), works: [], total: 0 }),
     );
     expect(html).toContain(messages.works.emptyTitle);
     expect(html).toContain(messages.works.emptyDescription);
   });
 
   it('有作品时显示标题、单图/组照与状态徽标文案（组照成员数异步补齐前先显示「组照」）', () => {
-    const client = createMockClient();
+    const client = createClientFixture();
     return client.state().then((state) => {
       if (!state.ok) {
         throw new Error('mock state 不应失败');
@@ -166,7 +166,7 @@ describe('WorksPage', () => {
   });
 
   it('WorksView 纯视图：组照成员数已知时显示「组照 · N 张」，单图不受影响', () => {
-    const client = createMockClient();
+    const client = createClientFixture();
     return client.state().then((state) => {
       if (!state.ok) {
         throw new Error('mock state 不应失败');
@@ -194,13 +194,13 @@ describe('WorksPage', () => {
 describe('PagesPage', () => {
   it('空页面显示空态', () => {
     const html = render(
-      createElement(PagesPage, { client: createMockClient(), pages: [], sourceLocale: 'zh-CN' }),
+      createElement(PagesPage, { client: createClientFixture(), pages: [], sourceLocale: 'zh-CN' }),
     );
     expect(html).toContain(messages.pages.emptyTitle);
   });
 
   it('有页面时表格含标题、导航状态、撤下状态与简介摘要（ADR-0026 拍板：intro 原样投影）', () => {
-    const client = createMockClient();
+    const client = createClientFixture();
     return client.state().then((state) => {
       if (!state.ok) {
         throw new Error('mock state 不应失败');
@@ -219,7 +219,7 @@ describe('PagesPage', () => {
   });
 
   it('每行有「删除页面」入口；确认文案含 ADR-0038 §2.5 硬要求「回收区仅在本机项目文件夹完整时有效」（中英同款）', () => {
-    const client = createMockClient();
+    const client = createClientFixture();
     return client.state().then((state) => {
       if (!state.ok) {
         throw new Error('mock state 不应失败');
@@ -238,7 +238,7 @@ describe('PagesPage', () => {
   });
 
   it('首页行没有删除入口（ADR-0044 / D-183）：删除按钮只出现在非首页行', () => {
-    const client = createMockClient();
+    const client = createClientFixture();
     const pages: PageSummaryView[] = [
       {
         id: '01JD8Q2W3X4Y5Z6A7B8C9DP001',
@@ -266,7 +266,7 @@ describe('PagesPage', () => {
   });
 
   it('只有首页时不出现任何删除入口（ADR-0044 / D-183）', () => {
-    const client = createMockClient();
+    const client = createClientFixture();
     const pages: PageSummaryView[] = [
       {
         id: '01JD8Q2W3X4Y5Z6A7B8C9DP001',
@@ -315,7 +315,7 @@ describe('PagesPage', () => {
       },
     ];
     const html = render(
-      createElement(PagesPage, { client: createMockClient(), pages, sourceLocale: 'zh-CN' }),
+      createElement(PagesPage, { client: createClientFixture(), pages, sourceLocale: 'zh-CN' }),
     );
     expect(html).toContain(interpolate(messages.pages.total, { count: 3 }));
     expect(html).toContain('data-psb="pages-page"');
@@ -333,7 +333,7 @@ describe('SettingsPage', () => {
       createElement(SettingsPage, {
         site: SITE,
         onSave: () => Promise.resolve({ ok: true as const, value: { savedAt: '', revision: 1 } }),
-        client: createMockClient(),
+        client: createClientFixture(),
       }),
     );
     expect(html).toContain('data-psb="settings-page"');
@@ -421,7 +421,7 @@ describe('DiagnosticsPanel', () => {
     expect(empty).toContain(messages.aside.empty);
     expect(empty).toContain(messages.aside.runCheck);
 
-    const client = createMockClient();
+    const client = createClientFixture();
     return client.runCheck('save').then((result) => {
       if (!result.ok) {
         throw new Error('mock check 不应失败');

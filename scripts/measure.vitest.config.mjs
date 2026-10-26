@@ -20,7 +20,8 @@ export default defineConfig({
     include: ['tests/perf/**/*.test.ts'],
     exclude: ['node_modules/**', 'tests/.tmp/**'],
     testTimeout: 300_000,
-    hookTimeout: 60_000,
+    // beforeAll 现场合成 50 张 24MP JPEG（B-01/B-02 样本，约 1–2 分钟）。
+    hookTimeout: 600_000,
     pool: 'forks',
     reporters: ['default'],
   },

@@ -48,7 +48,7 @@ import {
 } from '../../../../apps/studio/src/ui/features/page-editor/page-editor-model.js';
 import type { PageDraft } from '../../../../apps/studio/src/ui/features/page-editor/page-editor-model.js';
 import { StudioClientContext } from '../../../../apps/studio/src/ui/data/context.js';
-import { createMockClient } from '../../../../apps/studio/src/ui/data/mock.js';
+import { createClientFixture } from './client-fixture.js';
 import { setUiLanguage, zhCNMessages } from '../../../../apps/studio/src/ui/app/messages.js';
 import type {
   AssetSummaryView,
@@ -172,7 +172,7 @@ function introAllOf(frontmatter: typeof FRONTMATTER): Readonly<Record<string, un
 
 /** mock 首页的 id（从 state 投影取，不复制 mock 内部常量）。 */
 async function homePageId(): Promise<string> {
-  const client = createMockClient();
+  const client = createClientFixture();
   const state = await client.state();
   if (!state.ok) {
     throw new Error('mock state 不应失败');
@@ -186,7 +186,7 @@ async function homePageId(): Promise<string> {
 
 describe('页面编辑 · 数据链路（mock client，任务书 S5 验收主轴）', () => {
   it('改标题与正文 → 保存 → 再读回：内容与列表投影都是新值（ADR-0026 拍板后正文开放）', async () => {
-    const client = createMockClient();
+    const client = createClientFixture();
     const pageId = await homePageId();
 
     const loaded = await client.getPageContent(pageId);
@@ -228,7 +228,7 @@ describe('页面编辑 · 数据链路（mock client，任务书 S5 验收主轴
   });
 
   it('撤下 → 保存 → 列表标「已撤下」，页面文件不删（读回仍成功）', async () => {
-    const client = createMockClient();
+    const client = createClientFixture();
     const pageId = await homePageId();
     const loaded = await client.getPageContent(pageId);
     if (!loaded.ok) {
@@ -253,7 +253,7 @@ describe('页面编辑 · 数据链路（mock client，任务书 S5 验收主轴
   });
 
   it('保存不存在的页面给 precondition / invalid-state（与服务端同一信封）', async () => {
-    const client = createMockClient();
+    const client = createClientFixture();
     const result = await client.savePage('01JD8Q2W3X4Y5Z6A7B8C9DPZZZ', { title: 'x' });
     expect(result.ok).toBe(false);
     if (!result.ok) {
@@ -443,7 +443,7 @@ describe('PageEditorPage 容器（mock client）', () => {
     const html = renderToStaticMarkup(
       createElement(
         StudioClientContext.Provider,
-        { value: createMockClient() },
+        { value: createClientFixture() },
         createElement(PageEditorPage, {
           pageId: '01JD8Q2W3X4Y5Z6A7B8C9DP001',
           sourceLocale: 'zh-CN',

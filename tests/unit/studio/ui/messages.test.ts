@@ -15,7 +15,7 @@ import {
   setUiLanguage,
   zhCNMessages,
 } from '../../../../apps/studio/src/ui/app/messages.js';
-import { createMockClient } from '../../../../apps/studio/src/ui/data/mock.js';
+import { createClientFixture } from './client-fixture.js';
 
 /** 把嵌套对象拍平成「a.b.c」键路径，用于比较两表结构。 */
 function flatten(value: unknown, prefix = ''): string[] {
@@ -68,7 +68,7 @@ describe('语言选择', () => {
 describe('en 渲染壳', () => {
   it('壳里不出现中文', () => {
     setUiLanguage('en');
-    const html = renderToStaticMarkup(createElement(StudioApp, { client: createMockClient() }));
+    const html = renderToStaticMarkup(createElement(StudioApp, { client: createClientFixture() }));
     expect(html).not.toMatch(CJK);
     expect(html).toContain(enMessages.app.loading);
     expect(html).toContain(enMessages.nav.works);

@@ -19,7 +19,7 @@ import type {
   PageUsage,
   SwapCheck,
 } from '../../../../apps/studio/src/ui/features/templates/template-swap-model.js';
-import { createMockClient } from '../../../../apps/studio/src/ui/data/mock.js';
+import { createClientFixture } from './client-fixture.js';
 import { interpolate, messages } from '../../../../apps/studio/src/ui/app/messages.js';
 import { ConfirmDialog } from '../../../../packages/ui-kit/src/index.js';
 import type {
@@ -380,7 +380,7 @@ describe('S4-C 换版成功状态', () => {
 
 describe('mock 客户端的模板往返', () => {
   it('templates() 列内置预设、swapTemplate() 改 current', async () => {
-    const client = createMockClient();
+    const client = createClientFixture();
     const listed = await client.templates();
     expect(listed.ok).toBe(true);
     if (listed.ok) {
@@ -395,7 +395,7 @@ describe('mock 客户端的模板往返', () => {
   });
 
   it('duplicateTemplate() 增加项目模板；项目内重名 / 非内置源被拒', async () => {
-    const client = createMockClient();
+    const client = createClientFixture();
     const copied = await client.duplicateTemplate({ from: 'editorial-black', to: 'my-black' });
     expect(copied.ok).toBe(true);
     if (copied.ok) {

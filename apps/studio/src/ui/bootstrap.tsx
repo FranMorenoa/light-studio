@@ -3,7 +3,7 @@
  *
  * 约定：`main.tsx` 只做 React 挂载；壳、路由、数据、页面都在 `src/ui/` 下，
  * C 树只写 `src/ui/**`，不改 `main.tsx` 与 `vite.config.mjs`。
- * 数据模式：`VITE_MOCK=1` 换内存 mock（服务没起也能跑 dev），否则走本机 HTTP。
+ * 数据层只有本机 HTTP 一条路（建仓期的内存通路已随波次 3 S2 删除，dev 也要起服务）。
  */
 import type { ReactElement } from 'react';
 
@@ -20,6 +20,6 @@ export function mountStudio(): ReactElement {
   if (typeof token === 'string' && token.length > 0) {
     sessionStorage.setItem('psb.studio.token', token);
   }
-  const client = createStudioClient({ mock: import.meta.env.VITE_MOCK === '1' });
+  const client = createStudioClient();
   return <StudioApp client={client} />;
 }
