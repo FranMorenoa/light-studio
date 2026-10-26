@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { mkdir, rename, rm, stat } from 'node:fs/promises';
+import { mkdir, readFile, rename, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 
 import sharp, { type Metadata, type OutputInfo, type Sharp } from 'sharp';
@@ -114,7 +114,10 @@ export async function inspectVariant(
 
   let metadata: Metadata;
   try {
-    metadata = await sharp(absPath).metadata();
+    // 缓冲输入：sharp 对路径输入持惰性 mmap，实例到 GC 才释放句柄——Windows 上
+    // 调用方（导入/后台补全）刚写完的派生图会因此被本进程滞留几百毫秒到不确定
+    // 久，git clean / rm 撞 EINVAL/EBUSY（性能批 2026-10-26 实测根因）。
+    metadata = await sharp(await readFile(absPath)).metadata();
   } catch {
     // 文件在但解不开：当损坏处理，重新编码覆盖。
     return { fresh: false, reason: 'unreadable' };
@@ -135,20 +138,22 @@ export async function inspectVariant(
   return { fresh: true, height: metadata.height, bytes: info.size };
 }
 
-function createPipeline(absPath: string, width: number): Sharp {
+function createPipeline(bytes: Buffer, width: number): Sharp {
   // 只给 width、不传 height：保持比例，不裁切；rotate() 应用 EXIF 方向；
   // keepIccProfile() 保留原色彩空间，不转 sRGB（契约 C-11 保色）。
   // 不调用 withMetadata：EXIF/GPS 默认被剥离，不把作者隐私带进产物。
-  return sharp(absPath).rotate().resize({ width, withoutEnlargement: true }).keepIccProfile();
+  // 缓冲输入（同 inspectVariant 的理由）：路径输入的 mmap 句柄要等 GC，
+  // 调用方删目录会撞 EINVAL/EBUSY。
+  return sharp(bytes).rotate().resize({ width, withoutEnlargement: true }).keepIccProfile();
 }
 
 async function encodeToFile(
-  absPath: string,
+  bytes: Buffer,
   tmpPath: string,
   width: number,
   format: VariantFormat,
 ): Promise<OutputInfo> {
-  const pipeline = createPipeline(absPath, width);
+  const pipeline = createPipeline(bytes, width);
   switch (format) {
     case 'webp':
       return pipeline
@@ -209,7 +214,7 @@ async function renderOne(
 
   const tmpPath = `${targetPath}.${randomUUID()}.tmp`;
   try {
-    const info = await encodeToFile(input.absPath, tmpPath, width, format);
+    const info = await encodeToFile(await readFile(input.absPath), tmpPath, width, format);
     const encodedSha = await sha256File(tmpPath);
     await rename(tmpPath, targetPath);
     return {

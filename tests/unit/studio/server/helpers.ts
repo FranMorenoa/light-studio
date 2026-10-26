@@ -64,7 +64,8 @@ export async function startServerOnTypical(
 
 export async function stopServer(server: StudioServer, root: string): Promise<void> {
   await server.close();
-  // Windows 收尾清场的两个实测坑（性能批 2026-10-26 定案，证据见 w11 手记 §10）：
+  // Windows 收尾清场（性能批 2026-10-26，根因与定案见 w11 手记 §10/§13——sharp
+  // 句柄滞留已修，这里是防御层）：
   // 1. sharp/杀软对刚写完的派生图会滞留句柄——800px 导入样张的 480.webp 稳定
   //    EBUSY（8px 小图无此象）；
   // 2. 给 rm 配 maxRetries/retryDelay 在这个状态下**不再返回**（30s/120s 钩子
