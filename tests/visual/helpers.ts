@@ -55,6 +55,16 @@ export async function openStudio(page: Page): Promise<void> {
 /** 截图前等字体与所有 `<img>` 解码完成；失败图不阻塞截图。 */
 export async function waitForStablePixels(page: Page): Promise<void> {
   await page.evaluate(async () => {
+    // 先逐屏滚到底再回顶：loading="lazy" 的图停在浏览器懒加载距离阈值之外时
+    // 永远不会触发加载，`decode()` 会一直 pending（U1 实测：home 在 390 视口
+    // 页高 5024px，最后两张图 y≈3886/4400 出阈值，本函数挂死 120s）。滚动一遍
+    // 把全页图片都拉进加载，回顶后截图；对短页是惰性无操作，像素不变。
+    const step = window.innerHeight;
+    for (let y = 0; y <= document.documentElement.scrollHeight; y += step) {
+      window.scrollTo(0, y);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    window.scrollTo(0, 0);
     await document.fonts.ready;
     await Promise.all(
       Array.from(document.images, (image) => image.decode().catch(() => undefined)),

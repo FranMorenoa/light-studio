@@ -1,0 +1,164 @@
+/*
+ * 画轨 / cimaise-portfolio.css —— 主题层（纸面金轨，cimaise 迁移 M3，§5-S3）。
+ *
+ * 与 base.css 的分工：这里只放「画轨」的气质——暖纸底、赭金眉题、胶片刻度带、
+ * 发丝线相框。令牌取值不在本文件定义（TC-02）：值由 template.json 的 tokens.defaults
+ * 声明、渲染时经 page.ts 的 tokenStyle 注入 :root。
+ *
+ * 来源与许可证（docs/records/2026-10-25-cimaise-来源与许可证审查.md §6）：零复制、
+ * 全量独立重写。视觉参照只取 Cimaise 截图与结构表现（盘点记录 §1 目验三张）：
+ * ① home-editorial 的彩色 kicker + 大衬线标题 + 灰副题 + 细分隔线 → 眉题改赭金
+ *    （Cimaise 原粉 #d70261 为颜色字面量，TC-01 禁，按盘点 §6 换 --gold 系表达）；
+ * ② home-masonry 的原比例无边框墙 → CSS multi-col 原比例瀑布（结构层），条目
+ *    无卡框、题注弱化为辅注色；
+ * ③ home-filmstrip 的深色胶片条与帧号 → 深色条带转译为纸面上的「胶片刻度带」：
+ *    --raised 微升面 + 等宽小字 + 上下缘细线（帧号 mix-blend-mode 属照片混合，
+ *    TC-03 禁，帧号语义并入参数带文字）。
+ *
+ * 配色口径（对 --canvas/--raised/--media 实算 WCAG 对比度，tests/.tmp 脚本实跑，
+ * 全部 ≥4.5:1；实跑数字见 docs/records 的 M3 记录）：ink/canvas 14.38、
+ * muted/canvas 6.92、subtle/canvas 5.50、gold/canvas 5.50、gold-dim/raised 6.92、
+ * muted/raised 6.33、subtle/raised 5.03、subtle/media 4.63。
+ *
+ * e2e 样式锚点：本文件显式消费 var(--gold-dim)（胶片刻度带文字），既有六套预设
+ * 的 CSS 零 --gold-dim 消费（apps/site-runtime/templates/*/
+styles/*.css grep 实查），
+ * 与既有锚点两两互斥；换版式验证（迁移任务书 §5-S6）可用它钉住「产物用的是哪套模板」。
+ *
+ * 红线同 §7.3：零颜色字面量（TC-01，金只作点缀不作大面积底色 §7.1）、零裸 px
+ * 字号/间距、无标签选择器（TC-06）、无 !important（TC-08）、无 <script>（TC-07）、
+ * 照片不加滤镜/蒙层（TC-03）。
+ */
+
+/* ---------- 文字色阶：主文字由 base 的 --ink 承担，这里给次级与辅注 ---------- */
+
+.tpl-lede,
+.tpl-caption {
+  color: var(--muted);
+}
+
+.tpl-empty {
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  letter-spacing: 0.12em;
+  color: var(--subtle);
+}
+
+[data-slot='page.footer'] .tpl-caption {
+  font-size: var(--text-xs);
+  letter-spacing: 0.06em;
+  color: var(--subtle);
+}
+
+/* ---------- 页头与导航：站名字距 + 等宽小字导航（胶片边款的字体气质） ---------- */
+
+.tpl-brand {
+  letter-spacing: 0.04em;
+}
+
+/* 导航链接：等宽大写小字距（filmstrip 帧号 01A… 的字体语言转译到站点导航；
+ * Cimaise editorial 顶栏的小号导航）。悬停走金色下划线，不占用大面积色。 */
+.tpl-nav .tpl-link {
+  font-family: var(--mono);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+/* ---------- 眉题（kicker）：赭金大写小字距（头注 ①） ---------- */
+
+.tpl-eyebrow {
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+/* 首页刊头大标题：display 级字距收紧 + 大写（editorial headline 的
+ * tracking-tight/uppercase；中文字形不受 uppercase 影响，西文生效）。 */
+[data-slot='page.hero'] .tpl-title {
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+/* ---------- 金色与赭金：只作眉题、计数、悬停、刻度带文字，不作大面积底色 ---------- */
+
+/* gallery 版式目录侧栏（有目录内容、升为左栏时）的顶部金色短线：侧栏刊头标记。 */
+.tpl-canvas:has(> [data-slot='page.aside'] .tpl-grid) > [data-slot='page.aside'] {
+  border-top: 2px solid var(--gold);
+}
+
+/* 模块标题的竖向金线：编辑刊物式的小节标记（base 已给标题 serif 与降档字号）。 */
+.tpl-stack > .tpl-title {
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--gold);
+}
+
+/* 目录条目标题：升回主文字色，与简介/图注（次级色）拉开层级；衬线与字号在 base。 */
+.tpl-item .tpl-link.tpl-item-caption {
+  color: var(--ink);
+}
+
+/* 目录条目计数：赭金等宽数字，像印样的编号。 */
+.tpl-count {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+}
+
+/* ---------- 媒体框：胶片片框（发丝线相框） ----------
+ *
+ * 每张图是一格胶片：1px 分隔线外框 + --media 底板（--media 只作图片未加载时的
+ * 底板，§7.1 批准用途；图片加载后即被原比例图面覆盖，框架只留发丝线）。
+ * 无 overflow 裁切面（TC-04），框高随图。悬停不改图片本体（TC-03）。 */
+.tpl-frame {
+  border: 1px solid var(--line);
+  background-color: var(--media);
+}
+
+/* 墙上与连排中的题注弱化：辅注色小字（masonry 无字幕悬停层的转译——题注常置
+ * 但退到辅注级，不抢图）。 */
+.tpl-item > .tpl-caption,
+.tpl-item > .tpl-link > .tpl-caption,
+.tpl-item .tpl-item-caption {
+  color: var(--subtle);
+}
+
+/* 目录/作品标题悬停：变赭金（链接自身 hover；作品卡的标题图注在链接外，
+ * 用 :has 从媒体链接传导；目录卡的标题即链接，由下一条直选悬停覆盖）。 */
+.tpl-item:has(> .tpl-link:hover) .tpl-item-caption,
+.tpl-item:has(> .tpl-link:focus-visible) .tpl-item-caption,
+.tpl-item .tpl-link.tpl-item-caption:hover {
+  color: var(--gold);
+}
+
+/* 通用链接悬停：金字 + 细下划线。 */
+.tpl-link:hover {
+  color: var(--gold);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+/* ---------- 拍摄参数区：胶片刻度带（头注 ③） ----------
+ *
+ * --raised 微升面承载等宽刻度文字（赭金），上下缘细线在 base；整条带读作胶片
+ * 边缘的数据印刷。运行时输出的参数行是「label: value」单串文本（page.ts:173），
+ * 标签/值双色与两端对齐在单串上不可表达，登记为数据面缺口（同 cascade）。 */
+[data-slot='detail.meta'] {
+  background-color: var(--raised);
+}
+
+[data-slot='detail.meta'] .tpl-caption {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gold-dim);
+}
+
+/* ---------- 点缀 ---------- */
+
+/* 选中文字用金底纸字，是本主题少数允许金色成面的位置（小面积、瞬态；
+ * editorial-black 同款先例）。 */
+.tpl-canvas ::selection {
+  background-color: var(--gold);
+  color: var(--canvas);
+}

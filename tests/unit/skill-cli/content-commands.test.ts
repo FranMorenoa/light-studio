@@ -245,7 +245,7 @@ describe('③ content work create', () => {
     expect(subjects.some((s) => s.startsWith(`psb content work create: ${id}`))).toBe(true);
     // 全量并行下这条要起 10 个 git 子进程（2×status/add/commit/rev-parse + init + log），
     // Windows 上偶发越过默认 5s（2026-10-21 手记追记有计时）：只放宽时限，断言原样。
-  }, 15_000);
+  }, 30_000);
 
   it('happy：多个素材按参数顺序建 series', async () => {
     const dir = await fixture('work-create-series');
@@ -607,7 +607,7 @@ describe('⑪⑫ content hide / restore', () => {
       readFileSync(join(dir, 'content', 'works', `${WORK_ID}.md`), 'utf8'),
     ) as Record<string, unknown>;
     expect(restoredFront['withdrawn']).toBe(false);
-  }, 15_000);
+  }, 30_000);
 
   it('happy：合集撤下翻 collections.json 条目的 withdrawn；取回翻回 false', async () => {
     const dir = await fixture('hide-collection-happy');
@@ -646,7 +646,7 @@ describe('⑪⑫ content hide / restore', () => {
       withdrawn?: boolean;
     }[];
     expect(entries.find((entry) => entry.id === collectionId)?.withdrawn).toBe(false);
-  }, 15_000);
+  }, 30_000);
 
   it('参数错：work / collection 的 id 不存在 → precondition not-found 退出码 2', async () => {
     const dir = await fixture('hide-work-ghost');

@@ -96,8 +96,36 @@ describe('GET /api/templates', () => {
     expect(value.current).toBe('user-xx');
     // Wave 9（ADR-0031 / D-163）：清单列**全部有效**项目模板，不再只列当前那一个；
     // strict-swap 因此也在这里（它是有效模板，只是换版时会被判不兼容）。
+    // B2 T1：内置目录新增 editorial-ivory（apps/site-runtime/templates/editorial-ivory），
+    // 按 templateId 稳定排序后插在 editorial-black 与 full-frame 之间（站长 2026-10-24
+    // 拍板的第二套预设；清单按目录扫描自动收录，packages/templates/src/list.ts）。
+    // B2 T2：同口径新增 editorial-mono（无彩黑白第三套），排序落在 ivory 之后。
+    // B2 U1：同口径新增 editorial-cascade（Stitch 导出板块第四套），按 templateId
+    // 稳定排序落在 editorial-black 之后（cascade < ivory）。
+    // B2 U2：同口径新增 editorial-archival（Stitch 导出板块第五套），按 templateId
+    // 稳定排序落在最前（archival < black）。
+    // B2 柱廊批 U1（站长 2026-10-24 指令）：同口径新增 editorial-colonnade（编辑柱廊，
+    // Stitch 导出板块第六套），按 templateId 稳定排序落在 cascade 之后、ivory 之前
+    //（colonnade > cascade < ivory）。
+    // B2 格窗批 U2（站长 2026-10-24 指令）：同口径新增 editorial-lattice（编辑格窗，
+    // Stitch 导出板块第七套），按 templateId 稳定排序落在 ivory 之后、mono 之前
+    //（ivory < lattice < mono）。
+    // cimaise 迁移 M3：同口径新增 cimaise-portfolio（画轨，迁移任务书
+    // docs/dev/cimaise-template-migration-brief.md §5-S3），c < e，排序仍落最前。
     const ids = value.presets.map((preset) => preset.templateId).sort();
-    expect(ids).toEqual(['editorial-black', 'full-frame', 'strict-swap', 'user-xx']);
+    expect(ids).toEqual([
+      'cimaise-portfolio',
+      'editorial-archival',
+      'editorial-black',
+      'editorial-cascade',
+      'editorial-colonnade',
+      'editorial-ivory',
+      'editorial-lattice',
+      'editorial-mono',
+      'full-frame',
+      'strict-swap',
+      'user-xx',
+    ]);
     const user = value.presets.find((preset) => preset.templateId === 'user-xx');
     expect(user?.source).toBe('project');
     expect(user?.name['zh-CN']).toBe('用户模板 XX');

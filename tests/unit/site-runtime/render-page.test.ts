@@ -85,8 +85,13 @@ describe('renderPage / 内置预设 editorial-black', () => {
     // 内联 CSS 原样进入 <style>，textarea 之外不再改写。
     expect(html).toContain('.tpl-canvas {');
     expect(html).toContain("[data-slot='site.header']");
-    // 令牌块 = tokenNames ∩ tokens.defaults（editorial-black 只给 --radius）。
-    expect(html).toContain(':root{--radius: 0px;}');
+    // 令牌块 = tokenNames ∩ tokens.defaults（本夹具 ctx 只点名 4 个令牌；B2 S1 起
+    // editorial-black 的 tokens.defaults 声明全部 23 个 allowed 令牌的黑金默认值，值与
+    // packages/ui-tokens/src/tokens.css 逐字同源。升级裁决 2026-10-23：原断言
+    // `:root{--radius: 0px;}` 随 defaults 扩充同步更新）。
+    expect(html).toContain(
+      ':root{--canvas: #111211;--ink: #f0eee6;--radius: 0px;--gold: #ddc28e;}',
+    );
     expect(result.value).toMatchObject({ kind: 'page', path: 'index.html' });
   });
 

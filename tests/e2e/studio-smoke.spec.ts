@@ -19,7 +19,7 @@
  * `sessionStorage['psb.studio.token']` 读（client.ts），所以在导航前注入。
  * 界面反代也会补同一枚令牌，注入是为了让「浏览器直连 API」这条路径也被覆盖。
  */
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator, type Page, type Response } from '@playwright/test';
 
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -39,6 +39,46 @@ function readToken(): string {
     throw new Error(`session.json 形状不对：${raw}`);
   }
   return (parsed as { token: string }).token;
+}
+
+/**
+ * 等版式卡的初始加载彻底结束，再与版式 radio / 「预览变更」交互（2026-10-24 全量
+ * e2e 修复：B1 S4 预检用例在多 worker 并发下 180s 超时）。
+ *
+ * 根因：`TemplateSwapCard` 挂载时的 `reload()` 在 React StrictMode（开发模式
+ * effects 双跑，`main.tsx`）下拉**两次** `GET /api/templates`，每条响应落地都会
+ * 把选中重置回当前预设（`setSelected(result.value.current)`）。全量并发（多
+ * worker + 换模板夹具的双构建抢同一台 API 单进程）时第二条响应会晚到数秒：
+ * 用例夹在两条响应之间点选 radio，晚到的重置把选中清掉，「预览变更」回到
+ * disabled，用例卡在按钮 click 上直到 180s 测试超时（error-context 快照即
+ * 「radio 聚焦但未选中、按钮 disabled」）。
+ *
+ * 口径：`trackTemplateListResponses` 必须在 `goto` 之前调用（收集器要先于请求
+ * 挂上）；返回的 settle 函数等 ≥2 条 `/api/templates` 响应落地——此后没有第三次
+ * reload 来源，选中不再被清。`selectTemplateAndPreview` 把 check + 预览 click 包
+ * 进 `toPass` 重试，吸收「响应已落地、状态尚未应用」的最后几毫秒。
+ */
+function trackTemplateListResponses(page: Page): () => Promise<void> {
+  const responses: Response[] = [];
+  page.on('response', (response) => {
+    try {
+      if (new URL(response.url()).pathname === '/api/templates') {
+        responses.push(response);
+      }
+    } catch {
+      // URL 解析失败不可能是模板清单，忽略。
+    }
+  });
+  return () => expect.poll(() => responses.length, { timeout: 30_000 }).toBeGreaterThanOrEqual(2);
+}
+
+/** 选一个版式 radio 并打开「预览变更」弹层；容忍初始加载的最后一次选中重置。 */
+async function selectTemplateAndPreview(page: Page, radio: Locator): Promise<void> {
+  const previewButton = page.getByTestId('template-preview-button');
+  await expect(async () => {
+    await radio.check({ force: true });
+    await previewButton.click({ timeout: 5_000 });
+  }).toPass({ timeout: 30_000 });
 }
 
 test('打开项目 → 作品列表 5 件 → 构建预览后 iframe 有内容', async ({ page }) => {
@@ -272,16 +312,17 @@ test('模板换版：选预设 → 四块变更预览 → 确认 → 提示需�
     window.sessionStorage.setItem('psb.studio.token', token);
   }, readToken());
 
+  const templateListSettled = trackTemplateListResponses(page);
   await page.goto('/');
   const nav = page.getByRole('list', { name: '工作台导航' });
   await nav.getByRole('link', { name: '设置', exact: true }).click();
 
-  // 版式卡片：内置两个预设 + 当前用户模板；选「编辑黑金」，先看变更预览。
+  // 版式卡片：内置三个预设（B2 T2 起）+ 当前用户模板；选「编辑黑金」，先看变更预览。
   // 单选输入是视觉隐藏的（卡片整体可点），直接 check() 会卡在 actionability。
   const radio = page.getByRole('radio', { name: /编辑黑金/ });
   await expect(radio).toBeAttached();
-  await radio.check({ force: true });
-  await page.getByTestId('template-preview-button').click();
+  await templateListSettled(); // StrictMode 双拉取落地后再交互，防晚到的选中重置
+  await selectTemplateAndPreview(page, radio);
 
   const dialog = page.locator('[data-psb="confirm-dialog"]');
   await expect(dialog).toBeVisible();
@@ -617,14 +658,15 @@ test('模板换版：新模板不接受现有模块 → 预检拦住确认（B1 
       window.sessionStorage.setItem('psb.studio.token', token);
     }, readToken());
 
+    const templateListSettled = trackTemplateListResponses(page);
     await page.goto('/');
     const nav = page.getByRole('list', { name: '工作台导航' });
     await nav.getByRole('link', { name: '设置', exact: true }).click();
 
     const radio = page.getByRole('radio', { name: /受限模板/ });
     await expect(radio).toBeAttached();
-    await radio.check({ force: true });
-    await page.getByTestId('template-preview-button').click();
+    await templateListSettled(); // StrictMode 双拉取落地后再交互，防晚到的选中重置
+    await selectTemplateAndPreview(page, radio);
 
     const compatibility = page.getByTestId('swap-block-compatibility');
     await expect(compatibility).toContainText('这些模块类型不被新模板接受', {

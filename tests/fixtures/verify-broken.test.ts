@@ -88,7 +88,10 @@ const staged: string[] = [];
 afterEach(async () => {
   while (staged.length > 0) {
     const dir = staged.pop();
-    if (dir !== undefined) await rm(dir, { recursive: true, force: true });
+    // Windows 上句柄释放有延迟，删目录要带重试（同 `tests/fixtures/git-service/helpers.ts`）。
+    if (dir !== undefined) {
+      await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 20 });
+    }
   }
 });
 

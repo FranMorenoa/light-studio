@@ -185,6 +185,9 @@ async function renderToDist(
       locale,
       sourceFiles,
       allowPartial: build.allowPartial,
+      // 旧地址页的旧 slug 来源（build-output.md §9 / ADR-0048）：preview 构建与正式
+      // 产物物理分离（C4），各自对照各自的上一版——preview 读 `.preview` 系，不串。
+      prevLocaleDir: join(root, DIST_DIR, ...(build.preview ? [PREVIEW_DIR] : []), locale),
     });
     if (!plan.ok) {
       return { ok: false, failure: plan.failure };

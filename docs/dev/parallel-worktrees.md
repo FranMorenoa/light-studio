@@ -2,7 +2,7 @@
 title: 并行工作树
 summary: 什么时候值得拆工作树、目录与分支怎么命名、每个树的硬边界、一轮结束必须写什么、主会话怎么汇流并删树
 status: living
-updated: 2026-10-18
+updated: 2026-10-26
 sources:
   - AGENTS.md
   - docs/ROADMAP.md
@@ -136,3 +136,12 @@ docs/records/<YYYY-MM-DD>-<字母>-工作树手记.md 并提交，每条写清�
 - **不要为了让编辑器变绿去加 `paths`、加 `main`、或给包级 tsconfig 加 `customConditions`**：那是第二套解析机制，会与 `exports` 白名单打架（D-060）。
 - **不要为了让测试过而先 `build`**：阶段 1 没有构建步骤，测试跑的就是将来发布的那份源码。
 - 反例自查：把根 `tsconfig.json` 的 `customConditions` 注释掉，`pnpm typecheck` 必须报 `TS2307`；不报说明这条条件没生效。
+
+## 9. 工作树端口段（2026-10-26 起，ADR-0049 / D-188）
+
+并行走树的第一条隐性共享资源是端口：几份检出带同一份 Playwright 配置、共用同一对端口时，任两会话的门禁重叠就有一方快速失败（`reuseExistingServer: false` 是刻意设计，不改）。规则（细节与碰撞论证见 `docs/adr/0049-worktree-port-segments.md`）：
+
+- **主检出（含 CI 克隆与任何非链接克隆）不动**：e2e 4319/4320、视觉 4321/4322、公开站预设台账 4326-4333，与 2026-10-26 前完全一致。
+- **链接工作树零配置**：`tests/ports.ts` 按 `git worktree list` 里链接树路径字典序的名次，把本树的 e2e / 视觉 / 预设三组端口自动派生进保留段 4520-4559（12 口一块共 3 块），与基准段 4317-4333 零交集——主检出、B1 树、B2 树并行跑门禁互不相撞，还没升级到这条规则的旧分支树（仍打 43xx）也不会被新树撞到。
+- **容量与报错**：保留段容 3 棵链接树、单块容 8 套预设；超出、或 `worktree list` 里找不到本树，配置加载即报错。环境变量 `PSB_TEST_PORT_BASE=<段基址>` 可显式指定（1024-65524，占用 base…base+11），供第 4 棵树或名次漂移时人工错开。
+- **已知边界**：门禁运行中 `git worktree add/remove/prune` 会让名次漂移（已起的服务持旧端口、重启方拿新段）；真撞上时 `reuseExistingServer: false` 快速失败——错峰、删树或临时设 `PSB_TEST_PORT_BASE`，**不要改 `reuseExistingServer` 口径**。

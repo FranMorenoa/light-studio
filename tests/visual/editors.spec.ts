@@ -35,6 +35,14 @@ async function openWorkEditor(page: Page, workId: string): Promise<void> {
   await expect(page.locator('[data-psb="work-editor-stage"][data-image="ready"]')).toBeVisible({
     timeout: 30_000,
   });
+  // 「作品照片」strip 走同一张图片租约（useAssetImageUrl 异步解析），解析完成前
+  // 渲染的是占位 span 而非 <img>——主舞台 ready 不代表 strip 落地，占位未清时
+  // 截图会拿到「像素稳定但缺缩略图」的帧（2026-10-25 门禁实测：13164 px diff、
+  // 两次捕获稳定一致，document.images 等不到占位 span）。这里等占位清零；随后的
+  // waitForStablePixels 再对落成的 <img> 等 decode()，两层等待各管一段。
+  await expect(
+    page.locator('[data-psb="work-editor-strip"] .psb-media-strip-placeholder'),
+  ).toHaveCount(0, { timeout: 30_000 });
 }
 
 test('作品列表基线：1366×900', async ({ page }) => {

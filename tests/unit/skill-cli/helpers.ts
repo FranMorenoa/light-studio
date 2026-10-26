@@ -50,10 +50,10 @@ export function makeDeps(
   return { deps, out, err };
 }
 
-/** 每个用例一个干净目录（同名先删，避免上一个用例的残留）。 */
+/** Windows 上句柄释放有延迟，删目录要带重试（同 `tests/fixtures/git-service/helpers.ts`）。 */
 export async function freshDir(name: string): Promise<string> {
   const dir = join(TMP_ROOT, name);
-  await rm(dir, { recursive: true, force: true });
+  await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 20 });
   await mkdir(dir, { recursive: true });
   return dir;
 }
@@ -85,6 +85,6 @@ export async function copyTypicalFixture(name: string): Promise<string> {
 /** 测试结束时清干净；失败也清（`afterEach` 里调用）。 */
 export async function removeDir(dir: string): Promise<void> {
   if (existsSync(dir)) {
-    await rm(dir, { recursive: true, force: true });
+    await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 20 });
   }
 }

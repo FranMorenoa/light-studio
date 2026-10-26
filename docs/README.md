@@ -81,6 +81,8 @@ status: living
 - [ADR-0045：补授 checks.md 的状态句勘误](adr/0045-checks-status-sentence-erratum-backfill.md)
 - [ADR-0046：补授 testing.md 的状态句勘误](adr/0046-testing-status-sentence-erratum-backfill.md)
 - [ADR-0047：Studio 视觉回归层——范围、基线与门禁](adr/0047-studio-visual-regression-layer.md)
+- [ADR-0048：`prevManifest` 接线——`skill-cli` 构建链读上一版产物清单，使 `moved-alias` 旧地址页按既有契约生效](adr/0048-prevmanifest-wiring-moved-alias.md)
+- [ADR-0049：测试端口段按工作树错开——主检出保留 4321/4322，链接工作树确定性派生进保留段](adr/0049-worktree-port-segments.md)
 
 ## 开发与发布（dev/）
 
@@ -154,4 +156,16 @@ status: living
 - [B1 报告：Studio 视觉还原（工作树交付）](records/2026-10-22-b1-report.md)
 - [B1 工作树手记：Studio 视觉还原（feat/b1-visual）](records/2026-10-22-b1-工作树手记.md)
 - [B1 汇流记录：Studio 视觉还原（feat/b1-visual → main）](records/2026-10-22-b1-汇流.md)
+- [重建前参考图（editorial-black v1.0.0 夹具态，B2 S0）](records/2026-10-23-b2-before/README.md)
+- [B2 报告：站点模板内容（工作树交付）](records/2026-10-23-b2-report.md)
+- [B2 工作树手记：站点模板内容（feat/b2-templates）](records/2026-10-23-b2-工作树手记.md)
+- [B2 竞品深挖与数据面盘点（S0，2026-10-23）](records/2026-10-23-b2-竞品深挖.md) —— 本地三项只读深挖（hugo-theme-gallery / bridget / Publii）逐个写「它怎么做、值不值得抄、在我们契约下能不能做」；在线参考清单两批共 20 条来源（webAccess=ok）；数据面盘点：ComposedPage 全量投影、五种版式可及字段、detail.meta 拍摄参数口径与 I-12 / M08-R05 降级要求、落点清单
+- [Cimaise 只读盘点与布局映射表（cimaise 迁移 S1+S2，2026-10-25）](records/2026-10-25-cimaise-inventory.md) —— 迁移任务书 §5-S1 七项盘点：49 张截图索引与 3 张目验；导航/图像比例/标题层级/元数据 EXIF/空态页面结构；入口文件、PHP/Twig/Vite 依赖与运行时假设；可重建视觉规则与不可迁移服务端能力分界；许可证结论承接 M1（零可复用）；与本项目五类页面、三类模块、23 项令牌的映射；§5-S2 三张七行映射表（editorial 刊头 / masonry 原比例墙 / filmstrip+bento 帧序），templateId 暂定 cimaise-portfolio，三项待拍板
+- [画轨（cimaise-portfolio）第一套模板垂直切片（cimaise 迁移 M3/S3，2026-10-25）](records/2026-10-25-cimaise-m3-第一套模板垂直切片.md) —— 迁移任务书 §5-S3 + §7 提交 3：新预设 cimaise-portfolio「画轨」（纸面金轨）落地，五类 layouts 全覆盖；home（editorial 刊头）/gallery（masonry 原比例墙 + 侧栏索引）/detail-preset（胶片刻度带 + 帧序钩子）三版式真实构建；zh/en 双语、零绝对路径链接、hreflang、srcset 产物实核；单图/组照整体/无图/无 EXIF 数据面/缺可选文案状态断言全过；renderer 逐项跨度不可表达坐实（page.ts:503-510）退均匀 12 栏；零复制独立重写、逐文件来源登记
+- [画轨（cimaise-portfolio）补齐页面与状态（cimaise 迁移 M4/S4，2026-10-25）](records/2026-10-25-cimaise-m4-页面与状态.md) —— 迁移任务书 §5-S4 + §7 提交 4 前半：画轨补 custom/empty 桌面基线；状态断言扩到组照单详情入口与封面规则、详情缺图（G-1）、叙事页不被图库布局套用、list.empty 空态、撤下页与旧地址页不走模板（prepare 两遍真实构建触发 moved-alias，D-069）；灯箱按已定稿「不做」口径登记边界；登记「叙事页无页题」运行时缺口待拍板
+- [画轨（cimaise-portfolio）响应式、交互与可访问构建验证（cimaise 迁移 M5/S5，2026-10-25）](records/2026-10-25-cimaise-m5-响应式与可访问构建验证.md) —— 迁移任务书 §5-S5 + §7 提交 4 后半：390/767/1120/1600 四宽验证补齐——767/1600 各三张响应式像素基线、四宽×六页 DOM 扫描（无溢出/槽位无重叠/图片原比例/srcset/alt）、zh/en 全站链接爬取零死链；模板 CSS 过 scanStyles 与文本级扫描双检（零命中）；basePath 非空真实构建 134 引用全部可达（临时脚本实测）；登记 hreflang alternate 目标不跨语言的运行时缺口与「详情页无逐作品返回链接」数据面边界
+- [画轨（cimaise-portfolio）换模板与内容保留验证（cimaise 迁移 M6/S6，2026-10-25）](records/2026-10-25-cimaise-m6-换模板与内容保留.md) —— 迁移任务书 §5-S6 + §7 提交 5：同一份 typical 夹具上 full-frame → 画轨 → full-frame（换回）来回切换——页面清单/manifest 页面表/地址/导航链接/输入计数逐项一致，换回版与首版除迁址样本外 12/12 页逐字节一致且 presetDigest 复原；画轨锚点 var(--gold-dim)（七套模板唯画轨消费）；旧地址页/撤下页跨预设逐字节相等、空态占位正确、零绝对路径可独立打开；未映射模块双机制（换版检查阻断 + 渲染兜底标记）登记并实测
+- [Cimaise 迁移工作树手记（cimaise-template-migration，M1/S0）](records/2026-10-25-cimaise-工作树手记.md)
+- [Cimaise 来源与许可证审查（cimaise 迁移 S0，2026-10-25）](records/2026-10-25-cimaise-来源与许可证审查.md) —— 任务书 §3 五项审查：仓库 URL/commit/下载时间/本地只读路径；根 LICENSE 与 README 许可证说明（GPL-3.0-only 与 README:231「MIT licensed」冲突的裁定）；目标模板目录现状与逐文件来源规则；字体/图标/示例图/插件/外部脚本独立许可证状态；§3.3 资产四分法结论（零复制、可重建优先）与 S0 最小基线实测
+- [Cimaise 模板迁移验收报告（cimaise 迁移 M7/S7，2026-10-25）](records/2026-10-25-cimaise-验收报告.md) —— 迁移任务书 §5-S7 + §7 提交 6 + §8 验收清单销项：S0～S7 七片交付台账（M1 来源与许可证审查 → M2 盘点与映射 → M3 画轨垂直切片 → M4 页面与状态 → M5 响应式与可访问构建 → M6 换版内容保留 → M7 收尾）、各片门禁与验证真实数字、画轨 13 张基线清单、§8 十一项逐条销项、已实测/人工待办/未验证+原因/需要 ADR 四分清单
 - [记录层约定](records/README.md) —— docs/records/ 放什么、怎么命名、为什么只增不改；发布与治理变更记录的固定四项

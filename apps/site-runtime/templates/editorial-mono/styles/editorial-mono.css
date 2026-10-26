@@ -1,0 +1,132 @@
+/*
+ * 编辑银盐 / editorial-mono.css —— 主题层（无彩黑白：去金高对比，B2 T2）。
+ *
+ * 与 base.css 的分工：这里只放「银盐印相」的气质——颜色经令牌消费、墨线点缀、字距。
+ * 令牌取值不在本文件定义（TC-02：模板不得定义或覆盖设计令牌）：值由 template.json
+ * 的 tokens.defaults 声明、渲染时经 page.ts 的 tokenStyle 注入 :root，与
+ * packages/ui-tokens/src/tokens.css 同源。用户换主题 = 换这一份文件。
+ *
+ * 红线同 §7.3：零颜色字面量（TC-01）、零裸 px 字号/间距、无标签选择器（TC-06）、
+ * 无 !important（TC-08）。
+ *
+ * 色温口径：纯白画布（--canvas）、近黑墨字（--ink）、灰阶辅助；无彩 = 没有强调色——
+ * tokens.defaults 里 --gold 给的是中性灰占位值且**全套 CSS 不消费它**（去金），
+ * 强调一律走墨线。文字与点缀的对比度按契约 §7.1 ≥4.5:1 取值（对 --canvas 实算）：
+ * --ink ≈ 18.4:1、--muted ≈ 8.9:1、--subtle ≈ 5.0:1。
+ *
+ * 主题性格与另外两套编辑系列的明确差异（出处=竞品深挖手记
+ * docs/records/2026-10-23-b2-竞品深挖.md；无彩中性 chrome 的主证据线）：
+ * ① 模块小节标记与侧栏刊头从「金色线」改为「2px 墨线」——去金后的强调线；无彩
+ *    chrome 让位给照片的立场见 Aperture「image-first、chrome 压到最低」（§1.4.1 条 7）
+ *    与 hugo-theme-gallery 灯箱「纯黑底」的暗房语言（§1.1）；
+ * ② 媒体框衬底用 --media（§7.1 该令牌的批准用途：图片未加载时的底板）加 1px 发丝线，
+ *    悬停描边从黑金版的「变金」改为「变墨」——印相贴边装框（base 无衬边）；
+ * ③ 链接悬停是 2px 墨色粗下划线（黑金变金、纸白细铜线）——高对比的印刷批注；
+ *    计数与眉题用等宽表格数字与大字距（bridget 翻牌计数器 §1.2 条 4 的印样编号语言）。
+ */
+
+/* ---------- 文字色阶：主文字由 base 的 --ink 承担，这里给次级与辅注 ---------- */
+
+.tpl-lede,
+.tpl-caption {
+  color: var(--muted);
+}
+
+.tpl-empty {
+  border: 1px dashed var(--surface-edge);
+  letter-spacing: 0.12em;
+  color: var(--subtle);
+}
+
+[data-slot='page.footer'] .tpl-caption {
+  font-size: var(--text-xs);
+  letter-spacing: 0.06em;
+  color: var(--subtle);
+}
+
+/* ---------- 刊头与导航：chrome 压低——导航小一档、字距放宽（出处见头注 ①） ---------- */
+
+.tpl-brand {
+  letter-spacing: 0.06em;
+}
+
+.tpl-nav {
+  font-size: var(--text-sm);
+  letter-spacing: 0.14em;
+}
+
+/* ---------- 墨线：小节标记、侧栏刊头、参数刻度，全部去金换墨 ---------- */
+
+/* 眉题是页面身份（page.kind 原文），印样边注：等宽小字、大字距、大写（中文字形
+ * 不受 uppercase 影响，西文生效）；颜色走次级灰——无彩版不给眉题上强调色。 */
+.tpl-eyebrow {
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* gallery 版式目录侧栏（有目录内容、升为左栏时）的顶部标记：2px 墨线，与模块
+ * 标题竖向墨线同一出处（头注 ①）。 */
+.tpl-canvas:has(> [data-slot='page.aside'] .tpl-grid) > [data-slot='page.aside'] {
+  border-top: 2px solid var(--ink);
+}
+
+/* 模块标题的竖向墨线：编辑刊物式的小节标记，去金后用近黑墨（base 已给标题 serif
+ * 与降档字号）。 */
+.tpl-stack > .tpl-title {
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--ink);
+}
+
+/* 目录条目标题：升回主文字色，与简介/图注（次级色）拉开层级；衬线与字号在 base。 */
+.tpl-item .tpl-link.tpl-item-caption {
+  color: var(--ink);
+}
+
+/* 目录条目计数：等宽表格数字 + 大字距——印样编号（bridget 翻牌计数器的
+ * 固定宽等宽语言，§1.2 条 4；颜色走次级灰，去金）。 */
+.tpl-count {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+/* 拍摄参数区（S4）：每条参数左侧是墨色刻度线（参数区没有标题，用读数标记补层级）；
+ * mono 小字微调字距。文字保持次级色，墨只作 2px 线状点缀。 */
+[data-slot='detail.meta'] .tpl-caption {
+  border-left-color: var(--ink);
+  letter-spacing: 0.04em;
+}
+
+/* ---------- 链接与媒体框 ---------- */
+
+/* 链接悬停：文字保持墨色、2px 墨色下划线（头注 ③）。 */
+.tpl-link:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--ink);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+
+/* 媒体框：--media 底板（§7.1 批准用途——图片未加载时的底板；本预设的 e2e 样式锚点，
+ * 与 full-frame 同用一令牌、与纸白互斥）+ 1px 发丝线；悬停描边变墨（头注 ②）。
+ * 贴边装框：无衬边（纸白版的相纸留边在 base 就不存在）。 */
+.tpl-frame {
+  background-color: var(--media);
+  border: 1px solid var(--line);
+}
+
+.tpl-item .tpl-link:hover .tpl-frame,
+.tpl-item .tpl-link:focus-visible .tpl-frame {
+  border-color: var(--ink);
+}
+
+/* ---------- 点缀 ---------- */
+
+/* 选中文字用墨底白字反白——银盐印相的负像一瞬，是本主题少数允许墨成面的位置
+ * （小面积、瞬态）。 */
+.tpl-canvas ::selection {
+  background-color: var(--ink);
+  color: var(--canvas);
+}

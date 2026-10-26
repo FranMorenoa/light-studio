@@ -11,9 +11,12 @@
  *   为什么在配置顶层做而不是 globalSetup：Playwright 先起 webServer 再跑 globalSetup
  *   （runner 的 createGlobalSetupTasks 把 plugin setup 排在 globalSetup 之前），
  *   而服务启动时就要读到项目根。
- * - 两个服务：本机 API（`serve.mjs`，固定 4319）+ 界面 dev（Vite，4317）。
+ * - 两个服务：本机 API（`serve.mjs`）+ 界面 dev（Vite）。主检出固定 4319 / 4320；
+ *   链接工作树按 ADR-0049 / D-188 由 `tests/ports.ts` 派生进保留段 4520-4559
+ *   （e2e 占段内 +0/+1），与视觉层 4321/4322、预设台账同段错开，跨工作树门禁
+ *   并行不再互撞。
  *   界面反代读 `<项目>/.studio/session.json` 补令牌，所以 `PSB_STUDIO_PROJECT` 必须给。
- * - 端口 4319 不用默认 4318：开发机常同时开着别的会话，固定一个不常用的端口，
+ * - 主检出 API 端口不用默认 4318：开发机常同时开着别的会话，固定一个不常用的端口，
  *   `reuseExistingServer: false` 让端口被占时直接报错，而不是误连到别的项目。
  */
 import { defineConfig, devices } from '@playwright/test';
@@ -21,11 +24,13 @@ import { defineConfig, devices } from '@playwright/test';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { TEST_PORTS } from './tests/ports.js';
+
 const REPO_ROOT = dirname(fileURLToPath(import.meta.url));
 const PROJECT_DIR = join(REPO_ROOT, 'tests', '.tmp', 'e2e-studio');
-const API_PORT = 4319;
-// 4317 是 Studio 的默认开发端口，开发机上可能正跑着别的会话/原型服务；e2e 用 4320 避开。
-const UI_PORT = 4320;
+const API_PORT = TEST_PORTS.e2eApi;
+// 4317 是 Studio 的默认开发端口，开发机上可能正跑着别的会话/原型服务；主检出 e2e 用 4320 避开。
+const UI_PORT = TEST_PORTS.e2eUi;
 const UI_ORIGIN = `http://127.0.0.1:${String(UI_PORT)}`;
 
 export default defineConfig({

@@ -465,3 +465,96 @@ describe('删除页面的旧地址落点（build-output.md §9、ADR-0038 §2.4�
     expect(html).toContain('col-page');
   });
 });
+
+describe('§9 旧地址页的 prevManifest 接线（build-output.md §9 / ADR-0016 D-069 / ADR-0048）', () => {
+  /** 把唯一作品的地址 `morning` 改成 `dawn`（真实改动面：`project.json` 一个字段）。 */
+  async function renameWorkAddress(dir: string): Promise<void> {
+    const projectFile = join(dir, 'project.json');
+    const data = JSON.parse(readFileSync(projectFile, 'utf8')) as {
+      addresses: Record<string, Record<string, string>>;
+    };
+    data.addresses['zh-CN'] = {
+      ...data.addresses['zh-CN'],
+      [WORK_ID]: 'dawn',
+    };
+    await writeTextAtomic(projectFile, `${JSON.stringify(data, null, 2)}\n`);
+  }
+
+  it('改地址后重建：旧地址落 moved-alias 页，noindex 且去向指新地址', async () => {
+    const dir = await project('build-moved-alias');
+    expect((await run(['build', '--root', dir], dir)).code).toBe(0);
+    await renameWorkAddress(dir);
+    expect((await run(['build', '--root', dir], dir)).code).toBe(0);
+
+    // 新地址是普通详情页；旧地址是别名页（§9：落在旧 slug 的 <old-slug>/index.html）。
+    expect(existsSync(join(dir, 'dist', 'zh-CN', 'dawn', 'index.html'))).toBe(true);
+    expect(existsSync(join(dir, 'dist', 'zh-CN', 'morning', 'index.html'))).toBe(true);
+
+    const pages = manifestOf(dir, 'zh-CN')['pages'] as {
+      id: string;
+      kind: string;
+      address: string;
+      indexable: boolean;
+    }[];
+    const alias = pages.find((page) => page.id === WORK_ID && page.kind === 'moved-alias');
+    expect(alias?.address).toBe('morning');
+    expect(alias?.indexable).toBe(false);
+
+    const html = readFileSync(join(dir, 'dist', 'zh-CN', 'morning', 'index.html'), 'utf8');
+    expect(html).toContain('noindex');
+    expect(html).toContain('dawn/index.html');
+  });
+
+  it('上一版清单缺失（dist 被删）：重建成功且不生成旧地址页（§9 退化口径）', async () => {
+    const dir = await project('build-moved-alias-no-prev');
+    expect((await run(['build', '--root', dir], dir)).code).toBe(0);
+    await removeDir(join(dir, 'dist'));
+    await renameWorkAddress(dir);
+
+    const result = await run(['build', '--root', dir], dir);
+
+    expect(result.code).toBe(0);
+    expect(result.json.ok).toBe(true);
+    expect(existsSync(join(dir, 'dist', 'zh-CN', 'dawn', 'index.html'))).toBe(true);
+    expect(existsSync(join(dir, 'dist', 'zh-CN', 'morning', 'index.html'))).toBe(false);
+    const pages = manifestOf(dir, 'zh-CN')['pages'] as { kind: string }[];
+    expect(pages.some((page) => page.kind === 'moved-alias')).toBe(false);
+  });
+
+  it('上一版清单损坏：按退化口径不报错、不生成旧地址页（清单是缓存不是真相）', async () => {
+    const dir = await project('build-moved-alias-corrupt-prev');
+    expect((await run(['build', '--root', dir], dir)).code).toBe(0);
+    await writeTextAtomic(join(dir, 'dist', 'zh-CN', 'site-manifest.json'), '{"pages": oops');
+    await renameWorkAddress(dir);
+
+    const result = await run(['build', '--root', dir], dir);
+
+    expect(result.code).toBe(0);
+    expect(result.json.ok).toBe(true);
+    const pages = manifestOf(dir, 'zh-CN')['pages'] as { kind: string }[];
+    expect(pages.some((page) => page.kind === 'moved-alias')).toBe(false);
+  });
+
+  it('preview 与正式产物各自对照（C4）：preview 不从正式清单结转旧地址页', async () => {
+    const dir = await project('build-moved-alias-preview');
+    expect((await run(['build', '--root', dir], dir)).code).toBe(0);
+    await renameWorkAddress(dir);
+    expect((await run(['build', '--root', dir, '--preview'], dir)).code).toBe(0);
+
+    // preview 系自己的上一版清单不存在（首次 preview）→ 不生成旧地址页。
+    const preview = JSON.parse(
+      readFileSync(join(dir, 'dist', '.preview', 'zh-CN', 'site-manifest.json'), 'utf8'),
+    ) as { pages: { kind: string; address: string }[] };
+    expect(preview.pages.some((page) => page.kind === 'moved-alias')).toBe(false);
+    expect(existsSync(join(dir, 'dist', '.preview', 'zh-CN', 'morning', 'index.html'))).toBe(false);
+
+    // 正式目录还是第一次构建的产物，未被 preview 构建（或其对照源）碰过。
+    const formal = manifestOf(dir, 'zh-CN')['pages'] as {
+      id: string;
+      kind: string;
+      address: string;
+    }[];
+    expect(formal.find((page) => page.id === WORK_ID)?.address).toBe('morning');
+    expect(formal.some((page) => page.kind === 'moved-alias')).toBe(false);
+  });
+});

@@ -19,6 +19,11 @@ export default defineConfig({
   },
   test: {
     include: ['tests/**/*.test.ts', 'tests/**/*.test.tsx'],
+    // 单测大量真实 spawn `git`（git-service / skill-cli / fixtures），Windows 上子进程
+    // 启动受杀软与磁盘影响波动很大（实测一条过的用例能到 6s+，且慢点在用例间漂移），
+    // 默认 5s 会造成与用例逻辑无关的超时失败；放宽到 30s，只影响慢机器，不改变断言。
+    testTimeout: 30_000,
+    hookTimeout: 30_000,
     // `tests/perf/` 是 G-12 的测量脚本，会真构建一遍样本，只在人工跑
     // `pnpm perf:measure` 时执行（performance.md §3.4：不进 pnpm check）。
     exclude: ['node_modules/**', 'tests/.tmp/**', 'tests/e2e/**', 'tests/perf/**', '**/dist/**'],

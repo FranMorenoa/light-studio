@@ -1,0 +1,89 @@
+{
+  "templateId": "editorial-colonnade",
+  "version": "2.0.0",
+  "contractVersion": 1,
+  "minRuntime": "0.1.0",
+  "name": {
+    "zh-CN": "编辑柱廊",
+    "en-US": "Editorial Colonnade"
+  },
+  "slots": [
+    { "name": "site.header", "accepts": [], "required": true },
+    { "name": "site.nav", "accepts": [], "required": false },
+    { "name": "page.hero", "accepts": [], "required": true },
+    {
+      "name": "page.body",
+      "accepts": ["catalog", "section", "gallery"],
+      "required": true
+    },
+    { "name": "page.aside", "accepts": ["catalog"], "required": false },
+    { "name": "page.footer", "accepts": [], "required": true },
+    { "name": "detail.meta", "accepts": [], "required": true },
+    { "name": "detail.gallery", "accepts": [], "required": true },
+    { "name": "list.item", "accepts": [], "required": false },
+    { "name": "list.empty", "accepts": [], "required": false }
+  ],
+  "layouts": {
+    "home": ["site.header", "page.hero", "page.body", "page.footer"],
+    "about": ["site.header", "page.body", "page.footer"],
+    "gallery": ["site.header", "page.aside", "page.body", "page.footer"],
+    "detail-preset": ["site.header", "detail.meta", "detail.gallery", "page.footer"],
+    "custom": ["site.header", "page.body", "page.footer"]
+  },
+  "tokens": {
+    "allowed": [
+      "--canvas",
+      "--ink",
+      "--muted",
+      "--subtle",
+      "--line",
+      "--gold",
+      "--focus",
+      "--raised",
+      "--surface-edge",
+      "--hover",
+      "--serif",
+      "--sans",
+      "--mono",
+      "--text-title",
+      "--text-base",
+      "--text-sm",
+      "--text-xs",
+      "--space-2",
+      "--space-3",
+      "--space-4",
+      "--space-5",
+      "--space-6",
+      "--radius",
+      "--public-max"
+    ],
+    "defaults": {
+      "--canvas": "#141516",
+      "--raised": "#1d1f20",
+      "--hover": "#27292b",
+      "--media": "#0d0e0f",
+      "--line": "#3d3a31",
+      "--surface-edge": "#6b6455",
+      "--ink": "#e9e8e4",
+      "--muted": "#cfc5b0",
+      "--subtle": "#a29c8c",
+      "--gold": "#e2bd4f",
+      "--focus": "0 0 0 3px #e2bd4f66",
+      "--serif": "'Noto Serif SC', 'Songti SC', 'SimSun', serif",
+      "--sans": "'Microsoft YaHei', 'PingFang SC', sans-serif",
+      "--mono": "'Cascadia Code', Consolas, monospace",
+      "--text-title": "24px",
+      "--text-base": "14px",
+      "--text-sm": "13px",
+      "--text-xs": "12px",
+      "--space-2": "8px",
+      "--space-3": "12px",
+      "--space-4": "16px",
+      "--space-5": "24px",
+      "--space-6": "32px",
+      "--radius": "0px",
+      "--public-max": "1280px"
+    }
+  },
+  "styles": ["styles/base.css", "styles/editorial-colonnade.css"]
+}
