@@ -541,6 +541,10 @@ export const zhCNMessages = {
     },
     pendingTitle: '预览还没有就绪',
     pendingDescription: '预览是临时构建，与已发布产物分开存放；构建完成后这里会内嵌展示站点。',
+    exportZip: '导出 zip',
+    exporting: '正在导出…',
+    exportDone: '已导出到 {file}',
+    exportNeedBuild: '还没有构建产物，先构建再导出。',
   },
   publish: {
     heading: '发布',
@@ -1252,6 +1256,10 @@ export const enMessages = {
     pendingTitle: 'Preview is not ready yet',
     pendingDescription:
       'The preview is a temporary build stored apart from the published artefacts; the site is embedded here once built.',
+    exportZip: 'Export zip',
+    exporting: 'Exporting…',
+    exportDone: 'Exported to {file}',
+    exportNeedBuild: 'No build artefacts yet; build first, then export.',
   },
   publish: {
     heading: 'Publish',

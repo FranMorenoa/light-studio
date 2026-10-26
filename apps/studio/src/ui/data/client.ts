@@ -19,6 +19,7 @@ import type {
   CheckPayload,
   CollectionIdPayload,
   CreateWorkRequest,
+  ExportPayload,
   HealthPayload,
   ImportApplyPayload,
   ImportApplyRequest,
@@ -131,6 +132,13 @@ export interface StudioClient {
   publish(): Promise<ApiResult<PublishPayload>>;
   /** 最近一次发布记录（`GET /api/publish-record`；没有发布过给 precondition / not-found）。 */
   publishRecord(): Promise<ApiResult<PublishRecordPayload>>;
+  /**
+   * 导出 zip（`POST /api/export`，studio-http.md §3，ADR-0050）：body 恒为 `{}`——
+   * 与发布同款纪律，路由**不接受任何参数**。同步直回（只读打包 dist/，秒级，
+   * 不进 runner、不发 SSE）；成功载荷的 `out` 是导出文件的绝对路径；
+   * `dist/` 缺失给 precondition / dist-missing。
+   */
+  exportZip(): Promise<ApiResult<ExportPayload>>;
   /** 模板清单（`GET /api/templates`，Wave 5 S4）：内置预设 + 当前预设（用户模板时）。 */
   templates(): Promise<ApiResult<TemplatesPayload>>;
   /**
@@ -283,6 +291,7 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
     buildPreview: (input) => post<BuildPayload>('/api/build', input ?? {}),
     publish: () => post<PublishPayload>('/api/publish', {}),
     publishRecord: () => request<PublishRecordPayload>('/api/publish-record'),
+    exportZip: () => post<ExportPayload>('/api/export', {}),
     templates: () => request<TemplatesPayload>('/api/templates'),
     swapTemplate: (preset) => post<TemplateSwapPayload>('/api/template', { preset }),
     duplicateTemplate: (input) => post<TemplateDuplicatePayload>('/api/templates/duplicate', input),

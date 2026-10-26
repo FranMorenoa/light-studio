@@ -27,8 +27,13 @@ import {
 } from '../../../../apps/studio/src/ui/features/publish/publish-state.js';
 import type { BlockingItem } from '../../../../apps/studio/src/ui/features/publish/publish-state.js';
 import { zhCNMessages } from '../../../../apps/studio/src/ui/app/messages.js';
+import {
+  exportStateFromResult,
+  initialExportState,
+} from '../../../../apps/studio/src/ui/features/publish/export-state.js';
 
 const TEXT = zhCNMessages.publish;
+const EXPORT_TEXT = zhCNMessages.preview;
 
 const OK_RECORD = {
   publishId: '01JD8Q2W3X4Y5Z6A7B8C9DP001',
@@ -69,10 +74,14 @@ function viewProps(overrides: Partial<PublishPanelViewProps> = {}): PublishPanel
     confirmOpen: false,
     canReveal: false,
     copiedPath: null,
+    exportState: initialExportState,
+    exportToast: null,
     onOpenConfirm: () => undefined,
     onCancelConfirm: () => undefined,
     onConfirmPublish: () => undefined,
     onRecheck: () => undefined,
+    onExport: () => undefined,
+    onBuild: () => undefined,
     onOpenTarget: () => undefined,
     onCopyPath: () => undefined,
     onRevealPath: () => undefined,
@@ -244,6 +253,74 @@ describe('S5 成功与失败', () => {
     for (const item of TEXT.nextItems) {
       expect(out).toContain(item);
     }
+  });
+});
+
+describe('导出 zip（ADR-0050）', () => {
+  it('按钮常驻：data-psb="export-zip"，空闲可点，导出中禁用并显示「正在导出…」', () => {
+    const idle = html(viewProps());
+    expect(idle).toContain('data-psb="export-zip"');
+    expect(idle).toContain(`>${EXPORT_TEXT.exportZip}</button>`);
+    expect(idle).not.toContain(EXPORT_TEXT.exportNeedBuild);
+
+    const running = html(viewProps({ exportState: { status: 'running' } }));
+    expect(running).toContain(EXPORT_TEXT.exporting);
+    expect(buttonTag(running, 'export-zip')).toContain('disabled');
+  });
+
+  it('dist-missing：行内提示「先构建再导出」+ 构建入口；失败帧按 errorKind 查表', () => {
+    const missing = html(viewProps({ exportState: { status: 'dist-missing' } }));
+    expect(missing).toContain('data-testid="export-dist-missing"');
+    expect(missing).toContain(EXPORT_TEXT.exportNeedBuild);
+    expect(missing).toContain(EXPORT_TEXT.build);
+
+    const failed = html(viewProps({ exportState: { status: 'failed', errorKind: 'env' } }));
+    expect(failed).toContain('data-testid="export-failure"');
+    expect(failed).toContain(TEXT.failures['env']);
+  });
+
+  it('成功：toast 报「已导出到 <文件名>」；「在文件夹中显示」只在有壳桥时渲染', () => {
+    const doneState = {
+      status: 'done' as const,
+      fileName: 'site-20261026-120000.zip',
+      outPath: 'C:/p/exports/site-20261026-120000.zip',
+    };
+    const browser = html(viewProps({ exportState: doneState, exportToast: doneState.fileName }));
+    expect(browser).toContain('已导出到 site-20261026-120000.zip');
+    expect(browser).not.toContain('data-psb="export-reveal"');
+
+    const shell = html(
+      viewProps({ canReveal: true, exportState: doneState, exportToast: doneState.fileName }),
+    );
+    expect(shell).toContain('data-psb="export-reveal"');
+    expect(shell).toContain(TEXT.revealFolder);
+  });
+
+  it('exportStateFromResult：dist-missing 单列，文件名跨分隔符取尾段，未知归 internal', () => {
+    expect(
+      exportStateFromResult({
+        ok: false,
+        errorKind: 'precondition',
+        precondition: { reason: 'dist-missing' },
+      }),
+    ).toEqual({ status: 'dist-missing' });
+    expect(
+      exportStateFromResult({ ok: true, value: { out: 'C:\\p\\exports\\site-a.zip' } }),
+    ).toEqual({ status: 'done', fileName: 'site-a.zip', outPath: 'C:\\p\\exports\\site-a.zip' });
+    expect(exportStateFromResult({ ok: true, value: { out: '/tmp/exports/site-b.zip' } })).toEqual({
+      status: 'done',
+      fileName: 'site-b.zip',
+      outPath: '/tmp/exports/site-b.zip',
+    });
+    expect(exportStateFromResult({ ok: false, errorKind: 'locked' })).toEqual({
+      status: 'failed',
+      errorKind: 'locked',
+    });
+    expect(exportStateFromResult({ ok: false })).toEqual({
+      status: 'failed',
+      errorKind: 'internal',
+    });
+    expect(initialExportState).toEqual({ status: 'idle' });
   });
 });
 
