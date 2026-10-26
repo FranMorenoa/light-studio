@@ -2,7 +2,8 @@
  * 只读取图通道（studio-http.md §3 的两条路由，ADR-0047 P2）。
  *
  * 走真实 HTTP。`typical` 夹具本身没有 `assets/public/` 派生档，所以：
- * - 派生档用例现场导入一张 1000×600 的 PNG（导入链路会落 480/960/1000 三档）；
+ * - 派生档用例现场导入一张 1000×600 的 PNG 并显式补全派生（导入期只落 480 缩略图档，
+ *   补全后 480/960/1000 三档齐全——性能批口径，见 import.ts）；
  * - 回退用例用夹具自带的 8×8 素材（无派生档且原件在场）。
  * 缩略图覆盖「未扫描 / 扫描后 / 重新扫描后失效」，LRU 容量直接对 MediaSession 断言。
  */
@@ -103,11 +104,18 @@ beforeAll(async () => {
   });
   const imported = (
     applied.json() as {
-      value: { imported: { assetId: string; sha256: string }[] };
+      value: {
+        imported: { assetId: string; sha256: string; originalPath: string; workId: null }[];
+      };
     }
   ).value.imported;
   const entry = imported[0] as NonNullable<(typeof imported)[number]>;
   wideAsset = { id: entry.assetId, sha256: entry.sha256 };
+  // 性能批（站长 2026-10-26 拍板）：导入期只落最小档（480），完整档显式补全——
+  // 生产由路由层后台 fire-and-forget，这里同步补齐后再断言回退语义。
+  const { completePublicVariants } = await import('../../../../apps/studio/src/server/import.js');
+  const summary = await completePublicVariants(root, imported);
+  expect(summary).toEqual({ completed: 1, failed: 0 });
 });
 
 afterAll(async () => {

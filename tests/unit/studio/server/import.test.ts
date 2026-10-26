@@ -392,3 +392,48 @@ describe('POST /api/import/apply（空项目：content/assets.json 缺失）', (
     }
   });
 });
+
+describe('导入期缩略图 + 后台补全（性能批，站长 2026-10-26 拍板）', () => {
+  it('宽图导入只落最小档（480），完整档由 completePublicVariants 补齐', async () => {
+    // 800 宽的图：planVariants → [480, 800]（固定档 480 + cap 800）。
+    const dir = await freshDir('import-photos-wide');
+    await writeFile(join(dir, 'wide.png'), makePng(800, 600, 42));
+    const response = await api(server, 'POST', '/api/import/apply', {
+      body: { directory: dir, files: [join(dir, 'wide.png')], createWorks: false },
+    });
+    const envelope = response.json() as ApplyEnvelope;
+    expect(envelope.ok).toBe(true);
+    const imported = envelope.value?.imported ?? [];
+    expect(imported).toHaveLength(1);
+    const entry = imported[0] as { sha256: string };
+    const publicDir = join(root, 'assets', 'public', entry.sha256);
+
+    // 导入期（锁内）：只有最小档 480 的 webp/avif；800 档不在。
+    let names = (await readdir(publicDir)).sort();
+    expect(names).toEqual(['480.avif', '480.webp']);
+
+    // 后台补全（锁外）：显式调用（单测关了路由层自动触发），缓存复用只补缺档。
+    const { completePublicVariants } = await import('../../../../apps/studio/src/server/import.js');
+    const summary = await completePublicVariants(root, imported);
+    expect(summary).toEqual({ completed: 1, failed: 0 });
+    names = (await readdir(publicDir)).sort();
+    expect(names).toEqual(['480.avif', '480.webp', '800.avif', '800.webp']);
+    // 480 档没有被重编码（缓存复用）：mtime 不变太脆，断言文件仍在且非空即可。
+    for (const name of names) {
+      expect((await stat(join(publicDir, name))).size).toBeGreaterThan(0);
+    }
+  });
+
+  it('completePublicVariants 对缺原件的条目按张计数失败、不打断其余', async () => {
+    const { completePublicVariants } = await import('../../../../apps/studio/src/server/import.js');
+    const summary = await completePublicVariants(root, [
+      {
+        assetId: 'x',
+        sha256: 'a'.repeat(64),
+        originalPath: 'assets/originals/gone.png',
+        workId: null,
+      },
+    ]);
+    expect(summary).toEqual({ completed: 0, failed: 1 });
+  });
+});

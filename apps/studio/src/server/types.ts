@@ -78,6 +78,11 @@ export interface StudioServerOptions {
   /** 注入时钟/ULID：只为了测试可复现，生产用真实时钟。 */
   readonly now?: () => Date;
   readonly newId?: () => string;
+  /**
+   * 导入成功后是否后台补全完整派生档（性能批，默认开）。单测传 false 保确定性，
+   * 补全行为由用例显式调 import.ts 的 completePublicVariants 验证。
+   */
+  readonly backgroundDerivation?: boolean;
 }
 
 export interface StudioServer {

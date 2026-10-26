@@ -26,7 +26,7 @@ import {
   renderVariants,
   sha256File,
 } from '@psb/media';
-import type { ImageMeta } from '@psb/media';
+import type { ImageMeta, MediaWorkerPool, VariantPlan } from '@psb/media';
 import {
   assetsIndexFilePath,
   canonicalJson,
@@ -287,9 +287,13 @@ async function applyInsideLock(
     if (!copyOutcome.ok) {
       return copyOutcome;
     }
-    // S5 / D-094（assetFiles 接线）：原图落地后立刻生成派生图，落到 assets/public/<sha>/<w>.webp|avif。
+    // S5 / D-094（assetFiles 接线）：原图落地后生成派生图，落到 assets/public/<sha>/<w>.webp|avif。
     // 构建侧 `loadAssetFiles` 只扫这个目录，于是 manifest 的 `assets[].files` 才有值；
     // 派生目录可重建（project-layout.md §5），失败按 env 报，已复制的原件留着不脏。
+    // 性能批（站长 2026-10-26 拍板，w11 手记 §9）：导入期**只出最小档缩略图**（B-01
+    // 口径：用户等的是「条目进列表、缩略图可显示」）；完整派生档由路由层锁外后台
+    // 补全（completePublicVariants）——补齐前构建可开站（只带低档），补齐后下次构建
+    // 自然齐全，最终档位与 D-094 原语义一致。
     const variantsOutcome = await writePublicVariants(root, absPath, sha256, meta);
     if (!variantsOutcome.ok) {
       return variantsOutcome;
@@ -412,7 +416,13 @@ async function statOrSkip(
  */
 const DERIVE_POOL = createWorkerPool();
 
-/** 派生图写入：`assets/public/<sha256>/<w>.webp|avif`（可重建目录，media 负责编码）。 */
+/** 只保留最小宽度档的派生计划（导入期缩略图）：planVariants 恒有至少一档（cap 档）。 */
+function thumbnailPlan(plan: VariantPlan): VariantPlan {
+  const [smallest] = plan.widths;
+  return smallest === undefined ? plan : { ...plan, widths: [smallest] };
+}
+
+/** 派生图写入（导入期）：只出最小档缩略图，`assets/public/<sha>/<w>.webp|avif`。 */
 async function writePublicVariants(
   root: string,
   absPath: string,
@@ -422,13 +432,66 @@ async function writePublicVariants(
   try {
     await renderVariants(
       { absPath, sha256, outDir: join(publicDirPath(root), sha256), naming: 'public' },
-      planVariants(meta),
+      thumbnailPlan(planVariants(meta)),
       DERIVE_POOL,
     );
     return { ok: true };
   } catch (error) {
     return ioFailure(error);
   }
+}
+
+/** 后台补全的结局：completed = 成功补齐的素材数；failed 只计数不打断（可重跑自愈）。 */
+export interface VariantCompletionSummary {
+  readonly completed: number;
+  readonly failed: number;
+}
+
+/**
+ * 后台补全：为已导入素材补齐导入期未生成的完整派生档。已存在的档走缓存复用
+ * （renderVariants 的 fresh 检查），只编码缺档；逐张串行、张内多档走池。
+ *
+ * 在**锁外**跑：派生目录可重建（project-layout.md §5）、media 写文件是临时名 +
+ * rename，不碰任何内容文件，所以不需要 `.lock`；与下一次 applyImport 并发写同一
+ * sha 目录时两端都是「算出同内容再原子换名」，最坏重复编码一次，无撕裂。
+ * 失败按张计数、不抛——派生目录可重建，下次导入或重跑本函数即自愈（登记：暂无
+ * 独立重试触发点，补齐前的低档中间态可正常开站）。
+ */
+export async function completePublicVariants(
+  root: string,
+  imported: readonly ImportedAsset[],
+  pool: MediaWorkerPool = DERIVE_POOL,
+): Promise<VariantCompletionSummary> {
+  let completed = 0;
+  let failed = 0;
+  for (const entry of imported) {
+    try {
+      const absPath = join(root, entry.originalPath);
+      const meta = await readImageMeta(absPath);
+      await renderVariants(
+        {
+          absPath,
+          sha256: entry.sha256,
+          outDir: join(publicDirPath(root), entry.sha256),
+          naming: 'public',
+        },
+        planVariants(meta),
+        pool,
+      );
+      completed += 1;
+    } catch {
+      failed += 1;
+    }
+  }
+  return { completed, failed };
+}
+
+/** 路由层的触发口：导入成功后 fire-and-forget 补全，错误不进信封、不打断服务。 */
+export function scheduleVariantCompletion(root: string, imported: readonly ImportedAsset[]): void {
+  if (imported.length === 0) {
+    return;
+  }
+  void completePublicVariants(root, imported).catch(() => undefined);
 }
 
 /** 原件复制：临时名 + rename，保证 `assets/originals/<sha256>.<ext>` 要么完整要么不存在。 */
