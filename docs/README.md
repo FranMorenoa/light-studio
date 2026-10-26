@@ -175,4 +175,5 @@ status: living
 - [G-12 性能预算复测记录（B-01/B-02/B-04 首次实测）](records/2026-10-26-perf-rebaseline.md) —— 波次 3 S2 用 pnpm perf:measure 复测四个预算：B-03/B-04 达标，B-01（端到端超集）与 B-02 实测超预算且 B-01 规格口径通路不存在；另发现空项目首次导入被拒的产品缺陷
 - [Studio「导出 zip」按钮方案手记（ADR-0050 待开）](records/2026-10-26-studio-export-方案手记.md)
 - [W11 工作树手记：波次 3 收尾批（feat/wave11-deploy）](records/2026-10-26-w11-工作树手记.md)
+- [波次 3 收尾批报告（wave11-deploy）](records/2026-10-26-wave3-report.md) —— S0～S6 全落地——卸载器删除用户数据、mock 通路删除与 G-12 四预算首实测、B5 复核（焦点恢复）、B2 五缺口销项、托管出口指引；含每片提交、门禁真实数字、基线重制清单、销项对照表与未验证项
 - [记录层约定](records/README.md) —— docs/records/ 放什么、怎么命名、为什么只增不改；发布与治理变更记录的固定四项
