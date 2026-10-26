@@ -55,6 +55,7 @@ export type {
   BuildArgs,
   CheckArgs,
   CommandName,
+  ExportArgs,
   GlobalArgs,
   InitArgs,
   Invocation,
