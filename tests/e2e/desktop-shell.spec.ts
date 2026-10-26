@@ -318,7 +318,7 @@ test('通知：窗口隐藏时构建完成才通知，点击回到窗口', async
     .getByRole('list', { name: '工作台导航' })
     .getByRole('link', { name: '预览', exact: true })
     .click();
-  await expect(page.getByRole('heading', { name: '预览', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '站点预览', exact: true })).toBeVisible();
   await app.evaluate(({ BrowserWindow }) => {
     BrowserWindow.getAllWindows()[0]?.hide();
   });
