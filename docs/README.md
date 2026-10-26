@@ -83,6 +83,9 @@ status: living
 - [ADR-0047：Studio 视觉回归层——范围、基线与门禁](adr/0047-studio-visual-regression-layer.md)
 - [ADR-0048：`prevManifest` 接线——`skill-cli` 构建链读上一版产物清单，使 `moved-alias` 旧地址页按既有契约生效](adr/0048-prevmanifest-wiring-moved-alias.md)
 - [ADR-0049：测试端口段按工作树错开——主检出保留 4321/4322，链接工作树确定性派生进保留段](adr/0049-worktree-port-segments.md)
+- [ADR-0050：Studio「导出 zip」按钮——`POST /api/export` 同步直回，复用 `runExport` 落 `<project>/exports/`](adr/0050-studio-export-zip.md)
+- [ADR-0051：`skill-commands.md` §2.1 落地阶段列勘误——13 条内容与结构命令「待实现」改「阶段 2」](adr/0051-skill-commands-implementation-labels-erratum.md)
+- [ADR-0052：M04-R05「曾公开一图组照」发布级升级——按 D-038 既有设计在 validation 装配层实现，不新增 code](adr/0052-publish-level-series-single-member.md)
 
 ## 开发与发布（dev/）
 

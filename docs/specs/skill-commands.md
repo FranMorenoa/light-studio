@@ -55,19 +55,19 @@ sources:
 | `psb publish` | 重新构建 → 前置校验 → 写 `publish-record.json` → 原子替换正式产物 | 是 | 是 | 阶段 2 |
 | `psb session begin\|status\|end\|force-unlock` | 申请 / 查询 / 释放 AI 只读交接会话 | 是（仅 `.lock`） | 见 §4 | 阶段 1（`begin` / `status` / `end`） |
 | `psb verify` | **别名**，等价 `psb check --level publish` | 否 | 否 | 阶段 2 |
-| `psb content list` | 目录卡：id、名称、所属、状态、路径；坏文件列末尾并计数 | 否 | 否 | 待实现（ADR-0037） |
-| `psb content show` | 单实体完整 JSON + 源文件路径 + 引用它的页面 | 否 | 否 | 待实现（ADR-0037） |
-| `psb content work create` | 由素材 id 建作品骨架（1 个 = single、多个 = series） | 是 | 是 | 待实现（ADR-0037） |
-| `psb content work delete` | 移入 `.trash/`（ADR-0038），返回牵连清单 | 是 | 是 | 待实现（ADR-0037） |
-| `psb content collection create` | 建合集骨架，缺省名「未命名合集」 | 是 | 是 | 待实现（ADR-0037） |
-| `psb content collection delete` | 移入 `.trash/`，返回牵连清单；不级联 | 是 | 是 | 待实现（ADR-0037） |
-| `psb link set --work` | 挪作品与合集的成员关系 | 是 | 是 | 待实现（ADR-0037） |
-| `psb link set --collection` | 换合集父子关系；省略 `--parent` = 提到最外层 | 是 | 是 | 待实现（ADR-0037） |
-| `psb link set --nav` | 设页面导航槽；槽位冲突即拒绝（ADR-0037 §2.4 注记） | 是 | 是 | 待实现（ADR-0037） |
-| `psb link set --page` | 换页面模块的 source 与顺序（`--modules` JSON 文件） | 是 | 是 | 待实现（ADR-0037） |
-| `psb content hide` | 撤下：站点不出现，文件与地址保留（页面走 `withdrawn`） | 是 | 是 | 待实现（ADR-0037） |
-| `psb content restore` | 取回撤下的内容 | 是 | 是 | 待实现（ADR-0037） |
-| `psb export` | 打包既有 `dist/` 为 zip；不联网、不产生「已上线」 | 是（zip） | 否 | 待实现（ADR-0037） |
+| `psb content list` | 目录卡：id、名称、所属、状态、路径；坏文件列末尾并计数 | 否 | 否 | 阶段 2 |
+| `psb content show` | 单实体完整 JSON + 源文件路径 + 引用它的页面 | 否 | 否 | 阶段 2 |
+| `psb content work create` | 由素材 id 建作品骨架（1 个 = single、多个 = series） | 是 | 是 | 阶段 2 |
+| `psb content work delete` | 移入 `.trash/`（ADR-0038），返回牵连清单 | 是 | 是 | 阶段 2 |
+| `psb content collection create` | 建合集骨架，缺省名「未命名合集」 | 是 | 是 | 阶段 2 |
+| `psb content collection delete` | 移入 `.trash/`，返回牵连清单；不级联 | 是 | 是 | 阶段 2 |
+| `psb link set --work` | 挪作品与合集的成员关系 | 是 | 是 | 阶段 2 |
+| `psb link set --collection` | 换合集父子关系；省略 `--parent` = 提到最外层 | 是 | 是 | 阶段 2 |
+| `psb link set --nav` | 设页面导航槽；槽位冲突即拒绝（ADR-0037 §2.4 注记） | 是 | 是 | 阶段 2 |
+| `psb link set --page` | 换页面模块的 source 与顺序（`--modules` JSON 文件） | 是 | 是 | 阶段 2 |
+| `psb content hide` | 撤下：站点不出现，文件与地址保留（页面走 `withdrawn`） | 是 | 是 | 阶段 2 |
+| `psb content restore` | 取回撤下的内容 | 是 | 是 | 阶段 2 |
+| `psb export` | 打包既有 `dist/` 为 zip；不联网、不产生「已上线」 | 是（zip） | 否 | 阶段 2 |
 
 四条落地约定：
 
