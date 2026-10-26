@@ -19,7 +19,13 @@ import { extname, join, relative, resolve, sep } from 'node:path';
 import type { Dirent } from 'node:fs';
 
 import { AssetSchema, WorkSchema, type Asset } from '@psb/core-schema';
-import { planVariants, readImageMeta, renderVariants, sha256File } from '@psb/media';
+import {
+  createWorkerPool,
+  planVariants,
+  readImageMeta,
+  renderVariants,
+  sha256File,
+} from '@psb/media';
 import type { ImageMeta } from '@psb/media';
 import {
   assetsIndexFilePath,
@@ -399,6 +405,13 @@ async function statOrSkip(
   }
 }
 
+/**
+ * 派生编码的进程内并发闸门（media pool：min(4, 核数-1)）。`renderVariants` 不传池是
+ * 逐档串行编码——一张 24MP 全量档（≤4 宽 × webp+avif ≈ 8 次编码）串行 ≈ 3.9s 是
+ * B-02 超预算的主因；接池后同张图多档并行（performance.md §3.2「并发度按实现默认值」）。
+ */
+const DERIVE_POOL = createWorkerPool();
+
 /** 派生图写入：`assets/public/<sha256>/<w>.webp|avif`（可重建目录，media 负责编码）。 */
 async function writePublicVariants(
   root: string,
@@ -410,6 +423,7 @@ async function writePublicVariants(
     await renderVariants(
       { absPath, sha256, outDir: join(publicDirPath(root), sha256), naming: 'public' },
       planVariants(meta),
+      DERIVE_POOL,
     );
     return { ok: true };
   } catch (error) {
