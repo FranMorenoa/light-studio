@@ -14,6 +14,11 @@
  *    放在发布用例之后，保证 dist/ 两个前缀（zh-CN 与 .preview/zh-CN）都有产物。
  *    必须留在本文件内：导出走共享的 Studio 服务，独立 spec 文件会与本文件在
  *    多 worker 下并行抢同一台 API / 同一份夹具项目。
+ * 12（收口批 S3 新增，ADR-0052）：发布级升级——组照「山径八帧」members 删到剩
+ *    1 张后再发布：上一版已公开的该作品被升级成逐件阻塞（真 code 留档进
+ *    publish-record.json 的 blocking[]/excluded[]、不进本次产物），其余内容照常；
+ *    升级是 warning，发布面板预检不拦。必须留在本文件内：它依赖前面用例完成过
+ *    一次发布（上一版记录是「曾公开」事实的唯一来源），顺序耦合是显式接受的。
  *
  * 用例在**单 worker 内按声明顺序跑**（共享同一份夹具项目，状态会累积）：
  * 发布在前、换版在中（改 `site.preset` 不影响后续构建/发布的正确性）、
@@ -351,6 +356,89 @@ test('发布后 dist/<locale>/publish-record.json 存在且字段齐全（Wave 5
   expect(Array.isArray((raw as { blocking?: unknown }).blocking)).toBe(true);
   expect(Array.isArray((raw as { excluded?: unknown }).excluded)).toBe(true);
   expect(typeof (raw as { manifestDigest?: unknown }).manifestDigest).toBe('string');
+});
+
+test('发布级升级：组照删到剩 1 张 → 再发布 → 阻塞留档、其余照常（ADR-0052 / 收口批 S3）', async ({
+  page,
+}) => {
+  const workFile = join(PROJECT_DIR, 'content', 'works', '01JD8Q2W3X4Y5Z6A7B8C9DW001.md');
+  const original = readFileSync(workFile, 'utf8');
+  // 山径八帧 8 张 → 剩 1 张：只动 members（封面与现场备注都指 DA001，不用改）。
+  const shrunk = original.replace(
+    /members:\r?\n(?: {2}- 01JD8Q2W3X4Y5Z6A7B8C9DA00\d\r?\n)+/,
+    'members:\n  - 01JD8Q2W3X4Y5Z6A7B8C9DA001\n',
+  );
+  expect(shrunk).not.toBe(original);
+  writeFileSync(workFile, shrunk, 'utf8');
+  try {
+    await page.addInitScript((token: string) => {
+      window.sessionStorage.setItem('psb.studio.token', token);
+    }, readToken());
+
+    await page.goto('/');
+    const nav = page.getByRole('list', { name: '工作台导航' });
+    await nav.getByRole('link', { name: '预览', exact: true }).click();
+
+    // 升级是 warning：预检不拦（逐件阻塞、其余照常），发布按钮可点。
+    await expect(page.getByTestId('publish-precheck')).toContainText('无阻塞结论', {
+      timeout: 120_000,
+    });
+    await expect(page.getByTestId('publish-button')).toBeEnabled();
+    await page.getByTestId('publish-button').click();
+    const dialog = page.locator('[data-psb="confirm-dialog"]');
+    await expect(dialog).toBeVisible();
+    await dialog.locator('[data-psb="confirm-dialog-confirm"]').click();
+    await expect(page.getByTestId('publish-success')).toBeVisible({ timeout: 120_000 });
+
+    // 留档：W001（上一版已公开、现在只剩 1 张）被升级，真 code 落 blocking[] 与 excluded[]；
+    // W005 在上一版就以单成员公开、现在仍是单成员，同样升级——留档里恰好这两件。
+    const record = JSON.parse(
+      readFileSync(join(PROJECT_DIR, 'dist', 'zh-CN', 'publish-record.json'), 'utf8'),
+    ) as {
+      previousPublishId: string | null;
+      blocking: { code: string; pageId: string; target: string; decision: string }[];
+      excluded: { kind: string; id: string; code: string }[];
+    };
+    expect(record.previousPublishId).not.toBeNull();
+    const upgradeCode = 'work.series_single_member';
+    expect(record.blocking).toEqual([
+      {
+        code: upgradeCode,
+        pageId: '01JD8Q2W3X4Y5Z6A7B8C9DW001',
+        target: 'work',
+        decision: 'exclude',
+      },
+      {
+        code: upgradeCode,
+        pageId: '01JD8Q2W3X4Y5Z6A7B8C9DW005',
+        target: 'work',
+        decision: 'exclude',
+      },
+    ]);
+    expect(record.excluded).toEqual([
+      { kind: 'work', id: '01JD8Q2W3X4Y5Z6A7B8C9DW001', code: upgradeCode },
+      { kind: 'work', id: '01JD8Q2W3X4Y5Z6A7B8C9DW005', code: upgradeCode },
+    ]);
+
+    // 其余内容照常进产物：首页与三件单图作品详情页在，两件升级作品详情页不在。
+    const manifest = JSON.parse(
+      readFileSync(join(PROJECT_DIR, 'dist', 'zh-CN', 'site-manifest.json'), 'utf8'),
+    ) as { pages: { id: string }[]; inputCounts: { works: number } };
+    const pageIds = manifest.pages.map((entry) => entry.id);
+    expect(pageIds).not.toContain('01JD8Q2W3X4Y5Z6A7B8C9DW001');
+    expect(pageIds).not.toContain('01JD8Q2W3X4Y5Z6A7B8C9DW005');
+    for (const kept of [
+      '01JD8Q2W3X4Y5Z6A7B8C9DP001',
+      '01JD8Q2W3X4Y5Z6A7B8C9DW002',
+      '01JD8Q2W3X4Y5Z6A7B8C9DW003',
+      '01JD8Q2W3X4Y5Z6A7B8C9DW004',
+    ]) {
+      expect(pageIds).toContain(kept);
+    }
+    expect(manifest.inputCounts.works).toBe(3);
+  } finally {
+    writeFileSync(workFile, original, 'utf8');
+  }
 });
 
 test('导出 zip：预览构建 → 点「导出 zip」→ exports/ 落 zip，解压含 index.html（ADR-0050）', async ({

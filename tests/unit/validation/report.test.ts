@@ -271,6 +271,111 @@ describe('assembleReport 分级别装配', () => {
   });
 });
 
+describe('assembleReport 发布级升级（ADR-0052 / D-038）', () => {
+  const seriesWarning = (workId: string): DiagnosticLike =>
+    diagnostic(
+      'work.series_single_member',
+      { workId, memberCount: 1 },
+      { kind: 'work', id: workId },
+    );
+
+  it('命中曾公开集：warning 升级成逐件阻塞（reason only、scope entity），不进 excluded', () => {
+    const report = assembleReport({
+      level: 'publish',
+      diagnostics: [
+        seriesWarning('w1'),
+        seriesWarning('w2'),
+        diagnostic(
+          'build.asset_hash_mismatch',
+          { path: 'dist/zh/a', expected: 'a', actual: 'b' },
+          { kind: 'artifact', id: 'dist/zh/a' },
+        ),
+      ],
+      previouslyPublishedWorkIds: ['w1'],
+    });
+    // severity 是码表事实，装配层不改：两条都还是 warning。
+    expect(report.counts.warning).toBe(2);
+    expect(report.diagnostics).toHaveLength(3);
+    // 命中的 w1 升级；build.* 照旧整站阻塞；未命中的 w2 走 warning 直通（不入任何分派表）。
+    expect(report.blocking).toHaveLength(2);
+    expect(report.blocking[0]).toEqual({
+      code: 'work.series_single_member',
+      target: { kind: 'work', id: 'w1' },
+      gate: 'publish',
+      scope: 'entity',
+      blocked: true,
+      wouldBlock: false,
+      reason: 'previously-published',
+    });
+    expect(report.blocking[1]).toMatchObject({
+      code: 'build.asset_hash_mismatch',
+      scope: 'site',
+    });
+    expect(report.blocking[1]?.reason).toBeUndefined();
+    expect(report.excluded).toEqual([]);
+  });
+
+  it('未公开不升级：投影为空集 / workId 未命中都走 warning 直通', () => {
+    const diagnostics = [seriesWarning('w1'), seriesWarning('w2')];
+    for (const previouslyPublishedWorkIds of [[], ['w3']] as const) {
+      const report = assembleReport({ level: 'publish', diagnostics, previouslyPublishedWorkIds });
+      expect(report.blocking).toEqual([]);
+      expect(report.excluded).toEqual([]);
+      expect(report.counts.warning).toBe(2);
+    }
+  });
+
+  it('记录缺失退化：不注入投影 = 没有事实，发布级不升级任何结论', () => {
+    const report = assembleReport({ level: 'publish', diagnostics: [seriesWarning('w1')] });
+    expect(report.blocking).toEqual([]);
+    expect(report.excluded).toEqual([]);
+    expect(report.counts.warning).toBe(1);
+  });
+
+  it('readOnly：升级条目 blocked false、wouldBlock true（C-14 不降级）', () => {
+    const report = assembleReport({
+      level: 'publish',
+      readOnly: true,
+      diagnostics: [seriesWarning('w1'), seriesWarning('w2')],
+      previouslyPublishedWorkIds: ['w1'],
+    });
+    expect(report.blocking).toHaveLength(1);
+    expect(report.blocking[0]).toEqual({
+      code: 'work.series_single_member',
+      target: { kind: 'work', id: 'w1' },
+      gate: 'publish',
+      scope: 'entity',
+      blocked: false,
+      wouldBlock: true,
+      reason: 'previously-published',
+    });
+    // 诊断本体仍是 error/warning 原样，不因只读清空。
+    expect(report.diagnostics).toHaveLength(2);
+  });
+
+  it('reason 仅 publish：保存级传入同一投影与诊断不产生升级', () => {
+    const report = assembleReport({
+      level: 'save',
+      diagnostics: [seriesWarning('w1')],
+      previouslyPublishedWorkIds: ['w1'],
+    });
+    expect(report.blocking).toEqual([]);
+    expect(report.counts.warning).toBe(1);
+  });
+
+  it('升级分支不绕过入表校验：未知 code 照旧抛（closeout-brief §6 已知坑）', () => {
+    expect(() =>
+      assembleReport({
+        level: 'publish',
+        diagnostics: [
+          { code: 'nope.nope', params: { workId: 'w1' }, target: { kind: 'work', id: 'w1' } },
+        ],
+        previouslyPublishedWorkIds: ['w1'],
+      }),
+    ).toThrow(/unknown diagnostic code/u);
+  });
+});
+
 describe('schema 错误适配', () => {
   it('fromZodIssues 拍平成 path 字符串并保留 expected/received', () => {
     const issues = fromZodIssues([

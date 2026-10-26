@@ -701,6 +701,12 @@ export interface BlockingItem {
   readonly blocked: boolean;
   /** 只读模式下「本应拦下」；可写模式下为 false。 */
   readonly wouldBlock: boolean;
+  /**
+   * 升级依据（D-038 / ADR-0052）：`work.series_single_member` 在发布级命中「曾公开
+   * 作品集」时由 warning 升级成逐件阻塞，这里记升级原因。常规阻塞（码表 error、
+   * schema 错误）不带本字段——T7 契约测试断言它只在 publish 级出现。
+   */
+  readonly reason?: 'previously-published';
 }
 
 export interface ExcludedItem {
@@ -732,6 +738,14 @@ export interface AssembleReportInput {
   readonly schemaIssues?: readonly SchemaIssue[];
   /** 只读模式：error 保留 error 并标记 wouldBlock，不降级、不清空。 */
   readonly readOnly?: boolean;
+  /**
+   * 上一版进了产物的作品 id 集（ADR-0052 §2.2-1，由读盘层投影后注入；本包不读盘）。
+   * 发布级装配时，`work.series_single_member` 且 `params.workId` 命中该集的结论不再走
+   * warning 直通路径，改记 `blocking[]`（`reason: 'previously-published'`，逐件阻塞、
+   * 其余照常）。缺省 / 空集 = 无事实（首次发布、记录缺失损坏）⇒ 不升级任何结论；
+   * 保存级传入也不生效（升级只在 level === 'publish' 发生）。
+   */
+  readonly previouslyPublishedWorkIds?: readonly string[];
 }
 
 const SCHEMA_ISSUE_TARGET: DiagnosticTarget = { kind: 'project', id: 'project.json' };
@@ -743,6 +757,7 @@ const SCHEMA_ISSUE_TARGET: DiagnosticTarget = { kind: 'project', id: 'project.js
 export function assembleReport(input: AssembleReportInput): CheckReport {
   const readOnly = input.readOnly ?? false;
   const schemaIssues = input.schemaIssues ?? [];
+  const publishedWorkIds = new Set(input.previouslyPublishedWorkIds ?? []);
   const diagnostics = aggregateDiagnostics(
     (input.diagnostics ?? []).map((item) => adoptDiagnostic(item)),
   );
@@ -762,6 +777,26 @@ export function assembleReport(input: AssembleReportInput): CheckReport {
   }
 
   for (const diagnostic of diagnostics) {
+    // 升级分支（ADR-0052 §2.2-2 / D-038）：「曾公开的一图组照」在发布级不再按 warning
+    // 直通，改记逐件阻塞。判断发生在 adoptDiagnostic 之后——code 表已校验过 params 键集，
+    // 走到这里 workId 必然是合法参数值；升级只是装配层结论改记，不改码表、不造新 code。
+    if (
+      input.level === 'publish' &&
+      diagnostic.code === 'work.series_single_member' &&
+      typeof diagnostic.params['workId'] === 'string' &&
+      publishedWorkIds.has(diagnostic.params['workId'])
+    ) {
+      blocking.push({
+        code: diagnostic.code,
+        target: diagnostic.target,
+        gate: 'publish',
+        scope: 'entity',
+        blocked: !readOnly,
+        wouldBlock: readOnly,
+        reason: 'previously-published',
+      });
+      continue;
+    }
     if (diagnostic.severity !== 'error') {
       continue;
     }

@@ -25,6 +25,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { gitInit, gitLog } from '../../../packages/git-service/src/index.js';
 import { main } from '../../../packages/skill-cli/src/main.js';
+import { readPrevPublishedWorkIds } from '../../../packages/skill-cli/src/check-input.js';
 import {
   manifestMismatchFailure,
   readPublishRecord,
@@ -479,5 +480,247 @@ describe('readPublishRecord（S2 Studio 发布面共用）', () => {
     );
     const record = await readPublishRecord(dir);
     expect(record?.publishId).toBe('01JD8Q2W3X4Y5Z6A7B8C9DP001');
+  });
+});
+
+/**
+ * ADR-0052 §2.2-1 的读盘投影：上一版发布记录 → 「曾公开作品 id 集」。
+ * 口径按 /api/publish-record（声明语言第一份存在的记录；坏了=没有）+ §10 字段语义
+ * （进了产物 = 曾公开，补集 = 当前作品 − 上一版 excluded[]/blocking[] 的 work 目标）。
+ */
+describe('readPrevPublishedWorkIds（发布级事实注入的读盘投影）', () => {
+  /** 夹具五件作品（tests/fixtures/typical/content/works 的文件名即 id）。 */
+  const WORKS = [
+    '01JD8Q2W3X4Y5Z6A7B8C9DW001',
+    '01JD8Q2W3X4Y5Z6A7B8C9DW002',
+    '01JD8Q2W3X4Y5Z6A7B8C9DW003',
+    '01JD8Q2W3X4Y5Z6A7B8C9DW004',
+    '01JD8Q2W3X4Y5Z6A7B8C9DW005',
+  ];
+  const LOCALES = ['zh-CN', 'en'];
+
+  async function writeRecord(dir: string, locale: string, content: string): Promise<void> {
+    mkdirSync(join(dir, 'dist', locale), { recursive: true });
+    await writeFile(join(dir, 'dist', locale, 'publish-record.json'), content, 'utf8');
+  }
+
+  it('没有记录 → 空集（首次发布不注入、不升级、不报错）', async () => {
+    const dir = await freshDir('prev-record-missing');
+    created.push(dir);
+    const ids = await readPrevPublishedWorkIds(
+      dir,
+      LOCALES,
+      WORKS.map((id) => ({ id })),
+    );
+    expect([...ids]).toEqual([]);
+  });
+
+  it('第一份存在的记录 → 补集投影：excluded/blocking 的 work 目标视为没进产物', async () => {
+    const dir = await freshDir('prev-record-projection');
+    created.push(dir);
+    await writeRecord(
+      dir,
+      'zh-CN',
+      JSON.stringify({
+        publishId: '01JD8Q2W3X4Y5Z6A7B8C9DP001',
+        excluded: [
+          { kind: 'work', id: '01JD8Q2W3X4Y5Z6A7B8C9DW002', code: '' },
+          { kind: 'page', id: '01JD8Q2W3X4Y5Z6A7B8C9DP002', code: '' },
+        ],
+        blocking: [
+          {
+            code: 'work.series_single_member',
+            pageId: '01JD8Q2W3X4Y5Z6A7B8C9DW003',
+            target: 'work',
+            decision: 'exclude',
+          },
+        ],
+      }),
+    );
+    const ids = await readPrevPublishedWorkIds(
+      dir,
+      LOCALES,
+      WORKS.map((id) => ({ id })),
+    );
+    // W001/W004/W005 上一版进了产物 = 曾公开；W002（用户排除）与 W003（升级排除）没有。
+    expect([...ids].sort()).toEqual([
+      '01JD8Q2W3X4Y5Z6A7B8C9DW001',
+      '01JD8Q2W3X4Y5Z6A7B8C9DW004',
+      '01JD8Q2W3X4Y5Z6A7B8C9DW005',
+    ]);
+  });
+
+  it('第一语言没有记录、第二语言有 → 取存在的那份（与 /api/publish-record 同口径）', async () => {
+    const dir = await freshDir('prev-record-second-locale');
+    created.push(dir);
+    await writeRecord(
+      dir,
+      'en',
+      JSON.stringify({
+        publishId: '01JD8Q2W3X4Y5Z6A7B8C9DP001',
+        excluded: [{ kind: 'work', id: '01JD8Q2W3X4Y5Z6A7B8C9DW005', code: '' }],
+        blocking: [],
+      }),
+    );
+    const ids = await readPrevPublishedWorkIds(
+      dir,
+      LOCALES,
+      WORKS.map((id) => ({ id })),
+    );
+    expect([...ids].sort()).toEqual(
+      WORKS.filter((id) => id !== '01JD8Q2W3X4Y5Z6A7B8C9DW005').sort(),
+    );
+  });
+
+  it('第一份存在的记录损坏（坏 JSON / 缺 publishId / 列表不是数组）→ 空集，不再看后续语言', async () => {
+    const dir = await freshDir('prev-record-corrupt');
+    created.push(dir);
+    for (const [name, content] of [
+      ['bad-json', '{ not json'],
+      ['no-anchor', '{"blocking":[],"excluded":[]}'],
+      ['bad-shape', '{"publishId":"01JD8Q2W3X4Y5Z6A7B8C9DP001","excluded":"nope","blocking":[]}'],
+    ] as const) {
+      const broken = await freshDir(`prev-record-corrupt-${name}`);
+      created.push(broken);
+      await writeRecord(broken, 'zh-CN', content);
+      await writeRecord(
+        broken,
+        'en',
+        JSON.stringify({ publishId: '01JD8Q2W3X4Y5Z6A7B8C9DP001', excluded: [], blocking: [] }),
+      );
+      // zh-CN 这份坏了就算没有：不注入也不报错，且不落到 en 那份（同 API 口径）。
+      const ids = await readPrevPublishedWorkIds(
+        broken,
+        LOCALES,
+        WORKS.map((id) => ({ id })),
+      );
+      expect([...ids], name).toEqual([]);
+    }
+  });
+
+  it('列表里形状不对的条目逐条跳过，不影响其余条目', async () => {
+    const dir = await freshDir('prev-record-partial-entries');
+    created.push(dir);
+    await writeRecord(
+      dir,
+      'zh-CN',
+      JSON.stringify({
+        publishId: '01JD8Q2W3X4Y5Z6A7B8C9DP001',
+        excluded: ['nope', { kind: 'asset', id: 'x' }, null, { kind: 'work' }],
+        blocking: [{ target: 'work' }, { target: 'page', pageId: 'p1' }],
+      }),
+    );
+    const ids = await readPrevPublishedWorkIds(
+      dir,
+      LOCALES,
+      WORKS.map((id) => ({ id })),
+    );
+    expect([...ids].sort()).toEqual([...WORKS].sort());
+  });
+});
+
+/** 把 W001（山径八帧）的 members 缩到只剩 DA001；封面与现场备注都指 DA001，不用动。 */
+function shrinkSeriesToSingleMember(text: string): string {
+  const lines = text.split(/\r?\n/);
+  const start = lines.indexOf('members:');
+  expect(start).toBeGreaterThanOrEqual(0);
+  let end = start + 1;
+  while (lines[end]?.startsWith('  - ') === true) {
+    end += 1;
+  }
+  lines.splice(start + 1, end - start - 1, '  - 01JD8Q2W3X4Y5Z6A7B8C9DA001');
+  return lines.join('\n');
+}
+
+describe('§5.4 发布级升级（ADR-0052：曾公开一图组照 → 逐件阻塞留档，其余照常）', () => {
+  const SERIES_WORK_ID = '01JD8Q2W3X4Y5Z6A7B8C9DW001';
+  /** 夹具里本来就是单成员的组照：首发布让它「曾公开」，再发布同样要被升级。 */
+  const ONE_FRAME_WORK_ID = '01JD8Q2W3X4Y5Z6A7B8C9DW005';
+  const UPGRADE_CODE = 'work.series_single_member';
+
+  it('发布 → 组照删到剩 1 张 → 再发布：exit 0，升级作品真 code 留档、不进产物，其余照常', async () => {
+    const dir = await project('publish-upgrade');
+    const first = await run(['publish', '--root', dir, '--no-commit'], dir);
+    expect(first.code).toBe(0);
+    expect(recordOf(dir).blocking).toEqual([]);
+
+    const workFile = join(dir, 'content', 'works', `${SERIES_WORK_ID}.md`);
+    writeFileSync(workFile, shrinkSeriesToSingleMember(readFileSync(workFile, 'utf8')), 'utf8');
+
+    const second = await run(['publish', '--root', dir, '--no-commit'], dir);
+    expect(second.code).toBe(0);
+
+    // 留档：升级条目带真 code 与 decision exclude；W005（曾公开且仍是单成员）一并升级；
+    // 没有任何空 code 条目（本次没有用户 --exclude）。
+    const record = recordOf(dir);
+    expect(record.previousPublishId).toBe((first.json.value ?? {})['publishId']);
+    expect(record.blocking).toEqual([
+      { code: UPGRADE_CODE, pageId: SERIES_WORK_ID, target: 'work', decision: 'exclude' },
+      { code: UPGRADE_CODE, pageId: ONE_FRAME_WORK_ID, target: 'work', decision: 'exclude' },
+    ]);
+    expect(record.excluded).toEqual([
+      { kind: 'work', id: SERIES_WORK_ID, code: UPGRADE_CODE },
+      { kind: 'work', id: ONE_FRAME_WORK_ID, code: UPGRADE_CODE },
+    ]);
+
+    // 升级作品不进产物：详情页落盘与 manifest 都没有；其余作品与首页照常。
+    const manifest = JSON.parse(
+      readFileSync(join(dir, 'dist', 'zh-CN', 'site-manifest.json'), 'utf8'),
+    ) as { pages: { id: string }[]; inputCounts: { works: number } };
+    const pageIds = manifest.pages.map((page) => page.id);
+    expect(pageIds).not.toContain(SERIES_WORK_ID);
+    expect(pageIds).not.toContain(ONE_FRAME_WORK_ID);
+    for (const kept of [
+      '01JD8Q2W3X4Y5Z6A7B8C9DP001',
+      '01JD8Q2W3X4Y5Z6A7B8C9DW002',
+      '01JD8Q2W3X4Y5Z6A7B8C9DW003',
+      '01JD8Q2W3X4Y5Z6A7B8C9DW004',
+    ]) {
+      expect(pageIds).toContain(kept);
+    }
+    expect(manifest.inputCounts.works).toBe(3);
+    expect(existsSync(join(dir, 'dist', 'zh-CN', 'series-ridge', 'index.html'))).toBe(false);
+    expect(existsSync(join(dir, 'dist', 'zh-CN', 'single-field', 'index.html'))).toBe(true);
+  });
+
+  it('用户 --exclude 与升级同件：不重复留档，decision 随用户排除（code 空串）', async () => {
+    const dir = await project('publish-upgrade-user-exclude');
+    expect((await run(['publish', '--root', dir, '--no-commit'], dir)).code).toBe(0);
+
+    const workFile = join(dir, 'content', 'works', `${SERIES_WORK_ID}.md`);
+    writeFileSync(workFile, shrinkSeriesToSingleMember(readFileSync(workFile, 'utf8')), 'utf8');
+
+    const result = await run(
+      ['publish', '--root', dir, '--no-commit', '--exclude', `work:${SERIES_WORK_ID}`],
+      dir,
+    );
+    expect(result.code).toBe(0);
+
+    const record = recordOf(dir);
+    expect(record.blocking).toEqual([
+      { code: '', pageId: SERIES_WORK_ID, target: 'work', decision: 'exclude' },
+      { code: UPGRADE_CODE, pageId: ONE_FRAME_WORK_ID, target: 'work', decision: 'exclude' },
+    ]);
+    expect(record.excluded).toEqual([
+      { kind: 'work', id: SERIES_WORK_ID, code: '' },
+      { kind: 'work', id: ONE_FRAME_WORK_ID, code: UPGRADE_CODE },
+    ]);
+  });
+
+  it('上一版记录损坏 → 按「没有发布过」退化：不升级、不报错、内容照常进产物', async () => {
+    const dir = await project('publish-upgrade-corrupt-record');
+    mkdirSync(join(dir, 'dist', 'zh-CN'), { recursive: true });
+    await writeFile(join(dir, 'dist', 'zh-CN', 'publish-record.json'), '{ not json', 'utf8');
+
+    const result = await run(['publish', '--root', dir, '--no-commit'], dir);
+    expect(result.code).toBe(0);
+
+    const record = recordOf(dir);
+    expect(record.blocking).toEqual([]);
+    const manifest = JSON.parse(
+      readFileSync(join(dir, 'dist', 'zh-CN', 'site-manifest.json'), 'utf8'),
+    ) as { pages: { id: string }[] };
+    // W005 仍是单成员组照，但没有「曾公开」事实：warning 照旧、不升级、进产物。
+    expect(manifest.pages.map((page) => page.id)).toContain(ONE_FRAME_WORK_ID);
   });
 });

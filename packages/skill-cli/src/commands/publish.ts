@@ -18,7 +18,9 @@
  * 经 compose 的 `exclude` 通道生效——被排除页面不进 HTML / manifest / 导航，被排除作品
  * 不进 `follow` / `fixed` 与详情页，只有它引用的素材不进 dist。首页不可排除；未排除页面的
  * catalog 条目指向被排除页面时整批拒绝（precondition / invalid-state / 退出 2）。
- * `publish-record.json` 的形状不变，`code` 留空串（契约没有「用户主动排除」的 code）。
+ * `publish-record.json` 的形状不变：用户 `--exclude` 的 `code` 留空串（契约没有「用户主动
+ * 排除」的 code）；「曾公开一图组照」的升级逐件排除（ADR-0052 §2.2-3）并入同一通道、
+ * 留档真 code，其余内容照常发布。
  */
 
 import { existsSync } from 'node:fs';
@@ -44,10 +46,10 @@ import {
   dedupe,
   describe,
   distinctLocales,
-  inputDiagnostics,
   loadPresetOf,
   note,
   planLocale,
+  publishInputCheck,
   recordInputs,
   stampOf,
   undeclaredLocale,
@@ -70,7 +72,9 @@ const FILE_SCOPES: readonly Exclude<SourceFingerprintScope, 'renderer'>[] = [
  *
  * `blocking[].target` 是 `page` / `work`（§10 表格里 `pageId` 字段名固定，即使排的是
  * 作品——契约原文如此，不为作品另起字段名）。`decision` 目前只有 `'exclude'`（用户
- * `--exclude`）；`'revalidate'`（修复后重发）要等逐件修复流程，不是本轮范围。
+ * `--exclude` 与 ADR-0052 的升级逐件排除）；`'revalidate'`（修复后重发）要等逐件修复
+ * 流程，不是本轮范围。`code` 的两种取值见 `excludeArchive`：用户排除留空串，升级
+ * 逐件排除写真 code。
  */
 export interface PublishRecord {
   readonly publishId: string;
@@ -186,13 +190,17 @@ export async function runPublish(
     // 4. 发布级检查（锁外、只读）：CHK-06 全量哈希 + CHK-07/08/09 关系（§5.4「发布级检查
     //    ……有阻塞结论 → 退出码 1，不写正式产物」）。save/source 级一起跑：它们是 publish
     //    内部那次构建的前置（§5.3），一次过完，不给「save 级过了、relation 级没跑」的中间态。
-    const checked = await inputDiagnostics(ctx, layers.value, { fullHash: true });
+    //    ADR-0052 §2.2：这里走发布级装配——完整诊断（含 warning）进 validation，「曾公开的
+    //    一图组照」升级成逐件阻塞（upgradedWorkIds）；它不触发整批退出，只在锁内把该作品
+    //    逐件排除出本次产物并留档真 code，其余内容照常发布。
+    const checked = await publishInputCheck(ctx, layers.value);
     if (!checked.ok) {
       return failed(checked.failure);
     }
-    if (checked.value.length > 0) {
-      return failed(diagnosticsError(checked.value));
+    if (checked.value.blocking.length > 0) {
+      return failed(diagnosticsError(checked.value.blocking));
     }
+    const upgradedWorkIds = checked.value.upgradedWorkIds;
 
     // 5. 写锁：渲染 → 清单核对 → 留档 → 落地，全程在锁内（与 build 同一事务边界）。
     const locked = await withWriteLock(
@@ -202,7 +210,8 @@ export async function runPublish(
         ...(global.session === undefined ? {} : { sessionId: global.session }),
       },
       { waitSeconds: global.waitSeconds },
-      async () => publishToDist(ctx, { global, excludes, layers: layers.value, locales }),
+      async () =>
+        publishToDist(ctx, { global, excludes, upgradedWorkIds, layers: layers.value, locales }),
     );
     if (!locked.ok) {
       return failed(locked.failure);
@@ -377,6 +386,8 @@ async function publishToDist(
   options: {
     readonly global: GlobalArgs;
     readonly excludes: readonly ExcludeInput[];
+    /** 升级逐件排除的作品 id（ADR-0052 §2.2-3）：不进本次产物、留档真 code。 */
+    readonly upgradedWorkIds: readonly string[];
     readonly layers: ProjectLayers;
     readonly locales: readonly string[];
   },
@@ -384,11 +395,18 @@ async function publishToDist(
   | { readonly ok: true; readonly value: PublishReport }
   | { readonly ok: false; readonly failure: CliFailure }
 > {
-  const { global, excludes, layers, locales } = options;
+  const { global, excludes, upgradedWorkIds, layers, locales } = options;
   const root = layers.root;
+  // 排除通道 = 用户 `--exclude` + 升级逐件排除（ADR-0052 §2.2-3）。用户已显式排除的
+  // 作品不再重复升级留档：那件的 decision 已是用户选择，同一实体写两条来源反而含糊。
+  // 过滤结果同时供排除通道与留档使用，两处看到的升级集合一致。
+  const userExcludedWorkIds = excludes
+    .filter((item) => item.kind === 'work')
+    .map((item) => item.id);
+  const upgradedOnly = upgradedWorkIds.filter((id) => !userExcludedWorkIds.includes(id));
   const exclude = {
     pageIds: excludes.filter((item) => item.kind === 'page').map((item) => item.id),
-    workIds: excludes.filter((item) => item.kind === 'work').map((item) => item.id),
+    workIds: [...userExcludedWorkIds, ...upgradedOnly],
   };
 
   const preset = await loadPresetOf(ctx, root, layers.project.site.preset);
@@ -431,8 +449,9 @@ async function publishToDist(
     return { ok: false, failure: mismatch };
   }
 
-  // 3'. 留档：--exclude 逐件落 blocking[].decision + excluded[]（M07-R08）。
-  const archive = excludeArchive(excludes);
+  // 3'. 留档：--exclude 逐件落 blocking[].decision + excluded[]（M07-R08），
+  //     升级逐件排除以真 code 并入同一留档（ADR-0052 §2.2-3）。
+  const archive = excludeArchive(excludes, upgradedOnly);
   const publishedAt = ctx.deps.now().toISOString();
 
   const distRoot = join(root, DIST_DIR);
@@ -500,25 +519,46 @@ function digestOf(plan: LocalePlan): string {
 }
 
 /**
- * `--exclude` → 留档条目。`code` 留空串：走到这里的发布里**不可能**有阻塞诊断——
- * 发布级检查（第 4 步）有阻塞就整批退出 1，锁内必然是干净工作区；而契约没给
- * 「用户主动排除干净实体」的 code，编一个等于私改码表（AGENTS.md §3.3）。
- * 等逐件「修复后重发」流程接上时，这里再填实 code。
+ * 留档条目（build-output.md §10 的 `blocking[]` / `excluded[]`）。两类来源、两种 code：
+ *
+ * - 用户 `--exclude`：`code` 留空串——用户能排除的对象走到锁内时**不可能**带着 error 级
+ *   阻塞诊断（第 4 步有阻塞就整批退出 1，锁内必然是干净工作区）；契约没给「用户主动
+ *   排除干净实体」的 code，编一个等于私改码表（AGENTS.md §3.3）。
+ * - 升级逐件排除（ADR-0052 §2.2-3）：写**真 code** `work.series_single_member`——它有
+ *   阻塞依据（曾公开的一图组照，D-038），留档要能回答「为什么没进产物」；`excluded[]`
+ *   同步带上（§10 对该字段点名了「只剩一张图的组照」这一情形）。decision 沿用
+ *   `'exclude'`：该作品确实被排除出本次产物；「修复后重发」等逐件修复流程接上再扩值。
  */
 function excludeArchive(
   excludes: readonly ExcludeInput[],
+  upgradedWorkIds: readonly string[],
 ): Pick<PublishRecord, 'blocking' | 'excluded'> {
-  const blocking = excludes.map((exclude) => ({
-    code: '',
-    pageId: exclude.id,
-    target: exclude.kind,
-    decision: 'exclude' as const,
-  }));
-  const excluded = excludes.map((exclude) => ({
-    kind: exclude.kind,
-    id: exclude.id,
-    code: '',
-  }));
+  const blocking: PublishRecord['blocking'] = [
+    ...excludes.map((exclude) => ({
+      code: '',
+      pageId: exclude.id,
+      target: exclude.kind,
+      decision: 'exclude' as const,
+    })),
+    ...upgradedWorkIds.map((id) => ({
+      code: 'work.series_single_member',
+      pageId: id,
+      target: 'work' as const,
+      decision: 'exclude' as const,
+    })),
+  ];
+  const excluded: PublishRecord['excluded'] = [
+    ...excludes.map((exclude) => ({
+      kind: exclude.kind,
+      id: exclude.id,
+      code: '',
+    })),
+    ...upgradedWorkIds.map((id) => ({
+      kind: 'work' as const,
+      id,
+      code: 'work.series_single_member',
+    })),
+  ];
   return { blocking, excluded };
 }
 
