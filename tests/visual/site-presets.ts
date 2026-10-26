@@ -8,19 +8,22 @@
  * 拿扩展后的 `test`（自定义夹具 `sitePreset`）按项目读到自己那一套端口。
  * 新增预设 = 在 `SITE_PRESETS` 加一行 + 在 spec 的基线清单里给该 id 配页面表。
  *
- * 端口台账：4317 开发 / 4319·4320 e2e / 4321·4322 Studio 视觉 / 4323·4324·4325
- * 被 photography-site-builder 主检出的另一会话占用（S0 实测，不杀别人进程）；
- * editorial-black 沿用 S0 落定的 4326，editorial-ivory 顺延 4327，editorial-mono
- * 顺延 4328（T2），editorial-cascade 顺延 4329（U1；任务书给的 4328 已被 mono
- * 占用，台账顺延），editorial-archival 顺延 4330（U2；任务书给的 4328 已被
- * mono/cascade 先后占用，台账继续顺延），cimaise-portfolio 顺延 4331（cimaise
- * 迁移 M3，迁移任务书 docs/dev/cimaise-template-migration-brief.md），
- * editorial-colonnade 顺延 4332（柱廊批 U1；任务书给的 4328 已被 mono/cascade/
- * archival 先后占用，台账继续顺延），editorial-lattice 顺延 4333（格窗批 U2；
- * 任务书给的 4328 已被 mono/cascade/archival/colonnade 先后占用，台账继续顺延）。
+ * 端口台账（ADR-0049 / D-188 起）：预设端口随所在检出的端口段取值，不再全局写死。
+ * - 主检出（含 CI 克隆）：沿用历史台账 4326-4333——4317 开发 / 4319·4320 e2e /
+ *   4321·4322 Studio 视觉 / 4323·4324·4325 被 photography-site-builder 主检出的
+ *   另一会话占用（S0 实测，不杀别人进程）；editorial-black 用 S0 落定的 4326，
+ *   ivory 4327、mono 4328（T2）、cascade 4329（U1）、archival 4330（U2）、
+ *   cimaise-portfolio 4331（迁移 M3）、colonnade 4332（柱廊批 U1）、lattice
+ *   4333（格窗批 U2）顺延。
+ * - 链接工作树：`tests/ports.ts` 按 `git worktree list` 名次派生段（4520 起 12 口
+ *   一块），预设占段内 +4…+11，与 e2e / 视觉端口同段错开；单块容 8 套预设，
+ *   超出在配置加载时快速失败。历史「任务书给的端口被前批占用就顺延」的台账
+ *   争议自此消失——段内槽位由数组序唯一决定。
  */
 
 import { test as base } from '@playwright/test';
+
+import { TEST_PORTS } from '../ports.js';
 
 /** 单个预设的运行面：id（= apps/site-runtime/templates 目录名）+ 静态服务端口。 */
 export interface SitePresetConfig {
@@ -28,17 +31,24 @@ export interface SitePresetConfig {
   readonly port: number;
 }
 
-/** 公开站视觉覆盖的预设（顺序无关，webServer/项目按数组逐个生成）。 */
+/** 公开站视觉覆盖的预设（顺序无关，webServer/项目按数组逐个生成；端口=段内槽位序）。 */
 export const SITE_PRESETS: readonly SitePresetConfig[] = [
-  { id: 'editorial-black', port: 4326 },
-  { id: 'editorial-ivory', port: 4327 },
-  { id: 'editorial-mono', port: 4328 },
-  { id: 'editorial-cascade', port: 4329 },
-  { id: 'editorial-archival', port: 4330 },
-  { id: 'cimaise-portfolio', port: 4331 },
-  { id: 'editorial-colonnade', port: 4332 },
-  { id: 'editorial-lattice', port: 4333 },
+  { id: 'editorial-black', port: TEST_PORTS.presetPort(0) },
+  { id: 'editorial-ivory', port: TEST_PORTS.presetPort(1) },
+  { id: 'editorial-mono', port: TEST_PORTS.presetPort(2) },
+  { id: 'editorial-cascade', port: TEST_PORTS.presetPort(3) },
+  { id: 'editorial-archival', port: TEST_PORTS.presetPort(4) },
+  { id: 'cimaise-portfolio', port: TEST_PORTS.presetPort(5) },
+  { id: 'editorial-colonnade', port: TEST_PORTS.presetPort(6) },
+  { id: 'editorial-lattice', port: TEST_PORTS.presetPort(7) },
 ];
+
+if (SITE_PRESETS.length > TEST_PORTS.presetCapacity) {
+  throw new Error(
+    `公开站预设 ${String(SITE_PRESETS.length)} 套超出端口段容量 ${String(TEST_PORTS.presetCapacity)}` +
+      `（${TEST_PORTS.segment}）；扩容先改 tests/ports.ts 的 SEGMENT_SIZE（ADR-0049 §2.3）。`,
+  );
+}
 
 /** 项目自述夹具：`{ option: true }` 强制每个 site 项目显式声明自己测哪套预设。 */
 export type SitePresetFixtures = { sitePreset: SitePresetConfig };

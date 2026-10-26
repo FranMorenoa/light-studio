@@ -5,17 +5,17 @@
  * - 夹具 `tests/fixtures/typical` → `tests/.tmp/visual-studio`，写在第一个
  *   webServer 的命令链里：配置模块会被 worker 再次求值，放顶层会删掉正在
  *   运行的服务刚写下的 `.studio/session.json`（e2e 踩过的坑）。
- * - 端口 4321 / 4322：避开开发 4317 与 e2e 4319 / 4320；`reuseExistingServer: false`
- *   让端口被占时直接失败，不误连别的项目。
+ * - 端口段（ADR-0049 / D-188）：主检出保持 4321 / 4322 不变；链接工作树由
+ *   `tests/ports.ts` 按确定性规则派生进保留段 4520-4559（e2e +0/+1、视觉 +2/+3、
+ *   预设台账 +4…+11），避开开发 4317 与本机 43xx 已知占用，根治跨工作树门禁
+ *   端口互撞；`reuseExistingServer: false` 口径不变——端口被占时直接失败，
+ *   不误连别的项目。
  * - B2 S0 起公开站基线：`tests/fixtures/typical` → `tests/.tmp/visual-site-<preset>`，
  *   经 `runBuild` 产出 `dist/<locale>/` 后由 `tests/visual/serve-site.mjs` 静态伺服。
  *   B2 T1 起按预设参数化（tests/visual/site-presets.ts 的 SITE_PRESETS 单一真相）：
- *   每预设一组「prepare（--preset <id>）+ serve + Playwright 项目」，端口取空闲顺延
- *   （4323/4324/4325 被另一会话在 photography-site-builder 主检出里的服务占着，
- *   本会话不杀别人进程——editorial-black 用 S0 落定的 4326，editorial-ivory 4327、
- *   editorial-mono 4328、editorial-cascade 4329 顺延；后续 archival 4330、
- *   cimaise-portfolio 4331、editorial-colonnade 4332、editorial-lattice 4333
- *   台账继续顺延，见 site-presets.ts 头注的端口台账）。
+ *   每预设一组「prepare（--preset <id>）+ serve + Playwright 项目」，端口随所在
+ *   检出的端口段同段取值——主检出沿用历史台账 4326-4333（editorial-black 4326
+ *   起 8 套顺延），链接工作树取派生段 +4…+11，台账口径见 site-presets.ts 头注。
  *   公开站无登录态，不需要令牌注入；对应 spec 只在 `site*` 项目里跑。
  * - 只认 Windows 基线；跨机器字体 / 滚动条差异先查字体栈与视口，不抬阈值掩盖。
  */
@@ -25,11 +25,12 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { SITE_PRESETS, type SitePresetFixtures } from './tests/visual/site-presets.js';
+import { TEST_PORTS } from './tests/ports.js';
 
 const REPO_ROOT = dirname(fileURLToPath(import.meta.url));
 const PROJECT_DIR = join(REPO_ROOT, 'tests', '.tmp', 'visual-studio');
-const API_PORT = 4321;
-const UI_PORT = 4322;
+const API_PORT = TEST_PORTS.visualApi;
+const UI_PORT = TEST_PORTS.visualUi;
 const UI_ORIGIN = `http://127.0.0.1:${String(UI_PORT)}`;
 
 /** 公开站项目命名：editorial-black 沿用 S0 起的项目名 `site`，其余 `site-<id>`。 */

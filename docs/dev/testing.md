@@ -2,7 +2,7 @@
 title: 测试策略（G-09）
 summary: 摄影建站工具的测试分层、三样本项目、写死的 e2e 清单、过期与事务的注入式验证、Windows 专项、只读模式与快测时限预算
 status: frozen
-updated: 2026-10-21
+updated: 2026-10-26
 sources:
   - docs/ROADMAP.md
   - docs/ARCHITECTURE.md
@@ -141,6 +141,7 @@ sources:
 
 - **定位**：独立测试层，只对 Studio 工作台的壳与面板负责；不是 e2e，不替代语义断言（保存成功、发布记录、I-04 / I-05 / I-08 等仍由单测 / e2e 证明）。公开站版式归 B2，不进本层基线。
 - **工具与命令**：Playwright `toHaveScreenshot`；`playwright.visual.config.ts`（`testDir: tests/visual`）；根命令 `pnpm test:visual`。**不进 `pnpm check`**，不占用 e2e 的 `4319` / `4320` 与开发期 `4317`。
+- **端口段（ADR-0049 / D-188）**：主检出（含 CI 克隆与任何非链接克隆）沿用固定端口——视觉 `4321` / `4322`、e2e `4319` / `4320`、公开站预设台账 `4326`-`4333`；链接工作树（`git worktree`）的这三组端口由 `tests/ports.ts` 按确定性规则自动派生进保留段 `4520`-`4559`（12 口一块共 3 块：e2e API/UI = +0/+1、视觉 API/UI = +2/+3、预设台账 = +4…+11；块 = 4520 + 12 × 本树在 `git worktree list` 链接树路径字典序中的名次），与基准段及本机已知占用（4317、4319-4333）零交集，跨工作树门禁并行不互撞。保留段容不下第 4 棵链接树、预设超 8 套或名次缺失时配置加载即报错；可用 `PSB_TEST_PORT_BASE=<段基址>` 显式覆盖。`reuseExistingServer: false` 口径不变；预设端口台账的单一真相在 `tests/visual/site-presets.ts` 头注，碰撞论证见 ADR-0049 §2.4。
 - **平台**：只在 Windows 生成与比对基线；Ubuntu 的 `pnpm check` 不跑视觉。CI 在 S0 新增 `windows-latest` 的独立 `visual` job，先非阻塞跑通，连续三次 `main` 全绿后再议是否阻塞合并。
 - **夹具**：`tests/visual/prepare-project.mjs` 把 `tests/fixtures/typical` 复制到 `tests/.tmp/visual-studio`，固定内容与时钟；需要预览的切片先生成一次 `.preview`；截图不写回夹具；预览 iframe 用 `mask` 遮住内容。
 - **确定性**：`deviceScaleFactor: 1`、`locale: zh-CN`、`timezoneId: Asia/Shanghai`、`reducedMotion: reduce`、`animations: disabled`、`caret: hide`；等字体与所有图片 `decode()` 完成再截。
