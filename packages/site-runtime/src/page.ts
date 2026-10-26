@@ -160,15 +160,19 @@ function footerSlot(input: DocumentInput): ReactElement {
   );
 }
 
-/** 参数块（I-12）：没有参数时**不输出空容器**，而不是输出一个空的 `detail.meta`。 */
-function detailMetaSlot(input: DocumentInput): ReactElement | null {
+/**
+ * 参数块（I-12）：参数为空时**不输出参数行**（不是输出空参数带）。
+ *
+ * G-8（九套统一手法，一处说明）：作品标题块常驻本插槽首部——`ComposedPage.title`
+ * 此前只进 `<title>`，详情正文没有页题。标题来自 Work.title（必填非空），所以容器
+ * 不再因「参数为空」整体缺席；I-12 的口径落在参数行（空则零行），不落标题块。
+ */
+function detailMetaSlot(input: DocumentInput): ReactElement {
   const fields = input.page.work?.customFields ?? [];
-  if (fields.length === 0) {
-    return null;
-  }
   return create(
     'div',
     { 'data-slot': 'detail.meta' },
+    create('h1', { className: 'tpl-title' }, input.page.title),
     fields.map((field) =>
       create('p', { key: field.key, className: 'tpl-caption' }, `${field.label}: ${field.value}`),
     ),
@@ -316,22 +320,30 @@ function renderModule(module: Module, input: DocumentInput): ReactElement {
   );
 }
 
-/** 详情相册：只渲染本页作品（`page.work`）的图；找不到就用模块数据里的第一组。 */
+/**
+ * 详情相册：渲染本页作品（`page.work`）的**全组图序列**（单图一张、组照成员按序，
+ * G-1——数据面由 compose 注入本页 `moduleData`，此前恒空导致详情页无图）；找不到
+ * 本页作品时回退模块数据里的第一组（与旧口径一致）。
+ */
 function detailGallerySlot(input: DocumentInput): ReactElement | null {
-  const { page, ctx } = input;
+  const { page } = input;
   const works = page.moduleData.flatMap((data) => data.works);
   const scoped =
     page.work === null ? works : works.filter((work) => work.work.id === page.work?.id);
-  const figures = (scoped.length > 0 ? scoped : works).filter((work) => work.cover !== null);
+  const source = scoped.length > 0 ? scoped : works;
+  const figures = source.flatMap((work) =>
+    work.images.map((image, index) =>
+      create(
+        'figure',
+        { key: `${work.work.id}-${image.assetId}-${String(index)}`, className: 'tpl-item' },
+        mediaFrame(image, FRAME_CLASSES, input),
+      ),
+    ),
+  );
   if (figures.length === 0) {
     return null;
   }
-  void ctx;
-  return create(
-    'div',
-    { 'data-slot': 'detail.gallery', className: 'tpl-stack' },
-    figures.map((work) => workItem(work, input)),
-  );
+  return create('div', { 'data-slot': 'detail.gallery', className: 'tpl-stack' }, figures);
 }
 
 function slotElement(

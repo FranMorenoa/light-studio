@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { ComposedModuleData, ComposedWork } from '../../../packages/core-schema/src/index.js';
+import type { Work } from '../../../packages/core-schema/src/index.js';
 import { loadTemplate } from '../../../packages/templates/src/index.js';
 import { renderPage } from '../../../packages/site-runtime/src/index.js';
 
@@ -439,5 +440,123 @@ describe('renderPage / renderer.mjs 数据面（ADR-0018 / D-084）', () => {
       templateId: 'test-preset',
       reason: 'data.not-serializable',
     });
+  });
+});
+
+describe('detail 渲染（G-1 详情相册 / G-8 标题块 / G-4 参数开关）', () => {
+  function detailWork(
+    customFields: readonly { key: string; label: string; value: string }[],
+  ): Work {
+    return {
+      id: 'w-snow',
+      kind: 'series',
+      title: '雪后',
+      text: {},
+      customFields: customFields as Work['customFields'],
+      createdAt: '2026-10-18T00:00:00.000Z',
+      withdrawn: false,
+      members: ['asset-snow', 'asset-dusk'],
+      coverAssetId: null,
+      sceneNotes: {},
+    };
+  }
+
+  function detailOf(work: Work, images: ComposedWork['images']): ReturnType<typeof composedPage> {
+    return composedPage({
+      id: 'page-detail',
+      kind: 'detail',
+      address: 'snow',
+      path: 'snow/index.html',
+      title: work.title,
+      layout: 'detail-preset',
+      page: null,
+      work,
+      modules: [],
+      // compose 注入的作品自带投影（G-1 数据面）：组照成员按序两张。
+      moduleData: [
+        {
+          type: 'gallery',
+          entries: [],
+          works: [
+            {
+              work,
+              cover: images[0] ?? null,
+              images,
+              detailAddress: 'snow',
+              detailPath: 'snow/index.html',
+            },
+          ],
+        },
+      ],
+      hreflang: [{ locale: 'zh-CN', address: 'snow' }],
+    });
+  }
+
+  it('G-1：detail.gallery 渲染本页作品的全组图序列（每张一个 figure）', async () => {
+    const bundle = await loadPreset('editorial-black');
+    const images = [
+      composedImage({ assetId: 'asset-snow', alt: '雪地脚印' }),
+      composedImage({ assetId: 'asset-dusk', sha256: 'b'.repeat(64), alt: '暮色' }),
+    ];
+    const page = detailOf(detailWork([]), images);
+    const site = composedSite([page]);
+
+    const result = await renderPage({ site, bundle, page: site.pages[0]!, ctx: renderContext() });
+    expect(result.ok).toBe(true);
+    if (!result.ok) {
+      return;
+    }
+    const gallery = result.value.html;
+    expect(gallery).toContain('data-slot="detail.gallery"');
+    expect(gallery).toContain('alt="雪地脚印"');
+    expect(gallery).toContain('alt="暮色"');
+    // 两张图各成一个 figure（组照成员按序，不再只有 cover 一张）。
+    const figures = gallery.match(/<figure class="tpl-item"/g) ?? [];
+    expect(figures).toHaveLength(2);
+  });
+
+  it('G-8：detail.meta 首部输出作品标题块（h1.tpl-title），<title> 仍同源', async () => {
+    const bundle = await loadPreset('editorial-black');
+    const page = detailOf(detailWork([]), [composedImage()]);
+    const site = composedSite([page]);
+
+    const result = await renderPage({ site, bundle, page: site.pages[0]!, ctx: renderContext() });
+    expect(result.ok).toBe(true);
+    if (!result.ok) {
+      return;
+    }
+    expect(result.value.html).toContain('<title>雪后</title>');
+    expect(result.value.html).toContain('<h1 class="tpl-title">雪后</h1>');
+  });
+
+  it('G-4：参数为空只余标题块——不输出参数行，容器不缺席', async () => {
+    const bundle = await loadPreset('editorial-black');
+    const page = detailOf(detailWork([]), [composedImage()]);
+    const site = composedSite([page]);
+
+    const result = await renderPage({ site, bundle, page: site.pages[0]!, ctx: renderContext() });
+    expect(result.ok).toBe(true);
+    if (!result.ok) {
+      return;
+    }
+    expect(result.value.html).toContain('data-slot="detail.meta"');
+    expect(result.value.html).not.toMatch(/<p class="tpl-caption">[^<]+: /);
+  });
+
+  it('G-4：有参数时参数行在标题块之后（settings.params.enabled 由 compose 侧把关）', async () => {
+    const bundle = await loadPreset('editorial-black');
+    const work = detailWork([{ key: 'aperture', label: '光圈', value: 'f/2.8' }]);
+    const page = detailOf(work, [composedImage()]);
+    const site = composedSite([page]);
+
+    const result = await renderPage({ site, bundle, page: site.pages[0]!, ctx: renderContext() });
+    expect(result.ok).toBe(true);
+    if (!result.ok) {
+      return;
+    }
+    const h1 = result.value.html.indexOf('<h1 class="tpl-title">雪后</h1>');
+    const param = result.value.html.indexOf('<p class="tpl-caption">光圈: f/2.8</p>');
+    expect(h1).toBeGreaterThanOrEqual(0);
+    expect(param).toBeGreaterThan(h1);
   });
 });
