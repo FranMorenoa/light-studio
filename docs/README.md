@@ -98,6 +98,7 @@ status: living
 - [视觉还原规划清单（定稿）](dev/visual-restoration-plan.md)
 - [Wave 1 任务书：B1 Studio 视觉还原](dev/visual-wave1-brief.md)
 - [Wave 10 任务书：发布工程化与人工验收收口](dev/wave10-brief.md)
+- [波次 3 任务书：Wave 11 收官 + 部署出口 S1 + B5 复核 + B2 五缺口销项](dev/wave11-deploy-brief.md) —— 单树收尾批——卸载器删除用户数据、清 mock 与 G-12 勾选框、托管指引文档、易漏规则复核，并销项 B2 留下的五个运行时/数据面缺口
 - [Wave 4 单树任务书：素材库、组照、合集树、页面编辑](dev/wave4-brief.md)
 - [Wave 4 两棵树的任务书（素材与组照 / 合集与页面）](dev/wave4-prompts.md)
 - [Wave 5 单树任务书：发布链路、模板换版、页面模块编排、e2e 扩容](dev/wave5-brief.md)
