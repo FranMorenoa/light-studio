@@ -176,6 +176,8 @@ status: living
 - [Cimaise 模板迁移验收报告（cimaise 迁移 M7/S7，2026-10-25）](records/2026-10-25-cimaise-验收报告.md) —— 迁移任务书 §5-S7 + §7 提交 6 + §8 验收清单销项：S0～S7 七片交付台账（M1 来源与许可证审查 → M2 盘点与映射 → M3 画轨垂直切片 → M4 页面与状态 → M5 响应式与可访问构建 → M6 换版内容保留 → M7 收尾）、各片门禁与验证真实数字、画轨 13 张基线清单、§8 十一项逐条销项、已实测/人工待办/未验证+原因/需要 ADR 四分清单
 - [B5 复核记录：字素计数（CHK-02 / CHK-04 与 UI countGraphemes 的证据链）](records/2026-10-26-b5-字素复核.md)
 - [CHK-08 发布级升级（M04-R05 / previously-published）停工手记](records/2026-10-26-chk08-发布级-手记.md)
+- [收口批报告（closeout-batch）](records/2026-10-26-closeout-report.md) —— ADR-0050 导出 zip 与 ADR-0052 曾公开发布级升级三片交付——五门禁实跑全绿（docs:check 修复 1 轮）、独立对账 23 条（18 pass / 3 fail / 2 unverifiable）、硬边界零漂移、偏差与待拍板清单
+- [收口批工作树手记（feat/closeout-batch）](records/2026-10-26-closeout-工作树手记.md)
 - [G-12 性能预算复测记录（B-01/B-02/B-04 首次实测）](records/2026-10-26-perf-rebaseline.md) —— 波次 3 S2 用 pnpm perf:measure 复测四个预算：B-03/B-04 达标，B-01（端到端超集）与 B-02 实测超预算且 B-01 规格口径通路不存在；另发现空项目首次导入被拒的产品缺陷
 - [Studio「导出 zip」按钮方案手记（ADR-0050 待开）](records/2026-10-26-studio-export-方案手记.md)
 - [W11 工作树手记：波次 3 收尾批（feat/wave11-deploy）](records/2026-10-26-w11-工作树手记.md)
