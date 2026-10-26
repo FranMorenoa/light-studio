@@ -88,6 +88,39 @@ describe('composeSite', () => {
     expect(series?.path).toBe('photo-two/index.html');
   });
 
+  it('详情页自带作品投影（G-1）：moduleData 单元素 gallery，组照全成员按序、cover 就位', async () => {
+    const site = await compose();
+    const series = pageById(site, IDS.workSeries);
+    expect(series?.moduleData).toHaveLength(1);
+    const data = series?.moduleData[0];
+    expect(data?.type).toBe('gallery');
+    expect(data?.entries).toEqual([]);
+    const work = data?.works[0];
+    expect(work?.work.id).toBe(IDS.workSeries);
+    expect(work?.images.map((image) => image.assetId)).toEqual([IDS.assetA, IDS.assetB]);
+    expect(work?.cover?.assetId).toBe(IDS.assetB);
+    // 单图作品同样自带（一张）。
+    const single = pageById(site, IDS.workSingle);
+    expect(single?.moduleData[0]?.works[0]?.images.map((image) => image.assetId)).toEqual([
+      IDS.assetA,
+    ]);
+  });
+
+  it('参数开关（G-4）：enabled=false 时详情页 work 投影不带 customFields，true 时原样', async () => {
+    const fields = [{ key: 'aperture', label: '光圈', value: 'f/2.8' }];
+    const works = [{ ...makeSingleWork(IDS.workSingle, IDS.assetA), customFields: fields }];
+    const off = await compose(makeComposeInput({ works }));
+    expect(pageById(off, IDS.workSingle)?.work?.customFields).toEqual([]);
+
+    const on = await compose(
+      makeComposeInput({
+        works,
+        project: { ...makeProject(), settings: { params: { enabled: true } } },
+      }),
+    );
+    expect(pageById(on, IDS.workSingle)?.work?.customFields).toEqual(fields);
+  });
+
   it('撤下页：kind withdrawn、indexable false、modules 与 moduleData 置空', async () => {
     const site = await compose();
     const withdrawn = pageById(site, IDS.pageWithdrawn);

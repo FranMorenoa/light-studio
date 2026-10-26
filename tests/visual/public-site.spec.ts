@@ -58,8 +58,8 @@ const DESKTOP_PAGES: Readonly<Record<string, readonly SitePageTarget[]>> = {
   'editorial-black': [
     { page: 'home', path: '/zh-CN/', slot: 'page.hero' },
     { page: 'gallery', path: '/zh-CN/portfolio/', slot: 'page.body' },
-    // 已知数据面缺口（S0 盘点）：作品详情页 `moduleData: []`，`detail.gallery` 现渲染为空，
-    // 详情页能断言的钩子是 `detail.meta`（series-ridge 带 customFields）。
+    // G-1（wave3 S4-a）已销项：compose 给详情页注入作品自带投影，
+    // `detail.gallery` 渲染全组图；断言钩子仍用 `detail.meta`（series-ridge 带 customFields）。
     { page: 'detail', path: '/zh-CN/series-ridge/', slot: 'detail.meta' },
     { page: 'about', path: '/zh-CN/studio/', slot: 'page.body' },
     { page: 'custom', path: '/zh-CN/notes/', slot: 'page.body' },
@@ -258,11 +258,12 @@ test('公开站目录计数：count 非 null 显示、null 不留空位', async 
 });
 
 /**
- * B2 S4 参数关闭态基线：河岸速写（夹具里唯一 `customFields: []` 且不在撤下样本
- * 路径上的单图作品）的详情页——运行时整块不输出 `detail.meta`（page.ts
- * detailMetaSlot 空 fields 返回 null，I-12「不输出空容器」），页面上的
- * `.tpl-caption` 只剩页脚作者一行。这是任务书 S4 要求的「关闭态证据」：参数区
- * 缺席时不留空容器，模板 CSS 也不留残留样式（规则全挂在 [data-slot='detail.meta']）。
+ * B2 S4 参数关闭态基线（wave3 S4-a 起语义更新）：河岸速写（夹具里唯一
+ * `customFields: []` 且不在撤下样本路径上的单图作品）的详情页——G-8 后
+ * `detail.meta` 常驻标题块（h1=作品名），参数行零条（I-12 的「不输出」落在
+ * 参数行，不再落在整个容器），页面上的 `.tpl-caption` 只剩页脚作者一行。
+ * 这是任务书 S4 要求的「关闭态证据」：参数区缺席时不留空参数行，模板 CSS
+ * 也不留残留样式（规则全挂在 [data-slot='detail.meta']）。
  */
 test('公开站基线：site-detail-meta-off-1366x900.png（参数区不输出空容器）', async ({
   page,
@@ -272,7 +273,10 @@ test('公开站基线：site-detail-meta-off-1366x900.png（参数区不输出�
   await page.setViewportSize({ width: 1366, height: 900 });
   await page.goto(`${siteOrigin(sitePreset.port)}/zh-CN/single-river/`);
   await expect(page.locator('[data-slot="site.header"]')).toBeVisible();
-  await expect(page.locator('[data-slot="detail.meta"]')).toHaveCount(0);
+  const meta = page.locator('[data-slot="detail.meta"]');
+  await expect(meta).toHaveCount(1);
+  await expect(meta.locator('h1.tpl-title')).toHaveText('河岸速写');
+  await expect(meta.locator('.tpl-caption')).toHaveCount(0);
   await expect(page.locator('[data-slot="page.footer"]')).toBeVisible();
   await expect(page.locator('.tpl-caption')).toHaveCount(1);
   await expectScreenshot(page, 'site-detail-meta-off-1366x900.png');
@@ -333,10 +337,10 @@ test('公开站基线：site-gallery-empty-1366x900.png（gallery 版式空态�
  *    compose 投影同封面，模板无从改写封面规则（data-model §6.3 归内容层）。
  * ② 无图 + missing 目标：目录「待补目标」条目无媒体框、无可点链接
  *    （targetPath=null 不得渲染成链接，page.ts catalogEntry）；
- * ③ 缺图 / 缺元数据详情（M4 扩）：山径八帧与河岸速写详情页整页 0 张 img——
- *    作品详情页 `moduleData: []`，`detail.gallery` 恒不产出（数据面缺口 G-1，
- *    B2 S0 登记、模板改不动），「缺图」是数据面现状而非模板裁剪；河岸速写另无
- *    detail.meta（customFields 为空整块不输出，I-12 不输出空容器）；
+ * ③ 详情数据面（M4 扩；G-1/G-8/G-4 已随 wave3 S4-a 销项）：山径八帧详情页
+ *    渲染全组图 8 张 img（compose 注入作品自带投影，`detail.gallery` 按
+ *    member 序出图）；河岸速写 1 张 img、`detail.meta` 常驻标题块但参数行
+ *    零条（customFields 空；I-12 的「不输出」落在参数行）；
  * ④ 叙事页不被图库布局套用（M4）：about/custom 的 layouts 不含 page.aside
  *    （template.json），DOM 无 aside、canvas 不进双栏网格（仍 display:flex）、
  *    正文列表是 12 栏 grid 而非 multi-col 瀑布（column-count:auto、12 条轨）；
@@ -445,17 +449,21 @@ test('公开站状态断言：cimaise-portfolio 组照边界/无图/无EXIF/缺�
   await expect(galleryAside).toHaveCount(1);
   await expect(galleryAside).not.toBeVisible();
 
-  // ③ 有手填参数：2 行 customFields（地点 / 胶片）；缺图详情：整页 0 张 img（G-1）。
+  // ③ 有手填参数：2 行 customFields（地点 / 胶片）；G-1 后详情相册渲染全组图
+  //（山径八帧 = 8 帧成员按序，8 张 img）。
   await page.goto(`${siteOrigin(sitePreset.port)}/zh-CN/series-ridge/`);
   const meta = page.locator('[data-slot="detail.meta"]');
   await expect(meta).toHaveCount(1);
   await expect(meta.locator('.tpl-caption')).toHaveCount(2);
-  await expect(page.locator('img')).toHaveCount(0);
+  await expect(page.locator('img')).toHaveCount(8);
 
-  // ③④ 缺失可选文案：整块不输出（不出空容器）；详情同样 0 张 img（G-1）。
+  // ③④ 缺失可选文案：参数行不输出（标题块常驻，G-8）；详情 1 张图（单图作品，G-1）。
   await page.goto(`${siteOrigin(sitePreset.port)}/zh-CN/single-river/`);
-  await expect(page.locator('[data-slot="detail.meta"]')).toHaveCount(0);
-  await expect(page.locator('img')).toHaveCount(0);
+  const riverMeta = page.locator('[data-slot="detail.meta"]');
+  await expect(riverMeta).toHaveCount(1);
+  await expect(riverMeta.locator('h1.tpl-title')).toHaveText('河岸速写');
+  await expect(riverMeta.locator('.tpl-caption')).toHaveCount(0);
+  await expect(page.locator('img')).toHaveCount(1);
 
   // ⑥ 撤下页：不走模板（零 data-slot、head 零 style），noindex 终端页。
   await page.goto(`${siteOrigin(sitePreset.port)}/zh-CN/detail/`);

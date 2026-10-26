@@ -1,16 +1,19 @@
 /**
- * 合集树的纯展示层：全部状态由 props 给出，无数据请求、无副作用。
+ * 合集树的纯展示层：全部状态由 props 给出，无数据请求；唯一的 DOM 副作用是
+ * 删除后的焦点落焦（focusRequest prop，:354 口径）。
  *
  * 骨架与 S3 统一：页头 + 1.5fr/1fr 双栏（合集树 / 合集详情），树卡片的页脚
  * 内嵌建合集表单，详情卡片承担改名、换父、作品清单与删除。树行按 `data-depth`
  * 缩进、选中行金色描边；删除入口走 ConfirmDialog（危险色），失败信封的
  * `children` / `paths` 在详情区翻成名称与路径回显。
  *
- * 与组照编辑（SeriesEditorView）同款分工：单测用 renderToStaticMarkup 逐态断言，
- * 容器（CollectionsPage）负责取数与请求，输入点击的交互细节归 e2e（D-112）。
+ * 与组照编辑（SeriesEditorView）同款分工：单测用 renderToStaticMarkup 逐态断言（删除后
+ * 焦点迁移的 DOM 落焦除外，见 focusRequest prop），容器（CollectionsPage）负责取数与请求，
+ * 输入点击的交互细节归 e2e（D-112）。
  * 「移到自己的子孙下」的拦截落在换父下拉的候选集合上（容器用 reparentOptions
  * 算好传入），视图不做业务判断。
  */
+import { useEffect, useRef } from 'react';
 import type { ReactElement } from 'react';
 import {
   Badge,
@@ -90,10 +93,40 @@ export interface CollectionsViewProps {
   readonly onArmDelete: () => void;
   readonly onCancelDelete: () => void;
   readonly onDelete: () => void;
+  /**
+   * 删除后的焦点迁移（visual-restoration-plan.md:354）：容器在删除成功时把目标
+   * 传入（下一条/上一条树行的 id；'create-anchor' 哨兵串＝落到建合集名称输入框，
+   * 合集页的主按钮等价物），本视图在树重拉落地后落焦并经 onFocused 清账。
+   * 唯一的「副作用」就是这一处 DOM 聚焦（不取数、不派生状态）。
+   */
+  readonly focusRequest?: string | null;
+  readonly onFocused?: () => void;
 }
 
 export function CollectionsView(props: CollectionsViewProps): ReactElement {
   const text = messages.collections;
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const request = props.focusRequest;
+    if (request === undefined || request === null) {
+      return;
+    }
+    const root = rootRef.current;
+    if (root === null) {
+      return;
+    }
+    // 目标树行还没出现（重拉未落地）就等下一次 rows 变化，不提前清账。
+    const selector =
+      request === 'create-anchor'
+        ? '#collection-create-name'
+        : `li[data-psb-id="${request}"] button[data-psb="collection-select"]`;
+    const target = root.querySelector<HTMLElement>(selector);
+    if (target === null) {
+      return;
+    }
+    target.focus();
+    props.onFocused?.();
+  }, [props.focusRequest, props.rows, props.onFocused]);
   const nameOf = (id: string): string =>
     props.rows.find((row) => row.collection.id === id)?.collection.name ?? id;
   const canRename =
@@ -107,7 +140,7 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
     props.reparentDraft !== (props.selected.parentId ?? '');
 
   return (
-    <div className="psb-editor-page" data-psb="collections-page">
+    <div className="psb-editor-page" data-psb="collections-page" ref={rootRef}>
       <PageHeader
         title={text.heading}
         description={interpolate(text.total, { count: props.rows.length })}
@@ -199,6 +232,7 @@ function CollectionTree(props: {
             className="psb-collection-row"
             data-depth={row.depth}
             data-psb="collection-row"
+            data-psb-id={row.collection.id}
             data-selected={selected ? 'true' : undefined}
             key={row.collection.id}
           >

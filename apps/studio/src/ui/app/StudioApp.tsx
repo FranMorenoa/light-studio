@@ -1,7 +1,7 @@
 /**
  * 工作台容器：侧栏 + 主区 + 诊断抽屉（AppShell）+ hash 路由 + 数据装配。
  *
- * - 数据只经 StudioClient（本机 HTTP 或 mock）；界面层不碰 fs / git（§11.1）。
+ * - 数据只经 StudioClient（本机 HTTP 一条路）；界面层不碰 fs / git（§11.1）。
  * - 诊断：界面拿 `{ code, params }`，按 code 查表渲染（§6.2 / §11.5），
  *   `Diagnostic` → `DiagnosisView` 的映射在 data/mapping.ts（P-Q07）。
  * - hash 变化由浏览器原生 `hashchange` 驱动，导航项是普通 `<a href="#/…">`。
@@ -17,6 +17,7 @@ import type { ReactElement } from 'react';
 import { AppShell, NavIcon, ReadOnlyBanner, ThemeProvider } from '@psb/ui-kit';
 import type { DiagnosisView } from '@psb/ui-kit';
 
+import { neighborIdAfterDelete } from './focus-after-delete.js';
 import { interpolate, messages } from './messages.js';
 import { errorKindLabels } from './messages.js';
 import { readCurrentRoute, routeToHash, workEditorHash } from './router.js';
@@ -162,8 +163,8 @@ export function StudioApp(props: StudioAppProps): ReactElement {
     if (!canStartBuild(build)) {
       return;
     }
-    // 先落「排队」：真实服务是异步任务，三帧进度由 /api/events 推进；
-    // mock 没有事件流，响应回来时直接标完成（iframe 带 taskId 当版本号）。
+    // 先落「排队」：服务端是异步任务，三帧进度由 /api/events 推进，
+    // 完成信号只来自事件流（iframe 带 taskId 当版本号）。
     buildTaskId.current = null;
     setBuild({ status: 'running', phase: 'queued', done: 0, total: 1 });
     void client.buildPreview().then((result) => {
@@ -172,10 +173,6 @@ export function StudioApp(props: StudioAppProps): ReactElement {
         return;
       }
       buildTaskId.current = result.value.taskId;
-      if (client.mode === 'mock') {
-        // mock 同步完成（probe 立刻 ready）；真实服务的完成信号只来自事件流。
-        setBuild({ status: 'done', buildId: result.value.taskId });
-      }
       refreshPreview();
     });
   }, [build, client, refreshPreview]);
@@ -239,6 +236,20 @@ export function StudioApp(props: StudioAppProps): ReactElement {
     }
   }, []);
 
+  // 组照解散 → 回作品列表的焦点迁移（visual-restoration-plan.md:354）：按解散前的
+  // 列表算相邻作品（下一条 → 上一条 → 空态），重拉快照后由 WorksPage 落焦。
+  const [worksFocusId, setWorksFocusId] = useState<string | null | undefined>(undefined);
+  const handleDissolved = useCallback(
+    (workId: string): void => {
+      const ids =
+        snapshot.status === 'ready' ? (snapshot.data.works ?? []).map((work) => work.id) : [];
+      setWorksFocusId(neighborIdAfterDelete(ids, workId) ?? '');
+      fetchSnapshot();
+      openWorksList();
+    },
+    [fetchSnapshot, openWorksList, snapshot],
+  );
+
   const toggleDrawer = useCallback((): void => {
     setDrawerByRoute((previous) => ({ ...previous, [route.page]: !previous[route.page] }));
   }, [route.page]);
@@ -286,7 +297,11 @@ export function StudioApp(props: StudioAppProps): ReactElement {
                 onImported={fetchSnapshot}
                 onWorkSaved={fetchSnapshot}
                 onOpenWork={openWork}
-                onOpenWorksList={openWorksList}
+                onDissolved={handleDissolved}
+                worksFocusId={worksFocusId}
+                onWorksFocused={() => {
+                  setWorksFocusId(undefined);
+                }}
                 previewLocale={previewLocale}
                 preview={preview}
                 build={build}
@@ -359,8 +374,12 @@ function MainArea(props: {
   onWorkSaved: () => void;
   /** 建组照成功后跳到组照编辑（改 hash）。 */
   onOpenWork: (workId: string) => void;
-  /** 解散整组成功后回作品列表（改 hash）。 */
-  onOpenWorksList: () => void;
+  /** 解散整组成功：重拉状态 + 回作品列表 + 相邻作品落焦（visual-restoration-plan:354）。 */
+  onDissolved: (workId: string) => void;
+  /** 组照解散后的焦点迁移目标（null = 空态主按钮；undefined = 无待落焦请求）。 */
+  worksFocusId: string | null | undefined;
+  /** WorksPage 落焦完成后的清账回调。 */
+  onWorksFocused: () => void;
   previewLocale: string;
   preview: PreviewProbe;
   build: BuildViewState;
@@ -419,6 +438,8 @@ function MainArea(props: {
               works={data.works ?? []}
               total={data.counts.works}
               assets={data.assets ?? []}
+              focusWorkId={props.worksFocusId}
+              onFocused={props.onWorksFocused}
             />
           ) : workSummary?.kind === 'series' ? (
             <SeriesEditorPage
@@ -426,7 +447,7 @@ function MainArea(props: {
               workId={props.route.workId}
               assets={data.assets ?? []}
               onSaved={props.onWorkSaved}
-              onDissolved={props.onOpenWorksList}
+              onDissolved={props.onDissolved}
             />
           ) : (
             <WorkEditorPage

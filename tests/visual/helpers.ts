@@ -21,7 +21,23 @@ export function resetVisualProject(): void {
     execFileSync('git', args, { cwd: PROJECT_DIR, encoding: 'utf8', stdio: 'pipe' });
   const root = git(['rev-list', '--max-parents=0', 'HEAD']).trim();
   git(['reset', '-q', '--hard', root]);
-  git(['clean', '-q', '-fd', '-e', '.studio', '-e', '.lock']);
+  // 防御层（性能批 2026-10-26，根因见 w11 手记 §13）：sharp 句柄滞留已在
+  // media/render.ts 修掉；这里的有界重试防外部（杀软/索引器）瞬时占用。
+  const clean = ['-q', '-fd', '-e', '.studio', '-e', '.lock'];
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      git(['clean', ...clean]);
+      return;
+    } catch (error) {
+      if (attempt >= 20) {
+        throw error;
+      }
+      execFileSync('node', [
+        '-e',
+        'Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 250);',
+      ]);
+    }
+  }
 }
 
 export function readToken(): string {

@@ -245,12 +245,18 @@ describe('typical 夹具（testing.md §4.3）', () => {
     expect(zh['sourceLocale']).toBe('zh-CN');
     expect(en['locale']).toBe('en');
 
-    // I-12：作品没有 customFields 时，详情页不输出空的参数区。
+    // I-12（wave3 S4-a 起口径）：作品没有 customFields 时参数行不输出；G-8 后
+    // detail.meta 常驻标题块（h1=作品名），容器不再整体缺席——「不输出」落在参数行。
     const detailHtml = (slug: string): string =>
       readFileSync(join(dir, 'dist', 'zh-CN', slug, 'index.html'), 'utf8');
     expect(detailHtml('series-ridge')).toContain('data-slot="detail.meta"');
-    expect(detailHtml('single-river')).not.toContain('data-slot="detail.meta"');
-    expect(detailHtml('series-one')).not.toContain('data-slot="detail.meta"');
+    const river = detailHtml('single-river');
+    expect(river).toContain('data-slot="detail.meta"');
+    expect(river).toContain('<h1 class="tpl-title">河岸速写</h1>');
+    expect(river).not.toContain('tpl-caption">地点'); // 参数行零条（页脚不是 caption p）
+    const one = detailHtml('series-one');
+    expect(one).toContain('data-slot="detail.meta"');
+    expect(one).not.toMatch(/<p class="tpl-caption">[^<]+: /); // 无参数行
 
     // 双语页面总数 ≥ 页面实体数 × 2（en 少一页是故意的：about 没有 en 地址）。
     const pageEntities = (await readdir(join(dir, 'content', 'pages'))).length;

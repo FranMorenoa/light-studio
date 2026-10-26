@@ -18,7 +18,7 @@ import type {
 import { WorkEditorPage } from '../../../../apps/studio/src/ui/features/work-editor/WorkEditorPage.js';
 import { interpolate, workEditorMessages } from '../../../../apps/studio/src/ui/app/messages.js';
 import { StudioClientContext } from '../../../../apps/studio/src/ui/data/context.js';
-import { createMockClient } from '../../../../apps/studio/src/ui/data/mock.js';
+import { createClientFixture } from './client-fixture.js';
 import { withImageStore } from './image-store-fixture.js';
 
 const TEXT = workEditorMessages['zh-CN'];
@@ -242,7 +242,7 @@ describe('WorkEditorPage 容器（mock client）', () => {
       withImageStore(
         createElement(
           StudioClientContext.Provider,
-          { value: createMockClient() },
+          { value: createClientFixture() },
           createElement(WorkEditorPage, { workId: WORK_ID }),
         ),
       ),

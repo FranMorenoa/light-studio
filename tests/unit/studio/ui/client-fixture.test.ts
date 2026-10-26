@@ -1,14 +1,14 @@
 /**
- * U-：内存 mock client 与 HTTP client 同形状（studio-http.md 的信封与载荷）。
- * 这里把 mock 当契约的「可执行样例」：字段名、信封形状、probe 状态机都验一遍。
+ * 夹具：与 HTTP client 同形状的内存数据源（studio-http.md 的信封与载荷）。
+ * 这里把它当契约的「可执行样例」：字段名、信封形状、probe 状态机都验一遍。
  */
 import { describe, expect, it } from 'vitest';
 
-import { createMockClient } from '../../../../apps/studio/src/ui/data/mock.js';
+import { createClientFixture } from './client-fixture.js';
 
-describe('createMockClient', () => {
+describe('createClientFixture', () => {
   it('state() 返回信封成功值：项目双语、无锁、counts 与明细都在', async () => {
-    const client = createMockClient();
+    const client = createClientFixture();
     const result = await client.state();
     expect(result.ok).toBe(true);
     if (!result.ok) {
@@ -24,7 +24,7 @@ describe('createMockClient', () => {
   });
 
   it('assetDetail() 给详情与 usage；未知素材给 precondition / not-found', async () => {
-    const client = createMockClient();
+    const client = createClientFixture();
     const state = await client.state();
     expect(state.ok).toBe(true);
     const first = state.ok ? state.value.assets?.[0] : undefined;
@@ -46,7 +46,7 @@ describe('createMockClient', () => {
   });
 
   it('library()（ADR-0026 拍板的聚合路由）：assets 带 usage、series 带组照 memberCount', async () => {
-    const client = createMockClient();
+    const client = createClientFixture();
     const result = await client.library();
     expect(result.ok).toBe(true);
     if (!result.ok) {
@@ -57,7 +57,7 @@ describe('createMockClient', () => {
       expect(asset.usage).toHaveProperty('singleWorkId');
       expect(Array.isArray(asset.usage.seriesWorkIds)).toBe(true);
     }
-    // mock 初盘只有一件组照（潮汐之间，members 一张）：series 精确给出 memberCount。
+    // 夹具初盘只有一件组照（潮汐之间，members 一张）：series 精确给出 memberCount。
     expect(result.value.series).toHaveLength(1);
     expect(result.value.series[0]?.memberCount).toBe(1);
     // usage 与 assetDetail() 同口径：被单图引用的素材 singleWorkId 命中。
@@ -70,7 +70,7 @@ describe('createMockClient', () => {
   });
 
   it('createWork() 建组照（Wave 4 S3）：members 按传入顺序落进作品，usage 反向查跟着变', async () => {
-    const client = createMockClient();
+    const client = createClientFixture();
     const state = await client.state();
     expect(state.ok).toBe(true);
     if (!state.ok) {
@@ -112,7 +112,7 @@ describe('createMockClient', () => {
   });
 
   it('createWork() 的 cover ∉ members 与未知素材给 precondition（信封形状同真实服务）', async () => {
-    const client = createMockClient();
+    const client = createClientFixture();
     const state = await client.state();
     expect(state.ok).toBe(true);
     if (!state.ok) {
@@ -140,7 +140,7 @@ describe('createMockClient', () => {
   });
 
   it('saveWork() 按 body 键写正文、其余键顶层替换；deleteWork() 移除作品并更新计数', async () => {
-    const client = createMockClient();
+    const client = createClientFixture();
     const state = await client.state();
     expect(state.ok).toBe(true);
     if (!state.ok) {
@@ -185,7 +185,7 @@ describe('createMockClient', () => {
   });
 
   it('save() 接受 { site: { basePath } } 分层 patch 并递增 revision', async () => {
-    const client = createMockClient();
+    const client = createClientFixture();
     const first = await client.save({
       kind: 'project',
       id: 'project.json',
@@ -202,7 +202,7 @@ describe('createMockClient', () => {
   });
 
   it('合集三方法（Wave 4 S4）：建（order 同级 +1）/ 换父改名 / 拒删有子合集，state 投影带 workIds', async () => {
-    const client = createMockClient();
+    const client = createClientFixture();
     const state = await client.state();
     expect(state.ok).toBe(true);
     if (!state.ok) {
@@ -295,14 +295,14 @@ describe('createMockClient', () => {
   });
 
   it('deletePage() 对首页拒绝（ADR-0044 / D-183）：precondition home-protected，页面保留；非首页照常可删', async () => {
-    const client = createMockClient();
+    const client = createClientFixture();
     const state = await client.state();
     if (!state.ok) {
-      throw new Error('mock state 不应失败');
+      throw new Error('夹具 state 不应失败');
     }
     const home = (state.value.pages ?? []).find((page) => page.kind === 'home');
     if (home === undefined) {
-      throw new Error('mock 里应有首页');
+      throw new Error('夹具里应有首页');
     }
     // 与真实服务同一信封（studio-http.md §3 的 page delete 行）
     await expect(client.deletePage(home.id)).resolves.toEqual({
@@ -317,14 +317,14 @@ describe('createMockClient', () => {
     // 非首页不受影响
     const other = (state.value.pages ?? []).find((page) => page.kind !== 'home');
     if (other === undefined) {
-      throw new Error('mock 里应有非首页');
+      throw new Error('夹具里应有非首页');
     }
     const deleted = await client.deletePage(other.id);
     expect(deleted.ok).toBe(true);
   });
 
   it('runCheck() 给出真实 code 的样例诊断（含 error 与 warning 两级）', async () => {
-    const client = createMockClient();
+    const client = createClientFixture();
     const result = await client.runCheck('save');
     expect(result.ok).toBe(true);
     if (!result.ok) {
@@ -338,7 +338,7 @@ describe('createMockClient', () => {
   });
 
   it('probePreview() 未构建时 missing，buildPreview() 后 ready', async () => {
-    const client = createMockClient();
+    const client = createClientFixture();
     await expect(client.probePreview('zh-CN')).resolves.toEqual({ state: 'missing' });
     const build = await client.buildPreview();
     expect(build.ok).toBe(true);
@@ -349,7 +349,7 @@ describe('createMockClient', () => {
   });
 
   it('previewBuild()：未构建给 null；构建后给 buildId 与 builtAt', async () => {
-    const client = createMockClient();
+    const client = createClientFixture();
     await expect(client.previewBuild('zh-CN')).resolves.toBeNull();
     const build = await client.buildPreview();
     expect(build.ok).toBe(true);
@@ -359,7 +359,7 @@ describe('createMockClient', () => {
   });
 
   it('health() / open() 也是信封成功值', async () => {
-    const client = createMockClient();
+    const client = createClientFixture();
     const health = await client.health();
     expect(health.ok).toBe(true);
     const open = await client.open('C:/demo/site');
@@ -370,12 +370,12 @@ describe('createMockClient', () => {
   });
 
   it('assetImage() / importThumb() 给占位 Blob；未知 id 与非法 sha 给 null', async () => {
-    const client = createMockClient();
+    const client = createClientFixture();
     const state = await client.state();
     expect(state.ok).toBe(true);
     const first = state.ok ? state.value.assets?.[0] : undefined;
     if (!state.ok || first === undefined) {
-      throw new Error('mock 里应有素材');
+      throw new Error('夹具里应有素材');
     }
     const image = await client.assetImage(first.id, 960);
     expect(image).toBeInstanceOf(Blob);

@@ -9,10 +9,10 @@ import { StudioApp } from '../../../../apps/studio/src/ui/app/StudioApp.js';
 import { messages } from '../../../../apps/studio/src/ui/app/messages.js';
 import { NAV_GROUPS } from '../../../../apps/studio/src/ui/app/navigation.js';
 import { routeToHash } from '../../../../apps/studio/src/ui/app/router.js';
-import { createMockClient } from '../../../../apps/studio/src/ui/data/mock.js';
+import { createClientFixture } from './client-fixture.js';
 
 function renderShell(): string {
-  return renderToStaticMarkup(createElement(StudioApp, { client: createMockClient() }));
+  return renderToStaticMarkup(createElement(StudioApp, { client: createClientFixture() }));
 }
 
 describe('StudioApp 壳结构', () => {

@@ -224,6 +224,11 @@ export interface StudioServiceOptions {
   /** 保存刚写过的文件（相对项目根、POSIX）：监听器用来抑制自己的 `file.changed`。 */
   readonly onFilesWritten: (paths: readonly string[]) => void;
   readonly runner: TaskRunner;
+  /**
+   * 导入成功后是否在路由层起后台派生补全（性能批，站长 2026-10-26 拍板）：生产与
+   * e2e 默认开；单测传 false 保持确定性（补全由用例显式调 completePublicVariants 验证）。
+   */
+  readonly backgroundDerivation?: boolean;
 }
 
 export class StudioService {
@@ -273,6 +278,11 @@ export class StudioService {
       newId: options.newId,
       onFilesWritten: options.onFilesWritten,
     };
+  }
+
+  /** 路由层据此决定导入成功后是否 fire-and-forget 后台补全（默认开）。 */
+  get backgroundDerivation(): boolean {
+    return this.options.backgroundDerivation !== false;
   }
 
   /** —— POST /api/open —— */

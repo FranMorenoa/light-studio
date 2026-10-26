@@ -7,11 +7,10 @@
  *   两处都没有时请求照发，401 由 errorKind 分支兜住。
  * - 信封（§2）：成功 `{ ok: true, value }`，失败 `{ ok: false, errorKind }`；
  *   业务失败 HTTP 200，401/403/404 只用于鉴权与路由，非信封响应按状态码映射。
- * - mock：`createStudioClient({ mock: true })` 换同形状的内存实现，
- *   服务（B 树）没交付也能跑 dev（bootstrap 按 `VITE_MOCK=1` 选择）。
+ * - Studio 必须起本机服务使用（建仓期「无服务跑 dev」的内存通路已随波次 3 S2
+ *   删除；界面单测的数据源在 tests/unit/studio/ui/client-fixture.ts）。
  */
 import type { BuildEvent } from './build-events.js';
-import { createMockClient } from './mock.js';
 import type {
   ApiFailure,
   ApiResult,
@@ -43,13 +42,10 @@ import type {
   WorkIdPayload,
 } from './types.js';
 
-export type ClientMode = 'http' | 'mock';
-
 /** 契约允许的派生图宽度（studio-http.md §3 的 `/api/asset/:id/image`）。 */
 export type AssetImageWidth = 480 | 960 | 1440 | 2160;
 
 export interface StudioClient {
-  readonly mode: ClientMode;
   health(): Promise<ApiResult<HealthPayload>>;
   open(root: string): Promise<ApiResult<OpenPayload>>;
   state(): Promise<ApiResult<StatePayload>>;
@@ -170,12 +166,8 @@ export interface StudioClient {
   timeline(): Promise<ApiResult<TimelinePayload>>;
 }
 
-export interface CreateStudioClientOptions {
-  readonly mock?: boolean;
-}
-
-export function createStudioClient(options: CreateStudioClientOptions = {}): StudioClient {
-  return options.mock === true ? createMockClient() : createHttpClient();
+export function createStudioClient(): StudioClient {
+  return createHttpClient();
 }
 
 export interface HttpClientOptions {
@@ -247,7 +239,6 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
   }
 
   return {
-    mode: 'http',
     health: () => request<HealthPayload>('/api/health'),
     open: (root) => post<OpenPayload>('/api/open', { root }),
     state: () => request<StatePayload>('/api/state'),

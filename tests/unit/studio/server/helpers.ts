@@ -50,6 +50,9 @@ export async function startServerOnTypical(
     root,
     appVersion: '0.0.0-test',
     builtinTemplatesDir: BUILTIN_TEMPLATES,
+    // 性能批：后台派生补全在路由层 fire-and-forget，单测关掉保确定性
+    //（补全行为由用例显式调 import.ts 的 completePublicVariants 验证）。
+    backgroundDerivation: false,
     now: () => FIXED_NOW,
     newId: () => {
       counter += 1;
@@ -61,7 +64,19 @@ export async function startServerOnTypical(
 
 export async function stopServer(server: StudioServer, root: string): Promise<void> {
   await server.close();
-  await rm(root, { recursive: true, force: true });
+  // Windows 收尾清场（性能批 2026-10-26，根因与定案见 w11 手记 §10/§13——sharp
+  // 句柄滞留已修，这里是防御层）：
+  // 1. sharp/杀软对刚写完的派生图会滞留句柄——800px 导入样张的 480.webp 稳定
+  //    EBUSY（8px 小图无此象）；
+  // 2. 给 rm 配 maxRetries/retryDelay 在这个状态下**不再返回**（30s/120s 钩子
+  //    超时复现三轮；不带重试的逐条 unlink 是快速 EBUSY）——所以这里不重试。
+  // 处置：删不掉就放弃——tests/.tmp 是一次性目录，进程退出后句柄自释，下轮
+  // freshDir 的 rm 会成功；收尾清场是锦上添花，不该把绿灯拖成超时/红。
+  try {
+    await rm(root, { recursive: true, force: true });
+  } catch {
+    // 留给下一轮 freshDir。
+  }
 }
 
 export interface ApiResponse {

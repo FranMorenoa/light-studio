@@ -718,6 +718,12 @@ function buildComposedSite(input: ComposeInput): Result<ComposedSite> {
     }
     const expansion = expandWork(work.id, index, 'detail');
     const view = composeWork(work, ctx);
+    // 参数开关（I-12 / M08-R05）：`settings.params.enabled === false` 时参数不进
+    // 详情页数据面（渲染层既有的「空 fields 不输出容器」分支即生效），作品其余
+    // 字段原样——开关此前没有任何运行时消费者（G-4）。
+    const workProjection = ctx.project.settings.params.enabled
+      ? work
+      : { ...work, customFields: [] };
     const inputs = pickPageInputs(
       input.sourceFiles,
       {
@@ -746,9 +752,12 @@ function buildComposedSite(input: ComposeInput): Result<ComposedSite> {
         indexable: true,
         layout: 'detail-preset',
         page: null,
-        work,
+        work: workProjection,
         modules: [],
-        moduleData: [],
+        // 详情页自带作品投影（单元素 gallery，G-1）：detailGallerySlot 由此取
+        // 全组图（单图一张、组照成员按序）渲染详情相册——此前恒空，详情页只有
+        // 刊头 + 参数带 + 页脚。
+        moduleData: [{ type: 'gallery', entries: [], works: [view.composed] }],
         hreflang: hreflangEntries(project, work.id),
         movedFrom: null,
         movedTo: null,

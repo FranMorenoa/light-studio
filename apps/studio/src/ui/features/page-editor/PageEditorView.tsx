@@ -14,7 +14,7 @@
  * 构建产物（`/api/preview/<locale>/`），构建版本经 `site-manifest.json` 的
  * buildId 拼查询串，避免换构建后 iframe 仍命中旧内存缓存。断点见 ui-kit.css。
  */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, ReactElement } from 'react';
 import {
   Badge,
@@ -26,6 +26,7 @@ import {
 } from '@psb/ui-kit';
 import type { PageHeaderBreadcrumb, SaveDockState } from '@psb/ui-kit';
 
+import { neighborIndexAfterDelete } from '../../app/focus-after-delete.js';
 import { interpolate, messages } from '../../app/messages.js';
 import { routeToHash } from '../../app/router.js';
 import type {
@@ -306,22 +307,64 @@ function ModuleList(props: {
 }): ReactElement {
   const text = messages.pages.modulesSection;
   const [pendingRemove, setPendingRemove] = useState<number | null>(null);
+  // 移除后的焦点迁移（visual-restoration-plan.md:354）：下一个模块的选择按钮 →
+  // 上一个 → 空态提示（合集/页面两条删除流的同款口径，模块流按 index 定位）。
+  // 用 ref 不用 state：效果里只改 ref（react-hooks/set-state-in-effect）。
+  const focusIndexRef = useRef<number | null | undefined>(undefined);
+  // 两个分支（空态 <p> / 模块 <ol>）共用一个落点 ref：回调式让联合类型各自匹配。
+  const rootRef = useRef<HTMLElement | null>(null);
+  const attachRoot = (node: HTMLElement | null): void => {
+    rootRef.current = node;
+  };
   const modules = props.draft.modules;
+
+  useEffect(() => {
+    const targetIndex = focusIndexRef.current;
+    if (targetIndex === undefined) {
+      return;
+    }
+    const root = rootRef.current;
+    if (root === null) {
+      return;
+    }
+    if (targetIndex === null) {
+      if (modules.length === 0) {
+        focusIndexRef.current = undefined;
+        root.focus();
+      }
+      return;
+    }
+    const target = root.querySelector<HTMLElement>(
+      `button[data-module-index="${String(targetIndex)}"]`,
+    );
+    if (target === null) {
+      return; // 草稿更新未落地：等下一次 modules 变化
+    }
+    focusIndexRef.current = undefined;
+    target.focus();
+  }, [modules]);
+
   if (modules.length === 0) {
     return (
-      <p className="psb-builder-empty" data-testid="page-modules-empty">
+      <p
+        className="psb-builder-empty"
+        data-testid="page-modules-empty"
+        ref={attachRoot}
+        tabIndex={-1}
+      >
         {text.empty}
       </p>
     );
   }
   return (
     <>
-      <ol className="psb-builder-module-list" data-testid="page-modules-list">
+      <ol className="psb-builder-module-list" data-testid="page-modules-list" ref={attachRoot}>
         {modules.map((module, index) => (
           <li key={index} className="psb-builder-module-item">
             <button
               type="button"
               className="psb-builder-module-select"
+              data-module-index={index}
               data-testid={`module-${index}-select`}
               data-selected={index === props.selectedIndex ? 'true' : undefined}
               aria-pressed={index === props.selectedIndex}
@@ -386,6 +429,10 @@ function ModuleList(props: {
         })}
         onConfirm={() => {
           if (pendingRemove !== null) {
+            focusIndexRef.current = neighborIndexAfterDelete(
+              props.draft.modules.length,
+              pendingRemove,
+            );
             props.handlers.onRemoveConfirm(pendingRemove);
           }
           setPendingRemove(null);

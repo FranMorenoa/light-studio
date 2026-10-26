@@ -6,7 +6,7 @@
  * 行内缩略图（不声称是封面）。组照成员数仍走 `library.series`，取不到回退
  * 「组照」。服务端 work 投影没有更新时间，表格不摆假时间（登记在 B1 报告）。
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { EmptyState, PageHeader, StatusBadge, SurfaceCard, WorkbenchTable } from '@psb/ui-kit';
 import type { WorkbenchTableColumn } from '@psb/ui-kit';
@@ -23,6 +23,13 @@ export interface WorksPageProps {
   readonly total: number;
   /** `/api/state` 的素材投影：行内缩略图与所属组照用。 */
   readonly assets?: readonly AssetSummaryView[];
+  /**
+   * 组照解散后的焦点迁移目标（visual-restoration-plan.md:354）：StudioApp 在
+   * 解散成功时算好相邻作品 id 传入；本页在列表落地后聚焦其标题链接，清空后
+   * 聚焦空态主按钮（导入照片）。落焦完成经 onFocused 回调清掉提示。
+   */
+  readonly focusWorkId?: string | null | undefined;
+  readonly onFocused?: () => void;
 }
 
 interface LibraryIndex {
@@ -34,6 +41,7 @@ const EMPTY_INDEX: LibraryIndex = { seriesCounts: {}, usageByAssetId: {} };
 
 export function WorksPage(props: WorksPageProps): ReactElement {
   const [index, setIndex] = useState<LibraryIndex>(EMPTY_INDEX);
+  const rootRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     let cancelled = false;
     void props.client.library().then((result) => {
@@ -55,14 +63,41 @@ export function WorksPage(props: WorksPageProps): ReactElement {
     };
   }, [props.client, props.works]);
 
+  // 焦点迁移（解散组照 → 跳回本列表）：目标行落地即聚焦标题链接；列表空了
+  // 聚焦空态主按钮（导入照片）。目标还没出现（重拉未落地）就等下一次 works
+  // 变化，不提前清账；目标彻底不存在则保持静默（无害的悬置请求）。
+  const { focusWorkId, onFocused } = props;
+  useEffect(() => {
+    if (focusWorkId === undefined || focusWorkId === null) {
+      return;
+    }
+    const root = rootRef.current;
+    if (root === null) {
+      return;
+    }
+    const target =
+      root.querySelector<HTMLElement>(
+        focusWorkId === ''
+          ? '[data-psb="empty-state-action"] a'
+          : `a[data-psb-id="${focusWorkId}"]`,
+      ) ?? null;
+    if (target === null) {
+      return;
+    }
+    target.focus();
+    onFocused?.();
+  }, [focusWorkId, props.works, onFocused]);
+
   return (
-    <WorksView
-      works={props.works}
-      total={props.total}
-      assets={props.assets ?? []}
-      seriesCounts={index.seriesCounts}
-      usageByAssetId={index.usageByAssetId}
-    />
+    <div ref={rootRef}>
+      <WorksView
+        works={props.works}
+        total={props.total}
+        assets={props.assets ?? []}
+        seriesCounts={index.seriesCounts}
+        usageByAssetId={index.usageByAssetId}
+      />
+    </div>
   );
 }
 
@@ -118,7 +153,11 @@ export function WorksView(props: WorksViewProps): ReactElement {
         title: (
           <span className="psb-works-title-cell">
             <WorkThumb asset={asset} />
-            <a className="psb-works-title-link" href={workEditorHash(work.id)}>
+            <a
+              className="psb-works-title-link"
+              data-psb-id={work.id}
+              href={workEditorHash(work.id)}
+            >
               {work.title}
             </a>
           </span>

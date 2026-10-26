@@ -34,7 +34,7 @@ export interface PreviewPageProps {
   readonly onRefresh: () => void;
   /** 站点名（发布确认框里写清「发的是哪个站」）。 */
   readonly siteName: string;
-  /** 发布面板走的数据入口（与页面同一条本机 HTTP；SSR/单测可传 mock）。 */
+  /** 发布面板走的数据入口（与页面同一条本机 HTTP；单测传 tests 树的 client fixture）。 */
   readonly client?: StudioClient;
 }
 

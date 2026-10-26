@@ -39,8 +39,8 @@ export interface SeriesEditorPageProps {
   readonly assets: readonly { readonly id: string; readonly title: string }[];
   /** 保存成功后通知外层（StudioApp 重拉 /api/state，列表标题与计数跟着变）。 */
   readonly onSaved?: () => void;
-  /** 解散成功后通知外层（StudioApp 回作品列表）。 */
-  readonly onDissolved?: () => void;
+  /** 解散成功后通知外层（StudioApp 回作品列表并落焦相邻作品，:354 口径）。 */
+  readonly onDissolved?: (workId: string) => void;
 }
 
 type ReadyState = Extract<SeriesEditorViewState, { status: 'ready' }>;
@@ -269,7 +269,7 @@ export function SeriesEditorPage(props: SeriesEditorPageProps): ReactElement {
     }));
     void client.deleteWork(props.workId).then((result) => {
       if (result.ok) {
-        props.onDissolved?.();
+        props.onDissolved?.(props.workId);
         return;
       }
       patchReady((current) => ({

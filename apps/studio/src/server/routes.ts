@@ -30,7 +30,7 @@ import {
   sendTransportFailure,
   usageFailure,
 } from './http.js';
-import { applyImport, scanDirectory } from './import.js';
+import { applyImport, scanDirectory, scheduleVariantCompletion } from './import.js';
 import {
   isImageWidth,
   readAssetImage,
@@ -590,14 +590,17 @@ export async function handleRequest(
           sendEnvelope(res, usageFailure('createWorks', 'boolean', describeType(createWorks)));
           return;
         }
-        sendEnvelope(
-          res,
-          await applyImport(
-            deps.service.root,
-            { directory, files, createWorks },
-            deps.service.importDeps,
-          ),
+        const applied = await applyImport(
+          deps.service.root,
+          { directory, files, createWorks },
+          deps.service.importDeps,
         );
+        // 性能批（站长 2026-10-26 拍板）：导入期只出最小档缩略图（响应此刻就回），
+        // 完整派生档锁外后台补全——fire-and-forget，不进信封不阻塞；单测关掉此开关。
+        if (applied.ok && deps.service.backgroundDerivation && deps.service.root !== null) {
+          scheduleVariantCompletion(deps.service.root, applied.value.imported);
+        }
+        sendEnvelope(res, applied);
       });
       return;
     case '/api/content/work':

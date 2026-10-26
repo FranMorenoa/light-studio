@@ -15,7 +15,7 @@ import {
   ImportPage,
   ImportView,
 } from '../../../../apps/studio/src/ui/features/import/ImportPage.js';
-import { createMockClient } from '../../../../apps/studio/src/ui/data/mock.js';
+import { createClientFixture } from './client-fixture.js';
 import { ImageStoreContext } from '../../../../apps/studio/src/ui/data/image-context.js';
 import { createImageStore } from '../../../../apps/studio/src/ui/data/images.js';
 import type {
@@ -268,7 +268,7 @@ describe('默认勾选与字节格式化（纯函数）', () => {
 describe('ImportPage（容器冒烟）', () => {
   it('mock client 下渲染出目录输入、扫描按钮与目录占位文案', () => {
     const html = renderToStaticMarkup(
-      createElement(ImportPage, { client: createMockClient(), onImported: NOOP }),
+      createElement(ImportPage, { client: createClientFixture(), onImported: NOOP }),
     );
     expect(html).toContain(messages.import.directoryLabel);
     expect(html).toContain(messages.import.scan);

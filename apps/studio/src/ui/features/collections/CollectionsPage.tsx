@@ -15,6 +15,7 @@
 import { useCallback, useState } from 'react';
 import type { ReactElement } from 'react';
 
+import { neighborIdAfterDelete } from '../../app/focus-after-delete.js';
 import { useStudioClient } from '../../data/context.js';
 import type { CollectionSummaryView, ErrorKind, WorkSummaryView } from '../../data/types.js';
 import { canReparentTo, reparentOptions, swapSiblings, treeRows } from './collections-model.js';
@@ -42,6 +43,10 @@ export function CollectionsPage(props: CollectionsPageProps): ReactElement {
   const [opSaving, setOpSaving] = useState(false);
   const [outcome, setOutcome] = useState<CollectionsOutcome>(null);
   const [deleteState, setDeleteState] = useState<CollectionsDeleteState>({ phase: 'idle' });
+  // 删除后的焦点迁移（visual-restoration-plan.md:354）：容器在删除成功时记下目标，
+  // 传给 View 落焦（View 持树 DOM）；落焦完成清账。'create-anchor' 是哨兵串
+  // （合集 id 都是 ULID 形状，不会撞）＝落到建合集名称输入框。
+  const [pendingFocus, setPendingFocus] = useState<string | null>(null);
 
   const selected = props.collections.find((entry) => entry.id === selectedId) ?? null;
 
@@ -152,6 +157,12 @@ export function CollectionsPage(props: CollectionsPageProps): ReactElement {
     if (selectedId === null || deleteState.phase !== 'armed') {
       return;
     }
+    // 焦点迁移目标按删除前的树行序算（:354 口径：下一条 → 上一条 → 建合集输入框）。
+    const focusRequest =
+      neighborIdAfterDelete(
+        treeRows(props.collections).map((row) => row.collection.id),
+        selectedId,
+      ) ?? 'create-anchor';
     setDeleteState({ phase: 'running' });
     void client.deleteCollection(selectedId).then((result) => {
       if (result.ok) {
@@ -159,6 +170,7 @@ export function CollectionsPage(props: CollectionsPageProps): ReactElement {
         setRenameDraft('');
         setReparentDraft('');
         setDeleteState({ phase: 'idle' });
+        setPendingFocus(focusRequest);
         props.onSaved?.();
         return;
       }
@@ -174,6 +186,10 @@ export function CollectionsPage(props: CollectionsPageProps): ReactElement {
   return (
     <CollectionsView
       rows={treeRows(props.collections)}
+      focusRequest={pendingFocus}
+      onFocused={() => {
+        setPendingFocus(null);
+      }}
       works={props.works}
       selectedId={selectedId}
       onSelect={select}

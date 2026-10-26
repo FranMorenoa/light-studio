@@ -1374,6 +1374,22 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **汇流（2026-10-26，主会话）**：站长拍板收尾后，主会话先补登主仓材料（cimaise 迁移任务书登记笔 `e9da967`——执行会话按「主仓零改动」纪律未提交主仓文件），再以 `--no-ff` 将 `feat/b2-templates`（基点 `e410e94`，`git rev-list` 实测 77 笔）并入 `main`（合并提交 `c3a63a4`）。汇流前主会话对该分支实跑五门禁全绿：`check` 131 文件 1520 过 / 1 跳、`test:e2e` 24 过、`test:visual` 102 过 / 125 跳 / 0 失败、`docs:check` 9 规则、`fixtures:verify` 8 过 / 1 跳。合并后 `main` 五门禁复验见 ROADMAP §2 Round 48 汇流行。
 - **产品口径**：9 套模板 / 56 张 `site-*` 基线的观感评审待站长完成，评审通过前不写「B2 视觉验收完成」；五项运行时 / 数据面缺口（G-1 详情双档图、G-4 参数开关无运行时消费、G-8 详情正文缺作品题、叙事页无页题、hreflang alternate 不跨语言）按台账留后续轮次。
 
+### Round 49（2026-10-26，波次 3 收尾批：wave11-deploy，待汇流）
+
+- **任务**：按 `docs/dev/wave11-deploy-brief.md` 在单工作树 `E:\project\code\Photography\wave11-deploy`（分支 `feat/wave11-deploy`，基线 `main@6b80da8`）执行 S0～S6：卸载器删除用户数据选项、mock 通路删除与 G-12 复测、B5 易漏规则复核（焦点恢复 / 字素 / M04-R05 手记）、B2 五缺口销项（G-1 / G-4 / G-8 / 叙事页 h1 / hreflang）、部署出口 S1（托管指引 + Studio 导出按钮方案手记）；不 push、不 merge、不改冻结契约、不新增依赖与诊断 code、不新增 D 编号。
+- **结果**：S0 `1d6553c`（五门禁基线 + 端口段 r=2 实测）；S1 `33233bf`（`nsis-uninstall.nsh`：MUI2 自定义卸载页复选框默认不勾，删除面仅 `%APPDATA%\@psb`；静默 / 交互不勾 / 交互勾选三条路径在真实安装包上实走验证；release-acceptance M-09 更新 + M-10 人工待办）；S2 `bf3d4e9`（mock 产品通路删除零残留——9 个 UI 套件依赖其可变行为，整体迁为测试夹具 `client-fixture.ts` 待主会话追认；perf 三项 not-measurable 落成真测量：B-03 610.6MB ✓ / B-04 51.2ms ✓ / B-01 端到端超集 184.85s ✗ / B-02 3.879s/张 ✗，G-12 勾选框维持未勾）；S3 `ad01f83`（焦点恢复四条流：页面 / 合集 / 组照解散 / 模块移除，`neighborIdAfterDelete` 纯函数 + e2e 键盘走查；字素复核记录；M04-R05 停工手记）；S4 `2939591` / `6b7f065` / `74d406d`（五缺口销项：compose 详情页自带作品投影 + detailGallerySlot 全组图、detailMetaSlot 标题块 + full-frame 版式补位、params 接线（接线非契约变更，判定成立）、九套叙事版式补 `page.hero`（模板层选型待追认）、hreflang 语言目录段；23 张基线重制）；S5 `0e40e05`（`docs/dev/hosting-exits.md` 四类出口 + zip 实走留证 + Studio 导出按钮方案手记待 ADR-0050）；S6 本笔（报告 / ROADMAP §2·§4 / 本小节）。
+- **门禁**：每片 `pnpm check` 绿后提交，S2 起加 `test:e2e`、S4 起加 `test:visual`；收口终态五门禁数字见报告 §1（check 132 文件 / e2e 25 过 / visual 102 过 + 0 失败 / docs:check 9 规则 / fixtures:verify 8 过 + 1 跳）。
+- **偏差 / 未验证**：两个产品缺陷坐实登记（`psb init` 空项目首次导入被拒——scan/apply 两端口径不一致；desktop e2e「通知」用例自 `7bc0fe4` 起期望过期，stash 隔离基线复跑同败证实与本批无关）；mock 夹具迁移形态待追认（手记 §3-4）；detail / 叙事面 23 张基线的观感评审待站长；交互式卸载两条路径为 UIA 自动驱动，站长按 M-09/M-10 人工复核；B-01 / B-02 超预算的处置（拆「导入期缩略图 + 后台全量派生」vs 改预算）交主会话；一次 visual 复验 101 过退 1 的 webServer 瞬时抖动零改动复跑即绿（B2 既有签名）。
+- **交付**：`apps/desktop/scripts/nsis-uninstall.nsh` + electron-builder.yml include；mock 通路删除与 `tests/unit/studio/ui/client-fixture.*`；`tests/perf/measure.test.ts` 四预算真测量 + `docs/records/2026-10-26-perf-rebaseline.md`；焦点恢复（`focus-after-delete.ts` + 四流接线 + e2e 1 条）与两份 B5 记录；五缺口修复（compose / page.ts / 九套 template.json）+ 23 张基线；`docs/dev/hosting-exits.md` + 导出按钮方案手记；报告 `docs/records/2026-10-26-wave3-report.md` + w11 手记；ROADMAP §2/§4。不新增依赖、不改冻结契约、不新增诊断 code、不新增 D 编号。
+
+### Round 49 · 性能批追记（2026-10-26，站长指派本树直接执行）
+
+- **任务**：站长拍板（w11 手记 §8-1）「拆导入期只出缩略图 + 完整派生转后台」+ 配套修空项目导入缺陷 + 批内复测四预算 + G-12 重测再勾。
+- **结果**：P1 `95f12af`（`readAssetsIndex` 对缺失 `content/assets.json` 按**空表**——`psb init` 不落该文件，空项目首次导入此前被 invalid-state 拒；scan 侧同口径）；P2 `4a45c93`（`writePublicVariants` 接 media worker 池：此前不传池逐档串行，24MP 全量档 8 次编码 ≈3.9s/张 是 B-02 超标主因）；P3 `bc474e2`（导入期 `thumbnailPlan` 只出最小档 ≤480——B-01 规格口径落地；锁外后台补全 `completePublicVariants` 缓存复用只补缺档，路由层 fire-and-forget，`backgroundDerivation` 开关生产/e2e 开、单测关；信封/载荷/SSE 事件零变化——studio-http.md 一字未动；D-094 语义细化：导入期缩略图 + 后台补全，最终档位仍齐）；P4（measure verdict 对齐 §5.1 三档 + 复测）：**B-01 7.05s**（首测 184.85s）、**B-02 2.061s/张**（103.05%，判定线内）、B-03 386.8MB、B-04 55.9ms——四项全过，**G-12 勾选框勾上**（站长「重测再勾」口径）。另坐实并定案 Windows 收尾清场坑（rm+maxRetries 在 sharp 滞留句柄状态下不返回 → 无重试 rm+吞错，w11 手记 §10）。
+- **门禁**：P1/P2/P3 每片 `pnpm check` 绿（P2 首笔因命令链断裂在 check 红时提交、amend 修复并登记教训）；P3 加跑 `test:e2e` 25 passed；收口五门禁见 w11 手记 §13。
+- **偏差 / 未验证**：B-02 中位 2.061s 高于名义上限 2s 但在 §5.1 的 110% 判定线内（三次两贴一过，测量噪声带）；后台补全失败静默计数（无独立重试触发点，下次导入自愈）；导入后立即构建的中间态只带低档图（可开站，补全后下次构建齐全）。
+- **P5（`f54cd8c`，工程发现）**：sharp/libvips 对路径输入持惰性 mmap、实例到 GC 才释放句柄——render.ts 缓冲输入根治（视觉 git clean EINVAL 19 连挂、单测 rm EBUSY/挂死同根因）；防御层（stopServer 吞错 rm、visual reset 重试）保留。
+
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。
 
