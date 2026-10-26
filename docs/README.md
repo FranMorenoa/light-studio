@@ -88,6 +88,7 @@ status: living
 
 - [B2 任务书：站点模板内容（黑金单方向，产品级重建）](dev/b2-templates-brief.md)
 - [Cimaise 摄影模板移植任务书](dev/cimaise-template-migration-brief.md) —— 在不复制 Cimaise 服务端运行时的前提下，把其成熟的摄影展示版式重建为本项目可验证、可换版、可静态发布的模板
+- [托管出口指引（四类出口）](dev/hosting-exits.md) —— 面向站长的部署出口指南——zip 手动上传、对象存储、托管平台、自托管四条路各写「前置条件 → 步骤 → 常见坑」，全部从 build-output.md 的产物事实出发，不发明未实现的开关
 - [夜间推进简报（Wave 3）](dev/overnight-brief.md)
 - [并行工作树](dev/parallel-worktrees.md) —— 什么时候值得拆工作树、目录与分支怎么命名、每个树的硬边界、一轮结束必须写什么、主会话怎么汇流并删树
 - [发布验收单（桌面安装包）](dev/release-acceptance.md) —— 桌面安装包的自动化验收证据与人工待办清单——版本化产物、清单哈希、冒烟、静默安装/卸载；SmartScreen、托盘菜单、系统通知等只能人工确认的项不写 PASS
@@ -172,5 +173,6 @@ status: living
 - [B5 复核记录：字素计数（CHK-02 / CHK-04 与 UI countGraphemes 的证据链）](records/2026-10-26-b5-字素复核.md)
 - [CHK-08 发布级升级（M04-R05 / previously-published）停工手记](records/2026-10-26-chk08-发布级-手记.md)
 - [G-12 性能预算复测记录（B-01/B-02/B-04 首次实测）](records/2026-10-26-perf-rebaseline.md) —— 波次 3 S2 用 pnpm perf:measure 复测四个预算：B-03/B-04 达标，B-01（端到端超集）与 B-02 实测超预算且 B-01 规格口径通路不存在；另发现空项目首次导入被拒的产品缺陷
+- [Studio「导出 zip」按钮方案手记（ADR-0050 待开）](records/2026-10-26-studio-export-方案手记.md)
 - [W11 工作树手记：波次 3 收尾批（feat/wave11-deploy）](records/2026-10-26-w11-工作树手记.md)
 - [记录层约定](records/README.md) —— docs/records/ 放什么、怎么命名、为什么只增不改；发布与治理变更记录的固定四项
