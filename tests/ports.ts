@@ -152,7 +152,10 @@ const readGitIdentity = (root: string): GitIdentity | undefined => {
 export const resolveTestPortsFor = (repoRoot: string): TestPortSet => {
   const overrideText = process.env[ENV_SEGMENT_BASE];
   if (overrideText !== undefined) {
-    const base = Number.parseInt(overrideText, 10);
+    // 全串严格整数，不用 parseInt 裸解：前缀解析会把 '4520O' / '4550.5' / '+4550'
+    // 静默收作 4520 / 4550，手误值落到另一个合法段而不是快速失败——复核对齐
+    // ADR-0049 §2.2-3「覆盖值非法在配置加载时即报错」。
+    const base = /^\d+$/.test(overrideText) ? Number.parseInt(overrideText, 10) : Number.NaN;
     if (!Number.isInteger(base) || base < 1024 || base > 65535 - SEGMENT_SIZE + 1) {
       throw new PortSegmentError(
         `${ENV_SEGMENT_BASE}=${overrideText} 不是可用的段基址（需 1024-65524 的整数，占用 base…base+11）。`,
