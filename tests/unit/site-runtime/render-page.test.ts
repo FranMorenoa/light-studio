@@ -112,6 +112,83 @@ describe('renderPage / 内置预设 editorial-black', () => {
     expect(result.value.html).toContain('rel="alternate"');
   });
 
+  it('hreflang alternate 目标跨语言（wave3 S4-c）：zh↔en 双向都指向对方语言的产物', async () => {
+    const bundle = await loadPreset('editorial-black');
+    // 双语 hreflang 集：本页 zh-CN 首页，en 侧地址 index-en；自指条目也在（D-018 含自身）。
+    const home = composedPage({
+      hreflang: [
+        { locale: 'zh-CN', address: 'index' },
+        { locale: 'en', address: 'index-en' },
+      ],
+    });
+    const about = composedPage({
+      id: 'page-about',
+      address: 'about',
+      path: 'about/index.html',
+      title: '关于',
+      layout: 'about',
+      page: pageOf({ id: 'p-about', kind: 'about', title: '关于', order: 1 }),
+      modules: [sectionModule('关于')],
+      moduleData: [{ type: 'section', entries: [], works: [] }],
+      hreflang: [
+        { locale: 'zh-CN', address: 'about' },
+        { locale: 'en', address: 'about-en' },
+      ],
+    });
+    const site = composedSite([home, about]);
+
+    // 首页（zh-CN 根）：自指 → 本语言根 index.html；en → ../en/index-en/index.html。
+    const homeResult = await renderPage({
+      site,
+      bundle,
+      page: site.pages[0]!,
+      ctx: renderContext(),
+    });
+    expect(homeResult.ok).toBe(true);
+    if (!homeResult.ok) {
+      return;
+    }
+    expect(homeResult.value.html).toContain(
+      '<link rel="alternate" hrefLang="zh-CN" href="index.html"/>',
+    );
+    expect(homeResult.value.html).toContain(
+      '<link rel="alternate" hrefLang="en" href="../en/index-en/index.html"/>',
+    );
+
+    // 子目录页（zh-CN/about/）：自指 → 本语言该页（index.html，即自身）；en → ../../en/about-en/。
+    const aboutResult = await renderPage({
+      site,
+      bundle,
+      page: site.pages[1]!,
+      ctx: renderContext(),
+    });
+    expect(aboutResult.ok).toBe(true);
+    if (!aboutResult.ok) {
+      return;
+    }
+    expect(aboutResult.value.html).toContain(
+      '<link rel="alternate" hrefLang="zh-CN" href="index.html"/>',
+    );
+    expect(aboutResult.value.html).toContain(
+      '<link rel="alternate" hrefLang="en" href="../../en/about-en/index.html"/>',
+    );
+
+    // basePath 非空：一律站根绝对路径（§8 互斥策略），en 目标带 basePath 与语言段。
+    const basePathResult = await renderPage({
+      site,
+      bundle,
+      page: site.pages[0]!,
+      ctx: renderContext({ basePath: '/psb-site' }),
+    });
+    expect(basePathResult.ok).toBe(true);
+    if (!basePathResult.ok) {
+      return;
+    }
+    expect(basePathResult.value.html).toContain(
+      '<link rel="alternate" hrefLang="en" href="/psb-site/en/index-en/index.html"/>',
+    );
+  });
+
   it('图片带 srcset / sizes；无文件或无图时不留残缺 <img>', async () => {
     const bundle = await loadPreset('editorial-black');
     const site = composedSite([homeOf()]);

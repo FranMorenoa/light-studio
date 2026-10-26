@@ -398,9 +398,13 @@ function asideSlot(modules: readonly Module[], input: DocumentInput): ReactEleme
   );
 }
 
-/** 某语言同一实体的产物路径：空地址按首页处理，其余走共享的 `pageArtifactPath`（ADR-0017 / D-079）。 */
-function localeArtifactPath(address: string): string {
-  return pageArtifactPath(address === '' ? 'index' : address);
+/**
+ * 某语言同一实体的产物路径（**带语言目录段**，dist 根相对）：alternate 的目标在
+ * 各语言自己的子树里（`<locale>/…`，build-output.md §2 目录树、ADR-0017 / D-079），
+ * 空地址按首页处理。此前不拼语言段，zh 页的 `hrefLang="en"` 会指回本语言产物。
+ */
+function localeArtifactPath(locale: string, address: string): string {
+  return `${locale}/${pageArtifactPath(address === '' ? 'index' : address)}`;
 }
 
 function alternateLinks(page: ComposedPage, ctx: RenderContext): ReactElement[] {
@@ -409,9 +413,13 @@ function alternateLinks(page: ComposedPage, ctx: RenderContext): ReactElement[] 
       key: `${entry.locale}-${entry.address}`,
       rel: 'alternate',
       hrefLang: entry.locale,
-      // `to` 必须是产物相对路径：首页（保留地址 `index`，也兼容空地址）落在根 `index.html`，
-      // 其余页面才是 `<address>/index.html`（build-output.md §2 目录树、§3.1）。
-      href: internalHref(page.path, localeArtifactPath(entry.address), ctx),
+      // from / to 都用 dist 根相对（from 也要拼语言段，否则自指条目会算成
+      // `<locale>/<locale>/…`），相对推导交给唯一的 resolveHref（§8）。
+      href: internalHref(
+        `${page.locale}/${page.path}`,
+        localeArtifactPath(entry.locale, entry.address),
+        ctx,
+      ),
     }),
   );
 }
