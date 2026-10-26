@@ -222,6 +222,8 @@ sources:
 1. **暂不合流（延续）**：分支 `feat/skill-cli-night` 继续留在本地，不合并回 `main`；本轮各批继续在该分支施工，汇流时机另行拍板。（**已销项**：2026-10-21 站长拍板合流，分支已于 Round 44 以 `--no-ff` 并入 `main`，合并提交 `b1a6134`。）
 2. **ADR-0046 补授 testing.md 状态句勘误（授权链终验，已完成，2026-10-21 本批）**：`docs/dev/testing.md` frontmatter 第 4 行为 `status: frozen`（冻结文档，非活文档），其 §12 引导句 :320 的「自称草案」状态句勘误由站长施工令批次 1 明文列出、已随提交 `d0cefec` 落盘，因当时误认活文档而未开 ADR——ADR-0045 §2.1 对照 3 与 §4 已如实登记未决。站长拍板「授权链彻底闭环」，`docs/adr/0046-testing-status-sentence-erratum-backfill.md`（D-185）补录授权并承接该未决项——原结论 / 新结论 / 为什么变 / 影响下游（冻结文档改动逐文件有 ADR 背书：`skill-commands.md` ← ADR-0037、`data-model.md` 与 `build-output.md` ← ADR-0041、`project-layout.md` ← ADR-0042、`checks.md` ← ADR-0045、`testing.md` ← ADR-0046）见该 ADR；`testing.md` 正文一字不动，ADR-0045 正文不改（§4「未决」表述原样保留，由 ADR-0046 承接）。复核口径：日后凡改冻结文档，先开 ADR 再动笔。
 
+**Cimaise 模板移植任务书已登记（2026-10-25，未开工）**：执行说明见 [`cimaise-template-migration-brief.md`](dev/cimaise-template-migration-brief.md)。这是 B2 模板内容方向的后续增强切片，先做许可证 / 来源审查与只读布局盘点，再在现有五类页面、三类模块和换版契约内重建代表性摄影版式；不复制 Cimaise 服务端运行时，不新增字段、插槽或页面类型。
+
 ## 5. 什么算「可以开始写代码」
 
 | 要动的部分 | 需要先有 | 现在具备吗 |
