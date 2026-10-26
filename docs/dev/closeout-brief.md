@@ -10,7 +10,7 @@
 1. **三篇 ADR 的「决定」节不许就地改**。实现与 ADR 冲突时：停下写手记，交主会话。
 2. **冻结文档零改动**：本批 `docs/specs/*.md`、`docs/architecture/*.md` 一律不碰——ADR-0052 的全部意义就是零冻结改动；`studio-http.md` / `project-layout.md` 已在准备轮同步完毕，按其现行文本实现即可。
 3. **不新增依赖、不新增诊断 code、不新增 D 编号**（D-189/190/191 已在准备轮登记）。
-4. **端口规则**：按 ADR-0049 / D-188，`tests/ports.ts` 自动派生本树端口段（预期 r=3 段基 4556，以实际 `git worktree list` 为准），不手配 43xx。
+4. **端口规则**：按 ADR-0049 / D-188，`tests/ports.ts` 自动派生本树端口段——本树名次按 `git worktree list` 链接树字典序为第 1（`closeout-batch` < `studio-visual-A` < `templates-b2` < `wave11-deploy`），段基 4520：e2e 4520/4521、视觉 4522/4523；以树内 `tests/ports.ts` 实际加载为准，不手配 43xx。
 5. **包边界**：`packages/*` 不得 import `apps/*`；apps/studio → `@psb/skill-cli` 方向合法（既有先例）。
 6. `typical` 夹具必须维持「零诊断」——历史发布记录样本放单测内联夹具或 `tests/.tmp` 驱动，不改 `tests/fixtures/normal`（ADR-0052 §2.4）。
 7. 每片 `pnpm check` 绿后提交；提交信息 `feat(...)` / `test(...)` / `docs(...)` 风格，正文写清改动面与证据。
