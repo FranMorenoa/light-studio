@@ -560,3 +560,21 @@ describe('detail 渲染（G-1 详情相册 / G-8 标题块 / G-4 参数开关）
     expect(param).toBeGreaterThan(h1);
   });
 });
+
+describe('叙事页页题（wave3 S4-b：about/custom 版式补 page.hero）', () => {
+  it('about 页经 heroSlot 输出唯一 <h1>（页题）与导语，九套版式同手法', async () => {
+    const bundle = await loadPreset('editorial-black');
+    const site = composedSite([aboutOf()]);
+
+    const result = await renderPage({ site, bundle, page: site.pages[0]!, ctx: renderContext() });
+    expect(result.ok).toBe(true);
+    if (!result.ok) {
+      return;
+    }
+    const h1s = result.value.html.match(/<h1 class="tpl-title">/g) ?? [];
+    expect(h1s).toHaveLength(1);
+    expect(result.value.html).toContain('<h1 class="tpl-title">关于</h1>');
+    // 导语走 hero 的 tpl-lede（intro 存在时）。
+    expect(result.value.html).toContain('data-slot="page.hero"');
+  });
+});

@@ -1,6 +1,6 @@
 {
   "templateId": "full-frame",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "contractVersion": 1,
   "minRuntime": "0.1.0",
   "name": {
@@ -25,10 +25,10 @@
   ],
   "layouts": {
     "home": ["site.header", "page.hero", "page.body", "page.footer"],
-    "about": ["site.header", "page.body", "page.footer"],
+    "about": ["site.header", "page.hero", "page.body", "page.footer"],
     "gallery": ["site.header", "page.body", "page.aside", "page.footer"],
     "detail-preset": ["site.header", "detail.meta", "detail.gallery", "page.footer"],
-    "custom": ["site.header", "page.body", "page.footer"]
+    "custom": ["site.header", "page.hero", "page.body", "page.footer"]
   },
   "tokens": {
     "allowed": [
