@@ -1388,6 +1388,7 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **结果**：P1 `95f12af`（`readAssetsIndex` 对缺失 `content/assets.json` 按**空表**——`psb init` 不落该文件，空项目首次导入此前被 invalid-state 拒；scan 侧同口径）；P2 `4a45c93`（`writePublicVariants` 接 media worker 池：此前不传池逐档串行，24MP 全量档 8 次编码 ≈3.9s/张 是 B-02 超标主因）；P3 `bc474e2`（导入期 `thumbnailPlan` 只出最小档 ≤480——B-01 规格口径落地；锁外后台补全 `completePublicVariants` 缓存复用只补缺档，路由层 fire-and-forget，`backgroundDerivation` 开关生产/e2e 开、单测关；信封/载荷/SSE 事件零变化——studio-http.md 一字未动；D-094 语义细化：导入期缩略图 + 后台补全，最终档位仍齐）；P4（measure verdict 对齐 §5.1 三档 + 复测）：**B-01 7.05s**（首测 184.85s）、**B-02 2.061s/张**（103.05%，判定线内）、B-03 386.8MB、B-04 55.9ms——四项全过，**G-12 勾选框勾上**（站长「重测再勾」口径）。另坐实并定案 Windows 收尾清场坑（rm+maxRetries 在 sharp 滞留句柄状态下不返回 → 无重试 rm+吞错，w11 手记 §10）。
 - **门禁**：P1/P2/P3 每片 `pnpm check` 绿（P2 首笔因命令链断裂在 check 红时提交、amend 修复并登记教训）；P3 加跑 `test:e2e` 25 passed；收口五门禁见 w11 手记 §13。
 - **偏差 / 未验证**：B-02 中位 2.061s 高于名义上限 2s 但在 §5.1 的 110% 判定线内（三次两贴一过，测量噪声带）；后台补全失败静默计数（无独立重试触发点，下次导入自愈）；导入后立即构建的中间态只带低档图（可开站，补全后下次构建齐全）。
+- **P5（`f54cd8c`，工程发现）**：sharp/libvips 对路径输入持惰性 mmap、实例到 GC 才释放句柄——render.ts 缓冲输入根治（视觉 git clean EINVAL 19 连挂、单测 rm EBUSY/挂死同根因）；防御层（stopServer 吞错 rm、visual reset 重试）保留。
 
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。
