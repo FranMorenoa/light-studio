@@ -40,6 +40,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { applyImport } from '../../apps/studio/src/server/import.js';
 import { gitInit } from '../../packages/git-service/src/index.js';
 import {
+  createWorkerPool,
   planVariants,
   readImageMeta,
   renderVariants,
@@ -216,7 +217,14 @@ describe('G-12 性能测量', () => {
       try {
         const sha = await sha256File(sample);
         const start = performance.now();
-        await renderVariants({ absPath: sample, sha256: sha, outDir, naming: 'public' }, plan);
+        // 并发度按实现默认值（§3.2）：产品路径（import.ts 的 DERIVE_POOL）就是
+        // createWorkerPool()——同张图 ≤4 档 ×2 格式并行编码，不传池是串行。
+        const pool = createWorkerPool();
+        await renderVariants(
+          { absPath: sample, sha256: sha, outDir, naming: 'public' },
+          plan,
+          pool,
+        );
         seconds.push(round(((performance.now() - start) / 1000) * 100) / 100);
         const produced = readdirSync(outDir);
         expect(produced.length).toBeGreaterThanOrEqual(plan.widths.length);
@@ -365,6 +373,18 @@ describe('G-12 性能测量', () => {
     const b03Peak = Math.max(b03ImportPeak, b03BuildPeak);
     const b04Median = round(median(b04.ms) * 10) / 10;
 
+    /** §5.1 判定：>110% 超预算（阻塞）；105%–110% warning；其余达标（含测量噪声带）。 */
+    const verdictOf = (measured: number, limit: number): string => {
+      const ratio = measured / limit;
+      if (ratio > 1.1) {
+        return '超预算（>110%，阻塞发布，须修或开 ADR）';
+      }
+      if (ratio >= 1.05) {
+        return 'warning（105%–110%，记一条 records）';
+      }
+      return '达标';
+    };
+
     const result = {
       machine: {
         platform: `${platform()} ${release()}`,
@@ -396,11 +416,8 @@ describe('G-12 性能测量', () => {
               ? undefined
               : 'B-01 用例未产出数字（见 info.b01ImportSeconds 为空的原因）',
           method:
-            'applyImport 全链（D-094 导入即全量派生）——B-01 规格口径（缩略图-only）在现实现无独立通路，本数是端到端超集',
-          verdict:
-            b01Median > 90
-              ? '超预算（端到端超集，主因全量派生；B-01 原口径通路不存在，处置交主会话）'
-              : '超集口径下达标',
+            'applyImport 全链——性能批（站长 2026-10-26 拍板）后导入期只出最小档缩略图，实测即 B-01 规格口径（完整档后台补全不计入）',
+          verdict: verdictOf(b01Median, 90),
         },
         'B-02': {
           title: '单图派生',
@@ -411,10 +428,7 @@ describe('G-12 性能测量', () => {
             b02seconds.length > 0
               ? undefined
               : 'B-02 用例未产出数字（见 info.b02Seconds 为空的原因）',
-          verdict:
-            b02seconds.length > 0 && b02Median > 2
-              ? '超预算（24MP × 4 档宽 × webp+avif 双格式 ≈ 8 次编码/张；归因见记录）'
-              : '达标',
+          verdict: b02seconds.length > 0 ? verdictOf(b02Median, 2) : 'not-measurable',
         },
         'B-03': {
           title: '内存峰值（导入 50 张 / 构建 typical 取较高）',
@@ -422,7 +436,7 @@ describe('G-12 性能测量', () => {
           status: 'measured',
           measured: `${String(b03Peak)}MB`,
           detail: `导入场景峰值 ${String(b03ImportPeak)}MB，构建 typical 中位峰值 ${String(b03BuildPeak)}MB（§2 取较高值）`,
-          verdict: b03Peak <= 1024 ? '达标' : '超预算',
+          verdict: verdictOf(b03Peak, 1024),
         },
         'B-04': {
           title: '预览首屏',
@@ -432,7 +446,7 @@ describe('G-12 性能测量', () => {
           reason: b04.ms.length > 0 ? undefined : 'B-04 用例未产出数字（见 info.b04Ms 为空的原因）',
           method:
             'typical 派生就绪 → build --preview → 静态直出 + chromium 新 context 冷导航，navigationStart → DCL + 首屏图片 decode',
-          verdict: b04.ms.length > 0 && b04Median <= 1500 ? '达标' : '超预算',
+          verdict: b04.ms.length > 0 ? verdictOf(b04Median, 1500) : 'not-measurable',
         },
       },
     };

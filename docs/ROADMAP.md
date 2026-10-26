@@ -94,7 +94,7 @@ sources:
 - [x] G-09 测试策略 → `docs/dev/testing.md`（冻结 2026-10-18，三样本项目 + 10 条 e2e + 过期注入）
 - [x] G-10 工具链文档 → `docs/dev/toolchain.md`（305 行，冻结 2026-10-18）：Node 24.11.1 / pnpm 12.14.0 / TS 锁 6.0.3 / 依赖准入六问 / 升级触发条件 / Windows 约定；**其中的配置文件随建仓生成**
 - [x] G-11 治理 → `CONTRIBUTING.md` / `GOVERNANCE.md` / `CODE_OF_CONDUCT.md` / `SECURITY.md` / `LICENSE` / `CODEOWNERS` / PR + ISSUE 模板 / `docs/contributing/` 三篇 / `docs/dev/release.md`（完成 2026-10-18，Round 13）
-- [ ] G-12 性能预算 → `docs/specs/performance.md`（阶段 0 末）
+- [x] G-12 性能预算 → `docs/specs/performance.md`（阶段 0 末；四预算实测达标 2026-10-26，见 `docs/records/2026-10-26-perf-rebaseline.md` §6）
 
 **验收标准**（沿用 §14）：能反向生成、能被脚本检查、有反例、有冻结日期。
 
@@ -253,6 +253,8 @@ sources:
 **Cimaise 模板移植任务书已登记（2026-10-25，2026-10-26 已完成汇流）**：执行说明见 [`cimaise-template-migration-brief.md`](dev/cimaise-template-migration-brief.md)。这是 B2 模板内容方向的后续增强切片，先做许可证 / 来源审查与只读布局盘点，再在现有五类页面、三类模块和换版契约内重建代表性摄影版式；不复制 Cimaise 服务端运行时，不新增字段、插槽或页面类型。施工已在 `feat/b2-templates` 完成（S0～S7 七片，产出 cimaise-portfolio「画轨」，见 §2 Round 48 条目与 `docs/records/2026-10-25-cimaise-验收报告.md`），分支已于 2026-10-26 以 `--no-ff` 并入 `main`（合并提交 `c3a63a4`）。
 
 **波次 3 状态（2026-10-26，已完成待汇流）**：S0～S6 全部落地于工作树 `wave11-deploy`（分支 `feat/wave11-deploy`，基线 `main@6b80da8`，8 笔提交 `1d6553c`→`0e40e05`+本收口笔，报告 `docs/records/2026-10-26-wave3-report.md`）。交付六件：① 卸载器「同时删除用户数据」（B6-A3，NSIS 复选框默认不勾、删除面仅 `%APPDATA%\@psb`，静默/交互不勾/交互勾选三条路径实装验证；release-acceptance M-09 更新 + M-10 人工待办）② mock 通路删除 + G-12 四预算首实测（B-03 610.6MB ✓、B-04 51.2ms ✓、B-01 端到端超集 184.85s ✗、B-02 3.879s/张 ✗——G-12 维持未勾，超标处置与「带条件勾」交主会话）③ B5 复核（字素记录 + 删除后焦点恢复四条流含 e2e 键盘走查 + M04-R05 停工手记待 ADR）④ B2 五缺口销项（G-1/G-8/G-4=`2939591`、叙事 h1=`6b7f065`、hreflang=`74d406d`；23 张基线重制：detail 面 12 + 叙事面 11）⑤ 托管出口指引 `docs/dev/hosting-exits.md`（zip 实走验证）⑥ Studio 导出按钮方案手记（待 ADR-0050）。顺带坐实并登记两个产品缺陷（空项目首次导入被拒、desktop e2e 通知用例期望过期）与一项形态偏差（mock 测试夹具迁移待追认），均见 w11 手记 §3。**站长拍板（2026-10-26 收口后，w11 手记 §8）**：性能超标处置定向为**拆「导入期只出缩略图 + 完整派生转后台」**（性能批立项方向，配套修空项目导入缺陷并批内复测，G-12 届时重测再勾）；mock 夹具迁移**追认现状**销项；叙事 h1 模板层选型与 detail 标题手法**追认**销项；卸载器 M-09/M-10 与 23 张基线的站长人工评审仍开放（已重新说明，完成前不写视觉验收完成）。
+
+**性能批状态（2026-10-26，站长指派本树直接执行，已完成）**：P1 `95f12af`（空项目首次导入缺陷修复——readAssetsIndex 对缺失 assets.json 按空表）；P2 `4a45c93`（导入派生接 media worker 池，同张图多档并行）；P3 `bc474e2`（导入期只出最小档缩略图 + 锁外后台补全 completePublicVariants，信封/契约/SSE 事件零变化，D-094 语义细化随批登记）；P4 复测四预算**全部判定线内**——B-01 **7.05s**（首测 184.85s，缩略图导入后即规格口径）、B-02 **2.061s/张**（103.05%，110% 判定线内）、B-03 386.8MB、B-04 55.9ms（`2026-10-26-perf-rebaseline.md` §6）；**G-12 勾选框已勾**（§4.1）。Windows 收尾清场坑一条定案（rm+maxRetries 在 sharp 滞留句柄状态下不返回 → 无重试 rm+吞错，w11 手记 §10）。
 
 ## 5. 什么算「可以开始写代码」
 

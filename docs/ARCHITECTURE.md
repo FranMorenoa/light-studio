@@ -1382,6 +1382,13 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **偏差 / 未验证**：两个产品缺陷坐实登记（`psb init` 空项目首次导入被拒——scan/apply 两端口径不一致；desktop e2e「通知」用例自 `7bc0fe4` 起期望过期，stash 隔离基线复跑同败证实与本批无关）；mock 夹具迁移形态待追认（手记 §3-4）；detail / 叙事面 23 张基线的观感评审待站长；交互式卸载两条路径为 UIA 自动驱动，站长按 M-09/M-10 人工复核；B-01 / B-02 超预算的处置（拆「导入期缩略图 + 后台全量派生」vs 改预算）交主会话；一次 visual 复验 101 过退 1 的 webServer 瞬时抖动零改动复跑即绿（B2 既有签名）。
 - **交付**：`apps/desktop/scripts/nsis-uninstall.nsh` + electron-builder.yml include；mock 通路删除与 `tests/unit/studio/ui/client-fixture.*`；`tests/perf/measure.test.ts` 四预算真测量 + `docs/records/2026-10-26-perf-rebaseline.md`；焦点恢复（`focus-after-delete.ts` + 四流接线 + e2e 1 条）与两份 B5 记录；五缺口修复（compose / page.ts / 九套 template.json）+ 23 张基线；`docs/dev/hosting-exits.md` + 导出按钮方案手记；报告 `docs/records/2026-10-26-wave3-report.md` + w11 手记；ROADMAP §2/§4。不新增依赖、不改冻结契约、不新增诊断 code、不新增 D 编号。
 
+### Round 49 · 性能批追记（2026-10-26，站长指派本树直接执行）
+
+- **任务**：站长拍板（w11 手记 §8-1）「拆导入期只出缩略图 + 完整派生转后台」+ 配套修空项目导入缺陷 + 批内复测四预算 + G-12 重测再勾。
+- **结果**：P1 `95f12af`（`readAssetsIndex` 对缺失 `content/assets.json` 按**空表**——`psb init` 不落该文件，空项目首次导入此前被 invalid-state 拒；scan 侧同口径）；P2 `4a45c93`（`writePublicVariants` 接 media worker 池：此前不传池逐档串行，24MP 全量档 8 次编码 ≈3.9s/张 是 B-02 超标主因）；P3 `bc474e2`（导入期 `thumbnailPlan` 只出最小档 ≤480——B-01 规格口径落地；锁外后台补全 `completePublicVariants` 缓存复用只补缺档，路由层 fire-and-forget，`backgroundDerivation` 开关生产/e2e 开、单测关；信封/载荷/SSE 事件零变化——studio-http.md 一字未动；D-094 语义细化：导入期缩略图 + 后台补全，最终档位仍齐）；P4（measure verdict 对齐 §5.1 三档 + 复测）：**B-01 7.05s**（首测 184.85s）、**B-02 2.061s/张**（103.05%，判定线内）、B-03 386.8MB、B-04 55.9ms——四项全过，**G-12 勾选框勾上**（站长「重测再勾」口径）。另坐实并定案 Windows 收尾清场坑（rm+maxRetries 在 sharp 滞留句柄状态下不返回 → 无重试 rm+吞错，w11 手记 §10）。
+- **门禁**：P1/P2/P3 每片 `pnpm check` 绿（P2 首笔因命令链断裂在 check 红时提交、amend 修复并登记教训）；P3 加跑 `test:e2e` 25 passed；收口五门禁见 w11 手记 §13。
+- **偏差 / 未验证**：B-02 中位 2.061s 高于名义上限 2s 但在 §5.1 的 110% 判定线内（三次两贴一过，测量噪声带）；后台补全失败静默计数（无独立重试触发点，下次导入自愈）；导入后立即构建的中间态只带低档图（可开站，补全后下次构建齐全）。
+
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。
 
