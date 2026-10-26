@@ -91,6 +91,7 @@ status: living
 
 - [B2 任务书：站点模板内容（黑金单方向，产品级重建）](dev/b2-templates-brief.md)
 - [Cimaise 摄影模板移植任务书](dev/cimaise-template-migration-brief.md) —— 在不复制 Cimaise 服务端运行时的前提下，把其成熟的摄影展示版式重建为本项目可验证、可换版、可静态发布的模板
+- [收口批任务书：Studio「导出 zip」按钮（ADR-0050）+ M04-R05 发布级升级（ADR-0052）](dev/closeout-brief.md)
 - [托管出口指引（四类出口）](dev/hosting-exits.md) —— 面向站长的部署出口指南——zip 手动上传、对象存储、托管平台、自托管四条路各写「前置条件 → 步骤 → 常见坑」，全部从 build-output.md 的产物事实出发，不发明未实现的开关
 - [夜间推进简报（Wave 3）](dev/overnight-brief.md)
 - [并行工作树](dev/parallel-worktrees.md) —— 什么时候值得拆工作树、目录与分支怎么命名、每个树的硬边界、一轮结束必须写什么、主会话怎么汇流并删树
