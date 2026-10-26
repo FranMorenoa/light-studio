@@ -357,3 +357,38 @@ describe('POST /api/import/apply', () => {
     }
   });
 });
+
+describe('POST /api/import/apply（空项目：content/assets.json 缺失）', () => {
+  it('psb init 的空项目首次导入成功（ENOENT 按空表；站长 2026-10-26 拍板修复）', async () => {
+    // 复现口径：typical 副本删掉 assets.json，等价于 init 出来、还没导过任何素材的项目。
+    const started = await startServerOnTypical('import-empty-project');
+    const emptyServer = started.server;
+    const emptyRoot = started.root;
+    try {
+      await rm(join(emptyRoot, 'content', 'assets.json'));
+      const open = await api(emptyServer, 'POST', '/api/open', { body: { root: emptyRoot } });
+      expect(open.json()).toMatchObject({ ok: true });
+
+      const dir = await freshDir('import-photos-empty');
+      await writeFile(join(dir, 'first.png'), makePng(8, 8, 7));
+      const response = await api(emptyServer, 'POST', '/api/import/apply', {
+        body: { directory: dir, files: [join(dir, 'first.png')], createWorks: true },
+      });
+      expect(response.status).toBe(200);
+      const envelope = response.json() as ApplyEnvelope;
+      // 修复前：precondition / invalid-state / content/assets.json，首次导入直接被拒。
+      expect(envelope.ok).toBe(true);
+      expect(envelope.value?.imported).toHaveLength(1);
+      expect(envelope.value?.skipped).toEqual([]);
+
+      // 导入后索引落盘且只有这一条，整条过 schema。
+      const assets = JSON.parse(
+        await readFile(join(emptyRoot, 'content', 'assets.json'), 'utf8'),
+      ) as unknown[];
+      expect(assets).toHaveLength(1);
+      expect(AssetSchema.safeParse(assets[0]).success).toBe(true);
+    } finally {
+      await stopServer(emptyServer, emptyRoot);
+    }
+  });
+});

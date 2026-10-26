@@ -342,7 +342,12 @@ async function applyInsideLock(
   return { ok: true, value: { imported: results, skipped } };
 }
 
-/** `content/assets.json` 读入并整份按 AssetSchema 校验：现状坏了就不写（不静默续写坏数据）。 */
+/** `content/assets.json` 读入并整份按 AssetSchema 校验：现状坏了就不写（不静默续写坏数据）。
+ *
+ * 文件**缺失**（ENOENT）按空表处理：`psb init` 不落这个文件（project-layout.md 标
+ * optional），空项目首次导入是主路径——此前按 invalid-state 拒掉是缺陷（站长 2026-10-26
+ * 拍板修复，与 scan 侧 `readKnownShaMap` 的容忍口径对齐）；读得出但内容坏（语法 /
+ * 形状）仍然整批拒绝。 */
 async function readAssetsIndex(
   assetsFile: string,
   relPath: string,
@@ -352,7 +357,7 @@ async function readAssetsIndex(
     parsed = JSON.parse(await readFile(assetsFile, 'utf8'));
   } catch (error) {
     if (isMissingEntry(error)) {
-      return preconditionFailure('invalid-state', relPath);
+      return { ok: true, value: [] };
     }
     if (error instanceof SyntaxError) {
       return schemaFailure(relPath, { issues: [{ code: 'schema.invalid', path: [] }] });
