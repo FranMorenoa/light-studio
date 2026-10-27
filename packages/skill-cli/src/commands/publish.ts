@@ -68,13 +68,33 @@ const FILE_SCOPES: readonly Exclude<SourceFingerprintScope, 'renderer'>[] = [
 ];
 
 /**
- * `publish-record.json` 的形状（build-output.md §10 的七个字段，一字不差）。
+ * `blocking[]` 条目的来源（ADR-0054 §2.2-1 / D-193）：用户 `--exclude` 主动排除（`'user'`，
+ * `code` 仍为空串）与规则升级导致的逐件排除（`'rule'`，`code` 仍为真 code）。
+ */
+export type BlockingOrigin = 'user' | 'rule';
+
+/**
+ * 旧记录的 `origin` 推断（ADR-0054 §2.2-4）——**全仓唯一实现**。
+ *
+ * 对三种记录都成立：本 ADR 之前的用户排除记录（`code` 空 ⇒ `'user'`）、ADR-0052 之后
+ * 至本 ADR 之前写出的升级记录（`code` 非空 ⇒ `'rule'`）、本 ADR 之后的记录（字段自带，
+ * 不走推断）。所有读取方（Studio 投影、将来读留档的消费方）一律经这一个函数，不在
+ * 各处散落 `code === ''` 这条隐含规则（同一事实两处存放必分叉，skill-commands.md §3.2
+ * 第 5 条）。`readPrevPublishedWorkIds` 的补集口径不参与 `origin`（手记 §4.2 定案），
+ * 因此不在其列。
+ */
+export function inferBlockingOrigin(code: string): BlockingOrigin {
+  return code === '' ? 'user' : 'rule';
+}
+
+/**
+ * `publish-record.json` 的形状（build-output.md §10 的字段，一字不差）。
  *
  * `blocking[].target` 是 `page` / `work`（§10 表格里 `pageId` 字段名固定，即使排的是
  * 作品——契约原文如此，不为作品另起字段名）。`decision` 目前只有 `'exclude'`（用户
- * `--exclude` 与 ADR-0052 的升级逐件排除）；`'revalidate'`（修复后重发）要等逐件修复
- * 流程，不是本轮范围。`code` 的两种取值见 `excludeArchive`：用户排除留空串，升级
- * 逐件排除写真 code。
+ * `--exclude` 与 ADR-0052 的升级逐件排除，ADR-0054 定案：**词表不扩**，'谁决定的' 由
+ * `origin` 回答）；`'revalidate'`（修复后重发）要等逐件修复流程，不是本轮范围。
+ * `code` 的两种取值见 `excludeArchive`：用户排除留空串，升级逐件排除写真 code。
  */
 export interface PublishRecord {
   readonly publishId: string;
@@ -87,6 +107,7 @@ export interface PublishRecord {
     readonly pageId: string;
     readonly target: 'page' | 'work';
     readonly decision: 'exclude';
+    readonly origin: BlockingOrigin;
   }[];
   readonly excluded: readonly {
     readonly kind: 'page' | 'work';
@@ -519,15 +540,18 @@ function digestOf(plan: LocalePlan): string {
 }
 
 /**
- * 留档条目（build-output.md §10 的 `blocking[]` / `excluded[]`）。两类来源、两种 code：
+ * 留档条目（build-output.md §10 的 `blocking[]` / `excluded[]`）。两类来源、两种 code，
+ * `origin` 按 ADR-0054 §2.2-1 显式区分（`excluded[]` 不加 `origin`——它是事实清单，
+ * 不是决策留档）：
  *
- * - 用户 `--exclude`：`code` 留空串——用户能排除的对象走到锁内时**不可能**带着 error 级
- *   阻塞诊断（第 4 步有阻塞就整批退出 1，锁内必然是干净工作区）；契约没给「用户主动
- *   排除干净实体」的 code，编一个等于私改码表（AGENTS.md §3.3）。
- * - 升级逐件排除（ADR-0052 §2.2-3）：写**真 code** `work.series_single_member`——它有
- *   阻塞依据（曾公开的一图组照，D-038），留档要能回答「为什么没进产物」；`excluded[]`
- *   同步带上（§10 对该字段点名了「只剩一张图的组照」这一情形）。decision 沿用
- *   `'exclude'`：该作品确实被排除出本次产物；「修复后重发」等逐件修复流程接上再扩值。
+ * - 用户 `--exclude`：`code` 留空串、`origin: 'user'`——用户能排除的对象走到锁内时
+ *   **不可能**带着 error 级阻塞诊断（第 4 步有阻塞就整批退出 1，锁内必然是干净工作区）；
+ *   契约没给「用户主动排除干净实体」的 code，编一个等于私改码表（AGENTS.md §3.3）。
+ * - 升级逐件排除（ADR-0052 §2.2-3）：写**真 code** `work.series_single_member`、
+ *   `origin: 'rule'`——它有阻塞依据（曾公开的一图组照，D-038），留档要能回答
+ *   「为什么没进产物」；`excluded[]` 同步带上（§10 对该字段点名了「只剩一张图的组照」
+ *   这一情形）。decision 沿用 `'exclude'`（ADR-0054 §2.2-2：词表不扩，'谁决定的' 由
+ *   origin 回答）。
  */
 function excludeArchive(
   excludes: readonly ExcludeInput[],
@@ -539,12 +563,14 @@ function excludeArchive(
       pageId: exclude.id,
       target: exclude.kind,
       decision: 'exclude' as const,
+      origin: inferBlockingOrigin(''),
     })),
     ...upgradedWorkIds.map((id) => ({
       code: 'work.series_single_member',
       pageId: id,
       target: 'work' as const,
       decision: 'exclude' as const,
+      origin: inferBlockingOrigin('work.series_single_member'),
     })),
   ];
   const excluded: PublishRecord['excluded'] = [

@@ -688,9 +688,12 @@ function RecordBlock(props: {
                 {record.blocking.map((item) => (
                   <li key={`${item.target}:${item.pageId}`}>
                     <code>{item.code}</code> {item.target}:{item.pageId} →{' '}
-                    {interpolate(text.decisionExclude, {
-                      decision: item.decision,
-                    })}
+                    {/* origin 分支（ADR-0054 §2.2-5）：'rule' 说清是系统挡的，别插进
+                        「你排除了」的句式里；'user' 维持既有 decision 文案。 */}
+                    {interpolate(
+                      item.origin === 'rule' ? text.decisionRule : text.decisionExclude,
+                      { decision: item.decision },
+                    )}
                   </li>
                 ))}
               </ul>

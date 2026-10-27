@@ -603,6 +603,7 @@ export const zhCNMessages = {
     excludedHeading: '被排除实体（{count}）',
     blockingArchiveHeading: '阻塞留档（{count}）',
     decisionExclude: '决定：{decision}',
+    decisionRule: '系统挡下：这件作品曾公开，而组照只剩一张图',
     failures: {
       usage: '参数或用法错误。',
       precondition: '前置条件不满足。',
@@ -1321,6 +1322,8 @@ export const enMessages = {
     excludedHeading: 'Excluded entities ({count})',
     blockingArchiveHeading: 'Blocking archive ({count})',
     decisionExclude: 'Decision: {decision}',
+    decisionRule:
+      'Blocked by the system: this work was previously published, and its series is down to a single member',
     failures: {
       usage: 'Usage error.',
       precondition: 'Precondition not met.',

@@ -27,6 +27,7 @@ import { gitInit, gitLog } from '../../../packages/git-service/src/index.js';
 import { main } from '../../../packages/skill-cli/src/main.js';
 import { readPrevPublishedWorkIds } from '../../../packages/skill-cli/src/check-input.js';
 import {
+  inferBlockingOrigin,
   manifestMismatchFailure,
   readPublishRecord,
   type PublishRecord,
@@ -285,8 +286,14 @@ describe('§5.4 publish --exclude（摘除 + 逐件留档）', () => {
 
     const record = recordOf(dir);
     expect(record.blocking).toEqual([
-      { code: '', pageId: GALLERY_PAGE_ID, target: 'page', decision: 'exclude' },
-      { code: '', pageId: WORK_ID, target: 'work', decision: 'exclude' },
+      {
+        code: '',
+        pageId: GALLERY_PAGE_ID,
+        target: 'page',
+        decision: 'exclude',
+        origin: 'user',
+      },
+      { code: '', pageId: WORK_ID, target: 'work', decision: 'exclude', origin: 'user' },
     ]);
     expect(record.excluded).toEqual([
       { kind: 'page', id: GALLERY_PAGE_ID, code: '' },
@@ -655,8 +662,20 @@ describe('§5.4 发布级升级（ADR-0052：曾公开一图组照 → 逐件阻
     const record = recordOf(dir);
     expect(record.previousPublishId).toBe((first.json.value ?? {})['publishId']);
     expect(record.blocking).toEqual([
-      { code: UPGRADE_CODE, pageId: SERIES_WORK_ID, target: 'work', decision: 'exclude' },
-      { code: UPGRADE_CODE, pageId: ONE_FRAME_WORK_ID, target: 'work', decision: 'exclude' },
+      {
+        code: UPGRADE_CODE,
+        pageId: SERIES_WORK_ID,
+        target: 'work',
+        decision: 'exclude',
+        origin: 'rule',
+      },
+      {
+        code: UPGRADE_CODE,
+        pageId: ONE_FRAME_WORK_ID,
+        target: 'work',
+        decision: 'exclude',
+        origin: 'rule',
+      },
     ]);
     expect(record.excluded).toEqual([
       { kind: 'work', id: SERIES_WORK_ID, code: UPGRADE_CODE },
@@ -698,13 +717,32 @@ describe('§5.4 发布级升级（ADR-0052：曾公开一图组照 → 逐件阻
 
     const record = recordOf(dir);
     expect(record.blocking).toEqual([
-      { code: '', pageId: SERIES_WORK_ID, target: 'work', decision: 'exclude' },
-      { code: UPGRADE_CODE, pageId: ONE_FRAME_WORK_ID, target: 'work', decision: 'exclude' },
+      {
+        code: '',
+        pageId: SERIES_WORK_ID,
+        target: 'work',
+        decision: 'exclude',
+        origin: 'user',
+      },
+      {
+        code: UPGRADE_CODE,
+        pageId: ONE_FRAME_WORK_ID,
+        target: 'work',
+        decision: 'exclude',
+        origin: 'rule',
+      },
     ]);
     expect(record.excluded).toEqual([
       { kind: 'work', id: SERIES_WORK_ID, code: '' },
       { kind: 'work', id: ONE_FRAME_WORK_ID, code: UPGRADE_CODE },
     ]);
+  });
+
+  it('旧记录缺 origin 的推断（ADR-0054 §2.2-4）：全仓唯一函数，code 空 ⇒ user、非空 ⇒ rule', () => {
+    expect(inferBlockingOrigin('')).toBe('user');
+    expect(inferBlockingOrigin(UPGRADE_CODE)).toBe('rule');
+    // 本 ADR 之前的用户排除记录与 ADR-0052 时期的升级记录，都由这一个推断收敛。
+    expect(inferBlockingOrigin('media.sha256_mismatch')).toBe('rule');
   });
 
   it('上一版记录损坏 → 按「没有发布过」退化：不升级、不报错、内容照常进产物', async () => {

@@ -371,6 +371,7 @@ export interface PublishRecordPayload {
     readonly pageId: string;
     readonly target: string;
     readonly decision: string;
+    readonly origin: string;
   }[];
   readonly excluded: readonly {
     readonly kind: string;

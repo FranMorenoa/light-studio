@@ -41,7 +41,13 @@ const OK_RECORD = {
   publishedAt: '2026-10-18T00:00:00.000Z',
   previousPublishId: '01JD8Q2W3X4Y5Z6A7B8C9DP000',
   manifestDigest: 'ab'.repeat(32),
-  blocking: [] as readonly { code: string; pageId: string; target: string; decision: string }[],
+  blocking: [] as readonly {
+    code: string;
+    pageId: string;
+    target: string;
+    decision: string;
+    origin: string;
+  }[],
   excluded: [] as readonly { kind: string; id: string; code: string }[],
 };
 
@@ -424,5 +430,39 @@ describe('S5 纯状态机', () => {
     ).toEqual({ status: 'missing' });
     expect(failureText('locked')).toBe(TEXT.failures['locked']);
     expect(initialPrecheck).toEqual({ status: 'idle' });
+  });
+});
+
+describe('阻塞留档的 origin 文案（ADR-0054 §2.2-5）', () => {
+  const ARCHIVE_RECORD = {
+    ...OK_RECORD,
+    blocking: [
+      {
+        code: 'work.series_single_member',
+        pageId: '01JD8Q2W3X4Y5Z6A7B8C9DW005',
+        target: 'work',
+        decision: 'exclude',
+        origin: 'rule',
+      },
+      {
+        code: '',
+        pageId: '01JD8Q2W3X4Y5Z6A7B8C9DW002',
+        target: 'work',
+        decision: 'exclude',
+        origin: 'user',
+      },
+    ],
+  };
+
+  it('rule 条目说清「系统挡下」（曾公开 + 组照只剩一张），不落进用户句式', () => {
+    const out = html(viewProps({ record: { status: 'ready', record: ARCHIVE_RECORD } }));
+    expect(out).toContain('data-testid="publish-blocking-archive"');
+    expect(out).toContain(TEXT.decisionRule);
+    expect(out).toContain(TEXT.blockingArchiveHeading.replace('{count}', '2'));
+  });
+
+  it('user 条目维持既有「决定：{decision}」文案', () => {
+    const out = html(viewProps({ record: { status: 'ready', record: ARCHIVE_RECORD } }));
+    expect(out).toContain(TEXT.decisionExclude.replace('{decision}', 'exclude'));
   });
 });
