@@ -103,6 +103,16 @@ export interface CheckValue {
     readonly artifactPresent: boolean;
   };
   readonly conclusions: readonly EnvelopeConclusionSummary[];
+  /**
+   * 发布级升级判定（ADR-0053 §2.2 / D-192，CLI 值的透传；形状同 `CheckCommandValue`）：
+   * `--level publish` 且命中「曾公开一图组照」时出现且非空，其余情况整键省略。
+   * 界面呈现不在接线轮范围（ADR-0053 §4-1），先到值层。
+   */
+  readonly wouldBlock?: readonly {
+    readonly code: string;
+    readonly target: Diagnostic['target'];
+    readonly reason: 'previously-published';
+  }[];
 }
 
 /** `runBuild` 成功值里服务层要用的字段（commands/build.ts 的返回形状）。 */
@@ -428,6 +438,8 @@ export class StudioService {
             artifactPresent: checkValue.artifactPresent,
           },
           conclusions: checkValue.conclusions,
+          // ADR-0053：CLI 值里的 wouldBlock 原样透传（可选键，未命中时整键省略）。
+          ...(checkValue.wouldBlock === undefined ? {} : { wouldBlock: checkValue.wouldBlock }),
         },
       };
     }
@@ -905,6 +917,11 @@ interface CheckCommandValue {
   readonly readonly: boolean;
   readonly writable: boolean;
   readonly artifactPresent: boolean;
+  readonly wouldBlock?: readonly {
+    readonly code: string;
+    readonly target: Diagnostic['target'];
+    readonly reason: 'previously-published';
+  }[];
 }
 
 function isBuildValue(value: unknown): value is BuildValueLike {
