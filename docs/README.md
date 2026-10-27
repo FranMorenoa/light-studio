@@ -89,6 +89,10 @@ status: living
 - [ADR-0053：`psb check --level publish` / `psb verify` 呈现发布级升级——值契约增 `wouldBlock[]`（只增字段）](adr/0053-check-publish-level-would-block.md)
 - [ADR-0054：`publish-record.json` 的 `blocking[]` 增 `origin` 字段——区分「用户排除」与「规则升级排除」](adr/0054-publish-record-blocking-origin.md)
 - [ADR-0055：ADR-0053 勘误——显式 `--level publish` 展开为完整检查（`--level` 语义的唯一改动点）](adr/0055-publish-level-full-check-erratum.md)
+- [ADR-0056：页面生命周期四条路由——创建 / 复制 / 结构 / 地址与删除的子页守卫（D-195）](adr/0056-page-lifecycle-routes.md)
+- [ADR-0057：`/api/state` 投影扩展——`PageSummary.parentId`、`WorkSummary.coverAssetId` 与 `inNavigation` 改按导航派生（D-196）](adr/0057-state-projection-page-builder.md)
+- [ADR-0058：页面 `body` 在 Studio 界面退场——服务器特权保留（D-197）](adr/0058-page-body-retires-from-studio.md)
+- [ADR-0059：保存后预览策略——过期自动构建一次、预览只反映构建产物（D-198）](adr/0059-preview-after-save-policy.md)
 
 ## 开发与发布（dev/）
 
