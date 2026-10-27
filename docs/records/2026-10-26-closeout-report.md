@@ -1,12 +1,14 @@
 ---
 title: 收口批报告（closeout-batch）
-summary: ADR-0050 导出 zip 与 ADR-0052 曾公开发布级升级三片交付——五门禁实跑全绿（docs:check 修复 1 轮）、独立对账 23 条（18 pass / 3 fail / 2 unverifiable）、硬边界零漂移、偏差与待拍板清单
+summary: ADR-0050 导出 zip 与 ADR-0052 曾公开发布级升级三片交付 + 续轮 R2（ADR-0053 wouldBlock / ADR-0054 origin）——两轮五门禁实跑全绿、独立对账 23 条、硬边界零漂移、偏差与拍板清单
 status: final
-updated: 2026-10-26
+updated: 2026-10-27
 sources:
   - docs/dev/closeout-brief.md
   - docs/adr/0050-studio-export-zip.md
   - docs/adr/0052-publish-level-series-single-member.md
+  - docs/adr/0053-check-publish-level-would-block.md
+  - docs/adr/0054-publish-record-blocking-origin.md
   - docs/records/2026-10-26-closeout-工作树手记.md
   - docs/records/2026-10-26-chk08-发布级-手记.md
   - docs/records/2026-10-26-studio-export-方案手记.md
@@ -150,3 +152,58 @@ sources:
 - 补 ARCHITECTURE.md §13 Round 记录（ADR-0052 §3-4 后半销项）。
 - docs/README.md 索引已随收口落档轮重生成（`node scripts/check-agent-docs.mjs --write-index`，diff 恰 +2 行；第 2 轮 docs:check 复跑 9 条规则全✔），汇流时无需再处理索引。
 - 视觉基线 4 张 preview-*.png 如需独立复核「diff 仅本按钮」，可在汇流后复跑 `pnpm test:visual`（施工侧已程序化核实并稳定绿）。
+
+## 8. 续轮 R2（2026-10-27）：ADR-0053 / ADR-0054 拍板落地
+
+基线 `5fa6f3f`（主会话已把 `main@ef395de`——ADR-0053/0054 与冻结文档授权文本——并入本分支）。三片 + 门禁期补丁四笔提交，五门禁串行实跑全绿；报告选择**追加进本文件**（二选一已在手记 §5 写明）。
+
+### 8.1 逐片提交
+
+| 片 | 提交 | 内容 |
+| --- | --- | --- |
+| R2-1 | `83253d6` | ADR-0053：`CheckCommandValue` 增可选 `wouldBlock[]`（仅 `--level publish` 命中时出现且非空）；判定复用 validation `assembleReport` + 发布链同一投影 `readPrevPublishedWorkIds`；`/api/check` 值透传（state.ts 镜像同步）；契约测试 `tests/contracts/check--would-block.test.ts` + skill-cli 单测 5 例 + studio 端点用例 |
+| R2-2 | `1d5d8b2` | ADR-0054：`PublishRecord.blocking[]` 增 `origin`（`inferBlockingOrigin` 全仓唯一推断）；`excludeArchive` 写 `'user'` / `'rule'`；decision 词表不扩；`excluded[]` 不加；Studio 投影归一 + PublishPanel 双语文案分支 + 载荷类型 |
+| R2-3 | `4d6da1c` | 手记 §4.4 拍板：ui-kit.css 为 `psb-publish-export` / `psb-publish-export-issue` 补两条间距规则 |
+| 门禁期补 | `22e9f89` | e2e 用例 12 的 `blocking[]` 精确断言随 `origin` 键集扩展（ADR-0054 §2.4「断言随键集扩展」同款，e2e 层漏项） |
+
+### 8.2 五道门禁实跑（串行，绝不并跑——Round 51 教训）
+
+| 门禁 | 退出码 | 修复轮数 | 关键输出 |
+| --- | --- | --- | --- |
+| pnpm check | 0 | 0 | 六子门禁全过；vitest 135 个测试文件：1579 通过 + 1 跳过（共 1580） |
+| pnpm test:e2e | 0 | 1 | 首跑 26 passed + 1 failed（用例 12 断言未含 `origin`，即 `22e9f89`）；复跑 27 passed（36.8s） |
+| pnpm test:visual | 0 | 0 | 102 passed、125 skipped（2.9m）；**基线零 diff**——导出结果区仅在导出动作后渲染（`ExportResult` idle/running 返回 null），静态基线不入镜；任务书 §7-R2-3 预期「会变」以实跑为准，无需重制 |
+| pnpm fixtures:verify | 0 | 0 | 8 通过 + 1 跳过（共 9） |
+| pnpm docs:check | 0 | 0 | 9 条规则全✔ |
+
+端口口径不变：本树链接树字典序第 1、段基 4520，以 `tests/ports.ts` 实际加载为准。
+
+### 8.3 ADR-0053 §3 验收逐条对账
+
+| 条目 | verdict | 证据（实跑） |
+| --- | --- | --- |
+| §3-1 `pnpm check` 全绿（含新契约测试与单测） | pass | 门禁表第 1 行：exit 0，135 文件 / 1579 passed + 1 skipped；新增 tests/contracts/check--would-block.test.ts（2 用例）与 check.test.ts 5 用例在其中 |
+| §3-2 docs:check 全绿；冻结文档 diff 仅授权处 | pass | docs:check exit 0；`git diff 5fa6f3f..HEAD -- docs/specs docs/architecture` 为空——ADR-0053/0054 授权的 skill-commands.md §5.2、build-output.md §10 等文本已在基线 `ef395de` 落地，本树零冻结改动 |
+| §3-3 实跑：已发布 → 组照单帧项目 `psb check --level publish` 的 `value.wouldBlock` 恰一项、`exitCode` 0；`verify` 除 command/durationMs 外逐字节相同 | pass | 真实 stdout（typical 夹具首发布后实跑）：`check --level publish` exit=0、stdout 2506 字节，`"wouldBlock":[{"code":"work.series_single_member","target":{"kind":"work","id":"01JD8Q2W3X4Y5Z6A7B8C9DW005"},"reason":"previously-published"}]`（恰 1 项，value 共 12 条 conclusions、3 warning、artifactPresent: true）；`verify` exit=0、2507 字节（1 字节差 = command 串长）；command/durationMs 归一后整串相等=true。采集脚本为一次性 vitest 规格（跑后即删），原始 stdout 留 `tests/.tmp/r2-evidence/` |
+| §3-4 保存级零变化：缺省三级 stdout 不含 `wouldBlock`，且不读发布记录 | pass | check.test.ts「缺省三级：整键省略且不读发布记录」用例——模块 spy 断言 `readPrevPublishedWorkIds` 零调用 + 键省略，同盘面发布级命中作反证；契约测试第二用例钉「非发布级整键省略」 |
+
+### 8.4 ADR-0054 §3 验收逐条对账
+
+| 条目 | verdict | 证据（实跑） |
+| --- | --- | --- |
+| §3-1 `pnpm check` 全绿（含扩展后的精确断言） | pass | 门禁表第 1 行；publish.test.ts 三处 `toEqual` 精确断言已含 `origin`（user 空码条目 `'user'`、升级条目 `'rule'`、同件用户排除优先） |
+| §3-2 docs:check 全绿；冻结 diff 仅授权处 | pass | 同 §8.3-2 |
+| §3-3 实跑：`--exclude page` 再发布的 `publish-record.json`，`blocking[]` 两类 `origin` 正确、`excluded[]` 无 `origin` | pass（形态见左注） | 真实 `publish --no-commit --exclude page:01JD8Q2W3X4Y5Z6A7B8C9DP002` exit=0，落盘记录全文见下。**与验收字面的差异**：`blocking[]` 为**三条**而非两条——typical 夹具缩帧后有两只单帧组照（W001 由八帧缩到一帧、W005 天生单帧），两条规则升级条目都成立；验收要求的两类 `origin`（`{code:'',decision:'exclude',origin:'user'}` 与 `{code:'work.series_single_member',decision:'exclude',origin:'rule'}`）与「`excluded[]` 不含 `origin` 键」全部成立 |
+| §3-4 旧记录可读：ADR-0052 时期记录（无 `origin`）喂 `/api/publish-record`，投影按推断给 `'rule'`，文案走「系统挡下」分支 | pass | 真起服务真路由（startServerOnTypical + GET）：studio publish.test.ts「旧记录→投影按唯一推断补齐」断言升级条目 `'rule'`、用户条目 `'user'`、`excluded[]` 零 `origin` 键；「新记录→原样透传」断言词表内不被覆盖；UI 两文案分支由 publish-panel.test.tsx 两用例钉住。该文件 9/9 实跑全绿 |
+
+§3-3 实跑落盘的 `publish-record.json` 全文（原样，未排版）：
+
+```json
+{"blocking":[{"code":"","decision":"exclude","origin":"user","pageId":"01JD8Q2W3X4Y5Z6A7B8C9DP002","target":"page"},{"code":"work.series_single_member","decision":"exclude","origin":"rule","pageId":"01JD8Q2W3X4Y5Z6A7B8C9DW001","target":"work"},{"code":"work.series_single_member","decision":"exclude","origin":"rule","pageId":"01JD8Q2W3X4Y5Z6A7B8C9DW005","target":"work"}],"buildId":"01JD8Q2W3X4Y5Z6A7B8C9D001F","excluded":[{"code":"","id":"01JD8Q2W3X4Y5Z6A7B8C9DP002","kind":"page"},{"code":"work.series_single_member","id":"01JD8Q2W3X4Y5Z6A7B8C9DW001","kind":"work"},{"code":"work.series_single_member","id":"01JD8Q2W3X4Y5Z6A7B8C9DW005","kind":"work"}],"manifestDigest":"def50cc7244809f2f3b5ca5f234ed9d2b220a7b4922698e7bb717ad23e4640a7","previousPublishId":"01JD8Q2W3X4Y5Z6A7B8C9D002F","publishId":"01JD8Q2W3X4Y5Z6A7B8C9D002F","publishedAt":"2026-10-18T00:00:00.000Z"}
+```
+
+### 8.5 实现决策登记（供主会话复核，已在手记 §5 展开卡点）
+
+1. **发布级=完整检查（行为变化）**：`check --level publish` / `verify` 的规则集从「仅 CHK-12」展开为全四级。依据：checks.md §2「发布是独立的一轮完整检查，不继承预览结论」+ ADR-0053 §2.2-3 成员约束（升级依据的诊断必须在 `conclusions[].diagnostics` 里）+ §3-3 验收场景 + Studio 发布面板同链既有口径（state.ts 传全四级）。窄读法下三者在逻辑上不可能同时成立。对外可见变化：这两条命令的 `value.level` 变为 `['save','relation','source','publish']`、conclusions 含 12 条规则；lock-matrix 断言随更新。**若主会话不认可，回滚点是 `resolveLevels` 一个函数 + 两处测试断言。**
+2. **index.ts 一行转口**：`inferBlockingOrigin` / `BlockingOrigin` 经 `@psb/skill-cli` 根导出供 Studio 消费（package.json 无子模块出口）。R2 白名单枚举未列 index.ts，超出枚举一行，登记待追认。
+3. **ADR-0054 §3-3 的「恰两条」**：验收按单一组照的想象场景写；本夹具实跑三条（1 user + 2 rule），两类 origin 与 excluded[] 口径完全符合——如实登记，不改夹具（typical 零诊断约束）。
