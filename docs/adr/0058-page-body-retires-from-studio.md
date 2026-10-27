@@ -27,7 +27,7 @@ ADR-0026 §3 第 4 项（2026-10-19 拍板）把 `POST /api/save` 的 `body: str
 
 ### 2.4 影响下游
 
-- 搭建器界面切片（任务书 §5）：移除正文编辑区与 `buildPagePatch` 的 `body` 键；`PageEditorView` 及其测试的正文断言同步删。
+- 搭建器界面切片（任务书 §5，落点 S2）：移除正文编辑区与 `buildPagePatch` 的 `body` 键；`PageEditorView` 及其测试的正文断言同步删。
 - `studio-http.md` 零改动；`packages/*` 零改动；诊断 code 零新增。
 - 既有项目数据不受影响：页面文件里的正文保留在原处，`GET /api/content/page/:id` 照常读出。
 

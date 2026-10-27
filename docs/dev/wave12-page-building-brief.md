@@ -238,7 +238,7 @@ sources:
 
 ## 5. 切片
 
-> 顺序即依赖顺序。每片结束 `pnpm check` 全绿；S2 起加 `pnpm test:e2e`；S3 起加 `pnpm test:visual`。五门禁串行跑，不在同一树并行。
+> 顺序即依赖顺序。每片结束 `pnpm check` 全绿；S2 起加 `pnpm test:e2e`（S2 的 e2e 链留在 `studio-smoke.spec.ts` 内，共享夹具不能在独立 spec 里并行抢服务）；S2 改动到既有视觉基线覆盖的界面（侧栏第 9 入口、页面列表、页面检查器），须跑 `pnpm test:visual` 并按 `docs/dev/testing.md` §8 的更新纪律重制基线；S3 起每片必跑。五门禁串行跑，不在同一树并行。
 
 ### 12-A：收口（把主功能跑通）
 
@@ -275,11 +275,13 @@ sources:
 - `PagesPage`：页头「新建页面」主按钮、行菜单（打开/复制/撤下/删除）、徽章（导航/撤下/当前语言未发布）、空态主按钮。
 - 新建向导三步（ui-kit `Steps` + `Drawer`）：类型 → 标题/地址 → 位置与导航。
 - 新路由 `#/navigation` + 侧栏入口：列表、添加、删除、排序、label 多语言。
+- 导航写路径（ADR-0057 §2.2-4）：`POST /api/save` 的 project 补丁带 `navigation` 时，同锁校验槽位 `order` 不重复（`precondition` / `nav-slot-occupied` + `project.json`）并回写受影响页面的 `inNavigation`（frontmatter 镜像，正文与其它键原样）。
 - 「在导航」勾选框从页面检查器移除，改为「管理导航」链接（`inNavigation` 不可再直接写）。
+- 页面正文编辑区同步退场（ADR-0058：`PageDraft` 去 `body`、`buildPagePatch` 不发 `body`、编辑器删正文输入框；服务器 `body` 特权与已存正文一字不动）。本条原列在 S5，S2 与「在导航」退场同一批改动，前移到这里。
 
 **验收**
 
-- 单测覆盖向导各步与错误态、导航编辑器各态；e2e 一条「新建页面 → 出现在列表 → 加入导航 → 预览可见」。
+- 单测覆盖向导各步与错误态、导航编辑器各态（含 `nav-slot-occupied` 与 `inNavigation` 回写的端点用例）；e2e 一条「新建页面 → 出现在列表 → 加入导航 → 预览可见」。
 
 #### S3 搭建器外壳与模块操作
 
@@ -313,7 +315,7 @@ sources:
 
 - `Ctrl+S` / `Ctrl+Enter`；保存后自动构建 + SSE 进度 + iframe 刷新；脏横幅；issue 定位到字段。
 - 预览模式、语言、设备宽度、当前页地址、新窗口。
-- 页面 `body` 退场（ADR-0058）：删除编辑区与 `buildPagePatch` 的 `body` 键。
+- 页面 `body` 退场（ADR-0058）已在 S2 落地；S5 只需在 e2e / 单测里复核页面无正文编辑区、补丁无 `body` 键。
 
 **验收**
 
