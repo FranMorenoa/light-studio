@@ -36,7 +36,7 @@
 
 #### 2) `POST /api/content/page/:id/duplicate`（复制，12-A S1 实现；body 可省略）
 
-成功 `{ id }`（新 ULID）。标题、`intro`、`modules` 原样深拷贝；`withdrawn: false`；**不复制导航**（新页 `inNavigation: false`，与 ADR-0057 §2.2 的「两处字面一致」口径同向）；`parentId` 与原页相同；`order` 紧随原页（同级 `order` 大于原页者顺延 +1）。
+成功 `{ id }`（新 ULID）。标题、`intro`、`modules` 与**页面正文（body）**原样深拷贝（正文退出界面的只是编辑入口，数据仍是用户资产，见 ADR-0058）；`withdrawn: false`；**不复制导航**（新页 `inNavigation: false`，与 ADR-0057 §2.2 的「两处字面一致」口径同向）；`parentId` 与原页相同；`order` 紧随原页（同级 `order` 大于原页者顺延 +1）。
 
 - 拒绝条件：原页 `kind: 'home'` → `precondition` / `invalid-state`（首页唯一，复制出第二个首页无处成立）；原页 `kind: 'detail-preset'` → `precondition` / `detail-preset-exists`（复制即违反 I-09）；界面（S2）对这两类行不提供复制入口。
 - 地址自增：对**每个**「地址表里存在该页地址」的语言，在地址最后一段追加 `-2`，仍冲突则 `-3`、`-4`……直到不冲突；无地址的语言保持无地址。自增结果超过 I-02 的 60 字素上限 → `precondition` / `invalid-state`（不静默截断用户选的地址）。不修改任何用户文字（包括标题——「副本」之类的字不代写，改标题是用户的动作）。
