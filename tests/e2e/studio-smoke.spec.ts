@@ -396,23 +396,32 @@ test('发布级升级：组照删到剩 1 张 → 再发布 → 阻塞留档、�
       readFileSync(join(PROJECT_DIR, 'dist', 'zh-CN', 'publish-record.json'), 'utf8'),
     ) as {
       previousPublishId: string | null;
-      blocking: { code: string; pageId: string; target: string; decision: string }[];
+      blocking: {
+        code: string;
+        pageId: string;
+        target: string;
+        decision: string;
+        origin: string;
+      }[];
       excluded: { kind: string; id: string; code: string }[];
     };
     expect(record.previousPublishId).not.toBeNull();
     const upgradeCode = 'work.series_single_member';
+    // origin 随 ADR-0054（R2-2）进入留档：升级条目一律 'rule'（excluded[] 不带 origin）。
     expect(record.blocking).toEqual([
       {
         code: upgradeCode,
         pageId: '01JD8Q2W3X4Y5Z6A7B8C9DW001',
         target: 'work',
         decision: 'exclude',
+        origin: 'rule',
       },
       {
         code: upgradeCode,
         pageId: '01JD8Q2W3X4Y5Z6A7B8C9DW005',
         target: 'work',
         decision: 'exclude',
+        origin: 'rule',
       },
     ]);
     expect(record.excluded).toEqual([
