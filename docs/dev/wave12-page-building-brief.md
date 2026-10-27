@@ -231,7 +231,7 @@ sources:
 
 - 路径：`E:\project\code\Photography\page-builder-w12`
 - 分支：`feat/w12-page-builder`
-- 基线：`main` 提交 `56b4acd`；开工前 `git status` 必须干净。
+- 基线：`main` 提交 `9e2670d`（= `56b4acd` + 本任务书提交，2026-10-27 切树）；开工前 `git status` 必须干净。
 - 端口按 `tests/ports.ts` 自动派生（ADR-0049），**不手工指定**；若配置加载报端口段容量错误，停下写手记。
 - 本波分两期：**12-A（S0～S6）先交付并验收**，12-B（S7～S12）在 12-A 验收结论出来后再开工；两期同一工作树、同一分支，但 12-B 不得在 12-A 未验收时抢跑。
 - 每片独立提交（12-A 至少 7 笔、12-B 至少 6 笔），提交信息英文关键字 + 中文摘要，正文写验证与风险。
@@ -248,7 +248,7 @@ sources:
 
 - 写 ADR-0056 / 0057 / 0058 / 0059，同步 `studio-http.md`（ADR 授权范围内）。
 - 服务端投影：`PageSummary.parentId`、`WorkSummary.coverAssetId`；`inNavigation` 改为按 `Project.navigation` 派生（读路径一次改到位）。
-- `apps/studio/src/ui/data/types.ts`、`mapping.ts`、`client.ts`、`server/state.ts` 同步；`PageSummary` 的测试断言收紧为新键集。
+- `apps/studio/src/ui/data/types.ts` 与 `server/state.ts` 同步（`client.ts` 只引用 `StatePayload`，类型自动跟进；`mapping.ts` 是诊断 code 文案表，与投影无关）；测试夹具随类型报错逐个补键，`/api/state` 端点断言收紧为新键集。
 
 **验收**
 
