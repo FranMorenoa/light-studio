@@ -1,5 +1,5 @@
 /**
- * Wave 4 S1 作品写入面（studio-http.md §3）：
+ * Wave 4 S1 作品写入面 + Wave 12 S1 页面生命周期（studio-http.md §3）：
  * - `POST /api/content/work`：建单图作品 / 组照，服务端生成 ULID 与 createdAt，
  *   title 取素材文件名（导入落进 Asset.title 的那份）或「未命名组照」，写
  *   `content/works/<id>.md` 走 `.lock`，不自动提交 Git；引用不存在的 asset 与
@@ -10,11 +10,22 @@
  * - `GET /api/content/page/:id`：形状同 work 读，找不到给 precondition / not-found；
  * - `POST /api/content/page/:id/delete`（studio-http.md §3，ADR-0043 / D-182）：移入
  *   回收区 `.trash/`、原位置消失、manifest 记账（references.navigationSlots 等）、
- *   载荷 detached 记牵连清单（导航槽位、子页 id）、project.json 导航条目同步摘除而
- *   addresses 保留、没有「被引用先拒绝」前置（首页 catalog 指向它不拦）、confirm 门
- *   与 not-found；人工取回后照常可读；首页（kind: 'home'）删除在路由层拒绝——
- *   precondition / home-protected、页面原位不动、回收区与 manifest 零写入
- *   （ADR-0044 / D-183）。
+ *   载荷 detached 记导航槽位（子页分量自 ADR-0056 / D-195 起恒空）、project.json
+ *   导航条目同步摘除而 addresses 保留、没有「被引用先拒绝」前置（首页 catalog 指向
+ *   它不拦）、confirm 门与 not-found；人工取回后照常可读；首页（kind: 'home'）删除
+ *   在路由层拒绝——precondition / home-protected、页面原位不动、回收区与 manifest
+ *   零写入（ADR-0044 / D-183）；**有子页的删除同样拒绝**——precondition /
+ *   has-children + 信封顶层 children（ADR-0056 / D-195）；
+ * - `POST /api/content/page`（ADR-0056 / D-195）：建页面——服务端生成 ULID
+ *   （Page 无 createdAt）、withdrawn / modules / intro 初值、地址只落源语言、
+ *   order 缺省同级最大 +1 / 显式插入顺延、`inNavigation: true` 同锁追加导航条目并
+ *   回写；拒绝面：home / 标题字素 / 地址格式与保留字（usage），地址占用
+ *   （duplicate-address）、父页不存在（invalid-parent）、I-07 前缀（usage）、
+ *   detail-preset 已存在（precondition）；
+ * - `POST /api/content/page/:id/duplicate`（ADR-0056 / D-195）：复制当前盘面
+ *   （标题 / intro / modules / 正文深拷贝）、withdrawn 与 inNavigation 归 false、
+ *   不复制导航、order 紧随原页（同级顺延）、地址逐语言 -2 自增（超 60 字素给
+ *   invalid-state 不截断）；首页与 detail-preset 拒绝复制；body 可省略。
  */
 
 import { copyFile, readFile, readdir, writeFile } from 'node:fs/promises';
@@ -31,6 +42,7 @@ const WORK_WILDERNESS = '01JD8Q2W3X4Y5Z6A7B8C9DW002';
 const PAGE_HOME = '01JD8Q2W3X4Y5Z6A7B8C9DP001';
 const PAGE_GALLERY = '01JD8Q2W3X4Y5Z6A7B8C9DP002';
 const PAGE_ABOUT = '01JD8Q2W3X4Y5Z6A7B8C9DP003';
+const PAGE_DETAIL = '01JD8Q2W3X4Y5Z6A7B8C9DP004';
 const PAGE_CHILD = '01JD8Q2W3X4Y5Z6A7B8C9DP005';
 const MISSING_ASSET = '01JD8Q2W3X4Y5Z6A7B8C9DZZZZ';
 const MISSING_WORK = '01JD8Q2W3X4Y5Z6A7B8C9DZZZZ';
@@ -49,14 +61,16 @@ interface Envelope {
     readonly id?: string;
     readonly frontmatter?: Record<string, unknown>;
     readonly body?: string;
-    /** 删除成功载荷（ADR-0041 §2.3）：回收区落点与一并解除的引用。 */
+    /** 删除成功载荷（ADR-0041 §2.3）：回收区落点与一并解除的引用（页面 = 导航槽位）。 */
     readonly trashPath?: string;
-    readonly detached?: readonly string[];
+    readonly detached?: readonly (string | number)[];
   };
   readonly errorKind?: string;
   readonly precondition?: { readonly reason: string; readonly path?: string };
   readonly usage?: { readonly arg?: string };
   readonly paths?: readonly string[];
+  /** 有子页删除被拒（ADR-0056 / D-195）：子页 id 列表，与合集删除同形（D-134）。 */
+  readonly children?: readonly string[];
 }
 
 interface TrashManifestEntryLike {
@@ -84,6 +98,23 @@ async function worksDirFileNames(): Promise<string[]> {
 
 async function pagesDirFileNames(): Promise<string[]> {
   return readdir(join(root, 'content', 'pages'));
+}
+
+/** project.json 的导航与地址表（创建 / 复制用例的前后对照）。 */
+interface ProjectFileShape {
+  navigation: { pageId: string; label: Record<string, string>; order: number }[];
+  addresses: Record<string, Record<string, string>>;
+}
+
+async function readProjectFile(): Promise<ProjectFileShape> {
+  return JSON.parse(await readFile(join(root, 'project.json'), 'utf8')) as ProjectFileShape;
+}
+
+/** 读某页 frontmatter 里一个标量键的原始文本（如 `order: 3` → `'3'`）。 */
+async function pageFrontmatterValue(id: string, key: string): Promise<string | null> {
+  const text = await readFile(join(root, 'content', 'pages', `${id}.md`), 'utf8');
+  const match = new RegExp(`^${key}: (.*)$`, 'mu').exec(text);
+  return match === null ? null : (match[1] ?? null);
 }
 
 beforeAll(async () => {
@@ -492,9 +523,9 @@ describe('POST /api/content/page/:id/delete', () => {
     expect(readEnvelope.value?.frontmatter?.['title']).toBe('展列');
   });
 
-  it('牵连清单含导航槽位与子页 id：子页文件原地保留不级联，首页 catalog 指向它不拦（无被引用前置，ADR-0043 §2.2）', async () => {
-    // 夹具没有子页、命令面也没有建页路由：直写一个子页文件（测试直改文件与
-    // work delete 用例补 collections.json 同款，loadLayersTolerant 同源可读）
+  it('有子页删除被拒：precondition / has-children + 顶层 children，父页与子页文件字节不变、manifest 零追加、导航不变（ADR-0056 / D-195）', async () => {
+    // 夹具没有子页：直写一个子页文件（测试直改文件与 work delete 用例补
+    // collections.json 同款，loadLayersTolerant 同源可读——建页路由在后面的 describe）
     await writeFile(
       join(root, 'content', 'pages', `${PAGE_CHILD}.md`),
       [
@@ -512,36 +543,30 @@ describe('POST /api/content/page/:id/delete', () => {
         '',
       ].join('\n'),
     );
-    const projectPath = join(root, 'project.json');
-    const before = JSON.parse(await readFile(projectPath, 'utf8')) as {
-      navigation: { pageId: string }[];
-    };
-    const slot = before.navigation.findIndex((item) => item.pageId === PAGE_ABOUT);
-    expect(slot).toBeGreaterThanOrEqual(0);
+    const parentBytes = await readFile(join(root, 'content', 'pages', `${PAGE_ABOUT}.md`));
+    const childBytes = await readFile(join(root, 'content', 'pages', `${PAGE_CHILD}.md`));
+    const manifestBefore = await readTrashManifest(root);
+    const projectBefore = await readProjectFile();
 
     const response = await api(server, 'POST', `/api/content/page/${PAGE_ABOUT}/delete`, {
       body: { confirm: true },
     });
     expect(response.status).toBe(200);
     const envelope = response.json() as Envelope;
-    expect(envelope.ok).toBe(true);
-    expect(envelope.value?.trashPath).toBe(`.trash/content/pages/${PAGE_ABOUT}.md`);
-    // 牵连清单 = 被移除的导航槽位 + 子页 id（studio-http.md §3 的 page delete 行）
-    expect(envelope.value?.detached).toEqual([slot, PAGE_CHILD]);
-    // 首页 catalog 指向关于页（DP001 → DP003）不构成拒绝前置，只进 manifest 的 references
-    const entry = (await readTrashManifest(root)).find(
-      (item) => item.kind === 'page' && item.id === PAGE_ABOUT,
-    );
-    expect(entry?.references.pageIds).toEqual(['01JD8Q2W3X4Y5Z6A7B8C9DP001']);
-    expect(entry?.references.navigationSlots).toEqual([slot]);
-    expect(entry?.references.childPageIds).toEqual([PAGE_CHILD]);
-    // 子页不级联删除
-    expect(await pagesDirFileNames()).toContain(`${PAGE_CHILD}.md`);
-    // 导航里关于页的条目也摘掉了
-    const after = JSON.parse(await readFile(projectPath, 'utf8')) as {
-      navigation: { pageId: string }[];
-    };
-    expect(after.navigation.map((item) => item.pageId)).not.toContain(PAGE_ABOUT);
+    expect(envelope.ok).toBe(false);
+    expect(envelope.errorKind).toBe('precondition');
+    // 删父页会让子页的 I-07 地址前缀悬空：「父先删光子」+ 子页 id 回显
+    //（与合集删除同形，D-134 顶层机器字段）
+    expect(envelope.precondition).toEqual({
+      reason: 'has-children',
+      path: `content/pages/${PAGE_ABOUT}.md`,
+    });
+    expect(envelope.children).toEqual([PAGE_CHILD]);
+    // 守卫在移入回收区之前：文件、导航、manifest 零写入
+    expect(await readFile(join(root, 'content', 'pages', `${PAGE_ABOUT}.md`))).toEqual(parentBytes);
+    expect(await readFile(join(root, 'content', 'pages', `${PAGE_CHILD}.md`))).toEqual(childBytes);
+    expect(await readTrashManifest(root)).toEqual(manifestBefore);
+    expect(await readProjectFile()).toEqual(projectBefore);
   });
 
   it('页面不存在 → 200 { precondition: not-found, path 指向页面文件 }', async () => {
@@ -577,5 +602,314 @@ describe('POST /api/content/page/:id/delete', () => {
     const envelope = response.json() as Envelope;
     expect(envelope.ok).toBe(false);
     expect(envelope.errorKind).toBe('usage');
+  });
+});
+
+describe('POST /api/content/page（建页面，ADR-0056 / D-195）', () => {
+  it('创建成功：ULID、无 createdAt、withdrawn/modules/intro 初值、标题 trim、地址只落源语言、order = 同级最大 +1、不进导航', async () => {
+    const before = await pagesDirFileNames();
+    const projectBefore = await readProjectFile();
+    // 期望 order 从盘面现读：同级（根级）最大值 + 1，不硬编码夹具的顺序
+    const rootIds = [PAGE_HOME, PAGE_GALLERY, PAGE_ABOUT, PAGE_DETAIL];
+    const rootOrders = await Promise.all(
+      rootIds.map(async (id) => Number(await pageFrontmatterValue(id, 'order'))),
+    );
+    const expectedOrder = Math.max(...rootOrders) + 1;
+
+    const response = await api(server, 'POST', '/api/content/page', {
+      body: { kind: 'custom', title: '  新建一页  ', address: 'created-page' },
+    });
+    expect(response.status).toBe(200);
+    const envelope = response.json() as Envelope;
+    expect(envelope.ok).toBe(true);
+    const id = envelope.value?.id ?? '';
+    expect(id).toMatch(/^[0-9A-HJKMNP-TV-Z]{26}$/);
+
+    const text = await readFile(join(root, 'content', 'pages', `${id}.md`), 'utf8');
+    expect(text).toContain('kind: custom');
+    // 标题按 trim 后存储（I-03 的校验口径也是 trim 后的字素数）
+    expect(text).toContain('title: 新建一页');
+    expect(text).not.toContain('title:   新建一页');
+    // Page 无 createdAt 字段（data-model §6.2，S0 复核勘误），一个都不能多写
+    expect(text).not.toContain('createdAt');
+    // intro 源语言空串（yaml 序列化为 ""；不代写任何会印在站上的句子，M09-R02）
+    expect(text).toContain('intro:\n  zh-CN: ""');
+    expect(text).toContain('modules: []');
+    expect(text).toContain('parentId: null');
+    expect(text).toContain('inNavigation: false');
+    expect(text).toContain('withdrawn: false');
+    expect(text).toContain(`order: ${String(expectedOrder)}`);
+
+    // 地址只落源语言 zh-CN，en 不写（其余语言默认「未发布此页」，12-B 页面设置里补）
+    const project = await readProjectFile();
+    expect(project.addresses['zh-CN']?.[id]).toBe('created-page');
+    expect(project.addresses['en']?.[id]).toBeUndefined();
+    // 默认不进导航（M05-R02 自建页不自动入导航）
+    expect(project.navigation).toEqual(projectBefore.navigation);
+    // 老文件一个不动、新文件恰好一个
+    const after = await pagesDirFileNames();
+    expect(after).toHaveLength(before.length + 1);
+    expect(after.filter((name) => !before.includes(name))).toEqual([`${id}.md`]);
+  });
+
+  it('创建 inNavigation: true：导航末尾追加条目（label 取源语言标题），本页 frontmatter 回写 true（ADR-0057 两处字面一致）', async () => {
+    const before = await readProjectFile();
+    const navMax = before.navigation.reduce((max, entry) => Math.max(max, entry.order), -1);
+
+    const response = await api(server, 'POST', '/api/content/page', {
+      body: { kind: 'about', title: '导航页', address: 'nav-page', inNavigation: true },
+    });
+    const envelope = response.json() as Envelope;
+    expect(envelope.ok).toBe(true);
+    const id = envelope.value?.id ?? '';
+
+    const project = await readProjectFile();
+    expect(project.navigation).toEqual([
+      ...before.navigation,
+      { pageId: id, label: { 'zh-CN': '导航页' }, order: navMax + 1 },
+    ]);
+    expect(project.addresses['zh-CN']?.[id]).toBe('nav-page');
+    // 同锁回写：frontmatter 与导航两处字面一致
+    expect(await pageFrontmatterValue(id, 'inNavigation')).toBe('true');
+  });
+
+  it('同语言地址已被占用 → precondition / duplicate-address（I-01），盘面零写入', async () => {
+    const before = await pagesDirFileNames();
+    // 'portfolio' 是展列页（DP002）在 zh-CN 的地址，删除后也保留在地址表里
+    const response = await api(server, 'POST', '/api/content/page', {
+      body: { kind: 'custom', title: '重名页', address: 'portfolio' },
+    });
+    expect(response.status).toBe(200);
+    const envelope = response.json() as Envelope;
+    expect(envelope.ok).toBe(false);
+    expect(envelope.errorKind).toBe('precondition');
+    expect(envelope.precondition).toEqual({
+      reason: 'duplicate-address',
+      path: 'project.json',
+    });
+    expect(await pagesDirFileNames()).toEqual(before);
+  });
+
+  it('地址格式非法 / 命中保留字 → usage（复用 checkAddressFormat 与 RESERVED_ADDRESSES，ADR-0010）；kind: home → usage', async () => {
+    const before = await pagesDirFileNames();
+    const badFormat = await api(server, 'POST', '/api/content/page', {
+      body: { kind: 'custom', title: '页', address: 'Bad_Address' },
+    });
+    expect((badFormat.json() as Envelope).errorKind).toBe('usage');
+    expect(((badFormat.json() as Envelope).usage ?? {}).arg).toBe('address');
+
+    const reserved = await api(server, 'POST', '/api/content/page', {
+      body: { kind: 'custom', title: '页', address: 'about' },
+    });
+    expect((reserved.json() as Envelope).errorKind).toBe('usage');
+    expect(((reserved.json() as Envelope).usage ?? {}).arg).toBe('address');
+
+    // 首页不是可新建的类型（路由层就落 usage）
+    const home = await api(server, 'POST', '/api/content/page', {
+      body: { kind: 'home', title: '首页', address: 'home-2' },
+    });
+    expect((home.json() as Envelope).errorKind).toBe('usage');
+    expect(((home.json() as Envelope).usage ?? {}).arg).toBe('kind');
+    expect(await pagesDirFileNames()).toEqual(before);
+  });
+
+  it('父页不存在 → invalid-parent；带父页时地址前缀不匹配 → usage（I-07）；前缀匹配的子页可建', async () => {
+    const missing = await api(server, 'POST', '/api/content/page', {
+      body: { kind: 'custom', title: '孤儿页', address: 'orphan', parentId: MISSING_PAGE },
+    });
+    expect(missing.status).toBe(200);
+    const missingEnvelope = missing.json() as Envelope;
+    expect(missingEnvelope.errorKind).toBe('precondition');
+    expect(missingEnvelope.precondition).toEqual({
+      reason: 'invalid-parent',
+      path: `content/pages/${MISSING_PAGE}.md`,
+    });
+
+    // 展列页在 zh-CN 的地址是 portfolio：子页地址必须以 portfolio/ 开头
+    const badPrefix = await api(server, 'POST', '/api/content/page', {
+      body: {
+        kind: 'custom',
+        title: '子页',
+        address: 'not-portfolio/child',
+        parentId: PAGE_GALLERY,
+      },
+    });
+    const badPrefixEnvelope = badPrefix.json() as Envelope;
+    expect(badPrefixEnvelope.errorKind).toBe('usage');
+    expect((badPrefixEnvelope.usage ?? {}).arg).toBe('address');
+
+    // 合法前缀：建成展列页的子页，同级（展列页下）从 0 起
+    const ok = await api(server, 'POST', '/api/content/page', {
+      body: {
+        kind: 'custom',
+        title: '合法子页',
+        address: 'portfolio/child',
+        parentId: PAGE_GALLERY,
+      },
+    });
+    const okEnvelope = ok.json() as Envelope;
+    expect(okEnvelope.ok).toBe(true);
+    const childId = okEnvelope.value?.id ?? '';
+    expect(await pageFrontmatterValue(childId, 'parentId')).toBe(PAGE_GALLERY);
+    expect(await pageFrontmatterValue(childId, 'order')).toBe('0');
+    expect((await readProjectFile()).addresses['zh-CN']?.[childId]).toBe('portfolio/child');
+  });
+
+  it('已有 detail-preset → precondition / detail-preset-exists，path 指向既有页面文件（I-09）', async () => {
+    const before = await pagesDirFileNames();
+    const response = await api(server, 'POST', '/api/content/page', {
+      body: { kind: 'detail-preset', title: '第二个详情', address: 'detail-2' },
+    });
+    expect(response.status).toBe(200);
+    const envelope = response.json() as Envelope;
+    expect(envelope.ok).toBe(false);
+    expect(envelope.errorKind).toBe('precondition');
+    expect(envelope.precondition).toEqual({
+      reason: 'detail-preset-exists',
+      path: `content/pages/${PAGE_DETAIL}.md`,
+    });
+    expect(await pagesDirFileNames()).toEqual(before);
+  });
+
+  it('显式 order：非整数 / 负数 → usage；合法时同级 ≥ 该值者顺延 +1（正文与 frontmatter 原样保留，只改 order 行）', async () => {
+    const fractional = await api(server, 'POST', '/api/content/page', {
+      body: { kind: 'custom', title: '页', address: 'ordered-a', order: 1.5 },
+    });
+    expect(((fractional.json() as Envelope).usage ?? {}).arg).toBe('order');
+    const negative = await api(server, 'POST', '/api/content/page', {
+      body: { kind: 'custom', title: '页', address: 'ordered-b', order: -1 },
+    });
+    expect(((negative.json() as Envelope).usage ?? {}).arg).toBe('order');
+
+    // 显式 order 1 插进根级：order ≥ 1 的兄弟顺延 +1；顺延写回保留正文与全部原键
+    const galleryBefore = await readFile(join(root, 'content', 'pages', `${PAGE_GALLERY}.md`));
+    const aboutOrderBefore = await pageFrontmatterValue(PAGE_ABOUT, 'order');
+    const detailOrderBefore = await pageFrontmatterValue(PAGE_DETAIL, 'order');
+
+    const response = await api(server, 'POST', '/api/content/page', {
+      body: { kind: 'custom', title: '插队页', address: 'ordered-page', order: 1 },
+    });
+    const envelope = response.json() as Envelope;
+    expect(envelope.ok).toBe(true);
+    const id = envelope.value?.id ?? '';
+    expect(await pageFrontmatterValue(id, 'order')).toBe('1');
+    // 展列页（原 order 1 ≥ 1）顺延到 2，其余键与正文一字不动
+    expect((await readFile(join(root, 'content', 'pages', `${PAGE_GALLERY}.md`))).toString()).toBe(
+      galleryBefore.toString().replace('order: 1', 'order: 2'),
+    );
+    // 关于页 / 详情预设页各自 +1
+    expect(await pageFrontmatterValue(PAGE_ABOUT, 'order')).toBe(
+      String(Number(aboutOrderBefore) + 1),
+    );
+    expect(await pageFrontmatterValue(PAGE_DETAIL, 'order')).toBe(
+      String(Number(detailOrderBefore) + 1),
+    );
+    // 首页 order 0 < 1：不动
+    expect(await pageFrontmatterValue(PAGE_HOME, 'order')).toBe('0');
+  });
+});
+
+describe('POST /api/content/page/:id/duplicate（复制页面，ADR-0056 / D-195）', () => {
+  it('复制成功：标题/intro/modules/正文深拷贝、withdrawn 与 inNavigation 归 false、parentId 同原页、order 紧随原页（同级顺延）、地址逐语言 -2、导航不变（body 可省略）', async () => {
+    const sourceOrder = Number(await pageFrontmatterValue(PAGE_GALLERY, 'order'));
+    const aboutOrderBefore = Number(await pageFrontmatterValue(PAGE_ABOUT, 'order'));
+    const projectBefore = await readProjectFile();
+    const sourceRead = await api(server, 'GET', `/api/content/page/${PAGE_GALLERY}`);
+    const source = (sourceRead.json() as Envelope).value;
+
+    // body 可省略：只带 content-type 不带载荷（与 /api/publish 同款）
+    const response = await api(server, 'POST', `/api/content/page/${PAGE_GALLERY}/duplicate`, {
+      headers: { 'content-type': 'application/json' },
+    });
+    expect(response.status).toBe(200);
+    const envelope = response.json() as Envelope;
+    expect(envelope.ok).toBe(true);
+    const id = envelope.value?.id ?? '';
+    expect(id).toMatch(/^[0-9A-HJKMNP-TV-Z]{26}$/);
+    expect(id).not.toBe(PAGE_GALLERY);
+
+    // 深拷贝当前盘面：frontmatter 逐字段对照 + 正文原样带走（不修改任何用户文字）
+    const copyRead = await api(server, 'GET', `/api/content/page/${id}`);
+    const copy = (copyRead.json() as Envelope).value;
+    expect(copy?.frontmatter).toMatchObject({
+      id,
+      kind: source?.frontmatter?.['kind'],
+      parentId: source?.frontmatter?.['parentId'],
+      title: source?.frontmatter?.['title'],
+      intro: source?.frontmatter?.['intro'],
+      modules: source?.frontmatter?.['modules'],
+      inNavigation: false,
+      order: sourceOrder + 1,
+      withdrawn: false,
+    });
+    expect(copy?.body).toBe(source?.body);
+
+    // 同级顺延：order 大于原页的兄弟各 +1，原页自己不动
+    expect(await pageFrontmatterValue(PAGE_GALLERY, 'order')).toBe(String(sourceOrder));
+    expect(await pageFrontmatterValue(PAGE_ABOUT, 'order')).toBe(String(aboutOrderBefore + 1));
+
+    // 地址逐语言 -2（zh-CN 与 en 都是 portfolio）；不复制导航
+    const project = await readProjectFile();
+    expect(project.addresses['zh-CN']?.[id]).toBe('portfolio-2');
+    expect(project.addresses['en']?.[id]).toBe('portfolio-2');
+    expect(project.addresses['zh-CN']?.[PAGE_GALLERY]).toBe('portfolio');
+    expect(project.navigation).toEqual(projectBefore.navigation);
+  });
+
+  it('复制 not-found → precondition / not-found，path 指向页面文件', async () => {
+    const response = await api(server, 'POST', `/api/content/page/${MISSING_PAGE}/duplicate`, {
+      headers: { 'content-type': 'application/json' },
+    });
+    expect(response.status).toBe(200);
+    const envelope = response.json() as Envelope;
+    expect(envelope.ok).toBe(false);
+    expect(envelope.precondition).toEqual({
+      reason: 'not-found',
+      path: `content/pages/${MISSING_PAGE}.md`,
+    });
+  });
+
+  it('复制首页 → invalid-state；复制 detail-preset → detail-preset-exists（I-09）；盘面零写入', async () => {
+    const before = await pagesDirFileNames();
+    const home = await api(server, 'POST', `/api/content/page/${PAGE_HOME}/duplicate`, {
+      headers: { 'content-type': 'application/json' },
+    });
+    expect((home.json() as Envelope).precondition).toEqual({
+      reason: 'invalid-state',
+      path: `content/pages/${PAGE_HOME}.md`,
+    });
+
+    const detail = await api(server, 'POST', `/api/content/page/${PAGE_DETAIL}/duplicate`, {
+      headers: { 'content-type': 'application/json' },
+    });
+    expect((detail.json() as Envelope).precondition).toEqual({
+      reason: 'detail-preset-exists',
+      path: `content/pages/${PAGE_DETAIL}.md`,
+    });
+    expect(await pagesDirFileNames()).toEqual(before);
+  });
+
+  it('地址自增超 60 字素 → precondition / invalid-state（I-02，不静默截断用户选的地址）', async () => {
+    // 先建一个 59 字素地址的页（I-02 上限内），复制时 -2 后缀会到 61 字素
+    const created = await api(server, 'POST', '/api/content/page', {
+      body: { kind: 'custom', title: '长地址页', address: 'a'.repeat(59) },
+    });
+    const createdEnvelope = created.json() as Envelope;
+    expect(createdEnvelope.ok).toBe(true);
+    const longId = createdEnvelope.value?.id ?? '';
+
+    const before = await pagesDirFileNames();
+    const response = await api(server, 'POST', `/api/content/page/${longId}/duplicate`, {
+      headers: { 'content-type': 'application/json' },
+    });
+    expect(response.status).toBe(200);
+    const envelope = response.json() as Envelope;
+    expect(envelope.ok).toBe(false);
+    expect(envelope.errorKind).toBe('precondition');
+    expect(envelope.precondition).toEqual({
+      reason: 'invalid-state',
+      path: `content/pages/${longId}.md`,
+    });
+    expect(await pagesDirFileNames()).toEqual(before);
   });
 });

@@ -3,12 +3,16 @@
  *
  * 只读路由（work / page / asset）不取 `.lock`（锁拦的是写，project-layout.md §7；
  * 读盘让外部编辑器的改动当场可见）。写路由（建 work / 删 work / 建合集 / 删合集 /
- * 删页面）与 save / import 同一条口径：`withWriteLock` 一次命令一把锁，锁内读盘 →
- * 按 core-schema 校验 → project-io 原子写，**不自动提交 Git**。删除不是销毁：
- * work / collection / page 走 project-io 的回收区写路径移入 `.trash/`（ADR-0038 §2.2、
- * ADR-0041 §2.3、ADR-0043 §2.2——界面与 CLI 同一条写路径，不另造第二份删除语义）；
- * 唯首页例外：`kind: 'home'` 的页面删除在路由层拒绝（ADR-0044 / D-183，站点入口不提供
- * 删除出口），信封用既有 precondition 形状 + `home-protected` token。
+ * 建页 / 复制页 / 删页面）与 save / import 同一条口径：`withWriteLock` 一次命令一把
+ * 锁，锁内读盘 → 按 core-schema 校验 → project-io 原子写，**不自动提交 Git**。
+ * 建页 / 复制页（ADR-0056 / D-195）：地址只写源语言、复制不复制导航、同级顺延
+ * 逐页写回；首页与 `detail-preset` 不可复制（首页唯一、详情预设至多一个，I-09）。
+ * 删除不是销毁：work / collection / page 走 project-io 的回收区写路径移入 `.trash/`
+ * （ADR-0038 §2.2、ADR-0041 §2.3、ADR-0043 §2.2——界面与 CLI 同一条写路径，不另造
+ * 第二份删除语义）；唯首页例外：`kind: 'home'` 的页面删除在路由层拒绝
+ * （ADR-0044 / D-183，站点入口不提供删除出口），信封用既有 precondition 形状 +
+ * `home-protected` token；有子页的删除同样拒绝（ADR-0056 / D-195，`has-children` +
+ * 顶层 `children`——删父页会让子页的 I-07 地址前缀悬空）。
  *
  * 读盘一律走 `loadLayersTolerant`（ADR-0023）：坏内容文件被跳过并进 state.problems，
  * 一条坏 YAML 不许把素材引用查询或删除判定整个打挂。
@@ -17,9 +21,19 @@
 import { readFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 
-import { CollectionSchema, WorkSchema, type Work } from '@psb/core-schema';
+import {
+  CollectionSchema,
+  PageSchema,
+  ProjectSchema,
+  RESERVED_ADDRESSES,
+  WorkSchema,
+  checkAddressFormat,
+  graphemeCount,
+  type Work,
+} from '@psb/core-schema';
 import {
   ID_PATTERN,
+  PROJECT_FILE_NAME,
   canonicalJson,
   collectionsFilePath,
   pagesDirPath,
@@ -31,13 +45,20 @@ import {
   moveCollectionToTrash,
   movePageToTrash,
   moveWorkToTrash,
+  writeProject,
   type TrashOutcome,
   type TrashRecord,
 } from '@psb/project-io';
 import { loadLayersTolerant, withWriteLock } from '@psb/skill-cli';
 
 import type { ImportDeps } from './import.js';
-import { failureOf, ioFailure, preconditionFailure, schemaFailure } from './state.js';
+import {
+  failureOf,
+  ioFailure,
+  preconditionFailure,
+  schemaFailure,
+  usageFailureOf,
+} from './state.js';
 import type { StudioFailure } from './types.js';
 
 export interface WorkContent {
@@ -78,14 +99,15 @@ export interface DeletedEntityPayload {
 
 /**
  * 页面删除成功载荷（studio-http.md §3 的 page delete 行，ADR-0043 / D-182）。
- * `detached` 按契约记**牵连清单**——被移除的导航槽位（数字，删除前在
- * `project.navigation` 里的下标）与子页 id（字符串，原地保留不级联）；与 work /
- * collection 两行的「解除的引用 id」不同形，故单独成类型。机器数据，翻译在界面。
+ * `detached` 按契约记牵连清单——被移除的导航槽位（数字，删除前在
+ * `project.navigation` 里的下标）；**子页 id 分量自 ADR-0056 / D-195 起恒空**
+ * （有子页的删除被 `has-children` 守卫拒绝，`TrashRecord.references.childPageIds`
+ * 字段保留只为兼容）。机器数据，翻译在界面。
  */
 export interface PageDeletedPayload {
   readonly id: string;
   readonly trashPath: string;
-  readonly detached: readonly (string | number)[];
+  readonly detached: readonly number[];
 }
 
 /** 失败半边的统一出口 `failureOf` 复用 state.ts 的导出（CLI 的 `Failure` + 信封的 `ok: false`）。 */
@@ -693,15 +715,364 @@ async function deleteCollectionInsideLock(
 }
 
 /**
+ * —— POST /api/content/page：建页面（studio-http.md §3，ADR-0056 / D-195）——
+ *
+ * 服务端生成 ULID（`Page` 无 `createdAt` 字段，data-model §6.2 不增字段）；
+ * `withdrawn: false`、`modules: []`、`intro` 源语言空串（不代写会印在站上的句子，
+ * M09-R02）；地址只写源语言；`order` 省略 = 同级（同 `parentId`）最大值 +1。
+ * 首页不是可新建的类型（路由层 `usage`）；`detail-preset` 至多一个（I-09）。
+ */
+export interface CreatePageInput {
+  readonly kind: 'about' | 'gallery' | 'custom' | 'detail-preset';
+  readonly title: string;
+  readonly address: string;
+  readonly parentId?: string | null;
+  readonly order?: number;
+  readonly inNavigation?: boolean;
+}
+
+export async function createPage(
+  root: string | null,
+  input: CreatePageInput,
+  deps: ImportDeps,
+): Promise<ContentResult<CreatedId>> {
+  if (root === null) {
+    return preconditionFailure('not-a-project');
+  }
+  const outcome = await withWriteLock(
+    root,
+    { appVersion: deps.appVersion },
+    { waitSeconds: 0 },
+    () => createPageInsideLock(root, input, deps),
+  );
+  if (!outcome.ok) {
+    return failureOf(outcome.failure);
+  }
+  return outcome.value;
+}
+
+async function createPageInsideLock(
+  root: string,
+  input: CreatePageInput,
+  deps: ImportDeps,
+): Promise<ContentResult<CreatedId>> {
+  const layers = await loadLayersTolerant(root);
+  if (!layers.ok) {
+    return failureOf(layers.failure);
+  }
+  const project = layers.layers.project;
+  const pages = layers.layers.pages;
+  const sourceLocale = project.site.sourceLocale;
+
+  // —— 拒绝面（ADR-0056 §2.2-1）：标题按 trim 后校验与存储（I-03 字素上限）——
+  const title = input.title.trim();
+  const titleLength = graphemeCount(title);
+  if (titleLength === 0 || titleLength > 20) {
+    return usageFailureOf('title', 'trim 后 1–20 个字素（I-03）', `${titleLength} 个字素`);
+  }
+  // 地址格式与保留字复用 core-schema 的唯一权威（ADR-0010），不另写正则；
+  // 保留字整串比对与 CHK-01 同口径（大小写不敏感）。
+  if (!checkAddressFormat(input.address)) {
+    return usageFailureOf(
+      'address',
+      'I-02 的地址格式（小写字母数字连字符分段、≤60 字素）',
+      input.address,
+    );
+  }
+  const reservedLower = RESERVED_ADDRESSES.map((word) => word.toLowerCase());
+  if (reservedLower.includes(input.address.toLowerCase())) {
+    return usageFailureOf('address', '非保留字（RESERVED_ADDRESSES，ADR-0010）', input.address);
+  }
+  const localeAddresses = project.addresses[sourceLocale] ?? {};
+  if (Object.values(localeAddresses).includes(input.address)) {
+    return failureOf({
+      errorKind: 'precondition',
+      precondition: { reason: 'duplicate-address', path: PROJECT_FILE_NAME },
+    });
+  }
+  const parentId = input.parentId ?? null;
+  if (parentId !== null) {
+    const parent = pages.find((page) => page.id === parentId);
+    if (parent === undefined) {
+      return failureOf({
+        errorKind: 'precondition',
+        precondition: { reason: 'invalid-parent', path: `${PAGES_REL_PREFIX}/${parentId}.md` },
+      });
+    }
+    // I-07：带父页时地址以「父页同语言地址 + /」开头；父页在该语言无地址则无从校验。
+    const parentAddress = localeAddresses[parent.id];
+    if (parentAddress !== undefined && !input.address.startsWith(`${parentAddress}/`)) {
+      return usageFailureOf('address', `以父页地址 ${parentAddress}/ 开头（I-07）`, input.address);
+    }
+  }
+  if (input.kind === 'detail-preset') {
+    const existing = pages.find((page) => page.kind === 'detail-preset');
+    if (existing !== undefined) {
+      return failureOf({
+        errorKind: 'precondition',
+        precondition: {
+          reason: 'detail-preset-exists',
+          path: `${PAGES_REL_PREFIX}/${existing.id}.md`,
+        },
+      });
+    }
+  }
+
+  // —— order：省略 = 同级最大 +1；显式给值则同级 ≥ 该值者顺延 +1（ADR-0056）——
+  const siblings = pages.filter((page) => page.parentId === parentId);
+  let order: number;
+  let toBump: readonly { readonly id: string; readonly order: number }[] = [];
+  if (input.order === undefined) {
+    order = siblings.length === 0 ? 0 : Math.max(...siblings.map((page) => page.order)) + 1;
+  } else {
+    if (!Number.isInteger(input.order) || input.order < 0) {
+      return usageFailureOf('order', '非负整数', String(input.order));
+    }
+    order = input.order;
+    toBump = siblings.filter((page) => page.order >= order);
+  }
+
+  const id = deps.newId();
+  const inNavigation = input.inNavigation === true;
+  const parsedPage = PageSchema.safeParse({
+    id,
+    kind: input.kind,
+    parentId,
+    title,
+    intro: { [sourceLocale]: '' },
+    modules: [],
+    inNavigation,
+    order,
+    withdrawn: false,
+  });
+  if (!parsedPage.success) {
+    return schemaFailure(`${PAGES_REL_PREFIX}/${id}.md`, parsedPage.error);
+  }
+  // project.json：地址只写源语言；请求带 inNavigation: true 时同锁追加导航条目
+  // （order 取末尾）——ADR-0057 §2.2 的「导航写入同步 frontmatter」在创建侧的落点。
+  const addresses = {
+    ...project.addresses,
+    [sourceLocale]: { ...localeAddresses, [id]: input.address },
+  };
+  const navigation = inNavigation
+    ? [
+        ...project.navigation,
+        {
+          pageId: id,
+          label: { [sourceLocale]: title },
+          order:
+            project.navigation.length === 0
+              ? 0
+              : Math.max(...project.navigation.map((entry) => entry.order)) + 1,
+        },
+      ]
+    : project.navigation;
+  const parsedProject = ProjectSchema.safeParse({ ...project, addresses, navigation });
+  if (!parsedProject.success) {
+    return schemaFailure(PROJECT_FILE_NAME, parsedProject.error);
+  }
+
+  try {
+    await bumpPageOrders(root, toBump);
+    await writeTextAtomic(
+      join(pagesDirPath(root), `${id}.md`),
+      writeFrontMatter(parsedPage.data, ''),
+    );
+    await writeProject(root, parsedProject.data);
+  } catch (error) {
+    return ioFailure(error);
+  }
+  deps.onFilesWritten([
+    ...toBump.map((page) => `${PAGES_REL_PREFIX}/${page.id}.md`),
+    `${PAGES_REL_PREFIX}/${id}.md`,
+    PROJECT_FILE_NAME,
+  ]);
+  return { ok: true, value: { id } };
+}
+
+/**
+ * —— POST /api/content/page/:id/duplicate：复制页面（studio-http.md §3，ADR-0056 / D-195）——
+ *
+ * 复制源页当前盘面：标题 / `intro` / `modules` / 正文原样深拷贝，**不修改任何用户
+ * 文字**；`withdrawn: false`、`inNavigation: false`（不复制导航）；`parentId` 同
+ * 原页；`order` 紧随原页（同级 order 大于原页者顺延 +1）。地址对每个「该语言有
+ * 源页地址」的语言在最后一段追加 `-2`、`-3`……直到不冲突，自增结果超 I-02 的
+ * 60 字素上限给 `precondition` / `invalid-state`（不静默截断）。首页与
+ * `detail-preset` 拒绝复制（首页唯一；详情预设至多一个，I-09）。
+ */
+export async function duplicatePage(
+  root: string | null,
+  rawId: string,
+  deps: ImportDeps,
+): Promise<ContentResult<CreatedId>> {
+  if (root === null) {
+    return preconditionFailure('not-a-project');
+  }
+  if (!ID_PATTERN.test(rawId)) {
+    return idShapeFailure(rawId);
+  }
+  const outcome = await withWriteLock(
+    root,
+    { appVersion: deps.appVersion },
+    { waitSeconds: 0 },
+    () => duplicatePageInsideLock(root, rawId, deps),
+  );
+  if (!outcome.ok) {
+    return failureOf(outcome.failure);
+  }
+  return outcome.value;
+}
+
+async function duplicatePageInsideLock(
+  root: string,
+  rawId: string,
+  deps: ImportDeps,
+): Promise<ContentResult<CreatedId>> {
+  const layers = await loadLayersTolerant(root);
+  if (!layers.ok) {
+    return failureOf(layers.failure);
+  }
+  const project = layers.layers.project;
+  const pages = layers.layers.pages;
+  const sourceRelative = `${PAGES_REL_PREFIX}/${rawId}.md`;
+  const source = pages.find((page) => page.id === rawId);
+  if (source === undefined) {
+    return failureOf({
+      errorKind: 'precondition',
+      precondition: { reason: 'not-found', path: sourceRelative },
+    });
+  }
+  if (source.kind === 'home') {
+    return failureOf({
+      errorKind: 'precondition',
+      precondition: { reason: 'invalid-state', path: sourceRelative },
+    });
+  }
+  if (source.kind === 'detail-preset') {
+    return failureOf({
+      errorKind: 'precondition',
+      precondition: { reason: 'detail-preset-exists', path: sourceRelative },
+    });
+  }
+
+  // 地址逐语言自增：只动「存在源页地址」的语言，其余语言保持无地址。
+  const id = deps.newId();
+  const addresses: Record<string, Record<string, string>> = { ...project.addresses };
+  for (const [locale, table] of Object.entries(project.addresses)) {
+    const base = table[rawId];
+    if (base === undefined) {
+      continue;
+    }
+    const candidate = nextFreeAddress(base, new Set(Object.values(table)));
+    if (candidate === null) {
+      return failureOf({
+        errorKind: 'precondition',
+        precondition: { reason: 'invalid-state', path: sourceRelative },
+      });
+    }
+    addresses[locale] = { ...table, [id]: candidate };
+  }
+
+  // 正文也是「当前盘面」的一部分：从源页文件读出原样带走（frontmatter 之外唯一
+  // 的用户内容；ADR-0058 只让正文退出界面，不删数据）。
+  let body: string;
+  try {
+    body = readFrontMatterBody(await readFile(join(pagesDirPath(root), `${rawId}.md`), 'utf8'));
+  } catch (error) {
+    return ioFailure(error);
+  }
+  const parsedPage = PageSchema.safeParse({
+    id,
+    kind: source.kind,
+    parentId: source.parentId,
+    title: source.title,
+    intro: structuredClone(source.intro),
+    modules: structuredClone(source.modules),
+    inNavigation: false,
+    order: source.order + 1,
+    withdrawn: false,
+  });
+  if (!parsedPage.success) {
+    return schemaFailure(`${PAGES_REL_PREFIX}/${id}.md`, parsedPage.error);
+  }
+  const parsedProject = ProjectSchema.safeParse({ ...project, addresses });
+  if (!parsedProject.success) {
+    return schemaFailure(PROJECT_FILE_NAME, parsedProject.error);
+  }
+
+  const toBump = pages
+    .filter((page) => page.parentId === source.parentId && page.order > source.order)
+    .map((page) => ({ id: page.id, order: page.order }));
+  try {
+    await bumpPageOrders(root, toBump);
+    await writeTextAtomic(
+      join(pagesDirPath(root), `${id}.md`),
+      writeFrontMatter(parsedPage.data, body),
+    );
+    await writeProject(root, parsedProject.data);
+  } catch (error) {
+    return ioFailure(error);
+  }
+  deps.onFilesWritten([
+    ...toBump.map((page) => `${PAGES_REL_PREFIX}/${page.id}.md`),
+    `${PAGES_REL_PREFIX}/${id}.md`,
+    PROJECT_FILE_NAME,
+  ]);
+  return { ok: true, value: { id } };
+}
+
+/**
+ * 地址自增候选（ADR-0056 §2.2-2）：`base` 最后一段追加 `-2`、`-3`……直到该语言
+ * 不冲突。候选超 I-02 的 60 字素返回 `null`——继续加序号只会更长，调用方拒绝且
+ * 不静默截断用户选的地址。
+ */
+function nextFreeAddress(base: string, taken: ReadonlySet<string>): string | null {
+  for (let suffix = 2; ; suffix += 1) {
+    const candidate = `${base}-${suffix}`;
+    if (!checkAddressFormat(candidate)) {
+      return null;
+    }
+    if (!taken.has(candidate)) {
+      return candidate;
+    }
+  }
+}
+
+/**
+ * 同级顺延：把 `pages` 里的页面逐个 `order + 1` 写回（保留正文与 frontmatter 的
+ * 全部原键，只改 `order`）。创建的显式 order 插入与复制紧随原页共用这一条——同级
+ * 重排永远一次写完（ADR-0056 / D-195）。文件读不出来 / frontmatter 不是映射时抛出，
+ * 调用方按既有 `ioFailure` / env 口径包信封（tolerant 装载过的页面实际不会走到）。
+ */
+async function bumpPageOrders(
+  root: string,
+  pages: readonly { readonly id: string; readonly order: number }[],
+): Promise<void> {
+  for (const page of pages) {
+    const file = join(pagesDirPath(root), `${page.id}.md`);
+    const text = await readFile(file, 'utf8');
+    const front = readFrontMatter(text);
+    if (typeof front !== 'object' || front === null || Array.isArray(front)) {
+      throw new Error(`frontmatter 不是映射：${toPosix(relative(root, file))}`);
+    }
+    await writeTextAtomic(
+      file,
+      writeFrontMatter({ ...front, order: page.order + 1 }, readFrontMatterBody(text)),
+    );
+  }
+}
+
+/**
  * 页面删除成功载荷：写路径的 `TrashRecord.detached` 对页面恒为空（trash.ts 的字段
  * 语义是「解除的引用 id」），牵连清单在 `record.references` 里——按 studio-http.md
- * §3 本行契约把导航槽位与子页 id 装进载荷的 `detached`。
+ * §3 本行契约把导航槽位装进载荷的 `detached`；**子页 id 分量自 ADR-0056 / D-195
+ * 起恒空**（有子页的删除被守卫拒绝，不再有非空来源）。
  */
 function pageTrashedValue(record: TrashRecord): PageDeletedPayload {
   return {
     id: record.id,
     trashPath: record.trashPath,
-    detached: [...record.references.navigationSlots, ...record.references.childPageIds],
+    detached: [...record.references.navigationSlots],
   };
 }
 
@@ -715,7 +1086,11 @@ function pageTrashedValue(record: TrashRecord): PageDeletedPayload {
  * 失效目标交既有检查在下次 `check` 报告（ADR-0037 §6.5 同款），写路径只拦「不存在 /
  * 读不了」。首页（`kind: 'home'`）**在路由层拒绝**（ADR-0044 / D-183）：锁内先判定再
  * 调写路径，给既有 precondition 信封形状 + 既有 kebab 风格 reason token
- * `home-protected`，零新增诊断 code（红线 4）。锁语义不变：仍是一次删除一把 `.lock`。
+ * `home-protected`，零新增诊断 code（红线 4）。**有子页同样拒绝**（ADR-0056 /
+ * D-195）：存在 `parentId` 指向该页的页面时给 `has-children` + 信封顶层 `children`
+ * （子页 id，与合集删除同形）——删父页会让子页的 I-07 地址前缀悬空，「父先删光
+ * 子」配回显比检查链事后报友好；守卫在锁内、移入回收区之前，`project-io` 零改动。
+ * 锁语义不变：仍是一次删除一把 `.lock`。
  */
 export async function deletePage(
   root: string | null,
@@ -772,6 +1147,26 @@ async function deletePageInsideLock(
         precondition: { reason: 'home-protected', path: sourceRelative },
       };
     }
+  }
+
+  // —— 有子页拒绝（ADR-0056 / D-195）：锁内、移入回收区之前 ——
+  // 判定读 pages 层（loadLayersTolerant 的容错口径），不动 `movePageToTrash` 的
+  // 「是否拒绝属产品判断」边界（packages/project-io 零改动）；`children` 回显子页
+  // id（与合集删除同形，D-134 顶层机器字段），界面翻译成标题显示。
+  const layers = await loadLayersTolerant(root);
+  if (!layers.ok) {
+    return failureOf(layers.failure);
+  }
+  const childPageIds = layers.layers.pages
+    .filter((page) => page.parentId === rawId)
+    .map((page) => page.id);
+  if (childPageIds.length > 0) {
+    return {
+      ok: false,
+      errorKind: 'precondition',
+      precondition: { reason: 'has-children', path: sourceRelative },
+      children: childPageIds,
+    };
   }
 
   let outcome: TrashOutcome;

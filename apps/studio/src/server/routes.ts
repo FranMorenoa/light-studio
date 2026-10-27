@@ -11,10 +11,12 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { checkAuth, isJsonWriteRequest } from './auth.js';
 import {
   createCollection,
+  createPage,
   createWork,
   deleteCollection,
   deletePage,
   deleteWork,
+  duplicatePage,
   readAssetDetail,
   readLibrary,
   readPageContent,
@@ -340,6 +342,27 @@ export async function handleRequest(
         return;
       }
       sendEnvelope(res, await deletePage(deps.service.root, id, deps.service.importDeps));
+    });
+    return;
+  }
+
+  // POST /api/content/page/:id/duplicate（studio-http.md §3，ADR-0056 / D-195）：
+  // body 可省略、不接受任何参数（与 /api/export 同款纪律）；拒绝面与载荷在服务层。
+  const pageDuplicate = /^\/api\/content\/page\/([^/]+)\/duplicate$/u.exec(pathname);
+  if (pageDuplicate !== null) {
+    await respondWrite(res, req, method, pathname, async () => {
+      if (deps.service.root === null) {
+        sendEnvelope(res, notOpen());
+        return;
+      }
+      let id: string;
+      try {
+        id = decodeURIComponent(pageDuplicate[1] ?? '');
+      } catch {
+        sendTransportFailure(res, notFound(`${method} ${pathname}`));
+        return;
+      }
+      sendEnvelope(res, await duplicatePage(deps.service.root, id, deps.service.importDeps));
     });
     return;
   }
@@ -682,6 +705,81 @@ export async function handleRequest(
               kind: 'series',
               members,
               ...(coverAssetId === undefined ? {} : { coverAssetId }),
+            },
+            deps.service.importDeps,
+          ),
+        );
+      });
+      return;
+    case '/api/content/page':
+      // 建页面（studio-http.md §3，ADR-0056 / D-195）：body 形状在路由层把关
+      //（usage），kind 只收四类可新建的——`kind: 'home'` 在这里就落 usage（首页
+      // 不是可新建的类型）；业务约束（地址占用 / 父页 / I-07 / I-09）在服务层
+      //（precondition / usage，studio-http.md §2 的信封口径）。
+      await respondWrite(res, req, method, pathname, async (body) => {
+        if (!isRecord(body)) {
+          sendEnvelope(res, usageFailure('body', 'object', describeType(body)));
+          return;
+        }
+        const kind = body['kind'];
+        if (
+          kind !== 'about' &&
+          kind !== 'gallery' &&
+          kind !== 'custom' &&
+          kind !== 'detail-preset'
+        ) {
+          sendEnvelope(
+            res,
+            usageFailure(
+              'kind',
+              '"about" | "gallery" | "custom" | "detail-preset"',
+              describeType(kind),
+            ),
+          );
+          return;
+        }
+        const title = body['title'];
+        if (typeof title !== 'string') {
+          sendEnvelope(res, usageFailure('title', 'string', describeType(title)));
+          return;
+        }
+        const address = body['address'];
+        if (typeof address !== 'string') {
+          sendEnvelope(res, usageFailure('address', 'string', describeType(address)));
+          return;
+        }
+        const parentId = body['parentId'];
+        if (parentId !== undefined && parentId !== null && typeof parentId !== 'string') {
+          sendEnvelope(
+            res,
+            usageFailure('parentId', 'string | null | undefined', describeType(parentId)),
+          );
+          return;
+        }
+        const order = body['order'];
+        if (order !== undefined && typeof order !== 'number') {
+          sendEnvelope(res, usageFailure('order', 'number | undefined', describeType(order)));
+          return;
+        }
+        const inNavigation = body['inNavigation'];
+        if (inNavigation !== undefined && typeof inNavigation !== 'boolean') {
+          sendEnvelope(
+            res,
+            usageFailure('inNavigation', 'boolean | undefined', describeType(inNavigation)),
+          );
+          return;
+        }
+        sendEnvelope(
+          res,
+          await createPage(
+            deps.service.root,
+            {
+              kind,
+              title,
+              address,
+              ...(parentId === undefined ? {} : { parentId }),
+              ...(order === undefined ? {} : { order }),
+              ...(inNavigation === undefined ? {} : { inNavigation }),
             },
             deps.service.importDeps,
           ),

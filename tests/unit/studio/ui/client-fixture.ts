@@ -329,6 +329,7 @@ export function createClientFixture(): StudioClient {
   let previewBuilt = false;
   let fixturePublished = false;
   let collectionCounter = 0;
+  let pageCounter = 0;
   const workContents = initialWorkContents();
   const pageContents = initialPageContents();
   const collections = initialCollections();
@@ -648,6 +649,158 @@ export function createClientFixture(): StudioClient {
         ok: true as const,
         value: { savedAt: new Date().toISOString(), revision },
       });
+    },
+    createPage: (input) => {
+      // 与真实服务同一口径（studio-http.md §3，ADR-0056 / D-195）：标题按 trim 校验、
+      // 地址查重（I-01）、父页要存在、detail-preset 至多一个（I-09）；格式与字素的
+      // 完整校验权威在服务端（checkAddressFormat / graphemeCount），夹具只镜像
+      // 界面消费的分支。
+      const title = input.title.trim();
+      if (title === '') {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'usage' as const,
+          usage: { arg: 'title', expected: 'trim 后 1–20 个字素（I-03）', received: '空串' },
+        });
+      }
+      const sourceLocale = project.site.sourceLocale;
+      const localeTable = project.addresses[sourceLocale] ?? {};
+      if (Object.values(localeTable).includes(input.address)) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'duplicate-address', path: 'project.json' },
+        });
+      }
+      const parentId = input.parentId ?? null;
+      if (
+        parentId !== null &&
+        ![...pageContents.values()].some((content) => content.frontmatter['id'] === parentId)
+      ) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'invalid-parent', path: `content/pages/${parentId}.md` },
+        });
+      }
+      if (
+        input.kind === 'detail-preset' &&
+        [...pageContents.values()].some(
+          (content) => content.frontmatter['kind'] === 'detail-preset',
+        )
+      ) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'detail-preset-exists', path: 'content/pages' },
+        });
+      }
+      const siblings = [...pageContents.values()].filter(
+        (content) => (content.frontmatter['parentId'] ?? null) === parentId,
+      );
+      const order =
+        input.order ??
+        (siblings.length === 0
+          ? 0
+          : Math.max(...siblings.map((content) => Number(content.frontmatter['order'] ?? 0))) + 1);
+      pageCounter += 1;
+      const id = fixtureId(`${String(pageCounter).padStart(2, '0')}P`);
+      const inNavigation = input.inNavigation === true;
+      pageContents.set(id, {
+        frontmatter: {
+          id,
+          kind: input.kind,
+          parentId,
+          title,
+          intro: { [sourceLocale]: '' },
+          modules: [],
+          inNavigation,
+          order,
+          withdrawn: false,
+        },
+        body: '',
+      });
+      project = {
+        ...project,
+        addresses: {
+          ...project.addresses,
+          [sourceLocale]: { ...localeTable, [id]: input.address },
+        },
+        ...(inNavigation
+          ? {
+              navigation: [
+                ...project.navigation,
+                {
+                  pageId: id,
+                  label: { [sourceLocale]: title },
+                  order:
+                    project.navigation.length === 0
+                      ? 0
+                      : Math.max(...project.navigation.map((entry) => entry.order)) + 1,
+                },
+              ],
+            }
+          : {}),
+      };
+      revision += 1;
+      return Promise.resolve({ ok: true as const, value: { id } });
+    },
+    duplicatePage: (id) => {
+      // 与真实服务同一口径（studio-http.md §3，ADR-0056 / D-195）：找不到原页
+      // not-found；首页与 detail-preset 拒绝复制；深拷贝不复制导航，地址逐语言 -2 自增。
+      const source = pageContents.get(id);
+      if (source === undefined) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'not-found', path: `content/pages/${id}.md` },
+        });
+      }
+      if (source.frontmatter['kind'] === 'home') {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'invalid-state', path: `content/pages/${id}.md` },
+        });
+      }
+      if (source.frontmatter['kind'] === 'detail-preset') {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'detail-preset-exists', path: `content/pages/${id}.md` },
+        });
+      }
+      const sourceOrder = Number(source.frontmatter['order'] ?? 0);
+      pageCounter += 1;
+      const newId = fixtureId(`${String(pageCounter).padStart(2, '0')}P`);
+      // 同级顺延在夹具里简化为只落新页 order（界面测试不消费顺延回写）。
+      pageContents.set(newId, {
+        frontmatter: {
+          ...structuredClone(source.frontmatter),
+          id: newId,
+          inNavigation: false,
+          withdrawn: false,
+          order: sourceOrder + 1,
+        },
+        body: source.body,
+      });
+      const addresses: Record<string, Record<string, string>> = {};
+      for (const [locale, table] of Object.entries(project.addresses)) {
+        const base = table[id];
+        if (base === undefined) {
+          addresses[locale] = { ...table };
+          continue;
+        }
+        const taken = new Set(Object.values(table));
+        let suffix = 2;
+        while (taken.has(`${base}-${suffix}`)) {
+          suffix += 1;
+        }
+        addresses[locale] = { ...table, [newId]: `${base}-${suffix}` };
+      }
+      project = { ...project, addresses };
+      revision += 1;
+      return Promise.resolve({ ok: true as const, value: { id: newId } });
     },
     createCollection: (input) => {
       // 与真实服务同一口径（studio-http.md §3）：parentId 给了但不存在 → precondition。
