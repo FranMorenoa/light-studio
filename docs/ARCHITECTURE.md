@@ -1410,6 +1410,16 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **冻结文档同步**：`skill-commands.md` §5.2 两处（「读」增 `publish-record.json`；`wouldBlock[]` 字段说明与三条约束）+ §5.4 两处（`--exclude` 行的留档说明、D-162 排除语义句的「形状不变」改为「增 `origin` 键、`decision` 词表不变」），`build-output.md` §10 两行（`blocking[]` 类型与说明、`excluded[]` 不带 `origin` 的口径）——均 ADR-0053 / ADR-0054 授权；`checks.md` / `diagnostics.md` / `data-model.md` / `packages.md` / `studio-http.md` / `project-layout.md` 零改动。决策表新增 D-192 / D-193。
 - **边界**：本批纯文档 + 两篇 ADR，主会话零代码零测试。接线（拍板 §4.1 只读链、§4.3 `origin`）与样式（§4.4 `ui-kit.css` 间距）归收口批工作树续轮，任务书另出；拍板 §4.2（补集口径的两个语义边界）已定案，随汇流轮 Round 记录落账。汇流仍待站长拍板，合并时补 Round 记录、销 ADR-0027 §3-2 的「未实现」登记（ADR-0052 §3-4）、追认工作树的 `docs/README.md` 索引 +3 行（报告写 +2，实测 +3，均为 `--write-index` 自动生成条目）。
 
+### Round 52（2026-10-27，收口批 R1+R2 汇流：ADR-0055 勘误与「发布级=完整检查」定案，主会话批）
+
+- **汇流**：站长 2026-10-27 拍板「接受，补 ADR 后汇流」——先接受 R2 把显式 `--level publish` 展开为完整检查的口径，由主会话开勘误 ADR，再合并。主会话落 `ADR-0055` / D-194（`49ac98d`：ADR + `skill-commands.md` §5.2 一行 + 决策表 + `docs/README.md` 索引，4 文件 +55/−1），随后以 `--no-ff` 将 `feat/closeout-batch`（基点 `ef395de`，12 笔：R1 六笔 `685b151` / `7e94cf4` / `be200fe` / `7d3ae45` / `e886cf3` / `faa7619`，并入 main 的 `5fa6f3f`，R2 五笔 `83253d6` / `1d5d8b2` / `4d6da1c` / `22e9f89` / `ffe9789`）并入 `main`（合并提交 `2749ab0`，37 文件 +2375/−61，零冲突）；未 push、未 rebase（R1/R2 提交号原样保留）。
+- **发布级=完整检查定案（ADR-0055 / D-194）**：显式 `--level publish` 展开为 `save+relation+source+publish`，`value.level` 报告展开后的级别集，退出码契约不变，`packages/checks` 零改动；默认三级与 `--only` 口径不动。起因是 ADR-0053 §2.2-3（wouldBlock 项须共现于 `conclusions[].diagnostics`）与 §3-3（`check --level publish` 恰一项）在窄读法下互斥——CHK-12 是唯一 publish 级规则，`work.series_single_member` 由关系级 CHK-08 发出；实现者按 `checks.md` §2「发布是独立的一轮完整检查」宽读法落地并升级，站长复核后接受。勘误的是 ADR-0053 的隐含前提，不是实现。
+- **拍板 §4.2 的两个语义边界（定案备查）**：「曾公开」维持「当前作品 − 上一版 `excluded[]`/`blocking[]`」补集口径。边界 1：上一版发布后新建的单成员组照会被误判「曾公开」；边界 2：非粘性——被升级排除一次后其 id 进入新记录 `excluded[]`/`blocking[]`，第三次发布按补集反而不拦。ADR-0052 决定节不就地改，以本记录为准。
+- **销项**：ADR-0027 §3-2「CHK-08 发布级升级（previously-published）未实现」按 ADR-0052 §3-4 在本记录销项——发布级升级已由 `be200fe` 在 validation 装配层落地，零新增诊断 code。
+- **追认**：① R1 的 `docs/README.md` +3 行（`--write-index` 自动生成条目；报告写 +2、实测 +3）；② R2 两处白名单外改动——`packages/skill-cli/src/index.ts` +3（导出 `inferBlockingOrigin` / `BlockingOrigin`，让 Studio 与 CLI 共用唯一推断；执行者已申报）与 `apps/studio/src/ui/data/types.ts` +1（`PublishRecordPayload.blocking[].origin: string` 投影镜像；执行者未申报）。两处均为「推断只有一份实现」的结构必需，主会话复核接受。
+- **合并后门禁（`main`，串行自跑）**：`check` 首轮 exit 1——`tests/fixtures/git-service/service.test.ts` 的 F-GIT-02 在 20 000ms 超时（同文件其余真实 Git 用例 8.6s / 7.4s，机器高并发下进程启动抖动；merge 未触碰 `git-service`）；该文件隔离复跑 5/5 通过（该用例 3.1s）、整道复跑 exit 0（135 文件 / 1579 通过 + 1 跳过，41.0s）。其余四项一次通过：`test:e2e` 27 passed（45.8s）、`test:visual` 102 passed + 125 skipped（2.7m，基线零 diff）、`fixtures:verify` 8 通过 + 1 跳过、`docs:check` 9 条规则全 ✔。**门禁仍须串行**（Round 51 教训）；真实 Git 夹具用例对并行负载敏感，红灯先隔离复跑再判定。
+- **边界**：合并结果与 `49ac98d` 对比 `docs/specs` + `docs/architecture` 零 diff（分支自身冻结文档零改动；全批唯一冻结改动是 main 侧 ADR-0055 授权的一行）；依赖与 lockfile 零 diff；`diagnostics.md` 与 i18n 文案零 diff。仍开放（不阻塞）：`skill-commands.md` §9 声称的 `scripts/check-skill-commands.mjs` 不存在，待站长定「补脚本」或「勘误 §9」（ADR-0053 §4-4）。
+
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。
 
