@@ -255,3 +255,87 @@ describe('POST /api/publish 失败映射', () => {
     expect(body.errorKind).toBe('usage');
   });
 });
+
+describe('GET /api/publish-record 的 origin（ADR-0054 §3-4）', () => {
+  it('旧记录（ADR-0052 时期，无 origin 字段）→ 投影按唯一推断补齐：code 空 ⇒ user、非空 ⇒ rule', async () => {
+    // 一份本 ADR 之前写出的记录：升级条目 + 用户排除条目都没有 origin。
+    const oldRecord = {
+      publishId: '01JD8Q2W3X4Y5Z6A7B8C9DPOLD',
+      buildId: '01JD8Q2W3X4Y5Z6A7B8C9DBOLD',
+      publishedAt: '2026-10-26T00:00:00.000Z',
+      previousPublishId: null,
+      manifestDigest: 'ab'.repeat(32),
+      blocking: [
+        {
+          code: 'work.series_single_member',
+          pageId: '01JD8Q2W3X4Y5Z6A7B8C9DW005',
+          target: 'work',
+          decision: 'exclude',
+        },
+        {
+          code: '',
+          pageId: '01JD8Q2W3X4Y5Z6A7B8C9DW002',
+          target: 'work',
+          decision: 'exclude',
+        },
+      ],
+      excluded: [
+        { kind: 'work', id: '01JD8Q2W3X4Y5Z6A7B8C9DW005', code: 'work.series_single_member' },
+        { kind: 'work', id: '01JD8Q2W3X4Y5Z6A7B8C9DW002', code: '' },
+      ],
+    };
+    writeFileSync(join(root, 'dist', 'zh-CN', 'publish-record.json'), JSON.stringify(oldRecord));
+
+    const response = await api(server, 'GET', '/api/publish-record');
+    expect(response.status).toBe(200);
+    const body = response.json() as {
+      ok: boolean;
+      value?: {
+        blocking: { code: string; origin: string }[];
+        excluded: { id: string; origin?: string }[];
+      };
+    };
+    expect(body.ok).toBe(true);
+    expect(body.value?.blocking).toEqual([
+      {
+        ...oldRecord.blocking[0],
+        origin: 'rule',
+      },
+      {
+        ...oldRecord.blocking[1],
+        origin: 'user',
+      },
+    ]);
+    // excluded[] 不加 origin（ADR-0054 §2.2-3：事实清单不是决策留档）。
+    for (const entry of body.value?.excluded ?? []) {
+      expect('origin' in entry).toBe(false);
+    }
+  });
+
+  it('新记录（origin 词表内）→ 原样透传，推断不覆盖', async () => {
+    const newRecord = {
+      publishId: '01JD8Q2W3X4Y5Z6A7B8C9DPNEW',
+      buildId: '01JD8Q2W3X4Y5Z6A7B8C9DBNEW',
+      publishedAt: '2026-10-27T00:00:00.000Z',
+      previousPublishId: '01JD8Q2W3X4Y5Z6A7B8C9DPOLD',
+      manifestDigest: 'cd'.repeat(32),
+      blocking: [
+        {
+          code: '',
+          pageId: '01JD8Q2W3X4Y5Z6A7B8C9DW003',
+          target: 'work',
+          decision: 'exclude',
+          origin: 'user',
+        },
+      ],
+      excluded: [{ kind: 'work', id: '01JD8Q2W3X4Y5Z6A7B8C9DW003', code: '' }],
+    };
+    writeFileSync(join(root, 'dist', 'zh-CN', 'publish-record.json'), JSON.stringify(newRecord));
+
+    const response = await api(server, 'GET', '/api/publish-record');
+    expect(response.status).toBe(200);
+    const body = response.json() as { ok: boolean; value?: { blocking: unknown[] } };
+    expect(body.ok).toBe(true);
+    expect(body.value?.blocking).toEqual(newRecord.blocking);
+  });
+});

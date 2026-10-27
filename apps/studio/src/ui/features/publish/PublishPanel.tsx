@@ -36,6 +36,8 @@ import type {
   PublishActionState,
   RecordState,
 } from './publish-state.js';
+import { exportStateFromResult, initialExportState } from './export-state.js';
+import type { ExportState } from './export-state.js';
 
 export interface PublishPanelProps {
   readonly client: StudioClient;
@@ -45,6 +47,8 @@ export interface PublishPanelProps {
   readonly siteName: string;
   /** 输出语言，拼正式目录 `dist/<locale>/`。 */
   readonly locale: string;
+  /** 预览构建入口（`dist-missing` 的行内提示用它给「先构建再导出」一条出路）。 */
+  readonly onBuild: () => void;
 }
 
 export function PublishPanel(props: PublishPanelProps): ReactElement {
@@ -55,6 +59,8 @@ export function PublishPanel(props: PublishPanelProps): ReactElement {
   const [taskId, setTaskId] = useState<string | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [copiedPath, setCopiedPath] = useState<string | null>(null);
+  const [exportState, setExportState] = useState<ExportState>(initialExportState);
+  const [exportToast, setExportToast] = useState<string | null>(null);
 
   const canReveal = typeof window !== 'undefined' && window.psbDesktop !== undefined;
 
@@ -186,6 +192,35 @@ export function PublishPanel(props: PublishPanelProps): ReactElement {
     };
   }, [copiedPath]);
 
+  const runExport = useCallback((): void => {
+    if (exportState.status === 'running') {
+      return;
+    }
+    setExportState({ status: 'running' });
+    void client.exportZip().then((result) => {
+      const next = exportStateFromResult(result);
+      setExportState(next);
+      // 成功 toast 只报「已导出到 <文件名>」；「在文件夹中显示」是面板里的常驻
+      // 按钮（ExportResult），浏览器模式（无壳桥）不渲染。
+      if (next.status === 'done') {
+        setExportToast(next.fileName);
+      }
+    });
+  }, [client, exportState.status]);
+
+  useEffect(() => {
+    if (exportToast === null) {
+      return;
+    }
+    // 与 copiedPath 同一节奏：3 秒自动消失，重复导出重置计时。
+    const timer = window.setTimeout(() => {
+      setExportToast(null);
+    }, 3000);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [exportToast]);
+
   const revealPath = useCallback((path: string): void => {
     void window.psbDesktop?.revealInFolder(path).catch(() => undefined);
   }, []);
@@ -201,12 +236,16 @@ export function PublishPanel(props: PublishPanelProps): ReactElement {
       confirmOpen={confirmOpen}
       canReveal={canReveal}
       copiedPath={copiedPath}
+      exportState={exportState}
+      exportToast={exportToast}
       onOpenConfirm={openConfirm}
       onCancelConfirm={() => {
         setConfirmOpen(false);
       }}
       onConfirmPublish={publish}
       onRecheck={recheck}
+      onExport={runExport}
+      onBuild={props.onBuild}
       onOpenTarget={openTarget}
       onCopyPath={copyPath}
       onRevealPath={revealPath}
@@ -224,10 +263,16 @@ export interface PublishPanelViewProps {
   readonly confirmOpen: boolean;
   readonly canReveal: boolean;
   readonly copiedPath: string | null;
+  /** 「导出 zip」动作的状态（export-state.ts 五帧）。 */
+  readonly exportState: ExportState;
+  /** 导出成功的 toast 文件名；null = 不显示（3 秒自动消失，容器管理计时）。 */
+  readonly exportToast: string | null;
   readonly onOpenConfirm: () => void;
   readonly onCancelConfirm: () => void;
   readonly onConfirmPublish: () => void;
   readonly onRecheck: () => void;
+  readonly onExport: () => void;
+  readonly onBuild: () => void;
   readonly onOpenTarget: (kind: string, id: string) => void;
   readonly onCopyPath: (path: string) => void;
   readonly onRevealPath: (path: string) => void;
@@ -235,6 +280,7 @@ export interface PublishPanelViewProps {
 
 export function PublishPanelView(props: PublishPanelViewProps): ReactElement {
   const text = messages.publish;
+  const exportText = messages.preview;
   const running = props.action.status === 'running';
   const publishable = canPublish(props.precheck, props.action);
   return (
@@ -259,6 +305,16 @@ export function PublishPanelView(props: PublishPanelViewProps): ReactElement {
             >
               {running ? text.publishing : text.publish}
             </button>
+            <button
+              className="psb-button"
+              data-psb="export-zip"
+              data-testid="export-zip"
+              disabled={running || props.exportState.status === 'running'}
+              onClick={props.onExport}
+              type="button"
+            >
+              {props.exportState.status === 'running' ? exportText.exporting : exportText.exportZip}
+            </button>
             {running ? null : (
               <button
                 className="psb-button"
@@ -271,6 +327,13 @@ export function PublishPanelView(props: PublishPanelViewProps): ReactElement {
               </button>
             )}
           </div>
+
+          <ExportResult
+            state={props.exportState}
+            canReveal={props.canReveal}
+            onBuild={props.onBuild}
+            onRevealPath={props.onRevealPath}
+          />
 
           {running ? <PublishProgress action={props.action} /> : null}
           {props.action.status === 'done' ? <SuccessCard {...props} /> : null}
@@ -314,6 +377,14 @@ export function PublishPanelView(props: PublishPanelViewProps): ReactElement {
         }
       />
 
+      <Toast
+        message={
+          props.exportToast === null
+            ? null
+            : interpolate(exportText.exportDone, { file: props.exportToast })
+        }
+      />
+
       <ConfirmDialog
         open={props.confirmOpen}
         title={text.confirmTitle}
@@ -332,6 +403,62 @@ export function PublishPanelView(props: PublishPanelViewProps): ReactElement {
       </ConfirmDialog>
     </>
   );
+}
+
+/**
+ * 「导出 zip」的结果条：只有落定态才渲染。`dist-missing` 给「先构建再导出」
+ * 行内提示 + 构建入口（复用发布面板的 InlineAlert / psb-button 既有手法）；
+ * 成功给常驻「在文件夹中显示」（走壳 revealInFolder 桥，传 `out` 绝对路径；
+ * 浏览器模式无壳桥，整个分支不渲染——文件名反馈由 3 秒 toast 负责）。
+ */
+function ExportResult(props: {
+  state: ExportState;
+  canReveal: boolean;
+  onBuild: () => void;
+  onRevealPath: (path: string) => void;
+}): ReactElement | null {
+  const text = messages.preview;
+  switch (props.state.status) {
+    case 'idle':
+    case 'running':
+      return null;
+    case 'dist-missing':
+      return (
+        <div className="psb-publish-export-issue" data-testid="export-dist-missing">
+          <InlineAlert tone="warning">{text.exportNeedBuild}</InlineAlert>
+          <button className="psb-button" onClick={props.onBuild} type="button">
+            {text.build}
+          </button>
+        </div>
+      );
+    case 'failed':
+      return (
+        <div data-testid="export-failure">
+          <InlineAlert tone="danger">{failureText(props.state.errorKind)}</InlineAlert>
+        </div>
+      );
+    case 'done': {
+      if (!props.canReveal) {
+        return null;
+      }
+      // 先提出局部常量： narrowing 不进 onClick 闭包，props.state 直接取会丢类型。
+      const { outPath } = props.state;
+      return (
+        <div className="psb-publish-export" data-testid="export-success">
+          <button
+            className="psb-button"
+            data-psb="export-reveal"
+            onClick={() => {
+              props.onRevealPath(outPath);
+            }}
+            type="button"
+          >
+            {messages.publish.revealFolder}
+          </button>
+        </div>
+      );
+    }
+  }
 }
 
 function PrecheckBlock(props: { state: PrecheckState }): ReactElement {
@@ -561,9 +688,12 @@ function RecordBlock(props: {
                 {record.blocking.map((item) => (
                   <li key={`${item.target}:${item.pageId}`}>
                     <code>{item.code}</code> {item.target}:{item.pageId} →{' '}
-                    {interpolate(text.decisionExclude, {
-                      decision: item.decision,
-                    })}
+                    {/* origin 分支（ADR-0054 §2.2-5）：'rule' 说清是系统挡的，别插进
+                        「你排除了」的句式里；'user' 维持既有 decision 文案。 */}
+                    {interpolate(
+                      item.origin === 'rule' ? text.decisionRule : text.decisionExclude,
+                      { decision: item.decision },
+                    )}
                   </li>
                 ))}
               </ul>

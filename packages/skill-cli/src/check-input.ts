@@ -11,6 +11,7 @@
  * 3. 快照里不带任何「人类文本」——诊断文案由 `i18n` 按 code 查表。
  */
 
+import { existsSync } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -166,6 +167,104 @@ function toLocalizedText(
     }
   }
   return out;
+}
+
+/**
+ * 上一版发布记录里可供投影的字段（build-output.md §10 的 `blocking[]` / `excluded[]`）。
+ * 记录不是真相源（§2）：这里只取「谁没进上一版产物」的两个列表，条目形状不对的
+ * 逐条跳过；两个列表本身不是数组则整条记录按「没有」处理。
+ */
+interface PrevRecordFacts {
+  readonly excluded: readonly unknown[];
+  readonly blocking: readonly unknown[];
+}
+
+/**
+ * 读上一版发布记录（ADR-0052 §2.2-1 的「上一版进了产物的作品 id」事实源）。
+ *
+ * 取哪份与 `/api/publish-record` 同口径（apps/studio/src/server/publish.ts:61-72）：
+ * 按 `project.site.locales` 顺序取**第一份存在的** `dist/<locale>/publish-record.json`，
+ * 只信 `publishId` 锚点；这份缺失 / JSON 损坏 / 形状不对一律按「没有发布过」收场——
+ * 不再看后续语言、不报错（「缓存不是真相」口径，与 ADR-0048 `readPrevManifest` 同构）。
+ *
+ * 目录与文件名在本文件内字面拼装（`'dist'` / `'publish-record.json'`）：它们的权威
+ * 常量在 `commands/build-shared.ts`（`DIST_DIR` / `PUBLISH_RECORD_FILE`），但本模块被它
+ * 反向 import（`buildCheckInput`），引回来会成环；写错时发布升级流测试会当场失配。
+ */
+async function readFirstPrevRecord(
+  root: string,
+  locales: readonly string[],
+): Promise<PrevRecordFacts | null> {
+  for (const locale of locales) {
+    const file = join(root, 'dist', locale, 'publish-record.json');
+    if (!existsSync(file)) {
+      continue;
+    }
+    try {
+      const raw: unknown = JSON.parse(await readFile(file, 'utf8'));
+      if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+        return null;
+      }
+      const record = raw as Record<string, unknown>;
+      const publishId = record['publishId'];
+      if (typeof publishId !== 'string' || publishId === '') {
+        return null;
+      }
+      const excluded = record['excluded'];
+      const blocking = record['blocking'];
+      if (!Array.isArray(excluded) || !Array.isArray(blocking)) {
+        return null;
+      }
+      return { excluded, blocking };
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+/**
+ * 「曾公开作品 id 集」投影（ADR-0052 §2.2-1；进没进产物以 build-output.md §10 为准）。
+ *
+ * 发布记录没有正向的「已发布清单」，只有没进产物的两个列表，所以用补集：**当前项目里
+ * 的作品 − 上一版 `excluded[]` / `blocking[]` 的 work 目标 = 上一版进了产物的作品**。
+ * 没有可用记录（首次发布、缺失、损坏、形状不对）⇒ 空集 ⇒ 发布级不升级任何结论。
+ */
+export async function readPrevPublishedWorkIds(
+  root: string,
+  locales: readonly string[],
+  works: readonly { readonly id: string }[],
+): Promise<ReadonlySet<string>> {
+  const facts = await readFirstPrevRecord(root, locales);
+  if (facts === null) {
+    return new Set<string>();
+  }
+  const notPublished = new Set<string>();
+  for (const entry of facts.excluded) {
+    if (typeof entry !== 'object' || entry === null) {
+      continue;
+    }
+    const item = entry as Record<string, unknown>;
+    if (item['kind'] === 'work' && typeof item['id'] === 'string') {
+      notPublished.add(item['id']);
+    }
+  }
+  for (const entry of facts.blocking) {
+    if (typeof entry !== 'object' || entry === null) {
+      continue;
+    }
+    const item = entry as Record<string, unknown>;
+    if (item['target'] === 'work' && typeof item['pageId'] === 'string') {
+      notPublished.add(item['pageId']);
+    }
+  }
+  const published = new Set<string>();
+  for (const work of works) {
+    if (!notPublished.has(work.id)) {
+      published.add(work.id);
+    }
+  }
+  return published;
 }
 
 export interface CheckInputOptions {

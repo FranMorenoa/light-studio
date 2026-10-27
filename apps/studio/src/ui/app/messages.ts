@@ -541,6 +541,10 @@ export const zhCNMessages = {
     },
     pendingTitle: '预览还没有就绪',
     pendingDescription: '预览是临时构建，与已发布产物分开存放；构建完成后这里会内嵌展示站点。',
+    exportZip: '导出 zip',
+    exporting: '正在导出…',
+    exportDone: '已导出到 {file}',
+    exportNeedBuild: '还没有构建产物，先构建再导出。',
   },
   publish: {
     heading: '发布',
@@ -599,6 +603,7 @@ export const zhCNMessages = {
     excludedHeading: '被排除实体（{count}）',
     blockingArchiveHeading: '阻塞留档（{count}）',
     decisionExclude: '决定：{decision}',
+    decisionRule: '系统挡下：这件作品曾公开，而组照只剩一张图',
     failures: {
       usage: '参数或用法错误。',
       precondition: '前置条件不满足。',
@@ -1252,6 +1257,10 @@ export const enMessages = {
     pendingTitle: 'Preview is not ready yet',
     pendingDescription:
       'The preview is a temporary build stored apart from the published artefacts; the site is embedded here once built.',
+    exportZip: 'Export zip',
+    exporting: 'Exporting…',
+    exportDone: 'Exported to {file}',
+    exportNeedBuild: 'No build artefacts yet; build first, then export.',
   },
   publish: {
     heading: 'Publish',
@@ -1313,6 +1322,8 @@ export const enMessages = {
     excludedHeading: 'Excluded entities ({count})',
     blockingArchiveHeading: 'Blocking archive ({count})',
     decisionExclude: 'Decision: {decision}',
+    decisionRule:
+      'Blocked by the system: this work was previously published, and its series is down to a single member',
     failures: {
       usage: 'Usage error.',
       precondition: 'Precondition not met.',

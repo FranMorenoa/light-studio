@@ -20,9 +20,10 @@ import type { Diagnostic } from '@psb/core-schema';
 import { sha256Hex } from '@psb/media';
 import { resolveWritePermission } from '@psb/project-io';
 import { RENDER_CONTRACT_VERSION } from '@psb/site-runtime';
+import { assembleReport } from '@psb/validation';
 
 import type { CheckArgs, GlobalArgs } from '../args.js';
-import { buildCheckInput } from '../check-input.js';
+import { buildCheckInput, readPrevPublishedWorkIds } from '../check-input.js';
 import {
   blockingDiagnostics,
   hasRuleCrashed,
@@ -71,6 +72,18 @@ export interface CheckCommandValue {
   readonly writable: boolean;
   readonly artifactPresent: boolean;
   readonly session?: string;
+  /**
+   * 发布级升级判定（ADR-0053 §2.2-2 / D-192）：`--level publish` 且命中「曾公开一图
+   * 组照」时出现且非空，其余情况整键省略（不是空数组）。只承载判定、不承载诊断——
+   * 每一项的 `(code, target)` 必同时出现在 `conclusions[].diagnostics` 里（契约测试
+   * 钉住，skill-commands.md §3.2 第 5 条：同一事实两处存放必分叉）；非空也不改退出码
+   * （warning 永不改码，§3.3）——只读命令陈述的是「若现在发布这些件会被逐件挡下」。
+   */
+  readonly wouldBlock?: readonly {
+    readonly code: string;
+    readonly target: Diagnostic['target'];
+    readonly reason: 'previously-published';
+  }[];
 }
 
 /**
@@ -142,6 +155,32 @@ export async function runCheck(
     const permission = await resolveWritePermission(root, global.session);
     const writable = permission.ok && permission.value.writable;
 
+    // ADR-0053 §2.2：发布级只读链把升级判定带进值里。判定复用 validation 的
+    // assembleReport（D-038 的唯一 owner，与发布链同一份升级逻辑），事实复用发布链的
+    // 同一投影 readPrevPublishedWorkIds——不写第二套读盘（§2.2-1）。缺省三级不进此分支：
+    // 不注入、不读发布记录（§3-4）；记录缺失 / 损坏 / 形状不对 ⇒ 空集 ⇒ 整键省略。
+    let wouldBlock: CheckCommandValue['wouldBlock'];
+    if (levels.includes('publish')) {
+      const publishedWorkIds = await readPrevPublishedWorkIds(
+        root,
+        project.site.locales,
+        layers.value.works,
+      );
+      const upgrade = assembleReport({
+        level: 'publish',
+        diagnostics: run.diagnostics,
+        previouslyPublishedWorkIds: [...publishedWorkIds],
+      });
+      const items = upgrade.blocking.flatMap((item) =>
+        item.reason === 'previously-published'
+          ? [{ code: item.code, target: item.target, reason: item.reason }]
+          : [],
+      );
+      if (items.length > 0) {
+        wouldBlock = items;
+      }
+    }
+
     const value: CheckCommandValue = {
       level: [...levels],
       only: [...check.only],
@@ -153,6 +192,7 @@ export async function runCheck(
       readonly: !writable,
       writable,
       artifactPresent,
+      ...(wouldBlock === undefined ? {} : { wouldBlock }),
       ...(global.session === undefined ? {} : { session: global.session }),
     };
 
@@ -188,12 +228,20 @@ export async function runCheck(
 }
 
 /**
- * `--only` 赢过 `--level`（§5.2）由 `runChecks` 内部实现，这里只钉默认级别。
+ * `--level` 的取值（§5.2）。缺省三级；显式含 `publish` 时跑**全四级**——checks.md §2
+ * 「发布是独立的一轮完整检查，不继承预览结论」：发布级的升级判定（ADR-0053 §2.2-3）
+ * 要求其依据的诊断（如 CHK-08 的 `work.series_single_member`）出现在本次
+ * `conclusions[].diagnostics` 里，只跑 CHK-12 一条时 wouldBlock 永远无从命中。
+ * 这与 Studio 发布面板同链的既有口径一致（state.ts 的 level='publish' 同样传全四级）。
  *
+ * `--only` 赢过 `--level`（§5.2）由 `runChecks` 内部实现；这里只钉默认与发布级的展开。
  * `DiagnosticCategory` 与 `CheckLevel` 是同一组字面量（`core-schema/diagnostics.ts:17`），
  * 所以 `check.levels` 可以直接当 `readonly CheckLevel[]` 用，不需要断言。
  */
 function resolveLevels(check: CheckArgs): readonly CheckLevel[] {
+  if (check.levels.includes('publish')) {
+    return ['save', 'relation', 'source', 'publish'];
+  }
   return check.levels.length === 0 ? DEFAULT_LEVELS : check.levels;
 }
 

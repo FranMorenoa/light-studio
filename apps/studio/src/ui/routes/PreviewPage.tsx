@@ -108,6 +108,7 @@ export function PreviewPage(props: PreviewPageProps): ReactElement {
               buildId={buildId}
               siteName={props.siteName}
               locale={props.locale}
+              onBuild={props.onBuild}
             />
           </aside>
         )}

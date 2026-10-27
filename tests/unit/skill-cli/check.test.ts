@@ -8,15 +8,37 @@
  * 等价性用例比较的是两次 stdout，只忽略 `command` 与 `durationMs`。
  */
 
-import { existsSync } from 'node:fs';
+import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { gitInit } from '../../../packages/git-service/src/index.js';
+import { readPrevPublishedWorkIds } from '../../../packages/skill-cli/src/check-input.js';
 import { main } from '../../../packages/skill-cli/src/main.js';
 
-import { copyMinimalFixture, freshDir, makeDeps, removeDir } from './helpers.js';
+import {
+  copyMinimalFixture,
+  copyTypicalFixture,
+  freshDir,
+  makeDeps,
+  removeDir,
+} from './helpers.js';
+
+// ADR-0053 §3-4 要求「缺省三级不读发布记录」可被证明：把 check-input 的投影函数包一层
+// spy（importOriginal 保真，其余导出原样）。只影响本文件的模块图，其余用例不关心它。
+// eslint 禁 import() 类型注解：actual 按宽记录收，投影函数按源签名显式标注。
+vi.mock('../../../packages/skill-cli/src/check-input.js', async (importOriginal) => {
+  const actual = await importOriginal<Record<string, unknown>>();
+  const realReadPrev = actual['readPrevPublishedWorkIds'] as (
+    root: string,
+    locales: readonly string[],
+    works: readonly { readonly id: string }[],
+  ) => Promise<ReadonlySet<string>>;
+  return { ...actual, readPrevPublishedWorkIds: vi.fn(realReadPrev) };
+});
+
+const readPrevPublishedWorkIdsSpy = vi.mocked(readPrevPublishedWorkIds);
 
 const created: string[] = [];
 
@@ -186,5 +208,94 @@ describe('§5.2 check 的读入失败', () => {
 
     expect(result.code).toBe(2);
     expect(result.json.errorKind).toBe('precondition');
+  });
+});
+
+/**
+ * ADR-0053（D-192）的发布级升级呈现。夹具的 W005 是天生的单帧组照：首发布时没有
+ * 上一版记录（不注入），它照常进产物成为「曾公开」；此后 `check --level publish`
+ * 对同一盘面就该报出 wouldBlock 恰一项。
+ */
+describe('§5.2 发布级升级呈现（ADR-0053 wouldBlock）', () => {
+  const ONE_FRAME_WORK_ID = '01JD8Q2W3X4Y5Z6A7B8C9DW005';
+  const UPGRADE_CODE = 'work.series_single_member';
+
+  async function typicalProject(name: string): Promise<string> {
+    const dir = await copyTypicalFixture(name);
+    created.push(dir);
+    const init = await gitInit(dir);
+    expect(init.ok).toBe(true);
+    return dir;
+  }
+
+  async function publishOnce(dir: string): Promise<void> {
+    expect((await invoke(['publish', '--root', dir, '--no-commit'], dir)).code).toBe(0);
+  }
+
+  it('发布过 → check --level publish：wouldBlock 恰一项，exitCode 仍为 0（warning 不改码）', async () => {
+    const dir = await typicalProject('check-wouldblock-hit');
+    await publishOnce(dir);
+
+    const result = await invoke(['check', '--root', dir, '--level', 'publish'], dir);
+
+    expect(result.code).toBe(0);
+    expect(result.json.ok).toBe(true);
+    expect(result.json.value?.['wouldBlock']).toEqual([
+      {
+        code: UPGRADE_CODE,
+        target: { kind: 'work', id: ONE_FRAME_WORK_ID },
+        reason: 'previously-published',
+      },
+    ]);
+  });
+
+  it('verify 与 check --level publish 同盘面：除 command / durationMs 外逐字节相同（§9 断言 5）', async () => {
+    const dir = await typicalProject('check-wouldblock-alias');
+    await publishOnce(dir);
+
+    const verify = await invoke(['verify', '--root', dir], dir);
+    const check = await invoke(['check', '--root', dir, '--level', 'publish'], dir);
+
+    expect(verify.code).toBe(check.code);
+    expect(verify.json.command).toBe('verify');
+    expect(check.json.command).toBe('check');
+    expect(withoutAliasNoise(verify.out)).toEqual(withoutAliasNoise(check.out));
+    expect((check.json.value?.['wouldBlock'] as unknown[]).length).toBe(1);
+  });
+
+  it('从未公开（build 过但没有发布记录）→ 整键省略', async () => {
+    const dir = await typicalProject('check-wouldblock-no-record');
+    expect((await invoke(['build', '--root', dir], dir)).code).toBe(0);
+
+    const result = await invoke(['check', '--root', dir, '--level', 'publish'], dir);
+
+    expect(result.json.value?.['artifactPresent']).toBe(true);
+    expect('wouldBlock' in (result.json.value ?? {})).toBe(false);
+  });
+
+  it('发布记录损坏 → 整键省略、不报错（「缓存不是真相」）', async () => {
+    const dir = await typicalProject('check-wouldblock-corrupt');
+    await publishOnce(dir);
+    writeFileSync(join(dir, 'dist', 'zh-CN', 'publish-record.json'), '{broken', 'utf8');
+
+    const result = await invoke(['check', '--root', dir, '--level', 'publish'], dir);
+
+    expect(result.code).toBe(0);
+    expect('wouldBlock' in (result.json.value ?? {})).toBe(false);
+  });
+
+  it('缺省三级：整键省略且不读发布记录；同盘面发布级能命中（反证省略来自「没读」）', async () => {
+    const dir = await typicalProject('check-wouldblock-save-no-read');
+    await publishOnce(dir);
+    readPrevPublishedWorkIdsSpy.mockClear();
+
+    const save = await invoke(['check', '--root', dir], dir);
+
+    expect(save.code).toBe(0);
+    expect('wouldBlock' in (save.json.value ?? {})).toBe(false);
+    expect(readPrevPublishedWorkIdsSpy).not.toHaveBeenCalled();
+
+    const publish = await invoke(['check', '--root', dir, '--level', 'publish'], dir);
+    expect('wouldBlock' in (publish.json.value ?? {})).toBe(true);
   });
 });

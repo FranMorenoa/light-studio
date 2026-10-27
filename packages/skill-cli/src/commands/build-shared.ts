@@ -47,10 +47,16 @@ import {
 } from '@psb/site-runtime';
 import type { TemplateBundle } from '@psb/templates';
 import { TOKEN_NAMES } from '@psb/ui-tokens';
-import { createDiagnostic } from '@psb/validation';
+import { assembleReport, createDiagnostic } from '@psb/validation';
 
-import { buildCheckInput } from '../check-input.js';
-import { blockingDiagnostics, hasRuleCrashed, runChecks, type CheckLevel } from '../check-run.js';
+import { buildCheckInput, readPrevPublishedWorkIds } from '../check-input.js';
+import {
+  blockingDiagnostics,
+  hasRuleCrashed,
+  runChecks,
+  type CheckLevel,
+  type CheckRun,
+} from '../check-run.js';
 import type { CliFailure } from '../errors.js';
 import { diagnosticsError, envError, internalError } from '../errors.js';
 import type { ProjectLayers } from '../project.js';
@@ -660,22 +666,23 @@ export async function loadPresetOf(
 }
 
 /**
- * 输入侧检查（save/relation/source）。
+ * 输入侧检查的公共核心（save/relation/source 三级一次跑完）。
  *
- * 与 `psb check` 共用同一套规则与装配。`fullHash` 打开时 CHK-06 的素材事实带全量
- * sha256（发布级口径，checks.md §3「发布级对实际进产物的原图强制全量哈希一次」）。
+ * `build` 与 `publish` 共用同一条规则链；差异只在消费侧——build 只要 error 级闸
+ * （`inputDiagnostics`），publish 还要把完整诊断（含 warning）交给 validation 装配
+ * 升级（`publishInputCheck`，ADR-0052 §2.2-2）。
  */
-export async function inputDiagnostics(
+async function runInputChecks(
   ctx: CommandContext,
   layers: ProjectLayers,
-  options: { readonly fullHash?: boolean } = {},
-): Promise<Attempt<readonly Diagnostic[]>> {
+  fullHash: boolean,
+): Promise<Attempt<CheckRun>> {
   try {
     const preset = await loadPreset(presetInput(ctx, layers.root, layers.project.site.preset));
     const checkInput = await buildCheckInput(layers, {
       root: layers.root,
       templates: preset.snapshot,
-      ...(options.fullHash === true ? { assetFullHash: true } : {}),
+      ...(fullHash ? { assetFullHash: true } : {}),
     });
     const run = runChecks(checkInput, {
       levels: INPUT_LEVELS,
@@ -686,12 +693,86 @@ export async function inputDiagnostics(
     if (hasRuleCrashed(run)) {
       return { ok: false, failure: internalError('build.check') };
     }
-    // 结论决定退出码（§3.3）：只有 exitCode===1 才存在 fail 结论，warning/info 不改码。
-    return { ok: true, value: run.exitCode === 1 ? blockingDiagnostics(run) : [] };
+    return { ok: true, value: run };
   } catch (error) {
     note(ctx, false, `psb: 构建前检查未完成：${describe(error)}\n`);
     return { ok: false, failure: internalError('build.precheck') };
   }
+}
+
+/**
+ * 输入侧检查（save/relation/source）。
+ *
+ * 与 `psb check` 共用同一套规则与装配。`fullHash` 打开时 CHK-06 的素材事实带全量
+ * sha256（发布级口径，checks.md §3「发布级对实际进产物的原图强制全量哈希一次」）。
+ */
+export async function inputDiagnostics(
+  ctx: CommandContext,
+  layers: ProjectLayers,
+  options: { readonly fullHash?: boolean } = {},
+): Promise<Attempt<readonly Diagnostic[]>> {
+  const run = await runInputChecks(ctx, layers, options.fullHash === true);
+  if (!run.ok) {
+    return run;
+  }
+  // 结论决定退出码（§3.3）：只有 exitCode===1 才存在 fail 结论，warning/info 不改码。
+  return { ok: true, value: run.value.exitCode === 1 ? blockingDiagnostics(run.value) : [] };
+}
+
+/** 发布级输入侧检查的完整结论（ADR-0052 §2.2）。 */
+export interface PublishInputCheck {
+  /**
+   * error 级诊断：整批闸，命中即退出 1、不写正式产物（§5.4，语义与 `inputDiagnostics`
+   * 相同）。升级条目是 warning 级，**不会**出现在这里——逐件阻塞、其余照常（§2.2-3）。
+   */
+  readonly blocking: readonly Diagnostic[];
+  /**
+   * 被升级成逐件阻塞的「曾公开一图组照」作品 id：发布时逐件排除出产物，
+   * 并以真 code 留档进 `publish-record.json` 的 `blocking[]` / `excluded[]`。
+   */
+  readonly upgradedWorkIds: readonly string[];
+}
+
+/**
+ * 发布级输入侧检查（`runPublish` 的前置校验，ADR-0052 §2.2-1/2）。
+ *
+ * 与 `inputDiagnostics` 的两点差别：
+ * 1. **事实注入**：读上一版 `dist/<locale>/publish-record.json`（按声明语言第一份存在的，
+ *    与 `/api/publish-record` 同口径）投影成「曾公开作品 id 集」；记录缺失 / 损坏 /
+ *    形状不对退化成空集，不注入、不报错（投影见 `check-input.ts`）。
+ * 2. **完整诊断进装配**：warning 不再在 blockingDiagnostics 半路丢弃，`assembleReport`
+ *    据此把命中曾公开集的 `work.series_single_member` 改记 `blocking[]`——这是升级分支
+ *    目前的唯一生产消费方。报告在这里只取升级条目；整批闸与「该件不进产物」的语义
+ *    仍由既有链路承担（§5.4 任何 error 都整批退出，不走 assembleReport 的排除分支）。
+ *
+ * `options.prevPublishedWorkIds` 供测试注入投影（跳过读盘）；缺省走真实读盘。
+ */
+export async function publishInputCheck(
+  ctx: CommandContext,
+  layers: ProjectLayers,
+  options: { readonly prevPublishedWorkIds?: readonly string[] } = {},
+): Promise<Attempt<PublishInputCheck>> {
+  const prevPublishedWorkIds =
+    options.prevPublishedWorkIds ??
+    (await readPrevPublishedWorkIds(layers.root, layers.project.site.locales, layers.works));
+  const run = await runInputChecks(ctx, layers, true);
+  if (!run.ok) {
+    return run;
+  }
+  const report = assembleReport({
+    level: 'publish',
+    diagnostics: run.value.diagnostics,
+    previouslyPublishedWorkIds: [...prevPublishedWorkIds],
+  });
+  return {
+    ok: true,
+    value: {
+      blocking: run.value.exitCode === 1 ? blockingDiagnostics(run.value) : [],
+      upgradedWorkIds: report.blocking.flatMap((item) =>
+        item.reason === 'previously-published' ? [item.target.id] : [],
+      ),
+    },
+  };
 }
 
 /** 产物相对路径必须落在 dist 内；compose 已由 schema 保证，这里是最后一道闸。 */

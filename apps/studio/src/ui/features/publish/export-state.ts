@@ -1,0 +1,40 @@
+/**
+ * 「导出 zip」的纯状态机（studio-http.md §3 /api/export 行，ADR-0050 §2.2 UI 挂点）。
+ *
+ * 与 publish-state.ts 分文件的理由：导出是同步直回（无 taskId、无 SSE 事件帧），
+ * 状态只有五帧；硬塞进发布状态机会把「任务流」与「同步直回」两种形状搅在一起。
+ * `dist-missing` 单列一帧：界面要按它给「先构建再导出」的行内提示与构建入口，
+ * 其余失败帧只显示按 errorKind 查表的句子（failureText 与发布共用一张表）。
+ */
+
+/** POST /api/export 的信封 → 导出状态；成功帧带文件名（toast 用）与绝对路径（reveal 用）。 */
+export type ExportState =
+  | Readonly<{ status: 'idle' }>
+  | Readonly<{ status: 'running' }>
+  | Readonly<{ status: 'done'; fileName: string; outPath: string }>
+  | Readonly<{ status: 'dist-missing' }>
+  | Readonly<{ status: 'failed'; errorKind: string }>;
+
+export const initialExportState: ExportState = { status: 'idle' };
+
+/**
+ * 导出结果归帧：`precondition / dist-missing` 识别为「还没构建产物」，其余
+ * errorKind 原样进 failed（未知归 internal，与服务端信封纪律一致）。
+ * `out` 是绝对路径——文件名取尾段，Windows 反斜杠与 zip/HTTP 侧的正斜杠都认。
+ */
+export function exportStateFromResult(result: {
+  readonly ok: boolean;
+  readonly errorKind?: string;
+  readonly precondition?: Readonly<{ reason: string }>;
+  readonly value?: Readonly<{ out?: string }>;
+}): ExportState {
+  if (result.ok) {
+    const out = result.value?.out ?? '';
+    const fileName = out.replaceAll('\\', '/').split('/').pop() ?? '';
+    return { status: 'done', fileName, outPath: out };
+  }
+  if (result.errorKind === 'precondition' && result.precondition?.reason === 'dist-missing') {
+    return { status: 'dist-missing' };
+  }
+  return { status: 'failed', errorKind: result.errorKind ?? 'internal' };
+}

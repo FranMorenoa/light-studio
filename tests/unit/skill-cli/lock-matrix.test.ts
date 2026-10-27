@@ -374,7 +374,7 @@ describe('只读命令：锁在场照样工作，退出码绝不是 3，也不�
 });
 
 describe('verify：check --level publish 的纯别名（此前无覆盖，一并收口）', () => {
-  it('成功：build 之后 verify 退出 0，信封 command 叫 verify，级别就是 publish', async () => {
+  it('成功：build 之后 verify 退出 0，信封 command 叫 verify，级别是发布级完整检查', async () => {
     const dir = await fixture('verify-happy');
     const built = await run(['build', '--root', dir], dir);
     expect(built.code).toBe(0);
@@ -384,7 +384,9 @@ describe('verify：check --level publish 的纯别名（此前无覆盖，一并
     expect(result.envelope.ok).toBe(true);
     expect(result.envelope.command).toBe('verify');
     expect(result.envelope.value?.['artifactPresent']).toBe(true);
-    expect(result.envelope.value?.['level']).toEqual(['publish']);
+    // ADR-0053 起发布级是「完整的一轮检查」（checks.md §2）：显式含 publish ⇒ 全四级，
+    // 否则升级判定依据的诊断（CHK-08 等）不在 conclusions 里，wouldBlock 无从命中。
+    expect(result.envelope.value?.['level']).toEqual(['save', 'relation', 'source', 'publish']);
   });
 
   it('失败：dist 缺失 → 1 + build.stale（不是 locked 也不是 usage），锁在场也不受影响', async () => {

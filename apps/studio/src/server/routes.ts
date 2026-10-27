@@ -20,6 +20,7 @@ import {
   readPageContent,
   readWorkContent,
 } from './content.js';
+import { exportSiteZip } from './export.js';
 import {
   isRecord,
   notFound,
@@ -458,6 +459,30 @@ export async function handleRequest(
         }
         const envelope = await deps.service.startPublish();
         sendEnvelope(res, envelope, envelope.ok ? 202 : 200);
+      });
+      return;
+    case '/api/export':
+      // 导出 zip（studio-http.md §3，ADR-0050）：同步直回——zip 只读打包 dist/（秒级），
+      // 不进 runner、不发 SSE、不取 .lock；输出路径由服务端算（exports/site-<本地时间戳>.zip，
+      // 重名加序号不覆盖），把绝对路径传 runExport。body 与 /api/publish 同款纪律：
+      // 可省略、不接受任何参数，传了就 usage 拒收。
+      await respondWrite(res, req, method, pathname, async (body) => {
+        if (deps.service.root === null) {
+          sendEnvelope(res, notOpen());
+          return;
+        }
+        if (body !== undefined && (!isRecord(body) || Object.keys(body).length > 0)) {
+          sendEnvelope(res, usageFailure('body', '{} 或省略', describeType(body)));
+          return;
+        }
+        sendEnvelope(
+          res,
+          await exportSiteZip(deps.service.root, {
+            appVersion: deps.service.appVersion,
+            now: deps.service.importDeps.now,
+            newId: deps.service.importDeps.newId,
+          }),
+        );
       });
       return;
     case '/api/templates':

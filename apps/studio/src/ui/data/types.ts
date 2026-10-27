@@ -346,6 +346,17 @@ export interface PublishPayload {
 }
 
 /**
+ * POST /api/export 的成功载荷（studio-http.md §3，ADR-0050 / D-189）：同步直回，
+ * `out` 是导出文件的**绝对路径**（`<project>/exports/site-<时间戳>.zip`），`files`
+ * 是打包条目数，`bytes` 是 zip 字节数。`dist/` 缺失给 precondition / dist-missing。
+ */
+export interface ExportPayload {
+  readonly out: string;
+  readonly files: number;
+  readonly bytes: number;
+}
+
+/**
  * GET /api/publish-record 的载荷（build-output.md §10 七字段原样投影，Wave 5）。
  * `locale` 是服务端标注「这份记录来自哪个语言的产物目录」（一次发布各语言等价）。
  */
@@ -360,6 +371,7 @@ export interface PublishRecordPayload {
     readonly pageId: string;
     readonly target: string;
     readonly decision: string;
+    readonly origin: string;
   }[];
   readonly excluded: readonly {
     readonly kind: string;

@@ -9,6 +9,16 @@
  * 5–10（Wave 5 S6 新增）：发布链路（面板出现 publishId → `publish-record.json`
  *    落盘）、模板换版（切预设 → 提示重建）、页面模块编排（下移 → 保存 → 刷新
  *    回显）、素材库过滤、建组照、建合集、导入扫描 + 应用。
+ * 11（收口批 S2 新增）：导出 zip（ADR-0050）——预览构建 → 点「导出 zip」→
+ *    exports/ 落 zip 且解压含 index.html（零依赖解 zip，见 unzipEntries）；
+ *    放在发布用例之后，保证 dist/ 两个前缀（zh-CN 与 .preview/zh-CN）都有产物。
+ *    必须留在本文件内：导出走共享的 Studio 服务，独立 spec 文件会与本文件在
+ *    多 worker 下并行抢同一台 API / 同一份夹具项目。
+ * 12（收口批 S3 新增，ADR-0052）：发布级升级——组照「山径八帧」members 删到剩
+ *    1 张后再发布：上一版已公开的该作品被升级成逐件阻塞（真 code 留档进
+ *    publish-record.json 的 blocking[]/excluded[]、不进本次产物），其余内容照常；
+ *    升级是 warning，发布面板预检不拦。必须留在本文件内：它依赖前面用例完成过
+ *    一次发布（上一版记录是「曾公开」事实的唯一来源），顺序耦合是显式接受的。
  *
  * 用例在**单 worker 内按声明顺序跑**（共享同一份夹具项目，状态会累积）：
  * 发布在前、换版在中（改 `site.preset` 不影响后续构建/发布的正确性）、
@@ -19,10 +29,11 @@
  * `sessionStorage['psb.studio.token']` 读（client.ts），所以在导航前注入。
  * 界面反代也会补同一枚令牌，注入是为了让「浏览器直连 API」这条路径也被覆盖。
  */
-import { expect, test, type Locator, type Page, type Response } from '@playwright/test';
-
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
+import { inflateRawSync } from 'node:zlib';
+
+import { expect, test, type Locator, type Page, type Response } from '@playwright/test';
 
 const PROJECT_DIR = join(process.cwd(), 'tests', '.tmp', 'e2e-studio');
 const IMPORT_SOURCE_DIR = join(process.cwd(), 'tests', '.tmp', 'e2e-import-src');
@@ -39,6 +50,48 @@ function readToken(): string {
     throw new Error(`session.json 形状不对：${raw}`);
   }
   return (parsed as { token: string }).token;
+}
+
+/**
+ * 零依赖解 zip（ADR-0050 e2e 断言用；zip.ts 只产出「仅存储 / deflate」子集，
+ * 不引第三方解压包）。EOCD → 中央目录（名字 / method / 压缩大小 / 局部头偏移）→
+ * 局部头跳过名字与 extra 取数据：method 0 原样、method 8 用 Node 内置
+ * zlib.inflateRawSync。名字保持 zip 内的 posix 形式。
+ */
+function unzipEntries(zip: Buffer): Map<string, Buffer> {
+  const scanFloor = Math.max(0, zip.length - 22 - 0xffff);
+  let eocd = -1;
+  for (let i = zip.length - 22; i >= scanFloor; i -= 1) {
+    if (zip.readUInt32LE(i) === 0x06054b50) {
+      eocd = i;
+      break;
+    }
+  }
+  if (eocd < 0) {
+    throw new Error('zip: EOCD not found');
+  }
+  const count = zip.readUInt16LE(eocd + 10);
+  const entries = new Map<string, Buffer>();
+  let cursor = zip.readUInt32LE(eocd + 16);
+  for (let n = 0; n < count; n += 1) {
+    if (zip.readUInt32LE(cursor) !== 0x02014b50) {
+      throw new Error('zip: bad central directory');
+    }
+    const method = zip.readUInt16LE(cursor + 10);
+    const compressedSize = zip.readUInt32LE(cursor + 20);
+    const nameLen = zip.readUInt16LE(cursor + 28);
+    const extraLen = zip.readUInt16LE(cursor + 30);
+    const commentLen = zip.readUInt16LE(cursor + 32);
+    const localOffset = zip.readUInt32LE(cursor + 42);
+    const name = zip.toString('utf8', cursor + 46, cursor + 46 + nameLen);
+    const localNameLen = zip.readUInt16LE(localOffset + 26);
+    const localExtraLen = zip.readUInt16LE(localOffset + 28);
+    const dataStart = localOffset + 30 + localNameLen + localExtraLen;
+    const raw = zip.subarray(dataStart, dataStart + compressedSize);
+    entries.set(name, method === 0 ? Buffer.from(raw) : inflateRawSync(raw));
+    cursor += 46 + nameLen + extraLen + commentLen;
+  }
+  return entries;
 }
 
 /**
@@ -303,6 +356,142 @@ test('发布后 dist/<locale>/publish-record.json 存在且字段齐全（Wave 5
   expect(Array.isArray((raw as { blocking?: unknown }).blocking)).toBe(true);
   expect(Array.isArray((raw as { excluded?: unknown }).excluded)).toBe(true);
   expect(typeof (raw as { manifestDigest?: unknown }).manifestDigest).toBe('string');
+});
+
+test('发布级升级：组照删到剩 1 张 → 再发布 → 阻塞留档、其余照常（ADR-0052 / 收口批 S3）', async ({
+  page,
+}) => {
+  const workFile = join(PROJECT_DIR, 'content', 'works', '01JD8Q2W3X4Y5Z6A7B8C9DW001.md');
+  const original = readFileSync(workFile, 'utf8');
+  // 山径八帧 8 张 → 剩 1 张：只动 members（封面与现场备注都指 DA001，不用改）。
+  const shrunk = original.replace(
+    /members:\r?\n(?: {2}- 01JD8Q2W3X4Y5Z6A7B8C9DA00\d\r?\n)+/,
+    'members:\n  - 01JD8Q2W3X4Y5Z6A7B8C9DA001\n',
+  );
+  expect(shrunk).not.toBe(original);
+  writeFileSync(workFile, shrunk, 'utf8');
+  try {
+    await page.addInitScript((token: string) => {
+      window.sessionStorage.setItem('psb.studio.token', token);
+    }, readToken());
+
+    await page.goto('/');
+    const nav = page.getByRole('list', { name: '工作台导航' });
+    await nav.getByRole('link', { name: '预览', exact: true }).click();
+
+    // 升级是 warning：预检不拦（逐件阻塞、其余照常），发布按钮可点。
+    await expect(page.getByTestId('publish-precheck')).toContainText('无阻塞结论', {
+      timeout: 120_000,
+    });
+    await expect(page.getByTestId('publish-button')).toBeEnabled();
+    await page.getByTestId('publish-button').click();
+    const dialog = page.locator('[data-psb="confirm-dialog"]');
+    await expect(dialog).toBeVisible();
+    await dialog.locator('[data-psb="confirm-dialog-confirm"]').click();
+    await expect(page.getByTestId('publish-success')).toBeVisible({ timeout: 120_000 });
+
+    // 留档：W001（上一版已公开、现在只剩 1 张）被升级，真 code 落 blocking[] 与 excluded[]；
+    // W005 在上一版就以单成员公开、现在仍是单成员，同样升级——留档里恰好这两件。
+    const record = JSON.parse(
+      readFileSync(join(PROJECT_DIR, 'dist', 'zh-CN', 'publish-record.json'), 'utf8'),
+    ) as {
+      previousPublishId: string | null;
+      blocking: {
+        code: string;
+        pageId: string;
+        target: string;
+        decision: string;
+        origin: string;
+      }[];
+      excluded: { kind: string; id: string; code: string }[];
+    };
+    expect(record.previousPublishId).not.toBeNull();
+    const upgradeCode = 'work.series_single_member';
+    // origin 随 ADR-0054（R2-2）进入留档：升级条目一律 'rule'（excluded[] 不带 origin）。
+    expect(record.blocking).toEqual([
+      {
+        code: upgradeCode,
+        pageId: '01JD8Q2W3X4Y5Z6A7B8C9DW001',
+        target: 'work',
+        decision: 'exclude',
+        origin: 'rule',
+      },
+      {
+        code: upgradeCode,
+        pageId: '01JD8Q2W3X4Y5Z6A7B8C9DW005',
+        target: 'work',
+        decision: 'exclude',
+        origin: 'rule',
+      },
+    ]);
+    expect(record.excluded).toEqual([
+      { kind: 'work', id: '01JD8Q2W3X4Y5Z6A7B8C9DW001', code: upgradeCode },
+      { kind: 'work', id: '01JD8Q2W3X4Y5Z6A7B8C9DW005', code: upgradeCode },
+    ]);
+
+    // 其余内容照常进产物：首页与三件单图作品详情页在，两件升级作品详情页不在。
+    const manifest = JSON.parse(
+      readFileSync(join(PROJECT_DIR, 'dist', 'zh-CN', 'site-manifest.json'), 'utf8'),
+    ) as { pages: { id: string }[]; inputCounts: { works: number } };
+    const pageIds = manifest.pages.map((entry) => entry.id);
+    expect(pageIds).not.toContain('01JD8Q2W3X4Y5Z6A7B8C9DW001');
+    expect(pageIds).not.toContain('01JD8Q2W3X4Y5Z6A7B8C9DW005');
+    for (const kept of [
+      '01JD8Q2W3X4Y5Z6A7B8C9DP001',
+      '01JD8Q2W3X4Y5Z6A7B8C9DW002',
+      '01JD8Q2W3X4Y5Z6A7B8C9DW003',
+      '01JD8Q2W3X4Y5Z6A7B8C9DW004',
+    ]) {
+      expect(pageIds).toContain(kept);
+    }
+    expect(manifest.inputCounts.works).toBe(3);
+  } finally {
+    writeFileSync(workFile, original, 'utf8');
+  }
+});
+
+test('导出 zip：预览构建 → 点「导出 zip」→ exports/ 落 zip，解压含 index.html（ADR-0050）', async ({
+  page,
+}) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/');
+  const nav = page.getByRole('list', { name: '工作台导航' });
+  await nav.getByRole('link', { name: '预览', exact: true }).click();
+
+  // dist/ 存在是导出的前置（precondition / dist-missing）：先构建一次预览，
+  // 状态行给出「构建完成」（build done + probe ready 的合并口径）。
+  await page.getByRole('button', { name: '构建预览' }).click();
+  await expect(page.locator('.psb-preview-status')).toContainText('构建完成', {
+    timeout: 120_000,
+  });
+
+  // 点导出：抓 /api/export 的信封拿绝对路径（同步直回，没有 taskId / SSE）。
+  const exportResponse = page.waitForResponse('**/api/export');
+  await page.locator('[data-psb="export-zip"]').click();
+  const envelope = (await (await exportResponse).json()) as {
+    ok: boolean;
+    value?: { out: string; files: number; bytes: number };
+  };
+  expect(envelope.ok).toBe(true);
+  const out = envelope.value?.out ?? '';
+  expect(out.endsWith('.zip')).toBe(true);
+  expect(existsSync(out)).toBe(true);
+
+  // toast「已导出到 <文件名>」；浏览器模式（Playwright 无壳桥）「在文件夹中显示」不渲染。
+  const toast = page.locator('[data-psb="toast"]');
+  await expect(toast).toContainText(`已导出到 ${basename(out)}`);
+  await expect(toast).toBeHidden({ timeout: 6_000 });
+  await expect(page.locator('[data-psb="export-reveal"]')).toHaveCount(0);
+
+  // zip 内容与 dist/ 布局一致、posix 名（export.ts 的 walk 逐字拼 `/`）：
+  // 正式产物与预览构建两个前缀都该有 index.html（本用例构建过预览、前面用例发布过）。
+  const entries = unzipEntries(readFileSync(out));
+  expect(entries.has('zh-CN/index.html')).toBe(true);
+  expect(entries.has('.preview/zh-CN/index.html')).toBe(true);
+  expect(entries.get('zh-CN/index.html')?.toString('utf8')).toContain('<html');
 });
 
 test('模板换版：选预设 → 四块变更预览 → 确认 → 提示需要重新构建（Wave 5 S6-5 / B1 S4）', async ({

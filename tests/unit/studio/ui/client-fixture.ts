@@ -815,6 +815,25 @@ export function createClientFixture(): StudioClient {
               precondition: { reason: 'not-found' },
             },
       ),
+    // 夹具的导出（ADR-0050）：dist/ 还没构建给 precondition / dist-missing（与真实
+    // 服务端同 reason 同 path），构建过回一份成功载荷（out 是绝对路径形状的样例）。
+    exportZip: () =>
+      Promise.resolve(
+        previewBuilt
+          ? {
+              ok: true as const,
+              value: {
+                out: 'C:/psb-projects/typical/exports/site-20261018-000000.zip',
+                files: 3,
+                bytes: 1024,
+              },
+            }
+          : {
+              ok: false as const,
+              errorKind: 'precondition' as const,
+              precondition: { reason: 'dist-missing', path: 'dist' },
+            },
+      ),
     probePreview: () => Promise.resolve(previewBuilt ? { state: 'ready' } : { state: 'missing' }),
     // 与 buildPreview 的任务 id 同一份假版本号；时间是固定值，测试不做时区断言。
     previewBuild: (): Promise<PreviewBuildView | null> =>
