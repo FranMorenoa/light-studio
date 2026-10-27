@@ -250,36 +250,65 @@ function initialProject(): ProjectView {
       basePath: '',
     },
     settings: { params: { enabled: true } },
-    navigation: [],
+    // 导航与页面 frontmatter 的 inNavigation 字面一致（首页/作品集在导航、关于不在）：
+    // 夹具按 ADR-0057 从这里派生投影，不在 frontmatter 里读第二份。
+    navigation: [
+      { pageId: PAGE_HOME, label: { 'zh-CN': '首页', en: 'Home' }, order: 0 },
+      { pageId: PAGE_GALLERY, label: { 'zh-CN': '作品集', en: 'Gallery' }, order: 1 },
+    ],
     addresses: { 'zh-CN': { [PAGE_HOME]: 'home', [PAGE_GALLERY]: 'works' } },
   };
 }
 
-/** works 列表行的投影：只挑列表需要的四个字段（badge 第一波恒 idle，dirty 是假样）。 */
+/** works 列表行的投影：只挑列表需要的字段（badge 第一波恒 idle，dirty 是假样）。 */
 interface FixtureWorkSummary {
   readonly id: string;
   readonly kind: 'single' | 'series';
   readonly title: string;
   readonly badge: 'idle' | 'dirty';
+  /** 封面素材（ADR-0057 / D-196 派生口径，与真实服务同式）：单图 = assetId、组照 = cover ?? members[0] ?? null。 */
+  readonly coverAssetId: string | null;
 }
 
 function workSummaryOf(content: FixtureWorkContent): FixtureWorkSummary {
   const front = content.frontmatter;
+  const kind = front['kind'] === 'series' ? 'series' : 'single';
+  // 封面口径与真实服务同一式（studio-http.md §3 state 行，ADR-0057）：单图的封面
+  // 就是它唯一的素材；组照显式封面缺省时跟随首张。
+  const coverAssetId =
+    kind === 'single'
+      ? typeof front['assetId'] === 'string'
+        ? front['assetId']
+        : null
+      : typeof front['coverAssetId'] === 'string'
+        ? front['coverAssetId']
+        : Array.isArray(front['members']) && typeof front['members'][0] === 'string'
+          ? front['members'][0]
+          : null;
   return {
     id: typeof front['id'] === 'string' ? front['id'] : '',
-    kind: front['kind'] === 'series' ? 'series' : 'single',
+    kind,
     title: typeof front['title'] === 'string' ? front['title'] : '',
     badge: front['id'] === WORK_ALLEY ? 'dirty' : 'idle',
+    coverAssetId,
   };
 }
 
-/** 页面列表行的投影：列表字段都从同一份页面存储推导（保存后跟着变，S5）；intro 原样带出。 */
-function pageSummaryOf(content: FixturePageContent): NonNullable<StatePayload['pages']>[number] {
+/**
+ * 页面列表行的投影：列表字段都从同一份页面存储推导（保存后跟着变，S5）；intro 与
+ * parentId 原样带出；inNavigation 按 project.navigation 派生（ADR-0057 / D-196，
+ * 与真实服务同式——frontmatter 的 inNavigation 字段不是投影来源）。
+ */
+function pageSummaryOf(
+  content: FixturePageContent,
+  navigation: ProjectView['navigation'],
+): NonNullable<StatePayload['pages']>[number] {
   const front = content.frontmatter;
   const kind = front['kind'];
   const intro = front['intro'];
+  const id = typeof front['id'] === 'string' ? front['id'] : '';
   return {
-    id: typeof front['id'] === 'string' ? front['id'] : '',
+    id,
     kind:
       kind === 'home' || kind === 'about' || kind === 'gallery' || kind === 'detail-preset'
         ? kind
@@ -287,8 +316,9 @@ function pageSummaryOf(content: FixturePageContent): NonNullable<StatePayload['p
     title: typeof front['title'] === 'string' ? front['title'] : '',
     intro:
       typeof intro === 'object' && intro !== null ? { ...(intro as Record<string, string>) } : {},
+    parentId: typeof front['parentId'] === 'string' ? front['parentId'] : null,
     order: typeof front['order'] === 'number' ? front['order'] : 0,
-    inNavigation: front['inNavigation'] === true,
+    inNavigation: navigation.some((entry) => entry.pageId === id),
     withdrawn: front['withdrawn'] === true,
   };
 }
@@ -366,7 +396,9 @@ export function createClientFixture(): StudioClient {
       works: workSummaries(),
       assets: [...FIXTURE_ASSETS],
       collections: collectionSummaries(),
-      pages: [...pageContents.values()].map(pageSummaryOf),
+      pages: [...pageContents.values()].map((content) =>
+        pageSummaryOf(content, project.navigation),
+      ),
     },
   });
 

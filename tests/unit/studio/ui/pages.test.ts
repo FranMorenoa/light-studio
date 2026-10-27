@@ -115,9 +115,9 @@ describe('ProjectOverviewPage', () => {
 
   it('待办卡只列有计数的作品状态，全部干净时给「没有待办」', () => {
     const works: readonly WorkSummaryView[] = [
-      { id: 'w1', kind: 'single', title: '巷口', badge: 'dirty' },
-      { id: 'w2', kind: 'series', title: '潮汐之间', badge: 'stale' },
-      { id: 'w3', kind: 'single', title: '窗', badge: 'idle' },
+      { id: 'w1', kind: 'single', title: '巷口', badge: 'dirty', coverAssetId: null },
+      { id: 'w2', kind: 'series', title: '潮汐之间', badge: 'stale', coverAssetId: null },
+      { id: 'w3', kind: 'single', title: '窗', badge: 'idle', coverAssetId: null },
     ];
     const html = render(
       createElement(ProjectOverviewPage, { project: PROJECT, counts: COUNTS, works }),
@@ -132,7 +132,7 @@ describe('ProjectOverviewPage', () => {
       createElement(ProjectOverviewPage, {
         project: PROJECT,
         counts: COUNTS,
-        works: [{ id: 'w3', kind: 'single', title: '窗', badge: 'idle' }],
+        works: [{ id: 'w3', kind: 'single', title: '窗', badge: 'idle', coverAssetId: null }],
       }),
     );
     expect(clean).toContain(messages.overview.todoNone);
@@ -245,6 +245,7 @@ describe('PagesPage', () => {
         kind: 'home',
         title: '首页',
         intro: { 'zh-CN': '站点入口。' },
+        parentId: null,
         order: 0,
         inNavigation: true,
         withdrawn: false,
@@ -254,6 +255,7 @@ describe('PagesPage', () => {
         kind: 'about',
         title: '关于',
         intro: {},
+        parentId: null,
         order: 1,
         inNavigation: false,
         withdrawn: false,
@@ -273,6 +275,7 @@ describe('PagesPage', () => {
         kind: 'home',
         title: '首页',
         intro: {},
+        parentId: null,
         order: 0,
         inNavigation: true,
         withdrawn: false,
@@ -291,6 +294,7 @@ describe('PagesPage', () => {
         kind: 'home',
         title: '首页',
         intro: {},
+        parentId: null,
         order: 0,
         inNavigation: true,
         withdrawn: false,
@@ -300,6 +304,7 @@ describe('PagesPage', () => {
         kind: 'about',
         title: '关于',
         intro: { 'zh-CN': '作者与联系方式。' },
+        parentId: null,
         order: 1,
         inNavigation: true,
         withdrawn: false,
@@ -309,6 +314,7 @@ describe('PagesPage', () => {
         kind: 'gallery',
         title: '作品集',
         intro: { 'zh-CN': '按合集组织。' },
+        parentId: null,
         order: 2,
         inNavigation: false,
         withdrawn: true,

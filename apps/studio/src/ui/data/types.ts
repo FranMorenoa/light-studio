@@ -122,6 +122,12 @@ export interface WorkSummaryView {
   readonly kind: 'single' | 'series';
   readonly title: string;
   readonly badge: 'idle' | 'dirty' | 'saved' | 'checked' | 'fresh' | 'stale' | 'failed';
+  /**
+   * 封面素材的派生投影（studio-http.md §3 state 行，ADR-0057 / D-196）：
+   * 单图 = 该作品 `assetId`、组照 = `coverAssetId ?? members[0] ?? null`；
+   * 缩略图字节走 `/api/asset/:id/image`，这里只给 id。
+   */
+  readonly coverAssetId: string | null;
 }
 
 /** 页面列表行（界面视图），同上：B 树未提供时为 undefined。 */
@@ -135,7 +141,15 @@ export interface PageSummaryView {
    * 是本地化映射；界面列表取源语言那条显示。
    */
   readonly intro: Localized<string>;
+  /**
+   * `parentId` 原样投影（ADR-0057 / D-196）：页面树据此组层级，根页为 `null`。
+   */
+  readonly parentId: string | null;
   readonly order: number;
+  /**
+   * 按 `Project.navigation` 派生（ADR-0057 / D-196）：导航表里有该页的条目即
+   * `true`；frontmatter 的 `Page.inNavigation` 字段保留但不再是权威。
+   */
   readonly inNavigation: boolean;
   readonly withdrawn: boolean;
 }

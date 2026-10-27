@@ -1006,6 +1006,7 @@ const VIEW_PAGES: readonly PageSummaryView[] = [
     kind: 'gallery',
     title: '作品集',
     intro: {},
+    parentId: null,
     order: 1,
     inNavigation: true,
     withdrawn: false,
@@ -1013,9 +1014,9 @@ const VIEW_PAGES: readonly PageSummaryView[] = [
 ];
 
 const VIEW_WORKS: readonly WorkSummaryView[] = [
-  { id: W001, kind: 'single', title: '山径一', badge: 'idle' },
-  { id: W002, kind: 'single', title: '山径二', badge: 'idle' },
-  { id: W003, kind: 'single', title: '山径三', badge: 'idle' },
+  { id: W001, kind: 'single', title: '山径一', badge: 'idle', coverAssetId: ASSET_A },
+  { id: W002, kind: 'single', title: '山径二', badge: 'idle', coverAssetId: ASSET_A },
+  { id: W003, kind: 'single', title: '山径三', badge: 'idle', coverAssetId: ASSET_A },
 ];
 
 const VIEW_ASSETS: readonly AssetSummaryView[] = [

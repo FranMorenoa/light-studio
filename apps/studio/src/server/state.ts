@@ -770,37 +770,79 @@ export interface CollectionSummary {
   readonly workIds: readonly string[];
 }
 
+/**
+ * `state` 追加的作品列表行（studio-http.md §3 state 行）。`badge` 第一波恒为 `idle`，
+ * 界面拿到 CHK 结果后自己标；服务端不维护第二份状态（红线 2）。
+ * `coverAssetId` 是**派生投影**（ADR-0057 / D-196）：单图 = 该作品 `assetId`、组照 =
+ * `coverAssetId ?? members[0] ?? null`——「封面」口径一处收口，界面不再自己推导。
+ */
+export interface WorkSummary {
+  readonly id: string;
+  readonly kind: 'single' | 'series';
+  readonly title: string;
+  readonly badge: 'idle';
+  readonly coverAssetId: string | null;
+}
+
+/**
+ * `state` 追加的页面列表行（studio-http.md §3 state 行）。`parentId` / `title` /
+ * `intro` 是 PageSchema 值的原样投影；`inNavigation` 是**派生投影**（ADR-0057 /
+ * D-196）：按 `Project.navigation` 计算 `navigation.some(e => e.pageId === page.id)`，
+ * frontmatter 的 `Page.inNavigation` 字段保留但不再是投影来源。
+ */
+export interface PageSummary {
+  readonly id: string;
+  readonly kind: 'home' | 'about' | 'gallery' | 'detail-preset' | 'custom';
+  readonly title: string;
+  /** `Localized<string>` 原样投影（studio-http.md §3 state 行，ADR-0026 拍板）。 */
+  readonly intro: Readonly<Record<string, string>>;
+  readonly parentId: string | null;
+  readonly order: number;
+  readonly inNavigation: boolean;
+  readonly withdrawn: boolean;
+}
+
 export interface StateSummaries {
-  works: readonly {
-    readonly id: string;
-    readonly kind: 'single' | 'series';
-    readonly title: string;
-    readonly badge: 'idle';
-  }[];
-  pages: readonly {
-    readonly id: string;
-    readonly kind: 'home' | 'about' | 'gallery' | 'detail-preset' | 'custom';
-    readonly title: string;
-    /** `Localized<string>` 原样投影（studio-http.md §3 state 行，ADR-0026 拍板）。 */
-    readonly intro: Readonly<Record<string, string>>;
-    readonly order: number;
-    readonly inNavigation: boolean;
-    readonly withdrawn: boolean;
-  }[];
+  works: readonly WorkSummary[];
+  pages: readonly PageSummary[];
   assets: readonly AssetSummary[];
   collections: readonly CollectionSummary[];
 }
 
 function summariesPayload(layers: {
+  readonly project: { readonly navigation: ReadonlyArray<{ readonly pageId: string }> };
   readonly pages: readonly unknown[];
   readonly works: readonly unknown[];
   readonly assets: readonly unknown[];
   readonly collections: readonly unknown[];
 }): StateSummaries {
+  // inNavigation 的派生源（ADR-0057 / D-196）：Project.navigation 是唯一真相，
+  // 这里只读导航条目的 pageId；条目形状由 ProjectSchema 把关（容错口径与现有投影一致）。
+  const inNavigationOf = (pageId: string): boolean =>
+    layers.project.navigation.some((entry) => entry.pageId === pageId);
   return {
     works: layers.works.map((entry) => {
-      const work = entry as { id: string; kind: 'single' | 'series'; title: string };
-      return { id: work.id, kind: work.kind, title: work.title, badge: 'idle' as const };
+      const work = entry as {
+        id: string;
+        kind: 'single' | 'series';
+        title: string;
+        assetId?: string;
+        coverAssetId?: string | null;
+        members?: readonly string[];
+      };
+      return {
+        id: work.id,
+        kind: work.kind,
+        title: work.title,
+        badge: 'idle' as const,
+        // 封面口径（ADR-0057 / D-196）：单图的封面就是它唯一的素材；组照显式封面
+        // 缺省时跟随首张（D-130）。schema 合法数据下 members 非空，null 终点只是
+        // 保持总函数。
+        coverAssetId:
+          work.kind === 'single'
+            ? (work.assetId ?? null)
+            : (work.coverAssetId ?? work.members?.[0] ?? null),
+      };
     }),
     pages: layers.pages.map((entry) => {
       const page = entry as {
@@ -808,8 +850,8 @@ function summariesPayload(layers: {
         kind: 'home' | 'about' | 'gallery' | 'detail-preset' | 'custom';
         title: string;
         intro: Record<string, string>;
+        parentId: string | null;
         order: number;
-        inNavigation: boolean;
         withdrawn: boolean;
       };
       return {
@@ -819,8 +861,9 @@ function summariesPayload(layers: {
         // intro 是 Localized<string>（PageSchema 值原样投影，studio-http.md §3
         // state 行）：浅拷贝防外部改到层缓存，界面列表取源语言那条显示。
         intro: { ...page.intro },
+        parentId: page.parentId,
         order: page.order,
-        inNavigation: page.inNavigation,
+        inNavigation: inNavigationOf(page.id),
         withdrawn: page.withdrawn,
       };
     }),

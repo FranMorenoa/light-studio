@@ -58,6 +58,7 @@ const PAGES: readonly PageSummaryView[] = USAGE.map((page) => ({
   kind: page.kind as PageSummaryView['kind'],
   title: page.title,
   intro: { 'zh-CN': '' },
+  parentId: null,
   order: 0,
   inNavigation: false,
   withdrawn: false,
