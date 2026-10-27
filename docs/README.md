@@ -88,6 +88,7 @@ status: living
 - [ADR-0052：M04-R05「曾公开一图组照」发布级升级——按 D-038 既有设计在 validation 装配层实现，不新增 code](adr/0052-publish-level-series-single-member.md)
 - [ADR-0053：`psb check --level publish` / `psb verify` 呈现发布级升级——值契约增 `wouldBlock[]`（只增字段）](adr/0053-check-publish-level-would-block.md)
 - [ADR-0054：`publish-record.json` 的 `blocking[]` 增 `origin` 字段——区分「用户排除」与「规则升级排除」](adr/0054-publish-record-blocking-origin.md)
+- [ADR-0055：ADR-0053 勘误——显式 `--level publish` 展开为完整检查（`--level` 语义的唯一改动点）](adr/0055-publish-level-full-check-erratum.md)
 
 ## 开发与发布（dev/）
 

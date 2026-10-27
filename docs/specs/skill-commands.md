@@ -314,7 +314,7 @@ sources:
 
 | 参数 | 类型 | 必填 | 默认 | 校验规则 |
 | --- | --- | --- | --- | --- |
-| `--level <save\|relation\|source\|publish>` | 枚举，可重复 | 否 | `save,relation,source` | 取值必须来自 `checks.md` §2 的四级；重复即累加 |
+| `--level <save\|relation\|source\|publish>` | 枚举，可重复 | 否 | `save,relation,source` | 取值必须来自 `checks.md` §2 的四级；重复即累加；**显式含 `publish` 时按 `checks.md` §2「发布是完整的一轮检查」展开为全四级**，`value.level` 报告展开后的级别集（ADR-0055 / D-194） |
 | `--only <CHK-xx>` | 枚举，可重复 | 否 | 无 | 必须是 `checks.md` §3 里存在的规则号；与 `--level` 同时给时以 `--only` 为准 |
 | `--assert-writable` | 布尔 | 否 | 关闭 | 仅影响 `value.readonly` 与退出码（不可写则 3） |
 
