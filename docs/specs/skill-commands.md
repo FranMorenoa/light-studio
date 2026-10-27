@@ -318,11 +318,12 @@ sources:
 | `--only <CHK-xx>` | 枚举，可重复 | 否 | 无 | 必须是 `checks.md` §3 里存在的规则号；与 `--level` 同时给时以 `--only` 为准 |
 | `--assert-writable` | 布尔 | 否 | 关闭 | 仅影响 `value.readonly` 与退出码（不可写则 3） |
 
-- **读**：五 scope 的输入文件（`build-output.md` §4.3）；`--level publish` 另读 `dist/<locale>/site-manifest.json` 与产物字节。
+- **读**：五 scope 的输入文件（`build-output.md` §4.3）；`--level publish` 另读 `dist/<locale>/site-manifest.json`、产物字节与 `dist/<locale>/publish-record.json`（末者供发布级升级判定，ADR-0053；缺失、损坏或形状不对一律不注入、不报错）。保存 / 关系 / 来源三级不读发布记录。
 - **写**：**一个字节都不写**。结论只活在进程内存里，不写缓存、不写 `dist/`、不写 `.drafts/`（`checks.md` §6 末条）。
 - **不 commit、不取锁**（§4.2）。
 - **退出码**：`0` 无阻塞结论；`1` 存在 `verdict: 'fail'`（含发布级 `stale`）；`2` 非项目、参数非法、zod 失败；`4` 读盘失败；`6` 清单 `schemaVersion` 无法识别。
 - **`--level publish` 且 `dist/` 不存在**：不是错误。CHK-12 的结论为 `verdict: 'stale'` 并发出 `build.stale`，此时按 §3.3 判退出码 1（因为是发布级 stale），`value.artifactPresent: false` 说明原因。
+- **`--level publish` 的成功值另带 `wouldBlock[]`（ADR-0053 / D-192）**：元素 `{ code, target, reason }`，陈述「若现在发布，这些件会被逐件挡下」（当前唯一来源是曾公开的一图组照，`reason: 'previously-published'`，语义见 `checks.md` C-Q01）。**仅发布级、仅命中时出现且非空**，其余情况整个键省略（不是空数组）。三条约束：① 只是增字段（§3.2 第 6 条），既有键名、类型与语义一字不动；② **不复制诊断**——每项的 `(code, target)` 必须同时出现在本次 `conclusions[].diagnostics` 里，且不带 `params` / `evidence` / 文案（§3.2 第 5 条：它是「诊断 + 一项诊断里没有的额外事实」推出的判定，不是诊断的第二份存放）；③ **不改退出码**——升级条目是 `warning` 级，退出码仍只由 `verdict` 决定（阻塞发生在发布动作，只读命令只陈述「将会被挡」）。别名 `verify` 走同一路径、带同一字段，§9 断言 5 的逐字节等价不受影响。
 
 ### 5.3 `psb build`
 
@@ -342,9 +343,9 @@ sources:
 | 参数 | 类型 | 必填 | 默认 | 校验规则 |
 | --- | --- | --- | --- | --- |
 | `--locale <tag>` | 语言标签，可重复 | 否 | 全部已声明的语言 | 同上 |
-| `--exclude <kind:id>` | `kind:id`，可重复 | 否 | 无 | `kind` ∈ `page` / `work`；`id` 是 ULID 且必须存在；**实际从产物中排除**并写进 `publish-record.json` 的 `blocking[].decision`（M07-R08 逐件留档）；首页不可排除 |
+| `--exclude <kind:id>` | `kind:id`，可重复 | 否 | 无 | `kind` ∈ `page` / `work`；`id` 是 ULID 且必须存在；**实际从产物中排除**并写进 `publish-record.json` 的 `blocking[]`（`decision: 'exclude'` + `origin: 'user'`，M07-R08 逐件留档、ADR-0054）；首页不可排除 |
 
-- **排除语义（D-162）**：被排除页面不进 HTML / `site-manifest.json` / 导航，地址不输出；被排除作品不进任何 `follow` / `fixed` 来源的解析与计数，只有它引用的素材不进 dist；`fixed` 里显式列出的被排除作品直接过滤，不报错。引用闭包按排除后的集合重算（`build-output.md` §1 C3）。`publish-record.json` 的形状不变：`blocking[]` 保留 `decision: 'exclude'`，`excluded[]` 只记实际未进入产物的实体，显式排除的 `code` 为空串。
+- **排除语义（D-162）**：被排除页面不进 HTML / `site-manifest.json` / 导航，地址不输出；被排除作品不进任何 `follow` / `fixed` 来源的解析与计数，只有它引用的素材不进 dist；`fixed` 里显式列出的被排除作品直接过滤，不报错。引用闭包按排除后的集合重算（`build-output.md` §1 C3）。`publish-record.json` 的 `blocking[]` 保留 `decision: 'exclude'` 并带 `origin`（ADR-0054 / D-193）：用户 `--exclude` 写 `origin: 'user'` 且 `code` 为空串，规则升级的逐件排除写 `origin: 'rule'` 且 `code` 为真 code（当前唯一是曾公开的一图组照 `work.series_single_member`，ADR-0052）；`excluded[]` 只记实际未进入产物的实体，不带 `origin`。
 - **首页不可排除**：`--exclude page:<首页 id>` 以 `usage`、退出码 2 拒绝（产物必须有首页）。
 - **悬空目录目标拒绝**：任一未排除页面的 `catalog` 条目 `target.kind = 'page'` 指向被排除页面时，以 `precondition`、`reason: 'invalid-state'`、退出码 2 拒绝，顶层 `diagnostics[]` 用 `page.catalog_target_missing` 列出引用页、模块序号与条目；导航项指向被排除页面则直接移除，不算悬空。
 - **前置**：必须**重新构建**（`build-output.md` §6：不接受把 `.preview/` 改名转正）。构建后校验 `site-manifest.sourceFingerprints` 与工作区一致，不一致即 `errorKind: 'precondition'`、`reason: 'manifest-mismatch'`、退出码 2（`build-output.md` §10：这是拒绝，不是诊断）。

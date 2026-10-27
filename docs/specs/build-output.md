@@ -324,8 +324,8 @@ build  --preview--> dist/.staging/<locale>-<id>/  --rename--> dist/.preview/<loc
 | `publishedAt` | ISO 8601 | 发布时间（仅展示，不参与指纹） |
 | `previousPublishId` | `ulid｜null` | 上一次发布（回滚指针） |
 | `manifestDigest` | `sha256` | 整个 `site-manifest.json` 规范序列化后的摘要 |
-| `blocking[]` | `{code, pageId, target, decision}` | 逐件阻塞留档（M07-R08）：被排除的页面/作品、原因 code、用户选择（排除 / 修复后重发） |
-| `excluded[]` | `{kind, id, code}` | **实际未进入本次产物的实体**（显式 `--exclude` 的 `code` 为空串；如只剩一张图的组照，M04-R05） |
+| `blocking[]` | `{code, pageId, target, decision, origin}` | 逐件阻塞留档（M07-R08）：被排除的页面/作品、原因 code、**处置**（`decision`：排除 / 修复后重发）、**来源**（`origin`：`user` = 用户 `--exclude`，`rule` = 规则升级导致的逐件排除，ADR-0054 / D-193）。旧记录缺 `origin` 时按 `code === '' ? 'user' : 'rule'` 推断 |
+| `excluded[]` | `{kind, id, code}` | **实际未进入本次产物的实体**（用户 `--exclude` 的 `code` 为空串；规则升级排除的写真 code，如只剩一张图且曾公开的组照，M04-R05 / ADR-0052）。**不带 `origin`**——「谁决定的」归 `blocking[]`，两处都写就是同一事实两处存放 |
 
 **撤回**：撤回不是删除产物，而是用一次新发布覆盖（`previousPublishId` 指向被撤回的那次），并在 `blocking[]` 里记录撤回依据（引用影响清单）。产物文件本身由 `.trash/` 保留上一版，可与 `previousPublishId` 交叉核对。
 

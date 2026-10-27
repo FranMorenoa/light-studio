@@ -86,11 +86,14 @@ status: living
 - [ADR-0050：Studio「导出 zip」按钮——`POST /api/export` 同步直回，复用 `runExport` 落 `<project>/exports/`](adr/0050-studio-export-zip.md)
 - [ADR-0051：`skill-commands.md` §2.1 落地阶段列勘误——13 条内容与结构命令「待实现」改「阶段 2」](adr/0051-skill-commands-implementation-labels-erratum.md)
 - [ADR-0052：M04-R05「曾公开一图组照」发布级升级——按 D-038 既有设计在 validation 装配层实现，不新增 code](adr/0052-publish-level-series-single-member.md)
+- [ADR-0053：`psb check --level publish` / `psb verify` 呈现发布级升级——值契约增 `wouldBlock[]`（只增字段）](adr/0053-check-publish-level-would-block.md)
+- [ADR-0054：`publish-record.json` 的 `blocking[]` 增 `origin` 字段——区分「用户排除」与「规则升级排除」](adr/0054-publish-record-blocking-origin.md)
 
 ## 开发与发布（dev/）
 
 - [B2 任务书：站点模板内容（黑金单方向，产品级重建）](dev/b2-templates-brief.md)
 - [Cimaise 摄影模板移植任务书](dev/cimaise-template-migration-brief.md) —— 在不复制 Cimaise 服务端运行时的前提下，把其成熟的摄影展示版式重建为本项目可验证、可换版、可静态发布的模板
+- [收口批任务书：Studio「导出 zip」按钮（ADR-0050）+ M04-R05 发布级升级（ADR-0052）](dev/closeout-brief.md)
 - [托管出口指引（四类出口）](dev/hosting-exits.md) —— 面向站长的部署出口指南——zip 手动上传、对象存储、托管平台、自托管四条路各写「前置条件 → 步骤 → 常见坑」，全部从 build-output.md 的产物事实出发，不发明未实现的开关
 - [夜间推进简报（Wave 3）](dev/overnight-brief.md)
 - [并行工作树](dev/parallel-worktrees.md) —— 什么时候值得拆工作树、目录与分支怎么命名、每个树的硬边界、一轮结束必须写什么、主会话怎么汇流并删树
