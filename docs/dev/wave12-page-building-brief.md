@@ -105,13 +105,13 @@ sources:
 | 动作 | 入口 | 行为 | 约束 |
 | --- | --- | --- | --- |
 | 新建 | 页面页头主按钮 + 列表空态 | 三步向导（见 §2.3） | 首页不可新建；`detail-preset` 至多一个（I-09） |
-| 复制 | 行菜单「复制页面」 | 新 ULID、标题与模块原样复制、地址按语言加 `-2`/`-3`、不复制导航、`withdrawn: false`、`order` 排在原页之后 | 任一语言地址冲突即自动加序号；复制不修改任何用户文字 |
+| 复制 | 行菜单「复制页面」 | 新 ULID、标题与模块原样复制、地址按语言加 `-2`/`-3`、不复制导航、`withdrawn: false`、`order` 排在原页之后 | 任一语言地址冲突即自动加序号；复制不修改任何用户文字；首页与详情预设页不可复制（`invalid-state` / `detail-preset-exists`），行菜单不提供入口 |
 | 打开 | 行点击 | `#/pages/<id>` | — |
 | 撤下 / 取回 | 行菜单 + 检查器开关 | 写 `Page.withdrawn` | 撤下后站点与导航都不出现；地址保留（既有语义） |
 | 删除 | 行菜单两段式确认 | 进 `.trash/`、移除导航条目、`detached` 记槽位与子页 | 首页拒绝（`home-protected`）；**有子页拒绝**（`has-children`，新增） |
 | 排序（12-B） | 列表拖拽 / 行菜单上移下移 | 写 `order` | 同级内排序；首页恒为第一 |
 | 改父级（12-B） | 检查器「页面设置」 | 写 `parentId` | `invalid-parent` / `parent-cycle`；子页地址前缀不合法时拒绝并列出子页 |
-| 改地址（12-B） | 检查器「页面设置」按语言一行 | 写 `project.addresses.<locale>.<id>` | I-01 / I-02；提示旧地址会生成跳转存根页（ADR-0048） |
+| 改地址（12-B） | 检查器「页面设置」按语言一行 | 写 `project.addresses.<locale>.<id>` | I-01 / I-02；I-07 两向（自身前缀与子页前缀——子页前缀将不合法时拒绝并列出子页）；提示旧地址会生成跳转存根页（ADR-0048） |
 
 页面状态 = `{ 正常, 撤下, 该语言未发布 }`，列表行用三种徽章表达；「该语言未发布」= 当前预览语言的地址表里没有该页 id。
 
@@ -259,13 +259,13 @@ sources:
 **口径**
 
 - `POST /api/content/page`：`{ kind, title, address, parentId?, order?, inNavigation? }` → 写页面文件 + 源语言地址（+ 可选导航）；`kind: 'home'` 拒绝；`detail-preset` 已存在拒绝。
-- `POST /api/content/page/:id/duplicate`：新 ULID、标题与模块原样、各语言地址加序号、不复制导航、`withdrawn: false`、`order` 紧随原页。
+- `POST /api/content/page/:id/duplicate`：新 ULID、标题与模块原样、各语言地址加序号、不复制导航、`withdrawn: false`、`order` 紧随原页；原页 `kind: 'home'` / `'detail-preset'` 拒绝（`invalid-state` / `detail-preset-exists`）。
 - 删除守卫：有子页给 `precondition` / `has-children` + `children[]`。
 - 全部在 `.lock` 内、原子写；零新增诊断 code。
 
 **验收**
 
-- 端点测试 ≥8 条：创建成功与文件形状 / 地址重复 / 地址格式 / 父页不存在 / 详情预设已存在 / 复制成功与地址自增 / 子页删除被拒 / 首页创建被拒。
+- 端点测试 ≥10 条：创建成功与文件形状 / 地址重复 / 地址格式 / 父页不存在 / 详情预设已存在 / 复制成功与地址自增 / 复制首页被拒 / 复制详情预设被拒 / 子页删除被拒 / 首页创建被拒。
 - 创建后 `pnpm fixtures:verify` 不受影响（`typical` 零改动）。
 
 #### S2 页面列表、新建向导与导航编辑器
@@ -332,9 +332,9 @@ sources:
 
 - 检查器「页面设置」：父级（排除自身与后代）、同级排序、地址按语言一行（`AddressInput`）。
 - `POST /api/content/page/:id/structure` 与 `POST /api/content/page/:id/address`（ADR-0056 已定形状）。
-- 校验：`duplicate-address` / I-02 格式 / I-07 子页前缀 / `invalid-parent` / `parent-cycle`；改父级导致子页前缀不合法时拒绝并列出子页。
+- 校验：`duplicate-address` / I-02 格式 / I-07 两向（改父级或改本页地址致子页前缀不合法时拒绝并列出子页，`invalid-state` + 顶层 `children[]`）/ `invalid-parent` / `parent-cycle`。
 - 改地址后提示「旧地址会自动保留跳转页」（ADR-0048 的 `moved-alias`，仅在上一版产物存在时生成）。
-- 验收：端点测试 6 条 + e2e「改地址 → 重建 → 旧地址 200」。
+- 验收：端点测试 7 条 + e2e「改地址 → 重建 → 旧地址 200」。
 
 #### S8 组装深度
 

@@ -22,9 +22,9 @@
 
 请求 `{ kind: 'about' | 'gallery' | 'custom' | 'detail-preset', title: string, address: string, parentId?: string | null, order?: number, inNavigation?: boolean }` → 成功 `{ id }`。
 
-- 服务端生成 ULID 与 `createdAt`；`withdrawn: false`、`modules: []`、`intro: { [sourceLocale]: '' }`（空串，不代写任何会印在站上的句子，M09-R02）；`inNavigation` 初值 `false`（M05-R02 自建页不自动入导航）。请求带 `inNavigation: true` 时**同锁**追加导航条目 `{ pageId, label: { [sourceLocale]: title }, order: 末尾 }` 并按 ADR-0057 §2.2 的两处字面一致口径把本页 frontmatter 的 `inNavigation` 回写为 `true`。
+- 服务端生成 ULID（`Page` 无 `createdAt` 字段，data-model §6.2 不增字段）；`withdrawn: false`、`modules: []`、`intro: { [sourceLocale]: '' }`（空串，不代写任何会印在站上的句子，M09-R02）；`inNavigation` 初值 `false`（M05-R02 自建页不自动入导航）。请求带 `inNavigation: true` 时**同锁**追加导航条目 `{ pageId, label: { [sourceLocale]: title }, order: 末尾 }` 并按 ADR-0057 §2.2 的两处字面一致口径把本页 frontmatter 的 `inNavigation` 回写为 `true`。
 - 地址**只写源语言**：`project.addresses[sourceLocale][id] = address`，其余语言不写（默认「未发布此页」，12-B 页面设置里补）。页面文件与 `project.json` 同锁原子写。
-- `order` 省略 = 同级（同 `parentId`）最大值 +1（空同级为 0，与合集创建同式）；`parentId` 省略或 `null` = 根。
+- `order` 省略 = 同级（同 `parentId`）最大值 +1（空同级为 0，与合集创建同式）；显式 `order` 非整数或 `< 0` → `usage`，插入时同级 `order` 大于等于给定值的页面顺延 +1（与复制同式）；`parentId` 省略或 `null` = 根。
 - 拒绝条件（信封按 `studio-http.md` §2，业务失败 HTTP 200）：
   - `kind: 'home'` → `usage`（首页不是可新建的类型）；
   - `title` trim 后为空或超过 20 个字素（I-03）→ `usage`；
@@ -36,9 +36,10 @@
 
 #### 2) `POST /api/content/page/:id/duplicate`（复制，12-A S1 实现；body 可省略）
 
-成功 `{ id }`（新 ULID）。标题、`intro`、`modules` 原样深拷贝；`withdrawn: false`；**不复制导航**；`parentId` 与原页相同；`order` 紧随原页（同级 `order` 大于原页者顺延 +1）。
+成功 `{ id }`（新 ULID）。标题、`intro`、`modules` 原样深拷贝；`withdrawn: false`；**不复制导航**（新页 `inNavigation: false`，与 ADR-0057 §2.2 的「两处字面一致」口径同向）；`parentId` 与原页相同；`order` 紧随原页（同级 `order` 大于原页者顺延 +1）。
 
-- 地址自增：对**每个**「地址表里存在该页地址」的语言，在地址最后一段追加 `-2`，仍冲突则 `-3`、`-4`……直到不冲突；无地址的语言保持无地址。不修改任何用户文字（包括标题——「副本」之类的字不代写，改标题是用户的动作）。
+- 拒绝条件：原页 `kind: 'home'` → `precondition` / `invalid-state`（首页唯一，复制出第二个首页无处成立）；原页 `kind: 'detail-preset'` → `precondition` / `detail-preset-exists`（复制即违反 I-09）；界面（S2）对这两类行不提供复制入口。
+- 地址自增：对**每个**「地址表里存在该页地址」的语言，在地址最后一段追加 `-2`，仍冲突则 `-3`、`-4`……直到不冲突；无地址的语言保持无地址。自增结果超过 I-02 的 60 字素上限 → `precondition` / `invalid-state`（不静默截断用户选的地址）。不修改任何用户文字（包括标题——「副本」之类的字不代写，改标题是用户的动作）。
 - 复制的是源页当前盘面；找不到原页给 `precondition` / `not-found`。
 
 #### 3) `POST /api/content/page/:id/structure`（结构，12-B S7 实现）
@@ -47,13 +48,14 @@
 
 - `parentId` 指向不存在的页面 → `precondition` / `invalid-parent`；指向自己或自己的后代 → `precondition` / `parent-cycle`（与合集换父同款信封，ADR-0026 D-136-2）。
 - `order` 非整数或 `< 0` → `usage`；同级重排（原页移走后兄弟页顺延）一次写完，锁内原子。
-- 本路由**不改地址**；改父级导致子页地址前缀不再合法（I-07）时拒绝并在信封顶层列出不合法的子页（S7 落地具体形状，复用既有「拒绝并列子页」惯例）。
+- 本路由**不改地址**；改父级导致子页地址前缀不再合法（I-07）时拒绝：`precondition` / `invalid-state` + 信封顶层 `children: string[]`（不合法子页 id，与删除守卫的顶层 `children` 同形）；级联改写子页地址不在本路由，需要时另开 ADR。
 
 #### 4) `POST /api/content/page/:id/address`（地址，12-B S7 实现）
 
 请求 `{ locale: string, address: string }` → 成功 `{ id }`。
 
 - `locale` 不在 `site.locales` → `usage`；格式 / 保留字同创建路由口径（`checkAddressFormat` / `RESERVED_ADDRESSES`，不另写正则）→ `usage`；同语言重复（I-01）→ `precondition` / `duplicate-address`。
+- I-07 两个方向都在锁内判：**向上**——本页有父页且父页在同语言有地址时，新地址必须以「父页同语言地址 + `/`」开头，否则 `usage`（与创建路由同口径）；**向下**——本页在同语言有子页时，改后子页地址前缀不再合法 → `precondition` / `invalid-state` + 信封顶层 `children: string[]`（与 structure 路由同形；级联改写需要另开 ADR）。
 - 锁内只改 `project.addresses[locale][id]`，页面文件不动。改地址后旧地址的 `moved-alias` 跳转存根页语义**不变**（ADR-0048 已接线：上一版产物 manifest 里有该页旧地址时，重建自动生成存根页），本路由不做额外动作。
 
 #### 5) 删除守卫（12-A S1 实现）
@@ -78,7 +80,7 @@
 
 - `docs/architecture/studio-http.md` §3：新增四条路由行（create / duplicate / structure / address）、页面删除行补「有子页拒绝」与 `detached` 子页分量恒空说明；§5 补一句导航写入说明（见 ADR-0057）。本文授权的改动以 §3 点名范围为限，超出即停。
 - `docs/adr/0026-wave4-studio.md` §3 词表：表尾追加 `home-protected` / `duplicate-address` / `detail-preset-exists` 三行（只加行不改旧行）与「`address.duplicate` ≠ `duplicate-address`」辨析一句。
-- 实现（后续切片）：S1 落创建 / 复制 / 删除守卫 + 端点测试 ≥8 条（任务书 §5 S1 验收）；12-B S7 落结构 / 地址 + 测试 6 条（§5 S7 验收）；`apps/studio/src/ui/data/client.ts` 与 `types.ts` 的请求类型随实现同步（S1 / S7 各自落）。
+- 实现（后续切片）：S1 落创建 / 复制 / 删除守卫 + 端点测试 ≥10 条（任务书 §5 S1 验收）；12-B S7 落结构 / 地址 + 测试 7 条（§5 S7 验收）；`apps/studio/src/ui/data/client.ts` 与 `types.ts` 的请求类型随实现同步（S1 / S7 各自落）。
 - `messages.ts`：`duplicate-address` / `detail-preset-exists`（及 `has-children` 页面侧文案）补中英双份按 token 查表（实现批落）。
 - `packages/project-io` / `packages/core-schema` 零改动：地址格式与保留字直接 import 既有导出（`apps/studio` 已依赖 core-schema），页面文件写入复用 `writeTextAtomic` / `writeFrontMatter` / `writeProject`。
 - `pnpm fixtures:verify` 不受影响（typical 夹具零改动）；`ADR-0044` §2.2-2 的词表回填遗留由本批结清。
@@ -86,6 +88,6 @@
 ## 3. 验收
 
 1. `studio-http.md` §3 / §5 的修订与本文 §2.2 一致；ADR-0026 §3 词表三行齐、辨析句在；`pnpm docs:check` 9 条规则全绿（ADR 编号连续、索引收编）。
-2. S1 批：`POST /api/content/page` 成功时页面文件形状（`withdrawn: false`、`modules: []`、`intro` 源语言空串、地址只落源语言）、四种拒绝（地址重复 / 格式、父页不存在、`detail-preset` 已存在、`kind: 'home'`）；复制成功与地址自增（`-2` / `-3`）；有子页删除被拒（`has-children` + `children[]`）；无子页删除照常、`detached` 无子页分量——端点测试 ≥8 条（任务书 §5 S1）。
-3. 12-B S7 批：structure 的 `invalid-parent` / `parent-cycle` / `order` 拒绝与同级重排；address 的 locale / 格式 / 重复拒绝与「只改地址表」——测试 6 条（任务书 §5 S7）。
+2. S1 批：`POST /api/content/page` 成功时页面文件形状（`withdrawn: false`、`modules: []`、`intro` 源语言空串、地址只落源语言）、四种拒绝（地址重复 / 格式、父页不存在、`detail-preset` 已存在、`kind: 'home'`）；复制成功与地址自增（`-2` / `-3`）、复制首页与详情预设页被拒；有子页删除被拒（`has-children` + `children[]`）；无子页删除照常、`detached` 无子页分量——端点测试 ≥10 条（任务书 §5 S1）。
+3. 12-B S7 批：structure 的 `invalid-parent` / `parent-cycle` / `order` 拒绝与同级重排、子页前缀不合法被拒（`invalid-state` + `children[]`）；address 的 locale / 格式 / 重复拒绝、向上 / 向下 I-07 拒绝与「只改地址表」——测试 7 条（任务书 §5 S7）。
 4. 全程零新增诊断 code、零新增依赖、`packages/*` 零改动；`pnpm check` 全绿。
