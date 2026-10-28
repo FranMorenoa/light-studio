@@ -81,3 +81,5 @@ export { WorkbenchTable } from './workbench-table.js';
 // 对话框
 export type { ConfirmDialogProps } from './confirm-dialog.js';
 export { ConfirmDialog } from './confirm-dialog.js';
+export type { SideDialogProps } from './side-dialog.js';
+export { SideDialog } from './side-dialog.js';

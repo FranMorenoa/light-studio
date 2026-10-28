@@ -4240,3 +4240,403 @@ body:has(.psb-theme) {
     transform: translateX(-50%) translateY(0);
   }
 }
+
+/* -------------------------------------------------------------- 侧滑抽屉（SideDialog，W12 S2-R1） */
+
+.psb-side-dialog-backdrop {
+  position: fixed;
+  z-index: var(--psb-z-backdrop);
+  inset: 0;
+  background-color: var(--psb-media);
+  opacity: 0.6;
+}
+
+.psb-side-dialog {
+  position: fixed;
+  z-index: var(--psb-z-dialog);
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 480px;
+  max-width: 92vw;
+  color: var(--psb-text);
+  background-color: var(--psb-surface);
+  border-left: 1px solid var(--psb-line);
+  box-shadow: var(--psb-shadow-overlay);
+}
+
+.psb-side-dialog-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--psb-drawer-header-height);
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid var(--psb-line);
+}
+
+.psb-side-dialog-title {
+  margin: 0;
+  font-size: var(--psb-text-section);
+  font-weight: var(--psb-weight-medium);
+}
+
+.psb-side-dialog-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-4);
+}
+
+.psb-side-dialog-footer {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--psb-line);
+}
+
+@media (max-width: 899.5px) {
+  .psb-side-dialog {
+    width: 100vw;
+    max-width: none;
+  }
+}
+
+/* -------------------------------------------------------------- 新建向导（W12 S2-R1） */
+
+.psb-page-create {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 100%;
+}
+
+.psb-page-create-kinds {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.psb-page-create-kinds legend {
+  padding: 0 0 var(--space-2);
+  font-size: var(--psb-text-section);
+  font-weight: var(--psb-weight-medium);
+  color: var(--psb-text);
+}
+
+.psb-page-create-kind-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.psb-page-create-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1, 4px);
+  box-sizing: border-box;
+  padding: var(--space-3);
+  text-align: left;
+  color: var(--psb-text);
+  background-color: var(--psb-surface);
+  border: 1px solid var(--psb-line);
+  cursor: pointer;
+}
+
+.psb-page-create-card:hover {
+  background-color: var(--psb-hover);
+}
+
+.psb-page-create-card.is-selected {
+  background-color: var(--psb-accent-dim);
+  border-color: var(--psb-accent);
+}
+
+.psb-page-create-card.is-disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.psb-page-create-card > strong {
+  font-size: var(--psb-text-body);
+  font-weight: var(--psb-weight-medium);
+}
+
+.psb-page-create-card > span {
+  font-size: var(--psb-text-note);
+  color: var(--psb-text-muted);
+  line-height: var(--psb-leading-tight);
+}
+
+@media (max-width: 899.5px) {
+  .psb-page-create-kind-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.psb-page-create-address,
+.psb-page-create-place {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.psb-page-create-address-label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1, 4px);
+  font-size: var(--psb-text-note);
+  color: var(--psb-text-muted);
+}
+
+.psb-page-create-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-2);
+}
+
+/* -------------------------------------------------------------- 表格行菜单（W12 S2-R1） */
+
+.psb-row-menu {
+  position: relative;
+  display: inline-block;
+}
+
+.psb-row-menu > summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 28px;
+  padding: 0 var(--space-2);
+  font-size: var(--psb-text-compact);
+  color: var(--psb-text-muted);
+  background-color: transparent;
+  border: 1px solid var(--psb-line);
+  border-radius: var(--radius-sm, 4px);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.psb-row-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.psb-row-menu > summary:hover {
+  color: var(--psb-text);
+  background-color: var(--psb-hover);
+}
+
+.psb-row-menu[open] > summary {
+  color: var(--psb-text);
+  background-color: var(--psb-hover);
+}
+
+/* 展开不撑表格行：浮层绝对定位在 summary 下方右对齐。 */
+.psb-row-menu-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: var(--psb-z-nav);
+  display: flex;
+  min-width: 160px;
+  padding: var(--space-1, 4px);
+  background-color: var(--psb-surface-raised);
+  border: 1px solid var(--psb-line);
+  border-radius: var(--radius-sm, 4px);
+  box-shadow: var(--psb-shadow-overlay);
+  flex-direction: column;
+}
+
+.psb-row-menu-list a,
+.psb-row-menu-list button {
+  display: block;
+  width: 100%;
+  padding: var(--space-1, 4px) var(--space-2);
+  font-size: var(--psb-text-compact);
+  text-align: left;
+  color: var(--psb-text);
+  background-color: transparent;
+  border: none;
+  border-radius: var(--radius-sm, 4px);
+  cursor: pointer;
+}
+
+.psb-row-menu-list a:hover,
+.psb-row-menu-list button:hover {
+  background-color: var(--psb-hover);
+}
+
+.psb-row-menu-list .psb-button--danger-text {
+  color: var(--psb-danger);
+}
+
+/* -------------------------------------------------------------- 导航编辑页（W12 S2-R1） */
+
+.psb-nav-editor-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0 var(--space-3) 0 0;
+  list-style: none;
+}
+
+.psb-nav-entry {
+  display: grid;
+  grid-template-columns: 24px 32px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  background-color: var(--psb-surface);
+  border: 1px solid var(--psb-line-soft);
+  border-radius: var(--radius-sm, 4px);
+}
+
+.psb-nav-entry.is-drop-target {
+  background-color: var(--psb-accent-dim);
+  border-color: var(--psb-accent);
+}
+
+.psb-nav-entry-grip {
+  color: var(--psb-text-subtle);
+  cursor: grab;
+  text-align: center;
+}
+
+.psb-nav-entry-slot {
+  font-size: var(--psb-text-note);
+  color: var(--psb-text-muted);
+  text-align: center;
+}
+
+/* 标题与地址同一列上下排（分列显示，不粘连）。 */
+.psb-nav-entry-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.psb-nav-entry-title {
+  font-size: var(--psb-text-compact);
+  overflow-wrap: anywhere;
+}
+
+.psb-nav-entry-title.is-withdrawn {
+  color: var(--psb-text-muted);
+  text-decoration: line-through;
+}
+
+.psb-nav-entry-hint {
+  font-size: var(--psb-text-caption);
+  font-style: normal;
+  color: var(--psb-text-subtle);
+  text-decoration: none;
+}
+
+.psb-nav-entry-address {
+  font-size: var(--psb-text-note);
+  color: var(--psb-text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* 各语言 label 两列；语言更多时自动加列。 */
+.psb-nav-entry-labels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(120px, 1fr));
+  gap: var(--space-2);
+}
+
+.psb-nav-entry-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: var(--psb-text-caption);
+  color: var(--psb-text-subtle);
+}
+
+.psb-nav-entry-label .psb-input {
+  font-size: var(--psb-text-compact);
+}
+
+.psb-nav-entry-actions {
+  display: flex;
+  gap: var(--space-1, 4px);
+}
+
+.psb-nav-editor-add {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--psb-line-soft);
+}
+
+.psb-nav-editor-add > label {
+  flex: none;
+  font-size: var(--psb-text-compact);
+  color: var(--psb-text-muted);
+}
+
+.psb-nav-editor-add > select {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 窄屏（<1200px）：label 组整行换到第二行，动作区跟随主行。 */
+@media (max-width: 1199.5px) {
+  .psb-nav-entry {
+    grid-template-columns: 24px 32px minmax(0, 1fr) auto;
+  }
+
+  .psb-nav-entry-labels {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+/* -------------------------------------------------------------- 页面检查器的导航状态（W12 S2-R1） */
+
+.psb-builder-nav-status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1, 4px);
+}
+
+.psb-builder-nav-status-label {
+  font-size: var(--psb-text-note);
+  color: var(--psb-text-muted);
+}
+
+.psb-builder-nav-status-value {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--psb-text-compact);
+}
+
+.psb-builder-nav-manage {
+  color: var(--psb-accent);
+  text-decoration: underline;
+}
+
+.psb-builder-nav-manage:hover {
+  color: var(--psb-text);
+}
