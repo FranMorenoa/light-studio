@@ -14,7 +14,9 @@
  *
  * S3 的模块编辑仍然只改 `modules` 数组里的对象，不改模块类型：`content` 是
  * 渲染与编辑用的 typed 视图，`raw` 是 frontmatter 原对象；每次字段修改都从
- * `raw` 展开出新对象，未动的模块保持引用不变（脏标记按引用比对）。
+ * `raw` 展开出新对象，未动的模块保持引用不变（脏标记按引用比对）。Wave 12 S3
+ * 补齐新建（insertModule）/ 复制（duplicateModule）/ 任意位移（moveModuleTo），
+ * 三者都做 catalog section 目标重映射（任务书 §2.5）。
  */
 import type { CollectionSummaryView, Localized } from '../../data/types.js';
 
@@ -328,25 +330,16 @@ function replaceModule(
   return modules.map((module, position) => (position === index ? buildModuleDraft(raw) : module));
 }
 
-/** 上移（delta = -1）/ 下移（delta = +1）；越界原样返回（按钮在视图层已禁用，双保险）。 */
+/**
+ * 上移（delta = -1）/ 下移（delta = +1）；越界原样返回（按钮在视图层已禁用，
+ * 双保险）。Wave 12 S3 起委托 moveModuleTo（对外签名与行为不变）。
+ */
 export function moveModule(
   modules: readonly PageModuleDraft[],
   index: number,
   delta: -1 | 1,
 ): readonly PageModuleDraft[] {
-  const target = index + delta;
-  if (index < 0 || index >= modules.length || target < 0 || target >= modules.length) {
-    return modules;
-  }
-  const next = [...modules];
-  const swapped = next[target];
-  next[target] = next[index] as PageModuleDraft;
-  next[index] = swapped as PageModuleDraft;
-  return next.map((module) =>
-    remapSectionTargets(module, (position) =>
-      position === index ? target : position === target ? index : position,
-    ),
-  );
+  return moveModuleTo(modules, index, index + delta);
 }
 
 /** 删除第 index 个模块；越界原样返回。 */
@@ -362,6 +355,107 @@ export function removeModule(
     .map((module) =>
       remapSectionTargets(module, (position) => (position > index ? position - 1 : position)),
     );
+}
+
+/* ------------------------------------------------------------------ */
+/* 模块编排（Wave 12 S3）：新建 / 复制 / 任意位移——全部纯函数           */
+/* ------------------------------------------------------------------ */
+
+/** 可新建的模块类型（三类闭集，data-model.md §6.3；unknown 不可新建）。 */
+export type NewModuleKind = 'catalog' | 'section' | 'gallery';
+
+/**
+ * 新建空模块的 raw（任务书 §2.5 表）：标题一律空串——会印在站上的文字只能由
+ * 用户写（M09-R02），不代写「未命名板块」。
+ */
+function emptyModuleRaw(kind: NewModuleKind): Record<string, unknown> {
+  if (kind === 'catalog') {
+    return { type: 'catalog', entries: [] };
+  }
+  if (kind === 'section') {
+    return {
+      type: 'section',
+      title: '',
+      intro: {},
+      source: { mode: 'fixed', workIds: [] },
+    };
+  }
+  return { type: 'gallery', title: '', source: { mode: 'fixed', workIds: [] } };
+}
+
+/**
+ * 新建空模块插到 afterIndex 之后（null = 末尾）：插入点之后的 section 目标整体
+ * +1（含既有 catalog 的新下标），新模块自己是 fresh raw、不与任何既有对象共享
+ * 引用。afterIndex 越界原样返回原数组。
+ */
+export function insertModule(
+  modules: readonly PageModuleDraft[],
+  afterIndex: number | null,
+  kind: NewModuleKind,
+): readonly PageModuleDraft[] {
+  if (afterIndex !== null && (afterIndex < 0 || afterIndex >= modules.length)) {
+    return modules;
+  }
+  const insertAt = afterIndex === null ? modules.length : afterIndex + 1;
+  const next = [...modules];
+  next.splice(insertAt, 0, buildModuleDraft(emptyModuleRaw(kind)));
+  return next.map((module) =>
+    remapSectionTargets(module, (old) => (old >= insertAt ? old + 1 : old)),
+  );
+}
+
+/**
+ * 复制第 index 个模块并插到其后：raw 用 structuredClone 整体深拷贝（frontmatter
+ * 是纯 JSON 数据），不改任何字段——拷贝体与原件不共享任何可变引用；插入后的
+ * section 目标按新位置重映射，拷贝体自己的目录目标也与其它模块一视同仁地跟
+ * 新位置走。越界原样返回原数组。
+ */
+export function duplicateModule(
+  modules: readonly PageModuleDraft[],
+  index: number,
+): readonly PageModuleDraft[] {
+  const source = modules[index];
+  if (source === undefined) {
+    return modules;
+  }
+  const insertAt = index + 1;
+  const copy = buildModuleDraft(structuredClone(source.raw));
+  const next = [...modules];
+  next.splice(insertAt, 0, copy);
+  return next.map((module) =>
+    remapSectionTargets(module, (old) => (old >= insertAt ? old + 1 : old)),
+  );
+}
+
+/**
+ * 任意位移动（拖拽落点）：from 挪到 to，区间内其余模块整体补位。必须用旧→新
+ * 下标映射表重写全页 catalog 的 section 目标——跨多位移动 ±1 会指错板块。
+ * 越界或 from === to 原样返回原数组；未动的模块保持引用。
+ */
+export function moveModuleTo(
+  modules: readonly PageModuleDraft[],
+  from: number,
+  to: number,
+): readonly PageModuleDraft[] {
+  if (from === to || from < 0 || from >= modules.length || to < 0 || to >= modules.length) {
+    return modules;
+  }
+  const positionOf = (old: number): number => {
+    if (old === from) {
+      return to;
+    }
+    if (from < to) {
+      return old > from && old <= to ? old - 1 : old;
+    }
+    return old >= to && old < from ? old + 1 : old;
+  };
+  const next = [...modules];
+  const moved = next.splice(from, 1)[0];
+  if (moved === undefined) {
+    return modules;
+  }
+  next.splice(to, 0, moved);
+  return next.map((module) => remapSectionTargets(module, positionOf));
 }
 
 /* ------------------------------------------------------------------ */
