@@ -43,6 +43,23 @@ test('页面列表基线：1366×900', async ({ page }) => {
   await expectScreenshot(page, 'pages-1366x900.png');
 });
 
+test('页面列表基线：1366×900 新建向导开态（W12 S2-R1）', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await openPages(page);
+  await page.getByRole('button', { name: '新建页面' }).click();
+  // SideDialog 是 Portal 内容：等弹层出现再截（侧栏被遮罩压暗是预期状态）。
+  await expect(page.locator('[data-psb="page-create-drawer"]')).toBeVisible();
+  await expectScreenshot(page, 'pages-1366x900-create-open.png');
+});
+
+test('导航编辑页基线：1366×900（W12 S2-R1）', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await openStudioRoute(page, 'navigation');
+  await expect(page.getByRole('heading', { name: '导航', exact: true })).toBeVisible();
+  await expect(page.locator('[data-psb="navigation-entry"]').first()).toBeVisible();
+  await expectScreenshot(page, 'navigation-1366x900.png');
+});
+
 test('页面列表基线：1366×900 空态', async ({ page }) => {
   await page.route('**/api/state', async (route) => {
     const response = await route.fetch();

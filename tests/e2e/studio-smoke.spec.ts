@@ -984,3 +984,37 @@ test('新建页面 → 列表出现 → 加入导航 → 预览可见（Wave 12 
   expect(child).not.toBeNull();
   await expect(child!.getByRole('link', { name: 'Press', exact: true })).toBeVisible();
 });
+
+test('浮层与行菜单的关闭行为：Esc / 背景关闭向导并归还焦点，点外部收起行菜单（W12 S2-R1）', async ({
+  page,
+}) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/');
+  const nav = page.getByRole('list', { name: '工作台导航' });
+  await nav.getByRole('link', { name: '页面', exact: true }).click();
+
+  // 向导：Esc 关闭，焦点归还「新建页面」按钮（Base UI 焦点归还）。
+  const createButton = page.getByRole('button', { name: '新建页面' });
+  await createButton.click();
+  const wizard = page.locator('[data-psb="page-create"]');
+  await expect(wizard).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(wizard).toBeHidden();
+  await expect(createButton).toBeFocused();
+
+  // 向导：点背景关闭。
+  await createButton.click();
+  await expect(wizard).toBeVisible();
+  await page.locator('[data-psb="side-dialog-backdrop"]').click({ position: { x: 16, y: 16 } });
+  await expect(wizard).toBeHidden();
+
+  // 行菜单：点页面其它位置收起（details 的 open 被摘掉）。
+  const menu = page.locator('[data-psb="page-menu"]').first();
+  await menu.locator('summary').click();
+  await expect(menu).toHaveAttribute('open', '');
+  await page.getByRole('heading', { name: '页面', exact: true }).click();
+  await expect(menu).not.toHaveAttribute('open', '');
+});
