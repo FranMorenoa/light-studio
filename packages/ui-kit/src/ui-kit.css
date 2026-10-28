@@ -4411,12 +4411,9 @@ body:has(.psb-theme) {
 
 /* -------------------------------------------------------------- 表格行菜单（W12 S2-R1） */
 
-.psb-row-menu {
-  position: relative;
-  display: inline-block;
-}
-
-.psb-row-menu > summary {
+/* 触发器（Base UI Menu.Trigger）：沿用「更多操作」小按钮外观；开合态由
+   aria-expanded 表达。 */
+.psb-row-menu-trigger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -4429,30 +4426,26 @@ body:has(.psb-theme) {
   border: 1px solid var(--psb-line);
   border-radius: var(--radius-sm, 4px);
   cursor: pointer;
-  list-style: none;
   user-select: none;
 }
 
-.psb-row-menu > summary::-webkit-details-marker {
-  display: none;
-}
-
-.psb-row-menu > summary:hover {
+.psb-row-menu-trigger:hover {
   color: var(--psb-text);
   background-color: var(--psb-hover);
 }
 
-.psb-row-menu[open] > summary {
+.psb-row-menu-trigger[aria-expanded='true'] {
   color: var(--psb-text);
   background-color: var(--psb-hover);
 }
 
-/* 展开不撑表格行：浮层绝对定位在 summary 下方右对齐。 */
-.psb-row-menu-list {
-  position: absolute;
-  top: calc(100% + 4px);
-  right: 0;
+/* Positioner 只抬层级（传送门里定位、碰撞翻转归 Base UI）；外观全在 Popup。 */
+.psb-row-menu-positioner {
   z-index: var(--psb-z-nav);
+}
+
+/* 弹层（Menu.Popup）：底色、边框、圆角、阴影；position 归 Positioner。 */
+.psb-row-menu-list {
   display: flex;
   min-width: 160px;
   padding: var(--space-1, 4px);
@@ -4463,8 +4456,7 @@ body:has(.psb-theme) {
   flex-direction: column;
 }
 
-.psb-row-menu-list a,
-.psb-row-menu-list button {
+.psb-row-menu-item {
   display: block;
   width: 100%;
   padding: var(--space-1, 4px) var(--space-2);
@@ -4475,14 +4467,15 @@ body:has(.psb-theme) {
   border: none;
   border-radius: var(--radius-sm, 4px);
   cursor: pointer;
+  text-decoration: none;
 }
 
-.psb-row-menu-list a:hover,
-.psb-row-menu-list button:hover {
+.psb-row-menu-item:hover,
+.psb-row-menu-item[data-highlighted] {
   background-color: var(--psb-hover);
 }
 
-.psb-row-menu-list .psb-button--danger-text {
+.psb-row-menu-item--danger {
   color: var(--psb-danger);
 }
 

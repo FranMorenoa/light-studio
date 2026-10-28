@@ -83,3 +83,7 @@ export type { ConfirmDialogProps } from './confirm-dialog.js';
 export { ConfirmDialog } from './confirm-dialog.js';
 export type { SideDialogProps } from './side-dialog.js';
 export { SideDialog } from './side-dialog.js';
+// 行为基元转发（D-007：行为基元来自 Base UI；本包持有 @base-ui/react 依赖）：
+// Menu 不再包第二层——行菜单这类轻量弹层由页面直接组装 Root / Trigger /
+// Positioner / Popup，外观类名由页面自带（ui-kit.css 的 psb-row-menu-*）。
+export { Menu } from '@base-ui/react/menu';

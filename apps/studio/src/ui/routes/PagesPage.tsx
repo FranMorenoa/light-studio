@@ -9,19 +9,22 @@
  * `children` 映射成标题回显）；复制 `POST /api/content/page/:id/duplicate`
  * （首页与详情预设行不给入口，与服务端拒绝同向）；撤下 / 取回走页面补丁只发
  * `withdrawn` 一个键（`body` 与 `inNavigation` 已退场，ADR-0057 / ADR-0058）。
- * 行菜单用原生 `<details>`（SSR 可断言、零依赖）。
+ * 行菜单是 Base UI 的 Menu 基元（D-007 行为基元来自 Base UI）：Positioner 在
+ * 传送门里定位并自带碰撞翻转——原生 `<details>` + 绝对定位会被表格滚动容器
+ * 裁切（S2-R1 复核打回项），开 / 关 / 点外部 / Esc / 焦点归还全部交给它。
  *
  * 页头主按钮与空态入口都打开新建向导（`PageCreateWizard`：类型 → 标题与地址 →
  * 位置与导航三步，ADR-0056 的建页路由）；成功后重拉 state 并跳到新页面。
  * 删除后的焦点迁移逻辑保留（下一条 → 上一条 → 空态，focus-after-delete）。
  */
 import { useEffect, useRef, useState } from 'react';
-import type { ReactElement, SyntheticEvent } from 'react';
+import type { ReactElement } from 'react';
 import {
   Badge,
   ConfirmDialog,
   EmptyState,
   InlineAlert,
+  Menu,
   PageHeader,
   SurfaceCard,
   WorkbenchTable,
@@ -115,43 +118,6 @@ export function PagesPage(props: PagesPageProps): ReactElement {
     }
   }, [props.pages]);
 
-  // 行菜单（原生 details）的「点外部 / Esc 关闭」：details 的 open 是非受控属性，
-  // 这里直接摘属性，不为开合菜单重渲染整表。一次 document 级监听覆盖两种情况：
-  // 点到任何**不含目标菜单**的地方（别的行、页面外、浮层）都收起已开菜单；
-  // 点另一行的 summary 时该行自己开、其余收起。
-  useEffect(() => {
-    const closeMenusExcept = (target: Node): void => {
-      rootRef.current?.querySelectorAll('details[data-psb="page-menu"][open]').forEach((menu) => {
-        if (!menu.contains(target)) {
-          menu.removeAttribute('open');
-        }
-      });
-    };
-    const onPointerDown = (event: MouseEvent): void => {
-      if (event.target instanceof Node) {
-        closeMenusExcept(event.target);
-      }
-    };
-    const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') {
-        rootRef.current
-          ?.querySelectorAll('details[data-psb="page-menu"][open]')
-          .forEach((menu) => menu.removeAttribute('open'));
-      }
-    };
-    document.addEventListener('mousedown', onPointerDown);
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', onPointerDown);
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, []);
-
-  /** 菜单动作执行后收起所在菜单（不重渲染整表，摘非受控 open 属性）。 */
-  const closeMenuOf = (event: SyntheticEvent<HTMLElement>): void => {
-    event.currentTarget.closest('details')?.removeAttribute('open');
-  };
-
   /** 首页判定（ADR-0044 / D-183）：与路由层同一语义（Page.kind === 'home'）。 */
   const isHomeProtected = (id: string): boolean =>
     props.pages.find((page) => page.id === id)?.kind === 'home';
@@ -227,6 +193,73 @@ export function PagesPage(props: PagesPageProps): ReactElement {
   };
 
   const addressLocale = props.previewLocale ?? props.sourceLocale;
+
+  /**
+   * 行菜单（Base UI Menu 基元，D-007）：开关、点外部、Esc、焦点归还与「点击
+   * 菜单项后自动关闭」都归 Menu.Root；Positioner 在传送门里定位并自带碰撞
+   * 翻转——原生 details + 绝对定位会被表格滚动容器裁切（S2-R1 打回项）。
+   * 首页行只有打开与撤下；详情预设行无复制（与服务端拒绝同向）。
+   */
+  const rowMenu = (page: PageSummaryView): ReactElement => {
+    const canDuplicate = page.kind !== 'home' && page.kind !== 'detail-preset';
+    return (
+      <Menu.Root>
+        <Menu.Trigger
+          aria-label={interpolate(text.menuAria, { title: page.title })}
+          className="psb-row-menu-trigger"
+          data-psb="page-menu"
+        >
+          {text.menuSummary}
+        </Menu.Trigger>
+        <Menu.Portal className="psb-dialog-portal">
+          <Menu.Positioner
+            align="end"
+            className="psb-row-menu-positioner"
+            side="bottom"
+            sideOffset={4}
+          >
+            <Menu.Popup className="psb-row-menu-list">
+              <Menu.LinkItem className="psb-row-menu-item" href={pageEditorHash(page.id)}>
+                {text.menuOpen}
+              </Menu.LinkItem>
+              {canDuplicate ? (
+                <Menu.Item
+                  className="psb-row-menu-item"
+                  data-psb="page-duplicate"
+                  onClick={() => {
+                    duplicatePage(page.id);
+                  }}
+                >
+                  {text.duplicate}
+                </Menu.Item>
+              ) : null}
+              <Menu.Item
+                className="psb-row-menu-item"
+                data-psb="page-withdraw"
+                onClick={() => {
+                  toggleWithdrawn(page);
+                }}
+              >
+                {page.withdrawn ? text.restore : text.withdraw}
+              </Menu.Item>
+              {page.kind === 'home' ? null : (
+                <Menu.Item
+                  className="psb-row-menu-item psb-row-menu-item--danger"
+                  data-psb="page-delete"
+                  onClick={() => {
+                    armDelete(page.id);
+                  }}
+                >
+                  {text.delete}
+                </Menu.Item>
+              )}
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+    );
+  };
+
   /** 状态列三态：撤下 > 当前语言未发布（地址表没有该页）> 在用；addresses 缺省不判。 */
   const lifeBadge = (page: PageSummaryView): ReactElement => {
     if (page.withdrawn) {
@@ -264,8 +297,6 @@ export function PagesPage(props: PagesPageProps): ReactElement {
 
   const rows = props.pages.map((page) => {
     const intro = localizedIntroText(page.intro, props.sourceLocale);
-    // 复制入口的服务端同向拦截（ADR-0056 §2.2-2）：首页唯一、详情预设至多一个。
-    const canDuplicate = page.kind !== 'home' && page.kind !== 'detail-preset';
     return {
       id: page.id,
       cells: {
@@ -290,73 +321,9 @@ export function PagesPage(props: PagesPageProps): ReactElement {
               {intro}
             </span>
           ),
-        // 行菜单（原生 details：SSR 可断言、零依赖）；首页行只留打开与撤下。
-        actions:
-          page.kind === 'home' ? (
-            <details className="psb-row-menu" data-psb="page-menu">
-              <summary>{text.menuSummary}</summary>
-              <div className="psb-row-menu-list" role="menu">
-                <a href={pageEditorHash(page.id)} role="menuitem">
-                  {text.menuOpen}
-                </a>
-                <button
-                  onClick={(event) => {
-                    closeMenuOf(event);
-                    toggleWithdrawn(page);
-                  }}
-                  role="menuitem"
-                  type="button"
-                >
-                  {page.withdrawn ? text.restore : text.withdraw}
-                </button>
-              </div>
-            </details>
-          ) : (
-            <details className="psb-row-menu" data-psb="page-menu">
-              <summary>{text.menuSummary}</summary>
-              <div className="psb-row-menu-list" role="menu">
-                <a href={pageEditorHash(page.id)} role="menuitem">
-                  {text.menuOpen}
-                </a>
-                {canDuplicate ? (
-                  <button
-                    data-psb="page-duplicate"
-                    onClick={(event) => {
-                      closeMenuOf(event);
-                      duplicatePage(page.id);
-                    }}
-                    role="menuitem"
-                    type="button"
-                  >
-                    {text.duplicate}
-                  </button>
-                ) : null}
-                <button
-                  data-psb="page-withdraw"
-                  onClick={(event) => {
-                    closeMenuOf(event);
-                    toggleWithdrawn(page);
-                  }}
-                  role="menuitem"
-                  type="button"
-                >
-                  {page.withdrawn ? text.restore : text.withdraw}
-                </button>
-                <button
-                  className="psb-button--danger-text"
-                  data-psb="page-delete"
-                  onClick={(event) => {
-                    closeMenuOf(event);
-                    armDelete(page.id);
-                  }}
-                  role="menuitem"
-                  type="button"
-                >
-                  {text.delete}
-                </button>
-              </div>
-            </details>
-          ),
+        // 行菜单（Base UI Menu：传送门 + 碰撞翻转，最后一行不被表格滚动容器
+        // 裁切）；首页行只留打开与撤下。
+        actions: rowMenu(page),
       },
     };
   });

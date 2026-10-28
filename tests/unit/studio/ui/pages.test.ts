@@ -218,7 +218,7 @@ describe('PagesPage', () => {
     });
   });
 
-  it('每行有「删除页面」入口；确认文案含 ADR-0038 §2.5 硬要求「回收区仅在本机项目文件夹完整时有效」（中英同款）', () => {
+  it('每行有行菜单触发器（删除入口收进 Portal）；确认文案含 ADR-0038 §2.5 硬要求（中英同款）', () => {
     const client = createClientFixture();
     return client.state().then((state) => {
       if (!state.ok) {
@@ -226,8 +226,10 @@ describe('PagesPage', () => {
       }
       const pages = state.value.pages ?? [];
       const html = render(createElement(PagesPage, { client, pages, sourceLocale: 'zh-CN' }));
-      // 初始态（未确认）：只有入口按钮，不出现确认句与确认按钮
-      expect(html).toContain(messages.pages.delete);
+      // 初始态（未确认）：每行一个触发器；删除入口与确认句都在 Portal / 对话框
+      // 里，不进 SSR（「打开菜单才见删除」的语义由 e2e 钉）。
+      expect(html.match(/data-psb="page-menu"/gu)).toHaveLength(pages.length);
+      expect(html).not.toContain(messages.pages.delete);
       expect(html).not.toContain(messages.pages.deleteConfirm);
       // 硬要求原句在两表里都在（ADR-0038 §2.5 / ADR-0043 §2.2 第 2 项）
       expect(zhCNMessages.pages.deleteConfirm).toContain('回收区仅在本机项目文件夹完整时有效');
@@ -237,7 +239,7 @@ describe('PagesPage', () => {
     });
   });
 
-  it('首页行没有删除入口（ADR-0044 / D-183）：删除按钮只出现在非首页行', () => {
+  it('行菜单触发器：每行一个；删除文案收在 Portal 里不进 SSR（首页无删除的语义由 e2e 钉，ADR-0044 / D-183）', () => {
     const client = createClientFixture();
     const pages: PageSummaryView[] = [
       {
@@ -263,11 +265,12 @@ describe('PagesPage', () => {
     ];
     const html = render(createElement(PagesPage, { client, pages, sourceLocale: 'zh-CN' }));
     expect(html).toContain('首页');
-    // 整页只出现非首页那一行的「删除页面」入口（首页行不渲染按钮）
-    expect(html.split(messages.pages.delete)).toHaveLength(2);
+    expect(html.match(/data-psb="page-menu"/gu)).toHaveLength(2);
+    expect(html).not.toContain(messages.pages.delete);
+    expect(html).not.toContain(messages.pages.deleteConfirm);
   });
 
-  it('只有首页时不出现任何删除入口（ADR-0044 / D-183）', () => {
+  it('只有首页时：一个触发器，删除文案与确认句都不出现在 SSR（ADR-0044 / D-183）', () => {
     const client = createClientFixture();
     const pages: PageSummaryView[] = [
       {
@@ -283,11 +286,12 @@ describe('PagesPage', () => {
     ];
     const html = render(createElement(PagesPage, { client, pages, sourceLocale: 'zh-CN' }));
     expect(html).toContain('首页');
+    expect(html.match(/data-psb="page-menu"/gu)).toHaveLength(1);
     expect(html).not.toContain(messages.pages.delete);
     expect(html).not.toContain(messages.pages.deleteConfirm);
   });
 
-  it('行菜单（Wave 12 S2）：非首页行含复制 / 撤下 / 删除；首页行只有打开与撤下；详情预设行无复制', () => {
+  it('行菜单（W12 S2-R1 起 Base UI Menu）：SSR 每行一个触发器、可访问名带页面标题；菜单项在传送门里不进 SSR', () => {
     const client = createClientFixture();
     const gallery: PageSummaryView = {
       id: '01JD8Q2W3X4Y5Z6A7B8C9DP002',
@@ -328,16 +332,16 @@ describe('PagesPage', () => {
         sourceLocale: 'zh-CN',
       }),
     );
-    expect(html).toContain('data-psb="page-menu"');
+    // 三行三个触发器；读屏听到的是「更多操作：{标题}」而不是一排重复文案。
+    expect(html.match(/data-psb="page-menu"/gu)).toHaveLength(3);
+    expect(html).toContain(interpolate(messages.pages.menuAria, { title: '首页' }));
+    expect(html).toContain(interpolate(messages.pages.menuAria, { title: '作品集' }));
+    expect(html).toContain(interpolate(messages.pages.menuAria, { title: '详情预设' }));
     expect(html).toContain(messages.pages.menuSummary);
-    expect(html).toContain(messages.pages.menuOpen);
-    // 复制只在 gallery 行（首页与详情预设都不给，与服务端拒绝同向）；删除在两个
-    // 非首页行（详情预设可以删，只是不能复制）。
-    expect(html).toContain('data-psb="page-duplicate"');
-    expect(html.match(/data-psb="page-duplicate"/gu)).toHaveLength(1);
-    expect(html).toContain('data-psb="page-withdraw"');
-    expect(html).toContain('data-psb="page-delete"');
-    expect(html.match(/data-psb="page-delete"/gu)).toHaveLength(2);
+    // 菜单项（复制 / 撤下 / 删除）在 Portal 里，SSR 输出没有（开态内容归 e2e）。
+    expect(html).not.toContain('data-psb="page-duplicate"');
+    expect(html).not.toContain('data-psb="page-withdraw"');
+    expect(html).not.toContain('data-psb="page-delete"');
   });
 
   it('页头与空态都有「新建页面」入口（data-psb 钩子一致）', () => {
@@ -428,15 +432,15 @@ describe('PagesPage', () => {
       },
     ];
     const html = render(createElement(PagesPage, { client, pages, sourceLocale: 'zh-CN' }));
-    // 两段式确认：先出现删除按钮（在行菜单里），点按渲染走不了 SSR——这里直接验
-    // 失败文案的插值路径：子页标题与未知 id 都进句。
+    // 两段式确认：删除入口收在行菜单（Portal 内容不进 SSR），菜单内容差异由 e2e
+    // 钉；这里验失败文案的插值路径：子页标题与未知 id 都进句。
     expect(
       interpolate(messages.pages.deleteBlockedChildren, {
         titles: '子页甲、' + unknownId,
       }),
     ).toContain('子页甲');
     expect(messages.pages.deleteBlockedChildren).toContain('{titles}');
-    expect(html).toContain('data-psb="page-delete"');
+    expect(html).toContain('data-psb="page-menu"');
   });
 
   it('S4 视觉骨架：页头计数 + 表格列齐全；删除入口只出现在非首页行', () => {
@@ -481,7 +485,8 @@ describe('PagesPage', () => {
     expect(html).toContain(messages.pages.columns.intro);
     expect(html).toContain(messages.pages.columns.actions);
     expect(html).toContain(messages.pages.withdrawn);
-    expect([...html.matchAll(/data-psb="page-delete"/gu)]).toHaveLength(2);
+    // 删除入口在行菜单（Portal，不进 SSR）：三行三个触发器，内容差异归 e2e。
+    expect(html.match(/data-psb="page-menu"/gu)).toHaveLength(3);
   });
 });
 
