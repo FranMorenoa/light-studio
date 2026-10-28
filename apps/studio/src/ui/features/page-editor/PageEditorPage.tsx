@@ -28,10 +28,13 @@ import {
   addCatalogEntry,
   addFixedWork,
   buildPagePatch,
+  duplicateModule,
+  insertModule,
   isPageDirty,
   moveCatalogEntry,
   moveFixedWork,
   moveModule,
+  moveModuleTo,
   readPageDraft,
   removeCatalogEntry,
   removeFixedWork,
@@ -42,7 +45,12 @@ import {
   updateModuleTitle,
   updateSectionIntro,
 } from './page-editor-model.js';
-import type { CatalogEntryDraft, PageDraft, PageModuleDraft } from './page-editor-model.js';
+import type {
+  CatalogEntryDraft,
+  NewModuleKind,
+  PageDraft,
+  PageModuleDraft,
+} from './page-editor-model.js';
 
 export interface PageEditorPageProps {
   /** 页面 id（路由 `#/pages/<id>` 的第二段）。 */
@@ -176,6 +184,25 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
     (index: number): void => patchModules((modules) => removeModule(modules, index)),
     [patchModules],
   );
+  // 模块编排（Wave 12 S3）：任意位移（拖拽落点）、新建与复制——目标重映射都在
+  // 模型层。画布 / 结构栏共用的选中态与编辑/预览双模式也归容器（SSR 单测可
+  // 直接注入初值；预览模式的语言/地址深化在 S5）。
+  const [selectedModule, setSelectedModule] = useState<number | null>(null);
+  const [builderMode, setBuilderMode] = useState<'edit' | 'preview'>('edit');
+  const onModuleSelect = useCallback((index: number | null): void => setSelectedModule(index), []);
+  const onModuleMoveTo = useCallback(
+    (from: number, to: number): void => patchModules((modules) => moveModuleTo(modules, from, to)),
+    [patchModules],
+  );
+  const onModuleInsert = useCallback(
+    (afterIndex: number | null, kind: NewModuleKind): void =>
+      patchModules((modules) => insertModule(modules, afterIndex, kind)),
+    [patchModules],
+  );
+  const onModuleDuplicate = useCallback(
+    (index: number): void => patchModules((modules) => duplicateModule(modules, index)),
+    [patchModules],
+  );
 
   // 模块字段（Wave 9 S3）：模型函数保证「未改动的模块保持引用、无操作返回原数组」，
   // 脏标记仍按引用比对；未知模块类型由模型层忽略。
@@ -282,6 +309,8 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
       state={state}
       pageId={props.pageId}
       sourceLocale={props.sourceLocale}
+      mode={builderMode}
+      onModeChange={setBuilderMode}
       pages={props.pages ?? []}
       collections={collections}
       works={props.works ?? []}
@@ -289,7 +318,12 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
       onTitleChange={onTitleChange}
       onIntroChange={onIntroChange}
       onWithdrawnChange={onWithdrawnChange}
+      selectedModule={selectedModule}
+      onModuleSelect={onModuleSelect}
       onModuleMove={onModuleMove}
+      onModuleMoveTo={onModuleMoveTo}
+      onModuleInsert={onModuleInsert}
+      onModuleDuplicate={onModuleDuplicate}
       onRemoveConfirm={onRemoveConfirm}
       onModuleTitleChange={onModuleTitleChange}
       onSectionIntroChange={onSectionIntroChange}
