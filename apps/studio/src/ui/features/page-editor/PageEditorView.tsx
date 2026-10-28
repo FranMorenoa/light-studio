@@ -98,12 +98,12 @@ export interface PageEditorOptions {
 
 export interface PageEditorViewProps extends PageEditorOptions {
   readonly state: PageEditorViewState;
+  /** 当前页面 id：导航状态从 props.pages 的派生投影按 id 查（ADR-0057 / D-196）。 */
+  readonly pageId: string;
   /** 简介编辑的是源语言那一条；标题旁标注语言键。 */
   readonly sourceLocale: string;
   readonly onTitleChange: (title: string) => void;
   readonly onIntroChange: (intro: string) => void;
-  readonly onBodyChange: (body: string) => void;
-  readonly onNavigationChange: (inNavigation: boolean) => void;
   readonly onWithdrawnChange: (withdrawn: boolean) => void;
   /** 模块编排（Wave 5 S5）：上移/下移只换位置，删除要经确认（onRemoveConfirm）。 */
   readonly onModuleMove: (index: number, delta: -1 | 1) => void;
@@ -239,7 +239,13 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
           />
         </section>
         <aside className="psb-builder-settings" data-psb="builder-settings">
-          <PageFields draft={current.draft} sourceLocale={props.sourceLocale} handlers={props} />
+          <PageFields
+            draft={current.draft}
+            pageId={props.pageId}
+            pages={props.pages}
+            sourceLocale={props.sourceLocale}
+            handlers={props}
+          />
           <ModuleSettings
             draft={current.draft}
             selectedIndex={selectedIndex}
@@ -506,16 +512,18 @@ function PreviewPane(props: {
   );
 }
 
-/** 右栏上半：页面信息（标题 / 简介 / 正文 / 导航 / 撤下）。 */
+/** 右栏上半：页面信息（标题 / 简介 / 导航状态 / 撤下；正文已退场，ADR-0058）。 */
 function PageFields(props: {
   draft: PageDraft;
+  pageId: string;
+  pages: readonly PageSummaryView[];
   sourceLocale: string;
-  handlers: Pick<
-    PageEditorViewProps,
-    'onTitleChange' | 'onIntroChange' | 'onBodyChange' | 'onNavigationChange' | 'onWithdrawnChange'
-  >;
+  handlers: Pick<PageEditorViewProps, 'onTitleChange' | 'onIntroChange' | 'onWithdrawnChange'>;
 }): ReactElement {
   const text = messages.pages;
+  // 导航状态只读展示（ADR-0057 / D-196）：inNavigation 是 /api/state 的派生投影，
+  // 勾选框已退场，编辑入口是「管理导航」链接（#/navigation）。
+  const inNavigation = props.pages.find((page) => page.id === props.pageId)?.inNavigation ?? false;
   return (
     <section className="psb-builder-section" data-psb="builder-page-settings">
       <h2 className="psb-builder-panel-title">{messages.pages.builder.pageSection}</h2>
@@ -544,28 +552,15 @@ function PageFields(props: {
           spellCheck={false}
         />
       </div>
-      <div className="psb-builder-field">
-        <label htmlFor="page-editor-body">{text.bodyLabel}</label>
-        <textarea
-          id="page-editor-body"
-          className="psb-input psb-editor-body psb-builder-body"
-          value={props.draft.body}
-          onChange={(event: ChangeEvent<HTMLTextAreaElement>) => {
-            props.handlers.onBodyChange(event.currentTarget.value);
-          }}
-          spellCheck={false}
-        />
+      <div className="psb-builder-field psb-builder-nav-status">
+        <span className="psb-builder-nav-status-label">{text.navigationStatus}</span>
+        <span className="psb-builder-nav-status-value">
+          {inNavigation ? text.inNavigation : text.notInNavigation}
+          <a className="psb-builder-nav-manage" data-psb="manage-navigation" href="#/navigation">
+            {text.manageNavigation}
+          </a>
+        </span>
       </div>
-      <label className="psb-builder-check">
-        <input
-          type="checkbox"
-          checked={props.draft.inNavigation}
-          onChange={(event: ChangeEvent<HTMLInputElement>) => {
-            props.handlers.onNavigationChange(event.currentTarget.checked);
-          }}
-        />
-        {text.navigationLabel}
-      </label>
       <label className="psb-builder-check">
         <input
           type="checkbox"

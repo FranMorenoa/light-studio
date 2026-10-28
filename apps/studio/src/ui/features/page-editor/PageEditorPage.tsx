@@ -1,12 +1,14 @@
 /**
- * 页面编辑页的容器（Wave 4 S5；ADR-0026 §3-4 拍板后正文开放；Wave 9 S3 模块
- * 字段编辑）：取数（`getPageContent`）→ 交给纯展示层（PageEditorView）→ 保存
+ * 页面编辑页的容器（Wave 4 S5；Wave 9 S3 模块字段编辑；Wave 12 S2 正文与导航
+ * 退场）：取数（`getPageContent`）→ 交给纯展示层（PageEditorView）→ 保存
  * （`savePage`，服务端走 `.lock`）→ 成功后通知外层重拉全局状态（列表的标题/
- * 导航/撤下标记跟着变）。
+ * 撤下标记跟着变）。
  *
  * 可编辑的 frontmatter 键：title / intro（源语言那条，其它语言键保留）/
- * inNavigation / withdrawn + `body` 正文 + `modules`（只编辑已有模块的字段与
- * 顺序，不新增模块类型；ADR-0031 / D-164）。order、parentId 不进补丁。
+ * withdrawn + `modules`（只编辑已有模块的字段与顺序，不新增模块类型；
+ * ADR-0031 / D-164）。order、parentId 不进补丁；`body` 与 `inNavigation`
+ * 自 Wave 12 S2 起不发（ADR-0057 / D-196、ADR-0058 / D-197）——正文退出界面
+ * 编辑，导航状态从 `/api/state` 的派生投影只读展示。
  * 界面层不碰 fs / git（ARCHITECTURE.md §11.1）。
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -108,7 +110,7 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
         });
         return;
       }
-      const saved = readPageDraft(result.value.frontmatter, props.sourceLocale, result.value.body);
+      const saved = readPageDraft(result.value.frontmatter, props.sourceLocale);
       setIntroAll(readIntroAll(result.value.frontmatter));
       setState({
         status: 'ready',
@@ -122,6 +124,18 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
       alive = false;
     };
   }, [client, props.pageId, props.sourceLocale]);
+
+  // 新建向导跳转带 ?focus=title（pageCreateTargetHash）：装载完成后焦点落标题
+  // 输入框，用户直接开写（只动 DOM 不动 state；hash 里的 query 不参与路由解析）。
+  useEffect(() => {
+    if (state.status !== 'ready' || typeof window === 'undefined') {
+      return;
+    }
+    if (!window.location.hash.includes('focus=title')) {
+      return;
+    }
+    document.getElementById('page-editor-title')?.focus();
+  }, [state.status]);
 
   const patchReady = useCallback((patch: (current: ReadyState) => ReadyState): void => {
     setState((current) => (current.status === 'ready' ? patch(current) : current));
@@ -144,16 +158,6 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
   const onIntroChange = useCallback(
     (intro: string): void =>
       patchReady((current) => ({ ...current, draft: { ...current.draft, intro } })),
-    [patchReady],
-  );
-  const onBodyChange = useCallback(
-    (body: string): void =>
-      patchReady((current) => ({ ...current, draft: { ...current.draft, body } })),
-    [patchReady],
-  );
-  const onNavigationChange = useCallback(
-    (inNavigation: boolean): void =>
-      patchReady((current) => ({ ...current, draft: { ...current.draft, inNavigation } })),
     [patchReady],
   );
   const onWithdrawnChange = useCallback(
@@ -276,6 +280,7 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
   return (
     <PageEditorView
       state={state}
+      pageId={props.pageId}
       sourceLocale={props.sourceLocale}
       pages={props.pages ?? []}
       collections={collections}
@@ -283,8 +288,6 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
       assets={props.assets ?? []}
       onTitleChange={onTitleChange}
       onIntroChange={onIntroChange}
-      onBodyChange={onBodyChange}
-      onNavigationChange={onNavigationChange}
       onWithdrawnChange={onWithdrawnChange}
       onModuleMove={onModuleMove}
       onRemoveConfirm={onRemoveConfirm}

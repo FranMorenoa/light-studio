@@ -1,5 +1,5 @@
 /**
- * 侧栏导航分组（B1 S0）：3 组 8 项，路由不变（视觉还原计划 §3.2）。
+ * 侧栏导航分组（B1 S0）：3 组 9 项（Wave 12 S2 起在 pages 后加导航），路由不变。
  *
  * 分组只影响壳层呈现，不引入二级菜单或权限含义；入口顺序与
  * `router.ts` 的 `ROUTE_ORDER`（解析用的全量路由）是两份数据：这里管
@@ -41,6 +41,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     id: 'site',
     items: [
       { id: 'pages', icon: 'pages' },
+      { id: 'navigation', icon: 'navigation' },
       { id: 'settings', icon: 'settings' },
       { id: 'preview', icon: 'preview' },
     ],
@@ -58,6 +59,7 @@ export const DEFAULT_DRAWER_OPEN: Readonly<Record<RouteId, boolean>> = {
   import: false,
   library: false,
   pages: false,
+  navigation: false,
   settings: false,
   preview: true,
 };
@@ -70,6 +72,7 @@ export const DEFAULT_DRAWER_CLOSED: Readonly<Record<RouteId, boolean>> = {
   import: false,
   library: false,
   pages: false,
+  navigation: false,
   settings: false,
   preview: false,
 };

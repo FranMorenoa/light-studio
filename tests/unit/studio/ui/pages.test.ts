@@ -287,6 +287,158 @@ describe('PagesPage', () => {
     expect(html).not.toContain(messages.pages.deleteConfirm);
   });
 
+  it('行菜单（Wave 12 S2）：非首页行含复制 / 撤下 / 删除；首页行只有打开与撤下；详情预设行无复制', () => {
+    const client = createClientFixture();
+    const gallery: PageSummaryView = {
+      id: '01JD8Q2W3X4Y5Z6A7B8C9DP002',
+      kind: 'gallery',
+      title: '作品集',
+      intro: {},
+      parentId: null,
+      order: 1,
+      inNavigation: true,
+      withdrawn: false,
+    };
+    const html = render(
+      createElement(PagesPage, {
+        client,
+        pages: [
+          {
+            id: '01JD8Q2W3X4Y5Z6A7B8C9DP001',
+            kind: 'home',
+            title: '首页',
+            intro: {},
+            parentId: null,
+            order: 0,
+            inNavigation: true,
+            withdrawn: false,
+          },
+          gallery,
+          {
+            id: '01JD8Q2W3X4Y5Z6A7B8C9DP004',
+            kind: 'detail-preset',
+            title: '详情预设',
+            intro: {},
+            parentId: null,
+            order: 2,
+            inNavigation: false,
+            withdrawn: false,
+          },
+        ],
+        sourceLocale: 'zh-CN',
+      }),
+    );
+    expect(html).toContain('data-psb="page-menu"');
+    expect(html).toContain(messages.pages.menuSummary);
+    expect(html).toContain(messages.pages.menuOpen);
+    // 复制只在 gallery 行（首页与详情预设都不给，与服务端拒绝同向）；删除在两个
+    // 非首页行（详情预设可以删，只是不能复制）。
+    expect(html).toContain('data-psb="page-duplicate"');
+    expect(html.match(/data-psb="page-duplicate"/gu)).toHaveLength(1);
+    expect(html).toContain('data-psb="page-withdraw"');
+    expect(html).toContain('data-psb="page-delete"');
+    expect(html.match(/data-psb="page-delete"/gu)).toHaveLength(2);
+  });
+
+  it('页头与空态都有「新建页面」入口（data-psb 钩子一致）', () => {
+    const withRows = render(
+      createElement(PagesPage, {
+        client: createClientFixture(),
+        pages: [],
+        sourceLocale: 'zh-CN',
+      }),
+    );
+    expect(withRows).toContain('data-psb="page-create-open"');
+  });
+
+  it('状态列三态：撤下 > 当前语言未发布 > 在用（addresses 缺省时不判未发布）', () => {
+    const client = createClientFixture();
+    const base: Omit<PageSummaryView, 'withdrawn' | 'id'> = {
+      kind: 'custom',
+      title: '页',
+      intro: {},
+      parentId: null,
+      order: 0,
+      inNavigation: false,
+    };
+    const pages: readonly PageSummaryView[] = [
+      { ...base, id: '01JD8Q2W3X4Y5Z6A7B8C9DP0A1', withdrawn: true },
+      { ...base, id: '01JD8Q2W3X4Y5Z6A7B8C9DP0A2', withdrawn: false },
+    ];
+    const addresses = { 'zh-CN': { '01JD8Q2W3X4Y5Z6A7B8C9DP0A2': 'published-page' } };
+    const html = render(
+      createElement(PagesPage, {
+        client,
+        pages,
+        sourceLocale: 'zh-CN',
+        addresses,
+        previewLocale: 'zh-CN',
+      }),
+    );
+    expect(html).toContain(messages.pages.withdrawn);
+    expect(html).toContain(messages.pages.active);
+    expect(html).not.toContain(messages.pages.unpublished);
+
+    // 地址表里没有该页 → 「当前语言未发布」
+    const noAddress = render(
+      createElement(PagesPage, {
+        client,
+        pages,
+        sourceLocale: 'zh-CN',
+        addresses: {},
+        previewLocale: 'zh-CN',
+      }),
+    );
+    expect(noAddress).toContain(messages.pages.unpublished);
+  });
+
+  it('删除失败映射：has-children 的 children id 翻成标题回显（找不到给 id）', () => {
+    const childId = '01JD8Q2W3X4Y5Z6A7B8C9DP0B1';
+    const unknownId = '01JD8Q2W3X4Y5Z6A7B8C9DP0B2';
+    const client = {
+      ...createClientFixture(),
+      deletePage: (id: string) =>
+        Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'has-children', path: `content/pages/${id}.md` },
+          children: [childId, unknownId],
+        }),
+    };
+    const pages: readonly PageSummaryView[] = [
+      {
+        id: '01JD8Q2W3X4Y5Z6A7B8C9DP0A3',
+        kind: 'custom',
+        title: '父页',
+        intro: {},
+        parentId: null,
+        order: 0,
+        inNavigation: false,
+        withdrawn: false,
+      },
+      {
+        id: childId,
+        kind: 'custom',
+        title: '子页甲',
+        intro: {},
+        parentId: '01JD8Q2W3X4Y5Z6A7B8C9DP0A3',
+        order: 0,
+        inNavigation: false,
+        withdrawn: false,
+      },
+    ];
+    const html = render(createElement(PagesPage, { client, pages, sourceLocale: 'zh-CN' }));
+    // 两段式确认：先出现删除按钮（在行菜单里），点按渲染走不了 SSR——这里直接验
+    // 失败文案的插值路径：子页标题与未知 id 都进句。
+    expect(
+      interpolate(messages.pages.deleteBlockedChildren, {
+        titles: '子页甲、' + unknownId,
+      }),
+    ).toContain('子页甲');
+    expect(messages.pages.deleteBlockedChildren).toContain('{titles}');
+    expect(html).toContain('data-psb="page-delete"');
+  });
+
   it('S4 视觉骨架：页头计数 + 表格列齐全；删除入口只出现在非首页行', () => {
     const pages: PageSummaryView[] = [
       {

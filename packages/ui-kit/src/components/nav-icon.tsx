@@ -1,13 +1,21 @@
 /**
  * NavIcon——侧栏导航的 16px 线性图标。
  *
- * 不引图标库（任务书 S0）：八个入口各一条 24×24 视框的描边路径，颜色跟随
+ * 不引图标库（任务书 S0）：九个入口各一条 24×24 视框的描边路径，颜色跟随
  * `currentColor`；图标只做装饰，`aria-hidden`，可访问名来自链接文字。
  */
 import type { ReactElement, ReactNode } from 'react';
 
 export type NavIconName =
-  'project' | 'works' | 'collections' | 'import' | 'library' | 'pages' | 'settings' | 'preview';
+  | 'project'
+  | 'works'
+  | 'collections'
+  | 'import'
+  | 'library'
+  | 'pages'
+  | 'navigation'
+  | 'settings'
+  | 'preview';
 
 const PATHS: Readonly<Record<NavIconName, ReactNode>> = {
   project: (
@@ -50,6 +58,16 @@ const PATHS: Readonly<Record<NavIconName, ReactNode>> = {
       <path d="M6 3.5h8l4 4v13H6z" />
       <path d="M14 3.5v4h4" />
       <path d="M9 12h6M9 15.5h6" />
+    </>
+  ),
+  navigation: (
+    <>
+      <path d="M4 6.5h10M18 6.5h2" />
+      <path d="M4 12h2M10 12h10" />
+      <path d="M4 17.5h10M18 17.5h2" />
+      <circle cx="16" cy="6.5" r="1.6" />
+      <circle cx="8" cy="12" r="1.6" />
+      <circle cx="16" cy="17.5" r="1.6" />
     </>
   ),
   settings: (

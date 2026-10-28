@@ -141,11 +141,11 @@ test('打开项目 → 作品列表 5 件 → 构建预览后 iframe 有内容',
 
   await page.goto('/');
 
-  // 壳：导航是带 aria-label 的列表（StudioApp.NavList）；Wave 4 起八个入口
-  // （router.ts ROUTE_ORDER：S2 加素材库、S4 加合集）。
+  // 壳：导航是带 aria-label 的列表（StudioApp.NavList）；Wave 4 起扩充，
+  // Wave 12 S2 加「导航」成九个入口（router.ts ROUTE_ORDER）。
   const nav = page.getByRole('list', { name: '工作台导航' });
   await expect(nav).toBeVisible();
-  await expect(nav.getByRole('link')).toHaveCount(8);
+  await expect(nav.getByRole('link')).toHaveCount(9);
 
   // 作品：夹具 typical 有 5 件；数量文案由 state 聚合，能出现说明读盘链路通了。
   await nav.getByRole('link', { name: '作品', exact: true }).click();
@@ -826,9 +826,12 @@ test('页面删除：键盘走查——焦点迁到下一条（wave3 S3，visual
   await expect(page.getByRole('heading', { name: '页面', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: '关于' })).toBeVisible();
 
-  // 只用键盘：聚焦「关于」行删除按钮 → Enter 起确认对话框（默认焦点在取消）。
-  // 注意 nth 下标：首页行没有删除按钮，页面上第 0/1/2 个删除钮分别是
-  // 展列 / 关于 / 详情预设——「关于」是 nth(1)。
+  // 只用键盘：先展开「关于」行的行菜单（Wave 12 S2 起删除入口收进 <details>：
+  // 聚焦 summary + Enter 展开），再聚焦删除按钮 → Enter 起确认对话框。
+  // 注意 nth 下标：四行每行都有菜单，「关于」的菜单是 nth(2)；删除按钮首页行
+  // 没有，第 0/1/2 个分别是展列 / 关于 / 详情预设——「关于」是 nth(1)。
+  await page.locator('[data-psb="page-menu"]').nth(2).locator('summary').focus();
+  await page.keyboard.press('Enter');
   await page.locator('[data-psb="page-delete"]').nth(1).focus();
   await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog');
@@ -930,4 +933,54 @@ test('模板复制：新 id 与项目已有模板重名 → 行内报错并禁�
 
   await expect(page.getByTestId('template-copy-id-error')).toContainText('项目里已有同名模板');
   await expect(page.getByRole('button', { name: '复制到项目' })).toBeDisabled();
+});
+
+test('新建页面 → 列表出现 → 加入导航 → 预览可见（Wave 12 S2 主链路）', async ({ page }) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/');
+  const nav = page.getByRole('list', { name: '工作台导航' });
+
+  // 1) 页面列表 → 新建向导：自定义 → 标题 Press（地址自动推导 press）→ 根级、
+  //    不勾导航 → 提交（ADR-0056 的建页路由）。
+  await nav.getByRole('link', { name: '页面', exact: true }).click();
+  await page.getByRole('button', { name: '新建页面' }).click();
+  const wizard = page.locator('[data-psb="page-create"]');
+  await expect(wizard).toBeVisible();
+  await wizard.getByRole('button', { name: '自定义' }).click();
+  await wizard.getByRole('button', { name: '下一步' }).click();
+  await page.locator('#page-create-title').fill('Press');
+  await expect(page.locator('[data-psb="address-input"]')).toHaveValue('press');
+  await wizard.getByRole('button', { name: '下一步' }).click();
+  // 步 3：父页默认根级、导航默认不勾（M05-R02），直接创建。
+  await wizard.getByRole('button', { name: '创建页面' }).click();
+
+  // 创建成功跳到新页面的搭建器（?focus=title 落焦标题输入框）。
+  await expect(page.locator('#page-editor-title')).toBeFocused();
+  await expect(page).toHaveURL(/#\/pages\/[0-9A-HJKMNP-TV-Z]{26}/u);
+
+  // 2) 回页面列表：Press 行出现。
+  await nav.getByRole('link', { name: '页面', exact: true }).click();
+  await expect(page.getByRole('link', { name: 'Press', exact: true })).toBeVisible();
+
+  // 3) 侧栏进「导航」：添加 Press → 保存 → 条目在列表（服务端同锁校验并回写镜像）。
+  await nav.getByRole('link', { name: '导航', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '导航' })).toBeVisible();
+  await page.locator('#navigation-add-select').selectOption({ label: 'Press' });
+  await page.getByRole('button', { name: '添加页面到导航' }).click();
+  await page.getByTestId('navigation-save').click();
+  await expect(page.locator('[data-psb="navigation-entry"]', { hasText: 'Press' })).toBeVisible();
+
+  // 4) 预览：构建完成后站点头部菜单里有 Press 的链接（导航 label = 页面标题）。
+  await nav.getByRole('link', { name: '预览', exact: true }).click();
+  await page.getByRole('button', { name: '构建预览' }).click();
+  await expect(page.locator('.psb-preview-status')).toContainText('构建完成', {
+    timeout: 120_000,
+  });
+  const frameHandle = await page.locator('iframe').first().elementHandle();
+  const child = await frameHandle?.contentFrame();
+  expect(child).not.toBeNull();
+  await expect(child!.getByRole('link', { name: 'Press', exact: true })).toBeVisible();
 });

@@ -1,14 +1,14 @@
 /**
  * 页面编辑的纯函数层（Wave 4 S5；ADR-0026 §3-4 拍板后正文开放；Wave 9 S3 模块
- * 字段编辑）：frontmatter + 正文 ↔ 编辑草稿 ↔ 保存补丁。
+ * 字段编辑；Wave 12 S2 正文与导航退场）：frontmatter ↔ 编辑草稿 ↔ 保存补丁。
  *
  * 契约口径（studio-http.md §3 注 + data-model.md §6.2）：
- * - `POST /api/save` 的 `kind: 'page'` 补丁按**顶层字段替换**，`body` 键与
- *   `kind: 'work'` 同款特权（ADR-0026 拍板，2026-10-19）——正文随补丁整体替换；
- * - 发 title / intro / inNavigation / withdrawn 四个 frontmatter 键 + `body`
- *   正文键 + `modules` 数组（Wave 5 S5 起页面编辑页可编排模块；Wave 9 S3 起
- *   可编辑已有模块的字段，模块顺序只随显式上移/下移改变）；parentId / order
- *   不进补丁；
+ * - `POST /api/save` 的 `kind: 'page'` 补丁按**顶层字段替换**。界面只发
+ *   title / intro / withdrawn / modules 四键：`body` 正文自 ADR-0058 / D-197
+ *   （Wave 12 S2）退出界面编辑（服务器特权与已存正文一字不动，编辑器不再读写）；
+ *   `inNavigation` 自 ADR-0057 / D-196 起由 `Project.navigation` 派生（页面补丁
+ *   不再发送，导航在 `#/navigation` 编辑、保存时服务端回写镜像）；parentId /
+ *   order 也不进补丁（12-B S7 的结构路由）；
  * - 「简介」编辑的是 frontmatter 的 `intro`（Localized<string>）源语言那条，
  *   其它语言键保留。
  *
@@ -69,33 +69,32 @@ export interface PageModuleDraft {
   readonly content: PageModuleContent;
 }
 
-/** 编辑器草稿的五个 frontmatter 字段 + 正文 + 模块数组（intro/body 是源语言那份）。 */
+/** 编辑器草稿的四个 frontmatter 可编辑字段 + 模块数组（intro 是源语言那份）。 */
 export interface PageDraft {
   readonly title: string;
   readonly intro: string;
-  readonly inNavigation: boolean;
   readonly withdrawn: boolean;
-  readonly body: string;
   readonly modules: readonly PageModuleDraft[];
 }
 
 /** 上次落盘的一组草稿（脏标记 = 当前草稿 ≠ 落盘值）。 */
 export type PageSaved = PageDraft;
 
-/** 从 frontmatter 与正文读出草稿：宽容缺省——title/intro/body 缺失给空串，布尔缺失给 false。 */
+/**
+ * 从 frontmatter 读出草稿：宽容缺省——title/intro 缺失给空串，布尔缺失给 false。
+ * 正文不进草稿（ADR-0058 / D-197：界面不再读写页面 body，服务器特权保留）；
+ * `inNavigation` 不进草稿（ADR-0057 / D-196：由导航派生，检查器只展示）。
+ */
 export function readPageDraft(
   frontmatter: Readonly<Record<string, unknown>>,
   sourceLocale: string,
-  body: string,
 ): PageDraft {
   const title = frontmatter['title'];
   const intro = frontmatter['intro'];
   return {
     title: typeof title === 'string' ? title : '',
     intro: introText(intro, sourceLocale),
-    inNavigation: frontmatter['inNavigation'] === true,
     withdrawn: frontmatter['withdrawn'] === true,
-    body,
     modules: readModules(frontmatter),
   };
 }
@@ -119,8 +118,9 @@ export function localizedIntroText(intro: unknown, sourceLocale: string): string
 const introText = localizedIntroText;
 
 /**
- * 保存补丁：四个可编辑 frontmatter 字段 + `body` 正文；intro 用「读盘时的完整
- * 映射 + 源语言新值」替换，其它语言键不丢。全量替换与作品编辑同款（值相同的
+ * 保存补丁：只发四个可编辑 frontmatter 键（ADR-0057 / D-196、ADR-0058 / D-197：
+ * 不发 `inNavigation`（导航派生）也不发 `body`（正文退场））；intro 用「读盘时的
+ * 完整映射 + 源语言新值」替换，其它语言键不丢。全量替换与作品编辑同款（值相同的
  * 服务端合并无副作用）。
  */
 export function buildPagePatch(
@@ -135,9 +135,7 @@ export function buildPagePatch(
   return {
     title: draft.title,
     intro: nextIntro,
-    inNavigation: draft.inNavigation,
     withdrawn: draft.withdrawn,
-    body: draft.body,
     // 顶层字段替换：数组整体发回。编排只动顺序与成员，字段编辑只动 raw 的
     // 展开副本；服务端 PageSchema（ModuleSchema）会校验形状——形状坏了是
     // schema 失败，不是静默落盘。
@@ -156,7 +154,8 @@ function localizedStrings(introAll: Readonly<Record<string, unknown>>): Record<s
 }
 
 /**
- * 脏标记：五字段（四键 + 正文）任一不同，或模块数组的顺序/成员/字段变了。
+ * 脏标记：title/intro/withdrawn 任一不同，或模块数组的顺序/成员/字段变了
+ * （body / inNavigation 已退场，不参与比较）。
  *
  * 模块按**位置 + raw 引用**比对：编排操作只搬引用，字段编辑从 raw 展开新对象；
  * 引用不同即脏。同值修改由各 update 函数提前返回原数组，不会制造假脏标记。
@@ -165,9 +164,7 @@ export function isPageDirty(draft: PageDraft, saved: PageSaved): boolean {
   if (
     draft.title !== saved.title ||
     draft.intro !== saved.intro ||
-    draft.inNavigation !== saved.inNavigation ||
-    draft.withdrawn !== saved.withdrawn ||
-    draft.body !== saved.body
+    draft.withdrawn !== saved.withdrawn
   ) {
     return true;
   }

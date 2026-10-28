@@ -74,9 +74,7 @@ const FRONTMATTER = {
 const CLEAN_DRAFT: PageDraft = {
   title: '首页',
   intro: '临水映像的门面。',
-  inNavigation: true,
   withdrawn: false,
-  body: '首页正文。',
   modules: [],
 };
 
@@ -101,8 +99,6 @@ function renderView(
     assets?: readonly AssetSummaryView[];
     onTitleChange?: (title: string) => void;
     onIntroChange?: (intro: string) => void;
-    onBodyChange?: (body: string) => void;
-    onNavigationChange?: (value: boolean) => void;
     onWithdrawnChange?: (value: boolean) => void;
     onModuleMove?: (index: number, delta: -1 | 1) => void;
     onRemoveConfirm?: (index: number) => void;
@@ -132,6 +128,7 @@ function renderView(
   return renderToStaticMarkup(
     createElement(PageEditorView, {
       state,
+      pageId: '01JD8Q2W3X4Y5Z6A7B8C9DP001',
       sourceLocale: overrides.sourceLocale ?? 'zh-CN',
       pages: overrides.pages ?? [],
       collections: overrides.collections ?? [],
@@ -139,8 +136,6 @@ function renderView(
       assets: overrides.assets ?? [],
       onTitleChange: overrides.onTitleChange ?? (() => undefined),
       onIntroChange: overrides.onIntroChange ?? (() => undefined),
-      onBodyChange: overrides.onBodyChange ?? (() => undefined),
-      onNavigationChange: overrides.onNavigationChange ?? (() => undefined),
       onWithdrawnChange: overrides.onWithdrawnChange ?? (() => undefined),
       onModuleMove: overrides.onModuleMove ?? (() => undefined),
       onRemoveConfirm: overrides.onRemoveConfirm ?? (() => undefined),
@@ -193,29 +188,29 @@ describe('页面编辑 · 数据链路（mock client，任务书 S5 验收主轴
     if (!loaded.ok) {
       throw new Error('mock 读取页面不应失败');
     }
-    const saved = readPageDraft(loaded.value.frontmatter, 'zh-CN', loaded.value.body);
+    const saved = readPageDraft(loaded.value.frontmatter, 'zh-CN');
     expect(saved.title).toBe('首页');
     const introBefore = saved.intro;
     expect(introBefore.length).toBeGreaterThan(0);
-    expect(saved.body.length).toBeGreaterThan(0);
 
-    // 改标题 + 改正文（与容器 onSave 同一条补丁构造路径）
-    const draft = { ...saved, title: '山门', body: '新的正文。\n\n第二段。' };
-    const save = await client.savePage(pageId, buildPagePatch(draft, {}, 'zh-CN'));
+    // 改标题（与容器 onSave 同一条补丁构造路径）；正文退场后草稿与补丁都不带 body。
+    const draft = { ...saved, title: '山门' };
+    const patch = buildPagePatch(draft, {}, 'zh-CN');
+    expect('body' in patch).toBe(false);
+    expect('inNavigation' in patch).toBe(false);
+    const save = await client.savePage(pageId, patch);
     if (!save.ok) {
       throw new Error('mock 保存页面不应失败');
     }
 
-    // 再读回：frontmatter 与正文都是新值，intro 原样
+    // 再读回：标题是新值、intro 原样；mock 的 body 特权不受退场影响（原正文保留）。
     const again = await client.getPageContent(pageId);
     if (!again.ok) {
       throw new Error('mock 重读页面不应失败');
     }
-    const readBack = readPageDraft(again.value.frontmatter, 'zh-CN', again.value.body);
+    const readBack = readPageDraft(again.value.frontmatter, 'zh-CN');
     expect(readBack.title).toBe('山门');
-    expect(readBack.body).toBe('新的正文。\n\n第二段。');
     expect(readBack.intro).toBe(introBefore);
-    expect(readBack.inNavigation).toBe(true);
 
     // /api/state 的列表投影同步：标题跟新，intro 按 Localized 原样带出（拍板第 7 项）
     const state = await client.state();
@@ -235,7 +230,7 @@ describe('页面编辑 · 数据链路（mock client，任务书 S5 验收主轴
       throw new Error('mock 读取页面不应失败');
     }
     const draft = {
-      ...readPageDraft(loaded.value.frontmatter, 'zh-CN', loaded.value.body),
+      ...readPageDraft(loaded.value.frontmatter, 'zh-CN'),
       withdrawn: true,
     };
     const save = await client.savePage(pageId, buildPagePatch(draft, {}, 'zh-CN'));
@@ -265,68 +260,48 @@ describe('页面编辑 · 数据链路（mock client，任务书 S5 验收主轴
 });
 
 describe('page-editor-model（纯函数）', () => {
-  it('readPageDraft：宽容缺省——intro/body 缺失给空串，布尔缺失给 false', () => {
-    expect(readPageDraft({}, 'zh-CN', '')).toEqual({
+  it('readPageDraft：宽容缺省——title/intro 缺失给空串，布尔缺失给 false（body 已退场不进草稿）', () => {
+    expect(readPageDraft({}, 'zh-CN')).toEqual({
       title: '',
       intro: '',
-      inNavigation: false,
       withdrawn: false,
-      body: '',
       modules: [],
     });
   });
 
-  it('readPageDraft：intro 缺源语言键时回退第一条字符串值；正文原样进草稿', () => {
-    const draft = readPageDraft(
-      { ...FRONTMATTER, intro: { en: 'Only English.' } },
-      'zh-CN',
-      '正文。',
-    );
+  it('readPageDraft：intro 缺源语言键时回退第一条字符串值', () => {
+    const draft = readPageDraft({ ...FRONTMATTER, intro: { en: 'Only English.' } }, 'zh-CN');
     expect(draft.intro).toBe('Only English.');
-    expect(draft.body).toBe('正文。');
   });
 
-  it('buildPagePatch：发四个可编辑键 + body，intro 整对象替换时保留其它语言键', () => {
+  it('buildPagePatch：只发四个可编辑键（不含 body / inNavigation），intro 保留其它语言键', () => {
     const patch = buildPagePatch(
       {
         title: '新标题',
         intro: '新简介',
-        inNavigation: false,
         withdrawn: true,
-        body: '新正文',
         modules: [],
       },
       introAllOf(FRONTMATTER),
       'zh-CN',
     );
-    // Wave 5 S5 起补丁带 modules（顶层字段替换；此处草稿无模块，发空数组）。
-    expect(Object.keys(patch).sort()).toEqual([
-      'body',
-      'inNavigation',
-      'intro',
-      'modules',
-      'title',
-      'withdrawn',
-    ]);
+    // Wave 12 S2 起：body 与 inNavigation 退场（ADR-0057 / ADR-0058），补丁恰四键。
+    expect(Object.keys(patch).sort()).toEqual(['intro', 'modules', 'title', 'withdrawn']);
     expect(patch['intro']).toEqual({ 'zh-CN': '新简介', en: 'The front page.' });
     expect(patch['title']).toBe('新标题');
-    expect(patch['inNavigation']).toBe(false);
     expect(patch['withdrawn']).toBe(true);
-    expect(patch['body']).toBe('新正文');
   });
 
-  it('isPageDirty：四键 + 正文任一不同即为脏', () => {
+  it('isPageDirty：三键任一不同即为脏（body / inNavigation 已退场不参与比较）', () => {
     expect(isPageDirty(CLEAN_DRAFT, CLEAN_DRAFT)).toBe(false);
     expect(isPageDirty({ ...CLEAN_DRAFT, title: '改' }, CLEAN_DRAFT)).toBe(true);
     expect(isPageDirty({ ...CLEAN_DRAFT, intro: '改' }, CLEAN_DRAFT)).toBe(true);
-    expect(isPageDirty({ ...CLEAN_DRAFT, inNavigation: false }, CLEAN_DRAFT)).toBe(true);
     expect(isPageDirty({ ...CLEAN_DRAFT, withdrawn: true }, CLEAN_DRAFT)).toBe(true);
-    expect(isPageDirty({ ...CLEAN_DRAFT, body: '改' }, CLEAN_DRAFT)).toBe(true);
   });
 });
 
 describe('PageEditorView（renderToStaticMarkup）', () => {
-  it('就绪态：标题输入框、简介文本域、正文 Markdown 编辑区、两个复选框、保存按钮与返回链接', () => {
+  it('就绪态：标题输入框、简介文本域、导航状态与「管理导航」链接、撤下复选框、保存按钮与返回链接；无正文编辑区（ADR-0058）', () => {
     const html = renderView(readyState());
     expect(html).toContain(TEXT.editorHeading);
     expect(html).toContain(`value="首页"`);
@@ -334,9 +309,15 @@ describe('PageEditorView（renderToStaticMarkup）', () => {
     expect(html).toContain(TEXT.titleLabel);
     expect(html).toContain(TEXT.introLabel);
     expect(html).toContain('（zh-CN）');
-    expect(html).toContain(TEXT.bodyLabel);
-    expect(html).toContain('>首页正文。</textarea>');
-    expect(html).toContain('checked');
+    // 正文退场：没有正文输入框，也不出现「正文」标签
+    expect(html).not.toContain('id="page-editor-body"');
+    expect(html).not.toContain('正文（Markdown）');
+    // 导航退场成只读状态 + 管理入口（ADR-0057 / D-196）
+    expect(html).toContain(TEXT.navigationStatus);
+    expect(html).toContain(TEXT.notInNavigation);
+    expect(html).toContain('data-psb="manage-navigation"');
+    expect(html).toContain('href="#/navigation"');
+    expect(html).toContain(TEXT.manageNavigation);
     expect(html).toContain(`>${TEXT.save}</button>`);
     expect(html).toContain('href="#/pages"');
     expect(html).toContain(TEXT.backToList);
@@ -371,14 +352,11 @@ describe('PageEditorView（renderToStaticMarkup）', () => {
     expect(clean).not.toContain(TEXT.dirty);
   });
 
-  it('脏标记：任一字段（含正文）与落盘值不同就显示', () => {
+  it('脏标记：任一字段与落盘值不同就显示', () => {
     expect(renderView(readyState({ draft: { ...CLEAN_DRAFT, title: '改' } }))).toContain(
       TEXT.dirty,
     );
-    expect(renderView(readyState({ draft: { ...CLEAN_DRAFT, inNavigation: false } }))).toContain(
-      TEXT.dirty,
-    );
-    expect(renderView(readyState({ draft: { ...CLEAN_DRAFT, body: '改正文' } }))).toContain(
+    expect(renderView(readyState({ draft: { ...CLEAN_DRAFT, withdrawn: true } }))).toContain(
       TEXT.dirty,
     );
   });
@@ -504,7 +482,7 @@ const MODULES_FRONTMATTER: Readonly<Record<string, unknown>> = {
 };
 
 function draftOf(frontmatter: Readonly<Record<string, unknown>>): PageDraft {
-  return readPageDraft(frontmatter, 'zh-CN', '正文');
+  return readPageDraft(frontmatter, 'zh-CN');
 }
 
 describe('S5 模块编排（page-editor-model）', () => {
