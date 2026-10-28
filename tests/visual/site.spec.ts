@@ -52,6 +52,18 @@ test('页面列表基线：1366×900 新建向导开态（W12 S2-R1）', async (
   await expectScreenshot(page, 'pages-1366x900-create-open.png');
 });
 
+test('页面列表基线：1366×900 末行菜单开态（W12 S2-R2）', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await openPages(page);
+  // 末行（详情预设）菜单开态：Base UI Menu 在传送门里定位（碰撞翻转后落在
+  // 触发器上方也在视口内），锁住弹层外观与位置。
+  const triggers = page.locator('[data-psb="page-menu"]');
+  await triggers.nth((await triggers.count()) - 1).click();
+  await expect(page.locator('.psb-row-menu-list')).toBeVisible();
+  await expect(page.locator('.psb-row-menu-list [data-psb="page-delete"]')).toBeVisible();
+  await expectScreenshot(page, 'pages-1366x900-menu-open.png');
+});
+
 test('导航编辑页基线：1366×900（W12 S2-R1）', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 900 });
   await openStudioRoute(page, 'navigation');

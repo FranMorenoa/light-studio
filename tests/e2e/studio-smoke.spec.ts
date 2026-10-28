@@ -826,13 +826,21 @@ test('页面删除：键盘走查——焦点迁到下一条（wave3 S3，visual
   await expect(page.getByRole('heading', { name: '页面', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: '关于' })).toBeVisible();
 
-  // 只用键盘：先展开「关于」行的行菜单（Wave 12 S2 起删除入口收进 <details>：
-  // 聚焦 summary + Enter 展开），再聚焦删除按钮 → Enter 起确认对话框。
-  // 注意 nth 下标：四行每行都有菜单，「关于」的菜单是 nth(2)；删除按钮首页行
-  // 没有，第 0/1/2 个分别是展列 / 关于 / 详情预设——「关于」是 nth(1)。
-  await page.locator('[data-psb="page-menu"]').nth(2).locator('summary').focus();
+  // 只用键盘：聚焦「关于」行的菜单触发器 → Enter 开菜单（Base UI Menu，
+  // S2-R2 起替换 <details>）→ 弹层可见后用 ↓ 把高亮挪到「删除页面」→ Enter
+  // 起确认对话框。
+  // 注意 nth 下标：四行每行都有一个触发器，「关于」是 nth(2)。
+  await page.locator('[data-psb="page-menu"]').nth(2).focus();
   await page.keyboard.press('Enter');
-  await page.locator('[data-psb="page-delete"]').nth(1).focus();
+  const popup = page.locator('.psb-row-menu-list');
+  await expect(popup).toBeVisible();
+  // 逐次 ↓ 直到「删除页面」获得高亮（内层断言给短超时，让 toPass 有机会继续按键）。
+  await expect(async () => {
+    await page.keyboard.press('ArrowDown');
+    await expect(
+      page.locator('.psb-row-menu-list [data-psb="page-delete"][data-highlighted]'),
+    ).toHaveCount(1, { timeout: 200 });
+  }).toPass({ timeout: 10_000 });
   await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
@@ -1011,10 +1019,114 @@ test('浮层与行菜单的关闭行为：Esc / 背景关闭向导并归还焦�
   await page.locator('[data-psb="side-dialog-backdrop"]').click({ position: { x: 16, y: 16 } });
   await expect(wizard).toBeHidden();
 
-  // 行菜单：点页面其它位置收起（details 的 open 被摘掉）。
+  // 行菜单（Base UI Menu，S2-R2）：Esc 关闭后焦点归还触发器；点页面其它位置
+  // 收起——菜单开着时 Base UI 的透明 dismiss 层盖住全页，元素点击会被吞掉，
+  // 用坐标点击模拟「点页面空白处」。
   const menu = page.locator('[data-psb="page-menu"]').first();
-  await menu.locator('summary').click();
-  await expect(menu).toHaveAttribute('open', '');
-  await page.getByRole('heading', { name: '页面', exact: true }).click();
-  await expect(menu).not.toHaveAttribute('open', '');
+  const popup = page.locator('.psb-row-menu-list');
+  await menu.click();
+  await expect(popup).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(popup).toBeHidden();
+  await expect(menu).toBeFocused();
+
+  await menu.click();
+  await expect(popup).toBeVisible();
+  await page.mouse.click(600, 500);
+  await expect(popup).toBeHidden();
+});
+
+test('行菜单内容差异：首页只有打开/撤下，展列有复制，详情预设有删除无复制（W12 S2-R2）', async ({
+  page,
+}) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/#/pages');
+  await expect(page.getByRole('heading', { name: '页面', exact: true })).toBeVisible();
+  // 行用触发器的可访问名（menuAria「更多操作：{标题}」）定位，不依赖行序——
+  // 共享夹具上此前用例删过页面、建过 Press，行下标会漂移。
+  const triggerOf = (title: string): Locator =>
+    page.getByRole('button', { name: `更多操作：${title}` });
+  const popup = page.locator('.psb-row-menu-list');
+
+  // 首页行：只有「打开」链接与「撤下」，无复制、无删除（ADR-0044 / D-183）。
+  await triggerOf('首页').click();
+  await expect(popup).toBeVisible();
+  await expect(popup.getByRole('menuitem', { name: '打开', exact: true })).toBeVisible();
+  await expect(popup.locator('[data-psb="page-withdraw"]')).toBeVisible();
+  expect(await popup.locator('[data-psb="page-duplicate"]').count()).toBe(0);
+  expect(await popup.locator('[data-psb="page-delete"]').count()).toBe(0);
+  await page.keyboard.press('Escape');
+  await expect(popup).toBeHidden();
+
+  // 展列行：有「复制页面」。
+  await triggerOf('展列').click();
+  await expect(popup).toBeVisible();
+  await expect(popup.locator('[data-psb="page-duplicate"]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(popup).toBeHidden();
+
+  // 详情预设行：有「删除」、无「复制」（I-09 服务端同向）。
+  await triggerOf('详情预设').click();
+  await expect(popup).toBeVisible();
+  await expect(popup.locator('[data-psb="page-delete"]')).toBeVisible();
+  expect(await popup.locator('[data-psb="page-duplicate"]').count()).toBe(0);
+  await page.keyboard.press('Escape');
+  await expect(popup).toBeHidden();
+});
+
+test('行菜单不被表格容器裁切：末行弹层完整可见、不超视口，900×600 碰撞翻转（W12 S2-R2）', async ({
+  page,
+}) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/#/pages');
+  await expect(page.getByRole('heading', { name: '页面', exact: true })).toBeVisible();
+  const triggers = page.locator('[data-psb="page-menu"]');
+  const popup = page.locator('.psb-row-menu-list');
+
+  // 1366×900：末行菜单打开后，「删除页面」完整可见，弹层四边都在视口内
+  //（旧 details 版在 89px 滚动容器里只露 5px 的打回项）。
+  await page.setViewportSize({ width: 1366, height: 900 });
+  const lastTrigger = triggers.nth((await triggers.count()) - 1);
+  await lastTrigger.click();
+  await expect(popup).toBeVisible();
+  const deleteItem = popup.locator('[data-psb="page-delete"]');
+  await expect(deleteItem).toBeVisible();
+  const itemBox = await deleteItem.boundingBox();
+  expect(itemBox).not.toBeNull();
+  expect(itemBox!.y).toBeGreaterThanOrEqual(0);
+  expect(itemBox!.y + itemBox!.height).toBeLessThanOrEqual(900);
+  const openBox = await popup.boundingBox();
+  expect(openBox).not.toBeNull();
+  expect(openBox!.x).toBeGreaterThanOrEqual(0);
+  expect(openBox!.x + openBox!.width).toBeLessThanOrEqual(1366);
+  expect(openBox!.y).toBeGreaterThanOrEqual(0);
+  expect(openBox!.y + openBox!.height).toBeLessThanOrEqual(900);
+  await page.keyboard.press('Escape');
+  await expect(popup).toBeHidden();
+
+  // 900×600：末行弹层被 Positioner 翻转到触发器上方，仍完整在视口内。
+  await page.setViewportSize({ width: 900, height: 600 });
+  await lastTrigger.click();
+  await expect(popup).toBeVisible();
+  const flippedBox = await popup.boundingBox();
+  expect(flippedBox).not.toBeNull();
+  expect(flippedBox!.y).toBeGreaterThanOrEqual(0);
+  expect(flippedBox!.y + flippedBox!.height).toBeLessThanOrEqual(600);
+  await page.keyboard.press('Escape');
+  await expect(popup).toBeHidden();
+
+  // 首行菜单（打开/撤下）同样完整在视口内。
+  await triggers.first().click();
+  await expect(popup).toBeVisible();
+  const firstBox = await popup.boundingBox();
+  expect(firstBox).not.toBeNull();
+  expect(firstBox!.y).toBeGreaterThanOrEqual(0);
+  expect(firstBox!.y + firstBox!.height).toBeLessThanOrEqual(600);
+  await page.keyboard.press('Escape');
 });
