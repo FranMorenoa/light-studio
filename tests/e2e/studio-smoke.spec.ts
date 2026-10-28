@@ -530,7 +530,9 @@ test('模板换版：选预设 → 四块变更预览 → 确认 → 提示需�
   await expect(done).toContainText('需要重新构建');
 });
 
-test('页面模块：下移首个模块 → 保存 → 刷新回显新顺序（Wave 5 S6-6）', async ({ page }) => {
+test('页面模块：下移首个模块 → 保存 → 刷新回显新顺序（Wave 5 S6-6；W12 S3 换三栏外壳后同步）', async ({
+  page,
+}) => {
   await page.addInitScript((token: string) => {
     window.sessionStorage.setItem('psb.studio.token', token);
   }, readToken());
@@ -541,17 +543,18 @@ test('页面模块：下移首个模块 → 保存 → 刷新回显新顺序（W
   // 首页（DP001）有三个模块：目录 → 章节 → 展列。
   await page.getByRole('link', { name: '首页' }).click();
 
+  // 结构栏的模块列表（W12 S3：中栏变成卡片画布，点选与上移/下移按钮留在结构栏）。
   const list = page.getByTestId('page-modules-list');
-  // 只数模块行：S3 起每个模块下方还有字段编辑器，fixed 取材的作品行也是 li。
   const rows = list.locator(':scope > li');
   await expect(list).toBeVisible();
   await expect(rows).toHaveCount(3);
   await expect(rows.first()).toContainText('目录');
 
-  // 下移第一个模块；章节此时排到第 0 位，顺手改它的标题（Wave 9 S3 字段编辑），
-  // 顺序与字段一起走同一笔保存。
+  // 下移第一个模块；章节此时排到第 0 位。选中它（检查器才显示字段编辑），
+  // 顺手改标题（Wave 9 S3 字段编辑），顺序与字段一起走同一笔保存。
   // exact：模块编辑器里 catalog 条目的移动按钮也带「下移 N」。
   await rows.first().getByRole('button', { name: '下移', exact: true }).click();
+  await page.getByTestId('module-0-select').click();
   const sectionTitle = page.getByTestId('module-0-title');
   await expect(sectionTitle).toHaveValue('近作');
   await sectionTitle.fill('近作（改）');
@@ -564,7 +567,70 @@ test('页面模块：下移首个模块 → 保存 → 刷新回显新顺序（W
   const reloadedRows = reloaded.locator(':scope > li');
   await expect(reloadedRows.first()).toContainText('章节');
   await expect(reloadedRows).toHaveCount(3);
+  await page.getByTestId('module-0-select').click();
   await expect(page.getByTestId('module-0-title')).toHaveValue('近作（改）');
+});
+
+test('搭建器：添加两个模块 → 键盘下移目录 → catalog 目标仍指向正确章节（Wave 12 S3）', async ({
+  page,
+}) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/');
+  const nav = page.getByRole('list', { name: '工作台导航' });
+  await nav.getByRole('link', { name: '页面', exact: true }).click();
+  await page.getByRole('link', { name: '首页' }).click();
+
+  // 前序用例把目录下移过一位：此时首页是 [章节（近作改）, 目录, 展列]，
+  // 目录的条目目标仍指「近作」章节（保存后的真实下标）。
+  const list = page.getByTestId('page-modules-list');
+  const rows = list.locator(':scope > li');
+  await expect(rows).toHaveCount(3);
+
+  // 添加两个模块（面板三选一 → 确认 → 新模块自动选中）：无选中时插到末尾。
+  for (const kind of ['section', 'gallery']) {
+    await page.getByTestId('builder-add-module').click();
+    const dialog = page.locator('[data-psb="side-dialog"]');
+    await expect(dialog).toBeVisible();
+    await page.getByTestId(`builder-add-kind-${kind}`).click();
+    await page.getByTestId('builder-add-confirm').click();
+  }
+  await expect(rows).toHaveCount(5);
+
+  // 键盘路径：聚焦「目录」行的下移按钮回车，把它一路移到末尾（跨多位移动，
+  // 每次断言目录行真的落到了下一位，消化行序刷新）。
+  for (let guard = 0; guard < 5; guard += 1) {
+    const catalogIndex = await rows.evaluateAll((nodes) =>
+      nodes.findIndex((node) => node.textContent?.includes('目录')),
+    );
+    const lastIndex = (await rows.count()) - 1;
+    if (catalogIndex === -1 || catalogIndex === lastIndex) {
+      break;
+    }
+    const moveDown = rows.nth(catalogIndex).getByRole('button', { name: '下移', exact: true });
+    await moveDown.focus();
+    await page.keyboard.press('Enter');
+    await expect(rows.nth(catalogIndex + 1)).toContainText('目录');
+  }
+  await expect(rows.last()).toContainText('目录');
+
+  // 保存后重读：目录条目的章节目标仍指向「近作」那一章（不是错位的下标）。
+  await page.getByRole('button', { name: '保存', exact: true }).click();
+  await expect(page.getByText('已保存。')).toBeVisible({ timeout: 30_000 });
+  await page.reload();
+  const reloadedRows = page.getByTestId('page-modules-list').locator(':scope > li');
+  await expect(reloadedRows).toHaveCount(5);
+  await expect(reloadedRows.last()).toContainText('目录');
+  await page.getByTestId('module-4-select').click();
+  const targetSelect = page.getByTestId('module-4-entry-0-target-section');
+  await expect(targetSelect).toBeVisible();
+  await expect(targetSelect).not.toBeDisabled();
+  await expect(targetSelect).toHaveValue('0');
+  await expect(page.getByTestId('module-4-entry-0-section-option-0')).toContainText('近作');
+  // 目标有效：保存不被拦。
+  await expect(page.getByTestId('page-save-blocked')).toHaveCount(0);
 });
 
 test('素材库过滤：类型选 video → 共 0 份；选回 image → 共 11 份（Wave 5 S6-7）', async ({
