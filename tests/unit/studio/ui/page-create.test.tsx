@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 
 import { createElement, renderToStaticMarkup } from '../../../../apps/studio/src/ui/testing.js';
 import { zhCNMessages } from '../../../../apps/studio/src/ui/app/messages.js';
-import { PageCreateDrawer } from '../../../../apps/studio/src/ui/features/page-create/PageCreateDrawer.js';
+import { PageCreatePanel } from '../../../../apps/studio/src/ui/features/page-create/PageCreateDrawer.js';
 import {
   addressIssue,
   canSubmitPageCreate,
@@ -135,7 +135,7 @@ describe('page-create-model：服务端失败映射', () => {
   });
 });
 
-describe('PageCreateDrawer（renderToStaticMarkup）', () => {
+describe('PageCreatePanel（renderToStaticMarkup，Portal 外的纯内容）', () => {
   const TEXT = zhCNMessages.pageCreate;
 
   const callbacks = {
@@ -151,10 +151,9 @@ describe('PageCreateDrawer（renderToStaticMarkup）', () => {
     onSubmit: () => undefined,
   };
 
-  function render(overrides: Partial<Parameters<typeof PageCreateDrawer>[0]> = {}): string {
+  function render(overrides: Partial<Parameters<typeof PageCreatePanel>[0]> = {}): string {
     return renderToStaticMarkup(
-      createElement(PageCreateDrawer, {
-        open: true,
+      createElement(PageCreatePanel, {
         step: 0,
         draft: initialPageCreateDraft(),
         errors: { title: false, address: null, order: false, prefix: false },

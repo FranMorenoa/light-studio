@@ -179,30 +179,35 @@ export function NavigationPage(props: NavigationPageProps): ReactElement {
           ⠿
         </span>
         <span className="psb-nav-entry-slot">{index + 1}</span>
-        <span className={withdrawn ? 'psb-nav-entry-title is-withdrawn' : 'psb-nav-entry-title'}>
-          {titleOf(entry.pageId)}
-          {withdrawn ? <em className="psb-nav-entry-hint">{text.withdrawnHint}</em> : null}
+        {/* 标题与地址同列上下排（分列显示，不粘连）；撤下提示跟在标题后。 */}
+        <span className="psb-nav-entry-main">
+          <span className={withdrawn ? 'psb-nav-entry-title is-withdrawn' : 'psb-nav-entry-title'}>
+            {titleOf(entry.pageId)}
+            {withdrawn ? <em className="psb-nav-entry-hint">{text.withdrawnHint}</em> : null}
+          </span>
+          <span className="psb-nav-entry-address">
+            {props.addresses[addressLocale]?.[entry.pageId] ?? text.addressMissing}
+          </span>
         </span>
-        <span className="psb-nav-entry-address">
-          {props.addresses[addressLocale]?.[entry.pageId] ?? text.addressMissing}
+        <span className="psb-nav-entry-labels">
+          {props.locales.map((locale) => (
+            <label className="psb-nav-entry-label" key={locale}>
+              <span className="psb-editor-muted">{locale}</span>
+              <input
+                aria-label={interpolate(text.labelField, { locale })}
+                className="psb-input"
+                data-psb="navigation-label"
+                data-locale={locale}
+                value={entry.label[locale] ?? ''}
+                onChange={(event: ChangeEvent<HTMLInputElement>) => {
+                  setDraft((current) =>
+                    updateEntryLabel(current, index, locale, event.currentTarget.value),
+                  );
+                }}
+              />
+            </label>
+          ))}
         </span>
-        {props.locales.map((locale) => (
-          <label className="psb-nav-entry-label" key={locale}>
-            <span className="psb-editor-muted">{locale}</span>
-            <input
-              aria-label={interpolate(text.labelField, { locale })}
-              className="psb-input"
-              data-psb="navigation-label"
-              data-locale={locale}
-              value={entry.label[locale] ?? ''}
-              onChange={(event: ChangeEvent<HTMLInputElement>) => {
-                setDraft((current) =>
-                  updateEntryLabel(current, index, locale, event.currentTarget.value),
-                );
-              }}
-            />
-          </label>
-        ))}
         <span className="psb-nav-entry-actions">
           <button
             aria-label={text.moveUp}

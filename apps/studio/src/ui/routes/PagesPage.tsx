@@ -16,7 +16,7 @@
  * 删除后的焦点迁移逻辑保留（下一条 → 上一条 → 空态，focus-after-delete）。
  */
 import { useEffect, useRef, useState } from 'react';
-import type { ReactElement } from 'react';
+import type { ReactElement, SyntheticEvent } from 'react';
 import {
   Badge,
   ConfirmDialog,
@@ -43,8 +43,9 @@ interface DeleteFailure {
   readonly children?: readonly string[];
 }
 
-/** 行内即时操作（复制 / 撤下取回）的失败：按 errorKind 展示。 */
+/** 行内即时操作的失败：按动作区分标题（复制失败 / 撤下取回失败），按 errorKind 出正文。 */
 interface ActionFailure {
+  readonly kind: 'duplicate' | 'withdraw';
   readonly errorKind: ErrorKind;
 }
 
@@ -114,6 +115,43 @@ export function PagesPage(props: PagesPageProps): ReactElement {
     }
   }, [props.pages]);
 
+  // 行菜单（原生 details）的「点外部 / Esc 关闭」：details 的 open 是非受控属性，
+  // 这里直接摘属性，不为开合菜单重渲染整表。一次 document 级监听覆盖两种情况：
+  // 点到任何**不含目标菜单**的地方（别的行、页面外、浮层）都收起已开菜单；
+  // 点另一行的 summary 时该行自己开、其余收起。
+  useEffect(() => {
+    const closeMenusExcept = (target: Node): void => {
+      rootRef.current?.querySelectorAll('details[data-psb="page-menu"][open]').forEach((menu) => {
+        if (!menu.contains(target)) {
+          menu.removeAttribute('open');
+        }
+      });
+    };
+    const onPointerDown = (event: MouseEvent): void => {
+      if (event.target instanceof Node) {
+        closeMenusExcept(event.target);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') {
+        rootRef.current
+          ?.querySelectorAll('details[data-psb="page-menu"][open]')
+          .forEach((menu) => menu.removeAttribute('open'));
+      }
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, []);
+
+  /** 菜单动作执行后收起所在菜单（不重渲染整表，摘非受控 open 属性）。 */
+  const closeMenuOf = (event: SyntheticEvent<HTMLElement>): void => {
+    event.currentTarget.closest('details')?.removeAttribute('open');
+  };
+
   /** 首页判定（ADR-0044 / D-183）：与路由层同一语义（Page.kind === 'home'）。 */
   const isHomeProtected = (id: string): boolean =>
     props.pages.find((page) => page.id === id)?.kind === 'home';
@@ -161,6 +199,8 @@ export function PagesPage(props: PagesPageProps): ReactElement {
   };
 
   const duplicatePage = (id: string): void => {
+    // 下一个行内动作开始就清掉上一条的「已复制」提示，不让它永久挂着。
+    setDuplicatedId(null);
     void props.client.duplicatePage(id).then((result) => {
       if (result.ok) {
         // 不跳转：留在列表（新行由重拉后的 state 出现），提示位说明已复制。
@@ -169,19 +209,20 @@ export function PagesPage(props: PagesPageProps): ReactElement {
         props.onSaved?.();
         return;
       }
-      setActionFailure({ errorKind: result.errorKind });
+      setActionFailure({ kind: 'duplicate', errorKind: result.errorKind });
     });
   };
 
   const toggleWithdrawn = (page: PageSummaryView): void => {
     // 撤下 / 取回只发 withdrawn 一键（补丁顶层替换的语义下不带其它键最安全）。
+    setDuplicatedId(null);
     void props.client.savePage(page.id, { withdrawn: !page.withdrawn }).then((result) => {
       if (result.ok) {
         setActionFailure(null);
         props.onSaved?.();
         return;
       }
-      setActionFailure({ errorKind: result.errorKind });
+      setActionFailure({ kind: 'withdraw', errorKind: result.errorKind });
     });
   };
 
@@ -259,7 +300,8 @@ export function PagesPage(props: PagesPageProps): ReactElement {
                   {text.menuOpen}
                 </a>
                 <button
-                  onClick={() => {
+                  onClick={(event) => {
+                    closeMenuOf(event);
                     toggleWithdrawn(page);
                   }}
                   role="menuitem"
@@ -279,7 +321,8 @@ export function PagesPage(props: PagesPageProps): ReactElement {
                 {canDuplicate ? (
                   <button
                     data-psb="page-duplicate"
-                    onClick={() => {
+                    onClick={(event) => {
+                      closeMenuOf(event);
                       duplicatePage(page.id);
                     }}
                     role="menuitem"
@@ -290,7 +333,8 @@ export function PagesPage(props: PagesPageProps): ReactElement {
                 ) : null}
                 <button
                   data-psb="page-withdraw"
-                  onClick={() => {
+                  onClick={(event) => {
+                    closeMenuOf(event);
                     toggleWithdrawn(page);
                   }}
                   role="menuitem"
@@ -301,7 +345,8 @@ export function PagesPage(props: PagesPageProps): ReactElement {
                 <button
                   className="psb-button--danger-text"
                   data-psb="page-delete"
-                  onClick={() => {
+                  onClick={(event) => {
+                    closeMenuOf(event);
                     armDelete(page.id);
                   }}
                   role="menuitem"
@@ -365,7 +410,10 @@ export function PagesPage(props: PagesPageProps): ReactElement {
         </p>
       )}
       {actionFailure === null ? null : (
-        <InlineAlert title={text.duplicateFailed} tone="danger">
+        <InlineAlert
+          title={actionFailure.kind === 'duplicate' ? text.duplicateFailed : text.withdrawFailed}
+          tone="danger"
+        >
           {errorKindLabels[actionFailure.errorKind]}
         </InlineAlert>
       )}
