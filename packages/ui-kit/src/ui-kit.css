@@ -4420,6 +4420,8 @@ body:has(.psb-theme) {
   min-width: 32px;
   min-height: 28px;
   padding: 0 var(--space-2);
+  /* button 不继承字体：显式跟页面同族（字号保持 --psb-text-compact 不漂移）。 */
+  font-family: inherit;
   font-size: var(--psb-text-compact);
   color: var(--psb-text-muted);
   background-color: transparent;

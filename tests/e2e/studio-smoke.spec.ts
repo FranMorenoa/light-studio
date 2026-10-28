@@ -1075,6 +1075,15 @@ test('行菜单内容差异：首页只有打开/撤下，展列有复制，详�
   expect(await popup.locator('[data-psb="page-duplicate"]').count()).toBe(0);
   await page.keyboard.press('Escape');
   await expect(popup).toBeHidden();
+
+  // 字体继承钉住（W12 S2-R2b）：button 默认不继承 font-family，触发器显式
+  // inherit——与同页参照（侧栏「页面」链接）的计算值完全相等，防止以后换元素
+  // 类型时静默漂移。
+  const fontFamilyOf = (locator: ReturnType<Page['locator']>): Promise<string> =>
+    locator.evaluate((element) => getComputedStyle(element).fontFamily);
+  expect(await fontFamilyOf(page.locator('[data-psb="page-menu"]').first())).toBe(
+    await fontFamilyOf(page.getByRole('link', { name: '页面', exact: true })),
+  );
 });
 
 test('行菜单不被表格容器裁切：末行弹层完整可见、不超视口，900×600 碰撞翻转（W12 S2-R2）', async ({
