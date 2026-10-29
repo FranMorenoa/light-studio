@@ -2532,8 +2532,15 @@ body:has(.psb-theme) {
 
 .psb-builder-entry-row-body {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+  min-width: 0;
+}
+
+/* 检查器 320px 装不下「缩略图 + 标题 + 手柄 + 三个操作」一行：操作组折到
+   缩略图行下面（上移/下移仍可聚焦，键盘路径不变）。 */
+.psb-builder-entry-row-body .psb-button {
   min-width: 0;
 }
 

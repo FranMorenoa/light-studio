@@ -1424,6 +1424,15 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 - **合并后门禁（`main`，串行自跑）**：`check` 首轮 exit 1——`tests/fixtures/git-service/service.test.ts` 的 F-GIT-02 在 20 000ms 超时（同文件其余真实 Git 用例 8.6s / 7.4s，机器高并发下进程启动抖动；merge 未触碰 `git-service`）；该文件隔离复跑 5/5 通过（该用例 3.1s）、整道复跑 exit 0（135 文件 / 1579 通过 + 1 跳过，41.0s）。其余四项一次通过：`test:e2e` 27 passed（45.8s）、`test:visual` 102 passed + 125 skipped（2.7m，基线零 diff）、`fixtures:verify` 8 通过 + 1 跳过、`docs:check` 9 条规则全 ✔。**门禁仍须串行**（Round 51 教训）；真实 Git 夹具用例对并行负载敏感，红灯先隔离复跑再判定。
 - **边界**：合并结果与 `49ac98d` 对比 `docs/specs` + `docs/architecture` 零 diff（分支自身冻结文档零改动；全批唯一冻结改动是 main 侧 ADR-0055 授权的一行）；依赖与 lockfile 零 diff；`diagnostics.md` 与 i18n 文案零 diff。仍开放（不阻塞）：`skill-commands.md` §9 声称的 `scripts/check-skill-commands.mjs` 不存在，待站长定「补脚本」或「勘误 §9」（ADR-0053 §4-4）。
 
+### Round 53（2026-10-29，Wave 12 · 12-A 页面搭建收口：S0～S6 六片 + S3-R1 微修，工作树批）
+
+- **范围**：工作树 `page-builder-w12`（分支 `feat/w12-page-builder`，基线 `9983bd8`）交付任务书 `wave12-page-building-brief.md` 的 12-A 全部六片；不 push、不 merge，验收后由站长决定汇流。
+- **契约落地（S0 批，前序）**：ADR-0056（页面生命周期四路由）、ADR-0057（`PageSummary.parentId` / `WorkSummary.coverAssetId` 投影、`inNavigation` 按 `Project.navigation` 派生）、ADR-0058（页面 `body` 界面退场，服务器特权保留）、ADR-0059（保存后自动构建策略）；`studio-http.md` §3 在 ADR 点名范围内同步。
+- **本轮六片**：S1 页面生命周期服务端（创建 / 复制 / 删除子页守卫，锁内原子写）；S2 页面列表 + 新建三步向导 + 导航编辑器（`#/navigation` 第 9 入口，导航写入同锁回写 `inNavigation`，正文编辑退场）；S3 三栏搭建器外壳（240 / auto / 320）+ 模块添加 / 复制 / 删除 / 拖拽（`insertModule` / `duplicateModule` / `moveModuleTo`，catalog section 目标索引映射表重映射）+ detail-preset 只读；S4 内容组装（作品 / 合集 / 素材三取材器收进 Drawer，`WorkSummary.coverAssetId` 封面缩略图，条目 80px 缩略图 + 拖拽排序，目标板块级显示模块标题并联动画布高亮）；S5 保存与预览循环（`Ctrl/Cmd+S` / `Ctrl+Enter` / `Esc`，保存后自动构建 + SSE 进度 + buildId 刷新，预览语言按 `site.locales`、设备四档 390/767/1120/1600、iframe 指向当前页、脏横幅、issue.path 映射字段标红滚动）；S6 收口（搭建器四态视觉基线 4 张 + 文档 + 手记）。
+- **S3-R1 微修（提交 `c382855`）**：Esc 取消选中改挂 document 级 keydown（添加面板 / 删除确认开着时不抢，`!defaultPrevented` 让路给 Base UI 弹层自管）；添加 / 复制后的焦点链改双 rAF（等 SideDialog 关闭时 Base UI 的焦点还原落地）；修一个 **S3 既有缺陷**——Base UI 菜单挂在卡片自身 React 子树里，菜单项激活点击沿传送门逻辑树冒泡回卡片 `onClick`（重选旧下标），覆盖「复制 / 删除后选中相邻模块」的迁移，四个菜单项 handler 补 `stopPropagation`；卡片摘要 section 简介从硬编码 `'zh-CN'` 改传 `sourceLocale`。
+- **决策**：① S4 起取材器收进 `SideDialog`（Drawer 壳传送门内容，网格 / 树本体导出供 SSR 单测，沿用任务书「ui-kit 无通用 Dialog，浮层用 Drawer」口径）；② 设备宽度四档不动 `DeviceKind` 枚举，给 `DeviceFrame` / `PreviewFrame` 加 `maxWidth` 档位 prop（`data-device` 仍表达形态语义）；③ 预览快捷键 `isPreviewShortcut` 与 issue 定位 `issueAnchorSelector` / `issueModuleIndex` 落 `page-editor-model.ts` 纯函数层（可单测，不进 ui-kit）；④ 作品选择器按 schema 实情只接 `fixed.workIds`（任务书 §2.6 行内「catalog 条目用」无字段承接，记偏差）；⑤ 窄屏（<1200px）结构栏 / 检查器降抽屉未做（S3 起在案偏差，沿 ui-kit 既有断点口径另批处理）。
+- **验证（收口态，2026-10-29 实测）**：`check` 138 文件 1663 通过 + 1 跳过（本轮自 1640 起 +23 条单测）；`docs:check` 9 规则绿；`test:e2e` 36 通过（新增 Esc / 焦点链 / 取材器链路 / 保存预览循环四条）；`test:visual` 109 通过 + 125 跳过（新增搭建器四态基线：空页 / 选中模块 / 取材抽屉 / 预览模式；`builder-*` 旧三张零变化——缩略图只出现在选中模块态）；`fixtures:verify` 8 通过 + 1 跳过（`typical` 夹具字节未动）。手记见 `docs/records/2026-10-29-w12-12a-收口手记.md`。
+
 ## 14. 建仓前准备清单（G-01～G-12）
 **读法**：这 12 项是「写代码之前必须有、且写完即冻结」的设计物。冻结的意思是——后续要改，必须新增一条 ADR 说明为什么改，而不是就地改。
 
@@ -1462,3 +1471,4 @@ type Result<T> = { ok: true; value: T } | { ok: false; diagnostics: Diagnostic[]
 2. **能被脚本检查**：G-03 的每个 code 在文案目录里必须存在；G-04 的每条规则必须绑定至少一个 code。
 3. **有反例**：每个准备物至少举一个「这样写就是错的」的例子，否则读的人不知道边界在哪。
 4. **有冻结日期**：每条写「冻结于 YYYY-MM-DD」，未来改它时才知道要开 ADR。
+
