@@ -1626,3 +1626,72 @@ test('搭建器组合块：加一组（标题+图集）→ 一次插入章节 + 
   await page.getByRole('button', { name: '保存', exact: true }).click();
   await expect(page.getByText('已保存。')).toBeVisible({ timeout: 30_000 });
 });
+
+test('搭建器多语言预览：该页在 en 无地址 → 切预览语言出「未发布此页」说明（Wave 12 S9）', async ({
+  page,
+}) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/');
+  const nav = page.getByRole('list', { name: '工作台导航' });
+
+  // 自建页承载本用例：新建页只写源语言地址（en 天然无地址）；幂等复用。
+  const pageId = await page.evaluate(async () => {
+    const token = window.sessionStorage.getItem('psb.studio.token') ?? '';
+    const headers = { 'content-type': 'application/json', 'x-psb-token': token };
+    for (let attempt = 0; attempt < 60; attempt += 1) {
+      const probe = (await (await fetch('/api/state', { headers })).json()) as { ok: boolean };
+      if (probe.ok) {
+        break;
+      }
+      await new Promise((resolve) => {
+        setTimeout(resolve, 500);
+      });
+    }
+    const state = (await (await fetch('/api/state', { headers })).json()) as {
+      ok: boolean;
+      value?: { project?: { addresses?: Record<string, Record<string, string>> } };
+    };
+    for (const table of Object.values(state.value?.project?.addresses ?? {})) {
+      for (const [id, address] of Object.entries(table)) {
+        if (address === 'i18n-preview') {
+          return id;
+        }
+      }
+    }
+    const created = await fetch('/api/content/page', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ kind: 'custom', title: '多语言预览', address: 'i18n-preview' }),
+    });
+    const body = (await created.json()) as { ok: boolean; value?: { id: string } };
+    return body.ok ? (body.value?.id ?? '') : '';
+  });
+  expect(pageId).not.toBe('');
+
+  // 先构建一次预览（该页只有 zh-CN 地址）。
+  await nav.getByRole('link', { name: '预览', exact: true }).click();
+  await page.getByRole('button', { name: '构建预览' }).click();
+  await expect(page.locator('.psb-preview-status')).toContainText('构建完成', {
+    timeout: 120_000,
+  });
+
+  // 打开该页搭建器，预览模式切到 en：en 无地址 → 说明页而非 404。
+  await page.goto(`#/pages/${pageId}`);
+  await expect(page.locator('[data-psb="builder-grid"]')).toBeVisible();
+  await expect(page.locator('[data-psb="builder-grid"]')).toBeVisible();
+  await page.getByRole('button', { name: '预览', exact: true }).click();
+  await page.locator('[data-psb="builder-preview-bar"]').getByText('en', { exact: true }).click();
+  await expect(page.getByTestId('builder-preview-unpublished')).toBeVisible();
+  await expect(page.getByTestId('builder-preview-unpublished')).toContainText('该语言未发布此页');
+
+  // 切回源语言：说明让位给 iframe（页面地址 studio 存在）。
+  await page
+    .locator('[data-psb="builder-preview-bar"]')
+    .getByText('zh-CN', { exact: true })
+    .click();
+  await expect(page.getByTestId('builder-preview-unpublished')).toHaveCount(0);
+  await expect(page.locator('[data-psb="preview-frame"]')).toBeVisible();
+});

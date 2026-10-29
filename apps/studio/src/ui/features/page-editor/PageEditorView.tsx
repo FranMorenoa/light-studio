@@ -145,6 +145,8 @@ export interface PageEditorViewProps extends PageEditorOptions {
   readonly onModeChange: (mode: 'edit' | 'preview') => void;
   readonly onTitleChange: (title: string) => void;
   readonly onIntroChange: (intro: string) => void;
+  /** 非源语言的 intro 键逐语言改（S9 多语言填充；源语言走 onIntroChange）。 */
+  readonly onIntroLocaleChange: (locale: string, text: string) => void;
   readonly onWithdrawnChange: (withdrawn: boolean) => void;
   /** 画布 / 结构栏共用的模块选中态（number | null；null = 未选中，检查器回页面设置）。 */
   readonly selectedModule: number | null;
@@ -558,6 +560,7 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
             previewLocale={props.previewLocale}
             onPreviewLocaleChange={props.onPreviewLocaleChange}
             previewAddress={props.previewAddress}
+            sourceLocale={props.sourceLocale}
             dirty={dirty}
             building={props.building === true}
             {...(props.buildFailed === true ? { buildFailed: true } : {})}
@@ -674,6 +677,7 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
                 draft={current.draft}
                 index={selectedIndex}
                 sourceLocale={props.sourceLocale}
+                locales={props.locales}
                 options={props}
                 handlers={props}
                 onHighlightSection={highlightSection}
@@ -1169,6 +1173,8 @@ function ModuleInspector(props: {
   draft: PageDraft;
   index: number;
   sourceLocale: string;
+  /** 站点语言集（S9）：章节 intro 的语言 tab 按它渲染。 */
+  locales: readonly string[];
   options: PageEditorOptions;
   handlers: ModuleEditHandlers;
   onHighlightSection: (index: number) => void;
@@ -1184,6 +1190,7 @@ function ModuleInspector(props: {
         module={module}
         index={props.index}
         sourceLocale={props.sourceLocale}
+        locales={props.locales}
         options={props.options}
         handlers={props.handlers}
         allModules={props.draft.modules}
@@ -1267,6 +1274,8 @@ function PreviewPane(props: {
   previewLocale: string;
   onPreviewLocaleChange: (locale: string) => void;
   previewAddress: string;
+  /** 站点源语言（S9）：该页在预览语言没有地址时给「未发布此页」说明而非 404。 */
+  sourceLocale: string;
   dirty: boolean;
   building: boolean;
   buildFailed?: boolean;
@@ -1277,6 +1286,9 @@ function PreviewPane(props: {
   const [deviceWidth, setDeviceWidth] = useState('1120');
   const ready = props.preview !== undefined && props.preview.probe.state === 'ready';
   const buildId = props.preview?.buildId ?? null;
+  // S9：该页在预览语言没有地址 = 构建不生成该语言版本；说明页替代 404 的 iframe
+  //（源语言无地址是既有数据形态，保持原行为不拦截）。
+  const unpublished = props.previewLocale !== props.sourceLocale && props.previewAddress === '';
   const localePath = encodeURIComponent(props.previewLocale);
   const addressPath =
     props.previewAddress === '' ? '/' : `/${encodeURIComponent(props.previewAddress)}/`;
@@ -1286,7 +1298,7 @@ function PreviewPane(props: {
   const locales = props.locales.length === 0 ? [props.previewLocale] : props.locales;
   return (
     <>
-      <div className="psb-builder-preview-bar">
+      <div className="psb-builder-preview-bar" data-psb="builder-preview-bar">
         <SegmentedControl
           label={text.previewLocale}
           value={props.previewLocale}
@@ -1357,7 +1369,14 @@ function PreviewPane(props: {
           </Badge>
         </div>
       )}
-      {ready ? (
+      {unpublished ? (
+        <div className="psb-builder-pending" data-testid="builder-preview-unpublished">
+          <p className="psb-builder-pending-title">{text.previewUnpublished}</p>
+          <p className="psb-builder-pending-description">
+            {interpolate(text.previewUnpublishedHint, { locale: props.previewLocale })}
+          </p>
+        </div>
+      ) : ready ? (
         <PreviewFrame
           src={src}
           kind="preview"
@@ -1397,6 +1416,7 @@ function PageFields(props: {
     PageEditorViewProps,
     | 'onTitleChange'
     | 'onIntroChange'
+    | 'onIntroLocaleChange'
     | 'onWithdrawnChange'
     | 'onPageStructureChange'
     | 'onPageAddressSave'
@@ -1404,6 +1424,16 @@ function PageFields(props: {
 }): ReactElement {
   const text = messages.pages;
   const settings = text.pageSettings;
+  // S9 多语言填充：intro 按语言 tab 切换；源语言那条是必填主字段，其余语言
+  // 未填给「回退源语言」提示与「从源语言复制」（用户主动动作，不自动填充）。
+  const locales = props.locales.length === 0 ? [props.sourceLocale] : props.locales;
+  const [activeIntroLocale, setActiveIntroLocale] = useState(props.sourceLocale);
+  const introLocale = locales.includes(activeIntroLocale) ? activeIntroLocale : props.sourceLocale;
+  const activeIntroText =
+    introLocale === props.sourceLocale
+      ? props.draft.intro
+      : (props.draft.introLocales[introLocale] ?? '');
+  const introUnfilled = introLocale !== props.sourceLocale && activeIntroText === '';
   // 导航状态只读展示（ADR-0057 / D-196）：inNavigation 是 /api/state 的派生投影，
   // 勾选框已退场，编辑入口是「管理导航」链接（#/navigation）。
   const inNavigation = props.pages.find((page) => page.id === props.pageId)?.inNavigation ?? false;
@@ -1548,19 +1578,71 @@ function PageFields(props: {
           }}
         />
       </div>
-      <div className="psb-builder-field">
-        <label htmlFor="page-editor-intro">
-          {text.introLabel + ' ' + interpolate(text.introLocale, { locale: props.sourceLocale })}
-        </label>
-        <textarea
-          id="page-editor-intro"
-          className="psb-input psb-editor-intro"
-          value={props.draft.intro}
-          onChange={(event: ChangeEvent<HTMLTextAreaElement>) => {
-            props.handlers.onIntroChange(event.currentTarget.value);
-          }}
-          spellCheck={false}
-        />
+      <div className="psb-builder-field" data-testid="page-settings-intro">
+        <span className="psb-builder-field-label">{text.introLabel}</span>
+        <div className="psb-inline-row" data-testid="page-intro-locale-tabs">
+          {locales.map((locale) => {
+            const value =
+              locale === props.sourceLocale
+                ? props.draft.intro
+                : (props.draft.introLocales[locale] ?? '');
+            const unfilled = locale !== props.sourceLocale && value === '';
+            return (
+              <button
+                key={locale}
+                type="button"
+                className="psb-button psb-button--ghost"
+                data-testid={`page-intro-locale-${locale}`}
+                aria-pressed={introLocale === locale}
+                onClick={() => {
+                  setActiveIntroLocale(locale);
+                }}
+              >
+                {locale + (unfilled ? ' ·' + text.pageSettings.tabUnfilled : '')}
+              </button>
+            );
+          })}
+        </div>
+        {introLocale === props.sourceLocale ? (
+          <textarea
+            id="page-editor-intro"
+            className="psb-input psb-editor-intro"
+            value={props.draft.intro}
+            onChange={(event: ChangeEvent<HTMLTextAreaElement>) => {
+              props.handlers.onIntroChange(event.currentTarget.value);
+            }}
+            spellCheck={false}
+          />
+        ) : (
+          <>
+            <textarea
+              id={`page-editor-intro-${introLocale}`}
+              data-testid={`page-editor-intro-${introLocale}`}
+              className="psb-input psb-editor-intro"
+              value={activeIntroText}
+              onChange={(event: ChangeEvent<HTMLTextAreaElement>) => {
+                props.handlers.onIntroLocaleChange(introLocale, event.currentTarget.value);
+              }}
+              spellCheck={false}
+            />
+            {introUnfilled ? (
+              <p className="psb-builder-hint" data-testid="page-intro-unfilled-hint">
+                {text.pageSettings.introUnfilled}
+              </p>
+            ) : null}
+            <button
+              type="button"
+              className="psb-button psb-button--ghost"
+              data-testid="page-intro-copy-from-source"
+              disabled={props.draft.intro === '' || activeIntroText === props.draft.intro}
+              onClick={() => {
+                props.handlers.onIntroLocaleChange(introLocale, props.draft.intro);
+              }}
+            >
+              {text.pageSettings.copyFromSource}
+            </button>
+          </>
+        )}
       </div>
       <div className="psb-builder-field" data-testid="page-settings-structure">
         <label htmlFor="page-settings-parent">{settings.parentLabel}</label>
@@ -1701,6 +1783,8 @@ function ModuleEditor(props: {
   module: PageModuleDraft;
   index: number;
   sourceLocale: string;
+  /** 站点语言集（S9）：章节 intro 的语言 tab 按它渲染。 */
+  locales: readonly string[];
   options: PageEditorOptions;
   handlers: ModuleEditHandlers;
   allModules: PageDraft['modules'];
@@ -1733,6 +1817,7 @@ function ModuleEditor(props: {
       index={props.index}
       content={content}
       sourceLocale={props.sourceLocale}
+      locales={props.locales}
       options={props.options}
       handlers={props.handlers}
     />
@@ -1744,13 +1829,27 @@ function GalleryEditor(props: {
   index: number;
   content: Extract<PageModuleContent, { type: 'section' | 'gallery' }>;
   sourceLocale: string;
+  /** 站点语言集（S9）：章节 intro 的语言 tab 按它渲染。 */
+  locales: readonly string[];
   options: PageEditorOptions;
   handlers: ModuleEditHandlers;
 }): ReactElement {
   const text = messages.pages.modulesSection.fields;
+  const settings = messages.pages.pageSettings;
   const content = props.content;
-  const introLocales = content.type === 'section' ? uniqueLocales([props.sourceLocale, 'en']) : [];
+  const introLocales =
+    content.type === 'section'
+      ? props.locales.length === 0
+        ? [props.sourceLocale]
+        : props.locales
+      : [];
   const intro = content.type === 'section' ? content.intro : {};
+  const [activeIntroLocale, setActiveIntroLocale] = useState(props.sourceLocale);
+  const introLocale = introLocales.includes(activeIntroLocale)
+    ? activeIntroLocale
+    : (introLocales[0] ?? props.sourceLocale);
+  const activeIntroText = intro[introLocale] ?? '';
+  const introUnfilled = introLocale !== props.sourceLocale && activeIntroText === '';
   return (
     <div className="psb-module-editor" data-testid={`module-${props.index}-editor`}>
       <div className="psb-builder-field">
@@ -1765,23 +1864,70 @@ function GalleryEditor(props: {
           }}
         />
       </div>
-      {introLocales.map((locale) => (
-        <div className="psb-builder-field" key={locale}>
-          <label htmlFor={`module-${props.index}-intro-${locale}`}>
-            {text.intro + interpolate(text.locale, { locale })}
-          </label>
+      {content.type === 'section' ? (
+        <div className="psb-builder-field" data-testid={`module-${props.index}-intro-tabs`}>
+          <span className="psb-builder-field-label">{text.intro}</span>
+          <div className="psb-inline-row">
+            {introLocales.map((locale) => {
+              const value = intro[locale] ?? '';
+              const unfilled = locale !== props.sourceLocale && value === '';
+              return (
+                <button
+                  key={locale}
+                  type="button"
+                  className="psb-button psb-button--ghost"
+                  data-testid={`module-${props.index}-intro-tab-${locale}`}
+                  aria-pressed={introLocale === locale}
+                  onClick={() => {
+                    setActiveIntroLocale(locale);
+                  }}
+                >
+                  {locale + (unfilled ? ' · ' + settings.tabUnfilled : '')}
+                </button>
+              );
+            })}
+          </div>
           <textarea
-            id={`module-${props.index}-intro-${locale}`}
-            data-testid={`module-${props.index}-intro-${locale}`}
+            id={`module-${props.index}-intro-${introLocale}`}
+            data-testid={`module-${props.index}-intro-${introLocale}`}
             className="psb-input psb-editor-intro"
-            value={intro[locale] ?? ''}
+            value={activeIntroText}
             onChange={(event: ChangeEvent<HTMLTextAreaElement>) => {
-              props.handlers.onSectionIntroChange(props.index, locale, event.currentTarget.value);
+              props.handlers.onSectionIntroChange(
+                props.index,
+                introLocale,
+                event.currentTarget.value,
+              );
             }}
             spellCheck={false}
           />
+          {introUnfilled ? (
+            <p className="psb-builder-hint" data-testid={`module-${props.index}-intro-unfilled`}>
+              {settings.introUnfilled}
+            </p>
+          ) : null}
+          {introLocale !== props.sourceLocale ? (
+            <button
+              type="button"
+              className="psb-button psb-button--ghost"
+              data-testid={`module-${props.index}-intro-copy`}
+              disabled={
+                (intro[props.sourceLocale] ?? '') === '' ||
+                activeIntroText === (intro[props.sourceLocale] ?? '')
+              }
+              onClick={() => {
+                props.handlers.onSectionIntroChange(
+                  props.index,
+                  introLocale,
+                  intro[props.sourceLocale] ?? '',
+                );
+              }}
+            >
+              {settings.copyFromSource}
+            </button>
+          ) : null}
         </div>
-      ))}
+      ) : null}
       <SourceEditor
         index={props.index}
         source={content.source}
@@ -3097,16 +3243,6 @@ function targetOfKind(
     return { kind: 'section', index: sections[0]?.index ?? 0 };
   }
   return { kind: 'missing' };
-}
-
-function uniqueLocales(locales: readonly string[]): readonly string[] {
-  const out: string[] = [];
-  for (const locale of locales) {
-    if (!out.includes(locale)) {
-      out.push(locale);
-    }
-  }
-  return out;
 }
 
 function workLabel(works: readonly WorkSummaryView[], workId: string): string {

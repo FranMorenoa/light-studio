@@ -99,6 +99,7 @@ const FRONTMATTER = {
 const CLEAN_DRAFT: PageDraft = {
   title: '首页',
   intro: '临水映像的门面。',
+  introLocales: {},
   withdrawn: false,
   modules: [],
 };
@@ -126,6 +127,7 @@ function renderView(
     assets?: readonly AssetSummaryView[];
     onTitleChange?: (title: string) => void;
     onIntroChange?: (intro: string) => void;
+    onIntroLocaleChange?: (locale: string, text: string) => void;
     onWithdrawnChange?: (value: boolean) => void;
     onModuleSelect?: (index: number | null) => void;
     onModuleMove?: (index: number, delta: -1 | 1) => void;
@@ -223,6 +225,7 @@ function renderView(
         onPreviewLocaleChange: overrides.onPreviewLocaleChange ?? (() => undefined),
         previewAddress: overrides.previewAddress ?? '',
         pageAddresses: overrides.pageAddresses ?? {},
+        onIntroLocaleChange: overrides.onIntroLocaleChange ?? (() => undefined),
         onPageStructureChange:
           overrides.onPageStructureChange ?? (() => Promise.resolve({ ok: true } as const)),
         onPageAddressSave:
@@ -341,6 +344,7 @@ describe('page-editor-model（纯函数）', () => {
     expect(readPageDraft({}, 'zh-CN')).toEqual({
       title: '',
       intro: '',
+      introLocales: {},
       withdrawn: false,
       modules: [],
     });
@@ -356,6 +360,7 @@ describe('page-editor-model（纯函数）', () => {
       {
         title: '新标题',
         intro: '新简介',
+        introLocales: {},
         withdrawn: true,
         modules: [],
       },
@@ -1266,6 +1271,7 @@ function renderModules(
       collections: COLLECTIONS,
       works: VIEW_WORKS,
       assets: VIEW_ASSETS,
+      locales: ['zh-CN', 'en'],
       ...overrides,
     },
   );
@@ -1282,7 +1288,8 @@ describe('S3 模块字段编辑（PageEditorView 渲染）', () => {
     expect(out).toContain('value="章节一"');
     expect(out).toContain('data-testid="module-1-intro-zh-CN"');
     expect(out).toContain('章节简介');
-    expect(out).toContain('data-testid="module-1-intro-en"');
+    // S9 起 en 走语言 tab（激活的 tab 才渲染 textarea），tab 按钮恒在。
+    expect(out).toContain('data-testid="module-1-intro-tab-en"');
     expect(out).toContain('data-testid="module-1-source-mode"');
     expect(out).toContain('data-testid="module-1-follow-collection"');
     expect(out).toContain('山野');
@@ -2223,5 +2230,112 @@ describe('W12 S8 组装深度（SSR 渲染）', () => {
     expect(out).toContain('共用标题');
     expect(out).toContain('data-testid="builder-add-group"');
     expect(out).toContain('加一组');
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* W12 S9 多语言填充：intro 多语言草稿与语言 tab、预览未发布说明             */
+/* ------------------------------------------------------------------ */
+
+describe('W12 S9 多语言草稿（page-editor-model）', () => {
+  it('readPageDraft：源语言进 intro，其余语言进 introLocales（非字符串值丢弃）', () => {
+    const draft = readPageDraft(
+      {
+        ...FRONTMATTER,
+        intro: { 'zh-CN': '源语言简介', en: 'English intro', junk: 42 },
+      },
+      'zh-CN',
+    );
+    expect(draft.intro).toBe('源语言简介');
+    expect(draft.introLocales).toEqual({ en: 'English intro' });
+  });
+
+  it('buildPagePatch：intro 整对象替换时带上 introLocales 的语言键', () => {
+    const draft: PageDraft = {
+      title: '标题',
+      intro: '源语言简介',
+      introLocales: { en: 'English intro' },
+      withdrawn: false,
+      modules: [],
+    };
+    const patch = buildPagePatch(draft, { 'zh-CN': '旧', fr: 42 }, 'zh-CN');
+    expect(patch['intro']).toEqual({ 'zh-CN': '源语言简介', en: 'English intro' });
+  });
+
+  it('isPageDirty：introLocales 变化算脏，与快照同形不算脏', () => {
+    const base: PageDraft = {
+      title: '标题',
+      intro: '简介',
+      introLocales: { en: 'EN' },
+      withdrawn: false,
+      modules: [],
+    };
+    expect(isPageDirty(base, base)).toBe(false);
+    expect(isPageDirty({ ...base, introLocales: { en: 'EN2' } }, base)).toBe(true);
+    expect(isPageDirty({ ...base, introLocales: {} }, base)).toBe(true);
+  });
+});
+
+describe('W12 S9 多语言填充（SSR 渲染）', () => {
+  it('页面 intro：按 site.locales 出语言 tab，空的非源语言 tab 带「未填写」标记', () => {
+    const out = renderView(readyState(), { locales: ['zh-CN', 'en'] });
+    expect(out).toContain('data-testid="page-intro-locale-zh-CN"');
+    expect(out).toContain('data-testid="page-intro-locale-en"');
+    expect(out).toContain('aria-pressed="true"');
+    // 源语言 tab 常显 textarea（保留既有 id 供保存失败定位）。
+    expect(out).toContain('id="page-editor-intro"');
+    // 默认源语言态：未填提示与复制按钮都不出现。
+    expect(out).not.toContain('data-testid="page-intro-unfilled-hint"');
+    expect(out).not.toContain('data-testid="page-intro-copy-from-source"');
+  });
+
+  it('页面 intro：草稿带空 en 键时，en tab 标记未填写（tab 行为 SSR 可断）', () => {
+    const draft: PageDraft = {
+      ...CLEAN_DRAFT,
+      introLocales: { en: '' },
+    };
+    const out = renderView(readyState({ draft }), { locales: ['zh-CN', 'en'] });
+    expect(out).toContain('未填写');
+  });
+
+  it('预览：该页在预览语言无地址（非源语言）→「该语言未发布此页」说明，而不是 iframe', () => {
+    const out = renderView(readyState(), {
+      mode: 'preview',
+      preview: { probe: { state: 'ready' }, buildId: 'b1', builtAt: 't', stale: false },
+      previewLocale: 'en',
+      previewAddress: '',
+      locales: ['zh-CN', 'en'],
+    });
+    expect(out).toContain('data-testid="builder-preview-unpublished"');
+    expect(out).toContain('该语言未发布此页');
+    expect(out).not.toContain('data-psb="preview-frame"');
+  });
+
+  it('预览：源语言无地址（既有数据形态）不拦，iframe 照常指向站点根', () => {
+    const out = renderView(readyState(), {
+      mode: 'preview',
+      preview: { probe: { state: 'ready' }, buildId: 'b1', builtAt: 't', stale: false },
+      previewLocale: 'zh-CN',
+      previewAddress: '',
+      locales: ['zh-CN'],
+    });
+    expect(out).not.toContain('data-testid="builder-preview-unpublished"');
+    expect(out).toContain('data-psb="preview-frame"');
+  });
+
+  it('章节 intro：语言 tab 按 site.locales 渲染，非源语言空值带未填提示与复制按钮', () => {
+    const modules = readModules({
+      modules: [{ type: 'section', title: '自述', intro: { 'zh-CN': '中文自述' } }],
+    });
+    const out = renderView(readyState({ draft: { ...CLEAN_DRAFT, modules } }), {
+      selectedModule: 0,
+      locales: ['zh-CN', 'en'],
+    });
+    expect(out).toContain('data-testid="module-0-intro-tab-zh-CN"');
+    // en 无值：tab 标签带「未填写」标记（提示行与复制按钮在激活该 tab 后出现，
+    // 归交互路径 / e2e）。
+    expect(out).toContain('data-testid="module-0-intro-tab-en"');
+    expect(out).toContain('en · 未填写');
+    expect(out).toContain('data-testid="module-0-intro-zh-CN"');
   });
 });

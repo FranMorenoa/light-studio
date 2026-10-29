@@ -71,10 +71,15 @@ export interface PageModuleDraft {
   readonly content: PageModuleContent;
 }
 
-/** 编辑器草稿的四个 frontmatter 可编辑字段 + 模块数组（intro 是源语言那份）。 */
+/**
+ * 编辑器草稿：可编辑 frontmatter 字段 + 模块数组。intro 源语言那条在 `intro`，
+ * 其余语言键在 `introLocales`（S9 多语言填充；标题是纯字符串不参与，ADR-0058
+ * 的正文不回来）。
+ */
 export interface PageDraft {
   readonly title: string;
   readonly intro: string;
+  readonly introLocales: Readonly<Record<string, string>>;
   readonly withdrawn: boolean;
   readonly modules: readonly PageModuleDraft[];
 }
@@ -96,9 +101,24 @@ export function readPageDraft(
   return {
     title: typeof title === 'string' ? title : '',
     intro: introText(intro, sourceLocale),
+    introLocales: otherLocaleIntros(intro, sourceLocale),
     withdrawn: frontmatter['withdrawn'] === true,
     modules: readModules(frontmatter),
   };
+}
+
+/** intro 映射里源语言之外的字符串键（S9 多语言 tab 的草稿来源）。 */
+function otherLocaleIntros(intro: unknown, sourceLocale: string): Readonly<Record<string, string>> {
+  if (typeof intro !== 'object' || intro === null) {
+    return {};
+  }
+  const result: Record<string, string> = {};
+  for (const [locale, value] of Object.entries(intro as Record<string, unknown>)) {
+    if (locale !== sourceLocale && typeof value === 'string') {
+      result[locale] = value;
+    }
+  }
+  return result;
 }
 
 /** Localized 映射里取源语言那条；缺该键回退第一条字符串值，都没有给空串。 */
@@ -133,6 +153,7 @@ export function buildPagePatch(
   const nextIntro: Localized<string> = {
     ...localizedStrings(introAll),
     [sourceLocale]: draft.intro,
+    ...draft.introLocales,
   };
   return {
     title: draft.title,
@@ -143,6 +164,19 @@ export function buildPagePatch(
     // schema 失败，不是静默落盘。
     modules: draft.modules.map((module) => module.raw),
   };
+}
+
+/** 浅比较两个字符串映射（键集合与值都相同才算同；S9 的 introLocales 脏标记用）。 */
+function sameStringMap(
+  left: Readonly<Record<string, string>>,
+  right: Readonly<Record<string, string>>,
+): boolean {
+  const leftKeys = Object.keys(left);
+  const rightKeys = Object.keys(right);
+  if (leftKeys.length !== rightKeys.length) {
+    return false;
+  }
+  return leftKeys.every((key) => left[key] === right[key]);
 }
 
 function localizedStrings(introAll: Readonly<Record<string, unknown>>): Record<string, string> {
@@ -166,7 +200,8 @@ export function isPageDirty(draft: PageDraft, saved: PageSaved): boolean {
   if (
     draft.title !== saved.title ||
     draft.intro !== saved.intro ||
-    draft.withdrawn !== saved.withdrawn
+    draft.withdrawn !== saved.withdrawn ||
+    !sameStringMap(draft.introLocales, saved.introLocales)
   ) {
     return true;
   }

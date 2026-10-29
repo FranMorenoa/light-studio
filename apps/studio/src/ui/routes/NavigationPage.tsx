@@ -190,23 +190,49 @@ export function NavigationPage(props: NavigationPageProps): ReactElement {
           </span>
         </span>
         <span className="psb-nav-entry-labels">
-          {props.locales.map((locale) => (
-            <label className="psb-nav-entry-label" key={locale}>
-              <span className="psb-editor-muted">{locale}</span>
-              <input
-                aria-label={interpolate(text.labelField, { locale })}
-                className="psb-input"
-                data-psb="navigation-label"
-                data-locale={locale}
-                value={entry.label[locale] ?? ''}
-                onChange={(event: ChangeEvent<HTMLInputElement>) => {
-                  setDraft((current) =>
-                    updateEntryLabel(current, index, locale, event.currentTarget.value),
-                  );
-                }}
-              />
-            </label>
-          ))}
+          {props.locales.map((locale) => {
+            const value = entry.label[locale] ?? '';
+            const unfilled = locale !== props.sourceLocale && value === '';
+            return (
+              <label className="psb-nav-entry-label" key={locale}>
+                <span className="psb-editor-muted">
+                  {locale + (unfilled ? ' · ' + text.labelUnfilled : '')}
+                </span>
+                <input
+                  aria-label={interpolate(text.labelField, { locale })}
+                  className="psb-input"
+                  data-psb="navigation-label"
+                  data-locale={locale}
+                  value={value}
+                  onChange={(event: ChangeEvent<HTMLInputElement>) => {
+                    setDraft((current) =>
+                      updateEntryLabel(current, index, locale, event.currentTarget.value),
+                    );
+                  }}
+                />
+                {unfilled && (entry.label[props.sourceLocale] ?? '') !== '' ? (
+                  <button
+                    type="button"
+                    className="psb-button psb-button--ghost psb-button--sm"
+                    data-psb="navigation-label-copy"
+                    data-locale={locale}
+                    onClick={() => {
+                      setDraft((current) =>
+                        updateEntryLabel(
+                          current,
+                          index,
+                          locale,
+                          entry.label[props.sourceLocale] ?? '',
+                        ),
+                      );
+                    }}
+                  >
+                    {text.copyLabelFromSource}
+                  </button>
+                ) : null}
+              </label>
+            );
+          })}
         </span>
         <span className="psb-nav-entry-actions">
           <button

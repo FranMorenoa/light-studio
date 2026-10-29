@@ -232,6 +232,18 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
       patchReady((current) => ({ ...current, draft: { ...current.draft, intro } })),
     [patchReady],
   );
+  // S9 多语言填充：非源语言的 intro 键逐语言改（源语言那条走 onIntroChange）。
+  const onIntroLocaleChange = useCallback(
+    (locale: string, text: string): void =>
+      patchReady((current) => ({
+        ...current,
+        draft: {
+          ...current.draft,
+          introLocales: { ...current.draft.introLocales, [locale]: text },
+        },
+      })),
+    [patchReady],
+  );
   const onWithdrawnChange = useCallback(
     (withdrawn: boolean): void =>
       patchReady((current) => ({ ...current, draft: { ...current.draft, withdrawn } })),
@@ -441,6 +453,7 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
       assets={props.assets ?? []}
       onTitleChange={onTitleChange}
       onIntroChange={onIntroChange}
+      onIntroLocaleChange={onIntroLocaleChange}
       onWithdrawnChange={onWithdrawnChange}
       selectedModule={selectedModule}
       onModuleSelect={onModuleSelect}
