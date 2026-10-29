@@ -741,6 +741,7 @@ export const zhCNMessages = {
     currentBadge: '当前 · v{version}',
     schematicLabel: '示意',
     swap: '换用此版式',
+    capability: '当前模板接受的内容模块：{modules}。换版前可先预览兼容性。',
     previewSwap: '预览变更',
     previewHint: '选中另一套版式后可先看变更；确认前不会写入设置。',
     swapping: '正在换版…',
@@ -831,6 +832,7 @@ export const zhCNMessages = {
     submit: '创建页面',
     submitting: '创建中…',
     kindsHeading: '选一种页面类型',
+    recipeEmpty: '无模块（由模板渲染）',
     homeDisabled: '项目初始化时生成，站点唯一入口。',
     detailPresetExists: '已有详情预设页，每个站点至多一个。',
     cards: {
@@ -1663,6 +1665,8 @@ export const enMessages = {
     currentBadge: 'current · v{version}',
     schematicLabel: 'schematic',
     swap: 'Use this template',
+    capability:
+      'Content modules the current template accepts: {modules}. Preview compatibility before switching.',
     previewSwap: 'Preview change',
     previewHint:
       'Select another template to preview the changes; nothing is written until you confirm.',
@@ -1766,6 +1770,7 @@ export const enMessages = {
     submit: 'Create page',
     submitting: 'Creating…',
     kindsHeading: 'Choose a page type',
+    recipeEmpty: 'No modules (rendered by the template)',
     homeDisabled: 'Created when the project is initialised; the single site entry.',
     detailPresetExists: 'A detail-preset page already exists; at most one per site.',
     cards: {

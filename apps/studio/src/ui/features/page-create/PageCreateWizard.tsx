@@ -23,6 +23,7 @@ import {
   initialPageCreateDraft,
   isTitleValid,
   parseOrder,
+  recipeModulesRaw,
   slugifyTitle,
 } from './page-create-model.js';
 import type { CreateFailureTarget, PageCreateDraft } from './page-create-model.js';
@@ -100,21 +101,47 @@ export function PageCreateWizard(props: PageCreateWizardProps): ReactElement {
         inNavigation: draft.inNavigation,
       })
       .then((result) => {
-        setBusy(false);
         if (result.ok) {
           const id = result.value.id;
-          reset();
-          props.onClose();
-          props.onCreated(id);
+          const kind = draft.kind as NonNullable<PageCreateDraft['kind']>;
+          applyRecipeThen(id, kind, () => {
+            setBusy(false);
+            reset();
+            props.onClose();
+            props.onCreated(id);
+          });
           return;
         }
+        setBusy(false);
         const failure: ApiFailure = result;
         const target = createFailureTarget(failure);
         setFailureField(target);
         if (target === 'detailPreset') {
           setStep(0); // 详情预设已存在是类型步的事：拨回去给卡面上的置灰原因。
         }
+        return;
       });
+  };
+
+  /**
+   * 配方套用（任务书 §2.9）：创建成功后把配方的空模块序列写进 modules（独立一笔
+   * savePage；失败不阻断——板块留空由用户手动添加，即 S2 的旧行为）。等待套用
+   * 落盘后再跳搭建器，避免读取与写入竞态。
+   */
+  const applyRecipeThen = (
+    id: string,
+    kind: NonNullable<PageCreateDraft['kind']>,
+    then: () => void,
+  ): void => {
+    const modules = recipeModulesRaw(kind);
+    const apply =
+      modules.length === 0
+        ? Promise.resolve()
+        : client.savePage(id, { modules }).then(
+            () => undefined,
+            () => undefined,
+          );
+    void apply.then(then);
   };
 
   return (

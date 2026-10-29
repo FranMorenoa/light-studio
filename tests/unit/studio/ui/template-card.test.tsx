@@ -150,6 +150,12 @@ function confirmTree(tree: unknown): unknown {
 }
 
 describe('S4-C 模板卡与当前标记', () => {
+  it('当前模板能力行（S10）：slots.accepts 的并集翻成模块中文名', () => {
+    const out = renderToStaticMarkup(createElement(TemplateSwapCardView, viewProps()));
+    expect(out).toContain('data-testid="template-capability"');
+    expect(out).toContain('当前模板接受的内容模块：目录、章节、展列');
+  });
+
   it('2×2 卡片列出名称、id、版本、来源，当前项带「当前 · vN」', () => {
     const out = renderToStaticMarkup(createElement(TemplateSwapCardView, viewProps()));
     expect(out).toContain('data-testid="template-card-editorial-black"');

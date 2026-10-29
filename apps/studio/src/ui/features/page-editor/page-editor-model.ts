@@ -401,8 +401,13 @@ export type NewModuleKind = 'catalog' | 'section' | 'gallery';
 
 /**
  * 新建空模块的 raw（任务书 §2.5 表）：标题一律空串——会印在站上的文字只能由
- * 用户写（M09-R02），不代写「未命名板块」。
+ * 用户写（M09-R02），不代写「未命名板块」。导出给新建向导的配方套用（S10），
+ * 两处共用同一份形状，不另写第二份。
  */
+export function newEmptyModuleRaw(kind: NewModuleKind): Record<string, unknown> {
+  return emptyModuleRaw(kind);
+}
+
 function emptyModuleRaw(kind: NewModuleKind): Record<string, unknown> {
   if (kind === 'catalog') {
     return { type: 'catalog', entries: [] };

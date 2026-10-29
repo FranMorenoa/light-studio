@@ -15,6 +15,7 @@ import type { ChangeEvent, ReactElement } from 'react';
 import { AddressInput, FieldGroup, SideDialog, Steps } from '@psb/ui-kit';
 
 import { interpolate, messages } from '../../app/messages.js';
+import { PAGE_CREATE_RECIPES } from './page-create-model.js';
 import type { CreateFailureTarget, CreatePageKind, PageCreateDraft } from './page-create-model.js';
 import type { AddressIssue } from './page-create-model.js';
 
@@ -149,6 +150,22 @@ export function PageCreatePanel(props: PageCreatePanelProps): ReactElement {
                 >
                   <strong>{card.title}</strong>
                   <span>{card.description}</span>
+                  {/* 配方预览（S10，任务书 §2.9）：内置只读表的模块序列 chips——
+                  只表达「会插入哪些空模块」的形状，不写任何会印在站上的字。 */}
+                  {PAGE_CREATE_RECIPES[kind].length === 0 ? (
+                    <span className="psb-editor-muted">{text.recipeEmpty}</span>
+                  ) : (
+                    <span className="psb-page-create-recipe" data-psb="page-create-recipe">
+                      {PAGE_CREATE_RECIPES[kind].map((moduleKind, chipIndex) => (
+                        <span
+                          className="psb-page-create-recipe-chip"
+                          key={`${moduleKind}:${String(chipIndex)}`}
+                        >
+                          {messages.pages.modulesSection.typeLabels[moduleKind]}
+                        </span>
+                      ))}
+                    </span>
+                  )}
                   <span className="psb-editor-muted">{card.modules}</span>
                   {disabled ? (
                     <span className="psb-form-error">{text.detailPresetExists}</span>
