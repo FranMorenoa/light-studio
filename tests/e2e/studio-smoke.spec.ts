@@ -1473,3 +1473,68 @@ test('行菜单不被表格容器裁切：末行弹层完整可见、不超视�
   expect(firstBox!.y + firstBox!.height).toBeLessThanOrEqual(600);
   await page.keyboard.press('Escape');
 });
+
+test('搭建器页面设置：改地址 → 重建 → 旧地址保留为跳转页（Wave 12 S7 / ADR-0048）', async ({
+  page,
+}) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/');
+
+  // 独立页面承载本用例：custom 页，源语言地址 alias-check。
+  const created = await page.evaluate(async () => {
+    const token = window.sessionStorage.getItem('psb.studio.token') ?? '';
+    const response = await fetch('/api/content/page', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-psb-token': token },
+      body: JSON.stringify({ kind: 'custom', title: '地址搬迁', address: 'alias-check' }),
+    });
+    return (await response.json()) as { ok: boolean; value?: { id: string } };
+  });
+  expect(created.ok).toBe(true);
+  const pageId = created.value?.id ?? '';
+  expect(pageId).not.toBe('');
+
+  // 先构建一次预览：moved-alias 跳转页只认「上一版产物」清单（ADR-0048），
+  // 旧地址必须先出现在上一版里。
+  const nav = page.getByRole('list', { name: '工作台导航' });
+  await nav.getByRole('link', { name: '预览', exact: true }).click();
+  await page.getByRole('button', { name: '构建预览' }).click();
+  await expect(page.locator('.psb-preview-status')).toContainText('构建完成', {
+    timeout: 120_000,
+  });
+
+  // 页面设置：地址（zh-CN）行改成 alias-check-new，保存（直发地址路由，不走保存钮）。
+  await page.goto(`#/pages/${pageId}`);
+  await expect(page.locator('[data-psb="builder-grid"]')).toBeVisible();
+  const addressRow = page.getByTestId('page-settings-address-row-zh-CN');
+  await addressRow.locator('input').fill('alias-check-new');
+  await page.getByTestId('page-settings-address-save-zh-CN').click();
+  await expect(page.getByText('地址已保存', { exact: false })).toBeVisible();
+
+  // 重建：这次构建读上一版清单，给旧地址生成 moved-alias 跳转页。
+  await nav.getByRole('link', { name: '预览', exact: true }).click();
+  await page.getByRole('button', { name: '构建预览' }).click();
+  await expect(page.locator('.psb-preview-status')).toContainText('构建完成', {
+    timeout: 120_000,
+  });
+
+  // 旧地址 200（跳转页，正文指去新地址），新地址 200（真页面）。
+  const statuses = await page.evaluate(
+    async (paths: string[]) => {
+      const token = window.sessionStorage.getItem('psb.studio.token') ?? '';
+      return Promise.all(
+        paths.map(async (path) => {
+          const response = await fetch(path, { headers: { 'x-psb-token': token } });
+          return { path, status: response.status, text: await response.text() };
+        }),
+      );
+    },
+    ['/api/preview/zh-CN/alias-check/', '/api/preview/zh-CN/alias-check-new/'],
+  );
+  expect(statuses[0]?.status).toBe(200);
+  expect(statuses[0]?.text).toContain('alias-check-new');
+  expect(statuses[1]?.status).toBe(200);
+});

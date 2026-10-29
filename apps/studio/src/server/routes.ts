@@ -21,6 +21,8 @@ import {
   readLibrary,
   readPageContent,
   readWorkContent,
+  updatePageAddress,
+  updatePageStructure,
 } from './content.js';
 import { exportSiteZip } from './export.js';
 import {
@@ -363,6 +365,112 @@ export async function handleRequest(
         return;
       }
       sendEnvelope(res, await duplicatePage(deps.service.root, id, deps.service.importDeps));
+    });
+    return;
+  }
+
+  // POST /api/content/page/:id/structure（studio-http.md §3，ADR-0056 / D-195，12-B S7）：
+  // 改父级 / 同级排序。契约要求「至少一键；出现未知键给 usage」——键集在这里把关，
+  // 业务约束（invalid-parent / parent-cycle / I-07 子树前缀）在服务层。
+  const pageStructure = /^\/api\/content\/page\/([^/]+)\/structure$/u.exec(pathname);
+  if (pageStructure !== null) {
+    await respondWrite(res, req, method, pathname, async (body) => {
+      if (deps.service.root === null) {
+        sendEnvelope(res, notOpen());
+        return;
+      }
+      if (!isRecord(body)) {
+        sendEnvelope(res, usageFailure('body', 'object', describeType(body)));
+        return;
+      }
+      const keys = Object.keys(body);
+      const known = keys.filter((key) => key === 'parentId' || key === 'order');
+      if (keys.length === 0 || known.length !== keys.length) {
+        sendEnvelope(
+          res,
+          usageFailure(
+            'body',
+            '{ parentId?: string | null, order?: number }（至少一键、无未知键）',
+            describeType(body),
+          ),
+        );
+        return;
+      }
+      const parentId = body['parentId'];
+      if (parentId !== undefined && parentId !== null && typeof parentId !== 'string') {
+        sendEnvelope(
+          res,
+          usageFailure('parentId', 'string | null | undefined', describeType(parentId)),
+        );
+        return;
+      }
+      const order = body['order'];
+      if (order !== undefined && typeof order !== 'number') {
+        sendEnvelope(res, usageFailure('order', 'number | undefined', describeType(order)));
+        return;
+      }
+      let id: string;
+      try {
+        id = decodeURIComponent(pageStructure[1] ?? '');
+      } catch {
+        sendTransportFailure(res, notFound(`${method} ${pathname}`));
+        return;
+      }
+      sendEnvelope(
+        res,
+        await updatePageStructure(
+          deps.service.root,
+          id,
+          {
+            ...(parentId === undefined ? {} : { parentId }),
+            ...(order === undefined ? {} : { order }),
+          },
+          deps.service.importDeps,
+        ),
+      );
+    });
+    return;
+  }
+
+  // POST /api/content/page/:id/address（studio-http.md §3，ADR-0056 / D-195，12-B S7）：
+  // 按语言改地址。locale / address 必填在路由层把关；同语言占用与 I-07 两向在服务层。
+  const pageAddress = /^\/api\/content\/page\/([^/]+)\/address$/u.exec(pathname);
+  if (pageAddress !== null) {
+    await respondWrite(res, req, method, pathname, async (body) => {
+      if (deps.service.root === null) {
+        sendEnvelope(res, notOpen());
+        return;
+      }
+      if (!isRecord(body)) {
+        sendEnvelope(res, usageFailure('body', 'object', describeType(body)));
+        return;
+      }
+      const locale = body['locale'];
+      if (typeof locale !== 'string') {
+        sendEnvelope(res, usageFailure('locale', 'string', describeType(locale)));
+        return;
+      }
+      const address = body['address'];
+      if (typeof address !== 'string') {
+        sendEnvelope(res, usageFailure('address', 'string', describeType(address)));
+        return;
+      }
+      let id: string;
+      try {
+        id = decodeURIComponent(pageAddress[1] ?? '');
+      } catch {
+        sendTransportFailure(res, notFound(`${method} ${pathname}`));
+        return;
+      }
+      sendEnvelope(
+        res,
+        await updatePageAddress(
+          deps.service.root,
+          id,
+          { locale, address },
+          deps.service.importDeps,
+        ),
+      );
     });
     return;
   }

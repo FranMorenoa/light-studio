@@ -33,7 +33,14 @@ import { join } from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { FIXED_NOW, api, startServerOnTypical, stopServer, type StudioServer } from './helpers.js';
+import {
+  FIXED_NOW,
+  api,
+  readBytes,
+  startServerOnTypical,
+  stopServer,
+  type StudioServer,
+} from './helpers.js';
 
 const ASSET_WILDERNESS = '01JD8Q2W3X4Y5Z6A7B8C9DA009';
 const ASSET_RIDGE_02 = '01JD8Q2W3X4Y5Z6A7B8C9DA002';
@@ -911,5 +918,290 @@ describe('POST /api/content/page/:id/duplicate（复制页面，ADR-0056 / D-195
       path: `content/pages/${longId}.md`,
     });
     expect(await pagesDirFileNames()).toEqual(before);
+  });
+});
+/* ------------------------------------------------------------------ */
+/* 12-B S7：结构与地址两条路由（studio-http.md §3，ADR-0056 / D-195）      */
+/* ------------------------------------------------------------------ */
+
+/** 全部页面的 { id → { order, parentId } }（读 frontmatter 原文，作顺延前后的对照）。 */
+interface PageTreeEntry {
+  readonly order: number;
+  readonly parentId: string | null;
+}
+
+async function readPageTree(): Promise<Record<string, PageTreeEntry>> {
+  const out: Record<string, PageTreeEntry> = {};
+  for (const name of await pagesDirFileNames()) {
+    const id = name.replace(/\.md$/u, '');
+    const order = Number(await pageFrontmatterValue(id, 'order'));
+    const rawParent = await pageFrontmatterValue(id, 'parentId');
+    out[id] = {
+      order,
+      parentId: rawParent === null || rawParent === 'null' ? null : (rawParent ?? null),
+    };
+  }
+  return out;
+}
+
+async function readPageParent(id: string): Promise<string | null> {
+  return (await readPageTree())[id]?.parentId ?? null;
+}
+
+describe('POST /api/content/page/:id/structure（结构与地址，12-B S7）', () => {
+  it('换父级成功：本页 parentId / order 落盘，原同级组补位、目标组（根）让位顺延', async () => {
+    // 先在展列页下建一个子页（地址带 portfolio 前缀段，I-07 合法），再把它移回根。
+    const created = await api(server, 'POST', '/api/content/page', {
+      body: {
+        kind: 'custom',
+        title: '移位用子页',
+        address: 'portfolio/notes',
+        parentId: PAGE_GALLERY,
+      },
+    });
+    expect((created.json() as Envelope).ok).toBe(true);
+    const moved = (created.json() as Envelope).value?.id ?? '';
+
+    const before = await readPageTree();
+    const targetOrder = before[PAGE_DETAIL]?.order as number;
+    const response = await api(server, 'POST', `/api/content/page/${moved}/structure`, {
+      body: { parentId: null, order: targetOrder },
+    });
+    expect(response.status).toBe(200);
+    expect(response.json()).toMatchObject({ ok: true, value: { id: moved } });
+
+    expect(await readPageParent(moved)).toBeNull();
+    const after = await readPageTree();
+    expect(after[moved]?.order).toBe(targetOrder);
+    // 根级里 order ≥ 目标值的页面顺延 +1（让位），其余（含原父组留下的兄弟）不动。
+    // 根级清单动态取（前序用例已在根上建过页），不写死四个夹具 id。
+    for (const [id, entry] of Object.entries(before)) {
+      if (id === moved) {
+        continue;
+      }
+      const isRootSibling = entry.parentId === null && entry.order >= targetOrder;
+      expect(after[id]?.order).toBe(isRootSibling ? entry.order + 1 : entry.order);
+    }
+  });
+
+  it('组内换位：把第 2 位页面移到第 1 位，轮转后相对序为 [本页, 原第1, 其余…]', async () => {
+    const before = await readPageTree();
+    const roots = Object.entries(before)
+      .filter(([, entry]) => entry.parentId === null)
+      .map(([id, entry]) => ({ id, order: entry.order }))
+      .sort((a, b) => a.order - b.order || (a.id < b.id ? -1 : 1));
+    const second = roots[1]?.id as string;
+    const firstOrder = roots[0]?.order as number;
+
+    const response = await api(server, 'POST', `/api/content/page/${second}/structure`, {
+      body: { order: firstOrder },
+    });
+    expect(response.status).toBe(200);
+    expect((response.json() as Envelope).ok).toBe(true);
+
+    const after = await readPageTree();
+    expect(after[second]?.order).toBe(firstOrder);
+    const sequence = Object.keys(after)
+      .filter((id) => after[id]?.parentId === null)
+      .sort((a, b) => (after[a]?.order ?? 0) - (after[b]?.order ?? 0) || (a < b ? -1 : 1));
+    expect(sequence[0]).toBe(second);
+    expect(sequence[1]).toBe(roots[0]?.id);
+    // 其余根级的相对序不变（轮转不重排别人）。
+    const restBefore = roots.slice(2).map((entry) => entry.id);
+    expect(sequence.slice(2)).toEqual(restBefore);
+  });
+
+  it('parentId 指向不存在的页面 → precondition / invalid-parent，路径指向该页文件', async () => {
+    const response = await api(server, 'POST', `/api/content/page/${PAGE_ABOUT}/structure`, {
+      body: { parentId: MISSING_PAGE },
+    });
+    expect(response.status).toBe(200);
+    expect(response.json()).toMatchObject({
+      ok: false,
+      errorKind: 'precondition',
+      precondition: { reason: 'invalid-parent', path: `content/pages/${MISSING_PAGE}.md` },
+    });
+  });
+
+  it('指向自己或自己的后代 → precondition / parent-cycle（两向都拦）', async () => {
+    // 建一个子页（后续地址路由用例继续用它在展列页下验证向下 I-07）。
+    const created = await api(server, 'POST', '/api/content/page', {
+      body: {
+        kind: 'custom',
+        title: '子页甲',
+        address: 'portfolio/child-a',
+        parentId: PAGE_GALLERY,
+      },
+    });
+    const childY = (created.json() as Envelope).value?.id ?? '';
+    expect(childY).not.toBe('');
+
+    const self = await api(server, 'POST', `/api/content/page/${childY}/structure`, {
+      body: { parentId: childY },
+    });
+    expect(self.json()).toMatchObject({
+      ok: false,
+      errorKind: 'precondition',
+      precondition: { reason: 'parent-cycle' },
+    });
+
+    const intoDescendant = await api(
+      server,
+      'POST',
+      `/api/content/page/${PAGE_GALLERY}/structure`,
+      { body: { parentId: childY } },
+    );
+    expect(intoDescendant.json()).toMatchObject({
+      ok: false,
+      errorKind: 'precondition',
+      precondition: { reason: 'parent-cycle' },
+    });
+    expect(await readPageParent(PAGE_GALLERY)).toBeNull();
+  });
+
+  it('order 非整数或负数 → usage；空体与未知键也 → usage', async () => {
+    for (const body of [{ order: -1 }, { order: 1.5 }]) {
+      const response = await api(server, 'POST', `/api/content/page/${PAGE_ABOUT}/structure`, {
+        body,
+      });
+      expect(response.json()).toMatchObject({ ok: false, errorKind: 'usage' });
+    }
+    for (const body of [{}, { parent: PAGE_GALLERY }]) {
+      const response = await api(server, 'POST', `/api/content/page/${PAGE_ABOUT}/structure`, {
+        body,
+      });
+      expect(response.json()).toMatchObject({ ok: false, errorKind: 'usage' });
+    }
+  });
+
+  it('改父级导致子树地址前缀不合法（I-07）→ precondition / invalid-state + 顶层 children，且不落盘', async () => {
+    // 展列页（portfolio）带着子页移到关于页（studio）下：本页地址不再以 studio/
+    // 开头 → 拒；子页地址仍以本页地址开头，不进 children。
+    const before = await readProjectFile();
+    const response = await api(server, 'POST', `/api/content/page/${PAGE_GALLERY}/structure`, {
+      body: { parentId: PAGE_ABOUT },
+    });
+    expect(response.status).toBe(200);
+    const envelope = response.json() as Envelope;
+    expect(envelope.ok).toBe(false);
+    expect(envelope.errorKind).toBe('precondition');
+    expect(envelope.precondition).toMatchObject({ reason: 'invalid-state' });
+    expect(envelope.children).toEqual([PAGE_GALLERY]);
+    // 盘面零写入：parentId 原样、地址表原样。
+    expect(await readPageParent(PAGE_GALLERY)).toBeNull();
+    expect(await readProjectFile()).toEqual(before);
+  });
+});
+
+describe('POST /api/content/page/:id/address（结构与地址，12-B S7）', () => {
+  it('成功：只改 project.addresses 的目标语言条目，页面文件字节不动；其余语言不受牵连', async () => {
+    const pageFile = join(root, 'content', 'pages', `${PAGE_ABOUT}.md`);
+    const bytesBefore = await readBytes(pageFile);
+    const before = await readProjectFile();
+
+    const zh = await api(server, 'POST', `/api/content/page/${PAGE_ABOUT}/address`, {
+      body: { locale: 'zh-CN', address: 'studio-page' },
+    });
+    expect(zh.status).toBe(200);
+    expect(zh.json()).toMatchObject({ ok: true, value: { id: PAGE_ABOUT } });
+
+    const after = await readProjectFile();
+    expect(after.addresses['zh-CN']?.[PAGE_ABOUT]).toBe('studio-page');
+    expect(after.addresses['en']?.[PAGE_ABOUT]).toBe(before.addresses['en']?.[PAGE_ABOUT]);
+    expect(await readBytes(pageFile)).toEqual(bytesBefore);
+
+    // 该语言原本没有地址（en 无关于页条目）：保存即首次发布该语言。
+    const en = await api(server, 'POST', `/api/content/page/${PAGE_ABOUT}/address`, {
+      body: { locale: 'en', address: 'studio-en' },
+    });
+    expect(en.json()).toMatchObject({ ok: true });
+    expect(((await readProjectFile()).addresses['en'] ?? {})[PAGE_ABOUT]).toBe('studio-en');
+  });
+
+  it('locale 不在 site.locales / 格式不合法 / 保留字 → usage（arg 指明参数）', async () => {
+    const cases: { body: { locale: string; address: string }; arg: string }[] = [
+      { body: { locale: 'fr', address: 'anything' }, arg: 'locale' },
+      { body: { locale: 'zh-CN', address: 'Studio!' }, arg: 'address' },
+      { body: { locale: 'zh-CN', address: 'works' }, arg: 'address' },
+    ];
+    for (const item of cases) {
+      const response = await api(server, 'POST', `/api/content/page/${PAGE_ABOUT}/address`, {
+        body: item.body,
+      });
+      expect(response.status).toBe(200);
+      expect(response.json()).toMatchObject({
+        ok: false,
+        errorKind: 'usage',
+        usage: { arg: item.arg },
+      });
+    }
+  });
+
+  it('同语言地址被其他页面占用 → precondition / duplicate-address；与自身现值相同则放行', async () => {
+    const occupied = await api(server, 'POST', `/api/content/page/${PAGE_ABOUT}/address`, {
+      body: { locale: 'zh-CN', address: 'portfolio' },
+    });
+    expect(occupied.json()).toMatchObject({
+      ok: false,
+      errorKind: 'precondition',
+      precondition: { reason: 'duplicate-address' },
+    });
+
+    const current = await readProjectFile();
+    const selfSame = await api(server, 'POST', `/api/content/page/${PAGE_ABOUT}/address`, {
+      body: {
+        locale: 'zh-CN',
+        address: current.addresses['zh-CN']?.[PAGE_ABOUT] ?? 'studio-page',
+      },
+    });
+    expect(selfSame.json()).toMatchObject({ ok: true });
+  });
+
+  it('向上 I-07：父页在该语言有地址而新地址不带前缀 → usage', async () => {
+    const created = await api(server, 'POST', '/api/content/page', {
+      body: {
+        kind: 'custom',
+        title: '子页乙',
+        address: 'portfolio/child-z',
+        parentId: PAGE_GALLERY,
+      },
+    });
+    const childZ = (created.json() as Envelope).value?.id ?? '';
+    expect(childZ).not.toBe('');
+
+    const response = await api(server, 'POST', `/api/content/page/${childZ}/address`, {
+      body: { locale: 'zh-CN', address: 'standalone' },
+    });
+    expect(response.json()).toMatchObject({
+      ok: false,
+      errorKind: 'usage',
+      usage: { arg: 'address' },
+    });
+  });
+
+  it('向下 I-07：改后子页前缀不合法 → precondition / invalid-state + 顶层 children（子页 id），地址表不动', async () => {
+    const before = await readProjectFile();
+    const response = await api(server, 'POST', `/api/content/page/${PAGE_GALLERY}/address`, {
+      body: { locale: 'zh-CN', address: 'renamed' },
+    });
+    expect(response.status).toBe(200);
+    const envelope = response.json() as Envelope;
+    expect(envelope.ok).toBe(false);
+    expect(envelope.errorKind).toBe('precondition');
+    expect(envelope.precondition).toMatchObject({ reason: 'invalid-state' });
+    // 期望集合动态算：展列页（parentId 指向它）在该语言有地址、且不再以新地址
+    // 开头的全部子页（含前序用例建的子页），不写死 id。
+    const tree = await readPageTree();
+    const zhTable = before.addresses['zh-CN'] ?? {};
+    const expected = Object.keys(tree)
+      .filter(
+        (id) =>
+          tree[id]?.parentId === PAGE_GALLERY &&
+          zhTable[id] !== undefined &&
+          !zhTable[id].startsWith('renamed/'),
+      )
+      .sort();
+    expect([...(envelope.children ?? [])].sort()).toEqual(expected);
+    expect(await readProjectFile()).toEqual(before);
   });
 });

@@ -802,6 +802,74 @@ export function createClientFixture(): StudioClient {
       revision += 1;
       return Promise.resolve({ ok: true as const, value: { id: newId } });
     },
+    updatePageStructure: (id, input) => {
+      // 与真实服务同一口径（studio-http.md §3，ADR-0056 / D-195，12-B S7）：找不到
+      // not-found、父页不存在 invalid-parent、成环 parent-cycle；I-07 子树前缀在
+      // 界面测试里不消费，桩不做子树地址核对。同级顺延也简化为只落本页 order。
+      const source = pageContents.get(id);
+      if (source === undefined) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'not-found', path: `content/pages/${id}.md` },
+        });
+      }
+      if (input.parentId !== undefined && input.parentId !== null) {
+        const parent = pageContents.get(input.parentId);
+        if (parent === undefined) {
+          return Promise.resolve({
+            ok: false as const,
+            errorKind: 'precondition' as const,
+            precondition: {
+              reason: 'invalid-parent',
+              path: `content/pages/${String(input.parentId)}.md`,
+            },
+          });
+        }
+        let cursor: string | null = input.parentId;
+        while (cursor !== null) {
+          if (cursor === id) {
+            return Promise.resolve({
+              ok: false as const,
+              errorKind: 'precondition' as const,
+              precondition: { reason: 'parent-cycle', path: `content/pages/${id}.md` },
+            });
+          }
+          cursor =
+            typeof pageContents.get(cursor)?.frontmatter['parentId'] === 'string'
+              ? (pageContents.get(cursor)?.frontmatter['parentId'] as string)
+              : null;
+        }
+      }
+      const nextParentId =
+        input.parentId !== undefined ? input.parentId : source.frontmatter['parentId'];
+      const nextOrder =
+        input.order !== undefined ? input.order : Number(source.frontmatter['order'] ?? 0);
+      pageContents.set(id, {
+        frontmatter: { ...source.frontmatter, parentId: nextParentId, order: nextOrder },
+        body: source.body,
+      });
+      revision += 1;
+      return Promise.resolve({ ok: true as const, value: { id } });
+    },
+    updatePageAddress: (id, input) => {
+      // 与真实服务同一口径（studio-http.md §3，ADR-0056 / D-195，12-B S7）：语言不在
+      // site.locales 给 usage；锁内只动 project.addresses；I-07 / 重复在界面测试里不消费。
+      if (!project.site.locales.includes(input.locale)) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'usage' as const,
+          usage: { arg: 'locale', expected: 'site.locales 之一', received: input.locale },
+        });
+      }
+      const table = project.addresses[input.locale] ?? {};
+      project = {
+        ...project,
+        addresses: { ...project.addresses, [input.locale]: { ...table, [id]: input.address } },
+      };
+      revision += 1;
+      return Promise.resolve({ ok: true as const, value: { id } });
+    },
     createCollection: (input) => {
       // 与真实服务同一口径（studio-http.md §3）：parentId 给了但不存在 → precondition。
       if (input.parentId !== null && input.parentId !== undefined) {

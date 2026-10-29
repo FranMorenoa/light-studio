@@ -1063,6 +1063,399 @@ async function bumpPageOrders(
 }
 
 /**
+ * 结构改写被拦下的失败信封（studio-http.md §3 的 structure / address 行）：
+ * 改父级或改地址导致（子）页地址前缀不再合法（I-07）时给 `precondition` /
+ * `invalid-state` + 信封顶层 `children`（不再合法的页面 id；与删除守卫同形，
+ * D-134 顶层机器字段，界面翻译成标题回显）。级联改写地址不在写路径（ADR-0056）。
+ */
+export interface BlockedPageStructureFailure {
+  readonly ok: false;
+  readonly errorKind: 'precondition';
+  readonly precondition: {
+    readonly reason: 'invalid-state';
+    readonly path: string;
+  };
+  readonly children: readonly string[];
+}
+
+/**
+ * —— POST /api/content/page/:id/structure：改父级 / 同级排序（studio-http.md §3，
+ * ADR-0056 / D-195，12-B S7）——
+ *
+ * 请求至少一键（缺一键 / 未知键在路由层给 `usage`）。`parentId` 不存在 →
+ * `precondition` / `invalid-parent`；指向自己或自己的后代 → `precondition` /
+ * `parent-cycle`（与合集换父同款）。`order` 非整数或 `< 0` → `usage`；同级重排
+ * 一次写完：页面离开原同级组时后面的兄弟顺延 -1（补位），进入目标组时 order
+ * 大于等于给定值的兄弟顺延 +1（与创建 / 复制的插入同式）——同组内换位两步叠加
+ * 即干净的轮转，跨组移动各走各的，全程锁内原子。
+ *
+ * 本路由**不改地址**；改父级导致本页（含整个子树）地址前缀不再合法（I-07）时
+ * 拒绝：`precondition` / `invalid-state` + 顶层 `children`（不再合法的页面 id，
+ * 子树深度优先序）。仅调 `order` 或父级原样时不动地址、不做 I-07 判定——既有的
+ * 不合法状态归检查链事后报，写路径只拦「这次操作新造成的破坏」。
+ */
+export interface UpdatePageStructureInput {
+  readonly parentId?: string | null;
+  readonly order?: number;
+}
+
+export async function updatePageStructure(
+  root: string | null,
+  rawId: string,
+  input: UpdatePageStructureInput,
+  deps: ImportDeps,
+): Promise<ContentResult<CreatedId> | BlockedPageStructureFailure> {
+  if (root === null) {
+    return preconditionFailure('not-a-project');
+  }
+  if (!ID_PATTERN.test(rawId)) {
+    return idShapeFailure(rawId);
+  }
+  const outcome = await withWriteLock(
+    root,
+    { appVersion: deps.appVersion },
+    { waitSeconds: 0 },
+    () => updatePageStructureInsideLock(root, rawId, input, deps),
+  );
+  if (!outcome.ok) {
+    return failureOf(outcome.failure);
+  }
+  return outcome.value;
+}
+
+async function updatePageStructureInsideLock(
+  root: string,
+  rawId: string,
+  input: UpdatePageStructureInput,
+  deps: ImportDeps,
+): Promise<ContentResult<CreatedId> | BlockedPageStructureFailure> {
+  const layers = await loadLayersTolerant(root);
+  if (!layers.ok) {
+    return failureOf(layers.failure);
+  }
+  const pages = layers.layers.pages;
+  const addresses = layers.layers.project.addresses;
+  const sourceRelative = `${PAGES_REL_PREFIX}/${rawId}.md`;
+  const page = pages.find((entry) => entry.id === rawId);
+  if (page === undefined) {
+    return failureOf({
+      errorKind: 'precondition',
+      precondition: { reason: 'not-found', path: sourceRelative },
+    });
+  }
+
+  const nextParentId = input.parentId !== undefined ? input.parentId : page.parentId;
+  if (input.parentId !== undefined && input.parentId !== null) {
+    const parent = pages.find((entry) => entry.id === input.parentId);
+    if (parent === undefined) {
+      return failureOf({
+        errorKind: 'precondition',
+        precondition: {
+          reason: 'invalid-parent',
+          path: `${PAGES_REL_PREFIX}/${String(input.parentId)}.md`,
+        },
+      });
+    }
+    // 换到自己的后代下面成环：沿新父级一路向上，碰到自己即拒（合集换父同式）。
+    let cursor: string | null = input.parentId;
+    while (cursor !== null) {
+      if (cursor === rawId) {
+        return failureOf({
+          errorKind: 'precondition',
+          precondition: { reason: 'parent-cycle', path: sourceRelative },
+        });
+      }
+      cursor = pages.find((entry) => entry.id === cursor)?.parentId ?? null;
+    }
+  }
+
+  let nextOrder = page.order;
+  if (input.order !== undefined) {
+    if (!Number.isInteger(input.order) || input.order < 0) {
+      return usageFailureOf('order', '非负整数', String(input.order));
+    }
+    nextOrder = input.order;
+  }
+
+  // 改父级才动 I-07：子树（本页 + 全部后代）逐语言核对「父页地址 + /」前缀。
+  if (nextParentId !== page.parentId) {
+    const broken = brokenSubtreeAddresses(pages, addresses, rawId, nextParentId);
+    if (broken.length > 0) {
+      return {
+        ok: false,
+        errorKind: 'precondition',
+        precondition: { reason: 'invalid-state', path: sourceRelative },
+        children: broken,
+      };
+    }
+  }
+
+  // —— 同级顺延（一次写完，锁内原子）——
+  // 跨组移动：旧组补位（order > 原 order 者 -1），新组让位（order ≥ 目标者 +1），
+  // 两组不相交、各算各的；组内换位：先补位（离开原槽位，后面的人 -1）再让位
+  //（按补位后的临时 order ≥ 目标者 +1），两步叠加即干净的轮转（0←3 与 0→2 都验证
+  // 过相对序不变）。shifts 存的是**最终** order 绝对值，写入用 writePageOrders。
+  const others = pages.filter((entry) => entry.id !== rawId);
+  const shifts: readonly { readonly id: string; readonly order: number }[] =
+    page.parentId !== nextParentId
+      ? [
+          ...others
+            .filter((entry) => entry.parentId === page.parentId && entry.order > page.order)
+            .map((entry) => ({ id: entry.id, order: entry.order - 1 })),
+          ...others
+            .filter((entry) => entry.parentId === nextParentId && entry.order >= nextOrder)
+            .map((entry) => ({ id: entry.id, order: entry.order + 1 })),
+        ]
+      : others
+          .filter((entry) => entry.parentId === page.parentId)
+          .map((entry) => {
+            // 先补位（离开原槽位）得到临时位次，再按临时位次判是否让位（+1）——
+            // 让位落在临时值上，不是原值上（否则组内上移会把后面的兄弟多推一格）。
+            const temporary = entry.order - (entry.order > page.order ? 1 : 0);
+            return {
+              id: entry.id,
+              original: entry.order,
+              order: temporary >= nextOrder ? temporary + 1 : temporary,
+            };
+          })
+          .filter((shift) => shift.order !== shift.original)
+          .map(({ id, order }) => ({ id, order }));
+
+  try {
+    await writePageOrders(root, shifts);
+  } catch (error) {
+    return ioFailure(error);
+  }
+
+  const file = join(pagesDirPath(root), `${rawId}.md`);
+  let text: string;
+  try {
+    text = await readFile(file, 'utf8');
+  } catch (error) {
+    return ioFailure(error);
+  }
+  const front = readFrontMatter(text);
+  if (typeof front !== 'object' || front === null || Array.isArray(front)) {
+    return ioFailure(new Error(`frontmatter 不是映射：${sourceRelative}`));
+  }
+  try {
+    await writeTextAtomic(
+      file,
+      writeFrontMatter(
+        { ...front, parentId: nextParentId, order: nextOrder },
+        readFrontMatterBody(text),
+      ),
+    );
+  } catch (error) {
+    return ioFailure(error);
+  }
+  deps.onFilesWritten([sourceRelative]);
+  return { ok: true, value: { id: rawId } };
+}
+
+/**
+ * 假设 `rootId` 的父级改为 `newParentId` 之后，子树（含本页）里逐语言核对
+ * 「父页地址 + /」前缀（I-07）不再成立的页面 id（深度优先序，本页最先）。
+ * 父页在该语言无地址则无从校验（与创建 / 地址路由同口径）；只报**本次换父
+ * 新造成**的不合法——既有不合法状态归检查链事后报。
+ */
+function brokenSubtreeAddresses(
+  pages: readonly { readonly id: string; readonly parentId: string | null }[],
+  addresses: Readonly<Record<string, Readonly<Record<string, string>>>>,
+  rootId: string,
+  newParentId: string | null,
+): readonly string[] {
+  const parentOf = new Map<string, string | null>();
+  for (const page of pages) {
+    parentOf.set(page.id, page.id === rootId ? newParentId : page.parentId);
+  }
+  const childrenOf = new Map<string, string[]>();
+  for (const page of pages) {
+    const parent = parentOf.get(page.id) ?? null;
+    if (parent === null) {
+      continue;
+    }
+    const list = childrenOf.get(parent) ?? [];
+    list.push(page.id);
+    childrenOf.set(parent, list);
+  }
+  const broken: string[] = [];
+  const visit = (id: string): void => {
+    const parent = parentOf.get(id) ?? null;
+    if (parent !== null) {
+      for (const table of Object.values(addresses)) {
+        const parentAddress = table[parent];
+        const own = table[id];
+        if (
+          parentAddress !== undefined &&
+          own !== undefined &&
+          !own.startsWith(`${parentAddress}/`)
+        ) {
+          broken.push(id);
+          break;
+        }
+      }
+    }
+    for (const child of childrenOf.get(id) ?? []) {
+      visit(child);
+    }
+  };
+  visit(rootId);
+  return broken;
+}
+
+/** 把若干页面的 order 写成**绝对值**（结构与地址批的同级顺延用；保留正文与全部原键）。 */
+async function writePageOrders(
+  root: string,
+  shifts: readonly { readonly id: string; readonly order: number }[],
+): Promise<void> {
+  for (const shift of shifts) {
+    const file = join(pagesDirPath(root), `${shift.id}.md`);
+    const text = await readFile(file, 'utf8');
+    const front = readFrontMatter(text);
+    if (typeof front !== 'object' || front === null || Array.isArray(front)) {
+      throw new Error(`frontmatter 不是映射：${toPosix(relative(root, file))}`);
+    }
+    await writeTextAtomic(
+      file,
+      writeFrontMatter({ ...front, order: shift.order }, readFrontMatterBody(text)),
+    );
+  }
+}
+
+/**
+ * —— POST /api/content/page/:id/address：按语言改地址（studio-http.md §3，
+ * ADR-0056 / D-195，12-B S7）——
+ *
+ * 锁内只改 `project.addresses[locale][id]`，页面文件不动。`locale` 不在
+ * `site.locales` → `usage`；格式 / 保留字同创建路由口径（`checkAddressFormat` /
+ * `RESERVED_ADDRESSES`，ADR-0010，不另写正则）→ `usage`；同语言已被其他实体
+ * 占用（I-01，比对时排除自己）→ `precondition` / `duplicate-address`。I-07 两个
+ * 方向都在锁内判：**向上**——父页在同语言有地址而新地址不以「父页地址 + /」开头
+ * → `usage`（与创建路由同口径）；**向下**——改后本页直接子页在该语言的地址前缀
+ * 不再合法 → `precondition` / `invalid-state` + 顶层 `children`（不再合法的子页
+ * id；级联改写不在本路由，ADR-0056）。旧地址的 `moved-alias` 跳转存根页语义不变
+ *（ADR-0048 已接线：上一版产物清单里有旧地址时重建自动生成），本路由不做额外动作。
+ */
+export interface UpdatePageAddressInput {
+  readonly locale: string;
+  readonly address: string;
+}
+
+export async function updatePageAddress(
+  root: string | null,
+  rawId: string,
+  input: UpdatePageAddressInput,
+  deps: ImportDeps,
+): Promise<ContentResult<CreatedId> | BlockedPageStructureFailure> {
+  if (root === null) {
+    return preconditionFailure('not-a-project');
+  }
+  if (!ID_PATTERN.test(rawId)) {
+    return idShapeFailure(rawId);
+  }
+  const outcome = await withWriteLock(
+    root,
+    { appVersion: deps.appVersion },
+    { waitSeconds: 0 },
+    () => updatePageAddressInsideLock(root, rawId, input, deps),
+  );
+  if (!outcome.ok) {
+    return failureOf(outcome.failure);
+  }
+  return outcome.value;
+}
+
+async function updatePageAddressInsideLock(
+  root: string,
+  rawId: string,
+  input: UpdatePageAddressInput,
+  deps: ImportDeps,
+): Promise<ContentResult<CreatedId> | BlockedPageStructureFailure> {
+  const layers = await loadLayersTolerant(root);
+  if (!layers.ok) {
+    return failureOf(layers.failure);
+  }
+  const project = layers.layers.project;
+  const pages = layers.layers.pages;
+  const sourceRelative = `${PAGES_REL_PREFIX}/${rawId}.md`;
+  const page = pages.find((entry) => entry.id === rawId);
+  if (page === undefined) {
+    return failureOf({
+      errorKind: 'precondition',
+      precondition: { reason: 'not-found', path: sourceRelative },
+    });
+  }
+
+  if (!project.site.locales.includes(input.locale)) {
+    return usageFailureOf(
+      'locale',
+      `site.locales 之一（${project.site.locales.join(' | ')}）`,
+      input.locale,
+    );
+  }
+  if (!checkAddressFormat(input.address)) {
+    return usageFailureOf(
+      'address',
+      'I-02 的地址格式（小写字母数字连字符分段、≤60 字素）',
+      input.address,
+    );
+  }
+  const reservedLower = RESERVED_ADDRESSES.map((word) => word.toLowerCase());
+  if (reservedLower.includes(input.address.toLowerCase())) {
+    return usageFailureOf('address', '非保留字（RESERVED_ADDRESSES，ADR-0010）', input.address);
+  }
+  const table = project.addresses[input.locale] ?? {};
+  for (const [entityId, existing] of Object.entries(table)) {
+    if (entityId !== rawId && existing === input.address) {
+      return failureOf({
+        errorKind: 'precondition',
+        precondition: { reason: 'duplicate-address', path: PROJECT_FILE_NAME },
+      });
+    }
+  }
+  // 向上：父页在该语言有地址时，新地址必须以「父页地址 + /」开头。
+  if (page.parentId !== null) {
+    const parentAddress = table[page.parentId];
+    if (parentAddress !== undefined && !input.address.startsWith(`${parentAddress}/`)) {
+      return usageFailureOf('address', `以父页地址 ${parentAddress}/ 开头（I-07）`, input.address);
+    }
+  }
+  // 向下：改后直接子页在该语言的地址前缀不再合法 → 拒绝并列出子页 id。
+  const brokenChildren = pages
+    .filter((entry) => entry.parentId === rawId)
+    .filter((entry) => {
+      const childAddress = table[entry.id];
+      return childAddress !== undefined && !childAddress.startsWith(`${input.address}/`);
+    })
+    .map((entry) => entry.id);
+  if (brokenChildren.length > 0) {
+    return {
+      ok: false,
+      errorKind: 'precondition',
+      precondition: { reason: 'invalid-state', path: sourceRelative },
+      children: brokenChildren,
+    };
+  }
+
+  const addresses = {
+    ...project.addresses,
+    [input.locale]: { ...table, [rawId]: input.address },
+  };
+  const parsedProject = ProjectSchema.safeParse({ ...project, addresses });
+  if (!parsedProject.success) {
+    return schemaFailure(PROJECT_FILE_NAME, parsedProject.error);
+  }
+  try {
+    await writeProject(root, parsedProject.data);
+  } catch (error) {
+    return ioFailure(error);
+  }
+  deps.onFilesWritten([PROJECT_FILE_NAME]);
+  return { ok: true, value: { id: rawId } };
+}
+
+/**
  * 页面删除成功载荷：写路径的 `TrashRecord.detached` 对页面恒为空（trash.ts 的字段
  * 语义是「解除的引用 id」），牵连清单在 `record.references` 里——按 studio-http.md
  * §3 本行契约把导航槽位装进载荷的 `detached`；**子页 id 分量自 ADR-0056 / D-195

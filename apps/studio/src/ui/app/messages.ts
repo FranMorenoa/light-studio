@@ -415,6 +415,28 @@ export const zhCNMessages = {
     deleteFailed: '删除失败',
     deleteBlockedHome: '删除失败：首页是站点入口，不能删除。',
     deleteBlockedChildren: '删除失败：这个页面还有子页（{titles}），先把它们移走或删除。',
+    pageSettings: {
+      parentLabel: '父级页面',
+      parentRoot: '根级（无父页）',
+      siblingMoveUp: '同级上移',
+      siblingMoveDown: '同级下移',
+      structureSaved: '页面位置已更新。',
+      addressSection: '地址（按语言）',
+      addressLabel: '地址（{locale}）',
+      addressSave: '保存地址',
+      addressSaved: '地址已保存；重建后旧地址会自动保留为跳转页。',
+      addressHint:
+        '留空表示该语言未发布此页；改地址并重建后，旧地址自动保留为跳转页（上一版产物里已有该页时生成）。',
+      addressInvalid: '地址只能用小写字母、数字和连字符，且不能是系统保留字。',
+      addressDuplicate: '这个地址已被同一语言的其他页面或作品使用。',
+      addressLocaleInvalid: '站点没有这个语言。',
+      addressChildrenInvalid: '改后这些子页的地址前缀会失效，请先调整它们：{titles}',
+      structureInvalidParent: '目标父页不存在。',
+      structureParentCycle: '不能把页面移到它自己或它的子页下面。',
+      structureChildrenInvalid: '移动后这些页面的地址前缀会失效，请先调整它们：{titles}',
+      pageNotFound: '页面不存在或读取失败。',
+      writeFailed: '操作失败',
+    },
     modulesSection: {
       heading: '页面模块（按展示顺序）',
       empty: '这个页面还没有模块。',
@@ -1268,6 +1290,31 @@ export const enMessages = {
     deleteBlockedHome: 'Cannot delete: the home page is the site entry and cannot be removed.',
     deleteBlockedChildren:
       'Cannot delete: this page still has child pages ({titles}). Move or delete them first.',
+    pageSettings: {
+      parentLabel: 'Parent page',
+      parentRoot: 'Top level (no parent)',
+      siblingMoveUp: 'Move up among siblings',
+      siblingMoveDown: 'Move down among siblings',
+      structureSaved: 'Page position updated.',
+      addressSection: 'Addresses (per language)',
+      addressLabel: 'Address ({locale})',
+      addressSave: 'Save address',
+      addressSaved: 'Address saved; after a rebuild the old address stays as a redirect page.',
+      addressHint:
+        'Empty means this page is not published in that language; after changing an address and rebuilding, the old address stays as a redirect page (created when the previous build contains it).',
+      addressInvalid:
+        'Use lowercase letters, digits and hyphens only; system-reserved words are not allowed.',
+      addressDuplicate: 'This address is already used by another page or work in this language.',
+      addressLocaleInvalid: 'The site does not have this language.',
+      addressChildrenInvalid:
+        'These child pages would break; adjust their addresses first: {titles}',
+      structureInvalidParent: 'The target parent page does not exist.',
+      structureParentCycle: 'A page cannot move under itself or one of its children.',
+      structureChildrenInvalid:
+        'These pages would break after the move; adjust them first: {titles}',
+      pageNotFound: 'The page does not exist or cannot be read.',
+      writeFailed: 'The change failed',
+    },
     modulesSection: {
       heading: 'Page modules (in display order)',
       empty: 'This page has no modules yet.',

@@ -19,6 +19,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { createElement, renderToStaticMarkup } from '../../../../apps/studio/src/ui/testing.js';
 import { PageEditorView } from '../../../../apps/studio/src/ui/features/page-editor/PageEditorView.js';
+import type { PageSettingsWriteResult } from '../../../../apps/studio/src/ui/features/page-editor/PageEditorView.js';
 import type {
   PageEditorViewState,
   PagePreviewState,
@@ -160,6 +161,11 @@ function renderView(
     previewAddress?: string;
     building?: boolean;
     onOpenPreviewWindow?: (url: string) => void;
+    pageAddresses?: Readonly<Record<string, string>>;
+    onPageStructureChange?: (
+      input: Readonly<{ parentId?: string | null; order?: number }>,
+    ) => Promise<PageSettingsWriteResult>;
+    onPageAddressSave?: (locale: string, address: string) => Promise<PageSettingsWriteResult>;
   } = {},
 ): string {
   // S4 起视图内有取图 hooks（缩略图）：桩只让 useImageStore 不抛错，
@@ -209,6 +215,11 @@ function renderView(
         previewLocale: overrides.previewLocale ?? 'zh-CN',
         onPreviewLocaleChange: overrides.onPreviewLocaleChange ?? (() => undefined),
         previewAddress: overrides.previewAddress ?? '',
+        pageAddresses: overrides.pageAddresses ?? {},
+        onPageStructureChange:
+          overrides.onPageStructureChange ?? (() => Promise.resolve({ ok: true } as const)),
+        onPageAddressSave:
+          overrides.onPageAddressSave ?? (() => Promise.resolve({ ok: true } as const)),
         ...(overrides.building === true ? { building: true } : {}),
         ...(overrides.onOpenPreviewWindow === undefined
           ? {}

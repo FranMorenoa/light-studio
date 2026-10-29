@@ -1043,6 +1043,64 @@ function stringMap(value: unknown): Record<string, string> {
 }
 
 /* ------------------------------------------------------------------ */
+/* S7 页面结构与地址：父级选项与同级换位（纯函数）                        */
+/* ------------------------------------------------------------------ */
+
+/**
+ * 页面树里 `rootId` 及其全部后代的 id 集合（S7 父级选择器排除自身与后代）。
+ * 环在数据里不应存在；防御性 visited 语义由 Set 天然承担（重复访问无副作用）。
+ */
+export function pageSubtreeIds(
+  pages: readonly { readonly id: string; readonly parentId: string | null }[],
+  rootId: string,
+): ReadonlySet<string> {
+  const childrenOf = new Map<string, string[]>();
+  for (const page of pages) {
+    if (page.parentId === null) {
+      continue;
+    }
+    const list = childrenOf.get(page.parentId) ?? [];
+    list.push(page.id);
+    childrenOf.set(page.parentId, list);
+  }
+  const out = new Set<string>();
+  const walk = (id: string): void => {
+    out.add(id);
+    for (const child of childrenOf.get(id) ?? []) {
+      walk(child);
+    }
+  };
+  walk(rootId);
+  return out;
+}
+
+/**
+ * 同级上移（-1）/ 下移（+1）要发给结构路由的目标 order（S7）：与相邻兄弟互换
+ * 位次，服务端按「补位 + 让位」完成整组轮转。已在边缘（没有相邻兄弟）给 null，
+ * 调用方据此禁用按钮。同 order 并列时取按 id 排序的稳定次序，不猜用户意图。
+ */
+export function siblingSwapOrder(
+  pages: readonly {
+    readonly id: string;
+    readonly parentId: string | null;
+    readonly order: number;
+  }[],
+  pageId: string,
+  delta: -1 | 1,
+): number | null {
+  const self = pages.find((page) => page.id === pageId);
+  if (self === undefined) {
+    return null;
+  }
+  const siblings = pages
+    .filter((page) => page.parentId === self.parentId && page.id !== pageId)
+    .sort((a, b) => a.order - b.order || (a.id < b.id ? -1 : 1));
+  const position = siblings.filter((page) => page.order < self.order).length;
+  const target = siblings[position + (delta === -1 ? -1 : 0)];
+  return target === undefined ? null : target.order;
+}
+
+/* ------------------------------------------------------------------ */
 /* S5 保存与预览循环：快捷键判断与保存失败 issue 定位（纯函数）            */
 /* ------------------------------------------------------------------ */
 

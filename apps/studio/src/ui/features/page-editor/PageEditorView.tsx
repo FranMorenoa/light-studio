@@ -19,6 +19,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, MouseEvent, ReactElement } from 'react';
 import {
+  AddressInput,
   Badge,
   ConfirmDialog,
   Menu,
@@ -50,7 +51,9 @@ import {
   isPreviewShortcut,
   issueAnchorSelector,
   issueModuleIndex,
+  pageSubtreeIds,
   sectionTargetOptions,
+  siblingSwapOrder,
   usedImageAssetIds,
 } from './page-editor-model.js';
 import type {
@@ -69,6 +72,21 @@ export interface PageSaveIssue {
   readonly expected?: string;
   readonly received?: string;
 }
+
+/**
+ * 页面设置区两条直发路由（结构 / 地址，12-B S7）回传的结果摘要：视图只渲染，
+ * 不碰信封原形。`reason` / `arg` / `children` 来自失败信封的机器字段（界面翻译
+ * 成文案），成功只回 `{ ok: true }`。
+ */
+export type PageSettingsWriteResult =
+  | Readonly<{ ok: true }>
+  | Readonly<{
+      ok: false;
+      errorKind: ErrorKind;
+      reason?: string;
+      arg?: string;
+      children?: readonly string[];
+    }>;
 
 /** 一次保存的结局；失败保留信封的 errorKind、可选文件路径与 schema 定位。 */
 export type PageSaveOutcome =
@@ -177,6 +195,17 @@ export interface PageEditorViewProps extends PageEditorOptions {
   readonly buildFailed?: boolean;
   /** 「在新窗口打开」（S5）：容器拿同一预览地址开新窗口。 */
   readonly onOpenPreviewWindow?: (url: string) => void;
+  /** 当前页在各语言的地址（`project.addresses` 的本页切片，S7 页面设置）。 */
+  readonly pageAddresses: Readonly<Record<string, string>>;
+  /**
+   * 页面设置区直发结构路由（S7：`POST /api/content/page/:id/structure`）：改父级
+   * 或同级换位立即写服务端（不走草稿 / 保存循环），容器回传结果摘要供行内报错。
+   */
+  readonly onPageStructureChange: (
+    input: Readonly<{ parentId?: string | null; order?: number }>,
+  ) => Promise<PageSettingsWriteResult>;
+  /** 页面设置区直发地址路由（S7：`POST /api/content/page/:id/address`）：按语言保存。 */
+  readonly onPageAddressSave: (locale: string, address: string) => Promise<PageSettingsWriteResult>;
 }
 
 export function PageEditorView(props: PageEditorViewProps): ReactElement {
@@ -589,6 +618,8 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
                 pageId={props.pageId}
                 pages={props.pages}
                 sourceLocale={props.sourceLocale}
+                locales={props.locales}
+                pageAddresses={props.pageAddresses}
                 handlers={props}
               />
             ) : (
@@ -1236,18 +1267,163 @@ function PreviewPane(props: {
   );
 }
 
-/** 右栏上半：页面信息（标题 / 简介 / 导航状态 / 撤下；正文已退场，ADR-0058）。 */
+/**
+ * 右栏上半：页面信息（标题 / 简介 / 结构 / 导航状态 / 撤下 / 地址；正文已退场，
+ * ADR-0058）。
+ *
+ * S7 页面结构与地址（ADR-0056 / D-195）：父级选择（选项排除自身与后代）与同级
+ * 上移/下移直发结构路由，地址按语言一行（ui-kit AddressInput）逐行保存直发地址
+ * 路由——都不走草稿 / 保存循环；行内报错 + 成功提示由本组件自持。地址草稿只存
+ * 「与已保存值不同的键」，保存成功清掉对应键即回落到刷新后的已保存值。
+ */
 function PageFields(props: {
   draft: PageDraft;
   pageId: string;
   pages: readonly PageSummaryView[];
   sourceLocale: string;
-  handlers: Pick<PageEditorViewProps, 'onTitleChange' | 'onIntroChange' | 'onWithdrawnChange'>;
+  locales: readonly string[];
+  pageAddresses: Readonly<Record<string, string>>;
+  handlers: Pick<
+    PageEditorViewProps,
+    | 'onTitleChange'
+    | 'onIntroChange'
+    | 'onWithdrawnChange'
+    | 'onPageStructureChange'
+    | 'onPageAddressSave'
+  >;
 }): ReactElement {
   const text = messages.pages;
+  const settings = text.pageSettings;
   // 导航状态只读展示（ADR-0057 / D-196）：inNavigation 是 /api/state 的派生投影，
   // 勾选框已退场，编辑入口是「管理导航」链接（#/navigation）。
   const inNavigation = props.pages.find((page) => page.id === props.pageId)?.inNavigation ?? false;
+
+  // —— S7 结构：父级 + 同级换位（直发路由）——
+  const [settingsBusy, setSettingsBusy] = useState(false);
+  const [structureError, setStructureError] = useState<PageSettingsWriteResult | null>(null);
+  const [addressErrors, setAddressErrors] = useState<
+    Readonly<Record<string, PageSettingsWriteResult>>
+  >({});
+  const [addressDrafts, setAddressDrafts] = useState<Readonly<Record<string, string>>>({});
+  const [savedNote, setSavedNote] = useState<string | null>(null);
+
+  // 复制提示同款：成功提示 4 秒自清（纯客户端）。
+  useEffect(() => {
+    if (savedNote === null || typeof window === 'undefined') {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setSavedNote(null);
+    }, 4000);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [savedNote]);
+
+  const self = props.pages.find((page) => page.id === props.pageId);
+  const currentParentId = self?.parentId ?? null;
+  const siblingUpOrder = self === undefined ? null : siblingSwapOrder(props.pages, self.id, -1);
+  const siblingDownOrder = self === undefined ? null : siblingSwapOrder(props.pages, self.id, 1);
+  // 父级选项 = 全部页面去掉自身与后代（S7）；顺序沿用列表给定序（与页面切换器一致）。
+  const parentOptions = useMemo(() => {
+    const excluded = pageSubtreeIds(props.pages, props.pageId);
+    return props.pages.filter((page) => !excluded.has(page.id));
+  }, [props.pages, props.pageId]);
+
+  const runStructure = async (
+    input: Readonly<{ parentId?: string | null; order?: number }>,
+  ): Promise<void> => {
+    if (settingsBusy) {
+      return;
+    }
+    setSettingsBusy(true);
+    setStructureError(null);
+    const result = await props.handlers.onPageStructureChange(input);
+    setSettingsBusy(false);
+    if (result.ok) {
+      setSavedNote(settings.structureSaved);
+    } else {
+      setStructureError(result);
+    }
+  };
+
+  const runAddressSave = async (locale: string): Promise<void> => {
+    const value = addressValueOf(locale);
+    if (settingsBusy) {
+      return;
+    }
+    setSettingsBusy(true);
+    setAddressErrors((current) => {
+      const next = { ...current };
+      delete next[locale];
+      return next;
+    });
+    const result = await props.handlers.onPageAddressSave(locale, value);
+    setSettingsBusy(false);
+    if (result.ok) {
+      setAddressDrafts((current) => {
+        const next = { ...current };
+        delete next[locale];
+        return next;
+      });
+      setSavedNote(settings.addressSaved);
+    } else {
+      setAddressErrors((current) => ({ ...current, [locale]: result }));
+    }
+  };
+
+  function addressValueOf(locale: string): string {
+    return addressDrafts[locale] ?? props.pageAddresses[locale] ?? '';
+  }
+
+  /** 子页 id → 标题（children 回显用）；查不到标题回退「未命名页面」。 */
+  const titlesOf = (ids: readonly string[]): string =>
+    ids
+      .map((id) => props.pages.find((page) => page.id === id)?.title.trim() || text.untitled)
+      .join('、');
+
+  const structureErrorText = (result: PageSettingsWriteResult): string => {
+    if (result.ok) {
+      return '';
+    }
+    if (result.reason === 'invalid-parent') {
+      return settings.structureInvalidParent;
+    }
+    if (result.reason === 'parent-cycle') {
+      return settings.structureParentCycle;
+    }
+    if (result.reason === 'invalid-state') {
+      return interpolate(settings.structureChildrenInvalid, {
+        titles: titlesOf(result.children ?? []),
+      });
+    }
+    if (result.reason === 'not-found') {
+      return settings.pageNotFound;
+    }
+    return `${settings.writeFailed}：${text.errorKinds[result.errorKind]}`;
+  };
+
+  const addressErrorText = (result: PageSettingsWriteResult): string => {
+    if (result.ok) {
+      return '';
+    }
+    if (result.errorKind === 'usage') {
+      return result.arg === 'locale' ? settings.addressLocaleInvalid : settings.addressInvalid;
+    }
+    if (result.reason === 'duplicate-address') {
+      return settings.addressDuplicate;
+    }
+    if (result.reason === 'invalid-state') {
+      return interpolate(settings.addressChildrenInvalid, {
+        titles: titlesOf(result.children ?? []),
+      });
+    }
+    if (result.reason === 'not-found') {
+      return settings.pageNotFound;
+    }
+    return `${settings.writeFailed}：${text.errorKinds[result.errorKind]}`;
+  };
+
   return (
     <section className="psb-builder-section" data-psb="builder-page-settings">
       <h2 className="psb-builder-panel-title">{messages.pages.builder.pageSection}</h2>
@@ -1276,6 +1452,64 @@ function PageFields(props: {
           spellCheck={false}
         />
       </div>
+      <div className="psb-builder-field" data-testid="page-settings-structure">
+        <label htmlFor="page-settings-parent">{settings.parentLabel}</label>
+        <select
+          id="page-settings-parent"
+          data-testid="page-settings-parent"
+          className="psb-input"
+          value={currentParentId === null ? '' : currentParentId}
+          disabled={settingsBusy}
+          onChange={(event: ChangeEvent<HTMLSelectElement>) => {
+            const value = event.currentTarget.value;
+            void runStructure({ parentId: value === '' ? null : value });
+          }}
+        >
+          <option value="">{settings.parentRoot}</option>
+          {parentOptions.map((page) => (
+            <option key={page.id} value={page.id}>
+              {page.title.trim() || text.untitled}
+            </option>
+          ))}
+        </select>
+        <div className="psb-inline-row">
+          <button
+            type="button"
+            className="psb-button psb-button--ghost"
+            data-testid="page-settings-sibling-up"
+            disabled={settingsBusy || siblingUpOrder === null}
+            onClick={() => {
+              if (siblingUpOrder !== null) {
+                void runStructure({ order: siblingUpOrder });
+              }
+            }}
+          >
+            {settings.siblingMoveUp}
+          </button>
+          <button
+            type="button"
+            className="psb-button psb-button--ghost"
+            data-testid="page-settings-sibling-down"
+            disabled={settingsBusy || siblingDownOrder === null}
+            onClick={() => {
+              if (siblingDownOrder !== null) {
+                void runStructure({ order: siblingDownOrder });
+              }
+            }}
+          >
+            {settings.siblingMoveDown}
+          </button>
+        </div>
+        {structureError === null ? null : (
+          <p
+            className="psb-builder-save-blocked"
+            data-testid="page-settings-structure-error"
+            role="alert"
+          >
+            {structureErrorText(structureError)}
+          </p>
+        )}
+      </div>
       <div className="psb-builder-field psb-builder-nav-status">
         <span className="psb-builder-nav-status-label">{text.navigationStatus}</span>
         <span className="psb-builder-nav-status-value">
@@ -1296,6 +1530,59 @@ function PageFields(props: {
         {text.withdrawnLabel}
       </label>
       <p className="psb-builder-hint">{text.withdrawnHint}</p>
+      <div className="psb-builder-field" data-testid="page-settings-addresses">
+        <span className="psb-builder-field-label">{settings.addressSection}</span>
+        {props.locales.map((locale) => {
+          const saved = props.pageAddresses[locale];
+          const draft = addressDrafts[locale];
+          const changed = draft !== undefined && draft !== (saved ?? '');
+          const error = addressErrors[locale];
+          return (
+            <div
+              className="psb-builder-address-row"
+              data-testid={`page-settings-address-row-${locale}`}
+              key={locale}
+            >
+              <label>
+                <span className="psb-builder-field-label">
+                  {interpolate(settings.addressLabel, { locale })}
+                </span>
+                <AddressInput
+                  value={addressValueOf(locale)}
+                  disabled={settingsBusy}
+                  onChange={(next: string) => {
+                    setAddressDrafts((current) => ({ ...current, [locale]: next }));
+                  }}
+                />
+              </label>
+              <button
+                type="button"
+                className="psb-button psb-button--ghost"
+                data-testid={`page-settings-address-save-${locale}`}
+                disabled={settingsBusy || !changed}
+                onClick={() => {
+                  void runAddressSave(locale);
+                }}
+              >
+                {settings.addressSave}
+              </button>
+              {error === undefined ? null : (
+                <p
+                  className="psb-builder-save-blocked"
+                  data-testid={`page-settings-address-error-${locale}`}
+                  role="alert"
+                >
+                  {addressErrorText(error)}
+                </p>
+              )}
+            </div>
+          );
+        })}
+        <p className="psb-builder-hint" data-testid="page-settings-address-hint">
+          {settings.addressHint}
+        </p>
+      </div>
+      {savedNote === null ? null : <Toast message={savedNote} tone="info" />}
     </section>
   );
 }
