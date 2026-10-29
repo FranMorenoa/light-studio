@@ -838,6 +838,8 @@ export const zhCNMessages = {
     submitting: '创建中…',
     kindsHeading: '选一种页面类型',
     recipeEmpty: '无模块（由模板渲染）',
+    recipeFailed: '页面已创建，但自动插入的空板块没有保存成功；可在搭建器里手动添加板块。',
+    recipeFailedProceed: '继续前往搭建器',
     homeDisabled: '项目初始化时生成，站点唯一入口。',
     detailPresetExists: '已有详情预设页，每个站点至多一个。',
     cards: {
@@ -1781,6 +1783,9 @@ export const enMessages = {
     submitting: 'Creating…',
     kindsHeading: 'Choose a page type',
     recipeEmpty: 'No modules (rendered by the template)',
+    recipeFailed:
+      'The page was created, but the empty modules could not be saved. Add modules in the builder by hand.',
+    recipeFailedProceed: 'Continue to the builder',
     homeDisabled: 'Created when the project is initialised; the single site entry.',
     detailPresetExists: 'A detail-preset page already exists; at most one per site.',
     cards: {

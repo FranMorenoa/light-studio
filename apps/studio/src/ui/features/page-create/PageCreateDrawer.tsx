@@ -34,6 +34,9 @@ export interface PageCreatePanelProps {
   readonly busy: boolean;
   /** 服务端失败的提示位（detailPreset 时容器已把 step 拨回类型步）。 */
   readonly failureField: CreateFailureTarget | null;
+  /** 配方套用失败（S10 追拍：页面已创建，等用户点「继续」收尾）；null/undefined = 正常流。 */
+  readonly recipeFailure?: Readonly<{ readonly id: string }> | null;
+  readonly onProceedAfterRecipeFailure?: () => void;
   readonly detailPresetExists: boolean;
   /** 父页候选（含根，按层级缩进的深度由容器算好）。 */
   readonly parentOptions: readonly Readonly<{ id: string; label: string }>[];
@@ -97,12 +100,15 @@ export function PageCreateDrawer(props: PageCreateDrawerProps): ReactElement | n
 export function PageCreatePanel(props: PageCreatePanelProps): ReactElement {
   const text = messages.pageCreate;
   const addressErrorText = addressErrorTextOf(props.errors.address, text);
+  const recipePending = props.recipeFailure !== undefined && props.recipeFailure !== null;
   const nextDisabled =
-    props.step === 0
+    recipePending ||
+    (props.step === 0
       ? props.draft.kind === null
-      : props.errors.title || props.errors.address !== null;
+      : props.errors.title || props.errors.address !== null);
   const submitDisabled =
     props.busy ||
+    recipePending ||
     props.errors.title ||
     props.errors.address !== null ||
     props.errors.order ||
@@ -297,6 +303,21 @@ export function PageCreatePanel(props: PageCreatePanelProps): ReactElement {
           {text.orderInvalid}
         </p>
       ) : null}
+      {props.recipeFailure === undefined || props.recipeFailure === null ? null : (
+        <div className="psb-form-error" data-testid="page-create-recipe-failed" role="alert">
+          <p>{text.recipeFailed}</p>
+          <button
+            className="psb-button psb-button--primary"
+            data-psb="page-create-recipe-proceed"
+            onClick={() => {
+              props.onProceedAfterRecipeFailure?.();
+            }}
+            type="button"
+          >
+            {text.recipeFailedProceed}
+          </button>
+        </div>
+      )}
       <div className="psb-page-create-actions">
         {props.step > 0 ? (
           <button

@@ -61,6 +61,9 @@ export function PageCreateWizard(props: PageCreateWizardProps): ReactElement {
   const [draft, setDraft] = useState<PageCreateDraft>(initialPageCreateDraft);
   const [busy, setBusy] = useState(false);
   const [failureField, setFailureField] = useState<CreateFailureTarget | null>(null);
+  // 站长 2026-10-29 拍板：配方空模块写入失败时在向导里给行内提示（不再静默）——
+  // 页面已创建成功，等用户点「继续」再进搭建器；重置与成功路径共用 reset()。
+  const [recipeFailure, setRecipeFailure] = useState<{ readonly id: string } | null>(null);
 
   const localeAddresses = props.addresses[props.sourceLocale] ?? {};
   const takenAddresses = Object.values(localeAddresses);
@@ -71,6 +74,7 @@ export function PageCreateWizard(props: PageCreateWizardProps): ReactElement {
     setStep(0);
     setDraft(initialPageCreateDraft());
     setFailureField(null);
+    setRecipeFailure(null);
   };
 
   const addressEmpty = draft.address === '';
@@ -104,12 +108,7 @@ export function PageCreateWizard(props: PageCreateWizardProps): ReactElement {
         if (result.ok) {
           const id = result.value.id;
           const kind = draft.kind as NonNullable<PageCreateDraft['kind']>;
-          applyRecipeThen(id, kind, () => {
-            setBusy(false);
-            reset();
-            props.onClose();
-            props.onCreated(id);
-          });
+          applyRecipeThen(id, kind);
           return;
         }
         setBusy(false);
@@ -125,23 +124,40 @@ export function PageCreateWizard(props: PageCreateWizardProps): ReactElement {
 
   /**
    * 配方套用（任务书 §2.9）：创建成功后把配方的空模块序列写进 modules（独立一笔
-   * savePage；失败不阻断——板块留空由用户手动添加，即 S2 的旧行为）。等待套用
-   * 落盘后再跳搭建器，避免读取与写入竞态。
+   * savePage；失败不静默——留在向导给行内提示，由用户点「继续」收尾（站长
+   * 2026-10-29 拍板）。等待套用落盘后再跳搭建器，避免读取与写入竞态。
    */
-  const applyRecipeThen = (
-    id: string,
-    kind: NonNullable<PageCreateDraft['kind']>,
-    then: () => void,
-  ): void => {
+  const applyRecipeThen = (id: string, kind: NonNullable<PageCreateDraft['kind']>): void => {
+    const finish = (): void => {
+      setBusy(false);
+      reset();
+      props.onClose();
+      props.onCreated(id);
+    };
     const modules = recipeModulesRaw(kind);
-    const apply =
-      modules.length === 0
-        ? Promise.resolve()
-        : client.savePage(id, { modules }).then(
-            () => undefined,
-            () => undefined,
-          );
-    void apply.then(then);
+    if (modules.length === 0) {
+      finish();
+      return;
+    }
+    void client.savePage(id, { modules }).then(
+      () => {
+        finish();
+      },
+      () => {
+        // 页面已在盘上，不重复创建：留在向导里给行内提示。
+        setBusy(false);
+        setRecipeFailure({ id });
+      },
+    );
+  };
+
+  const proceedAfterRecipeFailure = (): void => {
+    const id = recipeFailure?.id ?? '';
+    reset();
+    props.onClose();
+    if (id !== '') {
+      props.onCreated(id);
+    }
   };
 
   return (
@@ -188,6 +204,8 @@ export function PageCreateWizard(props: PageCreateWizardProps): ReactElement {
       draft={draft}
       errors={errors}
       failureField={failureField}
+      recipeFailure={recipeFailure}
+      onProceedAfterRecipeFailure={proceedAfterRecipeFailure}
       open={props.open}
       parentAddress={parentAddress}
       parentOptions={[
