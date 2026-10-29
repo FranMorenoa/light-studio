@@ -2,8 +2,9 @@
  * 导航编辑器（Wave 12 S2，ADR-0057 / D-196）：纯函数模型 + 页面 SSR。
  *
  * 模型覆盖：读入排序、跨多位移动、增删、label 更新与空键省略、补丁序号归一、
- * 脏标记与源语言 label 必填。SSR 覆盖：条目行（槽位 / 标题 / 地址 / 逐语言
- * label 输入）、撤下条目提示、添加区置灰、空态文案与保存条。
+ * 脏标记与源语言 label 必填。SSR 覆盖：条目行（槽位 / 标题 / 地址 / S9 同口径
+ * 语言页签）、未填标记与回退提示、从源语言复制、撤下条目提示、添加区置灰、
+ * 空态文案与保存条。
  */
 import { describe, expect, it } from 'vitest';
 
@@ -168,20 +169,55 @@ describe('NavigationPage（renderToStaticMarkup）', () => {
     );
   }
 
-  it('条目行：槽位序号、标题、当前语言地址、逐语言 label 输入、上移/下移/移除', () => {
+  it('条目行：槽位序号、标题、当前语言地址、语言页签与激活输入框、上移/下移/移除', () => {
     const html = render();
     expect(html).toContain('data-psb="navigation-page"');
     expect(html).toContain('data-psb="navigation-entry"');
     expect(html).toContain('>首页</span>');
     expect(html).toContain('>index</span>');
-    // zh-CN 与 en 两个 label 输入
-    expect(html.match(/data-psb="navigation-label"/gu)).toHaveLength(4);
+    // S9 同口径：每条目按 site.locales 出两个页签，默认激活源语言 → 只渲染源输入框。
+    expect(html.match(/data-psb="navigation-label-tab"/gu)).toHaveLength(4);
+    expect(html.match(/data-psb="navigation-label"/gu)).toHaveLength(2);
+    expect(html).toContain('data-psb="navigation-label" data-locale="zh-CN"');
+    expect(html).not.toContain('data-psb="navigation-label" data-locale="en"');
     expect(html).toContain('data-psb="navigation-move-up"');
     expect(html).toContain('data-psb="navigation-move-down"');
     expect(html).toContain('data-psb="navigation-remove"');
     // 不在导航里的「关于」是候选；前两行已在导航 → 只剩一个可选项
     expect(html).toContain('>选择页面…</option>');
     expect(html).toContain(`<option value="${P3}">关于</option>`);
+  });
+
+  it('语言页签（S9 同口径）：未填的非源语言 tab 带「未填写」标记，默认激活源语言', () => {
+    const html = render();
+    expect(html).toContain('data-psb="navigation-label-tabs"');
+    expect(html).toContain('data-psb="navigation-label-tab" data-locale="zh-CN"');
+    expect(html).toContain('data-psb="navigation-label-tab" data-locale="en"');
+    // 夹具的条目都只有 zh-CN label → en tab 文案带标记；aria-pressed 只落在源语言。
+    expect(html).toContain('>en · 未填写</button>');
+    expect(html.match(/aria-pressed="true"/gu)).toHaveLength(2);
+    // 默认源语言态：回退提示与复制按钮都不出现（激活 en 后才有，见下条）。
+    expect(html).not.toContain('data-psb="navigation-label-copy"');
+    expect(html).not.toContain('未填写（构建时回退到源语言）');
+  });
+
+  it('未填提示与从源语言复制：激活非源语言时出现；源语言为空则复制禁用', () => {
+    // 正常数据激活态默认源语言，提示与按钮归交互路径（S9 同口径）；SSR 下唯一
+    // 能静态呈现「激活非源语言」的是语言集不含源语言的防御回退分支，借它断言。
+    const filled = render({ locales: ['en'], sourceLocale: 'zh-CN' });
+    expect(filled).toContain('data-psb="navigation-label" data-locale="en"');
+    expect(filled).toContain('未填写（构建时回退到源语言）');
+    expect(filled).toContain('data-psb="navigation-label-copy" data-locale="en">');
+    // 源语言 label 为空的条目：提示仍在，复制按钮禁用（没有可复制的内容）。
+    const emptySource = render({
+      locales: ['en'],
+      sourceLocale: 'zh-CN',
+      navigation: [
+        { pageId: P1, label: {}, order: 0 },
+        { pageId: P2, label: { en: 'Gallery' }, order: 1 },
+      ],
+    });
+    expect(emptySource).toContain('data-psb="navigation-label-copy" data-locale="en" disabled');
   });
 
   it('撤下中的条目：提示「撤下中，站点不显示」，不自动删除', () => {
