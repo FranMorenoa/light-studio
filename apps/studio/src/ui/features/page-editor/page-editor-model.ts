@@ -71,10 +71,15 @@ export interface PageModuleDraft {
   readonly content: PageModuleContent;
 }
 
-/** 编辑器草稿的四个 frontmatter 可编辑字段 + 模块数组（intro 是源语言那份）。 */
+/**
+ * 编辑器草稿：可编辑 frontmatter 字段 + 模块数组。intro 源语言那条在 `intro`，
+ * 其余语言键在 `introLocales`（S9 多语言填充；标题是纯字符串不参与，ADR-0058
+ * 的正文不回来）。
+ */
 export interface PageDraft {
   readonly title: string;
   readonly intro: string;
+  readonly introLocales: Readonly<Record<string, string>>;
   readonly withdrawn: boolean;
   readonly modules: readonly PageModuleDraft[];
 }
@@ -96,9 +101,24 @@ export function readPageDraft(
   return {
     title: typeof title === 'string' ? title : '',
     intro: introText(intro, sourceLocale),
+    introLocales: otherLocaleIntros(intro, sourceLocale),
     withdrawn: frontmatter['withdrawn'] === true,
     modules: readModules(frontmatter),
   };
+}
+
+/** intro 映射里源语言之外的字符串键（S9 多语言 tab 的草稿来源）。 */
+function otherLocaleIntros(intro: unknown, sourceLocale: string): Readonly<Record<string, string>> {
+  if (typeof intro !== 'object' || intro === null) {
+    return {};
+  }
+  const result: Record<string, string> = {};
+  for (const [locale, value] of Object.entries(intro as Record<string, unknown>)) {
+    if (locale !== sourceLocale && typeof value === 'string') {
+      result[locale] = value;
+    }
+  }
+  return result;
 }
 
 /** Localized 映射里取源语言那条；缺该键回退第一条字符串值，都没有给空串。 */
@@ -133,6 +153,7 @@ export function buildPagePatch(
   const nextIntro: Localized<string> = {
     ...localizedStrings(introAll),
     [sourceLocale]: draft.intro,
+    ...draft.introLocales,
   };
   return {
     title: draft.title,
@@ -143,6 +164,19 @@ export function buildPagePatch(
     // schema 失败，不是静默落盘。
     modules: draft.modules.map((module) => module.raw),
   };
+}
+
+/** 浅比较两个字符串映射（键集合与值都相同才算同；S9 的 introLocales 脏标记用）。 */
+function sameStringMap(
+  left: Readonly<Record<string, string>>,
+  right: Readonly<Record<string, string>>,
+): boolean {
+  const leftKeys = Object.keys(left);
+  const rightKeys = Object.keys(right);
+  if (leftKeys.length !== rightKeys.length) {
+    return false;
+  }
+  return leftKeys.every((key) => left[key] === right[key]);
 }
 
 function localizedStrings(introAll: Readonly<Record<string, unknown>>): Record<string, string> {
@@ -166,7 +200,8 @@ export function isPageDirty(draft: PageDraft, saved: PageSaved): boolean {
   if (
     draft.title !== saved.title ||
     draft.intro !== saved.intro ||
-    draft.withdrawn !== saved.withdrawn
+    draft.withdrawn !== saved.withdrawn ||
+    !sameStringMap(draft.introLocales, saved.introLocales)
   ) {
     return true;
   }
@@ -366,8 +401,13 @@ export type NewModuleKind = 'catalog' | 'section' | 'gallery';
 
 /**
  * 新建空模块的 raw（任务书 §2.5 表）：标题一律空串——会印在站上的文字只能由
- * 用户写（M09-R02），不代写「未命名板块」。
+ * 用户写（M09-R02），不代写「未命名板块」。导出给新建向导的配方套用（S10），
+ * 两处共用同一份形状，不另写第二份。
  */
+export function newEmptyModuleRaw(kind: NewModuleKind): Record<string, unknown> {
+  return emptyModuleRaw(kind);
+}
+
 function emptyModuleRaw(kind: NewModuleKind): Record<string, unknown> {
   if (kind === 'catalog') {
     return { type: 'catalog', entries: [] };
@@ -402,6 +442,75 @@ export function insertModule(
   return next.map((module) =>
     remapSectionTargets(module, (old) => (old >= insertAt ? old + 1 : old)),
   );
+}
+
+/* ------------------------------------------------------------------ */
+/* S8 组装深度：组合块与重复标题（纯函数）                                */
+/* ------------------------------------------------------------------ */
+
+/** 「加一组」的组合（S8，只用三类模块的组合，不新增模块类型）。 */
+export type ModuleGroupKind = 'heading-gallery' | 'narrative';
+
+/** 组合块的成员类型序列：标题+图集 = 章节 + 展列；双段叙述 = 章节 + 章节。 */
+const MODULE_GROUP_MEMBERS: Record<ModuleGroupKind, readonly NewModuleKind[]> = {
+  'heading-gallery': ['section', 'gallery'],
+  narrative: ['section', 'section'],
+};
+
+/**
+ * 「加一组」（S8）：按组合把若干空模块一次插到 afterIndex 之后——标题一律空串
+ * （M09-R02 不代写会印在站上的文字），成员全是 fresh raw。插入点之后的 section
+ * 目标整体 +成员数（与单模块插入同一套重映射）。越界原样返回。
+ */
+export function insertModuleGroup(
+  modules: readonly PageModuleDraft[],
+  afterIndex: number | null,
+  kind: ModuleGroupKind,
+): readonly PageModuleDraft[] {
+  if (afterIndex !== null && (afterIndex < 0 || afterIndex >= modules.length)) {
+    return modules;
+  }
+  const insertAt = afterIndex === null ? modules.length : afterIndex + 1;
+  const members = MODULE_GROUP_MEMBERS[kind].map((member) =>
+    buildModuleDraft(emptyModuleRaw(member)),
+  );
+  const next = [...modules];
+  next.splice(insertAt, 0, ...members);
+  const offset = members.length;
+  return next.map((module) =>
+    remapSectionTargets(module, (old) => (old >= insertAt ? old + offset : old)),
+  );
+}
+
+/**
+ * 同标题模块的重复分组（S8，提示不阻断）：章节 / 展列里非空标题（trim 后）出现
+ * 两次及以上的，按首次出现顺序回 { 标题, 下标列表 }。目录模块没有标题字段不参与；
+ * 空标题（待填写）不算重复。
+ */
+export function duplicateTitleModules(
+  modules: readonly PageModuleDraft[],
+): readonly Readonly<{ title: string; indexes: readonly number[] }>[] {
+  const byTitle = new Map<string, number[]>();
+  for (let index = 0; index < modules.length; index += 1) {
+    const content = modules[index]?.content;
+    if (content?.type !== 'section' && content?.type !== 'gallery') {
+      continue;
+    }
+    const title = content.title.trim();
+    if (title === '') {
+      continue;
+    }
+    const list = byTitle.get(title) ?? [];
+    list.push(index);
+    byTitle.set(title, list);
+  }
+  const out: { title: string; indexes: readonly number[] }[] = [];
+  for (const [title, indexes] of byTitle) {
+    if (indexes.length >= 2) {
+      out.push({ title, indexes: [...indexes] });
+    }
+  }
+  return out;
 }
 
 /**
@@ -1040,6 +1149,136 @@ function stringMap(value: unknown): Record<string, string> {
     }
   }
   return result;
+}
+
+/* ------------------------------------------------------------------ */
+/* S11 页内校验汇总：待处理项清单（纯函数，不阻断保存）                    */
+/* ------------------------------------------------------------------ */
+
+/** 待处理项的种类（任务书 §2.10 的页内内联校验口径）。 */
+export type PagePendingKind =
+  | 'pageTitle'
+  | 'moduleTitle'
+  | 'entryTitle'
+  | 'entryTargetMissing'
+  | 'sectionTargetInvalid'
+  | 'followCollectionMissing';
+
+/** 一条待处理项：`moduleIndex` 为 null 表示页面级（标题），其余按模块下标跳转。 */
+export interface PagePendingItem {
+  readonly kind: PagePendingKind;
+  readonly moduleIndex: number | null;
+}
+
+/**
+ * 本页的待处理项清单（页内汇总条的数据源，S11）：页面标题、章节/展列与目录
+ * 条目的标题、目录条目的 missing 目标、失效的 section 目标、follow 的合集
+ * 不存在。全部是「发布前值得处理」的提示，不阻断保存（诊断 code 仍由检查链
+ * 事后报，这里零新增 code）。
+ */
+export function pagePendingItems(
+  draft: PageDraft,
+  collections: readonly CollectionSummaryView[],
+): readonly PagePendingItem[] {
+  const items: PagePendingItem[] = [];
+  if (draft.title.trim() === '') {
+    items.push({ kind: 'pageTitle', moduleIndex: null });
+  }
+  const knownCollections = new Set(collections.map((collection) => collection.id));
+  for (let index = 0; index < draft.modules.length; index += 1) {
+    const content = draft.modules[index]?.content;
+    if (content === undefined || content.type === 'unknown') {
+      continue;
+    }
+    if ((content.type === 'section' || content.type === 'gallery') && content.title.trim() === '') {
+      items.push({ kind: 'moduleTitle', moduleIndex: index });
+    }
+    if (content.type === 'section' && content.source?.mode === 'follow') {
+      if (!knownCollections.has(content.source.collectionId)) {
+        items.push({ kind: 'followCollectionMissing', moduleIndex: index });
+      }
+    }
+    if (content.type === 'gallery' && content.source?.mode === 'follow') {
+      if (!knownCollections.has(content.source.collectionId)) {
+        items.push({ kind: 'followCollectionMissing', moduleIndex: index });
+      }
+    }
+    if (content.type !== 'catalog') {
+      continue;
+    }
+    for (const entry of content.entries) {
+      if (entry.title.trim() === '') {
+        items.push({ kind: 'entryTitle', moduleIndex: index });
+      }
+      if (entry.target.kind === 'missing') {
+        items.push({ kind: 'entryTargetMissing', moduleIndex: index });
+      } else if (
+        entry.target.kind === 'section' &&
+        !isSectionTargetValid(draft.modules, entry.target.index)
+      ) {
+        items.push({ kind: 'sectionTargetInvalid', moduleIndex: index });
+      }
+    }
+  }
+  return items;
+}
+
+/* ------------------------------------------------------------------ */
+/* S7 页面结构与地址：父级选项与同级换位（纯函数）                        */
+/* ------------------------------------------------------------------ */
+
+/**
+ * 页面树里 `rootId` 及其全部后代的 id 集合（S7 父级选择器排除自身与后代）。
+ * 环在数据里不应存在；防御性 visited 语义由 Set 天然承担（重复访问无副作用）。
+ */
+export function pageSubtreeIds(
+  pages: readonly { readonly id: string; readonly parentId: string | null }[],
+  rootId: string,
+): ReadonlySet<string> {
+  const childrenOf = new Map<string, string[]>();
+  for (const page of pages) {
+    if (page.parentId === null) {
+      continue;
+    }
+    const list = childrenOf.get(page.parentId) ?? [];
+    list.push(page.id);
+    childrenOf.set(page.parentId, list);
+  }
+  const out = new Set<string>();
+  const walk = (id: string): void => {
+    out.add(id);
+    for (const child of childrenOf.get(id) ?? []) {
+      walk(child);
+    }
+  };
+  walk(rootId);
+  return out;
+}
+
+/**
+ * 同级上移（-1）/ 下移（+1）要发给结构路由的目标 order（S7）：与相邻兄弟互换
+ * 位次，服务端按「补位 + 让位」完成整组轮转。已在边缘（没有相邻兄弟）给 null，
+ * 调用方据此禁用按钮。同 order 并列时取按 id 排序的稳定次序，不猜用户意图。
+ */
+export function siblingSwapOrder(
+  pages: readonly {
+    readonly id: string;
+    readonly parentId: string | null;
+    readonly order: number;
+  }[],
+  pageId: string,
+  delta: -1 | 1,
+): number | null {
+  const self = pages.find((page) => page.id === pageId);
+  if (self === undefined) {
+    return null;
+  }
+  const siblings = pages
+    .filter((page) => page.parentId === self.parentId && page.id !== pageId)
+    .sort((a, b) => a.order - b.order || (a.id < b.id ? -1 : 1));
+  const position = siblings.filter((page) => page.order < self.order).length;
+  const target = siblings[position + (delta === -1 ? -1 : 0)];
+  return target === undefined ? null : target.order;
 }
 
 /* ------------------------------------------------------------------ */

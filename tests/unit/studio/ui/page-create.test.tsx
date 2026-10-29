@@ -15,7 +15,9 @@ import {
   canSubmitPageCreate,
   createFailureTarget,
   hasAddressPrefixIssue,
+  PAGE_CREATE_RECIPES,
   initialPageCreateDraft,
+  recipeModulesRaw,
   isTitleValid,
   parseOrder,
   slugifyTitle,
@@ -237,5 +239,134 @@ describe('PageCreatePanel（renderToStaticMarkup，Portal 外的纯内容）', (
     expect(html).toContain('父页地址开头');
     const submit = html.slice(html.indexOf('data-psb="page-create-submit"'));
     expect(submit).toContain('disabled');
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* W12 S10 配方与模板联动（模型纯函数 + SSR 渲染）                          */
+/* ------------------------------------------------------------------ */
+
+describe('W12 S10 配方（page-create-model）', () => {
+  it('PAGE_CREATE_RECIPES：按任务书 §2.9 的四类序列', () => {
+    expect(PAGE_CREATE_RECIPES.about).toEqual(['section', 'section']);
+    expect(PAGE_CREATE_RECIPES.gallery).toEqual(['catalog', 'gallery']);
+    expect(PAGE_CREATE_RECIPES['detail-preset']).toEqual([]);
+    expect(PAGE_CREATE_RECIPES.custom).toEqual(['section']);
+  });
+
+  it('recipeModulesRaw：空模块序列（标题一律空串，不代写任何会印在站上的字）', () => {
+    const about = recipeModulesRaw('about');
+    expect(about.length).toBe(2);
+    expect(about[0]).toEqual({
+      type: 'section',
+      title: '',
+      intro: {},
+      source: { mode: 'fixed', workIds: [] },
+    });
+    const gallery = recipeModulesRaw('gallery');
+    expect(gallery[0]).toEqual({ type: 'catalog', entries: [] });
+    expect(gallery[1]).toEqual({
+      type: 'gallery',
+      title: '',
+      source: { mode: 'fixed', workIds: [] },
+    });
+    expect(recipeModulesRaw('detail-preset')).toEqual([]);
+  });
+});
+
+describe('W12 S10 配方卡片与模板能力（SSR 渲染）', () => {
+  function renderPanel(props: Partial<Parameters<typeof PageCreatePanel>[0]> = {}): string {
+    return renderToStaticMarkup(
+      createElement(PageCreatePanel, {
+        step: 0,
+        draft: { ...initialPageCreateDraft(), kind: null },
+        errors: { title: false, address: null, order: false, prefix: false },
+        busy: false,
+        failureField: null,
+        detailPresetExists: false,
+        parentOptions: [{ id: 'root', label: '根级' }],
+        parentAddress: undefined,
+        sourceLocale: 'zh-CN',
+        callbacks: {
+          onKind: () => undefined,
+          onTitleChange: () => undefined,
+          onAddressChange: () => undefined,
+          onParentChange: () => undefined,
+          onOrderChange: () => undefined,
+          onNavigationChange: () => undefined,
+          onNext: () => undefined,
+          onBack: () => undefined,
+          onCancel: () => undefined,
+          onSubmit: () => undefined,
+        },
+        ...props,
+      }),
+    );
+  }
+
+  it('步 1 卡面：配方 chips 预览（关于 = 章节×2；画廊 = 目录 + 展列；自定义 = 章节）', () => {
+    const out = renderPanel();
+    expect(out).toContain('data-psb="page-create-recipe"');
+    expect(out).toContain('data-kind="about"');
+    // 章节标签共三处（关于配方两个 + 自定义配方一个），目录与展列各一处（画廊）。
+    expect(out.split('>章节<').length - 1).toBe(3);
+    expect(out.split('>目录<').length - 1).toBe(1);
+    expect(out.split('>展列<').length - 1).toBe(1);
+  });
+
+  it('步 1 卡面：详情预设配方为空，给「无模块（由模板渲染）」', () => {
+    const out = renderPanel();
+    expect(out).toContain('无模块（由模板渲染）');
+  });
+});
+
+describe('W12 S10 追拍：配方套用失败的行内提示（SSR 渲染）', () => {
+  // 与上方 PageCreatePanel describe 的 render 同款（该助手作用域在彼 describe 内）。
+  function renderLocal(overrides: Partial<Parameters<typeof PageCreatePanel>[0]> = {}): string {
+    return renderToStaticMarkup(
+      createElement(PageCreatePanel, {
+        step: 0,
+        draft: initialPageCreateDraft(),
+        errors: { title: false, address: null, order: false, prefix: false },
+        busy: false,
+        failureField: null,
+        detailPresetExists: false,
+        parentOptions: [{ id: 'root', label: '根级' }],
+        parentAddress: undefined,
+        sourceLocale: 'zh-CN',
+        callbacks: {
+          onKind: () => undefined,
+          onTitleChange: () => undefined,
+          onAddressChange: () => undefined,
+          onParentChange: () => undefined,
+          onOrderChange: () => undefined,
+          onNavigationChange: () => undefined,
+          onNext: () => undefined,
+          onBack: () => undefined,
+          onCancel: () => undefined,
+          onSubmit: () => undefined,
+        },
+        ...overrides,
+      }),
+    );
+  }
+
+  it('recipeFailed 给提示与「继续前往搭建器」，且下一步禁用（页面已创建，防重复提交）', () => {
+    const html = renderLocal({
+      recipeFailure: { id: '01JD8Q2W3X4Y5Z6A7B8C9DT001' },
+      onProceedAfterRecipeFailure: () => undefined,
+    });
+    expect(html).toContain('data-testid="page-create-recipe-failed"');
+    expect(html).toContain('页面已创建，但自动插入的空板块没有保存成功');
+    expect(html).toContain('继续前往搭建器');
+    expect(new RegExp('<button[^>]*data-psb="page-create-next"[^>]*>').exec(html)?.[0]).toContain(
+      'disabled',
+    );
+    expect(html).toContain('data-psb="page-create-recipe-proceed"');
+  });
+
+  it('正常流不渲染失败提示', () => {
+    const html = renderLocal();
+    expect(html).not.toContain('data-testid="page-create-recipe-failed"');
   });
 });

@@ -40,6 +40,8 @@ import type {
   SaveRequest,
   StatePayload,
   TimelinePayload,
+  UpdatePageAddressRequest,
+  UpdatePageStructureRequest,
   WorkContentPayload,
   WorkIdPayload,
 } from './types.js';
@@ -114,6 +116,23 @@ export interface StudioClient {
    * 首页与 `detail-preset` 拒绝复制；body 可省略，路由不接受参数。
    */
   duplicatePage(id: string): Promise<ApiResult<PageIdPayload>>;
+  /**
+   * 改页面结构（`POST /api/content/page/:id/structure`，studio-http.md §3，ADR-0056 /
+   * D-195，12-B S7）：至少一键；父级不存在给 precondition / invalid-parent，指向自己
+   * 或后代给 parent-cycle；改父级导致（子）页地址前缀不合法给 invalid-state + 顶层
+   * `children`（页面 id，界面翻译成标题回显）。
+   */
+  updatePageStructure(
+    id: string,
+    input: UpdatePageStructureRequest,
+  ): Promise<ApiResult<PageIdPayload>>;
+  /**
+   * 按语言改页面地址（`POST /api/content/page/:id/address`，studio-http.md §3，
+   * ADR-0056 / D-195，12-B S7）：锁内只改 `project.addresses`；同语言占用给
+   * duplicate-address，I-07 向上不满足给 usage、向下（子页前缀）给 invalid-state +
+   * 顶层 `children`。旧地址跳转页由构建链按上一版产物自动生成（ADR-0048）。
+   */
+  updatePageAddress(id: string, input: UpdatePageAddressRequest): Promise<ApiResult<PageIdPayload>>;
   /**
    * 建合集（`POST /api/content/collection`，studio-http.md §3）：服务端生成 ULID，
    * order 取同级最大值 +1；parentId 不存在给 precondition。Wave 4 S4 的建合集入口。
@@ -293,6 +312,10 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
     createPage: (input) => post<PageIdPayload>('/api/content/page', input),
     duplicatePage: (id) =>
       post<PageIdPayload>(`/api/content/page/${encodeURIComponent(id)}/duplicate`, {}),
+    updatePageStructure: (id, input) =>
+      post<PageIdPayload>(`/api/content/page/${encodeURIComponent(id)}/structure`, input),
+    updatePageAddress: (id, input) =>
+      post<PageIdPayload>(`/api/content/page/${encodeURIComponent(id)}/address`, input),
     createCollection: (input) =>
       post<CollectionIdPayload>('/api/content/collection', {
         name: input.name,

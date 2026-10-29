@@ -12,9 +12,28 @@
 import { RESERVED_ADDRESSES, checkAddressFormat } from '@psb/core-schema';
 
 import { TITLE_LIMIT, countGraphemes } from '../../app/title.js';
+import { newEmptyModuleRaw } from '../page-editor/page-editor-model.js';
+import type { NewModuleKind } from '../page-editor/page-editor-model.js';
 
 /** 可新建的四种页面类型（首页不是可新建的类型，ADR-0056 §2.2-1）。 */
 export type CreatePageKind = 'about' | 'gallery' | 'custom' | 'detail-preset';
+
+/**
+ * 内置配方表（任务书 §2.9，代码常量只读，不走项目文件）：每种可新建页面在创建
+ * 时插入的空模块序列。只决定形状不写文字（标题一律空串，M09-R02）；不做用户
+ * 自定义配方、不做跨页复用。详情预设由模板渲染，配方为空。
+ */
+export const PAGE_CREATE_RECIPES: Readonly<Record<CreatePageKind, readonly NewModuleKind[]>> = {
+  about: ['section', 'section'],
+  gallery: ['catalog', 'gallery'],
+  'detail-preset': [],
+  custom: ['section'],
+};
+
+/** 配方套用的保存补丁载荷（创建成功后 `POST /api/save` 的 modules 键）：空模块序列。 */
+export function recipeModulesRaw(kind: CreatePageKind): readonly Record<string, unknown>[] {
+  return PAGE_CREATE_RECIPES[kind].map((moduleKind) => newEmptyModuleRaw(moduleKind));
+}
 
 /** 三步共享的草稿。 */
 export interface PageCreateDraft {

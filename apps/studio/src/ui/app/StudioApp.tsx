@@ -102,9 +102,20 @@ export function StudioApp(props: StudioAppProps): ReactElement {
     useState<Readonly<Record<RouteId, boolean>>>(initialDrawerState);
   const drawerOpen = drawerByRoute[route.page];
 
+  // S11：记住最近编辑的页面（发布面板「本页待处理」的过滤范围）。在 hashchange
+  // 事件回调里记录（事件驱动，不在 effect 体内同步 setState）；初始路由直接加载
+  // 到页面编辑时按初始值取。
+  const [lastPageId, setLastPageId] = useState<string | null>(() => {
+    const initial = readCurrentRoute();
+    return initial.page === 'pages' ? initial.pageId : null;
+  });
   useEffect(() => {
     const onHashChange = (): void => {
-      setRoute(readCurrentRoute());
+      const next = readCurrentRoute();
+      setRoute(next);
+      if (next.page === 'pages' && next.pageId !== null) {
+        setLastPageId(next.pageId);
+      }
     };
     window.addEventListener('hashchange', onHashChange);
     return () => {
@@ -159,6 +170,18 @@ export function StudioApp(props: StudioAppProps): ReactElement {
       refreshPreview();
     }
   }, [route, refreshPreview]);
+
+  // 最近编辑页的标题从快照投影派生（快照刷新自动跟新）。
+  const lastPageView = useMemo(() => {
+    if (lastPageId === null) {
+      return null;
+    }
+    const title =
+      snapshot.status === 'ready'
+        ? ((snapshot.data.pages ?? []).find((page) => page.id === lastPageId)?.title ?? '')
+        : '';
+    return { id: lastPageId, title };
+  }, [lastPageId, snapshot]);
 
   const buildPreview = useCallback(() => {
     if (!canStartBuild(build)) {
@@ -293,6 +316,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
                 route={route}
                 client={client}
                 snapshot={snapshot}
+                lastPageView={lastPageView}
                 timeline={timeline}
                 saveProject={saveProject}
                 onImported={fetchSnapshot}
@@ -366,6 +390,8 @@ function MainArea(props: {
   route: AppRoute;
   client: StudioClient;
   snapshot: SnapshotState;
+  /** 最近编辑的页面（S11「本页待处理」过滤范围；null = 没有页面语境）。 */
+  lastPageView: Readonly<{ id: string; title: string }> | null;
   /** 最近提交（GET /api/timeline）的三态，随快照一起刷新。 */
   timeline: TimelineBlock;
   saveProject: (patch: Readonly<Record<string, unknown>>) => Promise<SaveOutcome>;
@@ -564,6 +590,7 @@ function MainArea(props: {
           onRefresh={props.onRefresh}
           siteName={data.project.site.name}
           client={props.client}
+          {...(props.lastPageView === null ? {} : { currentPage: props.lastPageView })}
         />
       );
   }

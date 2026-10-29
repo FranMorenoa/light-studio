@@ -25,11 +25,16 @@ import type { BuildViewState } from '../../data/build-events.js';
 import type {
   AssetSummaryView,
   CollectionSummaryView,
+  ErrorKind,
   PageSummaryView,
   WorkSummaryView,
 } from '../../data/types.js';
 import { PageEditorView } from './PageEditorView.js';
-import type { PageEditorViewState, PagePreviewState } from './PageEditorView.js';
+import type {
+  PageEditorViewState,
+  PagePreviewState,
+  PageSettingsWriteResult,
+} from './PageEditorView.js';
 import {
   addCatalogEntry,
   addFixedWork,
@@ -37,6 +42,7 @@ import {
   buildPagePatch,
   duplicateModule,
   insertModule,
+  insertModuleGroup,
   isPageDirty,
   moveCatalogEntry,
   moveCatalogEntryTo,
@@ -56,6 +62,7 @@ import {
 } from './page-editor-model.js';
 import type {
   CatalogEntryDraft,
+  ModuleGroupKind,
   NewModuleKind,
   PageDraft,
   PageModuleDraft,
@@ -225,6 +232,18 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
       patchReady((current) => ({ ...current, draft: { ...current.draft, intro } })),
     [patchReady],
   );
+  // S9 多语言填充：非源语言的 intro 键逐语言改（源语言那条走 onIntroChange）。
+  const onIntroLocaleChange = useCallback(
+    (locale: string, text: string): void =>
+      patchReady((current) => ({
+        ...current,
+        draft: {
+          ...current.draft,
+          introLocales: { ...current.draft.introLocales, [locale]: text },
+        },
+      })),
+    [patchReady],
+  );
   const onWithdrawnChange = useCallback(
     (withdrawn: boolean): void =>
       patchReady((current) => ({ ...current, draft: { ...current.draft, withdrawn } })),
@@ -254,6 +273,12 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
   const onModuleInsert = useCallback(
     (afterIndex: number | null, kind: NewModuleKind): void =>
       patchModules((modules) => insertModule(modules, afterIndex, kind)),
+    [patchModules],
+  );
+  // 「加一组」组合块（S8）：一次插两个空模块，section 目标重映射在模型层。
+  const onModuleInsertGroup = useCallback(
+    (afterIndex: number | null, kind: ModuleGroupKind): void =>
+      patchModules((modules) => insertModuleGroup(modules, afterIndex, kind)),
     [patchModules],
   );
   const onModuleDuplicate = useCallback(
@@ -337,6 +362,38 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
     [patchModules],
   );
 
+  // S7 页面设置直发路由（结构 / 地址，ADR-0056 / D-195）：立即写服务端，不走
+  // 草稿 / 保存循环；成功后重拉全局 state（列表 / 地址投影跟着变）并标预览过期。
+  const onSaved = props.onSaved;
+  const onPageStructureChange = useCallback(
+    async (
+      input: Readonly<{ parentId?: string | null; order?: number }>,
+    ): Promise<PageSettingsWriteResult> => {
+      const result = await client.updatePageStructure(props.pageId, input);
+      if (result.ok) {
+        markPreviewStale();
+        setPreview((current) => (current === undefined ? current : { ...current, stale: true }));
+        onSaved?.();
+        return { ok: true };
+      }
+      return settingsFailureOf(result);
+    },
+    [client, onSaved, props.pageId],
+  );
+  const onPageAddressSave = useCallback(
+    async (locale: string, address: string): Promise<PageSettingsWriteResult> => {
+      const result = await client.updatePageAddress(props.pageId, { locale, address });
+      if (result.ok) {
+        markPreviewStale();
+        setPreview((current) => (current === undefined ? current : { ...current, stale: true }));
+        onSaved?.();
+        return { ok: true };
+      }
+      return settingsFailureOf(result);
+    },
+    [client, onSaved, props.pageId],
+  );
+
   const onSave = useCallback((): void => {
     if (state.status !== 'ready' || state.saving) {
       return;
@@ -396,12 +453,14 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
       assets={props.assets ?? []}
       onTitleChange={onTitleChange}
       onIntroChange={onIntroChange}
+      onIntroLocaleChange={onIntroLocaleChange}
       onWithdrawnChange={onWithdrawnChange}
       selectedModule={selectedModule}
       onModuleSelect={onModuleSelect}
       onModuleMove={onModuleMove}
       onModuleMoveTo={onModuleMoveTo}
       onModuleInsert={onModuleInsert}
+      onModuleInsertGroup={onModuleInsertGroup}
       onModuleDuplicate={onModuleDuplicate}
       onRemoveConfirm={onRemoveConfirm}
       onModuleTitleChange={onModuleTitleChange}
@@ -423,6 +482,9 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
       previewLocale={previewLocale}
       onPreviewLocaleChange={setPreviewLocale}
       previewAddress={props.addresses?.[previewLocale]?.[props.pageId] ?? ''}
+      pageAddresses={props.addresses?.[props.pageId] ?? {}}
+      onPageStructureChange={onPageStructureChange}
+      onPageAddressSave={onPageAddressSave}
       building={building.status === 'running'}
       {...(building.status === 'failed' ? { buildFailed: true } : {})}
       onOpenPreviewWindow={(url) => {
@@ -445,4 +507,20 @@ function readIntroAll(frontmatter: Readonly<Record<string, unknown>>): Record<st
     return {};
   }
   return { ...(intro as Record<string, unknown>) };
+}
+
+/** 失败信封 → 页面设置区的结果摘要（视图只渲染，不碰信封原形）。 */
+function settingsFailureOf(result: {
+  readonly errorKind: ErrorKind;
+  readonly precondition?: Readonly<{ reason: string; path?: string }>;
+  readonly usage?: Readonly<{ arg: string }>;
+  readonly children?: readonly string[];
+}): PageSettingsWriteResult {
+  return {
+    ok: false,
+    errorKind: result.errorKind,
+    ...(result.precondition?.reason === undefined ? {} : { reason: result.precondition.reason }),
+    ...(result.usage?.arg === undefined ? {} : { arg: result.usage.arg }),
+    ...(result.children === undefined ? {} : { children: result.children }),
+  };
 }

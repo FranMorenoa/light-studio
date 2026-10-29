@@ -8,8 +8,8 @@
  * 同锁追加条目，是创建侧的另一个写点）。
  *
  * 交互：槽位上移/下移（键盘与 e2e 路径）+ HTML5 原生拖拽（跨多位，落点高亮）；
- * 逐语言 label 输入（空串 = 保存时省略该语言键，构建回退源语言）；撤下中的条目
- * 保留显示（删除线 + 提示），不自动删除。保存失败保留草稿可重试。
+ * label 按 S9 语言页签编辑（空串 = 保存时省略该语言键，构建回退源语言）；撤下
+ * 中的条目保留显示（删除线 + 提示），不自动删除。保存失败保留草稿可重试。
  */
 import { useState } from 'react';
 import type { ChangeEvent, DragEvent, ReactElement } from 'react';
@@ -72,6 +72,8 @@ export function NavigationPage(props: NavigationPageProps): ReactElement {
   const [dropIndex, setDropIndex] = useState<number | null>(null);
 
   const addressLocale = props.locale;
+  // S9 同口径：站点语言集为空时回落源语言（正常数据至少含源语言，防御性守卫）。
+  const labelLocales = props.locales.length === 0 ? [props.sourceLocale] : props.locales;
   const titleOf = (pageId: string): string =>
     props.pages.find((page) => page.id === pageId)?.title ?? pageId;
   const withdrawnOf = (pageId: string): boolean =>
@@ -190,23 +192,14 @@ export function NavigationPage(props: NavigationPageProps): ReactElement {
           </span>
         </span>
         <span className="psb-nav-entry-labels">
-          {props.locales.map((locale) => (
-            <label className="psb-nav-entry-label" key={locale}>
-              <span className="psb-editor-muted">{locale}</span>
-              <input
-                aria-label={interpolate(text.labelField, { locale })}
-                className="psb-input"
-                data-psb="navigation-label"
-                data-locale={locale}
-                value={entry.label[locale] ?? ''}
-                onChange={(event: ChangeEvent<HTMLInputElement>) => {
-                  setDraft((current) =>
-                    updateEntryLabel(current, index, locale, event.currentTarget.value),
-                  );
-                }}
-              />
-            </label>
-          ))}
+          <EntryLabels
+            entry={entry}
+            locales={labelLocales}
+            sourceLocale={props.sourceLocale}
+            onLabelChange={(locale, value) => {
+              setDraft((current) => updateEntryLabel(current, index, locale, value));
+            }}
+          />
         </span>
         <span className="psb-nav-entry-actions">
           <button
@@ -338,4 +331,81 @@ function buildNormalizedDraft(
     pageId: entry.pageId,
     label: entry.label,
   }));
+}
+
+/**
+ * 单条导航的语言页签区（S9 同口径，与页面 intro / 章节 intro 同形态同文案）：
+ * 按 site.locales 出 tab，激活哪个语言就显示哪个语言的输入框，源语言默认激活；
+ * 激活语言被移出站点语言集时回落第一个语言。未填的非源语言在 tab 上带「未填写」
+ * 标记，激活后给回退提示与「从源语言复制」（用户主动动作，不自动填充）。
+ *
+ * 页签态是每条目各自的（useState 默认源语言），与章节 intro 的归属一致；
+ * 外层复用 `.psb-nav-entry-label`（纵向堆叠）与 `.psb-inline-row` /
+ * `.psb-builder-hint` 三个既有工具类，不加新样式。
+ */
+function EntryLabels(props: {
+  readonly entry: NavigationEntryDraft;
+  readonly locales: readonly string[];
+  readonly sourceLocale: string;
+  readonly onLabelChange: (locale: string, value: string) => void;
+}): ReactElement {
+  const text = messages.navigationEditor;
+  const settings = messages.pages.pageSettings;
+  const [activeTab, setActiveTab] = useState(props.sourceLocale);
+  const activeLocale = props.locales.includes(activeTab)
+    ? activeTab
+    : (props.locales[0] ?? props.sourceLocale);
+  const value = props.entry.label[activeLocale] ?? '';
+  const unfilled = activeLocale !== props.sourceLocale && value === '';
+  const sourceValue = props.entry.label[props.sourceLocale] ?? '';
+  return (
+    <span className="psb-nav-entry-label">
+      <span className="psb-inline-row" data-psb="navigation-label-tabs">
+        {props.locales.map((locale) => {
+          const tabUnfilled =
+            locale !== props.sourceLocale && (props.entry.label[locale] ?? '') === '';
+          return (
+            <button
+              key={locale}
+              type="button"
+              className="psb-button psb-button--ghost"
+              data-psb="navigation-label-tab"
+              data-locale={locale}
+              aria-pressed={activeLocale === locale}
+              onClick={() => {
+                setActiveTab(locale);
+              }}
+            >
+              {locale + (tabUnfilled ? ' · ' + text.labelUnfilled : '')}
+            </button>
+          );
+        })}
+      </span>
+      <input
+        aria-label={interpolate(text.labelField, { locale: activeLocale })}
+        className="psb-input"
+        data-psb="navigation-label"
+        data-locale={activeLocale}
+        value={value}
+        onChange={(event: ChangeEvent<HTMLInputElement>) => {
+          props.onLabelChange(activeLocale, event.currentTarget.value);
+        }}
+      />
+      {unfilled ? <span className="psb-builder-hint">{settings.introUnfilled}</span> : null}
+      {activeLocale !== props.sourceLocale ? (
+        <button
+          type="button"
+          className="psb-button psb-button--ghost"
+          data-psb="navigation-label-copy"
+          data-locale={activeLocale}
+          disabled={sourceValue === '' || value === sourceValue}
+          onClick={() => {
+            props.onLabelChange(activeLocale, sourceValue);
+          }}
+        >
+          {text.copyLabelFromSource}
+        </button>
+      ) : null}
+    </span>
+  );
 }

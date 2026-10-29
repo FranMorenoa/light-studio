@@ -83,6 +83,33 @@ export interface BlockingItem {
   readonly evidencePath?: string;
 }
 
+/**
+ * 一条检查发现（S11 起保留全部诊断，不只 error）：按页过滤的「本页待处理」
+ * 数据源。零新增诊断 code——这里只搬运既有 CHK-* 的机器字段与查表文案。
+ */
+export interface PendingDiagnostic {
+  readonly severity: 'error' | 'warning' | 'info';
+  readonly code: string;
+  readonly targetKind: string;
+  readonly targetId: string;
+  readonly message: string;
+}
+
+/**
+ * 按页过滤诊断（S11）：target 指向本页（kind=page 且 id 相同）或本页模块
+ * （kind=module 且 id 为 `<pageId>#<moduleIndex>`）的都算本页的。
+ */
+export function diagnosticsForPage(
+  items: readonly PendingDiagnostic[],
+  pageId: string,
+): readonly PendingDiagnostic[] {
+  return items.filter(
+    (item) =>
+      (item.targetKind === 'page' && item.targetId === pageId) ||
+      (item.targetKind === 'module' && item.targetId.split('#')[0] === pageId),
+  );
+}
+
 /** 发布级检查（CHK-06 全量哈希 + 关系级）的摘要状态。 */
 export type PrecheckState =
   | Readonly<{ status: 'idle' }>
@@ -92,21 +119,35 @@ export type PrecheckState =
       readonly errors: number;
       readonly warnings: number;
       readonly blocking: readonly BlockingItem[];
+      /** 全部诊断（S11）：「本页待处理」按页过滤的数据源。 */
+      readonly pending: readonly PendingDiagnostic[];
     }>
   | Readonly<{ status: 'failed'; errorKind: string }>;
 
 export const initialPrecheck: PrecheckState = { status: 'idle' };
 
-/** `/api/check` 的载荷 → 面板摘要：只数 error/warning、列阻塞项（severity=error）。 */
+/**
+ * `/api/check` 的载荷 → 面板摘要：数 error/warning、列阻塞项（severity=error）、
+ * 保留全部诊断供按页过滤（S11）。
+ */
 export function precheckFromPayload(payload: CheckPayload): PrecheckState {
   const diagnostics = payload.report.diagnostics ?? [];
   let errors = 0;
   let warnings = 0;
   const blocking: BlockingItem[] = [];
+  const pending: PendingDiagnostic[] = [];
   for (const item of diagnostics) {
+    const base = {
+      severity: item.severity,
+      code: item.code,
+      targetKind: item.target.kind,
+      targetId: item.target.id,
+      message: diagnosticMessage(item),
+    };
+    pending.push(base);
     if (item.severity === 'error') {
       errors += 1;
-      const base = {
+      const entry = {
         code: item.code,
         target: `${item.target.kind}:${item.target.id}`,
         targetKind: item.target.kind,
@@ -114,13 +155,13 @@ export function precheckFromPayload(payload: CheckPayload): PrecheckState {
         message: diagnosticMessage(item),
       };
       blocking.push(
-        item.evidence?.path === undefined ? base : { ...base, evidencePath: item.evidence.path },
+        item.evidence?.path === undefined ? entry : { ...entry, evidencePath: item.evidence.path },
       );
     } else if (item.severity === 'warning') {
       warnings += 1;
     }
   }
-  return { status: 'ready', errors, warnings, blocking };
+  return { status: 'ready', errors, warnings, blocking, pending };
 }
 
 /**

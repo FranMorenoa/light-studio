@@ -19,6 +19,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, MouseEvent, ReactElement } from 'react';
 import {
+  AddressInput,
   Badge,
   ConfirmDialog,
   Menu,
@@ -45,22 +46,30 @@ import type {
 } from '../../data/types.js';
 import {
   collectionPreviewCounts,
+  duplicateTitleModules,
+  expandCollectionWorkIds,
+  pagePendingItems,
   hasInvalidSectionTarget,
   isPageDirty,
   isPreviewShortcut,
   issueAnchorSelector,
   issueModuleIndex,
+  pageSubtreeIds,
   sectionTargetOptions,
+  isSectionTargetValid,
+  siblingSwapOrder,
   usedImageAssetIds,
 } from './page-editor-model.js';
 import type {
   CatalogEntryDraft,
   CatalogTargetDraft,
   GallerySourceDraft,
+  ModuleGroupKind,
   NewModuleKind,
   PageDraft,
   PageModuleDraft,
   PageModuleContent,
+  PagePendingItem,
 } from './page-editor-model.js';
 
 /** 保存失败时信封 schema 载荷的一条 issue（path / expected / received）。 */
@@ -69,6 +78,21 @@ export interface PageSaveIssue {
   readonly expected?: string;
   readonly received?: string;
 }
+
+/**
+ * 页面设置区两条直发路由（结构 / 地址，12-B S7）回传的结果摘要：视图只渲染，
+ * 不碰信封原形。`reason` / `arg` / `children` 来自失败信封的机器字段（界面翻译
+ * 成文案），成功只回 `{ ok: true }`。
+ */
+export type PageSettingsWriteResult =
+  | Readonly<{ ok: true }>
+  | Readonly<{
+      ok: false;
+      errorKind: ErrorKind;
+      reason?: string;
+      arg?: string;
+      children?: readonly string[];
+    }>;
 
 /** 一次保存的结局；失败保留信封的 errorKind、可选文件路径与 schema 定位。 */
 export type PageSaveOutcome =
@@ -123,6 +147,8 @@ export interface PageEditorViewProps extends PageEditorOptions {
   readonly onModeChange: (mode: 'edit' | 'preview') => void;
   readonly onTitleChange: (title: string) => void;
   readonly onIntroChange: (intro: string) => void;
+  /** 非源语言的 intro 键逐语言改（S9 多语言填充；源语言走 onIntroChange）。 */
+  readonly onIntroLocaleChange: (locale: string, text: string) => void;
   readonly onWithdrawnChange: (withdrawn: boolean) => void;
   /** 画布 / 结构栏共用的模块选中态（number | null；null = 未选中，检查器回页面设置）。 */
   readonly selectedModule: number | null;
@@ -132,6 +158,8 @@ export interface PageEditorViewProps extends PageEditorOptions {
   readonly onModuleMove: (index: number, delta: -1 | 1) => void;
   readonly onModuleMoveTo: (from: number, to: number) => void;
   readonly onModuleInsert: (afterIndex: number | null, kind: NewModuleKind) => void;
+  /** 「加一组」组合块（S8）：一次插两个空模块（章节+展列 / 章节+章节）。 */
+  readonly onModuleInsertGroup: (afterIndex: number | null, kind: ModuleGroupKind) => void;
   readonly onModuleDuplicate: (index: number) => void;
   readonly onRemoveConfirm: (index: number) => void;
   /** 模块字段（Wave 9 S3）。 */
@@ -177,6 +205,17 @@ export interface PageEditorViewProps extends PageEditorOptions {
   readonly buildFailed?: boolean;
   /** 「在新窗口打开」（S5）：容器拿同一预览地址开新窗口。 */
   readonly onOpenPreviewWindow?: (url: string) => void;
+  /** 当前页在各语言的地址（`project.addresses` 的本页切片，S7 页面设置）。 */
+  readonly pageAddresses: Readonly<Record<string, string>>;
+  /**
+   * 页面设置区直发结构路由（S7：`POST /api/content/page/:id/structure`）：改父级
+   * 或同级换位立即写服务端（不走草稿 / 保存循环），容器回传结果摘要供行内报错。
+   */
+  readonly onPageStructureChange: (
+    input: Readonly<{ parentId?: string | null; order?: number }>,
+  ) => Promise<PageSettingsWriteResult>;
+  /** 页面设置区直发地址路由（S7：`POST /api/content/page/:id/address`）：按语言保存。 */
+  readonly onPageAddressSave: (locale: string, address: string) => Promise<PageSettingsWriteResult>;
 }
 
 export function PageEditorView(props: PageEditorViewProps): ReactElement {
@@ -184,6 +223,9 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
   // 添加模块面板（SideDialog 是传送门内容，SSR 不输出）；选中的类型在本地。
   const [addOpen, setAddOpen] = useState(false);
   const [addKind, setAddKind] = useState<NewModuleKind | null>(null);
+  // 「加一组」面板（S8）：组合在本地选，确认后一次插两个空模块。
+  const [groupOpen, setGroupOpen] = useState(false);
+  const [groupKind, setGroupKind] = useState<ModuleGroupKind | null>(null);
   // 删除确认（两段式，Delete 键不直接删）；确认后的焦点迁移见 focusIndexRef。
   const [pendingRemove, setPendingRemove] = useState<number | null>(null);
   // 复制后的瞬时提示（Toast 是纯展示，自动消失的定时器由本组件管；SSR 不点
@@ -474,6 +516,18 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
     setAddOpen(false);
   };
 
+  // 组合块确认（S8）：插入位置与焦点链同单模块——选中组合的第一个模块并聚焦其标题。
+  const confirmAddGroup = (): void => {
+    if (groupKind === null) {
+      return;
+    }
+    const after = selectedIndex;
+    props.onModuleInsertGroup(after, groupKind);
+    focusModuleRef.current = after === null ? modules.length : after + 1;
+    props.onModuleSelect(after === null ? modules.length : after + 1);
+    setGroupOpen(false);
+  };
+
   const duplicateAt = (index: number): void => {
     props.onModuleDuplicate(index);
     focusModuleRef.current = index + 1;
@@ -508,6 +562,7 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
             previewLocale={props.previewLocale}
             onPreviewLocaleChange={props.onPreviewLocaleChange}
             previewAddress={props.previewAddress}
+            sourceLocale={props.sourceLocale}
             dirty={dirty}
             building={props.building === true}
             {...(props.buildFailed === true ? { buildFailed: true } : {})}
@@ -548,6 +603,24 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
               </p>
             ) : (
               <>
+                <PagePendingBar
+                  items={pagePendingItems(current.draft, props.collections)}
+                  onSelectModule={(index) => {
+                    props.onModuleSelect(index);
+                    if (typeof document !== 'undefined') {
+                      document
+                        .querySelector(`[data-testid="builder-card-${String(index)}"]`)
+                        ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                    }
+                  }}
+                  onFocusTitle={() => {
+                    if (typeof document !== 'undefined') {
+                      const title = document.getElementById('page-editor-title');
+                      title?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                      title?.focus();
+                    }
+                  }}
+                />
                 {modules.length === 0 ? (
                   <p className="psb-builder-empty" data-testid="page-modules-empty" tabIndex={-1}>
                     {text.modulesSection.empty}
@@ -566,18 +639,44 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
                     onRemove={setPendingRemove}
                   />
                 )}
-                <button
-                  type="button"
-                  className="psb-button psb-button--ghost psb-builder-add-module"
-                  data-testid="builder-add-module"
-                  onClick={(event: MouseEvent) => {
-                    event.stopPropagation();
-                    setAddKind(null);
-                    setAddOpen(true);
-                  }}
-                >
-                  {text.builder.addModule}
-                </button>
+                {duplicateTitleModules(modules).map((group) => (
+                  <p
+                    className="psb-builder-hint"
+                    data-testid={`builder-duplicate-title-${String(group.indexes[0] ?? 0)}`}
+                    key={group.title}
+                  >
+                    {interpolate(text.builder.duplicateTitleHint, {
+                      count: group.indexes.length,
+                      title: group.title,
+                    })}
+                  </p>
+                ))}
+                <div className="psb-inline-row">
+                  <button
+                    type="button"
+                    className="psb-button psb-button--ghost psb-builder-add-module"
+                    data-testid="builder-add-module"
+                    onClick={(event: MouseEvent) => {
+                      event.stopPropagation();
+                      setAddKind(null);
+                      setAddOpen(true);
+                    }}
+                  >
+                    {text.builder.addModule}
+                  </button>
+                  <button
+                    type="button"
+                    className="psb-button psb-button--ghost psb-builder-add-module"
+                    data-testid="builder-add-group"
+                    onClick={(event: MouseEvent) => {
+                      event.stopPropagation();
+                      setGroupKind(null);
+                      setGroupOpen(true);
+                    }}
+                  >
+                    {text.builder.addGroup}
+                  </button>
+                </div>
                 {duplicateNote === null ? null : <Toast message={duplicateNote} tone="info" />}
               </>
             )}
@@ -589,6 +688,8 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
                 pageId={props.pageId}
                 pages={props.pages}
                 sourceLocale={props.sourceLocale}
+                locales={props.locales}
+                pageAddresses={props.pageAddresses}
                 handlers={props}
               />
             ) : (
@@ -596,6 +697,7 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
                 draft={current.draft}
                 index={selectedIndex}
                 sourceLocale={props.sourceLocale}
+                locales={props.locales}
                 options={props}
                 handlers={props}
                 onHighlightSection={highlightSection}
@@ -687,9 +789,72 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
           ))}
         </div>
       </SideDialog>
+      <SideDialog
+        open={groupOpen}
+        onClose={() => {
+          setGroupOpen(false);
+        }}
+        title={text.builder.groupDialogTitle}
+        closeLabel={text.builder.groupCancel}
+        footer={
+          <>
+            <button
+              type="button"
+              className="psb-button psb-button--ghost"
+              data-testid="builder-group-cancel"
+              onClick={() => {
+                setGroupOpen(false);
+              }}
+            >
+              {text.builder.groupCancel}
+            </button>
+            <button
+              type="button"
+              className="psb-button psb-button--primary"
+              data-testid="builder-group-confirm"
+              disabled={groupKind === null}
+              onClick={confirmAddGroup}
+            >
+              {text.builder.groupConfirm}
+            </button>
+          </>
+        }
+      >
+        <div className="psb-builder-kind-options">
+          {(Object.keys(MODULE_GROUP_HINTS) as ModuleGroupKind[]).map((kind) => (
+            <button
+              key={kind}
+              type="button"
+              className="psb-builder-kind-option"
+              aria-pressed={groupKind === kind}
+              data-testid={`builder-group-kind-${kind}`}
+              onClick={() => {
+                setGroupKind(kind);
+              }}
+            >
+              <strong>{MODULE_GROUP_HINTS[kind].label}</strong>
+              <span>{MODULE_GROUP_HINTS[kind].hint}</span>
+            </button>
+          ))}
+        </div>
+      </SideDialog>
     </div>
   );
 }
+
+/** 「加一组」组合选项的文案对（S8；只在组合弹层用）。 */
+const MODULE_GROUP_HINTS: Readonly<
+  Record<ModuleGroupKind, Readonly<{ label: string; hint: string }>>
+> = {
+  'heading-gallery': {
+    label: messages.pages.builder.groupHeadingGallery,
+    hint: messages.pages.builder.groupHeadingGalleryHint,
+  },
+  narrative: {
+    label: messages.pages.builder.groupNarrative,
+    hint: messages.pages.builder.groupNarrativeHint,
+  },
+};
 
 /** 模块编辑需要的候选项与回调（PageEditorView 的 props 子集）。 */
 type ModuleEditHandlers = Pick<
@@ -826,6 +991,51 @@ function ModuleRail(props: {
         </li>
       ))}
     </ol>
+  );
+}
+
+/**
+ * 页内校验汇总条（S11，任务书 §2.10）：「本页 N 处待处理」+ 逐项跳转按钮——
+ * 页面级（标题）聚焦标题输入框，模块级选中对应模块并把画布卡片滚进可视区。
+ * 纯提示不阻断保存；条目口径见 pagePendingItems（零新增诊断 code）。
+ */
+function PagePendingBar(props: {
+  items: readonly PagePendingItem[];
+  onSelectModule: (index: number) => void;
+  onFocusTitle: () => void;
+}): ReactElement | null {
+  const text = messages.pages.builder;
+  if (props.items.length === 0) {
+    return null;
+  }
+  return (
+    <div className="psb-builder-pending-bar" data-testid="builder-pending-bar">
+      <span className="psb-builder-pending-heading">
+        {interpolate(text.pendingHeading, { count: props.items.length })}
+      </span>
+      <span className="psb-builder-pending-jumps">
+        {props.items.map((item, index) => (
+          <button
+            key={`${item.kind}:${String(item.moduleIndex)}:${String(index)}`}
+            type="button"
+            className="psb-button psb-button--ghost"
+            data-testid={`builder-pending-jump-${String(index)}`}
+            onClick={(event: MouseEvent) => {
+              event.stopPropagation();
+              if (item.moduleIndex === null) {
+                props.onFocusTitle();
+              } else {
+                props.onSelectModule(item.moduleIndex);
+              }
+            }}
+          >
+            {item.moduleIndex === null
+              ? text.pendingPageTitle
+              : interpolate(text.pendingModule, { index: item.moduleIndex + 1 })}
+          </button>
+        ))}
+      </span>
+    </div>
   );
 }
 
@@ -1028,6 +1238,8 @@ function ModuleInspector(props: {
   draft: PageDraft;
   index: number;
   sourceLocale: string;
+  /** 站点语言集（S9）：章节 intro 的语言 tab 按它渲染。 */
+  locales: readonly string[];
   options: PageEditorOptions;
   handlers: ModuleEditHandlers;
   onHighlightSection: (index: number) => void;
@@ -1043,6 +1255,7 @@ function ModuleInspector(props: {
         module={module}
         index={props.index}
         sourceLocale={props.sourceLocale}
+        locales={props.locales}
         options={props.options}
         handlers={props.handlers}
         allModules={props.draft.modules}
@@ -1126,6 +1339,8 @@ function PreviewPane(props: {
   previewLocale: string;
   onPreviewLocaleChange: (locale: string) => void;
   previewAddress: string;
+  /** 站点源语言（S9）：该页在预览语言没有地址时给「未发布此页」说明而非 404。 */
+  sourceLocale: string;
   dirty: boolean;
   building: boolean;
   buildFailed?: boolean;
@@ -1136,6 +1351,9 @@ function PreviewPane(props: {
   const [deviceWidth, setDeviceWidth] = useState('1120');
   const ready = props.preview !== undefined && props.preview.probe.state === 'ready';
   const buildId = props.preview?.buildId ?? null;
+  // S9：该页在预览语言没有地址 = 构建不生成该语言版本；说明页替代 404 的 iframe
+  //（源语言无地址是既有数据形态，保持原行为不拦截）。
+  const unpublished = props.previewLocale !== props.sourceLocale && props.previewAddress === '';
   const localePath = encodeURIComponent(props.previewLocale);
   const addressPath =
     props.previewAddress === '' ? '/' : `/${encodeURIComponent(props.previewAddress)}/`;
@@ -1145,7 +1363,7 @@ function PreviewPane(props: {
   const locales = props.locales.length === 0 ? [props.previewLocale] : props.locales;
   return (
     <>
-      <div className="psb-builder-preview-bar">
+      <div className="psb-builder-preview-bar" data-psb="builder-preview-bar">
         <SegmentedControl
           label={text.previewLocale}
           value={props.previewLocale}
@@ -1216,7 +1434,14 @@ function PreviewPane(props: {
           </Badge>
         </div>
       )}
-      {ready ? (
+      {unpublished ? (
+        <div className="psb-builder-pending" data-testid="builder-preview-unpublished">
+          <p className="psb-builder-pending-title">{text.previewUnpublished}</p>
+          <p className="psb-builder-pending-description">
+            {interpolate(text.previewUnpublishedHint, { locale: props.previewLocale })}
+          </p>
+        </div>
+      ) : ready ? (
         <PreviewFrame
           src={src}
           kind="preview"
@@ -1236,18 +1461,174 @@ function PreviewPane(props: {
   );
 }
 
-/** 右栏上半：页面信息（标题 / 简介 / 导航状态 / 撤下；正文已退场，ADR-0058）。 */
+/**
+ * 右栏上半：页面信息（标题 / 简介 / 结构 / 导航状态 / 撤下 / 地址；正文已退场，
+ * ADR-0058）。
+ *
+ * S7 页面结构与地址（ADR-0056 / D-195）：父级选择（选项排除自身与后代）与同级
+ * 上移/下移直发结构路由，地址按语言一行（ui-kit AddressInput）逐行保存直发地址
+ * 路由——都不走草稿 / 保存循环；行内报错 + 成功提示由本组件自持。地址草稿只存
+ * 「与已保存值不同的键」，保存成功清掉对应键即回落到刷新后的已保存值。
+ */
 function PageFields(props: {
   draft: PageDraft;
   pageId: string;
   pages: readonly PageSummaryView[];
   sourceLocale: string;
-  handlers: Pick<PageEditorViewProps, 'onTitleChange' | 'onIntroChange' | 'onWithdrawnChange'>;
+  locales: readonly string[];
+  pageAddresses: Readonly<Record<string, string>>;
+  handlers: Pick<
+    PageEditorViewProps,
+    | 'onTitleChange'
+    | 'onIntroChange'
+    | 'onIntroLocaleChange'
+    | 'onWithdrawnChange'
+    | 'onPageStructureChange'
+    | 'onPageAddressSave'
+  >;
 }): ReactElement {
   const text = messages.pages;
+  const settings = text.pageSettings;
+  // S9 多语言填充：intro 按语言 tab 切换；源语言那条是必填主字段，其余语言
+  // 未填给「回退源语言」提示与「从源语言复制」（用户主动动作，不自动填充）。
+  const locales = props.locales.length === 0 ? [props.sourceLocale] : props.locales;
+  const [activeIntroLocale, setActiveIntroLocale] = useState(props.sourceLocale);
+  const introLocale = locales.includes(activeIntroLocale) ? activeIntroLocale : props.sourceLocale;
+  const activeIntroText =
+    introLocale === props.sourceLocale
+      ? props.draft.intro
+      : (props.draft.introLocales[introLocale] ?? '');
+  const introUnfilled = introLocale !== props.sourceLocale && activeIntroText === '';
   // 导航状态只读展示（ADR-0057 / D-196）：inNavigation 是 /api/state 的派生投影，
   // 勾选框已退场，编辑入口是「管理导航」链接（#/navigation）。
   const inNavigation = props.pages.find((page) => page.id === props.pageId)?.inNavigation ?? false;
+
+  // —— S7 结构：父级 + 同级换位（直发路由）——
+  const [settingsBusy, setSettingsBusy] = useState(false);
+  const [structureError, setStructureError] = useState<PageSettingsWriteResult | null>(null);
+  const [addressErrors, setAddressErrors] = useState<
+    Readonly<Record<string, PageSettingsWriteResult>>
+  >({});
+  const [addressDrafts, setAddressDrafts] = useState<Readonly<Record<string, string>>>({});
+  const [savedNote, setSavedNote] = useState<string | null>(null);
+
+  // 复制提示同款：成功提示 4 秒自清（纯客户端）。
+  useEffect(() => {
+    if (savedNote === null || typeof window === 'undefined') {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setSavedNote(null);
+    }, 4000);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [savedNote]);
+
+  const self = props.pages.find((page) => page.id === props.pageId);
+  const currentParentId = self?.parentId ?? null;
+  const siblingUpOrder = self === undefined ? null : siblingSwapOrder(props.pages, self.id, -1);
+  const siblingDownOrder = self === undefined ? null : siblingSwapOrder(props.pages, self.id, 1);
+  // 父级选项 = 全部页面去掉自身与后代（S7）；顺序沿用列表给定序（与页面切换器一致）。
+  const parentOptions = useMemo(() => {
+    const excluded = pageSubtreeIds(props.pages, props.pageId);
+    return props.pages.filter((page) => !excluded.has(page.id));
+  }, [props.pages, props.pageId]);
+
+  const runStructure = async (
+    input: Readonly<{ parentId?: string | null; order?: number }>,
+  ): Promise<void> => {
+    if (settingsBusy) {
+      return;
+    }
+    setSettingsBusy(true);
+    setStructureError(null);
+    const result = await props.handlers.onPageStructureChange(input);
+    setSettingsBusy(false);
+    if (result.ok) {
+      setSavedNote(settings.structureSaved);
+    } else {
+      setStructureError(result);
+    }
+  };
+
+  const runAddressSave = async (locale: string): Promise<void> => {
+    const value = addressValueOf(locale);
+    if (settingsBusy) {
+      return;
+    }
+    setSettingsBusy(true);
+    setAddressErrors((current) => {
+      const next = { ...current };
+      delete next[locale];
+      return next;
+    });
+    const result = await props.handlers.onPageAddressSave(locale, value);
+    setSettingsBusy(false);
+    if (result.ok) {
+      setAddressDrafts((current) => {
+        const next = { ...current };
+        delete next[locale];
+        return next;
+      });
+      setSavedNote(settings.addressSaved);
+    } else {
+      setAddressErrors((current) => ({ ...current, [locale]: result }));
+    }
+  };
+
+  function addressValueOf(locale: string): string {
+    return addressDrafts[locale] ?? props.pageAddresses[locale] ?? '';
+  }
+
+  /** 子页 id → 标题（children 回显用）；查不到标题回退「未命名页面」。 */
+  const titlesOf = (ids: readonly string[]): string =>
+    ids
+      .map((id) => props.pages.find((page) => page.id === id)?.title.trim() || text.untitled)
+      .join('、');
+
+  const structureErrorText = (result: PageSettingsWriteResult): string => {
+    if (result.ok) {
+      return '';
+    }
+    if (result.reason === 'invalid-parent') {
+      return settings.structureInvalidParent;
+    }
+    if (result.reason === 'parent-cycle') {
+      return settings.structureParentCycle;
+    }
+    if (result.reason === 'invalid-state') {
+      return interpolate(settings.structureChildrenInvalid, {
+        titles: titlesOf(result.children ?? []),
+      });
+    }
+    if (result.reason === 'not-found') {
+      return settings.pageNotFound;
+    }
+    return `${settings.writeFailed}：${text.errorKinds[result.errorKind]}`;
+  };
+
+  const addressErrorText = (result: PageSettingsWriteResult): string => {
+    if (result.ok) {
+      return '';
+    }
+    if (result.errorKind === 'usage') {
+      return result.arg === 'locale' ? settings.addressLocaleInvalid : settings.addressInvalid;
+    }
+    if (result.reason === 'duplicate-address') {
+      return settings.addressDuplicate;
+    }
+    if (result.reason === 'invalid-state') {
+      return interpolate(settings.addressChildrenInvalid, {
+        titles: titlesOf(result.children ?? []),
+      });
+    }
+    if (result.reason === 'not-found') {
+      return settings.pageNotFound;
+    }
+    return `${settings.writeFailed}：${text.errorKinds[result.errorKind]}`;
+  };
+
   return (
     <section className="psb-builder-section" data-psb="builder-page-settings">
       <h2 className="psb-builder-panel-title">{messages.pages.builder.pageSection}</h2>
@@ -1262,19 +1643,129 @@ function PageFields(props: {
           }}
         />
       </div>
-      <div className="psb-builder-field">
-        <label htmlFor="page-editor-intro">
-          {text.introLabel + ' ' + interpolate(text.introLocale, { locale: props.sourceLocale })}
-        </label>
-        <textarea
-          id="page-editor-intro"
-          className="psb-input psb-editor-intro"
-          value={props.draft.intro}
-          onChange={(event: ChangeEvent<HTMLTextAreaElement>) => {
-            props.handlers.onIntroChange(event.currentTarget.value);
+      <div className="psb-builder-field" data-testid="page-settings-intro">
+        <span className="psb-builder-field-label">{text.introLabel}</span>
+        <div className="psb-inline-row" data-testid="page-intro-locale-tabs">
+          {locales.map((locale) => {
+            const value =
+              locale === props.sourceLocale
+                ? props.draft.intro
+                : (props.draft.introLocales[locale] ?? '');
+            const unfilled = locale !== props.sourceLocale && value === '';
+            return (
+              <button
+                key={locale}
+                type="button"
+                className="psb-button psb-button--ghost"
+                data-testid={`page-intro-locale-${locale}`}
+                aria-pressed={introLocale === locale}
+                onClick={() => {
+                  setActiveIntroLocale(locale);
+                }}
+              >
+                {locale + (unfilled ? ' ·' + text.pageSettings.tabUnfilled : '')}
+              </button>
+            );
+          })}
+        </div>
+        {introLocale === props.sourceLocale ? (
+          <textarea
+            id="page-editor-intro"
+            className="psb-input psb-editor-intro"
+            value={props.draft.intro}
+            onChange={(event: ChangeEvent<HTMLTextAreaElement>) => {
+              props.handlers.onIntroChange(event.currentTarget.value);
+            }}
+            spellCheck={false}
+          />
+        ) : (
+          <>
+            <textarea
+              id={`page-editor-intro-${introLocale}`}
+              data-testid={`page-editor-intro-${introLocale}`}
+              className="psb-input psb-editor-intro"
+              value={activeIntroText}
+              onChange={(event: ChangeEvent<HTMLTextAreaElement>) => {
+                props.handlers.onIntroLocaleChange(introLocale, event.currentTarget.value);
+              }}
+              spellCheck={false}
+            />
+            {introUnfilled ? (
+              <p className="psb-builder-hint" data-testid="page-intro-unfilled-hint">
+                {text.pageSettings.introUnfilled}
+              </p>
+            ) : null}
+            <button
+              type="button"
+              className="psb-button psb-button--ghost"
+              data-testid="page-intro-copy-from-source"
+              disabled={props.draft.intro === '' || activeIntroText === props.draft.intro}
+              onClick={() => {
+                props.handlers.onIntroLocaleChange(introLocale, props.draft.intro);
+              }}
+            >
+              {text.pageSettings.copyFromSource}
+            </button>
+          </>
+        )}
+      </div>
+      <div className="psb-builder-field" data-testid="page-settings-structure">
+        <label htmlFor="page-settings-parent">{settings.parentLabel}</label>
+        <select
+          id="page-settings-parent"
+          data-testid="page-settings-parent"
+          className="psb-input"
+          value={currentParentId === null ? '' : currentParentId}
+          disabled={settingsBusy}
+          onChange={(event: ChangeEvent<HTMLSelectElement>) => {
+            const value = event.currentTarget.value;
+            void runStructure({ parentId: value === '' ? null : value });
           }}
-          spellCheck={false}
-        />
+        >
+          <option value="">{settings.parentRoot}</option>
+          {parentOptions.map((page) => (
+            <option key={page.id} value={page.id}>
+              {page.title.trim() || text.untitled}
+            </option>
+          ))}
+        </select>
+        <div className="psb-inline-row">
+          <button
+            type="button"
+            className="psb-button psb-button--ghost"
+            data-testid="page-settings-sibling-up"
+            disabled={settingsBusy || siblingUpOrder === null}
+            onClick={() => {
+              if (siblingUpOrder !== null) {
+                void runStructure({ order: siblingUpOrder });
+              }
+            }}
+          >
+            {settings.siblingMoveUp}
+          </button>
+          <button
+            type="button"
+            className="psb-button psb-button--ghost"
+            data-testid="page-settings-sibling-down"
+            disabled={settingsBusy || siblingDownOrder === null}
+            onClick={() => {
+              if (siblingDownOrder !== null) {
+                void runStructure({ order: siblingDownOrder });
+              }
+            }}
+          >
+            {settings.siblingMoveDown}
+          </button>
+        </div>
+        {structureError === null ? null : (
+          <p
+            className="psb-builder-save-blocked"
+            data-testid="page-settings-structure-error"
+            role="alert"
+          >
+            {structureErrorText(structureError)}
+          </p>
+        )}
       </div>
       <div className="psb-builder-field psb-builder-nav-status">
         <span className="psb-builder-nav-status-label">{text.navigationStatus}</span>
@@ -1296,6 +1787,59 @@ function PageFields(props: {
         {text.withdrawnLabel}
       </label>
       <p className="psb-builder-hint">{text.withdrawnHint}</p>
+      <div className="psb-builder-field" data-testid="page-settings-addresses">
+        <span className="psb-builder-field-label">{settings.addressSection}</span>
+        {props.locales.map((locale) => {
+          const saved = props.pageAddresses[locale];
+          const draft = addressDrafts[locale];
+          const changed = draft !== undefined && draft !== (saved ?? '');
+          const error = addressErrors[locale];
+          return (
+            <div
+              className="psb-builder-address-row"
+              data-testid={`page-settings-address-row-${locale}`}
+              key={locale}
+            >
+              <label>
+                <span className="psb-builder-field-label">
+                  {interpolate(settings.addressLabel, { locale })}
+                </span>
+                <AddressInput
+                  value={addressValueOf(locale)}
+                  disabled={settingsBusy}
+                  onChange={(next: string) => {
+                    setAddressDrafts((current) => ({ ...current, [locale]: next }));
+                  }}
+                />
+              </label>
+              <button
+                type="button"
+                className="psb-button psb-button--ghost"
+                data-testid={`page-settings-address-save-${locale}`}
+                disabled={settingsBusy || !changed}
+                onClick={() => {
+                  void runAddressSave(locale);
+                }}
+              >
+                {settings.addressSave}
+              </button>
+              {error === undefined ? null : (
+                <p
+                  className="psb-builder-save-blocked"
+                  data-testid={`page-settings-address-error-${locale}`}
+                  role="alert"
+                >
+                  {addressErrorText(error)}
+                </p>
+              )}
+            </div>
+          );
+        })}
+        <p className="psb-builder-hint" data-testid="page-settings-address-hint">
+          {settings.addressHint}
+        </p>
+      </div>
+      {savedNote === null ? null : <Toast message={savedNote} tone="info" />}
     </section>
   );
 }
@@ -1304,6 +1848,8 @@ function ModuleEditor(props: {
   module: PageModuleDraft;
   index: number;
   sourceLocale: string;
+  /** 站点语言集（S9）：章节 intro 的语言 tab 按它渲染。 */
+  locales: readonly string[];
   options: PageEditorOptions;
   handlers: ModuleEditHandlers;
   allModules: PageDraft['modules'];
@@ -1336,6 +1882,7 @@ function ModuleEditor(props: {
       index={props.index}
       content={content}
       sourceLocale={props.sourceLocale}
+      locales={props.locales}
       options={props.options}
       handlers={props.handlers}
     />
@@ -1347,13 +1894,27 @@ function GalleryEditor(props: {
   index: number;
   content: Extract<PageModuleContent, { type: 'section' | 'gallery' }>;
   sourceLocale: string;
+  /** 站点语言集（S9）：章节 intro 的语言 tab 按它渲染。 */
+  locales: readonly string[];
   options: PageEditorOptions;
   handlers: ModuleEditHandlers;
 }): ReactElement {
   const text = messages.pages.modulesSection.fields;
+  const settings = messages.pages.pageSettings;
   const content = props.content;
-  const introLocales = content.type === 'section' ? uniqueLocales([props.sourceLocale, 'en']) : [];
+  const introLocales =
+    content.type === 'section'
+      ? props.locales.length === 0
+        ? [props.sourceLocale]
+        : props.locales
+      : [];
   const intro = content.type === 'section' ? content.intro : {};
+  const [activeIntroLocale, setActiveIntroLocale] = useState(props.sourceLocale);
+  const introLocale = introLocales.includes(activeIntroLocale)
+    ? activeIntroLocale
+    : (introLocales[0] ?? props.sourceLocale);
+  const activeIntroText = intro[introLocale] ?? '';
+  const introUnfilled = introLocale !== props.sourceLocale && activeIntroText === '';
   return (
     <div className="psb-module-editor" data-testid={`module-${props.index}-editor`}>
       <div className="psb-builder-field">
@@ -1368,23 +1929,70 @@ function GalleryEditor(props: {
           }}
         />
       </div>
-      {introLocales.map((locale) => (
-        <div className="psb-builder-field" key={locale}>
-          <label htmlFor={`module-${props.index}-intro-${locale}`}>
-            {text.intro + interpolate(text.locale, { locale })}
-          </label>
+      {content.type === 'section' ? (
+        <div className="psb-builder-field" data-testid={`module-${props.index}-intro-tabs`}>
+          <span className="psb-builder-field-label">{text.intro}</span>
+          <div className="psb-inline-row">
+            {introLocales.map((locale) => {
+              const value = intro[locale] ?? '';
+              const unfilled = locale !== props.sourceLocale && value === '';
+              return (
+                <button
+                  key={locale}
+                  type="button"
+                  className="psb-button psb-button--ghost"
+                  data-testid={`module-${props.index}-intro-tab-${locale}`}
+                  aria-pressed={introLocale === locale}
+                  onClick={() => {
+                    setActiveIntroLocale(locale);
+                  }}
+                >
+                  {locale + (unfilled ? ' · ' + settings.tabUnfilled : '')}
+                </button>
+              );
+            })}
+          </div>
           <textarea
-            id={`module-${props.index}-intro-${locale}`}
-            data-testid={`module-${props.index}-intro-${locale}`}
+            id={`module-${props.index}-intro-${introLocale}`}
+            data-testid={`module-${props.index}-intro-${introLocale}`}
             className="psb-input psb-editor-intro"
-            value={intro[locale] ?? ''}
+            value={activeIntroText}
             onChange={(event: ChangeEvent<HTMLTextAreaElement>) => {
-              props.handlers.onSectionIntroChange(props.index, locale, event.currentTarget.value);
+              props.handlers.onSectionIntroChange(
+                props.index,
+                introLocale,
+                event.currentTarget.value,
+              );
             }}
             spellCheck={false}
           />
+          {introUnfilled ? (
+            <p className="psb-builder-hint" data-testid={`module-${props.index}-intro-unfilled`}>
+              {settings.introUnfilled}
+            </p>
+          ) : null}
+          {introLocale !== props.sourceLocale ? (
+            <button
+              type="button"
+              className="psb-button psb-button--ghost"
+              data-testid={`module-${props.index}-intro-copy`}
+              disabled={
+                (intro[props.sourceLocale] ?? '') === '' ||
+                activeIntroText === (intro[props.sourceLocale] ?? '')
+              }
+              onClick={() => {
+                props.handlers.onSectionIntroChange(
+                  props.index,
+                  introLocale,
+                  intro[props.sourceLocale] ?? '',
+                );
+              }}
+            >
+              {settings.copyFromSource}
+            </button>
+          ) : null}
         </div>
-      ))}
+      ) : null}
       <SourceEditor
         index={props.index}
         source={content.source}
@@ -1529,6 +2137,7 @@ function FollowSourceEditor(props: {
         collections={props.options.collections}
         currentCollectionId={props.source.collectionId}
         includeDescendants={props.source.includeDescendants}
+        works={props.options.works}
         onCancel={() => {
           setPickerOpen(false);
         }}
@@ -1618,6 +2227,7 @@ function FixedSourceEditor(props: {
         moduleIndex={props.index}
         works={props.options.works}
         existingWorkIds={workIds}
+        collections={props.options.collections}
         onCancel={() => {
           setPickerOpen(false);
         }}
@@ -1812,7 +2422,20 @@ function CatalogEntryEditor(props: {
       ? undefined
       : props.options.assets.find((asset) => asset.id === entry.imageAssetId);
   return (
-    <section className="psb-module-entry" data-testid={testPrefix}>
+    <section
+      className="psb-module-entry"
+      data-testid={testPrefix}
+      onFocusCapture={() => {
+        // 选中条目时高亮目标模块（S8 画布联动强化）：焦点落进条目任意字段即按
+        // 当前目标点亮画布对应章节卡片；目标不是章节或已失效则不动。
+        if (
+          entry.target.kind === 'section' &&
+          isSectionTargetValid(props.allModules, entry.target.index)
+        ) {
+          props.onHighlightSection(entry.target.index);
+        }
+      }}
+    >
       <div className="psb-inline-row">
         <strong>{interpolate(fields.entryHeading, { index: entryIndex + 1 })}</strong>
         <span
@@ -2096,6 +2719,8 @@ function SectionTargetSelect(props: {
 export function WorkPickerGrid(props: {
   works: readonly WorkSummaryView[];
   existingWorkIds: readonly string[];
+  /** 合集清单（S8「按合集导入」）；不传则不显示该区。 */
+  collections?: readonly CollectionSummaryView[];
   onConfirm: (workIds: readonly string[]) => void;
   onCancel: () => void;
 }): ReactElement {
@@ -2104,6 +2729,9 @@ export function WorkPickerGrid(props: {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<'all' | 'single' | 'series'>('all');
   const [picked, setPicked] = useState<readonly string[]>([]);
+  // 按合集导入（S8）：选中的合集与「含子合集」，添加时并入已选（去重、跳过在列）。
+  const [collectionId, setCollectionId] = useState('');
+  const [includeDescendants, setIncludeDescendants] = useState(true);
   const keyword = query.trim().toLowerCase();
   const visible = props.works.filter((work) => {
     if (filter === 'single' && work.kind !== 'single') {
@@ -2191,6 +2819,75 @@ export function WorkPickerGrid(props: {
           })}
         </ul>
       )}
+      <div className="psb-inline-row">
+        <button
+          type="button"
+          className="psb-button psb-button--ghost"
+          data-testid="picker-work-select-all"
+          disabled={visible.length === 0}
+          onClick={() => {
+            setPicked(
+              visible
+                .filter((work) => !props.existingWorkIds.includes(work.id))
+                .map((work) => work.id),
+            );
+          }}
+        >
+          {pickers.selectAllFiltered}
+        </button>
+      </div>
+      {props.collections === undefined || props.collections.length === 0 ? null : (
+        <div className="psb-builder-field" data-testid="picker-work-by-collection">
+          <span className="psb-builder-field-label">{pickers.byCollection}</span>
+          <select
+            className="psb-input"
+            data-testid="picker-work-collection"
+            value={collectionId}
+            onChange={(event: ChangeEvent<HTMLSelectElement>) => {
+              setCollectionId(event.currentTarget.value);
+            }}
+          >
+            <option value="">—</option>
+            {props.collections.map((collection) => (
+              <option key={collection.id} value={collection.id}>
+                {collection.name}
+              </option>
+            ))}
+          </select>
+          <label className="psb-builder-check">
+            <input
+              type="checkbox"
+              data-testid="picker-work-collection-descendants"
+              checked={includeDescendants}
+              onChange={(event: ChangeEvent<HTMLInputElement>) => {
+                setIncludeDescendants(event.currentTarget.checked);
+              }}
+            />
+            {text.fields.includeDescendants}
+          </label>
+          <button
+            type="button"
+            className="psb-button psb-button--ghost"
+            data-testid="picker-work-collection-add"
+            disabled={collectionId === ''}
+            onClick={() => {
+              if (collectionId === '') {
+                return;
+              }
+              const extra = expandCollectionWorkIds(
+                props.collections ?? [],
+                collectionId,
+                includeDescendants,
+              ).filter(
+                (workId) => !props.existingWorkIds.includes(workId) && !picked.includes(workId),
+              );
+              setPicked((current) => [...current, ...extra]);
+            }}
+          >
+            {pickers.byCollectionAdd}
+          </button>
+        </div>
+      )}
       <div className="psb-inline-row psb-picker-actions">
         <span data-testid="picker-work-count">
           {interpolate(pickers.selectedCount, { count: picked.length })}
@@ -2219,11 +2916,17 @@ export function WorkPickerGrid(props: {
   );
 }
 
-/** 合集选择器（S4）：树单选（缩进表达层级）+「含 N 个合集 / M 个作品」预览。 */
+/**
+ * 合集选择器（S4）：树单选（缩进表达层级）+「含 N 个合集 / M 个作品」预览。
+ * S8 补成员预览：给 `works` 时列出选中合集（按当前含/不含后代口径）展开后的
+ * 成员作品标题（最多 6 个，余量计数），映射不到标题的 id 原样回显。
+ */
 export function CollectionPickerTree(props: {
   collections: readonly CollectionSummaryView[];
   currentCollectionId: string;
   includeDescendants: boolean;
+  /** 作品清单（S8 成员预览）；不传则不显示成员列表。 */
+  works?: readonly WorkSummaryView[];
   onConfirm: (collectionId: string) => void;
   onCancel: () => void;
 }): ReactElement {
@@ -2269,6 +2972,12 @@ export function CollectionPickerTree(props: {
           )}
         </p>
       ) : null}
+      {known && props.works !== undefined && preview.workCount > 0 ? (
+        <CollectionMembersPreview
+          works={props.works}
+          workIds={expandCollectionWorkIds(props.collections, pickedId, props.includeDescendants)}
+        />
+      ) : null}
       <div className="psb-inline-row psb-picker-actions">
         <span />
         <button
@@ -2297,6 +3006,27 @@ export function CollectionPickerTree(props: {
         </p>
       )}
     </div>
+  );
+}
+
+/** 成员作品预览（S8）：最多列 6 个标题，余量并入计数行；id 查不到标题原样显示。 */
+function CollectionMembersPreview(props: {
+  works: readonly WorkSummaryView[];
+  workIds: readonly string[];
+}): ReactElement {
+  const pickers = messages.pages.modulesSection.pickers;
+  const shown = props.workIds.slice(0, 6);
+  const titles = shown.map((workId) => {
+    const work = props.works.find((entry) => entry.id === workId);
+    return work === undefined ? workId : work.title.trim() || pickers.untitledWork;
+  });
+  return (
+    <p className="psb-builder-hint" data-testid="picker-collection-members">
+      {interpolate(pickers.collectionMembers, { titles: titles.join('、') })}
+      {props.workIds.length > shown.length
+        ? ' ' + interpolate(pickers.collectionMembersMore, { count: props.workIds.length })
+        : ''}
+    </p>
   );
 }
 
@@ -2469,6 +3199,8 @@ function WorkPickerDrawer(props: {
   moduleIndex: number;
   works: readonly WorkSummaryView[];
   existingWorkIds: readonly string[];
+  /** 合集清单（S8 按合集导入）；不传则抽屉里不显示该区。 */
+  collections?: readonly CollectionSummaryView[];
   onCancel: () => void;
   onConfirm: (workIds: readonly string[]) => void;
 }): ReactElement | null {
@@ -2478,6 +3210,7 @@ function WorkPickerDrawer(props: {
       <WorkPickerGrid
         works={props.works}
         existingWorkIds={props.existingWorkIds}
+        {...(props.collections === undefined ? {} : { collections: props.collections })}
         onConfirm={props.onConfirm}
         onCancel={props.onCancel}
       />
@@ -2491,6 +3224,8 @@ function CollectionPickerDrawer(props: {
   collections: readonly CollectionSummaryView[];
   currentCollectionId: string;
   includeDescendants: boolean;
+  /** 作品清单（S8 成员预览）；不传则不显示成员列表。 */
+  works?: readonly WorkSummaryView[];
   onCancel: () => void;
   onConfirm: (collectionId: string) => void;
 }): ReactElement | null {
@@ -2501,6 +3236,7 @@ function CollectionPickerDrawer(props: {
         collections={props.collections}
         currentCollectionId={props.currentCollectionId}
         includeDescendants={props.includeDescendants}
+        {...(props.works === undefined ? {} : { works: props.works })}
         onConfirm={props.onConfirm}
         onCancel={props.onCancel}
       />
@@ -2572,16 +3308,6 @@ function targetOfKind(
     return { kind: 'section', index: sections[0]?.index ?? 0 };
   }
   return { kind: 'missing' };
-}
-
-function uniqueLocales(locales: readonly string[]): readonly string[] {
-  const out: string[] = [];
-  for (const locale of locales) {
-    if (!out.includes(locale)) {
-      out.push(locale);
-    }
-  }
-  return out;
 }
 
 function workLabel(works: readonly WorkSummaryView[], workId: string): string {

@@ -410,6 +410,16 @@ export function TemplateSwapCardView(props: TemplateSwapCardViewProps): ReactEle
         })}
       </div>
 
+      {/* 当前模板能力提示（S10，来自 /api/templates 的 slots 投影）：该模板
+      接受哪些内容模块；模块类型的中文标签复用模块表，未知类型原样显示。 */}
+      {props.currentPreset === undefined ? null : (
+        <p className="psb-hint" data-testid="template-capability">
+          {interpolate(text.capability, {
+            modules: capabilityText(props.currentPreset),
+          })}
+        </p>
+      )}
+
       <div className="psb-template-actions">
         <button
           className="psb-button psb-button--primary"
@@ -818,6 +828,21 @@ function diagnosticText(detail: SwapDiagnosticDetail): string {
 
 function paramText(value: unknown): string {
   return typeof value === 'string' ? value : '';
+}
+
+/** 当前模板接受的内容模块清单（slots.accepts 并集，按首现顺序）：未知类型原样。 */
+function capabilityText(preset: TemplateSummaryView): string {
+  const labels = messages.pages.modulesSection.typeLabels;
+  const accepted: string[] = [];
+  for (const slot of preset.slots) {
+    for (const moduleType of slot.accepts) {
+      if (!accepted.includes(moduleType)) {
+        const label = (labels as Readonly<Record<string, string>>)[moduleType];
+        accepted.push(label ?? moduleType);
+      }
+    }
+  }
+  return accepted.join('、');
 }
 
 /** 当前语言下的模板名：精确匹配 → 前缀匹配 → 第一条。 */

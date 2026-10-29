@@ -19,6 +19,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { createElement, renderToStaticMarkup } from '../../../../apps/studio/src/ui/testing.js';
 import { PageEditorView } from '../../../../apps/studio/src/ui/features/page-editor/PageEditorView.js';
+import type { PageSettingsWriteResult } from '../../../../apps/studio/src/ui/features/page-editor/PageEditorView.js';
 import type {
   PageEditorViewState,
   PagePreviewState,
@@ -31,7 +32,10 @@ import {
   duplicateModule,
   hasInvalidSectionTarget,
   insertModule,
+  duplicateTitleModules,
+  insertModuleGroup,
   isPageDirty,
+  pagePendingItems,
   isSectionTargetValid,
   moveCatalogEntry,
   moveFixedWork,
@@ -96,6 +100,7 @@ const FRONTMATTER = {
 const CLEAN_DRAFT: PageDraft = {
   title: '首页',
   intro: '临水映像的门面。',
+  introLocales: {},
   withdrawn: false,
   modules: [],
 };
@@ -123,11 +128,16 @@ function renderView(
     assets?: readonly AssetSummaryView[];
     onTitleChange?: (title: string) => void;
     onIntroChange?: (intro: string) => void;
+    onIntroLocaleChange?: (locale: string, text: string) => void;
     onWithdrawnChange?: (value: boolean) => void;
     onModuleSelect?: (index: number | null) => void;
     onModuleMove?: (index: number, delta: -1 | 1) => void;
     onModuleMoveTo?: (from: number, to: number) => void;
     onModuleInsert?: (afterIndex: number | null, kind: NewModuleKind) => void;
+    onModuleInsertGroup?: (
+      afterIndex: number | null,
+      kind: 'heading-gallery' | 'narrative',
+    ) => void;
     onModuleDuplicate?: (index: number) => void;
     onRemoveConfirm?: (index: number) => void;
     onModuleTitleChange?: (index: number, title: string) => void;
@@ -160,6 +170,11 @@ function renderView(
     previewAddress?: string;
     building?: boolean;
     onOpenPreviewWindow?: (url: string) => void;
+    pageAddresses?: Readonly<Record<string, string>>;
+    onPageStructureChange?: (
+      input: Readonly<{ parentId?: string | null; order?: number }>,
+    ) => Promise<PageSettingsWriteResult>;
+    onPageAddressSave?: (locale: string, address: string) => Promise<PageSettingsWriteResult>;
   } = {},
 ): string {
   // S4 起视图内有取图 hooks（缩略图）：桩只让 useImageStore 不抛错，
@@ -184,6 +199,7 @@ function renderView(
         onModuleMove: overrides.onModuleMove ?? (() => undefined),
         onModuleMoveTo: overrides.onModuleMoveTo ?? (() => undefined),
         onModuleInsert: overrides.onModuleInsert ?? (() => undefined),
+        onModuleInsertGroup: overrides.onModuleInsertGroup ?? (() => undefined),
         onModuleDuplicate: overrides.onModuleDuplicate ?? (() => undefined),
         onRemoveConfirm: overrides.onRemoveConfirm ?? (() => undefined),
         onModuleTitleChange: overrides.onModuleTitleChange ?? (() => undefined),
@@ -209,6 +225,12 @@ function renderView(
         previewLocale: overrides.previewLocale ?? 'zh-CN',
         onPreviewLocaleChange: overrides.onPreviewLocaleChange ?? (() => undefined),
         previewAddress: overrides.previewAddress ?? '',
+        pageAddresses: overrides.pageAddresses ?? {},
+        onIntroLocaleChange: overrides.onIntroLocaleChange ?? (() => undefined),
+        onPageStructureChange:
+          overrides.onPageStructureChange ?? (() => Promise.resolve({ ok: true } as const)),
+        onPageAddressSave:
+          overrides.onPageAddressSave ?? (() => Promise.resolve({ ok: true } as const)),
         ...(overrides.building === true ? { building: true } : {}),
         ...(overrides.onOpenPreviewWindow === undefined
           ? {}
@@ -323,6 +345,7 @@ describe('page-editor-model（纯函数）', () => {
     expect(readPageDraft({}, 'zh-CN')).toEqual({
       title: '',
       intro: '',
+      introLocales: {},
       withdrawn: false,
       modules: [],
     });
@@ -338,6 +361,7 @@ describe('page-editor-model（纯函数）', () => {
       {
         title: '新标题',
         intro: '新简介',
+        introLocales: {},
         withdrawn: true,
         modules: [],
       },
@@ -1248,6 +1272,7 @@ function renderModules(
       collections: COLLECTIONS,
       works: VIEW_WORKS,
       assets: VIEW_ASSETS,
+      locales: ['zh-CN', 'en'],
       ...overrides,
     },
   );
@@ -1264,7 +1289,8 @@ describe('S3 模块字段编辑（PageEditorView 渲染）', () => {
     expect(out).toContain('value="章节一"');
     expect(out).toContain('data-testid="module-1-intro-zh-CN"');
     expect(out).toContain('章节简介');
-    expect(out).toContain('data-testid="module-1-intro-en"');
+    // S9 起 en 走语言 tab（激活的 tab 才渲染 textarea），tab 按钮恒在。
+    expect(out).toContain('data-testid="module-1-intro-tab-en"');
     expect(out).toContain('data-testid="module-1-source-mode"');
     expect(out).toContain('data-testid="module-1-follow-collection"');
     expect(out).toContain('山野');
@@ -2052,5 +2078,352 @@ describe('W12 S5 预览栏深化（PageEditorView 渲染）', () => {
       preview: READY_PREVIEW,
     });
     expect(out).toContain('/api/preview/en/about/');
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* W12 S8 组装深度：组合块与重复标题（模型纯函数 + SSR 渲染）                */
+/* ------------------------------------------------------------------ */
+
+describe('W12 S8 组合块（page-editor-model）', () => {
+  it('insertModuleGroup 标题+图集：一次插章节 + 展列两个空模块，标题不代写', () => {
+    const saved = draftOf(MODULES_FRONTMATTER);
+    const next = insertModuleGroup(saved.modules, null, 'heading-gallery');
+    expect(next.length).toBe(saved.modules.length + 2);
+    const first = next[saved.modules.length];
+    const second = next[saved.modules.length + 1];
+    expect(first?.content).toMatchObject({ type: 'section', title: '' });
+    expect(second?.content).toMatchObject({ type: 'gallery', title: '' });
+  });
+
+  it('insertModuleGroup 双段叙述：两个章节；插入点之后的 section 目标整体 +2', () => {
+    // 目录（0）指第 1 位章节（ MODULES_FRONTMATTER 形态见 S3 组）；在 0 之后插两个
+    // 章节 → 该章节移到 3，目标跟着 +2。
+    const saved = draftOf(MODULES_FRONTMATTER);
+    const withTarget = {
+      ...saved,
+      modules: updateCatalogEntry(saved.modules, 0, 0, { target: { kind: 'section', index: 1 } }),
+    };
+    const next = insertModuleGroup(withTarget.modules, 0, 'narrative');
+    expect(next.length).toBe(withTarget.modules.length + 2);
+    expect(next[1]?.content).toMatchObject({ type: 'section', title: '' });
+    expect(next[2]?.content).toMatchObject({ type: 'section', title: '' });
+    const catalog = next[0];
+    if (catalog?.content.type !== 'catalog') {
+      throw new Error('第 0 个模块应是目录');
+    }
+    expect(catalog.content.entries[0]?.target).toEqual({ kind: 'section', index: 3 });
+  });
+
+  it('insertModuleGroup：越界原样返回原数组（引用不变）', () => {
+    const saved = draftOf(MODULES_FRONTMATTER);
+    expect(insertModuleGroup(saved.modules, 99, 'narrative')).toBe(saved.modules);
+    expect(insertModuleGroup(saved.modules, -1, 'heading-gallery')).toBe(saved.modules);
+  });
+
+  it('duplicateTitleModules：同标题章节/展列分组报出；空标题与目录不参与', () => {
+    const modules = readModules({
+      modules: [
+        { type: 'gallery', title: '山野', source: { mode: 'fixed', workIds: [] } },
+        { type: 'section', title: '山野', intro: {} },
+        { type: 'gallery', title: '', source: { mode: 'fixed', workIds: [] } },
+        { type: 'gallery', title: '河岸', source: { mode: 'fixed', workIds: [] } },
+        { type: 'catalog', entries: [] },
+      ],
+    });
+    const groups = duplicateTitleModules(modules);
+    expect(groups.length).toBe(1);
+    expect(groups[0]?.title).toBe('山野');
+    expect(groups[0]?.indexes).toEqual([0, 1]);
+  });
+
+  it('duplicateTitleModules：无重复给空数组；trim 后相同也算重复', () => {
+    const modules = readModules({
+      modules: [
+        { type: 'gallery', title: ' 山野 ', source: { mode: 'fixed', workIds: [] } },
+        { type: 'gallery', title: '山野', source: { mode: 'fixed', workIds: [] } },
+      ],
+    });
+    expect(duplicateTitleModules(modules).length).toBe(1);
+    const unique = readModules({
+      modules: [
+        { type: 'gallery', title: '甲', source: { mode: 'fixed', workIds: [] } },
+        { type: 'gallery', title: '乙', source: { mode: 'fixed', workIds: [] } },
+      ],
+    });
+    expect(duplicateTitleModules(unique)).toEqual([]);
+  });
+});
+
+describe('W12 S8 组装深度（SSR 渲染）', () => {
+  function renderNode(node: ReturnType<typeof createElement>): string {
+    return renderToStaticMarkup(withImageStore(node));
+  }
+
+  it('作品网格：给合集清单时显示「按合集导入」区与全选当前筛选按钮', () => {
+    const out = renderNode(
+      createElement(WorkPickerGrid, {
+        works: VIEW_WORKS,
+        existingWorkIds: [],
+        collections: COLLECTIONS,
+        onConfirm: () => undefined,
+        onCancel: () => undefined,
+      }),
+    );
+    expect(out).toContain('data-testid="picker-work-select-all"');
+    expect(out).toContain('全选当前筛选');
+    expect(out).toContain('data-testid="picker-work-collection"');
+    expect(out).toContain('按合集导入');
+    expect(out).toContain('data-testid="picker-work-collection-add"');
+  });
+
+  it('作品网格：不给合集清单时不显示按合集导入区（可选 prop 的缺省形态不变）', () => {
+    const out = renderNode(
+      createElement(WorkPickerGrid, {
+        works: VIEW_WORKS,
+        existingWorkIds: [],
+        onConfirm: () => undefined,
+        onCancel: () => undefined,
+      }),
+    );
+    expect(out).toContain('data-testid="picker-work-select-all"');
+    expect(out).not.toContain('data-testid="picker-work-collection"');
+  });
+
+  it('合集树：给作品清单时显示成员预览（标题列表 + 总数）', () => {
+    const out = renderNode(
+      createElement(CollectionPickerTree, {
+        collections: COLLECTIONS,
+        currentCollectionId: C001,
+        includeDescendants: true,
+        works: VIEW_WORKS,
+        onConfirm: () => undefined,
+        onCancel: () => undefined,
+      }),
+    );
+    expect(out).toContain('data-testid="picker-collection-members"');
+    expect(out).toContain('成员作品：');
+  });
+
+  it('合集树：不给作品清单时不显示成员预览（S4 形态不变）', () => {
+    const out = renderNode(
+      createElement(CollectionPickerTree, {
+        collections: COLLECTIONS,
+        currentCollectionId: C001,
+        includeDescendants: true,
+        onConfirm: () => undefined,
+        onCancel: () => undefined,
+      }),
+    );
+    expect(out).toContain('data-testid="picker-collection-preview"');
+    expect(out).not.toContain('data-testid="picker-collection-members"');
+  });
+
+  it('画布：两个模块同标题时给重复提示（不阻断保存的纯提示）', () => {
+    const modules = readModules({
+      modules: [
+        { type: 'gallery', title: '山野', source: { mode: 'fixed', workIds: [] } },
+        { type: 'gallery', title: '山野', source: { mode: 'fixed', workIds: [] } },
+      ],
+    });
+    const out = renderView(readyState({ draft: { ...CLEAN_DRAFT, modules } }));
+    expect(out).toContain('data-testid="builder-duplicate-title-0"');
+    expect(out).toContain('共用标题');
+    expect(out).toContain('data-testid="builder-add-group"');
+    expect(out).toContain('加一组');
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* W12 S9 多语言填充：intro 多语言草稿与语言 tab、预览未发布说明             */
+/* ------------------------------------------------------------------ */
+
+describe('W12 S9 多语言草稿（page-editor-model）', () => {
+  it('readPageDraft：源语言进 intro，其余语言进 introLocales（非字符串值丢弃）', () => {
+    const draft = readPageDraft(
+      {
+        ...FRONTMATTER,
+        intro: { 'zh-CN': '源语言简介', en: 'English intro', junk: 42 },
+      },
+      'zh-CN',
+    );
+    expect(draft.intro).toBe('源语言简介');
+    expect(draft.introLocales).toEqual({ en: 'English intro' });
+  });
+
+  it('buildPagePatch：intro 整对象替换时带上 introLocales 的语言键', () => {
+    const draft: PageDraft = {
+      title: '标题',
+      intro: '源语言简介',
+      introLocales: { en: 'English intro' },
+      withdrawn: false,
+      modules: [],
+    };
+    const patch = buildPagePatch(draft, { 'zh-CN': '旧', fr: 42 }, 'zh-CN');
+    expect(patch['intro']).toEqual({ 'zh-CN': '源语言简介', en: 'English intro' });
+  });
+
+  it('isPageDirty：introLocales 变化算脏，与快照同形不算脏', () => {
+    const base: PageDraft = {
+      title: '标题',
+      intro: '简介',
+      introLocales: { en: 'EN' },
+      withdrawn: false,
+      modules: [],
+    };
+    expect(isPageDirty(base, base)).toBe(false);
+    expect(isPageDirty({ ...base, introLocales: { en: 'EN2' } }, base)).toBe(true);
+    expect(isPageDirty({ ...base, introLocales: {} }, base)).toBe(true);
+  });
+});
+
+describe('W12 S9 多语言填充（SSR 渲染）', () => {
+  it('页面 intro：按 site.locales 出语言 tab，空的非源语言 tab 带「未填写」标记', () => {
+    const out = renderView(readyState(), { locales: ['zh-CN', 'en'] });
+    expect(out).toContain('data-testid="page-intro-locale-zh-CN"');
+    expect(out).toContain('data-testid="page-intro-locale-en"');
+    expect(out).toContain('aria-pressed="true"');
+    // 源语言 tab 常显 textarea（保留既有 id 供保存失败定位）。
+    expect(out).toContain('id="page-editor-intro"');
+    // 默认源语言态：未填提示与复制按钮都不出现。
+    expect(out).not.toContain('data-testid="page-intro-unfilled-hint"');
+    expect(out).not.toContain('data-testid="page-intro-copy-from-source"');
+  });
+
+  it('页面 intro：草稿带空 en 键时，en tab 标记未填写（tab 行为 SSR 可断）', () => {
+    const draft: PageDraft = {
+      ...CLEAN_DRAFT,
+      introLocales: { en: '' },
+    };
+    const out = renderView(readyState({ draft }), { locales: ['zh-CN', 'en'] });
+    expect(out).toContain('未填写');
+  });
+
+  it('预览：该页在预览语言无地址（非源语言）→「该语言未发布此页」说明，而不是 iframe', () => {
+    const out = renderView(readyState(), {
+      mode: 'preview',
+      preview: { probe: { state: 'ready' }, buildId: 'b1', builtAt: 't', stale: false },
+      previewLocale: 'en',
+      previewAddress: '',
+      locales: ['zh-CN', 'en'],
+    });
+    expect(out).toContain('data-testid="builder-preview-unpublished"');
+    expect(out).toContain('该语言未发布此页');
+    expect(out).not.toContain('data-psb="preview-frame"');
+  });
+
+  it('预览：源语言无地址（既有数据形态）不拦，iframe 照常指向站点根', () => {
+    const out = renderView(readyState(), {
+      mode: 'preview',
+      preview: { probe: { state: 'ready' }, buildId: 'b1', builtAt: 't', stale: false },
+      previewLocale: 'zh-CN',
+      previewAddress: '',
+      locales: ['zh-CN'],
+    });
+    expect(out).not.toContain('data-testid="builder-preview-unpublished"');
+    expect(out).toContain('data-psb="preview-frame"');
+  });
+
+  it('章节 intro：语言 tab 按 site.locales 渲染，非源语言空值带未填提示与复制按钮', () => {
+    const modules = readModules({
+      modules: [{ type: 'section', title: '自述', intro: { 'zh-CN': '中文自述' } }],
+    });
+    const out = renderView(readyState({ draft: { ...CLEAN_DRAFT, modules } }), {
+      selectedModule: 0,
+      locales: ['zh-CN', 'en'],
+    });
+    expect(out).toContain('data-testid="module-0-intro-tab-zh-CN"');
+    // en 无值：tab 标签带「未填写」标记（提示行与复制按钮在激活该 tab 后出现，
+    // 归交互路径 / e2e）。
+    expect(out).toContain('data-testid="module-0-intro-tab-en"');
+    expect(out).toContain('en · 未填写');
+    expect(out).toContain('data-testid="module-0-intro-zh-CN"');
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* W12 S11 校验与发布安全网：页内汇总条 + 发布面板按页过滤                   */
+/* ------------------------------------------------------------------ */
+
+describe('W12 S11 页内待处理项（page-editor-model）', () => {
+  it('页面标题为空给 pageTitle（moduleIndex null）；其余干净给空数组', () => {
+    const draft: PageDraft = { ...CLEAN_DRAFT, title: '' };
+    expect(pagePendingItems(draft, COLLECTIONS)).toEqual([
+      { kind: 'pageTitle', moduleIndex: null },
+    ]);
+    expect(pagePendingItems(CLEAN_DRAFT, COLLECTIONS)).toEqual([]);
+  });
+
+  it('章节/展列空标题、目录条目 missing 目标与空标题、失效 section 目标、follow 合集不存在都计入', () => {
+    const modules = readModules({
+      modules: [
+        {
+          type: 'section',
+          title: '',
+          intro: {},
+          source: { mode: 'follow', collectionId: 'ghost' },
+        },
+        {
+          type: 'catalog',
+          entries: [
+            {
+              title: '',
+              intro: '',
+              imageAssetId: null,
+              target: { kind: 'missing' },
+              showCount: false,
+            },
+            {
+              title: '去失效章节',
+              intro: '',
+              imageAssetId: null,
+              target: { kind: 'section', index: 9 },
+              showCount: false,
+            },
+          ],
+        },
+        { type: 'gallery', title: '', source: { mode: 'fixed', workIds: [] } },
+      ],
+    });
+    const items = pagePendingItems({ ...CLEAN_DRAFT, modules }, COLLECTIONS);
+    expect(items).toEqual([
+      { kind: 'moduleTitle', moduleIndex: 0 },
+      { kind: 'followCollectionMissing', moduleIndex: 0 },
+      { kind: 'entryTitle', moduleIndex: 1 },
+      { kind: 'entryTargetMissing', moduleIndex: 1 },
+      { kind: 'sectionTargetInvalid', moduleIndex: 1 },
+      { kind: 'moduleTitle', moduleIndex: 2 },
+    ]);
+  });
+});
+
+describe('W12 S11 页内汇总条（SSR 渲染）', () => {
+  it('有待处理项时画布顶部出汇总条与跳转按钮；干净时不渲染', () => {
+    const modules = readModules({
+      modules: [
+        {
+          type: 'catalog',
+          entries: [
+            {
+              title: '去未知页',
+              intro: '',
+              imageAssetId: null,
+              target: { kind: 'missing' },
+              showCount: false,
+            },
+          ],
+        },
+      ],
+    });
+    const withIssue = renderView(readyState({ draft: { ...CLEAN_DRAFT, title: '', modules } }), {
+      collections: COLLECTIONS,
+    });
+    expect(withIssue).toContain('data-testid="builder-pending-bar"');
+    expect(withIssue).toContain('本页 2 处待处理');
+    expect(withIssue).toContain('data-testid="builder-pending-jump-0"');
+    expect(withIssue).toContain('页面标题');
+
+    const clean = renderView(readyState(), { collections: COLLECTIONS });
+    expect(clean).not.toContain('data-testid="builder-pending-bar"');
   });
 });

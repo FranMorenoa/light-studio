@@ -36,6 +36,11 @@ export interface ApiFailure {
    */
   readonly precondition?: Readonly<{ reason: string; path?: string }>;
   /**
+   * 信封 `usage` 载荷的镜像（参数层拒绝，studio-http.md §2）：`arg` 告诉界面
+   * 哪个参数不对（如地址格式 vs 语言键），界面据此选行内提示文案。
+   */
+  readonly usage?: Readonly<{ arg: string; expected?: string; received?: string }>;
+  /**
    * delete 失败信封顶层的附加机器字段（studio-http.md §3 的 delete 行，S1 落地）：
    * 作品仍被页面引用时 `paths` 列出引用它的页面文件（相对项目根）；
    * 合集仍有下级时 `children` 列出下级合集 id（S4，界面翻译成名称回显）。
@@ -316,13 +321,34 @@ export interface CreatePageRequest {
 
 /**
  * 页面侧「只认 id」的成功载荷：`POST /api/content/page`（创建，ADR-0056 / D-195）、
- * `POST /api/content/page/:id/duplicate`（复制，同）与 `POST /api/content/page/:id/delete`
- * （studio-http.md §3，ADR-0043 / D-182）共用。删除还回 `trashPath` 与 `detached`
- * （牵连清单：导航槽位；子页分量自 ADR-0056 起恒空——有子页的删除被拒），界面删除后
- * 重拉 state，不逐字段消费，类型只声明用到的 `id`。
+ * `POST /api/content/page/:id/duplicate`（复制，同）、`POST /api/content/page/:id/structure`
+ * 与 `POST /api/content/page/:id/address`（结构与地址，12-B S7，同 ADR）与
+ * `POST /api/content/page/:id/delete`（studio-http.md §3，ADR-0043 / D-182）共用。
+ * 删除还回 `trashPath` 与 `detached`（牵连清单：导航槽位；子页分量自 ADR-0056 起
+ * 恒空——有子页的删除被拒），界面删除后重拉 state，不逐字段消费，类型只声明用到的
+ * `id`。
  */
 export interface PageIdPayload {
   readonly id: string;
+}
+
+/**
+ * POST /api/content/page/:id/structure 的请求（studio-http.md §3，ADR-0056 / D-195，
+ * 12-B S7）：至少一键。`parentId` 指向自己或后代给 precondition / parent-cycle；
+ * 改父级导致（子）页地址前缀不合法给 precondition / invalid-state + 顶层 `children`。
+ */
+export interface UpdatePageStructureRequest {
+  readonly parentId?: string | null;
+  readonly order?: number;
+}
+
+/**
+ * POST /api/content/page/:id/address 的请求（studio-http.md §3，ADR-0056 / D-195，
+ * 12-B S7）：按语言改地址；锁内只动 `project.addresses`，页面文件不动。
+ */
+export interface UpdatePageAddressRequest {
+  readonly locale: string;
+  readonly address: string;
 }
 
 /**

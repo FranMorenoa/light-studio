@@ -36,6 +36,8 @@ export interface PreviewPageProps {
   readonly siteName: string;
   /** 发布面板走的数据入口（与页面同一条本机 HTTP；单测传 tests 树的 client fixture）。 */
   readonly client?: StudioClient;
+  /** 最近编辑的页面（S11「本页待处理」范围；undefined = 没有页面语境）。 */
+  readonly currentPage?: Readonly<{ readonly id: string; readonly title: string }>;
 }
 
 type PreviewDevice = Extract<DeviceKind, 'desktop' | 'mobile'>;
@@ -109,6 +111,7 @@ export function PreviewPage(props: PreviewPageProps): ReactElement {
               siteName={props.siteName}
               locale={props.locale}
               onBuild={props.onBuild}
+              {...(props.currentPage === undefined ? {} : { pageScope: props.currentPage })}
             />
           </aside>
         )}
