@@ -50,6 +50,7 @@ import {
 import { addRecent, readRecentFile, writeRecentFile } from './session.js';
 import type { RecentEntry } from './session.js';
 import { BUILD_DONE_PROTOCOL, buildToastXml } from './toast.js';
+import { checkUpdateFrom, isManifestUrl } from './update.js';
 import { createMainWindow } from './window.js';
 import type { ShellState } from './window.js';
 
@@ -134,6 +135,12 @@ ipcMain.handle('psb:project:open', (_event, root: unknown) => openProject(root))
 ipcMain.handle('psb:reveal', (_event, target: unknown) => revealInFolder(target));
 ipcMain.handle('psb:import:paths', (_event, paths: unknown) => resolveImportPathsForSession(paths));
 ipcMain.handle('psb:notify:build-done', () => notifyBuildDone());
+// 检查更新·手动提示（ADR-0060）：只读清单 + 比版本，不下载不执行；失败收敛成
+// 固定形态枚举。开下载页是第二个具名通道，协议在主进程再校验一道。
+ipcMain.handle('psb:update:check', (_event, url: unknown) =>
+  checkUpdateFrom(url, app.getVersion(), fetch),
+);
+ipcMain.handle('psb:update:open-page', (_event, url: unknown) => openUpdatePage(url));
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
@@ -566,6 +573,18 @@ async function resolveImportPathsForSession(
     return { ok: false, reason: 'no-project' };
   }
   return resolveImportPaths(session.root, paths);
+}
+
+/**
+ * 「打开下载页」（ADR-0060）：只放行 http/https 绝对地址——`shell.openExternal`
+ * 吃任意协议，渲染进程传来的字符串必须在主进程再校验一道，防 file: 等协议注入。
+ */
+async function openUpdatePage(url: unknown): Promise<boolean> {
+  if (!isManifestUrl(url)) {
+    return false;
+  }
+  await shell.openExternal(url);
+  return true;
 }
 
 /** 记最近项目（写失败忽略——壳私有状态，不值得打扰用户）。 */

@@ -510,6 +510,37 @@ describe('SettingsPage', () => {
     expect(html).toContain('临水映像');
     expect(html).toContain(messages.settings.rows.author);
   });
+
+  it('无壳桥（浏览器 / SSR）：不渲染「检查更新」行（ADR-0060）', () => {
+    const html = render(
+      createElement(SettingsPage, {
+        site: SITE,
+        onSave: () => Promise.resolve({ ok: true as const, value: { savedAt: '', revision: 1 } }),
+      }),
+    );
+    expect(html).not.toContain(messages.settings.updateCardTitle);
+    expect(html).not.toContain('data-testid="settings-update-check"');
+  });
+
+  it('有壳桥：渲染「检查更新」行；地址未配置时按钮置灰并给说明（ADR-0060）', () => {
+    const html = render(
+      createElement(SettingsPage, {
+        site: SITE,
+        onSave: () => Promise.resolve({ ok: true as const, value: { savedAt: '', revision: 1 } }),
+        updateBridge: {
+          checkUpdate: () => Promise.reject(new Error('单测不应发起检查')),
+          openUpdatePage: () => Promise.reject(new Error('单测不应开下载页')),
+        },
+      }),
+    );
+    expect(html).toContain(messages.settings.updateCardTitle);
+    expect(html).toContain('data-testid="settings-update-url"');
+    // 未配置地址：按钮禁用 + 置灰说明在场；检查结果区还没东西。
+    expect(html).toContain('data-testid="settings-update-check"');
+    expect(html).toContain('disabled=""');
+    expect(html).toContain(messages.settings.updateIdleHint);
+    expect(html).not.toContain('data-testid="settings-update-result"');
+  });
 });
 
 describe('PreviewPage', () => {

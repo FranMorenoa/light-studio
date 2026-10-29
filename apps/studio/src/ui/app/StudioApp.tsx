@@ -577,6 +577,7 @@ function MainArea(props: {
             lang={data.project.site.sourceLocale}
             pages={data.pages ?? []}
             onBuildPreview={props.onBuild}
+            updateBridge={window.psbDesktop ?? null}
           />
         </>
       );
