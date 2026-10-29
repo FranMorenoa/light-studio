@@ -12,9 +12,12 @@
  * 页面设置）。顶栏「编辑 / 预览」分段切换：预览模式整页换成既有 PreviewPane
  * 行为（本片不动它的逻辑，只挪位置，深化在 S5）。模块顺序随上移/下移/拖拽变，
  * 删除仍走两段式确认（`Delete` 键不直接删模块）；`detail-preset` 页模块区只读。
+ * S3-R1 微修：Esc 取消选中挂 document 级 keydown（添加面板 / 删除确认开着时
+ * 不抢）；添加 / 复制后的焦点链等 SideDialog 焦点还原落地（双 rAF）再落检查器；
+ * 卡片摘要的 section 简介按 sourceLocale 取值。
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { ChangeEvent, KeyboardEvent, MouseEvent, ReactElement } from 'react';
+import type { ChangeEvent, MouseEvent, ReactElement } from 'react';
 import {
   Badge,
   ConfirmDialog,
@@ -202,6 +205,8 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
   }, [readyModules]);
 
   // 新建 / 复制后聚焦检查器的标题输入框（catalog 没有标题 → 第一个可聚焦字段）。
+  // S3-R1：添加面板（SideDialog）关闭时 Base UI 会把焦点还原到触发器，且还原排在
+  // 微任务里——立即聚焦会被还原盖掉；双 rAF 等还原落地后再把焦点交给字段。
   useEffect(() => {
     const targetIndex = focusModuleRef.current;
     if (targetIndex === undefined || typeof document === 'undefined') {
@@ -216,7 +221,16 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
       return;
     }
     focusModuleRef.current = undefined;
-    field.focus();
+    let second = 0;
+    const first = window.requestAnimationFrame(() => {
+      second = window.requestAnimationFrame(() => {
+        field.focus();
+      });
+    });
+    return () => {
+      window.cancelAnimationFrame(first);
+      window.cancelAnimationFrame(second);
+    };
   }, [readyModules]);
 
   // 复制提示自动消失（纯客户端；卸载时清定时器）。
@@ -231,6 +245,32 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
       window.clearTimeout(timer);
     };
   }, [duplicateNote]);
+
+  // S3-R1：选中态下 Esc 取消选中——挂 document 级 keydown（画布内 onKeyDown 只在
+  // 焦点恰好落进画布时才收得到，检查器里按 Esc 之前不生效）。添加面板与删除
+  // 确认开着时不挂（对话框自管 Esc）；Base UI 关菜单等场景会 preventDefault，
+  // 已处理过的按键不抢。
+  const escArmed =
+    props.mode === 'edit' &&
+    props.state.status === 'ready' &&
+    props.selectedModule !== null &&
+    props.selectedModule >= 0 &&
+    props.selectedModule < readyModules.length;
+  const onModuleSelect = props.onModuleSelect;
+  useEffect(() => {
+    if (!escArmed || addOpen || pendingRemove !== null || typeof document === 'undefined') {
+      return;
+    }
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape' && !event.defaultPrevented) {
+        onModuleSelect(null);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [escArmed, addOpen, pendingRemove, onModuleSelect]);
 
   if (props.state.status === 'loading') {
     return (
@@ -381,11 +421,6 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
             onClick={() => {
               props.onModuleSelect(null);
             }}
-            onKeyDown={(event: KeyboardEvent) => {
-              if (event.key === 'Escape') {
-                props.onModuleSelect(null);
-              }
-            }}
           >
             {detailPreset ? (
               <p className="psb-builder-detail-note" data-testid="builder-detail-preset-note">
@@ -401,6 +436,7 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
                   <ModuleCanvas
                     draft={current.draft}
                     selectedIndex={selectedIndex}
+                    sourceLocale={props.sourceLocale}
                     options={props}
                     onSelect={props.onModuleSelect}
                     onMove={props.onModuleMove}
@@ -678,6 +714,7 @@ function ModuleRail(props: {
 function ModuleCanvas(props: {
   draft: PageDraft;
   selectedIndex: number | null;
+  sourceLocale: string;
   options: PageEditorOptions;
   onSelect: (index: number | null) => void;
   onMove: (index: number, delta: -1 | 1) => void;
@@ -781,10 +818,14 @@ function ModuleCanvas(props: {
                     sideOffset={4}
                   >
                     <Menu.Popup className="psb-row-menu-list">
+                      {/* 菜单挂在卡片自己的 React 子树里：激活点击会沿传送门冒泡回
+                      卡片 onClick（重新选中旧下标），把操作后的选中/焦点迁移覆盖
+                      掉，所以每项先 stopPropagation（S3-R1）。 */}
                       <Menu.Item
                         className="psb-row-menu-item"
                         disabled={index === 0}
-                        onClick={() => {
+                        onClick={(event) => {
+                          event.stopPropagation();
                           props.onMove(index, -1);
                         }}
                       >
@@ -793,7 +834,8 @@ function ModuleCanvas(props: {
                       <Menu.Item
                         className="psb-row-menu-item"
                         disabled={index === modules.length - 1}
-                        onClick={() => {
+                        onClick={(event) => {
+                          event.stopPropagation();
                           props.onMove(index, 1);
                         }}
                       >
@@ -802,7 +844,8 @@ function ModuleCanvas(props: {
                       <Menu.Item
                         className="psb-row-menu-item"
                         data-psb={`module-${index}-duplicate`}
-                        onClick={() => {
+                        onClick={(event) => {
+                          event.stopPropagation();
                           props.onDuplicate(index);
                         }}
                       >
@@ -811,7 +854,8 @@ function ModuleCanvas(props: {
                       <Menu.Item
                         className="psb-row-menu-item psb-row-menu-item--danger"
                         data-psb={`module-${index}-remove`}
-                        onClick={() => {
+                        onClick={(event) => {
+                          event.stopPropagation();
                           props.onRemove(index);
                         }}
                       >
@@ -824,7 +868,11 @@ function ModuleCanvas(props: {
             </div>
             {selected ? (
               <div className="psb-builder-card-body" data-testid={`module-${index}-summary`}>
-                <ModuleCardBody module={module} options={props.options} />
+                <ModuleCardBody
+                  module={module}
+                  sourceLocale={props.sourceLocale}
+                  options={props.options}
+                />
               </div>
             ) : null}
           </li>
@@ -875,6 +923,7 @@ function ModuleInspector(props: {
 /** 卡片体的编辑态摘要：字段摘要（缩略图行随 S4 取材器落地），不是渲染结果。 */
 function ModuleCardBody(props: {
   module: PageModuleDraft;
+  sourceLocale: string;
   options: PageEditorOptions;
 }): ReactElement {
   const text = messages.pages.modulesSection;
@@ -897,8 +946,8 @@ function ModuleCardBody(props: {
   const source = content.source;
   return (
     <div className="psb-builder-card-fields">
-      {content.type === 'section' && (content.intro['zh-CN'] ?? '') !== '' ? (
-        <p className="psb-builder-hint">{content.intro['zh-CN']}</p>
+      {content.type === 'section' && (content.intro[props.sourceLocale] ?? '') !== '' ? (
+        <p className="psb-builder-hint">{content.intro[props.sourceLocale]}</p>
       ) : null}
       <p className="psb-builder-hint">
         {source?.mode === 'follow'

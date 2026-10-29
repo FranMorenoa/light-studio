@@ -1514,3 +1514,50 @@ describe('W12 S3 搭建器外壳（PageEditorView 渲染）', () => {
     expect(out).toContain(TEXT.titleLabel);
   });
 });
+
+/* ------------------------------------------------------------------ */
+/* W12 S3-R1 微修：摘要简介按 sourceLocale 取值                          */
+/* ------------------------------------------------------------------ */
+
+describe('W12 S3-R1 卡片摘要简介（PageEditorView 渲染）', () => {
+  const localizedIntroFrontmatter = {
+    modules: [
+      {
+        type: 'section',
+        title: '章节一',
+        intro: { 'zh-CN': '中文简介', en: 'English intro' },
+        source: { mode: 'fixed', workIds: [] },
+      },
+    ],
+  };
+  // 卡片摘要的简介是 <p class="psb-builder-hint">；检查器的简介文本域会带出
+  // 其它语言值，全页 not.toContain 会误伤，只对摘要段萤断言。
+  const hintOf = (value: string): string => `<p class="psb-builder-hint">${value}</p>`;
+
+  it('源语言 zh-CN：摘要显示中文那条，不出英文', () => {
+    const out = renderModules(localizedIntroFrontmatter, {
+      selectedModule: 0,
+      sourceLocale: 'zh-CN',
+    });
+    expect(out).toContain(hintOf('中文简介'));
+    expect(out).not.toContain(hintOf('English intro'));
+  });
+
+  it('源语言 en：摘要显示英文那条，不出中文（不再硬编码 zh-CN）', () => {
+    const out = renderModules(localizedIntroFrontmatter, {
+      selectedModule: 0,
+      sourceLocale: 'en',
+    });
+    expect(out).toContain(hintOf('English intro'));
+    expect(out).not.toContain(hintOf('中文简介'));
+  });
+
+  it('源语言那条缺失：摘要不给简介占位，不回退其它语言', () => {
+    const out = renderModules(localizedIntroFrontmatter, {
+      selectedModule: 0,
+      sourceLocale: 'fr',
+    });
+    expect(out).not.toContain(hintOf('中文简介'));
+    expect(out).not.toContain(hintOf('English intro'));
+  });
+});

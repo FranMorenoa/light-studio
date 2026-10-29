@@ -633,6 +633,70 @@ test('搭建器：添加两个模块 → 键盘下移目录 → catalog 目标�
   await expect(page.getByTestId('page-save-blocked')).toHaveCount(0);
 });
 
+test('搭建器：点卡片选中 → Esc 取消选中 → 检查器回页面设置（Wave 12 S3-R1）', async ({ page }) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/');
+  const nav = page.getByRole('list', { name: '工作台导航' });
+  await nav.getByRole('link', { name: '页面', exact: true }).click();
+  await page.getByRole('link', { name: '首页' }).click();
+  const rows = page.getByTestId('page-modules-list').locator(':scope > li');
+  await expect(rows.first()).toBeVisible();
+
+  // 点第 2 个卡片选中（夹具第 2 个模块恒为 section / gallery，有标题字段；
+  // 第 1 个在新夹具里是目录，检查器没有标题输入框）：Esc 是 document 级
+  //（焦点在哪都收得到）。
+  await page.getByTestId('module-1-select').click();
+  await expect(page.getByTestId('module-1-title')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('module-1-title')).toHaveCount(0);
+  await expect(page.locator('[data-psb="builder-page-settings"]')).toBeVisible();
+});
+
+test('搭建器：确认添加与菜单复制后焦点落检查器字段（Wave 12 S3-R1）', async ({ page }) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/');
+  const nav = page.getByRole('list', { name: '工作台导航' });
+  await nav.getByRole('link', { name: '页面', exact: true }).click();
+  await page.getByRole('link', { name: '首页' }).click();
+  const rows = page.getByTestId('page-modules-list').locator(':scope > li');
+  await expect(rows.first()).toBeVisible();
+  const before = await rows.count();
+
+  // 确认添加：等 SideDialog 关闭完成（Base UI 先把焦点还原到触发器），焦点最终
+  // 落在检查器新模块的标题输入框。
+  await page.getByTestId('builder-add-module').click();
+  const dialog = page.locator('[data-psb="side-dialog"]');
+  await expect(dialog).toBeVisible();
+  await page.getByTestId('builder-add-kind-section').click();
+  await page.getByTestId('builder-add-confirm').click();
+  await expect(dialog).toHaveCount(0);
+  await expect
+    .poll(() => page.evaluate(() => document.activeElement?.id ?? ''), { timeout: 10_000 })
+    .toBe(`module-${String(before)}-title`);
+
+  // 复制路径：键盘开卡片菜单 → 高亮「复制」→ Enter，焦点落到副本的标题输入框。
+  await page.getByTestId(`builder-card-${String(before)}-menu`).focus();
+  await page.keyboard.press('Enter');
+  const popup = page.locator('.psb-row-menu-list');
+  await expect(popup).toBeVisible();
+  await expect(async () => {
+    await page.keyboard.press('ArrowDown');
+    await expect(
+      popup.locator(`[data-psb="module-${String(before)}-duplicate"][data-highlighted]`),
+    ).toHaveCount(1, { timeout: 200 });
+  }).toPass({ timeout: 10_000 });
+  await page.keyboard.press('Enter');
+  await expect
+    .poll(() => page.evaluate(() => document.activeElement?.id ?? ''), { timeout: 10_000 })
+    .toBe(`module-${String(before + 1)}-title`);
+});
+
 test('素材库过滤：类型选 video → 共 0 份；选回 image → 共 11 份（Wave 5 S6-7）', async ({
   page,
 }) => {
