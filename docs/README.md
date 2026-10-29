@@ -194,4 +194,6 @@ status: living
 - [波次 3 收尾批报告（wave11-deploy）](records/2026-10-26-wave3-report.md) —— S0～S6 全落地——卸载器删除用户数据、mock 通路删除与 G-12 四预算首实测、B5 复核（焦点恢复）、B2 五缺口销项、托管出口指引；含每片提交、门禁真实数字、基线重制清单、销项对照表与未验证项
 - [W12 工作树手记：12-A 页面搭建收口（feat/w12-page-builder）](records/2026-10-29-w12-12a-收口手记.md)
 - [W12 工作树手记：12-B 页面搭建收口（feat/w12-page-builder）](records/2026-10-29-w12-12b-收口手记.md)
+- [Wave 13 收官批 · 汇流报告](records/2026-10-29-w13-report.md)
+- [Wave 13 收官批 · 工作树手记](records/2026-10-29-w13-工作树手记.md)
 - [记录层约定](records/README.md) —— docs/records/ 放什么、怎么命名、为什么只增不改；发布与治理变更记录的固定四项
