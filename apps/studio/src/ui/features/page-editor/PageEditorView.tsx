@@ -44,11 +44,14 @@ import type {
   WorkSummaryView,
 } from '../../data/types.js';
 import {
+  collectionPreviewCounts,
   hasInvalidSectionTarget,
   isPageDirty,
+  isPreviewShortcut,
+  issueAnchorSelector,
+  issueModuleIndex,
   sectionTargetOptions,
   usedImageAssetIds,
-  collectionPreviewCounts,
 } from './page-editor-model.js';
 import type {
   CatalogEntryDraft,
@@ -161,11 +164,23 @@ export interface PageEditorViewProps extends PageEditorOptions {
   readonly preview?: PagePreviewState;
   /** 重新探测预览；不传时刷新按钮禁用。 */
   readonly onRefreshPreview?: () => void;
+  /** 站点语言集（S5 预览语言切换；`site.locales` 投影）。 */
+  readonly locales: readonly string[];
+  /** 预览语言（S5）：只影响预览地址，不改编辑对象。 */
+  readonly previewLocale: string;
+  readonly onPreviewLocaleChange: (locale: string) => void;
+  /** 当前页在预览语言下的地址段（S5 iframe 指向本页；空串 = 首页根）。 */
+  readonly previewAddress: string;
+  /** 保存后自动构建进行中（S5）：预览面板显示「正在生成预览…」。 */
+  readonly building?: boolean;
+  /** 自动构建失败（S5）：不阻塞编辑，给一句可手动重试的提示。 */
+  readonly buildFailed?: boolean;
+  /** 「在新窗口打开」（S5）：容器拿同一预览地址开新窗口。 */
+  readonly onOpenPreviewWindow?: (url: string) => void;
 }
 
 export function PageEditorView(props: PageEditorViewProps): ReactElement {
   const text = messages.pages;
-  const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
   // 添加模块面板（SideDialog 是传送门内容，SSR 不输出）；选中的类型在本地。
   const [addOpen, setAddOpen] = useState(false);
   const [addKind, setAddKind] = useState<NewModuleKind | null>(null);
@@ -297,6 +312,79 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
     };
   }, [escArmed, addOpen, pendingRemove, onModuleSelect]);
 
+  // S5：预览模式下 Esc 退出回编辑、Ctrl/Cmd+Enter 切模式——都在 document 级
+  //（焦点常在 iframe 外的按钮上）。Esc 与「取消选中」按 mode 互斥不抢。
+  const onModeChange = props.onModeChange;
+  const mode = props.mode;
+  useEffect(() => {
+    if (typeof document === 'undefined') {
+      return;
+    }
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.defaultPrevented) {
+        return;
+      }
+      if (event.key === 'Escape' && mode === 'preview') {
+        onModeChange('edit');
+        return;
+      }
+      if (isPreviewShortcut(event) && props.state.status === 'ready') {
+        onModeChange(mode === 'edit' ? 'preview' : 'edit');
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [mode, onModeChange, props.state.status]);
+
+  // S5 issue 定位：保存失败的 schema issues 映射到输入框——首个可定位的错误标红
+  // 并滚动到可视区；目标模块没在检查器里时先选中它（字段落地后本效果重跑）。
+  const failureIssues: readonly PageSaveIssue[] = useMemo(
+    () =>
+      props.state.status === 'ready' && props.state.outcome?.kind === 'failed'
+        ? [...(props.state.outcome.issues ?? [])]
+        : [],
+    [props.state],
+  );
+  const firstIssueAnchor = useMemo(() => {
+    for (const issue of failureIssues) {
+      const selector = issueAnchorSelector(issue.path);
+      if (selector !== null) {
+        return selector;
+      }
+    }
+    return null;
+    // issues 数组随 outcome 引用走，内容不变不会重算。
+  }, [failureIssues]);
+  const firstIssueModule = useMemo(() => {
+    for (const issue of failureIssues) {
+      const index = issueModuleIndex(issue.path);
+      if (index !== null) {
+        return index;
+      }
+    }
+    return null;
+  }, [failureIssues]);
+  useEffect(() => {
+    if (firstIssueAnchor === null || typeof document === 'undefined') {
+      return;
+    }
+    const target = document.querySelector<HTMLElement>(firstIssueAnchor);
+    if (target === null) {
+      // 模块字段不在 DOM（检查器没开着）：选中 issue 指向的模块，字段落地后重跑。
+      if (firstIssueModule !== null) {
+        onModuleSelect(firstIssueModule);
+      }
+      return;
+    }
+    target.classList.add('psb-input-error');
+    target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    return () => {
+      target.classList.remove('psb-input-error');
+    };
+  }, [firstIssueAnchor, firstIssueModule, readyModules, onModuleSelect]);
+
   if (props.state.status === 'loading') {
     return (
       <div className="psb-editor-page" data-psb="page-editor">
@@ -416,10 +504,17 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
         <section className="psb-builder-preview" data-psb="builder-preview">
           <PreviewPane
             preview={props.preview}
-            locale={props.sourceLocale}
-            device={device}
-            onDeviceChange={setDevice}
+            locales={props.locales}
+            previewLocale={props.previewLocale}
+            onPreviewLocaleChange={props.onPreviewLocaleChange}
+            previewAddress={props.previewAddress}
+            dirty={dirty}
+            building={props.building === true}
+            {...(props.buildFailed === true ? { buildFailed: true } : {})}
             onRefresh={props.onRefreshPreview}
+            {...(props.onOpenPreviewWindow === undefined
+              ? {}
+              : { onOpenPreviewWindow: props.onOpenPreviewWindow })}
           />
         </section>
       ) : (
@@ -1013,31 +1108,58 @@ function ModuleCardBody(props: {
   );
 }
 
-/** 中栏：预览设备切换、刷新、构建版本/时间与 iframe（或待构建占位）。 */
+/** 预览设备的四档宽度（任务书 §2.1：390 / 767 / 1120 / 1600，顺序即面板顺序）。 */
+const DEVICE_WIDTHS: readonly { readonly width: string; readonly px: number }[] = [
+  { width: '390', px: 390 },
+  { width: '767', px: 767 },
+  { width: '1120', px: 1120 },
+  { width: '1600', px: 1600 },
+];
+
+/**
+ * 中栏（S5 深化）：预览语言按 site.locales 切换、设备宽度四档、iframe 指向当前页
+ * 地址、「在新窗口打开」同一 URL、构建中提示与未保存横幅；Esc 退出归视图层。
+ */
 function PreviewPane(props: {
   preview: PagePreviewState | undefined;
-  locale: string;
-  device: 'desktop' | 'mobile';
-  onDeviceChange: (device: 'desktop' | 'mobile') => void;
+  locales: readonly string[];
+  previewLocale: string;
+  onPreviewLocaleChange: (locale: string) => void;
+  previewAddress: string;
+  dirty: boolean;
+  building: boolean;
+  buildFailed?: boolean;
   onRefresh: (() => void) | undefined;
+  onOpenPreviewWindow?: (url: string) => void;
 }): ReactElement {
   const text = messages.pages.preview;
+  const [deviceWidth, setDeviceWidth] = useState('1120');
   const ready = props.preview !== undefined && props.preview.probe.state === 'ready';
   const buildId = props.preview?.buildId ?? null;
+  const localePath = encodeURIComponent(props.previewLocale);
+  const addressPath =
+    props.previewAddress === '' ? '/' : `/${encodeURIComponent(props.previewAddress)}/`;
   const src =
-    `/api/preview/${encodeURIComponent(props.locale)}/` +
+    `/api/preview/${localePath}${addressPath}` +
     (buildId === null ? '' : `?v=${encodeURIComponent(buildId)}`);
+  const locales = props.locales.length === 0 ? [props.previewLocale] : props.locales;
   return (
     <>
       <div className="psb-builder-preview-bar">
         <SegmentedControl
-          label={text.device}
-          value={props.device}
-          options={[
-            { value: 'desktop', label: text.deviceDesktop },
-            { value: 'mobile', label: text.deviceMobile },
-          ]}
-          onChange={props.onDeviceChange}
+          label={text.previewLocale}
+          value={props.previewLocale}
+          options={locales.map((locale) => ({ value: locale, label: locale }))}
+          onChange={props.onPreviewLocaleChange}
+        />
+        <SegmentedControl
+          label={text.deviceWidth}
+          value={deviceWidth}
+          options={DEVICE_WIDTHS.map((entry) => ({
+            value: entry.width,
+            label: entry.width,
+          }))}
+          onChange={setDeviceWidth}
         />
         <button
           type="button"
@@ -1050,7 +1172,42 @@ function PreviewPane(props: {
         >
           {text.refresh}
         </button>
+        {props.onOpenPreviewWindow === undefined ? null : (
+          <button
+            type="button"
+            className="psb-button psb-button--ghost"
+            data-testid="preview-open-window"
+            onClick={() => {
+              props.onOpenPreviewWindow?.(src);
+            }}
+          >
+            {text.openWindow}
+          </button>
+        )}
       </div>
+      {props.building ? (
+        <p
+          className="psb-builder-preview-note"
+          data-testid="builder-preview-building"
+          role="status"
+        >
+          {text.building}
+        </p>
+      ) : null}
+      {props.buildFailed === true && !props.building ? (
+        <p
+          className="psb-builder-preview-note"
+          data-testid="builder-preview-build-failed"
+          role="alert"
+        >
+          {text.buildFailed}
+        </p>
+      ) : null}
+      {props.dirty ? (
+        <p className="psb-builder-preview-note" data-testid="builder-preview-dirty" role="status">
+          {text.staleBanner}
+        </p>
+      ) : null}
       {props.preview === undefined || !ready ? null : (
         <div className="psb-builder-preview-meta" data-testid="builder-preview-meta">
           <span>{text.builtAtPrefix + formatBuiltAt(props.preview.builtAt)}</span>
@@ -1060,7 +1217,12 @@ function PreviewPane(props: {
         </div>
       )}
       {ready ? (
-        <PreviewFrame src={src} kind="preview" device={props.device} />
+        <PreviewFrame
+          src={src}
+          kind="preview"
+          device="desktop"
+          maxWidth={DEVICE_WIDTHS.find((entry) => entry.width === deviceWidth)?.px ?? 1120}
+        />
       ) : (
         <div className="psb-builder-pending" data-testid="builder-preview-pending">
           <p className="psb-builder-pending-title">{text.pendingTitle}</p>

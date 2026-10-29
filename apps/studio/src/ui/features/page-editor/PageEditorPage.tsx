@@ -11,11 +11,17 @@
  * 编辑，导航状态从 `/api/state` 的派生投影只读展示。
  * 界面层不碰 fs / git（ARCHITECTURE.md §11.1）。
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 
 import { useStudioClient } from '../../data/context.js';
 import { markPreviewStale, previewStaleSince } from '../../app/preview-staleness.js';
+import {
+  initialBuildView,
+  isEventForBuildTask,
+  reduceBuildEvent,
+} from '../../data/build-events.js';
+import type { BuildViewState } from '../../data/build-events.js';
 import type {
   AssetSummaryView,
   CollectionSummaryView,
@@ -60,6 +66,10 @@ export interface PageEditorPageProps {
   readonly pageId: string;
   /** 站点源语言（project.site.sourceLocale）：简介编辑与保存都按它取/放。 */
   readonly sourceLocale: string;
+  /** 站点语言集（`site.locales`，S5 预览语言切换）。 */
+  readonly locales?: readonly string[];
+  /** 地址表（`project.addresses`，S5 iframe 指向当前页）。 */
+  readonly addresses?: Readonly<Record<string, Readonly<Record<string, string>>>>;
   /**
    * 模块字段编辑的候选项（`/api/state` 的同一次快照）：目标页面、合集、
    * 作品与素材。缺省空数组——SSR / 旧调用方仍可渲染只读摘要。
@@ -83,27 +93,71 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
   const [introAll, setIntroAll] = useState<Readonly<Record<string, unknown>>>({});
   // 预览是旁路信息：探测失败/没有构建不影响编辑；undefined = 还没探过。
   const [preview, setPreview] = useState<PagePreviewState | undefined>(undefined);
+  // S5 预览深化：预览语言（只影响预览地址）与自动构建的进行态。
+  const [previewLocale, setPreviewLocale] = useState(props.sourceLocale);
+  const [building, setBuilding] = useState<BuildViewState>(initialBuildView);
+  // 自动构建任务的认领 id：发布任务走同一条事件流，只认领自己发起的构建。
+  const buildTaskId = useRef<string | null>(null);
 
-  const refreshPreview = useCallback((): void => {
-    void Promise.all([
-      client.probePreview(props.sourceLocale),
-      client.previewBuild(props.sourceLocale),
-    ]).then(([probe, build]) => {
-      const buildId = build?.buildId ?? null;
-      const builtAt = build?.builtAt ?? null;
-      setPreview({
-        probe,
-        buildId,
-        builtAt,
-        // 保存 / 换版留下的时间戳跨页面共享；构建比它新时自然恢复最新。
-        stale: build === null ? false : previewStaleSince(builtAt),
-      });
-    });
-  }, [client, props.sourceLocale]);
+  const refreshPreview = useCallback(
+    (locale: string): void => {
+      void Promise.all([client.probePreview(locale), client.previewBuild(locale)]).then(
+        ([probe, build]) => {
+          const buildId = build?.buildId ?? null;
+          const builtAt = build?.builtAt ?? null;
+          setPreview({
+            probe,
+            buildId,
+            builtAt,
+            // 保存 / 换版留下的时间戳跨页面共享；构建比它新时自然恢复最新。
+            stale: build === null ? false : previewStaleSince(builtAt),
+          });
+        },
+      );
+    },
+    [client],
+  );
 
   useEffect(() => {
-    refreshPreview();
-  }, [refreshPreview]);
+    refreshPreview(previewLocale);
+  }, [previewLocale, refreshPreview]);
+
+  // S5 自动构建：进度走既有 SSE（/api/events 三帧事件）；preview.ready 落地后
+  // 重新探测（buildId 变化 → iframe src 变 → 自动刷新）。失败只停状态，不回滚
+  // 保存、不阻塞编辑。
+  useEffect(
+    () =>
+      client.subscribe((event) => {
+        if (event.type === 'preview.ready') {
+          // 完成才探测：precheck/write 之间探测只会拿到旧的清单。
+          refreshPreview(previewLocale);
+          buildTaskId.current = null;
+        }
+        if (!isEventForBuildTask(event, buildTaskId.current)) {
+          return;
+        }
+        setBuilding((previous) => reduceBuildEvent(previous, event));
+      }),
+    [client, previewLocale, refreshPreview],
+  );
+
+  const startAutoBuild = useCallback((): void => {
+    // 副作用不进 state updater（StrictMode 会双跑 updater）；用 ref 占位防重入，
+    // POST 响应落地前事件先到也会因 taskId 不符被忽略。
+    if (buildTaskId.current !== null) {
+      return;
+    }
+    buildTaskId.current = 'pending';
+    setBuilding({ status: 'running', phase: 'queued', done: 0, total: 1 });
+    void client.buildPreview().then((result) => {
+      if (!result.ok) {
+        buildTaskId.current = null;
+        setBuilding({ status: 'failed', errorKind: result.errorKind });
+        return;
+      }
+      buildTaskId.current = result.value.taskId;
+    });
+  }, [client]);
 
   useEffect(() => {
     let alive = true;
@@ -306,6 +360,12 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
           markPreviewStale();
           setPreview((current) => (current === undefined ? current : { ...current, stale: true }));
           props.onSaved?.();
+          // S5 保存后自动构建：只要当前有可看的预览产物就补一次——保存必然使
+          // 产物过期（上面的 markPreviewStale）；probe missing（从未构建）保持
+          // 「去构建」引导。进度走 SSE；失败不回滚保存。
+          if (preview?.probe.state === 'ready') {
+            startAutoBuild();
+          }
         } else {
           patchReady((current) => ({
             ...current,
@@ -321,7 +381,7 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
           }));
         }
       });
-  }, [client, introAll, patchReady, props, state]);
+  }, [client, introAll, patchReady, preview, props, startAutoBuild, state]);
 
   return (
     <PageEditorView
@@ -359,8 +419,21 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
       onCatalogEntryMove={onCatalogEntryMove}
       onCatalogEntryMoveTo={onCatalogEntryMoveTo}
       onSave={onSave}
+      locales={props.locales ?? [props.sourceLocale]}
+      previewLocale={previewLocale}
+      onPreviewLocaleChange={setPreviewLocale}
+      previewAddress={props.addresses?.[previewLocale]?.[props.pageId] ?? ''}
+      building={building.status === 'running'}
+      {...(building.status === 'failed' ? { buildFailed: true } : {})}
+      onOpenPreviewWindow={(url) => {
+        if (typeof window !== 'undefined') {
+          window.open(url, '_blank', 'noopener');
+        }
+      }}
       {...(preview === undefined ? {} : { preview })}
-      onRefreshPreview={refreshPreview}
+      onRefreshPreview={() => {
+        refreshPreview(previewLocale);
+      }}
     />
   );
 }

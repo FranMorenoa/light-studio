@@ -1214,6 +1214,12 @@ body:has(.psb-theme) {
   cursor: not-allowed;
 }
 
+/* 保存失败的字段定位（Wave 12 S5）：issue.path 映射到的控件描红边。 */
+.psb-input-error,
+.psb-input-error.psb-input {
+  border-color: var(--psb-danger);
+}
+
 .psb-input[aria-invalid='true'] {
   border-color: var(--psb-danger);
 }

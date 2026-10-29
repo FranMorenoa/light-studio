@@ -513,6 +513,8 @@ function MainArea(props: {
               key={props.route.pageId}
               pageId={props.route.pageId}
               sourceLocale={data.project.site.sourceLocale}
+              locales={data.project.site.locales}
+              addresses={data.project.addresses}
               pages={data.pages ?? []}
               collections={data.collections ?? []}
               works={data.works ?? []}

@@ -1041,3 +1041,83 @@ function stringMap(value: unknown): Record<string, string> {
   }
   return result;
 }
+
+/* ------------------------------------------------------------------ */
+/* S5 保存与预览循环：快捷键判断与保存失败 issue 定位（纯函数）            */
+/* ------------------------------------------------------------------ */
+
+/** Ctrl/Cmd+Enter 切预览模式（S5），排除 Alt / Shift 组合。 */
+export function isPreviewShortcut(event: {
+  readonly key: string;
+  readonly ctrlKey: boolean;
+  readonly metaKey: boolean;
+  readonly altKey: boolean;
+  readonly shiftKey: boolean;
+}): boolean {
+  return (
+    (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key === 'Enter'
+  );
+}
+
+/**
+ * 保存失败 schema issue 的 path → 输入框定位：能映射到界面控件的返回 CSS
+ * 选择器，映射不到（复选框、整对象、未知路径）返回 null——只列在失败摘要里，
+ * 不硬定位。path 是相对页面实体根的键路径（如 `modules.0.entries.1.target`）。
+ */
+export function issueAnchorSelector(path: string): string | null {
+  const segments = path.split('.');
+  if (segments[0] === 'title' && segments.length === 1) {
+    return '#page-editor-title';
+  }
+  if (segments[0] === 'intro' && segments.length === 1) {
+    return '#page-editor-intro';
+  }
+  if (segments[0] !== 'modules') {
+    return null;
+  }
+  const moduleIndex = segments[1];
+  const rest = segments.slice(2);
+  if (moduleIndex === undefined || rest.length === 0) {
+    return null;
+  }
+  if (rest[0] === 'title' && rest.length === 1) {
+    return `[data-testid="module-${moduleIndex}-title"]`;
+  }
+  if (rest[0] === 'intro') {
+    return `[data-testid^="module-${moduleIndex}-intro-"]`;
+  }
+  if (rest[0] === 'source') {
+    return `[data-testid="module-${moduleIndex}-source-mode"]`;
+  }
+  if (rest[0] === 'entries') {
+    const entryIndex = rest[1];
+    const field = rest[2];
+    if (entryIndex === undefined || field === undefined) {
+      return null;
+    }
+    const prefix = `module-${moduleIndex}-entry-${entryIndex}`;
+    if (field === 'title' || field === 'intro') {
+      return `[data-testid="${prefix}-${field}"]`;
+    }
+    if (field === 'imageAssetId') {
+      return `[data-testid="${prefix}-image-pick"]`;
+    }
+    if (field === 'target') {
+      return `[data-testid="${prefix}-target-kind"]`;
+    }
+    if (field === 'showCount') {
+      return `[data-testid="${prefix}-show-count"]`;
+    }
+  }
+  return null;
+}
+
+/** issue path 指向的模块下标（`modules.N.…`）；页面级 path 给 null。 */
+export function issueModuleIndex(path: string): number | null {
+  const segments = path.split('.');
+  if (segments[0] !== 'modules') {
+    return null;
+  }
+  const index = Number(segments[1]);
+  return Number.isInteger(index) && index >= 0 ? index : null;
+}

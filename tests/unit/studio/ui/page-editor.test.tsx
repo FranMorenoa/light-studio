@@ -59,6 +59,9 @@ import { withImageStore } from './image-store-fixture.js';
 import {
   addFixedWorks,
   collectionPreviewCounts,
+  isPreviewShortcut,
+  issueAnchorSelector,
+  issueModuleIndex,
   moveCatalogEntryTo,
   moveFixedWorkTo,
   usedImageAssetIds,
@@ -151,6 +154,12 @@ function renderView(
     preview?: PagePreviewState;
     onRefreshPreview?: () => void;
     onSave?: () => void;
+    locales?: readonly string[];
+    previewLocale?: string;
+    onPreviewLocaleChange?: (locale: string) => void;
+    previewAddress?: string;
+    building?: boolean;
+    onOpenPreviewWindow?: (url: string) => void;
   } = {},
 ): string {
   // S4 起视图内有取图 hooks（缩略图）：桩只让 useImageStore 不抛错，
@@ -196,6 +205,14 @@ function renderView(
           ? {}
           : { onRefreshPreview: overrides.onRefreshPreview }),
         onSave: overrides.onSave ?? (() => undefined),
+        locales: overrides.locales ?? ['zh-CN'],
+        previewLocale: overrides.previewLocale ?? 'zh-CN',
+        onPreviewLocaleChange: overrides.onPreviewLocaleChange ?? (() => undefined),
+        previewAddress: overrides.previewAddress ?? '',
+        ...(overrides.building === true ? { building: true } : {}),
+        ...(overrides.onOpenPreviewWindow === undefined
+          ? {}
+          : { onOpenPreviewWindow: overrides.onOpenPreviewWindow }),
       }),
     ),
   );
@@ -1513,7 +1530,7 @@ describe('W12 S3 搭建器外壳（PageEditorView 渲染）', () => {
     const out = renderView(ready, { mode: 'preview' });
     expect(out).toContain('data-psb="builder-preview"');
     expect(out).toContain(TEXT.preview.pendingTitle);
-    expect(out).toContain(TEXT.preview.deviceDesktop);
+    expect(out).toContain('设备宽度');
     expect(out).not.toContain('data-psb="builder-grid"');
     expect(out).not.toContain('data-testid="builder-cards"');
   });
@@ -1857,5 +1874,183 @@ describe('W12 S4 取材器（SSR 渲染）', () => {
     expect(out).toContain('data-testid="module-0-entry-0-section-option-1"');
     expect(out).toContain('>近作</option>');
     expect(out).not.toContain('第 1 节');
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* W12 S5：保存与预览循环（issue 映射 / 快捷键 / 预览栏深化）              */
+/* ------------------------------------------------------------------ */
+
+describe('W12 S5 issue 定位映射（纯函数）', () => {
+  it('issueAnchorSelector：页面字段与模块字段都映射到控件；未知 path 给 null', () => {
+    expect(issueAnchorSelector('title')).toBe('#page-editor-title');
+    expect(issueAnchorSelector('intro')).toBe('#page-editor-intro');
+    expect(issueAnchorSelector('modules.0.title')).toBe('[data-testid="module-0-title"]');
+    expect(issueAnchorSelector('modules.2.intro')).toBe('[data-testid^="module-2-intro-"]');
+    expect(issueAnchorSelector('modules.1.source.mode')).toBe(
+      '[data-testid="module-1-source-mode"]',
+    );
+    expect(issueAnchorSelector('modules.0.entries.1.title')).toBe(
+      '[data-testid="module-0-entry-1-title"]',
+    );
+    expect(issueAnchorSelector('modules.0.entries.0.intro')).toBe(
+      '[data-testid="module-0-entry-0-intro"]',
+    );
+    expect(issueAnchorSelector('modules.0.entries.0.imageAssetId')).toBe(
+      '[data-testid="module-0-entry-0-image-pick"]',
+    );
+    expect(issueAnchorSelector('modules.0.entries.0.target')).toBe(
+      '[data-testid="module-0-entry-0-target-kind"]',
+    );
+    expect(issueAnchorSelector('modules.0.entries.0.showCount')).toBe(
+      '[data-testid="module-0-entry-0-show-count"]',
+    );
+    // 映射不到：复选框 / 未知键 / 空 path / 数组整体
+    expect(issueAnchorSelector('withdrawn')).toBeNull();
+    expect(issueAnchorSelector('modules')).toBeNull();
+    expect(issueAnchorSelector('modules.0.entries')).toBeNull();
+    expect(issueAnchorSelector('modules.0.entries.9.unknownField')).toBeNull();
+    expect(issueAnchorSelector('navigation')).toBeNull();
+    expect(issueAnchorSelector('')).toBeNull();
+  });
+
+  it('issueModuleIndex：modules.N.* 给 N；页面级给 null', () => {
+    expect(issueModuleIndex('modules.3.title')).toBe(3);
+    expect(issueModuleIndex('modules.0.entries.1.target')).toBe(0);
+    expect(issueModuleIndex('title')).toBeNull();
+    expect(issueModuleIndex('modules')).toBeNull();
+    expect(issueModuleIndex('modules.x.title')).toBeNull();
+  });
+
+  it('isPreviewShortcut：Ctrl/Cmd+Enter 可用，Alt/Shift 组合与其它键不行', () => {
+    expect(
+      isPreviewShortcut({
+        key: 'Enter',
+        ctrlKey: true,
+        metaKey: false,
+        altKey: false,
+        shiftKey: false,
+      }),
+    ).toBe(true);
+    expect(
+      isPreviewShortcut({
+        key: 'Enter',
+        ctrlKey: false,
+        metaKey: true,
+        altKey: false,
+        shiftKey: false,
+      }),
+    ).toBe(true);
+    expect(
+      isPreviewShortcut({
+        key: 'Enter',
+        ctrlKey: true,
+        metaKey: false,
+        altKey: true,
+        shiftKey: false,
+      }),
+    ).toBe(false);
+    expect(
+      isPreviewShortcut({
+        key: 'Enter',
+        ctrlKey: true,
+        metaKey: false,
+        altKey: false,
+        shiftKey: true,
+      }),
+    ).toBe(false);
+    expect(
+      isPreviewShortcut({
+        key: 's',
+        ctrlKey: true,
+        metaKey: false,
+        altKey: false,
+        shiftKey: false,
+      }),
+    ).toBe(false);
+    expect(
+      isPreviewShortcut({
+        key: 'Enter',
+        ctrlKey: false,
+        metaKey: false,
+        altKey: false,
+        shiftKey: false,
+      }),
+    ).toBe(false);
+  });
+});
+
+describe('W12 S5 预览栏深化（PageEditorView 渲染）', () => {
+  const saved = draftOf(MODULES_FRONTMATTER);
+  const ready = { status: 'ready' as const, draft: saved, saved, saving: false, outcome: null };
+
+  const READY_PREVIEW: PagePreviewState = {
+    probe: { state: 'ready' },
+    buildId: 'b1',
+    builtAt: null,
+    stale: true,
+  };
+
+  it('预览模式：语言按 locales 切换、设备宽度四档、构建中提示；iframe 指向当前页地址', () => {
+    const out = renderView(ready, {
+      mode: 'preview',
+      locales: ['zh-CN', 'en'],
+      previewLocale: 'zh-CN',
+      previewAddress: 'portfolio',
+      building: true,
+      preview: READY_PREVIEW,
+    });
+    expect(out).toContain('预览语言');
+    expect(out).toContain('设备宽度');
+    expect(out).toContain('>390</button>');
+    expect(out).toContain('>767</button>');
+    expect(out).toContain('>1120</button>');
+    expect(out).toContain('>1600</button>');
+    expect(out).toContain('data-testid="builder-preview-building"');
+    expect(out).toContain('正在生成预览…');
+    expect(out).not.toContain('data-testid="builder-preview-dirty"');
+    // iframe 指向当前页地址（地址段进 URL），不是首页根；buildId 做缓存失效。
+    expect(out).toContain('/api/preview/zh-CN/portfolio/?v=b1');
+  });
+
+  it('预览模式：草稿未保存时显示「预览是上次保存的版本」横幅', () => {
+    const edited: PageDraft = { ...saved, title: '改了没存' };
+    const out = renderView(
+      { status: 'ready', draft: edited, saved, saving: false, outcome: null },
+      { mode: 'preview', previewLocale: 'zh-CN', previewAddress: '', preview: READY_PREVIEW },
+    );
+    expect(out).toContain('data-testid="builder-preview-dirty"');
+    expect(out).toContain('预览是上次保存的版本');
+  });
+
+  it('预览模式：新窗口按钮在位（容器接了 onOpenPreviewWindow 才出现）；构建失败给重试提示', () => {
+    const base = {
+      mode: 'preview' as const,
+      previewLocale: 'zh-CN',
+      previewAddress: '',
+      preview: READY_PREVIEW,
+    };
+    const plain = renderView(ready, base);
+    expect(plain).not.toContain('data-testid="preview-open-window"');
+
+    const wired = renderView(ready, {
+      ...base,
+      onOpenPreviewWindow: () => undefined,
+    });
+    expect(wired).toContain('data-testid="preview-open-window"');
+    expect(wired).toContain('在新窗口打开');
+    // iframe src 与新窗口共用同一地址（视图只算一次）。
+    expect(wired).toContain('/api/preview/zh-CN/?v=b1');
+  });
+
+  it('预览语言切换反映到 iframe 地址；地址为空指到首页根', () => {
+    const out = renderView(ready, {
+      mode: 'preview',
+      locales: ['zh-CN', 'en'],
+      previewLocale: 'en',
+      previewAddress: 'about',
+      preview: READY_PREVIEW,
+    });
+    expect(out).toContain('/api/preview/en/about/');
   });
 });

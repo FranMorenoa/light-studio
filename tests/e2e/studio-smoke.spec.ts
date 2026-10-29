@@ -800,6 +800,107 @@ test('搭建器取材器：Drawer 选 3 张作品 → 保存 → 预览出现 3 
     .toBe('ready');
 });
 
+test('搭建器保存与预览循环：脏横幅 → 保存后自动构建 → 预览里标题变化（Wave 12 S5）', async ({
+  page,
+}) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/');
+  const nav = page.getByRole('list', { name: '工作台导航' });
+  await nav.getByRole('link', { name: '页面', exact: true }).click();
+  await expect(page.getByRole('link', { name: '首页' })).toBeVisible();
+
+  // 独立页面承载本用例：custom 页（有 hero 标题的版式）。
+  const created = await page.evaluate(async () => {
+    const token = window.sessionStorage.getItem('psb.studio.token') ?? '';
+    const response = await fetch('/api/content/page', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-psb-token': token },
+      body: JSON.stringify({ kind: 'custom', title: '预览循环', address: 'preview-loop' }),
+    });
+    return (await response.json()) as { ok: boolean; value?: { id: string } };
+  });
+  expect(created.ok).toBe(true);
+  const pageId = created.value?.id ?? '';
+  expect(pageId).not.toBe('');
+
+  await page.goto(`#/pages/${pageId}`);
+  await expect(page.locator('[data-psb="builder-grid"]')).toBeVisible();
+
+  // 加展列模块、填模块标题（模块改动即脏），先保存一次（此时还没有预览产物，
+  // 不触发自动构建）。
+  await page.getByTestId('builder-add-module').click();
+  const dialog = page.locator('[data-psb="side-dialog"]');
+  await expect(dialog).toBeVisible();
+  await page.getByTestId('builder-add-kind-gallery').click();
+  await page.getByTestId('builder-add-confirm').click();
+  await expect(dialog).toHaveCount(0);
+  await page.getByTestId('module-0-title').fill('看板');
+  await page.getByRole('button', { name: '保存', exact: true }).click();
+  await expect(page.getByText('已保存。')).toBeVisible({ timeout: 30_000 });
+
+  // 手动构建一次预览：之后保存时预览才是「过期」状态，自动构建才触发。
+  await nav.getByRole('link', { name: '预览', exact: true }).click();
+  await page.getByRole('button', { name: '构建预览' }).click();
+  await expect(page.locator('.psb-preview-status')).toContainText('构建完成', {
+    timeout: 120_000,
+  });
+
+  await page.goto(`#/pages/${pageId}`);
+  await expect(page.locator('[data-psb="builder-grid"]')).toBeVisible();
+
+  // 改页面标题 → 不保存直接切预览：脏横幅出现；回编辑保存 → 自动构建跑起来
+  //（「正在生成预览…」出现再消失），完成后预览里标题是新值。
+  await page.locator('#page-editor-title').fill('预览循环（改）');
+  await page.getByRole('button', { name: '预览', exact: true }).click();
+  await expect(page.getByTestId('builder-preview-dirty')).toBeVisible();
+  await page.getByRole('button', { name: '编辑', exact: true }).click();
+
+  const buildRequests: string[] = [];
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname === '/api/build') {
+      buildRequests.push(request.method());
+    }
+  });
+  await page.getByRole('button', { name: '保存', exact: true }).click();
+  await expect(page.getByText('已保存。')).toBeVisible({ timeout: 30_000 });
+  // 保存后恰好自动补一次构建（小项目构建秒级完成，「正在生成预览…」一闪而过，
+  // 稳定断言是「发出一次 /api/build」+ 完成后徽章转「已是保存后的内容」；
+  // 生成中提示行的渲染归单测）。
+  await expect.poll(() => buildRequests.length, { timeout: 30_000 }).toBe(1);
+
+  // 预览模式：自动构建完成后徽章转「已是保存后的内容」，iframe 指向本页地址，
+  // 标题已是保存后的新值。
+  await page.getByRole('button', { name: '预览', exact: true }).click();
+  await expect(page.locator('[data-testid="builder-preview-meta"] .psb-badge')).toHaveText(
+    '预览已是保存后的内容',
+    { timeout: 120_000 },
+  );
+  await expect
+    .poll(
+      async () => {
+        const iframeHandle = await page.locator('[data-psb="preview-frame"]').elementHandle();
+        const previewFrame = iframeHandle === null ? null : await iframeHandle.contentFrame();
+        if (previewFrame === null) {
+          return '';
+        }
+        try {
+          return await previewFrame.evaluate(() => document.title);
+        } catch {
+          return '';
+        }
+      },
+      { timeout: 30_000 },
+    )
+    .toContain('预览循环（改）');
+
+  // Esc 退出预览回编辑（任务书 §2.11）。
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-psb="builder-grid"]')).toBeVisible();
+});
+
 test('素材库过滤：类型选 video → 共 0 份；选回 image → 共 11 份（Wave 5 S6-7）', async ({
   page,
 }) => {
