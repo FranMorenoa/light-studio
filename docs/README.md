@@ -112,7 +112,7 @@ status: living
 - [Wave 10 任务书：发布工程化与人工验收收口](dev/wave10-brief.md)
 - [波次 3 任务书：Wave 11 收官 + 部署出口 S1 + B5 复核 + B2 五缺口销项](dev/wave11-deploy-brief.md) —— 单树收尾批——卸载器删除用户数据、清 mock 与 G-12 勾选框、托管指引文档、易漏规则复核，并销项 B2 留下的五个运行时/数据面缺口
 - [波次 12 任务书：页面搭建（产品主功能）](dev/wave12-page-building-brief.md) —— 把「页面搭建」立成产品主功能——页面生命周期、导航、模块组装、三类取材器、保存预览闭环、多语言填充与页面结构编辑，分 12-A 收口与 12-B 深化两期
-- [波次 13 任务书：收官批（窄屏降抽屉 + 检查更新 + 两枚小项）](dev/wave13-finish-brief.md) —— 除人工项外工程遗留一次收清——搭建器 <1200px 降抽屉、壳内检查更新（手动提示形态，ADR-0060）、skill-commands §9 断言脚本、英文 i18n 缺口
+- [Wave 13 · 收官批任务书：窄屏降抽屉 + 检查更新（手动提示）+ 两枚小项](dev/wave13-finish-brief.md)
 - [Wave 4 单树任务书：素材库、组照、合集树、页面编辑](dev/wave4-brief.md)
 - [Wave 4 两棵树的任务书（素材与组照 / 合集与页面）](dev/wave4-prompts.md)
 - [Wave 5 单树任务书：发布链路、模板换版、页面模块编排、e2e 扩容](dev/wave5-brief.md)
