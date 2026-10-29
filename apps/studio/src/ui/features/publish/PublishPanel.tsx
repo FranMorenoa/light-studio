@@ -20,6 +20,7 @@ import type { StudioClient } from '../../data/client.js';
 import type { PublishRecordPayload } from '../../data/types.js';
 import {
   canPublish,
+  diagnosticsForPage,
   failureText,
   filePathForTarget,
   initialPrecheck,
@@ -49,6 +50,8 @@ export interface PublishPanelProps {
   readonly locale: string;
   /** 预览构建入口（`dist-missing` 的行内提示用它给「先构建再导出」一条出路）。 */
   readonly onBuild: () => void;
+  /** 最近编辑的页面（S11「本页待处理」范围；undefined = 没有页面语境）。 */
+  readonly pageScope?: Readonly<{ readonly id: string; readonly title: string }>;
 }
 
 export function PublishPanel(props: PublishPanelProps): ReactElement {
@@ -227,6 +230,7 @@ export function PublishPanel(props: PublishPanelProps): ReactElement {
 
   return (
     <PublishPanelView
+      {...(props.pageScope === undefined ? {} : { pageScope: props.pageScope })}
       buildId={props.buildId}
       siteName={props.siteName}
       locale={props.locale}
@@ -254,6 +258,8 @@ export function PublishPanel(props: PublishPanelProps): ReactElement {
 }
 
 export interface PublishPanelViewProps {
+  /** 最近编辑的页面（S11「本页待处理」；undefined = 无页面语境不渲染该区）。 */
+  readonly pageScope?: Readonly<{ readonly id: string; readonly title: string }>;
   readonly buildId: string | null;
   readonly siteName: string;
   readonly locale: string;
@@ -345,6 +351,40 @@ export function PublishPanelView(props: PublishPanelViewProps): ReactElement {
               />
             </div>
           ) : null}
+
+          {props.precheck.status === 'ready' && props.pageScope !== undefined
+            ? (() => {
+                const scope = props.pageScope;
+                const pageItems = diagnosticsForPage(props.precheck.pending, scope.id);
+                if (pageItems.length === 0) {
+                  return null;
+                }
+                return (
+                  <div
+                    className="psb-publish-page-pending"
+                    data-testid="publish-page-pending"
+                    role="status"
+                  >
+                    <p>
+                      {interpolate(text.pagePendingHeading, {
+                        title: scope.title,
+                        count: pageItems.length,
+                      })}
+                    </p>
+                    <ul className="psb-issue-list">
+                      {pageItems.map((item, index) => (
+                        <li key={`${item.code}:${String(index)}`}>
+                          <code>{item.code}</code> <span>{item.message}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <a className="psb-button psb-button--ghost" href={`#/pages/${scope.id}`}>
+                      {text.goCheckPage}
+                    </a>
+                  </div>
+                );
+              })()
+            : null}
 
           {props.precheck.status === 'ready' && props.precheck.blocking.length > 0 ? (
             <BlockingList

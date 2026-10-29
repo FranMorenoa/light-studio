@@ -1152,6 +1152,78 @@ function stringMap(value: unknown): Record<string, string> {
 }
 
 /* ------------------------------------------------------------------ */
+/* S11 页内校验汇总：待处理项清单（纯函数，不阻断保存）                    */
+/* ------------------------------------------------------------------ */
+
+/** 待处理项的种类（任务书 §2.10 的页内内联校验口径）。 */
+export type PagePendingKind =
+  | 'pageTitle'
+  | 'moduleTitle'
+  | 'entryTitle'
+  | 'entryTargetMissing'
+  | 'sectionTargetInvalid'
+  | 'followCollectionMissing';
+
+/** 一条待处理项：`moduleIndex` 为 null 表示页面级（标题），其余按模块下标跳转。 */
+export interface PagePendingItem {
+  readonly kind: PagePendingKind;
+  readonly moduleIndex: number | null;
+}
+
+/**
+ * 本页的待处理项清单（页内汇总条的数据源，S11）：页面标题、章节/展列与目录
+ * 条目的标题、目录条目的 missing 目标、失效的 section 目标、follow 的合集
+ * 不存在。全部是「发布前值得处理」的提示，不阻断保存（诊断 code 仍由检查链
+ * 事后报，这里零新增 code）。
+ */
+export function pagePendingItems(
+  draft: PageDraft,
+  collections: readonly CollectionSummaryView[],
+): readonly PagePendingItem[] {
+  const items: PagePendingItem[] = [];
+  if (draft.title.trim() === '') {
+    items.push({ kind: 'pageTitle', moduleIndex: null });
+  }
+  const knownCollections = new Set(collections.map((collection) => collection.id));
+  for (let index = 0; index < draft.modules.length; index += 1) {
+    const content = draft.modules[index]?.content;
+    if (content === undefined || content.type === 'unknown') {
+      continue;
+    }
+    if ((content.type === 'section' || content.type === 'gallery') && content.title.trim() === '') {
+      items.push({ kind: 'moduleTitle', moduleIndex: index });
+    }
+    if (content.type === 'section' && content.source?.mode === 'follow') {
+      if (!knownCollections.has(content.source.collectionId)) {
+        items.push({ kind: 'followCollectionMissing', moduleIndex: index });
+      }
+    }
+    if (content.type === 'gallery' && content.source?.mode === 'follow') {
+      if (!knownCollections.has(content.source.collectionId)) {
+        items.push({ kind: 'followCollectionMissing', moduleIndex: index });
+      }
+    }
+    if (content.type !== 'catalog') {
+      continue;
+    }
+    for (const entry of content.entries) {
+      if (entry.title.trim() === '') {
+        items.push({ kind: 'entryTitle', moduleIndex: index });
+      }
+      if (entry.target.kind === 'missing') {
+        items.push({ kind: 'entryTargetMissing', moduleIndex: index });
+      } else if (
+        entry.target.kind === 'section' &&
+        !isSectionTargetValid(draft.modules, entry.target.index)
+      ) {
+        items.push({ kind: 'sectionTargetInvalid', moduleIndex: index });
+      }
+    }
+  }
+  return items;
+}
+
+/* ------------------------------------------------------------------ */
 /* S7 页面结构与地址：父级选项与同级换位（纯函数）                        */
 /* ------------------------------------------------------------------ */
 

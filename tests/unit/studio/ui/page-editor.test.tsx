@@ -35,6 +35,7 @@ import {
   duplicateTitleModules,
   insertModuleGroup,
   isPageDirty,
+  pagePendingItems,
   isSectionTargetValid,
   moveCatalogEntry,
   moveFixedWork,
@@ -2337,5 +2338,92 @@ describe('W12 S9 多语言填充（SSR 渲染）', () => {
     expect(out).toContain('data-testid="module-0-intro-tab-en"');
     expect(out).toContain('en · 未填写');
     expect(out).toContain('data-testid="module-0-intro-zh-CN"');
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* W12 S11 校验与发布安全网：页内汇总条 + 发布面板按页过滤                   */
+/* ------------------------------------------------------------------ */
+
+describe('W12 S11 页内待处理项（page-editor-model）', () => {
+  it('页面标题为空给 pageTitle（moduleIndex null）；其余干净给空数组', () => {
+    const draft: PageDraft = { ...CLEAN_DRAFT, title: '' };
+    expect(pagePendingItems(draft, COLLECTIONS)).toEqual([
+      { kind: 'pageTitle', moduleIndex: null },
+    ]);
+    expect(pagePendingItems(CLEAN_DRAFT, COLLECTIONS)).toEqual([]);
+  });
+
+  it('章节/展列空标题、目录条目 missing 目标与空标题、失效 section 目标、follow 合集不存在都计入', () => {
+    const modules = readModules({
+      modules: [
+        {
+          type: 'section',
+          title: '',
+          intro: {},
+          source: { mode: 'follow', collectionId: 'ghost' },
+        },
+        {
+          type: 'catalog',
+          entries: [
+            {
+              title: '',
+              intro: '',
+              imageAssetId: null,
+              target: { kind: 'missing' },
+              showCount: false,
+            },
+            {
+              title: '去失效章节',
+              intro: '',
+              imageAssetId: null,
+              target: { kind: 'section', index: 9 },
+              showCount: false,
+            },
+          ],
+        },
+        { type: 'gallery', title: '', source: { mode: 'fixed', workIds: [] } },
+      ],
+    });
+    const items = pagePendingItems({ ...CLEAN_DRAFT, modules }, COLLECTIONS);
+    expect(items).toEqual([
+      { kind: 'moduleTitle', moduleIndex: 0 },
+      { kind: 'followCollectionMissing', moduleIndex: 0 },
+      { kind: 'entryTitle', moduleIndex: 1 },
+      { kind: 'entryTargetMissing', moduleIndex: 1 },
+      { kind: 'sectionTargetInvalid', moduleIndex: 1 },
+      { kind: 'moduleTitle', moduleIndex: 2 },
+    ]);
+  });
+});
+
+describe('W12 S11 页内汇总条（SSR 渲染）', () => {
+  it('有待处理项时画布顶部出汇总条与跳转按钮；干净时不渲染', () => {
+    const modules = readModules({
+      modules: [
+        {
+          type: 'catalog',
+          entries: [
+            {
+              title: '去未知页',
+              intro: '',
+              imageAssetId: null,
+              target: { kind: 'missing' },
+              showCount: false,
+            },
+          ],
+        },
+      ],
+    });
+    const withIssue = renderView(readyState({ draft: { ...CLEAN_DRAFT, title: '', modules } }), {
+      collections: COLLECTIONS,
+    });
+    expect(withIssue).toContain('data-testid="builder-pending-bar"');
+    expect(withIssue).toContain('本页 2 处待处理');
+    expect(withIssue).toContain('data-testid="builder-pending-jump-0"');
+    expect(withIssue).toContain('页面标题');
+
+    const clean = renderView(readyState(), { collections: COLLECTIONS });
+    expect(clean).not.toContain('data-testid="builder-pending-bar"');
   });
 });

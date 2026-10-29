@@ -48,6 +48,7 @@ import {
   collectionPreviewCounts,
   duplicateTitleModules,
   expandCollectionWorkIds,
+  pagePendingItems,
   hasInvalidSectionTarget,
   isPageDirty,
   isPreviewShortcut,
@@ -68,6 +69,7 @@ import type {
   PageDraft,
   PageModuleDraft,
   PageModuleContent,
+  PagePendingItem,
 } from './page-editor-model.js';
 
 /** 保存失败时信封 schema 载荷的一条 issue（path / expected / received）。 */
@@ -601,6 +603,24 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
               </p>
             ) : (
               <>
+                <PagePendingBar
+                  items={pagePendingItems(current.draft, props.collections)}
+                  onSelectModule={(index) => {
+                    props.onModuleSelect(index);
+                    if (typeof document !== 'undefined') {
+                      document
+                        .querySelector(`[data-testid="builder-card-${String(index)}"]`)
+                        ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                    }
+                  }}
+                  onFocusTitle={() => {
+                    if (typeof document !== 'undefined') {
+                      const title = document.getElementById('page-editor-title');
+                      title?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                      title?.focus();
+                    }
+                  }}
+                />
                 {modules.length === 0 ? (
                   <p className="psb-builder-empty" data-testid="page-modules-empty" tabIndex={-1}>
                     {text.modulesSection.empty}
@@ -971,6 +991,51 @@ function ModuleRail(props: {
         </li>
       ))}
     </ol>
+  );
+}
+
+/**
+ * 页内校验汇总条（S11，任务书 §2.10）：「本页 N 处待处理」+ 逐项跳转按钮——
+ * 页面级（标题）聚焦标题输入框，模块级选中对应模块并把画布卡片滚进可视区。
+ * 纯提示不阻断保存；条目口径见 pagePendingItems（零新增诊断 code）。
+ */
+function PagePendingBar(props: {
+  items: readonly PagePendingItem[];
+  onSelectModule: (index: number) => void;
+  onFocusTitle: () => void;
+}): ReactElement | null {
+  const text = messages.pages.builder;
+  if (props.items.length === 0) {
+    return null;
+  }
+  return (
+    <div className="psb-builder-pending-bar" data-testid="builder-pending-bar">
+      <span className="psb-builder-pending-heading">
+        {interpolate(text.pendingHeading, { count: props.items.length })}
+      </span>
+      <span className="psb-builder-pending-jumps">
+        {props.items.map((item, index) => (
+          <button
+            key={`${item.kind}:${String(item.moduleIndex)}:${String(index)}`}
+            type="button"
+            className="psb-button psb-button--ghost"
+            data-testid={`builder-pending-jump-${String(index)}`}
+            onClick={(event: MouseEvent) => {
+              event.stopPropagation();
+              if (item.moduleIndex === null) {
+                props.onFocusTitle();
+              } else {
+                props.onSelectModule(item.moduleIndex);
+              }
+            }}
+          >
+            {item.moduleIndex === null
+              ? text.pendingPageTitle
+              : interpolate(text.pendingModule, { index: item.moduleIndex + 1 })}
+          </button>
+        ))}
+      </span>
+    </div>
   );
 }
 

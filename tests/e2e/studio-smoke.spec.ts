@@ -1695,3 +1695,102 @@ test('搭建器多语言预览：该页在 en 无地址 → 切预览语言出�
   await expect(page.getByTestId('builder-preview-unpublished')).toHaveCount(0);
   await expect(page.locator('[data-psb="preview-frame"]')).toBeVisible();
 });
+
+test('校验安全网：missing 目标 → 页内汇总条 → 发布面板出现本页提示（Wave 12 S11）', async ({
+  page,
+}) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/');
+  const nav = page.getByRole('list', { name: '工作台导航' });
+
+  // 自建页 + 一个 missing 目标的目录条目（可保存，发布前需处理；幂等复用）。
+  const pageId = await page.evaluate(async () => {
+    const token = window.sessionStorage.getItem('psb.studio.token') ?? '';
+    const headers = { 'content-type': 'application/json', 'x-psb-token': token };
+    for (let attempt = 0; attempt < 60; attempt += 1) {
+      const probe = (await (await fetch('/api/state', { headers })).json()) as { ok: boolean };
+      if (probe.ok) {
+        break;
+      }
+      await new Promise((resolve) => {
+        setTimeout(resolve, 500);
+      });
+    }
+    const state = (await (await fetch('/api/state', { headers })).json()) as {
+      ok: boolean;
+      value?: { project?: { addresses?: Record<string, Record<string, string>> } };
+    };
+    let id = '';
+    for (const table of Object.values(state.value?.project?.addresses ?? {})) {
+      for (const [entityId, address] of Object.entries(table)) {
+        if (address === 'pending-e2e') {
+          id = entityId;
+        }
+      }
+    }
+    if (id === '') {
+      const created = await fetch('/api/content/page', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ kind: 'custom', title: '安全网', address: 'pending-e2e' }),
+      });
+      const body = (await created.json()) as { ok: boolean; value?: { id: string } };
+      id = body.ok ? (body.value?.id ?? '') : '';
+    }
+    if (id === '') {
+      return '';
+    }
+    await fetch('/api/save', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        kind: 'page',
+        id,
+        patch: {
+          modules: [
+            {
+              type: 'catalog',
+              entries: [
+                {
+                  title: '占位条目',
+                  intro: '',
+                  imageAssetId: null,
+                  target: { kind: 'missing' },
+                  showCount: false,
+                },
+              ],
+            },
+          ],
+        },
+      }),
+    });
+    return id;
+  });
+  expect(pageId).not.toBe('');
+
+  // 打开该页搭建器：页内汇总条出现（1 处待处理 = missing 目标），点跳转选中模块。
+  await page.goto(`#/pages/${pageId}`);
+  await expect(page.locator('[data-psb="builder-grid"]')).toBeVisible();
+  await expect(page.getByTestId('builder-pending-bar')).toBeVisible();
+  await expect(page.getByTestId('builder-pending-bar')).toContainText('本页 1 处待处理');
+  await page.getByTestId('builder-pending-jump-0').click();
+  // 跳转选中第 1 个模块（目录）：检查器出现目录条目编辑。
+  await expect(page.getByTestId('module-0-catalog')).toBeVisible();
+
+  // 去预览与发布：面板的「本页待处理」区出现该诊断与「先去检查这一页」链接。
+  await nav.getByRole('link', { name: '预览', exact: true }).click();
+  await expect(page.getByTestId('publish-page-pending')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId('publish-page-pending')).toContainText(
+    'page.catalog_target_missing',
+  );
+  await expect(page.getByTestId('publish-page-pending')).toContainText('先去检查这一页');
+  const backHref = await page
+    .getByTestId('publish-page-pending')
+    .getByRole('link')
+    .first()
+    .getAttribute('href');
+  expect(backHref).toBe(`#/pages/${pageId}`);
+});

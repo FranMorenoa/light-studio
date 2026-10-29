@@ -15,6 +15,7 @@ import {
 import type { PublishPanelViewProps } from '../../../../apps/studio/src/ui/features/publish/PublishPanel.js';
 import {
   canPublish,
+  diagnosticsForPage,
   failureText,
   filePathForTarget,
   initialPrecheck,
@@ -74,7 +75,7 @@ function viewProps(overrides: Partial<PublishPanelViewProps> = {}): PublishPanel
     buildId: '01JD8Q2W3X4Y5Z6A7B8C9DB001',
     siteName: '典型样本',
     locale: 'zh-CN',
-    precheck: { status: 'ready', errors: 0, warnings: 0, blocking: [] },
+    precheck: { status: 'ready', errors: 0, warnings: 0, blocking: [], pending: [] },
     action: initialPublishAction,
     record: initialRecord,
     confirmOpen: false,
@@ -123,6 +124,7 @@ describe('S5 发布按钮的可用性', () => {
           errors: 1,
           warnings: 0,
           blocking: [WORK_BLOCKER],
+          pending: [],
         },
       }),
     );
@@ -159,7 +161,13 @@ describe('S5 文件级阻断项', () => {
   it('给「复制路径」；无桌面桥时不给「在文件夹中显示」，有桥才给', () => {
     const withoutBridge = html(
       viewProps({
-        precheck: { status: 'ready', errors: 1, warnings: 0, blocking: [FILE_BLOCKER] },
+        precheck: {
+          status: 'ready',
+          errors: 1,
+          warnings: 0,
+          blocking: [FILE_BLOCKER],
+          pending: [],
+        },
       }),
     );
     expect(withoutBridge).toContain(TEXT.copyPath);
@@ -168,7 +176,13 @@ describe('S5 文件级阻断项', () => {
     const withBridge = html(
       viewProps({
         canReveal: true,
-        precheck: { status: 'ready', errors: 1, warnings: 0, blocking: [FILE_BLOCKER] },
+        precheck: {
+          status: 'ready',
+          errors: 1,
+          warnings: 0,
+          blocking: [FILE_BLOCKER],
+          pending: [],
+        },
       }),
     );
     expect(withBridge).toContain(TEXT.revealPath);
@@ -333,18 +347,21 @@ describe('导出 zip（ADR-0050）', () => {
 describe('S5 纯状态机', () => {
   it('canPublish：只有自检通过且无阻塞、且不在发布中才为真', () => {
     expect(
-      canPublish({ status: 'ready', errors: 0, warnings: 1, blocking: [] }, initialPublishAction),
+      canPublish(
+        { status: 'ready', errors: 0, warnings: 1, blocking: [], pending: [] },
+        initialPublishAction,
+      ),
     ).toBe(true);
     expect(
       canPublish(
-        { status: 'ready', errors: 1, warnings: 0, blocking: [WORK_BLOCKER] },
+        { status: 'ready', errors: 1, warnings: 0, blocking: [WORK_BLOCKER], pending: [] },
         initialPublishAction,
       ),
     ).toBe(false);
     expect(canPublish({ status: 'loading' }, initialPublishAction)).toBe(false);
     expect(
       canPublish(
-        { status: 'ready', errors: 0, warnings: 0, blocking: [] },
+        { status: 'ready', errors: 0, warnings: 0, blocking: [], pending: [] },
         { status: 'running', phase: 'queued', done: 0, total: 1 },
       ),
     ).toBe(false);
@@ -464,5 +481,65 @@ describe('阻塞留档的 origin 文案（ADR-0054 §2.2-5）', () => {
   it('user 条目维持既有「决定：{decision}」文案', () => {
     const out = html(viewProps({ record: { status: 'ready', record: ARCHIVE_RECORD } }));
     expect(out).toContain(TEXT.decisionExclude.replace('{decision}', 'exclude'));
+  });
+});
+
+describe('W12 S11 发布面板按页过滤（publish-state）', () => {
+  it('diagnosticsForPage：page 同 id 与本页 module 目标（<pageId>#<n>）都算本页，其余不算', () => {
+    const items = [
+      {
+        severity: 'warning' as const,
+        code: 'page.catalog_target_missing',
+        targetKind: 'module',
+        targetId: 'P9#0',
+        message: 'x',
+      },
+      {
+        severity: 'error' as const,
+        code: 'address.duplicate',
+        targetKind: 'page',
+        targetId: 'P9',
+        message: 'y',
+      },
+      {
+        severity: 'error' as const,
+        code: 'work.cover_not_in_members',
+        targetKind: 'work',
+        targetId: 'W1',
+        message: 'z',
+      },
+      {
+        severity: 'warning' as const,
+        code: 'page.catalog_target_missing',
+        targetKind: 'module',
+        targetId: 'P8#2',
+        message: 'w',
+      },
+    ];
+    expect(diagnosticsForPage(items, 'P9').map((item) => item.targetId)).toEqual(['P9#0', 'P9']);
+  });
+
+  it('precheckFromPayload：warning 也进 pending（按页过滤的数据源），blocking 仍只收 error', () => {
+    const state = precheckFromPayload({
+      report: {
+        diagnostics: [
+          {
+            code: 'page.catalog_target_missing',
+            severity: 'warning',
+            params: { pageId: 'P9', moduleIndex: 0, entryIndex: 0, entryTitle: '占位' },
+            target: { kind: 'module', id: 'P9#0' },
+          },
+        ],
+      },
+      conclusions: [],
+    });
+    if (state.status !== 'ready') {
+      throw new Error('应为 ready');
+    }
+    expect(state.errors).toBe(0);
+    expect(state.warnings).toBe(1);
+    expect(state.blocking).toEqual([]);
+    expect(state.pending.length).toBe(1);
+    expect(state.pending[0]?.severity).toBe('warning');
   });
 });
