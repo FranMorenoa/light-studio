@@ -314,6 +314,14 @@ describe('§5 逐命令默认值与校验', () => {
     expectUsage(['publish', '--exclude', 'page:short']); // id 必须是 ULID
     expectUsage(['publish', '--exclude', SESSION_ID]); // 缺 `kind:`
   });
+
+  it('§5.4：publish 不收 --ack-i-checked（Wave 13 汇流拍板删除——它是 force-unlock 专属，publish 侧从无消费实现，传了是 usage 拒绝而不是静默无效）', () => {
+    expectUsage(['publish', '--ack-i-checked']);
+    // 对照：同款参数在 session force-unlock 上照常合法，防误伤。
+    expect(expectInvocation(['session', 'force-unlock', '--ack-i-checked']).session?.action).toBe(
+      'force-unlock',
+    );
+  });
 });
 
 describe('§3.1 / §2.1 约定 3：--help / --version 短路', () => {
