@@ -906,21 +906,24 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
         }
       >
         <div className="psb-builder-kind-options">
-          {(Object.keys(MODULE_GROUP_HINTS) as ModuleGroupKind[]).map((kind) => (
-            <button
-              key={kind}
-              type="button"
-              className="psb-builder-kind-option"
-              aria-pressed={groupKind === kind}
-              data-testid={`builder-group-kind-${kind}`}
-              onClick={() => {
-                setGroupKind(kind);
-              }}
-            >
-              <strong>{MODULE_GROUP_HINTS[kind].label}</strong>
-              <span>{MODULE_GROUP_HINTS[kind].hint}</span>
-            </button>
-          ))}
+          {MODULE_GROUP_KEYS.map((kind) => {
+            const hints = moduleGroupHints()[kind];
+            return (
+              <button
+                key={kind}
+                type="button"
+                className="psb-builder-kind-option"
+                aria-pressed={groupKind === kind}
+                data-testid={`builder-group-kind-${kind}`}
+                onClick={() => {
+                  setGroupKind(kind);
+                }}
+              >
+                <strong>{hints.label}</strong>
+                <span>{hints.hint}</span>
+              </button>
+            );
+          })}
         </div>
       </SideDialog>
       {narrowViewport ? (
@@ -953,19 +956,28 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
   );
 }
 
-/** 「加一组」组合选项的文案对（S8；只在组合弹层用）。 */
-const MODULE_GROUP_HINTS: Readonly<
+/**
+ * 「加一组」组合选项的文案键（S8；只在组合弹层用）。文案在组件渲染时按当前
+ * 语言表取（moduleGroupHints()）——模块级常量持有 messages 的**字符串值**会锁死
+ * 加载时的语言（Wave 13 S4：键集在 en 表里的快照是 zh 字样）。
+ */
+const MODULE_GROUP_KEYS: readonly ModuleGroupKind[] = ['heading-gallery', 'narrative'];
+
+function moduleGroupHints(): Readonly<
   Record<ModuleGroupKind, Readonly<{ label: string; hint: string }>>
-> = {
-  'heading-gallery': {
-    label: messages.pages.builder.groupHeadingGallery,
-    hint: messages.pages.builder.groupHeadingGalleryHint,
-  },
-  narrative: {
-    label: messages.pages.builder.groupNarrative,
-    hint: messages.pages.builder.groupNarrativeHint,
-  },
-};
+> {
+  const text = messages.pages.builder;
+  return {
+    'heading-gallery': {
+      label: text.groupHeadingGallery,
+      hint: text.groupHeadingGalleryHint,
+    },
+    narrative: {
+      label: text.groupNarrative,
+      hint: text.groupNarrativeHint,
+    },
+  };
+}
 
 /** 模块编辑需要的候选项与回调（PageEditorView 的 props 子集）。 */
 type ModuleEditHandlers = Pick<

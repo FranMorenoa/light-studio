@@ -111,13 +111,17 @@ export interface WorksViewProps {
   readonly usageByAssetId: Readonly<Record<string, AssetUsageView>>;
 }
 
-const COLUMNS: readonly WorkbenchTableColumn[] = [
-  { key: 'title', label: messages.works.columns.title },
-  { key: 'kind', label: messages.works.columns.kind },
-  { key: 'series', label: messages.works.columns.series },
-  { key: 'status', label: messages.works.columns.status },
-  { key: 'actions', label: messages.works.columns.actions },
-];
+// 表头文案渲染时取（Wave 13 S4）：模块级常量存 messages 的字符串值会锁死
+// 加载时的语言，?lang=en 下表头不翻译（与页面列表同款在案偏差）。
+function columns(): readonly WorkbenchTableColumn[] {
+  return [
+    { key: 'title', label: messages.works.columns.title },
+    { key: 'kind', label: messages.works.columns.kind },
+    { key: 'series', label: messages.works.columns.series },
+    { key: 'status', label: messages.works.columns.status },
+    { key: 'actions', label: messages.works.columns.actions },
+  ];
+}
 
 export function WorksView(props: WorksViewProps): ReactElement {
   const header = (
@@ -200,7 +204,7 @@ export function WorksView(props: WorksViewProps): ReactElement {
         }
       />
       <SurfaceCard flush>
-        <WorkbenchTable columns={COLUMNS} label={messages.nav.works} rows={rows} />
+        <WorkbenchTable columns={columns()} label={messages.nav.works} rows={rows} />
       </SurfaceCard>
     </div>
   );

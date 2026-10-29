@@ -63,6 +63,18 @@ describe('语言选择', () => {
     setUiLanguage('zh-CN');
     expect(messages.app.loading).toBe(zhCNMessages.app.loading);
   });
+
+  it('模块级快照跟随语言（Wave 13 S4）：先取子对象再切语言，值仍是当前语言的', () => {
+    // 页面列表 / 作品列表的表头列定义等常量在模块加载时持有 messages 的子对象；
+    // 深代理下快照只是引用，取值时才解析——切到 en 后必须给出英文，否则
+    // ?lang=en 的表头会一直是中文（Wave 12 期间人工走查发现的在案偏差）。
+    const snapshot = messages.pages.columns;
+    setUiLanguage('en');
+    expect(snapshot.title).toBe(enMessages.pages.columns.title);
+    expect(snapshot.title).not.toBe(zhCNMessages.pages.columns.title);
+    setUiLanguage('zh-CN');
+    expect(snapshot.title).toBe(zhCNMessages.pages.columns.title);
+  });
 });
 
 describe('en 渲染壳', () => {

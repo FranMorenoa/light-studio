@@ -1933,18 +1933,63 @@ export function resolveUiLanguage(search: string): StudioLang {
  * 用 Proxy 而不是给每个组件加 `t` 参数：既有十个组件都按 `messages.x` 直接取值，
  * 改签名会把本轮改动摊到每个文件；语言启动时定死、整页重载才变，读时转发不引入
  * 渲染期可变状态。缺键回退 zh-CN（两表键集相等由单测咬住）。
+ *
+ * 任意深度的对象值都是**按读取时刻解析**的代理（Wave 13 S4）：页面列表 / 作品
+ * 列表表头等模块级常量在语言设定之前求值，浅代理下它们快照的是 zh-CN 子对象，
+ * `?lang=en` 整页换装后这些位置仍是中文。代理拿「路径的取值函数」而不是节点
+ * 引用——每次读取先重新走到当前语言表，快照只是引用、不锁语言。嵌套层不单独
+ * 回退（两表键集相等由类型 satisfies 与单测双咬）；只读使用面（get / has /
+ * ownKeys / 描述符）逐 trap 转发。
  */
-export const messages: UiMessages = new Proxy(zhCNMessages, {
+type LangTable = Record<string | symbol, unknown>;
+
+function localizePath(getNode: () => LangTable | null | undefined): unknown {
+  const holder: LangTable = {};
+  return new Proxy(holder, {
+    get(_target, key) {
+      const node = getNode();
+      if (node === null || node === undefined) {
+        return undefined;
+      }
+      return localizeValue(node[key], () => getNode()?.[key] as LangTable | null | undefined);
+    },
+    has(_target, key) {
+      return getNode()?.[key] !== undefined;
+    },
+    ownKeys() {
+      return Reflect.ownKeys(getNode() ?? {});
+    },
+    getOwnPropertyDescriptor(_target, key) {
+      const node = getNode();
+      if (node === null || node === undefined) {
+        return undefined;
+      }
+      const descriptor = Reflect.getOwnPropertyDescriptor(node, key);
+      // 不变式要求报告出的描述符可配置（target 是空壳，不能声称不可配置）。
+      return descriptor === undefined ? undefined : { ...descriptor, configurable: true };
+    },
+  });
+}
+
+function localizeValue(value: unknown, getChild: () => LangTable | null | undefined): unknown {
+  if (value !== null && typeof value === 'object') {
+    return localizePath(getChild);
+  }
+  return value;
+}
+
+export const messages: UiMessages = new Proxy({} as UiMessages, {
   get(_target, key: string | symbol): unknown {
-    const table = TABLES[activeLang] as Record<string | symbol, unknown>;
+    const table = TABLES[activeLang] as LangTable;
     const value = table[key];
     if (value !== undefined) {
-      return value;
+      return localizeValue(value, () => (TABLES[activeLang] as LangTable)[key] as LangTable);
     }
     if (import.meta.env.DEV === true) {
       console.warn(`[studio:i18n] ${String(key)} 在 ${activeLang} 表里缺键，回退 zh-CN`);
     }
-    return (zhCNMessages as Record<string | symbol, unknown>)[key];
+    const fallback = (zhCNMessages as LangTable)[key];
+    return localizeValue(fallback, () => (zhCNMessages as LangTable)[key] as LangTable);
   },
 });
 
