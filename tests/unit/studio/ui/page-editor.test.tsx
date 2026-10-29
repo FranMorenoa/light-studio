@@ -55,6 +55,19 @@ import type {
 } from '../../../../apps/studio/src/ui/features/page-editor/page-editor-model.js';
 import { StudioClientContext } from '../../../../apps/studio/src/ui/data/context.js';
 import { createClientFixture } from './client-fixture.js';
+import { withImageStore } from './image-store-fixture.js';
+import {
+  addFixedWorks,
+  collectionPreviewCounts,
+  moveCatalogEntryTo,
+  moveFixedWorkTo,
+  usedImageAssetIds,
+} from '../../../../apps/studio/src/ui/features/page-editor/page-editor-model.js';
+import {
+  AssetPickerGrid,
+  CollectionPickerTree,
+  WorkPickerGrid,
+} from '../../../../apps/studio/src/ui/features/page-editor/PageEditorView.js';
 import { setUiLanguage, zhCNMessages } from '../../../../apps/studio/src/ui/app/messages.js';
 import type {
   AssetSummaryView,
@@ -122,8 +135,10 @@ function renderView(
       patch: { collectionId?: string; includeDescendants?: boolean },
     ) => void;
     onFixedWorkAdd?: (index: number, workId: string) => void;
+    onFixedWorksAdd?: (index: number, workIds: readonly string[]) => void;
     onFixedWorkRemove?: (index: number, position: number) => void;
     onFixedWorkMove?: (index: number, position: number, delta: -1 | 1) => void;
+    onFixedWorkMoveTo?: (index: number, from: number, to: number) => void;
     onCatalogEntryChange?: (
       moduleIndex: number,
       entryIndex: number,
@@ -132,49 +147,57 @@ function renderView(
     onCatalogEntryAdd?: (moduleIndex: number) => void;
     onCatalogEntryRemove?: (moduleIndex: number, entryIndex: number) => void;
     onCatalogEntryMove?: (moduleIndex: number, entryIndex: number, delta: -1 | 1) => void;
+    onCatalogEntryMoveTo?: (moduleIndex: number, from: number, to: number) => void;
     preview?: PagePreviewState;
     onRefreshPreview?: () => void;
     onSave?: () => void;
   } = {},
 ): string {
+  // S4 起视图内有取图 hooks（缩略图）：桩只让 useImageStore 不抛错，
+  // renderToStaticMarkup 不跑 effect，图片保持占位态。
   return renderToStaticMarkup(
-    createElement(PageEditorView, {
-      state,
-      pageId: '01JD8Q2W3X4Y5Z6A7B8C9DP001',
-      sourceLocale: overrides.sourceLocale ?? 'zh-CN',
-      mode: overrides.mode ?? 'edit',
-      onModeChange: () => undefined,
-      pages: overrides.pages ?? [],
-      collections: overrides.collections ?? [],
-      works: overrides.works ?? [],
-      assets: overrides.assets ?? [],
-      onTitleChange: overrides.onTitleChange ?? (() => undefined),
-      onIntroChange: overrides.onIntroChange ?? (() => undefined),
-      onWithdrawnChange: overrides.onWithdrawnChange ?? (() => undefined),
-      selectedModule: overrides.selectedModule ?? null,
-      onModuleSelect: overrides.onModuleSelect ?? (() => undefined),
-      onModuleMove: overrides.onModuleMove ?? (() => undefined),
-      onModuleMoveTo: overrides.onModuleMoveTo ?? (() => undefined),
-      onModuleInsert: overrides.onModuleInsert ?? (() => undefined),
-      onModuleDuplicate: overrides.onModuleDuplicate ?? (() => undefined),
-      onRemoveConfirm: overrides.onRemoveConfirm ?? (() => undefined),
-      onModuleTitleChange: overrides.onModuleTitleChange ?? (() => undefined),
-      onSectionIntroChange: overrides.onSectionIntroChange ?? (() => undefined),
-      onSourceModeChange: overrides.onSourceModeChange ?? (() => undefined),
-      onFollowSourceChange: overrides.onFollowSourceChange ?? (() => undefined),
-      onFixedWorkAdd: overrides.onFixedWorkAdd ?? (() => undefined),
-      onFixedWorkRemove: overrides.onFixedWorkRemove ?? (() => undefined),
-      onFixedWorkMove: overrides.onFixedWorkMove ?? (() => undefined),
-      onCatalogEntryChange: overrides.onCatalogEntryChange ?? (() => undefined),
-      onCatalogEntryAdd: overrides.onCatalogEntryAdd ?? (() => undefined),
-      onCatalogEntryRemove: overrides.onCatalogEntryRemove ?? (() => undefined),
-      onCatalogEntryMove: overrides.onCatalogEntryMove ?? (() => undefined),
-      ...(overrides.preview === undefined ? {} : { preview: overrides.preview }),
-      ...(overrides.onRefreshPreview === undefined
-        ? {}
-        : { onRefreshPreview: overrides.onRefreshPreview }),
-      onSave: overrides.onSave ?? (() => undefined),
-    }),
+    withImageStore(
+      createElement(PageEditorView, {
+        state,
+        pageId: '01JD8Q2W3X4Y5Z6A7B8C9DP001',
+        sourceLocale: overrides.sourceLocale ?? 'zh-CN',
+        mode: overrides.mode ?? 'edit',
+        onModeChange: () => undefined,
+        pages: overrides.pages ?? [],
+        collections: overrides.collections ?? [],
+        works: overrides.works ?? [],
+        assets: overrides.assets ?? [],
+        onTitleChange: overrides.onTitleChange ?? (() => undefined),
+        onIntroChange: overrides.onIntroChange ?? (() => undefined),
+        onWithdrawnChange: overrides.onWithdrawnChange ?? (() => undefined),
+        selectedModule: overrides.selectedModule ?? null,
+        onModuleSelect: overrides.onModuleSelect ?? (() => undefined),
+        onModuleMove: overrides.onModuleMove ?? (() => undefined),
+        onModuleMoveTo: overrides.onModuleMoveTo ?? (() => undefined),
+        onModuleInsert: overrides.onModuleInsert ?? (() => undefined),
+        onModuleDuplicate: overrides.onModuleDuplicate ?? (() => undefined),
+        onRemoveConfirm: overrides.onRemoveConfirm ?? (() => undefined),
+        onModuleTitleChange: overrides.onModuleTitleChange ?? (() => undefined),
+        onSectionIntroChange: overrides.onSectionIntroChange ?? (() => undefined),
+        onSourceModeChange: overrides.onSourceModeChange ?? (() => undefined),
+        onFollowSourceChange: overrides.onFollowSourceChange ?? (() => undefined),
+        onFixedWorkAdd: overrides.onFixedWorkAdd ?? (() => undefined),
+        onFixedWorksAdd: overrides.onFixedWorksAdd ?? (() => undefined),
+        onFixedWorkRemove: overrides.onFixedWorkRemove ?? (() => undefined),
+        onFixedWorkMove: overrides.onFixedWorkMove ?? (() => undefined),
+        onFixedWorkMoveTo: overrides.onFixedWorkMoveTo ?? (() => undefined),
+        onCatalogEntryChange: overrides.onCatalogEntryChange ?? (() => undefined),
+        onCatalogEntryAdd: overrides.onCatalogEntryAdd ?? (() => undefined),
+        onCatalogEntryRemove: overrides.onCatalogEntryRemove ?? (() => undefined),
+        onCatalogEntryMove: overrides.onCatalogEntryMove ?? (() => undefined),
+        onCatalogEntryMoveTo: overrides.onCatalogEntryMoveTo ?? (() => undefined),
+        ...(overrides.preview === undefined ? {} : { preview: overrides.preview }),
+        ...(overrides.onRefreshPreview === undefined
+          ? {}
+          : { onRefreshPreview: overrides.onRefreshPreview }),
+        onSave: overrides.onSave ?? (() => undefined),
+      }),
+    ),
   );
 }
 
@@ -1233,23 +1256,30 @@ describe('S3 模块字段编辑（PageEditorView 渲染）', () => {
     expect(out).not.toContain('data-testid="module-2-title"');
   });
 
-  it('gallery：只有标题与 source，不出现 intro 编辑（data-model.md §6.3）', () => {
+  it('gallery：只有标题与 source，不出现 intro 编辑（data-model.md §6.3）；fixed 条目行带缩略图占位与取材器入口', () => {
     const out = renderModules(MODULES_FRONTMATTER, { selectedModule: 2 });
     expect(out).toContain('data-testid="module-2-title"');
     expect(out).toContain('value="展列一"');
     expect(out).not.toContain('data-testid="module-2-intro-');
     expect(out).toContain('data-testid="module-2-fixed-list"');
     expect(out).toContain('山径一');
-    expect(out).toContain('data-testid="module-2-fixed-picker"');
+    // S4：作品条目行 = 80px 缩略图占位 + 标题 + 拖拽手柄；取材入口是「添加作品」。
+    expect(out).toContain('data-testid="module-2-fixed-0-handle"');
+    expect(out).toContain('psb-builder-entry-thumb');
+    expect(out).toContain('data-testid="module-2-fixed-add"');
+    // 旧的下拉取数器已退场（任务书 §2.6：取材走 Drawer）。
+    expect(out).not.toContain('data-testid="module-2-fixed-picker"');
   });
 
-  it('catalog：条目字段、代表图、目标与增删移动控件齐全；missing 不显示页面/章节选择', () => {
+  it('catalog：条目字段、代表图取材器入口、目标与增删移动控件齐全；missing 不显示页面/章节选择', () => {
     const out = renderModules(MODULES_FRONTMATTER, { selectedModule: 0 });
     expect(out).toContain('data-testid="module-0-entry-0-title"');
     expect(out).toContain('data-testid="module-0-entry-0-intro"');
-    expect(out).toContain('data-testid="module-0-entry-0-image"');
+    // S4：代表图换成「当前值 + 选择素材」入口；清图按钮只在有图时出现。
+    expect(out).toContain('data-testid="module-0-entry-0-image-name"');
     expect(out).toContain('不设代表图');
-    expect(out).toContain('山径 01');
+    expect(out).toContain('data-testid="module-0-entry-0-image-pick"');
+    expect(out).not.toContain('data-testid="module-0-entry-0-image-clear"');
     expect(out).toContain('data-testid="module-0-entry-0-target-kind"');
     expect(out).toContain('data-testid="module-0-entry-0-show-count"');
     expect(out).toContain('data-testid="module-0-entry-add"');
@@ -1559,5 +1589,273 @@ describe('W12 S3-R1 卡片摘要简介（PageEditorView 渲染）', () => {
     });
     expect(out).not.toContain(hintOf('中文简介'));
     expect(out).not.toContain(hintOf('English intro'));
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* W12 S4：内容组装（三类取材器 + 条目列表 + 目标显示名）                  */
+/* ------------------------------------------------------------------ */
+
+describe('W12 S4 取材模型（page-editor-model）', () => {
+  it('addFixedWorks：批量追加去重、跳过空 id；未动的模块保持引用', () => {
+    const modules = readModules(MODULES_FRONTMATTER);
+    const added = addFixedWorks(modules, 2, [W003, W003, '', W004]);
+    expect(fixedIdsOf(moduleAt(added, 2))).toEqual([W001, W002, W003, W004]);
+    expect(added[0]).toBe(modules[0]);
+    expect(addFixedWorks(modules, 2, [])).toBe(modules);
+  });
+
+  it('moveFixedWorkTo：对调、越界与原地语义正确', () => {
+    const modules = readModules(MODULES_FRONTMATTER); // gallery fixed = [W001, W002]
+    expect(fixedIdsOf(moduleAt(moveFixedWorkTo(modules, 2, 0, 1), 2))).toEqual([W002, W001]);
+    expect(moveFixedWorkTo(modules, 2, 0, 0)).toBe(modules); // 原地
+    expect(moveFixedWorkTo(modules, 2, 0, 2)).toBe(modules); // 越界
+    expect(moveFixedWorkTo(modules, 1, 0, 1)).toBe(modules); // section 是 follow
+  });
+
+  it('moveFixedWorkTo：位移结果与 delta 串联等价', () => {
+    const modules = readModules(MODULES_FRONTMATTER);
+    expect(fixedIdsOf(moduleAt(moveFixedWorkTo(modules, 2, 0, 1), 2))).toEqual(
+      fixedIdsOf(moduleAt(moveFixedWork(modules, 2, 0, 1), 2)),
+    );
+  });
+
+  it('moveCatalogEntryTo：条目任意位移；越界/原地原样返回', () => {
+    const modules = readModules({
+      modules: [
+        {
+          type: 'catalog',
+          entries: [
+            {
+              title: '一',
+              intro: '',
+              imageAssetId: null,
+              target: { kind: 'missing' },
+              showCount: false,
+            },
+            {
+              title: '二',
+              intro: '',
+              imageAssetId: null,
+              target: { kind: 'missing' },
+              showCount: false,
+            },
+            {
+              title: '三',
+              intro: '',
+              imageAssetId: null,
+              target: { kind: 'missing' },
+              showCount: false,
+            },
+          ],
+        },
+      ],
+    });
+    const moved = moveCatalogEntryTo(modules, 0, 0, 2);
+    const content = moduleAt(moved, 0).content;
+    if (content.type !== 'catalog') {
+      throw new Error('应为目录');
+    }
+    expect(content.entries.map((entry) => entry.title)).toEqual(['二', '三', '一']);
+    expect(moveCatalogEntryTo(modules, 0, 0, 0)).toBe(modules);
+    expect(moveCatalogEntryTo(modules, 0, 0, 3)).toBe(modules);
+    expect(moveCatalogEntryTo(modules, 1, 0, 1)).toBe(modules);
+  });
+
+  it('collectionPreviewCounts：不含后代 = 1 个合集；含后代展开子合集并去重', () => {
+    expect(collectionPreviewCounts(COLLECTIONS, C001, false)).toEqual({
+      collectionCount: 1,
+      workCount: 2,
+    });
+    expect(collectionPreviewCounts(COLLECTIONS, C001, true)).toEqual({
+      collectionCount: 2,
+      workCount: 3,
+    });
+    expect(collectionPreviewCounts(COLLECTIONS, C002, true)).toEqual({
+      collectionCount: 1,
+      workCount: 1,
+    });
+    // 合集不存在给零值（调用方回退 id 回显）。
+    expect(collectionPreviewCounts(COLLECTIONS, 'nope', true)).toEqual({
+      collectionCount: 0,
+      workCount: 0,
+    });
+  });
+
+  it('usedImageAssetIds：收集全部条目素材，可排除一个条目自己', () => {
+    const modules = readModules({
+      modules: [
+        {
+          type: 'catalog',
+          entries: [
+            {
+              title: 'a',
+              intro: '',
+              imageAssetId: ASSET_A,
+              target: { kind: 'missing' },
+              showCount: false,
+            },
+            {
+              title: 'b',
+              intro: '',
+              imageAssetId: 'A2',
+              target: { kind: 'missing' },
+              showCount: false,
+            },
+          ],
+        },
+        {
+          type: 'catalog',
+          entries: [
+            {
+              title: 'c',
+              intro: '',
+              imageAssetId: ASSET_A,
+              target: { kind: 'missing' },
+              showCount: false,
+            },
+          ],
+        },
+      ],
+    });
+    expect(usedImageAssetIds(modules)).toEqual(new Set([ASSET_A, 'A2']));
+    expect(usedImageAssetIds(modules, { moduleIndex: 0, entryIndex: 0 })).toEqual(
+      new Set([ASSET_A, 'A2']),
+    ); // 别处还在用 A
+    expect(usedImageAssetIds(modules, { moduleIndex: 0, entryIndex: 1 })).toEqual(
+      new Set([ASSET_A]),
+    );
+  });
+});
+
+describe('W12 S4 取材器（SSR 渲染）', () => {
+  function renderNode(node: ReturnType<typeof createElement>): string {
+    return renderToStaticMarkup(withImageStore(node));
+  }
+
+  it('作品网格：缩略图占位 + 标题 + 组照徽章；已在列表的置灰禁选', () => {
+    const out = renderNode(
+      createElement(WorkPickerGrid, {
+        works: VIEW_WORKS,
+        existingWorkIds: [W001],
+        onConfirm: () => undefined,
+        onCancel: () => undefined,
+      }),
+    );
+    expect(out).toContain('data-psb="work-picker"');
+    expect(out).toContain(`data-testid="picker-work-${W001}"`);
+    expect(out).toContain('data-in-list="true"');
+    expect(out).toContain('disabled');
+    expect(out).toContain('已在列表');
+    expect(out).toContain('山径二');
+    expect(out).toContain('已选 0 件');
+    expect(out).toContain('data-testid="picker-confirm"');
+  });
+
+  it('作品网格：空态给行动文案（去素材库 / 去建组照）', () => {
+    const out = renderNode(
+      createElement(WorkPickerGrid, {
+        works: [],
+        existingWorkIds: [],
+        onConfirm: () => undefined,
+        onCancel: () => undefined,
+      }),
+    );
+    expect(out).toContain('还没有作品可加。');
+    expect(out).toContain('href="#/library"');
+    expect(out).toContain('href="#/works"');
+  });
+
+  it('合集树：根/子两级缩进、成员数；预览行给「含 N 个合集 / M 个作品」', () => {
+    const out = renderNode(
+      createElement(CollectionPickerTree, {
+        collections: COLLECTIONS,
+        currentCollectionId: C001,
+        includeDescendants: true,
+        onConfirm: () => undefined,
+        onCancel: () => undefined,
+      }),
+    );
+    expect(out).toContain(`data-testid="picker-collection-${C001}"`);
+    expect(out).toContain(`data-testid="picker-collection-${C002}"`);
+    expect(out).toContain('data-depth="1"');
+    expect(out).toContain('data-testid="picker-collection-preview"');
+    expect(out).toContain('含 2 个合集 / 3 个作品');
+  });
+
+  it('合集树：空态给行动文案（去建合集）', () => {
+    const out = renderNode(
+      createElement(CollectionPickerTree, {
+        collections: [],
+        currentCollectionId: '',
+        includeDescendants: false,
+        onConfirm: () => undefined,
+        onCancel: () => undefined,
+      }),
+    );
+    expect(out).toContain('还没有合集。');
+    expect(out).toContain('href="#/collections"');
+  });
+
+  it('素材网格：单选 + 「已用于其他条目」标记；当前条目自己的占用不标', () => {
+    const out = renderNode(
+      createElement(AssetPickerGrid, {
+        assets: VIEW_ASSETS,
+        usedElsewhere: new Set<string>([ASSET_A]),
+        currentAssetId: null,
+        onConfirm: () => undefined,
+        onCancel: () => undefined,
+      }),
+    );
+    expect(out).toContain('data-psb="asset-picker"');
+    expect(out).toContain('已用于其他条目');
+    expect(out).toContain('山径 01');
+  });
+
+  it('素材网格：空态给行动文案（去素材库）', () => {
+    const out = renderNode(
+      createElement(AssetPickerGrid, {
+        assets: [],
+        usedElsewhere: new Set<string>(),
+        currentAssetId: null,
+        onConfirm: () => undefined,
+        onCancel: () => undefined,
+      }),
+    );
+    expect(out).toContain('还没有素材。');
+    expect(out).toContain('href="#/library"');
+  });
+
+  it('follow 编辑器：当前合集名 + 更换入口 + 预览计数行（不下拉列全集）', () => {
+    const out = renderModules(MODULES_FRONTMATTER, { selectedModule: 1, collections: COLLECTIONS });
+    expect(out).toContain('data-testid="module-1-follow-collection"');
+    expect(out).toContain('山野');
+    expect(out).toContain('data-testid="module-1-follow-pick"');
+    expect(out).toContain('data-testid="module-1-follow-preview"');
+    expect(out).toContain('含 2 个合集 / 3 个作品');
+  });
+
+  it('目标板块级只显示模块标题（不带下标）；选定后画布卡片带 data-highlight（联动高亮）', () => {
+    const frontmatter = {
+      modules: [
+        {
+          type: 'catalog',
+          entries: [
+            {
+              title: '去章节',
+              intro: '',
+              imageAssetId: null,
+              target: { kind: 'section', index: 1 },
+              showCount: false,
+            },
+          ],
+        },
+        { type: 'section', title: '近作', intro: {}, source: { mode: 'fixed', workIds: [] } },
+      ],
+    };
+    const out = renderModules(frontmatter, { selectedModule: 0 });
+    expect(out).toContain('data-testid="module-0-entry-0-section-option-1"');
+    expect(out).toContain('>近作</option>');
+    expect(out).not.toContain('第 1 节');
   });
 });

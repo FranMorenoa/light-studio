@@ -697,6 +697,109 @@ test('搭建器：确认添加与菜单复制后焦点落检查器字段（Wave 
     .toBe(`module-${String(before + 1)}-title`);
 });
 
+test('搭建器取材器：Drawer 选 3 张作品 → 保存 → 预览出现 3 张（Wave 12 S4）', async ({ page }) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/');
+  const nav = page.getByRole('list', { name: '工作台导航' });
+  await nav.getByRole('link', { name: '页面', exact: true }).click();
+  // 等列表落地：项目已被界面自动打开，写路由才有前提。
+  await expect(page.getByRole('heading', { name: '页面', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: '首页' })).toBeVisible();
+
+  // 建一个独立页面承载本用例（不与首页模块编排用例互相踩）：走创建路由，
+  // 令牌从 sessionStorage 取（与 client.ts 同一来源）。
+  const created = await page.evaluate(async () => {
+    const token = window.sessionStorage.getItem('psb.studio.token') ?? '';
+    const response = await fetch('/api/content/page', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-psb-token': token },
+      body: JSON.stringify({ kind: 'gallery', title: '取材验收', address: 'qucai-verify' }),
+    });
+    return {
+      status: response.status,
+      body: (await response.json()) as { ok: boolean; value?: { id: string } },
+    };
+  });
+  expect(created.body.ok).toBe(true);
+  const pageId = created.body.value?.id ?? '';
+  expect(pageId).not.toBe('');
+
+  await page.goto(`#/pages/${pageId}`);
+  await expect(page.locator('[data-psb="builder-grid"]')).toBeVisible();
+
+  // 加一个展列模块（默认 fixed 空取材），从取材器选 3 张作品。
+  await page.getByTestId('builder-add-module').click();
+  const dialog = page.locator('[data-psb="side-dialog"]');
+  await expect(dialog).toBeVisible();
+  await page.getByTestId('builder-add-kind-gallery').click();
+  await page.getByTestId('builder-add-confirm').click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByTestId('module-0-fixed-list')).toBeAttached();
+
+  await page.getByTestId('module-0-fixed-add').click();
+  const picker = page.locator('[data-psb="work-picker"]');
+  await expect(picker).toBeVisible();
+  const items = picker.locator('.psb-picker-item:not([data-in-list="true"])');
+  await expect(items.nth(2)).toBeVisible();
+  await items.nth(0).click();
+  await items.nth(1).click();
+  await items.nth(2).click();
+  await expect(page.getByTestId('picker-work-count')).toContainText('已选 3 件');
+  await page.getByTestId('picker-confirm').click();
+  await expect(page.locator('[data-psb="work-picker"]')).toHaveCount(0);
+  await expect(page.getByTestId('module-0-fixed-list').locator(':scope > li')).toHaveCount(3);
+
+  // 保存 → 预览页构建 → iframe 指到本页地址，页面里出现 3 张图。
+  await page.getByRole('button', { name: '保存', exact: true }).click();
+  await expect(page.getByText('已保存。')).toBeVisible({ timeout: 30_000 });
+
+  await page
+    .getByRole('list', { name: '工作台导航' })
+    .getByRole('link', { name: '预览', exact: true })
+    .click();
+  await page.getByRole('button', { name: '构建预览' }).click();
+  await expect(page.locator('.psb-preview-status')).toContainText('构建完成', {
+    timeout: 120_000,
+  });
+
+  // 预览 iframe 与站点同源：在框架内部导航到本页地址（React 掌管 iframe 的 src
+  // 属性，从外面改会被重渲染改回首页；框架内 location 导航不受影响）。导航后
+  // 旧文档句柄分离，轮询里每次重新解析 frame。
+  const firstHandle = await page.locator('[data-psb="preview-frame"]').elementHandle();
+  const firstFrame = firstHandle === null ? null : await firstHandle.contentFrame();
+  expect(firstFrame).not.toBeNull();
+  await firstFrame?.evaluate(() => {
+    window.location.href = '/api/preview/zh-CN/qucai-verify/';
+  });
+  await expect
+    .poll(
+      async () => {
+        const iframeHandle = await page.locator('[data-psb="preview-frame"]').elementHandle();
+        const previewFrame = iframeHandle === null ? null : await iframeHandle.contentFrame();
+        if (previewFrame === null) {
+          return '';
+        }
+        try {
+          // <title> 是 site-runtime 恒定渲染的（不随模板的 hero 版式变化）；
+          // 模板渲作品图是 role="img" 的背景图元素（data-asset-id），不是 <img>。
+          const [title, images] = await previewFrame.evaluate(() => [
+            document.title,
+            document.querySelectorAll('[data-asset-id]').length,
+          ]);
+          const ready = title.includes('取材验收') && images >= 3;
+          return ready ? 'ready' : `pending:${title}:${images}`;
+        } catch {
+          return '';
+        }
+      },
+      { timeout: 30_000 },
+    )
+    .toBe('ready');
+});
+
 test('素材库过滤：类型选 video → 共 0 份；选回 image → 共 11 份（Wave 5 S6-7）', async ({
   page,
 }) => {

@@ -2508,6 +2508,221 @@ body:has(.psb-theme) {
   border-left-color: var(--psb-accent);
 }
 
+/* 目标选择器联动（S4）：检查器选定本页板块目标时对应卡片点亮。 */
+.psb-builder-card[data-highlight='true'] {
+  border-color: var(--psb-accent);
+  border-left-color: var(--psb-accent);
+  box-shadow: 0 0 0 1px var(--psb-accent-dim, var(--psb-accent));
+}
+
+/* 条目行（S4 取材器）：缩略图 + 标题 + 手柄 + 操作。 */
+.psb-builder-entry-row {
+  border: 1px solid var(--psb-line-soft);
+}
+
+.psb-builder-entry-row[data-drop='true'] {
+  border-color: var(--psb-accent);
+}
+
+.psb-builder-entry-row-body {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.psb-builder-entry-thumb {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  overflow: hidden;
+  background-color: var(--psb-media);
+}
+
+.psb-builder-entry-thumb img,
+.psb-builder-picker-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.psb-builder-entry-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--psb-text-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.psb-builder-entry-handle {
+  flex: none;
+  color: var(--psb-text-subtle);
+  cursor: grab;
+  user-select: none;
+}
+
+.psb-builder-entry-handle:active {
+  cursor: grabbing;
+}
+
+.psb-builder-field-label {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--psb-text-muted);
+  font-size: var(--psb-text-caption);
+}
+
+.psb-builder-current-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--psb-text-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 卡片体的 fixed 缩略图行（S4）。 */
+.psb-builder-card-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.psb-builder-card-thumbs > li {
+  width: 56px;
+  height: 56px;
+}
+
+/* 取材器（S4）：Drawer 内的网格 / 树。 */
+.psb-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, 8px);
+}
+
+.psb-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: var(--space-2, 8px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.psb-picker-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-2, 8px);
+  cursor: pointer;
+  background-color: var(--psb-surface-raised);
+  border: 1px solid var(--psb-line-soft);
+}
+
+.psb-picker-item[aria-pressed='true'] {
+  border-color: var(--psb-accent);
+}
+
+.psb-picker-item input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.psb-picker-item:has(input:disabled) {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.psb-picker-item:has(input:checked) {
+  border-color: var(--psb-accent);
+}
+
+.psb-picker-item:has(input:focus-visible) {
+  outline: 2px solid var(--psb-accent);
+  outline-offset: 1px;
+}
+
+.psb-builder-picker-thumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background-color: var(--psb-media);
+}
+
+.psb-picker-item-title {
+  overflow: hidden;
+  font-size: var(--psb-text-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.psb-picker-item-meta {
+  color: var(--psb-text-subtle);
+  font-size: var(--psb-text-caption);
+}
+
+.psb-picker-item-flag {
+  color: var(--psb-text-subtle);
+  font-size: var(--psb-text-caption);
+}
+
+.psb-picker-item[data-in-list='true'] .psb-picker-item-flag {
+  color: var(--psb-text-muted);
+}
+
+.psb-picker-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.psb-picker-tree-children {
+  margin: 0;
+  padding-left: var(--space-4, 16px);
+  list-style: none;
+}
+
+.psb-picker-tree-item .psb-picker-item {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+.psb-picker-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2, 8px);
+  padding: var(--space-4, 16px);
+  border: 1px dashed var(--psb-line);
+}
+
+.psb-picker-empty p {
+  margin: 0;
+  color: var(--psb-text-muted);
+  font-size: var(--psb-text-note);
+}
+
+.psb-picker-actions {
+  justify-content: flex-end;
+}
+
 .psb-builder-card-head {
   display: flex;
   align-items: center;

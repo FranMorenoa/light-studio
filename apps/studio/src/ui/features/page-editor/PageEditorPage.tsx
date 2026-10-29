@@ -27,12 +27,15 @@ import type { PageEditorViewState, PagePreviewState } from './PageEditorView.js'
 import {
   addCatalogEntry,
   addFixedWork,
+  addFixedWorks,
   buildPagePatch,
   duplicateModule,
   insertModule,
   isPageDirty,
   moveCatalogEntry,
+  moveCatalogEntryTo,
   moveFixedWork,
+  moveFixedWorkTo,
   moveModule,
   moveModuleTo,
   readPageDraft,
@@ -234,6 +237,17 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
       patchModules((modules) => addFixedWork(modules, index, workId)),
     [patchModules],
   );
+  // S4 取材器：Drawer 批量追加与条目拖拽落点。
+  const onFixedWorksAdd = useCallback(
+    (index: number, workIds: readonly string[]): void =>
+      patchModules((modules) => addFixedWorks(modules, index, workIds)),
+    [patchModules],
+  );
+  const onFixedWorkMoveTo = useCallback(
+    (index: number, from: number, to: number): void =>
+      patchModules((modules) => moveFixedWorkTo(modules, index, from, to)),
+    [patchModules],
+  );
   const onFixedWorkRemove = useCallback(
     (index: number, position: number): void =>
       patchModules((modules) => removeFixedWork(modules, index, position)),
@@ -261,6 +275,11 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
   const onCatalogEntryMove = useCallback(
     (moduleIndex: number, entryIndex: number, delta: -1 | 1): void =>
       patchModules((modules) => moveCatalogEntry(modules, moduleIndex, entryIndex, delta)),
+    [patchModules],
+  );
+  const onCatalogEntryMoveTo = useCallback(
+    (moduleIndex: number, from: number, to: number): void =>
+      patchModules((modules) => moveCatalogEntryTo(modules, moduleIndex, from, to)),
     [patchModules],
   );
 
@@ -330,12 +349,15 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
       onSourceModeChange={onSourceModeChange}
       onFollowSourceChange={onFollowSourceChange}
       onFixedWorkAdd={onFixedWorkAdd}
+      onFixedWorksAdd={onFixedWorksAdd}
       onFixedWorkRemove={onFixedWorkRemove}
       onFixedWorkMove={onFixedWorkMove}
+      onFixedWorkMoveTo={onFixedWorkMoveTo}
       onCatalogEntryChange={onCatalogEntryChange}
       onCatalogEntryAdd={onCatalogEntryAdd}
       onCatalogEntryRemove={onCatalogEntryRemove}
       onCatalogEntryMove={onCatalogEntryMove}
+      onCatalogEntryMoveTo={onCatalogEntryMoveTo}
       onSave={onSave}
       {...(preview === undefined ? {} : { preview })}
       onRefreshPreview={refreshPreview}

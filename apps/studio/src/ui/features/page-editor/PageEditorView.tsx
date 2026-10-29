@@ -16,7 +16,7 @@
  * 不抢）；添加 / 复制后的焦点链等 SideDialog 焦点还原落地（双 rAF）再落检查器；
  * 卡片摘要的 section 简介按 sourceLocale 取值。
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, MouseEvent, ReactElement } from 'react';
 import {
   Badge,
@@ -34,6 +34,7 @@ import type { PageHeaderBreadcrumb, SaveDockState } from '@psb/ui-kit';
 import { neighborIndexAfterDelete } from '../../app/focus-after-delete.js';
 import { interpolate, messages } from '../../app/messages.js';
 import { pageEditorHash, routeToHash } from '../../app/router.js';
+import { useAssetImageUrl } from '../../data/image-context.js';
 import type {
   AssetSummaryView,
   CollectionSummaryView,
@@ -42,7 +43,13 @@ import type {
   PreviewProbe,
   WorkSummaryView,
 } from '../../data/types.js';
-import { hasInvalidSectionTarget, isPageDirty, sectionTargetOptions } from './page-editor-model.js';
+import {
+  hasInvalidSectionTarget,
+  isPageDirty,
+  sectionTargetOptions,
+  usedImageAssetIds,
+  collectionPreviewCounts,
+} from './page-editor-model.js';
 import type {
   CatalogEntryDraft,
   CatalogTargetDraft,
@@ -133,8 +140,12 @@ export interface PageEditorViewProps extends PageEditorOptions {
     patch: Readonly<{ collectionId?: string; includeDescendants?: boolean }>,
   ) => void;
   readonly onFixedWorkAdd: (index: number, workId: string) => void;
+  /** 取材器 Drawer 确认后的批量追加（模型层逐个去重，S4）。 */
+  readonly onFixedWorksAdd: (index: number, workIds: readonly string[]) => void;
   readonly onFixedWorkRemove: (index: number, position: number) => void;
   readonly onFixedWorkMove: (index: number, position: number, delta: -1 | 1) => void;
+  /** fixed 条目拖拽落点（S4）：from 挪到 to。 */
+  readonly onFixedWorkMoveTo: (index: number, from: number, to: number) => void;
   readonly onCatalogEntryChange: (
     moduleIndex: number,
     entryIndex: number,
@@ -143,6 +154,8 @@ export interface PageEditorViewProps extends PageEditorOptions {
   readonly onCatalogEntryAdd: (moduleIndex: number) => void;
   readonly onCatalogEntryRemove: (moduleIndex: number, entryIndex: number) => void;
   readonly onCatalogEntryMove: (moduleIndex: number, entryIndex: number, delta: -1 | 1) => void;
+  /** catalog 条目拖拽落点（S4）：from 挪到 to。 */
+  readonly onCatalogEntryMoveTo: (moduleIndex: number, from: number, to: number) => void;
   readonly onSave: () => void;
   /** 预览状态（S4）：缺省时面板显示「还没有可看的预览」。 */
   readonly preview?: PagePreviewState;
@@ -161,6 +174,18 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
   // 复制后的瞬时提示（Toast 是纯展示，自动消失的定时器由本组件管；SSR 不点
   // 菜单，不会出现）。
   const [duplicateNote, setDuplicateNote] = useState<string | null>(null);
+  // S4 目标选择器联动：在检查器里选定本页板块目标时，画布对应卡片高亮并滚动
+  // 到可视区（事件回调里直接滚，选中态变化时清除由渲染按 selectedIndex 推导）。
+  const [highlightModule, setHighlightModule] = useState<number | null>(null);
+  const highlightSection = useCallback((index: number): void => {
+    setHighlightModule(index);
+    if (typeof document === 'undefined') {
+      return;
+    }
+    document
+      .querySelector(`[data-testid="builder-card-${String(index)}"]`)
+      ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, []);
   // 删除 / 新建后的焦点迁移（visual-restoration-plan.md:354 相邻项规则）。
   // 用 ref 不用 state：效果里只改 ref（react-hooks/set-state-in-effect）；落点
   // 用 document 查询（效果只在客户端跑）。
@@ -437,6 +462,7 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
                     draft={current.draft}
                     selectedIndex={selectedIndex}
                     sourceLocale={props.sourceLocale}
+                    highlightModule={selectedIndex === null ? highlightModule : null}
                     options={props}
                     onSelect={props.onModuleSelect}
                     onMove={props.onModuleMove}
@@ -477,6 +503,7 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
                 sourceLocale={props.sourceLocale}
                 options={props}
                 handlers={props}
+                onHighlightSection={highlightSection}
               />
             )}
           </aside>
@@ -579,12 +606,15 @@ type ModuleEditHandlers = Pick<
   | 'onSourceModeChange'
   | 'onFollowSourceChange'
   | 'onFixedWorkAdd'
+  | 'onFixedWorksAdd'
   | 'onFixedWorkRemove'
   | 'onFixedWorkMove'
+  | 'onFixedWorkMoveTo'
   | 'onCatalogEntryChange'
   | 'onCatalogEntryAdd'
   | 'onCatalogEntryRemove'
   | 'onCatalogEntryMove'
+  | 'onCatalogEntryMoveTo'
 >;
 
 /** 添加面板的三选一（三类闭集，data-model.md §6.3；顺序即面板顺序）。 */
@@ -715,6 +745,8 @@ function ModuleCanvas(props: {
   draft: PageDraft;
   selectedIndex: number | null;
   sourceLocale: string;
+  /** 目标选择器联动高亮（S4）：检查器选定板块目标时对应卡片点亮。 */
+  highlightModule: number | null;
   options: PageEditorOptions;
   onSelect: (index: number | null) => void;
   onMove: (index: number, delta: -1 | 1) => void;
@@ -744,6 +776,9 @@ function ModuleCanvas(props: {
             className="psb-builder-card"
             data-testid={`builder-card-${index}`}
             data-selected={selected ? 'true' : undefined}
+            data-highlight={
+              props.highlightModule !== null && index === props.highlightModule ? 'true' : undefined
+            }
             data-drop={dragOver === index && dragFrom !== null ? 'true' : undefined}
             aria-current={selected ? 'true' : undefined}
             onClick={stopCardClick(props.onSelect, index)}
@@ -772,7 +807,7 @@ function ModuleCanvas(props: {
                 className="psb-builder-card-handle"
                 aria-hidden="true"
                 draggable
-                title={text.builder.dragHandle}
+                title={messages.pages.builder.dragHandle}
                 data-testid={`builder-card-${index}-handle`}
                 onDragStart={() => {
                   setDragFrom(index);
@@ -900,6 +935,7 @@ function ModuleInspector(props: {
   sourceLocale: string;
   options: PageEditorOptions;
   handlers: ModuleEditHandlers;
+  onHighlightSection: (index: number) => void;
 }): ReactElement | null {
   const module = props.draft.modules[props.index];
   if (module === undefined) {
@@ -914,13 +950,15 @@ function ModuleInspector(props: {
         sourceLocale={props.sourceLocale}
         options={props.options}
         handlers={props.handlers}
+        allModules={props.draft.modules}
         sections={sectionTargetOptions(props.draft.modules)}
+        onHighlightSection={props.onHighlightSection}
       />
     </section>
   );
 }
 
-/** 卡片体的编辑态摘要：字段摘要（缩略图行随 S4 取材器落地），不是渲染结果。 */
+/** 卡片体的编辑态摘要：字段摘要 + fixed 取材的缩略图行（80px），不是渲染结果。 */
 function ModuleCardBody(props: {
   module: PageModuleDraft;
   sourceLocale: string;
@@ -944,6 +982,7 @@ function ModuleCardBody(props: {
     );
   }
   const source = content.source;
+  const workById = new Map(props.options.works.map((work) => [work.id, work] as const));
   return (
     <div className="psb-builder-card-fields">
       {content.type === 'section' && (content.intro[props.sourceLocale] ?? '') !== '' ? (
@@ -962,9 +1001,11 @@ function ModuleCardBody(props: {
             : text.fields.chooseSource}
       </p>
       {source?.mode === 'fixed' && source.workIds.length > 0 ? (
-        <ul className="psb-builder-card-list">
+        <ul className="psb-builder-card-thumbs" data-testid={`card-${content.type}-thumbs`}>
           {source.workIds.map((workId) => (
-            <li key={workId}>{workLabel(props.options.works, workId)}</li>
+            <li key={workId} title={workLabel(props.options.works, workId)}>
+              <WorkThumb assetId={workById.get(workId)?.coverAssetId ?? null} size="entry" />
+            </li>
           ))}
         </ul>
       ) : null}
@@ -1103,7 +1144,9 @@ function ModuleEditor(props: {
   sourceLocale: string;
   options: PageEditorOptions;
   handlers: ModuleEditHandlers;
+  allModules: PageDraft['modules'];
   sections: ReturnType<typeof sectionTargetOptions>;
+  onHighlightSection: (index: number) => void;
 }): ReactElement {
   const content = props.module.content;
   if (content.type === 'unknown') {
@@ -1118,9 +1161,11 @@ function ModuleEditor(props: {
       <CatalogEditor
         moduleIndex={props.index}
         entries={content.entries}
+        allModules={props.allModules}
         options={props.options}
         handlers={props.handlers}
         sections={props.sections}
+        onHighlightSection={props.onHighlightSection}
       />
     );
   }
@@ -1248,36 +1293,60 @@ function FollowSourceEditor(props: {
   options: PageEditorOptions;
   handlers: ModuleEditHandlers;
 }): ReactElement {
-  const fields = messages.pages.modulesSection.fields;
+  const text = messages.pages.modulesSection;
+  const fields = text.fields;
+  const pickers = text.pickers;
+  const [pickerOpen, setPickerOpen] = useState(false);
   const known = props.options.collections.some(
+    (collection) => collection.id === props.source.collectionId,
+  );
+  // 预览计数（S4 合集选择器口径）：选后回显「含 N 个合集 / M 个作品」。
+  const preview = collectionPreviewCounts(
+    props.options.collections,
+    props.source.collectionId,
+    props.source.includeDescendants,
+  );
+  const knownCollection = props.options.collections.find(
     (collection) => collection.id === props.source.collectionId,
   );
   return (
     <>
       <div className="psb-builder-field">
-        <label htmlFor={`module-${props.index}-follow-collection`}>{fields.collection}</label>
-        <select
-          id={`module-${props.index}-follow-collection`}
-          data-testid={`module-${props.index}-follow-collection`}
-          className="psb-input"
-          value={props.source.collectionId}
-          onChange={(event: ChangeEvent<HTMLSelectElement>) => {
-            props.handlers.onFollowSourceChange(props.index, {
-              collectionId: event.currentTarget.value,
-            });
-          }}
-        >
-          {known ? null : (
-            <option value={props.source.collectionId} disabled>
-              {interpolate(fields.unknownCollection, { id: props.source.collectionId })}
-            </option>
-          )}
-          {props.options.collections.map((collection) => (
-            <option key={collection.id} value={collection.id}>
-              {collection.name}
-            </option>
-          ))}
-        </select>
+        <span className="psb-builder-field-label" id={`module-${props.index}-follow-label`}>
+          {fields.collection}
+        </span>
+        <div className="psb-inline-row">
+          <span
+            className="psb-builder-current-value"
+            data-testid={`module-${props.index}-follow-collection`}
+          >
+            {knownCollection?.name ??
+              (known
+                ? ''
+                : interpolate(fields.unknownCollection, { id: props.source.collectionId }))}
+          </span>
+          <button
+            type="button"
+            className="psb-button psb-button--ghost"
+            data-testid={`module-${props.index}-follow-pick`}
+            aria-labelledby={`module-${props.index}-follow-label`}
+            onClick={() => {
+              setPickerOpen(true);
+            }}
+          >
+            {pickers.changeCollection}
+          </button>
+        </div>
+        {preview.workCount > 0 ? (
+          <p className="psb-builder-hint" data-testid={`module-${props.index}-follow-preview`}>
+            {interpolate(
+              props.source.includeDescendants
+                ? pickers.collectionPreview
+                : pickers.collectionPreviewNoDescendants,
+              { collections: preview.collectionCount, works: preview.workCount },
+            )}
+          </p>
+        ) : null}
       </div>
       <label className="psb-builder-check">
         <input
@@ -1292,6 +1361,20 @@ function FollowSourceEditor(props: {
         />
         {fields.includeDescendants}
       </label>
+      <CollectionPickerDrawer
+        open={pickerOpen}
+        moduleIndex={props.index}
+        collections={props.options.collections}
+        currentCollectionId={props.source.collectionId}
+        includeDescendants={props.source.includeDescendants}
+        onCancel={() => {
+          setPickerOpen(false);
+        }}
+        onConfirm={(collectionId) => {
+          props.handlers.onFollowSourceChange(props.index, { collectionId });
+          setPickerOpen(false);
+        }}
+      />
     </>
   );
 }
@@ -1303,109 +1386,223 @@ function FixedSourceEditor(props: {
   handlers: ModuleEditHandlers;
 }): ReactElement {
   const text = messages.pages.modulesSection;
-  const fields = text.fields;
-  const [picked, setPicked] = useState('');
-  const candidates = props.options.works.filter((work) => !props.source.workIds.includes(work.id));
+  const [pickerOpen, setPickerOpen] = useState(false);
+  // HTML5 原生拖拽排序（S4）：拖拽状态留在列表层；落点走 onFixedWorkMoveTo。
+  const [dragFrom, setDragFrom] = useState<number | null>(null);
+  const [dragOver, setDragOver] = useState<number | null>(null);
+  const workIds = props.source.workIds;
   return (
     <>
       <ul className="psb-module-list-plain" data-testid={`module-${props.index}-fixed-list`}>
-        {props.source.workIds.map((workId, position) => (
-          <li key={workId}>
-            {workLabel(props.options.works, workId)}
-            <button
-              type="button"
-              className="psb-button psb-button--ghost"
-              data-testid={`module-${props.index}-fixed-${position}-up`}
-              disabled={position === 0}
-              aria-label={`${text.moveUp} ${workId}`}
-              onClick={() => {
+        {workIds.map((workId, position) => (
+          <li
+            key={workId}
+            className="psb-builder-entry-row"
+            data-drop={dragOver === position && dragFrom !== null ? 'true' : undefined}
+            onDragOver={(event) => {
+              if (dragFrom === null) {
+                return;
+              }
+              event.preventDefault();
+              setDragOver((current) => (current === position ? current : position));
+            }}
+            onDrop={(event) => {
+              event.preventDefault();
+              if (dragFrom !== null && dragFrom !== position) {
+                props.handlers.onFixedWorkMoveTo(props.index, dragFrom, position);
+              }
+              setDragFrom(null);
+              setDragOver(null);
+            }}
+            onDragEnd={() => {
+              setDragFrom(null);
+              setDragOver(null);
+            }}
+          >
+            <WorkEntryRow
+              testIdPrefix={`module-${props.index}-fixed-${position}`}
+              workId={workId}
+              works={props.options.works}
+              onDragStart={() => {
+                setDragFrom(position);
+              }}
+              onMoveUp={() => {
                 props.handlers.onFixedWorkMove(props.index, position, -1);
               }}
-            >
-              {text.moveUp}
-            </button>
-            <button
-              type="button"
-              className="psb-button psb-button--ghost"
-              data-testid={`module-${props.index}-fixed-${position}-down`}
-              disabled={position === props.source.workIds.length - 1}
-              aria-label={`${text.moveDown} ${workId}`}
-              onClick={() => {
+              onMoveDown={() => {
                 props.handlers.onFixedWorkMove(props.index, position, 1);
               }}
-            >
-              {text.moveDown}
-            </button>
-            <button
-              type="button"
-              className="psb-button psb-button--ghost"
-              data-testid={`module-${props.index}-fixed-${position}-remove`}
-              aria-label={`${text.remove} ${workId}`}
-              onClick={() => {
+              onRemove={() => {
                 props.handlers.onFixedWorkRemove(props.index, position);
               }}
-            >
-              {text.remove}
-            </button>
+            />
           </li>
         ))}
       </ul>
-      <div className="psb-inline-row">
-        <select
-          data-testid={`module-${props.index}-fixed-picker`}
-          className="psb-input"
-          aria-label={fields.chooseWork}
-          value={picked}
-          onChange={(event: ChangeEvent<HTMLSelectElement>) => {
-            setPicked(event.currentTarget.value);
-          }}
-        >
-          <option value="">{candidates.length === 0 ? fields.noWorks : fields.chooseWork}</option>
-          {candidates.map((work) => (
-            <option key={work.id} value={work.id}>
-              {work.title}
-            </option>
-          ))}
-        </select>
+      <div>
         <button
           type="button"
           className="psb-button psb-button--ghost"
           data-testid={`module-${props.index}-fixed-add`}
-          disabled={picked === ''}
           onClick={() => {
-            props.handlers.onFixedWorkAdd(props.index, picked);
-            setPicked('');
+            setPickerOpen(true);
           }}
         >
-          {fields.addWork}
+          {text.pickers.pickWork}
         </button>
       </div>
+      <WorkPickerDrawer
+        open={pickerOpen}
+        moduleIndex={props.index}
+        works={props.options.works}
+        existingWorkIds={workIds}
+        onCancel={() => {
+          setPickerOpen(false);
+        }}
+        onConfirm={(workIds) => {
+          props.handlers.onFixedWorksAdd(props.index, workIds);
+          setPickerOpen(false);
+        }}
+      />
     </>
+  );
+}
+
+/**
+ * 一行作品条目（S4）：80px 缩略图 + 标题 + 拖拽手柄 + 上移/下移/移除。拖拽是
+ * HTML5 原生通道（任意位移走 moveFixedWorkTo 的模型层）；上移/下移保留作键盘
+ * 与 e2e 路径（Windows 拖拽 e2e 不稳）。
+ */
+function WorkEntryRow(props: {
+  testIdPrefix: string;
+  workId: string;
+  works: readonly WorkSummaryView[];
+  onDragStart: () => void;
+  onMoveUp: () => void;
+  onMoveDown: () => void;
+  onRemove: () => void;
+}): ReactElement {
+  const text = messages.pages.modulesSection;
+  const pickers = text.pickers;
+  const work = props.works.find((candidate) => candidate.id === props.workId);
+  const title = work === undefined ? props.workId : work.title === '' ? props.workId : work.title;
+  return (
+    <div className="psb-builder-entry-row-body">
+      <WorkThumb assetId={work?.coverAssetId ?? null} size="entry" />
+      <span className="psb-builder-entry-title" data-testid={`${props.testIdPrefix}-title`}>
+        {title}
+      </span>
+      {work?.kind === 'series' ? <Badge tone="info">{pickers.kindSeries}</Badge> : null}
+      <span
+        className="psb-builder-entry-handle"
+        aria-hidden="true"
+        draggable
+        title={messages.pages.builder.dragHandle}
+        data-testid={`${props.testIdPrefix}-handle`}
+        onDragStart={(event) => {
+          event.dataTransfer.setData('text/plain', props.workId);
+          event.dataTransfer.effectAllowed = 'move';
+          props.onDragStart();
+        }}
+      >
+        ⠿
+      </span>
+      <button
+        type="button"
+        className="psb-button psb-button--ghost"
+        data-testid={`${props.testIdPrefix}-up`}
+        aria-label={text.moveUp}
+        onClick={props.onMoveUp}
+      >
+        {text.moveUp}
+      </button>
+      <button
+        type="button"
+        className="psb-button psb-button--ghost"
+        data-testid={`${props.testIdPrefix}-down`}
+        aria-label={text.moveDown}
+        onClick={props.onMoveDown}
+      >
+        {text.moveDown}
+      </button>
+      <button
+        type="button"
+        className="psb-button psb-button--ghost"
+        data-testid={`${props.testIdPrefix}-remove`}
+        aria-label={text.remove}
+        onClick={props.onRemove}
+      >
+        {text.remove}
+      </button>
+    </div>
+  );
+}
+
+/** 作品/素材缩略图：coverAssetId / assetId → 480 档派生图；取不到给占位块。 */
+function WorkThumb(props: { assetId: string | null; size: 'entry' | 'grid' }): ReactElement {
+  const url = useAssetImageUrl(props.assetId, 480);
+  return (
+    <span
+      className={props.size === 'entry' ? 'psb-builder-entry-thumb' : 'psb-builder-picker-thumb'}
+    >
+      {url === null ? null : <img alt="" src={url} />}
+    </span>
   );
 }
 
 function CatalogEditor(props: {
   moduleIndex: number;
   entries: readonly CatalogEntryDraft[];
+  allModules: PageDraft['modules'];
   options: PageEditorOptions;
   handlers: ModuleEditHandlers;
   sections: ReturnType<typeof sectionTargetOptions>;
+  onHighlightSection: (index: number) => void;
 }): ReactElement {
   const fields = messages.pages.modulesSection.fields;
+  // HTML5 原生拖拽排序（S4）：拖拽状态留在目录层；落点走 onCatalogEntryMoveTo。
+  const [dragFrom, setDragFrom] = useState<number | null>(null);
+  const [dragOver, setDragOver] = useState<number | null>(null);
+  const resetDrag = (): void => {
+    setDragFrom(null);
+    setDragOver(null);
+  };
   return (
     <div className="psb-module-editor" data-testid={`module-${props.moduleIndex}-catalog`}>
       {props.entries.length === 0 ? <p className="psb-builder-hint">{fields.noEntries}</p> : null}
       {props.entries.map((entry, entryIndex) => (
-        <CatalogEntryEditor
+        <div
           key={entryIndex}
-          moduleIndex={props.moduleIndex}
-          entryIndex={entryIndex}
-          entryCount={props.entries.length}
-          entry={entry}
-          options={props.options}
-          handlers={props.handlers}
-          sections={props.sections}
-        />
+          data-drop={dragOver === entryIndex && dragFrom !== null ? 'true' : undefined}
+          onDragOver={(event) => {
+            if (dragFrom === null) {
+              return;
+            }
+            event.preventDefault();
+            setDragOver((current) => (current === entryIndex ? current : entryIndex));
+          }}
+          onDrop={(event) => {
+            event.preventDefault();
+            if (dragFrom !== null && dragFrom !== entryIndex) {
+              props.handlers.onCatalogEntryMoveTo(props.moduleIndex, dragFrom, entryIndex);
+            }
+            resetDrag();
+          }}
+          onDragEnd={resetDrag}
+        >
+          <CatalogEntryEditor
+            moduleIndex={props.moduleIndex}
+            entryIndex={entryIndex}
+            entryCount={props.entries.length}
+            entry={entry}
+            allModules={props.allModules}
+            options={props.options}
+            handlers={props.handlers}
+            sections={props.sections}
+            onHighlightSection={props.onHighlightSection}
+            onEntryDragStart={setDragFrom}
+          />
+        </div>
       ))}
       <div>
         <button
@@ -1428,23 +1625,48 @@ function CatalogEntryEditor(props: {
   entryIndex: number;
   entryCount: number;
   entry: CatalogEntryDraft;
+  allModules: PageDraft['modules'];
   options: PageEditorOptions;
   handlers: ModuleEditHandlers;
   sections: ReturnType<typeof sectionTargetOptions>;
+  onHighlightSection: (index: number) => void;
+  onEntryDragStart: (entryIndex: number) => void;
 }): ReactElement {
   const text = messages.pages.modulesSection;
   const fields = text.fields;
+  const pickers = text.pickers;
   const moduleIndex = props.moduleIndex;
   const entryIndex = props.entryIndex;
   const testPrefix = `module-${moduleIndex}-entry-${entryIndex}`;
   const entry = props.entry;
+  const [assetPickerOpen, setAssetPickerOpen] = useState(false);
   const patch = (value: Partial<CatalogEntryDraft>): void => {
     props.handlers.onCatalogEntryChange(moduleIndex, entryIndex, value);
   };
+  // 「已用于其他条目」：排除本条目自己的占用（换素材不算冲突）。
+  const usedElsewhere = usedImageAssetIds(props.allModules, { moduleIndex, entryIndex });
+  const currentAsset =
+    entry.imageAssetId === null
+      ? undefined
+      : props.options.assets.find((asset) => asset.id === entry.imageAssetId);
   return (
     <section className="psb-module-entry" data-testid={testPrefix}>
       <div className="psb-inline-row">
         <strong>{interpolate(fields.entryHeading, { index: entryIndex + 1 })}</strong>
+        <span
+          className="psb-builder-entry-handle"
+          aria-hidden="true"
+          draggable
+          title={messages.pages.builder.dragHandle}
+          data-testid={`${testPrefix}-handle`}
+          onDragStart={(event) => {
+            event.dataTransfer.setData('text/plain', String(entryIndex));
+            event.dataTransfer.effectAllowed = 'move';
+            props.onEntryDragStart(entryIndex);
+          }}
+        >
+          ⠿
+        </span>
         <button
           type="button"
           className="psb-button psb-button--ghost"
@@ -1507,30 +1729,44 @@ function CatalogEntryEditor(props: {
         />
       </div>
       <div className="psb-builder-field">
-        <label htmlFor={`${testPrefix}-image`}>{fields.image}</label>
-        <select
-          id={`${testPrefix}-image`}
-          data-testid={`${testPrefix}-image`}
-          className="psb-input"
-          value={entry.imageAssetId ?? ''}
-          onChange={(event: ChangeEvent<HTMLSelectElement>) => {
-            const value = event.currentTarget.value;
-            patch({ imageAssetId: value === '' ? null : value });
-          }}
-        >
-          <option value="">{fields.noImage}</option>
-          {entry.imageAssetId !== null &&
-          !props.options.assets.some((asset) => asset.id === entry.imageAssetId) ? (
-            <option value={entry.imageAssetId} disabled>
-              {interpolate(fields.unknownAsset, { id: entry.imageAssetId })}
-            </option>
-          ) : null}
-          {props.options.assets.map((asset) => (
-            <option key={asset.id} value={asset.id}>
-              {asset.title === '' ? asset.path : asset.title}
-            </option>
-          ))}
-        </select>
+        <span className="psb-builder-field-label" id={`${testPrefix}-image-label`}>
+          {fields.image}
+        </span>
+        <div className="psb-inline-row">
+          {currentAsset === undefined ? null : <WorkThumb assetId={currentAsset.id} size="entry" />}
+          <span className="psb-builder-current-value" data-testid={`${testPrefix}-image-name`}>
+            {currentAsset === undefined
+              ? entry.imageAssetId === null
+                ? fields.noImage
+                : interpolate(fields.unknownAsset, { id: entry.imageAssetId })
+              : currentAsset.title === ''
+                ? currentAsset.path
+                : currentAsset.title}
+          </span>
+          <button
+            type="button"
+            className="psb-button psb-button--ghost"
+            data-testid={`${testPrefix}-image-pick`}
+            aria-labelledby={`${testPrefix}-image-label`}
+            onClick={() => {
+              setAssetPickerOpen(true);
+            }}
+          >
+            {pickers.pickAsset}
+          </button>
+          {entry.imageAssetId === null ? null : (
+            <button
+              type="button"
+              className="psb-button psb-button--ghost"
+              data-testid={`${testPrefix}-image-clear`}
+              onClick={() => {
+                patch({ imageAssetId: null });
+              }}
+            >
+              {fields.noImage}
+            </button>
+          )}
+        </div>
       </div>
       <div className="psb-builder-field">
         <label htmlFor={`${testPrefix}-target-kind`}>{fields.target}</label>
@@ -1572,6 +1808,7 @@ function CatalogEntryEditor(props: {
           sections={props.sections}
           onChange={(index) => {
             patch({ target: { kind: 'section', index } });
+            props.onHighlightSection(index);
           }}
         />
       ) : null}
@@ -1586,6 +1823,20 @@ function CatalogEntryEditor(props: {
         />
         {fields.showCount}
       </label>
+      <AssetPickerDrawer
+        open={assetPickerOpen}
+        testPrefix={testPrefix}
+        assets={props.options.assets}
+        usedElsewhere={usedElsewhere}
+        currentAssetId={entry.imageAssetId}
+        onCancel={() => {
+          setAssetPickerOpen(false);
+        }}
+        onConfirm={(assetId) => {
+          patch({ imageAssetId: assetId });
+          setAssetPickerOpen(false);
+        }}
+      />
     </section>
   );
 }
@@ -1654,14 +1905,13 @@ function SectionTargetSelect(props: {
             {interpolate(fields.sectionInvalid, { index: props.target.index })}
           </option>
         )}
-        {props.sections.map((section, position) => (
+        {props.sections.map((section) => (
           <option
             key={section.index}
             value={String(section.index)}
             data-testid={`${props.testPrefix}-section-option-${section.index}`}
           >
             {interpolate(fields.sectionOption, {
-              ordinal: position + 1,
               title: section.title === '' ? fields.untitledSection : section.title,
             })}
           </option>
@@ -1673,6 +1923,449 @@ function SectionTargetSelect(props: {
         </p>
       )}
     </div>
+  );
+}
+
+/**
+ * 作品选择器（S4）：右侧 Drawer 网格多选 + 搜索 + 筛选（全部/单图/组照）；
+ * 已在模块列表里的作品置灰不可选。确认后批量追加（模型层去重）。SSR 单测直接
+ * 渲染本网格（Drawer 壳是传送门内容）。
+ */
+export function WorkPickerGrid(props: {
+  works: readonly WorkSummaryView[];
+  existingWorkIds: readonly string[];
+  onConfirm: (workIds: readonly string[]) => void;
+  onCancel: () => void;
+}): ReactElement {
+  const text = messages.pages.modulesSection;
+  const pickers = text.pickers;
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<'all' | 'single' | 'series'>('all');
+  const [picked, setPicked] = useState<readonly string[]>([]);
+  const keyword = query.trim().toLowerCase();
+  const visible = props.works.filter((work) => {
+    if (filter === 'single' && work.kind !== 'single') {
+      return false;
+    }
+    if (filter === 'series' && work.kind !== 'series') {
+      return false;
+    }
+    if (keyword === '') {
+      return true;
+    }
+    return work.title.toLowerCase().includes(keyword) || work.id.toLowerCase().includes(keyword);
+  });
+  const toggle = (workId: string): void => {
+    setPicked((current) =>
+      current.includes(workId) ? current.filter((id) => id !== workId) : [...current, workId],
+    );
+  };
+  return (
+    <div className="psb-picker" data-psb="work-picker">
+      <input
+        type="search"
+        className="psb-input"
+        aria-label={pickers.searchWork}
+        placeholder={pickers.searchWork}
+        data-testid="picker-work-search"
+        value={query}
+        onChange={(event: ChangeEvent<HTMLInputElement>) => {
+          setQuery(event.currentTarget.value);
+        }}
+      />
+      <SegmentedControl<'all' | 'single' | 'series'>
+        label={pickers.filterLabel}
+        value={filter}
+        options={[
+          { value: 'all', label: pickers.filterAll },
+          { value: 'single', label: pickers.filterSingle },
+          { value: 'series', label: pickers.filterSeries },
+        ]}
+        onChange={setFilter}
+      />
+      {props.works.length === 0 ? (
+        <div className="psb-picker-empty">
+          <p>{pickers.workEmpty}</p>
+          <a className="psb-button psb-button--ghost" href={routeToHash('library')}>
+            {pickers.goLibrary}
+          </a>
+          <a className="psb-button psb-button--ghost" href={routeToHash('works')}>
+            {pickers.goSeries}
+          </a>
+        </div>
+      ) : visible.length === 0 ? (
+        <p className="psb-builder-hint">{pickers.noMatch}</p>
+      ) : (
+        <ul className="psb-picker-grid" data-testid="picker-work-grid">
+          {visible.map((work) => {
+            const inList = props.existingWorkIds.includes(work.id);
+            const title = work.title === '' ? pickers.untitledWork : work.title;
+            return (
+              <li key={work.id}>
+                <label
+                  className="psb-picker-item"
+                  data-testid={`picker-work-${work.id}`}
+                  data-in-list={inList ? 'true' : undefined}
+                  aria-pressed={picked.includes(work.id)}
+                >
+                  <input
+                    type="checkbox"
+                    disabled={inList}
+                    checked={inList || picked.includes(work.id)}
+                    onChange={() => {
+                      toggle(work.id);
+                    }}
+                    aria-label={title}
+                  />
+                  <WorkThumb assetId={work.coverAssetId} size="grid" />
+                  <span className="psb-picker-item-title">{title}</span>
+                  {work.kind === 'series' ? <Badge tone="info">{pickers.kindSeries}</Badge> : null}
+                  {inList ? (
+                    <span className="psb-picker-item-flag">{pickers.workInList}</span>
+                  ) : null}
+                </label>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <div className="psb-inline-row psb-picker-actions">
+        <span data-testid="picker-work-count">
+          {interpolate(pickers.selectedCount, { count: picked.length })}
+        </span>
+        <button
+          type="button"
+          className="psb-button psb-button--ghost"
+          data-testid="picker-cancel"
+          onClick={props.onCancel}
+        >
+          {pickers.cancel}
+        </button>
+        <button
+          type="button"
+          className="psb-button psb-button--primary"
+          data-testid="picker-confirm"
+          disabled={picked.length === 0}
+          onClick={() => {
+            props.onConfirm(picked);
+          }}
+        >
+          {pickers.workApply}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** 合集选择器（S4）：树单选（缩进表达层级）+「含 N 个合集 / M 个作品」预览。 */
+export function CollectionPickerTree(props: {
+  collections: readonly CollectionSummaryView[];
+  currentCollectionId: string;
+  includeDescendants: boolean;
+  onConfirm: (collectionId: string) => void;
+  onCancel: () => void;
+}): ReactElement {
+  const text = messages.pages.modulesSection;
+  const fields = text.fields;
+  const pickers = text.pickers;
+  const [pickedId, setPickedId] = useState(props.currentCollectionId);
+  const known = props.collections.some((collection) => collection.id === pickedId);
+  const roots = props.collections.filter((collection) => collection.parentId === null);
+  const childrenOf = (id: string): readonly CollectionSummaryView[] =>
+    props.collections.filter((collection) => collection.parentId === id);
+  const preview = collectionPreviewCounts(props.collections, pickedId, props.includeDescendants);
+  return (
+    <div className="psb-picker" data-psb="collection-picker">
+      {props.collections.length === 0 ? (
+        <div className="psb-picker-empty">
+          <p>{pickers.collectionEmpty}</p>
+          <a className="psb-button psb-button--ghost" href={routeToHash('collections')}>
+            {pickers.goCollections}
+          </a>
+        </div>
+      ) : (
+        <ul className="psb-picker-tree" data-testid="picker-collection-tree">
+          {roots.map((collection) => (
+            <CollectionTreeItem
+              key={collection.id}
+              collection={collection}
+              childrenOf={childrenOf}
+              pickedId={pickedId}
+              onPick={setPickedId}
+              depth={0}
+            />
+          ))}
+        </ul>
+      )}
+      {known && preview.workCount > 0 ? (
+        <p className="psb-builder-hint" data-testid="picker-collection-preview">
+          {interpolate(
+            props.includeDescendants
+              ? pickers.collectionPreview
+              : pickers.collectionPreviewNoDescendants,
+            { collections: preview.collectionCount, works: preview.workCount },
+          )}
+        </p>
+      ) : null}
+      <div className="psb-inline-row psb-picker-actions">
+        <span />
+        <button
+          type="button"
+          className="psb-button psb-button--ghost"
+          data-testid="picker-cancel"
+          onClick={props.onCancel}
+        >
+          {pickers.cancel}
+        </button>
+        <button
+          type="button"
+          className="psb-button psb-button--primary"
+          data-testid="picker-confirm"
+          disabled={!known}
+          onClick={() => {
+            props.onConfirm(pickedId);
+          }}
+        >
+          {pickers.collectionApply}
+        </button>
+      </div>
+      {known ? null : (
+        <p className="psb-builder-hint">
+          {interpolate(fields.unknownCollection, { id: pickedId })}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function CollectionTreeItem(props: {
+  collection: CollectionSummaryView;
+  childrenOf: (id: string) => readonly CollectionSummaryView[];
+  pickedId: string;
+  onPick: (id: string) => void;
+  depth: number;
+}): ReactElement {
+  const children = props.childrenOf(props.collection.id);
+  return (
+    <li className="psb-picker-tree-item">
+      <label
+        className="psb-picker-item"
+        data-testid={`picker-collection-${props.collection.id}`}
+        data-depth={props.depth}
+        aria-pressed={props.pickedId === props.collection.id}
+      >
+        <input
+          type="radio"
+          name="picker-collection"
+          checked={props.pickedId === props.collection.id}
+          onChange={() => {
+            props.onPick(props.collection.id);
+          }}
+          aria-label={props.collection.name}
+        />
+        <span className="psb-picker-item-title">{props.collection.name}</span>
+        <span className="psb-picker-item-meta">{props.collection.memberCount}</span>
+      </label>
+      {children.length === 0 ? null : (
+        <ul className="psb-picker-tree-children">
+          {children.map((child) => (
+            <CollectionTreeItem
+              key={child.id}
+              collection={child}
+              childrenOf={props.childrenOf}
+              pickedId={props.pickedId}
+              onPick={props.onPick}
+              depth={props.depth + 1}
+            />
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+}
+
+/** 素材选择器（S4）：网格单选 + 搜索；已用于其他条目的素材给标记。 */
+export function AssetPickerGrid(props: {
+  assets: readonly AssetSummaryView[];
+  usedElsewhere: ReadonlySet<string>;
+  currentAssetId: string | null;
+  onConfirm: (assetId: string) => void;
+  onCancel: () => void;
+}): ReactElement {
+  const text = messages.pages.modulesSection;
+  const pickers = text.pickers;
+  const [query, setQuery] = useState('');
+  const [pickedId, setPickedId] = useState(props.currentAssetId ?? '');
+  const keyword = query.trim().toLowerCase();
+  const visible = props.assets.filter((asset) => {
+    if (keyword === '') {
+      return true;
+    }
+    const title = asset.title === '' ? asset.path : asset.title;
+    return title.toLowerCase().includes(keyword) || asset.id.toLowerCase().includes(keyword);
+  });
+  const known = props.assets.some((asset) => asset.id === pickedId);
+  return (
+    <div className="psb-picker" data-psb="asset-picker">
+      <input
+        type="search"
+        className="psb-input"
+        aria-label={pickers.searchAsset}
+        placeholder={pickers.searchAsset}
+        data-testid="picker-asset-search"
+        value={query}
+        onChange={(event: ChangeEvent<HTMLInputElement>) => {
+          setQuery(event.currentTarget.value);
+        }}
+      />
+      {props.assets.length === 0 ? (
+        <div className="psb-picker-empty">
+          <p>{pickers.assetEmpty}</p>
+          <a className="psb-button psb-button--ghost" href={routeToHash('library')}>
+            {pickers.goLibrary}
+          </a>
+        </div>
+      ) : visible.length === 0 ? (
+        <p className="psb-builder-hint">{pickers.noMatch}</p>
+      ) : (
+        <ul className="psb-picker-grid" data-testid="picker-asset-grid">
+          {visible.map((asset) => {
+            const used = props.usedElsewhere.has(asset.id);
+            const title = asset.title === '' ? asset.path : asset.title;
+            return (
+              <li key={asset.id}>
+                <label
+                  className="psb-picker-item"
+                  data-testid={`picker-asset-${asset.id}`}
+                  aria-pressed={pickedId === asset.id}
+                >
+                  <input
+                    type="radio"
+                    name="picker-asset"
+                    checked={pickedId === asset.id}
+                    onChange={() => {
+                      setPickedId(asset.id);
+                    }}
+                    aria-label={title}
+                  />
+                  <WorkThumb assetId={asset.id} size="grid" />
+                  <span className="psb-picker-item-title">{title}</span>
+                  {used ? (
+                    <span className="psb-picker-item-flag">{pickers.assetUsedElsewhere}</span>
+                  ) : null}
+                </label>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <div className="psb-inline-row psb-picker-actions">
+        <span />
+        <button
+          type="button"
+          className="psb-button psb-button--ghost"
+          data-testid="picker-cancel"
+          onClick={props.onCancel}
+        >
+          {pickers.cancel}
+        </button>
+        <button
+          type="button"
+          className="psb-button psb-button--primary"
+          data-testid="picker-confirm"
+          disabled={!known}
+          onClick={() => {
+            props.onConfirm(pickedId);
+          }}
+        >
+          {pickers.assetApply}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** 三个取材器的 Drawer 壳（传送门内容，SSR 不输出；网格/树本体可 SSR 单测）。 */
+function PickerDrawer(props: {
+  open: boolean;
+  title: string;
+  children: ReactElement;
+  onCancel: () => void;
+}): ReactElement | null {
+  if (!props.open) {
+    return null;
+  }
+  return (
+    <SideDialog open onClose={props.onCancel} title={props.title}>
+      {props.children}
+    </SideDialog>
+  );
+}
+
+function WorkPickerDrawer(props: {
+  open: boolean;
+  moduleIndex: number;
+  works: readonly WorkSummaryView[];
+  existingWorkIds: readonly string[];
+  onCancel: () => void;
+  onConfirm: (workIds: readonly string[]) => void;
+}): ReactElement | null {
+  const text = messages.pages.modulesSection;
+  return (
+    <PickerDrawer open={props.open} title={text.pickers.workTitle} onCancel={props.onCancel}>
+      <WorkPickerGrid
+        works={props.works}
+        existingWorkIds={props.existingWorkIds}
+        onConfirm={props.onConfirm}
+        onCancel={props.onCancel}
+      />
+    </PickerDrawer>
+  );
+}
+
+function CollectionPickerDrawer(props: {
+  open: boolean;
+  moduleIndex: number;
+  collections: readonly CollectionSummaryView[];
+  currentCollectionId: string;
+  includeDescendants: boolean;
+  onCancel: () => void;
+  onConfirm: (collectionId: string) => void;
+}): ReactElement | null {
+  const text = messages.pages.modulesSection;
+  return (
+    <PickerDrawer open={props.open} title={text.pickers.collectionTitle} onCancel={props.onCancel}>
+      <CollectionPickerTree
+        collections={props.collections}
+        currentCollectionId={props.currentCollectionId}
+        includeDescendants={props.includeDescendants}
+        onConfirm={props.onConfirm}
+        onCancel={props.onCancel}
+      />
+    </PickerDrawer>
+  );
+}
+
+function AssetPickerDrawer(props: {
+  open: boolean;
+  testPrefix: string;
+  assets: readonly AssetSummaryView[];
+  usedElsewhere: ReadonlySet<string>;
+  currentAssetId: string | null;
+  onCancel: () => void;
+  onConfirm: (assetId: string) => void;
+}): ReactElement | null {
+  const text = messages.pages.modulesSection;
+  return (
+    <PickerDrawer open={props.open} title={text.pickers.assetTitle} onCancel={props.onCancel}>
+      <AssetPickerGrid
+        assets={props.assets}
+        usedElsewhere={props.usedElsewhere}
+        currentAssetId={props.currentAssetId}
+        onConfirm={props.onConfirm}
+        onCancel={props.onCancel}
+      />
+    </PickerDrawer>
   );
 }
 

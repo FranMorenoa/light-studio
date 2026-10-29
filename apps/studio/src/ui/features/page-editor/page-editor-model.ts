@@ -609,11 +609,50 @@ export function moveFixedWork(
   ) {
     return modules;
   }
+  return moveFixedWorkTo(modules, index, position, target);
+}
+
+/**
+ * fixed 来源任意位移（S4 拖拽落点）：from 挪到 to，区间内其余补位。作品列表是
+ * 页面自己的数据（不跨模块引用），换位不牵连 section 目标。越界或原地原样返回。
+ */
+export function moveFixedWorkTo(
+  modules: readonly PageModuleDraft[],
+  index: number,
+  from: number,
+  to: number,
+): readonly PageModuleDraft[] {
+  const current = fixedSourceOf(modules[index]);
+  if (
+    current === null ||
+    from === to ||
+    from < 0 ||
+    from >= current.workIds.length ||
+    to < 0 ||
+    to >= current.workIds.length
+  ) {
+    return modules;
+  }
   const workIds = [...current.workIds];
-  const moved = workIds[target];
-  workIds[target] = workIds[position] as string;
-  workIds[position] = moved as string;
+  const [moved] = workIds.splice(from, 1);
+  workIds.splice(to, 0, moved as string);
   return writeSource(modules, index, { mode: 'fixed', workIds });
+}
+
+/** 批量追加作品（S4 取材器 Drawer 确认）：逐个去重，与 addFixedWork 同口径。 */
+export function addFixedWorks(
+  modules: readonly PageModuleDraft[],
+  index: number,
+  workIds: readonly string[],
+): readonly PageModuleDraft[] {
+  let next = modules;
+  for (const workId of workIds) {
+    const added = addFixedWork(next, index, workId);
+    if (added !== next) {
+      next = added;
+    }
+  }
+  return next;
 }
 
 /** 目录追加一条空条目（missing 目标，发布前需处理）。 */
@@ -669,10 +708,31 @@ export function moveCatalogEntry(
   ) {
     return modules;
   }
+  return moveCatalogEntryTo(modules, moduleIndex, entryIndex, target);
+}
+
+/** 目录条目任意位移（S4 拖拽落点）：from 挪到 to，区间内其余补位。 */
+export function moveCatalogEntryTo(
+  modules: readonly PageModuleDraft[],
+  moduleIndex: number,
+  from: number,
+  to: number,
+): readonly PageModuleDraft[] {
+  const module = modules[moduleIndex];
+  if (
+    module === undefined ||
+    module.content.type !== 'catalog' ||
+    from === to ||
+    from < 0 ||
+    from >= module.content.entries.length ||
+    to < 0 ||
+    to >= module.content.entries.length
+  ) {
+    return modules;
+  }
   const entries = [...module.content.entries];
-  const moved = entries[target];
-  entries[target] = entries[entryIndex] as CatalogEntryDraft;
-  entries[entryIndex] = moved as CatalogEntryDraft;
+  const [moved] = entries.splice(from, 1);
+  entries.splice(to, 0, moved as CatalogEntryDraft);
   return writeCatalogEntries(modules, moduleIndex, entries);
 }
 
@@ -776,6 +836,66 @@ export function expandCollectionWorkIds(
   };
   walk(collectionId, includeDescendants);
   return workIds;
+}
+
+/**
+ * 合集选择器的预览计数（S4）：选一个合集（含/不含后代）后回显
+ * 「含 N 个合集 / M 个作品」。N = 展开覆盖的合集数（含自己；不含后代恒 1），
+ * M = 展开后的去重作品数。合集不存在给零值（调用方显式回退到 id 回显）。
+ */
+export function collectionPreviewCounts(
+  collections: readonly CollectionSummaryView[],
+  collectionId: string,
+  includeDescendants: boolean,
+): Readonly<{ collectionCount: number; workCount: number }> {
+  if (!collections.some((collection) => collection.id === collectionId)) {
+    return { collectionCount: 0, workCount: 0 };
+  }
+  const workCount = expandCollectionWorkIds(collections, collectionId, includeDescendants).length;
+  if (!includeDescendants) {
+    return { collectionCount: 1, workCount };
+  }
+  const visited = new Set<string>([collectionId]);
+  const queue = [collectionId];
+  while (queue.length > 0) {
+    const current = queue.pop() as string;
+    for (const child of collections) {
+      if (child.parentId === current && !visited.has(child.id)) {
+        visited.add(child.id);
+        queue.push(child.id);
+      }
+    }
+  }
+  return { collectionCount: visited.size, workCount };
+}
+
+/** catalog 条目的 target 里被占用的素材 id 集合（素材选择器「已用于其他条目」标记）。 */
+export function usedImageAssetIds(
+  modules: readonly PageModuleDraft[],
+  except?: Readonly<{ moduleIndex: number; entryIndex: number }>,
+): ReadonlySet<string> {
+  const used = new Set<string>();
+  for (let moduleIndex = 0; moduleIndex < modules.length; moduleIndex += 1) {
+    const content = modules[moduleIndex]?.content;
+    if (content?.type !== 'catalog') {
+      continue;
+    }
+    for (let entryIndex = 0; entryIndex < content.entries.length; entryIndex += 1) {
+      const assetId = content.entries[entryIndex]?.imageAssetId;
+      if (assetId === null || assetId === undefined) {
+        continue;
+      }
+      if (
+        except !== undefined &&
+        except.moduleIndex === moduleIndex &&
+        except.entryIndex === entryIndex
+      ) {
+        continue;
+      }
+      used.add(assetId);
+    }
+  }
+  return used;
 }
 
 /* ------------------------------------------------------------------ */
