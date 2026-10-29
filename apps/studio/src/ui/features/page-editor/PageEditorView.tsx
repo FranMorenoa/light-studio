@@ -46,6 +46,8 @@ import type {
 } from '../../data/types.js';
 import {
   collectionPreviewCounts,
+  duplicateTitleModules,
+  expandCollectionWorkIds,
   hasInvalidSectionTarget,
   isPageDirty,
   isPreviewShortcut,
@@ -53,6 +55,7 @@ import {
   issueModuleIndex,
   pageSubtreeIds,
   sectionTargetOptions,
+  isSectionTargetValid,
   siblingSwapOrder,
   usedImageAssetIds,
 } from './page-editor-model.js';
@@ -60,6 +63,7 @@ import type {
   CatalogEntryDraft,
   CatalogTargetDraft,
   GallerySourceDraft,
+  ModuleGroupKind,
   NewModuleKind,
   PageDraft,
   PageModuleDraft,
@@ -150,6 +154,8 @@ export interface PageEditorViewProps extends PageEditorOptions {
   readonly onModuleMove: (index: number, delta: -1 | 1) => void;
   readonly onModuleMoveTo: (from: number, to: number) => void;
   readonly onModuleInsert: (afterIndex: number | null, kind: NewModuleKind) => void;
+  /** 「加一组」组合块（S8）：一次插两个空模块（章节+展列 / 章节+章节）。 */
+  readonly onModuleInsertGroup: (afterIndex: number | null, kind: ModuleGroupKind) => void;
   readonly onModuleDuplicate: (index: number) => void;
   readonly onRemoveConfirm: (index: number) => void;
   /** 模块字段（Wave 9 S3）。 */
@@ -213,6 +219,9 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
   // 添加模块面板（SideDialog 是传送门内容，SSR 不输出）；选中的类型在本地。
   const [addOpen, setAddOpen] = useState(false);
   const [addKind, setAddKind] = useState<NewModuleKind | null>(null);
+  // 「加一组」面板（S8）：组合在本地选，确认后一次插两个空模块。
+  const [groupOpen, setGroupOpen] = useState(false);
+  const [groupKind, setGroupKind] = useState<ModuleGroupKind | null>(null);
   // 删除确认（两段式，Delete 键不直接删）；确认后的焦点迁移见 focusIndexRef。
   const [pendingRemove, setPendingRemove] = useState<number | null>(null);
   // 复制后的瞬时提示（Toast 是纯展示，自动消失的定时器由本组件管；SSR 不点
@@ -503,6 +512,18 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
     setAddOpen(false);
   };
 
+  // 组合块确认（S8）：插入位置与焦点链同单模块——选中组合的第一个模块并聚焦其标题。
+  const confirmAddGroup = (): void => {
+    if (groupKind === null) {
+      return;
+    }
+    const after = selectedIndex;
+    props.onModuleInsertGroup(after, groupKind);
+    focusModuleRef.current = after === null ? modules.length : after + 1;
+    props.onModuleSelect(after === null ? modules.length : after + 1);
+    setGroupOpen(false);
+  };
+
   const duplicateAt = (index: number): void => {
     props.onModuleDuplicate(index);
     focusModuleRef.current = index + 1;
@@ -595,18 +616,44 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
                     onRemove={setPendingRemove}
                   />
                 )}
-                <button
-                  type="button"
-                  className="psb-button psb-button--ghost psb-builder-add-module"
-                  data-testid="builder-add-module"
-                  onClick={(event: MouseEvent) => {
-                    event.stopPropagation();
-                    setAddKind(null);
-                    setAddOpen(true);
-                  }}
-                >
-                  {text.builder.addModule}
-                </button>
+                {duplicateTitleModules(modules).map((group) => (
+                  <p
+                    className="psb-builder-hint"
+                    data-testid={`builder-duplicate-title-${String(group.indexes[0] ?? 0)}`}
+                    key={group.title}
+                  >
+                    {interpolate(text.builder.duplicateTitleHint, {
+                      count: group.indexes.length,
+                      title: group.title,
+                    })}
+                  </p>
+                ))}
+                <div className="psb-inline-row">
+                  <button
+                    type="button"
+                    className="psb-button psb-button--ghost psb-builder-add-module"
+                    data-testid="builder-add-module"
+                    onClick={(event: MouseEvent) => {
+                      event.stopPropagation();
+                      setAddKind(null);
+                      setAddOpen(true);
+                    }}
+                  >
+                    {text.builder.addModule}
+                  </button>
+                  <button
+                    type="button"
+                    className="psb-button psb-button--ghost psb-builder-add-module"
+                    data-testid="builder-add-group"
+                    onClick={(event: MouseEvent) => {
+                      event.stopPropagation();
+                      setGroupKind(null);
+                      setGroupOpen(true);
+                    }}
+                  >
+                    {text.builder.addGroup}
+                  </button>
+                </div>
                 {duplicateNote === null ? null : <Toast message={duplicateNote} tone="info" />}
               </>
             )}
@@ -718,9 +765,72 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
           ))}
         </div>
       </SideDialog>
+      <SideDialog
+        open={groupOpen}
+        onClose={() => {
+          setGroupOpen(false);
+        }}
+        title={text.builder.groupDialogTitle}
+        closeLabel={text.builder.groupCancel}
+        footer={
+          <>
+            <button
+              type="button"
+              className="psb-button psb-button--ghost"
+              data-testid="builder-group-cancel"
+              onClick={() => {
+                setGroupOpen(false);
+              }}
+            >
+              {text.builder.groupCancel}
+            </button>
+            <button
+              type="button"
+              className="psb-button psb-button--primary"
+              data-testid="builder-group-confirm"
+              disabled={groupKind === null}
+              onClick={confirmAddGroup}
+            >
+              {text.builder.groupConfirm}
+            </button>
+          </>
+        }
+      >
+        <div className="psb-builder-kind-options">
+          {(Object.keys(MODULE_GROUP_HINTS) as ModuleGroupKind[]).map((kind) => (
+            <button
+              key={kind}
+              type="button"
+              className="psb-builder-kind-option"
+              aria-pressed={groupKind === kind}
+              data-testid={`builder-group-kind-${kind}`}
+              onClick={() => {
+                setGroupKind(kind);
+              }}
+            >
+              <strong>{MODULE_GROUP_HINTS[kind].label}</strong>
+              <span>{MODULE_GROUP_HINTS[kind].hint}</span>
+            </button>
+          ))}
+        </div>
+      </SideDialog>
     </div>
   );
 }
+
+/** 「加一组」组合选项的文案对（S8；只在组合弹层用）。 */
+const MODULE_GROUP_HINTS: Readonly<
+  Record<ModuleGroupKind, Readonly<{ label: string; hint: string }>>
+> = {
+  'heading-gallery': {
+    label: messages.pages.builder.groupHeadingGallery,
+    hint: messages.pages.builder.groupHeadingGalleryHint,
+  },
+  narrative: {
+    label: messages.pages.builder.groupNarrative,
+    hint: messages.pages.builder.groupNarrativeHint,
+  },
+};
 
 /** 模块编辑需要的候选项与回调（PageEditorView 的 props 子集）。 */
 type ModuleEditHandlers = Pick<
@@ -1816,6 +1926,7 @@ function FollowSourceEditor(props: {
         collections={props.options.collections}
         currentCollectionId={props.source.collectionId}
         includeDescendants={props.source.includeDescendants}
+        works={props.options.works}
         onCancel={() => {
           setPickerOpen(false);
         }}
@@ -1905,6 +2016,7 @@ function FixedSourceEditor(props: {
         moduleIndex={props.index}
         works={props.options.works}
         existingWorkIds={workIds}
+        collections={props.options.collections}
         onCancel={() => {
           setPickerOpen(false);
         }}
@@ -2099,7 +2211,20 @@ function CatalogEntryEditor(props: {
       ? undefined
       : props.options.assets.find((asset) => asset.id === entry.imageAssetId);
   return (
-    <section className="psb-module-entry" data-testid={testPrefix}>
+    <section
+      className="psb-module-entry"
+      data-testid={testPrefix}
+      onFocusCapture={() => {
+        // 选中条目时高亮目标模块（S8 画布联动强化）：焦点落进条目任意字段即按
+        // 当前目标点亮画布对应章节卡片；目标不是章节或已失效则不动。
+        if (
+          entry.target.kind === 'section' &&
+          isSectionTargetValid(props.allModules, entry.target.index)
+        ) {
+          props.onHighlightSection(entry.target.index);
+        }
+      }}
+    >
       <div className="psb-inline-row">
         <strong>{interpolate(fields.entryHeading, { index: entryIndex + 1 })}</strong>
         <span
@@ -2383,6 +2508,8 @@ function SectionTargetSelect(props: {
 export function WorkPickerGrid(props: {
   works: readonly WorkSummaryView[];
   existingWorkIds: readonly string[];
+  /** 合集清单（S8「按合集导入」）；不传则不显示该区。 */
+  collections?: readonly CollectionSummaryView[];
   onConfirm: (workIds: readonly string[]) => void;
   onCancel: () => void;
 }): ReactElement {
@@ -2391,6 +2518,9 @@ export function WorkPickerGrid(props: {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<'all' | 'single' | 'series'>('all');
   const [picked, setPicked] = useState<readonly string[]>([]);
+  // 按合集导入（S8）：选中的合集与「含子合集」，添加时并入已选（去重、跳过在列）。
+  const [collectionId, setCollectionId] = useState('');
+  const [includeDescendants, setIncludeDescendants] = useState(true);
   const keyword = query.trim().toLowerCase();
   const visible = props.works.filter((work) => {
     if (filter === 'single' && work.kind !== 'single') {
@@ -2478,6 +2608,75 @@ export function WorkPickerGrid(props: {
           })}
         </ul>
       )}
+      <div className="psb-inline-row">
+        <button
+          type="button"
+          className="psb-button psb-button--ghost"
+          data-testid="picker-work-select-all"
+          disabled={visible.length === 0}
+          onClick={() => {
+            setPicked(
+              visible
+                .filter((work) => !props.existingWorkIds.includes(work.id))
+                .map((work) => work.id),
+            );
+          }}
+        >
+          {pickers.selectAllFiltered}
+        </button>
+      </div>
+      {props.collections === undefined || props.collections.length === 0 ? null : (
+        <div className="psb-builder-field" data-testid="picker-work-by-collection">
+          <span className="psb-builder-field-label">{pickers.byCollection}</span>
+          <select
+            className="psb-input"
+            data-testid="picker-work-collection"
+            value={collectionId}
+            onChange={(event: ChangeEvent<HTMLSelectElement>) => {
+              setCollectionId(event.currentTarget.value);
+            }}
+          >
+            <option value="">—</option>
+            {props.collections.map((collection) => (
+              <option key={collection.id} value={collection.id}>
+                {collection.name}
+              </option>
+            ))}
+          </select>
+          <label className="psb-builder-check">
+            <input
+              type="checkbox"
+              data-testid="picker-work-collection-descendants"
+              checked={includeDescendants}
+              onChange={(event: ChangeEvent<HTMLInputElement>) => {
+                setIncludeDescendants(event.currentTarget.checked);
+              }}
+            />
+            {text.fields.includeDescendants}
+          </label>
+          <button
+            type="button"
+            className="psb-button psb-button--ghost"
+            data-testid="picker-work-collection-add"
+            disabled={collectionId === ''}
+            onClick={() => {
+              if (collectionId === '') {
+                return;
+              }
+              const extra = expandCollectionWorkIds(
+                props.collections ?? [],
+                collectionId,
+                includeDescendants,
+              ).filter(
+                (workId) => !props.existingWorkIds.includes(workId) && !picked.includes(workId),
+              );
+              setPicked((current) => [...current, ...extra]);
+            }}
+          >
+            {pickers.byCollectionAdd}
+          </button>
+        </div>
+      )}
       <div className="psb-inline-row psb-picker-actions">
         <span data-testid="picker-work-count">
           {interpolate(pickers.selectedCount, { count: picked.length })}
@@ -2506,11 +2705,17 @@ export function WorkPickerGrid(props: {
   );
 }
 
-/** 合集选择器（S4）：树单选（缩进表达层级）+「含 N 个合集 / M 个作品」预览。 */
+/**
+ * 合集选择器（S4）：树单选（缩进表达层级）+「含 N 个合集 / M 个作品」预览。
+ * S8 补成员预览：给 `works` 时列出选中合集（按当前含/不含后代口径）展开后的
+ * 成员作品标题（最多 6 个，余量计数），映射不到标题的 id 原样回显。
+ */
 export function CollectionPickerTree(props: {
   collections: readonly CollectionSummaryView[];
   currentCollectionId: string;
   includeDescendants: boolean;
+  /** 作品清单（S8 成员预览）；不传则不显示成员列表。 */
+  works?: readonly WorkSummaryView[];
   onConfirm: (collectionId: string) => void;
   onCancel: () => void;
 }): ReactElement {
@@ -2556,6 +2761,12 @@ export function CollectionPickerTree(props: {
           )}
         </p>
       ) : null}
+      {known && props.works !== undefined && preview.workCount > 0 ? (
+        <CollectionMembersPreview
+          works={props.works}
+          workIds={expandCollectionWorkIds(props.collections, pickedId, props.includeDescendants)}
+        />
+      ) : null}
       <div className="psb-inline-row psb-picker-actions">
         <span />
         <button
@@ -2584,6 +2795,27 @@ export function CollectionPickerTree(props: {
         </p>
       )}
     </div>
+  );
+}
+
+/** 成员作品预览（S8）：最多列 6 个标题，余量并入计数行；id 查不到标题原样显示。 */
+function CollectionMembersPreview(props: {
+  works: readonly WorkSummaryView[];
+  workIds: readonly string[];
+}): ReactElement {
+  const pickers = messages.pages.modulesSection.pickers;
+  const shown = props.workIds.slice(0, 6);
+  const titles = shown.map((workId) => {
+    const work = props.works.find((entry) => entry.id === workId);
+    return work === undefined ? workId : work.title.trim() || pickers.untitledWork;
+  });
+  return (
+    <p className="psb-builder-hint" data-testid="picker-collection-members">
+      {interpolate(pickers.collectionMembers, { titles: titles.join('、') })}
+      {props.workIds.length > shown.length
+        ? ' ' + interpolate(pickers.collectionMembersMore, { count: props.workIds.length })
+        : ''}
+    </p>
   );
 }
 
@@ -2756,6 +2988,8 @@ function WorkPickerDrawer(props: {
   moduleIndex: number;
   works: readonly WorkSummaryView[];
   existingWorkIds: readonly string[];
+  /** 合集清单（S8 按合集导入）；不传则抽屉里不显示该区。 */
+  collections?: readonly CollectionSummaryView[];
   onCancel: () => void;
   onConfirm: (workIds: readonly string[]) => void;
 }): ReactElement | null {
@@ -2765,6 +2999,7 @@ function WorkPickerDrawer(props: {
       <WorkPickerGrid
         works={props.works}
         existingWorkIds={props.existingWorkIds}
+        {...(props.collections === undefined ? {} : { collections: props.collections })}
         onConfirm={props.onConfirm}
         onCancel={props.onCancel}
       />
@@ -2778,6 +3013,8 @@ function CollectionPickerDrawer(props: {
   collections: readonly CollectionSummaryView[];
   currentCollectionId: string;
   includeDescendants: boolean;
+  /** 作品清单（S8 成员预览）；不传则不显示成员列表。 */
+  works?: readonly WorkSummaryView[];
   onCancel: () => void;
   onConfirm: (collectionId: string) => void;
 }): ReactElement | null {
@@ -2788,6 +3025,7 @@ function CollectionPickerDrawer(props: {
         collections={props.collections}
         currentCollectionId={props.currentCollectionId}
         includeDescendants={props.includeDescendants}
+        {...(props.works === undefined ? {} : { works: props.works })}
         onConfirm={props.onConfirm}
         onCancel={props.onCancel}
       />

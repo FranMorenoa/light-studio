@@ -404,6 +404,75 @@ export function insertModule(
   );
 }
 
+/* ------------------------------------------------------------------ */
+/* S8 组装深度：组合块与重复标题（纯函数）                                */
+/* ------------------------------------------------------------------ */
+
+/** 「加一组」的组合（S8，只用三类模块的组合，不新增模块类型）。 */
+export type ModuleGroupKind = 'heading-gallery' | 'narrative';
+
+/** 组合块的成员类型序列：标题+图集 = 章节 + 展列；双段叙述 = 章节 + 章节。 */
+const MODULE_GROUP_MEMBERS: Record<ModuleGroupKind, readonly NewModuleKind[]> = {
+  'heading-gallery': ['section', 'gallery'],
+  narrative: ['section', 'section'],
+};
+
+/**
+ * 「加一组」（S8）：按组合把若干空模块一次插到 afterIndex 之后——标题一律空串
+ * （M09-R02 不代写会印在站上的文字），成员全是 fresh raw。插入点之后的 section
+ * 目标整体 +成员数（与单模块插入同一套重映射）。越界原样返回。
+ */
+export function insertModuleGroup(
+  modules: readonly PageModuleDraft[],
+  afterIndex: number | null,
+  kind: ModuleGroupKind,
+): readonly PageModuleDraft[] {
+  if (afterIndex !== null && (afterIndex < 0 || afterIndex >= modules.length)) {
+    return modules;
+  }
+  const insertAt = afterIndex === null ? modules.length : afterIndex + 1;
+  const members = MODULE_GROUP_MEMBERS[kind].map((member) =>
+    buildModuleDraft(emptyModuleRaw(member)),
+  );
+  const next = [...modules];
+  next.splice(insertAt, 0, ...members);
+  const offset = members.length;
+  return next.map((module) =>
+    remapSectionTargets(module, (old) => (old >= insertAt ? old + offset : old)),
+  );
+}
+
+/**
+ * 同标题模块的重复分组（S8，提示不阻断）：章节 / 展列里非空标题（trim 后）出现
+ * 两次及以上的，按首次出现顺序回 { 标题, 下标列表 }。目录模块没有标题字段不参与；
+ * 空标题（待填写）不算重复。
+ */
+export function duplicateTitleModules(
+  modules: readonly PageModuleDraft[],
+): readonly Readonly<{ title: string; indexes: readonly number[] }>[] {
+  const byTitle = new Map<string, number[]>();
+  for (let index = 0; index < modules.length; index += 1) {
+    const content = modules[index]?.content;
+    if (content?.type !== 'section' && content?.type !== 'gallery') {
+      continue;
+    }
+    const title = content.title.trim();
+    if (title === '') {
+      continue;
+    }
+    const list = byTitle.get(title) ?? [];
+    list.push(index);
+    byTitle.set(title, list);
+  }
+  const out: { title: string; indexes: readonly number[] }[] = [];
+  for (const [title, indexes] of byTitle) {
+    if (indexes.length >= 2) {
+      out.push({ title, indexes: [...indexes] });
+    }
+  }
+  return out;
+}
+
 /**
  * 复制第 index 个模块并插到其后：raw 用 structuredClone 整体深拷贝（frontmatter
  * 是纯 JSON 数据），不改任何字段——拷贝体与原件不共享任何可变引用；插入后的

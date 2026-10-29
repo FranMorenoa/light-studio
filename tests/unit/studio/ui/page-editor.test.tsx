@@ -32,6 +32,8 @@ import {
   duplicateModule,
   hasInvalidSectionTarget,
   insertModule,
+  duplicateTitleModules,
+  insertModuleGroup,
   isPageDirty,
   isSectionTargetValid,
   moveCatalogEntry,
@@ -129,6 +131,10 @@ function renderView(
     onModuleMove?: (index: number, delta: -1 | 1) => void;
     onModuleMoveTo?: (from: number, to: number) => void;
     onModuleInsert?: (afterIndex: number | null, kind: NewModuleKind) => void;
+    onModuleInsertGroup?: (
+      afterIndex: number | null,
+      kind: 'heading-gallery' | 'narrative',
+    ) => void;
     onModuleDuplicate?: (index: number) => void;
     onRemoveConfirm?: (index: number) => void;
     onModuleTitleChange?: (index: number, title: string) => void;
@@ -190,6 +196,7 @@ function renderView(
         onModuleMove: overrides.onModuleMove ?? (() => undefined),
         onModuleMoveTo: overrides.onModuleMoveTo ?? (() => undefined),
         onModuleInsert: overrides.onModuleInsert ?? (() => undefined),
+        onModuleInsertGroup: overrides.onModuleInsertGroup ?? (() => undefined),
         onModuleDuplicate: overrides.onModuleDuplicate ?? (() => undefined),
         onRemoveConfirm: overrides.onRemoveConfirm ?? (() => undefined),
         onModuleTitleChange: overrides.onModuleTitleChange ?? (() => undefined),
@@ -2063,5 +2070,158 @@ describe('W12 S5 预览栏深化（PageEditorView 渲染）', () => {
       preview: READY_PREVIEW,
     });
     expect(out).toContain('/api/preview/en/about/');
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* W12 S8 组装深度：组合块与重复标题（模型纯函数 + SSR 渲染）                */
+/* ------------------------------------------------------------------ */
+
+describe('W12 S8 组合块（page-editor-model）', () => {
+  it('insertModuleGroup 标题+图集：一次插章节 + 展列两个空模块，标题不代写', () => {
+    const saved = draftOf(MODULES_FRONTMATTER);
+    const next = insertModuleGroup(saved.modules, null, 'heading-gallery');
+    expect(next.length).toBe(saved.modules.length + 2);
+    const first = next[saved.modules.length];
+    const second = next[saved.modules.length + 1];
+    expect(first?.content).toMatchObject({ type: 'section', title: '' });
+    expect(second?.content).toMatchObject({ type: 'gallery', title: '' });
+  });
+
+  it('insertModuleGroup 双段叙述：两个章节；插入点之后的 section 目标整体 +2', () => {
+    // 目录（0）指第 1 位章节（ MODULES_FRONTMATTER 形态见 S3 组）；在 0 之后插两个
+    // 章节 → 该章节移到 3，目标跟着 +2。
+    const saved = draftOf(MODULES_FRONTMATTER);
+    const withTarget = {
+      ...saved,
+      modules: updateCatalogEntry(saved.modules, 0, 0, { target: { kind: 'section', index: 1 } }),
+    };
+    const next = insertModuleGroup(withTarget.modules, 0, 'narrative');
+    expect(next.length).toBe(withTarget.modules.length + 2);
+    expect(next[1]?.content).toMatchObject({ type: 'section', title: '' });
+    expect(next[2]?.content).toMatchObject({ type: 'section', title: '' });
+    const catalog = next[0];
+    if (catalog?.content.type !== 'catalog') {
+      throw new Error('第 0 个模块应是目录');
+    }
+    expect(catalog.content.entries[0]?.target).toEqual({ kind: 'section', index: 3 });
+  });
+
+  it('insertModuleGroup：越界原样返回原数组（引用不变）', () => {
+    const saved = draftOf(MODULES_FRONTMATTER);
+    expect(insertModuleGroup(saved.modules, 99, 'narrative')).toBe(saved.modules);
+    expect(insertModuleGroup(saved.modules, -1, 'heading-gallery')).toBe(saved.modules);
+  });
+
+  it('duplicateTitleModules：同标题章节/展列分组报出；空标题与目录不参与', () => {
+    const modules = readModules({
+      modules: [
+        { type: 'gallery', title: '山野', source: { mode: 'fixed', workIds: [] } },
+        { type: 'section', title: '山野', intro: {} },
+        { type: 'gallery', title: '', source: { mode: 'fixed', workIds: [] } },
+        { type: 'gallery', title: '河岸', source: { mode: 'fixed', workIds: [] } },
+        { type: 'catalog', entries: [] },
+      ],
+    });
+    const groups = duplicateTitleModules(modules);
+    expect(groups.length).toBe(1);
+    expect(groups[0]?.title).toBe('山野');
+    expect(groups[0]?.indexes).toEqual([0, 1]);
+  });
+
+  it('duplicateTitleModules：无重复给空数组；trim 后相同也算重复', () => {
+    const modules = readModules({
+      modules: [
+        { type: 'gallery', title: ' 山野 ', source: { mode: 'fixed', workIds: [] } },
+        { type: 'gallery', title: '山野', source: { mode: 'fixed', workIds: [] } },
+      ],
+    });
+    expect(duplicateTitleModules(modules).length).toBe(1);
+    const unique = readModules({
+      modules: [
+        { type: 'gallery', title: '甲', source: { mode: 'fixed', workIds: [] } },
+        { type: 'gallery', title: '乙', source: { mode: 'fixed', workIds: [] } },
+      ],
+    });
+    expect(duplicateTitleModules(unique)).toEqual([]);
+  });
+});
+
+describe('W12 S8 组装深度（SSR 渲染）', () => {
+  function renderNode(node: ReturnType<typeof createElement>): string {
+    return renderToStaticMarkup(withImageStore(node));
+  }
+
+  it('作品网格：给合集清单时显示「按合集导入」区与全选当前筛选按钮', () => {
+    const out = renderNode(
+      createElement(WorkPickerGrid, {
+        works: VIEW_WORKS,
+        existingWorkIds: [],
+        collections: COLLECTIONS,
+        onConfirm: () => undefined,
+        onCancel: () => undefined,
+      }),
+    );
+    expect(out).toContain('data-testid="picker-work-select-all"');
+    expect(out).toContain('全选当前筛选');
+    expect(out).toContain('data-testid="picker-work-collection"');
+    expect(out).toContain('按合集导入');
+    expect(out).toContain('data-testid="picker-work-collection-add"');
+  });
+
+  it('作品网格：不给合集清单时不显示按合集导入区（可选 prop 的缺省形态不变）', () => {
+    const out = renderNode(
+      createElement(WorkPickerGrid, {
+        works: VIEW_WORKS,
+        existingWorkIds: [],
+        onConfirm: () => undefined,
+        onCancel: () => undefined,
+      }),
+    );
+    expect(out).toContain('data-testid="picker-work-select-all"');
+    expect(out).not.toContain('data-testid="picker-work-collection"');
+  });
+
+  it('合集树：给作品清单时显示成员预览（标题列表 + 总数）', () => {
+    const out = renderNode(
+      createElement(CollectionPickerTree, {
+        collections: COLLECTIONS,
+        currentCollectionId: C001,
+        includeDescendants: true,
+        works: VIEW_WORKS,
+        onConfirm: () => undefined,
+        onCancel: () => undefined,
+      }),
+    );
+    expect(out).toContain('data-testid="picker-collection-members"');
+    expect(out).toContain('成员作品：');
+  });
+
+  it('合集树：不给作品清单时不显示成员预览（S4 形态不变）', () => {
+    const out = renderNode(
+      createElement(CollectionPickerTree, {
+        collections: COLLECTIONS,
+        currentCollectionId: C001,
+        includeDescendants: true,
+        onConfirm: () => undefined,
+        onCancel: () => undefined,
+      }),
+    );
+    expect(out).toContain('data-testid="picker-collection-preview"');
+    expect(out).not.toContain('data-testid="picker-collection-members"');
+  });
+
+  it('画布：两个模块同标题时给重复提示（不阻断保存的纯提示）', () => {
+    const modules = readModules({
+      modules: [
+        { type: 'gallery', title: '山野', source: { mode: 'fixed', workIds: [] } },
+        { type: 'gallery', title: '山野', source: { mode: 'fixed', workIds: [] } },
+      ],
+    });
+    const out = renderView(readyState({ draft: { ...CLEAN_DRAFT, modules } }));
+    expect(out).toContain('data-testid="builder-duplicate-title-0"');
+    expect(out).toContain('共用标题');
+    expect(out).toContain('data-testid="builder-add-group"');
+    expect(out).toContain('加一组');
   });
 });

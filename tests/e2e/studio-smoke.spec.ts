@@ -725,6 +725,7 @@ test('搭建器取材器：Drawer 选 3 张作品 → 保存 → 预览出现 3 
   });
   expect(created.body.ok).toBe(true);
   const pageId = created.body.value?.id ?? '';
+  expect(pageId.startsWith('fail:'), `建页结果：${pageId}`).toBe(false);
   expect(pageId).not.toBe('');
 
   await page.goto(`#/pages/${pageId}`);
@@ -824,6 +825,7 @@ test('搭建器保存与预览循环：脏横幅 → 保存后自动构建 → �
   });
   expect(created.ok).toBe(true);
   const pageId = created.value?.id ?? '';
+  expect(pageId.startsWith('fail:'), `建页结果：${pageId}`).toBe(false);
   expect(pageId).not.toBe('');
 
   await page.goto(`#/pages/${pageId}`);
@@ -1483,18 +1485,30 @@ test('搭建器页面设置：改地址 → 重建 → 旧地址保留为跳转�
 
   await page.goto('/');
 
-  // 独立页面承载本用例：custom 页，源语言地址 alias-check。
+  // 独立页面承载本用例：custom 页，源语言地址 alias-check（先轮询 /api/state——
+  // 界面的 /api/open 异步，壳可见不代表服务端已开项目）。
   const created = await page.evaluate(async () => {
     const token = window.sessionStorage.getItem('psb.studio.token') ?? '';
+    const headers = { 'content-type': 'application/json', 'x-psb-token': token };
+    for (let attempt = 0; attempt < 60; attempt += 1) {
+      const probe = (await (await fetch('/api/state', { headers })).json()) as { ok: boolean };
+      if (probe.ok) {
+        break;
+      }
+      await new Promise((resolve) => {
+        setTimeout(resolve, 500);
+      });
+    }
     const response = await fetch('/api/content/page', {
       method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-psb-token': token },
+      headers,
       body: JSON.stringify({ kind: 'custom', title: '地址搬迁', address: 'alias-check' }),
     });
     return (await response.json()) as { ok: boolean; value?: { id: string } };
   });
   expect(created.ok).toBe(true);
   const pageId = created.value?.id ?? '';
+  expect(pageId.startsWith('fail:'), `建页结果：${pageId}`).toBe(false);
   expect(pageId).not.toBe('');
 
   // 先构建一次预览：moved-alias 跳转页只认「上一版产物」清单（ADR-0048），
@@ -1537,4 +1551,78 @@ test('搭建器页面设置：改地址 → 重建 → 旧地址保留为跳转�
   expect(statuses[0]?.status).toBe(200);
   expect(statuses[0]?.text).toContain('alias-check-new');
   expect(statuses[1]?.status).toBe(200);
+});
+
+test('搭建器组合块：加一组（标题+图集）→ 一次插入章节 + 展列并保存（Wave 12 S8）', async ({
+  page,
+}) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/');
+
+  // 独立空页承载本用例（幂等：同地址页面已存在就复用；先轮询 /api/state 就绪——
+  // 界面的 /api/open 是异步的，壳可见不代表服务端已开项目）。
+  const pageId = await page.evaluate(async () => {
+    const token = window.sessionStorage.getItem('psb.studio.token') ?? '';
+    const headers = { 'content-type': 'application/json', 'x-psb-token': token };
+    for (let attempt = 0; attempt < 60; attempt += 1) {
+      const probe = (await (await fetch('/api/state', { headers })).json()) as { ok: boolean };
+      if (probe.ok) {
+        break;
+      }
+      await new Promise((resolve) => {
+        setTimeout(resolve, 500);
+      });
+    }
+    const state = (await (await fetch('/api/state', { headers })).json()) as {
+      ok: boolean;
+      value?: { project?: { addresses?: Record<string, Record<string, string>> } };
+    };
+    for (const table of Object.values(state.value?.project?.addresses ?? {})) {
+      for (const [id, address] of Object.entries(table)) {
+        if (address === 'group-combo') {
+          return id;
+        }
+      }
+    }
+    const created = await fetch('/api/content/page', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ kind: 'custom', title: '组合块', address: 'group-combo' }),
+    });
+    const body = (await created.json()) as {
+      ok: boolean;
+      value?: { id: string };
+      errorKind?: string;
+      precondition?: { reason?: string };
+    };
+    return body.ok
+      ? (body.value?.id ?? '')
+      : `fail:${String(body.errorKind)}:${String(body.precondition?.reason)}`;
+  });
+  expect(pageId.startsWith('fail:'), `建页结果：${pageId}`).toBe(false);
+  expect(pageId).not.toBe('');
+
+  await page.goto(`#/pages/${pageId}`);
+  await expect(page.locator('[data-psb="builder-grid"]')).toBeVisible();
+  await expect(page.getByTestId('page-modules-empty')).toBeVisible();
+
+  // 加一组 → 选「标题 + 图集」→ 确认：一次出现两个空模块（章节 + 展列，待填写）。
+  await page.getByTestId('builder-add-group').click();
+  const dialog = page.locator('[data-psb="side-dialog"]');
+  await expect(dialog).toBeVisible();
+  await page.getByTestId('builder-group-kind-heading-gallery').click();
+  await page.getByTestId('builder-group-confirm').click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByTestId('builder-card-0')).toContainText('章节');
+  await expect(page.getByTestId('builder-card-1')).toContainText('展列');
+  // 焦点链与单模块添加一致：第一个新模块的标题字段就绪可写；标题输入在检查器，
+  // 换模块要点结构栏的选中行再填第二个标题。
+  await page.getByTestId('module-0-title').fill('开篇');
+  await page.getByTestId('module-1-select').click();
+  await page.getByTestId('module-1-title').fill('成片');
+  await page.getByRole('button', { name: '保存', exact: true }).click();
+  await expect(page.getByText('已保存。')).toBeVisible({ timeout: 30_000 });
 });

@@ -42,6 +42,7 @@ import {
   buildPagePatch,
   duplicateModule,
   insertModule,
+  insertModuleGroup,
   isPageDirty,
   moveCatalogEntry,
   moveCatalogEntryTo,
@@ -61,6 +62,7 @@ import {
 } from './page-editor-model.js';
 import type {
   CatalogEntryDraft,
+  ModuleGroupKind,
   NewModuleKind,
   PageDraft,
   PageModuleDraft,
@@ -261,6 +263,12 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
       patchModules((modules) => insertModule(modules, afterIndex, kind)),
     [patchModules],
   );
+  // 「加一组」组合块（S8）：一次插两个空模块，section 目标重映射在模型层。
+  const onModuleInsertGroup = useCallback(
+    (afterIndex: number | null, kind: ModuleGroupKind): void =>
+      patchModules((modules) => insertModuleGroup(modules, afterIndex, kind)),
+    [patchModules],
+  );
   const onModuleDuplicate = useCallback(
     (index: number): void => patchModules((modules) => duplicateModule(modules, index)),
     [patchModules],
@@ -439,6 +447,7 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
       onModuleMove={onModuleMove}
       onModuleMoveTo={onModuleMoveTo}
       onModuleInsert={onModuleInsert}
+      onModuleInsertGroup={onModuleInsertGroup}
       onModuleDuplicate={onModuleDuplicate}
       onRemoveConfirm={onRemoveConfirm}
       onModuleTitleChange={onModuleTitleChange}
