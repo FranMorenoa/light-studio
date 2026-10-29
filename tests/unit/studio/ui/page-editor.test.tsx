@@ -175,6 +175,7 @@ function renderView(
       input: Readonly<{ parentId?: string | null; order?: number }>,
     ) => Promise<PageSettingsWriteResult>;
     onPageAddressSave?: (locale: string, address: string) => Promise<PageSettingsWriteResult>;
+    viewportNarrow?: boolean;
   } = {},
 ): string {
   // S4 起视图内有取图 hooks（缩略图）：桩只让 useImageStore 不抛错，
@@ -231,6 +232,9 @@ function renderView(
           overrides.onPageStructureChange ?? (() => Promise.resolve({ ok: true } as const)),
         onPageAddressSave:
           overrides.onPageAddressSave ?? (() => Promise.resolve({ ok: true } as const)),
+        ...(overrides.viewportNarrow === undefined
+          ? {}
+          : { viewportNarrow: overrides.viewportNarrow }),
         ...(overrides.building === true ? { building: true } : {}),
         ...(overrides.onOpenPreviewWindow === undefined
           ? {}
@@ -1585,6 +1589,54 @@ describe('W12 S3 搭建器外壳（PageEditorView 渲染）', () => {
     expect(out).toContain('data-testid="module-0-summary"');
     expect(out).toContain('data-psb="builder-page-settings"');
     expect(out).toContain(TEXT.titleLabel);
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* Wave 13 S1：窄屏降抽屉（<1200px 结构栏/检查器进 SideDialog）            */
+/* ------------------------------------------------------------------ */
+
+describe('Wave 13 S1 窄屏降抽屉（PageEditorView 渲染）', () => {
+  const saved = draftOf(MODULES_FRONTMATTER);
+  const ready = { status: 'ready' as const, draft: saved, saved, saving: false, outcome: null };
+  const base = {
+    pages: VIEW_PAGES,
+    collections: COLLECTIONS,
+    works: VIEW_WORKS,
+    assets: VIEW_ASSETS,
+  } as const;
+
+  it('宽屏（缺省）：三栏 aside 与既有基线同构，无窄屏入口与 data-narrow 标记', () => {
+    const out = renderView(ready, base);
+    expect(out).toContain('data-psb="builder-structure"');
+    expect(out).toContain('data-psb="builder-settings"');
+    expect(out).not.toContain('data-narrow="true"');
+    expect(out).not.toContain('data-testid="builder-open-structure"');
+    expect(out).not.toContain('data-testid="builder-open-inspector"');
+  });
+
+  it('窄屏（注入 viewportNarrow）：结构栏/检查器 aside 退场，画布常驻；入口按钮两枚常驻', () => {
+    const out = renderView(ready, { ...base, viewportNarrow: true });
+    // 网格收窄标记 + 画布仍在（SSR 输出本体）。
+    expect(out).toContain('data-narrow="true"');
+    expect(out).toContain('data-psb="builder-canvas"');
+    // 两个 aside 都不在网格里（抽屉是传送门内容，SSR 不输出，开合归 e2e）。
+    expect(out).not.toContain('data-psb="builder-structure"');
+    expect(out).not.toContain('data-psb="builder-settings"');
+    // 画布内容（模块卡片）照常渲染。
+    expect(out).toContain('data-testid="builder-card-0"');
+    // 常驻入口按钮（结构 / 检查器）。
+    expect(out).toContain('data-testid="builder-open-structure"');
+    expect(out).toContain('data-testid="builder-open-inspector"');
+    expect(out).toContain(`>${TEXT.builder.structureEntry}</button>`);
+    expect(out).toContain(`>${TEXT.builder.inspectorEntry}</button>`);
+  });
+
+  it('窄屏预览模式：入口按钮退场（预览整页换装，结构/检查器无意义）', () => {
+    const out = renderView(ready, { ...base, viewportNarrow: true, mode: 'preview' });
+    expect(out).toContain('data-psb="builder-preview"');
+    expect(out).not.toContain('data-testid="builder-open-structure"');
+    expect(out).not.toContain('data-testid="builder-open-inspector"');
   });
 });
 

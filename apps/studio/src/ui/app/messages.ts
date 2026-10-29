@@ -563,6 +563,10 @@ export const zhCNMessages = {
       pendingHeading: '本页 {count} 处待处理',
       pendingPageTitle: '页面标题',
       pendingModule: '第 {index} 个模块',
+      structureEntry: '结构',
+      inspectorEntry: '检查器',
+      structureDrawerTitle: '站点页面与本页模块',
+      narrowClose: '关闭',
     },
     preview: {
       heading: '站点预览',
@@ -1483,6 +1487,10 @@ export const enMessages = {
       pendingHeading: '{count} item(s) to review on this page',
       pendingPageTitle: 'Page title',
       pendingModule: 'Module {index}',
+      structureEntry: 'Structure',
+      inspectorEntry: 'Inspector',
+      structureDrawerTitle: 'Site pages & modules',
+      narrowClose: 'Close',
     },
     preview: {
       heading: 'Site preview',

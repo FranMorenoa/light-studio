@@ -655,6 +655,94 @@ test('搭建器：点卡片选中 → Esc 取消选中 → 检查器回页面设
   await expect(page.locator('[data-psb="builder-page-settings"]')).toBeVisible();
 });
 
+test('搭建器窄屏：1120×900 结构栏/检查器降抽屉 → 开抽屉选模块 → 关闭（Wave 13 S1）', async ({
+  page,
+}) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.setViewportSize({ width: 1120, height: 900 });
+  await page.goto('/');
+  const nav = page.getByRole('list', { name: '工作台导航' });
+  await nav.getByRole('link', { name: '页面', exact: true }).click();
+  await page.getByRole('link', { name: '首页' }).click();
+  // 窄屏（<1200px）：三栏里的结构栏与检查器退场，画布常驻占满。
+  await expect(page.locator('[data-psb="builder-grid"]')).toHaveAttribute('data-narrow', 'true');
+  await expect(page.locator('[data-psb="builder-canvas"]')).toBeVisible();
+  await expect(page.locator('[data-psb="builder-structure"]')).toHaveCount(0);
+  await expect(page.locator('[data-psb="builder-settings"]')).toHaveCount(0);
+
+  // 结构抽屉：入口按钮打开，模块行可选（点击 = 选中模块，不改数据）。
+  await page.getByTestId('builder-open-structure').click();
+  const structureDrawer = page.locator('[data-psb="builder-structure-drawer"]');
+  await expect(structureDrawer).toBeVisible();
+  const railRows = structureDrawer.getByTestId('page-modules-list').locator(':scope > li');
+  await expect(railRows.first()).toBeVisible();
+  await railRows.first().locator('[data-testid="module-0-select"]').click();
+  await page.keyboard.press('Escape');
+  await expect(structureDrawer).toHaveCount(0);
+  // 焦点还给入口按钮；选中的模块在画布上保持高亮（Esc 先被抽屉消费，不取消选中）。
+  await expect(page.getByTestId('builder-card-0')).toHaveAttribute('aria-current', 'true');
+  await expect
+    .poll(() => page.evaluate(() => document.activeElement?.getAttribute('data-testid') ?? ''))
+    .toBe('builder-open-structure');
+
+  // 检查器抽屉：选中模块后标题是「模块字段」（取抽屉自己的标题元素，别撞
+  // 检查器面板内部的小节标题）。
+  await page.getByTestId('builder-open-inspector').click();
+  const inspectorDrawer = page.locator('[data-psb="builder-inspector-drawer"]');
+  await expect(inspectorDrawer).toBeVisible();
+  await expect(inspectorDrawer.locator('.psb-side-dialog-title')).toHaveText('模块字段');
+  await page.keyboard.press('Escape');
+  await expect(inspectorDrawer).toHaveCount(0);
+  await expect
+    .poll(() => page.evaluate(() => document.activeElement?.getAttribute('data-testid') ?? ''))
+    .toBe('builder-open-inspector');
+});
+
+test('搭建器窄屏键盘走查：Tab 到入口 → Enter 开抽屉 → 焦点入抽屉 → Esc 还原（Wave 13 S1）', async ({
+  page,
+}) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.setViewportSize({ width: 1120, height: 900 });
+  await page.goto('/');
+  const nav = page.getByRole('list', { name: '工作台导航' });
+  await nav.getByRole('link', { name: '页面', exact: true }).click();
+  await page.getByRole('link', { name: '首页' }).click();
+  await expect(page.locator('[data-psb="builder-grid"]')).toHaveAttribute('data-narrow', 'true');
+
+  // 顶栏「编辑」分段按钮 → Tab 两次到结构入口（分段控件内部「编辑→预览」
+  // 各占一站，第二站才是入口按钮）。
+  await page.getByRole('button', { name: '编辑' }).click();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: '预览' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByTestId('builder-open-structure')).toBeFocused();
+  await page.keyboard.press('Enter');
+  const structureDrawer = page.locator('[data-psb="builder-structure-drawer"]');
+  await expect(structureDrawer).toBeVisible();
+  // 焦点落入抽屉（Base UI 开抽屉把焦点交给第一个可聚焦元素——头部关闭按钮）。
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          document.activeElement !== null &&
+          document.activeElement.closest('[data-psb="builder-structure-drawer"]') !== null,
+      ),
+    )
+    .toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(structureDrawer).toHaveCount(0);
+  // 焦点还原到触发器（SideDialog 的 Base UI 归还链路）。
+  await expect
+    .poll(() => page.evaluate(() => document.activeElement?.getAttribute('data-testid') ?? ''))
+    .toBe('builder-open-structure');
+});
+
 test('搭建器：确认添加与菜单复制后焦点落检查器字段（Wave 12 S3-R1）', async ({ page }) => {
   await page.addInitScript((token: string) => {
     window.sessionStorage.setItem('psb.studio.token', token);

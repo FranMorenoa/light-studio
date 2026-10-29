@@ -29,10 +29,16 @@ async function openPages(page: Page): Promise<void> {
   await expect(page.locator('[data-psb="pages-page"] table')).toBeVisible();
 }
 
-async function openBuilder(page: Page): Promise<void> {
+async function openBuilder(page: Page, narrow = false): Promise<void> {
   await openStudioRoute(page, `pages/${HOME_PAGE}`);
   await expect(page.getByRole('heading', { name: '编辑页面' })).toBeVisible();
   await expect(page.locator('[data-psb="builder-grid"]')).toBeVisible();
+  if (narrow) {
+    // 窄屏（<1200px，Wave 13 S1）：结构栏退场进抽屉，等待画布常驻的模块卡片。
+    await expect(page.locator('[data-psb="builder-grid"]')).toHaveAttribute('data-narrow', 'true');
+    await expect(page.getByTestId('builder-card-2')).toBeVisible();
+    return;
+  }
   await expect(page.getByTestId('page-modules-list')).toBeVisible();
   await expect(page.locator('[data-testid="page-modules-list"] > li')).toHaveCount(3);
 }
@@ -117,9 +123,9 @@ test('搭建器基线：1600×900 抽屉展开', async ({ page }) => {
   await expectScreenshot(page, 'builder-1600x900-drawer-open.png');
 });
 
-test('搭建器基线：1120×900（抽屉收起）', async ({ page }) => {
+test('搭建器基线：1120×900（抽屉收起；W13 S1 起窄屏降抽屉）', async ({ page }) => {
   await page.setViewportSize({ width: 1120, height: 900 });
-  await openBuilder(page);
+  await openBuilder(page, true);
   await expect(page.locator('[data-psb="drawer"]')).toHaveAttribute('data-open', 'false');
   await expectScreenshot(page, 'builder-1120x900.png');
 });
