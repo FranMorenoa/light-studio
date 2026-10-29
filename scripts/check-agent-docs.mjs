@@ -22,6 +22,7 @@
 import { existsSync } from 'node:fs';
 import { readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'coverage', '.turbo']);
 
@@ -771,6 +772,34 @@ async function checkCheckChainExcludesTrigger(root) {
   return [];
 }
 
+/**
+ * 规则 10：skill-commands.md §9 的七组断言脚本全绿（Wave 13 S3 补齐的验收面）。
+ * 脚本永远从本文件旁的 scripts/ 取（负例自测的样本仓只有 docs/ 树，没有实现源；
+ * 七组断言读的也是脚本自身位置旁的 packages/）。
+ */
+async function checkSkillCommandsSpec(root) {
+  const script = path.join(fileURLToPath(new URL('./check-skill-commands.mjs', import.meta.url)));
+  if (!existsSync(script)) {
+    return ['仓库根缺少 scripts/check-skill-commands.mjs，规则 10 无法执行。'];
+  }
+  const { spawnSync } = await import('node:child_process');
+  const result = spawnSync(`"${process.execPath}" "${script}"`, {
+    cwd: root,
+    encoding: 'utf8',
+    shell: true,
+    maxBuffer: 32 * 1024 * 1024,
+  });
+  if (result.status !== 0) {
+    const tail = String(result.stdout ?? result.stderr ?? '')
+      .split('\n')
+      .filter((line) => line.startsWith('✗') || line.includes('失败'))
+      .slice(-10)
+      .join('\n');
+    return [`skill-commands §9 断言未过：\n${tail}`];
+  }
+  return [];
+}
+
 const RULES = [
   ['规则 1', '所有 .md 的相对链接可解析', checkRelativeLinks],
   ['规则 2', 'AGENTS.md 提到的路径都存在', checkAgentMentions],
@@ -781,6 +810,7 @@ const RULES = [
   ['规则 7', '仓库内没有符号链接', checkNoSymlinks],
   ['规则 8', 'AGENTS.md 的 pnpm 脚本与 Node/pnpm 版本一致', checkScriptsAndVersions],
   ['规则 9', 'check 链不含 test:trigger', checkCheckChainExcludesTrigger],
+  ['规则 10', 'skill-commands.md §9 的七组断言全绿', checkSkillCommandsSpec],
 ];
 
 async function main() {

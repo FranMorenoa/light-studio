@@ -93,6 +93,7 @@ status: living
 - [ADR-0057：`/api/state` 投影扩展——`PageSummary.parentId`、`WorkSummary.coverAssetId` 与 `inNavigation` 改按导航派生（D-196）](adr/0057-state-projection-page-builder.md)
 - [ADR-0058：页面 `body` 在 Studio 界面退场——服务器特权保留（D-197）](adr/0058-page-body-retires-from-studio.md)
 - [ADR-0059：保存后预览策略——过期自动构建一次、预览只反映构建产物（D-198）](adr/0059-preview-after-save-policy.md)
+- [ADR-0060：检查更新走「手动提示」——只读清单，不下载不执行](adr/0060-check-update-manual-prompt.md)
 
 ## 开发与发布（dev/）
 
