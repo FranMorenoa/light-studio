@@ -89,6 +89,10 @@ status: living
 - [ADR-0053：`psb check --level publish` / `psb verify` 呈现发布级升级——值契约增 `wouldBlock[]`（只增字段）](adr/0053-check-publish-level-would-block.md)
 - [ADR-0054：`publish-record.json` 的 `blocking[]` 增 `origin` 字段——区分「用户排除」与「规则升级排除」](adr/0054-publish-record-blocking-origin.md)
 - [ADR-0055：ADR-0053 勘误——显式 `--level publish` 展开为完整检查（`--level` 语义的唯一改动点）](adr/0055-publish-level-full-check-erratum.md)
+- [ADR-0056：页面生命周期四条路由——创建 / 复制 / 结构 / 地址与删除的子页守卫（D-195）](adr/0056-page-lifecycle-routes.md)
+- [ADR-0057：`/api/state` 投影扩展——`PageSummary.parentId`、`WorkSummary.coverAssetId` 与 `inNavigation` 改按导航派生（D-196）](adr/0057-state-projection-page-builder.md)
+- [ADR-0058：页面 `body` 在 Studio 界面退场——服务器特权保留（D-197）](adr/0058-page-body-retires-from-studio.md)
+- [ADR-0059：保存后预览策略——过期自动构建一次、预览只反映构建产物（D-198）](adr/0059-preview-after-save-policy.md)
 
 ## 开发与发布（dev/）
 
@@ -186,4 +190,5 @@ status: living
 - [Studio「导出 zip」按钮方案手记（ADR-0050 待开）](records/2026-10-26-studio-export-方案手记.md)
 - [W11 工作树手记：波次 3 收尾批（feat/wave11-deploy）](records/2026-10-26-w11-工作树手记.md)
 - [波次 3 收尾批报告（wave11-deploy）](records/2026-10-26-wave3-report.md) —— S0～S6 全落地——卸载器删除用户数据、mock 通路删除与 G-12 四预算首实测、B5 复核（焦点恢复）、B2 五缺口销项、托管出口指引；含每片提交、门禁真实数字、基线重制清单、销项对照表与未验证项
+- [W12 工作树手记：12-A 页面搭建收口（feat/w12-page-builder）](records/2026-10-29-w12-12a-收口手记.md)
 - [记录层约定](records/README.md) —— docs/records/ 放什么、怎么命名、为什么只增不改；发布与治理变更记录的固定四项

@@ -36,8 +36,9 @@ function asset(id: string, title: string): AssetSummaryView {
 }
 
 const WORKS: readonly WorkSummaryView[] = [
-  { id: SERIES, kind: 'series', title: '山径八帧', badge: 'idle' },
-  { id: SINGLE, kind: 'single', title: '旷野独帧', badge: 'idle' },
+  // coverAssetId 派生口径（ADR-0057 / D-196）：组照首成员即封面兜底、单图 = 其素材。
+  { id: SERIES, kind: 'series', title: '山径八帧', badge: 'idle', coverAssetId: ASSET_IN_SERIES },
+  { id: SINGLE, kind: 'single', title: '旷野独帧', badge: 'idle', coverAssetId: ASSET_SINGLE },
 ];
 
 const ASSETS: readonly AssetSummaryView[] = [

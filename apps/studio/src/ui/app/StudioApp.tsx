@@ -34,6 +34,7 @@ import type { TimelineBlock } from '../routes/ProjectOverviewPage.js';
 import { WorksPage } from '../routes/WorksPage.js';
 import { WorkEditorPage } from '../features/work-editor/WorkEditorPage.js';
 import { PagesPage } from '../routes/PagesPage.js';
+import { NavigationPage } from '../routes/NavigationPage.js';
 import { SettingsPage } from '../routes/SettingsPage.js';
 import type { SaveOutcome } from '../routes/SettingsPage.js';
 import { PreviewPage } from '../routes/PreviewPage.js';
@@ -503,6 +504,8 @@ function MainArea(props: {
               client={props.client}
               pages={data.pages ?? []}
               sourceLocale={data.project.site.sourceLocale}
+              addresses={data.project.addresses}
+              previewLocale={props.previewLocale}
               onSaved={props.onWorkSaved}
             />
           ) : (
@@ -510,6 +513,8 @@ function MainArea(props: {
               key={props.route.pageId}
               pageId={props.route.pageId}
               sourceLocale={data.project.site.sourceLocale}
+              locales={data.project.site.locales}
+              addresses={data.project.addresses}
               pages={data.pages ?? []}
               collections={data.collections ?? []}
               works={data.works ?? []}
@@ -517,6 +522,22 @@ function MainArea(props: {
               onSaved={props.onWorkSaved}
             />
           )}
+        </>
+      );
+    case 'navigation':
+      return (
+        <>
+          {banner}
+          <NavigationPage
+            client={props.client}
+            navigation={data.project.navigation}
+            pages={data.pages ?? []}
+            addresses={data.project.addresses}
+            locales={data.project.site.locales}
+            sourceLocale={data.project.site.sourceLocale}
+            locale={props.previewLocale}
+            onSaved={props.onWorkSaved}
+          />
         </>
       );
     case 'settings':

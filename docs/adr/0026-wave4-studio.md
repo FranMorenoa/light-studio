@@ -106,8 +106,13 @@ Wave 4 单树（`feat/w4-solo`）把 Studio 从「能导入、能编单张、能
 | `invalid-parent` | 换父时 `parentId` 指向不存在的合集 | 2026-10-19 拍板新增 |
 | `parent-cycle` | 换父时 `parentId` 指向自己或自己的后代 | 2026-10-19 拍板新增 |
 | `nav-slot-occupied` | 设导航槽时目标下标已有其他导航项，或该页已在导航中 | 2026-10-20 ADR-0037 §2.4 新增 |
+| `home-protected` | 首页禁止删除 | ADR-0044 / D-183（2026-10-27 ADR-0056 回填入表，结清 ADR-0044 §2.2-2 遗留） |
+| `duplicate-address` | 同语言地址已被其他实体占用（I-01） | 2026-10-27 ADR-0056 / D-195 新增 |
+| `detail-preset-exists` | 已有 detail-preset 页面（I-09） | 2026-10-27 ADR-0056 / D-195 新增 |
 
 新增 token 必须先进本表再实现（与 studio-http.md §5「先改本文再写实现」同款纪律）。
+
+辨析（2026-10-27 ADR-0056 登记）：检查期诊断 code `address.duplicate`（`diagnostics.md` 既有，`/api/check` 报告对全量地址表的只读发现）与写路径 reason token `duplicate-address`（锁内对本次写请求的拒绝原因）不是一回事，不得互换。
 
 ### 追记（2026-10-20）：页面撤下保留说明页，与 ADR-0038 删除语义对齐
 

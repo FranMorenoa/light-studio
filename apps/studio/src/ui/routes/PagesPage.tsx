@@ -1,25 +1,21 @@
 /**
- * 页面列表（Wave 4 S5 起可点开编辑）：每行是 标题 + 类型 + 顺序 + 导航 +
- * 状态 + 简介 + 行操作。撤下的页面在状态列标「已撤下」，文件不动（withdrawn
- * 只是不进导航与 sitemap，data-model.md §6.3）；明细来自 /api/state 的
- * `pages`（B 树未提供时显示空态）。简介是 `Localized<string>` 原样投影
- * （ADR-0026 拍板），列表取源语言那条显示。
+ * 页面列表（Wave 12 S2 改版）：每行是 标题 + 类型 + 顺序 + 导航 + 状态 + 简介 +
+ * 行菜单（打开 / 复制 / 撤下取回 / 删除）。明细来自 `/api/state` 的 `pages`
+ * （`inNavigation` 是按导航派生的投影，ADR-0057 / D-196）；状态列三态——
+ * 撤下 > 当前语言未发布（`project.addresses[previewLocale]` 没有该页）> 在用。
  *
- * 删除入口（studio-http.md §3 的 page delete 行，ADR-0043 / D-182）：行内
- * 「删除页面」经 ConfirmDialog 二次确认后走 `POST /api/content/page/:id/delete`，
- * 移入项目文件夹的回收区 `.trash/`（与作品 / 合集两条删除同款），指向该页的
- * 导航条目由服务端一并移除（I-10）；成功后 `onSaved` 通知外层重拉 state。
- * 确认文案按 ADR-0038 §2.5 硬要求写明「回收区仅在本机项目文件夹完整时有效」
- * （中英同款）；失败按 errorKind 展示，不拼成品句子。
+ * 生命周期动作走 S1 已验收的路由（ADR-0056 / D-195）：删除两段式确认 +
+ * `POST /api/content/page/:id/delete`（首页不提供入口；有子页被拒时按信封顶层
+ * `children` 映射成标题回显）；复制 `POST /api/content/page/:id/duplicate`
+ * （首页与详情预设行不给入口，与服务端拒绝同向）；撤下 / 取回走页面补丁只发
+ * `withdrawn` 一个键（`body` 与 `inNavigation` 已退场，ADR-0057 / ADR-0058）。
+ * 行菜单是 Base UI 的 Menu 基元（D-007 行为基元来自 Base UI）：Positioner 在
+ * 传送门里定位并自带碰撞翻转——原生 `<details>` + 绝对定位会被表格滚动容器
+ * 裁切（S2-R1 复核打回项），开 / 关 / 点外部 / Esc / 焦点归还全部交给它。
  *
- * 首页不提供删除出口（ADR-0044 / D-183，双层拦截的界面半边）：`kind: 'home'`
- * 的行**不渲染**删除按钮（双层取「隐藏」），`armDelete` / `confirmDelete` 再各拦
- * 一道——客户端对首页不发出删除请求；服务端拒绝（precondition / home-protected）
- * 按 reason token 查 `messages.pages.deleteBlockedHome` 展示（中英双份，不拼句子）。
- *
- * 页头「新建页面」缺口：客户端与内核都没有页面创建接口（client.ts 只有页面
- * 保存 / 删除；studio-http.md §3 无 page create），B1 不摆假入口，登记在
- * 工作树手记与交付报告。
+ * 页头主按钮与空态入口都打开新建向导（`PageCreateWizard`：类型 → 标题与地址 →
+ * 位置与导航三步，ADR-0056 的建页路由）；成功后重拉 state 并跳到新页面。
+ * 删除后的焦点迁移逻辑保留（下一条 → 上一条 → 空态，focus-after-delete）。
  */
 import { useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
@@ -28,6 +24,7 @@ import {
   ConfirmDialog,
   EmptyState,
   InlineAlert,
+  Menu,
   PageHeader,
   SurfaceCard,
   WorkbenchTable,
@@ -36,24 +33,36 @@ import type { WorkbenchTableColumn } from '@psb/ui-kit';
 
 import { neighborIdAfterDelete } from '../app/focus-after-delete.js';
 import { errorKindLabels, interpolate, messages } from '../app/messages.js';
-import { pageEditorHash } from '../app/router.js';
+import { pageCreateTargetHash, pageEditorHash } from '../app/router.js';
 import { localizedIntroText } from '../features/page-editor/page-editor-model.js';
+import { PageCreateWizard } from '../features/page-create/PageCreateWizard.js';
 import type { StudioClient } from '../data/client.js';
 import type { ErrorKind, PageSummaryView } from '../data/types.js';
 
-/** 删除失败态：errorKind 之外带上 precondition 的 reason token（home-protected 按它翻文案）。 */
+/** 删除失败态：errorKind 之外带上 precondition 的 reason token 与顶层 children id。 */
 interface DeleteFailure {
   readonly errorKind: ErrorKind;
   readonly reason?: string;
+  readonly children?: readonly string[];
+}
+
+/** 行内即时操作的失败：按动作区分标题（复制失败 / 撤下取回失败），按 errorKind 出正文。 */
+interface ActionFailure {
+  readonly kind: 'duplicate' | 'withdraw';
+  readonly errorKind: ErrorKind;
 }
 
 export interface PagesPageProps {
-  /** Studio 数据入口（删除走 `POST /api/content/page/:id/delete`）。 */
+  /** Studio 数据入口（删除 / 复制 / 撤下与新建向导都走它）。 */
   readonly client: StudioClient;
   readonly pages: readonly PageSummaryView[];
   /** 站点源语言（project.site.sourceLocale）：简介摘要按它取。 */
   readonly sourceLocale: string;
-  /** 删除成功后通知外层（StudioApp 重拉 /api/state，列表跟着变）。 */
+  /** `project.addresses`：状态列的「当前语言未发布」按 previewLocale 判。 */
+  readonly addresses?: Readonly<Record<string, Readonly<Record<string, string>>>>;
+  /** 地址判定的语言（StudioApp 的 previewLocale，缺省回源语言）。 */
+  readonly previewLocale?: string;
+  /** 任何写成功后通知外层（StudioApp 重拉 /api/state，列表跟着变）。 */
   readonly onSaved?: () => void;
 }
 
@@ -73,6 +82,11 @@ export function PagesPage(props: PagesPageProps): ReactElement {
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [failure, setFailure] = useState<DeleteFailure | null>(null);
+  // 行内即时操作的失败与成功提示（复制成功的「已复制页面」提示位）。
+  const [actionFailure, setActionFailure] = useState<ActionFailure | null>(null);
+  const [duplicatedId, setDuplicatedId] = useState<string | null>(null);
+  // 新建向导的开合。
+  const [createOpen, setCreateOpen] = useState(false);
   // 删除后的焦点迁移（visual-restoration-plan.md:354）：成功瞬间把目标记进 ref
   // （下一条 → 上一条 → 空态），等 onSaved 重拉的 props.pages 落地后在效果里落焦。
   // 用 ref 不用 state：效果里只改 ref，不触发 react-hooks/set-state-in-effect。
@@ -90,7 +104,7 @@ export function PagesPage(props: PagesPageProps): ReactElement {
       return;
     }
     if (request === 'empty-anchor') {
-      // 页面列表空态没有主按钮（页面创建接口不存在，不摆假入口）：落点 = 页面容器。
+      // 删光后列表回空态：主按钮（新建页面）是自然落点。
       if (props.pages.length === 0) {
         focusRequestRef.current = null;
         root.focus();
@@ -140,30 +154,146 @@ export function PagesPage(props: PagesPageProps): ReactElement {
         props.onSaved?.();
         return;
       }
-      const preconditionReason = result.precondition?.reason;
-      setFailure(
-        preconditionReason === undefined
-          ? { errorKind: result.errorKind }
-          : { errorKind: result.errorKind, reason: preconditionReason },
-      );
+      setFailure({
+        errorKind: result.errorKind,
+        ...(result.precondition?.reason === undefined
+          ? {}
+          : { reason: result.precondition.reason }),
+        ...(result.children === undefined ? {} : { children: result.children }),
+      });
     });
+  };
+
+  const duplicatePage = (id: string): void => {
+    // 下一个行内动作开始就清掉上一条的「已复制」提示，不让它永久挂着。
+    setDuplicatedId(null);
+    void props.client.duplicatePage(id).then((result) => {
+      if (result.ok) {
+        // 不跳转：留在列表（新行由重拉后的 state 出现），提示位说明已复制。
+        setDuplicatedId(result.value.id);
+        setActionFailure(null);
+        props.onSaved?.();
+        return;
+      }
+      setActionFailure({ kind: 'duplicate', errorKind: result.errorKind });
+    });
+  };
+
+  const toggleWithdrawn = (page: PageSummaryView): void => {
+    // 撤下 / 取回只发 withdrawn 一键（补丁顶层替换的语义下不带其它键最安全）。
+    setDuplicatedId(null);
+    void props.client.savePage(page.id, { withdrawn: !page.withdrawn }).then((result) => {
+      if (result.ok) {
+        setActionFailure(null);
+        props.onSaved?.();
+        return;
+      }
+      setActionFailure({ kind: 'withdraw', errorKind: result.errorKind });
+    });
+  };
+
+  const addressLocale = props.previewLocale ?? props.sourceLocale;
+
+  /**
+   * 行菜单（Base UI Menu 基元，D-007）：开关、点外部、Esc、焦点归还与「点击
+   * 菜单项后自动关闭」都归 Menu.Root；Positioner 在传送门里定位并自带碰撞
+   * 翻转——原生 details + 绝对定位会被表格滚动容器裁切（S2-R1 打回项）。
+   * 首页行只有打开与撤下；详情预设行无复制（与服务端拒绝同向）。
+   */
+  const rowMenu = (page: PageSummaryView): ReactElement => {
+    const canDuplicate = page.kind !== 'home' && page.kind !== 'detail-preset';
+    return (
+      <Menu.Root>
+        <Menu.Trigger
+          aria-label={interpolate(text.menuAria, { title: page.title })}
+          className="psb-row-menu-trigger"
+          data-psb="page-menu"
+        >
+          {text.menuSummary}
+        </Menu.Trigger>
+        <Menu.Portal className="psb-dialog-portal">
+          <Menu.Positioner
+            align="end"
+            className="psb-row-menu-positioner"
+            side="bottom"
+            sideOffset={4}
+          >
+            <Menu.Popup className="psb-row-menu-list">
+              <Menu.LinkItem className="psb-row-menu-item" href={pageEditorHash(page.id)}>
+                {text.menuOpen}
+              </Menu.LinkItem>
+              {canDuplicate ? (
+                <Menu.Item
+                  className="psb-row-menu-item"
+                  data-psb="page-duplicate"
+                  onClick={() => {
+                    duplicatePage(page.id);
+                  }}
+                >
+                  {text.duplicate}
+                </Menu.Item>
+              ) : null}
+              <Menu.Item
+                className="psb-row-menu-item"
+                data-psb="page-withdraw"
+                onClick={() => {
+                  toggleWithdrawn(page);
+                }}
+              >
+                {page.withdrawn ? text.restore : text.withdraw}
+              </Menu.Item>
+              {page.kind === 'home' ? null : (
+                <Menu.Item
+                  className="psb-row-menu-item psb-row-menu-item--danger"
+                  data-psb="page-delete"
+                  onClick={() => {
+                    armDelete(page.id);
+                  }}
+                >
+                  {text.delete}
+                </Menu.Item>
+              )}
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+    );
+  };
+
+  /** 状态列三态：撤下 > 当前语言未发布（地址表没有该页）> 在用；addresses 缺省不判。 */
+  const lifeBadge = (page: PageSummaryView): ReactElement => {
+    if (page.withdrawn) {
+      return <Badge tone="warning">{text.withdrawn}</Badge>;
+    }
+    if (props.addresses === undefined) {
+      return <Badge tone="success">{text.active}</Badge>;
+    }
+    const published = (props.addresses[addressLocale] ?? {})[page.id] !== undefined;
+    return published ? (
+      <Badge tone="success">{text.active}</Badge>
+    ) : (
+      <Badge tone="neutral">{text.unpublished}</Badge>
+    );
   };
 
   const header = (
     <PageHeader
       title={messages.nav.pages}
       description={interpolate(text.total, { count: props.pages.length })}
+      actions={
+        <button
+          className="psb-button psb-button--primary"
+          data-psb="page-create-open"
+          onClick={() => {
+            setCreateOpen(true);
+          }}
+          type="button"
+        >
+          {text.createOpen}
+        </button>
+      }
     />
   );
-
-  if (props.pages.length === 0) {
-    return (
-      <div className="psb-editor-page" data-psb="pages-page" ref={rootRef} tabIndex={-1}>
-        {header}
-        <EmptyState title={text.emptyTitle} description={text.emptyDescription} />
-      </div>
-    );
-  }
 
   const rows = props.pages.map((page) => {
     const intro = localizedIntroText(page.intro, props.sourceLocale);
@@ -182,11 +312,7 @@ export function PagesPage(props: PagesPageProps): ReactElement {
             {page.inNavigation ? text.inNavigation : text.notInNavigation}
           </Badge>
         ),
-        life: (
-          <Badge tone={page.withdrawn ? 'warning' : 'success'}>
-            {page.withdrawn ? text.withdrawn : text.active}
-          </Badge>
-        ),
+        life: lifeBadge(page),
         intro:
           intro.length === 0 ? (
             <span className="psb-editor-muted">—</span>
@@ -195,40 +321,72 @@ export function PagesPage(props: PagesPageProps): ReactElement {
               {intro}
             </span>
           ),
-        // 首页行不提供删除入口（ADR-0044 / D-183：隐藏，站点入口不给删除出口）。
-        actions:
-          page.kind === 'home' ? (
-            <span className="psb-editor-muted">—</span>
-          ) : (
-            <button
-              className="psb-button psb-button--ghost psb-button--sm"
-              data-psb="page-delete"
-              onClick={() => {
-                armDelete(page.id);
-              }}
-              type="button"
-            >
-              {text.delete}
-            </button>
-          ),
+        // 行菜单（Base UI Menu：传送门 + 碰撞翻转，最后一行不被表格滚动容器
+        // 裁切）；首页行只留打开与撤下。
+        actions: rowMenu(page),
       },
     };
   });
 
   const armed = deleteId === null ? null : props.pages.find((page) => page.id === deleteId);
 
+  /** has-children 的子页 id → 标题回显（列表里找不到的给 id 本身）。 */
+  const childTitles = (failure: DeleteFailure): string =>
+    (failure.children ?? [])
+      .map((id) => props.pages.find((page) => page.id === id)?.title ?? id)
+      .join('、');
+  /** has-children 拒绝的成句；其它按既有 token / errorKind 分支。 */
+  const deleteFailureText = (failure: DeleteFailure): string => {
+    if (failure.reason === 'home-protected') {
+      return text.deleteBlockedHome;
+    }
+    if (failure.reason === 'has-children') {
+      return interpolate(text.deleteBlockedChildren, { titles: childTitles(failure) });
+    }
+    return errorKindLabels[failure.errorKind];
+  };
+
   return (
     <div className="psb-editor-page" data-psb="pages-page" ref={rootRef} tabIndex={-1}>
       {header}
-      <SurfaceCard flush>
-        <WorkbenchTable columns={COLUMNS} label={messages.nav.pages} rows={rows} />
-      </SurfaceCard>
+      {props.pages.length === 0 ? (
+        <EmptyState
+          action={
+            <button
+              className="psb-button psb-button--primary"
+              data-psb="page-create-open"
+              onClick={() => {
+                setCreateOpen(true);
+              }}
+              type="button"
+            >
+              {text.createOpen}
+            </button>
+          }
+          title={text.emptyTitle}
+          description={text.emptyDescription}
+        />
+      ) : (
+        <SurfaceCard flush>
+          <WorkbenchTable columns={COLUMNS} label={messages.nav.pages} rows={rows} />
+        </SurfaceCard>
+      )}
+      {duplicatedId === null ? null : (
+        <p className="psb-editor-note" data-psb="page-duplicated" role="status">
+          {text.duplicated}
+        </p>
+      )}
+      {actionFailure === null ? null : (
+        <InlineAlert
+          title={actionFailure.kind === 'duplicate' ? text.duplicateFailed : text.withdrawFailed}
+          tone="danger"
+        >
+          {errorKindLabels[actionFailure.errorKind]}
+        </InlineAlert>
+      )}
       {failure === null ? null : (
         <InlineAlert title={text.deleteFailed} tone="danger">
-          {/* home-protected 按 reason token 查表（ADR-0044 / D-183），其余按 errorKind 分支。 */}
-          {failure.reason === 'home-protected'
-            ? text.deleteBlockedHome
-            : errorKindLabels[failure.errorKind]}
+          {deleteFailureText(failure)}
         </InlineAlert>
       )}
       <ConfirmDialog
@@ -246,6 +404,22 @@ export function PagesPage(props: PagesPageProps): ReactElement {
         pendingLabel={text.deleting}
         title={text.deleteHeading}
         tone="danger"
+      />
+      <PageCreateWizard
+        addresses={props.addresses ?? {}}
+        client={props.client}
+        onClose={() => {
+          setCreateOpen(false);
+        }}
+        onCreated={(id) => {
+          props.onSaved?.();
+          if (typeof window !== 'undefined') {
+            window.location.hash = pageCreateTargetHash(id);
+          }
+        }}
+        open={createOpen}
+        pages={props.pages}
+        sourceLocale={props.sourceLocale}
       />
     </div>
   );

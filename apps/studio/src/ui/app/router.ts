@@ -1,5 +1,5 @@
 /**
- * 手写 hash 路由（阶段 2；八个入口：Wave 4 S4 起加合集）。
+ * 手写 hash 路由（阶段 2；八个入口：Wave 4 S4 起加合集；Wave 12 S2 起加导航）。
  *
  * 为什么不引 react-router：依赖白名单（toolchain.md §4.2）没有它，平铺入口
  * 也用不上嵌套路由与 loader；hash 路由零依赖，Vite dev、静态 dist 与 Electron 壳
@@ -9,7 +9,15 @@
  * 一律回 `project`（项目概览是默认入口）。
  */
 export type RouteId =
-  'project' | 'works' | 'collections' | 'import' | 'library' | 'pages' | 'settings' | 'preview';
+  | 'project'
+  | 'works'
+  | 'collections'
+  | 'import'
+  | 'library'
+  | 'pages'
+  | 'navigation'
+  | 'settings'
+  | 'preview';
 
 /** 导航顺序（左侧导航栏按此渲染，active 高亮用同一份）。 */
 export const ROUTE_ORDER: readonly RouteId[] = [
@@ -19,6 +27,7 @@ export const ROUTE_ORDER: readonly RouteId[] = [
   'import',
   'library',
   'pages',
+  'navigation',
   'settings',
   'preview',
 ];
@@ -46,6 +55,14 @@ export function workEditorHash(workId: string): string {
 /** 页面编辑页的链接地址（PagesPage 行内链接与编辑页返回链接共用，Wave 4 S5）。 */
 export function pageEditorHash(pageId: string): string {
   return `${HASH_PREFIX}pages/${pageId}`;
+}
+
+/**
+ * 新建向导跳转目标（Wave 12 S2）：页面搭建器 + `?focus=title`——编辑器装载后
+ * 把焦点落进标题输入框；query 不参与路由解析（parseHashRoute 只看路径段）。
+ */
+export function pageCreateTargetHash(pageId: string): string {
+  return `${pageEditorHash(pageId)}?focus=title`;
 }
 
 export function parseHashRoute(hash: string): AppRoute {

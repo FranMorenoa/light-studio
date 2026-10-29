@@ -69,8 +69,20 @@ const CLIP: AssetSummaryView = {
 };
 
 const WORKS: readonly WorkSummaryView[] = [
-  { id: '01JCQK5M7N9P2R4T6V8W0X4A', kind: 'series', title: '潮汐之间', badge: 'idle' },
-  { id: '01JCQK5M7N9P2R4T6V8W0X4B', kind: 'single', title: '巷口', badge: 'idle' },
+  {
+    id: '01JCQK5M7N9P2R4T6V8W0X4A',
+    kind: 'series',
+    title: '潮汐之间',
+    badge: 'idle',
+    coverAssetId: null,
+  },
+  {
+    id: '01JCQK5M7N9P2R4T6V8W0X4B',
+    kind: 'single',
+    title: '巷口',
+    badge: 'idle',
+    coverAssetId: null,
+  },
 ];
 
 function baseProps(overrides: Partial<LibraryViewProps> = {}): LibraryViewProps {

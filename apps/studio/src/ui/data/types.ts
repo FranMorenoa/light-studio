@@ -122,6 +122,12 @@ export interface WorkSummaryView {
   readonly kind: 'single' | 'series';
   readonly title: string;
   readonly badge: 'idle' | 'dirty' | 'saved' | 'checked' | 'fresh' | 'stale' | 'failed';
+  /**
+   * 封面素材的派生投影（studio-http.md §3 state 行，ADR-0057 / D-196）：
+   * 单图 = 该作品 `assetId`、组照 = `coverAssetId ?? members[0] ?? null`；
+   * 缩略图字节走 `/api/asset/:id/image`，这里只给 id。
+   */
+  readonly coverAssetId: string | null;
 }
 
 /** 页面列表行（界面视图），同上：B 树未提供时为 undefined。 */
@@ -135,7 +141,15 @@ export interface PageSummaryView {
    * 是本地化映射；界面列表取源语言那条显示。
    */
   readonly intro: Localized<string>;
+  /**
+   * `parentId` 原样投影（ADR-0057 / D-196）：页面树据此组层级，根页为 `null`。
+   */
+  readonly parentId: string | null;
   readonly order: number;
+  /**
+   * 按 `Project.navigation` 派生（ADR-0057 / D-196）：导航表里有该页的条目即
+   * `true`；frontmatter 的 `Page.inNavigation` 字段保留但不再是权威。
+   */
   readonly inNavigation: boolean;
   readonly withdrawn: boolean;
 }
@@ -287,8 +301,24 @@ export interface CollectionIdPayload {
 }
 
 /**
- * POST /api/content/page/:id/delete 的成功载荷（studio-http.md §3，ADR-0043 / D-182）。
- * 服务端还回 `trashPath` 与 `detached`（牵连清单：导航槽位、子页 id），界面删除后
+ * POST /api/content/page 的请求（studio-http.md §3，ADR-0056 / D-195）：kind 只收
+ * 四类可新建的页面（首页不是可新建的类型）；地址只写源语言，其余语言默认「未发布
+ * 此页」；`order` 省略 = 同级最大 +1；`inNavigation` 省略 / `false` = 不进导航。
+ */
+export interface CreatePageRequest {
+  readonly kind: 'about' | 'gallery' | 'custom' | 'detail-preset';
+  readonly title: string;
+  readonly address: string;
+  readonly parentId?: string | null;
+  readonly order?: number;
+  readonly inNavigation?: boolean;
+}
+
+/**
+ * 页面侧「只认 id」的成功载荷：`POST /api/content/page`（创建，ADR-0056 / D-195）、
+ * `POST /api/content/page/:id/duplicate`（复制，同）与 `POST /api/content/page/:id/delete`
+ * （studio-http.md §3，ADR-0043 / D-182）共用。删除还回 `trashPath` 与 `detached`
+ * （牵连清单：导航槽位；子页分量自 ADR-0056 起恒空——有子页的删除被拒），界面删除后
  * 重拉 state，不逐字段消费，类型只声明用到的 `id`。
  */
 export interface PageIdPayload {

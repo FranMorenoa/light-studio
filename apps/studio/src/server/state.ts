@@ -10,7 +10,7 @@
  * §4.2 判定顺序，锁被他人持有 / 版本过新原样变成信封里的 `locked` / `version`。
  */
 
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { join, relative, resolve, sep } from 'node:path';
 
 import {
@@ -572,13 +572,46 @@ export class StudioService {
         issues: [{ code: 'schema.invalid', path: [PROJECT_FILE_NAME] }],
       });
     }
+    // 导航写路径（ADR-0057 §2.2-4）：`Project.navigation` 是唯一真相，写入前校验
+    // 槽位 order 不重复（`nav-slot-occupied`，ADR-0037 §2.4 的既有 token），写入后
+    // 同锁回写受影响页面 frontmatter 的 `inNavigation`（两处字面一致）。pageId 的
+    // 存在性仍归检查链（I-10 / CHK-*），这里不做写时拦截。形状不对（非数组 / 成员
+    // 不是映射）不在这里拦——交给下面的 ProjectSchema 按既有 schema 失败口径报。
+    if ('navigation' in patch) {
+      const requested = patch['navigation'];
+      if (
+        Array.isArray(requested) &&
+        requested.every(
+          (entry) => typeof entry === 'object' && entry !== null && !Array.isArray(entry),
+        )
+      ) {
+        const orders = requested.map((entry) => (entry as Record<string, unknown>)['order']);
+        if (new Set(orders).size !== orders.length) {
+          return failureOf({
+            errorKind: 'precondition',
+            precondition: { reason: 'nav-slot-occupied', path: PROJECT_FILE_NAME },
+          });
+        }
+      }
+    }
     const merged = { ...current.value, ...patch };
     const parsed = ProjectSchema.safeParse(merged);
     if (!parsed.success) {
       return schemaFailure(PROJECT_FILE_NAME, parsed.error);
     }
     await writeProject(root, parsed.data);
-    return this.recordSaved([PROJECT_FILE_NAME]);
+    // project.json 已写成功（权威源在前）：镜像回写失败不回滚权威导航，按 env 报、
+    // 下次保存可重试——见 syncNavigationMirror 的取舍注释。
+    let written: readonly string[] = [PROJECT_FILE_NAME];
+    if ('navigation' in patch) {
+      try {
+        const mirrored = await syncNavigationMirror(root, parsed.data.navigation);
+        written = [PROJECT_FILE_NAME, ...mirrored];
+      } catch (error) {
+        return ioFailure(error);
+      }
+    }
+    return this.recordSaved(written);
   }
 
   /**
@@ -770,37 +803,79 @@ export interface CollectionSummary {
   readonly workIds: readonly string[];
 }
 
+/**
+ * `state` 追加的作品列表行（studio-http.md §3 state 行）。`badge` 第一波恒为 `idle`，
+ * 界面拿到 CHK 结果后自己标；服务端不维护第二份状态（红线 2）。
+ * `coverAssetId` 是**派生投影**（ADR-0057 / D-196）：单图 = 该作品 `assetId`、组照 =
+ * `coverAssetId ?? members[0] ?? null`——「封面」口径一处收口，界面不再自己推导。
+ */
+export interface WorkSummary {
+  readonly id: string;
+  readonly kind: 'single' | 'series';
+  readonly title: string;
+  readonly badge: 'idle';
+  readonly coverAssetId: string | null;
+}
+
+/**
+ * `state` 追加的页面列表行（studio-http.md §3 state 行）。`parentId` / `title` /
+ * `intro` 是 PageSchema 值的原样投影；`inNavigation` 是**派生投影**（ADR-0057 /
+ * D-196）：按 `Project.navigation` 计算 `navigation.some(e => e.pageId === page.id)`，
+ * frontmatter 的 `Page.inNavigation` 字段保留但不再是投影来源。
+ */
+export interface PageSummary {
+  readonly id: string;
+  readonly kind: 'home' | 'about' | 'gallery' | 'detail-preset' | 'custom';
+  readonly title: string;
+  /** `Localized<string>` 原样投影（studio-http.md §3 state 行，ADR-0026 拍板）。 */
+  readonly intro: Readonly<Record<string, string>>;
+  readonly parentId: string | null;
+  readonly order: number;
+  readonly inNavigation: boolean;
+  readonly withdrawn: boolean;
+}
+
 export interface StateSummaries {
-  works: readonly {
-    readonly id: string;
-    readonly kind: 'single' | 'series';
-    readonly title: string;
-    readonly badge: 'idle';
-  }[];
-  pages: readonly {
-    readonly id: string;
-    readonly kind: 'home' | 'about' | 'gallery' | 'detail-preset' | 'custom';
-    readonly title: string;
-    /** `Localized<string>` 原样投影（studio-http.md §3 state 行，ADR-0026 拍板）。 */
-    readonly intro: Readonly<Record<string, string>>;
-    readonly order: number;
-    readonly inNavigation: boolean;
-    readonly withdrawn: boolean;
-  }[];
+  works: readonly WorkSummary[];
+  pages: readonly PageSummary[];
   assets: readonly AssetSummary[];
   collections: readonly CollectionSummary[];
 }
 
 function summariesPayload(layers: {
+  readonly project: { readonly navigation: ReadonlyArray<{ readonly pageId: string }> };
   readonly pages: readonly unknown[];
   readonly works: readonly unknown[];
   readonly assets: readonly unknown[];
   readonly collections: readonly unknown[];
 }): StateSummaries {
+  // inNavigation 的派生源（ADR-0057 / D-196）：Project.navigation 是唯一真相，
+  // 这里只读导航条目的 pageId；条目形状由 ProjectSchema 把关（容错口径与现有投影一致）。
+  const inNavigationOf = (pageId: string): boolean =>
+    layers.project.navigation.some((entry) => entry.pageId === pageId);
   return {
     works: layers.works.map((entry) => {
-      const work = entry as { id: string; kind: 'single' | 'series'; title: string };
-      return { id: work.id, kind: work.kind, title: work.title, badge: 'idle' as const };
+      const work = entry as {
+        id: string;
+        kind: 'single' | 'series';
+        title: string;
+        assetId?: string;
+        coverAssetId?: string | null;
+        members?: readonly string[];
+      };
+      return {
+        id: work.id,
+        kind: work.kind,
+        title: work.title,
+        badge: 'idle' as const,
+        // 封面口径（ADR-0057 / D-196）：单图的封面就是它唯一的素材；组照显式封面
+        // 缺省时跟随首张（D-130）。schema 合法数据下 members 非空，null 终点只是
+        // 保持总函数。
+        coverAssetId:
+          work.kind === 'single'
+            ? (work.assetId ?? null)
+            : (work.coverAssetId ?? work.members?.[0] ?? null),
+      };
     }),
     pages: layers.pages.map((entry) => {
       const page = entry as {
@@ -808,8 +883,8 @@ function summariesPayload(layers: {
         kind: 'home' | 'about' | 'gallery' | 'detail-preset' | 'custom';
         title: string;
         intro: Record<string, string>;
+        parentId: string | null;
         order: number;
-        inNavigation: boolean;
         withdrawn: boolean;
       };
       return {
@@ -819,8 +894,9 @@ function summariesPayload(layers: {
         // intro 是 Localized<string>（PageSchema 值原样投影，studio-http.md §3
         // state 行）：浅拷贝防外部改到层缓存，界面列表取源语言那条显示。
         intro: { ...page.intro },
+        parentId: page.parentId,
         order: page.order,
-        inNavigation: page.inNavigation,
+        inNavigation: inNavigationOf(page.id),
         withdrawn: page.withdrawn,
       };
     }),
@@ -862,6 +938,70 @@ function summariesPayload(layers: {
       };
     }),
   };
+}
+
+/**
+ * 导航镜像回写（ADR-0057 §2.2-4，Wave 12 S2）：`project.json` 已是权威，把 pages
+ * 目录里 `inNavigation` 与新导航表不一致的页面文件改成一致（正文与其它键原样，
+ * 只改 `inNavigation` 一键）。返回发生改写的页面相对路径（recordSaved /
+ * onFilesWritten 用）。
+ *
+ * 取舍（先权威后镜像）：project.json 在调用前已写成功，镜像写失败时这里抛出、
+ * 调用方按 env 报错**不回滚权威导航**——两处字面一致是尽力达成的镜像目标，不是
+ * 事务；下次保存（或用户手动重试）会把差一份的文件补齐。坏文件（frontmatter
+ * 不是映射 / 没有 id 键）跳过交检查链，不在写路径里修数据。`inNavigation` 已经
+ * 与导航表一致的文件不重写（字节不动，监听与 diff 不起噪声）。
+ */
+async function syncNavigationMirror(
+  root: string,
+  navigation: ReadonlyArray<{ readonly pageId: string }>,
+): Promise<readonly string[]> {
+  const navigated = new Set(navigation.map((entry) => entry.pageId));
+  const dir = pagesDirPath(root);
+  let names: readonly string[];
+  try {
+    names = await readdir(dir);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      return []; // 没有页面目录就没有镜像要回写（project.json 仍已更新）。
+    }
+    throw error;
+  }
+  const written: string[] = [];
+  for (const name of names) {
+    if (!name.endsWith('.md')) {
+      continue;
+    }
+    const file = join(dir, name);
+    let text: string;
+    try {
+      text = await readFile(file, 'utf8');
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+        continue; // 列目录后被外部移走：不是本路径要处理的对象。
+      }
+      throw error;
+    }
+    const front = readFrontMatter(text);
+    if (typeof front !== 'object' || front === null || Array.isArray(front)) {
+      continue; // 坏文件交检查链（ADR-0023 容错口径），写路径不修数据。
+    }
+    const record = front as Record<string, unknown>;
+    const id = record['id'];
+    if (typeof id !== 'string') {
+      continue;
+    }
+    const desired = navigated.has(id);
+    if (record['inNavigation'] === desired) {
+      continue;
+    }
+    await writeTextAtomic(
+      file,
+      writeFrontMatter({ ...record, inNavigation: desired }, readFrontMatterBody(text)),
+    );
+    written.push(toPosix(relative(root, file)));
+  }
+  return written;
 }
 
 function readEntryId(entry: unknown): unknown {

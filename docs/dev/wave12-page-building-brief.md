@@ -105,19 +105,19 @@ sources:
 | 动作 | 入口 | 行为 | 约束 |
 | --- | --- | --- | --- |
 | 新建 | 页面页头主按钮 + 列表空态 | 三步向导（见 §2.3） | 首页不可新建；`detail-preset` 至多一个（I-09） |
-| 复制 | 行菜单「复制页面」 | 新 ULID、标题与模块原样复制、地址按语言加 `-2`/`-3`、不复制导航、`withdrawn: false`、`order` 排在原页之后 | 任一语言地址冲突即自动加序号；复制不修改任何用户文字 |
+| 复制 | 行菜单「复制页面」 | 新 ULID、标题与模块原样复制、地址按语言加 `-2`/`-3`、不复制导航、`withdrawn: false`、`order` 排在原页之后 | 任一语言地址冲突即自动加序号；复制不修改任何用户文字；首页与详情预设页不可复制（`invalid-state` / `detail-preset-exists`），行菜单不提供入口 |
 | 打开 | 行点击 | `#/pages/<id>` | — |
 | 撤下 / 取回 | 行菜单 + 检查器开关 | 写 `Page.withdrawn` | 撤下后站点与导航都不出现；地址保留（既有语义） |
 | 删除 | 行菜单两段式确认 | 进 `.trash/`、移除导航条目、`detached` 记槽位与子页 | 首页拒绝（`home-protected`）；**有子页拒绝**（`has-children`，新增） |
 | 排序（12-B） | 列表拖拽 / 行菜单上移下移 | 写 `order` | 同级内排序；首页恒为第一 |
 | 改父级（12-B） | 检查器「页面设置」 | 写 `parentId` | `invalid-parent` / `parent-cycle`；子页地址前缀不合法时拒绝并列出子页 |
-| 改地址（12-B） | 检查器「页面设置」按语言一行 | 写 `project.addresses.<locale>.<id>` | I-01 / I-02；提示旧地址会生成跳转存根页（ADR-0048） |
+| 改地址（12-B） | 检查器「页面设置」按语言一行 | 写 `project.addresses.<locale>.<id>` | I-01 / I-02；I-07 两向（自身前缀与子页前缀——子页前缀将不合法时拒绝并列出子页）；提示旧地址会生成跳转存根页（ADR-0048） |
 
 页面状态 = `{ 正常, 撤下, 该语言未发布 }`，列表行用三种徽章表达；「该语言未发布」= 当前预览语言的地址表里没有该页 id。
 
 ### 2.3 新建页面向导（三步）
 
-1. **选类型**：卡片式四选一（关于 / 画廊 / 作品详情预设 / 自定义），每张卡写明「这页用来做什么」与「默认包含哪些板块」；首页与已存在的详情预设置灰并给出原因。
+1. **选类型**：卡片式四选一（关于 / 画廊 / 作品详情预设 / 自定义），每张卡写明「这页用来做什么」与「建议包含哪些板块」——创建契约落 `modules: []`，板块由用户在搭建器里手动添加，卡面不承诺自动生成；首页与已存在的详情预设置灰并给出原因。
 2. **填标题与地址**：标题（必填，≤20 字素）；地址由标题自动推导（复用地址规则 I-02 的 slug 化），可改；实时校验格式与唯一性。**只写源语言地址**——其余语言默认「未发布此页」，在 12-B 的页面设置里补。
 3. **选位置**：父页面（默认根）、排序位置（默认末尾）、是否加入导航（默认否，M05-R02）。
 
@@ -231,14 +231,14 @@ sources:
 
 - 路径：`E:\project\code\Photography\page-builder-w12`
 - 分支：`feat/w12-page-builder`
-- 基线：`main` 提交 `56b4acd`；开工前 `git status` 必须干净。
+- 基线：`main` 提交 `9e2670d`（= `56b4acd` + 本任务书提交，2026-10-27 切树）；开工前 `git status` 必须干净。
 - 端口按 `tests/ports.ts` 自动派生（ADR-0049），**不手工指定**；若配置加载报端口段容量错误，停下写手记。
 - 本波分两期：**12-A（S0～S6）先交付并验收**，12-B（S7～S12）在 12-A 验收结论出来后再开工；两期同一工作树、同一分支，但 12-B 不得在 12-A 未验收时抢跑。
 - 每片独立提交（12-A 至少 7 笔、12-B 至少 6 笔），提交信息英文关键字 + 中文摘要，正文写验证与风险。
 
 ## 5. 切片
 
-> 顺序即依赖顺序。每片结束 `pnpm check` 全绿；S2 起加 `pnpm test:e2e`；S3 起加 `pnpm test:visual`。五门禁串行跑，不在同一树并行。
+> 顺序即依赖顺序。每片结束 `pnpm check` 全绿；S2 起加 `pnpm test:e2e`（S2 的 e2e 链留在 `studio-smoke.spec.ts` 内，共享夹具不能在独立 spec 里并行抢服务）；S2 改动到既有视觉基线覆盖的界面（侧栏第 9 入口、页面列表、页面检查器），须跑 `pnpm test:visual` 并按 `docs/dev/testing.md` §8 的更新纪律重制基线；S3 起每片必跑。五门禁串行跑，不在同一树并行。
 
 ### 12-A：收口（把主功能跑通）
 
@@ -248,7 +248,7 @@ sources:
 
 - 写 ADR-0056 / 0057 / 0058 / 0059，同步 `studio-http.md`（ADR 授权范围内）。
 - 服务端投影：`PageSummary.parentId`、`WorkSummary.coverAssetId`；`inNavigation` 改为按 `Project.navigation` 派生（读路径一次改到位）。
-- `apps/studio/src/ui/data/types.ts`、`mapping.ts`、`client.ts`、`server/state.ts` 同步；`PageSummary` 的测试断言收紧为新键集。
+- `apps/studio/src/ui/data/types.ts` 与 `server/state.ts` 同步（`client.ts` 只引用 `StatePayload`，类型自动跟进；`mapping.ts` 是诊断 code 文案表，与投影无关）；测试夹具随类型报错逐个补键，`/api/state` 端点断言收紧为新键集。
 
 **验收**
 
@@ -259,13 +259,13 @@ sources:
 **口径**
 
 - `POST /api/content/page`：`{ kind, title, address, parentId?, order?, inNavigation? }` → 写页面文件 + 源语言地址（+ 可选导航）；`kind: 'home'` 拒绝；`detail-preset` 已存在拒绝。
-- `POST /api/content/page/:id/duplicate`：新 ULID、标题与模块原样、各语言地址加序号、不复制导航、`withdrawn: false`、`order` 紧随原页。
+- `POST /api/content/page/:id/duplicate`：新 ULID、标题与模块原样、各语言地址加序号、不复制导航、`withdrawn: false`、`order` 紧随原页；原页 `kind: 'home'` / `'detail-preset'` 拒绝（`invalid-state` / `detail-preset-exists`）。
 - 删除守卫：有子页给 `precondition` / `has-children` + `children[]`。
 - 全部在 `.lock` 内、原子写；零新增诊断 code。
 
 **验收**
 
-- 端点测试 ≥8 条：创建成功与文件形状 / 地址重复 / 地址格式 / 父页不存在 / 详情预设已存在 / 复制成功与地址自增 / 子页删除被拒 / 首页创建被拒。
+- 端点测试 ≥10 条：创建成功与文件形状 / 地址重复 / 地址格式 / 父页不存在 / 详情预设已存在 / 复制成功与地址自增 / 复制首页被拒 / 复制详情预设被拒 / 子页删除被拒 / 首页创建被拒。
 - 创建后 `pnpm fixtures:verify` 不受影响（`typical` 零改动）。
 
 #### S2 页面列表、新建向导与导航编辑器
@@ -275,11 +275,13 @@ sources:
 - `PagesPage`：页头「新建页面」主按钮、行菜单（打开/复制/撤下/删除）、徽章（导航/撤下/当前语言未发布）、空态主按钮。
 - 新建向导三步（ui-kit `Steps` + `Drawer`）：类型 → 标题/地址 → 位置与导航。
 - 新路由 `#/navigation` + 侧栏入口：列表、添加、删除、排序、label 多语言。
+- 导航写路径（ADR-0057 §2.2-4）：`POST /api/save` 的 project 补丁带 `navigation` 时，同锁校验槽位 `order` 不重复（`precondition` / `nav-slot-occupied` + `project.json`）并回写受影响页面的 `inNavigation`（frontmatter 镜像，正文与其它键原样）。
 - 「在导航」勾选框从页面检查器移除，改为「管理导航」链接（`inNavigation` 不可再直接写）。
+- 页面正文编辑区同步退场（ADR-0058：`PageDraft` 去 `body`、`buildPagePatch` 不发 `body`、编辑器删正文输入框；服务器 `body` 特权与已存正文一字不动）。本条原列在 S5，S2 与「在导航」退场同一批改动，前移到这里。
 
 **验收**
 
-- 单测覆盖向导各步与错误态、导航编辑器各态；e2e 一条「新建页面 → 出现在列表 → 加入导航 → 预览可见」。
+- 单测覆盖向导各步与错误态、导航编辑器各态（含 `nav-slot-occupied` 与 `inNavigation` 回写的端点用例）；e2e 一条「新建页面 → 出现在列表 → 加入导航 → 预览可见」。
 
 #### S3 搭建器外壳与模块操作
 
@@ -313,7 +315,7 @@ sources:
 
 - `Ctrl+S` / `Ctrl+Enter`；保存后自动构建 + SSE 进度 + iframe 刷新；脏横幅；issue 定位到字段。
 - 预览模式、语言、设备宽度、当前页地址、新窗口。
-- 页面 `body` 退场（ADR-0058）：删除编辑区与 `buildPagePatch` 的 `body` 键。
+- 页面 `body` 退场（ADR-0058）已在 S2 落地；S5 只需在 e2e / 单测里复核页面无正文编辑区、补丁无 `body` 键。
 
 **验收**
 
@@ -332,9 +334,9 @@ sources:
 
 - 检查器「页面设置」：父级（排除自身与后代）、同级排序、地址按语言一行（`AddressInput`）。
 - `POST /api/content/page/:id/structure` 与 `POST /api/content/page/:id/address`（ADR-0056 已定形状）。
-- 校验：`duplicate-address` / I-02 格式 / I-07 子页前缀 / `invalid-parent` / `parent-cycle`；改父级导致子页前缀不合法时拒绝并列出子页。
+- 校验：`duplicate-address` / I-02 格式 / I-07 两向（改父级或改本页地址致子页前缀不合法时拒绝并列出子页，`invalid-state` + 顶层 `children[]`）/ `invalid-parent` / `parent-cycle`。
 - 改地址后提示「旧地址会自动保留跳转页」（ADR-0048 的 `moved-alias`，仅在上一版产物存在时生成）。
-- 验收：端点测试 6 条 + e2e「改地址 → 重建 → 旧地址 200」。
+- 验收：端点测试 7 条 + e2e「改地址 → 重建 → 旧地址 200」。
 
 #### S8 组装深度
 

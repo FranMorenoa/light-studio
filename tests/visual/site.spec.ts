@@ -43,6 +43,35 @@ test('页面列表基线：1366×900', async ({ page }) => {
   await expectScreenshot(page, 'pages-1366x900.png');
 });
 
+test('页面列表基线：1366×900 新建向导开态（W12 S2-R1）', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await openPages(page);
+  await page.getByRole('button', { name: '新建页面' }).click();
+  // SideDialog 是 Portal 内容：等弹层出现再截（侧栏被遮罩压暗是预期状态）。
+  await expect(page.locator('[data-psb="page-create-drawer"]')).toBeVisible();
+  await expectScreenshot(page, 'pages-1366x900-create-open.png');
+});
+
+test('页面列表基线：1366×900 末行菜单开态（W12 S2-R2）', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await openPages(page);
+  // 末行（详情预设）菜单开态：Base UI Menu 在传送门里定位（碰撞翻转后落在
+  // 触发器上方也在视口内），锁住弹层外观与位置。
+  const triggers = page.locator('[data-psb="page-menu"]');
+  await triggers.nth((await triggers.count()) - 1).click();
+  await expect(page.locator('.psb-row-menu-list')).toBeVisible();
+  await expect(page.locator('.psb-row-menu-list [data-psb="page-delete"]')).toBeVisible();
+  await expectScreenshot(page, 'pages-1366x900-menu-open.png');
+});
+
+test('导航编辑页基线：1366×900（W12 S2-R1）', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await openStudioRoute(page, 'navigation');
+  await expect(page.getByRole('heading', { name: '导航', exact: true })).toBeVisible();
+  await expect(page.locator('[data-psb="navigation-entry"]').first()).toBeVisible();
+  await expectScreenshot(page, 'navigation-1366x900.png');
+});
+
 test('页面列表基线：1366×900 空态', async ({ page }) => {
   await page.route('**/api/state', async (route) => {
     const response = await route.fetch();
@@ -93,6 +122,57 @@ test('搭建器基线：1120×900（抽屉收起）', async ({ page }) => {
   await openBuilder(page);
   await expect(page.locator('[data-psb="drawer"]')).toHaveAttribute('data-open', 'false');
   await expectScreenshot(page, 'builder-1120x900.png');
+});
+
+/* ---- W12 S6：搭建器四态新增基线（空页 / 选中模块 / 取材抽屉 / 预览模式）---- */
+
+test('搭建器基线：1366×900 空页（W12 S6）', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await openStudioRoute(page, 'pages');
+  await expect(page.getByRole('link', { name: '首页' })).toBeVisible();
+  // 建一个空页承载「空模块画布」形态（创建走真实写路径，用例内自建自截）。
+  const created = await page.evaluate(async () => {
+    const token = window.sessionStorage.getItem('psb.studio.token') ?? '';
+    const response = await fetch('/api/content/page', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-psb-token': token },
+      body: JSON.stringify({ kind: 'custom', title: '空白页', address: 'blank-canvas' }),
+    });
+    return (await response.json()) as { ok: boolean; value?: { id: string } };
+  });
+  expect(created.ok).toBe(true);
+  await openStudioRoute(page, `pages/${created.value?.id ?? ''}`);
+  await expect(page.locator('[data-psb="builder-grid"]')).toBeVisible();
+  await expect(page.getByTestId('page-modules-empty')).toBeVisible();
+  await expectScreenshot(page, 'builder-1366x900-empty-page.png');
+});
+
+test('搭建器基线：1366×900 选中模块（检查器展开字段，W12 S6）', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await openBuilder(page);
+  await page.getByTestId('module-1-select').click();
+  await expect(page.getByTestId('module-1-title')).toBeVisible();
+  await expectScreenshot(page, 'builder-1366x900-module-selected.png');
+});
+
+test('搭建器基线：1366×900 取材抽屉开态（W12 S6）', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await openBuilder(page);
+  // 首页第 2 个模块是章节（fixed 取材，夹具口径）：选中后从检查器开作品选择器。
+  await page.getByTestId('module-1-select').click();
+  await expect(page.getByTestId('module-1-fixed-add')).toBeVisible();
+  await page.getByTestId('module-1-fixed-add').click();
+  await expect(page.locator('[data-psb="work-picker"]')).toBeVisible();
+  await expectScreenshot(page, 'builder-1366x900-picker-open.png');
+});
+
+test('搭建器基线：1366×900 预览模式（W12 S6）', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await openBuilder(page);
+  // 夹具未构建：预览模式显示「还没有可看的预览」占位，无 iframe，像素稳定。
+  await page.getByRole('button', { name: '预览', exact: true }).click();
+  await expect(page.getByTestId('builder-preview-pending')).toBeVisible();
+  await expectScreenshot(page, 'builder-1366x900-preview-mode.png');
 });
 
 test('设置页基线：1366×900', async ({ page }) => {

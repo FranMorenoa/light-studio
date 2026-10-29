@@ -354,6 +354,113 @@ describe('保存 project（顶层字段替换）', () => {
   });
 });
 
+describe('保存 project 的导航写路径（ADR-0057 §2.2-4，Wave 12 S2）', () => {
+  const P001 = '01JD8Q2W3X4Y5Z6A7B8C9DP001';
+  const P002 = '01JD8Q2W3X4Y5Z6A7B8C9DP002';
+  const P003 = '01JD8Q2W3X4Y5Z6A7B8C9DP003';
+  const P004 = '01JD8Q2W3X4Y5Z6A7B8C9DP004';
+
+  async function pageText(id: string): Promise<string> {
+    return readFile(join(root, 'content', 'pages', `${id}.md`), 'utf8');
+  }
+
+  async function readProjectNavigation(): Promise<
+    { pageId: string; label: Record<string, string>; order: number }[]
+  > {
+    const project = JSON.parse(await readFile(join(root, 'project.json'), 'utf8')) as {
+      navigation: { pageId: string; label: Record<string, string>; order: number }[];
+    };
+    return project.navigation;
+  }
+
+  it('删 P002、加 P004：project.json 更新；受影响页面镜像回写（正文与其它键原样），未涉及的页面字节不动', async () => {
+    const current = await readProjectNavigation();
+    const p001 = current.find((entry) => entry.pageId === P001);
+    const p003 = current.find((entry) => entry.pageId === P003);
+    expect(p001).toBeDefined();
+    expect(p003).toBeDefined();
+    // 新导航：P001 / P003 原条目，P002 的条目移除，P004 以末尾槽位加入（order 顺
+    // 延到 3，避开 P003 的 2——槽位重复是下一条用例的正主）。
+    const navigation = [p001, p003, { pageId: P004, label: { 'zh-CN': '详情预设' }, order: 3 }];
+
+    const p001Before = await pageText(P001);
+    const p002Before = await pageText(P002);
+    const p003Before = await pageText(P003);
+    const p004Before = await pageText(P004);
+
+    const response = await api(server, 'POST', '/api/save', {
+      body: { kind: 'project', id: 'project', patch: { navigation } },
+    });
+    expect(response.status).toBe(200);
+    const envelope = response.json() as { ok: boolean; value?: { savedAt: string } };
+    expect(envelope.ok).toBe(true);
+    expect(typeof envelope.value?.savedAt).toBe('string');
+
+    expect(await readProjectNavigation()).toEqual(navigation);
+    // 镜像回写：P004 撤出「未进导航」变 true、P002 从导航移除变 false——各自只改
+    // inNavigation 一行，正文与其它 frontmatter 键逐字节保留。
+    expect(await pageText(P004)).toBe(
+      p004Before.replace('inNavigation: false', 'inNavigation: true'),
+    );
+    expect(await pageText(P002)).toBe(
+      p002Before.replace('inNavigation: true', 'inNavigation: false'),
+    );
+    // 未涉及的页面（进出导航前后都在 / 都不在）一个字节不动。
+    expect(await pageText(P001)).toBe(p001Before);
+    expect(await pageText(P003)).toBe(p003Before);
+  });
+
+  it('槽位 order 重复 → precondition / nav-slot-occupied，project.json 与四个页面字节全不动', async () => {
+    const projectBefore = await readBytes(join(root, 'project.json'));
+    const pagesBefore = await Promise.all([P001, P002, P003, P004].map((id) => pageText(id)));
+
+    const response = await api(server, 'POST', '/api/save', {
+      body: {
+        kind: 'project',
+        id: 'project',
+        patch: {
+          navigation: [
+            { pageId: P001, label: { 'zh-CN': '首页' }, order: 0 },
+            { pageId: P002, label: { 'zh-CN': '展列' }, order: 0 },
+            { pageId: P003, label: { 'zh-CN': '关于' }, order: 1 },
+          ],
+        },
+      },
+    });
+    expect(response.status).toBe(200);
+    const envelope = response.json() as {
+      ok: boolean;
+      errorKind?: string;
+      precondition?: { reason: string; path?: string };
+    };
+    expect(envelope.ok).toBe(false);
+    expect(envelope.errorKind).toBe('precondition');
+    expect(envelope.precondition).toEqual({
+      reason: 'nav-slot-occupied',
+      path: 'project.json',
+    });
+    expect(await readBytes(join(root, 'project.json'))).toEqual(projectBefore);
+    expect(await Promise.all([P001, P002, P003, P004].map((id) => pageText(id)))).toEqual(
+      pagesBefore,
+    );
+  });
+
+  it('只改 site 不带 navigation → 页面文件字节不动（镜像只在导航写入时同步）', async () => {
+    const pagesBefore = await Promise.all([P001, P002, P003, P004].map((id) => pageText(id)));
+    const stateBefore = await api(server, 'GET', '/api/state');
+    const site = (stateBefore.json() as { value: { project: { site: Record<string, unknown> } } })
+      .value.project.site;
+
+    const response = await api(server, 'POST', '/api/save', {
+      body: { kind: 'project', id: 'project', patch: { site: { ...site, name: '导航测试站' } } },
+    });
+    expect((response.json() as { ok: boolean }).ok).toBe(true);
+    expect(await Promise.all([P001, P002, P003, P004].map((id) => pageText(id)))).toEqual(
+      pagesBefore,
+    );
+  });
+});
+
 describe('锁互斥（一次命令一把锁）', () => {
   it('.lock 被他人持有 → 200 { errorKind: locked，lock 快照原样 }，文件不动', async () => {
     const lockFile = join(root, '.lock');

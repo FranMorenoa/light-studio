@@ -18,6 +18,7 @@ import type {
   BuildPayload,
   CheckPayload,
   CollectionIdPayload,
+  CreatePageRequest,
   CreateWorkRequest,
   ExportPayload,
   HealthPayload,
@@ -100,6 +101,19 @@ export interface StudioClient {
    * （ADR-0044 / D-183）：precondition / home-protected，界面首页不提供删除入口。
    */
   deletePage(id: string): Promise<ApiResult<PageIdPayload>>;
+  /**
+   * 建页面（`POST /api/content/page`，studio-http.md §3，ADR-0056 / D-195）：服务端
+   * 生成 ULID、地址只写源语言、`order` 省略 = 同级最大 +1；`inNavigation: true` 时
+   * 同锁追加导航条目并回写本页。首页不可建（usage），`detail-preset` 已存在给
+   * precondition / detail-preset-exists，地址被占给 precondition / duplicate-address。
+   */
+  createPage(input: CreatePageRequest): Promise<ApiResult<PageIdPayload>>;
+  /**
+   * 复制页面（`POST /api/content/page/:id/duplicate`，studio-http.md §3，ADR-0056 /
+   * D-195）：标题 / 简介 / 模块 / 正文深拷贝，地址逐语言 `-2` 自增，不复制导航；
+   * 首页与 `detail-preset` 拒绝复制；body 可省略，路由不接受参数。
+   */
+  duplicatePage(id: string): Promise<ApiResult<PageIdPayload>>;
   /**
    * 建合集（`POST /api/content/collection`，studio-http.md §3）：服务端生成 ULID，
    * order 取同级最大值 +1；parentId 不存在给 precondition。Wave 4 S4 的建合集入口。
@@ -276,6 +290,9 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
       post<PageIdPayload>(`/api/content/page/${encodeURIComponent(id)}/delete`, {
         confirm: true,
       }),
+    createPage: (input) => post<PageIdPayload>('/api/content/page', input),
+    duplicatePage: (id) =>
+      post<PageIdPayload>(`/api/content/page/${encodeURIComponent(id)}/duplicate`, {}),
     createCollection: (input) =>
       post<CollectionIdPayload>('/api/content/collection', {
         name: input.name,

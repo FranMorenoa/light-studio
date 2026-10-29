@@ -13,11 +13,16 @@ export interface PreviewFrameProps {
   readonly src: string;
   readonly kind: 'preview' | 'published';
   readonly device?: DeviceKind;
+  /** 宽度档位（px，Wave 12 S5）；缺省沿用 device 的类上限。 */
+  readonly maxWidth?: number;
 }
 
 export function PreviewFrame(props: PreviewFrameProps): ReactElement {
   return (
-    <DeviceFrame device={props.device ?? 'desktop'}>
+    <DeviceFrame
+      device={props.device ?? 'desktop'}
+      {...(props.maxWidth === undefined ? {} : { maxWidth: props.maxWidth })}
+    >
       <iframe
         className="psb-preview-frame"
         data-psb="preview-frame"

@@ -141,11 +141,11 @@ test('打开项目 → 作品列表 5 件 → 构建预览后 iframe 有内容',
 
   await page.goto('/');
 
-  // 壳：导航是带 aria-label 的列表（StudioApp.NavList）；Wave 4 起八个入口
-  // （router.ts ROUTE_ORDER：S2 加素材库、S4 加合集）。
+  // 壳：导航是带 aria-label 的列表（StudioApp.NavList）；Wave 4 起扩充，
+  // Wave 12 S2 加「导航」成九个入口（router.ts ROUTE_ORDER）。
   const nav = page.getByRole('list', { name: '工作台导航' });
   await expect(nav).toBeVisible();
-  await expect(nav.getByRole('link')).toHaveCount(8);
+  await expect(nav.getByRole('link')).toHaveCount(9);
 
   // 作品：夹具 typical 有 5 件；数量文案由 state 聚合，能出现说明读盘链路通了。
   await nav.getByRole('link', { name: '作品', exact: true }).click();
@@ -530,7 +530,9 @@ test('模板换版：选预设 → 四块变更预览 → 确认 → 提示需�
   await expect(done).toContainText('需要重新构建');
 });
 
-test('页面模块：下移首个模块 → 保存 → 刷新回显新顺序（Wave 5 S6-6）', async ({ page }) => {
+test('页面模块：下移首个模块 → 保存 → 刷新回显新顺序（Wave 5 S6-6；W12 S3 换三栏外壳后同步）', async ({
+  page,
+}) => {
   await page.addInitScript((token: string) => {
     window.sessionStorage.setItem('psb.studio.token', token);
   }, readToken());
@@ -541,17 +543,18 @@ test('页面模块：下移首个模块 → 保存 → 刷新回显新顺序（W
   // 首页（DP001）有三个模块：目录 → 章节 → 展列。
   await page.getByRole('link', { name: '首页' }).click();
 
+  // 结构栏的模块列表（W12 S3：中栏变成卡片画布，点选与上移/下移按钮留在结构栏）。
   const list = page.getByTestId('page-modules-list');
-  // 只数模块行：S3 起每个模块下方还有字段编辑器，fixed 取材的作品行也是 li。
   const rows = list.locator(':scope > li');
   await expect(list).toBeVisible();
   await expect(rows).toHaveCount(3);
   await expect(rows.first()).toContainText('目录');
 
-  // 下移第一个模块；章节此时排到第 0 位，顺手改它的标题（Wave 9 S3 字段编辑），
-  // 顺序与字段一起走同一笔保存。
+  // 下移第一个模块；章节此时排到第 0 位。选中它（检查器才显示字段编辑），
+  // 顺手改标题（Wave 9 S3 字段编辑），顺序与字段一起走同一笔保存。
   // exact：模块编辑器里 catalog 条目的移动按钮也带「下移 N」。
   await rows.first().getByRole('button', { name: '下移', exact: true }).click();
+  await page.getByTestId('module-0-select').click();
   const sectionTitle = page.getByTestId('module-0-title');
   await expect(sectionTitle).toHaveValue('近作');
   await sectionTitle.fill('近作（改）');
@@ -564,7 +567,338 @@ test('页面模块：下移首个模块 → 保存 → 刷新回显新顺序（W
   const reloadedRows = reloaded.locator(':scope > li');
   await expect(reloadedRows.first()).toContainText('章节');
   await expect(reloadedRows).toHaveCount(3);
+  await page.getByTestId('module-0-select').click();
   await expect(page.getByTestId('module-0-title')).toHaveValue('近作（改）');
+});
+
+test('搭建器：添加两个模块 → 键盘下移目录 → catalog 目标仍指向正确章节（Wave 12 S3）', async ({
+  page,
+}) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/');
+  const nav = page.getByRole('list', { name: '工作台导航' });
+  await nav.getByRole('link', { name: '页面', exact: true }).click();
+  await page.getByRole('link', { name: '首页' }).click();
+
+  // 前序用例把目录下移过一位：此时首页是 [章节（近作改）, 目录, 展列]，
+  // 目录的条目目标仍指「近作」章节（保存后的真实下标）。
+  const list = page.getByTestId('page-modules-list');
+  const rows = list.locator(':scope > li');
+  await expect(rows).toHaveCount(3);
+
+  // 添加两个模块（面板三选一 → 确认 → 新模块自动选中）：无选中时插到末尾。
+  for (const kind of ['section', 'gallery']) {
+    await page.getByTestId('builder-add-module').click();
+    const dialog = page.locator('[data-psb="side-dialog"]');
+    await expect(dialog).toBeVisible();
+    await page.getByTestId(`builder-add-kind-${kind}`).click();
+    await page.getByTestId('builder-add-confirm').click();
+  }
+  await expect(rows).toHaveCount(5);
+
+  // 键盘路径：聚焦「目录」行的下移按钮回车，把它一路移到末尾（跨多位移动，
+  // 每次断言目录行真的落到了下一位，消化行序刷新）。
+  for (let guard = 0; guard < 5; guard += 1) {
+    const catalogIndex = await rows.evaluateAll((nodes) =>
+      nodes.findIndex((node) => node.textContent?.includes('目录')),
+    );
+    const lastIndex = (await rows.count()) - 1;
+    if (catalogIndex === -1 || catalogIndex === lastIndex) {
+      break;
+    }
+    const moveDown = rows.nth(catalogIndex).getByRole('button', { name: '下移', exact: true });
+    await moveDown.focus();
+    await page.keyboard.press('Enter');
+    await expect(rows.nth(catalogIndex + 1)).toContainText('目录');
+  }
+  await expect(rows.last()).toContainText('目录');
+
+  // 保存后重读：目录条目的章节目标仍指向「近作」那一章（不是错位的下标）。
+  await page.getByRole('button', { name: '保存', exact: true }).click();
+  await expect(page.getByText('已保存。')).toBeVisible({ timeout: 30_000 });
+  await page.reload();
+  const reloadedRows = page.getByTestId('page-modules-list').locator(':scope > li');
+  await expect(reloadedRows).toHaveCount(5);
+  await expect(reloadedRows.last()).toContainText('目录');
+  await page.getByTestId('module-4-select').click();
+  const targetSelect = page.getByTestId('module-4-entry-0-target-section');
+  await expect(targetSelect).toBeVisible();
+  await expect(targetSelect).not.toBeDisabled();
+  await expect(targetSelect).toHaveValue('0');
+  await expect(page.getByTestId('module-4-entry-0-section-option-0')).toContainText('近作');
+  // 目标有效：保存不被拦。
+  await expect(page.getByTestId('page-save-blocked')).toHaveCount(0);
+});
+
+test('搭建器：点卡片选中 → Esc 取消选中 → 检查器回页面设置（Wave 12 S3-R1）', async ({ page }) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/');
+  const nav = page.getByRole('list', { name: '工作台导航' });
+  await nav.getByRole('link', { name: '页面', exact: true }).click();
+  await page.getByRole('link', { name: '首页' }).click();
+  const rows = page.getByTestId('page-modules-list').locator(':scope > li');
+  await expect(rows.first()).toBeVisible();
+
+  // 点第 2 个卡片选中（夹具第 2 个模块恒为 section / gallery，有标题字段；
+  // 第 1 个在新夹具里是目录，检查器没有标题输入框）：Esc 是 document 级
+  //（焦点在哪都收得到）。
+  await page.getByTestId('module-1-select').click();
+  await expect(page.getByTestId('module-1-title')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('module-1-title')).toHaveCount(0);
+  await expect(page.locator('[data-psb="builder-page-settings"]')).toBeVisible();
+});
+
+test('搭建器：确认添加与菜单复制后焦点落检查器字段（Wave 12 S3-R1）', async ({ page }) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/');
+  const nav = page.getByRole('list', { name: '工作台导航' });
+  await nav.getByRole('link', { name: '页面', exact: true }).click();
+  await page.getByRole('link', { name: '首页' }).click();
+  const rows = page.getByTestId('page-modules-list').locator(':scope > li');
+  await expect(rows.first()).toBeVisible();
+  const before = await rows.count();
+
+  // 确认添加：等 SideDialog 关闭完成（Base UI 先把焦点还原到触发器），焦点最终
+  // 落在检查器新模块的标题输入框。
+  await page.getByTestId('builder-add-module').click();
+  const dialog = page.locator('[data-psb="side-dialog"]');
+  await expect(dialog).toBeVisible();
+  await page.getByTestId('builder-add-kind-section').click();
+  await page.getByTestId('builder-add-confirm').click();
+  await expect(dialog).toHaveCount(0);
+  await expect
+    .poll(() => page.evaluate(() => document.activeElement?.id ?? ''), { timeout: 10_000 })
+    .toBe(`module-${String(before)}-title`);
+
+  // 复制路径：键盘开卡片菜单 → 高亮「复制」→ Enter，焦点落到副本的标题输入框。
+  await page.getByTestId(`builder-card-${String(before)}-menu`).focus();
+  await page.keyboard.press('Enter');
+  const popup = page.locator('.psb-row-menu-list');
+  await expect(popup).toBeVisible();
+  await expect(async () => {
+    await page.keyboard.press('ArrowDown');
+    await expect(
+      popup.locator(`[data-psb="module-${String(before)}-duplicate"][data-highlighted]`),
+    ).toHaveCount(1, { timeout: 200 });
+  }).toPass({ timeout: 10_000 });
+  await page.keyboard.press('Enter');
+  await expect
+    .poll(() => page.evaluate(() => document.activeElement?.id ?? ''), { timeout: 10_000 })
+    .toBe(`module-${String(before + 1)}-title`);
+});
+
+test('搭建器取材器：Drawer 选 3 张作品 → 保存 → 预览出现 3 张（Wave 12 S4）', async ({ page }) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/');
+  const nav = page.getByRole('list', { name: '工作台导航' });
+  await nav.getByRole('link', { name: '页面', exact: true }).click();
+  // 等列表落地：项目已被界面自动打开，写路由才有前提。
+  await expect(page.getByRole('heading', { name: '页面', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: '首页' })).toBeVisible();
+
+  // 建一个独立页面承载本用例（不与首页模块编排用例互相踩）：走创建路由，
+  // 令牌从 sessionStorage 取（与 client.ts 同一来源）。
+  const created = await page.evaluate(async () => {
+    const token = window.sessionStorage.getItem('psb.studio.token') ?? '';
+    const response = await fetch('/api/content/page', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-psb-token': token },
+      body: JSON.stringify({ kind: 'gallery', title: '取材验收', address: 'qucai-verify' }),
+    });
+    return {
+      status: response.status,
+      body: (await response.json()) as { ok: boolean; value?: { id: string } },
+    };
+  });
+  expect(created.body.ok).toBe(true);
+  const pageId = created.body.value?.id ?? '';
+  expect(pageId).not.toBe('');
+
+  await page.goto(`#/pages/${pageId}`);
+  await expect(page.locator('[data-psb="builder-grid"]')).toBeVisible();
+
+  // 加一个展列模块（默认 fixed 空取材），从取材器选 3 张作品。
+  await page.getByTestId('builder-add-module').click();
+  const dialog = page.locator('[data-psb="side-dialog"]');
+  await expect(dialog).toBeVisible();
+  await page.getByTestId('builder-add-kind-gallery').click();
+  await page.getByTestId('builder-add-confirm').click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByTestId('module-0-fixed-list')).toBeAttached();
+
+  await page.getByTestId('module-0-fixed-add').click();
+  const picker = page.locator('[data-psb="work-picker"]');
+  await expect(picker).toBeVisible();
+  const items = picker.locator('.psb-picker-item:not([data-in-list="true"])');
+  await expect(items.nth(2)).toBeVisible();
+  await items.nth(0).click();
+  await items.nth(1).click();
+  await items.nth(2).click();
+  await expect(page.getByTestId('picker-work-count')).toContainText('已选 3 件');
+  await page.getByTestId('picker-confirm').click();
+  await expect(page.locator('[data-psb="work-picker"]')).toHaveCount(0);
+  await expect(page.getByTestId('module-0-fixed-list').locator(':scope > li')).toHaveCount(3);
+
+  // 保存 → 预览页构建 → iframe 指到本页地址，页面里出现 3 张图。
+  await page.getByRole('button', { name: '保存', exact: true }).click();
+  await expect(page.getByText('已保存。')).toBeVisible({ timeout: 30_000 });
+
+  await page
+    .getByRole('list', { name: '工作台导航' })
+    .getByRole('link', { name: '预览', exact: true })
+    .click();
+  await page.getByRole('button', { name: '构建预览' }).click();
+  await expect(page.locator('.psb-preview-status')).toContainText('构建完成', {
+    timeout: 120_000,
+  });
+
+  // 预览 iframe 与站点同源：在框架内部导航到本页地址（React 掌管 iframe 的 src
+  // 属性，从外面改会被重渲染改回首页；框架内 location 导航不受影响）。导航后
+  // 旧文档句柄分离，轮询里每次重新解析 frame。
+  const firstHandle = await page.locator('[data-psb="preview-frame"]').elementHandle();
+  const firstFrame = firstHandle === null ? null : await firstHandle.contentFrame();
+  expect(firstFrame).not.toBeNull();
+  await firstFrame?.evaluate(() => {
+    window.location.href = '/api/preview/zh-CN/qucai-verify/';
+  });
+  await expect
+    .poll(
+      async () => {
+        const iframeHandle = await page.locator('[data-psb="preview-frame"]').elementHandle();
+        const previewFrame = iframeHandle === null ? null : await iframeHandle.contentFrame();
+        if (previewFrame === null) {
+          return '';
+        }
+        try {
+          // <title> 是 site-runtime 恒定渲染的（不随模板的 hero 版式变化）；
+          // 模板渲作品图是 role="img" 的背景图元素（data-asset-id），不是 <img>。
+          const [title, images] = await previewFrame.evaluate(() => [
+            document.title,
+            document.querySelectorAll('[data-asset-id]').length,
+          ]);
+          const ready = title.includes('取材验收') && images >= 3;
+          return ready ? 'ready' : `pending:${title}:${images}`;
+        } catch {
+          return '';
+        }
+      },
+      { timeout: 30_000 },
+    )
+    .toBe('ready');
+});
+
+test('搭建器保存与预览循环：脏横幅 → 保存后自动构建 → 预览里标题变化（Wave 12 S5）', async ({
+  page,
+}) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/');
+  const nav = page.getByRole('list', { name: '工作台导航' });
+  await nav.getByRole('link', { name: '页面', exact: true }).click();
+  await expect(page.getByRole('link', { name: '首页' })).toBeVisible();
+
+  // 独立页面承载本用例：custom 页（有 hero 标题的版式）。
+  const created = await page.evaluate(async () => {
+    const token = window.sessionStorage.getItem('psb.studio.token') ?? '';
+    const response = await fetch('/api/content/page', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-psb-token': token },
+      body: JSON.stringify({ kind: 'custom', title: '预览循环', address: 'preview-loop' }),
+    });
+    return (await response.json()) as { ok: boolean; value?: { id: string } };
+  });
+  expect(created.ok).toBe(true);
+  const pageId = created.value?.id ?? '';
+  expect(pageId).not.toBe('');
+
+  await page.goto(`#/pages/${pageId}`);
+  await expect(page.locator('[data-psb="builder-grid"]')).toBeVisible();
+
+  // 加展列模块、填模块标题（模块改动即脏），先保存一次（此时还没有预览产物，
+  // 不触发自动构建）。
+  await page.getByTestId('builder-add-module').click();
+  const dialog = page.locator('[data-psb="side-dialog"]');
+  await expect(dialog).toBeVisible();
+  await page.getByTestId('builder-add-kind-gallery').click();
+  await page.getByTestId('builder-add-confirm').click();
+  await expect(dialog).toHaveCount(0);
+  await page.getByTestId('module-0-title').fill('看板');
+  await page.getByRole('button', { name: '保存', exact: true }).click();
+  await expect(page.getByText('已保存。')).toBeVisible({ timeout: 30_000 });
+
+  // 手动构建一次预览：之后保存时预览才是「过期」状态，自动构建才触发。
+  await nav.getByRole('link', { name: '预览', exact: true }).click();
+  await page.getByRole('button', { name: '构建预览' }).click();
+  await expect(page.locator('.psb-preview-status')).toContainText('构建完成', {
+    timeout: 120_000,
+  });
+
+  await page.goto(`#/pages/${pageId}`);
+  await expect(page.locator('[data-psb="builder-grid"]')).toBeVisible();
+
+  // 改页面标题 → 不保存直接切预览：脏横幅出现；回编辑保存 → 自动构建跑起来
+  //（「正在生成预览…」出现再消失），完成后预览里标题是新值。
+  await page.locator('#page-editor-title').fill('预览循环（改）');
+  await page.getByRole('button', { name: '预览', exact: true }).click();
+  await expect(page.getByTestId('builder-preview-dirty')).toBeVisible();
+  await page.getByRole('button', { name: '编辑', exact: true }).click();
+
+  const buildRequests: string[] = [];
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname === '/api/build') {
+      buildRequests.push(request.method());
+    }
+  });
+  await page.getByRole('button', { name: '保存', exact: true }).click();
+  await expect(page.getByText('已保存。')).toBeVisible({ timeout: 30_000 });
+  // 保存后恰好自动补一次构建（小项目构建秒级完成，「正在生成预览…」一闪而过，
+  // 稳定断言是「发出一次 /api/build」+ 完成后徽章转「已是保存后的内容」；
+  // 生成中提示行的渲染归单测）。
+  await expect.poll(() => buildRequests.length, { timeout: 30_000 }).toBe(1);
+
+  // 预览模式：自动构建完成后徽章转「已是保存后的内容」，iframe 指向本页地址，
+  // 标题已是保存后的新值。
+  await page.getByRole('button', { name: '预览', exact: true }).click();
+  await expect(page.locator('[data-testid="builder-preview-meta"] .psb-badge')).toHaveText(
+    '预览已是保存后的内容',
+    { timeout: 120_000 },
+  );
+  await expect
+    .poll(
+      async () => {
+        const iframeHandle = await page.locator('[data-psb="preview-frame"]').elementHandle();
+        const previewFrame = iframeHandle === null ? null : await iframeHandle.contentFrame();
+        if (previewFrame === null) {
+          return '';
+        }
+        try {
+          return await previewFrame.evaluate(() => document.title);
+        } catch {
+          return '';
+        }
+      },
+      { timeout: 30_000 },
+    )
+    .toContain('预览循环（改）');
+
+  // Esc 退出预览回编辑（任务书 §2.11）。
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-psb="builder-grid"]')).toBeVisible();
 });
 
 test('素材库过滤：类型选 video → 共 0 份；选回 image → 共 11 份（Wave 5 S6-7）', async ({
@@ -826,10 +1160,21 @@ test('页面删除：键盘走查——焦点迁到下一条（wave3 S3，visual
   await expect(page.getByRole('heading', { name: '页面', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: '关于' })).toBeVisible();
 
-  // 只用键盘：聚焦「关于」行删除按钮 → Enter 起确认对话框（默认焦点在取消）。
-  // 注意 nth 下标：首页行没有删除按钮，页面上第 0/1/2 个删除钮分别是
-  // 展列 / 关于 / 详情预设——「关于」是 nth(1)。
-  await page.locator('[data-psb="page-delete"]').nth(1).focus();
+  // 只用键盘：聚焦「关于」行的菜单触发器 → Enter 开菜单（Base UI Menu，
+  // S2-R2 起替换 <details>）→ 弹层可见后用 ↓ 把高亮挪到「删除页面」→ Enter
+  // 起确认对话框。
+  // 注意 nth 下标：四行每行都有一个触发器，「关于」是 nth(2)。
+  await page.locator('[data-psb="page-menu"]').nth(2).focus();
+  await page.keyboard.press('Enter');
+  const popup = page.locator('.psb-row-menu-list');
+  await expect(popup).toBeVisible();
+  // 逐次 ↓ 直到「删除页面」获得高亮（内层断言给短超时，让 toPass 有机会继续按键）。
+  await expect(async () => {
+    await page.keyboard.press('ArrowDown');
+    await expect(
+      page.locator('.psb-row-menu-list [data-psb="page-delete"][data-highlighted]'),
+    ).toHaveCount(1, { timeout: 200 });
+  }).toPass({ timeout: 10_000 });
   await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
@@ -930,4 +1275,201 @@ test('模板复制：新 id 与项目已有模板重名 → 行内报错并禁�
 
   await expect(page.getByTestId('template-copy-id-error')).toContainText('项目里已有同名模板');
   await expect(page.getByRole('button', { name: '复制到项目' })).toBeDisabled();
+});
+
+test('新建页面 → 列表出现 → 加入导航 → 预览可见（Wave 12 S2 主链路）', async ({ page }) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/');
+  const nav = page.getByRole('list', { name: '工作台导航' });
+
+  // 1) 页面列表 → 新建向导：自定义 → 标题 Press（地址自动推导 press）→ 根级、
+  //    不勾导航 → 提交（ADR-0056 的建页路由）。
+  await nav.getByRole('link', { name: '页面', exact: true }).click();
+  await page.getByRole('button', { name: '新建页面' }).click();
+  const wizard = page.locator('[data-psb="page-create"]');
+  await expect(wizard).toBeVisible();
+  await wizard.getByRole('button', { name: '自定义' }).click();
+  await wizard.getByRole('button', { name: '下一步' }).click();
+  await page.locator('#page-create-title').fill('Press');
+  await expect(page.locator('[data-psb="address-input"]')).toHaveValue('press');
+  await wizard.getByRole('button', { name: '下一步' }).click();
+  // 步 3：父页默认根级、导航默认不勾（M05-R02），直接创建。
+  await wizard.getByRole('button', { name: '创建页面' }).click();
+
+  // 创建成功跳到新页面的搭建器（?focus=title 落焦标题输入框）。
+  await expect(page.locator('#page-editor-title')).toBeFocused();
+  await expect(page).toHaveURL(/#\/pages\/[0-9A-HJKMNP-TV-Z]{26}/u);
+
+  // 2) 回页面列表：Press 行出现。
+  await nav.getByRole('link', { name: '页面', exact: true }).click();
+  await expect(page.getByRole('link', { name: 'Press', exact: true })).toBeVisible();
+
+  // 3) 侧栏进「导航」：添加 Press → 保存 → 条目在列表（服务端同锁校验并回写镜像）。
+  await nav.getByRole('link', { name: '导航', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '导航' })).toBeVisible();
+  await page.locator('#navigation-add-select').selectOption({ label: 'Press' });
+  await page.getByRole('button', { name: '添加页面到导航' }).click();
+  await page.getByTestId('navigation-save').click();
+  await expect(page.locator('[data-psb="navigation-entry"]', { hasText: 'Press' })).toBeVisible();
+
+  // 4) 预览：构建完成后站点头部菜单里有 Press 的链接（导航 label = 页面标题）。
+  await nav.getByRole('link', { name: '预览', exact: true }).click();
+  await page.getByRole('button', { name: '构建预览' }).click();
+  await expect(page.locator('.psb-preview-status')).toContainText('构建完成', {
+    timeout: 120_000,
+  });
+  const frameHandle = await page.locator('iframe').first().elementHandle();
+  const child = await frameHandle?.contentFrame();
+  expect(child).not.toBeNull();
+  await expect(child!.getByRole('link', { name: 'Press', exact: true })).toBeVisible();
+});
+
+test('浮层与行菜单的关闭行为：Esc / 背景关闭向导并归还焦点，点外部收起行菜单（W12 S2-R1）', async ({
+  page,
+}) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/');
+  const nav = page.getByRole('list', { name: '工作台导航' });
+  await nav.getByRole('link', { name: '页面', exact: true }).click();
+
+  // 向导：Esc 关闭，焦点归还「新建页面」按钮（Base UI 焦点归还）。
+  const createButton = page.getByRole('button', { name: '新建页面' });
+  await createButton.click();
+  const wizard = page.locator('[data-psb="page-create"]');
+  await expect(wizard).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(wizard).toBeHidden();
+  await expect(createButton).toBeFocused();
+
+  // 向导：点背景关闭。
+  await createButton.click();
+  await expect(wizard).toBeVisible();
+  await page.locator('[data-psb="side-dialog-backdrop"]').click({ position: { x: 16, y: 16 } });
+  await expect(wizard).toBeHidden();
+
+  // 行菜单（Base UI Menu，S2-R2）：Esc 关闭后焦点归还触发器；点页面其它位置
+  // 收起——菜单开着时 Base UI 的透明 dismiss 层盖住全页，元素点击会被吞掉，
+  // 用坐标点击模拟「点页面空白处」。
+  const menu = page.locator('[data-psb="page-menu"]').first();
+  const popup = page.locator('.psb-row-menu-list');
+  await menu.click();
+  await expect(popup).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(popup).toBeHidden();
+  await expect(menu).toBeFocused();
+
+  await menu.click();
+  await expect(popup).toBeVisible();
+  await page.mouse.click(600, 500);
+  await expect(popup).toBeHidden();
+});
+
+test('行菜单内容差异：首页只有打开/撤下，展列有复制，详情预设有删除无复制（W12 S2-R2）', async ({
+  page,
+}) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/#/pages');
+  await expect(page.getByRole('heading', { name: '页面', exact: true })).toBeVisible();
+  // 行用触发器的可访问名（menuAria「更多操作：{标题}」）定位，不依赖行序——
+  // 共享夹具上此前用例删过页面、建过 Press，行下标会漂移。
+  const triggerOf = (title: string): Locator =>
+    page.getByRole('button', { name: `更多操作：${title}` });
+  const popup = page.locator('.psb-row-menu-list');
+
+  // 首页行：只有「打开」链接与「撤下」，无复制、无删除（ADR-0044 / D-183）。
+  await triggerOf('首页').click();
+  await expect(popup).toBeVisible();
+  await expect(popup.getByRole('menuitem', { name: '打开', exact: true })).toBeVisible();
+  await expect(popup.locator('[data-psb="page-withdraw"]')).toBeVisible();
+  expect(await popup.locator('[data-psb="page-duplicate"]').count()).toBe(0);
+  expect(await popup.locator('[data-psb="page-delete"]').count()).toBe(0);
+  await page.keyboard.press('Escape');
+  await expect(popup).toBeHidden();
+
+  // 展列行：有「复制页面」。
+  await triggerOf('展列').click();
+  await expect(popup).toBeVisible();
+  await expect(popup.locator('[data-psb="page-duplicate"]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(popup).toBeHidden();
+
+  // 详情预设行：有「删除」、无「复制」（I-09 服务端同向）。
+  await triggerOf('详情预设').click();
+  await expect(popup).toBeVisible();
+  await expect(popup.locator('[data-psb="page-delete"]')).toBeVisible();
+  expect(await popup.locator('[data-psb="page-duplicate"]').count()).toBe(0);
+  await page.keyboard.press('Escape');
+  await expect(popup).toBeHidden();
+
+  // 字体继承钉住（W12 S2-R2b）：button 默认不继承 font-family，触发器显式
+  // inherit——与同页参照（侧栏「页面」链接）的计算值完全相等，防止以后换元素
+  // 类型时静默漂移。
+  const fontFamilyOf = (locator: ReturnType<Page['locator']>): Promise<string> =>
+    locator.evaluate((element) => getComputedStyle(element).fontFamily);
+  expect(await fontFamilyOf(page.locator('[data-psb="page-menu"]').first())).toBe(
+    await fontFamilyOf(page.getByRole('link', { name: '页面', exact: true })),
+  );
+});
+
+test('行菜单不被表格容器裁切：末行弹层完整可见、不超视口，900×600 碰撞翻转（W12 S2-R2）', async ({
+  page,
+}) => {
+  await page.addInitScript((token: string) => {
+    window.sessionStorage.setItem('psb.studio.token', token);
+  }, readToken());
+
+  await page.goto('/#/pages');
+  await expect(page.getByRole('heading', { name: '页面', exact: true })).toBeVisible();
+  const triggers = page.locator('[data-psb="page-menu"]');
+  const popup = page.locator('.psb-row-menu-list');
+
+  // 1366×900：末行菜单打开后，「删除页面」完整可见，弹层四边都在视口内
+  //（旧 details 版在 89px 滚动容器里只露 5px 的打回项）。
+  await page.setViewportSize({ width: 1366, height: 900 });
+  const lastTrigger = triggers.nth((await triggers.count()) - 1);
+  await lastTrigger.click();
+  await expect(popup).toBeVisible();
+  const deleteItem = popup.locator('[data-psb="page-delete"]');
+  await expect(deleteItem).toBeVisible();
+  const itemBox = await deleteItem.boundingBox();
+  expect(itemBox).not.toBeNull();
+  expect(itemBox!.y).toBeGreaterThanOrEqual(0);
+  expect(itemBox!.y + itemBox!.height).toBeLessThanOrEqual(900);
+  const openBox = await popup.boundingBox();
+  expect(openBox).not.toBeNull();
+  expect(openBox!.x).toBeGreaterThanOrEqual(0);
+  expect(openBox!.x + openBox!.width).toBeLessThanOrEqual(1366);
+  expect(openBox!.y).toBeGreaterThanOrEqual(0);
+  expect(openBox!.y + openBox!.height).toBeLessThanOrEqual(900);
+  await page.keyboard.press('Escape');
+  await expect(popup).toBeHidden();
+
+  // 900×600：末行弹层被 Positioner 翻转到触发器上方，仍完整在视口内。
+  await page.setViewportSize({ width: 900, height: 600 });
+  await lastTrigger.click();
+  await expect(popup).toBeVisible();
+  const flippedBox = await popup.boundingBox();
+  expect(flippedBox).not.toBeNull();
+  expect(flippedBox!.y).toBeGreaterThanOrEqual(0);
+  expect(flippedBox!.y + flippedBox!.height).toBeLessThanOrEqual(600);
+  await page.keyboard.press('Escape');
+  await expect(popup).toBeHidden();
+
+  // 首行菜单（打开/撤下）同样完整在视口内。
+  await triggers.first().click();
+  await expect(popup).toBeVisible();
+  const firstBox = await popup.boundingBox();
+  expect(firstBox).not.toBeNull();
+  expect(firstBox!.y).toBeGreaterThanOrEqual(0);
+  expect(firstBox!.y + firstBox!.height).toBeLessThanOrEqual(600);
+  await page.keyboard.press('Escape');
 });

@@ -5,12 +5,19 @@
  * `project.json` 的原始字节在 open/state 前后必须逐字节相同。
  */
 
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { api, readBytes, startServerOnTypical, stopServer, type StudioServer } from './helpers.js';
+import {
+  api,
+  readBytes,
+  startServerOnTypical,
+  stopServer,
+  TYPICAL_FIXTURE,
+  type StudioServer,
+} from './helpers.js';
 
 let server: StudioServer;
 let root: string;
@@ -100,8 +107,20 @@ describe('GET /api/state（已打开）', () => {
         project: { site: { name: string } };
         lock: unknown;
         counts: Record<string, number>;
-        works: { id: string; kind: string; title: string; badge: string }[];
-        pages: { id: string; kind: string; title: string; inNavigation: boolean }[];
+        works: {
+          id: string;
+          kind: string;
+          title: string;
+          badge: string;
+          coverAssetId: string | null;
+        }[];
+        pages: {
+          id: string;
+          kind: string;
+          title: string;
+          inNavigation: boolean;
+          parentId: string | null;
+        }[];
       };
     };
     expect(envelope.ok).toBe(true);
@@ -115,7 +134,68 @@ describe('GET /api/state（已打开）', () => {
     expect(envelope.value.pages).toHaveLength(4);
     expect(envelope.value.pages.some((page) => page.kind === 'home')).toBe(true);
 
+    // 投影收紧（ADR-0057 / D-196）：5 作品全带 coverAssetId——单图 = 其 assetId、
+    // 组照 W001 = 显式封面 DA001（夹具 frontmatter 现读，不另存一份期望值）。
+    const worksById = new Map(envelope.value.works.map((work) => [work.id, work]));
+    expect(worksById.get('01JD8Q2W3X4Y5Z6A7B8C9DW001')?.coverAssetId).toBe(
+      '01JD8Q2W3X4Y5Z6A7B8C9DA001',
+    );
+    const singleText = await readFile(
+      join(root, 'content', 'works', '01JD8Q2W3X4Y5Z6A7B8C9DW002.md'),
+      'utf8',
+    );
+    const singleAssetId = /assetId: (\S+)/u.exec(singleText)?.[1];
+    expect(singleAssetId).toBeDefined();
+    expect(worksById.get('01JD8Q2W3X4Y5Z6A7B8C9DW002')?.coverAssetId).toBe(singleAssetId);
+
+    // parentId 原样投影（ADR-0057 / D-196）：typical 四页全是根页。
+    expect(envelope.value.pages.every((page) => page.parentId === null)).toBe(true);
+    // inNavigation 派生（ADR-0057 / D-196）：导航表里有 P001–P003、没有 P004；
+    // typical 的 frontmatter 恰与导航一致，派生语义由下面「改导航」用例单独钉。
+
     expect(await readBytes(join(root, 'project.json'))).toEqual(before);
+  });
+});
+
+describe('GET /api/state 的 inNavigation 派生（ADR-0057 / D-196）', () => {
+  it('导航表改了投影跟变（去 P002 / 加 P004）；typical 原目录字节不动', async () => {
+    const fixtureBefore = await readBytes(join(TYPICAL_FIXTURE, 'project.json'));
+    const started = await startServerOnTypical('read-state-nav-derived');
+    try {
+      const P002 = '01JD8Q2W3X4Y5Z6A7B8C9DP002';
+      const P004 = '01JD8Q2W3X4Y5Z6A7B8C9DP004';
+      // 在临时副本里改导航：去掉 P002 的条目、追加 P004（其余不动）。
+      const projectPath = join(started.root, 'project.json');
+      const project = JSON.parse(await readFile(projectPath, 'utf8')) as {
+        navigation: { pageId: string; label: Record<string, string>; order: number }[];
+      };
+      project.navigation = [
+        ...project.navigation.filter((entry) => entry.pageId !== P002),
+        { pageId: P004, label: { 'zh-CN': '详情预设', en: 'Detail' }, order: 9 },
+      ];
+      await writeFile(projectPath, JSON.stringify(project, null, 2), 'utf8');
+
+      const opened = await api(started.server, 'POST', '/api/open', {
+        body: { root: started.root },
+      });
+      expect(opened.status).toBe(200);
+      const response = await api(started.server, 'GET', '/api/state');
+      expect(response.status).toBe(200);
+      const envelope = response.json() as {
+        ok: boolean;
+        value: { pages: { id: string; inNavigation: boolean }[] };
+      };
+      expect(envelope.ok).toBe(true);
+      const byId = new Map(envelope.value.pages.map((page) => [page.id, page.inNavigation]));
+      // P002 的 frontmatter 仍写着 inNavigation: true——派生只认 Project.navigation。
+      expect(byId.get(P002)).toBe(false);
+      expect(byId.get(P004)).toBe(true);
+      expect(byId.get('01JD8Q2W3X4Y5Z6A7B8C9DP001')).toBe(true);
+    } finally {
+      await stopServer(started.server, started.root);
+    }
+    // typical 夹具原目录零改动（改的只是临时副本）。
+    expect(await readBytes(join(TYPICAL_FIXTURE, 'project.json'))).toEqual(fixtureBefore);
   });
 });
 
