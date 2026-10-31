@@ -66,15 +66,22 @@ export interface PagesPageProps {
   readonly onSaved?: () => void;
 }
 
-const COLUMNS: readonly WorkbenchTableColumn[] = [
-  { key: 'title', label: messages.pages.columns.title },
-  { key: 'kind', label: messages.pages.columns.kind },
-  { key: 'order', label: messages.pages.columns.order },
-  { key: 'navigation', label: messages.pages.columns.navigation },
-  { key: 'life', label: messages.pages.columns.life },
-  { key: 'intro', label: messages.pages.columns.intro },
-  { key: 'actions', label: messages.pages.columns.actions },
-];
+/**
+ * 表头列（Wave 13 S4）：文案在渲染时取——模块级常量若直接存
+ * `messages.pages.columns.*` 的字符串值，会把加载时的语言（恒 zh-CN）锁死，
+ * `?lang=en` 下表头不翻译（在案偏差，页面列表与作品列表同款）。
+ */
+function columns(): readonly WorkbenchTableColumn[] {
+  return [
+    { key: 'title', label: messages.pages.columns.title },
+    { key: 'kind', label: messages.pages.columns.kind },
+    { key: 'order', label: messages.pages.columns.order },
+    { key: 'navigation', label: messages.pages.columns.navigation },
+    { key: 'life', label: messages.pages.columns.life },
+    { key: 'intro', label: messages.pages.columns.intro },
+    { key: 'actions', label: messages.pages.columns.actions },
+  ];
+}
 
 export function PagesPage(props: PagesPageProps): ReactElement {
   const text = messages.pages;
@@ -368,7 +375,7 @@ export function PagesPage(props: PagesPageProps): ReactElement {
         />
       ) : (
         <SurfaceCard flush>
-          <WorkbenchTable columns={COLUMNS} label={messages.nav.pages} rows={rows} />
+          <WorkbenchTable columns={columns()} label={messages.nav.pages} rows={rows} />
         </SurfaceCard>
       )}
       {duplicatedId === null ? null : (

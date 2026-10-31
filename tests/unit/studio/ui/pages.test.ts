@@ -2,13 +2,14 @@
  * U-：五个入口页面的展示断言（renderToStaticMarkup，纯 props 驱动）。
  * 断言落在文案常量与 iframe 的 src 属性上，不依赖 ui-kit 桩的内部实现。
  */
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { createElement, renderToStaticMarkup } from '../../../../apps/studio/src/ui/testing.js';
 import {
   enMessages,
   interpolate,
   messages,
+  setUiLanguage,
   zhCNMessages,
 } from '../../../../apps/studio/src/ui/app/messages.js';
 import { DiagnosticsPanel } from '../../../../apps/studio/src/ui/app/DiagnosticsPanel.js';
@@ -192,6 +193,11 @@ describe('WorksPage', () => {
 });
 
 describe('PagesPage', () => {
+  // 英文态用例中途失败时也不能污染后续用例的语言态。
+  afterEach(() => {
+    setUiLanguage('zh-CN');
+  });
+
   it('空页面显示空态', () => {
     const html = render(
       createElement(PagesPage, { client: createClientFixture(), pages: [], sourceLocale: 'zh-CN' }),
@@ -215,6 +221,24 @@ describe('PagesPage', () => {
       // 简介摘要取源语言那条（mock 里「作品集」的 zh-CN 简介原样显示）
       expect(html).toContain('近作都在这里，按合集组织。');
       expect(html).not.toContain('Recent works, organised by collection.');
+    });
+  });
+
+  it('英文态：表头等界面文案跟语言走，页面内容仍是项目数据（Wave 13 S4）', () => {
+    const client = createClientFixture();
+    return client.state().then((state) => {
+      if (!state.ok) {
+        throw new Error('mock state 不应失败');
+      }
+      const pages = state.value.pages ?? [];
+      setUiLanguage('en');
+      const html = render(createElement(PagesPage, { client, pages, sourceLocale: 'zh-CN' }));
+      // 表头是模块级列常量（Wave 12 起锁死 zh 的在案偏差）：修复后必须跟语言走。
+      expect(html).toContain(enMessages.pages.columns.title);
+      expect(html).not.toContain(zhCNMessages.pages.columns.title);
+      // 页面标题是项目数据（zh-CN 源语言内容），不随界面语言变。
+      expect(html).toContain('作品集');
+      setUiLanguage('zh-CN');
     });
   });
 
@@ -509,6 +533,37 @@ describe('SettingsPage', () => {
     expect(html).toContain('data-psb="save-dock"');
     expect(html).toContain('临水映像');
     expect(html).toContain(messages.settings.rows.author);
+  });
+
+  it('无壳桥（浏览器 / SSR）：不渲染「检查更新」行（ADR-0060）', () => {
+    const html = render(
+      createElement(SettingsPage, {
+        site: SITE,
+        onSave: () => Promise.resolve({ ok: true as const, value: { savedAt: '', revision: 1 } }),
+      }),
+    );
+    expect(html).not.toContain(messages.settings.updateCardTitle);
+    expect(html).not.toContain('data-testid="settings-update-check"');
+  });
+
+  it('有壳桥：渲染「检查更新」行；地址未配置时按钮置灰并给说明（ADR-0060）', () => {
+    const html = render(
+      createElement(SettingsPage, {
+        site: SITE,
+        onSave: () => Promise.resolve({ ok: true as const, value: { savedAt: '', revision: 1 } }),
+        updateBridge: {
+          checkUpdate: () => Promise.reject(new Error('单测不应发起检查')),
+          openUpdatePage: () => Promise.reject(new Error('单测不应开下载页')),
+        },
+      }),
+    );
+    expect(html).toContain(messages.settings.updateCardTitle);
+    expect(html).toContain('data-testid="settings-update-url"');
+    // 未配置地址：按钮禁用 + 置灰说明在场；检查结果区还没东西。
+    expect(html).toContain('data-testid="settings-update-check"');
+    expect(html).toContain('disabled=""');
+    expect(html).toContain(messages.settings.updateIdleHint);
+    expect(html).not.toContain('data-testid="settings-update-result"');
   });
 });
 

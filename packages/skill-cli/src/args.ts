@@ -247,10 +247,12 @@ export const COMMAND_OPTIONS: Readonly<Record<CommandName, readonly OptionSpec[]
     { name: 'preview', kind: 'flag' },
     { name: 'allow-partial', kind: 'flag' },
   ],
+  // `--ack-i-checked` 只属于 `session force-unlock`（§4.3 约定 4）；publish 的
+  // 选项表在 672d1d3 起误抄了它且从无消费实现（PublishArgs 无字段），Wave 13
+  // 汇流拍板后删除——传了就是 usage 拒绝，不再静默无效。
   publish: [
     { name: 'locale', kind: 'value', repeatable: true },
     { name: 'exclude', kind: 'value', repeatable: true },
-    { name: 'ack-i-checked', kind: 'flag' },
   ],
   verify: [],
   session: [],

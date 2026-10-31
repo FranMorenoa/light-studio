@@ -16,6 +16,8 @@ import type { ElectronApplication, Page } from '@playwright/test';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
 import { cpSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -155,7 +157,8 @@ test.afterEach(async () => {
 test('起窗：标题正确、preload 桥存在，--project 自动打开夹具项目', async () => {
   const { page } = await launchApp('open');
   const nav = page.getByRole('list', { name: '工作台导航' });
-  await expect(nav.getByRole('link')).toHaveCount(8);
+  // Wave 12 S2 在 pages 后加「导航」项：3 组 9 项（navigation.ts 头注口径）。
+  await expect(nav.getByRole('link')).toHaveCount(9);
   await nav.getByRole('link', { name: '作品', exact: true }).click();
   await expect(page.getByText('共 5 件')).toBeVisible();
 });
@@ -351,4 +354,44 @@ test('通知：窗口隐藏时构建完成才通知，点击回到窗口', async
     (globalThis as unknown as NotifyProbe).__psbNotifyClick?.();
   });
   await expect.poll(() => isWindowVisible(app)).toBe(true);
+});
+
+test('检查更新：本地清单服务喂新版本 → 设置页手动检查 → 行内提示带版本号（ADR-0060）', async () => {
+  // 本地静态清单服务：latest 高于壳版本（0.0.0）与一个下载页地址；端口随机。
+  const manifest = {
+    latest: '9.9.9',
+    notes: '一次测试更新',
+    url: 'https://example.invalid/download',
+  };
+  const server = createServer((_request, response) => {
+    response.writeHead(200, { 'content-type': 'application/json' });
+    response.end(JSON.stringify(manifest));
+  });
+  const port = await new Promise<number>((resolvePort) => {
+    server.listen(0, '127.0.0.1', () => {
+      resolvePort((server.address() as AddressInfo).port);
+    });
+  });
+  try {
+    const { page } = await launchApp('update');
+    const nav = page.getByRole('list', { name: '工作台导航' });
+    await nav.getByRole('link', { name: '设置', exact: true }).click();
+    // 有壳桥：检查更新行在场；地址未配置按钮置灰。
+    await expect(page.getByTestId('settings-update-check')).toBeDisabled();
+    await page
+      .getByTestId('settings-update-url')
+      .fill(`http://127.0.0.1:${String(port)}/latest.json`);
+    await expect(page.getByTestId('settings-update-check')).toBeEnabled();
+    await page.getByTestId('settings-update-check').click();
+    await expect(page.getByTestId('settings-update-result')).toContainText('新版本 9.9.9 可用');
+    // 清单给了 url：「打开下载页」动作在场（点击会真开外部浏览器，这里只断言在场）。
+    await expect(page.getByTestId('settings-update-open')).toBeVisible();
+
+    // 失败形态：换成不存在的端口 → 固定失败句，不拼技术报错。
+    await page.getByTestId('settings-update-url').fill('http://127.0.0.1:9/latest.json');
+    await page.getByTestId('settings-update-check').click();
+    await expect(page.getByTestId('settings-update-result')).toContainText('更新清单地址不可达');
+  } finally {
+    server.close();
+  }
 });

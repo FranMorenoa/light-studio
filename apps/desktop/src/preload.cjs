@@ -9,7 +9,8 @@
  * - getSession：同步取一次会话（sendSync，D-147——界面挂载前令牌已就位）；
  * - pickProject / openProject：选目录与切换项目（S3）；
  * - pickDirectory：导入页的照片来源目录（任意本机文件夹）；
- * - revealInFolder / getPathForFile / importPaths：拖拽导入与「在文件夹里显示」（S4）。
+ * - revealInFolder / getPathForFile / importPaths：拖拽导入与「在文件夹里显示」（S4）；
+ * - checkUpdate / openUpdatePage：检查更新·手动提示（ADR-0060，不下载不执行）。
  */
 'use strict';
 
@@ -30,4 +31,8 @@ contextBridge.exposeInMainWorld('psbDesktop', {
   importPaths: (paths) => ipcRenderer.invoke('psb:import:paths', paths),
   // 构建完成：主进程只在窗口不可见时发系统通知，返回是否发出。
   notifyBuildDone: () => ipcRenderer.invoke('psb:notify:build-done'),
+  // 检查更新·手动提示（ADR-0060）：只读清单 + 比版本，失败收敛为形态枚举；
+  // 开下载页是独立通道，协议由主进程校验。
+  checkUpdate: (url) => ipcRenderer.invoke('psb:update:check', url),
+  openUpdatePage: (url) => ipcRenderer.invoke('psb:update:open-page', url),
 });

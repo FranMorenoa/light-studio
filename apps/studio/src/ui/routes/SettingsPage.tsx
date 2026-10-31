@@ -3,19 +3,38 @@
  *
  * basePath 的合法性是数据契约（data-model.md §6.4），判定在服务端；界面只展示
  * 失败原因（errorKind），这是 §11.1「界面不实现业务规则」。
+ *
+ * 「检查更新」行（ADR-0060）：手动查一次更新清单，只读提示、不下载不执行；
+ * 没有壳桥（浏览器模式）整行不渲染，未配置地址时按钮置灰 + 说明。
  */
 import { useState } from 'react';
 import type { ReactElement } from 'react';
 import { FieldGroup, PageHeader, SaveDock, SurfaceCard } from '@psb/ui-kit';
 import type { SaveDockState } from '@psb/ui-kit';
 
-import { errorKindLabels, messages } from '../app/messages.js';
+import { errorKindLabels, interpolate, messages } from '../app/messages.js';
 import type { StudioClient } from '../data/client.js';
 import type { ErrorKind, PageSummaryView, SavePayload, SiteView } from '../data/types.js';
 import { TemplateSwapCard } from '../features/templates/TemplateSwapCard.js';
 
 export type SaveOutcome =
   Readonly<{ ok: true; value: SavePayload }> | Readonly<{ ok: false; errorKind: ErrorKind }>;
+
+/** 「检查更新」行需要的壳桥窄面（PsbDesktopBridge 结构上是它的超集）。 */
+export interface UpdateCheckBridge {
+  readonly checkUpdate: (url: string) => Promise<UpdateCheckResult>;
+  readonly openUpdatePage: (url: string) => Promise<boolean>;
+}
+
+/** 清单地址的本地存储键（ADR-0060 §2.1：界面私有，不进项目数据）。 */
+const UPDATE_URL_STORAGE_KEY = 'psb.settings.updateManifestUrl';
+
+/** 检查结果在界面上的四种呈现：已最新 / 有新版（带清单）/ 失败形态 / 还没查。 */
+type UpdateView =
+  | Readonly<{ kind: 'latest' }>
+  | Readonly<{ kind: 'available'; version: string; downloadUrl: string | null }>
+  | Readonly<{ kind: 'failed'; reason: UpdateCheckFailure }>
+  | null;
 
 export interface SettingsPageProps {
   readonly site: SiteView;
@@ -28,6 +47,8 @@ export interface SettingsPageProps {
   readonly pages?: readonly PageSummaryView[];
   /** 换版成功后「重建预览」的宿主入口。 */
   readonly onBuildPreview?: () => void;
+  /** 壳桥（ADR-0060）；缺省（浏览器 / SSR）时「检查更新」行不渲染。 */
+  readonly updateBridge?: UpdateCheckBridge | null;
 }
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'failed';
@@ -118,8 +139,115 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
               : { onRebuildPreview: props.onBuildPreview })}
           />
         )}
+
+        {props.updateBridge === undefined || props.updateBridge === null ? null : (
+          <CheckUpdateCard bridge={props.updateBridge} />
+        )}
       </div>
     </div>
+  );
+}
+
+/**
+ * 「检查更新」行（ADR-0060）：地址输入（本地存储持久化）+ 手动检查按钮 + 行内
+ * 结果。未配置地址按钮置灰并给说明；失败按形态查表给固定句子，不拼技术报错；
+ * 只读提示半边——没有下载、没有安装，打开下载页也只是把清单里的地址交给壳开。
+ */
+function CheckUpdateCard(props: { readonly bridge: UpdateCheckBridge }): ReactElement {
+  const text = messages.settings;
+  const [url, setUrl] = useState(() => {
+    if (typeof localStorage === 'undefined') {
+      return '';
+    }
+    return localStorage.getItem(UPDATE_URL_STORAGE_KEY) ?? '';
+  });
+  const [checking, setChecking] = useState(false);
+  const [result, setResult] = useState<UpdateView>(null);
+
+  const runCheck = (): void => {
+    const target = url.trim();
+    if (target === '' || checking) {
+      return;
+    }
+    setChecking(true);
+    void props.bridge
+      .checkUpdate(target)
+      .then((outcome) => {
+        setResult(
+          outcome.ok
+            ? outcome.updateAvailable
+              ? {
+                  kind: 'available',
+                  version: outcome.manifest.latest,
+                  downloadUrl: outcome.manifest.url,
+                }
+              : { kind: 'latest' }
+            : { kind: 'failed', reason: outcome.reason },
+        );
+      })
+      .finally(() => {
+        setChecking(false);
+      });
+  };
+
+  return (
+    <SurfaceCard title={text.updateCardTitle} description={text.updateCardDescription}>
+      <FieldGroup
+        htmlFor="settings-update-url"
+        label={text.updateUrlLabel}
+        hint={text.updateUrlHint}
+      >
+        <input
+          className="psb-input"
+          id="settings-update-url"
+          data-testid="settings-update-url"
+          value={url}
+          onChange={(event) => {
+            setUrl(event.target.value);
+            localStorage.setItem(UPDATE_URL_STORAGE_KEY, event.target.value);
+          }}
+          spellCheck={false}
+        />
+      </FieldGroup>
+      <button
+        type="button"
+        className="psb-button psb-button--ghost"
+        data-testid="settings-update-check"
+        disabled={url.trim() === '' || checking}
+        onClick={runCheck}
+      >
+        {checking ? text.updateChecking : text.updateCheck}
+      </button>
+      {url.trim() === '' ? <p className="psb-hint">{text.updateIdleHint}</p> : null}
+      {result === null ? null : result.kind === 'latest' ? (
+        <p className="psb-hint" role="status" data-testid="settings-update-result">
+          {text.updateLatest}
+        </p>
+      ) : result.kind === 'available' ? (
+        <p className="psb-hint" role="status" data-testid="settings-update-result">
+          {interpolate(text.updateAvailable, { version: result.version })}
+          {result.downloadUrl === null ? null : (
+            <>
+              {' '}
+              <button
+                type="button"
+                className="psb-button psb-button--ghost"
+                data-testid="settings-update-open"
+                onClick={() => {
+                  void props.bridge.openUpdatePage(result.downloadUrl ?? '');
+                }}
+              >
+                {text.updateOpenPage}
+              </button>
+            </>
+          )}
+        </p>
+      ) : (
+        <p className="psb-hint" role="alert" data-testid="settings-update-result">
+          {text.updateFail[result.reason]}
+        </p>
+      )}
+    </SurfaceCard>
   );
 }
 

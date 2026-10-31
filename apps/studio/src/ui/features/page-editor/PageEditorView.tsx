@@ -15,7 +15,14 @@
  * S3-R1 微修：Esc 取消选中挂 document 级 keydown（添加面板 / 删除确认开着时
  * 不抢）；添加 / 复制后的焦点链等 SideDialog 焦点还原落地（双 rAF）再落检查器；
  * 卡片摘要的 section 简介按 sourceLocale 取值。
+ *
+ * 窄屏降抽屉（Wave 13 S1，12-A §3-1 销项）：视口宽 <1200px 时结构栏与检查器
+ * 降为 SideDialog（取材器同款基元），画布常驻占满；≥1200px 三栏并排，DOM 与
+ * 既有基线逐字节不动。判定在搭建器层用视口宽 matchMedia（不改 ui-kit 断点
+ * 策略）：初始值惰性求值（jsdom / SSR 无 matchMedia 按宽屏渲染），后续变化走
+ * change 监听，单测可注入 `viewportNarrow` 绕开环境依赖。
  */
+import './builder-narrow.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, MouseEvent, ReactElement } from 'react';
 import {
@@ -216,6 +223,11 @@ export interface PageEditorViewProps extends PageEditorOptions {
   ) => Promise<PageSettingsWriteResult>;
   /** 页面设置区直发地址路由（S7：`POST /api/content/page/:id/address`）：按语言保存。 */
   readonly onPageAddressSave: (locale: string, address: string) => Promise<PageSettingsWriteResult>;
+  /**
+   * 窄屏判定注入（Wave 13 S1）：单测无 matchMedia 环境下的覆盖口；缺省时组件
+   * 自行按视口宽 <1200px 判定（SSR / jsdom 按宽屏渲染）。
+   */
+  readonly viewportNarrow?: boolean;
 }
 
 export function PageEditorView(props: PageEditorViewProps): ReactElement {
@@ -223,6 +235,37 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
   // 添加模块面板（SideDialog 是传送门内容，SSR 不输出）；选中的类型在本地。
   const [addOpen, setAddOpen] = useState(false);
   const [addKind, setAddKind] = useState<NewModuleKind | null>(null);
+  // 窄屏降抽屉（S1）：结构栏 / 检查器各一个开合态；open 与窄屏态求与，宽屏
+  // 渲染分支里抽屉不出现，宽窄切换时自然收起。初始值惰性求值，见头注。
+  const [structureOpen, setStructureOpen] = useState(false);
+  const [inspectorOpen, setInspectorOpen] = useState(false);
+  const [narrowViewport, setNarrowViewport] = useState(() => {
+    if (props.viewportNarrow !== undefined) {
+      return props.viewportNarrow;
+    }
+    return (
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(max-width: 1199px)').matches
+    );
+  });
+  const viewportNarrowProp = props.viewportNarrow;
+  useEffect(() => {
+    if (viewportNarrowProp !== undefined) {
+      return;
+    }
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return;
+    }
+    const query = window.matchMedia('(max-width: 1199px)');
+    const onChange = (event: MediaQueryListEvent): void => {
+      setNarrowViewport(event.matches);
+    };
+    query.addEventListener('change', onChange);
+    return () => {
+      query.removeEventListener('change', onChange);
+    };
+  }, [viewportNarrowProp]);
   // 「加一组」面板（S8）：组合在本地选，确认后一次插两个空模块。
   const [groupOpen, setGroupOpen] = useState(false);
   const [groupKind, setGroupKind] = useState<ModuleGroupKind | null>(null);
@@ -535,6 +578,49 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
     setDuplicateNote(text.builder.duplicateNote);
   };
 
+  // 结构栏 / 检查器的面板内容（S1）：宽屏放进三栏 aside，窄屏放进 SideDialog，
+  // 两处同构，抽一个 JSX 复用保证窄宽切换内容一致。
+  const structurePanel = (
+    <>
+      <div className="psb-builder-panel-head">
+        <h2 className="psb-builder-panel-title">{text.builder.pagesHeading}</h2>
+      </div>
+      <PageSwitcher pages={props.pages} pageId={props.pageId} />
+      <div className="psb-builder-panel-head psb-builder-rail-head">
+        <h2 className="psb-builder-panel-title">{text.builder.modulesHeading}</h2>
+      </div>
+      <ModuleRail
+        draft={current.draft}
+        selectedIndex={selectedIndex}
+        {...(detailPreset ? { detailPreset: true } : {})}
+        onSelect={props.onModuleSelect}
+        onMove={props.onModuleMove}
+      />
+    </>
+  );
+  const inspectorPanel =
+    selectedIndex === null ? (
+      <PageFields
+        draft={current.draft}
+        pageId={props.pageId}
+        pages={props.pages}
+        sourceLocale={props.sourceLocale}
+        locales={props.locales}
+        pageAddresses={props.pageAddresses}
+        handlers={props}
+      />
+    ) : (
+      <ModuleInspector
+        draft={current.draft}
+        index={selectedIndex}
+        sourceLocale={props.sourceLocale}
+        locales={props.locales}
+        options={props}
+        handlers={props}
+        onHighlightSection={highlightSection}
+      />
+    );
+
   return (
     <div className="psb-editor-page" data-psb="page-editor">
       <PageHeader
@@ -553,6 +639,30 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
           ]}
           onChange={props.onModeChange}
         />
+        {narrowViewport && props.mode === 'edit' ? (
+          <div className="psb-builder-narrow-actions">
+            <button
+              type="button"
+              className="psb-button psb-button--ghost"
+              data-testid="builder-open-structure"
+              onClick={() => {
+                setStructureOpen(true);
+              }}
+            >
+              {text.builder.structureEntry}
+            </button>
+            <button
+              type="button"
+              className="psb-button psb-button--ghost"
+              data-testid="builder-open-inspector"
+              onClick={() => {
+                setInspectorOpen(true);
+              }}
+            >
+              {text.builder.inspectorEntry}
+            </button>
+          </div>
+        ) : null}
       </div>
       {props.mode === 'preview' ? (
         <section className="psb-builder-preview" data-psb="builder-preview">
@@ -573,23 +683,16 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
           />
         </section>
       ) : (
-        <div className="psb-builder-grid" data-psb="builder-grid">
-          <aside className="psb-builder-modules" data-psb="builder-structure">
-            <div className="psb-builder-panel-head">
-              <h2 className="psb-builder-panel-title">{text.builder.pagesHeading}</h2>
-            </div>
-            <PageSwitcher pages={props.pages} pageId={props.pageId} />
-            <div className="psb-builder-panel-head psb-builder-rail-head">
-              <h2 className="psb-builder-panel-title">{text.builder.modulesHeading}</h2>
-            </div>
-            <ModuleRail
-              draft={current.draft}
-              selectedIndex={selectedIndex}
-              {...(detailPreset ? { detailPreset: true } : {})}
-              onSelect={props.onModuleSelect}
-              onMove={props.onModuleMove}
-            />
-          </aside>
+        <div
+          className="psb-builder-grid"
+          data-psb="builder-grid"
+          data-narrow={narrowViewport ? 'true' : undefined}
+        >
+          {narrowViewport ? null : (
+            <aside className="psb-builder-modules" data-psb="builder-structure">
+              {structurePanel}
+            </aside>
+          )}
           <section
             className="psb-builder-canvas"
             data-psb="builder-canvas"
@@ -681,29 +784,11 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
               </>
             )}
           </section>
-          <aside className="psb-builder-settings" data-psb="builder-settings">
-            {selectedIndex === null ? (
-              <PageFields
-                draft={current.draft}
-                pageId={props.pageId}
-                pages={props.pages}
-                sourceLocale={props.sourceLocale}
-                locales={props.locales}
-                pageAddresses={props.pageAddresses}
-                handlers={props}
-              />
-            ) : (
-              <ModuleInspector
-                draft={current.draft}
-                index={selectedIndex}
-                sourceLocale={props.sourceLocale}
-                locales={props.locales}
-                options={props}
-                handlers={props}
-                onHighlightSection={highlightSection}
-              />
-            )}
-          </aside>
+          {narrowViewport ? null : (
+            <aside className="psb-builder-settings" data-psb="builder-settings">
+              {inspectorPanel}
+            </aside>
+          )}
         </div>
       )}
       <SaveDock
@@ -821,40 +906,78 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
         }
       >
         <div className="psb-builder-kind-options">
-          {(Object.keys(MODULE_GROUP_HINTS) as ModuleGroupKind[]).map((kind) => (
-            <button
-              key={kind}
-              type="button"
-              className="psb-builder-kind-option"
-              aria-pressed={groupKind === kind}
-              data-testid={`builder-group-kind-${kind}`}
-              onClick={() => {
-                setGroupKind(kind);
-              }}
-            >
-              <strong>{MODULE_GROUP_HINTS[kind].label}</strong>
-              <span>{MODULE_GROUP_HINTS[kind].hint}</span>
-            </button>
-          ))}
+          {MODULE_GROUP_KEYS.map((kind) => {
+            const hints = moduleGroupHints()[kind];
+            return (
+              <button
+                key={kind}
+                type="button"
+                className="psb-builder-kind-option"
+                aria-pressed={groupKind === kind}
+                data-testid={`builder-group-kind-${kind}`}
+                onClick={() => {
+                  setGroupKind(kind);
+                }}
+              >
+                <strong>{hints.label}</strong>
+                <span>{hints.hint}</span>
+              </button>
+            );
+          })}
         </div>
       </SideDialog>
+      {narrowViewport ? (
+        <>
+          <SideDialog
+            open={structureOpen}
+            onClose={() => {
+              setStructureOpen(false);
+            }}
+            title={text.builder.structureDrawerTitle}
+            closeLabel={text.builder.narrowClose}
+            dataPsb="builder-structure-drawer"
+          >
+            {structurePanel}
+          </SideDialog>
+          <SideDialog
+            open={inspectorOpen}
+            onClose={() => {
+              setInspectorOpen(false);
+            }}
+            title={selectedIndex === null ? text.builder.pageSection : text.builder.moduleSection}
+            closeLabel={text.builder.narrowClose}
+            dataPsb="builder-inspector-drawer"
+          >
+            {inspectorPanel}
+          </SideDialog>
+        </>
+      ) : null}
     </div>
   );
 }
 
-/** 「加一组」组合选项的文案对（S8；只在组合弹层用）。 */
-const MODULE_GROUP_HINTS: Readonly<
+/**
+ * 「加一组」组合选项的文案键（S8；只在组合弹层用）。文案在组件渲染时按当前
+ * 语言表取（moduleGroupHints()）——模块级常量持有 messages 的**字符串值**会锁死
+ * 加载时的语言（Wave 13 S4：键集在 en 表里的快照是 zh 字样）。
+ */
+const MODULE_GROUP_KEYS: readonly ModuleGroupKind[] = ['heading-gallery', 'narrative'];
+
+function moduleGroupHints(): Readonly<
   Record<ModuleGroupKind, Readonly<{ label: string; hint: string }>>
-> = {
-  'heading-gallery': {
-    label: messages.pages.builder.groupHeadingGallery,
-    hint: messages.pages.builder.groupHeadingGalleryHint,
-  },
-  narrative: {
-    label: messages.pages.builder.groupNarrative,
-    hint: messages.pages.builder.groupNarrativeHint,
-  },
-};
+> {
+  const text = messages.pages.builder;
+  return {
+    'heading-gallery': {
+      label: text.groupHeadingGallery,
+      hint: text.groupHeadingGalleryHint,
+    },
+    narrative: {
+      label: text.groupNarrative,
+      hint: text.groupNarrativeHint,
+    },
+  };
+}
 
 /** 模块编辑需要的候选项与回调（PageEditorView 的 props 子集）。 */
 type ModuleEditHandlers = Pick<

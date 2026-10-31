@@ -47,7 +47,28 @@ interface PsbDesktopBridge {
   >;
   /** 构建任务成功完成：主进程在窗口不可见时发系统通知，返回是否发出。 */
   notifyBuildDone(): Promise<boolean>;
+  /**
+   * 检查更新·手动提示（ADR-0060）：只读清单 + 比版本，不下载不执行；失败收敛为
+   * 形态枚举（UpdateCheckFailure 同形于 apps/desktop/src/update.ts，界面侧独立
+   * 声明保持包边界）。
+   */
+  checkUpdate(url: string): Promise<UpdateCheckResult>;
+  /** 打开清单给的下载页地址；主进程校验协议（仅 http/https），越界返回 false。 */
+  openUpdatePage(url: string): Promise<boolean>;
 }
+
+/** 检查更新失败的固定形态（文案查表键；同形于壳侧 update.ts）。 */
+type UpdateCheckFailure = 'bad-input' | 'unreachable' | 'bad-shape' | 'timeout';
+
+/** 桥 `checkUpdate` 的统一结果信封（同形于壳侧 update.ts）。 */
+type UpdateCheckResult =
+  | Readonly<{
+      ok: true;
+      manifest: Readonly<{ latest: string; notes: string | null; url: string | null }>;
+      current: string;
+      updateAvailable: boolean;
+    }>
+  | Readonly<{ ok: false; reason: UpdateCheckFailure }>;
 
 interface Window {
   readonly psbDesktop?: PsbDesktopBridge;

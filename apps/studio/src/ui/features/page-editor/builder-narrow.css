@@ -1,0 +1,28 @@
+/**
+ * 搭建器窄屏降抽屉（Wave 13 S1，12-A §3-1 销项）：视口宽 <1200px 时结构栏与
+ * 检查器降为 SideDialog（判定与渲染在 PageEditorView），画布常驻占满；
+ * ≥1200px 三栏并排，本文件不影响（data-narrow 属性只在窄屏渲染分支出现）。
+ *
+ * 搭建器基础布局与既有容器查询断点（1079/819px 堆叠）在 ui-kit.css；宿主侧
+ * 覆盖放本文件：data-narrow 选择器的特异性（0-2-0）压过 @container 内的单类
+ * 规则，保证抽屉态下网格恒为画布单列。
+ */
+.psb-builder-grid[data-narrow='true'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.psb-builder-narrow-actions {
+  display: flex;
+  gap: 8px;
+}
+
+@media (max-width: 1199px) {
+  .psb-builder-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .psb-builder-modebar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
