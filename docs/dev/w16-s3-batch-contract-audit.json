@@ -1,0 +1,172 @@
+{
+  "generated": "2026-11-04",
+  "phase": "W16 S3 性价比批量适配",
+  "auditedAt": "2026-11-04T03:27:59.097Z",
+  "verdict": "pass",
+  "totals": {
+    "blocks": 101,
+    "adapted": 85,
+    "rejected": 16,
+    "duplicates": 0,
+    "missing": 0
+  },
+  "partitionChecks": [
+    {
+      "partition": "a1",
+      "declared": 49,
+      "records": 49,
+      "unique": 49,
+      "adapted": 40,
+      "rejected": 9,
+      "status": "pass"
+    },
+    {
+      "partition": "a2",
+      "declared": 23,
+      "records": 23,
+      "unique": 23,
+      "adapted": 17,
+      "rejected": 6,
+      "status": "pass"
+    },
+    {
+      "partition": "a3",
+      "declared": 29,
+      "records": 29,
+      "unique": 29,
+      "adapted": 28,
+      "rejected": 1,
+      "status": "pass"
+    }
+  ],
+  "checks": [
+    {
+      "id": "C01",
+      "title": "名单完整性：三片并集=101、无重复、无遗漏",
+      "status": "pass",
+      "evidence": "source.total=101; union=101; unique=101, duplicates=0; declared|a1=49,a2=23,a3=29; missing=0; extra=0"
+    },
+    {
+      "id": "C02",
+      "title": "目录一致性：design-exports / block-adapted 各 101 目录且与名单相等",
+      "status": "pass",
+      "evidence": "design-exports dirs=101 (non-dirs=0); block-adapted dirs=101; top-level files=README.md; missingInExports=0; missingInAdapted=0; extraInAdapted=0"
+    },
+    {
+      "id": "C03-a1",
+      "title": "分片 a1 归属、计数与分片 runId 自洽",
+      "status": "pass",
+      "evidence": "declared=49; records=49; unique=49; adapted=40; rejected=9; inputVerified=49/49; missingResources=0/0; digestMismatches=0/0; total=49; partitionRunId=54dc85e53a613ee3… recomputed=54dc85e53a613ee3…(true)"
+    },
+    {
+      "id": "C03-a2",
+      "title": "分片 a2 归属、计数与分片 runId 自洽",
+      "status": "pass",
+      "evidence": "declared=23; records=23; unique=23; adapted=17; rejected=6; inputVerified=23/23; missingResources=0/0; digestMismatches=0/0; total=23; partitionRunId=e648997c9328bca5… recomputed=e648997c9328bca5…(true)"
+    },
+    {
+      "id": "C03-a3",
+      "title": "分片 a3 归属、计数与分片 runId 自洽",
+      "status": "pass",
+      "evidence": "declared=29; records=29; unique=29; adapted=28; rejected=1; inputVerified=29/29; missingResources=0/0; digestMismatches=0/0; total=29; partitionRunId=112a414524c7bf6d… recomputed=112a414524c7bf6d…(true)"
+    },
+    {
+      "id": "C04",
+      "title": "跨分片唯一性与总数：每块只在一个分片，49+23+29=101",
+      "status": "pass",
+      "evidence": "records across shards=101; shard.total sum=101; cross-shard duplicates=0"
+    },
+    {
+      "id": "C05",
+      "title": "字段契约：37 个字段齐全、顺序一致、类型与路径值正确",
+      "status": "pass",
+      "evidence": "101 records × 37 fields validated; exact key order matches BatchRecord; pageKinds ⊆ {home,about,gallery,detail-preset,custom}"
+    },
+    {
+      "id": "C06",
+      "title": "状态不变量：101 项全部 quarantined / license unknown / production-quarantined / 脚本未加载",
+      "status": "pass",
+      "evidence": "{\"provenanceQuarantined\":101,\"licenseUnknown\":101,\"productionQuarantined\":101,\"scriptLoadedFalse\":101,\"scriptStatusExcluded\":101,\"rerunnableTrue\":101,\"productionApproved\":0,\"approved\":0}"
+    },
+    {
+      "id": "C07",
+      "title": "摘要可重算：原始 HTML/CSS/script、归档清单与 adapted HTML/CSS 均按磁盘字节重算一致",
+      "status": "pass",
+      "evidence": "sourceHtml=101/101; sourceCss=101/101; sourceScript=12/12; archiveManifest=101/101; adaptedHtml=85/85; adaptedCss=85/85; mismatches=0"
+    },
+    {
+      "id": "C08",
+      "title": "runId 确定性：101 条均可由自身（runId 置空）重算且跨三片不重复",
+      "status": "pass",
+      "evidence": "recomputed=101; mismatches=0; duplicate runIds=0"
+    },
+    {
+      "id": "C09",
+      "title": "产物自洽：85 个 adapted 三文件与记录一致、16 个 rejected 仅 rejection.json 且拒收语义完整",
+      "status": "pass",
+      "evidence": "adapted=85, rejected=16; artifact-set/record-equality/failure-semantics problems=0"
+    },
+    {
+      "id": "C10",
+      "title": "顺序无关/可重跑：不带 W16_S3_WRITE 与 PARTITION 重跑 batch-adapt-101 测试",
+      "status": "pass",
+      "evidence": "pnpm exec vitest run tests/unit/templates/batch-adapt-101.test.ts; exitCode=0; testFiles=1; passed=5; failed=0; skipped=0; duration=3.74s"
+    },
+    {
+      "id": "C11",
+      "title": "生产隔离：registry 为空且 quarantined、产物不在扫描根内、无生产 registry 引用",
+      "status": "pass",
+      "evidence": "family.blocks=0, compositions=0, fonts=0, provenance.status=quarantined; relative(apps/site-runtime/style-families,apps/site-runtime/block-adapted)=../block-adapted; scanned files=274; registry references=0"
+    },
+    {
+      "id": "C12",
+      "title": "脚本边界：无内联 <script>、无 script.mjs 正文或引用、仅有摘要审计字段",
+      "status": "pass",
+      "evidence": "records with script=12/12; adapted HTML with <script>=0; source HTML with <script>=0; script-text snippet hits=0; unexpected script keys=0; scriptStatus=excluded-static-audit-only for 101/101"
+    },
+    {
+      "id": "C13",
+      "title": "诊断形状：仅 code/severity/params/target，severity=error，target.kind=artifact 且 id 非空",
+      "status": "pass",
+      "evidence": "diagnostics=16; {\"block.adaptation_unsupported\":16}; shape problems=0; codes registered in diagnostics.md §6.11 (ADR-0067)"
+    }
+  ],
+  "digestVerification": {
+    "sourceHtmlRecomputed": 101,
+    "sourceCssRecomputed": 101,
+    "sourceScriptRecomputed": 12,
+    "sourceArchiveManifestRecomputed": 101,
+    "adaptedHtmlRecomputed": 85,
+    "adaptedCssRecomputed": 85,
+    "mismatches": []
+  },
+  "runIdVerification": {
+    "recomputed": 101,
+    "mismatches": []
+  },
+  "invariants": {
+    "provenanceQuarantined": 101,
+    "licenseUnknown": 101,
+    "productionQuarantined": 101,
+    "scriptLoadedFalse": 101,
+    "productionApproved": 0
+  },
+  "registry": {
+    "blocks": 0,
+    "compositions": 0,
+    "fonts": 0,
+    "provenanceStatus": "quarantined"
+  },
+  "testRun": {
+    "command": "pnpm exec vitest run tests/unit/templates/batch-adapt-101.test.ts",
+    "environment": "W16_S3_WRITE unset, W16_S3_PARTITION unset",
+    "exitCode": 0,
+    "testFiles": 1,
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0,
+    "duration": "3.74s",
+    "ranAt": "2026-11-04T11:27:41"
+  },
+  "findings": []
+}

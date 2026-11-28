@@ -1,0 +1,562 @@
+{
+  "baseHead": "ef29e08581c124ae2ff48f40c2bfced289c624a0",
+  "inheritedSource": "E:/project/code/Photography/w16-s5-block-runtime",
+  "scope": "Only S6 delta; excludes inherited changes and runtime locks",
+  "files": [
+    {
+      "path": ".agents/_shared/version.json",
+      "change": "modified",
+      "responsibility": "Skill 真源摘要（既有生成器产出）"
+    },
+    {
+      "path": "apps/studio/src/ui/app/router.ts",
+      "change": "modified",
+      "responsibility": "路由离开确认事件的单一名称；后退与点击导航共用草稿保护"
+    },
+    {
+      "path": ".agents/skills/psb-compose/SKILL.md",
+      "change": "modified",
+      "responsibility": "用户任务卡：psb-compose 的 v2 板块/绑定/构建指导"
+    },
+    {
+      "path": ".agents/skills/psb-detail/SKILL.md",
+      "change": "modified",
+      "responsibility": "用户任务卡：psb-detail 的 v2 板块/绑定/构建指导"
+    },
+    {
+      "path": ".agents/skills/psb-home/SKILL.md",
+      "change": "modified",
+      "responsibility": "用户任务卡：psb-home 的 v2 板块/绑定/构建指导"
+    },
+    {
+      "path": ".agents/skills/psb-mobile/SKILL.md",
+      "change": "modified",
+      "responsibility": "用户任务卡：psb-mobile 的 v2 板块/绑定/构建指导"
+    },
+    {
+      "path": ".agents/skills/psb-site/SKILL.md",
+      "change": "modified",
+      "responsibility": "用户任务卡：psb-site 的 v2 板块/绑定/构建指导"
+    },
+    {
+      "path": ".agents/skills/psb-skin/SKILL.md",
+      "change": "modified",
+      "responsibility": "用户任务卡：psb-skin 的 v2 板块/绑定/构建指导"
+    },
+    {
+      "path": "apps/desktop/electron-builder.yml",
+      "change": "modified",
+      "responsibility": "桌面生产风格族资源根和打包资源装配"
+    },
+    {
+      "path": "apps/desktop/src/services.ts",
+      "change": "modified",
+      "responsibility": "桌面生产风格族资源根和打包资源装配"
+    },
+    {
+      "path": "apps/studio/src/server/catalog.ts",
+      "change": "added",
+      "responsibility": "获准板块/组合目录读取与HTTP投影"
+    },
+    {
+      "path": "apps/studio/src/server/compositions.ts",
+      "change": "added",
+      "responsibility": "用户配方锁内导出、实体引用转槽及目录复核"
+    },
+    {
+      "path": "apps/studio/src/server/content.ts",
+      "change": "modified",
+      "responsibility": "v2页面读取、创建、复制、结构、地址和删除分派"
+    },
+    {
+      "path": "apps/studio/src/server/index.ts",
+      "change": "modified",
+      "responsibility": "包/服务根公开面转口"
+    },
+    {
+      "path": "apps/studio/src/server/main.ts",
+      "change": "modified",
+      "responsibility": "宿主资源根装配"
+    },
+    {
+      "path": "apps/studio/src/server/migration.ts",
+      "change": "added",
+      "responsibility": "显式迁移计划缓存/根绑定/原事务应用"
+    },
+    {
+      "path": "apps/studio/src/server/routes.ts",
+      "change": "modified",
+      "responsibility": "目录/配方/迁移HTTP载荷验证与分派"
+    },
+    {
+      "path": "apps/studio/src/server/state.ts",
+      "change": "modified",
+      "responsibility": "双版本状态投影、锁内v2保存及共享校验"
+    },
+    {
+      "path": "apps/studio/src/server/style-family-roots.ts",
+      "change": "added",
+      "responsibility": "宿主生产族根发现与注入"
+    },
+    {
+      "path": "apps/studio/src/server/types.ts",
+      "change": "modified",
+      "responsibility": "既有宿主/客户端类型补充"
+    },
+    {
+      "path": "apps/studio/src/ui/app/StudioApp.tsx",
+      "change": "modified",
+      "responsibility": "传递族/项目版本与迁移刷新；路由卸载前询问草稿并恢复取消导航的URL"
+    },
+    {
+      "path": "apps/studio/src/ui/data/client.ts",
+      "change": "modified",
+      "responsibility": "目录、用户配方与迁移客户端"
+    },
+    {
+      "path": "apps/studio/src/ui/data/latest-build.ts",
+      "change": "added",
+      "responsibility": "一次在途/一次最新待构及buildId保护"
+    },
+    {
+      "path": "apps/studio/src/ui/data/types.ts",
+      "change": "modified",
+      "responsibility": "既有宿主/客户端类型补充"
+    },
+    {
+      "path": "apps/studio/src/ui/features/page-create/PageCreateDrawer.tsx",
+      "change": "modified",
+      "responsibility": "v2空layout创建入口"
+    },
+    {
+      "path": "apps/studio/src/ui/features/page-create/PageCreateWizard.tsx",
+      "change": "modified",
+      "responsibility": "v2创建跳过legacy模块配方"
+    },
+    {
+      "path": "apps/studio/src/ui/features/page-editor/block-editor-messages.ts",
+      "change": "added",
+      "responsibility": "板块编辑中英文界面文案"
+    },
+    {
+      "path": "apps/studio/src/ui/features/page-editor/block-editor-model.ts",
+      "change": "added",
+      "responsibility": "安装独立新实例、默认参数、排序与兼容替换绑定"
+    },
+    {
+      "path": "apps/studio/src/ui/features/page-editor/BlockEditorView.tsx",
+      "change": "added",
+      "responsibility": "唯一PageDraft编辑容器、撤销/确认/诊断焦点"
+    },
+    {
+      "path": "apps/studio/src/ui/features/page-editor/BlockInspector.tsx",
+      "change": "added",
+      "responsibility": "声明schema参数和实体/图片/链接绑定控件"
+    },
+    {
+      "path": "apps/studio/src/ui/features/page-editor/BlockLibrary.tsx",
+      "change": "added",
+      "responsibility": "板块目录、类别筛选与空态"
+    },
+    {
+      "path": "apps/studio/src/ui/features/page-editor/BlockList.tsx",
+      "change": "added",
+      "responsibility": "有序实例、拖动/键盘/按钮排序及删除"
+    },
+    {
+      "path": "apps/studio/src/ui/features/page-editor/builder-narrow.css",
+      "change": "modified",
+      "responsibility": "新编辑器布局、控件、焦点和900px状态"
+    },
+    {
+      "path": "apps/studio/src/ui/features/page-editor/CompositionPicker.tsx",
+      "change": "added",
+      "responsibility": "配方选择、非空页差异确认与键盘取消"
+    },
+    {
+      "path": "apps/studio/src/ui/features/page-editor/LegacyPageSummary.tsx",
+      "change": "added",
+      "responsibility": "旧页只读摘要与显式升级入口"
+    },
+    {
+      "path": "apps/studio/src/ui/features/page-editor/page-editor-model.ts",
+      "change": "modified",
+      "responsibility": "v2草稿读取/脏检测/只写layout补丁"
+    },
+    {
+      "path": "apps/studio/src/ui/features/page-editor/PageEditorPage.tsx",
+      "change": "modified",
+      "responsibility": "唯一草稿读写、目录、真实构建与失败诊断编排"
+    },
+    {
+      "path": "apps/studio/src/ui/features/page-editor/PageEditorView.tsx",
+      "change": "modified",
+      "responsibility": "复用真实iframe与预览地址分派"
+    },
+    {
+      "path": "apps/studio/src/ui/features/templates/BlocksStyleCard.tsx",
+      "change": "added",
+      "responsibility": "板块与风格设置及明确迁移确认"
+    },
+    {
+      "path": "apps/studio/src/ui/routes/PagesPage.tsx",
+      "change": "modified",
+      "responsibility": "页列表向创建入口传版本"
+    },
+    {
+      "path": "apps/studio/src/ui/routes/ProjectOverviewPage.tsx",
+      "change": "modified",
+      "responsibility": "总览旧模板语义改板块与风格"
+    },
+    {
+      "path": "apps/studio/src/ui/routes/SettingsPage.tsx",
+      "change": "modified",
+      "responsibility": "设置替换旧换版入口"
+    },
+    {
+      "path": "docs/adr/0032-skill-command-surface.md",
+      "change": "modified",
+      "responsibility": "Skill契约关联S6适配登记"
+    },
+    {
+      "path": "docs/adr/0033-skill-bundle-in-project.md",
+      "change": "modified",
+      "responsibility": "Skill契约关联S6适配登记"
+    },
+    {
+      "path": "docs/adr/0034-session-end-fallback-commit.md",
+      "change": "modified",
+      "responsibility": "Skill契约关联S6适配登记"
+    },
+    {
+      "path": "docs/adr/0035-template-editable-upgrade.md",
+      "change": "modified",
+      "responsibility": "Skill契约关联S6适配登记"
+    },
+    {
+      "path": "docs/adr/0073-w16-s6-studio-catalog-api.md",
+      "change": "added",
+      "responsibility": "S6接口与边界ADR：0073-w16-s6-studio-catalog-api.md"
+    },
+    {
+      "path": "docs/adr/0074-w16-s6-shared-read-surfaces.md",
+      "change": "added",
+      "responsibility": "S6接口与边界ADR：0074-w16-s6-shared-read-surfaces.md"
+    },
+    {
+      "path": "docs/adr/0075-w16-s6-editor-write-and-resource-boundary.md",
+      "change": "added",
+      "responsibility": "S6接口与边界ADR：0075-w16-s6-editor-write-and-resource-boundary.md"
+    },
+    {
+      "path": "docs/adr/0076-w16-s6-compositions-and-migration-surface.md",
+      "change": "added",
+      "responsibility": "S6接口与边界ADR：0076-w16-s6-compositions-and-migration-surface.md"
+    },
+    {
+      "path": "docs/adr/0077-w16-s6-preview-resource-mount.md",
+      "change": "added",
+      "responsibility": "S6接口与边界ADR：0077-w16-s6-preview-resource-mount.md"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "change": "modified",
+      "responsibility": "D-222～D-226登记与Round67/68轮次"
+    },
+    {
+      "path": "docs/architecture/packages.md",
+      "change": "modified",
+      "responsibility": "契约/实施/证据/回滚职责：packages.md"
+    },
+    {
+      "path": "docs/architecture/studio-http.md",
+      "change": "modified",
+      "responsibility": "契约/实施/证据/回滚职责：studio-http.md"
+    },
+    {
+      "path": "docs/dev/w16-s6-files.json",
+      "change": "added",
+      "responsibility": "本轮逐文件职责索引；字节哈希在外部回滚manifest避免自引用"
+    },
+    {
+      "path": "docs/dev/w16-s6-strong-evidence.md",
+      "change": "added",
+      "responsibility": "契约/实施/证据/回滚职责：w16-s6-strong-evidence.md"
+    },
+    {
+      "path": "docs/dev/w16-s6-strong-execution-plan.md",
+      "change": "added",
+      "responsibility": "契约/实施/证据/回滚职责：w16-s6-strong-execution-plan.md"
+    },
+    {
+      "path": "docs/README.md",
+      "change": "modified",
+      "responsibility": "按frontmatter生成文档地图"
+    },
+    {
+      "path": "docs/records/2026-11-05-w16-s6-工作树手记.md",
+      "change": "added",
+      "responsibility": "契约/实施/证据/回滚职责：2026-11-05-w16-s6-工作树手记.md"
+    },
+    {
+      "path": "docs/ROADMAP.md",
+      "change": "modified",
+      "responsibility": "唯一进度入口同步本轮结果与待独立验收"
+    },
+    {
+      "path": "docs/specs/project-layout.md",
+      "change": "modified",
+      "responsibility": "契约/实施/证据/回滚职责：project-layout.md"
+    },
+    {
+      "path": "docs/specs/skill-commands.md",
+      "change": "modified",
+      "responsibility": "契约/实施/证据/回滚职责：skill-commands.md"
+    },
+    {
+      "path": "packages/compose/src/block-manifest.ts",
+      "change": "modified",
+      "responsibility": "预览语言链接挂载的内存视图字段"
+    },
+    {
+      "path": "packages/project-io/src/lock.ts",
+      "change": "modified",
+      "responsibility": "显式block-project权限和严格v2版本门"
+    },
+    {
+      "path": "packages/project-io/src/trash.ts",
+      "change": "modified",
+      "responsibility": "v1/v2回收区导航更新"
+    },
+    {
+      "path": "packages/site-runtime/src/blocks.ts",
+      "change": "modified",
+      "responsibility": "SSR语言链接消费总预览挂载点"
+    },
+    {
+      "path": "packages/skill-cli/src/block-source.ts",
+      "change": "modified",
+      "responsibility": "同一宿主资源根加载及候选页只读覆盖"
+    },
+    {
+      "path": "packages/skill-cli/src/commands/block-build.ts",
+      "change": "modified",
+      "responsibility": "同一真实SSR的预览挂载与源快照隔离"
+    },
+    {
+      "path": "packages/skill-cli/src/commands/check.ts",
+      "change": "modified",
+      "responsibility": "v2同源校验与显式可写性探测"
+    },
+    {
+      "path": "packages/skill-cli/src/commands/session.ts",
+      "change": "modified",
+      "responsibility": "合法v2原会话持锁/状态接线"
+    },
+    {
+      "path": "packages/skill-cli/src/deps.ts",
+      "change": "modified",
+      "responsibility": "命令宿主生产资源根装配"
+    },
+    {
+      "path": "packages/skill-cli/src/index.ts",
+      "change": "modified",
+      "responsibility": "包/服务根公开面转口"
+    },
+    {
+      "path": "packages/skill-cli/src/lock.ts",
+      "change": "modified",
+      "responsibility": "显式block-project权限和严格v2版本门"
+    },
+    {
+      "path": "packages/skill-cli/src/page-draft.ts",
+      "change": "added",
+      "responsibility": "共用S4候选页面保存校验"
+    },
+    {
+      "path": "packages/skill-cli/src/skills.generated.ts",
+      "change": "modified",
+      "responsibility": "Skill 出厂载体（既有生成器产出）"
+    },
+    {
+      "path": "packages/skill-cli/src/types.ts",
+      "change": "modified",
+      "responsibility": "既有宿主/客户端类型补充"
+    },
+    {
+      "path": "packages/templates/src/composition.ts",
+      "change": "modified",
+      "responsibility": "复用已校验组合配方读取投影"
+    },
+    {
+      "path": "packages/templates/src/index.ts",
+      "change": "modified",
+      "responsibility": "包/服务根公开面转口"
+    },
+    {
+      "path": "packages/templates/src/production-catalog.ts",
+      "change": "added",
+      "responsibility": "approved目录与组合kind/槽/参数复核"
+    },
+    {
+      "path": "playwright.block-editor.config.ts",
+      "change": "added",
+      "responsibility": "浏览器配置：S6隔离夹具/测试发现"
+    },
+    {
+      "path": "playwright.block-editor.visual.config.ts",
+      "change": "added",
+      "responsibility": "浏览器配置：S6隔离夹具/测试发现"
+    },
+    {
+      "path": "playwright.config.ts",
+      "change": "modified",
+      "responsibility": "浏览器配置：默认发现隔离S6专用夹具"
+    },
+    {
+      "path": "playwright.visual.config.ts",
+      "change": "modified",
+      "responsibility": "浏览器配置：默认发现隔离S6专用夹具"
+    },
+    {
+      "path": "tests/e2e/block-editor.spec.ts",
+      "change": "added",
+      "responsibility": "真实搭建、键盘、保存重开、构建与失败定位浏览器闭环"
+    },
+    {
+      "path": "tests/e2e/prepare-block-editor.mjs",
+      "change": "added",
+      "responsibility": "准备隔离板块浏览器项目"
+    },
+    {
+      "path": "tests/support/studio-block-fixture.ts",
+      "change": "added",
+      "responsibility": "隔离 Studio 板块/组合/资源夹具"
+    },
+    {
+      "path": "tests/unit/desktop/services.test.ts",
+      "change": "added",
+      "responsibility": "定向回归：services"
+    },
+    {
+      "path": "tests/unit/skill-cli/block-build.test.ts",
+      "change": "modified",
+      "responsibility": "定向回归：block-build"
+    },
+    {
+      "path": "tests/unit/skill-cli/public-s6-exports.test.ts",
+      "change": "added",
+      "responsibility": "定向回归：public-s6-exports"
+    },
+    {
+      "path": "tests/unit/skill-cli/v2-session.test.ts",
+      "change": "added",
+      "responsibility": "定向回归：v2-session"
+    },
+    {
+      "path": "tests/unit/studio/server/block-save.test.ts",
+      "change": "added",
+      "responsibility": "定向回归：block-save"
+    },
+    {
+      "path": "tests/unit/studio/server/blocks.test.ts",
+      "change": "added",
+      "responsibility": "定向回归：blocks"
+    },
+    {
+      "path": "tests/unit/studio/server/compositions.test.ts",
+      "change": "added",
+      "responsibility": "定向回归：compositions"
+    },
+    {
+      "path": "tests/unit/studio/server/content-write.test.ts",
+      "change": "modified",
+      "responsibility": "定向回归：content-write"
+    },
+    {
+      "path": "tests/unit/studio/server/helpers.ts",
+      "change": "modified",
+      "responsibility": "单测宿主注入生产族根"
+    },
+    {
+      "path": "tests/unit/studio/server/migration.test.ts",
+      "change": "added",
+      "responsibility": "定向回归：migration"
+    },
+    {
+      "path": "tests/unit/studio/server/save.test.ts",
+      "change": "modified",
+      "responsibility": "定向回归：save"
+    },
+    {
+      "path": "tests/unit/studio/server/style-family-roots.test.ts",
+      "change": "added",
+      "responsibility": "定向回归：style-family-roots"
+    },
+    {
+      "path": "tests/unit/studio/server/v2-page.test.ts",
+      "change": "added",
+      "responsibility": "定向回归：v2-page"
+    },
+    {
+      "path": "tests/unit/studio/ui/block-components.test.ts",
+      "change": "added",
+      "responsibility": "定向回归：block-components"
+    },
+    {
+      "path": "tests/unit/studio/ui/block-editor-model.test.ts",
+      "change": "added",
+      "responsibility": "定向回归：block-editor-model"
+    },
+    {
+      "path": "tests/unit/studio/ui/client-fixture.ts",
+      "change": "modified",
+      "responsibility": "Studio 客户端桩同步新接口"
+    },
+    {
+      "path": "tests/unit/studio/ui/latest-build.test.ts",
+      "change": "added",
+      "responsibility": "定向回归：latest-build"
+    },
+    {
+      "path": "tests/unit/templates/exports.test.ts",
+      "change": "modified",
+      "responsibility": "定向回归：exports"
+    },
+    {
+      "path": "tests/visual/baselines/s6-editor-empty-1366.png",
+      "change": "added",
+      "responsibility": "隔离机制视觉基线：s6-editor-empty-1366"
+    },
+    {
+      "path": "tests/visual/baselines/s6-editor-narrow-900.png",
+      "change": "added",
+      "responsibility": "隔离机制视觉基线：s6-editor-narrow-900"
+    },
+    {
+      "path": "tests/visual/baselines/s6-editor-populated-1366.png",
+      "change": "added",
+      "responsibility": "隔离机制视觉基线：s6-editor-populated-1366"
+    },
+    {
+      "path": "tests/visual/baselines/s6-real-preview-mobile-390.png",
+      "change": "added",
+      "responsibility": "隔离机制视觉基线：s6-real-preview-mobile-390"
+    },
+    {
+      "path": "tests/visual/block-editor.spec.ts",
+      "change": "added",
+      "responsibility": "四态编辑/真实预览像素回归"
+    },
+    {
+      "path": "tsconfig.json",
+      "change": "modified",
+      "responsibility": "将S6浏览器配置纳入类型/lint项目"
+    },
+    {
+      "path": "tsconfig.lint.json",
+      "change": "modified",
+      "responsibility": "将S6浏览器配置纳入类型/lint项目"
+    }
+  ]
+}

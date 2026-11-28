@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>摄影建站工具</title>
+    <link rel="stylesheet" href="launcher.css" />
+  </head>
+  <body>
+    <main class="launcher">
+      <header class="launcher__header">
+        <h1 class="launcher__title">摄影建站工具</h1>
+        <p class="launcher__lead">从空文件夹开始建一个站点，或打开已有的站点文件夹。</p>
+      </header>
+
+      <div class="launcher__actions">
+        <button id="create" class="button button--primary" type="button">新建站点</button>
+        <button id="open" class="button" type="button">打开站点</button>
+      </div>
+
+      <p id="status" class="launcher__status" role="status" aria-live="polite"></p>
+      <p id="error" class="launcher__error" role="alert" hidden></p>
+    </main>
+    <script src="launcher.js"></script>
+  </body>
+</html>

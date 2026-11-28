@@ -7,7 +7,7 @@
  * 「检查更新」行（ADR-0060）：手动查一次更新清单，只读提示、不下载不执行；
  * 没有壳桥（浏览器模式）整行不渲染，未配置地址时按钮置灰 + 说明。
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
 import { FieldGroup, PageHeader, SaveDock, SurfaceCard } from '@psb/ui-kit';
 import type { SaveDockState } from '@psb/ui-kit';
@@ -15,7 +15,7 @@ import type { SaveDockState } from '@psb/ui-kit';
 import { errorKindLabels, interpolate, messages } from '../app/messages.js';
 import type { StudioClient } from '../data/client.js';
 import type { ErrorKind, PageSummaryView, SavePayload, SiteView } from '../data/types.js';
-import { TemplateSwapCard } from '../features/templates/TemplateSwapCard.js';
+import { BlocksStyleCard } from '../features/templates/BlocksStyleCard.js';
 
 export type SaveOutcome =
   Readonly<{ ok: true; value: SavePayload }> | Readonly<{ ok: false; errorKind: ErrorKind }>;
@@ -29,6 +29,11 @@ export interface UpdateCheckBridge {
 /** 清单地址的本地存储键（ADR-0060 §2.1：界面私有，不进项目数据）。 */
 const UPDATE_URL_STORAGE_KEY = 'psb.settings.updateManifestUrl';
 
+/** 「AI 协作」卡片需要的壳桥窄面（PsbDesktopBridge 结构上是它的超集）。 */
+export interface AiInstructionsBridge {
+  readonly getAiInstructions: () => Promise<string>;
+}
+
 /** 检查结果在界面上的四种呈现：已最新 / 有新版（带清单）/ 失败形态 / 还没查。 */
 type UpdateView =
   | Readonly<{ kind: 'latest' }>
@@ -37,6 +42,7 @@ type UpdateView =
   | null;
 
 export interface SettingsPageProps {
+  readonly onMigrated?: () => void;
   readonly site: SiteView;
   readonly onSave: (patch: Readonly<Record<string, unknown>>) => Promise<SaveOutcome>;
   /** 版式卡片的数据入口（Wave 5 S4；SSR/单测不传就不渲染卡片）。 */
@@ -49,6 +55,8 @@ export interface SettingsPageProps {
   readonly onBuildPreview?: () => void;
   /** 壳桥（ADR-0060）；缺省（浏览器 / SSR）时「检查更新」行不渲染。 */
   readonly updateBridge?: UpdateCheckBridge | null;
+  /** 壳桥（ADR-0089）；缺省时「AI 协作」卡片不渲染。 */
+  readonly aiBridge?: AiInstructionsBridge | null;
 }
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'failed';
@@ -99,7 +107,10 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
             <Fact label={messages.settings.rows.author} value={props.site.author} />
             <Fact label={messages.settings.rows.sourceLocale} value={props.site.sourceLocale} />
             <Fact label={messages.settings.rows.locales} value={props.site.locales.join(' + ')} />
-            <Fact label={messages.settings.rows.preset} value={props.site.preset} />
+            <Fact
+              label={messages.settings.rows.preset}
+              value={props.site.styleFamily?.id ?? props.site.preset ?? ''}
+            />
           </dl>
           <p className="psb-hint">{messages.settings.readOnlyNote}</p>
           <FieldGroup
@@ -130,18 +141,19 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
         </SurfaceCard>
 
         {props.client === undefined ? null : (
-          <TemplateSwapCard
+          <BlocksStyleCard
             client={props.client}
-            lang={props.lang ?? 'zh-CN'}
-            {...(props.pages === undefined ? {} : { pages: props.pages })}
-            {...(props.onBuildPreview === undefined
-              ? {}
-              : { onRebuildPreview: props.onBuildPreview })}
+            site={props.site}
+            {...(props.onMigrated === undefined ? {} : { onMigrated: props.onMigrated })}
           />
         )}
 
         {props.updateBridge === undefined || props.updateBridge === null ? null : (
           <CheckUpdateCard bridge={props.updateBridge} />
+        )}
+
+        {props.aiBridge === undefined || props.aiBridge === null ? null : (
+          <AiInstructionsCard bridge={props.aiBridge} />
         )}
       </div>
     </div>
@@ -246,6 +258,86 @@ function CheckUpdateCard(props: { readonly bridge: UpdateCheckBridge }): ReactEl
         <p className="psb-hint" role="alert" data-testid="settings-update-result">
           {text.updateFail[result.reason]}
         </p>
+      )}
+    </SurfaceCard>
+  );
+}
+
+/**
+ * 「AI 协作」（ADR-0089）：主进程生成的本机说明（站点绝对目录 + 正式命令 + 冲突
+ * 处置），一键复制给用户自己的 AI。绝对路径只在这份本机文本里，站点 Skill 不改。
+ */
+function AiInstructionsCard(props: { readonly bridge: AiInstructionsBridge }): ReactElement {
+  const text = messages.settings;
+  const [instructions, setInstructions] = useState<string | null>(null);
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
+
+  useEffect(() => {
+    let alive = true;
+    void props.bridge
+      .getAiInstructions()
+      .then((value) => {
+        if (alive) {
+          setInstructions(value);
+        }
+      })
+      .catch(() => {
+        if (alive) {
+          setInstructions('');
+        }
+      });
+    return () => {
+      alive = false;
+    };
+  }, [props.bridge]);
+
+  const copy = (): void => {
+    if (instructions === null || instructions === '') {
+      return;
+    }
+    void navigator.clipboard
+      .writeText(instructions)
+      .then(() => {
+        setCopyState('copied');
+      })
+      .catch(() => {
+        setCopyState('failed');
+      });
+  };
+
+  return (
+    <SurfaceCard title={text.aiCardTitle} description={text.aiCardDescription}>
+      {instructions === null ? (
+        <p className="psb-hint" role="status">
+          {text.aiLoading}
+        </p>
+      ) : instructions === '' ? (
+        <p className="psb-hint" role="status">
+          {text.aiUnavailable}
+        </p>
+      ) : (
+        <>
+          <pre className="psb-hint" data-testid="settings-ai-instructions">
+            {instructions}
+          </pre>
+          <button
+            type="button"
+            className="psb-button psb-button--ghost"
+            data-testid="settings-ai-copy"
+            onClick={copy}
+          >
+            {text.aiCopy}
+          </button>
+          {copyState === 'idle' ? null : (
+            <p
+              className="psb-hint"
+              role={copyState === 'failed' ? 'alert' : 'status'}
+              data-testid="settings-ai-copy-result"
+            >
+              {copyState === 'copied' ? text.aiCopied : text.aiCopyFailed}
+            </p>
+          )}
+        </>
       )}
     </SurfaceCard>
   );

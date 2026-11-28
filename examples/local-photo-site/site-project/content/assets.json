@@ -1,0 +1,546 @@
+[
+  {
+    "id": "01P5D000000000000000000114",
+    "sha256": "5198d06e7149da6c955fe49c2e0bfaeee9aaac079f0635e354ea4d2f92b59745",
+    "bytes": 85936,
+    "mime": "image/webp",
+    "width": 1280,
+    "height": 1280,
+    "originalPath": "assets/originals/5198d06e7149da6c955fe49c2e0bfaeee9aaac079f0635e354ea4d2f92b59745.webp",
+    "importedAt": "2026-11-02T01:34:41.327Z",
+    "title": "示例 02-093441_t",
+    "text": {
+      "zh-CN": "AI 生成示例图（提示词见 manifest/source-inventory.json，seed 128343835562782）。",
+      "en": "AI-generated sample image (see manifest/source-inventory.json, seed 128343835562782)."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01P5D000000000000000000225",
+    "sha256": "6bdec29ad3776965484509156b4b30a784a346f816e063893141807fed6efbd9",
+    "bytes": 36828,
+    "mime": "image/webp",
+    "width": 1024,
+    "height": 1536,
+    "originalPath": "assets/originals/6bdec29ad3776965484509156b4b30a784a346f816e063893141807fed6efbd9.webp",
+    "importedAt": "2026-11-02T01:49:20.777Z",
+    "title": "示例 02-094920_t",
+    "text": {
+      "zh-CN": "AI 生成示例图（提示词见 manifest/source-inventory.json，seed 151858036818184）。",
+      "en": "AI-generated sample image (see manifest/source-inventory.json, seed 151858036818184)."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01P5D000000000000000000336",
+    "sha256": "d7e97813528424fbeae897399d8d2b3fea24eabb6b49091b3ddb83b3751a95ed",
+    "bytes": 206796,
+    "mime": "image/webp",
+    "width": 1024,
+    "height": 1536,
+    "originalPath": "assets/originals/d7e97813528424fbeae897399d8d2b3fea24eabb6b49091b3ddb83b3751a95ed.webp",
+    "importedAt": "2026-11-02T01:50:45.250Z",
+    "title": "示例 02-095045_t",
+    "text": {
+      "zh-CN": "AI 生成示例图（提示词见 manifest/source-inventory.json，seed 189837900026655）。",
+      "en": "AI-generated sample image (see manifest/source-inventory.json, seed 189837900026655)."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01P5D000000000000000000447",
+    "sha256": "740473cbfcaa936b9e0cb9856c36836bb2120329eea8580d94545c35e2e856a7",
+    "bytes": 578724,
+    "mime": "image/webp",
+    "width": 1280,
+    "height": 1280,
+    "originalPath": "assets/originals/740473cbfcaa936b9e0cb9856c36836bb2120329eea8580d94545c35e2e856a7.webp",
+    "importedAt": "2026-11-02T06:00:25.246Z",
+    "title": "示例 02-140025_t",
+    "text": {
+      "zh-CN": "AI 生成示例图（提示词见 manifest/source-inventory.json，seed 244841874328592）。",
+      "en": "AI-generated sample image (see manifest/source-inventory.json, seed 244841874328592)."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01P5D000000000000000000558",
+    "sha256": "38a2cd6fd02e247bbccba98c289d9b3d055d02c3e751286003b64532872044c4",
+    "bytes": 84196,
+    "mime": "image/webp",
+    "width": 1536,
+    "height": 1024,
+    "originalPath": "assets/originals/38a2cd6fd02e247bbccba98c289d9b3d055d02c3e751286003b64532872044c4.webp",
+    "importedAt": "2026-11-02T02:06:19.740Z",
+    "title": "示例 02-100619_t",
+    "text": {
+      "zh-CN": "AI 生成示例图（提示词见 manifest/source-inventory.json，seed 79564451792662）。",
+      "en": "AI-generated sample image (see manifest/source-inventory.json, seed 79564451792662)."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01P5D000000000000000000669",
+    "sha256": "802b54474e2f20ea92ab2a970148f911db72e3d54bf1c89d594e1cd808fa484e",
+    "bytes": 111802,
+    "mime": "image/webp",
+    "width": 1280,
+    "height": 1280,
+    "originalPath": "assets/originals/802b54474e2f20ea92ab2a970148f911db72e3d54bf1c89d594e1cd808fa484e.webp",
+    "importedAt": "2026-11-02T01:36:20.023Z",
+    "title": "示例 02-093620_t",
+    "text": {
+      "zh-CN": "AI 生成示例图（提示词见 manifest/source-inventory.json，seed 123459474465676）。",
+      "en": "AI-generated sample image (see manifest/source-inventory.json, seed 123459474465676)."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01P5D00000000000000000077A",
+    "sha256": "bfc8dbd0476709923994b55d9610a23094a7a5fd939eadc0e9b2056e2cc4bf96",
+    "bytes": 149926,
+    "mime": "image/webp",
+    "width": 1536,
+    "height": 1024,
+    "originalPath": "assets/originals/bfc8dbd0476709923994b55d9610a23094a7a5fd939eadc0e9b2056e2cc4bf96.webp",
+    "importedAt": "2026-11-02T02:02:20.004Z",
+    "title": "示例 02-100220_t",
+    "text": {
+      "zh-CN": "AI 生成示例图（提示词见 manifest/source-inventory.json，seed 23218142227641）。",
+      "en": "AI-generated sample image (see manifest/source-inventory.json, seed 23218142227641)."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01P5D00000000000000000088B",
+    "sha256": "ecbc42b3e8a608205e62a67931e8c81576550dc5fd07c43e70246e672e16e174",
+    "bytes": 83446,
+    "mime": "image/webp",
+    "width": 1024,
+    "height": 1536,
+    "originalPath": "assets/originals/ecbc42b3e8a608205e62a67931e8c81576550dc5fd07c43e70246e672e16e174.webp",
+    "importedAt": "2026-11-02T01:52:10.757Z",
+    "title": "示例 02-095210_t",
+    "text": {
+      "zh-CN": "AI 生成示例图（提示词见 manifest/source-inventory.json，seed 83512614594539）。",
+      "en": "AI-generated sample image (see manifest/source-inventory.json, seed 83512614594539)."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01P5D00000000000000000099C",
+    "sha256": "e0dbcc6418afc374de69c7f9ccc7dce9a01667a159f193bc875565d737020804",
+    "bytes": 52522,
+    "mime": "image/webp",
+    "width": 1280,
+    "height": 1280,
+    "originalPath": "assets/originals/e0dbcc6418afc374de69c7f9ccc7dce9a01667a159f193bc875565d737020804.webp",
+    "importedAt": "2026-11-02T01:43:34.866Z",
+    "title": "示例 02-094334_t",
+    "text": {
+      "zh-CN": "AI 生成示例图（提示词见 manifest/source-inventory.json，seed 30881572811074）。",
+      "en": "AI-generated sample image (see manifest/source-inventory.json, seed 30881572811074)."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01P5D000000000000000000AAD",
+    "sha256": "749addf4e16f9e768bb64bd93e99febb6e7248ae19c034cd1ce82ecc6a593049",
+    "bytes": 182190,
+    "mime": "image/webp",
+    "width": 1536,
+    "height": 1024,
+    "originalPath": "assets/originals/749addf4e16f9e768bb64bd93e99febb6e7248ae19c034cd1ce82ecc6a593049.webp",
+    "importedAt": "2026-11-02T06:17:34.781Z",
+    "title": "示例 02-141734_t",
+    "text": {
+      "zh-CN": "AI 生成示例图（提示词见 manifest/source-inventory.json，seed 161017178447363）。",
+      "en": "AI-generated sample image (see manifest/source-inventory.json, seed 161017178447363)."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01P5D000000000000000000BBE",
+    "sha256": "7db20dc4716638d48dd876bb1a3f5eab8fb5edeb2a4bc2e87fa6f30c54147560",
+    "bytes": 526174,
+    "mime": "image/webp",
+    "width": 1024,
+    "height": 1536,
+    "originalPath": "assets/originals/7db20dc4716638d48dd876bb1a3f5eab8fb5edeb2a4bc2e87fa6f30c54147560.webp",
+    "importedAt": "2026-11-02T03:04:02.298Z",
+    "title": "示例 02-110402_t",
+    "text": {
+      "zh-CN": "AI 生成示例图（提示词见 manifest/source-inventory.json，seed 15487579918572）。",
+      "en": "AI-generated sample image (see manifest/source-inventory.json, seed 15487579918572)."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01P5D000000000000000000CCF",
+    "sha256": "b3738959f0e05cc2f44dd965a8da3aafa245ffcff34f8c35b2afc225c2761024",
+    "bytes": 446288,
+    "mime": "image/webp",
+    "width": 1024,
+    "height": 1536,
+    "originalPath": "assets/originals/b3738959f0e05cc2f44dd965a8da3aafa245ffcff34f8c35b2afc225c2761024.webp",
+    "importedAt": "2026-11-02T06:10:53.278Z",
+    "title": "示例 02-141053_t",
+    "text": {
+      "zh-CN": "AI 生成示例图（提示词见 manifest/source-inventory.json，seed 181597890259084）。",
+      "en": "AI-generated sample image (see manifest/source-inventory.json, seed 181597890259084)."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01P5D000000000000000000DDG",
+    "sha256": "1acf221ca88b65d8a27d4037f34794f308c252074cbe6d48dd90e3bfacb6d3f3",
+    "bytes": 144980,
+    "mime": "image/webp",
+    "width": 1536,
+    "height": 1024,
+    "originalPath": "assets/originals/1acf221ca88b65d8a27d4037f34794f308c252074cbe6d48dd90e3bfacb6d3f3.webp",
+    "importedAt": "2026-11-02T03:10:29.077Z",
+    "title": "示例 02-111029_t",
+    "text": {
+      "zh-CN": "AI 生成示例图（提示词见 manifest/source-inventory.json，seed 31203357068944）。",
+      "en": "AI-generated sample image (see manifest/source-inventory.json, seed 31203357068944)."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01P5D000000000000000000EEH",
+    "sha256": "0ca67fafd1fe33f9feba49278d6970b15604d53fea0b8b44e8821d76f009a160",
+    "bytes": 80856,
+    "mime": "image/webp",
+    "width": 1280,
+    "height": 1280,
+    "originalPath": "assets/originals/0ca67fafd1fe33f9feba49278d6970b15604d53fea0b8b44e8821d76f009a160.webp",
+    "importedAt": "2026-11-02T01:38:03.055Z",
+    "title": "示例 02-093803_t",
+    "text": {
+      "zh-CN": "AI 生成示例图（提示词见 manifest/source-inventory.json，seed 281250401553933）。",
+      "en": "AI-generated sample image (see manifest/source-inventory.json, seed 281250401553933)."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01P5D000000000000000000FFJ",
+    "sha256": "3622cd6ad785c8fcb8d9829ca24fa3f841c6cf6ff2cf5e40d52167d43b37372f",
+    "bytes": 67664,
+    "mime": "image/webp",
+    "width": 1280,
+    "height": 1280,
+    "originalPath": "assets/originals/3622cd6ad785c8fcb8d9829ca24fa3f841c6cf6ff2cf5e40d52167d43b37372f.webp",
+    "importedAt": "2026-11-02T01:42:01.252Z",
+    "title": "示例 02-094201_t",
+    "text": {
+      "zh-CN": "AI 生成示例图（提示词见 manifest/source-inventory.json，seed 172775893712123）。",
+      "en": "AI-generated sample image (see manifest/source-inventory.json, seed 172775893712123)."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01P5D000000000000000000GGK",
+    "sha256": "d0628154539a97344b07a1ffd16cd2b41e9d1a45eb4741b4ffde2fb0cb5b4ee4",
+    "bytes": 128856,
+    "mime": "image/webp",
+    "width": 1024,
+    "height": 1536,
+    "originalPath": "assets/originals/d0628154539a97344b07a1ffd16cd2b41e9d1a45eb4741b4ffde2fb0cb5b4ee4.webp",
+    "importedAt": "2026-11-03T00:03:03.180Z",
+    "title": "示例 03-080303_t",
+    "text": {
+      "zh-CN": "AI 生成示例图（提示词见 manifest/source-inventory.json，seed 158883858248769）。",
+      "en": "AI-generated sample image (see manifest/source-inventory.json, seed 158883858248769)."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01P5D000000000000000000HHM",
+    "sha256": "9a47c2a99fd380198577510b20d8fb2b6efce18ea9005e785d48024104a2ad87",
+    "bytes": 627700,
+    "mime": "image/webp",
+    "width": 1536,
+    "height": 1024,
+    "originalPath": "assets/originals/9a47c2a99fd380198577510b20d8fb2b6efce18ea9005e785d48024104a2ad87.webp",
+    "importedAt": "2026-11-02T06:16:06.698Z",
+    "title": "示例 02-141606_t",
+    "text": {
+      "zh-CN": "AI 生成示例图（提示词见 manifest/source-inventory.json，seed 209096470461232）。",
+      "en": "AI-generated sample image (see manifest/source-inventory.json, seed 209096470461232)."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01P5D000000000000000000JJN",
+    "sha256": "77972314ffe3af2195fe49869b20dd84be2259877765c23a8f3d90a5ec133134",
+    "bytes": 87408,
+    "mime": "image/webp",
+    "width": 1280,
+    "height": 1280,
+    "originalPath": "assets/originals/77972314ffe3af2195fe49869b20dd84be2259877765c23a8f3d90a5ec133134.webp",
+    "importedAt": "2026-11-02T02:53:24.563Z",
+    "title": "示例 02-105324_t",
+    "text": {
+      "zh-CN": "AI 生成示例图（提示词见 manifest/source-inventory.json，seed 125575403816060）。",
+      "en": "AI-generated sample image (see manifest/source-inventory.json, seed 125575403816060)."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01P5D000000000000000000KKP",
+    "sha256": "ae08a8480f1c2d4210b0f52434e7e4d923e808dd92c10f674f2991539565171d",
+    "bytes": 83374,
+    "mime": "image/webp",
+    "width": 1024,
+    "height": 1536,
+    "originalPath": "assets/originals/ae08a8480f1c2d4210b0f52434e7e4d923e808dd92c10f674f2991539565171d.webp",
+    "importedAt": "2026-11-02T03:05:35.452Z",
+    "title": "示例 02-110535_t",
+    "text": {
+      "zh-CN": "AI 生成示例图（提示词见 manifest/source-inventory.json，seed 202557307738314）。",
+      "en": "AI-generated sample image (see manifest/source-inventory.json, seed 202557307738314)."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01P5D000000000000000000MMQ",
+    "sha256": "76ce72039bf55b60e90e3b76a84d2349acf739515e9684d79c8b65a71271a35d",
+    "bytes": 194214,
+    "mime": "image/webp",
+    "width": 1536,
+    "height": 1024,
+    "originalPath": "assets/originals/76ce72039bf55b60e90e3b76a84d2349acf739515e9684d79c8b65a71271a35d.webp",
+    "importedAt": "2026-11-03T00:11:09.611Z",
+    "title": "示例 03-081109_t",
+    "text": {
+      "zh-CN": "AI 生成示例图（提示词见 manifest/source-inventory.json，seed 207877385380980）。",
+      "en": "AI-generated sample image (see manifest/source-inventory.json, seed 207877385380980)."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01P5D000000000000000000NNR",
+    "sha256": "a1f596c9d3fa459c984346c9cda37aa95f7c7c5b3a7fd4b66abb63d3ecc70167",
+    "bytes": 104240,
+    "mime": "image/webp",
+    "width": 1024,
+    "height": 1536,
+    "originalPath": "assets/originals/a1f596c9d3fa459c984346c9cda37aa95f7c7c5b3a7fd4b66abb63d3ecc70167.webp",
+    "importedAt": "2026-11-02T01:56:54.580Z",
+    "title": "示例 02-095654_t",
+    "text": {
+      "zh-CN": "AI 生成示例图（提示词见 manifest/source-inventory.json，seed 80994389414841）。",
+      "en": "AI-generated sample image (see manifest/source-inventory.json, seed 80994389414841)."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01P5D000000000000000000PPS",
+    "sha256": "aa07937b632472e31c9f16cfeb23dbcd10ccc601b071d50e3baa3a3904248dde",
+    "bytes": 203072,
+    "mime": "image/webp",
+    "width": 1280,
+    "height": 1280,
+    "originalPath": "assets/originals/aa07937b632472e31c9f16cfeb23dbcd10ccc601b071d50e3baa3a3904248dde.webp",
+    "importedAt": "2026-11-02T02:54:53.861Z",
+    "title": "示例 02-105453_t",
+    "text": {
+      "zh-CN": "AI 生成示例图（提示词见 manifest/source-inventory.json，seed 136259357656033）。",
+      "en": "AI-generated sample image (see manifest/source-inventory.json, seed 136259357656033)."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01P5D000000000000000000QQT",
+    "sha256": "feda8e5eb24973ef1aa5cfb2499f450635ef11ecf9c45c9d076888aee323ec40",
+    "bytes": 268026,
+    "mime": "image/webp",
+    "width": 1536,
+    "height": 1024,
+    "originalPath": "assets/originals/feda8e5eb24973ef1aa5cfb2499f450635ef11ecf9c45c9d076888aee323ec40.webp",
+    "importedAt": "2026-11-02T03:09:04.783Z",
+    "title": "示例 02-110904_t",
+    "text": {
+      "zh-CN": "AI 生成示例图（提示词见 manifest/source-inventory.json，seed 251283958980592）。",
+      "en": "AI-generated sample image (see manifest/source-inventory.json, seed 251283958980592)."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01P5D000000000000000000RRV",
+    "sha256": "ece175e5114d057bdcb70bc031b8db93284c0107718c3d418d0b72f90525ba61",
+    "bytes": 216944,
+    "mime": "image/webp",
+    "width": 1280,
+    "height": 1280,
+    "originalPath": "assets/originals/ece175e5114d057bdcb70bc031b8db93284c0107718c3d418d0b72f90525ba61.webp",
+    "importedAt": "2026-11-02T23:55:19.984Z",
+    "title": "示例 03-075519_t",
+    "text": {
+      "zh-CN": "AI 生成示例图（提示词见 manifest/source-inventory.json，seed 41502180358448）。",
+      "en": "AI-generated sample image (see manifest/source-inventory.json, seed 41502180358448)."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01P5D000000000000000000SSW",
+    "sha256": "19d45770be60b25ef1cf1766d47e632b36539a55c8855c65466700192dcc66b9",
+    "bytes": 59014,
+    "mime": "image/webp",
+    "width": 1024,
+    "height": 1536,
+    "originalPath": "assets/originals/19d45770be60b25ef1cf1766d47e632b36539a55c8855c65466700192dcc66b9.webp",
+    "importedAt": "2026-11-02T02:00:22.748Z",
+    "title": "示例 02-100022_t",
+    "text": {
+      "zh-CN": "AI 生成示例图（提示词见 manifest/source-inventory.json，seed 22401457188944）。",
+      "en": "AI-generated sample image (see manifest/source-inventory.json, seed 22401457188944)."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01P5D000000000000000000TTX",
+    "sha256": "2cb608c80fa567badf3916d873c4f5c8ed0d8b4b2797f22de2d915b84213de7c",
+    "bytes": 82968,
+    "mime": "image/webp",
+    "width": 1280,
+    "height": 1280,
+    "originalPath": "assets/originals/2cb608c80fa567badf3916d873c4f5c8ed0d8b4b2797f22de2d915b84213de7c.webp",
+    "importedAt": "2026-11-02T02:57:46.656Z",
+    "title": "示例 02-105746_t",
+    "text": {
+      "zh-CN": "AI 生成示例图（提示词见 manifest/source-inventory.json，seed 174782443886612）。",
+      "en": "AI-generated sample image (see manifest/source-inventory.json, seed 174782443886612)."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01P5D000000000000000000VVY",
+    "sha256": "5f2a2d813254616dd23d16bf75df18edbfb159b84acf155e2ba8cfa5533dc374",
+    "bytes": 463426,
+    "mime": "image/webp",
+    "width": 1536,
+    "height": 1024,
+    "originalPath": "assets/originals/5f2a2d813254616dd23d16bf75df18edbfb159b84acf155e2ba8cfa5533dc374.webp",
+    "importedAt": "2026-11-02T03:11:52.451Z",
+    "title": "示例 02-111152_t",
+    "text": {
+      "zh-CN": "AI 生成示例图（提示词见 manifest/source-inventory.json，seed 124059103210338）。",
+      "en": "AI-generated sample image (see manifest/source-inventory.json, seed 124059103210338)."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01P5D000000000000000000WWZ",
+    "sha256": "d8d734f491c4fc8f3921e14886cf273713e3c9fd70611abe23799890cd32b519",
+    "bytes": 71466,
+    "mime": "image/webp",
+    "width": 1024,
+    "height": 1536,
+    "originalPath": "assets/originals/d8d734f491c4fc8f3921e14886cf273713e3c9fd70611abe23799890cd32b519.webp",
+    "importedAt": "2026-11-03T00:04:50.292Z",
+    "title": "示例 03-080450_t",
+    "text": {
+      "zh-CN": "AI 生成示例图（提示词见 manifest/source-inventory.json，seed 148263812184044）。",
+      "en": "AI-generated sample image (see manifest/source-inventory.json, seed 148263812184044)."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01P5D000000000000000000XX0",
+    "sha256": "d87278ea7c1ea067f0da3ae2c49ea0ddd8a669e83821c5e4b756450bd8c3ee3b",
+    "bytes": 191134,
+    "mime": "image/webp",
+    "width": 1536,
+    "height": 1024,
+    "originalPath": "assets/originals/d87278ea7c1ea067f0da3ae2c49ea0ddd8a669e83821c5e4b756450bd8c3ee3b.webp",
+    "importedAt": "2026-11-02T03:13:18.933Z",
+    "title": "示例 02-111318_t",
+    "text": {
+      "zh-CN": "AI 生成示例图（提示词见 manifest/source-inventory.json，seed 58425263008726）。",
+      "en": "AI-generated sample image (see manifest/source-inventory.json, seed 58425263008726)."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01P5D000000000000000000YY1",
+    "sha256": "96e4353e200b1c9c0819ac84037065fa6701cd2d6cd9952d6f3fd7493d3028c9",
+    "bytes": 213494,
+    "mime": "image/webp",
+    "width": 1280,
+    "height": 1280,
+    "originalPath": "assets/originals/96e4353e200b1c9c0819ac84037065fa6701cd2d6cd9952d6f3fd7493d3028c9.webp",
+    "importedAt": "2026-11-02T23:56:55.438Z",
+    "title": "示例 03-075655_t",
+    "text": {
+      "zh-CN": "AI 生成示例图（提示词见 manifest/source-inventory.json，seed 173740264043708）。",
+      "en": "AI-generated sample image (see manifest/source-inventory.json, seed 173740264043708)."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01P5D000000000000000000ZZ2",
+    "sha256": "c42749541b3a4d1d2a058c51870c32a4960205d03936c1ccbb85c0c94cd43087",
+    "bytes": 369214,
+    "mime": "image/webp",
+    "width": 1024,
+    "height": 1536,
+    "originalPath": "assets/originals/c42749541b3a4d1d2a058c51870c32a4960205d03936c1ccbb85c0c94cd43087.webp",
+    "importedAt": "2026-11-02T06:04:06.821Z",
+    "title": "示例 02-140406_t",
+    "text": {
+      "zh-CN": "AI 生成示例图（提示词见 manifest/source-inventory.json，seed 226436705436877）。",
+      "en": "AI-generated sample image (see manifest/source-inventory.json, seed 226436705436877)."
+    },
+    "exif": null,
+    "params": []
+  },
+  {
+    "id": "01P5D000000000000000001003",
+    "sha256": "518ded9e5855f96bb2372cc5cb6896bbfd6fd8f5c8aba4a6118e7c8cba96c109",
+    "bytes": 54908,
+    "mime": "image/webp",
+    "width": 1536,
+    "height": 1024,
+    "originalPath": "assets/originals/518ded9e5855f96bb2372cc5cb6896bbfd6fd8f5c8aba4a6118e7c8cba96c109.webp",
+    "importedAt": "2026-11-03T00:12:40.569Z",
+    "title": "示例 03-081240_t",
+    "text": {
+      "zh-CN": "AI 生成示例图（提示词见 manifest/source-inventory.json，seed 20742535673231）。",
+      "en": "AI-generated sample image (see manifest/source-inventory.json, seed 20742535673231)."
+    },
+    "exif": null,
+    "params": []
+  }
+]

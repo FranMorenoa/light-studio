@@ -115,7 +115,7 @@ function deepFreeze<T>(value: T): T {
 }
 
 describe('规则注册表', () => {
-  it('12 条规则按 CHK-01…CHK-12 注册，引用的 code 都在 50 条表内', () => {
+  it('12 条规则按 CHK-01…CHK-12 注册，引用的 code 都在现行 code 表内', () => {
     expect(RULES).toHaveLength(12);
     expect(RULES.map((descriptor) => descriptor.id)).toEqual([
       'CHK-01',
@@ -867,7 +867,7 @@ describe('包边界与纯函数约束', () => {
     expect(source).not.toMatch(/from ['"]node:/u);
   });
 
-  it('规则引用的 code 全部来自 46 条表', () => {
+  it('规则引用的 code 全部来自现行 code 表', () => {
     const registered = new Set(DIAGNOSTIC_CODES.map((spec) => spec.code));
     for (const descriptor of RULES) {
       for (const code of descriptor.codes) {

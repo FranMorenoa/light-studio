@@ -1,0 +1,5040 @@
+{
+  "schema": "w16-s4-batch-matrix/1",
+  "generated": "2026-11-04",
+  "phase": "W16 S4 性价比阶段",
+  "worktree": "E:/project/code/Photography/w16-s4-content-binding",
+  "baselineHead": "ef29e08581c124ae2ff48f40c2bfced289c624a0",
+  "sources": {
+    "reviewContent": "docs/dev/w16-s4-review-content.json",
+    "s3Matrix": "docs/dev/w16-s3-batch-matrix.json",
+    "bindingMatrix": "docs/dev/w16-s4-binding-matrix.json",
+    "referenceAudit": "docs/dev/w16-s4-reference-audit.json",
+    "freshnessMatrix": "docs/dev/w16-s4-freshness-matrix.json",
+    "existingTests": [
+      "tests/unit/compose/resolve-blocks.test.ts",
+      "tests/unit/compose/block-freshness.test.ts",
+      "tests/unit/compose/block-closure.test.ts",
+      "tests/unit/compose/block-review.test.ts",
+      "tests/unit/validation/block-references.test.ts",
+      "tests/unit/checks/block-content.test.ts",
+      "tests/unit/skill-cli/block-checks.test.ts",
+      "tests/unit/skill-cli/block-snapshot.test.ts"
+    ]
+  },
+  "totals": {
+    "firstBatch": 101,
+    "adapted": 85,
+    "rejected": 16,
+    "indexed": 63,
+    "repeat": 22,
+    "contextInputs": 45,
+    "worksInputs": 40,
+    "rejectionKinds": {
+      "html-reference": 15,
+      "selector-global": 1
+    },
+    "sceneCoverage": {
+      "baseline": {
+        "covered": 85
+      },
+      "fixedVsFollow": {
+        "covered": 40,
+        "notApplicable": 45
+      },
+      "detailContext": {
+        "covered": 45,
+        "notApplicable": 40
+      },
+      "multiInstance": {
+        "covered": 85
+      }
+    },
+    "referenceScenarios": {
+      "total": 25,
+      "covered": 23,
+      "existingCoverage": 2
+    },
+    "checkScenarios": {
+      "total": 11,
+      "covered": 9,
+      "existingCoverage": 1,
+      "notApplicable": 1
+    },
+    "diagnostics": {
+      "codes": 7,
+      "fields": 4,
+      "locales": 2
+    },
+    "freshnessScenarios": {
+      "total": 26,
+      "asserted": 26,
+      "layer": "in-memory"
+    },
+    "snapshotScenarios": {
+      "total": 11,
+      "asserted": 11,
+      "layers": {
+        "disk-guard": 7,
+        "in-memory": 4
+      }
+    }
+  },
+  "coverageLayers": {
+    "existing": {
+      "note": "强模型已验收的覆盖，本阶段只引用、不重复断言",
+      "tests": [
+        {
+          "file": "tests/unit/compose/resolve-blocks.test.ts",
+          "suite": "resolvePageBlocks",
+          "covers": "逐块输入兼容、数量边界、P2-A 中性空态/固定构图阻断/确认摘要"
+        },
+        {
+          "file": "tests/unit/compose/block-freshness.test.ts",
+          "suite": "block input closure and freshness",
+          "covers": "按页 freshness 基础传播与五 scope 判定"
+        },
+        {
+          "file": "tests/unit/compose/block-closure.test.ts",
+          "suite": "S4 resource and page closure",
+          "covers": "依赖闭包条目、指纹与摘要"
+        },
+        {
+          "file": "tests/unit/compose/block-review.test.ts",
+          "suite": "S4 authorized review content overlay",
+          "covers": "85 项声明、标记与 review-only 拒绝生产"
+        },
+        {
+          "file": "tests/unit/validation/block-references.test.ts",
+          "suite": "block deletion guards",
+          "covers": "素材/固定作品/合集/锚点实例的删除守卫（existing-coverage-deletion-guards）"
+        },
+        {
+          "file": "tests/unit/checks/block-content.test.ts",
+          "suite": "block check stages consume the resolved snapshot",
+          "covers": "CHK-10 内容检查与同一快照消费"
+        },
+        {
+          "file": "tests/unit/skill-cli/block-checks.test.ts",
+          "suite": "v2 explicit check selection",
+          "covers": "v2 显式检查选择与 --only 基础"
+        },
+        {
+          "file": "tests/unit/skill-cli/block-snapshot.test.ts",
+          "suite": "source snapshot promotion guard",
+          "covers": "v2 迁移项目只读检查/删除（existing-coverage-v2-save-readonly、existing-coverage-cli-delete）"
+        }
+      ],
+      "scenarioIds": [
+        "existing-coverage-deletion-guards",
+        "existing-coverage-cli-delete",
+        "existing-coverage-v2-save-readonly"
+      ]
+    },
+    "new": {
+      "tests": [
+        {
+          "file": "tests/unit/compose/s4-batch-bindings.test.ts",
+          "matrix": "docs/dev/w16-s4-binding-matrix.json",
+          "scenes": {
+            "baseline": 85,
+            "fixedVsFollow": 40,
+            "detailContext": 45,
+            "multiInstance": 85
+          }
+        },
+        {
+          "file": "tests/unit/validation/s4-reference-matrix.test.ts",
+          "matrix": "docs/dev/w16-s4-reference-audit.json",
+          "scenarios": 5
+        },
+        {
+          "file": "tests/unit/checks/s4-check-matrix.test.ts",
+          "matrix": "docs/dev/w16-s4-reference-audit.json",
+          "scenarios": 4
+        },
+        {
+          "file": "tests/unit/skill-cli/s4-readonly-check-matrix.test.ts",
+          "matrix": "docs/dev/w16-s4-reference-audit.json",
+          "scenarios": 3
+        },
+        {
+          "file": "tests/unit/compose/s4-freshness-matrix.test.ts",
+          "matrix": "docs/dev/w16-s4-freshness-matrix.json",
+          "scenarios": 26
+        },
+        {
+          "file": "tests/unit/skill-cli/s4-snapshot-matrix.test.ts",
+          "matrix": "docs/dev/w16-s4-freshness-matrix.json",
+          "scenarios": 11
+        }
+      ]
+    },
+    "notApplicable": [
+      {
+        "id": "a-fixed-vs-follow-detail-preset",
+        "scope": "shard A · fixedVsFollow",
+        "count": 45,
+        "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+      },
+      {
+        "id": "a-detail-context-non-detail",
+        "scope": "shard A · detailContext",
+        "count": 40,
+        "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+      },
+      {
+        "id": "check-design-recipe-pending-slot",
+        "status": "not-applicable",
+        "pixelClosure": false,
+        "guardOnly": false,
+        "expectedCodes": [],
+        "test": null,
+        "notes": "真实 CLI 无法构造 design recipe 待定槽位：loadBlockSource 只从 templates/style-families/<id>/<version> 加载资源，仓库 registry 为 0/0/0 且无 production-approved 变体；改用 legacy catalog 未解析 section 槽位覆盖 save/publish 差异（见 check-pending-slot-save-vs-publish），不新增命令。"
+      },
+      {
+        "id": "v2-real-write-promotion",
+        "status": "not-applicable",
+        "reason": "v2 只有只读 loadBlockSource 与 check 路径，没有 planLocale/writeLocale/promote 入口；无法断言真实 v2 落盘、staging 或 promotion guard，不伪造通过。"
+      },
+      {
+        "id": "v2-ssr-render",
+        "status": "not-applicable",
+        "reason": "v2 没有 SSR/官方渲染入口，现有路径止于 resolvePageBlocks 与 check；不把只读组合结果声明为 v2 正式构建完成。"
+      },
+      {
+        "id": "asset-derived-file-drift",
+        "status": "not-applicable",
+        "reason": "minimal/typical 夹具的 assets/public 只有 .gitkeep，没有真实派生图档位；合成派生文件会引入非真实输入，故只断言原件字节漂移。"
+      },
+      {
+        "id": "adaptation-evidence-disk-load",
+        "status": "not-applicable",
+        "reason": "v2 磁盘加载只产出 style-family 的 templates 文件；adaptation evidence 没有独立磁盘来源，其 digest 维度已由注入资源的 v2-injected-resource-digest 覆盖。"
+      }
+    ],
+    "notExecuted": [
+      {
+        "id": "v1-promotion-first-rename-failure",
+        "status": "not-executed",
+        "reason": "现有注入点只拦 staging→target 的第二次 rename；第一次 rename（旧 dist→.trash）失败会走同一 catch 清理 staging，但本片未断言该分支。"
+      },
+      {
+        "id": "test-e2e",
+        "status": "not-run",
+        "reason": "本轮默认不要求 E2E；未执行，不冒充通过"
+      },
+      {
+        "id": "test-visual",
+        "status": "not-run",
+        "reason": "本轮默认不要求 visual；未执行，不冒充通过"
+      },
+      {
+        "id": "test-desktop",
+        "status": "not-run",
+        "reason": "本轮默认不要求 desktop；未执行，不冒充通过"
+      }
+    ]
+  },
+  "blocks": [
+    {
+      "blockId": "fp-new-03",
+      "mode": "indexed",
+      "imageCount": 2,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-new-03 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-03"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-03"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-04",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat fp-new-04 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-04"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-04"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-05",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-new-05 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for fp-new-05"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of fp-new-05 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-06",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat fp-new-06 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-06"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-06"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-07",
+      "mode": "indexed",
+      "imageCount": 2,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-new-07 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-07"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-07"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-08",
+      "mode": "indexed",
+      "imageCount": 2,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-new-08 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-08"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-08"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-09",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-new-09 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-09"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-09"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-10",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-new-10 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-10"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-10"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-11",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-new-11 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-11"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-11"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-12",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-new-12 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-12"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-12"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-13",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-new-13 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-13"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-13"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-17",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery", "custom"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat fp-new-17 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for fp-new-17"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of fp-new-17 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-18",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery", "home", "custom"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat fp-new-18 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for fp-new-18"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of fp-new-18 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-19",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-new-19 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-19"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-19"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-20",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-new-20 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-20"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-20"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-22",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery", "home", "custom"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat fp-new-22 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for fp-new-22"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of fp-new-22 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-23",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-new-23 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-23"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-23"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-24",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-new-24 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-24"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-24"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-25",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-new-25 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-25"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-25"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-26",
+      "mode": "indexed",
+      "imageCount": 2,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-new-26 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-26"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-26"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-27",
+      "mode": "indexed",
+      "imageCount": 2,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-new-27 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-27"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-27"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-28",
+      "mode": "indexed",
+      "imageCount": 2,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-new-28 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-28"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-28"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-29",
+      "mode": "indexed",
+      "imageCount": 5,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-new-29 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-29"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-29"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-30",
+      "mode": "indexed",
+      "imageCount": 2,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-new-30 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-30"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-30"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-31",
+      "mode": "indexed",
+      "imageCount": 2,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-new-31 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-31"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-31"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-32",
+      "mode": "indexed",
+      "imageCount": 2,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-new-32 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-32"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-32"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-33",
+      "mode": "indexed",
+      "imageCount": 2,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-new-33 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-33"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-33"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-34",
+      "mode": "indexed",
+      "imageCount": 3,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-new-34 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-34"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-34"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-35",
+      "mode": "indexed",
+      "imageCount": 3,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-new-35 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-35"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-35"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-36",
+      "mode": "indexed",
+      "imageCount": 2,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-new-36 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-36"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-36"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-37",
+      "mode": "indexed",
+      "imageCount": 3,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-new-37 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-37"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-37"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-38",
+      "mode": "indexed",
+      "imageCount": 2,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-new-38 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-38"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-38"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-39",
+      "mode": "indexed",
+      "imageCount": 2,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-new-39 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-39"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-39"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-40",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-new-40 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-40"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-40"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-41",
+      "mode": "indexed",
+      "imageCount": 2,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-new-41 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-41"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-41"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-44",
+      "mode": "indexed",
+      "imageCount": 2,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-new-44 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-44"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-44"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-45",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-new-45 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-45"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-45"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-47",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat fp-new-47 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-47"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-47"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-48",
+      "mode": "indexed",
+      "imageCount": 2,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-new-48 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-48"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-48"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-49",
+      "mode": "indexed",
+      "imageCount": 2,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-new-49 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-new-49"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-new-49"
+        }
+      }
+    },
+    {
+      "blockId": "fp-old-17",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-old-17 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-old-17"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-old-17"
+        }
+      }
+    },
+    {
+      "blockId": "fp-old-20",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-old-20 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-old-20"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-old-20"
+        }
+      }
+    },
+    {
+      "blockId": "fp-old-21",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-old-21 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-old-21"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-old-21"
+        }
+      }
+    },
+    {
+      "blockId": "fp-old-24",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-old-24 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-old-24"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-old-24"
+        }
+      }
+    },
+    {
+      "blockId": "fp-old-25",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-old-25 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-old-25"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-old-25"
+        }
+      }
+    },
+    {
+      "blockId": "fp-old-26",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-old-26 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-old-26"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-old-26"
+        }
+      }
+    },
+    {
+      "blockId": "fp-old-28",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat fp-old-28 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-old-28"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-old-28"
+        }
+      }
+    },
+    {
+      "blockId": "fp-old-30",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-old-30 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-old-30"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-old-30"
+        }
+      }
+    },
+    {
+      "blockId": "fp-old-31",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed fp-old-31 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for fp-old-31"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for fp-old-31"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-50",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed hl-new-50 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for hl-new-50"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of hl-new-50 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-51",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed hl-new-51 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for hl-new-51"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of hl-new-51 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-52",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed hl-new-52 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for hl-new-52"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of hl-new-52 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-53",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed hl-new-53 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for hl-new-53"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of hl-new-53 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-54",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed hl-new-54 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for hl-new-54"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of hl-new-54 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-55",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed hl-new-55 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for hl-new-55"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of hl-new-55 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-56",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed hl-new-56 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for hl-new-56"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of hl-new-56 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-57",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed hl-new-57 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for hl-new-57"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of hl-new-57 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-58",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed hl-new-58 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for hl-new-58"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of hl-new-58 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-59",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed hl-new-59 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for hl-new-59"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of hl-new-59 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-61",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed hl-new-61 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for hl-new-61"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of hl-new-61 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-62",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed hl-new-62 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for hl-new-62"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of hl-new-62 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-63",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed hl-new-63 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for hl-new-63"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of hl-new-63 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-64",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed hl-new-64 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for hl-new-64"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of hl-new-64 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-65",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed hl-new-65 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for hl-new-65"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of hl-new-65 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-66",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed hl-new-66 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for hl-new-66"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of hl-new-66 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-67",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed hl-new-67 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for hl-new-67"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of hl-new-67 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-68",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed hl-new-68 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for hl-new-68"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of hl-new-68 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-69",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed hl-new-69 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for hl-new-69"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of hl-new-69 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-70",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed hl-new-70 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for hl-new-70"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of hl-new-70 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "wf-old-01",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery", "home", "custom"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat wf-old-01 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for wf-old-01"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of wf-old-01 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "wf-old-02",
+      "mode": "indexed",
+      "imageCount": 22,
+      "pageKinds": ["custom"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed wf-old-02 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for wf-old-02"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of wf-old-02 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "wf-old-03",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat wf-old-03 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for wf-old-03"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of wf-old-03 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "wf-old-04",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat wf-old-04 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for wf-old-04"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of wf-old-04 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "wf-old-05",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery", "home", "custom"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat wf-old-05 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for wf-old-05"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of wf-old-05 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "wf-old-06",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat wf-old-06 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for wf-old-06"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of wf-old-06 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "wf-old-07",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery", "home", "custom"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat wf-old-07 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for wf-old-07"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of wf-old-07 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "wf-old-08",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat wf-old-08 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for wf-old-08"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of wf-old-08 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "wf-old-09",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat wf-old-09 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for wf-old-09"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of wf-old-09 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "wf-old-10-mosaic",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat wf-old-10-mosaic with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for wf-old-10-mosaic"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of wf-old-10-mosaic independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "wf-old-11",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery", "home", "custom"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat wf-old-11 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for wf-old-11"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of wf-old-11 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "wf-old-12",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery", "home", "custom"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat wf-old-12 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for wf-old-12"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of wf-old-12 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "wf-old-13",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat wf-old-13 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for wf-old-13"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of wf-old-13 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "wf-old-14",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat wf-old-14 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for wf-old-14"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of wf-old-14 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "wf-old-15",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery", "home", "custom"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat wf-old-15 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for wf-old-15"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of wf-old-15 independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "wf-old-16",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery", "home", "custom"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat wf-old-16 with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for wf-old-16"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of wf-old-16 independent on one page"
+        }
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "blockId": "fp-new-01",
+      "adaptationStatus": "adaptation-rejected",
+      "adaptedPath": null,
+      "code": "block.adaptation_unsupported",
+      "severity": "error",
+      "rejectionKind": "html-reference",
+      "isolation": {
+        "adaptedPath": null,
+        "productionStatus": "production-quarantined",
+        "visualStatus": "visually-pending",
+        "fontStatus": "not-reached",
+        "licenseStatus": "unknown",
+        "scriptStatus": "excluded-static-audit-only",
+        "nextStage": "S3-adapter-followup"
+      }
+    },
+    {
+      "blockId": "fp-new-02",
+      "adaptationStatus": "adaptation-rejected",
+      "adaptedPath": null,
+      "code": "block.adaptation_unsupported",
+      "severity": "error",
+      "rejectionKind": "html-reference",
+      "isolation": {
+        "adaptedPath": null,
+        "productionStatus": "production-quarantined",
+        "visualStatus": "visually-pending",
+        "fontStatus": "not-reached",
+        "licenseStatus": "unknown",
+        "scriptStatus": "excluded-static-audit-only",
+        "nextStage": "S3-adapter-followup"
+      }
+    },
+    {
+      "blockId": "fp-new-14",
+      "adaptationStatus": "adaptation-rejected",
+      "adaptedPath": null,
+      "code": "block.adaptation_unsupported",
+      "severity": "error",
+      "rejectionKind": "html-reference",
+      "isolation": {
+        "adaptedPath": null,
+        "productionStatus": "production-quarantined",
+        "visualStatus": "visually-pending",
+        "fontStatus": "not-reached",
+        "licenseStatus": "unknown",
+        "scriptStatus": "excluded-static-audit-only",
+        "nextStage": "S3-adapter-followup"
+      }
+    },
+    {
+      "blockId": "fp-new-15",
+      "adaptationStatus": "adaptation-rejected",
+      "adaptedPath": null,
+      "code": "block.adaptation_unsupported",
+      "severity": "error",
+      "rejectionKind": "selector-global",
+      "isolation": {
+        "adaptedPath": null,
+        "productionStatus": "production-quarantined",
+        "visualStatus": "visually-pending",
+        "fontStatus": "not-reached",
+        "licenseStatus": "unknown",
+        "scriptStatus": "excluded-static-audit-only",
+        "nextStage": "S3-adapter-followup"
+      }
+    },
+    {
+      "blockId": "fp-new-16",
+      "adaptationStatus": "adaptation-rejected",
+      "adaptedPath": null,
+      "code": "block.adaptation_unsupported",
+      "severity": "error",
+      "rejectionKind": "html-reference",
+      "isolation": {
+        "adaptedPath": null,
+        "productionStatus": "production-quarantined",
+        "visualStatus": "visually-pending",
+        "fontStatus": "not-reached",
+        "licenseStatus": "unknown",
+        "scriptStatus": "excluded-static-audit-only",
+        "nextStage": "S3-adapter-followup"
+      }
+    },
+    {
+      "blockId": "fp-new-21",
+      "adaptationStatus": "adaptation-rejected",
+      "adaptedPath": null,
+      "code": "block.adaptation_unsupported",
+      "severity": "error",
+      "rejectionKind": "html-reference",
+      "isolation": {
+        "adaptedPath": null,
+        "productionStatus": "production-quarantined",
+        "visualStatus": "visually-pending",
+        "fontStatus": "not-reached",
+        "licenseStatus": "unknown",
+        "scriptStatus": "excluded-static-audit-only",
+        "nextStage": "S3-adapter-followup"
+      }
+    },
+    {
+      "blockId": "fp-new-42",
+      "adaptationStatus": "adaptation-rejected",
+      "adaptedPath": null,
+      "code": "block.adaptation_unsupported",
+      "severity": "error",
+      "rejectionKind": "html-reference",
+      "isolation": {
+        "adaptedPath": null,
+        "productionStatus": "production-quarantined",
+        "visualStatus": "visually-pending",
+        "fontStatus": "not-reached",
+        "licenseStatus": "unknown",
+        "scriptStatus": "excluded-static-audit-only",
+        "nextStage": "S3-adapter-followup"
+      }
+    },
+    {
+      "blockId": "fp-new-43",
+      "adaptationStatus": "adaptation-rejected",
+      "adaptedPath": null,
+      "code": "block.adaptation_unsupported",
+      "severity": "error",
+      "rejectionKind": "html-reference",
+      "isolation": {
+        "adaptedPath": null,
+        "productionStatus": "production-quarantined",
+        "visualStatus": "visually-pending",
+        "fontStatus": "not-reached",
+        "licenseStatus": "unknown",
+        "scriptStatus": "excluded-static-audit-only",
+        "nextStage": "S3-adapter-followup"
+      }
+    },
+    {
+      "blockId": "fp-new-46",
+      "adaptationStatus": "adaptation-rejected",
+      "adaptedPath": null,
+      "code": "block.adaptation_unsupported",
+      "severity": "error",
+      "rejectionKind": "html-reference",
+      "isolation": {
+        "adaptedPath": null,
+        "productionStatus": "production-quarantined",
+        "visualStatus": "visually-pending",
+        "fontStatus": "not-reached",
+        "licenseStatus": "unknown",
+        "scriptStatus": "excluded-static-audit-only",
+        "nextStage": "S3-adapter-followup"
+      }
+    },
+    {
+      "blockId": "fp-old-18",
+      "adaptationStatus": "adaptation-rejected",
+      "adaptedPath": null,
+      "code": "block.adaptation_unsupported",
+      "severity": "error",
+      "rejectionKind": "html-reference",
+      "isolation": {
+        "adaptedPath": null,
+        "productionStatus": "production-quarantined",
+        "visualStatus": "visually-pending",
+        "fontStatus": "not-reached",
+        "licenseStatus": "unknown",
+        "scriptStatus": "excluded-static-audit-only",
+        "nextStage": "S3-adapter-followup"
+      }
+    },
+    {
+      "blockId": "fp-old-19",
+      "adaptationStatus": "adaptation-rejected",
+      "adaptedPath": null,
+      "code": "block.adaptation_unsupported",
+      "severity": "error",
+      "rejectionKind": "html-reference",
+      "isolation": {
+        "adaptedPath": null,
+        "productionStatus": "production-quarantined",
+        "visualStatus": "visually-pending",
+        "fontStatus": "not-reached",
+        "licenseStatus": "unknown",
+        "scriptStatus": "excluded-static-audit-only",
+        "nextStage": "S3-adapter-followup"
+      }
+    },
+    {
+      "blockId": "fp-old-22",
+      "adaptationStatus": "adaptation-rejected",
+      "adaptedPath": null,
+      "code": "block.adaptation_unsupported",
+      "severity": "error",
+      "rejectionKind": "html-reference",
+      "isolation": {
+        "adaptedPath": null,
+        "productionStatus": "production-quarantined",
+        "visualStatus": "visually-pending",
+        "fontStatus": "not-reached",
+        "licenseStatus": "unknown",
+        "scriptStatus": "excluded-static-audit-only",
+        "nextStage": "S3-adapter-followup"
+      }
+    },
+    {
+      "blockId": "fp-old-23",
+      "adaptationStatus": "adaptation-rejected",
+      "adaptedPath": null,
+      "code": "block.adaptation_unsupported",
+      "severity": "error",
+      "rejectionKind": "html-reference",
+      "isolation": {
+        "adaptedPath": null,
+        "productionStatus": "production-quarantined",
+        "visualStatus": "visually-pending",
+        "fontStatus": "not-reached",
+        "licenseStatus": "unknown",
+        "scriptStatus": "excluded-static-audit-only",
+        "nextStage": "S3-adapter-followup"
+      }
+    },
+    {
+      "blockId": "fp-old-27",
+      "adaptationStatus": "adaptation-rejected",
+      "adaptedPath": null,
+      "code": "block.adaptation_unsupported",
+      "severity": "error",
+      "rejectionKind": "html-reference",
+      "isolation": {
+        "adaptedPath": null,
+        "productionStatus": "production-quarantined",
+        "visualStatus": "visually-pending",
+        "fontStatus": "not-reached",
+        "licenseStatus": "unknown",
+        "scriptStatus": "excluded-static-audit-only",
+        "nextStage": "S3-adapter-followup"
+      }
+    },
+    {
+      "blockId": "fp-old-29",
+      "adaptationStatus": "adaptation-rejected",
+      "adaptedPath": null,
+      "code": "block.adaptation_unsupported",
+      "severity": "error",
+      "rejectionKind": "html-reference",
+      "isolation": {
+        "adaptedPath": null,
+        "productionStatus": "production-quarantined",
+        "visualStatus": "visually-pending",
+        "fontStatus": "not-reached",
+        "licenseStatus": "unknown",
+        "scriptStatus": "excluded-static-audit-only",
+        "nextStage": "S3-adapter-followup"
+      }
+    },
+    {
+      "blockId": "hl-new-60",
+      "adaptationStatus": "adaptation-rejected",
+      "adaptedPath": null,
+      "code": "block.adaptation_unsupported",
+      "severity": "error",
+      "rejectionKind": "html-reference",
+      "isolation": {
+        "adaptedPath": null,
+        "productionStatus": "production-quarantined",
+        "visualStatus": "visually-pending",
+        "fontStatus": "not-reached",
+        "licenseStatus": "unknown",
+        "scriptStatus": "excluded-static-audit-only",
+        "nextStage": "S3-adapter-followup"
+      }
+    }
+  ],
+  "references": [
+    {
+      "id": "ref-explicit-assets",
+      "status": "covered",
+      "pixelClosure": true,
+      "guardOnly": false,
+      "expectedCodes": [],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › collects explicit assets, fixed works, follow collections, entity fields and links with actual kinds and targets",
+      "notes": "显式 assets 绑定 A4 进 P1 的 assetIds（与作品封面 A1/A2 并列），说明 assets 绑定直接消费像素。"
+    },
+    {
+      "id": "ref-fixed-works",
+      "status": "covered",
+      "pixelClosure": true,
+      "guardOnly": false,
+      "expectedCodes": [],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › collects explicit assets, fixed works, follow collections, entity fields and links with actual kinds and targets",
+      "notes": "fixed works 绑定 W1 消费作品及封面 A1；P2 legacy gallery 的 WORK_ID 消费单幅作品封面 A6。"
+    },
+    {
+      "id": "ref-follow-collection-descendants",
+      "status": "covered",
+      "pixelClosure": true,
+      "guardOnly": false,
+      "expectedCodes": [],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › collects explicit assets, fixed works, follow collections, entity fields and links with actual kinds and targets",
+      "notes": "content 跟合集 C1（includeDescendants true）展开 W1 与后代 C2 的 W2，像素 A1/A2 进闭包；逐块守卫引用只记顶层 C1。"
+    },
+    {
+      "id": "ref-entity-field-work-title",
+      "status": "covered",
+      "pixelClosure": "partial",
+      "guardOnly": false,
+      "expectedCodes": [],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › collects explicit assets, fixed works, follow collections, entity fields and links with actual kinds and targets",
+      "notes": "entity-field work W2 field title 记 work 引用并消费作品成员关系（workIds 含 W2），但不消费图片像素，故 pixelClosure=partial。"
+    },
+    {
+      "id": "ref-entity-field-asset-text",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": false,
+      "expectedCodes": [],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › keeps guard-only references and unexpanded series members out of the page pixel closure",
+      "notes": "entity-field asset A5 field text 只记 asset 引用；A5 不进 P1 的 assetIds，删除仍受页面引用守卫。"
+    },
+    {
+      "id": "ref-links-page",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": false,
+      "expectedCodes": [],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › collects explicit assets, fixed works, follow collections, entity fields and links with actual kinds and targets",
+      "notes": "links 的 page 目标 P2 进 references（kind=page）与 dependencies.references，不消费像素。"
+    },
+    {
+      "id": "ref-links-work",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": false,
+      "expectedCodes": [],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › collects explicit assets, fixed works, follow collections, entity fields and links with actual kinds and targets",
+      "notes": "links 的 work 目标 WORK_ID 只记引用，不把作品或封面拉进依赖闭包。"
+    },
+    {
+      "id": "ref-links-block-anchor",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": true,
+      "expectedCodes": [],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › collects explicit assets, fixed works, follow collections, entity fields and links with actual kinds and targets",
+      "notes": "links 的 block-anchor 跨页指向 P2/I9，记 instance 引用并带 targetPageId=P2；锚点实例只受删除守卫，不消费像素。"
+    },
+    {
+      "id": "ref-legacy-catalog-page",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": true,
+      "expectedCodes": [],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › collects explicit assets, fixed works, follow collections, entity fields and links with actual kinds and targets",
+      "notes": "legacyPayload catalog 条目的 page 目标 TARGET_PAGE_ID 记 page 引用（无 targetPageId），目标页不进依赖闭包。"
+    },
+    {
+      "id": "ref-legacy-catalog-asset",
+      "status": "covered",
+      "pixelClosure": true,
+      "guardOnly": false,
+      "expectedCodes": [],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › collects explicit assets, fixed works, follow collections, entity fields and links with actual kinds and targets",
+      "notes": "目录条目图 CATALOG_ASSET_ID 消费像素，P2 的 assetIds 含它。"
+    },
+    {
+      "id": "ref-legacy-catalog-section-anchor",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": true,
+      "expectedCodes": [],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › collects explicit assets, fixed works, follow collections, entity fields and links with actual kinds and targets",
+      "notes": "catalog 的 section 目标映射到同页第 N 个 legacy-module 实例 I12，记 instance 引用 targetPageId=P2；只进守卫。"
+    },
+    {
+      "id": "ref-legacy-section-follow",
+      "status": "covered",
+      "pixelClosure": true,
+      "guardOnly": false,
+      "expectedCodes": [],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › collects explicit assets, fixed works, follow collections, entity fields and links with actual kinds and targets",
+      "notes": "P2 legacy section 跟 SECTION_COLLECTION_ID（includeDescendants true），消费 W2 的成员像素 A2/A3。"
+    },
+    {
+      "id": "ref-legacy-gallery-fixed",
+      "status": "covered",
+      "pixelClosure": true,
+      "guardOnly": false,
+      "expectedCodes": [],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › collects explicit assets, fixed works, follow collections, entity fields and links with actual kinds and targets",
+      "notes": "P2 legacy gallery fixed WORK_ID 消费单幅作品封面 A6。"
+    },
+    {
+      "id": "ref-unexpanded-series-member",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": true,
+      "expectedCodes": [],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › keeps guard-only references and unexpanded series members out of the page pixel closure",
+      "notes": "A3 是 W2 的未展开成员（P1 只展开封面 A2），不进 P1 assetIds；A3 在 P2 因 section 展开 members 被消费，差异来自展开方式而非引用种类。"
+    },
+    {
+      "id": "ref-recipe-slot-not-reference",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": false,
+      "expectedCodes": [],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › does not treat recipe slots or text values that look like ids as references",
+      "notes": "设计块空 bindings、text 值 'W2'/'W3'、无 id 的 entity-field 与 current-work 都不产生引用；recipe 待定槽位不是引用，也不会挡住删除。"
+    },
+    {
+      "id": "guard-asset-explicit",
+      "status": "covered",
+      "pixelClosure": true,
+      "guardOnly": false,
+      "expectedCodes": ["media.delete_blocked_by_reference"],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › guards assets, fixed works, collections and externally anchored instances across pages",
+      "notes": "删除 A4（assets 绑定）与 A5（entity-field asset）都得到 media.delete_blocked_by_reference，target 指页面 P1。"
+    },
+    {
+      "id": "guard-legacy-catalog-asset",
+      "status": "covered",
+      "pixelClosure": true,
+      "guardOnly": false,
+      "expectedCodes": ["media.delete_blocked_by_reference"],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › guards assets, fixed works, collections and externally anchored instances across pages",
+      "notes": "删除 CATALOG_ASSET_ID（P2 legacy catalog 条目图）被 media.delete_blocked_by_reference 挡住，target 指 P2。"
+    },
+    {
+      "id": "guard-fixed-work",
+      "status": "covered",
+      "pixelClosure": true,
+      "guardOnly": false,
+      "expectedCodes": ["block.binding_missing"],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › guards assets, fixed works, collections and externally anchored instances across pages",
+      "notes": "删除 W1 只得到一条 block.binding_missing（target P1，inputName fixed）：合集成员不展开，content 绑定只记 C1。"
+    },
+    {
+      "id": "guard-legacy-gallery-work",
+      "status": "covered",
+      "pixelClosure": true,
+      "guardOnly": false,
+      "expectedCodes": ["block.binding_missing"],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › guards assets, fixed works, collections and externally anchored instances across pages",
+      "notes": "删除 WORK_ID 同时命中 P1 nav links 与 P2 legacy gallery fixed，得到两条 block.binding_missing。"
+    },
+    {
+      "id": "guard-collection-page-and-children",
+      "status": "covered",
+      "pixelClosure": true,
+      "guardOnly": false,
+      "expectedCodes": ["collection.delete_blocked_by_page", "collection.has_children"],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › guards assets, fixed works, collections and externally anchored instances across pages",
+      "notes": "删除 C1 返回 delete_blocked_by_page（P1）与 has_children（C2）；删除 SECTION_COLLECTION_ID 只返回 delete_blocked_by_page（P2）。"
+    },
+    {
+      "id": "guard-instance-anchor-cross-page",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": true,
+      "expectedCodes": ["block.binding_missing"],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › guards assets, fixed works, collections and externally anchored instances across pages",
+      "notes": "删除 I9 返回 block.binding_missing（target P1、instanceId I1、inputName nav）；删除 I12 返回 target P2、instanceId I10、inputName entry-1。"
+    },
+    {
+      "id": "guard-release-after-anchor",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": true,
+      "expectedCodes": [],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › releases instance deletion after external anchors are removed and never deletes entities or cascades",
+      "notes": "移除 P1 nav 后 I9 删除返回 []；删除自身页内实例 I1/I10/I11 始终 []，说明守卫随锚点解除。"
+    },
+    {
+      "id": "guard-no-entity-cascade",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": false,
+      "expectedCodes": [],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › releases instance deletion after external anchors are removed and never deletes entities or cascades",
+      "notes": "实例删除不产生实体或级联删除：快照 JSON 不变，works/collections/assets/pages 数量与内容不变。"
+    },
+    {
+      "id": "existing-coverage-deletion-guards",
+      "status": "existing-coverage",
+      "pixelClosure": true,
+      "guardOnly": false,
+      "expectedCodes": [
+        "media.delete_blocked_by_reference",
+        "block.binding_missing",
+        "collection.delete_blocked_by_page",
+        "collection.has_children"
+      ],
+      "test": "tests/unit/validation/block-references.test.ts › block deletion guards › guards assets, fixed works, followed collections and linked instances across pages",
+      "notes": "既有守卫测试已覆盖显式素材、固定作品、合集与锚点实例；本分片补实体字段、legacyPayload 与逐字段断言，不重复其断言。"
+    },
+    {
+      "id": "existing-coverage-cli-delete",
+      "status": "existing-coverage",
+      "pixelClosure": false,
+      "guardOnly": true,
+      "expectedCodes": ["block.binding_missing"],
+      "test": "tests/unit/skill-cli/block-snapshot.test.ts › source snapshot promotion guard › loads and checks a migrated v2 snapshot without invoking a renderer or modifying source files",
+      "notes": "既有 CLI 工作删除测试已覆盖 v2 迁移项目里 legacy gallery 引用导致的 block.binding_missing。"
+    }
+  ],
+  "checks": [
+    {
+      "id": "check-locale-same-snapshot",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": false,
+      "expectedCodes": ["block.binding_missing"],
+      "test": "tests/unit/checks/s4-check-matrix.test.ts › S4 check matrix › resolves both locales from one snapshot and changes only the locale address fact",
+      "notes": "locales ['zh','en'] 从同一 snapshot 解析：页面序列、snapshotDigest、依赖集合与块结构一致；差异只有 en 缺 P2 地址产生的一条 binding_missing（kind=address）。"
+    },
+    {
+      "id": "check-only-chk10-isolation",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": false,
+      "expectedCodes": ["block.incompatible"],
+      "test": "tests/unit/checks/s4-check-matrix.test.ts › S4 check matrix › returns only CHK-10 when selected and still proves its conditions are live",
+      "notes": "同一输入先用 only CHK-03/CHK-08 证明 address.duplicate 与 work.series_single_member 条件成立，再断言 only CHK-10 只返回一条 CHK-10，且不夹带这两条诊断或 W16-BLOCK 结论。"
+    },
+    {
+      "id": "check-chk10-executed",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": false,
+      "expectedCodes": ["block.incompatible"],
+      "test": "tests/unit/checks/s4-check-matrix.test.ts › S4 check matrix › returns only CHK-10 when selected and still proves its conditions are live",
+      "notes": "CHK-10 结论带实际 block save/source 诊断（block.incompatible）、verdict=fail、level=source、64 位 inputDigest，不存在未执行的通过。"
+    },
+    {
+      "id": "check-block-diagnostics",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": false,
+      "expectedCodes": [
+        "block.incompatible",
+        "block.params_invalid",
+        "block.binding_missing",
+        "block.content_insufficient",
+        "block.empty",
+        "block.overflow",
+        "block.fallback_unconfirmed"
+      ],
+      "test": "tests/unit/checks/s4-check-matrix.test.ts › S4 check matrix › reports the seven S4 block diagnostics with four fields, known codes and localized messages",
+      "notes": "七个 S4 block code 均由真实页面触发：resource-missing、params schema、缺作品、空绑定、minItems、maxItems、未确认 fallback；逐条断言四字段、isKnownCode、target 与 params。"
+    },
+    {
+      "id": "check-diagnostics-i18n",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": false,
+      "expectedCodes": [],
+      "test": "tests/unit/checks/s4-check-matrix.test.ts › S4 check matrix › reports the seven S4 block diagnostics with four fields, known codes and localized messages",
+      "notes": "对 en 与 zh-CN diagnostics.json 逐码查表：存在、非空、占位符集合一致，且每个占位符都能在对应诊断 params 中找到。"
+    },
+    {
+      "id": "check-audit-consistency",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": false,
+      "expectedCodes": [],
+      "test": "tests/unit/checks/s4-check-matrix.test.ts › S4 check matrix › keeps the static audit matrix consistent with the tests and diagnostic catalogue",
+      "notes": "静态矩阵自检：ID 唯一、状态/闭包取值合法、expectedCodes 均为已知 code、covered 记录对应测试文件与 describe/it 存在、code 清单与诊断目录一致。"
+    },
+    {
+      "id": "check-v2-readonly-save",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": false,
+      "expectedCodes": [],
+      "test": "tests/unit/skill-cli/s4-readonly-check-matrix.test.ts › S4 readonly check matrix › runs a v2 save check without touching project bytes, page bytes, mtimes, dist or staging",
+      "notes": "v2 迁移项目 check --level save：project.json 与页面字节/mtime 不变，预置 dist 哨兵字节不变，不产生 .staging 与 .lock。"
+    },
+    {
+      "id": "check-pending-slot-save-vs-publish",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": true,
+      "expectedCodes": ["block.binding_missing"],
+      "test": "tests/unit/skill-cli/s4-readonly-check-matrix.test.ts › S4 readonly check matrix › keeps a pending legacy catalog slot passing at save while publish reports the missing binding",
+      "notes": "legacy catalog 的待定 section 槽位（index 无对应 legacy-module）在 save 级通过，publish 级报 block.binding_missing 并退出 1；两轮都不改源文件。"
+    },
+    {
+      "id": "check-only-cli-isolation",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": false,
+      "expectedCodes": ["block.params_invalid"],
+      "test": "tests/unit/skill-cli/s4-readonly-check-matrix.test.ts › S4 readonly check matrix › runs only CHK-10 in a v2 project and still executes the block contract",
+      "notes": "check --only CHK-10 只返回 CHK-10 结论，无 W16-BLOCK-*；输入里非法 legacyPayload 触发 block.params_invalid，证明 CHK-10 真执行并退出 1。"
+    },
+    {
+      "id": "existing-coverage-v2-save-readonly",
+      "status": "existing-coverage",
+      "pixelClosure": false,
+      "guardOnly": false,
+      "expectedCodes": [],
+      "test": "tests/unit/skill-cli/block-snapshot.test.ts › source snapshot promotion guard › loads and checks a migrated v2 snapshot without invoking a renderer or modifying source files",
+      "notes": "既有测试已覆盖 v2 迁移项目的 save 只读检查与不写 dist；本分片改用预置 dist 哨兵、mtime 与 .staging/.lock 角度，不重复其断言。"
+    },
+    {
+      "id": "check-design-recipe-pending-slot",
+      "status": "not-applicable",
+      "pixelClosure": false,
+      "guardOnly": false,
+      "expectedCodes": [],
+      "test": null,
+      "notes": "真实 CLI 无法构造 design recipe 待定槽位：loadBlockSource 只从 templates/style-families/<id>/<version> 加载资源，仓库 registry 为 0/0/0 且无 production-approved 变体；改用 legacy catalog 未解析 section 槽位覆盖 save/publish 差异（见 check-pending-slot-save-vs-publish），不新增命令。"
+    }
+  ],
+  "diagnostics": {
+    "fields": ["code", "params", "severity", "target"],
+    "blockCodes": [
+      "block.incompatible",
+      "block.params_invalid",
+      "block.binding_missing",
+      "block.content_insufficient",
+      "block.empty",
+      "block.overflow",
+      "block.fallback_unconfirmed"
+    ],
+    "i18n": {
+      "locales": [
+        {
+          "locale": "en",
+          "path": "packages/i18n/src/messages/en/diagnostics.json"
+        },
+        {
+          "locale": "zh-CN",
+          "path": "packages/i18n/src/messages/zh-CN/diagnostics.json"
+        }
+      ]
+    },
+    "coverage": [
+      {
+        "code": "block.incompatible",
+        "test": "tests/unit/checks/s4-check-matrix.test.ts › S4 check matrix › reports the seven S4 block diagnostics with four fields, known codes and localized messages",
+        "trigger": "variantId 'absent' 无对应资源（resource-missing）"
+      },
+      {
+        "code": "block.params_invalid",
+        "test": "tests/unit/checks/s4-check-matrix.test.ts › S4 check matrix › reports the seven S4 block diagnostics with four fields, known codes and localized messages",
+        "trigger": "params { zoom: 2 } 未通过 resolveParams"
+      },
+      {
+        "code": "block.binding_missing",
+        "test": "tests/unit/checks/s4-check-matrix.test.ts › S4 check matrix › reports the seven S4 block diagnostics with four fields, known codes and localized messages",
+        "trigger": "works 绑定引用不存在的作品 'absent'"
+      },
+      {
+        "code": "block.content_insufficient",
+        "test": "tests/unit/checks/s4-check-matrix.test.ts › S4 check matrix › reports the seven S4 block diagnostics with four fields, known codes and localized messages",
+        "trigger": "minItems 4 但只有 1 项"
+      },
+      {
+        "code": "block.empty",
+        "test": "tests/unit/checks/s4-check-matrix.test.ts › S4 check matrix › reports the seven S4 block diagnostics with four fields, known codes and localized messages",
+        "trigger": "required content 绑定空 works 数组（neutral-empty）"
+      },
+      {
+        "code": "block.overflow",
+        "test": "tests/unit/checks/s4-check-matrix.test.ts › S4 check matrix › reports the seven S4 block diagnostics with four fields, known codes and localized messages",
+        "trigger": "maxItems 1 但有 2 个作品"
+      },
+      {
+        "code": "block.fallback_unconfirmed",
+        "test": "tests/unit/checks/s4-check-matrix.test.ts › S4 check matrix › reports the seven S4 block diagnostics with four fields, known codes and localized messages",
+        "trigger": "neutral-insufficient + 不匹配的 fallback acknowledgedDigest（digest-mismatch）"
+      }
+    ]
+  },
+  "freshness": {
+    "layerValues": ["in-memory", "disk-guard"],
+    "scopeValues": ["content", "project", "templates", "renderer", "assets"],
+    "pageIds": ["P1", "P2", "P3", "P4", "W2"],
+    "locales": ["zh", "en"],
+    "scenarios": [
+      {
+        "id": "asset-pixels",
+        "kind": "freshness",
+        "change": "把 A1 像素 sha256 改掉（W1 封面；P1/P4 消费）",
+        "verificationLayer": "in-memory",
+        "scope": ["assets"],
+        "pages": [
+          {
+            "pageId": "P1",
+            "locale": "zh",
+            "expected": "stale",
+            "scopes": ["assets"]
+          },
+          {
+            "pageId": "P1",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["assets"]
+          },
+          {
+            "pageId": "P2",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P2",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P4",
+            "locale": "zh",
+            "expected": "stale",
+            "scopes": ["assets"]
+          },
+          {
+            "pageId": "P4",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["assets"]
+          },
+          {
+            "pageId": "W2",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "W2",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          }
+        ],
+        "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › asset-pixels",
+        "status": "asserted"
+      },
+      {
+        "id": "asset-alt",
+        "kind": "freshness",
+        "change": "把 A1 标题（alt）改掉",
+        "verificationLayer": "in-memory",
+        "scope": ["content"],
+        "pages": [
+          {
+            "pageId": "P1",
+            "locale": "zh",
+            "expected": "stale",
+            "scopes": ["content"]
+          },
+          {
+            "pageId": "P1",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["content"]
+          },
+          {
+            "pageId": "P2",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P2",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P4",
+            "locale": "zh",
+            "expected": "stale",
+            "scopes": ["content"]
+          },
+          {
+            "pageId": "P4",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["content"]
+          },
+          {
+            "pageId": "W2",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "W2",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          }
+        ],
+        "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › asset-alt",
+        "status": "asserted"
+      },
+      {
+        "id": "unreferenced-asset",
+        "kind": "freshness",
+        "change": "改未被任何块引用的 A4 标题与像素",
+        "verificationLayer": "in-memory",
+        "scope": ["assets"],
+        "pages": [
+          {
+            "pageId": "P1",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P1",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P2",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P2",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P4",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P4",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "W2",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "W2",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          }
+        ],
+        "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › unreferenced-asset",
+        "status": "asserted"
+      },
+      {
+        "id": "work-title",
+        "kind": "freshness",
+        "change": "把 W1 标题改名",
+        "verificationLayer": "in-memory",
+        "scope": ["content"],
+        "pages": [
+          {
+            "pageId": "P1",
+            "locale": "zh",
+            "expected": "stale",
+            "scopes": ["content"]
+          },
+          {
+            "pageId": "P1",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["content"]
+          },
+          {
+            "pageId": "P2",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P2",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P4",
+            "locale": "zh",
+            "expected": "stale",
+            "scopes": ["content"]
+          },
+          {
+            "pageId": "P4",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["content"]
+          },
+          {
+            "pageId": "W2",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "W2",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          }
+        ],
+        "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › work-title",
+        "status": "asserted"
+      },
+      {
+        "id": "work-text-en",
+        "kind": "freshness",
+        "change": "把 W1 的 en 文字改掉",
+        "verificationLayer": "in-memory",
+        "scope": ["content"],
+        "pages": [
+          {
+            "pageId": "P1",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P1",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["content"]
+          },
+          {
+            "pageId": "P2",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P2",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P4",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P4",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["content"]
+          },
+          {
+            "pageId": "W2",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "W2",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          }
+        ],
+        "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › work-text-en",
+        "status": "asserted"
+      },
+      {
+        "id": "series-members-order",
+        "kind": "freshness",
+        "change": "重排 W2 members（A2/A3 顺序）",
+        "verificationLayer": "in-memory",
+        "scope": ["content", "assets"],
+        "pages": [
+          {
+            "pageId": "P1",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P1",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P2",
+            "locale": "zh",
+            "expected": "stale",
+            "scopes": ["content", "assets"]
+          },
+          {
+            "pageId": "P2",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["content", "assets"]
+          },
+          {
+            "pageId": "P3",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P4",
+            "locale": "zh",
+            "expected": "stale",
+            "scopes": ["content", "assets"]
+          },
+          {
+            "pageId": "P4",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["content", "assets"]
+          },
+          {
+            "pageId": "W2",
+            "locale": "zh",
+            "expected": "stale",
+            "scopes": ["content"]
+          },
+          {
+            "pageId": "W2",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["content"]
+          }
+        ],
+        "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › series-members-order",
+        "status": "asserted"
+      },
+      {
+        "id": "series-cover-explicit",
+        "kind": "freshness",
+        "change": "把 W2 coverAssetId 显式指向 A3",
+        "verificationLayer": "in-memory",
+        "scope": ["content", "assets"],
+        "pages": [
+          {
+            "pageId": "P1",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P1",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P2",
+            "locale": "zh",
+            "expected": "stale",
+            "scopes": ["content", "assets"]
+          },
+          {
+            "pageId": "P2",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["content", "assets"]
+          },
+          {
+            "pageId": "P3",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P4",
+            "locale": "zh",
+            "expected": "stale",
+            "scopes": ["content", "assets"]
+          },
+          {
+            "pageId": "P4",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["content", "assets"]
+          },
+          {
+            "pageId": "W2",
+            "locale": "zh",
+            "expected": "stale",
+            "scopes": ["content"]
+          },
+          {
+            "pageId": "W2",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["content"]
+          }
+        ],
+        "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › series-cover-explicit",
+        "status": "asserted"
+      },
+      {
+        "id": "follow-child-detach",
+        "kind": "freshness",
+        "change": "把子合集 C2 从 C1 下摘出（parentId=null）；被移除作品的地址依赖随之消失（project）",
+        "verificationLayer": "in-memory",
+        "scope": ["content", "assets"],
+        "pages": [
+          {
+            "pageId": "P1",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P1",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P2",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P2",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P4",
+            "locale": "zh",
+            "expected": "stale",
+            "scopes": ["content", "project", "assets"]
+          },
+          {
+            "pageId": "P4",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["content", "project", "assets"]
+          },
+          {
+            "pageId": "W2",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "W2",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          }
+        ],
+        "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › follow-child-detach",
+        "status": "asserted"
+      },
+      {
+        "id": "follow-members-add",
+        "kind": "freshness",
+        "change": "C1 的 workIds 增加 W2（子合集不变）",
+        "verificationLayer": "in-memory",
+        "scope": ["content"],
+        "pages": [
+          {
+            "pageId": "P1",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P1",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P2",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P2",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P4",
+            "locale": "zh",
+            "expected": "stale",
+            "scopes": ["content"]
+          },
+          {
+            "pageId": "P4",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["content"]
+          },
+          {
+            "pageId": "W2",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "W2",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          }
+        ],
+        "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › follow-members-add",
+        "status": "asserted"
+      },
+      {
+        "id": "unrelated-collection",
+        "kind": "freshness",
+        "change": "新增与任何页面无关的合集 C3",
+        "verificationLayer": "in-memory",
+        "scope": ["content"],
+        "pages": [
+          {
+            "pageId": "P1",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P1",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P2",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P2",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P4",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P4",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "W2",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "W2",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          }
+        ],
+        "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › unrelated-collection",
+        "status": "asserted"
+      },
+      {
+        "id": "withdrawn-collection",
+        "kind": "freshness",
+        "change": "撤下 C2（P4 的 follow 子集）；被移除作品的地址依赖随之消失（project）",
+        "verificationLayer": "in-memory",
+        "scope": ["content", "assets"],
+        "pages": [
+          {
+            "pageId": "P1",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P1",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P2",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P2",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P4",
+            "locale": "zh",
+            "expected": "stale",
+            "scopes": ["content", "project", "assets"]
+          },
+          {
+            "pageId": "P4",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["content", "project", "assets"]
+          },
+          {
+            "pageId": "W2",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "W2",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          }
+        ],
+        "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › withdrawn-collection",
+        "status": "asserted"
+      },
+      {
+        "id": "footer-en",
+        "kind": "freshness",
+        "change": "改 en 页脚",
+        "verificationLayer": "in-memory",
+        "scope": ["project"],
+        "pages": [
+          {
+            "pageId": "P1",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P1",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["project"]
+          },
+          {
+            "pageId": "P2",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P2",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["project"]
+          },
+          {
+            "pageId": "P3",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["project"]
+          },
+          {
+            "pageId": "P4",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P4",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["project"]
+          },
+          {
+            "pageId": "W2",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "W2",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["project"]
+          }
+        ],
+        "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › footer-en",
+        "status": "asserted"
+      },
+      {
+        "id": "footer-zh",
+        "kind": "freshness",
+        "change": "改 zh 页脚",
+        "verificationLayer": "in-memory",
+        "scope": ["project"],
+        "pages": [
+          {
+            "pageId": "P1",
+            "locale": "zh",
+            "expected": "stale",
+            "scopes": ["project"]
+          },
+          {
+            "pageId": "P1",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P2",
+            "locale": "zh",
+            "expected": "stale",
+            "scopes": ["project"]
+          },
+          {
+            "pageId": "P2",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "zh",
+            "expected": "stale",
+            "scopes": ["project"]
+          },
+          {
+            "pageId": "P3",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P4",
+            "locale": "zh",
+            "expected": "stale",
+            "scopes": ["project"]
+          },
+          {
+            "pageId": "P4",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "W2",
+            "locale": "zh",
+            "expected": "stale",
+            "scopes": ["project"]
+          },
+          {
+            "pageId": "W2",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          }
+        ],
+        "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › footer-zh",
+        "status": "asserted"
+      },
+      {
+        "id": "nav-label-en",
+        "kind": "freshness",
+        "change": "改 P4 导航项的 en 标签",
+        "verificationLayer": "in-memory",
+        "scope": ["project"],
+        "pages": [
+          {
+            "pageId": "P1",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P1",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["project"]
+          },
+          {
+            "pageId": "P2",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P2",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["project"]
+          },
+          {
+            "pageId": "P3",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["project"]
+          },
+          {
+            "pageId": "P4",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P4",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["project"]
+          },
+          {
+            "pageId": "W2",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "W2",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["project"]
+          }
+        ],
+        "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › nav-label-en",
+        "status": "asserted"
+      },
+      {
+        "id": "address-hidden-en",
+        "kind": "freshness",
+        "change": "改撤下页 P3 的 en 地址",
+        "verificationLayer": "in-memory",
+        "scope": ["project"],
+        "pages": [
+          {
+            "pageId": "P1",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P1",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P2",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P2",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["project"]
+          },
+          {
+            "pageId": "P4",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P4",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "W2",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "W2",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          }
+        ],
+        "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › address-hidden-en",
+        "status": "asserted"
+      },
+      {
+        "id": "page-title",
+        "kind": "freshness",
+        "change": "改 P2 页面标题",
+        "verificationLayer": "in-memory",
+        "scope": ["content"],
+        "pages": [
+          {
+            "pageId": "P1",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P1",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P2",
+            "locale": "zh",
+            "expected": "stale",
+            "scopes": ["content"]
+          },
+          {
+            "pageId": "P2",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["content"]
+          },
+          {
+            "pageId": "P3",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P4",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P4",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "W2",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "W2",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          }
+        ],
+        "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › page-title",
+        "status": "asserted"
+      },
+      {
+        "id": "page-intro-zh",
+        "kind": "freshness",
+        "change": "改 P2 的 zh intro（实体字段消费）",
+        "verificationLayer": "in-memory",
+        "scope": ["content"],
+        "pages": [
+          {
+            "pageId": "P1",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P1",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P2",
+            "locale": "zh",
+            "expected": "stale",
+            "scopes": ["content"]
+          },
+          {
+            "pageId": "P2",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P4",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P4",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "W2",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "W2",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          }
+        ],
+        "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › page-intro-zh",
+        "status": "asserted"
+      },
+      {
+        "id": "entity-field-intro-en",
+        "kind": "freshness",
+        "change": "改 P2 的 en intro（实体字段消费）",
+        "verificationLayer": "in-memory",
+        "scope": ["content"],
+        "pages": [
+          {
+            "pageId": "P1",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P1",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P2",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P2",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["content"]
+          },
+          {
+            "pageId": "P3",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P4",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P4",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "W2",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "W2",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          }
+        ],
+        "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › entity-field-intro-en",
+        "status": "asserted"
+      },
+      {
+        "id": "template-wall-digest",
+        "kind": "freshness",
+        "change": "改 wall 块资源 digest",
+        "verificationLayer": "in-memory",
+        "scope": ["templates"],
+        "pages": [
+          {
+            "pageId": "P1",
+            "locale": "zh",
+            "expected": "stale",
+            "scopes": ["templates"]
+          },
+          {
+            "pageId": "P1",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["templates"]
+          },
+          {
+            "pageId": "P2",
+            "locale": "zh",
+            "expected": "stale",
+            "scopes": ["templates"]
+          },
+          {
+            "pageId": "P2",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["templates"]
+          },
+          {
+            "pageId": "P3",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P4",
+            "locale": "zh",
+            "expected": "stale",
+            "scopes": ["templates"]
+          },
+          {
+            "pageId": "P4",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["templates"]
+          },
+          {
+            "pageId": "W2",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "W2",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          }
+        ],
+        "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › template-wall-digest",
+        "status": "asserted"
+      },
+      {
+        "id": "template-detail-adapter",
+        "kind": "freshness",
+        "change": "改 detail 块资源 adapterVersion",
+        "verificationLayer": "in-memory",
+        "scope": ["templates"],
+        "pages": [
+          {
+            "pageId": "P1",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P1",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P2",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P2",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P4",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P4",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "W2",
+            "locale": "zh",
+            "expected": "stale",
+            "scopes": ["templates"]
+          },
+          {
+            "pageId": "W2",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["templates"]
+          }
+        ],
+        "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › template-detail-adapter",
+        "status": "asserted"
+      },
+      {
+        "id": "renderer-tool-version",
+        "kind": "freshness",
+        "change": "改 toolVersion（渲染器指纹）",
+        "verificationLayer": "in-memory",
+        "scope": ["renderer"],
+        "pages": [
+          {
+            "pageId": "P1",
+            "locale": "zh",
+            "expected": "stale",
+            "scopes": ["renderer"]
+          },
+          {
+            "pageId": "P1",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["renderer"]
+          },
+          {
+            "pageId": "P2",
+            "locale": "zh",
+            "expected": "stale",
+            "scopes": ["renderer"]
+          },
+          {
+            "pageId": "P2",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["renderer"]
+          },
+          {
+            "pageId": "P3",
+            "locale": "zh",
+            "expected": "stale",
+            "scopes": ["renderer"]
+          },
+          {
+            "pageId": "P3",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["renderer"]
+          },
+          {
+            "pageId": "P4",
+            "locale": "zh",
+            "expected": "stale",
+            "scopes": ["renderer"]
+          },
+          {
+            "pageId": "P4",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["renderer"]
+          },
+          {
+            "pageId": "W2",
+            "locale": "zh",
+            "expected": "stale",
+            "scopes": ["renderer"]
+          },
+          {
+            "pageId": "W2",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["renderer"]
+          }
+        ],
+        "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › renderer-tool-version",
+        "status": "asserted"
+      },
+      {
+        "id": "hidden-page-block-change",
+        "kind": "freshness",
+        "change": "改撤下页 P3 的块绑定（撤下页不解析块）",
+        "verificationLayer": "in-memory",
+        "scope": ["content"],
+        "pages": [
+          {
+            "pageId": "P1",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P1",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P2",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P2",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P4",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P4",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "W2",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "W2",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          }
+        ],
+        "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › hidden-page-block-change",
+        "status": "asserted"
+      },
+      {
+        "id": "unreferenced-resource",
+        "kind": "freshness",
+        "change": "新增无人引用的块资源",
+        "verificationLayer": "in-memory",
+        "scope": ["templates"],
+        "pages": [
+          {
+            "pageId": "P1",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P1",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P2",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P2",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P3",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P4",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "P4",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "W2",
+            "locale": "zh",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "W2",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          }
+        ],
+        "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › unreferenced-resource",
+        "status": "asserted"
+      },
+      {
+        "id": "artifact-inputs-projection",
+        "kind": "artifact-inputs",
+        "change": "未引用 A4 与新资源变更：页工件输入不变，快照 digest 变",
+        "verificationLayer": "in-memory",
+        "scope": ["assets", "templates"],
+        "pages": [],
+        "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › artifact-inputs-projection",
+        "status": "asserted"
+      },
+      {
+        "id": "snapshot-digest-global-view",
+        "kind": "snapshot-digest",
+        "change": "未引用实体变更：全局 blockSnapshotDigest 变，页 snapshotDigest 跟随",
+        "verificationLayer": "in-memory",
+        "scope": ["assets", "templates"],
+        "pages": [],
+        "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › snapshot-digest-global-view",
+        "status": "asserted"
+      },
+      {
+        "id": "snapshot-freeze-immutability",
+        "kind": "snapshot-freeze",
+        "change": "冻结快照后改原始对象，已冻结快照的解析输入不变",
+        "verificationLayer": "in-memory",
+        "scope": [],
+        "pages": [],
+        "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › snapshot-freeze-immutability",
+        "status": "asserted"
+      }
+    ],
+    "notApplicable": [
+      {
+        "id": "v2-real-write-promotion",
+        "status": "not-applicable",
+        "reason": "v2 只有只读 loadBlockSource 与 check 路径，没有 planLocale/writeLocale/promote 入口；无法断言真实 v2 落盘、staging 或 promotion guard，不伪造通过。"
+      },
+      {
+        "id": "v2-ssr-render",
+        "status": "not-applicable",
+        "reason": "v2 没有 SSR/官方渲染入口，现有路径止于 resolvePageBlocks 与 check；不把只读组合结果声明为 v2 正式构建完成。"
+      },
+      {
+        "id": "asset-derived-file-drift",
+        "status": "not-applicable",
+        "reason": "minimal/typical 夹具的 assets/public 只有 .gitkeep，没有真实派生图档位；合成派生文件会引入非真实输入，故只断言原件字节漂移。"
+      },
+      {
+        "id": "adaptation-evidence-disk-load",
+        "status": "not-applicable",
+        "reason": "v2 磁盘加载只产出 style-family 的 templates 文件；adaptation evidence 没有独立磁盘来源，其 digest 维度已由注入资源的 v2-injected-resource-digest 覆盖。"
+      }
+    ],
+    "notExecuted": [
+      {
+        "id": "v1-promotion-first-rename-failure",
+        "status": "not-executed",
+        "reason": "现有注入点只拦 staging→target 的第二次 rename；第一次 rename（旧 dist→.trash）失败会走同一 catch 清理 staging，但本片未断言该分支。"
+      }
+    ]
+  },
+  "snapshot": {
+    "layerValues": ["in-memory", "disk-guard"],
+    "scenarios": [
+      {
+        "id": "v1-drift-assets",
+        "kind": "disk-guard",
+        "change": "计划后改 assets/originals 原件字节",
+        "verificationLayer": "disk-guard",
+        "scope": ["assets"],
+        "pages": [],
+        "test": "tests/unit/skill-cli/s4-snapshot-matrix.test.ts › S4 snapshot matrix › v1-drift-assets",
+        "status": "asserted"
+      },
+      {
+        "id": "v1-drift-works",
+        "kind": "disk-guard",
+        "change": "计划后改 content/works frontmatter",
+        "verificationLayer": "disk-guard",
+        "scope": ["content"],
+        "pages": [],
+        "test": "tests/unit/skill-cli/s4-snapshot-matrix.test.ts › S4 snapshot matrix › v1-drift-works",
+        "status": "asserted"
+      },
+      {
+        "id": "v1-drift-pages",
+        "kind": "disk-guard",
+        "change": "计划后改 content/pages frontmatter",
+        "verificationLayer": "disk-guard",
+        "scope": ["content"],
+        "pages": [],
+        "test": "tests/unit/skill-cli/s4-snapshot-matrix.test.ts › S4 snapshot matrix › v1-drift-pages",
+        "status": "asserted"
+      },
+      {
+        "id": "v1-drift-collections",
+        "kind": "disk-guard",
+        "change": "计划后改 content/collections.json",
+        "verificationLayer": "disk-guard",
+        "scope": ["content"],
+        "pages": [],
+        "test": "tests/unit/skill-cli/s4-snapshot-matrix.test.ts › S4 snapshot matrix › v1-drift-collections",
+        "status": "asserted"
+      },
+      {
+        "id": "v1-drift-templates",
+        "kind": "disk-guard",
+        "change": "计划后改用户模板 styles/theme.css",
+        "verificationLayer": "disk-guard",
+        "scope": ["templates"],
+        "pages": [],
+        "test": "tests/unit/skill-cli/s4-snapshot-matrix.test.ts › S4 snapshot matrix › v1-drift-templates",
+        "status": "asserted"
+      },
+      {
+        "id": "v1-multilocale-single-locale-drift",
+        "kind": "disk-guard",
+        "change": "zh-CN/en 双计划后只改 en 页脚；守卫是项目级摘要，两个计划都判 stale",
+        "verificationLayer": "disk-guard",
+        "scope": ["project"],
+        "pages": [],
+        "test": "tests/unit/skill-cli/s4-snapshot-matrix.test.ts › S4 snapshot matrix › v1-multilocale-single-locale-drift",
+        "status": "asserted"
+      },
+      {
+        "id": "v1-promotion-failure-restore",
+        "kind": "disk-guard",
+        "change": "旧 dist 移入 .trash 后注入 staging→dist rename 失败；旧 dist 逐字节还原、无 staging 残留，重规划后写入成功",
+        "verificationLayer": "disk-guard",
+        "scope": [],
+        "pages": [],
+        "test": "tests/unit/skill-cli/s4-snapshot-matrix.test.ts › S4 snapshot matrix › v1-promotion-failure-restore",
+        "status": "asserted"
+      },
+      {
+        "id": "v2-check-readonly-no-writes",
+        "kind": "read-only",
+        "change": "迁移后的典型 v2 项目跑 check --level save；含未落位目录目标时退出 1，但一个字节都不写",
+        "verificationLayer": "in-memory",
+        "scope": [],
+        "pages": [],
+        "test": "tests/unit/skill-cli/s4-snapshot-matrix.test.ts › S4 snapshot matrix › v2-check-readonly-no-writes",
+        "status": "asserted"
+      },
+      {
+        "id": "v2-locale-footer-freshness",
+        "kind": "read-only",
+        "change": "迁移后的 v2 项目只改 en 页脚；重新加载后 en 页 stale(project)，zh-CN 页 fresh",
+        "verificationLayer": "in-memory",
+        "scope": ["project"],
+        "pages": [
+          {
+            "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP001",
+            "locale": "zh-CN",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP001",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["project"]
+          },
+          {
+            "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP002",
+            "locale": "zh-CN",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP002",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["project"]
+          },
+          {
+            "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP003",
+            "locale": "zh-CN",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP003",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["project"]
+          },
+          {
+            "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP004",
+            "locale": "zh-CN",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP004",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["project"]
+          }
+        ],
+        "test": "tests/unit/skill-cli/s4-snapshot-matrix.test.ts › S4 snapshot matrix › v2-locale-footer-freshness",
+        "status": "asserted"
+      },
+      {
+        "id": "v2-injected-resource-digest",
+        "kind": "read-only",
+        "change": "给 P002 注入设计块资源后只改其 digest；P002 stale(templates)，其余页 fresh（v2 无真实写入）",
+        "verificationLayer": "in-memory",
+        "scope": ["templates"],
+        "pages": [
+          {
+            "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP001",
+            "locale": "zh-CN",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP001",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP002",
+            "locale": "zh-CN",
+            "expected": "stale",
+            "scopes": ["templates"]
+          },
+          {
+            "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP002",
+            "locale": "en",
+            "expected": "stale",
+            "scopes": ["templates"]
+          },
+          {
+            "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP003",
+            "locale": "zh-CN",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP003",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP004",
+            "locale": "zh-CN",
+            "expected": "fresh",
+            "scopes": []
+          },
+          {
+            "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP004",
+            "locale": "en",
+            "expected": "fresh",
+            "scopes": []
+          }
+        ],
+        "test": "tests/unit/skill-cli/s4-snapshot-matrix.test.ts › S4 snapshot matrix › v2-injected-resource-digest",
+        "status": "asserted"
+      },
+      {
+        "id": "v2-check-fail-closed-missing-resource",
+        "kind": "read-only",
+        "change": "v2 页含设计块但磁盘无 style-family；check 退出 1（block.invalid_manifest/block.incompatible）且不写盘",
+        "verificationLayer": "in-memory",
+        "scope": [],
+        "pages": [],
+        "test": "tests/unit/skill-cli/s4-snapshot-matrix.test.ts › S4 snapshot matrix › v2-check-fail-closed-missing-resource",
+        "status": "asserted"
+      }
+    ]
+  },
+  "pendingDecisions": []
+}

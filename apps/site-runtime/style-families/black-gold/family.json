@@ -1,0 +1,27 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 3,
+  "id": "black-gold",
+  "version": "0.1.0",
+  "name": {
+    "zh-CN": "黑金",
+    "en-US": "Black Gold"
+  },
+  "digest": "ad2a12091d85a970ef3f7863f78e256d7190f73cf9f5ce74a46d7f0c322e9b47",
+  "blocks": [],
+  "compositions": [],
+  "tokens": {
+    "definitions": {},
+    "defaults": {}
+  },
+  "fonts": [],
+  "provenance": {
+    "status": "quarantined",
+    "archiveBatch": "w14-2026-10",
+    "archiveKey": "design-exports",
+    "license": {
+      "status": "unknown",
+      "note": "101 项原始档案已归档（docs/dev/w16-s2-design-exports-evidence.json）；来源、字体许可与脚本安全逐项核对未完成，无任何板块准入。"
+    }
+  }
+}

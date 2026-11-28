@@ -1,0 +1,17 @@
+{
+  "id": "wf-old-11",
+  "kind": "gallery",
+  "name": {
+    "zh-CN": "旧批 11 · 6 列瀑布",
+    "en-US": "OLD 11 · 6 列瀑布"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "waterfall",
+    "copiedFrom": "apps/site-runtime/templates/waterfall-atlas/layouts/wf-old-11.html",
+    "sha256": {
+      "html": "70a74bd87881a054bf6c66072eab4c2f4b4c0add24ef4e63c3c73c53ba2dfb7c",
+      "css": "61a55b484159f8454c456830ca62e4a25cad32f6117b5363314459e09185458b"
+    }
+  }
+}

@@ -1,0 +1,5396 @@
+{
+  "schemaVersion": 1,
+  "phase": "W16-S7-strong",
+  "generatedAt": "2026-11-07T02:01:08.245Z",
+  "head": "ef29e08581c124ae2ff48f40c2bfced289c624a0",
+  "worktree": "E:/project/code/Photography/w16-s7-acceptance",
+  "generator": "C:/Users/fzp/AppData/Local/Temp/w16-s7-strong-20261107/generate-matrix.mjs（外部暂存，非仓库文件）",
+  "counting": "逐条从 S3 名单重数并对磁盘重算 SHA；复用证据与本轮新增证据分列，不相加。",
+  "inputs": [
+    {
+      "path": "docs/dev/w16-s3-batch-matrix.json",
+      "sha256": "1679aae275b2cceee015b1c52456f7c0c3611590f3648a92571930c5eb1bb82d"
+    },
+    {
+      "path": "docs/dev/w16-s4-batch-matrix.json",
+      "sha256": "71bbaf013fc3a2c2e3885db3f8fdff2909c29077ebf67acc8c25451d0f22c93c"
+    },
+    {
+      "path": "docs/dev/w16-s5-batch-matrix.json",
+      "sha256": "5c794ee2e95a3c372ff130731abe9188e0f5ecf74467d82987f42c15686d3867"
+    },
+    {
+      "path": "docs/dev/w16-s5-batch-ssr-evidence.json",
+      "sha256": "77949f60105c8262a1db1fb325c76d87b36ed6f3d77ef4410ba0558a9ed7258c"
+    },
+    {
+      "path": "docs/dev/w16-s5-batch-browser-evidence.json",
+      "sha256": "4d5e7fa0a14d824d6abcd5026f33f6becf1d191abaa5b784a5401acfd9da96bc"
+    }
+  ],
+  "totals": {
+    "total": 101,
+    "adapted": 85,
+    "rejected": 16,
+    "rejectionReasons": {
+      "html-reference": 15,
+      "selector-global": 1
+    },
+    "sourceVerified": 101,
+    "draftVerified": 101,
+    "adaptedVerified": 85,
+    "reviewBuildCoveredReused": 85,
+    "visuallySampled": 2,
+    "visuallyPending": 99,
+    "productionApproved": 0,
+    "productionQuarantined": 101
+  },
+  "crossChecks": [
+    {
+      "name": "s3.total",
+      "actual": 101,
+      "wanted": 101,
+      "ok": true
+    },
+    {
+      "name": "s3.adapted",
+      "actual": 85,
+      "wanted": 85,
+      "ok": true
+    },
+    {
+      "name": "s3.rejected",
+      "actual": 16,
+      "wanted": 16,
+      "ok": true
+    },
+    {
+      "name": "s5.s3Total",
+      "actual": 101,
+      "wanted": 101,
+      "ok": true
+    },
+    {
+      "name": "s5.s3Adapted",
+      "actual": 85,
+      "wanted": 85,
+      "ok": true
+    },
+    {
+      "name": "s5.s3Rejected",
+      "actual": 16,
+      "wanted": 16,
+      "ok": true
+    },
+    {
+      "name": "s5.html-reference",
+      "actual": 15,
+      "wanted": 15,
+      "ok": true
+    },
+    {
+      "name": "s5.selector-global",
+      "actual": 1,
+      "wanted": 1,
+      "ok": true
+    },
+    {
+      "name": "s4.blocks",
+      "actual": 85,
+      "wanted": 85,
+      "ok": true
+    },
+    {
+      "name": "s7.mechanismRerun",
+      "actual": 101,
+      "wanted": 101,
+      "ok": true
+    },
+    {
+      "name": "s7.reviewBuildRerun",
+      "actual": 85,
+      "wanted": 85,
+      "ok": true
+    },
+    {
+      "name": "s7.reviewBuildNotApplicable",
+      "actual": 16,
+      "wanted": 16,
+      "ok": true
+    }
+  ],
+  "mismatches": [],
+  "reusedEvidence": {
+    "mechanism": [
+      "tests/unit/templates/batch-adapt-101.test.ts",
+      "tests/unit/templates/block-registry.test.ts",
+      "tests/unit/templates/multi-variant-catalog.test.ts"
+    ],
+    "reviewBuildSsr": "docs/dev/w16-s5-batch-ssr-evidence.json（85 逐块场景，383 用例口径见原文件）",
+    "reviewBuildBrowser": "docs/dev/w16-s5-batch-browser-evidence.json（12 场景为合成三实例真实 CLI 构建，横切证据，不按块重复计数）",
+    "bindings": "docs/dev/w16-s4-batch-matrix.json（85 块解析级绑定场景）"
+  },
+  "newEvidence": {
+    "date": "2026-11-07",
+    "note": "本轮新增测试，与 reusedEvidence 分列、不重复相加",
+    "items": [
+      {
+        "file": "tests/unit/project-io/migration-recovery.test.ts",
+        "tests": 6,
+        "command": "pnpm exec vitest run tests/unit/project-io/page-compat.test.ts tests/unit/project-io/migration.test.ts tests/unit/project-io/migration-recovery.test.ts",
+        "exitCode": 0,
+        "log": "migration-recovery-final.log",
+        "firstFailureLog": "migration-recovery-first.log",
+        "covers": "恢复后新编辑不被二次回滚；failed/recovered 状态幂等"
+      },
+      {
+        "file": "tests/e2e/migration-recovery.spec.ts",
+        "tests": 1,
+        "command": "PSB_TEST_PORT_BASE=4820 pnpm test:e2e tests/e2e/migration-recovery.spec.ts",
+        "exitCode": 0,
+        "log": "migration-e2e-final-success.log",
+        "covers": "Studio v1 只读 → 显式 v2 升级；地址、正文与图片闭包"
+      },
+      {
+        "file": "tests/unit/desktop/resource-closure.test.ts",
+        "tests": 6,
+        "command": "pnpm exec vitest run tests/unit/desktop/resource-closure.test.ts",
+        "exitCode": 0,
+        "log": "resource-closure-first.log",
+        "covers": "打包资源闭包、生产启动注入、族发现、预览落盘路径、机器绑定扫描"
+      },
+      {
+        "file": "tests/perf/block-resources.test.ts",
+        "tests": 4,
+        "command": "pnpm perf:measure",
+        "exitCode": 0,
+        "log": "block-resources-final.log",
+        "covers": "库体积、按页资源闭包、引用去重与 HTML 字节对账"
+      }
+    ],
+    "reusedReruns": [
+      {
+        "name": "directed-unit",
+        "files": 6,
+        "tests": 417,
+        "command": "pnpm exec vitest run tests/unit/templates/page-compat.test.ts tests/unit/project-io/migration.test.ts tests/unit/templates/multi-variant-catalog.test.ts tests/unit/templates/block-registry.test.ts tests/unit/templates/batch-adapt-101.test.ts tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "exitCode": 0,
+        "log": "directed-mechanism.log",
+        "note": "复用 S5/S6 测试本轮重跑，不新增场景"
+      },
+      {
+        "name": "failed-build-preserves-dist",
+        "files": 2,
+        "tests": 17,
+        "command": "pnpm exec vitest run tests/unit/skill-cli/block-snapshot.test.ts tests/unit/skill-cli/block-build-failures.test.ts",
+        "exitCode": 0,
+        "log": "dist-preserve.log",
+        "note": "复用既有失败构建保留旧 dist 测试"
+      },
+      {
+        "name": "too-new-version",
+        "files": 2,
+        "tests": 33,
+        "command": "pnpm exec vitest run tests/unit/project-io/page-compat.test.ts tests/unit/project-io/lock.test.ts",
+        "exitCode": 0,
+        "log": "too-new-version.log",
+        "note": "复用既有版本拒写与锁测试"
+      }
+    ]
+  },
+  "blocks": [
+    {
+      "blockId": "fp-new-01",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adaptation-rejected",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-01",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-01/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": null,
+        "verified": null
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "not-applicable",
+        "reason": "拒收项不进入成功输入",
+        "evidence": "docs/dev/w16-s5-batch-ssr-evidence.json#excludedRejected",
+        "s7Rerun": "not-applicable"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "rejection-json-structural"
+      },
+      "rejection": {
+        "code": "block.adaptation_unsupported",
+        "reasons": ["html-reference"],
+        "diagnostic": [
+          {
+            "code": "block.adaptation_unsupported",
+            "severity": "error",
+            "params": {
+              "blockId": "fp-new-01",
+              "resource": "index.html",
+              "reason": "html-reference"
+            },
+            "target": {
+              "kind": "artifact",
+              "id": "fp-new-01/index.html"
+            }
+          }
+        ],
+        "record": "apps/site-runtime/block-adapted/fp-new-01/rejection.json"
+      }
+    },
+    {
+      "blockId": "fp-new-02",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adaptation-rejected",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-02",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-02/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": null,
+        "verified": null
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "not-applicable",
+        "reason": "拒收项不进入成功输入",
+        "evidence": "docs/dev/w16-s5-batch-ssr-evidence.json#excludedRejected",
+        "s7Rerun": "not-applicable"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "rejection-json-structural"
+      },
+      "rejection": {
+        "code": "block.adaptation_unsupported",
+        "reasons": ["html-reference"],
+        "diagnostic": [
+          {
+            "code": "block.adaptation_unsupported",
+            "severity": "error",
+            "params": {
+              "blockId": "fp-new-02",
+              "resource": "index.html",
+              "reason": "html-reference"
+            },
+            "target": {
+              "kind": "artifact",
+              "id": "fp-new-02/index.html"
+            }
+          }
+        ],
+        "record": "apps/site-runtime/block-adapted/fp-new-02/rejection.json"
+      }
+    },
+    {
+      "blockId": "fp-new-03",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-03",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-03/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-03",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-03-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-03 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-04",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-04",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-04/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-04",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-04-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-04 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-05",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "custom",
+      "pageKinds": ["custom", "home"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-05",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-05/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-05",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-05-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-05 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-06",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-06",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-06/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-06",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-06-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-06 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "structural-scan"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-07",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-07",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-07/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-07",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-07-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-07 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-08",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-08",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-08/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-08",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-08-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-08 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-09",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-09",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-09/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-09",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-09-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-09 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-10",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-10",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-10/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-10",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-10-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-10 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-11",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-11",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-11/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-11",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-11-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-11 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-12",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-12",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-12/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-12",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-12-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-12 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-13",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-13",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-13/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-13",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-13-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-13 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-14",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adaptation-rejected",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-14",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-14/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": null,
+        "verified": null
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "not-applicable",
+        "reason": "拒收项不进入成功输入",
+        "evidence": "docs/dev/w16-s5-batch-ssr-evidence.json#excludedRejected",
+        "s7Rerun": "not-applicable"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": {
+        "code": "block.adaptation_unsupported",
+        "reasons": ["html-reference"],
+        "diagnostic": [
+          {
+            "code": "block.adaptation_unsupported",
+            "severity": "error",
+            "params": {
+              "blockId": "fp-new-14",
+              "resource": "index.html",
+              "reason": "html-reference"
+            },
+            "target": {
+              "kind": "artifact",
+              "id": "fp-new-14/index.html"
+            }
+          }
+        ],
+        "record": "apps/site-runtime/block-adapted/fp-new-14/rejection.json"
+      }
+    },
+    {
+      "blockId": "fp-new-15",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adaptation-rejected",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-15",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-15/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": null,
+        "verified": null
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "not-applicable",
+        "reason": "拒收项不进入成功输入",
+        "evidence": "docs/dev/w16-s5-batch-ssr-evidence.json#excludedRejected",
+        "s7Rerun": "not-applicable"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "rejection-json-structural"
+      },
+      "rejection": {
+        "code": "block.adaptation_unsupported",
+        "reasons": ["selector-global"],
+        "diagnostic": [
+          {
+            "code": "block.adaptation_unsupported",
+            "severity": "error",
+            "params": {
+              "blockId": "fp-new-15",
+              "resource": "style.css",
+              "reason": "selector-global"
+            },
+            "target": {
+              "kind": "artifact",
+              "id": "fp-new-15/style.css"
+            }
+          }
+        ],
+        "record": "apps/site-runtime/block-adapted/fp-new-15/rejection.json"
+      }
+    },
+    {
+      "blockId": "fp-new-16",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "gallery",
+      "pageKinds": ["gallery", "custom"],
+      "adaptationStatus": "adaptation-rejected",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-16",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-16/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": null,
+        "verified": null
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "not-applicable",
+        "reason": "拒收项不进入成功输入",
+        "evidence": "docs/dev/w16-s5-batch-ssr-evidence.json#excludedRejected",
+        "s7Rerun": "not-applicable"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": {
+        "code": "block.adaptation_unsupported",
+        "reasons": ["html-reference"],
+        "diagnostic": [
+          {
+            "code": "block.adaptation_unsupported",
+            "severity": "error",
+            "params": {
+              "blockId": "fp-new-16",
+              "resource": "index.html",
+              "reason": "html-reference"
+            },
+            "target": {
+              "kind": "artifact",
+              "id": "fp-new-16/index.html"
+            }
+          }
+        ],
+        "record": "apps/site-runtime/block-adapted/fp-new-16/rejection.json"
+      }
+    },
+    {
+      "blockId": "fp-new-17",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "gallery",
+      "pageKinds": ["gallery", "custom"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-17",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-17/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-17",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-17-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-17 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-18",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "gallery",
+      "pageKinds": ["gallery", "home", "custom"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-18",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-18/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-18",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-18-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-18 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-19",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-19",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-19/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-19",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-19-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-19 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-20",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-20",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-20/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-20",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-20-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-20 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-21",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "gallery",
+      "pageKinds": ["gallery", "custom"],
+      "adaptationStatus": "adaptation-rejected",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-21",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-21/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": null,
+        "verified": null
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "not-applicable",
+        "reason": "拒收项不进入成功输入",
+        "evidence": "docs/dev/w16-s5-batch-ssr-evidence.json#excludedRejected",
+        "s7Rerun": "not-applicable"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": {
+        "code": "block.adaptation_unsupported",
+        "reasons": ["html-reference"],
+        "diagnostic": [
+          {
+            "code": "block.adaptation_unsupported",
+            "severity": "error",
+            "params": {
+              "blockId": "fp-new-21",
+              "resource": "index.html",
+              "reason": "html-reference"
+            },
+            "target": {
+              "kind": "artifact",
+              "id": "fp-new-21/index.html"
+            }
+          }
+        ],
+        "record": "apps/site-runtime/block-adapted/fp-new-21/rejection.json"
+      }
+    },
+    {
+      "blockId": "fp-new-22",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "gallery",
+      "pageKinds": ["gallery", "home", "custom"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-22",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-22/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-22",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-22-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-22 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-23",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-23",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-23/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-23",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-23-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-23 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-24",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-24",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-24/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-24",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-24-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-24 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-25",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-25",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-25/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-25",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-25-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-25 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "sampled-reused",
+        "evidence": "pixel-paired:block-review:ratio-0",
+        "note": "仅机制抽样；原字体/许可与站长人工确认未闭环"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-26",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-26",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-26/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-26",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-26-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-26 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-27",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-27",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-27/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-27",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-27-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-27 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-28",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-28",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-28/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-28",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-28-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-28 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "structural-scan"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-29",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-29",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-29/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-29",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-29-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-29 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-30",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-30",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-30/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-30",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-30-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-30 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-31",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-31",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-31/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-31",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-31-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-31 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-32",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-32",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-32/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-32",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-32-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-32 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-33",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-33",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-33/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-33",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-33-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-33 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-34",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-34",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-34/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-34",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-34-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-34 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-35",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-35",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-35/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-35",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-35-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-35 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-36",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-36",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-36/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-36",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-36-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-36 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-37",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-37",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-37/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-37",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-37-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-37 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-38",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-38",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-38/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-38",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-38-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-38 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-39",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-39",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-39/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-39",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-39-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-39 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-40",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-40",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-40/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-40",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-40-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-40 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "structural-scan"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-41",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-41",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-41/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-41",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-41-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-41 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-42",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adaptation-rejected",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-42",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-42/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": null,
+        "verified": null
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "not-applicable",
+        "reason": "拒收项不进入成功输入",
+        "evidence": "docs/dev/w16-s5-batch-ssr-evidence.json#excludedRejected",
+        "s7Rerun": "not-applicable"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": {
+        "code": "block.adaptation_unsupported",
+        "reasons": ["html-reference"],
+        "diagnostic": [
+          {
+            "code": "block.adaptation_unsupported",
+            "severity": "error",
+            "params": {
+              "blockId": "fp-new-42",
+              "resource": "index.html",
+              "reason": "html-reference"
+            },
+            "target": {
+              "kind": "artifact",
+              "id": "fp-new-42/index.html"
+            }
+          }
+        ],
+        "record": "apps/site-runtime/block-adapted/fp-new-42/rejection.json"
+      }
+    },
+    {
+      "blockId": "fp-new-43",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adaptation-rejected",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-43",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-43/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": null,
+        "verified": null
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "not-applicable",
+        "reason": "拒收项不进入成功输入",
+        "evidence": "docs/dev/w16-s5-batch-ssr-evidence.json#excludedRejected",
+        "s7Rerun": "not-applicable"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": {
+        "code": "block.adaptation_unsupported",
+        "reasons": ["html-reference"],
+        "diagnostic": [
+          {
+            "code": "block.adaptation_unsupported",
+            "severity": "error",
+            "params": {
+              "blockId": "fp-new-43",
+              "resource": "index.html",
+              "reason": "html-reference"
+            },
+            "target": {
+              "kind": "artifact",
+              "id": "fp-new-43/index.html"
+            }
+          }
+        ],
+        "record": "apps/site-runtime/block-adapted/fp-new-43/rejection.json"
+      }
+    },
+    {
+      "blockId": "fp-new-44",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-44",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-44/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-44",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-44-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-44 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-45",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-45",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-45/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-45",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-45-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-45 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-46",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adaptation-rejected",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-46",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-46/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": null,
+        "verified": null
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "not-applicable",
+        "reason": "拒收项不进入成功输入",
+        "evidence": "docs/dev/w16-s5-batch-ssr-evidence.json#excludedRejected",
+        "s7Rerun": "not-applicable"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": {
+        "code": "block.adaptation_unsupported",
+        "reasons": ["html-reference"],
+        "diagnostic": [
+          {
+            "code": "block.adaptation_unsupported",
+            "severity": "error",
+            "params": {
+              "blockId": "fp-new-46",
+              "resource": "index.html",
+              "reason": "html-reference"
+            },
+            "target": {
+              "kind": "artifact",
+              "id": "fp-new-46/index.html"
+            }
+          }
+        ],
+        "record": "apps/site-runtime/block-adapted/fp-new-46/rejection.json"
+      }
+    },
+    {
+      "blockId": "fp-new-47",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-47",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-47/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-47",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-47-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-47 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-48",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-48",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-48/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-48",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-48-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-48 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-new-49",
+      "partition": "a1",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-new-49",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-new-49/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-new-49",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-new-49-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-new-49 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-old-17",
+      "partition": "a2",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-old-17",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-old-17/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-old-17",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-old-17-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-old-17 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "structural-scan"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-old-18",
+      "partition": "a2",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adaptation-rejected",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-old-18",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-old-18/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": null,
+        "verified": null
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "not-applicable",
+        "reason": "拒收项不进入成功输入",
+        "evidence": "docs/dev/w16-s5-batch-ssr-evidence.json#excludedRejected",
+        "s7Rerun": "not-applicable"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "rejection-json-structural"
+      },
+      "rejection": {
+        "code": "block.adaptation_unsupported",
+        "reasons": ["html-reference"],
+        "diagnostic": [
+          {
+            "code": "block.adaptation_unsupported",
+            "severity": "error",
+            "params": {
+              "blockId": "fp-old-18",
+              "resource": "index.html",
+              "reason": "html-reference"
+            },
+            "target": {
+              "kind": "artifact",
+              "id": "fp-old-18/index.html"
+            }
+          }
+        ],
+        "record": "apps/site-runtime/block-adapted/fp-old-18/rejection.json"
+      }
+    },
+    {
+      "blockId": "fp-old-19",
+      "partition": "a2",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adaptation-rejected",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-old-19",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-old-19/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": null,
+        "verified": null
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "not-applicable",
+        "reason": "拒收项不进入成功输入",
+        "evidence": "docs/dev/w16-s5-batch-ssr-evidence.json#excludedRejected",
+        "s7Rerun": "not-applicable"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": {
+        "code": "block.adaptation_unsupported",
+        "reasons": ["html-reference"],
+        "diagnostic": [
+          {
+            "code": "block.adaptation_unsupported",
+            "severity": "error",
+            "params": {
+              "blockId": "fp-old-19",
+              "resource": "index.html",
+              "reason": "html-reference"
+            },
+            "target": {
+              "kind": "artifact",
+              "id": "fp-old-19/index.html"
+            }
+          }
+        ],
+        "record": "apps/site-runtime/block-adapted/fp-old-19/rejection.json"
+      }
+    },
+    {
+      "blockId": "fp-old-20",
+      "partition": "a2",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-old-20",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-old-20/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-old-20",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-old-20-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-old-20 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-old-21",
+      "partition": "a2",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-old-21",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-old-21/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-old-21",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-old-21-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-old-21 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-old-22",
+      "partition": "a2",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adaptation-rejected",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-old-22",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-old-22/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": null,
+        "verified": null
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "not-applicable",
+        "reason": "拒收项不进入成功输入",
+        "evidence": "docs/dev/w16-s5-batch-ssr-evidence.json#excludedRejected",
+        "s7Rerun": "not-applicable"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "rejection-json-structural"
+      },
+      "rejection": {
+        "code": "block.adaptation_unsupported",
+        "reasons": ["html-reference"],
+        "diagnostic": [
+          {
+            "code": "block.adaptation_unsupported",
+            "severity": "error",
+            "params": {
+              "blockId": "fp-old-22",
+              "resource": "index.html",
+              "reason": "html-reference"
+            },
+            "target": {
+              "kind": "artifact",
+              "id": "fp-old-22/index.html"
+            }
+          }
+        ],
+        "record": "apps/site-runtime/block-adapted/fp-old-22/rejection.json"
+      }
+    },
+    {
+      "blockId": "fp-old-23",
+      "partition": "a2",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adaptation-rejected",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-old-23",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-old-23/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": null,
+        "verified": null
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "not-applicable",
+        "reason": "拒收项不进入成功输入",
+        "evidence": "docs/dev/w16-s5-batch-ssr-evidence.json#excludedRejected",
+        "s7Rerun": "not-applicable"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": {
+        "code": "block.adaptation_unsupported",
+        "reasons": ["html-reference"],
+        "diagnostic": [
+          {
+            "code": "block.adaptation_unsupported",
+            "severity": "error",
+            "params": {
+              "blockId": "fp-old-23",
+              "resource": "index.html",
+              "reason": "html-reference"
+            },
+            "target": {
+              "kind": "artifact",
+              "id": "fp-old-23/index.html"
+            }
+          }
+        ],
+        "record": "apps/site-runtime/block-adapted/fp-old-23/rejection.json"
+      }
+    },
+    {
+      "blockId": "fp-old-24",
+      "partition": "a2",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-old-24",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-old-24/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-old-24",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-old-24-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-old-24 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-old-25",
+      "partition": "a2",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-old-25",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-old-25/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-old-25",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-old-25-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-old-25 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-old-26",
+      "partition": "a2",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-old-26",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-old-26/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-old-26",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-old-26-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-old-26 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-old-27",
+      "partition": "a2",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adaptation-rejected",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-old-27",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-old-27/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": null,
+        "verified": null
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "not-applicable",
+        "reason": "拒收项不进入成功输入",
+        "evidence": "docs/dev/w16-s5-batch-ssr-evidence.json#excludedRejected",
+        "s7Rerun": "not-applicable"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": {
+        "code": "block.adaptation_unsupported",
+        "reasons": ["html-reference"],
+        "diagnostic": [
+          {
+            "code": "block.adaptation_unsupported",
+            "severity": "error",
+            "params": {
+              "blockId": "fp-old-27",
+              "resource": "index.html",
+              "reason": "html-reference"
+            },
+            "target": {
+              "kind": "artifact",
+              "id": "fp-old-27/index.html"
+            }
+          }
+        ],
+        "record": "apps/site-runtime/block-adapted/fp-old-27/rejection.json"
+      }
+    },
+    {
+      "blockId": "fp-old-28",
+      "partition": "a2",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-old-28",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-old-28/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-old-28",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-old-28-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-old-28 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-old-29",
+      "partition": "a2",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adaptation-rejected",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-old-29",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-old-29/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": null,
+        "verified": null
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "not-applicable",
+        "reason": "拒收项不进入成功输入",
+        "evidence": "docs/dev/w16-s5-batch-ssr-evidence.json#excludedRejected",
+        "s7Rerun": "not-applicable"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": {
+        "code": "block.adaptation_unsupported",
+        "reasons": ["html-reference"],
+        "diagnostic": [
+          {
+            "code": "block.adaptation_unsupported",
+            "severity": "error",
+            "params": {
+              "blockId": "fp-old-29",
+              "resource": "index.html",
+              "reason": "html-reference"
+            },
+            "target": {
+              "kind": "artifact",
+              "id": "fp-old-29/index.html"
+            }
+          }
+        ],
+        "record": "apps/site-runtime/block-adapted/fp-old-29/rejection.json"
+      }
+    },
+    {
+      "blockId": "fp-old-30",
+      "partition": "a2",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-old-30",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-old-30/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-old-30",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-old-30-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-old-30 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "fp-old-31",
+      "partition": "a2",
+      "sourceFamily": "black-gold",
+      "category": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/fp-old-31",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/fp-old-31/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/fp-old-31",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-fp-old-31-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders fp-old-31 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "wf-old-01",
+      "partition": "a2",
+      "sourceFamily": "black-gold",
+      "category": "gallery",
+      "pageKinds": ["gallery", "home", "custom"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/wf-old-01",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/wf-old-01/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/wf-old-01",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-wf-old-01-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders wf-old-01 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "wf-old-02",
+      "partition": "a2",
+      "sourceFamily": "black-gold",
+      "category": "custom",
+      "pageKinds": ["custom"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/wf-old-02",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/wf-old-02/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/wf-old-02",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-wf-old-02-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders wf-old-02 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "wf-old-03",
+      "partition": "a2",
+      "sourceFamily": "black-gold",
+      "category": "gallery",
+      "pageKinds": ["gallery"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/wf-old-03",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/wf-old-03/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/wf-old-03",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-wf-old-03-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders wf-old-03 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "sampled-reused",
+        "evidence": "pixel-paired:block-review:ratio-0",
+        "note": "仅机制抽样；原字体/许可与站长人工确认未闭环"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "wf-old-04",
+      "partition": "a2",
+      "sourceFamily": "black-gold",
+      "category": "gallery",
+      "pageKinds": ["gallery"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/wf-old-04",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/wf-old-04/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/wf-old-04",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-wf-old-04-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders wf-old-04 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "wf-old-05",
+      "partition": "a2",
+      "sourceFamily": "black-gold",
+      "category": "gallery",
+      "pageKinds": ["gallery", "home", "custom"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/wf-old-05",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/wf-old-05/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/wf-old-05",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-wf-old-05-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders wf-old-05 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "wf-old-06",
+      "partition": "a2",
+      "sourceFamily": "black-gold",
+      "category": "gallery",
+      "pageKinds": ["gallery"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/wf-old-06",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/wf-old-06/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/wf-old-06",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-wf-old-06-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders wf-old-06 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "wf-old-07",
+      "partition": "a2",
+      "sourceFamily": "black-gold",
+      "category": "gallery",
+      "pageKinds": ["gallery", "home", "custom"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/wf-old-07",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/wf-old-07/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/wf-old-07",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-wf-old-07-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders wf-old-07 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "wf-old-08",
+      "partition": "a2",
+      "sourceFamily": "black-gold",
+      "category": "gallery",
+      "pageKinds": ["gallery"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/wf-old-08",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/wf-old-08/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/wf-old-08",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-wf-old-08-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders wf-old-08 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "hl-new-50",
+      "partition": "a3",
+      "sourceFamily": "black-gold",
+      "category": "custom",
+      "pageKinds": ["custom", "home"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/hl-new-50",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/hl-new-50/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/hl-new-50",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-hl-new-50-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders hl-new-50 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "structural-scan"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "hl-new-51",
+      "partition": "a3",
+      "sourceFamily": "black-gold",
+      "category": "custom",
+      "pageKinds": ["custom", "home"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/hl-new-51",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/hl-new-51/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/hl-new-51",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-hl-new-51-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders hl-new-51 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "hl-new-52",
+      "partition": "a3",
+      "sourceFamily": "black-gold",
+      "category": "custom",
+      "pageKinds": ["custom", "home"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/hl-new-52",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/hl-new-52/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/hl-new-52",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-hl-new-52-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders hl-new-52 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "hl-new-53",
+      "partition": "a3",
+      "sourceFamily": "black-gold",
+      "category": "custom",
+      "pageKinds": ["custom", "home"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/hl-new-53",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/hl-new-53/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/hl-new-53",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-hl-new-53-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders hl-new-53 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "hl-new-54",
+      "partition": "a3",
+      "sourceFamily": "black-gold",
+      "category": "custom",
+      "pageKinds": ["custom", "home"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/hl-new-54",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/hl-new-54/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/hl-new-54",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-hl-new-54-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders hl-new-54 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "hl-new-55",
+      "partition": "a3",
+      "sourceFamily": "black-gold",
+      "category": "custom",
+      "pageKinds": ["custom", "home"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/hl-new-55",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/hl-new-55/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/hl-new-55",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-hl-new-55-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders hl-new-55 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "hl-new-56",
+      "partition": "a3",
+      "sourceFamily": "black-gold",
+      "category": "custom",
+      "pageKinds": ["custom", "home"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/hl-new-56",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/hl-new-56/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/hl-new-56",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-hl-new-56-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders hl-new-56 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "hl-new-57",
+      "partition": "a3",
+      "sourceFamily": "black-gold",
+      "category": "custom",
+      "pageKinds": ["custom", "home"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/hl-new-57",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/hl-new-57/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/hl-new-57",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-hl-new-57-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders hl-new-57 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "hl-new-58",
+      "partition": "a3",
+      "sourceFamily": "black-gold",
+      "category": "custom",
+      "pageKinds": ["custom", "home"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/hl-new-58",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/hl-new-58/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/hl-new-58",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-hl-new-58-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders hl-new-58 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "hl-new-59",
+      "partition": "a3",
+      "sourceFamily": "black-gold",
+      "category": "custom",
+      "pageKinds": ["custom", "home"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/hl-new-59",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/hl-new-59/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/hl-new-59",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-hl-new-59-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders hl-new-59 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "hl-new-60",
+      "partition": "a3",
+      "sourceFamily": "black-gold",
+      "category": "custom",
+      "pageKinds": ["custom", "home"],
+      "adaptationStatus": "adaptation-rejected",
+      "source": {
+        "path": "apps/site-runtime/design-exports/hl-new-60",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/hl-new-60/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": null,
+        "verified": null
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "not-applicable",
+        "reason": "拒收项不进入成功输入",
+        "evidence": "docs/dev/w16-s5-batch-ssr-evidence.json#excludedRejected",
+        "s7Rerun": "not-applicable"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "rejection-json-structural"
+      },
+      "rejection": {
+        "code": "block.adaptation_unsupported",
+        "reasons": ["html-reference"],
+        "diagnostic": [
+          {
+            "code": "block.adaptation_unsupported",
+            "severity": "error",
+            "params": {
+              "blockId": "hl-new-60",
+              "resource": "index.html",
+              "reason": "html-reference"
+            },
+            "target": {
+              "kind": "artifact",
+              "id": "hl-new-60/index.html"
+            }
+          }
+        ],
+        "record": "apps/site-runtime/block-adapted/hl-new-60/rejection.json"
+      }
+    },
+    {
+      "blockId": "hl-new-61",
+      "partition": "a3",
+      "sourceFamily": "black-gold",
+      "category": "custom",
+      "pageKinds": ["custom", "home"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/hl-new-61",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/hl-new-61/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/hl-new-61",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-hl-new-61-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders hl-new-61 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "hl-new-62",
+      "partition": "a3",
+      "sourceFamily": "black-gold",
+      "category": "custom",
+      "pageKinds": ["custom", "home"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/hl-new-62",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/hl-new-62/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/hl-new-62",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-hl-new-62-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders hl-new-62 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "hl-new-63",
+      "partition": "a3",
+      "sourceFamily": "black-gold",
+      "category": "custom",
+      "pageKinds": ["custom", "home"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/hl-new-63",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/hl-new-63/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/hl-new-63",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-hl-new-63-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders hl-new-63 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "hl-new-64",
+      "partition": "a3",
+      "sourceFamily": "black-gold",
+      "category": "custom",
+      "pageKinds": ["custom", "home"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/hl-new-64",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/hl-new-64/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/hl-new-64",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-hl-new-64-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders hl-new-64 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "hl-new-65",
+      "partition": "a3",
+      "sourceFamily": "black-gold",
+      "category": "custom",
+      "pageKinds": ["custom", "home"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/hl-new-65",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/hl-new-65/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/hl-new-65",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-hl-new-65-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders hl-new-65 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "hl-new-66",
+      "partition": "a3",
+      "sourceFamily": "black-gold",
+      "category": "custom",
+      "pageKinds": ["custom", "home"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/hl-new-66",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/hl-new-66/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/hl-new-66",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-hl-new-66-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders hl-new-66 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "hl-new-67",
+      "partition": "a3",
+      "sourceFamily": "black-gold",
+      "category": "custom",
+      "pageKinds": ["custom", "home"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/hl-new-67",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/hl-new-67/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/hl-new-67",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-hl-new-67-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders hl-new-67 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "hl-new-68",
+      "partition": "a3",
+      "sourceFamily": "black-gold",
+      "category": "custom",
+      "pageKinds": ["custom", "home"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/hl-new-68",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/hl-new-68/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/hl-new-68",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-hl-new-68-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders hl-new-68 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "hl-new-69",
+      "partition": "a3",
+      "sourceFamily": "black-gold",
+      "category": "custom",
+      "pageKinds": ["custom", "home"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/hl-new-69",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/hl-new-69/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/hl-new-69",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-hl-new-69-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders hl-new-69 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "hl-new-70",
+      "partition": "a3",
+      "sourceFamily": "black-gold",
+      "category": "custom",
+      "pageKinds": ["custom", "home"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/hl-new-70",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/hl-new-70/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/hl-new-70",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-hl-new-70-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders hl-new-70 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "wf-old-09",
+      "partition": "a3",
+      "sourceFamily": "black-gold",
+      "category": "gallery",
+      "pageKinds": ["gallery"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/wf-old-09",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/wf-old-09/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/wf-old-09",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-wf-old-09-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders wf-old-09 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "wf-old-10-mosaic",
+      "partition": "a3",
+      "sourceFamily": "black-gold",
+      "category": "gallery",
+      "pageKinds": ["gallery"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/wf-old-10-mosaic",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/wf-old-10-mosaic/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/wf-old-10-mosaic",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-wf-old-10-mosaic-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders wf-old-10-mosaic baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "structural-scan"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "wf-old-11",
+      "partition": "a3",
+      "sourceFamily": "black-gold",
+      "category": "gallery",
+      "pageKinds": ["gallery", "home", "custom"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/wf-old-11",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/wf-old-11/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/wf-old-11",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-wf-old-11-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders wf-old-11 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "wf-old-12",
+      "partition": "a3",
+      "sourceFamily": "black-gold",
+      "category": "gallery",
+      "pageKinds": ["gallery", "home", "custom"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/wf-old-12",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/wf-old-12/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/wf-old-12",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-wf-old-12-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders wf-old-12 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "structural-scan"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "wf-old-13",
+      "partition": "a3",
+      "sourceFamily": "black-gold",
+      "category": "gallery",
+      "pageKinds": ["gallery"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/wf-old-13",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/wf-old-13/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/wf-old-13",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-wf-old-13-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders wf-old-13 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "wf-old-14",
+      "partition": "a3",
+      "sourceFamily": "black-gold",
+      "category": "gallery",
+      "pageKinds": ["gallery"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/wf-old-14",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/wf-old-14/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/wf-old-14",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-wf-old-14-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders wf-old-14 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "wf-old-15",
+      "partition": "a3",
+      "sourceFamily": "black-gold",
+      "category": "gallery",
+      "pageKinds": ["gallery", "home", "custom"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/wf-old-15",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/wf-old-15/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/wf-old-15",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-wf-old-15-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders wf-old-15 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    },
+    {
+      "blockId": "wf-old-16",
+      "partition": "a3",
+      "sourceFamily": "black-gold",
+      "category": "gallery",
+      "pageKinds": ["gallery", "home", "custom"],
+      "adaptationStatus": "adapted",
+      "source": {
+        "path": "apps/site-runtime/design-exports/wf-old-16",
+        "verified": true
+      },
+      "draft": {
+        "path": "apps/site-runtime/block-drafts/wf-old-16/block.json",
+        "verified": true
+      },
+      "adapted": {
+        "path": "apps/site-runtime/block-adapted/wf-old-16",
+        "verified": true
+      },
+      "mechanism": {
+        "status": "covered-reused",
+        "s7Rerun": "passed",
+        "evidence": [
+          "tests/unit/templates/batch-adapt-101.test.ts",
+          "tests/unit/templates/block-registry.test.ts",
+          "tests/unit/templates/multi-variant-catalog.test.ts"
+        ]
+      },
+      "reviewBuild": {
+        "status": "covered-reused",
+        "scenario": "A-SSR-wf-old-16-baseline",
+        "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+        "testName": "renders wf-old-16 baseline review SSR",
+        "s7Rerun": "passed",
+        "bindingEvidence": "docs/dev/w16-s4-batch-matrix.json"
+      },
+      "productionAdmission": {
+        "status": "blocked",
+        "reason": "生产准入未授权；black-gold quarantined 0/0/0",
+        "productionStatus": "production-quarantined"
+      },
+      "humanSourceVisual": {
+        "status": "notExecuted",
+        "reason": "原字体/字形闭包/许可与人工源稿视觉未闭环",
+        "evidence": "none"
+      },
+      "rejection": null
+    }
+  ],
+  "s7Rerun": {
+    "date": "2026-11-07",
+    "head": "ef29e08581c124ae2ff48f40c2bfced289c624a0",
+    "note": "本轮工程终验重跑；productionAdmission 与 humanSourceVisual 状态不变",
+    "directed": {
+      "command": "pnpm exec vitest run tests/unit/templates/page-compat.test.ts tests/unit/project-io/migration.test.ts tests/unit/templates/multi-variant-catalog.test.ts tests/unit/templates/block-registry.test.ts tests/unit/templates/batch-adapt-101.test.ts tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "files": 6,
+      "tests": 417,
+      "exitCode": 0,
+      "log": "directed-mechanism.log"
+    },
+    "browserRegressions": {
+      "portBase": 4820,
+      "suites": [
+        {
+          "name": "s6-cost-e2e",
+          "command": "pnpm test:e2e -c playwright.block-editor-cost.config.ts",
+          "tests": 4,
+          "exitCode": 0,
+          "log": "s6-cost-e2e.log"
+        },
+        {
+          "name": "s6-cost-visual",
+          "command": "pnpm test:visual -c playwright.block-editor-cost.visual.config.ts",
+          "tests": 2,
+          "exitCode": 0,
+          "log": "s6-cost-visual.log"
+        },
+        {
+          "name": "s6-editor-e2e",
+          "command": "pnpm test:e2e -c playwright.block-editor.config.ts",
+          "tests": 2,
+          "exitCode": 0,
+          "log": "s6-editor-e2e.log"
+        },
+        {
+          "name": "s6-editor-visual",
+          "command": "pnpm test:visual -c playwright.block-editor.visual.config.ts",
+          "tests": 1,
+          "exitCode": 0,
+          "log": "s6-editor-visual.log"
+        },
+        {
+          "name": "s5-build-e2e",
+          "command": "pnpm test:e2e -c playwright.config.ts tests/e2e/block-build.spec.ts tests/e2e/block-runtime-batch.spec.ts",
+          "tests": 12,
+          "exitCode": 0,
+          "log": "s5-build-e2e.log"
+        },
+        {
+          "name": "s5-runtime-visual",
+          "command": "PSB_VISUAL_SCOPE=block-runtime pnpm test:visual tests/visual/block-runtime-batch.spec.ts tests/visual/block-composed.spec.ts",
+          "tests": 6,
+          "exitCode": 0,
+          "log": "s5-runtime-visual.log"
+        }
+      ]
+    },
+    "desktop": {
+      "command": "pnpm test:desktop",
+      "tests": 8,
+      "exitCode": 0,
+      "log": "desktop-e2e.log"
+    },
+    "counts": {
+      "mechanismPassed": 101,
+      "reviewBuildPassed": 85,
+      "reviewBuildNotApplicable": 16,
+      "productionAdmissionBlocked": 101,
+      "humanSourceVisualNotExecuted": 99,
+      "humanSourceVisualSampledReused": 2
+    }
+  }
+}

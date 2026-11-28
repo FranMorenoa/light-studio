@@ -38,7 +38,7 @@ import type { GlobalArgs, LinkSetArgs } from '../args.js';
 import { preconditionError, usageError, type CliFailure } from '../errors.js';
 import { withWriteLock } from '../lock.js';
 import { loadLayers, versionGate, type ProjectLayers } from '../project.js';
-import { commitChanges } from './content-shared.js';
+import { cliSourceWriteGate, commitChanges } from './content-shared.js';
 import { failed, succeeded, type CommandContext, type CommandOutcome } from '../types.js';
 
 export async function runLinkSet(
@@ -62,6 +62,10 @@ export async function runLinkSet(
     },
     { waitSeconds: input.global.waitSeconds },
     async () => {
+      const sourceGate = await cliSourceWriteGate(root);
+      if (sourceGate !== null) {
+        return { failure: sourceGate };
+      }
       const layers = await loadLayers(root);
       if (!layers.ok) {
         return { failure: layers.failure };

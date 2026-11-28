@@ -12,6 +12,7 @@ import { existsSync } from 'node:fs';
 
 import { assertCommitMessage } from './commit-message.js';
 import { indexLockConflictDiagnostic } from './diagnostics.js';
+import { resolveCommitIdentity, type CommitIdentity } from './identity.js';
 import { gitIndexLockPath, runGit, throwForFailure } from './run.js';
 import type { CommitEntry, CommitResult, GitStatus, Result } from './types.js';
 
@@ -145,10 +146,13 @@ export async function gitAdd(root: string, paths: readonly string[]): Promise<Re
  * 2. **再前置检查 `.git/index.lock`**——存在就返回 `git.lock_conflict`，绝不重试
  *    （testing.md §7.3 `F-GIT-04`：重试只是把竞态往后推）；
  * 3. 需要时先 `add`，再 `commit --file -`（多行信息走 stdin，不拼 shell、不进命令行历史）。
+ *
+ * 身份：`identity` 显式传入时只以 `-c user.name/email` 作用于**这一条**命令（首笔提交走
+ * 应用身份）；未传时看用户是否已配置，缺失则回退应用身份。任何情况下都不写配置文件。
  */
 export async function gitCommit(
   root: string,
-  input: { message: string; paths?: readonly string[] },
+  input: { message: string; paths?: readonly string[]; identity?: CommitIdentity },
 ): Promise<Result<CommitResult>> {
   assertCommitMessage(input.message);
 
@@ -162,8 +166,17 @@ export async function gitCommit(
     if (!added.ok) return added;
   }
 
+  const identity = input.identity ?? (await resolveCommitIdentity(root));
+  // 应用生成的提交不依赖用户的签名环境：随包 MinGit 不带 ssh-keygen，用户也可能在
+  // 全局开着 commit.gpgsign。`-c` 只作用于这一条命令，不改用户的任何 Git 配置。
+  const define: (readonly [string, string])[] = [['commit.gpgsign', 'false']];
+  if (identity !== null) {
+    define.push(['user.name', identity.name], ['user.email', identity.email]);
+  }
+
   const args = ['commit', '--quiet', '--file', '-'];
   const result = await runGit(root, args, {
+    define,
     input: `${input.message.replace(/\r\n/g, '\n').replace(/\n*$/, '')}\n`,
   });
   if (result.exitCode !== 0) throw throwForFailure(args, result);

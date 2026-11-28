@@ -2,7 +2,7 @@
 title: 模板契约
 summary: 模板的身份、目录、插槽、令牌、图片与链接规则，以及换版式不丢内容的兼容性校验（G-05）
 status: frozen
-updated: 2026-10-18
+updated: 2026-11-08
 sources:
   - docs/ARCHITECTURE.md
   - docs/specs/data-model.md
@@ -346,3 +346,73 @@ templates/
 3. 14 条加载校验每条都有 code（第 13/14 条已分配 `template.color_literal` / `template.breakpoint_unknown`），且 code 与 `diagnostics.md` §6.10 一致。
 4. 换版式三条兼容性检查有明确的拒绝语义与用户提示内容，§10.2 的「必须保留」逐条有测试。
 5. 冻结日期写上；此后 `contractVersion` 只在新增插槽/字段时 +1。
+
+## 16. W16 增补：板块资源契约 v3（ADR-0061）
+
+v1/v2 整站模板契约继续只服务旧项目兼容读取；W16 新板块使用独立的资源契约 v3。`template` 不再作为新 JSON 的泛称：风格族用 `StyleFamily`，板块用 `BlockDefinition`，变体用 `BlockVariant`，页面实例用 `BlockInstance`，组合用 `PageComposition`。
+
+### 16.1 资源登记
+
+生产资源按以下形状组织，原始导出档案与适配产物分开保存：
+
+```text
+style-families/<familyId>/
+  family.json
+  fonts/
+  previews/
+  compositions/
+  blocks/<blockId>/<version>/
+    block.json
+    index.html
+    style.css
+    script.mjs?
+```
+
+每个 `block.json` 至少声明：`id`、`version`、`styleFamily`、显示名、本地化文案、缩略图/预览、`pageKinds`、`category`、`variants`、输入及绑定类型、参数 schema、最少/偏好/最大内容数量、裁切策略、HTML/CSS/脚本文件、字体和其它本地资源、来源摘要、适配器版本与资源摘要。变体只有在原始导出稿确实存在并经确认时才登记，不能猜测合并。
+
+### 16.2 校验与隔离
+
+加载校验必须是确定性的：schema 类型、精确 semver、族引用、文件存在性和摘要、预览/字体/本地资源闭包、允许页面用途、参数默认值与约束、内容输入及数量规则逐项检查。HTML 只允许契约支持的标记和命名输入；不允许任意 HTML 编辑器、远程 `@import`、远程字体、内联事件、`eval`、`new Function` 或用户脚本注入。
+
+CSS 必须在构建期通过 AST 收窄到实例 root，覆盖 `html/body/:root/*`、Tailwind preflight 与工具类、`@keyframes`、`@property`、字体规则、`@import`、ID/ARIA 引用及 viewport 相关规则；无法证明等价的资源拒绝登记，不以删除规则或运行时 `overflow:hidden` 掩盖。脚本只做渐进增强，静态 HTML 已完整时脚本失败不得清空板块。
+
+### 16.3 族、组合与旧模板边界
+
+族私有变量、字体和间距只在板块 root/族资源闭包内生效；不增加独立全局 skin 层，不让一个板块覆盖中性导航、页脚或其它板块。页面可混排的实例必须属于同一 `styleFamily`，跨族只能在未来显式映射或拒绝，不能自动换色。
+
+组合是可复制数据，不是新的渲染协议。安装组合后页面只依赖实例和资源版本；删除或修改组合不会隐式改动已安装页面。旧整页 `pageLayouts` 不得注册为 v3 block，旧 `list/load/swap` 入口只保留 legacy 标记。
+
+在来源、许可和资产审核完成前，生产族不发布官方组合名单：`family.json` 的 `compositions` 保持为空，`provenance.status` 保持 `quarantined`，不得把导出块或组合登记为 approved 或生产可安装，也不得用推测的来源/许可结论填充审核结果（ADR-0078 / D-228）。旧 `list/load/swap` 等 legacy 读取入口的保留与退场不得早于 `data-model.md` §11.3 第 5～6 条的兼容窗口结论（ADR-0078 / D-227）。
+
+W16 的新诊断 code、i18n 文案和发布级检查须在后续实现 ADR 中成套登记；S0 不新增可发出的 code，也不得复用旧 `template.*` code 偷换语义。
+
+### 16.4 清单摘要算法（ADR-0062 / D-208）
+
+族与板块清单的 `digest` = 对「排除 `digest` 字段后的对象」做规范化 JSON 序列化（对象键按 UTF-16 码元序升序、数组保序、无空白与换行，规则与 `build-output.md` §4.1 同源）后取 SHA-256 十六进制。没有 `digest` 字段的资源对象（如组合文件）整体参与序列化。实现单点在 `packages/templates` 的 `computeManifestDigest`；族清单 `blocks[]`/`compositions[]` 的 `digest` 必须等于对应资源的这一值，加载器逐项复核（含自洽性复核：内容被篡改但 digest 值原样保留时，按现内容重算识破），同名同版本不同摘要拒载。
+
+### 16.5 S4 内容要求与宿主投影（ADR-0069 / D-217、ADR-0070 / D-218）
+
+数量要求仅归变体 `contentRequirements[inputName]`：可选非负整数 `minItems`、`preferredItems`、`maxItems`，
+已声明的值按此顺序单调不降；缺省值不推断，不恢复 `inputs[].cardinality`。零结果、低于 min、preferred 不足和 overflow
+分开表达。中性不足必须同时具备 `insufficient='neutral-insufficient'` 和当前输入确认摘要；短缺不复制、不随机抽选、不截断。
+
+宿主可把已加载 BlockBundle 通过 `blockResourceView` 投影为 compose 的只读输入。参数检查仍复用 templates 的
+唯一实现；quarantined 来源保持 review-only，即使调用者错误请求生产也不在该投影升级。资源文件、字体与 adapter
+按 templates scope 记录到实际使用页面。该接口不提供设计锚点映射，不改写原始档案或适配产物，也不代表生产准入。
+
+### 16.6 S4 审查态内容声明（ADR-0071 / D-219）
+
+独立 `@psb/templates/block-review` 入口复用 §16.1 的 inputs/contentRequirements，校验声明关联的原始、草稿、
+适配字节和证据后生成 BlockResourceView。固定索引与循环内容标记保持原样，只提供字符串 UTF-16 偏移映射；
+详情 current-work.members 的数量按实际图片计。静态装饰文案不推断为绑定。声明与证据漂移失败关闭。
+该入口强制 review-only，不被生产 loader/registry 或根 barrel 引用，不改变 S3 文件、拒收状态与生产准入。
+
+
+### 16.7 S5 SSR 与增强边界（ADR-0072 / D-221）
+
+SSR 消费 S4 已核验的 items 有限标记和已解析内容；标记语法抽为共享工具，原始束复用 S3 AST 实例化，不另写正则作用域系统。
+普通文本和 legacy 正文保持转义可读边界，不引入自由 HTML 或任意表达式。auto 的系统导航/页脚只由唯一有效 capabilities 替代；neutral 拒绝替代冲突。
+
+渐进增强协议 init({root,inputs,params,signal,reducedMotion}) 返回可选清理函数；模块按内容摘要加载、实例防重复挂载、移除/换页 abort。
+初始化/异步拒绝/清理错误逐实例捕获并保留静态内容；DOM 作用域不是安全沙箱。仅宿主代码审核并锁定摘要的本地 ESM 可接入；不提供用户脚本注入入口。
+本阶段 12 份原脚本继续排除；合成 test-only 模块只验证机制。字体/来源许可/人工视觉缺口和生产准入保持独立。

@@ -10,11 +10,32 @@
  */
 
 import { createHash } from 'node:crypto';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+
+import { AssetSchema, WorkSchema } from '../../../../packages/core-schema/src/index.js';
+import {
+  planVariants,
+  readImageMeta,
+  renderVariants,
+  sha256File,
+} from '../../../../packages/media/src/index.js';
+import {
+  assetsIndexFilePath,
+  canonicalJson,
+  originalsDirPath,
+  publicDirPath,
+  withProjectLock,
+  worksDirPath,
+  writeFrontMatter,
+  writeProjectLocked,
+  writeTextAtomic,
+} from '../../../../packages/project-io/src/index.js';
+import { createUlid } from '../../../../packages/skill-cli/src/index.js';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { readProject } from '../../../../packages/project-io/src/index.js';
 import {
   api,
   apiBytes,
@@ -169,6 +190,82 @@ describe('导入 → 发布 → 构建 → manifest.assets[].files（S5 / D-094�
   let root: string;
   let photosDir: string;
 
+  /**
+   * 夹具准备：按导入算法的真实产物形状直接落一套「已导入素材 + 单图作品」。
+   * W16 S7 P3（ADR-0078 / D-227）起 v1 项目的 `POST /api/import/apply` 一律版本
+   * 拒写（真实 v2 也被默认锁用途拦在锁层），HTTP 导入不再可达；本用例主体是
+   * 构建清单的 D-094 行为，导入只是前置数据——沿用本文件「政策关闭的路径改
+   * 直写器做夹具准备」的先例（下方地址写入同款），逐字节复刻导入产物：
+   * originals 原件、public 派生档、assets.json 追加、单图作品 .md。全部走真实
+   * 产品写入器（writeTextAtomic / renderVariants）并在产品锁内执行。
+   */
+  async function seedImportedAsset(
+    projectRoot: string,
+    sourcePath: string,
+  ): Promise<{ assetId: string; sha256: string; workId: string }> {
+    const sha256 = await sha256File(sourcePath);
+    const extension = '.png';
+    const meta = await readImageMeta(sourcePath);
+    const assetId = createUlid();
+    const workId = createUlid();
+    const importedAt = new Date('2026-11-10T00:00:00.000Z').toISOString();
+    const assetsFile = assetsIndexFilePath(projectRoot);
+    const seeded = await withProjectLock(projectRoot, { appVersion: '0.0.0-test' }, async () => {
+      // 原件：assets/originals/<sha256>.<ext>（导入用临时名 + rename；夹具直接复制同字节）。
+      await mkdir(originalsDirPath(projectRoot), { recursive: true });
+      await copyFile(sourcePath, join(originalsDirPath(projectRoot), `${sha256}${extension}`));
+      // 派生档：8×8 只有一档（原宽），webp + avif 共 2 个文件——与导入期产物一致。
+      await renderVariants(
+        {
+          absPath: sourcePath,
+          sha256,
+          outDir: join(publicDirPath(projectRoot), sha256),
+          naming: 'public',
+        },
+        planVariants(meta),
+      );
+      // assets.json 追加一条（与 import.ts 同形状，过 AssetSchema）。
+      const current = JSON.parse(await readFile(assetsFile, 'utf8')) as unknown[];
+      const asset = {
+        id: assetId,
+        sha256,
+        bytes: (await stat(sourcePath)).size,
+        mime: 'image/png',
+        width: meta.width,
+        height: meta.height,
+        originalPath: `assets/originals/${sha256}${extension}`,
+        importedAt,
+        title: 'wired',
+        text: {},
+        exif: null,
+        params: [],
+      };
+      const parsed = AssetSchema.safeParse(asset);
+      expect(parsed.success, '夹具素材应过 AssetSchema').toBe(true);
+      current.push(parsed.data);
+      await writeTextAtomic(assetsFile, canonicalJson(current));
+      // 单图作品：content/works/<ulid>.md（与 import.ts createSingleWorks 同形状）。
+      const work = {
+        id: workId,
+        kind: 'single',
+        title: 'wired',
+        text: {},
+        customFields: [],
+        createdAt: importedAt,
+        assetId,
+      } as const;
+      const workParsed = WorkSchema.safeParse(work);
+      expect(workParsed.success, '夹具作品应过 WorkSchema').toBe(true);
+      await mkdir(worksDirPath(projectRoot), { recursive: true });
+      await writeTextAtomic(
+        join(worksDirPath(projectRoot), `${workId}.md`),
+        writeFrontMatter(workParsed.data, ''),
+      );
+    });
+    expect(seeded.ok, '夹具种子写入应成功').toBe(true);
+    return { assetId, sha256, workId };
+  }
+
   interface PreviewManifest {
     buildId?: string;
     assets?: readonly {
@@ -196,49 +293,36 @@ describe('导入 → 发布 → 构建 → manifest.assets[].files（S5 / D-094�
   });
 
   it('导入的图经发布其单图作品后，本次清单按 assetId 带上 2 个 D-099 档位路径，产物可取', async () => {
-    // 1) 走现有导入接口（createWorks: true，生成引用新素材的单图作品）。
-    const apply = await api(server, 'POST', '/api/import/apply', {
-      body: { directory: photosDir, files: [join(photosDir, 'wired.png')], createWorks: true },
-    });
-    expect(apply.status).toBe(200);
-    const applyEnvelope = apply.json() as {
-      ok: boolean;
-      value?: {
-        imported: readonly { assetId: string; sha256: string; workId: string | null }[];
-      };
-    };
-    expect(applyEnvelope.ok).toBe(true);
-    const entry = applyEnvelope.value?.imported[0];
-    expect(entry, '导入应成功').toBeDefined();
-    const assetId = entry?.assetId ?? '';
-    const sha256 = entry?.sha256 ?? '';
-    const workId = entry?.workId ?? '';
-    expect(workId, '导入应建单图作品').not.toBe('');
+    // 1) 夹具准备：按导入产物形状直写素材与单图作品（HTTP 导入在 v1 已被版本门
+    //    关闭、真实 v2 被默认锁用途拦截——见 seedImportedAsset 注释）。
+    const seeded = await seedImportedAsset(root, join(photosDir, 'wired.png'));
+    const assetId = seeded.assetId;
+    const sha256 = seeded.sha256;
+    const workId = seeded.workId;
+    expect(workId, '夹具应带单图作品').not.toBe('');
 
     // 2) 发布该作品：给单图作品分配 zh-CN 地址，素材随之进入引用闭包。
-    //    applyProjectPatch 是整对象合并（state.ts applyProjectPatch），地址表要先读现状、
-    //    双语都带上，否则 en 的地址会被整个抹掉。
-    const state = await api(server, 'GET', '/api/state');
-    const addresses =
-      (
-        state.json() as {
-          value?: { project?: { addresses?: Record<string, Record<string, string>> } };
-        }
-      ).value?.project?.addresses ?? {};
-    const saved = await api(server, 'POST', '/api/save', {
-      body: {
-        kind: 'project',
-        id: 'project',
-        patch: {
-          addresses: {
-            ...addresses,
-            'zh-CN': { ...(addresses['zh-CN'] ?? {}), [workId]: 'wired-fresh' },
-          },
+    //    W16 S7 P3（ADR-0078 / D-227）起 v1 项目的 POST /api/save kind=project 一律拒写，
+    //    所以这里只做夹具准备：读现状（整对象替换，双语都要带上，否则 en 的地址会被抹掉），
+    //    再用同一 writer 与产品锁写回 project.json；构建 / assetFiles 的原有断言不受影响。
+    const current = await readProject(root);
+    expect(current.ok, 'v1 夹具项目应可读').toBe(true);
+    if (!current.ok) {
+      throw new Error('v1 fixture project unreadable');
+    }
+    const addresses = current.value.addresses;
+    const prepared = await writeProjectLocked(
+      root,
+      {
+        ...current.value,
+        addresses: {
+          ...addresses,
+          'zh-CN': { ...(addresses['zh-CN'] ?? {}), [workId]: 'wired-fresh' },
         },
       },
-    });
-    expect(saved.status).toBe(200);
-    expect((saved.json() as { ok: boolean }).ok).toBe(true);
+      { appVersion: '0.0.0-test' },
+    );
+    expect(prepared.ok, '夹具地址写入应成功').toBe(true);
 
     // 3) 构建 + SSE 等到本次的 task.done → preview.ready（拿本次 buildId）。
     const sse = await SseReader.open(server.url, server.token);

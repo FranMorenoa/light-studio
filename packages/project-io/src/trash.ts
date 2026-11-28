@@ -47,7 +47,7 @@ import {
   worksDirPath,
 } from './paths.js';
 import { ID_PATTERN } from './project.js';
-import { readProject, writeProject } from './project-file.js';
+import { readProjectDocument, writeProject, writeProjectV2 } from './project-file.js';
 
 /** 删除实体的类别（ADR-0038 manifest 的 `kind`）。 */
 export type TrashKind = 'work' | 'collection' | 'page';
@@ -587,7 +587,7 @@ export async function movePageToTrash(root: string, input: TrashInput): Promise<
   );
 
   // —— 导航条目要同步移除（I-10）；`project.json` 走既有读写，形状不合法就不动 ——
-  const projectResult = await readProject(root);
+  const projectResult = await readProjectDocument(root);
   if (!projectResult.ok) {
     return {
       ok: false,
@@ -595,7 +595,7 @@ export async function movePageToTrash(root: string, input: TrashInput): Promise<
       path: toPosix(relative(root, projectFilePath(root))),
     };
   }
-  const project = projectResult.value;
+  const project = projectResult.value.value;
   const navigationSlots: number[] = [];
   project.navigation.forEach((entry, index) => {
     if (entry.pageId === input.id) {
@@ -621,10 +621,9 @@ export async function movePageToTrash(root: string, input: TrashInput): Promise<
 
   if (navigationSlots.length > 0) {
     try {
-      await writeProject(root, {
-        ...project,
-        navigation: project.navigation.filter((entry) => entry.pageId !== input.id),
-      });
+      const navigation = project.navigation.filter((entry) => entry.pageId !== input.id);
+      if (project.schemaVersion === 2) await writeProjectV2(root, { ...project, navigation });
+      else await writeProject(root, { ...project, navigation });
     } catch (error) {
       return {
         ok: false,

@@ -1,0 +1,1751 @@
+{
+  "schemaVersion": 1,
+  "domain": "w16-s7-p3-publish-dispatch-verification",
+  "generatedAt": "2026-11-13",
+  "note": "本片只围绕原审计/覆盖表的 S27（Studio 发布）与 C05（CLI publish）做政策、契约、实现与既有测试的事实对账。不改发布行为、不新开 ADR、不改冻结规格、不重复 65 条全入口审计、不代主对话裁决。旧矩阵零改动；本表独立编号空间。",
+  "baseline": {
+    "worktree": "E:/project/code/Photography/w16-s7-p3-publish-dispatch-verification",
+    "branch": "feat/w16-s7-p3-publish-dispatch-verification",
+    "head": "ef29e08581c124ae2ff48f40c2bfced289c624a0",
+    "fileCount": 1961,
+    "statusBytes": 62859,
+    "statusNulRecords": 1201,
+    "statusSha256": "ac5c0540913310fb439d119f5a54c5f20b1d076e085ef6f44a669131b3b31fcf",
+    "protection": {
+      "files": 693,
+      "bytes": 6678906,
+      "sha256": "e63840ce433318e045b5458f4fdcf1d0bbcf8990157e7b778129e88c55ccadd9"
+    },
+    "toolchain": {
+      "node": "24.11.1",
+      "pnpm": "12.14.0",
+      "typescript": "6.0.3",
+      "vitest": "5.0.5"
+    }
+  },
+  "scope": {
+    "primaryEntries": ["S27", "C05"],
+    "derivedSubBranches": [
+      "S27-V1",
+      "S27-V2",
+      "S27-FV",
+      "S27-BJ",
+      "S27-IS",
+      "S27-LK",
+      "S27-PIP",
+      "S27-USG",
+      "S27-NP",
+      "S27-DG",
+      "C05-V1",
+      "C05-V2",
+      "C05-FV",
+      "C05-BJ",
+      "C05-IS",
+      "C05-LK",
+      "C05-USG",
+      "C05-NP",
+      "C05-DG",
+      "C05-MM",
+      "C05-GT"
+    ],
+    "excludedFromScope": [
+      "65 条全入口写面审计的重复复核",
+      "Q03 / G09 / Q08 / Q01 / P4 / B-02 与兼容退场事项（保持原归属）",
+      "真实发布、部署、导出、网络任务与生成任务",
+      "新增专项产品写入探针、HTTP/CLI 探针实跑、真实用户项目操作"
+    ],
+    "authorityOrder": [
+      "docs/adr/0078-w16-s7-p3-p4-conservative-policy.md",
+      "docs/specs/data-model.md",
+      "docs/specs/skill-commands.md",
+      "docs/specs/build-output.md",
+      "docs/architecture/studio-http.md",
+      "docs/ROADMAP.md"
+    ]
+  },
+  "vocabulary": {
+    "evidenceLevels": [
+      "settled-policy",
+      "implementation-observation",
+      "existing-test",
+      "inference",
+      "unknown"
+    ],
+    "classifications": [
+      "settled-policy",
+      "implementation-observation",
+      "inference-unknown",
+      "design-suggestion",
+      "policy-gap",
+      "rectification-candidate"
+    ],
+    "axes": ["sourceFiles", "artifacts", "git", "runtimeLock", "runtimeTrace"],
+    "readonlyScopeNote": "source-only 只表示源文件轴零写；产物、Git、产品运行锁与运行痕迹轴须逐轴独立登记，不得写成全轴零写。目录 mkdir 之后失败仍计入副作用。"
+  },
+  "sideEffectAxes": {
+    "sourceFiles": {
+      "definition": "项目源文件：project.json、content/**（pages/works/collections/assets.json）、templates/**、assets/**、.gitignore、config 等",
+      "publishChainWrites": "无。runPublish 全程只读源文件；recordInputs 只 git add + commit 输入侧路径，不改文件字节。"
+    },
+    "artifacts": {
+      "definition": "dist/.staging/<locale>-<buildId>/、dist/<locale>/ 正式产物（含 publish-record.json）、dist/.trash/<locale>-<stamp>/ 回收区、dist/build-index.json",
+      "publishChainWrites": "成功路径原子替换正式目录并写发布记录；目录已建即失败仍留目录级副作用。"
+    },
+    "git": {
+      "definition": "项目 Git 历史（commit / index）",
+      "publishChainWrites": "CLI 默认经 recordInputs 提交输入侧（--no-commit 关闭）；Studio 固定 noCommit:true，零 Git 写。"
+    },
+    "runtimeLock": {
+      "definition": "项目根 .lock（withWriteLock / withProjectLock）。普通 process 模式：创建 .lock、成功或失败按模式释放；合法自有 session 模式：复用既有 session 锁，不创建、不改写、不释放，离开回调后仍保持。",
+      "publishChainWrites": "仅 runPublish 第 5 步取锁之后：普通 process 创建并释放 .lock；合法自有 session 复用既有锁、锁轴零写（publish.ts:227-235、skill-cli/lock.ts:114-125/122-125、project-io/lock.ts:286-291）。锁外拒绝面（版本门、发布级检查、参数校验）不取锁、不建 .lock。recordInputs 在 withWriteLock 回调之外、产物落盘之后执行，此处「锁外」指回调已返回，不等于 session 锁已释放。仅代码观察，本轮未实跑 session 发布。"
+    },
+    "runtimeTrace": {
+      "definition": "Studio SSE 事件与任务槽、.studio/session.json（服务启动时写，非本次发布动作）、CLI stderr 进度文本",
+      "publishChainWrites": "Studio 202 + taskId + task.progress/task.done；CLI 单层 JSON 信封与 stderr（quiet 关闭）。"
+    }
+  },
+  "policyAnchors": [
+    {
+      "id": "PA-01",
+      "claim": "旧版项目维持只读；升级到 v2 必须显式确认；在兼容窗口和退场条件明确前，不移除旧版读取入口。",
+      "level": "settled-policy",
+      "ref": {
+        "path": "docs/adr/0078-w16-s7-p3-p4-conservative-policy.md",
+        "lines": "33-35"
+      },
+      "constraintObject": "schemaVersion=1 项目整体",
+      "boundary": {
+        "decided": ["只读方向", "升级必须显式确认", "读取入口保留"],
+        "undecided": ["兼容窗口时长", "退场触发条件"]
+      }
+    },
+    {
+      "id": "PA-02",
+      "claim": "v1 只读兼容：打开、预览和检查不得写回，不得隐式升级，不得把 modules/layoutId/旧 template 自动改写成 blocks[]。",
+      "level": "settled-policy",
+      "ref": {
+        "path": "docs/adr/0078-w16-s7-p3-p4-conservative-policy.md",
+        "lines": "39"
+      },
+      "constraintObject": "打开 / 预览 / 检查三个动作的源文件写回",
+      "boundary": {
+        "decided": ["三动作不得写回"],
+        "undecided": ["现有权威不足以判定发布动作的允许/禁止；「未点名」不等于确认排除"]
+      }
+    },
+    {
+      "id": "PA-03",
+      "claim": "在兼容窗口和退场条件明确前，不得移除旧版读取入口或必要的历史本地资源；不得把未升级 v1 的发布、默认写入或旧资产删除实现为默认行为。",
+      "level": "settled-policy",
+      "ref": {
+        "path": "docs/adr/0078-w16-s7-p3-p4-conservative-policy.md",
+        "lines": "41"
+      },
+      "constraintObject": "把未升级 v1 的发布 / 默认写入 / 旧资产删除『实现为默认行为』这一行为；原文未定义「默认行为」判定口径，也未对显式用户操作是否落入该范围作出可据以判定的表述",
+      "boundary": {
+        "decided": ["禁止把三类事项实现为默认行为"],
+        "undecided": [
+          "默认行为的判定口径",
+          "显式发布是否属该禁令范围",
+          "是否需在 v1 上加提示/收窄/二次确认"
+        ]
+      }
+    },
+    {
+      "id": "PA-04",
+      "claim": "兼容窗口时长与退场条件尚未裁决，不得自行推定；该未决项作为发布阻断项记录，须由后续 ADR 明确窗口、退出触发、用户告知、迁移兜底、数据保留与回滚方式后才能执行删除。",
+      "level": "settled-policy",
+      "ref": {
+        "path": "docs/adr/0078-w16-s7-p3-p4-conservative-policy.md",
+        "lines": "42"
+      },
+      "constraintObject": "退旧删除与发布阻断",
+      "boundary": {
+        "decided": ["不得推定", "发布阻断项"],
+        "undecided": ["窗口时长/退场条件本身（Q01）"]
+      }
+    },
+    {
+      "id": "PA-05",
+      "claim": "读取器按 schemaVersion 分派：v1 走既有读取器，v2 走 blocks 读取器，高于当前版本拒绝写入并返回现有版本过高错误。",
+      "level": "settled-policy",
+      "ref": {
+        "path": "docs/specs/data-model.md",
+        "lines": "391-393"
+      },
+      "constraintObject": "版本分派与过高版本拒写",
+      "boundary": {
+        "decided": ["分派方式", "过高版本拒写"],
+        "undecided": ["v2 发布分派是否实现"]
+      }
+    },
+    {
+      "id": "PA-06",
+      "claim": "升级必须由用户确认，在同一 .lock 内写备份、临时副本和迁移记录，校验通过后原子替换；打开、预览和检查项目不得隐式升级。",
+      "level": "settled-policy",
+      "ref": {
+        "path": "docs/specs/data-model.md",
+        "lines": "396"
+      },
+      "constraintObject": "升级事务",
+      "boundary": {
+        "decided": ["显式确认", "事务语义"],
+        "undecided": []
+      }
+    },
+    {
+      "id": "PA-07",
+      "claim": "v1 项目维持只读：打开、预览和检查不得写回或隐式升级；升级到 v2 必须由用户显式确认（ADR-0078 / D-227）。",
+      "level": "settled-policy",
+      "ref": {
+        "path": "docs/specs/data-model.md",
+        "lines": "397"
+      },
+      "constraintObject": "v1 项目与显式升级",
+      "boundary": {
+        "decided": ["只读", "显式升级"],
+        "undecided": ["现有权威不足以判定发布动作的允许/禁止；「未点名」不等于确认排除"]
+      }
+    },
+    {
+      "id": "PA-08",
+      "claim": "在兼容窗口和退场条件明确前，不得移除旧版读取入口或必要的历史本地资源，也不得把未升级 v1 的发布、默认写入或旧资产删除实现为默认行为；窗口未裁决不得自行推定，作为发布阻断项，后续以新 ADR 关闭。",
+      "level": "settled-policy",
+      "ref": {
+        "path": "docs/specs/data-model.md",
+        "lines": "398"
+      },
+      "constraintObject": "默认行为 + 发布阻断项",
+      "boundary": {
+        "decided": ["与 ADR-0078 §2-3/4 同义", "P3 唯一权威落点"],
+        "undecided": ["默认行为定义", "显式发布判定"]
+      }
+    },
+    {
+      "id": "PA-09",
+      "claim": "psb publish 契约：强制重新构建、发布级检查、sourceFingerprints 一致核对、写 dist/<locale>/ 与 publish-record.json 与 dist/.trash/（只留最近 1 次）、退出码 0/1/2/3/4/6、不幂等。",
+      "level": "settled-policy",
+      "ref": {
+        "path": "docs/specs/skill-commands.md",
+        "lines": "341-354"
+      },
+      "constraintObject": "CLI publish 命令面",
+      "boundary": {
+        "decided": ["命令语义", "写面", "退出码"],
+        "undecided": ["v2 发布分派"]
+      }
+    },
+    {
+      "id": "PA-10",
+      "claim": "init / build / publish 成功收尾默认产生 Git 记录，--no-commit 才关（S-Q04）。",
+      "level": "settled-policy",
+      "ref": {
+        "path": "docs/specs/skill-commands.md",
+        "lines": "387-395"
+      },
+      "constraintObject": "CLI 写命令的 Git 记录",
+      "boundary": {
+        "decided": ["默认开", "--no-commit 关闭"],
+        "undecided": []
+      }
+    },
+    {
+      "id": "PA-11",
+      "claim": "新建或明确升级后 init/保存写 v2 字段；未升级项目仍按 v1 只读兼容，不在 check 或 build 中偷偷写回；publish 只接受已通过源稿/资源/内容检查的页面。",
+      "level": "settled-policy",
+      "ref": {
+        "path": "docs/specs/skill-commands.md",
+        "lines": "479-484"
+      },
+      "constraintObject": "check / build 写回，以及 publish 的检查前置",
+      "boundary": {
+        "decided": ["check/build 不写回", "publish 检查前置"],
+        "undecided": [
+          "该句既不构成对 publish 的显式豁免，也不构成禁止；现有权威不足以判定显式 v1 发布的允许/禁止"
+        ]
+      }
+    },
+    {
+      "id": "PA-12",
+      "claim": "旧项目只读展示和明确升级入口已接线；init 的默认 legacy 模板创建及最终迁移/发布政策仍归后续阶段与 P3，不能据此声称 v2 初始化或生产准入已经完成。",
+      "level": "settled-policy",
+      "ref": {
+        "path": "docs/specs/skill-commands.md",
+        "lines": "490-494"
+      },
+      "constraintObject": "最终发布政策的归属",
+      "boundary": {
+        "decided": ["归属 P3 未裁决"],
+        "undecided": ["发布政策内容本身"]
+      }
+    },
+    {
+      "id": "PA-13",
+      "claim": "退出码 0–6 七值固定；version=6；_exitCode 字段必须等于进程退出码。",
+      "level": "settled-policy",
+      "ref": {
+        "path": "docs/specs/skill-commands.md",
+        "lines": "130-151"
+      },
+      "constraintObject": "CLI 退出码",
+      "boundary": {
+        "decided": ["七值与含义"],
+        "undecided": []
+      }
+    },
+    {
+      "id": "PA-14",
+      "claim": "失败通道九个 errorKind；internal 为未捕获异常并带 params.stage；precondition 含 reason/path；locked/readonly 退出 3；version 退出 6。",
+      "level": "settled-policy",
+      "ref": {
+        "path": "docs/specs/skill-commands.md",
+        "lines": "154-170"
+      },
+      "constraintObject": "失败信封形状",
+      "boundary": {
+        "decided": ["九值", "stage 语义"],
+        "undecided": []
+      }
+    },
+    {
+      "id": "PA-15",
+      "claim": "写权限判定顺序：版本门第一步，其后取锁；check/verify/session status 等只读命令不进入该顺序、不取锁。",
+      "level": "settled-policy",
+      "ref": {
+        "path": "docs/specs/skill-commands.md",
+        "lines": "222-239"
+      },
+      "constraintObject": "写权限与锁",
+      "boundary": {
+        "decided": ["顺序", "只读命令不取锁"],
+        "undecided": []
+      }
+    },
+    {
+      "id": "PA-16",
+      "claim": "正式目录只在 publish 时被替换；预览不可转正；publish 必须重新构建；原子替换两步 rename；.trash/ 只留最近 1 次。",
+      "level": "settled-policy",
+      "ref": {
+        "path": "docs/specs/build-output.md",
+        "lines": "232-247"
+      },
+      "constraintObject": "正式产物目录",
+      "boundary": {
+        "decided": ["替换时机", "原子性", "回收区保留"],
+        "undecided": []
+      }
+    },
+    {
+      "id": "PA-17",
+      "claim": "publish-record.json 七字段；撤回是用一次新发布覆盖；publish 必须校验 site-manifest.sourceFingerprints 与当前工作区一致，否则拒绝。",
+      "level": "settled-policy",
+      "ref": {
+        "path": "docs/specs/build-output.md",
+        "lines": "316-332"
+      },
+      "constraintObject": "发布记录与发布前置",
+      "boundary": {
+        "decided": ["字段", "撤回语义", "前置校验"],
+        "undecided": []
+      }
+    },
+    {
+      "id": "PA-18",
+      "claim": "正式产物要求 production-approved；review 仅写既有 .preview 或测试临时目录，不进入正式构建、发布、导出。",
+      "level": "settled-policy",
+      "ref": {
+        "path": "docs/specs/build-output.md",
+        "lines": "411-422"
+      },
+      "constraintObject": "产物准入",
+      "boundary": {
+        "decided": ["正式产物准入要求"],
+        "undecided": ["P4 逐资产审核（原归属）"]
+      }
+    },
+    {
+      "id": "PA-19",
+      "claim": "POST /api/publish 契约：body 可省略或 {}、不接受任何参数；202 + taskId，进度走 SSE；服务端内部调 runPublish（强制重建），发布语义以 skill-commands §5.4 为准；同一时刻最多一个发布任务，第二个给 precondition / publish-in-progress。",
+      "level": "settled-policy",
+      "ref": {
+        "path": "docs/architecture/studio-http.md",
+        "lines": "31-34"
+      },
+      "constraintObject": "Studio 发布 HTTP 入口",
+      "boundary": {
+        "decided": ["路由契约", "任务并发"],
+        "undecided": ["版本分派", "v1 发布是否收窄"]
+      }
+    },
+    {
+      "id": "PA-20",
+      "claim": "ROADMAP §4.5 记录「P3 只阻最终发布分派政策」，即 v2 发布分派尚未实现属已登记的 P3 归属；兼容盘点 E08/G04 记录 v2 发布无独立分派且无断言测试。",
+      "level": "settled-policy",
+      "ref": {
+        "path": "docs/ROADMAP.md",
+        "lines": "343-346"
+      },
+      "constraintObject": "v2 发布分派缺口的归属",
+      "boundary": {
+        "decided": ["归属 P3"],
+        "undecided": ["是否/何时实现 v2 发布"]
+      }
+    }
+  ],
+  "entries": [
+    {
+      "id": "S27",
+      "surface": "studio-http",
+      "entry": "POST /api/publish",
+      "kind": "primary",
+      "parentId": null,
+      "file": "apps/studio/src/server/routes.ts",
+      "lines": "617-628",
+      "classification": "implementation-observation",
+      "evidenceLevel": "implementation-observation",
+      "callOrder": [
+        "1 UI: PublishPanel.tsx:305-313 发布按钮，disabled=!canPublish",
+        "2 状态: publish-state.ts:67-74 canPublish（ready + errors=0 + blocking=[] + 非 running；无 schemaVersion 条件）",
+        "3 UI: PublishPanel.tsx:124-148 用户点击 → ConfirmDialog:428-443 → client.publish()",
+        "4 client: apps/studio/src/ui/data/client.ts:384 → POST /api/publish {}",
+        "5 路由: routes.ts:617-628 respondWrite → body 非空/带参数即 usage → service.startPublish()",
+        "6 服务: state.ts:543-582 startPublish → 锁外 readProject 取进度 total → runner.submit",
+        "7 内核: packages/skill-cli/src/commands/publish.ts:171-280 runPublish（与 CLI 同一实现）",
+        "8 任务: apps/studio/src/server/tasks.ts:127-180 → SSE task.progress / task.done",
+        "9 顶层异常: apps/studio/src/server/index.ts:89-96 → internal(stage=http)"
+      ],
+      "triggerFacts": {
+        "automatic": "无自动发布。PublishPanel.tsx:101-104 挂载时自动触发的只有只读的 client.runCheck('publish') 与 client.publishRecord()；成功后 :106-113 再拉一次只读记录与自检。",
+        "explicit": "发布必须由用户点击按钮并在确认框确认后触发（PublishPanel.tsx:124-148、:428-443）。",
+        "versionGateInUI": "canPublish 与 PublishPanelProps 不含 schemaVersion，StudioApp.tsx:431 的 ReadOnlyBanner 只由 .lock 决定；但容器挂载先跑发布级前置检查链：PublishPanel.tsx:86-104 runCheck('publish') → client.ts:382 → routes.ts:592-599 service.check → state.ts:452-484 runCheck → commands/check.ts:113（isBlockProject 时走 :232-281 runBlockProjectCheck）→ CheckPayload 经 precheckFromPayload（publish-state.ts:133-165）→ canPublish（:67-74）。v2 检查若产生 error 诊断或失败信封，按钮可被禁用；故「UI 无版本门」只指 canPublish 自身无 schemaVersion 判断，不等于任意合法 v2 都能点击进入发布提交。该联动未实跑，标 unknown。",
+        "routerParams": "不接受任何发布参数（locale/exclude 均不透传），符合 PA-19。"
+      },
+      "lockFacts": {
+        "preLockChecks": "routes.ts respondWrite 的传输/形状校验；state.ts:545-547 activeRoot===null → precondition/not-a-project；state.ts:548 锁外 readProject(root)；runner.submit 忙 → precondition/publish-in-progress 或 locked；runPublish 第 1-4 步（loadLayers/versionGate、语言与 exclude 校验、publishInputCheck）全部锁外只读。",
+        "acquire": "publish.ts:227 withWriteLock(root, ..., {waitSeconds:0}, publishToDist)；project-io/lock.ts:264-276 resolveWritePermission（purpose 默认 project，supported=1）。",
+        "inLockRead": "publish.ts:405-535 publishToDist 内 loadPresetOf、planLocale、reReadWorkspaceFingerprints（:597-632 再次 loadLayers）+ manifestMismatchFailure。",
+        "firstWritablePoint": "按时间顺序：先 .lock（withProjectLock 创建，运行锁轴）；再 build-shared.ts:423 mkdir(dist/.staging/<locale>-<buildId>/)（产物轴首个可写点）。",
+        "failureRollback": "build-shared.ts:504-508 写盘异常先 rm(staging, recursive) 再返回 env；promote :589-595 第二步 rename 失败时把 previous 从 .trash 复位；publish.ts:276-279 顶层 catch 只转 internal(stage=publish)，不做额外清理。recordInputs 失败不回滚已落盘产物（build-shared.ts:697）。",
+        "exceptionCapture": "runPublish 内层 catch → internal(stage=publish)；runner :172-174 兜底 catch → task.done errorKind=internal；未捕获到 handleRequest 的异常 → index.ts:89-96 internal(stage=http)。"
+      },
+      "axes": {
+        "sourceFiles": {
+          "status": "zero-write",
+          "detail": "project.json / content/** / templates/** / assets/** / .gitignore 全部只读；recordInputs 因 noCommit:true 直接返回 null。"
+        },
+        "artifacts": {
+          "status": "write-on-success",
+          "detail": "dist/.staging/<locale>-<buildId>/、dist/<locale>/ 原子替换、dist/<locale>/publish-record.json、dist/.trash/<locale>-<stamp>/、dist/build-index.json；目录先建后失败仍留目录。"
+        },
+        "git": {
+          "status": "zero-write",
+          "detail": "state.ts:555 固定 noCommit:true，recordInputs 在 build-shared.ts:711-713 直接返回 {ok:true,value:null}。"
+        },
+        "runtimeLock": {
+          "status": "create-and-release",
+          "detail": ".lock 由 withWriteLock 在 runPublish 第 5 步创建并按 process 模式释放；锁外拒绝面不建 .lock。Studio 的 global 固定 {root,waitSeconds:0,noCommit:true,quiet:true}（state.ts:555）无 session 参数，因此只有普通 process 路径，不适用 C05 的自有 session 复用分支。"
+        },
+        "runtimeTrace": {
+          "status": "write",
+          "detail": "HTTP 202 + taskId、SSE task.progress/task.done；.studio/session.json 是服务启动时写，不属本次发布动作。"
+        }
+      },
+      "policyRefs": ["PA-02", "PA-03", "PA-08", "PA-09", "PA-16", "PA-17", "PA-19"],
+      "testRefs": [
+        "tests/unit/studio/server/publish.test.ts",
+        "tests/unit/studio/ui/publish-panel.test.tsx"
+      ],
+      "conclusionBasis": "实现观察：按钮 + 确认框两道显式操作、无自动触发、canPublish 无 schemaVersion 条件。权威原文只写「不得把三类事项实现为默认行为」，未定义该词判定口径；现有权威不足以判定显式 v1 发布的允许/禁止，也不足以确认显式操作已被排除在适用范围外。既有契约 PA-09/PA-19 只定义发布命令/路由的语义与写面，不构成政策裁决；本条不写合规或违规结论。",
+      "refs": [
+        {
+          "path": "apps/studio/src/ui/features/publish/PublishPanel.tsx",
+          "lines": "101-148,287-345,420-443"
+        },
+        {
+          "path": "apps/studio/src/ui/features/publish/publish-state.ts",
+          "lines": "63-74"
+        },
+        {
+          "path": "apps/studio/src/ui/data/client.ts",
+          "lines": "204-213,384-385"
+        },
+        {
+          "path": "apps/studio/src/server/routes.ts",
+          "lines": "617-628"
+        },
+        {
+          "path": "apps/studio/src/server/state.ts",
+          "lines": "535-582"
+        },
+        {
+          "path": "apps/studio/src/server/tasks.ts",
+          "lines": "127-180"
+        },
+        {
+          "path": "apps/studio/src/server/index.ts",
+          "lines": "89-96"
+        }
+      ]
+    },
+    {
+      "id": "C05",
+      "surface": "cli",
+      "entry": "psb publish",
+      "kind": "primary",
+      "parentId": null,
+      "file": "packages/skill-cli/src/commands/publish.ts",
+      "lines": "171-280",
+      "classification": "implementation-observation",
+      "evidenceLevel": "implementation-observation",
+      "callOrder": [
+        "1 参数注册: args.ts:253-255 publish 选项表（locale / exclude，repeatable）；:1235-1243 parsePublish 分派",
+        "2 program.ts:112-114 publish 标记 writes / takesLock",
+        "3 main.ts:129-134 case 'publish' → runPublish(ctx, {global, publish})",
+        "4 runPublish 第 1 步: publish.ts:180 loadLayers(root) → project.ts:371-381 versionGate(supported=1)",
+        "5 第 2-3 步: 语言校验、rejectUnknownExcludes / rejectHomeExclude / danglingCatalogFailure（锁外）",
+        "6 第 4 步: publish.ts:217 publishInputCheck（发布级检查，锁外只读）",
+        "7 第 5 步: publish.ts:227 withWriteLock → publishToDist",
+        "8 第 6 步: publish.ts:246 recordInputs（锁外，默认提交输入侧）",
+        "9 信封: envelope.ts:47-57 EXIT_BY_ERROR_KIND → main.ts:168-227 返回退出码 → cli.ts:13-14 process.exitCode"
+      ],
+      "triggerFacts": {
+        "automatic": "无自动触发；psb publish 是用户/agent 显式调用的命令，参数面无自动发布开关。",
+        "explicit": "显式命令调用；无交互确认（S-Q06 只约束 session end）。",
+        "versionGateInUI": "n/a（CLI 无界面）；命令面无 schemaVersion 参数，版本门由 versionGate 内部判定。",
+        "v2Dispatch": "无独立 v2 分派。publish.ts 全文无 isBlockProject / runBlockBuild；对照 build.ts:65 有 isBlockProject → runBlockBuild(ctx,input)（block-build.ts:256、:314 purpose=block-artifacts,supported=2）。不得把 build 的 v2 分派套到 publish。"
+      },
+      "lockFacts": {
+        "preLockChecks": "args 层 usage 校验；publish.ts:180 loadLayers → versionGate；语言/exclude/dangling 校验；:217 publishInputCheck。全部锁外、只读。",
+        "acquire": "publish.ts:227-236 withWriteLock（:231 仅在 global.session !== undefined 时透传 sessionId）→ skill-cli/lock.ts:114 waitForWritable → project-io/lock.ts:261-295 resolveWritePermission（purpose 默认 project → supported=1）。分支一（permission.lock === null，普通 process）：skill-cli/lock.ts:127 withProjectLock 创建 .lock 并在 finally 按 process 释放（project-io/lock.ts:220-231）。分支二（permission.lock !== null，合法自有 session，project-io/lock.ts:286-291）：skill-cli/lock.ts:123-125 直接执行 fn，不取也不放，回调后 session 锁仍保持。",
+        "inLockRead": "publish.ts:597-632 reReadWorkspaceFingerprints 再次 loadLayers + loadPresetOf；commands/publish.ts:468-470 manifestMismatchFailure 在写盘之前拒绝（定义在 :150-168）。两种锁模式都在 withWriteLock 的 fn 内执行这段读取/拒绝。",
+        "firstWritablePoint": "按模式分列。普通 process：首个可写点是 .lock（withProjectLock 运行锁轴），随后 build-shared.ts:423 mkdir(dist/.staging/...)（产物轴）。合法自有 session：运行锁轴零写（复用既有锁），首个可写点是 build-shared.ts:423 的 staging mkdir；产物/Git 语义不变。",
+        "failureRollback": "build-shared.ts:504-508 staging 清理；promote :589-595 previous 复位；publish.ts:276-279 顶层 catch → internal(stage=publish)；publish.ts:245-246 recordInputs 在 withWriteLock 回调之外执行，失败不回滚产物。此处「锁外」指回调已返回：process 下 .lock 已释放，自有 session 下 .lock 仍保持；两者都不影响已落盘产物。",
+        "exceptionCapture": "main.ts:207-213 dispatch 外层 catch → internal(uncaught.<command>)；emit 统一写 stdout 单 JSON。"
+      },
+      "axes": {
+        "sourceFiles": {
+          "status": "zero-write",
+          "detail": "project.json / content/** / templates/** / assets/** / .gitignore 全部只读。"
+        },
+        "artifacts": {
+          "status": "write-on-success",
+          "detail": "dist/.staging/、dist/<locale>/、publish-record.json、dist/.trash/、dist/build-index.json。"
+        },
+        "git": {
+          "status": "write-by-default",
+          "detail": "recordInputs 默认 commit 输入侧（PA-10）；--no-commit 关闭。既有测试 publish.test.ts:232 实跑断言。"
+        },
+        "runtimeLock": {
+          "status": "process:create-and-release / own-session:reuse-no-write",
+          "detail": "按模式分列。普通 process：publish.ts:227-236 withWriteLock（global 无 session 或锁不存在）→ skill-cli/lock.ts:127 withProjectLock 创建 .lock，fn 返回或抛错按 process 模式释放（project-io/lock.ts:220-231）。合法自有 session：publish.ts:231 把 global.session 作为 sessionId 传入，project-io/lock.ts:286-291 匹配到持有锁后返回该锁，skill-cli/lock.ts:122-125 直接 await fn()，不创建/不改写/不释放 .lock，离开回调后 session 锁仍保持；产物、Git、运行痕迹轴语义不因此变成零写。Studio 的 global 固定 {root,waitSeconds:0,noCommit:true,quiet:true}（state.ts:555）无 session 参数，只走普通 process 路径。仅代码观察，本轮未实跑 session 发布。"
+        },
+        "runtimeTrace": {
+          "status": "write",
+          "detail": "stdout 单个 JSON 信封 + stderr 进度（--quiet 关闭 stderr）。"
+        }
+      },
+      "policyRefs": ["PA-05", "PA-09", "PA-10", "PA-13", "PA-14", "PA-15", "PA-16", "PA-17"],
+      "testRefs": [
+        "tests/unit/skill-cli/publish.test.ts",
+        "tests/unit/skill-cli/lock-matrix.test.ts"
+      ],
+      "conclusionBasis": "显式命令、无自动触发、命令面由 §5.4 冻结契约定义；versionGate(supported=1) 是既有版本门，不是新增政策；静态退出码表与 OS 进程观察分属不同层，未实跑 OS 进程。",
+      "refs": [
+        {
+          "path": "packages/skill-cli/src/args.ts",
+          "lines": "250-255,1235-1243"
+        },
+        {
+          "path": "packages/skill-cli/src/program.ts",
+          "lines": "108-115"
+        },
+        {
+          "path": "packages/skill-cli/src/main.ts",
+          "lines": "129-134,168-227"
+        },
+        {
+          "path": "packages/skill-cli/src/cli.ts",
+          "lines": "13-14"
+        },
+        {
+          "path": "packages/skill-cli/src/commands/publish.ts",
+          "lines": "171-280,405-535,597-632"
+        },
+        {
+          "path": "packages/skill-cli/src/commands/build.ts",
+          "lines": "57-100"
+        },
+        {
+          "path": "packages/skill-cli/src/envelope.ts",
+          "lines": "29-60"
+        }
+      ]
+    },
+    {
+      "id": "S27-V1",
+      "parentId": "S27",
+      "scenario": "合法 v1 项目发布",
+      "reachable": "full",
+      "firstHit": "startPublish 锁外 readProject ok → runner.submit → 202 + taskId",
+      "envelope": "HTTP 202 {ok:true,value:{taskId}}；SSE task.done ok:true + artifacts（无退出码、无 stage）",
+      "stage": "publish-success",
+      "exitCode": "n/a（HTTP 服务）",
+      "axes": {
+        "sourceFiles": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "artifacts": {
+          "status": "write",
+          "detail": "dist/<locale>/ 整体替换 + publish-record.json + .trash/ + build-index.json；staging 目录先建后清。"
+        },
+        "git": {
+          "status": "zero-write",
+          "detail": "noCommit:true"
+        },
+        "runtimeLock": {
+          "status": "create-and-release",
+          "detail": ".lock（Studio 无 session 参数，仅普通 process 的创建并释放）"
+        },
+        "runtimeTrace": {
+          "status": "write",
+          "detail": "202 + SSE 事件"
+        }
+      },
+      "evidenceLevel": "existing-test",
+      "classification": "implementation-observation",
+      "testRefs": ["tests/unit/studio/server/publish.test.ts"],
+      "policyRefs": ["PA-02", "PA-03", "PA-08"],
+      "conclusionBasis": "publish.test.ts:77-136 真实 HTTP+SSE 实跑 202/task.done/publish-record；源文件轴零写但产物/锁/痕迹轴有写，不得写成全轴零写。",
+      "refs": [
+        {
+          "path": "tests/unit/studio/server/publish.test.ts",
+          "lines": "76-136"
+        }
+      ]
+    },
+    {
+      "id": "S27-V2",
+      "parentId": "S27",
+      "scenario": "合法 v2 项目发布",
+      "reachable": "accepted-then-failed",
+      "firstHit": "startPublish 锁外 readProject 返回 ok:false（schema_too_new，Result 分支不抛）→ total=0 仍提交任务 → runPublish loadLayers/versionGate(supported=1)",
+      "envelope": "HTTP 202 + taskId；SSE task.done ok:false errorKind=version（无退出码、无 stage）",
+      "stage": "version-gate（锁外）",
+      "exitCode": "n/a（HTTP 服务）",
+      "axes": {
+        "sourceFiles": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "artifacts": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "git": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "runtimeLock": {
+          "status": "zero-write",
+          "detail": "锁未取，不建 .lock"
+        },
+        "runtimeTrace": {
+          "status": "write",
+          "detail": "202 + taskId + task.done 失败事件"
+        }
+      },
+      "evidenceLevel": "inference",
+      "classification": "inference-unknown",
+      "testRefs": [],
+      "policyRefs": ["PA-05", "PA-20"],
+      "conclusionBasis": "代码观察：publish.ts 无 isBlockProject 分派；versionGate 由 readSchemaVersion(found=2)>supported=1 命中。该结论以「发布级前置检查通过、按钮未被禁用、POST /api/publish 确实提交」为前提（见 S27.triggerFacts.versionGateInUI 与 DS-01）；本片未验证任意合法 v2 的 UI 可达性。仓内无断言 v2 发布被拒的测试（兼容盘点 E08/G04 已登记此空白）；本轮未实跑。",
+      "refs": [
+        {
+          "path": "packages/skill-cli/src/project.ts",
+          "lines": "371-381,384-414"
+        },
+        {
+          "path": "packages/project-io/src/project-file.ts",
+          "lines": "71-94"
+        },
+        {
+          "path": "apps/studio/src/server/state.ts",
+          "lines": "543-582"
+        }
+      ]
+    },
+    {
+      "id": "S27-FV",
+      "parentId": "S27",
+      "scenario": "未来版本（schemaVersion>2）发布",
+      "reachable": "accepted-then-failed",
+      "firstHit": "与合法 v2 同路径：startPublish 锁外 readProject → Result ok:false；runPublish versionGate(found>1)",
+      "envelope": "HTTP 202 + taskId；SSE task.done ok:false errorKind=version",
+      "stage": "version-gate（锁外）",
+      "exitCode": "n/a（HTTP 服务）",
+      "axes": {
+        "sourceFiles": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "artifacts": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "git": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "runtimeLock": {
+          "status": "zero-write",
+          "detail": "锁未取"
+        },
+        "runtimeTrace": {
+          "status": "write",
+          "detail": "202 + task.done 失败事件"
+        }
+      },
+      "evidenceLevel": "inference",
+      "classification": "inference-unknown",
+      "testRefs": [],
+      "policyRefs": ["PA-05"],
+      "conclusionBasis": "versionGate 只判 found>1，不区分 2 与 >2；与 PA-05『高于当前版本拒绝写入』一致。未实跑。",
+      "refs": [
+        {
+          "path": "packages/skill-cli/src/project.ts",
+          "lines": "371-381"
+        }
+      ]
+    },
+    {
+      "id": "S27-BJ",
+      "parentId": "S27",
+      "scenario": "project.json 坏 JSON",
+      "reachable": "rejected-before-task",
+      "firstHit": "state.ts:548 锁外 readProject(root) 抛 ProjectFileError(invalid-json)；该调用无本地 catch，冒泡到 index.ts:89-96",
+      "envelope": "HTTP 200 {ok:false,errorKind:internal,params:{stage:http}}；不返回 taskId、不提交任务、不发 SSE",
+      "stage": "http（锁外预检查）",
+      "exitCode": "n/a（HTTP 服务）",
+      "axes": {
+        "sourceFiles": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "artifacts": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "git": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "runtimeLock": {
+          "status": "zero-write",
+          "detail": "锁未取"
+        },
+        "runtimeTrace": {
+          "status": "write",
+          "detail": "stderr 栈 + HTTP 失败信封"
+        }
+      },
+      "evidenceLevel": "implementation-observation",
+      "classification": "rectification-candidate",
+      "testRefs": [],
+      "policyRefs": ["PA-14"],
+      "conclusionBasis": "与旧审计矩阵 S27.badProjectBehavior（写成 runPublish 顶层 catch → internal(stage=publish)）不一致：Studio 在 startPublish 有额外锁外 readProject，坏 JSON 先命中 http 层。属档案与当前代码的对账差，列为整改候选（旧矩阵本轮零改动，不改产品）。未实跑，属代码观察。",
+      "refs": [
+        {
+          "path": "apps/studio/src/server/state.ts",
+          "lines": "543-550"
+        },
+        {
+          "path": "apps/studio/src/server/index.ts",
+          "lines": "89-96"
+        },
+        {
+          "path": "packages/project-io/src/project-file.ts",
+          "lines": "71-94"
+        }
+      ]
+    },
+    {
+      "id": "S27-IS",
+      "parentId": "S27",
+      "scenario": "project.json 合法 JSON 但结构非法（schemaVersion=1 且形状不符）",
+      "reachable": "rejected-before-task",
+      "firstHit": "state.ts:548 锁外 readProject → parseProjectDocument 抛 ProjectFileError(invalid-shape) → index.ts:89-96",
+      "envelope": "HTTP 200 internal(stage=http)",
+      "stage": "http（锁外预检查）",
+      "exitCode": "n/a（HTTP 服务）",
+      "axes": {
+        "sourceFiles": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "artifacts": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "git": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "runtimeLock": {
+          "status": "zero-write",
+          "detail": "锁未取"
+        },
+        "runtimeTrace": {
+          "status": "write",
+          "detail": "stderr 栈 + HTTP 失败信封"
+        }
+      },
+      "evidenceLevel": "implementation-observation",
+      "classification": "rectification-candidate",
+      "testRefs": [],
+      "policyRefs": ["PA-14"],
+      "conclusionBasis": "project-file.ts:88-93 只有 schemaVersion>supported 才回 Result ok:false；形状错误走抛错分支，与坏 JSON 同层（但不与版本失败合并）。未实跑。",
+      "refs": [
+        {
+          "path": "packages/project-io/src/project-file.ts",
+          "lines": "71-94"
+        },
+        {
+          "path": "packages/project-io/src/project.ts",
+          "lines": "111-117"
+        }
+      ]
+    },
+    {
+      "id": "S27-LK",
+      "parentId": "S27",
+      "scenario": "他人 .lock 在场",
+      "reachable": "accepted-then-failed",
+      "firstHit": "runner.submit 成功后，任务内 runPublish 第 5 步 withWriteLock → waitForWritable → resolveWritePermission blockedBy=lock",
+      "envelope": "HTTP 202 + taskId；SSE task.done ok:false errorKind=locked",
+      "stage": "lock（锁外等待阶段）",
+      "exitCode": "n/a（HTTP 服务）",
+      "axes": {
+        "sourceFiles": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "artifacts": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "git": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "runtimeLock": {
+          "status": "zero-write",
+          "detail": "不取锁、不删他人 .lock（PA-15 / 不自动解锁）"
+        },
+        "runtimeTrace": {
+          "status": "write",
+          "detail": "202 + task.done 失败事件"
+        }
+      },
+      "evidenceLevel": "existing-test",
+      "classification": "implementation-observation",
+      "testRefs": ["tests/unit/studio/server/publish.test.ts"],
+      "policyRefs": ["PA-15"],
+      "conclusionBasis": "publish.test.ts:191-218 预置他人 .lock 真实 HTTP+SSE 实跑，断言 errorKind=locked。",
+      "refs": [
+        {
+          "path": "tests/unit/studio/server/publish.test.ts",
+          "lines": "190-218"
+        }
+      ]
+    },
+    {
+      "id": "S27-PIP",
+      "parentId": "S27",
+      "scenario": "同一时刻第二个发布请求（runner 忙）",
+      "reachable": "rejected-before-task",
+      "firstHit": "state.ts:570-579 runner.submit 返回 false；runningKind==='publish'",
+      "envelope": "HTTP 200 {ok:false,errorKind:precondition,precondition:{reason:publish-in-progress}}",
+      "stage": "task-slot（锁外）",
+      "exitCode": "n/a（HTTP 服务）",
+      "axes": {
+        "sourceFiles": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "artifacts": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "git": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "runtimeLock": {
+          "status": "zero-write",
+          "detail": "任务槽是内存态，不是产品 .lock；不写 .lock"
+        },
+        "runtimeTrace": {
+          "status": "write",
+          "detail": "HTTP 失败信封（无 SSE 事件）"
+        }
+      },
+      "evidenceLevel": "existing-test",
+      "classification": "implementation-observation",
+      "testRefs": ["tests/unit/studio/server/publish.test.ts"],
+      "policyRefs": ["PA-19"],
+      "conclusionBasis": "publish.test.ts:138-168 真实并发实跑，恰一个 202、另一个 precondition/publish-in-progress。runner 忙且非 publish 任务时改回 locked（state.ts:579）。",
+      "refs": [
+        {
+          "path": "tests/unit/studio/server/publish.test.ts",
+          "lines": "138-168"
+        }
+      ]
+    },
+    {
+      "id": "S27-USG",
+      "parentId": "S27",
+      "scenario": "body 带参数 / 非 JSON 写请求",
+      "reachable": "rejected-at-router",
+      "firstHit": "routes.ts:617-628 body 非空 → usageFailure('body','{} 或省略')；或 respondWrite 传输形状门",
+      "envelope": "HTTP 200 {ok:false,errorKind:usage}",
+      "stage": "http（路由层）",
+      "exitCode": "n/a（HTTP 服务）",
+      "axes": {
+        "sourceFiles": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "artifacts": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "git": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "runtimeLock": {
+          "status": "zero-write",
+          "detail": "锁未取"
+        },
+        "runtimeTrace": {
+          "status": "write",
+          "detail": "HTTP 失败信封"
+        }
+      },
+      "evidenceLevel": "existing-test",
+      "classification": "implementation-observation",
+      "testRefs": ["tests/unit/studio/server/publish.test.ts"],
+      "policyRefs": ["PA-19"],
+      "conclusionBasis": "publish.test.ts:248-256 实跑带参数 body → usage。",
+      "refs": [
+        {
+          "path": "apps/studio/src/server/routes.ts",
+          "lines": "617-628,1055-1073"
+        }
+      ]
+    },
+    {
+      "id": "S27-NP",
+      "parentId": "S27",
+      "scenario": "项目未 open（activeRoot=null）",
+      "reachable": "rejected-before-task",
+      "firstHit": "state.ts:545-547 activeRoot===null",
+      "envelope": "HTTP 200 {ok:false,errorKind:precondition,precondition:{reason:not-a-project}}",
+      "stage": "http（锁外预检查）",
+      "exitCode": "n/a（HTTP 服务）",
+      "axes": {
+        "sourceFiles": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "artifacts": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "git": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "runtimeLock": {
+          "status": "zero-write",
+          "detail": "锁未取"
+        },
+        "runtimeTrace": {
+          "status": "write",
+          "detail": "HTTP 失败信封"
+        }
+      },
+      "evidenceLevel": "implementation-observation",
+      "classification": "implementation-observation",
+      "testRefs": [],
+      "policyRefs": ["PA-19"],
+      "conclusionBasis": "代码观察；三份既有发布测试均先 /api/open，未覆盖该分支。未实跑。",
+      "refs": [
+        {
+          "path": "apps/studio/src/server/state.ts",
+          "lines": "543-547"
+        }
+      ]
+    },
+    {
+      "id": "S27-DG",
+      "parentId": "S27",
+      "scenario": "发布级检查存在阻塞诊断（如原图字节被改）",
+      "reachable": "accepted-then-failed",
+      "firstHit": "runPublish 第 4 步 publishInputCheck → checked.value.blocking.length>0 → diagnosticsError（锁外）",
+      "envelope": "HTTP 202 + taskId；SSE task.done ok:false errorKind=diagnostics",
+      "stage": "publish-check（锁外）",
+      "exitCode": "n/a（HTTP 服务）",
+      "axes": {
+        "sourceFiles": {
+          "status": "zero-write",
+          "detail": "无（测试为改原图字节，属测试夹具准备，不是发布链写入）"
+        },
+        "artifacts": {
+          "status": "zero-write",
+          "detail": "正式产物不写；既有测试断言记录仍为上一次成功发布"
+        },
+        "git": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "runtimeLock": {
+          "status": "zero-write",
+          "detail": "锁未取"
+        },
+        "runtimeTrace": {
+          "status": "write",
+          "detail": "202 + task.done 失败事件"
+        }
+      },
+      "evidenceLevel": "existing-test",
+      "classification": "implementation-observation",
+      "testRefs": ["tests/unit/studio/server/publish.test.ts"],
+      "policyRefs": ["PA-11", "PA-13"],
+      "conclusionBasis": "publish.test.ts:220-246 真实实跑；CLI 同层对应退出码 1（publish.test.ts:402）。",
+      "refs": [
+        {
+          "path": "tests/unit/studio/server/publish.test.ts",
+          "lines": "220-246"
+        }
+      ]
+    },
+    {
+      "id": "C05-V1",
+      "parentId": "C05",
+      "scenario": "合法 v1 项目发布",
+      "reachable": "full",
+      "firstHit": "loadLayers ok → 语言/exclude 校验 → publishInputCheck 通过 → withWriteLock → publishToDist → recordInputs",
+      "envelope": "{ok:true,value:{...,committed}}；exitCode 0",
+      "stage": "publish-success",
+      "exitCode": "0（main 返回值；静态表 EXIT_OK=0）",
+      "axes": {
+        "sourceFiles": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "artifacts": {
+          "status": "write",
+          "detail": "dist/<locale>/ 整体替换 + publish-record.json + .trash/ + build-index.json"
+        },
+        "git": {
+          "status": "write-by-default",
+          "detail": "recordInputs commit 输入侧；--no-commit 关闭"
+        },
+        "runtimeLock": {
+          "status": "process:create-and-release / own-session:reuse-no-write",
+          "detail": "普通 process：.lock 创建并按模式释放。合法自有 session：复用既有 session 锁，不创建/不改写/不释放，锁轴零写，离开回调后仍保持；产物写、Git 默认提交与运行痕迹写不变。仅代码观察，既有测试未覆盖 session 发布。"
+        },
+        "runtimeTrace": {
+          "status": "write",
+          "detail": "stdout 单 JSON + stderr 进度"
+        }
+      },
+      "evidenceLevel": "existing-test",
+      "classification": "implementation-observation",
+      "testRefs": ["tests/unit/skill-cli/publish.test.ts"],
+      "policyRefs": ["PA-09", "PA-10", "PA-17"],
+      "conclusionBasis": "publish.test.ts:137-167、:232-246 真实 main()+真实文件系统+真实 git 实跑，断言 exit 0、七字段记录与默认提交。",
+      "refs": [
+        {
+          "path": "tests/unit/skill-cli/publish.test.ts",
+          "lines": "136-246"
+        }
+      ]
+    },
+    {
+      "id": "C05-V2",
+      "parentId": "C05",
+      "scenario": "合法 v2 项目发布",
+      "reachable": "rejected-before-lock",
+      "firstHit": "publish.ts:180 loadLayers → project.ts:391 versionGate(found=2>supported=1) → versionError({found,supported})",
+      "envelope": "{ok:false,errorKind:version,state:{found:2,supported:1},exitCode:6}",
+      "stage": "version-gate（锁外）",
+      "exitCode": "6（静态表；main 返回值）",
+      "axes": {
+        "sourceFiles": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "artifacts": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "git": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "runtimeLock": {
+          "status": "zero-write",
+          "detail": "锁未取"
+        },
+        "runtimeTrace": {
+          "status": "write",
+          "detail": "stdout 失败信封 + stderr"
+        }
+      },
+      "evidenceLevel": "inference",
+      "classification": "inference-unknown",
+      "testRefs": [],
+      "policyRefs": ["PA-05", "PA-13", "PA-20"],
+      "conclusionBasis": "代码观察：publish.ts 无 isBlockProject 分派（对照 build.ts:65）；loadLayers 内 versionGate 先于 readProject，故 readProject 的 Result ok:false→schemaError 分支在 publish 链静态不可达（除非两次读之间盘面被改）。仓内无 v2 发布断言测试（E08/G04）。未实跑。",
+      "refs": [
+        {
+          "path": "packages/skill-cli/src/project.ts",
+          "lines": "371-414"
+        },
+        {
+          "path": "packages/skill-cli/src/commands/publish.ts",
+          "lines": "178-183"
+        },
+        {
+          "path": "packages/skill-cli/src/commands/build.ts",
+          "lines": "57-70"
+        }
+      ]
+    },
+    {
+      "id": "C05-FV",
+      "parentId": "C05",
+      "scenario": "未来版本（schemaVersion>2）发布",
+      "reachable": "rejected-before-lock",
+      "firstHit": "versionGate(found>1) → versionError；与合法 v2 同路径",
+      "envelope": "{ok:false,errorKind:version,state:{found,supported:1},exitCode:6}",
+      "stage": "version-gate（锁外）",
+      "exitCode": "6（静态表；main 返回值）",
+      "axes": {
+        "sourceFiles": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "artifacts": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "git": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "runtimeLock": {
+          "status": "zero-write",
+          "detail": "锁未取"
+        },
+        "runtimeTrace": {
+          "status": "write",
+          "detail": "stdout 失败信封"
+        }
+      },
+      "evidenceLevel": "inference",
+      "classification": "inference-unknown",
+      "testRefs": [],
+      "policyRefs": ["PA-05"],
+      "conclusionBasis": "readSchemaVersion（project-file.ts:152-159）对坏 JSON 返回 null，对合法整数返回该值；versionGate 只比较 >1。未实跑。",
+      "refs": [
+        {
+          "path": "packages/project-io/src/project-file.ts",
+          "lines": "146-159"
+        }
+      ]
+    },
+    {
+      "id": "C05-BJ",
+      "parentId": "C05",
+      "scenario": "project.json 坏 JSON",
+      "reachable": "rejected-before-lock",
+      "firstHit": "versionGate 的 readSchemaVersion catch 吞异常返回 null（不拦）→ loadLayers 的 readProject 抛 ProjectFileError(invalid-json) → project.ts:408-413 只把 ENOENT 转 not-a-project，其余再抛 → publish.ts:276-279 顶层 catch",
+      "envelope": "{ok:false,errorKind:internal,params:{stage:publish},exitCode:5}",
+      "stage": "internal（锁外读盘抛错）",
+      "exitCode": "5（静态表 internal）",
+      "axes": {
+        "sourceFiles": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "artifacts": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "git": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "runtimeLock": {
+          "status": "zero-write",
+          "detail": "锁未取"
+        },
+        "runtimeTrace": {
+          "status": "write",
+          "detail": "stderr 描述 + stdout 失败信封"
+        }
+      },
+      "evidenceLevel": "implementation-observation",
+      "classification": "implementation-observation",
+      "testRefs": [],
+      "policyRefs": ["PA-14"],
+      "conclusionBasis": "与版本失败（Result ok:false）不同层：坏 JSON 是抛错，走 internal(stage=publish)/5；旧矩阵 PF-CLI-PUBLISH 的描述与本路径一致。未实跑。",
+      "refs": [
+        {
+          "path": "packages/project-io/src/project-file.ts",
+          "lines": "71-94,152-159"
+        },
+        {
+          "path": "packages/skill-cli/src/project.ts",
+          "lines": "384-414"
+        },
+        {
+          "path": "packages/skill-cli/src/commands/publish.ts",
+          "lines": "276-279"
+        }
+      ]
+    },
+    {
+      "id": "C05-IS",
+      "parentId": "C05",
+      "scenario": "project.json 合法 JSON 但结构非法",
+      "reachable": "rejected-before-lock",
+      "firstHit": "readProject → parseProjectDocument 抛 ProjectFileError(invalid-shape) → loadLayers 再抛 → runPublish 顶层 catch",
+      "envelope": "{ok:false,errorKind:internal,params:{stage:publish},exitCode:5}",
+      "stage": "internal（锁外读盘抛错）",
+      "exitCode": "5（静态表 internal）",
+      "axes": {
+        "sourceFiles": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "artifacts": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "git": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "runtimeLock": {
+          "status": "zero-write",
+          "detail": "锁未取"
+        },
+        "runtimeTrace": {
+          "status": "write",
+          "detail": "stdout 失败信封"
+        }
+      },
+      "evidenceLevel": "implementation-observation",
+      "classification": "implementation-observation",
+      "testRefs": [],
+      "policyRefs": ["PA-14"],
+      "conclusionBasis": "project.ts:111-117 schemaVersion!==1 直接 invalid() 抛错；与坏 JSON 同层，与 Result ok:false 的 schema_too_new 分支不同。未实跑。",
+      "refs": [
+        {
+          "path": "packages/project-io/src/project.ts",
+          "lines": "105-117"
+        }
+      ]
+    },
+    {
+      "id": "C05-LK",
+      "parentId": "C05",
+      "scenario": "他人 .lock 在场",
+      "reachable": "rejected-at-lock",
+      "firstHit": "withWriteLock → waitForWritable → resolveWritePermission blockedBy=lock → failureForPermission → lockedError",
+      "envelope": "{ok:false,errorKind:locked,lock:<快照>,lockReadable:true,exitCode:3}",
+      "stage": "lock（锁外等待阶段）",
+      "exitCode": "3（静态表 locked）",
+      "axes": {
+        "sourceFiles": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "artifacts": {
+          "status": "zero-write",
+          "detail": "dist 一个字节都不写（既有测试断言）"
+        },
+        "git": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "runtimeLock": {
+          "status": "zero-write",
+          "detail": "不删、不重写他人 .lock"
+        },
+        "runtimeTrace": {
+          "status": "write",
+          "detail": "stdout 失败信封 + stderr"
+        }
+      },
+      "evidenceLevel": "existing-test",
+      "classification": "implementation-observation",
+      "testRefs": ["tests/unit/skill-cli/lock-matrix.test.ts"],
+      "policyRefs": ["PA-15"],
+      "conclusionBasis": "lock-matrix.test.ts:166-171 真实 main()+真实夹具实跑，断言退出 3 且 dist 不存在、锁原字节不变。",
+      "refs": [
+        {
+          "path": "tests/unit/skill-cli/lock-matrix.test.ts",
+          "lines": "151-171"
+        }
+      ]
+    },
+    {
+      "id": "C05-USG",
+      "parentId": "C05",
+      "scenario": "--exclude 指向不存在实体 / 排除首页 / 悬空 catalog 目标 / 未知参数",
+      "reachable": "rejected-before-lock",
+      "firstHit": "args 层 usage；或 publish.ts:197-209 rejectUnknownExcludes / rejectHomeExclude / danglingCatalogFailure",
+      "envelope": "{ok:false,errorKind:usage 或 precondition,exitCode:2}",
+      "stage": "request-validation（锁外）",
+      "exitCode": "2（静态表 usage/precondition）",
+      "axes": {
+        "sourceFiles": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "artifacts": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "git": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "runtimeLock": {
+          "status": "zero-write",
+          "detail": "锁未取"
+        },
+        "runtimeTrace": {
+          "status": "write",
+          "detail": "stdout 失败信封"
+        }
+      },
+      "evidenceLevel": "existing-test",
+      "classification": "implementation-observation",
+      "testRefs": ["tests/unit/skill-cli/publish.test.ts"],
+      "policyRefs": ["PA-09", "PA-13"],
+      "conclusionBasis": "publish.test.ts:249-333 实跑三组；args.test.ts:318 覆盖误抄 --ack-i-checked 被删后按 usage 拒。",
+      "refs": [
+        {
+          "path": "tests/unit/skill-cli/publish.test.ts",
+          "lines": "248-333"
+        }
+      ]
+    },
+    {
+      "id": "C05-NP",
+      "parentId": "C05",
+      "scenario": "非项目根 / 缺 project.json",
+      "reachable": "rejected-before-lock",
+      "firstHit": "loadLayers → isProjectRoot false → preconditionError('not-a-project')",
+      "envelope": "{ok:false,errorKind:precondition,precondition:{reason:not-a-project},exitCode:2}",
+      "stage": "project-root（锁外）",
+      "exitCode": "2（静态表 precondition）",
+      "axes": {
+        "sourceFiles": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "artifacts": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "git": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "runtimeLock": {
+          "status": "zero-write",
+          "detail": "锁未取"
+        },
+        "runtimeTrace": {
+          "status": "write",
+          "detail": "stdout 失败信封"
+        }
+      },
+      "evidenceLevel": "implementation-observation",
+      "classification": "implementation-observation",
+      "testRefs": [],
+      "policyRefs": ["PA-09"],
+      "conclusionBasis": "project.ts:387-389；isProjectRoot 只看 project.json 是否存在，不解析内容（locate.ts:61-63）。未实跑。",
+      "refs": [
+        {
+          "path": "packages/project-io/src/locate.ts",
+          "lines": "60-63"
+        }
+      ]
+    },
+    {
+      "id": "C05-DG",
+      "parentId": "C05",
+      "scenario": "发布级检查存在阻塞诊断",
+      "reachable": "rejected-before-lock",
+      "firstHit": "publishInputCheck → blocking.length>0 → diagnosticsError",
+      "envelope": "{ok:false,errorKind:diagnostics,diagnostics:[...],exitCode:1}",
+      "stage": "publish-check（锁外）",
+      "exitCode": "1（静态表 diagnostics）",
+      "axes": {
+        "sourceFiles": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "artifacts": {
+          "status": "zero-write",
+          "detail": "不写正式产物"
+        },
+        "git": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "runtimeLock": {
+          "status": "zero-write",
+          "detail": "锁未取"
+        },
+        "runtimeTrace": {
+          "status": "write",
+          "detail": "stdout 失败信封"
+        }
+      },
+      "evidenceLevel": "existing-test",
+      "classification": "implementation-observation",
+      "testRefs": ["tests/unit/skill-cli/publish.test.ts"],
+      "policyRefs": ["PA-11", "PA-13"],
+      "conclusionBasis": "publish.test.ts:402-437 真实实跑（CHK-06 全量哈希），断言 exit 1 且不写产物。",
+      "refs": [
+        {
+          "path": "tests/unit/skill-cli/publish.test.ts",
+          "lines": "402-437"
+        }
+      ]
+    },
+    {
+      "id": "C05-MM",
+      "parentId": "C05",
+      "scenario": "sourceFingerprints 与工作区不一致（manifest-mismatch）",
+      "reachable": "rejected-inside-lock-before-write",
+      "firstHit": "publishToDist 内 reReadWorkspaceFingerprints → manifestMismatchFailure（commands/publish.ts:468-470，定义在 :150-168）",
+      "envelope": "{ok:false,errorKind:precondition,precondition:{reason:manifest-mismatch},exitCode:2}",
+      "stage": "manifest-check（锁内，写盘之前）",
+      "exitCode": "2（静态表 precondition）",
+      "axes": {
+        "sourceFiles": {
+          "status": "zero-write",
+          "detail": "无"
+        },
+        "artifacts": {
+          "status": "zero-write",
+          "detail": "staging 尚未 mkdir（writeLocale 在 :494 之后），无目录级副作用"
+        },
+        "git": {
+          "status": "zero-write",
+          "detail": "recordInputs 未执行"
+        },
+        "runtimeLock": {
+          "status": "process:create-and-release / own-session:reuse-no-write",
+          "detail": "按模式分列。普通 process：已取锁，.lock 创建并按 process 模式释放，锁轴非零写。合法自有 session：复用既有 session 锁，锁轴零写（不创建/不改写/不释放），离开回调后仍保持；但两者都在 fn 内命中锁内拒绝，产物轴与 Git 轴仍为零写。"
+        },
+        "runtimeTrace": {
+          "status": "write",
+          "detail": "stdout 失败信封"
+        }
+      },
+      "evidenceLevel": "implementation-observation",
+      "classification": "implementation-observation",
+      "testRefs": ["tests/unit/skill-cli/publish.test.ts"],
+      "policyRefs": ["PA-17"],
+      "conclusionBasis": "publish.test.ts:439-473 直测 manifestMismatchFailure（注释说明同进程内造不出真实竞态窗口，故单测直调）。锁内拒绝但尚未写盘；运行锁轴按模式分列：普通 process 非零写，合法自有 session 零写。完整流程与 session 路径均未实跑，属代码观察。",
+      "refs": [
+        {
+          "path": "packages/skill-cli/src/commands/publish.ts",
+          "lines": "462-471"
+        },
+        {
+          "path": "tests/unit/skill-cli/publish.test.ts",
+          "lines": "439-473"
+        }
+      ]
+    },
+    {
+      "id": "C05-GT",
+      "parentId": "C05",
+      "scenario": "Git 提交失败（env / git-index-locked）",
+      "reachable": "after-artifact-write",
+      "firstHit": "publish.ts:246 recordInputs → build-shared.ts:715-747 → envError",
+      "envelope": "{ok:false,errorKind:env,params:{reason:git-nonzero|git-index-locked},exitCode:4}",
+      "stage": "git-record（锁外，产物已落盘）",
+      "exitCode": "4（静态表 env）",
+      "axes": {
+        "sourceFiles": {
+          "status": "zero-write",
+          "detail": "源文件字节不变"
+        },
+        "artifacts": {
+          "status": "write",
+          "detail": "产物已正确落盘，失败不回滚（build-shared.ts:697）"
+        },
+        "git": {
+          "status": "attempted-failed",
+          "detail": "commit 未成功，无新记录"
+        },
+        "runtimeLock": {
+          "status": "process:create-and-release / own-session:reuse-no-write",
+          "detail": "按模式分列。普通 process：已取锁、fn 结束后释放 .lock，recordInputs 执行时锁已释放。合法自有 session：复用既有锁、不释放，recordInputs 执行时 session 锁仍保持；产物已落盘、Git 提交失败不回滚产物均不变。"
+        },
+        "runtimeTrace": {
+          "status": "write",
+          "detail": "stdout 失败信封"
+        }
+      },
+      "evidenceLevel": "implementation-observation",
+      "classification": "implementation-observation",
+      "testRefs": [],
+      "policyRefs": ["PA-10", "PA-14"],
+      "conclusionBasis": "代码观察：recordInputs 在 withWriteLock 回调之外、产物落盘之后执行；此处「锁外」指回调已返回，process 下 .lock 已释放，合法自有 session 下 .lock 仍保持。提交失败不回滚产物。三份定向发布测试未覆盖 Git 失败分支；OS 级 git 故障与 session 路径均未实跑，标 unknown。",
+      "refs": [
+        {
+          "path": "packages/skill-cli/src/commands/build-shared.ts",
+          "lines": "695-748"
+        }
+      ]
+    }
+  ],
+  "policyReferences": [
+    {
+      "id": "PR-01",
+      "topic": "默认行为 vs 显式操作",
+      "anchors": ["PA-03", "PA-08"],
+      "settledScope": "禁止把未升级 v1 的发布实现为默认行为；v1 只读与显式升级已定；读取入口保留已定。",
+      "implementationFinding": "两入口均为显式操作、无自动发布触发；但 UI 按钮与 CLI 命令均不按版本禁用或提示，v1 发布路径默认可达且成功。",
+      "openGap": "权威未定义『默认行为』判定口径：是指系统自动执行发布，还是指未升级 v1 下发布路径默认可用/默认可达。两种读法结论相反。",
+      "classification": "policy-gap",
+      "owner": "主对话（P3 发布分派政策）"
+    },
+    {
+      "id": "PR-02",
+      "topic": "显式 v1 发布是否属「默认行为」禁令范围（允许/禁止均未裁决）",
+      "anchors": ["PA-03", "PA-08", "PA-11"],
+      "settledScope": "ADR-0078 / §11.3 只写「不得把三类事项实现为默认行为」，未定义该词判定口径，亦未就显式发布作出裁定；§12 只写 check/build 不偷偷写回，现有权威不足以据此判定 publish 的允许/禁止。",
+      "implementationFinding": "Studio 是按钮 + 确认框的显式操作，CLI 是显式命令；§5.4 / studio-http §3 已冻结定义两入口语义与写面。",
+      "openGap": "不得从『默认行为』反推显式发布已获政策豁免；也不得预设所有发布入口已被政策禁止。现有权威不足以判定显式 v1 发布这一情形的允许/禁止，也不足以确认显式用户操作已被排除在适用范围外；解释保持未定，「政策未点名」不等于确认排除。",
+      "classification": "policy-gap",
+      "owner": "主对话（P3 发布分派政策）"
+    },
+    {
+      "id": "PR-03",
+      "topic": "版本分派（v2 发布）",
+      "anchors": ["PA-05", "PA-12", "PA-20"],
+      "settledScope": "读取器按 schemaVersion 分派已定；最终发布政策归 P3 未裁决已定；v2 发布分派缺口归 P3 已登记。",
+      "implementationFinding": "publish 无 isBlockProject 分派（build 有）；合法 v2/未来版本走 versionGate(supported=1) → version/6，零写零锁。",
+      "openGap": "v2 项目发布是否实现、何时实现、走何种门禁（含 production-approved）仍归 P3，本轮不新增政策、不提实现方案。",
+      "classification": "settled-policy",
+      "owner": "P3（原归属，非本轮新政策）"
+    },
+    {
+      "id": "PR-04",
+      "topic": "兼容窗口与退场",
+      "anchors": ["PA-01", "PA-04"],
+      "settledScope": "窗口/退场未裁决、不得推定、作为发布阻断项（Q01 / D-227-4）。",
+      "implementationFinding": "本轮不涉及退旧删除或读取入口移除。",
+      "openGap": "保持原归属，本轮不裁决、不扩写。",
+      "classification": "settled-policy",
+      "owner": "Q01（原归属）"
+    }
+  ],
+  "testMapping": [
+    {
+      "id": "TM-01",
+      "path": "tests/unit/skill-cli/publish.test.ts",
+      "counts": {
+        "it": 24,
+        "describe": 7
+      },
+      "realBoundary": "真实 main(argv, deps) 调用 + 真实临时项目目录（copyTypicalFixture，schemaVersion=1）+ 真实 gitInit/gitLog；deps 为注入替身（stdout/stderr/now/newId）。断言 main 返回值 code 与 JSON 信封，不是 OS 进程退出码观察。",
+      "versionsCovered": ["v1"],
+      "assertions": "exit 0/1/2、publish-record 七字段、previousPublishId 推进、.trash 只留 1 份、同戳不撞名、默认 Git 提交、exclude 逐件留档、排除首页/悬空目录、CHK-06 阻塞不写产物、manifestMismatchFailure 直测、发布记录坏 JSON/坏形状退化、升级逐件排除、origin 推断。",
+      "gaps": [
+        "无 v2 / 未来版本 publish 用例",
+        "无坏 project.json / 非法结构 publish 用例",
+        "无 OS 进程退出码观察",
+        "无 Git 提交失败分支"
+      ],
+      "entryRefs": ["C05", "C05-V1", "C05-USG", "C05-DG", "C05-MM"]
+    },
+    {
+      "id": "TM-02",
+      "path": "tests/unit/studio/server/publish.test.ts",
+      "counts": {
+        "it": 9,
+        "describe": 4
+      },
+      "realBoundary": "真实 createStudioServer + 真实 HTTP api() + 真实 SSE SseReader + 真实临时项目目录（typical，schemaVersion=1），先 /api/open。后台派生补全关闭、now/newId 注入为固定替身以保证确定性。",
+      "versionsCovered": ["v1"],
+      "assertions": "202 + task.done ok:true 且 preview.ready 不发、publish-record 落盘可读、第二次发布推进 previousPublishId、并发恰一个 202 + precondition/publish-in-progress、没发布过 not-found、他人 .lock → locked、发布级阻塞 → diagnostics 且不写产物、带参数 body → usage、origin 推断投影。",
+      "gaps": [
+        "无 v2 / 未来版本 publish 用例",
+        "无坏 project.json / 非法结构 publish 用例",
+        "无 UI 层联动",
+        "无 version 失败形态断言"
+      ],
+      "entryRefs": ["S27", "S27-V1", "S27-LK", "S27-PIP", "S27-USG", "S27-DG"]
+    },
+    {
+      "id": "TM-03",
+      "path": "tests/unit/studio/ui/publish-panel.test.tsx",
+      "counts": {
+        "it": 25,
+        "describe": 8
+      },
+      "realBoundary": "纯展示层 renderToStaticMarkup(PublishPanelView) + 纯状态机函数（canPublish / reducePublishEvent / precheckFromPayload 等）；零 client、零 HTTP、零真实点击、零网络、零项目夹具、零 schemaVersion 输入（versionsCovered=[]，不加载 typical 或任何项目）。",
+      "versionsCovered": [],
+      "assertions": "纯静态 HTML / 纯状态机断言：按钮存在（data-testid=\"publish-button\"）、按 canPublish 带/不带 disabled、按钮文案（test.tsx:111-117）、阻塞项展示、加载/失败态、进行中进度且无取消入口、确认框文案、成功卡/失败卡、导出 zip 三态、按页过滤、origin 文案、按 taskId 认领事件。「点击打开确认框而非直接发布」是 PublishPanel.tsx:124-148 / :428-443 的代码观察，不是测试断言；本测试无 onClick 触发、无容器事件驱动、无项目夹具、无版本维度。",
+      "gaps": [
+        "无项目夹具 / 无 schemaVersion 输入（versionsCovered=[]）",
+        "无真实点击链路（onClick 未触发、容器未驱动）",
+        "无版本门断言",
+        "不证明服务端行为",
+        "不覆盖 runCheck('publish') 前置检查链与 UI／服务端联动"
+      ],
+      "entryRefs": ["S27"]
+    },
+    {
+      "id": "TM-04",
+      "path": "tests/unit/skill-cli/lock-matrix.test.ts",
+      "counts": {
+        "publishIt": 1
+      },
+      "realBoundary": "真实 main() + 真实临时夹具 + 真实 gitInit；预置他人 process .lock。",
+      "versionsCovered": ["v1"],
+      "assertions": "publish 锁在场 → 退出 3、dist 不存在、.lock 原字节不变。",
+      "gaps": ["非发布专项文件", "仅覆盖他人 process 锁，不覆盖 session 锁或锁不可解析"],
+      "entryRefs": ["C05-LK"]
+    }
+  ],
+  "residualItems": [
+    {
+      "id": "P-A",
+      "topic": "S27/C05 发布边界残余",
+      "status": "本片交出事实对账材料，不裁决",
+      "minimalPolicyGap": "『默认行为』判定口径与显式 v1 发布的政策结论（PR-01 / PR-02）",
+      "owner": "主对话（P3 发布分派政策）",
+      "note": "P-A 是内部编号，不是要求用户重选旧项目只读方向；旧项目只读方向已由 ADR-0078 / §11.3 固定。"
+    },
+    {
+      "id": "RC-01",
+      "topic": "旧审计矩阵 S27.badProjectBehavior 与当前代码不一致",
+      "status": "整改候选（档案层）",
+      "minimalPolicyGap": "无（不需要新政策）",
+      "owner": "主对话",
+      "note": "Studio 在 startPublish 有锁外 readProject，坏 JSON 先命中 internal(stage=http) 而非 internal(stage=publish)；旧矩阵本轮零改动，仅在此登记。"
+    },
+    {
+      "id": "DS-01",
+      "topic": "Studio 发布按钮不按版本禁用/提示",
+      "status": "设计建议（非政策豁免、非必须整改）",
+      "minimalPolicyGap": "无（除非 PR-01 裁决要求收窄）",
+      "owner": "主对话",
+      "note": "代码观察（有条件）：canPublish() 与 PublishPanelProps 不含 schemaVersion；但容器挂载先跑发布级前置检查链 PublishPanel.tsx:86-104 runCheck('publish') → client.ts:382 → routes.ts:592-599 → state.ts:452-484 runCheck → commands/check.ts:113（isBlockProject 时走 :232-281 runBlockProjectCheck），其 error 诊断或失败信封经 precheckFromPayload / canPublish 可禁用按钮。故「v2 点击后要到 runPublish 才失败」仅在前置检查通过、按钮未被禁用且确实提交 POST /api/publish 的条件下成立；本片未验证任意合法 v2 的 UI 可达性，UI／服务端联动标 unknown。是否加提示/禁用取决于 PR-01 裁决，本片不提实现变更。"
+    },
+    {
+      "id": "G04/E08",
+      "topic": "v2 发布分派未实现且无断言测试",
+      "status": "已登记缺口，保持原归属",
+      "minimalPolicyGap": "无（PA-12 / PA-20 已归 P3）",
+      "owner": "P3（原归属）"
+    },
+    {
+      "id": "Q03",
+      "status": "开放（原归属）",
+      "owner": "原归属"
+    },
+    {
+      "id": "G09/Q08",
+      "status": "开放（原归属）",
+      "owner": "原归属"
+    },
+    {
+      "id": "Q01",
+      "status": "开放（发布阻断项，原归属）",
+      "owner": "原归属"
+    },
+    {
+      "id": "P4",
+      "status": "开放（原归属）",
+      "owner": "原归属"
+    },
+    {
+      "id": "B-02",
+      "status": "开放（原归属）",
+      "owner": "原归属"
+    }
+  ],
+  "unknowns": [
+    {
+      "id": "U-01",
+      "claim": "未实跑真实 CLI publish 进程、未观察 OS 进程退出码；main() 返回值与 EXIT_BY_ERROR_KIND 静态表是代码/契约观察，cli.ts:13-14 的 process.exitCode 落地未运行。",
+      "level": "unknown",
+      "basis": "任务边界禁止运行真实 CLI publish / Studio 发布任务；既有三份定向单测断言的是 main 返回值与信封。"
+    },
+    {
+      "id": "U-02",
+      "claim": "OS 故障与竞态未实跑：rename EPERM/EBUSY 重试耗尽、磁盘满、权限拒绝、Git commit 失败、SSE 断连、两次读盘之间 project.json 被改、并发写盘。",
+      "level": "unknown",
+      "basis": "代码含相应分支（build-shared.ts:599-620、:745-747、publish.ts:276-279、tasks.ts:172-174），但本轮不新增专项产品写入探针、不操作真实用户项目。"
+    },
+    {
+      "id": "U-03",
+      "claim": "v2 / 未来版本 / 坏 project.json / 非法结构 / publish-in-progress 的 Studio SSE 具体失败形态未实跑；v2 项目经 runCheck('publish') 前置检查后按钮是否可点、UI 与服务端联动行为亦未实跑；结论来自当前树代码逐层观察与静态契约。",
+      "level": "unknown",
+      "basis": "TM-01 / TM-02 / TM-04 使用 typical v1 项目夹具；TM-03 是纯静态渲染与纯状态机，无项目夹具、无版本维度、无真实点击（versionsCovered=[]）。兼容盘点 E08/G04 已登记 v2 测试空白；发布级前置检查链与 UI／服务端联动均无既有断言、本轮未实跑。"
+    },
+    {
+      "id": "U-04",
+      "claim": "production-approved 与 P4 名单在发布链上的实际拦截点未逐项追踪。",
+      "level": "unknown",
+      "basis": "build-output.md §15.1 属产物契约（PA-18），P4 审核保持原归属；本片只围绕 S27/C05 的版本分派，不扩写 P4。"
+    }
+  ],
+  "statistics": {
+    "primaryEntries": 2,
+    "derivedSubBranches": 21,
+    "totalEntries": 23,
+    "policyAnchors": 20,
+    "policyReferences": 4,
+    "testMappings": 4,
+    "residualItems": 9,
+    "unknowns": 4,
+    "axesPerEntry": 5,
+    "entriesWithFullAxes": 23,
+    "entriesByClassification": {
+      "implementation-observation": 17,
+      "inference-unknown": 4,
+      "rectification-candidate": 2,
+      "settled-policy": 0,
+      "design-suggestion": 0,
+      "policy-gap": 0
+    },
+    "entriesByEvidenceLevel": {
+      "implementation-observation": 10,
+      "existing-test": 9,
+      "inference": 4,
+      "settled-policy": 0,
+      "unknown": 0
+    },
+    "derivation": "以上计数由 entries / policyAnchors / policyReferences / testMapping / residualItems / unknowns 实际列表长度与分支字段派生，仓外只读校验器逐项复算。"
+  }
+}

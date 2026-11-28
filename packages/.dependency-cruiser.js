@@ -366,7 +366,13 @@ export default {
     tsPreCompilationDeps: true,
     tsConfig: { fileName: 'tsconfig.json' },
     doNotFollow: { path: 'node_modules' },
-    exclude: { path: 'node_modules|/dist/|package\\.json$' },
+    // review-assets/<候选>/00-round-start/tracked-copy 是审查用的源码快照副本
+    // （只读、永不构建）；preimages 是改动前的逐字节前像（r107 起按原扩展名保存）。
+    // 两者里的跨包 import 都不代表产品依赖面；只排除这两层冻结证据，证据目录里的
+    // 报告与脚本继续受检（W16 F1-02 修复批起）。
+    exclude: {
+      path: 'node_modules|/dist/|/review-assets/[^/]+/00-round-start/tracked-copy/|/review-assets/[^/]+/preimages/|package\\.json$',
+    },
     enhancedResolveOptions: {
       exportsFields: ['exports'],
       // `@psb/source` 必须排第一：它指向 `./src/index.ts`，是阶段 1 唯一能被解析到实体的条件

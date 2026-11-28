@@ -5,7 +5,7 @@
  * 与 `.git/` 同级。因此「项目根」的唯一判据是：某目录下存在 `project.json`。
  *
  * 从任意起点向上找，找到第一个含 `project.json` 的目录即为项目根。找不到返回
- * `null`（「这不是一个项目」是前置条件，不是诊断——diagnostics.md 的 46 条 code
+ * `null`（「这不是一个项目」是前置条件，不是诊断——diagnostics.md 的业务 code 表
  * 里没有「非项目」这一条，对应 skill-commands.md §3.4 的 `errorKind: 'precondition'`）。
  */
 

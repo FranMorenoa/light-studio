@@ -102,6 +102,15 @@ export const PageArtifactSchema = z.object({
   bytes: z.number().int().nonnegative(),
   sha256: zSha256,
   inputDigest: zSha256,
+  inputScopes: z
+    .object({
+      content: zSha256,
+      project: zSha256,
+      templates: zSha256,
+      renderer: zSha256,
+      assets: zSha256,
+    })
+    .optional(),
   inputs: z
     .array(z.object({ path: zRelativePath, sha256: zSha256 }))
     .refine(isSortedByPath, 'inputs 必须按 path 升序'),
@@ -262,6 +271,7 @@ export interface ComposedPage {
   /** `kind: 'moved-alias'` 时的去向；其余为 `null`。 */
   movedTo: { address: string; path: string; title: string } | null;
   inputs: SourceFileDigest[];
+  inputScopes?: Record<SourceFingerprintScope, string>;
   inputDigest: string;
   blocking: Diagnostic[];
 }

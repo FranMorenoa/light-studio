@@ -1,0 +1,17 @@
+{
+  "id": "fp-new-08",
+  "kind": "detail-preset",
+  "name": {
+    "zh-CN": "新批 08 · 网格 3 列",
+    "en-US": "NEW 08 · 网格 3 列"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "feature",
+    "copiedFrom": "apps/site-runtime/templates/feature-plate/layouts/fp-new-08.html",
+    "sha256": {
+      "html": "1179258a8dc92cd72cce452af166744d5ab1ad0f40348bfb624d386388fe6150",
+      "css": "9dcbd6f43b951ade7c6ee4b63e625ca04f93429736781014cba20eb91f9b2e13"
+    }
+  }
+}

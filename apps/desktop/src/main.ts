@@ -5,9 +5,10 @@
  * 显示文件）。业务能力全部留在 `apps/studio` 与内核包，本文件不 import 任何
  * `packages/*` 与 `apps/studio`。
  *
- * 启动编排（D-145 / D-146）：项目根按 `--project` → 最近项目 → 原生选择器（最多
- * 3 次）解析；先 API 再界面（Vite 配置加载时读 `session.json` 配反代），界面端口
- * 由壳选好重试至多三次；任一子进程意外退出 → 弹错误框并退出，不做静默重启。
+ * 启动编排（D-145 / D-146 / D-245）：项目根按 `--project` → 最近项目解析；两者
+ * 都没有时显示**启动页**（新建站点 / 打开站点），不再用原生选择器逼用户猜。先
+ * API 再界面（Vite 配置加载时读 `session.json` 配反代），界面端口由壳选好重试至多
+ * 三次；启动/重启失败 → 弹错误框并退出，启动页路径失败则留在启动页（D-247）。
  * 单实例：第二次启动聚焦已有窗口（被收进托盘时先唤出），带 `--project` 时直接
  * 切到那个项目。会话交接（D-147）：`psb:session:sync` 在窗口加载前可同步取
  * `{ root, apiPort, token, uiUrl }`，preload 转交界面。
@@ -19,6 +20,7 @@
 import { existsSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import type { ChildProcess } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
 import {
   app,
@@ -31,9 +33,14 @@ import {
   session as electronSession,
   shell,
   Tray,
+  type IpcMainInvokeEvent,
   type MenuItemConstructorOptions,
   type OpenDialogOptions,
 } from 'electron';
+
+import { runCreateSite } from './create-project.js';
+import type { CreateSiteResult } from './create-project.js';
+import { createLauncherWindow } from './launcher-window.js';
 
 import {
   isInside,
@@ -58,6 +65,21 @@ import type { ShellState } from './window.js';
 const START_TIMEOUT_MS = 15_000;
 /** 目录选择器的不合格重选上限（任务书 S3：3 次后退出）。 */
 const PICK_ATTEMPTS = 3;
+/**
+ * 开发态的仓库根：`dist/main.js` 上三层。安装包里指向 asar 内部，生产路径不用它
+ * （初始化改走 `process.resourcesPath`，见 `create-project.ts`）。
+ */
+const REPO_ROOT = fileURLToPath(new URL('../../..', import.meta.url));
+
+/**
+ * 是否运行在安装包里。Electron 44 在本机以 `electron.exe <appDir>`（含 Playwright
+ * 的 `--inspect` 启动）时 `app.isPackaged` 会误报 `true`，但 `process.defaultApp`
+ * 仍如实为 `true`；两者必须同时成立才走安装包路径（内核在 resources、只起
+ * 单进程）。否则开发态会去找 `electron/dist/resources/kernel` 并启动失败。
+ */
+function isPackagedRuntime(): boolean {
+  return app.isPackaged && process.defaultApp !== true;
+}
 
 /** 界面挂载前要拿到的会话（preload 同步转交；`getSession` 的返回值）。 */
 interface DesktopSession {
@@ -119,6 +141,8 @@ let generation = 0;
 let booting = false;
 /** 托盘：创建失败保持 null，此时关窗走「关窗即退出」。 */
 let tray: Tray | null = null;
+/** 首启启动页（W16 F1-03）：只在没有可自动打开的项目时存在。 */
+let launcherWindow: BrowserWindow | null = null;
 /** 最近一条通知的引用：持有到关闭，避免通知对象被回收后点击回调失效。 */
 let lastNotification: Notification | null = null;
 
@@ -132,6 +156,9 @@ ipcMain.handle('psb:directory:pick', (event) =>
   pickDirectory(BrowserWindow.fromWebContents(event.sender) ?? undefined, '选择照片文件夹'),
 );
 ipcMain.handle('psb:project:open', (_event, root: unknown) => openProject(root));
+// 首启启动页（W16 F1-03 / ADR-0088 D-245）：新建与打开是两个独立通道。
+ipcMain.handle('psb:site:create', (event) => createSiteFromLauncher(event));
+ipcMain.handle('psb:site:open', (event) => openSiteFromLauncher(event));
 ipcMain.handle('psb:reveal', (_event, target: unknown) => revealInFolder(target));
 ipcMain.handle('psb:import:paths', (_event, paths: unknown) => resolveImportPathsForSession(paths));
 ipcMain.handle('psb:notify:build-done', () => notifyBuildDone());
@@ -141,6 +168,9 @@ ipcMain.handle('psb:update:check', (_event, url: unknown) =>
   checkUpdateFrom(url, app.getVersion(), fetch),
 );
 ipcMain.handle('psb:update:open-page', (_event, url: unknown) => openUpdatePage(url));
+// AI 协作说明（ADR-0089）：本机生成，含当前站点绝对目录、正式命令与冲突处置。
+// 返回空串表示还没有打开的站点（设置页据此不渲染卡片）。
+ipcMain.handle('psb:ai:instructions', () => buildAiInstructions());
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
@@ -171,13 +201,21 @@ app.on('before-quit', () => {
 async function boot(): Promise<void> {
   const projectRoot = await resolveProjectRoot();
   if (projectRoot === null) {
-    app.quit();
+    // D-245：没有 --project 也没有有效最近项目 → 启动页，不再用原生选择器逼用户猜。
+    showLauncher();
     return;
   }
-  await startSession(projectRoot);
+  try {
+    await startSession(projectRoot);
+  } catch (error: unknown) {
+    failStartup(error);
+  }
 }
 
-/** 项目根解析（D-146）：`--project` 优先，其次最近项目（失效条目丢弃），再选择器。 */
+/**
+ * 项目根解析（D-146 / D-245）：`--project` 优先且必须有效；其次最近项目（失效条目
+ * 丢弃）；两者都没有返回 null，由调用方显示启动页。
+ */
 async function resolveProjectRoot(): Promise<string | null> {
   const arg = state.projectRoot;
   if (arg !== null) {
@@ -191,7 +229,7 @@ async function resolveProjectRoot(): Promise<string | null> {
   for (const entry of await readValidRecent()) {
     return entry.root; // 最近列表读取时已校验，第一条就是「上次打开的项目」。
   }
-  return pickProjectRoot(PICK_ATTEMPTS);
+  return null;
 }
 
 /**
@@ -225,14 +263,19 @@ interface StartedSession {
   readonly uiUrl: string;
 }
 
-/** 起一整套会话：API →（开发期）界面 → 窗口，成功后记最近项目。失败弹框退出。 */
+/**
+ * 起一整套会话：API →（开发期）界面 → 窗口，成功后记最近项目。
+ *
+ * D-247：失败**抛错**，由调用方决定处置——启动/重启路径弹框退出，启动页路径把
+ * 错误留在页面上（不关启动页、不删已建成的站点）。本函数不吞异常。
+ */
 async function startSession(projectRoot: string): Promise<void> {
   if (booting) {
-    return;
+    throw new Error('另一个启动流程正在进行，请稍后重试。');
   }
   booting = true;
   try {
-    const started = app.isPackaged
+    const started = isPackagedRuntime()
       ? await startPackagedSession(projectRoot)
       : await startDevSession(projectRoot);
     running = { api: started.api, ui: started.ui };
@@ -243,7 +286,7 @@ async function startSession(projectRoot: string): Promise<void> {
       token: started.token,
       uiUrl: started.uiUrl,
     };
-    if (app.isPackaged) {
+    if (isPackagedRuntime()) {
       // 安装包内核不带 Vite 反代：界面里预览 iframe 的令牌头由壳补（S4）。
       installPreviewToken(started.apiPort, started.token);
       // 生产界面构建时 VITE_STUDIO_PROJECT 为空，壳负责调 open（D-147 的交接面不变）。
@@ -256,14 +299,17 @@ async function startSession(projectRoot: string): Promise<void> {
     createTray();
     // 最近项目写完再刷一次托盘菜单：本次打开的项目排在最前。
     void recordRecent(projectRoot).then(() => refreshTrayMenu());
-  } catch (error: unknown) {
-    stopRunning();
-    session = null;
-    dialog.showErrorBox('启动失败', error instanceof Error ? error.message : String(error));
-    app.quit();
   } finally {
     booting = false;
   }
+}
+
+/** 启动/重启失败：清掉半起的进程与会话，弹框后退出（启动页路径不用它）。 */
+function failStartup(error: unknown): void {
+  stopRunning();
+  session = null;
+  dialog.showErrorBox('启动失败', error instanceof Error ? error.message : String(error));
+  app.quit();
 }
 
 /** 开发路径（D-145）：serve.mjs + Vite dev，两棵子进程都看护。 */
@@ -375,7 +421,156 @@ async function restartSession(projectRoot: string): Promise<void> {
   for (const win of BrowserWindow.getAllWindows()) {
     win.destroy();
   }
-  await startSession(projectRoot);
+  try {
+    await startSession(projectRoot);
+  } catch (error: unknown) {
+    failStartup(error);
+  }
+}
+
+/** 显示启动页（已存在则唤到前台）；主窗口出现后由 `closeLauncher` 销毁。 */
+function showLauncher(): void {
+  if (launcherWindow !== null) {
+    launcherWindow.show();
+    launcherWindow.focus();
+    return;
+  }
+  launcherWindow = createLauncherWindow();
+  launcherWindow.once('closed', () => {
+    launcherWindow = null;
+  });
+}
+
+function closeLauncher(): void {
+  const win = launcherWindow;
+  launcherWindow = null;
+  win?.destroy();
+}
+
+/**
+ * 启动页「新建站点」（D-245 / D-246 / D-247）：选空目录 → 共用初始化 → 起会话。
+ *
+ * 失败一律返回结构化结果并保留启动页；只有会话起好、主窗口已创建后才关启动页。
+ * 创建成功但编辑器启动失败时不删站点，提示用户用「打开站点」重试。
+ */
+async function createSiteFromLauncher(event: IpcMainInvokeEvent): Promise<CreateSiteResult> {
+  const parent = BrowserWindow.fromWebContents(event.sender) ?? undefined;
+  const picked = await pickDirectory(parent, '新建站点：选择一个空文件夹');
+  if (picked === null) {
+    return { ok: false, canceled: true };
+  }
+  const root = resolve(picked);
+  const result = await runCreateSite({
+    root,
+    packaged: isPackagedRuntime(),
+    resourcesPath: process.resourcesPath,
+    repoRoot: REPO_ROOT,
+  });
+  if (!result.ok) {
+    return result;
+  }
+  return await enterSessionFromLauncher(root);
+}
+
+/** 启动页「打开站点」：只接受已有站点；取消或失败同样留在启动页。 */
+async function openSiteFromLauncher(event: IpcMainInvokeEvent): Promise<CreateSiteResult> {
+  const parent = BrowserWindow.fromWebContents(event.sender) ?? undefined;
+  const picked = await pickDirectory(parent, '打开站点：选择包含 project.json 的文件夹');
+  if (picked === null) {
+    return { ok: false, canceled: true };
+  }
+  const root = resolve(picked);
+  if (!(await isProjectRootDir(root))) {
+    return {
+      ok: false,
+      canceled: false,
+      code: 'not-a-project',
+      message: '所选文件夹不是站点（缺少 project.json）。请选择由本工具创建的站点文件夹。',
+    };
+  }
+  return await enterSessionFromLauncher(root);
+}
+
+/** 启动页两条路径的收尾：会话成功才销毁启动页；失败保留界面并可继续操作。 */
+async function enterSessionFromLauncher(root: string): Promise<CreateSiteResult> {
+  try {
+    await startSession(root);
+  } catch (error: unknown) {
+    stopRunning();
+    session = null;
+    state.projectRoot = null;
+    return {
+      ok: false,
+      canceled: false,
+      code: 'editor-start-failed',
+      message: `站点已就绪（${root}），但编辑器启动失败：${
+        error instanceof Error ? error.message : String(error)
+      }\n站点文件与首笔历史已保留，请用「打开站点」重新打开这个目录。`,
+    };
+  }
+  closeLauncher();
+  return { ok: true, projectRoot: root };
+}
+
+/**
+ * 本机生成的 AI 协作说明（ADR-0089）。只在内存里拼文本、不落盘、不含令牌：
+ * 用户复制给外部 AI 后，AI 从同一个站点目录用正式命令接手。
+ *
+ * 安装包用 `resources/bin/psb.cmd` 与 `resources/git/cmd/git.exe`；开发态用仓库
+ * 脚本与 PATH 上的 Git，并明确标注。绝对路径只出现在这份本机说明里，站点内的
+ * `.agents/skills` 与版本清单保持可移用。
+ */
+function buildAiInstructions(): string {
+  const root = state.projectRoot;
+  if (root === null) {
+    return '';
+  }
+  const packaged = isPackagedRuntime();
+  const command = packaged
+    ? `"${join(process.resourcesPath, 'bin', 'psb.cmd')}"`
+    : `node "${join(REPO_ROOT, 'scripts', 'psb.mjs')}"`;
+  const git = packaged ? `"${join(process.resourcesPath, 'git', 'cmd', 'git.exe')}"` : 'git';
+  const writeExample = [
+    '',
+    '执行一项受保护的编辑（新建一个合集骨架）并自动记录一笔正式历史：',
+    `${command} content collection create --root "${root}"`,
+  ];
+  const mode = packaged ? '安装版' : '开发态（源码仓库）';
+
+  return [
+    `你是我的摄影建站助手。这是一个由「摄影建站工具」创建的站点（${mode}）。`,
+    '请只在下面的站点目录里工作，并使用下面给出的正式命令；不要另建项目或另造历史。',
+    '',
+    `站点目录：${root}`,
+    '',
+    '正式命令行入口（与桌面使用同一套检查、写锁与正式历史规则）：',
+    `${command} <命令> --root "${root}"`,
+    '',
+    '只读检查（退出码 0 表示通过；不要用其他方式改文件）：',
+    `${command} check --root "${root}"`,
+    ...writeExample,
+    '',
+    '这个站点是 v2 格式：结构类命令（如 link set）在本阶段会被拒绝（退出码 6）；',
+    '受保护的编辑用 content collection create / content work create，参数见 psb --help。',
+    '',
+    '查看当前改动（工作区相对最近一笔提交；只有一笔首提交的站点同样可用）：',
+    `${git} -C "${root}" status --short --branch`,
+    `${git} -C "${root}" diff HEAD`,
+    '',
+    '查看某一笔提交的内容（先用 log 找到提交哈希；HEAD 就是最近一笔）：',
+    `${git} -C "${root}" log --oneline --decorate`,
+    `${git} -C "${root}" show --stat HEAD`,
+    `${git} -C "${root}" show HEAD`,
+    '',
+    '写入冲突处理：',
+    '- 如果命令以退出码 3 或 errorKind "locked" 结束，说明桌面或 Studio 正在写这个站点：',
+    '  先让我关闭桌面窗口与 Studio，再重试同一条命令。',
+    '- 可以给写入命令加 --wait <秒>（0–300）等待锁释放；它只等待，不抢锁。',
+    '- 不要手动删除 .lock；不要重建 .git、不要改写历史、不要用其他 Git 初始化或提交。',
+    '- 正式记录只通过上面的命令行入口产生；随包 Git 只用于查看。',
+    '',
+    '这份说明由本机生成，路径只适用于这台电脑。',
+  ].join('\n');
 }
 
 function watchForCrash(child: ChildProcess, label: string): void {
@@ -436,7 +631,7 @@ function showMainWindow(): void {
 
 /** 托盘图标：开发期读 build/icon.png（make-icon 产物），安装包读 extraResources。 */
 function trayIconPath(): string {
-  return app.isPackaged
+  return isPackagedRuntime()
     ? join(process.resourcesPath, 'icon.png')
     : join(app.getAppPath(), 'build', 'icon.png');
 }
@@ -611,11 +806,24 @@ async function readValidRecent(): Promise<RecentEntry[]> {
   return valid;
 }
 
-/** 原生目录选择器；用户取消返回 null。标题按用途区分（项目根 / 照片来源）。 */
+/**
+ * 原生目录选择器；用户取消返回 null。标题按用途区分（项目根 / 照片来源）。
+ *
+ * `PSB_DESKTOP_E2E_PICK_DIR` 是**仅测试**的替身：原生选择器无法被 Playwright
+ * 驱动，e2e 用它指定「用户在对话框里会选的那个目录」；值 `__cancel__` 模拟取消。
+ * 生产不设置该变量，代码路径与真实选择器一致（选完后的校验/初始化/起会话不变）。
+ */
 async function pickDirectory(
   win: BrowserWindow | undefined,
   title: string = '选择项目文件夹',
 ): Promise<string | null> {
+  const override = process.env.PSB_DESKTOP_E2E_PICK_DIR;
+  if (override === '__cancel__') {
+    return null;
+  }
+  if (override !== undefined && override !== '') {
+    return resolve(override);
+  }
   const options: OpenDialogOptions = { title, properties: ['openDirectory'] };
   const result = await (win === undefined
     ? dialog.showOpenDialog(options)

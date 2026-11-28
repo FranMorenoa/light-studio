@@ -9,16 +9,35 @@
  */
 
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import type * as FileSystem from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { errorMessage, writeTextAtomic } from '../../../packages/project-io/src/atomic.js';
 import { makeTempDir, removeTempDir } from './helpers.js';
 
+// 瞬时 EPERM 注入：Windows 上杀毒/索引服务的瞬时句柄会把 `rename` 挡成 EPERM/EBUSY
+// （ADR-0027 / D-137 的同一现象）。这里只拦 rename，其余 fs 操作委托真实实现。
+const faults = vi.hoisted(() => ({ renameEpermRemaining: 0 }));
+vi.mock('node:fs/promises', async (original) => {
+  const actual = await original<typeof FileSystem>();
+  return {
+    ...actual,
+    rename: async (...args: Parameters<typeof actual.rename>) => {
+      if (faults.renameEpermRemaining > 0) {
+        faults.renameEpermRemaining -= 1;
+        throw Object.assign(new Error('injected transient EPERM'), { code: 'EPERM' });
+      }
+      return actual.rename(...args);
+    },
+  };
+});
+
 const created: string[] = [];
 
 afterEach(async () => {
+  faults.renameEpermRemaining = 0;
   for (const dir of created.splice(0)) await removeTempDir(dir);
 });
 
@@ -96,6 +115,33 @@ describe('writeTextAtomic', () => {
     const text = await readFile(target, 'utf8');
     expect(text === 'second\n' || text === 'first\n').toBe(true);
     expect(text).not.toBe('');
+  });
+
+  it('瞬时 EPERM（Windows 杀软/索引瞬时句柄）→ 有界重试后成功（旧实现直接失败）', async () => {
+    const root = await makeTempDir('atomic', created);
+    const target = join(root, 'note.md');
+    await writeFile(target, 'old\n', 'utf8');
+
+    // 第一次 rename 抛 EPERM（模拟瞬时句柄），之后委托真实 rename。
+    faults.renameEpermRemaining = 1;
+
+    await writeTextAtomic(target, 'new\n');
+
+    expect(await readFile(target, 'utf8')).toBe('new\n');
+    expect((await readdir(root)).filter((name) => name.endsWith('.tmp'))).toEqual([]);
+  });
+
+  it('持续 EPERM 超过重试上限 → 仍抛错、目标保旧、不留 .tmp（有界不掩盖真错误）', async () => {
+    const root = await makeTempDir('atomic', created);
+    const target = join(root, 'note.md');
+    await writeFile(target, 'old\n', 'utf8');
+
+    faults.renameEpermRemaining = 99;
+
+    await expect(writeTextAtomic(target, 'new\n')).rejects.toThrow(/EPERM/);
+
+    expect(await readFile(target, 'utf8')).toBe('old\n');
+    expect((await readdir(root)).filter((name) => name.endsWith('.tmp'))).toEqual([]);
   });
 });
 

@@ -14,6 +14,8 @@
  */
 
 import { join } from 'node:path';
+import { isBlockProject } from '../block-source.js';
+import { runBlockBuild } from './block-build.js';
 
 import type { ProjectLayers } from '../project.js';
 import { loadLayers } from '../project.js';
@@ -60,6 +62,7 @@ export async function runBuild(
   const root = global.root;
 
   try {
+    if (await isBlockProject(root)) return await runBlockBuild(ctx, input);
     // 1. 版本闸 + 读盘：`loadLayers` 内部先跑版本门，项目文件比本工具新就直接 6（§3.3）。
     const layers = await loadLayers(root);
     if (!layers.ok) {

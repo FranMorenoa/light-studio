@@ -6,6 +6,14 @@
 
 // 类型：基础（docs/specs/data-model.md §3）
 export type { Localized } from './primitives.js';
+export type {
+  Binding,
+  BlockInstance,
+  DesignBlockInstance,
+  Params,
+  SystemBlockInstance,
+} from './block.js';
+export type { CompositionBindingSlot, CompositionEntry, PageComposition } from './composition.js';
 // 类型：Asset 及其 EXIF / 参数项（docs/specs/data-model.md §4）
 export type { Asset, ExifSummary, ParamItem } from './asset.js';
 // 类型：作品两种形态与自定义栏（docs/specs/data-model.md §5）
@@ -13,9 +21,25 @@ export type { CustomField, SeriesWork, SingleWork, Work } from './work.js';
 // 类型：合集（docs/specs/data-model.md §6.1）
 export type { Collection } from './collection.js';
 // 类型：页面、模块、目录项与展列取材（docs/specs/data-model.md §6.2–§6.3）
-export type { CatalogEntry, GallerySource, Module, Page, PageKind } from './page.js';
+export type {
+  CatalogEntry,
+  GallerySource,
+  Module,
+  Page,
+  PageKind,
+  PageLayout,
+  PageV2,
+} from './page.js';
 // 类型：project.json 根与站点 / 导航 / 设置（docs/specs/data-model.md §6.4）
-export type { NavigationItem, Project, Settings, Site } from './project.js';
+export type {
+  NavigationItem,
+  Project,
+  ProjectV2,
+  Settings,
+  Site,
+  SiteV2,
+  StyleFamilyReference,
+} from './project.js';
 // 类型：结构诊断（docs/specs/diagnostics.md §5–§7）
 export type {
   DiagnosticParamValue,
@@ -25,7 +49,7 @@ export type {
   SchemaDiagnosticCode,
   Severity,
 } from './schema-diagnostics.js';
-// 类型：跨包统一诊断与 46 条 code 表（docs/specs/diagnostics.md §6、§8.1）
+// 类型：跨包统一诊断与诊断 code 表（docs/specs/diagnostics.md §6、§8.1）
 export type {
   Conclusion,
   Diagnostic,
@@ -72,6 +96,24 @@ export { pageArtifactPath } from './artifacts.js';
 // 函数：地址格式判定，不含占用/唯一性（docs/architecture/packages.md §5.1、docs/adr/0010 §2）
 export { checkAddressFormat } from './address-reserved.js';
 
+export {
+  BindingSchema,
+  BlockInstanceSchema,
+  BlockSlugSchema,
+  DesignBlockInstanceSchema,
+  ExactVersionSchema,
+  FallbackSchema,
+  JsonValueSchema,
+  ParamsSchema,
+  SystemBlockInstanceSchema,
+} from './block.js';
+export {
+  CompositionBindingSlotSchema,
+  CompositionChromeSchema,
+  CompositionEntrySchema,
+  PageCompositionSchema,
+} from './composition.js';
+
 // 常量：基础类型（docs/specs/data-model.md §3）
 export { zBasePath, zId, zLocale, zSha256 } from './primitives.js';
 // 常量：产物形状（docs/specs/build-output.md §3–§3.2；ADR-0016 / D-070）
@@ -83,7 +125,7 @@ export {
   SiteManifestSchema,
   SourceFingerprintScopeSchema,
 } from './artifacts.js';
-// 常量：46 条诊断 code（docs/specs/diagnostics.md §6、§8.1）
+// 常量：诊断 code 全表（docs/specs/diagnostics.md §6、§8.1）
 export { DIAGNOSTIC_CODES } from './diagnostics.js';
 // 常量：地址保留字与长度上限（docs/adr/0010 §2、docs/architecture/packages.md §5.1）
 export { ADDRESS_MAX_LENGTH, RESERVED_ADDRESSES } from './address-reserved.js';
@@ -99,7 +141,41 @@ export {
   GallerySourceSchema,
   ModuleSchema,
   PageKindSchema,
+  PageChromeSchema,
+  PageLayoutSchema,
+  PageOriginCompositionSchema,
   PageSchema,
+  PageV2Schema,
 } from './page.js';
 // 常量：project.json（docs/specs/data-model.md §6.4）
-export { NavigationItemSchema, ProjectSchema, SettingsSchema, SiteSchema } from './project.js';
+export {
+  NavigationItemSchema,
+  ProjectSchema,
+  ProjectV2Schema,
+  SettingsSchema,
+  SiteSchema,
+  SiteV2Schema,
+  StyleFamilyReferenceSchema,
+} from './project.js';
+export type {
+  BlockContentRequirement,
+  BlockDependencySet,
+  BlockEntityReference,
+  BlockInputContract,
+  BlockResourceView,
+  BlockSourceSnapshot,
+  ResolveBlockOptions,
+  ResolvedBlock,
+  ResolvedBlockInput,
+  ResolvedBlockLink,
+  ResolvedBlockWork,
+  ResolvedPageBlocks,
+} from './block-artifacts.js';
+
+export {
+  BlockOutputResourceSchema,
+  BlockPageArtifactSchema,
+  SiteManifestV2Schema,
+  ReadableSiteManifestSchema,
+} from './block-manifest.js';
+export type { BlockOutputResource, BlockPageArtifact, SiteManifestV2 } from './block-manifest.js';

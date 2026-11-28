@@ -1,0 +1,56 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 3,
+  "id": "fp-new-34",
+  "version": "0.1.0",
+  "styleFamilyId": "black-gold",
+  "familyVersion": "0.1.0",
+  "name": {
+    "zh-CN": "新批 34 · 网格 3 列",
+    "en-US": "NEW 34 · 网格 3 列"
+  },
+  "category": "detail-preset",
+  "provenance": {
+    "status": "quarantined",
+    "archiveBatch": "w14-2026-10",
+    "archiveKey": "design-exports/fp-new-34",
+    "sourceSha256": {
+      "html": "de2ce9e73116a9275149ede82d578fd01a6cb674fddf6b34b29a9344df496326",
+      "css": "2db58dfbaaa0dbfef7390b8f9783e8d1bbbe9eddbebfe4706f8592a7e9fda854"
+    },
+    "license": {
+      "status": "unknown",
+      "note": "仅见 Tailwind v3.4.17 工具链 MIT 横幅（style.css:110），覆盖编译产物工具链而非设计稿；W14/LICENSE:1 为 AGPL-3.0 代码仓库许可，W14/README.md:59 明示“代码以 AGPL-3.0 发布”，不能当设计稿许可；W14 apps/site-runtime/templates/* 与 apps/site-runtime/blocks/* 无 LICENSE/COPYING/许可声明；设计稿许可未找到，保持 unknown，待站长提供授权。"
+    }
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "de2ce9e73116a9275149ede82d578fd01a6cb674fddf6b34b29a9344df496326",
+          "bytes": 10661
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "2db58dfbaaa0dbfef7390b8f9783e8d1bbbe9eddbebfe4706f8592a7e9fda854",
+          "bytes": 22091
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    }
+  ],
+  "digest": "21e9fd0fe4db5778d7e245957f8bb894e1e38cee8bb18ae372ad8e40d24afaf5"
+}

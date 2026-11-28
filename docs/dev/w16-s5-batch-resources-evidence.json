@@ -1,0 +1,280 @@
+{
+  "schemaVersion": 1,
+  "domain": "B",
+  "head": "ef29e08581c124ae2ff48f40c2bfced289c624a0",
+  "generatedAt": "2026-11-05T10:58:54+08:00",
+  "worktree": "E:\\project\\code\\Photography\\w16-s5-block-runtime",
+  "scope": "W16 S5 性价比阶段子代理 B：用真实 CLI/build/planner/writer 入口扩展 v2 资源最小闭包、语言与页面隔离、五 scope freshness、review-only 生产拒绝、构建期漂移与 rename 失败下的旧 dist 字节保护。只新增一个测试文件与本证据；不改实现、既有夹具、配置、保护树，不做 git 写操作。",
+  "testFile": "tests/unit/skill-cli/s5-batch-resources.test.ts",
+  "suite": "S5 v2 resource closure and snapshot protection",
+  "fixture": {
+    "name": "s5-batch-b-*（每个用例唯一，位于 tests/.tmp/skill-cli/）",
+    "shape": "隔离临时项目：2 语言（zh-CN/en-US）、2 页（home/gallery）、3 个设计块实例、4 个作品、6 个素材；项目内本地 approved 风格族，构建不读共享注册表、无网络。",
+    "unused": "A3（被未引用作品 W3 占用）、A5（组照非封面成员，未参与 expand=cover）、A6（完全未被引用）；三者都不得进入 manifest 或 dist。",
+    "used": "W1→A1（home）、W2→A2（zh gallery only）、W4 组照 cover=A4（home）；A1/A2/A4 是唯一允许进入产物的素材。",
+    "cleanup": "afterEach 逐个 removeDir 创建的根目录；运行后 tests/.tmp/skill-cli 下无 s5-batch-b-* 残留。"
+  },
+  "scenarios": [
+    {
+      "id": "B-RES-CLOSURE",
+      "testFile": "tests/unit/skill-cli/s5-batch-resources.test.ts",
+      "testName": "B-RES-CLOSURE copies only used v2 resources and declares exact bytes",
+      "coverage": [
+        "真实 `main(['build', '--root', ... '--no-commit'])` 成功后读取盘上 site-manifest.json，而不是调用组合层内部函数。",
+        "dist 文件集恰好等于清单声明的页面 + 资源 + site-manifest.json/sitemap.xml/robots.txt；多一个文件即闭包泄漏。",
+        "A3/A5/A6 的 sha256 前 12 位不出现在 zh-CN/en-US 的任何 manifest 资源或 dist 路径中。",
+        "manifest.assets 只含 A1/A2/A4；组照 W4 在 expand=cover 下只消费封面 A4，不泄漏成员 A5。"
+      ],
+      "existingCoverageRef": "tests/unit/skill-cli/block-build.test.ts > \"writes a v2 manifest and SSR through the real build command without using v1 templates\" 已覆盖 v2 manifest/SSR 的存在性与旧 v1 模板不参与；本场景新增资源最小闭包、未引用素材/作品零泄漏与逐字节核对。",
+      "status": "passed"
+    },
+    {
+      "id": "B-RES-MANIFEST-BYTES",
+      "testFile": "tests/unit/skill-cli/s5-batch-resources.test.ts",
+      "testName": "B-RES-CLOSURE copies only used v2 resources and declares exact bytes",
+      "coverage": [
+        "manifest.resources 每一项的 path/kind/sha256/bytes 都与盘上实际文件字节重新计算一致；kind 只能是 style/image，path 都在 assets/ 下。",
+        "page.resources ⊆ manifest.resources，且每个页面只能引用自己 HTML 中真实出现的资源。",
+        "usedBy 与真实页面集合一致（A1→home、A2→zh gallery、A4→home），不是声明性的占位。",
+        "manifest.assets[].files 的每个路径都在 manifest.resources 中，一个素材只带一个派生档位进产物。"
+      ],
+      "existingCoverageRef": "tests/unit/skill-cli/block-build.test.ts 已断言 manifest/SSR 落盘；tests/unit/skill-cli/block-build-failures.test.ts 只比较 zh-CN 目录 tree SHA。既有用例没有从真实构建产物核对 resources 的 path/kind/sha256/bytes、page.resources 子集与 usedBy，本场景补这一层。",
+      "status": "passed"
+    },
+    {
+      "id": "B-RES-LOCALE-PAGES",
+      "testFile": "tests/unit/skill-cli/s5-batch-resources.test.ts",
+      "testName": "B-RES-LOCALE isolates pages and resources per locale",
+      "coverage": [
+        "zh-CN manifest 只含 home/gallery，en-US 只含 home 且 address=index；en-US 不生成 gallery/index.html。",
+        "zh-CN/en-US 的 HTML lang、title/导航、页面导语、页脚严格取本语言；en-US 首页不出现中文导语/中文画廊文案。",
+        "zh-CN 画廊页只出现中文画廊导语，不串入英文画廊或中文首页导语。"
+      ],
+      "existingCoverageRef": "tests/unit/skill-cli/block-build.test.ts > \"builds three isolated design instances, two locales and reordered bindings on disk\" 已覆盖两语言落盘与重排绑定；本场景新增按语言的页面集合、HTML 语言隔离与未发布页不出现。",
+      "status": "passed"
+    },
+    {
+      "id": "B-RES-LOCALE-RESOURCES",
+      "testFile": "tests/unit/skill-cli/s5-batch-resources.test.ts",
+      "testName": "B-RES-LOCALE isolates pages and resources per locale",
+      "coverage": [
+        "en-US 的 resources 是 zh-CN 的真子集；en-US assets 只含 A1/A4，A2 的派生文件在 en-US 的 manifest 与文件系统中都不存在。",
+        "画廊页独有资源（A2 图片）只出现在 zh-CN；同一设计块复用的样式资源在两语言共享，不误判为泄漏。",
+        "两个语言各自满足 page.resources ⊆ manifest.resources 与目录文件集恰等于清单集合。"
+      ],
+      "existingCoverageRef": "tests/unit/skill-cli/block-build.test.ts 的两语言用例只断言页面/实例落盘；本场景新增语言级资源闭包（资源子集、独占资源不跨语言、无 gallery 目录）。",
+      "status": "passed"
+    },
+    {
+      "id": "B-RES-REJECT",
+      "testFile": "tests/unit/skill-cli/s5-batch-resources.test.ts",
+      "testName": "B-RES-REJECT fails production build on review-only block and preserves old dist bytes",
+      "coverage": [
+        "把项目内块的 provenance 改为 quarantined，并级联重算 block.json/family.json/project.site.styleFamily 三处摘要；族本身仍 approved，排除 digest/族准入干扰。",
+        "真实 production build 退出 1、envelope ok=false、errorKind=diagnostics。",
+        "诊断来自真实检查：block.incompatible、severity=error、params.reason=review-only、target.kind=page 且 target.id=home；不只断状态码。"
+      ],
+      "existingCoverageRef": "tests/unit/compose/resolve-blocks.test.ts > \"rejects review-only production, unknown variants, invalid params and duplicate IDs\" 已在 resolve 层覆盖 review-only 生产拒绝；tests/unit/skill-cli/s4-snapshot-matrix.test.ts 只在 envelope 层看过 block.incompatible。本场景用真实本地族走完整 build/check 链复验，并保留旧 dist。",
+      "status": "passed"
+    },
+    {
+      "id": "B-RES-PRESERVE",
+      "testFile": "tests/unit/skill-cli/s5-batch-resources.test.ts",
+      "testName": "B-RES-REJECT fails production build on review-only block and preserves old dist bytes",
+      "coverage": [
+        "拒绝前后 dist/zh-CN 与 dist/en-US 的递归逐文件 SHA-256 映射完全相等。",
+        "site-manifest.json 原始文本字节完全相等；失败后 dist/.staging 与 dist/.trash 都为空。",
+        "失败后仍按 v2 字节重新校验两个语言的 pages/resources 与 assertV2Bytes，证明旧合法产物保持自洽。"
+      ],
+      "existingCoverageRef": "tests/unit/skill-cli/block-build.test.ts > \"keeps previous legal output when a v2 design resource is missing\" 已覆盖非 review-only 失败下旧产物保留；本场景新增 review-only 拒绝、双语言逐文件 SHA、manifest 原始字节与 staging/trash 清理。",
+      "status": "passed"
+    },
+    {
+      "id": "B-RES-FRESH-UNCHANGED",
+      "testFile": "tests/unit/skill-cli/s5-batch-resources.test.ts",
+      "testName": "B-RES-FRESH compares all five source fingerprint scopes against the real manifest",
+      "coverage": [
+        "从真实构建产物的 site-manifest.json 读取 sourceFingerprints，五个 scope 都是 64 位小写十六进制。",
+        "previous/current 使用同一份真实指纹调用真实 computeBlockPageFreshness，结果为 { state: 'fresh' }。"
+      ],
+      "existingCoverageRef": "tests/unit/compose/freshness.test.ts 已用合成 manifest 指纹覆盖五 scope 比较；本场景改为读取真实 build 的 manifest.sourceFingerprints，不构造指纹。",
+      "status": "passed"
+    },
+    {
+      "id": "B-RES-FRESH-CONTENT",
+      "testFile": "tests/unit/skill-cli/s5-batch-resources.test.ts",
+      "testName": "B-RES-FRESH compares all five source fingerprint scopes against the real manifest",
+      "coverage": [
+        "只翻转 content 指纹首字符，computeBlockPageFreshness 返回 state=stale 且 scopes 精确等于 ['content']。"
+      ],
+      "existingCoverageRef": "tests/unit/compose/freshness.test.ts 与 tests/unit/compose/s4-freshness-matrix.test.ts 已覆盖 content 变化；本场景的输入来自真实构建 manifest，且逐一验证其余 scope 不变时不会误报。",
+      "status": "passed"
+    },
+    {
+      "id": "B-RES-FRESH-PROJECT",
+      "testFile": "tests/unit/skill-cli/s5-batch-resources.test.ts",
+      "testName": "B-RES-FRESH compares all five source fingerprint scopes against the real manifest",
+      "coverage": ["只翻转 project 指纹首字符，返回 stale 且 scopes 精确等于 ['project']。"],
+      "existingCoverageRef": "既有 compose freshness 单元测试已覆盖 project scope；本场景以真实 manifest 指纹为基线并验证 scopes 精确性。",
+      "status": "passed"
+    },
+    {
+      "id": "B-RES-FRESH-TEMPLATES",
+      "testFile": "tests/unit/skill-cli/s5-batch-resources.test.ts",
+      "testName": "B-RES-FRESH compares all five source fingerprint scopes against the real manifest",
+      "coverage": ["只翻转 templates 指纹首字符，返回 stale 且 scopes 精确等于 ['templates']。"],
+      "existingCoverageRef": "既有 compose freshness 单元测试已覆盖 templates scope；本场景以真实 manifest 指纹为基线并验证 scopes 精确性。",
+      "status": "passed"
+    },
+    {
+      "id": "B-RES-FRESH-RENDERER",
+      "testFile": "tests/unit/skill-cli/s5-batch-resources.test.ts",
+      "testName": "B-RES-FRESH compares all five source fingerprint scopes against the real manifest",
+      "coverage": ["只翻转 renderer 指纹首字符，返回 stale 且 scopes 精确等于 ['renderer']。"],
+      "existingCoverageRef": "tests/unit/compose/compose-site.test.ts 已覆盖 renderer 指纹公式；本场景验证真实 manifest 的 renderer 变化只命中 renderer scope。",
+      "status": "passed"
+    },
+    {
+      "id": "B-RES-FRESH-ASSETS",
+      "testFile": "tests/unit/skill-cli/s5-batch-resources.test.ts",
+      "testName": "B-RES-FRESH compares all five source fingerprint scopes against the real manifest",
+      "coverage": ["只翻转 assets 指纹首字符，返回 stale 且 scopes 精确等于 ['assets']。"],
+      "existingCoverageRef": "既有 compose freshness 单元测试已覆盖 assets scope；本场景以真实 manifest 指纹为基线并验证 scopes 精确性。",
+      "status": "passed"
+    },
+    {
+      "id": "B-RES-DRIFT",
+      "testFile": "tests/unit/skill-cli/s5-batch-resources.test.ts",
+      "testName": "B-RES-DRIFT reports build.stale when content drifts during a real build",
+      "coverage": [
+        "先完成一次真实合法 build；第二次 build 通过 deps.newId 钩子在 source snapshot/expected 计算之后、写盘之前修改 W1 作品标题，模拟构建过程中又保存了一次。",
+        "第二次 build 退出 1、ok=false、errorKind=diagnostics；诊断 build.stale 的 params.scopes='content,project,templates,assets'、manifestPath='dist/zh-CN/site-manifest.json'、target=artifact dist/zh-CN。",
+        "失败前后 zh-CN/en-US 递归逐文件 SHA 不变，staging/trash 为空；随后清除注入重新 build 成功，content scope 指纹改变且 v2 字节自洽。"
+      ],
+      "existingCoverageRef": "tests/unit/skill-cli/block-build-failures.test.ts 的 content-snapshot/template-snapshot 等 fault 已覆盖 build.stale 与 zh-CN tree SHA；tests/unit/skill-cli/block-snapshot.test.ts、s4-snapshot-matrix 覆盖守卫单元。本场景把漂移放进真实 build 的 newId 时点，并额外保护 en-US 与 v2 manifest/resources 字节。",
+      "status": "passed"
+    },
+    {
+      "id": "B-RES-RENAME-1",
+      "testFile": "tests/unit/skill-cli/s5-batch-resources.test.ts",
+      "testName": "B-RES-RENAME-1 keeps every old dist byte when rename first fails",
+      "coverage": [
+        "复用 block-build-failures.test.ts 的 vi.mock('node:fs/promises') 条件注入；第一次 rename（target→.trash）抛 ENOSPC，且不影响 writeTextAtomic 的 .tmp rename。",
+        "真实 writeLocale 返回 written.ok=false，failure.errorKind=env、reason=disk-full；stderr 含 `psb: 写 zh-CN 的产物失败`。",
+        "失败前后 zh-CN/en-US 逐文件 SHA、site-manifest.json 原始字节不变，staging/trash 为空；v2 resources/manifest 字节仍自洽。"
+      ],
+      "existingCoverageRef": "tests/unit/skill-cli/block-build-failures.test.ts > \"preserves every old dist byte for first\" 已覆盖首次 rename 失败时 zh-CN tree SHA。本场景新增 en-US、manifest 原始字节、v2 resources/page.resources 校验、staging/trash 清理与错误归属。",
+      "status": "passed"
+    },
+    {
+      "id": "B-RES-RENAME-2",
+      "testFile": "tests/unit/skill-cli/s5-batch-resources.test.ts",
+      "testName": "B-RES-RENAME-2 keeps every old dist byte when rename second fails",
+      "coverage": [
+        "第二次 rename（staging→target）抛 ENOSPC；注入条件排除 .tmp 文件，避免误伤原子写。",
+        "written.ok=false、failure.errorKind=env、reason=disk-full，stderr 归属真实 writer 的 `psb: 写 zh-CN 的产物失败`。",
+        "失败前后双语言逐文件 SHA、manifest 原始字节不变，staging/trash 为空，v2 resources/manifest 字节仍自洽。"
+      ],
+      "existingCoverageRef": "tests/unit/skill-cli/block-build-failures.test.ts > \"preserves every old dist byte for second\" 已覆盖第二次 rename 失败时 zh-CN tree SHA；本场景新增双语言、v2 字节保护、staging/trash 清理与错误归属。",
+      "status": "passed"
+    }
+  ],
+  "summary": {
+    "scenarioCount": 15,
+    "testCount": 7,
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0,
+    "testFiles": 1,
+    "scenarios": {
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0
+    },
+    "tests": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "note": "scenarioCount=15 是稳定 B-RES-* ID 数（每个 ID 覆盖一个有独立断言价值的子面），testCount=7 是实际执行的 Vitest 用例数：5 个 it + 1 个 it.each 展开 2 例 = 7；顶层 passed/failed/skipped 指测试数。B-RES-FRESH-* 的五个 scope、B-RES-CLOSURE/B-RES-MANIFEST-BYTES、B-RES-REJECT/B-RES-PRESERVE 等多场景共享同一测试，所以 15 ≠ 7；场景全 passed 由对应测试 7/7 通过推导，不是 15 个独立进程。"
+  },
+  "commands": [
+    {
+      "command": "pnpm test -- tests/unit/skill-cli/s5-batch-resources.test.ts",
+      "exitCode": 0,
+      "testFiles": 183,
+      "tests": 2880,
+      "passed": 2879,
+      "failed": 0,
+      "skipped": 1,
+      "targetTests": 7,
+      "targetPassed": 7,
+      "note": "按任务要求原样执行的最终一次。pnpm 12 会把 `--` 原样转发给 vitest（实际命令 `vitest run -- <file>`），因此该命令运行的是全量 unit 套件而不是只过滤目标文件；本次退出 0，目标文件 7/7 通过。"
+    },
+    {
+      "command": "pnpm test tests/unit/skill-cli/s5-batch-resources.test.ts",
+      "exitCode": 0,
+      "testFiles": 1,
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "note": "去掉 `--` 后 pnpm 把文件参数正确转发给 vitest，只运行目标文件，7/7 通过（用于确认过滤语义与目标文件独立通过）。"
+    },
+    {
+      "command": "pnpm exec prettier --write tests/unit/skill-cli/s5-batch-resources.test.ts docs/dev/w16-s5-batch-resources-evidence.json",
+      "exitCode": 0,
+      "tests": null,
+      "note": "只格式化本阶段允许写的两个文件；未运行 pnpm format（避免改到继承的 230 个条目）。"
+    },
+    {
+      "command": "pnpm exec eslint tests/unit/skill-cli/s5-batch-resources.test.ts",
+      "exitCode": 0,
+      "tests": null,
+      "note": "0 error / 0 warning。未运行 pnpm check / lint 全仓。"
+    }
+  ],
+  "firstFailures": [
+    {
+      "when": "2026-11-05 首次直接运行目标文件",
+      "command": "pnpm exec vitest run tests/unit/skill-cli/s5-batch-resources.test.ts",
+      "exitCode": 1,
+      "result": "5 passed / 2 failed：B-RES-LOCALE 断言画廊页独有资源 ≥2，实际 1；B-RES-DRIFT 漂移后重建的 content 指纹与首次构建相同。",
+      "diagnosis": "LOCALE：同一设计块在 zh/en 共用样式，画廊页真正独有的只有 A2 图片，阈值大于夹具事实。DRIFT：只给作品 markdown 追加换行，manifest 的 content scope 是语义指纹（content/works/<id>/expand），空行不改变解析后的值；而 verifySourceSnapshot 比较原始文件字节，所以 build.stale 能触发，但重建后的语义指纹不变。",
+      "fix": "LOCALE 改为 ≥1，并保留 A2 级精确断言（只在 zh、en 文件无其 sha 前缀）；DRIFT 改为在钩子里改作品标题（同时改变语义指纹），保留 stale/旧 dist 字节断言。修复后 7/7 通过。"
+    },
+    {
+      "when": "2026-11-05 首次原样执行任务命令（全量套件）",
+      "command": "pnpm test -- tests/unit/skill-cli/s5-batch-resources.test.ts",
+      "exitCode": 1,
+      "result": "全量 183 文件 / 2880 用例中 16 文件 47 用例失败，集中在 tests/unit/studio/server/*（固定 tests/.tmp/studio-server 目录 ENOENT、save/watch 断言失败）；目标文件本身 7/7 通过。随后两次全量运行分别只有 1 文件 7 用例失败、以及 0 失败。",
+      "diagnosis": "该命令因 `--` 转发语义实际跑全量套件；失败都与本阶段改动无关，属于 studio/server 固定临时目录在并行/环境下的瞬时问题，未定位到实现缺陷。",
+      "fix": "未改业务实现或其它测试；用无 `--` 的过滤命令确认目标文件 7/7，最终原样命令重跑退出 0（2879 passed + 1 skipped），作为最终结果记录。"
+    }
+  ],
+  "knownLimits": [
+    "`pnpm test -- <file>` 在 pnpm 12 + vitest 5 下不会过滤文件，而是运行全量 183 文件/2880 用例；全量中的 studio/server 用例存在与本阶段无关的瞬时失败（已观察到 47/7/0 三种结果）。因此目标文件的独立通过以无 `--` 的 `pnpm test <file>` 为准，原样命令的最终一次退出 0 只作为附加证据。",
+    "scenarioCount=15 是断言子面/稳定 ID 数，testCount=7 是实际 Vitest 用例数；15 个场景共享 7 个测试，不表示 15 个进程或 15 个独立夹具。",
+    "真实构建使用项目内本地 approved 风格族与由 typical fixtures 派生的 6 个合成素材（无网络、无正式 registry 写入）；不是真实摄影原片，也不覆盖 S4 的 85 个 review-only 块全集。",
+    "画廊页/语言独有资源只有 1 个（A2 图片），因为同一设计块的样式资源被 zh/en 页面共享；测试用 ≥1 加 A2 精确断言，而不是伪造第二个独占资源。",
+    "漂移通过 deps.newId 钩子在 source snapshot 计算后、写盘前修改 W1 标题来模拟并发保存，是确定性的测试注入，不是真实的文件系统竞态或断电。",
+    "rename 失败通过 vi.mock('node:fs/promises').rename 注入 ENOSPC（与 block-build-failures.test.ts 同法），不是真实磁盘满；未验证 OS 级部分 rename 或权限失败。",
+    "freshness 的 content/assets/templates/project 指纹是语义摘要（canonical 依赖值），而 verifySourceSnapshot 比较原始文件字节：只加尾随空行会触发 build.stale 但不改变重建后的 sourceFingerprints。这是既有设计的可观察差异，本阶段只记录，不修改实现。",
+    "旧 dist 保护只比较递归文件的 SHA-256、manifest 原始文本、v2 pages/resources 的 bytes/sha256 与集合关系；不比较 mtime、权限、ACL，也不证明崩溃一致性。",
+    "按任务要求未运行 pnpm check、docs:check、e2e、visual；未做全站渲染/浏览器/视觉验证，也未触碰保护树或 .lock。"
+  ],
+  "protection": {
+    "method": "对 dist/zh-CN 与 dist/en-US 递归 listFiles，逐文件 sha256Hex(await readFile(...)) 组成 { 相对 POSIX 路径: 十六进制摘要 } 映射；失败前后用 toEqual 深比较。另对 dist/zh-CN/site-manifest.json 直接比较原始文本字节，并在失败后重新执行 assertV2Bytes。",
+    "v2Bytes": "assertV2Bytes 重新解析 site-manifest.json：schemaVersion=2、renderContractVersion=3、purpose=production、locale 匹配；每个 page/resource 的 path 可读、bytes 与 sha256 与实际文件一致；page.resources ⊆ manifest.resources；目录文件集恰等于页面+资源+site-manifest.json+sitemap.xml+robots.txt。",
+    "staging": "每次失败后 readdir dist/.staging 与 dist/.trash，要求都为空数组，证明无 staging/trash 残留。",
+    "renameInjection": "vi.mock('node:fs/promises') 只改 rename：first 在 to 含 '/.trash/' 时抛 ENOSPC，second 在 from 含 '/.staging/' 且不以 .tmp 结尾时抛 ENOSPC；其它调用透传真实实现，避免误伤 writeTextAtomic 的 tmp rename。",
+    "driftGuard": "build.stale 诊断必须带 params.scopes='content,project,templates,assets'、params.manifestPath='dist/zh-CN/site-manifest.json'、target={kind:'artifact', id:'dist/zh-CN'}，而不是只断退出码。",
+    "doesNotProve": "不比较 mtime/权限/ACL；不模拟真实断电、磁盘满或并发进程；不覆盖 dist 之外的用户文件。"
+  },
+  "notExecuted": [
+    "未运行 pnpm check、pnpm docs:check、pnpm test:e2e、pnpm test:visual（按任务约束由主线程负责）。",
+    "未创建/删除 .lock，未做 git 写操作，未修改业务实现、既有夹具、配置或保护树。",
+    "未覆盖真实网络、正式 registry、真实摄影原片与 S4 的 85 个 review-only 块全集。"
+  ],
+  "unresolved": []
+}

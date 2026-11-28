@@ -1,0 +1,784 @@
+{
+  "generated": "2026-11-04",
+  "phase": "W16 S3 性价比批量适配",
+  "task": "B3 脚本/字体/许可/拒收风险汇总",
+  "baseline": {
+    "worktree": "E:/project/code/Photography/w16-s3-block-adaptation",
+    "head": "ef29e08581c124ae2ff48f40c2bfced289c624a0",
+    "mode": "detached HEAD",
+    "inputs": [
+      "docs/dev/w16-s2-script-findings.json",
+      "docs/dev/w16-s2-font-inventory.json",
+      "docs/dev/w16-s2-provenance-matrix.json",
+      "docs/dev/w16-s2-provenance-audit.md",
+      "docs/dev/w16-s2-draft-verification.json",
+      "docs/dev/w16-s3-adaptation-a1.json",
+      "docs/dev/w16-s3-adaptation-a2.json",
+      "docs/dev/w16-s3-adaptation-a3.json",
+      "apps/site-runtime/block-adapted/<id>/adaptation.json|rejection.json",
+      "apps/site-runtime/design-exports/<id>/",
+      "apps/site-runtime/style-families/black-gold/family.json",
+      "packages/templates/src/adapt-block.ts",
+      "packages/templates/src/namespace-html.ts",
+      "packages/templates/src/scope-css.ts",
+      "packages/templates/src/localize-fonts.ts"
+    ],
+    "writeScope": ["docs/dev/w16-s3-batch-risk-audit.json"]
+  },
+  "method": "只读汇总：以 S2 三份审计 JSON 为主证据，合并 A1/A2/A3 分片与 101 个适配/拒收记录；对 12 份 script.mjs 只做静态文本扫描与摘要复核，未执行任何脚本；未联网、未下载字体；未修改 design-exports、block-drafts、block-adapted、family.json 或任何分片。",
+  "disclaimer": [
+    "静态脚本审计不等于脚本安全批准，也不等于可执行准入。",
+    "适配成功不等于生产准入：85 个 adapted 仍为 production-quarantined，未进入生产 registry。",
+    "字体与许可结论全部保持 unknown；不得写成已本地化、已许可或视觉等价。",
+    "本文件只汇总风险与归属，不替 S4/S5/S6/S7、字体许可、设计来源、人工视觉评审或生产准入做决定。"
+  ],
+  "summary": {
+    "total": 101,
+    "adapted": 85,
+    "rejected": 16,
+    "scriptDeclared": 12,
+    "scriptLoadedCount": 0,
+    "scriptLoadedFalse": 101,
+    "scriptInAdaptedArtifact": 0,
+    "fontUnknownAdapted": 85,
+    "fontStatusOtherAdapted": 0,
+    "licenseUnknown": 101,
+    "provenanceQuarantined": 101,
+    "productionQuarantined": 101,
+    "productionApproved": 0,
+    "structuredRejections": 16,
+    "familyBlocks": 0,
+    "familyCompositions": 0,
+    "familyFonts": 0
+  },
+  "riskTaxonomy": {
+    "network": "fetch/XHR/WebSocket/beacon/EventSource/外部 import/脚本内 URL 访问",
+    "dynamic-eval": "eval/new Function/动态 import",
+    "innerHTML": "innerHTML/outerHTML/insertAdjacentHTML/document.write",
+    "global-dom": "document.getElementById/querySelector(All) 等全局查询，依赖全局 id/class",
+    "scroll-hijack": "非 passive wheel + preventDefault，把纵向滚动改为横向并在容器内劫持页面滚动",
+    "timers": "setTimeout/setInterval/requestAnimationFrame（含字符串定时器）",
+    "storage": "localStorage/sessionStorage/document.cookie/IndexedDB",
+    "navigation": "location/history/window.open/postMessage"
+  },
+  "scriptRisks": [
+    {
+      "blockId": "fp-new-25",
+      "partition": "a1",
+      "adaptationStatus": "adapted",
+      "scriptPath": "apps/site-runtime/design-exports/fp-new-25/script.mjs",
+      "bytes": 520,
+      "scriptSha256": "cc9c023f3b83fa5f849c5e2dc7cdf55e2b67456b5be16828bbd192268309db02",
+      "riskLevel": "medium",
+      "riskCategories": ["global-dom"],
+      "networkCalls": 0,
+      "evalCalls": 0,
+      "innerHtmlWrites": 0,
+      "timerCalls": 0,
+      "storageCalls": 0,
+      "navigationCalls": 0,
+      "globalQueryCount": 1,
+      "globalListeners": ["window:mousemove(passive)"],
+      "scriptLoaded": false,
+      "inAdaptedArtifact": false,
+      "adaptedHtmlSha256": "b5153d22577bb726ee3a0c0009be4fee3c5b1f23c61c4254a0d2330f3ffa4f7c",
+      "adaptedCssSha256": "20b094bf302be6118d1b2a70d9d70b586afa0f7e95dd0d3c8d6b7e849d4d4f2e",
+      "s2Verdict": "static-review-complete",
+      "evidence": "S2 静态审阅：window mousemove 指针视差，document.getElementById('parallax-bg') 全局 id；无网络/eval/innerHTML/定时器/存储/导航。适配产物仅保留重命名后的静态钩子 id=w16s3-fp-new-25--parallax-bg，无 <script>、无 on* 属性、无 .mjs，脚本行为未进入产物。"
+    },
+    {
+      "blockId": "fp-old-30",
+      "partition": "a2",
+      "adaptationStatus": "adapted",
+      "scriptPath": "apps/site-runtime/design-exports/fp-old-30/script.mjs",
+      "bytes": 520,
+      "scriptSha256": "6da6dc6a43225820bfcda9867bc7c0231de7715383c0c945d84dd104fa2d1ff4",
+      "riskLevel": "medium",
+      "riskCategories": ["global-dom"],
+      "networkCalls": 0,
+      "evalCalls": 0,
+      "innerHtmlWrites": 0,
+      "timerCalls": 0,
+      "storageCalls": 0,
+      "navigationCalls": 0,
+      "globalQueryCount": 1,
+      "globalListeners": ["window:mousemove(passive)"],
+      "scriptLoaded": false,
+      "inAdaptedArtifact": false,
+      "adaptedHtmlSha256": "07808f33dea1d0b5d8a5822c28002d32e480c2a4b3f7a4522609acacfedb37fa",
+      "adaptedCssSha256": "91d8fe7800c8f7d7859a4dbd68974c00a8466128c9d403259e9c7a6cc244cce8",
+      "s2Verdict": "static-review-complete",
+      "evidence": "与 fp-new-25 的 HTML/CSS 字节相同、脚本仅注释 id 不同；同样使用全局 #parallax-bg 与常驻 window mousemove，无网络/eval/存储/定时器。适配产物仅保留重命名后的静态钩子，无执行代码。"
+    },
+    {
+      "blockId": "wf-old-03",
+      "partition": "a2",
+      "adaptationStatus": "adapted",
+      "scriptPath": "apps/site-runtime/design-exports/wf-old-03/script.mjs",
+      "bytes": 3151,
+      "scriptSha256": "d6517a944a5ab4661c3d8352336fba5653e84fe34b3ba81d89668cff5dba560d",
+      "riskLevel": "medium",
+      "riskCategories": ["global-dom", "innerHTML", "timers"],
+      "networkCalls": 0,
+      "evalCalls": 0,
+      "innerHtmlWrites": 2,
+      "timerCalls": 1,
+      "storageCalls": 0,
+      "navigationCalls": 0,
+      "globalQueryCount": 7,
+      "globalListeners": [],
+      "scriptLoaded": false,
+      "inAdaptedArtifact": false,
+      "adaptedHtmlSha256": "bc0702ce05a6ec8d4048743953df7c94cbfb99fa9ab081467e19468eca985130",
+      "adaptedCssSha256": "941efa5c0c72a6a006bd59870def308df885b221f703bb3ca8890157b71b6ce3",
+      "s2Verdict": "static-review-complete",
+      "evidence": "列密度切换 + 分类筛选 + 模拟 load more；7 个全局查询（#masonry-feed、#btn-col-3/4/5、#load-more-btn、.filter-btn、.masonry-item）、2 次 innerHTML 写入硬编码 Material Symbols 标记、900ms setTimeout；无网络。适配产物保留重命名后的静态 id/class 钩子，无脚本代码。"
+    },
+    {
+      "blockId": "wf-old-04",
+      "partition": "a2",
+      "adaptationStatus": "adapted",
+      "scriptPath": "apps/site-runtime/design-exports/wf-old-04/script.mjs",
+      "bytes": 1939,
+      "scriptSha256": "465797fde9536bf43a0a44b2e81c32192c3770efa83f7094070b356d2225008e",
+      "riskLevel": "medium",
+      "riskCategories": ["global-dom", "innerHTML", "timers"],
+      "networkCalls": 0,
+      "evalCalls": 0,
+      "innerHtmlWrites": 2,
+      "timerCalls": 1,
+      "storageCalls": 0,
+      "navigationCalls": 0,
+      "globalQueryCount": 4,
+      "globalListeners": [],
+      "scriptLoaded": false,
+      "inAdaptedArtifact": false,
+      "adaptedHtmlSha256": "f32905283738b0163012e03f1b3b8193c9a1e79022cedbceee6dc541e10d8f02",
+      "adaptedCssSha256": "4e19e357ce02f23e054ab12de0b0a4e6cb46e6c64c6c0e16ead750730c8adfa4",
+      "s2Verdict": "static-review-complete",
+      "evidence": "密度视图切换 + 模拟 load more；4 个全局查询（#view-rhythm/#view-dense/#load-more-btn/.photo-card）、2 次 innerHTML（含不可逆按钮文案替换）、800ms setTimeout；无网络。适配产物保留静态标记，无脚本代码。"
+    },
+    {
+      "blockId": "wf-old-05",
+      "partition": "a2",
+      "adaptationStatus": "adapted",
+      "scriptPath": "apps/site-runtime/design-exports/wf-old-05/script.mjs",
+      "bytes": 1142,
+      "scriptSha256": "f732038b224a973c5bac2936a9b126fbc092866b0fc6e056cabcdc509e721b50",
+      "riskLevel": "high",
+      "riskCategories": ["global-dom", "scroll-hijack"],
+      "networkCalls": 0,
+      "evalCalls": 0,
+      "innerHtmlWrites": 0,
+      "timerCalls": 0,
+      "storageCalls": 0,
+      "navigationCalls": 0,
+      "globalQueryCount": 1,
+      "globalListeners": ["window:mouseup"],
+      "scriptLoaded": false,
+      "inAdaptedArtifact": false,
+      "adaptedHtmlSha256": "87f71ebeb77cd6135c53fc2dbede98d98a6619358bcea0e5ed4163bdf91ab4e4",
+      "adaptedCssSha256": "46a71251c3a22fd701208b4d5374a961f65f5000133be1e0a48cf0df16b64ed3",
+      "s2Verdict": "static-review-complete",
+      "evidence": "拖拽横滚 + 非 passive wheel preventDefault 把纵向滚轮改为横向；#gallery-container 与 wf-old-15/16 同名；window mouseup 常驻无清理、无初始化守卫。适配产物仅保留重命名容器 id，无脚本代码。"
+    },
+    {
+      "blockId": "wf-old-06",
+      "partition": "a2",
+      "adaptationStatus": "adapted",
+      "scriptPath": "apps/site-runtime/design-exports/wf-old-06/script.mjs",
+      "bytes": 1435,
+      "scriptSha256": "a408a659a5f017924511eae21c1763dd8ea383bf3a3e29827b7790f27656b446",
+      "riskLevel": "medium",
+      "riskCategories": ["global-dom"],
+      "networkCalls": 0,
+      "evalCalls": 0,
+      "innerHtmlWrites": 0,
+      "timerCalls": 0,
+      "storageCalls": 0,
+      "navigationCalls": 0,
+      "globalQueryCount": 2,
+      "globalListeners": [],
+      "scriptLoaded": false,
+      "inAdaptedArtifact": false,
+      "adaptedHtmlSha256": "8f92c75a52638d4796bfd480926ff0fab394e6dee13b3f21b04b5593db89682e",
+      "adaptedCssSha256": "2620a5376ef3c1ca55f576b532308ce72612e9976fbedc25fe83f0e5072b0015",
+      "s2Verdict": "static-review-complete",
+      "evidence": "分类筛选；querySelectorAll('.filter-btn'/'.masonry-item') 全局类名，与 wf-old-03/09/14 共用，同页多块会互相隐藏条目；无网络/innerHTML/定时器。适配产物无脚本代码。"
+    },
+    {
+      "blockId": "wf-old-09",
+      "partition": "a3",
+      "adaptationStatus": "adapted",
+      "scriptPath": "apps/site-runtime/design-exports/wf-old-09/script.mjs",
+      "bytes": 1533,
+      "scriptSha256": "7ba9758949149adeb68681794dcaf2a194131901c2f77e8c8f6c92a218074049",
+      "riskLevel": "medium",
+      "riskCategories": ["global-dom"],
+      "networkCalls": 0,
+      "evalCalls": 0,
+      "innerHtmlWrites": 0,
+      "timerCalls": 0,
+      "storageCalls": 0,
+      "navigationCalls": 0,
+      "globalQueryCount": 2,
+      "globalListeners": [],
+      "scriptLoaded": false,
+      "inAdaptedArtifact": false,
+      "adaptedHtmlSha256": "52c8fb13cec1cde60f1b675373b62c0ca4a6c017d3ad1fa7c10f0db0149f1499",
+      "adaptedCssSha256": "796c004aa36fa3d5ce0ca5a07a291d67a5b527913e9d09166fb4bacdd4ac21df",
+      "s2Verdict": "static-review-complete",
+      "evidence": "分类筛选；全局 .filter-btn/.masonry-item 查询与硬编码 arbitrary 边框色工具类；无网络/innerHTML/定时器/存储/导航。适配产物无脚本代码。"
+    },
+    {
+      "blockId": "wf-old-12",
+      "partition": "a3",
+      "adaptationStatus": "adapted",
+      "scriptPath": "apps/site-runtime/design-exports/wf-old-12/script.mjs",
+      "bytes": 2645,
+      "scriptSha256": "d8eaeb5f705c5aa0a1b911a1adaf139e9a8d1cf52dd77e5fa90304435998f9cc",
+      "riskLevel": "medium",
+      "riskCategories": ["global-dom"],
+      "networkCalls": 0,
+      "evalCalls": 0,
+      "innerHtmlWrites": 0,
+      "timerCalls": 0,
+      "storageCalls": 0,
+      "navigationCalls": 0,
+      "globalQueryCount": 8,
+      "globalListeners": ["window:resize"],
+      "scriptLoaded": false,
+      "inAdaptedArtifact": false,
+      "adaptedHtmlSha256": "43b1ee140d86bf0a2e712d9ec2f134990cc067ef894ad05db4300343327f087b",
+      "adaptedCssSha256": "66d7a2c103b8f0a8fa482251ac646f013fc3956a9d0dd0b30de72ead62e771e8",
+      "s2Verdict": "static-review-complete",
+      "evidence": "filmstrip prev/next、scrubber 与帧读数；8 个全局查询（7 个 id + .strip-item）、window resize 常驻无清理；无网络/innerHTML/定时器。适配产物无脚本代码；循环内 data-frame 固定 'FRAME 001' 属绑定问题而非脚本执行。"
+    },
+    {
+      "blockId": "wf-old-13",
+      "partition": "a3",
+      "adaptationStatus": "adapted",
+      "scriptPath": "apps/site-runtime/design-exports/wf-old-13/script.mjs",
+      "bytes": 2749,
+      "scriptSha256": "811f7acf98672a600e8687045a7724cd1cfa56344dd5287d1bb295377a1ef653",
+      "riskLevel": "high",
+      "riskCategories": ["global-dom", "innerHTML", "timers", "scroll-hijack"],
+      "networkCalls": 0,
+      "evalCalls": 0,
+      "innerHtmlWrites": 2,
+      "timerCalls": 1,
+      "storageCalls": 0,
+      "navigationCalls": 0,
+      "globalQueryCount": 7,
+      "globalListeners": [],
+      "scriptLoaded": false,
+      "inAdaptedArtifact": false,
+      "adaptedHtmlSha256": "6dac47f7ce213701d6327bdb5abb59e07a4eb155630cd99717b0a35a57e1e205",
+      "adaptedCssSha256": "34f2abb95a0ba3bcb5a3c020c4750585b4f2170c09c5732cf749ece48f6b9f27",
+      "s2Verdict": "static-review-complete",
+      "evidence": "滚轮横滚 + 轴表读数 + 密度按钮 + 模拟 fetch；7 个全局 id、2 次 innerHTML、600ms setTimeout；#btn-fetch-more 在 index.html 不存在，该分支不可达，脚本与档案版本配对未证；非 passive wheel 劫持。适配产物无脚本代码。"
+    },
+    {
+      "blockId": "wf-old-14",
+      "partition": "a3",
+      "adaptationStatus": "adapted",
+      "scriptPath": "apps/site-runtime/design-exports/wf-old-14/script.mjs",
+      "bytes": 3589,
+      "scriptSha256": "7ab259d4e710fd674ff956a716e46b0a57a78fdee4216c06ef0ea39d54403078",
+      "riskLevel": "high",
+      "riskCategories": ["global-dom", "scroll-hijack"],
+      "networkCalls": 0,
+      "evalCalls": 0,
+      "innerHtmlWrites": 0,
+      "timerCalls": 0,
+      "storageCalls": 0,
+      "navigationCalls": 0,
+      "globalQueryCount": 7,
+      "globalListeners": ["window:resize", "window:mouseup"],
+      "scriptLoaded": false,
+      "inAdaptedArtifact": false,
+      "adaptedHtmlSha256": "f37a07b9bc197b30cdaafd8703e7ed906637fbc422c824d5b89572f5b248d00a",
+      "adaptedCssSha256": "e266abe3ba6a44cbdf4adde902f8c0b239c35ea3fe83806fec8cf1a21c12a96c",
+      "s2Verdict": "static-review-complete",
+      "evidence": "进度条 + 左右滚动 + 拖拽 + 滚轮 + 筛选；7 个全局查询（5 个 id + .filter-btn/.photo-card）、window resize/mouseup 常驻、非 passive wheel 劫持；无 innerHTML/定时器/网络。适配产物无脚本代码。"
+    },
+    {
+      "blockId": "wf-old-15",
+      "partition": "a3",
+      "adaptationStatus": "adapted",
+      "scriptPath": "apps/site-runtime/design-exports/wf-old-15/script.mjs",
+      "bytes": 1127,
+      "scriptSha256": "c71331896db1b5c70f8da9266b77b4425d9975a01f4696dc73ca40c6ec17e07a",
+      "riskLevel": "high",
+      "riskCategories": ["global-dom", "scroll-hijack"],
+      "networkCalls": 0,
+      "evalCalls": 0,
+      "innerHtmlWrites": 0,
+      "timerCalls": 0,
+      "storageCalls": 0,
+      "navigationCalls": 0,
+      "globalQueryCount": 1,
+      "globalListeners": ["window:mouseup"],
+      "scriptLoaded": false,
+      "inAdaptedArtifact": false,
+      "adaptedHtmlSha256": "fe395ae13ad7f5038ed6120087b083a5b17b93a92332cc7583800409f8e2a02e",
+      "adaptedCssSha256": "bff94cf06486fc6c41e2b049de221c5b5a6e6a55cbdbb02e8c6a4b81892b61cc",
+      "s2Verdict": "static-review-complete",
+      "evidence": "拖拽横滚 + 非 passive wheel；#gallery-container 与 wf-old-05/16 同名；window mouseup 常驻；与 wf-old-16 脚本逐字节相同（仅首行注释 id 不同）。适配产物仅保留重命名容器 id，无脚本代码。"
+    },
+    {
+      "blockId": "wf-old-16",
+      "partition": "a3",
+      "adaptationStatus": "adapted",
+      "scriptPath": "apps/site-runtime/design-exports/wf-old-16/script.mjs",
+      "bytes": 1127,
+      "scriptSha256": "479f5780f3459c996e69eb5ca28b293c34559dfa0bcabe21c91985431a780f04",
+      "riskLevel": "high",
+      "riskCategories": ["global-dom", "scroll-hijack"],
+      "networkCalls": 0,
+      "evalCalls": 0,
+      "innerHtmlWrites": 0,
+      "timerCalls": 0,
+      "storageCalls": 0,
+      "navigationCalls": 0,
+      "globalQueryCount": 1,
+      "globalListeners": ["window:mouseup"],
+      "scriptLoaded": false,
+      "inAdaptedArtifact": false,
+      "adaptedHtmlSha256": "1a484e8f16012ce14c5c728fba4dc5d80bc5de8e845443909e696c09931a8385",
+      "adaptedCssSha256": "b49564789f03537c8320e725b9f51392c426e59bc858a78c7b050271bdf00229",
+      "s2Verdict": "static-review-complete",
+      "evidence": "拖拽横滚 + 非 passive wheel；#gallery-container 与 wf-old-05/15 同名；window mouseup 常驻；与 wf-old-15 脚本逐字节相同（仅首行注释 id 不同）。适配产物仅保留重命名容器 id，无脚本代码。"
+    }
+  ],
+  "scriptRiskSummary": {
+    "declared": 12,
+    "adapted": 12,
+    "rejected": 0,
+    "withNetwork": 0,
+    "withDynamicEval": 0,
+    "withInnerHtml": 3,
+    "withGlobalDom": 12,
+    "withScrollHijack": 5,
+    "withTimers": 3,
+    "withStorage": 0,
+    "withNavigation": 0,
+    "byCategory": {
+      "network": 0,
+      "dynamic-eval": 0,
+      "innerHTML": 3,
+      "global-dom": 12,
+      "scroll-hijack": 5,
+      "timers": 3,
+      "storage": 0,
+      "navigation": 0
+    },
+    "loadedInAdaptedArtifacts": 0,
+    "currentExposure": "none-in-adapted-artifact",
+    "latentIfEnabled": true,
+    "notes": [
+      "12/12 脚本只做静态审阅（static-review-complete），没有任何执行、网络或存储访问。",
+      "12/12 使用全局 DOM 查询；5 份（wf-old-05/13/14/15/16）用非 passive wheel + preventDefault 劫持纵向滚动。",
+      "3 份（wf-old-03/04/13）写 innerHTML，内容为硬编码标记/文案而非用户内容；3 份使用数值 setTimeout。",
+      "重复关系：fp-new-25 与 fp-old-30 的 HTML/CSS 字节相同；wf-old-15 与 wf-old-16 脚本逐字节相同；wf-old-13 的 #btn-fetch-more 不存在。",
+      "适配产物 0 个 <script>、0 个 on* 事件属性、0 个 .js/.mjs；脚本行为未进入任何 adapted 文件。"
+    ]
+  },
+  "fontRisks": {
+    "families": [
+      {
+        "family": "Space Grotesk",
+        "referenceCount": 404,
+        "referenceUnit": "101 份归档 CSS 的 font-family 声明数",
+        "blockCount": 101,
+        "localFiles": 0,
+        "license": "unknown",
+        "weightsAxes": "unknown",
+        "unicodeClosure": "unknown",
+        "declaredWeights": ["300", "400", "500", "600", "700"],
+        "declaredStyles": ["italic"],
+        "adaptedCssDeclarations": 327,
+        "adaptedFontFamilyBlocks": 85,
+        "closureRelevant": true,
+        "note": "101/101 源块声明；92 块通过 .font-* 显式应用。无 @font-face、无 woff/woff2/ttf/otf、无字体外链、无字体许可；可变/静态与 axes 未知。"
+      },
+      {
+        "family": "Material Symbols Outlined",
+        "referenceCount": 87,
+        "referenceUnit": "101 份归档 HTML 的 class 出现数",
+        "blockCount": 67,
+        "localFiles": 0,
+        "license": "unknown",
+        "weightsAxes": "unknown",
+        "unicodeClosure": "unknown",
+        "declaredWeights": ["400", "700"],
+        "declaredStyles": [],
+        "adaptedHtmlClassRefs": 68,
+        "adaptedFontFamilyBlocks": 51,
+        "closureRelevant": true,
+        "note": "仅有 HTML class='material-symbols-outlined'，CSS 无对应 font-family/@font-face/外链/本地文件/许可；适配后 51 块仍有 68 处引用，图标可能以字形名文本呈现。"
+      },
+      {
+        "family": "ui-sans-serif",
+        "referenceCount": 87,
+        "referenceUnit": "Tailwind preflight font-family 声明数",
+        "blockCount": 87,
+        "localFiles": 0,
+        "license": "unknown",
+        "weightsAxes": "unknown",
+        "unicodeClosure": "unknown",
+        "declaredWeights": [],
+        "declaredStyles": [],
+        "adaptedFontFamilyBlocks": 72,
+        "closureRelevant": false,
+        "note": "系统字体栈，不随包分发；不构成字体闭包缺口，但也不构成字体许可证据。"
+      },
+      {
+        "family": "ui-monospace",
+        "referenceCount": 96,
+        "referenceUnit": "Tailwind preflight font-family 声明数",
+        "blockCount": 90,
+        "localFiles": 0,
+        "license": "unknown",
+        "weightsAxes": "unknown",
+        "unicodeClosure": "unknown",
+        "declaredWeights": ["500"],
+        "declaredStyles": [],
+        "adaptedFontFamilyBlocks": 74,
+        "closureRelevant": false,
+        "note": "系统字体栈，不随包分发；字重 500 来自同元素工具类，不构成字体文件或许可证据。分片 fontFamilies 记录 74 块（只记首家族）；CSS 文本另有 1 块 wf-old-08 作为 fallback 出现，故 grep 口径为 75 块。"
+      }
+    ],
+    "adaptedFontStatus": {
+      "unknown": 85,
+      "other": 0
+    },
+    "rejectedFontStatus": {
+      "not-reached": 16
+    },
+    "recordingNote": "adaptedFontFamilyBlocks 取分片 fontFamilies（localizeFonts 只记录 font-family 首家族）；Material Symbols 只有 HTML class，单独用 adaptedHtmlClassRefs 计数；两者口径不可直接相加。",
+    "hardConstraint": "packages/templates/src/adapt-block.ts:70 无条件写 fontStatus:'unknown'（类型虽允许 'localized'，当前实现未使用）；:73 写 scriptStatus:'excluded'。85/85 adapted 的 unknown 是代码约束而非抽样结果。",
+    "localAssets": {
+      "fontBinariesInWorktree": 0,
+      "fontLicenseFiles": 0,
+      "fontFaceRulesInExports": 0,
+      "unicodeRangeRulesInExports": 0,
+      "blackGoldFontsDir": "仅 .gitkeep"
+    },
+    "fontClosureEstablished": false,
+    "cannotClaim": ["localized", "licensed", "visually-equivalent"],
+    "conclusion": "字体文件、许可证、字重/可变轴与 unicode 闭包全部 unknown；Space Grotesk 覆盖 101 源块 / 85 adapted，Material Symbols 覆盖 67 源块 / 51 adapted。不得写已本地化、已许可或等价。"
+  },
+  "licenseRisks": {
+    "designSourceLicense": "unknown",
+    "licenseUnknownCount": 101,
+    "approvedCount": 0,
+    "provenanceQuarantinedCount": 101,
+    "productionApprovedCount": 0,
+    "productionStatus": "production-quarantined x101",
+    "byArtifact": {
+      "drafts": {
+        "provenanceQuarantined": 101,
+        "licenseUnknown": 101
+      },
+      "adapted": {
+        "provenanceQuarantined": 85,
+        "licenseUnknown": 85
+      },
+      "rejected": {
+        "provenanceQuarantined": 16,
+        "licenseUnknown": 16
+      },
+      "family": {
+        "provenance": "quarantined",
+        "license": "unknown",
+        "blocks": 0,
+        "compositions": 0,
+        "fonts": 0
+      }
+    },
+    "evidence": [
+      "101/101 草稿 block.json：provenance.status=quarantined、provenance.license.status=unknown，无 reviewedBy/reviewedAt/adapted/approved 字段。",
+      "provenance-matrix summary：originProven 101、licenseIdentified 0、licenseUnknown 101；复制链只证文件来自 W14 复刻稿，不证设计授权。",
+      "逐块唯一许可标记是 style.css:110 的 Tailwind v3.4.17 MIT 工具链横幅，不覆盖设计稿；W14/LICENSE 为 AGPL-3.0 代码许可，W14/README.md:59 明示代码。",
+      "hl-new-60/index.html 含 '© 2025 MONOLITH ARCHIVE — ALL RIGHTS RESERVED'，是权利保留声明，不是许可。",
+      "85/85 adapted 与 16/16 rejected 记录均为 licenseStatus=unknown、provenanceStatus=quarantined、productionStatus=production-quarantined。",
+      "101 条记录与 family.json 中 approved / production-approved 计数均为 0；docs 中的 'approved' 只以禁止性表述出现。"
+    ],
+    "note": "设计来源许可未闭环（unknown）。静态审阅完成、适配成功、单测/视觉像素配对通过均不构成安全批准或生产准入；不得把 unknown 升级为 identified/approved。"
+  },
+  "rejectionRisks": {
+    "totalRejected": 16,
+    "shareOfTotal": {
+      "fraction": "16/101",
+      "percent": 15.84
+    },
+    "byReason": [
+      {
+        "code": "block.adaptation_unsupported",
+        "severity": "error",
+        "reason": "html-reference",
+        "count": 15,
+        "shareOfTotal": {
+          "fraction": "15/101",
+          "percent": 14.85
+        },
+        "blocks": [
+          "fp-new-01",
+          "fp-new-02",
+          "fp-new-14",
+          "fp-new-16",
+          "fp-new-21",
+          "fp-new-42",
+          "fp-new-43",
+          "fp-new-46",
+          "fp-old-18",
+          "fp-old-19",
+          "fp-old-22",
+          "fp-old-23",
+          "fp-old-27",
+          "fp-old-29",
+          "hl-new-60"
+        ],
+        "resources": {
+          "index.html": 15,
+          "style.css": 0
+        },
+        "stage": "adapt",
+        "nextStage": "S3-adapter-followup",
+        "retryable": false,
+        "rerunnable": true,
+        "structuredEvidence": 15,
+        "observedTriggers": {
+          "unresolvedInlineFragmentLinks": 15,
+          "byTarget": {
+            "#explore-curation": 9,
+            "#": 4,
+            "#explore": 1,
+            "#view-plate": 1
+          }
+        },
+        "meaning": "适配器无法证明 HTML 中的 id/片段引用在实例重命名后仍可等价改写，选择 fail closed，不产出可能坏掉的 HTML。15/15 均发生在 index.html：块内链接指向块外页面锚点（#explore-curation/#explore/#view-plate）或空 #，无法在本块 id map 内解析。这是页面级锚点绑定与适配器边界问题，不是视觉失败或内容绑定失败。",
+        "adapterSurfaces": [
+          "namespace-html: ARIA id 列表 / href|xlink:href / 内联 style url(#id) 无法解析",
+          "scope-css: 选择器重写后无效或 url(#id) 缺失（本批 0 例，resource 均为 index.html）"
+        ],
+        "notes": [
+          "诊断只携带 reason/resource，不携带具体属性；observedTriggers 为只读静态扫描的补充证据，未发现 ARIA 或 url(#) 引用。",
+          "retryable=false 表示同输入、同适配器重跑结果不变；是否补强适配器或调整锚点策略由 S3-adapter-followup/S4 决定。"
+        ]
+      },
+      {
+        "code": "block.adaptation_unsupported",
+        "severity": "error",
+        "reason": "selector-global",
+        "count": 1,
+        "shareOfTotal": {
+          "fraction": "1/101",
+          "percent": 0.99
+        },
+        "blocks": ["fp-new-15"],
+        "resources": {
+          "index.html": 0,
+          "style.css": 1
+        },
+        "stage": "adapt",
+        "nextStage": "S3-adapter-followup",
+        "retryable": false,
+        "rerunnable": true,
+        "structuredEvidence": 1,
+        "observedTriggers": {
+          "positionFixedRules": 1,
+          "fixedClassUsagesInHtml": 3,
+          "selector": ".fixed { position: fixed; }"
+        },
+        "meaning": "适配器无法把页面级布局语义安全收窄到实例：fp-new-15 使用 .fixed 全屏背景层（3 处 class 使用），fixed 相对视口定位，收窄到实例会改变整页视觉，故 fail closed。",
+        "adapterSurfaces": ["scope-css: 根继承链无法唯一解析 / 根 font-size 冲突 / position:fixed"],
+        "notes": [
+          "诊断只携带 reason/resource，不携带子原因；静态证据指向 position:fixed，不能排除根规则检查。",
+          "该块不是内容或视觉失败，而是页面级全屏层与可组合板块语义冲突；处置归属见 owners。"
+        ]
+      }
+    ],
+    "byPartition": {
+      "a1": 9,
+      "a2": 6,
+      "a3": 1
+    },
+    "byCategory": {
+      "detail-preset": 13,
+      "gallery": 2,
+      "custom": 1
+    },
+    "commonFields": {
+      "stage": "adapt",
+      "nextStage": "S3-adapter-followup",
+      "retryable": false,
+      "rerunnable": true
+    },
+    "notes": [
+      "16/16 有结构化 rejection.json，且与分片记录的 blockId/status/stage/nextStage/retryable/diagnostics 逐字段一致。",
+      "拒收目录只保留 rejection.json，不含空白 index.html/style.css；适配目录只含 adaptation.json/index.html/style.css，两种状态互斥。",
+      "拒收是 fail closed 的受控结果，不是文件缺失、CRASH 或未执行；16 块仍留在首批名单，未从 101 项中删除。",
+      "12 个声明脚本的块均未落入拒收；脚本风险与拒收风险没有重叠。"
+    ]
+  },
+  "crossChecks": [
+    {
+      "id": "shards-complete-unique",
+      "status": "pass",
+      "evidence": "a1 49 + a2 23 + a3 29 = 101；blockId 唯一 101/101；三个分片集合与 w16-s2-cost-partitions.json 的 a1/a2/a3 名单逐项一致，0 缺 0 重。"
+    },
+    {
+      "id": "shard-counts-self-consistent",
+      "status": "pass",
+      "evidence": "每片 adapted+rejected=total；合计 adapted 40+17+28=85、rejected 9+6+1=16；分片头部计数与 blocks[] 实际状态计数一致。"
+    },
+    {
+      "id": "input-verification",
+      "status": "pass",
+      "evidence": "inputVerified 101/101；missingResources 0；digestMismatches 0。"
+    },
+    {
+      "id": "block-adapted-directory-set",
+      "status": "pass",
+      "evidence": "block-adapted 下 101 个子目录与 101 个 blockId 一一对应；85 个 adapted 目录含 index.html/style.css/adaptation.json，16 个 rejected 目录仅含 rejection.json；无同时含 adaptation.json 与 rejection.json 的目录。"
+    },
+    {
+      "id": "adapted-artifact-digests",
+      "status": "pass",
+      "evidence": "85/85 磁盘 index.html/style.css 的 sha256 与 adaptation.json、分片 adaptedHtmlSha256/adaptedCssSha256 三方一致；0 差异。"
+    },
+    {
+      "id": "rejected-structured-evidence",
+      "status": "pass",
+      "evidence": "16/16 有 rejection.json；blockId、adaptationStatus、stage=adapt、nextStage=S3-adapter-followup、retryable=false、diagnostics 与分片记录逐字段一致；0 个拒收目录残留 HTML/CSS。"
+    },
+    {
+      "id": "script-declaration-12",
+      "status": "pass",
+      "evidence": "草稿 variants[0].files.script 恰好 12 份，id 与预期 12 块完全一致；sha256 在 S2 findings、草稿、磁盘 script.mjs、分片 sourceScriptSha256 四方一致；12/12 均为 adapted。"
+    },
+    {
+      "id": "script-not-loaded",
+      "status": "pass",
+      "evidence": "101/101 scriptLoaded=false；scriptStatus=excluded-static-audit-only；85 份 adaptation.json 不含脚本正文；适配产物 0 个 <script>、0 个 on* 事件属性、0 个 .js/.mjs。"
+    },
+    {
+      "id": "script-hook-scan",
+      "status": "pass",
+      "evidence": "85 份 adapted index.html 仅保留重命名后的静态 id/class 钩子（如 w16s3-fp-new-25--parallax-bg、w16s3-wf-old-03--masonry-feed），未发现脚本正文、事件处理代码或 javascript: URL。"
+    },
+    {
+      "id": "font-status-adapted",
+      "status": "pass",
+      "evidence": "85/85 adapted fontStatus=unknown；missingFontEvidence 85/85 均为 source/license/font-file/glyph-coverage；16 个 rejected 为 not-reached；adapted CSS 0 个 @font-face。"
+    },
+    {
+      "id": "font-assets-absent",
+      "status": "pass",
+      "evidence": "工作树（排除 node_modules/.git）0 个 woff/woff2/ttf/otf、0 个字体许可文件；black-gold/fonts 仅 .gitkeep；归档 101 CSS 0 个 @font-face、0 个 unicode-range。该检查确认缺口存在，不构成字体闭包或批准。"
+    },
+    {
+      "id": "license-provenance",
+      "status": "pass",
+      "evidence": "101/101 licenseStatus=unknown、provenanceStatus=quarantined、productionStatus=production-quarantined；草稿 101/101 相同；provenance-matrix licenseIdentified=0 / licenseUnknown=101。"
+    },
+    {
+      "id": "no-approved",
+      "status": "pass",
+      "evidence": "101 条记录中 approved/production-approved 计数为 0；family.json blocks=0、compositions=0、fonts=0、provenance.status=quarantined、license.status=unknown；未发现任何 approved 结构化条目。"
+    },
+    {
+      "id": "family-registry-empty",
+      "status": "pass",
+      "evidence": "family.json tokens.definitions/defaults 为空、blocks/compositions/fonts 均为空数组、provenance=quarantined；worktree 的 style-families 下 blocks/compositions/fonts/previews 只有 .gitkeep；生产 registry 仍 0 块 0 组合。"
+    },
+    {
+      "id": "draft-verification",
+      "status": "pass",
+      "evidence": "w16-s2-draft-verification.json：expected 101 / verified 101 / passed 101 / failed 0；draftDirsOnDisk 101，missingDirs 与 extraDirs 均空。"
+    },
+    {
+      "id": "design-exports-archive",
+      "status": "pass",
+      "evidence": "design-exports 101 目录 / 315 文件（101 index.html + 101 style.css + 101 block.json + 12 script.mjs），目录集合与 101 个 blockId 完全一致。"
+    }
+  ],
+  "owners": [
+    {
+      "risk": "12 份脚本若被启用：全局 id/class 冲突（#parallax-bg、#gallery-container、.filter-btn/.masonry-item/.photo-card）、5 份非 passive wheel 滚动劫持、无初始化守卫与监听清理",
+      "riskLevel": "high",
+      "ownerStage": "S5 构建 runtime",
+      "note": "当前适配产物 0 脚本加载；是否启用、如何作用域化、如何保留无脚本静态兜底由 S5 决定。本审计不批准执行。"
+    },
+    {
+      "risk": "Studio 预览/编辑态是否加载脚本、如何提示未增强状态",
+      "riskLevel": "medium",
+      "ownerStage": "S6 Studio",
+      "note": "预览策略需与 S5 runtime 一致；不得在 Studio 静默执行未审计脚本或把未加载状态显示成已增强。"
+    },
+    {
+      "risk": "12 份脚本的 Ported 来源/作者/许可与 HTML-脚本版本配对（fp-new-25/fp-old-30 重复、wf-old-15/16 逐字节相同、wf-old-13 死分支）",
+      "riskLevel": "high",
+      "ownerStage": "设计来源许可",
+      "note": "S2 未找到原始路径、URL、作者或许可；版本配对未证。需站长/设计来源侧补齐或明确不启用。"
+    },
+    {
+      "risk": "Space Grotesk 字体文件、字重/可变轴、unicode 闭包与许可（101 源块 / 85 adapted）",
+      "riskLevel": "high",
+      "ownerStage": "字体许可闭包",
+      "note": "当前 0 本地文件、0 @font-face、许可 unknown；S3 未下载、未子集化、未打包。不得用系统字体或 Google Fonts 常识替代。"
+    },
+    {
+      "risk": "Material Symbols Outlined 图标字体资产与许可（67 源块 / 51 adapted、68 处 class）",
+      "riskLevel": "high",
+      "ownerStage": "字体许可闭包",
+      "note": "adapted CSS 无图标字体规则与 @font-face；图标可能以字形名文本呈现。需授权、子集化或替换方案，由字体许可闭包决定。"
+    },
+    {
+      "risk": "缺字体状态下的 85 块视觉配对与验收",
+      "riskLevel": "high",
+      "ownerStage": "人工视觉评审",
+      "note": "现有 pixel diff 只覆盖 2 个代表样本且处于缺字体替身状态；不能外推到 85 块，也不等于视觉验收。"
+    },
+    {
+      "risk": "101 块设计来源许可未闭环（licenseStatus=unknown、approved=0）",
+      "riskLevel": "high",
+      "ownerStage": "设计来源许可",
+      "note": "复制链已证只说明文件来自 W14 复刻稿；Tailwind MIT 横幅、AGPL-3.0 代码许可与 hl-new-60 版权保留声明均不是设计稿授权。"
+    },
+    {
+      "risk": "15 块 html-reference 拒收（页面级片段链接无法在本块 id map 内解析）",
+      "riskLevel": "medium",
+      "ownerStage": "S4 内容绑定",
+      "note": "S3-adapter-followup 先复核锚点改写策略；若后续适配通过，块外锚点如何绑定到页面 section 由 S4 决定。本审计不决定重跑或退场。"
+    },
+    {
+      "risk": "1 块 selector-global 拒收（fp-new-15 的 .fixed 全屏层）",
+      "riskLevel": "medium",
+      "ownerStage": "S7 验收退场",
+      "note": "页面级 fixed 层与可组合板块语义冲突；是否改造版式、保留为页面级特例或退出首批名单，由 S7 验收口径决定。"
+    },
+    {
+      "risk": "85 块 adapted 仍为 production-quarantined，未进入生产 registry",
+      "riskLevel": "high",
+      "ownerStage": "生产准入",
+      "note": "适配成功不等于生产准入；family.json 仍 0 块/0 组合/0 字体。是否登记、何时登记由生产准入决定，本审计不填清单。"
+    }
+  ],
+  "observations": [
+    "Material Symbols 不出现在 adapted fontFamilies：它只有 HTML class、没有 CSS font-family 声明，字体审计字段无法单独暴露该缺口；需结合 adaptedHtmlClassRefs=68/51 块阅读。",
+    "adaptation.json 的 scriptStatus 使用批量词汇 'excluded-static-audit-only'，而 adaptBlock 返回值类型为 'excluded'；这是记录层扩展，不是脚本进入产物的证据。",
+    "12 个声明脚本的块全部适配成功，没有一块被拒收；脚本风险因此完全以“未加载的潜在风险”形式存在，而不是已发生的运行风险。",
+    "15 块 html-reference 均由 index.html 的块外/空片段链接触发；4 块为 href=\"#\"，11 块为 #explore-curation/#explore/#view-plate。",
+    "family.json 在本工作树中为未跟踪文件（git status ??），内容仍是 0 块/0 组合/0 字体/quarantined；本轮未写入。",
+    "未发现与预期不符：101 总数、85 adapted、16 rejected、12 scriptDeclared、0 approved 均与任务预期一致，无异常需上报。"
+  ],
+  "notPerformed": [
+    "未执行任何 script.mjs；未联网；未下载或子集化字体。",
+    "未做人工视觉评审、S4 内容绑定、S5 真实构建、S6 Studio 接线或 S7 终验。",
+    "未修改 family.json、design-exports、block-drafts、block-adapted、分片 JSON、packages、tests 或任何其它 docs。",
+    "未把静态审计写成安全批准，未把适配成功写成生产准入，未把字体/许可 unknown 写成已解决。"
+  ]
+}

@@ -44,6 +44,7 @@ import { interpolate, messages } from '../../app/messages.js';
 import { pageEditorHash, routeToHash } from '../../app/router.js';
 import { useAssetImageUrl } from '../../data/image-context.js';
 import type {
+  AppDiagnostic,
   AssetSummaryView,
   CollectionSummaryView,
   ErrorKind,
@@ -109,6 +110,7 @@ export type PageSaveOutcome =
       errorKind: ErrorKind;
       path?: string;
       issues?: readonly PageSaveIssue[];
+      diagnostics?: readonly AppDiagnostic[];
     }>;
 
 /** 编辑页的三种局面：读取中 / 读取失败 / 就绪（含编辑与保存的进行态）。 */
@@ -1456,7 +1458,7 @@ const DEVICE_WIDTHS: readonly { readonly width: string; readonly px: number }[] 
  * 中栏（S5 深化）：预览语言按 site.locales 切换、设备宽度四档、iframe 指向当前页
  * 地址、「在新窗口打开」同一 URL、构建中提示与未保存横幅；Esc 退出归视图层。
  */
-function PreviewPane(props: {
+export function PreviewPane(props: {
   preview: PagePreviewState | undefined;
   locales: readonly string[];
   previewLocale: string;
@@ -1479,7 +1481,9 @@ function PreviewPane(props: {
   const unpublished = props.previewLocale !== props.sourceLocale && props.previewAddress === '';
   const localePath = encodeURIComponent(props.previewLocale);
   const addressPath =
-    props.previewAddress === '' ? '/' : `/${encodeURIComponent(props.previewAddress)}/`;
+    props.previewAddress === '' || props.previewAddress === 'index'
+      ? '/'
+      : '/' + props.previewAddress.split('/').map(encodeURIComponent).join('/') + '/';
   const src =
     `/api/preview/${localePath}${addressPath}` +
     (buildId === null ? '' : `?v=${encodeURIComponent(buildId)}`);
@@ -1740,6 +1744,10 @@ function PageFields(props: {
     }
     if (result.reason === 'duplicate-address') {
       return settings.addressDuplicate;
+    }
+    if (result.reason === 'entry-address-protected') {
+      // 站点入口地址守卫（ADR-0087 / D-244）：当前首页的语言根不能在改址里改走。
+      return settings.addressEntryProtected;
     }
     if (result.reason === 'invalid-state') {
       return interpolate(settings.addressChildrenInvalid, {

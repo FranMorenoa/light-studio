@@ -1,0 +1,17 @@
+{
+  "id": "fp-new-41",
+  "kind": "detail-preset",
+  "name": {
+    "zh-CN": "新批 41 · 1 图",
+    "en-US": "NEW 41 · 1 图"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "feature",
+    "copiedFrom": "apps/site-runtime/templates/feature-plate/layouts/fp-new-41.html",
+    "sha256": {
+      "html": "64b45f0bc26b6117656cfcd1d75b251e96681dbb02595278c5234cd29e9b58d3",
+      "css": "348afd5e7fc7198b77468371c6cba2c898cc9371bc3069ad1d318aa18e0a4eee"
+    }
+  }
+}

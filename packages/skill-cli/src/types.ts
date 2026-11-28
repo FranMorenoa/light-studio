@@ -23,6 +23,8 @@ export interface KernelDeps {
   readonly appVersion: string;
   /** 内置模板根（`apps/site-runtime/templates`）；用户模板在项目里覆盖它。 */
   readonly builtinTemplatesDir?: string;
+  readonly productionStyleFamilyRoots?: readonly string[];
+  readonly previewBasePath?: string;
   readonly now: () => Date;
   /** ULID 生成器（buildId / sessionId）；注入是为了测试可复现。 */
   readonly newId: () => string;

@@ -3,7 +3,7 @@ title: 用户项目目录契约
 summary: 用户摄影项目目录的形状、字段落位、迁移与路径安全（G-02）
 status: frozen
 frozen: 2026-10-18
-updated: 2026-10-20
+updated: 2026-10-31
 sources:
   - E:\project\code\lnsylight-planning\docs\plans\2026-10-07-摄影建站工具PRD初稿.md
   - docs/specs/data-model.md
@@ -252,4 +252,33 @@ sources:
 2. 本文的 G2-01～G2-19 每条都有对应测试（`packages/project-io/tests/layout.test.ts`）。
 3. `fixtures/normal` 能按本文创建出完整目录树，且 `git status` 在「只改了一件作品」时只有该文件一行变化。
 4. 与 `data-model.md` 的字段名零冲突（尤其 `assets.json` / `collections.json` 的落位）。
+
+## 15. W16 增补：v2 项目目录与迁移（ADR-0061）
+
+本节只补充 W16 的落盘位置，不改变既有锁、草稿、回收区和 Git 唯一历史语义。v1 项目目录仍按前文读取；v2 项目新增以下路径：
+
+```text
+├─ compositions/<ULID>.json       ← 用户保存的页面组合配方，进 Git
+├─ migrations/<migrationId>/      ← 已确认迁移的记录与可恢复快照，进 Git
+│  ├─ manifest.json
+│  └─ preimage/                   ← 迁移前的受影响文件副本
+└─ templates/<templateId>/        ← 仅 legacy 兼容，不是 v3 板块库
+```
+
+| 路径 | 职责 | 进 Git | 约束 |
+| --- | --- | --- | --- |
+| `compositions/<ULID>.json` | 用户组合配方；只存板块版本、参数和待绑定槽位 | ✅ | 不存照片副本、真实项目外路径或跨项目 ULID 绑定；复制到别的项目后必须重绑 |
+| `migrations/<migrationId>/` | v1→v2 或未来协议迁移的审计记录与恢复材料 | ✅ | 由工具生成；成功后保留摘要，失败/中断不删除现场；不能代替 Git commit |
+| `templates/<templateId>/` | v1 用户模板兼容读取 | ✅ | 不进入 v3 新建、替换、组合或发布选择器 |
+| `style-families/` | 运行时资源不落用户项目 | ❌ | 由宿主资源根/打包资源提供，项目只保存 family 引用与摘要 |
+
+v2 页面文件仍位于 `content/pages/<ULID>.md`，frontmatter 的页面用途、地址、导航和正文语义保留；板块实例进入 `layout.blocks[]`。保存前必须持有项目 `.lock`，迁移按「preimage → 临时副本 → schema/引用/资源校验 → 原子替换 → Git 记录」顺序执行。任何进程中断都不自动解锁、不自动清理 `migrations/`。
+
+旧项目不因被读取而产生 `compositions/`、`migrations/` 或 v2 字段；这些目录只由明确的 v2 保存/迁移动作创建。路径仍必须是项目根相对路径，禁止符号链接逃逸和旧机器绝对路径。
 5. `ARCHITECTURE.md` §7.2 的示意树被本文取代并回写，避免两处描述不一致。
+
+## 16. W16 S6 编辑写入权限（ADR-0075、ADR-0076 / D-224、D-225）
+
+普通写入仍保持既有版本上限；显式 block-project 用途只在严格 ProjectV2Schema 解析成功时允许 v2 页面编辑、创建、复制、结构/地址/删除、用户组合与会话持锁。block-artifacts 继续仅用于构建产物，过高版本一律拒写。该用途不隐式升级 v1，也不因界面刷新释放锁。
+
+v2 编辑页只写 layout，用户配方仍落既有 compositions 目录；写前由同一 S4 解析链校验。生产族资源仍由宿主注入，用户项目不复制生产库；迁移仍先计划、再明确确认并执行既有 SHA 复核事务，目录与恢复协议不变。

@@ -1,0 +1,17 @@
+{
+  "id": "fp-new-30",
+  "kind": "detail-preset",
+  "name": {
+    "zh-CN": "新批 30 · 网格 2 列",
+    "en-US": "NEW 30 · 网格 2 列"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "feature",
+    "copiedFrom": "apps/site-runtime/templates/feature-plate/layouts/fp-new-30.html",
+    "sha256": {
+      "html": "f7a568d8065734028de888d866cf2675c1bbd870f2e3f1cd3ac46ffd94061da2",
+      "css": "476eb5049356f648827a712d4aef39143387cf6471ba5853cff03131a60f1918"
+    }
+  }
+}

@@ -169,9 +169,9 @@ const looseEmit = emit as unknown as (
 ) => Diagnostic;
 
 describe('diagnostics.md §6 code 表对齐', () => {
-  it('文档恰好 50 条，checks 的镜像与逐行一致', () => {
-    expect(DOC_ENTRIES).toHaveLength(50);
-    expect(DIAGNOSTIC_CODES).toHaveLength(50);
+  it('文档恰好 62 条，checks 的镜像与逐行一致', () => {
+    expect(DOC_ENTRIES).toHaveLength(62);
+    expect(DIAGNOSTIC_CODES).toHaveLength(62);
     expect(DOC_ENTRIES.map((entry) => entry.code)).toEqual(
       DIAGNOSTIC_CODES.map((spec) => spec.code),
     );
@@ -190,7 +190,7 @@ describe('diagnostics.md §6 code 表对齐', () => {
     }
   });
 
-  it('code 语法与 10 个段清单', () => {
+  it('code 语法与 12 个段清单', () => {
     const segments = new Set([
       'address',
       'media',
@@ -202,6 +202,8 @@ describe('diagnostics.md §6 code 表对齐', () => {
       'git',
       'check',
       'template',
+      'block',
+      'migration',
     ]);
     for (const spec of DIAGNOSTIC_CODES) {
       const match = /^([a-z]+)\.([a-z0-9_]+)$/u.exec(spec.code);
@@ -265,7 +267,7 @@ describe('diagnostics.md §6 code 表对齐', () => {
 });
 
 describe('checks.md 与 code 表反向对齐', () => {
-  it('规则引用的 code 都在 50 条表内', () => {
+  it('规则引用的 code 都在 62 条表内', () => {
     const segments = new Set([
       'address',
       'media',
@@ -277,6 +279,8 @@ describe('checks.md 与 code 表反向对齐', () => {
       'git',
       'check',
       'template',
+      'block',
+      'migration',
     ]);
     const text = readFileSync(checksUrl, 'utf8');
     const fileNameLike = /\.(json|md|css|mjs|ts|mts)$/u;
@@ -289,7 +293,7 @@ describe('checks.md 与 code 表反向对齐', () => {
       }
     }
     // CHK-10 用 `template.*`（15 条）概括，逐条引用的是其余 31 条。
-    expect(codes.size).toBe(31);
+    expect(codes.size).toBe(38);
     for (const code of codes) {
       expect(isDiagnosticCode(code), code).toBe(true);
     }

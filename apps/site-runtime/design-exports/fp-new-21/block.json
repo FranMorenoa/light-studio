@@ -1,0 +1,17 @@
+{
+  "id": "fp-new-21",
+  "kind": "gallery",
+  "name": {
+    "zh-CN": "新批 21 · 网格 3 列",
+    "en-US": "NEW 21 · 网格 3 列"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "feature",
+    "copiedFrom": "apps/site-runtime/templates/feature-plate/layouts/fp-new-21.html",
+    "sha256": {
+      "html": "a90a1eeaaf7bb1cc7cd6a1860cd1c9536d1d2d28526441303fc510d3b7b0688e",
+      "css": "f805e57324d3ccf57f1d7723dcf61a716243c1d884542664acd195e6d62401ff"
+    }
+  }
+}

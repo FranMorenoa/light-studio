@@ -41,6 +41,7 @@ export type { CommandSpec, Program } from './program.js';
 export { HELP_TEXT, main } from './main.js';
 export { PSB_VERSION, BUILTIN_TEMPLATES_ENV, systemDeps } from './deps.js';
 export { createUlid } from './ulid.js';
+export { validateBlockPageDraft } from './page-draft.js';
 
 export {
   COMMAND_NAMES,
@@ -74,6 +75,7 @@ export {
   loadLayers,
   loadLayersTolerant,
   loadContent,
+  loadContentTolerant,
   loadAssetFiles,
   versionGate,
 } from './project.js';
@@ -85,6 +87,16 @@ export type { PresetLoad, PresetLoadInput } from './templates.js';
 /** 模板清单与加载的转口（Wave 5 S4 / Wave 9 S2）：Studio 与 CLI 复用 templates 的同一实现。 */
 export { checkSwapCompatibility, listTemplates, loadTemplate } from '@psb/templates';
 export type { ListTemplatesInput, TemplateListing } from '@psb/templates';
+
+export { createNodeResourceSource } from './block-source.js';
+export {
+  loadProductionFamilyCatalog,
+  computeManifestDigest,
+  validateParamsValue,
+  type ProductionBlockListing,
+  type ProductionCompositionListing,
+  type ProductionFamilyCatalog,
+} from '@psb/templates';
 
 export { buildCheckInput } from './check-input.js';
 export type { CheckInputOptions } from './check-input.js';
@@ -98,6 +110,19 @@ export {
   withWriteLock,
 } from './lock.js';
 
+export {
+  PENDING_HISTORY_FILE,
+  clearPendingHistory,
+  readPendingHistory,
+  reconcilePendingHistory,
+  writePendingHistory,
+} from './import-pending.js';
+export type {
+  PendingHistoryConflict,
+  PendingHistoryMarker,
+  PendingHistoryReconcile,
+} from './import-pending.js';
+
 export { runInit } from './commands/init.js';
 export { runCheck } from './commands/check.js';
 export { runBuild } from './commands/build.js';
@@ -109,6 +134,14 @@ export { runSession } from './commands/session.js';
 export { runContent } from './commands/content.js';
 export { runLinkSet } from './commands/link.js';
 export { runExport } from './commands/export.js';
+/** 「检查导出网站」：与 runExport 共用正式产物判定，额外检查成品 HTML 引用（ADR-0090）。 */
+export { checkExportedSite } from './commands/export-check.js';
+export type {
+  ExportSiteFinding,
+  ExportSiteFindingKind,
+  ExportSiteArtifact,
+  ExportSiteValue,
+} from './commands/export-check.js';
 
 /** 零依赖 zip 打包（`psb export` 用；导出为测试与后续消费方）。 */
 export { createZip, dosDateTimeOf } from './zip.js';

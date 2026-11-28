@@ -23,6 +23,8 @@ export default defineConfig({
     // beforeAll 现场合成 50 张 24MP JPEG（B-01/B-02 样本，约 1–2 分钟）。
     hookTimeout: 600_000,
     pool: 'forks',
+    // tests/perf 现有两个样本文件；并发执行会互相抢 CPU，污染 B-01/B-02/B-03 的原始数值。
+    fileParallelism: false,
     reporters: ['default'],
   },
 });

@@ -1,0 +1,17 @@
+{
+  "id": "fp-new-02",
+  "kind": "detail-preset",
+  "name": {
+    "zh-CN": "新批 02 · 网格 10 列",
+    "en-US": "NEW 02 · 网格 10 列"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "feature",
+    "copiedFrom": "apps/site-runtime/templates/feature-plate/layouts/fp-new-02.html",
+    "sha256": {
+      "html": "8d4b11b73fb7004977518010d6343df502873ba011736c9962186def15b61c91",
+      "css": "d883ccc4c990fc8acf9e7e44ee0851658420dadbab178d33ec930af287fee466"
+    }
+  }
+}

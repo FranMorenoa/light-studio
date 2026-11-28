@@ -55,6 +55,8 @@ interface PsbDesktopBridge {
   checkUpdate(url: string): Promise<UpdateCheckResult>;
   /** 打开清单给的下载页地址；主进程校验协议（仅 http/https），越界返回 false。 */
   openUpdatePage(url: string): Promise<boolean>;
+  /** AI 协作说明（ADR-0089）：本机生成的纯文本；没有打开的站点时为空串。 */
+  getAiInstructions(): Promise<string>;
 }
 
 /** 检查更新失败的固定形态（文案查表键；同形于壳侧 update.ts）。 */

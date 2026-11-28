@@ -24,9 +24,16 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { gitInit } from '../../../packages/git-service/src/index.js';
-import { writeTextAtomic } from '../../../packages/project-io/src/index.js';
+import { canonicalJson, writeTextAtomic } from '../../../packages/project-io/src/index.js';
 import { main } from '../../../packages/skill-cli/src/main.js';
-import { copyMinimalFixture, freshDir, makeDeps, removeDir } from './helpers.js';
+import {
+  copyMinimalFixture,
+  createV2Site,
+  freshDir,
+  makeDeps,
+  removeDir,
+  writeFormalDist,
+} from './helpers.js';
 
 const WORK_ID = '01JD8Q2W3X4Y5Z6A7B8C9D0E2G';
 const ASSET_ID = '01JD8Q2W3X4Y5Z6A7B8C9D0E1F';
@@ -115,6 +122,29 @@ async function addPage(dir: string, pageId: string): Promise<void> {
   );
 }
 
+/**
+ * W16 S7 P3：本片之后 `content collection create` 在合法 v1 项目上一律被新门拒写，
+ * 故锁冲突用例「先准备一个真实合集」改为直写夹具（plan §6.5.1）。只用于准备阶段，
+ * 不经任何被门的 CLI 写动作；锁断言、业务实现与 `helpers.ts` 均未改动。
+ */
+async function addCollectionDirectly(
+  dir: string,
+  id: string,
+  parentId: string | null = null,
+): Promise<string> {
+  const file = join(dir, 'content', 'collections.json');
+  const entries = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>[];
+  const entry = {
+    id,
+    parentId,
+    name: '未命名合集',
+    order: entries.filter((item) => item['parentId'] === parentId).length,
+    workIds: [],
+  };
+  await writeTextAtomic(file, canonicalJson([...entries, entry]));
+  return id;
+}
+
 /** 断言「退出 3 + locked + 锁原样」，返回信封供各用例补自己的盘面断言。 */
 function expectLocked(result: { code: number; envelope: Envelope }, lockText: string, dir: string) {
   expect(result.code).toBe(3);
@@ -149,8 +179,7 @@ describe('写入命令：他人 process 锁在场 → 退出 3，要写的东西
 
   it('content work create：锁在场 → 3，collections.json 与 works/ 原样', async () => {
     const dir = await fixture('lock-work-create');
-    const created = await run(['content', 'collection', 'create', '--root', dir], dir);
-    expect(created.code).toBe(0);
+    await addCollectionDirectly(dir, ANY_ID);
     const collectionsPath = join(dir, 'content', 'collections.json');
     const before = readFileSync(collectionsPath, 'utf8');
     const lockText = await holdLock(dir);
@@ -188,9 +217,7 @@ describe('写入命令：他人 process 锁在场 → 退出 3，要写的东西
 
   it('content collection delete：锁在场 → 3，合集原地保留，回收区不存在', async () => {
     const dir = await fixture('lock-collection-delete');
-    const created = await run(['content', 'collection', 'create', '--root', dir], dir);
-    expect(created.code).toBe(0);
-    const collectionId = String(created.envelope.value?.['id']);
+    const collectionId = await addCollectionDirectly(dir, nextId());
     const collectionsPath = join(dir, 'content', 'collections.json');
     const before = readFileSync(collectionsPath, 'utf8');
     const lockText = await holdLock(dir);
@@ -237,8 +264,7 @@ describe('写入命令：他人 process 锁在场 → 退出 3，要写的东西
 describe('link set 四模式：他人锁在场 → 退出 3，project 状态原样', () => {
   it('--work：锁在场 → 3，collections.json 原样', async () => {
     const dir = await fixture('lock-link-work');
-    const created = await run(['content', 'collection', 'create', '--root', dir], dir);
-    const collectionId = String(created.envelope.value?.['id']);
+    const collectionId = await addCollectionDirectly(dir, nextId());
     const collectionsPath = join(dir, 'content', 'collections.json');
     const before = readFileSync(collectionsPath, 'utf8');
     const lockText = await holdLock(dir);
@@ -255,10 +281,8 @@ describe('link set 四模式：他人锁在场 → 退出 3，project 状态原�
 
   it('--collection：锁在场 → 3，collections.json 原样', async () => {
     const dir = await fixture('lock-link-collection');
-    const parent = await run(['content', 'collection', 'create', '--root', dir], dir);
-    const child = await run(['content', 'collection', 'create', '--root', dir], dir);
-    const parentId = String(parent.envelope.value?.['id']);
-    const childId = String(child.envelope.value?.['id']);
+    const parentId = await addCollectionDirectly(dir, nextId());
+    const childId = await addCollectionDirectly(dir, nextId());
     const collectionsPath = join(dir, 'content', 'collections.json');
     const before = readFileSync(collectionsPath, 'utf8');
     const lockText = await holdLock(dir);
@@ -357,14 +381,12 @@ describe('只读命令：锁在场照样工作，退出码绝不是 3，也不�
   });
 
   it('export：锁在场 → 0，照样打包，锁原样（读命令与 export 永不取锁）', async () => {
-    const dir = await fixture('lock-export');
-    const { mkdir } = await import('node:fs/promises');
-    await mkdir(join(dir, 'dist', 'zh-CN'), { recursive: true });
-    await writeFile(
-      join(dir, 'dist', 'zh-CN', 'index.html'),
-      '<!doctype html><html></html>',
-      'utf8',
-    );
+    // ADR-0085 / D-240：export 的放行形态是 v2——夹具换成 v2 站 + 正式 dist
+    //（manifest 指纹走 writeFormalDist 的 planBlockLocale 账本口径），
+    //「永不取锁」的语义断言保持原样。
+    const dir = await createV2Site('lock-export');
+    dirs.push(dir);
+    await writeFormalDist(dir, '0.0.0-test');
     const lockText = await holdLock(dir);
     const result = await run(['export', '--root', dir, '--out', join(dir, 'out.zip')], dir);
     expect(result.code).toBe(0);

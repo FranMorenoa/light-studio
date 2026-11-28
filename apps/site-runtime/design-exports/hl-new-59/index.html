@@ -1,0 +1,20 @@
+<main class="w-full h-screen min-h-screen bg-[#0d0e0f] overflow-hidden flex items-stretch">
+<!-- Golden Ratio Split Layout: Image ~38.2% / Title Negative Space ~61.8% (or lg:w-[42%] & lg:w-[58%]) -->
+<section class="w-full h-full flex flex-col lg:flex-row items-stretch">
+<!-- Left Column: Full-Height Monolithic Imagery -->
+<div class="w-full h-1/2 lg:h-full lg:w-[40%] xl:w-[38.2%] relative bg-surface-lowest overflow-hidden flex-shrink-0">
+<img class="w-full h-full object-cover grayscale contrast-125 select-none" data-alt="Monochrome architectural photography of high-contrast brutalist concrete angles and clean geometric facades against an overcast sky. Harsh natural shadows, sharp structural lines, minimal aesthetic, film grain texture, pure black and muted ecru palette." src="{{item.0.image}}"/>
+</div>
+<!-- Right Column: Pure Negative Canvas with Only Oversized Headline -->
+<div class="w-full h-1/2 lg:h-full lg:w-[60%] xl:w-[61.8%] bg-[#0d0e0f] flex items-center justify-start px-8 sm:px-14 md:px-20 lg:px-24 xl:px-32">
+<h1 class="flex flex-col m-0 p-0 select-none uppercase tracking-tighter">
+<span class="font-headline-xl text-on-surface leading-[0.88] font-bold text-[54px] sm:text-[76px] md:text-[96px] lg:text-[110px] xl:text-[132px] 2xl:text-[150px]">
+          STRUCTURAL
+        </span>
+<span class="font-headline-xl text-primary-container leading-[0.88] font-bold text-[54px] sm:text-[76px] md:text-[96px] lg:text-[110px] xl:text-[132px] 2xl:text-[150px]">
+          PERSPECTIVE
+        </span>
+</h1>
+</div>
+</section>
+</main>

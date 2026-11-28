@@ -1,0 +1,279 @@
+/**
+ * 桌面首启新建站点 e2e（W16 F1-B 首片 / ADR-0088）。
+ *
+ * 走**开发态真实链路**：`_electron.launch` 起已构建的 `apps/desktop`，没有
+ * `--project`、没有最近项目 → 启动页；点「新建站点」后壳经 `scripts/psb.mjs`
+ * 调同一个 `runInit`，再起 API + Vite 进 Studio。
+ *
+ * 原生目录选择器无法被 Playwright 驱动，主进程提供 `PSB_DESKTOP_E2E_PICK_DIR`
+ * 替身（值 `__cancel__` 模拟取消）；选完目录之后的校验、初始化、起会话、错误
+ * 映射都是生产代码。真实点击与真实初始化进程仍照常发生。
+ *
+ * 覆盖：新建→编辑保存→关闭→重开；取消、非空目录、已有站点、无获准风格族、
+ * 无 Git 中途失败（目标回滚、零 .lock）。`--project` 不回归由
+ * `desktop-shell.spec.ts` 覆盖。
+ */
+import { _electron as electron, expect, test } from '@playwright/test';
+import type { ElectronApplication, Page } from '@playwright/test';
+
+import { execFileSync, spawnSync } from 'node:child_process';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { createRequire } from 'node:module';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const REPO_ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
+const APP_DIR = join(REPO_ROOT, 'apps', 'desktop');
+const TMP_ROOT = join(REPO_ROOT, 'tests', '.tmp', 'desktop-new-site');
+const STYLE_FAMILIES = join(
+  REPO_ROOT,
+  'apps',
+  'site-runtime',
+  'review-assets',
+  'w16-f1-02-content-write',
+  'fixtures',
+  'style-families',
+);
+const ELECTRON_EXE = createRequire(join(APP_DIR, 'package.json'))('electron') as string;
+
+const apps: ElectronApplication[] = [];
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolveSleep) => {
+    setTimeout(resolveSleep, ms);
+  });
+}
+
+async function closeApp(app: ElectronApplication): Promise<void> {
+  const pid = app.process().pid;
+  if (pid !== undefined) {
+    spawnSync('taskkill', ['/PID', String(pid), '/T', '/F'], {
+      stdio: 'ignore',
+      windowsHide: true,
+    });
+  }
+  await Promise.race([app.close().catch(() => undefined), sleep(5_000)]);
+}
+
+function baseEnv(userData: string): Record<string, string> {
+  const env: Record<string, string> = {};
+  for (const [key, value] of Object.entries(process.env)) {
+    if (value !== undefined) {
+      env[key] = value;
+    }
+  }
+  env.PSB_DESKTOP_USER_DATA = userData;
+  return env;
+}
+
+function freshDir(label: string): string {
+  const dir = join(TMP_ROOT, label);
+  rmSync(dir, { recursive: true, force: true });
+  mkdirSync(dir, { recursive: true });
+  return dir;
+}
+
+async function launchLauncher(
+  label: string,
+  extraEnv: Record<string, string> = {},
+): Promise<{ app: ElectronApplication; page: Page; userData: string }> {
+  const userData = mkdtempSync(join(TMP_ROOT, `userdata-${label}-`));
+  const app = await electron.launch({
+    executablePath: ELECTRON_EXE,
+    args: [APP_DIR],
+    cwd: REPO_ROOT,
+    env: { ...baseEnv(userData), ...extraEnv },
+  });
+  apps.push(app);
+  const page = await app.firstWindow({ timeout: 120_000 });
+  await expect(page).toHaveTitle('摄影建站工具');
+  await expect(page.getByRole('button', { name: '新建站点' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '打开站点' })).toBeVisible();
+  return { app, page, userData };
+}
+
+/** 替身替的是「用户在原生对话框里选了什么」；之后的链路全是生产代码。 */
+async function setPick(app: ElectronApplication, dir: string): Promise<void> {
+  await app.evaluate((_electronApi, value) => {
+    process.env.PSB_DESKTOP_E2E_PICK_DIR = value;
+  }, dir);
+}
+
+function readJson(path: string): Record<string, unknown> {
+  return JSON.parse(readFileSync(path, 'utf8')) as Record<string, unknown>;
+}
+
+function git(root: string, args: string[]): string {
+  return execFileSync('git', args, { cwd: root, encoding: 'utf8' });
+}
+
+test.describe.configure({ mode: 'serial' });
+
+test.beforeAll(() => {
+  rmSync(TMP_ROOT, { recursive: true, force: true });
+  mkdirSync(TMP_ROOT, { recursive: true });
+});
+
+test.afterEach(async () => {
+  while (apps.length > 0) {
+    const app = apps.pop();
+    if (app !== undefined) {
+      await closeApp(app);
+    }
+  }
+});
+
+test('首启新建站点 → 编辑保存 → 关闭 → 最近项目重开', async () => {
+  const root = freshDir('site-success');
+  const { app, page, userData } = await launchLauncher('success', {
+    PSB_PRODUCTION_STYLE_FAMILIES: STYLE_FAMILIES,
+  });
+  await setPick(app, root);
+
+  const [studio] = await Promise.all([
+    app.waitForEvent('window', { timeout: 180_000 }),
+    page.getByRole('button', { name: '新建站点' }).click(),
+  ]);
+  await expect(studio).toHaveTitle('摄影建站工具 · Studio', { timeout: 120_000 });
+
+  // 新站是 v2，有首页、随站 Skill 与版本清单。
+  const project = readJson(join(root, 'project.json'));
+  expect(project['schemaVersion']).toBe(2);
+  expect((project['site'] as Record<string, unknown>)['name']).toBe('site-success');
+  const pages = readdirSync(join(root, 'content', 'pages')).filter((name) => name.endsWith('.md'));
+  expect(pages).toHaveLength(1);
+  expect(existsSync(join(root, '.agents', 'skills', 'psb-site', 'SKILL.md'))).toBe(true);
+  expect(existsSync(join(root, '.agents', '_shared', 'version.json'))).toBe(true);
+
+  // 站点自己的真实 Git 首提交（不是壳伪造的空历史）。
+  const commits = git(root, ['log', '--format=%H']).trim().split('\n').filter(Boolean);
+  expect(commits).toHaveLength(1);
+  expect(git(root, ['status', '--porcelain']).trim()).toBe('');
+
+  // 真实窗口操作：页面 → 首页 → 改标题 → 保存。
+  const nav = studio.getByRole('list', { name: '工作台导航' });
+  await expect(nav).toBeVisible({ timeout: 120_000 });
+  await nav.getByRole('link', { name: '页面', exact: true }).click();
+  await studio.getByRole('link', { name: '首页', exact: true }).click();
+  const title = studio.locator('#page-editor-title');
+  await expect(title).toHaveValue('首页');
+  await title.fill('我的第一站');
+  await studio.getByRole('button', { name: '保存', exact: true }).click();
+  await expect(studio.getByText(/^已保存/u)).toBeVisible({ timeout: 30_000 });
+
+  // 设置页「AI 协作」（ADR-0089）：本机说明含站点目录、正式入口与冲突处理。
+  await nav.getByRole('link', { name: '设置', exact: true }).click();
+  const instructions = studio.getByTestId('settings-ai-instructions');
+  await expect(instructions).toBeVisible({ timeout: 30_000 });
+  await expect(instructions).toContainText(root);
+  await expect(instructions).toContainText('scripts\\psb.mjs');
+  await expect(instructions).toContainText('--wait');
+  await expect(instructions).toContainText('.lock');
+
+  // 最近项目已落盘后再关，保证重开走「最近项目」而不是启动页。
+  await expect
+    .poll(() => {
+      try {
+        const entries = JSON.parse(readFileSync(join(userData, 'recent.json'), 'utf8')) as unknown;
+        return Array.isArray(entries)
+          ? ((entries[0] as Record<string, unknown> | undefined)?.['root'] ?? null)
+          : null;
+      } catch {
+        return null;
+      }
+    })
+    .toBe(root);
+  await closeApp(app);
+  apps.pop();
+
+  // 重开：同一 userData、无 --project → 直接进同一个站（不是启动页）。
+  const app2 = await electron.launch({
+    executablePath: ELECTRON_EXE,
+    args: [APP_DIR],
+    cwd: REPO_ROOT,
+    env: baseEnv(userData),
+  });
+  apps.push(app2);
+  const page2 = await app2.firstWindow({ timeout: 120_000 });
+  await expect(page2).toHaveTitle('摄影建站工具 · Studio', { timeout: 120_000 });
+  await expect(page2.getByRole('list', { name: '工作台导航' })).toBeVisible({
+    timeout: 120_000,
+  });
+  await page2.getByRole('list', { name: '工作台导航' }).getByRole('link', { name: '页面' }).click();
+  // 保存后页面列表按新标题显示，点它进编辑器核对持久化结果。
+  await page2.getByRole('link', { name: '我的第一站', exact: true }).click();
+  await expect(page2.locator('#page-editor-title')).toHaveValue('我的第一站');
+});
+
+test('失败保护：取消 / 非空 / 已有站点 / 无风格族 / 无 Git 中途失败', async () => {
+  const { app, page } = await launchLauncher('failures', {
+    PSB_PRODUCTION_STYLE_FAMILIES: STYLE_FAMILIES,
+  });
+  const create = page.getByRole('button', { name: '新建站点' });
+
+  // 1. 取消：留在启动页，按钮恢复可用。
+  await setPick(app, '__cancel__');
+  await create.click();
+  await expect(page.getByText('已取消，可以继续选择。')).toBeVisible();
+  await expect(create).toBeEnabled();
+
+  // 2. 非空目录：拒绝且用户字节原样。
+  const nonEmpty = freshDir('non-empty');
+  writeFileSync(join(nonEmpty, 'keep.txt'), 'user-bytes');
+  await setPick(app, nonEmpty);
+  await create.click();
+  await expect(page.getByRole('alert')).toContainText('不是空的');
+  expect(readFileSync(join(nonEmpty, 'keep.txt'), 'utf8')).toBe('user-bytes');
+  expect(existsSync(join(nonEmpty, 'project.json'))).toBe(false);
+
+  // 3. 已有站点：引导到「打开站点」，不覆盖。
+  const existing = freshDir('existing');
+  writeFileSync(join(existing, 'project.json'), '{"schemaVersion":2}\n');
+  await setPick(app, existing);
+  await create.click();
+  await expect(page.getByRole('alert')).toContainText('已经是站点');
+  expect(readFileSync(join(existing, 'project.json'), 'utf8')).toBe('{"schemaVersion":2}\n');
+
+  // 4. 无获准风格族：默认生产库没有 approved 族，init 在写盘前停止。
+  const noStyle = freshDir('no-style');
+  await app.evaluate(() => {
+    delete process.env.PSB_PRODUCTION_STYLE_FAMILIES;
+  });
+  await setPick(app, noStyle);
+  await create.click();
+  await expect(page.getByRole('alert')).toContainText('没有获准的站点风格族', {
+    timeout: 120_000,
+  });
+  expect(readdirSync(noStyle)).toEqual([]);
+
+  // 5. 无 Git：骨架写完后首提交失败 → init 回滚；目标为空、无 .lock。
+  //    只替换本进程的 PATH，不改系统 PATH / Git 配置。
+  const noGit = freshDir('no-git');
+  const emptyPath = freshDir('empty-path');
+  await app.evaluate(
+    (_electronApi, input) => {
+      process.env.PSB_PRODUCTION_STYLE_FAMILIES = input.styleFamilies;
+      process.env.PATH = input.emptyPath;
+    },
+    { styleFamilies: STYLE_FAMILIES, emptyPath },
+  );
+  await setPick(app, noGit);
+  await create.click();
+  await expect(page.getByRole('alert')).toContainText('找不到或无法执行 Git', {
+    timeout: 120_000,
+  });
+  expect(readdirSync(noGit)).toEqual([]);
+  expect(existsSync(join(noGit, '.lock'))).toBe(false);
+
+  // 启动页仍然可继续操作。
+  await expect(create).toBeEnabled();
+  await expect(page.getByRole('button', { name: '打开站点' })).toBeEnabled();
+});

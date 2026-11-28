@@ -38,6 +38,7 @@ import { localizedIntroText } from '../features/page-editor/page-editor-model.js
 import { PageCreateWizard } from '../features/page-create/PageCreateWizard.js';
 import type { StudioClient } from '../data/client.js';
 import type { ErrorKind, PageSummaryView } from '../data/types.js';
+import { canOfferSetHome } from './pages-page-model.js';
 
 /** 删除失败态：errorKind 之外带上 precondition 的 reason token 与顶层 children id。 */
 interface DeleteFailure {
@@ -46,13 +47,18 @@ interface DeleteFailure {
   readonly children?: readonly string[];
 }
 
-/** 行内即时操作的失败：按动作区分标题（复制失败 / 撤下取回失败），按 errorKind 出正文。 */
+/** 行内即时操作的失败：按动作区分标题（复制失败 / 撤下取回失败 / 设首页失败），按 errorKind 出正文。 */
 interface ActionFailure {
-  readonly kind: 'duplicate' | 'withdraw';
+  readonly kind: 'duplicate' | 'withdraw' | 'set-home';
   readonly errorKind: ErrorKind;
+  /** 设首页被拒（原首页带子页 / 目标带子页，ADR-0086 / D-242）：子页 id → 标题回显。 */
+  readonly children?: readonly string[];
+  /** 设首页被拒（板块与接任后的页面类型不兼容，ADR-0087 / D-243）：逐页列板块类型 id。 */
+  readonly incompatible?: readonly Readonly<{ pageId: string; blocks: readonly string[] }>[];
 }
 
 export interface PagesPageProps {
+  readonly schemaVersion?: number;
   /** Studio 数据入口（删除 / 复制 / 撤下与新建向导都走它）。 */
   readonly client: StudioClient;
   readonly pages: readonly PageSummaryView[];
@@ -89,6 +95,9 @@ export function PagesPage(props: PagesPageProps): ReactElement {
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [failure, setFailure] = useState<DeleteFailure | null>(null);
+  // 设为首页的二次确认（ADR-0086 / D-242）：确认框列出地址换绑与原首页去向。
+  const [setHomeId, setSetHomeId] = useState<string | null>(null);
+  const [settingHome, setSettingHome] = useState(false);
   // 行内即时操作的失败与成功提示（复制成功的「已复制页面」提示位）。
   const [actionFailure, setActionFailure] = useState<ActionFailure | null>(null);
   const [duplicatedId, setDuplicatedId] = useState<string | null>(null);
@@ -186,6 +195,43 @@ export function PagesPage(props: PagesPageProps): ReactElement {
     });
   };
 
+  /**
+   * 「设为首页」入口判据（canOfferSetHome，模块级导出；注释与判据矩阵见其定义）。
+   */
+  const currentHome = props.pages.find((page) => page.kind === 'home');
+  const canSetHome = (page: PageSummaryView): boolean => canOfferSetHome(page, props.pages);
+
+  const armSetHome = (id: string): void => {
+    setDuplicatedId(null);
+    setSetHomeId(id);
+  };
+  const cancelSetHome = (): void => {
+    setSetHomeId(null);
+  };
+  const confirmSetHome = (id: string): void => {
+    if (settingHome) {
+      return;
+    }
+    setSettingHome(true);
+    setActionFailure(null);
+    void props.client.setHomePage(id).then((result) => {
+      setSettingHome(false);
+      setSetHomeId(null);
+      if (result.ok) {
+        // 列表两行的类型徽标与地址由重拉后的 state 出现，这里只触发刷新。
+        setActionFailure(null);
+        props.onSaved?.();
+        return;
+      }
+      setActionFailure({
+        kind: 'set-home',
+        errorKind: result.errorKind,
+        ...(result.children === undefined ? {} : { children: result.children }),
+        ...(result.incompatible === undefined ? {} : { incompatible: result.incompatible }),
+      });
+    });
+  };
+
   const toggleWithdrawn = (page: PageSummaryView): void => {
     // 撤下 / 取回只发 withdrawn 一键（补丁顶层替换的语义下不带其它键最安全）。
     setDuplicatedId(null);
@@ -205,7 +251,8 @@ export function PagesPage(props: PagesPageProps): ReactElement {
    * 行菜单（Base UI Menu 基元，D-007）：开关、点外部、Esc、焦点归还与「点击
    * 菜单项后自动关闭」都归 Menu.Root；Positioner 在传送门里定位并自带碰撞
    * 翻转——原生 details + 绝对定位会被表格滚动容器裁切（S2-R1 打回项）。
-   * 首页行只有打开与撤下；详情预设行无复制（与服务端拒绝同向）。
+   * 首页行只有打开与撤下；详情预设行无复制（与服务端拒绝同向）；「设为首页」
+   * 只出现在合规普通页行（ADR-0086 / D-242，判据见 canSetHome）。
    */
   const rowMenu = (page: PageSummaryView): ReactElement => {
     const canDuplicate = page.kind !== 'home' && page.kind !== 'detail-preset';
@@ -238,6 +285,17 @@ export function PagesPage(props: PagesPageProps): ReactElement {
                   }}
                 >
                   {text.duplicate}
+                </Menu.Item>
+              ) : null}
+              {canSetHome(page) ? (
+                <Menu.Item
+                  className="psb-row-menu-item"
+                  data-psb="page-set-home"
+                  onClick={() => {
+                    armSetHome(page.id);
+                  }}
+                >
+                  {text.setHome}
                 </Menu.Item>
               ) : null}
               <Menu.Item
@@ -336,12 +394,22 @@ export function PagesPage(props: PagesPageProps): ReactElement {
   });
 
   const armed = deleteId === null ? null : props.pages.find((page) => page.id === deleteId);
+  const armedSetHome =
+    setHomeId === null ? null : props.pages.find((page) => page.id === setHomeId);
 
   /** has-children 的子页 id → 标题回显（列表里找不到的给 id 本身）。 */
-  const childTitles = (failure: DeleteFailure): string =>
+  const childTitles = (failure: { readonly children?: readonly string[] }): string =>
     (failure.children ?? [])
       .map((id) => props.pages.find((page) => page.id === id)?.title ?? id)
       .join('、');
+  /** 板块不兼容（ADR-0087 / D-243）的逐页成句：「标题」：板块A、板块B；…… */
+  const incompatibleDetails = (failure: ActionFailure): string =>
+    (failure.incompatible ?? [])
+      .map((entry) => {
+        const title = props.pages.find((page) => page.id === entry.pageId)?.title ?? entry.pageId;
+        return `「${title}」：${entry.blocks.join('、')}`;
+      })
+      .join('；');
   /** has-children 拒绝的成句；其它按既有 token / errorKind 分支。 */
   const deleteFailureText = (failure: DeleteFailure): string => {
     if (failure.reason === 'home-protected') {
@@ -351,6 +419,47 @@ export function PagesPage(props: PagesPageProps): ReactElement {
       return interpolate(text.deleteBlockedChildren, { titles: childTitles(failure) });
     }
     return errorKindLabels[failure.errorKind];
+  };
+
+  /**
+   * 设首页确认文案（ADR-0086 / D-242 §3-5）：大白话列清入口语言、目标页新增发布
+   * 的语言、原首页的去向（index-2 被占用则自动顺延，不预写死尾号）。入口语言集合
+   * 与服务端同一口径：原首页持 index 的语言优先，否则目标页已持有地址的语言。
+   */
+  const setHomeMessage = (target: PageSummaryView): string => {
+    const table = props.addresses ?? {};
+    const locales = Object.keys(table);
+    const homeIndexLocales =
+      currentHome === undefined
+        ? []
+        : locales.filter((locale) => (table[locale] ?? {})[currentHome.id] === 'index');
+    const targetHeldLocales = locales.filter(
+      (locale) => (table[locale] ?? {})[target.id] !== undefined,
+    );
+    const entryLocales =
+      homeIndexLocales.length > 0
+        ? homeIndexLocales
+        : targetHeldLocales.length > 0
+          ? targetHeldLocales
+          : [props.previewLocale ?? props.sourceLocale];
+    const newPublishedLocales = entryLocales.filter(
+      (locale) => (table[locale] ?? {})[target.id] === undefined,
+    );
+    const oldHomeGiveLocales = entryLocales.filter((locale) => homeIndexLocales.includes(locale));
+    let message = interpolate(text.setHomeConfirmTarget, {
+      title: target.title,
+      locales: entryLocales.join('、'),
+    });
+    if (newPublishedLocales.length > 0) {
+      message += ` ${interpolate(text.setHomeConfirmNew, { locales: newPublishedLocales.join('、') })}`;
+    }
+    if (currentHome !== undefined) {
+      message += ` ${interpolate(text.setHomeConfirmOld, {
+        homeTitle: currentHome.title,
+        locales: oldHomeGiveLocales.join('、'),
+      })}`;
+    }
+    return message;
   };
 
   return (
@@ -385,10 +494,22 @@ export function PagesPage(props: PagesPageProps): ReactElement {
       )}
       {actionFailure === null ? null : (
         <InlineAlert
-          title={actionFailure.kind === 'duplicate' ? text.duplicateFailed : text.withdrawFailed}
+          title={
+            actionFailure.kind === 'duplicate'
+              ? text.duplicateFailed
+              : actionFailure.kind === 'withdraw'
+                ? text.withdrawFailed
+                : text.setHomeFailed
+          }
           tone="danger"
         >
-          {errorKindLabels[actionFailure.errorKind]}
+          {actionFailure.incompatible !== undefined && actionFailure.incompatible.length > 0
+            ? interpolate(text.setHomeBlockedBlocks, {
+                details: incompatibleDetails(actionFailure),
+              })
+            : actionFailure.children === undefined
+              ? errorKindLabels[actionFailure.errorKind]
+              : interpolate(text.setHomeBlockedChildren, { titles: childTitles(actionFailure) })}
         </InlineAlert>
       )}
       {failure === null ? null : (
@@ -412,7 +533,25 @@ export function PagesPage(props: PagesPageProps): ReactElement {
         title={text.deleteHeading}
         tone="danger"
       />
+      <ConfirmDialog
+        cancelLabel={text.setHomeCancel}
+        confirmLabel={text.setHomeConfirmYes}
+        message={
+          armedSetHome === undefined || armedSetHome === null ? '' : setHomeMessage(armedSetHome)
+        }
+        onCancel={cancelSetHome}
+        onConfirm={() => {
+          if (setHomeId !== null) {
+            confirmSetHome(setHomeId);
+          }
+        }}
+        open={armedSetHome !== undefined && armedSetHome !== null}
+        pending={settingHome}
+        pendingLabel={text.setHomePending}
+        title={text.setHomeHeading}
+      />
       <PageCreateWizard
+        schemaVersion={props.schemaVersion ?? 1}
         addresses={props.addresses ?? {}}
         client={props.client}
         onClose={() => {

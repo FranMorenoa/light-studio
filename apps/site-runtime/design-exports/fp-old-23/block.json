@@ -1,0 +1,17 @@
+{
+  "id": "fp-old-23",
+  "kind": "detail-preset",
+  "name": {
+    "zh-CN": "旧批 23 · 网格 12 列",
+    "en-US": "OLD 23 · 网格 12 列"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "feature",
+    "copiedFrom": "apps/site-runtime/templates/feature-plate/layouts/fp-old-23.html",
+    "sha256": {
+      "html": "7c5cccb9cd835273f58dff9758690f5a62b1bff6b40286aa9e68d4c23f48fc43",
+      "css": "f6bc78939e97e3f8c6048c92a6e598016bdf19ec8917f3a056942de714ee534a"
+    }
+  }
+}

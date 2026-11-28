@@ -5,15 +5,28 @@
  * 覆盖任务书 S2/S4 验收的路由局面：
  * 1. 清单：全部有效内置/项目模板同列（Wave 9 起不再只列「当前用户模板」），
  *    `current` 与 project.json 同源；
- * 2. 换版：兼容 → `{ preset }` 真写盘；不兼容 / 未知 / 非法名分别回 precondition / usage；
- * 3. 复制：成功、非法 id、目标已存在、覆盖内置、源不存在/非内置源、校验失败不留临时目录。
+ * 2. 换版：no-op（幂等零写）/ 不兼容 / 未知 / 非法名分别回 200 /
+ *    precondition / usage——**实际换版写分支已被 v1 只读版本门关闭**
+ *    （W16 S7 P3，ADR-0078 / D-227），合法换版请求在 v1 项目下由
+ *    template-write-guard.test.ts 固定为拒写；
+ * 3. 复制：非法 id、目标已存在语义、源不存在/非内置源、路径形状——
+ *    **实际复制写分支同样被版本门关闭**，正向复制算法回归迁入
+ *    template-write-algorithm.test.ts（受控环境）。
+ *
+ * W16 S7 P3 迁移说明（原 13 条声明 → 新归属，映射表见
+ * docs/dev/w16-s7-p3-template-write-guard-plan.md §5.3）：原「换版成功真写盘」
+ * （#2）与复制四条正向（#7 成功、#8 校验失败清理、#9 目标不覆盖、#10 同名
+ * 遮蔽）的业务断言在 v1 HTTP 上不可达，整条迁入受控算法文件，一条不删；
+ * no-op（#3）准备不再依赖前例换版结果（直接对当前 user-xx）；不兼容（#4）
+ * 删去「先换回」的不可达 HTTP 写准备，从夹具原 preset 直发。GET / usage /
+ * not-found / 源不存在 / 清理五条原样保留。
  *
  * 不兼容模板的造法：复制夹具里合法的 `templates/user-xx` 成 `strict-swap`，只把
  * `page.body` 的 accepts 收窄到 `["catalog"]`——模板本身通过全部加载校验（14 条），
  * 但项目页面用到了 section / gallery 模块，`checkSwapCompatibility` 的第 3 条会命中。
  */
 
-import { cp, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -139,21 +152,10 @@ describe('GET /api/templates', () => {
 });
 
 describe('POST /api/template', () => {
-  it('兼容 → 200 `{ preset }`，project.json 的 site.preset 真的被换', async () => {
-    const response = await api(server, 'POST', '/api/template', {
-      body: { preset: 'editorial-black' },
-    });
-    expect(response.status).toBe(200);
-    const body = response.json() as Envelope;
-    expect(body.ok).toBe(true);
-    expect(body.value?.['preset']).toBe('editorial-black');
-    expect(await readProjectPreset()).toBe('editorial-black');
-  });
-
-  it('换成自己 → 200 且零字节变化（幂等 no-op）', async () => {
+  it('换成自己 → 200 且零字节变化（幂等 no-op；对夹具当前 user-xx 直发，不依赖前例换版）', async () => {
     const before = await readFile(join(root, 'project.json'), 'utf8');
     const response = await api(server, 'POST', '/api/template', {
-      body: { preset: 'editorial-black' },
+      body: { preset: 'user-xx' },
     });
     expect(response.status).toBe(200);
     expect((response.json() as Envelope).ok).toBe(true);
@@ -161,10 +163,8 @@ describe('POST /api/template', () => {
   });
 
   it('不兼容（模块类型不被接住）→ precondition / incompatible + diagnostics', async () => {
-    // 先换回 user-xx（上一用例把 preset 换成了 editorial-black），再试 strict-swap。
-    const back = await api(server, 'POST', '/api/template', { body: { preset: 'user-xx' } });
-    expect((back.json() as Envelope).ok).toBe(true);
-
+    // v1 只读门之下实际换版不可达，夹具 preset 恒为 user-xx：直接对 strict-swap
+    // 发请求（原用例的「先换回」准备依赖不可达 HTTP 写，已按迁移说明删去）。
     const response = await api(server, 'POST', '/api/template', {
       body: { preset: 'strict-swap' },
     });
@@ -205,101 +205,17 @@ describe('POST /api/template', () => {
 });
 
 describe('POST /api/templates/duplicate', () => {
-  async function duplicate(body: unknown): Promise<Envelope> {
-    const response = await api(server, 'POST', '/api/templates/duplicate', { body });
-    expect(response.status).toBe(200);
-    return response.json() as Envelope;
-  }
-
-  async function listed(): Promise<readonly { templateId: string; source: string }[]> {
-    const response = await api(server, 'GET', '/api/templates');
-    const value = (response.json() as Envelope).value as {
-      presets: readonly { templateId: string; source: string }[];
-    };
-    return value.presets;
-  }
-
-  async function tempLeftovers(): Promise<readonly string[]> {
-    const entries = await readdir(join(root, 'templates'));
-    return entries.filter((entry) => entry.startsWith('.duplicate-'));
-  }
-
-  async function exists(path: string): Promise<boolean> {
-    try {
-      await stat(path);
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
-  it('成功：整目录复制、templateId 改写、清单出现项目模板、不自动换版', async () => {
-    const beforePreset = await readProjectPreset();
-    const body = await duplicate({ from: 'editorial-black', to: 'my-black' });
-
-    expect(body.ok).toBe(true);
-    expect(body.value).toMatchObject({
-      templateId: 'my-black',
-      source: 'project',
-      shadowsBuiltin: false,
-    });
-    const manifest = JSON.parse(
-      await readFile(join(root, 'templates', 'my-black', 'template.json'), 'utf8'),
-    ) as { templateId: string };
-    expect(manifest.templateId).toBe('my-black');
-    // 整目录复制：内置模板的样式文件跟着过来。
-    expect(await exists(join(root, 'templates', 'my-black', 'styles', 'base.css'))).toBe(true);
-    expect(await readProjectPreset()).toBe(beforePreset);
-
-    const presets = await listed();
-    expect(presets.find((entry) => entry.templateId === 'my-black')?.source).toBe('project');
-    expect(await tempLeftovers()).toEqual([]);
-  });
-
-  it('目标 id 过路由但过不了模板校验 → precondition / invalid-state，且不留半成品', async () => {
-    // `[a-z0-9-]+` 放行数字，templates 的 TEMPLATE_ID_PATTERN 不放行：走进临时目录 + 校验失败路径。
-    const body = await duplicate({ from: 'editorial-black', to: 'my-black2' });
-
-    expect(body.ok).toBe(false);
-    expect(body.errorKind).toBe('precondition');
-    expect(body.precondition?.reason).toBe('invalid-state');
-    expect((body.diagnostics ?? []).map((entry) => entry.code)).toContain('template.duplicate_id');
-    expect(await exists(join(root, 'templates', 'my-black2'))).toBe(false);
-    expect(await tempLeftovers()).toEqual([]);
-  });
-
-  it('目标已存在于项目 → precondition / target-not-empty，旧模板一个字节不改', async () => {
-    const path = join(root, 'templates', 'user-xx', 'template.json');
-    const before = await readFile(path, 'utf8');
-    const body = await duplicate({ from: 'editorial-black', to: 'user-xx' });
-
-    expect(body.ok).toBe(false);
-    expect(body.errorKind).toBe('precondition');
-    expect(body.precondition?.reason).toBe('target-not-empty');
-    expect(await readFile(path, 'utf8')).toBe(before);
-    expect(await tempLeftovers()).toEqual([]);
-  });
-
-  it('与内置同名 → 允许，shadowsBuiltin 为 true，清单里该 id 变为 project', async () => {
-    const body = await duplicate({ from: 'full-frame', to: 'editorial-black' });
-
-    expect(body.ok).toBe(true);
-    expect(body.value).toMatchObject({ templateId: 'editorial-black', shadowsBuiltin: true });
-    const presets = await listed();
-    const matches = presets.filter((entry) => entry.templateId === 'editorial-black');
-    expect(matches).toHaveLength(1);
-    expect(matches[0]?.source).toBe('project');
-  });
-
   it('源不存在 / 源不是内置模板 → precondition / not-found', async () => {
     for (const from of ['ghost-template', 'user-xx']) {
-      const body = await duplicate({ from, to: `${from}-copy` });
+      const response = await api(server, 'POST', '/api/templates/duplicate', {
+        body: { from, to: `${from}-copy` },
+      });
+      expect(response.status).toBe(200);
+      const body = response.json() as Envelope;
       expect(body.ok, from).toBe(false);
       expect(body.errorKind).toBe('precondition');
       expect(body.precondition?.reason).toBe('not-found');
     }
-    expect(await exists(join(root, 'templates', 'ghost-template-copy'))).toBe(false);
-    expect(await exists(join(root, 'templates', 'user-xx-copy'))).toBe(false);
   });
 
   it('路径分隔符 / 大写 / 空串 → usage，不拼路径', async () => {
@@ -311,7 +227,9 @@ describe('POST /api/templates/duplicate', () => {
       { from: 42, to: 'ok-id' },
     ];
     for (const body of cases) {
-      const envelope = await duplicate(body);
+      const response = await api(server, 'POST', '/api/templates/duplicate', { body });
+      expect(response.status).toBe(200);
+      const envelope = response.json() as Envelope;
       expect(envelope.ok, JSON.stringify(body)).toBe(false);
       expect(envelope.errorKind).toBe('usage');
     }

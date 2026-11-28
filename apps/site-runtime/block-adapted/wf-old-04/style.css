@@ -1,0 +1,1116 @@
+*:where([data-psb-instance="w16s3-wf-old-04"]),:where([data-psb-instance="w16s3-wf-old-04"]) ::before,:where([data-psb-instance="w16s3-wf-old-04"]) ::after {
+  --w16s3-wf-old-04-tw-border-spacing-x: 0;
+  --w16s3-wf-old-04-tw-border-spacing-y: 0;
+  --w16s3-wf-old-04-tw-translate-x: 0;
+  --w16s3-wf-old-04-tw-translate-y: 0;
+  --w16s3-wf-old-04-tw-rotate: 0;
+  --w16s3-wf-old-04-tw-skew-x: 0;
+  --w16s3-wf-old-04-tw-skew-y: 0;
+  --w16s3-wf-old-04-tw-scale-x: 1;
+  --w16s3-wf-old-04-tw-scale-y: 1;
+  --w16s3-wf-old-04-tw-pan-x:  ;
+  --w16s3-wf-old-04-tw-pan-y:  ;
+  --w16s3-wf-old-04-tw-pinch-zoom:  ;
+  --w16s3-wf-old-04-tw-scroll-snap-strictness: proximity;
+  --w16s3-wf-old-04-tw-gradient-from-position:  ;
+  --w16s3-wf-old-04-tw-gradient-via-position:  ;
+  --w16s3-wf-old-04-tw-gradient-to-position:  ;
+  --w16s3-wf-old-04-tw-ordinal:  ;
+  --w16s3-wf-old-04-tw-slashed-zero:  ;
+  --w16s3-wf-old-04-tw-numeric-figure:  ;
+  --w16s3-wf-old-04-tw-numeric-spacing:  ;
+  --w16s3-wf-old-04-tw-numeric-fraction:  ;
+  --w16s3-wf-old-04-tw-ring-inset:  ;
+  --w16s3-wf-old-04-tw-ring-offset-width: 0px;
+  --w16s3-wf-old-04-tw-ring-offset-color: #fff;
+  --w16s3-wf-old-04-tw-ring-color: rgb(59 130 246 / 0.5);
+  --w16s3-wf-old-04-tw-ring-offset-shadow: 0 0 #0000;
+  --w16s3-wf-old-04-tw-ring-shadow: 0 0 #0000;
+  --w16s3-wf-old-04-tw-shadow: 0 0 #0000;
+  --w16s3-wf-old-04-tw-shadow-colored: 0 0 #0000;
+  --w16s3-wf-old-04-tw-blur:  ;
+  --w16s3-wf-old-04-tw-brightness:  ;
+  --w16s3-wf-old-04-tw-contrast:  ;
+  --w16s3-wf-old-04-tw-grayscale:  ;
+  --w16s3-wf-old-04-tw-hue-rotate:  ;
+  --w16s3-wf-old-04-tw-invert:  ;
+  --w16s3-wf-old-04-tw-saturate:  ;
+  --w16s3-wf-old-04-tw-sepia:  ;
+  --w16s3-wf-old-04-tw-drop-shadow:  ;
+  --w16s3-wf-old-04-tw-backdrop-blur:  ;
+  --w16s3-wf-old-04-tw-backdrop-brightness:  ;
+  --w16s3-wf-old-04-tw-backdrop-contrast:  ;
+  --w16s3-wf-old-04-tw-backdrop-grayscale:  ;
+  --w16s3-wf-old-04-tw-backdrop-hue-rotate:  ;
+  --w16s3-wf-old-04-tw-backdrop-invert:  ;
+  --w16s3-wf-old-04-tw-backdrop-opacity:  ;
+  --w16s3-wf-old-04-tw-backdrop-saturate:  ;
+  --w16s3-wf-old-04-tw-backdrop-sepia:  ;
+  --w16s3-wf-old-04-tw-contain-size:  ;
+  --w16s3-wf-old-04-tw-contain-layout:  ;
+  --w16s3-wf-old-04-tw-contain-paint:  ;
+  --w16s3-wf-old-04-tw-contain-style:  ;
+}
+
+:where([data-psb-instance="w16s3-wf-old-04"])::backdrop {
+  --w16s3-wf-old-04-tw-border-spacing-x: 0;
+  --w16s3-wf-old-04-tw-border-spacing-y: 0;
+  --w16s3-wf-old-04-tw-translate-x: 0;
+  --w16s3-wf-old-04-tw-translate-y: 0;
+  --w16s3-wf-old-04-tw-rotate: 0;
+  --w16s3-wf-old-04-tw-skew-x: 0;
+  --w16s3-wf-old-04-tw-skew-y: 0;
+  --w16s3-wf-old-04-tw-scale-x: 1;
+  --w16s3-wf-old-04-tw-scale-y: 1;
+  --w16s3-wf-old-04-tw-pan-x:  ;
+  --w16s3-wf-old-04-tw-pan-y:  ;
+  --w16s3-wf-old-04-tw-pinch-zoom:  ;
+  --w16s3-wf-old-04-tw-scroll-snap-strictness: proximity;
+  --w16s3-wf-old-04-tw-gradient-from-position:  ;
+  --w16s3-wf-old-04-tw-gradient-via-position:  ;
+  --w16s3-wf-old-04-tw-gradient-to-position:  ;
+  --w16s3-wf-old-04-tw-ordinal:  ;
+  --w16s3-wf-old-04-tw-slashed-zero:  ;
+  --w16s3-wf-old-04-tw-numeric-figure:  ;
+  --w16s3-wf-old-04-tw-numeric-spacing:  ;
+  --w16s3-wf-old-04-tw-numeric-fraction:  ;
+  --w16s3-wf-old-04-tw-ring-inset:  ;
+  --w16s3-wf-old-04-tw-ring-offset-width: 0px;
+  --w16s3-wf-old-04-tw-ring-offset-color: #fff;
+  --w16s3-wf-old-04-tw-ring-color: rgb(59 130 246 / 0.5);
+  --w16s3-wf-old-04-tw-ring-offset-shadow: 0 0 #0000;
+  --w16s3-wf-old-04-tw-ring-shadow: 0 0 #0000;
+  --w16s3-wf-old-04-tw-shadow: 0 0 #0000;
+  --w16s3-wf-old-04-tw-shadow-colored: 0 0 #0000;
+  --w16s3-wf-old-04-tw-blur:  ;
+  --w16s3-wf-old-04-tw-brightness:  ;
+  --w16s3-wf-old-04-tw-contrast:  ;
+  --w16s3-wf-old-04-tw-grayscale:  ;
+  --w16s3-wf-old-04-tw-hue-rotate:  ;
+  --w16s3-wf-old-04-tw-invert:  ;
+  --w16s3-wf-old-04-tw-saturate:  ;
+  --w16s3-wf-old-04-tw-sepia:  ;
+  --w16s3-wf-old-04-tw-drop-shadow:  ;
+  --w16s3-wf-old-04-tw-backdrop-blur:  ;
+  --w16s3-wf-old-04-tw-backdrop-brightness:  ;
+  --w16s3-wf-old-04-tw-backdrop-contrast:  ;
+  --w16s3-wf-old-04-tw-backdrop-grayscale:  ;
+  --w16s3-wf-old-04-tw-backdrop-hue-rotate:  ;
+  --w16s3-wf-old-04-tw-backdrop-invert:  ;
+  --w16s3-wf-old-04-tw-backdrop-opacity:  ;
+  --w16s3-wf-old-04-tw-backdrop-saturate:  ;
+  --w16s3-wf-old-04-tw-backdrop-sepia:  ;
+  --w16s3-wf-old-04-tw-contain-size:  ;
+  --w16s3-wf-old-04-tw-contain-layout:  ;
+  --w16s3-wf-old-04-tw-contain-paint:  ;
+  --w16s3-wf-old-04-tw-contain-style:  ;
+}
+
+/*
+! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com
+*/
+
+/*
+1. Prevent padding and border from affecting element width. (https://github.com/mozdevs/cssremedy/issues/4)
+2. Allow adding a border to an element by just adding a border-width. (https://github.com/tailwindcss/tailwindcss/pull/116)
+*/
+
+*:where([data-psb-instance="w16s3-wf-old-04"]),:where([data-psb-instance="w16s3-wf-old-04"])
+::before,:where([data-psb-instance="w16s3-wf-old-04"])
+::after {
+  box-sizing: border-box;
+  /* 1 */
+  border-width: 0;
+  /* 2 */
+  border-style: solid;
+  /* 2 */
+  border-color: #e5e7eb;
+  /* 2 */
+}
+
+:where([data-psb-instance="w16s3-wf-old-04"])::before,:where([data-psb-instance="w16s3-wf-old-04"])
+::after {
+  --w16s3-wf-old-04-tw-content: '';
+}
+
+/*
+1. Use a consistent sensible line-height in all browsers.
+2. Prevent adjustments of font size after orientation changes in iOS.
+3. Use a more readable tab size.
+4. Use the user's configured `sans` font-family by default.
+5. Use the user's configured `sans` font-feature-settings by default.
+6. Use the user's configured `sans` font-variation-settings by default.
+7. Disable tap highlights on iOS
+*/
+
+:where([data-psb-root="w16s3-wf-old-04"]),
+:host:where([data-psb-instance="w16s3-wf-old-04"]) {
+  line-height: 1.5;
+  /* 1 */
+  -webkit-text-size-adjust: 100%;
+  /* 2 */
+  -moz-tab-size: 4;
+  /* 3 */
+  -o-tab-size: 4;
+     tab-size: 4;
+  /* 3 */
+  font-family: Space Grotesk, sans-serif;
+  /* 4 */
+  font-feature-settings: normal;
+  /* 5 */
+  font-variation-settings: normal;
+  /* 6 */
+  -webkit-tap-highlight-color: transparent;
+  /* 7 */
+}
+
+/*
+1. Remove the margin in all browsers.
+2. Inherit line-height from `html` so users can set them as a class directly on the `html` element.
+*/
+
+:where([data-psb-root="w16s3-wf-old-04"]) {
+  margin: 0;
+  /* 1 */
+  line-height: 1.5;
+  /* 2 */
+}
+
+/*
+1. Add the correct height in Firefox.
+2. Correct the inheritance of border color in Firefox. (https://bugzilla.mozilla.org/show_bug.cgi?id=190655)
+3. Ensure horizontal rules are visible by default.
+*/
+
+hr:where([data-psb-instance="w16s3-wf-old-04"]) {
+  height: 0;
+  /* 1 */
+  color: inherit;
+  /* 2 */
+  border-top-width: 1px;
+  /* 3 */
+}
+
+/*
+Add the correct text decoration in Chrome, Edge, and Safari.
+*/
+
+abbr:where([data-psb-instance="w16s3-wf-old-04"]):where([title]:where([data-psb-instance="w16s3-wf-old-04"])) {
+  -webkit-text-decoration: underline dotted;
+          text-decoration: underline dotted;
+}
+
+/*
+Remove the default font size and weight for headings.
+*/
+
+h1:where([data-psb-instance="w16s3-wf-old-04"]),
+h2:where([data-psb-instance="w16s3-wf-old-04"]),
+h3:where([data-psb-instance="w16s3-wf-old-04"]),
+h4:where([data-psb-instance="w16s3-wf-old-04"]),
+h5:where([data-psb-instance="w16s3-wf-old-04"]),
+h6:where([data-psb-instance="w16s3-wf-old-04"]) {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+/*
+Reset links to optimize for opt-in styling instead of opt-out.
+*/
+
+a:where([data-psb-instance="w16s3-wf-old-04"]) {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+/*
+Add the correct font weight in Edge and Safari.
+*/
+
+b:where([data-psb-instance="w16s3-wf-old-04"]),
+strong:where([data-psb-instance="w16s3-wf-old-04"]) {
+  font-weight: bolder;
+}
+
+/*
+1. Use the user's configured `mono` font-family by default.
+2. Use the user's configured `mono` font-feature-settings by default.
+3. Use the user's configured `mono` font-variation-settings by default.
+4. Correct the odd `em` font sizing in all browsers.
+*/
+
+code:where([data-psb-instance="w16s3-wf-old-04"]),
+kbd:where([data-psb-instance="w16s3-wf-old-04"]),
+samp:where([data-psb-instance="w16s3-wf-old-04"]),
+pre:where([data-psb-instance="w16s3-wf-old-04"]) {
+  font-family: Space Grotesk, monospace;
+  /* 1 */
+  font-feature-settings: normal;
+  /* 2 */
+  font-variation-settings: normal;
+  /* 3 */
+  font-size: 1em;
+  /* 4 */
+}
+
+/*
+Add the correct font size in all browsers.
+*/
+
+small:where([data-psb-instance="w16s3-wf-old-04"]) {
+  font-size: 80%;
+}
+
+/*
+Prevent `sub` and `sup` elements from affecting the line height in all browsers.
+*/
+
+sub:where([data-psb-instance="w16s3-wf-old-04"]),
+sup:where([data-psb-instance="w16s3-wf-old-04"]) {
+  font-size: 75%;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+
+sub:where([data-psb-instance="w16s3-wf-old-04"]) {
+  bottom: -0.25em;
+}
+
+sup:where([data-psb-instance="w16s3-wf-old-04"]) {
+  top: -0.5em;
+}
+
+/*
+1. Remove text indentation from table contents in Chrome and Safari. (https://bugs.chromium.org/p/chromium/issues/detail?id=999088, https://bugs.webkit.org/show_bug.cgi?id=201297)
+2. Correct table border color inheritance in all Chrome and Safari. (https://bugs.chromium.org/p/chromium/issues/detail?id=935729, https://bugs.webkit.org/show_bug.cgi?id=195016)
+3. Remove gaps between table borders by default.
+*/
+
+table:where([data-psb-instance="w16s3-wf-old-04"]) {
+  text-indent: 0;
+  /* 1 */
+  border-color: inherit;
+  /* 2 */
+  border-collapse: collapse;
+  /* 3 */
+}
+
+/*
+1. Change the font styles in all browsers.
+2. Remove the margin in Firefox and Safari.
+3. Remove default padding in all browsers.
+*/
+
+button:where([data-psb-instance="w16s3-wf-old-04"]),
+input:where([data-psb-instance="w16s3-wf-old-04"]),
+optgroup:where([data-psb-instance="w16s3-wf-old-04"]),
+select:where([data-psb-instance="w16s3-wf-old-04"]),
+textarea:where([data-psb-instance="w16s3-wf-old-04"]) {
+  font-family: inherit;
+  /* 1 */
+  font-feature-settings: inherit;
+  /* 1 */
+  font-variation-settings: inherit;
+  /* 1 */
+  font-size: 100%;
+  /* 1 */
+  font-weight: inherit;
+  /* 1 */
+  line-height: inherit;
+  /* 1 */
+  letter-spacing: inherit;
+  /* 1 */
+  color: inherit;
+  /* 1 */
+  margin: 0;
+  /* 2 */
+  padding: 0;
+  /* 3 */
+}
+
+/*
+Remove the inheritance of text transform in Edge and Firefox.
+*/
+
+button:where([data-psb-instance="w16s3-wf-old-04"]),
+select:where([data-psb-instance="w16s3-wf-old-04"]) {
+  text-transform: none;
+}
+
+/*
+1. Correct the inability to style clickable types in iOS and Safari.
+2. Remove default button styles.
+*/
+
+button:where([data-psb-instance="w16s3-wf-old-04"]),
+input:where([data-psb-instance="w16s3-wf-old-04"]):where([type='button']:where([data-psb-instance="w16s3-wf-old-04"])),
+input:where([data-psb-instance="w16s3-wf-old-04"]):where([type='reset']:where([data-psb-instance="w16s3-wf-old-04"])),
+input:where([data-psb-instance="w16s3-wf-old-04"]):where([type='submit']:where([data-psb-instance="w16s3-wf-old-04"])) {
+  -webkit-appearance: button;
+  /* 1 */
+  background-color: transparent;
+  /* 2 */
+  background-image: none;
+  /* 2 */
+}
+
+/*
+Use the modern Firefox focus style for all focusable elements.
+*/
+
+:-moz-focusring:where([data-psb-instance="w16s3-wf-old-04"]) {
+  outline: auto;
+}
+
+/*
+Remove the additional `:invalid` styles in Firefox. (https://github.com/mozilla/gecko-dev/blob/2f9eacd9d3d995c937b4251a5557d95d494c9be1/layout/style/res/forms.css#L728-L737)
+*/
+
+:-moz-ui-invalid:where([data-psb-instance="w16s3-wf-old-04"]) {
+  box-shadow: none;
+}
+
+/*
+Add the correct vertical alignment in Chrome and Firefox.
+*/
+
+progress:where([data-psb-instance="w16s3-wf-old-04"]) {
+  vertical-align: baseline;
+}
+
+/*
+Correct the cursor style of increment and decrement buttons in Safari.
+*/
+
+:where([data-psb-instance="w16s3-wf-old-04"])::-webkit-inner-spin-button,:where([data-psb-instance="w16s3-wf-old-04"])
+::-webkit-outer-spin-button {
+  height: auto;
+}
+
+/*
+1. Correct the odd appearance in Chrome and Safari.
+2. Correct the outline style in Safari.
+*/
+
+[type='search']:where([data-psb-instance="w16s3-wf-old-04"]) {
+  -webkit-appearance: textfield;
+  /* 1 */
+  outline-offset: -2px;
+  /* 2 */
+}
+
+/*
+Remove the inner padding in Chrome and Safari on macOS.
+*/
+
+:where([data-psb-instance="w16s3-wf-old-04"])::-webkit-search-decoration {
+  -webkit-appearance: none;
+}
+
+/*
+1. Correct the inability to style clickable types in iOS and Safari.
+2. Change font properties to `inherit` in Safari.
+*/
+
+:where([data-psb-instance="w16s3-wf-old-04"])::-webkit-file-upload-button {
+  -webkit-appearance: button;
+  /* 1 */
+  font: inherit;
+  /* 2 */
+}
+
+/*
+Add the correct display in Chrome and Safari.
+*/
+
+summary:where([data-psb-instance="w16s3-wf-old-04"]) {
+  display: list-item;
+}
+
+/*
+Removes the default spacing and border for appropriate elements.
+*/
+
+blockquote:where([data-psb-instance="w16s3-wf-old-04"]),
+dl:where([data-psb-instance="w16s3-wf-old-04"]),
+dd:where([data-psb-instance="w16s3-wf-old-04"]),
+h1:where([data-psb-instance="w16s3-wf-old-04"]),
+h2:where([data-psb-instance="w16s3-wf-old-04"]),
+h3:where([data-psb-instance="w16s3-wf-old-04"]),
+h4:where([data-psb-instance="w16s3-wf-old-04"]),
+h5:where([data-psb-instance="w16s3-wf-old-04"]),
+h6:where([data-psb-instance="w16s3-wf-old-04"]),
+hr:where([data-psb-instance="w16s3-wf-old-04"]),
+figure:where([data-psb-instance="w16s3-wf-old-04"]),
+p:where([data-psb-instance="w16s3-wf-old-04"]),
+pre:where([data-psb-instance="w16s3-wf-old-04"]) {
+  margin: 0;
+}
+
+fieldset:where([data-psb-instance="w16s3-wf-old-04"]) {
+  margin: 0;
+  padding: 0;
+}
+
+legend:where([data-psb-instance="w16s3-wf-old-04"]) {
+  padding: 0;
+}
+
+ol:where([data-psb-instance="w16s3-wf-old-04"]),
+ul:where([data-psb-instance="w16s3-wf-old-04"]),
+menu:where([data-psb-instance="w16s3-wf-old-04"]) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/*
+Reset default styling for dialogs.
+*/
+
+dialog:where([data-psb-instance="w16s3-wf-old-04"]) {
+  padding: 0;
+}
+
+/*
+Prevent resizing textareas horizontally by default.
+*/
+
+textarea:where([data-psb-instance="w16s3-wf-old-04"]) {
+  resize: vertical;
+}
+
+/*
+1. Reset the default placeholder opacity in Firefox. (https://github.com/tailwindlabs/tailwindcss/issues/3300)
+2. Set the default placeholder color to the user's configured gray 400 color.
+*/
+
+input:where([data-psb-instance="w16s3-wf-old-04"])::-moz-placeholder, textarea:where([data-psb-instance="w16s3-wf-old-04"])::-moz-placeholder {
+  opacity: 1;
+  /* 1 */
+  color: #9ca3af;
+  /* 2 */
+}
+
+input:where([data-psb-instance="w16s3-wf-old-04"])::placeholder,
+textarea:where([data-psb-instance="w16s3-wf-old-04"])::placeholder {
+  opacity: 1;
+  /* 1 */
+  color: #9ca3af;
+  /* 2 */
+}
+
+/*
+Set the default cursor for buttons.
+*/
+
+button:where([data-psb-instance="w16s3-wf-old-04"]),
+[role="button"]:where([data-psb-instance="w16s3-wf-old-04"]) {
+  cursor: pointer;
+}
+
+/*
+Make sure disabled buttons don't get the pointer cursor.
+*/
+
+:disabled:where([data-psb-instance="w16s3-wf-old-04"]) {
+  cursor: default;
+}
+
+/*
+1. Make replaced elements `display: block` by default. (https://github.com/mozdevs/cssremedy/issues/14)
+2. Add `vertical-align: middle` to align replaced elements more sensibly by default. (https://github.com/jensimmons/cssremedy/issues/14#issuecomment-634934210)
+   This can trigger a poorly considered lint error in some tools but is included by design.
+*/
+
+img:where([data-psb-instance="w16s3-wf-old-04"]),
+svg:where([data-psb-instance="w16s3-wf-old-04"]),
+video:where([data-psb-instance="w16s3-wf-old-04"]),
+canvas:where([data-psb-instance="w16s3-wf-old-04"]),
+audio:where([data-psb-instance="w16s3-wf-old-04"]),
+iframe:where([data-psb-instance="w16s3-wf-old-04"]),
+embed:where([data-psb-instance="w16s3-wf-old-04"]),
+object:where([data-psb-instance="w16s3-wf-old-04"]) {
+  display: block;
+  /* 1 */
+  vertical-align: middle;
+  /* 2 */
+}
+
+/*
+Constrain images and videos to the parent width and preserve their intrinsic aspect ratio. (https://github.com/mozdevs/cssremedy/issues/14)
+*/
+
+img:where([data-psb-instance="w16s3-wf-old-04"]),
+video:where([data-psb-instance="w16s3-wf-old-04"]) {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Make elements with the HTML hidden attribute stay hidden by default */
+
+[hidden]:where(:not([hidden="until-found"]:where([data-psb-instance="w16s3-wf-old-04"])):where([data-psb-instance="w16s3-wf-old-04"])):where([data-psb-instance="w16s3-wf-old-04"]) {
+  display: none;
+}
+
+.pointer-events-none:where([data-psb-instance="w16s3-wf-old-04"]) {
+  pointer-events: none;
+}
+
+.relative:where([data-psb-instance="w16s3-wf-old-04"]) {
+  position: relative;
+}
+
+.col-span-2:where([data-psb-instance="w16s3-wf-old-04"]) {
+  grid-column: span 2 / span 2;
+}
+
+.mx-auto:where([data-psb-instance="w16s3-wf-old-04"]) {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.mb-10:where([data-psb-instance="w16s3-wf-old-04"]) {
+  margin-bottom: 2.5rem;
+}
+
+.ml-3:where([data-psb-instance="w16s3-wf-old-04"]) {
+  margin-left: 0.75rem;
+}
+
+.mt-16:where([data-psb-instance="w16s3-wf-old-04"]) {
+  margin-top: 4rem;
+}
+
+.inline-block:where([data-psb-instance="w16s3-wf-old-04"]) {
+  display: inline-block;
+}
+
+.flex:where([data-psb-instance="w16s3-wf-old-04"]) {
+  display: flex;
+}
+
+.grid:where([data-psb-instance="w16s3-wf-old-04"]) {
+  display: grid;
+}
+
+.hidden:where([data-psb-instance="w16s3-wf-old-04"]) {
+  display: none;
+}
+
+.aspect-\[16\/10\]:where([data-psb-instance="w16s3-wf-old-04"]) {
+  aspect-ratio: 16/10;
+}
+
+.aspect-\[3\/4\]:where([data-psb-instance="w16s3-wf-old-04"]) {
+  aspect-ratio: 3/4;
+}
+
+.h-1\.5:where([data-psb-instance="w16s3-wf-old-04"]) {
+  height: 0.375rem;
+}
+
+.h-2:where([data-psb-instance="w16s3-wf-old-04"]) {
+  height: 0.5rem;
+}
+
+.h-3:where([data-psb-instance="w16s3-wf-old-04"]) {
+  height: 0.75rem;
+}
+
+.h-full:where([data-psb-instance="w16s3-wf-old-04"]) {
+  height: 100%;
+}
+
+.min-h-screen:where([data-psb-instance="w16s3-wf-old-04"]) {
+  min-height: 100vh;
+}
+
+.w-1\.5:where([data-psb-instance="w16s3-wf-old-04"]) {
+  width: 0.375rem;
+}
+
+.w-2:where([data-psb-instance="w16s3-wf-old-04"]) {
+  width: 0.5rem;
+}
+
+.w-\[1px\]:where([data-psb-instance="w16s3-wf-old-04"]) {
+  width: 1px;
+}
+
+.w-full:where([data-psb-instance="w16s3-wf-old-04"]) {
+  width: 100%;
+}
+
+.max-w-\[1800px\]:where([data-psb-instance="w16s3-wf-old-04"]) {
+  max-width: 1800px;
+}
+
+.shrink-0:where([data-psb-instance="w16s3-wf-old-04"]) {
+  flex-shrink: 0;
+}
+
+@keyframes w16s3-wf-old-04-pulse {
+  50% {
+    opacity: .5;
+  }
+}
+
+.animate-pulse:where([data-psb-instance="w16s3-wf-old-04"]) {
+  animation: w16s3-wf-old-04-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes w16s3-wf-old-04-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin:where([data-psb-instance="w16s3-wf-old-04"]) {
+  animation: w16s3-wf-old-04-spin 1s linear infinite;
+}
+
+.cursor-pointer:where([data-psb-instance="w16s3-wf-old-04"]) {
+  cursor: pointer;
+}
+
+.select-none:where([data-psb-instance="w16s3-wf-old-04"]) {
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          user-select: none;
+}
+
+.grid-cols-1:where([data-psb-instance="w16s3-wf-old-04"]) {
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+}
+
+.flex-col:where([data-psb-instance="w16s3-wf-old-04"]) {
+  flex-direction: column;
+}
+
+.items-center:where([data-psb-instance="w16s3-wf-old-04"]) {
+  align-items: center;
+}
+
+.justify-between:where([data-psb-instance="w16s3-wf-old-04"]) {
+  justify-content: space-between;
+}
+
+.gap-1\.5:where([data-psb-instance="w16s3-wf-old-04"]) {
+  gap: 0.375rem;
+}
+
+.gap-2:where([data-psb-instance="w16s3-wf-old-04"]) {
+  gap: 0.5rem;
+}
+
+.gap-3:where([data-psb-instance="w16s3-wf-old-04"]) {
+  gap: 0.75rem;
+}
+
+.gap-4:where([data-psb-instance="w16s3-wf-old-04"]) {
+  gap: 1rem;
+}
+
+.gap-6:where([data-psb-instance="w16s3-wf-old-04"]) {
+  gap: 1.5rem;
+}
+
+.gap-8:where([data-psb-instance="w16s3-wf-old-04"]) {
+  gap: 2rem;
+}
+
+.overflow-hidden:where([data-psb-instance="w16s3-wf-old-04"]) {
+  overflow: hidden;
+}
+
+.truncate:where([data-psb-instance="w16s3-wf-old-04"]) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.border:where([data-psb-instance="w16s3-wf-old-04"]) {
+  border-width: 1px;
+}
+
+.border-b:where([data-psb-instance="w16s3-wf-old-04"]) {
+  border-bottom-width: 1px;
+}
+
+.border-t:where([data-psb-instance="w16s3-wf-old-04"]) {
+  border-top-width: 1px;
+}
+
+.border-surface-variant:where([data-psb-instance="w16s3-wf-old-04"]) {
+  --w16s3-wf-old-04-tw-border-opacity: 1;
+  border-color: rgb(52 53 54 / var(--w16s3-wf-old-04-tw-border-opacity, 1));
+}
+
+.border-surface-variant\/40:where([data-psb-instance="w16s3-wf-old-04"]) {
+  border-color: rgb(52 53 54 / 0.4);
+}
+
+.border-surface-variant\/50:where([data-psb-instance="w16s3-wf-old-04"]) {
+  border-color: rgb(52 53 54 / 0.5);
+}
+
+.bg-background:where([data-psb-instance="w16s3-wf-old-04"]) {
+  --w16s3-wf-old-04-tw-bg-opacity: 1;
+  background-color: rgb(18 19 20 / var(--w16s3-wf-old-04-tw-bg-opacity, 1));
+}
+
+.bg-primary:where([data-psb-instance="w16s3-wf-old-04"]) {
+  --w16s3-wf-old-04-tw-bg-opacity: 1;
+  background-color: rgb(255 233 176 / var(--w16s3-wf-old-04-tw-bg-opacity, 1));
+}
+
+.bg-primary-container:where([data-psb-instance="w16s3-wf-old-04"]) {
+  --w16s3-wf-old-04-tw-bg-opacity: 1;
+  background-color: rgb(242 202 80 / var(--w16s3-wf-old-04-tw-bg-opacity, 1));
+}
+
+.bg-surface-container-highest:where([data-psb-instance="w16s3-wf-old-04"]) {
+  --w16s3-wf-old-04-tw-bg-opacity: 1;
+  background-color: rgb(52 53 54 / var(--w16s3-wf-old-04-tw-bg-opacity, 1));
+}
+
+.bg-surface-container-lowest:where([data-psb-instance="w16s3-wf-old-04"]) {
+  --w16s3-wf-old-04-tw-bg-opacity: 1;
+  background-color: rgb(13 14 15 / var(--w16s3-wf-old-04-tw-bg-opacity, 1));
+}
+
+.bg-surface-lowest:where([data-psb-instance="w16s3-wf-old-04"]) {
+  --w16s3-wf-old-04-tw-bg-opacity: 1;
+  background-color: rgb(13 14 15 / var(--w16s3-wf-old-04-tw-bg-opacity, 1));
+}
+
+.bg-surface-variant:where([data-psb-instance="w16s3-wf-old-04"]) {
+  --w16s3-wf-old-04-tw-bg-opacity: 1;
+  background-color: rgb(52 53 54 / var(--w16s3-wf-old-04-tw-bg-opacity, 1));
+}
+
+.object-cover:where([data-psb-instance="w16s3-wf-old-04"]) {
+  -o-object-fit: cover;
+     object-fit: cover;
+}
+
+.px-3:where([data-psb-instance="w16s3-wf-old-04"]) {
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}
+
+.px-3\.5:where([data-psb-instance="w16s3-wf-old-04"]) {
+  padding-left: 0.875rem;
+  padding-right: 0.875rem;
+}
+
+.px-4:where([data-psb-instance="w16s3-wf-old-04"]) {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+.py-1:where([data-psb-instance="w16s3-wf-old-04"]) {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+.py-10:where([data-psb-instance="w16s3-wf-old-04"]) {
+  padding-top: 2.5rem;
+  padding-bottom: 2.5rem;
+}
+
+.py-2\.5:where([data-psb-instance="w16s3-wf-old-04"]) {
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+}
+
+.pb-5:where([data-psb-instance="w16s3-wf-old-04"]) {
+  padding-bottom: 1.25rem;
+}
+
+.pt-6:where([data-psb-instance="w16s3-wf-old-04"]) {
+  padding-top: 1.5rem;
+}
+
+.font-mono:where([data-psb-instance="w16s3-wf-old-04"]) {
+  font-family: Space Grotesk, monospace;
+}
+
+.font-sans:where([data-psb-instance="w16s3-wf-old-04"]) {
+  font-family: Space Grotesk, sans-serif;
+}
+
+.text-\[11px\]:where([data-psb-instance="w16s3-wf-old-04"]) {
+  font-size: 11px;
+}
+
+.text-\[13px\]:where([data-psb-instance="w16s3-wf-old-04"]) {
+  font-size: 13px;
+}
+
+.text-xs:where([data-psb-instance="w16s3-wf-old-04"]) {
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.font-medium:where([data-psb-instance="w16s3-wf-old-04"]) {
+  font-weight: 500;
+}
+
+.uppercase:where([data-psb-instance="w16s3-wf-old-04"]) {
+  text-transform: uppercase;
+}
+
+.tracking-\[0\.2em\]:where([data-psb-instance="w16s3-wf-old-04"]) {
+  letter-spacing: 0.2em;
+}
+
+.tracking-wider:where([data-psb-instance="w16s3-wf-old-04"]) {
+  letter-spacing: 0.05em;
+}
+
+.tracking-widest:where([data-psb-instance="w16s3-wf-old-04"]) {
+  letter-spacing: 0.1em;
+}
+
+.text-on-surface:where([data-psb-instance="w16s3-wf-old-04"]) {
+  --w16s3-wf-old-04-tw-text-opacity: 1;
+  color: rgb(227 226 227 / var(--w16s3-wf-old-04-tw-text-opacity, 1));
+}
+
+.text-on-surface-variant:where([data-psb-instance="w16s3-wf-old-04"]) {
+  --w16s3-wf-old-04-tw-text-opacity: 1;
+  color: rgb(208 197 175 / var(--w16s3-wf-old-04-tw-text-opacity, 1));
+}
+
+.text-outline-strong:where([data-psb-instance="w16s3-wf-old-04"]) {
+  --w16s3-wf-old-04-tw-text-opacity: 1;
+  color: rgb(153 144 124 / var(--w16s3-wf-old-04-tw-text-opacity, 1));
+}
+
+.text-primary:where([data-psb-instance="w16s3-wf-old-04"]) {
+  --w16s3-wf-old-04-tw-text-opacity: 1;
+  color: rgb(255 233 176 / var(--w16s3-wf-old-04-tw-text-opacity, 1));
+}
+
+.text-secondary:where([data-psb-instance="w16s3-wf-old-04"]) {
+  --w16s3-wf-old-04-tw-text-opacity: 1;
+  color: rgb(233 193 118 / var(--w16s3-wf-old-04-tw-text-opacity, 1));
+}
+
+.text-surface-variant:where([data-psb-instance="w16s3-wf-old-04"]) {
+  --w16s3-wf-old-04-tw-text-opacity: 1;
+  color: rgb(52 53 54 / var(--w16s3-wf-old-04-tw-text-opacity, 1));
+}
+
+.antialiased:where([data-psb-instance="w16s3-wf-old-04"]) {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.shadow:where([data-psb-instance="w16s3-wf-old-04"]) {
+  --w16s3-wf-old-04-tw-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --w16s3-wf-old-04-tw-shadow-colored: 0 1px 3px 0 var(--w16s3-wf-old-04-tw-shadow-color), 0 1px 2px -1px var(--w16s3-wf-old-04-tw-shadow-color);
+  box-shadow: var(--w16s3-wf-old-04-tw-ring-offset-shadow, 0 0 #0000), var(--w16s3-wf-old-04-tw-ring-shadow, 0 0 #0000), var(--w16s3-wf-old-04-tw-shadow);
+}
+
+.outline:where([data-psb-instance="w16s3-wf-old-04"]) {
+  outline-style: solid;
+}
+
+.transition-all:where([data-psb-instance="w16s3-wf-old-04"]) {
+  transition-property: all;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+.transition-colors:where([data-psb-instance="w16s3-wf-old-04"]) {
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+.transition-transform:where([data-psb-instance="w16s3-wf-old-04"]) {
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+.duration-200:where([data-psb-instance="w16s3-wf-old-04"]) {
+  transition-duration: 200ms;
+}
+
+.duration-300:where([data-psb-instance="w16s3-wf-old-04"]) {
+  transition-duration: 300ms;
+}
+
+.duration-700:where([data-psb-instance="w16s3-wf-old-04"]) {
+  transition-duration: 700ms;
+}
+
+.ease-out:where([data-psb-instance="w16s3-wf-old-04"]) {
+  transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+}
+
+.selection\:bg-primary-container:where([data-psb-instance="w16s3-wf-old-04"]) *:where([data-psb-instance="w16s3-wf-old-04"])::-moz-selection {
+  --w16s3-wf-old-04-tw-bg-opacity: 1;
+  background-color: rgb(242 202 80 / var(--w16s3-wf-old-04-tw-bg-opacity, 1));
+}
+
+.selection\:bg-primary-container:where([data-psb-instance="w16s3-wf-old-04"]) *:where([data-psb-instance="w16s3-wf-old-04"])::selection {
+  --w16s3-wf-old-04-tw-bg-opacity: 1;
+  background-color: rgb(242 202 80 / var(--w16s3-wf-old-04-tw-bg-opacity, 1));
+}
+
+.selection\:text-on-primary:where([data-psb-instance="w16s3-wf-old-04"]) *:where([data-psb-instance="w16s3-wf-old-04"])::-moz-selection {
+  --w16s3-wf-old-04-tw-text-opacity: 1;
+  color: rgb(61 47 0 / var(--w16s3-wf-old-04-tw-text-opacity, 1));
+}
+
+.selection\:text-on-primary:where([data-psb-instance="w16s3-wf-old-04"]) *:where([data-psb-instance="w16s3-wf-old-04"])::selection {
+  --w16s3-wf-old-04-tw-text-opacity: 1;
+  color: rgb(61 47 0 / var(--w16s3-wf-old-04-tw-text-opacity, 1));
+}
+
+.selection\:bg-primary-container:where([data-psb-instance="w16s3-wf-old-04"])::-moz-selection {
+  --w16s3-wf-old-04-tw-bg-opacity: 1;
+  background-color: rgb(242 202 80 / var(--w16s3-wf-old-04-tw-bg-opacity, 1));
+}
+
+.selection\:bg-primary-container:where([data-psb-instance="w16s3-wf-old-04"])::selection {
+  --w16s3-wf-old-04-tw-bg-opacity: 1;
+  background-color: rgb(242 202 80 / var(--w16s3-wf-old-04-tw-bg-opacity, 1));
+}
+
+.selection\:text-on-primary:where([data-psb-instance="w16s3-wf-old-04"])::-moz-selection {
+  --w16s3-wf-old-04-tw-text-opacity: 1;
+  color: rgb(61 47 0 / var(--w16s3-wf-old-04-tw-text-opacity, 1));
+}
+
+.selection\:text-on-primary:where([data-psb-instance="w16s3-wf-old-04"])::selection {
+  --w16s3-wf-old-04-tw-text-opacity: 1;
+  color: rgb(61 47 0 / var(--w16s3-wf-old-04-tw-text-opacity, 1));
+}
+
+.hover\:border-outline-strong:hover:where([data-psb-instance="w16s3-wf-old-04"]) {
+  --w16s3-wf-old-04-tw-border-opacity: 1;
+  border-color: rgb(153 144 124 / var(--w16s3-wf-old-04-tw-border-opacity, 1));
+}
+
+.hover\:text-on-surface:hover:where([data-psb-instance="w16s3-wf-old-04"]) {
+  --w16s3-wf-old-04-tw-text-opacity: 1;
+  color: rgb(227 226 227 / var(--w16s3-wf-old-04-tw-text-opacity, 1));
+}
+
+.hover\:text-primary:hover:where([data-psb-instance="w16s3-wf-old-04"]) {
+  --w16s3-wf-old-04-tw-text-opacity: 1;
+  color: rgb(255 233 176 / var(--w16s3-wf-old-04-tw-text-opacity, 1));
+}
+
+.group:hover:where([data-psb-instance="w16s3-wf-old-04"]) .group-hover\:scale-\[1\.02\]:where([data-psb-instance="w16s3-wf-old-04"]) {
+  --w16s3-wf-old-04-tw-scale-x: 1.02;
+  --w16s3-wf-old-04-tw-scale-y: 1.02;
+  transform: translate(var(--w16s3-wf-old-04-tw-translate-x), var(--w16s3-wf-old-04-tw-translate-y)) rotate(var(--w16s3-wf-old-04-tw-rotate)) skewX(var(--w16s3-wf-old-04-tw-skew-x)) skewY(var(--w16s3-wf-old-04-tw-skew-y)) scaleX(var(--w16s3-wf-old-04-tw-scale-x)) scaleY(var(--w16s3-wf-old-04-tw-scale-y));
+}
+
+@media (min-width: 640px) {
+  .sm\:block:where([data-psb-instance="w16s3-wf-old-04"]) {
+    display: block;
+  }
+
+  .sm\:aspect-\[21\/10\]:where([data-psb-instance="w16s3-wf-old-04"]) {
+    aspect-ratio: 21/10;
+  }
+
+  .sm\:aspect-\[4\/5\]:where([data-psb-instance="w16s3-wf-old-04"]) {
+    aspect-ratio: 4/5;
+  }
+
+  .sm\:flex-row:where([data-psb-instance="w16s3-wf-old-04"]) {
+    flex-direction: row;
+  }
+
+  .sm\:items-center:where([data-psb-instance="w16s3-wf-old-04"]) {
+    align-items: center;
+  }
+
+  .sm\:px-8:where([data-psb-instance="w16s3-wf-old-04"]) {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .md\:mb-14:where([data-psb-instance="w16s3-wf-old-04"]) {
+    margin-bottom: 3.5rem;
+  }
+
+  .md\:mt-24:where([data-psb-instance="w16s3-wf-old-04"]) {
+    margin-top: 6rem;
+  }
+
+  .md\:inline-block:where([data-psb-instance="w16s3-wf-old-04"]) {
+    display: inline-block;
+  }
+
+  .md\:grid-cols-2:where([data-psb-instance="w16s3-wf-old-04"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .md\:gap-10:where([data-psb-instance="w16s3-wf-old-04"]) {
+    gap: 2.5rem;
+  }
+
+  .md\:py-16:where([data-psb-instance="w16s3-wf-old-04"]) {
+    padding-top: 4rem;
+    padding-bottom: 4rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .lg\:col-span-2:where([data-psb-instance="w16s3-wf-old-04"]) {
+    grid-column: span 2 / span 2;
+  }
+
+  .lg\:aspect-\[3\/4\]:where([data-psb-instance="w16s3-wf-old-04"]) {
+    aspect-ratio: 3/4;
+  }
+
+  .lg\:grid-cols-3:where([data-psb-instance="w16s3-wf-old-04"]) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .lg\:gap-12:where([data-psb-instance="w16s3-wf-old-04"]) {
+    gap: 3rem;
+  }
+
+  .lg\:px-16:where([data-psb-instance="w16s3-wf-old-04"]) {
+    padding-left: 4rem;
+    padding-right: 4rem;
+  }
+}
+
+/* ---- 原稿 \3c style> 块 ---- */
+@layer w16s3-wf-old-04-base {
+      :where([data-psb-root="w16s3-wf-old-04"]),:where([data-psb-root="w16s3-wf-old-04"]) {
+        margin: 0;
+        padding: 0;
+        background-color: #121314;
+      }
+      *:where([data-psb-instance="w16s3-wf-old-04"]) {
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+    :where([data-psb-instance="w16s3-wf-old-04"])::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    :where([data-psb-instance="w16s3-wf-old-04"])::-webkit-scrollbar-track {
+      background: #121314;
+    }
+    :where([data-psb-instance="w16s3-wf-old-04"])::-webkit-scrollbar-thumb {
+      background: #343536;
+    }

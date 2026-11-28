@@ -24,9 +24,17 @@ import { join, relative, sep } from 'node:path';
 import {
   CollectionSchema,
   PageSchema,
+  PageV2Schema,
   ProjectSchema,
+  ProjectV2Schema,
+  type ProjectV2,
+  type Binding,
+  type Page,
   RESERVED_ADDRESSES,
   WorkSchema,
+  type Asset,
+  type PageV2,
+  type Project,
   checkAddressFormat,
   graphemeCount,
   type Work,
@@ -39,6 +47,10 @@ import {
   pagesDirPath,
   readFrontMatter,
   readFrontMatterBody,
+  readPageDocument,
+  readProjectDocument,
+  writeProjectV2,
+  readPageDocuments,
   worksDirPath,
   writeFrontMatter,
   writeTextAtomic,
@@ -49,8 +61,9 @@ import {
   type TrashOutcome,
   type TrashRecord,
 } from '@psb/project-io';
-import { loadLayersTolerant, withWriteLock } from '@psb/skill-cli';
+import { loadContentTolerant, loadLayersTolerant, withWriteLock } from '@psb/skill-cli';
 
+import { readProductionFamily } from './catalog.js';
 import type { ImportDeps } from './import.js';
 import {
   failureOf,
@@ -59,6 +72,7 @@ import {
   schemaFailure,
   usageFailureOf,
 } from './state.js';
+import type { Failure } from '@psb/skill-cli';
 import type { StudioFailure } from './types.js';
 
 export interface WorkContent {
@@ -242,6 +256,33 @@ export function assetUsageFromWorks(works: readonly Work[], assetId: string): As
   return { singleWorkId, seriesWorkIds };
 }
 
+/**
+ * 素材库与素材详情共用的容错读取（W16 F1-B M1：v2 只读分派）。
+ *
+ * v1 走 `loadLayersTolerant`（原行为不变）；v2 按 `loadStudioLayers`
+ * （state.ts）同款走 `loadContentTolerant` 组装素材/作品——只读不改写面。
+ * `loadBlockContentTolerant` 不在 `@psb/skill-cli` 的公开导出面上，这里不用它。
+ */
+async function loadLibraryLayers(
+  root: string,
+): Promise<
+  | { ok: true; layers: { assets: readonly Asset[]; works: readonly Work[] } }
+  | { ok: false; failure: Failure }
+> {
+  const document = await readProjectDocument(root);
+  if (!document.ok) {
+    return { ok: false, failure: { errorKind: 'diagnostics', diagnostics: document.diagnostics } };
+  }
+  if (document.value.kind === 'v1') {
+    return loadLayersTolerant(root);
+  }
+  const content = await loadContentTolerant(root, { skipPages: true });
+  return {
+    ok: true,
+    layers: { assets: content.value.assets, works: content.value.works },
+  };
+}
+
 export interface AssetDetail {
   readonly id: string;
   readonly path: string;
@@ -260,7 +301,7 @@ export async function readAssetDetail(
     return idShapeFailure(rawId);
   }
   // 容错读：某件作品的 YAML 坏了，只少一条引用，素材详情照常回。
-  const layers = await loadLayersTolerant(root);
+  const layers = await loadLibraryLayers(root);
   if (!layers.ok) {
     return failureOf(layers.failure);
   }
@@ -334,7 +375,7 @@ export async function readLibrary(
     return preconditionFailure('not-a-project');
   }
   // 容错读：坏内容文件只少一条引用/一件作品，聚合照常回。
-  const layers = await loadLayersTolerant(root);
+  const layers = await loadLibraryLayers(root);
   if (!layers.ok) {
     return failureOf(layers.failure);
   }
@@ -408,6 +449,14 @@ async function createWorkInsideLock(
   input: CreateWorkInput,
   deps: ImportDeps,
 ): Promise<ContentResult<CreatedId>> {
+  // 版本门（W16 S7 P3 G01，ADR-0078 / D-227，data-model.md §11.3-5）：v1 项目下
+  // 创建一律拒写，path 用 project.json（新 id 此刻还没生成）。首个业务步骤，
+  // 先于 v1-only `loadLayersTolerant`、素材存在性 / cover 校验、ID 与时间生成、
+  // 目录创建、schema 校验、落盘与 `onFilesWritten`。
+  const gate = await contentWriteVersionGate(root, PROJECT_FILE_NAME);
+  if (gate !== null) {
+    return gate;
+  }
   const layers = await loadLayersTolerant(root);
   if (!layers.ok) {
     return failureOf(layers.failure);
@@ -573,6 +622,14 @@ async function deleteWorkInsideLock(
   rawId: string,
   deps: ImportDeps,
 ): Promise<ContentResult<DeletedEntityPayload> | BlockedDeleteFailure> {
+  // 版本门（W16 S7 P3 G01，ADR-0078 / D-227，data-model.md §11.3-5）：v1 项目下
+  // 删除一律拒写，path 用目标作品相对路径。先于回收区写路径（业务 referenced /
+  // not-found 检查、.trash 目录与清单、.gitignore、collections.json 摘除）与
+  // `onFilesWritten`。
+  const gate = await contentWriteVersionGate(root, `${WORKS_REL_PREFIX}/${rawId}.md`);
+  if (gate !== null) {
+    return gate;
+  }
   let outcome: TrashOutcome;
   try {
     outcome = await moveWorkToTrash(root, { id: rawId, deletedAt: deps.now().toISOString() });
@@ -623,6 +680,13 @@ async function createCollectionInsideLock(
   input: CreateCollectionInput,
   deps: ImportDeps,
 ): Promise<ContentResult<CreatedId>> {
+  // 版本门（W16 S7 P3 G01，ADR-0078 / D-227，data-model.md §11.3-5）：v1 项目下
+  // 创建一律拒写，path 用合集索引相对路径。首个业务步骤，先于父合集存在性
+  // 校验、order 计算、ID 与时间生成、schema 校验、整表写回与 `onFilesWritten`。
+  const gate = await contentWriteVersionGate(root, COLLECTIONS_INDEX_REL);
+  if (gate !== null) {
+    return gate;
+  }
   const layers = await loadLayersTolerant(root);
   if (!layers.ok) {
     return failureOf(layers.failure);
@@ -700,6 +764,14 @@ async function deleteCollectionInsideLock(
   rawId: string,
   deps: ImportDeps,
 ): Promise<ContentResult<DeletedEntityPayload> | BlockedDeleteFailure> {
+  // 版本门（W16 S7 P3 G01，ADR-0078 / D-227，data-model.md §11.3-5）：v1 项目下
+  // 删除一律拒写，path 用合集索引相对路径。先于回收区写路径（业务 has-children /
+  // referenced / not-found 检查、.trash 目录与清单、.gitignore、整表写回）与
+  // `onFilesWritten`。
+  const gate = await contentWriteVersionGate(root, COLLECTIONS_INDEX_REL);
+  if (gate !== null) {
+    return gate;
+  }
   let outcome: TrashOutcome;
   try {
     outcome = await moveCollectionToTrash(root, { id: rawId, deletedAt: deps.now().toISOString() });
@@ -742,7 +814,7 @@ export async function createPage(
   const outcome = await withWriteLock(
     root,
     { appVersion: deps.appVersion },
-    { waitSeconds: 0 },
+    await pageWriteOptions(root),
     () => createPageInsideLock(root, input, deps),
   );
   if (!outcome.ok) {
@@ -756,7 +828,13 @@ async function createPageInsideLock(
   input: CreatePageInput,
   deps: ImportDeps,
 ): Promise<ContentResult<CreatedId>> {
-  const layers = await loadLayersTolerant(root);
+  // 版本门（W16 S7 P3 G01，ADR-0078 / D-227）：v1 项目下建页一律拒写，path 用
+  // project.json（此刻尚未生成 id）。先于标题/地址校验与一切落盘。
+  const gate = await contentWriteVersionGate(root, PROJECT_FILE_NAME);
+  if (gate !== null) {
+    return gate;
+  }
+  const layers = await loadPageLayers(root);
   if (!layers.ok) {
     return failureOf(layers.failure);
   }
@@ -834,13 +912,21 @@ async function createPageInsideLock(
 
   const id = deps.newId();
   const inNavigation = input.inNavigation === true;
-  const parsedPage = PageSchema.safeParse({
+  const parsedPage = (project.schemaVersion === 2 ? PageV2Schema : PageSchema).safeParse({
     id,
     kind: input.kind,
     parentId,
     title,
     intro: { [sourceLocale]: '' },
-    modules: [],
+    ...(project.schemaVersion === 2
+      ? {
+          layout: {
+            mode: 'blocks',
+            blocks: [],
+            chrome: { navigation: 'neutral', footer: 'neutral' },
+          },
+        }
+      : { modules: [] }),
     inNavigation,
     order,
     withdrawn: false,
@@ -867,7 +953,7 @@ async function createPageInsideLock(
         },
       ]
     : project.navigation;
-  const parsedProject = ProjectSchema.safeParse({ ...project, addresses, navigation });
+  const parsedProject = projectSchema(project).safeParse({ ...project, addresses, navigation });
   if (!parsedProject.success) {
     return schemaFailure(PROJECT_FILE_NAME, parsedProject.error);
   }
@@ -878,7 +964,7 @@ async function createPageInsideLock(
       join(pagesDirPath(root), `${id}.md`),
       writeFrontMatter(parsedPage.data, ''),
     );
-    await writeProject(root, parsedProject.data);
+    await writeProjectDocument(root, parsedProject.data);
   } catch (error) {
     return ioFailure(error);
   }
@@ -914,7 +1000,7 @@ export async function duplicatePage(
   const outcome = await withWriteLock(
     root,
     { appVersion: deps.appVersion },
-    { waitSeconds: 0 },
+    await pageWriteOptions(root),
     () => duplicatePageInsideLock(root, rawId, deps),
   );
   if (!outcome.ok) {
@@ -928,7 +1014,13 @@ async function duplicatePageInsideLock(
   rawId: string,
   deps: ImportDeps,
 ): Promise<ContentResult<CreatedId>> {
-  const layers = await loadLayersTolerant(root);
+  // 版本门（W16 S7 P3 G01，ADR-0078 / D-227）：v1 项目下复制页一律拒写，v1 内
+  // 既有 v2 页同样不绕过（门先于 legacy/v2 分派与一切落盘）。
+  const gate = await contentWriteVersionGate(root, `${PAGES_REL_PREFIX}/${rawId}.md`);
+  if (gate !== null) {
+    return gate;
+  }
+  const layers = await loadPageLayers(root);
   if (!layers.ok) {
     return failureOf(layers.failure);
   }
@@ -936,7 +1028,19 @@ async function duplicatePageInsideLock(
   const pages = layers.layers.pages;
   const sourceRelative = `${PAGES_REL_PREFIX}/${rawId}.md`;
   const source = pages.find((page) => page.id === rawId);
+  if (source !== undefined && 'layout' in source) {
+    const document = await readPageDocument(root, rawId);
+    return duplicateV2PageInsideLock(root, project, source, document.body, deps);
+  }
   if (source === undefined) {
+    try {
+      const document = await readPageDocument(root, rawId);
+      if (document.kind === 'v2') {
+        return duplicateV2PageInsideLock(root, project, document.value, document.body, deps);
+      }
+    } catch {
+      // A page rejected by the tolerant layer remains unavailable to this write path.
+    }
     return failureOf({
       errorKind: 'precondition',
       precondition: { reason: 'not-found', path: sourceRelative },
@@ -995,7 +1099,7 @@ async function duplicatePageInsideLock(
   if (!parsedPage.success) {
     return schemaFailure(`${PAGES_REL_PREFIX}/${id}.md`, parsedPage.error);
   }
-  const parsedProject = ProjectSchema.safeParse({ ...project, addresses });
+  const parsedProject = projectSchema(project).safeParse({ ...project, addresses });
   if (!parsedProject.success) {
     return schemaFailure(PROJECT_FILE_NAME, parsedProject.error);
   }
@@ -1009,7 +1113,124 @@ async function duplicatePageInsideLock(
       join(pagesDirPath(root), `${id}.md`),
       writeFrontMatter(parsedPage.data, body),
     );
-    await writeProject(root, parsedProject.data);
+    await writeProjectDocument(root, parsedProject.data);
+  } catch (error) {
+    return ioFailure(error);
+  }
+  deps.onFilesWritten([
+    ...toBump.map((page) => `${PAGES_REL_PREFIX}/${page.id}.md`),
+    `${PAGES_REL_PREFIX}/${id}.md`,
+    PROJECT_FILE_NAME,
+  ]);
+  return { ok: true, value: { id } };
+}
+
+async function duplicateV2PageInsideLock(
+  root: string,
+  project: Project | ProjectV2,
+  source: PageV2,
+  body: string,
+  deps: ImportDeps,
+): Promise<ContentResult<CreatedId>> {
+  const sourceRelative = `${PAGES_REL_PREFIX}/${source.id}.md`;
+  if (source.kind === 'home') {
+    return failureOf({
+      errorKind: 'precondition',
+      precondition: { reason: 'invalid-state', path: sourceRelative },
+    });
+  }
+  if (source.kind === 'detail-preset') {
+    return failureOf({
+      errorKind: 'precondition',
+      precondition: { reason: 'detail-preset-exists', path: sourceRelative },
+    });
+  }
+
+  const id = deps.newId();
+  const addresses: Record<string, Record<string, string>> = { ...project.addresses };
+  for (const [locale, table] of Object.entries(project.addresses)) {
+    const base = table[source.id];
+    if (base === undefined) continue;
+    const candidate = nextFreeAddress(base, new Set(Object.values(table)));
+    if (candidate === null) {
+      return failureOf({
+        errorKind: 'precondition',
+        precondition: { reason: 'invalid-state', path: sourceRelative },
+      });
+    }
+    addresses[locale] = { ...table, [id]: candidate };
+  }
+
+  let pageDocuments;
+  try {
+    pageDocuments = await readPageDocuments(root);
+  } catch (error) {
+    return ioFailure(error);
+  }
+  const instanceIds = new Map(
+    source.layout.blocks.map((block) => [block.instanceId, deps.newId()] as const),
+  );
+  const blocks = source.layout.blocks.map((block) => {
+    const bindings: Record<string, Binding> | undefined =
+      block.source === 'system'
+        ? undefined
+        : Object.fromEntries(
+            Object.entries(block.bindings).map(([slot, binding]): [string, Binding] => {
+              if (binding.type !== 'links') return [slot, binding];
+              return [
+                slot,
+                {
+                  ...binding,
+                  entries: binding.entries.map((entry) => {
+                    const target = entry.target;
+                    if (target.type !== 'block-anchor' || target.pageId !== source.id) {
+                      return entry;
+                    }
+                    const instanceId = instanceIds.get(target.instanceId);
+                    return instanceId === undefined
+                      ? entry
+                      : {
+                          ...entry,
+                          target: { ...target, pageId: id, instanceId },
+                        };
+                  }),
+                },
+              ];
+            }),
+          );
+    return {
+      ...block,
+      instanceId: instanceIds.get(block.instanceId) ?? block.instanceId,
+      ...(bindings === undefined ? {} : { bindings }),
+    };
+  });
+  const parsedPage = PageV2Schema.safeParse({
+    ...structuredClone(source),
+    id,
+    inNavigation: false,
+    order: source.order + 1,
+    withdrawn: false,
+    layout: { ...source.layout, blocks },
+  });
+  if (!parsedPage.success) {
+    return schemaFailure(`${PAGES_REL_PREFIX}/${id}.md`, parsedPage.error);
+  }
+  const parsedProject = projectSchema(project).safeParse({ ...project, addresses });
+  if (!parsedProject.success) {
+    return schemaFailure(PROJECT_FILE_NAME, parsedProject.error);
+  }
+
+  const toBump = pageDocuments
+    .map((document) => document.value)
+    .filter((page) => page.parentId === source.parentId && page.order > source.order)
+    .map((page) => ({ id: page.id, order: page.order }));
+  try {
+    await bumpPageOrders(root, toBump);
+    await writeTextAtomic(
+      join(pagesDirPath(root), `${id}.md`),
+      writeFrontMatter(parsedPage.data, body),
+    );
+    await writeProjectDocument(root, parsedProject.data);
   } catch (error) {
     return ioFailure(error);
   }
@@ -1063,19 +1284,28 @@ async function bumpPageOrders(
 }
 
 /**
- * 结构改写被拦下的失败信封（studio-http.md §3 的 structure / address 行）：
+ * 结构改写被拦下的失败信封（studio-http.md §3 的 structure / address / set-home 行）：
  * 改父级或改地址导致（子）页地址前缀不再合法（I-07）时给 `precondition` /
  * `invalid-state` + 信封顶层 `children`（不再合法的页面 id；与删除守卫同形，
  * D-134 顶层机器字段，界面翻译成标题回显）。级联改写地址不在写路径（ADR-0056）。
+ * ADR-0087 / D-244 增补改址守卫原因 `entry-address-protected`（站点入口地址不得
+ * 改走）；ADR-0087 / D-243 增补接任板块不兼容的顶层 `incompatible`（逐页指名，
+ * 机器数据，翻译在界面）。
  */
+export interface IncompatiblePageBlocks {
+  readonly pageId: string;
+  readonly blocks: readonly string[];
+}
+
 export interface BlockedPageStructureFailure {
   readonly ok: false;
   readonly errorKind: 'precondition';
   readonly precondition: {
-    readonly reason: 'invalid-state';
+    readonly reason: 'invalid-state' | 'entry-address-protected';
     readonly path: string;
   };
-  readonly children: readonly string[];
+  readonly children?: readonly string[];
+  readonly incompatible?: readonly IncompatiblePageBlocks[];
 }
 
 /**
@@ -1114,7 +1344,7 @@ export async function updatePageStructure(
   const outcome = await withWriteLock(
     root,
     { appVersion: deps.appVersion },
-    { waitSeconds: 0 },
+    await pageWriteOptions(root),
     () => updatePageStructureInsideLock(root, rawId, input, deps),
   );
   if (!outcome.ok) {
@@ -1129,7 +1359,13 @@ async function updatePageStructureInsideLock(
   input: UpdatePageStructureInput,
   deps: ImportDeps,
 ): Promise<ContentResult<CreatedId> | BlockedPageStructureFailure> {
-  const layers = await loadLayersTolerant(root);
+  // 版本门（W16 S7 P3 G01，ADR-0078 / D-227）：v1 项目下结构/排序调整一律拒写，
+  // 先于父级/顺序校验与 writePageOrders、frontmatter 落盘。
+  const gate = await contentWriteVersionGate(root, `${PAGES_REL_PREFIX}/${rawId}.md`);
+  if (gate !== null) {
+    return gate;
+  }
+  const layers = await loadPageLayers(root);
   if (!layers.ok) {
     return failureOf(layers.failure);
   }
@@ -1357,7 +1593,7 @@ export async function updatePageAddress(
   const outcome = await withWriteLock(
     root,
     { appVersion: deps.appVersion },
-    { waitSeconds: 0 },
+    await pageWriteOptions(root),
     () => updatePageAddressInsideLock(root, rawId, input, deps),
   );
   if (!outcome.ok) {
@@ -1372,7 +1608,13 @@ async function updatePageAddressInsideLock(
   input: UpdatePageAddressInput,
   deps: ImportDeps,
 ): Promise<ContentResult<CreatedId> | BlockedPageStructureFailure> {
-  const layers = await loadLayersTolerant(root);
+  // 版本门（W16 S7 P3 G01，ADR-0078 / D-227）：v1 项目下地址调整一律拒写，
+  // 先于 locale/格式/I-07 校验与 project.json 落盘。
+  const gate = await contentWriteVersionGate(root, `${PAGES_REL_PREFIX}/${rawId}.md`);
+  if (gate !== null) {
+    return gate;
+  }
+  const layers = await loadPageLayers(root);
   if (!layers.ok) {
     return failureOf(layers.failure);
   }
@@ -1406,6 +1648,18 @@ async function updatePageAddressInsideLock(
     return usageFailureOf('address', '非保留字（RESERVED_ADDRESSES，ADR-0010）', input.address);
   }
   const table = project.addresses[input.locale] ?? {};
+  // —— 站点入口地址守卫（ADR-0087 / D-244；红 2 首败修复）——
+  // 该页在该语言当前持 `index`（当前首页的语言根）时不得经改址路由改走：改走后
+  // 该语言根静默缺产物（构建退出 0 但 dist 根页缺失），改回又被保留字校验拦下，
+  // 形成无修复入口的盘面。换绑唯一写入口是 set-home（studio-http.md §5）；
+  // 普通页与已让位地址（index-2 系）不受影响。零写盘。
+  if (table[rawId] === 'index') {
+    return {
+      ok: false,
+      errorKind: 'precondition',
+      precondition: { reason: 'entry-address-protected', path: sourceRelative },
+    };
+  }
   for (const [entityId, existing] of Object.entries(table)) {
     if (entityId !== rawId && existing === input.address) {
       return failureOf({
@@ -1442,12 +1696,12 @@ async function updatePageAddressInsideLock(
     ...project.addresses,
     [input.locale]: { ...table, [rawId]: input.address },
   };
-  const parsedProject = ProjectSchema.safeParse({ ...project, addresses });
+  const parsedProject = projectSchema(project).safeParse({ ...project, addresses });
   if (!parsedProject.success) {
     return schemaFailure(PROJECT_FILE_NAME, parsedProject.error);
   }
   try {
-    await writeProject(root, parsedProject.data);
+    await writeProjectDocument(root, parsedProject.data);
   } catch (error) {
     return ioFailure(error);
   }
@@ -1499,7 +1753,7 @@ export async function deletePage(
   const outcome = await withWriteLock(
     root,
     { appVersion: deps.appVersion },
-    { waitSeconds: 0 },
+    await pageWriteOptions(root),
     () => deletePageInsideLock(root, rawId, deps),
   );
   if (!outcome.ok) {
@@ -1513,6 +1767,13 @@ async function deletePageInsideLock(
   rawId: string,
   deps: ImportDeps,
 ): Promise<ContentResult<PageDeletedPayload> | BlockedDeleteFailure> {
+  // 版本门（W16 S7 P3 G01，ADR-0078 / D-227）：v1 项目下删除一律拒写，先于
+  // 首页/子页守卫与 movePageToTrash（回收区记录与 onFilesWritten 都不发生）。
+  const gate = await contentWriteVersionGate(root, `${PAGES_REL_PREFIX}/${rawId}.md`);
+  if (gate !== null) {
+    return gate;
+  }
+
   // —— 首页禁止删除（ADR-0044 / D-183）：锁内先判定，再动盘 ——
   // 判定直接读 frontmatter 的 `kind`（仓库对首页的既有定义：Page.kind === 'home'，
   // core-schema 的 PageKindSchema / data-model.md §6.2），不整页 schema 校验——有
@@ -1546,7 +1807,7 @@ async function deletePageInsideLock(
   // 判定读 pages 层（loadLayersTolerant 的容错口径），不动 `movePageToTrash` 的
   // 「是否拒绝属产品判断」边界（packages/project-io 零改动）；`children` 回显子页
   // id（与合集删除同形，D-134 顶层机器字段），界面翻译成标题显示。
-  const layers = await loadLayersTolerant(root);
+  const layers = await loadPageLayers(root);
   if (!layers.ok) {
     return failureOf(layers.failure);
   }
@@ -1576,4 +1837,434 @@ async function deletePageInsideLock(
   }
   deps.onFilesWritten(suppressPathsOf(outcome.record));
   return { ok: true, value: pageTrashedValue(outcome.record) };
+}
+
+/**
+ * 设首页成功载荷（studio-http.md §3 的 set-home 行，ADR-0086 / D-242）：
+ * `id` 是接任后的首页 id，`previousHomeId` 是被接替的原首页 id——站里本来就没有
+ * kind='home' 页面（老候选站首次立首页）时为 null。机器数据，翻译在界面。
+ */
+export interface HomePageSetPayload {
+  readonly id: string;
+  readonly previousHomeId: string | null;
+}
+
+/**
+ * —— POST /api/content/page/:id/set-home：普通页接任首页（studio-http.md §3，
+ * ADR-0086 / D-242）——
+ *
+ * 「接任」= 一次显式确认的操作里把两张页面文件的 frontmatter `kind` 互换：目标页
+ * about/gallery/custom → home，原首页 home → custom；`project.json` 的 addresses
+ * 随之换绑（新首页在「站点入口语言」持 `index`，原首页让位 `index-2` 系空闲地址）。
+ * 导航、标题、简介、正文、内容块、排序、父子关系一概不动；删除保护与复制禁令随
+ * kind 移动，语义自洽。
+ *
+ * 预校验清单（全部通过前零写盘，任一失败保留原状态）：
+ * 1. 版本门先于一切（`contentWriteVersionGate`）：v1 / 未来版本按 invalid-state
+ *    拒绝、零副作用；
+ * 2. 目标页存在（not-found）；`kind ∈ {about, gallery, custom}`——home 与
+ *    detail-preset 给 invalid-state（detail-preset 是版式预设不是普通页；合集没有
+ *    页面实体，天然不在候选集）；`withdrawn: true` 拒绝；`parentId === null` 且
+ *    无子页（I-07 两向）拒绝，有子页回顶层 `children`（子页 id，改地址同形）；
+ * 3. 现有 kind='home' 至多一张（多张是直接改文件造成的脏盘面 → 拒绝，不猜该换谁，
+ *    检查链盲区如实保留）；原首页不得带子页——「首页带子页（子页地址 `index/…`）」
+ *    是现在就能造出的合法稳定盘面（向导父页候选未排除首页、保留字整串比对不拦
+ *    `index/…`），换址后子页前缀破缺会持续触发保存级 `address.parent_prefix_mismatch`
+ *    形成无修复机制的坏盘面 → 按 I-07 联动子页的既有口径拒绝并回 `children`；
+ * 4. 「站点入口语言集合」非空：原首页持 `index` 的语言；原首页不存在或任何语言都
+ *    不持 `index`（首页地址被改走的合法稳定脏盘面，改址路由对首页放行且改回被拦）
+ *    时 = 目标页已持有地址的语言；两来源合并为空集 → 拒绝（无语言可承接站点入口）；
+ * 5. 逐入口语言：新首页候选恒为 `index`，与该语言全量地址表（页面+作品同池，
+ *    CHK-03 口径）任一其他实体冲突 → 拒绝（根地址不可顺延）；原首页让位候选
+ *    `index-2` 起在同一全量地址表上顺延不因占用拒绝（`nextFreeAddress` 复用），
+ *    仅超 I-02 60 字素 → invalid-state；集合内缺地址语言补 `index`（= 在该语言
+ *    发布——「接任即成为全部入口语言的首页」，跳过会让原本可达的语言根退回 404）；
+ *    集合外一切地址不动。
+ *
+ * 写顺序与补偿：写盘前把两份页面文件原字节读入内存 → 锁内按序 `writeTextAtomic`
+ * 目标页文件、原首页文件、`project.json`（`writeProjectDocument`，project.json
+ * 永远最后写）——任一步抛错把已写文件按原字节覆盖恢复（同锁内；恢复失败升级 env
+ * 并如实报），失败最坏停在「原状」，不留双首页、无首页或半切换。
+ */
+export async function setHomePage(
+  root: string | null,
+  rawId: string,
+  deps: ImportDeps,
+): Promise<ContentResult<HomePageSetPayload> | BlockedPageStructureFailure> {
+  if (root === null) {
+    return preconditionFailure('not-a-project');
+  }
+  if (!ID_PATTERN.test(rawId)) {
+    return idShapeFailure(rawId);
+  }
+  const outcome = await withWriteLock(
+    root,
+    { appVersion: deps.appVersion },
+    await pageWriteOptions(root),
+    () => setHomePageInsideLock(root, rawId, deps),
+  );
+  if (!outcome.ok) {
+    return failureOf(outcome.failure);
+  }
+  return outcome.value;
+}
+
+/** `Page` / `PageV2` 的形状判别：v2 页面带 `layout`（v1 是 `modules`）。 */
+function isV2Page(page: Page | PageV2): page is PageV2 {
+  return 'layout' in page;
+}
+
+async function setHomePageInsideLock(
+  root: string,
+  rawId: string,
+  deps: ImportDeps,
+): Promise<ContentResult<HomePageSetPayload> | BlockedPageStructureFailure> {
+  // 版本门（W16 S7 P3 G01，ADR-0078 / D-227）：v1 项目下接任一律拒写，先于一切
+  // 预校验与落盘（T13 的零副作用锚在门上）。
+  const gate = await contentWriteVersionGate(root, `${PAGES_REL_PREFIX}/${rawId}.md`);
+  if (gate !== null) {
+    return gate;
+  }
+  const layers = await loadPageLayers(root);
+  if (!layers.ok) {
+    return failureOf(layers.failure);
+  }
+  const project = layers.layers.project;
+  const pages = layers.layers.pages;
+  const sourceRelative = `${PAGES_REL_PREFIX}/${rawId}.md`;
+  const target = pages.find((page) => page.id === rawId);
+  if (target === undefined) {
+    return failureOf({
+      errorKind: 'precondition',
+      precondition: { reason: 'not-found', path: sourceRelative },
+    });
+  }
+  // 版本门已保证 v2；这两条只做形状收窄（真实盘面不会进入该分支）。
+  if (project.schemaVersion !== 2 || !pages.every(isV2Page)) {
+    return preconditionFailure('invalid-state', sourceRelative);
+  }
+  const pagesV2 = pages.filter(isV2Page);
+
+  // —— 目标页候选资格（§7.2.2；界面入口按同一判据隐藏，这里是服务端兜底）——
+  if (target.kind !== 'about' && target.kind !== 'gallery' && target.kind !== 'custom') {
+    return failureOf({
+      errorKind: 'precondition',
+      precondition: { reason: 'invalid-state', path: sourceRelative },
+    });
+  }
+  if (target.withdrawn) {
+    return failureOf({
+      errorKind: 'precondition',
+      precondition: { reason: 'invalid-state', path: sourceRelative },
+    });
+  }
+  if (target.parentId !== null) {
+    return failureOf({
+      errorKind: 'precondition',
+      precondition: { reason: 'invalid-state', path: sourceRelative },
+    });
+  }
+  const targetChildIds = pagesV2
+    .filter((page) => page.parentId === target.id)
+    .map((page) => page.id);
+  if (targetChildIds.length > 0) {
+    return {
+      ok: false,
+      errorKind: 'precondition',
+      precondition: { reason: 'invalid-state', path: sourceRelative },
+      children: targetChildIds,
+    };
+  }
+
+  // —— 现有首页（§7.2.3）——
+  const homes = pagesV2.filter((page) => page.kind === 'home');
+  if (homes.length > 1) {
+    // 直接改文件造成的脏盘面：拒绝，不猜该换谁。
+    return failureOf({
+      errorKind: 'precondition',
+      precondition: { reason: 'invalid-state', path: sourceRelative },
+    });
+  }
+  const currentHome = homes[0];
+  if (currentHome !== undefined) {
+    const homeChildIds = pagesV2
+      .filter((page) => page.parentId === currentHome.id)
+      .map((page) => page.id);
+    if (homeChildIds.length > 0) {
+      return {
+        ok: false,
+        errorKind: 'precondition',
+        precondition: { reason: 'invalid-state', path: sourceRelative },
+        children: homeChildIds,
+      };
+    }
+  }
+
+  // —— 板块-页面类型兼容预校验（ADR-0087 / D-243；红 1 首败修复）——
+  // 接任把目标页 kind 变为 'home'、原首页 kind 变为 'custom'；两页已挂板块在各自
+  // 「新类型」下必须仍可渲染，否则构建必然以 block.incompatible / page-kind 拦停。
+  // 判据与构建链同一份声明：站点样式族 block manifest 的 pageKinds（saveUserComposition
+  // 同款家族定位，resolve-blocks 同判据），不另立第二份清单。无法证明兼容（家族目录
+  // 读不了、styleFamily 找不到、板块实例无声明）一律按不兼容拒绝——宁可拒绝也不
+  // 制造「接任成功、构建必挂」的盘面。任一不兼容 → 写入前拒绝，顶层 incompatible
+  // 逐页指名；零写盘，页面文件、地址、导航、Git 全部原样。
+  // 接任只校验两张受影响页面实际引用的设计板块（id + 精确版本 + 变体）；同族内
+  // 未被本站引用的板块即使 block.json 坏了也不参与（返修 F，ADR-0087 / D-243）。
+  const affectedBlocks = pagesV2
+    .filter((page) => page.id === target.id || page.id === currentHome?.id)
+    .flatMap((page) => page.layout.blocks)
+    .map((block) => ({
+      blockId: block.blockId,
+      version: block.blockVersion,
+      variantId: block.variantId,
+    }));
+  const familyResult = await readProductionFamily(
+    deps.productionStyleFamilyRoots ?? [],
+    project.site.styleFamily,
+    affectedBlocks,
+  );
+  if (!familyResult.ok) {
+    return familyResult;
+  }
+  const family = familyResult.value ?? undefined;
+  const pageKindsByBlock = new Map(
+    family === undefined
+      ? []
+      : family.blocks.map(
+          (block) => [`${block.blockId}@${block.version}`, block.manifest.pageKinds] as const,
+        ),
+  );
+  const incompatible: IncompatiblePageBlocks[] = [];
+  const collectIncompatible = (pageId: string, nextKind: 'home' | 'custom'): void => {
+    // 版本门已保证全部页面为 v2；此处从 v2 子集按 id 取页（target 停留在
+    // Page | PageV2 联合上，板块校验只认 v2 的 layout.blocks）。
+    const page = pagesV2.find((entry) => entry.id === pageId);
+    if (page === undefined) {
+      return;
+    }
+    const blocks = page.layout.blocks
+      .filter((block) => {
+        const pageKinds = pageKindsByBlock.get(`${block.blockId}@${block.blockVersion}`);
+        return pageKinds === undefined || !pageKinds.includes(nextKind);
+      })
+      .map((block) => block.blockId);
+    if (blocks.length > 0) {
+      incompatible.push({ pageId: page.id, blocks });
+    }
+  };
+  collectIncompatible(target.id, 'home');
+  if (currentHome !== undefined) {
+    collectIncompatible(currentHome.id, 'custom');
+  }
+  if (family === undefined || incompatible.length > 0) {
+    return {
+      ok: false,
+      errorKind: 'precondition',
+      precondition: { reason: 'invalid-state', path: sourceRelative },
+      incompatible,
+    };
+  }
+
+  // —— 站点入口语言集合（§7.2.4 第 4 条；地址表键就是语言，逐表物理判定）——
+  const addressLocales = Object.keys(project.addresses);
+  const homeIndexLocales =
+    currentHome === undefined
+      ? []
+      : addressLocales.filter(
+          (locale) => (project.addresses[locale] ?? {})[currentHome.id] === 'index',
+        );
+  const targetHeldLocales = addressLocales.filter(
+    (locale) => (project.addresses[locale] ?? {})[target.id] !== undefined,
+  );
+  const entryLocales = homeIndexLocales.length > 0 ? homeIndexLocales : targetHeldLocales;
+  if (entryLocales.length === 0) {
+    return failureOf({
+      errorKind: 'precondition',
+      precondition: { reason: 'invalid-state', path: sourceRelative },
+    });
+  }
+
+  // —— 逐入口语言换绑计算（§7.2.4 第 5 条；全部通过前零写盘）——
+  const addresses: Record<string, Record<string, string>> = { ...project.addresses };
+  for (const locale of entryLocales) {
+    const table = project.addresses[locale] ?? {};
+    // 新首页候选恒为 index：与「本次不动 + 本次让位之外」的任一实体冲突 → 拒绝。
+    for (const [entityId, existing] of Object.entries(table)) {
+      if (entityId === target.id) {
+        continue;
+      }
+      if (currentHome !== undefined && entityId === currentHome.id) {
+        continue; // 原首页在本次让位，不构成对 index 的占用。
+      }
+      if (existing === 'index') {
+        return failureOf({
+          errorKind: 'precondition',
+          precondition: { reason: 'invalid-state', path: PROJECT_FILE_NAME },
+        });
+      }
+    }
+    const nextTable: Record<string, string> = { ...table, [target.id]: 'index' };
+    if (currentHome !== undefined && table[currentHome.id] === 'index') {
+      // 让位候选 index-2 起在页面+作品同池全量表上顺延，不因占用拒绝；
+      // 超出 I-02 的 60 字素上限（nextFreeAddress 返回 null）才拒绝。
+      const fallback = nextFreeAddress('index', new Set(Object.values(table)));
+      if (fallback === null) {
+        return failureOf({
+          errorKind: 'precondition',
+          precondition: { reason: 'invalid-state', path: sourceRelative },
+        });
+      }
+      nextTable[currentHome.id] = fallback;
+    }
+    addresses[locale] = nextTable;
+  }
+
+  // —— kind 互换的 schema 守卫与 project.json 校验（落盘前完成）——
+  const parsedTarget = PageV2Schema.safeParse({ ...structuredClone(target), kind: 'home' });
+  if (!parsedTarget.success) {
+    return schemaFailure(sourceRelative, parsedTarget.error);
+  }
+  let parsedHome: { readonly ok: true; readonly data: PageV2 } | null = null;
+  if (currentHome !== undefined) {
+    const parsed = PageV2Schema.safeParse({
+      ...structuredClone(currentHome),
+      kind: 'custom',
+    });
+    if (!parsed.success) {
+      return schemaFailure(`${PAGES_REL_PREFIX}/${currentHome.id}.md`, parsed.error);
+    }
+    parsedHome = { ok: true, data: parsed.data };
+  }
+  const parsedProject = projectSchema(project).safeParse({ ...project, addresses });
+  if (!parsedProject.success) {
+    return schemaFailure(PROJECT_FILE_NAME, parsedProject.error);
+  }
+
+  // —— 原字节读入内存（补偿依据），锁内按序原子写：目标页 → 原首页 → project.json ——
+  const targetFile = join(pagesDirPath(root), `${target.id}.md`);
+  const homeFile =
+    currentHome === undefined ? null : join(pagesDirPath(root), `${currentHome.id}.md`);
+  let targetText: string;
+  let homeText: string | null = null;
+  try {
+    targetText = await readFile(targetFile, 'utf8');
+    if (homeFile !== null) {
+      homeText = await readFile(homeFile, 'utf8');
+    }
+  } catch (error) {
+    return ioFailure(error);
+  }
+  const written: { readonly file: string; readonly original: string }[] = [];
+  try {
+    await writeTextAtomic(
+      targetFile,
+      writeFrontMatter(parsedTarget.data, readFrontMatterBody(targetText)),
+    );
+    written.push({ file: targetFile, original: targetText });
+    if (parsedHome !== null && homeFile !== null && homeText !== null) {
+      await writeTextAtomic(
+        homeFile,
+        writeFrontMatter(parsedHome.data, readFrontMatterBody(homeText)),
+      );
+      written.push({ file: homeFile, original: homeText });
+    }
+    await writeProjectDocument(root, parsedProject.data);
+  } catch (error) {
+    // 补偿：把已写文件按原字节覆盖恢复（同锁内）；恢复失败升级 env 并如实报，
+    // 不伪造成功也不留半切换（PLAN §7.3）。
+    for (const entry of written) {
+      try {
+        await writeTextAtomic(entry.file, entry.original);
+      } catch (restoreError) {
+        return ioFailure(restoreError);
+      }
+    }
+    return ioFailure(error);
+  }
+  deps.onFilesWritten([
+    `${PAGES_REL_PREFIX}/${target.id}.md`,
+    ...(currentHome === undefined ? [] : [`${PAGES_REL_PREFIX}/${currentHome.id}.md`]),
+    PROJECT_FILE_NAME,
+  ]);
+  return {
+    ok: true,
+    value: {
+      id: target.id,
+      previousHomeId: currentHome === undefined ? null : currentHome.id,
+    },
+  };
+}
+
+async function pageWriteOptions(
+  root: string,
+): Promise<{ waitSeconds: number; purpose?: 'block-project' }> {
+  const document = await readProjectDocument(root);
+  return {
+    waitSeconds: 0,
+    ...(document.ok && document.value.kind === 'v2' ? { purpose: 'block-project' as const } : {}),
+  };
+}
+
+function projectSchema(
+  project: Project | ProjectV2,
+): typeof ProjectSchema | typeof ProjectV2Schema {
+  return project.schemaVersion === 2 ? ProjectV2Schema : ProjectSchema;
+}
+
+async function writeProjectDocument(root: string, project: Project | ProjectV2): Promise<void> {
+  if (project.schemaVersion === 2) await writeProjectV2(root, project);
+  else await writeProject(root, project);
+}
+
+/**
+ * 内容写入口的版本门（W16 S7 P3 G01，ADR-0078 / D-227，data-model.md §11.3-5）：
+ * v1 项目维持只读——页面生命周期五路（建页 / 复制页 / 结构 / 地址 / 删页）与作品 /
+ * 合集删除两路在产品写锁内、基于**这次锁内读盘**的当前 `project.json` 判版本，
+ * 非 v2 一律 `precondition / invalid-state`（path 由调用方按目标实体相对路径给出：
+ * 带 id 路由用目标文件路径，新建未生成 id 用 `project.json`）。判定不用 open 缓存，
+ * 也不用 `pageWriteOptions` 锁外那次只为选锁用途的读；拒绝先于任何新文件/目录、
+ * 页排序/导航/地址联动、回收区记录与 `onFilesWritten`。读盘抛错走既有 env 信封，
+ * 读不出文档（未来版本）或不是 v2 一律版本拒绝——语义与 state.ts 的保存门一致
+ * 但不共享实现（不跨模块引私有门）。只服务本文件的页面生命周期、两路删除与
+ * 两路创建写入口，不上升为全部内容路由或全局 loader 的限制（创建两路的接入见
+ * W16 S7 P3 创建防护切片；真实 v2 创建仍被锁层默认用途拒绝，Q03 不变）。
+ */
+async function contentWriteVersionGate(
+  root: string,
+  rejectPath: string,
+): Promise<StudioFailure | null> {
+  let document: Awaited<ReturnType<typeof readProjectDocument>>;
+  try {
+    document = await readProjectDocument(root);
+  } catch (error) {
+    return ioFailure(error);
+  }
+  if (!document.ok || document.value.kind !== 'v2') {
+    return preconditionFailure('invalid-state', rejectPath);
+  }
+  return null;
+}
+
+async function loadPageLayers(
+  root: string,
+): Promise<
+  | { ok: true; layers: { project: Project | ProjectV2; pages: readonly (Page | PageV2)[] } }
+  | { ok: false; failure: Failure }
+> {
+  const document = await readProjectDocument(root);
+  if (!document.ok)
+    return { ok: false, failure: { errorKind: 'diagnostics', diagnostics: document.diagnostics } };
+  if (document.value.kind === 'v1') return loadLayersTolerant(root);
+  try {
+    const pages = await readPageDocuments(root);
+    return {
+      ok: true,
+      layers: { project: document.value.value, pages: pages.map((entry) => entry.value) },
+    };
+  } catch {
+    return {
+      ok: false,
+      failure: { errorKind: 'precondition', precondition: { reason: 'invalid-state' } },
+    };
+  }
 }

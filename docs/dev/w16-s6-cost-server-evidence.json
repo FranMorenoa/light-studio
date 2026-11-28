@@ -1,0 +1,90 @@
+{
+  "domain": "A 域：服务 / API / CLI 单测（W16 S6 性价比批，S6C-SRV-01～07）",
+  "generatedAt": "2026-11-05T13:58:13Z",
+  "command": "pnpm test -- tests/unit/studio/server/s6-cost-server.test.ts",
+  "exitCode": 0,
+  "testFiles": ["tests/unit/studio/server/s6-cost-server.test.ts"],
+  "testCounts": {
+    "passed": 6,
+    "failed": 0,
+    "skipped": 0
+  },
+  "scenarios": [
+    {
+      "id": "S6C-SRV-01",
+      "expectation": "两个族根（一个 approved、一个 quarantined 且其夹具登记了块与组合清单）同时经 productionStyleFamilyRoots 注入后，GET /api/blocks 与 GET /api/compositions 都只含 approved 族，quarantined 族及其块/组合完全缺席。",
+      "actual": "blocks 与 compositions 两份目录各返回且仅返回 approved 族（families 长度 1、id 为 approved 族 id）；响应全文不含 quarantined 族 id、其块 id 与组合 id。",
+      "status": "passed",
+      "file": "tests/unit/studio/server/s6-cost-server.test.ts",
+      "note": "与既有 blocks.test.ts 的单根用例互补：本例验证的是多根注入时的相互隔离。"
+    },
+    {
+      "id": "S6C-SRV-02",
+      "expectation": "若 provenance.status 存在 approved/quarantined 之外的第三种准入状态，构造该状态族并断言其同样不进目录。",
+      "actual": "notApplicable：templates/src/family.ts 的 ProvenanceSchema 为 z.enum(['quarantined', 'approved'])，族清单与块清单共用同一 schema，不存在第三种准入状态；loadProductionFamilyCatalog 对 status !== 'approved' 一律返回 null（不进目录）。",
+      "status": "notApplicable",
+      "file": "packages/templates/src/family.ts",
+      "note": "按任务约定不造假值、不写伪造测试；枚举实值已在此记录。"
+    },
+    {
+      "id": "S6C-SRV-03",
+      "expectation": "blockId 不存在于 approved 族清单、variantId 未声明两种保存补丁都被拒（errorKind diagnostics + 具体 code），且页面文件字节不变。",
+      "actual": "(a) blockId 未登记：code block.invalid_manifest，params { blockId, field: 'family.blocks', reason: 'not-registered' }，target { kind: 'artifact', id: 'block.json' }；(b) variantId 未声明：code block.invalid_manifest，params { blockId, field: 'variants', reason: 'variant-missing' }，target { kind: 'artifact', id: 'blocks/<id>/<version>/block.json' }。两种响应均 ok:false / errorKind:'diagnostics'，且伴随一条并列的 block.incompatible（reason: 'resource-missing'）；两次拒绝后页面文件字节均不变。",
+      "status": "passed",
+      "file": "tests/unit/studio/server/s6-cost-server.test.ts",
+      "note": "code 与 target 均按 block-load.ts 实测行为断言；两类 code 的 category 均为 'source'，落在保存前校验的拦截集合内。"
+    },
+    {
+      "id": "S6C-SRV-04",
+      "expectation": "缺必需绑定的保存应成功（ok: true，文件已写入），随后 CLI 检查退出非零且输出含缺失绑定的诊断 code。",
+      "actual": "POST /api/save 返回 ok:true 且实例写入页面文件。CLI 侧按实测行为断言（记录现状，非认可）：check --level save 退出 0 且输出不含 code（--level 在 args.ts 是可重复的诊断分类值，'save' 只跑 save 一类，relation 类的 block.binding_missing 不在其中）；check --level relation 退出 1 且输出含 block.binding_missing。",
+      "status": "passed",
+      "file": "tests/unit/studio/server/s6-cost-server.test.ts",
+      "note": "binding_missing 的 category 为 'relation'（core-schema diagnostics.ts），服务端保存校验（skill-cli page-draft.ts 只拦 save/source 两类）因此放行；CLI 的 save 级打包（save/relation/source 三类）仅在省略 --level 或走服务端 /api/check 时生效，单值 --level save 不含 relation。"
+    },
+    {
+      "id": "S6C-SRV-05",
+      "expectation": "v1 项目与 site.styleFamily 与任何生产族不匹配（篡改 digest）的 v2 项目，POST /api/compositions 都被拒，且 compositions 目录不新增配方文件（失败不留部分写入）。",
+      "actual": "(a) v1 项目：ok:false / errorKind 'precondition' / precondition.reason 'invalid-state'（saveUserComposition 读项目版本即拒）；(b) v2 + 篡改 digest：页面无 design 块时走 saveUserComposition 的族匹配，同样是 precondition 'invalid-state'；页面含 design 块时更早在 loadBlockSource 的族解析处失败，errorKind 'diagnostics'，code block.incompatible、params.reason 'family-unavailable'。两种路径均未在 compositions 目录留下任何文件。",
+      "status": "passed",
+      "file": "tests/unit/studio/server/s6-cost-server.test.ts",
+      "note": "两条真实拒绝路径（族匹配前置与族解析前置）在同一用例内先后验证，均按 compositions.ts / block-source.ts 实际行为断言。"
+    },
+    {
+      "id": "S6C-SRV-06",
+      "expectation": "手工写入引用不存在 blockId 的合法配方 JSON 后，观察 GET /api/compositions 的真实行为。",
+      "actual": "整份 GET 失败：ok:false / errorKind 'precondition' / precondition { reason: 'invalid-state', path: 'compositions/<配方文件名>.json' }（path 含 .json 后缀）。失效配方不会单条剔除、也不会让其余条目照常返回。",
+      "status": "recordedCurrent",
+      "file": "tests/unit/studio/server/s6-cost-server.test.ts",
+      "note": "记录现状，非认可：withUserCompositions 对「配方引用已不存在的块」的处理是让整份组合目录按 invalid-state 失败，坏一条拖垮整份清单的口径是否应改为单条剔除，留待主线程/用户拍板。"
+    },
+    {
+      "id": "S6C-SRV-07",
+      "expectation": "重复 plan 后旧 planId 应用被拒、新 planId 可应用；打开第二个项目后再 apply 旧 plan 被拒；pending 若绑定 root，换项目后旧 plan 也不得应用。",
+      "actual": "绑定已实现且全部按实际行为断言通过：每次 plan 生成全新 migrationId（project-io migration.ts 用 randomUUID），重复 plan 顶掉待定态——旧 planId 应用返回 precondition 'invalid-state'，新 planId 应用成功（status 'applied'）；POST /api/open 会清空待定态（state.ts open → migration.clear()），换项目后旧 planId 再 apply 被拒；在新项目上重新 plan 后，旧 planId 仍被拒（planId 不匹配）、新项目的 planId 可应用（root 绑定生效）。",
+      "status": "passed",
+      "file": "tests/unit/studio/server/s6-cost-server.test.ts",
+      "note": "实现核对结论：pending 同时绑定 root 与 planId，open 清空 pending，无 notApplicable 分支。"
+    }
+  ],
+  "firstFailures": [
+    {
+      "test": "整个测试文件（套件级加载失败）",
+      "error": "ReferenceError: describe is not defined（s6-cost-server.test.ts:119）",
+      "fix": "补上遗漏的 import { describe, expect, it } from 'vitest'。"
+    },
+    {
+      "test": "S6C-SRV-04 缺必需绑定的保存能落盘，CLI 同一级检查报 binding_missing 并退出非零",
+      "error": "AssertionError: expected +0 to be 1 —— main(['check','--root',root,'--level','save']) 实际退出 0：CLI 的 --level 是逐值映射诊断分类（args.ts），'save' 只跑 save 类，relation 类的 block.binding_missing 不在范围内。",
+      "fix": "按实测行为改写断言：--level save 退出 0 且不含该 code（记录现状，非认可）；另加 --level relation 断言退出 1 且输出含 block.binding_missing，覆盖「CLI 侧能报出缺失绑定」的任务意图。"
+    }
+  ],
+  "behaviorNotes": [
+    "S6C-SRV-02：ProvenanceSchema = z.enum(['quarantined', 'approved'])（packages/templates/src/family.ts，族清单与块清单共用），准入状态只有两个实值，无第三态；loadProductionFamilyCatalog（packages/templates/src/production-catalog.ts）对非 approved 族直接返回 null。",
+    "S6C-SRV-04：block.binding_missing 的 category 是 'relation'、severity 'error'（packages/core-schema/src/diagnostics.ts）；服务端保存校验（packages/skill-cli/src/page-draft.ts 只拦 save/source 两类 error）放行 → POST /api/save ok:true；CLI check 的 --level 是分类值不是打包（packages/skill-cli/src/args.ts），--level save 不含 relation → 退出 0、输出无该 code（记录现状，非认可）；--level relation 才退出 1 并报出该 code。省略 --level 时 CLI 默认 ['save','relation','source']（commands/check.ts DEFAULT_LEVELS），与服务端 /api/check 的 save 档一致。",
+    "S6C-SRV-05：saveUserComposition（apps/studio/src/server/compositions.ts）的真实拒绝顺序：v1 项目在读版本即拒（precondition invalid-state）→ 页面含 design 块时 loadBlockSource 族解析先失败（diagnostics，block.incompatible / family-unavailable，block-source.ts 按 id+version+digest+approved 匹配根）→ 无 design 块时走族目录匹配，digest 对不上即 precondition invalid-state。写配方（writeComposition）位于全部门之后，拒绝路径均无部分写入。",
+    "S6C-SRV-06：withUserCompositions（apps/studio/src/server/compositions.ts）对引用未知 blockId 的合法配方返回 precondition 'invalid-state'，path 形如 compositions/<文件名>.json（含 .json 后缀）——单条失效配方令整份 GET 失败（记录现状，非认可）。",
+    "S6C-SRV-07：StudioMigration（apps/studio/src/server/migration.ts）的 pending 同时绑定 root 与 plan；planProjectMigration 每次 plan 以 randomUUID 生成新 migrationId（packages/project-io/src/migration.ts）；POST /api/open 调 migration.clear() 清空待定态（apps/studio/src/server/state.ts）。",
+    "运行口径：允许的命令实际以 vitest run -- <file> 执行且路径过滤未生效，等同跑全量单测（197 个文件、2926 通过 / 1 跳过 / 0 失败，退出码 0）；本域文件的 6 个用例全部在内。"
+  ]
+}

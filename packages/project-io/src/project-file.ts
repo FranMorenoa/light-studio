@@ -18,7 +18,9 @@ import { stableJson } from './canonical.js';
 import { ProjectFileError } from './errors.js';
 import { withProjectLock } from './lock.js';
 import { projectFilePath, PROJECT_FILE_NAME } from './paths.js';
+import { parseProjectV2Document } from './project-v2.js';
 import { SUPPORTED_SCHEMA_VERSION, parseProjectDocument, type Project } from './project.js';
+import type { ProjectV2 } from '@psb/core-schema';
 import type { Diagnostic, LockContext, Result } from './types.js';
 
 const BOM = '\uFEFF';
@@ -36,14 +38,29 @@ function peekSchemaVersion(value: unknown): number | null {
 
 /** `project.schema_too_new`（G2-19：只读打开、拒绝写入）。 */
 export function schemaTooNewDiagnostic(file: string, found: number): Diagnostic {
+  return schemaTooNewDiagnosticFor(file, found, SUPPORTED_SCHEMA_VERSION);
+}
+
+/** Version-aware variant used by the additive v1/v2 reader. */
+export function schemaTooNewDiagnosticFor(
+  file: string,
+  found: number,
+  supported: number,
+): Diagnostic {
   return {
     code: 'project.schema_too_new',
     severity: 'error',
-    params: { found, supported: SUPPORTED_SCHEMA_VERSION },
+    params: { found, supported },
     target: { kind: 'project', id: PROJECT_FILE_NAME },
     evidence: { path: file },
   };
 }
+
+export const LATEST_SCHEMA_VERSION = 2;
+
+export type ProjectDocument =
+  | { kind: 'v1'; value: Project; rawText: string; rawDocument: unknown }
+  | { kind: 'v2'; value: ProjectV2; rawText: string; rawDocument: unknown };
 
 /**
  * 读 `project.json`。
@@ -77,6 +94,56 @@ export async function readProject(root: string): Promise<Result<Project>> {
 }
 
 /**
+ * Additive reader for W16. It returns the original JSON text so a migration can
+ * prove that a read-only open did not rewrite the v1 project.
+ */
+export async function readProjectDocument(root: string): Promise<Result<ProjectDocument>> {
+  const file = projectFilePath(root);
+
+  let text: string;
+  try {
+    text = await readFile(file, 'utf8');
+  } catch (error) {
+    throw new ProjectFileError(file, 'unreadable', errorMessage(error));
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(stripBom(text));
+  } catch (error) {
+    throw new ProjectFileError(file, 'invalid-json', errorMessage(error));
+  }
+
+  const found = peekSchemaVersion(parsed);
+  if (found !== null && found > LATEST_SCHEMA_VERSION) {
+    return {
+      ok: false,
+      diagnostics: [schemaTooNewDiagnosticFor(file, found, LATEST_SCHEMA_VERSION)],
+    };
+  }
+  if (found === 2) {
+    return {
+      ok: true,
+      value: {
+        kind: 'v2',
+        value: parseProjectV2Document(parsed, file),
+        rawText: text,
+        rawDocument: parsed,
+      },
+    };
+  }
+  return {
+    ok: true,
+    value: {
+      kind: 'v1',
+      value: parseProjectDocument(parsed, file),
+      rawText: text,
+      rawDocument: parsed,
+    },
+  };
+}
+
+/**
  * 只读 `schemaVersion`，读不到返回 `null`。
  *
  * 供写权限判定使用：版本过高要拦写（G2-19），但那时项目本身可能已经有别的问题，
@@ -105,6 +172,24 @@ export async function writeProject(root: string, project: Project): Promise<void
   // 形状不合法就不落盘：宁可这次保存失败，也不要把坏数据写成正式历史。
   const normalized = parseProjectDocument(project, file);
   await writeTextAtomic(file, stableJson(normalized));
+}
+
+/** v2 writer; the legacy writeProject intentionally remains v1-only. */
+export async function writeProjectV2(root: string, project: ProjectV2): Promise<void> {
+  const file = projectFilePath(root);
+  const normalized = parseProjectV2Document(project, file);
+  await writeTextAtomic(file, stableJson(normalized));
+}
+
+export function writeProjectV2Locked(
+  root: string,
+  project: ProjectV2,
+  context: LockContext,
+): Promise<Result<ProjectV2>> {
+  return withProjectLock(root, context, async () => {
+    await writeProjectV2(root, project);
+    return project;
+  });
 }
 
 /**

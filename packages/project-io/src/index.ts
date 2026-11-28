@@ -74,12 +74,55 @@ export { ProjectFileError } from './errors.js';
 
 // —— project.json 的读入与写出（project-layout.md §3、data-model.md §6.4）——
 export {
+  LATEST_SCHEMA_VERSION,
   readProject,
+  readProjectDocument,
   readSchemaVersion,
   schemaTooNewDiagnostic,
+  schemaTooNewDiagnosticFor,
   writeProject,
+  writeProjectV2,
   writeProjectLocked,
+  writeProjectV2Locked,
 } from './project-file.js';
+export type { ProjectDocument } from './project-file.js';
+
+export { parseProjectV2Document } from './project-v2.js';
+export { readPageDocument, readPageDocuments } from './page-layout.js';
+export type { PageDocument } from './page-layout.js';
+export { readComposition, writeComposition, writeCompositionLocked } from './compositions.js';
+export {
+  applyProjectMigration,
+  planProjectMigration,
+  recoverProjectMigration,
+  ProjectMigrationError,
+} from './migration.js';
+export type {
+  MigrationApplyOptions,
+  MigrationApplyResult,
+  MigrationPageFilePlan,
+  MigrationPlan,
+  MigrationRecoverOptions,
+  MigrationRecoverResult,
+  ProjectMigrationPlan,
+  ProjectMigrationErrorReason,
+} from './migration.js';
+export type { MigrationEditConflict } from './migration-internal.js';
+
+// —— 迁移历史：只读检查、显式恢复与幂等重试（ADR-0079 / D-229）——
+export {
+  inspectProjectMigrations,
+  recordMigrationHistory,
+  recoverMigrationWithHistory,
+  retryMigrationHistory,
+} from './migration-history.js';
+export type {
+  MigrationHistoryAdapter,
+  MigrationHistoryPendingReason,
+  MigrationHistoryStatus,
+  MigrationInspection,
+  MigrationInspectionEntry,
+} from './migration-history.js';
 
 // —— 项目锁（project-layout.md §7、skill-commands.md §4、ADR-0003 / D-039）——
 export {
@@ -94,11 +137,13 @@ export {
 // —— 路径构造（project-layout.md §9：一律 path.join）——
 export {
   ASSETS_DIR_NAME,
+  COMPOSITIONS_DIR_NAME,
   CONTENT_DIR_NAME,
   DRAFTS_DIR_NAME,
   GITIGNORE_FILE_NAME,
   GIT_DIR_NAME,
   LOCK_FILE_NAME,
+  MIGRATIONS_DIR_NAME,
   ORIGINALS_DIR_NAME,
   PAGES_DIR_NAME,
   PROJECT_FILE_NAME,
@@ -108,11 +153,17 @@ export {
   WORKS_DIR_NAME,
   assetsDirPath,
   assetsIndexFilePath,
+  compositionFilePath,
+  compositionsDirPath,
   collectionsFilePath,
   contentDirPath,
   draftsDirPath,
   gitDirPath,
   lockFilePath,
+  migrationDirPath,
+  migrationManifestPath,
+  migrationPreimageDirPath,
+  migrationsDirPath,
   originalsDirPath,
   pagesDirPath,
   projectFilePath,
@@ -121,6 +172,8 @@ export {
   trashDirPath,
   trashManifestPath,
   txnDirPath,
+  txnGitIndexPath,
+  txnGitResultPath,
   worksDirPath,
 } from './paths.js';
 

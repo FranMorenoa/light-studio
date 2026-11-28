@@ -1,7 +1,7 @@
 /**
- * 诊断 code 契约的测试期望值：逐字抄自 docs/specs/diagnostics.md §6 的 50 条 code 表。
+ * 诊断 code 契约的测试期望值：逐字抄自 docs/specs/diagnostics.md §6 的 53 条 code 表。
  *
- * 50 条 code 与每条 code 的 params 键名是契约（diagnostics.md §4.2）：不增、不减、不改写。
+ * 61 条 code 与每条 code 的 params 键名是契约（diagnostics.md §4.2）：不增、不减、不改写。
  * 这份表是测试侧的唯一期望来源，任何一边漂移都会让 tests/unit/i18n 变红。
  */
 export interface DiagnosticContract {
@@ -66,6 +66,18 @@ export const DIAGNOSTIC_CONTRACTS: readonly DiagnosticContract[] = [
   { code: 'template.renderer_timeout', params: ['templateId', 'ms', 'scope'] },
   { code: 'template.renderer_escape', params: ['templateId', 'capability'] },
   { code: 'template.renderer_invalid', params: ['templateId', 'reason'] },
+  { code: 'block.invalid_manifest', params: ['blockId', 'field', 'reason'] },
+  { code: 'block.resource_invalid', params: ['blockId', 'resource', 'reason'] },
+  { code: 'block.version_unsupported', params: ['blockId', 'found', 'supported'] },
+  { code: 'block.adaptation_unsupported', params: ['blockId', 'resource', 'reason'] },
+  { code: 'block.incompatible', params: ['blockId', 'reason'] },
+  { code: 'block.params_invalid', params: ['blockId', 'field', 'reason'] },
+  { code: 'block.binding_missing', params: ['blockId', 'inputName', 'entityId', 'kind'] },
+  { code: 'block.content_insufficient', params: ['blockId', 'inputName', 'actual', 'min'] },
+  { code: 'block.empty', params: ['blockId', 'inputName', 'mode'] },
+  { code: 'block.overflow', params: ['blockId', 'inputName', 'actual', 'max'] },
+  { code: 'block.fallback_unconfirmed', params: ['blockId', 'inputName', 'reason'] },
+  { code: 'migration.edit_conflict', params: ['migrationId', 'actualSha256'] },
 ];
 
 /** 界面文案键（messages/<locale>/ui.json）的期望键集。 */
@@ -82,6 +94,15 @@ export const UI_MESSAGE_KEYS: readonly string[] = [
   'ui.page.moved.body',
   'ui.page.withdrawn.title',
   'ui.page.withdrawn.body',
+  'ui.block.empty',
+  'ui.block.insufficient',
+  'ui.block.invalid',
+  'ui.block.not-found',
+  'ui.block.home',
+  'ui.block.destination',
+  'ui.block.skip',
+  'ui.block.navigation',
+  'ui.block.enhancement-failed',
 ];
 
 /** 界面文案的占位符契约：未列出的键必须没有占位符。 */

@@ -37,8 +37,13 @@ import type {
   PublishActionState,
   RecordState,
 } from './publish-state.js';
-import { exportStateFromResult, initialExportState } from './export-state.js';
-import type { ExportState } from './export-state.js';
+import {
+  checkExportStateFromResult,
+  exportStateFromResult,
+  initialCheckExportState,
+  initialExportState,
+} from './export-state.js';
+import type { CheckExportState, ExportState } from './export-state.js';
 
 export interface PublishPanelProps {
   readonly client: StudioClient;
@@ -64,6 +69,7 @@ export function PublishPanel(props: PublishPanelProps): ReactElement {
   const [copiedPath, setCopiedPath] = useState<string | null>(null);
   const [exportState, setExportState] = useState<ExportState>(initialExportState);
   const [exportToast, setExportToast] = useState<string | null>(null);
+  const [checkExport, setCheckExport] = useState<CheckExportState>(initialCheckExportState);
 
   const canReveal = typeof window !== 'undefined' && window.psbDesktop !== undefined;
 
@@ -211,6 +217,14 @@ export function PublishPanel(props: PublishPanelProps): ReactElement {
     });
   }, [client, exportState.status]);
 
+  const runCheckExport = useCallback((): void => {
+    if (checkExport.status === 'running') return;
+    setCheckExport({ status: 'running' });
+    void client.checkExportedSite().then((result) => {
+      setCheckExport(checkExportStateFromResult(result));
+    });
+  }, [checkExport.status, client]);
+
   useEffect(() => {
     if (exportToast === null) {
       return;
@@ -242,6 +256,8 @@ export function PublishPanel(props: PublishPanelProps): ReactElement {
       copiedPath={copiedPath}
       exportState={exportState}
       exportToast={exportToast}
+      checkExport={checkExport}
+      onCheckExport={runCheckExport}
       onOpenConfirm={openConfirm}
       onCancelConfirm={() => {
         setConfirmOpen(false);
@@ -273,6 +289,9 @@ export interface PublishPanelViewProps {
   readonly exportState: ExportState;
   /** 导出成功的 toast 文件名；null = 不显示（3 秒自动消失，容器管理计时）。 */
   readonly exportToast: string | null;
+  /** 「检查导出网站」的状态（与 zip 导出分开）。 */
+  readonly checkExport: CheckExportState;
+  readonly onCheckExport: () => void;
   readonly onOpenConfirm: () => void;
   readonly onCancelConfirm: () => void;
   readonly onConfirmPublish: () => void;
@@ -321,6 +340,15 @@ export function PublishPanelView(props: PublishPanelViewProps): ReactElement {
             >
               {props.exportState.status === 'running' ? exportText.exporting : exportText.exportZip}
             </button>
+            <button
+              className="psb-button"
+              data-testid="check-export-site"
+              disabled={running || props.checkExport.status === 'running'}
+              onClick={props.onCheckExport}
+              type="button"
+            >
+              {props.checkExport.status === 'running' ? text.checkingExport : text.checkExport}
+            </button>
             {running ? null : (
               <button
                 className="psb-button"
@@ -340,6 +368,8 @@ export function PublishPanelView(props: PublishPanelViewProps): ReactElement {
             onBuild={props.onBuild}
             onRevealPath={props.onRevealPath}
           />
+
+          <CheckExportResult state={props.checkExport} onBuild={props.onBuild} />
 
           {running ? <PublishProgress action={props.action} /> : null}
           {props.action.status === 'done' ? <SuccessCard {...props} /> : null}
@@ -474,7 +504,9 @@ function ExportResult(props: {
     case 'failed':
       return (
         <div data-testid="export-failure">
-          <InlineAlert tone="danger">{failureText(props.state.errorKind)}</InlineAlert>
+          <InlineAlert tone="danger">
+            {failureText(props.state.errorKind, props.state.reason)}
+          </InlineAlert>
         </div>
       );
     case 'done': {
@@ -496,6 +528,83 @@ function ExportResult(props: {
             {messages.publish.revealFolder}
           </button>
         </div>
+      );
+    }
+  }
+}
+
+/** 成品检查报告：哪份产物、哪些页面、哪页的哪个目标（ADR-0090）。 */
+function CheckExportResult(props: {
+  state: CheckExportState;
+  onBuild: () => void;
+}): ReactElement | null {
+  const text = messages.publish;
+  switch (props.state.status) {
+    case 'idle':
+    case 'running':
+      return null;
+    case 'dist-missing':
+      return (
+        <div className="psb-publish-export-issue" data-testid="check-export-need-build">
+          <InlineAlert tone="warning">{text.checkExportNeedBuild}</InlineAlert>
+          <button className="psb-button" onClick={props.onBuild} type="button">
+            {messages.preview.build}
+          </button>
+        </div>
+      );
+    case 'failed':
+      return (
+        <div data-testid="check-export-failure">
+          <InlineAlert tone="danger">
+            {failureText(props.state.errorKind, props.state.reason)}
+          </InlineAlert>
+        </div>
+      );
+    case 'done': {
+      const { value } = props.state;
+      return (
+        <section className="psb-publish-export-check" data-testid="check-export-result">
+          <h3>
+            {value.status === 'ok'
+              ? text.checkExportOk
+              : value.status === 'stale' || value.status === 'incomplete'
+                ? text.checkExportStale
+                : interpolate(text.checkExportIssues, { count: String(value.counts.problems) })}
+          </h3>
+          {value.artifacts.map((artifact) => (
+            <p key={artifact.dir}>
+              {interpolate(text.checkExportArtifact, {
+                dir: artifact.dir,
+                build: artifact.buildId ?? text.noBuild,
+              })}
+            </p>
+          ))}
+          <p>
+            {interpolate(text.checkExportPages, {
+              count: String(value.counts.pages),
+              refs: String(value.counts.checkedReferences),
+              external: String(value.counts.externalSkipped),
+              anchor: String(value.counts.anchorSkipped),
+            })}
+          </p>
+          {value.findings.length === 0 ? null : (
+            <ul>
+              {value.findings.map((finding, index) => (
+                <li key={`${finding.kind}-${finding.from}-${finding.target}-${index}`}>
+                  {interpolate(text.checkExportFinding, {
+                    kind: finding.kind,
+                    from: finding.from,
+                    target: finding.target,
+                  })}
+                  {finding.detail === undefined ? null : ` — ${finding.detail}`}
+                </li>
+              ))}
+            </ul>
+          )}
+          {value.hint === undefined ? null : (
+            <p>{interpolate(text.checkExportHint, { hint: value.hint })}</p>
+          )}
+        </section>
       );
     }
   }

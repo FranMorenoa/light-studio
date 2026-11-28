@@ -14,10 +14,18 @@
  * 4. **写入动作取 `.lock`**（§4.2 顺序：版本门 → 项目根 → 锁），读命令一个字节都不写。
  */
 
-import { readFile } from 'node:fs/promises';
+import { readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { CollectionSchema, WorkSchema, type Work } from '@psb/core-schema';
+import {
+  CollectionSchema,
+  WorkSchema,
+  type Asset,
+  type Collection,
+  type Page,
+  type PageV2,
+  type Work,
+} from '@psb/core-schema';
 import {
   canonicalJson,
   collectionsFilePath,
@@ -26,6 +34,8 @@ import {
   moveWorkToTrash,
   pagesDirPath,
   readFrontMatter,
+  readPageDocuments,
+  readSchemaVersion,
   readTrashManifest,
   setPageWithdrawn,
   setCollectionWithdrawn,
@@ -43,15 +53,29 @@ import {
   preconditionError,
   schemaError,
   usageError,
+  versionError,
   type CliFailure,
 } from '../errors.js';
 import { withWriteLock } from '../lock.js';
-import { loadLayers, loadLayersTolerant, versionGate } from '../project.js';
+import { collectBlockReferences } from '@psb/compose';
+import { checkBlockDeletion } from '@psb/checks';
+import { isBlockProject } from '../block-source.js';
 import {
+  loadBlockContent,
+  loadBlockContentTolerant,
+  loadContentTolerant,
+  loadLayers,
+  loadLayersTolerant,
+  readBlockProject,
+  versionGate,
+} from '../project.js';
+import {
+  cliSourceWriteGate,
   collectionBlockedByPageDiagnostic,
   collectionHasChildrenDiagnostic,
   commitChanges,
   ioFailureOf,
+  pendingHistoryGate,
   workMissingDiagnostics,
 } from './content-shared.js';
 import { failed, succeeded, type CommandContext, type CommandOutcome } from '../types.js';
@@ -107,22 +131,111 @@ function note(ctx: CommandContext, global: GlobalArgs, text: string): void {
   }
 }
 
-/** 读命令的共同前置：版本门（§4.2 第 1 步对读写都生效，loadLayers* 内部也会再走一次）。 */
-async function readGate(
-  root: string,
-): Promise<{ readonly ok: true } | { readonly ok: false; readonly failure: CliFailure }> {
-  const gate = await versionGate(root);
-  if (gate !== null) {
-    return { ok: false, failure: gate };
+type GateResult =
+  | { readonly ok: true; readonly block: boolean }
+  | { readonly ok: false; readonly failure: CliFailure };
+
+/**
+ * 读命令的共同前置：版本门（§4.2 第 1 步对读写都生效）。
+ *
+ * W16 F1-02 起 v2 可读：按 `block` 标记走 v2 读盘层；v1 保持原路径；
+ * 版本高于 2 仍退出码 6（`supported` 写本命令支持的 2，不抬高全局常量）。
+ */
+async function readGate(root: string): Promise<GateResult> {
+  const found = await readSchemaVersion(root);
+  if (found !== null && found > 2) {
+    return { ok: false, failure: versionError({ found, supported: 2 }) };
   }
   if (!(await isProjectRoot(root))) {
     return { ok: false, failure: preconditionError('not-a-project', root) };
   }
-  return { ok: true };
+  return { ok: true, block: found === 2 };
 }
 
 /**
- * ① `content list`：目录卡（只读，永不产生 Git 记录，§7）。
+ * 写命令的共同前置：v1 走原 `versionGate`；v2 只接受合法 `project.json`（缺 `site.styleFamily`
+ * 等形状问题在取锁前返回 schema 失败）。未知版本（>2）与 v1 一样不写盘。
+ */
+async function writeGate(root: string): Promise<GateResult> {
+  const found = await readSchemaVersion(root);
+  if (found !== null && found > 2) {
+    return { ok: false, failure: versionError({ found, supported: 2 }) };
+  }
+  if (found === 2) {
+    const project = await readBlockProject(root);
+    if (!project.ok) {
+      return { ok: false, failure: project.failure };
+    }
+  } else {
+    const gate = await versionGate(root);
+    if (gate !== null) {
+      return { ok: false, failure: gate };
+    }
+  }
+  if (!(await isProjectRoot(root))) {
+    return { ok: false, failure: preconditionError('not-a-project', root) };
+  }
+  return { ok: true, block: found === 2 };
+}
+
+/** v1 `Page` 与 v2 `PageV2` 在目录卡里只用到这四个字段。 */
+interface ContentListPage {
+  readonly id: string;
+  readonly title: string;
+  readonly parentId: string | null;
+  readonly withdrawn: boolean;
+}
+
+interface ContentListSource {
+  readonly works: readonly Work[];
+  readonly collections: readonly Collection[];
+  readonly pages: readonly ContentListPage[];
+}
+
+/** 目录卡条目构造：v1 / v2 同形，只有页面来源不同。 */
+function buildContentList(source: ContentListSource): ContentListItem[] {
+  const owningCollections = new Map<string, string[]>();
+  for (const collection of source.collections) {
+    for (const workId of collection.workIds) {
+      owningCollections.set(workId, [...(owningCollections.get(workId) ?? []), collection.id]);
+    }
+  }
+
+  const all: ContentListItem[] = [];
+  for (const work of source.works) {
+    all.push({
+      id: work.id,
+      kind: work.kind === 'series' ? 'series' : 'work',
+      title: work.title,
+      ownership: owningCollections.get(work.id) ?? [],
+      status: work.withdrawn ? 'withdrawn' : 'normal',
+      path: `content/works/${work.id}.md`,
+    });
+  }
+  for (const collection of source.collections) {
+    all.push({
+      id: collection.id,
+      kind: 'collection',
+      title: collection.name,
+      ownership: collection.parentId,
+      status: collection.withdrawn ? 'withdrawn' : 'normal',
+      path: 'content/collections.json',
+    });
+  }
+  for (const page of source.pages) {
+    all.push({
+      id: page.id,
+      kind: 'page',
+      title: page.title,
+      ownership: page.parentId,
+      status: page.withdrawn ? 'withdrawn' : 'normal',
+      path: `content/pages/${page.id}.md`,
+    });
+  }
+  return all;
+}
+
+/**
  *
  * 容错读盘（ADR-0023 口径）：坏文件跳过、列在 `broken` 末尾并计数，不让一个好文件
  * 拖垮整张目录。游标是**不透明**的分页偏移：仅原样回传给下一页，格式不进契约。
@@ -140,50 +253,14 @@ async function runList(
   if (!gate.ok) {
     return failed(gate.failure);
   }
-  const loaded = await loadLayersTolerant(root);
+  const loaded = gate.block ? await loadBlockContentTolerant(root) : await loadLayersTolerant(root);
   if (!loaded.ok) {
     return failed(loaded.failure);
   }
-  const { layers, issues } = loaded;
+  const layers = 'layers' in loaded ? loaded.layers : loaded.value;
+  const { issues } = loaded;
 
-  const owningCollections = new Map<string, string[]>();
-  for (const collection of layers.collections) {
-    for (const workId of collection.workIds) {
-      owningCollections.set(workId, [...(owningCollections.get(workId) ?? []), collection.id]);
-    }
-  }
-
-  const all: ContentListItem[] = [];
-  for (const work of layers.works) {
-    all.push({
-      id: work.id,
-      kind: work.kind === 'series' ? 'series' : 'work',
-      title: work.title,
-      ownership: owningCollections.get(work.id) ?? [],
-      status: work.withdrawn ? 'withdrawn' : 'normal',
-      path: `content/works/${work.id}.md`,
-    });
-  }
-  for (const collection of layers.collections) {
-    all.push({
-      id: collection.id,
-      kind: 'collection',
-      title: collection.name,
-      ownership: collection.parentId,
-      status: collection.withdrawn ? 'withdrawn' : 'normal',
-      path: 'content/collections.json',
-    });
-  }
-  for (const page of layers.pages) {
-    all.push({
-      id: page.id,
-      kind: 'page',
-      title: page.title,
-      ownership: page.parentId,
-      status: page.withdrawn ? 'withdrawn' : 'normal',
-      path: `content/pages/${page.id}.md`,
-    });
-  }
+  const all = buildContentList(layers);
 
   const items = args.type === undefined ? all : all.filter((item) => item.kind === args.type);
 
@@ -219,6 +296,93 @@ async function runList(
   });
 }
 
+/** `content show` 的 `--type` 四值枚举。 */
+type ShowType = NonNullable<ContentArgs['show']>['type'];
+
+/** v1 / v2 内容层只共用这三个字段的查找，避免把两套页面类型拉进同一个联合。 */
+function findContentEntity(
+  layers: {
+    readonly works: readonly Work[];
+    readonly collections: readonly Collection[];
+    readonly pages: readonly { readonly id: string }[];
+  },
+  type: ShowType,
+  id: string,
+): Work | Collection | { readonly id: string } | undefined {
+  if (type === 'work') {
+    return layers.works.find((work) => work.id === id && work.kind === 'single');
+  }
+  if (type === 'series') {
+    return layers.works.find((work) => work.id === id && work.kind === 'series');
+  }
+  if (type === 'collection') {
+    return layers.collections.find((collection) => collection.id === id);
+  }
+  return layers.pages.find((page) => page.id === id);
+}
+
+/** v1 引用通道：页面模块的 `catalog` / `fixed` / `follow`。 */
+function collectV1ReferencedBy(
+  pages: readonly Page[],
+  type: ShowType,
+  id: string,
+): { pageId: string; moduleIndex: number }[] {
+  const referencedBy: { pageId: string; moduleIndex: number }[] = [];
+  for (const page of pages) {
+    page.modules.forEach((module, moduleIndex) => {
+      const hit =
+        module.type === 'catalog'
+          ? type === 'page' &&
+            module.entries.some(
+              (entry) => entry.target.kind === 'page' && entry.target.pageId === id,
+            )
+          : module.source.mode === 'fixed'
+            ? (type === 'work' || type === 'series') && module.source.workIds.includes(id)
+            : type === 'collection' && module.source.collectionId === id;
+      if (hit) {
+        referencedBy.push({ pageId: page.id, moduleIndex });
+      }
+    });
+  }
+  return referencedBy;
+}
+
+/**
+ * v2 引用通道：`collectBlockReferences` 的 bindings / legacy-module，`moduleIndex` 取
+ * block 在 `page.layout.blocks` 里的下标，保持既有输出形状；同页同块只报一次。
+ */
+function collectV2ReferencedBy(
+  pages: readonly PageV2[],
+  type: ShowType,
+  id: string,
+): { pageId: string; moduleIndex: number }[] {
+  const expected = type === 'series' ? 'work' : type;
+  const blockIndex = new Map(
+    pages.map((page) => [
+      page.id,
+      new Map(page.layout.blocks.map((block, index) => [block.instanceId, index])),
+    ]),
+  );
+  const seen = new Set<string>();
+  const referencedBy: { pageId: string; moduleIndex: number }[] = [];
+  for (const reference of collectBlockReferences(pages)) {
+    if (reference.kind !== expected || reference.entityId !== id) {
+      continue;
+    }
+    const moduleIndex = blockIndex.get(reference.pageId)?.get(reference.instanceId);
+    if (moduleIndex === undefined) {
+      continue;
+    }
+    const key = `${reference.pageId}:${String(moduleIndex)}`;
+    if (seen.has(key)) {
+      continue;
+    }
+    seen.add(key);
+    referencedBy.push({ pageId: reference.pageId, moduleIndex });
+  }
+  return referencedBy;
+}
+
 /**
  * ② `content show`：单实体完整 JSON + 源文件路径 + 引用它的页面（只读）。
  *
@@ -238,48 +402,26 @@ async function runShow(
   if (!gate.ok) {
     return failed(gate.failure);
   }
-  const loaded = await loadLayersTolerant(root);
+  const loaded = gate.block ? await loadBlockContentTolerant(root) : await loadLayersTolerant(root);
   if (!loaded.ok) {
     return failed(loaded.failure);
   }
-  const { layers } = loaded;
+  const layers = 'layers' in loaded ? loaded.layers : loaded.value;
 
   const sourcePathOf =
     args.type === 'collection'
       ? 'content/collections.json'
       : `content/${args.type === 'page' ? 'pages' : 'works'}/${args.id}.md`;
 
-  const entity: unknown =
-    args.type === 'work'
-      ? layers.works.find((work) => work.id === args.id && work.kind === 'single')
-      : args.type === 'series'
-        ? layers.works.find((work) => work.id === args.id && work.kind === 'series')
-        : args.type === 'collection'
-          ? layers.collections.find((collection) => collection.id === args.id)
-          : layers.pages.find((page) => page.id === args.id);
+  const entity: unknown = findContentEntity(layers, args.type, args.id);
 
   if (entity === undefined) {
     return failed(preconditionError('not-found', sourcePathOf));
   }
 
-  const referencedBy: { pageId: string; moduleIndex: number }[] = [];
-  for (const page of layers.pages) {
-    page.modules.forEach((module, moduleIndex) => {
-      const hit =
-        module.type === 'catalog'
-          ? args.type === 'page' &&
-            module.entries.some(
-              (entry) => entry.target.kind === 'page' && entry.target.pageId === args.id,
-            )
-          : module.source.mode === 'fixed'
-            ? (args.type === 'work' || args.type === 'series') &&
-              module.source.workIds.includes(args.id)
-            : args.type === 'collection' && module.source.collectionId === args.id;
-      if (hit) {
-        referencedBy.push({ pageId: page.id, moduleIndex });
-      }
-    });
-  }
+  const referencedBy = gate.block
+    ? collectV2ReferencedBy(layers.pages as readonly PageV2[], args.type, args.id)
+    : collectV1ReferencedBy(layers.pages as readonly Page[], args.type, args.id);
 
   note(ctx, global, `content show：${sourcePathOf}，被 ${referencedBy.length} 个页面引用`);
   return succeeded({ entity, sourcePath: sourcePathOf, referencedBy });
@@ -303,12 +445,9 @@ async function runWorkCreate(
   // 闭包里再守一次，既满足编译器也不改变契约行为。
   const params = args;
   const root = global.root;
-  const gate = await versionGate(root);
-  if (gate !== null) {
-    return failed(gate);
-  }
-  if (!(await isProjectRoot(root))) {
-    return failed(preconditionError('not-a-project', root));
+  const gate = await writeGate(root);
+  if (!gate.ok) {
+    return failed(gate.failure);
   }
 
   const locked = await withWriteLock(
@@ -317,19 +456,45 @@ async function runWorkCreate(
       appVersion: ctx.deps.appVersion,
       ...(global.session === undefined ? {} : { sessionId: global.session }),
     },
-    { waitSeconds: global.waitSeconds },
+    {
+      waitSeconds: global.waitSeconds,
+      ...(gate.block ? { purpose: 'block-project' as const } : {}),
+    },
     async () => {
-      const layers = await loadLayers(root);
-      if (!layers.ok) {
-        return { failure: layers.failure };
+      const sourceGate = await cliSourceWriteGate(root);
+      if (sourceGate !== null) {
+        return { failure: sourceGate };
       }
-      const collection = layers.value.collections.find((entry) => entry.id === params.collection);
+      // 待对齐状态必须先验证遗留、再自愈；冲突时在任何文件写入之前阻断。
+      const pendingGate = await pendingHistoryGate(root);
+      if (pendingGate !== null) {
+        return { failure: pendingGate };
+      }
+      let collections: readonly Collection[];
+      let assetRecords: readonly Asset[];
+      if (gate.block) {
+        // 作品骨架与页面无关：v2 只严格校验 project / works / collections / assets。
+        const loaded = await loadBlockContent(root, { includePages: false });
+        if (!loaded.ok) {
+          return { failure: loaded.failure };
+        }
+        collections = loaded.value.collections;
+        assetRecords = loaded.value.assets;
+      } else {
+        const loaded = await loadLayers(root);
+        if (!loaded.ok) {
+          return { failure: loaded.failure };
+        }
+        collections = loaded.value.collections;
+        assetRecords = loaded.value.assets;
+      }
+      const collection = collections.find((entry) => entry.id === params.collection);
       if (collection === undefined) {
         return {
           failure: preconditionError('not-found', 'content/collections.json'),
         };
       }
-      const knownAssets = new Set(layers.value.assets.map((asset) => asset.id));
+      const knownAssets = new Set(assetRecords.map((asset) => asset.id));
       const assets = params.assets ?? [];
       const missing = assets.filter((assetId) => !knownAssets.has(assetId));
       if (missing.length > 0) {
@@ -380,9 +545,12 @@ async function runWorkCreate(
       try {
         const updated = await appendWorkToCollection(root, params.collection, id);
         if (!updated.ok) {
+          // 第二步失败：删掉刚写的作品文件，避免留下“孤儿作品 / 半条关系”。
+          await rm(join(root, ...workRelative.split('/')), { force: true }).catch(() => undefined);
           return { failure: updated.failure };
         }
       } catch (error) {
+        await rm(join(root, ...workRelative.split('/')), { force: true }).catch(() => undefined);
         return { failure: ioFailureOf(error) };
       }
 
@@ -460,9 +628,17 @@ async function readRawCollections(file: string): Promise<Record<string, unknown>
   if (!Array.isArray(parsed)) {
     return null;
   }
-  return parsed.filter(
-    (entry): entry is Record<string, unknown> => typeof entry === 'object' && entry !== null,
-  );
+  // 返修 Stage A（P2 防御层）：非对象条目不再静默剔除——遇到 null / 标量条目按
+  // 「不是合法数组」回 null（→ 上游 schemaError / not-found），让「静默过滤坏条目」
+  // 从机制上不可达。v2 写入口在调用本函数前已过严格读盘，此处只是双保险。
+  const entries: Record<string, unknown>[] = [];
+  for (const entry of parsed) {
+    if (typeof entry !== 'object' || entry === null) {
+      return null;
+    }
+    entries.push(entry as Record<string, unknown>);
+  }
+  return entries;
 }
 
 /**
@@ -500,6 +676,19 @@ async function runTrashCommand(
   kind: 'work' | 'collection',
 ): Promise<CommandOutcome> {
   const root = global.root;
+  if (await isBlockProject(root)) {
+    const pages = (await readPageDocuments(root)).flatMap((page) =>
+      page.kind === 'v2' ? [page.value] : [],
+    );
+    const content = await loadContentTolerant(root, { skipPages: true });
+    if (content.issues.length > 0) return failed(schemaError(content.issues));
+    const diagnostics = checkBlockDeletion(
+      { pages, works: content.value.works, collections: content.value.collections },
+      collectBlockReferences(pages),
+      { kind, id },
+    );
+    if (diagnostics.length > 0) return failed({ errorKind: 'diagnostics', diagnostics });
+  }
   const gate = await versionGate(root);
   if (gate !== null) {
     return failed(gate);
@@ -516,6 +705,10 @@ async function runTrashCommand(
     },
     { waitSeconds: global.waitSeconds },
     async () => {
+      const sourceGate = await cliSourceWriteGate(root);
+      if (sourceGate !== null) {
+        return { failure: sourceGate };
+      }
       const input = { id, deletedAt: ctx.deps.now().toISOString() };
       const outcome =
         kind === 'work'
@@ -635,12 +828,9 @@ async function runCollectionCreate(
     return failed(internalError('content.collectionCreate.args'));
   }
   const root = global.root;
-  const gate = await versionGate(root);
-  if (gate !== null) {
-    return failed(gate);
-  }
-  if (!(await isProjectRoot(root))) {
-    return failed(preconditionError('not-a-project', root));
+  const gate = await writeGate(root);
+  if (!gate.ok) {
+    return failed(gate.failure);
   }
 
   const locked = await withWriteLock(
@@ -649,8 +839,30 @@ async function runCollectionCreate(
       appVersion: ctx.deps.appVersion,
       ...(global.session === undefined ? {} : { sessionId: global.session }),
     },
-    { waitSeconds: global.waitSeconds },
+    {
+      waitSeconds: global.waitSeconds,
+      ...(gate.block ? { purpose: 'block-project' as const } : {}),
+    },
     async () => {
+      const sourceGate = await cliSourceWriteGate(root);
+      if (sourceGate !== null) {
+        return { failure: sourceGate };
+      }
+      // 与 work create 同口径：残留删除/用户暂存冲突时，集合文件一个字节都不写。
+      const pendingGate = await pendingHistoryGate(root);
+      if (pendingGate !== null) {
+        return { failure: pendingGate };
+      }
+      if (gate.block) {
+        // 返修 Stage A（P1）：v2 与 `work create`（:471）同源同口径的严格读盘——
+        // collections.json / works / assets 过不了 zod 一律 schemaError 拒写（退出 2），
+        // 保留源文件字节、不产生提交，绝不进入下面的覆盖写（ADR-0083 拒写矩阵）。
+        // 此前这里直接读原始条目，数组里的 null / 非对象条目被静默过滤后照常落盘。
+        const strict = await loadBlockContent(root, { includePages: false });
+        if (!strict.ok) {
+          return { failure: strict.failure };
+        }
+      }
       const file = collectionsFilePath(root);
       let entries: Record<string, unknown>[];
       try {
@@ -789,6 +1001,10 @@ async function runHideOrRestore(
     },
     { waitSeconds: global.waitSeconds },
     async () => {
+      const sourceGate = await cliSourceWriteGate(root);
+      if (sourceGate !== null) {
+        return { failure: sourceGate };
+      }
       const outcome =
         args.type === 'work'
           ? await setWorkWithdrawn(root, args.id, hide)

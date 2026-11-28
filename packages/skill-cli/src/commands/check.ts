@@ -23,7 +23,8 @@ import { RENDER_CONTRACT_VERSION } from '@psb/site-runtime';
 import { assembleReport } from '@psb/validation';
 
 import type { CheckArgs, GlobalArgs } from '../args.js';
-import { buildCheckInput, readPrevPublishedWorkIds } from '../check-input.js';
+import { buildBlockCheckInput, buildCheckInput, readPrevPublishedWorkIds } from '../check-input.js';
+import { isBlockProject, loadBlockSource } from '../block-source.js';
 import {
   blockingDiagnostics,
   hasRuleCrashed,
@@ -109,6 +110,7 @@ export async function runCheck(
   };
 
   try {
+    if (await isBlockProject(root)) return await runBlockProjectCheck(ctx, input);
     // 读入失败逐字带回（§5.2）：非项目 / zod 形状 ⇒ 2，`schemaVersion` 过高 ⇒ 6。
     // `loadLayers` 内部先跑 `versionGate`，所以这里不再单独判版本。
     const layers = await loadLayers(root);
@@ -225,6 +227,58 @@ export async function runCheck(
     }
     return failed(failureForThrownError(error));
   }
+}
+
+async function runBlockProjectCheck(
+  ctx: CommandContext,
+  input: { readonly global: GlobalArgs; readonly check: CheckArgs },
+): Promise<CommandOutcome> {
+  const { global, check } = input;
+  const loaded = await loadBlockSource(global.root, {
+    toolVersion: ctx.deps.appVersion,
+    ...(ctx.deps.productionStyleFamilyRoots === undefined
+      ? {}
+      : { productionStyleFamilyRoots: ctx.deps.productionStyleFamilyRoots }),
+  });
+  if (!loaded.ok) return failed(loaded.failure);
+  const levels = resolveLevels(check);
+  const checkInput = await buildBlockCheckInput(
+    loaded.snapshot,
+    {
+      locale: loaded.snapshot.project.site.sourceLocale,
+      locales: loaded.snapshot.project.site.locales,
+      purpose: 'production',
+      sha256Hex,
+    },
+    { root: global.root, diagnostics: loaded.diagnostics, fullHash: levels.includes('publish') },
+  );
+  const artifactPresent = await hasArtifact(global.root, loaded.snapshot.project.site.locales);
+  const run = runChecks(checkInput, {
+    levels,
+    only: check.only,
+    inputs: loaded.sourceFiles,
+    checkedAt: ctx.deps.now().toISOString(),
+    sha256Hex,
+    artifactMissing: !artifactPresent,
+  });
+  const permission = await resolveWritePermission(global.root, global.session, 'block-project');
+  const writable = permission.ok && permission.value.writable;
+  const value: CheckCommandValue = {
+    level: [...levels],
+    only: [...check.only],
+    conclusions: summarize(run.conclusions),
+    diagnostics: run.diagnostics,
+    counts: countSeverities(run.diagnostics),
+    readOnly: true,
+    readonly: !writable,
+    writable,
+    artifactPresent,
+    ...(global.session === undefined ? {} : { session: global.session }),
+  };
+  if (check.assertWritable && !writable) return failed(readonlyError());
+  return run.exitCode === 1
+    ? failed({ errorKind: 'diagnostics', diagnostics: blockingDiagnostics(run), value })
+    : succeeded(value);
 }
 
 /**

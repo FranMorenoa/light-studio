@@ -4,6 +4,7 @@
  */
 import { z } from 'zod';
 import { zBasePath, zId, zLocale, zLocalized } from './primitives.js';
+import { BlockSlugSchema, ExactVersionSchema } from './block.js';
 
 /** 导航项；pageId 必须存在是校验器规则 I-10，schema 不解析引用。 */
 export const NavigationItemSchema = z.object({
@@ -42,3 +43,37 @@ export const ProjectSchema = z.object({
   addresses: z.record(zLocale, z.record(zId, z.string())),
 });
 export type Project = z.infer<typeof ProjectSchema>;
+
+export const StyleFamilyReferenceSchema = z
+  .object({
+    id: BlockSlugSchema,
+    version: ExactVersionSchema,
+    digest: z.string().regex(/^[0-9a-f]{64}$/),
+  })
+  .strict();
+export type StyleFamilyReference = z.infer<typeof StyleFamilyReferenceSchema>;
+
+export const SiteV2Schema = z
+  .object({
+    name: z.string(),
+    author: z.string(),
+    sourceLocale: zLocale,
+    locales: z.array(zLocale).min(1),
+    styleFamily: StyleFamilyReferenceSchema,
+    favicon: z.string().nullable(),
+    footer: zLocalized(z.string()),
+    basePath: zBasePath.default(''),
+  })
+  .strict();
+export type SiteV2 = z.infer<typeof SiteV2Schema>;
+
+export const ProjectV2Schema = z
+  .object({
+    schemaVersion: z.literal(2),
+    site: SiteV2Schema,
+    settings: SettingsSchema,
+    navigation: z.array(NavigationItemSchema),
+    addresses: z.record(zLocale, z.record(zId, z.string())),
+  })
+  .strict();
+export type ProjectV2 = z.infer<typeof ProjectV2Schema>;

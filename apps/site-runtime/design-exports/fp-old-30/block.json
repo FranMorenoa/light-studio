@@ -1,0 +1,18 @@
+{
+  "id": "fp-old-30",
+  "kind": "detail-preset",
+  "name": {
+    "zh-CN": "旧批 30 · 网格 6 列",
+    "en-US": "OLD 30 · 网格 6 列"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "feature",
+    "copiedFrom": "apps/site-runtime/templates/feature-plate/layouts/fp-old-30.html",
+    "sha256": {
+      "html": "9a6b6d069a007dbe5a4ce17199029a221656a9b5fcd1c59cb9b772b4838f7328",
+      "css": "3972c806768138c376e19c327473de14f9fdfd720217b82fe02fdad4d85671d7",
+      "script": "6da6dc6a43225820bfcda9867bc7c0231de7715383c0c945d84dd104fa2d1ff4"
+    }
+  }
+}

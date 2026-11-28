@@ -1,0 +1,17 @@
+{
+  "id": "fp-new-34",
+  "kind": "detail-preset",
+  "name": {
+    "zh-CN": "新批 34 · 网格 3 列",
+    "en-US": "NEW 34 · 网格 3 列"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "feature",
+    "copiedFrom": "apps/site-runtime/templates/feature-plate/layouts/fp-new-34.html",
+    "sha256": {
+      "html": "de2ce9e73116a9275149ede82d578fd01a6cb674fddf6b34b29a9344df496326",
+      "css": "2db58dfbaaa0dbfef7390b8f9783e8d1bbbe9eddbebfe4706f8592a7e9fda854"
+    }
+  }
+}

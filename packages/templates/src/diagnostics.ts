@@ -14,7 +14,7 @@ import type {
 
 /** 构造一条诊断所需的全部输入。 */
 export interface DiagnosticInput {
-  /** diagnostics.md / diagnostics.ts 里已登记的 code，本包只用 `template.*`。 */
+  /** diagnostics.md / diagnostics.ts 里已登记的 code，本包只使用已登记的结构诊断。 */
   readonly code: DiagnosticCode;
   /** 严重级；与 diagnostics.md 的 code 表一致，调用点显式给出以免默认值漂移。 */
   readonly severity: Diagnostic['severity'];

@@ -1,0 +1,14 @@
+
+<!-- Asymmetrical Mosaic & Tension Grid (非对称画幅嵌合网格) -->
+<main class="w-full min-h-screen p-2 sm:p-2.5 lg:p-3 max-w-[2100px] mx-auto" data-psb-instance="w16s3-wf-old-11" data-psb-root="w16s3-wf-old-11">
+<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 auto-rows-[240px] md:auto-rows-[280px] xl:auto-rows-[310px] gap-2.5" data-psb-instance="w16s3-wf-old-11">
+<!-- 1. Large Hero Focal Frame: Spans 2 Cols x 2 Rows -->
+
+{{#items}}
+<div class="sm:col-span-2 row-span-2 relative w-full h-full overflow-hidden bg-surface-container group" data-psb-instance="w16s3-wf-old-11">
+<img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" data-alt="High contrast architectural photography of brutalist concrete facade in sharp monochrome, deep shadows, geometric rhythm, overcast sky, minimalist urban fine art." alt="{{item.alt}}" src="{{item.image}}" data-psb-instance="w16s3-wf-old-11">
+</div>
+{{/items}}
+
+</div>
+</main>

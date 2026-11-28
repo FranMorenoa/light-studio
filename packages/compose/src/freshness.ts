@@ -10,7 +10,12 @@
  * 本包不读盘：当前工具版本由调用方传入（ADR-0017 / D-081）。这样 `compose` 在打包后
  * 不依赖 `package.json` 是否还在，测试里也不用改环境变量。
  */
-import type { ArtifactFreshness, SiteManifest, SourceFingerprintScope } from '@psb/core-schema';
+import type {
+  ArtifactFreshness,
+  BlockDependencySet,
+  SiteManifest,
+  SourceFingerprintScope,
+} from '@psb/core-schema';
 
 import { SOURCE_FINGERPRINT_SCOPES } from './fingerprints.js';
 
@@ -38,4 +43,14 @@ export function computeFreshness(
     return { state: 'fresh' };
   }
   return { state: 'stale', scopes: [...staleScopes] };
+}
+
+export function computeBlockPageFreshness(
+  previous: Pick<BlockDependencySet, 'fingerprints'>,
+  current: Pick<BlockDependencySet, 'fingerprints'>,
+): ArtifactFreshness {
+  const scopes = SOURCE_FINGERPRINT_SCOPES.filter(
+    (scope) => previous.fingerprints[scope] !== current.fingerprints[scope],
+  );
+  return scopes.length === 0 ? { state: 'fresh' } : { state: 'stale', scopes };
 }

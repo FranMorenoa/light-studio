@@ -1,0 +1,170 @@
+import type {
+  AssetArtifact,
+  BlockSourceSnapshot,
+  HreflangEntry,
+  PageArtifactKind,
+  ResolvedPageBlocks,
+  Sha256Hex,
+  SiteManifestV2,
+} from '@psb/core-schema';
+import { SiteManifestV2Schema, pageArtifactPath } from '@psb/core-schema';
+import { computeSourceFingerprints } from './fingerprints.js';
+import { blockPageArtifactInputs } from './page-artifact.js';
+
+export interface BlockPageView {
+  readonly id: string;
+  readonly kind: PageArtifactKind;
+  readonly title: string;
+  readonly intro: string;
+  readonly address: string;
+  readonly path: string;
+  readonly locale: string;
+  readonly sourceLocale: string;
+  readonly basePath: string;
+  readonly hreflangBasePath?: string;
+  readonly siteName: string;
+  readonly footer: string;
+  readonly navigation: readonly { readonly label: string; readonly address: string }[];
+  readonly chrome: { readonly navigation: 'auto' | 'neutral'; readonly footer: 'auto' | 'neutral' };
+  readonly hreflang: readonly HreflangEntry[];
+  readonly resolved: ResolvedPageBlocks;
+  readonly detailFields: readonly {
+    readonly key: string;
+    readonly label: string;
+    readonly value: string;
+  }[];
+  readonly movedTo?: string;
+}
+
+export function createBlockPageView(
+  snapshot: BlockSourceSnapshot,
+  resolved: ResolvedPageBlocks,
+): BlockPageView {
+  const { project } = snapshot;
+  const { locale, pageId } = resolved;
+  const page = snapshot.pages.find((candidate) => candidate.id === pageId);
+  const work = snapshot.works.find((candidate) => candidate.id === pageId);
+  const localized = (value: Readonly<Record<string, string | undefined>>): string =>
+    value[locale] ?? value[project.site.sourceLocale] ?? '';
+  const address = project.addresses[locale]?.[pageId];
+  if (address === undefined) throw new Error('Unpublished block page');
+  const withdrawn = page?.withdrawn ?? work?.withdrawn ?? false;
+  return {
+    id: pageId,
+    kind: withdrawn ? 'withdrawn' : work === undefined ? 'page' : 'detail',
+    title: page?.title ?? work?.title ?? '',
+    intro: localized(page?.intro ?? {}),
+    address,
+    path: pageArtifactPath(address),
+    locale,
+    sourceLocale: project.site.sourceLocale,
+    basePath: project.site.basePath,
+    siteName: project.site.name,
+    footer: localized(project.site.footer),
+    navigation: project.navigation
+      .flatMap((item) => {
+        const target = snapshot.pages.find((candidate) => candidate.id === item.pageId);
+        const targetAddress = project.addresses[locale]?.[item.pageId];
+        return target === undefined ||
+          target.withdrawn ||
+          target.kind === 'detail-preset' ||
+          snapshot.exclude?.pageIds.includes(item.pageId) ||
+          targetAddress === undefined
+          ? []
+          : [{ label: localized(item.label), address: targetAddress, order: item.order }];
+      })
+      .sort((left, right) => left.order - right.order),
+    chrome: page?.layout.chrome ??
+      snapshot.pages.find((candidate) => candidate.kind === 'detail-preset')?.layout.chrome ?? {
+        navigation: 'neutral',
+        footer: 'neutral',
+      },
+    hreflang: withdrawn
+      ? []
+      : project.site.locales.flatMap((language) => {
+          const alternate = project.addresses[language]?.[pageId];
+          return alternate === undefined ? [] : [{ locale: language, address: alternate }];
+        }),
+    resolved,
+    detailFields: !withdrawn && project.settings.params.enabled ? (work?.customFields ?? []) : [],
+  };
+}
+
+export interface BlockManifestPage {
+  readonly view: BlockPageView;
+  readonly html: string;
+  readonly blocks: SiteManifestV2['pages'][number]['blocks'];
+  readonly resources: readonly string[];
+}
+
+export function finalizeBlockManifest(input: {
+  readonly snapshot: BlockSourceSnapshot;
+  readonly pages: readonly BlockManifestPage[];
+  readonly resources: SiteManifestV2['resources'];
+  readonly assets: readonly AssetArtifact[];
+  readonly buildId: string;
+  readonly locale: string;
+  readonly builtAt: string;
+  readonly purpose: 'production' | 'review';
+  readonly sha256Hex: Sha256Hex;
+}): SiteManifestV2 {
+  const entries = new Map(
+    input.pages
+      .flatMap((page) => page.view.resolved.dependencies.entries)
+      .map((entry) => [entry.path, entry]),
+  );
+  const warnings: Record<string, number> = {};
+  for (const page of input.pages)
+    for (const item of page.view.resolved.diagnostics)
+      if (item.severity !== 'error') warnings[item.code] = (warnings[item.code] ?? 0) + 1;
+  return SiteManifestV2Schema.parse({
+    schemaVersion: 2,
+    renderContractVersion: 3,
+    purpose: input.purpose,
+    toolVersion: input.snapshot.toolVersion,
+    buildId: input.buildId,
+    builtAt: input.builtAt,
+    locale: input.locale,
+    sourceLocale: input.snapshot.project.site.sourceLocale,
+    styleFamily: input.snapshot.project.site.styleFamily,
+    site: {
+      name: input.snapshot.project.site.name,
+      author: input.snapshot.project.site.author,
+      basePath: input.snapshot.project.site.basePath,
+    },
+    pages: input.pages.map((page) => {
+      const bytes = new TextEncoder().encode(page.html);
+      return {
+        id: page.view.id,
+        kind: page.view.kind,
+        path: page.view.path,
+        address: page.view.address,
+        title: page.view.title,
+        bytes: bytes.byteLength,
+        sha256: input.sha256Hex(bytes),
+        ...blockPageArtifactInputs(page.view.resolved),
+        indexable: page.view.kind === 'page' || page.view.kind === 'detail',
+        hreflang: [...page.view.hreflang],
+        blocks: page.blocks,
+        resources: [...page.resources],
+      };
+    }),
+    resources: input.resources,
+    assets: input.assets,
+    sourceFingerprints: computeSourceFingerprints({
+      sourceFiles: [...entries.values()],
+      toolVersion: input.snapshot.toolVersion,
+      renderContractVersion: 3,
+      sha256Hex: input.sha256Hex,
+    }),
+    inputCounts: {
+      works: new Set(input.pages.flatMap((page) => page.view.resolved.dependencies.workIds)).size,
+      assets: input.assets.length,
+      pages: input.pages.length,
+      collections: new Set(
+        input.pages.flatMap((page) => page.view.resolved.dependencies.collectionIds),
+      ).size,
+    },
+    warnings,
+  });
+}

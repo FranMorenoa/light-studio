@@ -1,0 +1,17 @@
+{
+  "id": "fp-old-24",
+  "kind": "detail-preset",
+  "name": {
+    "zh-CN": "旧批 24 · 网格 12 列",
+    "en-US": "OLD 24 · 网格 12 列"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "feature",
+    "copiedFrom": "apps/site-runtime/templates/feature-plate/layouts/fp-old-24.html",
+    "sha256": {
+      "html": "ba9b29d00eb1a0c06e5f543c2a76f5bda905b89338abfef2fb4e0b24334331a8",
+      "css": "04f56a93a05e262a5683f34d4e07e68ca27b97ab74d1966e8f5360dec6702b35"
+    }
+  }
+}

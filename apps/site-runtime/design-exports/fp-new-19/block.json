@@ -1,0 +1,17 @@
+{
+  "id": "fp-new-19",
+  "kind": "detail-preset",
+  "name": {
+    "zh-CN": "新批 19 · 网格 5 列",
+    "en-US": "NEW 19 · 网格 5 列"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "feature",
+    "copiedFrom": "apps/site-runtime/templates/feature-plate/layouts/fp-new-19.html",
+    "sha256": {
+      "html": "07bb40c6271681a744afb10d9b2e97964b2fbf1aeb3c238ed99987feb544e955",
+      "css": "6e846843eaf0aa485a14430bddf1a5926367b8d766e8042229a3952bc055c3c5"
+    }
+  }
+}

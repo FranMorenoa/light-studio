@@ -10,5 +10,14 @@
   "ui.page.moved.title": "“{title}” has moved",
   "ui.page.moved.body": "The original address has changed. “{title}” now lives at {href}. Please update your bookmarks or links.",
   "ui.page.withdrawn.title": "“{title}” has been withdrawn",
-  "ui.page.withdrawn.body": "“{title}” has been withdrawn and is no longer available. If you followed an old link, please continue browsing from another page."
+  "ui.page.withdrawn.body": "“{title}” has been withdrawn and is no longer available. If you followed an old link, please continue browsing from another page.",
+  "ui.block.empty": "Nothing here yet.",
+  "ui.block.insufficient": "There is not enough content for this layout.",
+  "ui.block.invalid": "This section is unavailable.",
+  "ui.block.not-found": "The requested page is unavailable.",
+  "ui.block.home": "Return home",
+  "ui.block.destination": "Continue to the new address",
+  "ui.block.skip": "Skip to main content",
+  "ui.block.navigation": "Site navigation",
+  "ui.block.enhancement-failed": "Interactive enhancement is unavailable. The content remains readable."
 }

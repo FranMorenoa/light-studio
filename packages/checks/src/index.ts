@@ -1,7 +1,7 @@
 /**
  * @psb/checks —— 12 条检查规则（CHK-01～CHK-12）的纯函数实现。
  *
- * 契约：docs/specs/checks.md（12 条规则）、docs/specs/diagnostics.md（50 条 code）。
+ * 契约：docs/specs/checks.md（12 条 v1 规则及 W16 增补）、docs/specs/diagnostics.md（61 条 code）。
  *
  * 三条设计约束：
  * 1. 规则只输出 `{ code, severity, params, target }`，不拼成品句子，也不决定「拦不拦」。
@@ -19,6 +19,7 @@ import type {
   DiagnosticParamValue,
   DiagnosticTarget,
   DiagnosticTargetKind,
+  ResolvedPageBlocks,
 } from '@psb/core-schema';
 import { DIAGNOSTIC_CODES, RESERVED_ADDRESSES } from '@psb/core-schema';
 
@@ -255,6 +256,64 @@ export interface DiagnosticParamsMap {
   };
   'template.renderer_escape': { readonly templateId: string; readonly capability: string };
   'template.renderer_invalid': { readonly templateId: string; readonly reason: string };
+  'block.invalid_manifest': {
+    readonly blockId: string;
+    readonly field: string;
+    readonly reason: string;
+  };
+  'block.resource_invalid': {
+    readonly blockId: string;
+    readonly resource: string;
+    readonly reason: string;
+  };
+  'block.version_unsupported': {
+    readonly blockId: string;
+    readonly found: number;
+    readonly supported: number;
+  };
+  'block.adaptation_unsupported': {
+    readonly blockId: string;
+    readonly resource: string;
+    readonly reason: string;
+  };
+  'block.incompatible': { readonly blockId: string; readonly reason: string };
+  'block.params_invalid': {
+    readonly blockId: string;
+    readonly field: string;
+    readonly reason: string;
+  };
+  'block.binding_missing': {
+    readonly blockId: string;
+    readonly inputName: string;
+    readonly entityId: string;
+    readonly kind: string;
+  };
+  'block.content_insufficient': {
+    readonly blockId: string;
+    readonly inputName: string;
+    readonly actual: number;
+    readonly min: number;
+  };
+  'block.empty': {
+    readonly blockId: string;
+    readonly inputName: string;
+    readonly mode: string;
+  };
+  'block.overflow': {
+    readonly blockId: string;
+    readonly inputName: string;
+    readonly actual: number;
+    readonly max: number;
+  };
+  'block.fallback_unconfirmed': {
+    readonly blockId: string;
+    readonly inputName: string;
+    readonly reason: string;
+  };
+  'migration.edit_conflict': {
+    readonly migrationId: string;
+    readonly actualSha256: string;
+  };
 }
 
 /**
@@ -592,6 +651,8 @@ export interface ArtifactSnapshot {
 }
 
 export interface CheckInput {
+  readonly blockPages?: readonly ResolvedPageBlocks[];
+  readonly blockDiagnostics?: readonly Diagnostic[];
   readonly project: ProjectSnapshot;
   readonly works: readonly WorkSnapshot[];
   readonly pages: readonly PageSnapshot[];
@@ -604,6 +665,10 @@ export interface CheckInput {
   readonly deletion?: DeletionSnapshot;
   readonly artifact?: ArtifactSnapshot;
 }
+
+export { checkBlockContent } from './block-content.js';
+export { checkBlockDeletion } from './block-references.js';
+export type { BlockDeletion } from './block-references.js';
 
 // ---------------------------------------------------------------------------
 // 常量（与契约阈值一致）

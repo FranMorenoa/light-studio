@@ -20,7 +20,7 @@ import type { DiagnosisView } from '@psb/ui-kit';
 import { neighborIdAfterDelete } from './focus-after-delete.js';
 import { interpolate, messages } from './messages.js';
 import { errorKindLabels } from './messages.js';
-import { readCurrentRoute, routeToHash, workEditorHash } from './router.js';
+import { BEFORE_ROUTE_CHANGE, readCurrentRoute, routeToHash, workEditorHash } from './router.js';
 import type { AppRoute, RouteId } from './router.js';
 import {
   DEFAULT_DRAWER_CLOSED,
@@ -110,7 +110,11 @@ export function StudioApp(props: StudioAppProps): ReactElement {
     return initial.page === 'pages' ? initial.pageId : null;
   });
   useEffect(() => {
-    const onHashChange = (): void => {
+    const onHashChange = (event: HashChangeEvent): void => {
+      if (!window.dispatchEvent(new Event(BEFORE_ROUTE_CHANGE, { cancelable: true }))) {
+        window.history.replaceState(window.history.state, '', event.oldURL);
+        return;
+      }
       const next = readCurrentRoute();
       setRoute(next);
       if (next.page === 'pages' && next.pageId !== null) {
@@ -527,6 +531,7 @@ function MainArea(props: {
           {/* `#/pages/<id>` 进页面编辑（S5）；编辑保存成功重拉 state，列表投影跟着变。 */}
           {props.route.pageId === null ? (
             <PagesPage
+              schemaVersion={data.project.schemaVersion}
               client={props.client}
               pages={data.pages ?? []}
               sourceLocale={data.project.site.sourceLocale}
@@ -538,6 +543,9 @@ function MainArea(props: {
             <PageEditorPage
               key={props.route.pageId}
               pageId={props.route.pageId}
+              {...(data.project.site.styleFamily === undefined
+                ? {}
+                : { styleFamily: data.project.site.styleFamily })}
               sourceLocale={data.project.site.sourceLocale}
               locales={data.project.site.locales}
               addresses={data.project.addresses}
@@ -571,6 +579,7 @@ function MainArea(props: {
         <>
           {banner}
           <SettingsPage
+            onMigrated={props.onWorkSaved}
             site={data.project.site}
             onSave={props.saveProject}
             client={props.client}
@@ -578,6 +587,7 @@ function MainArea(props: {
             pages={data.pages ?? []}
             onBuildPreview={props.onBuild}
             updateBridge={window.psbDesktop ?? null}
+            aiBridge={window.psbDesktop ?? null}
           />
         </>
       );

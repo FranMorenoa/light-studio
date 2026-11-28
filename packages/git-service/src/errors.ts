@@ -2,7 +2,7 @@
  * `git-service` 的失败模型。
  *
  * 规则与 `project-io/src/errors.ts` 同一条：**有诊断 code 的失败走 `Result`，没有 code
- * 的失败走类型化异常**。diagnostics.md 的 46 条 code 里与 git 相关的只有 `git.lock_conflict`
+ * 的失败走类型化异常**。diagnostics.md 的业务 code 表里与 git 相关的只有 `git.lock_conflict`
  * 一条（§6.8），因此「git 未安装 / 不是仓库 / git 命令失败 / 提交信息不合规」这四类只能
  * 抛异常，由 `apps/*` 与 `skill-cli` 映射成 `errorKind: 'env' | 'precondition' | 'schema'`
  * （skill-commands.md §3.4，退出码 4 / 2 / 2）。

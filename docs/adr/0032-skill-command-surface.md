@@ -57,7 +57,19 @@ B5' 讨论核对了实现面：Studio 本机 API 已有 13 个写动作，内容
 3. `docs/ROADMAP.md` G-06 的括号说明（「命令面 = 5 业务 + session」）随正文一起改。
 4. `.agents/skills/` 16 份说明书按新命令面复核（命令名出现处只引用、不抄参数）。
 
+## W16 三项改进补记（2026-11-27）
+
+`psb-audit` 扩为三段验收流程（日常改动 / 导出验收 / 上线后复查），只用既有命令
+`psb check --level save|relation|source`、`psb verify`、`psb build`、`psb export --out …`；
+**命令面没有新增条目**，本 ADR 的命令结论与冻结的 `skill-commands.md` 均不变。
+成品检查通过 Studio 按钮交付，见 ADR-0090 / D-272。`pnpm commands:check` 已对新增的
+29 处 `psb` 示例逐条核对命令名与参数。
+
 ## 5. 未决
 
 - `content list` 的翻页游标形状（文件名 vs 排序键）留实现轮定，契约只写「默认 10 条 + 可翻页」。
 - `link set --page --modules` 的 `--modules` 文件格式（JSON 数组）在实现轮定稿，说明书只引用文件名。
+
+## W16 S6 适配（2026-11-05）
+
+ADR-0076 / D-225 将用户任务卡的 v2 页面操作对齐单一板块草稿和声明输入；v1 保持只读与显式升级入口。CLI 沿用现有 session/check/build，锁持有者及收尾纪律不变，不新增虚构换肤或组合命令。真源仍为 `.agents/skills`，版本摘要和出厂载体由既有生成流程同步。

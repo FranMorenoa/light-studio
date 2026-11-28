@@ -70,6 +70,8 @@ export interface StudioServerOptions {
   readonly appVersion?: string;
   /** 内置模板根（`apps/site-runtime/templates`）；生产入口显式传，测试也显式传。 */
   readonly builtinTemplatesDir?: string;
+  /** W16 S6 生产风格族根；不接受 review/quarantined 资产目录。 */
+  readonly productionStyleFamilyRoots?: readonly string[];
   /**
    * 生产模式界面目录（Wave 7 S1）：有值时非 `/api/*` 的 GET 由本服务提供静态
    * 文件与 SPA 兜底；缺省（开发 / 测试）不提供静态面。

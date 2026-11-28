@@ -77,8 +77,6 @@ function renderView(overrides: {
         scanError: overrides.scanError ?? null,
         selected: overrides.selected ?? [],
         onToggle: NOOP,
-        createWorks: true,
-        onCreateWorksChange: NOOP,
         applying: overrides.applying ?? false,
         onApply: NOOP,
         applyResult: overrides.applyResult ?? null,
@@ -152,6 +150,12 @@ describe('ImportView（队列与扫描结果）', () => {
     expect(html).toContain(messages.import.duplicateMark);
     expect(html).toContain('data-psb="import-queue-row"');
     expect(html).toContain(messages.import.statusLabels.unselected);
+  });
+
+  it('界面不再提供“同时建作品”开关（只导照片）', () => {
+    const html = renderView({ payload: scanPayload([candidate()]) });
+    expect(html).not.toContain('单图作品');
+    expect(html).not.toContain('createWorks');
   });
 
   it('每个候选行带按文件名命名的复选框，勾选状态回显', () => {

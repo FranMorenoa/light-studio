@@ -1,0 +1,175 @@
+{
+  "domain": "C（浏览器/视觉域）",
+  "generatedAt": "2026-11-05T22:25:00+08:00",
+  "commands": [
+    {
+      "command": "node tests/e2e/prepare-block-editor-cost.mjs（夹具单独试跑）",
+      "exitCode": 0
+    },
+    {
+      "command": "PSB_TEST_PORT_BASE=4780 pnpm test:e2e -c playwright.block-editor-cost.config.ts（首轮）",
+      "exitCode": 0
+    },
+    {
+      "command": "PSB_TEST_PORT_BASE=4780 pnpm test:visual -c playwright.block-editor-cost.visual.config.ts --update-snapshots（首轮，VIS-02 保存被拒）",
+      "exitCode": 1
+    },
+    {
+      "command": "PSB_TEST_PORT_BASE=4780 pnpm test:visual -c playwright.block-editor-cost.visual.config.ts --update-snapshots（VIS 流程修正后重生成基线）",
+      "exitCode": 0
+    },
+    {
+      "command": "PSB_TEST_PORT_BASE=4780 pnpm test:visual -c playwright.block-editor-cost.visual.config.ts --update-snapshots（诊断截图改高视口后重生成）",
+      "exitCode": 0
+    },
+    {
+      "command": "PSB_TEST_PORT_BASE=4780 pnpm test:visual -c playwright.block-editor-cost.visual.config.ts（不带 --update-snapshots 复跑验证，两轮均过）",
+      "exitCode": 0
+    },
+    {
+      "command": "PSB_TEST_PORT_BASE=4780 pnpm test:e2e -c playwright.block-editor-cost.config.ts（视觉之后最终复跑确认互不污染）",
+      "exitCode": 0
+    },
+    {
+      "command": "git status --porcelain tests/visual/baselines（基线核对）",
+      "exitCode": 0
+    },
+    {
+      "command": "git ls-files tests/visual/baselines + git status --porcelain 过滤 \"^ M\"（既有基线被改计数 = 0）",
+      "exitCode": 0
+    }
+  ],
+  "e2eCounts": { "passed": 4, "failed": 0, "skipped": 0 },
+  "visualCounts": {
+    "passed": 2,
+    "failed": 0,
+    "newBaselines": [
+      "tests/visual/baselines/s6-cost-composition-installed-1366.png",
+      "tests/visual/baselines/s6-cost-diagnostic-1366.png",
+      "tests/visual/baselines/s6-cost-legacy-summary-1366.png"
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "S6C-E2E-01",
+      "expectation": "quarantined 族 B（含块「隔离板块B」与配方「隔离组合B」）在生产族根有完整资源，但浏览器板块库与组合选择器只见族 A（开场板块/作品板块/测试双板块）；族 B 名称在整份 DOM count 0。",
+      "actual": "通过。先用读盘断言证明夹具有资源（family.json blocks≥1、compositions≥1、配方文件含「隔离组合B」、族 A approved），再开真实浏览器断言族 A 三项可见、族 B 两名 count 0。",
+      "status": "pass",
+      "file": "tests/e2e/block-editor-cost.spec.ts",
+      "note": "生产目录装载入口对非 approved 族直接跳过（production-catalog.ts provenance 检查），浏览器侧不可见与夹具资源并存得到证明。"
+    },
+    {
+      "id": "S6C-E2E-02",
+      "expectation": "无 layout 键的旧形态页只读呈现（旧页提示文案、无 添加组合/保存/构建预览 控件、标题输入只读），离开页面后文件字节与进入前完全一致。",
+      "actual": "通过。GET /api/content/page 原样回 frontmatter（服务端宽容读），readPageDraft 无 layout → PageEditorPage 512 行分支渲染 LegacyPageSummary；字节比对 Buffer.compare = 0。",
+      "status": "pass",
+      "file": "tests/e2e/block-editor-cost.spec.ts",
+      "note": "夹具的旧形态页保留空 modules 数组（v1 形态），见 premiseCheck 第 1 条；用例顺序保证字节比对先于 E2E-03 的复制（复制会顺延兄弟页 order）。"
+    },
+    {
+      "id": "S6C-E2E-03",
+      "expectation": "浏览器页面列表对 custom 页「拍摄手记」执行复制：副本页板块区域存在；源页文件字节与复制前一致；副本 instanceId 全新且与源页两两不同。",
+      "actual": "通过。行菜单「更多操作：拍摄手记」→ [data-psb=page-duplicate] → 「已复制页面。」；副本进入板块编辑器两行齐全；源页字节逐字节一致；副本 2 个 instanceId 与源页互不相同。",
+      "status": "pass",
+      "file": "tests/e2e/block-editor-cost.spec.ts",
+      "note": "本页锚点深校验归既有服务端覆盖（按任务分工不重复）。"
+    },
+    {
+      "id": "S6C-E2E-04",
+      "expectation": "home 页装配方得两块，删除其一后点「撤销删除」，恢复后的行实例标识（block-row-<instanceId>）与顺序和删除前完全一致（继承既有 e2e 只断言计数与焦点，本条断言身份）。",
+      "actual": "通过。删除前后行 id 序列逐项相等（2 行、去重、均以 block-row- 开头）。",
+      "status": "pass",
+      "file": "tests/e2e/block-editor-cost.spec.ts",
+      "note": "撤销是纯前端草稿操作（BlockEditorView removed 状态回插），不落盘。"
+    },
+    {
+      "id": "S6C-VIS-01",
+      "expectation": "组合选择器展开态截图（新基线 s6-cost-*）。",
+      "actual": "通过。装好「测试双板块」后的板块编辑器整页（板块库、页面组合、两行板块、检查器 size=2 + content 未绑定失效组），1366×900 新基线。",
+      "status": "pass",
+      "file": "tests/visual/block-editor-cost.spec.ts",
+      "note": "主线程将逐张人工核对，本域只负责生成与复跑比对通过。"
+    },
+    {
+      "id": "S6C-VIS-02",
+      "expectation": "清空必需内容绑定后保存并触发预览失败，出现诊断行与失效字段组，截图（新基线）。",
+      "actual": "通过。保存成功（已保存）→ 预览构建失败 → 诊断行（block.binding_missing 可点击按钮等）与检查器失效字段组（content * 需要重新绑定 / aria-invalid fieldset 聚焦）同框截图。",
+      "status": "pass",
+      "file": "tests/visual/block-editor-cost.spec.ts",
+      "note": "前提实测发现 v1 形态页在项目里会整体拒收 v2 保存（见 premiseCheck 第 3 条），故本场景在保存前先用产品自己的删除流程（行菜单 → 删除页面 → 确认删除）移走旧形态页；视口临时拉高到 1366×1600 并复位滚动，让页首诊断行与检查器同框。"
+    },
+    {
+      "id": "S6C-VIS-03",
+      "expectation": "无 layout 键旧形态页的只读摘要态截图（新基线）。",
+      "actual": "通过。LegacyPageSummary（旧页提示、板块与风格链接、只读标题/简介、空模块列表）1366×900 新基线。",
+      "status": "pass",
+      "file": "tests/visual/block-editor-cost.spec.ts",
+      "note": "声明为文件内第一个用例：必须在 VIS-02 删除该页之前截取。"
+    }
+  ],
+  "baselineAudit": {
+    "method": "git status --porcelain tests/visual/baselines + git ls-files 对照",
+    "conclusion": "既有 100 个已提交基线文件被修改数为 0（porcelain 中无任何 \" M\"/\" D\" 行）；本次新增仅 3 个 s6-cost- 前缀文件（composition-installed / diagnostic / legacy-summary，1366 宽）。baselines 目录下另有 s5-batch-*、s6-editor-*、s6-real-* 等未跟踪文件，为同工作树其它子域的既有产物，本次运行（testMatch 只匹配 block-editor-cost.spec.ts）不可能生成它们，本域未触碰。",
+    "newFiles": [
+      "tests/visual/baselines/s6-cost-composition-installed-1366.png",
+      "tests/visual/baselines/s6-cost-diagnostic-1366.png",
+      "tests/visual/baselines/s6-cost-legacy-summary-1366.png"
+    ],
+    "modifiedExistingCount": 0,
+    "thresholdNote": "快照规则沿用既有模式：animations disabled / caret hide / maxDiffPixelRatio 0.001，未提高阈值。"
+  },
+  "premiseCheck": [
+    {
+      "topic": "无 layout 键页在 v2 项目里的宽容读取",
+      "conclusion": "成立（夹具带空 modules 数组）。GET /api/content/page/:id 不做 schema 校验、原样回 frontmatter；UI readPageDraft 无 layout 键 → draft.layout === undefined → LegacyPageSummary。实测：/api/open ok、/api/state 三页齐全且 issues 为空、legacy 页 layoutInFm=false、标题「旧版页面」。",
+      "deviation": "任务设想 frontmatter「只有 id/kind/title/intro/parentId/inNavigation/withdrawn/order」。实测若连 modules 也省略：严格读路径 loadPageLayers（content.ts:1751，复制/结构写路径用）与 loadLayers（build 用）会把整盘按 invalid-state 拒收，连坐 S6C-E2E-03 与 VIS-02；故夹具保留 v1 形态语义（仍无 layout 键）并附空 modules，使宽容读与严格读都成立。"
+    },
+    {
+      "topic": "带两个变体的块能否进生产目录",
+      "conclusion": "不成立。生产目录装载 loadProductionFamilyCatalog → loadBlock（无 variantId）对多变体块直接报 variant-ambiguous（block-load.ts:300），块从 /api/blocks 消失、引用它的组合也随之消失（实测 hero 被丢、测试双板块组合为空）。",
+      "deviation": "approved 族 hero 改为单变体「默认」+ works 输入 + size 数值参数；双变体覆盖保留在隔离族 B 的块上（quarantined 族在 provenance 检查处直接跳过，不触发该约束），任务要求的双变体夹具资产仍在盘上。"
+    },
+    {
+      "topic": "v1 形态页在场时的 v2 页保存",
+      "conclusion": "不成立。validateBlockPageDraft → loadBlockSource（block-source.ts:119）要求项目内全部页面都是 v2（layout expected blocks / received v1），任何一个无 layout 键的页面会让所有 v2 页保存报 (schema) 失败。",
+      "deviation": "S6C-E2E-02/E2E-03/E2E-04 不做 v2 保存、不受影响（复制与删除走 loadPageLayers，v1 页可解析）；VIS-02 在保存前用产品自己的删除流程移走旧形态页（两段确认），删除后保存/预览失败/诊断链路与既有 e2e 尾段一致。"
+    },
+    {
+      "topic": "多变体共享声明文件的边界",
+      "conclusion": "同一路径不同内容的声明触发 files case-collision（block-manifest.ts:337-358），块被拒载；完全相同的重复声明显式允许（多变体共享同一文件）。隔离族 B 的双变体因此用同一份声明。"
+    }
+  ],
+  "firstFailures": [
+    {
+      "test": "夹具构造（prepare-block-editor-cost.mjs 首版）",
+      "error": "s6-hero 从 /api/blocks 消失：block.invalid_manifest files case-collision（tall 变体的 style.css 与 default 变体同路径不同内容）。",
+      "fix": "改用独立文件路径 tall.css；随后暴露第二个错误（见下条），最终 hero 回到单变体、双变体移入隔离族 B。"
+    },
+    {
+      "test": "夹具构造（第二次迭代）",
+      "error": "s6-hero 仍被拒：block.invalid_manifest variants variant-ambiguous——生产目录装载走 loadBlock 且不带 variantId，多变体块整体拒载。",
+      "fix": "不改产品代码；hero 保留单变体（size 参数与 works 输入不变），双变体覆盖移到 quarantined 族 B，证据 premiseCheck 第 2 条留痕。"
+    },
+    {
+      "test": "S6C-VIS-01/02（首轮 --update-snapshots）",
+      "error": "保存后「已保存」不出现，页面 alert 显示 读取失败，草稿保留 (schema)；API 复现得 issues=[{path:'layout',expected:'blocks',received:'v1'}]——v1 形态页在场导致全部 v2 保存被拒。",
+      "fix": "VIS-02 在保存前通过产品删除流程移走旧形态页（行菜单 → 删除页面 → 确认删除），并把 VIS-03 调到文件内第一个用例先截图；未改任何产品代码。"
+    },
+    {
+      "test": "S6C-VIS-02 截图构图",
+      "error": "点击诊断行后焦点滚动让页首 alert 出框；fullPage 截图对内部滚动容器无效（主内容区是独立滚动层），诊断行仍未入镜。",
+      "fix": "截图前把视口临时拉高到 1366×1600 并复位所有滚动容器 scrollTop，使诊断行与失效字段组同框；复跑比对通过。"
+    }
+  ],
+  "files": [
+    "playwright.block-editor-cost.config.ts",
+    "playwright.block-editor-cost.visual.config.ts",
+    "tests/e2e/prepare-block-editor-cost.mjs",
+    "tests/e2e/block-editor-cost.spec.ts",
+    "tests/visual/block-editor-cost.spec.ts",
+    "tests/visual/baselines/s6-cost-composition-installed-1366.png",
+    "tests/visual/baselines/s6-cost-diagnostic-1366.png",
+    "tests/visual/baselines/s6-cost-legacy-summary-1366.png",
+    "docs/dev/w16-s6-cost-browser-evidence.json"
+  ]
+}

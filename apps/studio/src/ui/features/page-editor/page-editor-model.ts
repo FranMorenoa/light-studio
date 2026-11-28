@@ -19,6 +19,7 @@
  * 三者都做 catalog section 目标重映射（任务书 §2.5）。
  */
 import type { CollectionSummaryView, Localized } from '../../data/types.js';
+import { PageLayoutSchema, type PageLayout } from '@psb/core-schema';
 
 /** 目录条目的目标（data-model.md §6.3）：section 的 index 是**本页模块下标**。 */
 export type CatalogTargetDraft =
@@ -82,6 +83,7 @@ export interface PageDraft {
   readonly introLocales: Readonly<Record<string, string>>;
   readonly withdrawn: boolean;
   readonly modules: readonly PageModuleDraft[];
+  readonly layout?: PageLayout;
 }
 
 /** 上次落盘的一组草稿（脏标记 = 当前草稿 ≠ 落盘值）。 */
@@ -103,7 +105,8 @@ export function readPageDraft(
     intro: introText(intro, sourceLocale),
     introLocales: otherLocaleIntros(intro, sourceLocale),
     withdrawn: frontmatter['withdrawn'] === true,
-    modules: readModules(frontmatter),
+    modules: 'layout' in frontmatter ? [] : readModules(frontmatter),
+    ...('layout' in frontmatter ? { layout: PageLayoutSchema.parse(frontmatter['layout']) } : {}),
   };
 }
 
@@ -162,7 +165,9 @@ export function buildPagePatch(
     // 顶层字段替换：数组整体发回。编排只动顺序与成员，字段编辑只动 raw 的
     // 展开副本；服务端 PageSchema（ModuleSchema）会校验形状——形状坏了是
     // schema 失败，不是静默落盘。
-    modules: draft.modules.map((module) => module.raw),
+    ...(draft.layout === undefined
+      ? { modules: draft.modules.map((module) => module.raw) }
+      : { layout: draft.layout }),
   };
 }
 
@@ -197,6 +202,7 @@ function localizedStrings(introAll: Readonly<Record<string, unknown>>): Record<s
  * 引用不同即脏。同值修改由各 update 函数提前返回原数组，不会制造假脏标记。
  */
 export function isPageDirty(draft: PageDraft, saved: PageSaved): boolean {
+  if (draft.layout !== saved.layout) return true;
   if (
     draft.title !== saved.title ||
     draft.intro !== saved.intro ||

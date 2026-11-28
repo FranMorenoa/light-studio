@@ -48,6 +48,12 @@ export interface ApiFailure {
   readonly paths?: readonly string[];
   readonly children?: readonly string[];
   /**
+   * set-home 失败信封顶层的附加机器字段（ADR-0087 / D-243）：接任涉及的页面里有
+   * 板块在「接任后的页面类型」下不可渲染时，逐页列出板块类型 id——界面翻译成
+   * 「哪页哪个板块」成句回显。
+   */
+  readonly incompatible?: readonly Readonly<{ pageId: string; blocks: readonly string[] }>[];
+  /**
    * `errorKind: 'schema'` 时的定位列表（服务端 `schemaFailure` 的载荷）：
    * `path` 是相对实体根的键路径（如 `modules.0.title`），界面逐条显示。
    */
@@ -81,7 +87,8 @@ export interface SiteView {
   readonly author: string;
   readonly sourceLocale: string;
   readonly locales: readonly string[];
-  readonly preset: string;
+  readonly preset?: string;
+  readonly styleFamily?: Readonly<{ id: string; version: string; digest: string }>;
   readonly favicon: string | null;
   readonly footer: Localized<string>;
   readonly basePath: string;
@@ -333,6 +340,17 @@ export interface PageIdPayload {
 }
 
 /**
+ * POST /api/content/page/:id/set-home 的成功载荷（studio-http.md §3，ADR-0086 /
+ * D-242）：`id` 是接任后的首页，`previousHomeId` 是被接替的原首页 id——站里本来
+ * 就没有首页（老候选站首次立首页）时为 null。接任后界面重拉 state，两行的类型
+ * 徽标与地址表随 state 更新。
+ */
+export interface HomeSetPayload {
+  readonly id: string;
+  readonly previousHomeId: string | null;
+}
+
+/**
  * POST /api/content/page/:id/structure 的请求（studio-http.md §3，ADR-0056 / D-195，
  * 12-B S7）：至少一键。`parentId` 指向自己或后代给 precondition / parent-cycle；
  * 改父级导致（子）页地址前缀不合法给 precondition / invalid-state + 顶层 `children`。
@@ -412,6 +430,36 @@ export interface ExportPayload {
   readonly bytes: number;
 }
 
+/** 「检查导出网站」的一条结果：哪页、哪个目标、什么问题（ADR-0090）。 */
+export interface ExportSiteFindingPayload {
+  readonly kind: string;
+  readonly from: string;
+  readonly target: string;
+  readonly detail?: string;
+}
+
+/** POST /api/check-export 的成功载荷：说清检查了哪份产物、哪些页面与目标。 */
+export interface ExportSiteCheckPayload {
+  readonly status: 'ok' | 'stale' | 'incomplete' | 'issues';
+  readonly dist: string;
+  readonly artifacts: readonly {
+    readonly locale: string;
+    readonly dir: string;
+    readonly buildId: string | null;
+    readonly pages: readonly string[];
+  }[];
+  readonly findings: readonly ExportSiteFindingPayload[];
+  readonly counts: {
+    readonly pages: number;
+    readonly checkedReferences: number;
+    readonly externalSkipped: number;
+    readonly anchorSkipped: number;
+    readonly specialSkipped: number;
+    readonly problems: number;
+  };
+  readonly hint?: string;
+}
+
 /**
  * GET /api/publish-record 的载荷（build-output.md §10 七字段原样投影，Wave 5）。
  * `locale` 是服务端标注「这份记录来自哪个语言的产物目录」（一次发布各语言等价）。
@@ -476,18 +524,21 @@ export interface ImportScanPayload {
   readonly total: number;
 }
 
-/** POST /api/import/apply 的请求（`files` 用 scan 回传的候选 `path` 原样带回）。 */
+/**
+ * POST /api/import/apply 的请求（`files` 用 scan 回传的候选 `path` 原样带回）。
+ * 当前范围只导照片：`createWorks` 只接受 false（ADR-0084 / D-235）。
+ */
 export interface ImportApplyRequest {
   readonly directory: string;
   readonly files: readonly string[];
-  readonly createWorks: boolean;
+  readonly createWorks: false;
 }
 
 export interface ImportedAssetView {
   readonly assetId: string;
   readonly sha256: string;
   readonly originalPath: string;
-  /** `createWorks: false` 时为 null（studio-http.md §3）。 */
+  /** 冻结契约保留该字段；当前只导照片，恒为 null（ADR-0084 / D-235）。 */
   readonly workId: string | null;
 }
 

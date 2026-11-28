@@ -1,0 +1,1681 @@
+{
+  "schemaVersion": 1,
+  "domain": "W16 S7 P3 v1 compatibility and explicit upgrade - read-only inventory",
+  "generatedAt": "2026-11-08",
+  "repairedAt": "2026-11-09",
+  "baseline": {
+    "worktree": "E:/project/code/Photography/w16-s7-p3-compatibility-inventory",
+    "branch": "feat/w16-s7-p3-compatibility-inventory",
+    "head": "ef29e08581c124ae2ff48f40c2bfced289c624a0",
+    "inheritedStatusEntries": 1104,
+    "inheritedModified": 119,
+    "inheritedUntracked": 985,
+    "statusListSha256": "06da21e141b387c045925b5ea6b929b0376ef0da2a33409f1d98fde03bbf443d",
+    "lockPresent": false,
+    "protected": {
+      "pnpmLockSha256": "b0433ec6dfeebff5ef2a43bbc7dcc7f8c19b966617daf365603afd00a195f3ad",
+      "packageJsonSha256": "930155f13ca1494005640b182f0931e1ca20246e75032342d116f191a3ae481b",
+      "familyJsonSha256": "cc5d0e813c0ef7c398717318abed9d7fd178930588dd56e7c34fcab9a6f3a6f6",
+      "registryBlocks": 0,
+      "registryCompositions": 0,
+      "registryFonts": 0,
+      "registryProvenance": "quarantined"
+    }
+  },
+  "policyAnchors": [
+    {
+      "claim": "v1 项目只读兼容；打开、预览、检查不得写回，不得隐式升级，不得把 modules/layoutId/旧 template 改写成 blocks[]。",
+      "level": "doc-policy",
+      "ref": "docs/adr/0078-w16-s7-p3-p4-conservative-policy.md:39"
+    },
+    {
+      "claim": "升级 v2 必须显式确认；沿用 .lock、preimage、临时副本、校验、原子替换与恢复记录；失败或中断保留原字节与现场。",
+      "level": "doc-policy",
+      "ref": "docs/adr/0078-w16-s7-p3-p4-conservative-policy.md:40"
+    },
+    {
+      "claim": "兼容窗口与退场条件明确前不得移除旧版读取入口或必要历史资源；窗口未定为发布阻断项。",
+      "level": "doc-policy",
+      "ref": "docs/adr/0078-w16-s7-p3-p4-conservative-policy.md:41-42"
+    },
+    {
+      "claim": "读取器按 schemaVersion 分派；高于当前版本拒绝写入并返回版本过高错误；旧模块映射为 system.legacy-module / system.legacy-body。",
+      "level": "doc-policy",
+      "ref": "docs/specs/data-model.md:393-396"
+    },
+    {
+      "claim": "在兼容窗口和退场条件明确前，不得移除旧版读取入口或必要历史资源，也不得把未升级 v1 的发布、默认写入或旧资产删除实现为默认行为。",
+      "level": "doc-policy",
+      "ref": "docs/specs/data-model.md:398"
+    },
+    {
+      "claim": "显式 block-project 用途只允许 v2 页面编辑、创建、复制、结构/地址/删除、用户组合与会话持锁；不隐式升级 v1。",
+      "level": "doc-policy",
+      "ref": "docs/specs/project-layout.md:283"
+    },
+    {
+      "claim": "迁移目录形状为 migrations/<migrationId>/（manifest.json + preimage/，进 Git），顺序为 preimage → 临时副本 → 校验 → 原子替换 → Git 记录。",
+      "level": "doc-policy",
+      "ref": "docs/specs/project-layout.md:260-275"
+    },
+    {
+      "claim": "Studio 的显式迁移与用户组合走 HTTP；不伪装成 CLI 命令；init 的默认 legacy 模板创建及最终迁移/发布政策仍归 P3。",
+      "level": "doc-policy",
+      "ref": "docs/specs/skill-commands.md:494"
+    }
+  ],
+  "entries": [
+    {
+      "id": "E01",
+      "surface": "studio",
+      "operation": "identify",
+      "entry": "POST /api/open 与 GET /api/state",
+      "chain": [
+        "apps/studio/src/server/routes.ts:492",
+        "apps/studio/src/server/state.ts:341-357",
+        "apps/studio/src/server/state.ts:838-856",
+        "packages/project-io/src/project-file.ts:100-144"
+      ],
+      "v1": {
+        "behavior": "按 schemaVersion 1 走 v1 分支；页面用 PageSchema 逐页容错读；坏页跳过并进 problems",
+        "writesSource": false,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "v2": {
+        "behavior": "按 schemaVersion 2 走 v2 分支；有 layout 的页面用 PageV2Schema，其余仍按 PageSchema 读",
+        "writesSource": false,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "facts": [
+        {
+          "claim": "open 只调读盘层，不取写锁、不写文件；成功后仅设置 activeRoot、清空迁移计划与 revision。",
+          "level": "code-observed",
+          "ref": "apps/studio/src/server/state.ts:341-357"
+        },
+        {
+          "claim": "v1 打开走 loadLayersTolerant（v1 内容层）；内容坏文件跳过而不是整项目打不开。",
+          "level": "code-observed",
+          "ref": "apps/studio/src/server/state.ts:843-856; packages/skill-cli/src/project.ts:456-493"
+        },
+        {
+          "claim": "v2 打开逐页按 frontmatter 是否含 layout 分派；混合页面不会被强制拒绝。",
+          "level": "code-observed",
+          "ref": "apps/studio/src/server/state.ts:875-896"
+        },
+        {
+          "claim": "打开与计划阶段对 project/page/asset 字节不变有 E2E 断言（读取发生在 open 之前）。",
+          "level": "test-evidenced",
+          "ref": "tests/e2e/migration-recovery.spec.ts:160-190"
+        }
+      ],
+      "implicitUpgrade": false,
+      "confirmation": "n/a",
+      "tests": [
+        "tests/e2e/migration-recovery.spec.ts:160",
+        "tests/unit/studio/server/v2-page.test.ts:12",
+        "tests/unit/studio/server/tolerant-state.test.ts:43"
+      ],
+      "gaps": ["G09"]
+    },
+    {
+      "id": "E02",
+      "surface": "cli",
+      "operation": "identify",
+      "entry": "psb check/build 与桌面壳项目选择",
+      "chain": [
+        "packages/skill-cli/src/block-source.ts:31-37",
+        "packages/skill-cli/src/project.ts:371-381",
+        "packages/skill-cli/src/project.ts:384-449",
+        "apps/desktop/src/services.ts:93-110"
+      ],
+      "v1": {
+        "behavior": "isBlockProject=false → 走 v1 loadLayers；versionGate 比较 SUPPORTED_SCHEMA_VERSION=1",
+        "writesSource": false,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "v2": {
+        "behavior": "schemaVersion=2 且 site.styleFamily 存在 → isBlockProject=true；走 block 读盘；versionGate 在 block 路径不适用",
+        "writesSource": false,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "facts": [
+        {
+          "claim": "SUPPORTED_SCHEMA_VERSION=1；LATEST_SCHEMA_VERSION=2 仅用于 readProjectDocument。",
+          "level": "code-observed",
+          "ref": "packages/project-io/src/project.ts:12; packages/project-io/src/project-file.ts:59"
+        },
+        {
+          "claim": "isBlockProject 要求 schemaVersion 恰为 2 且 site.styleFamily 已定义；仅 v2 但无 styleFamily 的项目不会被识别为 block 项目。",
+          "level": "code-observed",
+          "ref": "packages/skill-cli/src/block-source.ts:31-37"
+        },
+        {
+          "claim": "桌面壳的项目根校验只要求 schemaVersion 是 string 或 number，不区分版本。",
+          "level": "code-observed",
+          "ref": "apps/desktop/src/services.ts:93-110"
+        }
+      ],
+      "implicitUpgrade": false,
+      "confirmation": "n/a",
+      "tests": [
+        "tests/unit/project-io/page-compat.test.ts:66",
+        "tests/unit/skill-cli/v2-session.test.ts"
+      ],
+      "gaps": []
+    },
+    {
+      "id": "E03",
+      "surface": "library",
+      "operation": "read",
+      "entry": "project.json 读取",
+      "chain": [
+        "packages/project-io/src/project-file.ts:71-94",
+        "packages/project-io/src/project.ts:111-199",
+        "packages/project-io/src/project-file.ts:100-144"
+      ],
+      "v1": {
+        "behavior": "readProject 只接受 schemaVersion 1；原样返回解析值，不保留原始文本",
+        "writesSource": false,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "v2": {
+        "behavior": "readProject 把 v2 判为 schema_too_new（supported=1）；readProjectDocument 才接受 v2 并保留 rawText",
+        "writesSource": false,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "facts": [
+        {
+          "claim": "readProject 在 found > 1 时直接返回 project.schema_too_new，不解析 v2。",
+          "level": "code-observed",
+          "ref": "packages/project-io/src/project-file.ts:88-93"
+        },
+        {
+          "claim": "readProjectDocument 在 found > 2 时才拒绝；found=2 走 parseProjectV2Document。",
+          "level": "code-observed",
+          "ref": "packages/project-io/src/project-file.ts:117-134"
+        },
+        {
+          "claim": "测试断言 legacy reader 仍拒绝 v2 写入，同时 v2 reader 可读。",
+          "level": "test-evidenced",
+          "ref": "tests/unit/project-io/page-compat.test.ts:66-98"
+        }
+      ],
+      "implicitUpgrade": false,
+      "confirmation": "n/a",
+      "tests": [
+        "tests/unit/project-io/page-compat.test.ts:28",
+        "tests/unit/project-io/page-compat.test.ts:66",
+        "tests/unit/project-io/page-compat.test.ts:100"
+      ],
+      "gaps": []
+    },
+    {
+      "id": "E04",
+      "surface": "library",
+      "operation": "read",
+      "entry": "页面文件读取",
+      "chain": [
+        "packages/project-io/src/page-layout.ts:37-62",
+        "packages/project-io/src/page-layout.ts:65-78",
+        "packages/project-io/src/project-file.ts:139"
+      ],
+      "v1": {
+        "behavior": "frontmatter 无 layout → PageSchema；正文与未知字段原样保留在 rawText/frontmatter",
+        "writesSource": false,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "v2": {
+        "behavior": "frontmatter 含 layout → PageV2Schema；形状失败抛 ProjectFileError",
+        "writesSource": false,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "facts": [
+        {
+          "claim": "页面版本判定只依据 frontmatter 是否含 layout，不读 project.schemaVersion。",
+          "level": "code-observed",
+          "ref": "packages/project-io/src/page-layout.ts:49-61"
+        },
+        {
+          "claim": "迁移计划在 v1 项目中发现 v2 页面时抛 mixed-version，而不是自动修复。",
+          "level": "code-observed",
+          "ref": "packages/project-io/src/migration.ts:274-281"
+        },
+        {
+          "claim": "读取 v1 不重写原始 project/page 字段有单测覆盖。",
+          "level": "test-evidenced",
+          "ref": "tests/unit/project-io/page-compat.test.ts:28-64"
+        }
+      ],
+      "implicitUpgrade": false,
+      "confirmation": "n/a",
+      "tests": [
+        "tests/unit/project-io/page-compat.test.ts:28",
+        "tests/unit/project-io/page-compat.test.ts:113"
+      ],
+      "gaps": ["G09"]
+    },
+    {
+      "id": "E05",
+      "surface": "studio",
+      "operation": "preview",
+      "entry": "POST /api/build（preview:true）→ GET /api/preview/:locale/*",
+      "chain": [
+        "apps/studio/src/server/routes.ts:602",
+        "apps/studio/src/server/state.ts:505-535",
+        "packages/skill-cli/src/commands/build.ts:65",
+        "packages/skill-cli/src/commands/build-shared.ts:223",
+        "packages/skill-cli/src/commands/build-shared.ts:402-505"
+      ],
+      "v1": {
+        "behavior": "composeSite（v1）→ renderPage → 写 dist/.preview；源文件只读",
+        "writesSource": false,
+        "writesArtifacts": true,
+        "writesGit": false
+      },
+      "v2": {
+        "behavior": "runBlockBuild → composeBlockPages → neutral/system 板块渲染 → 写 dist/.preview；源文件只读",
+        "writesSource": false,
+        "writesArtifacts": true,
+        "writesGit": false
+      },
+      "facts": [
+        {
+          "claim": "Studio 构建恒为预览构建（preview:true），只写 dist/.preview，noCommit:true。",
+          "level": "code-observed",
+          "ref": "apps/studio/src/server/state.ts:498-529"
+        },
+        {
+          "claim": "runBuild 先按 isBlockProject 分派；v1 走 loadLayers，v2 走 runBlockBuild。",
+          "level": "code-observed",
+          "ref": "packages/skill-cli/src/commands/build.ts:64-70"
+        },
+        {
+          "claim": "构建落盘只发生在 distRoot 下的 staging 与最终目录；输入侧只读。",
+          "level": "code-observed",
+          "ref": "packages/skill-cli/src/commands/build-shared.ts:402-505"
+        },
+        {
+          "claim": "v2 预览构建有 S7 成本/批次 E2E 覆盖；v1 预览有既有 S5/S7 E2E 覆盖。",
+          "level": "test-evidenced",
+          "ref": "docs/dev/w16-s7-cost-evidence.md; docs/dev/w16-s7-strong-evidence.md"
+        }
+      ],
+      "implicitUpgrade": false,
+      "confirmation": "n/a",
+      "tests": ["tests/unit/studio/server/build.test.ts", "tests/e2e/block-editor-cost.spec.ts"],
+      "gaps": ["G14"]
+    },
+    {
+      "id": "E06",
+      "surface": "studio",
+      "operation": "check",
+      "entry": "POST /api/check",
+      "chain": [
+        "apps/studio/src/server/routes.ts:592",
+        "apps/studio/src/server/state.ts:453-496",
+        "packages/skill-cli/src/commands/check.ts:113",
+        "packages/skill-cli/src/commands/check.ts:116-133",
+        "packages/checks/src/index.ts:1370-1375"
+      ],
+      "v1": {
+        "behavior": "loadLayers → buildCheckInput（modules 规则）→ runChecks；readOnly 恒 true",
+        "writesSource": false,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "v2": {
+        "behavior": "runBlockProjectCheck（blocks 规则）→ 同一信封；schemaVersion=2/supported=2",
+        "writesSource": false,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "facts": [
+        {
+          "claim": "check 不取锁、不写盘；readOnly 是常量 true，不是从权限推出。",
+          "level": "code-observed",
+          "ref": "packages/skill-cli/src/commands/check.ts:192-193"
+        },
+        {
+          "claim": "v1 检查的 schemaVersion=1 且未设 supportedSchemaVersion，规则默认 supported=1，不会误报版本过高。",
+          "level": "code-observed",
+          "ref": "packages/skill-cli/src/check-input.ts:365-375; packages/checks/src/index.ts:1370-1375"
+        },
+        {
+          "claim": "v2 保存级 check 不触碰项目字节、页面字节、mtime、dist 或 staging 有单测。",
+          "level": "test-evidenced",
+          "ref": "tests/unit/skill-cli/s4-readonly-check-matrix.test.ts:111"
+        }
+      ],
+      "implicitUpgrade": false,
+      "confirmation": "n/a",
+      "tests": [
+        "tests/unit/skill-cli/s4-readonly-check-matrix.test.ts:111",
+        "tests/unit/studio/server/check.test.ts",
+        "tests/unit/checks/rules.test.ts"
+      ],
+      "gaps": []
+    },
+    {
+      "id": "E07",
+      "surface": "cli",
+      "operation": "build",
+      "entry": "psb build",
+      "chain": [
+        "packages/skill-cli/src/commands/build.ts:57-145",
+        "packages/skill-cli/src/commands/build.ts:65",
+        "packages/skill-cli/src/commands/block-build.ts:68",
+        "packages/skill-cli/src/commands/build-shared.ts:223"
+      ],
+      "v1": {
+        "behavior": "loadLayers → composeSite → 渲染；成功后可提交输入侧（--no-commit 关闭）",
+        "writesSource": false,
+        "writesArtifacts": true,
+        "writesGit": true
+      },
+      "v2": {
+        "behavior": "runBlockBuild → composeBlockPages；要求所有页面为 v2，否则 schema 失败",
+        "writesSource": false,
+        "writesArtifacts": true,
+        "writesGit": true
+      },
+      "facts": [
+        {
+          "claim": "build 是唯一同时支持 v1/v2 的写产物命令，分派点是 isBlockProject。",
+          "level": "code-observed",
+          "ref": "packages/skill-cli/src/commands/build.ts:65"
+        },
+        {
+          "claim": "v2 构建要求 v2 项目且全部页面为 v2；任一 v1 页面返回 schema 错误。",
+          "level": "code-observed",
+          "ref": "packages/skill-cli/src/block-source.ts:109-125"
+        },
+        {
+          "claim": "构建默认提交输入侧，输入未变时不产生新 commit。",
+          "level": "doc-policy",
+          "ref": "docs/specs/skill-commands.md:407"
+        }
+      ],
+      "implicitUpgrade": false,
+      "confirmation": "n/a",
+      "tests": [
+        "tests/unit/skill-cli/build.test.ts",
+        "tests/unit/skill-cli/block-build.test.ts",
+        "tests/perf/block-resources.test.ts"
+      ],
+      "gaps": []
+    },
+    {
+      "id": "E08",
+      "surface": "cli",
+      "operation": "publish",
+      "entry": "psb publish 与 POST /api/publish",
+      "chain": [
+        "packages/skill-cli/src/commands/publish.ts:171-180",
+        "packages/skill-cli/src/commands/publish.ts:594-607",
+        "apps/studio/src/server/state.ts:545-584"
+      ],
+      "v1": {
+        "behavior": "loadLayers → 发布级检查 → 构建 → publish-record；支持并已有大量单测",
+        "writesSource": false,
+        "writesArtifacts": true,
+        "writesGit": true
+      },
+      "v2": {
+        "behavior": "无 block 发布分支；loadLayers 的 versionGate 把 v2 判为过高（supported=1）→ errorKind version / 退出码 6",
+        "writesSource": false,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "facts": [
+        {
+          "claim": "runPublish 没有 isBlockProject 分派，只有 loadLayers。",
+          "level": "code-observed",
+          "ref": "packages/skill-cli/src/commands/publish.ts:178-183"
+        },
+        {
+          "claim": "ROADMAP 已承认「P3 只阻最终发布分派政策」，即 v2 发布分派尚未实现。",
+          "level": "doc-policy",
+          "ref": "docs/ROADMAP.md:322"
+        },
+        {
+          "claim": "仓内没有断言 v2 发布被拒的测试。",
+          "level": "code-observed",
+          "ref": "tests/unit/skill-cli/publish.test.ts（全篇 v1 夹具，无 v2 用例）"
+        }
+      ],
+      "implicitUpgrade": false,
+      "confirmation": "n/a",
+      "tests": ["tests/unit/skill-cli/publish.test.ts", "tests/unit/studio/server/publish.test.ts"],
+      "gaps": ["G04"]
+    },
+    {
+      "id": "E09",
+      "surface": "cli",
+      "operation": "export",
+      "entry": "psb export 与 POST /api/export",
+      "chain": [
+        "packages/skill-cli/src/commands/export.ts:37",
+        "apps/studio/src/server/export.ts:64"
+      ],
+      "v1": {
+        "behavior": "versionGate 通过后打包 dist；不取锁；不写项目",
+        "writesSource": false,
+        "writesArtifacts": true,
+        "writesGit": false
+      },
+      "v2": {
+        "behavior": "versionGate 把 v2 判为过高 → version 错误；无法导出",
+        "writesSource": false,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "facts": [
+        {
+          "claim": "export 只有版本门，没有 v1/v2 分派。",
+          "level": "code-observed",
+          "ref": "packages/skill-cli/src/commands/export.ts:35-40"
+        },
+        {
+          "claim": "export 不产生 Git 记录，zip 是产物不是项目文件。",
+          "level": "doc-policy",
+          "ref": "docs/specs/skill-commands.md:421"
+        }
+      ],
+      "implicitUpgrade": false,
+      "confirmation": "n/a",
+      "tests": ["tests/unit/skill-cli/export.test.ts", "tests/unit/studio/server/export.test.ts"],
+      "gaps": ["G04"]
+    },
+    {
+      "id": "E10",
+      "surface": "studio",
+      "operation": "write-project",
+      "entry": "POST /api/save { kind: 'project' }",
+      "chain": [
+        "apps/studio/src/server/routes.ts:565",
+        "apps/studio/src/server/state.ts:425-451",
+        "apps/studio/src/server/state.ts:611-665",
+        "apps/studio/src/server/state.ts:436-438"
+      ],
+      "v1": {
+        "behavior": "ProjectSchema 校验后 writeProject 写回 v1；不改 schemaVersion；允许改 site/basePath/navigation",
+        "writesSource": true,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "v2": {
+        "behavior": "ProjectV2Schema 校验后 writeProjectV2；锁 purpose=block-project",
+        "writesSource": true,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "facts": [
+        {
+          "claim": "保存按当前文档版本选择 schema 与原写函数；v1 仍写 v1，没有隐式升版。",
+          "level": "code-observed",
+          "ref": "apps/studio/src/server/state.ts:643-652"
+        },
+        {
+          "claim": "v2 保存使用 purpose=block-project；v1 保存使用默认 purpose=project。",
+          "level": "code-observed",
+          "ref": "apps/studio/src/server/state.ts:430-441"
+        },
+        {
+          "claim": "在 v1 夹具上保存 site 字段成功有单测，但没有断言 schemaVersion 仍为 1。",
+          "level": "test-evidenced",
+          "ref": "tests/unit/studio/server/save.test.ts:383-405"
+        }
+      ],
+      "implicitUpgrade": false,
+      "confirmation": "n/a",
+      "tests": [
+        "tests/unit/studio/server/save.test.ts:43",
+        "tests/unit/studio/server/save.test.ts:383",
+        "tests/unit/studio/server/save.test.ts:427"
+      ],
+      "gaps": ["G01", "G13"]
+    },
+    {
+      "id": "E11",
+      "surface": "studio",
+      "operation": "write-page",
+      "entry": "POST /api/save { kind: 'page' }",
+      "chain": [
+        "apps/studio/src/server/state.ts:672-742",
+        "apps/studio/src/server/state.ts:719-724",
+        "apps/studio/src/server/state.ts:728-738"
+      ],
+      "v1": {
+        "behavior": "无 layout 的页面按 PageSchema 写回 v1；页面编辑器不给入口（LegacyPageSummary 只读）",
+        "writesSource": true,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "v2": {
+        "behavior": "含 layout 的页面按 PageV2Schema 写回，并在项目为 v2 时跑 block 草稿校验",
+        "writesSource": true,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "facts": [
+        {
+          "claim": "页面 schema 由合并后 frontmatter 是否带 layout 决定，不检查项目版本；与项目文档保存按当前 kind 分派（state.ts:643-647）不是同一逻辑。",
+          "level": "code-observed",
+          "ref": "apps/studio/src/server/state.ts:718-724"
+        },
+        {
+          "claim": "合法 v1 页（PageSchema 必填 modules）加 layout 补丁：readFrontMatter 不剥字段、合并后 modules 仍在，PageV2Schema.strict 拒收未知键 → schemaFailure 返回、不写盘。静态推导，本轮未实跑 API。",
+          "level": "code-observed",
+          "ref": "apps/studio/src/server/state.ts:718-726; packages/core-schema/src/page.ts:62; packages/core-schema/src/page.ts:98-110; packages/project-io/src/frontmatter.ts:28-47"
+        },
+        {
+          "claim": "block 草稿校验只在项目本身是 v2 时执行；v1 项目内既有 v2 页保存时跳过。",
+          "level": "code-observed",
+          "ref": "apps/studio/src/server/state.ts:728-740"
+        },
+        {
+          "claim": "v1 typical 夹具内预先写入 v2 页再经 /api/save 保存成功、正文保留且不写回 modules，有仓内用例（本轮未运行）。",
+          "level": "test-evidenced",
+          "ref": "tests/unit/studio/server/save.test.ts:172-217; tests/unit/studio/server/helpers.ts:41"
+        },
+        {
+          "claim": "v1 页面在编辑器中渲染只读摘要，无保存控件有单测。",
+          "level": "test-evidenced",
+          "ref": "tests/unit/studio/ui/s6-cost-editor.test.tsx:296"
+        }
+      ],
+      "implicitUpgrade": false,
+      "confirmation": "n/a",
+      "tests": [
+        "tests/unit/studio/server/save.test.ts:172",
+        "tests/unit/studio/server/block-save.test.ts:14",
+        "tests/unit/studio/ui/s6-cost-editor.test.tsx:296"
+      ],
+      "gaps": ["G02"]
+    },
+    {
+      "id": "E12",
+      "surface": "studio",
+      "operation": "write-page-lifecycle",
+      "entry": "POST /api/content/page（建页/复制/删除/撤下）",
+      "chain": [
+        "apps/studio/src/server/routes.ts:898",
+        "apps/studio/src/server/content.ts:754-760",
+        "apps/studio/src/server/content.ts:934-940",
+        "apps/studio/src/server/content.ts:1044-1050",
+        "apps/studio/src/ui/routes/PagesPage.tsx:152",
+        "apps/studio/src/ui/routes/PagesPage.tsx:193"
+      ],
+      "v1": {
+        "behavior": "建页/复制写 v1 页面（modules）；删除走回收区；撤下写 withdrawn；均已接线",
+        "writesSource": true,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "v2": {
+        "behavior": "建页/复制写 v2 页面（layout）；删除前跑 block 引用检查；锁 purpose=block-project",
+        "writesSource": true,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "facts": [
+        {
+          "claim": "页面写路径统一用 pageWriteOptions：v2 才带 block-project 用途。",
+          "level": "code-observed",
+          "ref": "apps/studio/src/server/content.ts:1730-1737"
+        },
+        {
+          "claim": "建页按项目版本选择 PageSchema 或 PageV2Schema。",
+          "level": "code-observed",
+          "ref": "apps/studio/src/server/content.ts:849-856"
+        },
+        {
+          "claim": "界面删除页与撤下页对当前项目均可用，未按 schemaVersion 隐藏。",
+          "level": "code-observed",
+          "ref": "apps/studio/src/ui/routes/PagesPage.tsx:152; apps/studio/src/ui/routes/PagesPage.tsx:193"
+        }
+      ],
+      "implicitUpgrade": false,
+      "confirmation": "删除有界面两段式确认（既有实现）；n/a 于版本升级",
+      "tests": [
+        "tests/unit/studio/server/content-write.test.ts",
+        "tests/unit/studio/ui/pages.test.ts"
+      ],
+      "gaps": ["G01"]
+    },
+    {
+      "id": "E13",
+      "surface": "studio",
+      "operation": "write-import",
+      "entry": "POST /api/import/apply",
+      "chain": [
+        "apps/studio/src/server/import.ts:210-221",
+        "packages/skill-cli/src/lock.ts:84-96",
+        "packages/project-io/src/lock.ts:263-276"
+      ],
+      "v1": {
+        "behavior": "默认 purpose=project、supported=1 → 可写；导入素材与可选建作品",
+        "writesSource": true,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "v2": {
+        "behavior": "默认 purpose=project、supported=1 → blockedBy version → precondition invalid-state；导入被拒",
+        "writesSource": false,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "facts": [
+        {
+          "claim": "applyImport 的 withWriteLock 没有传 purpose。",
+          "level": "code-observed",
+          "ref": "apps/studio/src/server/import.ts:216-221"
+        },
+        {
+          "claim": "写权限判定在 purpose=project 时只支持 schemaVersion 1；v2 返回 blockedBy='version'。",
+          "level": "code-observed",
+          "ref": "packages/project-io/src/lock.ts:265-276"
+        },
+        {
+          "claim": "blockedBy='version' 在此路径被映射为 precondition invalid-state，而不是明确的只读/版本错误。",
+          "level": "code-observed",
+          "ref": "packages/skill-cli/src/lock.ts:43-52"
+        },
+        {
+          "claim": "导入测试全部基于 v1 夹具，没有 v2 导入用例。",
+          "level": "code-observed",
+          "ref": "tests/unit/studio/server/import.test.ts（无 v2 场景）"
+        }
+      ],
+      "implicitUpgrade": false,
+      "confirmation": "n/a",
+      "tests": [
+        "tests/unit/studio/server/import.test.ts:187",
+        "tests/unit/studio/server/build.test.ts:200"
+      ],
+      "gaps": ["G03"]
+    },
+    {
+      "id": "E14",
+      "surface": "studio",
+      "operation": "write-work-collection",
+      "entry": "POST /api/content/work 与 /api/content/collection",
+      "chain": [
+        "apps/studio/src/server/content.ts:406-410",
+        "apps/studio/src/server/content.ts:519-523",
+        "apps/studio/src/server/content.ts:621-625",
+        "apps/studio/src/server/content.ts:698-702"
+      ],
+      "v1": {
+        "behavior": "作品/合集建删与回收区写路径可用；默认 purpose=project 在 v1 可写",
+        "writesSource": true,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "v2": {
+        "behavior": "同一锁参数未带 block-project → blockedBy version → precondition invalid-state；作品/合集写入被拒",
+        "writesSource": false,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "facts": [
+        {
+          "claim": "四个作品/合集写路径的 withWriteLock 只传 waitSeconds。",
+          "level": "code-observed",
+          "ref": "apps/studio/src/server/content.ts:406-410; :519-523; :621-625; :698-702"
+        },
+        {
+          "claim": "冻结规格把 block-project 的写面限定为页面、组合与会话，不含作品/合集。",
+          "level": "doc-policy",
+          "ref": "docs/specs/project-layout.md:283"
+        },
+        {
+          "claim": "没有 v2 作品/合集写入的测试。",
+          "level": "code-observed",
+          "ref": "tests/unit/studio/server/collection-write.test.ts 与 content-write.test.ts（v1 夹具）"
+        }
+      ],
+      "implicitUpgrade": false,
+      "confirmation": "n/a",
+      "tests": [
+        "tests/unit/studio/server/content-write.test.ts",
+        "tests/unit/studio/server/collection-write.test.ts"
+      ],
+      "gaps": ["G03"]
+    },
+    {
+      "id": "E15",
+      "surface": "studio",
+      "operation": "write-template",
+      "entry": "GET /api/templates 与 POST /api/template",
+      "chain": [
+        "apps/studio/src/server/routes.ts:653",
+        "apps/studio/src/server/template.ts:88-105",
+        "apps/studio/src/server/template.ts:129-145"
+      ],
+      "v1": {
+        "behavior": "readProject 成功 → 列出/换版内置与用户模板；写 project.site.preset",
+        "writesSource": true,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "v2": {
+        "behavior": "readProject 对 v2 返回 schema_too_new → 统一 schema invalid；列表与换版不可用",
+        "writesSource": false,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "facts": [
+        {
+          "claim": "模板列表与换版都用 v1-only 的 readProject。",
+          "level": "code-observed",
+          "ref": "apps/studio/src/server/template.ts:91; :137; :180; :243"
+        },
+        {
+          "claim": "templates/ 在冻结规格中只承担 v1 用户模板兼容读取，不进入 v3 选择器。",
+          "level": "doc-policy",
+          "ref": "docs/specs/project-layout.md:272"
+        }
+      ],
+      "implicitUpgrade": false,
+      "confirmation": "换版有既有预检与确认，但与版本升级无关",
+      "tests": ["tests/unit/studio/server/template.test.ts"],
+      "gaps": ["G04"]
+    },
+    {
+      "id": "E16",
+      "surface": "studio",
+      "operation": "write-composition",
+      "entry": "POST /api/compositions",
+      "chain": [
+        "apps/studio/src/server/compositions.ts:82-101",
+        "apps/studio/src/server/compositions.ts:101-125"
+      ],
+      "v1": {
+        "behavior": "项目非 v2 → precondition invalid-state；不支持 v1 保存组合",
+        "writesSource": false,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "v2": {
+        "behavior": "要求 v2、页面 blocks 全为 design、族在 production catalog 中匹配；写 compositions/<ULID>.json",
+        "writesSource": true,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "facts": [
+        {
+          "claim": "组合保存使用 purpose=block-project，并显式拒绝非 v2 项目。",
+          "level": "code-observed",
+          "ref": "apps/studio/src/server/compositions.ts:86-94"
+        },
+        {
+          "claim": "族必须与项目 site.styleFamily 三元组一致且在 production catalog 中；迁移产生的 legacy 族不在其中。",
+          "level": "code-observed",
+          "ref": "apps/studio/src/server/compositions.ts:107-116"
+        },
+        {
+          "claim": "system legacy 板块被显式拒绝保存为组合。",
+          "level": "code-observed",
+          "ref": "apps/studio/src/server/compositions.ts:97-99"
+        }
+      ],
+      "implicitUpgrade": false,
+      "confirmation": "n/a",
+      "tests": ["tests/unit/studio/server/compositions.test.ts"],
+      "gaps": ["G10"]
+    },
+    {
+      "id": "E17",
+      "surface": "cli",
+      "operation": "write-content",
+      "entry": "psb content / link 系列",
+      "chain": [
+        "packages/skill-cli/src/commands/content.ts:114-150",
+        "packages/skill-cli/src/commands/content.ts:507-515",
+        "packages/skill-cli/src/commands/link.ts:241-247"
+      ],
+      "v1": {
+        "behavior": "版本门通过后读写 v1；写命令取锁并提交",
+        "writesSource": true,
+        "writesArtifacts": false,
+        "writesGit": true
+      },
+      "v2": {
+        "behavior": "除删除前的 block 引用检查外，随后仍走 versionGate（supported=1）→ version 错误；内容/结构写命令在 v2 不可用",
+        "writesSource": false,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "facts": [
+        {
+          "claim": "删除作品/合集在 v2 先做 block 引用检查，然后仍调用 versionGate。",
+          "level": "code-observed",
+          "ref": "packages/skill-cli/src/commands/content.ts:507-517"
+        },
+        {
+          "claim": "link set --nav 使用 v1-only readProject。",
+          "level": "code-observed",
+          "ref": "packages/skill-cli/src/commands/link.ts:241-247"
+        },
+        {
+          "claim": "冻结规格把 block-project 写面限定为页面与组合，未包含 CLI 内容命令。",
+          "level": "doc-policy",
+          "ref": "docs/specs/project-layout.md:283"
+        }
+      ],
+      "implicitUpgrade": false,
+      "confirmation": "n/a",
+      "tests": [
+        "tests/unit/skill-cli/content-commands.test.ts",
+        "tests/unit/skill-cli/s4-snapshot-matrix.test.ts"
+      ],
+      "gaps": ["G03"]
+    },
+    {
+      "id": "E18",
+      "surface": "cli",
+      "operation": "session",
+      "entry": "psb session begin/status",
+      "chain": [
+        "packages/skill-cli/src/commands/session.ts:80-98",
+        "packages/skill-cli/src/commands/session.ts:157-178"
+      ],
+      "v1": {
+        "behavior": "purpose=project；supported=1",
+        "writesSource": false,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "v2": {
+        "behavior": "自动识别 v2 → purpose=block-project；supported=2；锁记录不写 schemaVersion",
+        "writesSource": false,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "facts": [
+        {
+          "claim": "session begin 通过 readProjectDocument 判断 v2 并切换到 block-project 用途。",
+          "level": "code-observed",
+          "ref": "packages/skill-cli/src/commands/session.ts:79-82"
+        },
+        {
+          "claim": "status 的 supportedSchemaVersion 随 purpose 变化（v2 时为 2）。",
+          "level": "code-observed",
+          "ref": "packages/skill-cli/src/commands/session.ts:175-179"
+        }
+      ],
+      "implicitUpgrade": false,
+      "confirmation": "n/a",
+      "tests": ["tests/unit/skill-cli/v2-session.test.ts"],
+      "gaps": []
+    },
+    {
+      "id": "E19",
+      "surface": "studio",
+      "operation": "upgrade-plan",
+      "entry": "POST /api/migration/plan",
+      "chain": [
+        "apps/studio/src/server/routes.ts:502-510",
+        "apps/studio/src/server/migration.ts:19-40",
+        "packages/project-io/src/migration.ts:266-333"
+      ],
+      "v1": {
+        "behavior": "生成只读计划：项目文本、页面前后文本与 SHA-256、summary、requiresLegacyStyleFamilyReview=true；不写盘",
+        "writesSource": false,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "v2": {
+        "behavior": "返回 { status: 'already-v2' }，不生成计划",
+        "writesSource": false,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "facts": [
+        {
+          "claim": "计划保存在 Studio 服务实例内，绑定当前 root；重新 open 会清空。",
+          "level": "code-observed",
+          "ref": "apps/studio/src/server/migration.ts:13; apps/studio/src/server/state.ts:353"
+        },
+        {
+          "claim": "计划阶段对 project/page/asset 逐字节不变有单测与 E2E。",
+          "level": "test-evidenced",
+          "ref": "tests/unit/project-io/migration-recovery.test.ts:115; tests/e2e/migration-recovery.spec.ts:332-375"
+        },
+        {
+          "claim": "计划把每个 module 映射为 system.legacy-module，正文映射为 system.legacy-body，layoutId 映射为 legacy-layout；不猜设计板块。",
+          "level": "code-observed",
+          "ref": "packages/project-io/src/migration.ts:157-228"
+        },
+        {
+          "claim": "注释声称 deterministic，但 migrationId 使用 randomUUID。",
+          "level": "code-observed",
+          "ref": "packages/project-io/src/migration.ts:266; :315"
+        }
+      ],
+      "implicitUpgrade": false,
+      "confirmation": "计划本身不写；执行需二次调用 apply",
+      "tests": [
+        "tests/unit/project-io/migration.test.ts:58",
+        "tests/unit/studio/server/migration.test.ts:26",
+        "tests/e2e/migration-recovery.spec.ts:160"
+      ],
+      "gaps": ["G11"]
+    },
+    {
+      "id": "E20",
+      "surface": "studio",
+      "operation": "upgrade-apply",
+      "entry": "POST /api/migration/apply",
+      "chain": [
+        "apps/studio/src/server/routes.ts:511-533",
+        "apps/studio/src/server/migration.ts:42-67",
+        "packages/project-io/src/migration.ts:414-499"
+      ],
+      "v1": {
+        "behavior": "要求同一服务实例的 planId + confirm:true + allowLegacyStyleFamily:true；锁内复核源摘要；写 preimage → 页面 → project.json → migrations 记录；失败逆序恢复",
+        "writesSource": true,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "v2": {
+        "behavior": "无计划可应用；已迁移项目 plan 返回 already-v2，apply 因 planId 不匹配拒绝",
+        "writesSource": false,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "facts": [
+        {
+          "claim": "路由层强制 confirm 与 allowLegacyStyleFamily 同时为 true，缺一即 usage。",
+          "level": "code-observed",
+          "ref": "apps/studio/src/server/routes.ts:511-528"
+        },
+        {
+          "claim": "apply 在锁内逐文件核对 SHA-256 与原文；源变更后拒绝且不覆盖。",
+          "level": "code-observed",
+          "ref": "packages/project-io/src/migration.ts:387-412"
+        },
+        {
+          "claim": "事务写 preimage 到 .txn/<migrationId>/preimage，最后写 project.json，并写 migrations/<id>/manifest.json。",
+          "level": "code-observed",
+          "ref": "packages/project-io/src/migration.ts:453-481"
+        },
+        {
+          "claim": "失败时按 files 逆序恢复 preimage 并标记 failed；恢复失败再抛 transaction 错误。",
+          "level": "code-observed",
+          "ref": "packages/project-io/src/migration.ts:483-497"
+        },
+        {
+          "claim": "源变更后 apply 被拒且 project/page/asset 字节不变有 E2E。",
+          "level": "test-evidenced",
+          "ref": "tests/e2e/migration-recovery.spec.ts:332-389"
+        },
+        {
+          "claim": "迁移成功不产生 Git 记录。",
+          "level": "code-observed",
+          "ref": "apps/studio/src/server/migration.ts:42-67（无 commitChanges）"
+        }
+      ],
+      "implicitUpgrade": false,
+      "confirmation": "YES: 路由要求 confirm=true 且 allowLegacyStyleFamily=true；UI 先取计划再显示确认按钮",
+      "tests": [
+        "tests/unit/project-io/migration.test.ts:80",
+        "tests/unit/project-io/migration.test.ts:115",
+        "tests/unit/studio/server/migration.test.ts:7",
+        "tests/e2e/migration-recovery.spec.ts:160"
+      ],
+      "gaps": ["G05", "G06", "G08"]
+    },
+    {
+      "id": "E21",
+      "surface": "library",
+      "operation": "upgrade-recover",
+      "entry": "recoverProjectMigration",
+      "chain": [
+        "packages/project-io/src/migration.ts:501-522",
+        "packages/project-io/src/migration.ts:375-385"
+      ],
+      "v1": {
+        "behavior": "对 prepared/writing 事务恢复 preimage 并标记 recovered；committed/failed/recovered 为 no-op",
+        "writesSource": true,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "v2": {
+        "behavior": "不适用（迁移完成后无残余事务）",
+        "writesSource": false,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "facts": [
+        {
+          "claim": "恢复函数已导出，但仓库内只有测试调用；Studio 路由与 CLI 命令均无恢复入口。",
+          "level": "code-observed",
+          "ref": "packages/project-io/src/index.ts:97; grep 结果仅 tests/** 引用"
+        },
+        {
+          "claim": "恢复对 writing 事务无条件恢复 preimage，不检查崩溃后是否有人改过受影响文件。",
+          "level": "code-observed",
+          "ref": "packages/project-io/src/migration.ts:514-518; :375-385"
+        },
+        {
+          "claim": "测试覆盖崩溃恢复、幂等、恢复后编辑不被二次覆盖、已提交恢复 no-op。",
+          "level": "test-evidenced",
+          "ref": "tests/unit/project-io/migration-recovery.test.ts:126; :158; :195; :317-483"
+        }
+      ],
+      "implicitUpgrade": false,
+      "confirmation": "n/a（库函数）",
+      "tests": [
+        "tests/unit/project-io/migration-recovery.test.ts:126",
+        "tests/unit/project-io/migration-recovery.test.ts:317",
+        "tests/unit/project-io/migration.test.ts:148"
+      ],
+      "gaps": ["G07", "G08"]
+    },
+    {
+      "id": "E22",
+      "surface": "product-legacy",
+      "operation": "legacy-read",
+      "entry": "v1 模板读取与换版",
+      "chain": [
+        "packages/templates/src/resolve.ts:44-104",
+        "packages/skill-cli/src/commands/build-shared.ts:172",
+        "apps/studio/src/server/template.ts:88-105"
+      ],
+      "v1": {
+        "behavior": "用户 templates/<preset> 优先，其次内置 templates/<preset>；9 套内置模板可用",
+        "writesSource": false,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "v2": {
+        "behavior": "ProjectV2 无 site.preset；block 构建不读 v1 模板",
+        "writesSource": false,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "facts": [
+        {
+          "claim": "模板解析按用户目录 → 内置目录顺序，非法 id 直接报 template.missing_manifest。",
+          "level": "code-observed",
+          "ref": "packages/templates/src/resolve.ts:49-104"
+        },
+        {
+          "claim": "内置模板目录共 9 套（editorial-* 七套 + cimaise-portfolio + full-frame）。",
+          "level": "code-observed",
+          "ref": "apps/site-runtime/templates/"
+        },
+        {
+          "claim": "v1 项目目录中的 templates/<templateId> 被冻结规格定义为 legacy 兼容读取，不进入 v3 选择器。",
+          "level": "doc-policy",
+          "ref": "docs/specs/project-layout.md:272"
+        }
+      ],
+      "implicitUpgrade": false,
+      "confirmation": "n/a",
+      "tests": [
+        "tests/unit/templates/*",
+        "tests/unit/studio/server/template.test.ts",
+        "tests/e2e/template-swap.spec.ts"
+      ],
+      "gaps": ["G10"]
+    },
+    {
+      "id": "E23",
+      "surface": "product-legacy",
+      "operation": "legacy-read",
+      "entry": "v1 组合/渲染与 system legacy 板块",
+      "chain": [
+        "packages/skill-cli/src/commands/build-shared.ts:223",
+        "packages/compose/src/compose-site.ts:583",
+        "packages/site-runtime/src/page.ts:304-390",
+        "packages/compose/src/resolve-blocks.ts:162-265",
+        "packages/site-runtime/src/blocks.ts:95-140"
+      ],
+      "v1": {
+        "behavior": "composeSite + renderPage 直接渲染 Page.modules；不走 system 板块",
+        "writesSource": false,
+        "writesArtifacts": true,
+        "writesGit": false
+      },
+      "v2": {
+        "behavior": "迁移后的 v2 页面以 system.legacy-module/body 为载体，由 resolve-blocks 解析、neutralBlock 渲染；不依赖任何风格族",
+        "writesSource": false,
+        "writesArtifacts": true,
+        "writesGit": false
+      },
+      "facts": [
+        {
+          "claim": "v1 渲染走 renderModule/bodySlot/asideSlot，按 Page.modules 顺序输出。",
+          "level": "code-observed",
+          "ref": "packages/site-runtime/src/page.ts:304-390"
+        },
+        {
+          "claim": "v2 的 legacy-module 解析为普通输入（title/entries/works/intro/metadata），legacy-body 解析为文本输入。",
+          "level": "code-observed",
+          "ref": "packages/compose/src/resolve-blocks.ts:162-265"
+        },
+        {
+          "claim": "system 板块由 neutralBlock 以中性骨架渲染，不加载旧视觉 CSS。",
+          "level": "code-observed",
+          "ref": "packages/site-runtime/src/blocks.ts:95-140"
+        },
+        {
+          "claim": "legacy section 索引被改写为稳定 instance 锚点，正文与图片保留有单测。",
+          "level": "test-evidenced",
+          "ref": "tests/unit/compose/resolve-blocks.test.ts:146"
+        }
+      ],
+      "implicitUpgrade": false,
+      "confirmation": "n/a",
+      "tests": [
+        "tests/unit/compose/resolve-blocks.test.ts:146",
+        "tests/unit/compose/compose-site.test.ts",
+        "tests/unit/skill-cli/s4-readonly-check-matrix.test.ts:161"
+      ],
+      "gaps": ["G10"]
+    },
+    {
+      "id": "E24",
+      "surface": "product-legacy",
+      "operation": "legacy-read",
+      "entry": "v1 检查规则与夹具",
+      "chain": [
+        "packages/checks/src/index.ts:1150-1180",
+        "packages/checks/src/index.ts:1266-1292",
+        "tests/fixtures/typical/project.json"
+      ],
+      "v1": {
+        "behavior": "CHK-05/06/09 等按 Page.modules 判定；typical/broken 夹具全部是 v1",
+        "writesSource": false,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "v2": {
+        "behavior": "block 检查走 blockPages/资源闭包；v1 夹具不参与 v2 判定",
+        "writesSource": false,
+        "writesArtifacts": false,
+        "writesGit": false
+      },
+      "facts": [
+        {
+          "claim": "素材删除引用与页面关系规则直接遍历 page.modules。",
+          "level": "code-observed",
+          "ref": "packages/checks/src/index.ts:1150-1180; :1266-1292"
+        },
+        {
+          "claim": "典型夹具 project.json 的 schemaVersion 为 1、preset 为 user-xx，页面为 modules 形状。",
+          "level": "code-observed",
+          "ref": "tests/fixtures/typical/project.json; tests/fixtures/typical/content/pages/*.md"
+        }
+      ],
+      "implicitUpgrade": false,
+      "confirmation": "n/a",
+      "tests": [
+        "tests/fixtures/verify-typical.test.ts",
+        "tests/fixtures/verify-broken.test.ts",
+        "tests/unit/checks/rules.test.ts"
+      ],
+      "gaps": []
+    }
+  ],
+  "legacySurfaces": [
+    {
+      "id": "L01",
+      "surface": "v1 项目解析与读取",
+      "paths": [
+        "packages/project-io/src/project.ts:111-199",
+        "packages/project-io/src/project-file.ts:71-94"
+      ],
+      "usedBy": [
+        "Studio 打开 v1",
+        "CLI check/build/publish",
+        "模板列表/换版",
+        "桌面壳项目校验（仅形状）"
+      ],
+      "removalImpact": "删除后 v1 项目完全不可读；所有 v1 夹具与既有测试失效",
+      "blockedByPendingPolicy": true,
+      "keepIfV1Retires": false
+    },
+    {
+      "id": "L02",
+      "surface": "v1 页面 schema 与读取",
+      "paths": [
+        "packages/core-schema/src/page.ts:56-71",
+        "packages/project-io/src/page-layout.ts:37-62"
+      ],
+      "usedBy": ["Studio v1 页面列表/只读摘要", "CLI 内容层", "迁移计划输入"],
+      "removalImpact": "v1 页面无法读取或迁移",
+      "blockedByPendingPolicy": true,
+      "keepIfV1Retires": false
+    },
+    {
+      "id": "L03",
+      "surface": "v1 组合与渲染",
+      "paths": [
+        "packages/compose/src/compose-site.ts:583",
+        "packages/site-runtime/src/page.ts:304-390"
+      ],
+      "usedBy": ["v1 构建/预览/发布"],
+      "removalImpact": "未升级 v1 项目无法构建/预览/发布",
+      "blockedByPendingPolicy": true,
+      "keepIfV1Retires": false
+    },
+    {
+      "id": "L04",
+      "surface": "v1 模板（内置 9 套 + 用户 templates/）",
+      "paths": ["apps/site-runtime/templates/", "packages/templates/src/resolve.ts:44-104"],
+      "usedBy": ["v1 构建/预览/换版", "init 默认 legacy 模板创建"],
+      "removalImpact": "v1 项目无法渲染；init 默认行为改变",
+      "blockedByPendingPolicy": true,
+      "keepIfV1Retires": false
+    },
+    {
+      "id": "L05",
+      "surface": "v1 检查规则",
+      "paths": ["packages/checks/src/index.ts:1150-1180", "packages/checks/src/index.ts:1266-1292"],
+      "usedBy": ["v1 check/publish 级检查"],
+      "removalImpact": "v1 检查失去模块级关系与引用判定",
+      "blockedByPendingPolicy": true,
+      "keepIfV1Retires": false
+    },
+    {
+      "id": "L06",
+      "surface": "迁移计划器（依赖 v1 ModuleSchema）",
+      "paths": [
+        "packages/project-io/src/migration.ts:157-228",
+        "packages/core-schema/src/page.ts:56-71"
+      ],
+      "usedBy": ["唯一显式升级入口"],
+      "removalImpact": "升级路径消失，v1 用户被永久锁死",
+      "blockedByPendingPolicy": true,
+      "keepIfV1Retires": false
+    },
+    {
+      "id": "L07",
+      "surface": "system.legacy-* 板块支持",
+      "paths": [
+        "packages/core-schema/src/block.ts:92",
+        "packages/compose/src/resolve-blocks.ts:162-265",
+        "packages/site-runtime/src/blocks.ts:95-140"
+      ],
+      "usedBy": ["已迁移 v2 项目（永久）", "迁移产物的唯一渲染路径"],
+      "removalImpact": "已升级项目无法构建/预览，即使 v1 退场也不能删",
+      "blockedByPendingPolicy": false,
+      "keepIfV1Retires": true
+    },
+    {
+      "id": "L08",
+      "surface": "v1 夹具（typical / broken）",
+      "paths": ["tests/fixtures/typical/", "tests/fixtures/broken/"],
+      "usedBy": ["fixtures:verify", "Studio/CLI 大量单测"],
+      "removalImpact": "大批测试失去输入；不等于产品入口",
+      "blockedByPendingPolicy": true,
+      "keepIfV1Retires": false
+    }
+  ],
+  "testCounting": {
+    "definition": "count = 静态声明数（it( / it.each( / test( 的声明条数；不含 skip/todo，11 份文件均无 skip/todo）",
+    "parameterizedExpansion": "it.each 按参数表展开另记 expandedCount；仅 resolve-blocks.test.ts 含 3 个 it.each（3+3+2=8 例），14 个普通 it + 8 = 22 例",
+    "subset": "不采用覆盖子集计数；原 save=18 / import=12 / resolve-blocks=14 与静态声明不符，已更正为 19 / 16 / 17",
+    "historicalRuns": "本轮（含返修）未运行任何测试；count 是静态计数，不是运行结果，不得表述为通过"
+  },
+  "testMatrix": [
+    {
+      "file": "tests/unit/project-io/page-compat.test.ts",
+      "covers": [
+        "v1 读取不重写原字段",
+        "v2 reader 可读",
+        "legacy reader 拒绝 v2 写",
+        "过高版本诊断",
+        "v2 页面混入 v1 字段被拒"
+      ],
+      "count": 4,
+      "gap": "未断言「合法 v1 页加 layout 补丁被 PageV2Schema.strict 拒绝且不写盘」的负向用例"
+    },
+    {
+      "file": "tests/unit/project-io/migration.test.ts",
+      "covers": ["计划生成 legacy 块", "显式确认与源冲突", "锁内应用与可读 v2", "残余事务恢复"],
+      "count": 4,
+      "gap": "未覆盖迁移后 Git 记录与 .txn 清理策略"
+    },
+    {
+      "file": "tests/unit/project-io/migration-recovery.test.ts",
+      "covers": [
+        "v1 字节不变",
+        "写中断逐字节恢复",
+        "恢复幂等",
+        "failed 不二次回滚",
+        "已提交恢复 no-op",
+        "地址/正文/章节链接/原图闭包",
+        "A-UNIT-01..07"
+      ],
+      "count": 13,
+      "gap": "未覆盖恢复前用户已改受影响文件的情形"
+    },
+    {
+      "file": "tests/unit/studio/server/migration.test.ts",
+      "covers": ["陈旧计划被拒且不覆盖", "计划只读、需确认、应用原事务"],
+      "count": 2,
+      "gap": "未覆盖 mixed-version 错误映射"
+    },
+    {
+      "file": "tests/e2e/migration-recovery.spec.ts",
+      "covers": [
+        "Studio 只读计划 → 应用 v1→v2（地址/正文/资产闭包）",
+        "源变更后 apply 被拒",
+        "新进程读回 v2"
+      ],
+      "count": 3,
+      "gap": "未覆盖失败回滚后的 UI 恢复入口（因为没有入口）"
+    },
+    {
+      "file": "tests/unit/studio/server/save.test.ts",
+      "covers": [
+        "v1 项目保存 site/导航/page/collection",
+        "锁冲突与失败不写",
+        "v1 夹具内预先写入 v2 页再保存（:172，G02 残余事实的仓内证据）"
+      ],
+      "count": 19,
+      "gap": "未断言 v1 保存后 schemaVersion 仍为 1"
+    },
+    {
+      "file": "tests/unit/studio/server/v2-page.test.ts",
+      "covers": ["v2 项目打开并投影 v2 页面"],
+      "count": 1,
+      "gap": "未覆盖 v2 导入/作品/合集写入"
+    },
+    {
+      "file": "tests/unit/studio/server/import.test.ts",
+      "covers": ["v1 导入扫描/应用/重复/失败"],
+      "count": 16,
+      "gap": "无 v2 导入用例"
+    },
+    {
+      "file": "tests/unit/skill-cli/s4-readonly-check-matrix.test.ts",
+      "covers": [
+        "v2 保存级检查不写盘",
+        "legacy catalog 槽位在 save 通过、publish 报缺失",
+        "只跑 CHK-10 仍执行 block 契约"
+      ],
+      "count": 3,
+      "gap": "未覆盖 v2 发布/导出拒绝"
+    },
+    {
+      "file": "tests/unit/compose/resolve-blocks.test.ts",
+      "covers": ["legacy section 索引改写", "legacy catalog 计数与可见性", "绑定与空态规则"],
+      "count": 17,
+      "expandedCount": 22,
+      "gap": "未覆盖迁移后整页构建的端到端像素/结构等价"
+    },
+    {
+      "file": "tests/unit/studio/ui/s6-cost-editor.test.tsx",
+      "covers": ["v1 草稿只读摘要、无编辑控件"],
+      "count": 8,
+      "gap": "只覆盖页面编辑器，不覆盖设置/导航/页面生命周期"
+    }
+  ],
+  "gaps": [
+    {
+      "id": "G01",
+      "title": "v1 项目仍有多个可写入口，未被版本门拦截（已定只读政策的实现偏差）",
+      "level": "code-observed",
+      "refs": [
+        "apps/studio/src/server/state.ts:611-665",
+        "apps/studio/src/server/state.ts:719-741",
+        "apps/studio/src/server/content.ts:406-410",
+        "apps/studio/src/server/content.ts:519-523",
+        "apps/studio/src/server/content.ts:621-625",
+        "apps/studio/src/server/content.ts:698-702",
+        "apps/studio/src/ui/routes/PagesPage.tsx:152",
+        "apps/studio/src/ui/routes/PagesPage.tsx:193",
+        "apps/studio/src/ui/routes/SettingsPage.tsx:64-75",
+        "docs/adr/0078-w16-s7-p3-p4-conservative-policy.md:39-41",
+        "docs/specs/data-model.md:397-398"
+      ],
+      "risk": "D-227（ADR-0078 §2-1/§2-3）与 data-model §11.3-5/6 已定：v1 维持只读，不得把未升级 v1 的发布、默认写入或旧资产删除实现为默认行为。当前实现允许 v1 项目改站点设置、导航、页面生命周期、作品/合集，属于对已定只读方向的实现偏差，不是待裁决的政策口径；不得把实现现状反推为政策许可。",
+      "recommendation": "按已定只读方向在后续修复轮收口写入口；本轮只记录偏差，不新增或收紧写入门，也不要求用户重新裁决已定的只读方向。",
+      "blocking": false
+    },
+    {
+      "id": "G02",
+      "title": "页面保存按合并后形状分派：v1 项目内既有 v2 页可写且跳过 block 草稿校验（原「合法 v1 页加 layout 可升版」论断撤回）",
+      "level": "code-observed",
+      "refs": [
+        "apps/studio/src/server/state.ts:718-726",
+        "apps/studio/src/server/state.ts:728-740",
+        "packages/core-schema/src/page.ts:62",
+        "packages/core-schema/src/page.ts:98-110",
+        "packages/project-io/src/frontmatter.ts:28-47",
+        "tests/unit/studio/server/save.test.ts:172-217",
+        "packages/project-io/src/migration.ts:274-281"
+      ],
+      "risk": "撤回：合法 v1 页必含 modules（PageSchema 必填），readFrontMatter 不剥字段，合并 layout 补丁后 modules 仍在；PageV2Schema.strict 拒收未知键 → schemaFailure 返回、不写盘（state.ts:725-726）。原「API 可达单页升版」论断不成立；此为静态推导，本轮未实跑 API。残余事实：v1 项目里预先存在的 v2 页（无 modules、含 layout）按 PageV2Schema 通过并写回，block 草稿校验因项目非 v2 而跳过（state.ts:728-740）；save.test.ts:172 在 v1 typical 夹具上断言该保存成功（仓内用例，本轮未运行）。项目仍 v1，迁移计划以 mixed-version 拒绝（见 G09/Q08）。该写面与 D-227「v1 维持只读」方向存在偏差，归实现偏差，不构成政策许可。",
+      "recommendation": "混合版本修复策略仍属未决（Q08），选项不得包含隐式升版；是否在页面写路径加项目版本门由后续修复轮裁决，本轮不改代码。",
+      "blocking": false
+    },
+    {
+      "id": "G03",
+      "title": "v2 项目的素材导入、作品/合集写入被版本门拒绝，且错误形态不明确",
+      "level": "code-observed",
+      "refs": [
+        "apps/studio/src/server/import.ts:216-221",
+        "apps/studio/src/server/content.ts:406-410",
+        "apps/studio/src/server/content.ts:519-523",
+        "apps/studio/src/server/content.ts:621-625",
+        "apps/studio/src/server/content.ts:698-702",
+        "packages/project-io/src/lock.ts:265-276",
+        "packages/skill-cli/src/lock.ts:43-52"
+      ],
+      "risk": "升级后的 v2 项目无法导入新照片、无法建/删作品与合集；调用方收到 precondition invalid-state，而不是「此版本只读/未支持」。冻结规格把 block-project 写面限定为页面与组合，因此可能是设计范围，但没有产品层说明与测试。",
+      "recommendation": "由用户/产品确认 v2 写入面是否包含素材与作品/合集；若包含，补 purpose 与测试；若不包含，写入文档并给出可理解的错误形态。",
+      "blocking": false
+    },
+    {
+      "id": "G04",
+      "title": "v2 发布、导出、模板列表/换版不可用，且没有拒绝路径的测试",
+      "level": "code-observed",
+      "refs": [
+        "packages/skill-cli/src/commands/publish.ts:178-183",
+        "packages/skill-cli/src/commands/export.ts:35-40",
+        "apps/studio/src/server/template.ts:91",
+        "apps/studio/src/server/template.ts:137",
+        "docs/ROADMAP.md:322"
+      ],
+      "risk": "v2 项目只能构建预览，不能发布/导出/换版。ROADMAP 承认 P3 阻最终发布分派，但仓内没有断言 v2 被拒的用例；用户侧看不到明确的政策说明。",
+      "recommendation": "保持现状直到 P3 裁决；补一条「v2 publish/export 返回 version」的契约测试，避免将来误接。",
+      "blocking": false
+    },
+    {
+      "id": "G05",
+      "title": "迁移 preimage 落在 .txn（gitignored），与冻结规格的 migrations/<id>/preimage 不一致",
+      "level": "code-observed",
+      "refs": [
+        "packages/project-io/src/migration.ts:453-461",
+        "packages/project-io/src/migration.ts:479",
+        "packages/project-io/src/paths.ts:30",
+        "packages/project-io/src/paths.ts:98-99",
+        "packages/skill-cli/src/commands/init.ts:79",
+        "docs/specs/project-layout.md:260-275",
+        "docs/dev/w16-block-page-style-design.md:184"
+      ],
+      "risk": "冻结规格写 migrations/<migrationId>/preimage 且整目录进 Git；实现只把 manifest.json 写进 migrations/，preimage 留在 .txn 且被 .gitignore 排除。换机/克隆后无法按记录恢复；设计文档又说「实际备份在 .txn」，三方口径不一致。",
+      "recommendation": "由架构裁决：要么按冻结规格把 preimage 复制进 migrations/（评估照片/隐私与体积），要么开 ADR 修订规格；在此之前不删除 .txn 现场。",
+      "blocking": false
+    },
+    {
+      "id": "G06",
+      "title": "迁移成功后不产生 Git 记录",
+      "level": "code-observed",
+      "refs": ["apps/studio/src/server/migration.ts:42-67", "docs/specs/project-layout.md:275"],
+      "risk": "project-layout §15 的迁移顺序以「Git 记录」收尾；Studio 迁移只写盘并刷新 revision，不提交。用户可能认为迁移已入历史，实际工作区是脏的。",
+      "recommendation": "明确迁移的 Git 记录归属（Studio 保存链 / 用户手动 / 后续 CLI）；在决定前不宣称迁移已入历史。",
+      "blocking": false
+    },
+    {
+      "id": "G07",
+      "title": "恢复入口只有库函数；恢复 writing 事务会无条件覆盖崩溃后的新编辑",
+      "level": "code-observed",
+      "refs": [
+        "packages/project-io/src/migration.ts:501-522",
+        "packages/project-io/src/migration.ts:375-385",
+        "docs/dev/w16-block-page-style-design.md:184"
+      ],
+      "risk": "产品没有触发恢复的入口，用户无法在 Studio/CLI 内恢复；若有人写了调用方，恢复 writing 事务会把崩溃后对 project/page 的编辑按 preimage 覆盖，与设计要求的「回滚须确认迁移后新编辑的去向」冲突。",
+      "recommendation": "先定恢复入口与冲突策略（比较当前字节与 preimage，冲突时让用户选择），再接入产品；本轮只记录。",
+      "blocking": false
+    },
+    {
+      "id": "G08",
+      "title": "迁移提交的崩溃窗口可留下「manifest 已 applied、文件已回滚」的不一致",
+      "level": "inference",
+      "refs": [
+        "packages/project-io/src/migration.ts:469-481",
+        "packages/project-io/src/migration.ts:509-519"
+      ],
+      "risk": "顺序是先写 migrations/<id>/manifest.json（status=applied），再把 .txn manifest 标 committed。若两步之间崩溃，恢复逻辑看到 writing，会恢复 preimage 回到 v1，但 migrations 记录仍声称 applied。",
+      "recommendation": "调整提交顺序或在恢复时校验/修正 audit 记录；需要测试覆盖该窗口。",
+      "blocking": false
+    },
+    {
+      "id": "G09",
+      "title": "混合版本读取分支不对称：v1 打开跳过 v2 页并记问题，v2 打开静默接纳 v1 页；迁移拒绝且错误映射为 env",
+      "level": "code-observed",
+      "refs": [
+        "apps/studio/src/server/state.ts:843-856",
+        "packages/skill-cli/src/project.ts:217",
+        "packages/skill-cli/src/project.ts:187-191",
+        "apps/studio/src/server/state.ts:884-895",
+        "packages/project-io/src/migration.ts:274-281",
+        "apps/studio/src/server/migration.ts:37-39"
+      ],
+      "risk": "按分支区分：①项目打开——v1 项目走 loadLayersTolerant，页面只用 PageSchema（modules 必填），v2 页（无 modules）校验失败被跳过并记入 issues/problems，不显示（原「按页分派可显示」对 v1 分支不成立）；v2 项目逐页按 frontmatter 是否含 layout 分派，v1 页（含 modules）经 PageSchema 静默接纳、不记问题。②页面跳过与问题记录——两分支的坏页都跳过并记 issues；v2 分支接纳 v1 页不算问题。③迁移——v1 项目含 v2 页时 plan 抛 mixed-version，Studio catch 成 ioFailure（errorKind env），用户得到环境错误而非可修复的结构问题。页面被接纳不等于可写，写路径见 G02。",
+      "recommendation": "为 mixed-version 提供明确错误形态与修复路径（Q08，不含隐式升版选项）；不在本轮实现。",
+      "blocking": false
+    },
+    {
+      "id": "G10",
+      "title": "升级后项目被固定到不存在的 legacy 风格族，且没有切换族的入口",
+      "level": "code-observed",
+      "refs": [
+        "packages/project-io/src/migration.ts:129-135",
+        "packages/skill-cli/src/block-source.ts:156-195",
+        "apps/site-runtime/style-families/black-gold/family.json",
+        "apps/studio/src/ui/features/templates/BlocksStyleCard.tsx:17-92"
+      ],
+      "risk": "迁移写入 site.styleFamily={id:'legacy',version:'0.0.0-legacy'}；仓内只有 black-gold 族且 0 blocks/quarantined。升级后页面只有 neutral system 块，无法采用设计板块；UI 无切换族入口，组合保存也要求族在生产 catalog 中。",
+      "recommendation": "P3 与 P4 联合裁决升级后的族归属与采用路径；在官方族可用前，升级只应被描述为「结构升级，视觉保持中性」，不得暗示可直接获得黑金。",
+      "blocking": true
+    },
+    {
+      "id": "G11",
+      "title": "计划注释称 deterministic，实际 migrationId 为 randomUUID",
+      "level": "code-observed",
+      "refs": [
+        "packages/project-io/src/migration.ts:266",
+        "packages/project-io/src/migration.ts:315"
+      ],
+      "risk": "低。计划内容（页面与实例 id）确定，但计划 id 每次不同；若未来需要按计划 id 复算/审计，注释会误导。",
+      "recommendation": "修正注释或改为内容派生 id；不在本轮改代码。",
+      "blocking": false
+    },
+    {
+      "id": "G12",
+      "title": "v2 构建的进度分母恒为 0",
+      "level": "code-observed",
+      "refs": [
+        "apps/studio/src/server/state.ts:511-512",
+        "apps/studio/src/server/state.ts:550-551",
+        "packages/project-io/src/project-file.ts:88-93"
+      ],
+      "risk": "构建/发布任务用 v1-only readProject 取 locale 数；v2 项目读失败 → total=0，SSE 进度条失去分母。仅影响观感，不影响产物。",
+      "recommendation": "改用 readProjectDocument 取 locales；不在本轮改代码。",
+      "blocking": false
+    },
+    {
+      "id": "G13",
+      "title": "没有断言 v1 保存后 schemaVersion 仍为 1",
+      "level": "code-observed",
+      "refs": [
+        "tests/unit/studio/server/save.test.ts:383-405",
+        "apps/studio/src/server/state.ts:643-652"
+      ],
+      "risk": "实现按当前版本写回，但缺少负向回归；未来若有人把保存统一到 v2 writer，测试不会红。",
+      "recommendation": "补一条 v1 保存后 project.json 仍为 schemaVersion 1 的断言。",
+      "blocking": false
+    },
+    {
+      "id": "G14",
+      "title": "打开只读的字节级证据只覆盖一个夹具的一次 open+plan",
+      "level": "inference",
+      "refs": [
+        "tests/e2e/migration-recovery.spec.ts:160-190",
+        "tests/unit/project-io/migration-recovery.test.ts:115"
+      ],
+      "risk": "低。代码上 open/state 不写，但测试没有对 mtime、.txn 残留、锁文件做断言。",
+      "recommendation": "如要提高保证，可在 E2E 增加 mtime 与目录快照断言；本轮不新增测试。",
+      "blocking": false
+    }
+  ],
+  "openQuestions": [
+    {
+      "id": "Q01",
+      "question": "v1 兼容窗口多长、退场触发条件是什么、用户如何被告知、数据保留与回滚方式是什么？",
+      "needs": "用户裁决；后续 ADR 必须写明窗口、触发条件、告知、迁移兜底、保留范围与回滚。",
+      "currentEvidence": "D-227 只写「未裁决，发布阻断项」，未给天数/版本号。",
+      "missing": "窗口与退场的产品决策；受影响项目规模与告知渠道。"
+    },
+    {
+      "id": "Q03",
+      "question": "v2 写入面是否应包含素材导入、作品与合集管理？",
+      "needs": "产品裁决 + 规格同步（project-layout §16 当前只列页面与组合）。",
+      "currentEvidence": "这些路径未带 block-project 用途，在 v2 被版本门拒绝；无测试。",
+      "missing": "v2 编辑范围的完整定义；错误形态的产品文案。"
+    },
+    {
+      "id": "Q04",
+      "question": "升级后的项目应归属哪个风格族？如何从 legacy 族迁移到已批准族？",
+      "needs": "P3/P4 联合裁决 + 后续 ADR；涉及官方组合名单与生产准入。",
+      "currentEvidence": "迁移固定 legacy 族；仓内只有 black-gold 且 0/0/0 quarantined；无切换入口。",
+      "missing": "官方族清单、采用路径、审核结论；P4 未完成前无法给出可用族。"
+    },
+    {
+      "id": "Q05",
+      "question": "迁移恢复材料应放在 migrations/<id>/preimage（冻结规格、进 Git）还是 .txn（设计文档、gitignored）？",
+      "needs": "架构裁决；若改规格需开 ADR。",
+      "currentEvidence": "实现写 .txn；migrations/ 只有 manifest.json；冻结规格与设计文档口径冲突。",
+      "missing": "隐私/体积评估（preimage 可能含正文与页面元数据，不含照片）与跨机恢复需求。"
+    },
+    {
+      "id": "Q06",
+      "question": "迁移成功是否必须产生 Git 记录？由谁产生？",
+      "needs": "架构/产品裁决。",
+      "currentEvidence": "Studio 迁移不提交；project-layout §15 的顺序含 Git 记录。",
+      "missing": "与「保存 = 一次 commit」的关系；迁移是否算一次保存。"
+    },
+    {
+      "id": "Q07",
+      "question": "迁移恢复由谁触发：Studio 启动时、显式按钮、CLI 命令，还是只作为库能力？",
+      "needs": "产品裁决 + 交互设计。",
+      "currentEvidence": "recoverProjectMigration 仅测试调用；无路由/命令。",
+      "missing": "恢复的用户场景、冲突时的选择界面、失败后的兜底。"
+    },
+    {
+      "id": "Q08",
+      "question": "混合版本项目（v1 项目含 v2 页面）如何修复？",
+      "needs": "产品/架构裁决。",
+      "currentEvidence": "v1 打开跳过 v2 页并记问题、v2 打开静默接纳 v1 页（G09）；迁移拒绝 mixed-version，错误映射为 env。",
+      "missing": "修复策略（回退页面到 v1 / 显式确认后的修复迁移 / 人工介入）与诊断 code 归属；不得包含隐式升版选项。"
+    }
+  ]
+}

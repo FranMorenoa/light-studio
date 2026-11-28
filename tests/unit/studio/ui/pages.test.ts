@@ -16,6 +16,7 @@ import { DiagnosticsPanel } from '../../../../apps/studio/src/ui/app/Diagnostics
 import { ProjectOverviewPage } from '../../../../apps/studio/src/ui/routes/ProjectOverviewPage.js';
 import { WorksPage, WorksView } from '../../../../apps/studio/src/ui/routes/WorksPage.js';
 import { PagesPage } from '../../../../apps/studio/src/ui/routes/PagesPage.js';
+import { canOfferSetHome } from '../../../../apps/studio/src/ui/routes/pages-page-model.js';
 import { SettingsPage } from '../../../../apps/studio/src/ui/routes/SettingsPage.js';
 import { PreviewPage } from '../../../../apps/studio/src/ui/routes/PreviewPage.js';
 import { createClientFixture } from './client-fixture.js';
@@ -511,6 +512,108 @@ describe('PagesPage', () => {
     expect(html).toContain(messages.pages.withdrawn);
     // 删除入口在行菜单（Portal，不进 SSR）：三行三个触发器，内容差异归 e2e。
     expect(html.match(/data-psb="page-menu"/gu)).toHaveLength(3);
+  });
+});
+
+describe('PagesPage 设为首页入口判据（ADR-0086 / D-242）', () => {
+  const HOME_ID = '01JD8Q2W3X4Y5Z6A7B8C9DSHA1';
+  const ABOUT_ID = '01JD8Q2W3X4Y5Z6A7B8C9DSHA2';
+  const CHILD_ID = '01JD8Q2W3X4Y5Z6A7B8C9DSHA3';
+  const PRESET_ID = '01JD8Q2W3X4Y5Z6A7B8C9DSHA4';
+
+  function page(
+    overrides: Partial<PageSummaryView> & {
+      readonly id: string;
+      readonly kind: PageSummaryView['kind'];
+    },
+  ): PageSummaryView {
+    return {
+      title: '页',
+      intro: {},
+      parentId: null,
+      order: 0,
+      inNavigation: false,
+      withdrawn: false,
+      ...overrides,
+    };
+  }
+
+  it('合规行（about / gallery / custom、未撤下、根级、无子页）给入口', () => {
+    const pages: PageSummaryView[] = [
+      page({ id: HOME_ID, kind: 'home', title: '首页' }),
+      page({ id: ABOUT_ID, kind: 'about', title: '关于' }),
+      page({ id: CHILD_ID, kind: 'gallery', title: '展列' }),
+    ];
+    expect(canOfferSetHome(pages[1] as PageSummaryView, pages)).toBe(true);
+    expect(canOfferSetHome(pages[2] as PageSummaryView, pages)).toBe(true);
+    // 无原首页的老候选站同样给入口（首次立首页）。
+    expect(canOfferSetHome(pages[1] as PageSummaryView, [pages[1] as PageSummaryView])).toBe(true);
+  });
+
+  it('首页行、详情预设行、撤下行、带父页行、带子页行不给入口', () => {
+    const pages: PageSummaryView[] = [
+      page({ id: HOME_ID, kind: 'home', title: '首页' }),
+      page({ id: ABOUT_ID, kind: 'about', title: '关于' }),
+      page({ id: CHILD_ID, kind: 'custom', title: '子页', parentId: ABOUT_ID }),
+      page({ id: PRESET_ID, kind: 'detail-preset', title: '详情预设' }),
+    ];
+    // 首页行（已是首页）与详情预设行。
+    expect(canOfferSetHome(pages[0] as PageSummaryView, pages)).toBe(false);
+    expect(canOfferSetHome(pages[3] as PageSummaryView, pages)).toBe(false);
+    // 撤下行。
+    const withdrawn = page({ id: CHILD_ID, kind: 'gallery', title: '展列', withdrawn: true });
+    expect(canOfferSetHome(withdrawn, [pages[0] as PageSummaryView, withdrawn])).toBe(false);
+    // 带父页行（I-07 向上）与带子页行（I-07 向下）。
+    expect(canOfferSetHome(pages[2] as PageSummaryView, pages)).toBe(false);
+    expect(canOfferSetHome(pages[1] as PageSummaryView, pages)).toBe(false);
+  });
+
+  it('当前首页带子页时全部行都不给入口（换址会让子页地址 index/… 破前缀）', () => {
+    const pages: PageSummaryView[] = [
+      page({ id: HOME_ID, kind: 'home', title: '首页' }),
+      page({ id: CHILD_ID, kind: 'custom', title: '子页', parentId: HOME_ID }),
+      page({ id: ABOUT_ID, kind: 'about', title: '关于' }),
+    ];
+    expect(canOfferSetHome(pages[2] as PageSummaryView, pages)).toBe(false);
+  });
+
+  it('行菜单项在 Portal 里不进 SSR（开态交互归 e2e）；确认文案硬要求原句在两表都在（含 index-2 预告）', () => {
+    const pages: PageSummaryView[] = [
+      page({ id: HOME_ID, kind: 'home', title: '首页' }),
+      page({ id: ABOUT_ID, kind: 'about', title: '关于' }),
+    ];
+    const html = render(
+      createElement(PagesPage, { client: createClientFixture(), pages, sourceLocale: 'zh-CN' }),
+    );
+    expect(html.match(/data-psb="page-menu"/gu)).toHaveLength(2);
+    expect(html).not.toContain('data-psb="page-set-home"');
+    // 确认框按 ADR-0086 §3-5 列清三件事：新地址 index、原首页 index-2（被占用则
+    // 自动顺延）、涉及语言；两表同款硬要求（原句断言先例同 ADR-0038 §2.5）。
+    expect(zhCNMessages.pages.setHomeConfirmTarget).toContain('index');
+    expect(zhCNMessages.pages.setHomeConfirmOld).toContain('index-2');
+    expect(zhCNMessages.pages.setHomeConfirmOld).toContain('被占用则自动顺延');
+    expect(zhCNMessages.pages.setHomeConfirmOld).toContain('{locales}');
+    expect(zhCNMessages.pages.setHomeConfirmTarget).toContain('{locales}');
+    expect(zhCNMessages.pages.setHomeConfirmNew).toContain('{locales}');
+    expect(enMessages.pages.setHomeConfirmTarget).toContain('index');
+    expect(enMessages.pages.setHomeConfirmOld).toContain('index-2');
+    expect(enMessages.pages.setHomeConfirmOld).toContain('shifted automatically when taken');
+    expect(enMessages.pages.setHomeConfirmOld).toContain('{locales}');
+    expect(enMessages.pages.setHomeConfirmTarget).toContain('{locales}');
+    expect(enMessages.pages.setHomeConfirmNew).toContain('{locales}');
+  });
+
+  it('板块不兼容与入口地址守卫的拒绝文案两表同款硬要求（ADR-0087 / D-243～D-244）', () => {
+    // 板块不兼容（D-243）：成句必须点名「页面：板块」结构占位符。
+    expect(zhCNMessages.pages.setHomeBlockedBlocks).toContain('{details}');
+    expect(zhCNMessages.pages.setHomeBlockedBlocks).toContain('不支持接任后的页面类型');
+    expect(enMessages.pages.setHomeBlockedBlocks).toContain('{details}');
+    expect(enMessages.pages.setHomeBlockedBlocks).toContain('do not support the page kind');
+    // 入口地址守卫（D-244）：成句必须说明「站点入口地址 + 用设为首页更换」。
+    expect(zhCNMessages.pages.pageSettings.addressEntryProtected).toContain('站点入口地址');
+    expect(zhCNMessages.pages.pageSettings.addressEntryProtected).toContain('设为首页');
+    expect(enMessages.pages.pageSettings.addressEntryProtected).toContain('site entry address');
+    expect(enMessages.pages.pageSettings.addressEntryProtected).toContain('Set as home');
   });
 });
 

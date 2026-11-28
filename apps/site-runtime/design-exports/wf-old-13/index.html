@@ -1,0 +1,167 @@
+
+<!-- Top Minimalist Technical Metrology Bar (No Header/Footer, Pure Metric Bar) -->
+<aside class="h-9 w-full bg-surface-dim border-b border-surface-variant/80 px-4 flex items-center justify-between shrink-0 text-[11px] font-mono tracking-widest text-on-surface-variant z-30">
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2 text-primary font-medium">
+<span class="w-1.5 h-1.5 bg-primary inline-block"></span>
+<span class="uppercase">GRID_INDEX // DUAL-TRACK DENSE STREAM</span>
+</div>
+<div class="hidden sm:flex items-center gap-4 text-outline-strong">
+<span>LAT: 45°28'N / LON: 09°11'E</span>
+<span class="text-surface-variant">|</span>
+<span>INDEX: 72 EXP (8 LOADED)</span>
+</div>
+</div>
+<div class="flex items-center gap-5">
+<!-- Density Mode Switch -->
+<div class="flex items-center border border-surface-variant bg-surface-lowest text-[10px]">
+<button class="px-2 py-0.5 bg-surface-container-highest text-primary font-medium tracking-wider transition-colors" id="btn-mode-dense" type="button">DENSE</button>
+<div class="w-[1px] h-3 bg-surface-variant"></div>
+<button class="px-2 py-0.5 text-outline-strong hover:text-on-surface tracking-wider transition-colors" id="btn-mode-compact" type="button">COMPACT</button>
+</div>
+<!-- Live Position Indicator -->
+<div class="flex items-center gap-1.5">
+<span class="text-[10px] text-outline-strong uppercase">TRACK POS</span>
+<span class="text-primary font-medium" id="axis-pos">00.00m</span>
+</div>
+<!-- Scroll Arrows -->
+<div class="flex items-center border border-surface-variant">
+<button class="w-6 h-5 flex items-center justify-center hover:bg-surface-container hover:text-primary transition-colors border-r border-surface-variant" id="btn-scroll-left" title="Pan Left" type="button">
+<span class="material-symbols-outlined text-[13px]">chevron_left</span>
+</button>
+<button class="w-6 h-5 flex items-center justify-center hover:bg-surface-container hover:text-primary transition-colors" id="btn-scroll-right" title="Pan Right" type="button">
+<span class="material-symbols-outlined text-[13px]">chevron_right</span>
+</button>
+</div>
+</div>
+</aside>
+<!-- Core Horizontal Dense Tetris Grid Viewport -->
+<div class="dense-scroll flex-1 w-full overflow-x-auto overflow-y-hidden flex relative bg-surface-dim" id="scroll-container">
+<!-- Track 00 Lead Anchor Column -->
+<div class="w-20 shrink-0 border-r border-surface-variant/80 bg-surface-lowest flex flex-col justify-between p-3 py-4 text-outline-strong font-mono text-[10px] tracking-wider">
+<div class="space-y-4">
+<div class="rotate-90 origin-top-left translate-x-4 translate-y-3 whitespace-nowrap uppercase tracking-widest text-primary">
+        SECTION_01
+      </div>
+<div class="pt-24 space-y-2 text-[9px] text-outline">
+<div>TRK-A // 01</div>
+<div>TRK-B // 02</div>
+</div>
+</div>
+<div class="space-y-1 text-[9px] border-t border-surface-variant pt-2">
+<div class="text-primary font-bold">1:1 CONTACT</div>
+<div>300 DPI</div>
+<div>RAW+DNG</div>
+</div>
+</div>
+<!-- Dual-Track Horizontal Mosaic (Height = 100%, 2 rows strictly dividing vertical space) -->
+<div class="h-full flex shrink-0 items-stretch">
+<!-- CLUSTER 1: Left Big Banner (Row Span 2 equivalent or Wide Row-1 + Narrow Row-2) -->
+<!-- Column Cluster A: Top Wide (3:2), Bottom Split into 2 Mini Squares -->
+
+{{#items}}
+<div class="w-[480px] shrink-0 h-full flex flex-col border-r border-surface-variant/80">
+<!-- Upper Track: Cantilever Shadows (Architecture) -->
+<article class="h-[58%] relative border-b border-surface-variant/80 group overflow-hidden bg-surface-lowest">
+<img alt="{{item.alt}}" class="w-full h-full object-cover grayscale contrast-125 group-hover:grayscale-0 group-hover:scale-[1.02] transition-all duration-500 ease-out" src="{{item.image}}"/>
+<!-- Top Precision Badge -->
+<div class="absolute top-0 left-0 bg-surface-lowest/90 px-2 py-0.5 border-r border-b border-surface-variant/80 font-mono text-[9px] text-primary flex items-center gap-2">
+<span>ARC-#{{item.counter}}</span>
+<span class="w-1 h-1 bg-primary"></span>
+<span>50mm f/4.0</span>
+</div>
+<!-- Histogram Strip -->
+<div class="absolute top-2 right-2 flex items-end gap-[1px] h-3 bg-surface-lowest/80 px-1 border border-surface-variant/50 pointer-events-none">
+<span class="w-[2px] h-1 bg-outline-strong"></span>
+<span class="w-[2px] h-2 bg-outline-strong"></span>
+<span class="w-[2px] h-3 bg-primary"></span>
+<span class="w-[2px] h-1.5 bg-outline-strong"></span>
+<span class="w-[2px] h-0.5 bg-outline-strong"></span>
+</div>
+<!-- Bottom Technical Strip -->
+<div class="absolute bottom-0 inset-x-0 bg-surface-lowest/95 border-t border-surface-variant/80 px-3 py-1.5 flex items-center justify-between text-[10px] font-mono">
+<div class="truncate pr-2">
+<span class="text-on-surface font-medium uppercase">Cantilever Shadows</span>
+<span class="text-outline-strong ml-2">J. Vance</span>
+</div>
+<div class="shrink-0 text-outline-strong flex items-center gap-3">
+<span>1/500s · ISO 100</span>
+<span class="text-primary font-bold">#01</span>
+</div>
+</div>
+</article>
+<!-- Lower Track: Split 2 Mini Modules side-by-side -->
+<div class="h-[42%] flex divide-x divide-surface-variant/80">
+<!-- Sub-cell A: Radial Matrix -->
+<article class="w-1/2 h-full relative group overflow-hidden bg-surface-lowest">
+<img alt="{{item.alt}}" class="w-full h-full object-cover grayscale contrast-125 group-hover:grayscale-0 group-hover:scale-[1.03] transition-all duration-500 ease-out" src="{{item.image}}"/>
+<div class="absolute top-0 left-0 bg-surface-lowest/90 px-1.5 py-0.5 border-r border-b border-surface-variant/80 font-mono text-[9px] text-text-secondary">
+            MONO-078
+          </div>
+<div class="absolute bottom-0 inset-x-0 bg-surface-lowest/95 border-t border-surface-variant/80 px-2 py-1 flex items-center justify-between text-[9px] font-mono">
+<span class="truncate text-on-surface">RADIAL MATRIX</span>
+<span class="text-primary shrink-0 ml-1">90mm</span>
+</div>
+</article>
+<!-- Sub-cell B: Grid Reflection -->
+<article class="w-1/2 h-full relative group overflow-hidden bg-surface-lowest">
+<img alt="{{item.alt}}" class="w-full h-full object-cover grayscale contrast-125 group-hover:grayscale-0 group-hover:scale-[1.03] transition-all duration-500 ease-out" src="{{item.image}}"/>
+<div class="absolute top-0 left-0 bg-surface-lowest/90 px-1.5 py-0.5 border-r border-b border-surface-variant/80 font-mono text-[9px] text-text-secondary">
+            ARC-0755
+          </div>
+<div class="absolute bottom-0 inset-x-0 bg-surface-lowest/95 border-t border-surface-variant/80 px-2 py-1 flex items-center justify-between text-[9px] font-mono">
+<span class="truncate text-on-surface">GRID REFLECT</span>
+<span class="text-primary shrink-0 ml-1">24mm</span>
+</div>
+</article>
+</div>
+</div>
+{{/items}}
+
+<!-- Cluster 6: Tail Metrology Marker -->
+<div class="w-24 shrink-0 h-full border-r border-surface-variant/80 bg-surface-dim flex flex-col justify-between p-3 font-mono text-[9px] text-outline-strong">
+<div class="space-y-2">
+<div class="text-primary font-bold">END_TRACK</div>
+<div>POS: 32.8m</div>
+</div>
+<div class="rotate-90 origin-bottom-left translate-y-[-20px] whitespace-nowrap text-outline tracking-widest uppercase">
+        READY FOR BUFFER EXPANSION
+      </div>
+<div class="text-outline">TERMINAL_01</div>
+</div>
+</div>
+</div>
+<!-- Bottom Precision Metrology X-Axis Ruler Bar (No Footer, Pure Film Gauge / X-Axis Counter) -->
+<footer class="h-10 w-full bg-surface-lowest border-t border-surface-variant/80 flex items-center justify-between shrink-0 px-4 z-30 font-mono text-[10px]">
+<!-- Left Status Coordinates -->
+<div class="flex items-center gap-4 text-outline-strong shrink-0">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 bg-primary-container"></span>
+<span class="text-on-surface uppercase">SCALE 1:20</span>
+</div>
+<span class="text-surface-variant">/</span>
+<span class="hidden md:inline">COLOR SYSTEM: MONO_NEUTRAL</span>
+<span class="hidden md:inline text-surface-variant">/</span>
+<span class="text-primary">FRAME INTERVAL: STRICT 1PX</span>
+</div>
+<!-- Center Continuous Physical Film Gauge Metrology Ticks -->
+<div class="flex-1 max-w-xl mx-6 h-4 relative flex items-center">
+<div class="w-full h-2 ruler-bg ruler-bg-major border-y border-surface-variant/50"></div>
+<div class="absolute inset-0 flex items-center justify-between pointer-events-none text-[8px] text-outline-strong">
+<span>00.0m</span>
+<span>08.0m</span>
+<span>16.0m</span>
+<span>24.0m</span>
+<span>32.0m</span>
+<span>40.0m</span>
+</div>
+</div>
+<!-- Right Density Telemetry & Status -->
+<div class="flex items-center gap-4 text-outline-strong shrink-0">
+<span class="text-primary font-medium tracking-wider">72 EXPOSURES IN ARCHIVE</span>
+<span class="text-surface-variant">|</span>
+<span class="text-on-surface-variant uppercase">0.00% DRIFT</span>
+</div>
+</footer>
+<!-- Interactive Scripts (Horizontal Wheel Pan, Navigation & Metrology Telemetry) -->
+

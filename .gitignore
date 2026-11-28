@@ -36,3 +36,5 @@ playwright-report/
 release/
 apps/desktop/dist/kernel/
 apps/desktop/build/icon.png
+# 随包 Git（MinGit）解压缓存：由 pnpm --filter @psb/desktop fetch-git 按清单重建
+apps/desktop/build/git/

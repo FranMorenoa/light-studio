@@ -1,0 +1,17 @@
+{
+  "id": "hl-new-59",
+  "kind": "custom",
+  "name": {
+    "zh-CN": "新批 59 · 标题 150px",
+    "en-US": "NEW 59 · 标题 150px"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "headline",
+    "copiedFrom": "apps/site-runtime/templates/headline-monolith/layouts/hl-new-59.html",
+    "sha256": {
+      "html": "32a437b0f2fc5287eedc05a6321dbd6e6efe30173ef0afe8a93c9e674cb45bdf",
+      "css": "840623be3e4822048c2d9db988abc5ddeb515856b662a261c842bf4dc1719a65"
+    }
+  }
+}

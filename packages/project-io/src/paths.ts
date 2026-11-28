@@ -31,6 +31,8 @@ export const TXN_DIR_NAME = '.txn';
 export const GIT_DIR_NAME = '.git';
 /** 删除回收区目录（`project-layout.md` §2、ADR-0038 §2.1）。 */
 export const TRASH_DIR_NAME = '.trash';
+export const COMPOSITIONS_DIR_NAME = 'compositions';
+export const MIGRATIONS_DIR_NAME = 'migrations';
 
 /** `<root>/project.json`。 */
 export function projectFilePath(root: string): string {
@@ -95,6 +97,46 @@ export function draftsDirPath(root: string): string {
 /** `<root>/.txn`。 */
 export function txnDirPath(root: string): string {
   return join(root, TXN_DIR_NAME);
+}
+
+/** `<root>/compositions`：v2 用户组合配方。 */
+export function compositionsDirPath(root: string): string {
+  return join(root, COMPOSITIONS_DIR_NAME);
+}
+
+/** `<root>/compositions/<ULID>.json`。 */
+export function compositionFilePath(root: string, id: string): string {
+  return join(compositionsDirPath(root), `${id}.json`);
+}
+
+/** `<root>/migrations`：迁移审计记录。 */
+export function migrationsDirPath(root: string): string {
+  return join(root, MIGRATIONS_DIR_NAME);
+}
+
+/** `<root>/migrations/<migrationId>`。 */
+export function migrationDirPath(root: string, migrationId: string): string {
+  return join(migrationsDirPath(root), migrationId);
+}
+
+/** `<root>/migrations/<migrationId>/manifest.json`。 */
+export function migrationManifestPath(root: string, migrationId: string): string {
+  return join(migrationDirPath(root, migrationId), 'manifest.json');
+}
+
+/** `<root>/migrations/<migrationId>/preimage`：迁移前像，随用户项目 Git 历史保留（ADR-0079、project-layout §15）。 */
+export function migrationPreimageDirPath(root: string, migrationId: string): string {
+  return join(migrationDirPath(root, migrationId), 'preimage');
+}
+
+/** `<root>/.txn/<migrationId>/git-index`：专属迁移提交的临时 index（ADR-0079；`.txn/` 被 gitignore）。 */
+export function txnGitIndexPath(root: string, migrationId: string): string {
+  return join(txnDirPath(root), migrationId, 'git-index');
+}
+
+/** `<root>/.txn/<migrationId>/git-result.json`：专属迁移提交结果的缓存展示（ADR-0079；权威判定在仓库历史本身）。 */
+export function txnGitResultPath(root: string, migrationId: string): string {
+  return join(txnDirPath(root), migrationId, 'git-result.json');
 }
 
 /** `<root>/.trash`（删除回收区；是否已存在由调用方判断，ADR-0038 §2.1）。 */

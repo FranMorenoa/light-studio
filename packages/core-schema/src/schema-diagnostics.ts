@@ -1,7 +1,7 @@
 /**
  * zod 校验错误 → 结构诊断：只给 { code, severity, params, target }，不拼句子。
  * 契约：
- * - docs/specs/diagnostics.md §7：schema 级错误不进 46 条 code 表，由 core-schema 静态产出，
+ * - docs/specs/diagnostics.md §7：schema 级错误不进业务 code 表，由 core-schema 静态产出，
  *   caller 走 Result.ok=false；这里用 `schema.` 前缀自成一族。
  * - docs/specs/diagnostics.md §5：params 只放机器值，用户标题等文本不得进入。
  * - docs/ARCHITECTURE.md §6：规则只输出结构，文案按 code 查表。
@@ -33,7 +33,7 @@ export interface DiagnosticTarget {
 /** 允许进 params 的机器值；文案在 i18n 查表（docs/specs/diagnostics.md §5）。 */
 export type DiagnosticParamValue = string | number | boolean | string[];
 
-/** schema 级诊断 code；是 zod 结构错误的稳定投影，不属于 46 条业务 code。 */
+/** schema 级诊断 code；是 zod 结构错误的稳定投影，不属于业务 code 表。 */
 export type SchemaDiagnosticCode =
   | 'schema.invalid_type'
   | 'schema.invalid_value'

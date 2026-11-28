@@ -27,4 +27,4 @@
 - 不加任何跨字段 `refine` / `superRefine`，不改现有 schema 的加载期语义。（**仍然有效**，D-050）
 - ~~不新增 `src/diagnostics.ts`、`src/address-reserved.ts`。~~（**已推翻**：P1 已新增这两个文件）
 - 不改冻结文档、根配置或其他 `@psb/*` 包。（历史约束；跨包形状上收由 P1 与 `ADR-0012` 处理）
-- `schema.*` 诊断 code（zod 结构错误）暂不并入 `docs/specs/diagnostics.md` 的 46 条业务 code 表。（**仍然有效**）
+- `schema.*` 诊断 code（zod 结构错误）暂不并入 `docs/specs/diagnostics.md` 的业务 code 表。（**仍然有效**）

@@ -3,6 +3,7 @@
  * 页面地址在 Project.addresses 里按语言存，页面自身不带 slug（P-3）。
  */
 import { z } from 'zod';
+import { BlockInstanceSchema, ExactVersionSchema } from './block.js';
 import { zId, zLocalized } from './primitives.js';
 
 /** 页面类型；detail-preset 是作品详情版式预设，不是逐张照片建页（M01-R02）。 */
@@ -68,3 +69,43 @@ export const PageSchema = z.object({
   withdrawn: z.boolean().default(false),
 });
 export type Page = z.infer<typeof PageSchema>;
+
+export const PageChromeSchema = z
+  .object({
+    navigation: z.enum(['auto', 'neutral']),
+    footer: z.enum(['auto', 'neutral']),
+  })
+  .strict();
+
+export const PageOriginCompositionSchema = z
+  .object({
+    id: zId,
+    version: ExactVersionSchema,
+    digest: z.string().regex(/^[0-9a-f]{64}$/),
+  })
+  .strict();
+
+export const PageLayoutSchema = z
+  .object({
+    mode: z.literal('blocks'),
+    blocks: z.array(BlockInstanceSchema),
+    chrome: PageChromeSchema,
+    originComposition: PageOriginCompositionSchema.optional(),
+  })
+  .strict();
+export type PageLayout = z.infer<typeof PageLayoutSchema>;
+
+export const PageV2Schema = z
+  .object({
+    id: zId,
+    kind: PageKindSchema,
+    parentId: zId.nullable(),
+    title: z.string(),
+    intro: zLocalized(z.string()),
+    inNavigation: z.boolean(),
+    order: z.number().int(),
+    withdrawn: z.boolean().default(false),
+    layout: PageLayoutSchema,
+  })
+  .strict();
+export type PageV2 = z.infer<typeof PageV2Schema>;

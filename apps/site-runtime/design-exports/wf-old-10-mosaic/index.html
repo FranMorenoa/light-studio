@@ -1,0 +1,41 @@
+<section class="w-full bg-[#0d0e0f] text-on-surface py-4 px-2 sm:px-3 md:px-4">
+<!-- Compact Minimalist Top Controller / Index Indicator Strip -->
+<div class="w-full pb-2.5 mb-2 border-b border-surface-variant/40 flex flex-wrap items-center justify-between gap-3 text-xs font-mono select-none">
+<div class="flex items-center gap-4 sm:gap-6">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 bg-primary inline-block"></span>
+<span class="text-[11px] uppercase tracking-[0.2em] font-medium text-primary">CONTACT SHEET // 07-COL SEAMLESS</span>
+</div>
+<div class="h-3 w-[1px] bg-surface-variant/60 hidden sm:block"></div>
+<span class="text-[10px] text-outline-strong tracking-widest hidden md:inline-block">DENSITY: ULTRA-HIGH · 1PX HAIRLINE DIVIDER</span>
+</div>
+<!-- Live Filters & Technical Statistics -->
+<div class="flex items-center gap-3 sm:gap-5 text-[10px] uppercase tracking-wider text-on-surface-variant">
+<div class="flex items-center border border-surface-variant/60 bg-[#121314]">
+<button class="px-2 py-0.5 bg-surface-container-highest text-primary font-medium" type="button">7-COL ALL</button>
+<div class="w-[1px] h-3 bg-surface-variant/60"></div>
+<button class="px-2 py-0.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-high transition-colors" type="button">MONO</button>
+<div class="w-[1px] h-3 bg-surface-variant/60"></div>
+<button class="px-2 py-0.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-high transition-colors" type="button">ARCH</button>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-outline-strong">RAW_INDEX:</span>
+<span class="text-primary font-bold">42/42 EXPOSURES</span>
+</div>
+</div>
+</div>
+<!-- 7-Column High-Density Seamless Mosaic Layout -->
+<!-- 1px hairline border grid simulation using gap-[1px] bg-[#1f2021] border -->
+<div class="w-full columns-2 sm:columns-3 md:columns-4 lg:columns-5 xl:columns-6 2xl:columns-7 gap-[1px] bg-[#292a2b] p-[1px] border border-[#292a2b]">
+{{#items}}
+<div class="contact-cell relative group mb-[1px] overflow-hidden bg-[#121314]">
+  <img alt="{{item.alt}}" class="w-full block object-cover grayscale-[25%] contrast-110 group-hover:grayscale-0 group-hover:scale-[1.03] transition-all duration-300" src="{{item.image}}"/>
+  <div class="absolute top-1 left-1 bg-black/85 text-[9px] font-mono text-outline-strong px-1 py-0.5 leading-none pointer-events-none">#{{item.counter}}</div>
+  <div class="absolute inset-x-0 bottom-0 bg-black/90 p-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-150 flex items-center justify-between font-mono text-[9px] text-on-surface border-t border-surface-variant/40">
+    <span class="text-primary truncate">{{item.title}}</span>
+    <span class="text-outline-strong shrink-0">{{item.index}}</span>
+  </div>
+</div>
+{{/items}}
+</div>
+</section>

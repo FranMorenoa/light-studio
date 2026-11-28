@@ -8,6 +8,20 @@ pnpm-lock.yaml
 # 格式由 skills:check 把关，prettier 不掺手。
 packages/skill-cli/src/skills.generated.ts
 
+# W16 板块原始档案（ADR-0061 D-206 / ADR-0062）：按字节原样保存的站长导出稿，
+# 任何格式化都会破坏「复制前后 SHA-256 一致」的归档证据，prettier 必须整目录绕行。
+apps/site-runtime/design-exports/
+
+# W16 S3 批量适配产物：适配 HTML/CSS 的字节即证据（adaptedHtmlSha256 / adaptedCssSha256），
+# 格式化会改变摘要并让重跑校验失真，prettier 同样整目录绕行。
+apps/site-runtime/block-adapted/
+
+# W16 S7 P5 派生资产与示例站产物：派生 HTML/CSS 与清单的字节即证据（manifest.json 逐 bytes
+# 确定性比对、来源清单与派生 WebP），格式化会破坏可复现证明，prettier 整目录绕行。
+apps/site-runtime/review-assets/
+examples/local-photo-site/site-project/
+examples/local-photo-site/manifest/
+
 node_modules/
 dist/
 coverage/

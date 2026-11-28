@@ -1,0 +1,18 @@
+{
+  "id": "wf-old-12",
+  "kind": "gallery",
+  "name": {
+    "zh-CN": "旧批 12 · 8 张图",
+    "en-US": "OLD 12 · 8 张图"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "waterfall",
+    "copiedFrom": "apps/site-runtime/templates/waterfall-atlas/layouts/wf-old-12.html",
+    "sha256": {
+      "html": "c2fe10ca844b4c18334af3726d5d6b5a43b51e0fe1affc363b4e5ad118a8392b",
+      "css": "55ed779295cb8af00d861a02c7b4abc7ec746a4a0861a4b4f1f40b81f6186e23",
+      "script": "d8eaeb5f705c5aa0a1b911a1adaf139e9a8d1cf52dd77e5fa90304435998f9cc"
+    }
+  }
+}

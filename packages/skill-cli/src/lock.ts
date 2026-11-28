@@ -57,6 +57,7 @@ export function failureForPermission(permission: WritePermission): CliFailure | 
 }
 
 export interface WaitOptions {
+  readonly purpose?: 'block-artifacts' | 'block-project';
   /** `--wait` 秒数（0–300，已由参数层校验）。 */
   readonly waitSeconds: number;
   /** 注入是为了测试不真的睡 500ms 乘 N 次。 */
@@ -81,10 +82,10 @@ export async function waitForWritable(
   const now = options.now ?? Date.now;
   const deadline = now() + options.waitSeconds * 1000;
 
-  let permission = unwrap(await resolveWritePermission(root, sessionId));
+  let permission = unwrap(await resolveWritePermission(root, sessionId, options.purpose));
   while (!permission.writable && now() < deadline) {
     await sleep(LOCK_POLL_MS);
-    permission = unwrap(await resolveWritePermission(root, sessionId));
+    permission = unwrap(await resolveWritePermission(root, sessionId, options.purpose));
   }
   return permission;
 }

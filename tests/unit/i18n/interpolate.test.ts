@@ -16,7 +16,7 @@ describe('t() 插值', () => {
   });
 
   it('boolean 直接 String()', () => {
-    // 46 条诊断没有布尔参数；MessageParams 契约允许 boolean（diagnostics.md §4.1），
+    // 现行诊断表没有布尔参数；MessageParams 契约允许 boolean（diagnostics.md §4.1），
     // 这里借同一模板的占位符验证 String() 分支。
     const rendered = t('address.too_long', { slug: 'my-page', length: true, max: 60 });
 

@@ -1,0 +1,17 @@
+{
+  "id": "fp-new-24",
+  "kind": "detail-preset",
+  "name": {
+    "zh-CN": "新批 24 · 1 图",
+    "en-US": "NEW 24 · 1 图"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "feature",
+    "copiedFrom": "apps/site-runtime/templates/feature-plate/layouts/fp-new-24.html",
+    "sha256": {
+      "html": "9349c1f28dd2999dd14dfa9ef0c76072cf0dca6433d888c4cddd423f56302113",
+      "css": "066376e2928469b892a0c35b3b70a075917527ddb2eba4312fd8f22d2b410c5f"
+    }
+  }
+}

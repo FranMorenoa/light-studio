@@ -2,7 +2,7 @@
 title: 分级检查规则
 summary: 保存 / 关系 / 源码 / 发布四级检查的规则清单（G-04）；每条规则固定五栏并绑定 code、不变量与失效 scope
 status: frozen
-updated: 2026-10-18
+updated: 2026-10-31
 sources:
   - docs/ARCHITECTURE.md
   - docs/specs/data-model.md
@@ -265,3 +265,33 @@ C-14 规定只读模式覆盖所有窗口与写入入口；审核 AI 常常只�
 3. `scripts/check-checks.mjs` 进 CI，断言三件事：每条规则引用的 code 在 `diagnostics.md` 存在；每条规则至少绑定一个 `I-0x` / `Mxx-Rxx` 且该编号在上游文件存在；每条规则都有非空的「不做会怎样」（§4 表非空）。
 4. 至少一条端到端验证：改一张被引用的原图 → 保存被 CHK-06 拦住 / 或发布被 CHK-12 判 stale → 修复后结论由 `stale` 变为 `pass`，且过程中**没有**跑全站构建。
 5. 「范围不明即升级」这条分支有测试覆盖——它是唯一一条会改变检查量级的判定，也是最容易被实现成「静默抽查」的一条。
+
+## 11. W16 增补：板块检查覆盖面（ADR-0061）
+
+现有 12 条 v1 规则和分级语义不被删除；W16 在同一检查编排中增加以下覆盖面。S4 的具体诊断 code 已按 `diagnostics.md` §6.11 与 ADR-0069 / D-216 登记后落地；S5/S7 尚未注册的候选仍须另行开 ADR。
+
+| 阶段 | W16 判定面 | 结论 |
+| --- | --- | --- |
+| 保存级 | `schemaVersion=2`、`layout.mode`、实例字段、精确资源版本、参数 schema、同族约束、无任意 HTML/表达式 | 结构错误拦保存；不自动截断、不静默丢块 |
+| 关系级 | 合集/作品/照片/文字/链接绑定存在性、当前作品上下文、删除守卫、实例锚点和组合待绑定槽位 | 断引用拦保存或关系操作；待绑定组合可保存但不可当完成页面发布 |
+| 源码级 | block.json 文件闭包、来源/摘要、CSS AST 作用域、字体/本地 URL、脚本静态能力、旧资产隔离 | 不合格资源不进入可选库；旧资源只供 legacy 读取 |
+| 发布级 | 最小内容数量、显式中性降级确认、空态/失效态、脚本失败不白屏、同族闭包和产物摘要 | 内容不足按块策略阻断或进入已确认中性态；不复制照片凑数 |
+| 迁移级 | v1→v2 前置备份、preimage、版本过高、升级冲突、原子替换结果 | 失败保留原项目和现场，不自动解锁或重放 |
+
+检查输入必须来自同一个 `sourceSnapshot`，预览、检查和正式构建不得各自重新读取项目。旧 v1 项目只读兼容检查仍按旧字段运行；没有明确升级动作时，不把 `modules` 推断成 `blocks[]`。
+
+### 11.1 S4 诊断归属（ADR-0069 / D-216）
+
+| 检查阶段 | 已登记 code | 语义边界 |
+| --- | --- | --- |
+| 保存级 | `block.incompatible`、`block.params_invalid` | 页面实例与块版本/变体/参数契约不相容时阻止该页面实例保存 |
+| 关系级 | `block.binding_missing` | 绑定目标、当前作品上下文或实体链接断裂时阻止关系操作 |
+| 发布级 | `block.content_insufficient`、`block.empty`、`block.overflow`、`block.fallback_unconfirmed` | 按 P2-A 区分零结果、固定构图不足、preferred 不足和 overflow；不复制照片凑数，不静默截断 |
+
+`preferred` 不足是非阻塞 warning，不新增 code；`block.empty` 只描述正常零结果空态。所有阶段均使用同一个 source snapshot，
+实例级 target 使用 `page`，不新增 `block` target kind。
+
+S4 的检查输入可携带单一解析结果 `blockPages`；按已登记 category 生成 `W16-BLOCK-<stage>` 结论，
+不再查找作品或照片，也不重跑绑定解析。现有十二条 v1 规则保留。`--only` 继续只选择既有显式规则，
+不暗中追加另一组检查。review-only 的内容检查通过不构成生产资源批准（ADR-0070 / D-218）。
+v2 的 CHK-10 使用同一解析结果的 save/source 诊断；显式选择 CHK-10 仍检查资源与实例契约。

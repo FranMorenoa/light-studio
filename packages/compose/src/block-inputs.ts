@@ -1,0 +1,476 @@
+import type {
+  Asset,
+  Binding,
+  BlockEntityReference,
+  BlockInputContract,
+  BlockInstance,
+  BlockSourceSnapshot,
+  CatalogEntry,
+  ComposedImage,
+  Diagnostic,
+  PageV2,
+  ResolveBlockOptions,
+  ResolvedBlockLink,
+  ResolvedBlockWork,
+  Work,
+} from '@psb/core-schema';
+import { ModuleSchema } from '@psb/core-schema';
+
+import type { BlockDependencies } from './block-dependencies.js';
+import { diagnostic } from './diagnostics.js';
+
+export interface BlockInputContext {
+  readonly snapshot: BlockSourceSnapshot;
+  readonly page: PageV2;
+  readonly instance: BlockInstance;
+  readonly options: ResolveBlockOptions;
+  readonly inputName: string;
+  readonly dependencies: BlockDependencies;
+  readonly diagnostics: Diagnostic[];
+}
+
+export function localized(
+  value: Readonly<Record<string, string | undefined>>,
+  locale: string,
+  sourceLocale: string,
+): string {
+  return value[locale] ?? value[sourceLocale] ?? '';
+}
+
+function missing(context: BlockInputContext, kind: string, entityId: string): void {
+  context.diagnostics.push(
+    diagnostic(
+      'block.binding_missing',
+      { kind: 'page', id: context.page.id },
+      {
+        blockId: context.instance.blockId,
+        instanceId: context.instance.instanceId,
+        inputName: context.inputName,
+        entityId,
+        kind,
+      },
+    ),
+  );
+}
+
+function reference(
+  context: BlockInputContext,
+  kind: BlockEntityReference['kind'],
+  entityId: string,
+  targetPageId?: string,
+): void {
+  context.dependencies.reference({
+    pageId: context.page.id,
+    instanceId: context.instance.instanceId,
+    blockId: context.instance.blockId,
+    inputName: context.inputName,
+    kind,
+    entityId,
+    ...(targetPageId === undefined ? {} : { targetPageId }),
+  });
+}
+
+function image(context: BlockInputContext, assetId: string): ComposedImage | null {
+  reference(context, 'asset', assetId);
+  const asset = context.snapshot.assets.find((candidate) => candidate.id === assetId);
+  if (asset === undefined) {
+    missing(context, 'asset', assetId);
+    return null;
+  }
+  context.dependencies.consume('asset', assetId);
+  const files = (context.snapshot.assetFiles?.[assetId] ?? []).map((file) => ({
+    ...file,
+    path: `assets/${asset.sha256.slice(0, 12)}-${String(file.w)}.${file.format}`,
+  }));
+  const value = {
+    assetId,
+    sha256: asset.sha256,
+    width: asset.width,
+    height: asset.height,
+    alt: asset.title,
+    files,
+  };
+  context.dependencies.add('assets', `assets/${asset.id}/pixels`, {
+    sha256: asset.sha256,
+    width: asset.width,
+    height: asset.height,
+    files,
+  });
+  context.dependencies.add('content', `content/assets/${asset.id}/alt`, asset.title);
+  return value;
+}
+
+function href(context: BlockInputContext, entityId: string): string | null {
+  const address = context.snapshot.project.addresses[context.options.locale]?.[entityId];
+  context.dependencies.add(
+    'project',
+    `project/addresses/${context.options.locale}/${entityId}`,
+    address ?? null,
+  );
+  if (!address) {
+    missing(context, 'address', entityId);
+    return null;
+  }
+  const base = context.snapshot.project.site.basePath;
+  return `${base}/${address === 'index' ? '' : `${address}/`}`;
+}
+
+function workView(
+  context: BlockInputContext,
+  workId: string,
+  expand: 'cover' | 'members',
+): ResolvedBlockWork | null {
+  reference(context, 'work', workId);
+  const work = context.snapshot.works.find((candidate) => candidate.id === workId);
+  context.dependencies.add('content', `content/works/${workId}/visibility`, {
+    exists: work !== undefined,
+    withdrawn: work?.withdrawn ?? false,
+    excluded: context.snapshot.exclude?.workIds.includes(workId) ?? false,
+  });
+  if (work === undefined) {
+    missing(context, 'work', workId);
+    return null;
+  }
+  if (work.withdrawn || context.snapshot.exclude?.workIds.includes(workId)) return null;
+  context.dependencies.consume('work', workId);
+  const coverId = work.kind === 'single' ? work.assetId : (work.coverAssetId ?? work.members[0]);
+  const ids =
+    work.kind === 'single'
+      ? [work.assetId]
+      : expand === 'cover'
+        ? coverId === undefined
+          ? []
+          : [coverId]
+        : work.members;
+  const images = ids
+    .map((assetId) => image(context, assetId))
+    .filter((value): value is ComposedImage => value !== null);
+  const cover =
+    coverId === undefined
+      ? null
+      : (images.find((item) => item.assetId === coverId) ??
+        (expand === 'members' ? image(context, coverId) : null));
+  const { locale } = context.options;
+  const customFields = context.snapshot.project.settings.params.enabled ? work.customFields : [];
+  const value: ResolvedBlockWork = {
+    id: work.id,
+    kind: work.kind,
+    title: work.title,
+    text: localized(work.text, locale, context.snapshot.project.site.sourceLocale),
+    customFields,
+    images,
+    cover,
+    href: context.snapshot.project.addresses[locale]?.[workId] ? href(context, workId) : null,
+  };
+  context.dependencies.add('content', `content/works/${work.id}/${expand}`, {
+    ...value,
+    images: images.map((item) => item.assetId),
+    cover: cover?.assetId ?? null,
+  });
+  return value;
+}
+
+function collectionWorks(
+  context: BlockInputContext,
+  collectionId: string,
+  includeDescendants: boolean,
+  ancestors: readonly string[] = [],
+): string[] {
+  reference(context, 'collection', collectionId);
+  if (ancestors.includes(collectionId)) {
+    context.diagnostics.push(
+      diagnostic(
+        'collection.cycle',
+        { kind: 'collection', id: collectionId },
+        { collectionId, count: ancestors.length + 1, ids: [...ancestors, collectionId] },
+      ),
+    );
+    return [];
+  }
+  const collection = context.snapshot.collections.find(
+    (candidate) => candidate.id === collectionId,
+  );
+  if (collection === undefined) {
+    missing(context, 'collection', collectionId);
+    return [];
+  }
+  context.dependencies.add('content', `content/collections/${collectionId}/members`, {
+    workIds: collection.withdrawn ? [] : collection.workIds,
+    withdrawn: collection.withdrawn,
+  });
+  if (collection.withdrawn) return [];
+  context.dependencies.consume('collection', collectionId);
+  const children = includeDescendants
+    ? context.snapshot.collections
+        .filter((candidate) => candidate.parentId === collectionId)
+        .sort(
+          (left, right) =>
+            left.order - right.order || (left.id < right.id ? -1 : left.id > right.id ? 1 : 0),
+        )
+    : [];
+  if (includeDescendants)
+    context.dependencies.add(
+      'content',
+      `content/collections/${collectionId}/children`,
+      children.map((child) => child.id),
+    );
+  return [
+    ...(collection.withdrawn ? [] : collection.workIds),
+    ...children.flatMap((child) =>
+      collectionWorks(context, child.id, true, [...ancestors, collectionId]),
+    ),
+  ];
+}
+
+function entityField(
+  context: BlockInputContext,
+  binding: Extract<Binding, { type: 'entity-field' }>,
+): unknown {
+  const { snapshot, page } = context;
+  const entityId =
+    binding.id ??
+    (binding.entity === 'page'
+      ? page.id
+      : binding.entity === 'work'
+        ? context.options.currentWorkId
+        : binding.entity === 'site'
+          ? 'site'
+          : undefined);
+  const allowed: Record<typeof binding.entity, readonly string[]> = {
+    site: ['name', 'author', 'footer'],
+    page: ['title', 'intro'],
+    work: ['title', 'text', 'customFields', 'cover', 'members'],
+    asset: ['title', 'text', 'params', 'image'],
+  };
+  if (!allowed[binding.entity].includes(binding.field) || entityId === undefined) {
+    missing(context, 'field', entityId ?? binding.entity);
+    return null;
+  }
+  let entity: ProjectFieldEntity | undefined;
+  if (binding.entity === 'site') entity = snapshot.project.site;
+  if (binding.entity === 'page')
+    entity = snapshot.pages.find((candidate) => candidate.id === entityId);
+  if (binding.entity === 'work')
+    entity = snapshot.works.find((candidate) => candidate.id === entityId);
+  if (binding.entity === 'asset')
+    entity = snapshot.assets.find((candidate) => candidate.id === entityId);
+  if (binding.entity !== 'site') reference(context, binding.entity, entityId);
+  if (entity === undefined) {
+    missing(context, binding.entity, entityId);
+    return null;
+  }
+  if (
+    binding.entity === 'work' &&
+    'withdrawn' in entity &&
+    (entity.withdrawn || snapshot.exclude?.workIds.includes(entityId))
+  )
+    return null;
+  if (
+    binding.entity === 'page' &&
+    'withdrawn' in entity &&
+    (entity.withdrawn || snapshot.exclude?.pageIds.includes(entityId))
+  )
+    return null;
+  if (binding.entity === 'work') context.dependencies.consume('work', entityId);
+  if (binding.entity === 'asset' && binding.field === 'image') return image(context, entityId);
+  if (binding.entity === 'work' && (binding.field === 'cover' || binding.field === 'members'))
+    return workView(context, entityId, binding.field === 'cover' ? 'cover' : 'members');
+  if (
+    !snapshot.project.settings.params.enabled &&
+    ['params', 'customFields'].includes(binding.field)
+  )
+    return [];
+  const raw = (entity as unknown as Readonly<Record<string, unknown>>)[binding.field];
+  const value =
+    typeof raw === 'object' && raw !== null && !Array.isArray(raw)
+      ? localized(
+          raw as Readonly<Record<string, string | undefined>>,
+          context.options.locale,
+          snapshot.project.site.sourceLocale,
+        )
+      : (raw ?? null);
+  context.dependencies.add(
+    binding.entity === 'site' ? 'project' : 'content',
+    `${binding.entity === 'site' ? 'project' : 'content'}/${binding.entity}/${entityId}/${binding.field}`,
+    value,
+  );
+  return value;
+}
+
+type ProjectFieldEntity = BlockSourceSnapshot['project']['site'] | PageV2 | Work | Asset;
+
+export function legacyCatalogMetadata(
+  context: BlockInputContext,
+  entry: CatalogEntry,
+): { showCount: boolean; count: number | null } {
+  const target = entry.target;
+  const metadata = { showCount: entry.showCount, count: null as number | null };
+  if (!entry.showCount || target.kind !== 'page') return metadata;
+  const page = context.snapshot.pages.find((candidate) => candidate.id === target.pageId);
+  const module = page?.layout.blocks.flatMap((block) => {
+    if (block.source !== 'system' || block.blockId !== 'system.legacy-module') return [];
+    const parsed = ModuleSchema.safeParse(block.legacyPayload);
+    return parsed.success && parsed.data.type !== 'catalog' ? [parsed.data] : [];
+  })[0];
+  context.dependencies.add('content', `content/pages/${target.pageId}/catalog-source`, {
+    withdrawn: page?.withdrawn ?? true,
+    source: module?.source ?? null,
+  });
+  if (
+    page === undefined ||
+    page.withdrawn ||
+    context.snapshot.exclude?.pageIds.includes(page.id) ||
+    module?.source.mode !== 'follow'
+  )
+    return metadata;
+  const collectionId = module.source.collectionId;
+  reference(context, 'collection', collectionId);
+  const collection = context.snapshot.collections.find(
+    (candidate) => candidate.id === collectionId,
+  );
+  context.dependencies.add(
+    'content',
+    `content/collections/${module.source.collectionId}/catalog-members`,
+    collection === undefined
+      ? null
+      : { workIds: collection.workIds, withdrawn: collection.withdrawn },
+  );
+  if (collection === undefined || collection.withdrawn) return metadata;
+  context.dependencies.consume('collection', collection.id);
+  metadata.count = collection.workIds.filter((id) => {
+    const work = context.snapshot.works.find((candidate) => candidate.id === id);
+    const visible =
+      work !== undefined && !work.withdrawn && !context.snapshot.exclude?.workIds.includes(id);
+    context.dependencies.add('content', `content/works/${id}/catalog-visible`, visible);
+    return visible;
+  }).length;
+  return metadata;
+}
+
+export function resolveBinding(
+  context: BlockInputContext,
+  binding: Binding,
+  contract: Pick<BlockInputContract, 'expand'>,
+): { value: unknown; count: number } {
+  switch (binding.type) {
+    case 'collection':
+    case 'works': {
+      const workIds =
+        binding.type === 'works'
+          ? binding.workIds
+          : collectionWorks(context, binding.collectionId, binding.includeDescendants);
+      const value = [...new Set(workIds)]
+        .map((id) => workView(context, id, contract.expand ?? 'cover'))
+        .filter((work): work is ResolvedBlockWork => work !== null);
+      return {
+        value,
+        count: value.reduce(
+          (count, work) => count + (contract.expand === 'members' ? work.images.length : 1),
+          0,
+        ),
+      };
+    }
+    case 'assets': {
+      const value = binding.assetIds
+        .map((id) => image(context, id))
+        .filter((item): item is ComposedImage => item !== null);
+      return { value, count: value.length };
+    }
+    case 'text': {
+      const value = localized(
+        binding.value,
+        context.options.locale,
+        context.snapshot.project.site.sourceLocale,
+      );
+      return { value, count: value === '' ? 0 : 1 };
+    }
+    case 'entity-field': {
+      const value = entityField(context, binding);
+      return {
+        value,
+        count: value === null || value === '' ? 0 : Array.isArray(value) ? value.length : 1,
+      };
+    }
+    case 'current-work': {
+      const workId = context.options.currentWorkId;
+      if (context.page.kind !== 'detail-preset' || workId === undefined) {
+        missing(context, 'current-work', workId ?? '');
+        return { value: null, count: 0 };
+      }
+      const value = Object.fromEntries(
+        binding.fields.map((field) => [
+          field,
+          entityField(context, { type: 'entity-field', entity: 'work', id: workId, field }),
+        ]),
+      );
+      return {
+        value,
+        count:
+          contract.expand !== undefined &&
+          binding.fields.length === 1 &&
+          binding.fields[0] === (contract.expand === 'members' ? 'members' : 'cover')
+            ? ((value[binding.fields[0]] as ResolvedBlockWork | null)?.images.length ?? 0)
+            : Object.values(value).some((field) => field !== null && field !== '')
+              ? 1
+              : 0,
+      };
+    }
+    case 'links': {
+      const value: ResolvedBlockLink[] = binding.entries.map((entry) => {
+        const { target } = entry;
+        const entityId = target.type === 'work' ? target.workId : target.pageId;
+        reference(context, target.type === 'work' ? 'work' : 'page', entityId);
+        const entity =
+          target.type === 'work'
+            ? context.snapshot.works.find((work) => work.id === entityId)
+            : context.snapshot.pages.find((page) => page.id === entityId);
+        let valid =
+          entity !== undefined &&
+          !entity.withdrawn &&
+          !(
+            target.type === 'work'
+              ? context.snapshot.exclude?.workIds
+              : context.snapshot.exclude?.pageIds
+          )?.includes(entityId);
+        context.dependencies.add(
+          'content',
+          `content/${target.type === 'work' ? 'works' : 'pages'}/${entityId}/link-visible`,
+          valid,
+        );
+        if (target.type === 'block-anchor') {
+          reference(context, 'instance', target.instanceId, target.pageId);
+          const targetPage = context.snapshot.pages.find((page) => page.id === target.pageId);
+          valid =
+            valid &&
+            targetPage?.layout.blocks.some((block) => block.instanceId === target.instanceId) ===
+              true;
+          context.dependencies.add(
+            'content',
+            `content/pages/${target.pageId}/anchors/${target.instanceId}`,
+            valid,
+          );
+        }
+        if (!valid)
+          missing(
+            context,
+            target.type,
+            target.type === 'block-anchor' ? target.instanceId : entityId,
+          );
+        const address = valid ? href(context, entityId) : null;
+        return {
+          label: localized(
+            entry.label,
+            context.options.locale,
+            context.snapshot.project.site.sourceLocale,
+          ),
+          target,
+          href:
+            address === null
+              ? null
+              : `${address}${target.type === 'block-anchor' ? `#block-${target.instanceId}` : ''}`,
+        };
+      });
+      return { value, count: value.length };
+    }
+  }
+}

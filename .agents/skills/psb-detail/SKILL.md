@@ -1,7 +1,7 @@
 ---
 name: psb-detail
 description: "Fix how a single work looks when opened: lightbox, prev/next, credits, EXIF. 用户说“点开看不清”“没有上下张”“加上参数”时用：只改详情页。"
-version: 1
+version: 2
 ---
 **What** — the page you get after clicking one work.
 **When** — the opened photo is too small, cannot be flipped, or shows the wrong fields.
@@ -21,7 +21,7 @@ version: 1
 ## 我怎么干
 1. 先读一个样本：`psb content show work`，看详情页现在给什么。
 2. 分清两件事：显示什么（字段）还是怎么翻（行为）。
-3. 只改当前模板的详情页部分，不碰共享组件、不碰其他模板。
+3. v2 只改详情预设的正式板块参数与 current-work 输入绑定；保留上下文解析，不改原始板块或共享组件。v1 只读兼容，从 Studio 查看显式升级计划。
 4. 跑 `psb check --level save`，再用预览点开一张单图、一组组照各看一遍。
 5. 交出去。
 

@@ -1,0 +1,17 @@
+{
+  "id": "hl-new-56",
+  "kind": "custom",
+  "name": {
+    "zh-CN": "新批 56 · 标题 210px",
+    "en-US": "NEW 56 · 标题 210px"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "headline",
+    "copiedFrom": "apps/site-runtime/templates/headline-monolith/layouts/hl-new-56.html",
+    "sha256": {
+      "html": "57a93024bfdd5079e964cb269568cfe514a85c7019e264fa1fd8be80f83ab32f",
+      "css": "23626d7036ff4341a3bf40bfbb745ea23af61a2c8e46bdea1d6156e5c2820272"
+    }
+  }
+}

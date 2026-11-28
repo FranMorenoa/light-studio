@@ -1,0 +1,17 @@
+{
+  "id": "hl-new-63",
+  "kind": "custom",
+  "name": {
+    "zh-CN": "新批 63 · 标题 92px",
+    "en-US": "NEW 63 · 标题 92px"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "headline",
+    "copiedFrom": "apps/site-runtime/templates/headline-monolith/layouts/hl-new-63.html",
+    "sha256": {
+      "html": "36c55bd34442a28563cf3445aa7f59c1acd123778703b4466731281fdbf78811",
+      "css": "5a06348191acc19dd3f4b9b8bd1f5863e1b9aacd71289e4e2e4f7b007ad34b62"
+    }
+  }
+}

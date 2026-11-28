@@ -1,0 +1,106 @@
+
+<!-- Pure Standalone Masonry Photo Stream Section (No Header, No Footer, 0px Radius, Dense 5-col Grid) -->
+<main class="w-full min-h-screen py-6 px-3 sm:px-6 lg:px-8 max-w-[1920px] mx-auto" data-psb-instance="w16s3-wf-old-06" data-psb-root="w16s3-wf-old-06">
+<!-- Top Minimalist Filter Ribbon with Square Counters -->
+<div class="w-full pb-4 mb-6 border-b border-[#2a2a2a] flex flex-col md:flex-row md:items-center justify-between gap-4" data-psb-instance="w16s3-wf-old-06">
+<!-- Category Filter Chips -->
+<div class="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none" id="w16s3-wf-old-06--filter-group" data-psb-instance="w16s3-wf-old-06">
+<button class="filter-btn active px-2.5 py-1.5 bg-surface-container-highest text-primary text-[11px] uppercase tracking-wider font-mono rounded-none border border-[#2a2a2a] transition-colors flex items-center gap-2 shrink-0" data-filter="all" type="button" data-psb-instance="w16s3-wf-old-06">
+<span class="w-1.5 h-1.5 bg-primary-container inline-block" data-psb-instance="w16s3-wf-old-06"></span>
+<span data-psb-instance="w16s3-wf-old-06">All</span>
+<span class="text-[10px] bg-surface-container-lowest px-1 py-0.2 border border-[#2a2a2a] text-outline-strong ml-0.5" data-psb-instance="w16s3-wf-old-06">72</span>
+</button>
+<button class="filter-btn px-2.5 py-1.5 bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-[11px] uppercase tracking-wider font-mono rounded-none border border-[#2a2a2a] transition-colors flex items-center gap-2 shrink-0" data-filter="monochrome" type="button" data-psb-instance="w16s3-wf-old-06">
+<span data-psb-instance="w16s3-wf-old-06">Monochrome</span>
+<span class="text-[10px] bg-surface-container-lowest px-1 py-0.2 border border-[#2a2a2a] text-outline-strong ml-0.5" data-psb-instance="w16s3-wf-old-06">24</span>
+</button>
+<button class="filter-btn px-2.5 py-1.5 bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-[11px] uppercase tracking-wider font-mono rounded-none border border-[#2a2a2a] transition-colors flex items-center gap-2 shrink-0" data-filter="architecture" type="button" data-psb-instance="w16s3-wf-old-06">
+<span data-psb-instance="w16s3-wf-old-06">Architecture</span>
+<span class="text-[10px] bg-surface-container-lowest px-1 py-0.2 border border-[#2a2a2a] text-outline-strong ml-0.5" data-psb-instance="w16s3-wf-old-06">18</span>
+</button>
+<button class="filter-btn px-2.5 py-1.5 bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-[11px] uppercase tracking-wider font-mono rounded-none border border-[#2a2a2a] transition-colors flex items-center gap-2 shrink-0" data-filter="nature" type="button" data-psb-instance="w16s3-wf-old-06">
+<span data-psb-instance="w16s3-wf-old-06">Nature</span>
+<span class="text-[10px] bg-surface-container-lowest px-1 py-0.2 border border-[#2a2a2a] text-outline-strong ml-0.5" data-psb-instance="w16s3-wf-old-06">12</span>
+</button>
+<button class="filter-btn px-2.5 py-1.5 bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-[11px] uppercase tracking-wider font-mono rounded-none border border-[#2a2a2a] transition-colors flex items-center gap-2 shrink-0" data-filter="portrait" type="button" data-psb-instance="w16s3-wf-old-06">
+<span data-psb-instance="w16s3-wf-old-06">Portrait</span>
+<span class="text-[10px] bg-surface-container-lowest px-1 py-0.2 border border-[#2a2a2a] text-outline-strong ml-0.5" data-psb-instance="w16s3-wf-old-06">9</span>
+</button>
+<button class="filter-btn px-2.5 py-1.5 bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-[11px] uppercase tracking-wider font-mono rounded-none border border-[#2a2a2a] transition-colors flex items-center gap-2 shrink-0" data-filter="street" type="button" data-psb-instance="w16s3-wf-old-06">
+<span data-psb-instance="w16s3-wf-old-06">Street</span>
+<span class="text-[10px] bg-surface-container-lowest px-1 py-0.2 border border-[#2a2a2a] text-outline-strong ml-0.5" data-psb-instance="w16s3-wf-old-06">15</span>
+</button>
+</div>
+<!-- Right Controls: Sort & Status -->
+<div class="flex items-center justify-between md:justify-end gap-3 shrink-0" data-psb-instance="w16s3-wf-old-06">
+<span class="text-[10px] font-mono uppercase tracking-widest text-outline-strong" data-psb-instance="w16s3-wf-old-06">SORT_BY</span>
+<div class="relative" data-psb-instance="w16s3-wf-old-06">
+<select class="appearance-none bg-surface-container-low hover:bg-surface-container text-on-surface text-[11px] pl-2.5 pr-6 py-1.5 rounded-none border border-[#2a2a2a] focus:outline-none focus:border-outline-strong transition-colors cursor-pointer uppercase tracking-wider font-mono" id="w16s3-wf-old-06--sort-select" data-psb-instance="w16s3-wf-old-06">
+<option value="recent" data-psb-instance="w16s3-wf-old-06">INDEX_RECENT</option>
+<option value="popular" data-psb-instance="w16s3-wf-old-06">INDEX_POPULAR</option>
+<option value="curated" data-psb-instance="w16s3-wf-old-06">INDEX_CURATED</option>
+</select>
+<span class="material-symbols-outlined absolute right-1.5 top-1/2 -translate-y-1/2 text-[14px] text-outline-strong pointer-events-none" data-psb-instance="w16s3-wf-old-06">expand_more</span>
+</div>
+<div class="hidden sm:flex items-center border border-[#2a2a2a] px-2 py-1 text-[10px] font-mono text-outline-strong uppercase tracking-wider bg-surface-container-lowest" data-psb-instance="w16s3-wf-old-06">
+        STREAM: 5C_DENSE
+      </div>
+</div>
+</div>
+<!-- Variant 3: Dense Editorial & EXIF Grid (5 Columns Tight Waterfall, 1px #2a2a2a Divider Lines) -->
+<div class="columns-1 sm:columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-3 [column-fill:_balance] transition-all duration-300" id="w16s3-wf-old-06--masonry-feed" data-psb-instance="w16s3-wf-old-06">
+<!-- Item 1: Architecture (Brutalist Concrete) -->
+
+{{#items}}
+<article class="masonry-item mb-3 break-inside-avoid group relative rounded-none bg-surface-container-low border border-[#2a2a2a] hover:border-outline-strong transition-all duration-200 overflow-hidden" data-category="architecture" data-psb-instance="w16s3-wf-old-06">
+<div class="relative w-full aspect-[3/4] overflow-hidden bg-surface-container-lowest border-b border-[#2a2a2a]" data-psb-instance="w16s3-wf-old-06">
+<img alt="{{item.alt}}" class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]" src="{{item.image}}" data-psb-instance="w16s3-wf-old-06">
+<div class="absolute top-2 left-2 z-10 pointer-events-none" data-psb-instance="w16s3-wf-old-06">
+<span class="text-[9px] font-mono uppercase px-1.5 py-0.5 bg-surface-lowest/95 text-on-surface border border-[#2a2a2a] tracking-widest" data-psb-instance="w16s3-wf-old-06">ARC-#{{item.counter}}</span>
+</div>
+</div>
+<!-- Dense Technical EXIF Bar -->
+<div class="p-2.5 bg-surface-container-low space-y-1.5" data-psb-instance="w16s3-wf-old-06">
+<div class="flex items-center justify-between" data-psb-instance="w16s3-wf-old-06">
+<h2 class="text-[11px] uppercase font-mono font-medium tracking-wider text-on-surface group-hover:text-primary transition-colors truncate" data-psb-instance="w16s3-wf-old-06">Cantilever Shadows</h2>
+<span class="text-[9px] font-mono text-outline-strong shrink-0 ml-1" data-psb-instance="w16s3-wf-old-06">J. Vance</span>
+</div>
+<div class="pt-1.5 border-t border-[#2a2a2a] flex items-center justify-between text-[10px] font-mono text-on-surface-variant" data-psb-instance="w16s3-wf-old-06">
+<span class="text-primary tracking-tight" data-psb-instance="w16s3-wf-old-06">50mm · f/4.0 · 1/500s</span>
+<span class="text-outline-strong" data-psb-instance="w16s3-wf-old-06">ISO 100</span>
+</div>
+<div class="flex items-center justify-between text-[9px] font-mono text-outline-strong pt-0.5" data-psb-instance="w16s3-wf-old-06">
+<span data-psb-instance="w16s3-wf-old-06">LEICA M11</span>
+<span class="flex items-center gap-1 hover:text-primary cursor-pointer transition-colors" data-psb-instance="w16s3-wf-old-06"><span class="material-symbols-outlined text-[11px]" data-psb-instance="w16s3-wf-old-06">favorite</span> 482</span>
+</div>
+</div>
+</article>
+{{/items}}
+
+</div>
+<!-- Minimalist Pagination & Archive Status (Zero Radius, Engineering Aesthetic) -->
+<div class="w-full pt-10 pb-6 flex flex-col items-center justify-center gap-4 border-t border-[#2a2a2a] mt-8" data-psb-instance="w16s3-wf-old-06">
+<div class="flex items-center gap-1 font-mono text-xs" data-psb-instance="w16s3-wf-old-06">
+<button class="px-2.5 py-1.5 border border-[#2a2a2a] bg-surface-container-low text-on-surface-variant hover:text-primary hover:border-outline-strong transition-colors rounded-none" title="Previous Page" type="button" data-psb-instance="w16s3-wf-old-06">
+<span class="material-symbols-outlined text-[13px]" data-psb-instance="w16s3-wf-old-06">arrow_back</span>
+</button>
+<button class="px-3 py-1.5 border border-[#2a2a2a] bg-surface-container-highest text-primary font-medium rounded-none" type="button" data-psb-instance="w16s3-wf-old-06">01</button>
+<button class="px-3 py-1.5 border border-[#2a2a2a] bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors rounded-none" type="button" data-psb-instance="w16s3-wf-old-06">02</button>
+<button class="px-3 py-1.5 border border-[#2a2a2a] bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors rounded-none" type="button" data-psb-instance="w16s3-wf-old-06">03</button>
+<span class="px-2 py-1.5 text-outline-strong" data-psb-instance="w16s3-wf-old-06">...</span>
+<button class="px-3 py-1.5 border border-[#2a2a2a] bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors rounded-none" type="button" data-psb-instance="w16s3-wf-old-06">09</button>
+<button class="px-2.5 py-1.5 border border-[#2a2a2a] bg-surface-container-low text-on-surface-variant hover:text-primary hover:border-outline-strong transition-colors rounded-none" title="Next Page" type="button" data-psb-instance="w16s3-wf-old-06">
+<span class="material-symbols-outlined text-[13px]" data-psb-instance="w16s3-wf-old-06">arrow_forward</span>
+</button>
+</div>
+<div class="flex items-center gap-3 text-[10px] font-mono text-outline-strong uppercase tracking-widest" data-psb-instance="w16s3-wf-old-06">
+<span data-psb-instance="w16s3-wf-old-06">INDEX 01-08</span>
+<span class="w-1 h-1 bg-[#2a2a2a]" data-psb-instance="w16s3-wf-old-06"></span>
+<span data-psb-instance="w16s3-wf-old-06">TOTAL 72 ARCHIVED WORKS</span>
+<span class="w-1 h-1 bg-[#2a2a2a]" data-psb-instance="w16s3-wf-old-06"></span>
+<span data-psb-instance="w16s3-wf-old-06">STREAM ACTIVE</span>
+</div>
+</div>
+</main>
+<!-- Category Filtering Script -->
+

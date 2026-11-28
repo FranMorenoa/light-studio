@@ -1,0 +1,17 @@
+{
+  "id": "fp-old-27",
+  "kind": "detail-preset",
+  "name": {
+    "zh-CN": "旧批 27 · 网格 12 列",
+    "en-US": "OLD 27 · 网格 12 列"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "feature",
+    "copiedFrom": "apps/site-runtime/templates/feature-plate/layouts/fp-old-27.html",
+    "sha256": {
+      "html": "ce31b39c539c52a9058d705c205179a0fd88e9d611aa14facea0a6b0ad8a0e4f",
+      "css": "deedcc89c185accb1c658315554f75cefa38557940175c7cb635314ec7b99e61"
+    }
+  }
+}

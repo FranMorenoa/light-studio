@@ -17,7 +17,7 @@ export type { SourceFingerprintScope } from '@psb/core-schema';
 export type { ArtifactFreshness } from '@psb/core-schema';
 
 /** 采集一个语言的页面、素材与指纹骨架；不渲染、不落盘（D-073 第一阶段）。 */
-export { composeSite } from './compose-site.js';
+export { composeSite, composeBlockPages } from './compose-site.js';
 
 /** 从页面模块出发取素材闭包；未被引用的素材不出现（C-09）。 */
 export { collectClosure } from './closure.js';
@@ -29,4 +29,16 @@ export { finalizeManifest } from './manifest.js';
 export { serializeManifest } from './manifest.js';
 
 /** 比较 manifest 与当前五类指纹，给出 fresh / stale / unknown（§5）。 */
-export { computeFreshness } from './freshness.js';
+export { computeFreshness, computeBlockPageFreshness } from './freshness.js';
+
+/** 五 scope 指纹的唯一计算实现（§4.3；ADR-0085 导出侧新鲜度复核复用）。 */
+export { computeSourceFingerprints, SOURCE_FINGERPRINT_SCOPES } from './fingerprints.js';
+
+export { resolvePageBlocks } from './resolve-blocks.js';
+export { blockSnapshotDigest, createBlockSourceSnapshot } from './block-dependencies.js';
+export { collectBlockReferences } from './block-references.js';
+export { blockPageArtifactInputs } from './page-artifact.js';
+export { createBlockPageView, finalizeBlockManifest } from './block-manifest.js';
+export type { BlockPageView, BlockManifestPage } from './block-manifest.js';
+
+export { blockHistoryViews, type BlockHistoryInputs } from './block-history.js';

@@ -29,6 +29,7 @@ import {
 import type { CreateFailureTarget, PageCreateDraft } from './page-create-model.js';
 
 export interface PageCreateWizardProps {
+  readonly schemaVersion?: number;
   /** 提交走 client.createPage（宿主页面传入；SSR 单测不必包 context provider）。 */
   readonly client: StudioClient;
   readonly pages: readonly PageSummaryView[];
@@ -134,6 +135,10 @@ export function PageCreateWizard(props: PageCreateWizardProps): ReactElement {
       props.onClose();
       props.onCreated(id);
     };
+    if (props.schemaVersion === 2) {
+      finish();
+      return;
+    }
     const modules = recipeModulesRaw(kind);
     if (modules.length === 0) {
       finish();
@@ -162,6 +167,7 @@ export function PageCreateWizard(props: PageCreateWizardProps): ReactElement {
 
   return (
     <PageCreateDrawer
+      blocksMode={props.schemaVersion === 2}
       busy={busy}
       callbacks={{
         onKind: (kind) => {

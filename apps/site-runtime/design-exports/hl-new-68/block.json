@@ -1,0 +1,17 @@
+{
+  "id": "hl-new-68",
+  "kind": "custom",
+  "name": {
+    "zh-CN": "新批 68 · 标题 180px",
+    "en-US": "NEW 68 · 标题 180px"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "headline",
+    "copiedFrom": "apps/site-runtime/templates/headline-monolith/layouts/hl-new-68.html",
+    "sha256": {
+      "html": "6576bba8d410c680274423730e9bd0083a12cba52ab2a4ea0a7251b42d292058",
+      "css": "df09040124e2966e1cc5f85b8d79971d5ba9c667c83dec33502347a065adae9d"
+    }
+  }
+}

@@ -6,7 +6,7 @@ version: 1
 **What** — turn a failing check into a passing one.
 **When** — the check reports errors, or publishing is blocked.
 **Stop at** — new features and redesigns.
-**Hands to** — psb-publish once it passes.
+**Hands to** — psb-publish once it passes, psb-audit to re-test the affected paths.
 
 # 修错
 

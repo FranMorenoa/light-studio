@@ -1,0 +1,17 @@
+{
+  "id": "hl-new-66",
+  "kind": "custom",
+  "name": {
+    "zh-CN": "新批 66 · 标题 112px",
+    "en-US": "NEW 66 · 标题 112px"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "headline",
+    "copiedFrom": "apps/site-runtime/templates/headline-monolith/layouts/hl-new-66.html",
+    "sha256": {
+      "html": "8933e173ab7c9287967e7b749413686ea08f0f75af04c06c86d91e3c84c39484",
+      "css": "07682068eec6ce84fdf8e722402333ac6af724418c45f3c70a7dd50c9b3dae11"
+    }
+  }
+}

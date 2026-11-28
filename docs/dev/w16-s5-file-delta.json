@@ -1,0 +1,498 @@
+{
+  "stage": "W16 S5 strong local delivery",
+  "head": "ef29e08581c124ae2ff48f40c2bfced289c624a0",
+  "inheritedFiles": 887,
+  "protectedFiles": 693,
+  "indexSelf": "Generated index excluded from SHA entries to avoid self-reference. Verify stage, HEAD and all file hashes before removing it.",
+  "rollbackEvidence": "C:/Users/fzp/AppData/Local/Temp/w16-s5-preparation-20261104/strong-execution/final",
+  "reverseCheck": {
+    "command": "git apply --reverse --check existing-files.patch",
+    "exitCode": 0,
+    "applied": false
+  },
+  "counts": {
+    "modified": 22,
+    "added": 35,
+    "index": 1
+  },
+  "files": [
+    {
+      "path": "docs/adr/0072-w16-s5-runtime-and-manifest.md",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "5ab16cfcd53b93cba66089ba329bef661c7076e5a4ab17bfa6d2c2ba6a85095e",
+      "bytes": 4576
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "kind": "modified-existing",
+      "baseline": "inherited-s4",
+      "beforeSha256": "d052913dda30a359a9a6cc82096d2e24ca30b23660901f31d4a72fa1181368ba",
+      "afterSha256": "fdad7f3c7512feb480041a9d7421fe525f41c273550af31f8db6c567213b5cb7",
+      "bytes": 378328,
+      "patch": "patches/docs__ARCHITECTURE.md.patch"
+    },
+    {
+      "path": "docs/architecture/packages.md",
+      "kind": "modified-existing",
+      "baseline": "inherited-s4",
+      "beforeSha256": "13504565b6367eb483d18a1182e3f8f6fa8e34b9d7791f310de544904d155f2f",
+      "afterSha256": "453dff3d46ce62dbb3e572340904bae18e7e677a8d66ea6b279c436360a36315",
+      "bytes": 61008,
+      "patch": "patches/docs__architecture__packages.md.patch"
+    },
+    {
+      "path": "docs/dev/w16-s5-evidence.md",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "cfad41c081e53003bb82e2a52b2fd06cde621ac3733324734dd42b2a649c21f6",
+      "bytes": 15395
+    },
+    {
+      "path": "docs/dev/w16-s5-handoff-checklist.md",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "b7f7e0bffb544394ac0413607879cb6e348507e76ae74066d624d82faf20623f",
+      "bytes": 6338
+    },
+    {
+      "path": "docs/dev/w16-s5-strong-execution-plan.md",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "9e79939e45c797b0f410c31b541b25d3e7a8ef152875991167f312d42b05d825",
+      "bytes": 13480
+    },
+    {
+      "path": "docs/README.md",
+      "kind": "modified-existing",
+      "baseline": "inherited-s4",
+      "beforeSha256": "571ecd4d45d69e5b39b8b4b4d15527c26e447555286add1a47a2618b2409ff06",
+      "afterSha256": "57302693095195a4f78ff577043c062c41746db80ad7ac1d32b337cf3163178f",
+      "bytes": 42731,
+      "patch": "patches/docs__README.md.patch"
+    },
+    {
+      "path": "docs/records/2026-11-05-w16-s5-工作树手记.md",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "0cdd08fc52522d43a153cb030c95d1a30e704279d46ac4e148f4b79b1b9c6aa3",
+      "bytes": 3240
+    },
+    {
+      "path": "docs/ROADMAP.md",
+      "kind": "modified-existing",
+      "baseline": "inherited-s4",
+      "beforeSha256": "e700f0494cd5588ceed7126b3330f95a0553bc33d94f8511511bd817f26dc158",
+      "afterSha256": "b830948ca7f41e82db70a8f0157a4c7bb9713b0f0abf38b9133af848375760d5",
+      "bytes": 460882,
+      "patch": "patches/docs__ROADMAP.md.patch"
+    },
+    {
+      "path": "docs/specs/build-output.md",
+      "kind": "modified-existing",
+      "baseline": "inherited-s4",
+      "beforeSha256": "3eb6d1fa9e82a2e500dbbe29e0e9d7b0a8f3f506b0638b5ead0790672806e037",
+      "afterSha256": "ecb808a6a8e2b30e4e5b84a383dc924a97f2e6587b824fe5218a91931e7fb269",
+      "bytes": 35078,
+      "patch": "patches/docs__specs__build-output.md.patch"
+    },
+    {
+      "path": "docs/specs/template-contract.md",
+      "kind": "modified-existing",
+      "baseline": "inherited-s4",
+      "beforeSha256": "538d5315fa16c126957547b947ea021b9377a96c8a76f2a4e33029527fc273f3",
+      "afterSha256": "c9820731e048c38ee2dd1b404714c0751b80e921b0be117a460f34188bba59a7",
+      "bytes": 34054,
+      "patch": "patches/docs__specs__template-contract.md.patch"
+    },
+    {
+      "path": "packages/compose/src/block-history.ts",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "cb642a3be0421549fed292358d2c2bee0671513c84ef54104c1009a72c960199",
+      "bytes": 5749
+    },
+    {
+      "path": "packages/compose/src/block-manifest.ts",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "dcab46f47a32aa751bdbe49c279178c21827828715f44116ecd5d81c5536d768",
+      "bytes": 6173
+    },
+    {
+      "path": "packages/compose/src/index.ts",
+      "kind": "modified-existing",
+      "baseline": "inherited-s4",
+      "beforeSha256": "056f636bf12614e9f9a45f1754e5d802e46d1e3a521106cd4ea64770622f201d",
+      "afterSha256": "6cf16ca628b85ad1dc54b583ca8980265822e54520ba7c9bd001be7b0c62e12a",
+      "bytes": 2140,
+      "patch": "patches/packages__compose__src__index.ts.patch"
+    },
+    {
+      "path": "packages/compose/src/manifest.ts",
+      "kind": "modified-existing",
+      "baseline": "HEAD-unmodified-at-inheritance",
+      "beforeSha256": "6e54fb502d613c09a38b1ea0a5af1bf86270e2c63e3a814bc77bdda1c4882284",
+      "afterSha256": "ce908ed488af33b2cfd53cfd9176c882afd8274d09de5428286cee7a5396e091",
+      "bytes": 2975,
+      "patch": "patches/packages__compose__src__manifest.ts.patch"
+    },
+    {
+      "path": "packages/core-schema/src/block-manifest.ts",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "045df07fa020dc962419355f0e5166bb9418ac81126e5254c9542b24490e6c82",
+      "bytes": 1717
+    },
+    {
+      "path": "packages/core-schema/src/index.ts",
+      "kind": "modified-existing",
+      "baseline": "inherited-s4",
+      "beforeSha256": "cc5e1771bc60a1bb986c70fba1d777d05287f1a45015b7296d4adba8d5505ad5",
+      "afterSha256": "1cfcd0c82d595af10c0ae716514724429993ea2f1990fbf076133cfce3d76f88",
+      "bytes": 5827,
+      "patch": "patches/packages__core-schema__src__index.ts.patch"
+    },
+    {
+      "path": "packages/i18n/src/messages/en/ui.json",
+      "kind": "modified-existing",
+      "baseline": "HEAD-unmodified-at-inheritance",
+      "beforeSha256": "2eff35f52c0a3c9aefad28d1f02e727e0b4c6cc76dfd879e3111ad2cc57f6ca2",
+      "afterSha256": "3bbe133580f55559d9c14b7aa4162ba9466416f1702b4a7e63dec27af0eb43e8",
+      "bytes": 1313,
+      "patch": "patches/packages__i18n__src__messages__en__ui.json.patch"
+    },
+    {
+      "path": "packages/i18n/src/messages/zh-CN/ui.json",
+      "kind": "modified-existing",
+      "baseline": "HEAD-unmodified-at-inheritance",
+      "beforeSha256": "899404ea1e9ebbc23fae8839b0f4eb11ee13967b1ac7cde6add3db15bf117f52",
+      "afterSha256": "2c409dc0b245674cb65c0578d0c0b04af91e3af93151815794927202b612d392",
+      "bytes": 1242,
+      "patch": "patches/packages__i18n__src__messages__zh-CN__ui.json.patch"
+    },
+    {
+      "path": "packages/project-io/src/lock.ts",
+      "kind": "modified-existing",
+      "baseline": "HEAD-unmodified-at-inheritance",
+      "beforeSha256": "1b8e83fd634c15344805f4ca7e8467ba8015732cb1af7230738ed70fbd176e72",
+      "afterSha256": "bb659f277d2874e7ac2a775a801de5431069b919e1e4e543085826238f09e53c",
+      "bytes": 10992,
+      "patch": "patches/packages__project-io__src__lock.ts.patch"
+    },
+    {
+      "path": "packages/site-runtime/src/block-enhancement.ts",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "c1e2f19701d5786d64b2a81ba18b72eebdd264e54805dd650d8f58ebb47bc99e",
+      "bytes": 2987
+    },
+    {
+      "path": "packages/site-runtime/src/blocks.ts",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "7f1a67a8848da272daa3c8914a7eb7ba2d62b33941b047196cac0358b813c623",
+      "bytes": 17983
+    },
+    {
+      "path": "packages/site-runtime/src/index.ts",
+      "kind": "modified-existing",
+      "baseline": "HEAD-unmodified-at-inheritance",
+      "beforeSha256": "28ec0e638b2091a2bc9c251940d8c9134f0ac179a0d57e497d299c3021f44c2e",
+      "afterSha256": "e19a8473b165585b4ca8ec4030c359f35b9dbbdd5d0ec425f53b47b4ee9e26b2",
+      "bytes": 1040,
+      "patch": "patches/packages__site-runtime__src__index.ts.patch"
+    },
+    {
+      "path": "packages/site-runtime/src/neutral-chrome.ts",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "47dbafbb8f37e7ce4e28550e23d1b70ebaaf6ca223bd8beaf30d76d6565b8f59",
+      "bytes": 2710
+    },
+    {
+      "path": "packages/site-runtime/src/neutral-state.ts",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "bda08fd9d6683cd60d884cf73a8c33ae8694007453e2beb11c9213daa3dc1b88",
+      "bytes": 1650
+    },
+    {
+      "path": "packages/skill-cli/src/block-source.ts",
+      "kind": "modified-existing",
+      "baseline": "inherited-s4",
+      "beforeSha256": "6a24238b4cccc28aeb8b107f9e18ec5bec66a29dd0201e7588b38b2541722708",
+      "afterSha256": "cd615668d42bfd0b4a0444a3b0df9a8f2892b3fc2cb901b863da9515a554910f",
+      "bytes": 9567,
+      "patch": "patches/packages__skill-cli__src__block-source.ts.patch"
+    },
+    {
+      "path": "packages/skill-cli/src/commands/block-build.ts",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "a15cfd6c5e752cd7e0ffb7e02cd8726e1497e6c783d5b8ff1918618362f11c8b",
+      "bytes": 12807
+    },
+    {
+      "path": "packages/skill-cli/src/commands/build-shared.ts",
+      "kind": "modified-existing",
+      "baseline": "inherited-s4",
+      "beforeSha256": "99e92a6727e69dc4c24c2e642cbe7fc1468198a60ee8dfb72a0eb63b245ae997",
+      "afterSha256": "ee610c92e540a2b2832447a0a16cdab3b28f7000427f22b7e14e849d95c0729e",
+      "bytes": 37717,
+      "patch": "patches/packages__skill-cli__src__commands__build-shared.ts.patch"
+    },
+    {
+      "path": "packages/skill-cli/src/commands/build.ts",
+      "kind": "modified-existing",
+      "baseline": "HEAD-unmodified-at-inheritance",
+      "beforeSha256": "003a171595713dd36b5169916769b9823bd5d8b91cd5385ca9fc47d3b422a09d",
+      "afterSha256": "2ceaa32c600ca5d161723a3d0dc365b109e5d1783a89c9a9b66ec88072ccd63a",
+      "bytes": 8810,
+      "patch": "patches/packages__skill-cli__src__commands__build.ts.patch"
+    },
+    {
+      "path": "packages/skill-cli/src/lock.ts",
+      "kind": "modified-existing",
+      "baseline": "HEAD-unmodified-at-inheritance",
+      "beforeSha256": "5a4bf1db44609434cc00f2879ecfd8265d64466bb186b84188093de510dc18d0",
+      "afterSha256": "8b53d482284e4c48af9632156f4eccc0cd10818b80176d05e0356790faa9bb23",
+      "bytes": 6166,
+      "patch": "patches/packages__skill-cli__src__lock.ts.patch"
+    },
+    {
+      "path": "packages/templates/package.json",
+      "kind": "modified-existing",
+      "baseline": "inherited-s4",
+      "beforeSha256": "b98e6cda5a23f69c2c4f70ab3bfbf944a99502b1ef197ef89c4a1d2059a4c14a",
+      "afterSha256": "a452c998609e41b12d49db9f5a4f94f480335ad9d78c05d640feb9ef9535759f",
+      "bytes": 1038,
+      "patch": "patches/packages__templates__package.json.patch"
+    },
+    {
+      "path": "packages/templates/src/block-markers.ts",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "9c813d89b2e8fc85c274d7233a8e7adf19fcca3057f3830196cd281ff16fee10",
+      "bytes": 2245
+    },
+    {
+      "path": "packages/templates/src/block-render.ts",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "fc0f52b2556b833b3cfe520a9bf7142d4ee7314f3d3403bbcb2699fe9f795afe",
+      "bytes": 7527
+    },
+    {
+      "path": "packages/templates/src/block-review.ts",
+      "kind": "modified-existing",
+      "baseline": "inherited-s4",
+      "beforeSha256": "57e3a2cff53000afaacd7a091d7460c00de07974a5851f797cebd0834a4f8718",
+      "afterSha256": "31491c82d59ea3a337c1c1e0eb78ba1b1303634d8b37aa7ddd6b6ad82b82e2ef",
+      "bytes": 7940,
+      "patch": "patches/packages__templates__src__block-review.ts.patch"
+    },
+    {
+      "path": "packages/templates/src/reinstance-block.ts",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "054a44c78bc42315afffd3f48d92154ebb975951be4fd4cdbf3256493b1b32e0",
+      "bytes": 4287
+    },
+    {
+      "path": "playwright.visual.config.ts",
+      "kind": "modified-existing",
+      "baseline": "inherited-s4",
+      "beforeSha256": "0da57393b73b0693740d71769605ff675d7dbcfc708a0794d50d07db09ae0e5b",
+      "afterSha256": "28c578560400f422941e08c55a0cac9e75be5c3f59b74146712461aed38ff573",
+      "bytes": 6269,
+      "patch": "patches/playwright.visual.config.ts.patch"
+    },
+    {
+      "path": "tests/contracts/boundaries.test.ts",
+      "kind": "modified-existing",
+      "baseline": "inherited-s4",
+      "beforeSha256": "36fa69827ff3a2a0cf726addda7be11bd2324332c794bfa1e53afe75efc44cf5",
+      "afterSha256": "b104762015ec2e172618c506fb9657cb92ea23f1ccb93567e44747ce05349797",
+      "bytes": 6356,
+      "patch": "patches/tests__contracts__boundaries.test.ts.patch"
+    },
+    {
+      "path": "tests/e2e/block-build.spec.ts",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "d24598369391718a34507496b913216653f4ced31b41fac955193abc16d203f4",
+      "bytes": 10455
+    },
+    {
+      "path": "tests/support/block-browser.ts",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "487bf843771188cf907e94ee147d2e1e0983292d110bfe735916f32ed2fb7d0e",
+      "bytes": 3184
+    },
+    {
+      "path": "tests/support/block-build-fixture.ts",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "9cf72ec6b4317de7894cb358233a43c89117cd3dbef7643cc663766b26562d0a",
+      "bytes": 6453
+    },
+    {
+      "path": "tests/support/block-review-build.ts",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "47adf84a524dad7cd2312883818cc946474e4562b65991b4ac92689f54481c99",
+      "bytes": 9768
+    },
+    {
+      "path": "tests/support/create-test-font.py",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "6faf3f0e82426c5991cd5bca3c27d89fcdd95f5421a29000b98e7617ff888de9",
+      "bytes": 1211
+    },
+    {
+      "path": "tests/support/enhancement-types.ts",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "534059d9dc3fb076dcd10325af0f0ba3c55b7cc2f44c499d5edab608c5c89ca8",
+      "bytes": 678
+    },
+    {
+      "path": "tests/support/s5-test.ttf",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "7ff3068053559ddd747bc801d3282822ecc9eafb2e574de8c2bf709a61be9dfb",
+      "bytes": 1000
+    },
+    {
+      "path": "tests/unit/compose/block-history.test.ts",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "913487138876e2e335442e45b842092744f543776182d6c6f203dae45c6d7fe3",
+      "bytes": 2848
+    },
+    {
+      "path": "tests/unit/i18n/fixtures.ts",
+      "kind": "modified-existing",
+      "baseline": "inherited-s4",
+      "beforeSha256": "0763c95ea232df2534da6a0319cdfb70a5e91025111f520e88fbb49eab3167be",
+      "afterSha256": "b6a9275ff2f5a8a6dcb017e783253b29c7f6bd3a1832d218fcd4e29214c3f39d",
+      "bytes": 6414,
+      "patch": "patches/tests__unit__i18n__fixtures.ts.patch"
+    },
+    {
+      "path": "tests/unit/site-runtime/block-review-render.test.ts",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "58e818c4bd950f6c4041f36ccc9656d3995c1e1b4508e61705ff4e744469437d",
+      "bytes": 1128
+    },
+    {
+      "path": "tests/unit/site-runtime/block-states.test.ts",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "7d9f2f8cf05db018cb13caffb1a9645b4cb42abc227e8f591bfa61fe0d9fb628",
+      "bytes": 9865
+    },
+    {
+      "path": "tests/unit/site-runtime/blocks.test.ts",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "ac598031c837cc21e30e99ef21eb2e09bee7323824c0274f3a775507088f40c7",
+      "bytes": 1189
+    },
+    {
+      "path": "tests/unit/skill-cli/block-admission.test.ts",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "13fe9c6c13a71d0e0041dca3359b0a0a92c91646b78db5e53013364301742dfd",
+      "bytes": 3286
+    },
+    {
+      "path": "tests/unit/skill-cli/block-build-failures.test.ts",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "25aaa9da34e08b0f1983d3cc06cd1bd24ebd7ecc4a71bba98af247ead39afa46",
+      "bytes": 6770
+    },
+    {
+      "path": "tests/unit/skill-cli/block-build.test.ts",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "9c4dc4c442bddc66f18265bc16e2605c88f2f2daf57a6fdbaaa63bb533d3b007",
+      "bytes": 5503
+    },
+    {
+      "path": "tests/unit/templates/block-output-safety.test.ts",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "b1475535d3054e46e3a6be6a761b923c6fa104c1e2f67b76ef0969b808be5eef",
+      "bytes": 1007
+    },
+    {
+      "path": "tests/unit/templates/reinstance-block.test.ts",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "bd715447a0938d46258cf5badf49fdcc3e4aec22f09cafc3cbabc3ff57ff0169",
+      "bytes": 2202
+    },
+    {
+      "path": "tests/visual/baselines/s5-real-review-composition.png",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "5b20f4ab65de586d14d4b39cb7ee589fa7a7acf67dec8a3685674ea136325ea3",
+      "bytes": 63334
+    },
+    {
+      "path": "tests/visual/baselines/s5-synthetic-composition.png",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "ca9ec83396be0563205c51ca9a763c613240367533e25f856dad497bded5b211",
+      "bytes": 22233
+    },
+    {
+      "path": "tests/visual/block-composed.spec.ts",
+      "kind": "added",
+      "baseline": "none",
+      "beforeSha256": null,
+      "afterSha256": "20f7ef414486afee665eebd05c4e1882871db71e5a4e629a2d8cbfd08b4767ad",
+      "bytes": 2210
+    }
+  ]
+}

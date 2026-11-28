@@ -14,14 +14,20 @@ import { existsSync, readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { main } from '../../../packages/skill-cli/src/main.js';
 import {
   SHARED_VERSION_JSON,
   SKILL_FILES,
 } from '../../../packages/skill-cli/src/skills.generated.js';
-import { freshDir, makeDeps, removeDir } from './helpers.js';
+import {
+  freshDir,
+  makeDeps,
+  removeDir,
+  setupApprovedFamily,
+  type TestStyleFamily,
+} from './helpers.js';
 
 const dirs: string[] = [];
 afterEach(async () => {
@@ -36,11 +42,20 @@ interface InitEnvelope {
 }
 
 describe('init 写说明书出厂包（ADR-0033 §2.1 / ADR-0036）', () => {
+  // F1-01 起 init 只写 v2，必须能从 deps 里解析到恰好一个风格族。
+  let family: TestStyleFamily;
+  beforeAll(async () => {
+    family = await setupApprovedFamily();
+  });
+  afterAll(async () => {
+    await family.cleanup();
+  });
+
   it('16 份 SKILL.md 与 _shared/version.json 落盘，内容 sha256 与生成物一致', async () => {
     const dir = await freshDir('init-skills');
     dirs.push(dir);
 
-    const { deps, out } = makeDeps(dir);
+    const { deps, out } = makeDeps(dir, { productionStyleFamilyRoots: [family.root] });
     const code = await main(['init', '--root', dir, '--no-commit'], deps);
     expect(code).toBe(0);
 
@@ -66,5 +81,11 @@ describe('init 写说明书出厂包（ADR-0033 §2.1 / ADR-0036）', () => {
     const created = envelope.value?.created ?? [];
     expect(created).toContain('.agents/skills/psb-site/SKILL.md');
     expect(created).toContain('.agents/_shared/version.json');
+
+    // W16：全新项目拿到的 psb-audit 必须是三段验收流程，不是旧的 35 行体检卡。
+    const audit = SKILL_FILES['psb-audit/SKILL.md'];
+    expect(audit?.content).toContain('第一段 · 日常改动');
+    expect(audit?.content).toContain('第二段 · 导出验收');
+    expect(audit?.content).toContain('第三段 · 上线后复查');
   });
 });

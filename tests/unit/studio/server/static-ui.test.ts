@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { createStudioServer, type StudioServer } from '../../../../apps/studio/src/server/index.js';
-import { api, FIXED_NOW, freshDir, TMP_ROOT } from './helpers.js';
+import { api, FIXED_NOW, freshDir } from './helpers.js';
 
 const INDEX_HTML = '<!doctype html><html><head><title>Studio SPA</title></head></html>';
 
@@ -36,18 +36,22 @@ function rawGet(port: number, path: string): Promise<{ status: number; body: str
 }
 
 describe('生产模式静态界面（uiDir）', () => {
+  let base: string;
   let server: StudioServer;
   let root: string;
   let uiDir: string;
 
   beforeEach(async () => {
-    root = await freshDir('static-ui-project');
-    uiDir = await freshDir('static-ui-dist');
+    // 一个仓外唯一根，project/dist/secret 保持同级关系，穿越测试才有意义。
+    base = await freshDir('static-ui');
+    root = join(base, 'project');
+    uiDir = join(base, 'dist');
+    await mkdir(root, { recursive: true });
     await mkdir(join(uiDir, 'assets'), { recursive: true });
     await writeFile(join(uiDir, 'index.html'), INDEX_HTML, 'utf8');
     await writeFile(join(uiDir, 'assets', 'app.js'), 'console.log("studio");', 'utf8');
     // 穿越测试的目标：与 uiDir 同级、必须读不到。
-    await writeFile(join(TMP_ROOT, 'static-ui-secret.txt'), 'TOP-SECRET', 'utf8');
+    await writeFile(join(base, 'static-ui-secret.txt'), 'TOP-SECRET', 'utf8');
     server = await createStudioServer({
       root,
       appVersion: '0.0.0-test',
@@ -58,9 +62,7 @@ describe('生产模式静态界面（uiDir）', () => {
 
   afterEach(async () => {
     await server.close();
-    await rm(root, { recursive: true, force: true });
-    await rm(uiDir, { recursive: true, force: true });
-    await rm(join(TMP_ROOT, 'static-ui-secret.txt'), { force: true });
+    await rm(base, { recursive: true, force: true });
   });
 
   it('已知文件：不带令牌也能拿到 200 与正确的 content-type', async () => {

@@ -19,7 +19,10 @@ import {
 } from '@psb/git-service';
 import { createDiagnostic } from '@psb/validation';
 
-import { envError, internalError, type CliFailure } from '../errors.js';
+import { PROJECT_FILE_NAME, readProjectDocument } from '@psb/project-io';
+
+import { envError, internalError, preconditionError, type CliFailure } from '../errors.js';
+import { reconcilePendingHistory } from '../import-pending.js';
 
 /** 提交动作的结果：`commitId: null` = 没有可提交的改动或 `--no-commit`。 */
 export type CommitAttempt =
@@ -44,6 +47,11 @@ export async function commitChanges(options: {
 }): Promise<CommitAttempt> {
   if (options.noCommit) {
     return { ok: true, commitId: null };
+  }
+  // 兜底：任何写命令的提交都不得把「HEAD 已记录、index 未对齐」的残留删除带走。
+  const pendingGate = await pendingHistoryGate(options.root);
+  if (pendingGate !== null) {
+    return { ok: false, failure: pendingGate };
   }
   try {
     const status = await gitStatus(options.root);
@@ -102,6 +110,57 @@ export function ioFailureOf(error: unknown): CliFailure {
   return envError({
     reason: 'io-error',
     ...(error instanceof Error ? { stderrTail: error.message } : {}),
+  });
+}
+
+/**
+ * W16 S7 P3 · CLI 源文件写入口只读门（W03/W04，ADR-0078 / D-227、
+ * data-model.md §11.3-5、skill-commands.md §12 W16 增补前半）。
+ *
+ * 只由 `content` / `link` 的写命令在 `withWriteLock` 回调的**首个业务步骤**调用：
+ * v1 项目（以及读不出 / 版本过高的 `project.json`）一律拒绝源文件写入；只有
+ * `readProjectDocument` 判定为合法 v2 才放行到原业务代码。
+ *
+ * W16 F1-02 起，`content collection create` 与 `content work create` 已在命令层
+ * 定向放行合法 v2（传 `purpose: 'block-project'` 取锁）；delete / trash / link 等
+ * 其余写入仍由上游 `versionGate`（supported = 1）在取锁前拒绝，本函数行为不变。
+ *
+ * 失败复用既有构造：`precondition / invalid-state / project.json`（退出码 2）；
+ * 读盘异常走 `ioFailureOf` → `env / io-error`（退出码 4）。不新增诊断 code。
+ */
+export async function cliSourceWriteGate(root: string): Promise<CliFailure | null> {
+  let document: Awaited<ReturnType<typeof readProjectDocument>>;
+  try {
+    document = await readProjectDocument(root);
+  } catch (error) {
+    return ioFailureOf(error);
+  }
+  if (!document.ok || document.value.kind !== 'v2') {
+    return preconditionError('invalid-state', PROJECT_FILE_NAME);
+  }
+  return null;
+}
+
+/**
+ * 待对齐状态门（W16 F1-02 第四轮，ADR-0084）：HEAD 已记录本次导入、真实 index
+ * 尚未对齐时，任何产品提交都必须先经过这里。
+ *
+ * 只有当前暂存条目仍是故障遗留、且工作目录未被改动时才自动对齐；用户暂存或
+ * 外部 HEAD 变化一律保留现场，返回 `precondition / invalid-state / <路径>`（退出 2），
+ * 调用方必须在写任何文件之前阻断。Git 层失败返回 env（锁冲突仍是
+ * `git-index-locked`，退出 4）。无标记时零行为变化。
+ */
+export async function pendingHistoryGate(root: string): Promise<CliFailure | null> {
+  const pending = await reconcilePendingHistory(root);
+  if (pending.ok) {
+    return null;
+  }
+  if (pending.kind === 'conflict') {
+    return preconditionError('invalid-state', pending.path ?? 'content/assets.json');
+  }
+  return envError({
+    reason: pending.reason === 'index-lock' ? 'git-index-locked' : 'git-nonzero',
+    ...(pending.detail === '' ? {} : { stderrTail: pending.detail.slice(-2000) }),
   });
 }
 

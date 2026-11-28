@@ -1,7 +1,7 @@
 ---
 name: psb-home
 description: "Curate the homepage: opening image, featured works, block order. 用户说“首页太乱”“换张开场图”“首页放这几张”时用：只改首页。"
-version: 1
+version: 2
 ---
 **What** — what a first-time visitor sees on the homepage.
 **When** — the homepage is messy, needs a new opener, or a different selection.
@@ -22,8 +22,8 @@ version: 1
 1. 先读首页现状（`psb content show`）和候选（`psb content list`）。
 2. 先问一句：开场想放一张图还是一组？访客第一眼该看到什么？
 3. 给一套首页结构，块数按内容定，每块一句话说清；用户点头再落。
-4. 用 `psb link set --page` 绑定模块与作品；开场图或导语在模板里就改模板文件。
-5. 改完用预览看：电脑一遍、手机一遍。
+4. v2 在 Studio 的首页草稿里选正式板块或组合，用声明的参数和输入绑定开场作品；不改板块原始视觉或全局 CSS。v1 只读兼容，先在「板块与风格」查看升级计划，不静默升级。
+5. 保存后等真实构建完成，再用预览看电脑和手机尺寸；CLI 用 check/build，共用服务端校验。
 
 ## 我不干什么
 - 不管其他页（→ psb-compose）、详情页（→ psb-detail）、全站配色（→ psb-skin）、最终文字（→ psb-copy）。

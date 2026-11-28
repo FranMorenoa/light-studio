@@ -8,7 +8,7 @@
  *
  * 横切形状（`Diagnostic` / `DiagnosticTarget` / `Severity` / `TargetKind` / 参数值）按 D-052
  * 只有一个源：`@psb/core-schema`。本文件只保留装配层自己的 `stage` / `segment` 目录
- * （`VALIDATION_CODES`）；它的 50 条 code 与 core-schema 的 `DIAGNOSTIC_CODES` 由
+ * （`VALIDATION_CODES`）；它的 61 条 code 与 core-schema 的 `DIAGNOSTIC_CODES` 由
  * `tests/unit/validation/` 下的跨包对拍测试保证一致。
  */
 
@@ -41,7 +41,9 @@ export type DiagnosticSegment =
   | 'build'
   | 'git'
   | 'check'
-  | 'template';
+  | 'template'
+  | 'block'
+  | 'migration';
 
 /** target.kind 的封闭集（diagnostics.md §4）；唯一实现见 core-schema。 */
 export type TargetKind = DiagnosticTargetKind;
@@ -91,7 +93,7 @@ export interface ZodIssueLike {
   readonly received?: string;
 }
 
-/** 46 条 code 的目录。severity/stage/params/targets 以 docs/specs/diagnostics.md §6 为准。 */
+/** 现行 code 表的装配目录。severity/stage/params/targets 以 docs/specs/diagnostics.md §6 为准。 */
 export const VALIDATION_CODES: readonly DiagnosticSpec[] = [
   // §6.1 address（5）
   {
@@ -504,6 +506,103 @@ export const VALIDATION_CODES: readonly DiagnosticSpec[] = [
     params: ['templateId', 'reason'],
     targets: ['artifact'],
   },
+  // §6.11 板块（ADR-0062 / D-207）：资源契约 v3 的 source 级诊断，由 templates 加载器发出。
+  {
+    code: 'block.invalid_manifest',
+    severity: 'error',
+    stage: 'source',
+    segment: 'block',
+    params: ['blockId', 'field', 'reason'],
+    targets: ['artifact'],
+  },
+  {
+    code: 'block.resource_invalid',
+    severity: 'error',
+    stage: 'source',
+    segment: 'block',
+    params: ['blockId', 'resource', 'reason'],
+    targets: ['artifact'],
+  },
+  {
+    code: 'block.version_unsupported',
+    severity: 'error',
+    stage: 'source',
+    segment: 'block',
+    params: ['blockId', 'found', 'supported'],
+    targets: ['artifact'],
+  },
+  {
+    code: 'block.adaptation_unsupported',
+    severity: 'error',
+    stage: 'source',
+    segment: 'block',
+    params: ['blockId', 'resource', 'reason'],
+    targets: ['artifact'],
+  },
+  {
+    code: 'block.incompatible',
+    severity: 'error',
+    stage: 'save',
+    segment: 'block',
+    params: ['blockId', 'reason'],
+    targets: ['page'],
+  },
+  {
+    code: 'block.params_invalid',
+    severity: 'error',
+    stage: 'save',
+    segment: 'block',
+    params: ['blockId', 'field', 'reason'],
+    targets: ['page'],
+  },
+  {
+    code: 'block.binding_missing',
+    severity: 'error',
+    stage: 'relation',
+    segment: 'block',
+    params: ['blockId', 'inputName', 'entityId', 'kind'],
+    targets: ['page'],
+  },
+  {
+    code: 'block.content_insufficient',
+    severity: 'error',
+    stage: 'publish',
+    segment: 'block',
+    params: ['blockId', 'inputName', 'actual', 'min'],
+    targets: ['page'],
+  },
+  {
+    code: 'block.empty',
+    severity: 'warning',
+    stage: 'publish',
+    segment: 'block',
+    params: ['blockId', 'inputName', 'mode'],
+    targets: ['page'],
+  },
+  {
+    code: 'block.overflow',
+    severity: 'error',
+    stage: 'publish',
+    segment: 'block',
+    params: ['blockId', 'inputName', 'actual', 'max'],
+    targets: ['page'],
+  },
+  {
+    code: 'block.fallback_unconfirmed',
+    severity: 'error',
+    stage: 'publish',
+    segment: 'block',
+    params: ['blockId', 'inputName', 'reason'],
+    targets: ['page'],
+  },
+  {
+    code: 'migration.edit_conflict',
+    severity: 'error',
+    stage: 'save',
+    segment: 'migration',
+    params: ['migrationId', 'actualSha256'],
+    targets: ['project', 'page'],
+  },
 ];
 
 const SPEC_BY_CODE: ReadonlyMap<string, DiagnosticSpec> = new Map(
@@ -752,7 +851,7 @@ const SCHEMA_ISSUE_TARGET: DiagnosticTarget = { kind: 'project', id: 'project.js
 
 /**
  * 装配统一报告：schema 错误 + 规则诊断 → 一张列表 + 分级阻塞 + 去重计数。
- * 输入诊断必须能被 46 条表解释（未知 code / 参数不合法直接抛，属于程序 bug）。
+ * 输入诊断必须能被现行 code 表解释（未知 code / 参数不合法直接抛，属于程序 bug）。
  */
 export function assembleReport(input: AssembleReportInput): CheckReport {
   const readOnly = input.readOnly ?? false;
@@ -847,3 +946,4 @@ export function fromZodIssues(issues: readonly ZodIssueLike[]): SchemaIssue[] {
     };
   });
 }
+export { blockReferenceDiagnostics } from './block-references.js';

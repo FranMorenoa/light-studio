@@ -20,7 +20,7 @@ import { hostname } from 'node:os';
 import { errorMessage, writeTextAtomic } from './atomic.js';
 import { lockFilePath } from './paths.js';
 import { SUPPORTED_SCHEMA_VERSION } from './project.js';
-import { readSchemaVersion } from './project-file.js';
+import { readProjectDocument, readSchemaVersion } from './project-file.js';
 import type {
   Diagnostic,
   LockContext,
@@ -224,10 +224,16 @@ export async function withProjectLock<T>(
     throw new Error(`failed to write .lock: ${errorMessage(error)}`, { cause: error });
   }
 
+  let keepLock = false;
   try {
     return { ok: true, value: await fn() };
+  } catch (error) {
+    // 调用方可以显式要求保留锁（例如首提交已写入但状态无法确认）：错误对象上带
+    // `keepLock: true` 时，不释放本轮写入的锁；外部替换的锁同样不会被这里删除。
+    keepLock = (error as { keepLock?: unknown } | null)?.keepLock === true;
+    throw error;
   } finally {
-    if (mode === 'process') await releaseOwnLock(root, record);
+    if (mode === 'process' && !keepLock) await releaseOwnLock(root, record);
   }
 }
 
@@ -261,10 +267,18 @@ export function describeLock(lock: LockInfo | null, sessionId?: string): LockDes
 export async function resolveWritePermission(
   root: string,
   sessionId?: string,
+  purpose: 'project' | 'block-artifacts' | 'block-project' = 'project',
 ): Promise<Result<WritePermission>> {
   const version = await readSchemaVersion(root);
-  if (version !== null && version > SUPPORTED_SCHEMA_VERSION) {
+  const supported = purpose === 'project' ? SUPPORTED_SCHEMA_VERSION : 2;
+  if (version !== null && version > supported) {
     return { ok: true, value: { writable: false, blockedBy: 'version', lock: null } };
+  }
+  if (purpose !== 'project') {
+    const document = await readProjectDocument(root);
+    if (!document.ok || document.value.kind !== 'v2') {
+      return { ok: true, value: { writable: false, blockedBy: 'version', lock: null } };
+    }
   }
 
   const lock = await readLockInfo(root);

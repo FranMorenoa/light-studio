@@ -2,7 +2,7 @@
 title: 规格索引
 summary: 准备物 G-01～G-12 的索引、依赖顺序、字段归属与已关闭的待确认项
 status: living
-updated: 2026-10-18
+updated: 2026-10-31
 sources:
   - docs/ARCHITECTURE.md
   - docs/specs/data-model.md
@@ -17,6 +17,10 @@ sources:
 
 ## 1. 读法
 
+**首发使用方式**：按 [ADR-0082 / D-233](../adr/0082-w16-first-release-entry-and-compat-retirement.md)。安装版直接创建独立站点；源码是工具，不是站点；两个入口只生成一种现行项目。站点 Skill 随站点目录，命令实现由工具提供。产品锁与历史仍以对应冻结契约为准。
+
+**W16 首发读法**：项目的唯一现行架构和「新建直接写 v2」依 [ADR-0081 / D-232](../adr/0081-w16-first-release-single-project-format.md)。它仅取代冻结规格中仍以 v1 为新建默认以及「旧版兼容期限未定就阻断发布」的约定，详见 ADR；旧数据保护、项目锁、素材准入与其他冻结字段仍按各自规格。工程进度只见 [路线图](../ROADMAP.md)。
+
 三件事按顺序：先看本文第 3 节的依赖图，确认你要改的东西有没有下游；再看第 4 节确认**这件事归谁定义**；最后才打开那份文件。
 
 **改之前先问一句：这件事是不是已经在别处定义过了？** 本仓已经出现过两次「两份文档都自称权威」（`content/features/` 的存废、`site-manifest.json` 放根还是放语言目录），两次都是靠事后对账才发现的。
@@ -28,9 +32,9 @@ sources:
 | G-01 | [data-model.md](data-model.md) | **冻结** | 349 | 已冻结（2026-10-18） |
 | G-02 | [project-layout.md](project-layout.md) | **冻结** | 246 | 已冻结（2026-10-18） |
 | G-08 | [build-output.md](build-output.md) | **冻结** | 380 | 已冻结（2026-10-18） |
-| G-03 | [diagnostics.md](diagnostics.md) | **冻结** | 375 | 50 个 code、10 段；已冻结（2026-10-18，ADR-0002） |
+| G-03 | [diagnostics.md](diagnostics.md) | **冻结** | 403 | 61 个 code；已冻结（2026-10-18，ADR-0002；后续增补由 ADR-0062、ADR-0067、ADR-0069 登记） |
 | G-04 | [checks.md](checks.md) | **冻结** | 267 | 12 条规则；已冻结（2026-10-18，ADR-0002） |
-| G-05 | [template-contract.md](template-contract.md) | **冻结** | 348 | 10 条待确认全部关闭；已冻结（2026-10-18，ADR-0002） |
+| G-05 | [template-contract.md](template-contract.md) | **冻结** | 399 | 10 条待确认全部关闭；已冻结（2026-10-18，ADR-0002；§16 为 W16 增补） |
 | G-06 | [skill-commands.md](skill-commands.md) | **冻结** | 437 | 命令面 5 + `session`；S-Q 7 条已关闭（ADR-0003 / ADR-0005） |
 | G-07 | [`docs/architecture/packages.md`](../architecture/packages.md) | **冻结** | 509 | 13 包；P-Q 7 条已关闭（ADR-0004）；P-Q 七条已裁决 |
 | G-09 | [`docs/dev/testing.md`](../dev/testing.md) | **冻结** | 350 | 分层 / 三样本 / 10 条 e2e；TS-Q 10 条已关闭 |
@@ -164,6 +168,23 @@ G-06 + G-07 → G-09 测试策略          契约的交叉点就是契约测试�
 | TS-Q（测试） | 10 | 夹具进 Git；坏样本一项目一故障；首版不做像素回归；只读用注入 `EPERM`；PR 冒烟在 Windows runner；`pnpm check` ≤180s 暂不拆；`T-Q` 全改 `TS-Q`；沙箱三件进首版必测；夜间红灯次日处理；契约副本从 md 解析生成 | `testing.md` §13 |
 
 **三组里有两条改变了架构，不只是在答疑**：`.lock` 的 `mode` 字段（ADR-0003）让 Studio 能区分「AI 正在改」与「上次崩溃」；`i18n` 恢复为第 13 包（ADR-0004）修掉了「六份冻结规格引用一个不存在的包」这个洞。其余 22 条是把默认值写成结论。
+### 5.7 W16 增补状态（2026-10-31，ADR-0061）
+
+`ADR-0061` 已授权八份冻结规格追加 W16 增补节；原 v1 正文仍是旧项目的兼容读取权威，W16 的 v2/v3 语义只看各文件新增的 `W16 增补` 小节，不在本索引复制字段表。
+
+| 主题 | 唯一权威 | W16 落点 |
+| --- | --- | --- |
+| `StyleFamily`、`BlockDefinition`、`BlockInstance`、`PageComposition`、v1/v2 兼容读 | `data-model.md` | §11 |
+| `compositions/`、`migrations/`、legacy `templates/` 与锁/事务边界 | `project-layout.md` | §15 |
+| v3 板块资源、变体、参数、CSS/字体/脚本准入 | `template-contract.md` | §16 |
+| 诊断形状与新 code 注册闸门 | `diagnostics.md` | §12 |
+| 保存/关系/源码/发布/迁移检查时机 | `checks.md` | §11 |
+| 产物 v2 的 family/block 依赖闭包与按页资源 | `build-output.md` | §15 |
+| CLI/Skill 与 Studio 共用页面/组合数据面 | `skill-commands.md` | §12 |
+| 101 板块、字体、脚本和按页资源的测量维度 | `performance.md` | §8 |
+
+S0 不新增业务 code、运行时依赖、命令入口或实现状态；任何实现前置 code、依赖和阈值仍须按 ADR 与对应冻结文件的注册门禁落地。W16 的字段归属不改变第 4 节，包边界仍以 `docs/architecture/packages.md` 为准。
+
 ## 6. 决策记录
 
 跨文件的决策写在 `docs/adr/`，按编号追加、只可 supersede 不可改写：

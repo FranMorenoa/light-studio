@@ -1,0 +1,56 @@
+{
+  "blockId": "hl-new-60",
+  "partition": "a3",
+  "sourceFamily": "black-gold",
+  "sourceOrigin": "exported-design",
+  "sourceBatch": "headline",
+  "sourcePath": "apps/site-runtime/design-exports/hl-new-60",
+  "draftPath": "apps/site-runtime/block-drafts/hl-new-60/block.json",
+  "adaptedPath": null,
+  "version": "0.1.0",
+  "styleFamilyId": "black-gold",
+  "familyVersion": "0.1.0",
+  "renderContractVersion": 3,
+  "category": "custom",
+  "pageKinds": [
+    "custom",
+    "home"
+  ],
+  "sourceHtmlSha256": "637f00bedbddad0428ab2ea45bbb5433432d81de69cef0913f7e13f89b6453aa",
+  "sourceCssSha256": "caa5d68f1c14829b618c5bee2a338d279669a5e76aca93053a5656279d64890d",
+  "sourceScriptSha256": null,
+  "sourceArchiveManifestSha256": "0dca190b0568bfd985a5c8c3cbaaeb8fd9eb4e42f61bda440378c949dafbc6fd",
+  "sourceScriptPath": null,
+  "scriptLoaded": false,
+  "scriptStatus": "excluded-static-audit-only",
+  "inputVerified": true,
+  "adaptationStatus": "adaptation-rejected",
+  "stage": "adapt",
+  "adaptedHtmlSha256": null,
+  "adaptedCssSha256": null,
+  "fontStatus": "not-reached",
+  "fontFamilies": [],
+  "missingFontEvidence": [],
+  "provenanceStatus": "quarantined",
+  "licenseStatus": "unknown",
+  "productionStatus": "production-quarantined",
+  "nextStage": "S3-adapter-followup",
+  "rerunnable": true,
+  "retryable": false,
+  "runId": "65e4e46233934025b2313c5f10bf56d0599159ea0402f68fa0c14b282e56a043",
+  "diagnostics": [
+    {
+      "code": "block.adaptation_unsupported",
+      "severity": "error",
+      "params": {
+        "blockId": "hl-new-60",
+        "resource": "index.html",
+        "reason": "html-reference"
+      },
+      "target": {
+        "kind": "artifact",
+        "id": "hl-new-60/index.html"
+      }
+    }
+  ]
+}

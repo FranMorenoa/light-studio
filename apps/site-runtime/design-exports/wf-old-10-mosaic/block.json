@@ -1,0 +1,17 @@
+{
+  "id": "wf-old-10-mosaic",
+  "kind": "gallery",
+  "name": {
+    "zh-CN": "七列无缝拼贴",
+    "en-US": "Seven-Column Seamless Mosaic"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "waterfall",
+    "copiedFrom": "apps/site-runtime/templates/waterfall-atlas/layouts/wf-old-10-mosaic.html",
+    "sha256": {
+      "html": "b8b18e217e1d626822290ef5a44124f420f35660da20056807f5a47e401cfd2e",
+      "css": "47b7c54b9c985f8ecd33ed0450ec90c6b8d01f34d6d3bfb2470ffd4f5755068d"
+    }
+  }
+}

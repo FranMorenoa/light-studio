@@ -20,10 +20,11 @@ sources:
 ---
 
 > **本文回答什么**：谁导出什么、谁依赖谁、哪些边被机器禁止。不回答「功能怎么做」——那是 PRD 与 `docs/specs/` 的事。
-> **本文不管什么**：字段与不变量（`data-model.md`）、目录落位（`project-layout.md`）、产物结构（`build-output.md`）、50 条 code 逐条语义（`diagnostics.md`）、12 条规则判定条件（`checks.md`）、模板契约条款（`template-contract.md`）、命令面与退出码表（`skill-commands.md`）。**重述即分叉**，本文只引用编号。
+> **本文不管什么**：字段与不变量（`data-model.md`）、目录落位（`project-layout.md`）、产物结构（`build-output.md`）、54 条 code 逐条语义（`diagnostics.md`）、12 条规则判定条件（`checks.md`）、模板契约条款（`template-contract.md`）、命令面与退出码表（`skill-commands.md`）。**重述即分叉**，本文只引用编号。
 > **依据**：`ARCHITECTURE.md` §7（仓库结构）、§7.1（包边界门禁）、§11（运行时架构），D-012 / D-013 / D-014 / D-024 / D-026 / D-027。
 
 ## 1. 包清单与命名对照
+
 
 13 个包名以 ADR-0004 定稿为准（原任务给定 12 个，`i18n` 由 ADR-0004 补为第 13 个；不增不减）。**职责边界一律以 `ARCHITECTURE.md` §7 为准**；§7 之后冻结的六份规格已出现落地路径的，按实际路径对齐。三种来源不一致处全部登记在 §9，不在此处自行裁定。
 
@@ -149,6 +150,9 @@ validation / checks / compose / site-runtime / skill-cli / ui-kit / apps/studio 
 | --- | --- | --- |
 | E1 | 只写 `.` 与 `./package.json` 两个键；不写 `"./*"` / `"./dist/*"` / `"./src/*"`，也不写顶层 `main` / `module` / `types`（与 `exports` 冲突且顺序敏感） | `"./*": "./dist/*.js"` 让白名单退化成目录，第一层门禁全废 |
 | E2 | 唯一资源例外：`ui-tokens` 追加 `"./tokens.css": "./src/tokens.css"`——CSS 无法经 TS barrel 导出，且 `template-contract.md` §7.1 要求模板直接消费该文件。**例外须登记在本文** | 临时加子路径不记账，下次没人知道哪些是违规 |
+
+W16 的独立能力子路径另按 ADR-0066 / D-212 与 ADR-0071 / D-219 登记 templates 的 block-adapter、block-review，
+source/types/import 均精确指向对应模块；两者均不进入根 barrel 或生产加载链。
 | E3 | `files` 只有 `dist`（`ui-tokens` 另加 `src/tokens.css`），`src/**` 永不出现；`sideEffects: false`，只有 `ui-kit` / `ui-tokens` 写成 `["*.css"]` | `files: ["src"]` 让源码成为事实上的第二入口；全包声明 `false` 会让 CSS 导入被摇掉 |
 | E4 | 内部引用一律 `"@psb-placeholder/x": "workspace:*"`，版本由 changesets `fixed` 组统一（D-026） | 手写 `^0.1.0` 会造成包内版本与发版策略打架 |
 
@@ -169,10 +173,12 @@ validation / checks / compose / site-runtime / skill-cli / ui-kit / apps/studio 
 
 ### 5.1 `core-schema`
 
-**一句话**：全仓唯一的契约形状源——zod schema、TS 类型、50 条诊断 code 常量、地址约束与不变量纯函数。
-**拥有**：六类实体的 zod 与 `z.infer` 类型；`Diagnostic` / `Severity` / `DiagnosticTarget` / `Conclusion` 四个横切形状与 `DiagnosticCode` / `DiagnosticCodeSpec` / `DiagnosticCategory`；`DIAGNOSTIC_CODES`（50 条 spec 行）；`LockInfo` / `LockMode`；保留字清单 `RESERVED_ADDRESSES` 与 `ADDRESS_MAX_LENGTH`；`graphemeCount` 与 `checkAddressFormat` 纯函数；`schemaVersion` 比较。
+**一句话**：全仓唯一的契约形状源——zod schema、TS 类型、54 条诊断 code 常量、地址约束与不变量纯函数。
+**拥有**：六类实体的 zod 与 `z.infer` 类型；`Diagnostic` / `Severity` / `DiagnosticTarget` / `Conclusion` 四个横切形状与 `DiagnosticCode` / `DiagnosticCodeSpec` / `DiagnosticCategory`；`DIAGNOSTIC_CODES`（54 条 spec 行；ADR-0067 后）；`LockInfo` / `LockMode`；保留字清单 `RESERVED_ADDRESSES` 与 `ADDRESS_MAX_LENGTH`；`graphemeCount` 与 `checkAddressFormat` 纯函数；`schemaVersion` 比较。
 **不拥有**：任何 I/O；任何判定逻辑（`checks`）；任何文案（ADR-0004 恢复的 `i18n`，见 §5.13）；地址唯一性判定（`project-io` 落盘时校验、规则在 `checks`）；`Result<T>` 的具体形状（D-051：各包自带同形别名，本包不导出）。
 **依赖**：内部 无。第三方仅 `zod@4.6.7`——同一份定义要出 Studio 表单校验、运行时校验、给 agent 的 JSON Schema，换 zod 等于换三处契约。
+
+**S6 写入与预览增补（ADR-0075～0077 / D-224～D-226）**：skill-cli 根面公开 validateBlockPageDraft，消费候选 PageV2 与显式生产根并复用 S4；转出 validateParamsValue / computeManifestDigest 供声明与配方校验。KernelDeps 增加生产根和可选预览挂载点；后者只改变预览渲染快照，不改源项目/生产构建。compose 的 BlockPageView 可含 hreflangBasePath，供同一 site-runtime 生成挂载点内语言链接。templates 根面公开已有 validateParamsValue，不复制参数 schema。
 
 ```ts
 export type Severity = 'error' | 'warning' | 'info';
@@ -180,7 +186,7 @@ export interface Diagnostic { code: DiagnosticCode; severity: Severity; params: 
 // Conclusion 类型在本包导出，但**字段不在此重述**：以 docs/specs/checks.md §5 为唯一权威（ADR-0001 / D-061）
 export const WorkSchema: z.ZodType<Work>;  // Page / Asset / Collection / Project / Module / Frame / Localized 同构
 export type PageKind = 'home' | 'about' | 'gallery' | 'detail-preset' | 'custom';
-export const DIAGNOSTIC_CODES: readonly DiagnosticCodeSpec[];  // 50 条 spec 行；DiagnosticCode 是由它派生的联合（diagnostics.md §6）
+export const DIAGNOSTIC_CODES: readonly DiagnosticCodeSpec[];  // 54 条 spec 行（ADR-0067 后）；DiagnosticCode 是由它派生的联合（diagnostics.md §6）
 export const RESERVED_ADDRESSES: readonly string[];            // 12 个路由词（D-054 / D-059，清单见 D-054）；ADDRESS_MAX_LENGTH = 60
 export interface LockInfo { pid: number; host: string; startedAt: string; appVersion: string; mode?: 'process' | 'session'; sessionId?: string; task?: string; }  // 形状在这里，读写协议在 project-io（D-052、ADR-0003）
 export function graphemeCount(text: string): number;              // Intl.Segmenter，data-model.md §4
@@ -254,6 +260,32 @@ export function createGitService(root: string, opts: { queue?: GitQueue }): GitS
 
 ### 5.5 `templates`
 
+S4 公开面按 ADR-0070 / D-218 增补 `blockResourceView`：从已有 BlockBundle 生成只读契约投影，
+复用参数校验并保留 quarantine；不新增依赖，不加载用户内容，不执行脚本。
+
+**W16 S2 增补（ADR-0062 / D-207、D-208）**：板块资源契约 v3 的读取面——`ResourceSource` 接口（`readFile`/`statFile`/`listDir`/`realpath`/`rootPath`，全部相对族根 POSIX 路径）、`FamilyManifestSchema` / `BlockManifestSchema`、`loadStyleFamily` / `loadBlock(resourceSource, ref)` / `createBlockRegistry` / `listBlocks` / `listCompositions` / `planFamilySnapshotInstall`（**纯写入计划**：只返回确定性文件清单与摘要，不写盘；实际安装接线与项目锁归有授权的后续调用方）、`computeManifestDigest` / `computeFileSha256`、版本常量与相关类型。三条 source 级 `block.*` 诊断随之登记（`diagnostics.md` §6.11，总数 50→53）。资源的磁盘位置由 `apps/site-runtime` 宿主装配为 source 传入（结构同构，app 不为此新增包依赖）；`packages/*` 不读 apps 目录、不引入反向依赖。旧 `list/load/swap` 保留 legacy 语义。
+
+**W16 S3 增补（ADR-0066～0068 / D-212～D-214）**：新增独立 `@psb/templates/block-adapter` 子路径及 `adaptBlock(bundle, options): Result<AdaptedBlockBundle>`，只消费内存束并用 AST 收窄 CSS selector/value、HTML/SVG ID 与引用；失败复用 `block.adaptation_unsupported`（D-213）作为既有 `Result` 的结构化诊断。适配器不进入根 barrel、生产 loader、checks 或 validation；review-only 文件读取仅在测试辅助层，生产注册与 `quarantined` 状态不变。新增子路径不改变现有根导出的 §5.5 白名单。
+
+**W16 S4 审查入口（ADR-0071 / D-219）**：独立 `@psb/templates/block-review` 导出
+`BlockReviewDeclarationSchema`、`reviewBlockResourceView(bundle, declaration, evidence)`，及类型
+`BlockReviewDeclaration`、`BlockReviewEvidence`、`BlockReviewMarker`。返回既有 Result，成功值为
+`{resource: BlockResourceView, markers: readonly BlockReviewMarker[]}`；字段和数量声明直接复用 BlockManifestSchema。
+模块只消费内存，不读 apps、不渲染、不执行、不注册生产；根导出白名单不变。
+
+**W16 S6 生产目录读取（ADR-0073 / D-222、ADR-0074 / D-223）**：根门面导出
+`loadProductionFamilyCatalog(source)`，只返回经批准族/板块与有效组合；Studio 通过 `skill-cli`
+复用该装配器，不复制生产准入或摘要复核。
+
+**W16 S7 P5 派生层（ADR-0080 / D-230）**：独立 `@psb/templates/block-derivation` 子路径导出
+`substituteSystemFonts` / `replaceIconGlyphs` / `deriveSystemFontAssets`、常量
+`DERIVATION_VERSION` / `SYSTEM_SANS_STACK` / `SYSTEM_MONO_STACK` /
+`UNSUBSTITUTED_FONT_FAMILIES`，及几何表再导出 `ICON_GEOMETRY` / `KNOWN_ICON_TOKENS` /
+`renderIconSvg`。只消费内存字符串（已适配块的 html/css），输出系统字体栈与本地 SVG 图标
+派生；失败用独立 `DerivationFailure` 结构（不冒充产品诊断表 code），未知图标 token 整体
+失败。不进根 barrel、不接生产 loader/registry/checks；`adaptBlock` / `localizeFonts` 默认
+行为零变化。物化产物在 `apps/site-runtime/review-assets/`，不在 §5.5 白名单与生产闭包内。
+
 **一句话**：模板声明格式的唯一 zod 源 + 加载与加载时校验（14 条）+ 预设解析 + 换版式兼容判定。
 **拥有**：`template.json` schema；10 个插槽的封闭集；`template-contract.md` §11 的 14 条校验（**与 CHK-10 共用同一实现**）；T-Q02 的用户目录覆盖解析；T-Q05 的三条切换前检查；T-Q10 的 digest 文件白名单；CSS 静态扫描（颜色字面量、`!important`、裸 px、断点）。
 **不拥有**：模板的视觉内容（那是 `templates/` 数据）；把模块塞进插槽（`site-runtime`）；模块字段本身（`data-model.md` §6.3）；发布阻塞判定（`validation`）。
@@ -266,6 +298,7 @@ export interface TemplateBundle { dir: string; manifest: TemplateManifest; style
 export function loadTemplate(dir: string, ctx: { renderContractVersion: number }): Promise<Result<TemplateBundle>>;  // §11 顺序短路
 export function resolveTemplate(input: { preset: string; userTemplatesDir: string; renderContractVersion: number; builtinTemplatesDir?: string }): Promise<Result<{ bundle: TemplateBundle; overridesBuiltin: boolean }>>;  // §3.3；根由 app 装配传入（D-064）
 export function listTemplates(input: { builtinTemplatesDir?: string; userTemplatesDir: string; renderContractVersion: number }): Promise<readonly TemplateListing[]>;  // ADR-0031 / D-163：合并内置与项目模板，同 id 项目优先，无效跳过
+export function loadProductionFamilyCatalog(source: ResourceSource): Promise<Result<ProductionFamilyCatalog | null>>;  // ADR-0073/0074：仅已批准生产目录
 export function collectPresetFiles(bundle: TemplateBundle): { path: string; bytes: Uint8Array }[];  // T-Q10 白名单，交给 compose 算 digest
 export function checkSwapCompatibility(current: TemplateBundle, next: TemplateBundle, used: { kinds: PageKind[]; moduleTypes: ModuleType[] }): Result<void>;
 export function scanStyles(bundle: TemplateBundle): Result<StyleFindings>;   // TC-01 / TC-03 / TC-08 / §7.2
@@ -275,6 +308,8 @@ export function scanStyles(bundle: TemplateBundle): Result<StyleFindings>;   // 
 
 - **内置预设根从哪来**：预设数据在 `apps/site-runtime/templates/`（`template-contract.md` §3.2），根目录由 `apps/site-runtime` 装配时作为 `builtinTemplatesDir` 传入；包内不硬编码 app 目录布局，不传即只查用户目录（`overridesBuiltin` 只在内置目录确实存在时才可能为 `true`）。
 - **warning 从哪里取**：`template-contract.md` §11 的 warning 级发现（第 8、11～13 条）**不走 `Result`**——`loadTemplate` 失败时把它们与 error 一起放进 `diagnostics`，成功时不返回；成功路径要拿 warning 就调 `scanStyles(bundle)`。`Result` 维持 D-051 的两态，不加第三态。
+
+**W16 S5 运行时入口（ADR-0072 / D-220、D-221）**：独立 `@psb/templates/block-render` 导出 `prepareBlockMarkup` 与受控文本转义，仅消费 S4 解析视图和 S3 AST 适配束；已适配束通过 AST 重新定位实例命名空间，不二次作用域化。`site-runtime` 根入口提供 `renderBlock` / `renderBlockPage`、中性状态与增强运行时源码；旧 `RENDER_CONTRACT_VERSION=1` 保留。`compose` 根入口新增页面视图、清单 v2、历史中性落点的纯函数，回收区和旧清单由宿主读取传入。包依赖方向与生产 registry 不变。
 
 ### 5.6 `checks`
 
@@ -316,6 +351,12 @@ export function createDiagnostic(input: { code: string; params?: DiagnosticParam
 ```
 
 ### 5.8 `compose`
+
+S4 公开面按 ADR-0070 / D-218 增补 `resolvePageBlocks`、`composeBlockPages`、`createBlockSourceSnapshot`、
+`blockSnapshotDigest`、`collectBlockReferences`、`computeBlockPageFreshness` 和 `blockPageArtifactInputs`。
+输入使用 core-schema 的 BlockSourceSnapshot/BlockResourceView；输出使用 ResolvedBlock/ResolvedPageBlocks/BlockDependencySet。
+实体沿用既有 v2 模型；文件读取、资源准入与参数校验由宿主/templates 注入。checks 的 `checkBlockContent`、
+`checkBlockDeletion` 消费只读解析/引用事实；validation 的 `blockReferenceDiagnostics` 仅投影关系诊断，不引入 checks 依赖。
 
 **一句话**：纯函数取材层——引用闭包、模块 → 页面、每语言产物清单（zod 源）与过期判定。
 **拥有**：引用闭包（C-09：未引用素材一字节不出）；`follow` / `fixed` 展开；`Page.modules[]` 顺序（唯一权威）；每页 `inputs[]` 与 `inputDigest`；`SiteManifest` 的组装、回填（`finalizeManifest`）与序列化（**形状本身归 `core-schema`**，D-070）；五个 scope 的 `sourceFingerprints`；`hreflang` 表（D-021 靠 `pageId` 关联）；`ComposedSite.navigation` 的投影（顺序与文案取自 `Project.navigation`，渲染层不再排序，ADR-0017 / D-080）；`ComposedCatalogEntry.count` 的计算（ADR-0017 / D-078）；`ArtifactFreshness` 三态。
@@ -397,17 +438,26 @@ export function ThemeProvider(props: { children: React.ReactNode }): JSX.Element
 
 **公开面类型都是本包自有**（D-087）：`KernelDeps`（注入 now / newId / env / stdout，测试可复现）、`CommandSpec`（`options: readonly OptionSpec[]`，不用 zod）、`CommandOutcome`（`{ kind, value?, failure? }`，装得下成功载荷）、`Program`（`commands` / `globalOptions` / `run(argv)`，不是 commander `Command`）。
 
+**W16 S6 共享读取转口（ADR-0074 / D-223）**：Studio 可复用 `loadContentTolerant(root, options)`、
+`createNodeResourceSource(root)` 与 `loadProductionFamilyCatalog(source)`；它们分别复用既有容错读盘、
+宿主资源来源和批准生产目录装配，不在 Studio 重写读取或准入逻辑。
+
 ```ts
 export type ErrorKind = 'usage' | 'precondition' | 'schema' | 'diagnostics' | 'readonly' | 'locked' | 'env' | 'internal' | 'version';
 export const ERROR_KINDS: readonly ErrorKind[];                                    // 9 个，skill-commands.md §3.4
 export const EXIT_BY_ERROR_KIND: Readonly<Record<ErrorKind, 0 | 1 | 2 | 3 | 4 | 5 | 6>>;  // §3.3 的 0–6 七值，本包只做镜像
-export interface KernelDeps { version: string; appVersion: string; builtinTemplatesDir?: string; now(): Date; newId(): string; env: Readonly<Record<string, string | undefined>>; cwd: string; stdout(text: string): void; stderr(text: string): void; }
+export interface KernelDeps { version: string; appVersion: string; builtinTemplatesDir?: string; productionStyleFamilyRoots?: readonly string[]; previewBasePath?: string; now(): Date; newId(): string; env: Readonly<Record<string, string | undefined>>; cwd: string; stdout(text: string): void; stderr(text: string): void; }
 export interface CommandContext { cwd: string; deps: KernelDeps; json: boolean; }
 export interface CommandOutcome { kind: ErrorKind | 'none'; value?: unknown; failure?: Failure; }
 export interface CommandSpec { name: CommandName | `${CommandName} ${SessionAction}`; summary: string; options: readonly OptionSpec[]; writes: boolean; takesLock: boolean; implemented: boolean; }
 export interface Program { commands: readonly CommandSpec[]; globalOptions: readonly OptionSpec[]; run(argv: readonly string[]): Promise<number>; }
 export function createProgram(deps: KernelDeps): Program;
 export async function main(argv: string[], deps: KernelDeps): Promise<number>;   // 退出码 = EXIT_BY_ERROR_KIND[kind]；不自己 process.exit
+export function loadContentTolerant(root: string, options?: { skipPages?: boolean }): Promise<{ value: ContentLayers; issues: readonly SchemaIssue[] }>;
+export function createNodeResourceSource(root: string): ResourceSource;
+export function loadProductionFamilyCatalog(source: ResourceSource): Promise<Result<ProductionFamilyCatalog | null>>;
+/** 「检查导出网站」的共享读取出口（ADR-0090 / D-272）：与 runExport 共用正式产物判定。 */
+export function checkExportedSite(ctx: CommandContext, input: { global: GlobalArgs }): Promise<CommandOutcome>;
 ```
 
 **内置预设根与逃生口**（D-095）：`KernelDeps.builtinTemplatesDir` 由装配方（`apps/site-runtime` / 测试）传入，仓内唯一实物是 `apps/site-runtime/templates`；未传时读 `PSB_BUILTIN_TEMPLATES` 环境变量（`BUILTIN_TEMPLATES_ENV`），这是开发期逃生口，不是产品契约。`bin` 指向 `dist/cli.js`，构建产物属阶段 2（D-096 的收尾轮）。
@@ -415,7 +465,7 @@ export async function main(argv: string[], deps: KernelDeps): Promise<number>;  
 ### 5.13 `i18n`
 
 **一句话**：诊断与界面文案的唯一目录——`code` → 字符串，按 locale 取，缺键回退 `sourceLocale`；纯数据 + 插值，零 I/O、零第三方。
-**拥有**：`codes/<locale>/*.json` 文案目录（50 条 `DiagnosticCode` 全覆盖，每个 code 一个键）；`t(code, params, locale)` 插值（占位符 `{name}`）；`LOCALES` 与 `SOURCE_LOCALE`；缺键回退到 `sourceLocale` 并在开发模式打一条日志（不抛错，不阻塞构建）。
+**拥有**：`codes/<locale>/*.json` 文案目录（54 条 `DiagnosticCode` 全覆盖，每个 code 一个键）；`t(code, params, locale)` 插值（占位符 `{name}`）；`LOCALES` 与 `SOURCE_LOCALE`；缺键回退到 `sourceLocale` 并在开发模式打一条日志（不抛错，不阻塞构建）。
 **不拥有**：发 code（`checks` / `templates` / `git-service` 各自发，code 集合由 `core-schema` 的 `DIAGNOSTIC_CODES` 定）；severity 判定；任何业务规则；语言列表的读写与语言切换 UI（`project.json` 的 `locales` 由 `project-io` 读写，切换入口在 `apps/studio`）。
 **依赖**：内部只有 `core-schema`（取 `DiagnosticCode` 与 `Locale` 类型）；本包处在 `core-schema` 之上的最低层（§3 的 L0+），不依赖任何其他包。第三方**零**——插值是几十行纯函数，引 `i18next` 等于把「缺键怎么办」换成别人的默认值，还要把运行时拖进 CLI。
 
@@ -435,7 +485,7 @@ export function missingKeys(locale: Locale): readonly string[];   // 开发态�
 
 | # | 契约 | 测什么 | 位置 |
 | --- | --- | --- | --- |
-| T1 | `core-schema` × 六份规格 | 50 条 code 与 `diagnostics.md` §6 集合相等；12 条不变量各一条测试；`params` 键名与表一致 | `tests/contracts/schema--specs.test.ts` |
+| T1 | `core-schema` × 六份规格 | 54 条 code 与 `diagnostics.md` §6 集合相等；12 条不变量各一条测试；`params` 键名与表一致 | `tests/contracts/schema--specs.test.ts` |
 | T2 | `checks` × `diagnostics` | 每条规则声明的 code ⊆ 表；43 个非 `check.*` code 至少被一条规则引用（ADR-0001 §4） | `tests/contracts/checks--diagnostics.test.ts` |
 | T3 | `templates` × `diagnostics` | 14 条加载校验的 code、级别、**执行顺序**与 `template-contract.md` §11 一致；短路行为有测试 | `tests/contracts/templates--diagnostics.test.ts` |
 | T4 | `compose` × `templates` | `accepts` 不覆盖时返回阻塞项而非静默丢弃（T-Q05）；章节下标不因模板重排而漂移 | `tests/contracts/compose--templates.test.ts` |
@@ -446,7 +496,7 @@ export function missingKeys(locale: Locale): readonly string[];   // 开发态�
 | T9 | `site-runtime` × `build-output` §8 | 渲染出的 `href`/`src` 与 `resolveHref` 同源；相对与 `basePath` 不混用 | `tests/contracts/runtime--links.test.ts` |
 | T10 | `ui-tokens` × `templates` | `tokens.allowed` ⊆ `TOKEN_NAMES`；断点 ⊆ `BREAKPOINTS` | `tests/contracts/tokens--templates.test.ts` |
 | T11 | 全域边界 | F1–F9 无违规；13 包 `exports` 形状一致（只有 `.` 与已登记例外）；公共面快照与源码一致 | `tests/contracts/boundaries.test.ts` |
-| T12 | `i18n` × 六份冻结规格 | 规格里 5 处 `packages/i18n` 引用（`diagnostics.md` §6 头注与 §9 门禁 3、`build-output.md` §3 的 `warnings`、`template-contract.md` §9 的模板令牌可读名、`ARCHITECTURE.md` §6.5）都能在包内找到对应导出；50 条 code 在每个 locale 都有键（`missingKeys()` 为空集） | `tests/contracts/i18n--specs.test.ts` |
+| T12 | `i18n` × 六份冻结规格 | 规格里 5 处 `packages/i18n` 引用（`diagnostics.md` §6 头注与 §9 门禁 3、`build-output.md` §3 的 `warnings`、`template-contract.md` §9 的模板令牌可读名、`ARCHITECTURE.md` §6.5）都能在包内找到对应导出；54 条 code 在每个 locale 都有键（`missingKeys()` 为空集） | `tests/contracts/i18n--specs.test.ts` |
 
 ## 7. 反例清单
 
@@ -475,7 +525,7 @@ export function missingKeys(locale: Locale): readonly string[];   // 开发态�
 
 | 序 | 包 | 进入阶段 1 的范围 | 前置 |
 | --- | --- | --- | --- |
-| 1 | `core-schema` | 全部 schema + `Result`/`Diagnostic` + 50 条 code 常量 + 地址纯函数 | — |
+| 1 | `core-schema` | 全部 schema + `Result`/`Diagnostic` + 54 条 code 常量 + 地址纯函数 | — |
 | 2 | `i18n` | `codes/zh-CN` 全量 + `t()` + `LOCALES` + 缺键回退（ADR-0004：紧跟 `core-schema`） | 1 |
 | 3 | `ui-tokens` | `tokens.css` + `TOKEN_NAMES` + `BREAKPOINTS` | — |
 | 4 | `project-io` | 读写 + `canonicalJson` / `scopeDigest` + 原子写 + `.lock`（ADR-0003 三可选字段）+ `resolveWritePermission` | 1 |

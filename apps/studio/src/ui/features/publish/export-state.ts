@@ -5,7 +5,10 @@
  * 状态只有五帧；硬塞进发布状态机会把「任务流」与「同步直回」两种形状搅在一起。
  * `dist-missing` 单列一帧：界面要按它给「先构建再导出」的行内提示与构建入口，
  * 其余失败帧只显示按 errorKind 查表的句子（failureText 与发布共用一张表）。
+ * `reason` 是 precondition 失败的原因键（ADR-0085：invalid-state = 产物过期），
+ * 随帧带出供 `failureText` 按 `precondition:<reason>` 查表。
  */
+import type { ExportSiteCheckPayload } from '../../data/types.js';
 
 /** POST /api/export 的信封 → 导出状态；成功帧带文件名（toast 用）与绝对路径（reveal 用）。 */
 export type ExportState =
@@ -13,7 +16,7 @@ export type ExportState =
   | Readonly<{ status: 'running' }>
   | Readonly<{ status: 'done'; fileName: string; outPath: string }>
   | Readonly<{ status: 'dist-missing' }>
-  | Readonly<{ status: 'failed'; errorKind: string }>;
+  | Readonly<{ status: 'failed'; errorKind: string; reason?: string }>;
 
 export const initialExportState: ExportState = { status: 'idle' };
 
@@ -36,5 +39,35 @@ export function exportStateFromResult(result: {
   if (result.errorKind === 'precondition' && result.precondition?.reason === 'dist-missing') {
     return { status: 'dist-missing' };
   }
-  return { status: 'failed', errorKind: result.errorKind ?? 'internal' };
+  return {
+    status: 'failed',
+    errorKind: result.errorKind ?? 'internal',
+    ...(result.precondition?.reason === undefined ? {} : { reason: result.precondition.reason }),
+  };
+}
+
+/** 「检查导出网站」的帧；与导出分开，避免把检查结果误当成 zip 产物。 */
+export type CheckExportState =
+  | Readonly<{ status: 'idle' }>
+  | Readonly<{ status: 'running' }>
+  | Readonly<{ status: 'done'; value: ExportSiteCheckPayload }>
+  | Readonly<{ status: 'dist-missing' }>
+  | Readonly<{ status: 'failed'; errorKind: string; reason?: string }>;
+
+export const initialCheckExportState: CheckExportState = { status: 'idle' };
+
+export function checkExportStateFromResult(result: {
+  readonly ok: boolean;
+  readonly errorKind?: string;
+  readonly precondition?: Readonly<{ reason: string }>;
+  readonly value?: ExportSiteCheckPayload;
+}): CheckExportState {
+  if (result.ok && result.value !== undefined) return { status: 'done', value: result.value };
+  if (result.errorKind === 'precondition' && result.precondition?.reason === 'dist-missing')
+    return { status: 'dist-missing' };
+  return {
+    status: 'failed',
+    errorKind: result.errorKind ?? 'internal',
+    ...(result.precondition?.reason === undefined ? {} : { reason: result.precondition.reason }),
+  };
 }

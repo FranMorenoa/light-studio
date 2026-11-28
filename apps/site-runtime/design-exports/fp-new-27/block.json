@@ -1,0 +1,17 @@
+{
+  "id": "fp-new-27",
+  "kind": "detail-preset",
+  "name": {
+    "zh-CN": "新批 27 · 网格 12 列",
+    "en-US": "NEW 27 · 网格 12 列"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "feature",
+    "copiedFrom": "apps/site-runtime/templates/feature-plate/layouts/fp-new-27.html",
+    "sha256": {
+      "html": "2c345236883036a3ed2fa897579e0abd8d02bd10156210ddd0fbc9c1a8cc2899",
+      "css": "7a114d095c3690e40b917147820b3db96372642928bc07b79fedd269035fd9c7"
+    }
+  }
+}

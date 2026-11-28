@@ -1,0 +1,17 @@
+{
+  "id": "hl-new-67",
+  "kind": "custom",
+  "name": {
+    "zh-CN": "新批 67 · 标题 132px",
+    "en-US": "NEW 67 · 标题 132px"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "headline",
+    "copiedFrom": "apps/site-runtime/templates/headline-monolith/layouts/hl-new-67.html",
+    "sha256": {
+      "html": "18046fc2227a53e6b970486f0547cbd008d0975a525238c2a2c8b50bf4a30ee5",
+      "css": "4f424cc6ff10adb5222c38375f24a779c87fd433fe3c2d62f3a93cd8791ec22b"
+    }
+  }
+}

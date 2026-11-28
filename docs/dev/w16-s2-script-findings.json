@@ -1,0 +1,890 @@
+{
+  "generated": "2026-11-03",
+  "method": "逐份静态阅读；未执行、未联网、未访问内嵌 URL",
+  "scope": {
+    "source": "apps/site-runtime/design-exports/<id>/script.mjs",
+    "countOnDisk": 12,
+    "countRequested": 12,
+    "mismatch": false,
+    "note": "find 全量扫描仅命中这 12 个 script.mjs；bytes/sha256 与 docs/dev/w16-s2-design-exports-evidence.json 的 script 条目一致。"
+  },
+  "scripts": [
+    {
+      "id": "fp-new-25",
+      "path": "apps/site-runtime/design-exports/fp-new-25/script.mjs",
+      "bytes": 520,
+      "sha256": "cc9c023f3b83fa5f849c5e2dc7cdf55e2b67456b5be16828bbd192268309db02",
+      "portedComment": "// Interaction script for layout fp-new-25 (feature-plate).\n// Ported: pointer parallax on the background image.",
+      "features": [
+        "pointer parallax: window mousemove maps clientX/Y to translate3d + scale(1.03) written as inline transform on #parallax-bg",
+        "background image itself is inline style url('{{item.0.image}}') (content binding, not script)",
+        "no filter/sort/load-more/drag/filmstrip/progress/mode switching"
+      ],
+      "network": {
+        "fetch": 0,
+        "xhr": 0,
+        "websocket": 0,
+        "beacon": 0,
+        "urls": [],
+        "externalImports": []
+      },
+      "dom": {
+        "globalQueries": ["document.getElementById('parallax-bg')"],
+        "bodyClassWrites": 0,
+        "innerHTML": 0,
+        "globalListeners": ["window:mousemove(passive)"]
+      },
+      "execution": { "eval": 0, "newFunction": 0, "dynamicImport": 0, "stringTimers": 0 },
+      "storage": { "localStorage": 0, "sessionStorage": 0, "cookies": 0, "indexedDB": 0 },
+      "observers": [],
+      "risks": [
+        {
+          "level": "high",
+          "finding": "document.getElementById('parallax-bg') 为全局 id 查询；fp-old-30 的 HTML/CSS 与本块字节完全相同且同样含 id=parallax-bg，双实例或同页并存时只有第一个元素被驱动，第二个静默失效。",
+          "impactOnS3": "必须改为 root 作用域查询并把 id 命名空间化/实例化（D4 要求所有查询从 root 开始），否则适配产物无法多实例。",
+          "impactOnS5": "需加双实例用例：第二实例无 JS 效果时必须仍有可见静态背景且不抛错。"
+        },
+        {
+          "level": "medium",
+          "finding": "window mousemove 常驻注册，无 AbortSignal/removeEventListener，也无初始化守卫；预览换页或重复挂载会叠加处理器。",
+          "impactOnS3": "init({root,inputs,params,signal}) 包裹、监听走 signal、提供 teardown 与幂等 init。",
+          "impactOnS5": "换页/重载后不得出现重复监听或性能退化，需要重复初始化回归。"
+        },
+        {
+          "level": "medium",
+          "finding": "无视 prefers-reduced-motion；首次 mousemove 才写入 scale(1.03) translate3d 内联 transform，无 JS 时背景为未缩放态，JS/无 JS 两态视觉不一致，且内联 transform 会覆盖 CSS transform。",
+          "impactOnS3": "加 matchMedia('(prefers-reduced-motion: reduce)') 关闭视差，并给静态态一个确定的中性 transform；内联写值改为受控样式。",
+          "impactOnS5": "reduced-motion 与无脚本截图必须与配对基线一致，或把差异登记为已知视觉差异。"
+        },
+        {
+          "level": "low",
+          "finding": "读取 window.innerWidth/innerHeight 做全局几何换算；元素带 transition-transform duration-1000，每次 mousemove 写 transform 会与 1s 过渡叠加产生滞后/拖影。",
+          "impactOnS3": "登记该几何读取；视差幅度与过渡是否保留需按原稿确认（注释只写 'pointer parallax'，无幅度证据）。",
+          "impactOnS5": "截图需在无指针移动或固定指针位置下采集，否则基线不稳定。"
+        },
+        {
+          "level": "info",
+          "finding": "Ported 注释未给出原文件路径/作者/许可；本块 index.html 无 <script> 引用（仅尾部空注释 'Interactive Subtle Offset Script'），脚本拆分过程不可证。",
+          "impactOnS3": "不得以“逐字移植已核源”名义适配；按未核源资产重审 DOM 契约。",
+          "impactOnS5": "档案无法复现增强行为，验收只能基于适配后产物。"
+        }
+      ],
+      "verdict": "static-review-complete"
+    },
+    {
+      "id": "fp-old-30",
+      "path": "apps/site-runtime/design-exports/fp-old-30/script.mjs",
+      "bytes": 520,
+      "sha256": "6da6dc6a43225820bfcda9867bc7c0231de7715383c0c945d84dd104fa2d1ff4",
+      "portedComment": "// Interaction script for layout fp-old-30 (feature-plate).\n// Ported: pointer parallax on the background image.",
+      "features": [
+        "identical logic to fp-new-25: pointer parallax writing translate3d + scale(1.03) on #parallax-bg",
+        "HTML and CSS sha256 are byte-identical to fp-new-25; script differs only in the comment id"
+      ],
+      "network": {
+        "fetch": 0,
+        "xhr": 0,
+        "websocket": 0,
+        "beacon": 0,
+        "urls": [],
+        "externalImports": []
+      },
+      "dom": {
+        "globalQueries": ["document.getElementById('parallax-bg')"],
+        "bodyClassWrites": 0,
+        "innerHTML": 0,
+        "globalListeners": ["window:mousemove(passive)"]
+      },
+      "execution": { "eval": 0, "newFunction": 0, "dynamicImport": 0, "stringTimers": 0 },
+      "storage": { "localStorage": 0, "sessionStorage": 0, "cookies": 0, "indexedDB": 0 },
+      "observers": [],
+      "risks": [
+        {
+          "level": "high",
+          "finding": "与 fp-new-25 使用同一个全局 id parallax-bg，且两块的 HTML/CSS 字节完全相同（sha256 一致），同页或双实例时 getElementById 只命中第一个，另一块视差失效。",
+          "impactOnS3": "root 查询 + id 命名空间化；同时需与 fp-new-25 做重复资产判定（见 unknowns）。",
+          "impactOnS5": "同页双实例回归时必须两块各自生效或明确降级为静态。"
+        },
+        {
+          "level": "medium",
+          "finding": "window mousemove 无清理、无 AbortSignal、无初始化守卫，重复挂载叠加监听。",
+          "impactOnS3": "signal 管理监听 + 幂等 init。",
+          "impactOnS5": "换页/重载回归。"
+        },
+        {
+          "level": "medium",
+          "finding": "无视 prefers-reduced-motion；无 JS 时背景为未缩放态，增强态才加 scale(1.03)，两态不一致。",
+          "impactOnS3": "reduced-motion 禁用视差，静态态给中性 transform。",
+          "impactOnS5": "reduced-motion 与 no-JS 基线。"
+        },
+        {
+          "level": "info",
+          "finding": "Ported 注释无来源/许可；index.html 无 <script> 引用；与 fp-new-25 的关系（同一原稿重复导出还是两个不同原稿）未知。",
+          "impactOnS3": "来源记 unknown，按未核源资产重审。",
+          "impactOnS5": "档案不可复现增强行为。"
+        }
+      ],
+      "verdict": "static-review-complete"
+    },
+    {
+      "id": "wf-old-03",
+      "path": "apps/site-runtime/design-exports/wf-old-03/script.mjs",
+      "bytes": 3151,
+      "sha256": "d6517a944a5ab4661c3d8352336fba5653e84fe34b3ba81d89668cff5dba560d",
+      "portedComment": "// Interaction script for layout wf-old-03 (waterfall-atlas).\n// Ported: column-density switch, category filter, simulated \"load more\".\n// Not ported: the original grid rebuild — the fragment already holds the rendered output.",
+      "features": [
+        "column-density switch 3C/4C/5C: swaps lg:columns-3/4/5 on #masonry-feed, no grid rebuild",
+        "category filter: active class swap + inserted leading dot + inline display:none/block on .masonry-item",
+        "simulated load more: innerHTML swap + 900ms window.setTimeout + disabled toggle, no request and no new items",
+        "listeners are click-only on buttons; no window/document listener"
+      ],
+      "network": {
+        "fetch": 0,
+        "xhr": 0,
+        "websocket": 0,
+        "beacon": 0,
+        "urls": [],
+        "externalImports": []
+      },
+      "dom": {
+        "globalQueries": [
+          "document.getElementById('masonry-feed')",
+          "document.getElementById('btn-col-3')",
+          "document.getElementById('btn-col-4')",
+          "document.getElementById('btn-col-5')",
+          "document.getElementById('load-more-btn')",
+          "document.querySelectorAll('.filter-btn')",
+          "document.querySelectorAll('.masonry-item')"
+        ],
+        "bodyClassWrites": 0,
+        "innerHTML": 2,
+        "globalListeners": []
+      },
+      "execution": { "eval": 0, "newFunction": 0, "dynamicImport": 0, "stringTimers": 0 },
+      "storage": { "localStorage": 0, "sessionStorage": 0, "cookies": 0, "indexedDB": 0 },
+      "observers": [],
+      "risks": [
+        {
+          "level": "high",
+          "finding": "全局 .filter-btn/.masonry-item 选择器与全局 id（#masonry-feed、#btn-col-*、#load-more-btn）；wf-old-06/09/14 使用同一套类名，同页多块或双实例时筛选会互相隐藏条目、列数切换会改错容器。",
+          "impactOnS3": "所有查询改 root.querySelector(All)，id 命名空间化；筛选控件以实例容器为边界。",
+          "impactOnS5": "必须覆盖同页多筛选块与双实例，验证互不串扰。"
+        },
+        {
+          "level": "medium",
+          "finding": "两次 innerHTML 写入硬编码 Material Symbols 标记（连字 'refresh'）；本块 CSS 无 @font-face、HTML 无字体 link，图标字体不在包内时按钮会显示字面 'refresh'。",
+          "impactOnS3": "改用 DOM 节点 + 本地图标方案或删除图标；innerHTML 替换为文本/节点操作。",
+          "impactOnS5": "字体缺失与图标退化需截图/诊断，不能把字面连字当图标验收。"
+        },
+        {
+          "level": "medium",
+          "finding": "“load more” 是纯模拟（900ms 后还原），无请求、无新增内容，但文案为 'Fetching Stream...'，暗示网络请求；真实分页能力未实现。",
+          "impactOnS3": "明确保留为演示态或删除/替换为真实数据绑定，不得在适配产物中伪装成可用分页。",
+          "impactOnS5": "发布态不得出现假加载态与不可兑现的控件。"
+        },
+        {
+          "level": "medium",
+          "finding": "筛选把不匹配项写成 display:none 且无空结果状态；本块模板内只有 1 个 .masonry-item（data-category=architecture），点 Monochrome/Nature/Portrait/Street 会把唯一内容隐藏，整块留下空白列。",
+          "impactOnS3": "零结果必须走中性状态卡，且保留真实内容入口；筛选不应成为内容唯一通路。",
+          "impactOnS5": "按 D5 表验收零结果/空态，无脚本与脚本态都不得出现满屏空白。"
+        },
+        {
+          "level": "low",
+          "finding": "列数类只有 lg:columns-3/4/5（CSS 已确认存在），低于 lg 断点时 3C/5C 点击无视觉变化；无初始化守卫，重复挂载叠加 click。",
+          "impactOnS3": "移动/平板隐藏或降级列数控件；init 幂等。",
+          "impactOnS5": "移动视口截图与重复初始化回归。"
+        },
+        {
+          "level": "low",
+          "finding": "无 JS 时内容全部可见（唯一 opacity-0 是 hover 遮罩，不是初始隐藏），静态兜底成立；但静态列数为 4 列，增强后可能变 3/5 列。",
+          "impactOnS3": "把无脚本列数作为适配默认值固定。",
+          "impactOnS5": "基线需注明采集时的列数状态。"
+        },
+        {
+          "level": "info",
+          "finding": "Ported 注释只写 'Not ported: grid rebuild'，未给原稿路径/许可；HTML 尾部只剩空注释 'Interactive Scripts (Filter & Column Toggles)'，无 <script> 引用。",
+          "impactOnS3": "来源记 unknown，不得声称逐字移植。",
+          "impactOnS5": "档案不可复现增强行为。"
+        }
+      ],
+      "verdict": "static-review-complete"
+    },
+    {
+      "id": "wf-old-04",
+      "path": "apps/site-runtime/design-exports/wf-old-04/script.mjs",
+      "bytes": 1939,
+      "sha256": "465797fde9536bf43a0a44b2e81c32192c3770efa83f7094070b356d2225008e",
+      "portedComment": "// Interaction script for layout wf-old-04 (waterfall-atlas).\n// Ported: rhythm/dense view switch (toggles lg:col-span-2 on the wide cards), simulated \"load more\".\n// Not ported: the original grid rebuild — the fragment already holds the rendered output.",
+      "features": [
+        "rhythm/dense view switch: adds/removes lg:col-span-2 on a load-time captured .photo-card list (fragment contains 1 wide card)",
+        "simulated load more: innerHTML swap + 800ms window.setTimeout; final state permanently replaces the label with 'ALL STREAM DATA LOADED' and adds text-outline-strong/pointer-events-none",
+        "click-only listeners; no window/document listener"
+      ],
+      "network": {
+        "fetch": 0,
+        "xhr": 0,
+        "websocket": 0,
+        "beacon": 0,
+        "urls": [],
+        "externalImports": []
+      },
+      "dom": {
+        "globalQueries": [
+          "document.getElementById('view-rhythm')",
+          "document.getElementById('view-dense')",
+          "document.getElementById('load-more-btn')",
+          "document.querySelectorAll('.photo-card')"
+        ],
+        "bodyClassWrites": 0,
+        "innerHTML": 2,
+        "globalListeners": []
+      },
+      "execution": { "eval": 0, "newFunction": 0, "dynamicImport": 0, "stringTimers": 0 },
+      "storage": { "localStorage": 0, "sessionStorage": 0, "cookies": 0, "indexedDB": 0 },
+      "observers": [],
+      "risks": [
+        {
+          "level": "high",
+          "finding": "全局 document.querySelectorAll('.photo-card') 捕宽卡，跨块/跨实例命中；本块 HTML 只有 1 张 lg:col-span-2 卡，列表在脚本执行时固化，版式/数据变化后 dense 切换会漏卡。",
+          "impactOnS3": "root 化查询，宽卡改由数据属性/渲染契约决定，而不是加载时快照。",
+          "impactOnS5": "多实例与不同数据量（0/1/N 张宽卡）回归。"
+        },
+        {
+          "level": "medium",
+          "finding": "两次 innerHTML 写入并永久替换按钮内容，原始 'FETCH NEXT BATCH [08 - 16]' 文案丢失且不可逆（disabled 后靠 pointer-events-none 锁死），无状态恢复。",
+          "impactOnS3": "用状态类 + i18n 文案切换，保留原文案与可访问名称；innerHTML 改 DOM API。",
+          "impactOnS5": "重复初始化/换页后按钮状态必须一致，不得残留上一轮文案。"
+        },
+        {
+          "level": "medium",
+          "finding": "硬编码英文 UI 文案（'STREAMING DATA...'、'ALL STREAM DATA LOADED'）绕过 i18n 表；Material Symbols 连字 'sync' 在字体缺失时显示为字面文本。",
+          "impactOnS3": "脚本文案入 catalog 或删除；图标走本地受审资源。",
+          "impactOnS5": "两语言截图与字体缺失诊断。"
+        },
+        {
+          "level": "low",
+          "finding": "load more 为模拟（800ms 后换成结束态），无网络无新增内容；'view switch' 实际只改 1 张卡的列跨度，视觉幅度有限，是否等同原稿密度切换未知。",
+          "impactOnS3": "决定保留演示或删除；若保留需标明不是分页。",
+          "impactOnS5": "不得以假加载态作为发布能力。"
+        },
+        {
+          "level": "low",
+          "finding": "无初始化守卫，重复挂载会叠加 click 监听；无监听清理。",
+          "impactOnS3": "幂等 init + signal 管理。",
+          "impactOnS5": "换页/重载回归。"
+        },
+        {
+          "level": "info",
+          "finding": "Ported 注释未给来源/许可；index.html 尾部仅剩空注释 'Interactive Logic for View Switcher & Minimal Loading'，无 <script> 引用。",
+          "impactOnS3": "来源记 unknown。",
+          "impactOnS5": "档案不可复现增强行为。"
+        }
+      ],
+      "verdict": "static-review-complete"
+    },
+    {
+      "id": "wf-old-05",
+      "path": "apps/site-runtime/design-exports/wf-old-05/script.mjs",
+      "bytes": 1142,
+      "sha256": "f732038b224a973c5bac2936a9b126fbc092866b0fc6e056cabcdc509e721b50",
+      "portedComment": "// Interaction script for layout wf-old-05 (waterfall-atlas).\n// Ported: drag-to-scroll (x1.75) and vertical wheel turned into horizontal scroll (x1.5).",
+      "features": [
+        "drag-to-scroll on #gallery-container (walk multiplier 1.75)",
+        "vertical wheel converted to horizontal scroll (deltaY * 1.5) with non-passive preventDefault",
+        "mouse only: mousedown/mousemove/mouseleave + window mouseup; no touch/pointer events"
+      ],
+      "network": {
+        "fetch": 0,
+        "xhr": 0,
+        "websocket": 0,
+        "beacon": 0,
+        "urls": [],
+        "externalImports": []
+      },
+      "dom": {
+        "globalQueries": ["document.getElementById('gallery-container')"],
+        "bodyClassWrites": 0,
+        "innerHTML": 0,
+        "globalListeners": ["window:mouseup"]
+      },
+      "execution": { "eval": 0, "newFunction": 0, "dynamicImport": 0, "stringTimers": 0 },
+      "storage": { "localStorage": 0, "sessionStorage": 0, "cookies": 0, "indexedDB": 0 },
+      "observers": [],
+      "risks": [
+        {
+          "level": "high",
+          "finding": "全局 id #gallery-container，与 wf-old-15/16 完全同名；同页多块或双实例时只有第一个容器被增强，且构成重复 id。",
+          "impactOnS3": "root 化 + id 命名空间化；实例 id 模板。",
+          "impactOnS5": "双实例/同页多块回归，第二实例必须保留原生横向滚动。"
+        },
+        {
+          "level": "high",
+          "finding": "非 passive wheel 监听对任何纵向滚轮都 preventDefault 并改写 scrollLeft，悬停期间页面纵向滚动被劫持，滚到两端也不放行；无 touch/pointer 支持，移动端只剩原生滑动。",
+          "impactOnS3": "改 pointer events + 仅在存在横向可滚余量、且无修饰键时拦截；边界放行纵向滚动。",
+          "impactOnS5": "滚动陷阱与键盘可达性 e2e；触摸/移动视口必须能用。"
+        },
+        {
+          "level": "medium",
+          "finding": "window mouseup 常驻无清理；mousedown 状态无 blur/pointercancel 复位，窗口失焦后 isDown 粘滞，下一次进入容器即开始拖动；重复挂载叠加监听。",
+          "impactOnS3": "pointer capture + AbortSignal 注册/清理 + 幂等 init。",
+          "impactOnS5": "交互中断、换页、重复初始化回归。"
+        },
+        {
+          "level": "low",
+          "finding": "起点用 event.pageX - container.offsetLeft，依赖 offsetParent；作用域化/嵌套容器后拖动起点会跳变。",
+          "impactOnS3": "改用 getBoundingClientRect + clientX。",
+          "impactOnS5": "拖动起始位移的视觉回归。"
+        },
+        {
+          "level": "low",
+          "finding": "容器以 [scrollbar-width:none] 隐藏滚动条且 HTML 无可见箭头，无 JS 时仍可原生拖动/触控板滚动但可发现性差；内容本身不隐藏。",
+          "impactOnS3": "提供按钮或键盘焦点等替代滚动入口。",
+          "impactOnS5": "无脚本可用性检查（可滚动区域可达）。"
+        },
+        {
+          "level": "info",
+          "finding": "Ported 注释未给原稿路径/许可，倍数 1.75/1.5 无对照证据；index.html 无 <script> 引用。",
+          "impactOnS3": "来源与幅度均记 unknown。",
+          "impactOnS5": "档案不可复现增强行为。"
+        }
+      ],
+      "verdict": "static-review-complete"
+    },
+    {
+      "id": "wf-old-06",
+      "path": "apps/site-runtime/design-exports/wf-old-06/script.mjs",
+      "bytes": 1435,
+      "sha256": "a408a659a5f017924511eae21c1763dd8ea383bf3a3e29827b7790f27656b446",
+      "portedComment": "// Interaction script for layout wf-old-06 (waterfall-atlas).\n// Ported: category filter (toggle active classes + leading dot, then show/hide items).\n// Not ported: the original grid rebuild — the fragment already holds the rendered output.",
+      "features": [
+        "category filter: class swap on .filter-btn, leading dot insert/remove, inline display:none/block on .masonry-item",
+        "no grid rebuild, no sorting, no paging",
+        "click-only listeners; no window/document listener"
+      ],
+      "network": {
+        "fetch": 0,
+        "xhr": 0,
+        "websocket": 0,
+        "beacon": 0,
+        "urls": [],
+        "externalImports": []
+      },
+      "dom": {
+        "globalQueries": [
+          "document.querySelectorAll('.filter-btn')",
+          "document.querySelectorAll('.masonry-item')"
+        ],
+        "bodyClassWrites": 0,
+        "innerHTML": 0,
+        "globalListeners": []
+      },
+      "execution": { "eval": 0, "newFunction": 0, "dynamicImport": 0, "stringTimers": 0 },
+      "storage": { "localStorage": 0, "sessionStorage": 0, "cookies": 0, "indexedDB": 0 },
+      "observers": [],
+      "risks": [
+        {
+          "level": "high",
+          "finding": "全局 .filter-btn/.masonry-item 查询，与 wf-old-03/09/14 共用同一套类名；同页多块或双实例时筛选互相隐藏条目。",
+          "impactOnS3": "root.querySelectorAll 作用域化，控件与条目以实例根为边界。",
+          "impactOnS5": "同页多筛选块/双实例互不串扰回归。"
+        },
+        {
+          "level": "medium",
+          "finding": "零结果无空态：模板只有 1 个 .masonry-item（architecture），其余 4 个分类点击后整块内容被 display:none 隐藏，只剩空白。",
+          "impactOnS3": "零结果走中性状态卡，保留真实内容入口。",
+          "impactOnS5": "D5 零结果状态验收。"
+        },
+        {
+          "level": "medium",
+          "finding": "原稿的 grid rebuild 未移植，筛选只隐藏 DOM，不重排瀑布流/不更新计数；注释虽声明 'Not ported'，但 UI 计数（72/24/18...）仍为静态值，与可见条目不一致。",
+          "impactOnS3": "明确能力边界：要么只做可见性筛选并隐藏计数，要么实现重排与计数绑定。",
+          "impactOnS5": "计数与可见内容一致性检查。"
+        },
+        {
+          "level": "low",
+          "finding": "用 item.style.display='block' 覆盖原显示类型；若条目未来改为 grid/flex 项会破坏布局；无 init 守卫，重复挂载会重复插删 dot。",
+          "impactOnS3": "改用 hidden 属性/语义类；init 幂等。",
+          "impactOnS5": "布局回归与重复初始化。"
+        },
+        {
+          "level": "info",
+          "finding": "Ported 注释无来源/许可；index.html 尾部仅剩空注释 'Category Filtering Script'，无 <script> 引用。",
+          "impactOnS3": "来源记 unknown。",
+          "impactOnS5": "档案不可复现增强行为。"
+        }
+      ],
+      "verdict": "static-review-complete"
+    },
+    {
+      "id": "wf-old-09",
+      "path": "apps/site-runtime/design-exports/wf-old-09/script.mjs",
+      "bytes": 1533,
+      "sha256": "7ba9758949149adeb68681794dcaf2a194131901c2f77e8c8f6c92a218074049",
+      "portedComment": "// Interaction script for layout wf-old-09 (waterfall-atlas).\n// Ported: category filter (toggle active classes, leading dot and border colours, then show/hide items).\n// Not ported: the original grid rebuild — the fragment already holds the rendered output.",
+      "features": [
+        "category filter: class swap including border colors, leading dot insert/remove, inline display:none/block",
+        "hard-coded arbitrary border utilities border-[#2e3032] / border-[#242526]",
+        "no grid rebuild, no sorting, no paging"
+      ],
+      "network": {
+        "fetch": 0,
+        "xhr": 0,
+        "websocket": 0,
+        "beacon": 0,
+        "urls": [],
+        "externalImports": []
+      },
+      "dom": {
+        "globalQueries": [
+          "document.querySelectorAll('.filter-btn')",
+          "document.querySelectorAll('.masonry-item')"
+        ],
+        "bodyClassWrites": 0,
+        "innerHTML": 0,
+        "globalListeners": []
+      },
+      "execution": { "eval": 0, "newFunction": 0, "dynamicImport": 0, "stringTimers": 0 },
+      "storage": { "localStorage": 0, "sessionStorage": 0, "cookies": 0, "indexedDB": 0 },
+      "observers": [],
+      "risks": [
+        {
+          "level": "high",
+          "finding": "全局 .filter-btn/.masonry-item 查询，与 wf-old-03/06/14 共享类名；同页多块或双实例时互相影响。",
+          "impactOnS3": "root 作用域化 + 实例边界。",
+          "impactOnS5": "多块同页/双实例回归。"
+        },
+        {
+          "level": "medium",
+          "finding": "脚本写死十六进制 arbitrary utilities border-[#2e3032]/border-[#242526]（CSS 中存在对应规则），绕过设计 token，换肤/换族时不会跟随。",
+          "impactOnS3": "替换为语义 token（如 border-surface-variant / border-transparent）。",
+          "impactOnS5": "换肤/主题回归，避免硬编码色值进入基线。"
+        },
+        {
+          "level": "medium",
+          "finding": "零结果无空态：模板只有 1 个 .masonry-item（architecture），其余分类点击后内容全部隐藏。",
+          "impactOnS3": "零结果中性状态卡。",
+          "impactOnS5": "D5 零结果验收。"
+        },
+        {
+          "level": "low",
+          "finding": "原稿 grid rebuild 未移植，筛选只改可见性，不改瀑布流布局；静态计数与可见条目不一致。",
+          "impactOnS3": "明确能力边界并处理计数。",
+          "impactOnS5": "计数一致性检查。"
+        },
+        {
+          "level": "low",
+          "finding": "style.display='block' 覆盖原显示类型；无 init 守卫与清理。",
+          "impactOnS3": "hidden 语义 + 幂等 init。",
+          "impactOnS5": "布局与重复初始化回归。"
+        },
+        {
+          "level": "info",
+          "finding": "Ported 注释无来源/许可；index.html 尾部仅剩空注释 'Filter Script'，无 <script> 引用。",
+          "impactOnS3": "来源记 unknown。",
+          "impactOnS5": "档案不可复现增强行为。"
+        }
+      ],
+      "verdict": "static-review-complete"
+    },
+    {
+      "id": "wf-old-12",
+      "path": "apps/site-runtime/design-exports/wf-old-12/script.mjs",
+      "bytes": 2645,
+      "sha256": "d8eaeb5f705c5aa0a1b911a1adaf139e9a8d1cf52dd77e5fa90304435998f9cc",
+      "portedComment": "// Interaction script for layout wf-old-12 (waterfall-atlas).\n// Ported: filmstrip prev/next buttons, scrubber thumb + frame readout on scroll, scrubber seek.",
+      "features": [
+        "filmstrip prev/next: viewport.scrollBy ±480 with behavior smooth",
+        "scrubber thumb: left px from scroll ratio (clientWidth/scrollWidth/offsetWidth reads)",
+        "frame readout: nearest .strip-item by offsetLeft/offsetWidth, label from data-frame (fixed 'FRAME 001' inside the {{#items}} loop)",
+        "scrubber click seek by click ratio; window resize recompute; updateScrubber() runs once at load"
+      ],
+      "network": {
+        "fetch": 0,
+        "xhr": 0,
+        "websocket": 0,
+        "beacon": 0,
+        "urls": [],
+        "externalImports": []
+      },
+      "dom": {
+        "globalQueries": [
+          "document.getElementById('filmstrip-viewport')",
+          "document.getElementById('strip-prev')",
+          "document.getElementById('strip-next')",
+          "document.getElementById('scrubber-track')",
+          "document.getElementById('scrubber-thumb')",
+          "document.getElementById('thumb-label')",
+          "document.getElementById('track-cursor-frame')",
+          "document.querySelectorAll('.strip-item')"
+        ],
+        "bodyClassWrites": 0,
+        "innerHTML": 0,
+        "globalListeners": ["window:resize"]
+      },
+      "execution": { "eval": 0, "newFunction": 0, "dynamicImport": 0, "stringTimers": 0 },
+      "storage": { "localStorage": 0, "sessionStorage": 0, "cookies": 0, "indexedDB": 0 },
+      "observers": [],
+      "risks": [
+        {
+          "level": "high",
+          "finding": "7 个全局 id + 全局 .strip-item 查询；双实例/同页重复 id 时读数与滑块会驱动错误实例或第一个实例。",
+          "impactOnS3": "全部 root 化，id 命名空间化，查询限制在实例根内。",
+          "impactOnS5": "双实例/多块同页回归。"
+        },
+        {
+          "level": "medium",
+          "finding": "脚本在加载时立即读布局（scrollWidth/clientWidth/offsetWidth/getBoundingClientRect）并写 thumb/读数，未等字体与图片（D4 要求依赖几何时等待实例字体/图片）；首屏测量偏小会留下错误位置。",
+          "impactOnS3": "等待 document.fonts.ready 与图片 decode，或改用 ResizeObserver 在尺寸稳定后重算。",
+          "impactOnS5": "等待字体/图片后的确定性基线；首帧不得出现错位读数。"
+        },
+        {
+          "level": "medium",
+          "finding": "data-frame 在 {{#items}} 循环内被固定为 'FRAME 001'；真实内容重复渲染后所有帧同标签，读数永远 FRAME 001，注释声称的 frame readout 名存实亡。",
+          "impactOnS3": "模板需按 item 生成帧号，或删除读数/改为序号绑定。",
+          "impactOnS5": "语义与视觉一致性验收，不能把固定 001 当正确。"
+        },
+        {
+          "level": "low",
+          "finding": "step = 480 硬编码，与卡片实际宽度无关，prev/next 不按帧对齐；behavior:'smooth' 无视 reduced-motion。",
+          "impactOnS3": "按条目实测宽度计算步进；reduced-motion 时改 auto。",
+          "impactOnS5": "交互步进与 reduced-motion 截图。"
+        },
+        {
+          "level": "low",
+          "finding": "window resize 常驻无清理、无 init 守卫；重复挂载叠加 scroll/resize 处理器。",
+          "impactOnS3": "signal 管理 + 幂等 init。",
+          "impactOnS5": "换页/重复初始化回归。"
+        },
+        {
+          "level": "low",
+          "finding": "无 JS 时 thumb 在 left-0、读数为静态 FRAME 001 / F:01-03，内容与图片全部可见，不隐藏内容，仅读数陈旧。",
+          "impactOnS3": "静态值需与 SSR 初始滚动位置一致或标注为装饰。",
+          "impactOnS5": "无脚本截图与可用性检查。"
+        },
+        {
+          "level": "info",
+          "finding": "Ported 注释无来源/许可；index.html 无 <script> 引用（仅 'Filmstrip Index / Scrub Timeline' 结构注释）。",
+          "impactOnS3": "来源记 unknown。",
+          "impactOnS5": "档案不可复现增强行为。"
+        }
+      ],
+      "verdict": "static-review-complete"
+    },
+    {
+      "id": "wf-old-13",
+      "path": "apps/site-runtime/design-exports/wf-old-13/script.mjs",
+      "bytes": 2749,
+      "sha256": "811f7acf98672a600e8687045a7724cd1cfa56344dd5287d1bb295377a1ef653",
+      "portedComment": "// Interaction script for layout wf-old-13 (waterfall-atlas).\n// Ported: wheel turned into horizontal scroll, scroll-left/right buttons, axis meter readout,\n// dense/compact mode class swap, simulated \"fetch more\" batch.",
+      "features": [
+        "wheel turned into horizontal scroll (deltaY * 1.5, non-passive preventDefault)",
+        "scroll-left/right buttons: scrollBy ±420 smooth",
+        "axis meter readout: scrollLeft / 60 formatted as meters",
+        "dense/compact: only swaps the two buttons' className, no layout change",
+        "simulated fetch more: innerHTML + 600ms setTimeout + scrollBy 300, but #btn-fetch-more does not exist in this fragment (dead branch)"
+      ],
+      "network": {
+        "fetch": 0,
+        "xhr": 0,
+        "websocket": 0,
+        "beacon": 0,
+        "urls": [],
+        "externalImports": []
+      },
+      "dom": {
+        "globalQueries": [
+          "document.getElementById('scroll-container')",
+          "document.getElementById('axis-pos')",
+          "document.getElementById('btn-scroll-left')",
+          "document.getElementById('btn-scroll-right')",
+          "document.getElementById('btn-fetch-more')",
+          "document.getElementById('btn-mode-dense')",
+          "document.getElementById('btn-mode-compact')"
+        ],
+        "bodyClassWrites": 0,
+        "innerHTML": 2,
+        "globalListeners": []
+      },
+      "execution": { "eval": 0, "newFunction": 0, "dynamicImport": 0, "stringTimers": 0 },
+      "storage": { "localStorage": 0, "sessionStorage": 0, "cookies": 0, "indexedDB": 0 },
+      "observers": [],
+      "risks": [
+        {
+          "level": "high",
+          "finding": "7 个全局 id 查询；其中 #btn-fetch-more 在 index.html 中不存在（脚本静默跳过），说明脚本与这份档案并非同一变体或导出缺控件；双实例时 id 亦重复。",
+          "impactOnS3": "root 化全部查询，删除死分支或补齐控件并纳入契约；不要把不存在控件的逻辑带入适配产物。",
+          "impactOnS5": "必须验证缺控件时无异常且 UI 不出现不可兑现的“抓取”入口。"
+        },
+        {
+          "level": "high",
+          "finding": "非 passive wheel + preventDefault 把纵向滚动改为横向；滚动容器占据整块高度，悬停即劫持页面滚动，两端也不放行。",
+          "impactOnS3": "仅在横向可滚动余量存在且无修饰键时拦截，边界放行；改 pointer/wheel 意图判定。",
+          "impactOnS5": "滚动陷阱与键盘可达性 e2e。"
+        },
+        {
+          "level": "medium",
+          "finding": "dense/compact 用整串 className 覆盖两个按钮，丢失既有类/状态；且只换按钮外观，不改变画廊密度，控件与“dense/compact mode”的承诺不符。",
+          "impactOnS3": "用 token 类切换并真正实现密度样式，或移除该控件；className 改写改 classList。",
+          "impactOnS5": "交互真实性与按钮状态截图，避免可点但无效果的控件。"
+        },
+        {
+          "level": "medium",
+          "finding": "模拟 fetch more 用 innerHTML 写 'INDEXING...' + 600ms 假加载，无网络无新增内容；因按钮缺失该分支不可达，注释/代码/HTML 三者不一致。",
+          "impactOnS3": "删除或补真实绑定；innerHTML 改 DOM API 与 i18n 文案。",
+          "impactOnS5": "发布态不得出现假加载态。"
+        },
+        {
+          "level": "low",
+          "finding": "axis 读数以 scrollLeft / 60 换算 'm'，阈值与单位硬编码、无物理意义；无 JS 时静态显示 '00.00m'。",
+          "impactOnS3": "参数化或删除，避免把伪单位带进产品。",
+          "impactOnS5": "无脚本/低滚动位置截图一致性。"
+        },
+        {
+          "level": "low",
+          "finding": "无 init 守卫，重复挂载叠加 wheel/scroll/click；behavior:'smooth' 无视 reduced-motion。",
+          "impactOnS3": "幂等 init + signal 管理 + reduced-motion 分支。",
+          "impactOnS5": "换页/重复初始化与 reduced-motion 回归。"
+        },
+        {
+          "level": "info",
+          "finding": "Ported 注释无来源/许可；index.html 尾部仅剩空注释 'Interactive Scripts (Horizontal Wheel Pan, Navigation & Metrology Telemetry)'，无 <script> 引用。",
+          "impactOnS3": "来源记 unknown，且死分支是脚本与档案不同源的直接证据。",
+          "impactOnS5": "档案不可复现增强行为。"
+        }
+      ],
+      "verdict": "static-review-complete"
+    },
+    {
+      "id": "wf-old-14",
+      "path": "apps/site-runtime/design-exports/wf-old-14/script.mjs",
+      "bytes": 3589,
+      "sha256": "7ab259d4e710fd674ff956a716e46b0a57a78fdee4216c06ef0ea39d54403078",
+      "portedComment": "// Interaction script for layout wf-old-14 (waterfall-atlas).\n// Ported: horizontal scroll progress bar + percentage, slide-left/right buttons, drag-to-scroll\n// (x1.5), wheel turned into horizontal scroll, category filter with show/hide.",
+      "features": [
+        "progress bar width + percentage text from scroll ratio; updateProgress() runs at load",
+        "slide-left/right buttons: scrollBy ±420 smooth",
+        "drag-to-scroll on #scroll-wrapper (x1.5) with cursor-grabbing class",
+        "wheel turned into horizontal scroll (deltaY, non-passive preventDefault)",
+        "category filter: active class + dot, show/hide .photo-card with display and opacity",
+        "window resize + window mouseup listeners"
+      ],
+      "network": {
+        "fetch": 0,
+        "xhr": 0,
+        "websocket": 0,
+        "beacon": 0,
+        "urls": [],
+        "externalImports": []
+      },
+      "dom": {
+        "globalQueries": [
+          "document.getElementById('scroll-wrapper')",
+          "document.getElementById('scroll-progress-bar')",
+          "document.getElementById('scroll-percentage')",
+          "document.getElementById('slide-left')",
+          "document.getElementById('slide-right')",
+          "document.querySelectorAll('.filter-btn')",
+          "document.querySelectorAll('.photo-card')"
+        ],
+        "bodyClassWrites": 0,
+        "innerHTML": 0,
+        "globalListeners": ["window:resize", "window:mouseup"]
+      },
+      "execution": { "eval": 0, "newFunction": 0, "dynamicImport": 0, "stringTimers": 0 },
+      "storage": { "localStorage": 0, "sessionStorage": 0, "cookies": 0, "indexedDB": 0 },
+      "observers": [],
+      "risks": [
+        {
+          "level": "high",
+          "finding": "5 个全局 id + 全局 .filter-btn/.photo-card 查询；与 wf-old-03/06/09 共用 filter 类名，同页多块或双实例时筛选互相隐藏。",
+          "impactOnS3": "root 作用域化，控件/条目以实例根为界。",
+          "impactOnS5": "同页多筛选块/双实例回归。"
+        },
+        {
+          "level": "high",
+          "finding": "非 passive wheel + preventDefault 劫持纵向滚动（同 05/13），且无 touch/pointer 支持。",
+          "impactOnS3": "边界放行、修饰键、pointer 事件。",
+          "impactOnS5": "滚动可达性与触摸视口回归。"
+        },
+        {
+          "level": "medium",
+          "finding": "加载时 updateProgress() 覆盖 HTML 静态 '15%'；无 JS 时进度条与百分比恒为 15%，与真实滚动位置不符，属静态占位。",
+          "impactOnS3": "SSR 输出真实进度或初始隐藏进度指示，由脚本接管后显示。",
+          "impactOnS5": "无脚本与脚本首帧进度显示一致性。"
+        },
+        {
+          "level": "medium",
+          "finding": "筛选显示时写 display:block 与 opacity:1，隐藏只写 display:none；不恢复原 display 类型（当前卡片无 display:flex 尚可），展示逻辑与类名/布局耦合。",
+          "impactOnS3": "改用 hidden 语义类；不要用内联 opacity 作为状态。",
+          "impactOnS5": "布局回归与状态一致性。"
+        },
+        {
+          "level": "medium",
+          "finding": "window resize/mouseup 常驻无清理；无 init 守卫，重复挂载叠加监听；拖动状态在窗口失焦后不复位。",
+          "impactOnS3": "signal 管理 + 幂等 init + pointer capture。",
+          "impactOnS5": "换页/重复初始化/交互中断回归。"
+        },
+        {
+          "level": "low",
+          "finding": "拖动起点用 pageX - offsetLeft，作用域化后可能跳变。",
+          "impactOnS3": "getBoundingClientRect + clientX。",
+          "impactOnS5": "拖动起始位移视觉回归。"
+        },
+        {
+          "level": "info",
+          "finding": "Ported 注释无来源/许可；index.html 尾部仅剩空注释 'Drag Scroll, Filter, and Progress Tracker Script'，无 <script> 引用。",
+          "impactOnS3": "来源记 unknown。",
+          "impactOnS5": "档案不可复现增强行为。"
+        }
+      ],
+      "verdict": "static-review-complete"
+    },
+    {
+      "id": "wf-old-15",
+      "path": "apps/site-runtime/design-exports/wf-old-15/script.mjs",
+      "bytes": 1127,
+      "sha256": "c71331896db1b5c70f8da9266b77b4425d9975a01f4696dc73ca40c6ec17e07a",
+      "portedComment": "// Interaction script for layout wf-old-15 (waterfall-atlas).\n// Ported: drag-to-scroll (x1.5) and vertical wheel turned into horizontal scroll.",
+      "features": [
+        "drag-to-scroll on #gallery-container (walk multiplier 1.5)",
+        "vertical wheel converted to horizontal scroll (deltaY 1.0) with non-passive preventDefault",
+        "mouse only: mousedown/mousemove/mouseleave + window mouseup; no touch/pointer events",
+        "script body is byte-identical to wf-old-16 except the id in the first comment line"
+      ],
+      "network": {
+        "fetch": 0,
+        "xhr": 0,
+        "websocket": 0,
+        "beacon": 0,
+        "urls": [],
+        "externalImports": []
+      },
+      "dom": {
+        "globalQueries": ["document.getElementById('gallery-container')"],
+        "bodyClassWrites": 0,
+        "innerHTML": 0,
+        "globalListeners": ["window:mouseup"]
+      },
+      "execution": { "eval": 0, "newFunction": 0, "dynamicImport": 0, "stringTimers": 0 },
+      "storage": { "localStorage": 0, "sessionStorage": 0, "cookies": 0, "indexedDB": 0 },
+      "observers": [],
+      "risks": [
+        {
+          "level": "high",
+          "finding": "#gallery-container 全局 id，与 wf-old-05/16 同名；双实例/同页多块时只有第一个被增强并产生重复 id。",
+          "impactOnS3": "root 化 + id 命名空间化。",
+          "impactOnS5": "双实例回归，第二实例保留原生滚动。"
+        },
+        {
+          "level": "high",
+          "finding": "非 passive wheel 拦截所有纵向滚轮并改写 scrollLeft，悬停即劫持页面滚动，两端不放行。",
+          "impactOnS3": "边界放行与修饰键判断。",
+          "impactOnS5": "滚动可达性 e2e。"
+        },
+        {
+          "level": "medium",
+          "finding": "window mouseup 常驻无清理；isDown 无 blur/pointercancel 复位，失焦后粘滞；无 init 守卫。",
+          "impactOnS3": "pointer capture + AbortSignal + 幂等 init。",
+          "impactOnS5": "交互中断/换页/重复初始化回归。"
+        },
+        {
+          "level": "low",
+          "finding": "无 touch/pointer 支持、无可见箭头且滚动条被隐藏，无 JS 时可发现性差但内容可见；起点用 pageX - offsetLeft，作用域化后可能跳变。",
+          "impactOnS3": "pointer events + 替代滚动入口 + getBoundingClientRect。",
+          "impactOnS5": "无脚本可用性与移动视口回归。"
+        },
+        {
+          "level": "info",
+          "finding": "Ported 注释无来源/许可；index.html 无 <script> 引用；与 wf-old-16 逐字节相同、与 wf-old-05 仅差倍数/注释，三者原始关系未知。",
+          "impactOnS3": "来源记 unknown，需与 05/16 一起做去重与来源判定。",
+          "impactOnS5": "档案不可复现增强行为。"
+        }
+      ],
+      "verdict": "static-review-complete"
+    },
+    {
+      "id": "wf-old-16",
+      "path": "apps/site-runtime/design-exports/wf-old-16/script.mjs",
+      "bytes": 1127,
+      "sha256": "479f5780f3459c996e69eb5ca28b293c34559dfa0bcabe21c91985431a780f04",
+      "portedComment": "// Interaction script for layout wf-old-16 (waterfall-atlas).\n// Ported: drag-to-scroll (x1.5) and vertical wheel turned into horizontal scroll.",
+      "features": [
+        "drag-to-scroll on #gallery-container (walk multiplier 1.5)",
+        "vertical wheel converted to horizontal scroll (deltaY 1.0) with non-passive preventDefault",
+        "mouse only: mousedown/mousemove/mouseleave + window mouseup; no touch/pointer events",
+        "script body is byte-identical to wf-old-15 except the id in the first comment line"
+      ],
+      "network": {
+        "fetch": 0,
+        "xhr": 0,
+        "websocket": 0,
+        "beacon": 0,
+        "urls": [],
+        "externalImports": []
+      },
+      "dom": {
+        "globalQueries": ["document.getElementById('gallery-container')"],
+        "bodyClassWrites": 0,
+        "innerHTML": 0,
+        "globalListeners": ["window:mouseup"]
+      },
+      "execution": { "eval": 0, "newFunction": 0, "dynamicImport": 0, "stringTimers": 0 },
+      "storage": { "localStorage": 0, "sessionStorage": 0, "cookies": 0, "indexedDB": 0 },
+      "observers": [],
+      "risks": [
+        {
+          "level": "high",
+          "finding": "#gallery-container 全局 id，与 wf-old-05/15 同名；双实例/同页多块时只有第一个被增强并产生重复 id。",
+          "impactOnS3": "root 化 + id 命名空间化。",
+          "impactOnS5": "双实例回归，第二实例保留原生滚动。"
+        },
+        {
+          "level": "high",
+          "finding": "非 passive wheel 拦截所有纵向滚轮并改写 scrollLeft，悬停即劫持页面滚动，两端不放行。",
+          "impactOnS3": "边界放行与修饰键判断。",
+          "impactOnS5": "滚动可达性 e2e。"
+        },
+        {
+          "level": "medium",
+          "finding": "window mouseup 常驻无清理；isDown 无 blur/pointercancel 复位，失焦后粘滞；无 init 守卫。",
+          "impactOnS3": "pointer capture + AbortSignal + 幂等 init。",
+          "impactOnS5": "交互中断/换页/重复初始化回归。"
+        },
+        {
+          "level": "low",
+          "finding": "无 touch/pointer 支持、无可见箭头且滚动条被隐藏，无 JS 时可发现性差但内容可见；起点用 pageX - offsetLeft，作用域化后可能跳变。",
+          "impactOnS3": "pointer events + 替代滚动入口 + getBoundingClientRect。",
+          "impactOnS5": "无脚本可用性与移动视口回归。"
+        },
+        {
+          "level": "info",
+          "finding": "Ported 注释无来源/许可；index.html 无 <script> 引用；与 wf-old-15 逐字节相同、与 wf-old-05 仅差倍数/注释，三者原始关系未知。",
+          "impactOnS3": "来源记 unknown，需与 05/15 一起做去重与来源判定。",
+          "impactOnS5": "档案不可复现增强行为。"
+        }
+      ],
+      "verdict": "static-review-complete"
+    }
+  ],
+  "summary": {
+    "count": 12,
+    "totalBytes": 21477,
+    "withNetwork": 0,
+    "withGlobalDom": 12,
+    "withDynamicExecution": 0,
+    "withStorage": 0,
+    "highestRisk": "全局 DOM 作用域缺失（12/12 使用 document.getElementById/querySelectorAll；wf-old-03/06/09/14 共享 .filter-btn/.masonry-item/.photo-card 类名，wf-old-05/15/16 共享 #gallery-container），叠加 wf-old-05/13/14/15/16 的非 passive wheel 纵向滚动劫持；wf-old-13 的 #btn-fetch-more 死分支证明脚本与档案并非同一变体。",
+    "unknowns": [
+      "12 份 Ported 注释均未给出原始文件路径、URL、作者或许可，逐字来源不可证；HTML 里只剩 'Interactive ... Script' 一类空注释，脚本拆分过程无人可证。",
+      "12 份 index.html 均无 <script> 引用（0 个），档案无法复现增强行为；原导出是否内联脚本、运行时是否可用，unknown。",
+      "fp-new-25 与 fp-old-30 的 HTML/CSS sha256 完全相同、脚本仅注释 id 不同：是同一原稿的重复导出还是两份独立原稿，unknown。",
+      "wf-old-15 与 wf-old-16 脚本逐字节相同（仅首行 id 注释不同），并与 wf-old-05 仅差倍数/注释；三者原始关系 unknown。",
+      "wf-old-13 脚本引用的 #btn-fetch-more 在 HTML 中不存在：是导出缺控件，还是脚本取自另一版式变体，unknown。",
+      "Material Symbols 图标字体未随块出现（12 份 CSS 均无 @font-face、HTML 无字体 link），脚本注入的图标标记实际呈现（字形或字面连字）依赖 B1 字体清单，unknown。",
+      "触摸设备上的拖拽/横滚行为未知：12 份均无 touch/pointer 事件，仅 wf-old-05/14/15/16 依赖鼠标事件。",
+      "wf-old-12 的 data-frame 在 {{#items}} 循环内固定为 'FRAME 001'，真实内容渲染后的帧号来源 unknown。",
+      "脚本在适配产物中的加载方式（module/defer、DOM ready 时机）与重复初始化防护，S3 尚未定义。",
+      "Ported 常数（1.75/1.5、step 480、±420、600/800/900ms、scrollLeft/60）与原稿实际交互幅度是否一致，unknown。"
+    ]
+  }
+}

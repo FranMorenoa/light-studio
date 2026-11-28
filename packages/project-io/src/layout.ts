@@ -38,6 +38,8 @@ import {
   publicDirPath,
   txnDirPath,
   worksDirPath,
+  compositionsDirPath,
+  migrationsDirPath,
 } from './paths.js';
 
 /** 条目类型。 */
@@ -79,6 +81,8 @@ export const PROJECT_LAYOUT: readonly LayoutEntry[] = [
   entry([ASSETS_DIR_NAME, PUBLIC_DIR_NAME], 'directory', 'rebuildable', publicDirPath),
   entry([DRAFTS_DIR_NAME], 'directory', 'rebuildable', draftsDirPath),
   entry([TXN_DIR_NAME], 'directory', 'rebuildable', txnDirPath),
+  entry(['compositions'], 'directory', 'optional', compositionsDirPath),
+  entry(['migrations'], 'directory', 'optional', migrationsDirPath),
   entry([CONTENT_DIR_NAME, 'assets.json'], 'file', 'optional', (root) =>
     join(root, CONTENT_DIR_NAME, 'assets.json'),
   ),
@@ -127,7 +131,7 @@ async function describe(
  * 校验项目目录结构。**只读**，不建目录、不修、不删。
  *
  * 它是「能不能打开这个项目」的前置判断，所以不返回 `Result`：缺目录不是诊断
- * （diagnostics.md 的 46 条 code 里没有「缺目录」），上层按 `complete` 决定报
+ * （diagnostics.md 的业务 code 表里没有「缺目录」），上层按 `complete` 决定报
  * `errorKind: 'precondition'`。
  */
 export async function checkProjectLayout(root: string): Promise<LayoutCheck> {

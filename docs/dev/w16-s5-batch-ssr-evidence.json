@@ -1,0 +1,2849 @@
+{
+  "schemaVersion": 1,
+  "domain": "A",
+  "head": "ef29e08581c124ae2ff48f40c2bfced289c624a0",
+  "generatedAt": "2026-11-05T02:49:27.132Z",
+  "worktree": "E:\\project\\code\\Photography\\w16-s5-block-runtime",
+  "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+  "suite": "S5 batch SSR review matrix",
+  "purpose": "在已验收的 S4 解析层与 S3 适配产物之上，为 85 项 review-only 声明补充 SSR 级批量矩阵，只断言真实渲染入口链的输出。",
+  "sourceCounts": {
+    "reviewDeclarations": 85,
+    "indexed": 63,
+    "repeat": 22,
+    "context": 45,
+    "works": 40,
+    "s3Total": 101,
+    "s3Adapted": 85,
+    "s3Rejected": 16,
+    "productionApproved": 0,
+    "productionQuarantined": 101,
+    "rejectionKinds": {
+      "html-reference": 15,
+      "selector-global": 1
+    },
+    "explanation": "计数由 review content 与 S3 矩阵现场推导：85 = 63 indexed + 22 repeat = 45 context + 40 works；101 = 85 adapted + 16 rejected；productionApproved 为 0。"
+  },
+  "coverageLegend": {
+    "content-markers": "按适配 HTML 标记的文档顺序核对图片 URL 数量与顺序，并核对 alt/title/counter/index 文本值。",
+    "photo-order": "works 绑定顺序决定渲染顺序，反向绑定得到作品级整体反向的 URL 序列。",
+    "members-order": "context 当前作品成员顺序决定渲染顺序，反向成员得到成员级整体反向的 URL 序列。",
+    "cover": "单图作品取自身素材；组照取 coverAssetId，缺省回退首个成员；cover 不随顺序变化。",
+    "instance-id": "section id=block-<id>、data-block-instance 与 data-psb-instance=i-<id> 一致且唯一。",
+    "css-namespace": "CSS 使用 i-<id> 命名空间与 --i-<id>- 变量前缀，HTML 链接 /photos/ 下的块样式。",
+    "clean-markup": "SSR 输出不含 {{ }} 残留、不含 w16s3- 适配命名空间、不含 originals/private 路径。",
+    "no-diagnostics": "解析无诊断，contentReady 为 true，publishable 为 false（review-only）。",
+    "content-ready": "内容就绪、块状态与绑定计数符合真实实现。",
+    "production-refusal": "以 purpose=production 走真实入口，断言 block.incompatible/review-only、contentReady=false、rendered.ok=false。",
+    "neutral-empty": "空绑定：warning block.empty、mode=neutral-empty、块状态 neutral-empty、渲染 data-neutral-state=empty 且无图片 URL。",
+    "neutral-invalid": "未确认不足/溢出：块状态 blocked，review SSR 渲染 data-neutral-state=invalid 且无图片 URL。",
+    "binding-boundary": "绑定边界：indexed count-1 与 count+1 的真实 insufficient/overflow 语义；repeat 的 0、1、3 项。",
+    "duplicate-instance": "同页重复实例：两个实例都渲染、实例 ID 与命名空间唯一、各自 scoped CSS 不串味。",
+    "resource-failure": "资源缺失：缺 assetFiles 或无匹配 bundle 时 review 输出 invalid，绝不转为生产成功。",
+    "counts-isolation": "计数与拒收隔离：85/63/22/45/40 由声明推导，S3 101=85+16，16 个拒收块不在任何成功输入中。"
+  },
+  "scenarios": [
+    {
+      "id": "A-SSR-fp-new-03-baseline",
+      "blockId": "fp-new-03",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 2,
+      "baselineItemCount": 2,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-03 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-03 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-03 instances sharing one current work context",
+        "boundary": "applies fp-new-03 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-04-baseline",
+      "blockId": "fp-new-04",
+      "inputType": "context",
+      "projectionMode": "repeat",
+      "imageCount": null,
+      "baselineItemCount": 4,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-04 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-04 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-04 instances sharing one current work context",
+        "boundary": "renders fp-new-04 repeat empty, single and multi bindings",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-05-baseline",
+      "blockId": "fp-new-05",
+      "inputType": "works",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-05 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-05 works photo order when the binding is reversed",
+        "cover": "renders fp-new-05 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two fp-new-05 instances with different works bindings",
+        "boundary": "applies fp-new-05 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-06-baseline",
+      "blockId": "fp-new-06",
+      "inputType": "context",
+      "projectionMode": "repeat",
+      "imageCount": null,
+      "baselineItemCount": 4,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-06 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-06 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-06 instances sharing one current work context",
+        "boundary": "renders fp-new-06 repeat empty, single and multi bindings",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-07-baseline",
+      "blockId": "fp-new-07",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 2,
+      "baselineItemCount": 2,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-07 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-07 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-07 instances sharing one current work context",
+        "boundary": "applies fp-new-07 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-08-baseline",
+      "blockId": "fp-new-08",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 2,
+      "baselineItemCount": 2,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-08 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-08 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-08 instances sharing one current work context",
+        "boundary": "applies fp-new-08 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-09-baseline",
+      "blockId": "fp-new-09",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-09 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-09 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-09 instances sharing one current work context",
+        "boundary": "applies fp-new-09 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-10-baseline",
+      "blockId": "fp-new-10",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-10 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-10 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-10 instances sharing one current work context",
+        "boundary": "applies fp-new-10 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-11-baseline",
+      "blockId": "fp-new-11",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-11 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-11 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-11 instances sharing one current work context",
+        "boundary": "applies fp-new-11 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-12-baseline",
+      "blockId": "fp-new-12",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-12 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-12 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-12 instances sharing one current work context",
+        "boundary": "applies fp-new-12 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-13-baseline",
+      "blockId": "fp-new-13",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-13 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-13 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-13 instances sharing one current work context",
+        "boundary": "applies fp-new-13 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-17-baseline",
+      "blockId": "fp-new-17",
+      "inputType": "works",
+      "projectionMode": "repeat",
+      "imageCount": null,
+      "baselineItemCount": 4,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-17 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-17 works photo order when the binding is reversed",
+        "cover": "renders fp-new-17 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two fp-new-17 instances with different works bindings",
+        "boundary": "renders fp-new-17 repeat empty, single and multi bindings",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-18-baseline",
+      "blockId": "fp-new-18",
+      "inputType": "works",
+      "projectionMode": "repeat",
+      "imageCount": null,
+      "baselineItemCount": 4,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-18 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-18 works photo order when the binding is reversed",
+        "cover": "renders fp-new-18 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two fp-new-18 instances with different works bindings",
+        "boundary": "renders fp-new-18 repeat empty, single and multi bindings",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-19-baseline",
+      "blockId": "fp-new-19",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-19 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-19 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-19 instances sharing one current work context",
+        "boundary": "applies fp-new-19 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-20-baseline",
+      "blockId": "fp-new-20",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-20 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-20 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-20 instances sharing one current work context",
+        "boundary": "applies fp-new-20 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-22-baseline",
+      "blockId": "fp-new-22",
+      "inputType": "works",
+      "projectionMode": "repeat",
+      "imageCount": null,
+      "baselineItemCount": 4,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-22 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-22 works photo order when the binding is reversed",
+        "cover": "renders fp-new-22 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two fp-new-22 instances with different works bindings",
+        "boundary": "renders fp-new-22 repeat empty, single and multi bindings",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-23-baseline",
+      "blockId": "fp-new-23",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-23 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-23 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-23 instances sharing one current work context",
+        "boundary": "applies fp-new-23 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-24-baseline",
+      "blockId": "fp-new-24",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-24 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-24 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-24 instances sharing one current work context",
+        "boundary": "applies fp-new-24 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-25-baseline",
+      "blockId": "fp-new-25",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-25 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-25 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-25 instances sharing one current work context",
+        "boundary": "applies fp-new-25 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-26-baseline",
+      "blockId": "fp-new-26",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 2,
+      "baselineItemCount": 2,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-26 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-26 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-26 instances sharing one current work context",
+        "boundary": "applies fp-new-26 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-27-baseline",
+      "blockId": "fp-new-27",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 2,
+      "baselineItemCount": 2,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-27 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-27 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-27 instances sharing one current work context",
+        "boundary": "applies fp-new-27 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-28-baseline",
+      "blockId": "fp-new-28",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 2,
+      "baselineItemCount": 2,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-28 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-28 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-28 instances sharing one current work context",
+        "boundary": "applies fp-new-28 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-29-baseline",
+      "blockId": "fp-new-29",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 5,
+      "baselineItemCount": 5,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-29 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-29 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-29 instances sharing one current work context",
+        "boundary": "applies fp-new-29 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-30-baseline",
+      "blockId": "fp-new-30",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 2,
+      "baselineItemCount": 2,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-30 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-30 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-30 instances sharing one current work context",
+        "boundary": "applies fp-new-30 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-31-baseline",
+      "blockId": "fp-new-31",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 2,
+      "baselineItemCount": 2,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-31 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-31 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-31 instances sharing one current work context",
+        "boundary": "applies fp-new-31 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-32-baseline",
+      "blockId": "fp-new-32",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 2,
+      "baselineItemCount": 2,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-32 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-32 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-32 instances sharing one current work context",
+        "boundary": "applies fp-new-32 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-33-baseline",
+      "blockId": "fp-new-33",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 2,
+      "baselineItemCount": 2,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-33 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-33 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-33 instances sharing one current work context",
+        "boundary": "applies fp-new-33 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-34-baseline",
+      "blockId": "fp-new-34",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 3,
+      "baselineItemCount": 3,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-34 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-34 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-34 instances sharing one current work context",
+        "boundary": "applies fp-new-34 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-35-baseline",
+      "blockId": "fp-new-35",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 3,
+      "baselineItemCount": 3,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-35 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-35 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-35 instances sharing one current work context",
+        "boundary": "applies fp-new-35 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-36-baseline",
+      "blockId": "fp-new-36",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 2,
+      "baselineItemCount": 2,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-36 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-36 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-36 instances sharing one current work context",
+        "boundary": "applies fp-new-36 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-37-baseline",
+      "blockId": "fp-new-37",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 3,
+      "baselineItemCount": 3,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-37 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-37 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-37 instances sharing one current work context",
+        "boundary": "applies fp-new-37 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-38-baseline",
+      "blockId": "fp-new-38",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 2,
+      "baselineItemCount": 2,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-38 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-38 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-38 instances sharing one current work context",
+        "boundary": "applies fp-new-38 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-39-baseline",
+      "blockId": "fp-new-39",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 2,
+      "baselineItemCount": 2,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-39 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-39 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-39 instances sharing one current work context",
+        "boundary": "applies fp-new-39 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-40-baseline",
+      "blockId": "fp-new-40",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-40 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-40 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-40 instances sharing one current work context",
+        "boundary": "applies fp-new-40 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-41-baseline",
+      "blockId": "fp-new-41",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 2,
+      "baselineItemCount": 2,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-41 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-41 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-41 instances sharing one current work context",
+        "boundary": "applies fp-new-41 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-44-baseline",
+      "blockId": "fp-new-44",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 2,
+      "baselineItemCount": 2,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-44 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-44 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-44 instances sharing one current work context",
+        "boundary": "applies fp-new-44 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-45-baseline",
+      "blockId": "fp-new-45",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-45 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-45 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-45 instances sharing one current work context",
+        "boundary": "applies fp-new-45 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-47-baseline",
+      "blockId": "fp-new-47",
+      "inputType": "context",
+      "projectionMode": "repeat",
+      "imageCount": null,
+      "baselineItemCount": 4,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-47 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-47 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-47 instances sharing one current work context",
+        "boundary": "renders fp-new-47 repeat empty, single and multi bindings",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-48-baseline",
+      "blockId": "fp-new-48",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 2,
+      "baselineItemCount": 2,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-48 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-48 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-48 instances sharing one current work context",
+        "boundary": "applies fp-new-48 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-new-49-baseline",
+      "blockId": "fp-new-49",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 2,
+      "baselineItemCount": 2,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-new-49 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-new-49 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-new-49 instances sharing one current work context",
+        "boundary": "applies fp-new-49 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-old-17-baseline",
+      "blockId": "fp-old-17",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-old-17 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-old-17 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-old-17 instances sharing one current work context",
+        "boundary": "applies fp-old-17 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-old-20-baseline",
+      "blockId": "fp-old-20",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-old-20 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-old-20 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-old-20 instances sharing one current work context",
+        "boundary": "applies fp-old-20 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-old-21-baseline",
+      "blockId": "fp-old-21",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-old-21 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-old-21 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-old-21 instances sharing one current work context",
+        "boundary": "applies fp-old-21 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-old-24-baseline",
+      "blockId": "fp-old-24",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-old-24 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-old-24 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-old-24 instances sharing one current work context",
+        "boundary": "applies fp-old-24 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-old-25-baseline",
+      "blockId": "fp-old-25",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-old-25 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-old-25 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-old-25 instances sharing one current work context",
+        "boundary": "applies fp-old-25 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-old-26-baseline",
+      "blockId": "fp-old-26",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-old-26 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-old-26 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-old-26 instances sharing one current work context",
+        "boundary": "applies fp-old-26 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-old-28-baseline",
+      "blockId": "fp-old-28",
+      "inputType": "context",
+      "projectionMode": "repeat",
+      "imageCount": null,
+      "baselineItemCount": 4,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-old-28 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-old-28 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-old-28 instances sharing one current work context",
+        "boundary": "renders fp-old-28 repeat empty, single and multi bindings",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-old-30-baseline",
+      "blockId": "fp-old-30",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-old-30 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-old-30 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-old-30 instances sharing one current work context",
+        "boundary": "applies fp-old-30 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-fp-old-31-baseline",
+      "blockId": "fp-old-31",
+      "inputType": "context",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders fp-old-31 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "members-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses fp-old-31 members photo order when the current work members are reversed",
+        "cover": null,
+        "duplicateInstances": "renders two fp-old-31 instances sharing one current work context",
+        "boundary": "applies fp-old-31 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "notApplicable"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-hl-new-50-baseline",
+      "blockId": "hl-new-50",
+      "inputType": "works",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders hl-new-50 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses hl-new-50 works photo order when the binding is reversed",
+        "cover": "renders hl-new-50 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two hl-new-50 instances with different works bindings",
+        "boundary": "applies hl-new-50 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-hl-new-51-baseline",
+      "blockId": "hl-new-51",
+      "inputType": "works",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders hl-new-51 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses hl-new-51 works photo order when the binding is reversed",
+        "cover": "renders hl-new-51 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two hl-new-51 instances with different works bindings",
+        "boundary": "applies hl-new-51 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-hl-new-52-baseline",
+      "blockId": "hl-new-52",
+      "inputType": "works",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders hl-new-52 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses hl-new-52 works photo order when the binding is reversed",
+        "cover": "renders hl-new-52 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two hl-new-52 instances with different works bindings",
+        "boundary": "applies hl-new-52 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-hl-new-53-baseline",
+      "blockId": "hl-new-53",
+      "inputType": "works",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders hl-new-53 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses hl-new-53 works photo order when the binding is reversed",
+        "cover": "renders hl-new-53 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two hl-new-53 instances with different works bindings",
+        "boundary": "applies hl-new-53 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-hl-new-54-baseline",
+      "blockId": "hl-new-54",
+      "inputType": "works",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders hl-new-54 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses hl-new-54 works photo order when the binding is reversed",
+        "cover": "renders hl-new-54 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two hl-new-54 instances with different works bindings",
+        "boundary": "applies hl-new-54 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-hl-new-55-baseline",
+      "blockId": "hl-new-55",
+      "inputType": "works",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders hl-new-55 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses hl-new-55 works photo order when the binding is reversed",
+        "cover": "renders hl-new-55 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two hl-new-55 instances with different works bindings",
+        "boundary": "applies hl-new-55 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-hl-new-56-baseline",
+      "blockId": "hl-new-56",
+      "inputType": "works",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders hl-new-56 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses hl-new-56 works photo order when the binding is reversed",
+        "cover": "renders hl-new-56 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two hl-new-56 instances with different works bindings",
+        "boundary": "applies hl-new-56 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-hl-new-57-baseline",
+      "blockId": "hl-new-57",
+      "inputType": "works",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders hl-new-57 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses hl-new-57 works photo order when the binding is reversed",
+        "cover": "renders hl-new-57 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two hl-new-57 instances with different works bindings",
+        "boundary": "applies hl-new-57 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-hl-new-58-baseline",
+      "blockId": "hl-new-58",
+      "inputType": "works",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders hl-new-58 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses hl-new-58 works photo order when the binding is reversed",
+        "cover": "renders hl-new-58 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two hl-new-58 instances with different works bindings",
+        "boundary": "applies hl-new-58 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-hl-new-59-baseline",
+      "blockId": "hl-new-59",
+      "inputType": "works",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders hl-new-59 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses hl-new-59 works photo order when the binding is reversed",
+        "cover": "renders hl-new-59 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two hl-new-59 instances with different works bindings",
+        "boundary": "applies hl-new-59 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-hl-new-61-baseline",
+      "blockId": "hl-new-61",
+      "inputType": "works",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders hl-new-61 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses hl-new-61 works photo order when the binding is reversed",
+        "cover": "renders hl-new-61 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two hl-new-61 instances with different works bindings",
+        "boundary": "applies hl-new-61 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-hl-new-62-baseline",
+      "blockId": "hl-new-62",
+      "inputType": "works",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders hl-new-62 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses hl-new-62 works photo order when the binding is reversed",
+        "cover": "renders hl-new-62 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two hl-new-62 instances with different works bindings",
+        "boundary": "applies hl-new-62 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-hl-new-63-baseline",
+      "blockId": "hl-new-63",
+      "inputType": "works",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders hl-new-63 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses hl-new-63 works photo order when the binding is reversed",
+        "cover": "renders hl-new-63 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two hl-new-63 instances with different works bindings",
+        "boundary": "applies hl-new-63 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-hl-new-64-baseline",
+      "blockId": "hl-new-64",
+      "inputType": "works",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders hl-new-64 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses hl-new-64 works photo order when the binding is reversed",
+        "cover": "renders hl-new-64 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two hl-new-64 instances with different works bindings",
+        "boundary": "applies hl-new-64 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-hl-new-65-baseline",
+      "blockId": "hl-new-65",
+      "inputType": "works",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders hl-new-65 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses hl-new-65 works photo order when the binding is reversed",
+        "cover": "renders hl-new-65 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two hl-new-65 instances with different works bindings",
+        "boundary": "applies hl-new-65 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-hl-new-66-baseline",
+      "blockId": "hl-new-66",
+      "inputType": "works",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders hl-new-66 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses hl-new-66 works photo order when the binding is reversed",
+        "cover": "renders hl-new-66 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two hl-new-66 instances with different works bindings",
+        "boundary": "applies hl-new-66 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-hl-new-67-baseline",
+      "blockId": "hl-new-67",
+      "inputType": "works",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders hl-new-67 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses hl-new-67 works photo order when the binding is reversed",
+        "cover": "renders hl-new-67 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two hl-new-67 instances with different works bindings",
+        "boundary": "applies hl-new-67 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-hl-new-68-baseline",
+      "blockId": "hl-new-68",
+      "inputType": "works",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders hl-new-68 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses hl-new-68 works photo order when the binding is reversed",
+        "cover": "renders hl-new-68 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two hl-new-68 instances with different works bindings",
+        "boundary": "applies hl-new-68 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-hl-new-69-baseline",
+      "blockId": "hl-new-69",
+      "inputType": "works",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders hl-new-69 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses hl-new-69 works photo order when the binding is reversed",
+        "cover": "renders hl-new-69 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two hl-new-69 instances with different works bindings",
+        "boundary": "applies hl-new-69 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-hl-new-70-baseline",
+      "blockId": "hl-new-70",
+      "inputType": "works",
+      "projectionMode": "indexed",
+      "imageCount": 1,
+      "baselineItemCount": 1,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders hl-new-70 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses hl-new-70 works photo order when the binding is reversed",
+        "cover": "renders hl-new-70 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two hl-new-70 instances with different works bindings",
+        "boundary": "applies hl-new-70 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-wf-old-01-baseline",
+      "blockId": "wf-old-01",
+      "inputType": "works",
+      "projectionMode": "repeat",
+      "imageCount": null,
+      "baselineItemCount": 4,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders wf-old-01 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses wf-old-01 works photo order when the binding is reversed",
+        "cover": "renders wf-old-01 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two wf-old-01 instances with different works bindings",
+        "boundary": "renders wf-old-01 repeat empty, single and multi bindings",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-wf-old-02-baseline",
+      "blockId": "wf-old-02",
+      "inputType": "works",
+      "projectionMode": "indexed",
+      "imageCount": 22,
+      "baselineItemCount": 22,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders wf-old-02 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses wf-old-02 works photo order when the binding is reversed",
+        "cover": "renders wf-old-02 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two wf-old-02 instances with different works bindings",
+        "boundary": "applies wf-old-02 indexed shortfall and overflow semantics",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-wf-old-03-baseline",
+      "blockId": "wf-old-03",
+      "inputType": "works",
+      "projectionMode": "repeat",
+      "imageCount": null,
+      "baselineItemCount": 4,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders wf-old-03 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses wf-old-03 works photo order when the binding is reversed",
+        "cover": "renders wf-old-03 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two wf-old-03 instances with different works bindings",
+        "boundary": "renders wf-old-03 repeat empty, single and multi bindings",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-wf-old-04-baseline",
+      "blockId": "wf-old-04",
+      "inputType": "works",
+      "projectionMode": "repeat",
+      "imageCount": null,
+      "baselineItemCount": 4,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders wf-old-04 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses wf-old-04 works photo order when the binding is reversed",
+        "cover": "renders wf-old-04 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two wf-old-04 instances with different works bindings",
+        "boundary": "renders wf-old-04 repeat empty, single and multi bindings",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-wf-old-05-baseline",
+      "blockId": "wf-old-05",
+      "inputType": "works",
+      "projectionMode": "repeat",
+      "imageCount": null,
+      "baselineItemCount": 4,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders wf-old-05 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses wf-old-05 works photo order when the binding is reversed",
+        "cover": "renders wf-old-05 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two wf-old-05 instances with different works bindings",
+        "boundary": "renders wf-old-05 repeat empty, single and multi bindings",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-wf-old-06-baseline",
+      "blockId": "wf-old-06",
+      "inputType": "works",
+      "projectionMode": "repeat",
+      "imageCount": null,
+      "baselineItemCount": 4,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders wf-old-06 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses wf-old-06 works photo order when the binding is reversed",
+        "cover": "renders wf-old-06 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two wf-old-06 instances with different works bindings",
+        "boundary": "renders wf-old-06 repeat empty, single and multi bindings",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-wf-old-07-baseline",
+      "blockId": "wf-old-07",
+      "inputType": "works",
+      "projectionMode": "repeat",
+      "imageCount": null,
+      "baselineItemCount": 4,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders wf-old-07 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses wf-old-07 works photo order when the binding is reversed",
+        "cover": "renders wf-old-07 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two wf-old-07 instances with different works bindings",
+        "boundary": "renders wf-old-07 repeat empty, single and multi bindings",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-wf-old-08-baseline",
+      "blockId": "wf-old-08",
+      "inputType": "works",
+      "projectionMode": "repeat",
+      "imageCount": null,
+      "baselineItemCount": 4,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders wf-old-08 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses wf-old-08 works photo order when the binding is reversed",
+        "cover": "renders wf-old-08 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two wf-old-08 instances with different works bindings",
+        "boundary": "renders wf-old-08 repeat empty, single and multi bindings",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-wf-old-09-baseline",
+      "blockId": "wf-old-09",
+      "inputType": "works",
+      "projectionMode": "repeat",
+      "imageCount": null,
+      "baselineItemCount": 4,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders wf-old-09 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses wf-old-09 works photo order when the binding is reversed",
+        "cover": "renders wf-old-09 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two wf-old-09 instances with different works bindings",
+        "boundary": "renders wf-old-09 repeat empty, single and multi bindings",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-wf-old-10-mosaic-baseline",
+      "blockId": "wf-old-10-mosaic",
+      "inputType": "works",
+      "projectionMode": "repeat",
+      "imageCount": null,
+      "baselineItemCount": 4,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders wf-old-10-mosaic baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses wf-old-10-mosaic works photo order when the binding is reversed",
+        "cover": "renders wf-old-10-mosaic declared series cover instead of the first member",
+        "duplicateInstances": "isolates two wf-old-10-mosaic instances with different works bindings",
+        "boundary": "renders wf-old-10-mosaic repeat empty, single and multi bindings",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-wf-old-11-baseline",
+      "blockId": "wf-old-11",
+      "inputType": "works",
+      "projectionMode": "repeat",
+      "imageCount": null,
+      "baselineItemCount": 4,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders wf-old-11 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses wf-old-11 works photo order when the binding is reversed",
+        "cover": "renders wf-old-11 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two wf-old-11 instances with different works bindings",
+        "boundary": "renders wf-old-11 repeat empty, single and multi bindings",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-wf-old-12-baseline",
+      "blockId": "wf-old-12",
+      "inputType": "works",
+      "projectionMode": "repeat",
+      "imageCount": null,
+      "baselineItemCount": 4,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders wf-old-12 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses wf-old-12 works photo order when the binding is reversed",
+        "cover": "renders wf-old-12 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two wf-old-12 instances with different works bindings",
+        "boundary": "renders wf-old-12 repeat empty, single and multi bindings",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-wf-old-13-baseline",
+      "blockId": "wf-old-13",
+      "inputType": "works",
+      "projectionMode": "repeat",
+      "imageCount": null,
+      "baselineItemCount": 4,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders wf-old-13 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses wf-old-13 works photo order when the binding is reversed",
+        "cover": "renders wf-old-13 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two wf-old-13 instances with different works bindings",
+        "boundary": "renders wf-old-13 repeat empty, single and multi bindings",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-wf-old-14-baseline",
+      "blockId": "wf-old-14",
+      "inputType": "works",
+      "projectionMode": "repeat",
+      "imageCount": null,
+      "baselineItemCount": 4,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders wf-old-14 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses wf-old-14 works photo order when the binding is reversed",
+        "cover": "renders wf-old-14 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two wf-old-14 instances with different works bindings",
+        "boundary": "renders wf-old-14 repeat empty, single and multi bindings",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-wf-old-15-baseline",
+      "blockId": "wf-old-15",
+      "inputType": "works",
+      "projectionMode": "repeat",
+      "imageCount": null,
+      "baselineItemCount": 4,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders wf-old-15 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses wf-old-15 works photo order when the binding is reversed",
+        "cover": "renders wf-old-15 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two wf-old-15 instances with different works bindings",
+        "boundary": "renders wf-old-15 repeat empty, single and multi bindings",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "A-SSR-wf-old-16-baseline",
+      "blockId": "wf-old-16",
+      "inputType": "works",
+      "projectionMode": "repeat",
+      "imageCount": null,
+      "baselineItemCount": 4,
+      "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "testName": "renders wf-old-16 baseline review SSR",
+      "coverage": [
+        "content-markers",
+        "photo-order",
+        "cover",
+        "instance-id",
+        "css-namespace",
+        "clean-markup",
+        "no-diagnostics",
+        "content-ready",
+        "production-refusal"
+      ],
+      "relatedTests": {
+        "order": "reverses wf-old-16 works photo order when the binding is reversed",
+        "cover": "renders wf-old-16 declared series cover instead of the first member",
+        "duplicateInstances": "isolates two wf-old-16 instances with different works bindings",
+        "boundary": "renders wf-old-16 repeat empty, single and multi bindings",
+        "multiInstanceContentDifference": "different-bindings"
+      },
+      "status": "passed"
+    }
+  ],
+  "crossCutting": [
+    {
+      "id": "A-SSR-ORDER-WORKS-REVERSED",
+      "kind": "order",
+      "testName": "reverses %s works photo order when the binding is reversed",
+      "blockScope": "40 个 works 声明",
+      "executedTests": 40,
+      "coverage": ["photo-order", "content-markers", "no-diagnostics"],
+      "status": "passed",
+      "explanation": "同一块按正序与逆序 works 绑定分别渲染，URL 序列等于标记期望，count>1 时两者不同且为作品级整体反转。"
+    },
+    {
+      "id": "A-SSR-ORDER-MEMBERS-REVERSED",
+      "kind": "order",
+      "testName": "reverses %s members photo order when the current work members are reversed",
+      "blockScope": "45 个 context 声明",
+      "executedTests": 45,
+      "coverage": ["members-order", "content-markers", "cover", "no-diagnostics"],
+      "status": "passed",
+      "explanation": "当前作品成员顺序反转后照片顺序随之整体反转，而 cover 不随成员顺序改变。"
+    },
+    {
+      "id": "A-SSR-COVER-WORKS-SERIES",
+      "kind": "cover",
+      "testName": "renders %s declared series cover instead of the first member",
+      "blockScope": "40 个 works 声明",
+      "executedTests": 40,
+      "coverage": ["cover", "photo-order", "content-markers"],
+      "status": "passed",
+      "explanation": "绑定组照 S1（成员 A05/A06，封面 A06）时，作品视图 cover 取 A06 且只渲染 A06，而不是首个成员 A05。"
+    },
+    {
+      "id": "A-SSR-DUP-INSTANCE-WORKS",
+      "kind": "duplicate-instance",
+      "testName": "isolates two %s instances with different works bindings",
+      "blockScope": "40 个 works 声明",
+      "executedTests": 40,
+      "coverage": ["duplicate-instance", "instance-id", "css-namespace", "photo-order"],
+      "status": "passed",
+      "explanation": "同页两个 works 实例使用不同绑定，各自渲染不同 URL，实例 ID 与 CSS 命名空间唯一且互不污染。"
+    },
+    {
+      "id": "A-SSR-DUP-INSTANCE-CONTEXT",
+      "kind": "duplicate-instance",
+      "testName": "renders two %s instances sharing one current work context",
+      "blockScope": "45 个 context 声明",
+      "executedTests": 45,
+      "coverage": ["duplicate-instance", "instance-id", "css-namespace"],
+      "status": "passed",
+      "explanation": "同页两个 context 实例共享同一当前作品，两者都渲染且 URL 相同，实例 ID 与 CSS 命名空间仍唯一。"
+    },
+    {
+      "id": "A-SSR-BOUNDARY-INDEXED-SHORTFALL",
+      "kind": "binding-boundary",
+      "testName": "applies %s indexed shortfall and overflow semantics",
+      "blockScope": "63 个 indexed 声明",
+      "executedTests": 63,
+      "coverage": ["binding-boundary", "neutral-invalid", "neutral-empty", "production-refusal"],
+      "status": "passed",
+      "explanation": "count-1：imageCount>1 时 insufficient/blocked/block.content_insufficient 且 contentReady=false；imageCount=1 时先命中 empty（warning、contentReady=true、neutral-empty）。"
+    },
+    {
+      "id": "A-SSR-BOUNDARY-INDEXED-OVERFLOW",
+      "kind": "binding-boundary",
+      "testName": "applies %s indexed shortfall and overflow semantics",
+      "blockScope": "63 个 indexed 声明",
+      "executedTests": 63,
+      "coverage": ["binding-boundary", "neutral-invalid", "production-refusal"],
+      "status": "passed",
+      "explanation": "count+1 命中 overflow/blocked/block.overflow，actual 与 max 来自真实诊断参数，review SSR 输出 invalid 且无图片 URL；与短缺陷共享同一个 it.each，场景独立计数但执行测试不重复计数。"
+    },
+    {
+      "id": "A-SSR-BOUNDARY-REPEAT-EMPTY",
+      "kind": "binding-boundary",
+      "testName": "renders %s repeat empty, single and multi bindings",
+      "blockScope": "22 个 repeat 声明",
+      "executedTests": 22,
+      "coverage": ["binding-boundary", "neutral-empty", "content-ready"],
+      "status": "passed",
+      "explanation": "0 项：block.empty warning、neutral-empty、contentReady=true、渲染 empty 中性态、blocks 为空且无图片。"
+    },
+    {
+      "id": "A-SSR-BOUNDARY-REPEAT-SINGLE",
+      "kind": "binding-boundary",
+      "testName": "renders %s repeat empty, single and multi bindings",
+      "blockScope": "22 个 repeat 声明",
+      "executedTests": 22,
+      "coverage": ["binding-boundary", "content-markers", "no-diagnostics"],
+      "status": "passed",
+      "explanation": "1 项：ready、count=1、无诊断，URL 序列等于标记期望。"
+    },
+    {
+      "id": "A-SSR-BOUNDARY-REPEAT-MULTI",
+      "kind": "binding-boundary",
+      "testName": "renders %s repeat empty, single and multi bindings",
+      "blockScope": "22 个 repeat 声明",
+      "executedTests": 22,
+      "coverage": ["binding-boundary", "content-markers", "photo-order"],
+      "status": "passed",
+      "explanation": "3 项：ready、count=3、无诊断，URL 序列等于标记期望且多于单项。"
+    },
+    {
+      "id": "A-SSR-RESOURCE-MISSING-ASSET-FILES",
+      "kind": "resource-failure",
+      "testName": "keeps review output invalid and never production success when asset files are missing",
+      "blockScope": "indexed/repeat 各取 works/context 首个声明，共 4 个样本",
+      "executedTests": 1,
+      "coverage": ["resource-failure", "neutral-invalid", "production-refusal"],
+      "status": "passed",
+      "explanation": "清空 assetFiles 后解析仍无诊断且 contentReady，但渲染无 blocks、无 imagePaths、输出 invalid，绝不输出原始路径；production 入口仍拒绝。"
+    },
+    {
+      "id": "A-SSR-RESOURCE-MISSING-BUNDLE",
+      "kind": "resource-failure",
+      "testName": "keeps review output invalid and never production success when no bundle matches",
+      "blockScope": "indexed/repeat 各取 works/context 首个声明，共 4 个样本",
+      "executedTests": 1,
+      "coverage": ["resource-failure", "neutral-invalid", "production-refusal"],
+      "status": "passed",
+      "explanation": "bundles 为空时渲染结果为 invalid 且无块输出，production 入口仍拒绝。"
+    },
+    {
+      "id": "A-SSR-REVIEW-ONLY-PRODUCTION-REFUSAL",
+      "kind": "admission",
+      "testName": "贯穿基线、顺序、重复实例、边界与资源失败测试的 assertReviewOnlyProductionRefusal",
+      "blockScope": "全部 85 个声明中被断言到的场景",
+      "executedTests": null,
+      "coverage": ["production-refusal"],
+      "status": "passed",
+      "explanation": "以 purpose=production 调用真实 resolvePageBlocks 与 renderBlockPage，只断言真实拒绝行为；没有独立 it，执行次数已计入其它测试，不单独计入 testCount。"
+    },
+    {
+      "id": "A-SSR-COUNTS-AND-REJECTED-ISOLATION",
+      "kind": "counts-isolation",
+      "testName": "keeps 85 review-only declarations consistent with S3 and isolates 16 rejections",
+      "blockScope": "85 个声明与 S3 101 条记录",
+      "executedTests": 1,
+      "coverage": ["counts-isolation"],
+      "status": "passed",
+      "explanation": "从声明推导 63 indexed/22 repeat、45 context/40 works，与 S3 的 101=85+16 对齐；16 个拒收块不在声明或已装载资源中，其块文件从未被读取。"
+    }
+  ],
+  "excludedRejected": {
+    "count": 16,
+    "source": "docs/dev/w16-s3-batch-matrix.json",
+    "metadataOnly": true,
+    "explanation": "只读取 S3 矩阵中的拒收记录元数据（blockId 与首条诊断），未读取这 16 个块的 html/css/block.json/adaptation.json，也未把它们放入任何成功输入或渲染路径。",
+    "blocks": [
+      {
+        "blockId": "fp-new-01",
+        "adaptationStatus": "adaptation-rejected",
+        "diagnosticCode": "block.adaptation_unsupported",
+        "reason": "html-reference"
+      },
+      {
+        "blockId": "fp-new-02",
+        "adaptationStatus": "adaptation-rejected",
+        "diagnosticCode": "block.adaptation_unsupported",
+        "reason": "html-reference"
+      },
+      {
+        "blockId": "fp-new-14",
+        "adaptationStatus": "adaptation-rejected",
+        "diagnosticCode": "block.adaptation_unsupported",
+        "reason": "html-reference"
+      },
+      {
+        "blockId": "fp-new-15",
+        "adaptationStatus": "adaptation-rejected",
+        "diagnosticCode": "block.adaptation_unsupported",
+        "reason": "selector-global"
+      },
+      {
+        "blockId": "fp-new-16",
+        "adaptationStatus": "adaptation-rejected",
+        "diagnosticCode": "block.adaptation_unsupported",
+        "reason": "html-reference"
+      },
+      {
+        "blockId": "fp-new-21",
+        "adaptationStatus": "adaptation-rejected",
+        "diagnosticCode": "block.adaptation_unsupported",
+        "reason": "html-reference"
+      },
+      {
+        "blockId": "fp-new-42",
+        "adaptationStatus": "adaptation-rejected",
+        "diagnosticCode": "block.adaptation_unsupported",
+        "reason": "html-reference"
+      },
+      {
+        "blockId": "fp-new-43",
+        "adaptationStatus": "adaptation-rejected",
+        "diagnosticCode": "block.adaptation_unsupported",
+        "reason": "html-reference"
+      },
+      {
+        "blockId": "fp-new-46",
+        "adaptationStatus": "adaptation-rejected",
+        "diagnosticCode": "block.adaptation_unsupported",
+        "reason": "html-reference"
+      },
+      {
+        "blockId": "fp-old-18",
+        "adaptationStatus": "adaptation-rejected",
+        "diagnosticCode": "block.adaptation_unsupported",
+        "reason": "html-reference"
+      },
+      {
+        "blockId": "fp-old-19",
+        "adaptationStatus": "adaptation-rejected",
+        "diagnosticCode": "block.adaptation_unsupported",
+        "reason": "html-reference"
+      },
+      {
+        "blockId": "fp-old-22",
+        "adaptationStatus": "adaptation-rejected",
+        "diagnosticCode": "block.adaptation_unsupported",
+        "reason": "html-reference"
+      },
+      {
+        "blockId": "fp-old-23",
+        "adaptationStatus": "adaptation-rejected",
+        "diagnosticCode": "block.adaptation_unsupported",
+        "reason": "html-reference"
+      },
+      {
+        "blockId": "fp-old-27",
+        "adaptationStatus": "adaptation-rejected",
+        "diagnosticCode": "block.adaptation_unsupported",
+        "reason": "html-reference"
+      },
+      {
+        "blockId": "fp-old-29",
+        "adaptationStatus": "adaptation-rejected",
+        "diagnosticCode": "block.adaptation_unsupported",
+        "reason": "html-reference"
+      },
+      {
+        "blockId": "hl-new-60",
+        "adaptationStatus": "adaptation-rejected",
+        "diagnosticCode": "block.adaptation_unsupported",
+        "reason": "html-reference"
+      }
+    ]
+  },
+  "summary": {
+    "scenarioCount": 99,
+    "scenarioCountExplanation": "场景数 = 85 个逐块基线场景 + 14 个横切场景 = 99。场景是逻辑覆盖单元，不等同于 it 数量；同一横切场景可能由 40/45/63 个参数化用例共同覆盖。",
+    "testCount": 383,
+    "passed": 383,
+    "failed": 0,
+    "skipped": 0,
+    "testCountExplanation": "testCount 为实际执行的 it 用例数，按参数化展开计数，与 scenarioCount 口径不同，因此 383 大于 99。",
+    "testCountBreakdown": {
+      "matrixAgreement": 1,
+      "baselineReviewSsr": 85,
+      "worksOrderReversed": 40,
+      "contextMembersReversed": 45,
+      "worksSeriesCover": 40,
+      "worksDuplicateInstances": 40,
+      "contextDuplicateInstances": 45,
+      "indexedBoundaries": 63,
+      "repeatBoundaries": 22,
+      "missingAssetFiles": 1,
+      "missingBundle": 1
+    }
+  },
+  "commands": [
+    {
+      "command": "pnpm test -- tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "exitCode": 0,
+      "testFiles": 183,
+      "tests": 2880,
+      "passed": 2879,
+      "failed": 0,
+      "skipped": 1,
+      "note": "最终运行（10:57）：完整套件全部通过，本文件 383/383。该命令未按文件过滤，实际运行完整单元测试套件；单文件计数见下一条。"
+    },
+    {
+      "command": "pnpm exec vitest run tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "exitCode": 0,
+      "testFiles": 1,
+      "tests": 383,
+      "failed": 0,
+      "note": "单文件 383 个用例全部通过，覆盖 85 个声明与 14 个横切场景。"
+    },
+    {
+      "command": "pnpm exec tsc -p tsconfig.json --noEmit",
+      "exitCode": 2,
+      "errors": 2,
+      "errorFiles": ["tests/unit/skill-cli/s5-batch-resources.test.ts"],
+      "note": "首次 typecheck exit 2：2 个类型错误全部位于并行写域 B 的 tests/unit/skill-cli/s5-batch-resources.test.ts（Work 夹具缺 withdrawn），本交付文件无类型错误。",
+      "resolution": "主线程集成时补齐两处 withdrawn:false，复跑 pnpm typecheck exit 0。"
+    },
+    {
+      "command": "pnpm exec eslint tests/unit/site-runtime/s5-batch-ssr.test.ts",
+      "exitCode": 0,
+      "note": "无 lint 错误。"
+    },
+    {
+      "command": "pnpm exec prettier --write tests/unit/site-runtime/s5-batch-ssr.test.ts docs/dev/w16-s5-batch-ssr-evidence.json",
+      "exitCode": 0,
+      "note": "两个交付文件均已格式化；未运行 pnpm check、docs:check、e2e 或 visual。"
+    }
+  ],
+  "firstFailures": [
+    {
+      "stage": "eslint",
+      "symptom": "42:7 error TEST_FILE is assigned a value but never used (@typescript-eslint/no-unused-vars)",
+      "fix": "删除未使用的 TEST_FILE 常量后重新 lint 通过。",
+      "status": "fixed"
+    },
+    {
+      "stage": "vitest",
+      "symptom": "无断言失败；383 个用例首次运行即全部通过。",
+      "fix": "无需修复。",
+      "status": "none"
+    }
+  ],
+  "knownLimits": [
+    "context 声明只允许 current-work/members，同页两个实例必然共享同一当前作品，因此重复实例内容差异标记 notApplicable，只断言两侧内容相同且实例标识与样式命名空间独立。",
+    "indexed 且 imageCount=1 时 count-1 先命中 block.empty（warning、contentReady=true、neutral-empty），并非 insufficient；测试按真实实现记录，不臆造语义。",
+    "未确认的 insufficient/overflow 在 review SSR 中输出 data-neutral-state=invalid（insufficient 中性态需要确认摘要），测试不断言未实现的中性态。",
+    "生产准入只断言真实入口的拒绝行为（block.incompatible/review-only、contentReady=false、rendered.ok=false），不构造生产成功路径，也不修改准入实现。",
+    "16 个拒收块只读取 S3 矩阵元数据，不读取块文件，不进入任何成功输入。",
+    "覆盖范围仅限 SSR 输出层，不重复 S4 解析级断言，也不运行 e2e/visual。",
+    "全部夹具在内存构造，无网络访问、无 tests/.tmp 写入、无 registry/family/保护树改动。",
+    "任务要求的 pnpm test -- <file> 实际执行了完整套件而非单文件，故单文件计数另以 pnpm exec vitest run 复核。",
+    "并行写域 B 的 Work 夹具首次 typecheck 缺 withdrawn，已由主线程集成补齐；复跑 pnpm typecheck exit 0，最终无类型错误。"
+  ],
+  "externalInterference": {
+    "present": true,
+    "files": ["tests/unit/skill-cli/s5-batch-resources.test.ts"],
+    "observedAt": "2026-11-05T10:45:00+08:00 至 2026-11-05T10:57:00+08:00",
+    "explanation": "验证期间另一子代理在同一工作树并行写入该文件并运行构建。中途整包运行曾出现 2 至 26 个外部失败，tsc 的 2 个类型错误也仅位于该文件；相关外部套件单独运行全部通过。最终整包运行（183 文件、2880 用例）通过，本文件 383/383。本交付未修改该文件。"
+  }
+}

@@ -8,6 +8,26 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./block-adapter": {
+      "@psb/source": "./src/adapt-block.ts",
+      "types": "./dist/adapt-block.d.ts",
+      "import": "./dist/adapt-block.js"
+    },
+    "./block-review": {
+      "@psb/source": "./src/block-review.ts",
+      "types": "./dist/block-review.d.ts",
+      "import": "./dist/block-review.js"
+    },
+    "./block-render": {
+      "@psb/source": "./src/block-render.ts",
+      "types": "./dist/block-render.d.ts",
+      "import": "./dist/block-render.js"
+    },
+    "./block-derivation": {
+      "@psb/source": "./src/block-derivation.ts",
+      "types": "./dist/block-derivation.d.ts",
+      "import": "./dist/block-derivation.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -17,7 +37,10 @@
   "dependencies": {
     "@psb/core-schema": "workspace:*",
     "@psb/ui-tokens": "workspace:*",
+    "parse5": "8.1.0",
     "postcss": "8.5.30",
+    "postcss-selector-parser": "7.1.7",
+    "postcss-value-parser": "4.2.0",
     "zod": "4.6.7"
   }
 }

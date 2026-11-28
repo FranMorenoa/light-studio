@@ -1,0 +1,2200 @@
+{
+  "schemaVersion": 2,
+  "domain": "W16 S7 P3 G01 full write-surface fact audit (docs-only; R1-R6 repaired)",
+  "generatedAt": "2026-11-10",
+  "repairRound": {
+    "date": "2026-11-10",
+    "inputs": "C:/Users/fzp/AppData/Local/Temp/w16-s7-p3-g01-acceptance-20261110-Dlpvis（repair-prompt.txt、acceptance-findings.json R1-R6）",
+    "baseline": "1940 文件；1173 项 = 126 modified + 1047 untracked；状态原字节 SHA e8d29a7390d449987fb44659686b5ed72e276a96761a7a929a6d88416851f105 与验收快照一致；1940 文件 bytes/SHA 零漂移",
+    "changes": [
+      "R1 统计自动派生：CLI 写动作 7 = content 6（list/show 只读）+ link set 1；implementation-gap 9 = 模板 2 + CLI 7；14 门清单补 S39；防护验收记录 8 份（撤「九个子片」）；「不运行产品测试」改为「未新增专项探针，实际运行 pnpm check 既有单测」",
+      "R2 政策归属：W03/W04 分列 doc-policy（v1 只读已定）+ code-observed（CLI 写入为实现偏差）；撤销「契约空白待用户重裁」；豁免仅可作需要新 ADR 的未来政策变更建议",
+      "R3 CLI 写分支穷举：link set 四 mode（C18-V1..V4）、hide/restore 各三实体（C16-V1..V3、C17-V1..V3）；删除两路共用 runTrashCommand 链修正",
+      "R4 v2 与拒绝层顺序：C10/C11 经 readGate→versionGate 合法 v2 先拒；S08-S13/S37-S40 先锁后门（真实 v2 锁层拒、门不执行）；模板建议撤「迁 v2 夹具保留断言」",
+      "R5 历史映射按原 24 行语义重排（E01→S15/S18、E02→C02/C04/D01、E03→S15/S18），precise/adjacent 分列并机器校验双向一致",
+      "R6 全部条目挂 writeProfiles（五轴 + 未来版本 + 坏 project，代码依据），readonly 区分仅源文件轴/全轴"
+    ],
+    "productChange": "零"
+  },
+  "terminology": {
+    "command": "CLI 命令（init/check/build/publish/verify/session/content/link/export，共 9 个）",
+    "action": "命令内动作（session 4 + content 8 + link set 1）",
+    "variant": "动作内的写子分支（如 link set 四 mode、hide/restore 三实体）",
+    "physicalEndpoint": "HTTP 物理端点：method+path 二元组去重（/api/compositions GET 与 POST 计两条）；唯一 URL 模式另计（GET/POST 合一后 36）",
+    "logicalBranch": "物理端点内的逻辑分支（如 /api/save 的 kind）"
+  },
+  "baseline": {
+    "worktree": "E:/project/code/Photography/w16-s7-p3-g01-write-surface-audit",
+    "branch": "feat/w16-s7-p3-g01-write-surface-audit",
+    "head": "ef29e08581c124ae2ff48f40c2bfced289c624a0",
+    "statusEntries": 1173,
+    "statusModified": 126,
+    "statusUntracked": 1047,
+    "statusListSha256": "e8d29a7390d449987fb44659686b5ed72e276a96761a7a929a6d88416851f105",
+    "snapshotFiles": 1940,
+    "snapshotMismatch": 0,
+    "protected": {
+      "files": 693,
+      "bytes": 6678906,
+      "aggregate": "e63840ce433318e045b5458f4fdcf1d0bbcf8990157e7b778129e88c55ccadd9",
+      "familyJsonSha256": "cc5d0e813c0ef7c398717318abed9d7fd178930588dd56e7c34fcab9a6f3a6f6",
+      "familyCounts": "quarantined 0 / unknown 0 / blocks 0 / compositions 0 / fonts 0",
+      "packageJsonSha256": "930155f13ca1494005640b182f0931e1ca20246e75032342d116f191a3ae481b",
+      "pnpmLockSha256": "b0433ec6dfeebff5ef2a43bbc7dcc7f8c19b966617daf365603afd00a195f3ad",
+      "historyCompatibilityMatrixSha256": "02981946f4c7acec2ad5c73284f722567beb4616e3e6ffbbf066de0f45d2d52b",
+      "historyProvenanceMatrixSha256": "db49cb6f296729a887332a2de5d0fc725dcb262657bfeb837403c70d7cd242f5",
+      "contentTsSha256": "7ab5da3c6816b95d6136996aa58c8468d5056015ff27221194c1cac620236369"
+    },
+    "devCoordinationLockPresent": false,
+    "guardAcceptanceRecords": {
+      "count": 8,
+      "files": [
+        "docs/dev/w16-s7-p3-page-version-guard-master-acceptance.md（G02 页面保存版本门）",
+        "docs/dev/w16-s7-p3-project-write-guard-master-acceptance.md（save kind=project）",
+        "docs/dev/w16-s7-p3-work-collection-write-guard-master-acceptance.md（save kind=work/collection）",
+        "docs/dev/w16-s7-p3-page-save-readonly-guard-master-acceptance.md（save kind=page）",
+        "docs/dev/w16-s7-p3-page-lifecycle-write-guard-master-acceptance.md（页面生命周期五路）",
+        "docs/dev/w16-s7-p3-import-write-guard-master-acceptance.md（导入 apply）",
+        "docs/dev/w16-s7-p3-work-collection-delete-guard-master-acceptance.md（作品/合集删除两路）",
+        "docs/dev/w16-s7-p3-work-collection-create-guard-master-acceptance.md（作品/合集创建两路）"
+      ],
+      "note": "防护实现的主对话独立验收记录为 8 份；只读盘点（compatibility-inventory）是事实审计，不计入防护实现"
+    },
+    "runtimeEvidenceThisRound": {
+      "productWriteProbes": 0,
+      "existingUnitTests": "pnpm check 既有单测已在新树实跑（212 文件 3099 passed + 1 skipped，交付轮与验收轮各一次）；未新增专项写面运行探针",
+      "note": "代码观察、仓内用例存在、本轮 pnpm check 运行三类证据分开记录"
+    }
+  },
+  "policyAnchors": [
+    {
+      "id": "PA-01",
+      "claim": "v1 项目维持只读：打开、预览和检查不得写回或隐式升级；升级 v2 必须显式确认。",
+      "level": "doc-policy",
+      "ref": "docs/adr/0078-w16-s7-p3-p4-conservative-policy.md:39-40"
+    },
+    {
+      "id": "PA-02",
+      "claim": "兼容窗口与退场条件明确前不移除旧版读取入口；不得把未升级 v1 的发布、默认写入或旧资产删除实现为默认行为；窗口未定为发布阻断项。",
+      "level": "doc-policy",
+      "ref": "docs/adr/0078-w16-s7-p3-p4-conservative-policy.md:41-42"
+    },
+    {
+      "id": "PA-03",
+      "claim": "读取器按 schemaVersion 分派；高于当前版本拒绝写入并返回现有版本过高错误。",
+      "level": "doc-policy",
+      "ref": "docs/specs/data-model.md:393"
+    },
+    {
+      "id": "PA-04",
+      "claim": "升级在同一 .lock 内写备份、临时副本和迁移记录，校验通过后原子替换；打开/预览/检查不得隐式升级。",
+      "level": "doc-policy",
+      "ref": "docs/specs/data-model.md:396"
+    },
+    {
+      "id": "PA-05",
+      "claim": "v1 只读与显式升级的规格落点（ADR-0078 / D-227 授权）——该条同样约束 CLI 写命令，不因命令面不同而豁免。",
+      "level": "doc-policy",
+      "ref": "docs/specs/data-model.md:397-398"
+    },
+    {
+      "id": "PA-06",
+      "claim": "CLI 信封契约：schemaVersion 高于程序支持 → errorKind version、退出码 6（只读打开、拒绝写入）。",
+      "level": "doc-policy",
+      "ref": "docs/specs/skill-commands.md:228"
+    },
+    {
+      "id": "PA-07",
+      "claim": "同句前半「未升级项目仍按 v1 只读兼容」是既定只读政策；后半 check/build「不偷偷写回」是对该政策在两条命令上的点名强调，不构成对 content/link 写命令的豁免。",
+      "level": "doc-policy",
+      "ref": "docs/specs/skill-commands.md:483"
+    },
+    {
+      "id": "PA-08",
+      "claim": "init/build/publish 成功收尾默认产生 Git 记录（--no-commit 才关），是冻结契约 S-Q04 的既定口径。",
+      "level": "doc-policy",
+      "ref": "docs/specs/skill-commands.md:463"
+    },
+    {
+      "id": "PA-09",
+      "claim": "init 的默认 legacy 模板创建及最终迁移/发布政策归后续阶段与 P3。",
+      "level": "doc-policy",
+      "ref": "docs/specs/skill-commands.md:494"
+    },
+    {
+      "id": "PA-10",
+      "claim": ".studio/ 是界面会话运行态（端口与一次性令牌），不入 Git，Studio 启动时写、退出可留。",
+      "level": "doc-policy",
+      "ref": "docs/specs/project-layout.md:73"
+    },
+    {
+      "id": "PA-11",
+      "claim": "CLI 写命令对 v1 的豁免（若未来需要）只能通过新 ADR 修订只读政策实现；在现行政策下 v1 CLI 源文件写入是实现偏差，不是并列合法解释。",
+      "level": "doc-policy",
+      "ref": "docs/adr/0078-w16-s7-p3-p4-conservative-policy.md:39；docs/specs/data-model.md:397"
+    }
+  ],
+  "classificationVocabulary": [
+    "gated（已受门保护：锁内按当前 project.json 判版本，v1 一律 precondition/invalid-state 拒写）",
+    "existing-rejection（其他既有拒绝层：usage/confirm/schema/锁层 purpose 等非版本门拒绝）",
+    "explicit-by-contract（按契约显式操作：迁移确认链、init、session）",
+    "readonly（只读）——readonlyScope 字段区分 source-only（源文件轴零写，产物/Git 等轴有值）与 all-axes（全轴零）",
+    "implementation-gap（实现缺口：v1 可写源文件且无版本门，与已定只读政策同类偏差）",
+    "policy-pending（政策待决：事实坐实，是否允许归产品/架构裁决）",
+    "unverifiable（无法证实：本轮不能证明，如实标注 unknown）"
+  ],
+  "sideEffectAxes": {
+    "note": "源文件写入、构建产物、Git 副作用、运行锁、其他运行痕迹五个轴分开记录；分类只按源文件写入定性。每条入口经 profile 字段引用可解析的五轴档案。",
+    "artifactWrite": "写 dist/、dist/.preview/、exports/*.zip、publish-record.json（随产物落 dist）",
+    "gitSideEffect": "CLI 写命令成功后 commitChanges（S-Q04 默认开）；Studio 服务端保存链无 git 提交（state.ts:873-880 recordSaved 只计数与通知）",
+    "runtimeLock": ".lock 由 withWriteLock/session 创建与释放",
+    "runtimeTrace": ".studio/session.json 服务启动时写（契约内）；媒体缩略图 OS 临时目录"
+  },
+  "writeProfiles": {
+    "note": "每条入口经 profile 引用；profile 记录五轴与未来版本/坏 project 的代码依据。条目可带条目级覆盖（覆盖处必带条目级依据）。",
+    "profiles": {
+      "PF-NONE": {
+        "description": "全轴只读：源文件/产物/Git/运行锁/运行痕迹全部零写",
+        "axes": {
+          "sourceWrite": "无",
+          "artifactWrite": "无",
+          "git": "无",
+          "runtimeLock": "无",
+          "runtimeTrace": "无"
+        },
+        "readonlyScope": "all-axes",
+        "futureVersion": "按条目记录（多数不读 project.json → n/a；读文档的走 readProjectDocument/readProject 拒绝路径）",
+        "badProject": "按条目记录"
+      },
+      "PF-OS-TMP": {
+        "description": "源/产物/Git/锁零；其他运行痕迹 = OS 临时目录渲染暂存（tmpdir，非项目内）",
+        "axes": {
+          "sourceWrite": "无",
+          "artifactWrite": "无",
+          "git": "无",
+          "runtimeLock": "无",
+          "runtimeTrace": "OS 临时目录（apps/studio/src/server/media.ts:274 mkdtemp(join(tmpdir(),'psb-thumb-'))）"
+        },
+        "readonlyScope": "source-only（源文件轴零写；OS 临时痕迹有值）",
+        "futureVersion": "n/a（不读 project.json：缩略图/扫描按 sha 与目录工作）",
+        "badProject": "n/a（同上）"
+      },
+      "PF-STUDIO-COMPOSITION": {
+        "description": "组合保存：withWriteLock purpose=block-project（supported=2）→ 锁内要求 v2 + 全 design blocks + 族在 production catalog",
+        "axes": {
+          "sourceWrite": "compositions/<ULID>.json（仅全部条件满足时）",
+          "artifactWrite": "无",
+          "git": "无",
+          "runtimeLock": ".lock（block-project 用途）",
+          "runtimeTrace": "无"
+        },
+        "futureVersion": {
+          "behavior": "锁层拒：block-project 用途走 readProjectDocument，not ok（>2）或非 v2 → blockedBy version → precondition invalid-state；锁内校验不执行",
+          "ref": "packages/project-io/src/lock.ts:267-275；apps/studio/src/server/compositions.ts:85-93"
+        },
+        "badProject": {
+          "behavior": "锁层权限判定即抛：block-project 用途下 resolveWritePermission → readProjectDocument 无 catch（project-file.ts:100-115 抛 ProjectFileError）→ waitForWritable/unwrap 不接 throw → 沿 withWriteLock 上抛 → index.ts:89-96 internal/stage=http；锁未取、零写。Result not-ok 仅对应 >2 未来版本 → blockedBy version",
+          "ref": "packages/project-io/src/lock.ts:271-275；packages/project-io/src/project-file.ts:100-123；packages/skill-cli/src/lock.ts:85-99；apps/studio/src/server/index.ts:89-96"
+        }
+      },
+      "PF-STUDIO-TEMPLATE-SWAP": {
+        "description": "换版式（W01 缺口载体）：readProject（v1-only）锁外预检 → 锁内重读 + ProjectSchema + writeProject（只改 site.preset）；无版本门",
+        "axes": {
+          "sourceWrite": "project.json（site.preset 键；v1 可达 = W01）",
+          "artifactWrite": "无",
+          "git": "无",
+          "runtimeLock": ".lock（默认用途）",
+          "runtimeTrace": "无"
+        },
+        "futureVersion": {
+          "behavior": "锁外 Result not-ok（found>1，project-file.ts:88-91）→ schema 失败信封（schema.invalid，template.ts:138-142）；合法 v2 同路径；锁未取、零写",
+          "ref": "apps/studio/src/server/template.ts:137-142"
+        },
+        "badProject": {
+          "behavior": "锁外 readProject（template.ts:137）抛 ProjectFileError（unreadable/invalid-json/非法 schema，project-file.ts:71-86）→ 无本地 catch → index.ts:89-96 internal/stage=http；锁未取、零写。:138-142 的 schema 失败信封只承接 Result not-ok（合法 v2 与未来版本）",
+          "ref": "packages/project-io/src/project-file.ts:71-91；apps/studio/src/server/template.ts:137-142；apps/studio/src/server/index.ts:89-96"
+        }
+      },
+      "PF-STUDIO-TEMPLATE-DUP": {
+        "description": "复制模板（W02 缺口载体）：readProject 锁外 → 锁内 mkdir + mkdtemp + cp + rewriteTemplateId + rename 落地 templates/<to>/；无版本门",
+        "axes": {
+          "sourceWrite": "templates/<to>/ 整目录新源文件（v1 可达 = W02）",
+          "artifactWrite": "无",
+          "git": "无",
+          "runtimeLock": ".lock（默认用途）",
+          "runtimeTrace": "templates/.duplicate-* 临时目录（成功后 rename、失败清理，template.ts:282-317）"
+        },
+        "futureVersion": {
+          "behavior": "锁外 Result not-ok（found>1）→ schema 失败信封（template.ts:244-248）；锁未取、零写",
+          "ref": "apps/studio/src/server/template.ts:243-248"
+        },
+        "badProject": {
+          "behavior": "锁外 readProject（template.ts:243）抛 ProjectFileError → index.ts:89-96 internal/stage=http；零写。:244-248 schema 失败信封只承接 Result not-ok（v2/未来）",
+          "ref": "packages/project-io/src/project-file.ts:71-91；apps/studio/src/server/template.ts:243-248；apps/studio/src/server/index.ts:89-96"
+        }
+      },
+      "PF-STUDIO-MIGRATION": {
+        "description": "显式迁移 apply：路由强制 planId+confirm+allowLegacyStyleFamily；锁内复核源摘要后按事务写（preimage → 页面 → project.json → migrations 记录；失败逆序恢复）",
+        "axes": {
+          "sourceWrite": "v2 化的项目文档与页面（仅显式确认链）",
+          "artifactWrite": "无",
+          "git": "无（迁移成功不产生 Git 记录 = 历史 G06，保持）",
+          "runtimeLock": ".lock",
+          "runtimeTrace": ".txn/<migrationId>/preimage + migrations/<id>/manifest.json（历史 G05 口径保持）"
+        },
+        "futureVersion": {
+          "behavior": "无有效计划可应用：plan 阶段 readProjectDocument 拒（>2）→ apply 因 planId 不匹配拒；零写",
+          "ref": "apps/studio/src/server/migration.ts:19-40、:42-67"
+        },
+        "badProject": {
+          "behavior": "同上：plan 阶段失败 → 实例内无计划 → apply 拒；零写",
+          "ref": "apps/studio/src/server/state.ts:297-309"
+        }
+      },
+      "PF-STUDIO-BUILD": {
+        "description": "预览构建：runBuild 按 isBlockProject 分派——v1 经典路径（build.ts:92 默认用途取锁）；合法 v2 走 runBlockBuild（block-build.ts:308-314，purpose=block-artifacts，supported=2）；产物只写 dist/.preview",
+        "axes": {
+          "sourceWrite": "无（源文件只读）",
+          "artifactWrite": "dist/.preview/（构建成功时）",
+          "git": "无（Studio 侧 noCommit:true，state.ts:514）",
+          "runtimeLock": ".lock（经典路径默认用途 / block 路径 block-artifacts 用途）",
+          "runtimeTrace": "无"
+        },
+        "readonlyScope": "source-only（源文件轴零写；产物/锁轴有值）",
+        "futureVersion": {
+          "behavior": "经典路径锁层拒（>1 blockedBy version）；block 路径（合法 v2）supported=2，>2 → 锁层拒；任务内失败原样上报",
+          "ref": "packages/skill-cli/src/commands/build.ts:65、:92；packages/skill-cli/src/commands/block-build.ts:308-314；packages/project-io/src/lock.ts:266-269"
+        },
+        "badProject": {
+          "behavior": "isBlockProject 对坏 JSON 短路 false（readSchemaVersion null ≠ 2，block-source.ts:32-33 不进 JSON.parse）→ 经典路径 loadLayers readProject 再抛（project.ts:408-413 仅 ENOENT 转 not-a-project，其余再抛）→ runBuild 顶层 catch → internal('build')（build.ts:140-144，退出码 5）；产物不落地",
+          "ref": "packages/skill-cli/src/block-source.ts:31-37；packages/skill-cli/src/project.ts:396-414；packages/skill-cli/src/commands/build.ts:140-144"
+        }
+      },
+      "PF-STUDIO-PUBLISH": {
+        "description": "发布：runPublish 无 block 分支——合法 v2 在锁前 loadLayers versionGate 被拒；v1 支持发布",
+        "axes": {
+          "sourceWrite": "无（源文件只读）",
+          "artifactWrite": "dist/ 正式产物 + publish-record.json 随产物落地（v1 成功时）",
+          "git": "无（Studio 侧 noCommit:true，state.ts:539-542 注释）",
+          "runtimeLock": ".lock（v1 成功路径 publish.ts:227）",
+          "runtimeTrace": "无"
+        },
+        "readonlyScope": "source-only（源文件轴零写；产物/锁轴有值）",
+        "futureVersion": {
+          "behavior": "与合法 v2 同路径：loadLayers versionGate（supported=1）→ errorKind version（任务内上报）；零写",
+          "ref": "packages/skill-cli/src/commands/publish.ts（历史 E08 链）；packages/skill-cli/src/project.ts:372-381、:391-393"
+        },
+        "badProject": {
+          "behavior": "经典路径 loadLayers readProject 抛 → runPublish 顶层 catch → internal(stage=publish)（publish.ts:276-279）；产物不落地、锁未取（锁在检查之后）",
+          "ref": "packages/skill-cli/src/commands/publish.ts:276-279"
+        }
+      },
+      "PF-STUDIO-EXPORT": {
+        "description": "Studio 导出：exportSiteZip 先 mkdir exports/（export.ts:57-58）再调 runExport（:64-67，复用 CLI 同一实现）——runExport 内 versionGate（CLI export.ts:37）对合法 v2/未来版本拒；目录副作用先于版本拒绝",
+        "axes": {
+          "sourceWrite": "无",
+          "artifactWrite": "exports/site-<时间戳>.zip（仅门过且 dist 存在时）；注意：exports/ 目录本身在版本拒绝前已创建（空目录残留）",
+          "git": "无",
+          "runtimeLock": "无（不取锁）",
+          "runtimeTrace": "exports/ 空目录（版本拒绝场景残留，export.ts:57-58 先于门）"
+        },
+        "readonlyScope": "source-only（源文件轴零写；产物/运行痕迹轴有值）",
+        "futureVersion": {
+          "behavior": "runExport versionGate（CLI export.ts:37，supported=1）→ version 失败信封零加工透传（studio export.ts:73-82）；合法 v2 同路径；此时 exports/ 目录已建（:58 先于门）",
+          "ref": "packages/skill-cli/src/commands/export.ts:37-43；apps/studio/src/server/export.ts:55-67"
+        },
+        "badProject": {
+          "behavior": "readSchemaVersion null（project-file.ts:152-158）→ 门过 → 导出继续：dist 存在则产出 exports/site-*.zip；不读 project.json 全文",
+          "ref": "packages/project-io/src/project-file.ts:152-158；packages/skill-cli/src/commands/export.ts:37-43"
+        }
+      },
+      "PF-CLI-CONTENT-WRITE": {
+        "description": "CLI content 写动作族：versionGate（supported=1）→ isProjectRoot → withWriteLock → 各动作自己的前置读与写点 → commitChanges；v1 全放行 = W03 偏差载体；合法 v2/未来版本在 versionGate 拒（退出码 6）。坏 JSON 行为**逐动作不同**（loadLayers 严格读的动作先抛 internal；只读实体/合集表的动作继续写）——以各条目 badProjectBehavior 为准，本档案不给统一坏盘面结论",
+        "axes": {
+          "sourceWrite": "按动作/实体分支（见各条目 variants）",
+          "artifactWrite": "无",
+          "git": "commitChanges（S-Q04 默认开，--no-commit 关）",
+          "runtimeLock": ".lock（withWriteLock；锁内抛错按 process 模式释放）",
+          "runtimeTrace": "无"
+        },
+        "futureVersion": {
+          "behavior": "versionGate（project.ts:372-381，supported=1）→ version 失败退出码 6；锁不取、零写",
+          "ref": "packages/skill-cli/src/commands/content.ts:310、:520、:655、:764；packages/skill-cli/src/project.ts:372-381"
+        },
+        "badProject": "逐动作不同：见 C12/C13/C14/C15/C16/C17 各自 badProjectBehavior（loadLayers 链抛 internal vs 实体/合集表链继续写）",
+        "mergePrecedence": "条目级 badProjectBehavior 覆盖本档案占位；v2/future/五轴以本档案为准"
+      },
+      "PF-CLI-TRASH": {
+        "description": "CLI content work/collection delete 共用 runTrashCommand：v2 block 项目先做引用检查（content.ts:507-519）再 versionGate（:520）拒绝；v1 通过后锁内回收区移动 + commit（:545）",
+        "axes": {
+          "sourceWrite": "实体文件移入 .trash/ + 引用表更新",
+          "artifactWrite": "无",
+          "git": "commitChanges（:545，默认开）",
+          "runtimeLock": ".lock（content.ts:528）",
+          "runtimeTrace": "无"
+        },
+        "futureVersion": {
+          "behavior": "versionGate（:520，supported=1）先于锁 → version 失败退出码 6",
+          "ref": "packages/skill-cli/src/commands/content.ts:500-523"
+        },
+        "badProject": {
+          "behavior": "readSchemaVersion null → 通过；work/collection 回收区移动不读 project.json（trash.ts:332-344），可能真实移动；page 删除路径才读 project.json（trash.ts:589-606，形状不合法不动）",
+          "ref": "packages/skill-cli/src/commands/content.ts:500-545；packages/project-io/src/trash.ts:332-344、:589-606"
+        }
+      },
+      "PF-CLI-LINK": {
+        "description": "CLI link set：**锁前** versionGate（link.ts:49-52，supported=1）→ isProjectRoot → withWriteLock → 锁内 loadLayers（project.ts:398 readProject 严格读）→ 四 mode 分派；v1 全放行 = W04 偏差载体",
+        "axes": {
+          "sourceWrite": "按 mode 分支（collections.json ×2 / project.json ×1 / 页面文件 ×1）",
+          "artifactWrite": "无",
+          "git": "commitChanges（各分支一次，S-Q04 默认开）",
+          "runtimeLock": ".lock（整命令一把；锁内抛错按 process 模式释放）",
+          "runtimeTrace": "无"
+        },
+        "futureVersion": {
+          "behavior": "锁前 versionGate（link.ts:49-52）→ version 失败退出码 6；未取锁、loadLayers 未执行、四分支不执行",
+          "ref": "packages/skill-cli/src/commands/link.ts:49-52；packages/skill-cli/src/project.ts:372-381"
+        },
+        "badProject": {
+          "behavior": "versionGate 过（readSchemaVersion null）→ isProjectRoot → 锁内 loadLayers readProject 抛（project.ts:408-413 仅 ENOENT 转 not-a-project，其余再抛）→ main.ts:209-212 internal；四 mode 不执行、无写盘",
+          "ref": "packages/skill-cli/src/commands/link.ts:49-67；packages/skill-cli/src/project.ts:396-414；packages/skill-cli/src/main.ts:209-212"
+        }
+      },
+      "PF-CLI-BUILD": {
+        "description": "CLI build：与 PF-STUDIO-BUILD 同一 runBuild 分派（v1 经典/合法 v2 block-artifacts）；CLI 侧 Git = 输入侧 commitChanges（S-Q04 默认开，--no-commit 关；dist 不入 Git）",
+        "axes": {
+          "sourceWrite": "无",
+          "artifactWrite": "dist/（构建成功时）",
+          "git": "commitChanges（输入侧，默认开；输入未变不产生新 commit）",
+          "runtimeLock": ".lock（build.ts:92 / block-build.ts:308-314）",
+          "runtimeTrace": "无"
+        },
+        "readonlyScope": "source-only",
+        "futureVersion": "同 PF-STUDIO-BUILD（经典路径锁层拒 / block 路径 supported=2）",
+        "badProject": "同 PF-STUDIO-BUILD（同一 runBuild；坏 JSON → internal('build') 退出码 5，产物不落地）"
+      },
+      "PF-CLI-PUBLISH": {
+        "description": "CLI publish：无 block 分支，合法 v2 锁前 loadLayers versionGate 拒（退出码 6）；v1 支持发布",
+        "axes": {
+          "sourceWrite": "无",
+          "artifactWrite": "dist/ 正式产物 + publish-record.json（v1 成功时）",
+          "git": "commitChanges（默认开）",
+          "runtimeLock": ".lock（publish.ts:227，v1 成功路径）",
+          "runtimeTrace": "无"
+        },
+        "readonlyScope": "source-only",
+        "futureVersion": {
+          "behavior": "与合法 v2 同：loadLayers versionGate → version 失败；零写零锁",
+          "ref": "packages/skill-cli/src/project.ts:391-393；历史 E08"
+        },
+        "badProject": "同 PF-STUDIO-PUBLISH（同一 runPublish；坏 JSON → internal(stage=publish)）"
+      },
+      "PF-CLI-INIT": {
+        "description": "psb init：新建项目目录（契约显式操作；init 的默认 legacy 模板创建归 P3）",
+        "axes": {
+          "sourceWrite": "新项目目录树（不写既有项目）",
+          "artifactWrite": "无",
+          "git": "git init + 首次 commit（--no-commit 只跳过 commit）",
+          "runtimeLock": ".lock（takesLock=true，program.ts:112）",
+          "runtimeTrace": "无"
+        },
+        "futureVersion": {
+          "behavior": "目标目录已有更高版本 project.json → 退出码 6（契约 skill-commands.md:310）",
+          "ref": "docs/specs/skill-commands.md:310"
+        },
+        "badProject": {
+          "behavior": "目标非空且无 project.json → 退出码 2；读不出且非新建目标 → 按既有 usage/precondition",
+          "ref": "docs/specs/skill-commands.md:310"
+        }
+      },
+      "PF-SESSION": {
+        "description": "psb session：begin/status 直接 await readProjectDocument（session.ts:79/:156，无 catch——坏 JSON 抛 → main.ts:209-212 internal）；end/force-unlock 只动锁文件不读 project.json",
+        "axes": {
+          "sourceWrite": "无",
+          "artifactWrite": "无",
+          "git": "无",
+          "runtimeLock": ".lock（begin 创建 / end 按 sessionId 释放 / force-unlock 带 --ack-i-checked 释放）",
+          "runtimeTrace": "无"
+        },
+        "futureVersion": {
+          "begin": "readProjectDocument Result not-ok（>2）→ purpose 未定 → versionGate → version 失败（session.ts:79-98）",
+          "status": "document not-ok → purpose 落 project → resolveWritePermission ok:true/writable:false/blockedBy:version → 默认 succeeded 退出 0（事实陈述）；--assert-writable → readonly 失败退出 3（session.ts:148-191；主对话 CLI main 隔离夹具实跑两例）",
+          "ref": "packages/skill-cli/src/commands/session.ts:79-98、:148-191；packages/project-io/src/lock.ts:266-269"
+        },
+        "badProject": {
+          "behavior": "begin/status：readProjectDocument 抛 ProjectFileError（无 catch）→ main.ts:209-212 internal（uncaught.session）；end/force-unlock：不读 project.json，只动锁文件，坏 JSON 无影响",
+          "ref": "packages/skill-cli/src/commands/session.ts:79、:156、:197-260；packages/skill-cli/src/main.ts:209-212"
+        }
+      },
+      "PF-TRACE-SESSION-FILE": {
+        "description": "Studio 服务启动写 <项目>/.studio/session.json（契约内运行痕迹，project-layout.md:73 不入 Git）",
+        "axes": {
+          "sourceWrite": "无",
+          "artifactWrite": "无",
+          "git": "无（.studio/ 入项目 .gitignore，init.ts:81）",
+          "runtimeLock": "无",
+          "runtimeTrace": ".studio/session.json（token/pid/startedAt/port）"
+        },
+        "readonlyScope": "n/a（运行痕迹写入，不属源文件轴）",
+        "futureVersion": "n/a（启动时写，不判版本）",
+        "badProject": "n/a（目录创建 + 文件写，不读 project.json）"
+      },
+      "PF-LIB": {
+        "description": "project-io 库写入类导出：不构成入口；产品调用方只有已列条目",
+        "axes": {
+          "sourceWrite": "按调用方",
+          "artifactWrite": "无",
+          "git": "无（库面不做 Git）",
+          "runtimeLock": "writeProject*Locked 变体要求调用方持锁",
+          "runtimeTrace": "无"
+        },
+        "futureVersion": "n/a（库函数不判版本；版本判定在调用方门/loader）",
+        "badProject": "n/a（同上）"
+      },
+      "PF-LEGACY-READ": {
+        "description": "legacy 读取面：全部只读；退场条件未裁决（Q01/兼容窗口），按 ADR-0078 不移除",
+        "axes": {
+          "sourceWrite": "无",
+          "artifactWrite": "无",
+          "git": "无",
+          "runtimeLock": "无",
+          "runtimeTrace": "无"
+        },
+        "readonlyScope": "all-axes",
+        "futureVersion": "n/a",
+        "badProject": "v1 容错读取链（坏文件跳过并记问题）"
+      },
+      "PF-STUDIO-GATED-DEFAULT": {
+        "description": "Studio 已设门写面（默认用途）：先 withWriteLock（purpose 默认 project，supported=1），真实 v2 与未来版本在锁层拒（blockedBy version → precondition invalid-state），锁内版本门不执行；v1 锁放行后由门拒；合法 v2 当前无可达写（Q03 不裁）",
+        "axes": {
+          "sourceWrite": "无可达（v1 门拒零副作用；真实 v2 锁层拒；锁内门放行的业务写在当前权限下不可达）",
+          "artifactWrite": "无",
+          "git": "无",
+          "runtimeLock": ".lock（withWriteLock，锁内失败按 process 模式释放）",
+          "runtimeTrace": "无"
+        },
+        "readonlyScope": "n/a（写入口）",
+        "futureVersion": {
+          "behavior": "锁层拒：readSchemaVersion found>1 → blockedBy 'version' → precondition invalid-state 信封；锁内门不执行",
+          "ref": "packages/project-io/src/lock.ts:266-269；packages/skill-cli/src/lock.ts:43-52、:114-120"
+        },
+        "badProject": {
+          "behavior": "锁层 writable（readSchemaVersion 读坏返回 null，project-file.ts:152-158）→ 锁内门读盘：readProjectDocument 抛错被门内 try/catch 接住 → env ioFailure 信封（content.ts:1830-1834、import.ts:377-381）；Result not-ok（版本竞态）→ invalid-state（content.ts:1836-1837）；均零写",
+          "ref": "apps/studio/src/server/content.ts:1826-1840；apps/studio/src/server/import.ts:374-388"
+        }
+      },
+      "PF-STUDIO-GATED-PURPOSED": {
+        "description": "Studio 已设门写面（预读选用途）：锁外预读一次（save state.ts:428 / pageWriteOptions content.ts:1792-1800，调用点 :788/:974/:1309/:1558/:1706）只为选锁用途——预读无 try/catch：坏 JSON/unreadable/非法 schema 抛 ProjectFileError → index.ts:89-96 捕获为 internal/stage=http，未取锁、未进锁内门；合法 v2 → block-project 用途锁层放行 → 锁内门通过 → 按既有业务写；v1 → 门拒（invalid-state）；未来版本 → 预读 Result not-ok → 用途回落默认 → 锁层拒",
+        "axes": {
+          "sourceWrite": "仅合法 v2（block-project 用途放行）门通过后按既有业务写；v1 门拒零副作用",
+          "artifactWrite": "无",
+          "git": "无",
+          "runtimeLock": ".lock（预读抛错时未取锁）",
+          "runtimeTrace": "无"
+        },
+        "readonlyScope": "n/a（写入口）",
+        "futureVersion": {
+          "behavior": "锁外预读 Result not-ok（found>2）→ 用途缺省 → 锁层 supported=1 → blockedBy version → precondition invalid-state",
+          "ref": "packages/project-io/src/project-file.ts:117-123；apps/studio/src/server/state.ts:428-437；apps/studio/src/server/content.ts:1792-1800；packages/project-io/src/lock.ts:266-269"
+        },
+        "badProject": {
+          "behavior": "锁外预读抛 ProjectFileError（unreadable/invalid-json/非法 schema，project-file.ts:100-115 与 parse 抛错）→ 未捕获 → index.ts:89-96 internal/stage=http；未取锁、未进锁内门、零写。OS 级故障同层抛出，信封同类（本轮未实跑 OS 级用例，code-observed + 既有单测 internal 断言）",
+          "ref": "apps/studio/src/server/index.ts:89-96；tests/unit/studio/server/project-write-guard.test.ts:453-467；tests/unit/studio/server/page-lifecycle-write-guard.test.ts:699-722"
+        }
+      },
+      "PF-CLI-EXPORT": {
+        "description": "CLI 导出：versionGate（export.ts:37）→ dist 存在检查 → 打包写 --out（cwd 相对解析，export.ts:55-58、:93-96）；不取锁",
+        "axes": {
+          "sourceWrite": "无",
+          "artifactWrite": "--out 指定的文件（用户手边产物，不保证 exports/ 命名；已存在 → usage）",
+          "git": "无",
+          "runtimeLock": "无（不取锁）",
+          "runtimeTrace": "无"
+        },
+        "readonlyScope": "source-only（源文件轴零写；产物轴有值）",
+        "futureVersion": {
+          "behavior": "versionGate → version 失败退出码 6；无任何写盘",
+          "ref": "packages/skill-cli/src/commands/export.ts:37-43"
+        },
+        "badProject": {
+          "behavior": "readSchemaVersion null → 门过 → 导出继续（写 --out 指定文件）",
+          "ref": "packages/project-io/src/project-file.ts:152-158"
+        }
+      }
+    }
+  },
+  "entries": [
+    {
+      "id": "S01",
+      "surface": "studio-http",
+      "entry": "GET /api/events",
+      "classification": "readonly",
+      "readonlyScope": "all-axes",
+      "profile": "PF-NONE",
+      "v1Behavior": "SSE 事件流订阅，不写盘",
+      "v2Behavior": "同 v1（事件流不判项目版本）",
+      "futureVersionBehavior": "n/a（事件流不读 project.json）",
+      "badProjectBehavior": "n/a（同上）",
+      "chain": ["apps/studio/src/server/routes.ts:108-115"],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "S02",
+      "surface": "studio-http",
+      "entry": "GET /api/preview/:locale/*",
+      "classification": "readonly",
+      "readonlyScope": "all-axes",
+      "profile": "PF-NONE",
+      "v1Behavior": "只读 dist/.preview/ 下文件；无预览目录 404",
+      "v2Behavior": "同 v1（文件服务不判版本）",
+      "futureVersionBehavior": "n/a（不读 project.json）",
+      "badProjectBehavior": "n/a（同上）",
+      "chain": [
+        "apps/studio/src/server/routes.ts:117-125",
+        "apps/studio/src/server/routes.ts:1011-1038"
+      ],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "S03",
+      "surface": "studio-http",
+      "entry": "GET /api/asset/:id/image",
+      "classification": "readonly",
+      "readonlyScope": "all-axes",
+      "profile": "PF-NONE",
+      "v1Behavior": "读素材与派生档，ETag 协商；不写盘",
+      "v2Behavior": "同 v1",
+      "futureVersionBehavior": "n/a（素材/索引级读取，不判项目版本）",
+      "badProjectBehavior": "n/a（同上）",
+      "chain": ["apps/studio/src/server/routes.ts:129-172"],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "S04",
+      "surface": "studio-http",
+      "entry": "GET /api/import/thumb/:sha",
+      "classification": "readonly",
+      "readonlyScope": "source-only（OS 临时痕迹有值）",
+      "profile": "PF-OS-TMP",
+      "v1Behavior": "缩略图会话内存 LRU；OS 临时目录仅渲染暂存",
+      "v2Behavior": "同 v1",
+      "futureVersionBehavior": "n/a（按 sha 工作，不读 project.json）",
+      "badProjectBehavior": "n/a（同上）",
+      "chain": ["apps/studio/src/server/routes.ts:176-194", "apps/studio/src/server/media.ts:274"],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "S05",
+      "surface": "studio-http",
+      "entry": "GET /api/content/work/:id",
+      "classification": "readonly",
+      "readonlyScope": "all-axes",
+      "profile": "PF-NONE",
+      "v1Behavior": "读作品内容",
+      "v2Behavior": "同 v1（实体级读取）",
+      "futureVersionBehavior": "n/a（不判项目版本）",
+      "badProjectBehavior": "n/a（同上）",
+      "chain": [
+        "apps/studio/src/server/routes.ts:198-215",
+        "apps/studio/src/server/content.ts:200-213"
+      ],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "S06",
+      "surface": "studio-http",
+      "entry": "GET /api/content/page/:id",
+      "classification": "readonly",
+      "readonlyScope": "all-axes",
+      "profile": "PF-NONE",
+      "v1Behavior": "读页面内容（页面版本按 frontmatter 是否含 layout 判，历史 E04）",
+      "v2Behavior": "同 v1",
+      "futureVersionBehavior": "n/a（页面级读取）",
+      "badProjectBehavior": "n/a（同上）",
+      "chain": [
+        "apps/studio/src/server/routes.ts:217-234",
+        "apps/studio/src/server/content.ts:214-266"
+      ],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "S07",
+      "surface": "studio-http",
+      "entry": "GET /api/content/asset/:id",
+      "classification": "readonly",
+      "readonlyScope": "all-axes",
+      "profile": "PF-NONE",
+      "v1Behavior": "读素材详情",
+      "v2Behavior": "合法 v2 在共享容错 loader 的版本门返回 version 失败（found=2/supported=1 入信封）；不是「同 v1」（主对话隔离夹具域函数探针实跑：ok=false、errorKind=version）",
+      "futureVersionBehavior": "未来版本同路径：loadLayersTolerant → versionGate（supported=1）→ version 失败（探针 found=99 实跑）；零写",
+      "badProjectBehavior": "readSchemaVersion 读坏返回 null（project-file.ts:152-158）→ 门过 → loadLayersTolerant 的 readProject 抛（project.ts:475-477 无 try）→ index.ts:89-96 internal/stage=http（探针实跑抛 invalid-json）；零写",
+      "chain": [
+        "apps/studio/src/server/routes.ts:236-253",
+        "apps/studio/src/server/content.ts:267-282",
+        "packages/skill-cli/src/project.ts:456-483",
+        "packages/skill-cli/src/project.ts:372-380",
+        "apps/studio/src/server/index.ts:89-96"
+      ],
+      "evidenceLevel": "code-observed",
+      "testEvidence": "主对话域函数只读探针 facts-readonly.test.ts（隔离夹具，3 passed，EXIT 0）：v2/99 均 ok=false、errorKind=version、found=2/99、supported=1，坏 JSON 抛 invalid-json；HTTP 端 index catch 为静态代码依据（未实跑新 HTTP 请求）"
+    },
+    {
+      "id": "S08",
+      "surface": "studio-http",
+      "entry": "POST /api/content/work/:id/delete",
+      "classification": "gated",
+      "profile": "PF-STUDIO-GATED-DEFAULT",
+      "v1Behavior": "confirm 门（路由层 routes.ts:263-274）→ withWriteLock（锁层 v1 放行）→ deleteWorkInsideLock 首部 contentWriteVersionGate（content.ts:600；helper :1826-1840）→ precondition/invalid-state（path content/works/<id>.md），先于回收区与任何落盘，全树零副作用",
+      "v2Behavior": "先 withWriteLock：锁层拒（purpose 默认 project，supported=1，version>1 → blockedBy 'version' → precondition invalid-state）；锁内版本门不执行",
+      "futureVersionBehavior": "同 v2 路径（锁层拒）",
+      "badProjectBehavior": "锁层 writable（readSchemaVersion null）→ 锁内门 contentWriteVersionGate 的 try/catch：readProjectDocument 抛错 → env ioFailure（content.ts:1830-1834）；Result not-ok（竞态）→ invalid-state（:1836-1837）；均零写",
+      "acceptanceSlice": "w16-s7-p3-work-collection-delete-guard（含 R1/R2/R3，2026-11-10 主对话验收）",
+      "testEvidence": "tests/unit/studio/server/collection-write.test.ts、content-write.test.ts（子片守卫用例，仓内存在；交付轮与本轮 pnpm check 实跑通过）",
+      "chain": [
+        "apps/studio/src/server/routes.ts:256-285",
+        "apps/studio/src/server/content.ts:516-543",
+        "apps/studio/src/server/content.ts:600",
+        "apps/studio/src/server/content.ts:1826-1840",
+        "packages/project-io/src/lock.ts:266-269"
+      ],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "S09",
+      "surface": "studio-http",
+      "entry": "POST /api/content/collection/:id/delete",
+      "classification": "gated",
+      "profile": "PF-STUDIO-GATED-DEFAULT",
+      "v1Behavior": "confirm 门 → 锁内 deleteCollectionInsideLock 首部门（content.ts:742），v1 拒写（path content/collections.json）零副作用",
+      "v2Behavior": "先锁后门：锁层拒（同 S08），门不执行",
+      "futureVersionBehavior": "同 v2 路径",
+      "badProjectBehavior": "锁层 writable（readSchemaVersion null）→ 锁内门 contentWriteVersionGate 的 try/catch：readProjectDocument 抛错 → env ioFailure（content.ts:1830-1834）；Result not-ok（竞态）→ invalid-state（:1836-1837）；均零写",
+      "chain": [
+        "apps/studio/src/server/routes.ts:288-317",
+        "apps/studio/src/server/content.ts:710-732",
+        "apps/studio/src/server/content.ts:742"
+      ],
+      "acceptanceSlice": "w16-s7-p3-work-collection-delete-guard",
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "S10",
+      "surface": "studio-http",
+      "entry": "POST /api/content/page/:id/delete",
+      "classification": "gated",
+      "profile": "PF-STUDIO-GATED-PURPOSED",
+      "v1Behavior": "confirm 门 → deletePageInsideLock 首部门（content.ts:1722），v1 拒写（path 目标页相对路径），.trash/.txn 零副作用",
+      "v2Behavior": "预读得 v2 → block-project 用途 → 锁层放行 → 锁内门通过 → 既有删除业务（含 block 引用检查）执行",
+      "futureVersionBehavior": "预读 Result not-ok（found>2）→ 用途缺省 → 锁层 blockedBy version → precondition invalid-state",
+      "badProjectBehavior": "锁外预读 pageWriteOptions（content.ts:1792-1800，调用点见 chain）抛 ProjectFileError → index.ts:89-96 internal/stage=http；未取锁、未进锁内门、零写（page-lifecycle-write-guard.test.ts:699-722 既有 internal 断言，本轮 pnpm check 实跑）",
+      "chain": [
+        "apps/studio/src/server/routes.ts:321-350",
+        "apps/studio/src/server/content.ts:1692-1714",
+        "apps/studio/src/server/content.ts:1722",
+        "apps/studio/src/server/content.ts:1792-1800"
+      ],
+      "acceptanceSlice": "w16-s7-p3-page-lifecycle-write-guard",
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "S11",
+      "surface": "studio-http",
+      "entry": "POST /api/content/page/:id/duplicate",
+      "classification": "gated",
+      "profile": "PF-STUDIO-GATED-PURPOSED",
+      "v1Behavior": "duplicatePageInsideLock 首部门（content.ts:990），v1 拒写",
+      "v2Behavior": "预读得 v2 → block-project 用途 → 锁层放行 → 锁内门通过 → 既有复制算法执行",
+      "futureVersionBehavior": "预读 Result not-ok（found>2）→ 用途缺省 → 锁层 blockedBy version → precondition invalid-state",
+      "badProjectBehavior": "锁外预读 pageWriteOptions（content.ts:1792-1800，调用点见 chain）抛 ProjectFileError → index.ts:89-96 internal/stage=http；未取锁、未进锁内门、零写（page-lifecycle-write-guard.test.ts:699-722 既有 internal 断言，本轮 pnpm check 实跑）",
+      "chain": [
+        "apps/studio/src/server/routes.ts:354-371",
+        "apps/studio/src/server/content.ts:960-982",
+        "apps/studio/src/server/content.ts:990",
+        "apps/studio/src/server/content.ts:1792-1800"
+      ],
+      "acceptanceSlice": "w16-s7-p3-page-lifecycle-write-guard",
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "S12",
+      "surface": "studio-http",
+      "entry": "POST /api/content/page/:id/structure",
+      "classification": "gated",
+      "profile": "PF-STUDIO-GATED-PURPOSED",
+      "v1Behavior": "路由层键集门（routes.ts:387-398）→ updatePageStructureInsideLock 首部门（content.ts:1326），v1 拒写",
+      "v2Behavior": "预读得 v2 → block-project 用途 → 锁层放行 → 锁内门通过 → invalid-parent/parent-cycle/I-07 既有校验与业务执行",
+      "futureVersionBehavior": "预读 Result not-ok（found>2）→ 用途缺省 → 锁层 blockedBy version → precondition invalid-state",
+      "badProjectBehavior": "锁外预读 pageWriteOptions（content.ts:1792-1800，调用点见 chain）抛 ProjectFileError → index.ts:89-96 internal/stage=http；未取锁、未进锁内门、零写（page-lifecycle-write-guard.test.ts:699-722 既有 internal 断言，本轮 pnpm check 实跑）",
+      "chain": [
+        "apps/studio/src/server/routes.ts:376-434",
+        "apps/studio/src/server/content.ts:1294-1317",
+        "apps/studio/src/server/content.ts:1326",
+        "apps/studio/src/server/content.ts:1792-1800"
+      ],
+      "acceptanceSlice": "w16-s7-p3-page-lifecycle-write-guard",
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "S13",
+      "surface": "studio-http",
+      "entry": "POST /api/content/page/:id/address",
+      "classification": "gated",
+      "profile": "PF-STUDIO-GATED-PURPOSED",
+      "v1Behavior": "updatePageAddressInsideLock 首部门（content.ts:1575），v1 拒写",
+      "v2Behavior": "预读得 v2 → block-project 用途 → 锁层放行 → 锁内门通过 → 同语言占用与 I-07 既有校验与业务执行",
+      "futureVersionBehavior": "预读 Result not-ok（found>2）→ 用途缺省 → 锁层 blockedBy version → precondition invalid-state",
+      "badProjectBehavior": "锁外预读 pageWriteOptions（content.ts:1792-1800，调用点见 chain）抛 ProjectFileError → index.ts:89-96 internal/stage=http；未取锁、未进锁内门、零写（page-lifecycle-write-guard.test.ts:699-722 既有 internal 断言，本轮 pnpm check 实跑）",
+      "chain": [
+        "apps/studio/src/server/routes.ts:438-477",
+        "apps/studio/src/server/content.ts:1543-1566",
+        "apps/studio/src/server/content.ts:1575",
+        "apps/studio/src/server/content.ts:1792-1800"
+      ],
+      "acceptanceSlice": "w16-s7-p3-page-lifecycle-write-guard",
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "S14",
+      "surface": "studio-http",
+      "entry": "GET /api/health",
+      "classification": "readonly",
+      "readonlyScope": "all-axes",
+      "profile": "PF-NONE",
+      "v1Behavior": "版本与启动时间常量",
+      "v2Behavior": "同 v1",
+      "futureVersionBehavior": "n/a",
+      "badProjectBehavior": "n/a",
+      "chain": ["apps/studio/src/server/routes.ts:480-491"],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "S15",
+      "surface": "studio-http",
+      "entry": "POST /api/open",
+      "classification": "readonly",
+      "readonlyScope": "all-axes",
+      "profile": "PF-NONE",
+      "v1Behavior": "isProjectRoot + loadStudioLayers 容错读；不写盘、不隐式升级（data-model §11.3-5 的「打开」面）",
+      "v2Behavior": "v2 走 blocks 读取器；同样只读",
+      "futureVersionBehavior": "readProjectDocument Result not-ok（found>2，project-file.ts:117-123）→ diagnostics 失败信封（state.ts:898-900）",
+      "badProjectBehavior": "loadStudioLayers 首行 readProjectDocument 无 catch（state.ts:897-898）→ 坏 JSON/unreadable/非法 schema 抛 ProjectFileError → index.ts:89-96 internal/stage=http；非「diagnostics 信封」",
+      "chain": [
+        "apps/studio/src/server/routes.ts:492-501",
+        "apps/studio/src/server/state.ts:339-355",
+        "apps/studio/src/server/state.ts:897-905",
+        "packages/project-io/src/project-file.ts:117-134"
+      ],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "S16",
+      "surface": "studio-http",
+      "entry": "POST /api/migration/plan",
+      "classification": "readonly",
+      "readonlyScope": "all-axes（计划保存在服务实例内存，不落盘）",
+      "profile": "PF-NONE",
+      "v1Behavior": "生成只读迁移计划（不写盘）；v2 返回 already-v2",
+      "v2Behavior": "already-v2",
+      "futureVersionBehavior": "planProjectMigration Result not-ok → diagnostics 失败信封（migration.ts:32-34）；already-v2 不变",
+      "badProjectBehavior": "plan 的 try/catch（migration.ts:31-50）接住抛错 → env ioFailure 信封；零写",
+      "chain": [
+        "apps/studio/src/server/routes.ts:502-510",
+        "apps/studio/src/server/state.ts:297-300",
+        "apps/studio/src/server/migration.ts:13-40"
+      ],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "S17",
+      "surface": "studio-http",
+      "entry": "POST /api/migration/apply",
+      "classification": "explicit-by-contract",
+      "profile": "PF-STUDIO-MIGRATION",
+      "v1Behavior": "路由层强制 planId + confirm:true + allowLegacyStyleFamily:true（routes.ts:511-528），缺一 usage；锁内复核源摘要后按既有事务写 v2（G05/G06/G08 为既有历史缺口，本片不裁）",
+      "v2Behavior": "无计划可应用（plan 返回 already-v2）→ planId 不匹配拒",
+      "futureVersionBehavior": "同 v2 路径（无有效计划）",
+      "badProjectBehavior": "同上；零写",
+      "chain": [
+        "apps/studio/src/server/routes.ts:511-534",
+        "apps/studio/src/server/state.ts:301-309"
+      ],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "S18",
+      "surface": "studio-http",
+      "entry": "GET /api/state",
+      "classification": "readonly",
+      "readonlyScope": "all-axes",
+      "profile": "PF-NONE",
+      "v1Behavior": "每次重读盘面（v1 容错读），含锁快照",
+      "v2Behavior": "v2 读取器",
+      "futureVersionBehavior": "readProjectDocument Result not-ok（found>2，project-file.ts:117-123）→ diagnostics 失败信封（state.ts:898-900）",
+      "badProjectBehavior": "loadStudioLayers 首行 readProjectDocument 无 catch（state.ts:897-898）→ 坏 JSON/unreadable/非法 schema 抛 ProjectFileError → index.ts:89-96 internal/stage=http；非「diagnostics 信封」",
+      "chain": [
+        "apps/studio/src/server/routes.ts:535-539",
+        "apps/studio/src/server/state.ts:358-386"
+      ],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "S19",
+      "surface": "studio-http",
+      "entry": "GET /api/library",
+      "classification": "readonly",
+      "readonlyScope": "all-axes",
+      "profile": "PF-NONE",
+      "v1Behavior": "素材库聚合读",
+      "v2Behavior": "合法 v2 在共享容错 loader 的版本门返回 version 失败（found=2/supported=1 入信封）；不是「同 v1」（主对话隔离夹具域函数探针实跑：ok=false、errorKind=version）",
+      "futureVersionBehavior": "未来版本同路径：loadLayersTolerant → versionGate（supported=1）→ version 失败（探针 found=99 实跑）；零写",
+      "badProjectBehavior": "readSchemaVersion 读坏返回 null（project-file.ts:152-158）→ 门过 → loadLayersTolerant 的 readProject 抛（project.ts:475-477 无 try）→ index.ts:89-96 internal/stage=http（探针实跑抛 invalid-json）；零写",
+      "chain": [
+        "apps/studio/src/server/routes.ts:540-558",
+        "apps/studio/src/server/content.ts:341-352",
+        "packages/skill-cli/src/project.ts:456-483",
+        "packages/skill-cli/src/project.ts:372-380",
+        "apps/studio/src/server/index.ts:89-96"
+      ],
+      "evidenceLevel": "code-observed",
+      "testEvidence": "主对话域函数只读探针 facts-readonly.test.ts（隔离夹具，3 passed，EXIT 0）：v2/99 均 ok=false、errorKind=version、found=2/99、supported=1，坏 JSON 抛 invalid-json；HTTP 端 index catch 为静态代码依据（未实跑新 HTTP 请求）"
+    },
+    {
+      "id": "S20",
+      "surface": "studio-http",
+      "entry": "GET /api/timeline",
+      "classification": "readonly",
+      "readonlyScope": "all-axes",
+      "profile": "PF-NONE",
+      "v1Behavior": "只读 git log（git-service gitLog），不写 Git 不回滚",
+      "v2Behavior": "同 v1",
+      "futureVersionBehavior": "n/a（不读 project.json）",
+      "badProjectBehavior": "n/a（同上）",
+      "chain": [
+        "apps/studio/src/server/routes.ts:559-564",
+        "apps/studio/src/server/state.ts:396-421"
+      ],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "S21",
+      "surface": "studio-http",
+      "entry": "POST /api/save kind=project",
+      "classification": "gated",
+      "profile": "PF-STUDIO-GATED-PURPOSED",
+      "v1Behavior": "锁内 applyProjectPatch 首读 readProjectDocument（state.ts:613），kind !== 'v2' → precondition/invalid-state（path project.json，state.ts:624-626），先于导航槽位校验/schema/落盘/镜像回写/recordSaved；site/navigation/settings/addresses/空补丁全拒",
+      "v2Behavior": "锁外选用途 block-project（supported=2）→ 锁层放行合法 v2 → 门通过 → ProjectV2Schema + writeProjectV2 + 导航镜像（既有行为）",
+      "futureVersionBehavior": "预读 Result not-ok（found>2）→ 用途缺省 project（supported=1）→ 锁层 blockedBy version → precondition invalid-state",
+      "badProjectBehavior": "锁外预读（state.ts:428 readProjectDocument，无 catch）抛 ProjectFileError → index.ts:89-96 internal/stage=http；未取锁、未进锁内门、零写（project-write-guard.test.ts:453-467 既有 internal 断言，本轮 pnpm check 实跑）",
+      "acceptanceSlice": "w16-s7-p3-project-write-guard（2026-11-09 主对话验收）",
+      "chain": [
+        "apps/studio/src/server/routes.ts:565-591",
+        "apps/studio/src/server/state.ts:423-449",
+        "apps/studio/src/server/state.ts:609-667"
+      ],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "S22",
+      "surface": "studio-http",
+      "entry": "POST /api/save kind=page",
+      "classification": "gated",
+      "profile": "PF-STUDIO-GATED-PURPOSED",
+      "v1Behavior": "ULID → 读实体 → body 类型 → 合并后 PageV2Schema.safeParse（state.ts:759-768）→ **schema 通过后**才调 v2WriteGateFailure（state.ts:777）：v1 合法补丁（无 layout）与 v1 内既有 v2 页（合法 v2 形状）→ precondition/invalid-state（path 页面相对路径），先于写盘与 recordSaved；**合法 v1 页 + layout 补丁 → PageV2Schema.strict 拒收（modules 残留）→ schema 失败，先于门**（page-save-readonly-guard.test.ts:188-215 既有断言）",
+      "v2Behavior": "锁外用途 block-project → 锁层放行 → 门通过 → block 草稿校验与既有保存保持",
+      "futureVersionBehavior": "预读 Result not-ok（found>2）→ 用途缺省 project（supported=1）→ 锁层 blockedBy version → precondition invalid-state",
+      "badProjectBehavior": "锁外预读（state.ts:428 readProjectDocument，无 catch）抛 ProjectFileError → index.ts:89-96 internal/stage=http；未取锁、未进锁内门、零写（project-write-guard.test.ts:453-467 既有 internal 断言，本轮 pnpm check 实跑）",
+      "acceptanceSlice": "w16-s7-p3-page-save-readonly-guard（2026-11-10 主对话验收）",
+      "chain": [
+        "apps/studio/src/server/state.ts:701-794",
+        "apps/studio/src/server/state.ts:769-791"
+      ],
+      "evidenceLevel": "code-observed",
+      "note": "撤前版「合法 v1 页 + layout 一律 invalid-state」的抹平表述；schema 非法与版本拒绝分层"
+    },
+    {
+      "id": "S23",
+      "surface": "studio-http",
+      "entry": "POST /api/save kind=work",
+      "classification": "gated",
+      "profile": "PF-STUDIO-GATED-PURPOSED",
+      "v1Behavior": "ULID 形状检查后、读实体前调门（state.ts:720-725），v1 拒写（path 实体相对路径）",
+      "v2Behavior": "锁层放行（block-project 用途）→ 门通过 → WorkSchema 合并与既有保存保持",
+      "futureVersionBehavior": "预读 Result not-ok（found>2）→ 用途缺省 project（supported=1）→ 锁层 blockedBy version → precondition invalid-state",
+      "badProjectBehavior": "锁外预读（state.ts:428 readProjectDocument，无 catch）抛 ProjectFileError → index.ts:89-96 internal/stage=http；未取锁、未进锁内门、零写（project-write-guard.test.ts:453-467 既有 internal 断言，本轮 pnpm check 实跑）",
+      "acceptanceSlice": "w16-s7-p3-work-collection-write-guard（2026-11-10 主对话验收）",
+      "chain": ["apps/studio/src/server/state.ts:711-725"],
+      "evidenceLevel": "code-observed",
+      "note": "原矩阵 E10/E11 只单列 project/page 保存；save kind=work 分支在 applyEntityPatch 内未单列——按分支拆分要求独立编号"
+    },
+    {
+      "id": "S24",
+      "surface": "studio-http",
+      "entry": "POST /api/save kind=collection",
+      "classification": "gated",
+      "profile": "PF-STUDIO-GATED-PURPOSED",
+      "v1Behavior": "applyCollectionPatch 读表前调门（state.ts:807），v1 拒写（path content/collections.json）",
+      "v2Behavior": "锁层放行 → 门通过 → 合集跨条目校验与既有保存保持",
+      "futureVersionBehavior": "预读 Result not-ok（found>2）→ 用途缺省 project（supported=1）→ 锁层 blockedBy version → precondition invalid-state",
+      "badProjectBehavior": "锁外预读（state.ts:428 readProjectDocument，无 catch）抛 ProjectFileError → index.ts:89-96 internal/stage=http；未取锁、未进锁内门、零写（project-write-guard.test.ts:453-467 既有 internal 断言，本轮 pnpm check 实跑）",
+      "acceptanceSlice": "w16-s7-p3-work-collection-write-guard",
+      "chain": ["apps/studio/src/server/state.ts:797-871"],
+      "evidenceLevel": "code-observed",
+      "note": "同 S23：原矩阵未单列 save kind=collection 分支"
+    },
+    {
+      "id": "S25",
+      "surface": "studio-http",
+      "entry": "POST /api/check",
+      "classification": "readonly",
+      "readonlyScope": "all-axes（check 契约「本命令永不写盘」，check.ts:56-70 注释）",
+      "profile": "PF-NONE",
+      "v1Behavior": "runCheck（assertWritable:false）只读分析，modules 规则",
+      "v2Behavior": "blocks 规则同一信封（历史 E06）",
+      "futureVersionBehavior": "loadLayers/versionGate 链 → version 失败或 diagnostics 报告（check.ts:114-118 versionGate；project.ts:391）；零写盘",
+      "badProjectBehavior": "CLI runCheck 体 try/catch（check.ts:112-228）→ failureForThrownError（check.ts:346-358）：ProjectFileError 无 errno code → internal('check')；零写盘。Studio S25 经 state.check 透传同一 internal 信封",
+      "chain": [
+        "apps/studio/src/server/routes.ts:592-601",
+        "apps/studio/src/server/state.ts:452-494",
+        "packages/skill-cli/src/commands/check.ts:56-70",
+        "packages/skill-cli/src/commands/check.ts:114-118"
+      ],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "S26",
+      "surface": "studio-http",
+      "entry": "POST /api/build",
+      "classification": "readonly",
+      "readonlyScope": "source-only（产物轴 dist/.preview、锁轴有值）",
+      "profile": "PF-STUDIO-BUILD",
+      "v1Behavior": "runBuild 经典路径 preview:true 写 dist/.preview（noCommit:true，state.ts:514）",
+      "v2Behavior": "isBlockProject → runBlockBuild（block-artifacts 用途 supported=2）→ blocks 构建；合法 v2 可预览构建（历史 E05）",
+      "futureVersionBehavior": "经典路径锁层拒（>1）；block 路径 >2 → 锁层拒；任务内失败上报",
+      "badProjectBehavior": "isBlockProject 坏 JSON 短路 false（block-source.ts:32-33）→ 经典路径 loadLayers readProject 抛（project.ts:408-413）→ runBuild 顶层 catch → internal('build')（build.ts:140-144）；任务内失败上报、产物不落地（state.ts:508-516）",
+      "chain": [
+        "apps/studio/src/server/routes.ts:602-616",
+        "apps/studio/src/server/state.ts:503-533",
+        "packages/skill-cli/src/commands/build.ts:65-92",
+        "packages/skill-cli/src/commands/block-build.ts:308-314"
+      ],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "S27",
+      "surface": "studio-http",
+      "entry": "POST /api/publish",
+      "classification": "policy-pending",
+      "profile": "PF-STUDIO-PUBLISH",
+      "policyNote": "源文件写入轴为零（产物 dist + publish-record 随产物落 dist）；「未升级 v1 的发布」是否算 D-227/§11.3-6 禁止的「默认行为」未裁决——Studio 界面一键可达，归 P3 发布分派政策",
+      "v1Behavior": "runPublish 强制重建 + 发布级检查 + publish-record；v1 发布受支持（历史 E08）",
+      "v2Behavior": "无 block 分支：锁前 loadLayers versionGate（supported=1）→ errorKind version；锁不取、零写（历史 G04，本片不裁）",
+      "futureVersionBehavior": "与合法 v2 同路径（version 失败）",
+      "badProjectBehavior": "经典路径 loadLayers readProject 抛 → runPublish 顶层 catch → internal(stage=publish)（publish.ts:276-279）；产物不落地、锁未取",
+      "chain": [
+        "apps/studio/src/server/routes.ts:617-628",
+        "apps/studio/src/server/state.ts:543-582",
+        "packages/skill-cli/src/commands/publish.ts:227",
+        "packages/skill-cli/src/project.ts:391-393"
+      ],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "S28",
+      "surface": "studio-http",
+      "entry": "POST /api/export",
+      "classification": "readonly",
+      "readonlyScope": "source-only（源文件轴零写；产物 zip 与 exports/ 目录痕迹有值）",
+      "profile": "PF-STUDIO-EXPORT",
+      "v1Behavior": "exportSiteZip 先 mkdir exports/（export.ts:57-58）→ runExport（:64-67）versionGate 过（v1）→ dist 存在则产出 exports/site-<时间戳>.zip",
+      "v2Behavior": "runExport versionGate（CLI export.ts:37）→ version 失败信封零加工透传（studio export.ts:73-82）；**但 exports/ 目录已在此前创建（:58 先于门）**——目录副作用先于版本拒绝",
+      "futureVersionBehavior": "与合法 v2 同路径（version 失败）；exports/ 目录残留",
+      "badProjectBehavior": "readSchemaVersion null → 门过 → 导出继续（dist 存在则产出 zip）；不读 project.json 全文",
+      "chain": [
+        "apps/studio/src/server/routes.ts:629-652",
+        "apps/studio/src/server/export.ts:44-92"
+      ],
+      "evidenceLevel": "code-observed",
+      "repairNote": "F4 修正：撤「历史记录未核对/n/a 于版本」；当前代码事实为准"
+    },
+    {
+      "id": "S29",
+      "surface": "studio-http",
+      "entry": "GET /api/templates",
+      "classification": "readonly",
+      "readonlyScope": "all-axes",
+      "profile": "PF-NONE",
+      "v1Behavior": "readProject + 列模板清单（只读）",
+      "v2Behavior": "readProject schema_too_new → schema 失败（template.ts:91 同款 readProject 链）",
+      "futureVersionBehavior": "同 v2 路径（readProject found>1 拒）",
+      "badProjectBehavior": "readProject 解析失败 → schema 失败；零写",
+      "chain": [
+        "apps/studio/src/server/routes.ts:653-670",
+        "apps/studio/src/server/template.ts:87-105"
+      ],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "S30",
+      "surface": "studio-http",
+      "entry": "GET /api/blocks",
+      "classification": "readonly",
+      "readonlyScope": "all-axes",
+      "profile": "PF-NONE",
+      "v1Behavior": "production catalog 投影（quarantined 0/0/0）",
+      "v2Behavior": "同 v1",
+      "futureVersionBehavior": "n/a（不读 project.json）",
+      "badProjectBehavior": "n/a（同上）",
+      "chain": [
+        "apps/studio/src/server/routes.ts:671-676",
+        "apps/studio/src/server/state.ts:292-296"
+      ],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "S31",
+      "surface": "studio-http",
+      "entry": "POST /api/compositions",
+      "classification": "existing-rejection",
+      "profile": "PF-STUDIO-COMPOSITION",
+      "v1Behavior": "withWriteLock purpose=block-project → 锁层：block-project 用途要求文档为 v2（lock.ts:271-275），v1 → blockedBy version → precondition invalid-state；锁内 :91-93 二次 kind!=='v2' 拒（双保险）",
+      "v2Behavior": "合法 v2 需页面全 design blocks 且族在 production catalog（legacy 族不在 → G10 阻断，本片不裁）",
+      "futureVersionBehavior": "锁层拒（readProjectDocument not ok → blockedBy version）",
+      "badProjectBehavior": "锁层权限判定即抛：block-project 用途 readProjectDocument 无 catch → 抛沿 withWriteLock 上抛 → index.ts:89-96 internal/stage=http；锁未取、零写（futureVersion 的 blockedBy version 仅对应 Result not-ok >2）",
+      "chain": [
+        "apps/studio/src/server/routes.ts:677-712",
+        "apps/studio/src/server/compositions.ts:82-150",
+        "packages/project-io/src/lock.ts:271-275"
+      ],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "S32",
+      "surface": "studio-http",
+      "entry": "GET /api/compositions",
+      "classification": "readonly",
+      "readonlyScope": "all-axes",
+      "profile": "PF-NONE",
+      "v1Behavior": "组合目录投影",
+      "v2Behavior": "同 v1",
+      "futureVersionBehavior": "n/a",
+      "badProjectBehavior": "n/a",
+      "chain": ["apps/studio/src/server/routes.ts:705-711"],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "S33",
+      "surface": "studio-http",
+      "entry": "POST /api/templates/duplicate",
+      "classification": "implementation-gap",
+      "gapId": "W02",
+      "profile": "PF-STUDIO-TEMPLATE-DUP",
+      "v1Behavior": "v1 项目：readProject 成功（template.ts:243）→ 锁内 mkdir templates/ + mkdtemp .duplicate-* + 整目录 cp 内置模板 + rewriteTemplateId（writeFile template.ts:376）+ rename 落地 templates/<to>/（template.ts:283-307）→ onFilesWritten；v1 项目新增源文件树，无版本门",
+      "v2Behavior": "锁外拒：readProject schema_too_new → schema 失败（template.ts:243-248），锁不取",
+      "futureVersionBehavior": "锁外 Result not-ok（found>1）→ schema 失败信封（template.ts:244-248）；锁未取、零写",
+      "badProjectBehavior": "锁外 readProject（template.ts:243）抛 ProjectFileError → index.ts:89-96 internal/stage=http；零写。:244-248 schema 失败信封只承接 Result not-ok（v2/未来）",
+      "confirmationRisk": "显式操作（API 调用即写）；无版本确认层",
+      "chain": [
+        "apps/studio/src/server/routes.ts:713-746",
+        "apps/studio/src/server/template.ts:225-268",
+        "apps/studio/src/server/template.ts:269-330",
+        "apps/studio/src/server/template.ts:376"
+      ],
+      "testEvidence": "tests/unit/studio/server/template.test.ts:207-238（v1 夹具复制成功用例——仓内存在；本轮 pnpm check 实跑通过）",
+      "uiExposure": "TemplateSwapCard 组件未挂载到任何路由（全仓检索仅文件内自引用）；HTTP 面按 studio-http.md §3 契约存在",
+      "whyNotInOriginal24": "原 E15 行 entry 字段只列「GET /api/templates 与 POST /api/template」；复制模板端点未单列，其 v1 写行为未被任何历史缺口引用",
+      "policyBasis": "D-227 / data-model §11.3-5：v1 只读已定，本写面为实现偏差",
+      "minimalNextSliceSuggestion": "duplicateTemplate readProject 后接与 v2WriteGateFailure 同语义的版本门；建议与 W01 合并为「模板面」一个切片（同文件避免两次返修）。注意：合法 v2 在该路径被 v1-only readProject 锁外拒绝是真实权限现状，门的实现不得以改 readProject/loader 为前提；正向用例的迁移方案须保留该事实（具体归实施切片设计）",
+      "owner": "主对话",
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "S34",
+      "surface": "studio-http",
+      "entry": "POST /api/template",
+      "classification": "implementation-gap",
+      "gapId": "W01",
+      "profile": "PF-STUDIO-TEMPLATE-SWAP",
+      "v1Behavior": "v1 项目：readProject 成功（template.ts:137）→ 兼容预检 → 锁内重读 + ProjectSchema.safeParse + writeProject（template.ts:174-203，写点 :197）改 project.json 的 site.preset；无版本门，v1 项目文档被写",
+      "v2Behavior": "锁外拒：readProject schema_too_new → schema 失败（template.ts:137-142），锁不取；合法 v2 与未来版本同路径",
+      "futureVersionBehavior": "锁外 Result not-ok（found>1）→ schema 失败信封（template.ts:138-142）；合法 v2 同路径；锁未取、零写",
+      "badProjectBehavior": "锁外 readProject（template.ts:137）抛 ProjectFileError → index.ts:89-96 internal/stage=http；零写。:138-142 schema 失败信封只承接 Result not-ok（v2/未来）",
+      "confirmationRisk": "显式操作（换版式有既有兼容预检；幂等 no-op :150-153）；无版本确认层；TemplateSwapCard 未挂载，HTTP 直调无界面确认",
+      "chain": [
+        "apps/studio/src/server/routes.ts:747-773",
+        "apps/studio/src/server/template.ts:123-158",
+        "apps/studio/src/server/template.ts:159-172",
+        "apps/studio/src/server/template.ts:174-207"
+      ],
+      "testEvidence": "tests/unit/studio/server/template.test.ts:164-169（v1 夹具换版成功用例——仓内存在；本轮 pnpm check 实跑通过）",
+      "uiExposure": "TemplateSwapCard 未挂载（同 S33）；SettingsPage 只挂 BlocksStyleCard（v2 风格族卡）",
+      "whyNotInOriginal24": "原 E15 行记录了 v1 writesSource=true（写 site.preset），但 gaps 只挂 G04（v2 不可用），未升入 G01 缺口引用清单；属历史映射遗漏而非本轮新行为",
+      "policyBasis": "D-227 / data-model §11.3-5：v1 只读已定，本写面为实现偏差",
+      "minimalNextSliceSuggestion": "swapTemplate 锁内重读处接同语义版本门（v1 一律拒写）；建议与 W02 合并为「模板面」一个切片。合法 v2 在该路径被 v1-only readProject 锁外拒绝是真实权限现状，门的实现不得以改 readProject/loader 为前提；正向用例迁移须保留该事实（具体归实施切片设计）",
+      "owner": "主对话",
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "S35",
+      "surface": "studio-http",
+      "entry": "GET /api/publish-record",
+      "classification": "readonly",
+      "readonlyScope": "all-axes",
+      "profile": "PF-NONE",
+      "v1Behavior": "读最近发布记录",
+      "v2Behavior": "同 v1（无发布过 precondition/not-found）",
+      "futureVersionBehavior": "n/a（读 dist 记录，不判项目版本）",
+      "badProjectBehavior": "n/a（同上）",
+      "chain": ["apps/studio/src/server/routes.ts:774-783"],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "S36",
+      "surface": "studio-http",
+      "entry": "POST /api/import/scan",
+      "classification": "readonly",
+      "readonlyScope": "source-only（OS 临时痕迹有值）",
+      "profile": "PF-OS-TMP",
+      "v1Behavior": "扫描目录候选（不写项目盘面）；缩略图会话内存",
+      "v2Behavior": "同 v1",
+      "futureVersionBehavior": "n/a（目录扫描，不读 project.json）",
+      "badProjectBehavior": "n/a（同上）",
+      "chain": ["apps/studio/src/server/routes.ts:784-803"],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "S37",
+      "surface": "studio-http",
+      "entry": "POST /api/import/apply",
+      "classification": "gated",
+      "profile": "PF-STUDIO-GATED-DEFAULT",
+      "v1Behavior": "锁内 applyInsideLock 首行 importWriteGate（import.ts:234；helper :374-390）按锁内读盘判版本，v1 合法请求一律 precondition/invalid-state（path project.json），全树零副作用",
+      "v2Behavior": "先锁后门：锁层拒（purpose 默认 project，supported=1）→ 门不执行；同请求外部升 v2 仍拒（不开放 v2 导入，Q03 不裁）",
+      "futureVersionBehavior": "锁层拒",
+      "badProjectBehavior": "锁层 writable → 锁内 importWriteGate try/catch：readProjectDocument 抛错 → env ioFailure（import.ts:377-381）；Result not-ok（竞态）→ invalid-state（:382-383）；零写",
+      "acceptanceSlice": "w16-s7-p3-import-write-guard（2026-11-10 主对话验收）",
+      "chain": [
+        "apps/studio/src/server/routes.ts:804-837",
+        "apps/studio/src/server/import.ts:234",
+        "apps/studio/src/server/import.ts:374-390"
+      ],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "S38",
+      "surface": "studio-http",
+      "entry": "POST /api/content/work",
+      "classification": "gated",
+      "profile": "PF-STUDIO-GATED-DEFAULT",
+      "v1Behavior": "createWorkInsideLock 首个业务步骤门（content.ts:427，先于 v1-only loadLayersTolerant），v1 拒写（path project.json）",
+      "v2Behavior": "先锁后门：锁层拒（默认用途 supported=1）→ 门不执行；真实 v2 创建当前不可达（正向创建算法回归在受控环境，不证明真实 v2 创建可达，Q03 不裁）",
+      "futureVersionBehavior": "锁层拒",
+      "badProjectBehavior": "锁层 writable（readSchemaVersion null）→ 锁内门 contentWriteVersionGate 的 try/catch：readProjectDocument 抛错 → env ioFailure（content.ts:1830-1834）；Result not-ok（竞态）→ invalid-state（:1836-1837）；均零写",
+      "acceptanceSlice": "w16-s7-p3-work-collection-create-guard（含 R1/R2/R3，2026-11-10 主对话验收）",
+      "chain": [
+        "apps/studio/src/server/routes.ts:838-897",
+        "apps/studio/src/server/content.ts:398-416",
+        "apps/studio/src/server/content.ts:427"
+      ],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "S39",
+      "surface": "studio-http",
+      "entry": "POST /api/content/page",
+      "classification": "gated",
+      "profile": "PF-STUDIO-GATED-PURPOSED",
+      "v1Behavior": "createPageInsideLock 首部门（content.ts:804），v1 拒写（path project.json）",
+      "v2Behavior": "预读得 v2 → block-project 用途 → 锁层放行 → 锁内门（content.ts:804）通过 → 按既有建页算法落盘（生命周期子片已验收「同实例升 v2 转成功」）",
+      "futureVersionBehavior": "预读 Result not-ok（found>2）→ 用途缺省 → 锁层 blockedBy version → precondition invalid-state",
+      "badProjectBehavior": "锁外预读 pageWriteOptions（content.ts:1792-1800，调用点见 chain）抛 ProjectFileError → index.ts:89-96 internal/stage=http；未取锁、未进锁内门、零写（page-lifecycle-write-guard.test.ts:699-722 既有 internal 断言，本轮 pnpm check 实跑）",
+      "acceptanceSlice": "w16-s7-p3-page-lifecycle-write-guard",
+      "chain": [
+        "apps/studio/src/server/routes.ts:898-972",
+        "apps/studio/src/server/content.ts:777-795",
+        "apps/studio/src/server/content.ts:804",
+        "apps/studio/src/server/content.ts:1792-1800"
+      ],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "S40",
+      "surface": "studio-http",
+      "entry": "POST /api/content/collection",
+      "classification": "gated",
+      "profile": "PF-STUDIO-GATED-DEFAULT",
+      "v1Behavior": "createCollectionInsideLock 首个业务步骤门（content.ts:657），v1 拒写（path content/collections.json）",
+      "v2Behavior": "先锁后门：锁层拒（默认用途 supported=1）→ 门不执行（现状；ROADMAP 已记为现状）",
+      "futureVersionBehavior": "锁层拒",
+      "badProjectBehavior": "锁层 writable（readSchemaVersion null）→ 锁内门 contentWriteVersionGate 的 try/catch：readProjectDocument 抛错 → env ioFailure（content.ts:1830-1834）；Result not-ok（竞态）→ invalid-state（:1836-1837）；均零写",
+      "acceptanceSlice": "w16-s7-p3-work-collection-create-guard",
+      "chain": [
+        "apps/studio/src/server/routes.ts:973-1005",
+        "apps/studio/src/server/content.ts:629-648",
+        "apps/studio/src/server/content.ts:657"
+      ],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "C01",
+      "surface": "cli",
+      "entry": "psb init",
+      "classification": "explicit-by-contract",
+      "profile": "PF-CLI-INIT",
+      "v1Behavior": "新建项目目录（git init + 首次 commit，--no-commit 可关）；init 的默认 legacy 模板创建归 P3（skill-commands.md:494）；不写既有项目",
+      "v2Behavior": "同 v1（新建即 v1 形状）",
+      "futureVersionBehavior": "目标已有更高版本 project.json → 退出码 6（skill-commands.md:310）",
+      "badProjectBehavior": "目标非空且无 project.json → 退出码 2（skill-commands.md:310）",
+      "chain": [
+        "packages/skill-cli/src/program.ts:112",
+        "packages/skill-cli/src/commands/init.ts:81",
+        "docs/specs/skill-commands.md:310"
+      ],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "C02",
+      "surface": "cli",
+      "entry": "psb check",
+      "classification": "readonly",
+      "readonlyScope": "all-axes（契约「本命令永不写盘」，check.ts:56-70）",
+      "profile": "PF-NONE",
+      "v1Behavior": "只读分析，modules 规则",
+      "v2Behavior": "blocks 规则同一信封（历史 E06）",
+      "futureVersionBehavior": "loadLayers/versionGate 链 version 失败或 diagnostics；零写盘",
+      "badProjectBehavior": "CLI runCheck 体 try/catch（check.ts:112-228）→ failureForThrownError（check.ts:346-358）：ProjectFileError 无 errno code → internal('check')；零写盘。Studio S25 经 state.check 透传同一 internal 信封",
+      "chain": [
+        "packages/skill-cli/src/commands/check.ts:56-70",
+        "packages/skill-cli/src/project.ts:384-393"
+      ],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "C03",
+      "surface": "cli",
+      "entry": "psb verify",
+      "classification": "readonly",
+      "readonlyScope": "all-axes",
+      "profile": "PF-NONE",
+      "v1Behavior": "check --level publish 纯别名（program.ts:48；main.ts:117-119）",
+      "v2Behavior": "同 check",
+      "futureVersionBehavior": "同 check",
+      "badProjectBehavior": "同 C02（别名同实现）",
+      "chain": ["packages/skill-cli/src/main.ts:117-119", "packages/skill-cli/src/program.ts:48"],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "C04",
+      "surface": "cli",
+      "entry": "psb build",
+      "classification": "readonly",
+      "readonlyScope": "source-only（产物 dist 与 Git 输入侧记录有值）",
+      "profile": "PF-CLI-BUILD",
+      "v1Behavior": "runBuild 经典路径：loadLayers → composeSite 渲染 dist；成功后输入侧 commitChanges（S-Q04 默认开）",
+      "v2Behavior": "isBlockProject（schemaVersion=2 且 site.styleFamily 存在，block-source.ts:31-37）→ runBlockBuild（block-artifacts 用途 supported=2，block-build.ts:308-314）→ blocks 构建；「仅 v2 无 styleFamily」项目不被识别为 block 项目 → 经典路径 loadLayers versionGate 拒（G09 领域，本片不裁）",
+      "futureVersionBehavior": "经典路径锁层拒（>1）；block 路径 >2 → 锁层拒；零源写",
+      "badProjectBehavior": "同 S26（同一 runBuild：internal('build') 退出码 5，产物不落地）",
+      "chain": [
+        "packages/skill-cli/src/commands/build.ts:65-92",
+        "packages/skill-cli/src/commands/block-build.ts:308-314",
+        "packages/skill-cli/src/block-source.ts:31-37",
+        "packages/skill-cli/src/commands/build-shared.ts:705-711"
+      ],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "C05",
+      "surface": "cli",
+      "entry": "psb publish",
+      "classification": "policy-pending",
+      "profile": "PF-CLI-PUBLISH",
+      "policyNote": "与 S27 同一事实：v1 发布受支持（产物+记录+Git），「是否算默认行为」归 P3 发布分派政策；源文件写入轴为零",
+      "v1Behavior": "发布级检查 + 构建 + publish-record + Git 记录（历史 E08）",
+      "v2Behavior": "无 block 分支：锁前 loadLayers versionGate → version 失败退出码 6；零写零锁",
+      "futureVersionBehavior": "同 v2 路径",
+      "badProjectBehavior": "同 S27（同一 runPublish：internal(stage=publish)）",
+      "chain": [
+        "packages/skill-cli/src/commands/publish.ts:227",
+        "packages/skill-cli/src/project.ts:391-393"
+      ],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "C06",
+      "surface": "cli",
+      "entry": "psb session begin",
+      "classification": "explicit-by-contract",
+      "profile": "PF-SESSION",
+      "v1Behavior": "创建会话锁 .lock（purpose=project）；v2 自动 purpose=block-project；运行锁轴",
+      "v2Behavior": "purpose=block-project（supportedSchemaVersion 2，session.ts:156-179）",
+      "futureVersionBehavior": "readProjectDocument 拒 → purpose 未定 → versionGate → version 失败（session.ts:79-98）",
+      "badProjectBehavior": "readProjectDocument 直接 await（session.ts:79，无 catch）→ 坏 JSON 抛 → main.ts:209-212 internal（uncaught.session）；锁面未动（撤「锁面仍可建」）",
+      "chain": [
+        "packages/skill-cli/src/commands/session.ts:75-98",
+        "packages/project-io/src/project-file.ts:152-158"
+      ],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "C07",
+      "surface": "cli",
+      "entry": "psb session status",
+      "classification": "readonly",
+      "readonlyScope": "all-axes（只陈述事实，不判断陈旧）",
+      "profile": "PF-NONE",
+      "v1Behavior": "默认（无 --assert-writable）：只读锁状态与可写性事实陈述，succeeded(value) 退出 0",
+      "v2Behavior": "合法 v2 → purpose=block-project；陈述 supportedSchemaVersion=2（session.ts:175-179）",
+      "futureVersionBehavior": "document Result not-ok → purpose 落 project → resolveWritePermission 返回 ok:true/writable:false/blockedBy:version → **默认 succeeded 退出 0（事实陈述，非失败信封）**（session.ts:159-167、:191；主对话隔离夹具 CLI main 实跑 EXIT 0）；带 --assert-writable → readonly 失败退出 3（session.ts:184-188，实跑 EXIT 3）",
+      "badProjectBehavior": "readProjectDocument 直接 await（session.ts:156，无 catch）→ 抛 → main.ts:209-212 internal；撤「只读锁事实照常返回」",
+      "chain": ["packages/skill-cli/src/commands/session.ts:156-179"],
+      "evidenceLevel": "code-observed",
+      "statusModes": {
+        "default": "成功陈述：exit 0、ok:true、value.writable=false、value.blockedBy=version（未来版本；主对话实跑）",
+        "assertWritable": "readonly 失败：exit 3、ok:false、errorKind=readonly（session.ts:184-188；主对话实跑）",
+        "begin": "begin 与 status 口径分开：begin 对未来版本走 versionGate → version 失败（不合并）"
+      },
+      "repairNote": "H2 修正：撤「document not-ok → 按失败信封陈述」——默认是成功陈述；显式可写断言才失败"
+    },
+    {
+      "id": "C08",
+      "surface": "cli",
+      "entry": "psb session end",
+      "classification": "explicit-by-contract",
+      "profile": "PF-SESSION",
+      "v1Behavior": "sessionId 完全匹配才删 .lock；不匹配一个字节不删；无 Git 提交（当前实现只移除锁文件 session.ts:197-233）",
+      "v2Behavior": "同 v1",
+      "futureVersionBehavior": "n/a（不读 project.json）",
+      "badProjectBehavior": "n/a（只动锁文件，不读 project.json；坏 JSON 无影响）",
+      "chain": ["packages/skill-cli/src/commands/session.ts:197-233"],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "C09",
+      "surface": "cli",
+      "entry": "psb session force-unlock",
+      "classification": "explicit-by-contract",
+      "profile": "PF-SESSION",
+      "v1Behavior": "必须 --ack-i-checked；删锁不留副本；运行锁轴",
+      "v2Behavior": "同 v1",
+      "futureVersionBehavior": "n/a（不读 project.json）",
+      "badProjectBehavior": "n/a（只动锁文件，不读 project.json；坏 JSON 无影响）",
+      "chain": ["packages/skill-cli/src/commands/session.ts:235-260"],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "C10",
+      "surface": "cli",
+      "entry": "psb content list",
+      "classification": "readonly",
+      "readonlyScope": "all-axes",
+      "profile": "PF-NONE",
+      "v1Behavior": "readGate（content.ts:143 → versionGate :118）→ loadLayersTolerant 容错读目录卡",
+      "v2Behavior": "合法 v2 在 readGate/versionGate 即拒（supported=1 → version 失败，退出码 6）；不是「同 v1」",
+      "futureVersionBehavior": "同 v2 路径（versionGate 拒）",
+      "badProjectBehavior": "readGate 过（readSchemaVersion null）→ loadLayersTolerant 的 readProject 无 try（project.ts:475-477）→ 抛 → main.ts:209-212 internal；无输出",
+      "chain": [
+        "packages/skill-cli/src/commands/content.ts:114-126",
+        "packages/skill-cli/src/commands/content.ts:143",
+        "packages/skill-cli/src/project.ts:372-381"
+      ],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "C11",
+      "surface": "cli",
+      "entry": "psb content show",
+      "classification": "readonly",
+      "readonlyScope": "all-axes",
+      "profile": "PF-NONE",
+      "v1Behavior": "readGate（content.ts:241）→ 单实体 JSON 读取",
+      "v2Behavior": "合法 v2 在 readGate/versionGate 即拒（退出码 6）；不是「同 v1」",
+      "futureVersionBehavior": "同 v2 路径",
+      "badProjectBehavior": "readGate 过（readSchemaVersion null）→ loadLayersTolerant 的 readProject 无 try（project.ts:475-477）→ 抛 → main.ts:209-212 internal；无输出",
+      "chain": [
+        "packages/skill-cli/src/commands/content.ts:232-241",
+        "packages/skill-cli/src/commands/content.ts:114-126"
+      ],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "C12",
+      "surface": "cli",
+      "entry": "psb content work create",
+      "classification": "implementation-gap",
+      "gapId": "W03",
+      "profile": "PF-CLI-CONTENT-WRITE",
+      "policySplit": {
+        "docPolicy": "v1 只读已定（D-227 / data-model §11.3-5 / skill-commands.md:483 前半）——本动作在 v1 可写即实现偏差",
+        "codeObserved": "versionGate（supported=1）只拒 >1：v1 通过 → 锁内写 content/works/<id>.md（content.ts:376-378）→ commitChanges（:393）"
+      },
+      "v1Behavior": "versionGate 通过 → withWriteLock → single/series 两形态写同一文件路径 → commitChanges（Git 默认开）",
+      "v2Behavior": "versionGate 拒（退出码 6）；锁不取",
+      "futureVersionBehavior": "同 v2 路径",
+      "badProjectBehavior": "versionGate 过（null）→ 锁内 loadLayers readProject 抛（content.ts:328-337 → project.ts:398-413，仅 ENOENT 转 not-a-project）→ main.ts:209-212 internal；无写盘（撤「可能真实写盘」）",
+      "chain": [
+        "packages/skill-cli/src/commands/content.ts:298-393",
+        "packages/skill-cli/src/commands/content.ts:310",
+        "packages/skill-cli/src/commands/content.ts:376-378",
+        "packages/skill-cli/src/commands/content.ts:393"
+      ],
+      "variants": [
+        {
+          "id": "C12-V1",
+          "name": "work create --kind single",
+          "writePath": "content/works/<id>.md",
+          "chain": [
+            "packages/skill-cli/src/commands/content.ts:310",
+            "packages/skill-cli/src/commands/content.ts:376-378",
+            "packages/skill-cli/src/commands/content.ts:393"
+          ]
+        },
+        {
+          "id": "C12-V2",
+          "name": "work create --kind series",
+          "writePath": "content/works/<id>.md（同一写路径，members/cover 形状不同）",
+          "chain": [
+            "packages/skill-cli/src/commands/content.ts:310",
+            "packages/skill-cli/src/commands/content.ts:376-378",
+            "packages/skill-cli/src/commands/content.ts:393"
+          ]
+        }
+      ],
+      "testEvidence": "tests/unit/skill-cli/content-commands.test.ts（v1 正向用例——仓内存在）",
+      "whyNotInOriginal24": "原 E17 行记录 v1 writesSource=true，但 gaps 只挂 G03（v2 被拒），未升入 G01 引用清单",
+      "owner": "主对话",
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "C13",
+      "surface": "cli",
+      "entry": "psb content work delete",
+      "classification": "implementation-gap",
+      "gapId": "W03",
+      "profile": "PF-CLI-TRASH",
+      "policySplit": {
+        "docPolicy": "同 C12（v1 只读已定）",
+        "codeObserved": "versionGate（content.ts:520）通过 → 锁内 moveWorkToTrash + 表更新 + commitChanges（:545）"
+      },
+      "v1Behavior": "回收区移动 + collections 表更新 + Git；v2 block 项目先做引用检查（:507-519）再被 :520 拒",
+      "v2Behavior": "versionGate 拒（退出码 6）",
+      "futureVersionBehavior": "同 v2",
+      "badProjectBehavior": "isBlockProject 坏 JSON 短路 false（readSchemaVersion null ≠ 2，block-source.ts:32-33 不进 JSON.parse）→ versionGate 过 → 锁内回收区移动不读 project.json（trash.ts:332-344）→ 坏盘面下仍会移动（实体会移入 .trash/）",
+      "variants": [
+        {
+          "id": "C13-V1",
+          "name": "work delete（回收区）",
+          "writePath": "content/works/<id>.md → .trash/ + 引用表",
+          "chain": [
+            "packages/skill-cli/src/commands/content.ts:500-523",
+            "packages/skill-cli/src/commands/content.ts:528-545",
+            "packages/project-io/src/trash.ts:332-344"
+          ]
+        }
+      ],
+      "chain": [
+        "packages/skill-cli/src/commands/content.ts:476-497",
+        "packages/skill-cli/src/commands/content.ts:500-545"
+      ],
+      "owner": "主对话",
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "C14",
+      "surface": "cli",
+      "entry": "psb content collection create",
+      "classification": "implementation-gap",
+      "gapId": "W03",
+      "profile": "PF-CLI-CONTENT-WRITE",
+      "policySplit": {
+        "docPolicy": "同 C12",
+        "codeObserved": "versionGate（content.ts:655）通过 → collections.json 追加原子写（:710）+ commitChanges（:715）"
+      },
+      "v1Behavior": "缺省名「未命名合集」骨架写入 collections.json + Git",
+      "v2Behavior": "versionGate 拒（退出码 6）",
+      "futureVersionBehavior": "同 v2",
+      "badProjectBehavior": "readSchemaVersion null → 通过 → 可能真实写盘（不读 project.json）",
+      "chain": [
+        "packages/skill-cli/src/commands/content.ts:646-742",
+        "packages/skill-cli/src/commands/content.ts:655",
+        "packages/skill-cli/src/commands/content.ts:710-715"
+      ],
+      "variants": [
+        {
+          "id": "C14-V1",
+          "name": "collection create",
+          "writePath": "content/collections.json",
+          "chain": [
+            "packages/skill-cli/src/commands/content.ts:646-655",
+            "packages/skill-cli/src/commands/content.ts:710-715"
+          ]
+        }
+      ],
+      "owner": "主对话",
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "C15",
+      "surface": "cli",
+      "entry": "psb content collection delete",
+      "classification": "implementation-gap",
+      "gapId": "W03",
+      "profile": "PF-CLI-TRASH",
+      "policySplit": {
+        "docPolicy": "同 C12",
+        "codeObserved": "与 work delete 共用 runTrashCommand：versionGate（content.ts:520）通过 → 锁内 moveCollectionToTrash + commitChanges（:545）；有子合集或被 follow 引用拒绝（:487 注释，D-131）"
+      },
+      "v1Behavior": "回收区移动 + Git",
+      "v2Behavior": "versionGate 拒（退出码 6）",
+      "futureVersionBehavior": "同 v2",
+      "badProjectBehavior": "isBlockProject 坏 JSON 短路 false（readSchemaVersion null ≠ 2，block-source.ts:32-33 不进 JSON.parse）→ versionGate 过 → 锁内回收区移动不读 project.json（trash.ts:332-344）→ 坏盘面下仍会移动（实体会移入 .trash/）",
+      "variants": [
+        {
+          "id": "C15-V1",
+          "name": "collection delete（回收区，不级联）",
+          "writePath": "content/collections.json 条目移除 + 实体移入 .trash/",
+          "chain": [
+            "packages/skill-cli/src/commands/content.ts:488-497",
+            "packages/skill-cli/src/commands/content.ts:500-545"
+          ]
+        }
+      ],
+      "chain": ["packages/skill-cli/src/commands/content.ts:488-545"],
+      "repairNote": "R3 修正：前版矩阵本条 chain 误挂 hide/restore 区间（:764-822），现按 runTrashCommand 实际共享链修正",
+      "owner": "主对话",
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "C16",
+      "surface": "cli",
+      "entry": "psb content hide",
+      "classification": "implementation-gap",
+      "gapId": "W03",
+      "profile": "PF-CLI-CONTENT-WRITE",
+      "policySplit": {
+        "docPolicy": "同 C12",
+        "codeObserved": "versionGate（content.ts:764）通过 → 锁内三实体分支（:809-814）→ 写路径（:818-821）→ commitChanges（:822-828）"
+      },
+      "v1Behavior": "按实体类型撤下（withdrawn=true）+ Git；page 实体含首页不可撤下的锁前 usage（:772-799）",
+      "v2Behavior": "versionGate 拒（退出码 6）",
+      "futureVersionBehavior": "同 v2",
+      "badProjectBehavior": "versionGate 过（null）→ 全链不读 project.json（首页检查读页面文件；withdrawn.ts 读实体/合集表）→ 锁内照常写盘（撤不成立；此为坏盘面下现状行为）",
+      "chain": [
+        "packages/skill-cli/src/commands/content.ts:754-829",
+        "packages/skill-cli/src/commands/content.ts:764",
+        "packages/skill-cli/src/commands/content.ts:809-814",
+        "packages/skill-cli/src/commands/content.ts:818-828"
+      ],
+      "variants": [
+        {
+          "id": "C16-V1",
+          "name": "hide work",
+          "writePath": "content/works/<id>.md（setWorkWithdrawn，withdrawn.ts:65-85）",
+          "chain": [
+            "packages/skill-cli/src/commands/content.ts:809-814",
+            "packages/skill-cli/src/commands/content.ts:818-828",
+            "packages/project-io/src/withdrawn.ts:65-85"
+          ]
+        },
+        {
+          "id": "C16-V2",
+          "name": "hide collection",
+          "writePath": "content/collections.json（setCollectionWithdrawn，withdrawn.ts:121-172）",
+          "chain": [
+            "packages/skill-cli/src/commands/content.ts:809-814",
+            "packages/skill-cli/src/commands/content.ts:818-828",
+            "packages/project-io/src/withdrawn.ts:121-172"
+          ]
+        },
+        {
+          "id": "C16-V3",
+          "name": "hide page（首页 usage 拒绝）",
+          "writePath": "content/pages/<id>.md（setPageWithdrawn）",
+          "chain": [
+            "packages/skill-cli/src/commands/content.ts:772-799",
+            "packages/skill-cli/src/commands/content.ts:809-814",
+            "packages/skill-cli/src/commands/content.ts:818-828"
+          ]
+        }
+      ],
+      "repairNote": "R3 修正：三实体分支由「未展开」改为逐分支写路径/依据",
+      "owner": "主对话",
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "C17",
+      "surface": "cli",
+      "entry": "psb content restore",
+      "classification": "implementation-gap",
+      "gapId": "W03",
+      "profile": "PF-CLI-CONTENT-WRITE",
+      "policySplit": {
+        "docPolicy": "同 C12",
+        "codeObserved": "与 hide 同一 runHideOrRestore（hide=false，content.ts:754-829）：versionGate :764 → 三实体分支 :809-814 → 写 :818-821 → commit :822-828"
+      },
+      "v1Behavior": "按实体类型取回（withdrawn=false）+ Git",
+      "v2Behavior": "versionGate 拒（退出码 6）",
+      "futureVersionBehavior": "同 v2",
+      "badProjectBehavior": "versionGate 过（null）→ 全链不读 project.json（首页检查读页面文件；withdrawn.ts 读实体/合集表）→ 锁内照常写盘（撤不成立；此为坏盘面下现状行为）",
+      "chain": [
+        "packages/skill-cli/src/commands/content.ts:754-829",
+        "packages/skill-cli/src/commands/content.ts:764",
+        "packages/skill-cli/src/commands/content.ts:809-814",
+        "packages/skill-cli/src/commands/content.ts:818-828"
+      ],
+      "variants": [
+        {
+          "id": "C17-V1",
+          "name": "restore work",
+          "writePath": "content/works/<id>.md",
+          "chain": [
+            "packages/skill-cli/src/commands/content.ts:809-814",
+            "packages/skill-cli/src/commands/content.ts:818-828"
+          ]
+        },
+        {
+          "id": "C17-V2",
+          "name": "restore collection",
+          "writePath": "content/collections.json",
+          "chain": [
+            "packages/skill-cli/src/commands/content.ts:809-814",
+            "packages/skill-cli/src/commands/content.ts:818-828"
+          ]
+        },
+        {
+          "id": "C17-V3",
+          "name": "restore page",
+          "writePath": "content/pages/<id>.md",
+          "chain": [
+            "packages/skill-cli/src/commands/content.ts:809-814",
+            "packages/skill-cli/src/commands/content.ts:818-828"
+          ]
+        }
+      ],
+      "owner": "主对话",
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "C18",
+      "surface": "cli",
+      "entry": "psb link set",
+      "classification": "implementation-gap",
+      "gapId": "W04",
+      "profile": "PF-CLI-LINK",
+      "policySplit": {
+        "docPolicy": "v1 只读已定（D-227 / data-model §11.3-5）——link set 在 v1 可写即实现偏差",
+        "codeObserved": "loadLayers 内 versionGate（project.ts:391）只拒 >1：v1 通过 → 四 mode 分支写盘 + 各自 commitChanges（link.ts:130/:199/:277/:420）"
+      },
+      "v1Behavior": "按 mode 四分支（见 variants）；整命令一把锁（link.ts:60-80）",
+      "v2Behavior": "**锁前** versionGate（link.ts:49-52）→ version 失败退出码 6；未取锁、loadLayers 未执行、四分支不执行（nav 的 v1-only readProject :241 是其分支内第二层约束）",
+      "futureVersionBehavior": "同 v2 路径（锁前 versionGate 拒）",
+      "badProjectBehavior": "versionGate 过（null）→ isProjectRoot → 锁内 loadLayers readProject 抛（link.ts:65 → project.ts:408-413）→ main.ts:209-212 internal；四 mode 不执行、无写盘（撤「可能真实写盘」）",
+      "chain": [
+        "packages/skill-cli/src/commands/link.ts:60-86",
+        "packages/skill-cli/src/commands/link.ts:69-77",
+        "packages/skill-cli/src/commands/link.ts:124",
+        "packages/skill-cli/src/commands/link.ts:193",
+        "packages/skill-cli/src/commands/link.ts:272",
+        "packages/skill-cli/src/commands/link.ts:412"
+      ],
+      "variants": [
+        {
+          "id": "C18-V1",
+          "name": "link set work（挪成员关系）",
+          "writePath": "content/collections.json（link.ts:124 writeTextAtomic）",
+          "git": "commitChanges :130（paths content/collections.json）",
+          "chain": [
+            "packages/skill-cli/src/commands/link.ts:69-71",
+            "packages/skill-cli/src/commands/link.ts:89-128",
+            "packages/skill-cli/src/commands/link.ts:124",
+            "packages/skill-cli/src/commands/link.ts:130-137"
+          ]
+        },
+        {
+          "id": "C18-V2",
+          "name": "link set collection（换父）",
+          "writePath": "content/collections.json（link.ts:193 writeTextAtomic）",
+          "git": "commitChanges :199",
+          "chain": [
+            "packages/skill-cli/src/commands/link.ts:72-73",
+            "packages/skill-cli/src/commands/link.ts:151-197",
+            "packages/skill-cli/src/commands/link.ts:193",
+            "packages/skill-cli/src/commands/link.ts:199-210"
+          ]
+        },
+        {
+          "id": "C18-V3",
+          "name": "link set nav（设导航槽）",
+          "writePath": "project.json navigation（readProject :241 → writeProject :272）",
+          "git": "commitChanges :277",
+          "chain": [
+            "packages/skill-cli/src/commands/link.ts:74-75",
+            "packages/skill-cli/src/commands/link.ts:228-295",
+            "packages/skill-cli/src/commands/link.ts:241-246",
+            "packages/skill-cli/src/commands/link.ts:272",
+            "packages/skill-cli/src/commands/link.ts:277-284"
+          ]
+        },
+        {
+          "id": "C18-V4",
+          "name": "link set page（换取材顺序）",
+          "writePath": "content/pages/<pageId>.md（link.ts:412 writeTextAtomic，--modules 文件 usage 校验 :327-397）",
+          "git": "commitChanges :420",
+          "chain": [
+            "packages/skill-cli/src/commands/link.ts:76-77",
+            "packages/skill-cli/src/commands/link.ts:301-441",
+            "packages/skill-cli/src/commands/link.ts:411-415",
+            "packages/skill-cli/src/commands/link.ts:420-427"
+          ]
+        }
+      ],
+      "repairNote": "F2 修正：v2/future 实际命中锁前 versionGate；坏 JSON 在锁内 loadLayers 抛，不到任何 mode 写盘",
+      "testEvidence": "tests/unit/skill-cli/link 用例（仓内存在）",
+      "whyNotInOriginal24": "同 C12 族：E17 链中列出但未升入 G01",
+      "owner": "主对话",
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "C19",
+      "surface": "cli",
+      "entry": "psb export",
+      "classification": "readonly",
+      "readonlyScope": "source-only（产物轴 zip 有值；永不取锁 program.ts:113-114）",
+      "profile": "PF-CLI-EXPORT",
+      "v1Behavior": "versionGate 过 → dist 存在检查 → 打包写 --out 指定文件（cwd 相对解析，export.ts:55-58）",
+      "v2Behavior": "versionGate（export.ts:37）→ version 失败退出码 6；无写盘",
+      "futureVersionBehavior": "同 v2 路径",
+      "badProjectBehavior": "readSchemaVersion null → 门过 → 导出继续（写 --out 文件）",
+      "chain": [
+        "packages/skill-cli/src/commands/export.ts:44",
+        "packages/skill-cli/src/program.ts:113-114"
+      ],
+      "evidenceLevel": "code-observed",
+      "repairNote": "F4 修正：撤「历史记录未核对」；输出路径按 --out，不与 Studio 共用 exports/ 产物描述"
+    },
+    {
+      "id": "D01",
+      "surface": "desktop",
+      "entry": "Electron 壳进程编排（pnpm desktop / 安装包）",
+      "classification": "readonly",
+      "readonlyScope": "all-axes（壳自身零项目写；含项目根校验）",
+      "profile": "PF-NONE",
+      "v1Behavior": "spawn 内核与界面子进程；拖拽导入只做路径校验后转交 POST /api/import/scan（只读）；轮询读 <项目>/.studio/session.json；taskkill 只杀自己 spawn 的 pid",
+      "v2Behavior": "项目根校验只要求 schemaVersion 是 string/number，不区分版本（历史 E02 fact，services.ts:93-110）",
+      "futureVersionBehavior": "项目根校验不区分版本（同上）；后续写面由内核/服务端各自的门负责",
+      "badProjectBehavior": "项目根校验以 project.json 存在与 schemaVersion 字段类型为准（services.ts:93-110）",
+      "whyNotInOriginal24": "原 24 行矩阵无桌面行（盘点按 v1 兼容读取面组织）；E02 原文包含桌面壳项目选择，本片补列 D01 作为其精确映射之一",
+      "chain": [
+        "apps/desktop/src/services.ts:93-110",
+        "apps/desktop/src/services.ts:164-193",
+        "apps/desktop/src/services.ts:341-371",
+        "apps/desktop/src/services.ts:61-68"
+      ],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "R01",
+      "surface": "runtime",
+      "entry": "Studio 服务启动写 <项目>/.studio/session.json",
+      "classification": "explicit-by-contract",
+      "profile": "PF-TRACE-SESSION-FILE",
+      "classificationNote": "运行痕迹轴（契约内，project-layout.md:73）；非源文件写入；所有版本一致",
+      "v1Behavior": "auth.ts writeSessionFile 建目录 + 写 token/pid/startedAt/port（auth.ts:27-32；index.ts:109）",
+      "v2Behavior": "同 v1",
+      "futureVersionBehavior": "n/a（启动时写，不判版本）",
+      "badProjectBehavior": "n/a（不读 project.json）",
+      "whyNotInOriginal24": "原矩阵按业务入口组织，运行痕迹未单列；本片按「运行痕迹分开记录」要求补列",
+      "chain": [
+        "apps/studio/src/server/auth.ts:27-32",
+        "apps/studio/src/server/index.ts:109",
+        "packages/skill-cli/src/commands/init.ts:81"
+      ],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "R02",
+      "surface": "runtime",
+      "entry": ".lock 写锁/释放（withWriteLock、session begin/end/force-unlock）",
+      "classification": "explicit-by-contract",
+      "profile": "PF-SESSION",
+      "classificationNote": "运行锁轴；产品级项目锁与原子写语义本片零改动",
+      "v1Behavior": "锁文件创建/释放按既有锁语义；不触源文件",
+      "v2Behavior": "purpose=block-project 时同库路径",
+      "futureVersionBehavior": "锁面不判文档版本（resolveWritePermission 先于锁文件读写）",
+      "badProjectBehavior": "读锁失败按「被占用」语义（skill-cli/src/lock.ts:93-99）",
+      "chain": ["packages/project-io/src/lock.ts:261", "packages/skill-cli/src/lock.ts:106"],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "L01",
+      "surface": "library",
+      "entry": "project-io 写入类导出（writeProject/writeProjectV2/writeProject*Locked/writeTextAtomic/writeFrontMatter/writeComposition*/move*ToTrash/set*Withdrawn/ensureProjectLayout）",
+      "classification": "explicit-by-contract",
+      "profile": "PF-LIB",
+      "classificationNote": "库面不构成入口；产品调用方只有已列条目（全部有门或契约链）；无产品入口的直调属未来调用方问题，不在本轮矩阵计数",
+      "v1Behavior": "库函数按调用方给定的文档形状写；本片不逐一展开",
+      "v2Behavior": "同库路径",
+      "futureVersionBehavior": "n/a（库函数不判版本）",
+      "badProjectBehavior": "n/a（同上）",
+      "chain": ["packages/project-io/src/index.ts:59-180", "packages/project-io/src/project.ts:12"],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "L02",
+      "surface": "library",
+      "entry": "recoverProjectMigration",
+      "classification": "explicit-by-contract",
+      "profile": "PF-LIB",
+      "classificationNote": "仅测试调用、无产品入口（历史 E21 结论，本片代码检索复核未见新增产品调用方）；恢复 writing 事务无条件覆盖崩溃后编辑为既有 G07，本片不裁",
+      "v1Behavior": "对 prepared/writing 事务恢复 preimage（仅测试调用）",
+      "v2Behavior": "不适用（committed/failed/recovered 为 no-op）",
+      "futureVersionBehavior": "n/a",
+      "badProjectBehavior": "n/a",
+      "chain": ["packages/project-io/src/migration.ts:501-522"],
+      "evidenceLevel": "code-observed"
+    },
+    {
+      "id": "LG01",
+      "surface": "product-legacy",
+      "entry": "legacy 读取面（v1 模板解析/渲染/checks 兼容规则、system.legacy-* 载体）",
+      "classification": "readonly",
+      "readonlyScope": "all-axes",
+      "profile": "PF-LEGACY-READ",
+      "classificationNote": "全部只读；退场条件未裁决（Q01/兼容窗口），按 ADR-0078 不移除；本片零改动",
+      "v1Behavior": "v1 读取/渲染/检查链只读消费",
+      "v2Behavior": "已迁移 v2 项目的 system.legacy-* 载体读取（正式载体，不随 v1 退场——L07）",
+      "futureVersionBehavior": "n/a",
+      "badProjectBehavior": "v1 容错读取链（坏文件跳过并记问题）",
+      "chain": [
+        "packages/templates/src/resolve.ts:44",
+        "packages/compose/src/compose-site.ts:583",
+        "packages/checks/src/index.ts:1150-1292"
+      ],
+      "evidenceLevel": "code-observed"
+    }
+  ],
+  "historicalMapping": {
+    "note": "原 24 行 → 新条目映射；precise = 按原行 entry/chain 语义精确覆盖；adjacent = 语义相邻扩展，不冒充原 24 精确覆盖。旧文件 docs/dev/w16-s7-p3-compatibility-matrix.json 未修改（SHA 02981946… 不变）。",
+    "map": {
+      "E01": {
+        "precise": ["S15", "S18"],
+        "adjacent": []
+      },
+      "E02": {
+        "precise": ["C02", "C04", "D01"],
+        "adjacent": []
+      },
+      "E03": {
+        "precise": ["S15", "S18"],
+        "adjacent": ["C10", "C11"]
+      },
+      "E04": {
+        "precise": ["S06"],
+        "adjacent": []
+      },
+      "E05": {
+        "precise": ["S02", "S26"],
+        "adjacent": []
+      },
+      "E06": {
+        "precise": ["S25"],
+        "adjacent": ["C02", "C03"]
+      },
+      "E07": {
+        "precise": ["C04"],
+        "adjacent": []
+      },
+      "E08": {
+        "precise": ["C05", "S27"],
+        "adjacent": ["S35"]
+      },
+      "E09": {
+        "precise": ["C19", "S28"],
+        "adjacent": []
+      },
+      "E10": {
+        "precise": ["S21"],
+        "adjacent": ["S23", "S24"]
+      },
+      "E11": {
+        "precise": ["S22"],
+        "adjacent": []
+      },
+      "E12": {
+        "precise": ["S39", "S10", "S11", "S12", "S13"],
+        "adjacent": ["S22"]
+      },
+      "E13": {
+        "precise": ["S37"],
+        "adjacent": ["S36"]
+      },
+      "E14": {
+        "precise": ["S38", "S40", "S08", "S09"],
+        "adjacent": []
+      },
+      "E15": {
+        "precise": ["S29", "S34"],
+        "adjacent": ["S33"]
+      },
+      "E16": {
+        "precise": ["S31"],
+        "adjacent": ["S32"]
+      },
+      "E17": {
+        "precise": ["C10", "C11", "C12", "C13", "C14", "C15", "C16", "C17", "C18"],
+        "adjacent": []
+      },
+      "E18": {
+        "precise": ["C06", "C07"],
+        "adjacent": ["C08", "C09"]
+      },
+      "E19": {
+        "precise": ["S16"],
+        "adjacent": []
+      },
+      "E20": {
+        "precise": ["S17"],
+        "adjacent": []
+      },
+      "E21": {
+        "precise": ["L02"],
+        "adjacent": []
+      },
+      "E22": {
+        "precise": ["LG01"],
+        "adjacent": []
+      },
+      "E23": {
+        "precise": ["LG01"],
+        "adjacent": []
+      },
+      "E24": {
+        "precise": ["LG01"],
+        "adjacent": []
+      }
+    },
+    "rowSemantics": {
+      "E01": "原文 entry：POST /api/open 与 GET /api/state（识别/打开，v1/v2 分派读取）——不含 asset 端点（前版误混 S03/S07，已移除）",
+      "E02": "原文 entry：psb check/build 与桌面壳项目选择——前版误含 init 与 content list/show，已按原语义重排（含 C04 build 与 D01 桌面主体）",
+      "E03": "原文 entry：project.json 读取（readProject/readProjectDocument 库面）——S15/S18 是其产品调用点（精确）；C10/C11 的 readGate 同读项目版本，列为 adjacent（前版误把 C11 混入精确覆盖）",
+      "E10": "原文 entry 只指 save kind=project；S23/S24（save kind=work/collection）为原 24 行未单列分支，列 adjacent",
+      "E12": "原文含「撤下」——撤下实际走 save kind=page（S22），列 adjacent",
+      "E15": "原文 entry 只列 GET /api/templates 与 POST /api/template；复制模板端点（S33）未单列，列 adjacent",
+      "E06": "原文 entry：POST /api/check（Studio 端）——C02/C03（CLI check/verify）为同一 runCheck 实现的命令面相邻项，移 adjacent",
+      "E13": "原文 entry：POST /api/import/apply——S36（scan）非本行，移 adjacent",
+      "E16": "原文 entry：POST /api/compositions——S32（GET 目录）移 adjacent",
+      "E18": "原文 entry：psb session begin/status——C08（end）/C09（force-unlock）移 adjacent"
+    },
+    "unmappedOriginalIds": [],
+    "originalGapDisposition": {
+      "G01": "本审计对象：原 G01 引用的 14 个 Studio HTTP 写面已由 8 份防护验收记录对应切片收口（S08-S13、S21-S24、S37-S40）；矩阵外 4 组 v1 源写面（W01-W04）未收口，见 newFindings",
+      "G02": "已由 w16-s7-p3-page-version-guard 验收关闭（S22 门含 v1 内既有 v2 页）",
+      "G03": "开放（Q03 归属：v2 写入面范围），本片不裁",
+      "G04": "开放（v2 publish/export/template 拒绝路径无契约测试的建议保留），本片不裁",
+      "G05": "开放（迁移 preimage 落点与冻结规格不一致），本片不裁",
+      "G06": "开放（迁移无 Git 记录），本片不裁",
+      "G07": "开放（恢复入口与覆盖策略），本片不裁",
+      "G08": "开放（迁移提交崩溃窗口，inference 级），本片不裁",
+      "G09": "开放（混合版本读取不对称），本片不裁",
+      "G10": "开放（blocking：升级后 legacy 族无 catalog/无切换入口），本片不裁",
+      "G11": "开放（deterministic 注释 vs randomUUID，低），本片不裁",
+      "G12": "开放（v2 构建进度分母 0，低），本片不裁",
+      "G13": "已被 G01 修复切片实质覆盖（v1 保存现为一律拒写，保存后版本断言随子片守卫用例存在），最终归属主对话",
+      "G14": "开放（只读字节级证据范围窄，低），本片不裁"
+    },
+    "originalOpenQuestions": "Q01（兼容窗口）、Q03（v2 写入面）、Q04-Q08 均保持开放，本片零裁决、零改写",
+    "beyondOriginalRows": {
+      "note": "原 24 行未覆盖的新矩阵条目（非映射目标），逐条登记理由；不属于「原行主体遗漏」",
+      "entries": {
+        "S01": "SSE 事件流端点（读取面穷举补列）",
+        "S03": "asset 图片端点（读取面穷举补列）",
+        "S04": "缩略图端点（读取面穷举补列，OS 临时痕迹单列）",
+        "S05": "作品读取端点（读取面穷举补列）",
+        "S07": "素材详情端点（读取面穷举补列）",
+        "S14": "health 端点（读取面穷举补列）",
+        "S19": "素材库聚合端点（读取面穷举补列）",
+        "S20": "时间线端点（读取面穷举补列，git 只读）",
+        "S30": "blocks 目录端点（读取面穷举补列）",
+        "C01": "psb init 在原矩阵 E02 语义中不含（原文为 check/build+桌面项目选择）；init 是契约显式新建面，补列",
+        "R01": "运行痕迹（.studio/session.json）原 24 行未单列，按五轴分列要求补列",
+        "R02": "运行锁轴（.lock）原 24 行未单列，按五轴分列要求补列",
+        "L01": "project-io 库写入导出面原 24 行未单列，按入口/库面区分要求补列"
+      }
+    },
+    "reverseDerivation": "反向索引由本 map 派生（仓外校验脚本计算）；precise 非空不宣传为语义覆盖证明——语义以各原行 entry+chain 与 rowSemantics 为准，逐条人工重审（F6）"
+  },
+  "newFindings": [
+    {
+      "id": "W01",
+      "title": "POST /api/template（换版式）在 v1 项目写 project.json site.preset，无版本门",
+      "classification": "implementation-gap",
+      "policySplit": {
+        "docPolicy": "v1 只读已定（D-227 / data-model §11.3-5）",
+        "codeObserved": "当前实现 v1 可写（template.ts:197），属实现偏差"
+      },
+      "risk": "与已收口的 save kind=project 同一政策偏差类；v1 项目文档被改；写点在锁内但门缺失",
+      "entryId": "S34",
+      "evidenceLevel": "code-observed",
+      "testImpact": "tests/unit/studio/server/template.test.ts:164-169 为 v1 夹具换版成功用例，加门会红（静态推断），需随修复切片迁移",
+      "minimalNextSliceSuggestion": "swapTemplate 锁内重读处接与 v2WriteGateFailure 同语义的版本门；与 W02 合并为「模板面」一个切片。约束：合法 v2 在该路径被 v1-only readProject 锁外拒绝（template.ts:137）是真实权限现状，门与测试迁移不得以改 readProject/loader/权限为前提，也不得表述为「迁 v2 夹具即可保留原成功断言」",
+      "owner": "主对话"
+    },
+    {
+      "id": "W02",
+      "title": "POST /api/templates/duplicate（复制模板）在 v1 项目写 templates/<to>/ 源文件树，无版本门",
+      "classification": "implementation-gap",
+      "policySplit": {
+        "docPolicy": "同 W01",
+        "codeObserved": "当前实现 v1 可写（template.ts:283-307），属实现偏差"
+      },
+      "risk": "v1 项目新增源文件目录（非 project.json 单键）；与 W01 同端点族；原 24 行未单列该端点",
+      "entryId": "S33",
+      "evidenceLevel": "code-observed",
+      "testImpact": "tests/unit/studio/server/template.test.ts:207-238 v1 夹具成功用例",
+      "minimalNextSliceSuggestion": "同 W01 合并切片；同样的权限/loader 现状约束",
+      "owner": "主对话"
+    },
+    {
+      "id": "W03",
+      "title": "CLI content 写动作族（6 动作 / 11 写子分支）在 v1 项目写源文件并产生 Git 记录，版本门只拒 >1",
+      "classification": "implementation-gap",
+      "policySplit": {
+        "docPolicy": "v1 只读已定（D-227 / data-model §11.3-5）；skill-commands.md:483 前半即只读政策，后半 check/build 点名不构成 content/link 豁免",
+        "codeObserved": "content.ts 六写动作 versionGate 只拒 >1，v1 全放行（C12-C17 逐动作/逐实体分支坐实）"
+      },
+      "risk": "CLI 是用户编码智能体的主要作业面；v1 项目经由 CLI 仍可增删/撤下内容；每动作附带 Git commit（S-Q04 默认开）。与 Studio 面已收口行为不一致：同一操作 HTTP 被拒、CLI 可行。豁免（若未来需要）只能通过新 ADR 修订只读政策，不是当前并列合法解释",
+      "entryIds": ["C12", "C13", "C14", "C15", "C16", "C17"],
+      "writeSubBranches": 11,
+      "evidenceLevel": "code-observed",
+      "testImpact": "tests/unit/skill-cli/content-commands.test.ts v1 正向用例",
+      "minimalNextSliceSuggestion": "按只读政策收口：六动作在 v1 拒写（具体形状归实施切片）；若产品未来要豁免 CLI，须新开 ADR 修订只读政策后再实施",
+      "owner": "主对话"
+    },
+    {
+      "id": "W04",
+      "title": "psb link set 四 mode 在 v1 项目写源文件并产生 Git 记录，版本门只拒 >1",
+      "classification": "implementation-gap",
+      "policySplit": {
+        "docPolicy": "同 W03",
+        "codeObserved": "loadLayers versionGate 只拒 >1；四 mode 分别写 collections.json ×2 / project.json ×1 / 页面文件 ×1（C18-V1..V4）"
+      },
+      "risk": "同 W03；前版「只写导航」为事实错误已修正——work/collection mode 写 collections.json、nav 写 project.json、page 写页面文件",
+      "entryId": "C18",
+      "writeSubBranches": 4,
+      "evidenceLevel": "code-observed",
+      "testImpact": "tests/unit/skill-cli/link 用例（仓内存在）",
+      "minimalNextSliceSuggestion": "与 W03 同批收口（同属 CLI 写面实现偏差）",
+      "owner": "主对话"
+    },
+    {
+      "id": "P-A",
+      "title": "v1 项目可经 Studio 一键或 CLI 发布（POST /api/publish、psb publish）：源文件零写、产物+记录+Git 写",
+      "classification": "policy-pending",
+      "risk": "§11.3-6/ADR-0078 §2-3 禁止「把未升级 v1 的发布实现为默认行为」；当前发布是显式动作但 Studio 界面一键可达；是否收窄、何时收窄归 P3 发布分派政策（ROADMAP 既有归属），本片只落事实",
+      "entryIds": ["S27", "C05"],
+      "evidenceLevel": "code-observed",
+      "minimalNextSliceSuggestion": "并入 P3 发布分派政策裁决；不单独开工程切片",
+      "owner": "主对话（P3 政策归属）"
+    }
+  ],
+  "coverageSummary": {
+    "derivation": "以下数字由仓外完整性脚本从条目与注册表事实自动派生对账（derive-stats），非手数",
+    "studioHttpPhysicalEndpoints": 37,
+    "studioHttpWriteEndpoints": 25,
+    "studioHttpGatedLogicalBranches": 14,
+    "studioHttpWriteEndpointsWithoutVersionGate": 2,
+    "studioHttpPolicyPending": 1,
+    "studioHttpExplicitByContract": 1,
+    "cliCommands": 9,
+    "cliActions": 13,
+    "cliActionsNote": "session 4 + content 8 + link set 1",
+    "cliReadActions": 3,
+    "cliReadActionsNote": "content list/show + session status（check/verify 为独立命令不属动作）",
+    "cliWriteActions": 7,
+    "cliWriteActionsNote": "源文件写动作数（= cliSourceWriteActions）；历史时点旧值「读 4」在此纠错",
+    "cliWriteSubBranches": 15,
+    "cliWriteSubBranchesNote": "content 六动作内容写分支 11（C12-V1/V2、C13-V1、C14-V1、C15-V1、C16-V1..V3、C17-V1..V3）+ link set 四 mode（C18-V1..V4）",
+    "gatedEntriesTotal": 14,
+    "gatedEntries": [
+      "S08",
+      "S09",
+      "S10",
+      "S11",
+      "S12",
+      "S13",
+      "S21",
+      "S22",
+      "S23",
+      "S24",
+      "S37",
+      "S38",
+      "S39",
+      "S40"
+    ],
+    "implementationGapEntriesTotal": 9,
+    "implementationGapEntriesTotalNote": "模板 2（S33/S34）+ CLI 7（C12-C18）；归并为 4 组发现 W01-W04",
+    "policyPendingEntriesTotal": 2,
+    "guardAcceptanceRecords": 8,
+    "desktopProjectWriteSurfaces": 0,
+    "newEntriesTotal": 65,
+    "studioHttpLogicalEntries": 40,
+    "studioHttpLogicalEntriesNote": "/api/save 拆四 kind 等逻辑分支拆分后的矩阵条目数",
+    "studioHttpPhysicalPost": 22,
+    "studioHttpPhysicalGet": 15,
+    "studioHttpUrlPatterns": 36,
+    "studioHttpUrlPatternsNote": "唯一 URL 模式（/api/compositions GET/POST 合一）",
+    "cliSourceWriteActions": 7,
+    "cliSourceWriteActionsNote": "content 6（work create/delete、collection create/delete、hide、restore）+ link set 1；不是 content 7 + link 1 = 8",
+    "cliLockWriteActions": 3,
+    "cliLockWriteActionsNote": "session begin/end/force-unlock（运行锁轴写，非源文件）",
+    "profilesCount": 22,
+    "profilesCountNote": "writeProfiles.profiles 实际键数（22）；F3 拆分净增 1（验收时点 21 → 拆分后 22）；交付报告曾报 19，均以脚本从矩阵 key 派生为准"
+  },
+  "unknowns": [
+    {
+      "id": "U01",
+      "claim": "本轮未实跑任何专项写面 HTTP/CLI 探针（无新鲜的真实 v1 拒写或 v1 写成功观察）；行为判定来自当前树代码逐行观察与仓内用例存在性；pnpm check 既有单测已在新树实跑（212 文件 3099 passed + 1 skipped）",
+      "level": "inference",
+      "mitigation": "8 份防护切片的主对话独立验收含真实实跑；本树与验收快照 1940 文件逐字节一致"
+    },
+    {
+      "id": "U02",
+      "claim": "「加门会红」为静态推断；未在本树单独运行 template.test.ts / content-commands.test.ts 验证（pnpm check 全量为真）",
+      "level": "inference",
+      "mitigation": "用例文件与断言形态已逐行读取（v1 夹具正向断言存在）"
+    },
+    {
+      "id": "U04",
+      "claim": "模板换版的「界面确认流」因 TemplateSwapCard 未挂载而无实际界面路径；HTTP 面直调无确认层",
+      "level": "code-observed",
+      "mitigation": "组件挂载关系已全仓检索"
+    }
+  ],
+  "beyondMatrixSearch": {
+    "searchedSurfaces": [
+      "apps/studio/src/server/routes.ts 全部 1092 行（正则路由 + switch 路由 + method 门）",
+      "apps/studio/src/server/*.ts 全量磁盘写调用点检索（writeProject*/writeTextAtomic/writeFrontMatter/writeComposition/move*ToTrash/set*Withdrawn/mkdir/mkdtemp/cp/rename/writeFile）",
+      "apps/studio/src/server/index.ts 启动链（session 文件/watcher）",
+      "packages/skill-cli/src/program.ts writes/takesLock 规范表 + args.ts 命令/动作/子命令枚举 + main.ts 分派（含 verify 别名）",
+      "packages/skill-cli/src/commands/*.ts 逐命令版本门、锁、写盘、commitChanges（link 四 mode、content 六写动作、hide/restore 三实体、runTrashCommand 共用链）",
+      "apps/desktop/src/*（spawn/路径校验/session 轮询/项目根校验）",
+      "packages/project-io/src/index.ts 导出面 + trash.ts/withdrawn.ts 库内写路径",
+      "apps/studio/src/ui（TemplateSwapCard/BlocksStyleCard 挂载关系、PagesPage 撤下走 savePage）"
+    ],
+    "searchBoundaries": [
+      "不搜版本门名称作为入口发现手段；入口以路由/命令注册表为准",
+      "tests/** 只读引用测试存在性，不据其推断产品行为",
+      "apps/site-runtime 与 packages/compose/packages/checks 的渲染链只读（产物轴），不逐行展开",
+      "脚本 scripts/*.mjs 与构建配置不在写面范围（开发仓自身工具）"
+    ],
+    "conclusion": "除 W01-W04 与 P-A 外，未发现其他绕过已列条目的 v1 源文件写路径；构建产物/Git/运行锁/运行痕迹轴经 profiles 在所有条目单独记录"
+  },
+  "g01ClosureCandidate": {
+    "verdict": "still-open",
+    "statement": "G01 候选不可整体收口：原 G01 引用的 14 个 Studio HTTP 写面已由 8 份防护验收记录对应切片收口（本轮逐门行号复核在位），但矩阵外新坐实 4 组 v1 源文件写面（W01 换版写 project.json、W02 复制模板写 templates/ 树、W03 CLI content 六动作、W04 CLI link set 四 mode）均无版本门——按既定 v1 只读政策（D-227 / data-model §11.3-5）它们是实现偏差，不是待重裁的政策空白；另有 1 项 v1 发布「默认行为」边界待政策裁决（P-A）。关闭权在主对话。",
+    "conditionsToClose": [
+      "W03/W04 按 v1 只读政策收口为拒写（实现切片）；如产品未来需要 CLI 豁免，必须先以新 ADR 修订只读政策，再实施",
+      "W01/W02（模板面两写点）按既有切片模式加版本门并通过独立验收（门与测试迁移不得改 readProject/loader/权限现状）",
+      "P-A 随 P3 发布分派政策裁决",
+      "以上全部完成后由主对话重跑本矩阵的覆盖汇总再下结论"
+    ]
+  }
+}

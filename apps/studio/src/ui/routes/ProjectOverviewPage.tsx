@@ -47,7 +47,7 @@ export function ProjectOverviewPage(props: ProjectOverviewPageProps): ReactEleme
     project.site.author,
     project.site.locales.join(' + '),
     `v${String(project.schemaVersion)}`,
-    project.site.preset,
+    project.site.styleFamily?.id ?? project.site.preset ?? '',
   ].filter((entry) => entry.length > 0);
 
   return (

@@ -83,3 +83,76 @@ function isNotFound(error: unknown): boolean {
   const code = (error as { code?: unknown }).code;
   return code === 'ENOENT' || code === 'ENOTDIR';
 }
+
+// ---- v3 板块资源的读取来源（ADR-0062 / D-208）--------------------------------------
+//
+// 资源契约 v3 的磁盘位置由宿主装配（apps/site-runtime/src 的 `createNodeResourceSource`），
+// 本包只认相对族根的 POSIX 路径；单测用内存/临时目录 source，不回读真实 apps 目录。
+
+/** 资源读取来源；全部路径是相对族根的 POSIX 相对路径，来源实现负责真实 IO 与 realpath。 */
+export interface ResourceSource {
+  /** 读一个文件的字节；不存在返回 `null`，其它错误照常抛出。 */
+  readFile(relativePath: string): Promise<Uint8Array | null>;
+  /** 判定路径是普通文件还是目录；不存在返回 `null`。 */
+  statFile(relativePath: string): Promise<'file' | 'directory' | 'other' | null>;
+  /** 列出某目录的直接条目名（不递归），已排序；目录不存在返回 `null`。 */
+  listDir(relativePath: string): Promise<string[] | null>;
+  /** 解析规范化绝对路径（跟随符号链接）；不存在返回 `null`。 */
+  realpath(relativePath: string): Promise<string | null>;
+  /** 族根本身的规范化绝对路径（与 `realpath` 同一口径）。 */
+  rootPath(): Promise<string>;
+}
+
+/**
+ * 清单声明的相对路径合法性（`block.resource_invalid` 的静态半边）。
+ * 返回 `null` 表示合法，否则给出内部原因；诊断对外统一用 `invalid-path`。
+ * 覆盖：空路径、反斜杠（UNC/Windows 分隔符）、根绝对路径、盘符、Windows 保留字符与
+ * 控制字符、空路径段、`./`/`../` 跳转段、结尾点/空格与 Windows 保留设备名（con/prn/
+ * aux/nul/com1-9/lpt1-9，冲突会话 2026-11-03 并入的加固）。规范化后的越界由调用方在
+ * 拼接后再验一次。
+ */
+export function validateRelativePath(value: string): string | null {
+  if (value === '') {
+    return 'empty';
+  }
+  if (value.includes('\\')) {
+    return 'backslash';
+  }
+  if (value.startsWith('/')) {
+    return 'absolute';
+  }
+  if (/^[A-Za-z]:/.test(value)) {
+    return 'drive';
+  }
+  if (/[:*?"<>|]/.test(value)) {
+    return 'reserved-char';
+  }
+  for (const character of value) {
+    // 控制字符（含 NUL）拒绝；用码点检查而非正则，避免 no-control-regex。
+    if ((character.codePointAt(0) ?? 0) < 0x20) {
+      return 'reserved-char';
+    }
+  }
+  for (const segment of value.split('/')) {
+    if (segment === '') {
+      return 'segment';
+    }
+    if (segment === '.' || segment === '..') {
+      return 'dot';
+    }
+    if (/[ .]$/.test(segment) || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(segment)) {
+      return 'windows-reserved';
+    }
+  }
+  return null;
+}
+
+/** realpath 结果是否仍在根内（兼容来源返回 `/` 或 `\` 分隔）。 */
+export function isWithinRoot(root: string, resolved: string): boolean {
+  const normalizedRoot = root.replace(/[\\/]+$/, '');
+  return (
+    resolved === normalizedRoot ||
+    resolved.startsWith(`${normalizedRoot}/`) ||
+    resolved.startsWith(`${normalizedRoot}\\`)
+  );
+}

@@ -1,0 +1,17 @@
+{
+  "id": "hl-new-70",
+  "kind": "custom",
+  "name": {
+    "zh-CN": "新批 70 · 标题 168px",
+    "en-US": "NEW 70 · 标题 168px"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "headline",
+    "copiedFrom": "apps/site-runtime/templates/headline-monolith/layouts/hl-new-70.html",
+    "sha256": {
+      "html": "25101e737f2f49f8aa811ab7a9a75b5617b4e806e6ea167f12251cceb2b6694c",
+      "css": "5a2d2f44af98d3e8c9ebf33d84d2e96f8c0c8c443dadd0b76af9779bdcd4dcda"
+    }
+  }
+}

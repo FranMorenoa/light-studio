@@ -1,6 +1,8 @@
 /**
- * @psb/site-runtime-app —— 阶段 0 空壳，尚无实现。
- * P-Q01：只留 Next 路由与静态导出驱动，渲染内核在 packages/site-runtime。
- * TODO(阶段 1)：按 docs/architecture/packages.md §1 第 7 行与 §5.9 接入渲染内核。
+ * @psb/site-runtime-app —— 宿主装配入口。
+ *
+ * 渲染内核在 packages/site-runtime（P-Q01）；本 app 目前只承担 W16 v3 板块资源的磁盘
+ * source 装配（ADR-0062 / D-208）：族根目录由调用方给定，资源契约校验全部在
+ * `@psb/templates` 侧完成。
  */
-export {};
+export { createNodeResourceSource, type NodeResourceSource } from './resource-source.js';

@@ -1,0 +1,1134 @@
+*:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) ::before,:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) ::after {
+  --w16s3-wf-old-10-mosaic-tw-border-spacing-x: 0;
+  --w16s3-wf-old-10-mosaic-tw-border-spacing-y: 0;
+  --w16s3-wf-old-10-mosaic-tw-translate-x: 0;
+  --w16s3-wf-old-10-mosaic-tw-translate-y: 0;
+  --w16s3-wf-old-10-mosaic-tw-rotate: 0;
+  --w16s3-wf-old-10-mosaic-tw-skew-x: 0;
+  --w16s3-wf-old-10-mosaic-tw-skew-y: 0;
+  --w16s3-wf-old-10-mosaic-tw-scale-x: 1;
+  --w16s3-wf-old-10-mosaic-tw-scale-y: 1;
+  --w16s3-wf-old-10-mosaic-tw-pan-x:  ;
+  --w16s3-wf-old-10-mosaic-tw-pan-y:  ;
+  --w16s3-wf-old-10-mosaic-tw-pinch-zoom:  ;
+  --w16s3-wf-old-10-mosaic-tw-scroll-snap-strictness: proximity;
+  --w16s3-wf-old-10-mosaic-tw-gradient-from-position:  ;
+  --w16s3-wf-old-10-mosaic-tw-gradient-via-position:  ;
+  --w16s3-wf-old-10-mosaic-tw-gradient-to-position:  ;
+  --w16s3-wf-old-10-mosaic-tw-ordinal:  ;
+  --w16s3-wf-old-10-mosaic-tw-slashed-zero:  ;
+  --w16s3-wf-old-10-mosaic-tw-numeric-figure:  ;
+  --w16s3-wf-old-10-mosaic-tw-numeric-spacing:  ;
+  --w16s3-wf-old-10-mosaic-tw-numeric-fraction:  ;
+  --w16s3-wf-old-10-mosaic-tw-ring-inset:  ;
+  --w16s3-wf-old-10-mosaic-tw-ring-offset-width: 0px;
+  --w16s3-wf-old-10-mosaic-tw-ring-offset-color: #fff;
+  --w16s3-wf-old-10-mosaic-tw-ring-color: rgb(59 130 246 / 0.5);
+  --w16s3-wf-old-10-mosaic-tw-ring-offset-shadow: 0 0 #0000;
+  --w16s3-wf-old-10-mosaic-tw-ring-shadow: 0 0 #0000;
+  --w16s3-wf-old-10-mosaic-tw-shadow: 0 0 #0000;
+  --w16s3-wf-old-10-mosaic-tw-shadow-colored: 0 0 #0000;
+  --w16s3-wf-old-10-mosaic-tw-blur:  ;
+  --w16s3-wf-old-10-mosaic-tw-brightness:  ;
+  --w16s3-wf-old-10-mosaic-tw-contrast:  ;
+  --w16s3-wf-old-10-mosaic-tw-grayscale:  ;
+  --w16s3-wf-old-10-mosaic-tw-hue-rotate:  ;
+  --w16s3-wf-old-10-mosaic-tw-invert:  ;
+  --w16s3-wf-old-10-mosaic-tw-saturate:  ;
+  --w16s3-wf-old-10-mosaic-tw-sepia:  ;
+  --w16s3-wf-old-10-mosaic-tw-drop-shadow:  ;
+  --w16s3-wf-old-10-mosaic-tw-backdrop-blur:  ;
+  --w16s3-wf-old-10-mosaic-tw-backdrop-brightness:  ;
+  --w16s3-wf-old-10-mosaic-tw-backdrop-contrast:  ;
+  --w16s3-wf-old-10-mosaic-tw-backdrop-grayscale:  ;
+  --w16s3-wf-old-10-mosaic-tw-backdrop-hue-rotate:  ;
+  --w16s3-wf-old-10-mosaic-tw-backdrop-invert:  ;
+  --w16s3-wf-old-10-mosaic-tw-backdrop-opacity:  ;
+  --w16s3-wf-old-10-mosaic-tw-backdrop-saturate:  ;
+  --w16s3-wf-old-10-mosaic-tw-backdrop-sepia:  ;
+  --w16s3-wf-old-10-mosaic-tw-contain-size:  ;
+  --w16s3-wf-old-10-mosaic-tw-contain-layout:  ;
+  --w16s3-wf-old-10-mosaic-tw-contain-paint:  ;
+  --w16s3-wf-old-10-mosaic-tw-contain-style:  ;
+}
+
+:where([data-psb-instance="w16s3-wf-old-10-mosaic"])::backdrop {
+  --w16s3-wf-old-10-mosaic-tw-border-spacing-x: 0;
+  --w16s3-wf-old-10-mosaic-tw-border-spacing-y: 0;
+  --w16s3-wf-old-10-mosaic-tw-translate-x: 0;
+  --w16s3-wf-old-10-mosaic-tw-translate-y: 0;
+  --w16s3-wf-old-10-mosaic-tw-rotate: 0;
+  --w16s3-wf-old-10-mosaic-tw-skew-x: 0;
+  --w16s3-wf-old-10-mosaic-tw-skew-y: 0;
+  --w16s3-wf-old-10-mosaic-tw-scale-x: 1;
+  --w16s3-wf-old-10-mosaic-tw-scale-y: 1;
+  --w16s3-wf-old-10-mosaic-tw-pan-x:  ;
+  --w16s3-wf-old-10-mosaic-tw-pan-y:  ;
+  --w16s3-wf-old-10-mosaic-tw-pinch-zoom:  ;
+  --w16s3-wf-old-10-mosaic-tw-scroll-snap-strictness: proximity;
+  --w16s3-wf-old-10-mosaic-tw-gradient-from-position:  ;
+  --w16s3-wf-old-10-mosaic-tw-gradient-via-position:  ;
+  --w16s3-wf-old-10-mosaic-tw-gradient-to-position:  ;
+  --w16s3-wf-old-10-mosaic-tw-ordinal:  ;
+  --w16s3-wf-old-10-mosaic-tw-slashed-zero:  ;
+  --w16s3-wf-old-10-mosaic-tw-numeric-figure:  ;
+  --w16s3-wf-old-10-mosaic-tw-numeric-spacing:  ;
+  --w16s3-wf-old-10-mosaic-tw-numeric-fraction:  ;
+  --w16s3-wf-old-10-mosaic-tw-ring-inset:  ;
+  --w16s3-wf-old-10-mosaic-tw-ring-offset-width: 0px;
+  --w16s3-wf-old-10-mosaic-tw-ring-offset-color: #fff;
+  --w16s3-wf-old-10-mosaic-tw-ring-color: rgb(59 130 246 / 0.5);
+  --w16s3-wf-old-10-mosaic-tw-ring-offset-shadow: 0 0 #0000;
+  --w16s3-wf-old-10-mosaic-tw-ring-shadow: 0 0 #0000;
+  --w16s3-wf-old-10-mosaic-tw-shadow: 0 0 #0000;
+  --w16s3-wf-old-10-mosaic-tw-shadow-colored: 0 0 #0000;
+  --w16s3-wf-old-10-mosaic-tw-blur:  ;
+  --w16s3-wf-old-10-mosaic-tw-brightness:  ;
+  --w16s3-wf-old-10-mosaic-tw-contrast:  ;
+  --w16s3-wf-old-10-mosaic-tw-grayscale:  ;
+  --w16s3-wf-old-10-mosaic-tw-hue-rotate:  ;
+  --w16s3-wf-old-10-mosaic-tw-invert:  ;
+  --w16s3-wf-old-10-mosaic-tw-saturate:  ;
+  --w16s3-wf-old-10-mosaic-tw-sepia:  ;
+  --w16s3-wf-old-10-mosaic-tw-drop-shadow:  ;
+  --w16s3-wf-old-10-mosaic-tw-backdrop-blur:  ;
+  --w16s3-wf-old-10-mosaic-tw-backdrop-brightness:  ;
+  --w16s3-wf-old-10-mosaic-tw-backdrop-contrast:  ;
+  --w16s3-wf-old-10-mosaic-tw-backdrop-grayscale:  ;
+  --w16s3-wf-old-10-mosaic-tw-backdrop-hue-rotate:  ;
+  --w16s3-wf-old-10-mosaic-tw-backdrop-invert:  ;
+  --w16s3-wf-old-10-mosaic-tw-backdrop-opacity:  ;
+  --w16s3-wf-old-10-mosaic-tw-backdrop-saturate:  ;
+  --w16s3-wf-old-10-mosaic-tw-backdrop-sepia:  ;
+  --w16s3-wf-old-10-mosaic-tw-contain-size:  ;
+  --w16s3-wf-old-10-mosaic-tw-contain-layout:  ;
+  --w16s3-wf-old-10-mosaic-tw-contain-paint:  ;
+  --w16s3-wf-old-10-mosaic-tw-contain-style:  ;
+}
+
+/*
+! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com
+*/
+
+/*
+1. Prevent padding and border from affecting element width. (https://github.com/mozdevs/cssremedy/issues/4)
+2. Allow adding a border to an element by just adding a border-width. (https://github.com/tailwindcss/tailwindcss/pull/116)
+*/
+
+*:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),:where([data-psb-instance="w16s3-wf-old-10-mosaic"])
+::before,:where([data-psb-instance="w16s3-wf-old-10-mosaic"])
+::after {
+  box-sizing: border-box;
+  /* 1 */
+  border-width: 0;
+  /* 2 */
+  border-style: solid;
+  /* 2 */
+  border-color: #e5e7eb;
+  /* 2 */
+}
+
+:where([data-psb-instance="w16s3-wf-old-10-mosaic"])::before,:where([data-psb-instance="w16s3-wf-old-10-mosaic"])
+::after {
+  --w16s3-wf-old-10-mosaic-tw-content: '';
+}
+
+/*
+1. Use a consistent sensible line-height in all browsers.
+2. Prevent adjustments of font size after orientation changes in iOS.
+3. Use a more readable tab size.
+4. Use the user's configured `sans` font-family by default.
+5. Use the user's configured `sans` font-feature-settings by default.
+6. Use the user's configured `sans` font-variation-settings by default.
+7. Disable tap highlights on iOS
+*/
+
+:where([data-psb-root="w16s3-wf-old-10-mosaic"]),
+:host:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  line-height: 1.5;
+  /* 1 */
+  -webkit-text-size-adjust: 100%;
+  /* 2 */
+  -moz-tab-size: 4;
+  /* 3 */
+  -o-tab-size: 4;
+     tab-size: 4;
+  /* 3 */
+  font-family: Space Grotesk, sans-serif;
+  /* 4 */
+  font-feature-settings: normal;
+  /* 5 */
+  font-variation-settings: normal;
+  /* 6 */
+  -webkit-tap-highlight-color: transparent;
+  /* 7 */
+}
+
+/*
+1. Remove the margin in all browsers.
+2. Inherit line-height from `html` so users can set them as a class directly on the `html` element.
+*/
+
+:where([data-psb-root="w16s3-wf-old-10-mosaic"]) {
+  margin: 0;
+  /* 1 */
+  line-height: 1.5;
+  /* 2 */
+}
+
+/*
+1. Add the correct height in Firefox.
+2. Correct the inheritance of border color in Firefox. (https://bugzilla.mozilla.org/show_bug.cgi?id=190655)
+3. Ensure horizontal rules are visible by default.
+*/
+
+hr:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  height: 0;
+  /* 1 */
+  color: inherit;
+  /* 2 */
+  border-top-width: 1px;
+  /* 3 */
+}
+
+/*
+Add the correct text decoration in Chrome, Edge, and Safari.
+*/
+
+abbr:where([data-psb-instance="w16s3-wf-old-10-mosaic"]):where([title]:where([data-psb-instance="w16s3-wf-old-10-mosaic"])) {
+  -webkit-text-decoration: underline dotted;
+          text-decoration: underline dotted;
+}
+
+/*
+Remove the default font size and weight for headings.
+*/
+
+h1:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+h2:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+h3:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+h4:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+h5:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+h6:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+/*
+Reset links to optimize for opt-in styling instead of opt-out.
+*/
+
+a:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+/*
+Add the correct font weight in Edge and Safari.
+*/
+
+b:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+strong:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  font-weight: bolder;
+}
+
+/*
+1. Use the user's configured `mono` font-family by default.
+2. Use the user's configured `mono` font-feature-settings by default.
+3. Use the user's configured `mono` font-variation-settings by default.
+4. Correct the odd `em` font sizing in all browsers.
+*/
+
+code:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+kbd:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+samp:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+pre:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  font-family: Space Grotesk, monospace;
+  /* 1 */
+  font-feature-settings: normal;
+  /* 2 */
+  font-variation-settings: normal;
+  /* 3 */
+  font-size: 1em;
+  /* 4 */
+}
+
+/*
+Add the correct font size in all browsers.
+*/
+
+small:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  font-size: 80%;
+}
+
+/*
+Prevent `sub` and `sup` elements from affecting the line height in all browsers.
+*/
+
+sub:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+sup:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  font-size: 75%;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+
+sub:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  bottom: -0.25em;
+}
+
+sup:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  top: -0.5em;
+}
+
+/*
+1. Remove text indentation from table contents in Chrome and Safari. (https://bugs.chromium.org/p/chromium/issues/detail?id=999088, https://bugs.webkit.org/show_bug.cgi?id=201297)
+2. Correct table border color inheritance in all Chrome and Safari. (https://bugs.chromium.org/p/chromium/issues/detail?id=935729, https://bugs.webkit.org/show_bug.cgi?id=195016)
+3. Remove gaps between table borders by default.
+*/
+
+table:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  text-indent: 0;
+  /* 1 */
+  border-color: inherit;
+  /* 2 */
+  border-collapse: collapse;
+  /* 3 */
+}
+
+/*
+1. Change the font styles in all browsers.
+2. Remove the margin in Firefox and Safari.
+3. Remove default padding in all browsers.
+*/
+
+button:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+input:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+optgroup:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+select:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+textarea:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  font-family: inherit;
+  /* 1 */
+  font-feature-settings: inherit;
+  /* 1 */
+  font-variation-settings: inherit;
+  /* 1 */
+  font-size: 100%;
+  /* 1 */
+  font-weight: inherit;
+  /* 1 */
+  line-height: inherit;
+  /* 1 */
+  letter-spacing: inherit;
+  /* 1 */
+  color: inherit;
+  /* 1 */
+  margin: 0;
+  /* 2 */
+  padding: 0;
+  /* 3 */
+}
+
+/*
+Remove the inheritance of text transform in Edge and Firefox.
+*/
+
+button:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+select:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  text-transform: none;
+}
+
+/*
+1. Correct the inability to style clickable types in iOS and Safari.
+2. Remove default button styles.
+*/
+
+button:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+input:where([data-psb-instance="w16s3-wf-old-10-mosaic"]):where([type='button']:where([data-psb-instance="w16s3-wf-old-10-mosaic"])),
+input:where([data-psb-instance="w16s3-wf-old-10-mosaic"]):where([type='reset']:where([data-psb-instance="w16s3-wf-old-10-mosaic"])),
+input:where([data-psb-instance="w16s3-wf-old-10-mosaic"]):where([type='submit']:where([data-psb-instance="w16s3-wf-old-10-mosaic"])) {
+  -webkit-appearance: button;
+  /* 1 */
+  background-color: transparent;
+  /* 2 */
+  background-image: none;
+  /* 2 */
+}
+
+/*
+Use the modern Firefox focus style for all focusable elements.
+*/
+
+:-moz-focusring:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  outline: auto;
+}
+
+/*
+Remove the additional `:invalid` styles in Firefox. (https://github.com/mozilla/gecko-dev/blob/2f9eacd9d3d995c937b4251a5557d95d494c9be1/layout/style/res/forms.css#L728-L737)
+*/
+
+:-moz-ui-invalid:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  box-shadow: none;
+}
+
+/*
+Add the correct vertical alignment in Chrome and Firefox.
+*/
+
+progress:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  vertical-align: baseline;
+}
+
+/*
+Correct the cursor style of increment and decrement buttons in Safari.
+*/
+
+:where([data-psb-instance="w16s3-wf-old-10-mosaic"])::-webkit-inner-spin-button,:where([data-psb-instance="w16s3-wf-old-10-mosaic"])
+::-webkit-outer-spin-button {
+  height: auto;
+}
+
+/*
+1. Correct the odd appearance in Chrome and Safari.
+2. Correct the outline style in Safari.
+*/
+
+[type='search']:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  -webkit-appearance: textfield;
+  /* 1 */
+  outline-offset: -2px;
+  /* 2 */
+}
+
+/*
+Remove the inner padding in Chrome and Safari on macOS.
+*/
+
+:where([data-psb-instance="w16s3-wf-old-10-mosaic"])::-webkit-search-decoration {
+  -webkit-appearance: none;
+}
+
+/*
+1. Correct the inability to style clickable types in iOS and Safari.
+2. Change font properties to `inherit` in Safari.
+*/
+
+:where([data-psb-instance="w16s3-wf-old-10-mosaic"])::-webkit-file-upload-button {
+  -webkit-appearance: button;
+  /* 1 */
+  font: inherit;
+  /* 2 */
+}
+
+/*
+Add the correct display in Chrome and Safari.
+*/
+
+summary:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  display: list-item;
+}
+
+/*
+Removes the default spacing and border for appropriate elements.
+*/
+
+blockquote:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+dl:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+dd:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+h1:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+h2:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+h3:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+h4:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+h5:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+h6:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+hr:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+figure:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+p:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+pre:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  margin: 0;
+}
+
+fieldset:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  margin: 0;
+  padding: 0;
+}
+
+legend:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  padding: 0;
+}
+
+ol:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+ul:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+menu:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/*
+Reset default styling for dialogs.
+*/
+
+dialog:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  padding: 0;
+}
+
+/*
+Prevent resizing textareas horizontally by default.
+*/
+
+textarea:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  resize: vertical;
+}
+
+/*
+1. Reset the default placeholder opacity in Firefox. (https://github.com/tailwindlabs/tailwindcss/issues/3300)
+2. Set the default placeholder color to the user's configured gray 400 color.
+*/
+
+input:where([data-psb-instance="w16s3-wf-old-10-mosaic"])::-moz-placeholder, textarea:where([data-psb-instance="w16s3-wf-old-10-mosaic"])::-moz-placeholder {
+  opacity: 1;
+  /* 1 */
+  color: #9ca3af;
+  /* 2 */
+}
+
+input:where([data-psb-instance="w16s3-wf-old-10-mosaic"])::placeholder,
+textarea:where([data-psb-instance="w16s3-wf-old-10-mosaic"])::placeholder {
+  opacity: 1;
+  /* 1 */
+  color: #9ca3af;
+  /* 2 */
+}
+
+/*
+Set the default cursor for buttons.
+*/
+
+button:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+[role="button"]:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  cursor: pointer;
+}
+
+/*
+Make sure disabled buttons don't get the pointer cursor.
+*/
+
+:disabled:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  cursor: default;
+}
+
+/*
+1. Make replaced elements `display: block` by default. (https://github.com/mozdevs/cssremedy/issues/14)
+2. Add `vertical-align: middle` to align replaced elements more sensibly by default. (https://github.com/jensimmons/cssremedy/issues/14#issuecomment-634934210)
+   This can trigger a poorly considered lint error in some tools but is included by design.
+*/
+
+img:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+svg:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+video:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+canvas:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+audio:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+iframe:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+embed:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+object:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  display: block;
+  /* 1 */
+  vertical-align: middle;
+  /* 2 */
+}
+
+/*
+Constrain images and videos to the parent width and preserve their intrinsic aspect ratio. (https://github.com/mozdevs/cssremedy/issues/14)
+*/
+
+img:where([data-psb-instance="w16s3-wf-old-10-mosaic"]),
+video:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Make elements with the HTML hidden attribute stay hidden by default */
+
+[hidden]:where(:not([hidden="until-found"]:where([data-psb-instance="w16s3-wf-old-10-mosaic"])):where([data-psb-instance="w16s3-wf-old-10-mosaic"])):where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  display: none;
+}
+
+.pointer-events-none:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  pointer-events: none;
+}
+
+.absolute:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  position: absolute;
+}
+
+.relative:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  position: relative;
+}
+
+.inset-x-0:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  left: 0px;
+  right: 0px;
+}
+
+.bottom-0:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  bottom: 0px;
+}
+
+.left-1:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  left: 0.25rem;
+}
+
+.top-1:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  top: 0.25rem;
+}
+
+.mb-2:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  margin-bottom: 0.5rem;
+}
+
+.mb-\[1px\]:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  margin-bottom: 1px;
+}
+
+.mt-2:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  margin-top: 0.5rem;
+}
+
+.block:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  display: block;
+}
+
+.inline-block:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  display: inline-block;
+}
+
+.flex:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  display: flex;
+}
+
+.grid:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  display: grid;
+}
+
+.hidden:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  display: none;
+}
+
+.h-1\.5:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  height: 0.375rem;
+}
+
+.h-3:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  height: 0.75rem;
+}
+
+.w-1\.5:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  width: 0.375rem;
+}
+
+.w-\[1px\]:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  width: 1px;
+}
+
+.w-full:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  width: 100%;
+}
+
+.shrink-0:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  flex-shrink: 0;
+}
+
+@keyframes w16s3-wf-old-10-mosaic-pulse {
+  50% {
+    opacity: .5;
+  }
+}
+
+.animate-pulse:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  animation: w16s3-wf-old-10-mosaic-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.cursor-pointer:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  cursor: pointer;
+}
+
+.select-none:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          user-select: none;
+}
+
+.columns-2:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  -moz-columns: 2;
+       columns: 2;
+}
+
+.flex-wrap:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  flex-wrap: wrap;
+}
+
+.items-center:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  align-items: center;
+}
+
+.justify-between:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  justify-content: space-between;
+}
+
+.gap-1:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  gap: 0.25rem;
+}
+
+.gap-2:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  gap: 0.5rem;
+}
+
+.gap-3:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  gap: 0.75rem;
+}
+
+.gap-4:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  gap: 1rem;
+}
+
+.gap-\[1px\]:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  gap: 1px;
+}
+
+.overflow-hidden:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  overflow: hidden;
+}
+
+.truncate:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.border:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  border-width: 1px;
+}
+
+.border-b:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  border-bottom-width: 1px;
+}
+
+.border-t:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  border-top-width: 1px;
+}
+
+.border-\[\#292a2b\]:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  --w16s3-wf-old-10-mosaic-tw-border-opacity: 1;
+  border-color: rgb(41 42 43 / var(--w16s3-wf-old-10-mosaic-tw-border-opacity, 1));
+}
+
+.border-surface-variant\/40:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  border-color: rgb(52 53 54 / 0.4);
+}
+
+.border-surface-variant\/60:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  border-color: rgb(52 53 54 / 0.6);
+}
+
+.bg-\[\#0d0e0f\]:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  --w16s3-wf-old-10-mosaic-tw-bg-opacity: 1;
+  background-color: rgb(13 14 15 / var(--w16s3-wf-old-10-mosaic-tw-bg-opacity, 1));
+}
+
+.bg-\[\#121314\]:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  --w16s3-wf-old-10-mosaic-tw-bg-opacity: 1;
+  background-color: rgb(18 19 20 / var(--w16s3-wf-old-10-mosaic-tw-bg-opacity, 1));
+}
+
+.bg-\[\#1f2021\]:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  --w16s3-wf-old-10-mosaic-tw-bg-opacity: 1;
+  background-color: rgb(31 32 33 / var(--w16s3-wf-old-10-mosaic-tw-bg-opacity, 1));
+}
+
+.bg-\[\#292a2b\]:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  --w16s3-wf-old-10-mosaic-tw-bg-opacity: 1;
+  background-color: rgb(41 42 43 / var(--w16s3-wf-old-10-mosaic-tw-bg-opacity, 1));
+}
+
+.bg-black\/85:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  background-color: rgb(0 0 0 / 0.85);
+}
+
+.bg-black\/90:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  background-color: rgb(0 0 0 / 0.9);
+}
+
+.bg-primary:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  --w16s3-wf-old-10-mosaic-tw-bg-opacity: 1;
+  background-color: rgb(255 233 176 / var(--w16s3-wf-old-10-mosaic-tw-bg-opacity, 1));
+}
+
+.bg-surface-container-highest:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  --w16s3-wf-old-10-mosaic-tw-bg-opacity: 1;
+  background-color: rgb(52 53 54 / var(--w16s3-wf-old-10-mosaic-tw-bg-opacity, 1));
+}
+
+.bg-surface-lowest:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  --w16s3-wf-old-10-mosaic-tw-bg-opacity: 1;
+  background-color: rgb(13 14 15 / var(--w16s3-wf-old-10-mosaic-tw-bg-opacity, 1));
+}
+
+.bg-surface-variant\/60:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  background-color: rgb(52 53 54 / 0.6);
+}
+
+.object-cover:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  -o-object-fit: cover;
+     object-fit: cover;
+}
+
+.p-1\.5:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  padding: 0.375rem;
+}
+
+.p-\[1px\]:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  padding: 1px;
+}
+
+.px-1:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  padding-left: 0.25rem;
+  padding-right: 0.25rem;
+}
+
+.px-2:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}
+
+.py-0\.5:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  padding-top: 0.125rem;
+  padding-bottom: 0.125rem;
+}
+
+.py-4:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+.pb-2\.5:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  padding-bottom: 0.625rem;
+}
+
+.pt-2:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  padding-top: 0.5rem;
+}
+
+.font-mono:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  font-family: Space Grotesk, monospace;
+}
+
+.font-sans:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  font-family: Space Grotesk, sans-serif;
+}
+
+.text-\[10px\]:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  font-size: 10px;
+}
+
+.text-\[11px\]:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  font-size: 11px;
+}
+
+.text-\[12px\]:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  font-size: 12px;
+}
+
+.text-\[9px\]:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  font-size: 9px;
+}
+
+.text-xs:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.font-bold:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  font-weight: 700;
+}
+
+.font-medium:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  font-weight: 500;
+}
+
+.uppercase:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  text-transform: uppercase;
+}
+
+.leading-none:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  line-height: 1;
+}
+
+.tracking-\[0\.2em\]:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  letter-spacing: 0.2em;
+}
+
+.tracking-wider:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  letter-spacing: 0.05em;
+}
+
+.tracking-widest:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  letter-spacing: 0.1em;
+}
+
+.text-on-surface:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  --w16s3-wf-old-10-mosaic-tw-text-opacity: 1;
+  color: rgb(227 226 227 / var(--w16s3-wf-old-10-mosaic-tw-text-opacity, 1));
+}
+
+.text-on-surface-variant:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  --w16s3-wf-old-10-mosaic-tw-text-opacity: 1;
+  color: rgb(208 197 175 / var(--w16s3-wf-old-10-mosaic-tw-text-opacity, 1));
+}
+
+.text-outline-strong:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  --w16s3-wf-old-10-mosaic-tw-text-opacity: 1;
+  color: rgb(153 144 124 / var(--w16s3-wf-old-10-mosaic-tw-text-opacity, 1));
+}
+
+.text-primary:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  --w16s3-wf-old-10-mosaic-tw-text-opacity: 1;
+  color: rgb(255 233 176 / var(--w16s3-wf-old-10-mosaic-tw-text-opacity, 1));
+}
+
+.text-secondary:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  --w16s3-wf-old-10-mosaic-tw-text-opacity: 1;
+  color: rgb(233 193 118 / var(--w16s3-wf-old-10-mosaic-tw-text-opacity, 1));
+}
+
+.text-surface-variant:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  --w16s3-wf-old-10-mosaic-tw-text-opacity: 1;
+  color: rgb(52 53 54 / var(--w16s3-wf-old-10-mosaic-tw-text-opacity, 1));
+}
+
+.antialiased:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.opacity-0:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  opacity: 0;
+}
+
+.shadow:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  --w16s3-wf-old-10-mosaic-tw-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --w16s3-wf-old-10-mosaic-tw-shadow-colored: 0 1px 3px 0 var(--w16s3-wf-old-10-mosaic-tw-shadow-color), 0 1px 2px -1px var(--w16s3-wf-old-10-mosaic-tw-shadow-color);
+  box-shadow: var(--w16s3-wf-old-10-mosaic-tw-ring-offset-shadow, 0 0 #0000), var(--w16s3-wf-old-10-mosaic-tw-ring-shadow, 0 0 #0000), var(--w16s3-wf-old-10-mosaic-tw-shadow);
+}
+
+.outline:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  outline-style: solid;
+}
+
+.contrast-125:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  --w16s3-wf-old-10-mosaic-tw-contrast: contrast(1.25);
+  filter: var(--w16s3-wf-old-10-mosaic-tw-blur) var(--w16s3-wf-old-10-mosaic-tw-brightness) var(--w16s3-wf-old-10-mosaic-tw-contrast) var(--w16s3-wf-old-10-mosaic-tw-grayscale) var(--w16s3-wf-old-10-mosaic-tw-hue-rotate) var(--w16s3-wf-old-10-mosaic-tw-invert) var(--w16s3-wf-old-10-mosaic-tw-saturate) var(--w16s3-wf-old-10-mosaic-tw-sepia) var(--w16s3-wf-old-10-mosaic-tw-drop-shadow);
+}
+
+.contrast-150:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  --w16s3-wf-old-10-mosaic-tw-contrast: contrast(1.5);
+  filter: var(--w16s3-wf-old-10-mosaic-tw-blur) var(--w16s3-wf-old-10-mosaic-tw-brightness) var(--w16s3-wf-old-10-mosaic-tw-contrast) var(--w16s3-wf-old-10-mosaic-tw-grayscale) var(--w16s3-wf-old-10-mosaic-tw-hue-rotate) var(--w16s3-wf-old-10-mosaic-tw-invert) var(--w16s3-wf-old-10-mosaic-tw-saturate) var(--w16s3-wf-old-10-mosaic-tw-sepia) var(--w16s3-wf-old-10-mosaic-tw-drop-shadow);
+}
+
+.grayscale:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  --w16s3-wf-old-10-mosaic-tw-grayscale: grayscale(100%);
+  filter: var(--w16s3-wf-old-10-mosaic-tw-blur) var(--w16s3-wf-old-10-mosaic-tw-brightness) var(--w16s3-wf-old-10-mosaic-tw-contrast) var(--w16s3-wf-old-10-mosaic-tw-grayscale) var(--w16s3-wf-old-10-mosaic-tw-hue-rotate) var(--w16s3-wf-old-10-mosaic-tw-invert) var(--w16s3-wf-old-10-mosaic-tw-saturate) var(--w16s3-wf-old-10-mosaic-tw-sepia) var(--w16s3-wf-old-10-mosaic-tw-drop-shadow);
+}
+
+.grayscale-\[25\%\]:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  --w16s3-wf-old-10-mosaic-tw-grayscale: grayscale(25%);
+  filter: var(--w16s3-wf-old-10-mosaic-tw-blur) var(--w16s3-wf-old-10-mosaic-tw-brightness) var(--w16s3-wf-old-10-mosaic-tw-contrast) var(--w16s3-wf-old-10-mosaic-tw-grayscale) var(--w16s3-wf-old-10-mosaic-tw-hue-rotate) var(--w16s3-wf-old-10-mosaic-tw-invert) var(--w16s3-wf-old-10-mosaic-tw-saturate) var(--w16s3-wf-old-10-mosaic-tw-sepia) var(--w16s3-wf-old-10-mosaic-tw-drop-shadow);
+}
+
+.grayscale-\[40\%\]:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  --w16s3-wf-old-10-mosaic-tw-grayscale: grayscale(40%);
+  filter: var(--w16s3-wf-old-10-mosaic-tw-blur) var(--w16s3-wf-old-10-mosaic-tw-brightness) var(--w16s3-wf-old-10-mosaic-tw-contrast) var(--w16s3-wf-old-10-mosaic-tw-grayscale) var(--w16s3-wf-old-10-mosaic-tw-hue-rotate) var(--w16s3-wf-old-10-mosaic-tw-invert) var(--w16s3-wf-old-10-mosaic-tw-saturate) var(--w16s3-wf-old-10-mosaic-tw-sepia) var(--w16s3-wf-old-10-mosaic-tw-drop-shadow);
+}
+
+.transition-all:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  transition-property: all;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+.transition-colors:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+.transition-opacity:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  transition-property: opacity;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+.duration-150:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  transition-duration: 150ms;
+}
+
+.duration-300:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  transition-duration: 300ms;
+}
+
+.selection\:bg-primary:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) *:where([data-psb-instance="w16s3-wf-old-10-mosaic"])::-moz-selection {
+  --w16s3-wf-old-10-mosaic-tw-bg-opacity: 1;
+  background-color: rgb(255 233 176 / var(--w16s3-wf-old-10-mosaic-tw-bg-opacity, 1));
+}
+
+.selection\:bg-primary:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) *:where([data-psb-instance="w16s3-wf-old-10-mosaic"])::selection {
+  --w16s3-wf-old-10-mosaic-tw-bg-opacity: 1;
+  background-color: rgb(255 233 176 / var(--w16s3-wf-old-10-mosaic-tw-bg-opacity, 1));
+}
+
+.selection\:text-on-primary:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) *:where([data-psb-instance="w16s3-wf-old-10-mosaic"])::-moz-selection {
+  --w16s3-wf-old-10-mosaic-tw-text-opacity: 1;
+  color: rgb(61 47 0 / var(--w16s3-wf-old-10-mosaic-tw-text-opacity, 1));
+}
+
+.selection\:text-on-primary:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) *:where([data-psb-instance="w16s3-wf-old-10-mosaic"])::selection {
+  --w16s3-wf-old-10-mosaic-tw-text-opacity: 1;
+  color: rgb(61 47 0 / var(--w16s3-wf-old-10-mosaic-tw-text-opacity, 1));
+}
+
+.selection\:bg-primary:where([data-psb-instance="w16s3-wf-old-10-mosaic"])::-moz-selection {
+  --w16s3-wf-old-10-mosaic-tw-bg-opacity: 1;
+  background-color: rgb(255 233 176 / var(--w16s3-wf-old-10-mosaic-tw-bg-opacity, 1));
+}
+
+.selection\:bg-primary:where([data-psb-instance="w16s3-wf-old-10-mosaic"])::selection {
+  --w16s3-wf-old-10-mosaic-tw-bg-opacity: 1;
+  background-color: rgb(255 233 176 / var(--w16s3-wf-old-10-mosaic-tw-bg-opacity, 1));
+}
+
+.selection\:text-on-primary:where([data-psb-instance="w16s3-wf-old-10-mosaic"])::-moz-selection {
+  --w16s3-wf-old-10-mosaic-tw-text-opacity: 1;
+  color: rgb(61 47 0 / var(--w16s3-wf-old-10-mosaic-tw-text-opacity, 1));
+}
+
+.selection\:text-on-primary:where([data-psb-instance="w16s3-wf-old-10-mosaic"])::selection {
+  --w16s3-wf-old-10-mosaic-tw-text-opacity: 1;
+  color: rgb(61 47 0 / var(--w16s3-wf-old-10-mosaic-tw-text-opacity, 1));
+}
+
+.hover\:bg-surface-high:hover:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  --w16s3-wf-old-10-mosaic-tw-bg-opacity: 1;
+  background-color: rgb(41 42 43 / var(--w16s3-wf-old-10-mosaic-tw-bg-opacity, 1));
+}
+
+.hover\:text-on-surface:hover:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  --w16s3-wf-old-10-mosaic-tw-text-opacity: 1;
+  color: rgb(227 226 227 / var(--w16s3-wf-old-10-mosaic-tw-text-opacity, 1));
+}
+
+.hover\:underline:hover:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  text-decoration-line: underline;
+}
+
+.group:hover:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) .group-hover\:scale-\[1\.03\]:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  --w16s3-wf-old-10-mosaic-tw-scale-x: 1.03;
+  --w16s3-wf-old-10-mosaic-tw-scale-y: 1.03;
+  transform: translate(var(--w16s3-wf-old-10-mosaic-tw-translate-x), var(--w16s3-wf-old-10-mosaic-tw-translate-y)) rotate(var(--w16s3-wf-old-10-mosaic-tw-rotate)) skewX(var(--w16s3-wf-old-10-mosaic-tw-skew-x)) skewY(var(--w16s3-wf-old-10-mosaic-tw-skew-y)) scaleX(var(--w16s3-wf-old-10-mosaic-tw-scale-x)) scaleY(var(--w16s3-wf-old-10-mosaic-tw-scale-y));
+}
+
+.group:hover:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) .group-hover\:opacity-100:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  opacity: 1;
+}
+
+.group:hover:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) .group-hover\:grayscale-0:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+  --w16s3-wf-old-10-mosaic-tw-grayscale: grayscale(0);
+  filter: var(--w16s3-wf-old-10-mosaic-tw-blur) var(--w16s3-wf-old-10-mosaic-tw-brightness) var(--w16s3-wf-old-10-mosaic-tw-contrast) var(--w16s3-wf-old-10-mosaic-tw-grayscale) var(--w16s3-wf-old-10-mosaic-tw-hue-rotate) var(--w16s3-wf-old-10-mosaic-tw-invert) var(--w16s3-wf-old-10-mosaic-tw-saturate) var(--w16s3-wf-old-10-mosaic-tw-sepia) var(--w16s3-wf-old-10-mosaic-tw-drop-shadow);
+}
+
+@media (min-width: 640px) {
+  .sm\:block:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+    display: block;
+  }
+
+  .sm\:columns-3:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+    -moz-columns: 3;
+         columns: 3;
+  }
+
+  .sm\:gap-5:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+    gap: 1.25rem;
+  }
+
+  .sm\:gap-6:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+    gap: 1.5rem;
+  }
+
+  .sm\:px-3:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .md\:inline-block:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+    display: inline-block;
+  }
+
+  .md\:columns-4:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+    -moz-columns: 4;
+         columns: 4;
+  }
+
+  .md\:px-4:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .lg\:columns-5:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+    -moz-columns: 5;
+         columns: 5;
+  }
+}
+
+@media (min-width: 1280px) {
+  .xl\:columns-6:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+    -moz-columns: 6;
+         columns: 6;
+  }
+}
+
+@media (min-width: 1536px) {
+  .\32xl\:columns-7:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+    -moz-columns: 7;
+         columns: 7;
+  }
+}
+/* ---- 原稿 \3c style> 块（逐条照搬，仅去掉 !important）---- */
+@layer w16s3-wf-old-10-mosaic-base {
+      :where([data-psb-root="w16s3-wf-old-10-mosaic"]),:where([data-psb-root="w16s3-wf-old-10-mosaic"]) {
+        margin: 0;
+        padding: 0;
+        background-color: #0d0e0f;
+      }
+      *:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+    /* Masonry column break-inside prevention */
+    .contact-cell:where([data-psb-instance="w16s3-wf-old-10-mosaic"]) {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    :where([data-psb-instance="w16s3-wf-old-10-mosaic"])::-webkit-scrollbar {
+      width: 3px;
+      height: 3px;
+    }
+    :where([data-psb-instance="w16s3-wf-old-10-mosaic"])::-webkit-scrollbar-track {
+      background: #0d0e0f;
+    }
+    :where([data-psb-instance="w16s3-wf-old-10-mosaic"])::-webkit-scrollbar-thumb {
+      background: #292a2b;
+    }

@@ -2,14 +2,35 @@
  * 只读取图通道（studio-http.md §3 的两条路由，ADR-0047 P2）。
  *
  * 走真实 HTTP。`typical` 夹具本身没有 `assets/public/` 派生档，所以：
- * - 派生档用例现场导入一张 1000×600 的 PNG 并显式补全派生（导入期只落 480 缩略图档，
- *   补全后 480/960/1000 三档齐全——性能批口径，见 import.ts）；
+ * - 派生档用例现场准备一张 1000×600 的 PNG 素材并显式补全派生（导入期只落 480
+ *   缩略图档，补全后 480/960/1000 三档齐全——性能批口径，见 import.ts）；
  * - 回退用例用夹具自带的 8×8 素材（无派生档且原件在场）。
  * 缩略图覆盖「未扫描 / 扫描后 / 重新扫描后失效」，LRU 容量直接对 MediaSession 断言。
+ *
+ * W16 S7 P3（ADR-0078 / D-227）起 v1 项目的 `POST /api/import/apply` 一律版本拒写，
+ * 素材准备改走直写器（真实产品写入器 + 产品锁，逐字节复刻导入产物；与
+ * build.test.ts 的 seedImportedAsset 同款先例）。
  */
 
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+
+import { AssetSchema } from '../../../../packages/core-schema/src/index.js';
+import {
+  planVariants,
+  readImageMeta,
+  renderVariants,
+  sha256File,
+} from '../../../../packages/media/src/index.js';
+import {
+  assetsIndexFilePath,
+  canonicalJson,
+  originalsDirPath,
+  publicDirPath,
+  withProjectLock,
+  writeTextAtomic,
+} from '../../../../packages/project-io/src/index.js';
+import { createUlid } from '../../../../packages/skill-cli/src/index.js';
 
 import { makePng, freshDir, startServerOnTypical, stopServer, api } from './helpers.js';
 import type { StudioServer } from './helpers.js';
@@ -75,6 +96,62 @@ function jsonOf(response: BinaryResponse): Record<string, unknown> {
   return JSON.parse(response.bytes.toString('utf8')) as Record<string, unknown>;
 }
 
+/** 按导入产物形状直写一条素材（originals + 导入期最小档派生 + assets.json 追加），全程产品锁内。 */
+async function seedImportedAsset(
+  projectRoot: string,
+  sourcePath: string,
+): Promise<{
+  assetId: string;
+  sha256: string;
+  entry: { assetId: string; sha256: string; originalPath: string; workId: null };
+}> {
+  const sha256 = await sha256File(sourcePath);
+  const meta = await readImageMeta(sourcePath);
+  const assetId = createUlid();
+  const assetsFile = assetsIndexFilePath(projectRoot);
+  const seeded = await withProjectLock(projectRoot, { appVersion: '0.0.0-test' }, async () => {
+    await mkdir(originalsDirPath(projectRoot), { recursive: true });
+    await copyFile(sourcePath, join(originalsDirPath(projectRoot), `${sha256}.png`));
+    // 导入期口径：只出最小档缩略图（thumbnailPlan）；完整档由用例显式补全。
+    const plan = planVariants(meta);
+    const smallest = plan.widths[0];
+    await renderVariants(
+      {
+        absPath: sourcePath,
+        sha256,
+        outDir: join(publicDirPath(projectRoot), sha256),
+        naming: 'public',
+      },
+      smallest === undefined ? plan : { ...plan, widths: [smallest] },
+    );
+    const current = JSON.parse(await readFile(assetsFile, 'utf8')) as unknown[];
+    const asset = {
+      id: assetId,
+      sha256,
+      bytes: (await stat(sourcePath)).size,
+      mime: 'image/png',
+      width: meta.width,
+      height: meta.height,
+      originalPath: `assets/originals/${sha256}.png`,
+      importedAt: new Date('2026-11-10T00:00:00.000Z').toISOString(),
+      title: 'wide',
+      text: {},
+      exif: null,
+      params: [],
+    };
+    const parsed = AssetSchema.safeParse(asset);
+    expect(parsed.success, '夹具素材应过 AssetSchema').toBe(true);
+    current.push(parsed.data);
+    await writeTextAtomic(assetsFile, canonicalJson(current));
+  });
+  expect(seeded.ok, '夹具种子写入应成功').toBe(true);
+  return {
+    assetId,
+    sha256,
+    entry: { assetId, sha256, originalPath: `assets/originals/${sha256}.png`, workId: null },
+  };
+}
+
 beforeAll(async () => {
   const started = await startServerOnTypical('media-routes');
   server = started.server;
@@ -99,22 +176,15 @@ beforeAll(async () => {
   });
   expect(scan.json()).toMatchObject({ ok: true });
 
-  const applied = await api(server, 'POST', '/api/import/apply', {
-    body: { directory: photosDir, files: [join(photosDir, 'wide.png')], createWorks: false },
-  });
-  const imported = (
-    applied.json() as {
-      value: {
-        imported: { assetId: string; sha256: string; originalPath: string; workId: null }[];
-      };
-    }
-  ).value.imported;
-  const entry = imported[0] as NonNullable<(typeof imported)[number]>;
-  wideAsset = { id: entry.assetId, sha256: entry.sha256 };
+  // 素材准备（直写器，见文件头说明）：HTTP 导入在 v1 已被版本门关闭。
+  // 逐字节复刻导入产物：originals 原件 + 导入期只有最小档 480 的派生。
+  const widePath = join(photosDir, 'wide.png');
+  const seeded = await seedImportedAsset(root, widePath);
+  wideAsset = { id: seeded.assetId, sha256: seeded.sha256 };
   // 性能批（站长 2026-10-26 拍板）：导入期只落最小档（480），完整档显式补全——
   // 生产由路由层后台 fire-and-forget，这里同步补齐后再断言回退语义。
   const { completePublicVariants } = await import('../../../../apps/studio/src/server/import.js');
-  const summary = await completePublicVariants(root, imported);
+  const summary = await completePublicVariants(root, [seeded.entry]);
   expect(summary).toEqual({ completed: 1, failed: 0 });
 });
 

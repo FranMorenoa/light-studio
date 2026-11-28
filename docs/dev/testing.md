@@ -41,7 +41,7 @@ sources:
 | 层 | 环境与工具 | 测什么（举到编号） | 明确不测 | 时长上限 |
 | --- | --- | --- | --- | --- |
 | 单元 `U-` | vitest 5.0.5，node 环境，无网络，无真实 Git | 纯函数：路径拼接与 240 字符预算（`project-layout.md` §9）、字素簇计数（Q-02）、规范化与指纹（`build-output.md` §4.1）、`Result` 失败模型与 `errorKind`（`ARCHITECTURE.md` §11.1）、code 渲染与 `params` 类型（`diagnostics.md` §4.1） | 跨文件一致性、窗口、写用户项目、文件锁 | 单文件 ≤2s，全量 ≤60s |
-| 契约 `K-` | vitest + 冻结规格的结构化副本 | `data-model.md` 的 zod 与 I-01～I-12 的映射；`diagnostics.md` §8.1 的四组断言（50 条 code 的 severity / `params` / `target` / 时机）；`checks.md` 的 12 条规则与 code 双向闭合（§9 第 3 条）；`template-contract.md` §11 的 14 条；`build-output.md` §11 的 8 项 | 行为路径、真实构建、真实模板渲染结果 | 全量 ≤30s |
+| 契约 `K-` | vitest + 冻结规格的结构化副本 | `data-model.md` 的 zod 与 I-01～I-12 的映射；`diagnostics.md` §8.1 的四组断言（61 条 code 的 severity / `params` / `target` / 时机；ADR-0064、ADR-0067、ADR-0069）；`checks.md` 的 12 条规则与 code 双向闭合（§9 第 3 条）；`template-contract.md` §11 的 14 条；`build-output.md` §11 的 8 项 | 行为路径、真实构建、真实模板渲染结果 | 全量 ≤30s |
 | 夹具 `F-` | vitest + 真实临时目录 + 本地 `git init` | 三样本的打开 / 检查 / 构建（进程内），断言 **code 集合精确相等**、产物文件清单精确相等、不变量逐条成立 | Electron、浏览器、截图、跨重启 | 单样本 ≤120s，三样本合计 ≤180s |
 | 端到端 `E2E-` | playwright + Electron 壳 + 真实本地预览 | 真实窗口里的用户旅程、重启后的状态复原、跨进程边界（§5 十条，写死） | 校验器细节（属 `F-`）、像素比对、单组件渲染、接口契约 | 单条 ≤180s，全量 ≤15min |
 
@@ -65,6 +65,9 @@ sources:
 | `tests/fixtures/git-service/` | `F-GIT-01`～`04` 的夹具：真实临时仓库的行为用例（从单元层迁入，D-055） | 是 |
 | `tests/e2e/**` | playwright 用例与固定装置（启动壳、等就绪） | 是 |
 | `tests/.tmp/**` | 运行时复制出来的样本工作副本 | 否（`.gitignore`） |
+| `%TEMP%/psb-tests/**` | 真实 Git / 导入 / 媒体用例的仓外唯一临时根（r111/r112；`project-io`、`studio`、`skill-cli`、`templates`、`media` 的 helper 使用） | 否 |
+
+> **临时根与并发（r111/r112）**：`makeTempDir` / `freshDir` / `makeScratchDir` 在系统临时目录下用 `mkdtemp` 建唯一根，不再使用 `tests/.tmp/<固定名>`；`migration-history` / `import-history` 把整个用例纳入 `TestScene`，先 drain 再删，无法确认退出则保留现场。`vitest.config.ts` 固定 `maxWorkers: 8`：默认 32 逻辑 CPU 并发会把 `migration-history` / `F-GIT-02` 的 20–30s 预算吃满；`initial-commit` 的 Hook ready 等待预算为 10s（r112；Vitest 30s 超时未改）。正式断言与测试范围未改。
 
 ## 4. 三样本项目
 

@@ -9,20 +9,48 @@ import { describe, expect, it } from 'vitest';
 
 import * as templates from '../../../packages/templates/src/index.js';
 import { MODULE_TYPES } from '../../../packages/templates/src/slots.js';
-import { SLOT_NAMES, TemplateManifestSchema } from '../../../packages/templates/src/index.js';
+import {
+  BlockManifestSchema,
+  FamilyManifestSchema,
+  SLOT_NAMES,
+  TemplateManifestSchema,
+} from '../../../packages/templates/src/index.js';
 
 describe('公开面（packages.md §5.5）', () => {
-  it('值导出恰为 §5.5 的 6 个函数 + listTemplates + SLOT_NAMES + TemplateManifestSchema', () => {
+  it('值导出恰为 §5.5 的 6 个函数 + listTemplates + SLOT_NAMES + TemplateManifestSchema + v3 板块资源面（ADR-0062）', () => {
     expect(Object.keys(templates).sort()).toEqual([
+      'BLOCK_RESOURCE_MANIFEST_VERSION',
+      'BLOCK_RESOURCE_RENDER_CONTRACT_VERSION',
+      'BlockManifestSchema',
+      'FamilyManifestSchema',
       'SLOT_NAMES',
       'TemplateManifestSchema',
+      'blockResourceView',
       'checkSwapCompatibility',
       'collectPresetFiles',
+      'computeFileSha256',
+      'computeManifestDigest',
+      'createBlockRegistry',
+      'isWithinRoot',
+      'listBlocks',
+      'listCompositionRecipes',
+      'listCompositions',
       'listTemplates',
+      'loadBlock',
+      'loadProductionFamilyCatalog',
+      'loadStyleFamily',
       'loadTemplate',
+      'planFamilySnapshotInstall',
       'resolveTemplate',
       'scanStyles',
+      'validateParamsValue',
+      'validateRelativePath',
     ]);
+  });
+
+  it('FamilyManifestSchema / BlockManifestSchema 是 zod schema（有 safeParse）', () => {
+    expect(typeof FamilyManifestSchema.safeParse).toBe('function');
+    expect(typeof BlockManifestSchema.safeParse).toBe('function');
   });
 
   it('TemplateManifestSchema 是 zod schema（有 safeParse）', () => {

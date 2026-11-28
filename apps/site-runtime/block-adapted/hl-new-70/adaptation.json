@@ -1,0 +1,52 @@
+{
+  "blockId": "hl-new-70",
+  "partition": "a3",
+  "sourceFamily": "black-gold",
+  "sourceOrigin": "exported-design",
+  "sourceBatch": "headline",
+  "sourcePath": "apps/site-runtime/design-exports/hl-new-70",
+  "draftPath": "apps/site-runtime/block-drafts/hl-new-70/block.json",
+  "adaptedPath": "apps/site-runtime/block-adapted/hl-new-70",
+  "version": "0.1.0",
+  "styleFamilyId": "black-gold",
+  "familyVersion": "0.1.0",
+  "renderContractVersion": 3,
+  "category": "custom",
+  "pageKinds": [
+    "custom",
+    "home"
+  ],
+  "sourceHtmlSha256": "25101e737f2f49f8aa811ab7a9a75b5617b4e806e6ea167f12251cceb2b6694c",
+  "sourceCssSha256": "5a2d2f44af98d3e8c9ebf33d84d2e96f8c0c8c443dadd0b76af9779bdcd4dcda",
+  "sourceScriptSha256": null,
+  "sourceArchiveManifestSha256": "ff0b539c337cf11b23d4ba75bad63b24398f1cd2140eee01311519c427128408",
+  "sourceScriptPath": null,
+  "scriptLoaded": false,
+  "scriptStatus": "excluded-static-audit-only",
+  "inputVerified": true,
+  "adaptationStatus": "adapted",
+  "stage": "complete",
+  "adaptedHtmlSha256": "e49c68bf41e043941df186f4388eda70da29fd56e7ad14bb72beae7a4c81d964",
+  "adaptedCssSha256": "aeb4deacf2c4922d097027d25ed69f934ec217e8db27568dee2d22ad82eb0272",
+  "fontStatus": "unknown",
+  "fontFamilies": [
+    "ui-sans-serif",
+    "ui-monospace",
+    "inherit",
+    "Space Grotesk"
+  ],
+  "missingFontEvidence": [
+    "source",
+    "license",
+    "font-file",
+    "glyph-coverage"
+  ],
+  "provenanceStatus": "quarantined",
+  "licenseStatus": "unknown",
+  "productionStatus": "production-quarantined",
+  "nextStage": "S4",
+  "rerunnable": true,
+  "retryable": null,
+  "runId": "eecd44540c9bccd5851e76d530f5a63e40f2dcd3509017bf28af60b0be7c2b76",
+  "diagnostics": []
+}

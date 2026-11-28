@@ -8,11 +8,16 @@
  *    不是服务内部函数。
  */
 
-import { cp, mkdir, readdir, readFile, rm } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { cp, readdir, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { deflateSync } from 'node:zlib';
 
+import { afterAll } from 'vitest';
+
 import { createStudioServer, type StudioServer } from '../../../../apps/studio/src/server/index.js';
+import { createV2Site } from '../../skill-cli/helpers.js';
+import { makeOutsideRepoDir } from '../../../support/scene.js';
 
 export type { StudioServer };
 
@@ -24,11 +29,30 @@ export const TMP_ROOT = join(REPO_ROOT, 'tests', '.tmp', 'studio-server');
 /** 固定时钟：`savedAt` / `startedAt` 只验 ISO 形状与确定性，不依赖真实时间。 */
 export const FIXED_NOW = new Date('2026-10-18T00:00:00.000Z');
 
-/** 每个用例一个干净目录。 */
+/** `freshDir` 建过的仓外目录；用例自己的 afterEach 没删干净的，由文件级钩子兜底。 */
+const freshDirs = new Set<string>();
+
+afterAll(async () => {
+  for (const dir of [...freshDirs]) {
+    try {
+      await rm(dir, { recursive: true, force: true });
+    } catch {
+      // 句柄未释放：仓外唯一根，下一轮不会复用；本轮不把清理失败变成测试失败。
+    }
+    freshDirs.delete(dir);
+  }
+});
+
+/**
+ * 每个用例一个干净目录。
+ *
+ * r111：从固定 `tests/.tmp/studio-server/<name>` 改为系统临时目录下的唯一根
+ * （`psb-tests/studio-server-<name>-*`）。import-* 的固定名会让两套测试互相
+ * 删除（S3 的 EBUSY/cwd 失败）；唯一根同时避免清理抢跑时 Git 向上发现父仓。
+ */
 export async function freshDir(name: string): Promise<string> {
-  const dir = join(TMP_ROOT, name);
-  await rm(dir, { recursive: true, force: true });
-  await mkdir(dir, { recursive: true });
+  const dir = await makeOutsideRepoDir(`studio-server-${name}`);
+  freshDirs.add(dir);
   return dir;
 }
 
@@ -40,6 +64,7 @@ export async function freshDir(name: string): Promise<string> {
  */
 export async function startServerOnTypical(
   name: string,
+  options: { readonly productionStyleFamilyRoots?: readonly string[] } = {},
 ): Promise<{ server: StudioServer; root: string }> {
   const root = await freshDir(name);
   for (const entry of await readdir(TYPICAL_FIXTURE)) {
@@ -50,6 +75,9 @@ export async function startServerOnTypical(
     root,
     appVersion: '0.0.0-test',
     builtinTemplatesDir: BUILTIN_TEMPLATES,
+    ...(options.productionStyleFamilyRoots === undefined
+      ? {}
+      : { productionStyleFamilyRoots: options.productionStyleFamilyRoots }),
     // 性能批：后台派生补全在路由层 fire-and-forget，单测关掉保确定性
     //（补全行为由用例显式调 import.ts 的 completePublicVariants 验证）。
     backgroundDerivation: false,
@@ -60,6 +88,94 @@ export async function startServerOnTypical(
     },
   });
   return { server, root };
+}
+
+/**
+ * v2 板块站启动服务（ADR-0085 导出批）：`createV2Site`（最小合法 v2，与 skill-cli
+ * 侧同源形状）+ 可选 Git 仓库 + 真实 `createStudioServer`。注入口径与
+ * `startServerOnTypical` 一致。
+ */
+export async function startServerOnV2Site(
+  name: string,
+  options: {
+    readonly git?: boolean;
+    readonly productionStyleFamilyRoots?: readonly string[];
+  } = {},
+): Promise<{ server: StudioServer; root: string }> {
+  // createV2Site 落在 skill-cli 的 tmp 根下；studio 断言只针对返回的 root，位置无关。
+  const root = await createV2Site(`studio-${name}`);
+  if (options.git === true) {
+    initGitRepo(root);
+  }
+  let counter = 0;
+  const server = await createStudioServer({
+    root,
+    appVersion: '0.0.0-test',
+    builtinTemplatesDir: BUILTIN_TEMPLATES,
+    ...(options.productionStyleFamilyRoots === undefined
+      ? {}
+      : { productionStyleFamilyRoots: options.productionStyleFamilyRoots }),
+    backgroundDerivation: false,
+    now: () => FIXED_NOW,
+    newId: () => {
+      counter += 1;
+      return `01JD8Q2W3X4Y5Z6A7B8C9DT${String(counter).padStart(3, '0')}`.slice(0, 26);
+    },
+  });
+  return { server, root };
+}
+
+/**
+ * 给临时项目初始化一个真实 Git 仓库（导入自动记录需要 HEAD 与本地身份）。
+ * 只用于测试目录；不碰真实项目，也不依赖执行者的全局 Git 配置。
+ */
+export function initGitRepo(root: string): void {
+  const run = (args: readonly string[]): string =>
+    execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: 'pipe' });
+  run(['init', '-q']);
+  run(['config', 'user.name', 'psb-test']);
+  run(['config', 'user.email', 'psb-test@example.invalid']);
+  run(['add', '-A']);
+  run(['commit', '-q', '-m', 'init']);
+}
+
+/** 读 HEAD 或某提交里的文件内容（验收「同版本可解析」用）。 */
+export function gitShow(root: string, spec: string): string {
+  return execFileSync('git', ['show', spec], { cwd: root, encoding: 'utf8' });
+}
+
+export function gitHead(root: string): string {
+  return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
+}
+
+/** 某路径的提交数（断言失败/重复导入不产生历史用）。 */
+export function gitCommitCount(root: string, path?: string): number {
+  const args = ['rev-list', '--count', 'HEAD', ...(path === undefined ? [] : ['--', path])];
+  return Number(execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim());
+}
+
+/** 某提交实际改动的路径（排序；断言自动记录不夹带其他文件用）。 */
+export function gitChangedPaths(root: string, spec = 'HEAD'): string[] {
+  const out = execFileSync('git', ['show', '--name-only', '--format=', spec], {
+    cwd: root,
+    encoding: 'utf8',
+  });
+  return out
+    .split(/\r?\n/)
+    .filter((line) => line.length > 0)
+    .sort();
+}
+
+/** 当前暂存区路径（排序；断言隔离提交不回显用户暂存用）。 */
+export function gitStagedPaths(root: string): string[] {
+  const out = execFileSync('git', ['diff', '--cached', '--name-only'], {
+    cwd: root,
+    encoding: 'utf8',
+  });
+  return out
+    .split(/\r?\n/)
+    .filter((line) => line.length > 0)
+    .sort();
 }
 
 export async function stopServer(server: StudioServer, root: string): Promise<void> {

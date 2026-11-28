@@ -1,0 +1,498 @@
+import type { BlockPageView } from '@psb/compose';
+import type {
+  BlockResourceView,
+  ComposedImage,
+  Diagnostic,
+  RenderedPage,
+  ResolvedBlock,
+  Sha256Hex,
+  SiteManifestV2,
+} from '@psb/core-schema';
+import type { BlockBundle } from '@psb/templates';
+import {
+  prepareBlockMarkup,
+  escapeBlockText,
+  type BlockRenderItem,
+} from '@psb/templates/block-render';
+import { resolveHref } from './href.js';
+import { BLOCK_ENHANCEMENT_SOURCE } from './block-enhancement.js';
+import { blockHref, NEUTRAL_CHROME_CSS, renderNeutralChrome } from './neutral-chrome.js';
+import { neutralMessage, renderNeutralState } from './neutral-state.js';
+import type { Result } from './result.js';
+
+export interface BlockOutputFile {
+  readonly path: string;
+  readonly kind: 'style' | 'script' | 'font' | 'image';
+  readonly bytes: Uint8Array;
+  readonly sha256: string;
+}
+export interface BlockRenderBundle {
+  readonly bundle: BlockBundle;
+  readonly resource: BlockResourceView;
+  readonly files?: Readonly<Record<string, BlockOutputFile>>;
+  readonly enhancement?: {
+    readonly source: string;
+    readonly sha256: string;
+    readonly admission: 'host-reviewed' | 'test-only';
+    readonly motion: boolean;
+  };
+}
+export interface RenderedBlockPage {
+  readonly rendered: RenderedPage;
+  readonly resources: readonly BlockOutputFile[];
+  readonly blocks: SiteManifestV2['pages'][number]['blocks'];
+  readonly imagePaths: readonly string[];
+}
+
+function record(value: unknown): Record<string, unknown> | undefined {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : undefined;
+}
+
+function imageView(value: unknown): ComposedImage | undefined {
+  const candidate = record(value);
+  return candidate !== undefined &&
+    typeof candidate['assetId'] === 'string' &&
+    Array.isArray(candidate['files'])
+    ? (value as ComposedImage)
+    : undefined;
+}
+
+function contentItems(value: unknown): Array<{ image: ComposedImage; title: string }> {
+  const image = imageView(value);
+  if (image !== undefined) return [{ image, title: image.alt }];
+  if (Array.isArray(value)) return value.flatMap(contentItems);
+  const entry = record(value);
+  if (entry === undefined) return [];
+  if (Array.isArray(entry['images']))
+    return entry['images'].flatMap(contentItems).map((item) => ({
+      ...item,
+      title: typeof entry['title'] === 'string' ? entry['title'] : item.title,
+    }));
+  return ['members', 'cover'].flatMap((key) => contentItems(entry[key]));
+}
+
+function diagnostic(page: BlockPageView, block: ResolvedBlock, reason: string): Diagnostic {
+  return {
+    code: 'block.incompatible',
+    severity: 'error',
+    params: { blockId: block.blockId, reason },
+    target: { kind: 'page', id: page.id },
+  };
+}
+
+function outputFile(
+  kind: BlockOutputFile['kind'],
+  source: string | Uint8Array,
+  extension: string,
+  hash: Sha256Hex,
+): BlockOutputFile {
+  const bytes = typeof source === 'string' ? new TextEncoder().encode(source) : source;
+  const sha256 = hash(bytes);
+  return { kind, bytes, sha256, path: 'assets/' + sha256 + '.' + extension };
+}
+
+function neutralBlock(block: ResolvedBlock, page: BlockPageView): string {
+  const text = Object.entries(block.inputs)
+    .flatMap(([name, input]) =>
+      typeof input.value === 'string' && input.value !== ''
+        ? [
+            name === 'body'
+              ? '<pre>' + escapeBlockText(input.value) + '</pre>'
+              : '<p>' + escapeBlockText(input.value) + '</p>',
+          ]
+        : [],
+    )
+    .join('');
+  const items = Object.values(block.inputs).flatMap((input) => contentItems(input.value));
+  const images = items
+    .map((item) => {
+      const file = item.image.files[0];
+      if (file === undefined) throw new Error('Missing resolved image');
+      return (
+        '<figure><img src="' +
+        escapeBlockText(blockHref(page, file.path)) +
+        '" width="' +
+        item.image.width +
+        '" height="' +
+        item.image.height +
+        '" alt="' +
+        escapeBlockText(item.image.alt) +
+        '"></figure>'
+      );
+    })
+    .join('');
+  const links = Object.entries(block.inputs)
+    .flatMap(([name, input]) => {
+      if (name.startsWith('entry-') && record(input.value) !== undefined) {
+        const entry = input.value as {
+          title?: string;
+          href?: string | null;
+          count?: number;
+          intro?: string;
+        };
+        return [
+          '<article><p>' +
+            (entry.href
+              ? '<a href="' +
+                escapeBlockText(entry.href) +
+                '">' +
+                escapeBlockText(entry.title ?? '') +
+                '</a>'
+              : escapeBlockText(entry.title ?? '')) +
+            '</p>' +
+            (entry.intro ? '<p>' + escapeBlockText(entry.intro) + '</p>' : '') +
+            (typeof entry.count === 'number' ? '<p>' + String(entry.count) + '</p>' : '') +
+            '</article>',
+        ];
+      }
+      if (!Array.isArray(input.value)) return [];
+      return input.value.flatMap((value) => {
+        const link = record(value);
+        return link !== undefined &&
+          typeof link['label'] === 'string' &&
+          typeof link['href'] === 'string'
+          ? [
+              '<p><a href="' +
+                escapeBlockText(link['href']) +
+                '">' +
+                escapeBlockText(link['label']) +
+                '</a></p>',
+            ]
+          : [];
+      });
+    })
+    .join('');
+  return '<div class="psb-neutral-content">' + text + images + links + '</div>';
+}
+
+export function renderBlock(input: {
+  readonly block: ResolvedBlock;
+  readonly page: BlockPageView;
+  readonly bundle: BlockRenderBundle;
+  readonly sha256Hex: Sha256Hex;
+}): Result<{
+  html: string;
+  resources: BlockOutputFile[];
+  styleHashes: string[];
+  imagePaths: string[];
+}> {
+  const { block, page, bundle, sha256Hex } = input;
+  const selected = bundle.resource.inputs.filter(
+    (contract) =>
+      contract.role === 'content' &&
+      ['works', 'collection', 'assets', 'context'].includes(contract.type),
+  );
+  const items: BlockRenderItem[] = selected
+    .flatMap((contract) => contentItems(block.inputs[contract.name]?.value))
+    .map((item) => {
+      const file = item.image.files[0];
+      if (file === undefined) throw new Error('Missing resolved image');
+      return { image: blockHref(page, file.path), alt: item.image.alt, title: item.title };
+    });
+  const urls = Object.fromEntries(
+    Object.entries(bundle.files ?? {}).map(([source, file]) => [
+      source,
+      blockHref(page, file.path),
+    ]),
+  );
+  const prepared = prepareBlockMarkup(bundle.bundle, {
+    instanceId: 'i-' + block.instanceId,
+    items,
+    adapted: bundle.resource.adapterVersion === 'w16-s3-content-v1',
+    assetUrls: urls,
+  });
+  if (!prepared.ok) return prepared;
+  const css = outputFile('style', prepared.value.css, 'css', sha256Hex);
+  const used = Object.values(bundle.files ?? {}).filter((file) =>
+    prepared.value.usedUrls.includes(blockHref(page, file.path)),
+  );
+  return {
+    ok: true,
+    value: {
+      html: prepared.value.html,
+      resources: [css, ...used],
+      styleHashes: [...prepared.value.styleHashes],
+      imagePaths: selected
+        .flatMap((contract) => contentItems(block.inputs[contract.name]?.value))
+        .flatMap((item) =>
+          item.image.files[0] &&
+          prepared.value.usedUrls.includes(blockHref(page, item.image.files[0].path))
+            ? [item.image.files[0].path]
+            : [],
+        ),
+    },
+  };
+}
+
+export function renderBlockPage(input: {
+  readonly page: BlockPageView;
+  readonly bundles: readonly BlockRenderBundle[];
+  readonly purpose: 'production' | 'review';
+  readonly sha256Hex: Sha256Hex;
+}): Result<RenderedBlockPage> {
+  const { page, bundles, purpose, sha256Hex } = input;
+  const resources = new Map<string, BlockOutputFile>();
+  const use = (file: BlockOutputFile): void => {
+    resources.set(file.path, file);
+  };
+  use(outputFile('style', NEUTRAL_CHROME_CSS, 'css', sha256Hex));
+  const body: string[] = [];
+  const hashes = new Set<string>();
+  const capabilities: string[] = [];
+  const blocks: RenderedBlockPage['blocks'] = [];
+  const imagePaths = new Set<string>();
+  const scripts: Array<{
+    instanceId: string;
+    module: string;
+    inputs: Record<string, unknown>;
+    params: ResolvedBlock['params'];
+    motion: boolean;
+  }> = [];
+  const invalidState = (title: string): string =>
+    renderNeutralState('invalid', {
+      title,
+      locale: page.locale,
+      href: blockHref(page, 'index.html'),
+      heading: false,
+    });
+  if (purpose === 'production' && !page.resolved.contentReady)
+    return { ok: false, diagnostics: [...page.resolved.diagnostics] };
+  if (page.kind === 'withdrawn' || page.kind === 'moved-alias')
+    body.push(
+      renderNeutralState(page.kind === 'withdrawn' ? 'withdrawn' : 'moved', {
+        locale: page.locale,
+        title: page.title,
+        href:
+          page.movedTo === undefined
+            ? blockHref(page, 'index.html')
+            : blockHref(page, page.movedTo),
+      }),
+    );
+  else
+    for (const block of page.resolved.blocks) {
+      const prefix =
+        '<section id="block-' +
+        escapeBlockText(block.instanceId) +
+        '" data-block-instance="' +
+        escapeBlockText(block.instanceId) +
+        '">';
+      if (block.state !== 'ready') {
+        body.push(
+          prefix +
+            renderNeutralState(
+              block.state === 'neutral-empty'
+                ? 'empty'
+                : block.state === 'neutral-insufficient'
+                  ? 'insufficient'
+                  : 'invalid',
+              {
+                title: page.title,
+                locale: page.locale,
+                href: blockHref(page, 'index.html'),
+                heading: false,
+              },
+            ) +
+            '</section>',
+        );
+        continue;
+      }
+      if (block.source === 'system') {
+        try {
+          body.push(prefix + neutralBlock(block, page) + '</section>');
+          for (const item of Object.values(block.inputs).flatMap((input) =>
+            contentItems(input.value),
+          ))
+            if (item.image.files[0]) imagePaths.add(item.image.files[0].path);
+        } catch {
+          if (purpose === 'production')
+            return { ok: false, diagnostics: [diagnostic(page, block, 'resource-missing')] };
+          body.push(prefix + invalidState(page.title) + '</section>');
+        }
+        continue;
+      }
+      const bundle = bundles.find(
+        (candidate) =>
+          candidate.resource.blockId === block.blockId &&
+          candidate.resource.blockVersion === block.blockVersion &&
+          candidate.resource.variantId === block.variantId,
+      );
+      if (
+        bundle === undefined ||
+        (purpose === 'production' &&
+          (bundle.resource.admission !== 'production-approved' ||
+            bundle.bundle.manifest.provenance.status !== 'approved'))
+      ) {
+        if (purpose === 'production')
+          return { ok: false, diagnostics: [diagnostic(page, block, 'review-only')] };
+        body.push(prefix + invalidState(page.title) + '</section>');
+        continue;
+      }
+      if (
+        (bundle.bundle.script !== undefined || bundle.enhancement !== undefined) &&
+        (bundle.enhancement === undefined ||
+          bundle.enhancement.sha256 !==
+            sha256Hex(new TextEncoder().encode(bundle.enhancement.source)) ||
+          bundle.enhancement.source !== bundle.bundle.script ||
+          (purpose === 'production' && bundle.enhancement.admission !== 'host-reviewed'))
+      ) {
+        if (purpose === 'production')
+          return { ok: false, diagnostics: [diagnostic(page, block, 'script-not-admitted')] };
+        body.push(prefix + invalidState(page.title) + '</section>');
+        continue;
+      }
+      let result: ReturnType<typeof renderBlock>;
+      try {
+        result = renderBlock({ block, page, bundle, sha256Hex });
+      } catch {
+        result = { ok: false, diagnostics: [diagnostic(page, block, 'resource-missing')] };
+      }
+      if (!result.ok) {
+        if (purpose === 'production') return result;
+        body.push(prefix + invalidState(page.title) + '</section>');
+        continue;
+      }
+      body.push(prefix + result.value.html + '</section>');
+      for (const path of result.value.imagePaths) imagePaths.add(path);
+      for (const file of result.value.resources) use(file);
+      for (const hash of result.value.styleHashes) hashes.add(hash);
+      for (const capability of bundle.bundle.variant.capabilities?.provides ?? []) {
+        const mode = capability === 'site-navigation' ? page.chrome.navigation : page.chrome.footer;
+        if (mode === 'neutral' || capabilities.includes(capability))
+          return { ok: false, diagnostics: [diagnostic(page, block, 'chrome-conflict')] };
+        capabilities.push(capability);
+      }
+      blocks.push({
+        instanceId: block.instanceId,
+        blockId: block.blockId,
+        blockVersion: block.blockVersion,
+        variantId: block.variantId,
+        adapterVersion: bundle.resource.adapterVersion,
+        digest: bundle.resource.digest,
+      });
+      if (bundle.enhancement !== undefined) {
+        const module = outputFile('script', bundle.enhancement.source, 'mjs', sha256Hex);
+        use(module);
+        scripts.push({
+          instanceId: block.instanceId,
+          module: module.path,
+          inputs: Object.fromEntries(
+            Object.entries(block.inputs).map(([name, input]) => [name, input.value]),
+          ),
+          params: block.params,
+          motion: bundle.enhancement.motion,
+        });
+      }
+    }
+  if (body.length === 0)
+    body.push(
+      renderNeutralState('empty', {
+        locale: page.locale,
+        title: page.title,
+        href: blockHref(page, 'index.html'),
+      }),
+    );
+  let boot: BlockOutputFile | undefined;
+  if (scripts.length > 0) {
+    const runtime = outputFile('script', BLOCK_ENHANCEMENT_SOURCE, 'mjs', sha256Hex);
+    use(runtime);
+    const imports = [...new Set(scripts.map((spec) => spec.module))]
+      .map(
+        (module) =>
+          JSON.stringify(module) + ':()=>import(' + JSON.stringify(blockHref(page, module)) + ')',
+      )
+      .join(',');
+    const source =
+      'import {createEnhancementController} from ' +
+      JSON.stringify(blockHref(page, runtime.path)) +
+      ';const loaders={' +
+      imports +
+      '};const controller=createEnhancementController({load:id=>loaders[id](),reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches,errorMessage:' +
+      JSON.stringify(neutralMessage('ui.block.enhancement-failed', page.locale)) +
+      '});const specs=' +
+      JSON.stringify(scripts).replaceAll('<', '\\u003c') +
+      ';const roots=new Map();for(const spec of specs){const root=document.getElementById("block-"+spec.instanceId);if(root){roots.set(root,spec);controller.mount({...spec,root});}}const observer=new MutationObserver(()=>{for(const root of roots.keys())if(!root.isConnected){roots.delete(root);controller.unmount(root);}});observer.observe(document.getElementById("psb-main"),{childList:true,subtree:true});addEventListener("pagehide",()=>{observer.disconnect();controller.dispose();},{once:true});';
+    boot = outputFile('script', source, 'mjs', sha256Hex);
+    use(boot);
+  }
+  const chrome = renderNeutralChrome(page, capabilities);
+  const css = [...resources.values()]
+    .filter((file) => file.kind === 'style')
+    .map(
+      (file) =>
+        '<link rel="stylesheet" href="' + escapeBlockText(blockHref(page, file.path)) + '">',
+    )
+    .join('');
+  const csp =
+    "default-src 'none'; img-src 'self'; font-src 'self'; style-src-elem 'self'; style-src-attr 'unsafe-hashes' " +
+    [...hashes].join(' ') +
+    "; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'";
+  const alternate = page.hreflang
+    .map(
+      (entry) =>
+        '<link rel="alternate" hreflang="' +
+        escapeBlockText(entry.locale) +
+        '" href="' +
+        escapeBlockText(
+          resolveHref({
+            from: page.locale + '/' + page.path,
+            to:
+              entry.locale +
+              '/' +
+              (entry.address === 'index' ? 'index.html' : entry.address + '/index.html'),
+            basePath: page.hreflangBasePath ?? page.basePath,
+          }),
+        ) +
+        '">',
+    )
+    .join('');
+  const title =
+    '<div class="psb-page-heading"><h1>' +
+    escapeBlockText(page.title) +
+    '</h1>' +
+    (page.intro === '' ? '' : '<p>' + escapeBlockText(page.intro) + '</p>') +
+    '</div>';
+  const fields = page.detailFields
+    .map(
+      (field) =>
+        '<p>' + escapeBlockText(field.label) + ': ' + escapeBlockText(field.value) + '</p>',
+    )
+    .join('');
+  const html =
+    '<!doctype html>\n<html lang="' +
+    escapeBlockText(page.locale) +
+    '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="' +
+    escapeBlockText(csp) +
+    '"><title>' +
+    escapeBlockText(page.title) +
+    '</title>' +
+    (page.kind === 'withdrawn' || page.kind === 'moved-alias'
+      ? '<meta name="robots" content="noindex">'
+      : '') +
+    css +
+    alternate +
+    '</head><body>' +
+    chrome.before +
+    '<main id="psb-main">' +
+    (page.kind === 'page' || page.kind === 'detail' ? title : '') +
+    body.join('') +
+    (fields === '' ? '' : '<section class="psb-neutral-content">' + fields + '</section>') +
+    '</main>' +
+    chrome.after +
+    (boot === undefined
+      ? ''
+      : '<script type="module" src="' +
+        escapeBlockText(blockHref(page, boot.path)) +
+        '"></script>') +
+    '</body></html>';
+  return {
+    ok: true,
+    value: {
+      rendered: { kind: page.kind, path: page.path, html },
+      resources: [...resources.values()],
+      blocks,
+      imagePaths: [...imagePaths],
+    },
+  };
+}

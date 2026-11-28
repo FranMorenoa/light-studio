@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
+import { rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { makeOutsideRepoDir } from '../../support/scene.js';
 
 import {
   MEDIA_ERROR_CODES,
@@ -15,9 +16,9 @@ import {
 
 /**
  * 内容指纹原语：已知向量、二进制安全（不做换行归一）、流式跨块、失败错误码。
- * 产物只写 tests/.tmp/（已 gitignore），不提交任何真实照片。
+ * 产物只写系统临时目录（r112：仓外唯一根），不提交任何真实照片。
  */
-const TMP_DIR = fileURLToPath(new URL('../../../tests/.tmp/media-hash/', import.meta.url));
+let TMP_DIR = '';
 
 function toHex(bytes: Uint8Array): string {
   return createHash('sha256').update(bytes).digest('hex');
@@ -55,7 +56,7 @@ describe('isSha256Hex', () => {
 
 describe('sha256File', () => {
   beforeAll(async () => {
-    await mkdir(TMP_DIR, { recursive: true });
+    TMP_DIR = await makeOutsideRepoDir('media-hash');
   });
 
   afterAll(async () => {

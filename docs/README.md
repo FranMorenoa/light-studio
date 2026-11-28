@@ -94,6 +94,36 @@ status: living
 - [ADR-0058：页面 `body` 在 Studio 界面退场——服务器特权保留（D-197）](adr/0058-page-body-retires-from-studio.md)
 - [ADR-0059：保存后预览策略——过期自动构建一次、预览只反映构建产物（D-198）](adr/0059-preview-after-save-policy.md)
 - [ADR-0060：检查更新走「手动提示」——只读清单，不下载不执行](adr/0060-check-update-manual-prompt.md)
+- [ADR-0061 板块、页面与风格族架构](adr/0061-block-page-style-architecture.md) —— 有序板块实例、组合配方与族内风格；兼容读与旧资产退出分开承诺
+- [ADR-0062 W16 S2 资源契约实现与板块诊断登记](adr/0062-w16-s2-resource-contract-registration.md) —— 板块资源契约 v3 落地的三条 source 级 block.* 诊断登记、清单摘要算法定义、宿主资源 source 装配与精确版本快照边界
+- [ADR-0063 core-schema 运行时依赖治理：zod 例外登记与后续消除切片立项](adr/0063-core-schema-zod-runtime-dependency.md) —— 登记 core-schema 允许且仅允许 zod 一个第三方运行时依赖；AGENTS.md 红线口径对齐；「彻底移除 zod」立项为后续独立切片
+- [ADR-0064 testing.md 诊断 code 计数随 ADR-0062 对齐为 53](adr/0064-testing-md-diagnostic-count-53.md) —— 冻结文档 docs/dev/testing.md §3.1 的「50 条 code」引用更正为 53 条；纯计数引用，无断言结构变化
+- [ADR-0065 skill-commands.md 诊断计数表述随 ADR-0062 改为不硬编码总数](adr/0065-skill-commands-diagnostic-count-wording.md) —— 冻结文档 §8 反例 3 与 §9 断言 6 的「46 个/46 条」现行引用改为不易漂移的表述；历史记述（S-Q07 等）原样保留
+- [ADR-0066 W16 S3 AST 适配器依赖批准](adr/0066-w16-s3-adapter-dependencies.md) —— 为 CSS/HTML 结构化改写固定 parse5 与 PostCSS AST 依赖，不改变生产准入或宿主依赖方向
+- [ADR-0067 W16 S3 不可等价适配诊断登记](adr/0067-w16-s3-adaptation-diagnostic.md) —— 注册板块适配器源码级拒收诊断，禁止将 CSS/HTML 隔离失败误记为普通资源或隐藏视觉变化
+- [ADR-0068 W16 S3 适配失败使用正式结构诊断](adr/0068-w16-s3-adapter-diagnostic-result.md) —— 明确 D-213 诊断由适配器经既有 Result 结构返回，并覆盖 ADR-0066 的冲突句
+- [ADR-0069 W16 S4 P2 内容不足策略与结构诊断登记](adr/0069-w16-s4-p2-and-diagnostics.md) —— 固定构图不足态与 S4 内容解析、引用守卫、闭包和 freshness 的诊断契约
+- [W16 S4 source snapshot 与按页依赖接口](adr/0070-w16-s4-source-snapshot-and-page-inputs.md) —— 固定只读内容快照、实际输入闭包、按页五类指纹和构建提升保护接口
+- [W16 S4 审查态内容声明叠加层](adr/0071-w16-s4-review-content-overlay.md) —— 独立关联 85 个适配成功块的真实内容标记与既有输入数量契约
+- [W16 S5 构建分派、产物 v2 与受审增强协议](adr/0072-w16-s5-runtime-and-manifest.md) —— 保留 v1，固定同快照 SSR 和资源提升、按页清单、中性状态及原脚本继续隔离
+- [W16 S6 Studio 只读板块与组合目录](adr/0073-w16-s6-studio-catalog-api.md) —— 为单一页面搭建器提供经生产准入的板块声明和组合配方
+- [W16 S6 Studio 共享只读读取面](adr/0074-w16-s6-shared-read-surfaces.md) —— 通过既有包门面复用容错内容读取与生产族目录，不复制校验逻辑
+- [W16 S6 v2 编辑写入与宿主资源接线](adr/0075-w16-s6-editor-write-and-resource-boundary.md) —— 在显式 v2 权限下编辑页面，保存和命令共用 S4 解析校验及宿主族资源
+- [W16 S6 用户组合与显式迁移入口](adr/0076-w16-s6-compositions-and-migration-surface.md) —— 复用既有组合文件和迁移事务，通过 Studio 暴露最小命令面
+- [W16 S6 真实预览资源挂载](adr/0077-w16-s6-preview-resource-mount.md) —— 同一构建渲染器为宿主预览生成可解析的资源与页面链接
+- [W16 S7 P3/P4 保守方向正式化](adr/0078-w16-s7-p3-p4-conservative-policy.md) —— 旧版项目维持只读并以显式确认升级，兼容窗口与退场条件明确前不移除 legacy 读取入口；来源、许可和资产审核完成前不发布官方组合名单，生产 registry 保持 quarantined / 0 compositions
+- [W16 S7 P3 迁移 preimage 持久化、专属 Git 历史与显式恢复](adr/0079-w16-s7-p3-migration-preimage-history-recovery.md) —— 实现 AAAA 决策（Q05/Q06/Q07）：preimage 落 migrations/<id>/preimage 并随用户项目 Git 历史保留、迁移成功后自动生成不夹带既有暂存的专属提交、Studio 只读检测与显式确认恢复、第三种编辑覆盖前全量阻断；并登记诊断 code migration.edit_conflict
+- [W16 S7 P5 本地派生资产与系统字体策略](adr/0080-w16-s7-p5-local-derivation-policy.md) —— 未随附字体的导出块走用户批准的系统字体栈派生与本地 SVG 图标派生；本地生成图只做显式标注的示例内容；review-only 资源与示例资产物理隔离于生产 registry，生产准入与 ADR-0078 门槛不变
+- [W16 首发使用唯一现行板块项目架构](adr/0081-w16-first-release-single-project-format.md) —— 旧格式是开发历史，不作为首发服务版本；新建直接使用现行板块格式，旧版兼容期限不再是首发前置，旧数据安全与素材准入不变
+- [W16 首发新建入口与开发期兼容退役](adr/0082-w16-first-release-entry-and-compat-retirement.md) —— 首发从 EXE 直接创建独立站点，不要求克隆、GitHub 或预装 Git；一应用管理多站，每次编辑一站；源码与本地 AI 使用同一项目契约
+- [W16 首发源码命令接通 v2 内容创建](adr/0083-w16-first-release-v2-content-create.md) —— 仅放行 content collection create 与 content work create 在严格合法 v2 项目上写内容文件；读命令 content list/show 读 v2；默认写入上限、其他写动作与冻结规格原文不变
+- [W16 首发放行 Studio 导入在合法 v2 项目写入素材链（只导照片，自动记录索引）](adr/0084-w16-first-release-studio-v2-import.md) —— 仅放行 Studio 的 /api/import/apply 在严格合法 v2 项目上复制原件、写最小档派生缩略图、整份重写 content/assets.json，并以隔离 index 追加一笔只含该索引的提交；导入不建作品，createWorks:true 在取锁前按 usage 拒绝；复用原件前实算字节指纹，与索引不一致即拒绝；scan/thumb 保持只读，v1 与未知版本维持拒绝，默认写入上限与其他写动作不变
+- [W16 首发放行本地导出（ZIP）在合法 v2 项目打包正式产物，v1 与未知版本拒绝](adr/0085-local-export-v2.md) —— 仅放行 psb export 与 Studio /api/export（共用 runExport 单一实现）在严格合法 v2 项目上打包 dist 下的正式产物目录；v1、未知/未来版本与读不出版本的 project.json 一律拒绝；打包范围收窄为正式语言目录（排除 dist 根 build-index.json 与 .preview/.trash/.staging 等点开头目录）；打包前只读复核五 scope 指纹，过期即拒绝不给旧产物贴新标签；Studio 侧拒绝路径清理空 exports/ 目录并在成功后幂等补 .gitignore exports/ 行（CLI 侧维持不写项目文件纪律，ADR-0037 §6 第 4 条的 CLI 侧归属仍开放）
+- [W16 首发首页默认骨架与页面接任首页（kind 交换）](adr/0086-w16-f1b-homepage-default-and-succession.md) —— init 在新建 v2 站点时写一张可编辑的默认首页骨架（kind=home、地址 index、空内容、不入导航、每声明语言持 index 地址），解决空站语言根 404；普通站点页面经显式确认接任首页——接任=两张页面文件 frontmatter kind 互换 + 站点入口语言地址换绑，不加项目级指针字段、不造双真相；detail-preset 与合集不可接任，原首页回普通页不丢内容，导航一概不动
+- [W16 首发首页接任的板块兼容预校验与站点入口地址写面守卫](adr/0087-w16-f1b-homepage-takeover-block-guard.md) —— 接任首页在写入前按站点样式族的同一份板块声明（manifest.pageKinds，与构建链同判据）预校验两页已挂板块在新页面类型下仍可渲染，任一不兼容即拒绝并逐页指名页面与板块、零写盘；改址路由对「该页该语言现持 index」的站点入口地址拒绝改走（专用原因标记），保留字校验不放宽、接任路由仍是唯一换绑写入口
+- [W16 F1-B 桌面首启：新建/打开启动页与共用 v2 初始化](adr/0088-w16-f1b-desktop-single-site-init.md) —— 桌面首启只在没有 --project 且没有有效最近项目时显示「新建站点／打开站点」启动页；新建复用 @psb/skill-cli 的同一 runInit（开发态 scripts/psb.mjs、安装包内核 --init-mode），成功以 v2 + 恰好 1 个 Git 首提交复核，取消/失败留在启动页；随包 Git 未定，本片只做进程 PATH 隔离，不声称无预装 Git 已实测
+- [W16 F1-B 第三批首片返修：桌面安全建站、随包 Git 与同站 AI 接手](adr/0089-w16-f1b-desktop-safety-bundled-git-and-handoff.md) —— 修复桌面超时清理与 init 取锁竞态两条误删路径；Windows 安装版随包 MinGit 2.55.0.5 作为应用私有运行时（固定来源、SHA-256、许可与升级口径），提交身份与签名按命令作用域管理；正式命令入口 resources/bin/psb.cmd 在桌面关闭后从站点目录接手，AI 说明由本机生成；接替 ADR-0088 中 D-248 的随包 Git 阻断
+- [ADR-0090 · 检查导出网站（W16）](adr/0090-w16-export-site-check.md)
 
 ## 开发与发布（dev/）
 
@@ -110,6 +140,175 @@ status: living
 - [工具链与版本锁定（G-10）](dev/toolchain.md) —— 这家仓库用哪个运行时、哪个包管理器、每个关键依赖锁在哪个版本、为什么锁在这里，以及什么条件下才允许升
 - [视觉还原规划清单（定稿）](dev/visual-restoration-plan.md)
 - [Wave 1 任务书：B1 Studio 视觉还原](dev/visual-wave1-brief.md)
+- [W16 板块—页面—风格族完整设计](dev/w16-block-page-style-design.md) —— 架构提案与 A～J 逐项回答；字段草案、兼容读、CSS 隔离、内容绑定、编辑器、资产退场及裁决闸门
+- [W16 板块—页面—风格族 Implementation Plan](dev/w16-block-page-style-implementation-plan.md)
+- [W16 F1-01 旧格式依赖清单](dev/w16-first-release-f1-01-old-dependency-inventory.md) —— 按桌面外壳、命令与服务、用户侧 Skill/帮助、包导出与打包四个消费面盘点 schemaVersion 1 的入口与调用关系，逐条给出文件行号、分类与处理时点；本批只读，不删除旧实现
+- [W16 F1-01 源码直接新建：首败与复跑证据](dev/w16-first-release-f1-01-source-init-evidence.md) —— 记录改 init 前用真实源码命令复现的首败、改后空目录首写 v2、原样复跑不覆盖、四类拒写文件不变、check 与独立读取器交叉验证，以及门禁、保护面、锁与回滚边界
+- [W16 F1 第一批执行令：旧依赖盘点与源码直接新建](dev/w16-first-release-f1-01-source-init-execution-prompt.md) —— 仅查清旧路径依赖并接通源码从空目录直接创建现行板块项目；不清理旧运行时，不提前开发桌面或全链路
+- [W16 F1-01 定向返修：源码新建只选已准入风格](dev/w16-first-release-f1-01-style-admission-rework-evidence.md) —— 记录默认环境用隔离族也能新建的首败、修后退出 4 且零落盘、隔离受控 approved 族的成功路径与复跑、定向测试与门禁、保护面、回滚材料与未验证项
+- [W16 F1-02 源码命令接通 v2 内容创建：证据](dev/w16-first-release-f1-02-content-write-evidence.md) —— 记录首败复现、两项 v2 创建与读回的接管范围、隔离站真实链路、拒写矩阵、中途失败补偿、门禁计数与既存失败分列、封存材料与回滚方式
+- [W16 F1-02 执行令：新版站点内容写入](dev/w16-first-release-f1-02-content-write-execution-prompt.md) —— 接通源码命令创建合集、单图作品与组照并读回，限定旧依赖接替和写入安全的验证范围
+- [W16 F1-B 第三批首片：桌面直接新建 v2 站点 证据与对账](dev/w16-first-release-f1-03-desktop-init-evidence.md) —— 桌面启动页「新建/打开」、与源码共用 runInit、真实 Git 首提交、同站编辑重开与五类失败保护的实现落点、原始日志索引、门禁退出码与未覆盖项；随包 Git 按阻断记录，只做进程 PATH 隔离
+- [W16 F1 新版从零建站执行令](dev/w16-first-release-f1-execution-prompt.md) —— 交给用户亲自新开的执行对话，从空目录直接建现行板块项目并验证编辑、重开、预览、离线导出
+- [W16 F1 双主线改排实施计划](dev/w16-first-release-f1-replan.md) —— 将 F1 拆为退役旧格式路径、补齐新版建站和共同实跑验收，保留旧证据并明确首发入口待决
+- [W16 F1 双主线执行令](dev/w16-first-release-f1-two-track-execution-prompt.md) —— 用户手动启动后，先做旧格式依赖盘点，依批准入口做新版建站，再退役共用旧路径并交联合验收
+- [W16 F1-A 首发旧格式兼容退役任务书](dev/w16-first-release-f1a-compat-retirement-brief.md) —— 盘点真实可达入口；独立旧专用路径先退役，共用路径接通现行替代后退出；保留历史原件和文件安全
+- [W16 F1-B 新版从零建站补齐任务书](dev/w16-first-release-f1b-new-site-brief.md) —— 接通首次初始化、照片导入与取材、板块编排保存、重开预览和实际本地导出，验证不经过开发期格式
+- [W16 首发路线改版实施计划与自检](dev/w16-first-release-roadmap-revision-plan.md) —— 记录 2026-11-19 已确认的单一现行架构如何落入决策、路线图、任务书、桌面审阅页与交接；本批不实现产品功能
+- [W16 新版首发分阶段任务书](dev/w16-first-release-stage-brief.md) —— 从零建站、素材准入、同一候选实测与站长放行的阶段任务、交接和验收边界
+- [W16 S2 性价比阶段执行计划与自检](dev/w16-s2-cost-execution-plan.md) —— 101 份 v3 板块清单草稿、来源/字体/12 脚本只读审计、loader/registry 测试扩展与接力文档收敛的执行计划；含分片边界、验证命令、验收与精确回滚
+- [W16 S2 性价比阶段交接清单](dev/w16-s2-handoff-checklist.md) —— 强模型阶段之后的批量登记、证据补齐与测试扩展任务；接口、输入、产物、批次与互不冲突的文件边界
+- [W16 S2 主对话独立验收](dev/w16-s2-master-acceptance.md) —— S2 强模型基础与性价比 A/B/C 的独立验收证据及 S3 放行边界
+- [W16 S2 来源、许可、字体与脚本审计](dev/w16-s2-provenance-audit.md) —— 101 项复制链与设计来源区分、许可与字体缺口、12 份脚本静态审查、pageKinds 审定与 101 份草稿校验结论；含 S3 输入、缺失证据与逐项阻断
+- [W16 S2 强模型阶段执行计划与自检](dev/w16-s2-strong-execution-plan.md) —— 资产归档、资源契约、风格族与板块加载基础的落地计划；含架构取舍、文件范围、原子步骤、验收与回滚
+- [W16 S3 批量代表性视觉抽样 B2（有限样本）](dev/w16-s3-batch-visual-sampling.md) —— block-review 视觉命令 3/3 通过；101 块中仅 2 块完成真实像素配对（ratio 0），其余类别以只读结构扫描或结构化拒收证据登记，非 101 项视觉验收、非人工评审
+- [W16 S3 性价比批量适配执行计划与自检](dev/w16-s3-cost-execution-plan.md) —— 101 板块批量适配、分片证据、契约审计、视觉抽样与 S3→S4 交接的执行边界；全部维持 quarantined
+- [W16 S3 CSS/HTML/字体适配与隔离证据](dev/w16-s3-evidence.md) —— 代表性 review-only 板块的 AST 适配、命名空间隔离和独立视觉配对证据；不代表生产准入
+- [W16 S3 性价比阶段 → S4 交接材料](dev/w16-s3-handoff.md) —— 101 块批量适配 85 成功 / 16 结构化拒收；全部保持 quarantined 且生产 registry 0/0/0；视觉仅 2 块真实像素配对、99 块未做视觉；S3 未整体收口
+- [W16 S3 强模型执行计划与自检](dev/w16-s3-strong-execution-plan.md) —— AST 板块适配与隔离证据；仅审查态，不代表生产准入
+- [W16 S4 性价比阶段执行证据](dev/w16-s4-batch-evidence.md) —— 六个新增测试文件 393 项、全量 172 文件 2451 通过 + 1 跳过；85 项矩阵完整、16 项隔离；保护树 693/693 与 registry 0/0/0 不变；S4 仍未由本阶段验收
+- [W16 S4 性价比阶段执行计划与自检](dev/w16-s4-cost-execution-plan.md) —— 在已验收的内容解析、依赖闭包与引用守卫之上补增量组合矩阵、批量测试和 S5 接力证据；不进入 S5、不取得生产准入
+- [W16 S4 性价比阶段 → S5 交接材料](dev/w16-s4-handoff.md) —— 85 项 review-only 内容组合、引用守卫、检查接线、按页 freshness 与 snapshot 保护的稳定接口与消费形状；不含生产准入、v2 SSR 或真实 v2 构建
+- [W16 S4 性价比阶段主对话独立验收](dev/w16-s4-master-acceptance.md) —— S4 增量测试与保护边界复核、证据口径订正及 S5 工作树准备计划
+- [W16 S4 强模型执行计划](dev/w16-s4-strong-execution-plan.md) —— 内容解析、资源依赖闭包、引用删除守卫与按页 freshness 的受控实现计划
+- [W16 S4 强模型主对话独立验收](dev/w16-s4-strong-master-acceptance.md) —— S4 两项定向返修的独立复核、强模型放行与性价比阶段边界
+- [W16 S5 性价比阶段证据](dev/w16-s5-cost-evidence.md) —— A/B/C 批量测试的实际命令、退出码、场景/用例计数、首次失败、保护复核与回滚清单
+- [W16 S5 性价比阶段执行计划](dev/w16-s5-cost-execution-plan.md) —— 在已验收强模型上并行扩展 SSR、资源/snapshot、浏览器与视觉测试，并收敛矩阵、证据与回滚清单
+- [W16 S5 性价比阶段主对话独立验收](dev/w16-s5-cost-master-acceptance.md) —— 独立复跑 S5 性价比批量测试扩展门禁，核对矩阵、保护资产、回滚清单与阶段边界
+- [W16 S5 强模型实施与本机验收证据](dev/w16-s5-evidence.md) —— 真实 v2 构建、SSR、资源、增强、状态、失败保护与分层证据边界
+- [W16 S5 强模型接力与批量测试写域](dev/w16-s5-handoff-checklist.md) —— 稳定接口、输入输出、批量扩展任务、阶段决策归属与逐 hunk 回滚
+- [W16 S5 强模型主对话独立验收](dev/w16-s5-master-acceptance.md) —— S5 强模型最小交付独立差异复核、目标门禁复跑与性价比阶段放行
+- [W16 S5 强模型实施计划](dev/w16-s5-strong-execution-plan.md) —— 单执行者的顺序 SSR、资源闭包、中性状态、增强和真实 v2 构建实施与验收计划
+- [W16 S6 性价比阶段证据](dev/w16-s6-cost-evidence.md) —— 三写域并行批量测试的实跑命令、退出码、首败修复、视觉人工核对与保护复核
+- [W16 S6 性价比阶段执行计划](dev/w16-s6-cost-execution-plan.md) —— 在已验收强模型契约上并行补服务、编辑器与浏览器/视觉三域批量测试，并收敛矩阵、证据与交接
+- [W16 S6 性价比阶段交接](dev/w16-s6-handoff.md) —— 交回主对话独立验收的清单、口径与遗留归属
+- [W16 S6 主对话独立验收](dev/w16-s6-master-acceptance.md) —— 保留阶段历史，补记多变体返修独立复核、S6 工程收口与 S7 放行边界
+- [W16 S6 强模型实现与验证证据](dev/w16-s6-strong-evidence.md) —— 单一搭建器、共享校验、真实预览的实测结果、失败修复和精确回滚
+- [W16 S6 强模型执行计划](dev/w16-s6-strong-execution-plan.md) —— 单一 Studio 搭建器、v2 保存与真实构建预览的实施、验证和回滚
+- [W16 S6 多变体正式目录返修计划](dev/w16-s6-variant-catalog-repair-plan.md) —— 修复 templates 对多变体资源的目录投影、注册表与快照遍历，并校正成本阶段文件口径
+- [W16 S7 B-02 性能波动核验证据](dev/w16-s7-b02-evidence.md) —— 同机连续 5 轮的退出码、原始 B-02 三值（R1–R3 走 pnpm perf:measure，R4/R5 为 Vitest 文件过滤对照）、跨配置描述统计、有边界的对照观察、未受控因素与保护面复核；不判阈值、不放行
+- [W16 S7 B-02 性能波动核验交接](dev/w16-s7-b02-handoff.md) —— 交回文件清单、逐文件精确回滚、保护核验、锁释放记录、返修前后摘要与遗留项归属；只做测量与证据，不判阈值、不放行
+- [W16 S7 B-02 性能波动专项核验计划](dev/w16-s7-b02-verification-plan.md) —— 只测量、归因、留证的 B-02 波动核验计划：目标、取舍、允许文件、原子步骤、命令白名单、提交切片、验收清单与计划/实际偏差；不改阈值、不改产品代码
+- [W16 S7 性价比阶段与 B-02 文档主对话独立验收](dev/w16-s7-cost-b02-master-acceptance.md) —— 独立验收 S7 性价比测试证据及 B-02 波动记录；只接受证据质量，不作性能判断或 S7 整体验收
+- [W16 S7 性价比阶段证据](dev/w16-s7-cost-evidence.md) —— 四写域并行批量测试与测量的实跑命令、退出码、用例数、首败归因、环境披露、保护资产复核与精确回滚入口
+- [W16 S7 性价比阶段执行计划](dev/w16-s7-cost-execution-plan.md) —— 在已验收的 S7 工程终验最小闭环上，按四个互不重叠写域并行扩展迁移恢复、桌面资源闭包、资源计量与浏览器/视觉测试，只产出测试与证据，不碰业务实现与准入政策
+- [W16 S7 性价比阶段交接](dev/w16-s7-cost-handoff.md) —— 交回主对话独立验收的文件清单、逐文件精确回滚、未完成项归属与边界声明；仅测试与证据切片，S7 未完成
+- [W16 S7 工程终验最小闭环主对话独立验收](dev/w16-s7-master-acceptance.md) —— 独立复核 S7 工程最小闭环并复跑关键门禁；只验收工程切片，不宣布 S7 整体完成或生产放行
+- [W16 S7 P3「CLI 源文件写入口只读防护」证据与边界](dev/w16-s7-p3-cli-write-guard-evidence.md) —— W03/W04 七动作十五分支的真实入口守卫、两对同源红绿、27 例受控迁移、计数对账、三层证据分列与未实跑项
+- [W16 S7 P3「CLI 源文件写入口只读防护」交接](dev/w16-s7-p3-cli-write-guard-handoff.md) —— 交主对话复验的 W03/W04 边界、两对同源红绿、27 例受控迁移、计数对账、精确回滚与开放项
+- [W16 S7 P3 CLI 源文件写入口只读防护主对话独立验收](dev/w16-s7-p3-cli-write-guard-master-acceptance.md) —— 独立复跑 W03/W04 CLI 源写门、全量门禁、继承视图与精确回滚；本片通过，G01/S7/W16 仍开放
+- [W16 S7 P3「CLI 源文件写入口只读防护」实施计划](dev/w16-s7-p3-cli-write-guard-plan.md) —— W03/W04 七写动作十五写子分支在锁内首步接包内共享源写版本门；真实 CLI main 入口守卫 + 受控算法回归 + 两迁移文件；写域、原子步骤、验证命令、逻辑切片、验收清单与自检
+- [W16 S7 P3 v1 兼容与显式升级只读盘点证据说明](dev/w16-s7-p3-compatibility-inventory-evidence.md) —— 记录逐入口追踪的代码证据、契约对照、测试覆盖与缺口；区分代码直接观察、测试证据、文档政策、推断与未决决策，不裁决兼容窗口或退场
+- [W16 S7 P3 v1 兼容与显式升级盘点交接](dev/w16-s7-p3-compatibility-inventory-handoff.md) —— 交接 P3 只读盘点的已确认事实、证据入口、未决事项与后续最小动作；S7 未整体完成、生产未放行
+- [W16 S7 P3 v1 兼容与显式升级只读盘点实施计划](dev/w16-s7-p3-compatibility-inventory-plan.md) —— 在只读边界内逐入口追踪 v1/v2 的识别、读取、打开、预览、检查、构建发布、写入与显式升级，产出事实矩阵、证据说明、交接与工作树手记；不裁决兼容窗口、不实施退役、不改产品行为
+- [W16 S7 P3「G01 全入口写面整改后覆盖复核」证据](dev/w16-s7-p3-g01-final-verification-evidence.md) —— 开工核验实录、门位复核与只读抽查行号、对账脚本核验与负向探针、验证批命令与退出码、边界声明
+- [W16 S7 P3「G01 全入口写面整改后覆盖复核」交接](dev/w16-s7-p3-g01-final-verification-handoff.md) —— 65 条全部归入四类覆盖（23 验收保护 / 31 只读或拒绝 / 9 非源或显式 / 2 政策待决）；24 行映射与复合子分支双向对账闭合；候选结论与残余项交主对话
+- [W16 S7 P3「G01 全入口写面整改后覆盖复核」主对话独立验收](dev/w16-s7-p3-g01-final-verification-master-acceptance.md) —— 覆盖复核含 R1～R4 与 F1 返修独立验收通过；四漏检及十一负向均拒绝、两补丁实际往返、全量216文件3181通过；G01保留发布边界残余，下一片只核对P3发布分派事实
+- [W16 S7 P3「G01 全入口写面整改后覆盖复核」计划](dev/w16-s7-p3-g01-final-verification-plan.md) —— 只读复核 G01 审计 65 条矩阵与原 24 行历史映射在 10 份已验收防护/整改切片后的覆盖闭合；新增覆盖对账表不改旧矩阵；不宣布 G01/S7/W16 关闭
+- [W16 S7 P3「G01 全入口写面事实复核」证据说明](dev/w16-s7-p3-g01-write-surface-audit-evidence.md) —— 开工核验实录、代码审计方法与逐面证据层级、新发现 W01-W04 与 P-A 的依据链、命令与退出码、事实与推断边界
+- [W16 S7 P3「G01 全入口写面事实复核」交接](dev/w16-s7-p3-g01-write-surface-audit-handoff.md) —— 覆盖汇总、四组新发现（W01-W04 实现偏差 + P-A 政策待决）、G01 候选结论、后续最小切片建议、写域与逐文件职责、继承与保护面、两套回滚与开放项（含 R1-R6 返修）
+- [W16 S7 P3 G01 全入口事实复核主对话独立验收](dev/w16-s7-p3-g01-write-surface-audit-master-acceptance.md) —— H1-H3独立复验、事实探针与回滚往返通过；审计片收口但G01仍开放，下一片仅模板两写点
+- [W16 S7 P3「G01 全入口写面事实复核」审计计划](dev/w16-s7-p3-g01-write-surface-audit-plan.md) —— 从路由注册、服务层写点、CLI 命令面、桌面调用链与库导出反向穷举 v1/v2 写面；映射已验收子片、独立编号新发现；只写文档不改产品
+- [W16 S7 P3「v1 导入写入口只读防护」证据说明](dev/w16-s7-p3-import-write-guard-evidence.md) —— 红绿同命令实测、迁移与受控回归口径、实际观察信封、范围外受影响测试的处置与保护面收尾复算
+- [W16 S7 P3「v1 导入写入口只读防护」交接](dev/w16-s7-p3-import-write-guard-handoff.md) —— applyImport 锁内私有版本门关闭 v1 导入写面；v2 仍被默认锁用途拒绝；正向算法受控回归；交付物、复跑入口、开放入口与精确回滚
+- [W16 S7 P3 v1 导入写入口只读防护主对话独立验收](dev/w16-s7-p3-import-write-guard-master-acceptance.md) —— 独立全量门禁与保护面复核通过；按原始日志修正红测计数；仅验收 G01 导入写面并准备作品与合集删除子片
+- [W16 S7 P3「v1 导入写入口只读防护」实施计划](dev/w16-s7-p3-import-write-guard-plan.md) —— 只在 applyImport 锁内加一个 import.ts 私有版本门，v1 项目对 POST /api/import/apply 一律 precondition/invalid-state 拒写且零副作用；v2 继续被默认锁用途拒绝；正向导入算法迁入受控允许环境回归
+- [W16 S7 P3 盘点主对话独立验收记录](dev/w16-s7-p3-inventory-master-acceptance.md) —— 独立复核六项返修、静态测试计数、继承完整性与保护资产，通过的范围仅为 P3 事实盘点；下一切片修复 G02 残余保存路径，S7 与生产仍未放行
+- [W16 S7 P3 G08 迁移提交窗口一致性——证据](dev/w16-s7-p3-migration-commit-consistency-evidence.md) —— G08 从推断到实测的复现证据、同源红绿指纹与命令、门禁计数对账、失败窗口覆盖与证据层级
+- [W16 S7 P3 G08 迁移提交窗口一致性——交接](dev/w16-s7-p3-migration-commit-consistency-handoff.md) —— G08 实测成立并已做契约内最小修复；候选待主对话独立验收；不自行关闭 G08/G01/S7/W16、不放行生产
+- [W16 S7 P3 G08 迁移提交窗口一致性主对话独立验收](dev/w16-s7-p3-migration-commit-consistency-master-acceptance.md) —— 最小返修及原失败探针通过，8例与27及39组合、全量222文件3228通过加1跳过和执行补丁独立往返核实；仅收口本片缺陷，不关闭G01或S7和W16
+- [W16 S7 P3 G08 迁移提交窗口一致性——实施计划](dev/w16-s7-p3-migration-commit-consistency-plan.md) —— 先复现 G08「审计已 applied、事务仍 writing」窗口，再在既有迁移契约内做最小一致性修复；不改公共接口、状态值与持久化格式
+- [W16 S7 P3 显式迁移与恢复最小闭环——实施计划](dev/w16-s7-p3-migration-recovery-closure-plan.md) —— AAAA 授权下的单树三里程碑实施计划：preimage 落 migrations/<id>/preimage、专属迁移 Git 提交（隔离 index）、只读检查与显式恢复、第三种编辑全量预检阻断、Studio 最小入口
+- [W16 S7 P3 显式迁移与恢复最小闭环大阶段任务书](dev/w16-s7-p3-migration-recovery-closure-stage-brief.md) —— 用户AAAA授权后的单树三里程碑实施任务，覆盖随历史保留preimage、专属迁移提交、显式恢复入口与冲突保护；本文件仅派发，不代表实现或验收完成
+- [W16 S7 P3 G05/G06/G07 迁移持久化与恢复边界事实核对——证据](dev/w16-s7-p3-migration-recovery-verification-evidence.md) —— 开工继承核对、六文件复跑回执、矩阵校验器干净与四负向、来源指纹与保护面、计划自检、限制与未验证清单；全部日志仓外另名保留
+- [W16 S7 P3 G05/G06/G07 迁移持久化与恢复边界事实核对——交接](dev/w16-s7-p3-migration-recovery-verification-handoff.md) —— 只交候选：三组事实核对结论、最小待决差额到 Q05/Q06/Q07 的映射、归-attribution 保持、主对话验收入口；不裁任何 Q 项、不关闭任何整体、不放行生产
+- [W16 S7 P3 G05/G06/G07 迁移事实核对主对话独立验收](dev/w16-s7-p3-migration-recovery-verification-master-acceptance.md) —— R1事实边界再返修通过源码复核，R2绑定防线与R3互斥补丁独立重放成立；仅接受事实核对片，迁移策略和整体阶段仍开放
+- [W16 S7 P3 G05/G06/G07 迁移持久化与恢复边界事实核对——计划](dev/w16-s7-p3-migration-recovery-verification-plan.md) —— 一次合并核对迁移成功后落了哪些盘、进没进 Git 历史、恢复由谁触发；分列冻结规格/设计材料/真实实现/既有测试四层，产出事实矩阵与最小待决差额映射；零产品源码改动、零新增测试、不裁 Q05/Q06/Q07
+- [W16 S7 P3「G09 混合版本读取与迁移拒绝边界」实测证据](dev/w16-s7-p3-mixed-version-boundary-evidence.md) —— 两新增文件20例、六文件组合36例、全量224文件3248 passed加1 skipped；库层与Studio真实回环HTTP逐例精确信封、五轴分列、两次助手侧首败归因、源指纹与继承保护面、回滚回执索引，Q08保持未决
+- [W16 S7 P3「G09 混合版本读取与迁移拒绝边界」执行交接](dev/w16-s7-p3-mixed-version-boundary-handoff.md) —— 复跑命令与环境、20例逐例索引、五轴与政策边界、八文件写域、仓外材料索引、未决归属与交回主对话事项；Q08保持未决，仅交候选
+- [W16 S7 P3 G09 混合版本边界 · 主对话独立验收](dev/w16-s7-p3-mixed-version-boundary-master-acceptance.md)
+- [W16 S7 P3 G09 混合版本读取与迁移拒绝边界——实施计划](dev/w16-s7-p3-mixed-version-boundary-plan.md) —— 只补当前实现事实的两份零 mock 回归测试与证据；逐例盘面/入口/信封/五轴、验证命令、八文件写域、精确回滚与自检清单，Q08 修复政策保持未决
+- [W16 S7 P3「G14 打开 / 状态 / 迁移计划只读边界」实测证据（含验收返修 R1–R3）](dev/w16-s7-p3-open-readonly-boundary-evidence.md) —— 两新增 13 例（库层 7 + 真实回环 HTTP 6，含 2 例快照助手自证）、原定六文件组合 32 例、G09 库层单列 9 例、全量 226 文件 3261 passed 加 1 skipped；L4/L5/L6 改为 read 与 plan 逐入口「基线→调用→立即比较」，S1/S2 显式断言 state 的 problems 键存在且为 []，L7/S6 改为独立基线并断言差异恰为目标项；零产品改动，Q08 与恢复策略保持未决
+- [W16 S7 P3「G14 打开 / 状态 / 迁移计划只读边界」执行交接（含验收返修 R1–R3）](dev/w16-s7-p3-open-readonly-boundary-handoff.md) —— 复跑命令与环境、13 例逐例索引、五轴与政策边界、八文件写域、仓外材料索引、未决归属与交回主对话事项；R1 逐入口基线、R2 problems 键存在、R3 助手独立基线均已落地并复跑，零产品改动，Q08 与恢复策略保持未决，仅交候选
+- [W16 S7 P3 G14 只读边界主对话独立验收](dev/w16-s7-p3-open-readonly-boundary-master-acceptance.md) —— R1逐入口取证、R2精确信封、R3助手独立自证均通过复验；13/32/9及全量3261通过，独立保护面和互斥补丁往返成立，仅认可本测试片
+- [W16 S7 P3 G14 打开/状态/迁移计划只读边界——实施计划](dev/w16-s7-p3-open-readonly-boundary-plan.md) —— 只补 open/state/plan 当前实现的只读事实回归；逐例 setup/入口/断言/五轴（含 mtime 与存量现场）、验证命令、八文件写域、精确回滚与自检清单，不新增产品写入或恢复策略
+- [W16 S7 P3/P4 保守方向正式化执行计划](dev/w16-s7-p3-p4-policy-execution-plan.md) —— 按站长已确认方向，把旧项目只读/显式升级与官方组合名单门槛写成 ADR-0078 与两份冻结规格的最小同步；只做文档，不实现退役、不开放生产
+- [W16 S7 P3 页面生命周期只读防护证据说明](dev/w16-s7-p3-page-lifecycle-write-guard-evidence.md) —— 五路 v1 拒写的红绿命令、真实 EXIT、信封观察与证据边界
+- [W16 S7 P3 页面生命周期只读防护交接](dev/w16-s7-p3-page-lifecycle-write-guard-handoff.md) —— 本片只关闭 G01 中页面生命周期五路写入口的 v1 拒写；内容创建删除、导入、G09、Q08 与兼容窗口继续开放，复跑入口在此
+- [W16 S7 P3 页面生命周期只读防护主对话独立验收](dev/w16-s7-p3-page-lifecycle-write-guard-master-acceptance.md) —— 独立复跑完整门禁并验收五路版本门、同请求恢复和零副作用证据；下一片仅收口 v1 导入，Q03 未裁决且不开放 v2 导入
+- [W16 S7 P3 · 页面生命周期只读防护 · 实施计划](dev/w16-s7-p3-page-lifecycle-write-guard-plan.md)
+- [W16 S7 P3 v1 普通页面保存只读防护证据](dev/w16-s7-p3-page-save-readonly-guard-evidence.md) —— v1 项目 kind=page 拒写的红绿实测（同一条命令 4 failed / exit 1 → 9 passed / exit 0）、迁移前 8 failed 实测、定向与全量门禁（205 文件 3015 passed + 1 skipped）与保护面复核；首败为 prettier 格式（非产品失败）
+- [W16 S7 P3 v1 普通页面保存只读防护交接](dev/w16-s7-p3-page-save-readonly-guard-handoff.md) —— 本片只关闭 G01 中 POST /api/save kind=page 的 v1 拒写；其余 G01 写面、G09、Q08 与兼容窗口继续开放，验收与复跑入口在此
+- [W16 S7 P3 v1 普通页面保存只读防护主对话独立验收](dev/w16-s7-p3-page-save-readonly-guard-master-acceptance.md) —— 主对话独立复跑完整门禁并核验页面统一版本门，仅验收 G01 页面保存子集；下一切片收口页面生命周期五个写入口
+- [W16 S7 P3 · v1 普通页面保存只读防护 · 实施计划](dev/w16-s7-p3-page-save-readonly-guard-plan.md)
+- [W16 S7 P3 页面保存版本防护证据说明](dev/w16-s7-p3-page-version-guard-evidence.md) —— 记录 G02 残余保存路径的修复点、旧实现 5 项红测与新实现全绿、门禁与 693 文件保护面复核；收尾轮仅格式整理两份继承矩阵并修正证据口径，明确实跑与代码依据的分层
+- [W16 S7 P3 页面保存版本防护交接](dev/w16-s7-p3-page-version-guard-handoff.md) —— 交接 G02 残余保存路径的修复、红绿证据入口、未关闭入口与后续最小动作；本片待主对话独立验收，S7 未整体完成
+- [W16 S7 P3 页面保存版本防护主对话独立验收](dev/w16-s7-p3-page-version-guard-master-acceptance.md) —— 主对话复跑完整门禁并核验两份矩阵的纯格式等价，验收 G02 残余保存防护；下一切片收口 G01 的项目设置与导航写入口，S7 与生产仍未放行
+- [W16 S7 P3 页面保存版本防护实施计划](dev/w16-s7-p3-page-version-guard-plan.md) —— 在既有写锁内为页面补丁增加项目版本门——v1 项目（含其中已存在的 v2 页）一律拒写并返回既有 precondition/invalid-state；不改 schema、不升版、不加诊断码，配真实 HTTP 红绿回归与保护面复核
+- [W16 S7 P3 项目文档保存防护证据](dev/w16-s7-p3-project-write-guard-evidence.md) —— v1 项目 kind=project 拒写的红绿实测、定向回归、全量门禁与保护面复核；首败为宿主 safe-delete shim 干预（非产品失败），隔离该 shim 后 pnpm check 203 文件 2994 通过 + 1 跳过
+- [W16 S7 P3 项目文档保存防护交接](dev/w16-s7-p3-project-write-guard-handoff.md) —— 本片只关闭 G01 中 POST /api/save kind=project 的 v1 拒写；其余 G01 写面、G09、Q08 与兼容窗口继续开放，验收与复跑入口在此
+- [W16 S7 P3 项目文档保存防护主对话独立验收](dev/w16-s7-p3-project-write-guard-master-acceptance.md) —— 主对话独立复跑完整门禁并核验 kind=project 锁内版本防护与 v2 导航行为，仅验收 G01 项目文档保存子集；下一切片为作品与合集保存防护，S7 和生产仍未放行
+- [W16 S7 P3 项目文档保存防护实施计划](dev/w16-s7-p3-project-write-guard-plan.md) —— 在既有产品写锁内为 POST /api/save 的 kind=project 分支增加项目版本门——v1 项目的设置、导航、地址、其他字段与空补丁一律拒写并返回既有 precondition/invalid-state；不改 schema、不升版、不加诊断码、不动锁与原子写，配真实 HTTP 红绿回归与保护面复核
+- [W16 S7 P3「发布入口失败分层与会话锁回归测试」证据](dev/w16-s7-p3-publish-boundary-regression-evidence.md) —— 两份新增测试 13 例全绿；发布五文件定向 66 例；全量 218 文件 3194 passed + 1 skipped；四类盘面 × 两入口首命中层实测与锁生命周期完成态对照；零产品 mock、无 OS 进程观察、SSE 有限窗口
+- [W16 S7 P3「发布入口失败分层与会话锁回归测试」交接](dev/w16-s7-p3-publish-boundary-regression-handoff.md) —— 上片四类盘面 × 两入口首命中层与锁生命周期完成态转成 13 例真实回归测试并全部实测通过；零产品改动、零 mock、无 OS 进程观察；不裁 PR-01/02、不关 G01/S7/W16、不放行生产
+- [W16 S7 P3 发布边界回归 R1～R3 主对话独立验收](dev/w16-s7-p3-publish-boundary-regression-master-acceptance.md) —— 两新文件15例、原五文件73例与锁矩阵20例独立通过；全量218文件3196通过加1跳过，目录集合负向与两套补丁全视图往返通过；下一片仅修G12任务进度分母
+- [W16 S7 P3「发布入口失败分层与会话锁回归测试」执行计划](dev/w16-s7-p3-publish-boundary-regression-plan.md) —— 只补 CLI 与 Studio 两份发布边界回归测试与本片文档；真实入口、真实临时夹具、零产品模块 mock；四类盘面首命中层、双信封区分与 process/自有 session 锁生命周期的用例矩阵与验证命令
+- [W16 S7 P3「发布分派边界事实核对」证据](dev/w16-s7-p3-publish-dispatch-verification-evidence.md) —— S27/C05 的权威原文位置与约束对象、两条发布调用叶与锁分层、版本与失败层首命中、五轴副作用、既有测试真实边界、命令实录与静态/未知边界
+- [W16 S7 P3「发布分派边界事实核对」交接](dev/w16-s7-p3-publish-dispatch-verification-handoff.md) —— S27/C05 的已定政策、实现观察、推断/未知与设计建议分层结论；两条最小政策差额（默认行为口径、显式发布归属）连来源/推荐/替代/影响交主对话；两条整改候选与残余项保持原归属
+- [W16 S7 P3 发布分派事实核对 R1～R4 主对话独立验收](dev/w16-s7-p3-publish-dispatch-verification-master-acceptance.md) —— 材料返修独立验收通过；发布定向58、全量3181加1跳过、九负向与两补丁往返通过；当前处于W16收尾，下一片补失败分层与会话锁回归，不裁发布政策
+- [W16 S7 P3「发布分派边界事实核对」计划](dev/w16-s7-p3-publish-dispatch-verification-plan.md) —— 只围绕 S27/C05 把 ADR-0078 D-227、冻结契约、Studio/CLI 发布分派与现存测试逐点对账；区分默认行为、显式操作与版本分派，产出事实材料而不改发布行为、不代裁决
+- [W16 S7 P3 G12 任务进度语言总数——证据说明](dev/w16-s7-p3-task-progress-total-evidence.md) —— 同源红绿四段演进以源D为交卷链；副本补红不回真树；全部失败层实测保持
+- [W16 S7 P3 G12 任务进度语言总数——交接](dev/w16-s7-p3-task-progress-total-handoff.md) —— G12修复候选交主对话独立验收；失败层全保持；残余归PR-01/02、Q03、G09/Q08、P4、B-02等原归属
+- [W16 S7 P3 G12 最小返修 R1～R3 主对话独立验收](dev/w16-s7-p3-task-progress-total-master-acceptance.md) —— 202精确断言变异、终态同源红绿、15及69及20定向、全量219文件3211通过加1跳过、两套回滚全视图独立复验通过
+- [W16 S7 P3 G12「构建/发布任务进度语言总数」最小修复计划](dev/w16-s7-p3-task-progress-total-plan.md) —— state.ts 私有 readDeclaredLocaleTotal 修复 v2 任务进度分母，同源红绿回归 15 例保持全部失败层
+- [W16 S7 P3「模板两写入口只读防护」证据与边界](dev/w16-s7-p3-template-write-guard-evidence.md) —— 同源红绿对（隔离副本终态源）、计数对账、三层证据（真实 HTTP / 受控算法 / 静态调用链）、实际观察信封与未实跑项
+- [W16 S7 P3「模板两写入口只读防护」交接](dev/w16-s7-p3-template-write-guard-handoff.md) —— 交主对话复验的边界、回滚与开放项；模板两写点已关门，CLI W03/W04 与其余裁决不动；含验收返修轮修正
+- [W16 S7 P3 模板两写入口主对话独立验收](dev/w16-s7-p3-template-write-guard-master-acceptance.md) —— 模板W01/W02及R1-R3与F1返修通过独立验收，G01仍开放，下一片为CLI七个写动作
+- [W16 S7 P3「模板两写入口只读防护」实施计划](dev/w16-s7-p3-template-write-guard-plan.md) —— swapTemplate 与 duplicateTemplate 写锁回调首部接私有共享版本门；真实 HTTP 守卫 + 受控算法回归 + 既有 13 条声明迁移；写域、步骤、验证与回滚
+- [W16 S7 P3「G04 导出/模板版本边界回归」实测证据](dev/w16-s7-p3-v2-export-template-boundary-evidence.md) —— 两新增文件9例、六文件组合49例、全量221文件3220 passed加1 skipped；CLI/Studio导出与模板列表六格实测、exports空目录副作用坐实、两次首败归因保留、E09产物轴勘误候选
+- [W16 S7 P3 G04 导出/模板版本边界回归——交接](dev/w16-s7-p3-v2-export-template-boundary-handoff.md) —— G04测试片交主对话独立验收；导出与模板列表六格实测、exports空目录副作用坐实、模板schema信封分列；残余归PR-01/02、Q03、G09/Q08、P4、B-02等原归属
+- [W16 S7 P3 G04 导出模板边界主对话独立验收](dev/w16-s7-p3-v2-export-template-boundary-master-acceptance.md) —— 新增9例及组合49例、全量221文件3220通过加1跳过和八文件补丁全视图往返独立通过；采纳E09目录轴事实勘误，不关闭G04整体与生产门禁，下一片为G08迁移提交一致性
+- [W16 S7 P3「G04 导出/模板版本边界真实回归」执行计划](dev/w16-s7-p3-v2-export-template-boundary-plan.md) —— 只补导出与模板列表的版本边界回归测试与本片文档；CLI 真实 main 与 Studio 真实 HTTP 两条入口、合法 v2 与未来版本两盘面、六格首命中层与精确信封、五轴分列；换版/复制拒绝由 template-write-guard 继承复跑，零产品模块 mock
+- [W16 S7 P3「作品与合集创建只读防护」证据](dev/w16-s7-p3-work-collection-create-guard-evidence.md) —— 红绿命令与原日志、信封实测、真实/双层受控/代码证据边界、断言迁移对照、保护面与回滚预检
+- [W16 S7 P3「作品与合集创建只读防护」交接](dev/w16-s7-p3-work-collection-create-guard-handoff.md) —— 交付范围、写域与逐文件职责、验证结果、真实/受控边界、继承白名单、保护面、回滚与开放项
+- [W16 S7 P3 作品与合集创建防护主对话独立验收](dev/w16-s7-p3-work-collection-create-guard-master-acceptance.md) —— 创建两路及 R1/R2/R3 独立复验通过，固定回滚与继承边界，转入 G01 全入口事实复核
+- [W16 S7 P3「作品与合集创建只读防护」实施计划](dev/w16-s7-p3-work-collection-create-guard-plan.md) —— 两路创建 InsideLock 首部接既有局部版本门；真实 HTTP 守卫 + 双层受控创建算法回归 + 既有测试迁移；写域、步骤、验证与回滚
+- [W16 S7 P3「作品与合集删除只读防护」证据](dev/w16-s7-p3-work-collection-delete-guard-evidence.md) —— 红绿命令与原日志、信封实测、真实/受控边界、断言迁移对照、保护面与回滚预检
+- [W16 S7 P3「作品与合集删除只读防护」交接](dev/w16-s7-p3-work-collection-delete-guard-handoff.md) —— 两路删除 InsideLock 首部接既有局部版本门；真实 v2 仍被锁层拒；正向算法受控回归；交付物、复跑入口、开放入口与精确回滚
+- [W16 S7 P3 作品与合集删除防护主对话独立验收](dev/w16-s7-p3-work-collection-delete-guard-master-acceptance.md) —— R1/R2/R3 独立复验通过，修正回滚说明并准备创建子片
+- [W16 S7 P3「作品与合集删除只读防护」实施计划](dev/w16-s7-p3-work-collection-delete-guard-plan.md) —— 两路删除 InsideLock 首部接既有局部版本门；真实 HTTP 守卫 + 受控算法回归 + 既有测试迁移；写域、步骤、验证与回滚
+- [W16 S7 P3 作品与合集保存防护证据](dev/w16-s7-p3-work-collection-write-guard-evidence.md) —— v1 项目 kind=work / kind=collection 拒写的红绿实测（同一条命令 6 failed / exit 1 → 11 passed / exit 0）、定向回归 29 文件 266 例、全量 pnpm check 204 文件 3006 通过 + 1 跳过与保护面复核；首败为 prettier 格式（非产品失败）
+- [W16 S7 P3 作品与合集保存防护交接](dev/w16-s7-p3-work-collection-write-guard-handoff.md) —— 本片只关闭 G01 中 POST /api/save kind=work 与 kind=collection 的 v1 拒写；其余 G01 写面、G09、Q08 与兼容窗口继续开放，验收与复跑入口在此
+- [W16 S7 P3 作品与合集保存防护主对话独立验收](dev/w16-s7-p3-work-collection-write-guard-master-acceptance.md) —— 主对话复跑完整门禁并核验 work 与 collection 锁内拒写及 v2 行为，只验收 G01 两个保存子集；下一切片收口 v1 普通页面保存，S7 与生产仍未放行
+- [W16 S7 P3 作品与合集保存防护实施计划](dev/w16-s7-p3-work-collection-write-guard-plan.md) —— 只关闭 POST /api/save 的 kind=work 与 kind=collection 写面——v1 项目一律 precondition/invalid-state 拒写且零副作用；真实 v2 与既有校验保持；含红绿步骤、受影响测试迁移清单与精确回滚
+- [W16 S7 P4 W14 复制链独立复核证据说明](dev/w16-s7-p4-copychain-verification-evidence.md) —— 只读复算 101 项板块的 214 个 W14 HTML/CSS/脚本登记文件：存在性、字节数与 SHA-256 全部一致；仅证文件级复制链，不证作者、设计来源、许可或生产准入
+- [W16 S7 P4 W14 复制链独立复核交接](dev/w16-s7-p4-copychain-verification-handoff.md) —— 交接 W14 复制链只读复算结果：101 项 / 214 个登记文件存在性、字节数与 SHA-256 214/214 一致；继承状态与锁规则不变；不宣布许可、生产准入或 S7 完成
+- [W16 S7 P4 复制链独立复核计划](dev/w16-s7-p4-copychain-verification-plan.md) —— 独立复算 W14 到 S7 矩阵的 101 项复制链声明，并把开发协作改为不依赖工作树锁；不改变产品数据锁或 S7 准入结论
+- [W16 S7 P4 本地来源与许可事实盘点证据说明](dev/w16-s7-p4-provenance-audit-evidence.md) —— 101 项板块的复制链、设计来源、许可、字体、脚本、人工视觉与生产准入证据分级与复算结果；明确 source.verified 只证存在与 SHA，不证来源与许可；不发布官方组合
+- [W16 S7 P4 本地来源与许可事实盘点交接](dev/w16-s7-p4-provenance-audit-handoff.md) —— 向主对话交接 101 项来源、复制链、设计来源、许可、字体、人工视觉与生产准入的事实边界、缺口、最小补充材料与验证结果；不关闭 D-228，不发布官方组合
+- [W16 S7 P4 本地来源与许可事实盘点实施计划](dev/w16-s7-p4-provenance-audit-plan.md) —— 在只读边界内把 101 项板块的复制链、设计来源、许可、字体、人工视觉与生产准入事实逐项整理为可复核矩阵、证据说明和交接；不判定许可、不发布官方组合、不改生产 registry
+- [W16 S7 P5 执行证据（候选，未提交）](dev/w16-s7-p5-local-media-fonts-evidence.md)
+- [W16 S7 P5 交接（候选，未提交，待主对话独立验收）](dev/w16-s7-p5-local-media-fonts-handoff.md)
+- [W16 S7 P5「本地示例资产与系统字体闭环」实施计划](dev/w16-s7-p5-local-media-fonts-plan.md)
+- [W16 S7 P6 全量资产审阅与离线证据集成证据说明](dev/w16-s7-p6-asset-review-evidence.md) —— review-only 批的 101/85/16 与 54/32 对账、2,215 项生成校验、断网浏览器 10 用例、打包闭包复核与保护面终态的全部实测数字；机器测量与人工验收分界
+- [W16 S7 P6 交接（候选，未提交，待主对话独立验收）](dev/w16-s7-p6-asset-review-handoff.md)
+- [W16 S7 P6 全量资产审阅与离线证据集成实施计划](dev/w16-s7-p6-asset-review-plan.md) —— review-only 的 101 项来源交叉索引、离线审阅页与跨层验证的逐文件写域、原子步骤、自检清单、验收清单与回滚方式；本计划先于实现建立
+- [W16 S7 P7 全量人工视觉审阅记录工作流证据说明](dev/w16-s7-p7-human-review-evidence.md) —— P7 可读性返修候选：默认只列 117 项需要查看的内容，拒收 16 项隐藏为可选查看；生成校验 1,224 项、定向单测 45 例、断网浏览器 14 例；全量门禁 233 文件 3,382 通过 + 1 跳过；133 项记录仍全部未审阅
+- [W16 S7 P7 交接（候选，未提交，待主对话独立验收）](dev/w16-s7-p7-human-review-handoff.md)
+- [W16 S7 P7 全量人工视觉审阅记录工作流实施计划](dev/w16-s7-p7-human-review-plan.md) —— review-only 的 133 项（101 块 + 32 图）人工视觉观察记录工具的写域白名单、记录格式 v1、指纹绑定与导入校验规则、原子步骤、验证命令与验收清单；本计划先于实现建立
+- [W16 S7 P7「全量人工视觉审阅记录工作流」执行令](dev/w16-s7-p7-human-review-workflow-execution-prompt.md)
+- [W16 S7 P8 三类视觉问题返修证据](dev/w16-s7-p8-visual-layout-repair-evidence.md) —— 依据用户三类总体反馈、执行者复现——复现矩阵 27 个确认对象（极简页 7 + 瀑布流 14 块 + 椭圆镜像 6）与 5 个未复现候选 → 先败断言 77 红 / 32 绿 → 27 块派生层最小修复 → 修复后 109/109 全绿 + 207 张 after 截图 → 三类验收 2 过 1 不过（wf-old-13 修复引入结构破坏，验收员实抓）→ 返工轮（2026-11-19）当日修复复验：拼接 keepCloses 0→1、横轨/簇并列断言扩充（破损态先败 3 红 → 转绿）、派生层确定性重建（--verify 与 182 项清单断言过、manifest 差异恰为 wf-old-13），wf-old-13 三视口复验通过 + 邻近 wf-old-01/15 零回归 + 图片高度形态与原页一致性探针，27 块全部过验收口径；含 P8 基线、命令与退出码、视口与网络核对、保护面复核（文档员终测四项只读复核全过）与文档员门禁终跑（验收脚本 4 处 lint 清理后 pnpm check exit 0：233 文件 3,382 passed + 1 skipped）。
+- [W16 S7 P8 三类视觉问题返修执行令](dev/w16-s7-p8-visual-layout-repair-execution-prompt.md) —— 定位并修复极简页面文字溢出、瀑布流空列、照片上的椭圆渐变遮挡；保护源资产和生产登记隔离，要求真实浏览器复验
+- [W16 S7 P8 三类视觉问题返修交接](dev/w16-s7-p8-visual-layout-repair-handoff.md) —— 实际写域与理由（仓内 8+4 个 P8 前缀脚本/测试件、review-assets P8 整树、docs 五件、ROADMAP 进度段；仓外 baseline+tmp）、未验证边界（wf-old-13 已于 r2 返工复验通过 27/27、补丁往返已实际执行、渲染器本体未运行等）、给主对话独立验收的材料清单与建议复跑命令（含返工轮 r2 专用条目）。
+- [W16 S7 P8 三类视觉问题返修工作树手记](dev/w16-s7-p8-visual-layout-repair-notes.md) —— 单工作树 P8 轮的卡点与待拍板项——wf-old-13 结构破坏已返工复验通过（卡点 8 留档）、派生修复是否回流 block-adapted、5 条目对 6 列的结构性空列口径、范围外失实文案残留、端口冲突常态化与配置位置偏差的既成事实。
+- [W16 S7 P8 三类视觉问题修复计划](dev/w16-s7-p8-visual-layout-repair-plan.md) —— 三类已复现视觉缺陷（极简页文字裁切/溢出、瀑布流伪空列与写死内容、椭圆渐变与镜像压照片）逐对象归属、最小修复、失败断言先行、派生层确定性重建、预览重渲染与回滚方案；全程不触碰四保护树、拒收块与生产登记。
+- [W16 S7 P8 视觉布局返修 r5 定向返修候选报告](dev/w16-s7-p8-visual-layout-repair-report-r5.md) —— 主对话独立验收 r4 暂不通过后的定向返修候选——瀑布流范围重划（五现象类块回退源样、布局缺陷收窄 11 块）、fp-new-08 标题×参数面板三视口交叠修复（先败 3 红转绿）、fp-new-29 手机档标签压正文复现修复（63.5×15px→清零）、极简 7 + 椭圆 6 同输入前后配对重做（42 组照片指纹全一致）；派生态断言 97/0、源态先败 65/32、全仓检查 233 文件全过、P7 继承校验 1224/1224；结果为候选，未提交未推送，不改生产登记。
+- [W16 S7 工程终验最小闭环 · 稳定证据入口](dev/w16-s7-strong-evidence.md)
+- [W16 S7 强模型工程终验执行计划](dev/w16-s7-strong-execution-plan.md) —— 在 S6 继承基线上做工程终验最小闭环：101 矩阵重数、真实链路、迁移恢复、G-12 计量、桌面资源闭包；不做生产切换与退旧
+- [W16 S7 强模型工程终验执行提示词](dev/w16-s7-strong-prompt.md) —— 在已验收 S6 继承基线上完成工程终验、恢复演练、性能和桌面资源闭包，保留生产及退旧决策门禁
+- [W16 S7 watch.test.ts:97 不稳定失败根因修复证据](dev/w16-s7-watch-test-repair-evidence.md) —— 全量 pnpm check 下两处不稳定失败的根因修复（watch 自写抑制、project-io 原子写 EPERM）、资源闭包测试清理返修与事实勘误；含取证时间线、确定性红绿、逐轮全量门禁真实结果、压力进程收尾、继承状态核验与逐文件回滚
+- [W16 S7 watch.test.ts:97 不稳定失败根因修复计划](dev/w16-s7-watch-test-repair-plan.md) —— 全量 pnpm check 下不稳定失败（watch 自写抑制、project-io 原子写 EPERM）与资源闭包测试清理的根因假设、取证方式、最小修复取舍、文件范围、原子步骤、验证命令与验收清单
+- [W16 三项改进实施计划（预览改字 / 导出检查 / 验收 Skill）](dev/w16-text-export-acceptance-plan.md)
 - [Wave 10 任务书：发布工程化与人工验收收口](dev/wave10-brief.md)
 - [波次 3 任务书：Wave 11 收官 + 部署出口 S1 + B5 复核 + B2 五缺口销项](dev/wave11-deploy-brief.md) —— 单树收尾批——卸载器删除用户数据、清 mock 与 G-12 勾选框、托管指引文档、易漏规则复核，并销项 B2 留下的五个运行时/数据面缺口
 - [波次 12 任务书：页面搭建（产品主功能）](dev/wave12-page-building-brief.md) —— 把「页面搭建」立成产品主功能——页面生命周期、导航、模块组装、三类取材器、保存预览闭环、多语言填充与页面结构编辑，分 12-A 收口与 12-B 深化两期
@@ -196,4 +395,47 @@ status: living
 - [W12 工作树手记：12-B 页面搭建收口（feat/w12-page-builder）](records/2026-10-29-w12-12b-收口手记.md)
 - [Wave 13 收官批 · 汇流报告](records/2026-10-29-w13-report.md)
 - [Wave 13 收官批 · 工作树手记](records/2026-10-29-w13-工作树手记.md)
+- [W16 S2 强模型工作树手记（w16-s2-block-assets）](records/2026-11-03-w16-s2-block-assets-工作树手记.md) —— 资产归档、资源契约 v3 与 loader 基础的边界阻断、决策记录与剩余边界；含陈旧锁接管与契约冲突处理
+- [W16 S4 强模型工作树手记](records/2026-11-04-w16-s4-工作树手记.md) —— 通用内容编译、闭包与引用守卫的验证记录及 S4-B1 决策门
+- [W16 S5 强模型工作树手记](records/2026-11-05-w16-s5-工作树手记.md) —— 真实构建与运行时边界、继承缺口归属和逐 hunk 回滚索引
+- [W16 S6 工作树边界与交还手记](records/2026-11-05-w16-s6-工作树手记.md) —— 本轮无新增产品待决，记录后续生产政策归属与精确回滚入口
+- [W16 S7 桌面资源闭包核验](records/2026-11-07-w16-s7-desktop.md)
+- [W16 S7 性能与资源计量（G-12 + §8 边界）](records/2026-11-07-w16-s7-perf.md)
+- [2026-11-07 · W16 S7 工作树手记（`w16-s7-acceptance`）](records/2026-11-07-w16-s7-工作树手记.md)
+- [W16 S7 P3 v1 兼容与显式升级盘点工作树手记](records/2026-11-08-w16-s7-p3-compatibility-inventory-工作树手记.md) —— 记录继承基线、只读盘点的边界、14 项实现缺口与 7 项待裁决问题、验证回执与精确回滚方式；不实施退役、不改产品行为
+- [2026-11-08 · W16 S7 P3/P4 保守方向正式化手记（`w16-s7-p3-p4-policy`）](records/2026-11-08-w16-s7-p3-p4-policy-工作树手记.md)
+- [W16 S7 P4 复制链独立复核工作树手记](records/2026-11-08-w16-s7-p4-copychain-verification-工作树手记.md) —— 记录继承 P4 脏基线、协作锁规则调整、W14 陈旧锁处置与 101 项 / 214 个 W14 登记文件的只读复制链复算结果
+- [2026-11-08 W16 S7 P4 来源与许可事实盘点工作树手记](records/2026-11-08-w16-s7-p4-provenance-工作树手记.md) —— 记录本轮 101 项来源/许可/字体/视觉/生产准入盘点的过程、复算结果、W14 复算限制、pnpm 自动安装副作用、未决项与锁释放协议；不提交、不改变阶段结论
+- [W16 S7 P3 页面保存版本防护工作树手记](records/2026-11-09-w16-s7-p3-page-version-guard-工作树手记.md) —— 记录 G02 残余保存路径的锁内版本门、红绿证据、保护面复核与收尾轮格式整理；明确 G01/G09/Q08 与兼容窗口仍开放，本片待主对话独立验收
+- [W16 S7 P3 项目文档保存防护工作树手记](records/2026-11-09-w16-s7-p3-project-write-guard-工作树手记.md) —— 记录 G01 中 kind=project 写面的锁内版本门、红绿证据、保护面复核与首败归因；明确其余 G01 写面、G09/Q08 与兼容窗口仍开放，本片待主对话独立验收
+- [W16 S7 P3 作品与合集保存防护工作树手记](records/2026-11-09-w16-s7-p3-work-collection-write-guard-工作树手记.md) —— 记录 G01 中 kind=work / kind=collection 写面的锁内版本门、红绿证据、迁移取舍与保护面复核；明确其余 G01 写面、G09/Q08 与兼容窗口仍开放，本片待主对话独立验收
+- [W16 S7 P3「G01 全入口写面事实复核」· 工作树手记](records/2026-11-10-w16-s7-p3-g01-write-surface-audit-工作树手记.md)
+- [W16 S7 P3 v1 导入写入口只读防护 · 工作树手记](records/2026-11-10-w16-s7-p3-import-write-guard-工作树手记.md)
+- [W16 S7 P3 页面生命周期只读防护 · 工作树手记](records/2026-11-10-w16-s7-p3-page-lifecycle-write-guard-工作树手记.md)
+- [W16 S7 P3 v1 普通页面保存只读防护 · 工作树手记](records/2026-11-10-w16-s7-p3-page-save-readonly-guard-工作树手记.md)
+- [2026-11-10 · w16-s7-p3-work-collection-create-guard 工作树手记](records/2026-11-10-w16-s7-p3-work-collection-create-guard-工作树手记.md)
+- [2026-11-10 · w16-s7-p3-work-collection-delete-guard 工作树手记](records/2026-11-10-w16-s7-p3-work-collection-delete-guard-工作树手记.md)
+- [2026-11-11 · w16-s7-p3-template-write-guard 工作树手记](records/2026-11-11-w16-s7-p3-template-write-guard-工作树手记.md)
+- [2026-11-12 · w16-s7-p3-cli-write-guard 工作树手记](records/2026-11-12-w16-s7-p3-cli-write-guard-工作树手记.md)
+- [W16 S7 P3「G01 全入口写面整改后覆盖复核」· 工作树手记](records/2026-11-13-w16-s7-p3-g01-final-verification-工作树手记.md)
+- [W16 S7 P3「发布分派边界事实核对」· 工作树手记](records/2026-11-13-w16-s7-p3-publish-dispatch-verification-工作树手记.md)
+- [2026-11-14 W16 S7 P3 G08 迁移提交窗口一致性——工作树手记](records/2026-11-14-w16-s7-p3-migration-commit-consistency-工作树手记.md)
+- [W16 S7 P3「发布入口失败分层与会话锁回归测试」· 工作树手记](records/2026-11-14-w16-s7-p3-publish-boundary-regression-工作树手记.md)
+- [w16-s7-p3-task-progress-total 工作树手记](records/2026-11-14-w16-s7-p3-task-progress-total-工作树手记.md)
+- [W16 S7 P3「G04 导出/模板版本边界回归」· 工作树手记](records/2026-11-14-w16-s7-p3-v2-export-template-boundary-工作树手记.md)
+- [W16 S7 P3「G09 混合版本读取与迁移拒绝边界」· 工作树手记](records/2026-11-15-w16-s7-p3-mixed-version-boundary-工作树手记.md)
+- [W16 S7 P3「G14 打开 / 状态 / 迁移计划只读边界」· 工作树手记](records/2026-11-15-w16-s7-p3-open-readonly-boundary-工作树手记.md)
+- [W16 S7 P3 显式迁移与恢复最小闭环——工作树手记](records/2026-11-16-w16-s7-p3-migration-recovery-closure-工作树手记.md) —— 单树三里程碑实现批的边界阻断、取舍与待拍板记录；候选交付，未提交、待主对话独立验收
+- [2026-11-16 w16-s7-p3-migration-recovery-verification 工作树手记](records/2026-11-16-w16-s7-p3-migration-recovery-verification-工作树手记.md)
+- [W16 S7 P5「本地示例资产与系统字体闭环」工作树手记（2026-11-17）](records/2026-11-17-w16-s7-p5-local-media-fonts-工作树手记.md)
+- [W16 S7 P6 工作树手记（2026-11-17）](records/2026-11-17-w16-s7-p6-asset-review-工作树手记.md)
+- [W16 S7 P7 工作树手记（2026-11-18）](records/2026-11-18-w16-s7-p7-human-review-workflow-工作树手记.md)
+- [W16 F1-01 主对话独立验收（2026-11-19）](records/2026-11-19-w16-f1-01-independent-acceptance.md)
+- [W16 F1 双主线改排工作树手记](records/2026-11-19-w16-first-release-f1-replan-工作树手记.md) —— 记录 F1 旧路径退役、新版建站的依赖关系和唯一需要站长确认的首次入口
+- [W16 首发路线改版工作树手记](records/2026-11-19-w16-first-release-roadmap-工作树手记.md) —— 记录基线、现有新建缺口、首发素材与 Windows 实测的审核边界
+- [2026-11-20 · W16 F1-B Stage B（Studio 导入放行 v2 素材链）工作树手记](records/2026-11-20-w16-f102-stage-b-import-工作树手记.md)
+- [2026-11-20 · W16 F1-B 同站联合复验（终点把关）工作树手记](records/2026-11-20-w16-f1b-joint-final-verify-工作树手记.md)
+- [2026-11-21 · W16 F1-B 同站联合复验（第二次终点把关，M1/M2/M3 交付后）工作树手记](records/2026-11-21-w16-f1b-joint-final-verify-r2-工作树手记.md)
+- [W16 F1-B M1 搭页实施手记（2026-11-21）](records/2026-11-21-w16-f1b-m1-搭页实施手记.md)
+- [2026-11-27 · W16 三项改进（工作树手记）](records/2026-11-27-w16-text-export-acceptance-工作树手记.md)
 - [记录层约定](records/README.md) —— docs/records/ 放什么、怎么命名、为什么只增不改；发布与治理变更记录的固定四项

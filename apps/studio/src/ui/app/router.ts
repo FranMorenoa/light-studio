@@ -41,6 +41,8 @@ export interface AppRoute {
   readonly pageId: string | null;
 }
 
+export const BEFORE_ROUTE_CHANGE = 'psb:before-route-change';
+
 const HASH_PREFIX = '#/';
 
 export function routeToHash(route: RouteId): string {

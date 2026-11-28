@@ -1,0 +1,17 @@
+{
+  "id": "fp-new-48",
+  "kind": "detail-preset",
+  "name": {
+    "zh-CN": "新批 48 · 网格 5 列",
+    "en-US": "NEW 48 · 网格 5 列"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "feature",
+    "copiedFrom": "apps/site-runtime/templates/feature-plate/layouts/fp-new-48.html",
+    "sha256": {
+      "html": "5c730afbd5f9dda62eab8a761829fedde3fb01dce28c39989bf3ca133f203586",
+      "css": "6e94caf1774e7f3e44eb3a6babf458b74502b0d5051569b6d308e0e73883105d"
+    }
+  }
+}

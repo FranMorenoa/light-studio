@@ -1,0 +1,442 @@
+{
+  "schemaVersion": 1,
+  "domain": "C",
+  "head": "ef29e08581c124ae2ff48f40c2bfced289c624a0",
+  "generatedAt": "2026-11-05T10:44:44+08:00",
+  "scope": "W16 S5 性价比阶段子代理 C：批量浏览器（E2E）与视觉场景。只新增测试、基线与本证据；不改夹具、配置、实现、保护树与既有基线。",
+  "counts": {
+    "scenarios": 12,
+    "tests": 12,
+    "e2eTests": 8,
+    "visualTests": 4,
+    "note": "每个稳定场景 ID 对应一个 Playwright 测试；场景数 12 = 测试数 12，不代表断言数或既有 S5 用例数。"
+  },
+  "scenarios": [
+    {
+      "id": "C-BROWSER-ORDER",
+      "testFile": "tests/e2e/block-runtime-batch.spec.ts",
+      "testName": "C-BROWSER-ORDER keeps three synthetic instances in authored DOM order",
+      "fixture": "s5-batch-e2e（synthetic，真实 CLI build --no-commit）",
+      "coverage": "三实例按真实 DOM 顺序 F01/F02/F03；section id=block-<instanceId>；每块恰一个 h2、figure、img、figcaption；内容为同一作品的 第一张照片；图片仅 /photos/assets；实例包装 data-psb-instance 一一对应；全页 id 集合无重复。",
+      "status": "passed"
+    },
+    {
+      "id": "C-BROWSER-REBUILD",
+      "testFile": "tests/e2e/block-runtime-batch.spec.ts",
+      "testName": "C-BROWSER-REBUILD reverses DOM order and binds the second work after a real rebuild",
+      "fixture": "s5-batch-e2e-rebuild（复用 rebuildWithChangedBindings 真实重建）",
+      "coverage": "重排 + 绑定变更后 DOM 顺序变为 F03/F02/F01；figcaption 依次 第一张照片/Second binding/第一张照片；3 张图仅 2 个不同本地 URL；自动详情 /second/ 标题 Second binding、/morning/ 标题 第一张照片。",
+      "status": "passed"
+    },
+    {
+      "id": "C-BROWSER-NOJS",
+      "testFile": "tests/e2e/block-runtime-batch.spec.ts",
+      "testName": "C-BROWSER-NOJS serves complete SSR under /photos without scripts or unresolved tokens",
+      "fixture": "s5-batch-e2e（test.use({ javaScriptEnabled: false })）",
+      "coverage": "无 JS 下 3 个 SSR 实例、3 个标题、3 张图实际加载（naturalWidth>0）；页面标题与正文；content 无 {{ 或 }}；所有 [href]/[src] 除页内 # 外均以 /photos/ 开头（basePath）；请求全部同源且路径在 /photos/；html/css/avif 响应 200 且 MIME 正确；hreflang zh-CN/en 均实际 200 text/html；en 页 lang=en 且仍有 3 实例；无 data-enhancement。",
+      "status": "passed"
+    },
+    {
+      "id": "C-BROWSER-ENHANCE-ISOLATION",
+      "testFile": "tests/e2e/block-runtime-batch.spec.ts",
+      "testName": "C-BROWSER-ENHANCE-ISOLATION preserves SSR on sync/async failures and cleans once",
+      "fixture": "s5-batch-e2e-enhanced（mode=enhanced，test-only 增强模块）",
+      "coverage": "F01 同步抛错、F02 异步拒绝均 data-enhancement=failed，SSR 标题/figure/卡片与根属性恢复（hidden 被移除），各恰一个 role=status；F03 data-enhancement=ready、data-test-ready=true、data-motion=false（默认 no-preference）；模块加载 1 次、初始化 3 次；manifest 中 3 个 script 路径每个仅请求 1 次（按摘要去重）；pagehide 后 cleanup 恰 1 次（s5Cleaned=1）。测试未创建 video/audio。",
+      "status": "passed"
+    },
+    {
+      "id": "C-BROWSER-ENHANCE-REDUCED",
+      "testFile": "tests/e2e/block-runtime-batch.spec.ts",
+      "testName": "C-BROWSER-ENHANCE-REDUCED maps prefers-reduced-motion into the enhancement data-motion flag",
+      "fixture": "s5-batch-e2e-enhanced（test.use({ reducedMotion: 'reduce' })）",
+      "coverage": "matchMedia(prefers-reduced-motion: reduce)=true；成功实例 data-motion=true（与默认 no-preference 的 false 对照），失败隔离仍为 2 failed / 1 ready。",
+      "status": "passed"
+    },
+    {
+      "id": "C-BROWSER-MIME-ENHANCED",
+      "testFile": "tests/e2e/block-runtime-batch.spec.ts",
+      "testName": "C-BROWSER-MIME-ENHANCED requests only loopback html/css/modules/font/image with true MIME",
+      "fixture": "s5-batch-e2e-enhanced",
+      "coverage": "实际浏览器请求：1 html、4 css、3 mjs、1 ttf、1 avif；全部响应 200，扩展名均在登记 MIME 表内（text/html、text/css、javascript、font/ttf、image/avif）；全部同源且 /photos/ 前缀、零外部请求；document.fonts 中 S5 Test 字体状态为 loaded。",
+      "status": "passed"
+    },
+    {
+      "id": "C-BROWSER-REVIEW",
+      "testFile": "tests/e2e/block-runtime-batch.spec.ts",
+      "testName": "C-BROWSER-REVIEW renders the real review detail with local background only",
+      "fixture": "s5-batch-e2e-review（mode=review，fp-new-25 真实审查声明）",
+      "coverage": "manifest purpose=review；唯一 detail 路径加载真实块（main > [data-block-instance]=1，[data-psb-instance] 非 0）；main 页头标题 第一张照片；无 data-neutral-state=invalid；背景图为 /photos/assets/*.avif 本地 URL、不含 {{，独立 request 取回 200 image/avif；页面 content 无 {{/}}；请求同源、html/css/avif MIME 正确；manifest 全部资源实际 200 且 MIME 匹配。",
+      "status": "passed"
+    },
+    {
+      "id": "C-BROWSER-STATES",
+      "testFile": "tests/e2e/block-runtime-batch.spec.ts",
+      "testName": "C-BROWSER-STATES keeps neutral pages single-main, photo-free and noindex for history",
+      "fixture": "s5-batch-e2e-states（mode=states，真实 planBlockLocale + writeLocale preview）",
+      "coverage": "new/zero=empty、short/invalid=invalid、confirmed=insufficient、withdrawn、index=moved 七页；每页恰一个 main、恰一个中性状态、0 img/0 figure；正文无 第一张照片 与 Synthetic mechanism；无 assets/originals、无 {{/}}；noindex 仅 withdrawn 与 moved（与 build-output §9 indexable=false 契约一致），其余空/不足/无效页仍是可索引 page；moved 链接 /photos/new/index.html 实际 200；withdrawn 无去向链接。",
+      "status": "passed"
+    },
+    {
+      "id": "C-VISUAL-SYNTHETIC",
+      "testFile": "tests/visual/block-runtime-batch.spec.ts",
+      "testName": "C-VISUAL-SYNTHETIC synthetic batch composition",
+      "fixture": "s5-batch-visual-synthetic",
+      "coverage": "1366x900 视口（fullPage 实际 1366x1046）、DPR1、dark、reduced-motion、zh-CN 下合成三块构图；断言 3 实例与 3 图后与 s5-batch-synthetic.png 比对；另存实际截图。",
+      "status": "passed"
+    },
+    {
+      "id": "C-VISUAL-NOJS",
+      "testFile": "tests/visual/block-runtime-batch.spec.ts",
+      "testName": "C-VISUAL-NOJS synthetic batch composition without scripts",
+      "fixture": "s5-batch-visual-nojs（test.use({ javaScriptEnabled: false })）",
+      "coverage": "无 JS 合成页与 s5-batch-nojs.png 比对；实际截图与合成基线逐字节相同（sha256 ca9ec833…），证明该页 SSR 视觉不依赖脚本。",
+      "status": "passed"
+    },
+    {
+      "id": "C-VISUAL-REVIEW",
+      "testFile": "tests/visual/block-runtime-batch.spec.ts",
+      "testName": "C-VISUAL-REVIEW real exported review block composition",
+      "fixture": "s5-batch-visual-review（mode=review，fp-new-25）",
+      "coverage": "manifest purpose=review、detail 页真实块渲染、无 invalid 中性态后与 s5-batch-review.png 比对（1366x1310）；真实审查图与合成机制图分列。",
+      "status": "passed"
+    },
+    {
+      "id": "C-VISUAL-STATES",
+      "testFile": "tests/visual/block-runtime-batch.spec.ts",
+      "testName": "C-VISUAL-STATES neutral history status page",
+      "fixture": "s5-batch-visual-states（mode=states）",
+      "coverage": "基线 s5-batch-states.png 固定 moved 旧地址中性页（1366x900，含「已移至新地址」文案、/photos/new/index.html 链接、noindex）；另存 insufficient/withdrawn/moved 三页实际截图但不建基线。",
+      "status": "passed"
+    }
+  ],
+  "commands": [
+    {
+      "command": "PSB_TEST_PORT_BASE=4640 pnpm test:e2e tests/e2e/block-runtime-batch.spec.ts",
+      "exitCode": 0,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "note": "最终串行实跑（先 E2E）。此前两次失败见 firstFailures，均为环境瞬态与测试假设，不涉及实现。"
+    },
+    {
+      "command": "PSB_VISUAL_SCOPE=block-runtime pnpm exec playwright test -c playwright.visual.config.ts tests/visual/block-runtime-batch.spec.ts --update-snapshots=missing",
+      "exitCode": 0,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "note": "只创建缺失的 s5-batch-* 基线；既有 s5-synthetic-composition.png / s5-real-review-composition.png 未被纳入、未被写入。"
+    },
+    {
+      "command": "PSB_VISUAL_SCOPE=block-runtime pnpm test:visual tests/visual/block-runtime-batch.spec.ts",
+      "exitCode": 0,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "note": "不带 --update-snapshots 的最终比较；4/4 通过，无视觉首次失败，阈值 maxDiffPixelRatio 0.002 未改、未提高。"
+    },
+    {
+      "command": "pnpm exec prettier --write tests/e2e/block-runtime-batch.spec.ts tests/visual/block-runtime-batch.spec.ts",
+      "exitCode": 0,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "note": "仅格式化本阶段两个 spec；证据 JSON 写入后同样执行 prettier --write。"
+    },
+    {
+      "command": "pnpm exec eslint tests/e2e/block-runtime-batch.spec.ts tests/visual/block-runtime-batch.spec.ts",
+      "exitCode": 0,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "note": "0 error / 0 warning；未运行 pnpm check / docs:check（由主线程串行负责）。"
+    }
+  ],
+  "requests": {
+    "policy": "所有场景断言：每个浏览器请求 origin 等于当前夹具 origin，pathname 以 /photos/ 开头，外部请求 0；MIME 场景对每个响应断言 status=200 且 content-type 与扩展名匹配。端口为 Playwright 临时 127.0.0.1 端口，故以 pathname 记录。",
+    "observedCounts": {
+      "C-BROWSER-NOJS": {
+        "html": 1,
+        "css": 4,
+        "mjs": 0,
+        "ttf": 0,
+        "avif": 1,
+        "webp": 0,
+        "woff2": 0
+      },
+      "C-BROWSER-MIME-ENHANCED": {
+        "html": 1,
+        "css": 4,
+        "mjs": 3,
+        "ttf": 1,
+        "avif": 1,
+        "webp": 0,
+        "woff2": 0
+      },
+      "C-BROWSER-REVIEW": {
+        "html": 1,
+        "css": 2,
+        "mjs": 0,
+        "ttf": 0,
+        "avif": 1,
+        "webp": 0,
+        "woff2": 0
+      }
+    },
+    "byScenario": {
+      "C-BROWSER-NOJS": [
+        { "url": "/photos/zh-CN/index.html", "status": 200, "mime": "text/html; charset=utf-8" },
+        {
+          "url": "/photos/assets/153888a8472add94d45eb6c5871cd432ff25537ad5a6a6af0508b83645c00e0d.css",
+          "status": 200,
+          "mime": "text/css; charset=utf-8"
+        },
+        {
+          "url": "/photos/assets/ac9019a0d6f0e95aeb2c08af7b79ccc148fb35999cbfd8f67247023e1e62c370.css",
+          "status": 200,
+          "mime": "text/css; charset=utf-8"
+        },
+        {
+          "url": "/photos/assets/7f532b78f13d08cfd66cd7ee8aee35454614e2e4710f668abab0f601225f3791.css",
+          "status": 200,
+          "mime": "text/css; charset=utf-8"
+        },
+        {
+          "url": "/photos/assets/dd066aa3c26307fdfac8213473042d16c4e1cab5f56f1b055b0a554709975e74.css",
+          "status": 200,
+          "mime": "text/css; charset=utf-8"
+        },
+        { "url": "/photos/assets/ebf4f635a17d-1.avif", "status": 200, "mime": "image/avif" },
+        {
+          "url": "/photos/zh-CN/index.html（hreflang 目标，经 request fixture 另取）",
+          "status": 200,
+          "mime": "text/html; charset=utf-8"
+        },
+        {
+          "url": "/photos/en/index.html（hreflang 目标，经 request fixture 另取）",
+          "status": 200,
+          "mime": "text/html; charset=utf-8"
+        }
+      ],
+      "C-BROWSER-MIME-ENHANCED": [
+        { "url": "/photos/zh-CN/index.html", "status": 200, "mime": "text/html; charset=utf-8" },
+        {
+          "url": "/photos/assets/153888a8472add94d45eb6c5871cd432ff25537ad5a6a6af0508b83645c00e0d.css",
+          "status": 200,
+          "mime": "text/css; charset=utf-8"
+        },
+        {
+          "url": "/photos/assets/ce1a94a07dc60bb4fb31bea01b06d14928a4456f4e587ae3d2affe1100762062.css",
+          "status": 200,
+          "mime": "text/css; charset=utf-8"
+        },
+        {
+          "url": "/photos/assets/ec7dcabd2a48a10f1df7a7fac481c690a6a67d62b423dadafc2968cf55f211dd.css",
+          "status": 200,
+          "mime": "text/css; charset=utf-8"
+        },
+        {
+          "url": "/photos/assets/a660bd5a1393304cc5306cf02751879a189dc43d545ffc2a257ef862a39959ae.css",
+          "status": 200,
+          "mime": "text/css; charset=utf-8"
+        },
+        {
+          "url": "/photos/assets/2ffb2e15f889ddbeedd593e666e4395a0ac6abc1fe53bbd9d418dce916121b5f.mjs（增强 runtime）",
+          "status": 200,
+          "mime": "text/javascript; charset=utf-8"
+        },
+        {
+          "url": "/photos/assets/625f53b3d6326c0dab5510501814d4862f123125e07b40ea0f43388e2b5e1cfd.mjs（test-only 块模块）",
+          "status": 200,
+          "mime": "text/javascript; charset=utf-8"
+        },
+        {
+          "url": "/photos/assets/3390f8cb8e5ae3e8fd52500d1abf5aac706ce83e3eae2fa7e75e403d7e3b9857.mjs（boot）",
+          "status": 200,
+          "mime": "text/javascript; charset=utf-8"
+        },
+        {
+          "url": "/photos/assets/7ff3068053559ddd747bc801d3282822ecc9eafb2e574de8c2bf709a61be9dfb.ttf",
+          "status": 200,
+          "mime": "font/ttf"
+        },
+        { "url": "/photos/assets/ebf4f635a17d-1.avif", "status": 200, "mime": "image/avif" }
+      ],
+      "C-BROWSER-REVIEW": [
+        {
+          "url": "/photos/zh-CN/morning/index.html",
+          "status": 200,
+          "mime": "text/html; charset=utf-8"
+        },
+        {
+          "url": "/photos/assets/153888a8472add94d45eb6c5871cd432ff25537ad5a6a6af0508b83645c00e0d.css",
+          "status": 200,
+          "mime": "text/css; charset=utf-8"
+        },
+        {
+          "url": "/photos/assets/4630d55b6914c823d541be4f2604fc950c3af02a18a90680dfe768ffc002c8cd.css",
+          "status": 200,
+          "mime": "text/css; charset=utf-8"
+        },
+        { "url": "/photos/assets/ebf4f635a17d-1.avif", "status": 200, "mime": "image/avif" }
+      ]
+    },
+    "notes": [
+      ".webp / .woff2 在本批夹具中没有实际产物或请求，MIME 表虽支持但不虚构覆盖；实际图片为 avif，字体为 test-only ttf。",
+      "C-BROWSER-STATES 只断言 7 次导航与 moved 链接 200，不把状态页纳入 MIME 全量断言。",
+      "增强模块 3 个 script 路径各被请求恰 1 次；s5Loads=1、s5Inits=3，证明按摘要（URL）去重、三实例各自初始化。"
+    ]
+  },
+  "screenshots": {
+    "environment": {
+      "config": "playwright.visual.config.ts（PSB_VISUAL_SCOPE=block-runtime，project block-runtime）",
+      "viewport": "1366x900",
+      "deviceScaleFactor": 1,
+      "colorScheme": "dark",
+      "reducedMotion": "reduce",
+      "locale": "zh-CN",
+      "timezone": "Asia/Shanghai",
+      "workers": 1,
+      "maxDiffPixelRatio": 0.002,
+      "note": "dark 为配置口径；中性 chrome 自身使用不透明白底与系统字体，截图实际呈浅色。fullPage 高度按内容为 1046 / 1310 / 900。"
+    },
+    "baselines": [
+      {
+        "name": "s5-batch-synthetic.png",
+        "path": "tests/visual/baselines/s5-batch-synthetic.png",
+        "width": 1366,
+        "height": 1046,
+        "bytes": 22233,
+        "sha256": "ca9ec83396be0563205c51ca9a763c613240367533e25f856dad497bded5b211",
+        "actualPath": "test-results/block-runtime-batch-C-VISU-e7afe-synthetic-batch-composition-block-runtime/s5-batch-synthetic-actual.png",
+        "scenario": "C-VISUAL-SYNTHETIC"
+      },
+      {
+        "name": "s5-batch-nojs.png",
+        "path": "tests/visual/baselines/s5-batch-nojs.png",
+        "width": 1366,
+        "height": 1046,
+        "bytes": 22233,
+        "sha256": "ca9ec83396be0563205c51ca9a763c613240367533e25f856dad497bded5b211",
+        "actualPath": "test-results/block-runtime-batch-C-VISU-55619-composition-without-scripts-block-runtime/s5-batch-nojs-actual.png",
+        "scenario": "C-VISUAL-NOJS"
+      },
+      {
+        "name": "s5-batch-review.png",
+        "path": "tests/visual/baselines/s5-batch-review.png",
+        "width": 1366,
+        "height": 1310,
+        "bytes": 63334,
+        "sha256": "5b20f4ab65de586d14d4b39cb7ee589fa7a7acf67dec8a3685674ea136325ea3",
+        "actualPath": "test-results/block-runtime-batch-C-VISU-fb357-ed-review-block-composition-block-runtime/s5-batch-review-actual.png",
+        "scenario": "C-VISUAL-REVIEW"
+      },
+      {
+        "name": "s5-batch-states.png",
+        "path": "tests/visual/baselines/s5-batch-states.png",
+        "width": 1366,
+        "height": 900,
+        "bytes": 18498,
+        "sha256": "936410d58d03fb385cdddf7ed3a1f72cd06f6dfe8773a816683bff89e6feb551",
+        "actualPath": "test-results/block-runtime-batch-C-VISU-ed789-neutral-history-status-page-block-runtime/s5-batch-states-baseline-actual.png",
+        "scenario": "C-VISUAL-STATES"
+      }
+    ],
+    "additionalActuals": [
+      {
+        "path": "test-results/block-runtime-batch-C-VISU-ed789-neutral-history-status-page-block-runtime/s5-batch-states-insufficient-actual.png",
+        "width": 1366,
+        "height": 900,
+        "bytes": 13545,
+        "sha256": "91fff60f127d3b7f3f9ac74d768e626255012b831f7a388812fad98f9eeec6e3",
+        "note": "insufficient 中性页实际截图，不建基线。"
+      },
+      {
+        "path": "test-results/block-runtime-batch-C-VISU-ed789-neutral-history-status-page-block-runtime/s5-batch-states-withdrawn-actual.png",
+        "width": 1366,
+        "height": 900,
+        "bytes": 15911,
+        "sha256": "402583d36571f51680bcf69a75235b3c77c743257afb310ecd810bf2ba7c94bf",
+        "note": "withdrawn 中性页实际截图，不建基线。"
+      },
+      {
+        "path": "test-results/block-runtime-batch-C-VISU-ed789-neutral-history-status-page-block-runtime/s5-batch-states-moved-actual.png",
+        "width": 1366,
+        "height": 900,
+        "bytes": 18498,
+        "sha256": "936410d58d03fb385cdddf7ed3a1f72cd06f6dfe8773a816683bff89e6feb551",
+        "note": "moved 中性页实际截图，与 s5-batch-states.png 相同，不另建基线。"
+      },
+      {
+        "path": "test-results/block-runtime-batch-C-VISU-ed789-neutral-history-status-page-block-runtime/s5-batch-states-actual.png",
+        "width": 1366,
+        "height": 900,
+        "bytes": 18498,
+        "sha256": "936410d58d03fb385cdddf7ed3a1f72cd06f6dfe8773a816683bff89e6feb551",
+        "note": "Playwright 对 s5-batch-states.png 产生的实际图（= moved 基线内容）。"
+      }
+    ],
+    "reviewActualDifference": "s5-batch-review-actual.png 为 page.screenshot 产物（63342 bytes），与 toHaveScreenshot 基线（63334 bytes）差 8 字节：toHaveScreenshot 应用 animations:disabled / caret:hide，page.screenshot 不应用；尺寸与通过两次比较的基线一致，未用实际图替换基线。",
+    "existingBaselines": {
+      "s5-synthetic-composition.png": "未运行 block-composed.spec，未写入；本轮测量 sha256=ca9ec83396be0563205c51ca9a763c613240367533e25f856dad497bded5b211，与新 s5-batch-synthetic.png / s5-batch-nojs.png 相同。",
+      "s5-real-review-composition.png": "未运行 block-composed.spec，未写入；本轮测量 sha256=5b20f4ab65de586d14d4b39cb7ee589fa7a7acf67dec8a3685674ea136325ea3，与新 s5-batch-review.png 相同。",
+      "conclusion": "新增基线名为 s5-batch-*，字节与继承 S5 基线重合只说明渲染确定性；没有覆盖、删除或重命名既有基线。"
+    },
+    "visualFlow": "先 --update-snapshots=missing 只写缺失基线；用 Read 逐张核对内容与尺寸（1366 宽，fullPage 高 1046/1310/900）；再不带 --update-snapshots 重跑 4/4 通过；未提高阈值、未更新基线。"
+  },
+  "realVsSynthetic": {
+    "synthetic": [
+      "C-BROWSER-ORDER / C-BROWSER-REBUILD / C-BROWSER-NOJS / C-BROWSER-MIME-ENHANCED / C-BROWSER-ENHANCE-* 与 C-VISUAL-SYNTHETIC / C-VISUAL-NOJS 使用 test-only 合成块 s5-synthetic 与自绘 1px 资源，经真实 CLI build --no-commit / planner / writer 产出。",
+      "合成图只证明宿主机制（顺序、重复实例、SSR、增强隔离、CSS 作用域、资源与 MIME），不是站长设计，也不能证明任何源稿视觉一致性。"
+    ],
+    "realReview": [
+      "C-BROWSER-REVIEW / C-VISUAL-REVIEW 使用 fp-new-25 的 S4 真实声明（85 条 review-only 之一）经真实 loader、v2 planner、writeLocale preview 与浏览器渲染；manifest purpose=review。",
+      "背景为本地 avif、无 {{；缺原始字体/图标字形/许可，截图呈 fallback，不能作为生产准入或人工视觉通过，不能宣称源稿视觉等价。"
+    ],
+    "states": [
+      "C-BROWSER-STATES / C-VISUAL-STATES 由合成项目布局真实产出 empty/insufficient/invalid/withdrawn/moved 中性产物；withdrawn 与 moved-alias 的 noindex 与 indexable=false 沿用 build-output §9 契约，empty/insufficient/invalid 仍是可索引 page。",
+      "中性页无旧照片正文、无原图路径、唯一 main；不是真实撤下/迁址项目的业务验收。"
+    ],
+    "separation": "真实审查图（s5-batch-review.png）与合成机制图（s5-batch-synthetic.png / s5-batch-nojs.png）分列；状态页单独为 s5-batch-states.png。"
+  },
+  "fontLimits": {
+    "testFont": "tests/support/s5-test.ttf（1000 bytes，sha256 7ff3068053559ddd747bc801d3282822ecc9eafb2e574de8c2bf709a61be9dfb）只在 C-BROWSER-* enhanced 夹具使用：实际请求 1 次、content-type font/ttf、FontFace 状态 loaded。它不是源稿字体。",
+    "visualFonts": [
+      "合成与状态基线只使用 neutral chrome 的 system-ui, sans-serif 与浏览器本地 fallback；页面没有 @font-face 请求，未加载测试字体。",
+      "真实审查基线使用审查块 CSS 声明的原字体名，但产物不含原始字体文件，实际为系统 fallback；字形/字重与源稿不可能等价。",
+      "视觉基线是 Windows 本机字体栈产物（配置只认 Windows 基线）；换机器字体差异不得靠提高阈值或更新基线掩盖。"
+    ],
+    "claim": "测试字体与任何视觉基线都不得用于宣称源稿视觉等价；本阶段未下载字体、未修改字体锁与许可结论。"
+  },
+  "notExecuted": [
+    "未运行全量 e2e / 全量视觉 / block-build.spec / block-composed.spec / desktop e2e / pnpm check / docs:check / fixtures:verify（主线程串行负责；本轮未改桌面装配、实现与文档契约）。",
+    "未执行任何原始 12 份脚本；增强只验证宿主机制，不接入真实脚本。",
+    "未测试 video/audio：所有场景均未创建或播放任何媒体元素。",
+    "未覆盖 .webp / .woff2 的实际请求：本批夹具只产出 avif 与 test-only ttf，不做虚假 MIME 覆盖。",
+    "未对状态页做资源 MIME 全量断言；只验证导航 200、状态结构、noindex 与无照片正文。",
+    "未做真实源稿配对视觉验收、生产构建/准入、部署、S6/S7 范围；85 项 SSR 矩阵与资源/snapshot 矩阵属于 A/B 写域。"
+  ],
+  "firstFailures": [
+    {
+      "when": "2026-11-05 首次 E2E 实跑",
+      "command": "PSB_TEST_PORT_BASE=4640 pnpm test:e2e tests/e2e/block-runtime-batch.spec.ts",
+      "exitCode": 1,
+      "result": "0 passed / 1 failed / 7 did not run；beforeAll 创建 s5-batch-e2e 时 EPERM: rename project.json.tmp -> project.json",
+      "diagnosis": "Windows 文件句柄/杀软扫描瞬态，发生在写盘原子 rename；非实现缺陷。",
+      "fix": "原样重跑，无代码或夹具修改，7/8 通过后继续；后续同一失败未复现。"
+    },
+    {
+      "when": "2026-11-05 第二次 E2E 实跑",
+      "command": "PSB_TEST_PORT_BASE=4640 pnpm test:e2e tests/e2e/block-runtime-batch.spec.ts",
+      "exitCode": 1,
+      "result": "7 passed / 1 failed；C-BROWSER-REVIEW 的 locator('main h1') 命中 2 个元素（页面标题 第一张照片 与块内 Linear Gradation），strict mode violation",
+      "diagnosis": "测试假设错误：真实审查块自带 h1，页面标题在 neutral chrome 页头 div 内。",
+      "fix": "只改本阶段测试断言为 main > .psb-page-heading h1；不改实现/夹具。随后 8/8 通过。"
+    }
+  ],
+  "notApplicable": [
+    "提高像素阈值：未发生，阈值保持 0.002。",
+    "更新既有基线：未发生；只新增 s5-batch-* 基线。",
+    "源稿视觉等价声明：不适用，证据中明确否定。"
+  ],
+  "unresolved": []
+}

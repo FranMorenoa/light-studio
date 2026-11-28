@@ -1,0 +1,17 @@
+{
+  "id": "fp-new-05",
+  "kind": "custom",
+  "name": {
+    "zh-CN": "新批 05 · 网格 12 列",
+    "en-US": "NEW 05 · 网格 12 列"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "feature",
+    "copiedFrom": "apps/site-runtime/templates/feature-plate/layouts/fp-new-05.html",
+    "sha256": {
+      "html": "a8d7769e23c2d7e859a47d14b20eadcc6486308c12f956c0bd6f40bb70134ee2",
+      "css": "e81dfd93f5e3d4cdeb2d29f0111db7a51e0f53a3f2fa143830a50328d9e5d3c7"
+    }
+  }
+}

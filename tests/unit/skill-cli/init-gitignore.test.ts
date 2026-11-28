@@ -9,11 +9,17 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { runGit } from '../../../packages/git-service/src/index.js';
 import { main } from '../../../packages/skill-cli/src/main.js';
-import { freshDir, makeDeps, removeDir } from './helpers.js';
+import {
+  freshDir,
+  makeDeps,
+  removeDir,
+  setupApprovedFamily,
+  type TestStyleFamily,
+} from './helpers.js';
 
 const dirs: string[] = [];
 afterEach(async () => {
@@ -23,11 +29,20 @@ afterEach(async () => {
 });
 
 describe('init 写下的 .gitignore 忽略回收区（ADR-0038 §2.2）', () => {
+  // F1-01 起 init 只写 v2，必须能从 deps 里解析到恰好一个风格族。
+  let family: TestStyleFamily;
+  beforeAll(async () => {
+    family = await setupApprovedFamily();
+  });
+  afterAll(async () => {
+    await family.cleanup();
+  });
+
   it('.gitignore 含 .trash/ 一行，git check-ignore 判 .trash/ 下路径被忽略', async () => {
     const dir = await freshDir('init-gitignore');
     dirs.push(dir);
 
-    const { deps } = makeDeps(dir);
+    const { deps } = makeDeps(dir, { productionStyleFamilyRoots: [family.root] });
     expect(await main(['init', '--root', dir, '--no-commit'], deps)).toBe(0);
 
     const gitignore = await readFile(join(dir, '.gitignore'), 'utf8');

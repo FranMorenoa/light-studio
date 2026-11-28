@@ -1,0 +1,407 @@
+{
+  "schema": "w16-s4-reference-audit/1",
+  "stage": "W16-S4",
+  "scope": "reference guards, block check wiring and localization (shard B)",
+  "referenceScenarios": [
+    {
+      "id": "ref-explicit-assets",
+      "status": "covered",
+      "pixelClosure": true,
+      "guardOnly": false,
+      "expectedCodes": [],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › collects explicit assets, fixed works, follow collections, entity fields and links with actual kinds and targets",
+      "notes": "显式 assets 绑定 A4 进 P1 的 assetIds（与作品封面 A1/A2 并列），说明 assets 绑定直接消费像素。"
+    },
+    {
+      "id": "ref-fixed-works",
+      "status": "covered",
+      "pixelClosure": true,
+      "guardOnly": false,
+      "expectedCodes": [],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › collects explicit assets, fixed works, follow collections, entity fields and links with actual kinds and targets",
+      "notes": "fixed works 绑定 W1 消费作品及封面 A1；P2 legacy gallery 的 WORK_ID 消费单幅作品封面 A6。"
+    },
+    {
+      "id": "ref-follow-collection-descendants",
+      "status": "covered",
+      "pixelClosure": true,
+      "guardOnly": false,
+      "expectedCodes": [],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › collects explicit assets, fixed works, follow collections, entity fields and links with actual kinds and targets",
+      "notes": "content 跟合集 C1（includeDescendants true）展开 W1 与后代 C2 的 W2，像素 A1/A2 进闭包；逐块守卫引用只记顶层 C1。"
+    },
+    {
+      "id": "ref-entity-field-work-title",
+      "status": "covered",
+      "pixelClosure": "partial",
+      "guardOnly": false,
+      "expectedCodes": [],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › collects explicit assets, fixed works, follow collections, entity fields and links with actual kinds and targets",
+      "notes": "entity-field work W2 field title 记 work 引用并消费作品成员关系（workIds 含 W2），但不消费图片像素，故 pixelClosure=partial。"
+    },
+    {
+      "id": "ref-entity-field-asset-text",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": false,
+      "expectedCodes": [],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › keeps guard-only references and unexpanded series members out of the page pixel closure",
+      "notes": "entity-field asset A5 field text 只记 asset 引用；A5 不进 P1 的 assetIds，删除仍受页面引用守卫。"
+    },
+    {
+      "id": "ref-links-page",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": false,
+      "expectedCodes": [],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › collects explicit assets, fixed works, follow collections, entity fields and links with actual kinds and targets",
+      "notes": "links 的 page 目标 P2 进 references（kind=page）与 dependencies.references，不消费像素。"
+    },
+    {
+      "id": "ref-links-work",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": false,
+      "expectedCodes": [],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › collects explicit assets, fixed works, follow collections, entity fields and links with actual kinds and targets",
+      "notes": "links 的 work 目标 WORK_ID 只记引用，不把作品或封面拉进依赖闭包。"
+    },
+    {
+      "id": "ref-links-block-anchor",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": true,
+      "expectedCodes": [],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › collects explicit assets, fixed works, follow collections, entity fields and links with actual kinds and targets",
+      "notes": "links 的 block-anchor 跨页指向 P2/I9，记 instance 引用并带 targetPageId=P2；锚点实例只受删除守卫，不消费像素。"
+    },
+    {
+      "id": "ref-legacy-catalog-page",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": true,
+      "expectedCodes": [],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › collects explicit assets, fixed works, follow collections, entity fields and links with actual kinds and targets",
+      "notes": "legacyPayload catalog 条目的 page 目标 TARGET_PAGE_ID 记 page 引用（无 targetPageId），目标页不进依赖闭包。"
+    },
+    {
+      "id": "ref-legacy-catalog-asset",
+      "status": "covered",
+      "pixelClosure": true,
+      "guardOnly": false,
+      "expectedCodes": [],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › collects explicit assets, fixed works, follow collections, entity fields and links with actual kinds and targets",
+      "notes": "目录条目图 CATALOG_ASSET_ID 消费像素，P2 的 assetIds 含它。"
+    },
+    {
+      "id": "ref-legacy-catalog-section-anchor",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": true,
+      "expectedCodes": [],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › collects explicit assets, fixed works, follow collections, entity fields and links with actual kinds and targets",
+      "notes": "catalog 的 section 目标映射到同页第 N 个 legacy-module 实例 I12，记 instance 引用 targetPageId=P2；只进守卫。"
+    },
+    {
+      "id": "ref-legacy-section-follow",
+      "status": "covered",
+      "pixelClosure": true,
+      "guardOnly": false,
+      "expectedCodes": [],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › collects explicit assets, fixed works, follow collections, entity fields and links with actual kinds and targets",
+      "notes": "P2 legacy section 跟 SECTION_COLLECTION_ID（includeDescendants true），消费 W2 的成员像素 A2/A3。"
+    },
+    {
+      "id": "ref-legacy-gallery-fixed",
+      "status": "covered",
+      "pixelClosure": true,
+      "guardOnly": false,
+      "expectedCodes": [],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › collects explicit assets, fixed works, follow collections, entity fields and links with actual kinds and targets",
+      "notes": "P2 legacy gallery fixed WORK_ID 消费单幅作品封面 A6。"
+    },
+    {
+      "id": "ref-unexpanded-series-member",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": true,
+      "expectedCodes": [],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › keeps guard-only references and unexpanded series members out of the page pixel closure",
+      "notes": "A3 是 W2 的未展开成员（P1 只展开封面 A2），不进 P1 assetIds；A3 在 P2 因 section 展开 members 被消费，差异来自展开方式而非引用种类。"
+    },
+    {
+      "id": "ref-recipe-slot-not-reference",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": false,
+      "expectedCodes": [],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › does not treat recipe slots or text values that look like ids as references",
+      "notes": "设计块空 bindings、text 值 'W2'/'W3'、无 id 的 entity-field 与 current-work 都不产生引用；recipe 待定槽位不是引用，也不会挡住删除。"
+    },
+    {
+      "id": "guard-asset-explicit",
+      "status": "covered",
+      "pixelClosure": true,
+      "guardOnly": false,
+      "expectedCodes": ["media.delete_blocked_by_reference"],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › guards assets, fixed works, collections and externally anchored instances across pages",
+      "notes": "删除 A4（assets 绑定）与 A5（entity-field asset）都得到 media.delete_blocked_by_reference，target 指页面 P1。"
+    },
+    {
+      "id": "guard-legacy-catalog-asset",
+      "status": "covered",
+      "pixelClosure": true,
+      "guardOnly": false,
+      "expectedCodes": ["media.delete_blocked_by_reference"],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › guards assets, fixed works, collections and externally anchored instances across pages",
+      "notes": "删除 CATALOG_ASSET_ID（P2 legacy catalog 条目图）被 media.delete_blocked_by_reference 挡住，target 指 P2。"
+    },
+    {
+      "id": "guard-fixed-work",
+      "status": "covered",
+      "pixelClosure": true,
+      "guardOnly": false,
+      "expectedCodes": ["block.binding_missing"],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › guards assets, fixed works, collections and externally anchored instances across pages",
+      "notes": "删除 W1 只得到一条 block.binding_missing（target P1，inputName fixed）：合集成员不展开，content 绑定只记 C1。"
+    },
+    {
+      "id": "guard-legacy-gallery-work",
+      "status": "covered",
+      "pixelClosure": true,
+      "guardOnly": false,
+      "expectedCodes": ["block.binding_missing"],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › guards assets, fixed works, collections and externally anchored instances across pages",
+      "notes": "删除 WORK_ID 同时命中 P1 nav links 与 P2 legacy gallery fixed，得到两条 block.binding_missing。"
+    },
+    {
+      "id": "guard-collection-page-and-children",
+      "status": "covered",
+      "pixelClosure": true,
+      "guardOnly": false,
+      "expectedCodes": ["collection.delete_blocked_by_page", "collection.has_children"],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › guards assets, fixed works, collections and externally anchored instances across pages",
+      "notes": "删除 C1 返回 delete_blocked_by_page（P1）与 has_children（C2）；删除 SECTION_COLLECTION_ID 只返回 delete_blocked_by_page（P2）。"
+    },
+    {
+      "id": "guard-instance-anchor-cross-page",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": true,
+      "expectedCodes": ["block.binding_missing"],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › guards assets, fixed works, collections and externally anchored instances across pages",
+      "notes": "删除 I9 返回 block.binding_missing（target P1、instanceId I1、inputName nav）；删除 I12 返回 target P2、instanceId I10、inputName entry-1。"
+    },
+    {
+      "id": "guard-release-after-anchor",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": true,
+      "expectedCodes": [],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › releases instance deletion after external anchors are removed and never deletes entities or cascades",
+      "notes": "移除 P1 nav 后 I9 删除返回 []；删除自身页内实例 I1/I10/I11 始终 []，说明守卫随锚点解除。"
+    },
+    {
+      "id": "guard-no-entity-cascade",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": false,
+      "expectedCodes": [],
+      "test": "tests/unit/validation/s4-reference-matrix.test.ts › S4 reference matrix › releases instance deletion after external anchors are removed and never deletes entities or cascades",
+      "notes": "实例删除不产生实体或级联删除：快照 JSON 不变，works/collections/assets/pages 数量与内容不变。"
+    },
+    {
+      "id": "existing-coverage-deletion-guards",
+      "status": "existing-coverage",
+      "pixelClosure": true,
+      "guardOnly": false,
+      "expectedCodes": [
+        "media.delete_blocked_by_reference",
+        "block.binding_missing",
+        "collection.delete_blocked_by_page",
+        "collection.has_children"
+      ],
+      "test": "tests/unit/validation/block-references.test.ts › block deletion guards › guards assets, fixed works, followed collections and linked instances across pages",
+      "notes": "既有守卫测试已覆盖显式素材、固定作品、合集与锚点实例；本分片补实体字段、legacyPayload 与逐字段断言，不重复其断言。"
+    },
+    {
+      "id": "existing-coverage-cli-delete",
+      "status": "existing-coverage",
+      "pixelClosure": false,
+      "guardOnly": true,
+      "expectedCodes": ["block.binding_missing"],
+      "test": "tests/unit/skill-cli/block-snapshot.test.ts › source snapshot promotion guard › loads and checks a migrated v2 snapshot without invoking a renderer or modifying source files",
+      "notes": "既有 CLI 工作删除测试已覆盖 v2 迁移项目里 legacy gallery 引用导致的 block.binding_missing。"
+    }
+  ],
+  "checkScenarios": [
+    {
+      "id": "check-locale-same-snapshot",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": false,
+      "expectedCodes": ["block.binding_missing"],
+      "test": "tests/unit/checks/s4-check-matrix.test.ts › S4 check matrix › resolves both locales from one snapshot and changes only the locale address fact",
+      "notes": "locales ['zh','en'] 从同一 snapshot 解析：页面序列、snapshotDigest、依赖集合与块结构一致；差异只有 en 缺 P2 地址产生的一条 binding_missing（kind=address）。"
+    },
+    {
+      "id": "check-only-chk10-isolation",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": false,
+      "expectedCodes": ["block.incompatible"],
+      "test": "tests/unit/checks/s4-check-matrix.test.ts › S4 check matrix › returns only CHK-10 when selected and still proves its conditions are live",
+      "notes": "同一输入先用 only CHK-03/CHK-08 证明 address.duplicate 与 work.series_single_member 条件成立，再断言 only CHK-10 只返回一条 CHK-10，且不夹带这两条诊断或 W16-BLOCK 结论。"
+    },
+    {
+      "id": "check-chk10-executed",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": false,
+      "expectedCodes": ["block.incompatible"],
+      "test": "tests/unit/checks/s4-check-matrix.test.ts › S4 check matrix › returns only CHK-10 when selected and still proves its conditions are live",
+      "notes": "CHK-10 结论带实际 block save/source 诊断（block.incompatible）、verdict=fail、level=source、64 位 inputDigest，不存在未执行的通过。"
+    },
+    {
+      "id": "check-block-diagnostics",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": false,
+      "expectedCodes": [
+        "block.incompatible",
+        "block.params_invalid",
+        "block.binding_missing",
+        "block.content_insufficient",
+        "block.empty",
+        "block.overflow",
+        "block.fallback_unconfirmed"
+      ],
+      "test": "tests/unit/checks/s4-check-matrix.test.ts › S4 check matrix › reports the seven S4 block diagnostics with four fields, known codes and localized messages",
+      "notes": "七个 S4 block code 均由真实页面触发：resource-missing、params schema、缺作品、空绑定、minItems、maxItems、未确认 fallback；逐条断言四字段、isKnownCode、target 与 params。"
+    },
+    {
+      "id": "check-diagnostics-i18n",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": false,
+      "expectedCodes": [],
+      "test": "tests/unit/checks/s4-check-matrix.test.ts › S4 check matrix › reports the seven S4 block diagnostics with four fields, known codes and localized messages",
+      "notes": "对 en 与 zh-CN diagnostics.json 逐码查表：存在、非空、占位符集合一致，且每个占位符都能在对应诊断 params 中找到。"
+    },
+    {
+      "id": "check-audit-consistency",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": false,
+      "expectedCodes": [],
+      "test": "tests/unit/checks/s4-check-matrix.test.ts › S4 check matrix › keeps the static audit matrix consistent with the tests and diagnostic catalogue",
+      "notes": "静态矩阵自检：ID 唯一、状态/闭包取值合法、expectedCodes 均为已知 code、covered 记录对应测试文件与 describe/it 存在、code 清单与诊断目录一致。"
+    },
+    {
+      "id": "check-v2-readonly-save",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": false,
+      "expectedCodes": [],
+      "test": "tests/unit/skill-cli/s4-readonly-check-matrix.test.ts › S4 readonly check matrix › runs a v2 save check without touching project bytes, page bytes, mtimes, dist or staging",
+      "notes": "v2 迁移项目 check --level save：project.json 与页面字节/mtime 不变，预置 dist 哨兵字节不变，不产生 .staging 与 .lock。"
+    },
+    {
+      "id": "check-pending-slot-save-vs-publish",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": true,
+      "expectedCodes": ["block.binding_missing"],
+      "test": "tests/unit/skill-cli/s4-readonly-check-matrix.test.ts › S4 readonly check matrix › keeps a pending legacy catalog slot passing at save while publish reports the missing binding",
+      "notes": "legacy catalog 的待定 section 槽位（index 无对应 legacy-module）在 save 级通过，publish 级报 block.binding_missing 并退出 1；两轮都不改源文件。"
+    },
+    {
+      "id": "check-only-cli-isolation",
+      "status": "covered",
+      "pixelClosure": false,
+      "guardOnly": false,
+      "expectedCodes": ["block.params_invalid"],
+      "test": "tests/unit/skill-cli/s4-readonly-check-matrix.test.ts › S4 readonly check matrix › runs only CHK-10 in a v2 project and still executes the block contract",
+      "notes": "check --only CHK-10 只返回 CHK-10 结论，无 W16-BLOCK-*；输入里非法 legacyPayload 触发 block.params_invalid，证明 CHK-10 真执行并退出 1。"
+    },
+    {
+      "id": "existing-coverage-v2-save-readonly",
+      "status": "existing-coverage",
+      "pixelClosure": false,
+      "guardOnly": false,
+      "expectedCodes": [],
+      "test": "tests/unit/skill-cli/block-snapshot.test.ts › source snapshot promotion guard › loads and checks a migrated v2 snapshot without invoking a renderer or modifying source files",
+      "notes": "既有测试已覆盖 v2 迁移项目的 save 只读检查与不写 dist；本分片改用预置 dist 哨兵、mtime 与 .staging/.lock 角度，不重复其断言。"
+    },
+    {
+      "id": "check-design-recipe-pending-slot",
+      "status": "not-applicable",
+      "pixelClosure": false,
+      "guardOnly": false,
+      "expectedCodes": [],
+      "test": null,
+      "notes": "真实 CLI 无法构造 design recipe 待定槽位：loadBlockSource 只从 templates/style-families/<id>/<version> 加载资源，仓库 registry 为 0/0/0 且无 production-approved 变体；改用 legacy catalog 未解析 section 槽位覆盖 save/publish 差异（见 check-pending-slot-save-vs-publish），不新增命令。"
+    }
+  ],
+  "diagnostics": {
+    "fields": ["code", "params", "severity", "target"],
+    "blockCodes": [
+      "block.incompatible",
+      "block.params_invalid",
+      "block.binding_missing",
+      "block.content_insufficient",
+      "block.empty",
+      "block.overflow",
+      "block.fallback_unconfirmed"
+    ],
+    "i18n": {
+      "locales": [
+        {
+          "locale": "en",
+          "path": "packages/i18n/src/messages/en/diagnostics.json"
+        },
+        {
+          "locale": "zh-CN",
+          "path": "packages/i18n/src/messages/zh-CN/diagnostics.json"
+        }
+      ]
+    },
+    "coverage": [
+      {
+        "code": "block.incompatible",
+        "test": "tests/unit/checks/s4-check-matrix.test.ts › S4 check matrix › reports the seven S4 block diagnostics with four fields, known codes and localized messages",
+        "trigger": "variantId 'absent' 无对应资源（resource-missing）"
+      },
+      {
+        "code": "block.params_invalid",
+        "test": "tests/unit/checks/s4-check-matrix.test.ts › S4 check matrix › reports the seven S4 block diagnostics with four fields, known codes and localized messages",
+        "trigger": "params { zoom: 2 } 未通过 resolveParams"
+      },
+      {
+        "code": "block.binding_missing",
+        "test": "tests/unit/checks/s4-check-matrix.test.ts › S4 check matrix › reports the seven S4 block diagnostics with four fields, known codes and localized messages",
+        "trigger": "works 绑定引用不存在的作品 'absent'"
+      },
+      {
+        "code": "block.content_insufficient",
+        "test": "tests/unit/checks/s4-check-matrix.test.ts › S4 check matrix › reports the seven S4 block diagnostics with four fields, known codes and localized messages",
+        "trigger": "minItems 4 但只有 1 项"
+      },
+      {
+        "code": "block.empty",
+        "test": "tests/unit/checks/s4-check-matrix.test.ts › S4 check matrix › reports the seven S4 block diagnostics with four fields, known codes and localized messages",
+        "trigger": "required content 绑定空 works 数组（neutral-empty）"
+      },
+      {
+        "code": "block.overflow",
+        "test": "tests/unit/checks/s4-check-matrix.test.ts › S4 check matrix › reports the seven S4 block diagnostics with four fields, known codes and localized messages",
+        "trigger": "maxItems 1 但有 2 个作品"
+      },
+      {
+        "code": "block.fallback_unconfirmed",
+        "test": "tests/unit/checks/s4-check-matrix.test.ts › S4 check matrix › reports the seven S4 block diagnostics with four fields, known codes and localized messages",
+        "trigger": "neutral-insufficient + 不匹配的 fallback acknowledgedDigest（digest-mismatch）"
+      }
+    ]
+  }
+}

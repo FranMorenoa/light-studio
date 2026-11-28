@@ -23,6 +23,7 @@ import type { AddressIssue } from './page-create-model.js';
 export type AddressErrorView = AddressIssue | 'empty' | null;
 
 export interface PageCreatePanelProps {
+  readonly blocksMode?: boolean;
   readonly step: number;
   readonly draft: PageCreateDraft;
   readonly errors: Readonly<{
@@ -158,7 +159,7 @@ export function PageCreatePanel(props: PageCreatePanelProps): ReactElement {
                   <span>{card.description}</span>
                   {/* 配方预览（S10，任务书 §2.9）：内置只读表的模块序列 chips——
                   只表达「会插入哪些空模块」的形状，不写任何会印在站上的字。 */}
-                  {PAGE_CREATE_RECIPES[kind].length === 0 ? (
+                  {props.blocksMode === true ? null : PAGE_CREATE_RECIPES[kind].length === 0 ? (
                     <span className="psb-editor-muted">{text.recipeEmpty}</span>
                   ) : (
                     <span className="psb-page-create-recipe" data-psb="page-create-recipe">
@@ -172,7 +173,9 @@ export function PageCreatePanel(props: PageCreatePanelProps): ReactElement {
                       ))}
                     </span>
                   )}
-                  <span className="psb-editor-muted">{card.modules}</span>
+                  {props.blocksMode === true ? null : (
+                    <span className="psb-editor-muted">{card.modules}</span>
+                  )}
                   {disabled ? (
                     <span className="psb-form-error">{text.detailPresetExists}</span>
                   ) : null}

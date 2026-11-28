@@ -65,6 +65,9 @@ export async function createStudioServer(options: StudioServerOptions): Promise<
     ...(options.builtinTemplatesDir === undefined
       ? {}
       : { builtinTemplatesDir: options.builtinTemplatesDir }),
+    ...(options.productionStyleFamilyRoots === undefined
+      ? {}
+      : { productionStyleFamilyRoots: options.productionStyleFamilyRoots }),
     ...(options.backgroundDerivation === undefined
       ? {}
       : { backgroundDerivation: options.backgroundDerivation }),

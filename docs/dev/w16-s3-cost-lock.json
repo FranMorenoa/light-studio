@@ -1,0 +1,264 @@
+{
+  "generated": "2026-11-04",
+  "phase": "W16 S3 性价比阶段（批量适配执行）",
+  "worktree": "E:\\project\\code\\Photography\\w16-s3-block-adaptation",
+  "baselineHead": "ef29e08581c124ae2ff48f40c2bfced289c624a0",
+  "detached": true,
+  "lock": {
+    "path": ".lock",
+    "pid": 1603,
+    "keeperPidFile": ".w16-s3-keeper.pid",
+    "keeperPid": 1603,
+    "mode": "session",
+    "sessionId": "w16-s3-cost-20261104-exec",
+    "startedAt": "2026-11-04T03:12:13.449Z",
+    "releasedAt": "2026-11-04T03:44:08.000Z",
+    "releaseNote": "全部子代理已返回且无后台任务；keeper PID 1603 已退出（tasklist 无匹配），由主线程删除本工作树 .lock 与 .w16-s3-keeper.pid；未触碰 W14 或其它工作树锁",
+    "subagentsCreateOrDeleteLock": false,
+    "w14LockTouched": false
+  },
+  "subagents": [
+    {
+      "id": "A1",
+      "task": "fp-new-01～fp-new-49 批量适配",
+      "writeScope": [
+        "apps/site-runtime/block-adapted/<a1-id>/**",
+        "docs/dev/w16-s3-adaptation-a1.json"
+      ],
+      "result": {
+        "total": 49,
+        "adapted": 40,
+        "rejected": 9,
+        "inputVerified": 49,
+        "missingResources": 0,
+        "digestMismatches": 0,
+        "runId": "54dc85e53a613ee3adc5f69186f3425eebc2fa17e8bdc134ff58a55bca0549aa"
+      },
+      "outOfScopeWrites": 0
+    },
+    {
+      "id": "A2",
+      "task": "fp-old-17～fp-old-31、wf-old-01～wf-old-08 批量适配",
+      "writeScope": [
+        "apps/site-runtime/block-adapted/<a2-id>/**",
+        "docs/dev/w16-s3-adaptation-a2.json"
+      ],
+      "result": {
+        "total": 23,
+        "adapted": 17,
+        "rejected": 6,
+        "inputVerified": 23,
+        "missingResources": 0,
+        "digestMismatches": 0,
+        "runId": "e648997c9328bca516c5707b83fef2702c098306af41318e048deceb016611e1"
+      },
+      "outOfScopeWrites": 0
+    },
+    {
+      "id": "A3",
+      "task": "hl-new-50～hl-new-70、wf-old-09、wf-old-10-mosaic、wf-old-11～wf-old-16 批量适配",
+      "writeScope": [
+        "apps/site-runtime/block-adapted/<a3-id>/**",
+        "docs/dev/w16-s3-adaptation-a3.json"
+      ],
+      "result": {
+        "total": 29,
+        "adapted": 28,
+        "rejected": 1,
+        "inputVerified": 29,
+        "missingResources": 0,
+        "digestMismatches": 0,
+        "runId": "112a414524c7bf6d756ac46a069cae7e692187fb8bd4cce6f4ce768fae0a780d"
+      },
+      "outOfScopeWrites": 0
+    },
+    {
+      "id": "B1",
+      "task": "批量适配结果契约审计",
+      "writeScope": ["docs/dev/w16-s3-batch-contract-audit.json"],
+      "result": {
+        "verdict": "pass",
+        "checksPassed": 15,
+        "checksTotal": 15,
+        "digestRecomputeMismatches": 0,
+        "runIdMismatches": 0,
+        "registry": "0 blocks / 0 compositions / 0 fonts / quarantined",
+        "findings": 0
+      },
+      "outOfScopeWrites": 0
+    },
+    {
+      "id": "B2",
+      "task": "代表性视觉抽样与配对证据整理",
+      "writeScope": [
+        "docs/dev/w16-s3-batch-visual-sampling.md",
+        "tests/visual/support/w16-s3-batch/**"
+      ],
+      "result": {
+        "command": "PSB_VISUAL_SCOPE=block-review pnpm test:visual",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "pixelPairs": 2,
+        "pixelDiffRatios": [0, 0],
+        "maxDiffPixelRatio": 0.002,
+        "blocksSampled": 15,
+        "adaptedSampled": 9,
+        "rejectedSampled": 6,
+        "categoriesCovered": 12,
+        "manualReviewPerformed": false,
+        "fixtureFilesAdded": 0
+      },
+      "outOfScopeWrites": 0
+    },
+    {
+      "id": "B3",
+      "task": "脚本、字体、许可与拒收风险汇总",
+      "writeScope": ["docs/dev/w16-s3-batch-risk-audit.json"],
+      "result": {
+        "scriptDeclared": 12,
+        "scriptLoaded": 0,
+        "fontUnknownAdapted": 85,
+        "licenseUnknown": 101,
+        "structuredRejections": 16,
+        "crossChecksPassed": 16,
+        "crossChecksTotal": 16
+      },
+      "outOfScopeWrites": 0
+    }
+  ],
+  "mainThreadWrites": {
+    "adaptedArtifacts": "apps/site-runtime/block-adapted/**（101 个板块目录 + README.md）",
+    "runner": [
+      "tests/unit/templates/batch-adaptation.ts",
+      "tests/unit/templates/batch-adapt-101.test.ts"
+    ],
+    "evidence": [
+      "docs/dev/w16-s3-cost-execution-plan.md",
+      "docs/dev/w16-s3-adaptation-a1.json",
+      "docs/dev/w16-s3-adaptation-a2.json",
+      "docs/dev/w16-s3-adaptation-a3.json",
+      "docs/dev/w16-s3-batch-contract-audit.json",
+      "docs/dev/w16-s3-batch-visual-sampling.md",
+      "docs/dev/w16-s3-batch-risk-audit.json",
+      "docs/dev/w16-s3-batch-matrix.json",
+      "docs/dev/w16-s3-cost-lock.json",
+      "docs/dev/w16-s3-handoff.md"
+    ],
+    "docAdditions": [
+      "docs/ROADMAP.md §2/§4.5 精确增补",
+      "docs/ARCHITECTURE.md §13 Round 61",
+      "docs/README.md 索引再生成"
+    ],
+    "rootConfig": [
+      ".prettierignore（新增 apps/site-runtime/block-adapted/ 排除行：适配字节即摘要证据，不允许格式化器改写）"
+    ]
+  },
+  "protectedState": {
+    "productionFamilyPath": "apps/site-runtime/style-families/black-gold/family.json",
+    "productionFamilySha256": "cc5d0e813c0ef7c398717318abed9d7fd178930588dd56e7c34fcab9a6f3a6f6",
+    "productionFamilyDigest": "ad2a12091d85a970ef3f7863f78e256d7190f73cf9f5ce74a46d7f0c322e9b47",
+    "blocks": 0,
+    "compositions": 0,
+    "fonts": 0,
+    "provenanceStatus": "quarantined",
+    "approvedResources": 0,
+    "designExportsModified": 0,
+    "draftsModified": 0,
+    "scriptsExecuted": 0,
+    "scriptsLoaded": 0,
+    "networkUsed": false,
+    "fontsDownloaded": 0,
+    "dependenciesAdded": 0,
+    "typescriptChanged": false,
+    "packageBoundariesChanged": false,
+    "adaptBlockPublicContractChanged": false,
+    "batchDPublished": false
+  },
+  "verification": {
+    "targetedUnit": {
+      "command": "pnpm exec vitest run tests/unit/templates/batch-adapt-101.test.ts",
+      "exitCode": 0,
+      "testFiles": 1,
+      "testsPassed": 5,
+      "testsFailed": 0,
+      "testsSkipped": 0,
+      "durationMs": 3410
+    },
+    "visual": {
+      "command": "PSB_VISUAL_SCOPE=block-review pnpm test:visual",
+      "exitCode": 0,
+      "testsPassed": 3,
+      "testsFailed": 0,
+      "testsSkipped": 0,
+      "durationMs": 3700
+    },
+    "fullCheck": {
+      "command": "pnpm check",
+      "exitCode": 0,
+      "testFiles": 158,
+      "testsPassed": 1872,
+      "testsSkipped": 1,
+      "firstRun": {
+        "exitCode": 1,
+        "stage": "format:check",
+        "summary": "Prettier 报 277 个文件格式不一致：全部 block-adapted 生成产物、三份分片 JSON、批量矩阵与两份手写测试"
+      },
+      "fix": "向 .prettierignore 增补 apps/site-runtime/block-adapted/（字节即摘要证据）；仅对两份手写测试与四份证据 JSON 执行 prettier --write；适配 HTML/CSS 未格式化，摘要记录不变",
+      "note": "修复后复跑 exit 0；前置 skills/commands/typecheck/lint/deps/format 全通过"
+    },
+    "docsCheck": {
+      "command": "pnpm docs:check",
+      "exitCode": 0,
+      "rulesPassed": 10,
+      "rulesTotal": 10,
+      "note": "Round 61 与 ROADMAP/README 落盘后复跑，10 条规则全绿"
+    },
+    "notRun": [
+      {
+        "command": "pnpm test:e2e",
+        "reason": "本阶段未改 e2e 夹具或界面行为"
+      },
+      {
+        "command": "pnpm test:desktop",
+        "reason": "本阶段未改桌面壳"
+      },
+      {
+        "command": "pnpm fixtures:verify",
+        "reason": "本阶段未改 typical/broken 验收夹具"
+      }
+    ]
+  },
+  "rollback": {
+    "deleteOnly": [
+      "apps/site-runtime/block-adapted/**（本阶段新增 101 个目录 + README.md）",
+      "tests/unit/templates/batch-adaptation.ts",
+      "tests/unit/templates/batch-adapt-101.test.ts",
+      "docs/dev/w16-s3-cost-execution-plan.md",
+      "docs/dev/w16-s3-adaptation-a1.json",
+      "docs/dev/w16-s3-adaptation-a2.json",
+      "docs/dev/w16-s3-adaptation-a3.json",
+      "docs/dev/w16-s3-batch-contract-audit.json",
+      "docs/dev/w16-s3-batch-visual-sampling.md",
+      "docs/dev/w16-s3-batch-risk-audit.json",
+      "docs/dev/w16-s3-batch-matrix.json",
+      "docs/dev/w16-s3-cost-lock.json",
+      "docs/dev/w16-s3-handoff.md"
+    ],
+    "preciseReverseEdits": [
+      "docs/ROADMAP.md（§2 新增段落、§4.5 S3 条目）",
+      "docs/ARCHITECTURE.md（§13 Round 61）",
+      "docs/README.md（索引再生成）"
+    ],
+    "forbidden": [
+      "git reset",
+      "git clean",
+      "整文件恢复继承内容",
+      "删除 design-exports",
+      "删除 S2 草稿与审计",
+      "删除 S3 适配器",
+      "触碰 W14 工作树",
+      "触碰其它工作树锁"
+    ]
+  }
+}

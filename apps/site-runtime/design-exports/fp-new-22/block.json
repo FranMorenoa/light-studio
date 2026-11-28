@@ -1,0 +1,17 @@
+{
+  "id": "fp-new-22",
+  "kind": "gallery",
+  "name": {
+    "zh-CN": "新批 22 · 网格 12 列",
+    "en-US": "NEW 22 · 网格 12 列"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "feature",
+    "copiedFrom": "apps/site-runtime/templates/feature-plate/layouts/fp-new-22.html",
+    "sha256": {
+      "html": "73e8fcd68eb60b8eb1ec241b99f77d3a63005c78d0d465cf4615c87393b4ec75",
+      "css": "eef63dbd5505e63df5947fd4b2b24b8971bc1188be06603864fdfab7cf47315f"
+    }
+  }
+}

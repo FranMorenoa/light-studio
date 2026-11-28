@@ -1,0 +1,30 @@
+摄影建站工具 — 随安装包分发的第三方组件说明
+====================================================
+
+本应用在 Windows 安装包内附带一份 Git for Windows 的 MinGit 发行版，仅作为应用
+私有运行时使用（应用到站点目录执行 git init / status / add / commit / log 等命令）。
+应用不修改系统 PATH、不改写用户的 Git 全局配置，也不复用系统安装的 Git。
+
+组件：MinGit (Git for Windows)
+版本：2.55.0.5（发布标签 v2.55.0.windows.5）
+来源：https://github.com/git-for-windows/git/releases/tag/v2.55.0.windows.5
+资产：MinGit-2.55.0.5-64-bit.zip
+字节数：38,989,688
+SHA-256：56d7b226b7693196cfc71fef26568f536c4a021ab6c37ff2db4287bed908e96e
+
+许可：GPL-2.0-only（Git 本体）。完整许可文本随包位于：
+  <安装目录>/resources/git/LICENSE.txt
+MinGit 内各第三方组件（curl、expat、libiconv、gcc-libs 等）的许可文本位于：
+  <安装目录>/resources/git/mingw64/share/licenses/
+本应用未修改 MinGit 的任何二进制或脚本，只按官方 zip 原样解压、校验后随包分发。
+
+对应源码：
+  Git for Windows 源码与构建脚本见上述发布标签页面；
+  Git 上游源码见 https://github.com/git/git（标签 v2.55.0）。
+
+升级维护：
+  1. 从 https://github.com/git-for-windows/git/releases 获取官方 MinGit zip；
+  2. 在隔离环境核对资产字节数与 SHA-256；
+  3. 更新 apps/desktop/vendor/mingit.json 并运行
+     pnpm --filter @psb/desktop fetch-git 重新拉取、校验、解压；
+  4. 打包后由 release 校验确认 resources/git/cmd/git.exe 与 LICENSE.txt 存在。

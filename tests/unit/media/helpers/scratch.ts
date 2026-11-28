@@ -1,7 +1,8 @@
-import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { makeOutsideRepoDir } from '../../../support/scene.js';
 
 /**
  * 测试辅助：解析 pnpm 严格模式下装在 @psb/media 里的 sharp，并现场生成小图。
@@ -10,7 +11,6 @@ import { fileURLToPath } from 'node:url';
  * 用 media 包的 package.json 作为起点创建 require，运行时验证过可行。
  * 产物只写 tests/.tmp/（已 gitignore），不提交任何真实照片。
  */
-const TMP_ROOT = fileURLToPath(new URL('../../../../tests/.tmp/media/', import.meta.url));
 const MEDIA_PACKAGE_JSON = fileURLToPath(
   new URL('../../../../packages/media/package.json', import.meta.url),
 );
@@ -52,10 +52,9 @@ export interface SharpFactory {
 const requireFromMedia = createRequire(MEDIA_PACKAGE_JSON);
 export const sharp = requireFromMedia('sharp') as unknown as SharpFactory;
 
-/** 在 tests/.tmp/media/ 下建一个唯一子目录，测试结束后由调用方删除。 */
+/** 在系统临时目录的 `psb-tests/media-<label>-*` 下建唯一目录，测试结束后由调用方删除。 */
 export async function makeScratchDir(label: string): Promise<string> {
-  await mkdir(TMP_ROOT, { recursive: true });
-  return mkdtemp(path.join(TMP_ROOT, `${label}-`));
+  return makeOutsideRepoDir(`media-${label}`);
 }
 
 /**

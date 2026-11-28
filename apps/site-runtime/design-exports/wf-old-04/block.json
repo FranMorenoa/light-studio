@@ -1,0 +1,18 @@
+{
+  "id": "wf-old-04",
+  "kind": "gallery",
+  "name": {
+    "zh-CN": "旧批 04 · 3 列瀑布",
+    "en-US": "OLD 04 · 3 列瀑布"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "waterfall",
+    "copiedFrom": "apps/site-runtime/templates/waterfall-atlas/layouts/wf-old-04.html",
+    "sha256": {
+      "html": "f21460c6a9a2cbc9532edc69ce0996841ece01fd8606c51d23f1ea899b9d861b",
+      "css": "83e9e965a61506411047d1a41cee2b8d7cbb14d5069bca81b7b38ec48287addc",
+      "script": "465797fde9536bf43a0a44b2e81c32192c3770efa83f7094070b356d2225008e"
+    }
+  }
+}

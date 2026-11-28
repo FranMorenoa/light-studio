@@ -1,0 +1,3510 @@
+{
+  "schemaVersion": 1,
+  "admission": "review-only",
+  "decision": "ADR-0071/D-219",
+  "blocks": [
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-03",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 2,
+          "maxItems": 2,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 2,
+        "markers": ["{{item.0.image}}", "{{item.1.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "3758ece1c978672c1257518057298ec83dc488d96ddbffe69e446db58dc747e8",
+        "sourceHtmlSha256": "4bcc461b810f41b19b9fb97df95125df11d6d903def4440abaf29badb0bfb132",
+        "sourceCssSha256": "458b40df486c6ef21e661134ad3a5e1386579a95e1808cc2578390a9618d5f33",
+        "archiveManifestSha256": "be8c958d4eb87bf99f0dd755da246ece2aeff66943b0352ab02de39bedfd8016",
+        "adaptationSha256": "0e1338bdd12052b5b06fffddd02e11752b9b40f9c5397abbac66e0cb7805d51b",
+        "adaptedHtmlSha256": "2c42ce870f31676301762e4f3c029b7f5cf8fa2c82bc59eabee25e74c66ac038",
+        "adaptedCssSha256": "82bc2f87464b3a66f523a9e583a106448b7cea26433d0882648f23c34562aa54"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-04",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": { "empty": "neutral", "insufficient": "block", "overflow": "flow" }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "repeat",
+        "markers": [
+          "{{#items}}",
+          "{{item.counter}}",
+          "{{item.alt}}",
+          "{{item.image}}",
+          "{{/items}}"
+        ]
+      },
+      "evidence": {
+        "draftSha256": "2523e159dd0e4da2950d71431f9ee64c7d0a3a15cbead263c21f8c350712f929",
+        "sourceHtmlSha256": "4f43d647ab7165ba3034ae98b0286b7466c494c7ecbc3af4e05fcefa9522d77e",
+        "sourceCssSha256": "9df5022a7352b6b8bc2d1df1919992c02859aee04bdc4f50df08caef65215d0a",
+        "archiveManifestSha256": "56451d4b6d3c40961eebddb4de20891acdb1ee5aaead79a33a9f8a31a73f36de",
+        "adaptationSha256": "9c598ef621043070a9609c3830684c191be84b72172c626bdc96720757d1fe29",
+        "adaptedHtmlSha256": "f6d0acf12f9d2c62ef414c1f72458bf3de644f60a7caa9857d4fea489bb3613d",
+        "adaptedCssSha256": "fc65c7ac45e8dbac430cbd629f5411b4dfb179e2a920786a0d712a1d1666cbc7"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-05",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "ece8c653cdff98375d50b0e8bdbc8e1448f37a5a2e66b35ad1ba03b243327eb0",
+        "sourceHtmlSha256": "a8d7769e23c2d7e859a47d14b20eadcc6486308c12f956c0bd6f40bb70134ee2",
+        "sourceCssSha256": "e81dfd93f5e3d4cdeb2d29f0111db7a51e0f53a3f2fa143830a50328d9e5d3c7",
+        "archiveManifestSha256": "faffd7cf63e3cb65931267d97ef4990fd79b7cae837b44afcbce3788d3112fd6",
+        "adaptationSha256": "0b743251c821593cdd72ff0f0dbd9c272e828c640ee1f3ebd74d6ed723edf263",
+        "adaptedHtmlSha256": "a8c405a52b3bd5cd5d5fd1359041cb97c32c8f300824677e7cb6b98a9c7f0fb8",
+        "adaptedCssSha256": "fe799886744b53cd237fe06854142cd02fc4d3182152bcac84b3f948e444686b"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-06",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": { "empty": "neutral", "insufficient": "block", "overflow": "flow" }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "repeat",
+        "markers": [
+          "{{#items}}",
+          "{{item.counter}}",
+          "{{item.alt}}",
+          "{{item.image}}",
+          "{{/items}}"
+        ]
+      },
+      "evidence": {
+        "draftSha256": "326ce87ec0cf674c566bf99e7e0ab05ac49ed0cf842646adbc5b3ae5e5556f05",
+        "sourceHtmlSha256": "c25c023ccac70d8277c3e10aab19d30252c0518f1d768102a6b10a04fde27eb0",
+        "sourceCssSha256": "b6d1398b0e4fb40a52c713fac9e1f3afb8fade7202456cd2b3877d8cf858e90d",
+        "archiveManifestSha256": "d92f194521753b389ea0b89f8077ec61fffe4f37e4a10cceb51ad69f0deabb13",
+        "adaptationSha256": "feb9b3a2ccf265305b5ee4d04fcfa2b640d72b52cba79e30c768e32e170cb051",
+        "adaptedHtmlSha256": "0b599cc26852bd470788e7534086db742f6f8c32e412381f55104645223011a5",
+        "adaptedCssSha256": "9de90cf21f98e9ba96a3ea61cbd692bf03a358c66acfa26735b17fd11d16adf6"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-07",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 2,
+          "maxItems": 2,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 2,
+        "markers": ["{{item.0.image}}", "{{item.1.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "3af7ed56232879de9cbf4d44234975cf393287dab16282d3fb6087d288884f2d",
+        "sourceHtmlSha256": "b6cdcdb7103bd3e7e434880046172be83d0556086255ce07f6a581351f19d89f",
+        "sourceCssSha256": "2d1ad98187c45b0844bcdc349bff657a6aed648f8eca3915f5473c897600fee2",
+        "archiveManifestSha256": "da43084b3d9f7bb7de5ab913272fa2e5f5d878e72bc6736a36781f86149f6fd7",
+        "adaptationSha256": "2333272102a12f0aae07e8bd6e40e0c82377a84bc05f1ef8e46c3e42b14c7c83",
+        "adaptedHtmlSha256": "dc04857884461f4a4fa753a9793817c8b038eace7eb0009a87bedef33a9f8237",
+        "adaptedCssSha256": "891491324047926f0478fbf5c2cd3d3ad75b41a9f75e78c8a4db845f7667e4b6"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-08",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 2,
+          "maxItems": 2,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 2,
+        "markers": ["{{item.0.image}}", "{{item.1.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "154fcd6815f223334c37973a01be7c239e249594a580fe8aba3653c3a9afc8c5",
+        "sourceHtmlSha256": "1179258a8dc92cd72cce452af166744d5ab1ad0f40348bfb624d386388fe6150",
+        "sourceCssSha256": "9dcbd6f43b951ade7c6ee4b63e625ca04f93429736781014cba20eb91f9b2e13",
+        "archiveManifestSha256": "d0a37e256cdde634b23e5259010b76f1a285d119396e09e5b37b33d30bceeca4",
+        "adaptationSha256": "3b33718843176107ae00ec733d63bbdfcd4f43828d5f83cd3a28a81247a9476f",
+        "adaptedHtmlSha256": "b76c816c1c8b098239a44a972651bc2fbaa10c9fbfb4dbbc70c1884d73775bb8",
+        "adaptedCssSha256": "d6fdf7f914b3363e35db39716ffe24f6854faf0e46d887cc58573fe1542cbcaf"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-09",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "e63dcca3f1b494e0c73d6549c4f1e79c588a3d4a57cb1f76304ed185a83ff9cd",
+        "sourceHtmlSha256": "51a6f802f3b0a5ddfb22365125e4e1339f84fd65b085ea1c023586e48fe5498f",
+        "sourceCssSha256": "89099560b24fc3dc464d17f462f5af9d1657d1a61ab54d4555a66a88536d9358",
+        "archiveManifestSha256": "601300a2d2c7bf9f686bc6a6b9cf52217652629a38271b9fe851436081eaaf27",
+        "adaptationSha256": "a01d01891580f86ab4929779e8d67fb12dcad3bbac48def8ca3dddf8132b6f8e",
+        "adaptedHtmlSha256": "a6a53143c7751544a2106d662babb3398e70cb034cb738a069505fbad7071864",
+        "adaptedCssSha256": "368b69c7c929a0b2b1c2a344b12ec624225f470e68137c117fa35759e0fb640e"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-10",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "018aa7906eb7418d67434e0a4aa8e45185fbe87165ef19118015fd19daabb94f",
+        "sourceHtmlSha256": "c1f4beb27e1a8f2914ed9eb091556f853b2133282dfc2d89315119b1319af554",
+        "sourceCssSha256": "62103db83ebbdc82ebf35aff48357f214026f98869a5f2b67a9af583767fb4bb",
+        "archiveManifestSha256": "396b7a6114af31b6cba23ee6e54babf11d9540ac4144eb1a5e2f9d9c1ff2f755",
+        "adaptationSha256": "5657d9b5d1af8f6843317cf69900963dc6add643473e02ede4c6abb8f18c1c88",
+        "adaptedHtmlSha256": "d7da1dc7fbf06ba855acbce96f7d923ae88ca4112f644056a3e34b5af265199e",
+        "adaptedCssSha256": "177bd496eb4b0e12e7a23fba8b9217adc99a524471a2b9feca81578f87c567e1"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-11",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "f8237ea69dc53086a094ec4ea5ddd9d06297efff73d18555666cff2e13efa627",
+        "sourceHtmlSha256": "ba9b29d00eb1a0c06e5f543c2a76f5bda905b89338abfef2fb4e0b24334331a8",
+        "sourceCssSha256": "04f56a93a05e262a5683f34d4e07e68ca27b97ab74d1966e8f5360dec6702b35",
+        "archiveManifestSha256": "00fc81fd498ad19dfdf015e648a8ddb019076faa30fd18d3b1b8e853a95a22a1",
+        "adaptationSha256": "4affbcb5f80121aa5d618b6fbe4c28f6eba1befd810ac686fbc657f2045ebcc2",
+        "adaptedHtmlSha256": "97d69e98da2b19279cf2caadd5b3d04d4065f5230cd982779fafeb5acae9cc78",
+        "adaptedCssSha256": "d1dc3b396dcd692a25fdb203f3f502d86278f9f6a86f56fd5321ab079140b401"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-12",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "3763980584ebe3a5e770781a732b4d823742ab0e6baa547f4b4dc2d9a904b1e6",
+        "sourceHtmlSha256": "99668b55cd4e9d0876689fc24981c096f8fa27aba47a33abc72be3a3b4fc0cd2",
+        "sourceCssSha256": "f72849264e719db3fcf1f17a38562a3201b69d4755f5a680140a074c06038564",
+        "archiveManifestSha256": "f1e0a360d6ba116d9e6516d0e49369af4dff2e9d669d85005e0c61a82e0fa86b",
+        "adaptationSha256": "ce994fadb826419628a33392ff012104cfb821cc680562cbb100d2fa05f6614d",
+        "adaptedHtmlSha256": "7b6f46fe2fd97141ac99e63d141c8aaa185df903191d24715301f18ab2583fb7",
+        "adaptedCssSha256": "1c823c254f9598a68eaf92968ffe2e0fccf3cd256bf4674694d542f7a6da7f4c"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-13",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.alt}}", "{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "5e3c6dfae97fbdf06a429116fc1c71ecdcc3af74a52c77ecc78f3ca7a12574ee",
+        "sourceHtmlSha256": "0237dfa73536aeed0f9e0a18b749c8a40afb35d28cc3c163a66226f400151e69",
+        "sourceCssSha256": "481eb0b3392b1e5252f7a5a610e605e3774d52b8270268e06882373236736def",
+        "archiveManifestSha256": "375ce9ea75ba3ac7cc59d008a293aedcc7be681f0ae075491f65bd8eca4c0620",
+        "adaptationSha256": "185c021495813e47583f8a1d6177a453be5a41e7c977942d74c6c5ff343f9c5e",
+        "adaptedHtmlSha256": "eacf7de2f3de8fb24d0026db745a85952565fa99c1101bd6a2aa4a704ed4d6d4",
+        "adaptedCssSha256": "4aa9789ebba7f76ebe73aad62919f482bbb240a6eb14f17efb3bfac26e588803"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-17",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": { "empty": "neutral", "insufficient": "block", "overflow": "flow" }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "repeat",
+        "markers": [
+          "{{#items}}",
+          "{{item.alt}}",
+          "{{item.image}}",
+          "{{item.counter}}",
+          "{{/items}}"
+        ]
+      },
+      "evidence": {
+        "draftSha256": "1785b9f872553f6a7fa7b677cf2c790a03ed418d1cced2db8328fe8ecdeebeee",
+        "sourceHtmlSha256": "1ddc9b0716fec1bfa8e96304b191254526eb6745bbf6715fe11ba92c94000b03",
+        "sourceCssSha256": "89ef7374ea9c8d5278b1bb17f489c02726867ca523f534af116d20e49eca5656",
+        "archiveManifestSha256": "ef71ac9e6ee916a28c68a5670c579796236b34c920a76cc5317f2f113b74fa53",
+        "adaptationSha256": "7c36c6a7f8876f3abf0613ef6f1394925b423af831b577e21330ec473f232a92",
+        "adaptedHtmlSha256": "e4b5610f7f4c9ecd858c8c3b2b0788fe8ce9d3ffd5d9efb0756977a1febb8326",
+        "adaptedCssSha256": "20a8efc2074f5f1052cbabb4cc50cf0dff5f1efaf7c0287b2089c3bd673d216a"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-18",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": { "empty": "neutral", "insufficient": "block", "overflow": "flow" }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "repeat",
+        "markers": [
+          "{{#items}}",
+          "{{item.counter}}",
+          "{{item.alt}}",
+          "{{item.image}}",
+          "{{/items}}"
+        ]
+      },
+      "evidence": {
+        "draftSha256": "2840be3ac1f97626bc19b0621c3d0819b755ae5f10511378e6ec8df79a1d32d6",
+        "sourceHtmlSha256": "928fa4aae30896adf6b7d01d17f5089907ebed2a03294e03c512ece4a180a428",
+        "sourceCssSha256": "c30aecfbecc88def01905b69ee46b68b7460fc8e117ed85700e9667c103410a1",
+        "archiveManifestSha256": "9b609e444c0ea84650b2a57212a1348b1789e749b1ee0842424ac6e53409f06d",
+        "adaptationSha256": "7c1c4f583923c6797f6836ae40c99ad47e17eeea9f6486057757ebe94a962887",
+        "adaptedHtmlSha256": "b4b24f9670042335bfcdbe534b13440373bdd3c622c172c475f1b521848a2bd2",
+        "adaptedCssSha256": "ea8bc615e014d6a8eec3788717de907d39c0d8596c0ed508aae53b9bc27763be"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-19",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "f498e1a59d62cf30339408a6737f342f3702dbe30eb99b024a2e330d3a702b07",
+        "sourceHtmlSha256": "07bb40c6271681a744afb10d9b2e97964b2fbf1aeb3c238ed99987feb544e955",
+        "sourceCssSha256": "6e846843eaf0aa485a14430bddf1a5926367b8d766e8042229a3952bc055c3c5",
+        "archiveManifestSha256": "917b88954d5b6dbc537159986a727333a178c57348aaea11e8f4275151157056",
+        "adaptationSha256": "a5348336438f09488276ff692c2916c9ae0347810360c0101df98fdbf7dc8b64",
+        "adaptedHtmlSha256": "715c281b8aaf0081f32d911eb00689ca7d3f38e35a16e1a1e32aea24c27d6757",
+        "adaptedCssSha256": "7e568a2ed60890f445a2b730c596df6ea6f4b0aa0b3ea6c2a0ede137c535bfb7"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-20",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "651b6e71dec28abec187183305fe1671ea2214a7997ac166a048cc8ab14d589c",
+        "sourceHtmlSha256": "2503dcaa95b0a18c1fc25ea2f2098b75109a92012c9baed039f9d59b6a395ba0",
+        "sourceCssSha256": "0a3fd8c05a38bb7c8fdfecb25c34cbdca7c9b3dc75d9bdca5e1d0f3c367a921c",
+        "archiveManifestSha256": "9c8f74a3e51bfa9adb6df7dd1bcf9564dd2cc372f4225f5fabc3ea2996302a76",
+        "adaptationSha256": "1fdca58418502ce57670922867387d9fcf7b3adc4016e113ae5c1fbcaba7c127",
+        "adaptedHtmlSha256": "4be20ef9abf7e339eb6b7188dd87544ecf9cafc6bf04c20ec18283105579a82f",
+        "adaptedCssSha256": "8ab3d5d93b1a6974d6c6cec921aa386be423d088b95603e65e794cf10cc078d5"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-22",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": { "empty": "neutral", "insufficient": "block", "overflow": "flow" }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "repeat",
+        "markers": [
+          "{{#items}}",
+          "{{item.counter}}",
+          "{{item.alt}}",
+          "{{item.image}}",
+          "{{/items}}"
+        ]
+      },
+      "evidence": {
+        "draftSha256": "6d57ee7209d3acf06574a33aa0db7ef687341f615d7f0923c2bf826f726d5246",
+        "sourceHtmlSha256": "73e8fcd68eb60b8eb1ec241b99f77d3a63005c78d0d465cf4615c87393b4ec75",
+        "sourceCssSha256": "eef63dbd5505e63df5947fd4b2b24b8971bc1188be06603864fdfab7cf47315f",
+        "archiveManifestSha256": "380597be82a57ada647aa6c7a385685bd04b714e0dc911e67b9b269fcf50d4e0",
+        "adaptationSha256": "20fb00995065fe93ed89c83d68c4c608774a447701feb082d3c7250483887862",
+        "adaptedHtmlSha256": "610b05168b16d7d56a0ce8466618f7d267b5b6987ca0cdf8e97779e0ea2c1baf",
+        "adaptedCssSha256": "655278eafee8640ace8f442b943dbcd36ffb7f800d91f017f6ac339dae8c7da1"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-23",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "c2514f50b56acca29b5aa291cbe35e0a9472b14814015c10ad392babcd6b6d91",
+        "sourceHtmlSha256": "dffd88ad8fa78f7ce5b3e6617ef94e56856af673c5185a27ccd6cdef945849a6",
+        "sourceCssSha256": "68d6ac43675c40ce9dbca26420c8eb13f50c8cf7fcb8847a1f4a18763632795d",
+        "archiveManifestSha256": "1b50e4b15d07662eeda7db738ad0ae8f262bbf284daa93b804ba639dd9bf26a4",
+        "adaptationSha256": "4455e9ca5bba7573d1d1e3f45d46ebe03255a78a91cc6cd4f3600894ebbcd239",
+        "adaptedHtmlSha256": "eaa546546befbca1bb2557c4b8135dac1f9cccce34888b2237934149b9e8d9eb",
+        "adaptedCssSha256": "2c5e2332d9acf32db167c32bb3e5da459f18d60c6063687aca391965f8e9cd22"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-24",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "1f3e30b11766ba66b1b48ea21b20c192d2591e21e15f67a25b69bb44260db79f",
+        "sourceHtmlSha256": "9349c1f28dd2999dd14dfa9ef0c76072cf0dca6433d888c4cddd423f56302113",
+        "sourceCssSha256": "066376e2928469b892a0c35b3b70a075917527ddb2eba4312fd8f22d2b410c5f",
+        "archiveManifestSha256": "8c93c2011859d18bd2839c19f1387c69afaf3d8f239a3d83e5e640e42674af9e",
+        "adaptationSha256": "cc3a3a170e2792a120ad612b7cdf962455feeee91e5aa9ff6407c637c5076c10",
+        "adaptedHtmlSha256": "d6e6643813c4c856fd56e51830453b7760c28107605c70eb64cc334f3c437535",
+        "adaptedCssSha256": "dfed79765f1e4e1e305832c1bcbdb35bf92f3b7148096e7c8b0ce725cb903783"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-25",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "f736cad63c25b4b85daf414d4dee565c3304f792edc0bcd2498e05ba6c1f2fdb",
+        "sourceHtmlSha256": "9a6b6d069a007dbe5a4ce17199029a221656a9b5fcd1c59cb9b772b4838f7328",
+        "sourceCssSha256": "3972c806768138c376e19c327473de14f9fdfd720217b82fe02fdad4d85671d7",
+        "archiveManifestSha256": "96457688f41c18c268c2f084ae384a78a197d86ca6a3aeb1f158a9687e2c5e47",
+        "adaptationSha256": "2649c8c0556a8625ed619bb4053de4c32d537e4386d1c62a0b15f617fa9e6dbd",
+        "adaptedHtmlSha256": "b5153d22577bb726ee3a0c0009be4fee3c5b1f23c61c4254a0d2330f3ffa4f7c",
+        "adaptedCssSha256": "20b094bf302be6118d1b2a70d9d70b586afa0f7e95dd0d3c8d6b7e849d4d4f2e"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-26",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 2,
+          "maxItems": 2,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 2,
+        "markers": ["{{item.0.image}}", "{{item.1.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "17ff882a67bb4a3f9da9dc5bb20892d13f44bfc29f00d77d8c7086a4f8d203e2",
+        "sourceHtmlSha256": "80438b22a40adf9b64caf27390a53aa6bc3989f3aa9a46a6d34f52f82ff90f83",
+        "sourceCssSha256": "dd27d3358790cde365a70bb3e67a639bfd080aa88755f0d9f0036f404fe19d81",
+        "archiveManifestSha256": "f9a69479df2d0e7c249a83888f5ddddd9bd9484f7eaf8925b4048a4ed31c10b6",
+        "adaptationSha256": "9d6dc98ce47685830874f98149e69ee987225d448e63a42736ec9a3088613499",
+        "adaptedHtmlSha256": "35bd18ae28b2a23054e4e5d6d0e46f4145aa01335cb29d71fea3b1c37630a666",
+        "adaptedCssSha256": "02657945ae9a798686b3fa966fbef8bb5269c23c541e2a782b6d9aea4d89c9ec"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-27",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 2,
+          "maxItems": 2,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 2,
+        "markers": ["{{item.0.image}}", "{{item.1.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "305da36614826a726013f4fcf815a15ef89a45a30796b10c8f552b67c213d0ab",
+        "sourceHtmlSha256": "2c345236883036a3ed2fa897579e0abd8d02bd10156210ddd0fbc9c1a8cc2899",
+        "sourceCssSha256": "7a114d095c3690e40b917147820b3db96372642928bc07b79fedd269035fd9c7",
+        "archiveManifestSha256": "7cb3db3557923d5f696ac41861ed69fe195c762fe5c683d44156e89a17e8b22a",
+        "adaptationSha256": "8d474e8a51b7a905043d6c70a6a40f7c0d457debb51821e527632e7261775982",
+        "adaptedHtmlSha256": "4592433008e2494cb7e946851e86d17829b6e0a0896bf15e3aee2f3be6255dc2",
+        "adaptedCssSha256": "b42c8e82105951c931c2a78f566b5d3e582971941097440ee3708c507028e01e"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-28",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 2,
+          "maxItems": 2,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 2,
+        "markers": ["{{item.0.image}}", "{{item.1.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "8cbc91c60530338dc7cf978a8509e4b255e6d6d6a62f7130305f2e8a3e9aa7e4",
+        "sourceHtmlSha256": "1e12615fb3f2b6bf750cf522da8b195905ab42c9224bd726d9b177a3f246a722",
+        "sourceCssSha256": "9f33fecdd6e6038a2f834081a3bbcb01ac64ef9ddcf1115544e29fa5a202cb9f",
+        "archiveManifestSha256": "4830864074749becc620605cd74822cc09e7b477583a172cc4128c46e1f090a4",
+        "adaptationSha256": "be298c6295139c73cbbb060c2ae2e91902eea92e3cdabeca7a1b3f9d4868dcd1",
+        "adaptedHtmlSha256": "a2ee775c48ccdf715a8a84317c0c6e025e9de0abf195520d54b10a472da85f88",
+        "adaptedCssSha256": "f5ecd834046c86925ae45886eb2faf3bb306ed8bd24a20f97734c4c00ed5736a"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-29",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 5,
+          "maxItems": 5,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 5,
+        "markers": [
+          "{{item.0.image}}",
+          "{{item.1.image}}",
+          "{{item.2.image}}",
+          "{{item.3.image}}",
+          "{{item.4.image}}"
+        ]
+      },
+      "evidence": {
+        "draftSha256": "f5f1f969e18e4be71aaa920c05491bd81715153e905069a6aff0b35e6c95639a",
+        "sourceHtmlSha256": "736d15d1931cb4eb210648057d26f88327526f53a5a2c9b4e262049dea7a953b",
+        "sourceCssSha256": "a31f1b8a46046577fa94d171de662dee541240b56a5d89ab44549c2e97ca159a",
+        "archiveManifestSha256": "27aae72f6d7e64cce9685bfe953d4ca2dba0c936bfac2cd00a95f313d06554b3",
+        "adaptationSha256": "fad7b2e0dd226a82ace9d4bef2c31bbb8b39044dfab16dfb1e2e584a632030ac",
+        "adaptedHtmlSha256": "cd70fef92936865059fa9e5ab6c4f48a31f2717965e46755a45f2496a77c2053",
+        "adaptedCssSha256": "1e035134b715c856b42ebd7c8a3b10d5da53883f68ab093d184f67f4bda35da8"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-30",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 2,
+          "maxItems": 2,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 2,
+        "markers": ["{{item.0.image}}", "{{item.1.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "700f893020ba92462683062d940a73e860352fc237d30337b1b3a94cadb8cc9e",
+        "sourceHtmlSha256": "f7a568d8065734028de888d866cf2675c1bbd870f2e3f1cd3ac46ffd94061da2",
+        "sourceCssSha256": "476eb5049356f648827a712d4aef39143387cf6471ba5853cff03131a60f1918",
+        "archiveManifestSha256": "1394880755876ddd49b00022d1b2bc5884149362438c62c9470aa6faa90d2466",
+        "adaptationSha256": "7aceeacfb939d92c105aa7a0506fdc5d83ae13d31c7bc9c449913ddb9bf3997f",
+        "adaptedHtmlSha256": "c53af5a17eb9297365ff2f07d70d72840ea20a97dc1415bfeef2b2b4e15f0257",
+        "adaptedCssSha256": "661e3d20da1789c0ecf350256bd74ebb0605d8283fb0bb75b87489130a947ad4"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-31",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 2,
+          "maxItems": 2,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 2,
+        "markers": ["{{item.0.image}}", "{{item.1.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "9ce28311e79e85655429c47e2332dda85b2b80a3f7301f75ffb7822b1238d8b3",
+        "sourceHtmlSha256": "8efa49bcbdcdf0fd117a35761919a967e1e3092947a6e38022fb4b079a62766c",
+        "sourceCssSha256": "8047621840f6c09c053d6bca4454a7e663077b344673d4b789dab5c3c2b98115",
+        "archiveManifestSha256": "8b265ca2b1ccec2ce8dada786edd5f255d68e1e114e15be397d8c37607da220a",
+        "adaptationSha256": "28993eb274642c6f2c5e47a745ddbab6103cd5de32ceb53df580d1afd901bc1e",
+        "adaptedHtmlSha256": "1b3ae1f6e358e981b459d36ef40319708e701bbfff050912f9df6f02a34d9da2",
+        "adaptedCssSha256": "8fab163b0753f78ead5dc56fbebb7205c337b62aad546ef10cb0ce6d2d46afaa"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-32",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 2,
+          "maxItems": 2,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 2,
+        "markers": ["{{item.0.image}}", "{{item.1.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "a8064a55f837461bd83e7be7b4e46bcc9f3011e98c38efc2b6f87678c3ebda38",
+        "sourceHtmlSha256": "73dbbbcc9fdd50d433e5e87e3c627613e8623551eba0a7fa4590f4def5d3d6bb",
+        "sourceCssSha256": "bba98ae614e63b69db1008c5accabd5c81843f37a7ae1217e6e2e2e984f4d3d3",
+        "archiveManifestSha256": "83968e5c67aee477bb0e833968e868cdc85c672c7b1266fc401f6e872dd88072",
+        "adaptationSha256": "8a4c4c33ed92c6098f0c318cd423fe8923bd6cd41c1635bf6242949c35963289",
+        "adaptedHtmlSha256": "69b2791b7ec35e3b51baf21cdf657139b198213b48debac50b555e62497d8506",
+        "adaptedCssSha256": "7afcb89fcd78c563cbc28aca6da7a461a701b579eafcceb8d262647b3c926003"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-33",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 2,
+          "maxItems": 2,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 2,
+        "markers": ["{{item.0.image}}", "{{item.1.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "bdd64bb75cd01aeb4417aaa66a9bd01bcf6ee61c2b2256e9363812ab0385bcd2",
+        "sourceHtmlSha256": "73b9073f6df85fb37f94e74db8b664f7dd1e77e87c25bb75de50a99300657f1e",
+        "sourceCssSha256": "2b5500ae9f6673b46e6b4a206b21c8b8aa19ccae0cee9a560109e996e963dffd",
+        "archiveManifestSha256": "05149bd83673ae369683d1b0c16c194cd799d9ae804343eb9140193e342110e9",
+        "adaptationSha256": "e345edb761c245c2edf0cd216308e061d0e7a52d913e1d99794a32e6553040ce",
+        "adaptedHtmlSha256": "163408824ee7e85f35224026e5287be7d1fce8c54a1a2a0311714c2701617711",
+        "adaptedCssSha256": "13dab8ecd0b30d6b585a072021c0a15d030bf98e82a0b18f1053b0a1ff42dd99"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-34",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 3,
+          "maxItems": 3,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 3,
+        "markers": ["{{item.0.image}}", "{{item.1.image}}", "{{item.2.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "de361b3b1f28850cdef1ee4fc4797a19480ca5be04e5d9dfec2caf413c6d48e4",
+        "sourceHtmlSha256": "de2ce9e73116a9275149ede82d578fd01a6cb674fddf6b34b29a9344df496326",
+        "sourceCssSha256": "2db58dfbaaa0dbfef7390b8f9783e8d1bbbe9eddbebfe4706f8592a7e9fda854",
+        "archiveManifestSha256": "fcbaa275e986cf52437868bec1e4397d5454f86bce7334fc50e776e81911a38f",
+        "adaptationSha256": "f4b3ceca68c8bd9aec34f30336a41adb9c015b75844d5431ae801dbceccf8965",
+        "adaptedHtmlSha256": "45a2b84c16e5e821ff09d85a7f8d409102a93df7cb66b16161b851a003202b0d",
+        "adaptedCssSha256": "499b0f53f46bd215d873232fe914e5c66215e6380a394b2806b751806a9f8e70"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-35",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 3,
+          "maxItems": 3,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 3,
+        "markers": ["{{item.0.image}}", "{{item.1.image}}", "{{item.2.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "ad5fbdaa7165b9c7613b8b96980d398591c43dbdbefce7459206e6d7efc48d9b",
+        "sourceHtmlSha256": "eeb677334279f46304db4e259a891834459934d7d49b32a04b70e8ed14703e47",
+        "sourceCssSha256": "b2a600231c5d13f02872691e32c57ffed26503c4020c3097fc104c59b95fa35d",
+        "archiveManifestSha256": "b868c64c64b8d1836e3528d434e8439efb6ac102f40440784cb724292c3a6180",
+        "adaptationSha256": "78048758aa300fdb34cdd6866469623aaaa70b9cb07d833d04d663220cb05f17",
+        "adaptedHtmlSha256": "388b44d8d46b37642f694d49f08bd56e6ed6807bd39ab111e4ef875d1d24d2b8",
+        "adaptedCssSha256": "8ca58e281564ddd7b4202ebb41ffdea8bd805726b2974f4d83709170e78d5479"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-36",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 2,
+          "maxItems": 2,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 2,
+        "markers": ["{{item.0.image}}", "{{item.1.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "415e88a8069d169defe6d0d0b2012cfce1184ec2a868ddb4470c407b5406704e",
+        "sourceHtmlSha256": "b504b22e7477c15fa69bc7bfd2fcee0163bb786674954ba0623f34ece9e6908e",
+        "sourceCssSha256": "0b15887b69d947488c46d5870bba45390ab893aa97a46ee8605514fe81ddcde3",
+        "archiveManifestSha256": "ba28582eaf61e330fc76302b0770db8c13ed733c1a7976924dc03fb5c69d0c60",
+        "adaptationSha256": "55b94ecf84f81f6d1596d4f09c493d7a8e20fb71207bcf96da6e24df924e7436",
+        "adaptedHtmlSha256": "a9cefadf62692d82878f82d4b7e274f3b7259e29b9293a7d5aa02c6cb9ef6f20",
+        "adaptedCssSha256": "1ede1c8ad4e98f9efa8c154ecd73915fda1f5feb7a66d28da2597aeb269605e8"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-37",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 3,
+          "maxItems": 3,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 3,
+        "markers": ["{{item.0.image}}", "{{item.1.image}}", "{{item.2.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "2e0bd77ddeda8ba6e871ac03a9081cfe1e7ddb74a26603e1937ffec89540cbbe",
+        "sourceHtmlSha256": "435f5a5c2cef59929939e30dc10d462c8297b1f91604d4cbfc005290e2ee3988",
+        "sourceCssSha256": "ad34f0f9915d55c565e8d7722b73f26e0b06403179946b49e92559765ad66980",
+        "archiveManifestSha256": "a4225122a10f9a4e39f7b3b57401b169540233ac215dcd4bfca682d8ec0da18b",
+        "adaptationSha256": "07b9355c8b2c0a159eedfe6292944f3f9f8b3f83ad1fc786892969bb4e720488",
+        "adaptedHtmlSha256": "e4764966afd1a7e64386f785f05091a47000f8ed83bdb7e9bc20af54f9ebbeeb",
+        "adaptedCssSha256": "33f06006701801b7e748680aede5d448d478013047886ba7c0e4abf75b25f716"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-38",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 2,
+          "maxItems": 2,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 2,
+        "markers": ["{{item.0.image}}", "{{item.1.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "836f4c5a4398a5770e3922e6f967d2954424f0bbb2b7bf17c86adf9730e80859",
+        "sourceHtmlSha256": "a246251353b1708ffdf568739a7a7499ffeb49ae1a5f1066a3c2c71df7358b1a",
+        "sourceCssSha256": "e371db44cd27a67d845e20b4251d538639b839703b7d13f568984aa23486ca57",
+        "archiveManifestSha256": "92c511f3332846b7969ba2633769056f7a97495a0243ed5742ccaab31440393e",
+        "adaptationSha256": "86dea1bf07e82e9fa711b9b380a783b402a62981ec09f64dd0f3b4aefa495d27",
+        "adaptedHtmlSha256": "fa42da1d7ae12a734329a4432392ff95e27f0e5f3b87eb7c5a1f39ac574533c9",
+        "adaptedCssSha256": "59137b0012a74d2a931bdd5809df79aa8cafae295792491ab6d2e6845823fc1d"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-39",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 2,
+          "maxItems": 2,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 2,
+        "markers": ["{{item.0.image}}", "{{item.1.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "cd8132b07e85644a5b744f5c82060e6ba16670d79de349990266ab9a3d5923cd",
+        "sourceHtmlSha256": "02ff6a98102a299c7e7e8b7f10527865308beaa2972857eb74a347cb6f1488a3",
+        "sourceCssSha256": "7c46abbf85162452ff7fe0fbc9a44732eea803fc707f6652db9a588cb27b45e8",
+        "archiveManifestSha256": "84d401f01902312b72f8b0804ffa055c7fc59167e3d2ff7a42a9fcbf5f739b7d",
+        "adaptationSha256": "b502b83bf0dd0de200eb607ed1eaffa13f77b3352b539cffaee371a4f1113b9b",
+        "adaptedHtmlSha256": "abc04d6d2521ecca49eaee39ba8a97565c54e91fed08fcd530ad94caadb3bdd8",
+        "adaptedCssSha256": "355a209cb3919cbacb6bc60bc7f36a2a275a7c403166c10c0c10d7dab2820a7e"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-40",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "a373a14b11c352b97da25c25d3855cf53dadfc12d0bf8a3d7b57e02e29480783",
+        "sourceHtmlSha256": "e287c3f203c3ed9885807b48dd327a62b09d6560957d850a8c1143c4da95eb5a",
+        "sourceCssSha256": "2271ebd966164611bc65d573918c6bb1b8e34b006cd7d3ed5f04bd51af5da9b2",
+        "archiveManifestSha256": "9cec567a019aa9990a2d2125e251613bd41ab0ae6bd6c8a578e7a3cdb3ba88c2",
+        "adaptationSha256": "0438edff488ff0fc6ecdc6e9250101b2c2c52a98cbd5ae0a785cbaac2fb78f10",
+        "adaptedHtmlSha256": "b552b7c3f49e81d820cf8bda4e59a7574455269b399ddbe935205cf1bf34ebf3",
+        "adaptedCssSha256": "eb23e3e8542ad2683ab11dece9ff14871956de92712e7afd94ef4d88fdf0e238"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-41",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 2,
+          "maxItems": 2,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 2,
+        "markers": ["{{item.0.image}}", "{{item.1.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "53c1702699537175301429099aa67eff0f2b5d3e8e245c2252847cff25adbe6f",
+        "sourceHtmlSha256": "64b45f0bc26b6117656cfcd1d75b251e96681dbb02595278c5234cd29e9b58d3",
+        "sourceCssSha256": "348afd5e7fc7198b77468371c6cba2c898cc9371bc3069ad1d318aa18e0a4eee",
+        "archiveManifestSha256": "5e57040137deaff8ace5a39672d16b41796c11895f7e5167362fe2c783cfedba",
+        "adaptationSha256": "93147f6035f9e596ac47d90e852819ffd3e1cc8e2f49f7f8c7bde1e9f7c317e2",
+        "adaptedHtmlSha256": "b5cc881e0c4ca31a7fff9f0a66627cc981ea6a12bbb461f734d232efd96ee5d2",
+        "adaptedCssSha256": "63bfee1edcb3d2268721b0d68d9cf5833fd84e48c7b7e894c775f82e6cf258b5"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-44",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 2,
+          "maxItems": 2,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 2,
+        "markers": ["{{item.0.image}}", "{{item.1.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "6fdabc1da59dae8606b0e2a0cb53f905d537e767870f6e4cf4caa4d8ff63f785",
+        "sourceHtmlSha256": "e2bb68cf936846fc7186e4f13f1b8214dd863eaaf47c362c7e11eefd07612736",
+        "sourceCssSha256": "81f35e6a92a19f1a4ece74ce0f63b6688cf89e9c1958fa8723fb5c1fb256aa18",
+        "archiveManifestSha256": "e065c86ef1b24a89e18b3e801e080d47dc40fec6a8b25bc9ed63fbc6d42062b3",
+        "adaptationSha256": "a04ceffb24478419b7311cd245b5990c66ade05778f01d0a8f423c789a405d1f",
+        "adaptedHtmlSha256": "f3947931db484edb61023260fa5ac91c4704ef16a8891dee019d4d2fb99ed78b",
+        "adaptedCssSha256": "51ef69662f9df6b6bd98fab58112d0e9c354fa694cdaa3f55ef269b11d7a2a17"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-45",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "89915e1b6c2167cba7b6e2eab47f852ad4ea962951e8487bea38c06f6e70ffa4",
+        "sourceHtmlSha256": "9d479915152ee4abac93a44798fc59bc8f29006e5161ac2b93db8e18790cca49",
+        "sourceCssSha256": "cd9da842039e015fbe267d4f69c5c38e30c60b4fbf98929ad170f5bb19931c49",
+        "archiveManifestSha256": "e5520e247c8d9e013f142f314d3608e54226821636a035c4069e2f3ea056f4de",
+        "adaptationSha256": "ccbf887ce9e306cdadb4d27786dabd8d4e6cea21a0e16f371f98aee88b471dd1",
+        "adaptedHtmlSha256": "e912d1cf0b0c36d00b999f5b9a70467b4f3e01582d1e04def4b74693bc4a7f40",
+        "adaptedCssSha256": "db4ce100bfb36fdb9480439ec3b8e6d5279cd3198b6f37726b4e8597bedde433"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-47",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": { "empty": "neutral", "insufficient": "block", "overflow": "flow" }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "repeat",
+        "markers": [
+          "{{#items}}",
+          "{{item.counter}}",
+          "{{item.alt}}",
+          "{{item.image}}",
+          "{{/items}}"
+        ]
+      },
+      "evidence": {
+        "draftSha256": "d2b231c7ef2f6131bc229614fca96b3def33f8a76f99b7ce3ad32d60220239ae",
+        "sourceHtmlSha256": "f3ff7809f9f383a1e3de616f8773dc9adfc5198e8a028a8eb6bcdd8c3668f842",
+        "sourceCssSha256": "a7aebe7526a25f5b23e25b123e7690c20181ab503c6fa568b7c3c12d443c98a1",
+        "archiveManifestSha256": "7499241a1e3a15cdc1a3510200d5808d39c034ede1de80e66ca42ec097d40345",
+        "adaptationSha256": "4cfaed52e0a6b85b97ed56fd751ca2a0624278e5f62a5d3ef2da72b9ab350fda",
+        "adaptedHtmlSha256": "55ede818827e60c409ba7add42af77c47abd33934b0cdc014c3ee74c321b7e98",
+        "adaptedCssSha256": "b15d7227c69cf6f476b7b6fd0c5dfdc46a836fdfc08ff0336ab1320ae1d84344"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-48",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 2,
+          "maxItems": 2,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 2,
+        "markers": ["{{item.0.image}}", "{{item.1.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "6a88dbdf0c83c857120410f73473660c95d2ded9f6b8b905f8ddb494618369de",
+        "sourceHtmlSha256": "5c730afbd5f9dda62eab8a761829fedde3fb01dce28c39989bf3ca133f203586",
+        "sourceCssSha256": "6e94caf1774e7f3e44eb3a6babf458b74502b0d5051569b6d308e0e73883105d",
+        "archiveManifestSha256": "5b8e468cb43b697e862df9f5f57d6291924251ebb24267c6d8274aeb41e29d99",
+        "adaptationSha256": "afba056aa59dc9bdef7fd19ec0aec6b8c0736cbe2fded28aadeb236c588cca62",
+        "adaptedHtmlSha256": "8e78b651ca54cc2f703fc3bc096e2d7ba6e4e3ac38c3211188a94ca4e8e3ca9b",
+        "adaptedCssSha256": "1038bbe1b971e1b85ee2564fdad0de86ff3a40d1274e82dd517fb5b7fd1e6177"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-new-49",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 2,
+          "maxItems": 2,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 2,
+        "markers": ["{{item.0.image}}", "{{item.1.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "3d89fbf58fa4ad9eb97abceb9bf9c405981d362987bb99ce49eeedce18d82548",
+        "sourceHtmlSha256": "ea0c9466aa315a4353ddbc148af7c638bd2e12e99a9e981d3dc359255a8d2dd2",
+        "sourceCssSha256": "dd3b9cc1484ff90ed00fb3483c4b630ef9af5a3bb0f336e068b632c8063a927d",
+        "archiveManifestSha256": "bd3029bef8fe3a1c095092c5395c85d8ab0603f7dc89812b7cf2fac69f55cae3",
+        "adaptationSha256": "ac1ac9145087cfa5fc1886febb7547d0a6958813d536cd44efc70ed53e07b3d1",
+        "adaptedHtmlSha256": "9790929a8d7942601a7702a67da6dafaaafd781b387661b5eb9e78ef3ae058d3",
+        "adaptedCssSha256": "2cf6e0dfd2de90f276c49c6a8cd52be6e449a5083e25ce81158bceb82ce34faa"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-old-17",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.alt}}", "{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "3ad59714e8c9a15d5a840089ec76f8deef4c5253931692283668aa7a44ab9bfd",
+        "sourceHtmlSha256": "edf126601cd60064cae6e93b99004f5098519c54ef38a61b049c91cfdce4271f",
+        "sourceCssSha256": "5d830086bbc347c8d4f8faaa537b95ea0696451f43e44163135cbe33af5d05e4",
+        "archiveManifestSha256": "24b6881314f71540f96c4922a9ae5d3f97ed6f7dffb56e52b72c5bdc1fac02a5",
+        "adaptationSha256": "45f1bf18263def375f87338f937f3381f78278d3a0ce7c6a3e929632812b2bc6",
+        "adaptedHtmlSha256": "c3596cd14f11b180a19ee37e550c119ba4004002f670478f2c53f54ac41c2542",
+        "adaptedCssSha256": "1f82cf4bc6658d54b6211e42abd374c8dd7c286f36e431fd28274e5d9643cd70"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-old-20",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.alt}}", "{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "fb1bb46d3eaa6cdebd0c64ed3387e6c749a44bb91d4d377ad01a4981ddf47edd",
+        "sourceHtmlSha256": "baea2cf74b651c1575973c946f262e56d9a73bd10c9b06b5bbc0f7b4690568c5",
+        "sourceCssSha256": "250cffe95861dd5e1805174751cf5a04e6d513038c6d097c0e84de01f553f473",
+        "archiveManifestSha256": "138f92213c33192b06561b257eb147b805c658bb3184cac2c45c34706b6cc2d7",
+        "adaptationSha256": "a97fc6c44d041d18026f0246d66cea2632e57d977c501ce7d06de438530e8e7a",
+        "adaptedHtmlSha256": "b07e97d5da26eca27be371b0d8005536add66e08a1372465e034d0d33ebd9562",
+        "adaptedCssSha256": "1815fc42bf6bf763e002ba4754c60e36da5bababb995a5a47aeed13d22a5e43e"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-old-21",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "5ed33a9db1dc60d83265bf3de29ac5ed2a3bd27e6e0618ddddea9b03275d26cd",
+        "sourceHtmlSha256": "057dbf9df38a3217c7119ce4539d69ef8317b351c357d6e162977c4d235070e1",
+        "sourceCssSha256": "e767a653feaaed0956d40e75d469e56c03732c62ac7bef0a5b497225bcf786a6",
+        "archiveManifestSha256": "0ae8e8dc186d513ef60fcb7eed036a64aae79de46680e620c486672e47ad4d9d",
+        "adaptationSha256": "13119bbc4e30a042fd0bba9e3833892bb6451cf42dad4ef615228efc722560b1",
+        "adaptedHtmlSha256": "b9c3afdaae26ae6fa767c58e4e986ba79bf8e8a51d33a5ce67df6687c2f42ce5",
+        "adaptedCssSha256": "64d8b10b8b0bb7fd160b62e056633068e7cf4813ef9bf27a4c0110e5ce144ee2"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-old-24",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "7ca10861ca93a819ade53d140fad385a03bc575dc58ebb7af7b017a2c8bffbac",
+        "sourceHtmlSha256": "ba9b29d00eb1a0c06e5f543c2a76f5bda905b89338abfef2fb4e0b24334331a8",
+        "sourceCssSha256": "04f56a93a05e262a5683f34d4e07e68ca27b97ab74d1966e8f5360dec6702b35",
+        "archiveManifestSha256": "56ceb9aa5175b56587ed4e0c72262cc4b8e30e1885a7c31cd2158dc4d6d7e8d9",
+        "adaptationSha256": "e00bb5a242b35583ec8e64d52d33912f2f13f6aaff99dcd18e3a93ba54c19b57",
+        "adaptedHtmlSha256": "d19fc5c5133f3228089d062291da8aac19e6b9a7269cf62ce605799f25baf950",
+        "adaptedCssSha256": "5b77ccfef06a8a81bc2b760ae467824ec9d603cbacc8dfb5ae87ca665e30857f"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-old-25",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "d5be9b3166f211ecb480bd2c7b75739ef25ba3ff09b32068ed7c608893688ed9",
+        "sourceHtmlSha256": "99668b55cd4e9d0876689fc24981c096f8fa27aba47a33abc72be3a3b4fc0cd2",
+        "sourceCssSha256": "f72849264e719db3fcf1f17a38562a3201b69d4755f5a680140a074c06038564",
+        "archiveManifestSha256": "1c3d4514487117de7c887aedb12cbc6610b4e1010b5b91fc352d616812c05017",
+        "adaptationSha256": "f22af337c379208657ad929fc7ff58434d1da5b852193f910985373096cfa839",
+        "adaptedHtmlSha256": "aa19e93c686af1fb1dc5c536a6582e363b5952659feb80628c7fdb273e89e230",
+        "adaptedCssSha256": "f88e5b9bd173b0f0a33a8618db0a0ed45ef1942c7c03d17b3bdeee4c31e61c51"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-old-26",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.alt}}", "{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "ab7508379cc6accc1c3bb9fdef97204972e88ff7020e148482e5a47c1c281db6",
+        "sourceHtmlSha256": "0237dfa73536aeed0f9e0a18b749c8a40afb35d28cc3c163a66226f400151e69",
+        "sourceCssSha256": "481eb0b3392b1e5252f7a5a610e605e3774d52b8270268e06882373236736def",
+        "archiveManifestSha256": "b3cf2bb9d31f9e54d2c52323b4be9fdaf5ec00a9fbeb12c26eb978427f7507de",
+        "adaptationSha256": "542b2f357727fac9bdac687ae78f68522071f8d96f3459e4575ce4a9447c2daa",
+        "adaptedHtmlSha256": "3a454a2ddad463b3d7cb4af4bb314241227932f14b34870dd64b491d73a8ad17",
+        "adaptedCssSha256": "28d37bb3ad14b56a1eb8c0eaec7ad35d049c7e5e844bac3f7415ce4402486cf0"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-old-28",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": { "empty": "neutral", "insufficient": "block", "overflow": "flow" }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "repeat",
+        "markers": [
+          "{{#items}}",
+          "{{item.counter}}",
+          "{{item.alt}}",
+          "{{item.image}}",
+          "{{/items}}"
+        ]
+      },
+      "evidence": {
+        "draftSha256": "0bb94de5c0e358457be2866f74564af537f5071eecdf181855168a7adf258052",
+        "sourceHtmlSha256": "f3ff7809f9f383a1e3de616f8773dc9adfc5198e8a028a8eb6bcdd8c3668f842",
+        "sourceCssSha256": "a7aebe7526a25f5b23e25b123e7690c20181ab503c6fa568b7c3c12d443c98a1",
+        "archiveManifestSha256": "797391d07bce3a8322dd296e2c6b446bdeee0e577fc7091582b669938d6f5d12",
+        "adaptationSha256": "d081dde611273fc77545bddcfd3d9edea69a3ec84b127c371e156fb709b57ff8",
+        "adaptedHtmlSha256": "4187cd323914c81bd3ba7a3373d210e64fbdeafe27f230592a6ddf576f2a107a",
+        "adaptedCssSha256": "c6bbfec4c75b9f52a1dfd6f2e4e9ce408d459c5199eeb8b69cedd9563b230392"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-old-30",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "27a96a11100416563e591a0088d4c8568f80c99ee6582bdcc9f8d0c64bf42588",
+        "sourceHtmlSha256": "9a6b6d069a007dbe5a4ce17199029a221656a9b5fcd1c59cb9b772b4838f7328",
+        "sourceCssSha256": "3972c806768138c376e19c327473de14f9fdfd720217b82fe02fdad4d85671d7",
+        "archiveManifestSha256": "149804f2cf46bfe80ad9b6a33225d35f74a877b502cf87ed3115a1600e13008c",
+        "adaptationSha256": "9aa6e12ed1656e9db3639bdca46201c149282ba99eee1420047391c0e32e2968",
+        "adaptedHtmlSha256": "07808f33dea1d0b5d8a5822c28002d32e480c2a4b3f7a4522609acacfedb37fa",
+        "adaptedCssSha256": "91d8fe7800c8f7d7859a4dbd68974c00a8466128c9d403259e9c7a6cc244cce8"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "fp-old-31",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "context",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "members",
+          "fields": ["members"]
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "744af06c1368969ffdb46ef4c924a829f33e124356d986c4f34e8f9723fc3a5a",
+        "sourceHtmlSha256": "9d479915152ee4abac93a44798fc59bc8f29006e5161ac2b93db8e18790cca49",
+        "sourceCssSha256": "cd9da842039e015fbe267d4f69c5c38e30c60b4fbf98929ad170f5bb19931c49",
+        "archiveManifestSha256": "cf3d0eaebeb95f235fac63cb1769b3ad5760214942fb784c03db6c2efeb8ba43",
+        "adaptationSha256": "65f51ca46e855f9bdc8133fe1bbc625ddc5e8117a115e81b83213aa442e2f641",
+        "adaptedHtmlSha256": "d761dad266d8113440ed822a55a8a99241e7b261a429e3ffccca4dcb148640c7",
+        "adaptedCssSha256": "8a4e82356ba33b6472d148bb866dd055f030d48ea261bd16b09f9d273f67e088"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "wf-old-01",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": { "empty": "neutral", "insufficient": "block", "overflow": "flow" }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "repeat",
+        "markers": ["{{#items}}", "{{item.alt}}", "{{item.image}}", "{{/items}}"]
+      },
+      "evidence": {
+        "draftSha256": "beceaf7ce67121ad7c4d783394ed6b9d34b47e54992c546ec60811267b488f45",
+        "sourceHtmlSha256": "50f6d556a8cacaee09931bacdef059fa3102e15e03140197f6e8261c74863e38",
+        "sourceCssSha256": "d0ff9b104c694e75284242292d5f9d0d14dd4304c8d6a77e7f3413cffc698b29",
+        "archiveManifestSha256": "90a4d8c520e90976fe02bd472093ae377eebb1a161888b460c7612ecd8ede15e",
+        "adaptationSha256": "45350a32f9cbf3b8db3949d841a17e955c4fafeb1198e36d183cca5a4f7c6c3e",
+        "adaptedHtmlSha256": "5b00511544bec2fb8e11742709ecec99f7e3c4cd71f4af1ab3900721ae818130",
+        "adaptedCssSha256": "057dcb30dea42ac115a38a77036848c8328b3d4572631261af2647c2a31c23a0"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "wf-old-02",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 22,
+          "maxItems": 22,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 22,
+        "markers": [
+          "{{item.0.image}}",
+          "{{item.1.image}}",
+          "{{item.2.image}}",
+          "{{item.3.image}}",
+          "{{item.4.image}}",
+          "{{item.5.image}}",
+          "{{item.6.image}}",
+          "{{item.7.image}}",
+          "{{item.8.image}}",
+          "{{item.9.image}}",
+          "{{item.10.image}}",
+          "{{item.11.image}}",
+          "{{item.12.image}}",
+          "{{item.13.image}}",
+          "{{item.14.image}}",
+          "{{item.15.image}}",
+          "{{item.16.image}}",
+          "{{item.17.image}}",
+          "{{item.18.image}}",
+          "{{item.19.image}}",
+          "{{item.20.image}}",
+          "{{item.21.image}}"
+        ]
+      },
+      "evidence": {
+        "draftSha256": "62e6176cd25c612b896460397aaedd56afdc14e4fcd7549b093fb40f63b0211e",
+        "sourceHtmlSha256": "8fd895033a5ddbc25dfc34c2932685ece8c815d668eb85a5b7683742c558f58f",
+        "sourceCssSha256": "29cc8f334717f64e40f7ae74accc072b183236d7f8c8a077cc788598443da497",
+        "archiveManifestSha256": "dbc5578b522ea836a20e26cad4f727141d4ed731c2a1c04907b61d1b47626564",
+        "adaptationSha256": "246113bbc3b967e4d0c992f2c5ccd64aa0fd92c5a9f0ff0d9967bc23325341c7",
+        "adaptedHtmlSha256": "109590191a23283a0f5f11e83e1d922ee88dc8b16b29cf574c1d90bbf14d7b41",
+        "adaptedCssSha256": "ae25f756b7a2f38a3afdc9e3082200efa0f65c4b85252bca1eaadc32fd6de437"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "wf-old-03",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": { "empty": "neutral", "insufficient": "block", "overflow": "flow" }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "repeat",
+        "markers": [
+          "{{#items}}",
+          "{{item.alt}}",
+          "{{item.image}}",
+          "{{item.counter}}",
+          "{{/items}}"
+        ]
+      },
+      "evidence": {
+        "draftSha256": "01c16ed2a5c65cedce303f62ba156af3190db620e739622ca335a566e3e15b4f",
+        "sourceHtmlSha256": "749a2e3fe9ff93491cd544332f9dfe38b66573cd4c7b06ee7da87e09eecd4158",
+        "sourceCssSha256": "70fc5f3fc2dfd30620359e1e96f6f866310f2a2de651ec630a5b2f382f24d416",
+        "archiveManifestSha256": "5db32271f0d1d7e61c98cf4c45f46a81b88f109ae7e2eb41e1133e4977e0c29d",
+        "adaptationSha256": "ef6be1c9e26df5fff309a7ecc0e1e4ea0aa7bde69d9babb1262b4d3c3430a6a5",
+        "adaptedHtmlSha256": "bc0702ce05a6ec8d4048743953df7c94cbfb99fa9ab081467e19468eca985130",
+        "adaptedCssSha256": "941efa5c0c72a6a006bd59870def308df885b221f703bb3ca8890157b71b6ce3"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "wf-old-04",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": { "empty": "neutral", "insufficient": "block", "overflow": "flow" }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "repeat",
+        "markers": [
+          "{{#items}}",
+          "{{item.alt}}",
+          "{{item.image}}",
+          "{{item.counter}}",
+          "{{/items}}"
+        ]
+      },
+      "evidence": {
+        "draftSha256": "5a9ba5fdf2b27a9ee48a0e6e169375b38fd6c2470ff35cb411b6ad07669d803d",
+        "sourceHtmlSha256": "f21460c6a9a2cbc9532edc69ce0996841ece01fd8606c51d23f1ea899b9d861b",
+        "sourceCssSha256": "83e9e965a61506411047d1a41cee2b8d7cbb14d5069bca81b7b38ec48287addc",
+        "archiveManifestSha256": "83bbb7340741e97f85b251b5d32074388923c9f6e7b50640a6ce17028b3b868d",
+        "adaptationSha256": "7e7c9465ce743193566ec68c4f6f12e934e810d2889103873ab2a3d307e1abac",
+        "adaptedHtmlSha256": "f32905283738b0163012e03f1b3b8193c9a1e79022cedbceee6dc541e10d8f02",
+        "adaptedCssSha256": "4e19e357ce02f23e054ab12de0b0a4e6cb46e6c64c6c0e16ead750730c8adfa4"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "wf-old-05",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": { "empty": "neutral", "insufficient": "block", "overflow": "flow" }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "repeat",
+        "markers": ["{{#items}}", "{{item.alt}}", "{{item.image}}", "{{/items}}"]
+      },
+      "evidence": {
+        "draftSha256": "6766ee83f485b7629adc1ef5b2238293ad793ae4ddefde92286115226aa10da2",
+        "sourceHtmlSha256": "1bcb1f82d221c1b1456c845f5422fe233039700f6d851c0b1a80e5e25642f4f7",
+        "sourceCssSha256": "2d4aef1130758cd7dfffd02e5e2486092b1c0ad2504a947cc410f2828afe5522",
+        "archiveManifestSha256": "abf36e2e4e96f8049679819fb00fb7adff340eae9c5eaff6df5f5aecd2f0ba11",
+        "adaptationSha256": "bc7694a98ad3137743a52db4304751128987a82b4053b2c2b1bfc9c0bf0ec3a4",
+        "adaptedHtmlSha256": "87f71ebeb77cd6135c53fc2dbede98d98a6619358bcea0e5ed4163bdf91ab4e4",
+        "adaptedCssSha256": "46a71251c3a22fd701208b4d5374a961f65f5000133be1e0a48cf0df16b64ed3"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "wf-old-06",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": { "empty": "neutral", "insufficient": "block", "overflow": "flow" }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "repeat",
+        "markers": [
+          "{{#items}}",
+          "{{item.alt}}",
+          "{{item.image}}",
+          "{{item.counter}}",
+          "{{/items}}"
+        ]
+      },
+      "evidence": {
+        "draftSha256": "0959a3aeb7908f5f36d7b98e704c1ce52f15b4c8663eb0af5284748c43eeb84d",
+        "sourceHtmlSha256": "be2e9367882a7d7d1d67015f2e84e911b9a9524a5b81c4aad895a09a3f5ff89e",
+        "sourceCssSha256": "6396450fa8fef3fe5f51d3cf6ff41aef1f7e23d2327151778ccdc597fd67ed92",
+        "archiveManifestSha256": "3bd952bc9fb4157640a043216330373b5d78316739bebf2e6ada4926a8a7c3a0",
+        "adaptationSha256": "475d660e28e10a7dde73dc7d1a61e86b8428a7563deedfde4c28a0f84b1260c4",
+        "adaptedHtmlSha256": "8f92c75a52638d4796bfd480926ff0fab394e6dee13b3f21b04b5593db89682e",
+        "adaptedCssSha256": "2620a5376ef3c1ca55f576b532308ce72612e9976fbedc25fe83f0e5072b0015"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "wf-old-07",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": { "empty": "neutral", "insufficient": "block", "overflow": "flow" }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "repeat",
+        "markers": ["{{#items}}", "{{item.alt}}", "{{item.image}}", "{{/items}}"]
+      },
+      "evidence": {
+        "draftSha256": "43486e410731f501b2dff1051531d0f7f80aeaec44c6e7a5735e86f3beeca17e",
+        "sourceHtmlSha256": "b01dc9cf7b335de8d4330f350eb40687238c45f7cd21ee73a42d9f523702f94c",
+        "sourceCssSha256": "d220eddfee887dee14bb036a86d6cf58be46c6750e822e22ee038a661e25b5ca",
+        "archiveManifestSha256": "70614876dc2cfd724b20fa5b0739441e88aed53a19c63a066c8bd7646800d233",
+        "adaptationSha256": "dc814780280881b4ec3ba6693b0686fb8f6e9d5af75341717988ebe426a088d3",
+        "adaptedHtmlSha256": "01341060115fe8d8ddc061a721afea5d489d4c09aeb55ff9aed02a6d510027ad",
+        "adaptedCssSha256": "b9b518495d333c55f55c3b1b9ff2075c901c52abb148a7147bb007a434eac0d7"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "wf-old-08",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": { "empty": "neutral", "insufficient": "block", "overflow": "flow" }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "repeat",
+        "markers": [
+          "{{#items}}",
+          "{{item.counter}}",
+          "{{item.alt}}",
+          "{{item.image}}",
+          "{{/items}}"
+        ]
+      },
+      "evidence": {
+        "draftSha256": "e6a65ed6285a6282bcd2cbd43125fae7de1e122f950aa020120c64fdf7dd0e6b",
+        "sourceHtmlSha256": "23876aebaca877dd73417c5cfa693a2db14436e713d73652806235d85db4c6c3",
+        "sourceCssSha256": "69b7d9866a9227575aabca7013eaba78937c28f5126fcc86a4a4e81637f26aba",
+        "archiveManifestSha256": "f450ff0080728b2311a971bcbfc0804e35cbd5f6d03d4048b6b65c5bd14069e4",
+        "adaptationSha256": "c0bec27db722593a2a51100990d39064f9b7cfdfe19fb96050dfb7fc4e345ac5",
+        "adaptedHtmlSha256": "f941427e2731a32e1f61a44005a2e9b9cff0ece8d9cdeba15029ed5070482153",
+        "adaptedCssSha256": "a210e0cb3fa1236ae9f00276cbb93451adc467612c0e87410ec7f255d3d87006"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "hl-new-50",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "0375d711c75aa61efd205c59565e76da9ae501a053ea817bd6863238fd5f0ec9",
+        "sourceHtmlSha256": "0b33e79e85296e69daa7718c4288140c4cb1fa4a2ba29cac6fc8f5199308b176",
+        "sourceCssSha256": "dc62c750c4580eb62407013401dd4c1e76d6cf74a7f7a48c13eaa69200e1ac70",
+        "archiveManifestSha256": "cc52feb6bfa6b3d3a8dbf45083e9e70f2af0e506a061180db53d826d2bc6d99a",
+        "adaptationSha256": "b83c2d6f9ce3529f2f6bad967a56e776d3f501676caab058c167aaac5113bfcb",
+        "adaptedHtmlSha256": "7ddd44bdd135d88a21960210dae96fd3ee29d4f530f7e230f1c19d24ffa6f968",
+        "adaptedCssSha256": "8843376cdfc13588ff605651989ff915d0cdb0eda0769cbc24bb67ca1e345058"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "hl-new-51",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "e5ad5ec12d62c0777e60fa309722a9f9461a450e4bc2ee3f249d994b7c997c2d",
+        "sourceHtmlSha256": "c6dde08b64121030ea302936255621f8854fb72ae4da8d2afea0a03f91c33436",
+        "sourceCssSha256": "e1fd7a5356b33fc5b1d1800381c56414d18eeabe87b037f4bf39479657a44e1e",
+        "archiveManifestSha256": "52dff079b750276504347d1a031a4517e91dce814d49ab3a6b275d01318f0a23",
+        "adaptationSha256": "a43377d64ad8d42eed339d51954bdfb8e805bf85e9402ab08be65355be11f580",
+        "adaptedHtmlSha256": "a4eceba754a01c665dbbd9aaa1df51f539c1f30ba290a525e8166f29d1e24c98",
+        "adaptedCssSha256": "7caad6dbaf26b448530214e1cdbefe10101c785c7eb82d031739701d89e8375d"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "hl-new-52",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "28be838f8ccdbca6f338f751750fb94c079c1741eec85e95b91f72f448d560df",
+        "sourceHtmlSha256": "4703fdec2ec88801b7cffde610812eec3cadf4cb8f08e02079af3909a69858d5",
+        "sourceCssSha256": "d9003b49d396fe9cc097739f796c290e969f40c8a9d03ee72dc9223facf7c748",
+        "archiveManifestSha256": "ab65c123a2c8518905b4e54a853e171830cc96c3cfd42272ca2ba9f8b2a7b0ee",
+        "adaptationSha256": "3d718c2aa61f060756a40d66a6d3a4f69d25a9cd50f69b8ffbd1d04041537821",
+        "adaptedHtmlSha256": "7b3ece756aa192e56ef486b7dda1d116099f99d53b5d6906aecd9a4bf90e8cad",
+        "adaptedCssSha256": "023e8060807c0179637b219ed4b396fa795e3d76d989c3cc16c5f137adc83f6c"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "hl-new-53",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "2fe2ef66ec9a047f273aad2287f563b93cf1c6567786986aca3fd06cdcf0ca6b",
+        "sourceHtmlSha256": "5c169ccda32309ac37f2e8d8713db2a2c26a683f93b892b0be1daff26a0e143e",
+        "sourceCssSha256": "6013edbcb9ac09d348513394722a54c26fc418e491547d87f7c0205bc55ee205",
+        "archiveManifestSha256": "042d173f76aaf2d597d3e9228245a671ccb97ff3d0cd13788819b56f0400d8c3",
+        "adaptationSha256": "9988d0f6e04705072cebd39e3658e4531d60426de4da64c571966b54e88f6001",
+        "adaptedHtmlSha256": "79598b0cb0fdf35fdc9954cb4cdfb430d2f4d819581195522723508783b3af14",
+        "adaptedCssSha256": "09d3fcd3ac8484b71eb22a53470ab1ae50a95bbeb6006045dc87e4494d76ba8f"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "hl-new-54",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "7e5c89ec26fce1ece2dd7ec167981ac5e75802a4e247dd4e0237923517698cab",
+        "sourceHtmlSha256": "2689ed9e2701c244172df61d4d8d2e4828e7806722cccac606df587dc8655004",
+        "sourceCssSha256": "e929c25df66756d3b0af21e2757d222674b13336ba6377cbc4f5031dc3e7b0e7",
+        "archiveManifestSha256": "ffe8fca67437b334535eec28d7c752cbdf3e8d4b8ed7aa9b15d0c4c7b7787f47",
+        "adaptationSha256": "994c102ba046aed4a74cc2bbe27c30990eda898f10e61232f5d55f77cdfff771",
+        "adaptedHtmlSha256": "63b4d78a085fd131ff149ba448a02e597bae9640753f9e89d7bff42dcb66b002",
+        "adaptedCssSha256": "a6742f16e268197150788bacf65324c03a65a65a1088d0366c7048f7d097854b"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "hl-new-55",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "0c076e3a653bdea12b23cb5b71bbddc1cf5fd864b22ed5b03db108c1fb9b80b4",
+        "sourceHtmlSha256": "0b5e36f94648feebff24841bd6b7766affb89c6da4319125240ce8c3d1ce7b68",
+        "sourceCssSha256": "b95c0b9c4d67eaa8f5cbd8f2f2babd78e553a84e8cf862dc092e39398152b5f3",
+        "archiveManifestSha256": "56ff8de3299e6b473d3d2840f21458d15faa7ac787262b300f409c52494e5c79",
+        "adaptationSha256": "fee9a6ea98b76761163d8674939e1c3578cf2edb037cb4060aea33ac2e67a754",
+        "adaptedHtmlSha256": "e2463d7ace7d2bf5b91b082cb34241f157e7d43a482f41da2b8bac6a95ff82f0",
+        "adaptedCssSha256": "744f48b9bd4d9310b6364081ae1bcb62c29b2daea55474ae0df219634ff553ce"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "hl-new-56",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "227cd5bfa93d87960f070c6001739d9889db1373ef46c2a5311a4601ecad2e29",
+        "sourceHtmlSha256": "57a93024bfdd5079e964cb269568cfe514a85c7019e264fa1fd8be80f83ab32f",
+        "sourceCssSha256": "23626d7036ff4341a3bf40bfbb745ea23af61a2c8e46bdea1d6156e5c2820272",
+        "archiveManifestSha256": "cef992e074feacecf115b8d5f3de6ad64487b7702219fc56209e0f358a665f15",
+        "adaptationSha256": "f4aab3fac912b9678de1022716822efb0fdaef58cc3a98589988314223001b16",
+        "adaptedHtmlSha256": "eb6aee014a0bfe098a6421e18f4f0aa67776bef81b7d9a4c44e3d428d23f7ff6",
+        "adaptedCssSha256": "31232dac11f2c35d589123976b789679d26f3a648010663008d0f7eba1099e0a"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "hl-new-57",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "444bddea0f3574571232853aa3e2654ac8ebf3f01413421cbf6cb564eb8862b0",
+        "sourceHtmlSha256": "514e5299cabe310d19393b5830e8e6ba5e81fa4640dc7933fa987ae6e44e956f",
+        "sourceCssSha256": "5e79eb7750466b8151b00f3d9836f48c13de3d407bd58d486e89f7d8c38edd24",
+        "archiveManifestSha256": "d095d143a6eb0538df1d92f841dbba68039ed856cb4ac1357661212d2a4b69ce",
+        "adaptationSha256": "7bcb3e55908ce31886efbf24f40640746d7ef6f58f63f40f9695d781f531be45",
+        "adaptedHtmlSha256": "8c092e891e06b921fad3b29464a6f0a64d1b33c9159a688d71cf6b4c512ef7e8",
+        "adaptedCssSha256": "3a672d1e75784fe12ce0eb628b79591572c9308a51350c10fd9358f83f16468c"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "hl-new-58",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "c30ff8a57c4827b122476fdb895b768ac28109b3a3d5a3a3ce8e5c65436e0bfd",
+        "sourceHtmlSha256": "c6751bba1a911fd91d9b80f1af8e8d8305875188b826ba6a3d4cfec730876162",
+        "sourceCssSha256": "7d8eb5af14794de30d6ce1316100d1bdecec01607b5520a6fa74602464ea743f",
+        "archiveManifestSha256": "5a04bfceeb2730fad9b709a85366fddb3e872d8b37c354930f71072385be5c2a",
+        "adaptationSha256": "5beb093497760ed9d4194eb80d46d37a0b1e425df79540202884e14d5cdd9920",
+        "adaptedHtmlSha256": "92c66b121640624bc5f07d796c1357ecff19a4ca81414505ec3078679a4ca712",
+        "adaptedCssSha256": "01985b12bed08622582bd9f7d404d1bec2bd71d01f0c3cec9514c52a8e428f3c"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "hl-new-59",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "1da64e4e91ab645a4c6d1e89165be70983d4487ed705149d7a55c1f6f1f2167d",
+        "sourceHtmlSha256": "32a437b0f2fc5287eedc05a6321dbd6e6efe30173ef0afe8a93c9e674cb45bdf",
+        "sourceCssSha256": "840623be3e4822048c2d9db988abc5ddeb515856b662a261c842bf4dc1719a65",
+        "archiveManifestSha256": "0ba7c3c6f4a0164e2e5fb643c9447d684356d6bd38984cb3a177dd46069a19ed",
+        "adaptationSha256": "d45f345911f31c7fcfa45db8d5e0de571406e833abba57af5cbd6800fe4229a4",
+        "adaptedHtmlSha256": "8acf57c0ff4dd581ab45a75e37768dff9d883b194f3ca9546dece065880fff21",
+        "adaptedCssSha256": "0eb03ff4d73eed7688eb0f572297b60da2cc02fcf3e91d6c5fdd60ff216793a7"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "hl-new-61",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "5f037a10de4ef9b60f004743ea1383b398e8bb69f8341bad264684dab0bea378",
+        "sourceHtmlSha256": "501a158b9fdb575f0a08b4201a93bf27a793bb77ee3c1ab9f1eb91b168db2532",
+        "sourceCssSha256": "ca18d70563ebd6ef357ae596e86c1959fd47a98149b15ab3814da18a688c3df4",
+        "archiveManifestSha256": "7155ce491d745c39e2b10a40b47e301cb4cbbb836dc916e91e3efba00708cdee",
+        "adaptationSha256": "2443dc387e46e8050443db90613e45ad7f35549ecf71ec2e2154e07d9a09c9a9",
+        "adaptedHtmlSha256": "a65317f806858753596e67f7b3b675551ea32de954a33e1d7af6850050efa4f5",
+        "adaptedCssSha256": "e129044ca251268e3fae31f54c0f70ba2eb9573c9b8b634aba85292349fa1649"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "hl-new-62",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "703e386101dd228cb5f0234b3d2d34d4c1015a7699fb7bf692977d07730359cf",
+        "sourceHtmlSha256": "ff353ba18118d8a648c4e68654021339095b4e6331c77c6b66272f75e8446b60",
+        "sourceCssSha256": "5afd6220642b7623605d51c4cdd2987455c75d5430e0598a246cf94112425795",
+        "archiveManifestSha256": "3818e3437cbc9216cd53a7b63af78594afd8161abc13fff62568505d1a327bb6",
+        "adaptationSha256": "ee8b0bbc0409d44efa8d0c29e8bd68dcef3d703fe6f1a5ee462c12ce1de4182d",
+        "adaptedHtmlSha256": "0ca1cdce3dbf568f9950338e519ebecb2e9edcea8d7662e752eb3aace62f3aa1",
+        "adaptedCssSha256": "701dea31dad326456a3c7d7c22df7d5c424326c1c7597e73c42e1a3b885beb6e"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "hl-new-63",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "7314a5604f9ac6bc9d273858eba863db9dff1c5e95435ae4b671143858e40e78",
+        "sourceHtmlSha256": "36c55bd34442a28563cf3445aa7f59c1acd123778703b4466731281fdbf78811",
+        "sourceCssSha256": "5a06348191acc19dd3f4b9b8bd1f5863e1b9aacd71289e4e2e4f7b007ad34b62",
+        "archiveManifestSha256": "7650f5649900b79b0fe4c869127b0b1b23cb8ac756f9f53b2888cfb0bdd30874",
+        "adaptationSha256": "6363aaf8fbc04ef3f070bde90a057eba7048e61be2af48455cc706136984f546",
+        "adaptedHtmlSha256": "1479c6be6b3ab8163753d9494e128e0c8ef05cfaba9cb4b7ee4b56b8133fcd14",
+        "adaptedCssSha256": "a9758094fa2d772f9e1b02ea2bce1bafc539f8d7e7016dd7e2ba3e8b809a5784"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "hl-new-64",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "83e4390367c43f30159098f851f6ec5b6a75c45e22c90a24b5a632367bc7e44b",
+        "sourceHtmlSha256": "887b6c8ca82782669b8f5dea9923d67259d5d2b690360f96a58a80c9d97c8804",
+        "sourceCssSha256": "ae1566c3304633dd63f4969a40565051526efdd69e28f2201a712f9c6fb83316",
+        "archiveManifestSha256": "384ecf8eb6b6c6c332e5f0ee7d53056cf9bea6854cdbe9939e407841eccbc11b",
+        "adaptationSha256": "dc2486bc777f1b189156fc69d2929a83c3bd7f591d5787b3ead8207f360dbd87",
+        "adaptedHtmlSha256": "bd0550135230dbbabb58612b171c997e495fc84e3e3c13cf0a95fe4d3a8e1d9d",
+        "adaptedCssSha256": "b178ad936cc773d79733567eb3b9b844682f09864d9569a10ea3d6ca2eedaf84"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "hl-new-65",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "084e720fadb32987d3c7db6d6be7499526c02218bbc3d8d2877ec59d9f0742a4",
+        "sourceHtmlSha256": "e48b502bc354506a69f72efaf2f43bcb8e6b9db41da6e7c4954ba1af48d65209",
+        "sourceCssSha256": "f21e5fbf96ee0bdb8cb2c0b1b97da2983928a374e7122b0a363af291bee5b64d",
+        "archiveManifestSha256": "13c7281bed2db65e803f684e834e17e5d3297ba5a45afb0518d78686ffc32d36",
+        "adaptationSha256": "c0f3b95195802a68d68e14f746e097cc73a763290a5ef415a12c29f530942a25",
+        "adaptedHtmlSha256": "6ea32ed9e5b6bc48af3786ee0d80f5872c8a2117891a2795e1b46ca8e1122539",
+        "adaptedCssSha256": "2672e3b85d63c1a14311b5be656a62343ecf7f2698b8c96921ac84d71e9d402f"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "hl-new-66",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "1d8cb6f19063a40f699c8f591df29442ce2f2eacc3185839ff99737fe997315b",
+        "sourceHtmlSha256": "8933e173ab7c9287967e7b749413686ea08f0f75af04c06c86d91e3c84c39484",
+        "sourceCssSha256": "07682068eec6ce84fdf8e722402333ac6af724418c45f3c70a7dd50c9b3dae11",
+        "archiveManifestSha256": "ed60924d73df3ec5c80be3d4261d6af013bf294be012da8f76e9acdb102e40bc",
+        "adaptationSha256": "64d227ebe56dfb302eb428529815cffcfb0003d60240dd3a58e8a5a0a7f36256",
+        "adaptedHtmlSha256": "05813dc179aff65bde1e45cd8a35788190d0369d53db67fa805e2d90dbe46cbf",
+        "adaptedCssSha256": "0639d0b08e42344e7c65eb4d2b9ae6ade7b33b752cc4587a8cd0251f7bd41fc1"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "hl-new-67",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "d4d135f4ef0f744bd5b25d98dcd92c2e3454be17b6e9239881cfabfc5c113139",
+        "sourceHtmlSha256": "18046fc2227a53e6b970486f0547cbd008d0975a525238c2a2c8b50bf4a30ee5",
+        "sourceCssSha256": "4f424cc6ff10adb5222c38375f24a779c87fd433fe3c2d62f3a93cd8791ec22b",
+        "archiveManifestSha256": "f5de579a327492ab8fbcc9e7501c1422ff9568175e1ba8245b365fbd5ac2ea5d",
+        "adaptationSha256": "5b60f3bf70d36b6bfa6a0a9b01f922b2df3dcdaa6c510b469fb5e5bd7d6ed7dd",
+        "adaptedHtmlSha256": "883d8b011c39e6ef8bffc27f0dd683e05c7b1f81fb6c1231e895f8550da613be",
+        "adaptedCssSha256": "af7a069fe788b1b816bef2e992c3a6d73ce529b75cf7754f61f8d7658b23a2d4"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "hl-new-68",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "bd55219385e8d5d2570c5107e3e924b3bbba23167a8d5e051d04a9ba9e476cbc",
+        "sourceHtmlSha256": "6576bba8d410c680274423730e9bd0083a12cba52ab2a4ea0a7251b42d292058",
+        "sourceCssSha256": "df09040124e2966e1cc5f85b8d79971d5ba9c667c83dec33502347a065adae9d",
+        "archiveManifestSha256": "63925d631700615f60c13f79adaeb8fa86cd7a712e769eaa6b01f8be45a147d6",
+        "adaptationSha256": "dc5d643380927d743f12b7061c7b76ef6740e0229daa3906ef91834f1a49615c",
+        "adaptedHtmlSha256": "05d06bb7284d402a8cf1d17d5ea65bac206e5bf3fe5c71666287109695993bcf",
+        "adaptedCssSha256": "0a60321eb562678a43765500b13a69e6ab26c2e915ca8d8fc13a51772ee4f27d"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "hl-new-69",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "538ef9e41de59170603eaa66efa42ce24ac9abd14d0feb59895495cb27fccf0e",
+        "sourceHtmlSha256": "c9974093c7212784d96fc838c0e1db809afb41926e744edd8a61a2f00602555a",
+        "sourceCssSha256": "c7f4215b3055b05cf11069229462e294b379ddc78a9a741e34d9099bd8f61d24",
+        "archiveManifestSha256": "d0dbc354eccd2ab8b4df6ad5987ed486b852de6adf57249a0d860cae8b530dfe",
+        "adaptationSha256": "7313ba5af1d35fafcd730945a04ec39ea5aed303ace5db792b2d0692a47c0e4c",
+        "adaptedHtmlSha256": "3d55ee70f4f2ee8ebc901ab38d939a5ff4272f3d0ea2893a75e7698ae5ffe837",
+        "adaptedCssSha256": "2bc4d872001f9f49e8ac9d64d52bdf7dbd8efc070bdb88bf340569e1c9694702"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "hl-new-70",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": {
+          "minItems": 1,
+          "maxItems": 1,
+          "empty": "neutral",
+          "insufficient": "block",
+          "overflow": "block"
+        }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "indexed",
+        "imageCount": 1,
+        "markers": ["{{item.0.image}}"]
+      },
+      "evidence": {
+        "draftSha256": "bfad1b450ac84c7f1e0d076b8bab502789e33f59a79d5e45c91b6a196972adae",
+        "sourceHtmlSha256": "25101e737f2f49f8aa811ab7a9a75b5617b4e806e6ea167f12251cceb2b6694c",
+        "sourceCssSha256": "5a2d2f44af98d3e8c9ebf33d84d2e96f8c0c8c443dadd0b76af9779bdcd4dcda",
+        "archiveManifestSha256": "ff0b539c337cf11b23d4ba75bad63b24398f1cd2140eee01311519c427128408",
+        "adaptationSha256": "b9972148418bd0c271de1db94634f9886e5e72ac6ea27a3bb428e564fccd6be9",
+        "adaptedHtmlSha256": "e49c68bf41e043941df186f4388eda70da29fd56e7ad14bb72beae7a4c81d964",
+        "adaptedCssSha256": "aeb4deacf2c4922d097027d25ed69f934ec217e8db27568dee2d22ad82eb0272"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "wf-old-09",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": { "empty": "neutral", "insufficient": "block", "overflow": "flow" }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "repeat",
+        "markers": [
+          "{{#items}}",
+          "{{item.alt}}",
+          "{{item.image}}",
+          "{{item.counter}}",
+          "{{/items}}"
+        ]
+      },
+      "evidence": {
+        "draftSha256": "76fd971e10b96c6572d5c20ecb9d06d275949c88261d268858900e6f4bb04d9c",
+        "sourceHtmlSha256": "a4fcc4c6322a951584749df6cdb49ac451eaa14bee5a113785f1a88979b40855",
+        "sourceCssSha256": "18dcce71b9ea04b403da8b86a1b80398a535fc6531102e43cf2a12ba52902b09",
+        "archiveManifestSha256": "dffa6a87969abdd4a4a2efb5e7210326166f8af12727f580d6ed3a52e3e91e7d",
+        "adaptationSha256": "8e1215f009348f42de5711fb417e97937a3ebe26d2a4c34baf47b50c069e5a4c",
+        "adaptedHtmlSha256": "52c8fb13cec1cde60f1b675373b62c0ca4a6c017d3ad1fa7c10f0db0149f1499",
+        "adaptedCssSha256": "796c004aa36fa3d5ce0ca5a07a291d67a5b527913e9d09166fb4bacdd4ac21df"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "wf-old-10-mosaic",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": { "empty": "neutral", "insufficient": "block", "overflow": "flow" }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "repeat",
+        "markers": [
+          "{{#items}}",
+          "{{item.alt}}",
+          "{{item.image}}",
+          "{{item.counter}}",
+          "{{item.title}}",
+          "{{item.index}}",
+          "{{/items}}"
+        ]
+      },
+      "evidence": {
+        "draftSha256": "2df3f943418915cb8b9dc1edb0a89089c37c2e081fdab40462a89d8a99e10b9d",
+        "sourceHtmlSha256": "b8b18e217e1d626822290ef5a44124f420f35660da20056807f5a47e401cfd2e",
+        "sourceCssSha256": "47b7c54b9c985f8ecd33ed0450ec90c6b8d01f34d6d3bfb2470ffd4f5755068d",
+        "archiveManifestSha256": "d4a0489a59d656adcb91080df3c3cebe21ba63804d606a3d4405ffa4a1fc688d",
+        "adaptationSha256": "573a6253fd076a36c6c40c8f29b056d73aacc93f767e005387fe60ceb402537a",
+        "adaptedHtmlSha256": "f2e4a9672b889ddc26d9bbb08ec196a26669bd040798887b915e74c26707171b",
+        "adaptedCssSha256": "cf938f736ae2519c4f90cae77dd3135c6bf65281fb7f5218e554987f691e3498"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "wf-old-11",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": { "empty": "neutral", "insufficient": "block", "overflow": "flow" }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "repeat",
+        "markers": ["{{#items}}", "{{item.alt}}", "{{item.image}}", "{{/items}}"]
+      },
+      "evidence": {
+        "draftSha256": "86785301e4def263bd48f88bfa83300b9f3c08bd0d2824e77b3e65de0e39339d",
+        "sourceHtmlSha256": "70a74bd87881a054bf6c66072eab4c2f4b4c0add24ef4e63c3c73c53ba2dfb7c",
+        "sourceCssSha256": "61a55b484159f8454c456830ca62e4a25cad32f6117b5363314459e09185458b",
+        "archiveManifestSha256": "de8adc82317d99a28d85c372f64acd6e730c10f3b858dfae61e63faa9e7c5f02",
+        "adaptationSha256": "c841a66153474640e3b1b065f52a817973ee272c442440fdce272c1b26d26844",
+        "adaptedHtmlSha256": "71121c37734dcf6fb75a1da847edeffcb1cfca8ac55c1f6071f1f8b0a840636b",
+        "adaptedCssSha256": "701b3c44cd72a8015a1e1bf7faa25f7a79a329fd9aae643a7470ab92bfc9cb37"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "wf-old-12",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": { "empty": "neutral", "insufficient": "block", "overflow": "flow" }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "repeat",
+        "markers": [
+          "{{#items}}",
+          "{{item.counter}}",
+          "{{item.alt}}",
+          "{{item.image}}",
+          "{{/items}}"
+        ]
+      },
+      "evidence": {
+        "draftSha256": "2f9d8ecac0b238bbf353782156c1a5fcedb24df25aaa60eeca1b7f30fb8278cd",
+        "sourceHtmlSha256": "c2fe10ca844b4c18334af3726d5d6b5a43b51e0fe1affc363b4e5ad118a8392b",
+        "sourceCssSha256": "55ed779295cb8af00d861a02c7b4abc7ec746a4a0861a4b4f1f40b81f6186e23",
+        "archiveManifestSha256": "df24dba6aa2813c58f0557750dabf40657e357219cca549205c215fa9cc27890",
+        "adaptationSha256": "015d2cfd6c07c1cd57604c4514ce6e2d26769be3cc33900cd53bd97c8c766413",
+        "adaptedHtmlSha256": "43b1ee140d86bf0a2e712d9ec2f134990cc067ef894ad05db4300343327f087b",
+        "adaptedCssSha256": "66d7a2c103b8f0a8fa482251ac646f013fc3956a9d0dd0b30de72ead62e771e8"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "wf-old-13",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": { "empty": "neutral", "insufficient": "block", "overflow": "flow" }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "repeat",
+        "markers": [
+          "{{#items}}",
+          "{{item.alt}}",
+          "{{item.image}}",
+          "{{item.counter}}",
+          "{{/items}}"
+        ]
+      },
+      "evidence": {
+        "draftSha256": "324f0cece295e52c431eba86ae317b24790c896e03a911c8b091b8958e5ee726",
+        "sourceHtmlSha256": "bda3adcb79aedb7c615c90d4c05a43c935521543b39696fe4cb090200430377a",
+        "sourceCssSha256": "66e763617cc22e750b04add30956a052ce1fbd3ea0e955ee962fb92c1c8f1087",
+        "archiveManifestSha256": "95fcc27917d62e28eacfdf5fbf61f51fb1b9ef14e9595c4f0890466388564765",
+        "adaptationSha256": "d3bdc78f5e893395f35c38d2d6c3de2beee689618fa8da7a2471a5b41b4635c3",
+        "adaptedHtmlSha256": "6dac47f7ce213701d6327bdb5abb59e07a4eb155630cd99717b0a35a57e1e205",
+        "adaptedCssSha256": "34f2abb95a0ba3bcb5a3c020c4750585b4f2170c09c5732cf749ece48f6b9f27"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "wf-old-14",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": { "empty": "neutral", "insufficient": "block", "overflow": "flow" }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "repeat",
+        "markers": [
+          "{{#items}}",
+          "{{item.alt}}",
+          "{{item.image}}",
+          "{{item.counter}}",
+          "{{/items}}"
+        ]
+      },
+      "evidence": {
+        "draftSha256": "bd3860d9d780ba792986f45f54a1e10bea0d48b88ed44fe7db876a96fad083ef",
+        "sourceHtmlSha256": "b653a9f3f36933dcfd4035fcefc4381fd1f2d89281a3588305b30f274f7c2c5e",
+        "sourceCssSha256": "4d7f8c5626222cbd26009ae5e64931b2c6457e35625da6b79ce5326d43f433dd",
+        "archiveManifestSha256": "0a381dada442eabcddbe43d106190d4de18bf255f759f2a16ed1ffdbb55897cd",
+        "adaptationSha256": "947eebcc1c66b24f864056d6ba196a7c02f4471f3760f0b1b0464ebcc8bb88fb",
+        "adaptedHtmlSha256": "f37a07b9bc197b30cdaafd8703e7ed906637fbc422c824d5b89572f5b248d00a",
+        "adaptedCssSha256": "e266abe3ba6a44cbdf4adde902f8c0b239c35ea3fe83806fec8cf1a21c12a96c"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "wf-old-15",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": { "empty": "neutral", "insufficient": "block", "overflow": "flow" }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "repeat",
+        "markers": ["{{#items}}", "{{item.alt}}", "{{item.image}}", "{{/items}}"]
+      },
+      "evidence": {
+        "draftSha256": "021654ca3bcff5dcbd3af9551ea4afba13690798d02a016a1b9a39c5fcc04766",
+        "sourceHtmlSha256": "56293a5c15d1b6757e3026d2323574d3a044aefb98cad96098198a0653771109",
+        "sourceCssSha256": "ec3758255e945d21a5b1bb447c53ee8df4d82a4f928ca086c76a8d3c3b09c8a1",
+        "archiveManifestSha256": "c4739ca8eaf03ca72fd04a936a4d865d29f7a99735a67260f159e004f253c441",
+        "adaptationSha256": "8953ed6385d13d65956f5f4a9ec36c303ed43ead7bf72d66b83a0e660ffd6c7d",
+        "adaptedHtmlSha256": "fe395ae13ad7f5038ed6120087b083a5b17b93a92332cc7583800409f8e2a02e",
+        "adaptedCssSha256": "bff94cf06486fc6c41e2b049de221c5b5a6e6a55cbdbb02e8c6a4b81892b61cc"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "blockId": "wf-old-16",
+      "blockVersion": "0.1.0",
+      "variantId": "default",
+      "admission": "review-only",
+      "inputs": [
+        {
+          "name": "items",
+          "type": "works",
+          "required": true,
+          "role": "content",
+          "localizable": false,
+          "expand": "cover"
+        }
+      ],
+      "contentRequirements": {
+        "items": { "empty": "neutral", "insufficient": "block", "overflow": "flow" }
+      },
+      "projection": {
+        "inputName": "items",
+        "mode": "repeat",
+        "markers": ["{{#items}}", "{{item.alt}}", "{{item.image}}", "{{/items}}"]
+      },
+      "evidence": {
+        "draftSha256": "5d8564bfba1461a324543ac31e116268894ee5b156b3c046ef301919ec77698b",
+        "sourceHtmlSha256": "24a8f4f4768e4495cdecdfe10227c1a0e3eb61bd74b9792e8553ae442478bb43",
+        "sourceCssSha256": "cbad999e44b164cd87f0b7c496c6e4661fb7017433fe4ceace91a36634459fe7",
+        "archiveManifestSha256": "0e2eb3693b9ea469a4cf6d673dbc939efa9ff7680f1573f560ba043d125feef4",
+        "adaptationSha256": "ec39d4ae3506ecd8af794d0dc7d27ff1da8100ce444ff0b3718ddc8af4b1d238",
+        "adaptedHtmlSha256": "1a484e8f16012ce14c5c728fba4dc5d80bc5de8e845443909e696c09931a8385",
+        "adaptedCssSha256": "b49564789f03537c8320e725b9f51392c426e59bc858a78c7b050271bdf00229"
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "fp-old-19",
+  "kind": "detail-preset",
+  "name": {
+    "zh-CN": "旧批 19 · 1 图",
+    "en-US": "OLD 19 · 1 图"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "feature",
+    "copiedFrom": "apps/site-runtime/templates/feature-plate/layouts/fp-old-19.html",
+    "sha256": {
+      "html": "fcbc5941910fffa11d713b56b36b73089c5bb28e36f6fba21f7af2ab0b96afc9",
+      "css": "8c12c58e4272cbe7d52ccc167d37232fd8dd4a082971da7718d32ee00a4cac71"
+    }
+  }
+}

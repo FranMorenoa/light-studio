@@ -1,0 +1,17 @@
+{
+  "id": "hl-new-65",
+  "kind": "custom",
+  "name": {
+    "zh-CN": "新批 65 · 标题 140px",
+    "en-US": "NEW 65 · 标题 140px"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "headline",
+    "copiedFrom": "apps/site-runtime/templates/headline-monolith/layouts/hl-new-65.html",
+    "sha256": {
+      "html": "e48b502bc354506a69f72efaf2f43bcb8e6b9db41da6e7c4954ba1af48d65209",
+      "css": "f21e5fbf96ee0bdb8cb2c0b1b97da2983928a374e7122b0a363af291bee5b64d"
+    }
+  }
+}

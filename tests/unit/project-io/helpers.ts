@@ -6,10 +6,11 @@
  * 不在测试里手写一份「另一套真相」）。
  */
 
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { PROJECT_FILE_NAME, type Project } from '../../../packages/project-io/src/index.js';
+import { makeOutsideRepoDir } from '../../support/scene.js';
 
 /** 一个合法 ULID（26 字符、Crockford base32，不含 I / L / O / U）。 */
 export const ULID = '01J9Z6Q8V3XK2M4N5P7R9T1W2Y';
@@ -18,13 +19,15 @@ export const ULID = '01J9Z6Q8V3XK2M4N5P7R9T1W2Y';
 export const ULID_ALT = '01J9Z6Q8V3XK2M4N5P7R9T1W2Z';
 
 /**
- * 在 `tests/.tmp/<bucket>/` 下建一个唯一临时目录，并把路径登记进 `created`，
- * 由调用方的 `afterEach` 统一删除（测试不许留垃圾，也不许碰真实仓）。
+ * 在系统临时目录的 `psb-tests/project-io-<bucket>-*` 下建一个唯一目录，并把路径
+ * 登记进 `created`，由调用方的 `afterEach` 统一删除。
+ *
+ * r111：不再落在开发仓工作树内的 `tests/.tmp`。两套测试/两次运行共用固定 bucket
+ * 会互相删除（migration-history 的 conflict 用例因此超时 + EBUSY）；仓外唯一根
+ * 同时保证即使清理抢跑，Git 也不会向上发现父仓。
  */
 export async function makeTempDir(bucket: string, created: string[]): Promise<string> {
-  const base = join(process.cwd(), 'tests', '.tmp', bucket);
-  await mkdir(base, { recursive: true });
-  const dir = await mkdtemp(join(base, 'case-'));
+  const dir = await makeOutsideRepoDir(`project-io-${bucket}`);
   created.push(dir);
   return dir;
 }

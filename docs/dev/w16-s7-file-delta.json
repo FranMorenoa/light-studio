@@ -1,0 +1,268 @@
+{
+  "round": "W16 S7 工程终验最小闭环",
+  "date": "2026-11-07",
+  "worktree": "E:/project/code/Photography/w16-s7-acceptance",
+  "head": "ef29e08581c124ae2ff48f40c2bfced289c624a0",
+  "committed": false,
+  "note": "逐文件职责、前像/终态 SHA 与本轮测试证据；入口有重叠处不跨行相加。只列本轮 hunk/新增文件，S0～S6 继承增量不在此表。",
+  "files": [
+    {
+      "path": "tests/unit/project-io/migration-recovery.test.ts",
+      "status": "new",
+      "responsibility": "迁移恢复 6 条：v1 只读字节不变、写中断逐字节恢复、恢复幂等、failed 不二次回滚、已提交恢复无操作、地址/正文/章节链接/原图闭包与指纹",
+      "preimage": null,
+      "finalSha256": "c0d4ac343acccfed584f8b7a87bbbba9a31e6441d9b8121bd33dab6693133832",
+      "tests": 6,
+      "command": "pnpm exec vitest run tests/unit/project-io/page-compat.test.ts tests/unit/project-io/migration.test.ts tests/unit/project-io/migration-recovery.test.ts",
+      "exitCode": 0,
+      "logs": ["migration-recovery-first.log", "migration-recovery-final.log"]
+    },
+    {
+      "path": "tests/e2e/migration-recovery.spec.ts",
+      "status": "new",
+      "responsibility": "Studio 先只读规划、再显式 v1→v2 升级；地址、正文与图片闭包",
+      "preimage": null,
+      "finalSha256": "4888d77fd859d1757c5a8f7c5a8ddd78a2c16fb6ef3a632a2eea8d624760d916",
+      "tests": 1,
+      "command": "PSB_TEST_PORT_BASE=4820 pnpm test:e2e tests/e2e/migration-recovery.spec.ts",
+      "exitCode": 0,
+      "logs": [
+        "migration-e2e-final.log",
+        "migration-e2e-final-success.log",
+        "migration-e2e-cleanup.log",
+        "migration-e2e-final2.log"
+      ]
+    },
+    {
+      "path": "tests/unit/desktop/resource-closure.test.ts",
+      "status": "new",
+      "responsibility": "打包资源闭包 6 条：extraResources/packagedLayout 对应、生产启动注入、生产族发现与 black-gold 0/0/0、预览落盘路径、机器绑定扫描",
+      "preimage": null,
+      "finalSha256": "b57fa096661c641a57dc20aa4ca3bd20961e0b2ae02092b7d91fceaed6d4c2cb",
+      "tests": 6,
+      "command": "pnpm exec vitest run tests/unit/desktop/resource-closure.test.ts",
+      "exitCode": 0,
+      "logs": ["resource-closure-first.log"]
+    },
+    {
+      "path": "tests/perf/block-resources.test.ts",
+      "status": "new",
+      "responsibility": "G-12 样式/字体资源边界 4 条：构建时延与 RSS、按页资源闭包与去重、增强同源请求/失败隔离/就绪时延、库体积与保护树原始总量分列",
+      "preimage": null,
+      "finalSha256": "0048b088d4d801df356ea1e746219a008265fa2617f929b67f54d2fc3a434800",
+      "tests": 4,
+      "command": "pnpm perf:measure",
+      "exitCode": 0,
+      "logs": [
+        "block-resources-first.log",
+        "block-resources-final.log",
+        "perf-measure-final.log",
+        "perf-measure-final2.log"
+      ]
+    },
+    {
+      "path": "packages/project-io/src/migration.ts",
+      "status": "modified",
+      "responsibility": "最小修复：recoverProjectMigration 对 recovered/failed 状态直接返回，failed 仅在 apply 已恢复 preimage 后写入，避免二次恢复覆盖恢复后编辑；不改公开契约与 P3 政策",
+      "preimage": {
+        "path": "C:/Users/fzp/AppData/Local/Temp/w16-s7-strong-20261107/preimages/migration.ts",
+        "sha256": "bdedd06a95e6919a9a3eecce605c5d1871c675200818203d424f5cff4f64c5c7"
+      },
+      "finalSha256": "64582bfe2c3e70c1b946889fd5f44b352b89b435c69e44d35abf92fcd2e6464e",
+      "tests": 14,
+      "command": "pnpm exec vitest run tests/unit/project-io/page-compat.test.ts tests/unit/project-io/migration.test.ts tests/unit/project-io/migration-recovery.test.ts",
+      "exitCode": 0,
+      "logs": ["migration-recovery-first.log", "migration-recovery-final.log"]
+    },
+    {
+      "path": "scripts/measure.vitest.config.mjs",
+      "status": "modified",
+      "responsibility": "性能测量文件串行（fileParallelism: false），避免 G-12 与资源计量互相争用；不改阈值、不改测量口径",
+      "preimage": {
+        "path": "C:/Users/fzp/AppData/Local/Temp/w16-s7-strong-20261107/preimages/measure.vitest.config.mjs",
+        "sha256": "4d8c72d182b14b28be4533588a357d36a80f5ef99835eaee5e4d0a95127da29a"
+      },
+      "finalSha256": "104d8a4558fbb5ef637468337b97a0f27801c20ab84895e308f0e8aedd054e86",
+      "tests": 8,
+      "command": "pnpm perf:measure",
+      "exitCode": 0,
+      "logs": ["perf-measure-final.log", "perf-measure-final2.log"]
+    },
+    {
+      "path": "docs/dev/w16-s7-strong-execution-plan.md",
+      "status": "new",
+      "responsibility": "本轮目标、架构取舍、文件边界、原子步骤、测试命令、回滚与逐项验收表",
+      "preimage": null,
+      "finalSha256": "b749f8f95b1a21e900d3711597c8de24db712bccc809bc3addb2bba7941a831a",
+      "tests": null,
+      "logs": []
+    },
+    {
+      "path": "docs/dev/w16-s7-acceptance-matrix.json",
+      "status": "new",
+      "responsibility": "101 项矩阵：逐块源档/适配/review 证据，机制 101/101、review 85/85、拒收 16 not-applicable；新证据与复用证据分列",
+      "preimage": null,
+      "finalSha256": "16feb50d91571557ab5296327c4cf70cdf6173b46bbdf251f755ced2c8a3eeea",
+      "tests": null,
+      "logs": ["matrix-generate.log"]
+    },
+    {
+      "path": "docs/dev/w16-s7-strong-evidence.md",
+      "status": "new",
+      "responsibility": "稳定终验入口：命令/退出码/数量/日志、场景与测试分列、首败修复、阻断归属、并行写域、保护与依赖核验",
+      "preimage": null,
+      "finalSha256": "a83341f9d4890063dfbceee3b16080143867d245b7afe9cda0e35d11f4068514",
+      "tests": null,
+      "logs": []
+    },
+    {
+      "path": "docs/dev/w16-s7-file-delta.json",
+      "status": "new",
+      "responsibility": "本文件：逐文件职责、前像/终态 SHA、测试证据与回滚口径",
+      "preimage": null,
+      "finalSha256": null,
+      "tests": null,
+      "logs": []
+    },
+    {
+      "path": "docs/records/2026-11-07-w16-s7-perf.md",
+      "status": "new",
+      "responsibility": "G-12 平台/样本/方法/原始值、B-02 方差告警、库体积/按页资源/网络请求/桌面资源四层分列",
+      "preimage": null,
+      "finalSha256": "3b5fd9726406ab32897154a857008fc21f30dda8fdfdb9464d9536850073f20d",
+      "tests": null,
+      "logs": ["perf-measure-final.log", "block-resources-final.log"]
+    },
+    {
+      "path": "docs/records/2026-11-07-w16-s7-desktop.md",
+      "status": "new",
+      "responsibility": "桌面资源闭包记录：dev 壳 8、资源闭包 6、真实打包/首败 EPERM 与重试、产物与资源表、冒烟 401/200/200、未执行项",
+      "preimage": null,
+      "finalSha256": "7f12b4c555dc268f7f73d90b33fb79497a23f64548ac0c166426e1a000ab1894",
+      "tests": null,
+      "logs": [
+        "desktop-e2e.log",
+        "package-full.log",
+        "package-full-retry.log",
+        "smoke-packaged.log"
+      ]
+    },
+    {
+      "path": "docs/records/2026-11-07-w16-s7-工作树手记.md",
+      "status": "new",
+      "responsibility": "边界阻断与待拍板项：P3/P4、字体/许可/人工视觉/生产准入、安装器/SmartScreen、B-02 方差、打包 EPERM、未提交状态",
+      "preimage": null,
+      "finalSha256": "26d61238bd4172538834c17764c1308c03db7abae1e7a7ec15d0f77385150f98",
+      "tests": null,
+      "logs": []
+    },
+    {
+      "path": "docs/ROADMAP.md",
+      "status": "modified",
+      "responsibility": "§2 增加 2026-11-07 S7 工程切片状态（不宣布完成）；§4.5 S7 条目保持未勾选并注明阻断",
+      "preimage": {
+        "path": "C:/Users/fzp/AppData/Local/Temp/w16-s7-strong-20261107/preimages/docs_ROADMAP.md",
+        "sha256": "a5308d9b7302c3a0635ba6809f78e03afcb404fab59f3389b93802fed3eeee64"
+      },
+      "finalSha256": "9b053cecb3d1688b82c07c9489a8270af57668bb2eaff9ab0ecb49a11f8d6af6",
+      "tests": null,
+      "logs": ["docs-check.log"]
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "status": "modified",
+      "responsibility": "§13 追加 Round 71：S7 工程切片事实、最小修复、未执行项与不放行声明",
+      "preimage": {
+        "path": "C:/Users/fzp/AppData/Local/Temp/w16-s7-strong-20261107/preimages/docs_ARCHITECTURE.md",
+        "sha256": "41087c2825cb5b2109d3d04a2cd1412d0d2423d3dc82a79a417d0142e0c47e7b"
+      },
+      "finalSha256": "018f65137447643bd46016e1f458ea48a3d5ff14f5a5be22d6a291d76766c71b",
+      "tests": null,
+      "logs": ["docs-check.log"]
+    },
+    {
+      "path": "docs/README.md",
+      "status": "modified",
+      "responsibility": "机械文档索引重建（check-agent-docs --write-index），纳入本轮新增文档",
+      "preimage": {
+        "path": "C:/Users/fzp/AppData/Local/Temp/w16-s7-strong-20261107/preimages/docs_README.md",
+        "sha256": "c0cbd9088787171094e8aada01995077da426c9b606626a363ac3fda5abf307a"
+      },
+      "finalSha256": "1700a3492550a5201da8f49b491914f9300771457c68be8eb24aa8fbeb5a8ef2",
+      "tests": null,
+      "logs": ["docs-index.log", "docs-check.log"]
+    }
+  ],
+  "ignoredOutputs": [
+    "apps/desktop/build/icon.png（打包时重新生成，gitignored）",
+    "apps/desktop/release/0.0.0-ef29e08/*（三件产物与 win-unpacked.tmp，gitignored）",
+    "tests/.tmp/pkg-studio/project/*（冒烟夹具副本，gitignored）"
+  ],
+  "preparationExcluded": [
+    "docs/dev/w16-s7-inheritance.json（准备增量，不属于本轮业务实现）",
+    "docs/dev/w16-s7-strong-prompt.md（任务提示词副本，准备增量）",
+    "docs/README.md 的既有准备增量内容（本轮只改机械索引）"
+  ],
+  "rollback": {
+    "principle": "只撤本轮 hunk 与新增文件；不以 HEAD 整文件覆盖继承成果；不实际执行回滚",
+    "newFiles": [
+      "tests/unit/project-io/migration-recovery.test.ts",
+      "tests/e2e/migration-recovery.spec.ts",
+      "tests/perf/block-resources.test.ts",
+      "tests/unit/desktop/resource-closure.test.ts",
+      "docs/dev/w16-s7-strong-execution-plan.md",
+      "docs/dev/w16-s7-acceptance-matrix.json",
+      "docs/dev/w16-s7-strong-evidence.md",
+      "docs/dev/w16-s7-file-delta.json",
+      "docs/records/2026-11-07-w16-s7-perf.md",
+      "docs/records/2026-11-07-w16-s7-desktop.md",
+      "docs/records/2026-11-07-w16-s7-工作树手记.md"
+    ],
+    "patchedFiles": [
+      "packages/project-io/src/migration.ts",
+      "scripts/measure.vitest.config.mjs",
+      "docs/ROADMAP.md",
+      "docs/ARCHITECTURE.md",
+      "docs/README.md"
+    ],
+    "patchBundle": "C:/Users/fzp/AppData/Local/Temp/w16-s7-strong-20261107/rollback/w16-s7-inherited-files.patch",
+    "verification": "先核每份前像与终态 SHA-256，再在仓库根执行 git apply --reverse --check <patch>；不执行实际回滚",
+    "note": "前像保存在 C:/Users/fzp/AppData/Local/Temp/w16-s7-strong-20261107/preimages/；补丁仅覆盖本轮 hunk，保留 S0～S6 继承内容",
+    "patchSha256": "3a8afdeacc1bde27f0963879e5ff2dca9bf382cf4b643375dc69732c20085752",
+    "reverseCheck": "exit 0（可反向应用；2026-11-07T03:17:57Z）",
+    "manifest": "C:/Users/fzp/AppData/Local/Temp/w16-s7-strong-20261107/rollback/w16-s7-rollback-manifest.json"
+  },
+  "selfShaNote": "本文件自身 SHA 无法自引用；终态 SHA 记录在仓库外 rollback manifest。",
+  "finalGates": [
+    {
+      "command": "pnpm check",
+      "exitCode": 0,
+      "result": "200 文件 / 2950 通过 + 1 跳过（2951）",
+      "logs": ["check-final.log", "check-final-success.log"]
+    },
+    {
+      "command": "pnpm docs:check",
+      "exitCode": 0,
+      "result": "10 条规则全绿",
+      "logs": ["docs-index.log", "docs-check.log"]
+    },
+    {
+      "command": "pnpm fixtures:verify",
+      "exitCode": 0,
+      "result": "2 文件 / 8 通过 + 1 跳过（9）",
+      "logs": ["fixtures-final.log"]
+    },
+    {
+      "command": "git diff --check",
+      "exitCode": 0,
+      "result": "输出 0 行",
+      "logs": ["git-diff-check.log"]
+    },
+    {
+      "command": "pnpm perf:measure",
+      "exitCode": 0,
+      "result": "2 文件 / 8 通过；B-01 7.52s、B-02 1.94s、B-03 274.7MB、B-04 52.3ms",
+      "logs": ["perf-measure-final2.log", "block-resources-final.log"]
+    }
+  ]
+}

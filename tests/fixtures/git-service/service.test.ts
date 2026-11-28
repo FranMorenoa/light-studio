@@ -4,7 +4,7 @@
 
 import { existsSync } from 'node:fs';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import {
   createGitService,
@@ -14,14 +14,34 @@ import {
   probeGit,
   runGit,
 } from '../../../packages/git-service/src/index.js';
+import { TestScene } from '../../support/scene.js';
 import { initTestRepo, removeTempDir, trimStdout, writeRepoFile } from './helpers.js';
 
 const created: string[] = [];
+let scene = new TestScene();
+
+beforeEach(() => {
+  scene = new TestScene();
+});
 
 afterEach(async () => {
+  const drained = await scene.drain(5_000);
+  if (!drained) {
+    const retained = created.splice(0);
+    console.error(
+      `[r108] service.test: 保留 ${String(retained.length)} 个临时仓；` +
+        'F-GIT-02 在飞提交未退出，不删除目录。',
+    );
+    return;
+  }
   while (created.length > 0) {
     const dir = created.pop();
-    if (dir !== undefined) await removeTempDir(dir);
+    if (dir === undefined) continue;
+    try {
+      await removeTempDir(dir);
+    } catch (error) {
+      console.error(`[r108] service.test: 清理失败，保留现场 ${dir}；${String(error)}`);
+    }
   }
 });
 
@@ -33,12 +53,14 @@ async function commitThreeFiles(root: string): Promise<void> {
     await writeRepoFile(root, `content/${name}.md`, `内容 ${name}`);
   }
 
-  const results = await Promise.all(
-    (['a', 'b', 'c'] as const).map((name) =>
-      service.commit({
-        message: formatCommitMessage({ command: 'build', summary: `保存 ${name}` }),
-        paths: [`content/${name}.md`],
-      }),
+  const results = await scene.track(
+    Promise.all(
+      (['a', 'b', 'c'] as const).map((name) =>
+        service.commit({
+          message: formatCommitMessage({ command: 'build', summary: `保存 ${name}` }),
+          paths: [`content/${name}.md`],
+        }),
+      ),
     ),
   );
 
@@ -49,7 +71,7 @@ async function commitThreeFiles(root: string): Promise<void> {
 
 describe('createGitService', () => {
   it('F-GIT-02：三个并发保存排队串行 → 恰好 3 个提交、无 index.lock 残留、工作区干净', async () => {
-    const root = await initTestRepo(created);
+    const root = await scene.track(initTestRepo(created));
     await commitThreeFiles(root);
 
     const service = createGitService(root);

@@ -7,10 +7,19 @@
  * - `reject: false`：退出码与 stderr 由上层判断，才能把失败映射成诊断或 `GitServiceError`；
  * - 只加 `core.quotepath=false` 这一条项目级配置（project-layout.md §9 唯一允许的例外），
  *   不读写全局 git 配置。
+ *
+ * 应用私有运行时（ADR-0088 随包 Git 条目接替决议）：
+ * - 可执行文件按 `PSB_GIT_EXECUTABLE` 解析；设置了但文件不存在 → 明确 `git-not-found`，
+ *   不静默回退到系统 Git（用户后来装了 Git 也不切换）；
+ * - 继承的进程环境先剔除 `GIT_DIR` / `GIT_WORK_TREE` / `GIT_INDEX_FILE` 等外部定位变量，
+ *   避免站点命令被拽到别的仓库；调用方显式传入的 `env` 仍然优先（隔离提交靠它注入
+ *   自己的 `GIT_INDEX_FILE`）。
  */
 
-import { execa } from 'execa';
+import { statSync } from 'node:fs';
 import { join } from 'node:path';
+
+import { execa } from 'execa';
 
 import { GitServiceError } from './errors.js';
 import type { GitInfo, Result } from './types.js';
@@ -24,10 +33,75 @@ export interface GitRunResult {
 export interface RunGitOptions {
   /** 额外的 `-c key=value`（测试与临时用途）；不要用来改全局配置。 */
   define?: readonly (readonly [string, string])[];
-  /** 追加/覆盖的环境变量（默认继承 `process.env`）。 */
+  /** 追加/覆盖的环境变量（优先于净化后的 `process.env`）。 */
   env?: NodeJS.ProcessEnv;
   /** 写进子进程 stdin 的内容（`commit -F -` 用它传多行提交信息）。 */
   input?: string;
+}
+
+/** 应用私有 Git 的解析结果。`bundled` 只用于文案/诊断，不改变调用方式。 */
+export interface ResolvedGit {
+  readonly command: string;
+  readonly bundled: boolean;
+}
+
+/**
+ * 会改变「git 认为目标仓库在哪 / 用谁的身份」的环境变量。它们从外部 shell 继承时
+ * 必须剔除；调用方显式传入的 `env` 不受此函数影响（见 `runGit`）。
+ */
+const EXTERNAL_GIT_ENV_KEYS = [
+  'GIT_DIR',
+  'GIT_WORK_TREE',
+  'GIT_INDEX_FILE',
+  'GIT_OBJECT_DIRECTORY',
+  'GIT_ALTERNATE_OBJECT_DIRECTORIES',
+  'GIT_COMMON_DIR',
+  'GIT_NAMESPACE',
+  'GIT_PREFIX',
+  'GIT_CEILING_DIRECTORIES',
+  'GIT_DISCOVERY_ACROSS_FILESYSTEM',
+  'GIT_AUTHOR_NAME',
+  'GIT_AUTHOR_EMAIL',
+  'GIT_AUTHOR_DATE',
+  'GIT_COMMITTER_NAME',
+  'GIT_COMMITTER_EMAIL',
+  'GIT_COMMITTER_DATE',
+] as const;
+
+function isFile(path: string): boolean {
+  try {
+    return statSync(path).isFile();
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * 解析要执行的 Git：安装版入口设置 `PSB_GIT_EXECUTABLE` 指向随包 MinGit；开发态不设，
+ * 用 PATH 上的 `git`。设置了但文件不存在/不是文件 → `git-not-found`，消息明确写「随包 Git」，
+ * 上层据此给出「重新安装应用」而不是「请安装 Git」。
+ */
+export function resolveGitExecutable(env: NodeJS.ProcessEnv = process.env): ResolvedGit {
+  const configured = env['PSB_GIT_EXECUTABLE'];
+  if (configured !== undefined && configured.length > 0) {
+    if (!isFile(configured)) {
+      throw new GitServiceError('git-not-found', `随包 Git 不可用：${configured}`, {
+        command: [],
+      });
+    }
+    return { command: configured, bundled: true };
+  }
+  return { command: 'git', bundled: false };
+}
+
+/** 净化继承环境：剔除外部 Git 定位/身份变量，并统一关掉交互提示。 */
+export function sanitizeGitEnv(env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  const sanitized: NodeJS.ProcessEnv = { ...env };
+  for (const key of EXTERNAL_GIT_ENV_KEYS) {
+    delete sanitized[key];
+  }
+  sanitized['GIT_TERMINAL_PROMPT'] = '0';
+  return sanitized;
 }
 
 /** 仓库索引锁的路径（`<root>/.git/index.lock`）。 */
@@ -52,14 +126,18 @@ export async function runGit(
   for (const [key, value] of options.define ?? []) argv.push('-c', `${key}=${value}`);
   argv.push(...args);
 
+  const git = resolveGitExecutable({ ...process.env, ...options.env });
+
   try {
-    const result = await execa('git', argv, {
+    const result = await execa(git.command, argv, {
       cwd: root,
       // 数组参数 + 关掉 shell：路径里的空格、引号、`&` 都不会被解释。
       shell: false,
       reject: false,
-      // 不让 git 卡在凭据/交互提示上（技能在无人值守的 CLI 里跑）。
-      env: { GIT_TERMINAL_PROMPT: '0', ...options.env },
+      // extendEnv:false + 显式 env：继承面只包含净化后的 process.env；
+      // options.env 里显式给的 GIT_INDEX_FILE 等仍能生效（隔离提交依赖它）。
+      extendEnv: false,
+      env: { ...sanitizeGitEnv(process.env), ...options.env },
       windowsHide: true,
       stripFinalNewline: false,
       ...(options.input === undefined ? {} : { input: options.input }),
@@ -68,10 +146,11 @@ export async function runGit(
     return { stdout: result.stdout, stderr: result.stderr, exitCode: result.exitCode ?? 0 };
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-      throw new GitServiceError('git-not-found', 'PATH 上找不到 git 可执行文件', {
-        command: args,
-        cause: error,
-      });
+      throw new GitServiceError(
+        'git-not-found',
+        git.bundled ? `随包 Git 不可用：${git.command}` : 'PATH 上找不到 git 可执行文件',
+        { command: args, cause: error },
+      );
     }
     throw new GitServiceError('git-failed', `git 子进程启动失败: ${String(error)}`, {
       command: args,
@@ -93,29 +172,33 @@ export function throwForFailure(args: readonly string[], result: GitRunResult): 
 /**
  * 探测 git 是否可用（packages.md §5.4 `probeGit`）。
  *
- * 返回类型是 `Result`，但当前实现**只会返回 `ok: true`**：diagnostics.md 的 46 条 code
+ * 返回类型是 `Result`，但当前实现**只会返回 `ok: true`**：diagnostics.md 的业务 code 表
  * 里没有「git 不可用」这一条，失败只能走 `GitServiceError`（见 errors.ts 顶部的说明）。
  *
  * `path` 取 `git --exec-path` 的值——那是 git 自己的执行目录，用于诊断「是哪一份 git 在跑」；
  * 不返回 exe 路径，是因为 `execa` 不暴露解析结果，用 `where` 会引入 shell 依赖。
  */
 export async function probeGit(env?: NodeJS.ProcessEnv): Promise<Result<GitInfo>> {
+  const git = resolveGitExecutable({ ...process.env, ...env });
+  const childEnv = { ...sanitizeGitEnv(process.env), ...env };
   let version: GitRunResult;
   try {
-    const result = await execa('git', ['--version'], {
+    const result = await execa(git.command, ['--version'], {
       shell: false,
       reject: false,
-      env: { GIT_TERMINAL_PROMPT: '0', ...env },
+      extendEnv: false,
+      env: childEnv,
       windowsHide: true,
       stripFinalNewline: true,
     });
     version = { stdout: result.stdout, stderr: result.stderr, exitCode: result.exitCode ?? 0 };
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-      throw new GitServiceError('git-not-found', 'PATH 上找不到 git 可执行文件', {
-        command: ['--version'],
-        cause: error,
-      });
+      throw new GitServiceError(
+        'git-not-found',
+        git.bundled ? `随包 Git 不可用：${git.command}` : 'PATH 上找不到 git 可执行文件',
+        { command: ['--version'], cause: error },
+      );
     }
     throw new GitServiceError('git-failed', `git 子进程启动失败: ${String(error)}`, {
       command: ['--version'],
@@ -128,10 +211,11 @@ export async function probeGit(env?: NodeJS.ProcessEnv): Promise<Result<GitInfo>
     throw throwForFailure(['--version'], version);
   }
 
-  const execPath = await execa('git', ['--exec-path'], {
+  const execPath = await execa(git.command, ['--exec-path'], {
     shell: false,
     reject: false,
-    env: { GIT_TERMINAL_PROMPT: '0', ...env },
+    extendEnv: false,
+    env: childEnv,
     windowsHide: true,
     stripFinalNewline: true,
   });

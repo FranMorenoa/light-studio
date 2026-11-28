@@ -6,6 +6,7 @@
 #   resources/kernel/node_modules        sharp 与 @img/*（S2 复制，去符号链接）
 #   resources/ui/                        界面构建产物（内核同源提供）
 #   resources/templates/                 内置模板（PSB_BUILTIN_TEMPLATES 指向）
+#   resources/style-families/            生产族目录（PSB_PRODUCTION_STYLE_FAMILIES 指向）
 #   resources/package.json               skill-cli 读取的版本文件（S2 生成）
 #   resources/icon.png                   托盘图标（Wave 8 S3，make-icon 产物）
 #
@@ -39,6 +40,15 @@ extraResources:
     to: ui
   - from: ../../apps/site-runtime/templates
     to: templates
+  - from: ../../apps/site-runtime/style-families
+    to: style-families
+  # 随包 Git（MinGit，应用私有运行时）：由 `pnpm fetch-git` 按 vendor/mingit.json
+  # 下载、校验、解压；许可文本与第三方说明随目录一起进包。
+  - from: build/git
+    to: git
+  # 正式命令行入口（ADR-0089）：桌面与 Studio 关闭后，AI / 终端从站点目录调用。
+  - from: resources/bin
+    to: bin
   # 托盘在运行时读文件；app.asar 只放代码，图标走 resources。
   - from: build/icon.png
     to: icon.png

@@ -16,13 +16,77 @@ import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import type { CheckInput, TemplateSnapshot } from '@psb/checks';
-import type { Asset, Collection, Module, Page, Work } from '@psb/core-schema';
+import type { Asset, Collection, Diagnostic, Module, Page, Work } from '@psb/core-schema';
 import { sha256Hex } from '@psb/media';
 import type { Project } from '@psb/project-io';
 import type { StyleFindings } from '@psb/templates';
 import { TOKEN_NAMES } from '@psb/ui-tokens';
 
 import type { ProjectLayers } from './project.js';
+import { composeBlockPages } from '@psb/compose';
+import type {
+  BlockSourceSnapshot,
+  ResolveBlockOptions,
+  ResolvedPageBlocks,
+} from '@psb/core-schema';
+
+export async function buildBlockCheckInput(
+  snapshot: BlockSourceSnapshot,
+  options: ResolveBlockOptions & { readonly locales?: readonly string[] },
+  facts: {
+    readonly root?: string;
+    readonly diagnostics?: readonly Diagnostic[];
+    readonly fullHash?: boolean;
+  } = {},
+): Promise<CheckInput> {
+  const blockPages: readonly ResolvedPageBlocks[] = (options.locales ?? [options.locale]).flatMap(
+    (locale) => composeBlockPages(snapshot, { ...options, locale }),
+  );
+  const usedAssets = new Set(blockPages.flatMap((page) => page.dependencies.assetIds));
+  return {
+    blockPages,
+    ...(facts.diagnostics === undefined ? {} : { blockDiagnostics: facts.diagnostics }),
+    project: {
+      schemaVersion: 2,
+      supportedSchemaVersion: 2,
+      site: { ...snapshot.project.site, preset: '' },
+      addresses: snapshot.project.addresses,
+      navigation: snapshot.project.navigation.map((item) => ({
+        pageId: item.pageId,
+        order: item.order,
+        label: toLocalizedText(item.label) ?? {},
+      })),
+    },
+    pages: snapshot.pages.map((page) => ({
+      id: page.id,
+      kind: page.kind,
+      parentId: page.parentId,
+      title: page.title,
+      modules: [],
+      inNavigation: page.inNavigation,
+      order: page.order,
+    })),
+    works: snapshot.works.map(toWorkSnapshot),
+    assets: await Promise.all(
+      snapshot.assets.map(async (asset) => ({
+        id: asset.id,
+        sha256: asset.sha256,
+        width: asset.width,
+        height: asset.height,
+        title: asset.title,
+        originalPath: asset.originalPath,
+        ...(facts.root !== undefined && usedAssets.has(asset.id)
+          ? { file: await assetFileFacts(facts.root, asset, facts.fullHash ?? false) }
+          : {}),
+      })),
+    ),
+    collections: snapshot.collections.map(toCollectionSnapshot),
+    templates: { missing: [] },
+    tokenNames: TOKEN_NAMES,
+    external: {},
+    renderContractVersion: snapshot.renderContractVersion,
+  };
+}
 
 /** 模块 → 快照。`intro` 不进快照：`checks` 不判它，规则也不该读无用字段。 */
 function toModuleSnapshot(module: Module) {

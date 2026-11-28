@@ -48,5 +48,17 @@
   "template.breakpoint_unknown": "Template {templateId} uses unknown breakpoint \"{breakpoint}\" in \"{path}\"; use one of 480 / 767 / 1120 / 1600.",
   "template.renderer_timeout": "renderer.mjs of template {templateId} timed out after {ms} ms in scope {scope}; check the render script for slow work.",
   "template.renderer_escape": "renderer.mjs of template {templateId} tried to use the unauthorized capability \"{capability}\"; remove that call.",
-  "template.renderer_invalid": "renderer.mjs of template {templateId} could not run ({reason}); check the script syntax and what render() returns."
+  "template.renderer_invalid": "renderer.mjs of template {templateId} could not run ({reason}); check the script syntax and what render() returns.",
+  "block.invalid_manifest": "Block {blockId} has an invalid manifest ({field}: {reason}); fix the manifest and retry.",
+  "block.resource_invalid": "Block {blockId} resource {resource} is unusable ({reason}); check the file and its digest.",
+  "block.version_unsupported": "Block {blockId} uses contract version {found}, which is unsupported (supported: {supported}).",
+  "block.adaptation_unsupported": "Block {blockId} cannot be safely adapted for {resource} ({reason}); keep it quarantined.",
+  "block.incompatible": "Block {blockId} is incompatible with the current page or project ({reason}).",
+  "block.params_invalid": "Block {blockId} has invalid parameters at {field} ({reason}).",
+  "block.binding_missing": "Block {blockId} input {inputName} cannot resolve {kind} {entityId}.",
+  "block.content_insufficient": "Block {blockId} input {inputName} has {actual} items but requires at least {min}.",
+  "block.empty": "Block {blockId} input {inputName} is empty and uses {mode}.",
+  "block.overflow": "Block {blockId} input {inputName} has {actual} items, exceeding the maximum {max}.",
+  "block.fallback_unconfirmed": "Block {blockId} input {inputName} has an unconfirmed fallback ({reason}).",
+  "migration.edit_conflict": "Migration {migrationId} has files matching neither the pre-migration nor the migrated content (sha256 {actualSha256}); recovery was blocked and nothing was changed."
 }

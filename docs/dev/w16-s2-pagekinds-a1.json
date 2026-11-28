@@ -1,0 +1,704 @@
+{
+  "partition": "a1",
+  "generated": "2026-11-03",
+  "blocks": {
+    "fp-new-01": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品详情：整幅 {{item.0.image}}（img 1 张，1:1 满幅）配 h2「Structural Tectonics & Void」、ISO 100 / f/8.0 / 24MM / 经纬度元数据与 Explore Curation 链接；无 {{#items}} 循环、无筛选/排序/加载控件（controlMarkers=1 来自 img 的 filter grayscale 工具类）。detail-preset 基线，不扩宽。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "control-marker-false-positive:filter-class",
+        "exif:iso-aperture-focal",
+        "h2-title",
+        "img:1",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-02": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品三联画幅：{{#items}} 循环只铺 3 张并列 plate（每张 {{item.image}}+{{item.alt}}+FIG 计数+ISO 100），右栏为固定单作品文案（h2「Structural Tectonics」、C35/45 CONCRETE、REF. TC-01、View Work）；整块以一件作品为叙事中心，无筛选/排序/加载控件。detail-preset 基线。",
+      "signals": [
+        "loop:{{#items}}",
+        "triptych:3col",
+        "per-item-counter",
+        "single-work-frame:h2+ref-tc-01",
+        "exif:iso-100",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-03": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品双板：h1「INVERTED VOID」+ PLATE_01/PLATE_02 两个固定引用（{{item.0.image}}、{{item.1.image}}，background-image 载入）+ 完整曝光矩阵（ƒ/8.0、1/250s、ISO 100、50mm PRIME、EV 14.2）+ EXPLORE CORE DISSOLVE / CALIBRATE 两个动作按钮；无 {{#items}} 循环、无筛选/排序/加载控件（controlMarkers 来自 img filter 类）。detail-preset 基线。",
+      "signals": [
+        "fixed-ref:{{item.0.image}}",
+        "fixed-ref:{{item.1.image}}",
+        "background-image-plates:2",
+        "exif:iso-shutter-aperture-focal-ev",
+        "h1-title",
+        "control-marker-false-positive:filter-class",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-04": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "内容与 kind 冲突：全块无标题、无单作品文案/规格，{{#items}} 循环把每张图铺成 12 列错级网格（每格 {{item.image}}+{{item.alt}}+FIG 计数+ISO 徽标），实为多图集合流而非单作品版式；按指令保留原 kind 作基线、仍按 detail-preset 规则只登记 ['detail-preset']，不扩宽。kind-content-mismatch。",
+      "signals": [
+        "loop:{{#items}}",
+        "multi-image-grid:12col-staggered",
+        "per-item-counter",
+        "no-title",
+        "no-exif-block",
+        "img:1-per-item",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": ["kind-content-mismatch"]
+    },
+    "fp-new-05": {
+      "kind": "custom",
+      "pageKinds": ["custom", "home"],
+      "rationale": "静态编辑式 Hero：h1「OBLIQUE DISSOLVE」满屏标题 + 径向遮罩背景图 {{item.0.image}} + ENTER APERTURE / CALIBRATE MESH 两个按钮 + 3 个静态 h3 特性卡（Submerged Depth Field / Interpenetrating Planes / Matte Dark Continuity）；无 {{#items}} 集合循环；单 {{item.0}} 是首件作品图槽而非作品实体上下文（标题/元数据均硬编码），与 headline 单图 Hero 同口径，custom + home。",
+      "signals": [
+        "custom-baseline",
+        "hero:h1-full-bleed",
+        "background-image:{{item.0.image}}",
+        "static-feature-cards:3",
+        "no-items-loop",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-06": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单图详情首屏：{{#items}} 只渲染一条满宽全景带（min-h 380px / lg 460px），带内 {{item.image}}+{{item.alt}}+FIG 计数+ISO 100/F/8.0/24MM 与经纬度；无标题、无网格并列，无筛选/排序/加载控件。detail-preset 基线。",
+      "signals": [
+        "loop:{{#items}}",
+        "hero-band:full-width",
+        "per-item-counter",
+        "exif:iso-aperture-focal",
+        "no-title",
+        "img:1-per-item",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-07": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品双板：h1「INVERTED VOID」+ PLATE_A/PLATE_B 固定两图（{{item.0.image}}、{{item.1.image}}）+ 曝光矩阵（ƒ/8.0、1/250s、ISO 100、50mm PRIME、EV 14.2）+ EXPLORE CORE DISSOLVE / CALIBRATE 按钮 + PERFORATION / CENTRIFUGAL FALLOFF 技术条；无循环、无集合控件。detail-preset 基线。",
+      "signals": [
+        "fixed-ref:{{item.0.image}}",
+        "fixed-ref:{{item.1.image}}",
+        "exif:iso-shutter-aperture-focal-ev",
+        "h1-title",
+        "control-marker-false-positive:filter-class",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-08": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品三栏 hero：h1「OPTICAL FLUX // COUNTERPOINT SEC-09 // ASYMMETRIC BLEED」，左 aside 竖排坐标栏、右 aside 引文与矢量读数，主体两张背景图（{{item.0.image}}、{{item.1.image}}）+ 块内 footer 标签条 + RE-ALIGN AXIS / ENGAGE FLUX 两个按钮；无循环、无筛选/排序/加载控件（footer 是块内刻度条，非站点页脚）。detail-preset 基线。",
+      "signals": [
+        "fixed-ref:{{item.0.image}}",
+        "fixed-ref:{{item.1.image}}",
+        "background-image-hero:2",
+        "aside-rail-and-quote",
+        "inline-footer-label-strip",
+        "h1-title",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-09": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "深色满屏单作品 hero：h1「INVERTED VOID」+ 背景图 {{item.0.image}} + 右侧 440-480px 文字栏、曝光矩阵（ƒ/8.0、1/250s、ISO 100、50mm PRIME、EV 14.2）+ EXPLORE CORE DISSOLVE / CALIBRATE 两按钮；无循环、无筛选/排序/加载控件。detail-preset 基线。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "background-image-hero",
+        "no-items-loop",
+        "exif:iso-shutter-aperture-focal-ev",
+        "h1-title",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-10": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "居中单作品卡版式：h1「INVERTED VOID」+ 背景图 {{item.0.image}} + 一段观察文案 + 单行曝光读数（ƒ/8.0 · 1/250s · ISO 100 · 50mm PRIME · EV 14.2）+ EXPLORE CORE DISSOLVE / CALIBRATE 两按钮；无循环、无集合控件。detail-preset 基线。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "background-image-hero",
+        "no-items-loop",
+        "exif:iso-shutter-aperture-focal-ev",
+        "h1-title",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-11": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品画册式：左 5 列文字（PLATE // 084-C、LOC/W/H、EXPOSURE 1/250s f/8.0 ISO 64 50MM、INDEX 03、h1「MONOCHROMATIC VOLUMES」、[01][02] 两段说明），右 7 列单图 {{item.0.image}} 带装裱内框；无 {{#items}} 循环、无筛选/排序/加载控件。detail-preset 基线。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "exif:shutter-aperture-iso-focal",
+        "h1-title",
+        "img:1",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-12": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品深色首屏：h1「ATMOSPHERIC GRADIENT // 01」+ 背景图 {{item.0.image}} + 光度/不透明度/角度遥测（14.2 cd/m²、OPACITY 0.00→1.00、ANGLE 180°）+ INSPECT MESH / EXPLORE VOLUME 两按钮 + 3 个静态 h3 说明卡；无 {{#items}} 循环、无筛选/排序/加载控件。detail-preset 基线。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "background-image-hero",
+        "no-items-loop",
+        "exif:iso-shutter-aperture",
+        "h1-title",
+        "static-feature-cards:3",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-13": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品详情：4/8/12 栅格左栏 h2「Precision At Scale」与 ARC-7092-B / EXPOSURE RATIO / APERTURE FIELD / COORDINATE 键值行，右栏单图 {{item.0.image}}（{{item.0.alt}}）叠加 +00.x 刻度，Inspect Specimen 链接；无循环、无筛选/排序/加载控件。detail-preset 基线。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "alt-token:{{item.0.alt}}",
+        "no-items-loop",
+        "spec-key-value-rows:4",
+        "h2-title",
+        "img:1",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-14": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品详情：7 列单图 {{item.0.image}}，图上叠 FIG. 01 / ISO 100 / f/8.0 / 24MM / 经纬度 / 1:1 比例；右 5 列 h2「Structural Tectonics」观察文案、C35/45 规格、View Work 与 REF. TC-01；无循环、无集合控件。detail-preset 基线。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "exif:iso-aperture-focal-coords",
+        "h2-title",
+        "img:1",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-15": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品敲除字版式：h1「MONOLITHIC」「PENETRATION」双行标题 + {{item.0.image}}（背景层与遮罩层各一次）与 {{item.1.image}} 叠层 + 块内技术刻度 footer + APPLY MASK 按钮；无 {{#items}} 循环、无筛选/排序/加载控件。detail-preset 基线。",
+      "signals": [
+        "fixed-ref:{{item.0.image}}",
+        "fixed-ref:{{item.1.image}}",
+        "knockout-typography",
+        "inline-footer-scale-strip",
+        "h1-title",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-16": {
+      "kind": "gallery",
+      "pageKinds": ["gallery", "custom"],
+      "rationale": "2x2 plate 网格：{{#items}} 循环出 4 张图（每格 {{item.image}}+{{item.alt}}+FIG 计数+24MM+经纬度），右侧固定编辑栏（h2「STRUCTURAL TECTONICS」、C35/45 规格、REF. TC-01、VIEW WORK）；HTML 无筛选/排序/加载控件（ctrl 标记来自 img filter 类），无页眉/页脚/导航。图片本体是通用集合可作 gallery，但固定单作品文案+REF 使其不宜作首页主段，故 gallery+custom，不加 home。",
+      "signals": [
+        "loop:{{#items}}",
+        "grid:2x2-plates",
+        "per-item-counter",
+        "fixed-editorial-sidebar:h2+ref-tc-01",
+        "no-header-footer",
+        "control-marker-false-positive:filter-class",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-17": {
+      "kind": "gallery",
+      "pageKinds": ["gallery", "custom"],
+      "rationale": "错轴 monograph 版式：左栏两片固定 plate（FIG.01 MACRO VOID / FIG.02 TEXTURE SPEC，源稿未带图）+ 右栏 {{#items}} 循环主图（FIG 计数+35mm TILT-SHIFT 读数）+ h1「STRUCTURAL TECTONICS」、40/60 规格矩阵与 VIEW WORK 抽屉（2 处内联 onclick，S3 需改写）；无筛选/排序/加载控件（按钮是抽屉开关，非列表控件），无页眉/页脚。固定单作品构图 → gallery+custom。",
+      "signals": [
+        "loop:{{#items}}",
+        "fixed-empty-plates:2",
+        "fixed-spec-matrix",
+        "inline-onclick-drawer:2",
+        "h1-title",
+        "no-header-footer",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-18": {
+      "kind": "gallery",
+      "pageKinds": ["gallery", "home", "custom"],
+      "rationale": "12 列错级图墙：{{#items}} 循环 <article>（{{item.image}}+{{item.alt}}+h3 作品名+描述+4:5 比例+1/500s·ƒ/8 读数），顶部编辑条只是固定系列标签（FOLIO SERIES 04），无页题占位、无筛选/排序/加载控件、无页眉/页脚/导航；属通用图片集合，gallery+home+custom 取上限 3 个。",
+      "signals": [
+        "loop:{{#items}}",
+        "grid:12col-staggered",
+        "per-item-h3-title",
+        "per-item-description",
+        "no-page-title-placeholder",
+        "no-header-footer",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-19": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品分栏：h1「INVERTED VOID」+ 左右 2 列主体（左图 item.0 背景、右文与曝光矩阵）+ EXPLORE CORE DISSOLVE / CALIBRATE 两按钮 + 块内 footer 技术条；无 {{#items}} 循环、无筛选/排序/加载控件。detail-preset 基线。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "background-image-hero",
+        "no-items-loop",
+        "exif:iso-shutter-aperture-focal-ev",
+        "inline-footer-label-strip",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-20": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品上下结构：顶部状态栏 + 下半 35vh 图带（{{item.0.image}} 背景）与 12 列文字/规格区，h1「INVERTED VOID」+ 单行曝光读数 + EXPLORE / CALIBRATE 两按钮；无循环、无集合控件。detail-preset 基线。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "background-image-hero",
+        "no-items-loop",
+        "exif:iso-shutter-aperture-focal-ev",
+        "h1-title",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-21": {
+      "kind": "gallery",
+      "pageKinds": ["gallery", "custom"],
+      "rationale": "画廊拼版：上 7 列 hero plate（源稿未带图）+ 右 5 列单作品模块（h2「Structural Tectonics」、C35/45、2024、REF. TC-01、View Work），下 3 列 {{#items}} 图板（FIG 计数+MACRO AGGREGATE+ISO 100/50MM）；无筛选/排序/加载控件、无页眉/页脚。固定单作品文案 → gallery+custom，不加 home。",
+      "signals": [
+        "loop:{{#items}}",
+        "hero-plate-missing-image",
+        "fixed-editorial-module:h2+ref-tc-01",
+        "plinth-grid:3col",
+        "no-header-footer",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-22": {
+      "kind": "gallery",
+      "pageKinds": ["gallery", "home", "custom"],
+      "rationale": "全幅双联图条：{{#items}} 每轮渲染 25/75 双图（塔身+全景，各带 {{item.alt}} 与 ELEV/EXIF 覆层）+ 顶部系统条与底部校准带，无标题元素、无页题占位、无筛选/排序/加载控件、无页眉/页脚；成对图条仍是通用图片集合，gallery+home+custom 取 3 个。",
+      "signals": [
+        "loop:{{#items}}",
+        "dual-image-per-item",
+        "alt-token:{{item.alt}}",
+        "exif:iso-shutter-aperture-focal",
+        "no-title",
+        "no-header-footer",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-23": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品左右分栏：h1「INVERTED VOID」+ 35% 左文字栏、右侧大图（{{item.0.image}} 背景）+ 曝光矩阵 + EXPLORE CORE DISSOLVE / CALIBRATE 两按钮 + 块内 footer 条；无循环、无筛选控件。detail-preset 基线。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "background-image-hero",
+        "no-items-loop",
+        "exif:iso-shutter-aperture-focal-ev",
+        "inline-footer-label-strip",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-24": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品横幅：h1「INVERTED VOID」+ 顶部双行元数据 + pointer-events-none 图区（{{item.0.image}} 背景）+ 单行曝光读数 + 两按钮；无循环、无集合控件。detail-preset 基线。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "background-image-hero",
+        "no-items-loop",
+        "exif:iso-shutter-aperture-focal-ev",
+        "h1-title",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-25": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品参数页：h1「Linear Gradation」+ SEC.02 坐标 + 背景图 {{item.0.image}} + 01-04 光圈/焦距/曝光/宽容度四卡与表面密度比（88.4%、0→1240 cd/m²）+ EXAMINE VOID / METRICS；无 {{#items}} 循环、无筛选控件。detail-preset 基线。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "background-image-hero",
+        "no-items-loop",
+        "exif:aperture-focal-shutter-iso-latitude",
+        "h1-title",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-26": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品双联：h1「DUAL DIALECTIC」+ PLATE A/B（{{item.0.image}}、{{item.1.image}} 背景）+ OFFSET ΔX/ΔY 与曝光矩阵（ƒ/8.0、1/250s、ISO 100、35mm T2.1、EV 14.2）+ EXPLORE AXIS TENSION；无循环、无集合控件。detail-preset 基线。",
+      "signals": [
+        "fixed-ref:{{item.0.image}}",
+        "fixed-ref:{{item.1.image}}",
+        "background-image-plates:2",
+        "exif:iso-shutter-aperture-focal",
+        "h1-title",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-27": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品 12 列版式：h1「INVERTED VOID」+ 左 4 列技术栏、右侧 plate（{{item.0.image}}、{{item.1.image}} 背景）+ 曝光矩阵 + EXPLORE CORE DISSOLVE / CALIBRATE AXIS 两按钮 + 块内 footer 条；无循环、无筛选控件。detail-preset 基线。",
+      "signals": [
+        "fixed-ref:{{item.0.image}}",
+        "fixed-ref:{{item.1.image}}",
+        "no-items-loop",
+        "exif:iso-shutter-aperture-focal-ev",
+        "inline-footer-label-strip",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-28": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品满屏：h1「INVERTED VOID」+ 上下 plate 标签（UPPER_AXIS_01 / LOWER_AXIS_02）+ {{item.0.image}}、{{item.1.image}} 背景 + 曝光矩阵 + 两按钮；无 {{#items}} 循环、无筛选/排序/加载控件。detail-preset 基线。",
+      "signals": [
+        "fixed-ref:{{item.0.image}}",
+        "fixed-ref:{{item.1.image}}",
+        "no-items-loop",
+        "exif:iso-shutter-aperture-focal-ev",
+        "h1-title",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-29": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品五条 raster：h1「RASTER CADENCE」+ RASTER_S01～S05 五个固定图槽（{{item.0.image}}～{{item.4.image}} 背景，1.0/1.3/1.4 宽比）+ INSPECT RASTERS / DISCHARGE 两按钮 + OPTIC FLUX 遥测；无 {{#items}} 循环，五图是同件作品的切片而非独立作品，无筛选控件。detail-preset 基线。",
+      "signals": [
+        "fixed-refs:0-4",
+        "background-image-slats:5",
+        "no-items-loop",
+        "exif:shutter-aperture-iso",
+        "h1-title",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-30": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品双联：h1「INVERTED VOID」+ h2「CONCRETE MASS」两段文案，PLATE A/B（{{item.0.image}}、{{item.1.image}}）+ 4 个动作按钮（EXPLORE / CALIBRATE / INDEX / SWITCH PROJECTION VECTOR）与两组曝光读数；无循环、无筛选/排序/加载控件。detail-preset 基线。",
+      "signals": [
+        "fixed-ref:{{item.0.image}}",
+        "fixed-ref:{{item.1.image}}",
+        "no-items-loop",
+        "exif:aperture-shutter-ev-iso-focal",
+        "h1+h2-titles",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-31": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品左右分栏：h1「INVERTED VOID」+ AXIS_L / AXIS_R 左右翼文字与 plate（{{item.0.image}}、{{item.1.image}} 背景）+ 曝光矩阵 + 两按钮；无循环、无筛选控件。detail-preset 基线。",
+      "signals": [
+        "fixed-ref:{{item.0.image}}",
+        "fixed-ref:{{item.1.image}}",
+        "no-items-loop",
+        "exif:iso-shutter-aperture-focal-ev",
+        "h1-title",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-32": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品 2 列网格：h1「INVERTED VOID」+ 顶部 PLATE 标签 + 双列图区（{{item.0.image}}、{{item.1.image}}）+ 36vh 文字带 + 曝光矩阵 + 两按钮；无循环、无集合控件。detail-preset 基线。",
+      "signals": [
+        "fixed-ref:{{item.0.image}}",
+        "fixed-ref:{{item.1.image}}",
+        "no-items-loop",
+        "exif:iso-shutter-aperture-focal-ev",
+        "h1-title",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-33": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品左右版式：h1「INVERTED VOID」+ 左 55% 图区（{{item.0.image}}、{{item.1.image}} 背景）+ 右文字与曝光矩阵 + 两按钮；无循环、无筛选控件。detail-preset 基线。",
+      "signals": [
+        "fixed-ref:{{item.0.image}}",
+        "fixed-ref:{{item.1.image}}",
+        "no-items-loop",
+        "exif:iso-shutter-aperture-focal-ev",
+        "h1-title",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-34": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品三连画幅：PLATE 01/02/03 三张固定图（{{item.0.image}}～{{item.2.image}}）+ 每幅 h2 小标题（VERTICAL CANTILEVER / DIALECTIC MASS / OBLIQUE HORIZON）与各自光圈/快门/镜头读数 + EXPAND TRIPTYCH CATALOGUE；三幅同属一件作品 triptych，无 {{#items}} 循环、无筛选/排序/加载控件。detail-preset 基线。",
+      "signals": [
+        "fixed-refs:0-2",
+        "triptych-plates:3",
+        "per-plate-h2-title",
+        "no-items-loop",
+        "exif:aperture-shutter-focal",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-35": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品三联：PLATE A/B/C（{{item.0.image}}～{{item.2.image}}）+ h1「THREE-PLANE DISPERSION」+ TRI-AXIS 校准与 1.618/0.382 偏移比 + EXPLORE TRIPTYCH MATRIX；无循环、无集合控件。detail-preset 基线。",
+      "signals": [
+        "fixed-refs:0-2",
+        "triptych-plates:3",
+        "no-items-loop",
+        "exif:iso-shutter-aperture-focal-ev",
+        "h1-title",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-36": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品边缘构图：L-01 VERTSLICE / R-02 HORIZON_BASE 两块固定图（{{item.0.image}}、{{item.1.image}}）+ h1「EDGE-ANCHORED DISPERSION」+ 引文与 ƒ/11.0、1/500s、ISO 50、35mm 读数 + INSPECT APERTURE；无循环、无筛选控件。detail-preset 基线。",
+      "signals": [
+        "fixed-ref:{{item.0.image}}",
+        "fixed-ref:{{item.1.image}}",
+        "no-items-loop",
+        "exif:aperture-shutter-iso-focal",
+        "h1-title",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-37": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品 7:5 triptych：h1「TRIPTYCH // EQUILIBRIUM」+ 大 plate A（{{item.0.image}}）与 PLATE B/C（{{item.1.image}}、{{item.2.image}}）+ 逐幅规格行（FOV 64°、OFFSET 45°、EXP -0.6 EV）+ EXPLORE 按钮；无循环、无集合控件。detail-preset 基线。",
+      "signals": [
+        "fixed-refs:0-2",
+        "triptych:7-5-split",
+        "no-items-loop",
+        "exif:fov-offset-ev",
+        "h1-title",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-38": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品正交双板：h1「INVERTED VOID」+ {{item.0.image}}、{{item.1.image}} 双图交叠 + 十字准星与上下刻度尺 + 曝光矩阵（ƒ/8.0、1/250s、ISO 100、50mm PRIME、EV 14.2）；无按钮、无循环、无集合控件。detail-preset 基线。",
+      "signals": [
+        "fixed-ref:{{item.0.image}}",
+        "fixed-ref:{{item.1.image}}",
+        "no-items-loop",
+        "exif:iso-shutter-aperture-focal-ev",
+        "h1-title",
+        "no-buttons",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-39": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品双板：h1「INVERTED VOID」+ PLATE A 主图（{{item.0.image}}）与 PLATE B 细节切片（{{item.1.image}}）+ INTERSECT θ-90° / ZOOM 4.2x 遥测 + EXPLORE CORE DISSOLVE / CALIBRATE 两按钮；无循环、无筛选控件。detail-preset 基线。",
+      "signals": [
+        "fixed-ref:{{item.0.image}}",
+        "fixed-ref:{{item.1.image}}",
+        "no-items-loop",
+        "exif:iso-shutter-aperture-focal-ev",
+        "h1-title",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-40": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品斜切版式：h1「ANGULAR HORIZON // 02」+ 背景图 {{item.0.image}} + 135° blade 与 FOCAL/SHIFT/ISO/shutter/aperture 读数 + INSPECT MESH / ENTER VOID + 3 个静态 h3 说明；无 {{#items}} 循环、无集合控件。detail-preset 基线。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "background-image-hero",
+        "no-items-loop",
+        "exif:focal-shift-iso-shutter-aperture",
+        "h1-title",
+        "static-feature-cards:3",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-41": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品上下结构：h1「INVERTED VOID」+ 顶部双 plate 标签 + {{item.0.image}}、{{item.1.image}} 背景图 + 文字带与曝光矩阵 + EXPLORE / CALIBRATE 两按钮；无循环、无筛选控件。detail-preset 基线。",
+      "signals": [
+        "fixed-ref:{{item.0.image}}",
+        "fixed-ref:{{item.1.image}}",
+        "no-items-loop",
+        "exif:iso-shutter-aperture-focal-ev",
+        "h1-title",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-42": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品翼廊：{{#items}} 循环左右翼竖幅（WING L // #n、LON. 坐标），下方固定单作品带（h2「STRUCTURAL TECTONICS」、C35/45 规格、VIEW WORK、REF. TC-01）；无筛选/排序/加载控件。循环只铺同一件作品的翼墙 plate，整体仍是单作品版式，detail-preset 基线、不扩宽。",
+      "signals": [
+        "loop:{{#items}}",
+        "wing-pillars",
+        "single-work-frame:h2+ref-tc-01",
+        "exif:iso-aperture-focal",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-43": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品双联+全景：{{#items}} 循环上半 diptych 图板（FIG 计数+24MM+经纬度），中段固定编辑栏（h2「Structural Tectonics」），下半固定全景条（源稿未带图）与 C35/45、REF. TC-01、View Work；无筛选/排序/加载控件。循环仅铺同一作品 plate，detail-preset 基线。",
+      "signals": [
+        "loop:{{#items}}",
+        "diptych-plates",
+        "single-work-frame:h2+ref-tc-01",
+        "panorama-missing-image",
+        "exif:iso-aperture-focal-coords",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-44": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品左右分栏：h1「INVERTED VOID」+ 左 12 列文字区与右图区（{{item.0.image}}、{{item.1.image}} 背景）+ 曝光矩阵 + EXPLORE CORE DISSOLVE / CALIBRATE 两按钮；无循环、无筛选控件。detail-preset 基线。",
+      "signals": [
+        "fixed-ref:{{item.0.image}}",
+        "fixed-ref:{{item.1.image}}",
+        "no-items-loop",
+        "exif:iso-shutter-aperture-focal-ev",
+        "h1-title",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-45": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品画册页：左 5 列 PLATE // 084-C、EDITION 12/25、h1「MONOCHROMATIC VOLUMES」与 LATITUDE 15.2 EV / BARYTA 310G / 102 MP 四行规格，右 7 列单图 {{item.0.image}} + VIEW RECORD；无循环、无集合控件。detail-preset 基线。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "exif:shutter-aperture-iso-focal-latitude",
+        "h1-title",
+        "img:1",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-46": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品详情：左 4 列 h2「Precision At Scale」与 SEC // 02 [ARC-7092-B] 键值行，右 8 列单图 {{item.0.image}}（{{item.0.alt}}）叠加 +00.x 刻度，Inspect Specimen 链接；无循环、无筛选/排序/加载控件。detail-preset 基线。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "alt-token:{{item.0.alt}}",
+        "no-items-loop",
+        "spec-key-value-rows",
+        "h2-title",
+        "img:1",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-47": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "内容与 kind 冲突：h1「Tonal Transitions」+ CASCADE // 3-SERIES + {{#items}} 3 列级联卡（[#n/03] 索引、Mono-Prism 标签、3:4 图与每卡曝光读数），底部系列说明与 Expand Analysis，实为多图系列集合而非单作品版式；按指令保留原 kind 作基线、只登记 ['detail-preset']，不扩宽。kind-content-mismatch。",
+      "signals": [
+        "loop:{{#items}}",
+        "multi-image-grid:3col-cascade",
+        "per-item-counter",
+        "series-title:cascade-3-series",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": ["kind-content-mismatch"]
+    },
+    "fp-new-48": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品居中版式：h1「INVERTED VOID」+ 中央 plate（{{item.0.image}}、{{item.1.image}} 背景）+ 竖分隔线与刻度 + 曝光矩阵 + EXPLORE CORE DISSOLVE / CALIBRATE 两按钮；无循环、无筛选控件。detail-preset 基线。",
+      "signals": [
+        "fixed-ref:{{item.0.image}}",
+        "fixed-ref:{{item.1.image}}",
+        "no-items-loop",
+        "exif:iso-shutter-aperture-focal-ev",
+        "h1-title",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-new-49": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品上下结构：h1「INVERTED VOID」+ 图带（{{item.0.image}}、{{item.1.image}}）+ 底部 12 列文字/规格带 + EXPLORE / CALIBRATE 两按钮；无循环、无集合控件。detail-preset 基线。",
+      "signals": [
+        "fixed-ref:{{item.0.image}}",
+        "fixed-ref:{{item.1.image}}",
+        "no-items-loop",
+        "exif:iso-shutter-aperture-focal-ev",
+        "h1-title",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    }
+  }
+}

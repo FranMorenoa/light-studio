@@ -28,7 +28,7 @@ import {
 import { join, relative, sep } from 'node:path';
 
 import { ProjectSchema, type Diagnostic } from '@psb/core-schema';
-import { PROJECT_FILE_NAME, readProject, writeProject } from '@psb/project-io';
+import { PROJECT_FILE_NAME, readProject, readProjectDocument, writeProject } from '@psb/project-io';
 import {
   RENDER_CONTRACT_VERSION,
   checkSwapCompatibility,
@@ -43,16 +43,46 @@ import {
 import {
   failureOf,
   ioFailure,
+  preconditionFailure,
   schemaFailure,
   usageFailureOf,
   type ServiceResult,
 } from './state.js';
+import type { StudioFailure } from './types.js';
 
 /** 模板目录名（project-layout.md §2：项目根的 `templates/` 覆盖内置预设）。 */
 const USER_TEMPLATES_DIR = 'templates';
 
 /** 复制路由与换版路由共用的模板 id 形状（ADR-0031 / D-163）。 */
 const TEMPLATE_ID_PATTERN = /^[a-z0-9-]+$/u;
+
+/**
+ * 换版与复制两条写路共用的版本门（W16 S7 P3 只读防护；ADR-0078 / D-227，
+ * data-model.md §11.3-5：v1 项目维持只读）。
+ *
+ * 在**既有写锁回调的首个业务步骤**调用：用 `readProjectDocument` 读当前盘面
+ * （不是锁外那次预读——检查在锁外做的，真正的写入以锁内的最新盘面为准），
+ * 非 v2 或读不出有效文档一律 `precondition / invalid-state` 拒写，读盘抛错走
+ * 既有 `ioFailure` 信封。语义与 content.ts / import.ts 的局部版本门一致但不
+ * 共享实现（不跨模块引私有门）；未开放真实 v2 模板写权限——锁外旧读取与锁层
+ * 对 v2 的既有拒绝面不变，本门只把 v1 的实际写分支关上（同名换版 no-op 在
+ * 锁外，不受影响）。
+ */
+async function templateWriteVersionGate(
+  root: string,
+  rejectPath: string,
+): Promise<StudioFailure | null> {
+  let document: Awaited<ReturnType<typeof readProjectDocument>>;
+  try {
+    document = await readProjectDocument(root);
+  } catch (error) {
+    return ioFailure(error);
+  }
+  if (!document.ok || document.value.kind !== 'v2') {
+    return preconditionFailure('invalid-state', rejectPath);
+  }
+  return null;
+}
 
 /** 清单里的一条预设（studio-http.md §3 /api/templates 行的字段照抄）。 */
 export interface TemplateSummary {
@@ -176,6 +206,13 @@ export async function swapTemplate(
     { appVersion: options.appVersion },
     { waitSeconds: 0 },
     async (): Promise<ServiceResult<{ readonly preset: string }>> => {
+      // 版本门是锁内首个业务步骤（W16 S7 P3 只读防护）：v1 项目（或读不出有效
+      // 文档）一律拒写实际换版分支，先于锁内重读与合并（拒绝 path 是
+      // project.json——写的就是这个文件）。
+      const gate = await templateWriteVersionGate(root, PROJECT_FILE_NAME);
+      if (gate !== null) {
+        return gate;
+      }
       // 锁内重读：检查在锁外做的（只读），真正的写入以锁内的最新盘面为准。
       const latest = await readProject(root);
       if (!latest.ok) {
@@ -271,6 +308,13 @@ export async function duplicateTemplate(
     { appVersion: options.appVersion },
     { waitSeconds: 0 },
     async (): Promise<ServiceResult<DuplicateTemplateValue>> => {
+      // 版本门是锁内首个业务步骤（W16 S7 P3 只读防护）：先于目标复核与任何
+      // mkdir/mkdtemp/cp/rename——v1 项目连临时目录都不该建（拒绝 path 是目标
+      // 模板树的既有 POSIX 相对路径 templates/<to>）。
+      const gate = await templateWriteVersionGate(root, targetPath);
+      if (gate !== null) {
+        return gate;
+      }
       // 锁内复核：目标可能在锁外的校验期间被创建（同一服务的另一请求或外部工具）。
       if (await pathExists(targetDir)) {
         return failureOf({

@@ -2,7 +2,7 @@
 title: 诊断 code 表
 summary: 诊断 code、severity、参数名与目标的唯一权威表（G-03）；规则只输出 code + params，任何面向用户的句子都在 packages/i18n
 status: frozen
-updated: 2026-10-18
+updated: 2026-10-31
 sources:
   - docs/ARCHITECTURE.md
   - docs/specs/data-model.md
@@ -148,7 +148,7 @@ sources:
 
 ---
 
-## 6. code 表（50 条）
+## 6. code 表（62 条）
 
 列说明：`触发条件` 一列写的是**谓词**，不是文案。任何形如「地址 \"{slug}\" 超过 60 字符」的写法都是违规（见 §9 反例 1）。文案在 `packages/i18n/messages/<locale>/diagnostics.json`，按 code 查表 + ICU 插值。
 
@@ -255,6 +255,32 @@ sources:
 | `template.renderer_invalid` | error | `renderer.mjs` 可解析但结果不合契约；`reason` ∈ `syntax` / `render.missing` / `render.return` / `script.result` / `data.not-serializable`（ADR-0017 / D-076） | `templateId: string`, `reason: string` | `artifact` / 路径 | 源码 |
 
 **为什么第 7 条写「五类」而不是「六种」**：`data-model.md` §6.2 的 `Page.kind` 只有 `home` / `about` / `gallery` / `detail-preset` / `custom` 五个值；早期 G-05 草稿把版式层的 alias 当成了数据层枚举，已按 ADR-0001 统一以数据模型为准。
+
+### 6.11 `block`（11；ADR-0062 / D-207、ADR-0067 / D-213、ADR-0069 / D-216）
+
+板块资源契约 v3 的 source 级诊断；由 `packages/templates` 的族/块/组合资源加载器发出。`target` 一律为 `artifact` / 族根相对路径；族级清单结构错误复用 `block.invalid_manifest`，`blockId` 参数携带族 id、`reason` 以 `family-` 前缀区分。
+
+| code | severity | 触发条件 | params（字段名: 类型） | target | 归类 |
+| --- | --- | --- | --- | --- | --- |
+| `block.invalid_manifest` | error | 清单声明非法：清单文件缺失/不是合法 JSON/严格 schema 违例；`id` 与目录名不一致、`version` 与版本目录或引用不一致；`styleFamilyId`/`familyVersion` 与族清单不符；块 digest 与族登记摘要不符（含内容被篡改但 digest 值原样保留时的自洽性复核）；`pageKinds`/`variants`/`inputs` 重复声明、同一块内声明文件大小写冲突、内容约束引用未声明输入、参数默认值不符合自身约束；清单未按准入登记（`reason` ∈ `family-json-missing` / `family-json-parse` / `block-json-missing` / `block-json-parse` / `composition-json-missing` / `composition-json-parse` / `schema` / `digest-mismatch` / `id-mismatch` / `version-mismatch` / `family-mismatch` / `family-version-mismatch` / `variant-missing` / `variant-ambiguous` / `duplicate` / `case-collision` / `unknown-input` / `default-mismatch` / `not-registered` / `unregistered-directory` / `unregistered-file` / `entry-unregistered`） | `blockId: string`, `field: string`, `reason: string` | `artifact` / 族根相对路径 | 源码 |
+| `block.resource_invalid` | error | 资源文件不可用：声明路径非法（绝对路径/盘符/UNC/`..`/空路径段/Windows 保留字符与设备名）；文件缺失或不是普通文件；bytes 或 SHA-256 与声明不符；文本解码失败；块声明的字体 id 在族级字体清单中不存在；realpath 解析后越出族根（symlink/junction 逃逸）；来源实现的意外读写故障（`reason` ∈ `invalid-path` / `missing` / `not-file` / `sha256` / `bytes` / `encoding` / `font-missing` / `escape` / `io`） | `blockId: string`, `resource: string`, `reason: string` | `artifact` / 族根相对路径 | 源码 |
+| `block.version_unsupported` | error | 资源清单 `manifestVersion` ≠ 1 或 `renderContractVersion` ≠ 3（族与块同一判定；组合沿用清单 schema 的 `schemaVersion`，不在本 code 内） | `blockId: string`, `found: number`, `supported: number` | `artifact` / 族根相对路径 | 源码 |
+| `block.adaptation_unsupported` | error | CSS/HTML AST 适配无法证明保留原语义或无法安全隔离实例时拒收（`reason` ∈ `css-parse` / `selector-parse` / `selector-global` / `at-rule-unsupported` / `namespace-collision` / `html-reference`）；不表示字体许可结论 | `blockId: string`, `resource: string`, `reason: string` | `artifact` / 族根相对路径 | 源码 |
+| `block.incompatible` | error | 页面实例的块版本、变体或风格族约束与当前页面/项目不兼容 | `blockId: string`, `reason: string` | `page` / 页面 id | 保存 |
+| `block.params_invalid` | error | 实例 `params` 不符合块声明的参数 schema | `blockId: string`, `field: string`, `reason: string` | `page` / 页面 id | 保存 |
+| `block.binding_missing` | error | 输入绑定的目标不存在、当前作品上下文缺失或链接目标断裂 | `blockId: string`, `inputName: string`, `entityId: string`, `kind: string` | `page` / 页面 id | 关系 |
+| `block.content_insufficient` | error | 固定构图实际结果低于 `min`，且没有有效的中性不足确认 | `blockId: string`, `inputName: string`, `actual: number`, `min: number` | `page` / 页面 id | 发布 |
+| `block.empty` | warning | 输入解析为零结果并使用正常中性空态 | `blockId: string`, `inputName: string`, `mode: string` | `page` / 页面 id | 发布 |
+| `block.overflow` | error | 实际结果超过构图允许的最大数量，且不能安全纳入该构图 | `blockId: string`, `inputName: string`, `actual: number`, `max: number` | `page` / 页面 id | 发布 |
+| `block.fallback_unconfirmed` | error | 中性不足意图的确认摘要缺失、过期或与当前输入不匹配 | `blockId: string`, `inputName: string`, `reason: string` | `page` / 页面 id | 发布 |
+
+### 6.12 `migration`（1；ADR-0079 / D-229）
+
+迁移保存级诊断：显式恢复在覆盖前对事务清单全量预检时，发现既非迁移前（preimage）也非迁移后（next）内容的第三种编辑，整体阻断并列出全部冲突文件（恢复零写入、现场保留）。由 Studio 迁移恢复入口发出；冲突文件集合另经信封 `value` 结构化承载。
+
+| code | severity | 触发条件 | params（字段名: 类型） | target | 归类 |
+| --- | --- | --- | --- | --- | --- |
+| `migration.edit_conflict` | error | 恢复覆盖前的事务清单全量预检发现第三种编辑：文件当前内容指纹既不等于该文件记录的迁移前指纹也不等于迁移后指纹（文件不存在时 `actualSha256` 记 `missing`） | `migrationId: string`, `actualSha256: string` | `project` / 冲突文件相对路径（页面文件为 `page` / 页面 id） | 保存 |
 
 ---
 
@@ -369,7 +395,17 @@ console.log(`diagnostics ok: ${table.size} codes x ${locales.length} locales`);
 本文从「草案」转「冻结 v1」需要同时满足：
 
 1. ~~§10 的 D-Q01～D-Q05 全部有结论~~ —— 已于 ADR-0001 / ADR-0002 全部拍板。
-2. §6 的 50 条 code 在 `packages/core-schema` 里有一份 `DIAGNOSTIC_CODES` 常量，且 `tsc` 能证明 `emit()` 的参数类型是它的子集（类型层挡住「实现里偷偷加 code」）。
+2. §6 的 62 条 code 在 `packages/core-schema` 里有一份 `DIAGNOSTIC_CODES` 常量，且 `tsc` 能证明 `emit()` 的参数类型是它的子集（类型层挡住「实现里偷偷加 code」；50→53 由 ADR-0062 / D-207、53→54 由 ADR-0067 / D-213、54→61 由 ADR-0069 / D-216、61→62 由 ADR-0079 / D-229 登记）。
 3. §8 的两条脚本（`check-diagnostics.mjs` + `check-checks.mjs`）进 CI，且故意删一条文案时构建**确实**变红（验证门禁本身有效）。
 4. `zh` 与 `en` 两份文案目录同时存在并通过 §8.1 第 4 条断言——否则「换语言要重写规则」这个坑只是被推迟。
 5. 至少有一条诊断在真实故障下走通全链路：规则发出 → 界面按 code 渲染 → 点击 `target`/`evidence` 跳到出错位置。
+
+## 12. W16 增补：板块诊断注册闸门（ADR-0061、ADR-0067）
+
+W16 会产生板块定义、变体、实例、绑定、资源闭包、迁移和脚本失败等新判定面，但本轮只正式化架构，不把候选 code 注册进现有 50 条表。实现前必须另开 ADR，逐条补齐 code、severity、params、文案键、target 和实现镜像；在此之前业务代码不得发出未登记的 `block.*`、`page.migration_*` 或类似新 code。
+
+所有 W16 诊断继续遵守既有机器形状：`{ code, severity, params, target }`。`target` 沿用现有 page/project/template 等种类，`instanceId`、`input`、`blockId`、字段名、资源摘要和原因放入 `params`；不新增未经授权的 `target.kind: 'block'`，规则层不拼中文句子。
+
+候选判定的归属先固定为：结构/schema/参数错误在保存级，绑定和实体关系在关系级，资源/来源/CSS/脚本准入在源码级，内容不足、空态和发布闭包在发布级，迁移冲突在迁移保存级。具体 code 和拦截矩阵以实现 ADR 为准；旧 v1 模板、模块和 `preset` 读取继续使用原 code 语义。
+
+2026-11-04 状态：资源契约的三条 `block.*` 按 ADR-0062 / D-207 登记；适配器拒收诊断 `block.adaptation_unsupported` 按 ADR-0067 / D-213 登记；S4 内容解析、数量策略与 fallback 诊断按 ADR-0069 / D-216 登记，均列于 §6.11 并进入实现镜像。2026-11-16：`migration.edit_conflict` 按 ADR-0079 / D-229 登记为 §6.12 并进入实现镜像（core-schema CODE_TABLE、i18n 文案、Studio 迁移恢复入口）；`page.migration_*` 其余迁移候选仍未注册，实现前仍须逐条另开 ADR。

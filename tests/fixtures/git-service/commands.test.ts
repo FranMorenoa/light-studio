@@ -5,11 +5,14 @@
  * `F-GIT-01`：一次保存恰好一个提交、提交信息格式合规、工作区干净。
  */
 
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  APP_GIT_IDENTITY,
   assertCommitMessage,
   formatCommitMessage,
   gitAdd,
@@ -28,6 +31,7 @@ import { initTestRepo, makeTempDir, removeTempDir, trimStdout, writeRepoFile } f
 const created: string[] = [];
 
 afterEach(async () => {
+  vi.unstubAllEnvs();
   while (created.length > 0) {
     const dir = created.pop();
     if (dir !== undefined) await removeTempDir(dir);
@@ -217,6 +221,108 @@ describe('gitDiff', () => {
     const unstaged = unwrap(await gitDiff(root));
     expect(unstaged).toContain('-hello');
     expect(unstaged).toContain('+hello again');
+  });
+});
+
+describe('随包 Git 解析与环境隔离（ADR-0089）', () => {
+  it('PSB_GIT_EXECUTABLE 指向缺失文件：明确 git-not-found 且消息写随包 Git', async () => {
+    const root = await initTestRepo(created);
+    const missing = join(root, 'no-such-git.exe');
+
+    const failure = await runGit(root, ['status'], { env: { PSB_GIT_EXECUTABLE: missing } }).catch(
+      (error: unknown) => error,
+    );
+    expect(failure).toBeInstanceOf(GitServiceError);
+    const gitError = failure as GitServiceError;
+    expect(gitError.reason).toBe('git-not-found');
+    expect(gitError.message).toContain('随包 Git 不可用');
+  });
+
+  it('外部 GIT_DIR / GIT_WORK_TREE / GIT_INDEX_FILE 不改变目标仓', async () => {
+    const root = await initTestRepo(created);
+    const other = await initTestRepo(created);
+    await writeRepoFile(other, 'other.md', 'only in the other repo');
+
+    // 如果这些变量漏进子进程，git 会去看 other 并把 other.md 当成未跟踪文件。
+    vi.stubEnv('GIT_DIR', join(other, '.git'));
+    vi.stubEnv('GIT_WORK_TREE', other);
+    vi.stubEnv('GIT_INDEX_FILE', join(other, '.git', 'index'));
+
+    const status = unwrap(await gitStatus(root));
+    expect(status.clean).toBe(true);
+    expect(status.untracked).toEqual([]);
+  });
+
+  it('应用身份只作用于本次提交：不写仓库 config，也不碰全局配置', async () => {
+    const root = await makeTempDir('git-service-identity', created);
+    await gitInit(root, { initialBranch: 'main' });
+    await writeRepoFile(root, 'a.md', 'a');
+
+    // 一份空全局配置 + 空系统配置：模拟「用户从没配过 Git 作者」。
+    const configDir = await makeTempDir('git-service-config', created);
+    const globalConfig = join(configDir, 'global.gitconfig');
+    const systemConfig = join(configDir, 'system.gitconfig');
+    await writeFile(globalConfig, '', 'utf8');
+    await writeFile(systemConfig, '', 'utf8');
+    vi.stubEnv('GIT_CONFIG_GLOBAL', globalConfig);
+    vi.stubEnv('GIT_CONFIG_SYSTEM', systemConfig);
+    vi.stubEnv('GIT_CONFIG_NOSYSTEM', '1');
+
+    unwrap(
+      await gitCommit(root, {
+        message: formatCommitMessage({ command: 'init', summary: '初始化项目' }),
+        paths: ['a.md'],
+      }),
+    );
+
+    const author = await runGit(root, ['log', '-1', '--format=%an|%ae']);
+    expect(trimStdout(author.stdout)).toBe(`${APP_GIT_IDENTITY.name}|${APP_GIT_IDENTITY.email}`);
+
+    const localName = await runGit(root, ['config', '--local', 'user.name']);
+    expect(localName.exitCode).not.toBe(0);
+    expect(readFileSync(globalConfig, 'utf8')).toBe('');
+  });
+
+  it('用户全局开启 commit.gpgsign（ssh）时，应用提交不要求签名工具且不改用户配置', async () => {
+    const root = await makeTempDir('git-service-signing', created);
+    await gitInit(root, { initialBranch: 'main' });
+    await writeRepoFile(root, 'a.md', 'a');
+
+    // 模拟一台开了 SSH 签名的机器：签名密钥故意指向不存在的文件。
+    // 若 `-c commit.gpgsign=false` 失效，git 会去找 ssh-keygen 并因密钥不存在而失败。
+    const configDir = await makeTempDir('git-service-signing-config', created);
+    const globalConfig = join(configDir, 'global.gitconfig');
+    const systemConfig = join(configDir, 'system.gitconfig');
+    const signingConfig = [
+      '[user]',
+      '\tname = 用户自己',
+      '\temail = user@example.com',
+      `\tsigningkey = ${join(configDir, 'missing-key.pub').replace(/\\/gu, '/')}`,
+      '[gpg]',
+      '\tformat = ssh',
+      '[commit]',
+      '\tgpgsign = true',
+      '',
+    ].join('\n');
+    await writeFile(globalConfig, signingConfig, 'utf8');
+    await writeFile(systemConfig, '', 'utf8');
+    vi.stubEnv('GIT_CONFIG_GLOBAL', globalConfig);
+    vi.stubEnv('GIT_CONFIG_SYSTEM', systemConfig);
+    vi.stubEnv('GIT_CONFIG_NOSYSTEM', '1');
+
+    unwrap(
+      await gitCommit(root, {
+        message: formatCommitMessage({ command: 'init', summary: '初始化项目' }),
+        paths: ['a.md'],
+        identity: APP_GIT_IDENTITY,
+      }),
+    );
+
+    // 提交对象里没有 gpgsig 头：这条提交没有被用户的签名配置带进签名流程。
+    const raw = await runGit(root, ['cat-file', '-p', 'HEAD']);
+    expect(raw.stdout).not.toContain('gpgsig');
+    // 用户配置原样保留（`-c` 只作用于这一条命令）。
+    expect(readFileSync(globalConfig, 'utf8')).toBe(signingConfig);
   });
 });
 

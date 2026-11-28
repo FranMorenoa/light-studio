@@ -9,6 +9,7 @@
  * `package:dir` 只出 `win-unpacked`，不满足三件产物，故不自动生成清单。
  */
 import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -60,6 +61,24 @@ if (result.error !== undefined) {
 if (result.status !== 0) {
   console.error(`[package] electron-builder 退出码 ${String(result.status)}`);
   process.exit(result.status ?? 1);
+}
+
+// 打包后必须存在的随包资源：缺任一即构建失败（不做「先发出再说」）。
+const REQUIRED_RESOURCES = [
+  join(release.dir, 'win-unpacked', 'resources', 'git', 'cmd', 'git.exe'),
+  join(release.dir, 'win-unpacked', 'resources', 'git', 'LICENSE.txt'),
+  join(release.dir, 'win-unpacked', 'resources', 'git', 'THIRD-PARTY-NOTICES.txt'),
+  join(release.dir, 'win-unpacked', 'resources', 'kernel', 'server.mjs'),
+  join(release.dir, 'win-unpacked', 'resources', 'ui', 'index.html'),
+  join(release.dir, 'win-unpacked', 'resources', 'bin', 'psb.cmd'),
+];
+const missingResources = REQUIRED_RESOURCES.filter((file) => !existsSync(file));
+if (missingResources.length > 0) {
+  console.error(`[package] 打包产物缺少随包资源 ${String(missingResources.length)} 项：`);
+  for (const file of missingResources) {
+    console.error(`  - ${file}`);
+  }
+  process.exit(1);
 }
 
 if (!dirOnly) {

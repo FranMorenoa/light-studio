@@ -21,10 +21,12 @@ import {
   readLibrary,
   readPageContent,
   readWorkContent,
+  setHomePage,
   updatePageAddress,
   updatePageStructure,
 } from './content.js';
 import { exportSiteZip } from './export.js';
+import { checkExportedSiteForStudio } from './export-check.js';
 import {
   isRecord,
   notFound,
@@ -48,6 +50,7 @@ import { resolvePreviewPath, servePreviewFile } from './preview.js';
 import { readLatestPublishRecord } from './publish.js';
 import { serveUiRequest } from './static.js';
 import { duplicateTemplate, listTemplates, swapTemplate } from './template.js';
+import { blocksCatalog, compositionsCatalog } from './catalog.js';
 import type { EventHub } from './tasks.js';
 import type { StudioService } from './state.js';
 import type { StudioEnvelope } from './types.js';
@@ -348,6 +351,41 @@ export async function handleRequest(
     return;
   }
 
+  // POST /api/content/page/:id/set-home（studio-http.md §3，ADR-0086 / D-242）：
+  // 普通页接任首页（kind 互换 + 入口语言地址换绑）。confirm 门与三条 delete 同款
+  // ——缺 / 非 true 给 usage，零写盘，不做任何静默改动；候选资格、脏盘面、入口
+  // 语言集合与地址冲突的拒绝面全在服务层（precondition，children 回显同改地址）。
+  const pageSetHome = /^\/api\/content\/page\/([^/]+)\/set-home$/u.exec(pathname);
+  if (pageSetHome !== null) {
+    await respondWrite(res, req, method, pathname, async (body) => {
+      if (deps.service.root === null) {
+        sendEnvelope(res, notOpen());
+        return;
+      }
+      const confirm = isRecord(body) ? body['confirm'] : undefined;
+      if (!isRecord(body) || confirm !== true) {
+        sendEnvelope(
+          res,
+          usageFailure(
+            'confirm',
+            'true',
+            isRecord(body) ? describeType(confirm) : describeType(body),
+          ),
+        );
+        return;
+      }
+      let id: string;
+      try {
+        id = decodeURIComponent(pageSetHome[1] ?? '');
+      } catch {
+        sendTransportFailure(res, notFound(`${method} ${pathname}`));
+        return;
+      }
+      sendEnvelope(res, await setHomePage(deps.service.root, id, deps.service.importDeps));
+    });
+    return;
+  }
+
   // POST /api/content/page/:id/duplicate（studio-http.md §3，ADR-0056 / D-195）：
   // body 可省略、不接受任何参数（与 /api/export 同款纪律）；拒绝面与载荷在服务层。
   const pageDuplicate = /^\/api\/content\/page\/([^/]+)\/duplicate$/u.exec(pathname);
@@ -498,6 +536,68 @@ export async function handleRequest(
         sendEnvelope(res, await deps.service.open(root));
       });
       return;
+    case '/api/migration/plan':
+      await respondWrite(res, req, method, pathname, async (body) => {
+        if (!isRecord(body) || Object.keys(body).length !== 0) {
+          sendEnvelope(res, usageFailure('body', '{}', describeType(body)));
+          return;
+        }
+        sendEnvelope(res, await deps.service.migrationPlan());
+      });
+      return;
+    case '/api/migration/apply':
+      await respondWrite(res, req, method, pathname, async (body) => {
+        if (
+          !isRecord(body) ||
+          typeof body['planId'] !== 'string' ||
+          body['confirm'] !== true ||
+          body['allowLegacyStyleFamily'] !== true ||
+          Object.keys(body).some(
+            (key) => !['planId', 'confirm', 'allowLegacyStyleFamily'].includes(key),
+          )
+        ) {
+          sendEnvelope(
+            res,
+            usageFailure(
+              'body',
+              '{ planId, confirm: true, allowLegacyStyleFamily: true }',
+              describeType(body),
+            ),
+          );
+          return;
+        }
+        sendEnvelope(res, await deps.service.applyMigration(body['planId']));
+      });
+      return;
+    case '/api/migration/inspect':
+      // 只读迁移检测（ADR-0079 / Q07 入口-A）：POST + 空 body，与 plan 同款形状。
+      await respondWrite(res, req, method, pathname, async (body) => {
+        if (!isRecord(body) || Object.keys(body).length !== 0) {
+          sendEnvelope(res, usageFailure('body', '{}', describeType(body)));
+          return;
+        }
+        sendEnvelope(res, await deps.service.migrationInspect());
+      });
+      return;
+    case '/api/migration/recover':
+      // 显式恢复 / 历史重试（ADR-0079 / Q07-A）：confirm 必须显式 true，服务端二次校验。
+      await respondWrite(res, req, method, pathname, async (body) => {
+        if (
+          !isRecord(body) ||
+          typeof body['migrationId'] !== 'string' ||
+          body['migrationId'] === '' ||
+          body['confirm'] !== true ||
+          Object.keys(body).some((key) => !['migrationId', 'confirm'].includes(key))
+        ) {
+          sendEnvelope(
+            res,
+            usageFailure('body', '{ migrationId, confirm: true }', describeType(body)),
+          );
+          return;
+        }
+        sendEnvelope(res, await deps.service.recoverMigration(body['migrationId'], true));
+      });
+      return;
     case '/api/state':
       await respondRead(res, method, pathname, async () => {
         sendEnvelope(res, await deps.service.state());
@@ -612,6 +712,38 @@ export async function handleRequest(
             appVersion: deps.service.appVersion,
             now: deps.service.importDeps.now,
             newId: deps.service.importDeps.newId,
+            // v2 导出的新鲜度复核经 loadBlockSource 装载受控族：与 CLI 同输入
+            //（ADR-0085 / D-240；systemDeps 的环境变量装配是兜底，显式透传保确定性）。
+            ...(deps.service.productionStyleFamilyRoots.length === 0
+              ? {}
+              : {
+                  productionStyleFamilyRoots: deps.service.productionStyleFamilyRoots,
+                }),
+          }),
+        );
+      });
+      return;
+    case '/api/check-export':
+      // 「检查导出网站」（ADR-0090）：与 /api/export 同款同步直回、body 不接受参数；
+      // 检查的是会进 ZIP 的正式产物，只读、不取锁、不写盘。
+      await respondWrite(res, req, method, pathname, async (body) => {
+        if (deps.service.root === null) {
+          sendEnvelope(res, notOpen());
+          return;
+        }
+        if (body !== undefined && (!isRecord(body) || Object.keys(body).length > 0)) {
+          sendEnvelope(res, usageFailure('body', '{} 或省略', describeType(body)));
+          return;
+        }
+        sendEnvelope(
+          res,
+          await checkExportedSiteForStudio(deps.service.root, {
+            appVersion: deps.service.appVersion,
+            now: deps.service.importDeps.now,
+            newId: deps.service.importDeps.newId,
+            ...(deps.service.productionStyleFamilyRoots.length === 0
+              ? {}
+              : { productionStyleFamilyRoots: deps.service.productionStyleFamilyRoots }),
           }),
         );
       });
@@ -631,6 +763,48 @@ export async function handleRequest(
               ? {}
               : { builtinTemplatesDir: deps.service.builtinTemplatesDir },
           ),
+        );
+      });
+      return;
+    case '/api/blocks':
+      await respondRead(res, method, pathname, async () => {
+        const catalog = await deps.service.productionCatalog();
+        sendEnvelope(res, catalog.ok ? { ok: true, value: blocksCatalog(catalog.value) } : catalog);
+      });
+      return;
+    case '/api/compositions':
+      if (method === 'POST') {
+        await respondWrite(res, req, method, pathname, async (body) => {
+          if (
+            !isRecord(body) ||
+            typeof body['pageId'] !== 'string' ||
+            !/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/u.test(body['pageId']) ||
+            typeof body['name'] !== 'string' ||
+            body['name'].trim().length === 0 ||
+            Object.keys(body).some((key) => !['pageId', 'name', 'layout'].includes(key))
+          ) {
+            sendEnvelope(
+              res,
+              usageFailure('body', '{ pageId: ULID, name: string, layout }', describeType(body)),
+            );
+            return;
+          }
+          sendEnvelope(
+            res,
+            await deps.service.saveComposition({
+              pageId: body['pageId'],
+              name: body['name'].trim(),
+              layout: body['layout'],
+            }),
+          );
+        });
+        return;
+      }
+      await respondRead(res, method, pathname, async () => {
+        const catalog = await deps.service.productionCatalog();
+        sendEnvelope(
+          res,
+          catalog.ok ? { ok: true, value: compositionsCatalog(catalog.value) } : catalog,
         );
       });
       return;
@@ -742,13 +916,16 @@ export async function handleRequest(
           sendEnvelope(res, usageFailure('files', 'string[]', describeType(files)));
           return;
         }
-        if (typeof createWorks !== 'boolean') {
-          sendEnvelope(res, usageFailure('createWorks', 'boolean', describeType(createWorks)));
+        // W16 F1-02 Stage B 返修（ADR-0084 / D-235）：导入只导照片。冻结契约保留
+        // `createWorks` 字段形状，但当前唯一合法值是 false；true 在取锁前拒绝，
+        // 不能绕过写入范围去建作品。
+        if (createWorks !== false) {
+          sendEnvelope(res, usageFailure('createWorks', 'false', describeType(createWorks)));
           return;
         }
         const applied = await applyImport(
           deps.service.root,
-          { directory, files, createWorks },
+          { directory, files },
           deps.service.importDeps,
         );
         // 性能批（站长 2026-10-26 拍板）：导入期只出最小档缩略图（响应此刻就回），

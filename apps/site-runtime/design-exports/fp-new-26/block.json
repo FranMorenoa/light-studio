@@ -1,0 +1,17 @@
+{
+  "id": "fp-new-26",
+  "kind": "detail-preset",
+  "name": {
+    "zh-CN": "新批 26 · 1 图",
+    "en-US": "NEW 26 · 1 图"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "feature",
+    "copiedFrom": "apps/site-runtime/templates/feature-plate/layouts/fp-new-26.html",
+    "sha256": {
+      "html": "80438b22a40adf9b64caf27390a53aa6bc3989f3aa9a46a6d34f52f82ff90f83",
+      "css": "dd27d3358790cde365a70bb3e67a639bfd080aa88755f0d9f0036f404fe19d81"
+    }
+  }
+}

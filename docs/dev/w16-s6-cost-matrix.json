@@ -1,0 +1,234 @@
+{
+  "phase": "W16 S6 性价比阶段（批量测试与证据扩展）",
+  "worktree": "E:/project/code/Photography/w16-s6-studio",
+  "head": "ef29e08581c124ae2ff48f40c2bfced289c624a0",
+  "generatedAt": "2026-11-05",
+  "basis": [
+    "docs/dev/w16-s6-master-acceptance.md",
+    "docs/dev/w16-s6-strong-evidence.md",
+    "docs/adr/0073-w16-s6-studio-catalog-api.md",
+    "docs/adr/0075-w16-s6-editor-write-and-resource-boundary.md",
+    "docs/adr/0076-w16-s6-compositions-and-migration-surface.md"
+  ],
+  "countingRules": {
+    "declarations": "统计 it()/test() 声明数；compositions.test.ts 的一条 it.each 按 1 条声明、2 次执行记",
+    "separation": "既有覆盖（继承自已验收 S6 强模型与更早阶段）与本轮新增严格分列，不重复计数；同一行为在多层（服务/模型/浏览器）出现时分别标注归属",
+    "statusValues": "passed（本轮实跑通过）/ inherited（既有覆盖引用）/ notApplicable（经核对无此缺口或单位层不可达）/ notExecuted（本轮未运行，理由随条目）/ recordedCurrent（断言现状并标注非认可）"
+  },
+  "summary": {
+    "newScenarioIds": 17,
+    "newScenarioExecuted": 16,
+    "newScenarioNotApplicable": 1,
+    "newTestDeclarations": 20,
+    "newTestExecutions": "20 全部通过（A 6、B 8、C e2e 4 + visual 2）",
+    "newVisualBaselines": 3,
+    "inheritedRelatedDeclarations": {
+      "server": "12 条声明（blocks 2、compositions 3［each×2 执行］、block-save 1、migration 2、v2-page 1、style-family-roots 2、content-write v2 复制 1）",
+      "ui": "24 条声明（block-editor-model 5、block-components 5、focus-after-delete 10、latest-build 4）",
+      "browser": "e2e 2 条 + visual 1 场景/4 张既有截图"
+    },
+    "notExecuted": [
+      "pnpm test:desktop：本轮未改桌面装配及其测试（apps/desktop 零改动），按约定不运行",
+      "默认配置的全量 pnpm test:e2e / test:visual：无产品实现改动，无需全量回归；S6/S5 继承定向集已含在全量单测与既有记录内",
+      "pnpm perf:measure：无渲染路径改动",
+      "P3 / P4 / S3 来源、字体、许可、人工视觉、生产准入：不属于本轮前置，归属后续阶段"
+    ]
+  },
+  "areas": [
+    {
+      "area": "服务/API/CLI",
+      "scenarios": [
+        {
+          "id": "S6C-SRV-01",
+          "coverage": "new",
+          "status": "passed",
+          "file": "tests/unit/studio/server/s6-cost-server.test.ts",
+          "assertion": "approved 与 quarantined 两族根同时注入，GET /api/blocks 与 GET /api/compositions 只列 approved 族，quarantined 族及其块/组合 ID 全文缺席",
+          "complements": "blocks.test.ts（单根 quarantined 缺席）"
+        },
+        {
+          "id": "S6C-SRV-02",
+          "coverage": "new",
+          "status": "notApplicable",
+          "file": "packages/templates/src/family.ts",
+          "assertion": "ProvenanceSchema 为 z.enum(['quarantined','approved'])，不存在第三种准入状态；按约定不造假值",
+          "note": "枚举实值记录于 A 域证据 behaviorNotes"
+        },
+        {
+          "id": "S6C-SRV-03",
+          "coverage": "new",
+          "status": "passed",
+          "file": "tests/unit/studio/server/s6-cost-server.test.ts",
+          "assertion": "未登记 blockId / 未声明 variantId 保存被拒（block.invalid_manifest，params 含 field 与 reason），页面字节不变",
+          "complements": "block-save.test.ts（参数/绑定/kind/重复实例）"
+        },
+        {
+          "id": "S6C-SRV-04",
+          "coverage": "new",
+          "status": "passed",
+          "file": "tests/unit/studio/server/s6-cost-server.test.ts",
+          "assertion": "缺必需绑定保存成功落盘；CLI --level relation 退出 1 且报 block.binding_missing；--level save 退出 0（recordedCurrent，非认可：--level 为逐分类值非打包）",
+          "complements": "block-save.test.ts 的 CLI 同码反例"
+        },
+        {
+          "id": "S6C-SRV-05",
+          "coverage": "new",
+          "status": "passed",
+          "file": "tests/unit/studio/server/s6-cost-server.test.ts",
+          "assertion": "v1 项目与风格族摘要漂移的 v2 项目导出组合均被拒（两条真实拒绝路径），compositions 目录零残留",
+          "complements": "block-save.test.ts 的成功导出路径"
+        },
+        {
+          "id": "S6C-SRV-06",
+          "coverage": "new",
+          "status": "recordedCurrent",
+          "file": "tests/unit/studio/server/s6-cost-server.test.ts",
+          "assertion": "引用不存在 blockId 的用户配方令整份 GET /api/compositions 按 precondition invalid-state 失败（记录现状，非认可；是否改单条剔除归属主对话/用户）"
+        },
+        {
+          "id": "S6C-SRV-07",
+          "coverage": "new",
+          "status": "passed",
+          "file": "tests/unit/studio/server/s6-cost-server.test.ts",
+          "assertion": "重复 plan 顶掉待定态（旧 planId 被拒、新 planId 应用成功）；open 清空待定态（换项目后旧 plan 拒绝）；pending 同时绑定 root 与 planId",
+          "complements": "migration.test.ts（源变更保护与确认门）"
+        },
+        {
+          "id": "S6- inherited 隔离与校验",
+          "coverage": "inherited",
+          "file": "tests/unit/studio/server/blocks.test.ts 等",
+          "assertion": "quarantined 族缺席、approved 返回声明、参数/绑定/kind/重复实例拒写保字节、CLI 同码、导出剥实例 ID、迁移源变更保字节、确认门与可恢复事务、v2 打开无旧 modules、族根排序与空目录"
+        }
+      ]
+    },
+    {
+      "area": "页面与复制",
+      "scenarios": [
+        {
+          "id": "S6C-UI-01",
+          "coverage": "new",
+          "status": "passed",
+          "file": "tests/unit/studio/ui/s6-cost-editor.test.tsx",
+          "assertion": "installComposition 完整语义：(a) 配方参数覆盖 schema 默认、(b) context 输入默认 current-work 绑定（fields 取声明、缺省 ['title']）、(c) chrome 整体替换且深拷贝、(d) 既有块在前新块按配方序追加、(e) 新实例 ID 全部来自注入 newId 且互异",
+          "complements": "block-editor-model.test.ts 的单条目默认参数用例；组合安装后独立编辑由继承 E2E（安装后改参/排序/替换/保存重开）覆盖"
+        },
+        {
+          "id": "S6C-E2E-03",
+          "coverage": "new",
+          "status": "passed",
+          "file": "tests/e2e/block-editor-cost.spec.ts",
+          "assertion": "浏览器复制 v2 页：源页字节不变、副本 instanceId 全新且两两不同（本页锚点深校验归继承服务端覆盖）",
+          "complements": "content-write.test.ts 的 v2 复制（实例 ID 重建、本页锚点重映射、跨页/外链不改写）"
+        },
+        {
+          "id": "S6C-UI-03",
+          "coverage": "new",
+          "status": "passed",
+          "file": "tests/unit/studio/ui/s6-cost-editor.test.tsx",
+          "assertion": "无 layout 草稿渲染只读摘要：旧项目提示文案在场、无添加组合/添加板块/保存/检查器/板块库控件与任何 button、draft 字段仍展示（分支权威 PageEditorPage.tsx:512）"
+        },
+        {
+          "id": "S6C-E2E-02",
+          "coverage": "new",
+          "status": "passed",
+          "file": "tests/e2e/block-editor-cost.spec.ts",
+          "assertion": "真实浏览器打开无 layout 旧页：只读摘要、零编辑控件、标题输入只读、离开后文件字节逐字节一致（不隐式升级、不隐式写盘）"
+        },
+        {
+          "id": "S6- inherited 保存重开与 v2 边界",
+          "coverage": "inherited",
+          "file": "tests/unit/studio/server/v2-page.test.ts、tests/unit/studio/ui/block-editor-model.test.ts、tests/e2e/block-editor.spec.ts",
+          "assertion": "v2 打开无旧 modules、模型读写不回混 modules/layoutId、浏览器保存后重开与真实预览一致；服务端另测一轮属重复计数，notApplicable"
+        }
+      ]
+    },
+    {
+      "area": "编辑器",
+      "scenarios": [
+        {
+          "id": "S6C-UI-04",
+          "coverage": "new",
+          "status": "passed",
+          "file": "tests/unit/studio/ui/s6-cost-editor.test.tsx",
+          "assertion": "updateBlockBinding null 移除/设值深拷贝；updateBlockParams 合并保兄弟键；两函数深冻结入参零改动、双实例布局中另一实例引用与值不变"
+        },
+        {
+          "id": "S6C-E2E-04",
+          "coverage": "new",
+          "status": "passed",
+          "file": "tests/e2e/block-editor-cost.spec.ts",
+          "assertion": "删除→撤销删除恢复后行 id（block-row-<instanceId>）与顺序逐项一致（继承 E2E 只断言计数与焦点，身份断言为本轮新增；单位层交互不可达，notApplicable 并移交浏览器层）"
+        },
+        {
+          "id": "S6C-VIS-02",
+          "coverage": "new",
+          "status": "passed",
+          "file": "tests/visual/block-editor-cost.spec.ts",
+          "assertion": "保存失败诊断态截图新基线 s6-cost-diagnostic-1366.png：诊断行（block.binding_missing 可定位按钮、block.incompatible、build.stale）与失效字段组同框"
+        },
+        {
+          "id": "S6- inherited 编辑器机制",
+          "coverage": "inherited",
+          "file": "tests/unit/studio/ui/block-components.test.ts 等",
+          "assertion": "空库真实空态、缺图绑定定位、递归声明驱动参数控件、有序列表与键盘说明、焦点助手（focus-after-delete 10 条）、ULID/过滤/替换保 ID/移动保身份（model 5 条）、键盘排序与未保存离页保护（继承 E2E 2 条）"
+        }
+      ]
+    },
+    {
+      "area": "构建预览",
+      "scenarios": [
+        {
+          "id": "S6- inherited 队列竞争",
+          "coverage": "inherited",
+          "file": "tests/unit/studio/ui/latest-build.test.ts",
+          "assertion": "在途失败后补构最新待构、排定期间不重复启动、一在途+一待构+旧 buildId 忽略、POST 前事件缓冲与失败后继续；浏览器层复验属重复计数，notApplicable"
+        },
+        {
+          "id": "S6C- 断言真实产物口径",
+          "coverage": "inherited",
+          "file": "tests/e2e/block-editor.spec.ts",
+          "assertion": "继承 E2E 已读盘断言 dist/.preview/site-manifest.json buildId、iframe src 匹配、图片实际解码（naturalWidth>0），非前端模拟"
+        }
+      ]
+    },
+    {
+      "area": "浏览器/视觉",
+      "scenarios": [
+        {
+          "id": "S6C-E2E-01",
+          "coverage": "new",
+          "status": "passed",
+          "file": "tests/e2e/block-editor-cost.spec.ts",
+          "assertion": "quarantined 族夹具盘上有块与配方（读盘断言），真实浏览器板块库/组合区只见 approved 族，隔离资源 DOM 中 count 0"
+        },
+        {
+          "id": "S6C-VIS-01",
+          "coverage": "new",
+          "status": "passed",
+          "file": "tests/visual/block-editor-cost.spec.ts",
+          "assertion": "组合安装后整页态新基线 s6-cost-composition-installed-1366.png（人工核对通过）"
+        },
+        {
+          "id": "S6C-VIS-03",
+          "coverage": "new",
+          "status": "passed",
+          "file": "tests/visual/block-editor-cost.spec.ts",
+          "assertion": "旧形态页只读摘要新基线 s6-cost-legacy-summary-1366.png（人工核对：内容真实、版式为无样式类流式排布，记录现状观察）"
+        },
+        {
+          "id": "S6- inherited 浏览器闭环",
+          "coverage": "inherited",
+          "file": "tests/e2e/block-editor.spec.ts、tests/visual/block-editor.spec.ts",
+          "assertion": "组合安装/键盘/替换/撤销/保存重开/真实预览/诊断定位、未保存后退保护；空态/非空/900 窄屏/390 预览 4 张既有截图"
+        }
+      ]
+    }
+  ],
+  "recordedCurrentObservations": [
+    "S6C-SRV-04：CLI 单值 --level save 不含 relation 类诊断（缺必需绑定在 save 级不报）；省略 --level 或服务端 /api/check 的三档口径才含。归属：主对话后续评估，不阻断本轮。",
+    "S6C-SRV-06：一条失效用户配方令整份组合清单 GET 失败（非单条剔除）。归属：主对话/用户后续评估，不阻断本轮。",
+    "v2 项目中存在无 layout 页时，严格保存/构建面整体拒绝（block-source.ts:119 的 layout expected blocks / received v1）；C 域夹具以产品删除流程移走该页后再验证保存/预览场景。归属：主对话后续评估（响亮失败设计的边界），不阻断本轮。",
+    "LegacyPageSummary 无专用样式类，桌面宽度下标签与输入流式挤排（旧页只读摘要外观）。归属：主对话后续评估（外观类），不阻断本轮。",
+    "多变体块在生产目录装载入口按 variant-ambiguous 整体拒载（C 域夹具前提实测）。归属：主对话后续评估，不阻断本轮。"
+  ]
+}

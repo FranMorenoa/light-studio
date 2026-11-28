@@ -10,6 +10,7 @@
  */
 
 import { createRequire } from 'node:module';
+import { readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 import type { KernelDeps } from './types.js';
@@ -34,11 +35,25 @@ export function systemDeps(overrides: Partial<KernelDeps> = {}): KernelDeps {
   const cwd = process.cwd();
   const builtinTemplatesDir =
     process.env[BUILTIN_TEMPLATES_ENV] ?? join(cwd, 'apps', 'site-runtime', 'templates');
+  const familyDirectory =
+    process.env.PSB_PRODUCTION_STYLE_FAMILIES ??
+    join(cwd, 'apps', 'site-runtime', 'style-families');
+  let productionStyleFamilyRoots: string[] = [];
+  if (existsSync(familyDirectory)) {
+    productionStyleFamilyRoots = readdirSync(familyDirectory, { withFileTypes: true })
+      .filter(
+        (entry) =>
+          entry.isDirectory() && existsSync(join(familyDirectory, entry.name, 'family.json')),
+      )
+      .map((entry) => join(familyDirectory, entry.name))
+      .sort();
+  }
 
   return {
     version: PSB_VERSION,
     appVersion: PSB_VERSION,
     builtinTemplatesDir,
+    productionStyleFamilyRoots,
     now: () => new Date(),
     newId: () => createUlid(),
     env: process.env,

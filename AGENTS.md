@@ -28,9 +28,9 @@
 2. **同一件事只有一处权威**：字段看 `data-model.md`，项目目录看 `project-layout.md`，产物看 `build-output.md`，诊断 code 看 `diagnostics.md`，检查时机看 `checks.md`，模板能力看 `template-contract.md`，进度看 `ROADMAP.md`。在别处重述 = 制造分叉。
 3. **规则只输出 `{ code, severity, params, target }`，不拼成品句子**。文案按 code 查表（`docs/ARCHITECTURE.md` §6）。换语言不改规则，靠这一条。
 4. **不引通用组件库做基座**（D-007：Base UI 行为基元 + TanStack 数据件 + 自研外观）。
-5. **`packages/*` 不得 import `apps/*`**；`site-runtime` 不得 import `studio`；`ui-*` 不得 import 业务包；`core-schema` 零运行时依赖。
+5. **`packages/*` 不得 import `apps/*`**；`site-runtime` 不得 import `studio`；`ui-*` 不得 import 业务包；`core-schema` 除 zod（D-209）外零运行时依赖。
 6. **不要用符号链接做多工具适配**。用一行转发（`@AGENTS.md`）。Windows 未开开发者模式时 symlink 读出来是 0 字节。
-7. **任何写操作都先取 `.lock`**，且**进程被中断或界面刷新时不自动解锁**（M09-R03）。陈旧锁只显示持有者与时间，不自动清理。
+7. **开发协作不使用工作树协调锁**：以独立 Git worktree、分支和明确写域隔离；每棵树只由一个会话写入，不创建、续期、等待或释放 `.lock`、keeper 或 heartbeat。此规则仅适用于开发协作，不改变 `packages/project-io`、`packages/skill-cli` 与用户项目中的产品级项目锁、原子写、事务恢复及并发保护。
 8. **`typescript` 锁 6.0.3**，不要升到 7（typescript-eslint 8 的 peer 是 `>=4.8.4 <6.1.0`，见 D-028）。
 
 ## 4. 常见任务路由
@@ -40,7 +40,7 @@
 | 改实体、字段、不变量 | `docs/specs/data-model.md`（12 条不变量 I-01～I-12） |
 | 改用户项目目录、文件名、迁移 | `docs/specs/project-layout.md` |
 | 改 dist 结构、manifest、指纹、过期判断 | `docs/specs/build-output.md`（五个 scope） |
-| 加/改诊断 code | `docs/specs/diagnostics.md`（50 条；新增要过 §11 冻结条件） |
+| 加/改诊断 code | `docs/specs/diagnostics.md`（以当前 code 表为准；新增要过 §11 冻结条件；W16 板块诊断走 §12 登记闸门） |
 | 改检查时机、拦不拦、只读子集 | `docs/specs/checks.md`（12 条规则） |
 | 改模板能力、插槽、换版式 | `docs/specs/template-contract.md` |
 | 改 Skill 命令、退出码、锁语义 | `docs/specs/skill-commands.md` |
@@ -75,6 +75,7 @@ pnpm test:e2e      # 可选，Playwright；首次要 pnpm exec playwright instal
 pnpm test:desktop  # 可选，Electron 壳 e2e（Windows；不进 CI / pnpm check）
 pnpm studio        # 起 Studio 本机服务（--project <dir> 指定项目，--port 固定端口）
 pnpm desktop       # 起 Electron 薄壳（自带内核与界面，见 ADR-0028；smoke 模式不开窗）
+pnpm psb           # 源码方式跑 skill-cli（如 pnpm psb init --root <空目录> --name <站点名>）
 pnpm package       # electron-builder 打包（未签名；产物在 apps/desktop/release，见 ADR-0029）
 pnpm --filter @psb/studio dev  # 另开一个终端跑界面（4317，/api 反代到服务端口）
 pnpm fixtures:verify  # 三样本夹具验收（typical 零诊断 / broken 逐个命中 code）

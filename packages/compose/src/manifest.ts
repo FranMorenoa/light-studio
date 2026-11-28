@@ -12,6 +12,7 @@ import type {
   RenderedPage,
   Sha256Hex,
   SiteManifest,
+  SiteManifestV2,
 } from '@psb/core-schema';
 import { canonicalJson } from '@psb/project-io';
 
@@ -28,7 +29,7 @@ export interface FinalizeManifestInput {
 }
 
 /** 序列化最终 manifest 的唯一口径（build-output.md §4：canonicalJson，键排序）。 */
-export function serializeManifest(manifest: SiteManifest): string {
+export function serializeManifest(manifest: SiteManifest | SiteManifestV2): string {
   return canonicalJson(manifest);
 }
 

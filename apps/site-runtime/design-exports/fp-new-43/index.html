@@ -1,0 +1,113 @@
+<main class="w-full min-h-screen bg-surface flex items-center justify-center"><div class="flex flex-col w-full">
+<section class="w-full bg-surface-lowest px-margin md:px-margin-tablet lg:px-margin-desktop py-space-xl lg:py-20">
+<div class="w-full max-w-7xl mx-auto flex flex-col bg-surface-container-lowest border border-surface-variant/40">
+<!-- TOP HALF: Ribbon Diptych + Typographic Cluster -->
+<div class="grid grid-cols-1 lg:grid-cols-12 border-b border-surface-variant/40">
+<!-- Top Image Plate 1: FIG. 01 -->
+
+{{#items}}
+<div class="lg:col-span-4 relative bg-surface-container-low min-h-[300px] lg:min-h-[380px] p-space-md flex flex-col justify-between group border-b lg:border-b-0 lg:border-r border-surface-variant/40 overflow-hidden">
+<!-- Top Meta Overlay -->
+<div class="relative z-10 flex items-center justify-between w-full font-code text-code text-text-secondary tracking-widest uppercase">
+<div class="flex items-center gap-space-sm bg-surface-lowest/90 px-space-sm py-space-xs">
+<span class="w-1.5 h-1.5 bg-primary-container inline-block"></span>
+<span>FIG. #{{item.counter}} / FRAME 12</span>
+</div>
+<div class="flex items-center gap-space-xs bg-surface-lowest/90 px-space-sm py-space-xs font-label-sm text-label-sm text-on-surface-variant">
+<span>24MM</span>
+</div>
+</div>
+<!-- Photographic Element -->
+<div class="absolute inset-0 z-0 overflow-hidden">
+<img class="w-full h-full object-cover object-center filter grayscale contrast-125 transition-transform duration-700 ease-out group-hover:scale-105" data-alt="Monochrome minimalist architectural composition showing razor-sharp orthogonal concrete planes intersecting under harsh directional light. High tonal contrast with deep shadows, precise geometric lines, brushed steel surfaces, and clear planar voids. Fine grain texture, brutalist clarity, documentary architectural photography in dark muted charcoal and ambient pale amber light." alt="{{item.alt}}" src="{{item.image}}"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-lowest/70 via-transparent to-surface-lowest/30 pointer-events-none"></div>
+</div>
+<!-- Bottom Metadata -->
+<div class="relative z-10 flex items-end justify-between w-full font-code text-code text-text-secondary">
+<div class="bg-surface-lowest/90 px-space-sm py-space-xs flex items-center gap-space-xs">
+<span class="text-primary-container">LON.</span>
+<span>47°22'35.2"N</span>
+</div>
+<div class="bg-surface-lowest/90 px-space-sm py-space-xs font-label-sm text-label-sm tracking-widest">
+          1:1 ASPECT RATIO
+        </div>
+</div>
+</div>
+{{/items}}
+
+<!-- Editorial Typographic Cluster (4 cols) -->
+<div class="lg:col-span-4 flex flex-col justify-between bg-surface-container-low p-space-lg lg:p-10">
+<div class="flex flex-col">
+<!-- Section Tag / Kicker -->
+<div class="flex items-center gap-space-sm mb-8">
+<span class="font-code text-code text-primary-container tracking-widest uppercase">PERSPECTIVE // 01</span>
+<span class="h-px flex-1 bg-surface-variant"></span>
+<span class="font-code text-code text-on-surface-variant">ARCH.08</span>
+</div>
+<!-- Headline -->
+<h2 class="font-headline-xl text-headline-lg lg:text-headline-xl text-text-primary uppercase tracking-tight mb-6 leading-none">
+          Structural<br/>Tectonics
+        </h2>
+<!-- Objective Observation -->
+<p class="text-text-secondary font-body-md text-body-md leading-relaxed">
+          Monolithic concrete planes intersecting under directional aperture light.
+        </p>
+</div>
+</div>
+</div>
+<!-- BOTTOM HALF: Massive Panoramic Full-Bleed Letterbox Horizon (FIG. 03) -->
+<div class="relative w-full bg-surface-container-low min-h-[300px] lg:min-h-[340px] flex flex-col justify-between group overflow-hidden">
+<!-- Top Metadata Bar on Horizon -->
+<div class="relative z-10 flex items-center justify-between w-full p-space-md font-code text-code text-text-secondary tracking-widest uppercase">
+<div class="flex items-center gap-space-sm bg-surface-lowest/90 px-space-sm py-space-xs">
+<span class="w-1.5 h-1.5 bg-primary-container inline-block"></span>
+<span>FIG. 03 / PANORAMIC BASELINE</span>
+</div>
+<div class="hidden sm:flex items-center gap-space-md bg-surface-lowest/90 px-space-sm py-space-xs font-label-sm text-label-sm text-on-surface-variant">
+<span>ISO 100</span>
+<span>f/8.0</span>
+<span>24MM</span>
+</div>
+</div>
+<!-- Panoramic Background Image -->
+<div class="absolute inset-0 z-0 overflow-hidden">
+
+<div class="absolute inset-0 bg-gradient-to-t from-surface-lowest via-surface-lowest/50 to-transparent pointer-events-none"></div>
+</div>
+<!-- Technical Parameters & Integrated Baseline Action Bar -->
+<div class="relative z-10 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 p-space-md lg:px-space-lg lg:py-space-md bg-surface-lowest/95 border-t border-surface-variant/40">
+<!-- Technical Identification Specs -->
+<div class="flex flex-wrap items-center gap-space-md font-code text-code text-on-surface-variant">
+<div class="flex items-center gap-space-sm text-text-primary">
+<span>C35/45 CONCRETE</span>
+<span class="text-outline">/</span>
+<span>1:250 METRIC</span>
+</div>
+<span class="text-outline hidden sm:inline">|</span>
+<div class="flex items-center gap-space-xs text-text-secondary">
+<span class="text-primary-container">LON.</span>
+<span>47°22'35.2"N</span>
+<span class="text-primary-container ml-space-xs">LAT.</span>
+<span>8°32'48.7"E</span>
+</div>
+<span class="text-outline hidden md:inline">|</span>
+<span class="text-text-primary tracking-widest">2024</span>
+</div>
+<!-- Action & Reference Index -->
+<div class="flex items-center justify-between md:justify-end gap-space-lg">
+<div class="font-code text-code text-on-surface-variant tracking-wider">
+<span>REF. </span>
+<span class="text-text-primary">TC-01</span>
+</div>
+<a class="group inline-flex items-center gap-space-md px-space-lg py-3 bg-primary-container hover:bg-primary-fixed transition-colors text-on-primary font-label-md text-label-md uppercase tracking-wider focus:outline-none" href="#explore-curation">
+<span>View Work</span>
+<span class="material-symbols-outlined text-base transition-transform group-hover:translate-x-1 duration-200">
+            arrow_forward
+          </span>
+</a>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div></main>

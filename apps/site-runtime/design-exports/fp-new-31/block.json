@@ -1,0 +1,17 @@
+{
+  "id": "fp-new-31",
+  "kind": "detail-preset",
+  "name": {
+    "zh-CN": "新批 31 · 1 图",
+    "en-US": "NEW 31 · 1 图"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "feature",
+    "copiedFrom": "apps/site-runtime/templates/feature-plate/layouts/fp-new-31.html",
+    "sha256": {
+      "html": "8efa49bcbdcdf0fd117a35761919a967e1e3092947a6e38022fb4b079a62766c",
+      "css": "8047621840f6c09c053d6bca4454a7e663077b344673d4b789dab5c3c2b98115"
+    }
+  }
+}

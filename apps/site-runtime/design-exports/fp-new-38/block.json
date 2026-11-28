@@ -1,0 +1,17 @@
+{
+  "id": "fp-new-38",
+  "kind": "detail-preset",
+  "name": {
+    "zh-CN": "新批 38 · 网格 4 列",
+    "en-US": "NEW 38 · 网格 4 列"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "feature",
+    "copiedFrom": "apps/site-runtime/templates/feature-plate/layouts/fp-new-38.html",
+    "sha256": {
+      "html": "a246251353b1708ffdf568739a7a7499ffeb49ae1a5f1066a3c2c71df7358b1a",
+      "css": "e371db44cd27a67d845e20b4251d538639b839703b7d13f568984aa23486ca57"
+    }
+  }
+}

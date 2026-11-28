@@ -12,7 +12,16 @@
  */
 
 import { existsSync } from 'node:fs';
-import { copyFile, mkdir, readFile, readdir, rename, rm } from 'node:fs/promises';
+import {
+  copyFile,
+  mkdir,
+  readFile,
+  readdir,
+  realpath,
+  rename,
+  rm,
+  writeFile,
+} from 'node:fs/promises';
 import { dirname, join, relative, sep } from 'node:path';
 
 import { composeSite, finalizeManifest, serializeManifest } from '@psb/compose';
@@ -24,6 +33,7 @@ import type {
   Diagnostic,
   ScopedSourceFile,
   SiteManifest,
+  SiteManifestV2,
 } from '@psb/core-schema';
 import { GitServiceError, createGitService, formatCommitMessage } from '@psb/git-service';
 import { sha256Hex } from '@psb/media';
@@ -44,8 +54,9 @@ import {
   type RenderContext,
   type RenderedPage,
   type Result,
+  type BlockOutputFile,
 } from '@psb/site-runtime';
-import type { TemplateBundle } from '@psb/templates';
+import { collectPresetFiles, loadTemplate, type TemplateBundle } from '@psb/templates';
 import { TOKEN_NAMES } from '@psb/ui-tokens';
 import { assembleReport, createDiagnostic } from '@psb/validation';
 
@@ -59,7 +70,7 @@ import {
 } from '../check-run.js';
 import type { CliFailure } from '../errors.js';
 import { diagnosticsError, envError, internalError } from '../errors.js';
-import type { ProjectLayers } from '../project.js';
+import { loadLayers, type ProjectLayers } from '../project.js';
 import { loadPreset } from '../templates.js';
 import type { CommandContext } from '../types.js';
 
@@ -103,6 +114,45 @@ export interface LocalePlan {
   readonly site: ComposedSite;
   readonly rendered: readonly RenderedPage[];
   readonly manifest: SiteManifest;
+  readonly verifySourceSnapshot?: () => Promise<boolean>;
+}
+
+export interface WritableLocalePlan {
+  readonly locale: string;
+  readonly rendered: readonly RenderedPage[];
+  readonly manifest: SiteManifest | SiteManifestV2;
+  readonly verifySourceSnapshot?: () => Promise<boolean>;
+  readonly outputFiles?: readonly BlockOutputFile[];
+  readonly additionalFiles?: readonly { readonly path: string; readonly content: string }[];
+}
+
+function layerSnapshotDigest(layers: ProjectLayers): string {
+  return sha256Hex(
+    ENCODER.encode(
+      canonicalJson({
+        project: layers.project,
+        works: layers.works,
+        pages: layers.pages,
+        assets: layers.assets,
+        collections: layers.collections,
+        sourceFiles: layers.sourceFiles,
+        assetFiles: layers.assetFiles,
+      }),
+    ),
+  );
+}
+
+function templateSnapshotDigest(bundle: TemplateBundle): string {
+  return sha256Hex(
+    ENCODER.encode(
+      canonicalJson(
+        collectPresetFiles(bundle).map((file) => ({
+          path: file.path,
+          sha256: sha256Hex(file.bytes),
+        })),
+      ),
+    ),
+  );
 }
 
 /** 单语言：compose → 阻塞判定 → render → finalizeManifest。全程不写盘。 */
@@ -128,6 +178,8 @@ export async function planLocale(
   },
 ): Promise<Attempt<LocalePlan>> {
   const { layers, bundle, buildId, locale, sourceFiles } = options;
+  const expectedContent = layerSnapshotDigest(layers);
+  const expectedTemplate = templateSnapshotDigest(bundle);
 
   // 删除页面的旧地址落点输入（build-output.md §9、ADR-0038 §2.4、ADR-0041 §2.1）：
   // 读 `.trash/manifest.json` 的 page 条目传给 compose（compose 保持纯函数不读盘）。
@@ -162,6 +214,11 @@ export async function planLocale(
     options.prevLocaleDir === undefined
       ? undefined
       : await readPrevManifest(join(options.prevLocaleDir, MANIFEST_FILE));
+  const expectedAuxiliary = canonicalJson({
+    trashManifest,
+    deletedWorks,
+    prevManifest: prevManifest ?? null,
+  });
 
   const composed = await composeSite({
     project: layers.project,
@@ -213,7 +270,46 @@ export async function planLocale(
 
   // builtAt 只做展示、禁止进指纹（build-output.md §3），所以这里用依赖注入的时钟。
   const manifest = finalizeManifestOf(site, rendered, ctx);
-  return { ok: true, value: { locale, site, rendered, manifest } };
+  return {
+    ok: true,
+    value: {
+      locale,
+      site,
+      rendered,
+      manifest,
+      verifySourceSnapshot: async () => {
+        const current = await loadLayers(layers.root);
+        if (!current.ok || layerSnapshotDigest(current.value) !== expectedContent) return false;
+        const currentTrash = await readTrashManifest(layers.root);
+        const currentDeleted = await Promise.all(
+          (currentTrash ?? [])
+            .filter((entry) => entry.kind === 'work')
+            .map(async (entry) => ({
+              id: entry.id,
+              title: entry.title,
+              assetId: await trashWorkAssetId(layers.root, entry.id),
+              collectionIds: entry.references.collectionIds,
+            })),
+        );
+        const currentPrevious =
+          options.prevLocaleDir === undefined
+            ? null
+            : await readPrevManifest(join(options.prevLocaleDir, MANIFEST_FILE));
+        if (
+          canonicalJson({
+            trashManifest: currentTrash,
+            deletedWorks: currentDeleted,
+            prevManifest: currentPrevious ?? null,
+          }) !== expectedAuxiliary
+        )
+          return false;
+        const template = await loadTemplate(bundle.dir, {
+          renderContractVersion: RENDER_CONTRACT_VERSION,
+        });
+        return template.ok && templateSnapshotDigest(template.value) === expectedTemplate;
+      },
+    },
+  };
 }
 
 function finalizeManifestOf(
@@ -264,7 +360,7 @@ async function readPrevManifest(file: string): Promise<SiteManifest | undefined>
  * 任何读不出（缺文件 / 坏 frontmatter / 组照）都回 null——落点解析在 compose 内退化，
  * 这里不做第二套解析纪律。
  */
-async function trashWorkAssetId(root: string, id: string): Promise<string | null> {
+export async function trashWorkAssetId(root: string, id: string): Promise<string | null> {
   try {
     const text = await readFile(join(trashContentEntityPath(root, 'works'), `${id}.md`), 'utf8');
     const front = readFrontMatter(text);
@@ -309,9 +405,11 @@ export async function writeLocale(
     readonly root: string;
     readonly distRoot: string;
     readonly stamp: string;
-    readonly plan: LocalePlan;
+    readonly plan: WritableLocalePlan;
     /** 项目里派生图的实际位置（`assets/public/<sha>/<w>.webp`），按 `assetId + w` 回查。 */
-    readonly assetFiles: ProjectLayers['assetFiles'];
+    readonly assetFiles: Readonly<
+      Record<string, readonly ProjectLayers['assetFiles'][string][number][]>
+    >;
     readonly preview: boolean;
     readonly quiet: boolean;
     readonly extraFiles?: readonly { readonly path: string; readonly content: string }[];
@@ -320,6 +418,8 @@ export async function writeLocale(
   const { root, distRoot, stamp, plan, preview, assetFiles, extraFiles } = options;
   const staging = join(distRoot, STAGING_DIR, `${plan.locale}-${plan.manifest.buildId}`);
   try {
+    if (plan.manifest.schemaVersion === 2 && plan.manifest.purpose === 'review' && !preview)
+      throw new Error('Review output requires isolated preview');
     await mkdir(staging, { recursive: true });
     for (const page of plan.rendered) {
       await writeTextAtomic(join(staging, safeRelative(page.path)), page.html);
@@ -327,10 +427,65 @@ export async function writeLocale(
     // 清单写 staging 根，和 build-output.md §2 的产物树一致；不做 sitemap（阶段 1 未冻结那部分）。
     const serialized = serializeManifest(plan.manifest);
     await writeTextAtomic(join(staging, MANIFEST_FILE), serialized);
-    for (const extra of extraFiles ?? []) {
+    for (const extra of [...(plan.additionalFiles ?? []), ...(extraFiles ?? [])]) {
       await writeTextAtomic(join(staging, safeRelative(extra.path)), extra.content);
     }
-    await copyAssets(root, staging, plan.manifest.assets, assetFiles);
+    for (const file of plan.outputFiles ?? []) {
+      if (sha256Hex(file.bytes) !== file.sha256) throw new Error('Output resource digest mismatch');
+      const declared =
+        plan.manifest.schemaVersion === 2
+          ? plan.manifest.resources.find((resource) => resource.path === file.path)
+          : undefined;
+      if (
+        declared === undefined ||
+        declared.sha256 !== file.sha256 ||
+        declared.bytes !== file.bytes.byteLength
+      )
+        throw new Error('Undeclared output resource');
+      const output = join(staging, safeRelative(file.path));
+      await mkdir(dirname(output), { recursive: true });
+      await writeFile(output, file.bytes);
+    }
+    await copyAssets(
+      root,
+      staging,
+      plan.manifest.assets,
+      assetFiles,
+      plan.manifest.schemaVersion === 2,
+    );
+
+    if (plan.manifest.schemaVersion === 2) {
+      const manifest = plan.manifest;
+      for (const resource of [...manifest.resources, ...manifest.pages]) {
+        const bytes = await readFile(join(staging, safeRelative(resource.path)));
+        if (bytes.byteLength !== resource.bytes || sha256Hex(bytes) !== resource.sha256)
+          throw new Error('Staged artifact digest mismatch');
+      }
+      for (const page of manifest.pages)
+        if (
+          page.resources.some(
+            (path) => !manifest.resources.some((resource) => resource.path === path),
+          )
+        )
+          throw new Error('Page references undeclared resource');
+    }
+
+    if (plan.verifySourceSnapshot !== undefined && !(await plan.verifySourceSnapshot())) {
+      await rm(staging, { recursive: true, force: true });
+      return {
+        ok: false,
+        failure: diagnosticsError([
+          createDiagnostic({
+            code: 'build.stale',
+            params: {
+              scopes: 'content,project,templates,assets',
+              manifestPath: `${DIST_DIR}/${plan.locale}/${MANIFEST_FILE}`,
+            },
+            target: { kind: 'artifact', id: `${DIST_DIR}/${plan.locale}` },
+          }),
+        ]),
+      };
+    }
 
     const target = preview ? join(distRoot, PREVIEW_DIR, plan.locale) : join(distRoot, plan.locale);
     await promote(distRoot, staging, target, plan.locale, stamp);
@@ -363,7 +518,8 @@ async function copyAssets(
   root: string,
   staging: string,
   assets: readonly AssetArtifact[],
-  projectFiles: ProjectLayers['assetFiles'],
+  projectFiles: Readonly<Record<string, readonly ProjectLayers['assetFiles'][string][number][]>>,
+  strict = false,
 ): Promise<void> {
   for (const asset of assets) {
     // 清单里是产物路径，源文件在项目里另一个目录；按「宽度+格式」回查，不拿清单路径当源
@@ -378,15 +534,26 @@ async function copyAssets(
     for (const file of asset.files) {
       const sourcePath = sources.get(`${String(file.w)}/${file.format}`);
       if (sourcePath === undefined) {
+        if (strict) throw new Error('Missing asset source');
         continue;
       }
       const source = join(root, safeRelative(sourcePath));
       if (!existsSync(source)) {
+        if (strict) throw new Error('Missing asset file');
         continue;
       }
       const target = join(staging, safeRelative(file.path));
       await mkdir(dirname(target), { recursive: true });
-      await copyFile(source, target);
+      if (strict) {
+        const actual = await realpath(source);
+        const contained = relative(await realpath(root), actual);
+        if (contained.startsWith('..') || contained.includes(':'))
+          throw new Error('Asset source escaped project');
+        const bytes = await readFile(actual);
+        if (bytes.byteLength !== file.bytes || sha256Hex(bytes) !== file.sha256)
+          throw new Error('Asset digest mismatch');
+        await writeFile(target, bytes);
+      } else await copyFile(source, target);
     }
   }
 }
@@ -406,6 +573,7 @@ async function promote(
   locale: string,
   stamp: string,
 ): Promise<void> {
+  let previous: string | null = null;
   if (existsSync(target)) {
     const trash = join(distRoot, TRASH_DIR, `${locale}-${stamp}`);
     await mkdir(join(distRoot, TRASH_DIR), { recursive: true });
@@ -416,10 +584,16 @@ async function promote(
       await rm(trash, { recursive: true, force: true });
     }
     await renameWithRetry(target, trash);
-    await pruneTrash(distRoot, locale);
+    previous = trash;
   }
-  await mkdir(dirname(target), { recursive: true });
-  await renameWithRetry(staging, target);
+  try {
+    await mkdir(dirname(target), { recursive: true });
+    await renameWithRetry(staging, target);
+  } catch (error) {
+    if (previous !== null && !existsSync(target)) await renameWithRetry(previous, target);
+    throw error;
+  }
+  await pruneTrash(distRoot, locale).catch(() => undefined);
 }
 
 const RETRYABLE_RENAME_CODES = new Set(['EPERM', 'EBUSY', 'EACCES']);
@@ -793,7 +967,7 @@ export function stampOf(date: Date): string {
   return date.toISOString().replace(/[^0-9]/gu, '');
 }
 
-function totalWarnings(manifest: SiteManifest): number {
+function totalWarnings(manifest: Pick<SiteManifest, 'warnings'>): number {
   return Object.values(manifest.warnings).reduce((sum, count) => sum + count, 0);
 }
 

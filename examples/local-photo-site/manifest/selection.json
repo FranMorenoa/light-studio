@@ -1,0 +1,580 @@
+{
+  "schemaVersion": 1,
+  "generatedWith": "scripts/prepare-local-photo-example.mjs",
+  "rule": {
+    "total": 32,
+    "aspectQuota": {
+      "1:1": 11,
+      "2:3": 11,
+      "3:2": 10
+    },
+    "bucketTarget": {
+      "still": 7,
+      "landscape": 9,
+      "architecture-geometry": 9,
+      "street": 1,
+      "people": 6,
+      "other": 0
+    },
+    "bucketRules": [
+      "architecture-geometry",
+      "landscape",
+      "people",
+      "street",
+      "still"
+    ],
+    "note": "确定性轮转：桶序 still→landscape→architecture-geometry→street→people，组内偏好剩余配额最大的长宽比，并列按文件名序"
+  },
+  "selected": [
+    {
+      "name": "20261102-093441_text_128343835562782.png",
+      "bucket": "still",
+      "aspect": "1:1",
+      "role": "still",
+      "roleTitle": "静物暗调",
+      "derived": {
+        "format": "webp",
+        "longestSide": 1600,
+        "quality": 85
+      },
+      "derivedSha256": "5198d06e7149da6c955fe49c2e0bfaeee9aaac079f0635e354ea4d2f92b59745"
+    },
+    {
+      "name": "20261102-093620_text_123459474465676.png",
+      "bucket": "still",
+      "aspect": "1:1",
+      "role": "still",
+      "roleTitle": "静物暗调",
+      "derived": {
+        "format": "webp",
+        "longestSide": 1600,
+        "quality": 85
+      },
+      "derivedSha256": "802b54474e2f20ea92ab2a970148f911db72e3d54bf1c89d594e1cd808fa484e"
+    },
+    {
+      "name": "20261102-141734_text_161017178447363.png",
+      "bucket": "still",
+      "aspect": "3:2",
+      "role": "still",
+      "roleTitle": "静物暗调",
+      "derived": {
+        "format": "webp",
+        "longestSide": 1600,
+        "quality": 85
+      },
+      "derivedSha256": "749addf4e16f9e768bb64bd93e99febb6e7248ae19c034cd1ce82ecc6a593049"
+    },
+    {
+      "name": "20261102-093803_text_281250401553933.png",
+      "bucket": "still",
+      "aspect": "1:1",
+      "role": "still",
+      "roleTitle": "静物暗调",
+      "derived": {
+        "format": "webp",
+        "longestSide": 1600,
+        "quality": 85
+      },
+      "derivedSha256": "0ca67fafd1fe33f9feba49278d6970b15604d53fea0b8b44e8821d76f009a160"
+    },
+    {
+      "name": "20261102-105324_text_125575403816060.png",
+      "bucket": "still",
+      "aspect": "1:1",
+      "role": "still",
+      "roleTitle": "静物暗调",
+      "derived": {
+        "format": "webp",
+        "longestSide": 1600,
+        "quality": 85
+      },
+      "derivedSha256": "77972314ffe3af2195fe49869b20dd84be2259877765c23a8f3d90a5ec133134"
+    },
+    {
+      "name": "20261102-105453_text_136259357656033.png",
+      "bucket": "still",
+      "aspect": "1:1",
+      "role": "still",
+      "roleTitle": "静物暗调",
+      "derived": {
+        "format": "webp",
+        "longestSide": 1600,
+        "quality": 85
+      },
+      "derivedSha256": "aa07937b632472e31c9f16cfeb23dbcd10ccc601b071d50e3baa3a3904248dde"
+    },
+    {
+      "name": "20261102-105746_text_174782443886612.png",
+      "bucket": "still",
+      "aspect": "1:1",
+      "role": "still",
+      "roleTitle": "静物暗调",
+      "derived": {
+        "format": "webp",
+        "longestSide": 1600,
+        "quality": 85
+      },
+      "derivedSha256": "2cb608c80fa567badf3916d873c4f5c8ed0d8b4b2797f22de2d915b84213de7c"
+    },
+    {
+      "name": "20261102-094920_text_151858036818184.png",
+      "bucket": "landscape",
+      "aspect": "2:3",
+      "role": "journeys",
+      "roleTitle": "山水行旅",
+      "derived": {
+        "format": "webp",
+        "longestSide": 1600,
+        "quality": 85
+      },
+      "derivedSha256": "6bdec29ad3776965484509156b4b30a784a346f816e063893141807fed6efbd9"
+    },
+    {
+      "name": "20261102-100220_text_23218142227641.png",
+      "bucket": "landscape",
+      "aspect": "3:2",
+      "role": "journeys",
+      "roleTitle": "山水行旅",
+      "derived": {
+        "format": "webp",
+        "longestSide": 1600,
+        "quality": 85
+      },
+      "derivedSha256": "bfc8dbd0476709923994b55d9610a23094a7a5fd939eadc0e9b2056e2cc4bf96"
+    },
+    {
+      "name": "20261102-110402_text_15487579918572.png",
+      "bucket": "landscape",
+      "aspect": "2:3",
+      "role": "journeys",
+      "roleTitle": "山水行旅",
+      "derived": {
+        "format": "webp",
+        "longestSide": 1600,
+        "quality": 85
+      },
+      "derivedSha256": "7db20dc4716638d48dd876bb1a3f5eab8fb5edeb2a4bc2e87fa6f30c54147560"
+    },
+    {
+      "name": "20261102-094201_text_172775893712123.png",
+      "bucket": "landscape",
+      "aspect": "1:1",
+      "role": "journeys",
+      "roleTitle": "山水行旅",
+      "derived": {
+        "format": "webp",
+        "longestSide": 1600,
+        "quality": 85
+      },
+      "derivedSha256": "3622cd6ad785c8fcb8d9829ca24fa3f841c6cf6ff2cf5e40d52167d43b37372f"
+    },
+    {
+      "name": "20261102-110535_text_202557307738314.png",
+      "bucket": "landscape",
+      "aspect": "2:3",
+      "role": "journeys",
+      "roleTitle": "山水行旅",
+      "derived": {
+        "format": "webp",
+        "longestSide": 1600,
+        "quality": 85
+      },
+      "derivedSha256": "ae08a8480f1c2d4210b0f52434e7e4d923e808dd92c10f674f2991539565171d"
+    },
+    {
+      "name": "20261102-110904_text_251283958980592.png",
+      "bucket": "landscape",
+      "aspect": "3:2",
+      "role": "journeys",
+      "roleTitle": "山水行旅",
+      "derived": {
+        "format": "webp",
+        "longestSide": 1600,
+        "quality": 85
+      },
+      "derivedSha256": "feda8e5eb24973ef1aa5cfb2499f450635ef11ecf9c45c9d076888aee323ec40"
+    },
+    {
+      "name": "20261102-111152_text_124059103210338.png",
+      "bucket": "landscape",
+      "aspect": "3:2",
+      "role": "journeys",
+      "roleTitle": "山水行旅",
+      "derived": {
+        "format": "webp",
+        "longestSide": 1600,
+        "quality": 85
+      },
+      "derivedSha256": "5f2a2d813254616dd23d16bf75df18edbfb159b84acf155e2ba8cfa5533dc374"
+    },
+    {
+      "name": "20261102-111318_text_58425263008726.png",
+      "bucket": "landscape",
+      "aspect": "3:2",
+      "role": "journeys",
+      "roleTitle": "山水行旅",
+      "derived": {
+        "format": "webp",
+        "longestSide": 1600,
+        "quality": 85
+      },
+      "derivedSha256": "d87278ea7c1ea067f0da3ae2c49ea0ddd8a669e83821c5e4b756450bd8c3ee3b"
+    },
+    {
+      "name": "20261102-140406_text_226436705436877.png",
+      "bucket": "landscape",
+      "aspect": "2:3",
+      "role": "journeys",
+      "roleTitle": "山水行旅",
+      "derived": {
+        "format": "webp",
+        "longestSide": 1600,
+        "quality": 85
+      },
+      "derivedSha256": "c42749541b3a4d1d2a058c51870c32a4960205d03936c1ccbb85c0c94cd43087"
+    },
+    {
+      "name": "20261102-095045_text_189837900026655.png",
+      "bucket": "architecture-geometry",
+      "aspect": "2:3",
+      "role": "geometric-light",
+      "roleTitle": "几何光影",
+      "derived": {
+        "format": "webp",
+        "longestSide": 1600,
+        "quality": 85
+      },
+      "derivedSha256": "d7e97813528424fbeae897399d8d2b3fea24eabb6b49091b3ddb83b3751a95ed"
+    },
+    {
+      "name": "20261102-095210_text_83512614594539.png",
+      "bucket": "architecture-geometry",
+      "aspect": "2:3",
+      "role": "geometric-light",
+      "roleTitle": "几何光影",
+      "derived": {
+        "format": "webp",
+        "longestSide": 1600,
+        "quality": 85
+      },
+      "derivedSha256": "ecbc42b3e8a608205e62a67931e8c81576550dc5fd07c43e70246e672e16e174"
+    },
+    {
+      "name": "20261102-141053_text_181597890259084.png",
+      "bucket": "architecture-geometry",
+      "aspect": "2:3",
+      "role": "geometric-light",
+      "roleTitle": "几何光影",
+      "derived": {
+        "format": "webp",
+        "longestSide": 1600,
+        "quality": 85
+      },
+      "derivedSha256": "b3738959f0e05cc2f44dd965a8da3aafa245ffcff34f8c35b2afc225c2761024"
+    },
+    {
+      "name": "20261103-080303_text_158883858248769.png",
+      "bucket": "architecture-geometry",
+      "aspect": "2:3",
+      "role": "geometric-light",
+      "roleTitle": "几何光影",
+      "derived": {
+        "format": "webp",
+        "longestSide": 1600,
+        "quality": 85
+      },
+      "derivedSha256": "d0628154539a97344b07a1ffd16cd2b41e9d1a45eb4741b4ffde2fb0cb5b4ee4"
+    },
+    {
+      "name": "20261103-081109_text_207877385380980.png",
+      "bucket": "architecture-geometry",
+      "aspect": "3:2",
+      "role": "geometric-light",
+      "roleTitle": "几何光影",
+      "derived": {
+        "format": "webp",
+        "longestSide": 1600,
+        "quality": 85
+      },
+      "derivedSha256": "76ce72039bf55b60e90e3b76a84d2349acf739515e9684d79c8b65a71271a35d"
+    },
+    {
+      "name": "20261103-075519_text_41502180358448.png",
+      "bucket": "architecture-geometry",
+      "aspect": "1:1",
+      "role": "geometric-light",
+      "roleTitle": "几何光影",
+      "derived": {
+        "format": "webp",
+        "longestSide": 1600,
+        "quality": 85
+      },
+      "derivedSha256": "ece175e5114d057bdcb70bc031b8db93284c0107718c3d418d0b72f90525ba61"
+    },
+    {
+      "name": "20261103-080450_text_148263812184044.png",
+      "bucket": "architecture-geometry",
+      "aspect": "2:3",
+      "role": "geometric-light",
+      "roleTitle": "几何光影",
+      "derived": {
+        "format": "webp",
+        "longestSide": 1600,
+        "quality": 85
+      },
+      "derivedSha256": "d8d734f491c4fc8f3921e14886cf273713e3c9fd70611abe23799890cd32b519"
+    },
+    {
+      "name": "20261103-075655_text_173740264043708.png",
+      "bucket": "architecture-geometry",
+      "aspect": "1:1",
+      "role": "geometric-light",
+      "roleTitle": "几何光影",
+      "derived": {
+        "format": "webp",
+        "longestSide": 1600,
+        "quality": 85
+      },
+      "derivedSha256": "96e4353e200b1c9c0819ac84037065fa6701cd2d6cd9952d6f3fd7493d3028c9"
+    },
+    {
+      "name": "20261103-081240_text_20742535673231.png",
+      "bucket": "architecture-geometry",
+      "aspect": "3:2",
+      "role": "geometric-light",
+      "roleTitle": "几何光影",
+      "derived": {
+        "format": "webp",
+        "longestSide": 1600,
+        "quality": 85
+      },
+      "derivedSha256": "518ded9e5855f96bb2372cc5cb6896bbfd6fd8f5c8aba4a6118e7c8cba96c109"
+    },
+    {
+      "name": "20261102-140025_text_244841874328592.png",
+      "bucket": "street",
+      "aspect": "1:1",
+      "role": "street-frame",
+      "roleTitle": "街角一帧",
+      "derived": {
+        "format": "webp",
+        "longestSide": 1600,
+        "quality": 85
+      },
+      "derivedSha256": "740473cbfcaa936b9e0cb9856c36836bb2120329eea8580d94545c35e2e856a7"
+    },
+    {
+      "name": "20261102-100619_text_79564451792662.png",
+      "bucket": "people",
+      "aspect": "3:2",
+      "role": "portrait-row",
+      "roleTitle": "人物侧写",
+      "derived": {
+        "format": "webp",
+        "longestSide": 1600,
+        "quality": 85
+      },
+      "derivedSha256": "38a2cd6fd02e247bbccba98c289d9b3d055d02c3e751286003b64532872044c4"
+    },
+    {
+      "name": "20261102-094334_text_30881572811074.png",
+      "bucket": "people",
+      "aspect": "1:1",
+      "role": "portrait-row",
+      "roleTitle": "人物侧写",
+      "derived": {
+        "format": "webp",
+        "longestSide": 1600,
+        "quality": 85
+      },
+      "derivedSha256": "e0dbcc6418afc374de69c7f9ccc7dce9a01667a159f193bc875565d737020804"
+    },
+    {
+      "name": "20261102-111029_text_31203357068944.png",
+      "bucket": "people",
+      "aspect": "3:2",
+      "role": "portrait-row",
+      "roleTitle": "人物侧写",
+      "derived": {
+        "format": "webp",
+        "longestSide": 1600,
+        "quality": 85
+      },
+      "derivedSha256": "1acf221ca88b65d8a27d4037f34794f308c252074cbe6d48dd90e3bfacb6d3f3"
+    },
+    {
+      "name": "20261102-141606_text_209096470461232.png",
+      "bucket": "people",
+      "aspect": "3:2",
+      "role": "portrait-row",
+      "roleTitle": "人物侧写",
+      "derived": {
+        "format": "webp",
+        "longestSide": 1600,
+        "quality": 85
+      },
+      "derivedSha256": "9a47c2a99fd380198577510b20d8fb2b6efce18ea9005e785d48024104a2ad87"
+    },
+    {
+      "name": "20261102-095654_text_80994389414841.png",
+      "bucket": "people",
+      "aspect": "2:3",
+      "role": "portrait-row",
+      "roleTitle": "人物侧写",
+      "derived": {
+        "format": "webp",
+        "longestSide": 1600,
+        "quality": 85
+      },
+      "derivedSha256": "a1f596c9d3fa459c984346c9cda37aa95f7c7c5b3a7fd4b66abb63d3ecc70167"
+    },
+    {
+      "name": "20261102-100022_text_22401457188944.png",
+      "bucket": "people",
+      "aspect": "2:3",
+      "role": "portrait-frame",
+      "roleTitle": "人物一帧",
+      "derived": {
+        "format": "webp",
+        "longestSide": 1600,
+        "quality": 85
+      },
+      "derivedSha256": "19d45770be60b25ef1cf1766d47e632b36539a55c8855c65466700192dcc66b9"
+    }
+  ],
+  "notSelected": [
+    {
+      "name": "20261102-105910_text_240457497074189.png",
+      "bucket": "landscape",
+      "aspect": "1:1",
+      "status": "not-selected:bucket-quota-filled"
+    },
+    {
+      "name": "20261102-110234_text_135774489608615.png",
+      "bucket": "people",
+      "aspect": "2:3",
+      "status": "not-selected:bucket-quota-filled"
+    },
+    {
+      "name": "20261102-110729_text_104920595659525.png",
+      "bucket": "people",
+      "aspect": "2:3",
+      "status": "not-selected:bucket-quota-filled"
+    },
+    {
+      "name": "20261102-135551_text_263487204266040.png",
+      "bucket": "other",
+      "aspect": "1:1",
+      "status": "not-selected:bucket-quota-filled"
+    },
+    {
+      "name": "20261102-135727_text_78888570081839.png",
+      "bucket": "people",
+      "aspect": "1:1",
+      "status": "not-selected:bucket-quota-filled"
+    },
+    {
+      "name": "20261102-135856_text_78661247964734.png",
+      "bucket": "still",
+      "aspect": "1:1",
+      "status": "not-selected:bucket-quota-filled"
+    },
+    {
+      "name": "20261102-140238_text_240046666220353.png",
+      "bucket": "still",
+      "aspect": "1:1",
+      "status": "not-selected:bucket-quota-filled"
+    },
+    {
+      "name": "20261102-140554_text_227591397199538.png",
+      "bucket": "people",
+      "aspect": "2:3",
+      "status": "not-selected:bucket-quota-filled"
+    },
+    {
+      "name": "20261102-140720_text_175591537284867.png",
+      "bucket": "landscape",
+      "aspect": "2:3",
+      "status": "not-selected:bucket-quota-filled"
+    },
+    {
+      "name": "20261102-140852_text_211402148557758.png",
+      "bucket": "landscape",
+      "aspect": "2:3",
+      "status": "not-selected:bucket-quota-filled"
+    },
+    {
+      "name": "20261102-141229_text_253671964661096.png",
+      "bucket": "landscape",
+      "aspect": "3:2",
+      "status": "not-selected:bucket-quota-filled"
+    },
+    {
+      "name": "20261102-141356_text_14811492491109.png",
+      "bucket": "landscape",
+      "aspect": "3:2",
+      "status": "not-selected:bucket-quota-filled"
+    },
+    {
+      "name": "20261102-141901_text_201868910933342.png",
+      "bucket": "other",
+      "aspect": "3:2",
+      "status": "not-selected:bucket-quota-filled"
+    },
+    {
+      "name": "20261103-075829_text_73259252622454.png",
+      "bucket": "architecture-geometry",
+      "aspect": "1:1",
+      "status": "not-selected:bucket-quota-filled"
+    },
+    {
+      "name": "20261103-080001_text_81483725528867.png",
+      "bucket": "architecture-geometry",
+      "aspect": "1:1",
+      "status": "not-selected:bucket-quota-filled"
+    },
+    {
+      "name": "20261103-080134_text_237113783776359.png",
+      "bucket": "architecture-geometry",
+      "aspect": "1:1",
+      "status": "not-selected:bucket-quota-filled"
+    },
+    {
+      "name": "20261103-080629_text_80223071042345.png",
+      "bucket": "architecture-geometry",
+      "aspect": "2:3",
+      "status": "not-selected:bucket-quota-filled"
+    },
+    {
+      "name": "20261103-080758_text_112338158155296.png",
+      "bucket": "architecture-geometry",
+      "aspect": "2:3",
+      "status": "not-selected:bucket-quota-filled"
+    },
+    {
+      "name": "20261103-080934_text_81022477592871.png",
+      "bucket": "architecture-geometry",
+      "aspect": "2:3",
+      "status": "not-selected:bucket-quota-filled"
+    },
+    {
+      "name": "20261103-081409_text_153750607147351.png",
+      "bucket": "architecture-geometry",
+      "aspect": "3:2",
+      "status": "not-selected:bucket-quota-filled"
+    },
+    {
+      "name": "20261103-081540_text_269413059624235.png",
+      "bucket": "architecture-geometry",
+      "aspect": "3:2",
+      "status": "not-selected:bucket-quota-filled"
+    },
+    {
+      "name": "20261103-081708_text_14009100343772.png",
+      "bucket": "architecture-geometry",
+      "aspect": "3:2",
+      "status": "not-selected:bucket-quota-filled"
+    }
+  ]
+}

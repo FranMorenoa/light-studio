@@ -323,7 +323,13 @@ function pageSummaryOf(
   };
 }
 
-export function createClientFixture(): StudioClient {
+/** 板块兼容预校验镜像的注入（ADR-0087 / D-243）：blockId → 该板块支持的页面类型。 */
+export interface ClientFixtureOptions {
+  readonly blockPageKinds?: Readonly<Record<string, readonly string[]>>;
+}
+
+export function createClientFixture(options?: ClientFixtureOptions): StudioClient {
+  const blockPageKinds = options?.blockPageKinds ?? {};
   let project = initialProject();
   let revision = 0;
   let previewBuilt = false;
@@ -413,6 +419,13 @@ export function createClientFixture(): StudioClient {
   };
 
   return {
+    migrationPlan: () => Promise.resolve({ ok: true, value: { status: 'already-v2' } }),
+    applyMigration: () => Promise.resolve({ ok: false, errorKind: 'precondition' }),
+    migrationInspect: () => Promise.resolve({ ok: true, value: { migrations: [] } }),
+    recoverMigration: () => Promise.resolve({ ok: false, errorKind: 'precondition' }),
+    saveComposition: () => Promise.resolve({ ok: false, errorKind: 'precondition' }),
+    blocks: () => Promise.resolve({ ok: true, value: { families: [] } }),
+    compositions: () => Promise.resolve({ ok: true, value: { families: [] } }),
     health: () =>
       Promise.resolve({
         ok: true,
@@ -802,6 +815,166 @@ export function createClientFixture(): StudioClient {
       revision += 1;
       return Promise.resolve({ ok: true as const, value: { id: newId } });
     },
+    setHomePage: (id) => {
+      // 与真实服务同一口径（studio-http.md §3，ADR-0086 / D-242）：候选守卫 →
+      // kind 互换 + 站点入口语言地址换绑（原首页让位 index-2 系）。夹具镜像界面
+      // 消费的分支：拒绝信封同形（含 children 顶层回显），成功不改导航。
+      const target = pageContents.get(id);
+      if (target === undefined) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'not-found', path: `content/pages/${id}.md` },
+        });
+      }
+      const pathOf = (pageId: string): string => `content/pages/${pageId}.md`;
+      const invalidState = (
+        path: string,
+      ): Promise<ApiResult<{ id: string; previousHomeId: string | null }>> =>
+        Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'invalid-state', path },
+        });
+      const kind = target.frontmatter['kind'];
+      if (
+        (kind !== 'about' && kind !== 'gallery' && kind !== 'custom') ||
+        target.frontmatter['withdrawn'] === true ||
+        typeof target.frontmatter['parentId'] === 'string'
+      ) {
+        return invalidState(pathOf(id));
+      }
+      const fronts = [...pageContents.values()].map((content) => content.frontmatter);
+      const childIdsOf = (parentId: string): string[] =>
+        fronts
+          .filter((front) => front['parentId'] === parentId)
+          .map((front) => String(front['id']));
+      const targetChildren = childIdsOf(id);
+      if (targetChildren.length > 0) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'invalid-state', path: pathOf(id) },
+          children: targetChildren,
+        });
+      }
+      const homes = fronts.filter((front) => front['kind'] === 'home');
+      if (homes.length > 1) {
+        return invalidState(pathOf(id));
+      }
+      const currentHome = homes[0];
+      const homeId = currentHome === undefined ? undefined : String(currentHome['id']);
+      if (currentHome !== undefined && homeId !== undefined) {
+        const homeChildren = childIdsOf(homeId);
+        if (homeChildren.length > 0) {
+          return Promise.resolve({
+            ok: false as const,
+            errorKind: 'precondition' as const,
+            precondition: { reason: 'invalid-state', path: pathOf(id) },
+            children: homeChildren,
+          });
+        }
+      }
+      // 板块兼容预校验镜像（ADR-0087 / D-243，与真实服务同口径）：接任把目标页变
+      // home、原首页变 custom；两页已挂板块在新类型下必须可渲染。blockId 在注入的
+      // blockPageKinds 里查不到时按「无法证明兼容」拒绝（简化：不按 blockVersion
+      // 细分，与夹具其余简化先例同向）。
+      const incompatible: { pageId: string; blocks: string[] }[] = [];
+      const collectIncompatible = (pageId: string, nextKind: 'home' | 'custom'): void => {
+        const content = pageContents.get(pageId);
+        if (content === undefined) {
+          return;
+        }
+        const layout = content.frontmatter['layout'];
+        const rawBlocks =
+          layout !== null &&
+          typeof layout === 'object' &&
+          Array.isArray((layout as { blocks?: unknown }).blocks)
+            ? ((layout as { blocks: unknown[] }).blocks as readonly unknown[])
+            : [];
+        const blocks = rawBlocks
+          .map((block) =>
+            typeof (block as { blockId?: unknown }).blockId === 'string'
+              ? String((block as { blockId: unknown }).blockId)
+              : null,
+          )
+          .filter((blockId): blockId is string => blockId !== null)
+          .filter((blockId) => {
+            const pageKinds = blockPageKinds[blockId];
+            return pageKinds === undefined || !pageKinds.includes(nextKind);
+          });
+        if (blocks.length > 0) {
+          incompatible.push({ pageId, blocks });
+        }
+      };
+      collectIncompatible(id, 'home');
+      if (homeId !== undefined) {
+        collectIncompatible(homeId, 'custom');
+      }
+      if (incompatible.length > 0) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'invalid-state', path: pathOf(id) },
+          incompatible,
+        });
+      }
+      const locales = Object.keys(project.addresses);
+      const homeIndexLocales =
+        homeId === undefined
+          ? []
+          : locales.filter((locale) => (project.addresses[locale] ?? {})[homeId] === 'index');
+      const targetHeldLocales = locales.filter(
+        (locale) => (project.addresses[locale] ?? {})[id] !== undefined,
+      );
+      const entryLocales = homeIndexLocales.length > 0 ? homeIndexLocales : targetHeldLocales;
+      if (entryLocales.length === 0) {
+        return invalidState(pathOf(id));
+      }
+      const addresses: Record<string, Record<string, string>> = { ...project.addresses };
+      for (const locale of entryLocales) {
+        const table = project.addresses[locale] ?? {};
+        for (const [entityId, existing] of Object.entries(table)) {
+          if (entityId === id || entityId === homeId) {
+            continue;
+          }
+          if (existing === 'index') {
+            return invalidState('project.json');
+          }
+        }
+        const nextTable: Record<string, string> = { ...table, [id]: 'index' };
+        if (homeId !== undefined && table[homeId] === 'index') {
+          let suffix = 2;
+          while (
+            Object.values(table).includes(`index-${String(suffix)}`) ||
+            !/^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(`index-${String(suffix)}`)
+          ) {
+            suffix += 1;
+          }
+          nextTable[homeId] = `index-${String(suffix)}`;
+        }
+        addresses[locale] = nextTable;
+      }
+      pageContents.set(id, {
+        frontmatter: { ...structuredClone(target.frontmatter), kind: 'home' },
+        body: target.body,
+      });
+      if (currentHome !== undefined && homeId !== undefined) {
+        const homeContent = pageContents.get(homeId);
+        if (homeContent !== undefined) {
+          pageContents.set(homeId, {
+            frontmatter: { ...structuredClone(homeContent.frontmatter), kind: 'custom' },
+            body: homeContent.body,
+          });
+        }
+      }
+      project = { ...project, addresses };
+      revision += 1;
+      return Promise.resolve({
+        ok: true as const,
+        value: { id, previousHomeId: homeId ?? null },
+      });
+    },
     updatePageStructure: (id, input) => {
       // 与真实服务同一口径（studio-http.md §3，ADR-0056 / D-195，12-B S7）：找不到
       // not-found、父页不存在 invalid-parent、成环 parent-cycle；I-07 子树前缀在
@@ -860,6 +1033,16 @@ export function createClientFixture(): StudioClient {
           ok: false as const,
           errorKind: 'usage' as const,
           usage: { arg: 'locale', expected: 'site.locales 之一', received: input.locale },
+        });
+      }
+      // 站点入口地址守卫镜像（ADR-0087 / D-244，与真实服务同口径）：该页在该语言
+      // 现持 index（当前首页的语言根）时拒绝改走。
+      const currentTable = project.addresses[input.locale] ?? {};
+      if (currentTable[id] === 'index') {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'entry-address-protected', path: `content/pages/${id}.md` },
         });
       }
       const table = project.addresses[input.locale] ?? {};
@@ -1001,7 +1184,7 @@ export function createClientFixture(): StudioClient {
         ok: true as const,
         value: {
           presets: templatePresets.map((preset) => ({ ...preset })),
-          current: project.site.preset,
+          current: project.site.preset ?? '',
         },
       }),
     swapTemplate: (preset: string) => {
@@ -1079,6 +1262,39 @@ export function createClientFixture(): StudioClient {
                 out: 'C:/psb-projects/typical/exports/site-20261018-000000.zip',
                 files: 3,
                 bytes: 1024,
+              },
+            }
+          : {
+              ok: false as const,
+              errorKind: 'precondition' as const,
+              precondition: { reason: 'dist-missing', path: 'dist' },
+            },
+      ),
+    checkExportedSite: () =>
+      Promise.resolve(
+        previewBuilt
+          ? {
+              ok: true as const,
+              value: {
+                status: 'ok' as const,
+                dist: 'dist',
+                artifacts: [
+                  {
+                    locale: 'zh-CN',
+                    dir: 'dist/zh-CN',
+                    buildId: '01JCQK5M7N9P2R4T6V8W0X2Z4F',
+                    pages: ['index.html'],
+                  },
+                ],
+                findings: [],
+                counts: {
+                  pages: 1,
+                  checkedReferences: 0,
+                  externalSkipped: 0,
+                  anchorSkipped: 0,
+                  specialSkipped: 0,
+                  problems: 0,
+                },
               },
             }
           : {

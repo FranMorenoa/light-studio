@@ -1,0 +1,330 @@
+{
+  "partition": "a2",
+  "generated": "2026-11-03",
+  "blocks": {
+    "fp-old-17": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品详情：仅 {{item.0.image}} / {{item.0.alt}} 固定引用，无 {{#items}} 循环；左侧 h2 STRUCTURE、SERIES 02 与 APERTURE f/8.0，右侧单张满幅图；无筛选/排序/加载控件。detail-preset 基线，不扩宽。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "exif:aperture-f8",
+        "h2-title",
+        "img:1",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-old-18": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品详情：aside 信息栏 + 单张 {{item.0.image}} 全幅图，标题 VORTEX GRADIENT // HELIX，EXIF 三要素（1/125s、f/8.0、ISO 64）与 HASSELBLAD X2D 机型；无循环、无集合控件。detail-preset 基线。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "exif:shutter-aperture-iso",
+        "return-link",
+        "h1-title",
+        "img:1"
+      ],
+      "flags": []
+    },
+    "fp-old-19": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品详情：主图 {{item.0.image}} 居中装裱，footer 图注带 h1 Vortex Gradient 与曝光三要素（1/125s、f/8.0、ISO 64）；无 {{#items}} 循环、无筛选/排序/加载控件。detail-preset 基线。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "exif:shutter-aperture-iso",
+        "footer-label-strip",
+        "h1-title",
+        "img:1"
+      ],
+      "flags": []
+    },
+    "fp-old-20": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品详情：左侧单图 {{item.0.image}}，右栏 h1 标题与横向曝光三要素（f/8.0、1/125s、ISO 64）；无循环、无集合控件。detail-preset 基线。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "exif:aperture-shutter-iso",
+        "h1-title",
+        "img:1"
+      ],
+      "flags": []
+    },
+    "fp-old-21": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品详情：左栏装裱单图 {{item.0.image}}、版次与坐标元数据，右栏 h1 VOLUME // VOID 编辑文案与 VIEW RECORD 按钮；controlMarkers=1 来自 img 的 filter 工具类，HTML 无实际筛选/排序/加载控件。detail-preset 基线。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "control-marker-false-positive:filter-class",
+        "h1-title",
+        "img:1",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-old-22": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品详情：7 列单图 {{item.0.image}} + 5 列 h2 MONOLITHIC MASS 编辑文案与 Explore 链接；controlMarkers=1 实为 img 的 class filter grayscale，无实际筛选/排序/加载控件。detail-preset 基线。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "control-marker-false-positive:filter-class",
+        "h2-title",
+        "img:1",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-old-23": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品详情：7 列单图 {{item.0.image}} + 5 列 h2 Structural Tectonics & Void 长篇编辑文案、3 列微规格与 CTA；controlMarkers=1 来自 img 的 filter 工具类，无实际集合控件。detail-preset 基线。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "control-marker-false-positive:filter-class",
+        "exif:iso-aperture-focal",
+        "h2-title",
+        "img:1"
+      ],
+      "flags": []
+    },
+    "fp-old-24": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品详情：5 列单图 {{item.0.image}} + 7 列 h1 MONOCHROMATIC VOLUMES、双栏编辑讨论与 2x2 技术规格；controlMarkers=1 来自 img 的 filter 工具类，无筛选/排序/加载控件。detail-preset 基线。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "control-marker-false-positive:filter-class",
+        "exif:exposure-iso-focal",
+        "h1-title",
+        "img:1"
+      ],
+      "flags": []
+    },
+    "fp-old-25": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品详情：全屏 hero 以 {{item.0.image}} 作背景图，h1 ATMOSPHERIC GRADIENT // 01 与曝光读数，次级三卡说明段为静态文案，无 {{#items}} 循环；无筛选/排序/加载控件。detail-preset 基线。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "background-image-hero",
+        "exif:iso-shutter-aperture",
+        "h1-title",
+        "img:0"
+      ],
+      "flags": []
+    },
+    "fp-old-26": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品详情：4 列文字柱（h2 Precision At Scale、ARC-7092-B 键值表）+ 8 列单图 {{item.0.image}}，INSPECT SPECIMEN 按钮；无循环、无集合控件。detail-preset 基线。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "exif:aperture-exposure",
+        "h2-title",
+        "img:1",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-old-27": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品详情：7 列单图 {{item.0.image}} + 5 列 h2 Structural Tectonics、单行观察与 View Work 链接；controlMarkers=1 来自 img 的 filter 工具类，无实际集合控件。detail-preset 基线。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "control-marker-false-positive:filter-class",
+        "exif:iso-aperture-focal",
+        "h2-title",
+        "img:1"
+      ],
+      "flags": []
+    },
+    "fp-old-28": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "内容为 3 列级联多图集合：{{#items}} 循环逐卡渲染 {{item.counter}}、{{item.alt}}、{{item.image}} 与每卡 EXIF（ISO 100、F/8.0、1/500S），标题 Tonal Transitions / CASCADE 3-SERIES，属多图集合而非单作品版式；按指令保留原 kind 作基线、仍按 detail-preset 规则只登记 ['detail-preset']，不扩宽。kind-content-mismatch。",
+      "signals": [
+        "loop:{{#items}}",
+        "per-item-counter",
+        "per-item-alt",
+        "multi-image-grid:3col",
+        "no-filter-sort-load-controls",
+        "img:1-per-item"
+      ],
+      "flags": ["kind-content-mismatch"]
+    },
+    "fp-old-29": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品详情：4 列文字柱（h2 Precision At Scale、SEC // 02、Inspect Specimen）+ 8 列单图 {{item.0.image}}；无循环与集合控件。detail-preset 基线。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "h2-title",
+        "img:1",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "fp-old-30": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品详情：右侧 {{item.0.image}} 作 #parallax-bg 背景层（script 仅为指针视差），h1 Linear Gradation 与光圈/焦距/曝光/宽容度四列遥测；无 {{#items}} 循环、无筛选/排序/加载控件。detail-preset 基线。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "background-image-parallax",
+        "exif:aperture-focal-exposure-latitude",
+        "h1-title",
+        "img:0"
+      ],
+      "flags": []
+    },
+    "fp-old-31": {
+      "kind": "detail-preset",
+      "pageKinds": ["detail-preset"],
+      "rationale": "单作品详情：5 列单图 {{item.0.image}} + 7 列 h1 MONOCHROMATIC VOLUMES、3 列指标条与 VIEW RECORD；controlMarkers=1 来自 img 的 filter 工具类，无实际筛选/排序/加载控件。detail-preset 基线。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "control-marker-false-positive:filter-class",
+        "h1-title",
+        "img:1",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "wf-old-01": {
+      "kind": "gallery",
+      "pageKinds": ["gallery", "home", "custom"],
+      "rationale": "纯 6 列图片流：{{#items}} 循环渲染通用图片集合，{{item.alt}}/{{item.image}}；无 header/footer、无标题、无筛选/排序/加载控件，自包含通用图片段。满足 gallery+home+custom 三条结构证据，取上限 3 个。",
+      "signals": [
+        "loop:{{#items}}",
+        "grid:6col",
+        "item-alt-token",
+        "no-title",
+        "no-header-footer",
+        "no-filter-sort-load-controls",
+        "img:3"
+      ],
+      "flags": []
+    },
+    "wf-old-02": {
+      "kind": "custom",
+      "pageKinds": ["custom"],
+      "rationale": "声明式瀑布网格：把 {{item.0.image}}～{{item.21.image}} 逐格展开成 22 个固定引用（aspect 3/4、1/1、16/9 混排），无 {{#items}} 循环、无筛选/排序/加载控件、无标题；存在实体依赖（22 个 item 引用）故不加 home/about，无集合循环故按规则不加 gallery，保留 custom。",
+      "signals": [
+        "fixed-refs:0-21",
+        "background-image-grid:22",
+        "no-items-loop",
+        "no-title",
+        "no-filter-sort-load-controls",
+        "img:0"
+      ],
+      "flags": []
+    },
+    "wf-old-03": {
+      "kind": "gallery",
+      "pageKinds": ["gallery"],
+      "rationale": "带完整控制条的瀑布页：{{#items}} 循环 + 6 个 data-filter 筛选 chip（All/Monochrome/Architecture/Nature/Portrait/Street 与计数）、#sort-select 排序、3C/4C/5C 列切换、#load-more-btn（Showing 8 of 72）；存在筛选/排序/加载控件且分类计数为演示内容，不属通用图片段，仅 gallery。",
+      "signals": [
+        "loop:{{#items}}",
+        "filter-chips:data-filter",
+        "sort-select",
+        "column-toggle",
+        "load-more-btn",
+        "item-counter-token",
+        "exif:camera-lens"
+      ],
+      "flags": []
+    },
+    "wf-old-04": {
+      "kind": "gallery",
+      "pageKinds": ["gallery"],
+      "rationale": "非对称图片流：{{#items}} 循环 + DYNAMIC 2-3 COL / UNIFORM 视图切换、页内 footer 状态与 FETCH NEXT BATCH 加载按钮（script 注释确认为 view switch + simulated load more）；存在加载更多控件、且 24 ENTRIES / INDEX 08/24 为演示计数，不加 home/custom，仅 gallery。",
+      "signals": [
+        "loop:{{#items}}",
+        "view-toggle",
+        "load-more-btn",
+        "inline-footer-status",
+        "item-counter-token",
+        "exif:focal-iso-shutter"
+      ],
+      "flags": []
+    },
+    "wf-old-05": {
+      "kind": "gallery",
+      "pageKinds": ["gallery", "home", "custom"],
+      "rationale": "等高变宽单轨横向胶片流：{{#items}} 循环 88vh 图条，script 仅做拖动与滚轮横滚，无筛选/排序/加载控件；无标题与页眉页脚，边缘渐隐自包含，属通用图片集合。满足 gallery+home+custom，取 3 个。",
+      "signals": [
+        "loop:{{#items}}",
+        "horizontal-strip",
+        "drag-scroll-script",
+        "item-alt-token",
+        "no-title",
+        "no-header-footer",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "wf-old-06": {
+      "kind": "gallery",
+      "pageKinds": ["gallery"],
+      "rationale": "5 列密集瀑布页：{{#items}} 循环 + 6 个 data-filter chip、#sort-select、分页条（上一页/01/02/03…09/下一页）与 TOTAL 72 ARCHIVED WORKS；筛选与分页控件齐全，且含 LEICA M11/50mm 等演示 EXIF，仅 gallery。",
+      "signals": [
+        "loop:{{#items}}",
+        "filter-chips:data-filter",
+        "sort-select",
+        "pagination",
+        "item-counter-token",
+        "exif:camera-lens-iso"
+      ],
+      "flags": []
+    },
+    "wf-old-07": {
+      "kind": "gallery",
+      "pageKinds": ["gallery", "home", "custom"],
+      "rationale": "纯 5 列节奏瀑布：{{#items}} 循环、6px 间距、Zero Chrome（无页眉/页脚/标题）、无筛选/排序/加载控件；结构为通用图片集合且自包含，满足 gallery+home+custom，取 3 个。",
+      "signals": [
+        "loop:{{#items}}",
+        "grid:5col",
+        "item-alt-token",
+        "no-title",
+        "no-header-footer",
+        "no-filter-sort-load-controls",
+        "img:4"
+      ],
+      "flags": []
+    },
+    "wf-old-08": {
+      "kind": "gallery",
+      "pageKinds": ["gallery"],
+      "rationale": "技术规格瀑布页：{{#items}} 循环 + 页内 header 的 ALL/ARCH/MONO/URBAN/PORTRAIT 筛选 pill、SORT: EXIF_DATE_DESC 状态与 FETCH_NEXT_CHUNK 加载按钮（controlMarkers=0 漏报，实际 HTML 有控件）；含 2x3 EXIF 矩阵与 10/120 计数，仅 gallery。",
+      "signals": [
+        "loop:{{#items}}",
+        "filter-pills",
+        "sort-status",
+        "load-more-btn",
+        "item-counter-token",
+        "exif:focal-aperture-shutter-iso"
+      ],
+      "flags": []
+    }
+  }
+}

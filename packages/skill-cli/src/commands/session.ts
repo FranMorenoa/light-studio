@@ -22,6 +22,7 @@ import {
   lockFilePath,
   readLockInfo,
   readSchemaVersion,
+  readProjectDocument,
   resolveWritePermission,
   writeTextAtomic,
   type LockInfo,
@@ -75,7 +76,10 @@ async function runBegin(ctx: CommandContext, input: SessionInput): Promise<Comma
   const root = input.global.root;
 
   // §4.2 第 1 步：版本门先于一切（退出码 6）。schema 比程序新时拒绝写入，否则会写坏别人的项目。
-  const gate = await versionGate(root);
+  const document = await readProjectDocument(root);
+  const purpose =
+    document.ok && document.value.kind === 'v2' ? ('block-project' as const) : undefined;
+  const gate = purpose === undefined ? await versionGate(root) : null;
   if (gate !== null) {
     return failed(gate);
   }
@@ -91,6 +95,7 @@ async function runBegin(ctx: CommandContext, input: SessionInput): Promise<Comma
   // 第二次 `begin` 一律退出码 3。所以下面还必须单独确认「锁记录已经真的不在了」。
   const permission = await waitForWritable(root, input.global.session, {
     waitSeconds: input.global.waitSeconds,
+    ...(purpose === undefined ? {} : { purpose }),
     now: () => ctx.deps.now().getTime(),
   });
 
@@ -148,7 +153,10 @@ async function runStatus(ctx: CommandContext, input: SessionInput): Promise<Comm
   // `lock` 恒为 null，直接拿它当锁快照会把真实存在的 `.lock` 报成「没有锁」（§4.5 只输出事实）。
   // 反过来「可写性」仍然只听它的（§3.5），本文件不自己推 §4.2 的顺序。
   const lockRead = await readLockInfo(root);
-  const permission = await resolveWritePermission(root, sessionId);
+  const document = await readProjectDocument(root);
+  const purpose =
+    document.ok && document.value.kind === 'v2' ? ('block-project' as const) : ('project' as const);
+  const permission = await resolveWritePermission(root, sessionId, purpose);
   const schemaVersion = await readSchemaVersion(root);
 
   const lock = lockRead.ok ? lockRead.value : null;
@@ -167,7 +175,7 @@ async function runStatus(ctx: CommandContext, input: SessionInput): Promise<Comm
     // 不参与写权限判定，也不构成自动解锁的许可（§4.4：陈旧锁不自动清理）。
     lockPidAlive: lock === null ? null : isPidAlive(lock.pid),
     schemaVersion,
-    supportedSchemaVersion: SUPPORTED_SCHEMA_VERSION,
+    supportedSchemaVersion: purpose === 'block-project' ? 2 : SUPPORTED_SCHEMA_VERSION,
     session: sessionId ?? null,
   };
 

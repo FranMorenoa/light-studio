@@ -1,8 +1,18 @@
 /**
  * POST /api/save（studio-http.md §3：一次命令一把锁，ADR-0019 / D-091）。
  *
- * 断言四件事：写真的发生了（frontmatter 合并、正文保留）、schema 不过就一个字节
- * 都不动、project.json 不被实体保存误伤、锁被他人持有时回 `locked` 并带原始快照。
+ * 断言五件事：写真的发生了（frontmatter 合并、正文保留）、schema 不过就一个字节
+ * 都不动、project.json 不被实体保存误伤、v1 项目的项目文档补丁一律拒写（W16 G01，
+ * ADR-0078 / D-227）、锁被他人持有时回 `locked` 并带原始快照。
+ *
+ * W16 S7 P3 作品/合集保存防护切片：v1 项目下 `kind=work` / `kind=collection` 也进入
+ * 只读门（ADR-0078 / D-227），作品与合集的成功保存用例迁到隔离的真实 v2 夹具实例
+ * （业务意图与断言原样保留）。W16 S7 P3 页面保存只读防护切片（page-save-readonly-guard）
+ * 起 v1 项目下 `kind=page` 同样入门，页面的正向保存用例（body 特权、modules 编排、
+ * 模块字段、锁恢复）也迁到同一 v2 实例——页面文件保持 v1 形状（无 layout 走
+ * PageSchema 分派，v2 项目下 legacy 页形状分派是既有行为），业务断言原样；v1 实例
+ * 保留拒写对照与 usage/schema/锁用例。v1 下 work/collection/page 的拒写面由
+ * work-collection-write-guard.test.ts 与 page-save-readonly-guard.test.ts 逐补丁固定。
  */
 
 import { readFile, rm, writeFile } from 'node:fs/promises';
@@ -10,17 +20,46 @@ import { join } from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { writeFrontMatter, writeProjectV2 } from '../../../../packages/project-io/src/index.js';
 import { api, readBytes, startServerOnTypical, stopServer, type StudioServer } from './helpers.js';
 
 const WORK_FILE = '01JD8Q2W3X4Y5Z6A7B8C9DW002';
 const PAGE_FILE = '01JD8Q2W3X4Y5Z6A7B8C9DP002';
+const V2_PAGE_FILE = '01JD8Q2W3X4Y5Z6A7B8C9DV201';
 const COLLECTION_ID = '01JD8Q2W3X4Y5Z6A7B8C9DC001';
 
 let server: StudioServer;
 let root: string;
+/** 作品/合集成功保存用的隔离真实 v2 实例（实体沿用 typical，只有项目文档换成 v2）。 */
+let v2Server: StudioServer;
+let v2Root: string;
 
 async function workText(): Promise<string> {
   return readFile(join(root, 'content', 'works', `${WORK_FILE}.md`), 'utf8');
+}
+
+async function v2WorkText(): Promise<string> {
+  return readFile(join(v2Root, 'content', 'works', `${WORK_FILE}.md`), 'utf8');
+}
+
+/** v2 项目文档。`styleFamily` 用不存在的 `legacy` 引用（两片守卫测试同一先例）。 */
+function v2Project(): Parameters<typeof writeProjectV2>[1] {
+  return {
+    schemaVersion: 2,
+    site: {
+      name: 'save-routes-v2',
+      author: 'test',
+      sourceLocale: 'zh-CN',
+      locales: ['zh-CN'],
+      styleFamily: { id: 'legacy', version: '1.0.0', digest: '0'.repeat(64) },
+      favicon: null,
+      footer: { 'zh-CN': '' },
+      basePath: '',
+    },
+    settings: { params: { enabled: true } },
+    navigation: [],
+    addresses: { 'zh-CN': { ['01JD8Q2W3X4Y5Z6A7B8C9DP001']: 'index' } },
+  };
 }
 
 beforeAll(async () => {
@@ -29,20 +68,30 @@ beforeAll(async () => {
   root = started.root;
   const opened = await api(server, 'POST', '/api/open', { body: { root } });
   expect((opened.json() as { ok: boolean }).ok).toBe(true);
+
+  const v2 = await startServerOnTypical('save-routes-v2');
+  v2Server = v2.server;
+  v2Root = v2.root;
+  await writeProjectV2(v2Root, v2Project());
+  const v2Opened = await api(v2Server, 'POST', '/api/open', { body: { root: v2Root } });
+  expect((v2Opened.json() as { ok: boolean }).ok).toBe(true);
 });
 
 afterAll(async () => {
   if (server !== undefined && root !== undefined) {
     await stopServer(server, root);
   }
+  if (v2Server !== undefined && v2Root !== undefined) {
+    await stopServer(v2Server, v2Root);
+  }
 });
 
 describe('保存作品（frontmatter 合并）', () => {
   it('改 title：frontmatter 更新、正文原样、project.json 字节不动', async () => {
-    const beforeProject = await readBytes(join(root, 'project.json'));
-    const before = await workText();
+    const beforeProject = await readBytes(join(v2Root, 'project.json'));
+    const before = await v2WorkText();
 
-    const response = await api(server, 'POST', '/api/save', {
+    const response = await api(v2Server, 'POST', '/api/save', {
       body: { kind: 'work', id: WORK_FILE, patch: { title: '旷野独帧（改）' } },
     });
     expect(response.status).toBe(200);
@@ -55,23 +104,23 @@ describe('保存作品（frontmatter 合并）', () => {
     expect(envelope.value?.savedAt).toBe('2026-10-18T00:00:00.000Z');
     expect(envelope.value?.revision).toBe(1);
 
-    const after = await workText();
+    const after = await v2WorkText();
     expect(after).toContain('title: 旷野独帧（改）');
     // 正文（frontmatter 之外）逐字保留
     expect(after.slice(after.indexOf('---', 4))).toBe(before.slice(before.indexOf('---', 4)));
     // 实体保存不碰 project.json
-    expect(await readBytes(join(root, 'project.json'))).toEqual(beforeProject);
+    expect(await readBytes(join(v2Root, 'project.json'))).toEqual(beforeProject);
 
     // 第二次保存 revision 递增
-    const again = await api(server, 'POST', '/api/save', {
+    const again = await api(v2Server, 'POST', '/api/save', {
       body: { kind: 'work', id: WORK_FILE, patch: { title: '旷野独帧（再改）' } },
     });
     expect((again.json() as { value?: { revision: number } }).value?.revision).toBe(2);
   });
 
   it('补丁不过 schema → 200 { errorKind: schema, issues[] }，文件字节不动', async () => {
-    const before = await readBytes(join(root, 'content', 'works', `${WORK_FILE}.md`));
-    const response = await api(server, 'POST', '/api/save', {
+    const before = await readBytes(join(v2Root, 'content', 'works', `${WORK_FILE}.md`));
+    const response = await api(v2Server, 'POST', '/api/save', {
       body: { kind: 'work', id: WORK_FILE, patch: { title: 42 } },
     });
     expect(response.status).toBe(200);
@@ -84,11 +133,11 @@ describe('保存作品（frontmatter 合并）', () => {
     expect(envelope.errorKind).toBe('schema');
     expect(Array.isArray(envelope.issues)).toBe(true);
     expect((envelope.issues ?? []).length).toBeGreaterThan(0);
-    expect(await readBytes(join(root, 'content', 'works', `${WORK_FILE}.md`))).toEqual(before);
+    expect(await readBytes(join(v2Root, 'content', 'works', `${WORK_FILE}.md`))).toEqual(before);
   });
 
   it('不存在的实体 → 200 { precondition: invalid-state }', async () => {
-    const response = await api(server, 'POST', '/api/save', {
+    const response = await api(v2Server, 'POST', '/api/save', {
       body: {
         kind: 'work',
         id: '01JD8Q2W3X4Y5Z6A7B8C9DZZZZ',
@@ -104,23 +153,23 @@ describe('保存作品（frontmatter 合并）', () => {
   });
 
   it('id 不是 ULID（路径逃逸尝试）→ 200 { errorKind: usage }，且没有写出文件', async () => {
-    const response = await api(server, 'POST', '/api/save', {
+    const response = await api(v2Server, 'POST', '/api/save', {
       body: { kind: 'work', id: '../escaped', patch: { title: 'x' } },
     });
     expect(response.status).toBe(200);
     expect(response.json()).toMatchObject({ ok: false, errorKind: 'usage' });
-    const escaped = await readFile(join(root, 'content', 'works', 'escaped.md'), 'utf8').catch(
+    const escaped = await readFile(join(v2Root, 'content', 'works', 'escaped.md'), 'utf8').catch(
       () => null,
     );
     expect(escaped).toBeNull();
   });
 });
 
-describe('保存页面（body 特权与 work 同款，ADR-0026 §3-4 拍板）', () => {
+describe('保存页面（body 特权与 work 同款，ADR-0026 §3-4 拍板；W16 起 v2 夹具）', () => {
   it('kind=page 补丁带 body：frontmatter 合并 + 正文整体替换，读回可见', async () => {
-    const before = await workText(); // 无关文件字节不动的对照
+    const before = await v2WorkText(); // 无关文件字节不动的对照
 
-    const response = await api(server, 'POST', '/api/save', {
+    const response = await api(v2Server, 'POST', '/api/save', {
       body: {
         kind: 'page',
         id: PAGE_FILE,
@@ -130,7 +179,7 @@ describe('保存页面（body 特权与 work 同款，ADR-0026 §3-4 拍板）',
     expect(response.status).toBe(200);
     expect((response.json() as { ok: boolean }).ok).toBe(true);
 
-    const read = await api(server, 'GET', `/api/content/page/${PAGE_FILE}`);
+    const read = await api(v2Server, 'GET', `/api/content/page/${PAGE_FILE}`);
     const page = read.json() as {
       ok: boolean;
       value?: { frontmatter: Record<string, unknown>; body: string };
@@ -139,15 +188,15 @@ describe('保存页面（body 特权与 work 同款，ADR-0026 §3-4 拍板）',
     expect(page.value?.frontmatter['title']).toBe('展列（改）');
     expect(page.value?.body).toBe('新的展列正文。\n\n第二段。');
     expect(page.value?.frontmatter['inNavigation']).toBe(true); // 补丁没带的键原样
-    expect(await workText()).toBe(before); // 作品文件不受 page 保存影响
+    expect(await v2WorkText()).toBe(before); // 作品文件不受 page 保存影响
   });
 
   it('kind=page 补丁不带 body：正文原样保留', async () => {
-    const response = await api(server, 'POST', '/api/save', {
+    const response = await api(v2Server, 'POST', '/api/save', {
       body: { kind: 'page', id: PAGE_FILE, patch: { title: '展列（再改）' } },
     });
     expect((response.json() as { ok: boolean }).ok).toBe(true);
-    const read = await api(server, 'GET', `/api/content/page/${PAGE_FILE}`);
+    const read = await api(v2Server, 'GET', `/api/content/page/${PAGE_FILE}`);
     const page = read.json() as { ok: boolean; value?: { body: string } };
     expect(page.value?.body).toBe('新的展列正文。\n\n第二段。');
   });
@@ -166,16 +215,81 @@ describe('保存页面（body 特权与 work 同款，ADR-0026 §3-4 拍板）',
   });
 });
 
-describe('保存页面的 modules 编排（Wave 5 S5：形状校验归 PageSchema）', () => {
+describe('v1 项目拒绝保存 v2 页面（W16 G02 收口）', () => {
+  const layout = {
+    mode: 'blocks',
+    blocks: [],
+    chrome: { navigation: 'neutral', footer: 'neutral' },
+  };
+  const page = {
+    id: V2_PAGE_FILE,
+    kind: 'custom',
+    parentId: null,
+    title: '板块页面',
+    intro: { 'zh-CN': '简介' },
+    inNavigation: false,
+    order: 0,
+    withdrawn: false,
+    layout,
+  };
+
+  it('已存在的 v2 页：标题/正文/layout 补丁都拒写，页面与 project.json 字节不变', async () => {
+    // 前提是「v1 项目内已存在的 v2 页」：旧实现会把它当普通页面写回并跳过 block 校验。
+    const file = join(root, 'content', 'pages', `${V2_PAGE_FILE}.md`);
+    await writeFile(file, writeFrontMatter(page, 'v2 正文保留'));
+
+    try {
+      const beforePage = await readBytes(file);
+      const beforeProject = await readBytes(join(root, 'project.json'));
+      for (const patch of [
+        { title: '板块页面（已改）' },
+        { body: '不该写进去的正文' },
+        { layout },
+      ]) {
+        const response = await api(server, 'POST', '/api/save', {
+          body: { kind: 'page', id: V2_PAGE_FILE, patch },
+        });
+        expect(response.status).toBe(200);
+        expect(response.json()).toMatchObject({
+          ok: false,
+          errorKind: 'precondition',
+          precondition: {
+            reason: 'invalid-state',
+            path: `content/pages/${V2_PAGE_FILE}.md`,
+          },
+        });
+        expect(await readBytes(file)).toEqual(beforePage);
+        expect(await readBytes(join(root, 'project.json'))).toEqual(beforeProject);
+      }
+    } finally {
+      await rm(file, { force: true });
+    }
+  });
+
+  it('合法 v1 页 + layout：PageV2Schema strict 拒收 modules，字节不变（不是隐式升版）', async () => {
+    const file = join(root, 'content', 'pages', `${PAGE_FILE}.md`);
+    const before = await readBytes(file);
+    const response = await api(server, 'POST', '/api/save', {
+      body: { kind: 'page', id: PAGE_FILE, patch: { layout } },
+    });
+    expect(response.status).toBe(200);
+    const envelope = response.json() as { ok: boolean; errorKind?: string };
+    expect(envelope.ok).toBe(false);
+    expect(envelope.errorKind).toBe('schema');
+    expect(await readBytes(file)).toEqual(before);
+  });
+});
+
+describe('保存页面的 modules 编排（Wave 5 S5：形状校验归 PageSchema；W16 起 v2 夹具）', () => {
   it('modules 重排后的合法数组 → 保存成功，frontmatter 里顺序跟着变、模块字段原样', async () => {
-    // 先读现状（typical 夹具的 DP002 是 gallery 页，frontmatter 里有 modules）。
-    const before = await readFile(join(root, 'content', 'pages', `${PAGE_FILE}.md`), 'utf8');
+    // 先读现状（v2 实例沿用 typical 的 DP002：gallery 页，frontmatter 里有 modules）。
+    const before = await readFile(join(v2Root, 'content', 'pages', `${PAGE_FILE}.md`), 'utf8');
     const modulesMatch = /modules:(\s|[\s\S])*/u.exec(before);
     expect(modulesMatch, '夹具页面应有 modules').not.toBeNull();
 
     // 用「合法但模块顺序换位」的数组做补丁：直接构造两类模块（gallery + section），
     // 服务端合并后 PageSchema 必须放行。
-    const response = await api(server, 'POST', '/api/save', {
+    const response = await api(v2Server, 'POST', '/api/save', {
       body: {
         kind: 'page',
         id: PAGE_FILE,
@@ -200,7 +314,7 @@ describe('保存页面的 modules 编排（Wave 5 S5：形状校验归 PageSchem
     const envelope = response.json() as { ok: boolean; errorKind?: string };
     expect(envelope.ok, `保存应成功：${envelope.errorKind ?? ''}`).toBe(true);
 
-    const after = await readFile(join(root, 'content', 'pages', `${PAGE_FILE}.md`), 'utf8');
+    const after = await readFile(join(v2Root, 'content', 'pages', `${PAGE_FILE}.md`), 'utf8');
     // 顺序：section 在前、gallery 在后；字段原样（title / source.mode 都没被加工）。
     expect(after.indexOf('编排测试章节')).toBeGreaterThan(-1);
     expect(after.indexOf('编排测试章节')).toBeLessThan(after.indexOf('编排测试展列'));
@@ -229,7 +343,7 @@ describe('保存页面的 modules 编排（Wave 5 S5：形状校验归 PageSchem
   });
 });
 
-describe('保存页面的模块字段（Wave 9 S3：走既有 page body 替换）', () => {
+describe('保存页面的模块字段（Wave 9 S3：走既有 page body 替换；W16 起 v2 夹具）', () => {
   const EDITED_MODULES = [
     {
       type: 'section',
@@ -258,13 +372,13 @@ describe('保存页面的模块字段（Wave 9 S3：走既有 page body 替换�
   ] as const;
 
   it('三类模块字段一起改 → 保存成功，重新读取逐字段一致', async () => {
-    const response = await api(server, 'POST', '/api/save', {
+    const response = await api(v2Server, 'POST', '/api/save', {
       body: { kind: 'page', id: PAGE_FILE, patch: { modules: EDITED_MODULES } },
     });
     expect(response.status).toBe(200);
     expect((response.json() as { ok: boolean }).ok).toBe(true);
 
-    const read = await api(server, 'GET', `/api/content/page/${PAGE_FILE}`);
+    const read = await api(v2Server, 'GET', `/api/content/page/${PAGE_FILE}`);
     const page = read.json() as {
       ok: boolean;
       value?: { frontmatter: Record<string, unknown> };
@@ -306,10 +420,10 @@ describe('保存页面的模块字段（Wave 9 S3：走既有 page body 替换�
 
 describe('保存合集（collections.json 定点改）', () => {
   it('改 name：目标条目更新、兄弟条目不动', async () => {
-    const file = join(root, 'content', 'collections.json');
+    const file = join(v2Root, 'content', 'collections.json');
     const before = await readBytes(file);
 
-    const response = await api(server, 'POST', '/api/save', {
+    const response = await api(v2Server, 'POST', '/api/save', {
       body: { kind: 'collection', id: COLLECTION_ID, patch: { name: '山野合集（改）' } },
     });
     expect(response.status).toBe(200);
@@ -328,136 +442,84 @@ describe('保存合集（collections.json 定点改）', () => {
   });
 });
 
-describe('保存 project（顶层字段替换）', () => {
-  it('替换 site：校验后写回，读取方立刻可见', async () => {
-    const stateBefore = await api(server, 'GET', '/api/state');
-    const project = (
-      stateBefore.json() as { value: { project: { site: Record<string, unknown> } } }
-    ).value.project;
-
-    const response = await api(server, 'POST', '/api/save', {
-      body: {
-        kind: 'project',
-        id: 'project',
-        patch: { site: { ...project.site, author: '测试作者（改）' } },
-      },
-    });
-    expect(response.status).toBe(200);
-    expect((response.json() as { ok: boolean }).ok).toBe(true);
-
-    const stateAfter = await api(server, 'GET', '/api/state');
-    const site = (stateAfter.json() as { value: { project: { site: Record<string, unknown> } } })
-      .value.project.site;
-    expect(site['author']).toBe('测试作者（改）');
-    // 没给的字段不被合并吞掉（浅替换语义下补丁带了整个 site，其余顶层键不该动）
-    expect(site['name']).toBe('典型样本');
-  });
-});
-
-describe('保存 project 的导航写路径（ADR-0057 §2.2-4，Wave 12 S2）', () => {
+/**
+ * W16 S7 P3（ADR-0078 / D-227）：v1 项目维持只读，`POST /api/save` 的 `kind=project`
+ * 项目文档写面一律拒写。这组用例替代原先「v1 项目保存 site / navigation 成功」的旧用例：
+ * 合法设置保存与导航镜像的行为意图移到 `project-write-guard.test.ts` 的隔离 v2 夹具，
+ * 这里只固定 v1 的拒绝面。work / page / collection 写面不在本切片范围。
+ */
+describe('v1 项目拒绝保存项目文档（W16 G01 项目写入口）', () => {
   const P001 = '01JD8Q2W3X4Y5Z6A7B8C9DP001';
   const P002 = '01JD8Q2W3X4Y5Z6A7B8C9DP002';
   const P003 = '01JD8Q2W3X4Y5Z6A7B8C9DP003';
   const P004 = '01JD8Q2W3X4Y5Z6A7B8C9DP004';
+  const PAGE_IDS = [P001, P002, P003, P004];
 
-  async function pageText(id: string): Promise<string> {
-    return readFile(join(root, 'content', 'pages', `${id}.md`), 'utf8');
+  function pageFile(id: string): string {
+    return join(root, 'content', 'pages', `${id}.md`);
   }
 
-  async function readProjectNavigation(): Promise<
-    { pageId: string; label: Record<string, string>; order: number }[]
-  > {
+  async function pageBytes(): Promise<Buffer[]> {
+    return Promise.all(PAGE_IDS.map((id) => readBytes(pageFile(id))));
+  }
+
+  /** 一次拒写：失败形状 + 项目文档与四个页面原始字节全不动。 */
+  async function expectRejected(patch: Record<string, unknown>): Promise<void> {
+    const projectFile = join(root, 'project.json');
+    const projectBefore = await readBytes(projectFile);
+    const pagesBefore = await pageBytes();
+
+    const response = await api(server, 'POST', '/api/save', {
+      body: { kind: 'project', id: 'project', patch },
+    });
+    expect(response.status).toBe(200);
+    expect(response.json()).toMatchObject({
+      ok: false,
+      errorKind: 'precondition',
+      precondition: { reason: 'invalid-state', path: 'project.json' },
+    });
+    expect(await readBytes(projectFile)).toEqual(projectBefore);
+    expect(await pageBytes()).toEqual(pagesBefore);
+  }
+
+  it('site 补丁 → invalid-state，project.json 与页面字节不变', async () => {
+    const state = await api(server, 'GET', '/api/state');
+    const site = (state.json() as { value: { project: { site: Record<string, unknown> } } }).value
+      .project.site;
+
+    await expectRejected({ site: { ...site, author: '测试作者（不该写进去）' } });
+
+    const onDisk = JSON.parse(await readFile(join(root, 'project.json'), 'utf8')) as {
+      schemaVersion: number;
+      site: { author: string };
+    };
+    expect(onDisk.schemaVersion).toBe(1);
+    expect(onDisk.site.author).toBe('测试作者');
+  });
+
+  it('navigation 补丁（删一页）→ 同上，四个页面原始字节与正文不变', async () => {
     const project = JSON.parse(await readFile(join(root, 'project.json'), 'utf8')) as {
-      navigation: { pageId: string; label: Record<string, string>; order: number }[];
+      navigation: readonly Record<string, unknown>[];
     };
-    return project.navigation;
-  }
+    expect(project.navigation.length).toBeGreaterThan(1);
 
-  it('删 P002、加 P004：project.json 更新；受影响页面镜像回写（正文与其它键原样），未涉及的页面字节不动', async () => {
-    const current = await readProjectNavigation();
-    const p001 = current.find((entry) => entry.pageId === P001);
-    const p003 = current.find((entry) => entry.pageId === P003);
-    expect(p001).toBeDefined();
-    expect(p003).toBeDefined();
-    // 新导航：P001 / P003 原条目，P002 的条目移除，P004 以末尾槽位加入（order 顺
-    // 延到 3，避开 P003 的 2——槽位重复是下一条用例的正主）。
-    const navigation = [p001, p003, { pageId: P004, label: { 'zh-CN': '详情预设' }, order: 3 }];
+    const before = await readFile(pageFile(P003), 'utf8');
+    // 旧实现会把 P003 从导航移除并把它（以及任何受影响页面）的 inNavigation 镜像翻成 false。
+    await expectRejected({ navigation: project.navigation.slice(0, -1) });
 
-    const p001Before = await pageText(P001);
-    const p002Before = await pageText(P002);
-    const p003Before = await pageText(P003);
-    const p004Before = await pageText(P004);
-
-    const response = await api(server, 'POST', '/api/save', {
-      body: { kind: 'project', id: 'project', patch: { navigation } },
-    });
-    expect(response.status).toBe(200);
-    const envelope = response.json() as { ok: boolean; value?: { savedAt: string } };
-    expect(envelope.ok).toBe(true);
-    expect(typeof envelope.value?.savedAt).toBe('string');
-
-    expect(await readProjectNavigation()).toEqual(navigation);
-    // 镜像回写：P004 撤出「未进导航」变 true、P002 从导航移除变 false——各自只改
-    // inNavigation 一行，正文与其它 frontmatter 键逐字节保留。
-    expect(await pageText(P004)).toBe(
-      p004Before.replace('inNavigation: false', 'inNavigation: true'),
-    );
-    expect(await pageText(P002)).toBe(
-      p002Before.replace('inNavigation: true', 'inNavigation: false'),
-    );
-    // 未涉及的页面（进出导航前后都在 / 都不在）一个字节不动。
-    expect(await pageText(P001)).toBe(p001Before);
-    expect(await pageText(P003)).toBe(p003Before);
+    const after = await readFile(pageFile(P003), 'utf8');
+    expect(after).toBe(before);
+    expect(after).toContain('inNavigation: true');
+    expect(after.slice(after.indexOf('---', 4))).toContain('关于');
   });
 
-  it('槽位 order 重复 → precondition / nav-slot-occupied，project.json 与四个页面字节全不动', async () => {
-    const projectBefore = await readBytes(join(root, 'project.json'));
-    const pagesBefore = await Promise.all([P001, P002, P003, P004].map((id) => pageText(id)));
-
-    const response = await api(server, 'POST', '/api/save', {
-      body: {
-        kind: 'project',
-        id: 'project',
-        patch: {
-          navigation: [
-            { pageId: P001, label: { 'zh-CN': '首页' }, order: 0 },
-            { pageId: P002, label: { 'zh-CN': '展列' }, order: 0 },
-            { pageId: P003, label: { 'zh-CN': '关于' }, order: 1 },
-          ],
-        },
-      },
-    });
-    expect(response.status).toBe(200);
-    const envelope = response.json() as {
-      ok: boolean;
-      errorKind?: string;
-      precondition?: { reason: string; path?: string };
-    };
-    expect(envelope.ok).toBe(false);
-    expect(envelope.errorKind).toBe('precondition');
-    expect(envelope.precondition).toEqual({
-      reason: 'nav-slot-occupied',
-      path: 'project.json',
-    });
-    expect(await readBytes(join(root, 'project.json'))).toEqual(projectBefore);
-    expect(await Promise.all([P001, P002, P003, P004].map((id) => pageText(id)))).toEqual(
-      pagesBefore,
-    );
+  it('settings 与 addresses 补丁 → 同上', async () => {
+    await expectRejected({ settings: { params: { enabled: false } } });
+    await expectRejected({ addresses: { 'zh-CN': {} } });
   });
 
-  it('只改 site 不带 navigation → 页面文件字节不动（镜像只在导航写入时同步）', async () => {
-    const pagesBefore = await Promise.all([P001, P002, P003, P004].map((id) => pageText(id)));
-    const stateBefore = await api(server, 'GET', '/api/state');
-    const site = (stateBefore.json() as { value: { project: { site: Record<string, unknown> } } })
-      .value.project.site;
-
-    const response = await api(server, 'POST', '/api/save', {
-      body: { kind: 'project', id: 'project', patch: { site: { ...site, name: '导航测试站' } } },
-    });
-    expect((response.json() as { ok: boolean }).ok).toBe(true);
-    expect(await Promise.all([P001, P002, P003, P004].map((id) => pageText(id)))).toEqual(
-      pagesBefore,
-    );
+  it('空补丁 {} → 同上（不因“没有字段”放行）', async () => {
+    await expectRejected({});
   });
 });
 
@@ -499,11 +561,17 @@ describe('锁互斥（一次命令一把锁）', () => {
   });
 
   it('锁释放后同一保存可以成功（不残留失败状态）', async () => {
-    const response = await api(server, 'POST', '/api/save', {
-      body: { kind: 'work', id: WORK_FILE, patch: { title: '解锁后的标题' } },
+    // W16 S7 P3 起 v1 项目下 kind=work 与 kind=page 都进只读门（ADR-0078 / D-227）；
+    // 「锁释放后恢复成功」的意图改在 v2 夹具用合法 page 保存证明，kind=work 的恢复
+    // 在 work-collection-write-guard.test.ts 的 v2 夹具覆盖。
+    const pageBefore = await readFile(join(v2Root, 'content', 'pages', `${PAGE_FILE}.md`), 'utf8');
+    const response = await api(v2Server, 'POST', '/api/save', {
+      body: { kind: 'page', id: PAGE_FILE, patch: { title: '解锁后的标题' } },
     });
     expect(response.status).toBe(200);
     expect((response.json() as { ok: boolean }).ok).toBe(true);
-    expect(await workText()).toContain('title: 解锁后的标题');
+    const pageAfter = await readFile(join(v2Root, 'content', 'pages', `${PAGE_FILE}.md`), 'utf8');
+    expect(pageAfter).toContain('title: 解锁后的标题');
+    expect(pageAfter).not.toBe(pageBefore);
   });
 });

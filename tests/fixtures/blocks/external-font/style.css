@@ -1,0 +1,7 @@
+/* 远程字体引用按 S2 契约保留为「待处理证据」：不下载、不本地化、不得进入可发布闭包；
+   字体本地化与许可确认属于 S3。 */
+@import url('https://fonts.example.com/css2?family=Demo+Serif&display=swap');
+
+.demo-external-font {
+  font-family: 'Demo Serif', serif;
+}

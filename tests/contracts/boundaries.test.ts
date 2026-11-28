@@ -28,10 +28,17 @@ const PACKAGE_NAMES = [
 
 const APPS = ['studio', 'site-runtime'] as const;
 
-/** packages.md §4：exports 白名单只有 `.` 与 `./package.json`（E1），唯一资源例外是 ui-tokens。 */
+/** packages.md §4：出口只允许已登记子路径；适配器与资源例外在 §5.5 / §5.6 记账。 */
 const ALLOWED_EXPORTS = new Map<string, ReadonlySet<string>>(
   PACKAGE_NAMES.map((name) => {
     const keys = new Set(['.', './package.json']);
+    if (name === 'templates') {
+      keys.add('./block-adapter');
+      keys.add('./block-review');
+      keys.add('./block-render');
+      // W16 S7 P5 派生层（ADR-0080 / D-230；packages.md §5.5 增补记）。
+      keys.add('./block-derivation');
+    }
     if (name === 'ui-tokens') {
       keys.add('./tokens.css');
     }
@@ -107,6 +114,26 @@ describe('13 个包的 exports 白名单', () => {
       expect(pkg.type, `${name} 必须是 "type": "module"`).toBe('module');
     }
   });
+
+  it('@psb/templates/block-adapter 是独立的 source 与 dist 子路径', async () => {
+    const pkg = await readJson<PackageJson>(packageJsonPath('templates'));
+    const entry = pkg.exports?.['./block-adapter'] as Record<string, string> | undefined;
+
+    expect(entry).toEqual({
+      '@psb/source': './src/adapt-block.ts',
+      types: './dist/adapt-block.d.ts',
+      import: './dist/adapt-block.js',
+    });
+  });
+
+  it('@psb/templates/block-review 是独立的 source 与 dist 子路径', async () => {
+    const pkg = await readJson<PackageJson>(packageJsonPath('templates'));
+    expect(pkg.exports?.['./block-review']).toEqual({
+      '@psb/source': './src/block-review.ts',
+      types: './dist/block-review.d.ts',
+      import: './dist/block-review.js',
+    });
+  });
 });
 
 describe('两个宿主', () => {
@@ -118,8 +145,8 @@ describe('两个宿主', () => {
   });
 });
 
-describe('F4：core-schema 零运行时依赖', () => {
-  it('dependencies 只允许 zod（阶段 0 目前为空）', async () => {
+describe('F4：core-schema 零运行时依赖（除 zod，D-209）', () => {
+  it('dependencies 只允许 zod（唯一例外，ADR-0063）', async () => {
     const pkg = await readJson<PackageJson>(packageJsonPath('core-schema'));
     const deps = Object.keys(pkg.dependencies ?? {});
     expect(deps.filter((dep) => dep !== 'zod')).toEqual([]);

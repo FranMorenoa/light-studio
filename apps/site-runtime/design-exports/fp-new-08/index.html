@@ -1,0 +1,138 @@
+
+<main class="w-full min-h-screen bg-[#121314] m-0 p-0 relative rounded-none flex flex-col justify-between overflow-hidden">
+<!-- BACKGROUND PRECISION GRID & AMBIENT HAZE -->
+<div class="absolute inset-0 pointer-events-none z-0">
+<div class="w-full h-full opacity-10 [background-image:linear-gradient(to_right,#4d4635_1px,transparent_1px),linear-gradient(to_bottom,#4d4635_1px,transparent_1px)] [background-size:80px_80px]"></div>
+</div>
+<!-- EXTREME LEFT PERIMETER ANCHOR: 90-DEGREE ROTATED VERTICAL TITLE -->
+<aside class="absolute left-0 top-0 bottom-16 w-20 md:w-28 z-30 pointer-events-none flex flex-col justify-between border-r border-outline/25 bg-[#121314]/40 backdrop-blur-xs select-none">
+<div class="p-4 border-b border-outline/20">
+<div class="w-2 h-2 bg-primary-container"></div>
+</div>
+<!-- 90-degree rotated typography tracking outer edge -->
+<div class="flex-1 flex items-center justify-center -rotate-90 origin-center whitespace-nowrap">
+<h1 class="font-headline-xl text-3xl md:text-5xl lg:text-6xl tracking-[-0.04em] uppercase font-bold text-on-surface flex items-center gap-6">
+<span class="text-on-surface">OPTICAL FLUX</span>
+<span class="text-primary-container tracking-widest text-xl md:text-2xl font-light font-code">// COUNTERPOINT</span>
+<span class="text-outline-strong text-xs tracking-widest font-code font-normal">SEC-09 // ASYMMETRIC BLEED</span>
+</h1>
+</div>
+<div class="p-4 border-t border-outline/20 flex flex-col gap-1 font-code text-[10px] text-outline-strong">
+<span>LAT. 001</span>
+<span class="text-on-surface-variant">ROT. -90°</span>
+</div>
+</aside>
+<!-- TOP-RIGHT PERIMETER CORNER: CROSSHAIR ANCHORED EXPOSURE TRIAD & QUOTE -->
+<aside class="absolute top-0 right-0 z-30 pt-6 pr-6 md:pt-10 md:pr-12 pointer-events-auto max-w-sm flex flex-col items-end text-right">
+<!-- Precision Crosshair Anchor -->
+<div class="flex items-center gap-3 mb-4 text-primary-container font-code text-xs">
+<span class="tracking-widest uppercase">STATION COORD: 51°N / POS.RT</span>
+<div class="relative w-4 h-4 flex items-center justify-center">
+<div class="absolute w-full h-[1px] bg-primary-container"></div>
+<div class="absolute h-full w-[1px] bg-primary-container"></div>
+</div>
+</div>
+<!-- Exposure Parameter Triad in 0px Modular Matrix -->
+<div class="grid grid-cols-3 gap-[1px] bg-outline/40 border border-outline/40 mb-5 w-full">
+<div class="bg-[#121314] p-3 text-left">
+<div class="font-code text-[10px] text-outline-strong tracking-wider">APERTURE</div>
+<div class="font-code text-base font-semibold text-primary-container mt-0.5">ƒ / 1.4</div>
+</div>
+<div class="bg-[#121314] p-3 text-left">
+<div class="font-code text-[10px] text-outline-strong tracking-wider">SHUTTER</div>
+<div class="font-code text-base font-semibold text-on-surface mt-0.5">1/8000s</div>
+</div>
+<div class="bg-[#121314] p-3 text-left">
+<div class="font-code text-[10px] text-outline-strong tracking-wider">SENSITIVITY</div>
+<div class="font-code text-base font-semibold text-on-surface mt-0.5">ISO 50</div>
+</div>
+</div>
+<!-- Minimalist Curatorial Quotation / Note -->
+<div class="border-r-2 border-primary-container pr-4 pl-6 py-1">
+<p class="font-body-md text-xs md:text-sm text-on-surface-variant leading-relaxed">
+        “Counterpoised dual-bleed decouples monumental concrete volume from physical orientation—left margin bleeds up into infinity; right flank extinguishes downwards into the terminal black floor.”
+      </p>
+<div class="font-code text-[10px] tracking-widest text-outline-strong uppercase mt-2">
+        — BRUTALIST OPTICS REGISTER / VOL. 04
+      </div>
+</div>
+</aside>
+<!-- CENTER DISPLAY: MONUMENTAL VERTICAL ARCHITECTURAL PHOTOGRAPHY WITH BIDIRECTIONAL OPPOSING BLEED -->
+<section class="relative w-full flex-1 flex items-center justify-center pl-20 md:pl-28 pr-6 md:pr-12 pt-12 pb-24 z-10 overflow-hidden">
+<!-- Asymmetric Bidirectional Bleed Container -->
+<div class="relative w-full max-w-4xl h-[78vh] flex items-center justify-center">
+<!-- Split-Flank Opposing Gradient Masks -->
+<div class="relative w-full h-full flex">
+<!-- Left Wing: Upward Bleed (Fades upward into pure dark, sharp below) -->
+<div class="relative w-1/2 h-full overflow-hidden border-r border-outline/20">
+<div class="w-[200%] h-full bg-cover bg-center [mask-image:linear-gradient(to_top,#000_20%,transparent_96%),linear-gradient(to_left,#000_65%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_top,#000_20%,transparent_96%),linear-gradient(to_left,#000_65%,transparent_100%)] [mask-composite:intersect] [-webkit-mask-composite:source-in]" data-alt="Monochrome fine art architectural photography of brutalist concrete geometry. Angular clean diagonal shadows cast across pristine matte concrete surfaces." style="background-image: url('{{item.0.image}}')">
+</div>
+<!-- Left Wing Indicator -->
+<div class="absolute bottom-6 left-6 font-code text-xs text-on-surface-variant flex items-center gap-2 pointer-events-none">
+<span class="text-primary-container">▲</span>
+<span class="tracking-widest uppercase">VECTOR-L: CEILING BLEED [0°]</span>
+</div>
+</div>
+<!-- Right Wing: Downward Bleed (Fades downward into pure dark, sharp above) -->
+<div class="relative w-1/2 h-full overflow-hidden">
+<div class="w-[200%] h-full bg-cover bg-center -translate-x-1/2 [mask-image:linear-gradient(to_bottom,#000_15%,transparent_92%),linear-gradient(to_right,#000_65%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,#000_15%,transparent_92%),linear-gradient(to_right,#000_65%,transparent_100%)] [mask-composite:intersect] [-webkit-mask-composite:source-in]" data-alt="Monochrome fine art architectural photography of brutalist concrete geometry. Angular clean diagonal shadows cast across pristine matte concrete surfaces." style="background-image: url('{{item.1.image}}')">
+</div>
+<!-- Right Wing Indicator -->
+<div class="absolute top-6 right-6 font-code text-xs text-on-surface-variant flex items-center gap-2 pointer-events-none">
+<span class="tracking-widest uppercase">VECTOR-R: FLOOR EXTINCTION [180°]</span>
+<span class="text-primary-container">▼</span>
+</div>
+</div>
+</div>
+<!-- Center Split Hairline Axis with Floating Cadence Indicator -->
+<div class="absolute inset-y-0 left-1/2 -translate-x-1/2 flex flex-col justify-between items-center pointer-events-none py-4 z-20">
+<div class="bg-primary-container text-background font-code text-[10px] font-bold px-1.5 py-0.5 tracking-tighter">
+          0.00 AXIS
+        </div>
+<div class="w-[1px] h-full bg-gradient-to-b from-transparent via-primary-container/40 to-transparent"></div>
+<div class="font-code text-[9px] text-primary-container bg-[#121314] px-1 border border-outline/50">
+          COUPLING: 180° OPPOSITION
+        </div>
+</div>
+<!-- Minimal Submerged Monolith Watermark Title Piercing the Divide -->
+<div class="absolute bottom-12 left-10 md:left-16 pointer-events-none select-none z-20">
+<span class="font-code text-xs text-primary-container tracking-[0.3em] uppercase block mb-1">MONUMENTAL ABSTRACTION</span>
+<div class="font-headline-xl text-4xl md:text-6xl font-bold tracking-tighter text-on-surface uppercase opacity-90 drop-shadow-lg">
+          MASS // VOID
+        </div>
+</div>
+</div>
+</section>
+<!-- BOTTOM STRIP: STREAMLINED REAL-TIME TELEMETRY DATA-BAND & 0px RECTILINEAR TRIGGER -->
+<footer class="relative z-30 w-full bg-[#0d0e0f] border-t border-outline/30 px-6 md:px-10 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-4 font-code text-xs">
+<!-- Left Status & Stream Segment -->
+<div class="flex items-center gap-6 overflow-x-auto w-full sm:w-auto">
+<div class="flex items-center gap-2 shrink-0">
+<span class="w-2 h-2 bg-primary-container animate-pulse"></span>
+<span class="text-on-surface font-medium uppercase tracking-wider">STREAM: SYNCHRONIZED</span>
+</div>
+<span class="text-outline shrink-0">|</span>
+<div class="flex items-center gap-4 shrink-0 text-outline-strong">
+<span>LEFT-MASK: <span class="text-on-surface">RADIAL_UPWARD_20%</span></span>
+<span>•</span>
+<span>RIGHT-MASK: <span class="text-on-surface">RADIAL_DOWNWARD_15%</span></span>
+<span>•</span>
+<span>GAMMA: <span class="text-primary-container font-semibold">2.22</span></span>
+</div>
+</div>
+<!-- Right Rectilinear Precision Triggers (0px corners, strict brutalist controls) -->
+<div class="flex items-center gap-3 shrink-0 self-end sm:self-auto">
+<div class="hidden lg:flex items-center gap-2 text-[11px] text-outline-strong uppercase tracking-widest mr-2">
+<span>CANVAS: #121314 MATTE</span>
+</div>
+<button class="px-4 py-2 bg-surface-container-high hover:bg-surface-bright text-on-surface border border-outline/40 font-label-md text-xs uppercase tracking-wider transition-colors duration-150 rounded-none flex items-center gap-2" type="button">
+<span>RE-ALIGN AXIS</span>
+<span class="font-code text-[10px] text-primary-container">01</span>
+</button>
+<button class="px-5 py-2 bg-primary-container hover:bg-primary text-background font-label-md text-xs font-semibold uppercase tracking-wider transition-colors duration-150 rounded-none flex items-center gap-2" type="button">
+<span>ENGAGE FLUX</span>
+<span class="material-symbols-outlined text-sm font-bold">arrow_forward</span>
+</button>
+</div>
+</footer>
+</main>

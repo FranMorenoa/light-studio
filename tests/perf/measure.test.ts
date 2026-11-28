@@ -48,7 +48,7 @@ import {
 } from '../../packages/media/src/index.js';
 import { main } from '../../packages/skill-cli/src/main.js';
 
-import { makeDeps } from '../unit/skill-cli/helpers.js';
+import { makeDeps, setupApprovedFamily, type TestStyleFamily } from '../unit/skill-cli/helpers.js';
 
 const FIXTURE = join(process.cwd(), 'tests', 'fixtures', 'typical');
 const RUNS = 3;
@@ -102,8 +102,11 @@ function startRssSampler(): () => number {
   };
 }
 
+/** F1-01 起 init 只写 v2，B-01 的初始化需要恰好一个风格族。 */
+let family: TestStyleFamily;
+
 async function invoke(args: string[], cwd: string): Promise<{ code: number; out: string }> {
-  const { deps, out } = makeDeps(cwd);
+  const { deps, out } = makeDeps(cwd, { productionStyleFamilyRoots: [family.root] });
   const code = await main(args, deps);
   return { code, out: out.join('') };
 }
@@ -127,6 +130,7 @@ let photoBytes = 0;
 
 describe('G-12 性能测量', () => {
   beforeAll(async () => {
+    family = await setupApprovedFamily();
     rmSync(photosDir, { recursive: true, force: true });
     mkdirSync(photosDir, { recursive: true });
     for (let index = 0; index < B01_COUNT; index += 1) {
@@ -155,9 +159,10 @@ describe('G-12 性能测量', () => {
     expect(shas.size).toBe(B01_COUNT);
   }, 600_000);
 
-  afterAll(() => {
+  afterAll(async () => {
     // 合成样本约 400MB；不留残账（runs 自己的 work 目录在用例内已清）。
     rmSync(photosDir, { recursive: true, force: true });
+    await family.cleanup();
   });
 
   const b01: { seconds: number[]; rssPeakMb: number[]; imported: number[] } = {
@@ -171,7 +176,8 @@ describe('G-12 性能测量', () => {
       const work = mkdtempSync(join(process.cwd(), 'tests', '.tmp', 'perf-import-'));
       try {
         const dir = join(work, 'site');
-        const init = await invoke(['init', '--root', dir, '--no-commit'], work);
+        // 默认 init（非 --no-commit）先把 HEAD 建好，自动记录才有父提交。
+        const init = await invoke(['init', '--root', dir], work);
         expect(init.code).toBe(0);
         // 已知产品缺陷（手记 §3-2）：`psb init` 不落 content/assets.json，而
         // applyImport 的 readAssetsIndex 对缺失给 invalid-state——空项目首次导入
@@ -183,7 +189,7 @@ describe('G-12 性能测量', () => {
         const start = performance.now();
         const applied = await applyImport(
           dir,
-          { directory: photosDir, files: photoFiles, createWorks: false },
+          { directory: photosDir, files: photoFiles },
           importDeps(),
         );
         const seconds = (performance.now() - start) / 1000;

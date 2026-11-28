@@ -1,0 +1,17 @@
+{
+  "id": "fp-old-28",
+  "kind": "detail-preset",
+  "name": {
+    "zh-CN": "旧批 28 · 网格 3 列",
+    "en-US": "OLD 28 · 网格 3 列"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "feature",
+    "copiedFrom": "apps/site-runtime/templates/feature-plate/layouts/fp-old-28.html",
+    "sha256": {
+      "html": "f3ff7809f9f383a1e3de616f8773dc9adfc5198e8a028a8eb6bcdd8c3668f842",
+      "css": "a7aebe7526a25f5b23e25b123e7690c20181ab503c6fa568b7c3c12d443c98a1"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "fp-new-23",
+  "kind": "detail-preset",
+  "name": {
+    "zh-CN": "新批 23 · 1 图",
+    "en-US": "NEW 23 · 1 图"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "feature",
+    "copiedFrom": "apps/site-runtime/templates/feature-plate/layouts/fp-new-23.html",
+    "sha256": {
+      "html": "dffd88ad8fa78f7ce5b3e6617ef94e56856af673c5185a27ccd6cdef945849a6",
+      "css": "68d6ac43675c40ce9dbca26420c8eb13f50c8cf7fcb8847a1f4a18763632795d"
+    }
+  }
+}

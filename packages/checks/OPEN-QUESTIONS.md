@@ -11,7 +11,7 @@
 
 **候选**：
 
-- A. 新增 `template.slot_required_unused`（warning，参数建议 `templateId`/`slot`）→ 需要新 ADR、改 `diagnostics.md` §6.10、改 `template-contract.md` §11、补 i18n 文案，并把 46 条计数改成 47（`scripts/check-checks.mjs` 与相关测试一起改）。
+- A. 新增 `template.slot_required_unused`（warning，参数建议 `templateId`/`slot`）→ 需要新 ADR、改 `diagnostics.md` §6.10、改 `template-contract.md` §11、补 i18n 文案，并把现行计数 +1（`scripts/check-checks.mjs` 与相关测试一起改）。
 - B. 把 `template.slot_unknown` 降为 warning → 会顺带放过「插槽名不在封闭集」这种真错误，不推荐。
 - C. 维持现状，该判定交给模板加载器 → 与 §11「14 条顺序、短路」的写法不一致，需要在契约里补说明。
 

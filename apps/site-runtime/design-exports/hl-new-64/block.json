@@ -1,0 +1,17 @@
+{
+  "id": "hl-new-64",
+  "kind": "custom",
+  "name": {
+    "zh-CN": "新批 64 · 标题 84px",
+    "en-US": "NEW 64 · 标题 84px"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "headline",
+    "copiedFrom": "apps/site-runtime/templates/headline-monolith/layouts/hl-new-64.html",
+    "sha256": {
+      "html": "887b6c8ca82782669b8f5dea9923d67259d5d2b690360f96a58a80c9d97c8804",
+      "css": "ae1566c3304633dd63f4969a40565051526efdd69e28f2201a712f9c6fb83316"
+    }
+  }
+}

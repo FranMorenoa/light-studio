@@ -1,0 +1,17 @@
+{
+  "id": "fp-new-06",
+  "kind": "detail-preset",
+  "name": {
+    "zh-CN": "新批 06 · 网格 12 列",
+    "en-US": "NEW 06 · 网格 12 列"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "feature",
+    "copiedFrom": "apps/site-runtime/templates/feature-plate/layouts/fp-new-06.html",
+    "sha256": {
+      "html": "c25c023ccac70d8277c3e10aab19d30252c0518f1d768102a6b10a04fde27eb0",
+      "css": "b6d1398b0e4fb40a52c713fac9e1f3afb8fade7202456cd2b3877d8cf858e90d"
+    }
+  }
+}

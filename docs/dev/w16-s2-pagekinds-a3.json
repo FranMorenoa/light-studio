@@ -1,0 +1,419 @@
+{
+  "partition": "a3",
+  "generated": "2026-11-03",
+  "blocks": {
+    "hl-new-50": {
+      "kind": "custom",
+      "pageKinds": ["custom", "home"],
+      "rationale": "满屏 Hero：65vh 背景图（style 里的 {{item.0.image}}）+ 跨 65vh 边界的 7.2vw 巨字 MONOLITHIC HORIZON，标题硬编码、无正文/链接/按钮；无 {{#items}} 循环，无实际筛选/排序/加载控件。静态声明式 Hero，custom 基线加 home；无 about 所需的简介/履历文案。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "title-hardcoded:MONOLITHIC HORIZON",
+        "img:0-bg-image",
+        "control-marker-false-positive:filter-class",
+        "no-filter-sort-load-controls",
+        "no-nav-footer"
+      ],
+      "flags": []
+    },
+    "hl-new-51": {
+      "kind": "custom",
+      "pageKinds": ["custom", "home"],
+      "rationale": "满屏 Hero：上 35% 双词巨字（两个 span 同属一个 h1 STRUCTURAL / PERSPECTIVE）+ 下 65% 满幅单图；标题硬编码、无正文与控件，无循环，只有单图槽 {{item.0.image}}。custom + home。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "title-hardcoded:STRUCTURAL PERSPECTIVE",
+        "section-split:35-65",
+        "img:1",
+        "no-filter-sort-load-controls",
+        "no-nav-footer"
+      ],
+      "flags": []
+    },
+    "hl-new-52": {
+      "kind": "custom",
+      "pageKinds": ["custom", "home"],
+      "rationale": "左右 55/45 分栏 Hero：左侧上下两行 h1（MONOLITHIC / HORIZON，实际 2 个 h1 元素），右侧 45% 满高单图；无正文/控件/循环，单图槽 {{item.0.image}}。custom + home。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "h1-count:2",
+        "title-hardcoded:MONOLITHIC HORIZON",
+        "control-marker-false-positive:filter-class",
+        "img:1",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "hl-new-53": {
+      "kind": "custom",
+      "pageKinds": ["custom", "home"],
+      "rationale": "section 包裹的上下叠置 Hero：上 62–65% 满幅单图、下 35% 居中双词标题（一个 h1 两个 span）；标题硬编码、无正文/控件/循环。custom + home。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "title-hardcoded:STRUCTURAL PERSPECTIVE",
+        "section-split:65-35",
+        "img:1",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "hl-new-54": {
+      "kind": "custom",
+      "pageKinds": ["custom", "home"],
+      "rationale": "反序 50/50 分栏 Hero：左侧纯负空间 + 两行大标题，右侧满高单图（与 53 同族但图文左右互换）；标题硬编码、无正文/控件/循环。custom + home。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "title-hardcoded:STRUCTURAL PERSPECTIVE",
+        "layout:reverse-split-50-50",
+        "img:1",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "hl-new-55": {
+      "kind": "custom",
+      "pageKinds": ["custom", "home"],
+      "rationale": "不对称叠印 Hero：左下压 72–85% 高单图，右上角右对齐两行标题 MONOLITHIC HORIZON；标题硬编码、无正文/控件/循环，单图槽 {{item.0.image}}。custom + home。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "title-hardcoded:MONOLITHIC HORIZON",
+        "control-marker-false-positive:filter-class",
+        "img:0-bg-image",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "hl-new-56": {
+      "kind": "custom",
+      "pageKinds": ["custom", "home"],
+      "rationale": "居中装裱 Hero：65vh 单图 + 底部压图的 210px 巨字 MONOLITH // 01（含系列序号文案），其下大块留白；无正文/链接/控件/循环。custom + home。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "title-hardcoded:MONOLITH // 01",
+        "img:1",
+        "no-filter-sort-load-controls",
+        "no-nav-footer"
+      ],
+      "flags": []
+    },
+    "hl-new-57": {
+      "kind": "custom",
+      "pageKinds": ["custom", "home"],
+      "rationale": "内嵌竖幅图 + 边角对位双标题（STRUCTURAL、PERSPECTIVE 各为独立 h1），大面积负空间；无正文/控件/循环，仅单图槽。custom + home。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "h1-count:2",
+        "inset-image-pillar",
+        "img:1",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "hl-new-58": {
+      "kind": "custom",
+      "pageKinds": ["custom", "home"],
+      "rationale": "右 60–62% 满高单图 + 左侧跨边界巨字（mix-blend-difference），标题硬编码、无正文/控件/循环。custom + home。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "title-hardcoded:STRUCTURAL PERSPECTIVE",
+        "overlap-blend-title",
+        "img:1",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "hl-new-59": {
+      "kind": "custom",
+      "pageKinds": ["custom", "home"],
+      "rationale": "黄金比 38.2/61.8 图文分栏 Hero（左满高单图、右两行大标题）；标题硬编码、无正文/控件/循环。custom + home。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "layout:golden-ratio-split",
+        "img:1",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "hl-new-60": {
+      "kind": "custom",
+      "pageKinds": ["custom", "home"],
+      "rationale": "单图档案卡：固定刊头行（ARCHIVE.SERIES // 004、LOC、INDEX REF、STATUS）+ 大图 + 硬编码曝光数据（1/500s、f/11.0、ISO 64、90mm）+ 策展说明段 + INSPECT ARCHIVE 锚点链接 + 版权行；无 {{#items}} 循环，无筛选/排序/加载控件。静态编辑式单作品展示，custom + home；EXIF 与版号为写死文案、无实体绑定，故不按 detail-preset 处理。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "exif:hardcoded-shutter-aperture-iso-focal",
+        "title-hardcoded:MONOLITH // 01",
+        "cta-anchor:#view-plate",
+        "img:1",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "hl-new-61": {
+      "kind": "custom",
+      "pageKinds": ["custom", "home"],
+      "rationale": "42/58 分栏 Hero：左 42% 纯色面板收底两行大标题，右 58% 单图；标题硬编码、无正文/控件/循环。custom + home。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "title-hardcoded:MONOLITHIC HORIZON",
+        "control-marker-false-positive:filter-class",
+        "img:0-bg-image",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "hl-new-62": {
+      "kind": "custom",
+      "pageKinds": ["custom", "home"],
+      "rationale": "不对称浮版 Hero：左上标题 + 右侧 58–60% 浮置图片版 + 右下 HORIZON（共 2 个 h1），标题硬编码；无正文/控件/循环。custom + home。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "h1-count:2",
+        "floating-image-plate",
+        "img:0-bg-image",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "hl-new-63": {
+      "kind": "custom",
+      "pageKinds": ["custom", "home"],
+      "rationale": "双栏编辑段：左图带坐标/版号元数据，右栏含章节索引、两行标题、策展说明段、硬编码曝光矩阵（1/250s、f/8.0、ISO 100、35MM）与两个 CTA 按钮（ACCESS PORTFOLIO / SPECIFICATION SHEET）；按钮为行动入口而非筛选/排序/加载控件，无循环。custom + home。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "exif:hardcoded-exposure-matrix",
+        "cta-buttons:2",
+        "title-hardcoded:STRUCTURAL PERSPECTIVE",
+        "img:1",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "hl-new-64": {
+      "kind": "custom",
+      "pageKinds": ["custom", "home"],
+      "rationale": "宽幅单图 + 图文说明段：21/9 主图带硬编码 EXIF 覆盖层（ISO 100、50MM F/8.0、1/250S），下接标题、正文段、VIEW ARCHIVE 按钮与技术状态条；无循环、无集合控件。custom + home。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "exif:hardcoded-overlay",
+        "cta-button:1",
+        "control-marker-false-positive:filter-class",
+        "img:0-bg-image",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "hl-new-65": {
+      "kind": "custom",
+      "pageKinds": ["custom", "home"],
+      "rationale": "上下图文 Hero：21/9 单图 + 下方 140px 大标题 MONOLITHIC HORIZON，单栏；无正文/控件/循环。custom + home。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "title-hardcoded:MONOLITHIC HORIZON",
+        "control-marker-false-positive:filter-class",
+        "img:0-bg-image",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "hl-new-66": {
+      "kind": "custom",
+      "pageKinds": ["custom", "home"],
+      "rationale": "满屏三段式 Hero：上 h1 MONOLITHIC、中央 21:9–3:1 单图、下右对齐 h1 HORIZON（2 个 h1）；无正文/控件/循环。custom + home。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "h1-count:2",
+        "control-marker-false-positive:filter-class",
+        "img:0-bg-image",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "hl-new-67": {
+      "kind": "custom",
+      "pageKinds": ["custom", "home"],
+      "rationale": "满屏错位 Hero：上下两个 h1（MONOLITHIC / HORIZON）夹 21:8 单图，左右交替对齐；无正文/控件/循环。custom + home。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "h1-count:2",
+        "control-marker-false-positive:filter-class",
+        "img:0-bg-image",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "hl-new-68": {
+      "kind": "custom",
+      "pageKinds": ["custom", "home"],
+      "rationale": "全屏背景图 Hero：inset-0 单图 + 底部渐变遮罩 + 180px 单行标题，标题硬编码；无正文/控件/循环。custom + home。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "title-hardcoded:MONOLITHIC HORIZON",
+        "control-marker-false-positive:filter-class",
+        "img:0-bg-image",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "hl-new-69": {
+      "kind": "custom",
+      "pageKinds": ["custom", "home"],
+      "rationale": "上下分区 Hero：上方标题块 + 下方 21/9 单图，justify-between 撑满屏；无正文/控件/循环。custom + home。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "title-hardcoded:MONOLITHIC HORIZON",
+        "control-marker-false-positive:filter-class",
+        "img:0-bg-image",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "hl-new-70": {
+      "kind": "custom",
+      "pageKinds": ["custom", "home"],
+      "rationale": "满屏分栏 Hero：左 28–32% 竖图 + 右侧两行巨字（MONOLITHIC / HORIZON）；无正文/控件/循环。custom + home。",
+      "signals": [
+        "single-work-ref:{{item.0.image}}",
+        "no-items-loop",
+        "title-hardcoded:MONOLITHIC HORIZON",
+        "control-marker-false-positive:filter-class",
+        "img:0-bg-image",
+        "no-filter-sort-load-controls"
+      ],
+      "flags": []
+    },
+    "wf-old-09": {
+      "kind": "gallery",
+      "pageKinds": ["gallery"],
+      "rationale": "6 列瀑布图库：{{#items}} 循环 + 六个 data-filter 分类按钮（All/Monochrome/Architecture/Nature/Portrait/Street）+ select#sort-select（CHRONO/RATING/EXIF_ISO）+ AUTOLOAD 状态条与计数。实际筛选/排序控件在 HTML 中，按规则不加 home；工具条与计数绑定集合，不是通用图片段，不加 custom。",
+      "signals": [
+        "items-loop:1",
+        "filter-controls:6-data-filter-buttons",
+        "sort-control:select",
+        "autoload-status-strip",
+        "item-counter-token",
+        "no-page-title",
+        "script:script.mjs"
+      ],
+      "flags": []
+    },
+    "wf-old-10-mosaic": {
+      "kind": "gallery",
+      "pageKinds": ["gallery"],
+      "rationale": "七列无缝拼贴：{{#items}} 循环 + 顶部控制器三个实际筛选按钮（7-COL ALL / MONO / ARCH）与 RAW_INDEX 42/42 计数，卡片输出 {{item.title}}/{{item.index}}/{{item.counter}}；无页题。存在筛选按钮，gallery 基线不扩宽。",
+      "signals": [
+        "items-loop:1",
+        "filter-controls:3-buttons",
+        "counter:RAW_INDEX-42-42",
+        "item-title-token",
+        "no-page-title",
+        "no-script"
+      ],
+      "flags": []
+    },
+    "wf-old-11": {
+      "kind": "gallery",
+      "pageKinds": ["gallery", "home", "custom"],
+      "rationale": "非对称嵌合网格：{{#items}} 循环，首格跨 2 列 2 行，仅输出 {{item.image}}/{{item.alt}}，无筛选/排序/加载控件、无页题，main 内自成一段通用图片集合。gallery 基线 + home（无集合控件、不依赖页题）+ custom（自包含通用图片段）。",
+      "signals": [
+        "items-loop:1",
+        "no-filter-sort-load-controls",
+        "no-page-title",
+        "grid-asymmetric:2x2-hero-cell",
+        "img-tokens:image-alt-only",
+        "no-script"
+      ],
+      "flags": []
+    },
+    "wf-old-12": {
+      "kind": "gallery",
+      "pageKinds": ["gallery", "home", "custom"],
+      "rationale": "胶片条图库：{{#items}} 循环 + prev/next 步进按钮与 scrubber 时间轴/帧读数（分帧浏览，不是筛选/排序/加载更多），上下齿孔装饰；无页题。通用图片集合且为自包含 section 图片段，gallery + home + custom。",
+      "signals": [
+        "items-loop:1",
+        "stepper:prev-next",
+        "scrubber-timeline",
+        "no-filter-sort-load-controls",
+        "no-page-title",
+        "script:script.mjs"
+      ],
+      "flags": []
+    },
+    "wf-old-13": {
+      "kind": "gallery",
+      "pageKinds": ["gallery"],
+      "rationale": "双轨密集流：{{#items}} 循环 + DENSE/COMPACT 密度切换、左右平移按钮、底部 <footer> 量尺与 INDEX: 72 EXP (8 LOADED) 分页状态；无 main/section 外壳（aside + 轨道 + footer 依赖外层 flex-1）。属页面级图库流，不是通用首页条带或自包含图片段，仅 gallery。",
+      "signals": [
+        "items-loop:1",
+        "density-toggle:2-buttons",
+        "pan-buttons:2",
+        "footer-gauge-bar",
+        "paging-status:72-EXP-8-LOADED",
+        "no-page-wrapper",
+        "script:script.mjs"
+      ],
+      "flags": []
+    },
+    "wf-old-14": {
+      "kind": "gallery",
+      "pageKinds": ["gallery"],
+      "rationale": "三层横向瀑布：{{#items}} 循环 + 五个 data-filter 分类按钮 + 左右平移 + AXIS_X 滚动进度条与 TOTAL ENTRIES: 72 计数。实际筛选控件在 HTML 中，按规则不加 home；集合计数工具条不是通用图片段，不加 custom，仅 gallery。",
+      "signals": [
+        "items-loop:1",
+        "filter-controls:5-data-filter-buttons",
+        "total-entries:72",
+        "scroll-progress-bar",
+        "no-page-title",
+        "script:script.mjs"
+      ],
+      "flags": []
+    },
+    "wf-old-15": {
+      "kind": "gallery",
+      "pageKinds": ["gallery", "home", "custom"],
+      "rationale": "双层横向条带图库：{{#items}} 循环，仅输出 {{item.image}}/{{item.alt}}（第二层为硬编码空白框），无筛选/排序/加载控件、无页题，脚本仅做拖拽横滚。通用图片集合且自包含，gallery + home + custom。",
+      "signals": [
+        "items-loop:1",
+        "no-filter-sort-load-controls",
+        "no-page-title",
+        "img-tokens:image-alt-only",
+        "drag-scroll-script",
+        "no-nav-footer"
+      ],
+      "flags": []
+    },
+    "wf-old-16": {
+      "kind": "gallery",
+      "pageKinds": ["gallery", "home", "custom"],
+      "rationale": "三层横向条带图库：{{#items}} 循环，仅输出 {{item.image}}/{{item.alt}}（后两层为硬编码空白框），无筛选/排序/加载控件、无页题，脚本仅做拖拽横滚。通用图片集合且自包含，gallery + home + custom。",
+      "signals": [
+        "items-loop:1",
+        "no-filter-sort-load-controls",
+        "no-page-title",
+        "img-tokens:image-alt-only",
+        "drag-scroll-script",
+        "no-nav-footer"
+      ],
+      "flags": []
+    }
+  }
+}

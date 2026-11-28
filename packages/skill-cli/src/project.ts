@@ -22,22 +22,27 @@ import {
   type Asset,
   type Collection,
   type Page,
+  type PageV2,
+  type ProjectV2,
   type ScopedSourceFile,
   type Work,
 } from '@psb/core-schema';
 import {
   ASSETS_DIR_NAME,
-  isProjectRoot,
+  LATEST_SCHEMA_VERSION,
   ORIGINALS_DIR_NAME,
   PROJECT_FILE_NAME,
   PUBLIC_DIR_NAME,
   SUPPORTED_SCHEMA_VERSION,
   assetsIndexFilePath,
   collectionsFilePath,
+  isProjectRoot,
   pagesDirPath,
   projectFilePath,
   readFrontMatter,
+  readPageDocument,
   readProject,
+  readProjectDocument,
   readSchemaVersion,
   worksDirPath,
   type Project,
@@ -137,6 +142,7 @@ export async function loadContent(root: string): Promise<LoadResult<ContentLayer
  */
 export async function loadContentTolerant(
   root: string,
+  options: { readonly skipPages?: boolean } = {},
 ): Promise<{ value: ContentLayers; issues: readonly SchemaIssue[] }> {
   const sourceFiles: ScopedSourceFile[] = [];
   const issues: SchemaIssue[] = [];
@@ -206,17 +212,20 @@ export async function loadContentTolerant(
     'work',
   );
   const pagesDir = pagesDirPath(root);
-  const pages = await readEntities(
-    pagesDir,
-    await listMarkdown(pagesDir),
-    (value) => {
-      const parsed = PageSchema.safeParse(value);
-      return parsed.success
-        ? { ok: true as const, value: parsed.data }
-        : { ok: false as const, path: parsed.error.issues[0]?.path.join('.') ?? 'page' };
-    },
-    'page',
-  );
+  const pages =
+    options.skipPages === true
+      ? []
+      : await readEntities(
+          pagesDir,
+          await listMarkdown(pagesDir),
+          (value) => {
+            const parsed = PageSchema.safeParse(value);
+            return parsed.success
+              ? { ok: true as const, value: parsed.data }
+              : { ok: false as const, path: parsed.error.issues[0]?.path.join('.') ?? 'page' };
+          },
+          'page',
+        );
 
   const readJsonArray = async <T>(
     file: string,
@@ -284,6 +293,165 @@ export async function loadContentTolerant(
   return {
     value: { works, pages, assets, collections, sourceFiles },
     issues,
+  };
+}
+
+/** v2 内容读盘结果：项目根为 `ProjectV2`，页面为 `PageV2`（v1 `Page` 不混入）。 */
+export interface BlockContentLayers {
+  readonly project: ProjectV2;
+  readonly works: readonly Work[];
+  readonly pages: readonly PageV2[];
+  readonly assets: readonly Asset[];
+  readonly collections: readonly Collection[];
+}
+
+/**
+ * 读合法 v2 的 `project.json`（W16 F1-02）。
+ *
+ * 只服务已确认是 v2 的调用点：v1 不在这里转换（`data-model.md` §11.3 禁止借读改写旧站），
+ * 版本高于 `LATEST_SCHEMA_VERSION` 仍按 §4.2 退出码 6。
+ */
+export async function readBlockProject(root: string): Promise<LoadResult<ProjectV2>> {
+  const found = await readSchemaVersion(root);
+  if (found !== null && found > LATEST_SCHEMA_VERSION) {
+    return { ok: false, failure: versionError({ found, supported: LATEST_SCHEMA_VERSION }) };
+  }
+  let document;
+  try {
+    document = await readProjectDocument(root);
+  } catch (error) {
+    return {
+      ok: false,
+      failure: schemaError([
+        issueOf(PROJECT_FILE_NAME, `project.json 不是可解析的 v2 文档（${messageOf(error)}）`),
+      ]),
+    };
+  }
+  if (!document.ok) {
+    return {
+      ok: false,
+      failure: schemaError([
+        issueOf(PROJECT_FILE_NAME, 'project.json 的 schemaVersion 高于支持值'),
+      ]),
+    };
+  }
+  if (document.value.kind !== 'v2') {
+    return {
+      ok: false,
+      failure: schemaError([
+        issueOf(PROJECT_FILE_NAME, 'project.json 不是 v2（缺 site.styleFamily）'),
+      ]),
+    };
+  }
+  return { ok: true, value: document.value.value };
+}
+
+/**
+ * 逐文件读 v2 页面：v1 页面与解析失败都记 issue，不阻断其它页面（与 v1 容错读盘同口径）。
+ */
+async function readBlockPagesTolerant(
+  root: string,
+): Promise<{ readonly pages: readonly PageV2[]; readonly issues: readonly SchemaIssue[] }> {
+  const dir = pagesDirPath(root);
+  const pages: PageV2[] = [];
+  const issues: SchemaIssue[] = [];
+  for (const name of await listMarkdown(dir)) {
+    const sourceFile = `content/pages/${name}`;
+    try {
+      const document = await readPageDocument(root, name.slice(0, -3));
+      if (document.kind === 'v1') {
+        issues.push(issueOf(sourceFile, '不是 v2 页面（缺 layout）'));
+        continue;
+      }
+      pages.push(document.value);
+    } catch {
+      issues.push(issueOf(sourceFile, '无法解析为 v2 页面'));
+    }
+  }
+  return { pages, issues };
+}
+
+async function loadBlockContentInternal(root: string): Promise<
+  | {
+      readonly ok: true;
+      readonly value: BlockContentLayers;
+      readonly contentIssues: readonly SchemaIssue[];
+      readonly pageIssues: readonly SchemaIssue[];
+    }
+  | { readonly ok: false; readonly failure: CliFailure }
+> {
+  const project = await readBlockProject(root);
+  if (!project.ok) {
+    return project;
+  }
+  let content;
+  try {
+    content = await loadContentTolerant(root, { skipPages: true });
+  } catch (error) {
+    return {
+      ok: false,
+      failure: { errorKind: 'env', params: { reason: 'io-error', stderrTail: messageOf(error) } },
+    };
+  }
+  const pages = await readBlockPagesTolerant(root);
+  return {
+    ok: true,
+    value: {
+      project: project.value,
+      works: content.value.works,
+      pages: pages.pages,
+      assets: content.value.assets,
+      collections: content.value.collections,
+    },
+    contentIssues: content.issues,
+    pageIssues: pages.issues,
+  };
+}
+
+/** 容错版 v2 内容读盘：坏作品/坏页面列 issue，供 `content list` / `show` 读目录。 */
+export async function loadBlockContentTolerant(root: string): Promise<
+  | {
+      readonly ok: true;
+      readonly value: BlockContentLayers;
+      readonly issues: readonly SchemaIssue[];
+    }
+  | { readonly ok: false; readonly failure: CliFailure }
+> {
+  const loaded = await loadBlockContentInternal(root);
+  if (!loaded.ok) {
+    return loaded;
+  }
+  return {
+    ok: true,
+    value: loaded.value,
+    issues: [...loaded.contentIssues, ...loaded.pageIssues],
+  };
+}
+
+/**
+ * 严格版 v2 内容读盘。
+ *
+ * `includePages: false` 供 `work create` 使用：作品骨架与页面无关，页面坏文件不阻断创建；
+ * works / collections / assets 仍严格校验。
+ */
+export async function loadBlockContent(
+  root: string,
+  options: { readonly includePages?: boolean } = {},
+): Promise<LoadResult<BlockContentLayers>> {
+  const loaded = await loadBlockContentInternal(root);
+  if (!loaded.ok) {
+    return loaded;
+  }
+  const issues =
+    options.includePages === false
+      ? loaded.contentIssues
+      : [...loaded.contentIssues, ...loaded.pageIssues];
+  if (issues.length > 0) {
+    return { ok: false, failure: schemaError(issues) };
+  }
+  return {
+    ok: true,
+    value: options.includePages === false ? { ...loaded.value, pages: [] } : loaded.value,
   };
 }
 

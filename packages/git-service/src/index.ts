@@ -21,8 +21,18 @@ export type {
 export { GitServiceError } from './errors.js';
 export type { GitServiceErrorReason } from './errors.js';
 
-export { gitIndexLockPath, probeGit, runGit, throwForFailure } from './run.js';
-export type { GitRunResult, RunGitOptions } from './run.js';
+export {
+  gitIndexLockPath,
+  probeGit,
+  resolveGitExecutable,
+  runGit,
+  sanitizeGitEnv,
+  throwForFailure,
+} from './run.js';
+export type { GitRunResult, ResolvedGit, RunGitOptions } from './run.js';
+
+export { APP_GIT_IDENTITY, resolveCommitIdentity } from './identity.js';
+export type { CommitIdentity } from './identity.js';
 
 export { createGitQueue } from './queue.js';
 export type { GitQueue } from './queue.js';
@@ -37,6 +47,33 @@ export type { CommitMessageInput } from './commit-message.js';
 export { indexLockConflictDiagnostic } from './diagnostics.js';
 
 export { gitAdd, gitCommit, gitDiff, gitInit, gitLog, gitStatus } from './commands.js';
+
+export { gitCreateInitialCommit } from './initial-commit.js';
+export type { ExpectedBlob, InitialCommitInput, InitialCommitResult } from './initial-commit.js';
+
+export {
+  gitAlignIndexToCommit,
+  gitCommitPathsIsolated,
+  gitFindRecordedCommit,
+  gitPreflightIsolatedCommit,
+  GitIsolatedCommitError,
+} from './commands-isolated.js';
+export type {
+  AlignIndexInput,
+  FindRecordedCommitInput,
+  FindRecordedCommitResult,
+  GitIndexEntry,
+  GitIndexSnapshot,
+  GitIsolatedCommitErrorState,
+  GitIsolatedCommitReason,
+  IsolatedCommitInput,
+  IsolatedCommitResult,
+  IsolatedPreflightInput,
+  IsolatedPreflightResult,
+} from './commands-isolated.js';
+
+export { alignRealIndexEntries, INDEX_LOCK_WAIT_MS } from './index-align.js';
+export type { IndexAlignment, IndexAlignmentInput } from './index-align.js';
 
 export { createGitService } from './service.js';
 export type { GitService } from './service.js';

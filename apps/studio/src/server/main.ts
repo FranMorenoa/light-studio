@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { isProjectRoot } from '@psb/project-io';
 
 import { createStudioServer } from './index.js';
+import { readStyleFamilyRoots } from './style-family-roots.js';
 
 const SERVER_DIR = fileURLToPath(new URL('.', import.meta.url));
 /**
@@ -30,6 +31,9 @@ const SERVER_DIR = fileURLToPath(new URL('.', import.meta.url));
 const BUILTIN_TEMPLATES =
   process.env.PSB_BUILTIN_TEMPLATES ??
   resolve(SERVER_DIR, '..', '..', '..', 'site-runtime', 'templates');
+const PRODUCTION_STYLE_FAMILIES =
+  process.env.PSB_PRODUCTION_STYLE_FAMILIES ??
+  resolve(SERVER_DIR, '..', '..', '..', 'site-runtime', 'style-families');
 
 export interface StartStudioOptions {
   /** 被打开的项目根（绝对路径）。 */
@@ -61,6 +65,7 @@ export async function startStudio(options: StartStudioOptions): Promise<void> {
     root,
     appVersion: '0.0.0',
     builtinTemplatesDir: BUILTIN_TEMPLATES,
+    productionStyleFamilyRoots: await readStyleFamilyRoots(PRODUCTION_STYLE_FAMILIES),
     ...(options.port === undefined ? {} : { port: options.port }),
     ...(options.uiDir === undefined ? {} : { uiDir: options.uiDir }),
   });

@@ -6,7 +6,7 @@ version: 1
 **What** — take a passing site to the deployed folder and check it.
 **When** — the user says publish, go live, or asks whether it broke.
 **Stop at** — content changes; those come back to other skills first.
-**Hands to** — psb-fix when the pre-publish check fails.
+**Hands to** — psb-fix when the pre-publish check fails, psb-audit to inspect the exported site and spot-check after release.
 
 # 发布
 

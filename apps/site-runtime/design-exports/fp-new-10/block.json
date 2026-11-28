@@ -1,0 +1,17 @@
+{
+  "id": "fp-new-10",
+  "kind": "detail-preset",
+  "name": {
+    "zh-CN": "新批 10 · 1 图",
+    "en-US": "NEW 10 · 1 图"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "feature",
+    "copiedFrom": "apps/site-runtime/templates/feature-plate/layouts/fp-new-10.html",
+    "sha256": {
+      "html": "c1f4beb27e1a8f2914ed9eb091556f853b2133282dfc2d89315119b1319af554",
+      "css": "62103db83ebbdc82ebf35aff48357f214026f98869a5f2b67a9af583767fb4bb"
+    }
+  }
+}

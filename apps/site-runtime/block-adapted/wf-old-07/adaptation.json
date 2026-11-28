@@ -1,0 +1,51 @@
+{
+  "blockId": "wf-old-07",
+  "partition": "a2",
+  "sourceFamily": "black-gold",
+  "sourceOrigin": "exported-design",
+  "sourceBatch": "waterfall",
+  "sourcePath": "apps/site-runtime/design-exports/wf-old-07",
+  "draftPath": "apps/site-runtime/block-drafts/wf-old-07/block.json",
+  "adaptedPath": "apps/site-runtime/block-adapted/wf-old-07",
+  "version": "0.1.0",
+  "styleFamilyId": "black-gold",
+  "familyVersion": "0.1.0",
+  "renderContractVersion": 3,
+  "category": "gallery",
+  "pageKinds": [
+    "gallery",
+    "home",
+    "custom"
+  ],
+  "sourceHtmlSha256": "b01dc9cf7b335de8d4330f350eb40687238c45f7cd21ee73a42d9f523702f94c",
+  "sourceCssSha256": "d220eddfee887dee14bb036a86d6cf58be46c6750e822e22ee038a661e25b5ca",
+  "sourceScriptSha256": null,
+  "sourceArchiveManifestSha256": "70614876dc2cfd724b20fa5b0739441e88aed53a19c63a066c8bd7646800d233",
+  "sourceScriptPath": null,
+  "scriptLoaded": false,
+  "scriptStatus": "excluded-static-audit-only",
+  "inputVerified": true,
+  "adaptationStatus": "adapted",
+  "stage": "complete",
+  "adaptedHtmlSha256": "01341060115fe8d8ddc061a721afea5d489d4c09aeb55ff9aed02a6d510027ad",
+  "adaptedCssSha256": "b9b518495d333c55f55c3b1b9ff2075c901c52abb148a7147bb007a434eac0d7",
+  "fontStatus": "unknown",
+  "fontFamilies": [
+    "Space Grotesk",
+    "inherit"
+  ],
+  "missingFontEvidence": [
+    "source",
+    "license",
+    "font-file",
+    "glyph-coverage"
+  ],
+  "provenanceStatus": "quarantined",
+  "licenseStatus": "unknown",
+  "productionStatus": "production-quarantined",
+  "nextStage": "S4",
+  "rerunnable": true,
+  "retryable": null,
+  "runId": "7b76dd5211fef73da615fcac64714e50fe7a49a2e04f4d6e4c7ee93dd940e8ff",
+  "diagnostics": []
+}

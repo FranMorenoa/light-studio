@@ -1,0 +1,17 @@
+{
+  "id": "hl-new-53",
+  "kind": "custom",
+  "name": {
+    "zh-CN": "新批 53 · 标题 132px",
+    "en-US": "NEW 53 · 标题 132px"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "headline",
+    "copiedFrom": "apps/site-runtime/templates/headline-monolith/layouts/hl-new-53.html",
+    "sha256": {
+      "html": "5c169ccda32309ac37f2e8d8713db2a2c26a683f93b892b0be1daff26a0e143e",
+      "css": "6013edbcb9ac09d348513394722a54c26fc418e491547d87f7c0205bc55ee205"
+    }
+  }
+}

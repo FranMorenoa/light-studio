@@ -2,6 +2,11 @@
 # Windows 上 CRLF 会让 diff 全行变更，也会让「逐字节哈希」类判断跨平台失真。
 * text eol=lf
 
+# 例外：Windows 批处理必须 CRLF。cmd 对 LF 结尾的脚本会在关闭 chcp 前按本地代码页
+# 解析中文注释与 set 行，出现「'核' 不是内部或外部命令」这类误执行（ADR-0089）。
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
 # 二进制：不要被当文本规范化（否则每次 checkout 都可能改坏）。
 *.png binary
 *.jpg binary

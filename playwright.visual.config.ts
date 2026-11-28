@@ -24,10 +24,23 @@ import { defineConfig, devices } from '@playwright/test';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { SITE_PRESETS, type SitePresetFixtures } from './tests/visual/site-presets.js';
-import { TEST_PORTS } from './tests/ports.js';
+import type { SitePresetFixtures } from './tests/visual/site-presets.js';
 
 const REPO_ROOT = dirname(fileURLToPath(import.meta.url));
+const BLOCK_REVIEW_ONLY = process.env.PSB_VISUAL_SCOPE === 'block-review';
+const BLOCK_RUNTIME_ONLY = process.env.PSB_VISUAL_SCOPE === 'block-runtime';
+const BLOCK_ONLY = BLOCK_REVIEW_ONLY || BLOCK_RUNTIME_ONLY;
+const SITE_PRESETS = BLOCK_ONLY
+  ? []
+  : (await import('./tests/visual/site-presets.js')).SITE_PRESETS;
+const TEST_PORTS = BLOCK_ONLY
+  ? {
+      visualApi: 0,
+      visualUi: 0,
+      presetCapacity: 0,
+      presetPort: () => 0,
+    }
+  : (await import('./tests/ports.js')).TEST_PORTS;
 const PROJECT_DIR = join(REPO_ROOT, 'tests', '.tmp', 'visual-studio');
 const API_PORT = TEST_PORTS.visualApi;
 const UI_PORT = TEST_PORTS.visualUi;
@@ -52,6 +65,28 @@ const siteWebServers = SITE_PRESETS.map((preset) => ({
   stdout: 'ignore' as const,
   stderr: 'pipe' as const,
 }));
+
+const defaultProjects = [
+  {
+    name: 'chromium',
+    testIgnore: /(?:public-site|block-editor)\.spec\.ts/,
+    use: {
+      ...devices['Desktop Chrome'],
+      viewport: { width: 1366, height: 900 },
+      deviceScaleFactor: 1,
+    },
+  },
+  ...SITE_PRESETS.map((preset) => ({
+    name: siteProjectName(preset.id),
+    testMatch: /public-site\.spec\.ts/,
+    use: {
+      ...devices['Desktop Chrome'],
+      viewport: { width: 1366, height: 900 },
+      deviceScaleFactor: 1,
+      sitePreset: { id: preset.id, port: preset.port },
+    },
+  })),
+];
 
 export default defineConfig<SitePresetFixtures>({
   testDir: './tests/visual',
@@ -81,48 +116,45 @@ export default defineConfig<SitePresetFixtures>({
     colorScheme: 'dark',
     trace: 'off',
   },
-  projects: [
-    {
-      name: 'chromium',
-      // 公开站基线归 `site*` 项目；这里排除，避免同一 spec 被两个项目各跑一遍。
-      testIgnore: /public-site\.spec\.ts/,
-      use: {
-        ...devices['Desktop Chrome'],
-        viewport: { width: 1366, height: 900 },
-        deviceScaleFactor: 1,
-      },
-    },
-    ...SITE_PRESETS.map((preset) => ({
-      name: siteProjectName(preset.id),
-      testMatch: /public-site\.spec\.ts/,
-      use: {
-        ...devices['Desktop Chrome'],
-        viewport: { width: 1366, height: 900 },
-        deviceScaleFactor: 1,
-        sitePreset: { id: preset.id, port: preset.port },
-      },
-    })),
-  ],
-  webServer: [
-    {
-      command: `node tests/visual/prepare-project.mjs && node apps/studio/scripts/serve.mjs --project "${PROJECT_DIR}" --port ${String(API_PORT)}`,
-      // health 需要令牌，裸请求是 401；Playwright 把 400–403 也当「服务已就绪」。
-      url: `http://127.0.0.1:${String(API_PORT)}/api/health`,
-      reuseExistingServer: false,
-      timeout: 240_000,
-      stdout: 'ignore',
-      stderr: 'pipe',
-    },
-    {
-      command: `pnpm --filter @psb/studio dev --port ${String(UI_PORT)}`,
-      url: UI_ORIGIN,
-      env: {
-        PSB_STUDIO_PROJECT: PROJECT_DIR,
-        PSB_STUDIO_PORT: String(API_PORT),
-      },
-      reuseExistingServer: false,
-      timeout: 240_000,
-    },
-    ...siteWebServers,
-  ],
+  projects: BLOCK_ONLY
+    ? [
+        {
+          name: BLOCK_RUNTIME_ONLY ? 'block-runtime' : 'block-review',
+          testMatch: BLOCK_RUNTIME_ONLY
+            ? /block-(composed|runtime-batch)\.spec\.ts/
+            : /block-pairing\.spec\.ts/,
+          use: {
+            ...devices['Desktop Chrome'],
+            viewport: { width: 1366, height: 900 },
+            deviceScaleFactor: 1,
+          },
+        },
+      ]
+    : defaultProjects,
+  ...(BLOCK_ONLY
+    ? {}
+    : {
+        webServer: [
+          {
+            command: `node tests/visual/prepare-project.mjs && node apps/studio/scripts/serve.mjs --project "${PROJECT_DIR}" --port ${String(API_PORT)}`,
+            // health 需要令牌，裸请求是 401；Playwright 把 400–403 也当「服务已就绪」。
+            url: `http://127.0.0.1:${String(API_PORT)}/api/health`,
+            reuseExistingServer: false,
+            timeout: 240_000,
+            stdout: 'ignore',
+            stderr: 'pipe',
+          },
+          {
+            command: `pnpm --filter @psb/studio dev --port ${String(UI_PORT)}`,
+            url: UI_ORIGIN,
+            env: {
+              PSB_STUDIO_PROJECT: PROJECT_DIR,
+              PSB_STUDIO_PORT: String(API_PORT),
+            },
+            reuseExistingServer: false,
+            timeout: 240_000,
+          },
+          ...siteWebServers,
+        ],
+      }),
 });

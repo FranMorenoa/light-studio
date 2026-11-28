@@ -1,6 +1,10 @@
 /**
  * 原子写：临时文件 + `rename`。
  *
+ * Windows 的 `rename` 会被杀毒/索引服务的瞬时句柄挡成 EPERM/EBUSY，这里做有界重试
+ * （EPERM/EBUSY/EACCES，50ms × 5；与 ADR-0027 / D-137 的发布流水线 `renameWithRetry`
+ * 同款处理）。成功路径零行为变化，持续失败仍在约 200ms 后原样抛出。
+ *
  * 规格：ARCHITECTURE.md §11.4「单文件写入：临时文件 + rename（原子替换）」、
  * project-layout.md §3「写入方式必须在 `project.json` 层就定成原子替换，不做局部 patch」、
  * dev/testing.md §7.1 `F-TX-01`（内容完整、LF 落盘、无 BOM、目录里不留 `*.tmp`）与
@@ -30,11 +34,46 @@ export async function writeTextAtomic(target: string, content: string): Promise<
   await mkdir(directory, { recursive: true });
   try {
     await writeFile(temp, content, { encoding: 'utf8' });
-    await rename(temp, target);
+    await renameWithRetry(temp, target);
   } catch (error) {
     await rm(temp, { force: true }).catch(() => undefined);
     throw error;
   }
+}
+
+const RETRYABLE_RENAME_CODES = new Set(['EPERM', 'EBUSY', 'EACCES']);
+const RENAME_RETRY_MS = 50;
+const RENAME_RETRY_LIMIT = 5;
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/**
+ * 有界重试 rename：只吞 Windows 杀毒/索引服务的**瞬时**句柄（EPERM/EBUSY/EACCES），
+ * 最多 5 次、每次间隔 50ms。界外或非瞬态错误照常抛出，不掩盖真实的权限/路径问题。
+ */
+async function renameWithRetry(from: string, to: string): Promise<void> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await rename(from, to);
+      return;
+    } catch (error) {
+      const code = errorCode(error);
+      if (code === null || !RETRYABLE_RENAME_CODES.has(code) || attempt >= RENAME_RETRY_LIMIT) {
+        throw error;
+      }
+      await sleep(RENAME_RETRY_MS);
+    }
+  }
+}
+
+function errorCode(error: unknown): string | null {
+  if (typeof error === 'object' && error !== null && 'code' in error) {
+    const code = (error as { code?: unknown }).code;
+    if (typeof code === 'string') return code;
+  }
+  return null;
 }
 
 /** 把未知异常压成一行可读文本（只进日志/`detail`，不进用户文案）。 */

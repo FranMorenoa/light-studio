@@ -3,7 +3,7 @@ title: 数据模型
 summary: 摄影建站工具的实体、字段、不变量与 open questions（G-01）
 status: frozen
 frozen: 2026-10-18
-updated: 2026-10-21
+updated: 2026-11-08
 sources:
   - E:\project\code\lnsylight-planning\docs\plans\2026-10-07-摄影建站工具PRD初稿.md
   - E:\project\code\lnsylight-planning\docs\product\photography-site-builder\MODULES.md
@@ -227,6 +227,8 @@ export const zPage = z.object({
 - `detail-preset` 表示「作品详情页的版式预设」，**不是**逐张照片建页（M01-R02 明确照片详情不是逐张手建）。
 - `withdrawn: true` 表示页面**撤下**：地址仍在地址池里、产物仍生成一个 `kind: 'withdrawn'` 的说明页，但不进导航、不进 sitemap；恢复公开只需置回 `false`（ADR-0016 / D-069）。「撤下」与「该语言未发布此页」是两件事——后者是地址池里没有该 id 的条目。
 - 页面不自带 `address` 字段：地址在 `Project.addresses` 里，按语言分开（P-3）。这样「某语言没有这个页面的地址」= 该语言未发布此页。
+- `kind: 'home'` 是**站点入口角色**（至多一个，ADR-0086 / D-241）：产品路径保证——`psb init` 写一张默认首页骨架（`kind='home'`、每个声明语言持 `index` 地址、空内容、不入导航）、建页白名单不含 home、页面接任首页经 kind 互换交接；直接改文件造多张 home 仍是检查链盲区（不新增诊断 code，如实记录）。首页只是入口角色，不要求内容或视觉独特；删除保护（home-protected）与保留字豁免（D-085）都按这个判据工作。
+- **页面接任首页**（ADR-0086 / D-242）= 一次显式操作里两张页面文件的 `kind` 互换（目标 `about/gallery/custom → home`、原首页 `home → custom`）+ 入口语言地址换绑（新首页持 `index`、原首页让位 `index-2` 系空闲地址）；标题/简介/正文/排序/父子关系与导航一概不动，原首页回普通页不丢内容；写入口唯一（Studio `POST /api/content/page/:id/set-home`），`detail-preset` 与合集不可接任。
 
 ### 6.3 Module（页面里的展示单元）
 
@@ -351,3 +353,50 @@ export const zProject = z.object({
 2. §7 的 12 条不变量每条都在 `packages/core-schema/tests/invariants.test.ts` 有对应测试。
 3. `zProject` 能完整描述 G-02 定义的目录结构与 G-08 定义的产物指纹。
 4. 至少一个真实样本项目通过全部校验（`fixtures/normal`）。
+
+## 11. W16 增补：板块页面模型（ADR-0061）
+
+本节由 `ADR-0061` 授权，作为 v1 冻结模型之上的版本化增补。v1 的字段和读取语义仍然有效；新模型不通过改名或静默删除旧字段来伪装兼容。
+
+### 11.1 版本与实体
+
+- `Project.schemaVersion=1`：只读兼容。读取后保留 `site.preset`、`Page.modules`、`Page.layoutId` 与旧 `template.pageLayouts` 的原始语义，不在打开项目时写回。
+- `Project.schemaVersion=2`：新项目和用户确认升级后的项目使用 `site.styleFamily` 与 `Page.layout.blocks[]`；保存只写 v2，不再写入新的模糊 `template` 字段。
+- `StyleFamily` 是板块资源的拥有者和兼容边界；`BlockDefinition` 是一个可独立使用的板块定义；`BlockVariant` 是定义内的精确变体；`BlockInstance` 是页面中的有序实例；`PageComposition` 是可复制配方，不是页面的运行时父对象。
+
+```text
+ProjectV2.site.styleFamily = { id, version, digest }
+PageV2.layout = {
+  mode: 'blocks',
+  blocks: BlockInstance[],
+  chrome: { navigation: 'auto' | 'neutral', footer: 'auto' | 'neutral' },
+  originComposition?: { id, version, digest }
+}
+DesignBlockInstance = {
+  source: 'design', instanceId, blockId, blockVersion, variantId,
+  params, bindings, fallbacks?
+}
+SystemBlockInstance = {
+  source: 'system', instanceId, blockId, blockVersion, variantId,
+  params: {}, bindings: {}, legacyPayload
+}
+```
+
+`blocks` 数组位置是唯一顺序，不另存 `order`。实例替换变体或调整顺序不改变 `instanceId`；复制才生成新实例 id。绑定只允许内容实体、受控字段、文本或链接引用，不允许 HTML、原图路径、本机绝对路径、CSS 选择器或任意表达式。
+
+### 11.2 组合与内容引用
+
+`PageComposition` 保存 `id`、精确 `version`、`styleFamilyId`、本地化名称、预览引用、适用 `pageKinds`、有序 `entries` 与类型化 `bindingSlots`。官方组合属于宿主资源，用户保存的组合属于项目 `compositions/`，安装时深拷贝为页面实例；页面之后不继承组合的修改或删除。`originComposition` 只用于溯源和差异提示。
+
+合集、作品、照片、文字和链接均以引用进入 `bindings`。解析器负责排序、后代展开、组照封面/成员策略和当前作品上下文；页面写入不复制照片，也不把 HTML 塞进 `Page`。
+
+### 11.3 兼容读取与升级
+
+1. 读取器按 `schemaVersion` 分派：v1 走既有 `modules`/`preset`/`layoutId` 读取器，v2 走 `blocks` 读取器，高于当前版本拒绝写入并返回现有版本过高错误。
+2. 旧 `modules` 不自动变成设计板块；旧内容在 v2 兼容预览中映射为 `system.legacy-module`，旧正文映射为 `system.legacy-body`，均使用中性骨架，不加载旧视觉 CSS。
+3. 旧整页片段只在历史兼容读取器中识别。`pageLayouts`/`layoutId` 不进入 v3 板块资源注册表，也不覆盖 `blocks[]`。
+4. 升级必须由用户确认，在同一 `.lock` 内写入备份、临时副本和迁移记录，校验通过后原子替换；失败或中断保留现场，原项目字节不变。打开项目、预览项目和检查项目不得隐式升级。
+5. v1 项目维持只读：打开、预览和检查不得写回或隐式升级；升级到 v2 必须由用户显式确认，并沿用本节的备份、同锁事务与恢复语义（ADR-0078 / D-227）。
+6. 在兼容窗口和退场条件明确前，不得移除旧版读取入口或必要的历史本地资源，也不得把未升级 v1 的发布、默认写入或旧资产删除实现为默认行为。兼容窗口时长与退场条件尚未裁决，不得自行推定；该未决项作为发布阻断项记录，后续以新 ADR 关闭。
+
+W16 的跨字段规则（同族、精确资源版本、实例顺序、绑定存在性、变体参数和迁移状态）属于后续检查实现的输入；不得在业务代码中新增未登记诊断 code 或改变现有 code 含义。

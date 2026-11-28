@@ -1,0 +1,102 @@
+<main class="w-full min-h-screen bg-surface flex items-center justify-center p-4 md:p-8 lg:p-12"><div class="w-full max-w-7xl mx-auto bg-surface-container-lowest border border-white/10 shadow-2xl">
+<!-- 4-Plate 2x2 Grid + Right Typographic Sidebar -->
+<div class="grid grid-cols-1 lg:grid-cols-12 min-h-[680px]">
+<!-- LEFT: 2x2 Architectural Photographic Plates (65% width / col-span-8) -->
+<div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 border-b lg:border-b-0 lg:border-r border-white/10">
+<!-- PLATE 01: FIG. 01 -->
+
+{{#items}}
+<div class="relative bg-surface-container-low min-h-[290px] lg:min-h-[340px] p-space-md flex flex-col justify-between group border-b md:border-r border-white/10 overflow-hidden">
+<!-- Wireframe Corner Brackets -->
+<div class="absolute top-2 left-2 w-2 h-2 border-t border-l border-primary-container/40 z-20 pointer-events-none"></div>
+<div class="absolute bottom-2 right-2 w-2 h-2 border-b border-r border-primary-container/40 z-20 pointer-events-none"></div>
+<!-- Header Overlays -->
+<div class="relative z-10 flex items-center justify-between w-full font-code text-code text-text-secondary tracking-widest uppercase">
+<div class="flex items-center gap-space-sm bg-surface-lowest/90 px-space-sm py-space-xs border border-white/5">
+<span class="w-1.5 h-1.5 bg-primary-container inline-block"></span>
+<span>FIG. #{{item.counter}} / FRAME 12</span>
+</div>
+<div class="flex items-center gap-space-xs bg-surface-lowest/90 px-space-sm py-space-xs font-label-sm text-label-sm text-on-surface-variant border border-white/5">
+<span>24MM</span>
+</div>
+</div>
+<!-- Image Asset -->
+<div class="absolute inset-0 z-0 overflow-hidden">
+<img class="w-full h-full object-cover object-center filter grayscale contrast-125 transition-transform duration-700 ease-out group-hover:scale-105" data-alt="Monochrome minimalist architectural composition showing razor-sharp orthogonal concrete planes intersecting under harsh directional light." alt="{{item.alt}}" src="{{item.image}}"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-lowest/80 via-transparent to-surface-lowest/20 pointer-events-none"></div>
+</div>
+<!-- Footer Overlays -->
+<div class="relative z-10 flex items-end justify-between w-full font-code text-code text-text-secondary">
+<div class="bg-surface-lowest/90 px-space-sm py-space-xs flex items-center gap-space-xs border border-white/5">
+<span class="text-primary-container">LON.</span>
+<span>47°22'35.2"N</span>
+</div>
+<div class="bg-surface-lowest/90 px-space-sm py-space-xs font-label-sm text-label-sm tracking-widest text-on-surface-variant border border-white/5">
+          1:1 ASPECT RATIO
+        </div>
+</div>
+</div>
+{{/items}}
+
+</div>
+<!-- RIGHT: Dedicated Typographic Column (35% width / col-span-4) -->
+<div class="lg:col-span-4 flex flex-col justify-between bg-surface-container-low p-space-lg lg:p-10">
+<!-- Top & Main Content Block -->
+<div class="flex flex-col">
+<!-- Section Tag / Kicker -->
+<div class="flex items-center gap-space-sm mb-10">
+<span class="font-code text-code text-primary-container tracking-widest uppercase">PERSPECTIVE // 01</span>
+<span class="h-px flex-1 bg-surface-variant"></span>
+<span class="font-code text-code text-on-surface-variant">ARCH.08</span>
+</div>
+<!-- Main Headline -->
+<h2 class="font-headline-xl text-headline-lg lg:text-headline-xl text-text-primary uppercase tracking-tight mb-6 leading-none">
+        STRUCTURAL<br/>TECTONICS
+      </h2>
+<!-- Observation Copy -->
+<p class="text-text-secondary font-body-md text-body-md leading-relaxed mb-8">
+        Monolithic concrete planes intersecting under directional aperture light.
+      </p>
+<!-- Detailed Specification Grid -->
+<div class="grid grid-cols-2 gap-3 py-6 border-y border-white/10 font-code text-code">
+<div>
+<span class="text-on-surface-variant block text-[10px] tracking-widest uppercase mb-1">MATERIAL SPEC</span>
+<span class="text-text-primary font-medium">C35/45 CONCRETE</span>
+</div>
+<div>
+<span class="text-on-surface-variant block text-[10px] tracking-widest uppercase mb-1">DRAWING SCALE</span>
+<span class="text-text-primary font-medium">1:250 METRIC</span>
+</div>
+<div>
+<span class="text-on-surface-variant block text-[10px] tracking-widest uppercase mb-1">CHRONOLOGY</span>
+<span class="text-text-primary font-medium">2024</span>
+</div>
+<div>
+<span class="text-on-surface-variant block text-[10px] tracking-widest uppercase mb-1">ARCHIVE INDEX</span>
+<span class="text-primary-container font-medium">REF. TC-01</span>
+</div>
+</div>
+</div>
+<!-- Bottom Action & Telemetry -->
+<div class="mt-8 pt-6 border-t border-white/10 flex flex-col gap-5">
+<div class="flex items-center justify-between font-code text-code text-text-secondary">
+<div class="flex items-center gap-space-xs">
+<span class="text-primary-container">LON.</span>
+<span>47°22'35.2"N</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="text-primary-container">LAT.</span>
+<span>8°32'48.7"E</span>
+</div>
+</div>
+<!-- Action Button -->
+<a class="group w-full inline-flex items-center justify-between px-space-lg py-4 bg-primary-container hover:bg-primary-fixed transition-colors text-on-primary font-label-md text-label-md uppercase tracking-wider focus:outline-none" href="#explore-curation">
+<span class="font-semibold">VIEW WORK</span>
+<span class="material-symbols-outlined text-base transition-transform group-hover:translate-x-1 duration-200">
+          arrow_forward
+        </span>
+</a>
+</div>
+</div>
+</div>
+</div></main>

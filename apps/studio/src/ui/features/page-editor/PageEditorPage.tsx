@@ -16,20 +16,22 @@ import type { ReactElement } from 'react';
 
 import { useStudioClient } from '../../data/context.js';
 import { markPreviewStale, previewStaleSince } from '../../app/preview-staleness.js';
-import {
-  initialBuildView,
-  isEventForBuildTask,
-  reduceBuildEvent,
-} from '../../data/build-events.js';
+import { initialBuildView } from '../../data/build-events.js';
+import { LatestBuildQueue } from '../../data/latest-build.js';
+import type { BlocksPayload, CompositionsPayload } from '../../data/client.js';
 import type { BuildViewState } from '../../data/build-events.js';
 import type {
   AssetSummaryView,
   CollectionSummaryView,
   ErrorKind,
+  AppDiagnostic,
   PageSummaryView,
   WorkSummaryView,
 } from '../../data/types.js';
-import { PageEditorView } from './PageEditorView.js';
+import { PageEditorView, PreviewPane } from './PageEditorView.js';
+import { LegacyPageSummary } from './LegacyPageSummary.js';
+import { BlockEditorView } from './BlockEditorView.js';
+import { filterBlockCatalog } from './block-editor-model.js';
 import type {
   PageEditorViewState,
   PagePreviewState,
@@ -69,6 +71,7 @@ import type {
 } from './page-editor-model.js';
 
 export interface PageEditorPageProps {
+  readonly styleFamily?: Readonly<{ id: string; version: string; digest: string }>;
   /** 页面 id（路由 `#/pages/<id>` 的第二段）。 */
   readonly pageId: string;
   /** 站点源语言（project.site.sourceLocale）：简介编辑与保存都按它取/放。 */
@@ -102,96 +105,169 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
   const [preview, setPreview] = useState<PagePreviewState | undefined>(undefined);
   // S5 预览深化：预览语言（只影响预览地址）与自动构建的进行态。
   const [previewLocale, setPreviewLocale] = useState(props.sourceLocale);
+  const [blockDiagnostics, setBlockDiagnostics] = useState<readonly AppDiagnostic[]>([]);
   const [building, setBuilding] = useState<BuildViewState>(initialBuildView);
   // 自动构建任务的认领 id：发布任务走同一条事件流，只认领自己发起的构建。
-  const buildTaskId = useRef<string | null>(null);
+  const previewRequest = useRef(0);
+  const localeRef = useRef(previewLocale);
+  useEffect(() => {
+    localeRef.current = previewLocale;
+  }, [previewLocale]);
+  // 当前页在预览语言下的地址（W16 F1-B M2 首败修正）：站点无首页时语言根探测恒
+  // 404，预览面板要以「当前页地址」探测；地址随 props/语言变化时重探。
+  const previewAddress = props.addresses?.[previewLocale]?.[props.pageId] ?? '';
+  const previewAddressRef = useRef(previewAddress);
+  useEffect(() => {
+    previewAddressRef.current = previewAddress;
+  }, [previewAddress]);
+  const [catalog, setCatalog] = useState<{
+    status: 'loading' | 'ready' | 'failed';
+    blocks: BlocksPayload;
+    compositions: CompositionsPayload;
+  }>({ status: 'loading', blocks: { families: [] }, compositions: { families: [] } });
+  useEffect(() => {
+    let alive = true;
+    void Promise.all([client.blocks(), client.compositions()])
+      .then(([blocks, compositions]) => {
+        if (!alive) return;
+        if (!blocks.ok || !compositions.ok)
+          setCatalog({
+            status: 'failed',
+            blocks: { families: [] },
+            compositions: { families: [] },
+          });
+        else
+          setCatalog({ status: 'ready', blocks: blocks.value, compositions: compositions.value });
+      })
+      .catch(() => {
+        if (alive)
+          setCatalog({
+            status: 'failed',
+            blocks: { families: [] },
+            compositions: { families: [] },
+          });
+      });
+    return () => {
+      alive = false;
+    };
+  }, [client]);
 
   const refreshPreview = useCallback(
-    (locale: string): void => {
-      void Promise.all([client.probePreview(locale), client.previewBuild(locale)]).then(
-        ([probe, build]) => {
-          const buildId = build?.buildId ?? null;
-          const builtAt = build?.builtAt ?? null;
-          setPreview({
-            probe,
-            buildId,
-            builtAt,
-            // 保存 / 换版留下的时间戳跨页面共享；构建比它新时自然恢复最新。
-            stale: build === null ? false : previewStaleSince(builtAt),
-          });
-        },
-      );
+    (locale: string, expectedBuildId?: string): void => {
+      const request = ++previewRequest.current;
+      void Promise.all([
+        client.probePreview(locale, previewAddressRef.current),
+        client.previewBuild(locale),
+      ]).then(([probe, build]) => {
+        if (
+          request !== previewRequest.current ||
+          (expectedBuildId !== undefined && build?.buildId !== expectedBuildId)
+        )
+          return;
+        const buildId = build?.buildId ?? null;
+        const builtAt = build?.builtAt ?? null;
+        setPreview({
+          probe,
+          buildId,
+          builtAt,
+          // 保存 / 换版留下的时间戳跨页面共享；构建比它新时自然恢复最新。
+          stale: build === null ? false : previewStaleSince(builtAt),
+        });
+      });
     },
     [client],
   );
 
   useEffect(() => {
     refreshPreview(previewLocale);
-  }, [previewLocale, refreshPreview]);
+    return () => {
+      previewRequest.current += 1;
+    };
+  }, [previewLocale, previewAddress, refreshPreview]);
 
   // S5 自动构建：进度走既有 SSE（/api/events 三帧事件）；preview.ready 落地后
   // 重新探测（buildId 变化 → iframe src 变 → 自动刷新）。失败只停状态，不回滚
   // 保存、不阻塞编辑。
-  useEffect(
-    () =>
-      client.subscribe((event) => {
-        if (event.type === 'preview.ready') {
-          // 完成才探测：precheck/write 之间探测只会拿到旧的清单。
-          refreshPreview(previewLocale);
-          buildTaskId.current = null;
-        }
-        if (!isEventForBuildTask(event, buildTaskId.current)) {
-          return;
-        }
-        setBuilding((previous) => reduceBuildEvent(previous, event));
-      }),
-    [client, previewLocale, refreshPreview],
-  );
-
-  const startAutoBuild = useCallback((): void => {
-    // 副作用不进 state updater（StrictMode 会双跑 updater）；用 ref 占位防重入，
-    // POST 响应落地前事件先到也会因 taskId 不符被忽略。
-    if (buildTaskId.current !== null) {
-      return;
-    }
-    buildTaskId.current = 'pending';
-    setBuilding({ status: 'running', phase: 'queued', done: 0, total: 1 });
-    void client.buildPreview().then((result) => {
-      if (!result.ok) {
-        buildTaskId.current = null;
-        setBuilding({ status: 'failed', errorKind: result.errorKind });
-        return;
-      }
-      buildTaskId.current = result.value.taskId;
+  const buildQueue = useRef<LatestBuildQueue | null>(null);
+  useEffect(() => {
+    let alive = true;
+    let diagnosticRequest = 0;
+    const queue = new LatestBuildQueue({
+      start: () => client.buildPreview(),
+      running: () => {
+        diagnosticRequest += 1;
+        setBuilding({ status: 'running', phase: 'queued', done: 0, total: 1 });
+      },
+      failed: (errorKind) => {
+        setBuilding({ status: 'failed', errorKind });
+        const request = ++diagnosticRequest;
+        void client
+          .runCheck('publish')
+          .then((result) => {
+            if (!alive || request !== diagnosticRequest) return;
+            setBlockDiagnostics(
+              result.ok ? (result.value.report.diagnostics ?? []) : (result.diagnostics ?? []),
+            );
+          })
+          .catch(() => undefined);
+      },
+      ready: (buildId) => {
+        setBlockDiagnostics([]);
+        setBuilding({ status: 'done', buildId });
+        refreshPreview(localeRef.current, buildId);
+      },
     });
-  }, [client]);
+    buildQueue.current = queue;
+    const unsubscribe = client.subscribe((event) => queue.event(event));
+    return () => {
+      alive = false;
+      diagnosticRequest += 1;
+      unsubscribe();
+      queue.dispose();
+      buildQueue.current = null;
+    };
+  }, [client, refreshPreview]);
+  const startAutoBuild = useCallback((): void => {
+    buildQueue.current?.request();
+  }, []);
 
   useEffect(() => {
     let alive = true;
     // 复位到读取中不在这里同步做（react-hooks/set-state-in-effect）：
     // StudioApp 用 key=<pageId> 渲染本组件，换页面就是重挂载，初始态自然是 loading。
-    void client.getPageContent(props.pageId).then((result) => {
-      if (!alive) {
-        return; // 路由已切走 / 换了页面：过期响应不落地
-      }
-      if (!result.ok) {
+    void client
+      .getPageContent(props.pageId)
+      .then((result) => {
+        if (!alive) {
+          return; // 路由已切走 / 换了页面：过期响应不落地
+        }
+        if (!result.ok) {
+          setState({
+            status: 'loadFailed',
+            errorKind: result.errorKind,
+            ...(result.precondition?.path === undefined ? {} : { path: result.precondition.path }),
+          });
+          return;
+        }
+        let saved: PageDraft;
+        try {
+          saved = readPageDraft(result.value.frontmatter, props.sourceLocale);
+        } catch {
+          setState({ status: 'loadFailed', errorKind: 'schema' });
+          return;
+        }
+        setIntroAll(readIntroAll(result.value.frontmatter));
         setState({
-          status: 'loadFailed',
-          errorKind: result.errorKind,
-          ...(result.precondition?.path === undefined ? {} : { path: result.precondition.path }),
+          status: 'ready',
+          draft: saved,
+          saved,
+          saving: false,
+          outcome: null,
         });
-        return;
-      }
-      const saved = readPageDraft(result.value.frontmatter, props.sourceLocale);
-      setIntroAll(readIntroAll(result.value.frontmatter));
-      setState({
-        status: 'ready',
-        draft: saved,
-        saved,
-        saving: false,
-        outcome: null,
+      })
+      .catch(() => {
+        if (alive) setState({ status: 'loadFailed', errorKind: 'env' });
       });
-    });
     return () => {
       alive = false;
     };
@@ -420,7 +496,7 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
           // S5 保存后自动构建：只要当前有可看的预览产物就补一次——保存必然使
           // 产物过期（上面的 markPreviewStale）；probe missing（从未构建）保持
           // 「去构建」引导。进度走 SSE；失败不回滚保存。
-          if (preview?.probe.state === 'ready') {
+          if (draft.layout !== undefined || preview?.probe.state === 'ready') {
             startAutoBuild();
           }
         } else {
@@ -434,12 +510,78 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
                 ? {}
                 : { path: result.precondition.path }),
               ...(result.issues === undefined ? {} : { issues: result.issues }),
+              ...(result.diagnostics === undefined ? {} : { diagnostics: result.diagnostics }),
             },
           }));
         }
       });
   }, [client, introAll, patchReady, preview, props, startAutoBuild, state]);
 
+  if (state.status === 'ready' && state.draft.layout === undefined)
+    return <LegacyPageSummary draft={state.draft} />;
+  if (state.status === 'ready' && state.draft.layout !== undefined) {
+    const pageKind = props.pages?.find((page) => page.id === props.pageId)?.kind ?? 'custom';
+    const family = props.styleFamily;
+    const blocks = filterBlockCatalog(catalog.blocks.families, family, pageKind);
+    const compositions =
+      family === undefined
+        ? []
+        : (catalog.compositions.families
+            .find(
+              (entry) =>
+                entry.id === family.id &&
+                entry.version === family.version &&
+                entry.digest === family.digest,
+            )
+            ?.compositions.filter((entry) =>
+              entry.recipe.pageKinds.some((kind) => kind === pageKind),
+            ) ?? []);
+    return (
+      <BlockEditorView
+        state={state}
+        options={{
+          pageId: props.pageId,
+          locale: props.sourceLocale,
+          pages: props.pages ?? [],
+          works: props.works ?? [],
+          collections,
+          assets: props.assets ?? [],
+        }}
+        blocks={blocks}
+        compositions={compositions}
+        catalogStatus={catalog.status}
+        diagnostics={blockDiagnostics}
+        onDraftChange={(draft) => patchReady((current) => ({ ...current, draft }))}
+        onSave={onSave}
+        onBuild={startAutoBuild}
+        onExport={async (name) => {
+          const result = await client.saveComposition({
+            pageId: props.pageId,
+            name,
+            layout: state.draft.layout,
+          });
+          if (!result.ok) return false;
+          const recipes = await client.compositions();
+          if (recipes.ok) setCatalog((current) => ({ ...current, compositions: recipes.value }));
+          return true;
+        }}
+        preview={
+          <PreviewPane
+            preview={preview}
+            locales={props.locales ?? [props.sourceLocale]}
+            previewLocale={previewLocale}
+            onPreviewLocaleChange={setPreviewLocale}
+            previewAddress={props.addresses?.[previewLocale]?.[props.pageId] ?? ''}
+            sourceLocale={props.sourceLocale}
+            dirty={isPageDirty(state.draft, state.saved)}
+            building={building.status === 'running'}
+            buildFailed={building.status === 'failed'}
+            onRefresh={startAutoBuild}
+          />
+        }
+      />
+    );
+  }
   return (
     <PageEditorView
       state={state}

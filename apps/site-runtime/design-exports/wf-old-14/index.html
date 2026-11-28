@@ -1,0 +1,229 @@
+
+<!-- Standalone Horizontal Masonry Stream Section (Strict 0px, No Global Header/Footer) -->
+<section class="w-full py-5 px-4 sm:px-6 lg:px-8 max-w-[1920px] mx-auto flex flex-col flex-1">
+<!-- Minimalist Status & Filter Ribbon -->
+<div class="w-full pb-3.5 mb-5 border-b border-[#2a2a2a] flex flex-col lg:flex-row lg:items-center justify-between gap-4 select-none">
+<!-- Left: Identity & Category Filter Chips -->
+<div class="flex flex-wrap items-center gap-3">
+<div class="flex items-center gap-2 border-r border-[#2a2a2a] pr-4">
+<span class="w-2 h-2 bg-primary-container"></span>
+<span class="text-[11px] font-mono font-semibold uppercase tracking-widest text-on-surface">HORIZONTAL FLOW</span>
+<span class="text-[10px] font-mono text-outline-strong">// MULTI-TIER MASONRY</span>
+</div>
+<!-- Filter Chips -->
+<div class="flex items-center gap-1.5 overflow-x-auto scrollbar-none" id="filter-group">
+<button class="filter-btn active px-2.5 py-1 bg-surface-container-highest text-primary text-[11px] uppercase tracking-wider font-mono rounded-none border border-[#2a2a2a] transition-colors flex items-center gap-1.5 shrink-0" data-filter="all" type="button">
+<span class="w-1.5 h-1.5 bg-primary-container inline-block"></span>
+<span>ALL</span>
+<span class="text-[9px] bg-surface-container-lowest px-1 py-0.2 border border-[#2a2a2a] text-outline-strong">72</span>
+</button>
+<button class="filter-btn px-2.5 py-1 bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-[11px] uppercase tracking-wider font-mono rounded-none border border-[#2a2a2a] transition-colors flex items-center gap-1.5 shrink-0" data-filter="architecture" type="button">
+<span>ARCHITECTURE</span>
+<span class="text-[9px] bg-surface-container-lowest px-1 py-0.2 border border-[#2a2a2a] text-outline-strong">24</span>
+</button>
+<button class="filter-btn px-2.5 py-1 bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-[11px] uppercase tracking-wider font-mono rounded-none border border-[#2a2a2a] transition-colors flex items-center gap-1.5 shrink-0" data-filter="monochrome" type="button">
+<span>MONOCHROME</span>
+<span class="text-[9px] bg-surface-container-lowest px-1 py-0.2 border border-[#2a2a2a] text-outline-strong">18</span>
+</button>
+<button class="filter-btn px-2.5 py-1 bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-[11px] uppercase tracking-wider font-mono rounded-none border border-[#2a2a2a] transition-colors flex items-center gap-1.5 shrink-0" data-filter="street" type="button">
+<span>STREET</span>
+<span class="text-[9px] bg-surface-container-lowest px-1 py-0.2 border border-[#2a2a2a] text-outline-strong">16</span>
+</button>
+<button class="filter-btn px-2.5 py-1 bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-[11px] uppercase tracking-wider font-mono rounded-none border border-[#2a2a2a] transition-colors flex items-center gap-1.5 shrink-0" data-filter="nature" type="button">
+<span>NATURE</span>
+<span class="text-[9px] bg-surface-container-lowest px-1 py-0.2 border border-[#2a2a2a] text-outline-strong">14</span>
+</button>
+</div>
+</div>
+<!-- Right Controls: Navigation Buttons & Scroll Wheel Hint -->
+<div class="flex items-center gap-3 shrink-0 self-end lg:self-auto">
+<div class="hidden md:flex items-center gap-2 text-[10px] font-mono text-outline-strong uppercase tracking-wider border border-[#2a2a2a] px-2.5 py-1 bg-surface-container-lowest">
+<span class="material-symbols-outlined text-[13px] text-primary">mouse</span>
+<span>SHIFT + SCROLL OR DRAG</span>
+</div>
+<!-- Quick Nav Buttons -->
+<div class="flex items-center border border-[#2a2a2a]">
+<button class="px-2.5 py-1 bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-primary transition-colors border-r border-[#2a2a2a]" id="slide-left" title="Scroll Left" type="button">
+<span class="material-symbols-outlined text-[14px]">chevron_left</span>
+</button>
+<button class="px-2.5 py-1 bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-primary transition-colors" id="slide-right" title="Scroll Right" type="button">
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Unified Horizontal Canvas: 3 Distinct Rows with Independent Natural Aspect Ratios -->
+<div class="w-full overflow-x-auto custom-scroll pb-4 cursor-grab active:cursor-grabbing select-none focus:outline-none" id="scroll-wrapper">
+<div class="inline-flex flex-col gap-3 min-w-max">
+<!-- ROW 1 (Height: 230px, Natural Aspect Staggers) -->
+<div class="flex items-stretch gap-3 h-[230px]">
+<!-- Row Label Micro-tag -->
+<div class="w-7 bg-surface-container-lowest border border-[#2a2a2a] flex items-center justify-center shrink-0">
+<span class="text-[9px] font-mono text-outline-strong uppercase tracking-widest -rotate-90 select-none">TIER_01</span>
+</div>
+<!-- Item R1-1 (Architecture, 3:4) -->
+
+{{#items}}
+<div class="photo-card relative h-full flex-none border border-[#2a2a2a] hover:border-primary-container bg-surface-container-low group overflow-hidden transition-all duration-200" data-category="architecture">
+<img alt="{{item.alt}}" class="h-full w-auto object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]" src="{{item.image}}"/>
+<div class="absolute top-2 left-2 z-10 pointer-events-none">
+<span class="text-[9px] font-mono px-1.5 py-0.5 bg-surface-lowest/95 text-on-surface border border-[#2a2a2a] tracking-widest uppercase">#{{item.counter}} · ARC-0821</span>
+</div>
+<div class="absolute bottom-0 inset-x-0 bg-surface-lowest/95 border-t border-[#2a2a2a] px-2.5 py-1.5 flex items-center justify-between text-[10px] font-mono">
+<span class="text-on-surface truncate">Cantilever Shadows</span>
+<span class="text-primary ml-2 shrink-0">50mm · f/4.0 · 1/500s</span>
+</div>
+</div>
+{{/items}}
+
+</div>
+<!-- ROW 2 (Height: 230px, Contrasting Breakpoints & Ratios) -->
+<div class="flex items-stretch gap-3 h-[230px]">
+<!-- Row Label Micro-tag -->
+<div class="w-7 bg-surface-container-lowest border border-[#2a2a2a] flex items-center justify-center shrink-0">
+<span class="text-[9px] font-mono text-outline-strong uppercase tracking-widest -rotate-90 select-none">TIER_02</span>
+</div>
+<!-- Item R2-1 (Monochrome Spiral, 9:16 Tall Narrow) -->
+<div class="photo-card relative h-full flex-none border border-[#2a2a2a] hover:border-primary-container bg-surface-container-low group overflow-hidden transition-all duration-200" data-category="monochrome">
+
+<div class="absolute top-2 left-2 z-10 pointer-events-none">
+<span class="text-[9px] font-mono px-1.5 py-0.5 bg-surface-lowest/95 text-on-surface border border-[#2a2a2a] tracking-widest uppercase">#06 · MONO-114</span>
+</div>
+<div class="absolute bottom-0 inset-x-0 bg-surface-lowest/95 border-t border-[#2a2a2a] px-2.5 py-1.5 flex items-center justify-between text-[10px] font-mono">
+<span class="text-on-surface truncate">Vortex Gradient</span>
+<span class="text-primary ml-2 shrink-0">35mm · f/2.8 · 1/250s</span>
+</div>
+</div>
+<!-- Item R2-2 (Nature Dune Wide Pan, Aspect stretched) -->
+<div class="photo-card relative h-full flex-none border border-[#2a2a2a] hover:border-primary-container bg-surface-container-low group overflow-hidden transition-all duration-200" data-category="nature">
+
+<div class="absolute top-2 left-2 z-10 pointer-events-none">
+<span class="text-[9px] font-mono px-1.5 py-0.5 bg-surface-lowest/95 text-on-surface border border-[#2a2a2a] tracking-widest uppercase">#07 · NAT-0493</span>
+</div>
+<div class="absolute bottom-0 inset-x-0 bg-surface-lowest/95 border-t border-[#2a2a2a] px-2.5 py-1.5 flex items-center justify-between text-[10px] font-mono">
+<span class="text-on-surface truncate">Dune Horizon</span>
+<span class="text-primary ml-2 shrink-0">70mm · f/11 · ISO 100</span>
+</div>
+</div>
+<!-- Item R2-3 (Street Tunnel Underpass, 9:16) -->
+<div class="photo-card relative h-full flex-none border border-[#2a2a2a] hover:border-primary-container bg-surface-container-low group overflow-hidden transition-all duration-200" data-category="street">
+
+<div class="absolute top-2 left-2 z-10 pointer-events-none">
+<span class="text-[9px] font-mono px-1.5 py-0.5 bg-surface-lowest/95 text-on-surface border border-[#2a2a2a] tracking-widest uppercase">#08 · STR-0441</span>
+</div>
+<div class="absolute bottom-0 inset-x-0 bg-surface-lowest/95 border-t border-[#2a2a2a] px-2.5 py-1.5 flex items-center justify-between text-[10px] font-mono">
+<span class="text-on-surface truncate">Subterranean Passage</span>
+<span class="text-primary ml-2 shrink-0">35mm · f/2.0 · 1/160s</span>
+</div>
+</div>
+<!-- Item R2-4 (Architecture Shadow Facade, 3:4) -->
+<div class="photo-card relative h-full flex-none border border-[#2a2a2a] hover:border-primary-container bg-surface-container-low group overflow-hidden transition-all duration-200" data-category="architecture">
+
+<div class="absolute top-2 left-2 z-10 pointer-events-none">
+<span class="text-[9px] font-mono px-1.5 py-0.5 bg-surface-lowest/95 text-on-surface border border-[#2a2a2a] tracking-widest uppercase">#09 · ARC-0822</span>
+</div>
+<div class="absolute bottom-0 inset-x-0 bg-surface-lowest/95 border-t border-[#2a2a2a] px-2.5 py-1.5 flex items-center justify-between text-[10px] font-mono">
+<span class="text-on-surface truncate">Brutalist Rhythm</span>
+<span class="text-primary ml-2 shrink-0">40mm · f/5.6 · 1/400s</span>
+</div>
+</div>
+<!-- Item R2-5 (Monochrome Still Sphere) -->
+<div class="photo-card relative h-full flex-none border border-[#2a2a2a] hover:border-primary-container bg-surface-container-low group overflow-hidden transition-all duration-200" data-category="monochrome">
+
+<div class="absolute top-2 left-2 z-10 pointer-events-none">
+<span class="text-[9px] font-mono px-1.5 py-0.5 bg-surface-lowest/95 text-on-surface border border-[#2a2a2a] tracking-widest uppercase">#10 · MONO-079</span>
+</div>
+<div class="absolute bottom-0 inset-x-0 bg-surface-lowest/95 border-t border-[#2a2a2a] px-2.5 py-1.5 flex items-center justify-between text-[10px] font-mono">
+<span class="text-on-surface truncate">Equilibrium</span>
+<span class="text-primary ml-2 shrink-0">50mm · f/8.0 · ISO 100</span>
+</div>
+</div>
+</div>
+<!-- ROW 3 (Height: 230px, Alternating Widths) -->
+<div class="flex items-stretch gap-3 h-[230px]">
+<!-- Row Label Micro-tag -->
+<div class="w-7 bg-surface-container-lowest border border-[#2a2a2a] flex items-center justify-center shrink-0">
+<span class="text-[9px] font-mono text-outline-strong uppercase tracking-widest -rotate-90 select-none">TIER_03</span>
+</div>
+<!-- Item R3-1 (Architecture Glass Facade, 3:2) -->
+<div class="photo-card relative h-full flex-none border border-[#2a2a2a] hover:border-primary-container bg-surface-container-low group overflow-hidden transition-all duration-200" data-category="architecture">
+
+<div class="absolute top-2 left-2 z-10 pointer-events-none">
+<span class="text-[9px] font-mono px-1.5 py-0.5 bg-surface-lowest/95 text-on-surface border border-[#2a2a2a] tracking-widest uppercase">#11 · ARC-0756</span>
+</div>
+<div class="absolute bottom-0 inset-x-0 bg-surface-lowest/95 border-t border-[#2a2a2a] px-2.5 py-1.5 flex items-center justify-between text-[10px] font-mono">
+<span class="text-on-surface truncate">Monolith Oblique</span>
+<span class="text-primary ml-2 shrink-0">16mm · f/8.0 · 1/800s</span>
+</div>
+</div>
+<!-- Item R3-2 (Street Night Neon Reflection, 3:2) -->
+<div class="photo-card relative h-full flex-none border border-[#2a2a2a] hover:border-primary-container bg-surface-container-low group overflow-hidden transition-all duration-200" data-category="street">
+
+<div class="absolute top-2 left-2 z-10 pointer-events-none">
+<span class="text-[9px] font-mono px-1.5 py-0.5 bg-surface-lowest/95 text-on-surface border border-[#2a2a2a] tracking-widest uppercase">#12 · STR-0306</span>
+</div>
+<div class="absolute bottom-0 inset-x-0 bg-surface-lowest/95 border-t border-[#2a2a2a] px-2.5 py-1.5 flex items-center justify-between text-[10px] font-mono">
+<span class="text-on-surface truncate">Spectral Rain</span>
+<span class="text-primary ml-2 shrink-0">28mm · f/1.7 · ISO 3200</span>
+</div>
+</div>
+<!-- Item R3-3 (Monochrome Spiral, 9:16) -->
+<div class="photo-card relative h-full flex-none border border-[#2a2a2a] hover:border-primary-container bg-surface-container-low group overflow-hidden transition-all duration-200" data-category="monochrome">
+
+<div class="absolute top-2 left-2 z-10 pointer-events-none">
+<span class="text-[9px] font-mono px-1.5 py-0.5 bg-surface-lowest/95 text-on-surface border border-[#2a2a2a] tracking-widest uppercase">#13 · MONO-115</span>
+</div>
+<div class="absolute bottom-0 inset-x-0 bg-surface-lowest/95 border-t border-[#2a2a2a] px-2.5 py-1.5 flex items-center justify-between text-[10px] font-mono">
+<span class="text-on-surface truncate">Ascension II</span>
+<span class="text-primary ml-2 shrink-0">21mm · f/4.0 · 1/125s</span>
+</div>
+</div>
+<!-- Item R3-4 (Nature Dune Texture, 1:1) -->
+<div class="photo-card relative h-full flex-none border border-[#2a2a2a] hover:border-primary-container bg-surface-container-low group overflow-hidden transition-all duration-200" data-category="nature">
+
+<div class="absolute top-2 left-2 z-10 pointer-events-none">
+<span class="text-[9px] font-mono px-1.5 py-0.5 bg-surface-lowest/95 text-on-surface border border-[#2a2a2a] tracking-widest uppercase">#14 · NAT-0494</span>
+</div>
+<div class="absolute bottom-0 inset-x-0 bg-surface-lowest/95 border-t border-[#2a2a2a] px-2.5 py-1.5 flex items-center justify-between text-[10px] font-mono">
+<span class="text-on-surface truncate">Aeolian Drift</span>
+<span class="text-primary ml-2 shrink-0">105mm · f/5.6 · ISO 64</span>
+</div>
+</div>
+<!-- Item R3-5 (Architecture Brutalist Shadows, 3:4) -->
+<div class="photo-card relative h-full flex-none border border-[#2a2a2a] hover:border-primary-container bg-surface-container-low group overflow-hidden transition-all duration-200" data-category="architecture">
+
+<div class="absolute top-2 left-2 z-10 pointer-events-none">
+<span class="text-[9px] font-mono px-1.5 py-0.5 bg-surface-lowest/95 text-on-surface border border-[#2a2a2a] tracking-widest uppercase">#15 · ARC-0823</span>
+</div>
+<div class="absolute bottom-0 inset-x-0 bg-surface-lowest/95 border-t border-[#2a2a2a] px-2.5 py-1.5 flex items-center justify-between text-[10px] font-mono">
+<span class="text-on-surface truncate">Shadow Modulation</span>
+<span class="text-primary ml-2 shrink-0">50mm · f/4.0 · 1/640s</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Horizontal Stream Metrics Ribbon -->
+<div class="w-full pt-4 mt-2 border-t border-[#2a2a2a] flex flex-col sm:flex-row items-center justify-between gap-3 text-[10px] font-mono text-outline-strong uppercase tracking-wider select-none">
+<div class="flex items-center gap-3">
+<span class="text-on-surface flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 bg-primary inline-block"></span>
+        STREAM ACTIVE
+      </span>
+<span class="w-1 h-1 bg-[#2a2a2a]"></span>
+<span>TIERS: 3 INDEPENDENT ROWS</span>
+<span class="w-1 h-1 bg-[#2a2a2a]"></span>
+<span>TOTAL ENTRIES: 72</span>
+</div>
+<!-- Live Interactive Visual Progress Bar -->
+<div class="flex items-center gap-2.5 w-full sm:w-auto">
+<span class="text-[9px] text-outline-strong">AXIS_X</span>
+<div class="w-full sm:w-44 h-1.5 bg-surface-container-lowest border border-[#2a2a2a] relative overflow-hidden">
+<div class="absolute top-0 left-0 bottom-0 bg-primary-container transition-all duration-75" id="scroll-progress-bar" style="width: 15%;"></div>
+</div>
+<span class="text-[9px] text-primary w-8 text-right font-mono" id="scroll-percentage">15%</span>
+</div>
+</div>
+</section>
+<!-- Drag Scroll, Filter, and Progress Tracker Script -->
+

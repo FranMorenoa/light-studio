@@ -1,0 +1,2987 @@
+{
+  "schemaVersion": 1,
+  "phase": "W16 S5 性价比阶段",
+  "generatedAt": "2026-11-05T03:07:00.480Z",
+  "head": "ef29e08581c124ae2ff48f40c2bfced289c624a0",
+  "worktree": "E:\\project\\code\\Photography\\w16-s5-block-runtime",
+  "sourceEvidence": {
+    "A": "docs/dev/w16-s5-batch-ssr-evidence.json",
+    "B": "docs/dev/w16-s5-batch-resources-evidence.json",
+    "C": "docs/dev/w16-s5-batch-browser-evidence.json"
+  },
+  "counting": {
+    "scenario": "稳定的行为覆盖单元（稳定 ID）。同一测试可覆盖多个场景；同一场景可由参数化测试重复执行。",
+    "test": "Vitest it 或 Playwright test 的实际执行次数，参数化展开后计数。",
+    "totals": {
+      "scenarios": {
+        "A": 99,
+        "B": 15,
+        "C": 12,
+        "total": 126
+      },
+      "tests": {
+        "A": 383,
+        "B": 7,
+        "C": 12,
+        "total": 402
+      }
+    },
+    "notes": [
+      "A：85 个逐块基线场景 + 14 个横切场景 = 99；383 个参数化用例执行这些场景，数字不可相加当覆盖量。",
+      "B：15 个稳定子面共享 7 个 Vitest 用例；B-RES-FRESH-* 五个 scope 各算一个场景。",
+      "C：12 个稳定场景与 12 个 Playwright 用例一一对应（E2E 8 + 视觉 4）。",
+      "总计 126 场景 / 402 用例；测试数量不等于场景数量，也不包含既有 S4/S5 覆盖引用。"
+    ]
+  },
+  "existingCoverage": {
+    "A": [
+      {
+        "path": "tests/unit/compose/s4-batch-bindings.test.ts",
+        "covers": "85 块解析级 baseline、fixedVsFollow、detailContext、multiInstance；63 indexed / 22 repeat。",
+        "newDelta": "A 不重复解析级断言，新增 SSR 渲染 HTML 的标记数量/顺序/cover/实例 ID/CSS 命名空间与边界输出。"
+      },
+      {
+        "path": "tests/unit/site-runtime/block-review-render.test.ts",
+        "covers": "fp-new-25 已适配束复用，不二次 scope。",
+        "newDelta": "A 对全部 85 块做 SSR 矩阵，不只单个代表块。"
+      },
+      {
+        "path": "tests/unit/site-runtime/block-states.test.ts",
+        "covers": "中性状态、导航/页脚回退、生产拒绝、withdrawn/moved、current-work 切换。",
+        "newDelta": "A 增加 85 块绑定边界的真实 insufficient/overflow/empty 输出断言。"
+      }
+    ],
+    "B": [
+      {
+        "path": "tests/unit/skill-cli/block-build.test.ts",
+        "covers": "v2 真实构建、三实例双语言、重排绑定、manifest v2 与页面资源。",
+        "newDelta": "B 增加未引用资源零泄漏、页面/语言资源互斥、五 scope freshness、v2 字节级 rename 保护。"
+      },
+      {
+        "path": "tests/unit/skill-cli/block-build-failures.test.ts",
+        "covers": "13 个 v2 写失败场景，含 snapshot、digest、review 提升、第一次/第二次 rename。",
+        "newDelta": "B 在 rename 失败上增加 manifest/resources 原始字节与页面资源子集复核，不重复同一断言。"
+      },
+      {
+        "path": "tests/unit/skill-cli/block-admission.test.ts",
+        "covers": "quarantined/review-only 生产拒绝与旧页字节保留。",
+        "newDelta": "B 用真实构建确认 review-only 拒绝的诊断字段、旧双语言 dist 与 staging/trash 清理。"
+      }
+    ],
+    "C": [
+      {
+        "path": "tests/e2e/block-build.spec.ts",
+        "covers": "4 条 S5 E2E：真实 v2 SSR/本地资源/无 JS、增强失败、重排绑定、中性状态。",
+        "newDelta": "C 增加三实例顺序与真实重建、basePath/无 JS 全量、MIME 请求清单、状态页七页矩阵。"
+      },
+      {
+        "path": "tests/visual/block-composed.spec.ts",
+        "covers": "2 张 S5 基线：合成机制与 fp-new-25 真实 review 详情。",
+        "newDelta": "C 新增 4 张 s5-batch-* 基线（合成/无 JS/真实 review/状态页），不覆盖既有基线。"
+      },
+      {
+        "path": "tests/support/block-review-build.ts",
+        "covers": "synthetic/enhanced/review/states 四种真实构建夹具。",
+        "newDelta": "C 只读复用，不新增 fixture 模式或测试字体。"
+      }
+    ]
+  },
+  "domains": {
+    "A": {
+      "sourceCounts": {
+        "reviewDeclarations": 85,
+        "indexed": 63,
+        "repeat": 22,
+        "context": 45,
+        "works": 40,
+        "s3Total": 101,
+        "s3Adapted": 85,
+        "s3Rejected": 16,
+        "productionApproved": 0,
+        "productionQuarantined": 101,
+        "rejectionKinds": {
+          "html-reference": 15,
+          "selector-global": 1
+        },
+        "explanation": "计数由 review content 与 S3 矩阵现场推导：85 = 63 indexed + 22 repeat = 45 context + 40 works；101 = 85 adapted + 16 rejected；productionApproved 为 0。"
+      },
+      "coverageLegend": {
+        "content-markers": "按适配 HTML 标记的文档顺序核对图片 URL 数量与顺序，并核对 alt/title/counter/index 文本值。",
+        "photo-order": "works 绑定顺序决定渲染顺序，反向绑定得到作品级整体反向的 URL 序列。",
+        "members-order": "context 当前作品成员顺序决定渲染顺序，反向成员得到成员级整体反向的 URL 序列。",
+        "cover": "单图作品取自身素材；组照取 coverAssetId，缺省回退首个成员；cover 不随顺序变化。",
+        "instance-id": "section id=block-<id>、data-block-instance 与 data-psb-instance=i-<id> 一致且唯一。",
+        "css-namespace": "CSS 使用 i-<id> 命名空间与 --i-<id>- 变量前缀，HTML 链接 /photos/ 下的块样式。",
+        "clean-markup": "SSR 输出不含 {{ }} 残留、不含 w16s3- 适配命名空间、不含 originals/private 路径。",
+        "no-diagnostics": "解析无诊断，contentReady 为 true，publishable 为 false（review-only）。",
+        "content-ready": "内容就绪、块状态与绑定计数符合真实实现。",
+        "production-refusal": "以 purpose=production 走真实入口，断言 block.incompatible/review-only、contentReady=false、rendered.ok=false。",
+        "neutral-empty": "空绑定：warning block.empty、mode=neutral-empty、块状态 neutral-empty、渲染 data-neutral-state=empty 且无图片 URL。",
+        "neutral-invalid": "未确认不足/溢出：块状态 blocked，review SSR 渲染 data-neutral-state=invalid 且无图片 URL。",
+        "binding-boundary": "绑定边界：indexed count-1 与 count+1 的真实 insufficient/overflow 语义；repeat 的 0、1、3 项。",
+        "duplicate-instance": "同页重复实例：两个实例都渲染、实例 ID 与命名空间唯一、各自 scoped CSS 不串味。",
+        "resource-failure": "资源缺失：缺 assetFiles 或无匹配 bundle 时 review 输出 invalid，绝不转为生产成功。",
+        "counts-isolation": "计数与拒收隔离：85/63/22/45/40 由声明推导，S3 101=85+16，16 个拒收块不在任何成功输入中。"
+      },
+      "scenarios": [
+        {
+          "id": "A-SSR-fp-new-03-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-03",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-03 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-04-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-04",
+          "inputType": "context",
+          "projectionMode": "repeat",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-04 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-05-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-05",
+          "inputType": "works",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-05 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-06-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-06",
+          "inputType": "context",
+          "projectionMode": "repeat",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-06 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-07-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-07",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-07 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-08-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-08",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-08 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-09-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-09",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-09 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-10-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-10",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-10 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-11-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-11",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-11 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-12-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-12",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-12 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-13-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-13",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-13 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-17-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-17",
+          "inputType": "works",
+          "projectionMode": "repeat",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-17 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-18-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-18",
+          "inputType": "works",
+          "projectionMode": "repeat",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-18 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-19-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-19",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-19 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-20-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-20",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-20 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-22-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-22",
+          "inputType": "works",
+          "projectionMode": "repeat",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-22 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-23-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-23",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-23 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-24-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-24",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-24 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-25-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-25",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-25 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-26-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-26",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-26 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-27-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-27",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-27 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-28-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-28",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-28 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-29-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-29",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-29 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-30-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-30",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-30 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-31-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-31",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-31 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-32-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-32",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-32 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-33-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-33",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-33 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-34-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-34",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-34 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-35-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-35",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-35 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-36-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-36",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-36 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-37-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-37",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-37 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-38-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-38",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-38 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-39-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-39",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-39 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-40-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-40",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-40 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-41-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-41",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-41 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-44-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-44",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-44 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-45-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-45",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-45 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-47-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-47",
+          "inputType": "context",
+          "projectionMode": "repeat",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-47 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-48-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-48",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-48 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-new-49-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-new-49",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-new-49 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-old-17-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-old-17",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-old-17 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-old-20-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-old-20",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-old-20 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-old-21-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-old-21",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-old-21 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-old-24-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-old-24",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-old-24 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-old-25-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-old-25",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-old-25 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-old-26-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-old-26",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-old-26 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-old-28-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-old-28",
+          "inputType": "context",
+          "projectionMode": "repeat",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-old-28 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-old-30-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-old-30",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-old-30 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-fp-old-31-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "fp-old-31",
+          "inputType": "context",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders fp-old-31 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "members-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-hl-new-50-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "hl-new-50",
+          "inputType": "works",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders hl-new-50 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-hl-new-51-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "hl-new-51",
+          "inputType": "works",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders hl-new-51 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-hl-new-52-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "hl-new-52",
+          "inputType": "works",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders hl-new-52 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-hl-new-53-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "hl-new-53",
+          "inputType": "works",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders hl-new-53 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-hl-new-54-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "hl-new-54",
+          "inputType": "works",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders hl-new-54 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-hl-new-55-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "hl-new-55",
+          "inputType": "works",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders hl-new-55 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-hl-new-56-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "hl-new-56",
+          "inputType": "works",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders hl-new-56 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-hl-new-57-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "hl-new-57",
+          "inputType": "works",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders hl-new-57 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-hl-new-58-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "hl-new-58",
+          "inputType": "works",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders hl-new-58 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-hl-new-59-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "hl-new-59",
+          "inputType": "works",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders hl-new-59 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-hl-new-61-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "hl-new-61",
+          "inputType": "works",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders hl-new-61 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-hl-new-62-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "hl-new-62",
+          "inputType": "works",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders hl-new-62 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-hl-new-63-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "hl-new-63",
+          "inputType": "works",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders hl-new-63 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-hl-new-64-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "hl-new-64",
+          "inputType": "works",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders hl-new-64 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-hl-new-65-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "hl-new-65",
+          "inputType": "works",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders hl-new-65 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-hl-new-66-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "hl-new-66",
+          "inputType": "works",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders hl-new-66 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-hl-new-67-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "hl-new-67",
+          "inputType": "works",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders hl-new-67 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-hl-new-68-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "hl-new-68",
+          "inputType": "works",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders hl-new-68 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-hl-new-69-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "hl-new-69",
+          "inputType": "works",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders hl-new-69 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-hl-new-70-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "hl-new-70",
+          "inputType": "works",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders hl-new-70 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-wf-old-01-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "wf-old-01",
+          "inputType": "works",
+          "projectionMode": "repeat",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders wf-old-01 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-wf-old-02-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "wf-old-02",
+          "inputType": "works",
+          "projectionMode": "indexed",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders wf-old-02 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-wf-old-03-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "wf-old-03",
+          "inputType": "works",
+          "projectionMode": "repeat",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders wf-old-03 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-wf-old-04-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "wf-old-04",
+          "inputType": "works",
+          "projectionMode": "repeat",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders wf-old-04 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-wf-old-05-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "wf-old-05",
+          "inputType": "works",
+          "projectionMode": "repeat",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders wf-old-05 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-wf-old-06-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "wf-old-06",
+          "inputType": "works",
+          "projectionMode": "repeat",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders wf-old-06 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-wf-old-07-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "wf-old-07",
+          "inputType": "works",
+          "projectionMode": "repeat",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders wf-old-07 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-wf-old-08-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "wf-old-08",
+          "inputType": "works",
+          "projectionMode": "repeat",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders wf-old-08 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-wf-old-09-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "wf-old-09",
+          "inputType": "works",
+          "projectionMode": "repeat",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders wf-old-09 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-wf-old-10-mosaic-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "wf-old-10-mosaic",
+          "inputType": "works",
+          "projectionMode": "repeat",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders wf-old-10-mosaic baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-wf-old-11-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "wf-old-11",
+          "inputType": "works",
+          "projectionMode": "repeat",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders wf-old-11 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-wf-old-12-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "wf-old-12",
+          "inputType": "works",
+          "projectionMode": "repeat",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders wf-old-12 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-wf-old-13-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "wf-old-13",
+          "inputType": "works",
+          "projectionMode": "repeat",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders wf-old-13 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-wf-old-14-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "wf-old-14",
+          "inputType": "works",
+          "projectionMode": "repeat",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders wf-old-14 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-wf-old-15-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "wf-old-15",
+          "inputType": "works",
+          "projectionMode": "repeat",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders wf-old-15 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        },
+        {
+          "id": "A-SSR-wf-old-16-baseline",
+          "domain": "A",
+          "status": "passed",
+          "blockId": "wf-old-16",
+          "inputType": "works",
+          "projectionMode": "repeat",
+          "testFile": "tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "testName": "renders wf-old-16 baseline review SSR",
+          "coverage": [
+            "content-markers",
+            "photo-order",
+            "cover",
+            "instance-id",
+            "css-namespace",
+            "clean-markup",
+            "no-diagnostics",
+            "content-ready",
+            "production-refusal"
+          ]
+        }
+      ],
+      "crossCutting": [
+        {
+          "id": "A-SSR-ORDER-WORKS-REVERSED",
+          "domain": "A",
+          "status": "passed",
+          "testName": "reverses %s works photo order when the binding is reversed",
+          "coverage": ["photo-order", "content-markers", "no-diagnostics"]
+        },
+        {
+          "id": "A-SSR-ORDER-MEMBERS-REVERSED",
+          "domain": "A",
+          "status": "passed",
+          "testName": "reverses %s members photo order when the current work members are reversed",
+          "coverage": ["members-order", "content-markers", "cover", "no-diagnostics"]
+        },
+        {
+          "id": "A-SSR-COVER-WORKS-SERIES",
+          "domain": "A",
+          "status": "passed",
+          "testName": "renders %s declared series cover instead of the first member",
+          "coverage": ["cover", "photo-order", "content-markers"]
+        },
+        {
+          "id": "A-SSR-DUP-INSTANCE-WORKS",
+          "domain": "A",
+          "status": "passed",
+          "testName": "isolates two %s instances with different works bindings",
+          "coverage": ["duplicate-instance", "instance-id", "css-namespace", "photo-order"]
+        },
+        {
+          "id": "A-SSR-DUP-INSTANCE-CONTEXT",
+          "domain": "A",
+          "status": "passed",
+          "testName": "renders two %s instances sharing one current work context",
+          "coverage": ["duplicate-instance", "instance-id", "css-namespace"]
+        },
+        {
+          "id": "A-SSR-BOUNDARY-INDEXED-SHORTFALL",
+          "domain": "A",
+          "status": "passed",
+          "testName": "applies %s indexed shortfall and overflow semantics",
+          "coverage": ["binding-boundary", "neutral-invalid", "neutral-empty", "production-refusal"]
+        },
+        {
+          "id": "A-SSR-BOUNDARY-INDEXED-OVERFLOW",
+          "domain": "A",
+          "status": "passed",
+          "testName": "applies %s indexed shortfall and overflow semantics",
+          "coverage": ["binding-boundary", "neutral-invalid", "production-refusal"]
+        },
+        {
+          "id": "A-SSR-BOUNDARY-REPEAT-EMPTY",
+          "domain": "A",
+          "status": "passed",
+          "testName": "renders %s repeat empty, single and multi bindings",
+          "coverage": ["binding-boundary", "neutral-empty", "content-ready"]
+        },
+        {
+          "id": "A-SSR-BOUNDARY-REPEAT-SINGLE",
+          "domain": "A",
+          "status": "passed",
+          "testName": "renders %s repeat empty, single and multi bindings",
+          "coverage": ["binding-boundary", "content-markers", "no-diagnostics"]
+        },
+        {
+          "id": "A-SSR-BOUNDARY-REPEAT-MULTI",
+          "domain": "A",
+          "status": "passed",
+          "testName": "renders %s repeat empty, single and multi bindings",
+          "coverage": ["binding-boundary", "content-markers", "photo-order"]
+        },
+        {
+          "id": "A-SSR-RESOURCE-MISSING-ASSET-FILES",
+          "domain": "A",
+          "status": "passed",
+          "testName": "keeps review output invalid and never production success when asset files are missing",
+          "coverage": ["resource-failure", "neutral-invalid", "production-refusal"]
+        },
+        {
+          "id": "A-SSR-RESOURCE-MISSING-BUNDLE",
+          "domain": "A",
+          "status": "passed",
+          "testName": "keeps review output invalid and never production success when no bundle matches",
+          "coverage": ["resource-failure", "neutral-invalid", "production-refusal"]
+        },
+        {
+          "id": "A-SSR-REVIEW-ONLY-PRODUCTION-REFUSAL",
+          "domain": "A",
+          "status": "passed",
+          "testName": "贯穿基线、顺序、重复实例、边界与资源失败测试的 assertReviewOnlyProductionRefusal",
+          "coverage": ["production-refusal"]
+        },
+        {
+          "id": "A-SSR-COUNTS-AND-REJECTED-ISOLATION",
+          "domain": "A",
+          "status": "passed",
+          "testName": "keeps 85 review-only declarations consistent with S3 and isolates 16 rejections",
+          "coverage": ["counts-isolation"]
+        }
+      ],
+      "excludedRejected": {
+        "count": 16,
+        "source": "docs/dev/w16-s3-batch-matrix.json",
+        "metadataOnly": true,
+        "explanation": "只读取 S3 矩阵中的拒收记录元数据（blockId 与首条诊断），未读取这 16 个块的 html/css/block.json/adaptation.json，也未把它们放入任何成功输入或渲染路径。",
+        "blocks": [
+          {
+            "blockId": "fp-new-01",
+            "adaptationStatus": "adaptation-rejected",
+            "diagnosticCode": "block.adaptation_unsupported",
+            "reason": "html-reference"
+          },
+          {
+            "blockId": "fp-new-02",
+            "adaptationStatus": "adaptation-rejected",
+            "diagnosticCode": "block.adaptation_unsupported",
+            "reason": "html-reference"
+          },
+          {
+            "blockId": "fp-new-14",
+            "adaptationStatus": "adaptation-rejected",
+            "diagnosticCode": "block.adaptation_unsupported",
+            "reason": "html-reference"
+          },
+          {
+            "blockId": "fp-new-15",
+            "adaptationStatus": "adaptation-rejected",
+            "diagnosticCode": "block.adaptation_unsupported",
+            "reason": "selector-global"
+          },
+          {
+            "blockId": "fp-new-16",
+            "adaptationStatus": "adaptation-rejected",
+            "diagnosticCode": "block.adaptation_unsupported",
+            "reason": "html-reference"
+          },
+          {
+            "blockId": "fp-new-21",
+            "adaptationStatus": "adaptation-rejected",
+            "diagnosticCode": "block.adaptation_unsupported",
+            "reason": "html-reference"
+          },
+          {
+            "blockId": "fp-new-42",
+            "adaptationStatus": "adaptation-rejected",
+            "diagnosticCode": "block.adaptation_unsupported",
+            "reason": "html-reference"
+          },
+          {
+            "blockId": "fp-new-43",
+            "adaptationStatus": "adaptation-rejected",
+            "diagnosticCode": "block.adaptation_unsupported",
+            "reason": "html-reference"
+          },
+          {
+            "blockId": "fp-new-46",
+            "adaptationStatus": "adaptation-rejected",
+            "diagnosticCode": "block.adaptation_unsupported",
+            "reason": "html-reference"
+          },
+          {
+            "blockId": "fp-old-18",
+            "adaptationStatus": "adaptation-rejected",
+            "diagnosticCode": "block.adaptation_unsupported",
+            "reason": "html-reference"
+          },
+          {
+            "blockId": "fp-old-19",
+            "adaptationStatus": "adaptation-rejected",
+            "diagnosticCode": "block.adaptation_unsupported",
+            "reason": "html-reference"
+          },
+          {
+            "blockId": "fp-old-22",
+            "adaptationStatus": "adaptation-rejected",
+            "diagnosticCode": "block.adaptation_unsupported",
+            "reason": "html-reference"
+          },
+          {
+            "blockId": "fp-old-23",
+            "adaptationStatus": "adaptation-rejected",
+            "diagnosticCode": "block.adaptation_unsupported",
+            "reason": "html-reference"
+          },
+          {
+            "blockId": "fp-old-27",
+            "adaptationStatus": "adaptation-rejected",
+            "diagnosticCode": "block.adaptation_unsupported",
+            "reason": "html-reference"
+          },
+          {
+            "blockId": "fp-old-29",
+            "adaptationStatus": "adaptation-rejected",
+            "diagnosticCode": "block.adaptation_unsupported",
+            "reason": "html-reference"
+          },
+          {
+            "blockId": "hl-new-60",
+            "adaptationStatus": "adaptation-rejected",
+            "diagnosticCode": "block.adaptation_unsupported",
+            "reason": "html-reference"
+          }
+        ]
+      },
+      "summary": {
+        "scenarioCount": 99,
+        "scenarioCountExplanation": "场景数 = 85 个逐块基线场景 + 14 个横切场景 = 99。场景是逻辑覆盖单元，不等同于 it 数量；同一横切场景可能由 40/45/63 个参数化用例共同覆盖。",
+        "testCount": 383,
+        "passed": 383,
+        "failed": 0,
+        "skipped": 0,
+        "testCountExplanation": "testCount 为实际执行的 it 用例数，按参数化展开计数，与 scenarioCount 口径不同，因此 383 大于 99。",
+        "testCountBreakdown": {
+          "matrixAgreement": 1,
+          "baselineReviewSsr": 85,
+          "worksOrderReversed": 40,
+          "contextMembersReversed": 45,
+          "worksSeriesCover": 40,
+          "worksDuplicateInstances": 40,
+          "contextDuplicateInstances": 45,
+          "indexedBoundaries": 63,
+          "repeatBoundaries": 22,
+          "missingAssetFiles": 1,
+          "missingBundle": 1
+        }
+      },
+      "commands": [
+        {
+          "command": "pnpm test -- tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "exitCode": 0,
+          "testFiles": 183,
+          "tests": 2880,
+          "passed": 2879,
+          "failed": 0,
+          "skipped": 1,
+          "note": "最终运行（10:57）：完整套件全部通过，本文件 383/383。该命令未按文件过滤，实际运行完整单元测试套件；单文件计数见下一条。"
+        },
+        {
+          "command": "pnpm exec vitest run tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "exitCode": 0,
+          "testFiles": 1,
+          "tests": 383,
+          "failed": 0,
+          "note": "单文件 383 个用例全部通过，覆盖 85 个声明与 14 个横切场景。"
+        },
+        {
+          "command": "pnpm exec tsc -p tsconfig.json --noEmit",
+          "exitCode": 2,
+          "errors": 2,
+          "errorFiles": ["tests/unit/skill-cli/s5-batch-resources.test.ts"],
+          "note": "首次 typecheck exit 2：2 个类型错误全部位于并行写域 B 的 tests/unit/skill-cli/s5-batch-resources.test.ts（Work 夹具缺 withdrawn），本交付文件无类型错误。",
+          "resolution": "主线程集成时补齐两处 withdrawn:false，复跑 pnpm typecheck exit 0。"
+        },
+        {
+          "command": "pnpm exec eslint tests/unit/site-runtime/s5-batch-ssr.test.ts",
+          "exitCode": 0,
+          "note": "无 lint 错误。"
+        },
+        {
+          "command": "pnpm exec prettier --write tests/unit/site-runtime/s5-batch-ssr.test.ts docs/dev/w16-s5-batch-ssr-evidence.json",
+          "exitCode": 0,
+          "note": "两个交付文件均已格式化；未运行 pnpm check、docs:check、e2e 或 visual。"
+        }
+      ],
+      "firstFailures": [
+        {
+          "stage": "eslint",
+          "symptom": "42:7 error TEST_FILE is assigned a value but never used (@typescript-eslint/no-unused-vars)",
+          "fix": "删除未使用的 TEST_FILE 常量后重新 lint 通过。",
+          "status": "fixed"
+        },
+        {
+          "stage": "vitest",
+          "symptom": "无断言失败；383 个用例首次运行即全部通过。",
+          "fix": "无需修复。",
+          "status": "none"
+        }
+      ],
+      "knownLimits": [
+        "context 声明只允许 current-work/members，同页两个实例必然共享同一当前作品，因此重复实例内容差异标记 notApplicable，只断言两侧内容相同且实例标识与样式命名空间独立。",
+        "indexed 且 imageCount=1 时 count-1 先命中 block.empty（warning、contentReady=true、neutral-empty），并非 insufficient；测试按真实实现记录，不臆造语义。",
+        "未确认的 insufficient/overflow 在 review SSR 中输出 data-neutral-state=invalid（insufficient 中性态需要确认摘要），测试不断言未实现的中性态。",
+        "生产准入只断言真实入口的拒绝行为（block.incompatible/review-only、contentReady=false、rendered.ok=false），不构造生产成功路径，也不修改准入实现。",
+        "16 个拒收块只读取 S3 矩阵元数据，不读取块文件，不进入任何成功输入。",
+        "覆盖范围仅限 SSR 输出层，不重复 S4 解析级断言，也不运行 e2e/visual。",
+        "全部夹具在内存构造，无网络访问、无 tests/.tmp 写入、无 registry/family/保护树改动。",
+        "任务要求的 pnpm test -- <file> 实际执行了完整套件而非单文件，故单文件计数另以 pnpm exec vitest run 复核。",
+        "并行写域 B 的 Work 夹具首次 typecheck 缺 withdrawn，已由主线程集成补齐；复跑 pnpm typecheck exit 0，最终无类型错误。"
+      ]
+    },
+    "B": {
+      "scenarios": [
+        {
+          "id": "B-RES-CLOSURE",
+          "domain": "B",
+          "status": "passed",
+          "testFile": "tests/unit/skill-cli/s5-batch-resources.test.ts",
+          "testName": "B-RES-CLOSURE copies only used v2 resources and declares exact bytes",
+          "coverage": [
+            "真实 `main(['build', '--root', ... '--no-commit'])` 成功后读取盘上 site-manifest.json，而不是调用组合层内部函数。",
+            "dist 文件集恰好等于清单声明的页面 + 资源 + site-manifest.json/sitemap.xml/robots.txt；多一个文件即闭包泄漏。",
+            "A3/A5/A6 的 sha256 前 12 位不出现在 zh-CN/en-US 的任何 manifest 资源或 dist 路径中。",
+            "manifest.assets 只含 A1/A2/A4；组照 W4 在 expand=cover 下只消费封面 A4，不泄漏成员 A5。"
+          ]
+        },
+        {
+          "id": "B-RES-MANIFEST-BYTES",
+          "domain": "B",
+          "status": "passed",
+          "testFile": "tests/unit/skill-cli/s5-batch-resources.test.ts",
+          "testName": "B-RES-CLOSURE copies only used v2 resources and declares exact bytes",
+          "coverage": [
+            "manifest.resources 每一项的 path/kind/sha256/bytes 都与盘上实际文件字节重新计算一致；kind 只能是 style/image，path 都在 assets/ 下。",
+            "page.resources ⊆ manifest.resources，且每个页面只能引用自己 HTML 中真实出现的资源。",
+            "usedBy 与真实页面集合一致（A1→home、A2→zh gallery、A4→home），不是声明性的占位。",
+            "manifest.assets[].files 的每个路径都在 manifest.resources 中，一个素材只带一个派生档位进产物。"
+          ]
+        },
+        {
+          "id": "B-RES-LOCALE-PAGES",
+          "domain": "B",
+          "status": "passed",
+          "testFile": "tests/unit/skill-cli/s5-batch-resources.test.ts",
+          "testName": "B-RES-LOCALE isolates pages and resources per locale",
+          "coverage": [
+            "zh-CN manifest 只含 home/gallery，en-US 只含 home 且 address=index；en-US 不生成 gallery/index.html。",
+            "zh-CN/en-US 的 HTML lang、title/导航、页面导语、页脚严格取本语言；en-US 首页不出现中文导语/中文画廊文案。",
+            "zh-CN 画廊页只出现中文画廊导语，不串入英文画廊或中文首页导语。"
+          ]
+        },
+        {
+          "id": "B-RES-LOCALE-RESOURCES",
+          "domain": "B",
+          "status": "passed",
+          "testFile": "tests/unit/skill-cli/s5-batch-resources.test.ts",
+          "testName": "B-RES-LOCALE isolates pages and resources per locale",
+          "coverage": [
+            "en-US 的 resources 是 zh-CN 的真子集；en-US assets 只含 A1/A4，A2 的派生文件在 en-US 的 manifest 与文件系统中都不存在。",
+            "画廊页独有资源（A2 图片）只出现在 zh-CN；同一设计块复用的样式资源在两语言共享，不误判为泄漏。",
+            "两个语言各自满足 page.resources ⊆ manifest.resources 与目录文件集恰等于清单集合。"
+          ]
+        },
+        {
+          "id": "B-RES-REJECT",
+          "domain": "B",
+          "status": "passed",
+          "testFile": "tests/unit/skill-cli/s5-batch-resources.test.ts",
+          "testName": "B-RES-REJECT fails production build on review-only block and preserves old dist bytes",
+          "coverage": [
+            "把项目内块的 provenance 改为 quarantined，并级联重算 block.json/family.json/project.site.styleFamily 三处摘要；族本身仍 approved，排除 digest/族准入干扰。",
+            "真实 production build 退出 1、envelope ok=false、errorKind=diagnostics。",
+            "诊断来自真实检查：block.incompatible、severity=error、params.reason=review-only、target.kind=page 且 target.id=home；不只断状态码。"
+          ]
+        },
+        {
+          "id": "B-RES-PRESERVE",
+          "domain": "B",
+          "status": "passed",
+          "testFile": "tests/unit/skill-cli/s5-batch-resources.test.ts",
+          "testName": "B-RES-REJECT fails production build on review-only block and preserves old dist bytes",
+          "coverage": [
+            "拒绝前后 dist/zh-CN 与 dist/en-US 的递归逐文件 SHA-256 映射完全相等。",
+            "site-manifest.json 原始文本字节完全相等；失败后 dist/.staging 与 dist/.trash 都为空。",
+            "失败后仍按 v2 字节重新校验两个语言的 pages/resources 与 assertV2Bytes，证明旧合法产物保持自洽。"
+          ]
+        },
+        {
+          "id": "B-RES-FRESH-UNCHANGED",
+          "domain": "B",
+          "status": "passed",
+          "testFile": "tests/unit/skill-cli/s5-batch-resources.test.ts",
+          "testName": "B-RES-FRESH compares all five source fingerprint scopes against the real manifest",
+          "coverage": [
+            "从真实构建产物的 site-manifest.json 读取 sourceFingerprints，五个 scope 都是 64 位小写十六进制。",
+            "previous/current 使用同一份真实指纹调用真实 computeBlockPageFreshness，结果为 { state: 'fresh' }。"
+          ]
+        },
+        {
+          "id": "B-RES-FRESH-CONTENT",
+          "domain": "B",
+          "status": "passed",
+          "testFile": "tests/unit/skill-cli/s5-batch-resources.test.ts",
+          "testName": "B-RES-FRESH compares all five source fingerprint scopes against the real manifest",
+          "coverage": [
+            "只翻转 content 指纹首字符，computeBlockPageFreshness 返回 state=stale 且 scopes 精确等于 ['content']。"
+          ]
+        },
+        {
+          "id": "B-RES-FRESH-PROJECT",
+          "domain": "B",
+          "status": "passed",
+          "testFile": "tests/unit/skill-cli/s5-batch-resources.test.ts",
+          "testName": "B-RES-FRESH compares all five source fingerprint scopes against the real manifest",
+          "coverage": ["只翻转 project 指纹首字符，返回 stale 且 scopes 精确等于 ['project']。"]
+        },
+        {
+          "id": "B-RES-FRESH-TEMPLATES",
+          "domain": "B",
+          "status": "passed",
+          "testFile": "tests/unit/skill-cli/s5-batch-resources.test.ts",
+          "testName": "B-RES-FRESH compares all five source fingerprint scopes against the real manifest",
+          "coverage": ["只翻转 templates 指纹首字符，返回 stale 且 scopes 精确等于 ['templates']。"]
+        },
+        {
+          "id": "B-RES-FRESH-RENDERER",
+          "domain": "B",
+          "status": "passed",
+          "testFile": "tests/unit/skill-cli/s5-batch-resources.test.ts",
+          "testName": "B-RES-FRESH compares all five source fingerprint scopes against the real manifest",
+          "coverage": ["只翻转 renderer 指纹首字符，返回 stale 且 scopes 精确等于 ['renderer']。"]
+        },
+        {
+          "id": "B-RES-FRESH-ASSETS",
+          "domain": "B",
+          "status": "passed",
+          "testFile": "tests/unit/skill-cli/s5-batch-resources.test.ts",
+          "testName": "B-RES-FRESH compares all five source fingerprint scopes against the real manifest",
+          "coverage": ["只翻转 assets 指纹首字符，返回 stale 且 scopes 精确等于 ['assets']。"]
+        },
+        {
+          "id": "B-RES-DRIFT",
+          "domain": "B",
+          "status": "passed",
+          "testFile": "tests/unit/skill-cli/s5-batch-resources.test.ts",
+          "testName": "B-RES-DRIFT reports build.stale when content drifts during a real build",
+          "coverage": [
+            "先完成一次真实合法 build；第二次 build 通过 deps.newId 钩子在 source snapshot/expected 计算之后、写盘之前修改 W1 作品标题，模拟构建过程中又保存了一次。",
+            "第二次 build 退出 1、ok=false、errorKind=diagnostics；诊断 build.stale 的 params.scopes='content,project,templates,assets'、manifestPath='dist/zh-CN/site-manifest.json'、target=artifact dist/zh-CN。",
+            "失败前后 zh-CN/en-US 递归逐文件 SHA 不变，staging/trash 为空；随后清除注入重新 build 成功，content scope 指纹改变且 v2 字节自洽。"
+          ]
+        },
+        {
+          "id": "B-RES-RENAME-1",
+          "domain": "B",
+          "status": "passed",
+          "testFile": "tests/unit/skill-cli/s5-batch-resources.test.ts",
+          "testName": "B-RES-RENAME-1 keeps every old dist byte when rename first fails",
+          "coverage": [
+            "复用 block-build-failures.test.ts 的 vi.mock('node:fs/promises') 条件注入；第一次 rename（target→.trash）抛 ENOSPC，且不影响 writeTextAtomic 的 .tmp rename。",
+            "真实 writeLocale 返回 written.ok=false，failure.errorKind=env、reason=disk-full；stderr 含 `psb: 写 zh-CN 的产物失败`。",
+            "失败前后 zh-CN/en-US 逐文件 SHA、site-manifest.json 原始字节不变，staging/trash 为空；v2 resources/manifest 字节仍自洽。"
+          ]
+        },
+        {
+          "id": "B-RES-RENAME-2",
+          "domain": "B",
+          "status": "passed",
+          "testFile": "tests/unit/skill-cli/s5-batch-resources.test.ts",
+          "testName": "B-RES-RENAME-2 keeps every old dist byte when rename second fails",
+          "coverage": [
+            "第二次 rename（staging→target）抛 ENOSPC；注入条件排除 .tmp 文件，避免误伤原子写。",
+            "written.ok=false、failure.errorKind=env、reason=disk-full，stderr 归属真实 writer 的 `psb: 写 zh-CN 的产物失败`。",
+            "失败前后双语言逐文件 SHA、manifest 原始字节不变，staging/trash 为空，v2 resources/manifest 字节仍自洽。"
+          ]
+        }
+      ],
+      "summary": {
+        "scenarioCount": 15,
+        "testCount": 7,
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "testFiles": 1,
+        "scenarios": {
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0
+        },
+        "tests": {
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0
+        },
+        "note": "scenarioCount=15 是稳定 B-RES-* ID 数（每个 ID 覆盖一个有独立断言价值的子面），testCount=7 是实际执行的 Vitest 用例数：5 个 it + 1 个 it.each 展开 2 例 = 7；顶层 passed/failed/skipped 指测试数。B-RES-FRESH-* 的五个 scope、B-RES-CLOSURE/B-RES-MANIFEST-BYTES、B-RES-REJECT/B-RES-PRESERVE 等多场景共享同一测试，所以 15 ≠ 7；场景全 passed 由对应测试 7/7 通过推导，不是 15 个独立进程。"
+      },
+      "commands": [
+        {
+          "command": "pnpm test -- tests/unit/skill-cli/s5-batch-resources.test.ts",
+          "exitCode": 0,
+          "testFiles": 183,
+          "tests": 2880,
+          "passed": 2879,
+          "failed": 0,
+          "skipped": 1,
+          "targetTests": 7,
+          "targetPassed": 7,
+          "note": "按任务要求原样执行的最终一次。pnpm 12 会把 `--` 原样转发给 vitest（实际命令 `vitest run -- <file>`），因此该命令运行的是全量 unit 套件而不是只过滤目标文件；本次退出 0，目标文件 7/7 通过。"
+        },
+        {
+          "command": "pnpm test tests/unit/skill-cli/s5-batch-resources.test.ts",
+          "exitCode": 0,
+          "testFiles": 1,
+          "tests": 7,
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "note": "去掉 `--` 后 pnpm 把文件参数正确转发给 vitest，只运行目标文件，7/7 通过（用于确认过滤语义与目标文件独立通过）。"
+        },
+        {
+          "command": "pnpm exec prettier --write tests/unit/skill-cli/s5-batch-resources.test.ts docs/dev/w16-s5-batch-resources-evidence.json",
+          "exitCode": 0,
+          "tests": null,
+          "note": "只格式化本阶段允许写的两个文件；未运行 pnpm format（避免改到继承的 230 个条目）。"
+        },
+        {
+          "command": "pnpm exec eslint tests/unit/skill-cli/s5-batch-resources.test.ts",
+          "exitCode": 0,
+          "tests": null,
+          "note": "0 error / 0 warning。未运行 pnpm check / lint 全仓。"
+        }
+      ],
+      "firstFailures": [
+        {
+          "when": "2026-11-05 首次直接运行目标文件",
+          "command": "pnpm exec vitest run tests/unit/skill-cli/s5-batch-resources.test.ts",
+          "exitCode": 1,
+          "result": "5 passed / 2 failed：B-RES-LOCALE 断言画廊页独有资源 ≥2，实际 1；B-RES-DRIFT 漂移后重建的 content 指纹与首次构建相同。",
+          "diagnosis": "LOCALE：同一设计块在 zh/en 共用样式，画廊页真正独有的只有 A2 图片，阈值大于夹具事实。DRIFT：只给作品 markdown 追加换行，manifest 的 content scope 是语义指纹（content/works/<id>/expand），空行不改变解析后的值；而 verifySourceSnapshot 比较原始文件字节，所以 build.stale 能触发，但重建后的语义指纹不变。",
+          "fix": "LOCALE 改为 ≥1，并保留 A2 级精确断言（只在 zh、en 文件无其 sha 前缀）；DRIFT 改为在钩子里改作品标题（同时改变语义指纹），保留 stale/旧 dist 字节断言。修复后 7/7 通过。"
+        },
+        {
+          "when": "2026-11-05 首次原样执行任务命令（全量套件）",
+          "command": "pnpm test -- tests/unit/skill-cli/s5-batch-resources.test.ts",
+          "exitCode": 1,
+          "result": "全量 183 文件 / 2880 用例中 16 文件 47 用例失败，集中在 tests/unit/studio/server/*（固定 tests/.tmp/studio-server 目录 ENOENT、save/watch 断言失败）；目标文件本身 7/7 通过。随后两次全量运行分别只有 1 文件 7 用例失败、以及 0 失败。",
+          "diagnosis": "该命令因 `--` 转发语义实际跑全量套件；失败都与本阶段改动无关，属于 studio/server 固定临时目录在并行/环境下的瞬时问题，未定位到实现缺陷。",
+          "fix": "未改业务实现或其它测试；用无 `--` 的过滤命令确认目标文件 7/7，最终原样命令重跑退出 0（2879 passed + 1 skipped），作为最终结果记录。"
+        }
+      ],
+      "protection": {
+        "method": "对 dist/zh-CN 与 dist/en-US 递归 listFiles，逐文件 sha256Hex(await readFile(...)) 组成 { 相对 POSIX 路径: 十六进制摘要 } 映射；失败前后用 toEqual 深比较。另对 dist/zh-CN/site-manifest.json 直接比较原始文本字节，并在失败后重新执行 assertV2Bytes。",
+        "v2Bytes": "assertV2Bytes 重新解析 site-manifest.json：schemaVersion=2、renderContractVersion=3、purpose=production、locale 匹配；每个 page/resource 的 path 可读、bytes 与 sha256 与实际文件一致；page.resources ⊆ manifest.resources；目录文件集恰等于页面+资源+site-manifest.json+sitemap.xml+robots.txt。",
+        "staging": "每次失败后 readdir dist/.staging 与 dist/.trash，要求都为空数组，证明无 staging/trash 残留。",
+        "renameInjection": "vi.mock('node:fs/promises') 只改 rename：first 在 to 含 '/.trash/' 时抛 ENOSPC，second 在 from 含 '/.staging/' 且不以 .tmp 结尾时抛 ENOSPC；其它调用透传真实实现，避免误伤 writeTextAtomic 的 tmp rename。",
+        "driftGuard": "build.stale 诊断必须带 params.scopes='content,project,templates,assets'、params.manifestPath='dist/zh-CN/site-manifest.json'、target={kind:'artifact', id:'dist/zh-CN'}，而不是只断退出码。",
+        "doesNotProve": "不比较 mtime/权限/ACL；不模拟真实断电、磁盘满或并发进程；不覆盖 dist 之外的用户文件。"
+      },
+      "knownLimits": [
+        "`pnpm test -- <file>` 在 pnpm 12 + vitest 5 下不会过滤文件，而是运行全量 183 文件/2880 用例；全量中的 studio/server 用例存在与本阶段无关的瞬时失败（已观察到 47/7/0 三种结果）。因此目标文件的独立通过以无 `--` 的 `pnpm test <file>` 为准，原样命令的最终一次退出 0 只作为附加证据。",
+        "scenarioCount=15 是断言子面/稳定 ID 数，testCount=7 是实际 Vitest 用例数；15 个场景共享 7 个测试，不表示 15 个进程或 15 个独立夹具。",
+        "真实构建使用项目内本地 approved 风格族与由 typical fixtures 派生的 6 个合成素材（无网络、无正式 registry 写入）；不是真实摄影原片，也不覆盖 S4 的 85 个 review-only 块全集。",
+        "画廊页/语言独有资源只有 1 个（A2 图片），因为同一设计块的样式资源被 zh/en 页面共享；测试用 ≥1 加 A2 精确断言，而不是伪造第二个独占资源。",
+        "漂移通过 deps.newId 钩子在 source snapshot 计算后、写盘前修改 W1 标题来模拟并发保存，是确定性的测试注入，不是真实的文件系统竞态或断电。",
+        "rename 失败通过 vi.mock('node:fs/promises').rename 注入 ENOSPC（与 block-build-failures.test.ts 同法），不是真实磁盘满；未验证 OS 级部分 rename 或权限失败。",
+        "freshness 的 content/assets/templates/project 指纹是语义摘要（canonical 依赖值），而 verifySourceSnapshot 比较原始文件字节：只加尾随空行会触发 build.stale 但不改变重建后的 sourceFingerprints。这是既有设计的可观察差异，本阶段只记录，不修改实现。",
+        "旧 dist 保护只比较递归文件的 SHA-256、manifest 原始文本、v2 pages/resources 的 bytes/sha256 与集合关系；不比较 mtime、权限、ACL，也不证明崩溃一致性。",
+        "按任务要求未运行 pnpm check、docs:check、e2e、visual；未做全站渲染/浏览器/视觉验证，也未触碰保护树或 .lock。"
+      ]
+    },
+    "C": {
+      "counts": {
+        "scenarios": 12,
+        "tests": 12,
+        "e2eTests": 8,
+        "visualTests": 4,
+        "note": "每个稳定场景 ID 对应一个 Playwright 测试；场景数 12 = 测试数 12，不代表断言数或既有 S5 用例数。"
+      },
+      "scenarios": [
+        {
+          "id": "C-BROWSER-ORDER",
+          "domain": "C",
+          "status": "passed",
+          "testFile": "tests/e2e/block-runtime-batch.spec.ts",
+          "testName": "C-BROWSER-ORDER keeps three synthetic instances in authored DOM order",
+          "coverage": "三实例按真实 DOM 顺序 F01/F02/F03；section id=block-<instanceId>；每块恰一个 h2、figure、img、figcaption；内容为同一作品的 第一张照片；图片仅 /photos/assets；实例包装 data-psb-instance 一一对应；全页 id 集合无重复。"
+        },
+        {
+          "id": "C-BROWSER-REBUILD",
+          "domain": "C",
+          "status": "passed",
+          "testFile": "tests/e2e/block-runtime-batch.spec.ts",
+          "testName": "C-BROWSER-REBUILD reverses DOM order and binds the second work after a real rebuild",
+          "coverage": "重排 + 绑定变更后 DOM 顺序变为 F03/F02/F01；figcaption 依次 第一张照片/Second binding/第一张照片；3 张图仅 2 个不同本地 URL；自动详情 /second/ 标题 Second binding、/morning/ 标题 第一张照片。"
+        },
+        {
+          "id": "C-BROWSER-NOJS",
+          "domain": "C",
+          "status": "passed",
+          "testFile": "tests/e2e/block-runtime-batch.spec.ts",
+          "testName": "C-BROWSER-NOJS serves complete SSR under /photos without scripts or unresolved tokens",
+          "coverage": "无 JS 下 3 个 SSR 实例、3 个标题、3 张图实际加载（naturalWidth>0）；页面标题与正文；content 无 {{ 或 }}；所有 [href]/[src] 除页内 # 外均以 /photos/ 开头（basePath）；请求全部同源且路径在 /photos/；html/css/avif 响应 200 且 MIME 正确；hreflang zh-CN/en 均实际 200 text/html；en 页 lang=en 且仍有 3 实例；无 data-enhancement。"
+        },
+        {
+          "id": "C-BROWSER-ENHANCE-ISOLATION",
+          "domain": "C",
+          "status": "passed",
+          "testFile": "tests/e2e/block-runtime-batch.spec.ts",
+          "testName": "C-BROWSER-ENHANCE-ISOLATION preserves SSR on sync/async failures and cleans once",
+          "coverage": "F01 同步抛错、F02 异步拒绝均 data-enhancement=failed，SSR 标题/figure/卡片与根属性恢复（hidden 被移除），各恰一个 role=status；F03 data-enhancement=ready、data-test-ready=true、data-motion=false（默认 no-preference）；模块加载 1 次、初始化 3 次；manifest 中 3 个 script 路径每个仅请求 1 次（按摘要去重）；pagehide 后 cleanup 恰 1 次（s5Cleaned=1）。测试未创建 video/audio。"
+        },
+        {
+          "id": "C-BROWSER-ENHANCE-REDUCED",
+          "domain": "C",
+          "status": "passed",
+          "testFile": "tests/e2e/block-runtime-batch.spec.ts",
+          "testName": "C-BROWSER-ENHANCE-REDUCED maps prefers-reduced-motion into the enhancement data-motion flag",
+          "coverage": "matchMedia(prefers-reduced-motion: reduce)=true；成功实例 data-motion=true（与默认 no-preference 的 false 对照），失败隔离仍为 2 failed / 1 ready。"
+        },
+        {
+          "id": "C-BROWSER-MIME-ENHANCED",
+          "domain": "C",
+          "status": "passed",
+          "testFile": "tests/e2e/block-runtime-batch.spec.ts",
+          "testName": "C-BROWSER-MIME-ENHANCED requests only loopback html/css/modules/font/image with true MIME",
+          "coverage": "实际浏览器请求：1 html、4 css、3 mjs、1 ttf、1 avif；全部响应 200，扩展名均在登记 MIME 表内（text/html、text/css、javascript、font/ttf、image/avif）；全部同源且 /photos/ 前缀、零外部请求；document.fonts 中 S5 Test 字体状态为 loaded。"
+        },
+        {
+          "id": "C-BROWSER-REVIEW",
+          "domain": "C",
+          "status": "passed",
+          "testFile": "tests/e2e/block-runtime-batch.spec.ts",
+          "testName": "C-BROWSER-REVIEW renders the real review detail with local background only",
+          "coverage": "manifest purpose=review；唯一 detail 路径加载真实块（main > [data-block-instance]=1，[data-psb-instance] 非 0）；main 页头标题 第一张照片；无 data-neutral-state=invalid；背景图为 /photos/assets/*.avif 本地 URL、不含 {{，独立 request 取回 200 image/avif；页面 content 无 {{/}}；请求同源、html/css/avif MIME 正确；manifest 全部资源实际 200 且 MIME 匹配。"
+        },
+        {
+          "id": "C-BROWSER-STATES",
+          "domain": "C",
+          "status": "passed",
+          "testFile": "tests/e2e/block-runtime-batch.spec.ts",
+          "testName": "C-BROWSER-STATES keeps neutral pages single-main, photo-free and noindex for history",
+          "coverage": "new/zero=empty、short/invalid=invalid、confirmed=insufficient、withdrawn、index=moved 七页；每页恰一个 main、恰一个中性状态、0 img/0 figure；正文无 第一张照片 与 Synthetic mechanism；无 assets/originals、无 {{/}}；noindex 仅 withdrawn 与 moved（与 build-output §9 indexable=false 契约一致），其余空/不足/无效页仍是可索引 page；moved 链接 /photos/new/index.html 实际 200；withdrawn 无去向链接。"
+        },
+        {
+          "id": "C-VISUAL-SYNTHETIC",
+          "domain": "C",
+          "status": "passed",
+          "testFile": "tests/visual/block-runtime-batch.spec.ts",
+          "testName": "C-VISUAL-SYNTHETIC synthetic batch composition",
+          "coverage": "1366x900 视口（fullPage 实际 1366x1046）、DPR1、dark、reduced-motion、zh-CN 下合成三块构图；断言 3 实例与 3 图后与 s5-batch-synthetic.png 比对；另存实际截图。"
+        },
+        {
+          "id": "C-VISUAL-NOJS",
+          "domain": "C",
+          "status": "passed",
+          "testFile": "tests/visual/block-runtime-batch.spec.ts",
+          "testName": "C-VISUAL-NOJS synthetic batch composition without scripts",
+          "coverage": "无 JS 合成页与 s5-batch-nojs.png 比对；实际截图与合成基线逐字节相同（sha256 ca9ec833…），证明该页 SSR 视觉不依赖脚本。"
+        },
+        {
+          "id": "C-VISUAL-REVIEW",
+          "domain": "C",
+          "status": "passed",
+          "testFile": "tests/visual/block-runtime-batch.spec.ts",
+          "testName": "C-VISUAL-REVIEW real exported review block composition",
+          "coverage": "manifest purpose=review、detail 页真实块渲染、无 invalid 中性态后与 s5-batch-review.png 比对（1366x1310）；真实审查图与合成机制图分列。"
+        },
+        {
+          "id": "C-VISUAL-STATES",
+          "domain": "C",
+          "status": "passed",
+          "testFile": "tests/visual/block-runtime-batch.spec.ts",
+          "testName": "C-VISUAL-STATES neutral history status page",
+          "coverage": "基线 s5-batch-states.png 固定 moved 旧地址中性页（1366x900，含「已移至新地址」文案、/photos/new/index.html 链接、noindex）；另存 insufficient/withdrawn/moved 三页实际截图但不建基线。"
+        }
+      ],
+      "commands": [
+        {
+          "command": "PSB_TEST_PORT_BASE=4640 pnpm test:e2e tests/e2e/block-runtime-batch.spec.ts",
+          "exitCode": 0,
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "note": "最终串行实跑（先 E2E）。此前两次失败见 firstFailures，均为环境瞬态与测试假设，不涉及实现。"
+        },
+        {
+          "command": "PSB_VISUAL_SCOPE=block-runtime pnpm exec playwright test -c playwright.visual.config.ts tests/visual/block-runtime-batch.spec.ts --update-snapshots=missing",
+          "exitCode": 0,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "note": "只创建缺失的 s5-batch-* 基线；既有 s5-synthetic-composition.png / s5-real-review-composition.png 未被纳入、未被写入。"
+        },
+        {
+          "command": "PSB_VISUAL_SCOPE=block-runtime pnpm test:visual tests/visual/block-runtime-batch.spec.ts",
+          "exitCode": 0,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "note": "不带 --update-snapshots 的最终比较；4/4 通过，无视觉首次失败，阈值 maxDiffPixelRatio 0.002 未改、未提高。"
+        },
+        {
+          "command": "pnpm exec prettier --write tests/e2e/block-runtime-batch.spec.ts tests/visual/block-runtime-batch.spec.ts",
+          "exitCode": 0,
+          "passed": null,
+          "failed": null,
+          "skipped": null,
+          "note": "仅格式化本阶段两个 spec；证据 JSON 写入后同样执行 prettier --write。"
+        },
+        {
+          "command": "pnpm exec eslint tests/e2e/block-runtime-batch.spec.ts tests/visual/block-runtime-batch.spec.ts",
+          "exitCode": 0,
+          "passed": null,
+          "failed": null,
+          "skipped": null,
+          "note": "0 error / 0 warning；未运行 pnpm check / docs:check（由主线程串行负责）。"
+        }
+      ],
+      "requests": {
+        "policy": "所有场景断言：每个浏览器请求 origin 等于当前夹具 origin，pathname 以 /photos/ 开头，外部请求 0；MIME 场景对每个响应断言 status=200 且 content-type 与扩展名匹配。端口为 Playwright 临时 127.0.0.1 端口，故以 pathname 记录。",
+        "observedCounts": {
+          "C-BROWSER-NOJS": {
+            "html": 1,
+            "css": 4,
+            "mjs": 0,
+            "ttf": 0,
+            "avif": 1,
+            "webp": 0,
+            "woff2": 0
+          },
+          "C-BROWSER-MIME-ENHANCED": {
+            "html": 1,
+            "css": 4,
+            "mjs": 3,
+            "ttf": 1,
+            "avif": 1,
+            "webp": 0,
+            "woff2": 0
+          },
+          "C-BROWSER-REVIEW": {
+            "html": 1,
+            "css": 2,
+            "mjs": 0,
+            "ttf": 0,
+            "avif": 1,
+            "webp": 0,
+            "woff2": 0
+          }
+        },
+        "byScenario": {
+          "C-BROWSER-NOJS": [
+            {
+              "url": "/photos/zh-CN/index.html",
+              "status": 200,
+              "mime": "text/html; charset=utf-8"
+            },
+            {
+              "url": "/photos/assets/153888a8472add94d45eb6c5871cd432ff25537ad5a6a6af0508b83645c00e0d.css",
+              "status": 200,
+              "mime": "text/css; charset=utf-8"
+            },
+            {
+              "url": "/photos/assets/ac9019a0d6f0e95aeb2c08af7b79ccc148fb35999cbfd8f67247023e1e62c370.css",
+              "status": 200,
+              "mime": "text/css; charset=utf-8"
+            },
+            {
+              "url": "/photos/assets/7f532b78f13d08cfd66cd7ee8aee35454614e2e4710f668abab0f601225f3791.css",
+              "status": 200,
+              "mime": "text/css; charset=utf-8"
+            },
+            {
+              "url": "/photos/assets/dd066aa3c26307fdfac8213473042d16c4e1cab5f56f1b055b0a554709975e74.css",
+              "status": 200,
+              "mime": "text/css; charset=utf-8"
+            },
+            {
+              "url": "/photos/assets/ebf4f635a17d-1.avif",
+              "status": 200,
+              "mime": "image/avif"
+            },
+            {
+              "url": "/photos/zh-CN/index.html（hreflang 目标，经 request fixture 另取）",
+              "status": 200,
+              "mime": "text/html; charset=utf-8"
+            },
+            {
+              "url": "/photos/en/index.html（hreflang 目标，经 request fixture 另取）",
+              "status": 200,
+              "mime": "text/html; charset=utf-8"
+            }
+          ],
+          "C-BROWSER-MIME-ENHANCED": [
+            {
+              "url": "/photos/zh-CN/index.html",
+              "status": 200,
+              "mime": "text/html; charset=utf-8"
+            },
+            {
+              "url": "/photos/assets/153888a8472add94d45eb6c5871cd432ff25537ad5a6a6af0508b83645c00e0d.css",
+              "status": 200,
+              "mime": "text/css; charset=utf-8"
+            },
+            {
+              "url": "/photos/assets/ce1a94a07dc60bb4fb31bea01b06d14928a4456f4e587ae3d2affe1100762062.css",
+              "status": 200,
+              "mime": "text/css; charset=utf-8"
+            },
+            {
+              "url": "/photos/assets/ec7dcabd2a48a10f1df7a7fac481c690a6a67d62b423dadafc2968cf55f211dd.css",
+              "status": 200,
+              "mime": "text/css; charset=utf-8"
+            },
+            {
+              "url": "/photos/assets/a660bd5a1393304cc5306cf02751879a189dc43d545ffc2a257ef862a39959ae.css",
+              "status": 200,
+              "mime": "text/css; charset=utf-8"
+            },
+            {
+              "url": "/photos/assets/2ffb2e15f889ddbeedd593e666e4395a0ac6abc1fe53bbd9d418dce916121b5f.mjs（增强 runtime）",
+              "status": 200,
+              "mime": "text/javascript; charset=utf-8"
+            },
+            {
+              "url": "/photos/assets/625f53b3d6326c0dab5510501814d4862f123125e07b40ea0f43388e2b5e1cfd.mjs（test-only 块模块）",
+              "status": 200,
+              "mime": "text/javascript; charset=utf-8"
+            },
+            {
+              "url": "/photos/assets/3390f8cb8e5ae3e8fd52500d1abf5aac706ce83e3eae2fa7e75e403d7e3b9857.mjs（boot）",
+              "status": 200,
+              "mime": "text/javascript; charset=utf-8"
+            },
+            {
+              "url": "/photos/assets/7ff3068053559ddd747bc801d3282822ecc9eafb2e574de8c2bf709a61be9dfb.ttf",
+              "status": 200,
+              "mime": "font/ttf"
+            },
+            {
+              "url": "/photos/assets/ebf4f635a17d-1.avif",
+              "status": 200,
+              "mime": "image/avif"
+            }
+          ],
+          "C-BROWSER-REVIEW": [
+            {
+              "url": "/photos/zh-CN/morning/index.html",
+              "status": 200,
+              "mime": "text/html; charset=utf-8"
+            },
+            {
+              "url": "/photos/assets/153888a8472add94d45eb6c5871cd432ff25537ad5a6a6af0508b83645c00e0d.css",
+              "status": 200,
+              "mime": "text/css; charset=utf-8"
+            },
+            {
+              "url": "/photos/assets/4630d55b6914c823d541be4f2604fc950c3af02a18a90680dfe768ffc002c8cd.css",
+              "status": 200,
+              "mime": "text/css; charset=utf-8"
+            },
+            {
+              "url": "/photos/assets/ebf4f635a17d-1.avif",
+              "status": 200,
+              "mime": "image/avif"
+            }
+          ]
+        },
+        "notes": [
+          ".webp / .woff2 在本批夹具中没有实际产物或请求，MIME 表虽支持但不虚构覆盖；实际图片为 avif，字体为 test-only ttf。",
+          "C-BROWSER-STATES 只断言 7 次导航与 moved 链接 200，不把状态页纳入 MIME 全量断言。",
+          "增强模块 3 个 script 路径各被请求恰 1 次；s5Loads=1、s5Inits=3，证明按摘要（URL）去重、三实例各自初始化。"
+        ]
+      },
+      "screenshots": {
+        "environment": {
+          "config": "playwright.visual.config.ts（PSB_VISUAL_SCOPE=block-runtime，project block-runtime）",
+          "viewport": "1366x900",
+          "deviceScaleFactor": 1,
+          "colorScheme": "dark",
+          "reducedMotion": "reduce",
+          "locale": "zh-CN",
+          "timezone": "Asia/Shanghai",
+          "workers": 1,
+          "maxDiffPixelRatio": 0.002,
+          "note": "dark 为配置口径；中性 chrome 自身使用不透明白底与系统字体，截图实际呈浅色。fullPage 高度按内容为 1046 / 1310 / 900。"
+        },
+        "baselines": [
+          {
+            "name": "s5-batch-synthetic.png",
+            "path": "tests/visual/baselines/s5-batch-synthetic.png",
+            "width": 1366,
+            "height": 1046,
+            "bytes": 22233,
+            "sha256": "ca9ec83396be0563205c51ca9a763c613240367533e25f856dad497bded5b211",
+            "actualPath": "test-results/block-runtime-batch-C-VISU-e7afe-synthetic-batch-composition-block-runtime/s5-batch-synthetic-actual.png",
+            "scenario": "C-VISUAL-SYNTHETIC"
+          },
+          {
+            "name": "s5-batch-nojs.png",
+            "path": "tests/visual/baselines/s5-batch-nojs.png",
+            "width": 1366,
+            "height": 1046,
+            "bytes": 22233,
+            "sha256": "ca9ec83396be0563205c51ca9a763c613240367533e25f856dad497bded5b211",
+            "actualPath": "test-results/block-runtime-batch-C-VISU-55619-composition-without-scripts-block-runtime/s5-batch-nojs-actual.png",
+            "scenario": "C-VISUAL-NOJS"
+          },
+          {
+            "name": "s5-batch-review.png",
+            "path": "tests/visual/baselines/s5-batch-review.png",
+            "width": 1366,
+            "height": 1310,
+            "bytes": 63334,
+            "sha256": "5b20f4ab65de586d14d4b39cb7ee589fa7a7acf67dec8a3685674ea136325ea3",
+            "actualPath": "test-results/block-runtime-batch-C-VISU-fb357-ed-review-block-composition-block-runtime/s5-batch-review-actual.png",
+            "scenario": "C-VISUAL-REVIEW"
+          },
+          {
+            "name": "s5-batch-states.png",
+            "path": "tests/visual/baselines/s5-batch-states.png",
+            "width": 1366,
+            "height": 900,
+            "bytes": 18498,
+            "sha256": "936410d58d03fb385cdddf7ed3a1f72cd06f6dfe8773a816683bff89e6feb551",
+            "actualPath": "test-results/block-runtime-batch-C-VISU-ed789-neutral-history-status-page-block-runtime/s5-batch-states-baseline-actual.png",
+            "scenario": "C-VISUAL-STATES"
+          }
+        ],
+        "additionalActuals": [
+          {
+            "path": "test-results/block-runtime-batch-C-VISU-ed789-neutral-history-status-page-block-runtime/s5-batch-states-insufficient-actual.png",
+            "width": 1366,
+            "height": 900,
+            "bytes": 13545,
+            "sha256": "91fff60f127d3b7f3f9ac74d768e626255012b831f7a388812fad98f9eeec6e3",
+            "note": "insufficient 中性页实际截图，不建基线。"
+          },
+          {
+            "path": "test-results/block-runtime-batch-C-VISU-ed789-neutral-history-status-page-block-runtime/s5-batch-states-withdrawn-actual.png",
+            "width": 1366,
+            "height": 900,
+            "bytes": 15911,
+            "sha256": "402583d36571f51680bcf69a75235b3c77c743257afb310ecd810bf2ba7c94bf",
+            "note": "withdrawn 中性页实际截图，不建基线。"
+          },
+          {
+            "path": "test-results/block-runtime-batch-C-VISU-ed789-neutral-history-status-page-block-runtime/s5-batch-states-moved-actual.png",
+            "width": 1366,
+            "height": 900,
+            "bytes": 18498,
+            "sha256": "936410d58d03fb385cdddf7ed3a1f72cd06f6dfe8773a816683bff89e6feb551",
+            "note": "moved 中性页实际截图，与 s5-batch-states.png 相同，不另建基线。"
+          },
+          {
+            "path": "test-results/block-runtime-batch-C-VISU-ed789-neutral-history-status-page-block-runtime/s5-batch-states-actual.png",
+            "width": 1366,
+            "height": 900,
+            "bytes": 18498,
+            "sha256": "936410d58d03fb385cdddf7ed3a1f72cd06f6dfe8773a816683bff89e6feb551",
+            "note": "Playwright 对 s5-batch-states.png 产生的实际图（= moved 基线内容）。"
+          }
+        ],
+        "reviewActualDifference": "s5-batch-review-actual.png 为 page.screenshot 产物（63342 bytes），与 toHaveScreenshot 基线（63334 bytes）差 8 字节：toHaveScreenshot 应用 animations:disabled / caret:hide，page.screenshot 不应用；尺寸与通过两次比较的基线一致，未用实际图替换基线。",
+        "existingBaselines": {
+          "s5-synthetic-composition.png": "未运行 block-composed.spec，未写入；本轮测量 sha256=ca9ec83396be0563205c51ca9a763c613240367533e25f856dad497bded5b211，与新 s5-batch-synthetic.png / s5-batch-nojs.png 相同。",
+          "s5-real-review-composition.png": "未运行 block-composed.spec，未写入；本轮测量 sha256=5b20f4ab65de586d14d4b39cb7ee589fa7a7acf67dec8a3685674ea136325ea3，与新 s5-batch-review.png 相同。",
+          "conclusion": "新增基线名为 s5-batch-*，字节与继承 S5 基线重合只说明渲染确定性；没有覆盖、删除或重命名既有基线。"
+        },
+        "visualFlow": "先 --update-snapshots=missing 只写缺失基线；用 Read 逐张核对内容与尺寸（1366 宽，fullPage 高 1046/1310/900）；再不带 --update-snapshots 重跑 4/4 通过；未提高阈值、未更新基线。"
+      },
+      "firstFailures": [
+        {
+          "when": "2026-11-05 首次 E2E 实跑",
+          "command": "PSB_TEST_PORT_BASE=4640 pnpm test:e2e tests/e2e/block-runtime-batch.spec.ts",
+          "exitCode": 1,
+          "result": "0 passed / 1 failed / 7 did not run；beforeAll 创建 s5-batch-e2e 时 EPERM: rename project.json.tmp -> project.json",
+          "diagnosis": "Windows 文件句柄/杀软扫描瞬态，发生在写盘原子 rename；非实现缺陷。",
+          "fix": "原样重跑，无代码或夹具修改，7/8 通过后继续；后续同一失败未复现。"
+        },
+        {
+          "when": "2026-11-05 第二次 E2E 实跑",
+          "command": "PSB_TEST_PORT_BASE=4640 pnpm test:e2e tests/e2e/block-runtime-batch.spec.ts",
+          "exitCode": 1,
+          "result": "7 passed / 1 failed；C-BROWSER-REVIEW 的 locator('main h1') 命中 2 个元素（页面标题 第一张照片 与块内 Linear Gradation），strict mode violation",
+          "diagnosis": "测试假设错误：真实审查块自带 h1，页面标题在 neutral chrome 页头 div 内。",
+          "fix": "只改本阶段测试断言为 main > .psb-page-heading h1；不改实现/夹具。随后 8/8 通过。"
+        }
+      ],
+      "realVsSynthetic": {
+        "synthetic": [
+          "C-BROWSER-ORDER / C-BROWSER-REBUILD / C-BROWSER-NOJS / C-BROWSER-MIME-ENHANCED / C-BROWSER-ENHANCE-* 与 C-VISUAL-SYNTHETIC / C-VISUAL-NOJS 使用 test-only 合成块 s5-synthetic 与自绘 1px 资源，经真实 CLI build --no-commit / planner / writer 产出。",
+          "合成图只证明宿主机制（顺序、重复实例、SSR、增强隔离、CSS 作用域、资源与 MIME），不是站长设计，也不能证明任何源稿视觉一致性。"
+        ],
+        "realReview": [
+          "C-BROWSER-REVIEW / C-VISUAL-REVIEW 使用 fp-new-25 的 S4 真实声明（85 条 review-only 之一）经真实 loader、v2 planner、writeLocale preview 与浏览器渲染；manifest purpose=review。",
+          "背景为本地 avif、无 {{；缺原始字体/图标字形/许可，截图呈 fallback，不能作为生产准入或人工视觉通过，不能宣称源稿视觉等价。"
+        ],
+        "states": [
+          "C-BROWSER-STATES / C-VISUAL-STATES 由合成项目布局真实产出 empty/insufficient/invalid/withdrawn/moved 中性产物；withdrawn 与 moved-alias 的 noindex 与 indexable=false 沿用 build-output §9 契约，empty/insufficient/invalid 仍是可索引 page。",
+          "中性页无旧照片正文、无原图路径、唯一 main；不是真实撤下/迁址项目的业务验收。"
+        ],
+        "separation": "真实审查图（s5-batch-review.png）与合成机制图（s5-batch-synthetic.png / s5-batch-nojs.png）分列；状态页单独为 s5-batch-states.png。"
+      },
+      "fontLimits": {
+        "testFont": "tests/support/s5-test.ttf（1000 bytes，sha256 7ff3068053559ddd747bc801d3282822ecc9eafb2e574de8c2bf709a61be9dfb）只在 C-BROWSER-* enhanced 夹具使用：实际请求 1 次、content-type font/ttf、FontFace 状态 loaded。它不是源稿字体。",
+        "visualFonts": [
+          "合成与状态基线只使用 neutral chrome 的 system-ui, sans-serif 与浏览器本地 fallback；页面没有 @font-face 请求，未加载测试字体。",
+          "真实审查基线使用审查块 CSS 声明的原字体名，但产物不含原始字体文件，实际为系统 fallback；字形/字重与源稿不可能等价。",
+          "视觉基线是 Windows 本机字体栈产物（配置只认 Windows 基线）；换机器字体差异不得靠提高阈值或更新基线掩盖。"
+        ],
+        "claim": "测试字体与任何视觉基线都不得用于宣称源稿视觉等价；本阶段未下载字体、未修改字体锁与许可结论。"
+      }
+    }
+  },
+  "notApplicable": [
+    {
+      "domain": "A",
+      "item": "context 声明同页重复实例的内容差异",
+      "reason": "context 只允许 current-work/members，两个实例必然共享同一当前作品；只断言两侧内容相同、实例 ID 与命名空间独立。"
+    },
+    {
+      "domain": "C",
+      "item": "提高像素阈值：未发生，阈值保持 0.002。",
+      "reason": "按用户约束与既有验收口径不适用。"
+    },
+    {
+      "domain": "C",
+      "item": "更新既有基线：未发生；只新增 s5-batch-* 基线。",
+      "reason": "按用户约束与既有验收口径不适用。"
+    },
+    {
+      "domain": "C",
+      "item": "源稿视觉等价声明：不适用，证据中明确否定。",
+      "reason": "按用户约束与既有验收口径不适用。"
+    }
+  ],
+  "notExecuted": [
+    {
+      "domain": "A",
+      "item": "浏览器、视觉、资源写盘与生产构建",
+      "reason": "由 B/C 与主线程门禁覆盖。"
+    },
+    {
+      "domain": "B",
+      "item": "真实网络、正式 registry、真实摄影原片与 85 个 review-only 块全集",
+      "reason": "使用合成 approved 夹具与隔离临时目录；不写生产资源。"
+    },
+    {
+      "domain": "C",
+      "item": "85 个 review-only 块的全量浏览器/视觉",
+      "reason": "浏览器只验证合成机制与 fp-new-25 真实 review 代表块；全量 SSR 在 A。"
+    },
+    {
+      "domain": "C",
+      "item": ".webp / .woff2 实际请求 MIME",
+      "reason": "本批夹具只产出 avif 与 test-only ttf；不虚构覆盖。"
+    },
+    {
+      "domain": "ALL",
+      "item": "原始 12 份脚本执行/接入",
+      "reason": "未获执行许可；增强只验证宿主机制。"
+    },
+    {
+      "domain": "ALL",
+      "item": "真实源稿配对视觉、原字体/字形与人工视觉验收",
+      "reason": "字体与许可缺口仍在，合成/真实 review 图不能替代。"
+    },
+    {
+      "domain": "ALL",
+      "item": "desktop e2e",
+      "reason": "本阶段未修改桌面装配。"
+    },
+    {
+      "domain": "ALL",
+      "item": "S6 / S7 / 生产发布",
+      "reason": "不属于本阶段。"
+    }
+  ],
+  "isolation": {
+    "productionRegistry": {
+      "blocks": 0,
+      "compositions": 0,
+      "fonts": 0,
+      "provenance": "quarantined"
+    },
+    "reviewOnlyDeclarations": 85,
+    "rejectedBlocks": 16,
+    "rejectedBlocksReadAsSuccessInput": 0,
+    "originalScriptsExecuted": 0,
+    "fontsDownloaded": 0,
+    "networkRequestsOutsideLoopback": 0,
+    "protectedTreeFiles": 693,
+    "productionApproved": 0
+  },
+  "gates": "实际门禁命令、退出码、通过数与首次失败见 docs/dev/w16-s5-cost-evidence.md。"
+}

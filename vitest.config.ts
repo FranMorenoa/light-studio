@@ -24,6 +24,11 @@ export default defineConfig({
     // 默认 5s 会造成与用例逻辑无关的超时失败；放宽到 30s，只影响慢机器，不改变断言。
     testTimeout: 30_000,
     hookTimeout: 30_000,
+    // r111（用户已拍板）：默认并发在 32 逻辑 CPU / Windows Defender 下会把
+    // migration-history、F-GIT-02 等真实 Git 用例推到 20–30s 边界；固定 8 个
+    // worker 后同一套用例在 8 workers 下全绿（155.99s，默认约 140s 测试段）。
+    // 这是测试并发上限，不改任何用例超时/断言/范围。
+    maxWorkers: 8,
     // `tests/perf/` 是 G-12 的测量脚本，会真构建一遍样本，只在人工跑
     // `pnpm perf:measure` 时执行（performance.md §3.4：不进 pnpm check）。
     exclude: ['node_modules/**', 'tests/.tmp/**', 'tests/e2e/**', 'tests/perf/**', '**/dist/**'],

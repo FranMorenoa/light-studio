@@ -1,0 +1,17 @@
+{
+  "id": "hl-new-50",
+  "kind": "custom",
+  "name": {
+    "zh-CN": "新批 50 · 巨字 7.2vw 视口宽",
+    "en-US": "NEW 50 · 巨字 7.2vw 视口宽"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "headline",
+    "copiedFrom": "apps/site-runtime/templates/headline-monolith/layouts/hl-new-50.html",
+    "sha256": {
+      "html": "0b33e79e85296e69daa7718c4288140c4cb1fa4a2ba29cac6fc8f5199308b176",
+      "css": "dc62c750c4580eb62407013401dd4c1e76d6cf74a7f7a48c13eaa69200e1ac70"
+    }
+  }
+}

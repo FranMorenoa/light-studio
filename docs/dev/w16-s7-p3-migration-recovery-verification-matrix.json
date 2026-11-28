@@ -1,0 +1,979 @@
+{
+  "sliceId": "w16-s7-p3-migration-recovery-verification",
+  "title": "G05/G06/G07 迁移持久化与恢复边界事实核对矩阵",
+  "date": "2026-11-16",
+  "head": "ef29e08581c124ae2ff48f40c2bfced289c624a0",
+  "branch": "feat/w16-s7-p3-migration-recovery-verification",
+  "purpose": "一次合并核对：权威已定哪些、实现实际做什么、现有测试证明到哪、哪些差额才需要后续产品/架构处理。零产品源码改动、零新增测试、不裁 Q05/Q06/Q07/Q08。",
+  "evidenceTiers": {
+    "fact": "来源文件当前行可复核的事实",
+    "inference": "由事实合成的推断，不冒充实跑",
+    "suggestion": "非裁决的建议，仅供主对话参考"
+  },
+  "authorityTiers": {
+    "frozen-spec": "冻结规格（project-layout/data-model 等，status: frozen）",
+    "decision": "ADR 决策（ADR-0061 D-201 / ADR-0078 D-227）",
+    "design-doc": "W16 设计文档（非冻结）",
+    "implementation-plan": "W16 实施计划（非冻结）",
+    "http-contract": "studio-http.md 接口契约",
+    "cli-contract": "skill-commands.md 命令契约",
+    "code": "当前实现源码（行号 2026-11-16 实核）",
+    "existing-test": "既有测试（本轮复跑，零改）",
+    "inherited-acceptance": "已验收片的管理验收记录"
+  },
+  "sixFileRerun": {
+    "command": "pnpm exec vitest run tests/unit/project-io/migration.test.ts tests/unit/project-io/migration-recovery.test.ts tests/unit/project-io/migration-commit-consistency.test.ts tests/unit/studio/server/migration.test.ts tests/unit/project-io/open-readonly-boundary.test.ts tests/unit/studio/server/open-readonly-boundary.test.ts --reporter=verbose",
+    "exit": 0,
+    "testFiles": 6,
+    "passed": 40,
+    "perFile": {
+      "migration.test.ts": 4,
+      "migration-recovery.test.ts": 13,
+      "migration-commit-consistency.test.ts": 8,
+      "studio-migration.test.ts": 2,
+      "open-readonly-library.test.ts": 7,
+      "open-readonly-studio.test.ts": 6
+    },
+    "log": "C:/Users/fzp/AppData/Local/Temp/w16-migration-recovery-verification-20261116/logs/10-six-files.log"
+  },
+  "scope": {
+    "G05": [
+      "T-G05-01",
+      "T-G05-02",
+      "T-G05-03",
+      "T-G05-04",
+      "T-G05-05",
+      "T-G05-06",
+      "T-G05-07",
+      "T-G05-08",
+      "T-G05-09"
+    ],
+    "G06": ["T-G06-01", "T-G06-02", "T-G06-03", "T-G06-04", "T-G06-05", "T-G06-06"],
+    "G07": [
+      "T-G07-01",
+      "T-G07-02",
+      "T-G07-03",
+      "T-G07-04",
+      "T-G07-05",
+      "T-G07-06",
+      "T-G07-07",
+      "T-G07-08",
+      "T-G07-09",
+      "T-G07-10",
+      "T-G07-11",
+      "T-G07-12",
+      "T-G07-13"
+    ]
+  },
+  "entries": [
+    {
+      "id": "T-G05-01",
+      "group": "G05",
+      "topic": "冻结规格对迁移持久化的要求",
+      "authorityTier": "frozen-spec",
+      "source": [
+        {
+          "file": "docs/specs/project-layout.md",
+          "lines": "256-278",
+          "anchor": "migrations/<migrationId>/"
+        }
+      ],
+      "statement": "project-layout §15：migrations/<migrationId>/ 存「已确认迁移的记录与可恢复快照」，进 Git；约束列明「由工具生成；成功后保留摘要，失败/中断不删除现场；不能代替 Git commit」。迁移按「preimage → 临时副本 → schema/引用/资源校验 → 原子替换 → Git 记录」顺序执行，任何进程中断都不自动解锁、不自动清理 migrations/（275 行）。",
+      "evidenceTier": "fact",
+      "tests": [],
+      "limitations": "规格与设计材料对实际备份位置口径不一（见 T-G05-03 的 Q05 分叉）；§15 的「preimage/」子目录画在 migrations/<id>/ 下（264 行），与实现把 preimage 放 .txn 不一致。",
+      "relatedQuestions": ["Q05", "Q06"]
+    },
+    {
+      "id": "T-G05-02",
+      "group": "G05",
+      "topic": "设计材料对迁移持久化的说法",
+      "authorityTier": "design-doc",
+      "source": [
+        {
+          "file": "docs/dev/w16-block-page-style-design.md",
+          "lines": "184",
+          "anchor": "在 `.txn/<id>` 记录带摘要的 preimage/写清单"
+        }
+      ],
+      "statement": "设计文档事务段：取锁后在 .txn/<id> 记录带摘要的 preimage/写清单 → 暂存全部 v2 文件并验证 → 原子切换 project.json 版本最后完成 → 记录恢复点；崩溃重开先恢复事务、不自动解锁；不自动 git reset；迁移记录落 migrations/<id>.json（仅元数据与映射，进 Git），实际备份在 .txn，不得把照片复制进 Git。",
+      "evidenceTier": "fact",
+      "tests": [],
+      "limitations": "设计文档非冻结；其中「迁移记录落 migrations/<id>.json」与冻结规格/实现的 migrations/<id>/manifest.json 是同一意图的两种书写。设计口径与冻结规格 §15 图示的 preimage 位置存在已知分叉（Q05 线索）。",
+      "relatedQuestions": ["Q05"]
+    },
+    {
+      "id": "T-G05-03",
+      "group": "G05",
+      "topic": "apply 真实 preimage 路径",
+      "authorityTier": "code",
+      "source": [
+        {
+          "file": "packages/project-io/src/migration.ts",
+          "lines": "514-542",
+          "anchor": "preimage', 'project.json"
+        },
+        {
+          "file": "packages/project-io/src/paths.ts",
+          "lines": "30,97-100,112-125",
+          "anchor": "TXN_DIR_NAME"
+        }
+      ],
+      "statement": "applyProjectMigration 在锁内先把迁移前原文写入 .txn/<migrationId>/preimage/project.json 与 .txn/<migrationId>/preimage/content/pages/<ULID>.md（逐文件 writeTextAtomic 原子写），事务清单 files[].preimagePath 记录 'preimage/project.json' 与 'preimage/<页相对路径>'。.txn 由 paths.ts 的 TXN_DIR_NAME/txnDirPath 定义。实现中 migrations/ 目录只有审计 manifest.json，不含 preimage/ 子目录。",
+      "evidenceTier": "fact",
+      "tests": [
+        {
+          "name": "recovers a mid-write crash across project and pages byte-exactly",
+          "file": "tests/unit/project-io/migration-recovery.test.ts",
+          "runThisRound": true
+        }
+      ],
+      "limitations": "preimage 只覆盖迁移文件集（project.json + content/pages/*.md），不备份 assets/（照片本来就只读不写，无需 preimage，见 T-G05-08）。",
+      "relatedQuestions": ["Q05"]
+    },
+    {
+      "id": "T-G05-04",
+      "group": "G05",
+      "topic": "事务 manifest 逐字段引用",
+      "authorityTier": "code",
+      "source": [
+        {
+          "file": "packages/project-io/src/migration.ts",
+          "lines": "94-100,339-344,529-545",
+          "anchor": "interface TransactionManifest"
+        }
+      ],
+      "statement": "事务记录 .txn/<migrationId>/manifest.json，stableJson 序列化、writeTextAtomic 原子写。字段：schemaVersion:1；migrationId（UUID）；status: 'prepared' | 'writing' | 'committed' | 'failed' | 'recovered'；files: [{relativePath, sourceSha256, nextSha256, preimagePath}]；可选 error（仅 failed 时写入）。状态序列：apply 开场写 prepared，随后改写 writing，迁移文件全部落盘后写 committed。",
+      "evidenceTier": "fact",
+      "tests": [
+        {
+          "name": "applies the confirmed migration under the lock and leaves a readable v2 project",
+          "file": "tests/unit/project-io/migration.test.ts",
+          "runThisRound": true
+        }
+      ],
+      "limitations": "manifest 不含时间戳、不含计划 summary（summary 只进审计 manifest）。",
+      "relatedQuestions": ["Q05"]
+    },
+    {
+      "id": "T-G05-05",
+      "group": "G05",
+      "topic": "审计 manifest 逐字段引用与提交点语义",
+      "authorityTier": "code",
+      "source": [
+        {
+          "file": "packages/project-io/src/migration.ts",
+          "lines": "102-110,547-585",
+          "anchor": "interface CommittedMigrationManifest"
+        }
+      ],
+      "statement": "审计记录 migrations/<migrationId>/manifest.json 字段：schemaVersion:1；migrationId；from:1；to:2；status:'applied'；files（与事务清单同构同序）；summary {pageCount, moduleCount, legacyBodyCount, legacyLayoutCount}。审计落盘即迁移实质完成（提交点）：其后的错误不再回滚，改为重试事务 committed 标记；重试失败保留现场（审计 applied + 盘面 v2 + 事务 writing）交 recover 收尾。这是 G08 修复后的现状。",
+      "evidenceTier": "fact",
+      "tests": [
+        {
+          "name": "a failed commit-marker write after the audit retries and still reports applied",
+          "file": "tests/unit/project-io/migration-commit-consistency.test.ts",
+          "runThisRound": true
+        },
+        {
+          "name": "a persistently failing commit-marker write keeps the migrated disk and recovers to committed",
+          "file": "tests/unit/project-io/migration-commit-consistency.test.ts",
+          "runThisRound": true
+        }
+      ],
+      "limitations": "审计不含 Git 提交号（没有 Git 操作，见 T-G06-01）。",
+      "relatedQuestions": ["Q05", "Q06"]
+    },
+    {
+      "id": "T-G05-06",
+      "group": "G05",
+      "topic": "实际 gitignore 来源和作用域",
+      "authorityTier": "code",
+      "source": [
+        {
+          "file": "packages/skill-cli/src/commands/init.ts",
+          "lines": "76-86,276-279",
+          "anchor": "GITIGNORE_TEXT"
+        },
+        {
+          "file": "packages/project-io/src/layout.ts",
+          "lines": "171-178",
+          "anchor": "ensureProjectLayout"
+        },
+        {
+          "file": "packages/project-io/src/trash.ts",
+          "lines": "216-224",
+          "anchor": "ensureTrashGitignoreLine"
+        }
+      ],
+      "statement": ".gitignore 由 psb init 写入（init.ts GITIGNORE_TEXT，writeTextAtomic）：内容为 1 行注释 + 7 条忽略规则，共 8 个非空行、末尾带换行——'# 由 psb init 生成（project-layout.md §10）'、.lock、.txn/、.drafts/、.studio/、.trash/、dist/、assets/originals/。ensureProjectLayout 只建目录不写 gitignore；.trash/ 行另有 ensureTrashGitignoreLine 幂等补写。migrations/ 与 compositions/ 不在忽略清单——按冻结规格应进 Git。",
+      "evidenceTier": "fact",
+      "tests": [],
+      "limitations": "本片不实测 Git add/commit 行为；「不在忽略清单」是从 gitignore 内容直接可读的事实，不等于「已被提交」的实跑证明（自动提交面与入历史路径分列见 T-G06-04）。",
+      "relatedQuestions": ["Q05", "Q06"]
+    },
+    {
+      "id": "T-G05-07",
+      "group": "G05",
+      "topic": "哪些内容可能包含用户正文/元数据",
+      "authorityTier": "code",
+      "source": [
+        {
+          "file": "packages/project-io/src/migration.ts",
+          "lines": "293-304,316-319,94-110",
+          "anchor": "sourceText: page.rawText"
+        }
+      ],
+      "statement": "页面 preimage/迁移后文本都是页文件原文或 writeFrontMatter 产物：frontmatter 含标题、地址、导航等元数据，body 是用户 markdown 正文——v1 与 v2 文本都可能包含用户正文。project.json 的 preimage 与 v2 版本含站点元数据（site/settings/navigation/addresses）。事务与审计 manifest 只含相对路径、sha256 指纹与计数摘要，不含正文文本。",
+      "evidenceTier": "inference",
+      "tests": [
+        {
+          "name": "plans system legacy blocks and preserves body/layout metadata",
+          "file": "tests/unit/project-io/migration.test.ts",
+          "runThisRound": true
+        }
+      ],
+      "limitations": "「正文/元数据分类」按文件内容形状推断（页文件=frontmatter+markdown，project.json=设置），矩阵如实标注为 inference；未做逐字段隐私评估（这正是 Q05 missing 的证据缺口）。",
+      "relatedQuestions": ["Q05"]
+    },
+    {
+      "id": "T-G05-08",
+      "group": "G05",
+      "topic": "迁移是否含照片（直接依据）",
+      "authorityTier": "code",
+      "source": [
+        {
+          "file": "packages/project-io/src/migration.ts",
+          "lines": "515-528,267-333",
+          "anchor": "relativePath: 'project.json'"
+        }
+      ],
+      "statement": "直接依据：apply 的事务清单 files 恰由两条来源构造——project.json 一条 + plan.pages 逐页一条（路径形如 content/pages/<ULID>.md）；planProjectMigration 只读 project 与 content/pages/，全程不触 assets/。迁移不复制、不移动、不回滚任何照片字节；照片回滚例外由既有测试单独保证（见 T-G07-10 的资产例）。",
+      "evidenceTier": "fact",
+      "tests": [
+        {
+          "name": "applied migration preserves addresses, body anchors and original assets; fingerprints match disk",
+          "file": "tests/unit/project-io/migration-recovery.test.ts",
+          "runThisRound": true
+        },
+        {
+          "name": "A-UNIT-05 asset bytes replaced after a restore are never rolled back",
+          "file": "tests/unit/project-io/migration-recovery.test.ts",
+          "runThisRound": true
+        }
+      ],
+      "limitations": "「不触 assets/」指迁移事务本身；导入/构建等其他链路对 assets 的写入不在本片范围。",
+      "relatedQuestions": ["Q05"]
+    },
+    {
+      "id": "T-G05-09",
+      "group": "G05",
+      "topic": "跨机/克隆恢复未实测",
+      "authorityTier": "existing-test",
+      "source": [
+        {
+          "file": "tests/unit/project-io/open-readonly-boundary.test.ts",
+          "lines": "510-524",
+          "anchor": "G14 库层 F：真实 Git 基线"
+        }
+      ],
+      "statement": "全仓没有任何测试模拟新机器克隆（clone/搬迁包）后的迁移恢复；Git 轴既有证据只有 G14 的 L6/S5（真实 git init+commit 基线下 read/plan 后 HEAD/status/index 不变），不覆盖 apply/recover。跨机/克隆恢复记 unknown——不从「.txn/ 在 gitignore 里」直接冒充完整克隆实验。",
+      "evidenceTier": "fact",
+      "tests": [
+        {
+          "name": "L6 init+config+add+commit 后 read / plan 各自比较 HEAD、status 原字节、index 与源快照",
+          "file": "tests/unit/project-io/open-readonly-boundary.test.ts",
+          "runThisRound": true
+        }
+      ],
+      "limitations": "unknown 不是「不可能有问题」，是「当前证据不存在」；补此项需要新立项（跨机实验不在本片写域）。",
+      "relatedQuestions": ["Q05", "Q07"]
+    },
+    {
+      "id": "T-G06-01",
+      "group": "G06",
+      "topic": "迁移成功后真实调用链有无 Git 操作（迁移链本身）",
+      "authorityTier": "code",
+      "source": [
+        { "file": "packages/project-io/src/migration.ts", "lines": "8-21", "anchor": "import" },
+        { "file": "apps/studio/src/server/state.ts", "lines": "26,396-410", "anchor": "gitLog" },
+        {
+          "file": "packages/skill-cli/src/commands/content-shared.ts",
+          "lines": "37-76",
+          "anchor": "export async function commitChanges"
+        },
+        {
+          "file": "packages/skill-cli/src/commands/build-shared.ts",
+          "lines": "701-764",
+          "anchor": "export async function recordInputs"
+        },
+        {
+          "file": "packages/git-service/src/service.ts",
+          "lines": "58-67",
+          "anchor": "export function createGitService"
+        },
+        {
+          "file": "packages/git-service/src/commands.ts",
+          "lines": "133-169",
+          "anchor": "export async function gitCommit"
+        },
+        {
+          "file": "packages/project-io/src/project.ts",
+          "lines": "9-12",
+          "anchor": "export const SUPPORTED_SCHEMA_VERSION = 1"
+        },
+        {
+          "file": "packages/skill-cli/src/project.ts",
+          "lines": "371-395",
+          "anchor": "export async function versionGate"
+        },
+        {
+          "file": "packages/skill-cli/src/commands/build.ts",
+          "lines": "57-70",
+          "anchor": "if (await isBlockProject(root)) return await runBlockBuild(ctx, input);"
+        },
+        {
+          "file": "packages/skill-cli/src/block-source.ts",
+          "lines": "31-37",
+          "anchor": "export async function isBlockProject"
+        },
+        {
+          "file": "packages/skill-cli/src/commands/block-build.ts",
+          "lines": "379-389",
+          "anchor": "const recorded = await recordInputs(ctx, {"
+        }
+      ],
+      "statement": "搜索范围：packages/ 与 apps/ 全部非测试源码。**迁移链本身零 Git 操作**（静态事实，本条主体）：project-io/migration.ts 的 plan/apply/recover 与 Studio 的 StudioMigration/路由/UI 均不 import @psb/git-service、无任何 add/commit——迁移 apply/recover 成功路径上没有 add、没有 commit、没有 status 刷新（G14 L6/S5 证明的 read/plan 零 Git 变化不覆盖此路径）。产品的提交助手与调用链分列（均非迁移链的一部分）：①psb init 首提交（init.ts commitInitial→gitCommit）；②content/link 写命令的 commitChanges（content-shared.ts:37-76，noCommit=false 且本次点名路径有 dirty 时 service.commit；content.ts:398/554/728/839 与 link.ts:134/203/281/424 复用，点名路径逐命令各异）；③recordInputs（build-shared.ts:701-764，noCommit=false 且输入侧有 dirty 时提交，输入侧=project.json+content/+templates/ 目录级；legacy build 分支 build.ts:110、publish.ts:246、板块分支 block-build.ts:383 三处接线）。**add 与 commit 分层（R1-followup）**：GitService 门面（service.ts:58-67）的 commit = gitAdd('-- paths')（commands.ts:133-138,160-163）+ 普通 git commit --quiet --file -（commands.ts:165-169）——paths 只决定本次主动 add 什么，最终提交对已有暂存无隔离（无 --only/pathspec/临时 index）。**v2 可达性分层（R1-followup）**：SUPPORTED_SCHEMA_VERSION=1（project-io/project.ts:12），versionGate/loadLayers（skill-cli/project.ts:372-395）使 content/link/publish 对合法 v2 盘面在提交前即被拒绝；build 在版本门之前先分派 isBlockProject（build.ts:65；block-source.ts:31-37：schemaVersion=2 且 styleFamily 存在）→ 板块分支构建成功且提交条件满足时可达 recordInputs（block-build.ts:383）。",
+      "evidenceTier": "fact",
+      "tests": [
+        {
+          "name": "六文件复跑中四个迁移相关文件合计 27 例（migration 4 + recovery 13 + commit-consistency 8 + studio migration 2）",
+          "command": "见 sixFileRerun",
+          "runThisRound": true
+        }
+      ],
+      "limitations": "静态源码事实 + 复跑；未在真树真实用户项目上实跑 apply 后查 git status（执行令禁止新增 apply 实验）。管理反证引 build-shared.ts:711-754，本树实核 recordInputs 起于 701（701-749，inputPaths 751、isInputPath 757-764），按实核为准。",
+      "relatedQuestions": ["Q06"]
+    },
+    {
+      "id": "T-G06-02",
+      "group": "G06",
+      "topic": "「迁移已落盘」层",
+      "authorityTier": "code",
+      "source": [
+        {
+          "file": "packages/project-io/src/migration.ts",
+          "lines": "547-567",
+          "anchor": "审计 manifest 落盘即迁移实质完成"
+        }
+      ],
+      "statement": "apply 成功 = 盘面上逐页 v2 文本与 project.json v2 已原子写 + 审计/事务标记落盘。这是纯盘面事实，与 Git 无关。",
+      "evidenceTier": "fact",
+      "tests": [
+        {
+          "name": "applies the confirmed migration under the lock and leaves a readable v2 project",
+          "file": "tests/unit/project-io/migration.test.ts",
+          "runThisRound": true
+        }
+      ],
+      "limitations": "无",
+      "relatedQuestions": ["Q06"]
+    },
+    {
+      "id": "T-G06-03",
+      "group": "G06",
+      "topic": "「审计存在」层",
+      "authorityTier": "code",
+      "source": [
+        {
+          "file": "packages/project-io/src/migration.ts",
+          "lines": "554-563",
+          "anchor": "status: 'applied'"
+        },
+        { "file": "docs/specs/project-layout.md", "lines": "271", "anchor": "成功后保留摘要" }
+      ],
+      "statement": "迁移成功后 migrations/<migrationId>/manifest.json（status applied + files + summary）存在且按冻结规格应进 Git、成功后保留摘要。审计的存在不依赖 Git。",
+      "evidenceTier": "fact",
+      "tests": [
+        {
+          "name": "recovers the audit-applied/txn-writing window to committed without rollback",
+          "file": "tests/unit/project-io/migration-commit-consistency.test.ts",
+          "runThisRound": true
+        }
+      ],
+      "limitations": "测试断言的是审计文件存在与内容。add/commit 分层（R1-followup 反证后收窄）：助手不会主动 add migrations 审计（commitChanges 点名路径与 recordInputs 输入侧都不含 migrations/）；但最终 git commit 对已有暂存无隔离（git-service/commands.ts:160-169）——若审计此前已被用户/外部暂存，条件满足的提交链会把它一起提交。入历史可达路径分列见 T-G06-04。",
+      "relatedQuestions": ["Q05", "Q06"]
+    },
+    {
+      "id": "T-G06-04",
+      "group": "G06",
+      "topic": "「进入 Git 历史」层",
+      "authorityTier": "code",
+      "source": [
+        { "file": "docs/specs/project-layout.md", "lines": "271", "anchor": "不能代替 Git commit" },
+        {
+          "file": "packages/skill-cli/src/commands/init.ts",
+          "lines": "401",
+          "anchor": "gitCommit"
+        },
+        {
+          "file": "packages/skill-cli/src/commands/content-shared.ts",
+          "lines": "37-76",
+          "anchor": "export async function commitChanges"
+        },
+        {
+          "file": "packages/skill-cli/src/commands/build-shared.ts",
+          "lines": "701-764",
+          "anchor": "export async function recordInputs"
+        },
+        {
+          "file": "packages/project-io/src/project.ts",
+          "lines": "9-12",
+          "anchor": "export const SUPPORTED_SCHEMA_VERSION = 1"
+        },
+        {
+          "file": "packages/skill-cli/src/project.ts",
+          "lines": "371-395",
+          "anchor": "export async function versionGate"
+        },
+        {
+          "file": "packages/skill-cli/src/commands/content.ts",
+          "lines": "307-314",
+          "anchor": "const gate = await versionGate(root);"
+        },
+        {
+          "file": "packages/skill-cli/src/commands/content.ts",
+          "lines": "398-408",
+          "anchor": "const committed = await commitChanges({"
+        },
+        {
+          "file": "packages/skill-cli/src/commands/link.ts",
+          "lines": "44-51",
+          "anchor": "export async function runLinkSet"
+        },
+        {
+          "file": "packages/skill-cli/src/commands/link.ts",
+          "lines": "424-430",
+          "anchor": "paths: [`content/pages/${pageId}.md`]"
+        },
+        {
+          "file": "packages/skill-cli/src/commands/publish.ts",
+          "lines": "171-185",
+          "anchor": "const layers = await loadLayers(root);"
+        },
+        {
+          "file": "packages/skill-cli/src/commands/build.ts",
+          "lines": "57-70",
+          "anchor": "if (await isBlockProject(root)) return await runBlockBuild(ctx, input);"
+        },
+        {
+          "file": "packages/skill-cli/src/block-source.ts",
+          "lines": "31-37",
+          "anchor": "export async function isBlockProject"
+        },
+        {
+          "file": "packages/skill-cli/src/commands/block-build.ts",
+          "lines": "379-389",
+          "anchor": "const recorded = await recordInputs(ctx, {"
+        },
+        {
+          "file": "packages/git-service/src/commands.ts",
+          "lines": "133-169",
+          "anchor": "export async function gitCommit"
+        }
+      ],
+      "statement": "由 T-G06-01/T-G06-06 合成：迁移本身不产生任何 Git 记录。迁移后的 v2 内容进入 Git 历史的路径按「助手存在」与「命令可达」分层：①用户（或外部脚本）手动 commit（含把 migrations 审计先暂存再提交的情形）；②content/link 写命令的 commitChanges 虽存在，但合法 v2 盘面先被版本门拒绝（SUPPORTED_SCHEMA_VERSION=1：content.ts:311、link.ts:49）——迁移后项目上该提交助手不可达；且其点名路径逐命令各异（work create=[作品文件, content/collections.json]，content.ts:407；link set page=[指定页]，link.ts:429），不是整个 content/；③publish 同样经 loadLayers 版本门（publish.ts:180），无板块分派；④build 单列双分支：legacy 分支走 loadLayers 版本门（仅 v1 可达）；板块分支在版本门之前分派（build.ts:65 isBlockProject：schemaVersion=2 且 styleFamily 存在，block-source.ts:31-37）→ runBlockBuild 加载/检查（block-build.ts:256-269）→ 成功后 :383 recordInputs（输入侧=project.json+content/+templates/ 目录级主动 add，可覆盖已迁移的 project.json 与页面，--no-commit 可关）。**add 与 commit 分层**：各助手只主动 add 点名/输入侧路径，不主动 add migrations 审计；但最终 git commit 无已有暂存隔离（git-service/commands.ts:160-169）——条件满足的提交链会把此前已暂存的审计或其他文件一起提交。故不能声称后续命令必定提交全部迁移文件或审计，也不能声称审计绝不进入提交；既不能声称所有 v2 build 被版本门拒绝，也不能据静态接线宣布任意迁移项目或生产资产构建成功。**本条不构成「迁移必须/禁止自动提交」的政策裁决**——那是 Q06 的归属；也不宣称迁移后项目已入历史。",
+      "evidenceTier": "inference",
+      "tests": [],
+      "limitations": "无 apply 后真实 git status 实跑；policy-not-mentioned 不等于允许或禁止。上轮「后续命令可能记录部分已迁移输入」的泛称已被本轮证据收窄为按命令可达性分列（管理 reacceptance 07-r1-static-findings.json priorInstructionCorrection）。",
+      "relatedQuestions": ["Q06"]
+    },
+    {
+      "id": "T-G06-05",
+      "group": "G06",
+      "topic": "现有测试无 Git 基线不算 Git 零写证明",
+      "authorityTier": "existing-test",
+      "source": [
+        {
+          "file": "tests/unit/project-io/migration-recovery.test.ts",
+          "lines": "1-523",
+          "anchor": "W16 migration recovery closure"
+        },
+        {
+          "file": "tests/unit/project-io/migration-commit-consistency.test.ts",
+          "lines": "1-599",
+          "anchor": "W16 G08 migration commit window consistency"
+        }
+      ],
+      "statement": "迁移四件（migration / migration-recovery / migration-commit-consistency / studio migration）全部 0 处 git() 子进程调用、0 处 @psb/git-service import——它们证明的是盘面字节/结构行为，不构成「apply/recover 对 Git 零写」的证明。Git 轴证据只在 G14 两件的 L6/S5，且只覆盖 read 与 plan 两个入口。",
+      "evidenceTier": "fact",
+      "tests": [
+        {
+          "name": "L6 / S5（Git 轴仅覆盖 read/plan）",
+          "file": "tests/unit/project-io/open-readonly-boundary.test.ts",
+          "runThisRound": true
+        }
+      ],
+      "limitations": "本片复跑确认零改；「G06 的 Git 零写」由源码 import/调用清单支撑（T-G06-01），不是由迁移测试支撑。",
+      "relatedQuestions": ["Q06"]
+    },
+    {
+      "id": "T-G06-06",
+      "group": "G06",
+      "topic": "「保存 = 一次 commit」的准确适用范围",
+      "authorityTier": "frozen-spec",
+      "source": [
+        { "file": "docs/ARCHITECTURE.md", "lines": "290", "anchor": "C-03" },
+        {
+          "file": "docs/specs/diagnostics.md",
+          "lines": "59",
+          "anchor": "「保存」级 error 拦的是 commit，不是落盘"
+        },
+        {
+          "file": "docs/specs/skill-commands.md",
+          "lines": "389",
+          "anchor": "C-03 规定「保存 = 一次 commit」"
+        },
+        {
+          "file": "apps/studio/src/server/state.ts",
+          "lines": "902-909",
+          "anchor": "private recordSaved"
+        },
+        {
+          "file": "packages/skill-cli/src/commands/content-shared.ts",
+          "lines": "37-76",
+          "anchor": "export async function commitChanges"
+        },
+        {
+          "file": "packages/skill-cli/src/commands/build-shared.ts",
+          "lines": "701-764",
+          "anchor": "export async function recordInputs"
+        },
+        {
+          "file": "packages/project-io/src/project.ts",
+          "lines": "9-12",
+          "anchor": "export const SUPPORTED_SCHEMA_VERSION = 1"
+        },
+        {
+          "file": "packages/git-service/src/commands.ts",
+          "lines": "133-169",
+          "anchor": "export async function gitCommit"
+        }
+      ],
+      "statement": "规格层：C-03 把「保存」定义为一次 commit、Git 是唯一正式历史；C-04 规定顺序 保存→分级检查→所需 Git 记录→可用版本；CLI 侧按 skill-commands 记录表由标注命令默认产生记录、--no-commit 关闭。实现层分列（当前事实）：**Studio** 保存 recordSaved 只递增 revision + 抑制 watcher，不产生 commit——「保存=commit」在 Studio 实现上是未接线的规格目标；**CLI** 的命令级记录提交已接线、分三处：init 首提交（init.ts:401）、content/link 写命令的 commitChanges（content-shared.ts:37-76，noCommit=false 且点名路径脏时 service.commit）、build 的 recordInputs（build-shared.ts:701-764，默认提交输入侧 project.json+content/+templates/，--no-commit 可关；legacy 分支 build.ts:110、板块分支 block-build.ts:383、publish.ts:246 接线）。**可达性分层（R1-followup）**：content/link/publish 对合法 v2 盘面先被版本门拒绝（SUPPORTED_SCHEMA_VERSION=1，project-io/project.ts:12）——迁移后项目上只有 build 的板块分支（isBlockProject：schemaVersion=2 且 styleFamily 存在）可达 recordInputs；且各助手只主动 add 点名/输入侧路径，最终 git commit 对已有暂存无隔离（git-service/commands.ts:160-169）。**迁移是否算一次保存、要不要并入该模型，是 Q06 的裁决范围，本片不代裁。**",
+      "evidenceTier": "fact",
+      "tests": [],
+      "limitations": "规格与实现存在已知差距（历史 G01 写面整改针对的是版本门，不是 commit 接线）；本条只分列范围，不扩大为「保存链路全面缺 commit」的新待裁决。",
+      "relatedQuestions": ["Q06"]
+    },
+    {
+      "id": "T-G07-01",
+      "group": "G07",
+      "topic": "恢复入口搜索：库导出",
+      "authorityTier": "code",
+      "source": [
+        {
+          "file": "packages/project-io/src/index.ts",
+          "lines": "97",
+          "anchor": "recoverProjectMigration"
+        }
+      ],
+      "statement": "recoverProjectMigration 是 @psb/project-io 公共导出。全产品源码（packages/、apps/ 非测试）零调用方。",
+      "evidenceTier": "fact",
+      "tests": [],
+      "limitations": "搜索范围=源码静态搜索（recoverProjectMigration 标识符）；动态调用（字符串拼接 import）未排查，属极端情形，与仓内代码风格不符，不作主线结论。",
+      "relatedQuestions": ["Q07"]
+    },
+    {
+      "id": "T-G07-02",
+      "group": "G07",
+      "topic": "恢复入口搜索：Studio 路由与 UI",
+      "authorityTier": "code",
+      "source": [
+        {
+          "file": "apps/studio/src/server/routes.ts",
+          "lines": "502-534",
+          "anchor": "/api/migration/apply"
+        },
+        {
+          "file": "apps/studio/src/ui/data/client.ts",
+          "lines": "75-91,329-331",
+          "anchor": "applyMigration"
+        },
+        {
+          "file": "apps/studio/src/ui/features/templates/BlocksStyleCard.tsx",
+          "lines": "36,68",
+          "anchor": "applyMigration"
+        },
+        {
+          "file": "docs/architecture/studio-http.md",
+          "lines": "79-80",
+          "anchor": "/api/migration/plan"
+        }
+      ],
+      "statement": "Studio 迁移入口恰两路：POST /api/migration/plan（只读）与 POST /api/migration/apply（带 confirm）；routes.ts 无 recover 路由，studio-http 契约也只登记两路；UI 侧唯一调用点是 BlocksStyleCard 的 migrationPlan→applyMigration 链，无恢复按钮。",
+      "evidenceTier": "fact",
+      "tests": [
+        {
+          "name": "plans without writes, requires confirmation, and applies the original recoverable transaction",
+          "file": "tests/unit/studio/server/migration.test.ts",
+          "runThisRound": true
+        }
+      ],
+      "limitations": "无",
+      "relatedQuestions": ["Q07"]
+    },
+    {
+      "id": "T-G07-03",
+      "group": "G07",
+      "topic": "恢复入口搜索：CLI 命令与自动触发点",
+      "authorityTier": "code",
+      "source": [
+        {
+          "file": "docs/specs/skill-commands.md",
+          "lines": "488,494",
+          "anchor": "迁移失败返回既有失败通道并保留现场"
+        },
+        {
+          "file": "apps/studio/src/server/watch.ts",
+          "lines": "30-40",
+          "anchor": "export class ProjectWatcher"
+        }
+      ],
+      "statement": "skill-cli 命令面（block-build/build/check/content/export/init/link/publish/session）无迁移或恢复命令；watch.ts 与 session.ts 无 migration/recover 引用；StudioService.open（state.ts:339-355，含 migration.clear()）与 watcher 不触发 recover。CLI 契约明文「迁移只在 Studio HTTP 入口，不伪装成 CLI 命令」。即：当前恢复只能作为库能力被测试调用——这正是旧矩阵 Q07 currentEvidence 的现状，行号 1667 已重核。",
+      "evidenceTier": "fact",
+      "tests": [
+        {
+          "name": "L5 .txn 与 migrations 哨兵在 read / plan 各自入口后 bytes/mtime/目录集合全等；.lock 不出现",
+          "file": "tests/unit/project-io/open-readonly-boundary.test.ts",
+          "runThisRound": true
+        },
+        {
+          "name": "S4（E）存量事务 / 产物现场：open → state → plan 不隐式 recover",
+          "file": "tests/unit/studio/server/open-readonly-boundary.test.ts",
+          "runThisRound": true
+        }
+      ],
+      "limitations": "「open 不触发 recover」的既有证据用的是哨兵现场（非合法事务），已验收（G14）；合法事务的 open 行为同一源码路径，但未单独立例。",
+      "relatedQuestions": ["Q07"]
+    },
+    {
+      "id": "T-G07-04",
+      "group": "G07",
+      "topic": "committed 分支",
+      "authorityTier": "code",
+      "source": [
+        {
+          "file": "packages/project-io/src/migration.ts",
+          "lines": "609-612",
+          "anchor": "status === 'committed'"
+        }
+      ],
+      "statement": "recover 遇 status='committed' 直接返回 already-committed，零盘面写入（no-op）。",
+      "evidenceTier": "fact",
+      "tests": [
+        {
+          "name": "committed migration recovery is a no-op that preserves post-commit edits",
+          "file": "tests/unit/project-io/migration-recovery.test.ts",
+          "runThisRound": true
+        }
+      ],
+      "limitations": "无",
+      "relatedQuestions": ["Q07"]
+    },
+    {
+      "id": "T-G07-05",
+      "group": "G07",
+      "topic": "recovered 与 failed 分支",
+      "authorityTier": "code",
+      "source": [
+        {
+          "file": "packages/project-io/src/migration.ts",
+          "lines": "614-618",
+          "anchor": "'failed' is only written after apply already restored the preimages"
+        }
+      ],
+      "statement": "status='recovered' 或 'failed' 时 recover 直接返回 recovered（no-op）。failed 只在 apply 已自行回滚后写入；再回滚会覆盖恢复后/失败后的用户新编辑——既有测试分别锁死这两个保护（幂等不覆盖编辑、failed 不覆盖编辑）。",
+      "evidenceTier": "fact",
+      "tests": [
+        {
+          "name": "recovery is idempotent and never clobbers edits made after recovery",
+          "file": "tests/unit/project-io/migration-recovery.test.ts",
+          "runThisRound": true
+        },
+        {
+          "name": "a failed transaction (already restored by apply) never clobbers later edits",
+          "file": "tests/unit/project-io/migration-recovery.test.ts",
+          "runThisRound": true
+        }
+      ],
+      "limitations": "无",
+      "relatedQuestions": ["Q07"]
+    },
+    {
+      "id": "T-G07-06",
+      "group": "G07",
+      "topic": "prepared / writing 分支（G08 裁决）",
+      "authorityTier": "code",
+      "source": [
+        {
+          "file": "packages/project-io/src/migration.ts",
+          "lines": "619-634",
+          "anchor": "G08 提交窗口裁决"
+        }
+      ],
+      "statement": "prepared/writing 不再无条件回滚。三条件同时成立才补标 committed 并返回 already-committed：①审计已落且 status='applied' 且 files 逐项四字段结构完好（readAppliedAuditManifest，畸形审计整份不可信）；②审计 files 与事务 files 逐项指纹一致（auditFilesMatchTxn）；③盘面逐文件 sha256 全等 nextSha256（diskStateIsAllNext）。任一不成立→走既有回滚。**不能继续声称一切 writing 无条件回滚**（G08 修复后现状，旧矩阵若如此描述即过时，本片只记新事实不改旧矩阵）。",
+      "evidenceTier": "fact",
+      "tests": [
+        {
+          "name": "recovers the audit-applied/txn-writing window to committed without rollback",
+          "file": "tests/unit/project-io/migration-commit-consistency.test.ts",
+          "runThisRound": true
+        },
+        {
+          "name": "an all-next disk without the audit manifest stays an incomplete migration (control)",
+          "file": "tests/unit/project-io/migration-commit-consistency.test.ts",
+          "runThisRound": true
+        }
+      ],
+      "limitations": "三条件是合取；审计「结构完好」校验四字段均为 string（407-434），更深层伪造（指纹伪造）不在此校验范围，靠②③指纹比对兜住。",
+      "relatedQuestions": ["Q07"]
+    },
+    {
+      "id": "T-G07-07",
+      "group": "G07",
+      "topic": "有无 applied 审计的两条路径",
+      "authorityTier": "code",
+      "source": [
+        {
+          "file": "packages/project-io/src/migration.ts",
+          "lines": "407-434,375-385",
+          "anchor": "readAppliedAuditManifest"
+        }
+      ],
+      "statement": "有审计且可信（结构完好 + applied）→ 进入三条件裁决（T-G07-06）；无审计（文件缺失/解析失败/id 不匹配/status 非 applied/任一 files 项畸形 null/缺字段/类型错）→ 视为未落，prepared/writing 一律走既有回滚（restorePreimage 逆序逐文件用 .txn preimage 覆盖盘面，最后写事务 recovered）。malformed 审计不再抛裸 TypeError（G08 返修边界，既有测试第 556 行例）。",
+      "evidenceTier": "fact",
+      "tests": [
+        {
+          "name": "a malformed audit manifest (null/missing/mistyped file record) recovers as incomplete without a bare TypeError",
+          "file": "tests/unit/project-io/migration-commit-consistency.test.ts",
+          "runThisRound": true
+        },
+        {
+          "name": "A-UNIT-02 recovering an untouched prepared transaction changes zero bytes",
+          "file": "tests/unit/project-io/migration-recovery.test.ts",
+          "runThisRound": true
+        }
+      ],
+      "limitations": "无",
+      "relatedQuestions": ["Q07"]
+    },
+    {
+      "id": "T-G07-08",
+      "group": "G07",
+      "topic": "盘面 source / next / 第三种编辑的当前分支",
+      "authorityTier": "code",
+      "source": [
+        {
+          "file": "packages/project-io/src/migration.ts",
+          "lines": "456-467,635-637",
+          "anchor": "diskStateIsAllNext"
+        }
+      ],
+      "statement": "盘面每文件只有三种可能：全等 source（v1 原文）、全等 next（v2 迁移后）、第三种（其他内容，含迁移后人工编辑）。裁决只认「全等 next」：全 next 且审计可信→committed；否则（含全 source 的未写完现场、含第三种编辑）→restorePreimage 把每个清单文件覆盖回 v1 preimage。**第三种编辑被 v1 preimage 覆盖是当前实现事实，不是被批准的冲突覆盖策略**；冲突场景的产品处置仍开放（Q07 的交互设计范围），本片不实现、不批准。",
+      "evidenceTier": "fact",
+      "tests": [
+        {
+          "name": "A-UNIT-04 page-body edits after a restore survive a further recovery",
+          "file": "tests/unit/project-io/migration-recovery.test.ts",
+          "runThisRound": true
+        }
+      ],
+      "limitations": "A-UNIT-04 证明的是「recovered 终态后的编辑受保护」，不是「writing 现场+第三种编辑」的批准策略——后者当前会被回滚覆盖，属实现事实。",
+      "relatedQuestions": ["Q07"]
+    },
+    {
+      "id": "T-G07-09",
+      "group": "G07",
+      "topic": "G08 修复后窗口裁决的正确纳入",
+      "authorityTier": "inherited-acceptance",
+      "source": [
+        {
+          "file": "docs/dev/w16-s7-p3-migration-commit-consistency-master-acceptance.md",
+          "lines": "31-35",
+          "anchor": "提交窗口以已落盘 applied 审计"
+        }
+      ],
+      "statement": "G08 片及返修已通过主对话独立验收（2026-11-15）：提交窗口以「已落盘 applied 审计 + 审计与事务指纹一致 + 盘面全等 next」三者共同判定；审计未落或指纹不一致不进入补标 committed 分支；畸形审计 files 项不再抛裸 TypeError、整份视为不可信走既有回滚。本片复跑八例全过，继承成立。",
+      "evidenceTier": "fact",
+      "tests": [
+        {
+          "name": "migration-commit-consistency.test.ts 全 8 例",
+          "file": "tests/unit/project-io/migration-commit-consistency.test.ts",
+          "runThisRound": true
+        }
+      ],
+      "limitations": "验收只收口 G08 片缺陷；不关闭 G08 整体叙事之外的恢复策略问题（Q07 仍开放）。",
+      "relatedQuestions": ["Q07"]
+    },
+    {
+      "id": "T-G07-10",
+      "group": "G07",
+      "topic": "证据三分：静态观察 / 构造状态真实恢复 / OS 崩溃实测",
+      "authorityTier": "existing-test",
+      "source": [
+        {
+          "file": "tests/unit/project-io/migration-recovery.test.ts",
+          "lines": "316-523",
+          "anchor": "A domain"
+        },
+        {
+          "file": "tests/unit/project-io/migration-commit-consistency.test.ts",
+          "lines": "291-599",
+          "anchor": "G08"
+        }
+      ],
+      "statement": "分列：①静态观察=本片源码行号核对（T-G07-01～09）；②构造状态的真实恢复=既有测试用 writeTextAtomic 构造中断现场（只到 project.json 的半写、盘面全 next 无审计、指纹不一致、畸形审计等）后真实调 recoverProjectMigration 并逐字节断言——这部分是实跑证据；③OS 崩溃实测（kill -9/断电/读盘故障）=不存在，全仓没有此类测试。②的构造与真实崩溃在「文件状态形状」上对齐，但进程级中断时序未模拟，推断到真实崩溃需保守。",
+      "evidenceTier": "inference",
+      "tests": [
+        {
+          "name": "A-UNIT-01 recovers a mid-write state that only reached project.json",
+          "file": "tests/unit/project-io/migration-recovery.test.ts",
+          "runThisRound": true
+        }
+      ],
+      "limitations": "本片不加故障/竞态探针（执行令禁止）；②③的差距如实分列，不把②冒充③。",
+      "relatedQuestions": ["Q07"]
+    },
+    {
+      "id": "T-G07-11",
+      "group": "G07",
+      "topic": "恢复后的显式性与现场保留",
+      "authorityTier": "frozen-spec",
+      "source": [
+        { "file": "docs/specs/project-layout.md", "lines": "271", "anchor": "失败/中断不删除现场" },
+        {
+          "file": "docs/dev/w16-block-page-style-design.md",
+          "lines": "184",
+          "anchor": "崩溃重开先恢复事务、不自动解锁"
+        }
+      ],
+      "statement": "冻结规格「失败/中断不删除现场」+ 设计「崩溃重开先恢复事务、不自动解锁」与实现一致：recover 不删除 .txn/<id>/ 与 migrations/<id>/（只改写事务 manifest 状态位）；A-UNIT-06/A-UNIT-03 锁死恢复终态的地址/锚点/正文/manifest 哈希与显式幂等；commit-consistency 第 517 行例锁死恢复后树清单/哨兵/记录/锁状态。",
+      "evidenceTier": "fact",
+      "tests": [
+        {
+          "name": "A-UNIT-06 recovered terminal state closes addresses, anchors, body and manifest hashes",
+          "file": "tests/unit/project-io/migration-recovery.test.ts",
+          "runThisRound": true
+        },
+        {
+          "name": "recovery after the window keeps the tree inventory, sentinels, records and lock state",
+          "file": "tests/unit/project-io/migration-commit-consistency.test.ts",
+          "runThisRound": true
+        }
+      ],
+      "limitations": "「现场保留」指事务目录不删；用户层面的「如何被告知并选择恢复动作」是 Q07 交互设计，未实现。",
+      "relatedQuestions": ["Q07"]
+    },
+    {
+      "id": "T-G07-12",
+      "group": "G07",
+      "topic": "apply 的拒绝与冲突前置",
+      "authorityTier": "code",
+      "source": [
+        {
+          "file": "packages/project-io/src/migration.ts",
+          "lines": "497-513,469-494",
+          "anchor": "verifyCurrentPreimages"
+        }
+      ],
+      "statement": "apply 前置：无显式 confirm+allowLegacyStyleFamily 直接拒（confirmation-required，写盘前）；锁内先 verifyCurrentPreimages 逐文件重读 project.json 与每页，sha256 与文本任一不符即 conflict 拒绝——「计划后源被改」在写任何盘面前被拦。Studio 层 planId 不匹配/项目切换也拒（migration.ts server 42-50；studio 测试第 7 行例）。mixed-version（v1 项目含 v2 页）在 plan 阶段拒绝（274-281），不进入 apply。",
+      "evidenceTier": "fact",
+      "tests": [
+        {
+          "name": "requires explicit confirmation and detects source conflicts before writing",
+          "file": "tests/unit/project-io/migration.test.ts",
+          "runThisRound": true
+        },
+        {
+          "name": "rejects a stale migration plan without losing changed source bytes",
+          "file": "tests/unit/studio/server/migration.test.ts",
+          "runThisRound": true
+        }
+      ],
+      "limitations": "mixed-version 的修复策略属 Q08，原归属不变；本条只记拒绝现状。",
+      "relatedQuestions": ["Q07"]
+    },
+    {
+      "id": "T-G07-13",
+      "group": "G07",
+      "topic": "只读边界继承（G14）",
+      "authorityTier": "inherited-acceptance",
+      "source": [
+        {
+          "file": "docs/dev/w16-s7-p3-open-readonly-boundary-master-acceptance.md",
+          "lines": "16-28",
+          "anchor": "三项 findings 独立复验"
+        }
+      ],
+      "statement": "G14 片及 R1-R3 已验收（2026-11-16）：readProjectDocument 与 planProjectMigration 逐入口「基线→调用→立即比较」五轴零变化（含 mtime、.txn/migrations 哨兵现场、真实 Git 基线）；state 的 problems 键存在且为 []。本片复跑 L1-L7/S1-S6 共 13 例全过，继承成立。G14 证据只覆盖 read/plan，不覆盖 apply/recover——与 T-G07-10 的证据边界互补。",
+      "evidenceTier": "fact",
+      "tests": [
+        {
+          "name": "open-readonly-boundary 两文件 13 例",
+          "file": "tests/unit/studio/server/open-readonly-boundary.test.ts",
+          "runThisRound": true
+        }
+      ],
+      "limitations": "哨兵现场非合法事务；合法事务的 read/plan 行为同源码路径但未单独立例（继承 G14 限制原文）。",
+      "relatedQuestions": ["Q07"]
+    }
+  ],
+  "minimalGaps": [
+    {
+      "question": "Q05",
+      "matrixLine": 1653,
+      "originalQuestion": "迁移恢复材料应放在 migrations/<id>/preimage（冻结规格、进 Git）还是 .txn（设计文档、gitignored）？",
+      "directlyAnswerable": false,
+      "whatAuthoritySays": "冻结规格 §15 把 preimage/ 画在 migrations/<id>/ 下且该目录进 Git；设计文档与实现把实际备份放 .txn/（gitignored）。两处权威口径不一，需架构裁决；若改冻结规格须开 ADR。",
+      "missingEvidence": "①preimage 的隐私/体积评估未做（preimage 含用户正文与页面元数据，不含照片——T-G05-07/08 有直接依据，但逐字段隐私分级无人做）；②跨机/克隆恢复需求无实测（T-G05-09 unknown）；③.gitignore 的 .txn/ 行对「恢复材料可搬迁」的影响只在静态层面可读，无完整克隆实验。",
+      "impact": "若按现实现走：恢复材料不进 Git，跨机搬迁（只带 Git 的缩小搬迁）不带 .txn，中断现场在新机器不可恢复；若按冻结规格图示走：preimage 进 Git，正文进历史，隐私与体积问题反转。",
+      "suggestion": "把「preimage 位置 + 恢复材料是否随 Git 搬迁 + 隐私分级」合并成一次架构裁决（可开一份 ADR 一次关闭），避免逐点追加（非裁决，供主对话）。",
+      "alternative": "维持现状并在 project-layout §15 增补「实际备份在 .txn」的说明文字（同样需 ADR，因为 §15 是冻结规格）。",
+      "nonBinding": true
+    },
+    {
+      "question": "Q06",
+      "matrixLine": 1660,
+      "originalQuestion": "迁移成功是否必须产生 Git 记录？由谁产生？",
+      "directlyAnswerable": false,
+      "whatAuthoritySays": "project-layout §15 迁移顺序含「Git 记录」且「不能代替 Git commit」；C-03/C-04 把「保存=一次 commit」定为规格模型；实现分列：迁移链零 Git 操作（T-G06-01）、Studio 保存 recordSaved 不 commit、CLI 三处提交助手中 content/link/publish 对合法 v2 先被版本门拒绝（SUPPORTED_SCHEMA_VERSION=1），build 的板块分支（schemaVersion=2 且 styleFamily 存在）构建成功后可达 recordInputs（T-G06-06）。",
+      "missingEvidence": "无实跑缺口——缺的是裁决：迁移算不算一次「保存」、要不要并入 C-03/C-04 模型、由谁在什么时机 commit（迁移完成后自动/用户手动/由后续命令顺带）。",
+      "impact": "不裁决则「Git 是唯一正式历史」对迁移后的 v2 内容存在窗口：迁移已落盘+审计存在，但迁移本身不留历史记录。可达性分层（R1-followup 收窄）：content/link/publish 在迁移后（合法 v2）项目上先被版本门拒绝、提交助手不可达；唯一可达的自动提交面是 psb build 板块分支的 recordInputs（输入侧=project.json+content/+templates/ 目录级主动 add，可覆盖已迁移的 project.json 与页面）。add/commit 分层：助手不主动 add migrations 审计，但已暂存的审计可能随满足条件的提交链一起进入；「部分提交」不等同完整记录。手动 commit 前的「盘面 v2、历史 v1」窗口由 migrations 审计 + recover 裁决兜住，不丢字节。",
+      "suggestion": "与 Q05 的 ADR 一并裁决（迁移完成的 Git 记录时机与主体），同时明确「保存=commit」在 Studio 实现上的接线归属（CLI 命令级记录已接线，缺的是 Studio 保存侧；不要被迁移问题倒逼仓促接线）。（非裁决）",
+      "alternative": "先裁迁移（迁移完成即提示用户手动 commit，不自动），Studio 保存链路的 commit 接线另片处理。",
+      "nonBinding": true
+    },
+    {
+      "question": "Q07",
+      "matrixLine": 1667,
+      "originalQuestion": "迁移恢复由谁触发：Studio 启动时、显式按钮、CLI 命令，还是只作为库能力？",
+      "directlyAnswerable": false,
+      "whatAuthoritySays": "实现现状：recoverProjectMigration 仅库导出、零产品入口（T-G07-01～03），与旧矩阵 currentEvidence 一致；冻结规格只约束「失败/中断不删除现场、不自动解锁」，未指定触发方；G08 修复把「writing 无条件回滚」改为三条件裁决（T-G07-06），恢复语义已比旧矩阵写作时更细。",
+      "missingEvidence": "①恢复的用户场景定义（用户看到什么、选什么）；②冲突时（盘面第三种编辑）的选择界面与语义（当前实现会回滚覆盖，T-G07-08）；③失败后的兜底（recover 自身失败时的现场语义）；④open 时是否检测存量 prepared/writing 并提示（当前不检测，T-G07-03）。",
+      "impact": "真实中断现场对用户不可见：没有入口能触发恢复，残留 .txn 只能等懂库 API 的工具处理；第三种编辑在无提示下被回滚覆盖的风险由实现承担，无产品确认。",
+      "suggestion": "按「库能力已验证 → 交互入口待设计」的顺序立项：先产品裁决触发方式与冲突界面，再最小实现；不建议在裁决前给 open 加自动恢复（会把 Q07 的裁决提前固化成行为）。（非裁决）",
+      "alternative": "若近期不立项交互，至少把「writing 现场对 open/state 的呈现」纳入 G14 类只读边界测试的继承清单，防止后续改动悄悄触碰。",
+      "nonBinding": true
+    }
+  ],
+  "attribution": {
+    "Q05": "架构裁决（改冻结规格须 ADR）——本片不裁",
+    "Q06": "架构/产品裁决——本片不裁",
+    "Q07": "产品裁决 + 交互设计——本片不裁",
+    "Q08": "原归属不变——本片不涉及",
+    "PR-01/PR-02": "原归属不变——本片不裁",
+    "P4/B-02/兼容退场": "原归属不变——本片不涉及"
+  },
+  "oldMatrixPolicy": "docs/dev/w16-s7-p3-compatibility-matrix.json 零改；Q05/Q06/Q07 行号（1653/1660/1667）2026-11-16 重核；若本片事实与旧矩阵 currentEvidence 有出入（如 G08 修复后 writing 分支语义），以本矩阵为准，旧矩阵作为历史档案保留。"
+}

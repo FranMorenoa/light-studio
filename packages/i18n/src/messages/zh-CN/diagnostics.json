@@ -48,5 +48,17 @@
   "template.breakpoint_unknown": "模板 {templateId} 的「{path}」使用了未公开的断点「{breakpoint}」，请改用 480 / 767 / 1120 / 1600 之一。",
   "template.renderer_timeout": "模板 {templateId} 的 renderer.mjs 在 {scope} 范围内执行超时（{ms} 毫秒），请检查渲染脚本中的耗时操作。",
   "template.renderer_escape": "模板 {templateId} 的 renderer.mjs 尝试访问未授权能力「{capability}」，请移除该调用。",
-  "template.renderer_invalid": "模板 {templateId} 的 renderer.mjs 无法正常执行（{reason}），请检查脚本语法与 render 函数的返回值。"
+  "template.renderer_invalid": "模板 {templateId} 的 renderer.mjs 无法正常执行（{reason}），请检查脚本语法与 render 函数的返回值。",
+  "block.invalid_manifest": "板块 {blockId} 的清单声明不合法（{field}：{reason}），请修正清单后重试。",
+  "block.resource_invalid": "板块 {blockId} 的资源 {resource} 不可用（{reason}），请检查文件与摘要。",
+  "block.version_unsupported": "板块 {blockId} 的契约版本 {found} 不受支持（当前支持 {supported}）。",
+  "block.adaptation_unsupported": "板块 {blockId} 的资源 {resource} 无法安全适配（{reason}），请继续隔离。",
+  "block.incompatible": "板块 {blockId} 与当前页面或项目不兼容（{reason}）。",
+  "block.params_invalid": "板块 {blockId} 的参数 {field} 无效（{reason}）。",
+  "block.binding_missing": "板块 {blockId} 的输入 {inputName} 找不到 {kind} {entityId}。",
+  "block.content_insufficient": "板块 {blockId} 的输入 {inputName} 只有 {actual} 项，至少需要 {min} 项。",
+  "block.empty": "板块 {blockId} 的输入 {inputName} 为空，使用 {mode}。",
+  "block.overflow": "板块 {blockId} 的输入 {inputName} 有 {actual} 项，超过最大值 {max}。",
+  "block.fallback_unconfirmed": "板块 {blockId} 的输入 {inputName} 的降级状态未确认（{reason}）。",
+  "migration.edit_conflict": "迁移 {migrationId} 的现场包含既不是迁移前也不是迁移后内容的文件（内容指纹 {actualSha256}），恢复已整体阻断、未改动任何文件。"
 }

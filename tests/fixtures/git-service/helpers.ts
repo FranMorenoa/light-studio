@@ -1,20 +1,22 @@
 /**
- * git-service 单测夹具：`tests/.tmp/` 下的**真**临时仓。
+ * git-service 单测夹具：仓外专用目录下的**真**临时仓。
  *
  * 规格：testing.md §7.3——所有 `F-GIT-*` 只对本地临时仓操作，**禁止碰本仓库的 `.git`**，
  * 也禁止依赖全局 `user.name`（身份一律写进临时仓自己的配置）。
+ *
+ * r107：临时仓从 `tests/.tmp` 移到系统临时目录的 `psb-tests/` 专用根，并逐级断言没有
+ * `.git` 祖先。这样即使超时清理抢先删除子仓，Git 也不可能向上发现开发仓。
  */
 
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
 import { gitInit, runGit } from '../../../packages/git-service/src/index.js';
+import { makeOutsideRepoDir } from '../../support/scene.js';
 
-/** 在 `tests/.tmp/<bucket>/` 下建一个唯一临时目录，路径登记进 `created` 供 afterEach 清理。 */
+/** 在仓外专用根下建一个唯一临时目录，路径登记进 `created` 供 afterEach 清理。 */
 export async function makeTempDir(bucket: string, created: string[]): Promise<string> {
-  const base = join(process.cwd(), 'tests', '.tmp', bucket);
-  await mkdir(base, { recursive: true });
-  const dir = await mkdtemp(join(base, 'case-'));
+  const dir = await makeOutsideRepoDir(`git-service-${bucket}`);
   created.push(dir);
   return dir;
 }

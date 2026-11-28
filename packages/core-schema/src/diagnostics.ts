@@ -1,5 +1,5 @@
 /**
- * 46 条诊断 code 的唯一镜像（docs/specs/diagnostics.md §6.1～§6.10）。
+ * 诊断 code 的唯一镜像（docs/specs/diagnostics.md §6.1～§6.11）。
  *
  * 落点契约：docs/specs/diagnostics.md §8.1、§11 要求这张表在 packages/core-schema；
  * docs/architecture/packages.md §5.1 把 DIAGNOSTIC_CODES 列进 core-schema 的冻结公开面。
@@ -388,6 +388,92 @@ const CODE_TABLE = [
     params: ['templateId', 'reason'],
     targets: ['artifact'],
   },
+  // §6.11 板块（ADR-0062 / D-207；资源契约 v3 的 source 级诊断，由 templates 加载器发出）
+  {
+    code: 'block.invalid_manifest',
+    severity: 'error',
+    category: 'source',
+    params: ['blockId', 'field', 'reason'],
+    targets: ['artifact'],
+  },
+  {
+    code: 'block.resource_invalid',
+    severity: 'error',
+    category: 'source',
+    params: ['blockId', 'resource', 'reason'],
+    targets: ['artifact'],
+  },
+  {
+    code: 'block.version_unsupported',
+    severity: 'error',
+    category: 'source',
+    params: ['blockId', 'found', 'supported'],
+    targets: ['artifact'],
+  },
+  {
+    code: 'block.adaptation_unsupported',
+    severity: 'error',
+    category: 'source',
+    params: ['blockId', 'resource', 'reason'],
+    targets: ['artifact'],
+  },
+  {
+    code: 'block.incompatible',
+    severity: 'error',
+    category: 'save',
+    params: ['blockId', 'reason'],
+    targets: ['page'],
+  },
+  {
+    code: 'block.params_invalid',
+    severity: 'error',
+    category: 'save',
+    params: ['blockId', 'field', 'reason'],
+    targets: ['page'],
+  },
+  {
+    code: 'block.binding_missing',
+    severity: 'error',
+    category: 'relation',
+    params: ['blockId', 'inputName', 'entityId', 'kind'],
+    targets: ['page'],
+  },
+  {
+    code: 'block.content_insufficient',
+    severity: 'error',
+    category: 'publish',
+    params: ['blockId', 'inputName', 'actual', 'min'],
+    targets: ['page'],
+  },
+  {
+    code: 'block.empty',
+    severity: 'warning',
+    category: 'publish',
+    params: ['blockId', 'inputName', 'mode'],
+    targets: ['page'],
+  },
+  {
+    code: 'block.overflow',
+    severity: 'error',
+    category: 'publish',
+    params: ['blockId', 'inputName', 'actual', 'max'],
+    targets: ['page'],
+  },
+  {
+    code: 'block.fallback_unconfirmed',
+    severity: 'error',
+    category: 'publish',
+    params: ['blockId', 'inputName', 'reason'],
+    targets: ['page'],
+  },
+  // §6.12 迁移（ADR-0079 / D-229：第三种编辑在恢复覆盖前的整体阻断，迁移保存级）
+  {
+    code: 'migration.edit_conflict',
+    severity: 'error',
+    category: 'save',
+    params: ['migrationId', 'actualSha256'],
+    targets: ['project', 'page'],
+  },
 ] as const satisfies readonly CodeEntry[];
 export type DiagnosticCode = (typeof CODE_TABLE)[number]['code'];
 
@@ -399,12 +485,12 @@ export interface DiagnosticCodeSpec {
   readonly targets: readonly DiagnosticTargetKind[];
 }
 
-/** 50 条 code 的只读清单，供 checks / validation / tests 查表。 */
+/** 62 条 code 的只读清单，供 checks / validation / tests 查表（含 S4 七条板块 code）。 */
 export const DIAGNOSTIC_CODES: readonly DiagnosticCodeSpec[] = CODE_TABLE;
 
 /**
  * 跨包统一的诊断形状（docs/architecture/packages.md §5.1、docs/ARCHITECTURE.md §11.5）。
- * `code` 收窄到 50 条业务 code；schema 级诊断另有 SchemaDiagnostic（diagnostics.md §7）。
+ * `code` 收窄到 61 条业务 code；schema 级诊断另有 SchemaDiagnostic（diagnostics.md §7）。
  */
 export interface Diagnostic {
   readonly code: DiagnosticCode;

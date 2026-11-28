@@ -28,6 +28,38 @@ export type { PresetFile } from './types.js';
 /** 模板清单项（ADR-0031 / D-163）。 */
 export type { ListTemplatesInput, TemplateListing } from './list.js';
 
+// ---- 类型：W16 板块资源契约 v3（ADR-0061 / ADR-0062；template-contract.md §16）----
+
+/** 资源读取来源；磁盘实现由宿主装配（apps/site-runtime/src），包内不做路径假设。 */
+export type { ResourceSource } from './source.js';
+/** 族清单与来源证据（template-contract.md §16.1、设计 C0/C1）。 */
+export type { FamilyFont, FamilyManifest, Provenance } from './family.js';
+/** 板块清单形状：声明文件、参数节点、输入、内容约束与变体。 */
+export type {
+  BlockInput,
+  BlockManifest,
+  BlockVariant,
+  ContentRequirements,
+  DeclaredFile,
+  ParamsNode,
+} from './block-manifest.js';
+/** 板块加载引用与加载束（设计 D1）。 */
+export type { BlockBundle, BlockRef } from './block-load.js';
+/** 生产注册表视图：块列表项、注册表与快照写入计划。 */
+export type {
+  BlockListing,
+  BlockRegistry,
+  SnapshotInstallOptions,
+  SnapshotInstallPlan,
+} from './block-registry.js';
+/** 组合列表项（组合资源校验的产物形状）。 */
+export type { CompositionListing, CompositionRecipeListing } from './composition.js';
+export type {
+  ProductionBlockListing,
+  ProductionCompositionListing,
+  ProductionFamilyCatalog,
+} from './production-catalog.js';
+
 // ---- 函数 ----
 
 /** 按 §11 的 14 条校验加载模板目录；顺序短路，返回 §5.5 的 `Result`。 */
@@ -43,9 +75,40 @@ export { checkSwapCompatibility } from './swap.js';
 /** 用 postcss 解析样式源，报告颜色字面量/滤镜/裸 px/断点（§7.1、§7.2、§7.3）。 */
 export { scanStyles } from './scan.js';
 
+// ---- 函数：W16 板块资源契约 v3（ADR-0062 / D-207、D-208）----
+
+/** 声明相对路径合法性（静态半边）；realpath 越界由 source 侧配合判定。 */
+export { isWithinRoot, validateRelativePath } from './source.js';
+/** 规范化清单摘要（§16.4 单点实现）与逐文件字节摘要。 */
+export { computeFileSha256, computeManifestDigest } from './family.js';
+/** 族清单加载：缺失 → 解析 → 版本 → schema → 摘要 → 字体闭包，顺序短路。 */
+export { loadStyleFamily } from './family.js';
+/** 板块加载：族清单 → 准入 → 清单 → 引用一致 → 摘要 → 结构 → 变体 → 文件 → 字体闭包。 */
+export { loadBlock } from './block-load.js';
+/** 生产注册表与独立列表视图；单块隔离诊断经 registry 暴露。 */
+export { createBlockRegistry, listBlocks } from './block-registry.js';
+/** 独立列出官方组合；单组合隔离诊断同样经 registry 暴露。 */
+export { listCompositionRecipes, listCompositions } from './composition.js';
+/** Production-facing catalog: approved family/blocks only, with schema-backed recipes. */
+export { loadProductionFamilyCatalog } from './production-catalog.js';
+/** 精确版本快照的确定性写入计划（不写盘；接线归有授权的调用方）。 */
+export { planFamilySnapshotInstall } from './block-registry.js';
+
 // ---- 常量 ----
 
 /** 10 个插槽名，顺序与 §6.1 的表格一致。 */
 export { SLOT_NAMES } from './slots.js';
 /** `template.json` 的 zod schema（§4；字段严格照表，不自创）。 */
 export { TemplateManifestSchema } from './manifest.js';
+
+// ---- 常量：W16 板块资源契约 v3 ----
+
+/** 资源清单 manifestVersion 与渲染契约版本（三条版本轴中资源侧的两条）。 */
+export {
+  BLOCK_RESOURCE_MANIFEST_VERSION,
+  BLOCK_RESOURCE_RENDER_CONTRACT_VERSION,
+} from './family.js';
+/** 族清单 / 板块清单的 zod schema（§16 严格形状；导出供下游校验复用）。 */
+export { FamilyManifestSchema } from './family.js';
+export { BlockManifestSchema, validateParamsValue } from './block-manifest.js';
+export { blockResourceView } from './block-resource-view.js';

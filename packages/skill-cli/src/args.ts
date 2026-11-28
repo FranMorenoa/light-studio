@@ -85,6 +85,13 @@ export interface InitArgs {
   readonly sourceLocale: string;
   readonly locales: readonly string[];
   readonly preset: string;
+  /**
+   * 用户是否显式传了 `--preset`。
+   *
+   * 冻结契约仍列这个参数，但现行 v2 项目不再写 `site.preset`；init 用它决定是否
+   * 在 stderr 说一句「已忽略」，不改变解析结果。
+   */
+  readonly presetExplicit?: boolean;
   readonly assetsDir?: string;
 }
 
@@ -697,7 +704,8 @@ function parseInit(tokens: RawTokens): InitArgs | CliFailure {
     locales.push(sourceLocale);
   }
 
-  const preset = single(tokens, 'preset') ?? 'default';
+  const presetRaw = single(tokens, 'preset');
+  const preset = presetRaw ?? 'default';
   if (!/^[a-z0-9-]+$/.test(preset)) {
     return usageError({ arg: '--preset', expected: '匹配 [a-z0-9-]+', received: preset });
   }
@@ -709,6 +717,7 @@ function parseInit(tokens: RawTokens): InitArgs | CliFailure {
     sourceLocale,
     locales,
     preset,
+    ...(presetRaw === undefined ? {} : { presetExplicit: true }),
     ...(assetsDir === undefined ? {} : { assetsDir }),
   };
 }

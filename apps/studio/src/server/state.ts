@@ -16,11 +16,13 @@ import { join, relative, resolve, sep } from 'node:path';
 import {
   CollectionSchema,
   PageSchema,
-  ProjectSchema,
+  PageV2Schema,
+  ProjectV2Schema,
   WorkSchema,
   type Diagnostic,
   type DiagnosticCategory,
 } from '@psb/core-schema';
+import type { Project, ProjectV2 } from '@psb/core-schema';
 import { gitLog } from '@psb/git-service';
 import {
   ID_PATTERN,
@@ -33,30 +35,33 @@ import {
   readFrontMatterBody,
   readLockInfo,
   readProject,
+  readProjectDocument,
   worksDirPath,
   writeFrontMatter,
-  writeProject,
+  writeProjectV2,
   writeTextAtomic,
 } from '@psb/project-io';
 import {
   PSB_VERSION,
   loadLayersTolerant,
+  loadContentTolerant,
   runBuild,
   runCheck,
   runPublish,
   systemDeps,
   toLockSnapshot,
   withWriteLock,
+  validateBlockPageDraft,
   type CommandContext,
   type EnvelopeConclusionSummary,
   type Failure,
   type KernelDeps,
-  type SchemaIssue,
 } from '@psb/skill-cli';
 import { fromZodIssues, type ZodIssueLike } from '@psb/validation';
 
 import type { TaskRunner } from './tasks.js';
 import type { StudioFailure } from './types.js';
+import { readProductionCatalog, type StudioCatalogValue } from './catalog.js';
 
 /** `state` / `open` 的实体计数（studio-http.md §3）。 */
 export interface ProjectCounts {
@@ -229,6 +234,7 @@ export function ioFailure(error: unknown): StudioFailure {
 export interface StudioServiceOptions {
   readonly appVersion: string;
   readonly builtinTemplatesDir?: string;
+  readonly productionStyleFamilyRoots?: readonly string[];
   readonly now: () => Date;
   readonly newId: () => string;
   /** 保存刚写过的文件（相对项目根、POSIX）：监听器用来抑制自己的 `file.changed`。 */
@@ -241,13 +247,18 @@ export interface StudioServiceOptions {
   readonly backgroundDerivation?: boolean;
 }
 
+import { StudioMigration } from './migration.js';
+import { saveUserComposition, withUserCompositions } from './compositions.js';
+
 export class StudioService {
   private activeRoot: string | null = null;
   private revision = 0;
+  private readonly migration = new StudioMigration();
   private readonly deps: KernelDeps;
 
   constructor(private readonly options: StudioServiceOptions) {
     this.deps = systemDeps({
+      previewBasePath: '/api/preview',
       appVersion: options.appVersion,
       now: options.now,
       newId: options.newId,
@@ -257,6 +268,9 @@ export class StudioService {
       ...(options.builtinTemplatesDir === undefined
         ? {}
         : { builtinTemplatesDir: options.builtinTemplatesDir }),
+      ...(options.productionStyleFamilyRoots === undefined
+        ? {}
+        : { productionStyleFamilyRoots: options.productionStyleFamilyRoots }),
     });
   }
 
@@ -276,6 +290,63 @@ export class StudioService {
   }
 
   /**
+   * 受控生产风格族根（导出路由透传给 `runExport` 的 v2 新鲜度复核用，ADR-0085 /
+   * D-240；与 compositions.ts / startBuild 的注入同源，保证界面导出与 CLI 同输入）。
+   */
+  get productionStyleFamilyRoots(): readonly string[] {
+    return this.deps.productionStyleFamilyRoots ?? [];
+  }
+
+  async productionCatalog(): Promise<ServiceResult<StudioCatalogValue>> {
+    const catalog = await readProductionCatalog(this.deps.productionStyleFamilyRoots ?? []);
+    return catalog.ok ? withUserCompositions(this.activeRoot, catalog.value) : catalog;
+  }
+
+  migrationPlan(): Promise<ServiceResult<unknown>> {
+    return this.migration.plan(this.activeRoot);
+  }
+
+  async applyMigration(planId: string): Promise<ServiceResult<unknown>> {
+    const result = await this.migration.apply(this.activeRoot, planId, this.options.appVersion);
+    if (result.ok) {
+      this.revision += 1;
+      this.options.onFilesWritten(['project.json']);
+    }
+    return result;
+  }
+
+  /** 只读迁移检测（ADR-0079 / Q07-A）：零写入、零锁；未打开项目按 precondition 拒绝。 */
+  migrationInspect(): Promise<ServiceResult<unknown>> {
+    return this.migration.inspect(this.activeRoot);
+  }
+
+  /**
+   * 显式迁移恢复 / 历史重试（ADR-0079 / Q07-A）：产品锁内二次校验；成功后刷新
+   * 修订号与自写抑制（恢复可能改写盘面），失败保留现场原样返回。
+   */
+  async recoverMigration(migrationId: string, confirm: boolean): Promise<ServiceResult<unknown>> {
+    const result = await this.migration.recover(
+      this.activeRoot,
+      migrationId,
+      confirm,
+      this.options.appVersion,
+    );
+    if (result.ok) {
+      this.revision += 1;
+      this.options.onFilesWritten(['project.json']);
+    }
+    return result;
+  }
+
+  saveComposition(input: {
+    pageId: string;
+    name: string;
+    layout: unknown;
+  }): Promise<ServiceResult<{ id: string }>> {
+    return saveUserComposition(this.activeRoot, input, this.deps);
+  }
+
+  /**
    * 素材导入（import.ts）复用的注入点：进锁记录的版本、时钟、id 生成与
    * 「刚写过哪些文件」。与构造参数同源，不做任何加工；类型按结构匹配，
    * 这里不 import import.ts（避免互相引用）。
@@ -287,6 +358,9 @@ export class StudioService {
       now: options.now,
       newId: options.newId,
       onFilesWritten: options.onFilesWritten,
+      ...(options.productionStyleFamilyRoots === undefined
+        ? {}
+        : { productionStyleFamilyRoots: options.productionStyleFamilyRoots }),
     };
   }
 
@@ -304,13 +378,14 @@ export class StudioService {
       return preconditionFailure('not-a-project', root);
     }
     // 容错读（S3）：坏内容文件跳过并进 problems，项目本身仍能打开去修。
-    const layers = await loadLayersTolerant(root);
-    if (!layers.ok) {
-      return failureOf(layers.failure);
+    const loaded = await loadStudioLayers(root);
+    if (!loaded.ok) {
+      return loaded;
     }
+    this.migration.clear();
     this.activeRoot = root;
     this.revision = 0;
-    return { ok: true, value: layersPayload(layers.layers, root) };
+    return { ok: true, value: layersPayload(loaded.value.layers, root) };
   }
 
   /** —— GET /api/state：每次都重新读盘，外部编辑器的改动当场可见 —— */
@@ -329,19 +404,16 @@ export class StudioService {
     if (root === null) {
       return preconditionFailure('not-a-project');
     }
-    const layers = await loadLayersTolerant(root);
-    if (!layers.ok) {
-      return failureOf(layers.failure);
+    const loaded = await loadStudioLayers(root);
+    if (!loaded.ok) {
+      return loaded;
     }
     return {
       ok: true,
       value: {
-        ...layersPayload(layers.layers, root),
-        ...summariesPayload(layers.layers),
-        problems: layers.issues.map((issue: SchemaIssue) => ({
-          path: issue.sourceFile,
-          expected: `${issue.path}：${issue.expected}`,
-        })),
+        ...layersPayload(loaded.value.layers, root),
+        ...summariesPayload(loaded.value.layers),
+        problems: loaded.value.issues,
         lock: await this.lockSnapshot(root),
       },
     };
@@ -387,10 +459,16 @@ export class StudioService {
     if (root === null) {
       return preconditionFailure('not-a-project');
     }
+    const document = await readProjectDocument(root);
     const outcome = await withWriteLock(
       root,
       { appVersion: this.options.appVersion },
-      { waitSeconds: 0 },
+      {
+        waitSeconds: 0,
+        ...(document.ok && document.value.kind === 'v2'
+          ? { purpose: 'block-project' as const }
+          : {}),
+      },
       async () => this.applyPatch(root, input),
     );
     if (!outcome.ok) {
@@ -450,6 +528,36 @@ export class StudioService {
   }
 
   /**
+   * 任务进度分母：本次请求实际盘面的声明语言数（G12 修复）。
+   *
+   * 旧实现直接用 v1-only `readProject`——它对 `schemaVersion=2` 在形状校验之前就
+   * 返回 `ok:false`（版本号高于 `SUPPORTED_SCHEMA_VERSION`），合法 v2 因此恒得
+   * `total=0`。这里仍先走同一个 `readProject`：v1 合法项目原样取值，v1 坏盘
+   * （读不出 / 坏 JSON / 非法 v1 形状）的原有抛错层原样保持——不经任何 catch。
+   *
+   * `ok:false` 意味着版本高于 v1（v2 或未来版本），才进入 fallback：用版本感知的
+   * `readProjectDocument` 补读声明语言数。该分支里的 `.catch(() => null)` **不按
+   * 异常类型或原因筛选**——它接住第二次读取的**全部拒绝**（典型来源是「形状非法
+   * 的 v2」在 v2 形状校验处抛错：旧 `readProject` 对这类盘面同样 `ok:false → 0`，
+   * 保持同一失败层，不搬成锁外 HTTP 异常）。因为整个表达式只在第一次读取
+   * `ok:false` 之后执行，第一次读取的坏盘抛错不在 catch 内。两次读取之间的外部
+   * 变化未实测、不声称覆盖。未来版本（高于 2）由 `readProjectDocument` 返回
+   * `ok:false` → 0，与旧值一致。不缓存：每次请求新鲜读盘，外部合法改语言后
+   * 下一次请求即反映新数量。
+   */
+  private async readDeclaredLocaleTotal(root: string): Promise<number> {
+    const legacy = await readProject(root);
+    if (legacy.ok) {
+      return legacy.value.site.locales.length;
+    }
+    const document = await readProjectDocument(root).catch(() => null);
+    if (!document?.ok) {
+      return 0;
+    }
+    return document.value.value.site.locales.length;
+  }
+
+  /**
    * —— POST /api/build：202 + taskId，进度走 SSE ——
    *
    * Studio 的构建恒为预览构建（`preview: true`，只写 `dist/.preview/`）：预览路由
@@ -461,9 +569,9 @@ export class StudioService {
     if (root === null) {
       return preconditionFailure('not-a-project');
     }
-    // 进度 `total` 用声明语言数；项目此刻读不出来就给 0——任务内的失败会原样上报。
-    const project = await readProject(root);
-    const total = project.ok ? project.value.site.locales.length : 0;
+    // 进度 `total` 用声明语言数（v1/v2 兼容读取，见 readDeclaredLocaleTotal）；
+    // 项目此刻读不出来就给 0——任务内的失败会原样上报。
+    const total = await this.readDeclaredLocaleTotal(root);
     const taskId = this.options.newId();
     const accepted = this.options.runner.submit(taskId, total, 'build', async () => {
       const outcome = await runBuild(this.commandContext(), {
@@ -501,8 +609,7 @@ export class StudioService {
     if (root === null) {
       return preconditionFailure('not-a-project');
     }
-    const project = await readProject(root);
-    const total = project.ok ? project.value.site.locales.length : 0;
+    const total = await this.readDeclaredLocaleTotal(root);
     const taskId = this.options.newId();
     // 先提交再分流：忙/闲的判定与提交之间没有 await，第二个请求拿到的分支由
     // **提交时**执行槽里的任务种类决定（studio-http.md §3 /api/publish 行）。
@@ -566,17 +673,25 @@ export class StudioService {
     root: string,
     patch: Record<string, unknown>,
   ): Promise<ServiceResult<SaveValue>> {
-    const current = await readProject(root);
+    const current = await readProjectDocument(root);
     if (!current.ok) {
       return schemaFailure(PROJECT_FILE_NAME, {
         issues: [{ code: 'schema.invalid', path: [PROJECT_FILE_NAME] }],
       });
     }
+    // 项目文档的版本门（W16 S7 P3 G01，ADR-0078 / D-227，data-model.md §11.3-5）：
+    // v1 项目维持只读——site / navigation / settings / addresses / 其他顶层字段与空补丁
+    // 一律拒写。判定用的是锁内这次读盘（不用 open 缓存，也不用 save() 锁外那次只为选
+    // 锁用途的读），并且必须先于导航槽位校验、schema 校验、任何落盘、镜像回写与
+    // recordSaved；失败形状与页面版本门、组合保存同款：precondition / invalid-state。
+    if (current.value.kind !== 'v2') {
+      return preconditionFailure('invalid-state', PROJECT_FILE_NAME);
+    }
     // 导航写路径（ADR-0057 §2.2-4）：`Project.navigation` 是唯一真相，写入前校验
     // 槽位 order 不重复（`nav-slot-occupied`，ADR-0037 §2.4 的既有 token），写入后
     // 同锁回写受影响页面 frontmatter 的 `inNavigation`（两处字面一致）。pageId 的
     // 存在性仍归检查链（I-10 / CHK-*），这里不做写时拦截。形状不对（非数组 / 成员
-    // 不是映射）不在这里拦——交给下面的 ProjectSchema 按既有 schema 失败口径报。
+    // 不是映射）不在这里拦——交给下面的 ProjectV2Schema 按既有 schema 失败口径报。
     if ('navigation' in patch) {
       const requested = patch['navigation'];
       if (
@@ -594,12 +709,12 @@ export class StudioService {
         }
       }
     }
-    const merged = { ...current.value, ...patch };
-    const parsed = ProjectSchema.safeParse(merged);
+    const merged = { ...current.value.value, ...patch };
+    const parsed = ProjectV2Schema.safeParse(merged);
     if (!parsed.success) {
       return schemaFailure(PROJECT_FILE_NAME, parsed.error);
     }
-    await writeProject(root, parsed.data);
+    await writeProjectV2(root, parsed.data);
     // project.json 已写成功（权威源在前）：镜像回写失败不回滚权威导航，按 env 报、
     // 下次保存可重试——见 syncNavigationMirror 的取舍注释。
     let written: readonly string[] = [PROJECT_FILE_NAME];
@@ -612,6 +727,33 @@ export class StudioService {
       }
     }
     return this.recordSaved(written);
+  }
+
+  /**
+   * 作品/合集写面的版本门（W16 S7 P3 G01，ADR-0078 / D-227，data-model.md §11.3-5）：
+   * v1 项目维持只读。判定用**锁内这次读盘**（调用链 save() → withWriteLock → applyPatch
+   * → 调用方；不用 open 缓存，也不用 save() 锁外那次只为选锁用途的读）。返回 null =
+   * 可以继续；否则把失败原样交回调用方——读盘抛错走既有 env 信封，读不出文档（未来
+   * 版本）或不是 v2 一律 precondition / invalid-state，path 是实际受保护实体路径。
+   * 拒绝必须发生在读实体、schema 校验、任何落盘与 recordSaved 之前；page 分支
+   * （page-save-readonly-guard 切片）在页面 schema 成功后调同一门（ULID/读实体/
+   * body 类型/schema 的既有优先级保持），project 分支有自己的内联门
+   * （project-write-guard 切片），互不回改。
+   */
+  private async v2WriteGateFailure(
+    root: string,
+    rejectPath: string,
+  ): Promise<StudioFailure | null> {
+    let document: Awaited<ReturnType<typeof readProjectDocument>>;
+    try {
+      document = await readProjectDocument(root);
+    } catch (error) {
+      return ioFailure(error);
+    }
+    if (!document.ok || document.value.kind !== 'v2') {
+      return preconditionFailure('invalid-state', rejectPath);
+    }
+    return null;
   }
 
   /**
@@ -632,6 +774,18 @@ export class StudioService {
     const dir = kind === 'page' ? pagesDirPath(root) : worksDirPath(root);
     const file = join(dir, `${id}.md`);
     const relativePath = toPosix(relative(root, file));
+
+    // 作品写面版本门（W16 S7 P3 G01，ADR-0078 / D-227）：v1 项目的标题/元信息/正文
+    // 补丁与空补丁一律拒写。放在 ULID 形状检查之后（路径安全优先级不变），读实体、
+    // body 类型检查、schema 校验、落盘与 recordSaved 之前；v2 下此处只是多一次读盘，
+    // 后续行为逐字节不变。page 分支的同款门在 schema 之后（page-save-readonly-guard
+    // 切片，保持 ULID/读实体/body 类型/schema 的既有优先级）。
+    if (kind === 'work') {
+      const gate = await this.v2WriteGateFailure(root, relativePath);
+      if (gate !== null) {
+        return gate;
+      }
+    }
 
     let text: string;
     try {
@@ -666,9 +820,37 @@ export class StudioService {
     }
     const body = bodyOverride ?? readFrontMatterBody(text);
     const merged = { ...front, ...patchFields };
-    const parsed = (kind === 'page' ? PageSchema : WorkSchema).safeParse(merged);
+    const parsed =
+      kind === 'work'
+        ? WorkSchema.safeParse(merged)
+        : 'layout' in merged
+          ? PageV2Schema.safeParse(merged)
+          : PageSchema.safeParse(merged);
     if (!parsed.success) {
       return schemaFailure(relativePath, parsed.error);
+    }
+    if (kind === 'page') {
+      // 页面写面版本门（W16 S7 P3 G01 残余，ADR-0078 / D-227，data-model.md §11.3-5）：
+      // v1 项目维持只读——合法标题/元数据、body、modules 与空补丁一律拒写。门在页面
+      // schema 校验**之后**（格式本来非法的请求保留既有 usage/schema 行为）、写盘与
+      // recordSaved **之前**；v1 内既有 v2 页与合法 v1 页 + layout（strict 拒收的对照）
+      // 同在此门。判定用锁内这次读盘（v2WriteGateFailure：读抛错走 env 信封、非 v2 或
+      // 读不出文档一律 precondition / invalid-state），不用 open 缓存，也不用 save()
+      // 锁外那次只为选锁用途的读。v2 项目下此处只是多一次读盘，后续行为逐字节不变。
+      const gate = await this.v2WriteGateFailure(root, relativePath);
+      if (gate !== null) {
+        return gate;
+      }
+      if ('layout' in parsed.data) {
+        // 真实 v2 的 block 草稿校验（G02 起既有）：空 blocks 不触资源，校验语义不变。
+        const validation = await validateBlockPageDraft(root, parsed.data, {
+          toolVersion: this.options.appVersion,
+          ...(this.deps.productionStyleFamilyRoots === undefined
+            ? {}
+            : { productionStyleFamilyRoots: this.deps.productionStyleFamilyRoots }),
+        });
+        if (!validation.ok) return failureOf(validation.failure);
+      }
     }
     await writeTextAtomic(file, writeFrontMatter(parsed.data, body));
     return this.recordSaved([relativePath]);
@@ -682,6 +864,13 @@ export class StudioService {
   ): Promise<ServiceResult<SaveValue>> {
     const file = collectionsFilePath(root);
     const relativePath = toPosix(relative(root, file));
+
+    // 合集写面版本门（W16 S7 P3 G01，ADR-0078 / D-227）：v1 项目的改名/换父/排序/
+    // workIds 与空补丁一律拒写，先于读表、跨条目校验、schema 校验、落盘与 recordSaved。
+    const gate = await this.v2WriteGateFailure(root, relativePath);
+    if (gate !== null) {
+      return gate;
+    }
 
     let list: unknown[];
     try {
@@ -755,6 +944,97 @@ export class StudioService {
 }
 
 /** `open` / `state` 共用的载荷部分（studio-http.md §3）。 */
+interface StudioLayersView {
+  readonly project: Project | ProjectV2;
+  readonly pages: readonly unknown[];
+  readonly works: readonly unknown[];
+  readonly collections: readonly unknown[];
+  readonly assets: readonly unknown[];
+}
+
+interface StudioLoadedLayers {
+  readonly layers: StudioLayersView;
+  readonly issues: readonly StateProblem[];
+}
+
+async function loadStudioLayers(root: string): Promise<ServiceResult<StudioLoadedLayers>> {
+  const document = await readProjectDocument(root);
+  if (!document.ok) {
+    return failureOf({ errorKind: 'diagnostics', diagnostics: document.diagnostics });
+  }
+  if (document.value.kind === 'v1') {
+    const loaded = await loadLayersTolerant(root);
+    if (!loaded.ok) return failureOf(loaded.failure);
+    return {
+      ok: true,
+      value: {
+        layers: loaded.layers,
+        issues: loaded.issues.map((issue) => ({
+          path: issue.sourceFile,
+          expected: `${issue.path}：${issue.expected}`,
+        })),
+      },
+    };
+  }
+
+  const content = await loadContentTolerant(root, { skipPages: true });
+  const pages: unknown[] = [];
+  const issues: StateProblem[] = content.issues.map((issue) => ({
+    path: issue.sourceFile,
+    expected: `${issue.path}：${issue.expected}`,
+  }));
+  const directory = pagesDirPath(root);
+  let names: string[];
+  try {
+    names = (await readdir(directory)).filter((name) => name.toLowerCase().endsWith('.md')).sort();
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      names = [];
+    } else {
+      return ioFailure(error);
+    }
+  }
+  for (const name of names) {
+    const path = join(directory, name);
+    let frontmatter: unknown;
+    try {
+      frontmatter = readFrontMatter(await readFile(path, 'utf8'));
+    } catch (error) {
+      issues.push({ path: toPosix(relative(root, path)), expected: errorMessageOf(error) });
+      continue;
+    }
+    const parsed =
+      typeof frontmatter === 'object' && frontmatter !== null && 'layout' in frontmatter
+        ? PageV2Schema.safeParse(frontmatter)
+        : PageSchema.safeParse(frontmatter);
+    if (!parsed.success) {
+      issues.push({
+        path: toPosix(relative(root, path)),
+        expected: parsed.error.issues.map((issue) => issue.path.join('.')).join(', '),
+      });
+      continue;
+    }
+    pages.push(parsed.data);
+  }
+  return {
+    ok: true,
+    value: {
+      layers: {
+        project: document.value.value,
+        pages,
+        works: content.value.works,
+        collections: content.value.collections,
+        assets: content.value.assets,
+      },
+      issues,
+    },
+  };
+}
+
+function errorMessageOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
 function layersPayload(
   layers: { project: unknown } & Record<
     'pages' | 'works' | 'collections' | 'assets',
@@ -850,7 +1130,8 @@ function summariesPayload(layers: {
   readonly collections: readonly unknown[];
 }): StateSummaries {
   // inNavigation 的派生源（ADR-0057 / D-196）：Project.navigation 是唯一真相，
-  // 这里只读导航条目的 pageId；条目形状由 ProjectSchema 把关（容错口径与现有投影一致）。
+  // 这里只读导航条目的 pageId；条目形状由 ProjectSchema / ProjectV2Schema 在读取时把关
+  //（容错口径与现有投影一致）。
   const inNavigationOf = (pageId: string): boolean =>
     layers.project.navigation.some((entry) => entry.pageId === pageId);
   return {

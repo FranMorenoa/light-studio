@@ -1,0 +1,56 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 3,
+  "id": "hl-new-60",
+  "version": "0.1.0",
+  "styleFamilyId": "black-gold",
+  "familyVersion": "0.1.0",
+  "name": {
+    "zh-CN": "新批 60 · 标题 132px",
+    "en-US": "NEW 60 · 标题 132px"
+  },
+  "category": "custom",
+  "provenance": {
+    "status": "quarantined",
+    "archiveBatch": "w14-2026-10",
+    "archiveKey": "design-exports/hl-new-60",
+    "sourceSha256": {
+      "html": "637f00bedbddad0428ab2ea45bbb5433432d81de69cef0913f7e13f89b6453aa",
+      "css": "caa5d68f1c14829b618c5bee2a338d279669a5e76aca93053a5656279d64890d"
+    },
+    "license": {
+      "status": "unknown",
+      "note": "仅见 Tailwind v3.4.17 工具链 MIT 横幅（style.css:110），覆盖编译产物工具链而非设计稿；W14/LICENSE:1 为 AGPL-3.0 代码仓库许可，W14/README.md:59 明示“代码以 AGPL-3.0 发布”，不能当设计稿许可；W14 apps/site-runtime/templates/* 与 apps/site-runtime/blocks/* 无 LICENSE/COPYING/许可声明；设计稿许可未找到，保持 unknown，待站长提供授权。 该块 index.html:102 另有 '© 2025 MONOLITH ARCHIVE — ALL RIGHTS RESERVED' 版权保留声明，是权利保留而非许可，需站长提供授权。"
+    }
+  },
+  "pageKinds": ["custom", "home"],
+  "inputs": [],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "637f00bedbddad0428ab2ea45bbb5433432d81de69cef0913f7e13f89b6453aa",
+          "bytes": 6680
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "caa5d68f1c14829b618c5bee2a338d279669a5e76aca93053a5656279d64890d",
+          "bytes": 22191
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    }
+  ],
+  "digest": "e491aa4f11de21c8c181bad1b7585e7a59943027a0c1f5079302db10194cff11"
+}

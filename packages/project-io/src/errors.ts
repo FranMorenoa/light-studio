@@ -2,7 +2,7 @@
  * 读 `project.json` 时的「不是项目」类失败。
  *
  * 为什么是异常而不是 `Result.ok === false`：
- * `docs/specs/diagnostics.md` 的 46 条 code 是冻结集合，其中没有任何一条表示
+ * `docs/specs/diagnostics.md` 的业务 code 表是冻结集合，其中没有任何一条表示
  * 「project.json 读不出来 / JSON 语法错 / 字段形状不合法」。`Result` 的失败分支
  * 必须带上 diagnostic code（testing.md §2.5「失败必须可归因」），伪造一个不存在的
  * code 会破坏 diagnostics.md §11 的冻结条件。而 `docs/specs/skill-commands.md`

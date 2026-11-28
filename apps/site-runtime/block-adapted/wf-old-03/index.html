@@ -1,0 +1,112 @@
+
+<!-- Masonry Photo Stream Page Section (Zero Border Radius, Modern Minimalist) -->
+<main class="w-full min-h-screen py-8 md:py-12 px-4 sm:px-8 lg:px-12 max-w-[1720px] mx-auto" data-psb-instance="w16s3-wf-old-03" data-psb-root="w16s3-wf-old-03">
+<!-- Top Minimalist Filter & Sort Ribbon -->
+<header class="w-full pb-6 mb-8 border-b border-surface-variant flex flex-col md:flex-row md:items-center justify-between gap-4" data-psb-instance="w16s3-wf-old-03">
+<!-- Filter Chips (All, Monochrome, Architecture, Nature, Portrait, Street) -->
+<div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none" id="w16s3-wf-old-03--filter-group" data-psb-instance="w16s3-wf-old-03">
+<button class="filter-btn active px-3 py-1.5 bg-surface-container-highest text-primary text-xs uppercase tracking-wider font-medium rounded-none border border-surface-variant transition-colors flex items-center gap-2 shrink-0" data-filter="all" type="button" data-psb-instance="w16s3-wf-old-03">
+<span class="w-1.5 h-1.5 bg-primary-container inline-block" data-psb-instance="w16s3-wf-old-03"></span>
+<span data-psb-instance="w16s3-wf-old-03">All Works</span>
+<span class="text-[10px] text-outline-strong ml-0.5" data-psb-instance="w16s3-wf-old-03">72</span>
+</button>
+<button class="filter-btn px-3 py-1.5 bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-xs uppercase tracking-wider font-medium rounded-none border border-transparent hover:border-surface-variant transition-colors shrink-0" data-filter="monochrome" type="button" data-psb-instance="w16s3-wf-old-03">
+<span data-psb-instance="w16s3-wf-old-03">Monochrome</span>
+<span class="text-[10px] text-outline-strong ml-0.5" data-psb-instance="w16s3-wf-old-03">24</span>
+</button>
+<button class="filter-btn px-3 py-1.5 bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-xs uppercase tracking-wider font-medium rounded-none border border-transparent hover:border-surface-variant transition-colors shrink-0" data-filter="architecture" type="button" data-psb-instance="w16s3-wf-old-03">
+<span data-psb-instance="w16s3-wf-old-03">Architecture</span>
+<span class="text-[10px] text-outline-strong ml-0.5" data-psb-instance="w16s3-wf-old-03">18</span>
+</button>
+<button class="filter-btn px-3 py-1.5 bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-xs uppercase tracking-wider font-medium rounded-none border border-transparent hover:border-surface-variant transition-colors shrink-0" data-filter="nature" type="button" data-psb-instance="w16s3-wf-old-03">
+<span data-psb-instance="w16s3-wf-old-03">Nature</span>
+<span class="text-[10px] text-outline-strong ml-0.5" data-psb-instance="w16s3-wf-old-03">12</span>
+</button>
+<button class="filter-btn px-3 py-1.5 bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-xs uppercase tracking-wider font-medium rounded-none border border-transparent hover:border-surface-variant transition-colors shrink-0" data-filter="portrait" type="button" data-psb-instance="w16s3-wf-old-03">
+<span data-psb-instance="w16s3-wf-old-03">Portrait</span>
+<span class="text-[10px] text-outline-strong ml-0.5" data-psb-instance="w16s3-wf-old-03">9</span>
+</button>
+<button class="filter-btn px-3 py-1.5 bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-xs uppercase tracking-wider font-medium rounded-none border border-transparent hover:border-surface-variant transition-colors shrink-0" data-filter="street" type="button" data-psb-instance="w16s3-wf-old-03">
+<span data-psb-instance="w16s3-wf-old-03">Street</span>
+<span class="text-[10px] text-outline-strong ml-0.5" data-psb-instance="w16s3-wf-old-03">15</span>
+</button>
+</div>
+<!-- Controls: Sort & Column Layout -->
+<div class="flex items-center justify-between md:justify-end gap-4 shrink-0" data-psb-instance="w16s3-wf-old-03">
+<!-- Sort Control -->
+<div class="flex items-center gap-2" data-psb-instance="w16s3-wf-old-03">
+<span class="text-[11px] uppercase tracking-widest text-outline-strong" data-psb-instance="w16s3-wf-old-03">Sort</span>
+<div class="relative" data-psb-instance="w16s3-wf-old-03">
+<select class="appearance-none bg-surface-container-low hover:bg-surface-container text-on-surface text-xs pl-3 pr-7 py-1.5 rounded-none border border-surface-variant focus:outline-none focus:border-outline-strong transition-colors cursor-pointer uppercase tracking-wider" id="w16s3-wf-old-03--sort-select" data-psb-instance="w16s3-wf-old-03">
+<option value="recent" data-psb-instance="w16s3-wf-old-03">Recent</option>
+<option value="popular" data-psb-instance="w16s3-wf-old-03">Popular</option>
+<option value="curated" data-psb-instance="w16s3-wf-old-03">Curated</option>
+</select>
+<span class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-[14px] text-outline-strong pointer-events-none" data-psb-instance="w16s3-wf-old-03">expand_more</span>
+</div>
+</div>
+<!-- Grid Column Switcher -->
+<div class="hidden lg:flex items-center border border-surface-variant bg-surface-container-lowest" data-psb-instance="w16s3-wf-old-03">
+<button class="col-toggle px-2.5 py-1 text-xs text-on-surface-variant hover:text-on-surface transition-colors" id="w16s3-wf-old-03--btn-col-3" title="3 Columns" type="button" data-psb-instance="w16s3-wf-old-03">3C</button>
+<div class="w-[1px] h-3.5 bg-surface-variant" data-psb-instance="w16s3-wf-old-03"></div>
+<button class="col-toggle active px-2.5 py-1 text-xs bg-surface-container-highest text-primary font-medium transition-colors" id="w16s3-wf-old-03--btn-col-4" title="4 Columns" type="button" data-psb-instance="w16s3-wf-old-03">4C</button>
+<div class="w-[1px] h-3.5 bg-surface-variant" data-psb-instance="w16s3-wf-old-03"></div>
+<button class="col-toggle px-2.5 py-1 text-xs text-on-surface-variant hover:text-on-surface transition-colors" id="w16s3-wf-old-03--btn-col-5" title="5 Columns" type="button" data-psb-instance="w16s3-wf-old-03">5C</button>
+</div>
+</div>
+</header>
+<!-- Masonry Photo Stream Grid (Multi-column Asymmetrical Waterfall) -->
+<div class="columns-1 sm:columns-2 lg:columns-4 gap-6 [column-fill:_balance] transition-all duration-300" id="w16s3-wf-old-03--masonry-feed" data-psb-instance="w16s3-wf-old-03">
+<!-- Photo 1: Vertical Portrait 3:4 (Architecture) -->
+
+{{#items}}
+<article class="masonry-item mb-6 break-inside-avoid group relative rounded-none bg-surface-container-low border border-surface-variant/40 hover:border-outline-strong transition-all duration-300 overflow-hidden" data-category="architecture" data-psb-instance="w16s3-wf-old-03">
+<div class="relative w-full aspect-[3/4] overflow-hidden bg-surface-container-lowest" data-psb-instance="w16s3-wf-old-03">
+<img alt="{{item.alt}}" class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" src="{{item.image}}" data-psb-instance="w16s3-wf-old-03">
+<!-- Modern Catalog Tag -->
+<div class="absolute top-3 left-3 z-10 pointer-events-none" data-psb-instance="w16s3-wf-old-03">
+<span class="text-[10px] font-mono uppercase px-2 py-0.5 bg-surface-lowest/90 text-on-surface border border-surface-variant/60 tracking-widest backdrop-blur-sm" data-psb-instance="w16s3-wf-old-03">ARC-#{{item.counter}}</span>
+</div>
+<!-- Minimalist Metadata Overlay on Hover -->
+<div class="absolute inset-0 bg-gradient-to-t from-surface-lowest via-surface-lowest/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-4 z-20" data-psb-instance="w16s3-wf-old-03">
+<div class="flex items-center justify-end gap-2" data-psb-instance="w16s3-wf-old-03">
+<button class="w-7 h-7 rounded-none bg-surface-container-highest/90 hover:bg-primary hover:text-on-primary text-on-surface flex items-center justify-center transition-colors" title="Bookmark" type="button" data-psb-instance="w16s3-wf-old-03">
+<span class="material-symbols-outlined text-[15px]" data-psb-instance="w16s3-wf-old-03">bookmark</span>
+</button>
+<button class="w-7 h-7 rounded-none bg-surface-container-highest/90 hover:bg-primary hover:text-on-primary text-on-surface flex items-center justify-center transition-colors" title="Expand View" type="button" data-psb-instance="w16s3-wf-old-03">
+<span class="material-symbols-outlined text-[15px]" data-psb-instance="w16s3-wf-old-03">fullscreen</span>
+</button>
+</div>
+<div class="space-y-1" data-psb-instance="w16s3-wf-old-03">
+<div class="text-[11px] font-mono text-primary tracking-wide" data-psb-instance="w16s3-wf-old-03">50mm · f/4.0 · 1/500s · ISO 100</div>
+<div class="flex items-center justify-between text-[11px] font-mono text-on-surface-variant" data-psb-instance="w16s3-wf-old-03">
+<span data-psb-instance="w16s3-wf-old-03">Leica M11</span>
+<span data-psb-instance="w16s3-wf-old-03">2025.02</span>
+</div>
+</div>
+</div>
+</div>
+<div class="p-3.5 bg-surface-container-low border-t border-surface-variant/30 flex items-center justify-between" data-psb-instance="w16s3-wf-old-03">
+<div data-psb-instance="w16s3-wf-old-03">
+<h2 class="text-xs uppercase font-medium tracking-wider text-on-surface group-hover:text-primary transition-colors" data-psb-instance="w16s3-wf-old-03">Cantilever Shadows</h2>
+<p class="text-[11px] text-outline-strong mt-0.5" data-psb-instance="w16s3-wf-old-03">Julian Vance</p>
+</div>
+<div class="flex items-center gap-3 text-[11px] font-mono text-outline-strong" data-psb-instance="w16s3-wf-old-03">
+<span class="flex items-center gap-1 hover:text-primary cursor-pointer transition-colors" data-psb-instance="w16s3-wf-old-03"><span class="material-symbols-outlined text-[13px]" data-psb-instance="w16s3-wf-old-03">favorite</span> 482</span>
+</div>
+</div>
+</article>
+{{/items}}
+
+</div>
+<!-- Bottom Stream Trigger -->
+<div class="w-full pt-16 pb-8 flex flex-col items-center justify-center" data-psb-instance="w16s3-wf-old-03">
+<button class="px-6 py-2.5 bg-surface-container-low hover:bg-surface-container border border-surface-variant text-on-surface hover:text-primary text-xs uppercase tracking-widest font-mono rounded-none transition-colors flex items-center gap-2" id="w16s3-wf-old-03--load-more-btn" type="button" data-psb-instance="w16s3-wf-old-03">
+<span data-psb-instance="w16s3-wf-old-03">Load More Works</span>
+<span class="material-symbols-outlined text-[15px]" data-psb-instance="w16s3-wf-old-03">expand_more</span>
+</button>
+<span class="text-[10px] font-mono text-outline-strong uppercase tracking-widest mt-3" data-psb-instance="w16s3-wf-old-03">Showing 8 of 72 Entries</span>
+</div>
+</main>
+<!-- Interactive Scripts (Filter & Column Toggles) -->
+

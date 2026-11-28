@@ -1,0 +1,17 @@
+{
+  "id": "wf-old-08",
+  "kind": "gallery",
+  "name": {
+    "zh-CN": "旧批 08 · 3 列瀑布",
+    "en-US": "OLD 08 · 3 列瀑布"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "waterfall",
+    "copiedFrom": "apps/site-runtime/templates/waterfall-atlas/layouts/wf-old-08.html",
+    "sha256": {
+      "html": "23876aebaca877dd73417c5cfa693a2db14436e713d73652806235d85db4c6c3",
+      "css": "69b7d9866a9227575aabca7013eaba78937c28f5126fcc86a4a4e81637f26aba"
+    }
+  }
+}

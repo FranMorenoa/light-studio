@@ -26,6 +26,31 @@ import { fileURLToPath } from 'node:url';
 
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'coverage', '.turbo']);
 
+/**
+ * 只跳过 review-assets/<候选>/00-round-start/tracked-copy 这层证据快照副本：里面的
+ * 相对链接指向快照自己的坐标系，不解析是预期。review-assets 下的报告、日志与清单
+ * 仍按原规则检查（与 eslint / dependency-cruiser 的排除同批，W16 F1-02 修复批起）。
+ */
+function isSnapshotCopyDir(dir, name) {
+  return (
+    name === 'tracked-copy' &&
+    path.basename(dir) === '00-round-start' &&
+    path.basename(path.dirname(path.dirname(dir))) === 'review-assets'
+  );
+}
+
+/**
+ * 只读摘录（`*-excerpt.md`，位于 review-assets/<候选>/00-round-start/）：内容是
+ * docs/ 某段的逐行抄录，链接沿用源文档的坐标系，只有在 docs/ 下才能解析。
+ */
+function isSnapshotExcerptFile(dir, name) {
+  return (
+    /-excerpt\.md$/.test(name) &&
+    path.basename(dir) === '00-round-start' &&
+    path.basename(path.dirname(path.dirname(dir))) === 'review-assets'
+  );
+}
+
 /** §8.4 第 5 条：docs/ 封闭域。加一个子目录/根文件要先改这条规则（它本身就是门禁）。 */
 const ALLOWED_DOC_DIRS = new Set([
   'adr',
@@ -129,7 +154,7 @@ async function walkFiles(dir, filter) {
     return result;
   }
   for (const entry of entries) {
-    if (SKIP_DIRS.has(entry.name)) {
+    if (SKIP_DIRS.has(entry.name) || isSnapshotCopyDir(dir, entry.name)) {
       continue;
     }
     const full = path.join(dir, entry.name);
@@ -262,7 +287,9 @@ function isExternalSource(source) {
 /** 规则 1：所有 .md 里的相对链接都能解析。 */
 async function checkRelativeLinks(root) {
   const failures = [];
-  const files = await walkFiles(root, (file) => file.endsWith('.md'));
+  const files = (await walkFiles(root, (file) => file.endsWith('.md'))).filter(
+    (file) => !isSnapshotExcerptFile(path.dirname(file), path.basename(file)),
+  );
 
   for (const file of files) {
     const markdown = stripInlineCode(stripFences(await readFile(file, 'utf8')));
@@ -631,7 +658,7 @@ async function checkNoSymlinks(root) {
       return;
     }
     for (const entry of entries) {
-      if (SKIP_DIRS.has(entry.name)) {
+      if (SKIP_DIRS.has(entry.name) || isSnapshotCopyDir(dir, entry.name)) {
         continue;
       }
       const full = path.join(dir, entry.name);

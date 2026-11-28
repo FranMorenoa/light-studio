@@ -1,0 +1,17 @@
+{
+  "id": "fp-new-44",
+  "kind": "detail-preset",
+  "name": {
+    "zh-CN": "新批 44 · 网格 2 列",
+    "en-US": "NEW 44 · 网格 2 列"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "feature",
+    "copiedFrom": "apps/site-runtime/templates/feature-plate/layouts/fp-new-44.html",
+    "sha256": {
+      "html": "e2bb68cf936846fc7186e4f13f1b8214dd863eaaf47c362c7e11eefd07612736",
+      "css": "81f35e6a92a19f1a4ece74ce0f63b6688cf89e9c1958fa8723fb5c1fb256aa18"
+    }
+  }
+}

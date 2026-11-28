@@ -1,0 +1,17 @@
+{
+  "id": "fp-new-18",
+  "kind": "gallery",
+  "name": {
+    "zh-CN": "新批 18 · 网格 12 列",
+    "en-US": "NEW 18 · 网格 12 列"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "feature",
+    "copiedFrom": "apps/site-runtime/templates/feature-plate/layouts/fp-new-18.html",
+    "sha256": {
+      "html": "928fa4aae30896adf6b7d01d17f5089907ebed2a03294e03c512ece4a180a428",
+      "css": "c30aecfbecc88def01905b69ee46b68b7460fc8e117ed85700e9667c103410a1"
+    }
+  }
+}

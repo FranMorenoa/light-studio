@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "site": {
+    "name": "本地示例 · 生成图片演示站",
+    "author": "AI 生成示例（非真实摄影作者）",
+    "sourceLocale": "zh-CN",
+    "locales": [
+      "zh-CN",
+      "en"
+    ],
+    "preset": "editorial-black",
+    "favicon": null,
+    "footer": {
+      "zh-CN": "本地示例站 · 全部照片为本机 AI 生成，仅用于演示。",
+      "en": "Local sample site. All photos are locally AI-generated, for demo only."
+    },
+    "basePath": ""
+  },
+  "settings": {
+    "params": {
+      "enabled": true
+    }
+  },
+  "navigation": [
+    {
+      "pageId": "01P5P00000000000000000177A",
+      "label": {
+        "zh-CN": "首页",
+        "en": "Home"
+      },
+      "order": 0
+    },
+    {
+      "pageId": "01P5P000000000000000001BBE",
+      "label": {
+        "zh-CN": "展列",
+        "en": "Gallery"
+      },
+      "order": 1
+    },
+    {
+      "pageId": "01P5P000000000000000001AAD",
+      "label": {
+        "zh-CN": "关于",
+        "en": "About"
+      },
+      "order": 2
+    }
+  ],
+  "addresses": {
+    "zh-CN": {
+      "01P5W000000000000000001114": "still",
+      "01P5W000000000000000001225": "journeys",
+      "01P5W000000000000000001336": "geometric-light",
+      "01P5W000000000000000001447": "street-frame",
+      "01P5W000000000000000001558": "portrait-row",
+      "01P5W000000000000000001669": "portrait-frame",
+      "01P5P00000000000000000177A": "index",
+      "01P5P000000000000000001BBE": "gallery",
+      "01P5P000000000000000001AAD": "studio",
+      "01P5P000000000000000001CCF": "detail"
+    },
+    "en": {
+      "01P5W000000000000000001114": "still",
+      "01P5W000000000000000001225": "journeys",
+      "01P5W000000000000000001336": "geometric-light",
+      "01P5W000000000000000001447": "street-frame",
+      "01P5W000000000000000001558": "portrait-row",
+      "01P5W000000000000000001669": "portrait-frame",
+      "01P5P00000000000000000177A": "index",
+      "01P5P000000000000000001BBE": "gallery",
+      "01P5P000000000000000001AAD": "studio",
+      "01P5P000000000000000001CCF": "detail"
+    }
+  }
+}

@@ -34,6 +34,10 @@ import type {
   SiteManifestSkeleton,
   SourceFileDigest,
   Work,
+  BlockSourceSnapshot,
+  ResolveBlockOptions,
+  ResolvedPageBlocks,
+  PageV2,
 } from '@psb/core-schema';
 import { pageArtifactPath } from '@psb/core-schema';
 import { pageDigest, scopeDigest } from '@psb/project-io';
@@ -49,6 +53,59 @@ import { diagnostic, moduleTarget } from './diagnostics.js';
 import { computeSourceFingerprints } from './fingerprints.js';
 import { pageSkeleton } from './page-artifact.js';
 import { err, ok, type Result } from './result.js';
+import { resolvePageBlocks } from './resolve-blocks.js';
+
+export function composeBlockPages(
+  snapshot: BlockSourceSnapshot,
+  options: ResolveBlockOptions,
+): ResolvedPageBlocks[] {
+  const pages = snapshot.pages
+    .filter(
+      (page) =>
+        page.kind !== 'detail-preset' && !(snapshot.exclude?.pageIds.includes(page.id) ?? false),
+    )
+    .map((page) => resolvePageBlocks(page, snapshot, options));
+  const preset = snapshot.pages.find((page) => page.kind === 'detail-preset');
+  for (const work of snapshot.works) {
+    if (
+      snapshot.exclude?.workIds.includes(work.id) ||
+      !snapshot.project.addresses[options.locale]?.[work.id]
+    )
+      continue;
+    const detail: PageV2 = {
+      id: work.id,
+      kind: 'detail-preset',
+      parentId: null,
+      title: work.title,
+      intro: {},
+      inNavigation: false,
+      order: 0,
+      withdrawn: work.withdrawn,
+      layout: preset?.layout ?? {
+        mode: 'blocks',
+        chrome: { navigation: 'neutral', footer: 'neutral' },
+        blocks: [
+          {
+            source: 'system',
+            instanceId: work.id,
+            blockId: 'system.legacy-module',
+            blockVersion: '1.0.0',
+            variantId: 'default',
+            params: {},
+            bindings: {},
+            legacyPayload: {
+              type: 'gallery',
+              title: work.title,
+              source: { mode: 'fixed', workIds: [work.id] },
+            },
+          },
+        ],
+      },
+    };
+    pages.push(resolvePageBlocks(detail, snapshot, { ...options, currentWorkId: work.id }));
+  }
+  return pages;
+}
 
 function comparePaths(left: string, right: string): number {
   if (left < right) {

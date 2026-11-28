@@ -1,0 +1,1911 @@
+{
+  "schema": 1,
+  "layerValues": ["in-memory", "disk-guard"],
+  "scopeValues": ["content", "project", "templates", "renderer", "assets"],
+  "pageIds": ["P1", "P2", "P3", "P4", "W2"],
+  "locales": ["zh", "en"],
+  "scenarios": [
+    {
+      "id": "asset-pixels",
+      "kind": "freshness",
+      "change": "把 A1 像素 sha256 改掉（W1 封面；P1/P4 消费）",
+      "verificationLayer": "in-memory",
+      "scope": ["assets"],
+      "pages": [
+        {
+          "pageId": "P1",
+          "locale": "zh",
+          "expected": "stale",
+          "scopes": ["assets"]
+        },
+        {
+          "pageId": "P1",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["assets"]
+        },
+        {
+          "pageId": "P2",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P2",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P4",
+          "locale": "zh",
+          "expected": "stale",
+          "scopes": ["assets"]
+        },
+        {
+          "pageId": "P4",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["assets"]
+        },
+        {
+          "pageId": "W2",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "W2",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        }
+      ],
+      "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › asset-pixels",
+      "status": "asserted"
+    },
+    {
+      "id": "asset-alt",
+      "kind": "freshness",
+      "change": "把 A1 标题（alt）改掉",
+      "verificationLayer": "in-memory",
+      "scope": ["content"],
+      "pages": [
+        {
+          "pageId": "P1",
+          "locale": "zh",
+          "expected": "stale",
+          "scopes": ["content"]
+        },
+        {
+          "pageId": "P1",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["content"]
+        },
+        {
+          "pageId": "P2",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P2",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P4",
+          "locale": "zh",
+          "expected": "stale",
+          "scopes": ["content"]
+        },
+        {
+          "pageId": "P4",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["content"]
+        },
+        {
+          "pageId": "W2",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "W2",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        }
+      ],
+      "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › asset-alt",
+      "status": "asserted"
+    },
+    {
+      "id": "unreferenced-asset",
+      "kind": "freshness",
+      "change": "改未被任何块引用的 A4 标题与像素",
+      "verificationLayer": "in-memory",
+      "scope": ["assets"],
+      "pages": [
+        {
+          "pageId": "P1",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P1",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P2",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P2",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P4",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P4",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "W2",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "W2",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        }
+      ],
+      "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › unreferenced-asset",
+      "status": "asserted"
+    },
+    {
+      "id": "work-title",
+      "kind": "freshness",
+      "change": "把 W1 标题改名",
+      "verificationLayer": "in-memory",
+      "scope": ["content"],
+      "pages": [
+        {
+          "pageId": "P1",
+          "locale": "zh",
+          "expected": "stale",
+          "scopes": ["content"]
+        },
+        {
+          "pageId": "P1",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["content"]
+        },
+        {
+          "pageId": "P2",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P2",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P4",
+          "locale": "zh",
+          "expected": "stale",
+          "scopes": ["content"]
+        },
+        {
+          "pageId": "P4",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["content"]
+        },
+        {
+          "pageId": "W2",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "W2",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        }
+      ],
+      "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › work-title",
+      "status": "asserted"
+    },
+    {
+      "id": "work-text-en",
+      "kind": "freshness",
+      "change": "把 W1 的 en 文字改掉",
+      "verificationLayer": "in-memory",
+      "scope": ["content"],
+      "pages": [
+        {
+          "pageId": "P1",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P1",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["content"]
+        },
+        {
+          "pageId": "P2",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P2",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P4",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P4",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["content"]
+        },
+        {
+          "pageId": "W2",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "W2",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        }
+      ],
+      "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › work-text-en",
+      "status": "asserted"
+    },
+    {
+      "id": "series-members-order",
+      "kind": "freshness",
+      "change": "重排 W2 members（A2/A3 顺序）",
+      "verificationLayer": "in-memory",
+      "scope": ["content", "assets"],
+      "pages": [
+        {
+          "pageId": "P1",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P1",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P2",
+          "locale": "zh",
+          "expected": "stale",
+          "scopes": ["content", "assets"]
+        },
+        {
+          "pageId": "P2",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["content", "assets"]
+        },
+        {
+          "pageId": "P3",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P4",
+          "locale": "zh",
+          "expected": "stale",
+          "scopes": ["content", "assets"]
+        },
+        {
+          "pageId": "P4",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["content", "assets"]
+        },
+        {
+          "pageId": "W2",
+          "locale": "zh",
+          "expected": "stale",
+          "scopes": ["content"]
+        },
+        {
+          "pageId": "W2",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["content"]
+        }
+      ],
+      "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › series-members-order",
+      "status": "asserted"
+    },
+    {
+      "id": "series-cover-explicit",
+      "kind": "freshness",
+      "change": "把 W2 coverAssetId 显式指向 A3",
+      "verificationLayer": "in-memory",
+      "scope": ["content", "assets"],
+      "pages": [
+        {
+          "pageId": "P1",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P1",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P2",
+          "locale": "zh",
+          "expected": "stale",
+          "scopes": ["content", "assets"]
+        },
+        {
+          "pageId": "P2",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["content", "assets"]
+        },
+        {
+          "pageId": "P3",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P4",
+          "locale": "zh",
+          "expected": "stale",
+          "scopes": ["content", "assets"]
+        },
+        {
+          "pageId": "P4",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["content", "assets"]
+        },
+        {
+          "pageId": "W2",
+          "locale": "zh",
+          "expected": "stale",
+          "scopes": ["content"]
+        },
+        {
+          "pageId": "W2",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["content"]
+        }
+      ],
+      "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › series-cover-explicit",
+      "status": "asserted"
+    },
+    {
+      "id": "follow-child-detach",
+      "kind": "freshness",
+      "change": "把子合集 C2 从 C1 下摘出（parentId=null）；被移除作品的地址依赖随之消失（project）",
+      "verificationLayer": "in-memory",
+      "scope": ["content", "assets"],
+      "pages": [
+        {
+          "pageId": "P1",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P1",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P2",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P2",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P4",
+          "locale": "zh",
+          "expected": "stale",
+          "scopes": ["content", "project", "assets"]
+        },
+        {
+          "pageId": "P4",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["content", "project", "assets"]
+        },
+        {
+          "pageId": "W2",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "W2",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        }
+      ],
+      "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › follow-child-detach",
+      "status": "asserted"
+    },
+    {
+      "id": "follow-members-add",
+      "kind": "freshness",
+      "change": "C1 的 workIds 增加 W2（子合集不变）",
+      "verificationLayer": "in-memory",
+      "scope": ["content"],
+      "pages": [
+        {
+          "pageId": "P1",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P1",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P2",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P2",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P4",
+          "locale": "zh",
+          "expected": "stale",
+          "scopes": ["content"]
+        },
+        {
+          "pageId": "P4",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["content"]
+        },
+        {
+          "pageId": "W2",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "W2",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        }
+      ],
+      "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › follow-members-add",
+      "status": "asserted"
+    },
+    {
+      "id": "unrelated-collection",
+      "kind": "freshness",
+      "change": "新增与任何页面无关的合集 C3",
+      "verificationLayer": "in-memory",
+      "scope": ["content"],
+      "pages": [
+        {
+          "pageId": "P1",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P1",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P2",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P2",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P4",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P4",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "W2",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "W2",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        }
+      ],
+      "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › unrelated-collection",
+      "status": "asserted"
+    },
+    {
+      "id": "withdrawn-collection",
+      "kind": "freshness",
+      "change": "撤下 C2（P4 的 follow 子集）；被移除作品的地址依赖随之消失（project）",
+      "verificationLayer": "in-memory",
+      "scope": ["content", "assets"],
+      "pages": [
+        {
+          "pageId": "P1",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P1",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P2",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P2",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P4",
+          "locale": "zh",
+          "expected": "stale",
+          "scopes": ["content", "project", "assets"]
+        },
+        {
+          "pageId": "P4",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["content", "project", "assets"]
+        },
+        {
+          "pageId": "W2",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "W2",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        }
+      ],
+      "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › withdrawn-collection",
+      "status": "asserted"
+    },
+    {
+      "id": "footer-en",
+      "kind": "freshness",
+      "change": "改 en 页脚",
+      "verificationLayer": "in-memory",
+      "scope": ["project"],
+      "pages": [
+        {
+          "pageId": "P1",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P1",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["project"]
+        },
+        {
+          "pageId": "P2",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P2",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["project"]
+        },
+        {
+          "pageId": "P3",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["project"]
+        },
+        {
+          "pageId": "P4",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P4",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["project"]
+        },
+        {
+          "pageId": "W2",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "W2",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["project"]
+        }
+      ],
+      "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › footer-en",
+      "status": "asserted"
+    },
+    {
+      "id": "footer-zh",
+      "kind": "freshness",
+      "change": "改 zh 页脚",
+      "verificationLayer": "in-memory",
+      "scope": ["project"],
+      "pages": [
+        {
+          "pageId": "P1",
+          "locale": "zh",
+          "expected": "stale",
+          "scopes": ["project"]
+        },
+        {
+          "pageId": "P1",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P2",
+          "locale": "zh",
+          "expected": "stale",
+          "scopes": ["project"]
+        },
+        {
+          "pageId": "P2",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "zh",
+          "expected": "stale",
+          "scopes": ["project"]
+        },
+        {
+          "pageId": "P3",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P4",
+          "locale": "zh",
+          "expected": "stale",
+          "scopes": ["project"]
+        },
+        {
+          "pageId": "P4",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "W2",
+          "locale": "zh",
+          "expected": "stale",
+          "scopes": ["project"]
+        },
+        {
+          "pageId": "W2",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        }
+      ],
+      "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › footer-zh",
+      "status": "asserted"
+    },
+    {
+      "id": "nav-label-en",
+      "kind": "freshness",
+      "change": "改 P4 导航项的 en 标签",
+      "verificationLayer": "in-memory",
+      "scope": ["project"],
+      "pages": [
+        {
+          "pageId": "P1",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P1",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["project"]
+        },
+        {
+          "pageId": "P2",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P2",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["project"]
+        },
+        {
+          "pageId": "P3",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["project"]
+        },
+        {
+          "pageId": "P4",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P4",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["project"]
+        },
+        {
+          "pageId": "W2",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "W2",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["project"]
+        }
+      ],
+      "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › nav-label-en",
+      "status": "asserted"
+    },
+    {
+      "id": "address-hidden-en",
+      "kind": "freshness",
+      "change": "改撤下页 P3 的 en 地址",
+      "verificationLayer": "in-memory",
+      "scope": ["project"],
+      "pages": [
+        {
+          "pageId": "P1",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P1",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P2",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P2",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["project"]
+        },
+        {
+          "pageId": "P4",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P4",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "W2",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "W2",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        }
+      ],
+      "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › address-hidden-en",
+      "status": "asserted"
+    },
+    {
+      "id": "page-title",
+      "kind": "freshness",
+      "change": "改 P2 页面标题",
+      "verificationLayer": "in-memory",
+      "scope": ["content"],
+      "pages": [
+        {
+          "pageId": "P1",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P1",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P2",
+          "locale": "zh",
+          "expected": "stale",
+          "scopes": ["content"]
+        },
+        {
+          "pageId": "P2",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["content"]
+        },
+        {
+          "pageId": "P3",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P4",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P4",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "W2",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "W2",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        }
+      ],
+      "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › page-title",
+      "status": "asserted"
+    },
+    {
+      "id": "page-intro-zh",
+      "kind": "freshness",
+      "change": "改 P2 的 zh intro（实体字段消费）",
+      "verificationLayer": "in-memory",
+      "scope": ["content"],
+      "pages": [
+        {
+          "pageId": "P1",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P1",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P2",
+          "locale": "zh",
+          "expected": "stale",
+          "scopes": ["content"]
+        },
+        {
+          "pageId": "P2",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P4",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P4",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "W2",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "W2",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        }
+      ],
+      "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › page-intro-zh",
+      "status": "asserted"
+    },
+    {
+      "id": "entity-field-intro-en",
+      "kind": "freshness",
+      "change": "改 P2 的 en intro（实体字段消费）",
+      "verificationLayer": "in-memory",
+      "scope": ["content"],
+      "pages": [
+        {
+          "pageId": "P1",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P1",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P2",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P2",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["content"]
+        },
+        {
+          "pageId": "P3",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P4",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P4",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "W2",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "W2",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        }
+      ],
+      "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › entity-field-intro-en",
+      "status": "asserted"
+    },
+    {
+      "id": "template-wall-digest",
+      "kind": "freshness",
+      "change": "改 wall 块资源 digest",
+      "verificationLayer": "in-memory",
+      "scope": ["templates"],
+      "pages": [
+        {
+          "pageId": "P1",
+          "locale": "zh",
+          "expected": "stale",
+          "scopes": ["templates"]
+        },
+        {
+          "pageId": "P1",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["templates"]
+        },
+        {
+          "pageId": "P2",
+          "locale": "zh",
+          "expected": "stale",
+          "scopes": ["templates"]
+        },
+        {
+          "pageId": "P2",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["templates"]
+        },
+        {
+          "pageId": "P3",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P4",
+          "locale": "zh",
+          "expected": "stale",
+          "scopes": ["templates"]
+        },
+        {
+          "pageId": "P4",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["templates"]
+        },
+        {
+          "pageId": "W2",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "W2",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        }
+      ],
+      "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › template-wall-digest",
+      "status": "asserted"
+    },
+    {
+      "id": "template-detail-adapter",
+      "kind": "freshness",
+      "change": "改 detail 块资源 adapterVersion",
+      "verificationLayer": "in-memory",
+      "scope": ["templates"],
+      "pages": [
+        {
+          "pageId": "P1",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P1",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P2",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P2",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P4",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P4",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "W2",
+          "locale": "zh",
+          "expected": "stale",
+          "scopes": ["templates"]
+        },
+        {
+          "pageId": "W2",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["templates"]
+        }
+      ],
+      "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › template-detail-adapter",
+      "status": "asserted"
+    },
+    {
+      "id": "renderer-tool-version",
+      "kind": "freshness",
+      "change": "改 toolVersion（渲染器指纹）",
+      "verificationLayer": "in-memory",
+      "scope": ["renderer"],
+      "pages": [
+        {
+          "pageId": "P1",
+          "locale": "zh",
+          "expected": "stale",
+          "scopes": ["renderer"]
+        },
+        {
+          "pageId": "P1",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["renderer"]
+        },
+        {
+          "pageId": "P2",
+          "locale": "zh",
+          "expected": "stale",
+          "scopes": ["renderer"]
+        },
+        {
+          "pageId": "P2",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["renderer"]
+        },
+        {
+          "pageId": "P3",
+          "locale": "zh",
+          "expected": "stale",
+          "scopes": ["renderer"]
+        },
+        {
+          "pageId": "P3",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["renderer"]
+        },
+        {
+          "pageId": "P4",
+          "locale": "zh",
+          "expected": "stale",
+          "scopes": ["renderer"]
+        },
+        {
+          "pageId": "P4",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["renderer"]
+        },
+        {
+          "pageId": "W2",
+          "locale": "zh",
+          "expected": "stale",
+          "scopes": ["renderer"]
+        },
+        {
+          "pageId": "W2",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["renderer"]
+        }
+      ],
+      "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › renderer-tool-version",
+      "status": "asserted"
+    },
+    {
+      "id": "hidden-page-block-change",
+      "kind": "freshness",
+      "change": "改撤下页 P3 的块绑定（撤下页不解析块）",
+      "verificationLayer": "in-memory",
+      "scope": ["content"],
+      "pages": [
+        {
+          "pageId": "P1",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P1",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P2",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P2",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P4",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P4",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "W2",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "W2",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        }
+      ],
+      "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › hidden-page-block-change",
+      "status": "asserted"
+    },
+    {
+      "id": "unreferenced-resource",
+      "kind": "freshness",
+      "change": "新增无人引用的块资源",
+      "verificationLayer": "in-memory",
+      "scope": ["templates"],
+      "pages": [
+        {
+          "pageId": "P1",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P1",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P2",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P2",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P3",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P4",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "P4",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "W2",
+          "locale": "zh",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "W2",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        }
+      ],
+      "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › unreferenced-resource",
+      "status": "asserted"
+    },
+    {
+      "id": "artifact-inputs-projection",
+      "kind": "artifact-inputs",
+      "change": "未引用 A4 与新资源变更：页工件输入不变，快照 digest 变",
+      "verificationLayer": "in-memory",
+      "scope": ["assets", "templates"],
+      "pages": [],
+      "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › artifact-inputs-projection",
+      "status": "asserted"
+    },
+    {
+      "id": "snapshot-digest-global-view",
+      "kind": "snapshot-digest",
+      "change": "未引用实体变更：全局 blockSnapshotDigest 变，页 snapshotDigest 跟随",
+      "verificationLayer": "in-memory",
+      "scope": ["assets", "templates"],
+      "pages": [],
+      "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › snapshot-digest-global-view",
+      "status": "asserted"
+    },
+    {
+      "id": "snapshot-freeze-immutability",
+      "kind": "snapshot-freeze",
+      "change": "冻结快照后改原始对象，已冻结快照的解析输入不变",
+      "verificationLayer": "in-memory",
+      "scope": [],
+      "pages": [],
+      "test": "tests/unit/compose/s4-freshness-matrix.test.ts › S4 freshness matrix › snapshot-freeze-immutability",
+      "status": "asserted"
+    }
+  ],
+  "snapshotScenarios": [
+    {
+      "id": "v1-drift-assets",
+      "kind": "disk-guard",
+      "change": "计划后改 assets/originals 原件字节",
+      "verificationLayer": "disk-guard",
+      "scope": ["assets"],
+      "pages": [],
+      "test": "tests/unit/skill-cli/s4-snapshot-matrix.test.ts › S4 snapshot matrix › v1-drift-assets",
+      "status": "asserted"
+    },
+    {
+      "id": "v1-drift-works",
+      "kind": "disk-guard",
+      "change": "计划后改 content/works frontmatter",
+      "verificationLayer": "disk-guard",
+      "scope": ["content"],
+      "pages": [],
+      "test": "tests/unit/skill-cli/s4-snapshot-matrix.test.ts › S4 snapshot matrix › v1-drift-works",
+      "status": "asserted"
+    },
+    {
+      "id": "v1-drift-pages",
+      "kind": "disk-guard",
+      "change": "计划后改 content/pages frontmatter",
+      "verificationLayer": "disk-guard",
+      "scope": ["content"],
+      "pages": [],
+      "test": "tests/unit/skill-cli/s4-snapshot-matrix.test.ts › S4 snapshot matrix › v1-drift-pages",
+      "status": "asserted"
+    },
+    {
+      "id": "v1-drift-collections",
+      "kind": "disk-guard",
+      "change": "计划后改 content/collections.json",
+      "verificationLayer": "disk-guard",
+      "scope": ["content"],
+      "pages": [],
+      "test": "tests/unit/skill-cli/s4-snapshot-matrix.test.ts › S4 snapshot matrix › v1-drift-collections",
+      "status": "asserted"
+    },
+    {
+      "id": "v1-drift-templates",
+      "kind": "disk-guard",
+      "change": "计划后改用户模板 styles/theme.css",
+      "verificationLayer": "disk-guard",
+      "scope": ["templates"],
+      "pages": [],
+      "test": "tests/unit/skill-cli/s4-snapshot-matrix.test.ts › S4 snapshot matrix › v1-drift-templates",
+      "status": "asserted"
+    },
+    {
+      "id": "v1-multilocale-single-locale-drift",
+      "kind": "disk-guard",
+      "change": "zh-CN/en 双计划后只改 en 页脚；守卫是项目级摘要，两个计划都判 stale",
+      "verificationLayer": "disk-guard",
+      "scope": ["project"],
+      "pages": [],
+      "test": "tests/unit/skill-cli/s4-snapshot-matrix.test.ts › S4 snapshot matrix › v1-multilocale-single-locale-drift",
+      "status": "asserted"
+    },
+    {
+      "id": "v1-promotion-failure-restore",
+      "kind": "disk-guard",
+      "change": "旧 dist 移入 .trash 后注入 staging→dist rename 失败；旧 dist 逐字节还原、无 staging 残留，重规划后写入成功",
+      "verificationLayer": "disk-guard",
+      "scope": [],
+      "pages": [],
+      "test": "tests/unit/skill-cli/s4-snapshot-matrix.test.ts › S4 snapshot matrix › v1-promotion-failure-restore",
+      "status": "asserted"
+    },
+    {
+      "id": "v2-check-readonly-no-writes",
+      "kind": "read-only",
+      "change": "迁移后的典型 v2 项目跑 check --level save；含未落位目录目标时退出 1，但一个字节都不写",
+      "verificationLayer": "in-memory",
+      "scope": [],
+      "pages": [],
+      "test": "tests/unit/skill-cli/s4-snapshot-matrix.test.ts › S4 snapshot matrix › v2-check-readonly-no-writes",
+      "status": "asserted"
+    },
+    {
+      "id": "v2-locale-footer-freshness",
+      "kind": "read-only",
+      "change": "迁移后的 v2 项目只改 en 页脚；重新加载后 en 页 stale(project)，zh-CN 页 fresh",
+      "verificationLayer": "in-memory",
+      "scope": ["project"],
+      "pages": [
+        {
+          "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP001",
+          "locale": "zh-CN",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP001",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["project"]
+        },
+        {
+          "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP002",
+          "locale": "zh-CN",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP002",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["project"]
+        },
+        {
+          "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP003",
+          "locale": "zh-CN",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP003",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["project"]
+        },
+        {
+          "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP004",
+          "locale": "zh-CN",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP004",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["project"]
+        }
+      ],
+      "test": "tests/unit/skill-cli/s4-snapshot-matrix.test.ts › S4 snapshot matrix › v2-locale-footer-freshness",
+      "status": "asserted"
+    },
+    {
+      "id": "v2-injected-resource-digest",
+      "kind": "read-only",
+      "change": "给 P002 注入设计块资源后只改其 digest；P002 stale(templates)，其余页 fresh（v2 无真实写入）",
+      "verificationLayer": "in-memory",
+      "scope": ["templates"],
+      "pages": [
+        {
+          "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP001",
+          "locale": "zh-CN",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP001",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP002",
+          "locale": "zh-CN",
+          "expected": "stale",
+          "scopes": ["templates"]
+        },
+        {
+          "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP002",
+          "locale": "en",
+          "expected": "stale",
+          "scopes": ["templates"]
+        },
+        {
+          "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP003",
+          "locale": "zh-CN",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP003",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP004",
+          "locale": "zh-CN",
+          "expected": "fresh",
+          "scopes": []
+        },
+        {
+          "pageId": "01JD8Q2W3X4Y5Z6A7B8C9DP004",
+          "locale": "en",
+          "expected": "fresh",
+          "scopes": []
+        }
+      ],
+      "test": "tests/unit/skill-cli/s4-snapshot-matrix.test.ts › S4 snapshot matrix › v2-injected-resource-digest",
+      "status": "asserted"
+    },
+    {
+      "id": "v2-check-fail-closed-missing-resource",
+      "kind": "read-only",
+      "change": "v2 页含设计块但磁盘无 style-family；check 退出 1（block.invalid_manifest/block.incompatible）且不写盘",
+      "verificationLayer": "in-memory",
+      "scope": [],
+      "pages": [],
+      "test": "tests/unit/skill-cli/s4-snapshot-matrix.test.ts › S4 snapshot matrix › v2-check-fail-closed-missing-resource",
+      "status": "asserted"
+    }
+  ],
+  "notApplicable": [
+    {
+      "id": "v2-real-write-promotion",
+      "status": "not-applicable",
+      "reason": "v2 只有只读 loadBlockSource 与 check 路径，没有 planLocale/writeLocale/promote 入口；无法断言真实 v2 落盘、staging 或 promotion guard，不伪造通过。"
+    },
+    {
+      "id": "v2-ssr-render",
+      "status": "not-applicable",
+      "reason": "v2 没有 SSR/官方渲染入口，现有路径止于 resolvePageBlocks 与 check；不把只读组合结果声明为 v2 正式构建完成。"
+    },
+    {
+      "id": "asset-derived-file-drift",
+      "status": "not-applicable",
+      "reason": "minimal/typical 夹具的 assets/public 只有 .gitkeep，没有真实派生图档位；合成派生文件会引入非真实输入，故只断言原件字节漂移。"
+    },
+    {
+      "id": "adaptation-evidence-disk-load",
+      "status": "not-applicable",
+      "reason": "v2 磁盘加载只产出 style-family 的 templates 文件；adaptation evidence 没有独立磁盘来源，其 digest 维度已由注入资源的 v2-injected-resource-digest 覆盖。"
+    }
+  ],
+  "notExecuted": [
+    {
+      "id": "v1-promotion-first-rename-failure",
+      "status": "not-executed",
+      "reason": "现有注入点只拦 staging→target 的第二次 rename；第一次 rename（旧 dist→.trash）失败会走同一 catch 清理 staging，但本片未断言该分支。"
+    }
+  ]
+}

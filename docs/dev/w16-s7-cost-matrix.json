@@ -1,0 +1,367 @@
+{
+  "phase": "W16 S7 性价比阶段（仅测试、测量与证据整理）",
+  "worktree": "E:/project/code/Photography/w16-s7-acceptance-cost",
+  "head": "ef29e08581c124ae2ff48f40c2bfced289c624a0",
+  "headMode": "detached",
+  "generatedAt": "2026-11-07",
+  "basis": [
+    "docs/dev/w16-s7-master-acceptance.md",
+    "docs/dev/w16-s7-strong-evidence.md",
+    "docs/dev/w16-s7-acceptance-matrix.json",
+    "docs/dev/w16-s7-cost-execution-plan.md",
+    "docs/dev/w16-s7-cost-evidence.md",
+    "docs/specs/performance.md",
+    "docs/dev/parallel-worktrees.md"
+  ],
+  "countingRules": {
+    "scenario": "一个稳定 ID 记一个场景。D-VIS-02 / D-VIS-03 是追加到既有用例内的断言组，计场景但不计新的 it()/test() 声明。",
+    "declaration": "只统计本轮新增的 it()/test() 声明；新增文件的全部声明计入，既有文件只计追加的声明。",
+    "separation": "既有覆盖（继承自 S0–S7 未提交交付）与本轮新增严格分列，不重复计数；复用既有视觉抽样不写成新验收。",
+    "statusValues": "passed（本轮实跑通过）/ inherited（既有覆盖引用）/ notApplicable（经核对不适用）/ notExecuted（本轮未运行，理由随条目）/ recordedCurrent（如实记录现状，不代表认可或达标）"
+  },
+  "summary": {
+    "newScenarios": 29,
+    "newScenariosPassed": 29,
+    "newTestDeclarations": 27,
+    "newAssertionGroupsInExistingTests": 2,
+    "newTestFiles": 2,
+    "modifiedExistingTestFiles": 6,
+    "newVisualBaselines": 0,
+    "newDocs": 4,
+    "modifiedDocs": 2,
+    "newScenarioSplit": {
+      "A 迁移/恢复": "9（单测 7 + E2E 2）",
+      "B 资源闭包/桌面": "9（新增单测文件全部）",
+      "C 资源计量/性能": "4（新增计量测试文件全部）",
+      "D 浏览器/视觉": "7（E2E 4 + 视觉 3，其中 2 组为既有用例内断言组）"
+    },
+    "inheritedRelatedDeclarations": {
+      "migrationRecovery": "单测 6 条 + E2E 1 条（既有契约，逐字未动）",
+      "desktopResourceClosure": "单测 6 条（tests/unit/desktop/resource-closure.test.ts，零改动）",
+      "blockResourcesPerf": "4 条（tests/perf/block-resources.test.ts，零改动）",
+      "s5Browser": "E2E 12 条（block-build 3 + block-runtime-batch 9）",
+      "s5Visual": "6 条既有视觉用例（不含本轮新增 D-VIS-01）",
+      "s6Browser": "E2E 2 + 4 条、视觉 1 + 2 条（专用配置）",
+      "desktopShell": "8 条（playwright.desktop.config.ts）",
+      "fixtures": "9 条（8 通过 + 1 跳过）",
+      "fullUnit": "pnpm check 内 vitest 全量 201 文件 2967 条（2965 通过 + 1 跳过 + 1 继承 flaky）"
+    }
+  },
+  "areas": [
+    {
+      "id": "A",
+      "name": "迁移/恢复",
+      "writeScope": [
+        "tests/unit/project-io/migration-recovery.test.ts",
+        "tests/e2e/migration-recovery.spec.ts"
+      ],
+      "readOnlyScope": ["packages/project-io", "packages/skill-cli"],
+      "newScenarios": [
+        {
+          "id": "A-UNIT-01",
+          "status": "passed",
+          "file": "tests/unit/project-io/migration-recovery.test.ts",
+          "assertion": "写入只到达 project.json 的中断态可恢复，逐字节回到前像"
+        },
+        {
+          "id": "A-UNIT-02",
+          "status": "passed",
+          "file": "tests/unit/project-io/migration-recovery.test.ts",
+          "assertion": "未被触碰的 prepared 事务恢复后零字节变化"
+        },
+        {
+          "id": "A-UNIT-03",
+          "status": "passed",
+          "file": "tests/unit/project-io/migration-recovery.test.ts",
+          "assertion": "第二次恢复显式返回且不重写任何字节（幂等）"
+        },
+        {
+          "id": "A-UNIT-04",
+          "status": "passed",
+          "file": "tests/unit/project-io/migration-recovery.test.ts",
+          "assertion": "恢复后正文编辑在再次恢复时不被回滚（新编辑保护）"
+        },
+        {
+          "id": "A-UNIT-05",
+          "status": "passed",
+          "file": "tests/unit/project-io/migration-recovery.test.ts",
+          "assertion": "恢复后被替换的资产字节不被回滚"
+        },
+        {
+          "id": "A-UNIT-06",
+          "status": "passed",
+          "file": "tests/unit/project-io/migration-recovery.test.ts",
+          "assertion": "恢复终态闭合地址、正文锚点、章节链接、原图闭包与 manifest 指纹",
+          "note": "首败为断言字面量写错（实际为 ![原图](../../assets/original.jpg)），只改该字面量，未改产品实现"
+        },
+        {
+          "id": "A-UNIT-07",
+          "status": "passed",
+          "file": "tests/unit/project-io/migration-recovery.test.ts",
+          "assertion": "提交后恢复保持提交后的页面编辑并报告 already-committed"
+        },
+        {
+          "id": "A-E2E-01",
+          "status": "passed",
+          "file": "tests/e2e/migration-recovery.spec.ts",
+          "assertion": "Studio HTTP 面上 plan 只读且源变更后 apply 被 precondition / invalid-state 拒绝"
+        },
+        {
+          "id": "A-E2E-02",
+          "status": "passed",
+          "file": "tests/e2e/migration-recovery.spec.ts",
+          "assertion": "第二个 Studio 进程读盘后 /api/migration/plan 返回 already-v2（跨进程可见）"
+        }
+      ],
+      "inheritedDeclarations": "6 条单测 + 1 条 E2E，逐字未动",
+      "directedRun": "单测 13/13 EXIT=0；E2E 3/3 EXIT=0（14.3s）"
+    },
+    {
+      "id": "B",
+      "name": "资源闭包/桌面",
+      "writeScope": ["tests/unit/desktop/s7-cost-resource-closure.test.ts"],
+      "readOnlyScope": ["apps/desktop", "packages/skill-cli"],
+      "newScenarios": [
+        {
+          "id": "B-CFG-01",
+          "status": "passed",
+          "file": "tests/unit/desktop/s7-cost-resource-closure.test.ts",
+          "assertion": "extraResources 源路径在场、to 唯一、files 与 kernel filter 互相印证"
+        },
+        {
+          "id": "B-CFG-02",
+          "status": "passed",
+          "file": "tests/unit/desktop/s7-cost-resource-closure.test.ts",
+          "assertion": "packagedLayout 四入口全部落在 extraResources 的 to 集合里"
+        },
+        {
+          "id": "B-CFG-03",
+          "status": "passed",
+          "file": "tests/unit/desktop/s7-cost-resource-closure.test.ts",
+          "assertion": "空/相对输入不会拼出仓库绝对根，内核入口固定 server.mjs"
+        },
+        {
+          "id": "B-BOOT-01",
+          "status": "passed",
+          "file": "tests/unit/desktop/s7-cost-resource-closure.test.ts",
+          "assertion": "启动注入 --ui-dir / PSB_BUILTIN_TEMPLATES / PSB_PRODUCTION_STYLE_FAMILIES 与 packagedLayout 同源"
+        },
+        {
+          "id": "B-FAM-01",
+          "status": "passed",
+          "file": "tests/unit/desktop/s7-cost-resource-closure.test.ts",
+          "assertion": "多族升序、非目录忽略、缺 family.json 跳过、空目录、ENOENT"
+        },
+        {
+          "id": "B-FAM-02",
+          "status": "passed",
+          "file": "tests/unit/desktop/s7-cost-resource-closure.test.ts",
+          "assertion": "仓库族根只发现 black-gold，按名升序且 family.json 均为文件"
+        },
+        {
+          "id": "B-PREV-01",
+          "status": "passed",
+          "file": "tests/unit/desktop/s7-cost-resource-closure.test.ts",
+          "assertion": "locale 段拒绝面（空/点/空格/斜杠）返回 null，合法 locale 通过"
+        },
+        {
+          "id": "B-PREV-02",
+          "status": "passed",
+          "file": "tests/unit/desktop/s7-cost-resource-closure.test.ts",
+          "assertion": "segments 拒绝面；合法嵌套落在 dist/.preview/<locale>/ 且与构建常量一致"
+        },
+        {
+          "id": "B-SCAN-01",
+          "status": "passed",
+          "file": "tests/unit/desktop/s7-cost-resource-closure.test.ts",
+          "assertion": "运行时源码与打包配置无 %USERPROFILE% / macOS 用户目录 / file:// 盘符路径"
+        }
+      ],
+      "inheritedDeclarations": "tests/unit/desktop/resource-closure.test.ts 6 条，前像与终态 SHA 一致",
+      "directedRun": "定向 15/15 EXIT=0（3.68s）",
+      "implementationChanges": "0（apps/desktop 与打包脚本零改动）"
+    },
+    {
+      "id": "C",
+      "name": "资源计量/性能",
+      "writeScope": ["tests/perf/s7-cost-block-resources.test.ts"],
+      "readOnlyScope": [
+        "scripts/measure.vitest.config.mjs",
+        "packages/compose",
+        "packages/media",
+        "packages/templates"
+      ],
+      "newScenarios": [
+        {
+          "id": "C-PERF-01",
+          "status": "passed",
+          "file": "tests/perf/s7-cost-block-resources.test.ts",
+          "assertion": "1/3/9 实例按页闭包：路径无重复、bytes/sha256 对账、requests = resources.length + 1"
+        },
+        {
+          "id": "C-PERF-02",
+          "status": "passed",
+          "file": "tests/perf/s7-cost-block-resources.test.ts",
+          "assertion": "3 实例构建 5 次（生产 createUlid 注入）记录 buildMs/RSS/页面字节原始值、中位数、极差、MAD；不设阈值"
+        },
+        {
+          "id": "C-PERF-03",
+          "status": "passed",
+          "file": "tests/perf/s7-cost-block-resources.test.ts",
+          "assertion": "3↔9 实例增量：CSS 文件随实例作用域化增长，3 档为 9 档子集、档内路径去重、bytes/sha256 对账",
+          "note": "首败为假设错（原断言 cssNine === cssThree），主线程改为结构性断言 + duplicateContentCss 观察项"
+        },
+        {
+          "id": "C-PERF-04",
+          "status": "passed",
+          "file": "tests/perf/s7-cost-block-resources.test.ts",
+          "assertion": "生产 manifest 0 个 font、模板库九个家族 0 个字体文件，如实记录缺席"
+        }
+      ],
+      "inheritedDeclarations": "tests/perf/block-resources.test.ts 4 条，前像与终态 SHA 一致",
+      "directedRun": "定向 4/4 EXIT=0（6.63s）；集成 pnpm perf:measure 3 文件 12/12 EXIT=0（108.01s）",
+      "implementationChanges": "0（不改任何性能阈值、不改性能测量脚本）"
+    },
+    {
+      "id": "D",
+      "name": "浏览器/视觉",
+      "writeScope": [
+        "tests/e2e/block-build.spec.ts",
+        "tests/e2e/block-runtime-batch.spec.ts",
+        "tests/visual/block-runtime-batch.spec.ts",
+        "tests/visual/block-composed.spec.ts"
+      ],
+      "newScenarios": [
+        {
+          "id": "D-E2E-01",
+          "status": "passed",
+          "file": "tests/e2e/block-runtime-batch.spec.ts",
+          "assertion": "每个生产页面 loopback /photos 可达且 SSR 可读"
+        },
+        {
+          "id": "D-E2E-02",
+          "status": "passed",
+          "file": "tests/e2e/block-runtime-batch.spec.ts",
+          "assertion": "三次 reload 下页面结构与资源请求稳定"
+        },
+        {
+          "id": "D-E2E-03",
+          "status": "passed",
+          "file": "tests/e2e/block-runtime-batch.spec.ts",
+          "assertion": "每轮 reload 中每个脚本恰请求 1 次",
+          "note": "首败为 mark 取样在 goto 之后导致窗口为空；改为导航前取 mark、轮末更新"
+        },
+        {
+          "id": "D-E2E-04",
+          "status": "passed",
+          "file": "tests/e2e/block-build.spec.ts",
+          "assertion": "独立 javaScriptEnabled:false 夹具下每个生产页 SSR 完整可读"
+        },
+        {
+          "id": "D-VIS-01",
+          "status": "passed",
+          "file": "tests/visual/block-runtime-batch.spec.ts",
+          "assertion": "document.styleSheets 递归核对：.card 带 data-psb-instance、--tone 不在 documentElement、三实例 animation-name 互异"
+        },
+        {
+          "id": "D-VIS-02",
+          "status": "passed",
+          "file": "tests/visual/block-runtime-batch.spec.ts",
+          "assertion": "既有 C-VISUAL-NOJS 用例截图后追加三条无 JS 闭包断言（不新增截图）",
+          "declaration": "既有用例内断言组"
+        },
+        {
+          "id": "D-VIS-03",
+          "status": "passed",
+          "file": "tests/visual/block-composed.spec.ts",
+          "assertion": "组合页 stylesheet href 全 loopback、无重复、resource entries 无跨源（只断言不截图）",
+          "declaration": "既有两条用例内复用的断言组"
+        }
+      ],
+      "inheritedDeclarations": "E2E 12 条、视觉 6 条既有；视觉基线 109 张逐张 SHA 与兄弟树一致，0 修改 0 新增",
+      "directedRun": "E2E 16/16 EXIT=0（18.1s）；视觉 7/7 EXIT=0（16.7s）",
+      "playwrightChanges": "0（未改配置、设备、阈值，未使用 --update-snapshots）"
+    }
+  ],
+  "notApplicable": [
+    "新增视觉基线：任务书限定只复用既有基线，本轮 0 新增、0 重录",
+    "性能/视觉阈值调整：冻结口径，本轮 0 调整",
+    "生产准入状态改写：本阶段不接触，仍为 0/101"
+  ],
+  "notExecuted": [
+    "默认全量 pnpm test:e2e / test:visual：无产品实现改动，按「相关 S5/S6/S7 定向集」串行执行；未跑的 S1/公开站类用例见下条",
+    "tests/e2e/studio-smoke.spec.ts、tests/e2e/template-swap.spec.ts 与公开站预设视觉项目：非本轮 S5/S6/S7 写域、无相关改动，未运行",
+    "真实基准机（Win11 / 4 物理核 / 8GB）性能复核：本机为 i9-14900HX / 32 vCPU / 32GB，非基准机，B-02 方差不作发布判定",
+    "安装包 / SmartScreen / 真实通知 UI 人工验收、P3 / P4、来源许可、字体与字形闭包、人工源稿视觉 99 项、生产准入：均不在本阶段解决范围",
+    "原始导出脚本执行、未知字体下载、资产生成或替换：任务书明令禁止"
+  ],
+  "recordedCurrentObservations": [
+    {
+      "id": "OBS-01",
+      "topic": "B-02 单图派生方差",
+      "value": "本机 3 跑 2.451 / 2.387 / 2.288s 每张，中位 2.387s，极差 0.163s；预算 ≤2s/张，仍超预算（>110%）；方差未归因，不伪称稳定，不作发布判定"
+    },
+    {
+      "id": "OBS-02",
+      "topic": "B-01 导入方差",
+      "value": "3 跑 9.01 / 22.23 / 13.48s（中位 13.48s），离散明显，与 B-02 同样只记录不归因"
+    },
+    {
+      "id": "OBS-03",
+      "topic": "块实例 CSS 增长",
+      "value": "3 实例 4 个 CSS / 3294B，9 实例 10 个 CSS / 7596B，增量 4302B；按实例作用域化，3 档为 9 档子集，档内 duplicateContentCss 为 0"
+    },
+    {
+      "id": "OBS-04",
+      "topic": "继承基线全量并发 flaky",
+      "value": "tests/unit/studio/server/watch.test.ts:97 在 pnpm check 全量并发下 3 次稳定失败（2965 通过 / 1 跳过 / 1 失败），隔离复跑 4/4 通过，排除本轮新增单测后全量仍失败同一断言；本轮零改动该文件与 watch 实现，交主对话裁定"
+    },
+    {
+      "id": "OBS-05",
+      "topic": "docs:check 规则 1 与测试残留",
+      "value": "S7 强模型证据 §9 第 5 条已记录同一现象：事务前像只备份被改写文件，规则 1 扫描 tests/.tmp 全仓 .md。本轮因宿主删除守卫拦截 E2E afterAll 的 rm(ROOT) 而复发（28 个 case / 184 文件残留），清理并带阈值复跑后 0 残留"
+    },
+    {
+      "id": "OBS-06",
+      "topic": "宿主 ELECTRON_RUN_AS_NODE",
+      "value": "宿主会话注入 ELECTRON_RUN_AS_NODE=1 使 electron.exe 退化为 Node，桌面 E2E 首跑报 bad option: --remote-debugging-port=0；清除该变量后 8/8 通过，仓库零改动"
+    }
+  ],
+  "boundaries": {
+    "matrix101": {
+      "total": 101,
+      "adapted": 85,
+      "rejected": 16,
+      "rejectedBreakdown": "15 html-reference + 1 selector-global",
+      "productionAdmission": "0/101"
+    },
+    "blackGold": {
+      "status": "quarantined",
+      "blocks": 0,
+      "compositions": 0,
+      "fonts": 0
+    },
+    "protectedTrees": {
+      "roots": [
+        "apps/site-runtime/design-exports",
+        "apps/site-runtime/block-drafts",
+        "apps/site-runtime/block-adapted",
+        "apps/site-runtime/style-families"
+      ],
+      "files": 693,
+      "bytes": 6678906,
+      "aggregate": "e63840ce433318e045b5458f4fdcf1d0bbcf8990157e7b778129e88c55ccadd9",
+      "aggregationRule": "路径默认字典序排序后仅拼接逐文件 SHA-256 十六进制串再取 SHA-256"
+    },
+    "notConcluded": [
+      "S7 整体完成",
+      "W16 终验",
+      "生产放行",
+      "P3 / P4 政策",
+      "来源许可",
+      "字体与字形闭包",
+      "人工源稿视觉",
+      "安装器 / SmartScreen"
+    ]
+  }
+}

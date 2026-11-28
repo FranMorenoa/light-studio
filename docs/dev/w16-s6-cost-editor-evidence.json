@@ -1,0 +1,99 @@
+{
+  "domain": "W16 S6 性价比阶段 B 域：编辑器模型/组件批量单测（installComposition 完整语义、v1 兼容只读渲染、参数/绑定更新纯函数）",
+  "generatedAt": "2026-11-05T13:50:07Z",
+  "command": "pnpm test -- tests/unit/studio/ui/s6-cost-editor.test.tsx",
+  "exitCode": 0,
+  "testCounts": {
+    "passed": 2920,
+    "failed": 0,
+    "skipped": 1
+  },
+  "scenarios": [
+    {
+      "id": "S6C-UI-01 (a)",
+      "expectation": "配方 params 覆盖 schema 默认值：配方提供了的键取配方值，未提供的键取 schema default，两键并存同时断言",
+      "actual": "blocks[0]（条目一，配方只给 density）params === { density: 'roomy', caption: 'auto' }；blocks[1]（条目二，配方 params 全空）params === { density: 'compact', caption: 'auto' }",
+      "status": "passed",
+      "file": "tests/unit/studio/ui/s6-cost-editor.test.tsx",
+      "note": "实现的 defaultParams 只对 schema required 键落默认值（fallbackValue 的 object 分支按 required 过滤），夹具两个键均声明 required 且带 default，与实现口径一致"
+    },
+    {
+      "id": "S6C-UI-01 (b)",
+      "expectation": "type 为 'context' 的输入默认生成 current-work 绑定且 fields 取声明的 input.fields，缺省时回 ['title']；非 context 输入不自动绑定",
+      "actual": "条目一 bindings === { main: { type: 'current-work', fields: ['title', 'text'] }, aside: { type: 'current-work', fields: ['title'] } } 且无 copy 键；条目二（无 context 输入的对照块）bindings === {}",
+      "status": "passed",
+      "file": "tests/unit/studio/ui/s6-cost-editor.test.tsx",
+      "note": "bindings 只从 block.manifest.inputs 过滤 type==='context' 自动生成；配方 entry.bindingSlots 整体被忽略（与既有 block-editor-model.test.ts 的无配方依赖断言同一口径，未重复计数）"
+    },
+    {
+      "id": "S6C-UI-01 (c)",
+      "expectation": "chrome 整体替换为配方 chrome（前后值不同且等于配方值）",
+      "actual": "layout.chrome === { navigation: 'auto', footer: 'auto' }，与安装前的 { navigation: 'neutral', footer: 'neutral' } 不同，且与 composition.recipe.chrome 不共享引用（structuredClone 深拷贝）",
+      "status": "passed",
+      "file": "tests/unit/studio/ui/s6-cost-editor.test.tsx",
+      "note": ""
+    },
+    {
+      "id": "S6C-UI-01 (d)",
+      "expectation": "预先存在的块保持在前、新块追加在后、顺序与配方 entries 一致",
+      "actual": "blocks[0] 与传入的既有实例同一引用；blockId 顺序 === ['kept', 'hero', 'second']，instanceId 顺序 === [BLOCK_ID, issued[0], issued[1]]",
+      "status": "passed",
+      "file": "tests/unit/studio/ui/s6-cost-editor.test.tsx",
+      "note": ""
+    },
+    {
+      "id": "S6C-UI-01 (e)",
+      "expectation": "新实例 ID 全部来自注入的 newId 且互不相同、与既有块 ID 不同",
+      "actual": "blocks 的 instanceId 序列与 newId 发放序列一一对应；Set 去重后长度不变（互不相同）；序列中不含既有 ID（BLOCK_ID / OTHER_ID）",
+      "status": "passed",
+      "file": "tests/unit/studio/ui/s6-cost-editor.test.tsx",
+      "note": ""
+    },
+    {
+      "id": "S6C-UI-03",
+      "expectation": "v1 兼容读取不隐式升级（界面层）：输出含旧项目只读提示文案（取 messages 实值）；不含「添加组合」「添加板块」「保存」「检查器」「板块库」等编辑控件，无 <button>；draft 的 title / intro / modules 仍展示",
+      "actual": "渲染输出含 blockText().legacy 与 role=\"status\"；标题出现在 h1 与只读输入框、简介出现在只读文本域（readOnly 属性在场）、模块清单含「近作一组」与回退的 display.type 'catalog'；五个编辑控件文案与 <button> 均不存在",
+      "status": "passed",
+      "file": "tests/unit/studio/ui/s6-cost-editor.test.tsx",
+      "note": "判定权威在 PageEditorPage.tsx:512 的分支 state.draft.layout === undefined（无 layout 即旧页）——任务书写的「513 行附近」实测是第 512 行；测试注释已引用该行。React SSR 把 readOnly 属性渲染为驼峰 'readOnly=\"\"'，断言按实值取"
+    },
+    {
+      "id": "S6C-UI-04 (a)",
+      "expectation": "updateBlockBinding(block, name, null) 移除该绑定；传 binding 时设置并深拷贝（改原对象不影响结果）；不修改传入对象（深冻结后调用不抛错）",
+      "actual": "null → copy 键被移除、兄弟键 items 保留、返回新实例；设值 → bindings.main 与传入对象等值但不共享引用；入参深冻结未抛错且调用后 deep-equal 调用前快照",
+      "status": "passed",
+      "file": "tests/unit/studio/ui/s6-cost-editor.test.tsx",
+      "note": ""
+    },
+    {
+      "id": "S6C-UI-04 (b)",
+      "expectation": "updateBlockParams 合并 patch 保留兄弟键；两个函数对数组中其它实例零影响（双实例布局，操作其一，另一实例引用与值不变）",
+      "actual": "patch { density: 'compact', note: '手记' } 后 params === { density: 'compact', caption: 'auto', note: '手记' }；对 layout.blocks[0] 分别调 updateBlockParams / updateBlockBinding 后，blocks[1] 引用不变（toBe）且值不变（toEqual 快照），blocks[0] 自身亦不变",
+      "status": "passed",
+      "file": "tests/unit/studio/ui/s6-cost-editor.test.tsx",
+      "note": ""
+    }
+  ],
+  "firstFailures": [
+    {
+      "test": "S6C-UI-01 (a) recipe params override schema defaults; missing keys fall back to defaults",
+      "error": "AssertionError：期望 { density: 'roomy', caption: 'auto' }，实际 { density: 'compact', caption: 'auto' }——夹具索引错：空布局起步时配方条目一落在 blocks[0] 而非 blocks[1]",
+      "fix": "改用 blocks[0] / blocks[1] 取条目一/条目二；同时把条目二换成无 context 输入的 plainBlock 对照夹具，用条目间 bindings 差异钉死 entry→实例映射，避免两夹具同形导致断言巧合通过"
+    },
+    {
+      "test": "S6C-UI-03 legacy draft renders a read-only summary without block editing controls",
+      "error": "AssertionError：expected html to contain 'readonly'，实际输出为 React SSR 保留驼峰的 'readOnly=\"\"'",
+      "fix": "断言改为 toContain('readOnly')（与 React renderToStaticMarkup 的实值一致）"
+    }
+  ],
+  "behaviorNotes": [
+    "实现的全部行为与任务书预期语义一致，无「记录现状，非认可」项。",
+    "defaultParams 的口径：schema object 层的 default 不生效时，只对 required 键逐个落各自节点的 default；非 required 键不会出现在结果 params 里。S6C-UI-01 夹具据此把两个键都声明为 required。",
+    "installComposition 不消费配方 entry.bindingSlots——自动绑定只看 block.manifest.inputs 中 type==='context' 的输入（fields 缺省回 ['title']）；text/works 等非 context 输入不会被预绑定。",
+    "chrome 与 entry.params 均为 structuredClone 深拷贝：结果与配方对象不共享引用（S6C-UI-01 (c) 已断言 chrome 的引用不等）。",
+    "固定命令 pnpm test -- <file> 在本仓实际跑全量单测（196 个文件、2921 条，其中 1 条既有 skipped），退出码 0；本文件贡献其中 8 条场景，全部通过。",
+    "「撤销删除」的身份断言按任务约束不在本域：组件内部状态闭包在 Node/SSR 无 DOM 能力下不可测，已裁定 notApplicable 并移交浏览器域，本文件未尝试交互断言。",
+    "S6C-UI-03 的分支行号引用：PageEditorPage.tsx 第 512 行（任务书写「513 行附近」，实测 512）。",
+    "语言环境：测试显式 setUiLanguage('zh-CN') 后取 blockText() 实值断言，不硬编码译文，避免与 messages.test.ts 的文案钉测重复。"
+  ]
+}

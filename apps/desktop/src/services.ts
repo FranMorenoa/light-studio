@@ -12,13 +12,19 @@
  * 才认（防陈旧文件）；开发界面的就绪另轮询 `http://127.0.0.1:<uiPort>/`。
  * 退出：Windows `taskkill /pid <pid> /T /F` 杀整棵树；只杀自己 spawn 的 pid，
  * 不按名字杀（用户可能有别的 electron/node 进程）。
+ *
+ * 「新建站点」的初始化进程不走 `killTree` 那条只发请求、不等结果的路：它跑在作业对象
+ * 里，收尾确认见下方「初始化守护进程」一节（ADR-0089 D-260）。
  */
 import { spawn, type ChildProcess } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { createServer as createNetServer, type AddressInfo } from 'node:net';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import type { InitInvocation, InitProcess } from './create-project.js';
 
 /**
  * 开发布局：`dist/services.js`（apps/desktop/dist）→ 上三层 = 仓库根。
@@ -35,6 +41,11 @@ export interface PackagedLayout {
   readonly kernelEntry: string;
   readonly uiDir: string;
   readonly templatesDir: string;
+  readonly styleFamiliesDir: string;
+  /** 随包 Git（MinGit）入口；安装版所有 Git 操作都由它解析，不读系统 PATH。 */
+  readonly gitExecutable: string;
+  /** 随包正式命令入口目录（`psb.cmd`）。 */
+  readonly binDir: string;
 }
 
 export function packagedLayout(resourcesPath: string): PackagedLayout {
@@ -42,6 +53,9 @@ export function packagedLayout(resourcesPath: string): PackagedLayout {
     kernelEntry: join(resourcesPath, 'kernel', 'server.mjs'),
     uiDir: join(resourcesPath, 'ui'),
     templatesDir: join(resourcesPath, 'templates'),
+    styleFamiliesDir: join(resourcesPath, 'style-families'),
+    gitExecutable: join(resourcesPath, 'git', 'cmd', 'git.exe'),
+    binDir: join(resourcesPath, 'bin'),
   };
 }
 
@@ -171,7 +185,7 @@ export async function startApi(
 /**
  * 安装包路径（Wave 7 S4）：`process.execPath` 就是 `摄影建站工具.exe`，带
  * `ELECTRON_RUN_AS_NODE=1` 仍按 Node 跑 `resources/kernel/server.mjs`；`--ui-dir`
- * 让内核同源提供构建后的界面（S1），`PSB_BUILTIN_TEMPLATES` 指向随包模板。
+ * 让内核同源提供构建后的界面（S1），并显式注入随包模板与生产风格族目录。
  * 不再 spawn pnpm / Vite。
  */
 export async function startPackagedApi(
@@ -193,6 +207,8 @@ export async function startPackagedApi(
         ELECTRON_RUN_AS_NODE: '1',
         INIT_CWD: projectRoot,
         PSB_BUILTIN_TEMPLATES: layout.templatesDir,
+        PSB_PRODUCTION_STYLE_FAMILIES: layout.styleFamiliesDir,
+        PSB_GIT_EXECUTABLE: layout.gitExecutable,
       },
       stdio: ['ignore', 'pipe', 'pipe'],
       windowsHide: true,
@@ -296,18 +312,621 @@ export function killTree(pid: number): void {
   }
 }
 
-async function readFileOrEmpty(path: string): Promise<string> {
-  try {
-    return await readFile(path, 'utf8');
-  } catch {
-    return '';
+/*
+ * ───────────────────────── 初始化守护进程（ADR-0089 D-260）─────────────────────────
+ *
+ * 把一次新建站点的整棵写进程树圈进 Windows 作业对象。
+ *
+ * 为什么需要它：桌面只看得见自己直接启动的那个内核进程；内核或它跑的 Git 钩子可以留下
+ * 任意映像名、只靠工作目录访问站点的后代。这类进程不按父子链排队，命令行和映像名也没有
+ * 共同特征——任何靠「认领可疑孤儿」的进程表枚举都只是推断，还会随机器上无关进程的有无
+ * 而变（r92 红证）。作业对象是操作系统自带的进程生命周期边界：进程一旦在作业内创建，
+ * 它的后代除非显式获准否则都在作业里；作业里还剩什么，由系统回答，不由我们猜。
+ *
+ * 分工：
+ * - 桌面只 spawn 一个守护进程（系统自带 PowerShell 5.1，脚本作为命令参数传入，不落脚本
+ *   文件），把「启动参数」写在它标准输入的第一行，之后读它追加写出的报告文件；
+ * - 守护进程创建作业（`KILL_ON_JOB_CLOSE`，不允许脱离），把内核以挂起状态创建、加入作业
+ *   后才恢复——内核执行第一条指令之前已经在作业里；内核退出后先把作业清空再报告；
+ * - 桌面只在报告写明「作业内已无活动进程」时才认为本轮写进程全部停止。
+ *
+ * 与守护进程的约定（报告是只追加的 JSON 行，位于系统临时目录下本轮专属的子目录）：
+ * - `starting`：即将创建内核。此前不会有任何子进程；
+ * - `started`：内核已恢复运行，带 pid（`.lock` 归属证明用）；
+ * - `final`：内核已退出、作业已收尾，带内核退出码与 `jobEmpty`（是否观察到作业清空）；
+ * - `failed` / `unavailable`：守护进程自己没能完成，带说明。
+ * 标准输入在第一行之后出现任何内容（或读到结尾）都表示「结束整棵树」——桌面应用意外
+ * 退出时管道关闭，走的也是这条路，不会留下无人看管的初始化进程。
+ *
+ * 内核的标准输出/错误直接继承自守护进程，桌面按原来的方式读尾部，不经过转发。
+ */
+
+/** 守护进程等待作业清空的上限；必须小于调用方等待守护进程退出的上限。 */
+export const SUPERVISOR_DRAIN_MS = 8_000;
+
+/** 等守护进程报告「内核已启动」的上限（含 PowerShell 启动与内嵌代码编译，实测约 0.7 秒）。 */
+export const SUPERVISOR_START_TIMEOUT_MS = 60_000;
+
+/** 轮询报告文件的间隔。 */
+const SUPERVISOR_POLL_MS = 15;
+
+/**
+ * 守护进程脚本。保持纯 ASCII、不含反引号与 `${`：它作为 `-Command` 的参数原文传给
+ * PowerShell（编码后 base64 会逼近命令行 3.27 万字符的上限，原文只有约 1.15 万）。
+ * 内嵌的 C# 只用 .NET Framework 自带编译器支持的老语法（系统自带的 csc 是 C# 5）。
+ */
+export const SUPERVISOR_SCRIPT = String.raw`$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+$utf8 = New-Object System.Text.UTF8Encoding($false)
+# The launch request is the first line of stdin, UTF-8 (site paths may be non-ASCII).
+$reader = New-Object System.IO.StreamReader([Console]::OpenStandardInput(), $utf8)
+$line = $reader.ReadLine()
+$report = ''
+$exe = ''
+$args0 = @()
+$cwd = ''
+$drainMs = 8000
+if ($null -ne $line) {
+  $spec = $line | ConvertFrom-Json
+  $report = [string]$spec.report
+  $exe = [string]$spec.exe
+  $args0 = @($spec.args | ForEach-Object { [string]$_ })
+  $cwd = [string]$spec.cwd
+  $drainMs = [int]$spec.drainMs
+}
+$source = @'
+using System;
+using System.ComponentModel;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Threading;
+
+public static class PsbInitSupervisor
+{
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct STARTUPINFO
+    {
+        public int cb; public string lpReserved; public string lpDesktop; public string lpTitle;
+        public int dwX; public int dwY; public int dwXSize; public int dwYSize;
+        public int dwXCountChars; public int dwYCountChars; public int dwFillAttribute; public int dwFlags;
+        public short wShowWindow; public short cbReserved2; public IntPtr lpReserved2;
+        public IntPtr hStdInput; public IntPtr hStdOutput; public IntPtr hStdError;
+    }
+    [StructLayout(LayoutKind.Sequential)]
+    private struct PROCESS_INFORMATION { public IntPtr hProcess; public IntPtr hThread; public int dwProcessId; public int dwThreadId; }
+    [StructLayout(LayoutKind.Sequential)]
+    private struct JOBOBJECT_BASIC_LIMIT_INFORMATION
+    {
+        public long PerProcessUserTimeLimit; public long PerJobUserTimeLimit; public uint LimitFlags;
+        public UIntPtr MinimumWorkingSetSize; public UIntPtr MaximumWorkingSetSize; public uint ActiveProcessLimit;
+        public UIntPtr Affinity; public uint PriorityClass; public uint SchedulingClass;
+    }
+    [StructLayout(LayoutKind.Sequential)]
+    private struct IO_COUNTERS { public ulong ReadOperationCount; public ulong WriteOperationCount; public ulong OtherOperationCount; public ulong ReadTransferCount; public ulong WriteTransferCount; public ulong OtherTransferCount; }
+    [StructLayout(LayoutKind.Sequential)]
+    private struct JOBOBJECT_EXTENDED_LIMIT_INFORMATION
+    {
+        public JOBOBJECT_BASIC_LIMIT_INFORMATION BasicLimitInformation; public IO_COUNTERS IoInfo;
+        public UIntPtr ProcessMemoryLimit; public UIntPtr JobMemoryLimit; public UIntPtr PeakProcessMemoryUsed; public UIntPtr PeakJobMemoryUsed;
+    }
+    [StructLayout(LayoutKind.Sequential)]
+    private struct JOBOBJECT_BASIC_ACCOUNTING_INFORMATION
+    {
+        public long TotalUserTime; public long TotalKernelTime; public long ThisPeriodTotalUserTime; public long ThisPeriodTotalKernelTime;
+        public uint TotalPageFaultCount; public uint TotalProcesses; public uint ActiveProcesses; public uint TotalTerminatedProcesses;
+    }
+    [StructLayout(LayoutKind.Sequential)]
+    private struct SECURITY_ATTRIBUTES { public int nLength; public IntPtr lpSecurityDescriptor; public int bInheritHandle; }
+
+    [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+    private static extern IntPtr CreateJobObject(IntPtr lpJobAttributes, string lpName);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool SetInformationJobObject(IntPtr hJob, int infoClass, ref JOBOBJECT_EXTENDED_LIMIT_INFORMATION lpInfo, uint cb);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool QueryInformationJobObject(IntPtr hJob, int infoClass, out JOBOBJECT_BASIC_ACCOUNTING_INFORMATION lpInfo, uint cb, IntPtr lpReturnLength);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool AssignProcessToJobObject(IntPtr hJob, IntPtr hProcess);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool TerminateJobObject(IntPtr hJob, uint uExitCode);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool TerminateProcess(IntPtr hProcess, uint uExitCode);
+    [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+    private static extern bool CreateProcessW(string lpApplicationName, StringBuilder lpCommandLine, IntPtr lpProcessAttributes, IntPtr lpThreadAttributes, bool bInheritHandles, uint dwCreationFlags, IntPtr lpEnvironment, string lpCurrentDirectory, ref STARTUPINFO lpStartupInfo, out PROCESS_INFORMATION lpProcessInformation);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern uint ResumeThread(IntPtr hThread);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool CloseHandle(IntPtr h);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool GetExitCodeProcess(IntPtr h, out uint code);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern uint WaitForSingleObject(IntPtr h, uint ms);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern IntPtr GetStdHandle(int which);
+    [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+    private static extern IntPtr CreateFileW(string name, uint access, uint share, ref SECURITY_ATTRIBUTES sa, uint disposition, uint flags, IntPtr template);
+
+    private sealed class Win32Failed : Exception
+    {
+        public Win32Failed(string what) : base(what + " failed: " + new Win32Exception(Marshal.GetLastWin32Error()).Message) { }
+    }
+
+    // Windows command-line quoting (the rules CreateProcess consumers expect).
+    private static string Quote(string arg)
+    {
+        StringBuilder b = new StringBuilder("\"");
+        int slashes = 0;
+        foreach (char c in arg)
+        {
+            if (c == '\\') { slashes++; continue; }
+            if (c == '"') { b.Append('\\', (slashes * 2) + 1); b.Append('"'); }
+            else { if (slashes > 0) b.Append('\\', slashes); b.Append(c); }
+            slashes = 0;
+        }
+        if (slashes > 0) b.Append('\\', slashes * 2);
+        return b.Append('"').ToString();
+    }
+
+    private static string Json(string value)
+    {
+        StringBuilder b = new StringBuilder("\"");
+        foreach (char c in value)
+        {
+            if (c == '"' || c == '\\') b.Append('\\').Append(c);
+            else if (c < 0x20) b.Append("\\u").Append(((int)c).ToString("x4"));
+            else b.Append(c);
+        }
+        return b.Append('"').ToString();
+    }
+
+    private static void Emit(string report, string line)
+    {
+        File.AppendAllText(report, line + "\n", new UTF8Encoding(false));
+    }
+
+    private static uint ActiveProcesses(IntPtr job)
+    {
+        JOBOBJECT_BASIC_ACCOUNTING_INFORMATION info;
+        if (!QueryInformationJobObject(job, 1, out info, (uint)Marshal.SizeOf(typeof(JOBOBJECT_BASIC_ACCOUNTING_INFORMATION)), IntPtr.Zero))
+            throw new Win32Failed("QueryInformationJobObject");
+        return info.ActiveProcesses;
+    }
+
+    // End whatever the job still holds and observe it empty. A member that was itself in the
+    // middle of creating a child when TerminateJobObject ran can leave that child behind, so
+    // terminate and query again until the count stays at zero or the budget is spent.
+    private static bool Drain(IntPtr job, int budgetMs)
+    {
+        DateTime deadline = DateTime.UtcNow.AddMilliseconds(budgetMs);
+        for (;;)
+        {
+            if (!TerminateJobObject(job, 1)) throw new Win32Failed("TerminateJobObject");
+            if (ActiveProcesses(job) == 0)
+            {
+                Thread.Sleep(40);
+                if (!TerminateJobObject(job, 1)) throw new Win32Failed("TerminateJobObject");
+                if (ActiveProcesses(job) == 0) return true;
+            }
+            if (DateTime.UtcNow > deadline) return false;
+            Thread.Sleep(25);
+        }
+    }
+
+    public static int Run(StreamReader stdin, string report, string exe, string[] args, string cwd, int drainMs)
+    {
+        IntPtr job = IntPtr.Zero; IntPtr process = IntPtr.Zero; IntPtr nul = IntPtr.Zero;
+        int pid = 0; bool created = false;
+        try
+        {
+            job = CreateJobObject(IntPtr.Zero, null);
+            if (job == IntPtr.Zero) throw new Win32Failed("CreateJobObject");
+            JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits = new JOBOBJECT_EXTENDED_LIMIT_INFORMATION();
+            limits.BasicLimitInformation.LimitFlags = 0x00002000; // JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+            if (!SetInformationJobObject(job, 9, ref limits, (uint)Marshal.SizeOf(typeof(JOBOBJECT_EXTENDED_LIMIT_INFORMATION))))
+                throw new Win32Failed("SetInformationJobObject");
+
+            SECURITY_ATTRIBUTES sa = new SECURITY_ATTRIBUTES();
+            sa.nLength = Marshal.SizeOf(typeof(SECURITY_ATTRIBUTES)); sa.bInheritHandle = 1;
+            nul = CreateFileW("NUL", 0x80000000, 3, ref sa, 3, 0, IntPtr.Zero);
+            if (nul == new IntPtr(-1)) throw new Win32Failed("CreateFile(NUL)");
+
+            STARTUPINFO si = new STARTUPINFO();
+            si.cb = Marshal.SizeOf(typeof(STARTUPINFO)); si.dwFlags = 0x00000100; // STARTF_USESTDHANDLES
+            si.hStdInput = nul; si.hStdOutput = GetStdHandle(-11); si.hStdError = GetStdHandle(-12);
+
+            StringBuilder command = new StringBuilder(Quote(exe));
+            foreach (string arg in args) command.Append(' ').Append(Quote(arg));
+
+            // From this line on, a failure no longer means "nothing was ever created".
+            Emit(report, "{\"v\":1,\"state\":\"starting\"}");
+            PROCESS_INFORMATION pi;
+            // CREATE_SUSPENDED | CREATE_UNICODE_ENVIRONMENT | CREATE_NO_WINDOW.
+            if (!CreateProcessW(exe, command, IntPtr.Zero, IntPtr.Zero, true, 0x00000004 | 0x00000400 | 0x08000000, IntPtr.Zero, cwd, ref si, out pi))
+                throw new Win32Failed("CreateProcess");
+            created = true; process = pi.hProcess; pid = pi.dwProcessId;
+            // In the job before its first instruction. If it cannot be put there, it never runs.
+            if (!AssignProcessToJobObject(job, pi.hProcess))
+            {
+                int error = Marshal.GetLastWin32Error();
+                TerminateProcess(pi.hProcess, 1);
+                WaitForSingleObject(pi.hProcess, 5000);
+                throw new Win32Failed("AssignProcessToJobObject (" + error + ")");
+            }
+            if (ResumeThread(pi.hThread) == 0xFFFFFFFF) throw new Win32Failed("ResumeThread");
+            CloseHandle(pi.hThread);
+            Emit(report, "{\"v\":1,\"state\":\"started\",\"pid\":" + pid.ToString() + "}");
+
+            ManualResetEvent stop = new ManualResetEvent(false);
+            Thread reader = new Thread(delegate()
+            {
+                try { while (stdin.ReadLine() != null) { } }
+                catch { }
+                stop.Set();
+            });
+            reader.IsBackground = true;
+            reader.Start();
+
+            for (;;)
+            {
+                if (WaitForSingleObject(process, 20) == 0) break;
+                if (stop.WaitOne(0)) { TerminateJobObject(job, 1); WaitForSingleObject(process, 5000); break; }
+            }
+
+            bool empty = Drain(job, drainMs);
+            uint code;
+            GetExitCodeProcess(process, out code);
+            Emit(report, "{\"v\":1,\"state\":\"final\",\"pid\":" + pid.ToString() + ",\"exitCode\":" + ((int)code).ToString() + ",\"jobEmpty\":" + (empty ? "true" : "false") + "}");
+            return (int)code;
+        }
+        catch (Exception error)
+        {
+            if (created)
+            {
+                TerminateJobObject(job, 1);
+                TerminateProcess(process, 1);
+                WaitForSingleObject(process, 5000);
+            }
+            try
+            {
+                Emit(report, "{\"v\":1,\"state\":\"failed\",\"pid\":" + pid.ToString() + ",\"detail\":" + Json(error.Message) + "}");
+            }
+            catch { }
+            Console.Error.WriteLine(created
+                ? "psb init supervisor: failed after the kernel was created (see report)"
+                : "psb init supervisor: failed before the kernel was created (see report)");
+            return created ? 1 : 2;
+        }
+        finally
+        {
+            // Closing the last job handle ends whatever is still in it.
+            if (process != IntPtr.Zero) CloseHandle(process);
+            if (job != IntPtr.Zero) CloseHandle(job);
+            if (nul != IntPtr.Zero) CloseHandle(nul);
+        }
+    }
+}
+'@
+try {
+  Add-Type -TypeDefinition $source -IgnoreWarnings
+} catch {
+  # Containment cannot be built on this machine. The kernel has NOT been created yet; say so.
+  if ($report -ne '') {
+    try { [System.IO.File]::AppendAllText($report, (@{ v = 1; state = 'unavailable'; detail = [string]$_.Exception.Message } | ConvertTo-Json -Compress) + [char]10, $utf8) } catch {}
   }
+  [Console]::Error.WriteLine('psb init supervisor: containment unavailable')
+  exit 2
+}
+if ($null -eq $line) {
+  if ($report -eq '') { exit 2 }
+  try { [System.IO.File]::AppendAllText($report, '{"v":1,"state":"unavailable","detail":"no launch request"}' + [char]10, $utf8) } catch {}
+  exit 2
+}
+exit [PsbInitSupervisor]::Run($reader, $report, $exe, $args0, $cwd, $drainMs)
+`;
+
+/** 守护进程报告里的一条事件。 */
+export type SupervisorEvent =
+  | { readonly state: 'starting' }
+  | { readonly state: 'started'; readonly pid: number }
+  | {
+      readonly state: 'final';
+      readonly pid: number;
+      readonly exitCode: number;
+      readonly jobEmpty: boolean;
+    }
+  | { readonly state: 'failed'; readonly pid: number }
+  | { readonly state: 'unavailable' };
+
+/** 守护进程追加写的报告：一行一条 JSON；读不全或解析不了的那一行不算数。 */
+export function parseSupervisorReport(text: string): SupervisorEvent[] {
+  const events: SupervisorEvent[] = [];
+  for (const line of text.split(/\r?\n/u)) {
+    if (line === '') continue;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(line) as unknown;
+    } catch {
+      continue;
+    }
+    if (typeof parsed !== 'object' || parsed === null) continue;
+    const record = parsed as Record<string, unknown>;
+    const pid =
+      typeof record['pid'] === 'number' && Number.isInteger(record['pid']) ? record['pid'] : null;
+    switch (record['state']) {
+      case 'starting':
+        events.push({ state: 'starting' });
+        break;
+      case 'started':
+        if (pid !== null) events.push({ state: 'started', pid });
+        break;
+      case 'final':
+        if (
+          pid !== null &&
+          typeof record['exitCode'] === 'number' &&
+          typeof record['jobEmpty'] === 'boolean'
+        ) {
+          events.push({
+            state: 'final',
+            pid,
+            exitCode: record['exitCode'],
+            jobEmpty: record['jobEmpty'],
+          });
+        }
+        break;
+      case 'failed':
+        if (pid !== null) events.push({ state: 'failed', pid });
+        break;
+      case 'unavailable':
+        events.push({ state: 'unavailable' });
+        break;
+      default:
+        break;
+    }
+  }
+  return events;
+}
+
+/** PowerShell 绝对路径：不依赖 PATH（用户环境里 PATH 可能缺项或被改坏）。 */
+export function resolvePowershellPath(): string {
+  return join(
+    process.env['SystemRoot'] ?? 'C:\\Windows',
+    'System32',
+    'WindowsPowerShell',
+    'v1.0',
+    'powershell.exe',
+  );
+}
+
+/** 守护进程启动参数；桌面 spawn 它时只缺这份环境（内核原样继承）。 */
+export interface SupervisorInvocation {
+  readonly command: string;
+  readonly args: readonly string[];
+}
+
+export function supervisorInvocation(
+  powershell: string = resolvePowershellPath(),
+): SupervisorInvocation {
+  return {
+    command: powershell,
+    args: ['-NoProfile', '-NonInteractive', '-Command', SUPERVISOR_SCRIPT],
+  };
+}
+
+/** 测试注入：换 PowerShell 路径、缩短等待、给守护进程加环境变量（模拟受限环境）。 */
+export interface SupervisorDeps {
+  readonly powershell?: string;
+  readonly startTimeoutMs?: number;
+  readonly pollMs?: number;
+  readonly reportRoot?: string;
+  readonly env?: NodeJS.ProcessEnv;
+  readonly sleep?: (ms: number) => Promise<void>;
+}
+
+/**
+ * 圈护环境没能建立，且无法证明目标文件夹没被碰过：调用方必须零删除并如实报告。
+ * 「守护进程从未报告内核启动」不等于「内核从未运行」——报告文件本身可能写不进去。
+ */
+export class InitIsolationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'InitIsolationError';
+  }
+}
+
+export type SupervisedLaunch =
+  /** 内核已在作业里运行。 */
+  | { readonly kind: 'supervised'; readonly process: InitProcess }
+  /** 守护进程没能启动内核就结束了：内核不在运行，调用方可以退回无圈护直跑。 */
+  | { readonly kind: 'not-running'; readonly detail: string };
+
+interface CloseTracker {
+  isClosed(): boolean;
+  wait(ms: number): Promise<boolean>;
+}
+
+/** 跟踪子进程结束：`close` 与启动失败（`error`）都算，保证等待一定有结果。 */
+function trackClose(child: ChildProcess): CloseTracker {
+  let closed = child.exitCode !== null || child.signalCode !== null;
+  let resolveClose: (() => void) | undefined;
+  const done = new Promise<void>((resolve) => {
+    resolveClose = resolve;
+  });
+  const mark = (): void => {
+    if (closed) return;
+    closed = true;
+    resolveClose?.();
+  };
+  child.once('close', mark);
+  child.once('error', mark);
+  if (closed) mark();
+  return {
+    isClosed: () => closed,
+    wait: async (ms: number) => {
+      if (closed) return true;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const timedOut = new Promise<false>((resolve) => {
+        timer = setTimeout(() => resolve(false), ms);
+      });
+      try {
+        return await Promise.race([done.then(() => true), timedOut]);
+      } finally {
+        if (timer !== undefined) clearTimeout(timer);
+      }
+    },
+  };
 }
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => {
     setTimeout(resolve, ms);
   });
+}
+
+function readReport(path: string): SupervisorEvent[] {
+  try {
+    return parseSupervisorReport(readFileSync(path, 'utf8'));
+  } catch {
+    return [];
+  }
+}
+
+/** 最近一条带说明的事件里的说明（报告里的 `detail` 字段只用于人读）。 */
+function describeEvents(events: readonly SupervisorEvent[]): string {
+  const last = events.at(-1);
+  if (last === undefined) return '守护进程没有留下任何报告';
+  return `守护进程最后报告：${last.state}`;
+}
+
+/**
+ * 启动守护进程并等到内核在作业里跑起来。
+ *
+ * 返回 `not-running` 的前提是守护进程已经结束（或被结束）且从未报告 `started`：此时内核
+ * 要么从未创建，要么随守护进程的作业句柄一起被系统结束。
+ */
+export async function launchSupervisedInit(
+  invocation: InitInvocation,
+  deps: SupervisorDeps = {},
+): Promise<SupervisedLaunch> {
+  const powershell = supervisorInvocation(deps.powershell);
+  const startTimeoutMs = deps.startTimeoutMs ?? SUPERVISOR_START_TIMEOUT_MS;
+  const pollMs = deps.pollMs ?? SUPERVISOR_POLL_MS;
+  const sleepFn = deps.sleep ?? sleep;
+
+  const reportDir = mkdtempSync(join(deps.reportRoot ?? tmpdir(), 'psb-init-'));
+  const reportPath = join(reportDir, 'supervisor.jsonl');
+  /** 交给守护进程后由它负责清理；这里只在没交接出去时删。 */
+  let handedOff = false;
+  const cleanup = (): void => {
+    if (!handedOff) rmSync(reportDir, { recursive: true, force: true });
+  };
+
+  // 「没有报告」只有在报告确实写得出去时才能当证据：先自己写一次。
+  const probe = join(reportDir, 'probe');
+  writeFileSync(probe, '');
+  rmSync(probe, { force: true });
+
+  const child = spawn(powershell.command, [...powershell.args], {
+    cwd: invocation.cwd,
+    env: { ...invocation.env, ...deps.env },
+    stdio: ['pipe', 'pipe', 'pipe'],
+    windowsHide: true,
+  });
+  const closed = trackClose(child);
+  // 标准输入是启动参数与终止信号的通道；对端提前退出时的写失败不是错误。
+  child.stdin?.on('error', () => undefined);
+
+  try {
+    const request = JSON.stringify({
+      report: reportPath,
+      exe: invocation.command,
+      args: invocation.args,
+      cwd: invocation.cwd,
+      drainMs: SUPERVISOR_DRAIN_MS,
+    });
+    child.stdin?.write(`${request}\n`);
+
+    const deadline = Date.now() + startTimeoutMs;
+    let events = readReport(reportPath);
+    for (;;) {
+      const started = events.find((event) => event.state === 'started');
+      if (started !== undefined && started.state === 'started') {
+        handedOff = true;
+        return {
+          kind: 'supervised',
+          process: makeSupervisedProcess(child, closed, started.pid, reportDir, reportPath),
+        };
+      }
+      if (closed.isClosed()) {
+        return { kind: 'not-running', detail: describeEvents(events) };
+      }
+      if (Date.now() >= deadline) {
+        // 迟迟不报告：结束守护进程。没有 `started`，内核就不在运行（见函数说明）。
+        child.kill();
+        await closed.wait(5_000);
+        events = readReport(reportPath);
+        return {
+          kind: 'not-running',
+          detail: `守护进程在 ${String(Math.round(startTimeoutMs / 1000))} 秒内没有报告内核启动`,
+        };
+      }
+      await sleepFn(pollMs);
+      events = readReport(reportPath);
+    }
+  } finally {
+    cleanup();
+  }
+}
+
+function makeSupervisedProcess(
+  child: ChildProcess,
+  closed: CloseTracker,
+  kernelPid: number,
+  reportDir: string,
+  reportPath: string,
+): InitProcess {
+  let finishing: Promise<boolean> | undefined;
+  const finish = (timedOut: boolean, waitMs: number): Promise<boolean> => {
+    if (finishing !== undefined) return finishing;
+    finishing = (async (): Promise<boolean> => {
+      try {
+        if (timedOut && !closed.isClosed()) {
+          // 一行任意内容（随后关闭）就是「结束整棵树」。
+          try {
+            child.stdin?.end('terminate\n');
+          } catch {
+            // 对端已经退出：报告文件里已有答案。
+          }
+        }
+        if (!(await closed.wait(waitMs))) {
+          // 守护进程没在限时内退出：结束它（它的作业句柄随之关闭，剩下的成员由系统结束），
+          // 但这只是「已经发出结束」，不是「观察到已结束」——不确认。
+          child.kill();
+          return false;
+        }
+        const events = readReport(reportPath);
+        return (
+          events.some((event) => event.state === 'final' && event.jobEmpty) &&
+          !events.some((event) => event.state === 'failed')
+        );
+      } finally {
+        rmSync(reportDir, { recursive: true, force: true });
+      }
+    })();
+    return finishing;
+  };
+  return {
+    child,
+    kernelPid,
+    finish,
+  };
+}
+
+async function readFileOrEmpty(path: string): Promise<string> {
+  try {
+    return await readFile(path, 'utf8');
+  } catch {
+    return '';
+  }
 }
 
 /** 留 stderr 尾部（超时 / 意外退出时给弹窗看真正原因）。 */

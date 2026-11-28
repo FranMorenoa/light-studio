@@ -174,6 +174,21 @@ describe('withProjectLock：取锁与释放', () => {
     expect(await readLockInfo(root)).toEqual({ ok: true, value: null });
   });
 
+  it('错误带 keepLock 标记时保留本轮锁，不按路径删除后来者', async () => {
+    const root = await makeTempDir('lock', created);
+    const held = Object.assign(new Error('keep-the-lock'), { keepLock: true });
+
+    await expect(
+      withProjectLock(root, { appVersion: '0.1.0' }, () => Promise.reject(held)),
+    ).rejects.toThrow('keep-the-lock');
+
+    const after = await readLockInfo(root);
+    expect(after.ok).toBe(true);
+    if (!after.ok) return;
+    expect(after.value?.pid).toBe(process.pid);
+    expect(after.value?.mode).toBe('process');
+  });
+
   it('已有锁时返回 git.lock_conflict，且不执行 fn', async () => {
     const root = await makeTempDir('lock', created);
     await writeLock(root, lockRecord());

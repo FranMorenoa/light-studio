@@ -1,0 +1,17 @@
+{
+  "id": "fp-new-09",
+  "kind": "detail-preset",
+  "name": {
+    "zh-CN": "新批 09 · 网格 2 列",
+    "en-US": "NEW 09 · 网格 2 列"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "feature",
+    "copiedFrom": "apps/site-runtime/templates/feature-plate/layouts/fp-new-09.html",
+    "sha256": {
+      "html": "51a6f802f3b0a5ddfb22365125e4e1339f84fd65b085ea1c023586e48fe5498f",
+      "css": "89099560b24fc3dc464d17f462f5af9d1657d1a61ab54d4555a66a88536d9358"
+    }
+  }
+}

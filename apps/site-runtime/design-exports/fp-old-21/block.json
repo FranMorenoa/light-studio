@@ -1,0 +1,17 @@
+{
+  "id": "fp-old-21",
+  "kind": "detail-preset",
+  "name": {
+    "zh-CN": "旧批 21 · 网格 12 列",
+    "en-US": "OLD 21 · 网格 12 列"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "feature",
+    "copiedFrom": "apps/site-runtime/templates/feature-plate/layouts/fp-old-21.html",
+    "sha256": {
+      "html": "057dbf9df38a3217c7119ce4539d69ef8317b351c357d6e162977c4d235070e1",
+      "css": "e767a653feaaed0956d40e75d469e56c03732c62ac7bef0a5b497225bcf786a6"
+    }
+  }
+}

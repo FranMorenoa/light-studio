@@ -29,7 +29,9 @@ import {
 import type { BlockingItem } from '../../../../apps/studio/src/ui/features/publish/publish-state.js';
 import { zhCNMessages } from '../../../../apps/studio/src/ui/app/messages.js';
 import {
+  checkExportStateFromResult,
   exportStateFromResult,
+  initialCheckExportState,
   initialExportState,
 } from '../../../../apps/studio/src/ui/features/publish/export-state.js';
 
@@ -83,6 +85,8 @@ function viewProps(overrides: Partial<PublishPanelViewProps> = {}): PublishPanel
     copiedPath: null,
     exportState: initialExportState,
     exportToast: null,
+    checkExport: initialCheckExportState,
+    onCheckExport: () => undefined,
     onOpenConfirm: () => undefined,
     onCancelConfirm: () => undefined,
     onConfirmPublish: () => undefined,
@@ -341,6 +345,23 @@ describe('导出 zip（ADR-0050）', () => {
       errorKind: 'internal',
     });
     expect(initialExportState).toEqual({ status: 'idle' });
+  });
+
+  it('checkExportStateFromResult：缺产物单列一帧，成功帧带完整报告', () => {
+    expect(
+      checkExportStateFromResult({
+        ok: false,
+        errorKind: 'precondition',
+        precondition: { reason: 'dist-missing' },
+      }),
+    ).toEqual({
+      status: 'dist-missing',
+    });
+    expect(checkExportStateFromResult({ ok: false })).toEqual({
+      status: 'failed',
+      errorKind: 'internal',
+    });
+    expect(initialCheckExportState).toEqual({ status: 'idle' });
   });
 });
 

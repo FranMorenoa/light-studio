@@ -10,5 +10,14 @@
   "ui.page.moved.title": "「{title}」已移至新地址",
   "ui.page.moved.body": "「{title}」的原地址已变更，页面已移至新地址：{href}。请更新收藏或链接。",
   "ui.page.withdrawn.title": "「{title}」已撤下",
-  "ui.page.withdrawn.body": "「{title}」已撤下，不再公开。如果你是通过旧链接来到这里，请从其他页面继续浏览。"
+  "ui.page.withdrawn.body": "「{title}」已撤下，不再公开。如果你是通过旧链接来到这里，请从其他页面继续浏览。",
+  "ui.block.empty": "暂无内容。",
+  "ui.block.insufficient": "当前内容不足以使用此版式。",
+  "ui.block.invalid": "此处内容暂时无法显示。",
+  "ui.block.not-found": "此页面暂时无法显示。",
+  "ui.block.home": "返回首页",
+  "ui.block.destination": "前往新地址",
+  "ui.block.skip": "跳到主内容",
+  "ui.block.navigation": "网站导航",
+  "ui.block.enhancement-failed": "交互暂时不可用，仍可阅读静态内容。"
 }

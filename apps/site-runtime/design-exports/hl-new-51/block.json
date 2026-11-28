@@ -1,0 +1,17 @@
+{
+  "id": "hl-new-51",
+  "kind": "custom",
+  "name": {
+    "zh-CN": "新批 51 · 巨字 11vw 视口宽",
+    "en-US": "NEW 51 · 巨字 11vw 视口宽"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "headline",
+    "copiedFrom": "apps/site-runtime/templates/headline-monolith/layouts/hl-new-51.html",
+    "sha256": {
+      "html": "c6dde08b64121030ea302936255621f8854fb72ae4da8d2afea0a03f91c33436",
+      "css": "e1fd7a5356b33fc5b1d1800381c56414d18eeabe87b037f4bf39479657a44e1e"
+    }
+  }
+}

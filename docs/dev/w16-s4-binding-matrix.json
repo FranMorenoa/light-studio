@@ -1,0 +1,2380 @@
+{
+  "schemaVersion": 1,
+  "generated": "2026-11-04",
+  "phase": "W16 S4 性价比阶段 分片 A（内容组合验证）",
+  "worktree": "E:/project/code/Photography/w16-s4-content-binding",
+  "baselineHead": "ef29e08581c124ae2ff48f40c2bfced289c624a0",
+  "testFile": "tests/unit/compose/s4-batch-bindings.test.ts",
+  "sources": [
+    "docs/dev/w16-s4-review-content.json",
+    "docs/dev/w16-s3-batch-matrix.json",
+    "apps/site-runtime/block-drafts/<blockId>/block.json",
+    "tests/unit/compose/s4-batch-bindings.test.ts"
+  ],
+  "totals": {
+    "total": 85,
+    "indexed": 63,
+    "repeat": 22,
+    "contextInputs": 45,
+    "worksInputs": 40,
+    "rejected": 16,
+    "rejectionKinds": {
+      "html-reference": 15,
+      "selector-global": 1
+    },
+    "scenes": {
+      "baseline": 85,
+      "fixedVsFollow": 40,
+      "detailContext": 45,
+      "multiInstance": 85
+    }
+  },
+  "scenes": {
+    "baseline": "逐块基线：detail-preset 用 current-work.members 与 currentWorkId 指向 series 作品；其他块用 fixed works。数量满足真实 contentRequirements（indexed 的 min=max=imageCount，repeat 取固定非零数量），断言 resolved inputs 的实际照片 id 集合、数量与顺序，而非只看 diagnostics 为空。",
+    "fixedVsFollow": "同一有序作品分别走 fixed works 与 follow collection：照片集合与顺序一致；includeDescendants 影响子合集；组照封面取 coverAssetId 或 members[0]，与展开 members 区分；撤下作品被排除；重复成员去重。只适用于 works 输入（40 块）。",
+    "detailContext": "两个不同 currentWork（series）上下文切换：内容隔离、成员顺序保持、封面 vs 成员区别；detail 资源不走 fixed/follow。只适用于 context 输入（45 块）。",
+    "multiInstance": "同一页多个实例：实例顺序保持（instanceId 序列），各块输入契约独立（同名 items 不串味），页级闭包 assetIds 是并集且有序去重。works 用同一块两种绑定，detail 用两个不同 blockId 配对。"
+  },
+  "rejected": [
+    {
+      "blockId": "fp-new-01",
+      "adaptationStatus": "adaptation-rejected",
+      "adaptedPath": null,
+      "code": "block.adaptation_unsupported",
+      "severity": "error",
+      "rejectionKind": "html-reference"
+    },
+    {
+      "blockId": "fp-new-02",
+      "adaptationStatus": "adaptation-rejected",
+      "adaptedPath": null,
+      "code": "block.adaptation_unsupported",
+      "severity": "error",
+      "rejectionKind": "html-reference"
+    },
+    {
+      "blockId": "fp-new-14",
+      "adaptationStatus": "adaptation-rejected",
+      "adaptedPath": null,
+      "code": "block.adaptation_unsupported",
+      "severity": "error",
+      "rejectionKind": "html-reference"
+    },
+    {
+      "blockId": "fp-new-15",
+      "adaptationStatus": "adaptation-rejected",
+      "adaptedPath": null,
+      "code": "block.adaptation_unsupported",
+      "severity": "error",
+      "rejectionKind": "selector-global"
+    },
+    {
+      "blockId": "fp-new-16",
+      "adaptationStatus": "adaptation-rejected",
+      "adaptedPath": null,
+      "code": "block.adaptation_unsupported",
+      "severity": "error",
+      "rejectionKind": "html-reference"
+    },
+    {
+      "blockId": "fp-new-21",
+      "adaptationStatus": "adaptation-rejected",
+      "adaptedPath": null,
+      "code": "block.adaptation_unsupported",
+      "severity": "error",
+      "rejectionKind": "html-reference"
+    },
+    {
+      "blockId": "fp-new-42",
+      "adaptationStatus": "adaptation-rejected",
+      "adaptedPath": null,
+      "code": "block.adaptation_unsupported",
+      "severity": "error",
+      "rejectionKind": "html-reference"
+    },
+    {
+      "blockId": "fp-new-43",
+      "adaptationStatus": "adaptation-rejected",
+      "adaptedPath": null,
+      "code": "block.adaptation_unsupported",
+      "severity": "error",
+      "rejectionKind": "html-reference"
+    },
+    {
+      "blockId": "fp-new-46",
+      "adaptationStatus": "adaptation-rejected",
+      "adaptedPath": null,
+      "code": "block.adaptation_unsupported",
+      "severity": "error",
+      "rejectionKind": "html-reference"
+    },
+    {
+      "blockId": "fp-old-18",
+      "adaptationStatus": "adaptation-rejected",
+      "adaptedPath": null,
+      "code": "block.adaptation_unsupported",
+      "severity": "error",
+      "rejectionKind": "html-reference"
+    },
+    {
+      "blockId": "fp-old-19",
+      "adaptationStatus": "adaptation-rejected",
+      "adaptedPath": null,
+      "code": "block.adaptation_unsupported",
+      "severity": "error",
+      "rejectionKind": "html-reference"
+    },
+    {
+      "blockId": "fp-old-22",
+      "adaptationStatus": "adaptation-rejected",
+      "adaptedPath": null,
+      "code": "block.adaptation_unsupported",
+      "severity": "error",
+      "rejectionKind": "html-reference"
+    },
+    {
+      "blockId": "fp-old-23",
+      "adaptationStatus": "adaptation-rejected",
+      "adaptedPath": null,
+      "code": "block.adaptation_unsupported",
+      "severity": "error",
+      "rejectionKind": "html-reference"
+    },
+    {
+      "blockId": "fp-old-27",
+      "adaptationStatus": "adaptation-rejected",
+      "adaptedPath": null,
+      "code": "block.adaptation_unsupported",
+      "severity": "error",
+      "rejectionKind": "html-reference"
+    },
+    {
+      "blockId": "fp-old-29",
+      "adaptationStatus": "adaptation-rejected",
+      "adaptedPath": null,
+      "code": "block.adaptation_unsupported",
+      "severity": "error",
+      "rejectionKind": "html-reference"
+    },
+    {
+      "blockId": "hl-new-60",
+      "adaptationStatus": "adaptation-rejected",
+      "adaptedPath": null,
+      "code": "block.adaptation_unsupported",
+      "severity": "error",
+      "rejectionKind": "html-reference"
+    }
+  ],
+  "blocks": [
+    {
+      "blockId": "fp-new-03",
+      "mode": "indexed",
+      "imageCount": 2,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-04",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-05",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-06",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-07",
+      "mode": "indexed",
+      "imageCount": 2,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-08",
+      "mode": "indexed",
+      "imageCount": 2,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-09",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-10",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-11",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-12",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-13",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-17",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery", "custom"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-18",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery", "home", "custom"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-19",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-20",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-22",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery", "home", "custom"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-23",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-24",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-25",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-26",
+      "mode": "indexed",
+      "imageCount": 2,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-27",
+      "mode": "indexed",
+      "imageCount": 2,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-28",
+      "mode": "indexed",
+      "imageCount": 2,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-29",
+      "mode": "indexed",
+      "imageCount": 5,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-30",
+      "mode": "indexed",
+      "imageCount": 2,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-31",
+      "mode": "indexed",
+      "imageCount": 2,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-32",
+      "mode": "indexed",
+      "imageCount": 2,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-33",
+      "mode": "indexed",
+      "imageCount": 2,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-34",
+      "mode": "indexed",
+      "imageCount": 3,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-35",
+      "mode": "indexed",
+      "imageCount": 3,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-36",
+      "mode": "indexed",
+      "imageCount": 2,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-37",
+      "mode": "indexed",
+      "imageCount": 3,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-38",
+      "mode": "indexed",
+      "imageCount": 2,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-39",
+      "mode": "indexed",
+      "imageCount": 2,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-40",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-41",
+      "mode": "indexed",
+      "imageCount": 2,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-44",
+      "mode": "indexed",
+      "imageCount": 2,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-45",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-47",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-48",
+      "mode": "indexed",
+      "imageCount": 2,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-new-49",
+      "mode": "indexed",
+      "imageCount": 2,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-old-17",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-old-20",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-old-21",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-old-24",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-old-25",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-old-26",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-old-28",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-old-30",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "fp-old-31",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["detail-preset"],
+      "inputName": "items",
+      "inputType": "context",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "not-applicable",
+          "reason": "detail-preset 输入契约为 context/members：works 与 collection 绑定按 input-type:items 拒绝（见 rejects works bindings for detail block 用例）"
+        },
+        "detailContext": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › isolates two current work contexts for $blockId"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two different detail blocks ordered and independent for $blockId"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-50",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-51",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-52",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-53",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-54",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-55",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-56",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-57",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-58",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-59",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-61",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-62",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-63",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-64",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-65",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-66",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-67",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-68",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-69",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "hl-new-70",
+      "mode": "indexed",
+      "imageCount": 1,
+      "pageKinds": ["custom", "home"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "wf-old-01",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery", "home", "custom"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "wf-old-02",
+      "mode": "indexed",
+      "imageCount": 22,
+      "pageKinds": ["custom"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves indexed $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "wf-old-03",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "wf-old-04",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "wf-old-05",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery", "home", "custom"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "wf-old-06",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "wf-old-07",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery", "home", "custom"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "wf-old-08",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "wf-old-09",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "wf-old-10-mosaic",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "wf-old-11",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery", "home", "custom"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "wf-old-12",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery", "home", "custom"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "wf-old-13",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "wf-old-14",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "wf-old-15",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery", "home", "custom"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    },
+    {
+      "blockId": "wf-old-16",
+      "mode": "repeat",
+      "imageCount": null,
+      "pageKinds": ["gallery", "home", "custom"],
+      "inputName": "items",
+      "inputType": "works",
+      "scenes": {
+        "baseline": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › baseline content resolution › resolves repeat $blockId with declared photo ids, count and order"
+        },
+        "fixedVsFollow": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps fixed and follow bindings on the same ordered photos for $blockId"
+        },
+        "detailContext": {
+          "status": "not-applicable",
+          "reason": "非详情资源的 pageKinds 不含 detail-preset，且契约为 works/cover：详情上下文绑定按 page-kind 与 input-type 拒绝（见 rejects detail context bindings 用例）"
+        },
+        "multiInstance": {
+          "status": "covered",
+          "test": "tests/unit/compose/s4-batch-bindings.test.ts › S4 batch content bindings › combined bindings › keeps two differently bound instances of $blockId independent on one page"
+        }
+      }
+    }
+  ]
+}

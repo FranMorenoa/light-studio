@@ -12,6 +12,33 @@
  */
 import type { BuildEvent } from './build-events.js';
 import type {
+  BlockManifestView,
+  CompositionView,
+} from '../features/page-editor/block-editor-model.js';
+import type {
+  MigrationHistoryStatus,
+  MigrationInspection,
+  MigrationRecoverResult,
+} from '@psb/project-io';
+
+export interface BlocksPayload {
+  readonly families: readonly Readonly<{
+    id: string;
+    version: string;
+    digest: string;
+    blocks: readonly BlockManifestView[];
+  }>[];
+}
+
+export interface CompositionsPayload {
+  readonly families: readonly Readonly<{
+    id: string;
+    version: string;
+    digest: string;
+    compositions: readonly CompositionView[];
+  }>[];
+}
+import type {
   ApiFailure,
   ApiResult,
   AssetDetailPayload,
@@ -21,7 +48,9 @@ import type {
   CreatePageRequest,
   CreateWorkRequest,
   ExportPayload,
+  ExportSiteCheckPayload,
   HealthPayload,
+  HomeSetPayload,
   ImportApplyPayload,
   ImportApplyRequest,
   ImportScanPayload,
@@ -50,6 +79,38 @@ import type {
 export type AssetImageWidth = 480 | 960 | 1440 | 2160;
 
 export interface StudioClient {
+  migrationPlan(): Promise<
+    ApiResult<
+      | { status: 'already-v2' }
+      | {
+          status: 'planned';
+          planId: string;
+          summary: {
+            pageCount: number;
+            moduleCount: number;
+            legacyBodyCount: number;
+            legacyLayoutCount: number;
+          };
+          requiresLegacyStyleFamilyReview: true;
+        }
+    >
+  >;
+  applyMigration(
+    planId: string,
+  ): Promise<
+    ApiResult<{ status: 'applied'; migrationId: string; history?: MigrationHistoryStatus }>
+  >;
+  /** 只读迁移检测（ADR-0079 / Q07-A）：不写盘、不解锁。 */
+  migrationInspect(): Promise<ApiResult<MigrationInspection>>;
+  /** 显式迁移恢复 / 历史重试（ADR-0079 / Q07-A）：服务端在项目锁内二次校验。 */
+  recoverMigration(migrationId: string): Promise<ApiResult<MigrationRecoverResult>>;
+  saveComposition(input: {
+    pageId: string;
+    name: string;
+    layout: unknown;
+  }): Promise<ApiResult<{ id: string }>>;
+  blocks(): Promise<ApiResult<BlocksPayload>>;
+  compositions(): Promise<ApiResult<CompositionsPayload>>;
   health(): Promise<ApiResult<HealthPayload>>;
   open(root: string): Promise<ApiResult<OpenPayload>>;
   state(): Promise<ApiResult<StatePayload>>;
@@ -117,6 +178,16 @@ export interface StudioClient {
    */
   duplicatePage(id: string): Promise<ApiResult<PageIdPayload>>;
   /**
+   * 设为首页（`POST /api/content/page/:id/set-home`，studio-http.md §3，ADR-0086 /
+   * D-242）：目标普通页（about/gallery/custom、未撤下、根级无子页）与现有首页做
+   * frontmatter kind 互换，站点入口语言地址随之换绑（新首页持 index，原首页让位
+   * index-2 系空闲地址）；导航、标题、简介、正文、排序不动。已是首页 / detail-preset /
+   * 撤下页 / 带父页 / 带子页 / 原首页带子页 / 入口语言集合为空给 precondition，
+   * 带子页拒绝回顶层 `children`；新首页候选 index 与同语言其他实体冲突同样拒绝。
+   * body 恒为 `{ confirm: true }`（路由层确认门）。
+   */
+  setHomePage(id: string): Promise<ApiResult<HomeSetPayload>>;
+  /**
    * 改页面结构（`POST /api/content/page/:id/structure`，studio-http.md §3，ADR-0056 /
    * D-195，12-B S7）：至少一键；父级不存在给 precondition / invalid-parent，指向自己
    * 或后代给 parent-cycle；改父级导致（子）页地址前缀不合法给 invalid-state + 顶层
@@ -172,6 +243,11 @@ export interface StudioClient {
    * `dist/` 缺失给 precondition / dist-missing。
    */
   exportZip(): Promise<ApiResult<ExportPayload>>;
+  /**
+   * 检查导出网站（`POST /api/check-export`，ADR-0090）：检查会进 ZIP 的正式产物，
+   * 只读；成功载荷列出产物、页面与逐条 finding，dist 缺失给 precondition / dist-missing。
+   */
+  checkExportedSite(): Promise<ApiResult<ExportSiteCheckPayload>>;
   /** 模板清单（`GET /api/templates`，Wave 5 S4）：内置预设 + 当前预设（用户模板时）。 */
   templates(): Promise<ApiResult<TemplatesPayload>>;
   /**
@@ -187,8 +263,12 @@ export interface StudioClient {
     readonly from: string;
     readonly to: string;
   }): Promise<ApiResult<TemplateDuplicatePayload>>;
-  /** 探测某语言的预览是否可展示（只读路由，`/api/preview/:locale/`）。 */
-  probePreview(locale: string): Promise<PreviewProbe>;
+  /**
+   * 探测某语言的预览是否可展示（只读路由，`/api/preview/:locale/`）。
+   * `address` 给当前页地址时探测该页（站点无首页时语言根恒 404，页面自身的
+   * 预览仍可展示）；缺省或 `'index'` 探测语言根（W16 F1-B M2 首败修正）。
+   */
+  probePreview(locale: string, address?: string): Promise<PreviewProbe>;
   /**
    * 预览产物的构建版本与时间（读预览目录下的 `site-manifest.json`，只读；
    * 没构建 / 清单读不出来给 null）。
@@ -201,7 +281,7 @@ export interface StudioClient {
   subscribe(onEvent: (event: BuildEvent) => void): () => void;
   /** 扫描一个目录，列出可导入的照片候选（只读，studio-http.md §3）。 */
   importScan(input: { directory: string }): Promise<ApiResult<ImportScanPayload>>;
-  /** 把选中的候选导入项目（复制原件、写 assets.json，可选建单图作品）。 */
+  /** 把选中的候选导入项目（复制原件、写 assets.json 并记录正式历史；只导照片）。 */
   importApply(input: ImportApplyRequest): Promise<ApiResult<ImportApplyPayload>>;
   /** 项目最近 30 条提交（GET /api/timeline，只读；不写 Git、不做回滚）。 */
   timeline(): Promise<ApiResult<TimelinePayload>>;
@@ -280,6 +360,15 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
   }
 
   return {
+    migrationPlan: () => post('/api/migration/plan', {}),
+    applyMigration: (planId) =>
+      post('/api/migration/apply', { planId, confirm: true, allowLegacyStyleFamily: true }),
+    migrationInspect: () => post('/api/migration/inspect', {}),
+    recoverMigration: (migrationId) =>
+      post('/api/migration/recover', { migrationId, confirm: true }),
+    saveComposition: (input) => post('/api/compositions', input),
+    blocks: () => request<BlocksPayload>('/api/blocks'),
+    compositions: () => request<CompositionsPayload>('/api/compositions'),
     health: () => request<HealthPayload>('/api/health'),
     open: (root) => post<OpenPayload>('/api/open', { root }),
     state: () => request<StatePayload>('/api/state'),
@@ -312,6 +401,10 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
     createPage: (input) => post<PageIdPayload>('/api/content/page', input),
     duplicatePage: (id) =>
       post<PageIdPayload>(`/api/content/page/${encodeURIComponent(id)}/duplicate`, {}),
+    setHomePage: (id) =>
+      post<HomeSetPayload>(`/api/content/page/${encodeURIComponent(id)}/set-home`, {
+        confirm: true,
+      }),
     updatePageStructure: (id, input) =>
       post<PageIdPayload>(`/api/content/page/${encodeURIComponent(id)}/structure`, input),
     updatePageAddress: (id, input) =>
@@ -332,6 +425,7 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
     publish: () => post<PublishPayload>('/api/publish', {}),
     publishRecord: () => request<PublishRecordPayload>('/api/publish-record'),
     exportZip: () => post<ExportPayload>('/api/export', {}),
+    checkExportedSite: () => post<ExportSiteCheckPayload>('/api/check-export', {}),
     templates: () => request<TemplatesPayload>('/api/templates'),
     swapTemplate: (preset) => post<TemplateSwapPayload>('/api/template', { preset }),
     duplicateTemplate: (input) => post<TemplateDuplicatePayload>('/api/templates/duplicate', input),
@@ -342,14 +436,22 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
         files: [...input.files],
       }),
     timeline: () => request<TimelinePayload>('/api/timeline'),
-    async probePreview(locale): Promise<PreviewProbe> {
+    async probePreview(locale, address?): Promise<PreviewProbe> {
       const headers = new Headers();
       if (token !== undefined) {
         headers.set('x-psb-token', token);
       }
+      // 页面地址优先：目录请求自动落 index.html（preview.ts），无首页站点的
+      // 语言根 404 不应挡住单页预览；`index` 与缺省同义（预览语言根）。
+      const addressPath =
+        address !== undefined && address.length > 0 && address !== 'index'
+          ? `/${address.split('/').map(encodeURIComponent).join('/')}/`
+          : '/';
       let response: Response;
       try {
-        response = await doFetch(`/api/preview/${encodeURIComponent(locale)}/`, { headers });
+        response = await doFetch(`/api/preview/${encodeURIComponent(locale)}${addressPath}`, {
+          headers,
+        });
       } catch {
         return { state: 'unreachable' };
       }

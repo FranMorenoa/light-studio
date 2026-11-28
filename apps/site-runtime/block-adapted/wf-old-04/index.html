@@ -1,0 +1,66 @@
+
+<!-- Independent Pure Photo Stream Section (Direction 2: Dynamic Asymmetric Flow) -->
+<main class="w-full min-h-screen py-10 md:py-16 px-4 sm:px-8 lg:px-16 max-w-[1800px] mx-auto" data-psb-instance="w16s3-wf-old-04" data-psb-root="w16s3-wf-old-04">
+<!-- Top Minimalist Stream Controller / View Switcher -->
+<header class="w-full pb-5 mb-10 md:mb-14 border-b border-surface-variant flex flex-col sm:flex-row sm:items-center justify-between gap-4 select-none" data-psb-instance="w16s3-wf-old-04">
+<div class="flex items-center gap-6" data-psb-instance="w16s3-wf-old-04">
+<span class="text-xs uppercase tracking-[0.2em] font-mono text-primary font-medium flex items-center gap-2" data-psb-instance="w16s3-wf-old-04">
+<span class="w-1.5 h-1.5 bg-primary-container inline-block" data-psb-instance="w16s3-wf-old-04"></span>
+        STREAM // ASYMMETRIC FLOW
+      </span>
+<span class="text-[11px] font-mono text-outline-strong tracking-widest hidden md:inline-block" data-psb-instance="w16s3-wf-old-04">24 ENTRIES CURATED</span>
+</div>
+<!-- Minimal View Toggle Switcher & Filter Trigger -->
+<div class="flex items-center gap-4" data-psb-instance="w16s3-wf-old-04">
+<div class="flex items-center border border-surface-variant bg-surface-lowest" data-psb-instance="w16s3-wf-old-04">
+<button class="view-btn active px-3 py-1 text-xs font-mono tracking-wider bg-surface-container-highest text-primary transition-colors uppercase" id="w16s3-wf-old-04--view-rhythm" type="button" data-psb-instance="w16s3-wf-old-04">
+          DYNAMIC 2-3 COL
+        </button>
+<div class="w-[1px] h-3 bg-surface-variant" data-psb-instance="w16s3-wf-old-04"></div>
+<button class="view-btn px-3 py-1 text-xs font-mono tracking-wider text-on-surface-variant hover:text-on-surface transition-colors uppercase" id="w16s3-wf-old-04--view-dense" type="button" data-psb-instance="w16s3-wf-old-04">
+          UNIFORM
+        </button>
+</div>
+<div class="h-3 w-[1px] bg-surface-variant hidden sm:block" data-psb-instance="w16s3-wf-old-04"></div>
+<div class="flex items-center gap-2 text-xs font-mono text-on-surface-variant uppercase tracking-wider" data-psb-instance="w16s3-wf-old-04">
+<span class="text-outline-strong" data-psb-instance="w16s3-wf-old-04">SORT:</span>
+<span class="text-on-surface" data-psb-instance="w16s3-wf-old-04">CHRONO</span>
+</div>
+</div>
+</header>
+<!-- Dynamic Asymmetric Grid Stream (Cross-Span & Vertical Interplay) -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10 lg:gap-12 transition-all duration-300" id="w16s3-wf-old-04--stream-container" data-psb-instance="w16s3-wf-old-04">
+<!-- Item 1: Wide Panorama Keyframe (Spans 2 columns on lg, high visual impact) -->
+
+{{#items}}
+<article class="photo-card lg:col-span-2 flex flex-col group bg-surface-lowest border border-surface-variant/40 hover:border-outline-strong transition-colors duration-200" data-psb-instance="w16s3-wf-old-04">
+<div class="relative w-full aspect-[16/10] sm:aspect-[21/10] overflow-hidden bg-surface-container-lowest" data-psb-instance="w16s3-wf-old-04">
+<img alt="{{item.alt}}" class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]" src="{{item.image}}" data-psb-instance="w16s3-wf-old-04">
+</div>
+<!-- Pure Flat Monospace Single-line Metadata -->
+<div class="px-3.5 py-2.5 bg-surface-lowest border-t border-surface-variant/40 flex items-center justify-between text-[11px] font-mono text-on-surface-variant tracking-wider" data-psb-instance="w16s3-wf-old-04">
+<span class="text-primary truncate" data-psb-instance="w16s3-wf-old-04">PH-#{{item.counter}}5 / 01 · 28mm f/2.0 · TOKYO</span>
+<span class="text-outline-strong shrink-0 ml-3" data-psb-instance="w16s3-wf-old-04">ISO 1600 · 1/125s</span>
+</div>
+</article>
+{{/items}}
+
+</div>
+<!-- Bottom Stream Load State (Single-line Flat Minimalist) -->
+<footer class="w-full mt-16 md:mt-24 pt-6 border-t border-surface-variant/50 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono select-none" data-psb-instance="w16s3-wf-old-04">
+<div class="flex items-center gap-3" data-psb-instance="w16s3-wf-old-04">
+<span class="w-2 h-2 bg-primary animate-pulse inline-block" data-psb-instance="w16s3-wf-old-04"></span>
+<span class="text-on-surface tracking-widest uppercase" data-psb-instance="w16s3-wf-old-04">STREAM STATUS: SYNCHRONIZED</span>
+</div>
+<div class="flex items-center gap-4 text-outline-strong tracking-widest text-[11px]" data-psb-instance="w16s3-wf-old-04">
+<button class="hover:text-primary transition-colors cursor-pointer uppercase flex items-center gap-1.5" id="w16s3-wf-old-04--load-more-btn" type="button" data-psb-instance="w16s3-wf-old-04">
+<span data-psb-instance="w16s3-wf-old-04">FETCH NEXT BATCH [08 - 16]</span>
+<span class="material-symbols-outlined text-[13px]" data-psb-instance="w16s3-wf-old-04">arrow_downward</span>
+</button>
+<span class="text-surface-variant" data-psb-instance="w16s3-wf-old-04">|</span>
+<span data-psb-instance="w16s3-wf-old-04">INDEX 08 / 24</span>
+</div>
+</footer>
+</main>
+<!-- Interactive Logic for View Switcher & Minimal Loading -->
+

@@ -9,7 +9,14 @@
  * 规则所属的检查时机取自 `@psb/checks` 的 `RuleDescriptor.level`（D-089），本包不再另存一张表。
  */
 
-import { RULES, emit, runRule, type CheckInput, type RuleDescriptor } from '@psb/checks';
+import {
+  RULES,
+  checkBlockContent,
+  emit,
+  runRule,
+  type CheckInput,
+  type RuleDescriptor,
+} from '@psb/checks';
 import type { Diagnostic, DiagnosticCategory } from '@psb/core-schema';
 import { scopeDigest, type Sha256Hex } from '@psb/project-io';
 import { aggregateDiagnostics } from '@psb/validation';
@@ -108,9 +115,16 @@ export function runChecks(input: CheckInput, options: CheckRunOptions): CheckRun
 
   for (const rule of rules) {
     const execution =
-      rule.id === 'CHK-12' && options.artifactMissing === true
-        ? { diagnostics: missingArtifact() }
-        : runRule(rule, input, { stage: rule.level });
+      rule.id === 'CHK-10' && input.blockPages !== undefined
+        ? {
+            diagnostics: [
+              ...checkBlockContent(input.blockPages, 'save', input.blockDiagnostics),
+              ...checkBlockContent(input.blockPages, 'source', input.blockDiagnostics),
+            ],
+          }
+        : rule.id === 'CHK-12' && options.artifactMissing === true
+          ? { diagnostics: missingArtifact() }
+          : runRule(rule, input, { stage: rule.level });
     const verdict = verdictOf(rule, execution.diagnostics);
     conclusions.push({
       checkId: `${rule.id}:${options.checkedAt}`,
@@ -126,6 +140,23 @@ export function runChecks(input: CheckInput, options: CheckRunOptions): CheckRun
     allDiagnostics.push(...execution.diagnostics);
   }
 
+  if (input.blockPages !== undefined && (options.only === undefined || options.only.length === 0)) {
+    for (const level of options.levels) {
+      const diagnostics = checkBlockContent(input.blockPages, level, input.blockDiagnostics);
+      conclusions.push({
+        checkId: `W16-BLOCK-${level}:${options.checkedAt}`,
+        ruleId: `W16-BLOCK-${level}`,
+        level,
+        verdict: diagnostics.some((item) => item.severity === 'error') ? 'fail' : 'pass',
+        diagnostics,
+        inputs,
+        inputDigest,
+        externalInputs,
+        checkedAt: options.checkedAt,
+      });
+      allDiagnostics.push(...diagnostics);
+    }
+  }
   const diagnostics = aggregateDiagnostics(allDiagnostics);
   const exitCode: 0 | 1 = conclusions.some(
     (item) => item.verdict === 'fail' || (item.level === 'publish' && item.verdict === 'stale'),

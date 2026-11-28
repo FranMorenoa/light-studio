@@ -9,7 +9,7 @@
  * 失败时能一眼看出是哪条校验没生效。
  */
 
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
 import type { Diagnostic, DiagnosticCode } from '../../../packages/core-schema/src/index.js';
@@ -18,6 +18,7 @@ import type {
   TemplateBundle,
   TemplateManifest,
 } from '../../../packages/templates/src/index.js';
+import { makeOutsideRepoDir } from '../../support/scene.js';
 
 /** 临时目录里那层模板目录名；必须与 `manifest.templateId` 一致（第 2 条校验）。 */
 export const TEMPLATE_ID = 'demo-preset';
@@ -65,11 +66,12 @@ export function validManifestJson(): Record<string, unknown> {
   return JSON.parse(JSON.stringify(validManifest())) as Record<string, unknown>;
 }
 
-/** 在 `tests/.tmp/<bucket>/` 下建一个唯一临时目录，登记进 `created` 由调用方统一删。 */
+/**
+ * 在系统临时目录的 `psb-tests/templates-<bucket>-*` 下建一个唯一目录，登记进
+ * `created` 由调用方统一删。r112：不再使用固定 `tests/.tmp/<bucket>`。
+ */
 export async function makeTempDir(bucket: string, created: string[]): Promise<string> {
-  const base = join(process.cwd(), 'tests', '.tmp', bucket);
-  await mkdir(base, { recursive: true });
-  const dir = await mkdtemp(join(base, 'case-'));
+  const dir = await makeOutsideRepoDir(`templates-${bucket}`);
   created.push(dir);
   return dir;
 }

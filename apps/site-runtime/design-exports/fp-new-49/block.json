@@ -1,0 +1,17 @@
+{
+  "id": "fp-new-49",
+  "kind": "detail-preset",
+  "name": {
+    "zh-CN": "新批 49 · 网格 2 列",
+    "en-US": "NEW 49 · 网格 2 列"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "feature",
+    "copiedFrom": "apps/site-runtime/templates/feature-plate/layouts/fp-new-49.html",
+    "sha256": {
+      "html": "ea0c9466aa315a4353ddbc148af7c638bd2e12e99a9e981d3dc359255a8d2dd2",
+      "css": "dd3b9cc1484ff90ed00fb3483c4b630ef9af5a3bb0f336e068b632c8063a927d"
+    }
+  }
+}

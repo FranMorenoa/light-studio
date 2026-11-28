@@ -1,0 +1,18 @@
+{
+  "id": "wf-old-13",
+  "kind": "gallery",
+  "name": {
+    "zh-CN": "旧批 13 · 2 列瀑布",
+    "en-US": "OLD 13 · 2 列瀑布"
+  },
+  "source": {
+    "origin": "exported-design",
+    "batch": "waterfall",
+    "copiedFrom": "apps/site-runtime/templates/waterfall-atlas/layouts/wf-old-13.html",
+    "sha256": {
+      "html": "bda3adcb79aedb7c615c90d4c05a43c935521543b39696fe4cb090200430377a",
+      "css": "66e763617cc22e750b04add30956a052ce1fbd3ea0e955ee962fb92c1c8f1087",
+      "script": "811f7acf98672a600e8687045a7724cd1cfa56344dd5287d1bb295377a1ef653"
+    }
+  }
+}

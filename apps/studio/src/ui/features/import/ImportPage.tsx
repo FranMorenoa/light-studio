@@ -2,9 +2,9 @@
  * 导入页：选择目录 → 扫描 → 导入项目（S2 视觉重做）。
  *
  * 数据只走 StudioClient 的 `importScan` / `importApply`（studio-http.md §3），
- * 本页不碰 fs。扫描后**新图默认全选、重复项默认不选**，创建作品默认开；
- * 应用成功留在本页显示摘要，不自动跳页。缩略图经图片 store 取导入会话内的
- * sha（重新扫描后旧 sha 失效，取不到就留空位）。
+ * 本页不碰 fs。扫描后**新图默认全选、重复项默认不选**；导入只导照片，不建作品
+ * （ADR-0084 / D-235）。应用成功留在本页显示摘要，不自动跳页。缩略图经图片
+ * store 取导入会话内的 sha（重新扫描后旧 sha 失效，取不到就留空位）。
  *
  * 展示逻辑收在 `ImportView`（纯 props），容器只管状态与请求；队列行的取图
  * 在叶子组件里，SSR 不跑 effect，测试注入空 store 即可。
@@ -65,7 +65,6 @@ export function ImportPage(props: ImportPageProps): ReactElement {
   const [scan, setScan] = useState<ScanState>({ phase: 'idle' });
   const [apply, setApply] = useState<ApplyState>({ phase: 'idle' });
   const [selected, setSelected] = useState<readonly string[]>([]);
-  const [createWorks, setCreateWorks] = useState(true);
 
   // 扫描按显式目录执行：拖拽进来的目录要立刻扫（state 还没来得及更新，不能读
   // 闭包里的旧值）；工具栏按钮仍走 runScan（读当前输入框）。
@@ -141,7 +140,8 @@ export function ImportPage(props: ImportPageProps): ReactElement {
     setApply({ phase: 'applying', requested, paths });
     const scannedDirectory = scan.payload.directory;
     void client
-      .importApply({ directory: scannedDirectory, files: paths, createWorks })
+      // 当前范围只导照片：不建作品，固定 false。
+      .importApply({ directory: scannedDirectory, files: paths, createWorks: false })
       .then((result) => {
         if (!result.ok) {
           setApply({ phase: 'failed', errorKind: result.errorKind, requested, paths });
@@ -158,7 +158,7 @@ export function ImportPage(props: ImportPageProps): ReactElement {
           }
         });
       });
-  }, [client, scan, selected, createWorks, props]);
+  }, [client, scan, selected, props]);
 
   return (
     <ImportView
@@ -170,8 +170,6 @@ export function ImportPage(props: ImportPageProps): ReactElement {
       scanError={scan.phase === 'failed' ? scan.errorKind : null}
       selected={selected}
       onToggle={toggle}
-      createWorks={createWorks}
-      onCreateWorksChange={setCreateWorks}
       applying={apply.phase === 'applying'}
       onApply={runApply}
       applyResult={apply.phase === 'done' ? apply.payload : null}
@@ -193,8 +191,6 @@ export interface ImportViewProps {
   readonly scanError: ErrorKind | null;
   readonly selected: readonly string[];
   readonly onToggle: (path: string) => void;
-  readonly createWorks: boolean;
-  readonly onCreateWorksChange: (value: boolean) => void;
   readonly applying: boolean;
   readonly onApply: () => void;
   readonly applyResult: ImportApplyPayload | null;
@@ -365,16 +361,6 @@ export function ImportView(props: ImportViewProps): ReactElement {
                     value={formatBytes(selectedBytes)}
                   />
                 </div>
-                <label className="psb-import-option">
-                  <input
-                    type="checkbox"
-                    checked={props.createWorks}
-                    onChange={(event) => {
-                      props.onCreateWorksChange(event.target.checked);
-                    }}
-                  />{' '}
-                  {messages.import.createWorksLabel}
-                </label>
               </>
             )}
           </SurfaceCard>

@@ -1,0 +1,1473 @@
+{
+  "schemaVersion": 1,
+  "domain": "g01-final-coverage-verification",
+  "generatedAt": "2026-11-13",
+  "repairRound": "R1-R4（2026-11-13 主对话验收 findings 返修）",
+  "note": "本轮覆盖对账表：复核 65 条审计矩阵在 10 份已验收切片后的覆盖闭合。旧矩阵（SHA-256 c3c9cb360279ef37c6b0c4fecefeb8e9a8a8cf65771cb26ea2f16a5250cf9bba）零改动；本表独立编号空间，oldClassification 照抄旧矩阵，不重编 ID。",
+  "baseline": {
+    "worktree": "E:/project/code/Photography/w16-s7-p3-g01-final-verification",
+    "branch": "feat/w16-s7-p3-g01-final-verification",
+    "head": "ef29e08581c124ae2ff48f40c2bfced289c624a0",
+    "fileCount": 1955,
+    "statusSha256": "d79e7d6c0e6afa74214d6e65c9833032d4936b1dca38e18c48ac68bd5de1b345",
+    "statusBytes": 62491,
+    "statusNulRecords": 1195
+  },
+  "policyAnchors": [
+    "docs/adr/0078-w16-s7-p3-p4-conservative-policy.md（D-227/D-228）",
+    "docs/specs/data-model.md §11.3",
+    "docs/specs/skill-commands.md §12/§12.1",
+    "docs/specs/README.md §3/§4"
+  ],
+  "coverageCategories": {
+    "1": "主对话验收保护实现（10 份验收记录：8 份 Studio 防护 + 模板 W01/W02 + CLI W03/W04）",
+    "2": "源文件轴只读或既有契约明确拒绝（构建/导出类 readonlyScope=source-only：产物/锁/痕迹/Git 轴可能有写，引用旧档案；G01 关注源文件轴）",
+    "3": "审计确认的非源文件写入面或显式例外（运行痕迹/库导出面/契约显式操作；与类别 2 的 source-only 构建导出条目区分）",
+    "4": "尚未解决、证据不足或另项政策决定"
+  },
+  "acceptanceRecords": [
+    {
+      "path": "docs/dev/w16-s7-p3-project-write-guard-master-acceptance.md",
+      "referencedBy": true
+    },
+    {
+      "path": "docs/dev/w16-s7-p3-work-collection-write-guard-master-acceptance.md",
+      "referencedBy": true
+    },
+    {
+      "path": "docs/dev/w16-s7-p3-page-save-readonly-guard-master-acceptance.md",
+      "referencedBy": true
+    },
+    {
+      "path": "docs/dev/w16-s7-p3-page-lifecycle-write-guard-master-acceptance.md",
+      "referencedBy": true
+    },
+    {
+      "path": "docs/dev/w16-s7-p3-import-write-guard-master-acceptance.md",
+      "referencedBy": true
+    },
+    {
+      "path": "docs/dev/w16-s7-p3-work-collection-delete-guard-master-acceptance.md",
+      "referencedBy": true
+    },
+    {
+      "path": "docs/dev/w16-s7-p3-work-collection-create-guard-master-acceptance.md",
+      "referencedBy": true
+    },
+    {
+      "path": "docs/dev/w16-s7-p3-template-write-guard-master-acceptance.md",
+      "referencedBy": true
+    },
+    {
+      "path": "docs/dev/w16-s7-p3-cli-write-guard-master-acceptance.md",
+      "referencedBy": true
+    },
+    {
+      "path": "docs/dev/w16-s7-p3-page-version-guard-master-acceptance.md",
+      "referencedBy": false,
+      "role": "前序基础片（G02 残余），未被本表条目直接引用"
+    }
+  ],
+  "referenceRecords": [
+    {
+      "path": "docs/dev/w16-s7-p3-g01-write-surface-audit-master-acceptance.md",
+      "role": "G01 审计片验收记录（覆盖口径与 65 条矩阵的来源锚，非防护切片）"
+    }
+  ],
+  "entries": [
+    {
+      "id": "S01",
+      "entry": "GET /api/events",
+      "oldClassification": "readonly",
+      "readonlyScope": "all-axes",
+      "sourceAxis": "all-axes",
+      "coverageCategory": 2,
+      "coverageCategoryLabel": "只读",
+      "oldChain": ["apps/studio/src/server/routes.ts:108-115"],
+      "evidenceType": "accepted-audit-reference + code-observed（本轮抽查）",
+      "thisRoundSpotCheck": "本轮抽查复核：旧矩阵行号与当前树吻合（只读面无写调用新增）"
+    },
+    {
+      "id": "S02",
+      "entry": "GET /api/preview/:locale/*",
+      "oldClassification": "readonly",
+      "readonlyScope": "all-axes",
+      "sourceAxis": "all-axes",
+      "coverageCategory": 2,
+      "coverageCategoryLabel": "只读",
+      "oldChain": [
+        "apps/studio/src/server/routes.ts:117-125",
+        "apps/studio/src/server/routes.ts:1011-1038"
+      ],
+      "evidenceType": "accepted-audit-reference（G01 审计 2026-11-11 验收的 code-observed；防护切片未触碰这些只读路径）"
+    },
+    {
+      "id": "S03",
+      "entry": "GET /api/asset/:id/image",
+      "oldClassification": "readonly",
+      "readonlyScope": "all-axes",
+      "sourceAxis": "all-axes",
+      "coverageCategory": 2,
+      "coverageCategoryLabel": "只读",
+      "oldChain": ["apps/studio/src/server/routes.ts:129-172"],
+      "evidenceType": "accepted-audit-reference（G01 审计 2026-11-11 验收的 code-observed；防护切片未触碰这些只读路径）"
+    },
+    {
+      "id": "S04",
+      "entry": "GET /api/import/thumb/:sha",
+      "oldClassification": "readonly",
+      "readonlyScope": "source-only（OS 临时痕迹有值）",
+      "sourceAxis": "source-only",
+      "originalProfile": "PF-OS-TMP",
+      "coverageCategory": 2,
+      "coverageCategoryLabel": "只读",
+      "oldChain": [
+        "apps/studio/src/server/routes.ts:176-194",
+        "apps/studio/src/server/media.ts:274"
+      ],
+      "evidenceType": "accepted-audit-reference（G01 审计 2026-11-11 验收的 code-observed；防护切片未触碰这些只读路径）"
+    },
+    {
+      "id": "S05",
+      "entry": "GET /api/content/work/:id",
+      "oldClassification": "readonly",
+      "readonlyScope": "all-axes",
+      "sourceAxis": "all-axes",
+      "coverageCategory": 2,
+      "coverageCategoryLabel": "只读",
+      "oldChain": [
+        "apps/studio/src/server/routes.ts:198-215",
+        "apps/studio/src/server/content.ts:200-213"
+      ],
+      "evidenceType": "accepted-audit-reference + code-observed（本轮抽查）",
+      "thisRoundSpotCheck": "本轮抽查复核：旧矩阵行号与当前树吻合（只读面无写调用新增）"
+    },
+    {
+      "id": "S06",
+      "entry": "GET /api/content/page/:id",
+      "oldClassification": "readonly",
+      "readonlyScope": "all-axes",
+      "sourceAxis": "all-axes",
+      "coverageCategory": 2,
+      "coverageCategoryLabel": "只读",
+      "oldChain": [
+        "apps/studio/src/server/routes.ts:217-234",
+        "apps/studio/src/server/content.ts:214-266"
+      ],
+      "evidenceType": "accepted-audit-reference + code-observed（本轮抽查）",
+      "thisRoundSpotCheck": "本轮抽查复核：旧矩阵行号与当前树吻合（只读面无写调用新增）"
+    },
+    {
+      "id": "S07",
+      "entry": "GET /api/content/asset/:id",
+      "oldClassification": "readonly",
+      "readonlyScope": "all-axes",
+      "sourceAxis": "all-axes",
+      "coverageCategory": 2,
+      "coverageCategoryLabel": "只读",
+      "oldChain": [
+        "apps/studio/src/server/routes.ts:236-253",
+        "apps/studio/src/server/content.ts:267-282",
+        "packages/skill-cli/src/project.ts:456-483",
+        "packages/skill-cli/src/project.ts:372-380",
+        "apps/studio/src/server/index.ts:89-96"
+      ],
+      "evidenceType": "accepted-audit-reference + code-observed（本轮抽查）",
+      "thisRoundSpotCheck": "本轮抽查复核：旧矩阵行号与当前树吻合（只读面无写调用新增）"
+    },
+    {
+      "id": "S08",
+      "entry": "POST /api/content/work/:id/delete",
+      "oldClassification": "gated",
+      "originalProfile": "PF-STUDIO-GATED-DEFAULT",
+      "coverageCategory": 1,
+      "coverageCategoryLabel": "主对话验收保护实现",
+      "acceptanceRecord": "docs/dev/w16-s7-p3-work-collection-delete-guard-master-acceptance.md",
+      "acceptanceRealRun": "删除守卫 17 passed + 受控 12 passed；定向 89；验收 2026-11-10",
+      "codeEvidence": [
+        "apps/studio/src/server/content.ts:600（deleteWorkInsideLock 锁内首部门 contentWriteVersionGate）"
+      ],
+      "oldChain": [
+        "apps/studio/src/server/routes.ts:256-285",
+        "apps/studio/src/server/content.ts:516-543",
+        "apps/studio/src/server/content.ts:600",
+        "apps/studio/src/server/content.ts:1826-1840",
+        "packages/project-io/src/lock.ts:266-269"
+      ],
+      "evidenceType": "accepted-real-run + code-observed（本轮门位复核）"
+    },
+    {
+      "id": "S09",
+      "entry": "POST /api/content/collection/:id/delete",
+      "oldClassification": "gated",
+      "originalProfile": "PF-STUDIO-GATED-DEFAULT",
+      "coverageCategory": 1,
+      "coverageCategoryLabel": "主对话验收保护实现",
+      "acceptanceRecord": "docs/dev/w16-s7-p3-work-collection-delete-guard-master-acceptance.md",
+      "acceptanceRealRun": "同 S08 同片验收（删除守卫 17 + 受控 12）",
+      "codeEvidence": [
+        "apps/studio/src/server/content.ts:742（deleteCollectionInsideLock 锁内首部门）"
+      ],
+      "oldChain": [
+        "apps/studio/src/server/routes.ts:288-317",
+        "apps/studio/src/server/content.ts:710-732",
+        "apps/studio/src/server/content.ts:742"
+      ],
+      "evidenceType": "accepted-real-run + code-observed（本轮门位复核）"
+    },
+    {
+      "id": "S10",
+      "entry": "POST /api/content/page/:id/delete",
+      "oldClassification": "gated",
+      "originalProfile": "PF-STUDIO-GATED-PURPOSED",
+      "coverageCategory": 1,
+      "coverageCategoryLabel": "主对话验收保护实现",
+      "acceptanceRecord": "docs/dev/w16-s7-p3-page-lifecycle-write-guard-master-acceptance.md",
+      "acceptanceRealRun": "生命周期守卫 21 passed；验收 2026-11-10（含返修轮补证）",
+      "codeEvidence": ["apps/studio/src/server/content.ts:1722（deletePageInsideLock 锁内首部门）"],
+      "oldChain": [
+        "apps/studio/src/server/routes.ts:321-350",
+        "apps/studio/src/server/content.ts:1692-1714",
+        "apps/studio/src/server/content.ts:1722",
+        "apps/studio/src/server/content.ts:1792-1800"
+      ],
+      "evidenceType": "accepted-real-run + code-observed（本轮门位复核）"
+    },
+    {
+      "id": "S11",
+      "entry": "POST /api/content/page/:id/duplicate",
+      "oldClassification": "gated",
+      "originalProfile": "PF-STUDIO-GATED-PURPOSED",
+      "coverageCategory": 1,
+      "coverageCategoryLabel": "主对话验收保护实现",
+      "acceptanceRecord": "docs/dev/w16-s7-p3-page-lifecycle-write-guard-master-acceptance.md",
+      "acceptanceRealRun": "同片：守卫 21 passed",
+      "codeEvidence": [
+        "apps/studio/src/server/content.ts:990（duplicatePageInsideLock 锁内首部门）"
+      ],
+      "oldChain": [
+        "apps/studio/src/server/routes.ts:354-371",
+        "apps/studio/src/server/content.ts:960-982",
+        "apps/studio/src/server/content.ts:990",
+        "apps/studio/src/server/content.ts:1792-1800"
+      ],
+      "evidenceType": "accepted-real-run + code-observed（本轮门位复核）"
+    },
+    {
+      "id": "S12",
+      "entry": "POST /api/content/page/:id/structure",
+      "oldClassification": "gated",
+      "originalProfile": "PF-STUDIO-GATED-PURPOSED",
+      "coverageCategory": 1,
+      "coverageCategoryLabel": "主对话验收保护实现",
+      "acceptanceRecord": "docs/dev/w16-s7-p3-page-lifecycle-write-guard-master-acceptance.md",
+      "acceptanceRealRun": "同片：守卫 21 passed",
+      "codeEvidence": [
+        "apps/studio/src/server/content.ts:1326（updatePageStructureInsideLock 锁内首部门）"
+      ],
+      "oldChain": [
+        "apps/studio/src/server/routes.ts:376-434",
+        "apps/studio/src/server/content.ts:1294-1317",
+        "apps/studio/src/server/content.ts:1326",
+        "apps/studio/src/server/content.ts:1792-1800"
+      ],
+      "evidenceType": "accepted-real-run + code-observed（本轮门位复核）"
+    },
+    {
+      "id": "S13",
+      "entry": "POST /api/content/page/:id/address",
+      "oldClassification": "gated",
+      "originalProfile": "PF-STUDIO-GATED-PURPOSED",
+      "coverageCategory": 1,
+      "coverageCategoryLabel": "主对话验收保护实现",
+      "acceptanceRecord": "docs/dev/w16-s7-p3-page-lifecycle-write-guard-master-acceptance.md",
+      "acceptanceRealRun": "同片：守卫 21 passed",
+      "codeEvidence": [
+        "apps/studio/src/server/content.ts:1575（updatePageAddressInsideLock 锁内首部门）"
+      ],
+      "oldChain": [
+        "apps/studio/src/server/routes.ts:438-477",
+        "apps/studio/src/server/content.ts:1543-1566",
+        "apps/studio/src/server/content.ts:1575",
+        "apps/studio/src/server/content.ts:1792-1800"
+      ],
+      "evidenceType": "accepted-real-run + code-observed（本轮门位复核）"
+    },
+    {
+      "id": "S14",
+      "entry": "GET /api/health",
+      "oldClassification": "readonly",
+      "readonlyScope": "all-axes",
+      "sourceAxis": "all-axes",
+      "coverageCategory": 2,
+      "coverageCategoryLabel": "只读",
+      "oldChain": ["apps/studio/src/server/routes.ts:480-491"],
+      "evidenceType": "accepted-audit-reference（G01 审计 2026-11-11 验收的 code-observed；防护切片未触碰这些只读路径）"
+    },
+    {
+      "id": "S15",
+      "entry": "POST /api/open",
+      "oldClassification": "readonly",
+      "readonlyScope": "all-axes",
+      "sourceAxis": "all-axes",
+      "coverageCategory": 2,
+      "coverageCategoryLabel": "只读",
+      "oldChain": [
+        "apps/studio/src/server/routes.ts:492-501",
+        "apps/studio/src/server/state.ts:339-355",
+        "apps/studio/src/server/state.ts:897-905",
+        "packages/project-io/src/project-file.ts:117-134"
+      ],
+      "evidenceType": "accepted-audit-reference + code-observed（本轮抽查）",
+      "thisRoundSpotCheck": "本轮抽查复核：旧矩阵行号与当前树吻合（只读面无写调用新增）"
+    },
+    {
+      "id": "S16",
+      "entry": "POST /api/migration/plan",
+      "oldClassification": "readonly",
+      "readonlyScope": "all-axes（计划保存在服务实例内存，不落盘）",
+      "sourceAxis": "all-axes",
+      "coverageCategory": 2,
+      "coverageCategoryLabel": "只读",
+      "oldChain": [
+        "apps/studio/src/server/routes.ts:502-510",
+        "apps/studio/src/server/state.ts:297-300",
+        "apps/studio/src/server/migration.ts:13-40"
+      ],
+      "evidenceType": "accepted-audit-reference（G01 审计 2026-11-11 验收的 code-observed；防护切片未触碰这些只读路径）"
+    },
+    {
+      "id": "S17",
+      "entry": "POST /api/migration/apply",
+      "oldClassification": "explicit-by-contract",
+      "originalProfile": "PF-STUDIO-MIGRATION",
+      "coverageCategory": 3,
+      "coverageCategoryLabel": "审计确认的非源文件写入或显式例外",
+      "contractAnchor": "studio-http.md 迁移 apply 显式确认链路；data-model.md §11.3-2（显式升级由用户确认）；迁移 plan（S16 只读）/apply（显式）两段式",
+      "kind": "explicit-by-contract",
+      "oldChain": [
+        "apps/studio/src/server/routes.ts:511-534",
+        "apps/studio/src/server/state.ts:301-309"
+      ],
+      "evidenceType": "doc-policy + accepted-audit-reference"
+    },
+    {
+      "id": "S18",
+      "entry": "GET /api/state",
+      "oldClassification": "readonly",
+      "readonlyScope": "all-axes",
+      "sourceAxis": "all-axes",
+      "coverageCategory": 2,
+      "coverageCategoryLabel": "只读",
+      "oldChain": [
+        "apps/studio/src/server/routes.ts:535-539",
+        "apps/studio/src/server/state.ts:358-386"
+      ],
+      "evidenceType": "accepted-audit-reference + code-observed（本轮抽查）",
+      "thisRoundSpotCheck": "本轮抽查复核：旧矩阵行号与当前树吻合（只读面无写调用新增）"
+    },
+    {
+      "id": "S19",
+      "entry": "GET /api/library",
+      "oldClassification": "readonly",
+      "readonlyScope": "all-axes",
+      "sourceAxis": "all-axes",
+      "coverageCategory": 2,
+      "coverageCategoryLabel": "只读",
+      "oldChain": [
+        "apps/studio/src/server/routes.ts:540-558",
+        "apps/studio/src/server/content.ts:341-352",
+        "packages/skill-cli/src/project.ts:456-483",
+        "packages/skill-cli/src/project.ts:372-380",
+        "apps/studio/src/server/index.ts:89-96"
+      ],
+      "evidenceType": "accepted-audit-reference + code-observed（本轮抽查）",
+      "thisRoundSpotCheck": "本轮抽查复核：旧矩阵行号与当前树吻合（只读面无写调用新增）"
+    },
+    {
+      "id": "S20",
+      "entry": "GET /api/timeline",
+      "oldClassification": "readonly",
+      "readonlyScope": "all-axes",
+      "sourceAxis": "all-axes",
+      "coverageCategory": 2,
+      "coverageCategoryLabel": "只读",
+      "oldChain": [
+        "apps/studio/src/server/routes.ts:559-564",
+        "apps/studio/src/server/state.ts:396-421"
+      ],
+      "evidenceType": "accepted-audit-reference（G01 审计 2026-11-11 验收的 code-observed；防护切片未触碰这些只读路径）"
+    },
+    {
+      "id": "S21",
+      "entry": "POST /api/save kind=project",
+      "oldClassification": "gated",
+      "originalProfile": "PF-STUDIO-GATED-PURPOSED",
+      "coverageCategory": 1,
+      "coverageCategoryLabel": "主对话验收保护实现",
+      "acceptanceRecord": "docs/dev/w16-s7-p3-project-write-guard-master-acceptance.md",
+      "acceptanceRealRun": "守卫 green 33 passed；验收 2026-11-09；全量 203 文件 2994 passed",
+      "codeEvidence": [
+        "apps/studio/src/server/state.ts:609-628（applyProjectPatch 内联门：current.value.kind !== 'v2' → precondition/invalid-state）"
+      ],
+      "oldChain": [
+        "apps/studio/src/server/routes.ts:565-591",
+        "apps/studio/src/server/state.ts:423-449",
+        "apps/studio/src/server/state.ts:609-667"
+      ],
+      "evidenceType": "accepted-real-run + code-observed（本轮门位复核）"
+    },
+    {
+      "id": "S22",
+      "entry": "POST /api/save kind=page",
+      "oldClassification": "gated",
+      "originalProfile": "PF-STUDIO-GATED-PURPOSED",
+      "coverageCategory": 1,
+      "coverageCategoryLabel": "主对话验收保护实现",
+      "acceptanceRecord": "docs/dev/w16-s7-p3-page-save-readonly-guard-master-acceptance.md",
+      "acceptanceRealRun": "守卫 green 9 passed（迁移后定向五文件 54 passed）；验收 2026-11-10",
+      "codeEvidence": [
+        "apps/studio/src/server/state.ts:777（applyEntityPatch kind=page：schema 成功后、写盘前 v2WriteGateFailure）"
+      ],
+      "oldChain": [
+        "apps/studio/src/server/state.ts:701-794",
+        "apps/studio/src/server/state.ts:769-791"
+      ],
+      "evidenceType": "accepted-real-run + code-observed（本轮门位复核）"
+    },
+    {
+      "id": "S23",
+      "entry": "POST /api/save kind=work",
+      "oldClassification": "gated",
+      "originalProfile": "PF-STUDIO-GATED-PURPOSED",
+      "coverageCategory": 1,
+      "coverageCategoryLabel": "主对话验收保护实现",
+      "acceptanceRecord": "docs/dev/w16-s7-p3-work-collection-write-guard-master-acceptance.md",
+      "acceptanceRealRun": "守卫 11 passed（迁移后六文件 73 passed）；验收 2026-11-10",
+      "codeEvidence": [
+        "apps/studio/src/server/state.ts:721（applyEntityPatch kind=work：读实体前 v2WriteGateFailure）"
+      ],
+      "oldChain": ["apps/studio/src/server/state.ts:711-725"],
+      "evidenceType": "accepted-real-run + code-observed（本轮门位复核）"
+    },
+    {
+      "id": "S24",
+      "entry": "POST /api/save kind=collection",
+      "oldClassification": "gated",
+      "originalProfile": "PF-STUDIO-GATED-PURPOSED",
+      "coverageCategory": 1,
+      "coverageCategoryLabel": "主对话验收保护实现",
+      "acceptanceRecord": "docs/dev/w16-s7-p3-work-collection-write-guard-master-acceptance.md",
+      "acceptanceRealRun": "同片：守卫 11 passed",
+      "codeEvidence": [
+        "apps/studio/src/server/state.ts:807（applyCollectionPatch：读表前 v2WriteGateFailure）"
+      ],
+      "oldChain": ["apps/studio/src/server/state.ts:797-871"],
+      "evidenceType": "accepted-real-run + code-observed（本轮门位复核）"
+    },
+    {
+      "id": "S25",
+      "entry": "POST /api/check",
+      "oldClassification": "readonly",
+      "readonlyScope": "all-axes（check 契约「本命令永不写盘」，check.ts:56-70 注释）",
+      "sourceAxis": "all-axes",
+      "coverageCategory": 2,
+      "coverageCategoryLabel": "只读",
+      "oldChain": [
+        "apps/studio/src/server/routes.ts:592-601",
+        "apps/studio/src/server/state.ts:452-494",
+        "packages/skill-cli/src/commands/check.ts:56-70",
+        "packages/skill-cli/src/commands/check.ts:114-118"
+      ],
+      "evidenceType": "accepted-audit-reference + code-observed（本轮抽查）",
+      "thisRoundSpotCheck": "本轮抽查复核：旧矩阵行号与当前树吻合（只读面无写调用新增）"
+    },
+    {
+      "id": "S26",
+      "entry": "POST /api/build",
+      "oldClassification": "readonly",
+      "readonlyScope": "source-only（产物轴 dist/.preview、锁轴有值）",
+      "sourceAxis": "source-only",
+      "originalProfile": "PF-STUDIO-BUILD",
+      "coverageCategory": 2,
+      "coverageCategoryLabel": "只读",
+      "oldChain": [
+        "apps/studio/src/server/routes.ts:602-616",
+        "apps/studio/src/server/state.ts:503-533",
+        "packages/skill-cli/src/commands/build.ts:65-92",
+        "packages/skill-cli/src/commands/block-build.ts:308-314"
+      ],
+      "evidenceType": "accepted-audit-reference + code-observed（本轮抽查）",
+      "thisRoundSpotCheck": "构建源文件轴只读（产物/锁轴见 readonlyScope）；本轮核对 state.ts:48-49 复用 runBuild、无源文件写"
+    },
+    {
+      "id": "S27",
+      "entry": "POST /api/publish",
+      "oldClassification": "policy-pending",
+      "originalProfile": "PF-STUDIO-PUBLISH",
+      "coverageCategory": 4,
+      "coverageCategoryLabel": "尚未解决：另项政策决定（P-A）",
+      "residualReason": "v1 发布源文件轴零写但「未升级 v1 的发布是否算 D-227-3 禁止的默认行为」未裁决（P-A，归 P3 发布分派政策）；本轮不裁决",
+      "contractAnchor": "ADR-0078 D-227-3",
+      "oldChain": [
+        "apps/studio/src/server/routes.ts:617-628",
+        "apps/studio/src/server/state.ts:543-582",
+        "packages/skill-cli/src/commands/publish.ts:227",
+        "packages/skill-cli/src/project.ts:391-393"
+      ],
+      "evidenceType": "doc-policy（未决）"
+    },
+    {
+      "id": "S28",
+      "entry": "POST /api/export",
+      "oldClassification": "readonly",
+      "readonlyScope": "source-only（源文件轴零写；产物 zip 与 exports/ 目录痕迹有值）",
+      "sourceAxis": "source-only",
+      "originalProfile": "PF-STUDIO-EXPORT",
+      "coverageCategory": 2,
+      "coverageCategoryLabel": "只读",
+      "oldChain": [
+        "apps/studio/src/server/routes.ts:629-652",
+        "apps/studio/src/server/export.ts:44-92"
+      ],
+      "evidenceType": "accepted-audit-reference + code-observed（本轮抽查）",
+      "thisRoundSpotCheck": "本轮抽查复核：旧矩阵行号与当前树吻合（只读面无写调用新增）"
+    },
+    {
+      "id": "S29",
+      "entry": "GET /api/templates",
+      "oldClassification": "readonly",
+      "readonlyScope": "all-axes",
+      "sourceAxis": "all-axes",
+      "coverageCategory": 2,
+      "coverageCategoryLabel": "只读",
+      "oldChain": [
+        "apps/studio/src/server/routes.ts:653-670",
+        "apps/studio/src/server/template.ts:87-105"
+      ],
+      "evidenceType": "accepted-audit-reference（G01 审计 2026-11-11 验收的 code-observed；防护切片未触碰这些只读路径）"
+    },
+    {
+      "id": "S30",
+      "entry": "GET /api/blocks",
+      "oldClassification": "readonly",
+      "readonlyScope": "all-axes",
+      "sourceAxis": "all-axes",
+      "coverageCategory": 2,
+      "coverageCategoryLabel": "只读",
+      "oldChain": [
+        "apps/studio/src/server/routes.ts:671-676",
+        "apps/studio/src/server/state.ts:292-296"
+      ],
+      "evidenceType": "accepted-audit-reference（G01 审计 2026-11-11 验收的 code-observed；防护切片未触碰这些只读路径）"
+    },
+    {
+      "id": "S31",
+      "entry": "POST /api/compositions",
+      "oldClassification": "existing-rejection",
+      "originalProfile": "PF-STUDIO-COMPOSITION",
+      "coverageCategory": 2,
+      "coverageCategoryLabel": "既有契约明确拒绝",
+      "oldChain": [
+        "apps/studio/src/server/routes.ts:677-712",
+        "apps/studio/src/server/compositions.ts:82-150",
+        "packages/project-io/src/lock.ts:271-275"
+      ],
+      "evidenceType": "accepted-audit-reference + code-observed（本轮抽查）",
+      "thisRoundSpotCheck": "本轮抽查复核：旧矩阵行号与当前树吻合（只读面无写调用新增）",
+      "rejectionBasis": "锁层 purpose=block-project 要求文档为 v2（lock.ts:266-275 resolveWritePermission），锁内 compositions.ts:82-150 二次 kind!==\"v2\" 拒；本轮复核在位"
+    },
+    {
+      "id": "S32",
+      "entry": "GET /api/compositions",
+      "oldClassification": "readonly",
+      "readonlyScope": "all-axes",
+      "sourceAxis": "all-axes",
+      "coverageCategory": 2,
+      "coverageCategoryLabel": "只读",
+      "oldChain": ["apps/studio/src/server/routes.ts:705-711"],
+      "evidenceType": "accepted-audit-reference（G01 审计 2026-11-11 验收的 code-observed；防护切片未触碰这些只读路径）"
+    },
+    {
+      "id": "S33",
+      "entry": "POST /api/templates/duplicate",
+      "oldClassification": "implementation-gap",
+      "originalProfile": "PF-STUDIO-TEMPLATE-DUP",
+      "coverageCategory": 1,
+      "coverageCategoryLabel": "主对话验收保护实现",
+      "acceptanceRecord": "docs/dev/w16-s7-p3-template-write-guard-master-acceptance.md",
+      "acceptanceRealRun": "真实 HTTP 守卫 24 条 + 受控算法 9 条；定向 41；全量 214 文件 3127 passed；验收 2026-11-12",
+      "codeEvidence": [
+        "apps/studio/src/server/template.ts:314（复制锁回调首部 templateWriteVersionGate，拒绝 path templates/<to>）",
+        "apps/studio/src/server/template.ts:71-89（门实现：readProjectDocument，非 v2 → precondition/invalid-state）"
+      ],
+      "oldChain": [
+        "apps/studio/src/server/routes.ts:713-746",
+        "apps/studio/src/server/template.ts:225-268",
+        "apps/studio/src/server/template.ts:269-330",
+        "apps/studio/src/server/template.ts:376"
+      ],
+      "evidenceType": "accepted-real-run + code-observed（本轮门位复核）"
+    },
+    {
+      "id": "S34",
+      "entry": "POST /api/template",
+      "oldClassification": "implementation-gap",
+      "originalProfile": "PF-STUDIO-TEMPLATE-SWAP",
+      "coverageCategory": 1,
+      "coverageCategoryLabel": "主对话验收保护实现",
+      "acceptanceRecord": "docs/dev/w16-s7-p3-template-write-guard-master-acceptance.md",
+      "acceptanceRealRun": "同片：HTTP 守卫 24 + 受控 9",
+      "codeEvidence": [
+        "apps/studio/src/server/template.ts:212（换版锁回调首部门，拒绝 path project.json）"
+      ],
+      "oldChain": [
+        "apps/studio/src/server/routes.ts:747-773",
+        "apps/studio/src/server/template.ts:123-158",
+        "apps/studio/src/server/template.ts:159-172",
+        "apps/studio/src/server/template.ts:174-207"
+      ],
+      "evidenceType": "accepted-real-run + code-observed（本轮门位复核）"
+    },
+    {
+      "id": "S35",
+      "entry": "GET /api/publish-record",
+      "oldClassification": "readonly",
+      "readonlyScope": "all-axes",
+      "sourceAxis": "all-axes",
+      "coverageCategory": 2,
+      "coverageCategoryLabel": "只读",
+      "oldChain": ["apps/studio/src/server/routes.ts:774-783"],
+      "evidenceType": "accepted-audit-reference（G01 审计 2026-11-11 验收的 code-observed；防护切片未触碰这些只读路径）"
+    },
+    {
+      "id": "S36",
+      "entry": "POST /api/import/scan",
+      "oldClassification": "readonly",
+      "readonlyScope": "source-only（OS 临时痕迹有值）",
+      "sourceAxis": "source-only",
+      "originalProfile": "PF-OS-TMP",
+      "coverageCategory": 2,
+      "coverageCategoryLabel": "只读",
+      "oldChain": ["apps/studio/src/server/routes.ts:784-803"],
+      "evidenceType": "accepted-audit-reference（G01 审计 2026-11-11 验收的 code-observed；防护切片未触碰这些只读路径）"
+    },
+    {
+      "id": "S37",
+      "entry": "POST /api/import/apply",
+      "oldClassification": "gated",
+      "originalProfile": "PF-STUDIO-GATED-DEFAULT",
+      "coverageCategory": 1,
+      "coverageCategoryLabel": "主对话验收保护实现",
+      "acceptanceRecord": "docs/dev/w16-s7-p3-import-write-guard-master-acceptance.md",
+      "acceptanceRealRun": "apply 守卫 14 passed；验收 2026-11-10；全量 208 文件 3052 passed",
+      "codeEvidence": [
+        "apps/studio/src/server/import.ts:234（applyInsideLock 锁内首部门 importWriteGate）"
+      ],
+      "oldChain": [
+        "apps/studio/src/server/routes.ts:804-837",
+        "apps/studio/src/server/import.ts:234",
+        "apps/studio/src/server/import.ts:374-390"
+      ],
+      "evidenceType": "accepted-real-run + code-observed（本轮门位复核）"
+    },
+    {
+      "id": "S38",
+      "entry": "POST /api/content/work",
+      "oldClassification": "gated",
+      "originalProfile": "PF-STUDIO-GATED-DEFAULT",
+      "coverageCategory": 1,
+      "coverageCategoryLabel": "主对话验收保护实现",
+      "acceptanceRecord": "docs/dev/w16-s7-p3-work-collection-create-guard-master-acceptance.md",
+      "acceptanceRealRun": "创建守卫验收终态 24 passed（交付时点 23，创建片验收 R1 后 23→24）+ 受控 12 passed；定向 103（返修后口径）；验收 2026-11-10",
+      "codeEvidence": ["apps/studio/src/server/content.ts:427（createWorkInsideLock 锁内首部门）"],
+      "oldChain": [
+        "apps/studio/src/server/routes.ts:838-897",
+        "apps/studio/src/server/content.ts:398-416",
+        "apps/studio/src/server/content.ts:427"
+      ],
+      "evidenceType": "accepted-real-run + code-observed（本轮门位复核）"
+    },
+    {
+      "id": "S39",
+      "entry": "POST /api/content/page",
+      "oldClassification": "gated",
+      "originalProfile": "PF-STUDIO-GATED-PURPOSED",
+      "coverageCategory": 1,
+      "coverageCategoryLabel": "主对话验收保护实现",
+      "acceptanceRecord": "docs/dev/w16-s7-p3-page-lifecycle-write-guard-master-acceptance.md",
+      "acceptanceRealRun": "同生命周期片：守卫 21 passed（建页 path 用 project.json）",
+      "codeEvidence": ["apps/studio/src/server/content.ts:804（createPageInsideLock 锁内首部门）"],
+      "oldChain": [
+        "apps/studio/src/server/routes.ts:898-972",
+        "apps/studio/src/server/content.ts:777-795",
+        "apps/studio/src/server/content.ts:804",
+        "apps/studio/src/server/content.ts:1792-1800"
+      ],
+      "evidenceType": "accepted-real-run + code-observed（本轮门位复核）"
+    },
+    {
+      "id": "S40",
+      "entry": "POST /api/content/collection",
+      "oldClassification": "gated",
+      "originalProfile": "PF-STUDIO-GATED-DEFAULT",
+      "coverageCategory": 1,
+      "coverageCategoryLabel": "主对话验收保护实现",
+      "acceptanceRecord": "docs/dev/w16-s7-p3-work-collection-create-guard-master-acceptance.md",
+      "acceptanceRealRun": "同创建片：守卫验收终态 24 passed（23 为交付时点历史数）",
+      "codeEvidence": [
+        "apps/studio/src/server/content.ts:657（createCollectionInsideLock 锁内首部门）"
+      ],
+      "oldChain": [
+        "apps/studio/src/server/routes.ts:973-1005",
+        "apps/studio/src/server/content.ts:629-648",
+        "apps/studio/src/server/content.ts:657"
+      ],
+      "evidenceType": "accepted-real-run + code-observed（本轮门位复核）"
+    },
+    {
+      "id": "C01",
+      "entry": "psb init",
+      "oldClassification": "explicit-by-contract",
+      "originalProfile": "PF-CLI-INIT",
+      "coverageCategory": 3,
+      "coverageCategoryLabel": "审计确认的非源文件写入或显式例外",
+      "contractAnchor": "skill-commands.md §5 init（用户显式建站）；ADR-0078 D-227-2（升级显式确认）",
+      "kind": "explicit-by-contract",
+      "oldChain": [
+        "packages/skill-cli/src/program.ts:112",
+        "packages/skill-cli/src/commands/init.ts:81",
+        "docs/specs/skill-commands.md:310"
+      ],
+      "evidenceType": "doc-policy + accepted-audit-reference"
+    },
+    {
+      "id": "C02",
+      "entry": "psb check",
+      "oldClassification": "readonly",
+      "readonlyScope": "all-axes（契约「本命令永不写盘」，check.ts:56-70）",
+      "sourceAxis": "all-axes",
+      "coverageCategory": 2,
+      "coverageCategoryLabel": "只读",
+      "oldChain": [
+        "packages/skill-cli/src/commands/check.ts:56-70",
+        "packages/skill-cli/src/project.ts:384-393"
+      ],
+      "evidenceType": "accepted-audit-reference + code-observed（本轮抽查）",
+      "thisRoundSpotCheck": "本轮核对 check.ts:113 isBlockProject 分派 → :116 loadLayers（内部 versionGate → project.ts 版本门）；readGate 属 C10/C11，不属 C02"
+    },
+    {
+      "id": "C03",
+      "entry": "psb verify",
+      "oldClassification": "readonly",
+      "readonlyScope": "all-axes",
+      "sourceAxis": "all-axes",
+      "coverageCategory": 2,
+      "coverageCategoryLabel": "只读",
+      "oldChain": [
+        "packages/skill-cli/src/main.ts:117-119",
+        "packages/skill-cli/src/program.ts:48"
+      ],
+      "evidenceType": "accepted-audit-reference（G01 审计 2026-11-11 验收的 code-observed；防护切片未触碰这些只读路径）"
+    },
+    {
+      "id": "C04",
+      "entry": "psb build",
+      "oldClassification": "readonly",
+      "readonlyScope": "source-only（产物 dist 与 Git 输入侧记录有值）",
+      "sourceAxis": "source-only",
+      "originalProfile": "PF-CLI-BUILD",
+      "coverageCategory": 2,
+      "coverageCategoryLabel": "只读",
+      "oldChain": [
+        "packages/skill-cli/src/commands/build.ts:65-92",
+        "packages/skill-cli/src/commands/block-build.ts:308-314",
+        "packages/skill-cli/src/block-source.ts:31-37",
+        "packages/skill-cli/src/commands/build-shared.ts:705-711"
+      ],
+      "evidenceType": "accepted-audit-reference + code-observed（本轮抽查）",
+      "thisRoundSpotCheck": "本轮抽查复核：旧矩阵行号与当前树吻合（只读面无写调用新增）"
+    },
+    {
+      "id": "C05",
+      "entry": "psb publish",
+      "oldClassification": "policy-pending",
+      "originalProfile": "PF-CLI-PUBLISH",
+      "coverageCategory": 4,
+      "coverageCategoryLabel": "尚未解决：另项政策决定（P-A）",
+      "residualReason": "与 S27 同一事实（P-A）；本轮不裁决",
+      "contractAnchor": "ADR-0078 D-227-3",
+      "oldChain": [
+        "packages/skill-cli/src/commands/publish.ts:227",
+        "packages/skill-cli/src/project.ts:391-393"
+      ],
+      "evidenceType": "doc-policy（未决）"
+    },
+    {
+      "id": "C06",
+      "entry": "psb session begin",
+      "oldClassification": "explicit-by-contract",
+      "originalProfile": "PF-SESSION",
+      "coverageCategory": 3,
+      "coverageCategoryLabel": "审计确认的非源文件写入或显式例外",
+      "contractAnchor": "skill-commands.md §5 session begin；运行锁契约",
+      "kind": "explicit-by-contract",
+      "oldChain": [
+        "packages/skill-cli/src/commands/session.ts:75-98",
+        "packages/project-io/src/project-file.ts:152-158"
+      ],
+      "evidenceType": "doc-policy + accepted-audit-reference"
+    },
+    {
+      "id": "C07",
+      "entry": "psb session status",
+      "oldClassification": "readonly",
+      "readonlyScope": "all-axes（只陈述事实，不判断陈旧）",
+      "sourceAxis": "all-axes",
+      "coverageCategory": 2,
+      "coverageCategoryLabel": "只读",
+      "oldChain": ["packages/skill-cli/src/commands/session.ts:156-179"],
+      "evidenceType": "accepted-audit-reference（G01 审计 2026-11-11 验收的 code-observed；防护切片未触碰这些只读路径）"
+    },
+    {
+      "id": "C08",
+      "entry": "psb session end",
+      "oldClassification": "explicit-by-contract",
+      "originalProfile": "PF-SESSION",
+      "coverageCategory": 3,
+      "coverageCategoryLabel": "审计确认的非源文件写入或显式例外",
+      "contractAnchor": "skill-commands.md §5 session end（确认语义）",
+      "kind": "explicit-by-contract",
+      "oldChain": ["packages/skill-cli/src/commands/session.ts:197-233"],
+      "evidenceType": "doc-policy + accepted-audit-reference"
+    },
+    {
+      "id": "C09",
+      "entry": "psb session force-unlock",
+      "oldClassification": "explicit-by-contract",
+      "originalProfile": "PF-SESSION",
+      "coverageCategory": 3,
+      "coverageCategoryLabel": "审计确认的非源文件写入或显式例外",
+      "contractAnchor": "skill-commands.md §5 force-unlock（显式强制解锁）",
+      "kind": "explicit-by-contract",
+      "oldChain": ["packages/skill-cli/src/commands/session.ts:235-260"],
+      "evidenceType": "doc-policy + accepted-audit-reference"
+    },
+    {
+      "id": "C10",
+      "entry": "psb content list",
+      "oldClassification": "readonly",
+      "readonlyScope": "all-axes",
+      "sourceAxis": "all-axes",
+      "coverageCategory": 2,
+      "coverageCategoryLabel": "只读",
+      "oldChain": [
+        "packages/skill-cli/src/commands/content.ts:114-126",
+        "packages/skill-cli/src/commands/content.ts:143",
+        "packages/skill-cli/src/project.ts:372-381"
+      ],
+      "evidenceType": "accepted-audit-reference + code-observed（本轮抽查）",
+      "thisRoundSpotCheck": "本轮抽查复核：旧矩阵行号与当前树吻合（只读面无写调用新增）"
+    },
+    {
+      "id": "C11",
+      "entry": "psb content show",
+      "oldClassification": "readonly",
+      "readonlyScope": "all-axes",
+      "sourceAxis": "all-axes",
+      "coverageCategory": 2,
+      "coverageCategoryLabel": "只读",
+      "oldChain": [
+        "packages/skill-cli/src/commands/content.ts:232-241",
+        "packages/skill-cli/src/commands/content.ts:114-126"
+      ],
+      "evidenceType": "accepted-audit-reference（G01 审计 2026-11-11 验收的 code-observed；防护切片未触碰这些只读路径）"
+    },
+    {
+      "id": "C12",
+      "entry": "psb content work create",
+      "oldClassification": "implementation-gap",
+      "originalProfile": "PF-CLI-CONTENT-WRITE",
+      "coverageCategory": 1,
+      "coverageCategoryLabel": "主对话验收保护实现",
+      "acceptanceRecord": "docs/dev/w16-s7-p3-cli-write-guard-master-acceptance.md",
+      "acceptanceRealRun": "CLI 源写守卫 50 例 + 受控算法 31 例；定向五文件 115 passed；全量 216 文件 3181 passed；验收 2026-11-12",
+      "codeEvidence": [
+        "packages/skill-cli/src/commands/content.ts:327（runWorkCreate withWriteLock 回调首部 cliSourceWriteGate，覆盖 single/series 两变体）"
+      ],
+      "oldChain": [
+        "packages/skill-cli/src/commands/content.ts:298-393",
+        "packages/skill-cli/src/commands/content.ts:310",
+        "packages/skill-cli/src/commands/content.ts:376-378",
+        "packages/skill-cli/src/commands/content.ts:393"
+      ],
+      "evidenceType": "accepted-real-run + code-observed（本轮门位复核）",
+      "subBranches": [
+        {
+          "id": "C12-V1",
+          "gateEvidence": "packages/skill-cli/src/commands/content.ts:327"
+        },
+        {
+          "id": "C12-V2",
+          "gateEvidence": "packages/skill-cli/src/commands/content.ts:327"
+        }
+      ]
+    },
+    {
+      "id": "C13",
+      "entry": "psb content work delete",
+      "oldClassification": "implementation-gap",
+      "originalProfile": "PF-CLI-TRASH",
+      "coverageCategory": 1,
+      "coverageCategoryLabel": "主对话验收保护实现",
+      "acceptanceRecord": "docs/dev/w16-s7-p3-cli-write-guard-master-acceptance.md",
+      "acceptanceRealRun": "同片：守卫 50 + 受控 31",
+      "codeEvidence": [
+        "packages/skill-cli/src/commands/content.ts:541（runTrashCommand 回调首部门，覆盖 work/collection 删除两路）"
+      ],
+      "oldChain": [
+        "packages/skill-cli/src/commands/content.ts:476-497",
+        "packages/skill-cli/src/commands/content.ts:500-545"
+      ],
+      "evidenceType": "accepted-real-run + code-observed（本轮门位复核）",
+      "subBranches": [
+        {
+          "id": "C13-V1",
+          "gateEvidence": "packages/skill-cli/src/commands/content.ts:541"
+        }
+      ]
+    },
+    {
+      "id": "C14",
+      "entry": "psb content collection create",
+      "oldClassification": "implementation-gap",
+      "originalProfile": "PF-CLI-CONTENT-WRITE",
+      "coverageCategory": 1,
+      "coverageCategoryLabel": "主对话验收保护实现",
+      "acceptanceRecord": "docs/dev/w16-s7-p3-cli-write-guard-master-acceptance.md",
+      "acceptanceRealRun": "同片",
+      "codeEvidence": [
+        "packages/skill-cli/src/commands/content.ts:680（runCollectionCreate 回调首部门）"
+      ],
+      "oldChain": [
+        "packages/skill-cli/src/commands/content.ts:646-742",
+        "packages/skill-cli/src/commands/content.ts:655",
+        "packages/skill-cli/src/commands/content.ts:710-715"
+      ],
+      "evidenceType": "accepted-real-run + code-observed（本轮门位复核）",
+      "subBranches": [
+        {
+          "id": "C14-V1",
+          "gateEvidence": "packages/skill-cli/src/commands/content.ts:680"
+        }
+      ]
+    },
+    {
+      "id": "C15",
+      "entry": "psb content collection delete",
+      "oldClassification": "implementation-gap",
+      "originalProfile": "PF-CLI-TRASH",
+      "coverageCategory": 1,
+      "coverageCategoryLabel": "主对话验收保护实现",
+      "acceptanceRecord": "docs/dev/w16-s7-p3-cli-write-guard-master-acceptance.md",
+      "acceptanceRealRun": "同片（与 C13 共用 runTrashCommand 门位）",
+      "codeEvidence": [
+        "packages/skill-cli/src/commands/content.ts:541（runTrashCommand 回调首部门）"
+      ],
+      "oldChain": ["packages/skill-cli/src/commands/content.ts:488-545"],
+      "evidenceType": "accepted-real-run + code-observed（本轮门位复核）",
+      "subBranches": [
+        {
+          "id": "C15-V1",
+          "gateEvidence": "packages/skill-cli/src/commands/content.ts:541"
+        }
+      ]
+    },
+    {
+      "id": "C16",
+      "entry": "psb content hide",
+      "oldClassification": "implementation-gap",
+      "originalProfile": "PF-CLI-CONTENT-WRITE",
+      "coverageCategory": 1,
+      "coverageCategoryLabel": "主对话验收保护实现",
+      "acceptanceRecord": "docs/dev/w16-s7-p3-cli-write-guard-master-acceptance.md",
+      "acceptanceRealRun": "同片（hide 三实体共用门位）",
+      "codeEvidence": [
+        "packages/skill-cli/src/commands/content.ts:822（runHideOrRestore 回调首部门，覆盖 hide×3 实体）"
+      ],
+      "oldChain": [
+        "packages/skill-cli/src/commands/content.ts:754-829",
+        "packages/skill-cli/src/commands/content.ts:764",
+        "packages/skill-cli/src/commands/content.ts:809-814",
+        "packages/skill-cli/src/commands/content.ts:818-828"
+      ],
+      "evidenceType": "accepted-real-run + code-observed（本轮门位复核）",
+      "subBranches": [
+        {
+          "id": "C16-V1",
+          "gateEvidence": "packages/skill-cli/src/commands/content.ts:822"
+        },
+        {
+          "id": "C16-V2",
+          "gateEvidence": "packages/skill-cli/src/commands/content.ts:822"
+        },
+        {
+          "id": "C16-V3",
+          "gateEvidence": "packages/skill-cli/src/commands/content.ts:822"
+        }
+      ]
+    },
+    {
+      "id": "C17",
+      "entry": "psb content restore",
+      "oldClassification": "implementation-gap",
+      "originalProfile": "PF-CLI-CONTENT-WRITE",
+      "coverageCategory": 1,
+      "coverageCategoryLabel": "主对话验收保护实现",
+      "acceptanceRecord": "docs/dev/w16-s7-p3-cli-write-guard-master-acceptance.md",
+      "acceptanceRealRun": "同片（restore 三实体共用门位）",
+      "codeEvidence": [
+        "packages/skill-cli/src/commands/content.ts:822（runHideOrRestore 回调首部门，覆盖 restore×3 实体）"
+      ],
+      "oldChain": [
+        "packages/skill-cli/src/commands/content.ts:754-829",
+        "packages/skill-cli/src/commands/content.ts:764",
+        "packages/skill-cli/src/commands/content.ts:809-814",
+        "packages/skill-cli/src/commands/content.ts:818-828"
+      ],
+      "evidenceType": "accepted-real-run + code-observed（本轮门位复核）",
+      "subBranches": [
+        {
+          "id": "C17-V1",
+          "gateEvidence": "packages/skill-cli/src/commands/content.ts:822"
+        },
+        {
+          "id": "C17-V2",
+          "gateEvidence": "packages/skill-cli/src/commands/content.ts:822"
+        },
+        {
+          "id": "C17-V3",
+          "gateEvidence": "packages/skill-cli/src/commands/content.ts:822"
+        }
+      ]
+    },
+    {
+      "id": "C18",
+      "entry": "psb link set",
+      "oldClassification": "implementation-gap",
+      "originalProfile": "PF-CLI-LINK",
+      "coverageCategory": 1,
+      "coverageCategoryLabel": "主对话验收保护实现",
+      "acceptanceRecord": "docs/dev/w16-s7-p3-cli-write-guard-master-acceptance.md",
+      "acceptanceRealRun": "同片（link set 四 mode 在门后 switch 分派）",
+      "codeEvidence": [
+        "packages/skill-cli/src/commands/link.ts:65（withWriteLock 回调首部门，先于 :73 四 mode switch）"
+      ],
+      "oldChain": [
+        "packages/skill-cli/src/commands/link.ts:60-86",
+        "packages/skill-cli/src/commands/link.ts:69-77",
+        "packages/skill-cli/src/commands/link.ts:124",
+        "packages/skill-cli/src/commands/link.ts:193",
+        "packages/skill-cli/src/commands/link.ts:272",
+        "packages/skill-cli/src/commands/link.ts:412"
+      ],
+      "evidenceType": "accepted-real-run + code-observed（本轮门位复核）",
+      "subBranches": [
+        {
+          "id": "C18-V1",
+          "gateEvidence": "packages/skill-cli/src/commands/link.ts:65"
+        },
+        {
+          "id": "C18-V2",
+          "gateEvidence": "packages/skill-cli/src/commands/link.ts:65"
+        },
+        {
+          "id": "C18-V3",
+          "gateEvidence": "packages/skill-cli/src/commands/link.ts:65"
+        },
+        {
+          "id": "C18-V4",
+          "gateEvidence": "packages/skill-cli/src/commands/link.ts:65"
+        }
+      ]
+    },
+    {
+      "id": "C19",
+      "entry": "psb export",
+      "oldClassification": "readonly",
+      "readonlyScope": "source-only（产物轴 zip 有值；永不取锁 program.ts:113-114）",
+      "sourceAxis": "source-only",
+      "originalProfile": "PF-CLI-EXPORT",
+      "coverageCategory": 2,
+      "coverageCategoryLabel": "只读",
+      "oldChain": [
+        "packages/skill-cli/src/commands/export.ts:44",
+        "packages/skill-cli/src/program.ts:113-114"
+      ],
+      "evidenceType": "accepted-audit-reference（G01 审计 2026-11-11 验收的 code-observed；防护切片未触碰这些只读路径）"
+    },
+    {
+      "id": "D01",
+      "entry": "Electron 壳进程编排（pnpm desktop / 安装包）",
+      "oldClassification": "readonly",
+      "readonlyScope": "all-axes（壳自身零项目写；含项目根校验）",
+      "sourceAxis": "all-axes",
+      "coverageCategory": 2,
+      "coverageCategoryLabel": "只读",
+      "oldChain": [
+        "apps/desktop/src/services.ts:93-110",
+        "apps/desktop/src/services.ts:164-193",
+        "apps/desktop/src/services.ts:341-371",
+        "apps/desktop/src/services.ts:61-68"
+      ],
+      "evidenceType": "accepted-audit-reference（G01 审计 2026-11-11 验收的 code-observed；防护切片未触碰这些只读路径）"
+    },
+    {
+      "id": "R01",
+      "entry": "Studio 服务启动写 <项目>/.studio/session.json",
+      "oldClassification": "explicit-by-contract",
+      "originalProfile": "PF-TRACE-SESSION-FILE",
+      "coverageCategory": 3,
+      "coverageCategoryLabel": "审计确认的非源文件写入或显式例外",
+      "contractAnchor": ".studio/session.json 为契约内会话记录（非源文件轴）；历史 L 面",
+      "kind": "non-source",
+      "oldChain": [
+        "apps/studio/src/server/auth.ts:27-32",
+        "apps/studio/src/server/index.ts:109",
+        "packages/skill-cli/src/commands/init.ts:81"
+      ],
+      "evidenceType": "doc-policy + accepted-audit-reference"
+    },
+    {
+      "id": "R02",
+      "entry": ".lock 写锁/释放（withWriteLock、session begin/end/force-unlock）",
+      "oldClassification": "explicit-by-contract",
+      "originalProfile": "PF-SESSION",
+      "coverageCategory": 3,
+      "coverageCategoryLabel": "审计确认的非源文件写入或显式例外",
+      "contractAnchor": ".lock 运行锁（非源文件轴）；data-model §11.3 锁语义",
+      "kind": "non-source",
+      "oldChain": ["packages/project-io/src/lock.ts:261", "packages/skill-cli/src/lock.ts:106"],
+      "evidenceType": "doc-policy + accepted-audit-reference"
+    },
+    {
+      "id": "L01",
+      "entry": "project-io 写入类导出（writeProject/writeProjectV2/writeProject*Locked/writeTextAtomic/writeFrontMatter/writeComposition*/move*ToTrash/set*Withdrawn/ensureProjectLayout）",
+      "oldClassification": "explicit-by-contract",
+      "originalProfile": "PF-LIB",
+      "coverageCategory": 3,
+      "coverageCategoryLabel": "审计确认的非源文件写入或显式例外",
+      "contractAnchor": "project-io 库导出不构成产品入口（审计：产品入口之外无调用方）",
+      "kind": "library-surface",
+      "oldChain": [
+        "packages/project-io/src/index.ts:59-180",
+        "packages/project-io/src/project.ts:12"
+      ],
+      "evidenceType": "doc-policy + accepted-audit-reference"
+    },
+    {
+      "id": "L02",
+      "entry": "recoverProjectMigration",
+      "oldClassification": "explicit-by-contract",
+      "originalProfile": "PF-LIB",
+      "coverageCategory": 3,
+      "coverageCategoryLabel": "审计确认的非源文件写入或显式例外",
+      "contractAnchor": "recoverProjectMigration 无产品入口（审计 code-observed）",
+      "kind": "library-surface",
+      "oldChain": ["packages/project-io/src/migration.ts:501-522"],
+      "evidenceType": "doc-policy + accepted-audit-reference"
+    },
+    {
+      "id": "LG01",
+      "entry": "legacy 读取面（v1 模板解析/渲染/checks 兼容规则、system.legacy-* 载体）",
+      "oldClassification": "readonly",
+      "readonlyScope": "all-axes",
+      "sourceAxis": "all-axes",
+      "originalProfile": "PF-LEGACY-READ",
+      "coverageCategory": 2,
+      "coverageCategoryLabel": "只读",
+      "oldChain": [
+        "packages/templates/src/resolve.ts:44",
+        "packages/compose/src/compose-site.ts:583",
+        "packages/checks/src/index.ts:1150-1292"
+      ],
+      "evidenceType": "accepted-audit-reference + code-observed（本轮抽查）",
+      "thisRoundSpotCheck": "本轮抽查复核：旧矩阵行号与当前树吻合（只读面无写调用新增）"
+    }
+  ],
+  "historicalMappingBidirectional": {
+    "note": "precise/adjacent 语义照抄旧矩阵（含 rowSemantics 原文）；本表只派生反向索引核对完整性，不改写原映射。",
+    "forwardRows": 24,
+    "reverseIndex": {
+      "S15": ["E01", "E03"],
+      "S18": ["E01", "E03"],
+      "C02": ["E02", "E06"],
+      "C04": ["E02", "E07"],
+      "D01": ["E02"],
+      "C10": ["E03", "E17"],
+      "C11": ["E03", "E17"],
+      "S06": ["E04"],
+      "S02": ["E05"],
+      "S26": ["E05"],
+      "S25": ["E06"],
+      "C03": ["E06"],
+      "C05": ["E08"],
+      "S27": ["E08"],
+      "S35": ["E08"],
+      "C19": ["E09"],
+      "S28": ["E09"],
+      "S21": ["E10"],
+      "S23": ["E10"],
+      "S24": ["E10"],
+      "S22": ["E11", "E12"],
+      "S39": ["E12"],
+      "S10": ["E12"],
+      "S11": ["E12"],
+      "S12": ["E12"],
+      "S13": ["E12"],
+      "S37": ["E13"],
+      "S36": ["E13"],
+      "S38": ["E14"],
+      "S40": ["E14"],
+      "S08": ["E14"],
+      "S09": ["E14"],
+      "S29": ["E15"],
+      "S34": ["E15"],
+      "S33": ["E15"],
+      "S31": ["E16"],
+      "S32": ["E16"],
+      "C12": ["E17"],
+      "C13": ["E17"],
+      "C14": ["E17"],
+      "C15": ["E17"],
+      "C16": ["E17"],
+      "C17": ["E17"],
+      "C18": ["E17"],
+      "C06": ["E18"],
+      "C07": ["E18"],
+      "C08": ["E18"],
+      "C09": ["E18"],
+      "S16": ["E19"],
+      "S17": ["E20"],
+      "L02": ["E21"],
+      "LG01": ["E22", "E23", "E24"]
+    },
+    "unmappedEntries": [
+      "S01",
+      "S03",
+      "S04",
+      "S05",
+      "S07",
+      "S14",
+      "S19",
+      "S20",
+      "S30",
+      "C01",
+      "R01",
+      "R02",
+      "L01"
+    ],
+    "unmappedExplanation": "以下 13 条未被任何历史 E 行引用，与本轮脚本派生清单及旧矩阵自身 beyondOriginalRows 登记逐条一致（交叉核对通过）——属审计反向穷举新增枚举或运行面（原 24 行未单列），非历史映射遗漏：S01, S03, S04, S05, S07, S14, S19, S20, S30, C01, R01, R02, L01",
+    "unmappedCrossCheck": "derived list == old matrix beyondOriginalRows keys (13/13)",
+    "forwardRefsTotal": 61,
+    "reverseIndexSize": 52,
+    "rowSemantics": {
+      "E01": "原文 entry：POST /api/open 与 GET /api/state（识别/打开，v1/v2 分派读取）——不含 asset 端点（前版误混 S03/S07，已移除）",
+      "E02": "原文 entry：psb check/build 与桌面壳项目选择——前版误含 init 与 content list/show，已按原语义重排（含 C04 build 与 D01 桌面主体）",
+      "E03": "原文 entry：project.json 读取（readProject/readProjectDocument 库面）——S15/S18 是其产品调用点（精确）；C10/C11 的 readGate 同读项目版本，列为 adjacent（前版误把 C11 混入精确覆盖）",
+      "E10": "原文 entry 只指 save kind=project；S23/S24（save kind=work/collection）为原 24 行未单列分支，列 adjacent",
+      "E12": "原文含「撤下」——撤下实际走 save kind=page（S22），列 adjacent",
+      "E15": "原文 entry 只列 GET /api/templates 与 POST /api/template；复制模板端点（S33）未单列，列 adjacent",
+      "E06": "原文 entry：POST /api/check（Studio 端）——C02/C03（CLI check/verify）为同一 runCheck 实现的命令面相邻项，移 adjacent",
+      "E13": "原文 entry：POST /api/import/apply——S36（scan）非本行，移 adjacent",
+      "E16": "原文 entry：POST /api/compositions——S32（GET 目录）移 adjacent",
+      "E18": "原文 entry：psb session begin/status——C08（end）/C09（force-unlock）移 adjacent"
+    }
+  },
+  "compositeWriteSubBranches": {
+    "saveFourKinds": [
+      {
+        "id": "S21",
+        "gate": "apps/studio/src/server/state.ts:617-621"
+      },
+      {
+        "id": "S22",
+        "gate": "apps/studio/src/server/state.ts:777"
+      },
+      {
+        "id": "S23",
+        "gate": "apps/studio/src/server/state.ts:721"
+      },
+      {
+        "id": "S24",
+        "gate": "apps/studio/src/server/state.ts:807"
+      }
+    ],
+    "pageLifecycleFivePaths": [
+      {
+        "id": "S39",
+        "gate": "apps/studio/src/server/content.ts:804"
+      },
+      {
+        "id": "S10",
+        "gate": "apps/studio/src/server/content.ts:1722"
+      },
+      {
+        "id": "S11",
+        "gate": "apps/studio/src/server/content.ts:990"
+      },
+      {
+        "id": "S12",
+        "gate": "apps/studio/src/server/content.ts:1326"
+      },
+      {
+        "id": "S13",
+        "gate": "apps/studio/src/server/content.ts:1575"
+      }
+    ],
+    "cliContentVariants": [
+      {
+        "id": "C12-V1",
+        "gate": "packages/skill-cli/src/commands/content.ts:327"
+      },
+      {
+        "id": "C12-V2",
+        "gate": "packages/skill-cli/src/commands/content.ts:327"
+      },
+      {
+        "id": "C13-V1",
+        "gate": "packages/skill-cli/src/commands/content.ts:541"
+      },
+      {
+        "id": "C14-V1",
+        "gate": "packages/skill-cli/src/commands/content.ts:680"
+      },
+      {
+        "id": "C15-V1",
+        "gate": "packages/skill-cli/src/commands/content.ts:541"
+      },
+      {
+        "id": "C16-V1",
+        "gate": "packages/skill-cli/src/commands/content.ts:822"
+      },
+      {
+        "id": "C16-V2",
+        "gate": "packages/skill-cli/src/commands/content.ts:822"
+      },
+      {
+        "id": "C16-V3",
+        "gate": "packages/skill-cli/src/commands/content.ts:822"
+      },
+      {
+        "id": "C17-V1",
+        "gate": "packages/skill-cli/src/commands/content.ts:822"
+      },
+      {
+        "id": "C17-V2",
+        "gate": "packages/skill-cli/src/commands/content.ts:822"
+      },
+      {
+        "id": "C17-V3",
+        "gate": "packages/skill-cli/src/commands/content.ts:822"
+      },
+      {
+        "id": "C18-V1",
+        "gate": "packages/skill-cli/src/commands/link.ts:65"
+      },
+      {
+        "id": "C18-V2",
+        "gate": "packages/skill-cli/src/commands/link.ts:65"
+      },
+      {
+        "id": "C18-V3",
+        "gate": "packages/skill-cli/src/commands/link.ts:65"
+      },
+      {
+        "id": "C18-V4",
+        "gate": "packages/skill-cli/src/commands/link.ts:65"
+      }
+    ],
+    "cliVariantTotal": 15,
+    "note": "save 四 kind、页面生命周期五路逐门位对账；CLI 15 写子分支逐变体对账到五个 withWriteLock 门位（C13/C15 共用 runTrashCommand、C16/C17 共用 runHideOrRestore、C12 两变体同一门）。"
+  },
+  "coverageSummary": {
+    "totalEntries": 65,
+    "byCategory": {
+      "1": 23,
+      "2": 31,
+      "3": 9,
+      "4": 2
+    },
+    "protectedEntries": 23,
+    "readonlyOrRejected": 31,
+    "explicitOrNonSource": 9,
+    "pending": 2,
+    "acceptanceRecordFiles": 10,
+    "acceptanceRecordsDirectlyReferencedByEntries": 9,
+    "referenceAnchorFiles": 1,
+    "acceptanceRecordsTotal": 10,
+    "cliSourceWriteActions": 7,
+    "cliWriteLockCallbacks": 5,
+    "cliWriteLockCallbacksNote": "C13/C15 共用 runTrashCommand、C16/C17 共用 runHideOrRestore；7 写动作 ≠ 5 锁回调",
+    "studioGatedEntries": 14,
+    "remediatedTemplate": 2,
+    "remediatedCli": 7,
+    "policyPendingPublish": 2,
+    "derivation": "分类统计由脚本从条目数组自动派生（derive-stats），非手数"
+  },
+  "residualItems": [
+    {
+      "id": "P-A",
+      "entries": ["S27", "C05"],
+      "status": "未决",
+      "reason": "v1 发布「默认行为」边界归 P3 发布分派政策裁决；本轮不裁决、不作为开工阻塞",
+      "owner": "主对话（政策裁决）"
+    },
+    {
+      "id": "Q03",
+      "status": "开放",
+      "reason": "真实 v2 管理权限未开放；守卫切片未改权限现状",
+      "owner": "原归属"
+    },
+    {
+      "id": "G09/Q08",
+      "status": "开放",
+      "reason": "混合版本读取与修复策略",
+      "owner": "原归属"
+    },
+    {
+      "id": "Q01",
+      "status": "开放",
+      "reason": "兼容窗口与退场条件（发布阻断项，ADR-0078 D-227-4）",
+      "owner": "原归属"
+    },
+    {
+      "id": "P4",
+      "status": "开放",
+      "reason": "来源、许可和资产审核未完成（D-228）",
+      "owner": "原归属"
+    },
+    {
+      "id": "B-02",
+      "status": "开放",
+      "reason": "性能基准测量口径未定",
+      "owner": "原归属"
+    },
+    {
+      "id": "unknowns-U01/U02/U04",
+      "status": "沿用",
+      "reason": "旧矩阵 unknown 项沿用其原边界（U03 已在 H1 轮消除）；本轮未新增运行探针，未消除任何 unknown",
+      "owner": "本轮不裁决"
+    }
+  ],
+  "g01CoverageCandidate": {
+    "verdict": "coverage-complete-with-residuals",
+    "statement": "65 条矩阵条目全部归入四类覆盖：23 条由 9 份防护验收记录保护（文件口径 10 份切片记录含未被直接引用的 page-version 基础片；14 Studio gated + 模板 2 + CLI 7，本轮逐门行号复核在位）；31 条源文件轴只读或既有契约拒绝（本轮抽查 15 个 ID 行号吻合，逐 ID 清单见证据 §4.2）；9 条非源文件写入或显式例外（契约锚在位）；2 条（S27/C05）为 P-A 政策待决。原 24 行历史映射双向完整。G01 的「实现缺口」类发现（W01-W04）已全部由已验收整改片收口，唯一残余是 P-A 政策待决与各原归属开放项——按执行令，本片不据此宣布 G01 关闭，关闭权与最终结论在主对话。",
+    "unmetConditions": [
+      "P-A（S27/C05）等待 P3 发布分派政策裁决（唯一矩阵内残余）",
+      "Q03/G09/Q08/Q01/P4/B-02 等开放项保持原归属，不在 G01 覆盖范围但影响整体收口叙事",
+      "unknown U01/U02/U04 沿用旧边界：行为判定主要来自代码观察与已验收切片实跑，本轮未新增专项写面运行探针",
+      "主对话需对本覆盖对账材料独立验收后才能下 G01 最终结论"
+    ]
+  }
+}

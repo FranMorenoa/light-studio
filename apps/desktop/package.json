@@ -9,12 +9,13 @@
     "build": "tsc -p tsconfig.json && node scripts/sync-preload.mjs && node scripts/make-icon.mjs",
     "build:ui": "pnpm --filter @psb/studio build",
     "build:kernel": "node scripts/build-kernel.mjs && node scripts/copy-native.mjs",
+    "fetch-git": "node scripts/fetch-git.mjs",
     "start": "pnpm run build && node scripts/start.mjs",
     "smoke": "pnpm run build && node scripts/smoke.mjs",
     "smoke:packaged": "node scripts/smoke-packaged.mjs",
     "manifest": "node scripts/release-manifest.mjs",
-    "package:dir": "pnpm run build:ui && pnpm run build && pnpm run build:kernel && node scripts/make-icon.mjs && node scripts/package-app.mjs --dir",
-    "package": "pnpm run build:ui && pnpm run build && pnpm run build:kernel && node scripts/make-icon.mjs && node scripts/package-app.mjs"
+    "package:dir": "pnpm run build:ui && pnpm run build && pnpm run fetch-git && pnpm run build:kernel && node scripts/make-icon.mjs && node scripts/package-app.mjs --dir",
+    "package": "pnpm run build:ui && pnpm run build && pnpm run fetch-git && pnpm run build:kernel && node scripts/make-icon.mjs && node scripts/package-app.mjs"
   },
   "devDependencies": {
     "electron": "44.9.0"

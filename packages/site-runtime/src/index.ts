@@ -3,6 +3,11 @@
  * 三件事：插槽填充与路径、React 静态渲染、renderer.mjs 受控沙箱。
  */
 export const RENDER_CONTRACT_VERSION = 1;
+export const BLOCK_RENDER_CONTRACT_VERSION = 3;
+export { renderBlock, renderBlockPage } from './blocks.js';
+export type { BlockOutputFile, BlockRenderBundle, RenderedBlockPage } from './blocks.js';
+export { BLOCK_ENHANCEMENT_SOURCE } from './block-enhancement.js';
+export { renderNeutralState } from './neutral-state.js';
 
 export type { RenderContext } from './render-context.js';
 export type { SlotAssignment } from './slots.js';
