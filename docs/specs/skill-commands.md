@@ -2,7 +2,7 @@
 title: Skill 命令规范
 summary: psb 命令面、参数校验、退出码、stdout 机器接口与 M09-R03 只读锁语义（G-06）
 status: frozen
-updated: 2026-10-20
+updated: 2026-10-31
 sources:
   - docs/ROADMAP.md
   - docs/ARCHITECTURE.md
@@ -475,3 +475,14 @@ node scripts/check-skill-commands.mjs
 4. §4.2 的判定顺序有一份实现被 Studio 与 `psb` 同时调用（`resolveWritePermission`），并有至少一个「Studio 持锁时 `psb build` 退出码 3」与一个「会话锁存在时 Studio 打开为只读」的端到端证据。
 5. §6 的三条幂等断言有测试：`init` 二次执行 `git status --porcelain` 为空；`build` 二次构建的 manifest 去 `buildId` / `builtAt` 后全等；`session begin` 二次执行退出码 3。
 6. §4.4 的八种「不解锁」事件中至少三种有测试（Ctrl-C、进程强杀、`check` 失败退出）。
+
+## 12. W16 增补：板块/组合命令边界（ADR-0061）
+
+现有 `init`、`check`、`build`、`publish` 和 `session` 命令面不新增一套与 Studio 分叉的页面编辑协议。W16 的页面读写、组合安装、板块排序/替换/删除和绑定校验必须共享 `core-schema`、`project-io`、`checks`、`compose` 的同一数据面；CLI/Skill 只消费命令契约，不直接拼 HTML/CSS。
+
+- 新建或明确升级后，`init`/保存写 v2 的 `styleFamily`、`layout.blocks[]` 和项目内 `compositions/`；未升级项目仍按 v1 只读兼容，不在 `check` 或 `build` 中偷偷写回。
+- `check` 读取板块资源闭包、绑定、版本和迁移状态；`build` 按页面实例顺序输出 SSR 与资源闭包；`publish` 只接受已通过源稿/资源/内容检查的页面。具体新增诊断 code 需先走 `diagnostics.md` §12 注册闸门。
+- 组合安装是一次受锁保护的复制操作；用户保存组合只保存待绑定槽位，不复制照片和本机路径。安装后页面不继承组合修改，删除组合不删除页面。
+- 原「模板换版」命令/入口不作为 v3 语义继续扩展；旧 `template`/`preset` 参数只留 legacy 读取分派。跨风格族没有自动转换，必须显式映射或拒绝。
+
+所有写操作继续遵守 `.lock`、草稿与 Git 语义。迁移失败返回既有失败通道并保留现场，不借退出码伪装成功；新增命令或参数如确有必要，必须另开 ADR 并更新本节的机器接口表。

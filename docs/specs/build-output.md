@@ -3,7 +3,7 @@ title: 构建产物与指纹
 summary: dist 结构、manifest 字段、指纹算法、过期判断、预览与发布（G-08）
 status: frozen
 frozen: 2026-10-18
-updated: 2026-10-21
+updated: 2026-10-31
 sources:
   - docs/specs/data-model.md
   - docs/specs/project-layout.md
@@ -390,3 +390,13 @@ build  --preview--> dist/.staging/<locale>-<id>/  --rename--> dist/.preview/<loc
 3. §4 的 `canonicalJson` / `scopeDigest` 两函数在 `packages/project-io` 有唯一实现（`sha256File` 归 `packages/media`；`scopeDigest` 只拥有拼接口径，哈希原语由调用方注入，见 ADR-0008），且 `packages/compose` 不另写一份。
 4. `psb verify` 能在**故意破坏**的产物上报错：删一个 html、改一个字节、改掉 `basePath`、把 `moved-alias` 加上跳转。
 5. 一个真实样本（`fixtures/normal`）构建出两个语言产物，两份 `site-manifest.json` 的 `locale` / `pages[].address` / `assets[]` 均符合 §3 的约束。
+
+## 15. W16 增补：板块资源闭包与产物 v2（ADR-0061）
+
+W16 不改变现有多语言、`basePath`、撤回、五类 fingerprint scope 和「旧合法产物不被失败构建覆盖」语义。产物新增的板块信息属于 v2 manifest 投影：记录实际使用的 `styleFamily`、精确 block/variant 版本、适配器版本、页面依赖摘要和按页资源闭包。
+
+按页只输出被引用的板块资源：作用域 CSS、实例需要的脚本、族字体和本地依赖进入现有静态资源目录并带内容摘要；不把 101 份 CSS、全部字体或原始设计档案塞进每个页面。相同 `{blockVersion, variantId, cssDigest, adapterVersion}` 且层叠等价的 CSS 可复用，实例特定变量和 ID 补充规则保持独立。
+
+页面产物不得暴露项目绝对路径、原图路径、未登记远程 URL 或未绑定实体。照片/作品/合集变化按实际触达依赖使页面过期；未引用的板块变化不使页面重建，协议或适配器变化可使全部相关页面过期。旧 v1 产物继续按旧 manifest 只读检查，不把旧 `presetDigest` 改名假装成 `styleFamily`。
+
+W16 的新字段必须先在本文件确定落位，再由实现同步 `site-manifest.json` 和构建清单；不得在 `compose`、`site-runtime`、Studio 各自发明一份资源闭包算法。
