@@ -709,7 +709,39 @@ export class StudioService {
         }
       }
     }
-    const merged = { ...current.value.value, ...patch };
+    const nextPatch: Record<string, unknown> = { ...patch };
+    if ('site' in patch) {
+      const incomingSite = patch['site'];
+      if (
+        typeof incomingSite === 'object' &&
+        incomingSite !== null &&
+        !Array.isArray(incomingSite)
+      ) {
+        const sitePatch = incomingSite as Record<string, unknown>;
+        const readonlyKeys = [
+          'sourceLocale',
+          'locales',
+          'styleFamily',
+          'favicon',
+          'footer',
+        ] as const;
+        for (const key of readonlyKeys) {
+          if (
+            key in sitePatch &&
+            canonicalJson(sitePatch[key]) !== canonicalJson(current.value.value.site[key])
+          ) {
+            return preconditionFailure('invalid-state', PROJECT_FILE_NAME);
+          }
+        }
+        if (typeof sitePatch['name'] === 'string' && sitePatch['name'].trim() === '') {
+          return schemaFailure(PROJECT_FILE_NAME, {
+            issues: [{ code: 'too_small', path: ['site', 'name'] }],
+          });
+        }
+        nextPatch['site'] = { ...current.value.value.site, ...sitePatch };
+      }
+    }
+    const merged = { ...current.value.value, ...nextPatch };
     const parsed = ProjectV2Schema.safeParse(merged);
     if (!parsed.success) {
       return schemaFailure(PROJECT_FILE_NAME, parsed.error);

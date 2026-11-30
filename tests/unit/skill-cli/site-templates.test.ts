@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { expect, it } from 'vitest';
 
 import { assignTopic, deleteWork } from '../../../apps/studio/src/server/content.js';
+import { checkExportedSite } from '../../../packages/skill-cli/src/commands/export-check.js';
 import { applyImport, completePublicVariants } from '../../../apps/studio/src/server/import.js';
 import {
   readFrontMatter,
@@ -120,6 +121,7 @@ it('rejects unavailable resources before writing and retries with a single set o
   expect(await main(args, deps), out.join('') + err.join('')).toBe(0);
   const pages = await readPageDocuments(root);
   expect(pages.map((page) => page.value.kind).sort()).toEqual([
+    'about',
     'detail-preset',
     'gallery',
     'gallery',
@@ -127,7 +129,7 @@ it('rejects unavailable resources before writing and retries with a single set o
   ]);
   const project = await readProjectDocument(root);
   expect(project.ok && project.value.kind === 'v2' && project.value.value.navigation).toHaveLength(
-    2,
+    3,
   );
   expect(
     JSON.parse(await readFile(join(root, 'content', 'collections.json'), 'utf8')),
@@ -139,6 +141,17 @@ it('rejects unavailable resources before writing and retries with a single set o
   const html = await readFile(join(root, 'dist', 'zh', 'index.html'), 'utf8');
   expect(html).toContain('street/index.html');
   expect(html).toContain('landscape/index.html');
+  expect(html).toContain('about-contact/index.html');
+  const aboutHtml = await readFile(join(root, 'dist', 'zh', 'about-contact', 'index.html'), 'utf8');
+  expect(aboutHtml).toContain('关于作者');
+  expect(aboutHtml).toContain('个人肖像');
+  expect(aboutHtml).toContain('联系与预约');
+  expect(aboutHtml.match(/class="tier"/g)).toHaveLength(2);
+  const exportCheck = await checkExportedSite(
+    { cwd: root, deps, json: true },
+    { global: { root, waitSeconds: 0, noCommit: true, quiet: true } },
+  );
+  expect(exportCheck.value).toMatchObject({ status: 'ok', findings: [] });
   const beforeDeletion = await readFile(join(root, 'content', 'collections.json'), 'utf8');
   const collections = JSON.parse(beforeDeletion) as { id: string }[];
   const first = collections[0];

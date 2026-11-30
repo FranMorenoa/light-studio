@@ -101,7 +101,7 @@
 
 - 预览路由是**只读**的，不允许写；`dist/.preview/` 由构建写入。
 - 图片通道（`/api/asset/:id/image` 与 `/api/import/thumb/:sha`）也是**只读**的：只认 `assets.json` 的 id 与扫描会话的 sha，不接受路径；令牌仍走 `x-psb-token`，界面用 `apps/studio/src/ui/data/images.ts` 取 Blob 后转 object URL，不把令牌放进 URL。
-- `POST /api/save` 必须走项目 `.lock`（一次命令一把锁，ADR-0019 / D-091）。
+- `POST /api/save` 必须走项目 `.lock`（一次命令一把锁，ADR-0019 / D-091）。当 `kind === 'project'` 且 `patch.site` 传入时，v2 项目支持合并更新 `site.name`（trim 后非空）、`site.author` 与 `site.basePath`；`sourceLocale`、`locales`、`styleFamily`、`favicon`、`footer` 维持只读保护，尝试改写返回 `precondition` / `invalid-state`（ADR-0093 / D-279）。
 - 导航（`Project.navigation`）的唯一编辑写入口是 `POST /api/save` 的 project 补丁（整表替换）；页面创建路由在 `inNavigation: true` 时同锁追加条目、页面删除照旧同步移除条目（I-10），都复用同一锁语义。`Page.inNavigation` 是同步写回的镜像，不是第二真相（ADR-0057 / D-196）。
 - 不许在服务层拼诊断文案：界面拿 `{ code, params }`，翻译在 `apps/studio`。
 - 首页角色由 `Page.kind === 'home'` 承载（ADR-0086 / D-241～D-242），`POST /api/content/page/:id/set-home` 是唯一换绑写入口；建页白名单不含 home，init 默认骨架是另一条产品路径，两者之外没有别的途径把页面写成或改成首页。改址路由对「该页该语言现持 `index`」的站点入口地址拒绝改走（ADR-0087 / D-244，`entry-address-protected`），保留字校验不放宽——「唯一换绑写入口」由此在写面闭合。

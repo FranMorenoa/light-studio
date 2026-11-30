@@ -634,8 +634,34 @@ describe('SettingsPage', () => {
     expect(html).toContain('value="/photo"');
     expect(html).toContain(messages.settings.save);
     expect(html).toContain('data-psb="save-dock"');
+    expect(html).toContain('data-testid="settings-site-name"');
+    expect(html).toContain('data-testid="settings-site-author"');
     expect(html).toContain('临水映像');
-    expect(html).toContain(messages.settings.rows.author);
+    expect(html).toContain(messages.settings.authorLabel);
+  });
+
+  it('空白站（schemaVersion=2 且 styleFamily=null）不弹旧版升级提示；v1 项目才显示（D-279）', () => {
+    const { preset: _dropped, ...siteWithoutPreset } = SITE;
+    const blankV2Html = render(
+      createElement(SettingsPage, {
+        site: { ...siteWithoutPreset, styleFamily: null },
+        schemaVersion: 2,
+        onSave: () => Promise.resolve({ ok: true as const, value: { savedAt: '', revision: 1 } }),
+        client: createClientFixture(),
+      }),
+    );
+    expect(blankV2Html).not.toContain('查看升级计划');
+    expect(blankV2Html).toContain('未绑定默认风格族');
+
+    const v1Html = render(
+      createElement(SettingsPage, {
+        site: { ...SITE, styleFamily: null },
+        schemaVersion: 1,
+        onSave: () => Promise.resolve({ ok: true as const, value: { savedAt: '', revision: 1 } }),
+        client: createClientFixture(),
+      }),
+    );
+    expect(v1Html).toContain('查看升级计划');
   });
 
   it('无壳桥（浏览器 / SSR）：不渲染「检查更新」行（ADR-0060）', () => {

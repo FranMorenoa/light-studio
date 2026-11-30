@@ -15,10 +15,15 @@ function recoveryTargets(inspection: MigrationInspection): readonly MigrationIns
 
 export function BlocksStyleCard(props: {
   readonly site: SiteView;
+  readonly schemaVersion?: number;
   readonly client: StudioClient;
   readonly onMigrated?: () => void;
 }): ReactElement {
   const text = blockText();
+  const isLegacyV1 =
+    props.schemaVersion !== undefined
+      ? props.schemaVersion === 1
+      : props.site.styleFamily == null && props.site.preset !== undefined;
   const [plan, setPlan] = useState<{ id: string; pages: number; modules: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -70,10 +75,11 @@ export function BlocksStyleCard(props: {
       <p>
         {props.site.styleFamily?.id === 'black-gold'
           ? '黑金'
-          : (props.site.styleFamily?.id ?? props.site.preset ?? text.unknown)}
+          : (props.site.styleFamily?.id ??
+            (isLegacyV1 ? (props.site.preset ?? text.unknown) : text.noDefaultStyleFamily))}
       </p>
       <a href="#/pages">{text.openPages}</a>
-      {props.site.styleFamily == null ? (
+      {isLegacyV1 ? (
         <div>
           <p>{text.upgradeHint}</p>
           <button

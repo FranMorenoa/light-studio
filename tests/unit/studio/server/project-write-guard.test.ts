@@ -261,6 +261,45 @@ describe('真实 v2 项目：设置保存与锁冲突恢复（独立实例）', 
       pagesBefore,
     );
   });
+
+  it('支持编辑保存 site.name / site.author / site.basePath，并拒绝空名称与只读字段改写（D-279）', async () => {
+    const projectFile = join(root, 'project.json');
+    const saved = await api(server, 'POST', '/api/save', {
+      body: {
+        kind: 'project',
+        id: 'project',
+        patch: { site: { name: '新摄影站点', author: '林摄影', basePath: '/gallery' } },
+      },
+    });
+    expect(saved.status).toBe(200);
+    expect(saved.json()).toMatchObject({ ok: true });
+
+    const onDisk = await readProjectJson(root);
+    expect(onDisk['site']).toMatchObject({
+      name: '新摄影站点',
+      author: '林摄影',
+      basePath: '/gallery',
+      sourceLocale: 'zh-CN',
+      locales: ['zh-CN'],
+    });
+
+    const beforeInvalid = await readBytes(projectFile);
+    const emptyName = await api(server, 'POST', '/api/save', {
+      body: { kind: 'project', id: 'project', patch: { site: { name: '   ' } } },
+    });
+    expect(emptyName.json()).toMatchObject({ ok: false, errorKind: 'schema' });
+    expect(await readBytes(projectFile)).toEqual(beforeInvalid);
+
+    const mutateReadonly = await api(server, 'POST', '/api/save', {
+      body: { kind: 'project', id: 'project', patch: { site: { locales: ['en-US'] } } },
+    });
+    expect(mutateReadonly.json()).toMatchObject({
+      ok: false,
+      errorKind: 'precondition',
+      precondition: { reason: 'invalid-state', path: 'project.json' },
+    });
+    expect(await readBytes(projectFile)).toEqual(beforeInvalid);
+  });
 });
 
 describe('真实 v2 项目：导航整表替换与镜像同步（独立实例）', () => {

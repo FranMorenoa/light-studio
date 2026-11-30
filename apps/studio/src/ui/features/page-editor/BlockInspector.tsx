@@ -1,6 +1,7 @@
 import { blockCatalogKey } from './block-editor-model.js';
 import { useState } from 'react';
 import type { ReactElement } from 'react';
+import { isSafeExternalUrl } from '@psb/core-schema';
 import type { Binding, DesignBlockInstance, PageLayout } from '@psb/core-schema';
 import type {
   AssetSummaryView,
@@ -208,6 +209,7 @@ function missingBinding(
       const target = entry.target;
       if (target.type === 'page') return !options.pages.some((item) => item.id === target.pageId);
       if (target.type === 'work') return !options.works.some((item) => item.id === target.workId);
+      if (target.type === 'external') return !isSafeExternalUrl(target.url);
       return (
         !options.pages.some((item) => item.id === target.pageId) ||
         (target.pageId === options.pageId &&
@@ -502,7 +504,11 @@ function BindingField(props: {
                 ? 'page:' + target.pageId
                 : target.type === 'work'
                   ? 'work:' + target.workId
-                  : 'anchor:' + target.pageId + ':' + target.instanceId;
+                  : target.type === 'external'
+                    ? 'external'
+                    : 'anchor:' + target.pageId + ':' + target.instanceId;
+            const externalInvalid =
+              target.type === 'external' && target.url !== '' && !isSafeExternalUrl(target.url);
             return (
               <div key={index}>
                 <input
@@ -526,6 +532,23 @@ function BindingField(props: {
                   aria-label={text.linkTarget}
                   value={key}
                   onChange={(event) => {
+                    if (event.target.value === 'external') {
+                      props.onChange({
+                        ...binding,
+                        entries: binding.entries.map((item, position) =>
+                          position === index
+                            ? {
+                                ...item,
+                                target: {
+                                  type: 'external' as const,
+                                  url: target.type === 'external' ? target.url : '',
+                                },
+                              }
+                            : item,
+                        ),
+                      });
+                      return;
+                    }
                     const [type, id, instanceId] = event.target.value.split(':');
                     if (id === undefined) return;
                     const next =
@@ -546,7 +569,8 @@ function BindingField(props: {
                     });
                   }}
                 >
-                  <option value={key}>{key}</option>
+                  {target.type === 'external' ? null : <option value={key}>{key}</option>}
+                  <option value="external">{text.externalLink}</option>
                   {options.pages.map((page) => (
                     <option key={page.id} value={'page:' + page.id}>
                       {text.page} · {page.title}
@@ -566,6 +590,30 @@ function BindingField(props: {
                     </option>
                   ))}
                 </select>
+                {target.type === 'external' ? (
+                  <>
+                    <input
+                      aria-label={text.externalUrl}
+                      placeholder="https:// / mailto: / tel:"
+                      value={target.url}
+                      aria-invalid={externalInvalid}
+                      onChange={(event) =>
+                        props.onChange({
+                          ...binding,
+                          entries: binding.entries.map((item, position) =>
+                            position === index
+                              ? {
+                                  ...item,
+                                  target: { type: 'external', url: event.target.value },
+                                }
+                              : item,
+                          ),
+                        })
+                      }
+                    />
+                    {externalInvalid ? <p role="alert">{text.invalidExternalUrl}</p> : null}
+                  </>
+                ) : null}
                 <button
                   className="psb-button psb-button--sm"
                   type="button"
@@ -598,6 +646,24 @@ function BindingField(props: {
             }
           >
             {text.add}
+          </button>
+          <button
+            className="psb-button psb-button--sm"
+            type="button"
+            onClick={() =>
+              props.onChange({
+                ...binding,
+                entries: [
+                  ...binding.entries,
+                  {
+                    label: { [options.locale]: '' },
+                    target: { type: 'external', url: '' },
+                  },
+                ],
+              })
+            }
+          >
+            {text.addExternal}
           </button>
         </div>
       ) : null}

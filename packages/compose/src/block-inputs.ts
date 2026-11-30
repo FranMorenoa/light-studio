@@ -14,7 +14,7 @@ import type {
   ResolvedBlockWork,
   Work,
 } from '@psb/core-schema';
-import { ModuleSchema } from '@psb/core-schema';
+import { ModuleSchema, isSafeExternalUrl } from '@psb/core-schema';
 
 import type { BlockDependencies } from './block-dependencies.js';
 import { diagnostic } from './diagnostics.js';
@@ -418,6 +418,20 @@ export function resolveBinding(
     case 'links': {
       const value: ResolvedBlockLink[] = binding.entries.map((entry) => {
         const { target } = entry;
+        const label = localized(
+          entry.label,
+          context.options.locale,
+          context.snapshot.project.site.sourceLocale,
+        );
+        if (target.type === 'external') {
+          const valid = isSafeExternalUrl(target.url);
+          if (!valid) missing(context, 'external', target.url);
+          return {
+            label,
+            target,
+            href: valid ? target.url : null,
+          };
+        }
         const entityId = target.type === 'work' ? target.workId : target.pageId;
         reference(context, target.type === 'work' ? 'work' : 'page', entityId);
         const entity =
@@ -458,11 +472,7 @@ export function resolveBinding(
           );
         const address = valid ? href(context, entityId) : null;
         return {
-          label: localized(
-            entry.label,
-            context.options.locale,
-            context.snapshot.project.site.sourceLocale,
-          ),
+          label,
           target,
           href:
             address === null

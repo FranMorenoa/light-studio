@@ -38,6 +38,7 @@ export function collectBlockReferences(pages: readonly PageV2[]): BlockEntityRef
             break;
           case 'links':
             for (const entry of value.entries) {
+              if (entry.target.type === 'external') continue;
               if (entry.target.type === 'work') add(inputName, 'work', entry.target.workId);
               else {
                 add(inputName, 'page', entry.target.pageId);

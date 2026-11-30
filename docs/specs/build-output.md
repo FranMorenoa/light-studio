@@ -402,3 +402,8 @@ ADR-0091 补齐板块站的本地正式发布。发布按板块构建重新生�
 页面产物不得暴露项目绝对路径、原图路径、未登记远程 URL 或未绑定实体。照片/作品/合集变化按实际触达依赖使页面过期；未引用的板块变化不使页面重建，协议或适配器变化可使全部相关页面过期。旧 v1 产物继续按旧 manifest 只读检查，不把旧 `presetDigest` 改名假装成 `styleFamily`。
 
 W16 的新字段必须先在本文件确定落位，再由实现同步 `site-manifest.json` 和构建清单；不得在 `compose`、`site-runtime`、Studio 各自发明一份资源闭包算法。
+
+### 安全外部链接输出与导出检查（ADR-0093 / D-277）
+
+1. 合法外部链接（`https://`、`http://`、`mailto:`、`tel:`）在产物内按 `resolveHref` 原样输出；`http://` 与 `https://` 链接附带 `rel="noopener noreferrer"` 与 `target="_blank"`。
+2. 成品 HTML 引用检查（`scanHtmlReferences`）对合法 `https://`/`http://`/`mailto:`/`tel:` 按外链或特殊协议跳过，不发起任何网络请求；若成品中出现空白/控制字符注入或 `javascript:`、`vbscript:`、`data:`、`file:`、`blob:` 等未允许协议前缀，报出 `unsafe-external-url` finding 并阻止通过。

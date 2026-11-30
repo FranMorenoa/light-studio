@@ -34,11 +34,69 @@ export const JsonValueSchema: z.ZodType<
 export const ParamsSchema = z.record(z.string(), JsonValueSchema);
 export type Params = z.infer<typeof ParamsSchema>;
 
-const LinkTargetSchema = z.discriminatedUnion('type', [
+const EXTERNAL_SCHEME_RE = /^([a-zA-Z][a-zA-Z0-9+.-]*):/u;
+const SAFE_MAILTO_ADDR_RE = /^[^\s@/?#]+@[^\s@/?#]+$/u;
+const SAFE_TEL_BODY_RE = /^\+?(?=.*\d)[0-9().-]{1,32}$/u;
+
+function hasControlOrWhitespace(raw: string): boolean {
+  for (let index = 0; index < raw.length; index += 1) {
+    const code = raw.charCodeAt(index);
+    if (code <= 0x1f || code === 0x7f || /\s/u.test(raw[index]!)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * 校验外部链接目标（ADR-0093 / D-277）：仅允许 https://、http://、mailto:、tel:，
+ * 严禁控制字符/空白注入及 javascript:、vbscript:、data:、file: 等危险前缀。
+ */
+export function isSafeExternalUrl(raw: string): boolean {
+  if (raw === '' || raw.length > 2048 || hasControlOrWhitespace(raw)) {
+    return false;
+  }
+  const match = EXTERNAL_SCHEME_RE.exec(raw);
+  if (match === null) {
+    return false;
+  }
+  const scheme = match[1]!.toLowerCase();
+  if (scheme === 'https' || scheme === 'http') {
+    if (!/^https?:\/\//i.test(raw)) {
+      return false;
+    }
+    try {
+      const parsed = new URL(raw);
+      return (
+        (parsed.protocol === 'https:' || parsed.protocol === 'http:') && parsed.hostname.length > 0
+      );
+    } catch {
+      return false;
+    }
+  }
+  if (scheme === 'mailto') {
+    const body = raw.slice('mailto:'.length);
+    const address = body.split('?', 1)[0] ?? '';
+    return SAFE_MAILTO_ADDR_RE.test(address);
+  }
+  if (scheme === 'tel') {
+    const body = raw.slice('tel:'.length);
+    return SAFE_TEL_BODY_RE.test(body);
+  }
+  return false;
+}
+
+export const SafeExternalUrlSchema = z.string().refine(isSafeExternalUrl, {
+  message: 'safe-external-url',
+});
+
+export const LinkTargetSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('page'), pageId: zId }).strict(),
   z.object({ type: z.literal('work'), workId: zId }).strict(),
   z.object({ type: z.literal('block-anchor'), pageId: zId, instanceId: zId }).strict(),
+  z.object({ type: z.literal('external'), url: SafeExternalUrlSchema }).strict(),
 ]);
+export type LinkTarget = z.infer<typeof LinkTargetSchema>;
 
 const LinkEntrySchema = z
   .object({

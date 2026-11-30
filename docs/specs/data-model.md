@@ -404,3 +404,9 @@ W16 的跨字段规则（同族、精确资源版本、实例顺序、绑定存�
 ### 整站搭配的资源引用（D-273 / D-274）
 
 新建空白站和整站搭配时可写 `site.styleFamily: null`。设计板块可带 `family: { id, version, digest }` 精确引用自身资源。省略时从 `site.styleFamily` 读取默认引用。整站搭配在建站时装配普通页面、合集与导航，之后按原有实体保存和修改。
+
+### 安全外部链接与站点身份编辑（ADR-0093 / D-277、D-279）
+
+`links` 绑定的 `target` 除站内 `page`、`work`、`block-anchor` 外，新增 `{ type: 'external', url }`。`url` 必须通过单点校验 `isSafeExternalUrl`：大小写不敏感解析协议，仅允许 `https://`、`http://`、`mailto:`、`tel:`，拒绝空串、空白/控制字符注入以及 `javascript:`、`vbscript:`、`data:`、`file:`、`blob:` 等任何其他前缀；外部链接不写入站内实体引用或 `addresses` 地址表。
+
+`ProjectV2.site` 的 `name`（非空字符串）、`author` 与 `basePath` 均可通过设置保存修改；`sourceLocale`、`locales`、`styleFamily`、`favicon`、`footer` 在设置保存路径保持只读保护。

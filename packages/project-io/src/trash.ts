@@ -721,7 +721,8 @@ async function scanPages(root: string): Promise<ScannedPage[]> {
           if (binding.type === 'links')
             for (const { target } of binding.entries) {
               if (target.type === 'work') fixedWorkIds.push(target.workId);
-              else catalogPageTargets.push(target.pageId);
+              else if (target.type === 'page' || target.type === 'block-anchor')
+                catalogPageTargets.push(target.pageId);
             }
         }
     }
