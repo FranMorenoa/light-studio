@@ -28,6 +28,8 @@ export interface BlocksPayload {
     digest: string;
     blocks: readonly BlockManifestView[];
   }>[];
+  readonly projectBlocks?: readonly BlockManifestView[];
+  readonly projectBlockDiagnostics?: readonly AppDiagnostic[];
 }
 
 export interface CompositionsPayload {
@@ -41,6 +43,7 @@ export interface CompositionsPayload {
 import type {
   ApiFailure,
   ApiResult,
+  AppDiagnostic,
   AssetDetailPayload,
   BuildPayload,
   CheckPayload,

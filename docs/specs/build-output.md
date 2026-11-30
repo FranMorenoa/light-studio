@@ -407,3 +407,8 @@ W16 的新字段必须先在本文件确定落位，再由实现同步 `site-man
 
 1. 合法外部链接（`https://`、`http://`、`mailto:`、`tel:`）在产物内按 `resolveHref` 原样输出；`http://` 与 `https://` 链接附带 `rel="noopener noreferrer"` 与 `target="_blank"`。
 2. 成品 HTML 引用检查（`scanHtmlReferences`）对合法 `https://`/`http://`/`mailto:`/`tel:` 按外链或特殊协议跳过，不发起任何网络请求；若成品中出现空白/控制字符注入或 `javascript:`、`vbscript:`、`data:`、`file:`、`blob:` 等未允许协议前缀，报出 `unsafe-external-url` finding 并阻止通过。
+
+### 站点私有自定义板块指纹与脚本产物（ADR-0093 / D-280、D-281）
+
+1. 页面使用的 `source: 'project'` 自定义板块文件（`blocks/<blockId>/<version>/block.json`、`index.html`、`style.css` 与可选 `script.mjs`）均以实际内容 SHA-256 纳入页面与站点 `templates` scope 指纹；修改自定义板块任一文件后，`computeBlockPageFreshness` 与 `verifyFormalFreshness` 均识别 `templates` 过期并触发重建。
+2. 通过 AST 静态安全检查的 `script.mjs` 以 `'project-guarded'` 准入写入 `assets/<sha256>.mjs` 并由 `createEnhancementController` 引导加载；页面的 Content-Security-Policy 保持原严格策略不变。

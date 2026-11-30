@@ -282,3 +282,7 @@ v2 页面文件仍位于 `content/pages/<ULID>.md`，frontmatter 的页面用途
 普通写入仍保持既有版本上限；显式 block-project 用途只在严格 ProjectV2Schema 解析成功时允许 v2 页面编辑、创建、复制、结构/地址/删除、用户组合与会话持锁。block-artifacts 继续仅用于构建产物，过高版本一律拒写。该用途不隐式升级 v1，也不因界面刷新释放锁。
 
 v2 编辑页只写 layout，用户配方仍落既有 compositions 目录；写前由同一 S4 解析链校验。生产族资源仍由宿主注入，用户项目不复制生产库；迁移仍先计划、再明确确认并执行既有 SHA 复核事务，目录与恢复协议不变。
+
+### 站点私有自定义板块目录（ADR-0093 / D-280）
+
+v2 站点根目录允许可选存在 `blocks/<blockId>/<version>/` 目录存放站点私有自定义板块（`block.json`、`index.html`、`style.css` 及可选 `script.mjs`），纳入站点 Git 历史追踪。该目录仅用于本站点自有板块，严禁与任何官方随包板块重名，且严禁通过符号链接或相对路径逃逸到 `blocks/` 目录之外。

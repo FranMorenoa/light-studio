@@ -33,6 +33,7 @@ export const GIT_DIR_NAME = '.git';
 export const TRASH_DIR_NAME = '.trash';
 export const COMPOSITIONS_DIR_NAME = 'compositions';
 export const MIGRATIONS_DIR_NAME = 'migrations';
+export const BLOCKS_DIR_NAME = 'blocks';
 
 /** `<root>/project.json`。 */
 export function projectFilePath(root: string): string {
@@ -107,6 +108,18 @@ export function compositionsDirPath(root: string): string {
 /** `<root>/compositions/<ULID>.json`。 */
 export function compositionFilePath(root: string, id: string): string {
   return join(compositionsDirPath(root), `${id}.json`);
+}
+
+/** `<root>/blocks`：站点私有自定义板块目录（ADR-0093 / D-280，可选）。 */
+export function blocksDirPath(root: string): string {
+  return join(root, BLOCKS_DIR_NAME);
+}
+
+/** `<root>/blocks/<blockId>` 或 `<root>/blocks/<blockId>/<version>`。 */
+export function projectBlockDirPath(root: string, blockId: string, version?: string): string {
+  return version === undefined
+    ? join(blocksDirPath(root), blockId)
+    : join(blocksDirPath(root), blockId, version);
 }
 
 /** `<root>/migrations`：迁移审计记录。 */

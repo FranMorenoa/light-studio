@@ -52,7 +52,7 @@ export function collectBlockReferences(pages: readonly PageV2[]): BlockEntityRef
             break;
         }
       };
-      if (instance.source === 'design') {
+      if (instance.source === 'design' || instance.source === 'project') {
         for (const [name, value] of Object.entries(instance.bindings)) binding(name, value);
       } else if (instance.blockId === 'system.legacy-module') {
         const parsed = ModuleSchema.safeParse(instance.legacyPayload);

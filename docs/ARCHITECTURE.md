@@ -330,9 +330,9 @@
 | D-277 | **安全外部链接目标**：`LinkTarget` 扩展 `{ type: 'external', url }`，仅放行 `https://`、`http://`、`mailto:`、`tel:` 并严格拒绝控制字符与危险前缀；`http/https` 输出自动附 `target="_blank" rel="noopener noreferrer"`；导出检查拦截非法前缀（[ADR-0093](adr/0093-personal-site-blocks-and-project-custom-blocks.md)） | 已定 2026-11-30（阶段 1 实现） | 复用 `links` 绑定契约，避免再造平行链接类型 | 高 |
 | D-278 | **个人站基础板块与默认关于页**：`folio-paper` 新增 `folio-author`、`folio-pricing`、`folio-contact` 3 个原创静态随包板块（系统字体 + 站内图）；`photography-portfolio` 新建时自动创建「关于与联系」页并加入导航（[ADR-0093](adr/0093-personal-site-blocks-and-project-custom-blocks.md)） | 已定 2026-11-30（阶段 1 实现） | 让作品集新建即具备完整的个人摄影师展示、报价与联系闭环 | 中 |
 | D-279 | **设置编辑修复与空白站升级提示收口**：开放 `site.name` / `site.author` 编辑保存并保护其余只读字段；旧版升级提示仅对 `schemaVersion === 1` 显示，v2 空白站不再误弹；编辑器补齐外链交互（[ADR-0093](adr/0093-personal-site-blocks-and-project-custom-blocks.md)） | 已定 2026-11-30（阶段 1 实现） | 修复空白站与个人站配置体验断点，不改动冻结诊断码 | 中 |
-| D-280 | **站点根私有自定义板块目录**：可选 `blocks/<板块名>/` 纳入项目 Git，严禁与官方随包板块重名（[ADR-0093](adr/0093-personal-site-blocks-and-project-custom-blocks.md)） | 已立项 2026-11-30（留待阶段 2 实现） | 与官方资源注册表隔离，避免覆盖官方板块 | 高 |
-| D-281 | **私有板块轻量交互脚本安全保护**：可选 `script.mjs` 受静态检查与运行时错误隔离保护，失败保留 SSR（[ADR-0093](adr/0093-personal-site-blocks-and-project-custom-blocks.md)） | 已立项 2026-11-30（留待阶段 2 实现） | 兼顾轻量交互与离线静态站稳定性 | 高 |
-| D-282 | **用户侧 Skill 手册与制作卡扩展**：阶段 2 更新 `.agents/skills/` 并新增 `psb-custom-block` 制作卡（[ADR-0093](adr/0093-personal-site-blocks-and-project-custom-blocks.md)） | 已立项 2026-11-30（留待阶段 2 实现） | 统一用户侧编码智能体的自定义板块制作规范 | 中 |
+| D-280 | **站点根私有自定义板块目录**：可选 `blocks/<板块名>/` 纳入项目 Git，严禁与官方随包板块重名（[ADR-0093](adr/0093-personal-site-blocks-and-project-custom-blocks.md)） | 已定 2026-11-30（阶段 2 实现） | 与官方资源注册表隔离，避免覆盖官方板块 | 高 |
+| D-281 | **私有板块轻量交互脚本安全保护**：可选 `script.mjs` 受静态检查与运行时错误隔离保护，失败保留 SSR（[ADR-0093](adr/0093-personal-site-blocks-and-project-custom-blocks.md)） | 已定 2026-11-30（阶段 2 实现） | 兼顾轻量交互与离线静态站稳定性 | 高 |
+| D-282 | **用户侧 Skill 手册与制作卡扩展**：阶段 2 更新 `.agents/skills/` 并新增 `psb-custom-block` 制作卡（[ADR-0093](adr/0093-personal-site-blocks-and-project-custom-blocks.md)） | 已定 2026-11-30（阶段 2 实现） | 统一用户侧编码智能体的自定义板块制作规范 | 中 |
 
 ## 3. 硬约束
 
@@ -1896,3 +1896,12 @@ D-276 统一了默认命令与显式空白站的初始化行为。详情见 [ADR
 - **议题**：现有 `folio-paper` 作品集只有首页和主题展列页，缺少作者介绍、报价与服务、联系方式基础拼图；`LinkTarget` 不支持外部链接；设置页网站名与作者署名只读；v2 空白站 `BlocksStyleCard` 会因 `styleFamily === null` 误显旧版升级提示。同时需为阶段 2 的站点私有 `blocks/` 自定义板块与安全轻量脚本完成正式立项。
 - **结论**：新增 [ADR-0093](adr/0093-personal-site-blocks-and-project-custom-blocks.md)，登记 `D-277`～`D-282` 并同步 [数据模型](specs/data-model.md)、[模板契约](specs/template-contract.md)、[构建产物](specs/build-output.md) 与 [Studio HTTP 契约](architecture/studio-http.md)：`D-277` 在 `LinkTarget` 增 `{ type: 'external', url }` 并仅放行 `https://`、`http://`、`mailto:`、`tel:`（`http`/`https` 渲染自动附加 `target="_blank" rel="noopener noreferrer"`，导出引用检查同步拦截非法前缀）；`D-278` 新增原创静态板块 `folio-author`、`folio-pricing`、`folio-contact`（系统字体 + 站内照片，开放给 `home`/`about`/`custom`），「摄影作品集」新建时默认生成 `kind: 'about'` 的「关于与联系」页（避开 `RESERVED_ADDRESSES` 中的 `about`/`contact`，合法地址分配 `about-contact`）并加入顶部导航；`D-279` 放开设置页 `site.name`/`site.author` 编辑保存并改按 `schemaVersion === 1` 判断旧版升级提示，页面检查器补齐外部链接添加与非法前缀即时提示；`D-280`～`D-282`（站内私有 `blocks/`、`script.mjs` 检查与 `psb-custom-block` 手册）已立项，留待阶段 2 实现。
 - **验证**：定向 11 份单测（233/233）与类型/lint/依赖/格式门禁通过；使用 `PSB_TEST_PORT_BASE=4620` 在仓库外临时目录实机验证空白站与摄影作品集全流程（空白站无旧版升级按钮、设置页改名改作者重启持久化、关于页 3 板块渲染与第三档留空隐藏、预览点字直编、`https://`/`mailto:`/`tel:` 添加、`javascript:alert(1)` 在检查器提示 / `/api/save` `schema` 拒写与篡改版 `check-export` 三重拦截、正式发布、检查导出零错、ZIP 导出、解压后在 1280×800 桌面与 390×844 手机断网实测全通；实机目录与截图见 `C:\Users\fzp\AppData\Local\Temp\psb-stage1-verify-1796048989020` 与 `brain/.../scratch/screenshots/`）。待主对话独立复核。
+
+### Round 103：站点私有自定义板块、轻量脚本安全围栏与 AI 手册（阶段 2，2026-11-30）
+
+- **议题**：依据 [ADR-0093](adr/0093-personal-site-blocks-and-project-custom-blocks.md)（`D-280`～`D-282`），在已有的官方个人站基础拼图之上开放站点根目录 `blocks/<板块名>/<版本>/` 私有自定义板块与受保护的轻量交互脚本 `script.mjs`，并同步用户侧 AI 手册与规格契约。
+- **结论**：
+  1. **站点私有自定义板块（`D-280`）**：`core-schema` 新增 `ProjectBlockInstanceSchema`（`source: 'project'`）与 `BlockResourceView.origin`；`project-io` 新增 `createProjectBlocksReader` 防逃逸/防符号链接目录读取器；`templates` 新增 `project-block-load.ts`，严禁与任何官方随包板块重名（`official-name-conflict`）、校验清单与文件摘要、拦截危险 HTML 与外网 `@import`/远程字体/外网 `url(...)` 并复用 `scopeCss` 局部隔离；`compose` 将自定义板块文件摘要纳入 `templates` 过期指纹、`skill-cli` 与 `studio` 全链贯通，Studio 页面编辑器清晰展示「官方板块」/「本站自定义」标签并在坏块发生时提供普通人可读提示且不影响其他合法板块。
+  2. **轻量脚本安全围栏（`D-281`）**：`templates/src/script-guard.ts` 复用仓库已有 TypeScript 编译器 AST（零新依赖），校验 UTF-8、32 KB 上限、单文件标准 ESM 导出 `init(...)`，拦截 `import`/动态 `import()`/`require`、联网请求、`eval`/`Function`、存储读写、高危 DOM/跨页操作及下标/解构/别名绕过；`site-runtime` 将通过校验的脚本以 `'project-guarded'` 准入输出到 `assets/<sha256>.mjs`，保持严格 CSP 不放宽，并复用 `createEnhancementController` 在抛错时自动恢复完整静态画面。
+  3. **用户侧 AI 手册同步（`D-282`）**：同步更新 `psb-site`、`psb-skin`、`psb-protect`（明示尚未内置自动水印）、`psb-detail`（明示尚未内置自动读取 EXIF），新增 `psb-custom-block`，重算 `.agents/_shared/version.json` 与 `skills.generated.ts`（共 17 份手册），并同步更新 `project-layout.md`、`data-model.md`、`template-contract.md`、`build-output.md`、`diagnostics.md`、`ROADMAP.md` 与本文件。
+- **验证**：以本轮 `pnpm check`、`pnpm docs:check`、`git diff --check`、新增自动化单测与仓库外隔离站点全链实机及负面实测结果为准（见交付报告）。

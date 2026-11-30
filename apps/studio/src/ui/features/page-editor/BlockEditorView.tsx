@@ -24,6 +24,7 @@ export function BlockEditorView(props: {
   readonly blocks: readonly BlockManifestView[];
   readonly compositions: readonly CompositionView[];
   readonly diagnostics?: readonly AppDiagnostic[];
+  readonly projectBlockDiagnostics?: readonly AppDiagnostic[];
   readonly catalogStatus: 'loading' | 'ready' | 'failed';
   readonly onDraftChange: (draft: PageDraft) => void;
   readonly onSave: () => void;
@@ -252,6 +253,9 @@ export function BlockEditorView(props: {
               <BlockLibrary
                 blocks={props.blocks}
                 locale={props.options.locale}
+                {...(props.projectBlockDiagnostics === undefined
+                  ? {}
+                  : { projectBlockDiagnostics: props.projectBlockDiagnostics })}
                 onInsert={(block) => {
                   const variant = block.manifest.variants[0];
                   if (!variant) return;
@@ -329,7 +333,7 @@ export function BlockEditorView(props: {
               )}
             </div>
             <div>
-              {selected?.source === 'design' ? (
+              {selected?.source === 'design' || selected?.source === 'project' ? (
                 <BlockInspector
                   block={selected}
                   manifest={selectedManifest}

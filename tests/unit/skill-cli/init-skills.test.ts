@@ -51,7 +51,7 @@ describe('init 写说明书出厂包（ADR-0033 §2.1 / ADR-0036）', () => {
     await family.cleanup();
   });
 
-  it('16 份 SKILL.md 与 _shared/version.json 落盘，内容 sha256 与生成物一致', async () => {
+  it('17 份 SKILL.md 与 _shared/version.json 落盘，内容 sha256 与生成物一致', async () => {
     const dir = await freshDir('init-skills');
     dirs.push(dir);
 
@@ -59,10 +59,11 @@ describe('init 写说明书出厂包（ADR-0033 §2.1 / ADR-0036）', () => {
     const code = await main(['init', '--root', dir, '--no-commit'], deps);
     expect(code).toBe(0);
 
-    // 出厂就是 16 份（1 守则 psb-site + 15 任务卡），一张不多一张不少。
+    // 出厂就是 17 份（1 守则 psb-site + 16 任务卡），一张不多一张不少。
     const keys = Object.keys(SKILL_FILES);
-    expect(keys).toHaveLength(16);
+    expect(keys).toHaveLength(17);
     expect(keys).toContain('psb-site/SKILL.md');
+    expect(keys).toContain('psb-custom-block/SKILL.md');
 
     for (const [key, file] of Object.entries(SKILL_FILES)) {
       const target = join(dir, '.agents', 'skills', ...key.split('/'));

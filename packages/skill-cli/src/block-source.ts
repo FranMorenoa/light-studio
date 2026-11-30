@@ -15,6 +15,7 @@ import { sha256Hex } from '@psb/media';
 import type { BlockOutputFile, BlockRenderBundle } from '@psb/site-runtime';
 import {
   canonicalJson,
+  createProjectBlocksReader,
   readPageDocuments,
   readProjectDocument,
   readSchemaVersion,
@@ -23,7 +24,10 @@ import {
   blockResourceView,
   computeManifestDigest,
   loadBlock,
+  loadProjectBlock,
+  loadProjectBlocksCatalog,
   loadStyleFamily,
+  projectBlockResourceView,
   type ResourceSource,
 } from '@psb/templates';
 
@@ -81,6 +85,21 @@ export function createNodeResourceSource(root: string): ResourceSource {
   };
 }
 
+/** 从官方风格族目录收集全部官方板块 ID，供站点私有板块防重名校验使用。 */
+export async function collectOfficialBlockIds(
+  familyRoots: readonly string[] = [],
+): Promise<Set<string>> {
+  const ids = new Set<string>();
+  for (const familyRoot of familyRoots) {
+    const result = await loadStyleFamily(createNodeResourceSource(familyRoot));
+    if (!result.ok) continue;
+    for (const entry of result.value.blocks) {
+      ids.add(entry.id);
+    }
+  }
+  return ids;
+}
+
 export async function loadBlockSource(
   root: string,
   options: {
@@ -88,6 +107,7 @@ export async function loadBlockSource(
     readonly resources?: readonly BlockResourceView[];
     readonly pageOverride?: PageV2;
     readonly productionStyleFamilyRoots?: readonly string[];
+    readonly scanAllProjectBlocks?: boolean;
   },
 ): Promise<
   | {
@@ -159,9 +179,24 @@ export async function loadBlockSource(
     string,
     { reference: StyleFamilyReference; pageId: string; blocks: DesignBlockInstance[] }
   >();
+  const projectBlockRefs = new Map<
+    string,
+    { readonly blockId: string; readonly version: string; readonly variantId: string }
+  >();
   if (options.resources === undefined)
     for (const page of activePages)
       for (const instance of page.layout.blocks) {
+        if (instance.source === 'project') {
+          const key = `${instance.blockId}/${instance.blockVersion}/${instance.variantId}`;
+          if (!projectBlockRefs.has(key)) {
+            projectBlockRefs.set(key, {
+              blockId: instance.blockId,
+              version: instance.blockVersion,
+              variantId: instance.variantId,
+            });
+          }
+          continue;
+        }
         if (instance.source !== 'design') continue;
         const reference = instance.family ?? project.site.styleFamily;
         if (reference === null) continue; // The resolver reports the missing source on the block.
@@ -172,6 +207,7 @@ export async function loadBlockSource(
         else group.blocks.push(instance);
       }
 
+  const officialBlockIds = await collectOfficialBlockIds(options.productionStyleFamilyRoots ?? []);
   const productionFamilies = new Map<string, string>();
   if (groups.size > 0)
     for (const candidate of options.productionStyleFamilyRoots ?? []) {
@@ -301,6 +337,58 @@ export async function loadBlockSource(
             )
           )
             sourceFiles.push(file);
+        }
+      }
+    }
+  }
+  const projectBlocksReader = createProjectBlocksReader(root);
+  if (options.resources === undefined && options.scanAllProjectBlocks === true) {
+    const catalog = await loadProjectBlocksCatalog(projectBlocksReader, { officialBlockIds });
+    diagnostics.push(...catalog.diagnostics);
+    for (const entry of catalog.blocks) {
+      for (const file of entry.files) {
+        if (
+          !sourceFiles.some(
+            (candidate) => candidate.scope === file.scope && candidate.path === file.path,
+          )
+        ) {
+          sourceFiles.push(file);
+        }
+      }
+    }
+  }
+  if (options.resources === undefined && projectBlockRefs.size > 0) {
+    for (const ref of projectBlockRefs.values()) {
+      const loaded = await loadProjectBlock(projectBlocksReader, ref, { officialBlockIds });
+      if (!loaded.ok) {
+        diagnostics.push(...loaded.diagnostics);
+        continue;
+      }
+      const resource = projectBlockResourceView(loaded.value);
+      resources.push(resource);
+      const script = loaded.value.bundle.script;
+      const scriptSha256 = loaded.value.scriptSha256;
+      bundles.push({
+        bundle: loaded.value.bundle,
+        resource,
+        ...(script !== undefined && scriptSha256 !== undefined
+          ? {
+              enhancement: {
+                source: script,
+                sha256: scriptSha256,
+                admission: 'project-guarded' as const,
+                motion: Boolean(loaded.value.bundle.variant.layoutBehavior?.viewportEffects),
+              },
+            }
+          : {}),
+      });
+      for (const file of resource.files) {
+        if (
+          !sourceFiles.some(
+            (candidate) => candidate.scope === file.scope && candidate.path === file.path,
+          )
+        ) {
+          sourceFiles.push(file);
         }
       }
     }

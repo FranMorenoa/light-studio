@@ -236,6 +236,7 @@ async function runBlockProjectCheck(
   const { global, check } = input;
   const loaded = await loadBlockSource(global.root, {
     toolVersion: ctx.deps.appVersion,
+    scanAllProjectBlocks: true,
     ...(ctx.deps.productionStyleFamilyRoots === undefined
       ? {}
       : { productionStyleFamilyRoots: ctx.deps.productionStyleFamilyRoots }),

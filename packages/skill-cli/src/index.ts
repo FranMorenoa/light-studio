@@ -88,14 +88,24 @@ export type { PresetLoad, PresetLoadInput } from './templates.js';
 export { checkSwapCompatibility, listTemplates, loadTemplate } from '@psb/templates';
 export type { ListTemplatesInput, TemplateListing } from '@psb/templates';
 
-export { createNodeResourceSource } from './block-source.js';
+export { collectOfficialBlockIds, createNodeResourceSource } from './block-source.js';
 export {
+  MAX_CUSTOM_BLOCK_SCRIPT_BYTES,
   loadProductionFamilyCatalog,
+  loadProjectBlock,
+  loadProjectBlocksCatalog,
   computeManifestDigest,
+  validateCustomBlockScript,
   validateParamsValue,
   type ProductionBlockListing,
   type ProductionCompositionListing,
   type ProductionFamilyCatalog,
+  type ProjectBlockCatalogEntry,
+  type ProjectBlocksCatalog,
+  type ProjectLoadedBlock,
+  type ScriptGuardReason,
+  type ScriptGuardResult,
+  type ScriptGuardViolation,
 } from '@psb/templates';
 
 export { buildCheckInput } from './check-input.js';

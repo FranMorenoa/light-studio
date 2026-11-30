@@ -22,15 +22,21 @@ function findResource(
   instance: BlockInstance,
   snapshot: BlockSourceSnapshot,
 ): BlockResourceView | undefined {
-  if (instance.source !== 'design') return undefined;
-  const family = instance.family ?? snapshot.project.site.styleFamily;
-  if (family === null) return undefined;
+  if (instance.source === 'system') return undefined;
   const candidates = snapshot.resources.filter(
     (resource) =>
+      (instance.source === 'project'
+        ? resource.origin === 'project'
+        : resource.origin !== 'project') &&
       resource.blockId === instance.blockId &&
       resource.blockVersion === instance.blockVersion &&
       resource.variantId === instance.variantId,
   );
+  if (instance.source === 'project') {
+    return candidates[0];
+  }
+  const family = instance.family ?? snapshot.project.site.styleFamily;
+  if (family === null) return undefined;
   return (
     candidates.find(
       (resource) =>
@@ -135,7 +141,7 @@ function resolveInstance(
       });
     } else if (requirement.minItems !== undefined && resolved.count < requirement.minItems) {
       status = 'insufficient';
-      const fallback = instance.source === 'design' ? instance.fallbacks?.[name] : undefined;
+      const fallback = instance.source !== 'system' ? instance.fallbacks?.[name] : undefined;
       const permitted = requirement.insufficient === 'neutral-insufficient';
       if (permitted && fallback?.acknowledgedDigest === acknowledgementDigest)
         neutralInsufficient = true;
@@ -179,7 +185,7 @@ function resolveInstance(
         ? { family: instance.family }
         : {}),
       params: instance.params,
-      fallbacks: instance.source === 'design' ? (instance.fallbacks ?? {}) : {},
+      fallbacks: instance.source !== 'system' ? (instance.fallbacks ?? {}) : {},
     },
   );
   if (instance.source === 'system') {
@@ -312,14 +318,16 @@ function resolveInstance(
     }
   } else if (resource === undefined) emit('block.incompatible', { reason: 'resource-missing' });
   else {
-    const family = instance.family ?? snapshot.project.site.styleFamily;
-    if (
-      family === null ||
-      resource.styleFamilyId !== family.id ||
-      resource.familyVersion !== family.version ||
-      (resource.familyDigest !== undefined && resource.familyDigest !== family.digest)
-    )
-      emit('block.incompatible', { reason: 'family' });
+    if (instance.source === 'design') {
+      const family = instance.family ?? snapshot.project.site.styleFamily;
+      if (
+        family === null ||
+        resource.styleFamilyId !== family.id ||
+        resource.familyVersion !== family.version ||
+        (resource.familyDigest !== undefined && resource.familyDigest !== family.digest)
+      )
+        emit('block.incompatible', { reason: 'family' });
+    }
     if (!resource.pageKinds.includes(page.kind))
       emit('block.incompatible', { reason: 'page-kind' });
     if (resource.admission !== 'production-approved' && options.purpose !== 'review')
@@ -330,7 +338,9 @@ function resolveInstance(
       for (const field of parsed.fields) emit('block.params_invalid', { field, reason: 'schema' });
     dependencies.add(
       'templates',
-      `templates/blocks/${instance.family === undefined ? '' : instance.family.digest + '/'}${instance.blockId}/${instance.blockVersion}/${instance.variantId}/contract`,
+      instance.source === 'project'
+        ? `blocks/${instance.blockId}/${instance.blockVersion}/${instance.variantId}/contract`
+        : `templates/blocks/${instance.family === undefined ? '' : instance.family.digest + '/'}${instance.blockId}/${instance.blockVersion}/${instance.variantId}/contract`,
       {
         digest: resource.digest,
         adapterVersion: resource.adapterVersion,
@@ -493,6 +503,9 @@ export function resolvePageBlocks(
       block.source === 'system' ||
       snapshot.resources.some(
         (resource) =>
+          (block.source === 'project'
+            ? resource.origin === 'project'
+            : resource.origin !== 'project') &&
           resource.blockId === block.blockId &&
           resource.blockVersion === block.blockVersion &&
           resource.variantId === block.variantId &&

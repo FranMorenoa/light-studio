@@ -152,6 +152,20 @@ export const DesignBlockInstanceSchema = z
   .strict();
 export type DesignBlockInstance = z.infer<typeof DesignBlockInstanceSchema>;
 
+export const ProjectBlockInstanceSchema = z
+  .object({
+    source: z.literal('project'),
+    instanceId: zId,
+    blockId: BlockSlugSchema,
+    blockVersion: ExactVersionSchema,
+    variantId: BlockSlugSchema,
+    params: ParamsSchema,
+    bindings: z.record(BlockSlugSchema, BindingSchema),
+    fallbacks: z.record(BlockSlugSchema, FallbackSchema).optional(),
+  })
+  .strict();
+export type ProjectBlockInstance = z.infer<typeof ProjectBlockInstanceSchema>;
+
 export const SystemBlockInstanceSchema = z
   .object({
     source: z.literal('system'),
@@ -168,6 +182,7 @@ export type SystemBlockInstance = z.infer<typeof SystemBlockInstanceSchema>;
 
 export const BlockInstanceSchema = z.discriminatedUnion('source', [
   DesignBlockInstanceSchema,
+  ProjectBlockInstanceSchema,
   SystemBlockInstanceSchema,
 ]);
 export type BlockInstance = z.infer<typeof BlockInstanceSchema>;

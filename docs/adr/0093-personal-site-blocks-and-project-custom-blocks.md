@@ -7,8 +7,8 @@ updated: 2026-11-30
 
 # ADR-0093 完整个人站基础拼图与站点私有自定义板块
 
-- 状态：已立项（2026-11-30；D-277～D-279 在阶段 1 实现，D-280～D-282 已立项、留待阶段 2 实现）
-- 影响：安全外部链接能力、官方随包个人站基础板块、摄影作品集默认「关于与联系」页、Studio 设置与编辑体验修复；阶段 2 预留站点私有自定义板块目录、轻量增强脚本与用户侧 Skill 扩展
+- 状态：已实现（2026-11-30；D-277～D-279 已在阶段 1 实现，D-280～D-282 已在阶段 2 实现）
+- 影响：安全外部链接能力、官方随包个人站基础板块、摄影作品集默认「关于与联系」页、Studio 设置与编辑体验修复；站点私有自定义板块目录（`blocks/`）、轻量脚本 `script.mjs` AST 安全检查与运行保护，以及用户侧 17 份 Skill 手册（含 `psb-custom-block`）
 
 ## 1. 背景
 
@@ -37,13 +37,13 @@ updated: 2026-11-30
   2. `BlocksStyleCard` 的旧版迁移升级提示与按钮改为仅当 `schemaVersion === 1` 时显示，v2 空白站（`styleFamily === null`）不再误弹升级提示。
   3. 页面编辑器 `BlockInspector` 补齐外部链接增改与即时协议合法性提示（复用已有错误展示机制，不新增诊断 code）。
 
-### 阶段 2 立项预留项（D-280～D-282，已立项、留待阶段 2 实现）
+### 阶段 2 实施项（D-280～D-282，已在阶段 2 实现）
 
-- **D-280 · 站点根目录私有自定义板块（`blocks/<板块名>/`）**：允许用户在站点根目录可选维护 `blocks/<板块名>/` 私有自定义板块目录（纳入用户项目 Git 历史），严禁与官方随包板块重名；阶段 1 暂不实现加载、校验与构建接入，阶段 2 实施时再同步更新 `docs/specs/project-layout.md` 与 `docs/specs/diagnostics.md`。
-- **D-281 · 私有板块轻量交互脚本与安全保护（`script.mjs`）**：允许站点私有板块携带轻量交互脚本 `script.mjs`，构建与运行时施加静态代码检查（禁用危险执行与外网请求原语）与错误隔离保护（失败保留 SSR，不整页白屏）；阶段 1 不实现。
-- **D-282 · 用户侧 Skill 手册与制作卡扩展**：在阶段 2 同步更新 `.agents/skills/`（及 `.agents/_shared/version.json`）并新增 `psb-custom-block` 制作卡，指导用户侧编码智能体制作、自检并维护站点私有自定义板块；阶段 1 不触碰 `.agents/skills/`。
+- **D-280 · 站点根目录私有自定义板块（`blocks/<板块名>/`）**：允许用户在站点根目录可选维护 `blocks/<板块名>/<版本>/` 私有自定义板块目录（纳入用户项目 Git 历史），严禁与任何官方随包板块重名（大小写不敏感拒绝并返回 `official-name-conflict`）；加载期执行防路径逃逸校验、清单/摘要核验、HTML 标签/属性/外链校验与 `scopeCss` 局部样式隔离（拒绝 `@import`、远程字体与外网 `url(...)`）；页面实例使用 `source: 'project'`，页面构建过期指纹将自定义板块文件纳入 `templates` scope；Studio 页面编辑器区分「官方板块」与「本站自定义」标签并对单个坏自定义板块提供可读错误提示且隔离不影响其他板块。
+- **D-281 · 私有板块轻量交互脚本与安全保护（`script.mjs`）**：基于仓库已安装的 TypeScript 编译器 AST 对 `script.mjs` 做静态安全检查（UTF-8 合法性、32 KB 上限、仅允许单文件标准 ESM 导出 `init(...)` 函数，禁止 `import`/`export ... from`/`import()`/`require`、联网接口、`eval`/`Function`、存储读写、高危 DOM/跨页操作及下标/解构/别名绕过）；通过校验的脚本在构建时以 `'project-guarded'` 准入输出到 `assets/<sha256>.mjs` 并复用 `createEnhancementController` 挂载（初始化或运行抛错时自动恢复完整静态渲染画面并显示中性提示），保持严格 CSP 不放宽。
+- **D-282 · 用户侧 Skill 手册与制作卡扩展**：同步更新 `.agents/skills/psb-site/SKILL.md`、`psb-skin/SKILL.md`、`psb-protect/SKILL.md`、`psb-detail/SKILL.md`，新增 `.agents/skills/psb-custom-block/SKILL.md`（共 17 份手册），并更新 `.agents/_shared/version.json` 与 `packages/skill-cli/src/skills.generated.ts`。
 
 ## 3. 契约影响
 
 - 阶段 1 同步更新：[数据模型](../specs/data-model.md)、[模板契约](../specs/template-contract.md)、[产物契约](../specs/build-output.md)、[Studio HTTP 接口](../architecture/studio-http.md)、[架构总览](../ARCHITECTURE.md) 与 [路线图](../ROADMAP.md)。
-- 阶段 2 预影响（本阶段不修改）：`docs/specs/project-layout.md`、`docs/specs/diagnostics.md` 与 `.agents/skills/`。
+- 阶段 2 同步更新：[项目目录契约](../specs/project-layout.md)、[数据模型](../specs/data-model.md)、[模板契约](../specs/template-contract.md)、[产物契约](../specs/build-output.md)、[诊断码表](../specs/diagnostics.md)、[架构总览](../ARCHITECTURE.md)、[路线图](../ROADMAP.md) 与 `.agents/skills/`（及 `.agents/_shared/version.json`）。

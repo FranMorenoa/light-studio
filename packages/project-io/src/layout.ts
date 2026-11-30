@@ -38,8 +38,10 @@ import {
   publicDirPath,
   txnDirPath,
   worksDirPath,
+  blocksDirPath,
   compositionsDirPath,
   migrationsDirPath,
+  BLOCKS_DIR_NAME,
 } from './paths.js';
 
 /** 条目类型。 */
@@ -82,6 +84,7 @@ export const PROJECT_LAYOUT: readonly LayoutEntry[] = [
   entry([DRAFTS_DIR_NAME], 'directory', 'rebuildable', draftsDirPath),
   entry([TXN_DIR_NAME], 'directory', 'rebuildable', txnDirPath),
   entry(['compositions'], 'directory', 'optional', compositionsDirPath),
+  entry([BLOCKS_DIR_NAME], 'directory', 'optional', blocksDirPath),
   entry(['migrations'], 'directory', 'optional', migrationsDirPath),
   entry([CONTENT_DIR_NAME, 'assets.json'], 'file', 'optional', (root) =>
     join(root, CONTENT_DIR_NAME, 'assets.json'),

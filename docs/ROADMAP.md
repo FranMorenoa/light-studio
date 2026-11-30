@@ -27,7 +27,9 @@ sources:
 
 ## 2. 现在在哪
 
-**2026-11-30 「完整个人站基础拼图（阶段 1）」在独立工作树 `feat/personal-site-stage-1`（未提交，待主对话独立验收）完成实现与自验收**。依据 [ADR-0093](adr/0093-personal-site-blocks-and-project-custom-blocks.md)（`D-277`～`D-282`；其中 `D-280`～`D-282` 为已立项、留待阶段 2 的站内自定义板块与轻量脚本）完成四块交付：安全外部链接全链打通、3 个 `folio-paper` 原创个人站板块及作品集默认「关于与联系」页（地址 `about-contact`）、设置页网站名/作者署名编辑与空白站不再误弹旧版升级提示、以及外链编辑器校验与保存拦截。整站搭配前期基础（rc7）见 [使用步骤与验收证据](dev/site-template-stage-plan.md#7-使用步骤)，W16 首发仍按第 4.5 节验收。
+**2026-11-30 「站点私有自定义板块、轻量脚本安全围栏与 AI 手册（阶段 2）」在独立工作树 `feat/personal-site-stage-2`（未提交，待主对话独立验收）完成实现与自验收**。依据 [ADR-0093](adr/0093-personal-site-blocks-and-project-custom-blocks.md)（`D-280`～`D-282`）完成三块交付：① 站点根目录可选 `blocks/<板块名>/<版本>/` 私有自定义板块全链贯通（`core-schema` `ProjectBlockInstance`、`project-io` 防逃逸目录读取、`templates` 清单/HTML/局部 CSS 加载校验且严禁与官方板块重名、`compose` 过期指纹与引用追踪、Studio 服务端与页面编辑器「官方板块」/「本站自定义」区分及坏块可读报错隔离）；② 基于 TypeScript 编译器 AST 的轻量脚本 `script.mjs` 静态检查器（`script-guard.ts`：UTF-8、32 KB 上限、仅允许单文件标准 ESM 导出 `init(...)`，拦截联网/动态执行/高危 DOM/存储/下标解构别名绕过）与运行时 `createEnhancementController` 出错自动恢复静态画面、保持严格 CSP；③ 同步更新 `psb-site` / `psb-skin` / `psb-protect` / `psb-detail` 并新增 `psb-custom-block`（共 17 份 Skill 手册），刷新指纹与 `skills.generated.ts`，同步更新受影响规格与架构文档。
+
+**2026-11-30 「完整个人站基础拼图（阶段 1）」在独立工作树 `feat/personal-site-stage-1`（起点已合并至当前分支 `31b83c1`）完成实现与自验收**。依据 [ADR-0093](adr/0093-personal-site-blocks-and-project-custom-blocks.md)（`D-277`～`D-282`）完成安全外部链接全链打通、3 个 `folio-paper` 原创个人站板块及作品集默认「关于与联系」页（地址 `about-contact`）、设置页网站名/作者署名编辑与空白站不再误弹旧版升级提示、以及外链编辑器校验与保存拦截。整站搭配前期基础（rc7）见 [使用步骤与验收证据](dev/site-template-stage-plan.md#7-使用步骤)，W16 首发仍按第 4.5 节验收。
 
 **2026-11-27 W16 三项改进已合入 `main`（commit `3da4b57`）**：①页面编辑器预览里点文字可选中板块并聚焦对应文字输入框，空槽有可键盘触发的占位片，可选文案可隐藏/恢复，共用文字标明来源并可复制为本板块独立文字（零渲染契约改动）；②发布面板新增「检查导出网站」，检查会进 ZIP 的正式产物并报告每页每个目标，坏链/缺图用独立 finding 表达，不新增诊断 code / CLI 命令（ADR-0090 / D-272）；③`psb-audit` 扩充为「日常改动 / 导出验收 / 上线后复查」三段流程，与 psb-site / psb-mobile / psb-publish / psb-fix 接通，指纹与生成物已重算。实施计划见 [dev/w16-text-export-acceptance-plan.md](dev/w16-text-export-acceptance-plan.md)。本批不关闭 S7/W16、不发布。主目录复跑 `pnpm check` 为 248 个文件、3,652 项通过、2 项跳过；`pnpm docs:check` 在恢复审阅证据材料后通过。
 
@@ -463,7 +465,9 @@ S4-B1 已获用户授权并登记 ADR-0071 / D-219：独立 review-only 叠加�
 
 **2026-11-27 W16 三项改进（本批）**：预览点字改文（编辑器侧 DOM 桥，不改渲染契约、正式站零影响）、发布面板成品检查（复用导出判定 + 成品 HTML 链接/图片引用报告）、三段式验收 Skill（随站点项目安装）。验收按 [实施计划](dev/w16-text-export-acceptance-plan.md) §5 的用例逐项实测；不关闭任何 F/S/G/Q 归属，不合并、不推送、不发布。
 
-**2026-11-30 完整个人站基础拼图（阶段 1，工作树 `feat/personal-site-stage-1`，未提交，待主对话独立验收）**：按 [ADR-0093](adr/0093-personal-site-blocks-and-project-custom-blocks.md)（`D-277`～`D-279` 落地，`D-280`～`D-282` 立项待阶段 2）实现安全外链、`folio-author` / `folio-pricing` / `folio-contact` 三板块及作品集默认「关于与联系」页（`about-contact`）、设置页站点名与作者编辑、v2 空白站去除旧版升级误弹与外链编辑器校验。未改动 `black-gold`、`review-assets` 与根构建依赖，等待主对话独立复核与阶段 2 派发。
+**2026-11-30 站点私有自定义板块、轻量脚本安全围栏与 AI 手册（阶段 2，工作树 `feat/personal-site-stage-2`，未提交，待主对话独立验收）**：按 [ADR-0093](adr/0093-personal-site-blocks-and-project-custom-blocks.md)（`D-280`～`D-282`）落地站点 `blocks/<板块名>/<版本>/` 私有自定义板块加载、防官方重名与局部 CSS 隔离、`script.mjs` AST 静态安全围栏及运行时抛错自动恢复 SSR、工作台「官方板块」/「本站自定义」标签与坏块可读提示隔离，以及 17 份用户侧 Skill 手册（含新建 `psb-custom-block`）。未改动 `black-gold`、`review-assets` 与根构建依赖，待主对话独立复核。
+
+**2026-11-30 完整个人站基础拼图（阶段 1，已合入当前起点 `31b83c1`）**：按 [ADR-0093](adr/0093-personal-site-blocks-and-project-custom-blocks.md)（`D-277`～`D-279`）实现安全外链、`folio-author` / `folio-pricing` / `folio-contact` 三板块及作品集默认「关于与联系」页（`about-contact`）、设置页站点名与作者编辑、v2 空白站去除旧版升级误弹与外链编辑器校验。
 
 #### 原 S1～S7 排期与历史证据（保留，不作当前任务队列）
 
