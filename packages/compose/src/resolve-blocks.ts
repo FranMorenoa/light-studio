@@ -3,6 +3,7 @@ import type {
   Binding,
   BlockContentRequirement,
   BlockInputContract,
+  BlockResourceView,
   BlockInstance,
   BlockSourceSnapshot,
   Diagnostic,
@@ -16,6 +17,32 @@ import type {
 import { BlockDependencies, blockSnapshotDigest, valueDigest } from './block-dependencies.js';
 import { legacyCatalogMetadata, localized, resolveBinding } from './block-inputs.js';
 import { diagnostic } from './diagnostics.js';
+
+function findResource(
+  instance: BlockInstance,
+  snapshot: BlockSourceSnapshot,
+): BlockResourceView | undefined {
+  if (instance.source !== 'design') return undefined;
+  const family = instance.family ?? snapshot.project.site.styleFamily;
+  if (family === null) return undefined;
+  const candidates = snapshot.resources.filter(
+    (resource) =>
+      resource.blockId === instance.blockId &&
+      resource.blockVersion === instance.blockVersion &&
+      resource.variantId === instance.variantId,
+  );
+  return (
+    candidates.find(
+      (resource) =>
+        resource.styleFamilyId === family.id &&
+        resource.familyVersion === family.version &&
+        (resource.familyDigest === family.digest ||
+          (instance.family === undefined && resource.familyDigest === undefined)),
+    ) ??
+    // Retain the existing incompatible-family diagnostic for default-family snapshots.
+    (instance.family === undefined && candidates.length === 1 ? candidates[0] : undefined)
+  );
+}
 
 function compatibleBinding(contract: BlockInputContract, binding: Binding): boolean {
   if (contract.type === 'collection' || contract.type === 'works')
@@ -139,15 +166,7 @@ function resolveInstance(
     dependencies.merge(closed);
   };
 
-  const resource =
-    instance.source === 'design'
-      ? snapshot.resources.find(
-          (candidate) =>
-            candidate.blockId === instance.blockId &&
-            candidate.blockVersion === instance.blockVersion &&
-            candidate.variantId === instance.variantId,
-        )
-      : undefined;
+  const resource = findResource(instance, snapshot);
   dependencies.add(
     'content',
     `content/pages/${page.id}/instances/${instance.instanceId}/definition`,
@@ -156,6 +175,9 @@ function resolveInstance(
       blockId: instance.blockId,
       blockVersion: instance.blockVersion,
       variantId: instance.variantId,
+      ...(instance.source === 'design' && instance.family !== undefined
+        ? { family: instance.family }
+        : {}),
       params: instance.params,
       fallbacks: instance.source === 'design' ? (instance.fallbacks ?? {}) : {},
     },
@@ -290,8 +312,13 @@ function resolveInstance(
     }
   } else if (resource === undefined) emit('block.incompatible', { reason: 'resource-missing' });
   else {
-    const family = snapshot.project.site.styleFamily;
-    if (resource.styleFamilyId !== family.id || resource.familyVersion !== family.version)
+    const family = instance.family ?? snapshot.project.site.styleFamily;
+    if (
+      family === null ||
+      resource.styleFamilyId !== family.id ||
+      resource.familyVersion !== family.version ||
+      (resource.familyDigest !== undefined && resource.familyDigest !== family.digest)
+    )
       emit('block.incompatible', { reason: 'family' });
     if (!resource.pageKinds.includes(page.kind))
       emit('block.incompatible', { reason: 'page-kind' });
@@ -303,7 +330,7 @@ function resolveInstance(
       for (const field of parsed.fields) emit('block.params_invalid', { field, reason: 'schema' });
     dependencies.add(
       'templates',
-      `templates/blocks/${instance.blockId}/${instance.blockVersion}/${instance.variantId}/contract`,
+      `templates/blocks/${instance.family === undefined ? '' : instance.family.digest + '/'}${instance.blockId}/${instance.blockVersion}/${instance.variantId}/contract`,
       {
         digest: resource.digest,
         adapterVersion: resource.adapterVersion,
@@ -355,6 +382,12 @@ function resolveInstance(
     blockId: instance.blockId,
     blockVersion: instance.blockVersion,
     variantId: instance.variantId,
+    ...(resource === undefined
+      ? {}
+      : {
+          resourceDigest: resource.digest,
+          ...(resource.familyDigest === undefined ? {} : { familyDigest: resource.familyDigest }),
+        }),
     params,
     inputs,
     state,
@@ -419,7 +452,9 @@ export function resolvePageBlocks(
         return [
           {
             pageId: item.pageId,
-            label: localized(item.label, options.locale, snapshot.project.site.sourceLocale),
+            label:
+              localized(item.label, options.locale, snapshot.project.site.sourceLocale) ||
+              target.title,
             order: item.order,
             address,
           },
@@ -461,6 +496,8 @@ export function resolvePageBlocks(
           resource.blockId === block.blockId &&
           resource.blockVersion === block.blockVersion &&
           resource.variantId === block.variantId &&
+          resource.digest === block.resourceDigest &&
+          resource.familyDigest === block.familyDigest &&
           resource.admission === 'production-approved',
       ),
   );

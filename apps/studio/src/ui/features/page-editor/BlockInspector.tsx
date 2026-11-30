@@ -1,3 +1,4 @@
+import { blockCatalogKey } from './block-editor-model.js';
 import { useState } from 'react';
 import type { ReactElement } from 'react';
 import type { Binding, DesignBlockInstance, PageLayout } from '@psb/core-schema';
@@ -621,16 +622,18 @@ export function BlockInspector(props: {
       <label>
         {text.replace}
         <select
-          value={props.manifest?.blockId ?? ''}
+          value={props.manifest === undefined ? '' : blockCatalogKey(props.manifest)}
           onChange={(event) => {
-            const block = props.manifests.find((entry) => entry.blockId === event.target.value);
+            const block = props.manifests.find(
+              (entry) => blockCatalogKey(entry) === event.target.value,
+            );
             const first = block?.manifest.variants[0];
             if (block && first) props.onChange(replaceBlock(props.block, block, first.id));
           }}
         >
           <option value="">{text.choose}</option>
           {props.manifests.map((entry) => (
-            <option key={entry.blockId + entry.version} value={entry.blockId}>
+            <option key={blockCatalogKey(entry)} value={blockCatalogKey(entry)}>
               {localizedName(entry.manifest.name, props.options.locale)}
             </option>
           ))}

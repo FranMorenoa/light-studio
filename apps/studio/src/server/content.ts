@@ -18,7 +18,7 @@
  * 一条坏 YAML 不许把素材引用查询或删除判定整个打挂。
  */
 
-import { readFile } from 'node:fs/promises';
+import { readFile, unlink } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 
 import {
@@ -34,6 +34,7 @@ import {
   WorkSchema,
   type Asset,
   type PageV2,
+  type StyleFamilyReference,
   type Project,
   checkAddressFormat,
   graphemeCount,
@@ -532,6 +533,179 @@ async function createWorkInsideLock(
   return { ok: true, value: { id: workId } };
 }
 
+export interface AssignTopicInput {
+  readonly collectionId: string;
+  readonly mode: 'single' | 'series' | 'works';
+  readonly ids: readonly string[];
+}
+
+export async function assignTopic(
+  root: string | null,
+  input: AssignTopicInput,
+  deps: ImportDeps,
+): Promise<ContentResult<{ workIds: string[] }>> {
+  if (root === null) return preconditionFailure('not-a-project');
+  const outcome = await withWriteLock(
+    root,
+    { appVersion: deps.appVersion },
+    { waitSeconds: 0, purpose: 'block-project' },
+    async (): Promise<ContentResult<{ workIds: string[] }>> => {
+      try {
+        const document = await readProjectDocument(root);
+        if (!document.ok || document.value.kind !== 'v2')
+          return preconditionFailure('invalid-state');
+        const project = document.value.value;
+        const content = await loadContentTolerant(root, { skipPages: true });
+        if (content.issues.length > 0) return preconditionFailure('invalid-state');
+        const { assets, works, collections } = content.value;
+        const collection = collections.find((entry) => entry.id === input.collectionId);
+        if (collection === undefined || collection.withdrawn)
+          return failureOf({
+            errorKind: 'precondition',
+            precondition: { reason: 'not-found', path: COLLECTIONS_INDEX_REL },
+          });
+        const ids = [...new Set(input.ids)];
+        if (ids.length === 0) return preconditionFailure('invalid-state');
+        const images = new Map(
+          assets
+            .filter((asset) => asset.mime.startsWith('image/'))
+            .map((asset) => [asset.id, asset]),
+        );
+        const active = works.filter((work) => !work.withdrawn);
+        if (input.mode === 'works' && ids.some((id) => !active.some((work) => work.id === id)))
+          return failureOf({
+            errorKind: 'precondition',
+            precondition: { reason: 'not-found', path: 'content/works' },
+          });
+        if (input.mode !== 'works' && ids.some((id) => !images.has(id)))
+          return failureOf({
+            errorKind: 'precondition',
+            precondition: { reason: 'not-found', path: ASSETS_INDEX_REL },
+          });
+        const additions: Work[] = [];
+        const remember = (fields: object): string => {
+          const id = deps.newId();
+          additions.push(
+            WorkSchema.parse({
+              id,
+              text: {},
+              customFields: [],
+              createdAt: deps.now().toISOString(),
+              ...fields,
+            }),
+          );
+          return id;
+        };
+        let workIds: string[];
+        if (input.mode === 'works') workIds = ids;
+        else if (input.mode === 'series') {
+          const existing = active.find(
+            (work) =>
+              work.kind === 'series' &&
+              work.members.length === ids.length &&
+              work.members.every((id, index) => id === ids[index]),
+          );
+          workIds = [
+            existing?.id ??
+              remember({
+                kind: 'series',
+                title: SERIES_UNTITLED_TITLE,
+                members: ids,
+                coverAssetId: null,
+                sceneNotes: {},
+              }),
+          ];
+        } else {
+          workIds = ids.map(
+            (assetId) =>
+              active.find((work) => work.kind === 'single' && work.assetId === assetId)?.id ??
+              remember({ kind: 'single', assetId, title: images.get(assetId)?.title ?? '' }),
+          );
+        }
+
+        const collectionOriginal = await readFile(collectionsFilePath(root), 'utf8');
+        const rawCollections = JSON.parse(collectionOriginal.replace(/^\uFEFF/u, '')) as Record<
+          string,
+          unknown
+        >[];
+        const memberIds = [...new Set([...collection.workIds, ...workIds])];
+        const nextCollections = rawCollections.map((entry) =>
+          entry['id'] === collection.id ? { ...entry, workIds: memberIds } : entry,
+        );
+        for (const locale of project.site.locales) {
+          const addresses = (project.addresses[locale] ??= {});
+          const taken = new Set(Object.values(addresses));
+          for (const id of workIds) {
+            if (addresses[id] !== undefined) continue;
+            const address = nextFreeAddress(`work-${id.toLowerCase()}`, taken);
+            if (address === null) return preconditionFailure('invalid-state', PROJECT_FILE_NAME);
+            addresses[id] = address;
+            taken.add(address);
+          }
+        }
+
+        const changes = [
+          ...additions.map((work) => ({
+            path: join(worksDirPath(root), `${work.id}.md`),
+            next: writeFrontMatter(work, ''),
+            before: null,
+          })),
+          {
+            path: join(root, PROJECT_FILE_NAME),
+            next: canonicalJson({
+              ...(document.value.rawDocument as Record<string, unknown>),
+              addresses: project.addresses,
+            }),
+            before: document.value.rawText,
+          },
+          {
+            path: collectionsFilePath(root),
+            next: canonicalJson(nextCollections),
+            before: collectionOriginal,
+          },
+        ];
+        const written: typeof changes = [];
+        try {
+          for (const change of changes) {
+            if (change.next === change.before) continue;
+            const current = await readFile(change.path, 'utf8').catch((error: unknown) => {
+              if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
+              throw error;
+            });
+            if (current !== change.before) throw new Error('站点文件在归类期间被其他程序修改');
+            await writeTextAtomic(change.path, change.next);
+            written.push(change);
+          }
+        } catch (error) {
+          const recoveryErrors: unknown[] = [];
+          for (const change of written.reverse()) {
+            try {
+              if ((await readFile(change.path, 'utf8')) !== change.next)
+                throw new Error(change.path, { cause: error });
+              if (change.before === null) await unlink(change.path);
+              else await writeTextAtomic(change.path, change.before);
+            } catch (recoveryError) {
+              recoveryErrors.push(recoveryError);
+            }
+          }
+          if (recoveryErrors.length > 0)
+            return ioFailure(
+              new Error('归类失败，部分文件需要核对', {
+                cause: new AggregateError([error, ...recoveryErrors]),
+              }),
+            );
+          return ioFailure(error);
+        }
+        deps.onFilesWritten(written.map((change) => toPosix(relative(root, change.path))));
+        return { ok: true, value: { workIds } };
+      } catch (error) {
+        return ioFailure(error);
+      }
+    },
+  );
+  return outcome.ok ? outcome.value : failureOf(outcome.failure);
+}
+
 /**
  * —— POST /api/content/work/:id/delete：移入回收区，不是销毁 ——
  *
@@ -553,16 +727,17 @@ export async function deleteWork(
   if (!ID_PATTERN.test(rawId)) {
     return idShapeFailure(rawId);
   }
-  const outcome = await withWriteLock(
-    root,
-    { appVersion: deps.appVersion },
-    { waitSeconds: 0 },
-    () => deleteWorkInsideLock(root, rawId, deps),
-  );
-  if (!outcome.ok) {
-    return failureOf(outcome.failure);
+  try {
+    const outcome = await withWriteLock(
+      root,
+      { appVersion: deps.appVersion },
+      await pageWriteOptions(root),
+      () => deleteWorkInsideLock(root, rawId, deps),
+    );
+    return outcome.ok ? outcome.value : failureOf(outcome.failure);
+  } catch (error) {
+    return ioFailure(error);
   }
-  return outcome.value;
 }
 
 /**
@@ -747,16 +922,17 @@ export async function deleteCollection(
   if (!ID_PATTERN.test(rawId)) {
     return idShapeFailure(rawId);
   }
-  const outcome = await withWriteLock(
-    root,
-    { appVersion: deps.appVersion },
-    { waitSeconds: 0 },
-    () => deleteCollectionInsideLock(root, rawId, deps),
-  );
-  if (!outcome.ok) {
-    return failureOf(outcome.failure);
+  try {
+    const outcome = await withWriteLock(
+      root,
+      { appVersion: deps.appVersion },
+      await pageWriteOptions(root),
+      () => deleteCollectionInsideLock(root, rawId, deps),
+    );
+    return outcome.ok ? outcome.value : failureOf(outcome.failure);
+  } catch (error) {
+    return ioFailure(error);
   }
-  return outcome.value;
 }
 
 async function deleteCollectionInsideLock(
@@ -2010,60 +2186,72 @@ async function setHomePageInsideLock(
   // 逐页指名；零写盘，页面文件、地址、导航、Git 全部原样。
   // 接任只校验两张受影响页面实际引用的设计板块（id + 精确版本 + 变体）；同族内
   // 未被本站引用的板块即使 block.json 坏了也不参与（返修 F，ADR-0087 / D-243）。
-  const affectedBlocks = pagesV2
-    .filter((page) => page.id === target.id || page.id === currentHome?.id)
-    .flatMap((page) => page.layout.blocks)
-    .map((block) => ({
-      blockId: block.blockId,
-      version: block.blockVersion,
-      variantId: block.variantId,
-    }));
-  const familyResult = await readProductionFamily(
-    deps.productionStyleFamilyRoots ?? [],
-    project.site.styleFamily,
-    affectedBlocks,
-  );
-  if (!familyResult.ok) {
-    return familyResult;
-  }
-  const family = familyResult.value ?? undefined;
-  const pageKindsByBlock = new Map(
-    family === undefined
-      ? []
-      : family.blocks.map(
-          (block) => [`${block.blockId}@${block.version}`, block.manifest.pageKinds] as const,
-        ),
-  );
   const incompatible: IncompatiblePageBlocks[] = [];
-  const collectIncompatible = (pageId: string, nextKind: 'home' | 'custom'): void => {
-    // 版本门已保证全部页面为 v2；此处从 v2 子集按 id 取页（target 停留在
-    // Page | PageV2 联合上，板块校验只认 v2 的 layout.blocks）。
-    const page = pagesV2.find((entry) => entry.id === pageId);
-    if (page === undefined) {
-      return;
+  const families = new Map<
+    string,
+    {
+      reference: StyleFamilyReference;
+      blocks: Array<{ blockId: string; version: string; variantId: string }>;
     }
+  >();
+  const affected = pagesV2.filter((page) => page.id === target.id || page.id === currentHome?.id);
+  for (const page of affected)
+    for (const block of page.layout.blocks) {
+      if (block.source !== 'design') continue;
+      const reference = block.family ?? project.site.styleFamily;
+      if (reference === null) continue;
+      const group = families.get(reference.digest) ?? { reference, blocks: [] };
+      group.blocks.push({
+        blockId: block.blockId,
+        version: block.blockVersion,
+        variantId: block.variantId,
+      });
+      families.set(reference.digest, group);
+    }
+  const manifests = new Map<string, readonly string[]>();
+  let defaultUnavailable = false;
+  if (families.size === 0 && project.site.styleFamily !== null) {
+    const result = await readProductionFamily(
+      deps.productionStyleFamilyRoots ?? [],
+      project.site.styleFamily,
+      [],
+    );
+    if (!result.ok) return result;
+    defaultUnavailable = result.value === null;
+  }
+  for (const { reference, blocks } of families.values()) {
+    const result = await readProductionFamily(
+      deps.productionStyleFamilyRoots ?? [],
+      reference,
+      blocks,
+    );
+    if (!result.ok) return result;
+    for (const block of result.value?.blocks ?? [])
+      manifests.set(
+        `${reference.digest}/${block.blockId}/${block.version}`,
+        block.manifest.pageKinds,
+      );
+  }
+  for (const page of affected) {
+    const kind = page.id === target.id ? 'home' : 'custom';
     const blocks = page.layout.blocks
       .filter((block) => {
-        const pageKinds = pageKindsByBlock.get(`${block.blockId}@${block.blockVersion}`);
-        return pageKinds === undefined || !pageKinds.includes(nextKind);
+        if (block.source !== 'design') return true;
+        const reference = block.family ?? project.site.styleFamily;
+        return !manifests
+          .get(`${reference?.digest}/${block.blockId}/${block.blockVersion}`)
+          ?.includes(kind);
       })
       .map((block) => block.blockId);
-    if (blocks.length > 0) {
-      incompatible.push({ pageId: page.id, blocks });
-    }
-  };
-  collectIncompatible(target.id, 'home');
-  if (currentHome !== undefined) {
-    collectIncompatible(currentHome.id, 'custom');
+    if (blocks.length > 0) incompatible.push({ pageId: page.id, blocks });
   }
-  if (family === undefined || incompatible.length > 0) {
+  if (defaultUnavailable || incompatible.length > 0)
     return {
       ok: false,
       errorKind: 'precondition',
       precondition: { reason: 'invalid-state', path: sourceRelative },
       incompatible,
     };
-  }
 
   // —— 站点入口语言集合（§7.2.4 第 4 条；地址表键就是语言，逐表物理判定）——
   const addressLocales = Object.keys(project.addresses);

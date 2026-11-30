@@ -73,7 +73,7 @@ export function BlocksStyleCard(props: {
           : (props.site.styleFamily?.id ?? props.site.preset ?? text.unknown)}
       </p>
       <a href="#/pages">{text.openPages}</a>
-      {props.site.styleFamily === undefined ? (
+      {props.site.styleFamily == null ? (
         <div>
           <p>{text.upgradeHint}</p>
           <button

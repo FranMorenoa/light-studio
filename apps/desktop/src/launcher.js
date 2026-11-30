@@ -6,6 +6,7 @@
  */
 'use strict';
 
+const template = document.getElementById('site-template');
 const createButton = document.getElementById('create');
 const openButton = document.getElementById('open');
 const statusLine = document.getElementById('status');
@@ -14,6 +15,7 @@ const errorLine = document.getElementById('error');
 function setBusy(busy) {
   createButton.disabled = busy;
   openButton.disabled = busy;
+  template.disabled = busy;
 }
 
 function setStatus(text) {
@@ -42,7 +44,7 @@ async function run(action) {
   try {
     result =
       action === 'create'
-        ? await window.psbDesktop.createProject()
+        ? await window.psbDesktop.createProject(template.value)
         : await window.psbDesktop.openSiteFromLauncher();
   } catch (error) {
     setStatus('');

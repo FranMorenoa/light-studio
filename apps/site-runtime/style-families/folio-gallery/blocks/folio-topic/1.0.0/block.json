@@ -1,0 +1,85 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 3,
+  "id": "folio-topic",
+  "version": "1.0.0",
+  "styleFamilyId": "folio-gallery",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "主题入口",
+    "en-US": "Topic link"
+  },
+  "category": "portfolio",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "original-site-template-2026-11",
+    "archiveKey": "folio-gallery/blocks/folio-topic/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original HTML and CSS authored for this project. System fonts only. No external media or code."
+    },
+    "sourceSha256": {
+      "index.html": "d599303f1963652926ad07318d9834038d6a1a95d7f55bf845864c289abcfa3c",
+      "style.css": "e596515c8c507fa3eb89be8a520699ef073b7e0462b70cb266d47ea8f9eb0ef2"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "fields": ["title"]
+    },
+    {
+      "name": "cover",
+      "type": "assets",
+      "required": false,
+      "role": "content",
+      "localizable": false
+    },
+    {
+      "name": "destination",
+      "type": "links",
+      "required": true,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "d599303f1963652926ad07318d9834038d6a1a95d7f55bf845864c289abcfa3c",
+          "bytes": 217
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "e596515c8c507fa3eb89be8a520699ef073b7e0462b70cb266d47ea8f9eb0ef2",
+          "bytes": 657
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "capabilities": {
+        "provides": []
+      }
+    }
+  ],
+  "digest": "504c8ead45644466de2333073e60847b97d57c49fbd2199f3c551372067ee8ce"
+}

@@ -186,8 +186,8 @@ interface PublishEnvelope {
   readonly value?: { readonly taskId?: string };
 }
 
-describe('POST /api/publish：合法 v2 / 未来版本 → 202 接受 + task.done(version)', () => {
-  it('S-ST-V2 合法 v2（先写盘后打开）：202 + taskId → task.done ok:false errorKind=version', async () => {
+describe('POST /api/publish：混版页与未来版本在任务内拒绝', () => {
+  it('S-ST-V2 v2 项目文档与 v1 页面混合：202 + taskId → task.done(schema)', async () => {
     const root = await copyTypical('pbr-studio-v2');
     await writeLegalV2(root);
     const server = await startServer(root);
@@ -207,16 +207,16 @@ describe('POST /api/publish：合法 v2 / 未来版本 → 202 接受 + task.don
         const taskId = envelope.value?.taskId ?? '';
         expect(taskId).not.toBe('');
 
-        // 任务信封：版本门在任务内拒绝（与 internal(stage=http) 是两层，不合并）。
+        // 任务信封带出混版页面的拒绝。
         const done = await sse.next(
           (event) => event.type === 'task.done' && event['taskId'] === taskId,
         );
         expect(done['ok']).toBe(false);
-        expect(done['errorKind']).toBe('version');
+        expect(done['errorKind']).toBe('schema');
         // 失败 task.done 的当前实现形状（无 publish 标记、无 artifacts）。
         expect(Object.keys(done).sort()).toEqual(['errorKind', 'ok', 'taskId', 'type']);
 
-        // 五轴：version 在取锁前拒绝——源零变化、无产物、无锁、无 Git。
+        // 五轴：混版在取锁前拒绝，源零变化、无产物、无锁、无 Git。
         expectRejectedAxes(root, before, snapshot(root));
       } finally {
         await sse.close();

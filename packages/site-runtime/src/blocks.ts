@@ -59,7 +59,9 @@ function imageView(value: unknown): ComposedImage | undefined {
     : undefined;
 }
 
-function contentItems(value: unknown): Array<{ image: ComposedImage; title: string }> {
+function contentItems(
+  value: unknown,
+): Array<{ image: ComposedImage; title: string; href?: string }> {
   const image = imageView(value);
   if (image !== undefined) return [{ image, title: image.alt }];
   if (Array.isArray(value)) return value.flatMap(contentItems);
@@ -69,8 +71,21 @@ function contentItems(value: unknown): Array<{ image: ComposedImage; title: stri
     return entry['images'].flatMap(contentItems).map((item) => ({
       ...item,
       title: typeof entry['title'] === 'string' ? entry['title'] : item.title,
+      ...(typeof entry['href'] === 'string' ? { href: entry['href'] } : {}),
     }));
   return ['members', 'cover'].flatMap((key) => contentItems(entry[key]));
+}
+
+function localBlockHref(page: BlockPageView, href: string): string {
+  const root = page.basePath + '/';
+  const hash = href.indexOf('#');
+  const path = hash === -1 ? href : href.slice(0, hash);
+  if (!path.startsWith(root) || !path.endsWith('/')) throw new Error('Invalid block link');
+  const address = path.slice(root.length).replace(/\/$/u, '');
+  return (
+    blockHref(page, (address === '' ? '' : address + '/') + 'index.html') +
+    (hash === -1 ? '' : href.slice(hash))
+  );
 }
 
 function diagnostic(page: BlockPageView, block: ResolvedBlock, reason: string): Diagnostic {
@@ -189,8 +204,27 @@ export function renderBlock(input: {
     .map((item) => {
       const file = item.image.files[0];
       if (file === undefined) throw new Error('Missing resolved image');
-      return { image: blockHref(page, file.path), alt: item.image.alt, title: item.title };
+      return {
+        image: blockHref(page, file.path),
+        alt: item.image.alt,
+        title: item.title,
+        ...(item.href === undefined ? {} : { href: localBlockHref(page, item.href) }),
+      };
     });
+  const text: Record<string, string> = Object.create(null) as Record<string, string>;
+  const links: Record<string, string> = Object.create(null) as Record<string, string>;
+  for (const contract of bundle.resource.inputs) {
+    const value = block.inputs[contract.name]?.value;
+    if (contract.type === 'text' && typeof value === 'string') text[contract.name] = value;
+    if (contract.type === 'context')
+      for (const [field, fieldValue] of Object.entries(record(value) ?? {}))
+        if (typeof fieldValue === 'string') text[`${contract.name}.${field}`] = fieldValue;
+    if (contract.type === 'links' && Array.isArray(value)) {
+      const link = record(value[0]);
+      if (typeof link?.['href'] === 'string')
+        links[contract.name] = localBlockHref(page, link['href']);
+    }
+  }
   const urls = Object.fromEntries(
     Object.entries(bundle.files ?? {}).map(([source, file]) => [
       source,
@@ -200,6 +234,8 @@ export function renderBlock(input: {
   const prepared = prepareBlockMarkup(bundle.bundle, {
     instanceId: 'i-' + block.instanceId,
     items,
+    text,
+    links,
     adapted: bundle.resource.adapterVersion === 'w16-s3-content-v1',
     assetUrls: urls,
   });
@@ -316,7 +352,11 @@ export function renderBlockPage(input: {
         (candidate) =>
           candidate.resource.blockId === block.blockId &&
           candidate.resource.blockVersion === block.blockVersion &&
-          candidate.resource.variantId === block.variantId,
+          candidate.resource.variantId === block.variantId &&
+          (block.resourceDigest === undefined ||
+            candidate.resource.digest === block.resourceDigest) &&
+          (block.familyDigest === undefined ||
+            candidate.resource.familyDigest === block.familyDigest),
       );
       if (
         bundle === undefined ||
@@ -391,6 +431,7 @@ export function renderBlockPage(input: {
         locale: page.locale,
         title: page.title,
         href: blockHref(page, 'index.html'),
+        heading: false,
       }),
     );
   let boot: BlockOutputFile | undefined;

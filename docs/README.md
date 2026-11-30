@@ -124,6 +124,8 @@ status: living
 - [W16 F1-B 桌面首启：新建/打开启动页与共用 v2 初始化](adr/0088-w16-f1b-desktop-single-site-init.md) —— 桌面首启只在没有 --project 且没有有效最近项目时显示「新建站点／打开站点」启动页；新建复用 @psb/skill-cli 的同一 runInit（开发态 scripts/psb.mjs、安装包内核 --init-mode），成功以 v2 + 恰好 1 个 Git 首提交复核，取消/失败留在启动页；随包 Git 未定，本片只做进程 PATH 隔离，不声称无预装 Git 已实测
 - [W16 F1-B 第三批首片返修：桌面安全建站、随包 Git 与同站 AI 接手](adr/0089-w16-f1b-desktop-safety-bundled-git-and-handoff.md) —— 修复桌面超时清理与 init 取锁竞态两条误删路径；Windows 安装版随包 MinGit 2.55.0.5 作为应用私有运行时（固定来源、SHA-256、许可与升级口径），提交身份与签名按命令作用域管理；正式命令入口 resources/bin/psb.cmd 在桌面关闭后从站点目录接手，AI 说明由本机生成；接替 ADR-0088 中 D-248 的随包 Git 阻断
 - [ADR-0090 · 检查导出网站（W16）](adr/0090-w16-export-site-check.md)
+- [ADR-0091 整站搭配与板块来源](adr/0091-site-template-recipes.md)
+- [ADR-0092 默认命令创建空白站](adr/0092-default-init-blank.md)
 
 ## 开发与发布（dev/）
 
@@ -135,6 +137,7 @@ status: living
 - [并行工作树](dev/parallel-worktrees.md) —— 什么时候值得拆工作树、目录与分支怎么命名、每个树的硬边界、一轮结束必须写什么、主会话怎么汇流并删树
 - [发布验收单（桌面安装包）](dev/release-acceptance.md) —— 桌面安装包的自动化验收证据与人工待办清单——版本化产物、清单哈希、冒烟、静默安装/卸载；SmartScreen、托盘菜单、系统通知等只能人工确认的项不写 PASS
 - [发布流程](dev/release.md) —— 主干与合并动作、changesets fixed 的六步发版、热修、回滚、0.x 版本号语义、release note 面向用户的写法，以及桌面安装包的版本化输出与产物清单
+- [整站模板阶段计划 · 摄影作品集](dev/site-template-stage-plan.md)
 - [阶段 2 第一波：Studio 壳、预览与 ui-kit 的并行方案](dev/studio-wave-plan.md) —— 第一波切成「ui-kit 外观层 / Studio 本地服务 / Studio 界面壳」三棵树并行，外加一个必须先落地的共享脚手架提交与一个汇流后的预览串行片；给出写范围、依赖、合并顺序、门禁与不可并行的理由
 - [测试策略（G-09）](dev/testing.md) —— 摄影建站工具的测试分层、三样本项目、写死的 e2e 清单、过期与事务的注入式验证、Windows 专项、只读模式与快测时限预算
 - [工具链与版本锁定（G-10）](dev/toolchain.md) —— 这家仓库用哪个运行时、哪个包管理器、每个关键依赖锁在哪个版本、为什么锁在这里，以及什么条件下才允许升

@@ -15,7 +15,7 @@
  *    future 版本与形状非法 v2 旧行为是 `total=0`，修复后必须仍是 0；
  * 3. 全部失败层原样保持：坏 JSON / 非法 v1 形状仍是 HTTP 层 `internal(stage=http)`
  *    无任务；非法 v2 仍是 202 + 任务内失败（**不**变成锁外 HTTP 异常）；合法 v2
- *    发布仍被版本门拒绝（`task.done version`）。
+ *    项目文档与 v1 页面混搭时在发布任务内报 `schema`。
  *
  * 打开时序（精确说明）：合法 v2 在 open 之前写盘（`writeProjectV2` 真实校验 +
  * `readProjectDocument` 复核）；坏 JSON / 非法形状走「先合法打开 v1，再外部改盘」
@@ -372,7 +372,7 @@ describe('合法 v2：任务进度分母 = 声明语言数（G12 修复点）', 
     }
   });
 
-  it('T2 publish：queued/precheck total=2 done=0 → task.done{ok:false,errorKind:version}，五轴零写', async () => {
+  it('T2 publish：混版页仍报声明的语言数，随后 task.done(schema)，五轴零写', async () => {
     const root = await copyTypical('tpt-v2-publish');
     await writeLegalV2(root, ['zh-CN', 'en-US']);
     const server = await startServer(root);
@@ -388,9 +388,8 @@ describe('合法 v2：任务进度分母 = 声明语言数（G12 修复点）', 
         expect(status).toBe(202);
         expect(queued).toMatchObject({ phase: 'queued', done: 0, total: 2 });
         expect(precheck).toMatchObject({ phase: 'precheck', done: 0, total: 2 });
-        // 进度正确 ≠ 发布权限开放：版本门仍在任务内拒绝。
         expect(done.ok).toBe(false);
-        expect(done.errorKind).toBe('version');
+        expect(done.errorKind).toBe('schema');
         expect(Object.keys(done).sort()).toEqual(['errorKind', 'ok', 'taskId', 'type']);
         expectRejectedAxes(root, before, snapshot(root));
       } finally {
@@ -747,7 +746,7 @@ describe('E：失败层保持（控制例，修复不得前移/吞并任何失�
         expect(queued).toMatchObject({ phase: 'queued', done: 0, total: 0 });
         expect(precheck).toMatchObject({ phase: 'precheck', done: 0, total: 0 });
         expect(done.ok).toBe(false);
-        expect(done.errorKind).toBe(path === '/api/build' ? 'internal' : 'version');
+        expect(done.errorKind).toBe('internal');
         expectRejectedAxes(root, before, snapshot(root));
       } finally {
         await sse.close();
@@ -761,7 +760,7 @@ describe('E：失败层保持（控制例，修复不得前移/吞并任何失�
     await invalidV2Task('tpt-badv2-build', '/api/build');
   });
 
-  it('E4b 非法 v2 → publish：202 + 任务内 version（版本门先于形状校验）', async () => {
+  it('E4b 非法 v2 → publish：202 + 任务内 internal（和板块构建共用读取）', async () => {
     await invalidV2Task('tpt-badv2-publish', '/api/publish');
   });
 });

@@ -522,20 +522,13 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
   if (state.status === 'ready' && state.draft.layout !== undefined) {
     const pageKind = props.pages?.find((page) => page.id === props.pageId)?.kind ?? 'custom';
     const family = props.styleFamily;
-    const blocks = filterBlockCatalog(catalog.blocks.families, family, pageKind);
-    const compositions =
-      family === undefined
-        ? []
-        : (catalog.compositions.families
-            .find(
-              (entry) =>
-                entry.id === family.id &&
-                entry.version === family.version &&
-                entry.digest === family.digest,
-            )
-            ?.compositions.filter((entry) =>
-              entry.recipe.pageKinds.some((kind) => kind === pageKind),
-            ) ?? []);
+    const blocks = filterBlockCatalog(catalog.blocks.families, family, pageKind, true);
+    const compositions = catalog.compositions.families.flatMap(
+      ({ id, version, digest, compositions }) =>
+        compositions
+          .filter((entry) => entry.recipe.pageKinds.some((kind) => kind === pageKind))
+          .map((entry) => ({ ...entry, family: { id, version, digest } })),
+    );
     return (
       <BlockEditorView
         state={state}

@@ -13,6 +13,7 @@ import {
   createCollection,
   createPage,
   createWork,
+  assignTopic,
   deleteCollection,
   deletePage,
   deleteWork,
@@ -1066,6 +1067,39 @@ export async function handleRequest(
               ...(order === undefined ? {} : { order }),
               ...(inNavigation === undefined ? {} : { inNavigation }),
             },
+            deps.service.importDeps,
+          ),
+        );
+      });
+      return;
+    case '/api/content/collection/assign':
+      await respondWrite(res, req, method, pathname, async (body) => {
+        if (!isRecord(body)) {
+          sendEnvelope(res, usageFailure('body', 'object', describeType(body)));
+          return;
+        }
+        const collectionId = body['collectionId'];
+        const mode = body['mode'];
+        const ids: unknown = body['ids'];
+        if (
+          typeof collectionId !== 'string' ||
+          (mode !== 'single' && mode !== 'series' && mode !== 'works')
+        ) {
+          sendEnvelope(
+            res,
+            usageFailure('collectionId/mode', 'collection id and assignment mode', 'invalid'),
+          );
+          return;
+        }
+        if (!Array.isArray(ids) || ids.length === 0 || ids.some((id) => typeof id !== 'string')) {
+          sendEnvelope(res, usageFailure('ids', 'non-empty string array', 'invalid'));
+          return;
+        }
+        sendEnvelope(
+          res,
+          await assignTopic(
+            deps.service.root,
+            { collectionId, mode, ids: ids as string[] },
             deps.service.importDeps,
           ),
         );

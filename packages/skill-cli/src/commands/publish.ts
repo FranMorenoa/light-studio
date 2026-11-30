@@ -33,12 +33,14 @@ import { sha256Hex } from '@psb/media';
 import { canonicalJson, scopeDigest } from '@psb/project-io';
 import { createDiagnostic } from '@psb/validation';
 
+import { isBlockProject } from '../block-source.js';
 import { diagnosticsError, preconditionError, usageError, type CliFailure } from '../errors.js';
 import { withWriteLock } from '../lock.js';
 import { loadLayers, type ProjectLayers } from '../project.js';
 import type { CommandContext, CommandOutcome } from '../types.js';
 import { failed, succeeded } from '../types.js';
 import type { GlobalArgs, PublishArgs } from '../args.js';
+import { runBlockBuild } from './block-build.js';
 import {
   DIST_DIR,
   ENCODER,
@@ -176,6 +178,37 @@ export async function runPublish(
   const root = global.root;
 
   try {
+    if (await isBlockProject(root)) {
+      if (publish.excludes.length > 0)
+        return failed(
+          usageError({
+            arg: '--exclude',
+            expected: '板块站请在作品或页面中撤下内容',
+            received: '--exclude',
+          }),
+        );
+      const publishId = ctx.deps.newId();
+      return await runBlockBuild(ctx, {
+        global,
+        build: { locales: publish.locales, preview: false, allowPartial: false },
+        publish: {
+          id: publishId,
+          record: async (plan, directory) => {
+            const previousPublishId = (await readPublishRecord(directory))?.publishId ?? null;
+            const record: PublishRecord = {
+              publishId,
+              buildId: plan.manifest.buildId,
+              publishedAt: plan.manifest.builtAt,
+              previousPublishId,
+              manifestDigest: sha256Hex(ENCODER.encode(serializeManifest(plan.manifest))),
+              blocking: [],
+              excluded: [],
+            };
+            return { previousPublishId, content: canonicalJson(record) };
+          },
+        },
+      });
+    }
     // 1. 版本闸 + 读盘（同 build；`loadLayers` 内部先跑版本门，过新直接 6）。
     const layers = await loadLayers(root);
     if (!layers.ok) {

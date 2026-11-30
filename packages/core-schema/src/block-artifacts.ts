@@ -45,6 +45,7 @@ export interface BlockResourceView {
   readonly variantId: string;
   readonly styleFamilyId: string;
   readonly familyVersion: string;
+  readonly familyDigest?: string;
   readonly digest: string;
   readonly adapterVersion: string;
   readonly admission: 'production-approved' | 'review-only';
@@ -125,6 +126,8 @@ export interface ResolvedBlock {
   readonly blockId: string;
   readonly blockVersion: string;
   readonly variantId: string;
+  readonly resourceDigest?: string;
+  readonly familyDigest?: string;
   readonly params: Params;
   readonly inputs: Readonly<Record<string, ResolvedBlockInput>>;
   readonly state: 'ready' | 'neutral-empty' | 'neutral-insufficient' | 'blocked';

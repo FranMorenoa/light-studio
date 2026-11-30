@@ -11,12 +11,13 @@
  * 阻塞项给机器字段（code / target）与按 code 查表的可读句子；实体目标给
  * 「去处理」，文件级目标给「复制路径」，有壳桥时才给「在文件夹中显示」。
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Badge, ConfirmDialog, InlineAlert, SurfaceCard, Toast } from '@psb/ui-kit';
 
 import { interpolate, messages } from '../../app/messages.js';
 import type { StudioClient } from '../../data/client.js';
+import type { BuildEvent } from '../../data/build-events.js';
 import type { PublishRecordPayload } from '../../data/types.js';
 import {
   canPublish,
@@ -64,7 +65,10 @@ export function PublishPanel(props: PublishPanelProps): ReactElement {
   const [precheck, setPrecheck] = useState<PrecheckState>(initialPrecheck);
   const [action, setAction] = useState<PublishActionState>(initialPublishAction);
   const [record, setRecord] = useState<RecordState>(initialRecord);
-  const [taskId, setTaskId] = useState<string | null>(null);
+  const task = useRef<{
+    id: string | null;
+    events: Exclude<BuildEvent, { type: 'preview.ready' }>[];
+  } | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [copiedPath, setCopiedPath] = useState<string | null>(null);
   const [exportState, setExportState] = useState<ExportState>(initialExportState);
@@ -139,18 +143,36 @@ export function PublishPanel(props: PublishPanelProps): ReactElement {
       return;
     }
     setConfirmOpen(false);
-    void client.publish().then((result) => {
-      if (!result.ok) {
-        setAction({
-          status: 'failed',
-          errorKind: result.errorKind,
-          ...(result.precondition === undefined ? {} : { reason: result.precondition.reason }),
-        });
-        return;
-      }
-      setTaskId(result.value.taskId);
-      setAction({ status: 'running', phase: 'queued', done: 0, total: 1 });
-    });
+    const started: NonNullable<typeof task.current> = { id: null, events: [] };
+    task.current = started;
+    const queued: PublishActionState = { status: 'running', phase: 'queued', done: 0, total: 1 };
+    setAction(queued);
+    void client
+      .publish()
+      .then((result) => {
+        if (!result.ok) {
+          task.current = null;
+          setAction({
+            status: 'failed',
+            errorKind: result.errorKind,
+            ...(result.precondition === undefined ? {} : { reason: result.precondition.reason }),
+          });
+          return;
+        }
+        const id = result.value.taskId;
+        started.id = id;
+        const buffered = started.events.splice(0);
+        setAction(
+          buffered.reduce<PublishActionState>(
+            (state, event) => reducePublishEvent(state, id, event),
+            queued,
+          ),
+        );
+      })
+      .catch(() => {
+        task.current = null;
+        setAction({ status: 'failed', errorKind: 'env' });
+      });
   }, [action, client, precheck]);
 
   useEffect(
@@ -159,13 +181,13 @@ export function PublishPanel(props: PublishPanelProps): ReactElement {
         if (event.type !== 'task.progress' && event.type !== 'task.done') {
           return;
         }
-        const current = taskId;
-        if (current === null) {
-          return;
-        }
-        setAction((previous) => reducePublishEvent(previous, current, event));
+        const current = task.current;
+        if (current === null) return;
+        const id = current.id;
+        if (id === null) current.events.push(event);
+        else setAction((previous) => reducePublishEvent(previous, id, event));
       }),
-    [client, taskId],
+    [client],
   );
 
   const openTarget = useCallback((kind: string, id: string): void => {

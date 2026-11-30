@@ -6,6 +6,8 @@ import type {
   BlockResourceView,
   BlockSourceSnapshot,
   Diagnostic,
+  DesignBlockInstance,
+  StyleFamilyReference,
   ScopedSourceFile,
   PageV2,
 } from '@psb/core-schema';
@@ -153,27 +155,37 @@ export async function loadBlockSource(
   const activePages = pages.filter(
     (page) => !page.withdrawn && (page.kind !== 'detail-preset' || hasDetails),
   );
-  if (
-    options.resources === undefined &&
-    activePages.some((page) => page.layout.blocks.some((block) => block.source === 'design'))
-  ) {
-    const reference = document.value.value.site.styleFamily;
+  const groups = new Map<
+    string,
+    { reference: StyleFamilyReference; pageId: string; blocks: DesignBlockInstance[] }
+  >();
+  if (options.resources === undefined)
+    for (const page of activePages)
+      for (const instance of page.layout.blocks) {
+        if (instance.source !== 'design') continue;
+        const reference = instance.family ?? project.site.styleFamily;
+        if (reference === null) continue; // The resolver reports the missing source on the block.
+        const key = `${reference.id}/${reference.version}/${reference.digest}`;
+        const group = groups.get(key);
+        if (group === undefined)
+          groups.set(key, { reference, pageId: page.id, blocks: [instance] });
+        else group.blocks.push(instance);
+      }
+
+  const productionFamilies = new Map<string, string>();
+  if (groups.size > 0)
+    for (const candidate of options.productionStyleFamilyRoots ?? []) {
+      const result = await loadStyleFamily(createNodeResourceSource(candidate));
+      if (result.ok && result.value.provenance.status === 'approved') {
+        const { id, version, digest } = result.value;
+        productionFamilies.set(`${id}/${version}/${digest}`, candidate);
+      }
+    }
+
+  for (const [key, { reference, pageId, blocks }] of groups) {
     let resourceRoot = join(root, 'templates', 'style-families', reference.id, reference.version);
     if (options.productionStyleFamilyRoots !== undefined) {
-      resourceRoot = '';
-      for (const candidate of options.productionStyleFamilyRoots) {
-        const candidateFamily = await loadStyleFamily(createNodeResourceSource(candidate));
-        if (
-          candidateFamily.ok &&
-          candidateFamily.value.id === reference.id &&
-          candidateFamily.value.version === reference.version &&
-          candidateFamily.value.digest === reference.digest &&
-          candidateFamily.value.provenance.status === 'approved'
-        ) {
-          resourceRoot = candidate;
-          break;
-        }
-      }
+      resourceRoot = productionFamilies.get(key) ?? '';
       if (resourceRoot === '')
         return {
           ok: false,
@@ -184,10 +196,7 @@ export async function loadBlockSource(
                 code: 'block.incompatible',
                 severity: 'error',
                 params: { blockId: reference.id, reason: 'family-unavailable' },
-                target: {
-                  kind: 'page',
-                  id: options.pageOverride?.id ?? activePages[0]?.id ?? 'project',
-                },
+                target: { kind: 'page', id: options.pageOverride?.id ?? pageId },
               },
             ],
           },
@@ -210,90 +219,90 @@ export async function loadBlockSource(
           id: `templates/style-families/${reference.id}/${reference.version}/family.json`,
         },
       });
+    } else if (family.value.provenance.status !== 'approved') {
+      diagnostics.push({
+        code: 'block.invalid_manifest',
+        severity: 'error',
+        params: { blockId: reference.id, field: 'provenance', reason: 'not-registered' },
+        target: { kind: 'artifact', id: 'family.json' },
+      });
     } else {
-      if (family.value.provenance.status !== 'approved')
-        diagnostics.push({
-          code: 'block.invalid_manifest',
-          severity: 'error',
-          params: { blockId: reference.id, field: 'provenance', reason: 'not-registered' },
-          target: { kind: 'artifact', id: 'family.json' },
-        });
       const loaded = new Set<string>();
-      for (const page of activePages)
-        for (const instance of page.layout.blocks) {
-          if (instance.source !== 'design') continue;
-          const key = `${instance.blockId}/${instance.blockVersion}/${instance.variantId}`;
-          if (loaded.has(key)) continue;
-          loaded.add(key);
-          const block = await loadBlock(source, {
-            blockId: instance.blockId,
-            version: instance.blockVersion,
-            variantId: instance.variantId,
-          });
-          if (!block.ok) {
-            diagnostics.push(...block.diagnostics);
-            continue;
-          }
-          const prefix = `templates/style-families/${reference.id}/${reference.version}`;
-          const files: ScopedSourceFile[] = block.value.files.map((file) => ({
-            path: `${prefix}/blocks/${instance.blockId}/${instance.blockVersion}/${file.path}`,
-            scope: 'templates',
-            sha256: file.sha256,
-          }));
-          files.push({
-            path: `${prefix}/tokens`,
-            scope: 'templates',
-            sha256: computeManifestDigest(family.value.tokens),
-          });
-          for (const used of block.value.manifest.fonts) {
-            const font = family.value.fonts.find((candidate) => candidate.id === used.id);
-            if (font !== undefined) {
+      const exact = blocks.some((instance) => instance.family !== undefined);
+      for (const instance of blocks) {
+        const blockKey = `${instance.blockId}/${instance.blockVersion}/${instance.variantId}`;
+        if (loaded.has(blockKey)) continue;
+        loaded.add(blockKey);
+        const block = await loadBlock(source, {
+          blockId: instance.blockId,
+          version: instance.blockVersion,
+          variantId: instance.variantId,
+        });
+        if (!block.ok) {
+          diagnostics.push(...block.diagnostics);
+          continue;
+        }
+        const prefix = `templates/style-families/${exact ? key : `${reference.id}/${reference.version}`}`;
+        const files: ScopedSourceFile[] = block.value.files.map((file) => ({
+          path: `${prefix}/blocks/${instance.blockId}/${instance.blockVersion}/${file.path}`,
+          scope: 'templates',
+          sha256: file.sha256,
+        }));
+        files.push({
+          path: `${prefix}/tokens`,
+          scope: 'templates',
+          sha256: computeManifestDigest(family.value.tokens),
+        });
+        for (const used of block.value.manifest.fonts) {
+          const font = family.value.fonts.find((candidate) => candidate.id === used.id);
+          if (font !== undefined) {
+            files.push({
+              path: `${prefix}/${font.path}`,
+              scope: 'templates',
+              sha256: font.sha256,
+            });
+            const license = await source.readFile(font.license);
+            if (license !== null)
               files.push({
-                path: `${prefix}/${font.path}`,
+                path: `${prefix}/${font.license}`,
                 scope: 'templates',
-                sha256: font.sha256,
+                sha256: sha256Hex(license),
               });
-              const license = await source.readFile(font.license);
-              if (license !== null)
-                files.push({
-                  path: `${prefix}/${font.license}`,
-                  scope: 'templates',
-                  sha256: sha256Hex(license),
-                });
-            }
-          }
-          const runtimeFiles: Record<string, BlockOutputFile> = {};
-          for (const used of block.value.manifest.fonts) {
-            const font = family.value.fonts.find((candidate) => candidate.id === used.id);
-            if (font === undefined) continue;
-            const bytes = await source.readFile(font.path);
-            if (bytes !== null)
-              runtimeFiles[font.path] = {
-                kind: 'font',
-                bytes,
-                sha256: font.sha256,
-                path: 'assets/' + font.sha256 + '.' + (font.path.split('.').at(-1) ?? 'woff2'),
-              };
-          }
-          resources.push(
-            blockResourceView(block.value, {
-              admission: 'production-approved',
-              adapterVersion: block.value.manifest.provenance.adapted?.adapterVersion ?? 'native',
-              files,
-            }),
-          );
-          const resource = resources.at(-1);
-          if (resource !== undefined)
-            bundles.push({ bundle: block.value, resource, files: runtimeFiles });
-          for (const file of files) {
-            if (
-              !sourceFiles.some(
-                (candidate) => candidate.scope === file.scope && candidate.path === file.path,
-              )
-            )
-              sourceFiles.push(file);
           }
         }
+        const runtimeFiles: Record<string, BlockOutputFile> = {};
+        for (const used of block.value.manifest.fonts) {
+          const font = family.value.fonts.find((candidate) => candidate.id === used.id);
+          if (font === undefined) continue;
+          const bytes = await source.readFile(font.path);
+          if (bytes !== null)
+            runtimeFiles[font.path] = {
+              kind: 'font',
+              bytes,
+              sha256: font.sha256,
+              path: 'assets/' + font.sha256 + '.' + (font.path.split('.').at(-1) ?? 'woff2'),
+            };
+        }
+        resources.push(
+          blockResourceView(block.value, {
+            admission: 'production-approved',
+            familyDigest: reference.digest,
+            adapterVersion: block.value.manifest.provenance.adapted?.adapterVersion ?? 'native',
+            files,
+          }),
+        );
+        const resource = resources.at(-1);
+        if (resource !== undefined)
+          bundles.push({ bundle: block.value, resource, files: runtimeFiles });
+        for (const file of files) {
+          if (
+            !sourceFiles.some(
+              (candidate) => candidate.scope === file.scope && candidate.path === file.path,
+            )
+          )
+            sourceFiles.push(file);
+        }
+      }
     }
   }
   return {

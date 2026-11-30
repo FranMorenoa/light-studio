@@ -24,6 +24,7 @@ import { failed, succeeded, type CommandContext, type CommandOutcome } from '../
 import {
   DIST_DIR,
   PREVIEW_DIR,
+  PUBLISH_RECORD_FILE,
   recordInputs,
   stampOf,
   undeclaredLocale,
@@ -31,6 +32,7 @@ import {
   writeLocale,
   trashWorkAssetId,
   type Attempt,
+  type ArtifactRecord,
   type WritableLocalePlan,
 } from './build-shared.js';
 
@@ -255,9 +257,19 @@ async function previousManifest(directory: string): Promise<SiteManifestV2 | und
 
 export async function runBlockBuild(
   ctx: CommandContext,
-  input: { readonly global: GlobalArgs; readonly build: BuildArgs },
+  input: {
+    readonly global: GlobalArgs;
+    readonly build: BuildArgs;
+    readonly publish?: {
+      readonly id: string;
+      readonly record: (
+        plan: BlockLocalePlan,
+        directory: string,
+      ) => Promise<{ readonly previousPublishId: string | null; readonly content: string }>;
+    };
+  },
 ): Promise<CommandOutcome> {
-  const { global, build } = input;
+  const { global, build, publish } = input;
   const loaded = await loadBlockSource(global.root, {
     toolVersion: ctx.deps.version,
     ...(ctx.deps.productionStyleFamilyRoots === undefined
@@ -287,10 +299,13 @@ export async function runBlockBuild(
       purpose: 'production',
       sha256Hex,
     },
-    { root: global.root, diagnostics: loaded.diagnostics },
+    { root: global.root, diagnostics: loaded.diagnostics, fullHash: publish !== undefined },
   );
   const run = runChecks(checks, {
-    levels: ['save', 'relation', 'source'],
+    levels:
+      publish === undefined
+        ? ['save', 'relation', 'source']
+        : ['save', 'relation', 'source', 'publish'],
     inputs: loaded.sourceFiles,
     externalInputs: [],
     checkedAt: ctx.deps.now().toISOString(),
@@ -360,19 +375,28 @@ export async function runBlockBuild(
         if (!planned.ok) return planned;
         plans.push(planned.value);
       }
-      const artifacts = [];
+      const artifacts: (ArtifactRecord & { readonly previousPublishId?: string | null })[] = [];
       for (const plan of plans) {
+        const distRoot = join(global.root, DIST_DIR);
+        const record = await publish?.record(plan, join(distRoot, plan.locale));
         const written = await writeLocale(ctx, {
           root: global.root,
-          distRoot: join(global.root, DIST_DIR),
+          distRoot,
           stamp: stampOf(ctx.deps.now()),
           plan,
           assetFiles: loaded.snapshot.assetFiles ?? {},
           preview: build.preview,
           quiet: global.quiet,
+          ...(record === undefined
+            ? {}
+            : { extraFiles: [{ path: PUBLISH_RECORD_FILE, content: record.content }] }),
         });
         if (!written.ok) return written;
-        artifacts.push(written.value);
+        artifacts.push(
+          record === undefined
+            ? written.value
+            : { ...written.value, previousPublishId: record.previousPublishId },
+        );
       }
       const indexed = await writeIndex(ctx, join(global.root, DIST_DIR), buildId, artifacts);
       return indexed.ok ? { ok: true as const, value: artifacts } : indexed;
@@ -381,9 +405,9 @@ export async function runBlockBuild(
   if (!locked.ok) return failed(locked.failure);
   if (!locked.value.ok) return failed(locked.value.failure);
   const recorded = await recordInputs(ctx, {
-    command: 'build',
+    command: publish === undefined ? 'build' : 'publish',
     global,
-    summary: '构建 v2 静态产物',
+    summary: publish === undefined ? '构建 v2 静态产物' : '发布 v2 静态产物',
     details: { locales: locales.join('、') },
   });
   if (!recorded.ok) return failed(recorded.failure);
@@ -393,6 +417,14 @@ export async function runBlockBuild(
     buildId,
     artifacts: locked.value.value,
     committed: recorded.value !== null,
+    ...(publish === undefined
+      ? {}
+      : {
+          publishId: publish.id,
+          blocking: [],
+          excluded: [],
+          ...(recorded.value === null ? {} : { commit: recorded.value }),
+        }),
   });
 }
 

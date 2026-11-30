@@ -57,6 +57,7 @@ describe('S5 production admission and render failure', () => {
       const project = ProjectV2Schema.parse(
         JSON.parse(await readFile(join(root, 'project.json'), 'utf8')) as unknown,
       );
+      if (project.site.styleFamily === null) throw new Error('Fixture style family missing');
       project.site.styleFamily.digest = family.digest;
       await writeFile(join(root, 'project.json'), JSON.stringify(project));
       const { deps, out } = makeDeps(root);

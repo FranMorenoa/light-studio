@@ -1,3 +1,4 @@
+import { catalogBlockForInstance } from './block-editor-model.js';
 import { useCallback, useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
 import type { PageLayout } from '@psb/core-schema';
@@ -141,11 +142,7 @@ export function BlockEditorView(props: {
       ? (props.state.outcome.diagnostics ?? [])
       : (props.diagnostics ?? []);
   const selectedManifest =
-    selected === undefined
-      ? undefined
-      : props.blocks.find(
-          (block) => block.blockId === selected.blockId && block.version === selected.blockVersion,
-        );
+    selected === undefined ? undefined : catalogBlockForInstance(props.blocks, selected);
   return (
     <section className="psb-block-editor" data-testid="block-editor">
       <div className="psb-builder-modebar">

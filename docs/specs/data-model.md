@@ -365,7 +365,7 @@ export const zProject = z.object({
 - `StyleFamily` 是板块资源的拥有者和兼容边界；`BlockDefinition` 是一个可独立使用的板块定义；`BlockVariant` 是定义内的精确变体；`BlockInstance` 是页面中的有序实例；`PageComposition` 是可复制配方，不是页面的运行时父对象。
 
 ```text
-ProjectV2.site.styleFamily = { id, version, digest }
+ProjectV2.site.styleFamily = { id, version, digest } | null
 PageV2.layout = {
   mode: 'blocks',
   blocks: BlockInstance[],
@@ -400,3 +400,7 @@ SystemBlockInstance = {
 6. 在兼容窗口和退场条件明确前，不得移除旧版读取入口或必要的历史本地资源，也不得把未升级 v1 的发布、默认写入或旧资产删除实现为默认行为。兼容窗口时长与退场条件尚未裁决，不得自行推定；该未决项作为发布阻断项记录，后续以新 ADR 关闭。
 
 W16 的跨字段规则（同族、精确资源版本、实例顺序、绑定存在性、变体参数和迁移状态）属于后续检查实现的输入；不得在业务代码中新增未登记诊断 code 或改变现有 code 含义。
+
+### 整站搭配的资源引用（D-273 / D-274）
+
+新建空白站和整站搭配时可写 `site.styleFamily: null`。设计板块可带 `family: { id, version, digest }` 精确引用自身资源。省略时从 `site.styleFamily` 读取默认引用。整站搭配在建站时装配普通页面、合集与导航，之后按原有实体保存和修改。

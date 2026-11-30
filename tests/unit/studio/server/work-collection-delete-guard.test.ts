@@ -12,9 +12,7 @@
  * 同请求三步链（验收口径，两路各用独立实例）：测试自置产品锁 → locked → 只
  * 释放自置锁 → 同请求 v1 版本门拒写 → 同一服务实例**外部显式**换合法 v2 文档
  * （不重新 open）→ 重发保存的同一请求（method / URL / body / headers 不变）→
- * **仍被拒**——删除未获 block-project 用途，真实 v2 被默认锁用途的版本上限
- * 挡住（Q03 未裁决的现状）。这一条固定「不开放 v2 删除」的事实，不把升 v2
- * 写成必成功。
+ * 按实际引用或子合集保护拒绝，并指出受影响的文件。真实 v2 删除由 ADR-0091 接入产品写锁。
  *
  * 零副作用快照口径：HTTP 返回且产品锁释放（`.lock` 消失）后采集；覆盖全树
  * 递归路径集合与原始字节（含预置的 `.trash/manifest.json` 原样保持、`.gitignore`
@@ -646,20 +644,19 @@ describe('锁冲突与同请求恢复·作品路：升 v2 后同一请求仍被�
     expectTreesEqual(baseline, await snapshotTree(root));
   });
 
-  it('同实例外部显式换合法 v2 文档（不重新 open）后重发同一请求：仍被拒且零写入', async () => {
-    // 外部显式准备：同 root 换 v2 项目文档，不重新 open，请求描述原样重发。
-    // 删除未获 block-project 用途：默认锁用途版本上限（supported=1）先拦，
-    // 真实 v2 到不了版本门——按实际锁层形状断言，不把升 v2 写成必成功。
-    // 对照基线在本步开头（换盘之后）取，零写入断言只对本步的请求负责。
+  it('同实例改用合法 v2 文档后重发请求：指出被页面引用的作品且零写入', async () => {
     await writeProjectV2(root, v2Project('wc-del-guard-lock-work-v2'));
     const baseline = await snapshotTree(root);
     const retry = await sendSaved(server, saved);
     expect(retry.status).toBe(200);
-    // 精确断言（验收返修 R2）：锁层拒绝 **不带 path**，与带 path 的新门可区分。
     const envelope = retry.json() as DeleteEnvelope;
     expect(envelope.ok).toBe(false);
     expect(envelope.errorKind).toBe('precondition');
-    expect(envelope.precondition).toEqual({ reason: 'invalid-state' });
+    expect(envelope.precondition).toEqual({
+      reason: 'referenced',
+      path: `content/works/${WORK_REFERENCED}.md`,
+    });
+    await waitForLockRelease(root);
     expectTreesEqual(baseline, await snapshotTree(root));
     // 盘面 v2 保持原样（未被改回 v1，也未被写入删除产物）。
     const onDisk = JSON.parse(await readFile(join(root, 'project.json'), 'utf8')) as {
@@ -732,16 +729,19 @@ describe('锁冲突与同请求恢复·合集路：升 v2 后同一请求仍被�
     expectTreesEqual(baseline, await snapshotTree(root));
   });
 
-  it('同实例外部显式换合法 v2 文档（不重新 open）后重发同一请求：仍被拒且零写入', async () => {
+  it('同实例改用合法 v2 文档后重发请求：指出有子合集且零写入', async () => {
     await writeProjectV2(root, v2Project('wc-del-guard-lock-coll-v2'));
     const baseline = await snapshotTree(root);
     const retry = await sendSaved(server, saved);
     expect(retry.status).toBe(200);
-    // 精确断言（验收返修 R2）：锁层拒绝 **不带 path**，与带 path 的新门可区分。
     const envelope = retry.json() as DeleteEnvelope;
     expect(envelope.ok).toBe(false);
     expect(envelope.errorKind).toBe('precondition');
-    expect(envelope.precondition).toEqual({ reason: 'invalid-state' });
+    expect(envelope.precondition).toEqual({
+      reason: 'has-children',
+      path: 'content/collections.json',
+    });
+    await waitForLockRelease(root);
     expectTreesEqual(baseline, await snapshotTree(root));
     const onDisk = JSON.parse(await readFile(join(root, 'project.json'), 'utf8')) as {
       schemaVersion: number;
@@ -750,8 +750,8 @@ describe('锁冲突与同请求恢复·合集路：升 v2 后同一请求仍被�
   });
 });
 
-describe('真实 v2 项目：两路删除现状拒写零副作用（独立实例）', () => {
-  it('外部准备合法 v2 → open → 两路按实际锁层结果拒写', async () => {
+describe('真实 v2 项目：引用和子合集保护', () => {
+  it('直接打开 v2 项目后按当前引用和树结构拒绝删除，无文件改动', async () => {
     const started = await startServerOnTypical('wc-del-guard-v2');
     const { server, root } = started;
     try {
@@ -762,20 +762,22 @@ describe('真实 v2 项目：两路删除现状拒写零副作用（独立实例
       });
 
       const treeBefore = await snapshotTree(root);
-      for (const url of [
-        `/api/content/work/${WORK_REFERENCED}/delete`,
-        `/api/content/collection/${COLLECTION_WITH_CHILDREN}/delete`,
+      for (const { url, precondition } of [
+        {
+          url: `/api/content/work/${WORK_REFERENCED}/delete`,
+          precondition: { reason: 'referenced', path: `content/works/${WORK_REFERENCED}.md` },
+        },
+        {
+          url: `/api/content/collection/${COLLECTION_WITH_CHILDREN}/delete`,
+          precondition: { reason: 'has-children', path: 'content/collections.json' },
+        },
       ]) {
         const response = await api(server, 'POST', url, { body: { confirm: true } });
         expect(response.status).toBe(200);
-        // 现状固定：deleteWork / deleteCollection 用默认 withWriteLock 用途，
-        // v2 被版本上限拒绝（precondition / invalid-state，不带 path）。这不是
-        // 「产品已支持 v2 删除」，而是 Q03 未裁决下的既有拒绝面。
-        // 精确断言（验收返修 R2）：precondition 恰为 { reason }，不带 path。
         const envelope = response.json() as DeleteEnvelope;
         expect(envelope.ok).toBe(false);
         expect(envelope.errorKind).toBe('precondition');
-        expect(envelope.precondition).toEqual({ reason: 'invalid-state' });
+        expect(envelope.precondition).toEqual(precondition);
         await waitForLockRelease(root);
       }
       expectTreesEqual(treeBefore, await snapshotTree(root));

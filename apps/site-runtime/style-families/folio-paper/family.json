@@ -1,0 +1,33 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 3,
+  "id": "folio-paper",
+  "version": "1.0.0",
+  "name": {
+    "zh-CN": "纸面",
+    "en-US": "Paper"
+  },
+  "blocks": [
+    {
+      "id": "folio-intro",
+      "version": "1.0.0",
+      "digest": "0f63aa6f2796c68823573118af6c7b5da3f73a2a4cbbfb91dbb0733e2c9fa8a0"
+    }
+  ],
+  "compositions": [],
+  "tokens": {
+    "definitions": {},
+    "defaults": {}
+  },
+  "fonts": [],
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "original-site-template-2026-11",
+    "archiveKey": "folio-paper",
+    "license": {
+      "status": "confirmed",
+      "note": "Original HTML and CSS authored for this project. System fonts only. No external media or code."
+    }
+  },
+  "digest": "28075e4adff488324a154595a12bc3bb97ca8fbf1b9665080732a1e93f399049"
+}

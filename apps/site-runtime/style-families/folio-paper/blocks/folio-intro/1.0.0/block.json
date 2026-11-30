@@ -1,0 +1,77 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 3,
+  "id": "folio-intro",
+  "version": "1.0.0",
+  "styleFamilyId": "folio-paper",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "作品集开场",
+    "en-US": "Portfolio introduction"
+  },
+  "category": "portfolio",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "original-site-template-2026-11",
+    "archiveKey": "folio-paper/blocks/folio-intro/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original HTML and CSS authored for this project. System fonts only. No external media or code."
+    },
+    "sourceSha256": {
+      "index.html": "98f7549a2b34cdb32bc73a61dd914befe306e50d840f80cfb438109ea6c509a9",
+      "style.css": "85737790165e9e41311d8a1786ff05d38e56721b7cecb3ee7daeea3888f018c7"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "custom"],
+  "inputs": [
+    {
+      "name": "headline",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "caption",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "98f7549a2b34cdb32bc73a61dd914befe306e50d840f80cfb438109ea6c509a9",
+          "bytes": 113
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "85737790165e9e41311d8a1786ff05d38e56721b7cecb3ee7daeea3888f018c7",
+          "bytes": 409
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "capabilities": {
+        "provides": []
+      }
+    }
+  ],
+  "digest": "0f63aa6f2796c68823573118af6c7b5da3f73a2a4cbbfb91dbb0733e2c9fa8a0"
+}

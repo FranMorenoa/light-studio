@@ -13,6 +13,7 @@ export interface BlockRenderItem {
   readonly image: string;
   readonly alt: string;
   readonly title: string;
+  readonly href?: string;
 }
 interface HtmlNode {
   tagName?: string;
@@ -44,6 +45,8 @@ export function prepareBlockMarkup(
     readonly adapted?: boolean;
     readonly items: readonly BlockRenderItem[];
     readonly assetUrls?: Readonly<Record<string, string>>;
+    readonly text?: Readonly<Record<string, string>>;
+    readonly links?: Readonly<Record<string, string>>;
   },
 ): Result<PreparedBlockMarkup> {
   const invalid = (
@@ -60,8 +63,15 @@ export function prepareBlockMarkup(
       },
     ],
   });
-  const markerInput = bundle.html.includes('{{');
-  const markers = markerInput ? parseBlockContentMarkers(bundle.html) : [];
+  const namedMarkers = /\{\{(text|link)\.([a-z0-9._-]+)\}\}/g;
+  const substituteNamed = (text: string): string =>
+    text.replace(namedMarkers, (_marker, kind: string, key: string) => {
+      const input = kind === 'text' ? options.text : options.links;
+      return escapeBlockText(input?.[key] ?? '');
+    });
+  // An escaped user value can contain literal braces. Parse markers from the template only.
+  const markup = bundle.html.replace(namedMarkers, (marker) => ' '.repeat(marker.length));
+  const markers = markup.includes('{{') ? parseBlockContentMarkers(markup) : [];
   if (markers === null) return invalid('index.html');
   const content = (text: string, offset: number, itemIndex?: number): string => {
     let output = '';
@@ -78,21 +88,22 @@ export function prepareBlockMarkup(
           ? String(index! + 1).padStart(2, '0')
           : marker.field === 'index'
             ? String(index! + 1)
-            : item[marker.field];
-      output += text.slice(cursor, marker.start - offset) + escapeBlockText(value);
+            : (item[marker.field] ?? '');
+      output += substituteNamed(text.slice(cursor, marker.start - offset)) + escapeBlockText(value);
       cursor = marker.end - offset;
     }
-    return output + text.slice(cursor);
+    return output + substituteNamed(text.slice(cursor));
   };
   let html: string;
   try {
     const start = markers.find((marker) => marker.kind === 'start');
     const end = markers.find((marker) => marker.kind === 'end');
     if (start !== undefined && end !== undefined) {
-      const template = bundle.html.slice(start.end, end.start);
       html =
         content(bundle.html.slice(0, start.start), 0) +
-        options.items.map((_item, index) => content(template, start.end, index)).join('') +
+        options.items
+          .map((_item, index) => content(bundle.html.slice(start.end, end.start), start.end, index))
+          .join('') +
         content(bundle.html.slice(end.end), end.end);
     } else html = content(bundle.html, 0);
   } catch {
@@ -104,6 +115,10 @@ export function prepareBlockMarkup(
   if (!adapted.ok) return adapted;
   const mapped = options.assetUrls ?? {};
   const allowed = new Set(options.items.map((item) => item.image));
+  const links = new Set([
+    ...Object.values(options.links ?? {}),
+    ...options.items.flatMap((item) => item.href ?? []),
+  ]);
   const usedUrls = new Set<string>();
   let failed = false;
   const rewriteUrl = (url: string): string => {
@@ -188,7 +203,11 @@ export function prepareBlockMarkup(
         failed = true;
       if (['src', 'poster'].includes(attribute.name)) attribute.value = rewriteUrl(attribute.value);
       if (attribute.name === 'href' || attribute.name === 'xlink:href') {
-        if (!attribute.value.startsWith('#')) attribute.value = rewriteUrl(attribute.value);
+        if (attribute.value === '' && node.tagName === 'a') {
+          attribute.name = 'data-psb-no-link';
+        } else if (!attribute.value.startsWith('#') && !links.has(attribute.value)) {
+          attribute.value = rewriteUrl(attribute.value);
+        }
       }
       if (attribute.name === 'style') {
         const value = rewriteCss('a{' + attribute.value + '}');

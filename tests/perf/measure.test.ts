@@ -102,7 +102,7 @@ function startRssSampler(): () => number {
   };
 }
 
-/** F1-01 起 init 只写 v2，B-01 的初始化需要恰好一个风格族。 */
+/** B-01 使用受控资源库，保持测量环境独立。 */
 let family: TestStyleFamily;
 
 async function invoke(args: string[], cwd: string): Promise<{ code: number; out: string }> {

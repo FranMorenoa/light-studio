@@ -2,7 +2,7 @@
 title: 路线图（唯一状态入口）
 summary: 这个项目现在在哪、还缺什么、下一步做什么；供任何 AI 会话在五分钟内接手
 status: living
-updated: 2026-11-24
+updated: 2026-11-30
 sources:
   - docs/ARCHITECTURE.md
   - docs/specs/README.md
@@ -26,6 +26,8 @@ sources:
 **判断文件是否可信**：`docs/specs/*.md` 的 frontmatter 里 `status: frozen` 表示已冻结（改它必须开 ADR）；`status: draft` 表示还在写。
 
 ## 2. 现在在哪
+
+**2026-11-30 整站搭配 rc7 通过本机验收**。默认命令创建带可编辑首页的空白站，显式可选摄影作品集。rc7 随包命令从空目录完成正式构建，同一候选的两条安装版建站流程均生成离线可浏览的 ZIP，桌面测试 15 项通过。整站模板阶段已完成独立复验，W16 首发仍按第 4.5 节验收。[使用步骤与验收证据](dev/site-template-stage-plan.md#7-使用步骤)
 
 **2026-11-27 W16 三项改进已合入 `main`（commit `3da4b57`）**：①页面编辑器预览里点文字可选中板块并聚焦对应文字输入框，空槽有可键盘触发的占位片，可选文案可隐藏/恢复，共用文字标明来源并可复制为本板块独立文字（零渲染契约改动）；②发布面板新增「检查导出网站」，检查会进 ZIP 的正式产物并报告每页每个目标，坏链/缺图用独立 finding 表达，不新增诊断 code / CLI 命令（ADR-0090 / D-272）；③`psb-audit` 扩充为「日常改动 / 导出验收 / 上线后复查」三段流程，与 psb-site / psb-mobile / psb-publish / psb-fix 接通，指纹与生成物已重算。实施计划见 [dev/w16-text-export-acceptance-plan.md](dev/w16-text-export-acceptance-plan.md)。本批不关闭 S7/W16、不发布。主目录复跑 `pnpm check` 为 248 个文件、3,652 项通过、2 项跳过；`pnpm docs:check` 在恢复审阅证据材料后通过。
 
@@ -428,6 +430,8 @@ S4-B1 已获用户授权并登记 ADR-0071 / D-219：独立 review-only 叠加�
 **Wave 12 任务书在执行（页面搭建，2026-10-27 定，两期单树；12-A 已完成，2026-10-29）**：完整任务书见 [`wave12-page-building-brief.md`](dev/wave12-page-building-brief.md)。定位：页面搭建是产品主功能，验收口径是三个产品句（10 分钟建出三页站、换图改字不出搭建器、保存当次会话内看到当前页真实预览）。设计定稿（任务书 §2）：三栏 240 / auto / 320 + 编辑/预览双模式；页面生命周期（新建三步向导、复制、撤下、删除子页守卫）；导航独立路由 `#/navigation`，`Project.navigation` 为唯一真相、`Page.inNavigation` 改派生并在导航写入时同步；模块库三类（catalog / section / gallery）的添加 / 复制 / 删除 / 拖拽 / 折叠，所有顺序变化做 catalog section 目标索引重映射；作品 / 合集 / 素材三类缩略图取材器（`WorkSummary` 增 `coverAssetId`，单图=assetId、组照=cover??members[0]??null）；catalog 目标两级化并以模块标题显示；保存后自动构建一次并刷新当前页预览（语言 / 四档设备 / 脏横幅 / issue 定位字段）；页面与 section intro、导航 label 按 `site.locales` 渲染；页面 `body` 在 Studio 退场（服务器特权保留）；配方只读内置、不代写文字。切片：12-A S0 契约与投影先行（ADR-0056～0059）→ S1 页面生命周期服务端 → S2 列表 / 向导 / 导航编辑器 → S3 搭建器外壳与模块操作 → S4 内容组装 → S5 保存预览闭环 → S6 收口；12-B S7 结构与地址 → S8 组装深度 → S9 多语言 → S10 配方与模板联动 → S11 发布安全网 → S12 收口。工作树 `E:\project\code\Photography\page-builder-w12`（分支 `feat/w12-page-builder`，基线 `main@56b4acd`），端口由 `tests/ports.ts` 派生。硬边界：冻结契约先 ADR、零新增诊断 code / 依赖、`packages/*` 预期零改动、`typical` 夹具不动、不碰模板与桌面壳。**当前状态**：12-A 已汇流 `main`；12-B（S7～S12）与导航 label 页签小批已于 2026-10-29 完成并汇入 `main`（合并提交 `dbc68d1`，主会话免走查放行；数字见 §2 汇流段与 §13 Round 54）；窄屏降抽屉归 Wave 13 收官批；catalog 条目不接作品选择器口径为最终口径。**Wave 13 收官批任务书已落（2026-10-29，[`wave13-finish-brief.md`](dev/wave13-finish-brief.md)）**：窄屏（<1200px）搭建器降抽屉、检查更新（`ADR-0030` §3.2 手动提示形态，另开 ADR-0060；未签名产物禁自动下载安装）、`skill-commands.md` §9 断言脚本补齐（`docs:check` 增第 10 规则）、英文界面 i18n 缺口补齐；单树 `studio-w13-finish`（分支 `feat/w13-finish`，基线 `main@dbc68d1`）。签名与部署平台自动化不做（`ADR-0030` §9 与产品红线）；12-A/12-B 人工走查与其它人工验收项维持开放，此前不写「页面搭建验收完成」。
 
 ### 4.5 W16 首发排期与任务依赖
+
+整站搭配以 [ADR-0091](adr/0091-site-template-recipes.md) 为实现依据，默认建站行为见 [ADR-0092](adr/0092-default-init-blank.md)。[本阶段验收证据](dev/site-template-stage-plan.md#8-验收记录)覆盖首套随包搭配。W16 继续执行本节的独立验收与放行流程。
 
 **F1 两条主线分四批交付，每批经主对话独立验收才进入后续依赖。** 共用能力先接上再拆旧，不同时改同一处。
 

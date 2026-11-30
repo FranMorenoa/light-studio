@@ -335,7 +335,7 @@ describe('§5.1 init', () => {
     await family.cleanup();
   });
 
-  /** 受控 approved 族：init 只允许从真实清单里取引用，测试不依赖仓库里的生产族状态。 */
+  /** 受控 approved 族，测试不依赖仓库里的生产族状态。 */
   const withFamily = (): Partial<KernelDeps> => ({
     productionStyleFamilyRoots: [family.root],
   });
@@ -355,18 +355,13 @@ describe('§5.1 init', () => {
       site: {
         name: string;
         locales: string[];
-        styleFamily: { id: string; version: string; digest: string };
+        styleFamily: null;
         preset?: string;
       };
     };
     expect(project.schemaVersion).toBe(2);
     expect(project.site.name).toBe('示例站');
-    // F1-01：第一次写出的就是现行格式；引用逐字等于测试族的真实清单值。
-    expect(project.site.styleFamily).toEqual({
-      id: family.id,
-      version: family.version,
-      digest: family.digest,
-    });
+    expect(project.site.styleFamily).toBeNull();
     expect(project.site.preset).toBeUndefined();
     // §5.1：`--source-locale` 缺省 `zh`，`--locales` 缺省 `[sourceLocale]`。
     expect(project.site.locales).toEqual(['zh']);
@@ -469,23 +464,7 @@ describe('§5.1 init', () => {
     expect(readFileSync(path)).toEqual(before);
   });
 
-  it('没有可用风格族：退出 4 env，且不落任何文件', async () => {
-    const dir = await freshDir('init-no-family');
-    dirs.push(dir);
-
-    const result = await run(['init', '--root', dir], dir, { productionStyleFamilyRoots: [] });
-
-    expect(result.code).toBe(4);
-    expect(result.envelope.errorKind).toBe('env');
-    expect(readdirSync(dir)).toEqual([]);
-    expect(existsSync(join(dir, '.git'))).toBe(false);
-    expect(existsSync(join(dir, '.lock'))).toBe(false);
-    // T5（ADR-0086 / D-241）：默认首页写入在样式族准入拒绝门之后——门失败时
-    // 连 `content/pages` 目录与首页文件都不落（零文件零 `.git` 零 `.lock` 不变）。
-    expect(existsSync(join(dir, 'content', 'pages'))).toBe(false);
-  });
-
-  it('只有隔离（quarantined）风格族：退出 4 并说明准入原因，目标目录不被创建', async () => {
+  it('只有隔离（quarantined）风格族：可在不存在的目录新建空白站', async () => {
     const quarantined = await setupQuarantinedFamily();
     try {
       const parent = await freshDir('init-quarantined-missing');
@@ -496,27 +475,32 @@ describe('§5.1 init', () => {
         productionStyleFamilyRoots: [quarantined.root],
       });
 
-      expect(result.code).toBe(4);
-      expect(result.envelope.errorKind).toBe('env');
-      expect(result.err).toContain('均未通过现行准入');
-      expect(result.err).toContain('quarantined=1');
-      expect(existsSync(target)).toBe(false);
+      expect(result.code).toBe(0);
+      expect(JSON.parse(readFileSync(join(target, 'project.json'), 'utf8'))).toMatchObject({
+        site: { styleFamily: null },
+      });
+      expect(existsSync(join(target, '.git'))).toBe(true);
+      expect(existsSync(join(target, '.lock'))).toBe(false);
     } finally {
       await quarantined.cleanup();
     }
   });
 
-  it('只有隔离风格族且目录已存在：保持原样，不建 Git、不落锁', async () => {
+  it('只有隔离风格族：显式作品集在写盘前退出 4', async () => {
     const quarantined = await setupQuarantinedFamily();
     try {
       const dir = await freshDir('init-quarantined-empty');
       dirs.push(dir);
 
-      const result = await run(['init', '--root', dir], dir, {
-        productionStyleFamilyRoots: [quarantined.root],
-      });
+      const result = await run(
+        ['init', '--root', dir, '--site-template', 'photography-portfolio'],
+        dir,
+        { productionStyleFamilyRoots: [quarantined.root] },
+      );
 
       expect(result.code).toBe(4);
+      expect(result.envelope.errorKind).toBe('env');
+      expect(result.err).toContain('整站搭配不可用');
       expect(readdirSync(dir)).toEqual([]);
       expect(existsSync(join(dir, '.git'))).toBe(false);
       expect(existsSync(join(dir, '.lock'))).toBe(false);
@@ -525,7 +509,7 @@ describe('§5.1 init', () => {
     }
   });
 
-  it('approved 与 quarantined 混合：只选 approved，不退回隔离族', async () => {
+  it('approved 与 quarantined 混合：默认空白站不绑定风格族', async () => {
     const quarantined = await setupQuarantinedFamily();
     try {
       const dir = await freshDir('init-mixed-family');
@@ -536,13 +520,8 @@ describe('§5.1 init', () => {
       });
 
       expect(result.code).toBe(0);
-      const project = JSON.parse(readFileSync(join(dir, 'project.json'), 'utf8')) as {
-        site: { styleFamily: { id: string; version: string; digest: string } };
-      };
-      expect(project.site.styleFamily).toEqual({
-        id: family.id,
-        version: family.version,
-        digest: family.digest,
+      expect(JSON.parse(readFileSync(join(dir, 'project.json'), 'utf8'))).toMatchObject({
+        site: { styleFamily: null },
       });
     } finally {
       await quarantined.cleanup();
@@ -564,43 +543,27 @@ describe('§5.1 init', () => {
     expect(readFileSync(join(dir, 'project.json'), 'utf8')).toBe(before);
   });
 
-  it('多个 approved 族不静默挑第一个：退出 4 env，且不落任何文件', async () => {
-    const second = await setupApprovedFamily();
-    try {
-      const dir = await freshDir('init-two-families');
-      dirs.push(dir);
+  it('既有 v2 保留保存的风格族引用与首页', async () => {
+    const dir = await freshDir('init-bound-family');
+    dirs.push(dir);
+    const args = ['init', '--root', dir, '--name', '示例站'];
+    expect((await run(args, dir, withFamily())).code).toBe(0);
+    const projectPath = join(dir, 'project.json');
+    const project = JSON.parse(readFileSync(projectPath, 'utf8')) as {
+      site: { styleFamily: { id: string; version: string; digest: string } | null };
+    };
+    project.site.styleFamily = { id: family.id, version: family.version, digest: family.digest };
+    const before = JSON.stringify(project);
+    writeFileSync(projectPath, before);
+    const pagesPath = join(dir, 'content', 'pages');
+    const pagesBefore = readdirSync(pagesPath);
 
-      const result = await run(['init', '--root', dir], dir, {
-        productionStyleFamilyRoots: [family.root, second.root],
-      });
+    const second = await run(args, dir, { productionStyleFamilyRoots: [] });
 
-      expect(result.code).toBe(4);
-      expect(result.envelope.errorKind).toBe('env');
-      expect(readdirSync(dir)).toEqual([]);
-    } finally {
-      await second.cleanup();
-    }
-  });
-
-  it('既有 v2 且风格族不同：仍是幂等空跑，不覆盖', async () => {
-    const other = await setupApprovedFamily();
-    try {
-      const dir = await freshDir('init-other-family');
-      dirs.push(dir);
-      const first = await run(['init', '--root', dir, '--name', '示例站'], dir, withFamily());
-      expect(first.code).toBe(0);
-      const before = readFileSync(join(dir, 'project.json'), 'utf8');
-
-      const second = await run(['init', '--root', dir, '--name', '示例站'], dir, {
-        productionStyleFamilyRoots: [other.root],
-      });
-
-      expect(second.code).toBe(0);
-      expect(second.envelope.value?.['noop']).toBe(true);
-      expect(readFileSync(join(dir, 'project.json'), 'utf8')).toBe(before);
-    } finally {
-      await other.cleanup();
-    }
+    expect(second.code).toBe(0);
+    expect(second.envelope.value).toMatchObject({ noop: true, created: [] });
+    expect(readFileSync(projectPath, 'utf8')).toBe(before);
+    expect(readdirSync(pagesPath)).toEqual(pagesBefore);
   });
 
   // —— 默认首页骨架（ADR-0086 / D-241）——

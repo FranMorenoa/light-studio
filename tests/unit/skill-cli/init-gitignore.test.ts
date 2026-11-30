@@ -29,7 +29,7 @@ afterEach(async () => {
 });
 
 describe('init 写下的 .gitignore 忽略回收区（ADR-0038 §2.2）', () => {
-  // F1-01 起 init 只写 v2，必须能从 deps 里解析到恰好一个风格族。
+  // 用受控资源库运行，避免依赖安装目录里有哪些风格族。
   let family: TestStyleFamily;
   beforeAll(async () => {
     family = await setupApprovedFamily();

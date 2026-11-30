@@ -92,6 +92,7 @@ export interface InitArgs {
    * 在 stderr 说一句「已忽略」，不改变解析结果。
    */
   readonly presetExplicit?: boolean;
+  readonly siteTemplate?: string;
   readonly assetsDir?: string;
 }
 
@@ -242,6 +243,7 @@ export const COMMAND_OPTIONS: Readonly<Record<CommandName, readonly OptionSpec[]
     { name: 'source-locale', kind: 'value' },
     { name: 'locales', kind: 'value' },
     { name: 'preset', kind: 'value' },
+    { name: 'site-template', kind: 'value' },
     { name: 'assets', kind: 'value' },
   ],
   check: [
@@ -710,6 +712,14 @@ function parseInit(tokens: RawTokens): InitArgs | CliFailure {
     return usageError({ arg: '--preset', expected: '匹配 [a-z0-9-]+', received: preset });
   }
 
+  const siteTemplate = single(tokens, 'site-template');
+  if (siteTemplate !== undefined && !/^[a-z0-9-]+$/.test(siteTemplate)) {
+    return usageError({
+      arg: '--site-template',
+      expected: '匹配 [a-z0-9-]+',
+      received: siteTemplate,
+    });
+  }
   const assetsDir = single(tokens, 'assets');
   return {
     ...(name === undefined ? {} : { name }),
@@ -718,6 +728,7 @@ function parseInit(tokens: RawTokens): InitArgs | CliFailure {
     locales,
     preset,
     ...(presetRaw === undefined ? {} : { presetExplicit: true }),
+    ...(siteTemplate === undefined ? {} : { siteTemplate }),
     ...(assetsDir === undefined ? {} : { assetsDir }),
   };
 }

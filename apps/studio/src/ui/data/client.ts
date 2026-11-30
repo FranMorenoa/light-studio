@@ -222,6 +222,11 @@ export interface StudioClient {
    * 保存一条合集的补丁（`POST /api/save` 的 `kind: 'collection'`）：改名 `{ name }`、
    * 换父 `{ parentId }`、调序 `{ order }`。「移到自己的子孙下」由界面拦截（S4）。
    */
+  assignTopic(input: {
+    readonly collectionId: string;
+    readonly mode: 'single' | 'series' | 'works';
+    readonly ids: readonly string[];
+  }): Promise<ApiResult<{ workIds: string[] }>>;
   saveCollection(
     id: string,
     patch: Readonly<Record<string, unknown>>,
@@ -418,6 +423,7 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
       post<CollectionIdPayload>(`/api/content/collection/${encodeURIComponent(id)}/delete`, {
         confirm: true,
       }),
+    assignTopic: (input) => post('/api/content/collection/assign', input),
     saveCollection: (id, patch) =>
       post<SavePayload>('/api/save', { kind: 'collection', id, patch }),
     runCheck: (level) => post<CheckPayload>('/api/check', { level }),

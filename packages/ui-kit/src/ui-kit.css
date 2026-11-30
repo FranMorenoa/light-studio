@@ -3705,6 +3705,38 @@ body:has(.psb-theme) {
   list-style: none;
 }
 
+.psb-topic-assignment {
+  display: grid;
+  min-inline-size: 0;
+  gap: 10px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--psb-line-soft);
+}
+
+.psb-topic-assignment > label {
+  display: grid;
+  gap: 4px;
+}
+
+.psb-topic-assignment__items {
+  display: grid;
+  gap: 6px;
+  max-block-size: 15rem;
+  overflow: auto;
+}
+
+.psb-topic-assignment__items label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.psb-topic-assignment .psb-button {
+  justify-self: start;
+}
+
 .psb-collection-work {
   overflow: hidden;
   color: var(--psb-text-muted);

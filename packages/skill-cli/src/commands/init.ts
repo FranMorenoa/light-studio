@@ -20,6 +20,8 @@ import { inflateSync } from 'node:zlib';
 
 import {
   AssetSchema,
+  CollectionSchema,
+  type Collection,
   PageV2Schema,
   ProjectV2Schema,
   type Asset,
@@ -42,6 +44,7 @@ import {
   PROJECT_FILE_NAME,
   PROJECT_LAYOUT,
   canonicalJson,
+  collectionsFilePath,
   ensureProjectLayout,
   pagesDirPath,
   readSchemaVersion,
@@ -49,10 +52,8 @@ import {
   writeProjectV2,
   writeTextAtomic,
 } from '@psb/project-io';
-import { loadStyleFamily } from '@psb/templates';
 
 import type { GlobalArgs, InitArgs } from '../args.js';
-import { createNodeResourceSource } from '../block-source.js';
 import {
   envError,
   internalError,
@@ -62,6 +63,7 @@ import {
   type CliFailure,
 } from '../errors.js';
 import { withWriteLock } from '../lock.js';
+import { assembleSiteTemplate } from '../site-templates.js';
 import { SHARED_VERSION_JSON, SKILL_FILES } from '../skills.generated.js';
 import { failed, succeeded, type CommandContext, type CommandOutcome } from '../types.js';
 
@@ -274,7 +276,7 @@ export async function runInit(
     }
 
     if (existing.kind === 'v2') {
-      // 复用既有引用比较：风格族不是 init 参数，不因为族清单变化而改写既有项目。
+      // 用已保存的风格族比较，不因再次 init 改写既有项目。
       const desired = buildProject(root, init, existing.value.site.styleFamily, ctx.deps.newId());
       // §6 幂等（ADR-0086 / D-241 修订）：只比 init 拥有的投影
       // （`schemaVersion` / `site` / `settings`）。默认首页的 ULID 每次生成必不同，
@@ -310,8 +312,7 @@ export async function runInit(
       });
     }
 
-    // 目录必须不存在，或存在但为空（§5.1）。先判目录形态：非空目录不该因为
-    // 风格族没配好而报成 env（顺序也是 §5.1 的前置判定在前）。
+    // 先判目录形态（§5.1），再检查显式搭配的资源。
     const state = await inspectDirectory(root);
     if (state === 'file') {
       return failed(preconditionError('invalid-state', root));
@@ -321,18 +322,31 @@ export async function runInit(
       return failed(preconditionError('target-not-empty', root));
     }
 
-    // 新建才需要风格族：解析不出来就不落任何盘（失败不留半站）。
-    const family = await resolveInitialStyleFamily(ctx, progress);
-    if (!family.ok) {
-      return failed(family.failure);
-    }
     if (init.presetExplicit === true) {
       progress('现行项目格式不写 preset，已忽略 --preset');
     }
-    // ADR-0086 / D-241：首页 id 在组装前生成一次，`project.json` 的地址表与页面
-    // 文件用同一个 id。
+    const siteTemplate = init.siteTemplate ?? 'blank';
     const homeId = ctx.deps.newId();
-    const desired = buildProject(root, init, family.value, homeId);
+    const desired = buildProject(root, init, null, homeId);
+    const home = buildHomePage(init, desired.site.locales, homeId);
+    const skeleton =
+      siteTemplate === 'blank'
+        ? { project: desired, pages: [home], collections: [] }
+        : await assembleSiteTemplate(
+            siteTemplate,
+            desired,
+            home,
+            ctx.deps.productionStyleFamilyRoots ?? [],
+            ctx.deps.newId,
+          );
+    if (skeleton === null) {
+      const detail = 'site-template-unavailable: ' + siteTemplate;
+      progress('整站搭配不可用：' + siteTemplate);
+      return failed(envError({ reason: 'io-error', stderrTail: detail }));
+    }
+    const project = ProjectV2Schema.parse(skeleton.project);
+    const pages = skeleton.pages.map((page) => PageV2Schema.parse(page));
+    const collections = CollectionSchema.array().parse(skeleton.collections);
 
     // §5.1 退出码 3 的来源：写路径必须取锁，拿不到就是 `locked`，不是 `env`。
     const locked = await withWriteLock(
@@ -358,8 +372,9 @@ export async function runInit(
             global,
             init,
             root,
-            desired,
-            homeId,
+            project,
+            pages,
+            collections,
             trace,
             progress,
           );
@@ -431,7 +446,8 @@ async function writeSkeleton(
   init: InitArgs,
   root: string,
   project: ProjectV2,
-  homeId: string,
+  pages: readonly PageV2[],
+  collections: readonly Collection[],
   trace: InitTrace,
   progress: (text: string) => void,
 ): Promise<string[]> {
@@ -447,25 +463,18 @@ async function writeSkeleton(
   await rememberWritten(trace, join(root, PROJECT_FILE_NAME));
   created.push(PROJECT_FILE_NAME);
 
-  // ADR-0086 / D-241：init 附带写一张默认首页骨架（kind=home、地址 index、空内容、
-  // 不入导航）。地址已随 `project.json` 落盘（addresses 每个声明语言持 `index`），
-  // 这里补页面实体。写入发生在样式族准入拒绝门之后（族门失败不会进入本函数，
-  // 目标目录仍零文件零 `.git` 零 `.lock`）；文件计入 `trace.written`（路径 + 哈希，
-  // 失败回滚只在哈希仍匹配时删除）与 `created`（首笔提交自然带上）。
-  const homePage = buildHomePage(init, project.site.locales, homeId);
-  const parsedHome = PageV2Schema.safeParse(homePage);
-  if (!parsedHome.success) {
-    // 骨架是程序内构造的，解析失败是程序 bug 不是用户输入：抛错交给上层 catch
-    // 回滚，再按 §3.4 记 internal。
-    throw new InitError(
-      'home-skeleton',
-      `首页骨架不符合页面 schema（${parsedHome.error.issues.length} 处）`,
-    );
+  for (const page of pages) {
+    const pagePath = join(pagesDirPath(root), `${page.id}.md`);
+    await writeTextAtomic(pagePath, writeFrontMatter(page, ''));
+    await rememberWritten(trace, pagePath);
+    created.push(`content/pages/${page.id}.md`);
   }
-  const homePath = join(pagesDirPath(root), `${homeId}.md`);
-  await writeTextAtomic(homePath, writeFrontMatter(parsedHome.data, ''));
-  await rememberWritten(trace, homePath);
-  created.push(`content/pages/${homeId}.md`);
+  if (collections.length > 0) {
+    const path = collectionsFilePath(root);
+    await writeTextAtomic(path, canonicalJson(collections));
+    await rememberWritten(trace, path);
+    created.push('content/collections.json');
+  }
 
   const gitignorePath = join(root, GITIGNORE_FILE_NAME);
   await writeTextAtomic(gitignorePath, GITIGNORE_TEXT);
@@ -613,7 +622,10 @@ async function commitInitial(
     command: 'init',
     summary: `${project.site.name}（${project.site.locales.join('/')}）`,
     details: {
-      styleFamily: `${project.site.styleFamily.id}@${project.site.styleFamily.version}`,
+      styleFamily:
+        project.site.styleFamily === null
+          ? 'blank'
+          : `${project.site.styleFamily.id}@${project.site.styleFamily.version}`,
       locales: project.site.locales.join(','),
       sourceLocale: project.site.sourceLocale,
       assets: countImported(created),
@@ -973,66 +985,6 @@ async function gateInitVersion(root: string): Promise<CliFailure | null> {
 
 /** 初始 `site.styleFamily` 的形状（取自 `ProjectV2`，不另造类型）。 */
 type InitialStyleFamily = ProjectV2['site']['styleFamily'];
-
-/**
- * 从生产风格族根里挑出唯一已准入的族（不编造 ID / 版本 / 摘要）。
- *
- * 现行准入只有 `approved`（template-contract.md §16、ADR-0061 D-206）：`quarantined`
- * 不是「次选」，不能因为暂时没有 approved 就拿来凑数。所以这里不看「全部合法族」，
- * 只看 approved；恰好 1 个才继续，0 个（含只有 quarantined）或多于 1 个都报
- * `env / io-error`（退出 4），并在人读 stderr 里说清 approved / quarantined 计数。
- * 多族时**不静默挑第一个**——那会让站点引用取决于目录排序，事后无法从项目文件解释。
- *
- * 调用点固定在 `mkdir` / `withWriteLock` / `git init` 之前：失败时目标目录一个字节都不动。
- */
-async function resolveInitialStyleFamily(
-  ctx: CommandContext,
-  progress: (text: string) => void,
-): Promise<{ ok: true; value: InitialStyleFamily } | { ok: false; failure: CliFailure }> {
-  const roots = ctx.deps.productionStyleFamilyRoots ?? [];
-  const valid: { id: string; version: string; digest: string; approved: boolean }[] = [];
-
-  for (const root of roots) {
-    const loaded = await loadStyleFamily(createNodeResourceSource(root));
-    if (loaded.ok) {
-      valid.push({
-        id: loaded.value.id,
-        version: loaded.value.version,
-        digest: loaded.value.digest,
-        approved: loaded.value.provenance.status === 'approved',
-      });
-    }
-  }
-
-  const approved = valid.filter((family) => family.approved);
-  if (approved.length !== 1) {
-    const detail = `style-families: approved=${approved.length} quarantined=${valid.length - approved.length} valid=${valid.length} roots=${roots.length}`;
-    if (!ctx.deps.env['PSB_QUIET']) {
-      const reason =
-        approved.length === 0
-          ? valid.length > 0
-            ? `现有 ${valid.length} 个风格族均未通过现行准入（全部 quarantined）`
-            : '没有可用的风格族'
-          : `有 ${approved.length} 个风格族符合现行准入，无法确定唯一一个`;
-      ctx.deps.stderr(`psb: init ${reason}（${detail}）\n`);
-    }
-    return { ok: false, failure: envError({ reason: 'io-error', stderrTail: detail }) };
-  }
-
-  const chosen = approved[0];
-  if (chosen === undefined) {
-    // 长度已确认为 1；这里只是避免非空断言，正常不可达。
-    return {
-      ok: false,
-      failure: envError({ reason: 'io-error', stderrTail: 'style-families: empty' }),
-    };
-  }
-  progress(`风格族 ${chosen.id}@${chosen.version}`);
-  return {
-    ok: true,
-    value: { id: chosen.id, version: chosen.version, digest: chosen.digest },
-  };
-}
 
 /**
  * 已被别的命令写下的 `project.json`。

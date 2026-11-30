@@ -519,6 +519,7 @@ function MainArea(props: {
           <CollectionsPage
             collections={data.collections ?? []}
             works={data.works ?? []}
+            assets={data.assets ?? []}
             onSaved={props.onWorkSaved}
           />
         </>
@@ -543,7 +544,7 @@ function MainArea(props: {
             <PageEditorPage
               key={props.route.pageId}
               pageId={props.route.pageId}
-              {...(data.project.site.styleFamily === undefined
+              {...(data.project.site.styleFamily == null
                 ? {}
                 : { styleFamily: data.project.site.styleFamily })}
               sourceLocale={data.project.site.sourceLocale}

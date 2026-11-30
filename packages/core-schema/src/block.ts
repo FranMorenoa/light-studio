@@ -9,6 +9,14 @@ const SEMVER_PATTERN =
 
 export const BlockSlugSchema = z.string().regex(SLUG_PATTERN, 'slug');
 export const ExactVersionSchema = z.string().regex(SEMVER_PATTERN, 'semver');
+export const StyleFamilyReferenceSchema = z
+  .object({
+    id: BlockSlugSchema,
+    version: ExactVersionSchema,
+    digest: zSha256,
+  })
+  .strict();
+export type StyleFamilyReference = z.infer<typeof StyleFamilyReferenceSchema>;
 
 export const JsonValueSchema: z.ZodType<
   string | number | boolean | null | { [key: string]: unknown } | unknown[]
@@ -78,6 +86,7 @@ export const DesignBlockInstanceSchema = z
     blockId: BlockSlugSchema,
     blockVersion: ExactVersionSchema,
     variantId: BlockSlugSchema,
+    family: StyleFamilyReferenceSchema.optional(),
     params: ParamsSchema,
     bindings: z.record(BlockSlugSchema, BindingSchema),
     fallbacks: z.record(BlockSlugSchema, FallbackSchema).optional(),

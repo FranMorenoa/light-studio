@@ -1,3 +1,4 @@
+import { catalogBlockForInstance } from './block-editor-model.js';
 /**
  * 编辑态预览里的「点文字 → 选板块 → 聚焦文字输入框」桥（W16）。
  *
@@ -96,9 +97,7 @@ export function describeTextSlots(input: PreviewBridgeInput): readonly TextSlot[
   const slots: TextSlot[] = [];
   for (const block of input.blocks) {
     if (block.source !== 'design') continue;
-    const manifest = input.manifests.find(
-      (entry) => entry.blockId === block.blockId && entry.version === block.blockVersion,
-    );
+    const manifest = catalogBlockForInstance(input.manifests, block);
     if (manifest === undefined) continue;
     for (const contract of manifest.manifest.inputs) {
       if (contract.type !== 'text') continue;

@@ -65,7 +65,12 @@ export async function startStudio(options: StartStudioOptions): Promise<void> {
     root,
     appVersion: '0.0.0',
     builtinTemplatesDir: BUILTIN_TEMPLATES,
-    productionStyleFamilyRoots: await readStyleFamilyRoots(PRODUCTION_STYLE_FAMILIES),
+    productionStyleFamilyRoots: await readStyleFamilyRoots(PRODUCTION_STYLE_FAMILIES).catch(
+      (error: unknown) => {
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
+        throw error;
+      },
+    ),
     ...(options.port === undefined ? {} : { port: options.port }),
     ...(options.uiDir === undefined ? {} : { uiDir: options.uiDir }),
   });

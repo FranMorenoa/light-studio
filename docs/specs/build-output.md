@@ -393,7 +393,9 @@ build  --preview--> dist/.staging/<locale>-<id>/  --rename--> dist/.preview/<loc
 
 ## 15. W16 增补：板块资源闭包与产物 v2（ADR-0061）
 
-W16 不改变现有多语言、`basePath`、撤回、五类 fingerprint scope 和「旧合法产物不被失败构建覆盖」语义。产物新增的板块信息属于 v2 manifest 投影：记录实际使用的 `styleFamily`、精确 block/variant 版本、适配器版本、页面依赖摘要和按页资源闭包。
+W16 不改变现有多语言、`basePath`、撤回、五类 fingerprint scope 和「旧合法产物不被失败构建覆盖」语义。产物新增的板块信息属于 v2 manifest 投影：记录默认 `styleFamily`（可为 `null`）、精确 block/variant 版本、适配器版本、页面依赖摘要和按页资源闭包。显式来源的族摘要进入页面模板指纹（D-273）。
+
+ADR-0091 补齐板块站的本地正式发布。发布按板块构建重新生成正式语言目录，使用发布级检查。发布记录和该语言产物在同一次暂存及替换中写入。ZIP 仍收录正式语言目录中的文件。
 
 按页只输出被引用的板块资源：作用域 CSS、实例需要的脚本、族字体和本地依赖进入现有静态资源目录并带内容摘要；不把 101 份 CSS、全部字体或原始设计档案塞进每个页面。相同 `{blockVersion, variantId, cssDigest, adapterVersion}` 且层叠等价的 CSS 可复用，实例特定变量和 ID 补充规则保持独立。
 

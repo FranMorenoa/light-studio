@@ -17,7 +17,12 @@ import type { ReactElement } from 'react';
 
 import { neighborIdAfterDelete } from '../../app/focus-after-delete.js';
 import { useStudioClient } from '../../data/context.js';
-import type { CollectionSummaryView, ErrorKind, WorkSummaryView } from '../../data/types.js';
+import type {
+  AssetSummaryView,
+  CollectionSummaryView,
+  ErrorKind,
+  WorkSummaryView,
+} from '../../data/types.js';
 import { canReparentTo, reparentOptions, swapSiblings, treeRows } from './collections-model.js';
 import { CollectionsView } from './CollectionsView.js';
 import type { CollectionsDeleteState, CollectionsOutcome } from './CollectionsView.js';
@@ -27,6 +32,7 @@ export interface CollectionsPageProps {
   readonly collections: readonly CollectionSummaryView[];
   /** 作品列表：合集 workIds 翻标题用。 */
   readonly works: readonly WorkSummaryView[];
+  readonly assets?: readonly AssetSummaryView[];
   /** 任一写操作成功后通知外层（StudioApp 重拉 /api/state，树跟着变）。 */
   readonly onSaved?: () => void;
 }
@@ -191,6 +197,19 @@ export function CollectionsPage(props: CollectionsPageProps): ReactElement {
         setPendingFocus(null);
       }}
       works={props.works}
+      {...(selected === null || props.assets === undefined
+        ? {}
+        : {
+            assignment: (
+              <TopicAssignment
+                key={selected.id}
+                collectionId={selected.id}
+                assets={props.assets}
+                works={props.works}
+                onSaved={props.onSaved}
+              />
+            ),
+          })}
       selectedId={selectedId}
       onSelect={select}
       createName={createName}
@@ -231,5 +250,94 @@ export function CollectionsPage(props: CollectionsPageProps): ReactElement {
       onCancelDelete={onCancelDelete}
       onDelete={onDelete}
     />
+  );
+}
+
+function TopicAssignment(props: {
+  readonly collectionId: string;
+  readonly assets: readonly AssetSummaryView[];
+  readonly works: readonly WorkSummaryView[];
+  readonly onSaved?: (() => void) | undefined;
+}): ReactElement {
+  const client = useStudioClient();
+  const [mode, setMode] = useState<'single' | 'series' | 'works'>('single');
+  const [ids, setIds] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState('');
+  const choices =
+    mode === 'works'
+      ? props.works
+      : props.assets.filter((asset) => asset.mime.startsWith('image/'));
+  const assign = async (): Promise<void> => {
+    setBusy(true);
+    setStatus('');
+    try {
+      const result = await client.assignTopic({ collectionId: props.collectionId, mode, ids });
+      if (result.ok) {
+        setIds([]);
+        setStatus('已加入合集。');
+        props.onSaved?.();
+      } else {
+        setStatus('未能加入合集。请检查所选内容是否仍在站点中，再试一次。');
+      }
+    } catch {
+      setStatus('未能加入合集，请重试。');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <fieldset className="psb-topic-assignment" disabled={busy}>
+      <legend>加入合集</legend>
+      <label>
+        加入方式
+        <select
+          className="psb-input"
+          value={mode}
+          onChange={(event) => {
+            const value = event.target.value;
+            if (value === 'single' || value === 'series' || value === 'works') setMode(value);
+            setIds([]);
+            setStatus('');
+          }}
+        >
+          <option value="single">每张照片一件作品</option>
+          <option value="series">合成一件组照</option>
+          <option value="works">引用已有作品</option>
+        </select>
+      </label>
+      <div className="psb-topic-assignment__items">
+        {choices.length === 0 ? (
+          <p>{mode === 'works' ? '暂无可选作品。' : '请先导入照片。'}</p>
+        ) : (
+          choices.map((entry) => (
+            <label key={entry.id}>
+              <input
+                type="checkbox"
+                checked={ids.includes(entry.id)}
+                onChange={(event) => {
+                  const checked = event.target.checked;
+                  setIds((previous) =>
+                    checked ? [...previous, entry.id] : previous.filter((id) => id !== entry.id),
+                  );
+                }}
+              />
+              {entry.title}
+            </label>
+          ))
+        )}
+      </div>
+      <button
+        type="button"
+        className="psb-button psb-button--primary psb-button--sm"
+        disabled={ids.length === 0}
+        onClick={() => {
+          void assign();
+        }}
+      >
+        加入所选内容
+      </button>
+      {status === '' ? null : <p role="status">{status}</p>}
+    </fieldset>
   );
 }

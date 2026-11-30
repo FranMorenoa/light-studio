@@ -1,5 +1,7 @@
 import type {
   Binding,
+  BlockInstance,
+  StyleFamilyReference,
   DesignBlockInstance,
   PageComposition,
   PageLayout,
@@ -18,6 +20,8 @@ export type BlockVariantView = Pick<
 >;
 
 export interface BlockManifestView {
+  readonly family?: StyleFamilyReference;
+  readonly defaultForSite?: boolean;
   readonly blockId: string;
   readonly version: string;
   readonly digest: string;
@@ -28,6 +32,7 @@ export interface BlockManifestView {
 }
 
 export interface CompositionView {
+  readonly family?: StyleFamilyReference;
   readonly compositionId: string;
   readonly version: string;
   readonly digest: string;
@@ -55,7 +60,18 @@ export function filterBlockCatalog(
   }[],
   family: { readonly id: string; readonly version: string; readonly digest: string } | undefined,
   pageKind: string,
+  includeOtherFamilies = false,
 ): readonly BlockManifestView[] {
+  if (includeOtherFamilies)
+    return families.flatMap(({ id, version, digest, blocks }) =>
+      blocks
+        .filter((block) => block.manifest.pageKinds.some((kind) => kind === pageKind))
+        .map((block) => ({
+          ...block,
+          family: { id, version, digest },
+          defaultForSite: digest === family?.digest,
+        })),
+    );
   if (family === undefined) return [];
   return (
     families
@@ -70,6 +86,25 @@ export function filterBlockCatalog(
           entry.manifest.styleFamilyId === family.id &&
           entry.manifest.pageKinds.some((kind) => kind === pageKind),
       ) ?? []
+  );
+}
+
+export function blockCatalogKey(block: BlockManifestView): string {
+  return [block.family?.digest, block.blockId, block.version].join('/');
+}
+
+export function catalogBlockForInstance(
+  catalog: readonly BlockManifestView[],
+  block: BlockInstance,
+): BlockManifestView | undefined {
+  if (block.source !== 'design') return undefined;
+  return catalog.find(
+    (entry) =>
+      entry.blockId === block.blockId &&
+      entry.version === block.blockVersion &&
+      (block.family === undefined
+        ? entry.family === undefined || entry.defaultForSite === true
+        : entry.family?.digest === block.family.digest),
   );
 }
 
@@ -192,6 +227,7 @@ export function createBlockInstance(
     source: 'design',
     instanceId,
     blockId: block.blockId,
+    ...(block.family === undefined ? {} : { family: block.family }),
     blockVersion: block.version,
     variantId,
     params: defaultParams(variant.paramsSchema),
@@ -220,7 +256,10 @@ export function installComposition(
   const additions = composition.recipe.entries.map((entry) => {
     const block = blocks.find(
       (candidate) =>
-        candidate.blockId === entry.blockId && candidate.version === entry.blockVersion,
+        candidate.blockId === entry.blockId &&
+        candidate.version === entry.blockVersion &&
+        (composition.family === undefined ||
+          candidate.family?.digest === composition.family.digest),
     );
     if (block === undefined) throw new Error(`Unknown block: ${entry.blockId}`);
     const variant = block.manifest.variants.find((candidate) => candidate.id === entry.variantId);
@@ -229,6 +268,7 @@ export function installComposition(
       source: 'design' as const,
       instanceId: newId(),
       blockId: entry.blockId,
+      ...(block.family === undefined ? {} : { family: block.family }),
       blockVersion: entry.blockVersion,
       variantId: entry.variantId,
       params: { ...defaultParams(variant.paramsSchema), ...structuredClone(entry.params) },

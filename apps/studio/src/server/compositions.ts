@@ -105,19 +105,20 @@ export async function saveUserComposition(
         if (!validation.ok) return failureOf(validation.failure);
         const catalog = await readProductionCatalog(deps.productionStyleFamilyRoots ?? []);
         if (!catalog.ok) return catalog;
-        const family = catalog.value.families.find(
-          (entry) =>
-            entry.id === projectValue.site.styleFamily.id &&
-            entry.version === projectValue.site.styleFamily.version &&
-            entry.digest === projectValue.site.styleFamily.digest,
+        const references = parsed.data.layout.blocks.flatMap((block) =>
+          block.source === 'design' ? [block.family ?? projectValue.site.styleFamily] : [],
         );
+        const reference = references[0] ?? projectValue.site.styleFamily;
+        if (reference === null || references.some((entry) => entry?.digest !== reference.digest))
+          return preconditionFailure('invalid-state');
+        const family = catalog.value.families.find((entry) => entry.digest === reference.digest);
         if (family === undefined) return preconditionFailure('invalid-state');
         const id = deps.newId();
         const recipe = PageCompositionSchema.parse({
           schemaVersion: 1,
           id,
           version: '1.0.0',
-          styleFamilyId: projectValue.site.styleFamily.id,
+          styleFamilyId: family.id,
           name: { [projectValue.site.sourceLocale]: input.name },
           preview: '',
           pageKinds: [parsed.data.kind],

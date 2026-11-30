@@ -7,7 +7,7 @@
  * `now` / `newId` / `stdout` / `stderr` 注入）。覆盖：
  *
  * 1. 四类盘面的首命中层与精确信封（对账表 C05-BJ / C05-IS / C05-V2 / C05-FV）：
- *    - 合法 v2、未来版本（`schemaVersion=3`）→ 版本门（锁外、取锁前）→ `version` / 6；
+ *    - v2 项目文档与 v1 页面混合 → `schema`，未来版本 → 版本门；
  *    - 坏 JSON、`schemaVersion=1` 且形状非法 → `readProject` 抛 `ProjectFileError`
  *      → `runPublish` 顶层 catch → `internal(stage=publish)` / 5。
  * 2. 锁生命周期真实对照（C05-LK 的 session 维度补证）：
@@ -190,8 +190,8 @@ async function writeLegalV2(root: string): Promise<void> {
   }
 }
 
-describe('发布失败分层：合法 v2 / 未来版本 → 版本门（version / 6）', () => {
-  it('C-CLI-V2 合法 v2：versionGate(found=2>1) 在取锁前拒绝，exit 6', async () => {
+describe('发布失败分层：混版页面与未来项目版本', () => {
+  it('C-CLI-V2 v2 项目文档与 v1 页面混合：取锁前拒绝', async () => {
     const dir = await copyTypicalFixture('pbr-cli-v2');
     created.push(dir);
     await writeLegalV2(dir);
@@ -200,14 +200,13 @@ describe('发布失败分层：合法 v2 / 未来版本 → 版本门（version 
     const result = await run(['publish', '--root', dir, '--no-commit'], dir);
 
     // main 返回值与信封（未 spawn OS 子进程，不声称 OS 退出码）。
-    expect(result.code).toBe(6);
+    expect(result.code).toBe(2);
     expect(result.json.ok).toBe(false);
     expect(result.json.command).toBe('publish');
-    expect(result.json.errorKind).toBe('version');
-    expect(result.json.state).toEqual({ found: 2, supported: 1 });
+    expect(result.json.errorKind).toBe('schema');
     expect(result.json.diagnostics).toEqual([]);
 
-    // 锁在版本门之前未被创建；五轴：源零变化、无产物、无 Git。
+    // 页面形状失败发生在取锁前，保留全部源文件且无产物、无 Git。
     expectRejectionAxes(dir, before, snapshot(dir), { lockShouldExist: false });
     // 痕迹轴（据实）：该层失败只写 stdout 信封，stderr 无「发布内部错误」。
     expect(result.stderr).not.toContain('发布内部错误');

@@ -55,6 +55,7 @@ export interface CollectionsViewProps {
   readonly rows: readonly CollectionTreeRow[];
   /** 作品列表：合集 workIds 翻标题用（没有的回落显示 id 原样）。 */
   readonly works: readonly { readonly id: string; readonly title: string }[];
+  readonly assignment?: ReactElement;
   readonly selectedId: string | null;
   readonly onSelect: (id: string) => void;
   /** —— 建合集（可指定父；'' 表示根级）—— */
@@ -191,6 +192,7 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
             <CollectionDetail
               selected={props.selected}
               works={props.works}
+              assignment={props.assignment}
               nameOf={nameOf}
               renameDraft={props.renameDraft}
               onRenameDraftChange={props.onRenameDraftChange}
@@ -357,6 +359,7 @@ function CollectionDetail(props: {
     readonly workIds: readonly string[];
   };
   readonly works: readonly { readonly id: string; readonly title: string }[];
+  readonly assignment: ReactElement | undefined;
   readonly nameOf: (id: string) => string;
   readonly renameDraft: string;
   readonly onRenameDraftChange: (value: string) => void;
@@ -458,6 +461,7 @@ function CollectionDetail(props: {
         )}
       </section>
 
+      {props.assignment}
       <section className="psb-collections-danger" data-psb="collection-danger">
         <h3 className="psb-collections-section-title">{text.deleteHeading}</h3>
         {blocked ? (

@@ -4,7 +4,8 @@
  */
 import { z } from 'zod';
 import { zBasePath, zId, zLocale, zLocalized } from './primitives.js';
-import { BlockSlugSchema, ExactVersionSchema } from './block.js';
+import { StyleFamilyReferenceSchema } from './block.js';
+export { StyleFamilyReferenceSchema, type StyleFamilyReference } from './block.js';
 
 /** 导航项；pageId 必须存在是校验器规则 I-10，schema 不解析引用。 */
 export const NavigationItemSchema = z.object({
@@ -44,22 +45,13 @@ export const ProjectSchema = z.object({
 });
 export type Project = z.infer<typeof ProjectSchema>;
 
-export const StyleFamilyReferenceSchema = z
-  .object({
-    id: BlockSlugSchema,
-    version: ExactVersionSchema,
-    digest: z.string().regex(/^[0-9a-f]{64}$/),
-  })
-  .strict();
-export type StyleFamilyReference = z.infer<typeof StyleFamilyReferenceSchema>;
-
 export const SiteV2Schema = z
   .object({
     name: z.string(),
     author: z.string(),
     sourceLocale: zLocale,
     locales: z.array(zLocale).min(1),
-    styleFamily: StyleFamilyReferenceSchema,
+    styleFamily: StyleFamilyReferenceSchema.nullable(),
     favicon: z.string().nullable(),
     footer: zLocalized(z.string()),
     basePath: zBasePath.default(''),

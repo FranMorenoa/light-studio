@@ -7,6 +7,7 @@ export function blockResourceView(
   bundle: BlockBundle,
   options: {
     readonly adapterVersion: string;
+    readonly familyDigest?: string;
     readonly admission: BlockResourceView['admission'];
     readonly files?: readonly ScopedSourceFile[];
   },
@@ -19,6 +20,7 @@ export function blockResourceView(
     variantId: variant.id,
     styleFamilyId: manifest.styleFamilyId,
     familyVersion: manifest.familyVersion,
+    ...(options.familyDigest === undefined ? {} : { familyDigest: options.familyDigest }),
     digest: manifest.digest,
     adapterVersion: options.adapterVersion,
     admission: manifest.provenance.status === 'approved' ? options.admission : 'review-only',

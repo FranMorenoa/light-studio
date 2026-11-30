@@ -70,6 +70,7 @@ export interface InitInvocation {
 
 export interface InitInvocationInput {
   readonly root: string;
+  readonly siteTemplate?: string;
   readonly packaged: boolean;
   readonly resourcesPath: string;
   readonly repoRoot: string;
@@ -218,7 +219,13 @@ export function resolveDesktopGit(input: {
  */
 export function buildInitInvocation(input: InitInvocationInput): InitInvocation {
   const name = basename(input.root);
-  const initArgs = ['init', '--root', input.root, ...(name === '' ? [] : ['--name', name])];
+  const initArgs = [
+    'init',
+    '--root',
+    input.root,
+    ...(name === '' ? [] : ['--name', name]),
+    ...(input.siteTemplate === undefined ? [] : ['--site-template', input.siteTemplate]),
+  ];
 
   if (input.packaged) {
     return {
@@ -379,6 +386,12 @@ export function mapInitFailure(
           code: 'git-unavailable',
           message:
             '初始化需要可用的 Git，但当前环境找不到或无法执行 Git，站点未建成。请安装 Git 后重试。',
+        };
+      }
+      if (tail.includes('site-template-unavailable')) {
+        return {
+          code: 'site-template-unavailable',
+          message: '所选搭配的资源缺失或未通过检查。可以改选空白站后重试。',
         };
       }
       if (envelope.reason === 'io-error' && tail.includes('style-families')) {

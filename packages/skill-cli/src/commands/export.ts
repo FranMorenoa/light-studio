@@ -18,7 +18,7 @@
  *   零个正式目录（只有 `.preview/`、`.trash/`、`.staging/` 残留）即 `dist-missing`。
  *   `dist/build-index.json` 与全部点开头条目不进包——预览缓存与回收区不冒充正式导出。
  *   是否含 `publish-record.json` / `dist/.trash` 的边角（ADR-0037 §6 第 4 条，头注释
- *   旧稿误写 §8.4 已勘误）在 v2 侧定案：v2 无发布链，`publish-record.json` 不存在；
+ *   旧稿误写 §8.4 已勘误）：正式语言目录如有 `publish-record.json`，随该目录一起打包；
  *   `.trash` 不进包。CLI 侧不写 `.gitignore`（项目文件纪律），该行归属仍开放。
  * - **打包前复核新鲜度**：只读重算五 scope 指纹与各正式语言目录 manifest 的
  *   `sourceFingerprints` 逐项比对（`computeSourceFingerprints`/`computeBlockPageFreshness`

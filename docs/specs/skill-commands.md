@@ -301,12 +301,13 @@ sources:
 | `--author <string>` | 文本 | 否 | `""` | 可为空 |
 | `--source-locale <tag>` | 语言标签 | 否 | `zh` | 满足 `data-model.md` §3 的 `zLocale` |
 | `--locales <tag>[,<tag>…]` | 语言列表 | 否 | `[sourceLocale]` | 每项是 `zLocale`；必须包含 `sourceLocale` |
+| `--site-template <id>` | 文本 | 否 | `blank` | `blank` 创建空白站，与已准入资源的数量无关（D-276）。`photography-portfolio` 创建摄影作品集，搭配不可用时在写盘前退出 4（D-274）。 |
 | `--preset <name>` | 文本 | 否 | `default` | `[a-z0-9-]+`；目录不存在只让 CHK-10 报，不在参数期拦 |
 | `--assets <dir>` | 路径 | 否 | 无 | 存在且可读；按扩展名过滤图片，**只入 `Asset` + 原件，不建 `Work`**（S-Q02 已定，ADR-0005 §2.2） |
 
 - **读**：无（目标目录必须为空，或只含 `assets/` 等可建前缀）。
-- **写**：`project.json`、`content/`（空骨架，另含一张默认首页 `content/pages/<ULID>.md`，ADR-0086 / D-241）、`.gitignore`、`.gitattributes`、`assets/` 骨架、`git init`（`init` **总是**初始化仓；`--no-commit` 只跳过首次 commit，不跳过 `git init`）；`--assets` 存在时另写 `assets/originals/**` 与 `content/assets.json`。
-- **不写**：任何 `Work`；`Page` 仅限一张默认首页骨架（`kind='home'`、地址 `index`、空内容、不入导航，ADR-0086 / D-241）——「哪张照片算一件作品、标题叫什么」是用户的意图，命令不得替用户决定（M09-R04「不替用户决定未确认的公开内容」）。
+- **写**：`project.json`、`content/`、`.gitignore`、`.gitattributes`、`assets/` 骨架，并执行 `git init`。`--no-commit` 只跳过首次 commit。带 `--assets` 时另写 `assets/originals/**` 与 `content/assets.json`。
+- **页面与内容**：空白站只有一张可编辑首页（`kind='home'`、地址 `index`、空内容、不入导航），`site.styleFamily` 为 `null`（D-241 / D-276）。作品集按配方写入页面、地址、导航和空主题合集（D-274）。两种方式均由用户自行建立作品。
 - **退出码**：`0` 成功或幂等 no-op；`2` 目标目录非空且无 `project.json`、路径超预算、保留名；`3` 被锁；`4` git init 或写盘失败；`6` 目标目录已有 `project.json` 且版本过高。
 - **阶段 1 验收句（S-Q02 已定）**：初始化 → 导入 3 张素材 → 写 3 件作品 → 检查 → 生成站点。第一、二步由一次 `psb init --assets <dir>` 完成，第三步是人工写 3 个 `content/works/<ULID>.md`（内容维护是裸文件编辑，§2.2，没有专用命令），第四、五步是 `psb check` 与 `psb build`。整条链路不超出阶段 1 的 `init` / `check` / `build` 三条命令，也**不**需要独立的导入命令（这就是不把 `psb import` 放进命令面的原因）。
 
@@ -482,6 +483,7 @@ node scripts/check-skill-commands.mjs
 
 - 新建或明确升级后，`init`/保存写 v2 的 `styleFamily`、`layout.blocks[]` 和项目内 `compositions/`；未升级项目仍按 v1 只读兼容，不在 `check` 或 `build` 中偷偷写回。
 - `check` 读取板块资源闭包、绑定、版本和迁移状态；`build` 按页面实例顺序输出 SSR 与资源闭包；`publish` 只接受已通过源稿/资源/内容检查的页面。具体新增诊断 code 需先走 `diagnostics.md` §12 注册闸门。
+- ADR-0091 接通板块站的 `publish`。预览和正式目录继续分开，发布重新构建并写入发布记录。板块站通过撤下页面或作品控制出站范围，`--exclude` 仍用于旧站点发布。
 - 组合安装是一次受锁保护的复制操作；用户保存组合只保存待绑定槽位，不复制照片和本机路径。安装后页面不继承组合修改，删除组合不删除页面。
 - 原「模板换版」命令/入口不作为 v3 语义继续扩展；旧 `template`/`preset` 参数只留 legacy 读取分派。跨风格族没有自动转换，必须显式映射或拒绝。
 

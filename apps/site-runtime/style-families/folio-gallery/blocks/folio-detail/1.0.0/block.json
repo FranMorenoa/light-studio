@@ -1,0 +1,72 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 3,
+  "id": "folio-detail",
+  "version": "1.0.0",
+  "styleFamilyId": "folio-gallery",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "作品图文详情",
+    "en-US": "Work images and text"
+  },
+  "category": "portfolio",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "original-site-template-2026-11",
+    "archiveKey": "folio-gallery/blocks/folio-detail/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original HTML and CSS authored for this project. System fonts only. No external media or code."
+    },
+    "sourceSha256": {
+      "index.html": "960ac810eb6d59c6c7bbc0e75fe43c87a059230e8fbac04a328b504c55f93853",
+      "style.css": "e5fbd69c1674c69da5b927945d17ffccccf74bcbdc088d6e841182a20fc74250"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["members", "text"]
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "960ac810eb6d59c6c7bbc0e75fe43c87a059230e8fbac04a328b504c55f93853",
+          "bytes": 178
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "e5fbd69c1674c69da5b927945d17ffccccf74bcbdc088d6e841182a20fc74250",
+          "bytes": 440
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "capabilities": {
+        "provides": []
+      }
+    }
+  ],
+  "digest": "a19195f099f8ba422c41251caa0761ea29fd36d6b666e94b00dbb085d8e19c6e"
+}

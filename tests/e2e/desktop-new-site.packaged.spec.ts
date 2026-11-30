@@ -23,10 +23,10 @@ import {
   readdirSync,
   readFileSync,
   renameSync,
-  rmSync,
   statSync,
   writeFileSync,
 } from 'node:fs';
+import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -145,9 +145,10 @@ test.beforeAll(() => {
   exePath = join(copyRoot, EXE_NAME);
 });
 
-test.afterAll(() => {
+test.afterAll(async () => {
   if (copyRoot !== '') {
-    rmSync(copyRoot, { recursive: true, force: true });
+    // Windows can still be releasing handles after the Electron process tree exits.
+    await rm(copyRoot, { recursive: true, force: true, maxRetries: 3, retryDelay: 150 });
   }
 });
 
@@ -177,7 +178,8 @@ test('安装包副本（仓外）新建 → 编辑保存 → 关闭 → 重开�
     PATH: fakeGitDir,
     PSB_DESKTOP_E2E_PICK_DIR: siteRoot,
   };
-  const app = await electron.launch({ executablePath: exePath, args: [], cwd: copyRoot, env });
+  // Keep the process working directory outside the installation copy removed by afterAll.
+  const app = await electron.launch({ executablePath: exePath, args: [], cwd: userData, env });
   apps.push(app);
   const launcher = await app.firstWindow({ timeout: 120_000 });
   await expect(launcher).toHaveTitle('摄影建站工具');
@@ -254,7 +256,7 @@ test('安装包副本（仓外）新建 → 编辑保存 → 关闭 → 重开�
   const app2 = await electron.launch({
     executablePath: exePath,
     args: [],
-    cwd: copyRoot,
+    cwd: userData,
     env: baseEnv(userData),
   });
   apps.push(app2);
@@ -332,7 +334,7 @@ test('桌面关闭后外部 psb.cmd 接手：check → 建合集 → 随包 Git 
   const app = await electron.launch({
     executablePath: exePath,
     args: [],
-    cwd: copyRoot,
+    cwd: handoffUserData,
     env: baseEnv(handoffUserData),
   });
   apps.push(app);
@@ -360,7 +362,7 @@ test('安装包失败保护：取消 / 非空 / 已有站点 / 随包 Git 不可
   const app = await electron.launch({
     executablePath: exePath,
     args: [],
-    cwd: copyRoot,
+    cwd: userData,
     env: baseEnv(userData),
   });
   apps.push(app);

@@ -76,6 +76,7 @@ describe('S5 real v2 build dispatch', () => {
     const project = ProjectV2Schema.parse(
       JSON.parse(await readFile(join(root, 'project.json'), 'utf8')) as unknown,
     );
+    if (project.site.styleFamily === null) throw new Error('Fixture style family missing');
     project.site.styleFamily.digest = 'f'.repeat(64);
     const page = (await readPageDocuments(root)).find((item) => item.value.id === S5_PAGE);
     if (page?.kind !== 'v2') throw new Error('v2 required');

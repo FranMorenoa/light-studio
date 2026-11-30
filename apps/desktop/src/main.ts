@@ -157,7 +157,9 @@ ipcMain.handle('psb:directory:pick', (event) =>
 );
 ipcMain.handle('psb:project:open', (_event, root: unknown) => openProject(root));
 // 首启启动页（W16 F1-03 / ADR-0088 D-245）：新建与打开是两个独立通道。
-ipcMain.handle('psb:site:create', (event) => createSiteFromLauncher(event));
+ipcMain.handle('psb:site:create', (event, siteTemplate: unknown) =>
+  createSiteFromLauncher(event, siteTemplate),
+);
 ipcMain.handle('psb:site:open', (event) => openSiteFromLauncher(event));
 ipcMain.handle('psb:reveal', (_event, target: unknown) => revealInFolder(target));
 ipcMain.handle('psb:import:paths', (_event, paths: unknown) => resolveImportPathsForSession(paths));
@@ -453,7 +455,18 @@ function closeLauncher(): void {
  * 失败一律返回结构化结果并保留启动页；只有会话起好、主窗口已创建后才关启动页。
  * 创建成功但编辑器启动失败时不删站点，提示用户用「打开站点」重试。
  */
-async function createSiteFromLauncher(event: IpcMainInvokeEvent): Promise<CreateSiteResult> {
+async function createSiteFromLauncher(
+  event: IpcMainInvokeEvent,
+  siteTemplate: unknown,
+): Promise<CreateSiteResult> {
+  if (typeof siteTemplate !== 'string' || !/^[a-z0-9-]{1,64}$/u.test(siteTemplate)) {
+    return {
+      ok: false,
+      canceled: false,
+      code: 'invalid-template',
+      message: '请选择一个网站搭配。',
+    };
+  }
   const parent = BrowserWindow.fromWebContents(event.sender) ?? undefined;
   const picked = await pickDirectory(parent, '新建站点：选择一个空文件夹');
   if (picked === null) {
@@ -462,6 +475,7 @@ async function createSiteFromLauncher(event: IpcMainInvokeEvent): Promise<Create
   const root = resolve(picked);
   const result = await runCreateSite({
     root,
+    siteTemplate,
     packaged: isPackagedRuntime(),
     resourcesPath: process.resourcesPath,
     repoRoot: REPO_ROOT,

@@ -9,7 +9,7 @@
  * 替身（值 `__cancel__` 模拟取消）；选完目录之后的校验、初始化、起会话、错误
  * 映射都是生产代码。真实点击与真实初始化进程仍照常发生。
  *
- * 覆盖：新建→编辑保存→关闭→重开；取消、非空目录、已有站点、无获准风格族、
+ * 覆盖：新建→编辑保存→关闭→重开；取消、非空目录、已有站点、搭配资源缺失、
  * 无 Git 中途失败（目标回滚、零 .lock）。`--project` 不回归由
  * `desktop-shell.spec.ts` 覆盖。
  */
@@ -242,14 +242,15 @@ test('失败保护：取消 / 非空 / 已有站点 / 无风格族 / 无 Git 中
   await expect(page.getByRole('alert')).toContainText('已经是站点');
   expect(readFileSync(join(existing, 'project.json'), 'utf8')).toBe('{"schemaVersion":2}\n');
 
-  // 4. 无获准风格族：默认生产库没有 approved 族，init 在写盘前停止。
+  // 4. 搭配资源缺失：默认生产库没有 approved 族，init 在写盘前停止。
   const noStyle = freshDir('no-style');
-  await app.evaluate(() => {
-    delete process.env.PSB_PRODUCTION_STYLE_FAMILIES;
-  });
+  await app.evaluate((_api, directory) => {
+    process.env.PSB_PRODUCTION_STYLE_FAMILIES = directory;
+  }, freshDir('empty-resource-catalog'));
+  await page.locator('#site-template').selectOption('photography-portfolio');
   await setPick(app, noStyle);
   await create.click();
-  await expect(page.getByRole('alert')).toContainText('没有获准的站点风格族', {
+  await expect(page.getByRole('alert')).toContainText('所选搭配的资源缺失或未通过检查', {
     timeout: 120_000,
   });
   expect(readdirSync(noStyle)).toEqual([]);
@@ -265,6 +266,7 @@ test('失败保护：取消 / 非空 / 已有站点 / 无风格族 / 无 Git 中
     },
     { styleFamilies: STYLE_FAMILIES, emptyPath },
   );
+  await page.locator('#site-template').selectOption('blank');
   await setPick(app, noGit);
   await create.click();
   await expect(page.getByRole('alert')).toContainText('找不到或无法执行 Git', {

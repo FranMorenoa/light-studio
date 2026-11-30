@@ -36,7 +36,7 @@ export const SiteManifestV2Schema = SiteManifestSchema.omit({ preset: true, pres
     schemaVersion: z.literal(2),
     renderContractVersion: z.literal(3),
     purpose: z.enum(['production', 'review']),
-    styleFamily: StyleFamilyReferenceSchema,
+    styleFamily: StyleFamilyReferenceSchema.nullable(),
     pages: z.array(BlockPageArtifactSchema),
     assets: z.array(AssetArtifactSchema),
     resources: z.array(BlockOutputResourceSchema),

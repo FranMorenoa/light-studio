@@ -64,7 +64,7 @@ export interface TestStyleFamily {
 }
 
 /**
- * 造一个 approved 的临时风格族，供 `init` 写 `site.styleFamily`。
+ * 造一个 approved 的临时风格族，供测试注入资源库或构造已保存的引用。
  *
  * 不用仓库里的 `black-gold`：它当前是 `quarantined`，测试要断言的是「引用必须来自
  * 真实清单」，不是某一个生产族的具体状态。`setupFamily` 会按族清单内容重算 digest，
@@ -88,8 +88,7 @@ export async function setupApprovedFamily(): Promise<TestStyleFamily> {
 /**
  * 造一个 `quarantined` 的临时风格族（默认状态，清单与 digest 都是真的）。
  *
- * 用来证明「没有 approved 时 init 不得退回隔离族」：它可被加载，但不在现行准入内，
- * 新建必须拒绝，而不是把它写进 `site.styleFamily`。
+ * 它可被加载，但不在现行准入内，可用于测试空白站与显式搭配的资源边界。
  */
 export async function setupQuarantinedFamily(): Promise<TestStyleFamily> {
   const setup = await setupFamily();

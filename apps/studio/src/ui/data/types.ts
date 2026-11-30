@@ -88,7 +88,7 @@ export interface SiteView {
   readonly sourceLocale: string;
   readonly locales: readonly string[];
   readonly preset?: string;
-  readonly styleFamily?: Readonly<{ id: string; version: string; digest: string }>;
+  readonly styleFamily?: Readonly<{ id: string; version: string; digest: string }> | null;
   readonly favicon: string | null;
   readonly footer: Localized<string>;
   readonly basePath: string;

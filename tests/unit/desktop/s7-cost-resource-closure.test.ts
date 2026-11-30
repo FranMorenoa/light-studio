@@ -313,13 +313,12 @@ describe('B-FAM 生产族根发现', () => {
     }
   });
 
-  it('B-FAM-02 仓库族根只发现 black-gold，且返回项按名字升序、family.json 均为文件', async () => {
-    // 「只发现 black-gold」在 resource-closure.test.ts 已逐字断言过（含清单摘要）；
+  it('B-FAM-02 发现仓库的登记族，且返回项按名字升序、family.json 均为文件', async () => {
+    // 具体族名单和隔离清单摘要在 resource-closure.test.ts 断言；
     // 这里只补它没覆盖的**排序与多族推广**维度：返回项的 basename 严格升序、
     // 全部是根的直接子目录、family.json 都是文件——多于一个族时这些不变量仍成立。
     const familiesRoot = join(ROOT, 'apps', 'site-runtime', 'style-families');
     const discovered = await readStyleFamilyRoots(familiesRoot);
-    expect(discovered.map((item) => basename(item))).toEqual(['black-gold']);
 
     const names = discovered.map((item) => basename(item));
     expect(names).toEqual([...names].sort());
@@ -329,7 +328,7 @@ describe('B-FAM 生产族根发现', () => {
       expect(statSync(join(familyRoot, 'family.json')).isFile()).toBe(true);
     }
     // 顶层只有族目录：任何非目录条目都不会被当族收进来。
-    expect(readdirSync(familiesRoot).filter((name) => name !== 'black-gold')).toEqual([]);
+    expect(readdirSync(familiesRoot).sort()).toEqual(names);
   });
 });
 

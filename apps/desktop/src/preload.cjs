@@ -26,7 +26,7 @@ contextBridge.exposeInMainWorld('psbDesktop', {
   pickDirectory: () => ipcRenderer.invoke('psb:directory:pick'),
   openProject: (root) => ipcRenderer.invoke('psb:project:open', root),
   // 首启启动页（W16 F1-03）：新建走空目录 + 桌面初始化，打开只接受已有站点。
-  createProject: () => ipcRenderer.invoke('psb:site:create'),
+  createProject: (siteTemplate) => ipcRenderer.invoke('psb:site:create', siteTemplate),
   openSiteFromLauncher: () => ipcRenderer.invoke('psb:site:open'),
   // 「在文件夹里显示」：路径由主进程校验在项目根内才放行。
   revealInFolder: (target) => ipcRenderer.invoke('psb:reveal', target),

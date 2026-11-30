@@ -1,3 +1,4 @@
+import { catalogBlockForInstance } from './block-editor-model.js';
 import { useRef } from 'react';
 import type { ReactElement } from 'react';
 import type { PageLayout } from '@psb/core-schema';
@@ -23,9 +24,7 @@ export function BlockList(props: {
       </p>
       <ol className="psb-block-list" aria-describedby="block-sort-instructions">
         {props.blocks.map((block, index) => {
-          const manifest = props.manifests.find(
-            (entry) => entry.blockId === block.blockId && entry.version === block.blockVersion,
-          );
+          const manifest = catalogBlockForInstance(props.manifests, block);
           const label =
             manifest === undefined
               ? block.blockId

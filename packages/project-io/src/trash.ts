@@ -33,6 +33,7 @@
 
 import { mkdir, readFile, readdir, rename, stat } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
+import { PageV2Schema } from '@psb/core-schema';
 
 import { errorMessage, writeTextAtomic } from './atomic.js';
 import { canonicalJson } from './canonical.js';
@@ -707,6 +708,23 @@ async function scanPages(root: string): Promise<ScannedPage[]> {
     const fixedWorkIds: string[] = [];
     const followCollectionIds: string[] = [];
     const catalogPageTargets: string[] = [];
+    const blockPage = PageV2Schema.safeParse(front);
+    if (blockPage.success) {
+      for (const block of blockPage.data.layout.blocks)
+        for (const binding of Object.values(block.bindings)) {
+          if (binding.type === 'collection') followCollectionIds.push(binding.collectionId);
+          if (binding.type === 'works') fixedWorkIds.push(...binding.workIds);
+          if (binding.type === 'entity-field' && binding.id !== undefined) {
+            if (binding.entity === 'work') fixedWorkIds.push(binding.id);
+            if (binding.entity === 'page') catalogPageTargets.push(binding.id);
+          }
+          if (binding.type === 'links')
+            for (const { target } of binding.entries) {
+              if (target.type === 'work') fixedWorkIds.push(target.workId);
+              else catalogPageTargets.push(target.pageId);
+            }
+        }
+    }
     for (const module of modules) {
       if (typeof module !== 'object' || module === null) {
         continue;

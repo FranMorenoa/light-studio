@@ -1109,6 +1109,7 @@ export function createClientFixture(options?: ClientFixtureOptions): StudioClien
       revision += 1;
       return Promise.resolve({ ok: true as const, value: { id } });
     },
+    assignTopic: () => Promise.resolve({ ok: true, value: { workIds: [] } }),
     saveCollection: (id, patch) => {
       const target = collections.find((collection) => collection.id === id);
       if (target === undefined) {

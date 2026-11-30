@@ -17,7 +17,7 @@ import { join } from 'node:path';
 
 import { inferBlockingOrigin } from '@psb/skill-cli';
 
-import { PROJECT_FILE_NAME, readProject } from '@psb/project-io';
+import { PROJECT_FILE_NAME, readProjectDocument } from '@psb/project-io';
 
 import { failureOf, ioFailure, schemaFailure, type ServiceResult } from './state.js';
 
@@ -56,13 +56,13 @@ export async function readLatestPublishRecord(root: string): Promise<
     }
   >
 > {
-  const project = await readProject(root);
+  const project = await readProjectDocument(root);
   if (!project.ok) {
     return schemaFailure(PROJECT_FILE_NAME, {
       issues: [{ code: 'schema.invalid', path: [PROJECT_FILE_NAME] }],
     });
   }
-  for (const locale of project.value.site.locales) {
+  for (const locale of project.value.value.site.locales) {
     const file = join(root, 'dist', locale, 'publish-record.json');
     if (!existsSync(file)) {
       continue;

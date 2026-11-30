@@ -1,3 +1,4 @@
+import { blockCatalogKey } from './block-editor-model.js';
 import { useState } from 'react';
 import type { ReactElement } from 'react';
 import type { BlockManifestView } from './block-editor-model.js';
@@ -39,7 +40,7 @@ export function BlockLibrary(props: {
       ) : (
         <ul>
           {blocks.map((block) => (
-            <li key={block.blockId + block.version}>
+            <li key={blockCatalogKey(block)}>
               <button type="button" className="psb-button" onClick={() => props.onInsert(block)}>
                 {localizedName(block.manifest.name, props.locale)}
               </button>

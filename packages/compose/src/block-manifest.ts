@@ -71,7 +71,13 @@ export function createBlockPageView(
           snapshot.exclude?.pageIds.includes(item.pageId) ||
           targetAddress === undefined
           ? []
-          : [{ label: localized(item.label), address: targetAddress, order: item.order }];
+          : [
+              {
+                label: localized(item.label) || target.title,
+                address: targetAddress,
+                order: item.order,
+              },
+            ];
       })
       .sort((left, right) => left.order - right.order),
     chrome: page?.layout.chrome ??
