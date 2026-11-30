@@ -522,7 +522,14 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
   if (state.status === 'ready' && state.draft.layout !== undefined) {
     const pageKind = props.pages?.find((page) => page.id === props.pageId)?.kind ?? 'custom';
     const family = props.styleFamily;
-    const blocks = filterBlockCatalog(catalog.blocks.families, family, pageKind, true);
+    const blocks = filterBlockCatalog(
+      catalog.blocks.families,
+      family,
+      pageKind,
+      true,
+      catalog.blocks.projectBlocks ?? [],
+    );
+    const projectBlockDiagnostics = catalog.blocks.projectBlockDiagnostics;
     const compositions = catalog.compositions.families.flatMap(
       ({ id, version, digest, compositions }) =>
         compositions
@@ -544,6 +551,7 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
         compositions={compositions}
         catalogStatus={catalog.status}
         diagnostics={blockDiagnostics}
+        {...(projectBlockDiagnostics === undefined ? {} : { projectBlockDiagnostics })}
         onDraftChange={(draft) => patchReady((current) => ({ ...current, draft }))}
         onSave={onSave}
         onBuild={startAutoBuild}

@@ -6,6 +6,7 @@ import type {
   PageComposition,
   PageLayout,
   Params,
+  ProjectBlockInstance,
 } from '@psb/core-schema';
 import type { ProductionBlockListing } from '@psb/skill-cli';
 import { ParamsSchema } from '@psb/core-schema';
@@ -20,6 +21,7 @@ export type BlockVariantView = Pick<
 >;
 
 export interface BlockManifestView {
+  readonly origin?: 'official' | 'project';
   readonly family?: StyleFamilyReference;
   readonly defaultForSite?: boolean;
   readonly blockId: string;
@@ -61,45 +63,61 @@ export function filterBlockCatalog(
   family: { readonly id: string; readonly version: string; readonly digest: string } | undefined,
   pageKind: string,
   includeOtherFamilies = false,
+  projectBlocks: readonly BlockManifestView[] = [],
 ): readonly BlockManifestView[] {
-  if (includeOtherFamilies)
-    return families.flatMap(({ id, version, digest, blocks }) =>
-      blocks
-        .filter((block) => block.manifest.pageKinds.some((kind) => kind === pageKind))
-        .map((block) => ({
-          ...block,
-          family: { id, version, digest },
-          defaultForSite: digest === family?.digest,
-        })),
-    );
-  if (family === undefined) return [];
-  return (
-    families
-      .find(
-        (entry) =>
-          entry.id === family.id &&
-          entry.version === family.version &&
-          entry.digest === family.digest,
+  const officialBlocks = includeOtherFamilies
+    ? families.flatMap(({ id, version, digest, blocks }) =>
+        blocks
+          .filter((block) => block.manifest.pageKinds.some((kind) => kind === pageKind))
+          .map((block) => ({
+            ...block,
+            origin: 'official' as const,
+            family: { id, version, digest },
+            defaultForSite: digest === family?.digest,
+          })),
       )
-      ?.blocks.filter(
-        (entry) =>
-          entry.manifest.styleFamilyId === family.id &&
-          entry.manifest.pageKinds.some((kind) => kind === pageKind),
-      ) ?? []
-  );
+    : family === undefined
+      ? []
+      : (families
+          .find(
+            (entry) =>
+              entry.id === family.id &&
+              entry.version === family.version &&
+              entry.digest === family.digest,
+          )
+          ?.blocks.filter(
+            (entry) =>
+              entry.manifest.styleFamilyId === family.id &&
+              entry.manifest.pageKinds.some((kind) => kind === pageKind),
+          )
+          .map((block) => ({ ...block, origin: 'official' as const })) ?? []);
+  const matchingProjectBlocks = projectBlocks
+    .filter((block) => block.manifest.pageKinds.some((kind) => kind === pageKind))
+    .map((block) => ({ ...block, origin: 'project' as const }));
+  return [...officialBlocks, ...matchingProjectBlocks];
 }
 
 export function blockCatalogKey(block: BlockManifestView): string {
-  return [block.family?.digest, block.blockId, block.version].join('/');
+  const scope = block.origin === 'project' ? 'project' : block.family?.digest;
+  return [scope, block.blockId, block.version].join('/');
 }
 
 export function catalogBlockForInstance(
   catalog: readonly BlockManifestView[],
   block: BlockInstance,
 ): BlockManifestView | undefined {
-  if (block.source !== 'design') return undefined;
+  if (block.source === 'system') return undefined;
+  if (block.source === 'project') {
+    return catalog.find(
+      (entry) =>
+        entry.origin === 'project' &&
+        entry.blockId === block.blockId &&
+        entry.version === block.blockVersion,
+    );
+  }
   return catalog.find(
     (entry) =>
+      entry.origin !== 'project' &&
       entry.blockId === block.blockId &&
       entry.version === block.blockVersion &&
       (block.family === undefined
@@ -216,13 +234,26 @@ function compatibleBindings(
   );
 }
 
+export type EditableBlockInstance = DesignBlockInstance | ProjectBlockInstance;
+
 export function createBlockInstance(
   block: BlockManifestView,
   variantId: string,
   instanceId: string,
-): DesignBlockInstance {
+): EditableBlockInstance {
   const variant = block.manifest.variants.find((candidate) => candidate.id === variantId);
   if (variant === undefined) throw new Error(`Unknown variant: ${variantId}`);
+  if (block.origin === 'project') {
+    return {
+      source: 'project',
+      instanceId,
+      blockId: block.blockId,
+      blockVersion: block.version,
+      variantId,
+      params: defaultParams(variant.paramsSchema),
+      bindings: {},
+    };
+  }
   return {
     source: 'design',
     instanceId,
@@ -313,10 +344,10 @@ export function moveBlock(
 }
 
 export function replaceBlock(
-  previous: DesignBlockInstance,
+  previous: EditableBlockInstance,
   block: BlockManifestView,
   variantId: string,
-): DesignBlockInstance {
+): EditableBlockInstance {
   const replacement = createBlockInstance(block, variantId, previous.instanceId);
   const variant = block.manifest.variants.find((candidate) => candidate.id === variantId);
   return {
@@ -327,17 +358,17 @@ export function replaceBlock(
 }
 
 export function updateBlockParams(
-  block: DesignBlockInstance,
+  block: EditableBlockInstance,
   patch: Readonly<Record<string, unknown>>,
-): DesignBlockInstance {
+): EditableBlockInstance {
   return { ...block, params: ParamsSchema.parse({ ...block.params, ...structuredClone(patch) }) };
 }
 
 export function updateBlockBinding(
-  block: DesignBlockInstance,
+  block: EditableBlockInstance,
   inputName: string,
   binding: Binding | null,
-): DesignBlockInstance {
+): EditableBlockInstance {
   const bindings = { ...block.bindings };
   if (binding === null) delete bindings[inputName];
   else bindings[inputName] = structuredClone(binding);

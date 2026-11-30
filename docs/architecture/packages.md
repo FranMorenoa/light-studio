@@ -311,6 +311,8 @@ export function scanStyles(bundle: TemplateBundle): Result<StyleFindings>;   // 
 
 **W16 S5 运行时入口（ADR-0072 / D-220、D-221）**：独立 `@psb/templates/block-render` 导出 `prepareBlockMarkup` 与受控文本转义，仅消费 S4 解析视图和 S3 AST 适配束；已适配束通过 AST 重新定位实例命名空间，不二次作用域化。`site-runtime` 根入口提供 `renderBlock` / `renderBlockPage`、中性状态与增强运行时源码；旧 `RENDER_CONTRACT_VERSION=1` 保留。`compose` 根入口新增页面视图、清单 v2、历史中性落点的纯函数，回收区和旧清单由宿主读取传入。包依赖方向与生产 registry 不变。
 
+**ADR-0093 阶段 2 增补（D-280、D-281）**：根门面增补站点根目录私有自定义板块与轻量脚本安全围栏导出——`MAX_CUSTOM_BLOCK_SCRIPT_BYTES`（32 KB 上限）、`validateCustomBlockScript`（基于仓库已有 TypeScript AST，无新增第三方依赖）、`loadProjectBlock`、`loadProjectBlockVariants`、`loadProjectBlocksCatalog`（严格禁止与官方板块重名并隔离单块故障）及 `projectBlockResourceView`。
+
 ### 5.6 `checks`
 
 **一句话**：12 条规则的判定器集合——一条规则一个纯函数，输入内存快照，输出 `Diagnostic[]`，无 I/O。

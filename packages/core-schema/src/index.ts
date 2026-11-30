@@ -12,6 +12,7 @@ export type {
   DesignBlockInstance,
   LinkTarget,
   Params,
+  ProjectBlockInstance,
   SystemBlockInstance,
 } from './block.js';
 export type { CompositionBindingSlot, CompositionEntry, PageComposition } from './composition.js';
@@ -107,6 +108,7 @@ export {
   JsonValueSchema,
   LinkTargetSchema,
   ParamsSchema,
+  ProjectBlockInstanceSchema,
   SafeExternalUrlSchema,
   SystemBlockInstanceSchema,
   isSafeExternalUrl,

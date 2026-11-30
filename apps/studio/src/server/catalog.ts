@@ -1,7 +1,12 @@
+import type { Diagnostic } from '@psb/core-schema';
+import { createProjectBlocksReader } from '@psb/project-io';
 import {
+  collectOfficialBlockIds,
   createNodeResourceSource,
   loadProductionFamilyCatalog,
+  loadProjectBlocksCatalog,
   type ProductionFamilyCatalog,
+  type ProjectBlockCatalogEntry,
 } from '@psb/skill-cli';
 
 import type { StudioFailure } from './types.js';
@@ -18,6 +23,8 @@ export interface StudioCatalogFamily {
 
 export interface StudioCatalogValue {
   readonly families: readonly StudioCatalogFamily[];
+  readonly projectBlocks?: readonly ProjectBlockCatalogEntry[];
+  readonly projectBlockDiagnostics?: readonly Diagnostic[];
 }
 
 export async function readProductionCatalog(
@@ -86,8 +93,31 @@ export async function readProductionFamily(
   return { ok: true, value: null };
 }
 
+export async function withProjectBlocks(
+  root: string | null,
+  officialFamilyRoots: readonly string[],
+  catalog: StudioCatalogValue,
+): Promise<StudioCatalogValue> {
+  if (root === null) {
+    return catalog;
+  }
+  const officialBlockIds = await collectOfficialBlockIds(officialFamilyRoots);
+  const projectCatalog = await loadProjectBlocksCatalog(createProjectBlocksReader(root), {
+    officialBlockIds,
+  });
+  return {
+    ...catalog,
+    ...(projectCatalog.blocks.length > 0 ? { projectBlocks: projectCatalog.blocks } : {}),
+    ...(projectCatalog.diagnostics.length > 0
+      ? { projectBlockDiagnostics: projectCatalog.diagnostics }
+      : {}),
+  };
+}
+
 export function blocksCatalog(value: StudioCatalogValue): {
   readonly families: readonly unknown[];
+  readonly projectBlocks?: readonly unknown[];
+  readonly projectBlockDiagnostics?: readonly Diagnostic[];
 } {
   return {
     families: value.families.map(({ id, version, digest, blocks }) => ({
@@ -96,6 +126,20 @@ export function blocksCatalog(value: StudioCatalogValue): {
       digest,
       blocks,
     })),
+    ...(value.projectBlocks !== undefined && value.projectBlocks.length > 0
+      ? {
+          projectBlocks: value.projectBlocks.map(({ blockId, version, digest, manifest }) => ({
+            origin: 'project' as const,
+            blockId,
+            version,
+            digest,
+            manifest,
+          })),
+        }
+      : {}),
+    ...(value.projectBlockDiagnostics !== undefined && value.projectBlockDiagnostics.length > 0
+      ? { projectBlockDiagnostics: value.projectBlockDiagnostics }
+      : {}),
   };
 }
 

@@ -112,3 +112,20 @@ export {
 export { FamilyManifestSchema } from './family.js';
 export { BlockManifestSchema, validateParamsValue } from './block-manifest.js';
 export { blockResourceView } from './block-resource-view.js';
+
+// ---- 站点私有自定义板块与轻量脚本安全围栏（ADR-0093 / D-280、D-281）----
+
+export type {
+  ProjectBlockCatalogEntry,
+  ProjectBlockLoadOptions,
+  ProjectBlocksCatalog,
+  ProjectLoadedBlock,
+} from './project-block-load.js';
+export {
+  loadProjectBlock,
+  loadProjectBlockVariants,
+  loadProjectBlocksCatalog,
+  projectBlockResourceView,
+} from './project-block-load.js';
+export type { ScriptGuardReason, ScriptGuardResult, ScriptGuardViolation } from './script-guard.js';
+export { MAX_CUSTOM_BLOCK_SCRIPT_BYTES, validateCustomBlockScript } from './script-guard.js';

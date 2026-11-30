@@ -431,3 +431,12 @@ SSR 消费 S4 已核验的 items 有限标记和已解析内容；标记语法�
    - 分段文本：`{{paragraphs.<名称>}}` 按空行分段输出 `<p>...</p>`，段内单换行转 `<br />` 且逐段转义；`{{text.<名称>}}` 先归一 `\r\n`/`\r` 为 `\n` 再转义，配合 CSS `white-space: pre-wrap` 保留换行。
    - 空容器省略：带 `data-psb-omit-empty` 属性的元素在子内容解析后若无有效文字与 `img`/`a` 元素则整块移除，保留时剥离该属性。
    - 外部链接安全属性：`http://` 与 `https://` 链接在输出 HTML 中自动补齐 `target="_blank"`（未显式指定时）与 `rel="noopener noreferrer"`（合并去重）；`mailto:` 与 `tel:` 保持原样；任何不满足 `isSafeExternalUrl` 的非锚点带协议链接一概拒绝渲染。
+
+### 站点私有自定义板块与轻量脚本围栏（ADR-0093 / D-280、D-281）
+
+1. **站点目录与防重名**：站点根目录可选 `blocks/<blockId>/<version>/` 存放私有自定义板块（`block.json`、`index.html`、`style.css`、可选 `script.mjs`），加载器校验目录/文件真实路径不逃逸 `blocks/` 且不发生大小写碰撞，并严格禁止与任何官方随包板块重名（不区分大小写，冲突报 `block.invalid_manifest` / `official-name-conflict`）。
+2. **HTML 与 CSS 隔离**：加载期即拦截 `<script>`/`<style>`/`<iframe>`/`<object>`/`<embed>`/`<base>`/`<link>`/`<meta>`/`<form>`、`on*` 内联事件与不安全 URL；CSS 禁止 `@import`、`@font-face`（自定义板块禁止自带/加载远程字体，仅使用系统字体）与外网 `url(...)`，并经 `scopeCss` AST 收窄至当前实例容器。
+3. **轻量脚本 `script.mjs` 静态检查与运行时隔离**：
+   - 使用 TypeScript AST 静态扫描器检查 UTF-8 合法性、32 KB 字节上限、语法正确性及单文件标准 ESM 导出 `init({ root, inputs, params, signal, reducedMotion })` 函数（禁止 `import`、`export ... from`、动态 `import()`、`import.meta`、`require`）；
+   - 严格拦截联网 API（`fetch`、`XMLHttpRequest`、`WebSocket`、`EventSource`、`sendBeacon` 等）、动态执行（`eval`、`Function`、字符串参数定时器、原型链逃逸）、存储读写（`cookie`、`localStorage`、`sessionStorage`、`indexedDB` 等）、高危 DOM/跨页操作（`innerHTML`、`outerHTML`、`insertAdjacentHTML`、`document.write`/`writeln`、`window.open`、全局 `location`、危险标签/属性动态构造）及下标/解构/别名绕过；
+   - 运行时初始化、异步拒绝或清理抛错时，由 `createEnhancementController` 自动中断监听、恢复完整静态 SSR DOM 并显示中性状态提示，保持严格 Content-Security-Policy 不放宽。

@@ -35,7 +35,7 @@ export interface BlockRenderBundle {
   readonly enhancement?: {
     readonly source: string;
     readonly sha256: string;
-    readonly admission: 'host-reviewed' | 'test-only';
+    readonly admission: 'host-reviewed' | 'project-guarded' | 'test-only';
     readonly motion: boolean;
   };
 }
@@ -384,6 +384,9 @@ export function renderBlockPage(input: {
       }
       const bundle = bundles.find(
         (candidate) =>
+          (block.source === 'project'
+            ? candidate.resource.origin === 'project'
+            : candidate.resource.origin !== 'project') &&
           candidate.resource.blockId === block.blockId &&
           candidate.resource.blockVersion === block.blockVersion &&
           candidate.resource.variantId === block.variantId &&
@@ -403,13 +406,17 @@ export function renderBlockPage(input: {
         body.push(prefix + invalidState(page.title) + '</section>');
         continue;
       }
+      const scriptAllowedInProduction =
+        bundle.enhancement !== undefined &&
+        (bundle.enhancement.admission === 'host-reviewed' ||
+          (block.source === 'project' && bundle.enhancement.admission === 'project-guarded'));
       if (
         (bundle.bundle.script !== undefined || bundle.enhancement !== undefined) &&
         (bundle.enhancement === undefined ||
           bundle.enhancement.sha256 !==
             sha256Hex(new TextEncoder().encode(bundle.enhancement.source)) ||
           bundle.enhancement.source !== bundle.bundle.script ||
-          (purpose === 'production' && bundle.enhancement.admission !== 'host-reviewed'))
+          (purpose === 'production' && !scriptAllowedInProduction))
       ) {
         if (purpose === 'production')
           return { ok: false, diagnostics: [diagnostic(page, block, 'script-not-admitted')] };
@@ -472,15 +479,17 @@ export function renderBlockPage(input: {
   if (scripts.length > 0) {
     const runtime = outputFile('script', BLOCK_ENHANCEMENT_SOURCE, 'mjs', sha256Hex);
     use(runtime);
+    const relativeToAssets = (path: string): string =>
+      path.startsWith('assets/') ? `./${path.slice('assets/'.length)}` : `./${path}`;
     const imports = [...new Set(scripts.map((spec) => spec.module))]
       .map(
         (module) =>
-          JSON.stringify(module) + ':()=>import(' + JSON.stringify(blockHref(page, module)) + ')',
+          JSON.stringify(module) + ':()=>import(' + JSON.stringify(relativeToAssets(module)) + ')',
       )
       .join(',');
     const source =
       'import {createEnhancementController} from ' +
-      JSON.stringify(blockHref(page, runtime.path)) +
+      JSON.stringify(relativeToAssets(runtime.path)) +
       ';const loaders={' +
       imports +
       '};const controller=createEnhancementController({load:id=>loaders[id](),reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches,errorMessage:' +

@@ -96,7 +96,7 @@ export function resolveBindingText(
 export function describeTextSlots(input: PreviewBridgeInput): readonly TextSlot[] {
   const slots: TextSlot[] = [];
   for (const block of input.blocks) {
-    if (block.source !== 'design') continue;
+    if (block.source !== 'design' && block.source !== 'project') continue;
     const manifest = catalogBlockForInstance(input.manifests, block);
     if (manifest === undefined) continue;
     for (const contract of manifest.manifest.inputs) {

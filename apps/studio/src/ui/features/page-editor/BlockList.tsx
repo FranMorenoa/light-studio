@@ -57,7 +57,12 @@ export function BlockList(props: {
                   props.onMove(index, index + (event.key === 'ArrowUp' ? -1 : 1));
                 }}
               >
-                {label}
+                <span>{label}</span>
+                {block.source === 'project' ? (
+                  <span className="psb-block-origin" data-origin="project">
+                    {text.originProject}
+                  </span>
+                ) : null}
               </button>
               <div className="psb-block-actions">
                 <button

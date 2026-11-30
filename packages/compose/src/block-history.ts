@@ -120,7 +120,7 @@ export function blockHistoryViews(input: {
               !snapshot.exclude?.pageIds.includes(page.id) &&
               addresses[page.id] &&
               page.layout.blocks.some((block) =>
-                block.source === 'design'
+                block.source !== 'system'
                   ? Object.values(block.bindings).some(
                       (binding) =>
                         binding.type === 'collection' && binding.collectionId === collectionId,

@@ -91,6 +91,12 @@ export { parseProjectV2Document } from './project-v2.js';
 export { readPageDocument, readPageDocuments } from './page-layout.js';
 export type { PageDocument } from './page-layout.js';
 export { readComposition, writeComposition, writeCompositionLocked } from './compositions.js';
+export type { ProjectBlocksReader } from './project-blocks.js';
+export {
+  createProjectBlocksReader,
+  isPathWithinRoot,
+  validateProjectBlockRelativePath,
+} from './project-blocks.js';
 export {
   applyProjectMigration,
   planProjectMigration,
@@ -137,6 +143,7 @@ export {
 // —— 路径构造（project-layout.md §9：一律 path.join）——
 export {
   ASSETS_DIR_NAME,
+  BLOCKS_DIR_NAME,
   COMPOSITIONS_DIR_NAME,
   CONTENT_DIR_NAME,
   DRAFTS_DIR_NAME,
@@ -153,6 +160,7 @@ export {
   WORKS_DIR_NAME,
   assetsDirPath,
   assetsIndexFilePath,
+  blocksDirPath,
   compositionFilePath,
   compositionsDirPath,
   collectionsFilePath,
@@ -166,6 +174,7 @@ export {
   migrationsDirPath,
   originalsDirPath,
   pagesDirPath,
+  projectBlockDirPath,
   projectFilePath,
   publicDirPath,
   trashContentEntityPath,

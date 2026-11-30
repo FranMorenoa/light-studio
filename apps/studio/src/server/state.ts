@@ -61,7 +61,7 @@ import { fromZodIssues, type ZodIssueLike } from '@psb/validation';
 
 import type { TaskRunner } from './tasks.js';
 import type { StudioFailure } from './types.js';
-import { readProductionCatalog, type StudioCatalogValue } from './catalog.js';
+import { readProductionCatalog, withProjectBlocks, type StudioCatalogValue } from './catalog.js';
 
 /** `state` / `open` 的实体计数（studio-http.md §3）。 */
 export interface ProjectCounts {
@@ -298,8 +298,15 @@ export class StudioService {
   }
 
   async productionCatalog(): Promise<ServiceResult<StudioCatalogValue>> {
-    const catalog = await readProductionCatalog(this.deps.productionStyleFamilyRoots ?? []);
-    return catalog.ok ? withUserCompositions(this.activeRoot, catalog.value) : catalog;
+    const familyRoots = this.deps.productionStyleFamilyRoots ?? [];
+    const catalog = await readProductionCatalog(familyRoots);
+    if (!catalog.ok) return catalog;
+    const withCompositions = await withUserCompositions(this.activeRoot, catalog.value);
+    if (!withCompositions.ok) return withCompositions;
+    return {
+      ok: true,
+      value: await withProjectBlocks(this.activeRoot, familyRoots, withCompositions.value),
+    };
   }
 
   migrationPlan(): Promise<ServiceResult<unknown>> {

@@ -55,6 +55,9 @@ const zh = {
   addExternal: '添加外部链接',
   invalidExternalUrl: '仅允许 https://、http://、mailto:、tel:，不能含空格或危险前缀。',
   noDefaultStyleFamily: '未绑定默认风格族（按板块自选）',
+  originOfficial: '官方板块',
+  originProject: '本站自定义',
+  projectBlockErrorsTitle: '以下本站自定义板块未通过安全或格式检查（不影响其他板块使用）：',
   saved: '已保存',
   dirty: '有未保存的修改',
   save: '保存',
@@ -149,6 +152,10 @@ const en: typeof zh = {
   invalidExternalUrl:
     'Only https://, http://, mailto:, and tel: URLs without whitespace are allowed.',
   noDefaultStyleFamily: 'No default style family (chosen per block)',
+  originOfficial: 'Official block',
+  originProject: 'Site custom',
+  projectBlockErrorsTitle:
+    'Some site custom blocks failed checks (other valid blocks remain available):',
   saved: 'Saved',
   dirty: 'Unsaved changes',
   save: 'Save',

@@ -22,7 +22,77 @@ const CODE_MESSAGES: Readonly<Record<string, string>> = {
   'page.nav_missing_translation': '导航第 {navIndex} 项缺 {locale} 文案',
   'page.catalog_target_missing': '目录项没有目标页',
   'project.locale_not_declared': '语言 {locale} 未在项目里声明（声明于 {path}）',
+  'block.invalid_manifest': '板块「{blockId}」的说明文件（{field}）未通过检查：{reasonText}',
+  'block.resource_invalid': '板块「{blockId}」的文件「{resource}」未通过检查：{reasonText}',
+  'block.version_unsupported':
+    '板块「{blockId}」的版本号（{found}）不受当前程序支持（支持 {supported}）',
+  'block.adaptation_unsupported': '板块「{blockId}」的资源「{resource}」无法安全隔离：{reasonText}',
+  'block.incompatible': '板块「{blockId}」与当前页面或站点不兼容（{reasonText}）',
+  'block.params_invalid': '板块「{blockId}」的参数「{field}」无效（{reasonText}）',
+  'block.binding_missing':
+    '板块「{blockId}」的输入「{inputName}」缺少对应内容（{kind} {entityId}）',
 };
+
+const BLOCK_REASON_MESSAGES: Readonly<Record<string, string>> = {
+  'official-name-conflict': '与官方板块重名，请更换一个新的板块名称',
+  'fonts-not-allowed': '自定义板块不能自带字体文件，请改用系统字体',
+  'provenance-rejected': '自定义板块来源状态必须为 approved',
+  'block-json-missing': '缺少板块说明文件 block.json',
+  'block-json-parse': '说明文件 block.json 格式不是合法的 JSON',
+  'id-mismatch': 'block.json 里的板块名称与所在文件夹名称不一致',
+  'version-mismatch': 'block.json 里的版本号与所在版本文件夹不一致',
+  'digest-mismatch': '摘要校验不匹配（文件可能被修改但未更新摘要）',
+  'case-collision': '文件夹或文件存在大小写冲突，请只保留一个命名',
+  'variant-missing': '找不到声明的板块样式变体',
+  'variant-ambiguous': '包含多个变体但未指定变体名称',
+  schema: '字段格式不符合板块配置要求',
+  missing: '文件缺失，请检查文件是否放在正确目录',
+  bytes: '文件大小与 block.json 中声明的不一致',
+  sha256: '文件内容指纹与 block.json 中声明的不一致',
+  encoding: '文件不是有效的 UTF-8 编码文本',
+  escape: '路径越界或包含非法跳转（不允许指向站点 blocks 目录之外）',
+  'invalid-path': '文件名或路径格式不合法',
+  'not-file': '目标路径不是普通文件或文件夹类型不匹配',
+  'forbidden-html-tag': 'HTML 中包含禁止的标签（如 script、style、iframe、form 等）',
+  'forbidden-html-attr': 'HTML 中包含禁止的属性（如内联事件 onclick、srcdoc、action 等）',
+  'unsafe-html-url': 'HTML 中的图片或链接包含不安全协议或外网资源地址',
+  'invalid-markup': 'HTML 中的内容占位标记格式不正确或未闭合',
+  'css-parse': '样式文件 style.css 存在语法错误',
+  'remote-import': '样式文件禁止使用 @import 引入外部样式',
+  'remote-font': '样式文件禁止使用 @font-face 加载远程或自定义字体',
+  'remote-url': '样式文件禁止引用外网地址或危险链接，必须保证完全离线可用',
+  'selector-global': '样式中存在影响整站布局的全局规则（如固定定位或修改根字号）',
+  'at-rule-unsupported': '样式中使用了不受支持的规则块',
+  'html-reference': '样式引用的元素编号在 HTML 中不存在',
+  'namespace-collision': 'HTML 中包含重复的编号或系统保留属性',
+  'script-invalid-utf8': '脚本文件 script.mjs 不是合法的 UTF-8 文本',
+  'script-too-large': '脚本文件 script.mjs 超过 32 KB 体积上限',
+  'script-syntax-error': '脚本文件 script.mjs 存在语法错误',
+  'script-import-forbidden': '脚本中禁止使用 import、require 或外部模块引入',
+  'script-missing-init':
+    '脚本必须且只能导出 init({ root, inputs, params, signal, reducedMotion }) 函数',
+  'script-forbidden-network': '脚本中包含联网请求接口（如 fetch / WebSocket），自定义板块禁止联网',
+  'script-forbidden-eval':
+    '脚本中包含动态代码执行或原型链逃逸写法（如 eval / Function / constructor）',
+  'script-forbidden-dom':
+    '脚本中包含高危网页修改或跨页操作（如 innerHTML / document.write / window.open）',
+  'script-forbidden-storage':
+    '脚本中包含浏览器存储读写（如 cookie / localStorage / sessionStorage）',
+  'script-dynamic-global-access': '脚本中存在不安全的全局对象动态读取或别名传递',
+  'script-forbidden-api': '脚本中包含被禁用的语法或接口',
+  'resource-missing': '找不到对应的板块文件或未通过校验',
+  'page-kind': '该板块不支持当前页面类型',
+};
+
+function explainBlockReason(reason: unknown): string {
+  const raw =
+    typeof reason === 'string'
+      ? reason
+      : typeof reason === 'number' || typeof reason === 'boolean'
+        ? String(reason)
+        : '';
+  return BLOCK_REASON_MESSAGES[raw] ?? raw;
+}
 
 /** target.kind → 界面里的实体名（diagnostics.md §5 的十种 kind）。 */
 const TARGET_KIND_LABELS: Readonly<Record<string, string>> = {
@@ -65,15 +135,13 @@ export function diagnosticMessage(diagnostic: AppDiagnostic): string {
     // 宁可给稳定标识，也不编一句可能误导的文案。
     return diagnostic.code;
   }
-  return interpolate(
-    template,
-    Object.fromEntries(
-      Object.entries(diagnostic.params).map(([key, value]) => [
-        key,
-        Array.isArray(value) ? value.join('、') : String(value),
-      ]),
-    ),
+  const pairs: Array<readonly [string, string]> = Object.entries(diagnostic.params).map(
+    ([key, value]) => [key, Array.isArray(value) ? value.join('、') : String(value)],
   );
+  if (diagnostic.params['reason'] !== undefined) {
+    pairs.push(['reasonText', explainBlockReason(diagnostic.params['reason'])]);
+  }
+  return interpolate(template, Object.fromEntries(pairs));
 }
 
 export function toDiagnosisView(diagnostic: AppDiagnostic): DiagnosisView {

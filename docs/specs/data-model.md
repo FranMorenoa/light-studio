@@ -410,3 +410,16 @@ W16 的跨字段规则（同族、精确资源版本、实例顺序、绑定存�
 `links` 绑定的 `target` 除站内 `page`、`work`、`block-anchor` 外，新增 `{ type: 'external', url }`。`url` 必须通过单点校验 `isSafeExternalUrl`：大小写不敏感解析协议，仅允许 `https://`、`http://`、`mailto:`、`tel:`，拒绝空串、空白/控制字符注入以及 `javascript:`、`vbscript:`、`data:`、`file:`、`blob:` 等任何其他前缀；外部链接不写入站内实体引用或 `addresses` 地址表。
 
 `ProjectV2.site` 的 `name`（非空字符串）、`author` 与 `basePath` 均可通过设置保存修改；`sourceLocale`、`locales`、`styleFamily`、`favicon`、`footer` 在设置保存路径保持只读保护。
+
+### 站点私有自定义板块实例（ADR-0093 / D-280）
+
+`BlockInstance` 除 `source: 'design'` 与 `source: 'system'` 外，新增站点私有自定义板块分支：
+
+```text
+ProjectBlockInstance = {
+  source: 'project', instanceId, blockId, blockVersion, variantId,
+  params, bindings, fallbacks?
+}
+```
+
+`source: 'project'` 实例从当前站点根目录 `blocks/<blockId>/<version>/` 读取定义，不绑定官方 `styleFamily`（`family` 字段不存在），复用同一套参数校验、内容绑定与 `fallbacks` 语义。

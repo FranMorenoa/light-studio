@@ -40,6 +40,7 @@ export interface BlockContentRequirement {
 }
 
 export interface BlockResourceView {
+  readonly origin?: 'official' | 'project';
   readonly blockId: string;
   readonly blockVersion: string;
   readonly variantId: string;

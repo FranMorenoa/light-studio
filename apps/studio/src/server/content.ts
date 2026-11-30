@@ -45,6 +45,7 @@ import {
   PROJECT_FILE_NAME,
   canonicalJson,
   collectionsFilePath,
+  createProjectBlocksReader,
   pagesDirPath,
   readFrontMatter,
   readFrontMatterBody,
@@ -62,7 +63,13 @@ import {
   type TrashOutcome,
   type TrashRecord,
 } from '@psb/project-io';
-import { loadContentTolerant, loadLayersTolerant, withWriteLock } from '@psb/skill-cli';
+import {
+  collectOfficialBlockIds,
+  loadContentTolerant,
+  loadLayersTolerant,
+  loadProjectBlock,
+  withWriteLock,
+} from '@psb/skill-cli';
 
 import { readProductionFamily } from './catalog.js';
 import type { ImportDeps } from './import.js';
@@ -2194,9 +2201,18 @@ async function setHomePageInsideLock(
       blocks: Array<{ blockId: string; version: string; variantId: string }>;
     }
   >();
+  const projectBlockRefs: Array<{ blockId: string; version: string; variantId: string }> = [];
   const affected = pagesV2.filter((page) => page.id === target.id || page.id === currentHome?.id);
   for (const page of affected)
     for (const block of page.layout.blocks) {
+      if (block.source === 'project') {
+        projectBlockRefs.push({
+          blockId: block.blockId,
+          version: block.blockVersion,
+          variantId: block.variantId,
+        });
+        continue;
+      }
       if (block.source !== 'design') continue;
       const reference = block.family ?? project.site.styleFamily;
       if (reference === null) continue;
@@ -2209,8 +2225,9 @@ async function setHomePageInsideLock(
       families.set(reference.digest, group);
     }
   const manifests = new Map<string, readonly string[]>();
+  const projectManifests = new Map<string, readonly string[]>();
   let defaultUnavailable = false;
-  if (families.size === 0 && project.site.styleFamily !== null) {
+  if (families.size === 0 && projectBlockRefs.length === 0 && project.site.styleFamily !== null) {
     const result = await readProductionFamily(
       deps.productionStyleFamilyRoots ?? [],
       project.site.styleFamily,
@@ -2232,10 +2249,29 @@ async function setHomePageInsideLock(
         block.manifest.pageKinds,
       );
   }
+  if (projectBlockRefs.length > 0) {
+    const officialBlockIds = await collectOfficialBlockIds(deps.productionStyleFamilyRoots ?? []);
+    const reader = createProjectBlocksReader(root);
+    for (const ref of projectBlockRefs) {
+      const loaded = await loadProjectBlock(reader, ref, { officialBlockIds });
+      if (!loaded.ok) {
+        return { ok: false, errorKind: 'diagnostics', diagnostics: loaded.diagnostics };
+      }
+      projectManifests.set(
+        `${ref.blockId}/${ref.version}/${ref.variantId}`,
+        loaded.value.bundle.manifest.pageKinds,
+      );
+    }
+  }
   for (const page of affected) {
     const kind = page.id === target.id ? 'home' : 'custom';
     const blocks = page.layout.blocks
       .filter((block) => {
+        if (block.source === 'project') {
+          return !projectManifests
+            .get(`${block.blockId}/${block.blockVersion}/${block.variantId}`)
+            ?.includes(kind);
+        }
         if (block.source !== 'design') return true;
         const reference = block.family ?? project.site.styleFamily;
         return !manifests

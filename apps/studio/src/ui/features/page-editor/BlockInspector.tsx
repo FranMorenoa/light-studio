@@ -1,8 +1,8 @@
-import { blockCatalogKey } from './block-editor-model.js';
+import { blockCatalogKey, type EditableBlockInstance } from './block-editor-model.js';
 import { useState } from 'react';
 import type { ReactElement } from 'react';
 import { isSafeExternalUrl } from '@psb/core-schema';
-import type { Binding, DesignBlockInstance, PageLayout } from '@psb/core-schema';
+import type { Binding, PageLayout } from '@psb/core-schema';
 import type {
   AssetSummaryView,
   CollectionSummaryView,
@@ -672,19 +672,23 @@ function BindingField(props: {
 }
 
 export function BlockInspector(props: {
-  readonly block: DesignBlockInstance;
+  readonly block: EditableBlockInstance;
   readonly manifest: BlockManifestView | undefined;
   readonly manifests: readonly BlockManifestView[];
   readonly options: BindingOptions;
-  readonly onChange: (block: DesignBlockInstance) => void;
+  readonly onChange: (block: EditableBlockInstance) => void;
 }): ReactElement {
   const text = blockText();
   const variant = props.manifest?.manifest.variants.find(
     (item) => item.id === props.block.variantId,
   );
+  const currentOrigin = props.block.source === 'project' ? 'project' : 'official';
   return (
     <section aria-label={text.inspector}>
       <h2>{text.inspector}</h2>
+      <p className="psb-block-origin" data-origin={currentOrigin}>
+        {currentOrigin === 'project' ? text.originProject : text.originOfficial}
+      </p>
       <label>
         {text.replace}
         <select
@@ -698,11 +702,15 @@ export function BlockInspector(props: {
           }}
         >
           <option value="">{text.choose}</option>
-          {props.manifests.map((entry) => (
-            <option key={blockCatalogKey(entry)} value={blockCatalogKey(entry)}>
-              {localizedName(entry.manifest.name, props.options.locale)}
-            </option>
-          ))}
+          {props.manifests.map((entry) => {
+            const originLabel =
+              entry.origin === 'project' ? text.originProject : text.originOfficial;
+            return (
+              <option key={blockCatalogKey(entry)} value={blockCatalogKey(entry)}>
+                {`${localizedName(entry.manifest.name, props.options.locale)} (${originLabel})`}
+              </option>
+            );
+          })}
         </select>
       </label>
       {props.manifest === undefined ? (
