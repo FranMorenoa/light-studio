@@ -10,6 +10,7 @@ export type {
   Binding,
   BlockInstance,
   DesignBlockInstance,
+  LinkTarget,
   Params,
   SystemBlockInstance,
 } from './block.js';
@@ -104,8 +105,11 @@ export {
   ExactVersionSchema,
   FallbackSchema,
   JsonValueSchema,
+  LinkTargetSchema,
   ParamsSchema,
+  SafeExternalUrlSchema,
   SystemBlockInstanceSchema,
+  isSafeExternalUrl,
 } from './block.js';
 export {
   CompositionBindingSlotSchema,

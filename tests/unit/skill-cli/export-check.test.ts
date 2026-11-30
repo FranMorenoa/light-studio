@@ -54,15 +54,42 @@ describe('成品 HTML 引用扫描', () => {
     expect(result.findings[0]?.kind).toBe('missing-local-image');
   });
 
-  it('外链、纯锚点、mailto 按自身类型跳过；basePath 前缀被剥掉', () => {
+  it('外链、纯锚点、mailto 与 tel 按自身类型跳过；basePath 前缀被剥掉', () => {
     const result = scan(
-      '<a href="https://example.com/x">外链</a><a href="//cdn.example/x">外链2</a>' +
-        '<a href="#section">锚点</a><a href="mailto:a@b.c">邮件</a><a href="/photos/about/">关于</a>',
+      '<a href="https://example.com/x">外链</a><a href="HTTP://example.com/y">外链http</a><a href="//cdn.example/x">外链2</a>' +
+        '<a href="#section">锚点</a><a href="mailto:a@b.c">邮件</a><a href="TEL:+86-138-0000-0000">电话</a><a href="/photos/about/">关于</a>',
       '/photos',
     );
     expect(result.findings).toEqual([]);
-    expect(result.skipped).toEqual({ external: 2, anchor: 1, special: 1 });
+    expect(result.skipped).toEqual({ external: 3, anchor: 1, special: 2 });
     expect(result.checked).toBe(1);
+  });
+
+  it('拦截 javascript:/data:/vbscript:/file: 及空白控制字符注入的危险链接', () => {
+    const result = scan(
+      '<a href="javascript:alert(1)">js</a>' +
+        '<a href="JAVASCRIPT:alert(2)">JS</a>' +
+        '<a href="java\tscript:alert(3)">tab</a>' +
+        '<a href="data:text/html,<script>1</script>">data</a>' +
+        '<a href="vbscript:msgbox(1)">vbs</a>' +
+        '<a href="file:///C:/secret.txt">file</a>',
+    );
+    expect(result.findings.map((finding) => finding.kind)).toEqual([
+      'unsafe-external-url',
+      'unsafe-external-url',
+      'unsafe-external-url',
+      'unsafe-external-url',
+      'unsafe-external-url',
+      'unsafe-external-url',
+    ]);
+    expect(result.findings.map((finding) => finding.target)).toEqual([
+      'javascript:alert(1)',
+      'JAVASCRIPT:alert(2)',
+      'java\tscript:alert(3)',
+      'data:text/html,<script>1</script>',
+      'vbscript:msgbox(1)',
+      'file:///C:/secret.txt',
+    ]);
   });
 
   it('无 basePath 时绝对路径被单独指出', () => {

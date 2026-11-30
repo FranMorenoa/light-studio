@@ -27,7 +27,7 @@ sources:
 
 ## 2. 现在在哪
 
-**2026-11-30 整站搭配 rc7 通过本机验收**。默认命令创建带可编辑首页的空白站，显式可选摄影作品集。rc7 随包命令从空目录完成正式构建，同一候选的两条安装版建站流程均生成离线可浏览的 ZIP，桌面测试 15 项通过。整站模板阶段已完成独立复验，W16 首发仍按第 4.5 节验收。[使用步骤与验收证据](dev/site-template-stage-plan.md#7-使用步骤)
+**2026-11-30 「完整个人站基础拼图（阶段 1）」在独立工作树 `feat/personal-site-stage-1`（未提交，待主对话独立验收）完成实现与自验收**。依据 [ADR-0093](adr/0093-personal-site-blocks-and-project-custom-blocks.md)（`D-277`～`D-282`；其中 `D-280`～`D-282` 为已立项、留待阶段 2 的站内自定义板块与轻量脚本）完成四块交付：安全外部链接全链打通、3 个 `folio-paper` 原创个人站板块及作品集默认「关于与联系」页（地址 `about-contact`）、设置页网站名/作者署名编辑与空白站不再误弹旧版升级提示、以及外链编辑器校验与保存拦截。整站搭配前期基础（rc7）见 [使用步骤与验收证据](dev/site-template-stage-plan.md#7-使用步骤)，W16 首发仍按第 4.5 节验收。
 
 **2026-11-27 W16 三项改进已合入 `main`（commit `3da4b57`）**：①页面编辑器预览里点文字可选中板块并聚焦对应文字输入框，空槽有可键盘触发的占位片，可选文案可隐藏/恢复，共用文字标明来源并可复制为本板块独立文字（零渲染契约改动）；②发布面板新增「检查导出网站」，检查会进 ZIP 的正式产物并报告每页每个目标，坏链/缺图用独立 finding 表达，不新增诊断 code / CLI 命令（ADR-0090 / D-272）；③`psb-audit` 扩充为「日常改动 / 导出验收 / 上线后复查」三段流程，与 psb-site / psb-mobile / psb-publish / psb-fix 接通，指纹与生成物已重算。实施计划见 [dev/w16-text-export-acceptance-plan.md](dev/w16-text-export-acceptance-plan.md)。本批不关闭 S7/W16、不发布。主目录复跑 `pnpm check` 为 248 个文件、3,652 项通过、2 项跳过；`pnpm docs:check` 在恢复审阅证据材料后通过。
 
@@ -462,6 +462,8 @@ S4-B1 已获用户授权并登记 ADR-0071 / D-219：独立 review-only 叠加�
 **2026-11-22 第三批首片返修「桌面安全建站、随包 Git、同目录 AI 接手」已交候选（未提交，待主对话独立验收）**：上条候选的两条误删路径与随包 Git 阻断已按 [ADR-0089](adr/0089-w16-f1b-desktop-safety-bundled-git-and-handoff.md) 处理——超时清理先确认写进程退出再证明对象归属（无法确认即保留现场），`runInit` 取锁失败零回滚且独立失败只收回可证明所有权的对象；MinGit `2.55.0.5` 以字节 + SHA-256 + 许可声明随包，统一经 `PSB_GIT_EXECUTABLE` 解析、缺失即明确失败；首笔用应用身份且每条提交禁用签名；安装包 `resources/bin/psb.cmd` 在桌面关闭后从站点目录接手，设置页提供可复制的 AI 协作说明。打包态 e2e 在 PATH 无系统 Git 下建站，并验证外部命令接手后桌面重开读到同一合集、随包 Git 移走时零残留；同站点随包 Git 与系统 Git 读取一致、源码 init 复跑同格式。**未验**：无系统 Git 的干净 Windows 整机验收、真实用户原生选择器、第三方 AI 自动识别应用私有 Git。F1-B 整体验收、S7/W16 关闭与生产放行仍待主对话独立复验与站长决定，详见[返修报告](../apps/site-runtime/review-assets/w16-f1-03-desktop-init-repair/REPORT.md)。
 
 **2026-11-27 W16 三项改进（本批）**：预览点字改文（编辑器侧 DOM 桥，不改渲染契约、正式站零影响）、发布面板成品检查（复用导出判定 + 成品 HTML 链接/图片引用报告）、三段式验收 Skill（随站点项目安装）。验收按 [实施计划](dev/w16-text-export-acceptance-plan.md) §5 的用例逐项实测；不关闭任何 F/S/G/Q 归属，不合并、不推送、不发布。
+
+**2026-11-30 完整个人站基础拼图（阶段 1，工作树 `feat/personal-site-stage-1`，未提交，待主对话独立验收）**：按 [ADR-0093](adr/0093-personal-site-blocks-and-project-custom-blocks.md)（`D-277`～`D-279` 落地，`D-280`～`D-282` 立项待阶段 2）实现安全外链、`folio-author` / `folio-pricing` / `folio-contact` 三板块及作品集默认「关于与联系」页（`about-contact`）、设置页站点名与作者编辑、v2 空白站去除旧版升级误弹与外链编辑器校验。未改动 `black-gold`、`review-assets` 与根构建依赖，等待主对话独立复核与阶段 2 派发。
 
 #### 原 S1～S7 排期与历史证据（保留，不作当前任务队列）
 

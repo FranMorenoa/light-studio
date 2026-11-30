@@ -8,11 +8,13 @@ import type {
   Sha256Hex,
   SiteManifestV2,
 } from '@psb/core-schema';
+import { isSafeExternalUrl } from '@psb/core-schema';
 import type { BlockBundle } from '@psb/templates';
 import {
   prepareBlockMarkup,
   escapeBlockText,
   type BlockRenderItem,
+  type BlockRenderLink,
 } from '@psb/templates/block-render';
 import { resolveHref } from './href.js';
 import { BLOCK_ENHANCEMENT_SOURCE } from './block-enhancement.js';
@@ -86,6 +88,12 @@ function localBlockHref(page: BlockPageView, href: string): string {
     blockHref(page, (address === '' ? '' : address + '/') + 'index.html') +
     (hash === -1 ? '' : href.slice(hash))
   );
+}
+
+function resolvedBlockHref(page: BlockPageView, href: string): string {
+  if (isSafeExternalUrl(href))
+    return resolveHref({ from: page.path, to: href, basePath: page.basePath });
+  return localBlockHref(page, href);
 }
 
 function diagnostic(page: BlockPageView, block: ResolvedBlock, reason: string): Diagnostic {
@@ -165,17 +173,25 @@ function neutralBlock(block: ResolvedBlock, page: BlockPageView): string {
       if (!Array.isArray(input.value)) return [];
       return input.value.flatMap((value) => {
         const link = record(value);
-        return link !== undefined &&
-          typeof link['label'] === 'string' &&
-          typeof link['href'] === 'string'
-          ? [
-              '<p><a href="' +
-                escapeBlockText(link['href']) +
-                '">' +
-                escapeBlockText(link['label']) +
-                '</a></p>',
-            ]
-          : [];
+        if (
+          link === undefined ||
+          typeof link['label'] !== 'string' ||
+          typeof link['href'] !== 'string'
+        )
+          return [];
+        const targetHref = link['href'];
+        const extra = /^https?:\/\//i.test(targetHref)
+          ? ' target="_blank" rel="noopener noreferrer"'
+          : '';
+        return [
+          '<p><a href="' +
+            escapeBlockText(targetHref) +
+            '"' +
+            extra +
+            '>' +
+            escapeBlockText(link['label']) +
+            '</a></p>',
+        ];
       });
     })
     .join('');
@@ -213,6 +229,10 @@ export function renderBlock(input: {
     });
   const text: Record<string, string> = Object.create(null) as Record<string, string>;
   const links: Record<string, string> = Object.create(null) as Record<string, string>;
+  const linkLists: Record<string, BlockRenderLink[]> = Object.create(null) as Record<
+    string,
+    BlockRenderLink[]
+  >;
   for (const contract of bundle.resource.inputs) {
     const value = block.inputs[contract.name]?.value;
     if (contract.type === 'text' && typeof value === 'string') text[contract.name] = value;
@@ -220,9 +240,22 @@ export function renderBlock(input: {
       for (const [field, fieldValue] of Object.entries(record(value) ?? {}))
         if (typeof fieldValue === 'string') text[`${contract.name}.${field}`] = fieldValue;
     if (contract.type === 'links' && Array.isArray(value)) {
-      const link = record(value[0]);
-      if (typeof link?.['href'] === 'string')
-        links[contract.name] = localBlockHref(page, link['href']);
+      const entries: BlockRenderLink[] = [];
+      for (const item of value) {
+        const entry = record(item);
+        const rawHref = entry?.['href'];
+        if (typeof rawHref !== 'string' || rawHref === '') continue;
+        const resolved = resolvedBlockHref(page, rawHref);
+        const rawLabel = typeof entry?.['label'] === 'string' ? entry['label'].trim() : '';
+        const fallbackLabel = rawHref.replace(/^(?:mailto:|tel:)/i, '');
+        entries.push({
+          label: rawLabel !== '' ? rawLabel : fallbackLabel,
+          href: resolved,
+          ...(isSafeExternalUrl(rawHref) ? { external: true } : {}),
+        });
+      }
+      linkLists[contract.name] = entries;
+      if (entries[0] !== undefined) links[contract.name] = entries[0].href;
     }
   }
   const urls = Object.fromEntries(
@@ -236,6 +269,7 @@ export function renderBlock(input: {
     items,
     text,
     links,
+    linkLists,
     adapted: bundle.resource.adapterVersion === 'w16-s3-content-v1',
     assetUrls: urls,
   });

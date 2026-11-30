@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import {
   BindingSchema,
+  LinkTargetSchema,
   PageCompositionSchema,
   PageV2Schema,
   ProjectV2Schema,
+  isSafeExternalUrl,
 } from '../../../packages/core-schema/src/index.js';
 
 const pageId = '01ARZ3NDEKTSV4RRFFQ69G5FAZ';
@@ -99,5 +101,45 @@ describe('W16 block/page schema', () => {
         chrome: { navigation: 'neutral', footer: 'auto' },
       }).success,
     ).toBe(true);
+  });
+
+  it('allows only https/http/mailto/tel external link targets and rejects unsafe schemes or control chars', () => {
+    for (const url of [
+      'https://example.com/portfolio?page=1',
+      'HTTPS://EXAMPLE.ORG/work',
+      'http://localhost:8080/demo',
+      'mailto:studio@example.com',
+      'MAILTO:contact@example.org?subject=Booking',
+      'tel:+86-138-0000-0000',
+      'tel:(010)12345678',
+    ]) {
+      expect(isSafeExternalUrl(url), url).toBe(true);
+      expect(LinkTargetSchema.safeParse({ type: 'external', url }).success, url).toBe(true);
+    }
+
+    for (const bad of [
+      '',
+      '   ',
+      ' https://example.com',
+      'https://example.com/with space',
+      'javascript:alert(1)',
+      'JAVASCRIPT:alert(1)',
+      'java\tscript:alert(1)',
+      'java\nscript:alert(1)',
+      'vbscript:msgbox(1)',
+      'data:text/html,<script>alert(1)</script>',
+      'file:///C:/Windows/win.ini',
+      'blob:https://example.com/123',
+      'ftp://example.com/file',
+      '//example.com/cdn',
+      'about-contact',
+      'mailto:',
+      'mailto:not-an-email',
+      'tel:abc',
+      'tel:',
+    ]) {
+      expect(isSafeExternalUrl(bad), bad).toBe(false);
+      expect(LinkTargetSchema.safeParse({ type: 'external', url: bad }).success, bad).toBe(false);
+    }
   });
 });

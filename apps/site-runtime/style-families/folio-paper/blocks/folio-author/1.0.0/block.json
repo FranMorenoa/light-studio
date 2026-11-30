@@ -1,0 +1,103 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 3,
+  "id": "folio-author",
+  "version": "1.0.0",
+  "styleFamilyId": "folio-paper",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "作者介绍",
+    "en-US": "Author bio"
+  },
+  "category": "portfolio",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "original-site-template-2026-11",
+    "archiveKey": "folio-paper/blocks/folio-author/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original HTML and CSS authored for this project. System fonts only. No external media or code."
+    },
+    "sourceSha256": {
+      "index.html": "09b8fc3bf63172446da348e747e013fd68cbea3ebed148c55b7fd1f20d4393cd",
+      "style.css": "4b52e553c6e094357d0d0a129547e222b3aab23fa6f4750552802c7ad62095ee"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "custom"],
+  "inputs": [
+    {
+      "name": "avatar",
+      "type": "assets",
+      "required": false,
+      "role": "content",
+      "localizable": false
+    },
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "bio",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "highlights",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "09b8fc3bf63172446da348e747e013fd68cbea3ebed148c55b7fd1f20d4393cd",
+          "bytes": 540
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "4b52e553c6e094357d0d0a129547e222b3aab23fa6f4750552802c7ad62095ee",
+          "bytes": 1301
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "contentRequirements": {
+        "avatar": {
+          "maxItems": 1
+        }
+      },
+      "capabilities": {
+        "provides": []
+      }
+    }
+  ],
+  "digest": "cfcc4fafbd6daa961a8a57ee1ecd0f272267b1cb525293368e847721a3ff084a"
+}

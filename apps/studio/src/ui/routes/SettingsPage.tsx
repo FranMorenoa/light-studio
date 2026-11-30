@@ -44,6 +44,7 @@ type UpdateView =
 export interface SettingsPageProps {
   readonly onMigrated?: () => void;
   readonly site: SiteView;
+  readonly schemaVersion?: number;
   readonly onSave: (patch: Readonly<Record<string, unknown>>) => Promise<SaveOutcome>;
   /** 版式卡片的数据入口（Wave 5 S4；SSR/单测不传就不渲染卡片）。 */
   readonly client?: StudioClient;
@@ -62,23 +63,52 @@ export interface SettingsPageProps {
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'failed';
 
 export function SettingsPage(props: SettingsPageProps): ReactElement {
-  const [basePath, setBasePath] = useState(props.site.basePath);
+  const [editedName, setEditedName] = useState<string | null>(null);
+  const [editedAuthor, setEditedAuthor] = useState<string | null>(null);
+  const [editedBasePath, setEditedBasePath] = useState<string | null>(null);
   const [status, setStatus] = useState<SaveStatus>('idle');
   const [failureKind, setFailureKind] = useState<ErrorKind | undefined>(undefined);
 
-  const dirty = basePath !== props.site.basePath;
+  const name = editedName ?? props.site.name;
+  const author = editedAuthor ?? props.site.author;
+  const basePath = editedBasePath ?? props.site.basePath;
+
+  const trimmedName = name.trim();
+  const trimmedAuthor = author.trim();
+  const nameEmpty = trimmedName === '';
+  const dirty =
+    trimmedName !== props.site.name ||
+    trimmedAuthor !== props.site.author ||
+    basePath !== props.site.basePath;
+
+  const clearFeedback = (): void => {
+    if (status !== 'idle') {
+      setStatus('idle');
+      setFailureKind(undefined);
+    }
+  };
 
   const handleSave = (): void => {
+    if (nameEmpty) {
+      setStatus('failed');
+      setFailureKind('schema');
+      return;
+    }
     setStatus('saving');
-    void props.onSave({ site: { basePath } }).then((outcome) => {
-      if (outcome.ok) {
-        setStatus('saved');
-        setFailureKind(undefined);
-      } else {
-        setStatus('failed');
-        setFailureKind(outcome.errorKind);
-      }
-    });
+    void props
+      .onSave({ site: { name: trimmedName, author: trimmedAuthor, basePath } })
+      .then((outcome) => {
+        if (outcome.ok) {
+          setEditedName(null);
+          setEditedAuthor(null);
+          setEditedBasePath(null);
+          setStatus('saved');
+          setFailureKind(undefined);
+        } else {
+          setStatus('failed');
+          setFailureKind(outcome.errorKind);
+        }
+      });
   };
 
   const dockState: SaveDockState =
@@ -102,9 +132,40 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
           title={messages.settings.siteCardTitle}
           description={messages.settings.siteCardDescription}
         >
+          <FieldGroup
+            htmlFor="settings-site-name"
+            label={messages.settings.nameLabel}
+            hint={messages.settings.nameHint}
+            {...(nameEmpty ? { error: messages.settings.nameRequired } : {})}
+          >
+            <input
+              className="psb-input"
+              id="settings-site-name"
+              data-testid="settings-site-name"
+              value={name}
+              onChange={(event) => {
+                clearFeedback();
+                setEditedName(event.target.value);
+              }}
+            />
+          </FieldGroup>
+          <FieldGroup
+            htmlFor="settings-site-author"
+            label={messages.settings.authorLabel}
+            hint={messages.settings.authorHint}
+          >
+            <input
+              className="psb-input"
+              id="settings-site-author"
+              data-testid="settings-site-author"
+              value={author}
+              onChange={(event) => {
+                clearFeedback();
+                setEditedAuthor(event.target.value);
+              }}
+            />
+          </FieldGroup>
           <dl className="psb-fact-list" data-psb="settings-facts">
-            <Fact label={messages.settings.rows.name} value={props.site.name} />
-            <Fact label={messages.settings.rows.author} value={props.site.author} />
             <Fact label={messages.settings.rows.sourceLocale} value={props.site.sourceLocale} />
             <Fact label={messages.settings.rows.locales} value={props.site.locales.join(' + ')} />
             <Fact
@@ -117,7 +178,7 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
             htmlFor="settings-base-path"
             label={messages.settings.basePathLabel}
             hint={messages.settings.basePathHint}
-            {...(failureKind === undefined
+            {...(failureKind === undefined || nameEmpty
               ? {}
               : { error: `${messages.settings.saveFailed}：${errorKindLabels[failureKind]}` })}
           >
@@ -126,14 +187,15 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
               id="settings-base-path"
               value={basePath}
               onChange={(event) => {
-                setBasePath(event.target.value);
+                clearFeedback();
+                setEditedBasePath(event.target.value);
               }}
             />
           </FieldGroup>
           <SaveDock
             message={dockMessage}
             onSave={handleSave}
-            saveDisabled={!dirty}
+            saveDisabled={!dirty || nameEmpty}
             saveLabel={status === 'saving' ? messages.settings.saving : messages.settings.save}
             saveTestId="settings-save"
             state={dockState}
@@ -144,6 +206,7 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
           <BlocksStyleCard
             client={props.client}
             site={props.site}
+            {...(props.schemaVersion === undefined ? {} : { schemaVersion: props.schemaVersion })}
             {...(props.onMigrated === undefined ? {} : { onMigrated: props.onMigrated })}
           />
         )}

@@ -126,6 +126,7 @@ status: living
 - [ADR-0090 · 检查导出网站（W16）](adr/0090-w16-export-site-check.md)
 - [ADR-0091 整站搭配与板块来源](adr/0091-site-template-recipes.md)
 - [ADR-0092 默认命令创建空白站](adr/0092-default-init-blank.md)
+- [ADR-0093 完整个人站基础拼图与站点私有自定义板块](adr/0093-personal-site-blocks-and-project-custom-blocks.md) —— 登记 D-277～D-282：安全外部链接、三个个人站基础随包板块、设置页编辑与空白站升级提示修复，以及留待阶段 2 的站点私有自定义板块方案
 
 ## 开发与发布（dev/）
 

@@ -143,6 +143,52 @@ describe('resolvePageBlocks', () => {
       expect(Object.keys(item).sort()).toEqual(['code', 'params', 'severity', 'target']);
   });
 
+  it('resolves safe external links without entity references or address lookup and rejects unsafe urls', () => {
+    const selected = page([
+      instance({
+        type: 'links',
+        entries: [
+          {
+            label: { zh: '主页' },
+            target: { type: 'external', url: 'https://example.com/gallery' },
+          },
+          {
+            label: { zh: '邮箱' },
+            target: { type: 'external', url: 'mailto:hello@example.com' },
+          },
+        ],
+      }),
+    ]);
+    const input = {
+      ...snapshot([selected]),
+      resources: [resource({ inputs: [{ ...resource().inputs[0]!, type: 'links' }] })],
+    };
+    const result = resolvePageBlocks(selected, input, review);
+    expect(result.contentReady).toBe(true);
+    expect(result.diagnostics).toEqual([]);
+    expect(result.dependencies.references).toEqual([]);
+    expect(result.blocks[0]?.inputs['content']?.value).toMatchObject([
+      { label: '主页', href: 'https://example.com/gallery' },
+      { label: '邮箱', href: 'mailto:hello@example.com' },
+    ]);
+
+    const unsafePage = page([
+      instance({
+        type: 'links',
+        entries: [
+          {
+            label: { zh: '坏链' },
+            target: { type: 'external', url: 'javascript:alert(1)' },
+          },
+        ],
+      }),
+    ]);
+    const bad = resolvePageBlocks(unsafePage, { ...input, pages: [unsafePage] }, review);
+    expect(bad.contentReady).toBe(false);
+    expect(bad.publishable).toBe(false);
+    expect(bad.diagnostics.some((item) => item.code === 'block.binding_missing')).toBe(true);
+  });
+
   it('rewrites legacy section indexes to stable instance anchors and retains body and images', () => {
     const selected = page([
       {

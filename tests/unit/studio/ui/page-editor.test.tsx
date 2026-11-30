@@ -24,6 +24,7 @@ import type {
   PageEditorViewState,
   PagePreviewState,
 } from '../../../../apps/studio/src/ui/features/page-editor/PageEditorView.js';
+import { BlockInspector } from '../../../../apps/studio/src/ui/features/page-editor/BlockInspector.js';
 import { PageEditorPage } from '../../../../apps/studio/src/ui/features/page-editor/PageEditorPage.js';
 import {
   addCatalogEntry,
@@ -2477,5 +2478,72 @@ describe('W12 S11 页内汇总条（SSR 渲染）', () => {
 
     const clean = renderView(readyState(), { collections: COLLECTIONS });
     expect(clean).not.toContain('data-testid="builder-pending-bar"');
+  });
+});
+
+describe('D-277 BlockInspector 外部链接编辑与校验提示', () => {
+  it('展示外部链接输入框与添加外部链接按钮，并在非法前缀时给出即时警告', () => {
+    const manifest = {
+      blockId: 'folio-contact',
+      version: '1.0.0',
+      digest: 'a'.repeat(64),
+      manifest: {
+        id: 'folio-contact',
+        version: '1.0.0',
+        styleFamilyId: 'folio-paper',
+        pageKinds: ['about' as const],
+        name: { 'zh-CN': '联系方式' },
+        inputs: [
+          {
+            name: 'links',
+            type: 'links' as const,
+            required: false,
+            role: 'content' as const,
+            localizable: true,
+          },
+        ],
+        variants: [{ id: 'default', name: { 'zh-CN': '默认' } }],
+      },
+    };
+    const renderInspector = (url: string) =>
+      renderToStaticMarkup(
+        createElement(BlockInspector, {
+          block: {
+            source: 'design',
+            instanceId: '01JD8Q2W3X4Y5Z6A7B8C9DB001',
+            blockId: 'folio-contact',
+            blockVersion: '1.0.0',
+            variantId: 'default',
+            params: {},
+            bindings: {
+              links: {
+                type: 'links',
+                entries: [{ label: { 'zh-CN': '联系' }, target: { type: 'external', url } }],
+              },
+            },
+          },
+          manifest,
+          manifests: [manifest],
+          options: {
+            pageId: FRONTMATTER.id,
+            locale: 'zh-CN',
+            pages: [],
+            works: [],
+            collections: [],
+            assets: [],
+            blocks: [],
+          },
+          onChange: () => undefined,
+        }),
+      );
+
+    const validHtml = renderInspector('https://example.com/contact');
+    expect(validHtml).toContain('添加外部链接');
+    expect(validHtml).toContain('value="https://example.com/contact"');
+    expect(validHtml).not.toContain('role="alert"');
+
+    const badHtml = renderInspector('javascript:alert(1)');
+    expect(badHtml).toContain('role="alert"');
+    expect(badHtml).toContain('https://');
   });
 });

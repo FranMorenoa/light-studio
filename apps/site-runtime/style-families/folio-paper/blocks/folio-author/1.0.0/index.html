@@ -1,0 +1,17 @@
+<div class="panel">
+  <div class="author-layout">
+    <div class="author-media" data-psb-omit-empty>
+      {{#items}}
+      <figure class="author-photo">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </figure>
+      {{/items}}
+    </div>
+    <div class="author-copy">
+      <h2 class="author-heading">{{text.heading}}</h2>
+      <p class="author-subtitle">{{text.subtitle}}</p>
+      <p class="author-bio">{{text.bio}}</p>
+      <p class="author-highlights">{{text.highlights}}</p>
+    </div>
+  </div>
+</div>

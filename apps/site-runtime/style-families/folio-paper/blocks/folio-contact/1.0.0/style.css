@@ -1,0 +1,88 @@
+.panel {
+  padding: clamp(2rem, 6vw, 5rem) clamp(1rem, 7vw, 8rem);
+  background: #ece3d3;
+  color: #2d251e;
+}
+.contact-layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: start;
+  max-width: 72rem;
+  margin: auto;
+}
+.contact-main {
+  flex: 1 1 22rem;
+  min-width: 0;
+}
+.contact-heading {
+  margin: 0;
+  font:
+    500 clamp(1.75rem, 4vw, 3rem) / 1.12 Georgia,
+    serif;
+  overflow-wrap: anywhere;
+}
+.contact-note {
+  max-width: 52ch;
+  margin: 1rem 0 0;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: #4f4338;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.contact-link {
+  display: inline-block;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid #8c7a64;
+  color: #2d251e;
+  background: #fbf8f2;
+  text-decoration: none;
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+.contact-link:hover,
+.contact-link:focus-visible {
+  background: #2d251e;
+  color: #fbf8f2;
+  outline: 2px solid #2d251e;
+  outline-offset: 2px;
+}
+.contact-qr {
+  flex: 0 1 12rem;
+  max-width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #d5c7b2;
+  background: #fbf8f2;
+}
+.contact-qr-figure {
+  margin: 0;
+}
+.contact-qr-figure img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  background: #fff;
+}
+.contact-qr-caption {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: #5c4e41;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.contact-heading:empty,
+.contact-note:empty,
+.contact-qr-caption:empty {
+  display: none;
+}

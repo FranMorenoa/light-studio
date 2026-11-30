@@ -1,0 +1,21 @@
+<div class="panel">
+  <div class="contact-layout">
+    <div class="contact-main">
+      <h2 class="contact-heading">{{text.heading}}</h2>
+      <p class="contact-note">{{text.note}}</p>
+      <ul class="contact-links" data-psb-omit-empty>
+        {{#links.links}}
+        <li><a class="contact-link" href="{{link.href}}">{{link.label}}</a></li>
+        {{/links.links}}
+      </ul>
+    </div>
+    <div class="contact-qr" data-psb-omit-empty>
+      {{#items}}
+      <figure class="contact-qr-figure">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </figure>
+      {{/items}}
+      <p class="contact-qr-caption">{{text.qrcode-caption}}</p>
+    </div>
+  </div>
+</div>

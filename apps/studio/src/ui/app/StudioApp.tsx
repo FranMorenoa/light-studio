@@ -582,6 +582,7 @@ function MainArea(props: {
           <SettingsPage
             onMigrated={props.onWorkSaved}
             site={data.project.site}
+            schemaVersion={data.project.schemaVersion}
             onSave={props.saveProject}
             client={props.client}
             lang={data.project.site.sourceLocale}

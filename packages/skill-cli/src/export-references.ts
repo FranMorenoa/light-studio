@@ -9,10 +9,17 @@
  * `picture > source[src|srcset]`、`video[poster]`。`picture` 之外的 `source` 不算。
  */
 
+import { isSafeExternalUrl } from '@psb/core-schema';
+
 export interface ReferenceFinding {
   /** `broken-local-link` 站内链接目标不存在；`missing-local-image` 本地图片引用不存在；
-   *  `absolute-link-without-basepath` 产物里出现未按 basePath 约定的绝对路径。 */
-  readonly kind: 'broken-local-link' | 'missing-local-image' | 'absolute-link-without-basepath';
+   *  `absolute-link-without-basepath` 产物里出现未按 basePath 约定的绝对路径；
+   *  `unsafe-external-url` 外部链接使用了不被允许的协议或注入字符。 */
+  readonly kind:
+    | 'broken-local-link'
+    | 'missing-local-image'
+    | 'absolute-link-without-basepath'
+    | 'unsafe-external-url';
   /** 发现该引用的页面，相对语言目录的 POSIX 路径（如 `about/index.html`）。 */
   readonly from: string;
   /** 属性里写出的原始目标，原样回报，方便站长在页面里找到它。 */
@@ -39,16 +46,32 @@ export interface ReferenceScanResult {
   };
 }
 
-const TAG_RE = /<\/?picture\b[^>]*>|<(?:a|link|img|source|video)\b[^>]*>/gi;
+const TAG_RE = /<\/?picture\b[^>]*>|<(?:a|link|img|source|video)\b(?:"[^"]*"|'[^']*'|[^>"'])*>/gi;
 const ATTR_RE = /\b(href|src|srcset|poster)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
 const SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/u;
-/** mailto / tel / javascript / data 等按自身类型处理，不参与站内文件检查。 */
-const SPECIAL_RE = /^(?:mailto|tel|javascript|data|blob):/iu;
 
-function classify(raw: string): 'anchor' | 'special' | 'external' | 'local' {
+function stripControlAndWhitespace(value: string): string {
+  let result = '';
+  for (let index = 0; index < value.length; index += 1) {
+    const ch = value[index]!;
+    const code = value.charCodeAt(index);
+    if (code > 0x1f && code !== 0x7f && !/\s/u.test(ch)) {
+      result += ch;
+    }
+  }
+  return result;
+}
+
+function classify(raw: string): 'anchor' | 'special' | 'external' | 'unsafe' | 'local' {
   if (raw.startsWith('#')) return 'anchor';
-  if (SPECIAL_RE.test(raw)) return 'special';
-  if (SCHEME_RE.test(raw) || raw.startsWith('//')) return 'external';
+  const stripped = stripControlAndWhitespace(raw);
+  if (stripped.startsWith('//')) {
+    return stripped.length !== raw.length ? 'unsafe' : 'external';
+  }
+  if (SCHEME_RE.test(stripped)) {
+    if (!isSafeExternalUrl(raw)) return 'unsafe';
+    return /^(?:mailto|tel):/iu.test(stripped) ? 'special' : 'external';
+  }
   return 'local';
 }
 
@@ -132,6 +155,15 @@ export function scanHtmlReferences(
         }
         if (kind === 'external') {
           skipped.external += 1;
+          continue;
+        }
+        if (kind === 'unsafe') {
+          findings.push({
+            kind: 'unsafe-external-url',
+            from: options.pagePath,
+            target: url,
+            detail: '仅允许 https://、http://、mailto:、tel: 外部链接',
+          });
           continue;
         }
         checked += 1;
