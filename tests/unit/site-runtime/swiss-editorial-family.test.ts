@@ -11,6 +11,7 @@ import type {
   BlockSourceSnapshot,
   Collection,
   PageV2,
+  SiteTheme,
   Work,
 } from '../../../packages/core-schema/src/index.js';
 import {
@@ -164,6 +165,7 @@ function buildSnapshot(options: {
   mode: 'full' | 'empty-images' | 'few-images' | 'no-exif';
   pageKind: PageV2['kind'];
   blocks: BlockInstance[];
+  theme?: SiteTheme;
 }): { snapshot: BlockSourceSnapshot; renderBundles: BlockRenderBundle[]; page: PageV2 } {
   const assets = buildSampleAssets(options.mode === 'no-exif' ? 'no-exif' : 'full');
   const workCount = options.mode === 'empty-images' ? 0 : options.mode === 'few-images' ? 1 : 6;
@@ -296,7 +298,7 @@ function buildSnapshot(options: {
         favicon: null,
         footer: { 'zh-CN': '© 2026 Portfolio' },
         basePath: '',
-        theme: {
+        theme: options.theme ?? {
           palette: 'darkroom',
           fontPair: 'sans-modern',
           radiusTier: 'sharp',
@@ -469,11 +471,21 @@ describe('Stage 4 瑞士编辑风正式风格族（swiss-editorial）完整校�
     expect(familyRes.value.provenance.status).toBe('approved');
     expect(familyRes.value.provenance.license?.status).toBe('confirmed');
     expect(familyRes.value.fonts).toEqual([]);
+    expect(familyRes.value.compositions.map((entry) => entry.id)).toEqual([
+      '01JH8SE0000000000000000A03',
+      '01JH8SE0000000000000000G02',
+      '01JH8SE0000000000000000H01',
+    ]);
     expect(Object.keys(familyRes.value.tokens.defaults).length).toBeGreaterThan(0);
 
     const catalogRes = await loadProductionFamilyCatalog(source);
     expect(catalogRes.ok, catalogRes.ok ? '' : JSON.stringify(catalogRes.diagnostics)).toBe(true);
     if (!catalogRes.ok || catalogRes.value === null) return;
+    expect(catalogRes.value.compositions.map((entry) => entry.compositionId)).toEqual([
+      '01JH8SE0000000000000000A03',
+      '01JH8SE0000000000000000G02',
+      '01JH8SE0000000000000000H01',
+    ]);
 
     const expectedCategoryCounts: Record<string, number> = {
       hero: 7,
@@ -951,5 +963,116 @@ describe('Stage 4 瑞士编辑风正式风格族（swiss-editorial）完整校�
       expect(renderedCollapsed.value.resources.some((r) => r.kind === 'script')).toBe(false);
       expect(renderedCollapsed.value.rendered.html).not.toContain('class="psb-lockup');
     }
+  });
+
+  it('M-03 全站外观主题切换时块 CSS 不含实例化 --psb-* 前缀且 :root 令牌随主题真实切换', async () => {
+    const source = createNodeResourceSource(FAMILY_ROOT);
+    const familyRes = await loadStyleFamily(source);
+    if (!familyRes.ok) throw new Error(JSON.stringify(familyRes.diagnostics));
+
+    const targetIds = [
+      'hero-atelier-veil',
+      'curatorial-chapter-index',
+      'text-exhibition-statement',
+    ] as const;
+    const bundles: BlockBundle[] = [];
+    for (const id of targetIds) {
+      const res = await loadBlock(source, { blockId: id, version: '1.0.0', variantId: 'default' });
+      if (!res.ok) throw new Error(`${id}: ${JSON.stringify(res.diagnostics)}`);
+      bundles.push(res.value);
+    }
+
+    const familyRef = {
+      id: familyRes.value.id,
+      version: familyRes.value.version,
+      digest: familyRes.value.digest,
+    };
+    const blocks: BlockInstance[] = bundles.map((bundle, idx): BlockInstance => ({
+      source: 'design',
+      instanceId: `01ARZ3NDEKTSV4RRFFQ69G5M0${idx + 1}`,
+      blockId: bundle.manifest.id,
+      blockVersion: '1.0.0',
+      variantId: 'default',
+      family: familyRef,
+      params: {},
+      bindings: buildBindingsForBlock(bundle, 'full', WORK_IDS, ASSET_IDS),
+    }));
+
+    const darkCtx = buildSnapshot({
+      familyDigest: familyRes.value.digest,
+      bundles,
+      mode: 'full',
+      pageKind: 'home',
+      blocks,
+      theme: {
+        palette: 'darkroom',
+        fontPair: 'mono-catalog',
+        radiusTier: 'sharp',
+        buttonKit: 'curtain-fill',
+        scalePreset: 'display',
+      },
+    });
+    const paperCtx = buildSnapshot({
+      familyDigest: familyRes.value.digest,
+      bundles,
+      mode: 'full',
+      pageKind: 'home',
+      blocks,
+      theme: {
+        palette: 'paper',
+        fontPair: 'serif-editorial',
+        radiusTier: 'round',
+        buttonKit: 'minimal-rail',
+        scalePreset: 'compact',
+      },
+    });
+
+    const darkResolved = resolvePageBlocks(darkCtx.page, darkCtx.snapshot, {
+      locale: 'zh-CN',
+      sha256Hex,
+    });
+    const paperResolved = resolvePageBlocks(paperCtx.page, paperCtx.snapshot, {
+      locale: 'zh-CN',
+      sha256Hex,
+    });
+    const darkRendered = renderBlockPage({
+      page: createBlockPageView(darkCtx.snapshot, darkResolved),
+      bundles: darkCtx.renderBundles,
+      purpose: 'production',
+      sha256Hex,
+    });
+    const paperRendered = renderBlockPage({
+      page: createBlockPageView(paperCtx.snapshot, paperResolved),
+      bundles: paperCtx.renderBundles,
+      purpose: 'production',
+      sha256Hex,
+    });
+
+    expect(darkRendered.ok).toBe(true);
+    expect(paperRendered.ok).toBe(true);
+    if (!darkRendered.ok || !paperRendered.ok) return;
+
+    const collectCssText = (rendered: typeof darkRendered.value): string =>
+      rendered.resources
+        .filter((res) => res.kind === 'style')
+        .map((res) => new TextDecoder().decode(res.bytes))
+        .join('\n');
+
+    const darkCss = collectCssText(darkRendered.value);
+    const paperCss = collectCssText(paperRendered.value);
+    for (const cssText of [darkCss, paperCss]) {
+      expect(cssText).not.toMatch(/--01ARZ3NDEKTSV4RRFFQ69G5M0[123]-psb-/);
+      expect(cssText).toContain('var(--psb-bg');
+      expect(cssText).toContain('var(--psb-ink');
+      expect(cssText).toContain('var(--psb-accent');
+    }
+    expect(darkCss).toContain('--psb-bg:#0b0c0e');
+    expect(paperCss).toContain('--psb-bg:#F7F5F0');
+    expect(darkCss).toContain('--psb-scale-mul:1.12');
+    expect(paperCss).toContain('--psb-scale-mul:0.9');
+    expect(darkRendered.value.rendered.html).toContain('data-psb-light="false"');
+    expect(darkRendered.value.rendered.html).toContain('data-button-kit="curtain-fill"');
+    expect(paperRendered.value.rendered.html).toContain('data-psb-light="true"');
+    expect(paperRendered.value.rendered.html).toContain('data-button-kit="minimal-rail"');
   });
 });

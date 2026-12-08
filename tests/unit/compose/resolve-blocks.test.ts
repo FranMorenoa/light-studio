@@ -754,4 +754,95 @@ describe('resolvePageBlocks', () => {
     expect(text.dependencies.assetIds).toEqual([]);
     expect(text.blocks[0]?.inputs['content']?.value).toBe('A2');
   });
+
+  it('produces identical acknowledgementDigest across declared locales and preview basePath', () => {
+    const base = snapshot();
+    const bilingualSnapshot = {
+      ...base,
+      project: {
+        ...base.project,
+        site: {
+          ...base.project.site,
+          sourceLocale: 'zh-CN',
+          locales: ['zh-CN', 'en-US'],
+          footer: { 'zh-CN': '页脚', 'en-US': 'Footer' },
+        },
+        addresses: {
+          'zh-CN': { P1: 'index', W1: 'w1-zh' },
+          'en-US': { P1: 'en-index', W1: 'works/w1-en' },
+        },
+      },
+      assets: base.assets.map((asset) =>
+        asset.id === 'A1'
+          ? { ...asset, text: { 'zh-CN': '中文说明', 'en-US': 'English note' } }
+          : asset,
+      ),
+      resources: [
+        resource({
+          contentRequirements: {
+            content: { minItems: 2, insufficient: 'neutral-insufficient' },
+          },
+        }),
+      ],
+    };
+    const shortPage = page([instance({ type: 'works', workIds: ['W1'] })]);
+
+    const zhResolved = resolvePageBlocks(shortPage, bilingualSnapshot, {
+      ...review,
+      locale: 'zh-CN',
+    });
+    const enResolved = resolvePageBlocks(shortPage, bilingualSnapshot, {
+      ...review,
+      locale: 'en-US',
+    });
+    const previewResolved = resolvePageBlocks(
+      shortPage,
+      {
+        ...bilingualSnapshot,
+        project: {
+          ...bilingualSnapshot.project,
+          site: { ...bilingualSnapshot.project.site, basePath: '/__preview/zh-CN' },
+        },
+      },
+      { ...review, locale: 'zh-CN' },
+    );
+
+    const zhDigest = zhResolved.blocks[0]?.inputs['content']?.acknowledgementDigest ?? '';
+    const enDigest = enResolved.blocks[0]?.inputs['content']?.acknowledgementDigest ?? '';
+    const previewDigest = previewResolved.blocks[0]?.inputs['content']?.acknowledgementDigest ?? '';
+    expect(zhDigest).toMatch(/^[0-9a-f]{64}$/u);
+    expect(enDigest).toBe(zhDigest);
+    expect(previewDigest).toBe(zhDigest);
+
+    const confirmedPage = page([
+      instance(
+        { type: 'works', workIds: ['W1'] },
+        { fallbacks: { content: { mode: 'neutral-insufficient', acknowledgedDigest: zhDigest } } },
+      ),
+    ]);
+    for (const locale of ['zh-CN', 'en-US'] as const) {
+      const confirmed = resolvePageBlocks(confirmedPage, bilingualSnapshot, {
+        ...review,
+        locale,
+      });
+      expect(confirmed.blocks[0]?.state).toBe('neutral-insufficient');
+      expect(confirmed.contentReady).toBe(true);
+      expect(confirmed.diagnostics.map((d) => d.code)).not.toContain('block.content_insufficient');
+      expect(confirmed.diagnostics.map((d) => d.code)).not.toContain('block.fallback_unconfirmed');
+    }
+
+    const editedEnglish = {
+      ...bilingualSnapshot,
+      assets: bilingualSnapshot.assets.map((asset) =>
+        asset.id === 'A1'
+          ? { ...asset, text: { 'zh-CN': '中文说明', 'en-US': 'Edited note' } }
+          : asset,
+      ),
+    };
+    for (const locale of ['zh-CN', 'en-US'] as const) {
+      const invalidated = resolvePageBlocks(confirmedPage, editedEnglish, { ...review, locale });
+      expect(invalidated.blocks[0]?.state).toBe('blocked');
+      expect(invalidated.diagnostics.map((d) => d.code)).toContain('block.fallback_unconfirmed');
+    }
+  });
 });

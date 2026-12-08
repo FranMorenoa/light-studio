@@ -304,7 +304,23 @@
       "digest": "fde36af8102c34212fabdbf06bf6fdff5c755d68a437b78c17baf814f5e8083a"
     }
   ],
-  "compositions": [],
+  "compositions": [
+    {
+      "id": "01JH8SM0000000000000000A03",
+      "version": "1.0.0",
+      "digest": "578be59021f4bdbe2f631b338e97c6da14fc17096c0566b4c47b4b0b339acb71"
+    },
+    {
+      "id": "01JH8SM0000000000000000G02",
+      "version": "1.0.0",
+      "digest": "fb0eb82e6867d1a53ac8db4e999fa4098633ed5e71ed8af4c9c0d71d37e663c0"
+    },
+    {
+      "id": "01JH8SM0000000000000000H01",
+      "version": "1.0.0",
+      "digest": "e46b3f018dacf76d6b56b180c032745cbf93d8e69587b091b469f4abd01341f4"
+    }
+  ],
   "tokens": {
     "definitions": {
       "--sm-bg": {
@@ -458,5 +474,5 @@
     "reviewedBy": "stage5-soft-minimal",
     "reviewedAt": "2026-12-08"
   },
-  "digest": "3555530f92da4df91514d752ad49ee5866f76ccd4f5d8e8b864a4f2f8e2ddfdf"
+  "digest": "1e43d0ac49ef4d78952c180ddc422c009c6ab38f874d57ae6fd4b3d6c3071d02"
 }

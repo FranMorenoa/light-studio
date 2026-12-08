@@ -30,6 +30,7 @@ import {
 } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
+import type { AddressInfo } from 'node:net';
 import { cpus, platform, release, totalmem } from 'node:os';
 import { extname, join } from 'node:path';
 import { performance } from 'node:perf_hooks';
@@ -179,11 +180,6 @@ describe('G-12 性能测量', () => {
         // 默认 init（非 --no-commit）先把 HEAD 建好，自动记录才有父提交。
         const init = await invoke(['init', '--root', dir], work);
         expect(init.code).toBe(0);
-        // 已知产品缺陷（手记 §3-2）：`psb init` 不落 content/assets.json，而
-        // applyImport 的 readAssetsIndex 对缺失给 invalid-state——空项目首次导入
-        // 会被拒。这里预写空索引 `[]` 绕开（零素材的空项目，测量语义不变），
-        // 缺陷本体交主会话修（建议：ENOENT 当空数组，与 scan 侧 readKnownShaMap 同口径）。
-        writeFileSync(join(dir, 'content', 'assets.json'), '[]\n', 'utf8');
 
         const stopSampler = startRssSampler();
         const start = performance.now();
@@ -194,7 +190,7 @@ describe('G-12 性能测量', () => {
         );
         const seconds = (performance.now() - start) / 1000;
         const peak = stopSampler();
-        expect(applied.ok).toBe(true);
+        expect(applied.ok, JSON.stringify(applied)).toBe(true);
         if (!applied.ok) {
           return;
         }
@@ -288,7 +284,6 @@ describe('G-12 性能测量', () => {
         '.avif': 'image/avif',
         '.svg': 'image/svg+xml',
       };
-      const port = 4570 + Math.floor(Math.random() * 200);
       httpServer = createServer((request, response) => {
         const url = new URL(request.url ?? '/', 'http://127.0.0.1');
         const rel = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
@@ -305,7 +300,15 @@ describe('G-12 性能测量', () => {
         response.setHeader('cache-control', 'no-store');
         response.end(readFileSync(file));
       });
-      await new Promise<void>((resolve) => httpServer?.listen(port, '127.0.0.1', resolve));
+      await new Promise<void>((resolve, reject) => {
+        httpServer?.once('error', reject);
+        httpServer?.listen(0, '127.0.0.1', () => resolve());
+      });
+      const address = httpServer.address() as AddressInfo | null;
+      if (address === null || typeof address === 'string') {
+        throw new Error('无法取得静态预览端口');
+      }
+      const port = address.port;
 
       browser = await chromium.launch();
       for (let run = 0; run < RUNS; run += 1) {
@@ -334,6 +337,7 @@ describe('G-12 性能测量', () => {
         await context.close();
       }
     } finally {
+      httpServer?.closeAllConnections?.();
       httpServer?.close();
       await browser?.close().catch(() => undefined);
       rmSync(work, { recursive: true, force: true });

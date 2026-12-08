@@ -16,6 +16,7 @@ import type {
 
 import { BlockDependencies, blockSnapshotDigest, valueDigest } from './block-dependencies.js';
 import {
+  acknowledgementContentSnapshot,
   legacyCatalogMetadata,
   localized,
   resolveBinding,
@@ -123,9 +124,14 @@ function resolveInstance(
         resourceDigest: resource?.digest ?? 'system',
         adapterVersion: resource?.adapterVersion ?? 'system',
         binding,
-        contentSnapshot: closed.digest,
+        contentSnapshot: acknowledgementContentSnapshot(
+          snapshot,
+          closed,
+          binding,
+          resolved.count,
+          options.currentWorkId,
+        ),
         requirement,
-        locale: options.locale,
       },
       options.sha256Hex,
     );

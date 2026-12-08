@@ -108,6 +108,7 @@ export {
   type ScriptGuardViolation,
 } from '@psb/templates';
 
+export { computePageFallbackDigests } from './page-draft.js';
 export { buildCheckInput } from './check-input.js';
 export type { CheckInputOptions } from './check-input.js';
 

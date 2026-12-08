@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "id": "01JH8SM0000000000000000H01",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "name": {
+    "zh-CN": "柔弧极简首页",
+    "en-US": "Soft Minimal Home"
+  },
+  "preview": "",
+  "pageKinds": ["home"],
+  "entries": [
+    {
+      "key": "open-stage",
+      "blockId": "sm-open-stage",
+      "blockVersion": "1.0.0",
+      "variantId": "default",
+      "params": {},
+      "bindingSlots": {
+        "heading": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "主标题", "en-US": "Heading" }
+        },
+        "subtitle": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "副标题", "en-US": "Subtitle" }
+        },
+        "meta": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "补充信息", "en-US": "Meta Note" }
+        },
+        "works": {
+          "type": "works",
+          "required": false,
+          "label": { "zh-CN": "首屏作品", "en-US": "Stage Works" }
+        },
+        "cta": {
+          "type": "links",
+          "required": false,
+          "label": { "zh-CN": "导航动作", "en-US": "Action Links" }
+        }
+      }
+    },
+    {
+      "key": "pure-triptych",
+      "blockId": "sm-pure-triptych",
+      "blockVersion": "1.0.0",
+      "variantId": "default",
+      "params": {},
+      "bindingSlots": {
+        "works": {
+          "type": "works",
+          "required": false,
+          "label": { "zh-CN": "三联展作品", "en-US": "Triptych Works" }
+        }
+      }
+    },
+    {
+      "key": "cur-directory",
+      "blockId": "sm-cur-directory",
+      "blockVersion": "1.0.0",
+      "variantId": "default",
+      "params": {},
+      "bindingSlots": {
+        "intro": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "目录导语", "en-US": "Directory Intro" }
+        },
+        "works": {
+          "type": "works",
+          "required": false,
+          "label": { "zh-CN": "目录索引作品", "en-US": "Directory Works" }
+        }
+      }
+    }
+  ],
+  "chrome": {
+    "navigation": "neutral",
+    "footer": "neutral"
+  }
+}

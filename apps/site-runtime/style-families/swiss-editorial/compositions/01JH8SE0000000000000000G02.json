@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "01JH8SE0000000000000000G02",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "name": {
+    "zh-CN": "瑞士网格展列页",
+    "en-US": "Swiss Justified Gallery"
+  },
+  "preview": "",
+  "pageKinds": ["gallery"],
+  "entries": [
+    {
+      "key": "gallery-statement",
+      "blockId": "text-exhibition-statement",
+      "blockVersion": "1.0.0",
+      "variantId": "default",
+      "params": {},
+      "bindingSlots": {
+        "title": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "展列标题", "en-US": "Gallery Title" }
+        },
+        "subtitle": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "副标题", "en-US": "Subtitle" }
+        },
+        "body": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "专题导语", "en-US": "Gallery Introduction" }
+        }
+      }
+    },
+    {
+      "key": "justified-works",
+      "blockId": "wf-justified",
+      "blockVersion": "1.0.0",
+      "variantId": "default",
+      "params": {},
+      "bindingSlots": {
+        "works": {
+          "type": "collection",
+          "required": true,
+          "label": { "zh-CN": "展列作品合集", "en-US": "Gallery Collection" }
+        }
+      }
+    },
+    {
+      "key": "gallery-colophon",
+      "blockId": "fn-colophon-spec-note",
+      "blockVersion": "1.0.0",
+      "variantId": "default",
+      "params": {},
+      "bindingSlots": {
+        "title": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "说明标题", "en-US": "Note Title" }
+        },
+        "body": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "页尾编注", "en-US": "Footer Note" }
+        }
+      }
+    }
+  ],
+  "chrome": {
+    "navigation": "neutral",
+    "footer": "neutral"
+  }
+}

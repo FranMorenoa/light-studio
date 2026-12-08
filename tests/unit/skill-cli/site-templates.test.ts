@@ -18,6 +18,8 @@ import { freshDir, makeDeps, REPO_ROOT, TYPICAL_FIXTURE } from './helpers.js';
 const templateRoot = join(REPO_ROOT, 'apps', 'site-runtime', 'style-families');
 const paper = join(templateRoot, 'folio-paper');
 const gallery = join(templateRoot, 'folio-gallery');
+const swissEditorialRoot = join(templateRoot, 'swiss-editorial');
+const softMinimalRoot = join(templateRoot, 'soft-minimal');
 
 it.each([
   { approvedCount: 0, roots: [] },
@@ -292,3 +294,152 @@ it('keeps topic membership and published links consistent through lock, bad refe
   expect(await publish(), out.at(-1) ?? err.at(-1)).toBe(0);
   expect(await main(['verify', '--root', root], deps), out.at(-1) ?? err.at(-1)).toBe(0);
 });
+
+it.each([
+  {
+    id: 'swiss-editorial-portfolio',
+    familyRoot: swissEditorialRoot,
+    styleFamilyId: 'swiss-editorial',
+    palette: 'paper',
+    galleries: ['street', 'architecture'],
+    homeBlockIds: [
+      'hero-atelier-veil',
+      'curatorial-chapter-index',
+      'text-exhibition-statement',
+      'fn-colophon-spec-note',
+    ],
+    homeMarkers: [
+      'se-chapter-index',
+      'se-fn-colophon',
+      'data-psb-light="true"',
+      'data-button-kit="minimal-rail"',
+    ],
+    detailMarker: 'det-archive-dossier',
+  },
+  {
+    id: 'soft-minimal-gallery',
+    familyRoot: softMinimalRoot,
+    styleFamilyId: 'soft-minimal',
+    palette: 'pure',
+    galleries: ['stillness', 'spaces'],
+    homeBlockIds: ['sm-open-stage', 'sm-pure-triptych', 'sm-cur-directory'],
+    homeMarkers: [
+      'sm-open-stage',
+      'sm-pure-triptych',
+      'sm-cur-directory',
+      'data-psb-light="true"',
+      'data-button-kit="editorial-pill"',
+    ],
+    detailMarker: 'sm-detail-inspect',
+  },
+  {
+    id: 'darkroom-narrative',
+    familyRoot: swissEditorialRoot,
+    styleFamilyId: 'swiss-editorial',
+    palette: 'darkroom',
+    galleries: ['nocturnes', 'darkroom'],
+    homeBlockIds: [
+      'hero-letterbox-cinema',
+      'scroll-sticky-prose-photo-beats',
+      'curatorial-chapter-index',
+      'fn-colophon-spec-note',
+    ],
+    homeMarkers: [
+      'se-chapter-index',
+      'se-fn-colophon',
+      'data-psb-light="false"',
+      'data-button-kit="curtain-fill"',
+      'data-scroll-transition="curtain-reveal"',
+      'data-scroll-transition="soft-glow"',
+    ],
+    detailMarker: 'det-darkroom-theater',
+  },
+])(
+  'Stage 4 recipe $id initializes atomically, passes zero-error check, and builds valid static output',
+  async ({
+    id,
+    familyRoot,
+    styleFamilyId,
+    palette,
+    galleries,
+    homeBlockIds,
+    homeMarkers,
+    detailMarker,
+  }) => {
+    const blockedRoot = await freshDir(`recipe-blocked-${id}`);
+    const { deps: emptyDeps } = makeDeps(blockedRoot, { productionStyleFamilyRoots: [] });
+    expect(
+      await main(
+        ['init', '--root', blockedRoot, '--name', '阻塞对照', '--site-template', id, '--no-commit'],
+        emptyDeps,
+      ),
+    ).not.toBe(0);
+    expect(await readdir(blockedRoot)).toEqual([]);
+
+    const root = await freshDir(`recipe-${id}`);
+    const { deps, out, err } = makeDeps(root, { productionStyleFamilyRoots: [familyRoot] });
+    expect(
+      await main(
+        ['init', '--root', root, '--name', '阶段四测试站', '--site-template', id, '--no-commit'],
+        deps,
+      ),
+      out.join('') + err.join(''),
+    ).toBe(0);
+
+    const project = await readProjectDocument(root);
+    expect(project.ok).toBe(true);
+    if (!project.ok || project.value.kind !== 'v2') throw new Error('expected v2 project');
+    expect(project.value.value.site.styleFamily?.id).toBe(styleFamilyId);
+    expect(project.value.value.site.theme?.palette).toBe(palette);
+    expect(project.value.value.navigation).toHaveLength(3);
+
+    const pages = await readPageDocuments(root);
+    expect(pages.map((page) => page.value.kind).sort()).toEqual([
+      'about',
+      'detail-preset',
+      'gallery',
+      'gallery',
+      'home',
+    ]);
+    const homePage = pages.find((p) => p.value.kind === 'home');
+    expect(
+      homePage?.kind === 'v2' ? homePage.value.layout.blocks.map((b) => b.blockId) : [],
+    ).toEqual(homeBlockIds);
+    const detailPreset = pages.find((p) => p.value.kind === 'detail-preset');
+    expect(detailPreset?.kind === 'v2' && detailPreset.value.layout.blocks[0]?.blockId).toBe(
+      detailMarker,
+    );
+
+    expect(await main(['check', '--root', root], deps), out.join('') + err.join('')).toBe(0);
+    const checkEnvelope = JSON.parse(out.at(-1) ?? '{}') as {
+      value?: { counts?: { error?: number } };
+    };
+    expect(checkEnvelope.value?.counts?.error).toBe(0);
+
+    expect(
+      await main(['build', '--root', root, '--no-commit'], deps),
+      out.join('') + err.join(''),
+    ).toBe(0);
+
+    const homeHtml = await readFile(join(root, 'dist', 'zh', 'index.html'), 'utf8');
+    for (const marker of homeMarkers) {
+      expect(homeHtml).toContain(marker);
+    }
+    for (const slug of galleries) {
+      expect(homeHtml).toContain(`${slug}/index.html`);
+      const galleryHtml = await readFile(join(root, 'dist', 'zh', slug, 'index.html'), 'utf8');
+      expect(galleryHtml).toContain('<main');
+    }
+    const aboutHtml = await readFile(
+      join(root, 'dist', 'zh', 'about-contact', 'index.html'),
+      'utf8',
+    );
+    expect(aboutHtml).toContain('<main');
+
+    const exportCheck = await checkExportedSite(
+      { cwd: root, deps, json: true },
+      { global: { root, waitSeconds: 0, noCommit: true, quiet: true } },
+    );
+    expect(exportCheck.value).toMatchObject({ status: 'ok', findings: [] });
+  },
+);

@@ -669,6 +669,7 @@ function BindingField(props: {
   readonly options: BindingOptions;
   readonly onChange: (binding: Binding | null) => void;
   readonly onFallbackChange: (fallback: BlockFallbackView | null) => void;
+  readonly serverAckDigest?: string;
 }): ReactElement {
   const text = blockText();
   const { input, binding, options, requirement } = props;
@@ -1525,35 +1526,41 @@ function BindingField(props: {
           </p>
           {requirement?.insufficient === 'neutral-insufficient' ? (
             <div className="psb-bi-fallback-box">
-              <label>
-                <input
-                  type="checkbox"
-                  data-psb={`fallback-confirm-${input.name}`}
-                  checked={props.fallback?.mode === 'neutral-insufficient'}
-                  onChange={(event) => {
-                    if (event.target.checked) {
-                      const acknowledgedDigest = computeFallbackAckDigest({
-                        block: props.block,
-                        manifest: props.manifest,
-                        inputName: input.name,
-                        binding,
-                        locale: options.locale,
-                      });
-                      props.onFallbackChange({
-                        mode: 'neutral-insufficient',
-                        acknowledgedDigest,
-                      });
-                    } else {
-                      props.onFallbackChange(null);
-                    }
-                  }}
-                />
-                <span>
-                  {props.fallback?.mode === 'neutral-insufficient'
-                    ? text.fallbackConfirmed
-                    : text.fallbackConfirm}
-                </span>
-              </label>
+              {(() => {
+                const isConfirmed =
+                  props.fallback?.mode === 'neutral-insufficient' &&
+                  (props.serverAckDigest === undefined ||
+                    props.fallback.acknowledgedDigest === props.serverAckDigest);
+                return (
+                  <label>
+                    <input
+                      type="checkbox"
+                      data-psb={`fallback-confirm-${input.name}`}
+                      checked={isConfirmed}
+                      onChange={(event) => {
+                        if (event.target.checked) {
+                          const acknowledgedDigest =
+                            props.serverAckDigest ??
+                            computeFallbackAckDigest({
+                              block: props.block,
+                              manifest: props.manifest,
+                              inputName: input.name,
+                              binding,
+                              locale: options.locale,
+                            });
+                          props.onFallbackChange({
+                            mode: 'neutral-insufficient',
+                            acknowledgedDigest,
+                          });
+                        } else {
+                          props.onFallbackChange(null);
+                        }
+                      }}
+                    />
+                    <span>{isConfirmed ? text.fallbackConfirmed : text.fallbackConfirm}</span>
+                  </label>
+                );
+              })()}
             </div>
           ) : null}
         </>
@@ -1818,6 +1825,7 @@ export function BlockInspector(props: {
   readonly onPageHeadingChange?: (mode: PageHeadingMode) => void;
   readonly initialTab?: 'content' | 'appearance';
   readonly focusRequestNonce?: number;
+  readonly fallbackDigests?: Readonly<Record<string, string>>;
 }): ReactElement {
   const text = blockText();
   const [transitionScrub, setTransitionScrub] = useState(55);
@@ -1900,6 +1908,9 @@ export function BlockInspector(props: {
               {...(props.block.fallbacks?.[input.name] === undefined
                 ? {}
                 : { fallback: props.block.fallbacks[input.name] })}
+              {...(props.fallbackDigests?.[input.name] === undefined
+                ? {}
+                : { serverAckDigest: props.fallbackDigests[input.name] })}
               options={props.options}
               onChange={(binding) =>
                 props.onChange(updateBlockBinding(props.block, input.name, binding))

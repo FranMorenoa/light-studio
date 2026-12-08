@@ -22,6 +22,7 @@ import {
   readAssetDetail,
   readLibrary,
   readPageContent,
+  readPageFallbackDigests,
   readWorkContent,
   setHomePage,
   updatePageAddress,
@@ -296,7 +297,84 @@ export async function handleRequest(
         sendTransportFailure(res, notFound(`${method} ${pathname}`));
         return;
       }
-      sendEnvelope(res, await readPageContent(deps.service.root, id));
+      sendEnvelope(
+        res,
+        await readPageContent(deps.service.root, id, {
+          toolVersion: deps.service.appVersion,
+          ...(deps.service.productionStyleFamilyRoots.length === 0
+            ? {}
+            : { productionStyleFamilyRoots: deps.service.productionStyleFamilyRoots }),
+        }),
+      );
+    });
+    return;
+  }
+
+  const pageFallbackDigests = /^\/api\/content\/page\/([^/]+)\/fallback-digests$/u.exec(pathname);
+  if (pageFallbackDigests !== null) {
+    await respondWrite(res, req, method, pathname, async (body) => {
+      if (deps.service.root === null) {
+        sendEnvelope(res, notOpen());
+        return;
+      }
+      let id: string;
+      try {
+        id = decodeURIComponent(pageFallbackDigests[1] ?? '');
+      } catch {
+        sendTransportFailure(res, notFound(`${method} ${pathname}`));
+        return;
+      }
+      if (!/^[\dA-Za-z]+$/u.test(id)) {
+        sendEnvelope(res, usageFailure('id', 'ULID', id));
+        return;
+      }
+      let layout: unknown;
+      let locale: string | undefined;
+      if (body !== undefined) {
+        if (!isRecord(body)) {
+          sendEnvelope(res, usageFailure('body', 'object', describeType(body)));
+          return;
+        }
+        for (const key of Object.keys(body)) {
+          if (key !== 'layout' && key !== 'locale') {
+            sendEnvelope(
+              res,
+              usageFailure('body', '{ layout?: PageLayout, locale?: string }', key),
+            );
+            return;
+          }
+        }
+        if ('layout' in body) {
+          layout = body['layout'];
+        }
+        if ('locale' in body && body['locale'] !== undefined) {
+          if (typeof body['locale'] !== 'string') {
+            sendEnvelope(
+              res,
+              usageFailure('locale', 'string | undefined', describeType(body['locale'])),
+            );
+            return;
+          }
+          locale = body['locale'];
+        }
+      }
+      sendEnvelope(
+        res,
+        await readPageFallbackDigests(
+          deps.service.root,
+          id,
+          {
+            ...(layout === undefined ? {} : { layout }),
+            ...(locale === undefined ? {} : { locale }),
+          },
+          {
+            toolVersion: deps.service.appVersion,
+            ...(deps.service.productionStyleFamilyRoots.length === 0
+              ? {}
+              : { productionStyleFamilyRoots: deps.service.productionStyleFamilyRoots }),
+          },
+        ),
+      );
     });
     return;
   }
@@ -915,10 +993,16 @@ export async function handleRequest(
         const kind = body['kind'];
         const id = body['id'];
         const patch = body['patch'];
-        if (kind !== 'page' && kind !== 'work' && kind !== 'collection' && kind !== 'project') {
+        if (
+          kind !== 'page' &&
+          kind !== 'work' &&
+          kind !== 'collection' &&
+          kind !== 'project' &&
+          kind !== 'asset'
+        ) {
           sendEnvelope(
             res,
-            usageFailure('kind', 'page | work | collection | project', describeType(kind)),
+            usageFailure('kind', 'page | work | collection | project | asset', describeType(kind)),
           );
           return;
         }

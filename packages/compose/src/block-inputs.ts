@@ -2,6 +2,7 @@ import type {
   Asset,
   Binding,
   BindingItemOverride,
+  BlockDependencySet,
   BlockEntityReference,
   BlockInputContract,
   BlockInstance,
@@ -648,4 +649,170 @@ export function resolveBinding(
       return { value, count: value.length };
     }
   }
+}
+
+function collectEntityIds(
+  baseIds: readonly string[],
+  references: readonly BlockEntityReference[],
+  kind: BlockEntityReference['kind'],
+): string[] {
+  const ids = new Set<string>(baseIds);
+  for (const ref of references) {
+    if (ref.kind === kind) {
+      ids.add(ref.entityId);
+    }
+  }
+  return [...ids].sort();
+}
+
+export function acknowledgementContentSnapshot(
+  snapshot: BlockSourceSnapshot,
+  dependencies: BlockDependencySet,
+  binding: Binding,
+  resolvedCount: number,
+  currentWorkId?: string,
+): unknown {
+  const paramsEnabled = snapshot.project.settings.params.enabled;
+  const assetIds = collectEntityIds(dependencies.assetIds, dependencies.references, 'asset');
+  const workIds = collectEntityIds(dependencies.workIds, dependencies.references, 'work');
+  const collectionIds = collectEntityIds(
+    dependencies.collectionIds,
+    dependencies.references,
+    'collection',
+  );
+  const pageIdSet = new Set<string>();
+  const instanceRefMap = new Map<
+    string,
+    { readonly targetPageId: string; readonly instanceId: string; readonly exists: boolean }
+  >();
+  for (const ref of dependencies.references) {
+    if (ref.kind === 'page') {
+      pageIdSet.add(ref.entityId);
+    } else if (ref.kind === 'instance' && ref.targetPageId !== undefined) {
+      pageIdSet.add(ref.targetPageId);
+      const targetPage = snapshot.pages.find((candidate) => candidate.id === ref.targetPageId);
+      instanceRefMap.set(`${ref.targetPageId}\0${ref.entityId}`, {
+        targetPageId: ref.targetPageId,
+        instanceId: ref.entityId,
+        exists:
+          targetPage?.layout.blocks.some((block) => block.instanceId === ref.entityId) === true,
+      });
+    }
+  }
+  const pageIds = [...pageIdSet].sort();
+  const instanceRefs = [...instanceRefMap.values()].sort((left, right) =>
+    left.targetPageId < right.targetPageId
+      ? -1
+      : left.targetPageId > right.targetPageId
+        ? 1
+        : left.instanceId < right.instanceId
+          ? -1
+          : left.instanceId > right.instanceId
+            ? 1
+            : 0,
+  );
+
+  const assets = assetIds.map((id) => {
+    const asset = snapshot.assets.find((candidate) => candidate.id === id);
+    if (asset === undefined) {
+      return { id, exists: false };
+    }
+    return {
+      id: asset.id,
+      exists: true,
+      sha256: asset.sha256,
+      width: asset.width,
+      height: asset.height,
+      title: asset.title,
+      text: asset.text,
+      locationName: asset.locationName ?? {},
+      exif: paramsEnabled ? publicExif(asset.exif) : null,
+      params: paramsEnabled ? asset.params : [],
+      files: snapshot.assetFiles?.[asset.id] ?? [],
+    };
+  });
+
+  const works = workIds.map((id) => {
+    const work = snapshot.works.find((candidate) => candidate.id === id);
+    if (work === undefined) {
+      return { id, exists: false };
+    }
+    return {
+      id: work.id,
+      exists: true,
+      withdrawn: work.withdrawn,
+      excluded: snapshot.exclude?.workIds.includes(work.id) ?? false,
+      kind: work.kind,
+      title: work.title,
+      text: work.text,
+      customFields: paramsEnabled ? work.customFields : [],
+      createdAt: work.createdAt,
+      ...(work.kind === 'single'
+        ? { assetId: work.assetId }
+        : {
+            coverAssetId: work.coverAssetId ?? null,
+            members: work.members,
+            sceneNotes: work.sceneNotes,
+          }),
+    };
+  });
+
+  const collections = collectionIds.map((id) => {
+    const collection = snapshot.collections.find((candidate) => candidate.id === id);
+    if (collection === undefined) {
+      return { id, exists: false };
+    }
+    const children =
+      binding.type === 'collection' && binding.includeDescendants
+        ? snapshot.collections
+            .filter((candidate) => candidate.parentId === collection.id)
+            .sort(
+              (left, right) =>
+                left.order - right.order || (left.id < right.id ? -1 : left.id > right.id ? 1 : 0),
+            )
+            .map((child) => child.id)
+        : undefined;
+    return {
+      id: collection.id,
+      exists: true,
+      withdrawn: collection.withdrawn,
+      workIds: collection.withdrawn ? [] : collection.workIds,
+      ...(children === undefined ? {} : { children }),
+    };
+  });
+
+  const pages = pageIds.map((id) => {
+    const page = snapshot.pages.find((candidate) => candidate.id === id);
+    if (page === undefined) {
+      return { id, exists: false };
+    }
+    return {
+      id: page.id,
+      exists: true,
+      withdrawn: page.withdrawn,
+      excluded: snapshot.exclude?.pageIds.includes(page.id) ?? false,
+      title: page.title,
+      intro: page.intro,
+    };
+  });
+
+  return {
+    count: resolvedCount,
+    paramsEnabled,
+    ...(currentWorkId === undefined ? {} : { currentWorkId }),
+    ...(binding.type === 'entity-field' && binding.entity === 'site'
+      ? {
+          site: {
+            name: snapshot.project.site.name,
+            author: snapshot.project.site.author,
+            footer: snapshot.project.site.footer,
+          },
+        }
+      : {}),
+    assets,
+    works,
+    collections,
+    pages,
+    ...(instanceRefs.length === 0 ? {} : { instanceRefs }),
+  };
 }

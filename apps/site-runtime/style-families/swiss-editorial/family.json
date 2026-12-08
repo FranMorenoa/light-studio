@@ -329,7 +329,23 @@
       "digest": "3b60149963a6ecfb2c610ee3101bf69b19ff202967b9321bf7c1f9678a976c06"
     }
   ],
-  "compositions": [],
+  "compositions": [
+    {
+      "id": "01JH8SE0000000000000000A03",
+      "version": "1.0.0",
+      "digest": "924ac42783a377f943f61c1114f83795d4a3f51ea50a14a469879a7eb863ee81"
+    },
+    {
+      "id": "01JH8SE0000000000000000G02",
+      "version": "1.0.0",
+      "digest": "3a4efb20e809371426d5ac1d4d32270768fefde8edbf8c862677055d532bd7a8"
+    },
+    {
+      "id": "01JH8SE0000000000000000H01",
+      "version": "1.0.0",
+      "digest": "fe01f661f2c559227a149055d198ade00a9b42773acf63a559f2c656dbc4adce"
+    }
+  ],
   "tokens": {
     "definitions": {
       "measure": {
@@ -376,5 +392,5 @@
       "note": "Original Render Contract v4 Swiss Editorial style family engineered for this project. System fonts only. Zero external media or scripts."
     }
   },
-  "digest": "c20b3aa70af3a5a052418644aa76c567ff9e163d7484feaa670291ba4156b0aa"
+  "digest": "90c6269792761e3648f76bc0435289c7a0c306ff80d0545ad9329cd50d9d4675"
 }

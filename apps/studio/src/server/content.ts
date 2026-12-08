@@ -23,6 +23,7 @@ import { join, relative, sep } from 'node:path';
 
 import {
   CollectionSchema,
+  PageLayoutSchema,
   PageSchema,
   PageV2Schema,
   ProjectSchema,
@@ -68,6 +69,7 @@ import {
 } from '@psb/project-io';
 import {
   collectOfficialBlockIds,
+  computePageFallbackDigests,
   loadContentTolerant,
   loadLayersTolerant,
   loadProjectBlock,
@@ -91,6 +93,11 @@ export interface WorkContent {
   /** `Work` 去掉正文后的字段（studio-http.md §3 的 `frontmatter`，全小写）。 */
   readonly frontmatter: Record<string, unknown>;
   readonly body: string;
+}
+
+export interface PageContent extends WorkContent {
+  /** v2 板块页只读透传各板块输入当前的真实服务端 `acknowledgementDigest`。 */
+  readonly fallbackDigests?: Readonly<Record<string, Readonly<Record<string, string>>>>;
 }
 
 export type ContentResult<T> = { readonly ok: true; readonly value: T } | StudioFailure;
@@ -223,18 +230,89 @@ export async function readWorkContent(
   );
 }
 
-/** GET /api/content/page/:id（studio-http.md §3）：形状同 work 那条。 */
+/** GET /api/content/page/:id（studio-http.md §3）：形状同 work 那条，v2 页附带只读 fallbackDigests。 */
 export async function readPageContent(
   root: string,
   rawId: string,
-): Promise<ContentResult<WorkContent>> {
-  return readEntityContent(
+  options?: {
+    readonly toolVersion?: string;
+    readonly productionStyleFamilyRoots?: readonly string[];
+  },
+): Promise<ContentResult<PageContent>> {
+  const result = await readEntityContent(
     root,
     rawId,
     pagesDirPath(root),
     PAGES_REL_PREFIX,
     'docs/specs/data-model.md §6.2 的 Page frontmatter 映射',
   );
+  if (!result.ok || options?.toolVersion === undefined) {
+    return result;
+  }
+  const fallbackDigests = await computePageFallbackDigests(root, rawId, {
+    toolVersion: options.toolVersion,
+    ...(options.productionStyleFamilyRoots === undefined ||
+    options.productionStyleFamilyRoots.length === 0
+      ? {}
+      : { productionStyleFamilyRoots: options.productionStyleFamilyRoots }),
+  });
+  if (fallbackDigests === null) {
+    return result;
+  }
+  return {
+    ok: true,
+    value: {
+      ...result.value,
+      fallbackDigests,
+    },
+  };
+}
+
+/** POST /api/content/page/:id/fallback-digests：基于未保存草稿实时计算只读 `acknowledgementDigest`。 */
+export async function readPageFallbackDigests(
+  root: string,
+  rawId: string,
+  input: { readonly layout?: unknown; readonly locale?: string },
+  options: {
+    readonly toolVersion: string;
+    readonly productionStyleFamilyRoots?: readonly string[];
+  },
+): Promise<
+  ContentResult<{
+    readonly digests: Readonly<Record<string, Readonly<Record<string, string>>>>;
+  }>
+> {
+  const pageResult = await readEntityContent(
+    root,
+    rawId,
+    pagesDirPath(root),
+    PAGES_REL_PREFIX,
+    'docs/specs/data-model.md §6.2 的 Page frontmatter 映射',
+  );
+  if (!pageResult.ok) {
+    return pageResult;
+  }
+  if (input.layout !== undefined) {
+    const parsedLayout = PageLayoutSchema.safeParse(input.layout);
+    if (!parsedLayout.success) {
+      return schemaFailure(`content/pages/${rawId}.md`, parsedLayout.error);
+    }
+  }
+  const digests = await computePageFallbackDigests(root, rawId, {
+    toolVersion: options.toolVersion,
+    ...(options.productionStyleFamilyRoots === undefined ||
+    options.productionStyleFamilyRoots.length === 0
+      ? {}
+      : { productionStyleFamilyRoots: options.productionStyleFamilyRoots }),
+    ...(input.layout === undefined ? {} : { layoutOverride: input.layout }),
+    ...(input.locale === undefined ? {} : { locale: input.locale }),
+  });
+  return {
+    ok: true,
+    value: {
+      digests: digests ?? {},
+    },
+  };
 }
 
 /**
@@ -301,6 +379,12 @@ export interface AssetDetail {
   readonly width: number;
   readonly height: number;
   readonly sha256: string;
+  readonly title: string;
+  readonly importedAt: string;
+  readonly text: Localized<string>;
+  readonly locationName?: Localized<string>;
+  readonly exif: ExifSummary | null;
+  readonly params: readonly ParamItem[];
   readonly usage: AssetUsage;
 }
 
@@ -332,6 +416,12 @@ export async function readAssetDetail(
       width: asset.width,
       height: asset.height,
       sha256: asset.sha256,
+      title: asset.title,
+      importedAt: asset.importedAt,
+      text: { ...asset.text },
+      ...(asset.locationName === undefined ? {} : { locationName: { ...asset.locationName } }),
+      exif: asset.exif === null ? null : { ...asset.exif, location: null },
+      params: asset.params.map((item) => ({ ...item })),
       usage: assetUsageFromWorks(layers.layers.works, rawId),
     },
   };
@@ -356,6 +446,7 @@ export interface LibraryAsset {
   readonly title: string;
   readonly importedAt: string;
   readonly text: Localized<string>;
+  readonly locationName?: Localized<string>;
   readonly exif: ExifSummary | null;
   readonly params: readonly ParamItem[];
   readonly usage: AssetUsage;
@@ -414,6 +505,7 @@ export async function readLibrary(
       title: asset.title,
       importedAt: asset.importedAt,
       text: { ...asset.text },
+      ...(asset.locationName === undefined ? {} : { locationName: { ...asset.locationName } }),
       exif: asset.exif === null ? null : { ...asset.exif, location: null },
       params: asset.params.map((item) => ({ ...item })),
       usage: assetUsageFromWorks(layers.layers.works, asset.id),

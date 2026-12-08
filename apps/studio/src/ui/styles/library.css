@@ -243,6 +243,45 @@
   color: var(--psb-text);
 }
 
+.psb-library-meta-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.psb-library-meta-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.psb-library-meta-label {
+  color: var(--psb-text-muted);
+  font-size: var(--text-xs);
+}
+
+.psb-library-meta-textarea {
+  resize: vertical;
+  min-height: 64px;
+}
+
+.psb-library-meta-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.psb-library-meta-status {
+  color: var(--psb-accent);
+  font-size: var(--text-xs);
+}
+
+.psb-library-meta-error {
+  color: var(--psb-danger);
+  font-size: var(--text-xs);
+}
+
 .psb-library-selection {
   position: sticky;
   bottom: 0;

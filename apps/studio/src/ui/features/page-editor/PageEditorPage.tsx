@@ -128,6 +128,11 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
   // S5 预览深化：预览语言（只影响预览地址）与自动构建的进行态。
   const [previewLocale, setPreviewLocale] = useState(props.sourceLocale);
   const [blockDiagnostics, setBlockDiagnostics] = useState<readonly AppDiagnostic[]>([]);
+  const [fallbackDigests, setFallbackDigests] = useState<
+    Readonly<Record<string, Readonly<Record<string, string>>>>
+  >({});
+  const initialLoadedLayoutRef = useRef<unknown>(undefined);
+  const initialDigestsLoadedRef = useRef(false);
   const [building, setBuilding] = useState<BuildViewState>(initialBuildView);
   // 自动构建任务的认领 id：发布任务走同一条事件流，只认领自己发起的构建。
   const previewRequest = useRef(0);
@@ -296,6 +301,9 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
           return;
         }
         setIntroAll(readIntroAll(result.value.frontmatter));
+        initialLoadedLayoutRef.current = saved.layout;
+        initialDigestsLoadedRef.current = result.value.fallbackDigests !== undefined;
+        setFallbackDigests(result.value.fallbackDigests ?? {});
         setState({
           status: 'ready',
           draft: saved,
@@ -311,6 +319,32 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
       alive = false;
     };
   }, [client, props.pageId, props.sourceLocale]);
+
+  const readyLayout = state.status === 'ready' ? state.draft.layout : undefined;
+  useEffect(() => {
+    if (readyLayout === undefined) {
+      return;
+    }
+    if (initialDigestsLoadedRef.current && readyLayout === initialLoadedLayoutRef.current) {
+      initialDigestsLoadedRef.current = false;
+      return;
+    }
+    let alive = true;
+    void client
+      .pageFallbackDigests(props.pageId, {
+        layout: readyLayout,
+        locale: props.sourceLocale,
+      })
+      .then((res) => {
+        if (alive && res.ok) {
+          setFallbackDigests(res.value.digests);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [client, props.pageId, props.sourceLocale, readyLayout]);
 
   // 新建向导跳转带 ?focus=title（pageCreateTargetHash）：装载完成后焦点落标题
   // 输入框，用户直接开写（只动 DOM 不动 state；hash 里的 query 不参与路由解析）。
@@ -588,6 +622,16 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
       // 落盘了但 .preview/ 还是旧的：标过期，构建完成后再探测会清掉。
       markPreviewStale();
       setPreview((current) => (current === undefined ? current : { ...current, stale: true }));
+      if (draft.layout !== undefined) {
+        void client
+          .pageFallbackDigests(props.pageId, { locale: props.sourceLocale })
+          .then((digestResult) => {
+            if (digestResult.ok) {
+              setFallbackDigests(digestResult.value.digests);
+            }
+          })
+          .catch(() => undefined);
+      }
       props.onSaved?.();
       // S5 保存后自动构建：只要当前有可看的预览产物就补一次——保存必然使
       // 产物过期（上面的 markPreviewStale）；probe missing（从未构建）保持
@@ -642,6 +686,7 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
         compositions={compositions}
         catalogStatus={catalog.status}
         diagnostics={blockDiagnostics}
+        fallbackDigests={fallbackDigests}
         {...(projectBlockDiagnostics === undefined ? {} : { projectBlockDiagnostics })}
         {...(siteThemeDraft === undefined ? {} : { siteTheme: siteThemeDraft })}
         siteThemeDirty={!sameSiteTheme(siteThemeDraft, siteThemeSaved)}

@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "id": "01JH8SE0000000000000000H01",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "name": {
+    "zh-CN": "瑞士编辑部首页",
+    "en-US": "Swiss Editorial Home"
+  },
+  "preview": "",
+  "pageKinds": ["home"],
+  "entries": [
+    {
+      "key": "hero-veil",
+      "blockId": "hero-atelier-veil",
+      "blockVersion": "1.0.0",
+      "variantId": "default",
+      "params": {},
+      "bindingSlots": {
+        "title": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "主标题", "en-US": "Headline" }
+        },
+        "subtitle": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "副标题", "en-US": "Subtitle" }
+        },
+        "featured": {
+          "type": "works",
+          "required": true,
+          "label": { "zh-CN": "精选幕帘作品", "en-US": "Featured Works" }
+        },
+        "actions": {
+          "type": "links",
+          "required": false,
+          "label": { "zh-CN": "引导链接", "en-US": "Action Links" }
+        }
+      }
+    },
+    {
+      "key": "chapter-index",
+      "blockId": "curatorial-chapter-index",
+      "blockVersion": "1.0.0",
+      "variantId": "default",
+      "params": {},
+      "bindingSlots": {
+        "chapters": {
+          "type": "links",
+          "required": false,
+          "label": { "zh-CN": "专题目录链接", "en-US": "Chapter Links" }
+        },
+        "previews": {
+          "type": "works",
+          "required": false,
+          "label": { "zh-CN": "预览作品", "en-US": "Preview Works" }
+        }
+      }
+    },
+    {
+      "key": "exhibition-statement",
+      "blockId": "text-exhibition-statement",
+      "blockVersion": "1.0.0",
+      "variantId": "default",
+      "params": {},
+      "bindingSlots": {
+        "title": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "策展题名", "en-US": "Statement Title" }
+        },
+        "body": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "前言正文", "en-US": "Statement Body" }
+        }
+      }
+    },
+    {
+      "key": "colophon-note",
+      "blockId": "fn-colophon-spec-note",
+      "blockVersion": "1.0.0",
+      "variantId": "default",
+      "params": {},
+      "bindingSlots": {
+        "title": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "版权题记", "en-US": "Colophon Title" }
+        },
+        "body": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "编注内容", "en-US": "Colophon Body" }
+        }
+      }
+    }
+  ],
+  "chrome": {
+    "navigation": "neutral",
+    "footer": "neutral"
+  }
+}

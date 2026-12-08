@@ -250,6 +250,21 @@ test('安装包副本（仓外）新建 → 编辑保存 → 关闭 → 重开�
   await studio.getByRole('button', { name: '保存', exact: true }).click();
   await expect(studio.getByText(/^已保存/u)).toBeVisible({ timeout: 30_000 });
 
+  const rawSourceLocale = (project['site'] as Record<string, unknown> | undefined)?.[
+    'sourceLocale'
+  ];
+  const sourceLocale = typeof rawSourceLocale === 'string' ? rawSourceLocale : 'zh';
+  // 保存块页面后 Studio 会自动触发一次预览构建（写入 dist/.preview/<locale>/ 并持 .lock）；
+  // 等构建完成并释放 .lock 后再关闭进程，避免 taskkill /F 中途截断留下孤立 .lock 影响下一用例。
+  await expect
+    .poll(
+      () =>
+        existsSync(join(siteRoot, 'dist', '.preview', sourceLocale, 'site-manifest.json')) &&
+        !existsSync(join(siteRoot, '.lock')),
+      { timeout: 60_000 },
+    )
+    .toBe(true);
+
   // 关闭后用同一 userData 重开：最近项目直接进同一站。
   await closeApp(app);
   apps.pop();

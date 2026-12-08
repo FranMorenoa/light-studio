@@ -790,8 +790,24 @@ export function prepareBlockMarkup(
     usedUrls.add(target);
     return target;
   };
-  const rewriteCss = (css: string): string => {
+  const psbPrefix = `--${options.instanceId}-psb-`;
+  const collectDeclaredCustomProps = (parsed: postcss.Root, target: Set<string>): void => {
+    parsed.walkDecls((declaration) => {
+      if (declaration.prop.startsWith('--')) {
+        target.add(declaration.prop);
+      }
+    });
+    parsed.walkAtRules('property', (rule) => {
+      const prop = rule.params.trim();
+      if (prop.startsWith('--')) {
+        target.add(prop);
+      }
+    });
+  };
+  const rewriteCss = (css: string, declaredCustomProps: ReadonlySet<string>): string => {
     const parsed = postcss.parse(css, { from: undefined });
+    const localDeclared = new Set(declaredCustomProps);
+    collectDeclaredCustomProps(parsed, localDeclared);
     parsed.walkAtRules((rule) => {
       if (rule.name.toLowerCase() === 'import') failed = true;
     });
@@ -811,12 +827,15 @@ export function prepareBlockMarkup(
     });
     parsed.walkDecls((declaration) => {
       const value = valueParser(declaration.value);
-      const paramPrefix = `--${options.instanceId}-psb-param-`;
       value.walk((node) => {
         if (node.type === 'function' && node.value.toLowerCase() === 'var') {
           const property = node.nodes.find((child) => child.type === 'word');
-          if (property?.type === 'word' && property.value.startsWith(paramPrefix)) {
-            property.value = `--psb-param-${property.value.slice(paramPrefix.length)}`;
+          if (
+            property?.type === 'word' &&
+            property.value.startsWith(psbPrefix) &&
+            !localDeclared.has(property.value)
+          ) {
+            property.value = `--psb-${property.value.slice(psbPrefix.length)}`;
           }
         }
         if (
@@ -855,6 +874,7 @@ export function prepareBlockMarkup(
     return invalid('index.html', 'nested-interactive');
   }
   const hashes = new Set<string>();
+  const declaredCustomProps = new Set<string>();
   const walk = (node: HtmlNode): void => {
     if (node.tagName === 'main') {
       node.tagName = 'div';
@@ -920,7 +940,7 @@ export function prepareBlockMarkup(
         }
       }
       if (attribute.name === 'style') {
-        const value = rewriteCss('a{' + attribute.value + '}');
+        const value = rewriteCss('a{' + attribute.value + '}', declaredCustomProps);
         attribute.value = value.slice(value.indexOf('{') + 1, value.lastIndexOf('}'));
         hashes.add(
           "'sha256-" + createHash('sha256').update(attribute.value).digest('base64') + "'",
@@ -1006,7 +1026,9 @@ export function prepareBlockMarkup(
   };
   let css: string;
   try {
-    css = rewriteCss(adapted.value.css);
+    const parsedAdaptedCss = postcss.parse(adapted.value.css, { from: undefined });
+    collectDeclaredCustomProps(parsedAdaptedCss, declaredCustomProps);
+    css = rewriteCss(adapted.value.css, declaredCustomProps);
     walk(fragment);
   } catch {
     return invalid('style.css');

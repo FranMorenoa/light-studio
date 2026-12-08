@@ -8,7 +8,10 @@ RUN apt-get update \
   && rm -rf /var/lib/apt/lists/* \
   && corepack enable \
   && corepack prepare pnpm@12.14.0 --activate \
-  && git config --system safe.directory /srv/psb/project
+  && git config --system safe.directory /srv/psb/project \
+  && git config --system user.name "PSB Studio" \
+  && git config --system user.email "psb@localhost" \
+  && git config --system commit.gpgsign false
 
 WORKDIR /app
 

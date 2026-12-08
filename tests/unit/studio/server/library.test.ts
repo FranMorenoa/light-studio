@@ -155,6 +155,11 @@ describe('GET /api/content/asset/:id', () => {
       width: 8,
       height: 8,
       sha256: '017f106070fc52d36283942ca5215e72bbf52dc864e8916fd84b39fbdb29fe07',
+      title: '山径 01',
+      importedAt: '2026-10-18T00:00:00.000Z',
+      text: { 'zh-CN': '山径第一帧。', en: 'First frame on the ridge.' },
+      exif: null,
+      params: [],
       usage: {
         singleWorkId: null,
         seriesWorkIds: [WORK_RIDGE_SERIES, WORK_SINGLE_FRAME],

@@ -14,9 +14,11 @@ import { readFile, readdir } from 'node:fs/promises';
 import { join, relative, resolve, sep } from 'node:path';
 
 import {
+  AssetSchema,
   CollectionSchema,
   PageSchema,
   PageV2Schema,
+  ParamItemSchema,
   ProjectV2Schema,
   WorkSchema,
   type Diagnostic,
@@ -30,6 +32,7 @@ import { gitLog } from '@psb/git-service';
 import {
   ID_PATTERN,
   PROJECT_FILE_NAME,
+  assetsIndexFilePath,
   canonicalJson,
   collectionsFilePath,
   isProjectRoot,
@@ -85,7 +88,7 @@ export interface StateProblem {
   readonly expected: string;
 }
 
-export type SaveKind = 'page' | 'work' | 'collection' | 'project';
+export type SaveKind = 'page' | 'work' | 'collection' | 'project' | 'asset';
 
 export interface SaveInput {
   readonly kind: SaveKind;
@@ -697,6 +700,8 @@ export class StudioService {
         return this.applyEntityPatch(root, input.kind, input.id, input.patch);
       case 'collection':
         return this.applyCollectionPatch(root, input.id, input.patch);
+      case 'asset':
+        return this.applyAssetPatch(root, input.id, input.patch);
     }
   }
 
@@ -1009,6 +1014,130 @@ export class StudioService {
     }
     const merged = { ...entry, ...patch };
     const parsed = CollectionSchema.safeParse(merged);
+    if (!parsed.success) {
+      return schemaFailure(relativePath, parsed.error);
+    }
+    list[index] = parsed.data;
+    await writeTextAtomic(file, canonicalJson(list));
+    return this.recordSaved([relativePath]);
+  }
+
+  /** 素材：`content/assets.json` 仅开放受控的 title / text / locationName / manual params 补丁。 */
+  private async applyAssetPatch(
+    root: string,
+    id: string,
+    patch: Record<string, unknown>,
+  ): Promise<ServiceResult<SaveValue>> {
+    if (!ID_PATTERN.test(id)) {
+      return usageFailureOf('id', 'ULID', id);
+    }
+    const file = assetsIndexFilePath(root);
+    const relativePath = toPosix(relative(root, file));
+
+    const gate = await this.v2WriteGateFailure(root, relativePath);
+    if (gate !== null) {
+      return gate;
+    }
+
+    const allowedKeys = new Set(['title', 'text', 'locationName', 'params']);
+    for (const key of Object.keys(patch)) {
+      if (!allowedKeys.has(key)) {
+        return usageFailureOf('patch', 'title | text | locationName | params', key);
+      }
+    }
+
+    let list: unknown[];
+    try {
+      const parsedJson: unknown = JSON.parse(await readFile(file, 'utf8'));
+      if (!Array.isArray(parsedJson)) {
+        return schemaFailure(relativePath, {
+          issues: [{ code: 'schema.invalid', path: [] }],
+        });
+      }
+      list = parsedJson;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+        return preconditionFailure('invalid-state', relativePath);
+      }
+      if (error instanceof SyntaxError) {
+        return schemaFailure(relativePath, { issues: [{ code: 'schema.invalid', path: [] }] });
+      }
+      return ioFailure(error);
+    }
+
+    const index = list.findIndex((entry) => readEntryId(entry) === id);
+    if (index < 0) {
+      return preconditionFailure('invalid-state', relativePath);
+    }
+    const entry = list[index];
+    if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) {
+      return schemaFailure(relativePath, {
+        issues: [{ code: 'schema.invalid', path: [index] }],
+      });
+    }
+
+    const entryRecord = entry as Record<string, unknown>;
+    const merged: Record<string, unknown> = { ...entryRecord };
+    if ('title' in patch) {
+      merged['title'] = patch['title'];
+    }
+    if ('text' in patch) {
+      merged['text'] = patch['text'];
+    }
+    if ('locationName' in patch) {
+      const nextLoc = patch['locationName'];
+      if (nextLoc === null || nextLoc === undefined) {
+        delete merged['locationName'];
+      } else if (
+        typeof nextLoc === 'object' &&
+        !Array.isArray(nextLoc) &&
+        Object.values(nextLoc as Record<string, unknown>).every((val) => typeof val === 'string')
+      ) {
+        const cleaned: Record<string, string> = {};
+        for (const [loc, val] of Object.entries(nextLoc as Record<string, string>)) {
+          const trimmed = val.trim();
+          if (trimmed !== '') {
+            cleaned[loc] = trimmed;
+          }
+        }
+        if (Object.keys(cleaned).length === 0) {
+          delete merged['locationName'];
+        } else {
+          merged['locationName'] = cleaned;
+        }
+      } else {
+        merged['locationName'] = nextLoc;
+      }
+    }
+    if ('params' in patch) {
+      const incomingParams = patch['params'];
+      if (!Array.isArray(incomingParams)) {
+        return usageFailureOf('params', 'ParamItem[] (source: "manual")', typeof incomingParams);
+      }
+      const manualParams: ParamItem[] = [];
+      for (const item of incomingParams) {
+        const itemParsed = ParamItemSchema.safeParse(item);
+        if (!itemParsed.success) {
+          return schemaFailure(relativePath, itemParsed.error);
+        }
+        if (itemParsed.data.source !== 'manual') {
+          return usageFailureOf('params', 'source === "manual"', itemParsed.data.source);
+        }
+        manualParams.push(itemParsed.data);
+      }
+      const existingExifParams = Array.isArray(entryRecord['params'])
+        ? entryRecord['params'].filter(
+            (item): item is Record<string, unknown> =>
+              typeof item === 'object' &&
+              item !== null &&
+              !Array.isArray(item) &&
+              (item as { source?: unknown }).source === 'exif',
+          )
+        : [];
+      merged['params'] = [...existingExifParams, ...manualParams];
+    }
+
+    const parsed = AssetSchema.safeParse(merged);
     if (!parsed.success) {
       return schemaFailure(relativePath, parsed.error);
     }

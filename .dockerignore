@@ -1,0 +1,12 @@
+.git
+**/node_modules
+apps/desktop/release
+apps/desktop/dist
+apps/desktop/build
+apps/studio/dist
+apps/studio/tests
+apps/site-runtime/review-assets
+tests
+docs
+*.log
+.DS_Store

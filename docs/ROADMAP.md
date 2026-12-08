@@ -2,7 +2,7 @@
 title: 路线图（唯一状态入口）
 summary: 这个项目现在在哪、还缺什么、下一步做什么；供任何 AI 会话在五分钟内接手
 status: living
-updated: 2026-11-30
+updated: 2026-12-08
 sources:
   - docs/ARCHITECTURE.md
   - docs/specs/README.md
@@ -26,6 +26,8 @@ sources:
 **判断文件是否可信**：`docs/specs/*.md` 的 frontmatter 里 `status: frozen` 表示已冻结（改它必须开 ADR）；`status: draft` 表示还在写。
 
 ## 2. 现在在哪
+
+**2026-12-08 「阶段四阶段 7：整站配方装配、体验补丁与双端实机总验收」已在独立工作树 `feat/s7-recipes-acceptance` 完成全部开发、双端实机验收与收尾复测（待总控主对话独立验收合流）**。完成内容：① 修复 `block-render.ts` 中 `M-03` 主题令牌（先保留或补回通用 `--psb-*` 映射，实测切色即时切换）；② 落地 `S7-B1`（素材 `locationName` / `text` / 手动 `params` 投影与 `POST /api/save { kind: 'asset' }` 写面、强制 `location: null`、Studio 素材详情与参数对照表 UI）及 `S7-B2`（服务端 `fallbackDigests` 只读投影、实时计算接口 `POST /api/content/page/:id/fallback-digests` 并同步 `docs/architecture/studio-http.md`，修复双语/预览 `acknowledgementDigest` 随 locale/basePath 漂移问题）；③ 为 `swiss-editorial`（`H01`/`G02`/`A03`）与 `soft-minimal`（`H01`/`G02`/`A03`）各装配 3 套官方组合与 `family.json` 摘要，在 `site-templates.ts` 新增 3 个整站配方（`swiss-editorial-portfolio`、`soft-minimal-gallery`、`darkroom-narrative`，保留 `photography-portfolio`）并清理 `CollectionsView.tsx` 唯一 ESLint hook 警告；④ 修复 `tests/perf/measure.test.ts` 过时前条件与动态端口冲突，通过 G-12 四预算、双入口 `@psb/studio build`、三套新配方 1440×900 / 390×844 双视口 Chromium 实测、Windows 桌面构建/打包与 `pnpm test:desktop` 实跑；⑤ 在真实 Docker + Nginx HTTPS（`deploy/*` + `.dockerignore`）下发现并修复容器系统级默认 Git 身份缺失与 `loadContentTolerant`/`loadAssetFiles` 读取后台派生 `.tmp` 并发竞态两项线上问题，随后完成未登录 `401` → `/admin/` 设密 → 上传/两版发布与公开站 `/`、`street/` 校验 → 原子 `rollback` → `.tar.gz` 搬迁归档校验 → 退出登录全 6 步端到端验收并彻底停机清卷。**仍未覆盖（如实保留）**：Windows SmartScreen / 代码签名实机确认、无预装 Git 的干净 Windows 整机手工核验、公网真域名 TLS 证书自动续期。
 
 **2026-11-30 「站点私有自定义板块、轻量脚本安全围栏与 AI 手册（阶段 2）」在独立工作树 `feat/personal-site-stage-2`（未提交，待主对话独立验收）完成实现与自验收**。依据 [ADR-0093](adr/0093-personal-site-blocks-and-project-custom-blocks.md)（`D-280`～`D-282`）完成三块交付：① 站点根目录可选 `blocks/<板块名>/<版本>/` 私有自定义板块全链贯通（`core-schema` `ProjectBlockInstance`、`project-io` 防逃逸目录读取、`templates` 清单/HTML/局部 CSS 加载校验且严禁与官方板块重名、`compose` 过期指纹与引用追踪、Studio 服务端与页面编辑器「官方板块」/「本站自定义」区分及坏块可读报错隔离）；② 基于 TypeScript 编译器 AST 的轻量脚本 `script.mjs` 静态检查器（`script-guard.ts`：UTF-8、32 KB 上限、仅允许单文件标准 ESM 导出 `init(...)`，拦截联网/动态执行/高危 DOM/存储/下标解构别名绕过）与运行时 `createEnhancementController` 出错自动恢复静态画面、保持严格 CSP；③ 同步更新 `psb-site` / `psb-skin` / `psb-protect` / `psb-detail` 并新增 `psb-custom-block`（共 17 份 Skill 手册），刷新指纹与 `skills.generated.ts`，同步更新受影响规格与架构文档。
 
@@ -468,6 +470,8 @@ S4-B1 已获用户授权并登记 ADR-0071 / D-219：独立 review-only 叠加�
 **2026-11-30 站点私有自定义板块、轻量脚本安全围栏与 AI 手册（阶段 2，工作树 `feat/personal-site-stage-2`，未提交，待主对话独立验收）**：按 [ADR-0093](adr/0093-personal-site-blocks-and-project-custom-blocks.md)（`D-280`～`D-282`）落地站点 `blocks/<板块名>/<版本>/` 私有自定义板块加载、防官方重名与局部 CSS 隔离、`script.mjs` AST 静态安全围栏及运行时抛错自动恢复 SSR、工作台「官方板块」/「本站自定义」标签与坏块可读提示隔离，以及 17 份用户侧 Skill 手册（含新建 `psb-custom-block`）。未改动 `black-gold`、`review-assets` 与根构建依赖，待主对话独立复核。
 
 **2026-11-30 完整个人站基础拼图（阶段 1，已合入当前起点 `31b83c1`）**：按 [ADR-0093](adr/0093-personal-site-blocks-and-project-custom-blocks.md)（`D-277`～`D-279`）实现安全外链、`folio-author` / `folio-pricing` / `folio-contact` 三板块及作品集默认「关于与联系」页（`about-contact`）、设置页站点名与作者编辑、v2 空白站去除旧版升级误弹与外链编辑器校验。
+
+**2026-12-08 阶段四收官轮（阶段 7：整站配方装配、体验补丁与双端实机总验收，工作树 `feat/s7-recipes-acceptance`，待总控主对话独立验收合流）**：落地 `M-03`、`S7-B1`/`S7-B2`（含双语 `acknowledgementDigest` 稳定化）、`swiss-editorial`/`soft-minimal` 各 3 套官方组合与 3 套新整站配方，并完成 `pnpm check`、`pnpm docs:check`、`pnpm fixtures:verify`、`pnpm perf:measure`、双入口构建、三配方双视口 Chromium 实测、Windows 桌面打包/实跑与 Docker + Nginx HTTPS 6 步实机闭环（含修复 `Dockerfile` 默认 Git 身份与 `.tmp` 并发读盘竞态）。仍开放人工/外部发布项：Windows 代码签名与 SmartScreen、干净 Windows 无预装 Git 手工验证、公网域名自动 TLS 续期。
 
 #### 原 S1～S7 排期与历史证据（保留，不作当前任务队列）
 

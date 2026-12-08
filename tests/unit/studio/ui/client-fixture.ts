@@ -24,6 +24,7 @@ import type {
   ImportApplyPayload,
   ImportScanPayload,
   LibraryPayload,
+  PageFallbackDigestsPayload,
   PreviewBuildView,
   ProjectView,
   PublishRollbackPayload,
@@ -357,6 +358,18 @@ export function createClientFixture(options?: ClientFixtureOptions): StudioClien
   const workContents = initialWorkContents();
   const pageContents = initialPageContents();
   const collections = initialCollections();
+  const assets: Array<{
+    id: string;
+    path: string;
+    mime: string;
+    width: number;
+    height: number;
+    sha256: string;
+    title: string;
+    text?: Record<string, string>;
+    locationName?: Record<string, string>;
+    params?: readonly { key: string; label: string; value: string; source: 'exif' | 'manual' }[];
+  }> = FIXTURE_ASSETS.map((entry) => ({ ...entry }));
   // 模板清单在 夹具里可变：duplicateTemplate 真的往列表里加一条项目模板。
   const templatePresets: TemplateSummaryView[] = [
     {
@@ -416,10 +429,10 @@ export function createClientFixture(options?: ClientFixtureOptions): StudioClien
         pages: 3,
         works: workContents.size,
         collections: collections.length,
-        assets: FIXTURE_ASSETS.length,
+        assets: assets.length,
       },
       works: workSummaries(),
-      assets: [...FIXTURE_ASSETS],
+      assets: assets.map((entry) => structuredClone(entry)),
       collections: collectionSummaries(),
       pages: [...pageContents.values()].map((content) =>
         pageSummaryOf(content, project.navigation),
@@ -507,8 +520,21 @@ export function createClientFixture(options?: ClientFixtureOptions): StudioClien
         },
       });
     },
+    pageFallbackDigests: (id) => {
+      if (!pageContents.has(id)) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'not-found', path: `content/pages/${id}.md` },
+        });
+      }
+      return Promise.resolve({
+        ok: true as const,
+        value: { digests: {} } satisfies PageFallbackDigestsPayload,
+      });
+    },
     assetDetail: (id) => {
-      const asset = FIXTURE_ASSETS.find((entry) => entry.id === id);
+      const asset = assets.find((entry) => entry.id === id);
       if (asset === undefined) {
         // 与真实服务一致：素材不在 assets.json 给 precondition / not-found（§3）。
         return Promise.resolve({
@@ -519,12 +545,12 @@ export function createClientFixture(options?: ClientFixtureOptions): StudioClien
       }
       return Promise.resolve({
         ok: true as const,
-        value: { ...asset, usage: usageOf(id) } satisfies AssetDetailPayload,
+        value: { ...structuredClone(asset), usage: usageOf(id) } satisfies AssetDetailPayload,
       });
     },
     // 夹具没有真实图片字节：给一张同尺寸占位 SVG，只为让界面在无服务时可显示。
     assetImage: (id) => {
-      const asset = FIXTURE_ASSETS.find((entry) => entry.id === id);
+      const asset = assets.find((entry) => entry.id === id);
       return Promise.resolve(
         asset === undefined ? null : fixtureImageBlob(asset.width, asset.height),
       );
@@ -537,7 +563,7 @@ export function createClientFixture(options?: ClientFixtureOptions): StudioClien
       return Promise.resolve({
         ok: true as const,
         value: {
-          assets: FIXTURE_ASSETS.map((asset) => ({ ...asset, usage: usageOf(asset.id) })),
+          assets: assets.map((asset) => ({ ...structuredClone(asset), usage: usageOf(asset.id) })),
           series: [...workContents.values()]
             .filter((content) => content.frontmatter['kind'] === 'series')
             .map((content) => ({
@@ -629,6 +655,45 @@ export function createClientFixture(options?: ClientFixtureOptions): StudioClien
         frontmatter: { ...content.frontmatter, ...fields },
         body: typeof requestedBody === 'string' ? requestedBody : content.body,
       });
+      revision += 1;
+      return Promise.resolve({
+        ok: true as const,
+        value: { savedAt: new Date().toISOString(), revision },
+      });
+    },
+    saveAsset: (id, patch) => {
+      const asset = assets.find((entry) => entry.id === id);
+      if (asset === undefined) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'not-found', path: 'content/assets.json' },
+        });
+      }
+      if (typeof patch['title'] === 'string') {
+        asset.title = patch['title'];
+      }
+      if (
+        patch['text'] !== undefined &&
+        typeof patch['text'] === 'object' &&
+        patch['text'] !== null
+      ) {
+        asset.text = { ...(patch['text'] as Record<string, string>) };
+      }
+      if ('locationName' in patch) {
+        if (patch['locationName'] === null || patch['locationName'] === undefined) {
+          delete asset.locationName;
+        } else if (typeof patch['locationName'] === 'object') {
+          const entries = Object.entries(patch['locationName'] as Record<string, string>).filter(
+            ([, val]) => val.trim().length > 0,
+          );
+          if (entries.length === 0) {
+            delete asset.locationName;
+          } else {
+            asset.locationName = Object.fromEntries(entries);
+          }
+        }
+      }
       revision += 1;
       return Promise.resolve({
         ok: true as const,

@@ -281,7 +281,15 @@ export async function loadContentTolerant(
     const dir = join(root, ASSETS_DIR_NAME, sub);
     const files = await walkFiles(dir);
     for (const file of files) {
-      const bytes = await readFile(file);
+      let bytes: Buffer;
+      try {
+        bytes = await readFile(file);
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+          continue;
+        }
+        throw error;
+      }
       sourceFiles.push({
         path: relativePosix(root, file),
         sha256: sha256Hex(new Uint8Array(bytes)),
@@ -469,7 +477,7 @@ async function walkFiles(dir: string): Promise<string[]> {
   }
   const files: string[] = [];
   for (const entry of entries) {
-    if (entry.isSymbolicLink()) {
+    if (entry.isSymbolicLink() || entry.name.startsWith('.') || entry.name.endsWith('.tmp')) {
       continue;
     }
     const absolute = join(dir, entry.name);
@@ -514,8 +522,17 @@ export async function loadAssetFiles(
     if (asset === undefined) {
       continue;
     }
-    const bytes = await stat(file);
-    const content = await readFile(file);
+    let bytes;
+    let content;
+    try {
+      bytes = await stat(file);
+      content = await readFile(file);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+        continue;
+      }
+      throw error;
+    }
     const bucket = result[asset.id] ?? [];
     bucket.push({
       path: `${ASSETS_DIR_NAME}/${rel}`,

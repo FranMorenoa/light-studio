@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "01JH8SM0000000000000000G02",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "name": {
+    "zh-CN": "极简无裁切画廊页",
+    "en-US": "Uncropped Minimal Gallery"
+  },
+  "preview": "",
+  "pageKinds": ["gallery"],
+  "entries": [
+    {
+      "key": "gallery-header",
+      "blockId": "sm-title-09",
+      "blockVersion": "1.0.0",
+      "variantId": "default",
+      "params": {},
+      "bindingSlots": {
+        "title": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "画廊标题", "en-US": "Gallery Title" }
+        },
+        "dates": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "时间跨度", "en-US": "Dates" }
+        },
+        "foreword": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "画廊前言", "en-US": "Foreword" }
+        }
+      }
+    },
+    {
+      "key": "justified-gallery",
+      "blockId": "sm-wf-justified",
+      "blockVersion": "1.0.0",
+      "variantId": "default",
+      "params": {},
+      "bindingSlots": {
+        "works": {
+          "type": "collection",
+          "required": true,
+          "label": { "zh-CN": "画廊作品合集", "en-US": "Gallery Collection" }
+        }
+      }
+    }
+  ],
+  "chrome": {
+    "navigation": "neutral",
+    "footer": "neutral"
+  }
+}

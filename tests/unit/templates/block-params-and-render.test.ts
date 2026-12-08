@@ -288,4 +288,51 @@ describe('templates resolveParams defaults & prepareBlockMarkup rendering', () =
     expect(allowed.value.usedUrls).toContain('assets/demo-480.webp');
     expect(allowed.value.usedUrls).toContain('assets/demo-960.webp');
   });
+
+  it('M-03 还原未在块内声明的全站 --psb-* 主题/按钮令牌，同时保留块局部覆写与私有变量', () => {
+    const globalBundle = makeBundle({
+      html: '<section class="hero" style="color: var(--psb-ink); border-color: var(--sw-border)"><span style="font-size: calc(16px * var(--psb-scale-mul))">A</span></section>',
+      css: '.hero { background: var(--psb-bg, var(--psb-bg-alt, #fff)); color: var(--psb-ink); font-family: var(--psb-font-display); border-radius: var(--psb-radius-card); max-width: var(--psb-measure-prose); accent-color: var(--psb-accent); border-color: var(--sw-border); }',
+    });
+
+    const preparedGlobal = prepareBlockMarkup(globalBundle, {
+      instanceId: 'blk-m03',
+      items: [],
+      params: { accent: '#0088ff' },
+    });
+    expect(preparedGlobal.ok).toBe(true);
+    if (!preparedGlobal.ok) return;
+
+    // 未在块内声明的全局 --psb-*（含嵌套 fallback）应还原为 global var(--psb-*)
+    expect(preparedGlobal.value.css).toContain('var(--psb-bg, var(--psb-bg-alt, #fff))');
+    expect(preparedGlobal.value.css).toContain('var(--psb-ink)');
+    expect(preparedGlobal.value.css).toContain('var(--psb-font-display)');
+    expect(preparedGlobal.value.css).toContain('var(--psb-radius-card)');
+    expect(preparedGlobal.value.css).toContain('var(--psb-measure-prose)');
+    expect(preparedGlobal.value.css).toContain('var(--psb-accent)');
+    expect(preparedGlobal.value.html).toContain('var(--psb-ink)');
+    expect(preparedGlobal.value.html).toContain('var(--psb-scale-mul)');
+    // 私有 --sw-* 变量与内联私有引用保持实例化前缀
+    expect(preparedGlobal.value.css).toContain('--blk-m03-sw-border');
+    expect(preparedGlobal.value.css).not.toContain('var(--sw-border)');
+
+    const overrideBundle = makeBundle({
+      css: [
+        '.hero-local { --psb-bg: #123456; background: var(--psb-bg); color: var(--psb-ink); }',
+        '@property --psb-custom { syntax: "<color>"; inherits: false; initial-value: #ff0000; }',
+        '.hero-prop { color: var(--psb-custom); }',
+      ].join('\n'),
+    });
+    const preparedOverride = prepareBlockMarkup(overrideBundle, {
+      instanceId: 'blk-m03b',
+      items: [],
+    });
+    expect(preparedOverride.ok).toBe(true);
+    if (!preparedOverride.ok) return;
+    // 块自身声明/覆写的 --psb-bg 与 @property --psb-custom 保留实例化前缀；未声明的 --psb-ink 还原为全局
+    expect(preparedOverride.value.css).toContain('--blk-m03b-psb-bg: #123456');
+    expect(preparedOverride.value.css).toContain('var(--blk-m03b-psb-bg)');
+    expect(preparedOverride.value.css).toContain('var(--blk-m03b-psb-custom)');
+    expect(preparedOverride.value.css).toContain('var(--psb-ink)');
+  });
 });

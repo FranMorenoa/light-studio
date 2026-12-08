@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "id": "01JH8SM0000000000000000A03",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "name": {
+    "zh-CN": "作者自述与联系页",
+    "en-US": "Minimal Profile & Contact"
+  },
+  "preview": "",
+  "pageKinds": ["about"],
+  "entries": [
+    {
+      "key": "about-statement",
+      "blockId": "sm-about-statement",
+      "blockVersion": "1.0.0",
+      "variantId": "default",
+      "params": {},
+      "bindingSlots": {
+        "title": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "自述标题", "en-US": "Statement Title" }
+        },
+        "subtitle": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "副标题", "en-US": "Subtitle" }
+        },
+        "statement": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "正文陈述", "en-US": "Statement" }
+        },
+        "notes": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "旁注说明", "en-US": "Notes" }
+        }
+      }
+    },
+    {
+      "key": "about-profile",
+      "blockId": "sm-about-profile",
+      "blockVersion": "1.0.0",
+      "variantId": "default",
+      "params": {},
+      "bindingSlots": {
+        "avatar": {
+          "type": "assets",
+          "required": false,
+          "label": { "zh-CN": "作者头像", "en-US": "Portrait" }
+        },
+        "name": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "摄影师署名", "en-US": "Name" }
+        },
+        "role": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "身份头衔", "en-US": "Role" }
+        },
+        "bio": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "个人简介", "en-US": "Biography" }
+        },
+        "notes": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "履历简记", "en-US": "Highlights" }
+        },
+        "cta": {
+          "type": "links",
+          "required": false,
+          "label": { "zh-CN": "相关链接", "en-US": "Links" }
+        }
+      }
+    },
+    {
+      "key": "about-contact",
+      "blockId": "sm-about-contact",
+      "blockVersion": "1.0.0",
+      "variantId": "default",
+      "params": {},
+      "bindingSlots": {
+        "title": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "联系标题", "en-US": "Contact Title" }
+        },
+        "intro": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "联系导语", "en-US": "Contact Intro" }
+        },
+        "details": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "详细方式", "en-US": "Details" }
+        },
+        "qr": {
+          "type": "assets",
+          "required": false,
+          "label": { "zh-CN": "联系二维码", "en-US": "QR Code" }
+        },
+        "cta": {
+          "type": "links",
+          "required": false,
+          "label": { "zh-CN": "联络链接", "en-US": "Contact Links" }
+        }
+      }
+    }
+  ],
+  "chrome": {
+    "navigation": "neutral",
+    "footer": "neutral"
+  }
+}

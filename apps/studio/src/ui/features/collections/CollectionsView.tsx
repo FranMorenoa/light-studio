@@ -108,8 +108,9 @@ export interface CollectionsViewProps {
 export function CollectionsView(props: CollectionsViewProps): ReactElement {
   const text = messages.collections;
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const { focusRequest, rows, onFocused } = props;
   useEffect(() => {
-    const request = props.focusRequest;
+    const request = focusRequest;
     if (request === undefined || request === null) {
       return;
     }
@@ -127,8 +128,8 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
       return;
     }
     target.focus();
-    props.onFocused?.();
-  }, [props.focusRequest, props.rows, props.onFocused]);
+    onFocused?.();
+  }, [focusRequest, rows, onFocused]);
   const nameOf = (id: string): string =>
     props.rows.find((row) => row.collection.id === id)?.collection.name ?? id;
   const canRename =

@@ -317,7 +317,11 @@ describe('soft-minimal 正式风格族全量迁移校验（Render Contract v4）
     expect(family.provenance.status).toBe('approved');
     expect(family.provenance.license?.status).toBe('confirmed');
     expect(family.fonts).toEqual([]);
-    expect(family.compositions).toEqual([]);
+    expect(family.compositions.map((entry) => entry.id)).toEqual([
+      '01JH8SM0000000000000000A03',
+      '01JH8SM0000000000000000G02',
+      '01JH8SM0000000000000000H01',
+    ]);
     expect(family.blocks).toHaveLength(59);
 
     const expectedTitles = Array.from(
@@ -345,6 +349,11 @@ describe('soft-minimal 正式风格族全量迁移校验（Render Contract v4）
     expect(catalogRes.ok).toBe(true);
     if (!catalogRes.ok || catalogRes.value === null) throw new Error('missing catalog');
     expect(catalogRes.value.blocks).toHaveLength(family.blocks.length);
+    expect(catalogRes.value.compositions.map((entry) => entry.compositionId)).toEqual([
+      '01JH8SM0000000000000000A03',
+      '01JH8SM0000000000000000G02',
+      '01JH8SM0000000000000000H01',
+    ]);
 
     const categoryCounts: Record<string, number> = {};
     const linkActionBlocks: string[] = [];
@@ -917,5 +926,133 @@ describe('soft-minimal 正式风格族全量迁移校验（Render Contract v4）
       expect(htmlOut).not.toContain('<img');
       expect(htmlOut).not.toContain('sm-ab3-side');
     }
+  });
+
+  it('M-03 全站外观主题切换时块 CSS 还原 --psb-* 且 :root 令牌随主题真实切换', async () => {
+    const source = createNodeResourceSource(FAMILY_ROOT);
+    const familyRes = await loadStyleFamily(source);
+    if (!familyRes.ok) throw new Error(JSON.stringify(familyRes.diagnostics));
+
+    const targetIds = ['sm-open-stage', 'sm-wf-justified', 'sm-cur-directory'] as const;
+    const bundles: BlockBundle[] = [];
+    for (const id of targetIds) {
+      const res = await loadBlock(source, { blockId: id, version: '1.0.0', variantId: 'default' });
+      if (!res.ok) throw new Error(`${id}: ${JSON.stringify(res.diagnostics)}`);
+      bundles.push(res.value);
+    }
+
+    const resources = bundles.map((bundle) =>
+      blockResourceView(bundle, {
+        adapterVersion: '1.0.0',
+        admission: 'production-approved',
+        familyDigest: familyRes.value.digest,
+      }),
+    );
+    const renderBundles: BlockRenderBundle[] = bundles.map((bundle, idx) => ({
+      bundle,
+      resource: resources[idx]!,
+    }));
+    const familyRef = {
+      id: familyRes.value.id,
+      version: familyRes.value.version,
+      digest: familyRes.value.digest,
+    };
+    const makeHomePage = (prefix: string): PageV2 => ({
+      id: ID_PAGE_HOME,
+      kind: 'home',
+      parentId: null,
+      title: '首页',
+      intro: { 'zh-CN': '' },
+      inNavigation: true,
+      order: 0,
+      withdrawn: false,
+      layout: {
+        mode: 'blocks',
+        chrome: { navigation: 'auto', footer: 'auto' },
+        blocks: bundles.map((bundle, idx) => ({
+          source: 'design',
+          instanceId: `${prefix}${idx + 1}`,
+          blockId: bundle.manifest.id,
+          blockVersion: '1.0.0',
+          variantId: 'default',
+          family: familyRef,
+          params: {},
+          bindings: defaultBindingsForBundle(bundle),
+        })),
+      },
+    });
+
+    const aboutPage: PageV2 = {
+      id: ID_PAGE_ABOUT,
+      kind: 'about',
+      parentId: null,
+      title: '关于',
+      intro: { 'zh-CN': '' },
+      inNavigation: true,
+      order: 1,
+      withdrawn: false,
+      layout: { mode: 'blocks', chrome: { navigation: 'auto', footer: 'auto' }, blocks: [] },
+    };
+
+    const purePage = makeHomePage(`${ID_INST_PREFIX}1`);
+    const darkPage = makeHomePage(`${ID_INST_PREFIX}2`);
+    const pureSnap = makeSnapshot([purePage, aboutPage], resources, familyRes.value.digest, {
+      theme: {
+        palette: 'pure',
+        fontPair: 'sans-modern',
+        radiusTier: 'soft',
+        buttonKit: 'minimal-rail',
+        scalePreset: 'standard',
+      },
+    });
+    const darkSnap = makeSnapshot([darkPage, aboutPage], resources, familyRes.value.digest, {
+      theme: {
+        palette: 'darkroom',
+        fontPair: 'serif-editorial',
+        radiusTier: 'round',
+        buttonKit: 'orb-arrow',
+        scalePreset: 'display',
+      },
+    });
+
+    const pureResolved = resolvePageBlocks(purePage, pureSnap, { locale: 'zh-CN', sha256Hex });
+    const darkResolved = resolvePageBlocks(darkPage, darkSnap, { locale: 'zh-CN', sha256Hex });
+    const pureRendered = renderBlockPage({
+      page: createBlockPageView(pureSnap, pureResolved),
+      bundles: renderBundles,
+      purpose: 'production',
+      sha256Hex,
+    });
+    const darkRendered = renderBlockPage({
+      page: createBlockPageView(darkSnap, darkResolved),
+      bundles: renderBundles,
+      purpose: 'production',
+      sha256Hex,
+    });
+
+    expect(pureRendered.ok, JSON.stringify(pureRendered)).toBe(true);
+    expect(darkRendered.ok, JSON.stringify(darkRendered)).toBe(true);
+    if (!pureRendered.ok || !darkRendered.ok) return;
+
+    const collectCss = (r: typeof pureRendered.value): string =>
+      r.resources
+        .filter((res) => res.kind === 'style')
+        .map((res) => new TextDecoder().decode(res.bytes))
+        .join('\n');
+
+    const pureCss = collectCss(pureRendered.value);
+    const darkCss = collectCss(darkRendered.value);
+    expect(pureCss).not.toMatch(new RegExp(`--${ID_INST_PREFIX}1[123]-psb-`));
+    expect(darkCss).not.toMatch(new RegExp(`--${ID_INST_PREFIX}2[123]-psb-`));
+    expect(pureCss).toContain('var(--psb-font-display');
+    expect(pureCss).toContain('var(--psb-font-mono');
+    expect(pureCss).toContain('var(--psb-radius-inner');
+    expect(pureCss).toContain('--psb-bg:#FAFAFA');
+    expect(darkCss).toContain('--psb-bg:#0b0c0e');
+    expect(darkCss).toContain('--psb-radius-card:12px');
+    expect(pureRendered.value.rendered.html).toContain('data-psb-light="true"');
+    expect(pureRendered.value.rendered.html).toContain('data-button-kit="minimal-rail"');
+    expect(darkRendered.value.rendered.html).toContain('data-psb-light="false"');
+    expect(darkRendered.value.rendered.html).toContain('data-button-kit="orb-arrow"');
   });
 });

@@ -160,6 +160,7 @@ export interface BlockEditorViewProps {
   ) => Promise<PageSettingsWriteResult>;
   readonly building?: boolean;
   readonly viewportNarrow?: boolean;
+  readonly fallbackDigests?: Readonly<Record<string, Readonly<Record<string, string>>>>;
 }
 
 export function BlockEditorView(props: BlockEditorViewProps): ReactElement {
@@ -840,6 +841,9 @@ export function BlockEditorView(props: BlockEditorViewProps): ReactElement {
                   manifests={props.blocks}
                   options={{ ...props.options, blocks: layout.blocks }}
                   focusRequestNonce={focusRequestNonce}
+                  {...(props.fallbackDigests?.[selected.instanceId] === undefined
+                    ? {}
+                    : { fallbackDigests: props.fallbackDigests[selected.instanceId] })}
                   onChange={(block) =>
                     update({
                       ...layout,

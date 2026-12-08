@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "01JH8SE0000000000000000A03",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "name": {
+    "zh-CN": "摄影师专论与联系页",
+    "en-US": "Artist Monograph & Contact"
+  },
+  "preview": "",
+  "pageKinds": ["about"],
+  "entries": [
+    {
+      "key": "artist-monograph",
+      "blockId": "about-artist-monograph",
+      "blockVersion": "1.0.0",
+      "variantId": "default",
+      "params": {},
+      "bindingSlots": {
+        "heading": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "主标题", "en-US": "Heading" }
+        },
+        "subtitle": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "身份副题", "en-US": "Subtitle" }
+        },
+        "statement": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "创作自述", "en-US": "Artist Statement" }
+        },
+        "chronicle": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "展览与经历", "en-US": "Chronicle" }
+        },
+        "portrait": {
+          "type": "assets",
+          "required": false,
+          "label": { "zh-CN": "作者肖像", "en-US": "Portrait" }
+        },
+        "actions": {
+          "type": "links",
+          "required": false,
+          "label": { "zh-CN": "延伸链接", "en-US": "Links" }
+        }
+      }
+    },
+    {
+      "key": "contact-hub",
+      "blockId": "about-contact-hub-card",
+      "blockVersion": "1.0.0",
+      "variantId": "default",
+      "params": {},
+      "bindingSlots": {
+        "heading": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "联系标题", "en-US": "Contact Heading" }
+        },
+        "note": {
+          "type": "text",
+          "required": false,
+          "label": { "zh-CN": "合作说明", "en-US": "Contact Note" }
+        },
+        "channels": {
+          "type": "links",
+          "required": false,
+          "label": { "zh-CN": "联系渠道", "en-US": "Channels" }
+        },
+        "qrcodes": {
+          "type": "assets",
+          "required": false,
+          "label": { "zh-CN": "联系二维码", "en-US": "QR Codes" }
+        }
+      }
+    }
+  ],
+  "chrome": {
+    "navigation": "neutral",
+    "footer": "neutral"
+  }
+}

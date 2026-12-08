@@ -8,7 +8,8 @@
 
 ## 文件清单
 
-- `Dockerfile`：基于 Node 24（`node:24-slim`）安装 `git`、`sharp` 原生图像引擎与工作区依赖，并以 `PSB_UI_BASE=/admin/` 构建 Studio 前端；
+- `Dockerfile`：基于 Node 24（`node:24-slim`）安装 `git`、`sharp` 原生图像引擎与工作区依赖，预置系统级默认 Git 身份（`PSB Studio <psb@localhost>`、`commit.gpgsign=false`）以保证干净容器首次上传与保存可自动记入历史，并以 `PSB_UI_BASE=/admin/` 构建 Studio 前端；
+- `../.dockerignore`：将宿主 `node_modules/`、桌面端构建产物（`apps/desktop/{release,dist,build}`）、本地测试/文档/审阅目录排除出镜像构建上下文；
 - `docker-compose.yml`：编排 `psb-studio` 与 `nginx:1.27-alpine`，`nginx` 仅以只读方式挂载公开站卷 `psb_web:/srv/psb/web:ro`；
 - `nginx.conf`：HTTPS 终结、`/` 静态协商缓存、`/assets/` 强缓存、`^~ /admin/`、关闭请求缓冲的 `^~ /api/`（`16m` 单分片上限）与关闭响应缓冲的 `= /api/events`；
 - `Caddyfile.example`：若希望自动申请与续期 TLS 证书，可改用 Caddy 2；

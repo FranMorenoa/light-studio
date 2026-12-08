@@ -1,12 +1,13 @@
 /**
- * 素材库页（Stage 6 重构）：网格/列表双视图、媒体/EXIF/引用筛选、一键补扫相机参数、
- * 底部悬浮批量操作条（建单图作品 / 建组照 / 加入合集）、只读 EXIF + 地点/图注详情、
+ * 素材库页（Stage 6 重构，Stage 7 开放安全文字与地点编辑）：
+ * 网格/列表双视图、媒体/EXIF/引用筛选、一键补扫相机参数、
+ * 底部悬浮批量操作条（建单图作品 / 建组照 / 加入合集）、只读 EXIF + 可编辑文字地点/图注详情、
  * 100% 隔离灯箱大图。
  *
- * 隐私与只读红线：
+ * 隐私红线：
  * - 严禁渲染、计算或编辑任何 GPS 经纬度坐标（`exif.location` 绝不输出）；
- * - 服务端不提供 `POST /api/save { kind: 'asset' }`，素材的地点与说明在详情侧栏只读展示，
- *   引导用户通过作品或板块编辑持久化。
+ * - 仅允许通过 `POST /api/save { kind: 'asset' }` 修改手动文字地点（`locationName`）与图注（`text`），
+ *   原生相机 EXIF 字段保持只读。
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactElement } from 'react';
@@ -26,12 +27,14 @@ import type { StudioClient } from '../../data/client.js';
 import { useAssetImageUrl } from '../../data/image-context.js';
 import { useRuntimeContext } from '../../data/runtime-context.js';
 import type {
+  ApiResult,
   AssetDetailPayload,
   AssetSummaryView,
   AssetUsageView,
   CollectionSummaryView,
   ErrorKind,
   RescanExifPayload,
+  SavePayload,
   WorkSummaryView,
 } from '../../data/types.js';
 import {
@@ -85,8 +88,6 @@ interface LibraryExtraText {
   readonly paramsHeading: string;
   readonly paramSourceExif: string;
   readonly paramSourceManual: string;
-  readonly captionLabel: string;
-  readonly readonlyEditNote: string;
 }
 
 const EXTRA_TEXT: Readonly<Record<StudioLang, LibraryExtraText>> = {
@@ -114,8 +115,6 @@ const EXTRA_TEXT: Readonly<Record<StudioLang, LibraryExtraText>> = {
     paramsHeading: '展示参数',
     paramSourceExif: '相机参数',
     paramSourceManual: '手工补充',
-    captionLabel: '素材说明（只读）',
-    readonlyEditNote: '拍摄地点与图注通过作品或板块编辑保存；此处仅作只读核对。',
   },
   en: {
     exifFilterLabel: 'EXIF filter',
@@ -141,8 +140,6 @@ const EXTRA_TEXT: Readonly<Record<StudioLang, LibraryExtraText>> = {
     paramsHeading: 'Parameters',
     paramSourceExif: 'EXIF',
     paramSourceManual: 'Manual',
-    captionLabel: 'Asset note (read-only)',
-    readonlyEditNote: 'Location and caption edits are saved inside Works or Blocks.',
   },
 };
 
@@ -433,6 +430,66 @@ export function LibraryPage(props: LibraryPageProps): ReactElement {
     void window.psbDesktop?.revealInFolder(assetPath);
   }, []);
 
+  const saveAssetMeta = useCallback(
+    async (
+      assetId: string,
+      input: { readonly locationNameText: string; readonly captionText: string },
+    ): Promise<ApiResult<SavePayload>> => {
+      const existing =
+        stateAssetsById[assetId] ??
+        libraryAssetsById[assetId] ??
+        props.assets.find((item) => item.id === assetId) ??
+        (detail.phase === 'ready' && detail.assetId === assetId ? detail.detail : undefined);
+      const nextText: Record<string, string> = {};
+      for (const [loc, val] of Object.entries(existing?.text ?? {})) {
+        if (typeof val === 'string') nextText[loc] = val;
+      }
+      if (input.captionText.trim() === '') {
+        delete nextText[sourceLocale];
+      } else {
+        nextText[sourceLocale] = input.captionText;
+      }
+      const nextLocation: Record<string, string> = {};
+      for (const [loc, val] of Object.entries(existing?.locationName ?? {})) {
+        if (typeof val === 'string') nextLocation[loc] = val;
+      }
+      const trimmedLocation = input.locationNameText.trim();
+      if (trimmedLocation === '') {
+        delete nextLocation[sourceLocale];
+      } else {
+        nextLocation[sourceLocale] = trimmedLocation;
+      }
+      const patch: Record<string, unknown> = {
+        text: nextText,
+        locationName: Object.keys(nextLocation).length === 0 ? null : nextLocation,
+      };
+      const result = await client.saveAsset(assetId, patch);
+      if (result.ok) {
+        const detailResult = await client.assetDetail(assetId);
+        if (detailResult.ok) {
+          setDetail((current) =>
+            current.phase === 'ready' && current.assetId === assetId
+              ? { phase: 'ready', assetId, detail: detailResult.value }
+              : current,
+          );
+        }
+        await refreshProjections();
+        notifyParentChanged();
+      }
+      return result;
+    },
+    [
+      client,
+      detail,
+      libraryAssetsById,
+      notifyParentChanged,
+      props.assets,
+      refreshProjections,
+      sourceLocale,
+      stateAssetsById,
+    ],
+  );
+
   return (
     <LibraryView
       query={query}
@@ -464,6 +521,7 @@ export function LibraryPage(props: LibraryPageProps): ReactElement {
       onClearSelection={clearSelection}
       onReveal={revealAsset}
       hideDesktopReveal={runtime.runtimeMode === 'server'}
+      onSaveAssetMeta={saveAssetMeta}
       rescanState={rescanState}
       onRescanExif={rescanExif}
       collections={collections}
@@ -528,6 +586,10 @@ export interface LibraryViewProps {
   readonly assigningCollection?: boolean;
   readonly assignMessage?: string | null;
   readonly assignError?: ErrorKind | null;
+  readonly onSaveAssetMeta?: (
+    assetId: string,
+    patch: { readonly locationNameText: string; readonly captionText: string },
+  ) => Promise<ApiResult<SavePayload>>;
 }
 
 export function LibraryView(props: LibraryViewProps): ReactElement {
@@ -768,6 +830,7 @@ export function LibraryView(props: LibraryViewProps): ReactElement {
           onClose={props.onCloseDetail}
           onReveal={props.onReveal}
           hideDesktopReveal={props.hideDesktopReveal === true}
+          onSaveAssetMeta={props.onSaveAssetMeta}
         />
       </div>
 
@@ -1038,7 +1101,7 @@ const EXIF_LABEL_KEYS: Readonly<Record<ExifDisplayFieldKey, keyof typeof message
   iso: 'exifIso',
 };
 
-/** 详情卡：尺寸 / 指纹 + 只读 EXIF（严禁经纬度）+ params + 只读地点/图注 + 被引用作品。 */
+/** 详情卡：尺寸 / 指纹 + 只读 EXIF（严禁经纬度）+ params + 可编辑文字地点/图注 + 被引用作品。 */
 function DetailSidebar(props: {
   readonly detail: LibraryDetailState;
   readonly works: readonly WorkSummaryView[];
@@ -1047,6 +1110,12 @@ function DetailSidebar(props: {
   readonly onClose: () => void;
   readonly onReveal?: ((assetPath: string) => void) | undefined;
   readonly hideDesktopReveal: boolean;
+  readonly onSaveAssetMeta?:
+    | ((
+        assetId: string,
+        patch: { readonly locationNameText: string; readonly captionText: string },
+      ) => Promise<ApiResult<SavePayload>>)
+    | undefined;
 }): ReactElement {
   const extra = EXTRA_TEXT[uiLanguage()];
   const workTitle = (workId: string): string =>
@@ -1068,6 +1137,34 @@ function DetailSidebar(props: {
   );
   const captionText = pickLocalizedText(stateAsset?.text ?? ready?.text, props.sourceLocale);
   const exifRows = buildExifRows(joinedExif, messages.library.exifUnknown);
+
+  const [prevAssetId, setPrevAssetId] = useState<string | null>(readyAssetId);
+  const [prevLocationText, setPrevLocationText] = useState<string>(locationText);
+  const [prevCaptionText, setPrevCaptionText] = useState<string>(captionText);
+  const [draftLocation, setDraftLocation] = useState<string>(locationText);
+  const [draftCaption, setDraftCaption] = useState<string>(captionText);
+  const [savingMeta, setSavingMeta] = useState(false);
+  const [metaOutcome, setMetaOutcome] = useState<
+    { readonly kind: 'saved' } | { readonly kind: 'failed'; readonly errorKind: ErrorKind } | null
+  >(null);
+
+  if (readyAssetId !== prevAssetId) {
+    setPrevAssetId(readyAssetId);
+    setPrevLocationText(locationText);
+    setPrevCaptionText(captionText);
+    setDraftLocation(locationText);
+    setDraftCaption(captionText);
+    setMetaOutcome(null);
+  } else {
+    if (locationText !== prevLocationText) {
+      setPrevLocationText(locationText);
+      setDraftLocation(locationText);
+    }
+    if (captionText !== prevCaptionText) {
+      setPrevCaptionText(captionText);
+      setDraftCaption(captionText);
+    }
+  }
 
   return (
     <aside aria-label={messages.library.detailHeading} className="psb-library-detail">
@@ -1151,13 +1248,96 @@ function DetailSidebar(props: {
             </>
           ) : null}
 
-          <dl className="psb-library-detail-list" data-psb="library-readonly-notes">
-            <dt>{messages.library.locationNameLabel}</dt>
-            <dd>{locationText || messages.library.exifUnknown}</dd>
-            <dt>{extra.captionLabel}</dt>
-            <dd>{captionText || messages.library.exifUnknown}</dd>
-          </dl>
-          <p className="psb-library-detail-empty">{extra.readonlyEditNote}</p>
+          <form
+            className="psb-library-meta-form"
+            data-psb="library-meta-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (savingMeta || readyAssetId === null || props.onSaveAssetMeta === undefined) {
+                return;
+              }
+              setSavingMeta(true);
+              setMetaOutcome(null);
+              void props
+                .onSaveAssetMeta(readyAssetId, {
+                  locationNameText: draftLocation,
+                  captionText: draftCaption,
+                })
+                .then((result) => {
+                  setSavingMeta(false);
+                  if (result.ok) {
+                    setMetaOutcome({ kind: 'saved' });
+                  } else {
+                    setMetaOutcome({ kind: 'failed', errorKind: result.errorKind });
+                  }
+                })
+                .catch(() => {
+                  setSavingMeta(false);
+                  setMetaOutcome({ kind: 'failed', errorKind: 'env' });
+                });
+            }}
+          >
+            <div className="psb-library-meta-field">
+              <label className="psb-library-meta-label" htmlFor="psb-asset-location-input">
+                {messages.library.locationNameLabel}
+              </label>
+              <input
+                id="psb-asset-location-input"
+                type="text"
+                className="psb-input"
+                data-psb="asset-location-input"
+                value={draftLocation}
+                placeholder={messages.library.locationNamePlaceholder}
+                onChange={(event) => {
+                  setDraftLocation(event.target.value);
+                  setMetaOutcome(null);
+                }}
+              />
+            </div>
+            <p className="psb-library-detail-empty" data-psb="asset-privacy-note">
+              {messages.library.privacyNotice}
+            </p>
+            <div className="psb-library-meta-field">
+              <label className="psb-library-meta-label" htmlFor="psb-asset-caption-input">
+                {messages.library.captionLabel}
+              </label>
+              <textarea
+                id="psb-asset-caption-input"
+                className="psb-input psb-library-meta-textarea"
+                rows={3}
+                data-psb="asset-caption-input"
+                value={draftCaption}
+                placeholder={messages.library.captionPlaceholder}
+                onChange={(event) => {
+                  setDraftCaption(event.target.value);
+                  setMetaOutcome(null);
+                }}
+              />
+            </div>
+            <div className="psb-library-meta-actions">
+              <button
+                type="submit"
+                className="psb-button psb-button--secondary psb-button--sm"
+                data-psb="asset-meta-save"
+                disabled={savingMeta || props.onSaveAssetMeta === undefined}
+              >
+                {savingMeta ? messages.library.metaSaving : messages.library.metaSave}
+              </button>
+              {metaOutcome?.kind === 'saved' ? (
+                <span
+                  className="psb-library-meta-status"
+                  role="status"
+                  data-psb="asset-meta-outcome"
+                >
+                  {messages.library.metaSaved}
+                </span>
+              ) : metaOutcome?.kind === 'failed' ? (
+                <span className="psb-library-meta-error" role="alert" data-psb="asset-meta-outcome">
+                  {messages.library.metaSaveFailed}：{errorKindLabels[metaOutcome.errorKind]}
+                </span>
+              ) : null}
+            </div>
+          </form>
 
           <h3 className="psb-library-detail-subheading">{messages.library.usageHeading}</h3>
           {isUsed(usage) ? (

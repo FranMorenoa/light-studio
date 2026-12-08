@@ -448,6 +448,7 @@ export interface AssetDetailPayload {
   readonly height: number;
   readonly sha256: string;
   readonly usage: AssetUsageView;
+  readonly title?: string;
   readonly importedAt?: string;
   readonly text?: Localized<string>;
   readonly exif?: ExifSummaryView | null;
@@ -521,7 +522,7 @@ export interface OpenPayload {
 
 /** POST /api/save 的请求与成功载荷。 */
 export interface SaveRequest {
-  readonly kind: 'page' | 'work' | 'collection' | 'project';
+  readonly kind: 'page' | 'work' | 'collection' | 'project' | 'asset';
   /** project 级没有实体 id，按 diagnostics.md §5 的 target 约定用相对路径。 */
   readonly id: string;
   readonly patch: Readonly<Record<string, unknown>>;
@@ -549,7 +550,13 @@ export interface WorkContentPayload {
  * inNavigation / withdrawn 四个可编辑字段与 `body` 正文；§3 注对 work 与 page
  * 同样开放 `body` 键，ADR-0026 拍板）。
  */
-export type PageContentPayload = WorkContentPayload;
+export interface PageContentPayload extends WorkContentPayload {
+  readonly fallbackDigests?: Readonly<Record<string, Readonly<Record<string, string>>>>;
+}
+
+export interface PageFallbackDigestsPayload {
+  readonly digests: Readonly<Record<string, Readonly<Record<string, string>>>>;
+}
 
 /**
  * POST /api/content/work 的请求（studio-http.md §3 的判别联合）：

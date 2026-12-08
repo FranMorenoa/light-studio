@@ -20,6 +20,16 @@ const gallery: StyleFamilyReference = {
   version: '1.0.0',
   digest: '7754de50be156d3af440b8160cb74dd12f1bf27eaea923ba4531086690a65d3f',
 };
+const swissEditorial: StyleFamilyReference = {
+  id: 'swiss-editorial',
+  version: '1.0.0',
+  digest: '90c6269792761e3648f76bc0435289c7a0c306ff80d0545ad9329cd50d9d4675',
+};
+const softMinimal: StyleFamilyReference = {
+  id: 'soft-minimal',
+  version: '1.0.0',
+  digest: '1e43d0ac49ef4d78952c180ddc422c009c6ab38f874d57ae6fd4b3d6c3071d02',
+};
 
 interface SiteSkeleton {
   readonly project: ProjectV2;
@@ -35,6 +45,13 @@ interface SiteTemplate {
 
 const recipes: readonly SiteTemplate[] = [
   { id: 'photography-portfolio', category: 'editorial', assemble: photographyPortfolio },
+  {
+    id: 'swiss-editorial-portfolio',
+    category: 'editorial',
+    assemble: swissEditorialPortfolio,
+  },
+  { id: 'soft-minimal-gallery', category: 'minimal', assemble: softMinimalGallery },
+  { id: 'darkroom-narrative', category: 'narrative', assemble: darkroomNarrative },
 ];
 
 function photographyPortfolio(project: ProjectV2, home: PageV2, newId: () => string): SiteSkeleton {
@@ -205,6 +222,654 @@ function photographyPortfolio(project: ProjectV2, home: PageV2, newId: () => str
   });
   return {
     project,
+    pages: [{ ...home, layout: { ...home.layout, blocks: homeBlocks } }, ...pages],
+    collections,
+  };
+}
+
+function makeBlockHelper(
+  locale: string,
+  newId: () => string,
+  family: StyleFamilyReference,
+): {
+  readonly copy: (zh: string, en: string) => string;
+  readonly text: (value: string) => Binding;
+  readonly block: (
+    blockId: string,
+    bindings: DesignBlockInstance['bindings'],
+    surface?: DesignBlockInstance['surface'],
+  ) => DesignBlockInstance;
+} {
+  const chinese = locale.toLowerCase().startsWith('zh');
+  const copy = (zh: string, en: string): string => (chinese ? zh : en);
+  const text = (value: string): Binding => ({ type: 'text', value: { [locale]: value } });
+  const block = (
+    blockId: string,
+    bindings: DesignBlockInstance['bindings'],
+    surface?: DesignBlockInstance['surface'],
+  ): DesignBlockInstance => ({
+    source: 'design',
+    instanceId: newId(),
+    family,
+    blockId,
+    blockVersion: '1.0.0',
+    variantId: 'default',
+    params: {},
+    bindings,
+    ...(surface === undefined ? {} : { surface }),
+  });
+  return { copy, text, block };
+}
+
+function swissEditorialPortfolio(
+  project: ProjectV2,
+  home: PageV2,
+  newId: () => string,
+): SiteSkeleton {
+  const locale = project.site.sourceLocale;
+  const { copy, text, block } = makeBlockHelper(locale, newId, swissEditorial);
+  const pages: PageV2[] = [];
+  const collections: Collection[] = [];
+  const galleryIds: string[] = [];
+  const topics = [
+    { title: copy('街头纪实', 'Street'), address: 'street' },
+    { title: copy('建筑与光', 'Architecture'), address: 'architecture' },
+  ];
+
+  for (const [order, { title, address }] of topics.entries()) {
+    const collectionId = newId();
+    const pageId = newId();
+    galleryIds.push(pageId);
+    collections.push({
+      id: collectionId,
+      parentId: null,
+      order,
+      name: title,
+      workIds: [],
+      withdrawn: false,
+    });
+    pages.push({
+      ...home,
+      id: pageId,
+      kind: 'gallery',
+      title,
+      order: order + 1,
+      inNavigation: true,
+      layout: {
+        ...home.layout,
+        blocks: [
+          block('wf-justified', {
+            works: {
+              type: 'collection',
+              collectionId,
+              includeDescendants: false,
+              selection: 'all',
+            },
+          }),
+        ],
+      },
+    });
+    for (const addresses of Object.values(project.addresses)) addresses[pageId] = address;
+    project.navigation.push({ pageId, label: {}, order });
+  }
+
+  const aboutPageId = newId();
+  pages.push({
+    ...home,
+    id: aboutPageId,
+    kind: 'about',
+    title: copy('关于与联络', 'About & Contact'),
+    order: topics.length + 1,
+    inNavigation: true,
+    layout: {
+      ...home.layout,
+      blocks: [
+        block('about-artist-monograph', {
+          kicker: text(copy('关于', 'About')),
+          heading: text(copy('关于摄影师', 'About the Photographer')),
+          subtitle: text(
+            copy(
+              '独立摄影师 · 纪实与视觉研究',
+              'Independent photographer · Documentary & visual study',
+            ),
+          ),
+          statement: text(
+            copy(
+              '专注于城市肌理、建筑光线与长期时间跨度的影像档案，可在编辑器预览中直接点击修订文字。',
+              'Focused on urban textures, architectural light, and long-horizon archives. Click copy in the editor to revise.',
+            ),
+          ),
+          chronicle: text(
+            copy(
+              '常驻城市：\n主要媒介：\n合作出版：',
+              'Based in:\nPrimary medium:\nSelected publications:',
+            ),
+          ),
+          portrait: { type: 'assets', assetIds: [] },
+          actions: { type: 'links', entries: [] },
+        }),
+        block('about-contact-hub-card', {
+          kicker: text(copy('联络', 'Contact')),
+          heading: text(copy('委托与联络', 'Inquiries & Commissions')),
+          note: text(
+            copy(
+              '欢迎通过下方方式联系展览借调、出版授权或商业委托拍摄。',
+              'Reach out below for exhibition loans, licensing, or commissioned assignments.',
+            ),
+          ),
+          'qr-caption': text(''),
+          channels: { type: 'links', entries: [] },
+          qrcodes: { type: 'assets', assetIds: [] },
+        }),
+      ],
+    },
+  });
+  for (const addresses of Object.values(project.addresses))
+    addresses[aboutPageId] = 'about-contact';
+  project.navigation.push({ pageId: aboutPageId, label: {}, order: topics.length });
+
+  pages.push({
+    ...home,
+    id: newId(),
+    kind: 'detail-preset',
+    title: copy('档案详情', 'Archive detail'),
+    order: topics.length + 2,
+    layout: {
+      ...home.layout,
+      blocks: [
+        block('det-archive-dossier', {
+          work: { type: 'current-work', fields: ['title', 'text', 'members'] },
+          note: text(''),
+        }),
+      ],
+    },
+  });
+
+  const firstGalleryId = galleryIds[0];
+  const chapterEntries = topics.map((topic, index) => ({
+    label: { [locale]: topic.title },
+    target: { type: 'page' as const, pageId: galleryIds[index]! },
+  }));
+  const homeBlocks: DesignBlockInstance[] = [
+    block('hero-atelier-veil', {
+      kicker: text(copy('精选档案', 'Selected Works')),
+      title: text(project.site.name),
+      subtitle: text(
+        copy(
+          '瑞士编辑部网格秩序与高反差排版 · 摄影作品集',
+          'Swiss editorial grid discipline & high-contrast typography · Portfolio',
+        ),
+      ),
+      featured: { type: 'works', workIds: [] },
+      actions: {
+        type: 'links',
+        entries:
+          firstGalleryId === undefined
+            ? []
+            : [
+                {
+                  label: { [locale]: copy('浏览展列', 'View gallery') },
+                  role: 'primary',
+                  target: { type: 'page', pageId: firstGalleryId },
+                },
+              ],
+      },
+    }),
+    block('curatorial-chapter-index', {
+      chapters: { type: 'links', entries: chapterEntries },
+      previews: { type: 'works', workIds: [] },
+    }),
+    block('text-exhibition-statement', {
+      kicker: text(copy('策展前言', 'Statement')),
+      title: text(copy('观看的秩序', 'Order of Seeing')),
+      subtitle: text(''),
+      body: text(
+        copy(
+          '本站装配瑞士编辑部样式族，导入作品后可直接归入对应专题页面并自动同步首页目录。',
+          'Configured with the Swiss Editorial style family. Import works to populate collections and chapter navigation.',
+        ),
+      ),
+      meta: text(''),
+    }),
+    block('fn-colophon-spec-note', {
+      kicker: text(copy('站点索引', 'Colophon')),
+      title: text(project.site.name),
+      body: text(
+        copy(
+          '全站保留原生无裁切比例与结构化编目。',
+          'Built with uncropped plates and archival structure.',
+        ),
+      ),
+      'spec-stamp': text(''),
+    }),
+  ];
+
+  return {
+    project: {
+      ...project,
+      site: {
+        ...project.site,
+        styleFamily: swissEditorial,
+        theme: {
+          palette: 'paper',
+          fontPair: 'serif-editorial',
+          radiusTier: 'sharp',
+          buttonKit: 'minimal-rail',
+          scalePreset: 'standard',
+        },
+      },
+    },
+    pages: [{ ...home, layout: { ...home.layout, blocks: homeBlocks } }, ...pages],
+    collections,
+  };
+}
+
+function softMinimalGallery(project: ProjectV2, home: PageV2, newId: () => string): SiteSkeleton {
+  const locale = project.site.sourceLocale;
+  const { copy, text, block } = makeBlockHelper(locale, newId, softMinimal);
+  const pages: PageV2[] = [];
+  const collections: Collection[] = [];
+  const galleryIds: string[] = [];
+  const topics = [
+    { title: copy('静物画廊', 'Stillness'), address: 'stillness' },
+    { title: copy('空间切片', 'Spaces'), address: 'spaces' },
+  ];
+
+  for (const [order, { title, address }] of topics.entries()) {
+    const collectionId = newId();
+    const pageId = newId();
+    galleryIds.push(pageId);
+    collections.push({
+      id: collectionId,
+      parentId: null,
+      order,
+      name: title,
+      workIds: [],
+      withdrawn: false,
+    });
+    pages.push({
+      ...home,
+      id: pageId,
+      kind: 'gallery',
+      title,
+      order: order + 1,
+      inNavigation: true,
+      layout: {
+        ...home.layout,
+        blocks: [
+          block('sm-wf-justified', {
+            works: {
+              type: 'collection',
+              collectionId,
+              includeDescendants: false,
+              selection: 'all',
+            },
+          }),
+        ],
+      },
+    });
+    for (const addresses of Object.values(project.addresses)) addresses[pageId] = address;
+    project.navigation.push({ pageId, label: {}, order });
+  }
+
+  const aboutPageId = newId();
+  pages.push({
+    ...home,
+    id: aboutPageId,
+    kind: 'about',
+    title: copy('自述与联系', 'About & Contact'),
+    order: topics.length + 1,
+    inNavigation: true,
+    layout: {
+      ...home.layout,
+      blocks: [
+        block('sm-about-statement', {
+          title: text(copy('创作陈述', 'Statement')),
+          subtitle: text(
+            copy('克制、留白与原比例呈现', 'Restraint, space, and uncropped fidelity'),
+          ),
+          statement: text(
+            copy(
+              '每张照片在画廊中保持原始画幅，不被裁切与多余装饰遮盖，以呼吸感形成安静阅读节奏。',
+              'Every photograph retains its native aspect ratio in calm gallery whitespace.',
+            ),
+          ),
+          notes: text(''),
+          cta: { type: 'links', entries: [] },
+        }),
+        block('sm-about-profile', {
+          avatar: { type: 'assets', assetIds: [] },
+          name: text(project.site.author),
+          role: text(copy('摄影师 · 视觉创作者', 'Photographer & Visual Artist')),
+          bio: text(
+            copy(
+              '用柔和自然光记录日常瞬间的长期视觉笔记，可在工作台中随时替换文字与肖像。',
+              'Quiet visual notes photographed in natural light. Update bio and portrait anytime in Studio.',
+            ),
+          ),
+          notes: text(copy('常驻城市：\n出版与展览：', 'Based in:\nExhibitions & books:')),
+          cta: { type: 'links', entries: [] },
+        }),
+        block('sm-about-contact', {
+          title: text(copy('联系与合作', 'Contact & Commissions')),
+          intro: text(
+            copy(
+              '欢迎通过邮件或社媒渠道联系收藏、约拍与合作项目。',
+              'Available for print editions, editorial assignments, and commissions.',
+            ),
+          ),
+          details: text(copy('邮箱：\n工作室地址：', 'Email:\nStudio:')),
+          qr: { type: 'assets', assetIds: [] },
+          cta: { type: 'links', entries: [] },
+        }),
+      ],
+    },
+  });
+  for (const addresses of Object.values(project.addresses))
+    addresses[aboutPageId] = 'about-contact';
+  project.navigation.push({ pageId: aboutPageId, label: {}, order: topics.length });
+
+  pages.push({
+    ...home,
+    id: newId(),
+    kind: 'detail-preset',
+    title: copy('检视详情', 'Inspection detail'),
+    order: topics.length + 2,
+    layout: {
+      ...home.layout,
+      blocks: [
+        block('sm-detail-inspect', {
+          work: { type: 'current-work', fields: ['title', 'text', 'members'] },
+        }),
+      ],
+    },
+  });
+
+  const firstGalleryId = galleryIds[0];
+  const homeBlocks: DesignBlockInstance[] = [
+    block('sm-open-stage', {
+      heading: text(project.site.name),
+      subtitle: text(
+        copy(
+          '柔弧极简留白与无裁切影像画廊',
+          'Soft minimal whitespace & uncropped photography gallery',
+        ),
+      ),
+      meta: text(''),
+      works: { type: 'works', workIds: [] },
+      cta: {
+        type: 'links',
+        entries:
+          firstGalleryId === undefined
+            ? []
+            : [
+                {
+                  label: { [locale]: copy('进入画廊', 'Enter gallery') },
+                  target: { type: 'page', pageId: firstGalleryId },
+                },
+              ],
+      },
+    }),
+    block('sm-pure-triptych', {
+      works: { type: 'works', workIds: [] },
+    }),
+    block('sm-cur-directory', {
+      intro: text(
+        copy(
+          '按专题浏览摄影作品系列，并在右侧工作台随时调整主题纸色与排版比例。',
+          'Explore curated series below and adjust paper palette or proportions anytime in Studio.',
+        ),
+      ),
+      works: { type: 'works', workIds: [] },
+    }),
+  ];
+
+  return {
+    project: {
+      ...project,
+      site: {
+        ...project.site,
+        styleFamily: softMinimal,
+        theme: {
+          palette: 'pure',
+          fontPair: 'sans-modern',
+          radiusTier: 'soft',
+          buttonKit: 'editorial-pill',
+          scalePreset: 'standard',
+        },
+      },
+    },
+    pages: [{ ...home, layout: { ...home.layout, blocks: homeBlocks } }, ...pages],
+    collections,
+  };
+}
+
+function darkroomNarrative(project: ProjectV2, home: PageV2, newId: () => string): SiteSkeleton {
+  const locale = project.site.sourceLocale;
+  const { copy, text, block } = makeBlockHelper(locale, newId, swissEditorial);
+  const pages: PageV2[] = [];
+  const collections: Collection[] = [];
+  const collectionIds: string[] = [];
+  const galleryIds: string[] = [];
+  const topics = [
+    { title: copy('长夜叙事', 'Nocturnes'), address: 'nocturnes' },
+    { title: copy('银盐暗房', 'Darkroom'), address: 'darkroom' },
+  ];
+
+  for (const [order, { title, address }] of topics.entries()) {
+    const collectionId = newId();
+    const pageId = newId();
+    collectionIds.push(collectionId);
+    galleryIds.push(pageId);
+    collections.push({
+      id: collectionId,
+      parentId: null,
+      order,
+      name: title,
+      workIds: [],
+      withdrawn: false,
+    });
+    pages.push({
+      ...home,
+      id: pageId,
+      kind: 'gallery',
+      title,
+      order: order + 1,
+      inNavigation: true,
+      layout: {
+        ...home.layout,
+        blocks: [
+          block(
+            'wf-cinema-rhythms',
+            {
+              works: {
+                type: 'collection',
+                collectionId,
+                includeDescendants: false,
+                selection: 'all',
+              },
+            },
+            { tone: 'darkroom', scrollTransition: 'curtain-reveal' },
+          ),
+        ],
+      },
+    });
+    for (const addresses of Object.values(project.addresses)) addresses[pageId] = address;
+    project.navigation.push({ pageId, label: {}, order });
+  }
+
+  const aboutPageId = newId();
+  pages.push({
+    ...home,
+    id: aboutPageId,
+    kind: 'about',
+    title: copy('暗房自述与联系', 'About & Darkroom Notes'),
+    order: topics.length + 1,
+    inNavigation: true,
+    layout: {
+      ...home.layout,
+      blocks: [
+        block(
+          'about-artist-monograph',
+          {
+            kicker: text(copy('暗房手记', 'Monograph')),
+            heading: text(copy('关于作者', 'About the Artist')),
+            subtitle: text(
+              copy('暗房叙事 · 长卷系列摄影', 'Darkroom narrative · Sequential monographs'),
+            ),
+            statement: text(
+              copy(
+                '在暗房弱光下将时间凝成连续影像叙事，保持阴影层次与文字旁白的同步节奏。',
+                'Sequencing shadows and visual essays from darkroom contact sheets into long-form web narratives.',
+              ),
+            ),
+            chronicle: text(
+              copy('创作媒介：\n暗房工艺：\n展览与出版：', 'Medium:\nProcess:\nExhibitions:'),
+            ),
+            portrait: { type: 'assets', assetIds: [] },
+            actions: { type: 'links', entries: [] },
+          },
+          { tone: 'darkroom' },
+        ),
+        block(
+          'about-contact-hub-card',
+          {
+            kicker: text(copy('联系', 'Contact')),
+            heading: text(copy('收藏与授权联络', 'Editions & Inquiries')),
+            note: text(
+              copy(
+                '手工银盐印相收藏或叙事出版合作请联系下方方式。',
+                'Get in touch for silver gelatin editions or editorial narrative collaborations.',
+              ),
+            ),
+            'qr-caption': text(''),
+            channels: { type: 'links', entries: [] },
+            qrcodes: { type: 'assets', assetIds: [] },
+          },
+          { tone: 'darkroom' },
+        ),
+      ],
+    },
+  });
+  for (const addresses of Object.values(project.addresses))
+    addresses[aboutPageId] = 'about-contact';
+  project.navigation.push({ pageId: aboutPageId, label: {}, order: topics.length });
+
+  pages.push({
+    ...home,
+    id: newId(),
+    kind: 'detail-preset',
+    title: copy('暗房剧场详情', 'Darkroom theater detail'),
+    order: topics.length + 2,
+    layout: {
+      ...home.layout,
+      blocks: [
+        block(
+          'det-darkroom-theater',
+          {
+            work: { type: 'current-work', fields: ['title', 'text', 'members'] },
+            note: text(''),
+          },
+          { tone: 'darkroom' },
+        ),
+      ],
+    },
+  });
+
+  const firstGalleryId = galleryIds[0];
+  const primaryCollectionId = collectionIds[0]!;
+  const chapterEntries = topics.map((topic, index) => ({
+    label: { [locale]: topic.title },
+    target: { type: 'page' as const, pageId: galleryIds[index]! },
+  }));
+  const homeBlocks: DesignBlockInstance[] = [
+    block(
+      'hero-letterbox-cinema',
+      {
+        kicker: text(copy('暗房叙事系列', 'Darkroom Narrative')),
+        title: text(project.site.name),
+        subtitle: text(
+          copy(
+            '黑金暗房调性与宽银幕叙事序列',
+            'Darkroom palette with widescreen sequential storytelling',
+          ),
+        ),
+        meta: text(''),
+        featured: { type: 'works', workIds: [] },
+        cta: {
+          type: 'links',
+          entries:
+            firstGalleryId === undefined
+              ? []
+              : [
+                  {
+                    label: { [locale]: copy('展开影像长卷', 'Enter sequence') },
+                    role: 'primary',
+                    target: { type: 'page', pageId: firstGalleryId },
+                  },
+                ],
+        },
+      },
+      { tone: 'darkroom' },
+    ),
+    block(
+      'scroll-sticky-prose-photo-beats',
+      {
+        essay: text(
+          copy(
+            '左侧叙事文字随视口停驻，右侧系列组图随滚动渐次揭示。为「长夜叙事」合集添加作品后即自动展开多节拍滚动体验。',
+            'Sticky editorial prose anchors the left column while photographic beats unfold on scroll. Assign works to Nocturnes to activate the full sequence.',
+          ),
+        ),
+        works: {
+          type: 'collection',
+          collectionId: primaryCollectionId,
+          includeDescendants: false,
+          selection: 'all',
+        },
+      },
+      { tone: 'darkroom', scrollTransition: 'curtain-reveal' },
+    ),
+    block(
+      'curatorial-chapter-index',
+      {
+        chapters: { type: 'links', entries: chapterEntries },
+        previews: { type: 'works', workIds: [] },
+      },
+      { tone: 'darkroom', scrollTransition: 'soft-glow' },
+    ),
+    block(
+      'fn-colophon-spec-note',
+      {
+        kicker: text(copy('暗房编注', 'Colophon')),
+        title: text(project.site.name),
+        body: text(
+          copy(
+            '搭载渐进式滚动转场，在系统开启减少动态效果偏好时自动直接就位。',
+            'Equipped with progressive scroll reveal transitions, honoring prefers-reduced-motion automatically.',
+          ),
+        ),
+        'spec-stamp': text(''),
+      },
+      { tone: 'darkroom' },
+    ),
+  ];
+
+  return {
+    project: {
+      ...project,
+      site: {
+        ...project.site,
+        styleFamily: swissEditorial,
+        theme: {
+          palette: 'darkroom',
+          fontPair: 'serif-editorial',
+          radiusTier: 'sharp',
+          buttonKit: 'curtain-fill',
+          scalePreset: 'display',
+        },
+      },
+    },
     pages: [{ ...home, layout: { ...home.layout, blocks: homeBlocks } }, ...pages],
     collections,
   };

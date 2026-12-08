@@ -591,4 +591,102 @@ describe('block builder accessible states', () => {
     );
     expect(emptySelectMatch?.[1]).toContain('value=""');
   });
+
+  it('prefers server fallbackDigests match state and marks mismatched acknowledgedDigest unchecked', () => {
+    const serverDigest = 'f'.repeat(64);
+    const staleDigest = 'a'.repeat(64);
+    const baseManifest = {
+      blockId: 'gallery',
+      version: '1.0.0',
+      digest: 'b'.repeat(64),
+      manifest: {
+        id: 'gallery',
+        version: '1.0.0',
+        name: { 'zh-CN': '画廊' },
+        styleFamilyId: 'swiss-editorial',
+        pageKinds: ['home' as const],
+        variants: [
+          {
+            id: 'default',
+            name: { 'zh-CN': '默认' },
+            contentRequirements: {
+              photos: { minItems: 2, insufficient: 'neutral-insufficient' as const },
+            },
+          },
+        ],
+        inputs: [
+          {
+            name: 'photos',
+            type: 'works' as const,
+            required: true,
+            role: 'content' as const,
+            localizable: false,
+          },
+        ],
+      },
+    };
+    const options = {
+      pageId: 'page',
+      locale: 'zh-CN',
+      pages: [],
+      works: [
+        {
+          id: 'w1',
+          kind: 'single' as const,
+          title: '作品一',
+          badge: 'saved' as const,
+          coverAssetId: 'a1',
+        },
+      ],
+      assets: [],
+      collections: [],
+      blocks: [],
+    };
+    const mismatchedHtml = renderToStaticMarkup(
+      createElement(BlockInspector, {
+        block: {
+          source: 'design',
+          instanceId: 'inst-fallback-1',
+          blockId: 'gallery',
+          blockVersion: '1.0.0',
+          variantId: 'default',
+          params: {},
+          bindings: { photos: { type: 'works', workIds: ['w1'] } },
+          fallbacks: {
+            photos: { mode: 'neutral-insufficient', acknowledgedDigest: staleDigest },
+          },
+        },
+        manifest: baseManifest,
+        manifests: [],
+        fallbackDigests: { photos: serverDigest },
+        options,
+        onChange: () => {},
+      }),
+    );
+    expect(mismatchedHtml).toContain('data-psb="fallback-confirm-photos"');
+    expect(mismatchedHtml).not.toMatch(/data-psb="fallback-confirm-photos"[^>]*checked/);
+
+    const matchedHtml = renderToStaticMarkup(
+      createElement(BlockInspector, {
+        block: {
+          source: 'design',
+          instanceId: 'inst-fallback-2',
+          blockId: 'gallery',
+          blockVersion: '1.0.0',
+          variantId: 'default',
+          params: {},
+          bindings: { photos: { type: 'works', workIds: ['w1'] } },
+          fallbacks: {
+            photos: { mode: 'neutral-insufficient', acknowledgedDigest: serverDigest },
+          },
+        },
+        manifest: baseManifest,
+        manifests: [],
+        fallbackDigests: { photos: serverDigest },
+        options,
+        onChange: () => {},
+      }),
+    );
+    expect(matchedHtml).toMatch(/data-psb="fallback-confirm-photos"[^>]*checked/);
+  });
 });
