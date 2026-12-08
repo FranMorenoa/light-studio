@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { PageV2Schema } from '../../../../packages/core-schema/src/index.js';
+import { BlockInstanceSchema, PageV2Schema } from '../../../../packages/core-schema/src/index.js';
 import {
   buildPagePatch,
   readPageDraft,
@@ -13,6 +13,13 @@ import {
   replaceBlock,
   newBlockId,
   filterBlockCatalog,
+  switchBindingToWorksFromCollection,
+  resolveCollectionWorkIds,
+  updateBlockSurface,
+  updateBlockClickAction,
+  updateBlockFallback,
+  computeFallbackAckDigest,
+  inspectBlockHeadingAdvisories,
 } from '../../../../apps/studio/src/ui/features/page-editor/block-editor-model.js';
 import type {
   BlockManifestView,
@@ -177,5 +184,112 @@ describe('block page draft model', () => {
         layout,
       }).success,
     ).toBe(true);
+  });
+
+  it('switchBindingToWorksFromCollection preserves resolved descendant, sorted, deduplicated, limited workIds', () => {
+    const W1 = '01JD8Q2W3X4Y5Z6A7B8C9DW001';
+    const W2 = '01JD8Q2W3X4Y5Z6A7B8C9DW002';
+    const W3 = '01JD8Q2W3X4Y5Z6A7B8C9DW003';
+    const C_ROOT = '01JD8Q2W3X4Y5Z6A7B8C9DC001';
+    const C_CHILD_A = '01JD8Q2W3X4Y5Z6A7B8C9DC002';
+    const C_CHILD_B = '01JD8Q2W3X4Y5Z6A7B8C9DC003';
+    const collections = [
+      { id: C_ROOT, parentId: null, name: '全部', order: 0, memberCount: 1, workIds: [W1] },
+      { id: C_CHILD_B, parentId: C_ROOT, name: 'B', order: 2, memberCount: 2, workIds: [W3, W1] },
+      { id: C_CHILD_A, parentId: C_ROOT, name: 'A', order: 1, memberCount: 1, workIds: [W2] },
+    ];
+    expect(resolveCollectionWorkIds(collections, C_ROOT, true)).toEqual([W1, W2, W3]);
+    expect(resolveCollectionWorkIds(collections, C_ROOT, false)).toEqual([W1]);
+
+    const converted = switchBindingToWorksFromCollection(
+      {
+        type: 'collection',
+        collectionId: C_ROOT,
+        includeDescendants: true,
+        selection: 'all',
+        expand: 'members',
+        limit: 2,
+        itemOverrides: { [W1]: { title: { 'zh-CN': '局部标题' } } },
+      },
+      collections,
+    );
+    expect(converted).toEqual({
+      type: 'works',
+      workIds: [W1, W2],
+      expand: 'members',
+      itemOverrides: { [W1]: { title: { 'zh-CN': '局部标题' } } },
+    });
+  });
+
+  it('updates surface, clickAction, blockLink, and fallbacks with strict schema validity and preserves them on replaceBlock', () => {
+    const base = createBlockInstance(block(), 'default', BLOCK_ID);
+    const surfaced = updateBlockSurface(base, {
+      tone: 'darkroom',
+      spacing: 'generous',
+      width: 'wide',
+      seam: 'soft-arc',
+      scrollTransition: 'curtain-reveal',
+    });
+    const linked = updateBlockClickAction(surfaced, 'link', {
+      type: 'external',
+      url: 'https://example.com',
+    });
+    const digest = computeFallbackAckDigest({
+      block: linked,
+      manifest: block(),
+      inputName: 'items',
+      binding: { type: 'works', workIds: [OTHER_BLOCK_ID] },
+      locale: 'zh-CN',
+    });
+    expect(digest).toMatch(/^[0-9a-f]{64}$/);
+    const withFallback = updateBlockFallback(linked, 'items', {
+      mode: 'neutral-insufficient',
+      acknowledgedDigest: digest,
+    });
+    expect(BlockInstanceSchema.safeParse(withFallback).success).toBe(true);
+
+    const replaced = replaceBlock(withFallback, block('replacement'), 'default');
+    expect(replaced.surface).toEqual(withFallback.surface);
+    expect(replaced.clickAction).toBe('link');
+    expect(replaced.blockLink).toEqual({ type: 'external', url: 'https://example.com' });
+
+    const clearedLink = updateBlockClickAction(withFallback, 'lightbox');
+    expect(clearedLink.clickAction).toBe('lightbox');
+    expect(clearedLink.blockLink).toBeUndefined();
+    const clearedFallback = updateBlockFallback(clearedLink, 'items', null);
+    expect(clearedFallback.fallbacks).toBeUndefined();
+  });
+
+  it('detects D1/D9 heading advisories for suppressed page heading and consecutive headings', () => {
+    const heroBlockManifest: BlockManifestView = {
+      ...block('hero-suppress'),
+      manifest: {
+        ...block('hero-suppress').manifest,
+        variants: [
+          {
+            id: 'default',
+            name: { 'zh-CN': '默认' },
+            header: {
+              suppressesPageHeading: true,
+              hasHeadingSlot: true,
+              defaultPreset: 'lockup-editorial',
+            },
+          },
+        ],
+      },
+    };
+    const first = {
+      ...createBlockInstance(heroBlockManifest, 'default', BLOCK_ID),
+      params: { headerTitle: '一' },
+    };
+    const second = {
+      ...createBlockInstance(heroBlockManifest, 'default', OTHER_BLOCK_ID),
+      params: { headerTitle: '二' },
+    };
+    const advisories = inspectBlockHeadingAdvisories([first, second], 'show', [heroBlockManifest]);
+    expect(advisories.map((item) => item.kind)).toEqual([
+      'suppresses-conflict',
+      'consecutive-headings',
+    ]);
   });
 });

@@ -1,9 +1,7 @@
 /**
- * U-：作品列表（B1 S3，renderToStaticMarkup，纯 props 驱动）。
+ * U-：作品列表（renderToStaticMarkup，纯 props 驱动）。
  *
- * 断言对象视图的语义骨架：页头与导入入口、五列表头、缩略图占位、类型 /
- * 所属组照 / 状态、编辑链接与空态。缩略图 URL 由图片 store 提供，SSR 下
- * 不跑 effect，因此这里只验占位结构；真实取图归 e2e / 视觉基线。
+ * 覆盖画廊网格默认视图、精简表格视图、搜索与类型筛选、以及去素材库选片建作品主入口（#/library）。
  */
 import { describe, expect, it } from 'vitest';
 
@@ -36,7 +34,6 @@ function asset(id: string, title: string): AssetSummaryView {
 }
 
 const WORKS: readonly WorkSummaryView[] = [
-  // coverAssetId 派生口径（ADR-0057 / D-196）：组照首成员即封面兜底、单图 = 其素材。
   { id: SERIES, kind: 'series', title: '山径八帧', badge: 'idle', coverAssetId: ASSET_IN_SERIES },
   { id: SINGLE, kind: 'single', title: '旷野独帧', badge: 'idle', coverAssetId: ASSET_SINGLE },
 ];
@@ -66,13 +63,31 @@ function render(next: WorksViewProps): string {
   return renderToStaticMarkup(withImageStore(createElement(WorksView, next)));
 }
 
-describe('作品列表：对象视图', () => {
-  it('页头给出总数与导入入口，表格五列齐全', () => {
+describe('作品列表：画廊网格与精简表格双视图', () => {
+  it('默认画廊网格视图：页头导出去素材库选片入口，渲染缩略图卡片、徽章与编辑链接', () => {
     const html = render(props());
     expect(html).toContain(messages.nav.works);
-    expect(html).toContain('共 2 件');
-    expect(html).toContain(`href="#/import"`);
-    expect(html).toContain(messages.works.importAction);
+    expect(html.match(/共 2 件/g)).toHaveLength(1);
+    expect(html).toContain('当前显示 2 件');
+    expect(html).toContain('href="#/library"');
+    expect(html).not.toContain('href="#/import"');
+    expect(html).toContain('去素材库选片建作品');
+    expect(html).toContain('data-psb="works-gallery"');
+    expect(html.match(/data-psb="works-card"/g)).toHaveLength(2);
+    expect(html).toContain('href="#/works/' + SINGLE + '"');
+    expect(html).toContain('旷野独帧');
+    expect(html).toContain('山径八帧');
+    expect(html).toContain(messages.works.kindSingle);
+    expect(html).toContain('组照 · 8 张');
+    expect(html).toContain(messages.works.badges.idle);
+    expect(html).toContain(messages.works.editAction);
+    expect(html).toContain(messages.works.editSeriesAction);
+    expect(html).toContain('data-image="placeholder"');
+  });
+
+  it('精简表格视图：五列表头齐全，单图显示所属组照与破折号', () => {
+    const html = render(props({ initialViewMode: 'table' }));
+    expect(html).toContain('psb-workbench-table');
     for (const label of [
       messages.works.columns.title,
       messages.works.columns.kind,
@@ -82,33 +97,31 @@ describe('作品列表：对象视图', () => {
     ]) {
       expect(html).toContain(label);
     }
-  });
-
-  it('行内给出缩略图位、标题链接、类型与状态徽章', () => {
-    const html = render(props());
-    expect(html).toContain('href="#/works/' + SINGLE + '"');
-    expect(html).toContain('旷野独帧');
-    expect(html).toContain('山径八帧');
-    expect(html).toContain(messages.works.kindSingle);
-    expect(html).toContain('组照 · 8 张');
-    expect(html).toContain(messages.works.badges.idle);
-    expect(html).toContain(messages.works.editAction);
-    expect(html).toContain(messages.works.editSeriesAction);
-    // SSR 不取图：媒体位落在占位态，不出现假图。
-    expect(html).toContain('data-image="placeholder"');
-  });
-
-  it('所属组照：单图显示引用它的组照标题，无引用给破折号', () => {
-    const html = render(props());
     expect(html).toContain('山径八帧');
     expect(html).toContain(messages.works.noSeries);
   });
 
-  it('空态给导入照片的主行动', () => {
+  it('搜索与类型筛选：按单图/组照与关键词精确过滤，无匹配给重置提示', () => {
+    const singleOnly = render(props({ initialKindFilter: 'single' }));
+    expect(singleOnly).toContain('旷野独帧');
+    expect(singleOnly).not.toContain('山径八帧');
+    expect(singleOnly).toContain('筛选结果：1 / 2 件');
+
+    const seriesQuery = render(props({ initialQuery: '山径' }));
+    expect(seriesQuery).toContain('山径八帧');
+    expect(seriesQuery).not.toContain('旷野独帧');
+
+    const emptyMatch = render(props({ initialQuery: '不存在的作品' }));
+    expect(emptyMatch).toContain('没有匹配的作品');
+    expect(emptyMatch).toContain('重置筛选');
+  });
+
+  it('空态主行动导向素材库选片建作品（#/library）', () => {
     const html = render(props({ works: [], total: 0, seriesCounts: {}, usageByAssetId: {} }));
     expect(html).toContain(messages.works.emptyTitle);
     expect(html).toContain(messages.works.emptyDescription);
-    expect(html).toContain(`href="#/import"`);
+    expect(html).toContain('href="#/library"');
+    expect(html).not.toContain('href="#/import"');
     expect(html).not.toContain('psb-workbench-table');
   });
 });

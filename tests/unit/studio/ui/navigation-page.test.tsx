@@ -83,6 +83,18 @@ describe('navigation-model：label 与补丁', () => {
       { pageId: P3, label: { 'zh-CN': '关于' }, order: 1 },
       { pageId: P2, label: { 'zh-CN': '展列' }, order: 2 },
     ]);
+    // 源语言留空且传入原标题回退表时，保存补丁自动回退到页面原标题
+    const cleared = updateEntryLabel(draft, 0, 'zh-CN', '');
+    expect(
+      buildNavigationPatch(cleared, {
+        sourceLocale: 'zh-CN',
+        fallbackTitles: { [P1]: '首页原标题', [P2]: '展列', [P3]: '关于' },
+      }),
+    ).toEqual([
+      { pageId: P1, label: { 'zh-CN': '首页原标题' }, order: 0 },
+      { pageId: P3, label: { 'zh-CN': '关于' }, order: 1 },
+      { pageId: P2, label: { 'zh-CN': '展列' }, order: 2 },
+    ]);
   });
 
   it('hasMissingSourceLabel：源语言 label 为空串或缺失时为 true', () => {
@@ -183,6 +195,8 @@ describe('NavigationPage（renderToStaticMarkup）', () => {
     expect(html).toContain('data-psb="navigation-move-up"');
     expect(html).toContain('data-psb="navigation-move-down"');
     expect(html).toContain('data-psb="navigation-remove"');
+    expect(html).toContain('psb-button--subtle');
+    expect(html).toContain('placeholder="首页"');
     // 不在导航里的「关于」是候选；前两行已在导航 → 只剩一个可选项
     expect(html).toContain('>选择页面…</option>');
     expect(html).toContain(`<option value="${P3}">关于</option>`);
@@ -243,10 +257,16 @@ describe('NavigationPage（renderToStaticMarkup）', () => {
     expect(html).toContain(TEXT.noCandidates);
   });
 
-  it('保存条：干净态显示「已是保存后的内容」、保存禁用', () => {
+  it('保存条：干净态显示「已是保存后的内容」、保存禁用；源语言为空时不报「必填」阻断且占位为原标题', () => {
     const html = render();
     expect(html).toContain('data-testid="navigation-save"');
     expect(html).toContain('disabled');
     expect(html).toContain(TEXT.unchanged);
+
+    const emptyLabelHtml = render({
+      navigation: [{ pageId: P1, label: {}, order: 0 }],
+    });
+    expect(emptyLabelHtml).not.toContain(TEXT.labelRequired);
+    expect(emptyLabelHtml).toContain('placeholder="首页"');
   });
 });

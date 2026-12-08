@@ -13,7 +13,11 @@ import {
   zhCNMessages,
 } from '../../../../apps/studio/src/ui/app/messages.js';
 import { DiagnosticsPanel } from '../../../../apps/studio/src/ui/app/DiagnosticsPanel.js';
-import { ProjectOverviewPage } from '../../../../apps/studio/src/ui/routes/ProjectOverviewPage.js';
+import {
+  formatCommitSummary,
+  ProjectOverviewPage,
+} from '../../../../apps/studio/src/ui/routes/ProjectOverviewPage.js';
+import { RuntimeProvider } from '../../../../apps/studio/src/ui/data/runtime-context.js';
 import { WorksPage, WorksView } from '../../../../apps/studio/src/ui/routes/WorksPage.js';
 import { PagesPage } from '../../../../apps/studio/src/ui/routes/PagesPage.js';
 import { canOfferSetHome } from '../../../../apps/studio/src/ui/routes/pages-page-model.js';
@@ -138,6 +142,57 @@ describe('ProjectOverviewPage', () => {
       }),
     );
     expect(clean).toContain(messages.overview.todoNone);
+  });
+
+  it('四项指标卡为可点击导航链接；server 模式隐藏桌面目录打开入口并展示自托管快捷入口', () => {
+    const html = render(
+      createElement(
+        RuntimeProvider,
+        {
+          value: {
+            runtimeMode: 'server',
+            authMode: 'server-session',
+            authenticated: true,
+            initialized: true,
+            onLogout: () => Promise.resolve(),
+          },
+        },
+        createElement(ProjectOverviewPage, {
+          project: PROJECT,
+          counts: COUNTS,
+          timeline: {
+            status: 'ready',
+            commits: [
+              {
+                id: 'a1b2c3d4'.repeat(5),
+                summary: 'a1b2c3d - feat(studio): 保存「潮汐之间」的封面',
+                author: '林晚',
+                date: '2026-10-18T21:30:00+08:00',
+              },
+              {
+                id: 'b2c3d4e5'.repeat(5),
+                summary: 'psb import --dir /tmp/photos 导入 12 张照片',
+                author: '林晚',
+                date: '2026-10-18T20:05:00+08:00',
+              },
+            ],
+          },
+        }),
+      ),
+    );
+    expect(html).toContain('href="#/pages"');
+    expect(html).toContain('href="#/works"');
+    expect(html).toContain('href="#/collections"');
+    expect(html).toContain('href="#/library"');
+    expect(html).toContain('href="#/import"');
+    expect(html).toContain('href="#/preview"');
+    expect(html).not.toContain('data-psb="overview-reveal-folder"');
+    // 提交摘要转为干净的自然语言，不粘连短哈希也不露出原始 CLI 命令
+    expect(html).toContain('保存「潮汐之间」的封面');
+    expect(html).toContain('导入 12 张照片');
+    expect(html).not.toContain('a1b2c3d');
+    expect(html).not.toContain('psb import');
+    expect(formatCommitSummary('deadbeef · feat(page): 更新首页标题')).toBe('更新首页标题');
   });
 });
 
@@ -652,6 +707,9 @@ describe('SettingsPage', () => {
     );
     expect(blankV2Html).not.toContain('查看升级计划');
     expect(blankV2Html).toContain('未绑定默认风格族');
+    expect(blankV2Html).not.toContain(`<dt>${messages.settings.rows.preset}</dt>`);
+    expect(blankV2Html).toContain('data-psb="site-theme-panel"');
+    expect(blankV2Html).toContain('data-psb="settings-theme-card"');
 
     const v1Html = render(
       createElement(SettingsPage, {
@@ -693,6 +751,43 @@ describe('SettingsPage', () => {
     expect(html).toContain('disabled=""');
     expect(html).toContain(messages.settings.updateIdleHint);
     expect(html).not.toContain('data-testid="settings-update-result"');
+  });
+
+  it('server 模式隐藏更新检查、AI 协作与升级迁移，展示完整项目备份归档卡', () => {
+    const html = render(
+      createElement(
+        RuntimeProvider,
+        {
+          value: {
+            runtimeMode: 'server',
+            authMode: 'server-session',
+            authenticated: true,
+            initialized: true,
+            onLogout: () => Promise.resolve(),
+          },
+        },
+        createElement(SettingsPage, {
+          site: { ...SITE, styleFamily: null },
+          schemaVersion: 1,
+          onSave: () => Promise.resolve({ ok: true as const, value: { savedAt: '', revision: 1 } }),
+          client: createClientFixture(),
+          updateBridge: {
+            checkUpdate: () => Promise.reject(new Error('server 模式不应调用')),
+            openUpdatePage: () => Promise.reject(new Error('server 模式不应调用')),
+          },
+          aiBridge: {
+            getAiInstructions: () => Promise.reject(new Error('server 模式不应调用')),
+          },
+        }),
+      ),
+    );
+    expect(html).not.toContain('data-testid="settings-update-check"');
+    expect(html).not.toContain('data-testid="settings-ai-instructions"');
+    expect(html).not.toContain('查看升级计划');
+    expect(html).toContain('data-psb="settings-backup-card"');
+    expect(html).toContain('data-psb="settings-backup-btn"');
+    expect(html).toContain(messages.settings.backupIncludeGit);
+    expect(html).toContain(messages.settings.backupDownload);
   });
 });
 

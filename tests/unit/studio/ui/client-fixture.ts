@@ -17,6 +17,8 @@ import type { StudioClient } from '../../../../apps/studio/src/ui/data/client.js
 import type {
   ApiResult,
   AssetDetailPayload,
+  AuthStatusPayload,
+  BackupArchivePayload,
   CheckPayload,
   CreateWorkRequest,
   ImportApplyPayload,
@@ -24,11 +26,15 @@ import type {
   LibraryPayload,
   PreviewBuildView,
   ProjectView,
+  PublishRollbackPayload,
+  RescanExifPayload,
   SiteView,
   StatePayload,
   TemplateDuplicatePayload,
   TemplateSummaryView,
   TimelinePayload,
+  UploadCommitPayload,
+  UploadInitPayload,
 } from '../../../../apps/studio/src/ui/data/types.js';
 
 /** ULID 形状的假 id（Crockford base32，26 位；不含 I/L/O/U）。 */
@@ -326,10 +332,22 @@ function pageSummaryOf(
 /** 板块兼容预校验镜像的注入（ADR-0087 / D-243）：blockId → 该板块支持的页面类型。 */
 export interface ClientFixtureOptions {
   readonly blockPageKinds?: Readonly<Record<string, readonly string[]>>;
+  readonly authStatus?: AuthStatusPayload;
+  readonly setupCode?: string;
+  readonly failAuthLockedSec?: number;
 }
 
 export function createClientFixture(options?: ClientFixtureOptions): StudioClient {
   const blockPageKinds = options?.blockPageKinds ?? {};
+  let authState: AuthStatusPayload = options?.authStatus ?? {
+    runtimeMode: 'desktop',
+    authMode: 'desktop-token',
+    initialized: true,
+    authenticated: true,
+    setupCodeRequired: false,
+  };
+  let uploadCounter = 0;
+  const uploadSessions = new Map<string, { fileName: string; sha256: string }>();
   let project = initialProject();
   let revision = 0;
   let previewBuilt = false;
@@ -1362,6 +1380,180 @@ export function createClientFixture(options?: ClientFixtureOptions): StudioClien
           skipped: [{ path: 'IMG_0002.png', reason: 'duplicate' }],
         },
       } satisfies ApiResult<ImportApplyPayload>),
+    rescanAssetsExif: () =>
+      Promise.resolve({
+        ok: true as const,
+        value: {
+          scanned: FIXTURE_ASSETS.length,
+          updated: 0,
+          skipped: FIXTURE_ASSETS.length,
+          failed: 0,
+          updatedIds: [],
+        } satisfies RescanExifPayload,
+      }),
+    authStatus: () => Promise.resolve({ ok: true as const, value: { ...authState } }),
+    authSetup: (input) => {
+      if (authState.initialized) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'auth-already-initialized' },
+        });
+      }
+      if (authState.setupCodeRequired && input.setupCode !== (options?.setupCode ?? 'SETUP-1234')) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'invalid-setup-code' },
+        });
+      }
+      authState = {
+        ...authState,
+        initialized: true,
+        authenticated: true,
+        setupCodeRequired: false,
+      };
+      return Promise.resolve({ ok: true as const, value: { authenticated: true as const } });
+    },
+    authLogin: (input) => {
+      if (!authState.initialized) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'auth-not-initialized' },
+        });
+      }
+      if (options?.failAuthLockedSec !== undefined) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'auth-locked' },
+          retryAfterSec: options.failAuthLockedSec,
+          lockRetryAfterSec: options.failAuthLockedSec,
+        });
+      }
+      if (input.password.trim() === '') {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'invalid-credentials' },
+        });
+      }
+      authState = { ...authState, authenticated: true };
+      return Promise.resolve({ ok: true as const, value: { authenticated: true as const } });
+    },
+    authLogout: () => {
+      authState = { ...authState, authenticated: false };
+      return Promise.resolve({ ok: true as const, value: { authenticated: false as const } });
+    },
+    uploadInit: (input) => {
+      if (input.bytes > 104_857_600) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'file-too-large' },
+        });
+      }
+      if (input.sha256 !== undefined) {
+        const duplicate = FIXTURE_ASSETS.find((asset) => asset.sha256 === input.sha256);
+        if (duplicate !== undefined) {
+          return Promise.resolve({
+            ok: true as const,
+            value: {
+              status: 'duplicate' as const,
+              existingAssetId: duplicate.id,
+            } satisfies UploadInitPayload,
+          });
+        }
+      }
+      uploadCounter += 1;
+      const uploadId = `upload-${String(uploadCounter)}`;
+      uploadSessions.set(uploadId, {
+        fileName: input.fileName,
+        sha256: input.sha256 ?? 'd'.repeat(64),
+      });
+      return Promise.resolve({
+        ok: true as const,
+        value: {
+          status: 'ready' as const,
+          uploadId,
+          chunkSize: 4_194_304,
+          maxConcurrency: 3,
+        } satisfies UploadInitPayload,
+      });
+    },
+    uploadChunk: (uploadId, index, chunk) => {
+      if (!uploadSessions.has(uploadId)) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'upload-not-found' },
+        });
+      }
+      const bytes = chunk instanceof Blob ? chunk.size : chunk.byteLength;
+      return Promise.resolve({ ok: true as const, value: { index, bytes } });
+    },
+    uploadCommit: (uploadId, input) => {
+      if (input?.createWorks !== undefined && (input.createWorks as boolean) !== false) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'usage' as const,
+          usage: { arg: 'createWorks', expected: 'false', received: 'true' },
+        });
+      }
+      const session = uploadSessions.get(uploadId);
+      if (session === undefined) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'upload-not-found' },
+        });
+      }
+      uploadSessions.delete(uploadId);
+      const assetId = fixtureId(`${String(uploadCounter).padStart(2, '0')}U`);
+      return Promise.resolve({
+        ok: true as const,
+        value: {
+          assetId,
+          sha256: session.sha256,
+          originalPath: `assets/originals/${session.sha256}.jpg`,
+          workId: null,
+        } satisfies UploadCommitPayload,
+      });
+    },
+    publishRollback: (input) => {
+      if (!fixturePublished) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'no-previous-release' },
+        });
+      }
+      return Promise.resolve({
+        ok: true as const,
+        value: {
+          publishId: input?.targetPublishId ?? '01JCQK5M7N9P2R4T6V8W0X2Z4F',
+          previousPublishId: null,
+          rolledBackAt: '2026-10-18T00:00:00.000Z',
+          retainedReleases: ['01JCQK5M7N9P2R4T6V8W0X2Z4F'],
+        } satisfies PublishRollbackPayload,
+      });
+    },
+    downloadBackupArchive: (input) => {
+      const blob = new Blob(['fixture-tar-gz'], { type: 'application/gzip' });
+      return Promise.resolve({
+        ok: true as const,
+        value: {
+          fileName:
+            input?.includeGit === false
+              ? 'psb-project-backup-nogit.tar.gz'
+              : 'psb-project-backup-fixture.tar.gz',
+          bytes: blob.size,
+          createdAt: '2026-10-18T00:00:00.000Z',
+          blob,
+        } satisfies BackupArchivePayload,
+      });
+    },
     timeline: () =>
       Promise.resolve({
         ok: true,
@@ -1401,7 +1593,18 @@ function fixtureImageBlob(width: number, height: number): Blob {
   if (nextSite === undefined) {
     return current;
   }
-  return { ...current, site: { ...current.site, ...nextSite } };
+  const mergedTheme =
+    nextSite.theme === undefined
+      ? current.site.theme
+      : { ...current.site.theme, ...nextSite.theme };
+  return {
+    ...current,
+    site: {
+      ...current.site,
+      ...nextSite,
+      ...(mergedTheme === undefined ? {} : { theme: mergedTheme }),
+    },
+  };
 }
 
 /**

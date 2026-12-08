@@ -14,7 +14,13 @@ import {
   formatBytes,
   ImportPage,
   ImportView,
+  MAX_UPLOAD_FILE_BYTES,
+  ServerUploadView,
+  UPLOAD_CHUNK_SIZE,
+  uploadSingleFile,
+  validateUploadFile,
 } from '../../../../apps/studio/src/ui/features/import/ImportPage.js';
+import { RuntimeProvider } from '../../../../apps/studio/src/ui/data/runtime-context.js';
 import { createClientFixture } from './client-fixture.js';
 import { ImageStoreContext } from '../../../../apps/studio/src/ui/data/image-context.js';
 import { createImageStore } from '../../../../apps/studio/src/ui/data/images.js';
@@ -277,5 +283,214 @@ describe('ImportPage（容器冒烟）', () => {
     expect(html).toContain(messages.import.directoryLabel);
     expect(html).toContain(messages.import.scan);
     expect(html).toContain(messages.import.directoryPlaceholder);
+  });
+
+  it('server 模式隐藏本机目录路径、选择文件夹按钮与扫描文案，渲染分片上传队列与素材库入口', () => {
+    const html = renderToStaticMarkup(
+      createElement(
+        RuntimeProvider,
+        {
+          value: {
+            runtimeMode: 'server',
+            authMode: 'server-session',
+            authenticated: true,
+            initialized: true,
+            onLogout: () => Promise.resolve(),
+          },
+        },
+        createElement(ImportPage, { client: createClientFixture(), onImported: NOOP }),
+      ),
+    );
+    expect(html).not.toContain(messages.import.directoryLabel);
+    expect(html).not.toContain('data-psb="import-pick-directory"');
+    expect(html).not.toContain(messages.import.scan);
+    expect(html).toContain('data-psb="server-upload-page"');
+    expect(html).toContain('data-psb="upload-dropzone"');
+    expect(html).toContain('data-psb="upload-select-files"');
+    expect(html).toContain('data-psb="upload-start"');
+    expect(html).toContain('href="#/library"');
+    expect(html).toContain('href="#/works"');
+  });
+});
+
+describe('自托管浏览器分片上传校验与 3 步队列', () => {
+  it('validateUploadFile：仅接受 jpg/jpeg/png/webp/tiff/tif 且 ≤100 MiB', () => {
+    expect(validateUploadFile({ name: 'a.jpg', size: 1024, type: 'image/jpeg' })).toEqual({
+      ok: true,
+      mime: 'image/jpeg',
+    });
+    expect(validateUploadFile({ name: 'a.TIF', size: 2048, type: '' })).toEqual({
+      ok: true,
+      mime: 'image/tiff',
+    });
+    expect(
+      validateUploadFile({ name: 'exact.webp', size: MAX_UPLOAD_FILE_BYTES, type: 'image/webp' }),
+    ).toEqual({
+      ok: true,
+      mime: 'image/webp',
+    });
+    expect(validateUploadFile({ name: 'anim.gif', size: 100, type: 'image/gif' })).toEqual({
+      ok: false,
+      reason: 'format',
+    });
+    expect(validateUploadFile({ name: 'raw.cr2', size: 100, type: '' })).toEqual({
+      ok: false,
+      reason: 'format',
+    });
+    expect(
+      validateUploadFile({ name: 'huge.png', size: MAX_UPLOAD_FILE_BYTES + 1, type: 'image/png' }),
+    ).toEqual({
+      ok: false,
+      reason: 'size-limit',
+    });
+    expect(validateUploadFile({ name: 'empty.jpg', size: 0, type: 'image/jpeg' })).toEqual({
+      ok: false,
+      reason: 'empty',
+    });
+  });
+
+  it('ServerUploadView 渲染队列状态、秒传提示与重试/清空按钮', () => {
+    const file = new Blob(['x'], { type: 'image/jpeg' }) as File;
+    const html = renderToStaticMarkup(
+      createElement(ServerUploadView, {
+        queue: [
+          {
+            id: 'q1',
+            file,
+            fileName: 'sunset.jpg',
+            bytes: 4096,
+            mime: 'image/jpeg',
+            previewUrl: null,
+            status: 'duplicate',
+            uploadedChunks: 1,
+            totalChunks: 1,
+            retryable: false,
+          },
+          {
+            id: 'q2',
+            file,
+            fileName: 'broken.png',
+            bytes: 2048,
+            mime: 'image/png',
+            previewUrl: null,
+            status: 'failed',
+            uploadedChunks: 0,
+            totalChunks: 1,
+            retryable: true,
+            error: '网络中断',
+          },
+        ],
+        dragging: false,
+        uploading: false,
+        onDragOverChange: NOOP,
+        onAddFiles: NOOP,
+        onStartUpload: NOOP,
+        onRetryFailed: NOOP,
+        onClearDone: NOOP,
+        onRemoveItem: NOOP,
+      }),
+    );
+    expect(html).toContain('sunset.jpg');
+    expect(html).toContain(messages.import.uploadDuplicate);
+    expect(html).toContain('broken.png');
+    expect(html).toContain('网络中断');
+    expect(html).toContain('data-psb="upload-retry"');
+    expect(html).toContain('data-psb="upload-clear-done"');
+  });
+
+  it('uploadSingleFile：SHA-256 秒传去重时直接返回 duplicate，不上传分片也不 commit', async () => {
+    const base = createClientFixture();
+    let chunkCalls = 0;
+    let commitCalls = 0;
+    const client = {
+      ...base,
+      uploadChunk: async (
+        uploadId: string,
+        index: number,
+        chunk: Blob | ArrayBuffer | Uint8Array,
+      ) => {
+        chunkCalls += 1;
+        return base.uploadChunk(uploadId, index, chunk);
+      },
+      uploadCommit: async (uploadId: string) => {
+        commitCalls += 1;
+        return base.uploadCommit(uploadId);
+      },
+    };
+    const file = Object.assign(new Blob(['hello']), { name: 'alley.png' });
+    const outcome = await uploadSingleFile({
+      client,
+      file,
+      mime: 'image/png',
+      // 匹配 client-fixture 里 ASSET_ALLEY 的 sha256
+      hashFn: () =>
+        Promise.resolve('aa71f0f1e6e4a2d8c3b0a9f8e7d6c5b4a39281706f5e4d3c2b1a0987654321fe'),
+    });
+    expect(outcome.status).toBe('duplicate');
+    expect(chunkCalls).toBe(0);
+    expect(commitCalls).toBe(0);
+  });
+
+  it('uploadSingleFile：分片并发 ≤3、单分片失败自动重试，commit 绝不传 createWorks: true', async () => {
+    const base = createClientFixture();
+    const totalBytes = UPLOAD_CHUNK_SIZE * 4 + 512; // 5 个分片
+    let inFlight = 0;
+    let maxInFlight = 0;
+    let chunk2Attempts = 0;
+    let commitBody: unknown;
+
+    const client = {
+      ...base,
+      uploadInit: async (req: Parameters<typeof base.uploadInit>[0]) => {
+        const res = await base.uploadInit(req);
+        if (res.ok && res.value.status === 'ready') {
+          // 即使服务端声明更大并发，客户端也严格限制 ≤3
+          return { ok: true as const, value: { ...res.value, maxConcurrency: 6 } };
+        }
+        return res;
+      },
+      uploadChunk: async (
+        uploadId: string,
+        index: number,
+        chunk: Blob | ArrayBuffer | Uint8Array,
+      ) => {
+        inFlight += 1;
+        maxInFlight = Math.max(maxInFlight, inFlight);
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        try {
+          if (index === 2 && chunk2Attempts === 0) {
+            chunk2Attempts += 1;
+            return { ok: false as const, errorKind: 'env' as const };
+          }
+          if (index === 2) {
+            chunk2Attempts += 1;
+          }
+          return await base.uploadChunk(uploadId, index, chunk);
+        } finally {
+          inFlight -= 1;
+        }
+      },
+      uploadCommit: async (uploadId: string, req?: Parameters<typeof base.uploadCommit>[1]) => {
+        commitBody = req;
+        return base.uploadCommit(uploadId, req);
+      },
+    };
+
+    const file = Object.assign(new Blob([new Uint8Array(totalBytes)]), { name: 'big.jpg' });
+    const progressEvents: number[] = [];
+    const outcome = await uploadSingleFile({
+      client,
+      file,
+      mime: 'image/jpeg',
+      hashFn: () => Promise.resolve(undefined),
+      onChunkProgress: (done) => {
+        progressEvents.push(done);
+      },
+    });
+    expect(outcome.status).toBe('done');
+    expect(maxInFlight).toBeLessThanOrEqual(3);
+    expect(chunk2Attempts).toBe(2);
+    expect(commitBody).toEqual({});
+    expect(progressEvents[progressEvents.length - 1]).toBe(5);
   });
 });

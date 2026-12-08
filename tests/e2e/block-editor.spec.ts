@@ -7,6 +7,27 @@ const ROOT = join(process.cwd(), 'tests/.tmp/e2e-block-editor');
 const PAGE_ID = '01JD8Q2W3X4Y5Z6A7B8C9D0E3H';
 const WORK_ID = '01JD8Q2W3X4Y5Z6A7B8C9D0E2G';
 
+/** 通过 Stage 6 缩略图取材弹窗选中作品并确认。 */
+async function pickWorkInModal(
+  page: Page,
+  inspector: ReturnType<Page['getByRole']>,
+  workId: string,
+): Promise<void> {
+  await inspector.locator('[data-psb="open-picker-content"]').click();
+  const picker = page.locator('[data-psb="media-picker-dialog"]');
+  await expect(picker).toBeVisible();
+  const card = picker.locator(`[data-psb="media-picker-item-${workId}"]`);
+  await card.click();
+  await expect(card).toHaveAttribute('aria-pressed', 'true');
+  await picker.locator('[data-psb="media-picker-done"]').click();
+  await expect(picker).toHaveCount(0);
+  await expect(
+    inspector.locator(
+      `[data-psb="selected-list-content"] [data-psb="item-override-toggle-${workId}"]`,
+    ),
+  ).toBeVisible();
+}
+
 /** 保存后可能刚好撞上预览构建的锁；有界重试，不改产品语义。 */
 async function saveDraft(page: Page): Promise<void> {
   for (let attempt = 0; attempt < 4; attempt += 1) {
@@ -43,7 +64,7 @@ test('composition installs into one editable draft, keyboard reorders, replaceme
     .getByRole('group', { name: /^content/u })
     .getByRole('combobox', { name: '内容绑定', exact: true })
     .selectOption('works');
-  await inspector.getByLabel('content', { exact: true }).selectOption([WORK_ID]);
+  await pickWorkInModal(page, inspector, WORK_ID);
   await inspector
     .getByRole('group', { name: /^copy/u })
     .getByRole('combobox', { name: '内容绑定', exact: true })
@@ -53,15 +74,19 @@ test('composition installs into one editable draft, keyboard reorders, replaceme
   await expect(rows.last()).toHaveAttribute('id', firstId!);
   await inspector
     .getByRole('combobox', { name: '替换板块', exact: true })
-    .selectOption('s6-gallery');
+    .selectOption({ label: '作品板块 (官方板块)' });
   await expect(rows.last()).toHaveAttribute('id', firstId!);
-  await expect(inspector.getByLabel('content', { exact: true })).toHaveValues([WORK_ID]);
+  await expect(
+    inspector.locator(
+      `[data-psb="selected-list-content"] [data-psb="item-override-toggle-${WORK_ID}"]`,
+    ),
+  ).toBeVisible();
   await rows.first().click();
   await inspector
     .getByRole('group', { name: /^content/u })
     .getByRole('combobox', { name: '内容绑定', exact: true })
     .selectOption('works');
-  await inspector.getByLabel('content', { exact: true }).selectOption([WORK_ID]);
+  await pickWorkInModal(page, inspector, WORK_ID);
   await inspector
     .getByRole('group', { name: /^copy/u })
     .getByRole('combobox', { name: '内容绑定', exact: true })
@@ -109,18 +134,32 @@ test('composition installs into one editable draft, keyboard reorders, replaceme
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
-  await rows.first().click();
-  await inspector
+  await page.getByTestId('builder-open-structure').click();
+  const structureDrawer = page.locator('[data-psb="builder-structure-drawer"]');
+  await expect(structureDrawer).toBeVisible();
+  await structureDrawer.locator('.psb-block-select').first().click();
+  await page.keyboard.press('Escape');
+  await expect(structureDrawer).toHaveCount(0);
+  await page.getByTestId('builder-open-inspector').click();
+  const inspectorDrawer = page.locator('[data-psb="builder-inspector-drawer"]');
+  await expect(inspectorDrawer).toBeVisible();
+  await inspectorDrawer
     .getByRole('group', { name: /^content/u })
     .getByRole('combobox', { name: '内容绑定', exact: true })
     .selectOption('');
+  await page.keyboard.press('Escape');
+  await expect(inspectorDrawer).toHaveCount(0);
   await saveDraft(page);
   await page.getByRole('button', { name: '预览', exact: true }).click();
   const problem = page.getByTestId('block-diagnostic').first();
   await expect(problem).toBeVisible({ timeout: 60_000 });
   await problem.click();
   await expect(page.locator('fieldset[aria-invalid="true"]').first()).toBeFocused();
-  await expect(rows).toHaveCount(2);
+  await page.keyboard.press('Escape');
+  await page.getByTestId('builder-open-structure').click();
+  await expect(page.locator('[data-psb="builder-structure-drawer"] .psb-block-select')).toHaveCount(
+    2,
+  );
 });
 
 test('clicking preview text selects the matching block slot, and optional text hides and restores', async ({
@@ -130,10 +169,13 @@ test('clicking preview text selects the matching block slot, and optional text h
   await expect(page.getByTestId('block-editor')).toBeVisible();
   // 上一条用例把组合存进了同一夹具站；先清空再装，避免 4 块叠加。
   const existing = page.locator('.psb-block-select');
+  const hadExisting = (await existing.count()) > 0;
   while ((await existing.count()) > 0) {
     await page.locator('.psb-block-actions button[aria-label^="删除"]').first().click();
   }
-  await saveDraft(page);
+  if (hadExisting) {
+    await saveDraft(page);
+  }
   await page.getByRole('button', { name: '添加组合', exact: true }).click();
   const rows = page.locator('.psb-block-select');
   await expect(rows).toHaveCount(2);
@@ -144,7 +186,7 @@ test('clicking preview text selects the matching block slot, and optional text h
       .getByRole('group', { name: /^content/u })
       .getByRole('combobox', { name: '内容绑定', exact: true })
       .selectOption('works');
-    await inspector.getByLabel('content', { exact: true }).selectOption([WORK_ID]);
+    await pickWorkInModal(page, inspector, WORK_ID);
     await inspector
       .getByRole('group', { name: /^copy/u })
       .getByRole('combobox', { name: '内容绑定', exact: true })

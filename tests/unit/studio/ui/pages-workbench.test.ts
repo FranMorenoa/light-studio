@@ -1,0 +1,505 @@
+/**
+ * Stage 6 M2 单元测试：
+ * - PagesPage 1+2 编排与严格排序模型、出口/孤岛分析、动线白板 SVG 连线；
+ * - BlockEditorView 4 区工作台、3 模式顶栏、全站外观页签、D1/D9 页头冲突提示、窄屏抽屉触发器；
+ * - BlockLibrary 风格族来源区分与搜索。
+ */
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { createElement, renderToStaticMarkup } from '../../../../apps/studio/src/ui/testing.js';
+import { setUiLanguage } from '../../../../apps/studio/src/ui/app/messages.js';
+import {
+  PagesPage,
+  filterBoardOutgoingEdges,
+} from '../../../../apps/studio/src/ui/routes/PagesPage.js';
+import {
+  buildMovedNavigation,
+  buildToggledNavigation,
+  computePageLinkGraph,
+  extractOutgoingLinksFromFrontmatter,
+  partitionPages1Plus2,
+  sortPagesForWorkbench,
+} from '../../../../apps/studio/src/ui/routes/pages-page-model.js';
+import { BlockEditorView } from '../../../../apps/studio/src/ui/features/page-editor/BlockEditorView.js';
+import { BlockLibrary } from '../../../../apps/studio/src/ui/features/page-editor/BlockLibrary.js';
+import { extractPageAddresses } from '../../../../apps/studio/src/ui/features/page-editor/PageEditorPage.js';
+import type { BlockManifestView } from '../../../../apps/studio/src/ui/features/page-editor/block-editor-model.js';
+import { createClientFixture } from './client-fixture.js';
+import type {
+  PageSummaryView,
+  ProjectView,
+  WorkSummaryView,
+} from '../../../../apps/studio/src/ui/data/types.js';
+
+const PAGES: readonly PageSummaryView[] = [
+  {
+    id: 'P_INNER',
+    kind: 'custom',
+    title: '专题内页',
+    intro: {},
+    parentId: null,
+    order: 0,
+    inNavigation: false,
+    withdrawn: false,
+  },
+  {
+    id: 'P_GALLERY',
+    kind: 'gallery',
+    title: '作品展列',
+    intro: {},
+    parentId: null,
+    order: 2,
+    inNavigation: true,
+    withdrawn: false,
+  },
+  {
+    id: 'P_HOME',
+    kind: 'home',
+    title: '首页',
+    intro: {},
+    parentId: null,
+    order: 5,
+    inNavigation: true,
+    withdrawn: false,
+  },
+  {
+    id: 'P_DETAIL',
+    kind: 'detail-preset',
+    title: '详情预设',
+    intro: {},
+    parentId: null,
+    order: 3,
+    inNavigation: false,
+    withdrawn: false,
+  },
+];
+
+const NAV: ProjectView['navigation'] = [
+  { pageId: 'P_HOME', label: { 'zh-CN': '首页' }, order: 0 },
+  { pageId: 'P_GALLERY', label: { 'zh-CN': '作品展列' }, order: 1 },
+];
+
+const WORKS: readonly WorkSummaryView[] = [
+  { id: 'W1', kind: 'single', title: '寒冬红砖', badge: 'idle', coverAssetId: null },
+];
+
+describe('pages-page-model (Stage 6 M2)', () => {
+  it('sortPagesForWorkbench 严格把首页置顶并按 order 升序', () => {
+    const sorted = sortPagesForWorkbench(PAGES);
+    expect(sorted.map((p) => p.id)).toEqual(['P_HOME', 'P_INNER', 'P_GALLERY', 'P_DETAIL']);
+  });
+
+  it('partitionPages1Plus2 分出顶部菜单页、独立内页与底部详情预设', () => {
+    const part = partitionPages1Plus2(PAGES, NAV);
+    expect(part.navPages.map((p) => p.id)).toEqual(['P_HOME', 'P_GALLERY']);
+    expect(part.innerPages.map((p) => p.id)).toEqual(['P_INNER']);
+    expect(part.detailPresetPage?.id).toBe('P_DETAIL');
+  });
+
+  it('extractOutgoingLinksFromFrontmatter 与 computePageLinkGraph 识别站内跳转与孤岛页', () => {
+    const homeLinks = extractOutgoingLinksFromFrontmatter(
+      {
+        layout: {
+          mode: 'blocks',
+          chrome: { navigation: 'auto', footer: 'auto' },
+          blocks: [
+            {
+              source: 'design',
+              instanceId: 'B1',
+              blockId: 'hero',
+              blockVersion: '1.0.0',
+              variantId: 'default',
+              params: { headerTitle: '开场主图' },
+              bindings: {
+                actions: {
+                  type: 'links',
+                  entries: [
+                    { label: { 'zh-CN': '看展列' }, target: { type: 'page', pageId: 'P_GALLERY' } },
+                  ],
+                },
+                featured: { type: 'works', workIds: ['W1'] },
+              },
+              clickAction: 'link',
+              blockLink: { type: 'page', pageId: 'P_INNER' },
+            },
+          ],
+        },
+      },
+      PAGES,
+      WORKS,
+      'zh-CN',
+    );
+    expect(homeLinks).toHaveLength(3);
+    expect(homeLinks.map((l) => l.targetType)).toEqual(['page', 'page', 'work']);
+
+    const graphWithEntry = computePageLinkGraph(PAGES, NAV, { P_HOME: homeLinks });
+    expect(graphWithEntry.orphanPageIds).toEqual([]);
+    expect(graphWithEntry.incomingByPageId['P_INNER']?.[0]?.fromPageId).toBe('P_HOME');
+
+    const graphWithOrphan = computePageLinkGraph(PAGES, NAV, { P_HOME: [] });
+    expect(graphWithOrphan.orphanPageIds).toEqual(['P_INNER']);
+  });
+
+  it('buildToggledNavigation 与 buildMovedNavigation 维护导航增删与首页锁定', () => {
+    const added = buildToggledNavigation(NAV, PAGES[0]!, true, 'zh-CN');
+    expect(added.map((e) => e.pageId)).toEqual(['P_HOME', 'P_GALLERY', 'P_INNER']);
+
+    const movedUp = buildMovedNavigation(added, 'P_INNER', -1, PAGES);
+    expect(movedUp?.map((e) => e.pageId)).toEqual(['P_HOME', 'P_INNER', 'P_GALLERY']);
+
+    // 首页不允许被下移
+    expect(buildMovedNavigation(added, 'P_HOME', 1, PAGES)).toBeNull();
+
+    const removed = buildToggledNavigation(added, PAGES[0]!, false, 'zh-CN');
+    expect(removed.map((e) => e.pageId)).toEqual(['P_HOME', 'P_GALLERY']);
+  });
+});
+
+describe('PagesPage 1+2 与动线白板渲染 (Stage 6 M2)', () => {
+  afterEach(() => {
+    setUiLanguage('zh-CN');
+  });
+
+  it('编辑视图保留表格与页面菜单钩子，并呈现 1+2 结构树、首页高亮与编辑页面 CTA', () => {
+    const html = renderToStaticMarkup(
+      createElement(PagesPage, {
+        client: createClientFixture(),
+        pages: PAGES,
+        navigation: NAV,
+        works: WORKS,
+        sourceLocale: 'zh-CN',
+      }),
+    );
+    expect(html).toContain('data-psb="pages-fusion-tree"');
+    expect(html).toContain('data-psb="pages-detail-preset-anchor"');
+    expect(html).toContain('data-psb="pages-link-summary"');
+    expect(html).toContain('data-psb="workbench-table"');
+    expect(html).toContain('首页置顶');
+    expect(html).toContain('暂无入口');
+    expect(html.match(/data-psb="page-edit-cta"/gu)).toHaveLength(PAGES.length);
+    expect(html.match(/data-psb="page-menu"/gu)).toHaveLength(PAGES.length);
+  });
+
+  it('动线白板视图渲染节点卡片与 SVG 连线图层', () => {
+    const html = renderToStaticMarkup(
+      createElement(PagesPage, {
+        client: createClientFixture(),
+        pages: PAGES,
+        navigation: NAV,
+        works: WORKS,
+        sourceLocale: 'zh-CN',
+        initialView: 'board',
+      }),
+    );
+    expect(html).toContain('data-psb="pages-whiteboard"');
+    expect(html).toContain('psb-pages-board-svg');
+    // 除 detail-preset 外的 3 个页面都以白板卡片展示
+    expect(html.match(/data-psb="pages-board-card"/gu)).toHaveLength(3);
+  });
+});
+
+describe('BlockEditorView 4-Zone 工作台与 BlockLibrary (Stage 6 M2)', () => {
+  const SWISS_BLOCK: BlockManifestView = {
+    origin: 'official',
+    family: { id: 'swiss-editorial', version: '1.0.0', digest: 'a'.repeat(64) },
+    blockId: 'se-hero',
+    version: '1.0.0',
+    digest: 'a'.repeat(64),
+    manifest: {
+      id: 'se-hero',
+      version: '1.0.0',
+      name: { 'zh-CN': '瑞士大幕开场' },
+      styleFamilyId: 'swiss-editorial',
+      pageKinds: ['home'],
+      category: 'hero',
+      variants: [
+        {
+          id: 'default',
+          name: { 'zh-CN': '默认' },
+          paramsSchema: { type: 'object', properties: {}, additionalProperties: false },
+          header: { suppressesPageHeading: true, hasHeadingSlot: true },
+        },
+      ],
+      inputs: [],
+    },
+  };
+
+  const SOFT_BLOCK: BlockManifestView = {
+    origin: 'official',
+    family: { id: 'soft-minimal', version: '1.0.0', digest: 'b'.repeat(64) },
+    blockId: 'sm-gallery',
+    version: '1.0.0',
+    digest: 'b'.repeat(64),
+    manifest: {
+      id: 'sm-gallery',
+      version: '1.0.0',
+      name: { 'zh-CN': '柔弧极简画廊' },
+      styleFamilyId: 'soft-minimal',
+      pageKinds: ['home'],
+      category: 'gallery',
+      variants: [
+        {
+          id: 'default',
+          name: { 'zh-CN': '默认' },
+          paramsSchema: { type: 'object', properties: {}, additionalProperties: false },
+        },
+      ],
+      inputs: [],
+    },
+  };
+
+  it('BlockLibrary 区分瑞士编辑风、柔弧极简与本站自定义并保留精确按钮可访问名', () => {
+    const html = renderToStaticMarkup(
+      createElement(BlockLibrary, {
+        blocks: [SWISS_BLOCK, SOFT_BLOCK],
+        locale: 'zh-CN',
+        onInsert: () => undefined,
+      }),
+    );
+    expect(html).toContain('瑞士编辑风');
+    expect(html).toContain('柔弧极简');
+    expect(html).toContain('aria-label="瑞士大幕开场"');
+    expect(html).toContain('aria-label="柔弧极简画廊"');
+  });
+
+  it('BlockEditorView 渲染 4 区工作台、3 模式切换、全站外观页签与 D1 页头冲突提示', () => {
+    const draft = {
+      title: '首页',
+      intro: '导语',
+      introLocales: {},
+      withdrawn: false,
+      modules: [],
+      layout: {
+        mode: 'blocks' as const,
+        pageHeading: 'show' as const,
+        blocks: [
+          {
+            source: 'design' as const,
+            instanceId: 'INST_1',
+            blockId: 'se-hero',
+            blockVersion: '1.0.0',
+            variantId: 'default',
+            family: { id: 'swiss-editorial', version: '1.0.0', digest: 'a'.repeat(64) },
+            params: {},
+            bindings: {},
+          },
+        ],
+        chrome: { navigation: 'auto' as const, footer: 'auto' as const },
+      },
+    };
+    const html = renderToStaticMarkup(
+      createElement(BlockEditorView, {
+        state: { status: 'ready', draft, saved: draft, saving: false, outcome: null },
+        options: {
+          pageId: 'P_HOME',
+          locale: 'zh-CN',
+          pages: PAGES,
+          works: WORKS,
+          collections: [],
+          assets: [],
+        },
+        blocks: [SWISS_BLOCK, SOFT_BLOCK],
+        compositions: [],
+        catalogStatus: 'ready',
+        siteTheme: { palette: 'darkroom' },
+        siteThemeDirty: true,
+        onSiteThemeChange: () => undefined,
+        onDraftChange: () => undefined,
+        onSave: () => undefined,
+        onBuild: () => undefined,
+        preview: createElement('div', { className: 'stub-preview' }),
+      }),
+    );
+    expect(html).toContain('分屏实时预览');
+    expect(html).toContain('aria-label="编辑"');
+    expect(html).toContain('aria-label="预览"');
+    expect(html).toContain('data-psb="builder-icon-rail"');
+    expect(html).toContain('data-psb="builder-left-panel"');
+    expect(html).toContain('data-psb="builder-stage"');
+    expect(html).toContain('data-psb="builder-inspector"');
+    expect(html).toContain('page-editor-title');
+    expect(html).toContain('全站外观');
+    expect(html).toContain('双标题重叠');
+    // siteThemeDirty === true 时保存按钮亮起（primary）
+    expect(html).toContain('psb-button--primary');
+  });
+
+  it('窄屏模式折叠左右栏并呈现抽屉打开按钮', () => {
+    const draft = {
+      title: '首页',
+      intro: '',
+      introLocales: {},
+      withdrawn: false,
+      modules: [],
+      layout: {
+        mode: 'blocks' as const,
+        blocks: [],
+        chrome: { navigation: 'auto' as const, footer: 'auto' as const },
+      },
+    };
+    const html = renderToStaticMarkup(
+      createElement(BlockEditorView, {
+        state: { status: 'ready', draft, saved: draft, saving: false, outcome: null },
+        options: {
+          pageId: 'P_HOME',
+          locale: 'zh-CN',
+          pages: PAGES,
+          works: WORKS,
+          collections: [],
+          assets: [],
+        },
+        blocks: [],
+        compositions: [],
+        catalogStatus: 'ready',
+        viewportNarrow: true,
+        onDraftChange: () => undefined,
+        onSave: () => undefined,
+        onBuild: () => undefined,
+        preview: createElement('div'),
+      }),
+    );
+    expect(html).toContain('data-testid="builder-open-structure"');
+    expect(html).toContain('data-testid="builder-open-inspector"');
+    expect(html).not.toContain('data-psb="builder-left-panel"');
+    expect(html).not.toContain('data-psb="builder-inspector"');
+  });
+});
+
+describe('Stage 6 M2 门禁回归修复', () => {
+  afterEach(() => {
+    setUiLanguage('zh-CN');
+  });
+
+  it('extractPageAddresses 从 Record<locale, Record<pageId, slug>> 提取按语言地址并在页面设置渲染', () => {
+    const addresses = {
+      'zh-CN': { P_HOME: '', P_GALLERY: 'gallery' },
+      en: { P_GALLERY: 'works-en' },
+      ja: {},
+    };
+    expect(extractPageAddresses(addresses, 'P_GALLERY')).toEqual({
+      'zh-CN': 'gallery',
+      en: 'works-en',
+    });
+    expect(extractPageAddresses(addresses, 'P_HOME')).toEqual({
+      'zh-CN': '',
+    });
+    expect(extractPageAddresses(undefined, 'P_GALLERY')).toEqual({});
+
+    const draft = {
+      title: '作品展列',
+      intro: '',
+      introLocales: {},
+      withdrawn: false,
+      modules: [],
+      layout: {
+        mode: 'blocks' as const,
+        blocks: [],
+        chrome: { navigation: 'auto' as const, footer: 'auto' as const },
+      },
+    };
+    const html = renderToStaticMarkup(
+      createElement(BlockEditorView, {
+        state: { status: 'ready', draft, saved: draft, saving: false, outcome: null },
+        options: {
+          pageId: 'P_GALLERY',
+          locale: 'zh-CN',
+          pages: PAGES,
+          works: WORKS,
+          collections: [],
+          assets: [],
+        },
+        blocks: [],
+        compositions: [],
+        catalogStatus: 'ready',
+        locales: ['zh-CN', 'en'],
+        pageAddresses: extractPageAddresses(addresses, 'P_GALLERY'),
+        onPageAddressSave: () => Promise.resolve({ ok: true as const }),
+        onDraftChange: () => undefined,
+        onSave: () => undefined,
+        onBuild: () => undefined,
+        preview: createElement('div'),
+      }),
+    );
+    expect(html).toContain('value="gallery"');
+    expect(html).toContain('value="works-en"');
+  });
+
+  it('filterBoardOutgoingEdges 过滤指向缺失 pageId 或 detail-preset 的悬空连线', () => {
+    const boardCards = PAGES.filter((p) => p.kind !== 'detail-preset');
+    const edges = filterBoardOutgoingEdges(
+      'P_HOME',
+      [
+        { targetType: 'page', targetId: 'P_GALLERY', label: '作品展列', sourceLabel: 'CTA' },
+        {
+          targetType: 'block-anchor',
+          targetId: 'P_INNER',
+          anchorInstanceId: 'B1',
+          label: '内页锚点',
+          sourceLabel: '锚点',
+        },
+        { targetType: 'page', targetId: 'P_DETAIL', label: '详情预设', sourceLabel: '预设' },
+        { targetType: 'page', targetId: 'P_BROKEN', label: '不存在', sourceLabel: '坏链' },
+        { targetType: 'page', targetId: 'P_HOME', label: '自己', sourceLabel: '自环' },
+        { targetType: 'work', targetId: 'W1', label: '作品', sourceLabel: '展列' },
+      ],
+      boardCards,
+    );
+    expect(edges.map((e) => e.targetId)).toEqual(['P_GALLERY', 'P_INNER']);
+  });
+
+  it('PagesPage 白板卡片与详情检查器遵循 navPages 派生口径，且无首页时第 2 项允许上移', () => {
+    // 构造 navigation 与 page.inNavigation 不一致的场景：
+    // P_INNER 的 inNavigation=false，但在 navigation 数组中；P_GALLERY 的 inNavigation=true，但不在 navigation 数组中
+    const overriddenNav: ProjectView['navigation'] = [
+      { pageId: 'P_HOME', label: { 'zh-CN': '首页' }, order: 0 },
+      { pageId: 'P_INNER', label: { 'zh-CN': '专题内页' }, order: 1 },
+    ];
+    const boardHtml = renderToStaticMarkup(
+      createElement(PagesPage, {
+        client: createClientFixture(),
+        pages: PAGES,
+        navigation: overriddenNav,
+        works: WORKS,
+        sourceLocale: 'zh-CN',
+        initialView: 'board',
+      }),
+    );
+    // 白板卡片：P_INNER 应显示「在导航」（由 navPages 决定），P_GALLERY 不再显示「在导航」而是「暂无入口」
+    expect(boardHtml).toMatch(/<strong>专题内页<\/strong><span[^>]*>在导航<\/span>/u);
+    expect(boardHtml).toMatch(/<strong>作品展列<\/strong><span[^>]*>暂无入口<\/span>/u);
+
+    // 编辑视图：selectedPage 默认是首页（在 navPages 中），如果把首页移出排序第一（无首页场景），
+    // index === 1 的非首页导航条目上移按钮不应 disabled
+    const noHomePages = PAGES.filter((p) => p.kind !== 'home');
+    const noHomeNav: ProjectView['navigation'] = [
+      { pageId: 'P_INNER', label: { 'zh-CN': '专题内页' }, order: 0 },
+      { pageId: 'P_GALLERY', label: { 'zh-CN': '作品展列' }, order: 1 },
+    ];
+    const noHomeHtml = renderToStaticMarkup(
+      createElement(PagesPage, {
+        client: createClientFixture(),
+        pages: noHomePages,
+        navigation: noHomeNav,
+        works: WORKS,
+        sourceLocale: 'zh-CN',
+      }),
+    );
+    // 第 1 项（P_INNER）上移按钮禁用，第 2 项（P_GALLERY）上移按钮可用（不带 disabled）
+    expect(noHomeHtml).toMatch(/<button[^>]*aria-label="上移 专题内页"[^>]*disabled=""/u);
+    expect(noHomeHtml).not.toMatch(/<button[^>]*aria-label="上移 作品展列"[^>]*disabled/u);
+    // 检查器对选中页 P_INNER（inNavigation=false 但在 navPages 中）应按 navPages 判定为顶部菜单页，不误报无入口警告
+    expect(noHomeHtml).not.toContain('暂无其他页面或顶部菜单指向此页');
+
+    // 对比有首页场景：第 2 项（P_INNER）紧跟首页之后，上移按钮应禁用
+    const withHomeHtml = renderToStaticMarkup(
+      createElement(PagesPage, {
+        client: createClientFixture(),
+        pages: PAGES,
+        navigation: overriddenNav,
+        works: WORKS,
+        sourceLocale: 'zh-CN',
+      }),
+    );
+    expect(withHomeHtml).toMatch(/<button[^>]*aria-label="上移 专题内页"[^>]*disabled=""/u);
+  });
+});

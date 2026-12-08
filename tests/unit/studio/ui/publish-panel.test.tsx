@@ -24,6 +24,8 @@ import {
   precheckFromPayload,
   recordFromResult,
   reducePublishEvent,
+  rollbackFailureText,
+  rollbackStateFromResult,
   targetHash,
 } from '../../../../apps/studio/src/ui/features/publish/publish-state.js';
 import type { BlockingItem } from '../../../../apps/studio/src/ui/features/publish/publish-state.js';
@@ -562,5 +564,84 @@ describe('W12 S11 发布面板按页过滤（publish-state）', () => {
     expect(state.blocking).toEqual([]);
     expect(state.pending.length).toBe(1);
     expect(state.pending[0]?.severity).toBe('warning');
+  });
+});
+
+describe('阶段 6 三步发布层次与自托管版本回切', () => {
+  it('PublishPanelView 呈现「1 检查 → 2 正式发布 → 3 检查并导出 ZIP」三步分区', () => {
+    const out = html(viewProps());
+    expect(out).toContain('data-psb="publish-step-check"');
+    expect(out).toContain('data-psb="publish-step-release"');
+    expect(out).toContain('data-psb="publish-step-export"');
+    expect(out).toContain('1 检查');
+    expect(out).toContain('2 正式发布');
+    expect(out).toContain('3 检查并导出 ZIP');
+  });
+
+  it('desktop 模式不渲染回切面板；server 模式隐藏 export-reveal 并渲染线上版本回切面板', () => {
+    const desktopOut = html(viewProps({ isServerMode: false }));
+    expect(desktopOut).not.toContain('data-psb="publish-rollback-panel"');
+
+    const serverOut = html(
+      viewProps({
+        isServerMode: true,
+        canReveal: false,
+        record: { status: 'ready', record: OK_RECORD },
+        exportState: {
+          status: 'done',
+          fileName: 'site.zip',
+          outPath: '/srv/psb/project/exports/site.zip',
+        },
+        rollbackState: {
+          status: 'done',
+          result: {
+            publishId: '01JD8Q2W3X4Y5Z6A7B8C9DP000',
+            previousPublishId: '01JD8Q2W3X4Y5Z6A7B8C9DP001',
+            rolledBackAt: '2026-10-18T01:00:00.000Z',
+            retainedReleases: ['01JD8Q2W3X4Y5Z6A7B8C9DP000', '01JD8Q2W3X4Y5Z6A7B8C9DP001'],
+          },
+        },
+      }),
+    );
+    expect(serverOut).not.toContain('data-psb="export-reveal"');
+    expect(serverOut).toContain('data-psb="export-zip"');
+    expect(serverOut).toContain('data-psb="publish-rollback-panel"');
+    expect(serverOut).toContain('data-psb="publish-rollback-btn"');
+    expect(serverOut).toContain('切回上一发布版本');
+    expect(serverOut).toContain('data-psb="publish-rollback-result"');
+    expect(serverOut).toContain('data-psb="publish-retained-releases"');
+    expect(serverOut).toContain('已保留版本：2 个');
+  });
+
+  it('rollbackStateFromResult 与 rollbackFailureText 覆盖 locked 与全部前置错误码', () => {
+    expect(
+      rollbackStateFromResult({
+        ok: false,
+        errorKind: 'locked',
+        precondition: { reason: 'publish-in-progress' },
+      }),
+    ).toEqual({ status: 'failed', errorKind: 'locked', reason: 'publish-in-progress' });
+
+    const out = html(
+      viewProps({
+        isServerMode: true,
+        rollbackState: {
+          status: 'failed',
+          errorKind: 'precondition',
+          reason: 'no-previous-release',
+        },
+      }),
+    );
+    expect(out).toContain('data-psb="publish-rollback-failure"');
+    expect(out).toContain(rollbackFailureText('precondition', 'no-previous-release'));
+
+    expect(rollbackFailureText('locked')).toContain('写入');
+    expect(rollbackFailureText('precondition', 'web-root-not-configured')).toContain(
+      '线上站点目录',
+    );
+    expect(rollbackFailureText('precondition', 'release-not-found')).toContain(
+      '找不到目标发布版本',
+    );
+    expect(rollbackFailureText('precondition', 'release-corrupt')).toContain('完整性校验未通过');
   });
 });

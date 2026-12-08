@@ -386,4 +386,87 @@ describe('createClientFixture', () => {
     expect(thumb).toBeInstanceOf(Blob);
     await expect(client.importThumb('not-a-sha')).resolves.toBeNull();
   });
+
+  it('自托管与 Stage 4 新增夹具方法：auth / upload / rescanExif / rollback / backup 均可往返', async () => {
+    const client = createClientFixture({
+      authStatus: {
+        runtimeMode: 'server',
+        authMode: 'server-session',
+        initialized: false,
+        authenticated: false,
+        setupCodeRequired: true,
+      },
+      setupCode: 'CODE-99',
+    });
+
+    const initialAuth = await client.authStatus();
+    expect(initialAuth).toEqual({
+      ok: true,
+      value: {
+        runtimeMode: 'server',
+        authMode: 'server-session',
+        initialized: false,
+        authenticated: false,
+        setupCodeRequired: true,
+      },
+    });
+
+    await expect(client.authSetup({ password: 'pw', setupCode: 'BAD' })).resolves.toMatchObject({
+      ok: false,
+      errorKind: 'precondition',
+      precondition: { reason: 'invalid-setup-code' },
+    });
+    await expect(client.authSetup({ password: 'pw', setupCode: 'CODE-99' })).resolves.toEqual({
+      ok: true,
+      value: { authenticated: true },
+    });
+    await expect(client.authLogout()).resolves.toEqual({
+      ok: true,
+      value: { authenticated: false },
+    });
+    await expect(client.authLogin({ password: 'pw' })).resolves.toEqual({
+      ok: true,
+      value: { authenticated: true },
+    });
+
+    const exif = await client.rescanAssetsExif();
+    expect(exif).toMatchObject({ ok: true, value: { scanned: 3 } });
+
+    const init = await client.uploadInit({
+      fileName: 'photo.jpg',
+      bytes: 12,
+      mime: 'image/jpeg',
+      totalChunks: 1,
+      chunkSize: 4_194_304,
+    });
+    expect(init.ok).toBe(true);
+    if (init.ok && init.value.status === 'ready') {
+      const chunk = await client.uploadChunk(init.value.uploadId, 0, new Uint8Array([1, 2, 3, 4]));
+      expect(chunk).toEqual({ ok: true, value: { index: 0, bytes: 4 } });
+      const committed = await client.uploadCommit(init.value.uploadId, {});
+      expect(committed.ok).toBe(true);
+      if (committed.ok) {
+        expect(committed.value.workId).toBeNull();
+      }
+    }
+
+    await expect(client.publishRollback()).resolves.toMatchObject({
+      ok: false,
+      errorKind: 'precondition',
+      precondition: { reason: 'no-previous-release' },
+    });
+    await client.publish();
+    await expect(client.publishRollback()).resolves.toMatchObject({
+      ok: true,
+      value: { publishId: '01JCQK5M7N9P2R4T6V8W0X2Z4F' },
+    });
+
+    const backup = await client.downloadBackupArchive({ includeGit: false });
+    expect(backup.ok).toBe(true);
+    if (backup.ok) {
+      expect(backup.value.fileName).toContain('.tar.gz');
+      expect(backup.value.bytes).toBeGreaterThan(0);
+      expect(backup.value.blob).toBeInstanceOf(Blob);
+    }
+  });
 });

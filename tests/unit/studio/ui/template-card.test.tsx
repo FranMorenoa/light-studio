@@ -20,6 +20,8 @@ import type {
   SwapCheck,
 } from '../../../../apps/studio/src/ui/features/templates/template-swap-model.js';
 import { createClientFixture } from './client-fixture.js';
+import { BlocksStyleCard } from '../../../../apps/studio/src/ui/features/templates/BlocksStyleCard.js';
+import { RuntimeProvider } from '../../../../apps/studio/src/ui/data/runtime-context.js';
 import { interpolate, messages } from '../../../../apps/studio/src/ui/app/messages.js';
 import { ConfirmDialog } from '../../../../packages/ui-kit/src/index.js';
 import type {
@@ -448,5 +450,42 @@ describe('mock 客户端的模板往返', () => {
       expect(matches).toHaveLength(1);
       expect(matches[0]?.source).toBe('project');
     }
+  });
+});
+
+describe('BlocksStyleCard 双端模式守卫', () => {
+  it('server 模式不展示旧版迁移升级控件，只展示只读风格与次按钮入口', () => {
+    const html = renderToStaticMarkup(
+      createElement(
+        RuntimeProvider,
+        {
+          value: {
+            runtimeMode: 'server',
+            authMode: 'server-session',
+            authenticated: true,
+            initialized: true,
+            onLogout: () => Promise.resolve(),
+          },
+        },
+        createElement(BlocksStyleCard, {
+          client: createClientFixture(),
+          schemaVersion: 1,
+          site: {
+            name: '临水映像',
+            author: '林晚',
+            sourceLocale: 'zh-CN',
+            locales: ['zh-CN'],
+            preset: 'editorial-black',
+            styleFamily: null,
+            favicon: null,
+            footer: {},
+            basePath: '',
+          },
+        }),
+      ),
+    );
+    expect(html).toContain('editorial-black');
+    expect(html).toContain('psb-button--secondary');
+    expect(html).not.toContain('查看升级计划');
   });
 });

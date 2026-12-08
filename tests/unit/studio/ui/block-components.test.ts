@@ -7,6 +7,13 @@ import {
   ParamsFields,
 } from '../../../../apps/studio/src/ui/features/page-editor/BlockInspector.js';
 import { BlockEditorView } from '../../../../apps/studio/src/ui/features/page-editor/BlockEditorView.js';
+import {
+  HEADING_GROUPS,
+  HEADING_PRESETS,
+  HeaderPresetPicker,
+  renderHeadingThumbnailSvg,
+} from '../../../../apps/studio/src/ui/features/page-editor/header-presets.js';
+import { HEADING_PRESET_IDS } from '../../../../packages/core-schema/src/index.js';
 
 describe('block builder accessible states', () => {
   it('locates a cover binding when its work exists but has no image', () => {
@@ -157,5 +164,431 @@ describe('block builder accessible states', () => {
     expect(html).toContain('max="8"');
     expect(html).toContain('maxLength="20"');
     expect(html).toContain('type="checkbox"');
+  });
+
+  it('hides empty paramsSchema fieldset and renders neutral optional empty slot', () => {
+    const html = renderToStaticMarkup(
+      createElement(BlockInspector, {
+        block: {
+          source: 'design',
+          instanceId: 'inst1',
+          blockId: 'hero',
+          blockVersion: '1.0.0',
+          variantId: 'default',
+          params: {},
+          bindings: {},
+        },
+        manifest: {
+          blockId: 'hero',
+          version: '1.0.0',
+          digest: 'a'.repeat(64),
+          manifest: {
+            id: 'hero',
+            version: '1.0.0',
+            name: { 'zh-CN': 'Hero' },
+            styleFamilyId: 'family',
+            pageKinds: ['home'],
+            variants: [
+              {
+                id: 'default',
+                name: { 'zh-CN': '默认' },
+                paramsSchema: { type: 'object', properties: {}, additionalProperties: false },
+              },
+            ],
+            inputs: [
+              {
+                name: 'works',
+                type: 'works',
+                required: false,
+                role: 'content',
+                localizable: false,
+              },
+            ],
+          },
+        },
+        manifests: [],
+        options: {
+          pageId: 'page',
+          locale: 'zh-CN',
+          pages: [],
+          works: [],
+          assets: [],
+          collections: [],
+          blocks: [],
+        },
+        onChange: () => {},
+      }),
+    );
+    expect(html).not.toContain('block-param-inst1');
+    expect(html).toContain('展示作品');
+    expect(html).toContain('未设置（可选）');
+    expect(html).not.toContain('aria-invalid="true"');
+  });
+
+  it('renders grouped Stage 4 params widgets, Chinese labels, rich-text toolbar, advisories, and fallback toggle', () => {
+    const html = renderToStaticMarkup(
+      createElement(BlockInspector, {
+        block: {
+          source: 'design',
+          instanceId: 'inst2',
+          blockId: 'split-compare',
+          blockVersion: '1.0.0',
+          variantId: 'default',
+          params: { splitMode: 'overlay-sweep', showLabels: true, columns: 3 },
+          bindings: {
+            preface: { type: 'text', value: { 'zh-CN': '**说明**' }, format: 'rich' },
+            photos: { type: 'works', workIds: ['w1'] },
+            links: {
+              type: 'links',
+              entries: [
+                {
+                  label: { 'zh-CN': '更多' },
+                  target: { type: 'page', pageId: 'page' },
+                  role: 'secondary',
+                },
+              ],
+            },
+          },
+        },
+        manifest: {
+          blockId: 'split-compare',
+          version: '1.0.0',
+          digest: 'b'.repeat(64),
+          manifest: {
+            id: 'split-compare',
+            version: '1.0.0',
+            name: { 'zh-CN': '双帧对比' },
+            styleFamilyId: 'swiss-editorial',
+            pageKinds: ['home'],
+            variants: [
+              {
+                id: 'default',
+                name: { 'zh-CN': '默认' },
+                paramsSchema: {
+                  type: 'object',
+                  properties: {
+                    splitMode: {
+                      type: 'enum',
+                      values: ['overlay-sweep', 'side-by-side'],
+                      default: 'overlay-sweep',
+                      title: { 'zh-CN': '双帧对照方式' },
+                      uiGroup: 'layout',
+                      widget: 'segmented',
+                    },
+                    showLabels: {
+                      type: 'boolean',
+                      default: true,
+                      title: { 'zh-CN': '显示时刻标签' },
+                      uiGroup: 'display',
+                      widget: 'toggle',
+                    },
+                    columns: {
+                      type: 'integer',
+                      minimum: 1,
+                      maximum: 6,
+                      step: 1,
+                      unit: '列',
+                      uiGroup: 'layout',
+                      widget: 'slider',
+                    },
+                  },
+                  additionalProperties: false,
+                },
+                contentRequirements: {
+                  photos: {
+                    minItems: 2,
+                    maxItems: 2,
+                    recommendedRange: [2, 2],
+                    preferredAspect: 'landscape',
+                    requiresExifDate: true,
+                    requiresPairedCompare: true,
+                    insufficient: 'neutral-insufficient',
+                  },
+                },
+              },
+            ],
+            inputs: [
+              {
+                name: 'preface',
+                type: 'text',
+                required: false,
+                role: 'content',
+                localizable: true,
+                richText: true,
+              },
+              {
+                name: 'photos',
+                type: 'works',
+                required: true,
+                role: 'content',
+                localizable: false,
+              },
+              {
+                name: 'links',
+                type: 'links',
+                required: false,
+                role: 'content',
+                localizable: true,
+              },
+            ],
+          },
+        },
+        manifests: [],
+        options: {
+          pageId: 'page',
+          locale: 'zh-CN',
+          pages: [
+            {
+              id: 'page',
+              kind: 'home',
+              title: '首页',
+              intro: {},
+              parentId: null,
+              order: 0,
+              inNavigation: true,
+              withdrawn: false,
+            },
+          ],
+          works: [
+            { id: 'w1', kind: 'single', title: '作品一', badge: 'saved', coverAssetId: 'a1' },
+          ],
+          assets: [
+            {
+              id: 'a1',
+              path: 'a1.jpg',
+              mime: 'image/jpeg',
+              width: 1200,
+              height: 800,
+              sha256: 'c'.repeat(64),
+              title: '图一',
+              exif: {
+                capturedAt: null,
+                camera: null,
+                lens: null,
+                focalLength: null,
+                aperture: null,
+                shutter: null,
+                iso: null,
+                location: null,
+                readOk: false,
+              },
+            },
+          ],
+          collections: [],
+          blocks: [],
+        },
+        onChange: () => {},
+      }),
+    );
+    expect(html).toContain('双帧对照方式');
+    expect(html).toContain('显示时刻标签');
+    expect(html).toContain('3 列');
+    expect(html).toContain('role="switch"');
+    expect(html).toContain('type="range"');
+    expect(html).toContain('data-psb="richtext-bold"');
+    expect(html).toContain('data-psb="richtext-link"');
+    expect(html).toContain('data-psb="open-picker-photos"');
+    expect(html).toContain('data-psb="advisory-missing-exif"');
+    expect(html).toContain('data-psb="advisory-paired-compare"');
+    expect(html).toContain('data-psb="advisory-insufficient"');
+    expect(html).toContain('data-psb="fallback-confirm-photos"');
+    expect(html).toContain('aria-label="按钮外观"');
+  });
+
+  it('provides all 32 header presets in 4 groups with 104x44 inline SVG thumbnails and renders appearance tab controls', () => {
+    expect(HEADING_PRESETS).toHaveLength(32);
+    expect(HEADING_PRESETS.map((preset) => preset.id)).toEqual([...HEADING_PRESET_IDS]);
+    expect(HEADING_GROUPS.map((group) => [group.id, group.count])).toEqual([
+      ['minimal', 6],
+      ['editorial', 11],
+      ['poster', 12],
+      ['catalog', 3],
+    ]);
+    for (const preset of HEADING_PRESETS) {
+      const svg = renderToStaticMarkup(renderHeadingThumbnailSvg(preset.id));
+      expect(svg).toContain('viewBox="0 0 104 44"');
+      expect(svg).toContain('<svg');
+    }
+    const pickerHtml = renderToStaticMarkup(
+      createElement(HeaderPresetPicker, {
+        value: 'lockup-kunsthalle-poster',
+        locale: 'zh-CN',
+        onChange: () => {},
+      }),
+    );
+    expect(pickerHtml).toContain('美术馆海报');
+    expect(pickerHtml).toContain('强张力海报');
+
+    const appearanceHtml = renderToStaticMarkup(
+      createElement(BlockInspector, {
+        initialTab: 'appearance',
+        block: {
+          source: 'design',
+          instanceId: 'inst3',
+          blockId: 'hero',
+          blockVersion: '1.0.0',
+          variantId: 'default',
+          params: { headerPreset: 'lockup-editorial', headerTitle: '标题' },
+          bindings: {},
+          surface: { tone: 'darkroom', scrollTransition: 'curtain-reveal' },
+          clickAction: 'link',
+          blockLink: { type: 'external', url: 'javascript:alert(1)' },
+        },
+        manifest: {
+          blockId: 'hero',
+          version: '1.0.0',
+          digest: 'a'.repeat(64),
+          manifest: {
+            id: 'hero',
+            version: '1.0.0',
+            name: { 'zh-CN': '开场' },
+            styleFamilyId: 'swiss-editorial',
+            pageKinds: ['home'],
+            variants: [
+              {
+                id: 'default',
+                name: { 'zh-CN': '默认' },
+                header: {
+                  suppressesPageHeading: true,
+                  hasHeadingSlot: true,
+                  defaultPreset: 'lockup-editorial',
+                },
+                paramsSchema: {
+                  type: 'object',
+                  properties: {
+                    headerPreset: { type: 'string', uiGroup: 'header', widget: 'header-preset' },
+                    headerTitle: { type: 'string', uiGroup: 'header', widget: 'text' },
+                  },
+                  additionalProperties: false,
+                },
+              },
+            ],
+            inputs: [],
+          },
+        },
+        manifests: [],
+        options: {
+          pageId: 'page',
+          locale: 'zh-CN',
+          pages: [],
+          works: [],
+          assets: [],
+          collections: [],
+          blocks: [],
+        },
+        pageHeading: 'show',
+        onPageHeadingChange: () => {},
+        onChange: () => {},
+      }),
+    );
+    expect(appearanceHtml).toContain('data-psb="header-preset-picker"');
+    expect(appearanceHtml).toContain('data-psb="block-surface-section"');
+    expect(appearanceHtml).toContain('跟随全站');
+    expect(appearanceHtml).toContain('本块覆写');
+    expect(appearanceHtml).toContain('data-psb="block-click-action"');
+    expect(appearanceHtml).toContain('role="alert"');
+  });
+
+  it('omits empty collection placeholder option when a collection is selected and collections exist', () => {
+    const manifest = {
+      blockId: 'gallery',
+      version: '1.0.0',
+      digest: 'd'.repeat(64),
+      manifest: {
+        id: 'gallery',
+        version: '1.0.0',
+        name: { 'zh-CN': '画廊' },
+        styleFamilyId: 'swiss-editorial',
+        pageKinds: ['home' as const],
+        variants: [{ id: 'default', name: { 'zh-CN': '默认' } }],
+        inputs: [
+          {
+            name: 'items',
+            type: 'works' as const,
+            required: true,
+            role: 'content' as const,
+            localizable: false,
+          },
+        ],
+      },
+    };
+    const collections = [
+      { id: 'col1', parentId: null, name: '风景', order: 0, memberCount: 1, workIds: ['w1'] },
+    ];
+    const selectedHtml = renderToStaticMarkup(
+      createElement(BlockInspector, {
+        focusRequestNonce: 1,
+        block: {
+          source: 'design',
+          instanceId: 'inst4',
+          blockId: 'gallery',
+          blockVersion: '1.0.0',
+          variantId: 'default',
+          params: {},
+          bindings: {
+            items: {
+              type: 'collection',
+              collectionId: 'col1',
+              includeDescendants: false,
+              selection: 'all',
+            },
+          },
+        },
+        manifest,
+        manifests: [],
+        options: {
+          pageId: 'page',
+          locale: 'zh-CN',
+          pages: [],
+          works: [],
+          assets: [],
+          collections,
+          blocks: [],
+        },
+        onChange: () => {},
+      }),
+    );
+    const collectionSelectMatch = selectedHtml.match(
+      /<select aria-label="合集"[^>]*>([\s\S]*?)<\/select>/u,
+    );
+    expect(collectionSelectMatch?.[1]).toBeDefined();
+    expect(collectionSelectMatch?.[1]).not.toContain('value=""');
+
+    const emptyHtml = renderToStaticMarkup(
+      createElement(BlockInspector, {
+        block: {
+          source: 'design',
+          instanceId: 'inst5',
+          blockId: 'gallery',
+          blockVersion: '1.0.0',
+          variantId: 'default',
+          params: {},
+          bindings: {
+            items: {
+              type: 'collection',
+              collectionId: '',
+              includeDescendants: false,
+              selection: 'all',
+            },
+          },
+        },
+        manifest,
+        manifests: [],
+        options: {
+          pageId: 'page',
+          locale: 'zh-CN',
+          pages: [],
+          works: [],
+          assets: [],
+          collections,
+          blocks: [],
+        },
+        onChange: () => {},
+      }),
+    );
+    const emptySelectMatch = emptyHtml.match(
+      /<select aria-label="合集"[^>]*>([\s\S]*?)<\/select>/u,
+    );
+    expect(emptySelectMatch?.[1]).toContain('value=""');
   });
 });

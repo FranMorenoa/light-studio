@@ -19,18 +19,30 @@
 import { describe, expect, it } from 'vitest';
 
 import { createElement, renderToStaticMarkup } from '../../../../apps/studio/src/ui/testing.js';
+import {
+  CollectionsPage,
+  TopicAssignmentPanel,
+} from '../../../../apps/studio/src/ui/features/collections/CollectionsPage.js';
 import { CollectionsView } from '../../../../apps/studio/src/ui/features/collections/CollectionsView.js';
 import type { CollectionsViewProps } from '../../../../apps/studio/src/ui/features/collections/CollectionsView.js';
 import {
   canReparentTo,
+  defaultSelectedCollectionId,
   descendantIds,
   reparentOptions,
   swapSiblings,
   treeRows,
   workLabel,
 } from '../../../../apps/studio/src/ui/features/collections/collections-model.js';
-import type { CollectionSummaryView } from '../../../../apps/studio/src/ui/data/types.js';
+import type {
+  AssetSummaryView,
+  CollectionSummaryView,
+  WorkSummaryView,
+} from '../../../../apps/studio/src/ui/data/types.js';
+import { StudioClientContext } from '../../../../apps/studio/src/ui/data/context.js';
 import { errorKindLabels, zhCNMessages } from '../../../../apps/studio/src/ui/app/messages.js';
+import { createClientFixture } from './client-fixture.js';
+import { withImageStore } from './image-store-fixture.js';
 
 const TEXT = zhCNMessages.collections;
 
@@ -476,5 +488,83 @@ describe('视图（选中详情 / 作品 / 状态条 / 删除）', () => {
       TEXT.deleteReferencedPaths.replace('{paths}', 'content/pages/p2.md'),
     );
     expect(blockedByPage).not.toContain(TEXT.deleteBlocked);
+  });
+});
+
+describe('CollectionsPage 默认首项选中与缩略图网格加入合集', () => {
+  it('defaultSelectedCollectionId：有合集时自动选中树首项，空集合返回 null', () => {
+    expect(defaultSelectedCollectionId(COLLECTIONS)).toBe(ROOT_A);
+    expect(defaultSelectedCollectionId([])).toBeNull();
+  });
+
+  it('CollectionsPage 容器初渲即默认选中首个合集，不再出现右半屏空洞', () => {
+    const fullWorks: readonly WorkSummaryView[] = [
+      { id: WORK_1, kind: 'series', title: '山径八帧', badge: 'idle', coverAssetId: null },
+      { id: WORK_2, kind: 'single', title: '旷野独帧', badge: 'idle', coverAssetId: null },
+    ];
+    const assets: readonly AssetSummaryView[] = [
+      {
+        id: '01JCQK5M7N9P2R4T6V8W0X2ZA9',
+        path: 'assets/originals/a9.jpg',
+        mime: 'image/jpeg',
+        width: 1200,
+        height: 800,
+        sha256: 'a'.repeat(64),
+        title: '山径 09',
+      },
+    ];
+    const html = renderToStaticMarkup(
+      withImageStore(
+        createElement(
+          StudioClientContext.Provider,
+          { value: createClientFixture() },
+          createElement(CollectionsPage, {
+            collections: COLLECTIONS,
+            works: fullWorks,
+            assets,
+          }),
+        ),
+      ),
+    );
+    expect(html).toContain('data-psb="collection-detail"');
+    expect(html).not.toContain(TEXT.detailEmpty);
+    expect(html).toContain('data-selected="true"');
+    expect(html).toContain('data-psb="collection-assignment-grid"');
+  });
+
+  it('TopicAssignmentPanel：缩略图网格展示「已归类」标记', () => {
+    const assetId = '01JCQK5M7N9P2R4T6V8W0X2ZA9';
+    const fullWorks: readonly WorkSummaryView[] = [
+      { id: WORK_1, kind: 'single', title: '山径八帧', badge: 'idle', coverAssetId: assetId },
+      { id: WORK_2, kind: 'single', title: '旷野独帧', badge: 'idle', coverAssetId: null },
+    ];
+    const assets: readonly AssetSummaryView[] = [
+      {
+        id: assetId,
+        path: 'assets/originals/a9.jpg',
+        mime: 'image/jpeg',
+        width: 1200,
+        height: 800,
+        sha256: 'a'.repeat(64),
+        title: '山径 09',
+      },
+    ];
+    const html = renderToStaticMarkup(
+      withImageStore(
+        createElement(
+          StudioClientContext.Provider,
+          { value: createClientFixture() },
+          createElement(TopicAssignmentPanel, {
+            collectionId: ROOT_A,
+            assignedWorkIds: [WORK_1],
+            assets,
+            works: fullWorks,
+          }),
+        ),
+      ),
+    );
+    expect(html).toContain('data-psb="collection-assignment-card"');
+    expect(html).toContain('data-psb="collection-assigned-badge"');
+    expect(html).toContain('已归类');
   });
 });

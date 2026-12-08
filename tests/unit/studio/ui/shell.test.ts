@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
+import { AuthGate } from '../../../../apps/studio/src/ui/app/AuthGate.js';
 import {
   DiagnosticsPanel,
   DiagnosticsTrigger,
@@ -12,6 +13,11 @@ import { StudioApp } from '../../../../apps/studio/src/ui/app/StudioApp.js';
 import { interpolate, messages } from '../../../../apps/studio/src/ui/app/messages.js';
 import { NAV_GROUPS } from '../../../../apps/studio/src/ui/app/navigation.js';
 import { routeToHash } from '../../../../apps/studio/src/ui/app/router.js';
+import { SiteThemePanel } from '../../../../apps/studio/src/ui/components/SiteThemePanel.js';
+import {
+  RuntimeProvider,
+  useRuntimeContext,
+} from '../../../../apps/studio/src/ui/data/runtime-context.js';
 import { createElement, renderToStaticMarkup } from '../../../../apps/studio/src/ui/testing.js';
 import { createClientFixture } from './client-fixture.js';
 
@@ -153,5 +159,102 @@ describe('DiagnosticsTrigger 真实检查状态', () => {
     expect(warningOnly).toContain(interpolate(messages.status.warnings, { count: 1 }));
     expect(warningOnly).toContain('data-check-state="warning"');
     expect(warningOnly).toContain('data-tone="warning"');
+  });
+});
+
+describe('AuthGate 与 SiteThemePanel 与 RuntimeContext', () => {
+  it('AuthGate 未初始化渲染首次设密向导，含可选初始化码输入框', () => {
+    const html = renderToStaticMarkup(
+      createElement(AuthGate, {
+        client: createClientFixture(),
+        initialized: false,
+        setupCodeRequired: true,
+        onAuthenticated: () => undefined,
+      }),
+    );
+    expect(html).toContain('data-psb="auth-setup-gate"');
+    expect(html).toContain('data-psb="auth-setup-code"');
+    expect(html).toContain('data-psb="auth-setup-password"');
+    expect(html).toContain('data-psb="auth-setup-confirm"');
+    expect(html).toContain('data-psb="auth-setup-submit"');
+  });
+
+  it('AuthGate 已初始化渲染登录门，含 429 锁定倒计时提示与会话过期提示', () => {
+    const lockedHtml = renderToStaticMarkup(
+      createElement(AuthGate, {
+        client: createClientFixture(),
+        initialized: true,
+        setupCodeRequired: false,
+        initialLockRetryAfterSec: 120,
+        onAuthenticated: () => undefined,
+      }),
+    );
+    expect(lockedHtml).toContain('data-psb="auth-login-gate"');
+    expect(lockedHtml).toContain('data-psb="auth-locked-alert"');
+    expect(lockedHtml).toContain('120');
+    expect(lockedHtml).toContain('disabled=""');
+
+    const expiredHtml = renderToStaticMarkup(
+      createElement(AuthGate, {
+        client: createClientFixture(),
+        initialized: true,
+        setupCodeRequired: false,
+        sessionExpired: true,
+        onAuthenticated: () => undefined,
+      }),
+    );
+    expect(expiredHtml).toContain('data-psb="auth-session-expired"');
+    expect(expiredHtml).toContain(messages.auth.sessionExpired);
+  });
+
+  it('SiteThemePanel 渲染 5 维外观控件并高亮当前选中项', () => {
+    const html = renderToStaticMarkup(
+      createElement(SiteThemePanel, {
+        value: {
+          palette: 'paper',
+          fontPair: 'serif-editorial',
+          radiusTier: 'round',
+          buttonKit: 'monolith-slab',
+          scalePreset: 'display',
+        },
+        onChange: () => undefined,
+      }),
+    );
+    expect(html).toContain('data-psb="site-theme-panel"');
+    expect(html).toContain('data-psb="site-theme-palette-paper"');
+    expect(html).toContain('data-psb="site-theme-font-serif-editorial"');
+    expect(html).toContain('data-psb="site-theme-button-monolith-slab"');
+    expect(html).toContain('aria-pressed="true"');
+  });
+
+  it('RuntimeContext 默认回落桌面模式，RuntimeProvider 可切换为 server', () => {
+    function Probe() {
+      const ctx = useRuntimeContext();
+      return createElement('span', {
+        'data-runtime': ctx.runtimeMode,
+        'data-auth': ctx.authMode,
+      });
+    }
+    const defaultHtml = renderToStaticMarkup(createElement(Probe));
+    expect(defaultHtml).toContain('data-runtime="desktop"');
+    expect(defaultHtml).toContain('data-auth="desktop-token"');
+
+    const serverHtml = renderToStaticMarkup(
+      createElement(
+        RuntimeProvider,
+        {
+          value: {
+            runtimeMode: 'server',
+            authMode: 'server-session',
+            authenticated: true,
+            initialized: true,
+            onLogout: () => Promise.resolve(),
+          },
+        },
+        createElement(Probe),
+      ),
+    );
+    expect(serverHtml).toContain('data-runtime="server"');
+    expect(serverHtml).toContain('data-auth="server-session"');
   });
 });

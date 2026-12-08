@@ -32,6 +32,8 @@ import {
   moveMember,
   removeMember,
   setCover,
+  setCustomFields,
+  setSceneNote,
 } from '../../../../apps/studio/src/ui/features/series-editor/series-editor-model.js';
 import type { SeriesDraft } from '../../../../apps/studio/src/ui/features/series-editor/series-editor-model.js';
 import { interpolate, zhCNMessages } from '../../../../apps/studio/src/ui/app/messages.js';
@@ -393,5 +395,85 @@ describe('草稿解析与顺序运算', () => {
     const swapped: SeriesDraft = { ...DRAFT, members: [ASSET_B, ASSET_A, ASSET_C] };
     expect(isDirty(swapped, DRAFT)).toBe(true);
     expect(isDirty(DRAFT, DRAFT)).toBe(false);
+  });
+
+  it('sceneNotes（纯 string）与 customFields 的草稿解析、修改、移出清理与增量补丁', () => {
+    const loaded = draftFromFrontmatter({
+      kind: 'series',
+      title: '潮汐',
+      members: [ASSET_A, ASSET_B],
+      coverAssetId: null,
+      sceneNotes: { [ASSET_A]: '日出前第一帧' },
+      customFields: [{ key: 'camera', label: '机身', value: 'M11' }],
+    });
+    expect(loaded?.sceneNotes).toEqual({ [ASSET_A]: '日出前第一帧' });
+    expect(loaded?.customFields).toEqual([{ key: 'camera', label: '机身', value: 'M11' }]);
+
+    const noted = setSceneNote(DRAFT, ASSET_B, '海雾漫过堤岸');
+    expect(isDirty(noted, DRAFT)).toBe(true);
+    expect(buildPatch(noted, DRAFT)).toEqual({ sceneNotes: { [ASSET_B]: '海雾漫过堤岸' } });
+
+    const cleared = setSceneNote(noted, ASSET_B, '');
+    expect(isDirty(cleared, DRAFT)).toBe(false);
+
+    // 移出成员时同步清理该成员的 sceneNote
+    const removed = removeMember(noted, ASSET_B);
+    expect(removed.sceneNotes).toEqual({});
+
+    const fielded = setCustomFields(DRAFT, [{ key: 'year', label: '年份', value: '2026' }]);
+    expect(isDirty(fielded, DRAFT)).toBe(true);
+    expect(buildPatch(fielded, DRAFT)).toEqual({
+      customFields: [{ key: 'year', label: '年份', value: '2026' }],
+    });
+  });
+
+  it('视图渲染 sceneNotes 输入框、customFields、成员缩略图灯箱触发器、只读 EXIF（无 GPS）与折叠文件信息', () => {
+    const html = renderView(
+      baseProps(
+        readyState({
+          draft: {
+            ...DRAFT,
+            sceneNotes: { [ASSET_A]: '山脊晨雾' },
+            customFields: [{ key: 'medium', label: '媒材', value: '收藏级微喷' }],
+          },
+        }),
+        {
+          assets: [
+            {
+              id: ASSET_A,
+              title: '潮汐之间 01',
+              path: 'assets/originals/a1.jpg',
+              sha256: 'a'.repeat(64),
+              exif: {
+                capturedAt: '2026-06-01T06:00:00Z',
+                camera: 'GFX 100S',
+                lens: 'GF 45mm',
+                focalLength: '45mm',
+                aperture: 'f/4',
+                shutter: '1/125s',
+                iso: 200,
+                location: { lat: 29.8683, lon: 121.544 },
+                readOk: true,
+              },
+              locationName: { 'zh-CN': '宁波东钱湖' },
+            },
+            ...ASSETS.slice(1),
+          ],
+          onSceneNoteChange: () => undefined,
+          onCustomFieldsChange: () => undefined,
+        },
+      ),
+    );
+    expect(html).toContain('data-psb="series-thumb-zoom"');
+    expect(html).toContain('data-psb="series-scene-note"');
+    expect(html).toContain('value="山脊晨雾"');
+    expect(html).toContain('data-psb="series-custom-fields"');
+    expect(html).toContain('value="收藏级微喷"');
+    expect(html).toContain('GFX 100S');
+    expect(html).toContain('宁波东钱湖');
+    expect(html).not.toContain('29.8683');
+    expect(html).not.toContain('121.544');
+    expect(html).toMatch(/<details[^>]*data-psb="series-file-info"[^>]*>/);
+    expect(html).not.toMatch(/<details[^>]*data-psb="series-file-info"[^>]*open/);
   });
 });

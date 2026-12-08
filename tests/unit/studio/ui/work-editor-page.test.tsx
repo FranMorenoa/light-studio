@@ -31,8 +31,12 @@ const CLEAN: WorkEditorViewState = {
   status: 'ready',
   title: '山径八帧',
   body: BODY,
+  textValue: '清晨山脊上的微光。',
+  customFields: [{ key: 'year', label: '年份', value: '2026' }],
   savedTitle: '山径八帧',
   savedBody: BODY,
+  savedTextValue: '清晨山脊上的微光。',
+  savedCustomFields: [{ key: 'year', label: '年份', value: '2026' }],
   saving: false,
   outcome: null,
 };
@@ -45,6 +49,20 @@ const MEDIA: WorkEditorMedia = {
     mime: 'image/jpeg',
     path: 'photos/2026/ridge-08.jpg',
     sha256: 'a'.repeat(64),
+    exif: {
+      capturedAt: '2026-05-01T08:15:00Z',
+      camera: 'Nikon Z8',
+      lens: 'NIKKOR Z 50mm f/1.2',
+      focalLength: '50mm',
+      aperture: 'f/2.8',
+      shutter: '1/500s',
+      iso: 100,
+      location: { lat: 30.2741, lon: 120.1551 },
+      readOk: true,
+    },
+    params: [{ key: 'film', label: '胶片模拟', value: '标准', source: 'manual' }],
+    locationName: { 'zh-CN': '杭州西湖' },
+    assetText: { 'zh-CN': '素材原始附注' },
   },
   strip: [
     { workId: WORK_ID, title: '山径八帧', assetId: ASSET_ID, current: true },
@@ -66,6 +84,8 @@ function renderView(
         ...(media === undefined ? {} : { media }),
         onTitleChange: () => undefined,
         onBodyChange: () => undefined,
+        onTextChange: () => undefined,
+        onCustomFieldsChange: () => undefined,
         onSave: () => undefined,
       }),
     ),
@@ -116,7 +136,7 @@ describe('WorkEditorView 就绪态', () => {
     expect(html).toContain('山与雾');
   });
 
-  it('照片信息只读展示现有字段：尺寸、格式、文件、校验和；并说明没有 EXIF', () => {
+  it('照片信息只读展示尺寸、格式、文件、校验和与拍摄参数（不含内部接口术语）', () => {
     const html = renderView(CLEAN);
     expect(html).toContain(TEXT.photoInfoTitle);
     expect(html).toContain(TEXT.metaSize);
@@ -127,7 +147,13 @@ describe('WorkEditorView 就绪态', () => {
     expect(html).toContain('photos/2026/ridge-08.jpg');
     expect(html).toContain(TEXT.metaChecksum);
     expect(html).toContain('aaaaaaaaaaaaaaaa…');
-    expect(html).toContain(TEXT.photoInfoHint);
+    expect(html).not.toContain('素材接口');
+    expect(html).not.toContain('asset API');
+    if (!TEXT.photoInfoHint.includes('素材接口')) {
+      expect(html).toContain(TEXT.photoInfoHint);
+    } else {
+      expect(html).toContain('只读');
+    }
   });
 
   it('找不到素材时照片台与照片信息都给出占位说明，而不是伪造字段', () => {
@@ -197,6 +223,39 @@ describe('WorkEditorView 就绪态', () => {
     expect(schema).toContain(TEXT.errorKinds.precondition);
     expect(schema).toContain('content/works/01JD8Q2W3X4Y5Z6A7B8C9DZZZZ.md');
   });
+
+  it('支持 Work.text、Work.customFields、灯箱放大按钮、只读 EXIF/地点与默认折叠「文件信息」', () => {
+    const html = renderView(CLEAN);
+    expect(html).toContain('data-psb="work-editor-zoom"');
+    expect(html).toContain('id="work-editor-text"');
+    expect(html).toContain('清晨山脊上的微光。');
+    expect(html).toContain('data-psb="work-custom-fields"');
+    expect(html).toContain('data-psb="work-custom-field-add"');
+    expect(html).toContain('value="year"');
+    expect(html).toContain('value="年份"');
+    expect(html).toContain('value="2026"');
+    // 只读 EXIF 与只读地点/附注，绝不输出 GPS 经纬度
+    expect(html).toContain('data-psb="work-editor-exif"');
+    expect(html).toContain('Nikon Z8');
+    expect(html).toContain('杭州西湖');
+    expect(html).toContain('素材原始附注');
+    expect(html).not.toContain('30.2741');
+    expect(html).not.toContain('120.1551');
+    // 文件信息默认折叠（<details> 不带 open 属性）
+    expect(html).toMatch(/<details[^>]*data-psb="work-file-info"[^>]*>/);
+    expect(html).not.toMatch(/<details[^>]*data-psb="work-file-info"[^>]*open/);
+    expect(html).toContain('文件信息');
+
+    // 修改 textValue 或 customFields 应触发脏标记
+    const dirtyText = renderView({ ...CLEAN, textValue: '改后的说明' });
+    expect(dirtyText).toContain('data-state="dirty"');
+
+    const dirtyFields = renderView({
+      ...CLEAN,
+      customFields: [{ key: 'year', label: '年份', value: '2027' }],
+    });
+    expect(dirtyFields).toContain('data-state="dirty"');
+  });
 });
 
 describe('WorkEditorView 读取失败与语言', () => {
@@ -232,6 +291,7 @@ describe('WorkEditorView 读取失败与语言', () => {
     expect(html).toContain(text.dirty);
     expect(html).toContain(`>${text.save}</button>`);
     expect(html).toContain(text.photoInfoTitle);
+    expect(html).not.toContain('asset API');
     expect(html).not.toContain(TEXT.dirty);
   });
 });

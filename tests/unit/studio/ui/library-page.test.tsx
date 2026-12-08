@@ -21,8 +21,11 @@ import type {
   LibraryViewProps,
 } from '../../../../apps/studio/src/ui/features/library/LibraryPage.js';
 import {
+  buildExifRows,
   filterAssets,
+  hasExifData,
   isUsed,
+  pickLocalizedText,
 } from '../../../../apps/studio/src/ui/features/library/library-filter.js';
 import {
   interpolate,
@@ -48,6 +51,23 @@ const ALLEY: AssetSummaryView = {
   height: 800,
   sha256: 'aa71f0f1e6e4a2d8c3b0a9f8e7d6c5b4a39281706f5e4d3c2b1a0987654321fe',
   title: '巷口',
+  exif: {
+    capturedAt: '2026-05-01T10:30:00Z',
+    camera: 'Leica M11',
+    lens: 'Summilux 35mm',
+    focalLength: '35mm',
+    aperture: 'f/2.0',
+    shutter: '1/250s',
+    iso: 160,
+    location: { lat: 31.2304, lon: 121.4737 },
+    readOk: true,
+  },
+  params: [
+    { key: 'camera', label: '相机', value: 'Leica M11', source: 'exif' },
+    { key: 'film', label: '预设', value: 'Kodak Portra', source: 'manual' },
+  ],
+  locationName: { 'zh-CN': '上海外滩' },
+  text: { 'zh-CN': '清晨光影' },
 };
 const TIDE: AssetSummaryView = {
   id: '01JCQK5M7N9P2R4T6V8W0X8B',
@@ -194,6 +214,59 @@ describe('filterAssets 过滤规则（纯函数）', () => {
     expect(isUsed({ singleWorkId: null, seriesWorkIds: ['w'] })).toBe(true);
     expect(isUsed({ singleWorkId: null, seriesWorkIds: [] })).toBe(false);
   });
+
+  it('EXIF 状态筛选与引用状态筛选：准确区分有参数/缺参数与已引用/未引用', () => {
+    expect(hasExifData(ALLEY)).toBe(true);
+    expect(hasExifData(TIDE)).toBe(false);
+    expect(filterAssets(assets, '', 'all', 'has-exif').map((a) => a.id)).toEqual([ALLEY.id]);
+    expect(filterAssets(assets, '', 'all', 'missing-exif').map((a) => a.id)).toEqual([
+      TIDE.id,
+      CLIP.id,
+    ]);
+    const usageById = {
+      [ALLEY.id]: { singleWorkId: 'w1', seriesWorkIds: [] },
+    };
+    expect(filterAssets(assets, '', 'all', 'all', 'used', usageById).map((a) => a.id)).toEqual([
+      ALLEY.id,
+    ]);
+    expect(filterAssets(assets, '', 'all', 'all', 'unused', usageById).map((a) => a.id)).toEqual([
+      TIDE.id,
+      CLIP.id,
+    ]);
+  });
+
+  it('buildExifRows：缺省或 readOk=false 回落「未知」，且绝不输出 GPS 经纬度', () => {
+    const valid = buildExifRows(ALLEY.exif, '未知');
+    expect(valid).toEqual([
+      { key: 'capturedAt', value: '2026-05-01T10:30:00Z' },
+      { key: 'camera', value: 'Leica M11' },
+      { key: 'lens', value: 'Summilux 35mm' },
+      { key: 'focalLength', value: '35mm' },
+      { key: 'aperture', value: 'f/2.0' },
+      { key: 'shutter', value: '1/250s' },
+      { key: 'iso', value: '160' },
+    ]);
+    const serialized = JSON.stringify(valid);
+    expect(serialized).not.toContain('31.2304');
+    expect(serialized).not.toContain('121.4737');
+
+    const failed = buildExifRows(
+      {
+        capturedAt: '2026-05-01',
+        camera: 'Sony',
+        lens: null,
+        focalLength: null,
+        aperture: null,
+        shutter: null,
+        iso: null,
+        location: null,
+        readOk: false,
+      },
+      '未知',
+    );
+    expect(failed.every((row) => row.value === '未知')).toBe(true);
+    expect(pickLocalizedText({ 'zh-CN': '上海外滩' }, 'zh-CN')).toBe('上海外滩');
+  });
 });
 
 describe('LibraryView 详情卡', () => {
@@ -224,6 +297,15 @@ describe('LibraryView 详情卡', () => {
     expect(html).toContain('巷口');
     expect(html).toContain('潮汐之间');
     expect(html).not.toContain(TEXT.usageNone);
+    // 只读 EXIF、展示参数与只读地点/说明渲染，且绝不泄露 GPS 经纬度
+    expect(html).toContain('Leica M11');
+    expect(html).toContain('Summilux 35mm');
+    expect(html).toContain('Kodak Portra');
+    expect(html).toContain('手工补充');
+    expect(html).toContain('上海外滩');
+    expect(html).toContain('清晨光影');
+    expect(html).not.toContain('31.2304');
+    expect(html).not.toContain('121.4737');
   });
 
   it('未被引用的素材显示 usageNone；未知作品 id 回落显示 id 本身', () => {
@@ -322,6 +404,47 @@ describe('LibraryView 多选建组照', () => {
     const failed = renderView(baseProps({ selectedIds: [ALLEY.id], createError: 'precondition' }));
     expect(failed).toContain(TEXT.createFailed);
     expect(failed).toContain('role="alert"');
+  });
+
+  it('批量操作条：仅选中 1 张时启用「建单图作品」，有选中时启用「加入合集」', () => {
+    const one = renderView(
+      baseProps({
+        selectedIds: [ALLEY.id],
+        onCreateSingle: () => undefined,
+        onOpenCollectionPicker: () => undefined,
+      }),
+    );
+    expect(one).toContain('data-psb="library-create-single"');
+    expect(one).not.toMatch(/data-psb="library-create-single"[^>]*disabled/);
+    expect(one).toContain('data-psb="library-assign-collection"');
+    expect(one).not.toMatch(/data-psb="library-assign-collection"[^>]*disabled/);
+
+    const two = renderView(
+      baseProps({
+        selectedIds: [ALLEY.id, TIDE.id],
+        onCreateSingle: () => undefined,
+        onOpenCollectionPicker: () => undefined,
+      }),
+    );
+    expect(two).toMatch(/data-psb="library-create-single"[^>]*disabled/);
+    expect(two).not.toMatch(/data-psb="library-assign-collection"[^>]*disabled/);
+  });
+
+  it('一键补扫相机参数按钮与四计数回显', () => {
+    const html = renderView(
+      baseProps({
+        onRescanExif: () => undefined,
+        rescanState: {
+          phase: 'done',
+          result: { scanned: 5, updated: 3, skipped: 1, failed: 1, updatedIds: [TIDE.id] },
+        },
+      }),
+    );
+    expect(html).toContain('data-psb="library-rescan-exif"');
+    expect(html).toContain(TEXT.rescanExif);
+    expect(html).toContain(
+      interpolate(TEXT.rescanExifDone, { scanned: 5, updated: 3, skipped: 1, failed: 1 }),
+    );
   });
 });
 
