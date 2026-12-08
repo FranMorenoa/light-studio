@@ -1,0 +1,131 @@
+/*
+ * @psb/ui-kit 基础令牌桥与全局暗房约束（从 ui-kit.css 拆出）。
+ */
+
+.psb-theme,
+.psb-theme *,
+.psb-theme *::before,
+.psb-theme *::after,
+.psb-dialog-portal,
+.psb-dialog-portal *,
+.psb-dialog-portal *::before,
+.psb-dialog-portal *::after {
+  box-sizing: border-box;
+}
+
+/* 工作台占满窗口：>=900x600 时 body 不滚动，侧栏 / 主区 / 抽屉各自滚动。 */
+html:has(.psb-theme),
+body:has(.psb-theme) {
+  margin: 0;
+  background-color: var(--psb-bg, #18191d);
+}
+
+.psb-theme {
+  min-height: 100vh;
+  background-color: var(--psb-bg);
+  color: var(--psb-text);
+  font-family: var(--psb-font-sans);
+  font-size: var(--psb-text-body);
+  line-height: var(--psb-leading-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+.psb-theme :focus-visible,
+.psb-dialog-portal :focus-visible {
+  outline: none;
+  box-shadow: var(--psb-focus);
+}
+
+/* 全工作台定制 8px 暗色细滚动条，消除 Windows 原生白色滚动条割裂 */
+.psb-theme ::-webkit-scrollbar,
+.psb-dialog-portal ::-webkit-scrollbar {
+  width: var(--psb-scrollbar-size, 8px);
+  height: var(--psb-scrollbar-size, 8px);
+}
+
+.psb-theme ::-webkit-scrollbar-track,
+.psb-dialog-portal ::-webkit-scrollbar-track {
+  background: var(--psb-scrollbar-track, transparent);
+}
+
+.psb-theme ::-webkit-scrollbar-thumb,
+.psb-dialog-portal ::-webkit-scrollbar-thumb {
+  background: var(--psb-scrollbar-thumb, rgb(255 255 255 / 18%));
+  border-radius: var(--psb-radius-pill, 999px);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.psb-theme ::-webkit-scrollbar-thumb:hover,
+.psb-dialog-portal ::-webkit-scrollbar-thumb:hover {
+  background: var(--psb-scrollbar-thumb-hover, rgb(255 255 255 / 32%));
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.psb-theme ::-webkit-scrollbar-corner,
+.psb-dialog-portal ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .psb-theme,
+  .psb-theme *,
+  .psb-dialog-portal,
+  .psb-dialog-portal * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--psb-scrollbar-thumb) var(--psb-scrollbar-track);
+  }
+}
+
+@media (min-width: 900px) and (min-height: 600px) {
+  html:has(.psb-theme),
+  body:has(.psb-theme),
+  body:has(.psb-theme) > #root {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .psb-theme {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+}
+
+/* 仅供读屏的可访问文本：视觉上不占位，但进入无障碍树。 */
+.psb-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  border: 0;
+  white-space: nowrap;
+}
+
+/* 默认移出视口，键盘聚焦时落回左上角；不参与视觉布局。 */
+.psb-skip-link {
+  position: absolute;
+  top: -48px;
+  left: 8px;
+  z-index: var(--psb-z-toast);
+  padding: 8px 14px;
+  color: var(--psb-accent);
+  background-color: var(--psb-surface-raised);
+  border: 1px solid var(--psb-accent-line);
+  border-radius: var(--psb-radius-sm);
+  font-size: var(--psb-text-note);
+  text-decoration: none;
+}
+
+.psb-skip-link:focus-visible {
+  top: 8px;
+}
+
+/* 主区由跳过链接程序化聚焦；整块区域不需要焦点环。 */
+.psb-main:focus {
+  outline: none;
+}

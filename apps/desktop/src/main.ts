@@ -18,6 +18,7 @@
  * 点击唤回窗口。托盘与通知的失败一律只记日志，不阻断主流程。
  */
 import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
 import type { ChildProcess } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -156,6 +157,13 @@ ipcMain.handle('psb:directory:pick', (event) =>
   pickDirectory(BrowserWindow.fromWebContents(event.sender) ?? undefined, '选择照片文件夹'),
 );
 ipcMain.handle('psb:project:open', (_event, root: unknown) => openProject(root));
+// 阶段 3-1 顶栏与启动页最近站点管理：严格白名单具名通道。
+ipcMain.handle('psb:project:recent', () => getRecentProjectsForUi());
+ipcMain.handle('psb:project:switch', (event, root: unknown) => switchProject(event, root));
+ipcMain.handle('psb:site:new-from-app', () => {
+  showLauncher();
+  return { ok: true };
+});
 // 首启启动页（W16 F1-03 / ADR-0088 D-245）：新建与打开是两个独立通道。
 ipcMain.handle('psb:site:create', (event, siteTemplate: unknown) =>
   createSiteFromLauncher(event, siteTemplate),
@@ -421,13 +429,82 @@ async function restartSession(projectRoot: string): Promise<void> {
   stopRunning();
   session = null;
   for (const win of BrowserWindow.getAllWindows()) {
-    win.destroy();
+    if (win !== launcherWindow) {
+      win.destroy();
+    }
   }
   try {
     await startSession(projectRoot);
   } catch (error: unknown) {
     failStartup(error);
   }
+}
+
+export interface RecentProjectSummary {
+  readonly root: string;
+  readonly name: string;
+  readonly openedAt: string;
+}
+
+/** 读取最近站点并附带可读站点名称（project.json 中 site.name 优先，缺省回退目录名）。 */
+async function getRecentProjectsForUi(): Promise<RecentProjectSummary[]> {
+  const valid = await readValidRecent();
+  const summaries: RecentProjectSummary[] = [];
+  for (const entry of valid) {
+    let siteName = basename(entry.root);
+    try {
+      const raw = await readFile(join(entry.root, 'project.json'), 'utf8');
+      const parsed = JSON.parse(raw) as { site?: { name?: unknown } };
+      if (typeof parsed.site?.name === 'string' && parsed.site.name.trim().length > 0) {
+        siteName = parsed.site.name.trim();
+      }
+    } catch {
+      // 回退目录名
+    }
+    summaries.push({ root: entry.root, name: siteName, openedAt: entry.openedAt });
+  }
+  return summaries;
+}
+
+/** 启动页/工作台统一切换入口：严格校验目标仍为有效项目根并防重入。 */
+async function switchProject(
+  event: IpcMainInvokeEvent,
+  root: unknown,
+): Promise<{ ok: boolean; message?: string }> {
+  if (booting) {
+    return { ok: false, message: '正在切换站点，请稍候。' };
+  }
+  if (typeof root !== 'string' || root.trim().length === 0) {
+    return { ok: false, message: '无效的站点路径。' };
+  }
+  const abs = resolve(root);
+  if (!(await isProjectRootDir(abs))) {
+    return {
+      ok: false,
+      message: '该站点目录已失效或缺少 project.json，请选择其他站点。',
+    };
+  }
+  const senderWindow = BrowserWindow.fromWebContents(event.sender);
+  const fromLauncher = launcherWindow !== null && senderWindow === launcherWindow;
+  if (!fromLauncher && state.projectRoot !== null && resolve(state.projectRoot) === abs) {
+    showMainWindow();
+    return { ok: true };
+  }
+  if (fromLauncher && session === null) {
+    const result = await enterSessionFromLauncher(abs);
+    if (result.ok) {
+      return { ok: true };
+    }
+    return {
+      ok: false,
+      message: result.canceled ? '操作已取消。' : result.message,
+    };
+  }
+  await restartSession(abs);
+  if (fromLauncher) {
+    closeLauncher();
+  }
+  return { ok: true };
 }
 
 /** 显示启动页（已存在则唤到前台）；主窗口出现后由 `closeLauncher` 销毁。 */
@@ -505,14 +582,24 @@ async function openSiteFromLauncher(event: IpcMainInvokeEvent): Promise<CreateSi
   return await enterSessionFromLauncher(root);
 }
 
-/** 启动页两条路径的收尾：会话成功才销毁启动页；失败保留界面并可继续操作。 */
+/** 启动页两条路径的收尾：若已有主会话先停旧树与旧窗；会话成功才销毁启动页。 */
 async function enterSessionFromLauncher(root: string): Promise<CreateSiteResult> {
+  const previousRoot = state.projectRoot;
+  if (running !== null) {
+    stopRunning();
+    session = null;
+    for (const win of BrowserWindow.getAllWindows()) {
+      if (win !== launcherWindow) {
+        win.destroy();
+      }
+    }
+  }
   try {
     await startSession(root);
   } catch (error: unknown) {
     stopRunning();
     session = null;
-    state.projectRoot = null;
+    state.projectRoot = previousRoot;
     return {
       ok: false,
       canceled: false,
@@ -628,9 +715,11 @@ async function handleSecondInstance(argv: readonly string[]): Promise<void> {
   showMainWindow();
 }
 
-/** 托盘与第二实例共用的前台动作：隐藏/最小化的窗口先恢复再聚焦。 */
+/** 托盘与第二实例共用的前台动作：隐藏/最小化的窗口先恢复再聚焦（优先主窗口）。 */
 function showMainWindow(): void {
-  const win = BrowserWindow.getAllWindows()[0];
+  const win =
+    BrowserWindow.getAllWindows().find((item) => item !== launcherWindow) ??
+    BrowserWindow.getAllWindows()[0];
   if (win === undefined) {
     return;
   }
@@ -716,7 +805,7 @@ async function refreshTrayMenu(): Promise<void> {
  * 通知不可用或创建失败只记日志，返回 false。
  */
 function notifyBuildDone(): boolean {
-  const win = BrowserWindow.getAllWindows()[0];
+  const win = BrowserWindow.getAllWindows().find((item) => item !== launcherWindow);
   if (win !== undefined && win.isVisible() && !win.isMinimized()) {
     return false;
   }

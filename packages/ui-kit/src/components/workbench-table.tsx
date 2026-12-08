@@ -144,8 +144,8 @@ export function WorkbenchTable(props: WorkbenchTableProps): ReactElement {
                         <button
                           className={
                             action.tone === 'danger'
-                              ? 'psb-button psb-button--ghost psb-button--danger psb-button--sm'
-                              : 'psb-button psb-button--ghost psb-button--sm'
+                              ? 'psb-button psb-button--subtle psb-button--danger psb-button--sm'
+                              : 'psb-button psb-button--subtle psb-button--sm'
                           }
                           data-action={action.key}
                           data-psb="table-row-action"

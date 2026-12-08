@@ -1,9 +1,8 @@
 /**
- * AppShell——工作台外壳：192px 侧栏（品牌 + 分组导航 + 状态条）、独立滚动主区、
- * 可选诊断抽屉。
+ * AppShell——工作台外壳：可选 40px 一体化顶栏 + 192px 侧栏 + 独立滚动主区 + 可选诊断抽屉。
  *
- * 列宽与行高全部走 `workbench-theme.css` 的布局角色，不写内联 grid；抽屉在
- * ≥1366px 推挤主区、<1366px 覆盖（CSS 断点），组件只负责开合语义。
+ * 列宽与行高全部走 `workbench-theme.css` 与 `styles/layout.css` 的布局角色；
+ * 抽屉在 >=1366px 推挤主区、<1366px 覆盖（CSS 断点），组件只负责开合语义。
  */
 import type { MouseEvent, ReactElement, ReactNode } from 'react';
 
@@ -21,6 +20,10 @@ function focusMain(event: MouseEvent<HTMLAnchorElement>): void {
 }
 
 export interface AppShellProps {
+  /** 40px 顶栏内容（一体化无框桌面壳与浏览器工作台共用）；不传保持无顶栏旧布局。 */
+  readonly topbar?: ReactNode;
+  /** 是否处于桌面无框外壳环境（右侧预留 ~140px 避让 Windows 窗口按钮）。 */
+  readonly desktopShell?: boolean;
   readonly brand?: ReactNode;
   readonly nav: ReactNode;
   readonly status?: ReactNode;
@@ -37,18 +40,29 @@ export interface AppShellProps {
 }
 
 export function AppShell(props: AppShellProps): ReactElement {
-  const { aside, drawerOpen = false } = props;
+  const { aside, brand, desktopShell = false, drawerOpen = false, topbar } = props;
   return (
     <div
       className="psb-app-shell"
+      data-desktop-shell={desktopShell ? 'true' : undefined}
       data-drawer={aside === undefined ? 'none' : drawerOpen ? 'open' : 'closed'}
       data-psb="app-shell"
+      data-topbar={topbar === undefined ? undefined : 'true'}
     >
       <a className="psb-skip-link" href="#psb-main-content" onClick={focusMain}>
         {props.skipLabel ?? '跳到主内容'}
       </a>
-      <aside className="psb-sidebar" data-psb="sidebar">
-        <div className="psb-brand">{props.brand}</div>
+      {topbar === undefined ? null : (
+        <header className="psb-topbar" data-psb="topbar">
+          {topbar}
+        </header>
+      )}
+      <aside
+        className="psb-sidebar"
+        data-has-brand={brand === undefined ? 'false' : 'true'}
+        data-psb="sidebar"
+      >
+        {brand === undefined ? null : <div className="psb-brand">{brand}</div>}
         <nav className="psb-sidebar-nav">{props.nav}</nav>
         {props.status === undefined ? null : (
           <div className="psb-sidebar-status">{props.status}</div>

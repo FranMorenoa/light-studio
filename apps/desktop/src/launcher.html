@@ -11,27 +11,95 @@
     <link rel="stylesheet" href="launcher.css" />
   </head>
   <body>
-    <main class="launcher">
-      <header class="launcher__header">
-        <h1 class="launcher__title">摄影建站工具</h1>
-        <p class="launcher__lead">从空文件夹开始建一个站点，或打开已有的站点文件夹。</p>
-      </header>
-
-      <label class="launcher__choice">
-        网站搭配
-        <select id="site-template">
-          <option value="blank">空白站</option>
-          <option value="photography-portfolio">摄影作品集</option>
-        </select>
-      </label>
-      <div class="launcher__actions">
-        <button id="create" class="button button--primary" type="button">新建站点</button>
-        <button id="open" class="button" type="button">打开站点</button>
+    <header class="launcher-bar">
+      <div class="launcher-bar__brand">
+        <span class="ps-mark" aria-hidden="true">PS</span>
+        <span class="launcher-bar__title">摄影建站工具</span>
       </div>
+    </header>
 
-      <p id="status" class="launcher__status" role="status" aria-live="polite"></p>
-      <p id="error" class="launcher__error" role="alert" hidden></p>
+    <main class="launcher-shell">
+      <section class="launcher-pane launcher-pane--recents" aria-labelledby="recents-heading">
+        <div class="launcher-pane__head">
+          <h2 id="recents-heading" class="launcher-pane__title">最近站点</h2>
+          <p class="launcher-pane__sub">点击直达上次打开的站点</p>
+        </div>
+
+        <ul id="recent-list" class="recent-list" aria-label="最近打开的站点"></ul>
+        <div id="recent-empty" class="recent-empty">
+          <p>暂无最近站点记录</p>
+          <p class="recent-empty__hint">可打开电脑里已有的站点目录，或在右侧新建。</p>
+        </div>
+
+        <div class="launcher-pane__foot">
+          <button id="open" class="btn btn--secondary" type="button">打开站点</button>
+        </div>
+      </section>
+
+      <section class="launcher-pane launcher-pane--create" aria-labelledby="create-heading">
+        <div class="launcher-pane__head">
+          <h1 id="create-heading" class="launcher-pane__title launcher-pane__title--main">
+            新建站点
+          </h1>
+          <p class="launcher-pane__sub">选择搭配后挑一个空文件夹即可开始</p>
+        </div>
+
+        <label class="sr-only" for="site-template">网站搭配</label>
+        <select id="site-template" class="sr-only" tabindex="-1">
+          <option value="photography-portfolio" selected>摄影作品集</option>
+          <option value="blank">空白站</option>
+        </select>
+
+        <div class="starter-grid" role="group" aria-label="网站搭配选择">
+          <button
+            class="starter-card"
+            type="button"
+            data-template="photography-portfolio"
+            aria-pressed="true"
+          >
+            <div class="starter-art starter-art--portfolio" aria-hidden="true">
+              <div class="art-bar"></div>
+              <div class="art-hero"></div>
+              <div class="art-cols">
+                <span class="art-tile"></span>
+                <span class="art-tile"></span>
+              </div>
+            </div>
+            <div class="starter-meta">
+              <div class="starter-meta__row">
+                <strong class="starter-meta__name">摄影作品集</strong>
+                <span class="starter-badge">默认推荐</span>
+              </div>
+              <p class="starter-meta__desc">含首页、展列、关于与联系</p>
+            </div>
+          </button>
+
+          <button class="starter-card" type="button" data-template="blank" aria-pressed="false">
+            <div class="starter-art starter-art--blank" aria-hidden="true">
+              <div class="art-blank-box">+</div>
+            </div>
+            <div class="starter-meta">
+              <div class="starter-meta__row">
+                <strong class="starter-meta__name">空白站</strong>
+              </div>
+              <p class="starter-meta__desc">仅含首页骨架，自由搭建</p>
+            </div>
+          </button>
+        </div>
+
+        <div class="launcher-feedback">
+          <p id="status" class="launcher-status" role="status" aria-live="polite"></p>
+          <p id="error" class="launcher-error" role="alert" hidden></p>
+        </div>
+
+        <div class="launcher-pane__foot launcher-pane__foot--end">
+          <button id="create" class="btn btn--primary" type="button">
+            新建站点 · 选择空文件夹
+          </button>
+        </div>
+      </section>
     </main>
+
     <script src="launcher.js"></script>
   </body>
 </html>

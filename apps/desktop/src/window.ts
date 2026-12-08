@@ -1,38 +1,83 @@
 /**
- * 主窗口与菜单（ADR-0028 / D-150 的安全基线都在这里）。
+ * 主窗口与无框一体化外壳配置（ADR-0028 / D-150 安全基线 + 阶段 3-1 40px 顶栏）。
  *
- * D-150：`contextIsolation` / `sandbox` 开、`nodeIntegration` 关；新开窗口一律 deny；
- * 导航只放行本机 UI 这一个源。preload 是
- * `src/preload.cjs`（纯 CJS——探针实测沙箱 preload 不走 Node 的类型剥离，见
- * ADR-0028 执行记录），构建时被 sync-preload.mjs 拷进 dist，与本文件同目录。
+ * - D-150：`contextIsolation` / `sandbox` 开、`nodeIntegration` 关；新开窗口一律 deny；
+ *   导航只放行本机 UI 这一个源。preload 是 `src/preload.cjs`。
+ * - 阶段 3-1：移除原生「文件 / 视图」菜单条，采用 `titleBarStyle: 'hidden'` +
+ *   `40px` 暗房 `titleBarOverlay`（保留 Windows 原生最小化/最大化/关闭按钮及贴靠），
+ *   通过 `before-input-event` 保留 `Ctrl+R` / `F12` / `Ctrl+O` 快捷键。
  */
 import { fileURLToPath } from 'node:url';
 
-import { BrowserWindow, Menu, dialog, shell, type MenuItemConstructorOptions } from 'electron';
+import { BrowserWindow, Menu, type Input } from 'electron';
 
 /** 主进程里流转的「当前会话状态」：项目根随会话更新（S3 起由 main 维护）。 */
 export interface ShellState {
   projectRoot: string | null;
 }
 
-/** 窗口回调：菜单动作转回 main 处理（选目录 + 重启会话 / 关窗收托盘）。 */
+/** 窗口回调：快捷键动作转回 main 处理（选目录 + 重启会话 / 关窗收托盘）。 */
 export interface WindowHandlers {
   onOpenProject: () => void;
   /** true = 拦截关闭并隐藏（托盘可用且不在退出）；false = 正常关闭。 */
   shouldHideOnClose: () => boolean;
 }
 
-const WINDOW_SIZE = { width: 1200, height: 800 } as const;
+export const MAIN_WINDOW_SIZE = {
+  width: 1280,
+  height: 820,
+  minWidth: 900,
+  minHeight: 600,
+} as const;
+export const DARKROOM_TITLEBAR_OVERLAY = {
+  color: '#121316',
+  symbolColor: '#f2f2f0',
+  height: 40,
+} as const;
+
+export type WindowShortcutAction = 'reload' | 'toggle-devtools' | 'open-project' | null;
+
+/** 无原生菜单条下保留的核心窗口快捷键（纯函数，供单测直接验证）。 */
+export function matchWindowShortcut(
+  input: Pick<Input, 'type' | 'key' | 'control' | 'meta' | 'shift' | 'alt'>,
+): WindowShortcutAction {
+  if (input.type !== 'keyDown') {
+    return null;
+  }
+  const mod = input.control || input.meta;
+  const key = input.key.toLowerCase();
+  if (key === 'f12' && !mod && !input.alt && !input.shift) {
+    return 'toggle-devtools';
+  }
+  if (mod && input.shift && key === 'i' && !input.alt) {
+    return 'toggle-devtools';
+  }
+  if (mod && !input.shift && !input.alt && key === 'r') {
+    return 'reload';
+  }
+  if (mod && !input.shift && !input.alt && key === 'o') {
+    return 'open-project';
+  }
+  return null;
+}
 
 export function createMainWindow(
-  state: ShellState,
+  _state: ShellState,
   uiUrl: string,
   handlers: WindowHandlers,
 ): BrowserWindow {
+  Menu.setApplicationMenu(null);
+
   const win = new BrowserWindow({
     title: 'Studio',
-    width: WINDOW_SIZE.width,
-    height: WINDOW_SIZE.height,
+    width: MAIN_WINDOW_SIZE.width,
+    height: MAIN_WINDOW_SIZE.height,
+    minWidth: MAIN_WINDOW_SIZE.minWidth,
+    minHeight: MAIN_WINDOW_SIZE.minHeight,
+    backgroundColor: '#18191d',
+    titleBarStyle: 'hidden',
+    titleBarOverlay: DARKROOM_TITLEBAR_OVERLAY,
+    autoHideMenuBar: true,
     show: false,
     webPreferences: {
       preload: fileURLToPath(new URL('./preload.cjs', import.meta.url)),
@@ -42,12 +87,13 @@ export function createMainWindow(
     },
   });
 
+  win.setMenu(null);
+
   win.once('ready-to-show', () => {
     win.show();
   });
 
-  // S3 关窗到托盘：真正的退出走托盘「退出」或菜单「退出」（都会进 before-quit，
-  // 由 shouldHideOnClose 放行）。
+  // S3 关窗到托盘：真正的退出走托盘「退出」（进 before-quit，由 shouldHideOnClose 放行）。
   win.on('close', (event) => {
     if (handlers.shouldHideOnClose()) {
       event.preventDefault();
@@ -55,8 +101,7 @@ export function createMainWindow(
     }
   });
 
-  // D-150：页面不可信——新开窗口一律拒绝；导航只放行本机 UI 这一个源
-  // （hash 路由不触发 will-navigate，不受影响）。
+  // D-150：页面不可信——新开窗口一律拒绝；导航只放行本机 UI 这一个源。
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (event, url) => {
     if (!url.startsWith(uiUrl)) {
@@ -64,49 +109,21 @@ export function createMainWindow(
     }
   });
 
-  installMenu(win, state, handlers);
+  // 去除原生菜单条后，继续保留刷新（Ctrl+R）、开发者工具（F12 / Ctrl+Shift+I）与打开站点（Ctrl+O）。
+  win.webContents.on('before-input-event', (event, input) => {
+    const action = matchWindowShortcut(input);
+    if (action === 'reload') {
+      event.preventDefault();
+      win.webContents.reload();
+    } else if (action === 'toggle-devtools') {
+      event.preventDefault();
+      win.webContents.toggleDevTools();
+    } else if (action === 'open-project') {
+      event.preventDefault();
+      handlers.onOpenProject();
+    }
+  });
+
   void win.loadURL(uiUrl);
   return win;
-}
-
-/**
- * 菜单只留两组（任务书 S1）：文件 → 打开项目…/在文件夹中显示/退出，视图 → 重新
- * 加载/开发者工具。「打开项目…」走 main 的选目录 + 重启会话（S3）；「在文件夹中
- * 显示」S1 先作用于项目根本身，S4 换成素材路径。
- */
-function installMenu(win: BrowserWindow, state: ShellState, handlers: WindowHandlers): void {
-  const template: MenuItemConstructorOptions[] = [
-    {
-      label: '文件',
-      submenu: [
-        {
-          label: '打开项目…',
-          accelerator: 'CmdOrCtrl+O',
-          click: () => {
-            handlers.onOpenProject();
-          },
-        },
-        {
-          label: '在文件夹中显示',
-          click: () => {
-            if (state.projectRoot === null) {
-              dialog.showErrorBox('在文件夹中显示', '还没有打开任何项目。');
-              return;
-            }
-            shell.showItemInFolder(state.projectRoot);
-          },
-        },
-        { type: 'separator' },
-        { role: 'quit', label: '退出' },
-      ],
-    },
-    {
-      label: '视图',
-      submenu: [
-        { role: 'reload', label: '重新加载' },
-        { role: 'toggleDevTools', label: '开发者工具' },
-      ],
-    },
-  ];
-  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }

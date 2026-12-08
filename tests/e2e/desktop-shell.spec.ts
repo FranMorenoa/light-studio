@@ -155,10 +155,33 @@ test.afterEach(async () => {
 });
 
 test('起窗：标题正确、preload 桥存在，--project 自动打开夹具项目', async () => {
-  const { page } = await launchApp('open');
+  const { app, page } = await launchApp('open');
   const nav = page.getByRole('list', { name: '工作台导航' });
   // Wave 12 S2 在 pages 后加「导航」项：3 组 9 项（navigation.ts 头注口径）。
   await expect(nav.getByRole('link')).toHaveCount(9);
+  // 阶段 3-1：无原生菜单条、40px 一体化顶栏与初始「待检查」真实检查胶囊，运行检查后更新状态。
+  expect(await app.evaluate(({ Menu }) => Menu.getApplicationMenu() !== null)).toBe(false);
+  await expect(page.locator('[data-psb="topbar"]')).toBeVisible();
+  const checkTrigger = page.locator('[data-psb="drawer-trigger"]');
+  await expect(checkTrigger).toContainText('待检查');
+  await checkTrigger.click();
+  await expect(page.locator('[data-psb="drawer"]')).toHaveAttribute('data-open', 'true');
+  await page.locator('[data-psb="run-check"]').click();
+  await expect(checkTrigger).not.toContainText('待检查', { timeout: 30_000 });
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-psb="drawer"]')).toHaveAttribute('data-open', 'false');
+  // 素材库灯箱遮罩隔离：打开大图时遮罩覆盖中心视口，无底层卡片或详情卡穿透。
+  await nav.getByRole('link', { name: '素材库', exact: true }).click();
+  await page.getByRole('button', { name: '查看「山径 01」大图' }).click();
+  const lightbox = page.locator('[data-psb="lightbox"]');
+  await expect(lightbox).toBeVisible();
+  const centerInsideLightbox = await page.evaluate(() => {
+    const hit = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2);
+    return hit !== null && hit.closest('[data-psb="lightbox"]') !== null;
+  });
+  expect(centerInsideLightbox).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(lightbox).toBeHidden();
   await nav.getByRole('link', { name: '作品', exact: true }).click();
   await expect(page.getByText('共 5 件')).toBeVisible();
 });

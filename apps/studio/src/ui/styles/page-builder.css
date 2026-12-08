@@ -1,0 +1,802 @@
+/* ------------------------------------------------- 页面搭建器（S4 → W12 S3） */
+
+.psb-builder-grid {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr) 320px;
+  gap: 16px;
+  align-items: start;
+  margin-top: 16px;
+}
+
+.psb-builder-modules,
+.psb-builder-preview,
+.psb-builder-settings {
+  min-width: 0;
+}
+
+/* 编辑 / 预览双模式（W12 S3 §2.1）：顶栏分段切换，预览模式整页换成预览栏。 */
+.psb-builder-modebar {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 12px;
+}
+
+.psb-builder-rail-head {
+  margin-top: 16px;
+}
+
+/* 站点页面切换器：与 #/pages 同一份数据，当前页用 accent 左线高亮。 */
+.psb-builder-page-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.psb-builder-page-link {
+  display: block;
+  overflow: hidden;
+  padding: 5px 8px 5px 10px;
+  color: var(--psb-text-muted);
+  font-size: var(--psb-text-note);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background-color: transparent;
+  border-left: 2px solid transparent;
+}
+
+.psb-builder-page-link:hover {
+  color: var(--psb-text);
+  background-color: var(--psb-hover);
+}
+
+.psb-builder-page-link[data-current='true'] {
+  color: var(--psb-text);
+  background-color: var(--psb-surface-raised);
+  border-left-color: var(--psb-accent);
+}
+
+/* 画布：模块卡片竖流（W12 S3 §2.1 / §2.5）。 */
+.psb-builder-canvas {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.psb-builder-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.psb-builder-card {
+  padding: 8px 10px;
+  background-color: var(--psb-surface);
+  border: 1px solid var(--psb-line-soft);
+  border-left: 2px solid transparent;
+  cursor: pointer;
+}
+
+.psb-builder-card:hover {
+  border-color: var(--psb-line);
+}
+
+.psb-builder-card[data-selected='true'] {
+  background-color: var(--psb-surface-raised);
+  border-left-color: var(--psb-accent);
+}
+
+/* 拖拽落点高亮（松手或拖拽结束清除）。 */
+.psb-builder-card[data-drop='true'] {
+  border-color: var(--psb-accent-dim, var(--psb-accent));
+  border-left-color: var(--psb-accent);
+}
+
+/* 目标选择器联动（S4）：检查器选定本页板块目标时对应卡片点亮。 */
+.psb-builder-card[data-highlight='true'] {
+  border-color: var(--psb-accent);
+  border-left-color: var(--psb-accent);
+  box-shadow: 0 0 0 1px var(--psb-accent-dim, var(--psb-accent));
+}
+
+/* 条目行（S4 取材器）：缩略图 + 标题 + 手柄 + 操作。 */
+.psb-builder-entry-row {
+  border: 1px solid var(--psb-line-soft);
+}
+
+.psb-builder-entry-row[data-drop='true'] {
+  border-color: var(--psb-accent);
+}
+
+.psb-builder-entry-row-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* 检查器 320px 装不下「缩略图 + 标题 + 手柄 + 三个操作」一行：操作组折到
+   缩略图行下面（上移/下移仍可聚焦，键盘路径不变）。 */
+.psb-builder-entry-row-body .psb-button {
+  min-width: 0;
+}
+
+.psb-builder-entry-thumb {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  overflow: hidden;
+  background-color: var(--psb-media);
+}
+
+.psb-builder-entry-thumb img,
+.psb-builder-picker-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.psb-builder-entry-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--psb-text-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.psb-builder-entry-handle {
+  flex: none;
+  color: var(--psb-text-subtle);
+  cursor: grab;
+  user-select: none;
+}
+
+.psb-builder-entry-handle:active {
+  cursor: grabbing;
+}
+
+.psb-builder-field-label {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--psb-text-muted);
+  font-size: var(--psb-text-caption);
+}
+
+.psb-builder-current-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--psb-text-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 卡片体的 fixed 缩略图行（S4）。 */
+.psb-builder-card-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.psb-builder-card-thumbs > li {
+  width: 56px;
+  height: 56px;
+}
+
+/* 取材器（S4）：Drawer 内的网格 / 树。 */
+.psb-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, 8px);
+}
+
+.psb-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: var(--space-2, 8px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.psb-picker-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-2, 8px);
+  cursor: pointer;
+  background-color: var(--psb-surface-raised);
+  border: 1px solid var(--psb-line-soft);
+}
+
+.psb-picker-item[aria-pressed='true'] {
+  border-color: var(--psb-accent);
+}
+
+.psb-picker-item input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.psb-picker-item:has(input:disabled) {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.psb-picker-item:has(input:checked) {
+  border-color: var(--psb-accent);
+}
+
+.psb-picker-item:has(input:focus-visible) {
+  outline: 2px solid var(--psb-accent);
+  outline-offset: 1px;
+}
+
+.psb-builder-picker-thumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background-color: var(--psb-media);
+}
+
+.psb-picker-item-title {
+  overflow: hidden;
+  font-size: var(--psb-text-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.psb-picker-item-meta {
+  color: var(--psb-text-subtle);
+  font-size: var(--psb-text-caption);
+}
+
+.psb-picker-item-flag {
+  color: var(--psb-text-subtle);
+  font-size: var(--psb-text-caption);
+}
+
+.psb-picker-item[data-in-list='true'] .psb-picker-item-flag {
+  color: var(--psb-text-muted);
+}
+
+.psb-picker-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.psb-picker-tree-children {
+  margin: 0;
+  padding-left: var(--space-4, 16px);
+  list-style: none;
+}
+
+.psb-picker-tree-item .psb-picker-item {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+.psb-picker-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2, 8px);
+  padding: var(--space-4, 16px);
+  border: 1px dashed var(--psb-line);
+}
+
+.psb-picker-empty p {
+  margin: 0;
+  color: var(--psb-text-muted);
+  font-size: var(--psb-text-note);
+}
+
+.psb-picker-actions {
+  justify-content: flex-end;
+}
+
+.psb-builder-card-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.psb-builder-card-handle {
+  flex: none;
+  color: var(--psb-text-subtle);
+  cursor: grab;
+  user-select: none;
+}
+
+.psb-builder-card-handle:active {
+  cursor: grabbing;
+}
+
+.psb-builder-card-type {
+  flex: none;
+  color: var(--psb-accent);
+  font-size: var(--psb-text-caption);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.psb-builder-card-title {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--psb-text-note);
+  font-weight: var(--psb-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.psb-builder-card-toggle {
+  flex: none;
+  min-height: 22px;
+  padding: 0 6px;
+  font-size: var(--psb-text-caption);
+}
+
+.psb-builder-card-menu {
+  flex: none;
+  min-width: 26px;
+  min-height: 22px;
+  padding: 0 var(--space-1, 4px);
+}
+
+.psb-builder-card-body {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--psb-line-soft);
+}
+
+.psb-builder-card-fields {
+  display: grid;
+  gap: 4px;
+}
+
+.psb-builder-card-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.psb-builder-card-list > li {
+  overflow: hidden;
+  color: var(--psb-text-muted);
+  font-size: var(--psb-text-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 画布底部的「添加模块」：虚线整宽按钮是空画布上最醒目的行动入口。 */
+.psb-builder-add-module {
+  width: 100%;
+  padding: 10px;
+  color: var(--psb-text-muted);
+  font-family: inherit;
+  border: 1px dashed var(--psb-line);
+}
+
+.psb-builder-add-module:hover {
+  color: var(--psb-text);
+  border-color: var(--psb-accent);
+}
+
+.psb-builder-detail-note {
+  margin: 0;
+  padding: 16px;
+  color: var(--psb-text-muted);
+  font-size: var(--psb-text-note);
+  line-height: var(--psb-leading-body);
+  background-color: var(--psb-media);
+  border: 1px dashed var(--psb-line);
+}
+
+/* 添加模块面板（SideDialog）里的三选一卡片。 */
+.psb-builder-kind-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.psb-builder-kind-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  padding: 10px 12px;
+  text-align: left;
+  font-family: inherit;
+  background-color: var(--psb-surface);
+  border: 1px solid var(--psb-line-soft);
+  border-left: 2px solid transparent;
+  cursor: pointer;
+}
+
+.psb-builder-kind-option:hover {
+  border-color: var(--psb-line);
+}
+
+.psb-builder-kind-option[aria-pressed='true'] {
+  background-color: var(--psb-surface-raised);
+  border-left-color: var(--psb-accent);
+}
+
+.psb-builder-kind-option strong {
+  font-size: var(--psb-text-note);
+  font-weight: var(--psb-weight-medium);
+}
+
+.psb-builder-kind-option span {
+  color: var(--psb-text-muted);
+  font-size: var(--psb-text-caption);
+  line-height: var(--psb-leading-body);
+}
+
+.psb-builder-panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.psb-builder-panel-title {
+  margin: 0 0 8px;
+  color: var(--psb-text);
+  font-size: var(--psb-text-section);
+  font-weight: var(--psb-weight-medium);
+  line-height: var(--psb-leading-tight);
+}
+
+.psb-builder-panel-head .psb-builder-panel-title {
+  margin-bottom: 0;
+}
+
+.psb-builder-panel-note {
+  color: var(--psb-text-subtle);
+  font-size: var(--psb-text-caption);
+  line-height: var(--psb-leading-body);
+}
+
+.psb-builder-module-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.psb-builder-module-item {
+  min-width: 0;
+}
+
+.psb-builder-module-select {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1px 6px;
+  width: 100%;
+  padding: 6px 8px 6px 10px;
+  text-align: left;
+  color: var(--psb-text);
+  background-color: var(--psb-surface);
+  border: 1px solid var(--psb-line-soft);
+  border-left: 2px solid transparent;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.psb-builder-module-select:hover {
+  border-color: var(--psb-line);
+  border-left-color: var(--psb-line);
+}
+
+.psb-builder-module-select[data-selected='true'] {
+  background-color: var(--psb-surface-raised);
+  border-left-color: var(--psb-accent);
+}
+
+.psb-builder-module-index {
+  color: var(--psb-text-subtle);
+  font-size: var(--psb-text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.psb-builder-module-type {
+  color: var(--psb-accent);
+  font-size: var(--psb-text-caption);
+  letter-spacing: 0.05em;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.psb-builder-module-title {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  font-size: var(--psb-text-note);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.psb-builder-module-meta {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  color: var(--psb-text-subtle);
+  font-size: var(--psb-text-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.psb-builder-module-actions {
+  display: flex;
+  gap: 2px;
+  margin-top: 2px;
+}
+
+.psb-builder-module-actions .psb-button {
+  min-height: 22px;
+  padding: 0 6px;
+  font-size: var(--psb-text-caption);
+}
+
+.psb-builder-empty {
+  margin: 0;
+  color: var(--psb-text-muted);
+  font-size: var(--psb-text-note);
+}
+
+.psb-builder-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.psb-builder-preview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.psb-builder-preview-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--psb-text-subtle);
+  font-size: var(--psb-text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.psb-builder-preview .psb-preview-frame {
+  height: min(64vh, 560px);
+}
+
+.psb-builder-preview .psb-device-frame {
+  width: 100%;
+  padding: 8px;
+}
+
+.psb-builder-pending {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 40px 24px;
+  background-color: var(--psb-media);
+  border: 1px dashed var(--psb-line);
+}
+
+.psb-builder-pending-title {
+  margin: 0;
+  color: var(--psb-text);
+  font-size: var(--psb-text-section);
+  font-weight: var(--psb-weight-medium);
+}
+
+.psb-builder-pending-description {
+  max-width: 420px;
+  margin: 0;
+  color: var(--psb-text-muted);
+  font-size: var(--psb-text-note);
+  line-height: var(--psb-leading-body);
+}
+
+.psb-builder-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.psb-builder-section {
+  padding: 12px;
+  background-color: var(--psb-surface);
+  border: 1px solid var(--psb-line-soft);
+}
+
+.psb-builder-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.psb-builder-field > label {
+  color: var(--psb-text-muted);
+  font-size: var(--psb-text-caption);
+}
+
+.psb-builder-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+  color: var(--psb-text-muted);
+  font-size: var(--psb-text-note);
+}
+
+.psb-builder-hint {
+  margin: 6px 0 0;
+  color: var(--psb-text-subtle);
+  font-size: var(--psb-text-caption);
+  line-height: var(--psb-leading-body);
+}
+
+.psb-builder-save-blocked {
+  margin: 0;
+  color: var(--psb-danger);
+  font-size: var(--psb-text-caption);
+}
+
+.psb-module-editor {
+  display: grid;
+  gap: 4px;
+  padding: 8px 0 8px 10px;
+  border-left: 2px solid var(--psb-line-soft);
+  margin: 8px 0;
+}
+
+.psb-module-editor .psb-builder-field {
+  margin-bottom: 6px;
+}
+
+.psb-module-entry {
+  display: grid;
+  gap: 4px;
+  padding: 8px 0 8px 10px;
+  border-left: 2px solid var(--psb-accent-dim);
+  margin: 8px 0;
+}
+
+.psb-inline-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.psb-module-list-plain {
+  margin: 0;
+  padding-inline-start: 20px;
+}
+
+.psb-module-list-plain > li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.psb-issue-list {
+  margin: 4px 0 0;
+  padding-inline-start: 20px;
+}
+
+.psb-editor-intro {
+  width: 100%;
+  min-height: 6rem;
+  padding: 8px 10px;
+  resize: vertical;
+  font-family: inherit;
+  font-size: var(--psb-text-body);
+  line-height: var(--psb-leading-body);
+}
+
+.psb-editor-body.psb-builder-body {
+  min-height: 10rem;
+}
+
+/* 搭建器断点：按 .psb-page 的可用宽度（任务书 S4；W12 S3 起列宽 240/auto/320，
+   窄屏三栏依序堆叠，「窄屏降抽屉」留待后续片）。 */
+@container (max-width: 1079px) {
+  .psb-builder-grid {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+
+  .psb-builder-settings {
+    grid-column: 2;
+  }
+}
+
+@container (max-width: 819px) {
+  .psb-builder-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .psb-builder-settings {
+    grid-column: auto;
+  }
+
+  .psb-builder-module-list {
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .psb-builder-module-item {
+    flex: 0 0 168px;
+  }
+}
+
+/* -------------------------------------------------------------- 页面检查器的导航状态（W12 S2-R1） */
+
+.psb-builder-nav-status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1, 4px);
+}
+
+.psb-builder-nav-status-label {
+  font-size: var(--psb-text-note);
+  color: var(--psb-text-muted);
+}
+
+.psb-builder-nav-status-value {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--psb-text-compact);
+}
+
+.psb-builder-nav-manage {
+  color: var(--psb-accent);
+  text-decoration: underline;
+}
+
+.psb-builder-nav-manage:hover {
+  color: var(--psb-text);
+}

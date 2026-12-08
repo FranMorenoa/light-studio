@@ -1,0 +1,125 @@
+/* -------------------------------------------------------------- 导航编辑页（W12 S2-R1） */
+
+.psb-nav-editor-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0 var(--space-3) 0 0;
+  list-style: none;
+}
+
+.psb-nav-entry {
+  display: grid;
+  grid-template-columns: 24px 32px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  background-color: var(--psb-surface);
+  border: 1px solid var(--psb-line-soft);
+  border-radius: var(--radius-sm, 4px);
+}
+
+.psb-nav-entry.is-drop-target {
+  background-color: var(--psb-accent-dim);
+  border-color: var(--psb-accent);
+}
+
+.psb-nav-entry-grip {
+  color: var(--psb-text-subtle);
+  cursor: grab;
+  text-align: center;
+}
+
+.psb-nav-entry-slot {
+  font-size: var(--psb-text-note);
+  color: var(--psb-text-muted);
+  text-align: center;
+}
+
+/* 标题与地址同一列上下排（分列显示，不粘连）。 */
+.psb-nav-entry-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.psb-nav-entry-title {
+  font-size: var(--psb-text-compact);
+  overflow-wrap: anywhere;
+}
+
+.psb-nav-entry-title.is-withdrawn {
+  color: var(--psb-text-muted);
+  text-decoration: line-through;
+}
+
+.psb-nav-entry-hint {
+  font-size: var(--psb-text-caption);
+  font-style: normal;
+  color: var(--psb-text-subtle);
+  text-decoration: none;
+}
+
+.psb-nav-entry-address {
+  font-size: var(--psb-text-note);
+  color: var(--psb-text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* 各语言 label 两列；语言更多时自动加列。 */
+.psb-nav-entry-labels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(120px, 1fr));
+  gap: var(--space-2);
+}
+
+.psb-nav-entry-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: var(--psb-text-caption);
+  color: var(--psb-text-subtle);
+}
+
+.psb-nav-entry-label .psb-input {
+  font-size: var(--psb-text-compact);
+}
+
+.psb-nav-entry-actions {
+  display: flex;
+  gap: var(--space-1, 4px);
+}
+
+.psb-nav-editor-add {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--psb-line-soft);
+}
+
+.psb-nav-editor-add > label {
+  flex: none;
+  font-size: var(--psb-text-compact);
+  color: var(--psb-text-muted);
+}
+
+.psb-nav-editor-add > select {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 窄屏（<1200px）：label 组整行换到第二行，动作区跟随主行。 */
+@media (max-width: 1199.5px) {
+  .psb-nav-entry {
+    grid-template-columns: 24px 32px minmax(0, 1fr) auto;
+  }
+
+  .psb-nav-entry-labels {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

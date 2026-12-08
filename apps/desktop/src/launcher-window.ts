@@ -1,25 +1,32 @@
 /**
- * 首启启动页窗口（W16 F1-B 首片 / ADR-0088 D-245）。
+ * 首启/新建启动页窗口（阶段 3-1 升级为 680×480 暗房无框双栏窗口）。
  *
- * 只在「没有 --project、也没有有效最近项目」时出现；两个入口都是具名 IPC：
- * - 「新建站点」：选空目录 → 桌面初始化 → 进编辑器；
- * - 「打开站点」：选已有站点 → 进编辑器。
- *
- * 安全配置与主窗口一致（D-150）：`contextIsolation` / `sandbox` 开、
- * `nodeIntegration` 关、preload 走同一份 `preload.cjs`、拒绝新窗口与导航。
- * 页面是本地文件，不需要任何远程源。
+ * - 移除默认英文菜单栏，采用与主窗口一致的 `titleBarStyle: 'hidden'` +
+ *   `titleBarOverlay`（#121316 / #f2f2f0 / 40px）；
+ * - 安全配置与主窗口一致（D-150）：`contextIsolation` / `sandbox` 开、
+ *   `nodeIntegration` 关、preload 走同一份 `preload.cjs`、拒绝新窗口与导航。
  */
 import { fileURLToPath } from 'node:url';
 
-import { BrowserWindow } from 'electron';
+import { BrowserWindow, Menu } from 'electron';
 
-const WINDOW_SIZE = { width: 560, height: 460 } as const;
+export const LAUNCHER_WINDOW_SIZE = { width: 680, height: 480 } as const;
 
 export function createLauncherWindow(): BrowserWindow {
+  Menu.setApplicationMenu(null);
+
   const win = new BrowserWindow({
     title: '摄影建站工具',
-    width: WINDOW_SIZE.width,
-    height: WINDOW_SIZE.height,
+    width: LAUNCHER_WINDOW_SIZE.width,
+    height: LAUNCHER_WINDOW_SIZE.height,
+    backgroundColor: '#18191d',
+    titleBarStyle: 'hidden',
+    titleBarOverlay: {
+      color: '#121316',
+      symbolColor: '#f2f2f0',
+      height: 40,
+    },
+    autoHideMenuBar: true,
     show: false,
     resizable: false,
     maximizable: false,
@@ -31,6 +38,8 @@ export function createLauncherWindow(): BrowserWindow {
       sandbox: true,
     },
   });
+
+  win.setMenu(null);
 
   win.once('ready-to-show', () => {
     win.show();

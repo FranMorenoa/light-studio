@@ -1,5 +1,5 @@
 /**
- * 工作台容器：侧栏 + 主区 + 诊断抽屉（AppShell）+ hash 路由 + 数据装配。
+ * 工作台容器：40px 一体化顶栏 + 侧栏 + 主区 + 诊断抽屉（AppShell）+ hash 路由 + 数据装配。
  *
  * - 数据只经 StudioClient（本机 HTTP 一条路）；界面层不碰 fs / git（§11.1）。
  * - 诊断：界面拿 `{ code, params }`，按 code 查表渲染（§6.2 / §11.5），
@@ -7,15 +7,23 @@
  * - hash 变化由浏览器原生 `hashchange` 驱动，导航项是普通 `<a href="#/…">`。
  * - `.lock` 非空时主区顶部挂 ReadOnlyBanner（M09-R03：不自动解锁，只提示）。
  * - 抽屉开合按路由记默认值：project / preview 展开，其余收起；<1366 是带遮罩
- *   的覆盖式，默认全收起（自动展开会挡住刚进入的页面）。手动开合在本次会话
- *   内按路由保留。侧栏底部状态条是唯一入口。
+ *   的覆盖式，默认全收起。顶栏状态胶囊与预览快捷按钮共享抽屉控制。
  * - Node/SSR 环境（单测）没有 window，`readCurrentRoute` 回默认入口；副作用
  *   都在 effect 里，renderToStaticMarkup 只会渲染加载态与壳结构。
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
-import { AppShell, NavIcon, ReadOnlyBanner, ThemeProvider } from '@psb/ui-kit';
+import {
+  AppShell,
+  Menu,
+  NavIcon,
+  ReadOnlyBanner,
+  ThemeProvider,
+  TooltipProvider,
+} from '@psb/ui-kit';
 import type { DiagnosisView } from '@psb/ui-kit';
+
+import '../styles/index.js';
 
 import { neighborIdAfterDelete } from './focus-after-delete.js';
 import { interpolate, messages } from './messages.js';
@@ -62,6 +70,26 @@ type SnapshotState =
   | Readonly<{ status: 'ready'; data: StatePayload }>
   | Readonly<{ status: 'error'; errorKind: ErrorKind }>;
 
+interface RecentProjectView {
+  readonly root: string;
+  readonly name: string;
+  readonly openedAt: string;
+}
+
+/** 阶段 3-1 扩展桌面桥接（不修改 vite-env.d.ts，保持全局类型面兼容）。 */
+type ExtendedDesktopBridge = NonNullable<Window['psbDesktop']> & {
+  readonly getRecentProjects?: () => Promise<readonly RecentProjectView[]>;
+  readonly switchProject?: (root: string) => Promise<Readonly<{ ok: boolean; message?: string }>>;
+  readonly newSiteFromApp?: () => Promise<Readonly<{ ok: boolean }>>;
+};
+
+function desktopBridge(): ExtendedDesktopBridge | undefined {
+  if (typeof window === 'undefined') {
+    return undefined;
+  }
+  return window.psbDesktop;
+}
+
 const DEFAULT_PREVIEW_LOCALE = 'zh-CN';
 
 /** 推挤与覆盖的分界（visual-restoration-plan.md §3.4）。SSR 无 window 时按推挤式渲染。 */
@@ -71,6 +99,12 @@ function initialDrawerState(): Readonly<Record<RouteId, boolean>> {
       ? true
       : window.matchMedia('(min-width: 1366px)').matches;
   return push ? DEFAULT_DRAWER_OPEN : DEFAULT_DRAWER_CLOSED;
+}
+
+function navigateHash(hash: string): void {
+  if (typeof window !== 'undefined') {
+    window.location.hash = hash;
+  }
 }
 
 export interface StudioAppProps {
@@ -92,6 +126,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
   const [snapshot, setSnapshot] = useState<SnapshotState>({ status: 'loading' });
   const [timeline, setTimeline] = useState<TimelineBlock>({ status: 'loading' });
   const [diagnosisViews, setDiagnosisViews] = useState<readonly DiagnosisView[]>([]);
+  const [hasChecked, setHasChecked] = useState(false);
   const [checkError, setCheckError] = useState<ErrorKind | null>(null);
   const [checking, setChecking] = useState(false);
   const [preview, setPreview] = useState<PreviewProbe>({ state: 'unknown' });
@@ -101,10 +136,10 @@ export function StudioApp(props: StudioAppProps): ReactElement {
   const [drawerByRoute, setDrawerByRoute] =
     useState<Readonly<Record<RouteId, boolean>>>(initialDrawerState);
   const drawerOpen = drawerByRoute[route.page];
+  const [recentProjects, setRecentProjects] = useState<readonly RecentProjectView[]>([]);
+  const [siteMenuNote, setSiteMenuNote] = useState<string | null>(null);
 
-  // S11：记住最近编辑的页面（发布面板「本页待处理」的过滤范围）。在 hashchange
-  // 事件回调里记录（事件驱动，不在 effect 体内同步 setState）；初始路由直接加载
-  // 到页面编辑时按初始值取。
+  // S11：记住最近编辑的页面（发布面板「本页待处理」的过滤范围）。
   const [lastPageId, setLastPageId] = useState<string | null>(() => {
     const initial = readCurrentRoute();
     return initial.page === 'pages' ? initial.pageId : null;
@@ -135,7 +170,6 @@ export function StudioApp(props: StudioAppProps): ReactElement {
           : { status: 'error', errorKind: result.errorKind },
       );
     });
-    // 最近提交与总览同源刷新：只读时间线，失败不影响其它区块（概览页按三态展示）。
     void client.timeline().then((result) => {
       setTimeline(
         result.ok ? { status: 'ready', commits: result.value.commits } : { status: 'error' },
@@ -144,10 +178,6 @@ export function StudioApp(props: StudioAppProps): ReactElement {
   }, [client]);
 
   useEffect(() => {
-    // 开发期没有 Electron 壳，没人替界面调 `POST /api/open`；vite.config.mjs 把
-    // `--project` 的根注入进 `VITE_STUDIO_PROJECT`，这里先打开再读状态。
-    // 生产壳会自己 open，注入的键为空，走原路径。
-    // 类型上 env 恒存在（vite-env.d.ts），单测里 vitest 也给空对象；直接取键。
     const autoOpenRoot: string = import.meta.env.VITE_STUDIO_PROJECT ?? '';
     if (autoOpenRoot.length === 0) {
       fetchSnapshot();
@@ -191,8 +221,6 @@ export function StudioApp(props: StudioAppProps): ReactElement {
     if (!canStartBuild(build)) {
       return;
     }
-    // 先落「排队」：服务端是异步任务，三帧进度由 /api/events 推进，
-    // 完成信号只来自事件流（iframe 带 taskId 当版本号）。
     buildTaskId.current = null;
     setBuild({ status: 'running', phase: 'queued', done: 0, total: 1 });
     void client.buildPreview().then((result) => {
@@ -209,11 +237,9 @@ export function StudioApp(props: StudioAppProps): ReactElement {
     () =>
       client.subscribe((event) => {
         if (event.type === 'task.done' && event.ok) {
-          // 预览与发布走同一条成功收尾；壳只在窗口不可见时发通知，失败不打扰。
           void window.psbDesktop?.notifyBuildDone().catch(() => undefined);
         }
         if (event.type === 'preview.ready') {
-          // 构建完成才探测：任务队列里 precheck/write 之间探测只会拿到旧的 missing。
           refreshPreview();
         }
         if (!isEventForBuildTask(event, buildTaskId.current)) {
@@ -230,6 +256,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
       setChecking(false);
       if (result.ok) {
         setCheckError(null);
+        setHasChecked(true);
         const diagnostics: readonly AppDiagnostic[] = result.value.report.diagnostics ?? [];
         setDiagnosisViews(toDiagnosisViews(diagnostics));
       } else {
@@ -244,28 +271,19 @@ export function StudioApp(props: StudioAppProps): ReactElement {
         if (!result.ok) {
           return { ok: false, errorKind: result.errorKind };
         }
-        // 保存成功后拉一遍最新状态，概览与设置读到的就是同一份。
         fetchSnapshot();
         return { ok: true, value: result.value };
       }),
     [client, fetchSnapshot],
   );
 
-  // 程序化跳转只有两处（建组照成功 → 组照编辑；解散成功 → 作品列表）：
-  // 导航本身是 hashchange 驱动，这里只改 hash。SSR/单测没有 window，跳过即可。
   const openWork = useCallback((workId: string): void => {
-    if (typeof window !== 'undefined') {
-      window.location.hash = workEditorHash(workId);
-    }
+    navigateHash(workEditorHash(workId));
   }, []);
   const openWorksList = useCallback((): void => {
-    if (typeof window !== 'undefined') {
-      window.location.hash = routeToHash('works');
-    }
+    navigateHash(routeToHash('works'));
   }, []);
 
-  // 组照解散 → 回作品列表的焦点迁移（visual-restoration-plan.md:354）：按解散前的
-  // 列表算相邻作品（下一条 → 上一条 → 空态），重拉快照后由 WorksPage 落焦。
   const [worksFocusId, setWorksFocusId] = useState<string | null | undefined>(undefined);
   const handleDissolved = useCallback(
     (workId: string): void => {
@@ -285,79 +303,329 @@ export function StudioApp(props: StudioAppProps): ReactElement {
     setDrawerByRoute((previous) => ({ ...previous, [route.page]: false }));
   }, [route.page]);
 
+  const loadRecentProjects = useCallback((): void => {
+    setSiteMenuNote(null);
+    const bridge = desktopBridge();
+    if (bridge?.getRecentProjects === undefined) {
+      setRecentProjects([]);
+      return;
+    }
+    void bridge
+      .getRecentProjects()
+      .then((entries) => {
+        setRecentProjects(entries);
+      })
+      .catch(() => {
+        setRecentProjects([]);
+      });
+  }, []);
+
+  const handleSwitchProject = useCallback((targetRoot: string): void => {
+    const bridge = desktopBridge();
+    if (bridge === undefined) {
+      setSiteMenuNote(messages.topbar.desktopOnlyHint);
+      return;
+    }
+    const call =
+      bridge.switchProject !== undefined
+        ? bridge.switchProject(targetRoot)
+        : bridge.openProject(targetRoot);
+    void call.then((result) => {
+      if (!result.ok) {
+        setSiteMenuNote(messages.topbar.desktopOnlyHint);
+      }
+    });
+  }, []);
+
+  const handleOpenOtherSite = useCallback((): void => {
+    const bridge = desktopBridge();
+    if (bridge === undefined) {
+      setSiteMenuNote(messages.topbar.desktopOnlyHint);
+      return;
+    }
+    void bridge.openProject().catch(() => undefined);
+  }, []);
+
+  const handleNewSite = useCallback((): void => {
+    const bridge = desktopBridge();
+    if (bridge?.newSiteFromApp === undefined) {
+      setSiteMenuNote(messages.topbar.desktopOnlyHint);
+      return;
+    }
+    void bridge.newSiteFromApp().catch(() => undefined);
+  }, []);
+
+  const handleRevealSiteDir = useCallback((): void => {
+    const bridge = desktopBridge();
+    if (bridge === undefined) {
+      setSiteMenuNote(messages.topbar.desktopOnlyHint);
+      return;
+    }
+    void bridge.revealInFolder('.').catch(() => undefined);
+  }, []);
+
   const diagnosisItems = [
     ...toProblemViews(snapshot.status === 'ready' ? (snapshot.data.problems ?? []) : []),
     ...diagnosisViews,
   ];
 
+  const siteTitle =
+    snapshot.status === 'ready' && snapshot.data.project.site.name.trim().length > 0
+      ? snapshot.data.project.site.name
+      : messages.topbar.siteFallback;
+
+  const secondaryContext = useMemo(() => {
+    if (route.page === 'pages' && route.pageId !== null) {
+      const pageTitle =
+        snapshot.status === 'ready'
+          ? (snapshot.data.pages ?? []).find((item) => item.id === route.pageId)?.title
+          : undefined;
+      return {
+        backLabel: messages.topbar.backToPages,
+        backHash: routeToHash('pages'),
+        title:
+          pageTitle !== undefined && pageTitle.trim().length > 0
+            ? pageTitle
+            : messages.topbar.untitledPage,
+      };
+    }
+    if (route.page === 'works' && route.workId !== null) {
+      const workTitle =
+        snapshot.status === 'ready'
+          ? (snapshot.data.works ?? []).find((item) => item.id === route.workId)?.title
+          : undefined;
+      return {
+        backLabel: messages.topbar.backToWorks,
+        backHash: routeToHash('works'),
+        title:
+          workTitle !== undefined && workTitle.trim().length > 0
+            ? workTitle
+            : messages.topbar.untitledWork,
+      };
+    }
+    return null;
+  }, [route, snapshot]);
+
+  const isDesktop = desktopBridge() !== undefined;
+
   return (
     <ImageStoreContext.Provider value={imageStore}>
       <StudioClientContext.Provider value={client}>
         <ThemeProvider>
-          <AppShell
-            skipLabel={messages.app.skipToMain}
-            brand={
-              <div className="psb-brand-block">
-                <span aria-hidden="true" className="psb-brand-mark">
-                  PS
-                </span>
-                <span className="psb-brand-text">
-                  <span className="psb-brand-title">{messages.brand.title}</span>
-                  <span className="psb-brand-subtitle">{messages.brand.subtitle}</span>
-                </span>
-              </div>
-            }
-            nav={<NavList route={route.page} />}
-            status={
-              <DiagnosticsTrigger
-                items={diagnosisItems}
-                onToggle={toggleDrawer}
-                open={drawerOpen}
-              />
-            }
-            main={
-              <MainArea
-                route={route}
-                client={client}
-                snapshot={snapshot}
-                lastPageView={lastPageView}
-                timeline={timeline}
-                saveProject={saveProject}
-                onImported={fetchSnapshot}
-                onWorkSaved={fetchSnapshot}
-                onOpenWork={openWork}
-                onDissolved={handleDissolved}
-                worksFocusId={worksFocusId}
-                onWorksFocused={() => {
-                  setWorksFocusId(undefined);
-                }}
-                previewLocale={previewLocale}
-                preview={preview}
-                build={build}
-                onBuild={buildPreview}
-                onRefresh={refreshPreview}
-              />
-            }
-            drawerOpen={drawerOpen}
-            drawerTitle={messages.drawer.title}
-            drawerCloseLabel={messages.drawer.close}
-            drawerId={DIAGNOSTICS_DRAWER_ID}
-            onDrawerClose={closeDrawer}
-            aside={
-              <>
-                {checkError === null ? null : (
-                  <p className="psb-drawer-error" role="alert">
-                    {messages.app.loadFailed}：{errorKindLabels[checkError]}
-                  </p>
-                )}
-                <DiagnosticsPanel
-                  items={diagnosisItems}
-                  checking={checking}
-                  onRunCheck={runCheck}
+          <TooltipProvider>
+            <AppShell
+              desktopShell={isDesktop}
+              skipLabel={messages.app.skipToMain}
+              topbar={
+                <>
+                  <div className="psb-topbar-left">
+                    <span aria-hidden="true" className="psb-topbar-logo" data-psb="topbar-logo">
+                      PS
+                    </span>
+                    <Menu.Root
+                      onOpenChange={(open) => {
+                        if (open) {
+                          loadRecentProjects();
+                        }
+                      }}
+                    >
+                      <Menu.Trigger
+                        aria-label={messages.topbar.siteMenuLabel}
+                        className="psb-topbar-site-trigger"
+                        data-psb="topbar-site-trigger"
+                      >
+                        <span className="psb-topbar-site-name">{siteTitle}</span>
+                        <svg
+                          aria-hidden="true"
+                          fill="none"
+                          height="12"
+                          stroke="currentColor"
+                          strokeWidth="1.6"
+                          viewBox="0 0 16 16"
+                          width="12"
+                        >
+                          <path d="m4 6 4 4 4-4" />
+                        </svg>
+                      </Menu.Trigger>
+                      <Menu.Portal className="psb-dialog-portal">
+                        <Menu.Positioner
+                          align="start"
+                          className="psb-row-menu-positioner"
+                          sideOffset={6}
+                        >
+                          <Menu.Popup
+                            className="psb-row-menu-list psb-topbar-menu-popup"
+                            data-psb="topbar-site-menu"
+                          >
+                            <div className="psb-topbar-menu-heading">
+                              {messages.topbar.recentHeading}
+                            </div>
+                            {recentProjects.length === 0 ? (
+                              <div className="psb-topbar-menu-heading">
+                                {messages.topbar.recentEmpty}
+                              </div>
+                            ) : (
+                              recentProjects.map((item) => (
+                                <Menu.Item
+                                  className="psb-row-menu-item psb-topbar-menu-recent"
+                                  data-psb="topbar-recent-item"
+                                  key={item.root}
+                                  onClick={() => {
+                                    handleSwitchProject(item.root);
+                                  }}
+                                >
+                                  <span className="psb-topbar-menu-recent-name">{item.name}</span>
+                                  <span className="psb-topbar-menu-recent-path">{item.root}</span>
+                                </Menu.Item>
+                              ))
+                            )}
+                            <div className="psb-topbar-menu-sep" role="separator" />
+                            <Menu.Item
+                              className="psb-row-menu-item"
+                              data-psb="topbar-open-site"
+                              disabled={!isDesktop}
+                              onClick={handleOpenOtherSite}
+                            >
+                              {messages.topbar.openOtherSite}
+                            </Menu.Item>
+                            <Menu.Item
+                              className="psb-row-menu-item"
+                              data-psb="topbar-new-site"
+                              disabled={!isDesktop}
+                              onClick={handleNewSite}
+                            >
+                              {messages.topbar.newSite}
+                            </Menu.Item>
+                            <Menu.Item
+                              className="psb-row-menu-item"
+                              data-psb="topbar-reveal-site"
+                              disabled={!isDesktop}
+                              onClick={handleRevealSiteDir}
+                            >
+                              {messages.topbar.revealSiteDir}
+                            </Menu.Item>
+                            {siteMenuNote === null ? null : (
+                              <div className="psb-topbar-menu-heading" role="status">
+                                {siteMenuNote}
+                              </div>
+                            )}
+                          </Menu.Popup>
+                        </Menu.Positioner>
+                      </Menu.Portal>
+                    </Menu.Root>
+
+                    {secondaryContext === null ? null : (
+                      <div className="psb-topbar-context" data-psb="topbar-context">
+                        <button
+                          className="psb-button psb-button--subtle psb-button--sm psb-topbar-back"
+                          data-psb="topbar-back"
+                          onClick={() => {
+                            navigateHash(secondaryContext.backHash);
+                          }}
+                          type="button"
+                        >
+                          <svg
+                            aria-hidden="true"
+                            fill="none"
+                            height="12"
+                            stroke="currentColor"
+                            strokeWidth="1.6"
+                            viewBox="0 0 16 16"
+                            width="12"
+                          >
+                            <path d="M10 3 5 8l5 5" />
+                          </svg>
+                          <span>{secondaryContext.backLabel}</span>
+                        </button>
+                        <span aria-hidden="true" className="psb-topbar-context-sep">
+                          /
+                        </span>
+                        <span className="psb-topbar-context-title">{secondaryContext.title}</span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="psb-topbar-right">
+                    <DiagnosticsTrigger
+                      checkError={checkError !== null}
+                      checking={checking}
+                      hasChecked={hasChecked}
+                      items={diagnosisItems}
+                      onToggle={toggleDrawer}
+                      open={drawerOpen}
+                      variant="topbar"
+                    />
+                    <button
+                      className="psb-button psb-button--subtle psb-button--sm"
+                      data-psb="topbar-preview"
+                      onClick={() => {
+                        navigateHash(routeToHash('preview'));
+                      }}
+                      type="button"
+                    >
+                      <svg
+                        aria-hidden="true"
+                        fill="none"
+                        height="13"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        viewBox="0 0 24 24"
+                        width="13"
+                      >
+                        <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
+                        <circle cx="12" cy="12" r="2.5" />
+                      </svg>
+                      <span>{messages.topbar.previewShortcut}</span>
+                    </button>
+                  </div>
+                </>
+              }
+              nav={<NavList route={route.page} />}
+              main={
+                <MainArea
+                  route={route}
+                  client={client}
+                  snapshot={snapshot}
+                  lastPageView={lastPageView}
+                  timeline={timeline}
+                  saveProject={saveProject}
+                  onImported={fetchSnapshot}
+                  onWorkSaved={fetchSnapshot}
+                  onOpenWork={openWork}
+                  onDissolved={handleDissolved}
+                  worksFocusId={worksFocusId}
+                  onWorksFocused={() => {
+                    setWorksFocusId(undefined);
+                  }}
+                  previewLocale={previewLocale}
+                  preview={preview}
+                  build={build}
+                  onBuild={buildPreview}
+                  onRefresh={refreshPreview}
                 />
-              </>
-            }
-          />
+              }
+              drawerOpen={drawerOpen}
+              drawerTitle={messages.drawer.title}
+              drawerCloseLabel={messages.drawer.close}
+              drawerId={DIAGNOSTICS_DRAWER_ID}
+              onDrawerClose={closeDrawer}
+              aside={
+                <>
+                  {checkError === null ? null : (
+                    <p className="psb-drawer-error" role="alert">
+                      {messages.app.loadFailed}：{errorKindLabels[checkError]}
+                    </p>
+                  )}
+                  <DiagnosticsPanel
+                    items={diagnosisItems}
+                    checking={checking}
+                    hasChecked={hasChecked}
+                    onRunCheck={runCheck}
+                  />
+                </>
+              }
+            />
+          </TooltipProvider>
         </ThemeProvider>
       </StudioClientContext.Provider>
     </ImageStoreContext.Provider>
@@ -394,22 +662,14 @@ function MainArea(props: {
   route: AppRoute;
   client: StudioClient;
   snapshot: SnapshotState;
-  /** 最近编辑的页面（S11「本页待处理」过滤范围；null = 没有页面语境）。 */
   lastPageView: Readonly<{ id: string; title: string }> | null;
-  /** 最近提交（GET /api/timeline）的三态，随快照一起刷新。 */
   timeline: TimelineBlock;
   saveProject: (patch: Readonly<Record<string, unknown>>) => Promise<SaveOutcome>;
-  /** 导入完成后重拉全局状态（作品/素材计数与列表）。 */
   onImported: () => void;
-  /** 作品编辑保存成功后重拉全局状态（列表标题、计数）。 */
   onWorkSaved: () => void;
-  /** 建组照成功后跳到组照编辑（改 hash）。 */
   onOpenWork: (workId: string) => void;
-  /** 解散整组成功：重拉状态 + 回作品列表 + 相邻作品落焦（visual-restoration-plan:354）。 */
   onDissolved: (workId: string) => void;
-  /** 组照解散后的焦点迁移目标（null = 空态主按钮；undefined = 无待落焦请求）。 */
   worksFocusId: string | null | undefined;
-  /** WorksPage 落焦完成后的清账回调。 */
   onWorksFocused: () => void;
   previewLocale: string;
   preview: PreviewProbe;
@@ -430,7 +690,6 @@ function MainArea(props: {
   const data = props.snapshot.data;
   const banner = data.lock === null ? null : <ReadOnlyBanner reason={messages.app.readonly} />;
   const problems = data.problems ?? [];
-  // 坏文件不让整页失败：列表照常渲染，顶部提示一句、明细在右栏（S3）。
   const problemsBanner =
     problems.length === 0 ? null : (
       <p className="psb-problems-banner" role="alert">
@@ -453,8 +712,6 @@ function MainArea(props: {
         </>
       );
     case 'works': {
-      // kind=series 的作品进组照编辑（S3）；works 明细拿不到（B 树缺席）或单图
-      // 走原单图编辑页——路由分发只认列表投影，内容读不出由编辑页自己兜底。
       const workSummary =
         props.route.workId === null
           ? undefined
@@ -529,7 +786,6 @@ function MainArea(props: {
         <>
           {banner}
           {problemsBanner}
-          {/* `#/pages/<id>` 进页面编辑（S5）；编辑保存成功重拉 state，列表投影跟着变。 */}
           {props.route.pageId === null ? (
             <PagesPage
               schemaVersion={data.project.schemaVersion}

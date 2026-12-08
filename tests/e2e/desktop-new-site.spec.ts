@@ -95,8 +95,8 @@ async function launchLauncher(
   apps.push(app);
   const page = await app.firstWindow({ timeout: 120_000 });
   await expect(page).toHaveTitle('摄影建站工具');
-  await expect(page.getByRole('button', { name: '新建站点' })).toBeVisible();
-  await expect(page.getByRole('button', { name: '打开站点' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /新建站点/u })).toBeVisible();
+  await expect(page.getByRole('button', { name: /打开站点/u })).toBeVisible();
   return { app, page, userData };
 }
 
@@ -133,23 +133,27 @@ test.afterEach(async () => {
 
 test('首启新建站点 → 编辑保存 → 关闭 → 最近项目重开', async () => {
   const root = freshDir('site-success');
-  const { app, page, userData } = await launchLauncher('success', {
-    PSB_PRODUCTION_STYLE_FAMILIES: STYLE_FAMILIES,
-  });
+  // 阶段 3-1：启动页默认选中「摄影作品集」，使用仓库真实已准入风格库（含 folio-paper / folio-gallery）。
+  const { app, page, userData } = await launchLauncher('success');
   await setPick(app, root);
 
   const [studio] = await Promise.all([
     app.waitForEvent('window', { timeout: 180_000 }),
-    page.getByRole('button', { name: '新建站点' }).click(),
+    page.getByRole('button', { name: /新建站点/u }).click(),
   ]);
   await expect(studio).toHaveTitle('摄影建站工具 · Studio', { timeout: 120_000 });
+  // 阶段 3-1：无框一体化主窗移除原生「文件/视图」菜单条，默认选中「摄影作品集」生成 5 个页面。
+  const hasMenuBar = await app.evaluate(({ Menu }) => Menu.getApplicationMenu() !== null);
+  expect(hasMenuBar).toBe(false);
+  await expect(studio.locator('[data-psb="topbar"]')).toBeVisible({ timeout: 120_000 });
+  await expect(studio.locator('[data-psb="drawer-trigger"]')).toContainText('待检查');
 
-  // 新站是 v2，有首页、随站 Skill 与版本清单。
+  // 新站是 v2，有默认「摄影作品集」页面（5 页）、随站 Skill 与版本清单。
   const project = readJson(join(root, 'project.json'));
   expect(project['schemaVersion']).toBe(2);
   expect((project['site'] as Record<string, unknown>)['name']).toBe('site-success');
   const pages = readdirSync(join(root, 'content', 'pages')).filter((name) => name.endsWith('.md'));
-  expect(pages).toHaveLength(1);
+  expect(pages).toHaveLength(5);
   expect(existsSync(join(root, '.agents', 'skills', 'psb-site', 'SKILL.md'))).toBe(true);
   expect(existsSync(join(root, '.agents', '_shared', 'version.json'))).toBe(true);
 
@@ -158,11 +162,12 @@ test('首启新建站点 → 编辑保存 → 关闭 → 最近项目重开', as
   expect(commits).toHaveLength(1);
   expect(git(root, ['status', '--porcelain']).trim()).toBe('');
 
-  // 真实窗口操作：页面 → 首页 → 改标题 → 保存。
+  // 真实窗口操作：页面 → 首页（检查顶栏出现返回与当前页标题）→ 改标题 → 保存。
   const nav = studio.getByRole('list', { name: '工作台导航' });
   await expect(nav).toBeVisible({ timeout: 120_000 });
   await nav.getByRole('link', { name: '页面', exact: true }).click();
   await studio.getByRole('link', { name: '首页', exact: true }).click();
+  await expect(studio.locator('[data-psb="topbar-back"]')).toContainText('返回页面列表');
   const title = studio.locator('#page-editor-title');
   await expect(title).toHaveValue('首页');
   await title.fill('我的第一站');
@@ -208,16 +213,25 @@ test('首启新建站点 → 编辑保存 → 关闭 → 最近项目重开', as
     timeout: 120_000,
   });
   await page2.getByRole('list', { name: '工作台导航' }).getByRole('link', { name: '页面' }).click();
-  // 保存后页面列表按新标题显示，点它进编辑器核对持久化结果。
+  // 保存后页面列表按新标题显示，点它进编辑器核对持久化结果；同时验证 getRecentProjects 与无框启动页直达。
   await page2.getByRole('link', { name: '我的第一站', exact: true }).click();
   await expect(page2.locator('#page-editor-title')).toHaveValue('我的第一站');
+  const recents = await page2.evaluate(() =>
+    (
+      window.psbDesktop as unknown as {
+        getRecentProjects?: () => Promise<readonly { root: string; name: string }[]>;
+      }
+    )?.getRecentProjects?.(),
+  );
+  expect(Array.isArray(recents)).toBe(true);
+  expect(recents?.[0]?.root).toBe(root);
 });
 
 test('失败保护：取消 / 非空 / 已有站点 / 无风格族 / 无 Git 中途失败', async () => {
   const { app, page } = await launchLauncher('failures', {
     PSB_PRODUCTION_STYLE_FAMILIES: STYLE_FAMILIES,
   });
-  const create = page.getByRole('button', { name: '新建站点' });
+  const create = page.getByRole('button', { name: /新建站点/u });
 
   // 1. 取消：留在启动页，按钮恢复可用。
   await setPick(app, '__cancel__');
@@ -247,7 +261,7 @@ test('失败保护：取消 / 非空 / 已有站点 / 无风格族 / 无 Git 中
   await app.evaluate((_api, directory) => {
     process.env.PSB_PRODUCTION_STYLE_FAMILIES = directory;
   }, freshDir('empty-resource-catalog'));
-  await page.locator('#site-template').selectOption('photography-portfolio');
+  await page.locator('[data-template="photography-portfolio"]').click();
   await setPick(app, noStyle);
   await create.click();
   await expect(page.getByRole('alert')).toContainText('所选搭配的资源缺失或未通过检查', {
@@ -266,7 +280,7 @@ test('失败保护：取消 / 非空 / 已有站点 / 无风格族 / 无 Git 中
     },
     { styleFamilies: STYLE_FAMILIES, emptyPath },
   );
-  await page.locator('#site-template').selectOption('blank');
+  await page.locator('[data-template="blank"]').click();
   await setPick(app, noGit);
   await create.click();
   await expect(page.getByRole('alert')).toContainText('找不到或无法执行 Git', {
@@ -277,5 +291,5 @@ test('失败保护：取消 / 非空 / 已有站点 / 无风格族 / 无 Git 中
 
   // 启动页仍然可继续操作。
   await expect(create).toBeEnabled();
-  await expect(page.getByRole('button', { name: '打开站点' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: /打开站点/u })).toBeEnabled();
 });

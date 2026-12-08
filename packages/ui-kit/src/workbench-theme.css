@@ -1,35 +1,59 @@
 /*
- * 工作台主题层（B1 S0）：把公开站令牌映射成工作台角色，页面只消费 `--psb-*`。
+ * 工作台主题层（阶段 3-1 暗房升级）：中性深炭灰明度阶梯 + 克制微圆角 + 定制细滚动条。
  *
- * 两层约定见 docs/dev/visual-restoration-plan.md §4.5：
+ * 规则：
  * - 第一层 `@psb/ui-tokens` 是公开模板契约，本文件只读不改；
- * - 第二层就是这里：颜色角色、字体角色、布局、动效、层级。
- * 换肤时只替换本文件的角色值，组件与页面不动；浅色主题只预留选择器位置，
- * B1 不交付浅色值，也不提供切换 UI。
+ * - 第二层在这里定义工作台专用 `--psb-*` 角色，页面与组件只消费 `--psb-*`。
+ * - 公开站 HTML/CSS 不引入本文件，不受工作台换肤影响。
  */
 
 .psb-theme,
 .psb-theme[data-theme='dark'],
 .psb-dialog-portal {
-  /* 颜色角色：暗色值直接映射公开站令牌 */
-  --psb-bg: var(--canvas);
-  --psb-surface: var(--surface);
-  --psb-surface-raised: var(--raised);
-  --psb-media: var(--media);
-  --psb-text: var(--ink);
-  --psb-text-muted: var(--muted);
-  --psb-text-subtle: var(--subtle);
-  --psb-accent: var(--gold);
-  --psb-accent-dim: var(--gold-dim);
-  --psb-line: var(--line);
-  --psb-line-soft: var(--surface-edge);
-  --psb-hover: var(--hover);
-  --psb-help-surface: var(--help-surface);
-  --psb-success: var(--success);
-  --psb-warning: var(--warning);
-  --psb-danger: var(--danger);
-  --psb-info: var(--info);
-  --psb-focus: var(--focus);
+  color-scheme: dark;
+
+  /* 4 级中性炭灰明度阶梯（#121316 → #18191d → #1f2127 → #272a31） */
+  --psb-bg-rail: #121316;
+  --psb-bg: #18191d;
+  --psb-sidebar-bg: #18191d;
+  --psb-surface: #1f2127;
+  --psb-surface-raised: #272a31;
+  --psb-canvas-stage: #121316;
+  --psb-media: #0e0f12;
+  --psb-hover: #2e323b;
+  --psb-help-surface: #252830;
+
+  /* 文字阶梯（最小辅助字号 >= 11px） */
+  --psb-text: #f2f2f0;
+  --psb-text-muted: #a6a9b3;
+  --psb-text-subtle: #828794;
+
+  /* 柔金强调色与焦点 */
+  --psb-accent: #ddc28e;
+  --psb-accent-hover: #e7cfa0;
+  --psb-accent-ink: #14120e;
+  --psb-accent-dim: rgb(221 194 142 / 14%);
+  --psb-accent-line: rgb(221 194 142 / 46%);
+
+  /* 极细发丝线边框与分割线 */
+  --psb-line: rgb(255 255 255 / 10%);
+  --psb-line-soft: rgb(255 255 255 / 6%);
+  --psb-line-strong: rgb(255 255 255 / 16%);
+
+  /* 语义色（暗房柔和高可读度） */
+  --psb-success: #5cc38f;
+  --psb-success-dim: rgb(92 195 143 / 14%);
+  --psb-success-line: rgb(92 195 143 / 40%);
+  --psb-warning: #e5b567;
+  --psb-warning-dim: rgb(229 181 103 / 14%);
+  --psb-warning-line: rgb(229 181 103 / 42%);
+  --psb-danger: #eb7a72;
+  --psb-danger-dim: rgb(235 122 114 / 14%);
+  --psb-danger-line: rgb(235 122 114 / 42%);
+  --psb-info: #85b8e8;
+  --psb-info-dim: rgb(133 184 232 / 14%);
+  --psb-info-line: rgb(133 184 232 / 40%);
+  --psb-focus: 0 0 0 2px rgb(221 194 142 / 48%);
 
   /* 字体角色 */
   --psb-font-sans: var(--sans);
@@ -41,7 +65,7 @@
   --psb-text-compact: 13px;
   --psb-text-note: 12px;
   --psb-text-eyebrow: 11px;
-  --psb-text-caption: 10px;
+  --psb-text-caption: 11px;
   --psb-text-metric: 26px;
   --psb-leading-tight: 1.4;
   --psb-leading-body: 1.6;
@@ -49,7 +73,19 @@
   --psb-weight-regular: 400;
   --psb-weight-medium: 500;
 
+  /* 克制微圆角与暗色细滚动条 */
+  --psb-radius-sm: 4px;
+  --psb-radius-md: 6px;
+  --psb-radius-lg: 8px;
+  --psb-radius-pill: 999px;
+  --psb-scrollbar-size: 8px;
+  --psb-scrollbar-thumb: rgb(255 255 255 / 18%);
+  --psb-scrollbar-thumb-hover: rgb(255 255 255 / 32%);
+  --psb-scrollbar-track: transparent;
+
   /* 布局角色 */
+  --psb-topbar-height: 40px;
+  --psb-topbar-overlay-inset: 140px;
   --psb-sidebar-width: 192px;
   --psb-drawer-width: 320px;
   --psb-brand-height: 64px;
@@ -75,23 +111,32 @@
   /* 层级 */
   --psb-z-nav: 10;
   --psb-z-drawer: 20;
+  --psb-z-topbar: 25;
   --psb-z-save: 30;
-  --psb-z-backdrop: 40;
-  --psb-z-dialog: 100;
-  --psb-z-toast: 110;
-  --psb-shadow-overlay: 0 12px 32px rgb(0 0 0 / 35%);
-  --psb-backdrop: rgb(0 0 0 / 55%);
+  --psb-z-backdrop: 400;
+  --psb-z-dialog: 500;
+  --psb-z-popover: 600;
+  --psb-z-tooltip: 700;
+  --psb-z-lightbox-backdrop: 900;
+  --psb-z-lightbox: 910;
+  --psb-z-toast: 950;
+  --psb-shadow-overlay: 0 16px 40px rgb(0 0 0 / 55%);
+  --psb-shadow-popover: 0 10px 28px rgb(0 0 0 / 48%);
+  --psb-backdrop: rgb(10 11 14 / 72%);
+  --psb-lightbox-backdrop: rgb(9 10 13 / 92%);
 }
 
 /*
- * 浅色主题预留位：后续只补一组 `[data-theme='light']` 角色值，组件零改动。
- * B1 不提交浅色值（任务书 §1.4）。
+ * 浅色主题预留位：后续可在此补充 `[data-theme='light']` 角色值。
  */
 
 @media (prefers-reduced-motion: reduce) {
   .psb-theme *,
   .psb-theme *::before,
-  .psb-theme *::after {
+  .psb-theme *::after,
+  .psb-dialog-portal *,
+  .psb-dialog-portal *::before,
+  .psb-dialog-portal *::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

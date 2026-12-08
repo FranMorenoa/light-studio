@@ -57,8 +57,8 @@ export function Lightbox(props: LightboxProps): ReactElement | null {
         }
       }}
     >
-      <Dialog.Portal>
-        <Dialog.Backdrop className="psb-lightbox-backdrop" />
+      <Dialog.Portal className="psb-dialog-portal psb-lightbox-portal">
+        <Dialog.Backdrop className="psb-lightbox-backdrop" data-psb="lightbox-backdrop" />
         <Dialog.Popup
           aria-label={props.label}
           className="psb-lightbox"
@@ -81,7 +81,7 @@ export function Lightbox(props: LightboxProps): ReactElement | null {
               </span>
             </div>
             <button
-              className="psb-button psb-button--ghost psb-button--sm"
+              className="psb-button psb-button--subtle psb-button--sm"
               data-psb="lightbox-close"
               onClick={onClose}
               type="button"

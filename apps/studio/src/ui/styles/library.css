@@ -1,0 +1,208 @@
+/* -------------------------------------------------------------- 素材库 */
+
+.psb-library-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.psb-library-toolbar .psb-input {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.psb-library-toolbar select.psb-input {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 104px;
+}
+
+.psb-library-count {
+  color: var(--psb-text-muted);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.psb-library-view {
+  display: inline-flex;
+  margin-left: auto;
+  border: 1px solid var(--psb-line);
+}
+
+.psb-library-view button {
+  min-height: 30px;
+  padding: 0 10px;
+  color: var(--psb-text-muted);
+  background-color: transparent;
+  border: none;
+  border-right: 1px solid var(--psb-line);
+  font: inherit;
+  font-size: var(--psb-text-note);
+  cursor: pointer;
+}
+
+.psb-library-view button:last-child {
+  border-right: none;
+}
+
+.psb-library-view button[data-active='true'] {
+  color: var(--psb-accent);
+  background-color: var(--psb-surface-raised);
+}
+
+.psb-library-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--psb-drawer-width);
+  gap: 16px;
+  align-items: start;
+}
+
+.psb-library-main {
+  min-width: 0;
+}
+
+.psb-library-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.psb-library-grid[data-view='list'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.psb-library-grid[data-view='list'] .psb-asset-card-open {
+  flex-direction: row;
+  align-items: center;
+}
+
+.psb-library-grid[data-view='list'] .psb-asset-card-media {
+  flex-shrink: 0;
+  width: 128px;
+  border-right: 1px solid var(--psb-line-soft);
+  border-bottom: none;
+}
+
+.psb-library-grid[data-view='list'] .psb-asset-card-body {
+  flex: 1 1 auto;
+}
+
+.psb-library-grid[data-view='list'] .psb-asset-card-usage {
+  padding: var(--space-2) var(--space-3);
+}
+
+.psb-library-detail {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  background-color: var(--psb-surface);
+  border: 1px solid var(--psb-line-soft);
+}
+
+.psb-library-detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.psb-library-detail-title {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--psb-text);
+  font-size: var(--psb-text-section);
+  font-weight: var(--psb-weight-medium);
+}
+
+.psb-library-detail-empty {
+  color: var(--psb-text-subtle);
+  font-size: var(--text-xs);
+  line-height: var(--psb-leading-body);
+}
+
+.psb-library-detail-subheading {
+  margin: 4px 0 0;
+  color: var(--psb-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--psb-weight-medium);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.psb-library-detail .psb-button {
+  align-self: flex-start;
+}
+
+.psb-library-detail-list {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 0;
+  font-size: var(--text-xs);
+}
+
+.psb-library-detail-list dt {
+  color: var(--psb-text-subtle);
+}
+
+.psb-library-detail-list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--psb-text);
+}
+
+.psb-library-selection {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--psb-z-save);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 12px 16px;
+  background-color: var(--psb-surface);
+  border: 1px solid var(--psb-accent-dim);
+}
+
+.psb-main:has(.psb-library-selection) .psb-page {
+  padding-bottom: calc(var(--psb-save-dock-height) + var(--psb-page-pad-inline));
+}
+
+.psb-library-selection-count {
+  color: var(--psb-text);
+  font-size: var(--text-sm);
+}
+
+.psb-library-selection .psb-button {
+  margin-left: 0;
+}
+
+.psb-library-selection-cover {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 160px;
+  color: var(--psb-text-muted);
+  font-size: var(--text-xs);
+}
+
+.psb-library-selection-cover .psb-input {
+  min-height: 30px;
+  font-size: var(--text-xs);
+}
+
+.psb-library-hint {
+  color: var(--psb-warning);
+  font-size: var(--text-xs);
+}
