@@ -38,3 +38,6 @@ apps/desktop/dist/kernel/
 apps/desktop/build/icon.png
 # 随包 Git（MinGit）解压缓存：由 pnpm --filter @psb/desktop fetch-git 按清单重建
 apps/desktop/build/git/
+
+# 历史 W16 审阅与排查缓存（仅保留本机盘面，不纳入版本库提交）
+apps/site-runtime/review-assets/

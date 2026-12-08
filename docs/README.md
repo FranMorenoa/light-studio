@@ -142,6 +142,7 @@ status: living
 - [阶段 2 第一波：Studio 壳、预览与 ui-kit 的并行方案](dev/studio-wave-plan.md) —— 第一波切成「ui-kit 外观层 / Studio 本地服务 / Studio 界面壳」三棵树并行，外加一个必须先落地的共享脚手架提交与一个汇流后的预览串行片；给出写范围、依赖、合并顺序、门禁与不可并行的理由
 - [测试策略（G-09）](dev/testing.md) —— 摄影建站工具的测试分层、三样本项目、写死的 e2e 清单、过期与事务的注入式验证、Windows 专项、只读模式与快测时限预算
 - [工具链与版本锁定（G-10）](dev/toolchain.md) —— 这家仓库用哪个运行时、哪个包管理器、每个关键依赖锁在哪个版本、为什么锁在这里，以及什么条件下才允许升
+- [工作台与桌面界面整体重构规划](dev/ui-desktop-redesign-plan.md) —— 基于实机双视口视觉诊断定稿的「现代摄影暗房 + 一体化无框壳 + Figma/可画式页面编辑器」五阶段重构蓝图与验收标准
 - [视觉还原规划清单（定稿）](dev/visual-restoration-plan.md)
 - [Wave 1 任务书：B1 Studio 视觉还原](dev/visual-wave1-brief.md)
 - [W16 板块—页面—风格族完整设计](dev/w16-block-page-style-design.md) —— 架构提案与 A～J 逐项回答；字段草案、兼容读、CSS 隔离、内容绑定、编辑器、资产退场及裁决闸门
@@ -442,4 +443,5 @@ status: living
 - [2026-11-21 · W16 F1-B 同站联合复验（第二次终点把关，M1/M2/M3 交付后）工作树手记](records/2026-11-21-w16-f1b-joint-final-verify-r2-工作树手记.md)
 - [W16 F1-B M1 搭页实施手记（2026-11-21）](records/2026-11-21-w16-f1b-m1-搭页实施手记.md)
 - [2026-11-27 · W16 三项改进（工作树手记）](records/2026-11-27-w16-text-export-acceptance-工作树手记.md)
+- [现代圆角平面化设计参考底座与保险库索引（2026-12-06）](records/2026-12-06-design-reference-vault-index.md) —— 记录三层持久化设计参考底座的仓库外保险库落点（14 个开源标杆仓库、8 个标杆站双端实拍与样式参数）、本仓 DESIGN.md 视觉规范与 32 项全局前端设计技能映射
 - [记录层约定](records/README.md) —— docs/records/ 放什么、怎么命名、为什么只增不改；发布与治理变更记录的固定四项

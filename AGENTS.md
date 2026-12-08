@@ -50,6 +50,7 @@
 | 为什么这么设计 / 有哪些决策 | `docs/ARCHITECTURE.md` §2 决策表（D-001～D-165） |
 | 看性能预算 / 跑测量脚本 | `docs/specs/performance.md`（G-12；`pnpm perf:measure`，首条基线在 `docs/records/2026-10-18-perf-baseline.md`） |
 | 拆并行工作树、写一轮结束的手记 | `docs/dev/parallel-worktrees.md`（本文件 §8 是硬规则） |
+| 做界面视觉设计、柔弧极简 / 现代扁平原型、换肤样式 | 根目录 `DESIGN.md` 与 `docs/records/2026-12-06-design-reference-vault-index.md`（完整开源代码与实景截图见 §5 设计参考库） |
 
 ## 5. 外部权威资料（只读，不在本仓）
 
@@ -60,6 +61,7 @@
 - 需求追溯：同目录 `TRACEABILITY.md`
 - 历史方案与开放问题：同目录 `HISTORY-AND-OPEN-QUESTIONS.md`
 - 可点击原型（视觉与交互参考，不是产品代码）：`E:\project\code\lnsylight-planning\prototypes\photography-site-builder`
+- 设计参考保险库（现代圆角扁平调研、14 个开源标杆源码与 8 个标杆站实景截图）：`E:\project\code\_local\psb-design-vault\`（总索引见 `E:\project\code\_local\psb-design-vault\00-INDEX.md`）
 
 **规则**：契约与这些资料冲突时，以契约为准；契约没写而资料写了，以资料为准并回头补契约。**路径不存在就停下问人，不要猜**。
 
