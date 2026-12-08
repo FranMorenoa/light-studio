@@ -96,21 +96,71 @@ async function resolveFile(
   }
 }
 
+/** 规范化静态界面挂载前缀（默认 `'/'`，自托管默认 `'/admin/'`）。 */
+export function normalizeUiBasePrefix(raw?: string): string {
+  if (raw === undefined) {
+    return '/';
+  }
+  const trimmed = raw.trim();
+  if (trimmed === '' || trimmed === '/') {
+    return '/';
+  }
+  if (
+    trimmed.includes('\0') ||
+    trimmed.includes('\\') ||
+    trimmed.includes('?') ||
+    trimmed.includes('#') ||
+    trimmed.includes(':')
+  ) {
+    throw new Error(`无效的 uiBasePrefix：${raw}`);
+  }
+  const inner = trimmed.replace(/^\/+|\/+$/gu, '');
+  if (inner === '') {
+    return '/';
+  }
+  const segments = inner.split('/');
+  if (segments.some((segment) => segment === '' || segment === '.' || segment === '..')) {
+    throw new Error(`无效的 uiBasePrefix：${raw}`);
+  }
+  return `/${inner}/`;
+}
+
+/** 从原始请求路径剥离 `uiBasePrefix`（保留百分号编码以便 `decodePath` 拦截穿越）。 */
+export function stripUiBasePrefix(rawPathname: string, uiBasePrefix: string): string | null {
+  if (uiBasePrefix === '/') {
+    return rawPathname;
+  }
+  const bare = uiBasePrefix.slice(0, -1);
+  if (rawPathname === bare) {
+    return '/';
+  }
+  if (rawPathname.startsWith(uiBasePrefix)) {
+    return `/${rawPathname.slice(uiBasePrefix.length)}`;
+  }
+  return null;
+}
+
 /**
  * 响应一个界面请求。`uiDir` 由 `createStudioServer` 解析成绝对路径；
- * 这里只负责「落在目录内」与「读文件」。
+ * 这里只负责「前缀剥离 → 落在目录内 → 读文件」。
  */
 export async function serveUiRequest(
   res: ServerResponse,
   uiDir: string,
   pathname: string,
   method: string,
+  uiBasePrefix = '/',
 ): Promise<void> {
   if (method !== 'GET' && method !== 'HEAD') {
     sendTransportFailure(res, notFound(`${method} ${pathname}`));
     return;
   }
-  const segments = decodePath(pathname);
+  const strippedPathname = stripUiBasePrefix(pathname, uiBasePrefix);
+  if (strippedPathname === null) {
+    sendTransportFailure(res, notFound(`${method} ${pathname}`));
+    return;
+  }
+  const segments = decodePath(strippedPathname);
   if (segments === null) {
     sendTransportFailure(res, notFound(`GET ${pathname}`));
     return;
@@ -130,7 +180,7 @@ export async function serveUiRequest(
   const info = await stat(resolved.file);
   const cacheControl = resolved.fallback
     ? 'no-store'
-    : pathname.startsWith('/assets/')
+    : segments[0] === 'assets'
       ? 'public, max-age=31536000, immutable'
       : 'no-store';
   res.writeHead(200, {

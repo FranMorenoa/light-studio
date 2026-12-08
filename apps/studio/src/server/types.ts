@@ -14,13 +14,20 @@ export type StudioFailure = Failure & { readonly ok: false };
 /** 任一路由的返回信封（studio-http.md §2）。 */
 export type StudioEnvelope = { readonly ok: true; readonly value: unknown } | StudioFailure;
 
-/** 鉴权/路由层失败（studio-http.md §1：仅这两类用 401/403/404）。 */
+/** 鉴权/路由层失败（studio-http.md §1：仅这两类用 401/403/404，限流用 429）。 */
 export interface TransportFailure {
-  readonly status: 401 | 403 | 404;
+  readonly status: 401 | 403 | 404 | 429;
   readonly body: { readonly ok: false; readonly errorKind: 'precondition' | 'usage' } & Record<
     string,
     unknown
   >;
+  readonly headers?: Readonly<Record<string, string>>;
+}
+
+/** 发布目录 `current` 软链接替换适配器（POSIX 原生 `symlink` + `rename`，单测可注入适配器）。 */
+export interface ReleaseLinkAdapter {
+  swapCurrent(webRoot: string, targetRelative: string): Promise<void>;
+  readCurrent(webRoot: string): Promise<string | null>;
 }
 
 /** studio-http.md §4：SSE 的四种事件；`data:` 里的 JSON 自带 `type` 字段。 */
@@ -192,6 +199,22 @@ export interface StudioServerOptions {
   readonly maxStorageBytes?: number;
   /** 首次网页引导初始化口令的一次性校验码（`PSB_SETUP_CODE`）。 */
   readonly setupCode?: string;
+  /** 仅在 `runtimeMode === 'server'` 下允许改绑的监听地址（默认仍为 `'127.0.0.1'`）。 */
+  readonly host?: string;
+  /** 预置 scrypt 口令哈希（`PSB_INIT_PASSWORD_HASH`，格式 `scrypt$N$r$p$saltHex$hashHex`）。 */
+  readonly initPasswordHash?: string;
+  /** 自托管会话有效期毫秒数（默认 7 天）。 */
+  readonly sessionTtlMs?: number;
+  /** 登录失败渐进退避延迟列表（毫秒，默认 `[300, 800, 1500]`；测试可注入低延迟）。 */
+  readonly authFailDelaysMs?: readonly number[];
+  /** 可注入磁盘可用空间探测函数（默认 `statfs`；测试可注入低余量场景）。 */
+  readonly getAvailableDiskBytes?: (dir: string) => Promise<number>;
+  /** 可注入线上发布软链接切换适配器（默认 POSIX `symlink` + `rename`）。 */
+  readonly releaseLinkAdapter?: ReleaseLinkAdapter;
+  /** 孤儿分片目录定期清理间隔毫秒数（默认 1 小时）。 */
+  readonly orphanCleanupIntervalMs?: number;
+  /** 孤儿分片目录超时阈值毫秒数（默认 24 小时）。 */
+  readonly orphanMaxAgeMs?: number;
 }
 
 export interface StudioServer {

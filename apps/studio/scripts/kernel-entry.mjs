@@ -59,15 +59,18 @@ if (process.argv.includes('--init-mode') || process.argv.includes('--cli-mode'))
   process.exitCode = await main(argv, systemDeps());
 } else {
   const baseDir = process.env.INIT_CWD ?? process.cwd();
-  const root = resolve(baseDir, argValue('--project') ?? process.env.PSB_STUDIO_PROJECT ?? '.');
-  const rawPort = argValue('--port');
-  const port = rawPort === undefined ? undefined : Number(rawPort);
+  const root = resolve(
+    baseDir,
+    argValue('--project') ?? process.env.PSB_PROJECT_ROOT ?? process.env.PSB_STUDIO_PROJECT ?? '.',
+  );
+  const rawPort = argValue('--port') ?? process.env.PSB_STUDIO_PORT;
+  const port = rawPort === undefined || rawPort === '' ? undefined : Number(rawPort);
   if (port !== undefined && (!Number.isInteger(port) || port < 0 || port > 65_535)) {
     process.stderr.write(`无效端口：${String(rawPort)}\n`);
     process.exit(2);
   }
-  const rawUiDir = argValue('--ui-dir');
-  const uiDir = rawUiDir === undefined ? undefined : resolve(baseDir, rawUiDir);
+  const rawUiDir = argValue('--ui-dir') ?? process.env.PSB_UI_DIR;
+  const uiDir = rawUiDir === undefined || rawUiDir === '' ? undefined : resolve(baseDir, rawUiDir);
 
   try {
     await startStudio({

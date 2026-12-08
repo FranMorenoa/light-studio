@@ -1,0 +1,49 @@
+# 使用 Caddy 2 自动签发 HTTPS 证书时，可将 docker-compose.yml 中的 nginx 服务替换为 caddy:2-alpine，
+# 并将此文件挂载到 /etc/caddy/Caddyfile:ro（同时挂载 psb_web:/srv/psb/web:ro）。
+# 将下方域名替换为你的实际公网域名，并与 .env 中的 PSB_ADMIN_ORIGIN 保持一致。
+
+photos.example.com {
+	# 1. SSE 实时事件流：关闭响应缓冲
+	handle /api/events {
+		reverse_proxy psb-studio:4318 {
+			flush_interval -1
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Forwarded-Host {host}
+		}
+	}
+
+	# 2. 后台 API 与分片上传：单分片请求体上限 16MB
+	handle /api/* {
+		request_body {
+			max_size 16MB
+		}
+		reverse_proxy psb-studio:4318 {
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Forwarded-Host {host}
+		}
+	}
+
+	# 3. 同域管理端入口 /admin/
+	handle /admin* {
+		reverse_proxy psb-studio:4318 {
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Forwarded-Host {host}
+		}
+	}
+
+	# 4. 公开摄影站静态文件（只读挂载原子切换后的 current 目录）
+	handle {
+		root * /srv/psb/web/current
+
+		@immutableAssets path /assets/*
+		header @immutableAssets Cache-Control "public, max-age=31536000, immutable"
+
+		@htmlPages not path /assets/*
+		header @htmlPages Cache-Control "no-cache"
+
+		file_server
+	}
+}

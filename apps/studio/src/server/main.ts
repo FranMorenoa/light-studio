@@ -1,33 +1,24 @@
 /**
- * Studio 本机服务的**生产入口**（`pnpm studio` → `apps/studio/scripts/serve.mjs` → 本文件）。
+ * Studio 本机/自托管服务的**生产入口**（`pnpm studio` → `apps/studio/scripts/serve.mjs` → 本文件）。
  *
- * 为什么入口分两段：服务端是 TypeScript 源码（阶段 1/2 无构建步骤，D-060），
- * 而 `node` 不能直接跑带 `.js` 说明符的 TS 源码；`scripts/serve.mjs` 先用 Vite 的
- * SSR 加载器把本文件编译进内存，再由本文件起服务。这样做的代价是启动多一个
- * Vite 实例（关闭后不占端口），好处是**与界面共用同一套 `@psb/source` 解析**，
- * 不需要为服务端单独引 `tsx`/`ts-node` 或加构建步骤（toolchain.md 的依赖白名单不动）。
- *
- * 负责的三件事（studio-http.md §1）：
- * 1. 解析项目根（`--project` / `PSB_STUDIO_PROJECT` / 当前目录）；
- * 2. 调 `createStudioServer`（它自己生成令牌并写 `<项目>/.studio/session.json`）；
- * 3. 把地址与令牌打到控制台，并把 Ctrl+C 转成优雅关闭。
+ * 负责的三件事（studio-http.md §1 / §6）：
+ * 1. 解析项目根（`--project` / `PSB_PROJECT_ROOT` / `PSB_STUDIO_PROJECT` / 当前目录）与运行模式环境变量；
+ * 2. 调 `createStudioServer`；
+ * 3. 把接入地址（桌面输出令牌，自托管输出入口路径与首次引导初始化码）打到控制台，并把 Ctrl+C 转成优雅关闭。
  */
-import { resolve } from 'node:path';
+import { randomBytes } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { isProjectRoot } from '@psb/project-io';
 
 import { createStudioServer } from './index.js';
+import { AUTH_FILE_NAME } from './server-auth.js';
 import { readStyleFamilyRoots } from './style-family-roots.js';
+import type { StudioAuthMode, StudioRuntimeMode } from './types.js';
 
 const SERVER_DIR = fileURLToPath(new URL('.', import.meta.url));
-/**
- * `apps/studio/src/server` → `apps/site-runtime/templates`（builtin 模板根）。
- *
- * 打包后源码目录不存在（内核是 esbuild 单文件），模板作为数据随安装包放在
- * `resources/templates`；Electron 壳用 `PSB_BUILTIN_TEMPLATES` 显式指向它，
- * 开发路径仍按相对仓库根的默认值解析。
- */
 const BUILTIN_TEMPLATES =
   process.env.PSB_BUILTIN_TEMPLATES ??
   resolve(SERVER_DIR, '..', '..', '..', 'site-runtime', 'templates');
@@ -45,22 +36,113 @@ export interface StartStudioOptions {
    * 兜底，界面与 `/api/*` 同源；缺省不提供（开发 / 测试路径零回归）。
    */
   readonly uiDir?: string;
+  readonly runtimeMode?: StudioRuntimeMode;
+  readonly authMode?: StudioAuthMode;
+  readonly host?: string;
+  readonly adminOrigin?: string;
+  readonly uiBasePrefix?: string;
+  readonly webRoot?: string;
+  readonly keepReleases?: number;
+  readonly maxUploadFileBytes?: number;
+  readonly maxStorageBytes?: number;
+  readonly setupCode?: string;
+  readonly initPasswordHash?: string;
+}
+
+function readOptionalEnv(name: string): string | undefined {
+  const value = process.env[name];
+  if (value === undefined) {
+    return undefined;
+  }
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+}
+
+function parseOptionalIntEnv(name: string): number | undefined {
+  const raw = readOptionalEnv(name);
+  if (raw === undefined) {
+    return undefined;
+  }
+  const parsed = Number(raw);
+  if (!Number.isInteger(parsed) || parsed <= 0) {
+    throw new Error(`环境变量 ${name} 必须是正整数：${raw}`);
+  }
+  return parsed;
+}
+
+function parseRuntimeMode(explicit?: StudioRuntimeMode): StudioRuntimeMode {
+  if (explicit !== undefined) {
+    return explicit;
+  }
+  const raw = readOptionalEnv('PSB_RUNTIME_MODE');
+  if (raw === undefined || raw === 'desktop') {
+    return 'desktop';
+  }
+  if (raw === 'server') {
+    return 'server';
+  }
+  throw new Error(`无效的 PSB_RUNTIME_MODE：${raw}（应为 desktop | server）`);
+}
+
+function parseAuthMode(
+  explicit: StudioAuthMode | undefined,
+  runtimeMode: StudioRuntimeMode,
+): StudioAuthMode {
+  if (explicit !== undefined) {
+    return explicit;
+  }
+  const raw = readOptionalEnv('PSB_AUTH_MODE');
+  if (raw === undefined) {
+    return runtimeMode === 'server' ? 'server-session' : 'desktop-token';
+  }
+  if (raw === 'desktop-token' || raw === 'server-session') {
+    return raw;
+  }
+  throw new Error(`无效的 PSB_AUTH_MODE：${raw}（应为 desktop-token | server-session）`);
 }
 
 /**
  * 起服务并打印接入信息。返回后由 `node:http` 的监听句柄让进程保持存活；
  * 调用方（`scripts/serve.mjs`）可以在返回后关掉自己的 Vite 加载器。
- *
- * 注意：令牌是**控制台**可见的本地凭据（`.studio/session.json` 同一枚），
- * 不从 `/api/health` 回传（D-103），界面由宿主注入到 sessionStorage。
  */
 export async function startStudio(options: StartStudioOptions): Promise<void> {
   const root = resolve(options.root);
-  // 启动前先确认项目根（studio-http.md §1）：`--project` 写错时不要在错位置
-  // 建 `.studio/` 与空目录，直接拒绝并让调用方报错退出。
   if (!(await isProjectRoot(root))) {
     throw new Error(`不是项目根（缺 project.json）：${root}`);
   }
+
+  const runtimeMode = parseRuntimeMode(options.runtimeMode);
+  const authMode = parseAuthMode(options.authMode, runtimeMode);
+  const host =
+    options.host ?? (runtimeMode === 'server' ? readOptionalEnv('PSB_STUDIO_HOST') : undefined);
+  const rawUiDir = options.uiDir ?? readOptionalEnv('PSB_UI_DIR');
+  const uiDir = rawUiDir === undefined ? undefined : resolve(rawUiDir);
+  const adminOrigin = options.adminOrigin ?? readOptionalEnv('PSB_ADMIN_ORIGIN');
+  const uiBasePrefix =
+    options.uiBasePrefix ??
+    readOptionalEnv('PSB_UI_BASE') ??
+    (runtimeMode === 'server' ? '/admin/' : undefined);
+  const rawWebRoot = options.webRoot ?? readOptionalEnv('PSB_WEB_ROOT');
+  const webRoot = rawWebRoot === undefined ? undefined : resolve(rawWebRoot);
+  const keepReleases = options.keepReleases ?? parseOptionalIntEnv('PSB_KEEP_RELEASES');
+  const maxUploadFileBytes =
+    options.maxUploadFileBytes ?? parseOptionalIntEnv('PSB_MAX_UPLOAD_FILE_BYTES');
+  const maxStorageBytes = options.maxStorageBytes ?? parseOptionalIntEnv('PSB_MAX_STORAGE_BYTES');
+  const initPasswordHash = options.initPasswordHash ?? readOptionalEnv('PSB_INIT_PASSWORD_HASH');
+
+  let setupCode = options.setupCode ?? readOptionalEnv('PSB_SETUP_CODE');
+  let generatedSetupCode = false;
+  const authExists = existsSync(join(root, '.studio', AUTH_FILE_NAME));
+  if (
+    authMode === 'server-session' &&
+    !authExists &&
+    initPasswordHash === undefined &&
+    setupCode === undefined
+  ) {
+    setupCode = randomBytes(8).toString('hex');
+    generatedSetupCode = true;
+  }
+
   const server = await createStudioServer({
     root,
     appVersion: '0.0.0',
@@ -71,22 +153,50 @@ export async function startStudio(options: StartStudioOptions): Promise<void> {
         throw error;
       },
     ),
+    runtimeMode,
+    authMode,
     ...(options.port === undefined ? {} : { port: options.port }),
-    ...(options.uiDir === undefined ? {} : { uiDir: options.uiDir }),
+    ...(uiDir === undefined ? {} : { uiDir }),
+    ...(host === undefined ? {} : { host }),
+    ...(adminOrigin === undefined ? {} : { adminOrigin }),
+    ...(uiBasePrefix === undefined ? {} : { uiBasePrefix }),
+    ...(webRoot === undefined ? {} : { webRoot }),
+    ...(keepReleases === undefined ? {} : { keepReleases }),
+    ...(maxUploadFileBytes === undefined ? {} : { maxUploadFileBytes }),
+    ...(maxStorageBytes === undefined ? {} : { maxStorageBytes }),
+    ...(setupCode === undefined ? {} : { setupCode }),
+    ...(initPasswordHash === undefined ? {} : { initPasswordHash }),
   });
 
-  process.stdout.write(
-    [
+  if (runtimeMode === 'server') {
+    const lines = [
       '',
-      'Studio 已启动',
+      'Studio 自托管服务已启动',
       `  项目：${root}`,
-      `  地址：${server.url}`,
-      `  令牌：${server.token}`,
+      `  监听：${server.url}`,
+      `  管理入口前缀：${uiBasePrefix ?? '/admin/'}`,
+      ...(webRoot === undefined ? [] : [`  公开站发布目录：${webRoot}`]),
+      ...(adminOrigin === undefined ? [] : [`  允许来源：${adminOrigin}`]),
+      ...(generatedSetupCode && setupCode !== undefined
+        ? [`  首次网页初始化码（一次性）：${setupCode}`]
+        : []),
       '',
-      '（界面另开一个终端：pnpm --filter @psb/studio dev；Ctrl+C 关闭服务）',
-      '',
-    ].join('\n'),
-  );
+    ];
+    process.stdout.write(lines.join('\n'));
+  } else {
+    process.stdout.write(
+      [
+        '',
+        'Studio 已启动',
+        `  项目：${root}`,
+        `  地址：${server.url}`,
+        `  令牌：${server.token}`,
+        '',
+        '（界面另开一个终端：pnpm --filter @psb/studio dev；Ctrl+C 关闭服务）',
+        '',
+      ].join('\n'),
+    );
+  }
 
   const shutdown = (): void => {
     void server.close().then(() => process.exit(0));

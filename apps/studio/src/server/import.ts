@@ -109,6 +109,8 @@ const IMPORTABLE_EXTENSIONS: ReadonlySet<string> = new Set([
   '.jpeg',
   '.png',
   '.webp',
+  '.tiff',
+  '.tif',
   '.avif',
 ]);
 
@@ -215,6 +217,28 @@ async function verifyIndexedOriginal(
   }
 }
 
+/** 按指纹查找已登记且原件盘面完整的素材（供分片上传秒传去重）。 */
+export async function findVerifiedIndexedAssetBySha(
+  root: string,
+  sha256: string,
+): Promise<ImportResult<Asset | null>> {
+  const assetsFile = assetsIndexFilePath(root);
+  const assetsRel = toPosix(relative(root, assetsFile));
+  const existing = await readAssetsIndex(assetsFile, assetsRel);
+  if (!existing.ok) {
+    return existing;
+  }
+  const matched = existing.value.find((asset) => asset.sha256 === sha256);
+  if (matched === undefined) {
+    return { ok: true, value: null };
+  }
+  const verified = await verifyIndexedOriginal(root, matched);
+  if (verified !== null) {
+    return verified;
+  }
+  return { ok: true, value: matched };
+}
+
 /**
  * 项目的「已知指纹 → Asset id」表，供 scan 标重复。
  *
@@ -254,7 +278,11 @@ async function readKnownShaMap(root: string): Promise<ReadonlyMap<string, string
  */
 export async function applyImport(
   root: string | null,
-  input: { directory: string; files: readonly string[] },
+  input: {
+    readonly directory: string;
+    readonly files: readonly string[];
+    readonly titleOverrides?: ReadonlyMap<string, string>;
+  },
   deps: ImportDeps,
 ): Promise<ImportResult<ImportApplyValue>> {
   if (root === null) {
@@ -283,7 +311,11 @@ export async function applyImport(
 
 async function applyInsideLock(
   root: string,
-  input: { directory: string; files: readonly string[] },
+  input: {
+    readonly directory: string;
+    readonly files: readonly string[];
+    readonly titleOverrides?: ReadonlyMap<string, string>;
+  },
   deps: ImportDeps,
 ): Promise<ImportResult<ImportApplyValue>> {
   const gate = await importWriteGate(root);
@@ -394,7 +426,7 @@ async function applyInsideLock(
       height: meta.height,
       originalPath: toPosix(relative(root, copyOutcome.value.path)),
       importedAt: deps.now().toISOString(),
-      title: titleFromFileName(absPath),
+      title: (input.titleOverrides?.get(absPath) ?? titleFromFileName(absPath)).slice(0, 200),
       text: {},
       exif: extractedExif.exif,
       params: [...extractedExif.params],
@@ -945,7 +977,7 @@ export function scheduleVariantCompletion(root: string, imported: readonly Impor
   void completePublicVariants(root, imported).catch(() => undefined);
 }
 
-function titleFromFileName(absPath: string): string {
+export function titleFromFileName(absPath: string): string {
   const base = absPath.split(/[\\/]/).pop() ?? absPath;
   const withoutExtension = base.replace(/\.[^.]+$/, '');
   // schema 的 200 字符上限在这里兜住；显示字符 ≤20 是检查器（I-03）的事，不在 schema。
