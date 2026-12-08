@@ -1,113 +1,13 @@
 /**
- * 搭建器窄屏降抽屉（Wave 13 S1，12-A §3-1 销项）：视口宽 <1200px 时结构栏与
- * 检查器降为 SideDialog（判定与渲染在 PageEditorView），画布常驻占满；
- * ≥1200px 三栏并排，本文件不影响（data-narrow 属性只在窄屏渲染分支出现）。
- *
- * 搭建器基础布局与既有容器查询断点（1079/819px 堆叠）在 ui-kit.css；宿主侧
- * 覆盖放本文件：data-narrow 选择器的特异性（0-2-0）压过 @container 内的单类
- * 规则，保证抽屉态下网格恒为画布单列。
+ * 搭建器窄屏降抽屉（Wave 13 S1 → Stage 6 M2）：视口宽 <1200px 时结构栏与
+ * 检查器降为 SideDialog，画布常驻占满，0 横向滚动条。
  */
 .psb-builder-grid[data-narrow='true'] {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.psb-block-editor .psb-builder-modebar {
-  align-items: center;
-  gap: var(--space-2);
-  margin-block-end: var(--space-5);
-}
-.psb-block-editor .psb-builder-modebar h1 {
-  margin: 0 var(--space-4) 0 0;
-  font-size: var(--text-title);
-}
-.psb-block-editor h2 {
-  margin-block: 0 var(--space-4);
-  font-size: var(--text-lg);
-}
-.psb-block-grid > div {
-  padding: var(--space-4);
-  border: 1px solid var(--psb-line);
-  background: var(--psb-surface);
-}
-.psb-block-grid section + section {
-  margin-block-start: var(--space-5);
-}
-.psb-block-editor label,
-.psb-block-field {
-  display: grid;
-  gap: var(--space-1);
-  margin-block-end: var(--space-3);
-}
-.psb-block-metadata label:has(input[type='checkbox']) {
-  display: flex;
-  align-items: center;
-}
-.psb-block-editor input:not([type='checkbox']),
-.psb-block-editor select,
-.psb-block-editor textarea {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: var(--psb-control-height);
-  padding: var(--space-2);
-  color: var(--psb-text);
-  background: var(--psb-surface-raised);
-  border: 1px solid var(--psb-line);
-  font: inherit;
-}
-.psb-block-editor textarea {
-  min-height: 72px;
-  resize: vertical;
-}
-.psb-block-editor input[type='checkbox'] {
-  margin: 0;
-}
-.psb-block-editor fieldset {
-  padding: var(--space-3);
-  border: 1px solid var(--psb-line);
-}
-.psb-block-editor [aria-invalid='true'] {
-  border-color: var(--psb-danger);
-}
-.psb-block-editor :focus-visible {
-  outline: 2px solid var(--psb-accent);
-  outline-offset: 2px;
-}
-.psb-block-editor ul {
-  padding: 0;
-  list-style: none;
-}
-.psb-block-editor li {
-  margin-block-end: var(--space-2);
-}
-.psb-block-editor li > span {
-  display: block;
-  margin-block-end: var(--space-2);
-}
-.psb-block-editor .psb-block-select {
-  margin-block-end: var(--space-2);
-}
-.psb-block-editor .psb-block-list li[data-selected='true'] {
-  outline-color: var(--psb-accent);
-}
-.psb-block-editor form {
-  display: flex;
-  align-items: end;
-  gap: var(--space-3);
-  margin-block: var(--space-5);
-}
-.psb-block-editor form label {
-  flex: 1;
-  margin: 0;
-}
-.psb-block-editor dialog {
-  max-width: min(640px, 80vw);
-  padding: var(--space-5);
-  color: var(--psb-text);
-  background: var(--psb-surface);
-  border: 1px solid var(--psb-line);
-}
-.psb-block-editor dialog::backdrop {
-  background: rgb(0 0 0 / 60%);
+.psb-builder-workbench[data-narrow='true'] {
+  grid-template-columns: 52px minmax(0, 1fr);
 }
 
 .psb-builder-narrow-actions {
@@ -115,102 +15,13 @@
   gap: 8px;
 }
 
-.psb-block-grid {
-  display: grid;
-  grid-template-columns: minmax(180px, 1fr) minmax(240px, 1.4fr) minmax(240px, 1.4fr);
-  gap: 16px;
-}
-
-.psb-block-grid > *,
-.psb-block-field,
-.psb-block-editor fieldset {
-  min-width: 0;
-}
-.psb-block-editor input:not([type='checkbox']),
-.psb-block-editor select,
-.psb-block-editor textarea {
-  max-width: 100%;
-}
-.psb-block-metadata {
-  display: grid;
-  gap: 12px;
-  margin-block: 16px;
-}
-.psb-block-metadata label {
-  display: grid;
-  gap: 4px;
-}
-.psb-block-list {
-  padding-inline-start: 24px;
-}
-.psb-block-list li {
-  margin-block: 8px;
-  overflow-wrap: anywhere;
-}
-.psb-block-list li[data-selected='true'] {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
-}
-.psb-block-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.psb-block-editor fieldset {
-  margin-block: 8px;
-}
-
-.psb-block-library li button {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  text-align: left;
-}
-
-.psb-block-origin {
-  display: inline-block;
-  padding: 2px 6px;
-  font-size: 12px;
-  line-height: 1.3;
-  border: 1px solid var(--psb-line);
-  border-radius: 3px;
-}
-
-.psb-block-origin[data-origin='project'] {
-  border-color: var(--psb-accent);
-  color: var(--psb-accent);
-}
-
-.psb-project-block-errors {
-  margin-block-end: var(--space-3);
-  padding: var(--space-3);
-  border: 1px solid var(--psb-danger);
-}
-
-.psb-project-block-errors p {
-  margin: 0 0 var(--space-2);
-}
-
-.psb-project-block-errors ul {
-  margin: 0;
-  padding-inline-start: 18px;
-  list-style: disc;
-}
-
-@media (max-width: 900px) {
-  .psb-block-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .psb-block-editor .psb-builder-modebar {
-    flex-wrap: wrap;
-  }
-}
-
 @media (max-width: 1199px) {
   .psb-builder-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .psb-builder-workbench {
+    grid-template-columns: 52px minmax(0, 1fr);
   }
 
   .psb-builder-modebar {

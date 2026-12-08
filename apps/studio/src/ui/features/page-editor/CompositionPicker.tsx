@@ -22,31 +22,40 @@ export function CompositionPicker(props: {
     return () => element.close();
   }, [pending]);
   return (
-    <section aria-label={text.compositions}>
+    <section aria-label={text.compositions} className="psb-composition-picker">
       <h2>{text.compositions}</h2>
       {props.compositions.length === 0 ? (
         <p>{text.emptyCompositions}</p>
       ) : (
-        <ul>
+        <ul className="psb-composition-list">
           {props.compositions.map((composition) => (
-            <li key={composition.compositionId}>
-              <span>{localizedName(composition.recipe.name, props.locale)}</span>
-              <button
-                className="psb-button psb-button--sm"
-                type="button"
-                onClick={() => props.onInstall(composition, false)}
-              >
-                {text.install}
-              </button>
-              {props.blockCount === 0 ? null : (
+            <li className="psb-composition-item" key={composition.compositionId}>
+              <div className="psb-composition-head">
+                <span className="psb-composition-name">
+                  {localizedName(composition.recipe.name, props.locale)}
+                </span>
+                <span className="psb-composition-count">
+                  {composition.recipe.entries.length} {text.blocks}
+                </span>
+              </div>
+              <div className="psb-composition-actions">
                 <button
-                  className="psb-button psb-button--sm"
+                  className="psb-button psb-button--secondary psb-button--sm"
                   type="button"
-                  onClick={() => setPending(composition)}
+                  onClick={() => props.onInstall(composition, false)}
                 >
-                  {text.replaceComposition}
+                  {text.install}
                 </button>
-              )}
+                {props.blockCount === 0 ? null : (
+                  <button
+                    className="psb-button psb-button--subtle psb-button--sm"
+                    type="button"
+                    onClick={() => setPending(composition)}
+                  >
+                    {text.replaceComposition}
+                  </button>
+                )}
+              </div>
             </li>
           ))}
         </ul>
@@ -68,24 +77,26 @@ export function CompositionPicker(props: {
           <p>
             {props.blockCount} → {pending.recipe.entries.length} {text.blocks}
           </p>
-          <button
-            className="psb-button psb-button--sm"
-            type="button"
-            onClick={() => {
-              props.onInstall(pending, true);
-              setPending(null);
-            }}
-          >
-            {text.confirmComposition}
-          </button>
-          <button
-            className="psb-button psb-button--sm"
-            ref={cancel}
-            type="button"
-            onClick={() => setPending(null)}
-          >
-            {text.cancel}
-          </button>
+          <div className="psb-composition-dialog-actions">
+            <button
+              className="psb-button psb-button--primary psb-button--sm"
+              type="button"
+              onClick={() => {
+                props.onInstall(pending, true);
+                setPending(null);
+              }}
+            >
+              {text.confirmComposition}
+            </button>
+            <button
+              className="psb-button psb-button--secondary psb-button--sm"
+              ref={cancel}
+              type="button"
+              onClick={() => setPending(null)}
+            >
+              {text.cancel}
+            </button>
+          </div>
         </dialog>
       )}
     </section>

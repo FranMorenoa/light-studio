@@ -1,22 +1,21 @@
 /**
  * 组照编辑页的纯展示层：全部状态由 props 给出，无数据请求、无副作用。
  *
- * 骨架与 S3 统一：页头 + 1.5fr/1fr（成员编排 / 整组信息）+ 吸底保存条。
- * 左列成员行是 94×115 缩略图、序号、「n / total」位置提示、封面单选与
- * 上移 / 下移 / 移出；右列是标题（字素计数 n/20）与只读整组信息，解散
- * 入口放在右列底部，确认走 ConfirmDialog。
+ * - 左栏：成员有序编排（序号、94×115 缩略图 + 灯箱预览、位置、封面单选、
+ *   逐张分镜说明 SeriesWork.sceneNotes、只读 EXIF 摘要、上移/下移/移出 + 封面跟随首张）；
+ * - 右栏：统一 100% 宽度卡片——整组信息（标题、封面与成员数、封面只读 EXIF 摘要、
+ *   默认折叠的「文件信息」`<details>`）、自定义字段（Work.customFields 增删改）、解散整组。
  *
- * 与单图编辑页（WorkEditorView）同款分工：单测用 renderToStaticMarkup 逐态
- * 断言，容器（SeriesEditorPage）负责取数与保存，输入点击的交互细节归 e2e
- * （D-112）。成员行的操作只是把草稿运算交给 series-editor-model 的纯函数，
- * 这里不做业务判断。
+ * 隐私红线：严禁渲染或编辑任何 GPS 经纬度坐标（`exif.location` 绝不输出）。
  */
+import { useState } from 'react';
 import type { ChangeEvent, ReactElement } from 'react';
 import {
   Badge,
   ConfirmDialog,
   FieldGroup,
   InlineAlert,
+  Lightbox,
   PageHeader,
   SaveDock,
   Skeleton,
@@ -24,13 +23,28 @@ import {
 } from '@psb/ui-kit';
 import type { PageHeaderBreadcrumb, SaveDockState } from '@psb/ui-kit';
 
-import { interpolate, messages } from '../../app/messages.js';
+import { interpolate, messages, uiLanguage } from '../../app/messages.js';
+import type { StudioLang } from '../../app/messages.js';
 import { routeToHash } from '../../app/router.js';
 import { countGraphemes, TITLE_LIMIT } from '../../app/title.js';
 import { useAssetImageUrl } from '../../data/image-context.js';
-import type { ErrorKind } from '../../data/types.js';
-import type { MemberMove, SeriesDraft } from './series-editor-model.js';
+import type { ErrorKind, ExifSummaryView, Localized } from '../../data/types.js';
+import { buildExifRows, fileNameOf, pickLocalizedText } from '../library/library-filter.js';
+import type { ExifDisplayFieldKey } from '../library/library-filter.js';
+import type { MemberMove, SeriesCustomField, SeriesDraft } from './series-editor-model.js';
 import { canRemoveMember, isDirty, memberLabel } from './series-editor-model.js';
+
+export interface SeriesAssetInfo {
+  readonly id: string;
+  readonly title: string;
+  readonly path?: string;
+  readonly sha256?: string;
+  readonly width?: number;
+  readonly height?: number;
+  readonly mime?: string;
+  readonly exif?: ExifSummaryView | null;
+  readonly locationName?: Localized<string>;
+}
 
 /** 一次保存的结局；失败保留信封的 errorKind 与可选文件路径。 */
 export type SeriesSaveOutcome =
@@ -65,8 +79,9 @@ export type SeriesEditorViewState =
 
 export interface SeriesEditorViewProps {
   readonly state: SeriesEditorViewState;
-  /** 素材列表（`/api/state` 的 assets 投影）：成员 id 翻标题用。 */
-  readonly assets: readonly { readonly id: string; readonly title: string }[];
+  /** 素材列表（`/api/state` 的 assets 投影）：成员 id 翻标题与 EXIF 展示用。 */
+  readonly assets: readonly SeriesAssetInfo[];
+  readonly sourceLocale?: string;
   /** 未保存离开的确认框是否打开（容器拦截导航后置真）。 */
   readonly leaveOpen?: boolean;
   readonly onTitleChange: (title: string) => void;
@@ -74,6 +89,8 @@ export interface SeriesEditorViewProps {
   readonly onSetCover: (id: string) => void;
   readonly onCoverFollowsFirst: () => void;
   readonly onRemoveMember: (id: string) => void;
+  readonly onSceneNoteChange?: (assetId: string, note: string) => void;
+  readonly onCustomFieldsChange?: (fields: readonly SeriesCustomField[]) => void;
   readonly onSave: () => void;
   readonly onArmDissolve: () => void;
   readonly onCancelDissolve: () => void;
@@ -86,17 +103,136 @@ export interface SeriesEditorViewProps {
 type ReadyState = Extract<SeriesEditorViewState, { status: 'ready' }>;
 type SeriesText = typeof messages.series;
 
+interface SeriesExtraText {
+  readonly sceneNoteLabel: string;
+  readonly sceneNotePlaceholder: string;
+  readonly zoomThumbAria: string;
+  readonly lightboxLabel: string;
+  readonly lightboxClose: string;
+  readonly lightboxPrev: string;
+  readonly lightboxNext: string;
+  readonly customFieldsTitle: string;
+  readonly customFieldsEmpty: string;
+  readonly customFieldAdd: string;
+  readonly customFieldKey: string;
+  readonly customFieldLabel: string;
+  readonly customFieldValue: string;
+  readonly customFieldRemove: string;
+  readonly exifHeading: string;
+  readonly exifUnknown: string;
+  readonly exifCapturedAt: string;
+  readonly exifCamera: string;
+  readonly exifLens: string;
+  readonly exifFocalLength: string;
+  readonly exifAperture: string;
+  readonly exifShutter: string;
+  readonly exifIso: string;
+  readonly locationNameLabel: string;
+  readonly fileInfoSummary: string;
+  readonly filePathLabel: string;
+  readonly checksumLabel: string;
+  readonly fileInfoEmpty: string;
+}
+
+const EXTRA_TEXT: Readonly<Record<StudioLang, SeriesExtraText>> = {
+  'zh-CN': {
+    sceneNoteLabel: '分镜说明',
+    sceneNotePlaceholder: '记录这张照片在本组照中的位置与现场故事…',
+    zoomThumbAria: '放大查看「{title}」',
+    lightboxLabel: '组照大图预览',
+    lightboxClose: '关闭',
+    lightboxPrev: '上一张',
+    lightboxNext: '下一张',
+    customFieldsTitle: '自定义字段',
+    customFieldsEmpty: '还没有自定义字段；可按需要添加「年份 / 媒材 / 尺寸」等展签信息。',
+    customFieldAdd: '添加字段',
+    customFieldKey: '字段标识',
+    customFieldLabel: '显示名称',
+    customFieldValue: '字段内容',
+    customFieldRemove: '删除',
+    exifHeading: '封面拍摄参数（只读）',
+    exifUnknown: '未知',
+    exifCapturedAt: '拍摄时间',
+    exifCamera: '相机机身',
+    exifLens: '镜头',
+    exifFocalLength: '焦段',
+    exifAperture: '光圈',
+    exifShutter: '快门',
+    exifIso: '感光度',
+    locationNameLabel: '拍摄地点（只读）',
+    fileInfoSummary: '文件信息',
+    filePathLabel: '文件',
+    checksumLabel: '校验和',
+    fileInfoEmpty: '暂无成员文件详情。',
+  },
+  en: {
+    sceneNoteLabel: 'Scene note',
+    sceneNotePlaceholder: 'Describe this frame within the series…',
+    zoomThumbAria: 'Preview "{title}"',
+    lightboxLabel: 'Series lightbox preview',
+    lightboxClose: 'Close',
+    lightboxPrev: 'Previous',
+    lightboxNext: 'Next',
+    customFieldsTitle: 'Custom fields',
+    customFieldsEmpty: 'No custom fields yet. Add fields like Year, Medium, or Size.',
+    customFieldAdd: 'Add field',
+    customFieldKey: 'Key',
+    customFieldLabel: 'Label',
+    customFieldValue: 'Value',
+    customFieldRemove: 'Remove',
+    exifHeading: 'Cover EXIF (read-only)',
+    exifUnknown: 'Unknown',
+    exifCapturedAt: 'Captured at',
+    exifCamera: 'Camera',
+    exifLens: 'Lens',
+    exifFocalLength: 'Focal length',
+    exifAperture: 'Aperture',
+    exifShutter: 'Shutter',
+    exifIso: 'ISO',
+    locationNameLabel: 'Location (read-only)',
+    fileInfoSummary: 'File details',
+    filePathLabel: 'File',
+    checksumLabel: 'Checksum',
+    fileInfoEmpty: 'No member file details available.',
+  },
+};
+
+const EXIF_EXTRA_KEYS: Readonly<Record<ExifDisplayFieldKey, keyof SeriesExtraText>> = {
+  capturedAt: 'exifCapturedAt',
+  camera: 'exifCamera',
+  lens: 'exifLens',
+  focalLength: 'exifFocalLength',
+  aperture: 'exifAperture',
+  shutter: 'exifShutter',
+  iso: 'exifIso',
+};
+
 const noop = (): void => undefined;
 
+function compactExifChip(asset: SeriesAssetInfo | undefined): string | null {
+  const exif = asset?.exif;
+  if (exif === undefined || exif === null || !exif.readOk) {
+    return null;
+  }
+  const parts = [exif.camera, exif.focalLength, exif.aperture, exif.shutter].filter(
+    (part): part is string => typeof part === 'string' && part.trim().length > 0,
+  );
+  if (exif.iso !== null && Number.isFinite(exif.iso)) {
+    parts.push(`ISO ${String(exif.iso)}`);
+  }
+  return parts.length > 0 ? parts.join(' · ') : null;
+}
+
 export function SeriesEditorView(props: SeriesEditorViewProps): ReactElement {
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const text = messages.series;
+  const extra = EXTRA_TEXT[uiLanguage()];
+  const sourceLocale = props.sourceLocale ?? 'zh-CN';
   const backLink = (
-    <a className="psb-button psb-button--ghost" href={routeToHash('works')}>
+    <a className="psb-button psb-button--subtle" href={routeToHash('works')}>
       {text.backToList}
     </a>
   );
-  // 面包屑只在就绪后出现（作品 → 标题）；读取中 / 读取失败只渲染一级会被
-  // 标成「当前页」，语义不对，留给返回链接承担导航。
   const breadcrumb: readonly PageHeaderBreadcrumb[] | undefined =
     props.state.status === 'ready'
       ? [
@@ -148,6 +284,15 @@ export function SeriesEditorView(props: SeriesEditorViewProps): ReactElement {
     current.draft.coverAssetId === null
       ? text.coverFollowsFirst
       : memberLabel(props.assets, current.draft.coverAssetId);
+  const effectiveCoverId = current.draft.coverAssetId ?? current.draft.members[0] ?? null;
+  const coverAsset =
+    effectiveCoverId === null
+      ? undefined
+      : props.assets.find((asset) => asset.id === effectiveCoverId);
+  const coverExifRows = buildExifRows(coverAsset?.exif, extra.exifUnknown);
+  const coverLocation = pickLocalizedText(coverAsset?.locationName, sourceLocale);
+  const customFields = current.draft.customFields ?? [];
+
   const dockState: SaveDockState = current.saving
     ? 'saving'
     : current.outcome?.kind === 'failed'
@@ -162,6 +307,10 @@ export function SeriesEditorView(props: SeriesEditorViewProps): ReactElement {
           ? ''
           : ' ' + interpolate(text.fileMissing, { path: current.outcome.path }))
       : undefined;
+
+  const memberAssetsWithFiles = current.draft.members
+    .map((id) => props.assets.find((asset) => asset.id === id))
+    .filter((asset): asset is SeriesAssetInfo => asset !== undefined && asset.path !== undefined);
 
   return (
     <div className="psb-editor-page" data-psb="series-editor">
@@ -186,6 +335,9 @@ export function SeriesEditorView(props: SeriesEditorViewProps): ReactElement {
               {current.draft.members.map((id, index) => {
                 const isCover = current.draft.coverAssetId === id;
                 const label = memberLabel(props.assets, id);
+                const assetInfo = props.assets.find((asset) => asset.id === id);
+                const exifLine = compactExifChip(assetInfo);
+                const noteValue = current.draft.sceneNotes?.[id] ?? '';
                 return (
                   <li
                     className="psb-series-member"
@@ -194,7 +346,17 @@ export function SeriesEditorView(props: SeriesEditorViewProps): ReactElement {
                     key={id}
                   >
                     <span className="psb-series-index">{String(index + 1).padStart(2, '0')}</span>
-                    <MemberThumb assetId={id} />
+                    <button
+                      type="button"
+                      className="psb-series-thumb-btn"
+                      data-psb="series-thumb-zoom"
+                      aria-label={interpolate(extra.zoomThumbAria, { title: label })}
+                      onClick={() => {
+                        setLightboxIndex(index);
+                      }}
+                    >
+                      <MemberThumb assetId={id} />
+                    </button>
                     <div className="psb-series-member-main">
                       <strong className="psb-series-member-title">{label}</strong>
                       <label className="psb-series-cover">
@@ -214,6 +376,26 @@ export function SeriesEditorView(props: SeriesEditorViewProps): ReactElement {
                         </span>
                         {isCover ? <Badge tone="gold">{text.coverMark}</Badge> : null}
                       </span>
+                      {exifLine === null ? null : (
+                        <span className="psb-series-member-exif" data-psb="series-member-exif">
+                          {exifLine}
+                        </span>
+                      )}
+                      {props.onSceneNoteChange === undefined ? null : (
+                        <div className="psb-series-scene-note">
+                          <input
+                            type="text"
+                            className="psb-input"
+                            data-psb="series-scene-note"
+                            aria-label={`${extra.sceneNoteLabel}：${label}`}
+                            placeholder={extra.sceneNotePlaceholder}
+                            value={noteValue}
+                            onChange={(event) => {
+                              props.onSceneNoteChange?.(id, event.currentTarget.value);
+                            }}
+                          />
+                        </div>
+                      )}
                     </div>
                     <div className="psb-series-member-actions">
                       <button
@@ -312,9 +494,137 @@ export function SeriesEditorView(props: SeriesEditorViewProps): ReactElement {
                   {interpolate(text.memberCountBadge, { count: current.draft.members.length })}
                 </dd>
               </div>
+              {coverAsset === undefined ? null : (
+                <div>
+                  <dt>{extra.locationNameLabel}</dt>
+                  <dd>{coverLocation || extra.exifUnknown}</dd>
+                </div>
+              )}
             </dl>
             <p className="psb-editor-muted">{text.seriesNote}</p>
+
+            {coverAsset === undefined ? null : (
+              <div className="psb-series-exif-section" data-psb="series-cover-exif">
+                <h3 className="psb-editor-subhead psb-work-exif-subhead">{extra.exifHeading}</h3>
+                <dl className="psb-meta-list">
+                  {coverExifRows.map((row) => (
+                    <div key={row.key}>
+                      <dt>{extra[EXIF_EXTRA_KEYS[row.key]]}</dt>
+                      <dd>{row.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
+
+            <details className="psb-file-info-disclosure" data-psb="series-file-info">
+              <summary className="psb-file-info-summary">{extra.fileInfoSummary}</summary>
+              {memberAssetsWithFiles.length === 0 ? (
+                <p className="psb-editor-muted">{extra.fileInfoEmpty}</p>
+              ) : (
+                <dl className="psb-meta-list">
+                  {memberAssetsWithFiles.map((asset) => (
+                    <div key={asset.id}>
+                      <dt>{asset.title}</dt>
+                      <dd title={asset.sha256}>
+                        {asset.path}
+                        {asset.sha256 ? ` (${asset.sha256.slice(0, 8)})` : ''}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </details>
           </SurfaceCard>
+
+          {props.onCustomFieldsChange === undefined ? null : (
+            <SurfaceCard
+              title={extra.customFieldsTitle}
+              actions={
+                <button
+                  type="button"
+                  className="psb-button psb-button--secondary psb-button--sm"
+                  data-psb="series-custom-field-add"
+                  onClick={() => {
+                    props.onCustomFieldsChange?.([
+                      ...customFields,
+                      { key: '', label: '', value: '' },
+                    ]);
+                  }}
+                >
+                  {extra.customFieldAdd}
+                </button>
+              }
+            >
+              <div className="psb-custom-fields" data-psb="series-custom-fields">
+                {customFields.length === 0 ? (
+                  <p className="psb-editor-muted">{extra.customFieldsEmpty}</p>
+                ) : (
+                  <ul className="psb-custom-fields-list">
+                    {customFields.map((field, index) => (
+                      <li
+                        className="psb-custom-field-row"
+                        data-psb="series-custom-field-row"
+                        key={index}
+                      >
+                        <input
+                          type="text"
+                          className="psb-input"
+                          aria-label={`${extra.customFieldKey} ${index + 1}`}
+                          placeholder={extra.customFieldKey}
+                          value={field.key}
+                          onChange={(event) => {
+                            const next = customFields.map((item, idx) =>
+                              idx === index ? { ...item, key: event.currentTarget.value } : item,
+                            );
+                            props.onCustomFieldsChange?.(next);
+                          }}
+                        />
+                        <input
+                          type="text"
+                          className="psb-input"
+                          aria-label={`${extra.customFieldLabel} ${index + 1}`}
+                          placeholder={extra.customFieldLabel}
+                          value={field.label}
+                          onChange={(event) => {
+                            const next = customFields.map((item, idx) =>
+                              idx === index ? { ...item, label: event.currentTarget.value } : item,
+                            );
+                            props.onCustomFieldsChange?.(next);
+                          }}
+                        />
+                        <input
+                          type="text"
+                          className="psb-input"
+                          aria-label={`${extra.customFieldValue} ${index + 1}`}
+                          placeholder={extra.customFieldValue}
+                          value={field.value}
+                          onChange={(event) => {
+                            const next = customFields.map((item, idx) =>
+                              idx === index ? { ...item, value: event.currentTarget.value } : item,
+                            );
+                            props.onCustomFieldsChange?.(next);
+                          }}
+                        />
+                        <button
+                          type="button"
+                          className="psb-button psb-button--danger psb-button--sm"
+                          data-psb="series-custom-field-remove"
+                          onClick={() => {
+                            props.onCustomFieldsChange?.(
+                              customFields.filter((_, idx) => idx !== index),
+                            );
+                          }}
+                        >
+                          {extra.customFieldRemove}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </SurfaceCard>
+          )}
 
           <DissolveCard dissolve={current.dissolve} onArm={props.onArmDissolve} text={text} />
         </div>
@@ -358,7 +668,59 @@ export function SeriesEditorView(props: SeriesEditorViewProps): ReactElement {
         pendingLabel={text.saving}
         title={text.leaveTitle}
       />
+
+      <SeriesLightbox
+        members={current.draft.members}
+        assets={props.assets}
+        index={lightboxIndex}
+        onIndexChange={setLightboxIndex}
+        onClose={() => {
+          setLightboxIndex(null);
+        }}
+        extra={extra}
+      />
     </div>
+  );
+}
+
+function SeriesLightbox(props: {
+  readonly members: readonly string[];
+  readonly assets: readonly SeriesAssetInfo[];
+  readonly index: number | null;
+  readonly onIndexChange: (index: number) => void;
+  readonly onClose: () => void;
+  readonly extra: SeriesExtraText;
+}): ReactElement {
+  const count = props.members.length;
+  const clamped =
+    props.index === null || count === 0 ? null : Math.min(Math.max(props.index, 0), count - 1);
+  const currentId = clamped === null ? null : (props.members[clamped] ?? null);
+  const imageUrl = useAssetImageUrl(currentId, 1440);
+  const currentAsset =
+    currentId === null ? undefined : props.assets.find((asset) => asset.id === currentId);
+  return (
+    <Lightbox
+      open={clamped !== null}
+      items={props.members.map((id) => {
+        const info = props.assets.find((asset) => asset.id === id);
+        return {
+          id,
+          title: info?.title ?? id,
+          imageUrl: currentId === id ? imageUrl : null,
+          ...(info?.width !== undefined && info?.height !== undefined
+            ? { caption: `${String(info.width)} × ${String(info.height)}` }
+            : {}),
+        };
+      })}
+      index={clamped ?? 0}
+      onIndexChange={props.onIndexChange}
+      onClose={props.onClose}
+      label={props.extra.lightboxLabel}
+      closeLabel={props.extra.lightboxClose}
+      prevLabel={props.extra.lightboxPrev}
+      nextLabel={props.extra.lightboxNext}
+      failedLabel={currentAsset?.path === undefined ? undefined : fileNameOf(currentAsset.path)}
+    />
   );
 }
 

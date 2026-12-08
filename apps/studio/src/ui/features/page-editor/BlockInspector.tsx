@@ -1,18 +1,296 @@
-import { blockCatalogKey, type EditableBlockInstance } from './block-editor-model.js';
-import { useState } from 'react';
+import './block-inspector-stage4.css';
+import { useContext, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
-import { isSafeExternalUrl } from '@psb/core-schema';
-import type { Binding, PageLayout } from '@psb/core-schema';
+import {
+  BLOCK_CLICK_ACTIONS,
+  SCROLL_TRANSITION_IDS,
+  SURFACE_SEAM_IDS,
+  SURFACE_SPACING_IDS,
+  SURFACE_TONE_IDS,
+  SURFACE_WIDTH_IDS,
+  isSafeExternalUrl,
+  type Binding,
+  type BindingItemOverride,
+  type BlockClickAction,
+  type BlockSurface,
+  type CollectionSortBy,
+  type LinkRole,
+  type LinkTarget,
+  type PageHeadingMode,
+  type PageLayout,
+  type ScrollTransitionId,
+  type SurfaceSeamId,
+  type SurfaceSpacingId,
+  type SurfaceToneId,
+  type SurfaceWidthId,
+} from '@psb/core-schema';
+import { SegmentedControl, Select, SideDialog, Switch, Tabs } from '@psb/ui-kit';
+import { ImageStoreContext, useAssetImageUrl } from '../../data/image-context.js';
 import type {
   AssetSummaryView,
+  BlockFallbackView,
   CollectionSummaryView,
   PageSummaryView,
   WorkSummaryView,
 } from '../../data/types.js';
-import type { BlockManifestView, BlockInputView, ParamsNodeView } from './block-editor-model.js';
-import { replaceBlock, updateBlockBinding, updateBlockParams } from './block-editor-model.js';
-import { blockText, localizedName } from './block-editor-messages.js';
+import {
+  blockCatalogKey,
+  computeFallbackAckDigest,
+  replaceBlock,
+  resolveCollectionWorkIds,
+  switchBindingToWorksFromCollection,
+  updateBlockBinding,
+  updateBlockClickAction,
+  updateBlockFallback,
+  updateBlockParams,
+  updateBlockSurface,
+  type BlockContentRequirementView,
+  type BlockInputView,
+  type BlockManifestView,
+  type EditableBlockInstance,
+  type ParamsNodeView,
+} from './block-editor-model.js';
+import { blockText, friendlyFieldLabel, localizedName } from './block-editor-messages.js';
+import { HeaderPresetPicker } from './header-presets.js';
 import { resolveBindingText } from './preview-edit-bridge.js';
+
+const PALETTE_SWATCH_COLORS: Readonly<
+  Record<string, { readonly bg: string; readonly accent: string; readonly label: string }>
+> = {
+  darkroom: { bg: '#0b0c0e', accent: '#ddc28e', label: '暗房炭黑' },
+  cinema: { bg: '#141518', accent: '#d8c39e', label: '影院深灰' },
+  paper: { bg: '#F7F5F0', accent: '#8B6D3B', label: '柔光暖纸' },
+  pure: { bg: '#FAFAFA', accent: '#2F5D50', label: '美术馆纯白' },
+};
+
+function OptionalAssetThumbInner(props: {
+  readonly assetId: string;
+  readonly alt: string;
+}): ReactElement {
+  const url = useAssetImageUrl(props.assetId, 480);
+  if (url === null) {
+    return <span className="psb-bi-thumb-empty" aria-hidden="true" />;
+  }
+  return <img src={url} alt={props.alt} />;
+}
+
+function OptionalAssetThumb(props: {
+  readonly assetId: string | null | undefined;
+  readonly alt: string;
+}): ReactElement {
+  const store = useContext(ImageStoreContext);
+  if (!props.assetId || store === null) {
+    return <span className="psb-bi-thumb-empty" aria-hidden="true" />;
+  }
+  return <OptionalAssetThumbInner assetId={props.assetId} alt={props.alt} />;
+}
+
+function renderParamScalarControl(props: {
+  readonly id: string;
+  readonly schema: ParamsNodeView;
+  readonly value: unknown;
+  readonly labelText: string;
+  readonly locale: string;
+  readonly onChange: (value: unknown) => void;
+}): ReactElement {
+  const { schema, value, labelText, locale } = props;
+  const widget = schema.widget;
+
+  if (widget === 'header-preset') {
+    const allowedValues =
+      schema.type === 'enum' ? schema.values.map((entry) => String(entry)) : undefined;
+    return (
+      <HeaderPresetPicker
+        id={props.id}
+        value={typeof value === 'string' ? value : undefined}
+        {...(allowedValues === undefined ? {} : { allowedValues })}
+        locale={locale}
+        label={labelText}
+        onChange={(presetId) => props.onChange(presetId)}
+      />
+    );
+  }
+
+  if (widget === 'palette' && schema.type === 'enum') {
+    return (
+      <div className="psb-bi-palette-grid" role="group" aria-label={labelText}>
+        {schema.values.map((entry) => {
+          const str = String(entry);
+          const swatch = PALETTE_SWATCH_COLORS[str];
+          return (
+            <button
+              key={str}
+              type="button"
+              className="psb-bi-palette-btn"
+              aria-pressed={value === entry}
+              onClick={() => props.onChange(entry)}
+            >
+              {swatch ? (
+                <span
+                  className="psb-bi-palette-chip"
+                  aria-hidden="true"
+                  style={{ backgroundColor: swatch.bg, borderColor: swatch.accent }}
+                />
+              ) : null}
+              <span>{swatch?.label ?? str}</span>
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
+
+  if (widget === 'toggle' && schema.type === 'boolean') {
+    return (
+      <Switch
+        id={props.id}
+        checked={value === true}
+        ariaLabel={labelText}
+        onCheckedChange={(checked) => props.onChange(checked)}
+      />
+    );
+  }
+
+  if (widget === 'segmented' && schema.type === 'enum') {
+    const currentIndex = Math.max(
+      0,
+      schema.values.findIndex((entry) => JSON.stringify(entry) === JSON.stringify(value)),
+    );
+    const currentKey = String(currentIndex);
+    return (
+      <SegmentedControl<string>
+        label={labelText}
+        value={currentKey}
+        options={schema.values.map((entry, index) => ({
+          value: String(index),
+          label: typeof entry === 'string' ? entry : JSON.stringify(entry),
+        }))}
+        onChange={(nextIndex) => {
+          const chosen = schema.values[Number(nextIndex)];
+          if (chosen !== undefined) props.onChange(chosen);
+        }}
+      />
+    );
+  }
+
+  if (widget === 'select' && schema.type === 'enum') {
+    const currentIndex = Math.max(
+      0,
+      schema.values.findIndex((entry) => JSON.stringify(entry) === JSON.stringify(value)),
+    );
+    return (
+      <Select
+        id={props.id}
+        label={labelText}
+        size="sm"
+        value={String(currentIndex)}
+        options={schema.values.map((entry, index) => ({
+          value: String(index),
+          label: typeof entry === 'string' ? entry : JSON.stringify(entry),
+        }))}
+        onValueChange={(nextIndex) => {
+          const chosen = schema.values[Number(nextIndex)];
+          if (chosen !== undefined) props.onChange(chosen);
+        }}
+      />
+    );
+  }
+
+  if (widget === 'slider' && (schema.type === 'integer' || schema.type === 'number')) {
+    const min = schema.minimum ?? 0;
+    const max = schema.maximum ?? 100;
+    const step = schema.step ?? (schema.type === 'integer' ? 1 : 0.1);
+    const num = typeof value === 'number' ? value : min;
+    return (
+      <div className="psb-bi-slider-row">
+        <input
+          id={props.id}
+          type="range"
+          min={min}
+          max={max}
+          step={step}
+          value={num}
+          onChange={(event) => props.onChange(Number(event.target.value))}
+        />
+        <span className="psb-bi-slider-val">
+          {num}
+          {schema.unit ? ` ${schema.unit}` : ''}
+        </span>
+      </div>
+    );
+  }
+
+  if (schema.type === 'boolean') {
+    return (
+      <input
+        id={props.id}
+        type="checkbox"
+        checked={value === true}
+        onChange={(event) => props.onChange(event.target.checked)}
+      />
+    );
+  }
+
+  if (schema.type === 'enum') {
+    return (
+      <select
+        id={props.id}
+        value={String(
+          Math.max(
+            0,
+            schema.values.findIndex((entry) => JSON.stringify(entry) === JSON.stringify(value)),
+          ),
+        )}
+        onChange={(event) => props.onChange(schema.values[Number(event.target.value)])}
+      >
+        {schema.values.map((entry, index) => (
+          <option key={index} value={index}>
+            {typeof entry === 'string' ? entry : JSON.stringify(entry)}
+          </option>
+        ))}
+      </select>
+    );
+  }
+
+  if (schema.type === 'string') {
+    return (
+      <input
+        id={props.id}
+        type="text"
+        value={typeof value === 'string' ? value : ''}
+        minLength={schema.minLength}
+        maxLength={schema.maxLength}
+        onChange={(event) => props.onChange(event.target.value)}
+      />
+    );
+  }
+
+  const isNumeric = schema.type === 'integer' || schema.type === 'number';
+  const numberInput = (
+    <input
+      id={props.id}
+      type="number"
+      step={schema.step ?? (schema.type === 'integer' ? 1 : 'any')}
+      min={isNumeric ? schema.minimum : undefined}
+      max={isNumeric ? schema.maximum : undefined}
+      value={typeof value === 'number' ? value : ''}
+      onChange={(event) =>
+        props.onChange(event.target.value === '' ? null : Number(event.target.value))
+      }
+    />
+  );
+
+  if (schema.unit) {
+    return (
+      <div className="psb-bi-unit-input">
+        {numberInput}
+        <span className="psb-bi-unit-suffix">{schema.unit}</span>
+      </div>
+    );
+  }
+
+  return numberInput;
+}
 
 export function ParamsFields(props: {
   readonly id: string;
@@ -20,42 +298,94 @@ export function ParamsFields(props: {
   readonly value: unknown;
   readonly onChange: (value: unknown) => void;
   readonly label?: string;
+  readonly locale?: string;
+  readonly excludeGroup?: string;
+  readonly onlyGroup?: string;
 }): ReactElement {
   const { schema, value } = props;
+  const locale = props.locale ?? 'zh-CN';
   const text = blockText();
+
   if (schema.type === 'object') {
+    const entries = Object.entries(schema.properties).filter(([, child]) => {
+      if (props.onlyGroup !== undefined) return child.uiGroup === props.onlyGroup;
+      if (props.excludeGroup !== undefined) return child.uiGroup !== props.excludeGroup;
+      return true;
+    });
+    if (entries.length === 0) {
+      return <></>;
+    }
     const values =
       typeof value === 'object' && value !== null && !Array.isArray(value)
         ? (value as Record<string, unknown>)
         : {};
+
+    const hasNamedGroups = entries.some(([, child]) => child.uiGroup !== undefined);
+    if (!hasNamedGroups) {
+      return (
+        <fieldset id={props.id} tabIndex={-1} className="psb-bi-params-fieldset">
+          <legend>{props.label ?? text.parameters}</legend>
+          {entries.map(([key, child]) => (
+            <ParamsFields
+              key={key}
+              id={props.id + '-' + key}
+              schema={child}
+              label={friendlyFieldLabel(key, child.title, locale, key)}
+              locale={locale}
+              value={values[key] ?? child.default}
+              onChange={(next) => props.onChange({ ...values, [key]: next })}
+            />
+          ))}
+        </fieldset>
+      );
+    }
+
+    const groups = new Map<string, [string, ParamsNodeView][]>();
+    for (const entry of entries) {
+      const groupName = entry[1].uiGroup ?? '';
+      const bucket = groups.get(groupName) ?? [];
+      bucket.push(entry);
+      groups.set(groupName, bucket);
+    }
+
     return (
-      <fieldset id={props.id} tabIndex={-1}>
+      <fieldset id={props.id} tabIndex={-1} className="psb-bi-params-fieldset">
         <legend>{props.label ?? text.parameters}</legend>
-        {Object.entries(schema.properties).map(([key, child]) => (
-          <ParamsFields
-            key={key}
-            id={props.id + '-' + key}
-            schema={child}
-            label={key}
-            value={values[key] ?? child.default}
-            onChange={(next) => props.onChange({ ...values, [key]: next })}
-          />
+        {Array.from(groups.entries()).map(([groupKey, groupEntries]) => (
+          <div key={groupKey || '_default'} className="psb-bi-param-group">
+            {groupKey !== '' ? (
+              <h4 className="psb-bi-param-group-title">{text.groupLabels[groupKey] ?? groupKey}</h4>
+            ) : null}
+            {groupEntries.map(([key, child]) => (
+              <ParamsFields
+                key={key}
+                id={props.id + '-' + key}
+                schema={child}
+                label={friendlyFieldLabel(key, child.title, locale, key)}
+                locale={locale}
+                value={values[key] ?? child.default}
+                onChange={(next) => props.onChange({ ...values, [key]: next })}
+              />
+            ))}
+          </div>
         ))}
       </fieldset>
     );
   }
+
   if (schema.type === 'array') {
     const values: unknown[] = Array.isArray(value) ? (value as unknown[]) : [];
     return (
-      <fieldset>
+      <fieldset className="psb-bi-params-fieldset">
         <legend>{props.label}</legend>
         {values.map((entry, index) => (
-          <div key={index}>
+          <div key={index} className="psb-bi-param-group">
             <ParamsFields
               id={props.id + '-' + index}
               schema={schema.items}
               value={entry}
               label={String(index + 1)}
+              locale={locale}
               onChange={(next) =>
                 props.onChange(values.map((item, position) => (position === index ? next : item)))
               }
@@ -97,57 +427,19 @@ export function ParamsFields(props: {
       </fieldset>
     );
   }
-  const control =
-    schema.type === 'boolean' ? (
-      <input
-        id={props.id}
-        type="checkbox"
-        checked={value === true}
-        onChange={(event) => props.onChange(event.target.checked)}
-      />
-    ) : schema.type === 'enum' ? (
-      <select
-        id={props.id}
-        value={String(
-          Math.max(
-            0,
-            schema.values.findIndex((entry) => JSON.stringify(entry) === JSON.stringify(value)),
-          ),
-        )}
-        onChange={(event) => props.onChange(schema.values[Number(event.target.value)])}
-      >
-        {schema.values.map((entry, index) => (
-          <option key={index} value={index}>
-            {typeof entry === 'string' ? entry : JSON.stringify(entry)}
-          </option>
-        ))}
-      </select>
-    ) : schema.type === 'string' ? (
-      <input
-        id={props.id}
-        type="text"
-        value={typeof value === 'string' ? value : ''}
-        minLength={schema.minLength}
-        maxLength={schema.maxLength}
-        onChange={(event) => props.onChange(event.target.value)}
-      />
-    ) : (
-      <input
-        id={props.id}
-        type="number"
-        step={schema.type === 'integer' ? 1 : 'any'}
-        min={schema.minimum}
-        max={schema.maximum}
-        value={typeof value === 'number' ? value : ''}
-        onChange={(event) =>
-          props.onChange(event.target.value === '' ? null : Number(event.target.value))
-        }
-      />
-    );
+
+  const labelText = props.label ?? '';
   return (
     <div className="psb-block-field">
-      <label htmlFor={props.id}>{props.label}</label>
-      {control}
+      <label htmlFor={props.id}>{labelText}</label>
+      {renderParamScalarControl({
+        id: props.id,
+        schema,
+        value,
+        labelText,
+        locale,
+        onChange: props.onChange,
+      })}
     </div>
   );
 }
@@ -219,35 +511,237 @@ function missingBinding(
   return false;
 }
 
-function BindingField(props: {
-  readonly id: string;
-  readonly input: BlockInputView;
-  readonly binding: Binding | undefined;
-  readonly options: BindingOptions;
-  readonly onChange: (binding: Binding | null) => void;
+function updateItemOverride(
+  currentOverrides: Readonly<Record<string, BindingItemOverride>> | undefined,
+  itemId: string,
+  field: keyof BindingItemOverride,
+  locale: string,
+  val: string,
+): Readonly<Record<string, BindingItemOverride>> | undefined {
+  const nextAll = { ...(currentOverrides ?? {}) };
+  const prevItem = nextAll[itemId] ?? {};
+  const nextLocalized = { ...(prevItem[field] ?? {}) };
+  if (val === '') {
+    delete nextLocalized[locale];
+  } else {
+    nextLocalized[locale] = val;
+  }
+  const nextItem: BindingItemOverride = {
+    ...(prevItem.title === undefined ? {} : { title: prevItem.title }),
+    ...(prevItem.text === undefined ? {} : { text: prevItem.text }),
+    ...(prevItem.locationName === undefined ? {} : { locationName: prevItem.locationName }),
+  };
+  if (Object.keys(nextLocalized).length === 0) {
+    delete (nextItem as Record<string, unknown>)[field];
+  } else {
+    (nextItem as Record<string, unknown>)[field] = nextLocalized;
+  }
+  if (Object.keys(nextItem).length === 0) {
+    delete nextAll[itemId];
+  } else {
+    nextAll[itemId] = nextItem;
+  }
+  return Object.keys(nextAll).length === 0 ? undefined : nextAll;
+}
+
+function MediaPickerModal(props: {
+  readonly open: boolean;
+  readonly kind: 'works' | 'assets';
+  readonly selectedIds: readonly string[];
+  readonly maxItems: number | undefined;
+  readonly enforceMax: boolean;
+  readonly works: readonly WorkSummaryView[];
+  readonly assets: readonly AssetSummaryView[];
+  readonly onToggle: (id: string) => void;
+  readonly onClose: () => void;
 }): ReactElement {
   const text = blockText();
-  const { input, binding, options } = props;
+  const [query, setQuery] = useState('');
+  const keyword = query.trim().toLowerCase();
+
+  const items =
+    props.kind === 'works'
+      ? props.works
+          .filter(
+            (work) =>
+              keyword === '' ||
+              work.title.toLowerCase().includes(keyword) ||
+              work.id.toLowerCase().includes(keyword),
+          )
+          .map((work) => ({
+            id: work.id,
+            title: work.title || work.id,
+            thumbAssetId: work.coverAssetId,
+            badge: work.kind === 'series' ? '组照' : undefined,
+          }))
+      : props.assets
+          .filter(
+            (asset) =>
+              keyword === '' ||
+              asset.title.toLowerCase().includes(keyword) ||
+              asset.path.toLowerCase().includes(keyword) ||
+              asset.id.toLowerCase().includes(keyword),
+          )
+          .map((asset) => ({
+            id: asset.id,
+            title: asset.title || asset.path || asset.id,
+            thumbAssetId: asset.id,
+            badge: undefined,
+          }));
+
+  const atLimit =
+    props.enforceMax && props.maxItems !== undefined && props.selectedIds.length >= props.maxItems;
+
+  return (
+    <SideDialog
+      open={props.open}
+      onClose={props.onClose}
+      title={props.kind === 'works' ? text.pickWorks : text.pickAssets}
+      closeLabel={text.cancel}
+      className="psb-bi-picker-dialog"
+      dataPsb="media-picker-dialog"
+      footer={
+        <div className="psb-inline-row">
+          <span>
+            {text.pickerSelectedCount.replace('{count}', String(props.selectedIds.length))}
+          </span>
+          <button
+            type="button"
+            className="psb-button psb-button--primary psb-button--sm"
+            data-psb="media-picker-done"
+            onClick={props.onClose}
+          >
+            {text.pickerDone}
+          </button>
+        </div>
+      }
+    >
+      <div className="psb-bi-picker-bar">
+        <input
+          type="search"
+          className="psb-bi-picker-search"
+          aria-label={text.pickerSearch}
+          placeholder={text.pickerSearch}
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+      </div>
+      {items.length === 0 ? (
+        <p className="psb-builder-hint">{text.pickerEmpty}</p>
+      ) : (
+        <div className="psb-bi-picker-grid" data-psb="media-picker-grid">
+          {items.map((item) => {
+            const orderIndex = props.selectedIds.indexOf(item.id);
+            const selected = orderIndex >= 0;
+            const disabled = !selected && atLimit;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className="psb-bi-picker-card"
+                aria-pressed={selected}
+                disabled={disabled}
+                data-psb={`media-picker-item-${item.id}`}
+                onClick={() => props.onToggle(item.id)}
+              >
+                <div className="psb-bi-picker-card-thumb">
+                  <OptionalAssetThumb assetId={item.thumbAssetId} alt={item.title} />
+                  {selected ? <span className="psb-bi-picker-order">{orderIndex + 1}</span> : null}
+                </div>
+                <span className="psb-bi-picker-card-title">{item.title}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </SideDialog>
+  );
+}
+
+function BindingField(props: {
+  readonly id: string;
+  readonly block: EditableBlockInstance;
+  readonly manifest: BlockManifestView | undefined;
+  readonly input: BlockInputView;
+  readonly requirement?: BlockContentRequirementView;
+  readonly binding: Binding | undefined;
+  readonly fallback?: BlockFallbackView;
+  readonly options: BindingOptions;
+  readonly onChange: (binding: Binding | null) => void;
+  readonly onFallbackChange: (fallback: BlockFallbackView | null) => void;
+}): ReactElement {
+  const text = blockText();
+  const { input, binding, options, requirement } = props;
   const [lastText, setLastText] = useState<string | undefined>(undefined);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [expandedOverrides, setExpandedOverrides] = useState<ReadonlySet<string>>(new Set());
+  const [dragFrom, setDragFrom] = useState<number | null>(null);
+  const [linkFormOpen, setLinkFormOpen] = useState(false);
+  const [linkLabel, setLinkLabel] = useState('');
+  const [linkUrl, setLinkUrl] = useState('');
+  const [linkUrlInvalid, setLinkUrlInvalid] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+
   const resolved = resolveBindingText(binding, options, options.locale, options.locale);
   const selectedType = binding?.type ?? input.type;
+  const maxItemsCap = requirement?.allowUserLimit === false ? requirement.maxItems : undefined;
+
   const chooseType = (type: string): void => {
-    if (type === 'collection' && options.collections[0])
+    if (type === 'collection' && options.collections[0]) {
+      const prevExpand = binding?.type === 'works' ? binding.expand : undefined;
+      const prevOverrides = binding?.type === 'works' ? binding.itemOverrides : undefined;
       props.onChange({
-        type,
+        type: 'collection',
         collectionId: options.collections[0].id,
         includeDescendants: false,
         selection: 'all',
+        ...(prevExpand === undefined ? {} : { expand: prevExpand }),
+        ...(prevOverrides === undefined ? {} : { itemOverrides: prevOverrides }),
       });
-    if (type === 'works') props.onChange({ type, workIds: [] });
-    if (type === 'assets') props.onChange({ type, assetIds: [] });
-    if (type === 'text') props.onChange({ type, value: { [options.locale]: '' } });
-    if (type === 'entity-field')
-      props.onChange({ type, entity: 'page', field: input.fields?.[0] ?? 'title' });
-    if (type === 'current-work')
-      props.onChange({ type, fields: input.fields?.length ? input.fields : ['title'] });
-    if (type === 'links') props.onChange({ type, entries: [] });
+      return;
+    }
+    if (type === 'works') {
+      if (binding?.type === 'collection') {
+        props.onChange(
+          switchBindingToWorksFromCollection(binding, options.collections, {
+            works: options.works,
+            assets: options.assets,
+            locale: options.locale,
+          }),
+        );
+        return;
+      }
+      props.onChange({ type: 'works', workIds: [] });
+      return;
+    }
+    if (type === 'assets') {
+      props.onChange({ type: 'assets', assetIds: [] });
+      return;
+    }
+    if (type === 'text') {
+      props.onChange({
+        type: 'text',
+        value: { [options.locale]: '' },
+        ...(input.richText ? { format: 'rich' as const } : {}),
+      });
+      return;
+    }
+    if (type === 'entity-field') {
+      props.onChange({ type: 'entity-field', entity: 'page', field: input.fields?.[0] ?? 'title' });
+      return;
+    }
+    if (type === 'current-work') {
+      props.onChange({
+        type: 'current-work',
+        fields: input.fields?.length ? input.fields : ['title'],
+      });
+      return;
+    }
+    if (type === 'links') {
+      props.onChange({ type: 'links', entries: [] });
+    }
   };
+
   const invalid =
     missingBinding(binding, options, input) && (binding !== undefined || input.required);
   const types =
@@ -258,23 +752,187 @@ function BindingField(props: {
         : input.type === 'context'
           ? ['current-work']
           : [input.type];
+
+  const legendLabel = friendlyFieldLabel(input.name, undefined, options.locale, input.name);
+
+  // Live advisories computation for media bindings
+  const collectionResolvedIds =
+    binding?.type === 'collection'
+      ? resolveCollectionWorkIds(
+          options.collections,
+          binding.collectionId,
+          binding.includeDescendants,
+          {
+            works: options.works,
+            assets: options.assets,
+            ...(binding.sortBy === undefined ? {} : { sortBy: binding.sortBy }),
+            ...(binding.limit === undefined ? {} : { limit: binding.limit }),
+            locale: options.locale,
+          },
+        )
+      : [];
+
+  const boundWorkIds =
+    binding?.type === 'works'
+      ? binding.limit !== undefined
+        ? binding.workIds.slice(0, binding.limit)
+        : binding.workIds
+      : binding?.type === 'collection'
+        ? collectionResolvedIds
+        : [];
+
+  const boundAssetIds =
+    binding?.type === 'assets'
+      ? binding.limit !== undefined
+        ? binding.assetIds.slice(0, binding.limit)
+        : binding.assetIds
+      : boundWorkIds
+          .map((workId) => options.works.find((work) => work.id === workId)?.coverAssetId ?? null)
+          .filter((assetId): assetId is string => assetId !== null);
+
+  const liveMediaCount =
+    binding?.type === 'assets'
+      ? boundAssetIds.length
+      : binding?.type === 'works' || binding?.type === 'collection'
+        ? boundWorkIds.length
+        : null;
+
+  const missingExifDate =
+    requirement?.requiresExifDate === true &&
+    boundAssetIds.some((assetId) => {
+      const asset = options.assets.find((item) => item.id === assetId);
+      return asset !== undefined && !asset.exif?.capturedAt;
+    });
+
+  const pairedMismatch =
+    requirement?.requiresPairedCompare === true &&
+    liveMediaCount !== null &&
+    liveMediaCount > 0 &&
+    liveMediaCount !== 2;
+
+  const insufficientCount =
+    requirement?.minItems !== undefined &&
+    liveMediaCount !== null &&
+    liveMediaCount > 0 &&
+    liveMediaCount < requirement.minItems;
+
+  const applyRichTextSnippet = (
+    mode: 'break' | 'bold' | 'italic' | 'link',
+    customLabel?: string,
+    customUrl?: string,
+  ): void => {
+    if (binding?.type !== 'text') return;
+    const current = binding.value[options.locale] ?? '';
+    const el = textareaRef.current;
+    const start = el?.selectionStart ?? current.length;
+    const end = el?.selectionEnd ?? current.length;
+    const selected = current.slice(start, end);
+
+    let insertion = '';
+    if (mode === 'break') {
+      insertion = '\n\n';
+    } else if (mode === 'bold') {
+      insertion = `**${selected || '加粗文字'}**`;
+    } else if (mode === 'italic') {
+      insertion = `*${selected || '斜体文字'}*`;
+    } else if (mode === 'link') {
+      const label = (customLabel ?? selected) || '链接';
+      insertion = `[${label}](${customUrl ?? ''})`;
+    }
+    const nextValue = current.slice(0, start) + insertion + current.slice(end);
+    props.onChange({
+      ...binding,
+      format: 'rich',
+      value: { ...binding.value, [options.locale]: nextValue },
+    });
+  };
+
+  const toggleMediaSelection = (id: string): void => {
+    if (binding?.type === 'works') {
+      const exists = binding.workIds.includes(id);
+      const nextIds = exists
+        ? binding.workIds.filter((item) => item !== id)
+        : maxItemsCap !== undefined && binding.workIds.length >= maxItemsCap
+          ? binding.workIds
+          : [...binding.workIds, id];
+      props.onChange({ ...binding, workIds: nextIds });
+    } else if (binding?.type === 'assets') {
+      const exists = binding.assetIds.includes(id);
+      const nextIds = exists
+        ? binding.assetIds.filter((item) => item !== id)
+        : maxItemsCap !== undefined && binding.assetIds.length >= maxItemsCap
+          ? binding.assetIds
+          : [...binding.assetIds, id];
+      props.onChange({ ...binding, assetIds: nextIds });
+    }
+  };
+
+  const moveMediaItem = (from: number, to: number): void => {
+    if (binding?.type !== 'works' && binding?.type !== 'assets') return;
+    const list = binding.type === 'works' ? binding.workIds : binding.assetIds;
+    if (from < 0 || to < 0 || from >= list.length || to >= list.length || from === to) return;
+    const next = [...list];
+    const [picked] = next.splice(from, 1);
+    if (picked === undefined) return;
+    next.splice(to, 0, picked);
+    props.onChange(
+      binding.type === 'works' ? { ...binding, workIds: next } : { ...binding, assetIds: next },
+    );
+  };
+
+  const removeMediaItem = (id: string): void => {
+    if (binding?.type === 'works') {
+      props.onChange({ ...binding, workIds: binding.workIds.filter((item) => item !== id) });
+    } else if (binding?.type === 'assets') {
+      props.onChange({ ...binding, assetIds: binding.assetIds.filter((item) => item !== id) });
+    }
+  };
+
   return (
     <fieldset
       id={props.id}
       tabIndex={-1}
+      className="psb-bi-binding-fieldset"
       aria-invalid={invalid}
       aria-describedby={invalid ? props.id + '-error' : undefined}
     >
       <legend>
-        {input.name}
+        {legendLabel}
         {input.required ? ' *' : ''}
       </legend>
+
+      {requirement !== undefined &&
+      (requirement.recommendedRange !== undefined ||
+        requirement.minItems !== undefined ||
+        (requirement.preferredAspect !== undefined && requirement.preferredAspect !== 'any')) ? (
+        <div className="psb-bi-req-row">
+          {requirement.recommendedRange ? (
+            <span className="psb-bi-req-chip">
+              {text.requirementRange
+                .replace('{min}', String(requirement.recommendedRange[0]))
+                .replace('{max}', String(requirement.recommendedRange[1]))}
+            </span>
+          ) : requirement.minItems !== undefined ? (
+            <span className="psb-bi-req-chip">
+              {text.requirementMin.replace('{min}', String(requirement.minItems))}
+            </span>
+          ) : null}
+          {requirement.preferredAspect && requirement.preferredAspect !== 'any' ? (
+            <span className="psb-bi-req-chip">
+              {text.requirementAspectLabel}
+              {text.aspectNames[requirement.preferredAspect]}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+
       {invalid ? (
         <p role="status" id={props.id + '-error'}>
           {text.missing}
         </p>
       ) : null}
-      <label>
+
+      <label className="psb-bi-select-row">
         {text.bindings}
         <select
           value={binding === undefined ? '' : selectedType}
@@ -294,9 +952,103 @@ function BindingField(props: {
           ))}
         </select>
       </label>
+
+      {binding === undefined && !input.required ? (
+        <div className="psb-bi-empty-slot" data-psb="optional-empty-slot">
+          {text.optionalEmptyPlaceholder}
+        </div>
+      ) : null}
+
       {binding?.type === 'text' ? (
-        <>
+        <div className="psb-bi-richtext-wrap">
+          {input.richText === true ? (
+            <>
+              <div className="psb-bi-richtext-toolbar" role="toolbar" aria-label={input.name}>
+                <button
+                  type="button"
+                  data-psb="richtext-break"
+                  onClick={() => applyRichTextSnippet('break')}
+                >
+                  {text.richTextBreak}
+                </button>
+                <button
+                  type="button"
+                  data-psb="richtext-bold"
+                  onClick={() => applyRichTextSnippet('bold')}
+                >
+                  {text.richTextBold}
+                </button>
+                <button
+                  type="button"
+                  data-psb="richtext-italic"
+                  onClick={() => applyRichTextSnippet('italic')}
+                >
+                  {text.richTextItalic}
+                </button>
+                <button
+                  type="button"
+                  data-psb="richtext-link"
+                  onClick={() => {
+                    setLinkFormOpen((open) => !open);
+                    setLinkUrlInvalid(false);
+                  }}
+                >
+                  {text.richTextLink}
+                </button>
+              </div>
+              {linkFormOpen ? (
+                <div className="psb-bi-richtext-link-form" data-psb="richtext-link-form">
+                  <input
+                    type="text"
+                    aria-label={text.richTextLinkLabel}
+                    placeholder={text.richTextLinkLabel}
+                    value={linkLabel}
+                    onChange={(event) => setLinkLabel(event.target.value)}
+                  />
+                  <input
+                    type="text"
+                    aria-label={text.richTextLinkUrl}
+                    placeholder="https:// / mailto: / tel:"
+                    value={linkUrl}
+                    aria-invalid={linkUrlInvalid}
+                    onChange={(event) => {
+                      setLinkUrl(event.target.value);
+                      setLinkUrlInvalid(false);
+                    }}
+                  />
+                  {linkUrlInvalid ? <p role="alert">{text.invalidExternalUrl}</p> : null}
+                  <div className="psb-inline-row">
+                    <button
+                      type="button"
+                      className="psb-button psb-button--sm psb-button--primary"
+                      data-psb="richtext-link-insert"
+                      onClick={() => {
+                        if (!isSafeExternalUrl(linkUrl)) {
+                          setLinkUrlInvalid(true);
+                          return;
+                        }
+                        applyRichTextSnippet('link', linkLabel, linkUrl);
+                        setLinkLabel('');
+                        setLinkUrl('');
+                        setLinkFormOpen(false);
+                      }}
+                    >
+                      {text.richTextLinkInsert}
+                    </button>
+                    <button
+                      type="button"
+                      className="psb-button psb-button--sm"
+                      onClick={() => setLinkFormOpen(false)}
+                    >
+                      {text.cancel}
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+            </>
+          ) : null}
           <textarea
+            ref={textareaRef}
             aria-label={input.name}
             value={binding.value[options.locale] ?? ''}
             onChange={(event) =>
@@ -310,6 +1062,7 @@ function BindingField(props: {
             <div className="psb-block-text-actions">
               <button
                 type="button"
+                className="psb-button psb-button--sm"
                 onClick={() => {
                   setLastText(resolved.value);
                   props.onChange({
@@ -323,6 +1076,7 @@ function BindingField(props: {
               {lastText === undefined ? null : (
                 <button
                   type="button"
+                  className="psb-button psb-button--sm"
                   onClick={() =>
                     props.onChange({
                       ...binding,
@@ -335,14 +1089,16 @@ function BindingField(props: {
               )}
             </div>
           )}
-        </>
+        </div>
       ) : null}
+
       {binding === undefined && input.type === 'text' && !input.required ? (
         <p role="status">{text.defaultEmpty}</p>
       ) : null}
+
       {binding?.type === 'entity-field' ? (
-        <div>
-          <label>
+        <div className="psb-bi-param-group">
+          <label className="psb-bi-select-row">
             {text.field}
             {input.fields === undefined ? (
               <input
@@ -418,6 +1174,7 @@ function BindingField(props: {
               </p>
               <button
                 type="button"
+                className="psb-button psb-button--sm"
                 onClick={() =>
                   props.onChange({
                     type: 'text',
@@ -431,21 +1188,24 @@ function BindingField(props: {
           ) : null}
         </div>
       ) : null}
+
       {binding?.type === 'collection' ? (
-        <div>
+        <div className="psb-bi-param-group">
           <select
             aria-label={text.collection}
             value={binding.collectionId}
             onChange={(event) => props.onChange({ ...binding, collectionId: event.target.value })}
           >
-            <option value="">{text.choose}</option>
+            {binding.collectionId === '' || options.collections.length === 0 ? (
+              <option value="">{text.choose}</option>
+            ) : null}
             {options.collections.map((item) => (
               <option key={item.id} value={item.id}>
                 {item.name}
               </option>
             ))}
           </select>
-          <label>
+          <label className="psb-builder-check">
             <input
               type="checkbox"
               checked={binding.includeDescendants}
@@ -455,48 +1215,352 @@ function BindingField(props: {
             />
             {text.includeDescendants}
           </label>
+          <label className="psb-bi-select-row">
+            {text.sortByLabel}
+            <select
+              aria-label={text.sortByLabel}
+              value={binding.sortBy ?? 'collection'}
+              onChange={(event) => {
+                const sortBy = event.target.value as CollectionSortBy;
+                if (sortBy === 'collection') {
+                  const next = { ...binding };
+                  delete next.sortBy;
+                  props.onChange(next);
+                } else {
+                  props.onChange({ ...binding, sortBy });
+                }
+              }}
+            >
+              <option value="collection">{text.sortByOptions.collection}</option>
+              <option value="captured-desc">{text.sortByOptions['captured-desc']}</option>
+              <option value="captured-asc">{text.sortByOptions['captured-asc']}</option>
+              <option value="title-asc">{text.sortByOptions['title-asc']}</option>
+            </select>
+          </label>
+          <label className="psb-bi-select-row">
+            {text.expandLabel}
+            <select
+              aria-label={text.expandLabel}
+              value={binding.expand ?? input.expand ?? 'cover'}
+              onChange={(event) =>
+                props.onChange({
+                  ...binding,
+                  expand: event.target.value as 'cover' | 'members',
+                })
+              }
+            >
+              <option value="cover">{text.expandCover}</option>
+              <option value="members">{text.expandMembers}</option>
+            </select>
+          </label>
+          {requirement?.allowUserLimit !== false ? (
+            <div className="psb-block-field">
+              <label htmlFor={`${props.id}-limit`}>{text.limitLabel}</label>
+              <input
+                id={`${props.id}-limit`}
+                type="number"
+                min={1}
+                max={requirement?.maxItems}
+                placeholder={text.limitUnlimited}
+                value={binding.limit ?? ''}
+                onChange={(event) => {
+                  const raw = event.target.value;
+                  if (raw === '') {
+                    const next = { ...binding };
+                    delete next.limit;
+                    props.onChange(next);
+                    return;
+                  }
+                  const parsed = Math.max(1, Math.floor(Number(raw)));
+                  const capped =
+                    requirement?.maxItems !== undefined
+                      ? Math.min(parsed, requirement.maxItems)
+                      : parsed;
+                  props.onChange({ ...binding, limit: capped });
+                }}
+              />
+            </div>
+          ) : null}
+          <span className="psb-bi-req-chip">
+            {text.collectionPreviewCount.replace('{count}', String(collectionResolvedIds.length))}
+          </span>
         </div>
       ) : null}
+
       {binding?.type === 'works' || binding?.type === 'assets' ? (
-        <select
-          multiple
-          aria-label={input.name}
-          value={binding.type === 'works' ? binding.workIds : binding.assetIds}
-          onChange={(event) => {
-            const chosen = Array.from(event.target.selectedOptions, (option) => option.value);
-            const previous = binding.type === 'works' ? binding.workIds : binding.assetIds;
-            const ids = [
-              ...previous.filter((id) => chosen.includes(id)),
-              ...chosen.filter((id) => !previous.includes(id)),
-            ];
-            props.onChange(
-              binding.type === 'works'
-                ? { type: 'works', workIds: ids }
-                : { type: 'assets', assetIds: ids },
+        <div className="psb-bi-param-group">
+          {(() => {
+            const ids = binding.type === 'works' ? binding.workIds : binding.assetIds;
+            return (
+              <>
+                <div className="psb-inline-row">
+                  <button
+                    type="button"
+                    className="psb-button psb-button--sm"
+                    data-psb={`open-picker-${input.name}`}
+                    onClick={() => setPickerOpen(true)}
+                  >
+                    {binding.type === 'works' ? text.pickWorks : text.pickAssets}
+                  </button>
+                  <span className="psb-bi-req-chip">
+                    {text.pickerSelectedCount.replace('{count}', String(ids.length))}
+                  </span>
+                </div>
+                {ids.length > 0 ? (
+                  <ul className="psb-bi-selected-list" data-psb={`selected-list-${input.name}`}>
+                    {ids.map((itemId, index) => {
+                      const work =
+                        binding.type === 'works'
+                          ? options.works.find((entry) => entry.id === itemId)
+                          : undefined;
+                      const asset =
+                        binding.type === 'assets'
+                          ? options.assets.find((entry) => entry.id === itemId)
+                          : undefined;
+                      const found =
+                        binding.type === 'works' ? work !== undefined : asset !== undefined;
+                      const thumbId = binding.type === 'works' ? work?.coverAssetId : asset?.id;
+                      const title =
+                        binding.type === 'works'
+                          ? work?.title || itemId
+                          : asset?.title || asset?.path || itemId;
+                      const override = binding.itemOverrides?.[itemId];
+                      const isOverrideOpen = expandedOverrides.has(itemId);
+                      return (
+                        <li
+                          key={itemId}
+                          className="psb-bi-selected-item"
+                          draggable
+                          onDragStart={() => setDragFrom(index)}
+                          onDragOver={(event) => {
+                            if (dragFrom !== null) event.preventDefault();
+                          }}
+                          onDrop={(event) => {
+                            event.preventDefault();
+                            if (dragFrom !== null) moveMediaItem(dragFrom, index);
+                            setDragFrom(null);
+                          }}
+                          onDragEnd={() => setDragFrom(null)}
+                        >
+                          <div className="psb-bi-selected-row">
+                            <div className="psb-bi-thumb-box">
+                              <OptionalAssetThumb assetId={thumbId} alt={title} />
+                            </div>
+                            <span className="psb-bi-selected-title">
+                              {found ? title : `${text.missing} · ${itemId}`}
+                            </span>
+                          </div>
+                          <div className="psb-bi-selected-ops">
+                            <button
+                              type="button"
+                              className="psb-button psb-button--sm"
+                              disabled={index === 0}
+                              aria-label={`${text.up} ${title}`}
+                              onClick={() => moveMediaItem(index, index - 1)}
+                            >
+                              {text.up}
+                            </button>
+                            <button
+                              type="button"
+                              className="psb-button psb-button--sm"
+                              disabled={index === ids.length - 1}
+                              aria-label={`${text.down} ${title}`}
+                              onClick={() => moveMediaItem(index, index + 1)}
+                            >
+                              {text.down}
+                            </button>
+                            <button
+                              type="button"
+                              className="psb-button psb-button--sm"
+                              aria-expanded={isOverrideOpen}
+                              data-psb={`item-override-toggle-${itemId}`}
+                              onClick={() =>
+                                setExpandedOverrides((current) => {
+                                  const next = new Set(current);
+                                  if (next.has(itemId)) next.delete(itemId);
+                                  else next.add(itemId);
+                                  return next;
+                                })
+                              }
+                            >
+                              {text.itemOverrides}
+                            </button>
+                            <button
+                              type="button"
+                              className="psb-button psb-button--sm"
+                              aria-label={`${text.remove} ${title}`}
+                              onClick={() => removeMediaItem(itemId)}
+                            >
+                              {text.remove}
+                            </button>
+                          </div>
+                          {isOverrideOpen ? (
+                            <div
+                              className="psb-bi-override-box"
+                              data-psb={`item-override-box-${itemId}`}
+                            >
+                              <label>
+                                {text.overrideTitle}
+                                <input
+                                  type="text"
+                                  value={override?.title?.[options.locale] ?? ''}
+                                  onChange={(event) => {
+                                    const nextOverrides = updateItemOverride(
+                                      binding.itemOverrides,
+                                      itemId,
+                                      'title',
+                                      options.locale,
+                                      event.target.value,
+                                    );
+                                    const nextBinding = { ...binding };
+                                    if (nextOverrides === undefined)
+                                      delete nextBinding.itemOverrides;
+                                    else nextBinding.itemOverrides = nextOverrides;
+                                    props.onChange(nextBinding);
+                                  }}
+                                />
+                              </label>
+                              <label>
+                                {text.overrideText}
+                                <input
+                                  type="text"
+                                  value={override?.text?.[options.locale] ?? ''}
+                                  onChange={(event) => {
+                                    const nextOverrides = updateItemOverride(
+                                      binding.itemOverrides,
+                                      itemId,
+                                      'text',
+                                      options.locale,
+                                      event.target.value,
+                                    );
+                                    const nextBinding = { ...binding };
+                                    if (nextOverrides === undefined)
+                                      delete nextBinding.itemOverrides;
+                                    else nextBinding.itemOverrides = nextOverrides;
+                                    props.onChange(nextBinding);
+                                  }}
+                                />
+                              </label>
+                              <label>
+                                {text.overrideLocation}
+                                <input
+                                  type="text"
+                                  value={override?.locationName?.[options.locale] ?? ''}
+                                  onChange={(event) => {
+                                    const nextOverrides = updateItemOverride(
+                                      binding.itemOverrides,
+                                      itemId,
+                                      'locationName',
+                                      options.locale,
+                                      event.target.value,
+                                    );
+                                    const nextBinding = { ...binding };
+                                    if (nextOverrides === undefined)
+                                      delete nextBinding.itemOverrides;
+                                    else nextBinding.itemOverrides = nextOverrides;
+                                    props.onChange(nextBinding);
+                                  }}
+                                />
+                              </label>
+                            </div>
+                          ) : null}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : null}
+                {binding.type === 'works' ? (
+                  <label className="psb-bi-select-row">
+                    {text.expandLabel}
+                    <select
+                      aria-label={text.expandLabel}
+                      value={binding.expand ?? input.expand ?? 'cover'}
+                      onChange={(event) =>
+                        props.onChange({
+                          ...binding,
+                          expand: event.target.value as 'cover' | 'members',
+                        })
+                      }
+                    >
+                      <option value="cover">{text.expandCover}</option>
+                      <option value="members">{text.expandMembers}</option>
+                    </select>
+                  </label>
+                ) : null}
+                <MediaPickerModal
+                  open={pickerOpen}
+                  kind={binding.type}
+                  selectedIds={ids}
+                  maxItems={maxItemsCap}
+                  enforceMax={requirement?.allowUserLimit === false}
+                  works={options.works}
+                  assets={options.assets}
+                  onToggle={toggleMediaSelection}
+                  onClose={() => setPickerOpen(false)}
+                />
+              </>
             );
-          }}
-        >
-          {(binding.type === 'works' ? binding.workIds : binding.assetIds)
-            .filter(
-              (id) =>
-                !(binding.type === 'works' ? options.works : options.assets).some(
-                  (entry) => entry.id === id,
-                ),
-            )
-            .map((id) => (
-              <option key={id} value={id}>
-                {text.missing} · {id}
-              </option>
-            ))}
-          {(binding.type === 'works' ? options.works : options.assets).map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.title || item.id}
-            </option>
-          ))}
-        </select>
+          })()}
+        </div>
       ) : null}
+
+      {missingExifDate ? (
+        <p className="psb-bi-advisory" role="status" data-psb="advisory-missing-exif">
+          {text.advisoryMissingExif}
+        </p>
+      ) : null}
+
+      {pairedMismatch ? (
+        <p className="psb-bi-advisory" role="status" data-psb="advisory-paired-compare">
+          {text.advisoryPairedCompare.replace('{count}', String(liveMediaCount))}
+        </p>
+      ) : null}
+
+      {insufficientCount ? (
+        <>
+          <p className="psb-bi-advisory" role="status" data-psb="advisory-insufficient">
+            {text.advisoryInsufficient
+              .replace('{actual}', String(liveMediaCount))
+              .replace('{min}', String(requirement?.minItems ?? 0))}
+          </p>
+          {requirement?.insufficient === 'neutral-insufficient' ? (
+            <div className="psb-bi-fallback-box">
+              <label>
+                <input
+                  type="checkbox"
+                  data-psb={`fallback-confirm-${input.name}`}
+                  checked={props.fallback?.mode === 'neutral-insufficient'}
+                  onChange={(event) => {
+                    if (event.target.checked) {
+                      const acknowledgedDigest = computeFallbackAckDigest({
+                        block: props.block,
+                        manifest: props.manifest,
+                        inputName: input.name,
+                        binding,
+                        locale: options.locale,
+                      });
+                      props.onFallbackChange({
+                        mode: 'neutral-insufficient',
+                        acknowledgedDigest,
+                      });
+                    } else {
+                      props.onFallbackChange(null);
+                    }
+                  }}
+                />
+                <span>
+                  {props.fallback?.mode === 'neutral-insufficient'
+                    ? text.fallbackConfirmed
+                    : text.fallbackConfirm}
+                </span>
+              </label>
+            </div>
+          ) : null}
+        </>
+      ) : null}
+
       {binding?.type === 'links' ? (
-        <div>
+        <div className="psb-bi-param-group">
           {binding.entries.map((entry, index) => {
             const target = entry.target;
             const key =
@@ -510,7 +1574,7 @@ function BindingField(props: {
             const externalInvalid =
               target.type === 'external' && target.url !== '' && !isSafeExternalUrl(target.url);
             return (
-              <div key={index}>
+              <div key={index} className="psb-bi-link-entry">
                 <input
                   aria-label={text.linkLabel}
                   value={entry.label[options.locale] ?? ''}
@@ -614,6 +1678,27 @@ function BindingField(props: {
                     {externalInvalid ? <p role="alert">{text.invalidExternalUrl}</p> : null}
                   </>
                 ) : null}
+                <label className="psb-bi-select-row">
+                  {text.linkRoleLabel}
+                  <select
+                    aria-label={text.linkRoleLabel}
+                    value={entry.role ?? 'primary'}
+                    onChange={(event) =>
+                      props.onChange({
+                        ...binding,
+                        entries: binding.entries.map((item, position) =>
+                          position === index
+                            ? { ...item, role: event.target.value as LinkRole }
+                            : item,
+                        ),
+                      })
+                    }
+                  >
+                    <option value="primary">{text.linkRoles.primary}</option>
+                    <option value="secondary">{text.linkRoles.secondary}</option>
+                    <option value="link">{text.linkRoles.link}</option>
+                  </select>
+                </label>
                 <button
                   className="psb-button psb-button--sm"
                   type="button"
@@ -629,46 +1714,98 @@ function BindingField(props: {
               </div>
             );
           })}
-          <button
-            className="psb-button psb-button--sm"
-            type="button"
-            onClick={() =>
-              props.onChange({
-                ...binding,
-                entries: [
-                  ...binding.entries,
-                  {
-                    label: { [options.locale]: '' },
-                    target: { type: 'page', pageId: options.pageId },
-                  },
-                ],
-              })
-            }
-          >
-            {text.add}
-          </button>
-          <button
-            className="psb-button psb-button--sm"
-            type="button"
-            onClick={() =>
-              props.onChange({
-                ...binding,
-                entries: [
-                  ...binding.entries,
-                  {
-                    label: { [options.locale]: '' },
-                    target: { type: 'external', url: '' },
-                  },
-                ],
-              })
-            }
-          >
-            {text.addExternal}
-          </button>
+          <div className="psb-inline-row">
+            <button
+              className="psb-button psb-button--sm"
+              type="button"
+              onClick={() =>
+                props.onChange({
+                  ...binding,
+                  entries: [
+                    ...binding.entries,
+                    {
+                      label: { [options.locale]: '' },
+                      target: { type: 'page', pageId: options.pageId },
+                    },
+                  ],
+                })
+              }
+            >
+              {text.add}
+            </button>
+            <button
+              className="psb-button psb-button--sm"
+              type="button"
+              onClick={() =>
+                props.onChange({
+                  ...binding,
+                  entries: [
+                    ...binding.entries,
+                    {
+                      label: { [options.locale]: '' },
+                      target: { type: 'external', url: '' },
+                    },
+                  ],
+                })
+              }
+            >
+              {text.addExternal}
+            </button>
+          </div>
         </div>
       ) : null}
     </fieldset>
   );
+}
+
+function transitionPreviewTransform(
+  transitionId: ScrollTransitionId,
+  pct: number,
+): {
+  readonly clipPath: string;
+  readonly transform: string;
+  readonly opacity: string;
+} {
+  const p = Math.max(0, Math.min(100, pct)) / 100;
+  if (p >= 1 || transitionId === 'none') {
+    return { clipPath: 'none', transform: 'none', opacity: '1' };
+  }
+  switch (transitionId) {
+    case 'stack-cover':
+      return {
+        clipPath: 'none',
+        transform: `translateY(${Math.round((1 - p) * 50)}%)`,
+        opacity: String((0.5 + 0.5 * p).toFixed(2)),
+      };
+    case 'curtain-reveal':
+      return {
+        clipPath: `inset(${Math.round((1 - p) * 100)}% 0 0 0)`,
+        transform: 'none',
+        opacity: '1',
+      };
+    case 'iris-open':
+      return {
+        clipPath: `circle(${Math.round(p * 85)}% at 50% 50%)`,
+        transform: 'none',
+        opacity: '1',
+      };
+    case 'split-doors': {
+      const insetX = Math.round((1 - p) * 50);
+      return { clipPath: `inset(0 ${insetX}% 0 ${insetX}%)`, transform: 'none', opacity: '1' };
+    }
+    case 'film-advance':
+      return {
+        clipPath: 'none',
+        transform: `translateX(${Math.round((1 - p) * 70)}%)`,
+        opacity: String((0.5 + 0.5 * p).toFixed(2)),
+      };
+    default:
+      return {
+        clipPath: 'none',
+        transform: `scale(${(0.95 + 0.05 * p).toFixed(3)})`,
+        opacity: String(p.toFixed(2)),
+      };
+  }
 }
 
 export function BlockInspector(props: {
@@ -677,47 +1814,485 @@ export function BlockInspector(props: {
   readonly manifests: readonly BlockManifestView[];
   readonly options: BindingOptions;
   readonly onChange: (block: EditableBlockInstance) => void;
+  readonly pageHeading?: PageHeadingMode;
+  readonly onPageHeadingChange?: (mode: PageHeadingMode) => void;
+  readonly initialTab?: 'content' | 'appearance';
+  readonly focusRequestNonce?: number;
 }): ReactElement {
   const text = blockText();
+  const [transitionScrub, setTransitionScrub] = useState(55);
+  const [activeTab, setActiveTab] = useState<'content' | 'appearance'>(
+    props.initialTab ?? 'content',
+  );
+  const [prevFocusNonce, setPrevFocusNonce] = useState<number>(props.focusRequestNonce ?? 0);
+  const focusNonce = props.focusRequestNonce ?? 0;
+  if (focusNonce !== prevFocusNonce) {
+    setPrevFocusNonce(focusNonce);
+    if (focusNonce > 0 && activeTab !== 'content') {
+      setActiveTab('content');
+    }
+  }
   const variant = props.manifest?.manifest.variants.find(
     (item) => item.id === props.block.variantId,
   );
   const currentOrigin = props.block.source === 'project' ? 'project' : 'official';
-  return (
-    <section aria-label={text.inspector}>
-      <h2>{text.inspector}</h2>
-      <p className="psb-block-origin" data-origin={currentOrigin}>
-        {currentOrigin === 'project' ? text.originProject : text.originOfficial}
-      </p>
-      <label>
-        {text.replace}
-        <select
-          value={props.manifest === undefined ? '' : blockCatalogKey(props.manifest)}
-          onChange={(event) => {
-            const block = props.manifests.find(
-              (entry) => blockCatalogKey(entry) === event.target.value,
-            );
-            const first = block?.manifest.variants[0];
-            if (block && first) props.onChange(replaceBlock(props.block, block, first.id));
-          }}
-        >
-          <option value="">{text.choose}</option>
-          {props.manifests.map((entry) => {
-            const originLabel =
-              entry.origin === 'project' ? text.originProject : text.originOfficial;
-            return (
-              <option key={blockCatalogKey(entry)} value={blockCatalogKey(entry)}>
-                {`${localizedName(entry.manifest.name, props.options.locale)} (${originLabel})`}
-              </option>
-            );
-          })}
-        </select>
-      </label>
-      {props.manifest === undefined ? (
-        <p>{text.unavailable}</p>
-      ) : (
+  const locale = props.options.locale;
+
+  const hasHeaderGroupInSchema =
+    variant?.paramsSchema?.type === 'object' &&
+    Object.values(variant.paramsSchema.properties).some((node) => node.uiGroup === 'header');
+  const hasStandaloneHeaderSlot =
+    !hasHeaderGroupInSchema && variant?.header?.hasHeadingSlot === true;
+
+  const surface: BlockSurface = props.block.surface ?? {};
+  const toneVal: SurfaceToneId = surface.tone ?? 'follow';
+  const spacingVal: SurfaceSpacingId = surface.spacing ?? 'follow';
+  const widthVal: SurfaceWidthId = surface.width ?? 'follow';
+  const seamVal: SurfaceSeamId = surface.seam ?? 'follow';
+  const transitionVal: ScrollTransitionId = surface.scrollTransition ?? 'none';
+
+  const clickActionVal: BlockClickAction =
+    props.block.clickAction ?? variant?.defaultClickAction ?? 'lightbox';
+  const blockLink = props.block.blockLink;
+  const blockLinkKey =
+    blockLink === undefined
+      ? ''
+      : blockLink.type === 'page'
+        ? 'page:' + blockLink.pageId
+        : blockLink.type === 'work'
+          ? 'work:' + blockLink.workId
+          : blockLink.type === 'external'
+            ? 'external'
+            : 'anchor:' + blockLink.pageId + ':' + blockLink.instanceId;
+  const blockLinkExternalInvalid =
+    blockLink?.type === 'external' && blockLink.url !== '' && !isSafeExternalUrl(blockLink.url);
+
+  const previewStyle = transitionPreviewTransform(transitionVal, transitionScrub);
+
+  const tabContent = (
+    <div className="psb-bi-tab-body">
+      {variant?.paramsSchema === undefined ? null : (
+        <ParamsFields
+          id={'block-param-' + props.block.instanceId}
+          schema={variant.paramsSchema}
+          value={props.block.params}
+          locale={locale}
+          excludeGroup="header"
+          onChange={(value) =>
+            props.onChange(updateBlockParams(props.block, value as Record<string, unknown>))
+          }
+        />
+      )}
+      {props.manifest === undefined ? null : (
         <>
-          <label>
+          <h3 className="psb-bi-bindings-title">{text.bindings}</h3>
+          {props.manifest.manifest.inputs.map((input) => (
+            <BindingField
+              key={input.name}
+              id={'block-input-' + props.block.instanceId + '-' + input.name}
+              block={props.block}
+              manifest={props.manifest}
+              input={input}
+              {...(variant?.contentRequirements?.[input.name] === undefined
+                ? {}
+                : { requirement: variant.contentRequirements[input.name] })}
+              binding={props.block.bindings[input.name]}
+              {...(props.block.fallbacks?.[input.name] === undefined
+                ? {}
+                : { fallback: props.block.fallbacks[input.name] })}
+              options={props.options}
+              onChange={(binding) =>
+                props.onChange(updateBlockBinding(props.block, input.name, binding))
+              }
+              onFallbackChange={(fallback) =>
+                props.onChange(updateBlockFallback(props.block, input.name, fallback))
+              }
+            />
+          ))}
+        </>
+      )}
+    </div>
+  );
+
+  const tabAppearance = (
+    <div className="psb-bi-tab-body">
+      {props.onPageHeadingChange !== undefined ? (
+        <div className="psb-bi-surface-row">
+          <div className="psb-bi-surface-head">
+            <span>{text.pageHeadingLabel}</span>
+          </div>
+          <SegmentedControl<PageHeadingMode>
+            label={text.pageHeadingLabel}
+            value={props.pageHeading ?? 'auto'}
+            options={[
+              { value: 'auto', label: text.pageHeadingModes.auto },
+              { value: 'show', label: text.pageHeadingModes.show },
+              { value: 'hide', label: text.pageHeadingModes.hide },
+            ]}
+            onChange={(mode) => props.onPageHeadingChange?.(mode)}
+          />
+          {props.pageHeading === 'show' && variant?.header?.suppressesPageHeading ? (
+            <p className="psb-bi-advisory" role="status">
+              {text.pageHeadingConflict}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
+      {variant?.header?.suppressesPageHeading ? (
+        <p className="psb-bi-advisory" role="status">
+          {text.headerSuppressesNotice}
+        </p>
+      ) : null}
+
+      {hasHeaderGroupInSchema && variant?.paramsSchema !== undefined ? (
+        <ParamsFields
+          id={'block-header-' + props.block.instanceId}
+          schema={variant.paramsSchema}
+          value={props.block.params}
+          locale={locale}
+          onlyGroup="header"
+          label={text.headerSection}
+          onChange={(value) =>
+            props.onChange(updateBlockParams(props.block, value as Record<string, unknown>))
+          }
+        />
+      ) : null}
+
+      {hasStandaloneHeaderSlot ? (
+        <div className="psb-block-field">
+          <label htmlFor={'block-header-preset-' + props.block.instanceId}>
+            {text.headerSection}
+          </label>
+          <HeaderPresetPicker
+            id={'block-header-preset-' + props.block.instanceId}
+            value={
+              typeof props.block.params['headerPreset'] === 'string'
+                ? props.block.params['headerPreset']
+                : variant?.header?.defaultPreset
+            }
+            locale={locale}
+            label={text.headerSection}
+            onChange={(presetId) =>
+              props.onChange(updateBlockParams(props.block, { headerPreset: presetId }))
+            }
+          />
+        </div>
+      ) : null}
+
+      <details className="psb-bi-details" open data-psb="block-surface-section">
+        <summary>{text.surfaceHeading}</summary>
+        <div className="psb-bi-details-body">
+          <div className="psb-bi-surface-row">
+            <div className="psb-bi-surface-head">
+              <span>{text.surfaceToneLabel}</span>
+              <span
+                className={
+                  toneVal === 'follow' ? 'psb-bi-surface-badge' : 'psb-bi-surface-badge is-override'
+                }
+              >
+                {toneVal === 'follow' ? text.surfaceFollow : text.surfaceOverride}
+              </span>
+            </div>
+            <Select
+              label={text.surfaceToneLabel}
+              size="sm"
+              dataPsb="surface-tone"
+              value={toneVal}
+              options={SURFACE_TONE_IDS.map((id) => ({
+                value: id,
+                label: text.surfaceTones[id],
+              }))}
+              onValueChange={(next) =>
+                props.onChange(updateBlockSurface(props.block, { tone: next as SurfaceToneId }))
+              }
+            />
+          </div>
+
+          <div className="psb-bi-surface-row">
+            <div className="psb-bi-surface-head">
+              <span>{text.surfaceSpacingLabel}</span>
+              <span
+                className={
+                  spacingVal === 'follow'
+                    ? 'psb-bi-surface-badge'
+                    : 'psb-bi-surface-badge is-override'
+                }
+              >
+                {spacingVal === 'follow' ? text.surfaceFollow : text.surfaceOverride}
+              </span>
+            </div>
+            <Select
+              label={text.surfaceSpacingLabel}
+              size="sm"
+              dataPsb="surface-spacing"
+              value={spacingVal}
+              options={SURFACE_SPACING_IDS.map((id) => ({
+                value: id,
+                label: text.surfaceSpacings[id],
+              }))}
+              onValueChange={(next) =>
+                props.onChange(
+                  updateBlockSurface(props.block, { spacing: next as SurfaceSpacingId }),
+                )
+              }
+            />
+          </div>
+
+          <div className="psb-bi-surface-row">
+            <div className="psb-bi-surface-head">
+              <span>{text.surfaceWidthLabel}</span>
+              <span
+                className={
+                  widthVal === 'follow'
+                    ? 'psb-bi-surface-badge'
+                    : 'psb-bi-surface-badge is-override'
+                }
+              >
+                {widthVal === 'follow' ? text.surfaceFollow : text.surfaceOverride}
+              </span>
+            </div>
+            <Select
+              label={text.surfaceWidthLabel}
+              size="sm"
+              dataPsb="surface-width"
+              value={widthVal}
+              options={SURFACE_WIDTH_IDS.map((id) => ({
+                value: id,
+                label: text.surfaceWidths[id],
+              }))}
+              onValueChange={(next) =>
+                props.onChange(updateBlockSurface(props.block, { width: next as SurfaceWidthId }))
+              }
+            />
+          </div>
+
+          <div className="psb-bi-surface-row">
+            <div className="psb-bi-surface-head">
+              <span>{text.surfaceSeamLabel}</span>
+              <span
+                className={
+                  seamVal === 'follow' ? 'psb-bi-surface-badge' : 'psb-bi-surface-badge is-override'
+                }
+              >
+                {seamVal === 'follow' ? text.surfaceFollow : text.surfaceOverride}
+              </span>
+            </div>
+            <Select
+              label={text.surfaceSeamLabel}
+              size="sm"
+              dataPsb="surface-seam"
+              value={seamVal}
+              options={SURFACE_SEAM_IDS.map((id) => ({
+                value: id,
+                label: text.surfaceSeams[id],
+              }))}
+              onValueChange={(next) =>
+                props.onChange(updateBlockSurface(props.block, { seam: next as SurfaceSeamId }))
+              }
+            />
+          </div>
+
+          <div className="psb-bi-surface-row">
+            <div className="psb-bi-surface-head">
+              <span>{text.scrollTransitionLabel}</span>
+              <span
+                className={
+                  transitionVal === 'none'
+                    ? 'psb-bi-surface-badge'
+                    : 'psb-bi-surface-badge is-override'
+                }
+              >
+                {transitionVal === 'none' ? text.surfaceFollow : text.surfaceOverride}
+              </span>
+            </div>
+            <Select
+              label={text.scrollTransitionLabel}
+              size="sm"
+              dataPsb="surface-scroll-transition"
+              value={transitionVal}
+              options={SCROLL_TRANSITION_IDS.map((id) => ({
+                value: id,
+                label: text.scrollTransitions[id],
+              }))}
+              onValueChange={(next) =>
+                props.onChange(
+                  updateBlockSurface(props.block, {
+                    scrollTransition: next as ScrollTransitionId,
+                  }),
+                )
+              }
+            />
+            {transitionVal !== 'none' ? (
+              <div className="psb-bi-trans-preview">
+                <div className="psb-bi-trans-stage">
+                  <div
+                    className="psb-bi-trans-next"
+                    style={{
+                      clipPath: previewStyle.clipPath,
+                      transform: previewStyle.transform,
+                      opacity: previewStyle.opacity,
+                    }}
+                  >
+                    {text.scrollTransitions[transitionVal]}
+                  </div>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  aria-label={text.scrollTransitionPreview}
+                  value={transitionScrub}
+                  onChange={(event) => setTransitionScrub(Number(event.target.value))}
+                />
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </details>
+
+      <div className="psb-bi-surface-row" data-psb="block-click-action-section">
+        <div className="psb-bi-surface-head">
+          <span>{text.clickActionLabel}</span>
+        </div>
+        <Select
+          label={text.clickActionLabel}
+          size="sm"
+          dataPsb="block-click-action"
+          value={clickActionVal}
+          options={BLOCK_CLICK_ACTIONS.map((action) => ({
+            value: action,
+            label: text.clickActions[action],
+          }))}
+          onValueChange={(next) => {
+            const action = next as BlockClickAction;
+            const defaultTarget: LinkTarget | undefined =
+              action === 'link'
+                ? (blockLink ?? { type: 'page', pageId: props.options.pageId })
+                : undefined;
+            props.onChange(updateBlockClickAction(props.block, action, defaultTarget));
+          }}
+        />
+        {clickActionVal === 'link' ? (
+          <div className="psb-bi-param-group">
+            <label className="psb-bi-select-row">
+              {text.blockLinkTargetType}
+              <select
+                aria-label={text.blockLinkTargetType}
+                data-psb="block-link-target"
+                value={blockLinkKey}
+                onChange={(event) => {
+                  const val = event.target.value;
+                  if (val === 'external') {
+                    props.onChange(
+                      updateBlockClickAction(props.block, 'link', {
+                        type: 'external',
+                        url: blockLink?.type === 'external' ? blockLink.url : '',
+                      }),
+                    );
+                    return;
+                  }
+                  const [type, id, instanceId] = val.split(':');
+                  if (!id) return;
+                  const target: LinkTarget =
+                    type === 'page'
+                      ? { type: 'page', pageId: id }
+                      : type === 'work'
+                        ? { type: 'work', workId: id }
+                        : { type: 'block-anchor', pageId: id, instanceId: instanceId ?? id };
+                  props.onChange(updateBlockClickAction(props.block, 'link', target));
+                }}
+              >
+                {blockLink?.type === 'external' ? null : (
+                  <option value={blockLinkKey}>{blockLinkKey || text.choose}</option>
+                )}
+                <option value="external">{text.externalLink}</option>
+                {props.options.pages.map((page) => (
+                  <option key={page.id} value={'page:' + page.id}>
+                    {text.page} · {page.title}
+                  </option>
+                ))}
+                {props.options.works.map((work) => (
+                  <option key={work.id} value={'work:' + work.id}>
+                    {text.work} · {work.title}
+                  </option>
+                ))}
+                {props.options.blocks.map((block) => (
+                  <option
+                    key={block.instanceId}
+                    value={'anchor:' + props.options.pageId + ':' + block.instanceId}
+                  >
+                    {text.anchor} · {block.blockId}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {blockLink?.type === 'external' ? (
+              <div className="psb-block-field">
+                <label htmlFor={'block-link-url-' + props.block.instanceId}>
+                  {text.externalUrl}
+                </label>
+                <input
+                  id={'block-link-url-' + props.block.instanceId}
+                  type="text"
+                  placeholder="https:// / mailto: / tel:"
+                  value={blockLink.url}
+                  aria-invalid={blockLinkExternalInvalid}
+                  onChange={(event) =>
+                    props.onChange(
+                      updateBlockClickAction(props.block, 'link', {
+                        type: 'external',
+                        url: event.target.value,
+                      }),
+                    )
+                  }
+                />
+                {blockLinkExternalInvalid ? <p role="alert">{text.invalidExternalUrl}</p> : null}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+
+  return (
+    <section aria-label={text.inspector} className="psb-block-inspector">
+      <div className="psb-bi-top">
+        <div className="psb-bi-top-head">
+          <h2>{text.inspector}</h2>
+          <span className="psb-block-origin" data-origin={currentOrigin}>
+            {currentOrigin === 'project' ? text.originProject : text.originOfficial}
+          </span>
+        </div>
+        <label className="psb-bi-select-row">
+          {text.replace}
+          <select
+            value={props.manifest === undefined ? '' : blockCatalogKey(props.manifest)}
+            onChange={(event) => {
+              const block = props.manifests.find(
+                (entry) => blockCatalogKey(entry) === event.target.value,
+              );
+              const first = block?.manifest.variants[0];
+              if (block && first) props.onChange(replaceBlock(props.block, block, first.id));
+            }}
+          >
+            <option value="">{text.choose}</option>
+            {props.manifests.map((entry) => {
+              const originLabel =
+                entry.origin === 'project' ? text.originProject : text.originOfficial;
+              return (
+                <option key={blockCatalogKey(entry)} value={blockCatalogKey(entry)}>
+                  {`${localizedName(entry.manifest.name, locale)} (${originLabel})`}
+                </option>
+              );
+            })}
+          </select>
+        </label>
+        {props.manifest === undefined ? (
+          <p>{text.unavailable}</p>
+        ) : (
+          <label className="psb-bi-select-row">
             {text.variant}
             <select
               value={props.block.variantId}
@@ -728,35 +2303,36 @@ export function BlockInspector(props: {
             >
               {props.manifest.manifest.variants.map((entry) => (
                 <option key={entry.id} value={entry.id}>
-                  {localizedName(entry.name, props.options.locale)}
+                  {localizedName(entry.name, locale)}
                 </option>
               ))}
             </select>
           </label>
-          {variant?.paramsSchema === undefined ? null : (
-            <ParamsFields
-              id={'block-param-' + props.block.instanceId}
-              schema={variant.paramsSchema}
-              value={props.block.params}
-              onChange={(value) =>
-                props.onChange(updateBlockParams(props.block, value as Record<string, unknown>))
-              }
-            />
-          )}
-          <h3>{text.bindings}</h3>
-          {props.manifest.manifest.inputs.map((input) => (
-            <BindingField
-              key={input.name}
-              id={'block-input-' + props.block.instanceId + '-' + input.name}
-              input={input}
-              binding={props.block.bindings[input.name]}
-              options={props.options}
-              onChange={(binding) =>
-                props.onChange(updateBlockBinding(props.block, input.name, binding))
-              }
-            />
-          ))}
-        </>
+        )}
+      </div>
+
+      {props.manifest === undefined ? null : (
+        <Tabs
+          value={activeTab}
+          onValueChange={(next) => setActiveTab(next === 'appearance' ? 'appearance' : 'content')}
+          variant="underline"
+          dataPsb="block-inspector-tabs"
+          label={text.inspector}
+          items={[
+            {
+              value: 'content',
+              label: text.tabContentParams,
+              content: tabContent,
+              testId: 'inspector-tab-content',
+            },
+            {
+              value: 'appearance',
+              label: text.tabHeaderAppearance,
+              content: tabAppearance,
+              testId: 'inspector-tab-appearance',
+            },
+          ]}
+        />
       )}
     </section>
   );

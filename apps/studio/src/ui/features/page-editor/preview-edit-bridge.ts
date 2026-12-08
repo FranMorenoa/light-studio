@@ -60,6 +60,14 @@ function titleOf(
   return found?.title ?? '';
 }
 
+function stripLightRichMarkup(raw: string): string {
+  return raw
+    .replace(/\[([^\]]+)\]\([^)]+\)/gu, '$1')
+    .replace(/\*\*([^*]+)\*\*/gu, '$1')
+    .replace(/\*([^*]+)\*/gu, '$1')
+    .trim();
+}
+
 /** 解析一个绑定的当前文字、来源与是否共用；界面与预览桥共用同一口径。 */
 export function resolveBindingText(
   binding: Binding | undefined,
@@ -154,10 +162,10 @@ export function mountPreviewTextBridge(
   const style = doc.createElement('style');
   style.id = 'psb-preview-edit-style';
   style.textContent =
-    '.psb-preview-editable{outline:1px dashed #6b6b6b;outline-offset:2px;cursor:text}' +
-    '.psb-preview-editable:focus{outline:2px solid #2563eb;outline-offset:2px}' +
-    '.psb-preview-empty-slot{display:inline-block;margin:.25rem;padding:.2rem .45rem;' +
-    'border:1px dashed #888;border-radius:3px;background:#fafafa;color:#444;font:12px/1.4 sans-serif;cursor:pointer}';
+    '.psb-preview-editable{outline:1px dashed rgba(221,194,142,0.72);outline-offset:2px;cursor:text;transition:outline-color 120ms ease}' +
+    '.psb-preview-editable:hover,.psb-preview-editable:focus{outline:2px solid #ddc28e;outline-offset:2px}' +
+    '.psb-preview-empty-slot{display:inline-block;margin:.25rem;padding:.2rem .5rem;' +
+    'border:1px dashed rgba(221,194,142,0.55);border-radius:4px;background:rgba(24,25,29,0.88);color:#f2f2f0;font:12px/1.4 sans-serif;cursor:pointer}';
   doc.head.appendChild(style);
 
   for (const slot of slots) {
@@ -180,12 +188,15 @@ export function mountPreviewTextBridge(
       chips.push(chip);
       continue;
     }
-    const target = Array.from(root.querySelectorAll(TEXT_ELEMENTS)).find(
-      (element) =>
-        element.closest('a') === null &&
-        !element.hasAttribute('data-psb-edit-input') &&
-        (element.textContent ?? '').trim() === slot.value.trim(),
-    );
+    const rawTrimmed = slot.value.trim();
+    const plainTrimmed = stripLightRichMarkup(slot.value);
+    const target = Array.from(root.querySelectorAll(TEXT_ELEMENTS)).find((element) => {
+      if (element.closest('a') !== null || element.hasAttribute('data-psb-edit-input')) {
+        return false;
+      }
+      const domText = (element.textContent ?? '').trim();
+      return domText === rawTrimmed || (plainTrimmed !== '' && domText === plainTrimmed);
+    });
     if (target === undefined) continue;
     target.setAttribute('data-psb-edit-input', slot.inputName);
     target.setAttribute('tabindex', '0');

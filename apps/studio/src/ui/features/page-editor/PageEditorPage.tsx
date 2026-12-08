@@ -26,6 +26,7 @@ import type {
   ErrorKind,
   AppDiagnostic,
   PageSummaryView,
+  SiteThemeView,
   WorkSummaryView,
 } from '../../data/types.js';
 import { PageEditorView, PreviewPane } from './PageEditorView.js';
@@ -72,6 +73,7 @@ import type {
 
 export interface PageEditorPageProps {
   readonly styleFamily?: Readonly<{ id: string; version: string; digest: string }>;
+  readonly siteTheme?: SiteThemeView;
   /** 页面 id（路由 `#/pages/<id>` 的第二段）。 */
   readonly pageId: string;
   /** 站点源语言（project.site.sourceLocale）：简介编辑与保存都按它取/放。 */
@@ -96,9 +98,29 @@ type ReadyState = Extract<PageEditorViewState, { status: 'ready' }>;
 
 const NO_COLLECTIONS: readonly CollectionSummaryView[] = [];
 
+function sameSiteTheme(a: SiteThemeView | undefined, b: SiteThemeView | undefined): boolean {
+  if (a === b) return true;
+  return (
+    a?.palette === b?.palette &&
+    a?.fontPair === b?.fontPair &&
+    a?.radiusTier === b?.radiusTier &&
+    a?.buttonKit === b?.buttonKit &&
+    a?.scalePreset === b?.scalePreset
+  );
+}
+
 export function PageEditorPage(props: PageEditorPageProps): ReactElement {
   const client = useStudioClient();
   const [state, setState] = useState<PageEditorViewState>({ status: 'loading' });
+  const [loadedSiteTheme, setLoadedSiteTheme] = useState<SiteThemeView | undefined>(undefined);
+  const [savedSiteThemeOverride, setSavedSiteThemeOverride] = useState<SiteThemeView | undefined>(
+    undefined,
+  );
+  const [siteThemeDraftState, setSiteThemeDraftState] = useState<SiteThemeView | undefined>(
+    undefined,
+  );
+  const siteThemeSaved = savedSiteThemeOverride ?? props.siteTheme ?? loadedSiteTheme;
+  const siteThemeDraft = siteThemeDraftState ?? siteThemeSaved;
   // 读盘时的 intro 完整映射：保存补丁要整对象替换，其它语言键从这里带回。
   const [introAll, setIntroAll] = useState<Readonly<Record<string, unknown>>>({});
   // 预览是旁路信息：探测失败/没有构建不影响编辑；undefined = 还没探过。
@@ -125,6 +147,23 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
     blocks: BlocksPayload;
     compositions: CompositionsPayload;
   }>({ status: 'loading', blocks: { families: [] }, compositions: { families: [] } });
+  useEffect(() => {
+    if (props.siteTheme !== undefined) {
+      return;
+    }
+    let alive = true;
+    void client
+      .state()
+      .then((result) => {
+        if (!alive || !result.ok) return;
+        setLoadedSiteTheme(result.value.project.site.theme);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [client, props.siteTheme]);
+
   useEffect(() => {
     let alive = true;
     void Promise.all([client.blocks(), client.compositions()])
@@ -438,6 +477,11 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
     [patchModules],
   );
 
+  // S7 页面设置：从全站地址表 Record<locale, Record<pageId, slug>> 提取当前页按语言索引的地址切片。
+  const pageAddresses = useMemo(
+    () => extractPageAddresses(props.addresses, props.pageId),
+    [props.addresses, props.pageId],
+  );
   // S7 页面设置直发路由（结构 / 地址，ADR-0056 / D-195）：立即写服务端，不走
   // 草稿 / 保存循环；成功后重拉全局 state（列表 / 地址投影跟着变）并标预览过期。
   const onSaved = props.onSaved;
@@ -474,32 +518,23 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
     if (state.status !== 'ready' || state.saving) {
       return;
     }
-    if (!isPageDirty(state.draft, state.saved)) {
+    const pageDirty = isPageDirty(state.draft, state.saved);
+    const themeDirty = !sameSiteTheme(siteThemeDraft, siteThemeSaved);
+    if (!pageDirty && !themeDirty) {
       return; // 与视图的禁用同口径：不脏不发请求
     }
     const draft: PageDraft = state.draft;
+    const nextTheme = siteThemeDraft;
     patchReady((current) => ({ ...current, saving: true }));
-    void client
-      .savePage(props.pageId, buildPagePatch(draft, introAll, props.sourceLocale))
-      .then((result) => {
-        if (result.ok) {
-          patchReady((current) => ({
-            ...current,
-            saving: false,
-            saved: draft,
-            outcome: { kind: 'saved' },
-          }));
-          // 落盘了但 .preview/ 还是旧的：标过期，构建完成后再探测会清掉。
-          markPreviewStale();
-          setPreview((current) => (current === undefined ? current : { ...current, stale: true }));
-          props.onSaved?.();
-          // S5 保存后自动构建：只要当前有可看的预览产物就补一次——保存必然使
-          // 产物过期（上面的 markPreviewStale）；probe missing（从未构建）保持
-          // 「去构建」引导。进度走 SSE；失败不回滚保存。
-          if (draft.layout !== undefined || preview?.probe.state === 'ready') {
-            startAutoBuild();
-          }
-        } else {
+    void (async () => {
+      let pageOk = true;
+      if (pageDirty) {
+        const result = await client.savePage(
+          props.pageId,
+          buildPagePatch(draft, introAll, props.sourceLocale),
+        );
+        if (!result.ok) {
+          pageOk = false;
           patchReady((current) => ({
             ...current,
             saving: false,
@@ -513,9 +548,65 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
               ...(result.diagnostics === undefined ? {} : { diagnostics: result.diagnostics }),
             },
           }));
+          return;
         }
-      });
-  }, [client, introAll, patchReady, preview, props, startAutoBuild, state]);
+      }
+      if (themeDirty && nextTheme !== undefined) {
+        const themeResult = await client.save({
+          kind: 'project',
+          id: 'project.json',
+          patch: { site: { theme: nextTheme } },
+        });
+        if (!themeResult.ok) {
+          patchReady((current) => ({
+            ...current,
+            saving: false,
+            ...(pageDirty && pageOk ? { saved: draft } : {}),
+            outcome: {
+              kind: 'failed',
+              errorKind: themeResult.errorKind,
+              ...(themeResult.precondition?.path === undefined
+                ? {}
+                : { path: themeResult.precondition.path }),
+              ...(themeResult.issues === undefined ? {} : { issues: themeResult.issues }),
+              ...(themeResult.diagnostics === undefined
+                ? {}
+                : { diagnostics: themeResult.diagnostics }),
+            },
+          }));
+          return;
+        }
+        setSavedSiteThemeOverride(nextTheme);
+        setSiteThemeDraftState(nextTheme);
+      }
+      patchReady((current) => ({
+        ...current,
+        saving: false,
+        saved: draft,
+        outcome: { kind: 'saved' },
+      }));
+      // 落盘了但 .preview/ 还是旧的：标过期，构建完成后再探测会清掉。
+      markPreviewStale();
+      setPreview((current) => (current === undefined ? current : { ...current, stale: true }));
+      props.onSaved?.();
+      // S5 保存后自动构建：只要当前有可看的预览产物就补一次——保存必然使
+      // 产物过期（上面的 markPreviewStale）；probe missing（从未构建）保持
+      // 「去构建」引导。进度走 SSE；失败不回滚保存。
+      if (draft.layout !== undefined || preview?.probe.state === 'ready') {
+        startAutoBuild();
+      }
+    })();
+  }, [
+    client,
+    introAll,
+    patchReady,
+    preview,
+    props,
+    siteThemeDraft,
+    siteThemeSaved,
+    startAutoBuild,
+    state,
+  ]);
 
   if (state.status === 'ready' && state.draft.layout === undefined)
     return <LegacyPageSummary draft={state.draft} />;
@@ -552,6 +643,15 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
         catalogStatus={catalog.status}
         diagnostics={blockDiagnostics}
         {...(projectBlockDiagnostics === undefined ? {} : { projectBlockDiagnostics })}
+        {...(siteThemeDraft === undefined ? {} : { siteTheme: siteThemeDraft })}
+        siteThemeDirty={!sameSiteTheme(siteThemeDraft, siteThemeSaved)}
+        onSiteThemeChange={setSiteThemeDraftState}
+        locales={props.locales ?? [props.sourceLocale]}
+        onIntroLocaleChange={onIntroLocaleChange}
+        pageAddresses={pageAddresses}
+        onPageStructureChange={onPageStructureChange}
+        onPageAddressSave={onPageAddressSave}
+        building={building.status === 'running'}
         onDraftChange={(draft) => patchReady((current) => ({ ...current, draft }))}
         onSave={onSave}
         onBuild={startAutoBuild}
@@ -574,7 +674,10 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
             onPreviewLocaleChange={setPreviewLocale}
             previewAddress={props.addresses?.[previewLocale]?.[props.pageId] ?? ''}
             sourceLocale={props.sourceLocale}
-            dirty={isPageDirty(state.draft, state.saved)}
+            dirty={
+              isPageDirty(state.draft, state.saved) ||
+              !sameSiteTheme(siteThemeDraft, siteThemeSaved)
+            }
             building={building.status === 'running'}
             buildFailed={building.status === 'failed'}
             onRefresh={startAutoBuild}
@@ -625,7 +728,7 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
       previewLocale={previewLocale}
       onPreviewLocaleChange={setPreviewLocale}
       previewAddress={props.addresses?.[previewLocale]?.[props.pageId] ?? ''}
-      pageAddresses={props.addresses?.[props.pageId] ?? {}}
+      pageAddresses={pageAddresses}
       onPageStructureChange={onPageStructureChange}
       onPageAddressSave={onPageAddressSave}
       building={building.status === 'running'}
@@ -641,6 +744,24 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
       }}
     />
   );
+}
+
+/** 从 `project.addresses`（`Record<locale, Record<pageId, slug>>`）提取指定页面的按语言地址切片。 */
+export function extractPageAddresses(
+  addresses: Readonly<Record<string, Readonly<Record<string, string>>>> | undefined,
+  pageId: string,
+): Record<string, string> {
+  const result: Record<string, string> = {};
+  if (addresses === undefined) {
+    return result;
+  }
+  for (const [locale, localeMap] of Object.entries(addresses)) {
+    const slug = localeMap?.[pageId];
+    if (slug !== undefined) {
+      result[locale] = slug;
+    }
+  }
+  return result;
 }
 
 /** 只留字符串值的 intro 映射（非映射/非字符串值原样丢弃，编辑器不背坏数据）。 */

@@ -2,6 +2,7 @@ import { catalogBlockForInstance } from './block-editor-model.js';
 import { useRef } from 'react';
 import type { ReactElement } from 'react';
 import type { PageLayout } from '@psb/core-schema';
+import { messages } from '../../app/messages.js';
 import type { BlockManifestView } from './block-editor-model.js';
 import { blockText, localizedName } from './block-editor-messages.js';
 
@@ -13,8 +14,10 @@ export function BlockList(props: {
   readonly onSelect: (id: string) => void;
   readonly onMove: (from: number, to: number) => void;
   readonly onRemove: (index: number) => void;
+  readonly onDuplicate?: (index: number) => void;
 }): ReactElement {
   const text = blockText();
+  const duplicateLabel = messages.pages.builder.duplicate;
   const dragging = useRef<number | null>(null);
   return (
     <section aria-label={text.list}>
@@ -29,10 +32,11 @@ export function BlockList(props: {
             manifest === undefined
               ? block.blockId
               : localizedName(manifest.manifest.name, props.locale);
+          const selected = props.selectedId === block.instanceId;
           return (
             <li
               key={block.instanceId}
-              data-selected={props.selectedId === block.instanceId}
+              data-selected={selected}
               draggable
               onDragStart={() => {
                 dragging.current = index;
@@ -48,7 +52,7 @@ export function BlockList(props: {
                 type="button"
                 id={'block-row-' + block.instanceId}
                 className="psb-button psb-button--sm psb-block-select"
-                aria-pressed={props.selectedId === block.instanceId}
+                aria-pressed={selected}
                 onClick={() => props.onSelect(block.instanceId)}
                 onKeyDown={(event) => {
                   if (!event.ctrlKey || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown'))
@@ -57,7 +61,11 @@ export function BlockList(props: {
                   props.onMove(index, index + (event.key === 'ArrowUp' ? -1 : 1));
                 }}
               >
-                <span>{label}</span>
+                <span aria-hidden="true" className="psb-block-row-grip">
+                  ⠿
+                </span>
+                <span className="psb-block-row-num">{String(index + 1).padStart(2, '0')}</span>
+                <span className="psb-block-row-label">{label}</span>
                 {block.source === 'project' ? (
                   <span className="psb-block-origin" data-origin="project">
                     {text.originProject}
@@ -66,7 +74,7 @@ export function BlockList(props: {
               </button>
               <div className="psb-block-actions">
                 <button
-                  className="psb-button psb-button--sm"
+                  className="psb-button psb-button--subtle psb-button--sm"
                   type="button"
                   disabled={index === 0}
                   aria-label={text.up + ' ' + label}
@@ -75,7 +83,7 @@ export function BlockList(props: {
                   {text.up}
                 </button>
                 <button
-                  className="psb-button psb-button--sm"
+                  className="psb-button psb-button--subtle psb-button--sm"
                   type="button"
                   disabled={index === props.blocks.length - 1}
                   aria-label={text.down + ' ' + label}
@@ -83,8 +91,18 @@ export function BlockList(props: {
                 >
                   {text.down}
                 </button>
+                {props.onDuplicate === undefined ? null : (
+                  <button
+                    className="psb-button psb-button--subtle psb-button--sm"
+                    type="button"
+                    aria-label={duplicateLabel + ' ' + label}
+                    onClick={() => props.onDuplicate?.(index)}
+                  >
+                    {duplicateLabel}
+                  </button>
+                )}
                 <button
-                  className="psb-button psb-button--sm"
+                  className="psb-button psb-button--danger psb-button--sm"
                   type="button"
                   aria-label={text.remove + ' ' + label}
                   onClick={() => props.onRemove(index)}

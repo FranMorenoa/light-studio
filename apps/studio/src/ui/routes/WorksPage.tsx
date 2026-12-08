@@ -1,32 +1,90 @@
 /**
- * 作品列表（容器 + 纯视图）：对象视图表格 + 空态，与媒体编辑器共用页头。
+ * 作品列表（容器 + 纯视图）：支持「画廊网格 / 精简表格」双视图、搜索、单图/组照筛选，
+ * 主行动入口导向素材库选片建作品（`#/library`）。
  *
- * 缩略图与「所属组照」来自 `GET /api/library` 的 usage（一次取齐，替代逐作品
- * 请求详情）：单图按 `usage.singleWorkId` 认领素材，组照取任一成员的素材作
- * 行内缩略图（不声称是封面）。组照成员数仍走 `library.series`，取不到回退
- * 「组照」。服务端 work 投影没有更新时间，表格不摆假时间（登记在 B1 报告）。
+ * 缩略图与「所属组照」来自 `GET /api/library` 的 usage 与 `work.coverAssetId`。
+ * 保留 `data-psb-id`、`data-psb="empty-state-action"` 与焦点迁移逻辑。
  */
 import { useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
-import { EmptyState, PageHeader, StatusBadge, SurfaceCard, WorkbenchTable } from '@psb/ui-kit';
+import {
+  Badge,
+  EmptyState,
+  PageHeader,
+  StatusBadge,
+  SurfaceCard,
+  WorkbenchTable,
+} from '@psb/ui-kit';
 import type { WorkbenchTableColumn } from '@psb/ui-kit';
 
-import { interpolate, messages } from '../app/messages.js';
+import { interpolate, messages, uiLanguage } from '../app/messages.js';
+import type { StudioLang } from '../app/messages.js';
 import { routeToHash, workEditorHash } from '../app/router.js';
 import type { StudioClient } from '../data/client.js';
 import { useAssetImageUrl } from '../data/image-context.js';
 import type { AssetSummaryView, AssetUsageView, WorkSummaryView } from '../data/types.js';
 
+export type WorksViewMode = 'gallery' | 'table';
+export type WorksKindFilter = 'all' | 'single' | 'series';
+
+interface WorksExtraText {
+  readonly selectFromLibrary: string;
+  readonly searchLabel: string;
+  readonly searchPlaceholder: string;
+  readonly typeFilterLabel: string;
+  readonly typeAll: string;
+  readonly viewModeLabel: string;
+  readonly viewGallery: string;
+  readonly viewTable: string;
+  readonly noMatchTitle: string;
+  readonly noMatchDescription: string;
+  readonly resetFilter: string;
+  readonly shownCount: string;
+  readonly matchedCount: string;
+}
+
+const WORKS_EXTRA_TEXT: Readonly<Record<StudioLang, WorksExtraText>> = {
+  'zh-CN': {
+    selectFromLibrary: '去素材库选片建作品',
+    searchLabel: '搜索作品',
+    searchPlaceholder: '按作品标题搜索…',
+    typeFilterLabel: '作品类型筛选',
+    typeAll: '全部',
+    viewModeLabel: '作品视图',
+    viewGallery: '画廊网格',
+    viewTable: '精简表格',
+    noMatchTitle: '没有匹配的作品',
+    noMatchDescription: '换个关键词，或切换作品类型筛选再试。',
+    resetFilter: '重置筛选',
+    shownCount: '当前显示 {count} 件',
+    matchedCount: '筛选结果：{count} / {total} 件',
+  },
+  en: {
+    selectFromLibrary: 'Select photos in Library',
+    searchLabel: 'Search works',
+    searchPlaceholder: 'Filter by work title…',
+    typeFilterLabel: 'Filter by work type',
+    typeAll: 'All',
+    viewModeLabel: 'Works view',
+    viewGallery: 'Gallery grid',
+    viewTable: 'Compact table',
+    noMatchTitle: 'No matching works',
+    noMatchDescription: 'Try a different keyword or reset the type filter.',
+    resetFilter: 'Reset filters',
+    shownCount: 'Showing {count}',
+    matchedCount: 'Filtered: {count} / {total}',
+  },
+};
+
 export interface WorksPageProps {
   readonly client: StudioClient;
   readonly works: readonly WorkSummaryView[];
   readonly total: number;
-  /** `/api/state` 的素材投影：行内缩略图与所属组照用。 */
+  /** `/api/state` 的素材投影：缩略图与所属组照用。 */
   readonly assets?: readonly AssetSummaryView[];
   /**
-   * 组照解散后的焦点迁移目标（visual-restoration-plan.md:354）：StudioApp 在
-   * 解散成功时算好相邻作品 id 传入；本页在列表落地后聚焦其标题链接，清空后
-   * 聚焦空态主按钮（导入照片）。落焦完成经 onFocused 回调清掉提示。
+   * 组照解散后的焦点迁移目标：StudioApp 在解散成功时算好相邻作品 id 传入；
+   * 本页在列表落地后聚焦其标题链接，清空后聚焦空态主按钮。
    */
   readonly focusWorkId?: string | null | undefined;
   readonly onFocused?: () => void;
@@ -63,9 +121,6 @@ export function WorksPage(props: WorksPageProps): ReactElement {
     };
   }, [props.client, props.works]);
 
-  // 焦点迁移（解散组照 → 跳回本列表）：目标行落地即聚焦标题链接；列表空了
-  // 聚焦空态主按钮（导入照片）。目标还没出现（重拉未落地）就等下一次 works
-  // 变化，不提前清账；目标彻底不存在则保持静默（无害的悬置请求）。
   const { focusWorkId, onFocused } = props;
   useEffect(() => {
     if (focusWorkId === undefined || focusWorkId === null) {
@@ -109,10 +164,11 @@ export interface WorksViewProps {
   readonly seriesCounts: Readonly<Record<string, number>>;
   /** 素材 id → usage；缺项只影响缩略图与所属组照。 */
   readonly usageByAssetId: Readonly<Record<string, AssetUsageView>>;
+  readonly initialViewMode?: WorksViewMode;
+  readonly initialKindFilter?: WorksKindFilter;
+  readonly initialQuery?: string;
 }
 
-// 表头文案渲染时取（Wave 13 S4）：模块级常量存 messages 的字符串值会锁死
-// 加载时的语言，?lang=en 下表头不翻译（与页面列表同款在案偏差）。
 function columns(): readonly WorkbenchTableColumn[] {
   return [
     { key: 'title', label: messages.works.columns.title },
@@ -124,39 +180,67 @@ function columns(): readonly WorkbenchTableColumn[] {
 }
 
 export function WorksView(props: WorksViewProps): ReactElement {
+  const [viewMode, setViewMode] = useState<WorksViewMode>(props.initialViewMode ?? 'gallery');
+  const [kindFilter, setKindFilter] = useState<WorksKindFilter>(props.initialKindFilter ?? 'all');
+  const [query, setQuery] = useState(props.initialQuery ?? '');
+  const extra = WORKS_EXTRA_TEXT[uiLanguage()];
+
+  const createCta = (
+    <a
+      className="psb-button psb-button--primary"
+      data-psb="works-create-cta"
+      href={routeToHash('library')}
+    >
+      {extra.selectFromLibrary}
+    </a>
+  );
+
   const header = (
     <PageHeader
       title={messages.nav.works}
       description={interpolate(messages.works.description, { count: props.total })}
+      actions={createCta}
     />
   );
+
   if (props.works.length === 0) {
     return (
-      <div>
-        {header}
+      <div className="psb-page" data-psb="works-page">
+        <PageHeader
+          title={messages.nav.works}
+          description={interpolate(messages.works.description, { count: props.total })}
+        />
         <EmptyState
           title={messages.works.emptyTitle}
           description={messages.works.emptyDescription}
-          action={
-            <a className="psb-button psb-button--primary" href={routeToHash('import')}>
-              {messages.works.importAction}
-            </a>
-          }
+          action={createCta}
         />
       </div>
     );
   }
 
+  const needle = query.trim().toLowerCase();
+  const filteredWorks = props.works.filter((work) => {
+    if (kindFilter !== 'all' && work.kind !== kindFilter) {
+      return false;
+    }
+    if (needle.length === 0) {
+      return true;
+    }
+    return work.title.toLowerCase().includes(needle);
+  });
+
   const index = indexLibrary(props.assets, props.usageByAssetId, props.works);
-  const rows = props.works.map((work) => {
+  const rows = filteredWorks.map((work) => {
     const asset = index.assetByWork.get(work.id);
+    const thumbAssetId = asset?.id ?? work.coverAssetId;
     const seriesRefs = work.kind === 'single' ? (index.seriesByWork.get(work.id) ?? []) : [];
     return {
       id: work.id,
       cells: {
         title: (
           <span className="psb-works-title-cell">
-            <WorkThumb asset={asset} />
+            <WorkThumb assetId={thumbAssetId} variant="compact" />
             <a
               className="psb-works-title-link"
               data-psb-id={work.id}
@@ -184,7 +268,10 @@ export function WorksView(props: WorksViewProps): ReactElement {
           ),
         status: <StatusBadge state={work.badge} label={messages.works.badges[work.badge]} />,
         actions: (
-          <a className="psb-button psb-button--ghost psb-button--sm" href={workEditorHash(work.id)}>
+          <a
+            className="psb-button psb-button--subtle psb-button--sm"
+            href={workEditorHash(work.id)}
+          >
             {work.kind === 'series' ? messages.works.editSeriesAction : messages.works.editAction}
           </a>
         ),
@@ -193,19 +280,168 @@ export function WorksView(props: WorksViewProps): ReactElement {
   });
 
   return (
-    <div>
-      <PageHeader
-        title={messages.nav.works}
-        description={interpolate(messages.works.description, { count: props.total })}
-        actions={
-          <a className="psb-button psb-button--primary" href={routeToHash('import')}>
-            {messages.works.importAction}
-          </a>
-        }
-      />
-      <SurfaceCard flush>
-        <WorkbenchTable columns={columns()} label={messages.nav.works} rows={rows} />
-      </SurfaceCard>
+    <div className="psb-page" data-psb="works-page">
+      {header}
+      <div className="psb-works-toolbar" data-psb="works-toolbar">
+        <input
+          type="search"
+          className="psb-input psb-works-search"
+          data-psb="works-search"
+          value={query}
+          placeholder={extra.searchPlaceholder}
+          aria-label={extra.searchLabel}
+          onChange={(event) => {
+            setQuery(event.target.value);
+          }}
+        />
+        <div
+          className="psb-works-filter-chips"
+          role="group"
+          aria-label={extra.typeFilterLabel}
+          data-psb="works-type-filter"
+        >
+          {(
+            [
+              ['all', extra.typeAll],
+              ['single', messages.works.kindSingle],
+              ['series', messages.works.kindSeries],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              className="psb-button psb-button--subtle psb-button--sm"
+              data-active={kindFilter === value ? 'true' : undefined}
+              aria-pressed={kindFilter === value}
+              onClick={() => {
+                setKindFilter(value);
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <span className="psb-works-toolbar-count">
+          {filteredWorks.length === props.works.length
+            ? interpolate(extra.shownCount, { count: props.works.length })
+            : interpolate(extra.matchedCount, {
+                count: filteredWorks.length,
+                total: props.works.length,
+              })}
+        </span>
+        <div
+          className="psb-works-view-toggle"
+          role="group"
+          aria-label={extra.viewModeLabel}
+          data-psb="works-view-toggle"
+        >
+          <button
+            type="button"
+            className="psb-button psb-button--subtle psb-button--sm"
+            data-active={viewMode === 'gallery' ? 'true' : undefined}
+            aria-pressed={viewMode === 'gallery'}
+            onClick={() => {
+              setViewMode('gallery');
+            }}
+          >
+            {extra.viewGallery}
+          </button>
+          <button
+            type="button"
+            className="psb-button psb-button--subtle psb-button--sm"
+            data-active={viewMode === 'table' ? 'true' : undefined}
+            aria-pressed={viewMode === 'table'}
+            onClick={() => {
+              setViewMode('table');
+            }}
+          >
+            {extra.viewTable}
+          </button>
+        </div>
+      </div>
+
+      {filteredWorks.length === 0 ? (
+        <EmptyState
+          title={extra.noMatchTitle}
+          description={extra.noMatchDescription}
+          action={
+            <button
+              type="button"
+              className="psb-button psb-button--secondary"
+              onClick={() => {
+                setQuery('');
+                setKindFilter('all');
+              }}
+            >
+              {extra.resetFilter}
+            </button>
+          }
+        />
+      ) : viewMode === 'table' ? (
+        <SurfaceCard flush>
+          <WorkbenchTable columns={columns()} label={messages.nav.works} rows={rows} />
+        </SurfaceCard>
+      ) : (
+        <ul className="psb-works-gallery" data-psb="works-gallery">
+          {filteredWorks.map((work) => {
+            const asset = index.assetByWork.get(work.id);
+            const thumbAssetId = asset?.id ?? work.coverAssetId;
+            const seriesRefs =
+              work.kind === 'single' ? (index.seriesByWork.get(work.id) ?? []) : [];
+            return (
+              <li className="psb-works-card" data-psb="works-card" key={work.id}>
+                <a
+                  className="psb-works-card-media-link"
+                  href={workEditorHash(work.id)}
+                  tabIndex={-1}
+                  aria-hidden="true"
+                >
+                  <WorkThumb assetId={thumbAssetId} variant="card" />
+                </a>
+                <div className="psb-works-card-body">
+                  <div className="psb-works-card-head">
+                    <a
+                      className="psb-works-title-link"
+                      data-psb-id={work.id}
+                      href={workEditorHash(work.id)}
+                    >
+                      {work.title}
+                    </a>
+                    <Badge tone={work.kind === 'series' ? 'gold' : 'neutral'}>
+                      {kindLabel(work, props.seriesCounts)}
+                    </Badge>
+                  </div>
+                  <div className="psb-works-card-meta">
+                    <StatusBadge state={work.badge} label={messages.works.badges[work.badge]} />
+                    {seriesRefs.length === 0 ? null : (
+                      <span className="psb-works-series">
+                        {seriesRefs.map((ref, position) => (
+                          <span key={ref.id}>
+                            {position > 0 ? '、' : null}
+                            <a className="psb-works-series-link" href={workEditorHash(ref.id)}>
+                              {ref.title}
+                            </a>
+                          </span>
+                        ))}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <div className="psb-works-card-footer">
+                  <a
+                    className="psb-button psb-button--subtle psb-button--sm"
+                    href={workEditorHash(work.id)}
+                  >
+                    {work.kind === 'series'
+                      ? messages.works.editSeriesAction
+                      : messages.works.editAction}
+                  </a>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }
@@ -267,11 +503,15 @@ function indexLibrary(
   return { assetByWork, seriesByWork };
 }
 
-function WorkThumb(props: { asset: AssetSummaryView | undefined }): ReactElement {
-  const url = useAssetImageUrl(props.asset?.id, 480);
-  const ready = props.asset !== undefined && url !== null;
+function WorkThumb(props: {
+  readonly assetId: string | null | undefined;
+  readonly variant: 'compact' | 'card';
+}): ReactElement {
+  const url = useAssetImageUrl(props.assetId, 480);
+  const ready = props.assetId !== undefined && props.assetId !== null && url !== null;
+  const className = props.variant === 'card' ? 'psb-works-card-thumb' : 'psb-works-thumb';
   return (
-    <span className="psb-works-thumb" data-image={ready ? 'ready' : 'placeholder'}>
+    <span className={className} data-image={ready ? 'ready' : 'placeholder'}>
       {ready ? (
         <img alt="" src={url} />
       ) : (
