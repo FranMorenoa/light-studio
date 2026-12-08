@@ -1,0 +1,71 @@
+.sm-blk.sm-title-03 {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(24px, 3.6vw, 48px) clamp(20px, 3vw, 48px);
+  color: inherit;
+  background: transparent;
+}
+.sm-title-03[data-psb-param-spacing='generous'] {
+  padding-block: clamp(44px, 6vw, 88px);
+}
+.sm-t03-folio {
+  max-width: 52rem;
+  margin-inline: auto;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+.sm-t03-rule {
+  width: 48px;
+  height: 1px;
+  background: color-mix(in srgb, currentColor 22%, transparent);
+}
+.sm-title-03[data-psb-param-showrules='false'] .sm-t03-rule {
+  display: none;
+}
+.sm-t03-title {
+  margin: 0;
+  font-family: var(--psb-font-display, inherit);
+  font-size: clamp(2rem, 1.45rem + 1.8vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.sm-t03-prose {
+  max-width: 38ch;
+  margin-inline: auto;
+  font-size: 1rem;
+  line-height: 1.72;
+  color: color-mix(in srgb, currentColor 65%, transparent);
+  text-wrap: pretty;
+}
+.sm-t03-prose p {
+  margin: 0;
+}
+.sm-t03-meta {
+  margin: 0;
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.78125rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, currentColor 60%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-t03-title {
+    transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+}
+@media (pointer: coarse) {
+  .sm-title-03 {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-title-03 * {
+    transition-duration: 0.01ms;
+  }
+}

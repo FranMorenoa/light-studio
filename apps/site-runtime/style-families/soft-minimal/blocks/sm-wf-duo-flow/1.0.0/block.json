@@ -1,0 +1,157 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-wf-duo-flow",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "02 · 双栏错落画册流",
+    "en-US": "02 · Quiet Monograph Duo Flow"
+  },
+  "description": {
+    "zh-CN": "两栏高低错落舒朗排列，奇偶节奏拉开阅读呼吸感，原比例展示无裁切。",
+    "en-US": "Two staggered editorial columns with gentle vertical offset and generous whitespace."
+  },
+  "category": "waterfall",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-wf-duo-flow/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original HTML and CSS authored for photography-site-builder Stage 4 soft-minimal family. System fonts only. Zero external media, fonts, or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "8f7880c16815f49e94ccbde8b80831bda73842787fd10c755fa61994d993e160",
+      "style.css": "338343fa58424d75be6b559f69a3ef1ca7d6f9fb78f1f3f52ebbdac91b3d7a71"
+    },
+    "reviewedBy": "stage5-soft-minimal",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "members"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "8f7880c16815f49e94ccbde8b80831bda73842787fd10c755fa61994d993e160",
+          "bytes": 633
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "338343fa58424d75be6b559f69a3ef1ca7d6f9fb78f1f3f52ebbdac91b3d7a71",
+          "bytes": 2067
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "gutterSize": {
+            "type": "enum",
+            "values": ["comfortable", "generous"],
+            "default": "generous",
+            "title": {
+              "zh-CN": "列间留白",
+              "en-US": "Column Gutter"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaption": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示图注与编号",
+              "en-US": "Show Caption & Index"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "headerPreset": {
+            "type": "string",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "stream",
+          "minItems": 0,
+          "preferredItems": 8,
+          "recommendedRange": [2, 32],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "25ca24cc6c739fb97c7e5fac14e7e745354746f0efa66973ccd841fcc9b307ad"
+}

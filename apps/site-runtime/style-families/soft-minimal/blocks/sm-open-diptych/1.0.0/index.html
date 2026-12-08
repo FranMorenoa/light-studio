@@ -1,0 +1,33 @@
+<div class="sm-blk sm-open-diptych">
+  <header class="sm-op4-head" data-psb-omit-empty>
+    <div class="sm-op4-lead" data-psb-omit-empty>
+      <h1 class="sm-op4-title" data-psb-omit-empty>{{text.heading}}</h1>
+      <p class="sm-op4-sub" data-psb-omit-empty>{{text.subtitle}}</p>
+    </div>
+    <div class="sm-op4-right" data-psb-omit-empty>
+      <span class="sm-op4-meta" data-psb-omit-empty>{{text.meta}}</span>
+      <div class="sm-op4-actions" data-psb-omit-empty>
+        {{#links.cta}}<a class="psb-btn sm-btn" data-role="{{link.role}}" href="{{link.href}}"
+          >{{link.label}}</a
+        >{{/links.cta}}
+      </div>
+    </div>
+  </header>
+  <div class="sm-op4-pair" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-op4-plate">
+      <a class="sm-op4-link" href="{{item.href}}">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+      </a>
+      <figcaption class="sm-op4-meta-block" data-psb-omit-empty>
+        <div class="sm-op4-code-row">
+          <span class="sm-op4-code">{{item.counter}}</span>
+          <span class="sm-op4-work" data-psb-omit-empty>{{item.title}}</span>
+        </div>
+        <p class="sm-op4-cap" data-psb-omit-empty>{{item.caption}}</p>
+        <p class="sm-op4-exif" data-psb-omit-empty>{{item.exifLine}}</p>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

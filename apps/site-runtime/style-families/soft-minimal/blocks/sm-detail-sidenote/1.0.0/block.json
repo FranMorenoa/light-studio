@@ -1,0 +1,107 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-detail-sidenote",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "03 · 左栏边注与长卷详情预设",
+    "en-US": "03 · Sidenote Rail Work Detail"
+  },
+  "description": {
+    "zh-CN": "左侧独立留白文字边栏承载创作随笔，右侧宽幅原比例图卷连续向下展开。",
+    "en-US": "Dedicated left note rail paired with a clean continuous right photo stack."
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-detail-sidenote/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original HTML and CSS authored for photography-site-builder Stage 4 soft-minimal family. System fonts only. Zero external media, fonts, or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "15c67ad9cf5b5044651f28ed56ecfe2418b85e35130eae6cf6d2fc0d0717a7c0",
+      "style.css": "8b5655f31aed62d8ed6e57c5fd15b153226b5075998ef3ed00ab479e0a29fc1e"
+    },
+    "reviewedBy": "stage5-soft-minimal",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "15c67ad9cf5b5044651f28ed56ecfe2418b85e35130eae6cf6d2fc0d0717a7c0",
+          "bytes": 832
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "8b5655f31aed62d8ed6e57c5fd15b153226b5075998ef3ed00ab479e0a29fc1e",
+          "bytes": 2354
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示参数行",
+              "en-US": "Show EXIF Line"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "stream",
+          "minItems": 0,
+          "preferredItems": 5,
+          "recommendedRange": [1, 16],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "415c3bbea2ef1575575707560c0da2339344dee5371b04667fcd1a45df91aa89"
+}

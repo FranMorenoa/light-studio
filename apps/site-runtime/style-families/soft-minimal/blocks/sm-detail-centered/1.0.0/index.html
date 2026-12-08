@@ -1,0 +1,23 @@
+<div class="sm-blk sm-detail-centered">
+  <header class="sm-dtc-head" data-psb-omit-empty>
+    <h1 class="sm-dtc-title" data-psb-omit-empty>{{text.work.title}}</h1>
+    <div class="sm-dtc-notes" data-psb-omit-empty>{{richtext.work.text}}</div>
+  </header>
+  <div class="sm-dtc-stream" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-dtc-plate">
+      <div class="sm-dtc-stage">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-dtc-foot" data-psb-omit-empty>
+        <div class="sm-dtc-meta">
+          <span class="sm-dtc-idx">{{item.counter}}</span>
+          <span class="sm-dtc-loc" data-psb-omit-empty>{{item.locationName}}</span>
+        </div>
+        <p class="sm-dtc-cap" data-psb-omit-empty>{{item.caption}}</p>
+        <p class="sm-dtc-exif" data-psb-omit-empty>{{item.exifLine}}</p>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

@@ -1,0 +1,19 @@
+<div class="sm-blk sm-cur-seasons-acts">
+  <div class="sm-cur3-preface" data-psb-omit-empty>{{paragraphs.intro}}</div>
+  <div class="sm-cur3-acts" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-cur3-act">
+      <div class="sm-cur3-media">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-cur3-meta" data-psb-omit-empty>
+        <div class="sm-cur3-row">
+          <span class="sm-cur3-idx">{{item.counter}}</span>
+          <span class="sm-cur3-title" data-psb-omit-empty>{{item.title}}</span>
+        </div>
+        <p class="sm-cur3-cap" data-psb-omit-empty>{{item.caption}}</p>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

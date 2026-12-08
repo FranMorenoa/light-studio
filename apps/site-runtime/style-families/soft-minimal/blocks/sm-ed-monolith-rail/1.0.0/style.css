@@ -1,0 +1,101 @@
+.sm-blk.sm-ed-monolith-rail {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(20px, 3vw, 48px);
+  color: inherit;
+  background: transparent;
+}
+.sm-ed2-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 76fr) minmax(200px, 24fr);
+  gap: clamp(24px, 3.6vw, 52px);
+  align-items: start;
+}
+.sm-ed2-stream {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 2.8vw, 36px);
+  min-width: 0;
+}
+.sm-ed2-fig {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.sm-ed2-fig:first-child {
+  grid-column: 1 / -1;
+}
+.sm-ed2-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 74dvh;
+  object-fit: contain;
+  border-radius: var(--psb-radius-inner, 6px);
+  outline: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  outline-offset: -1px;
+  transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sm-ed2-cap {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.sm-ed2-idx,
+.sm-ed2-exif {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, currentColor 58%, transparent);
+}
+.sm-ed2-title {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.sm-ed2-text {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: color-mix(in srgb, currentColor 72%, transparent);
+}
+.sm-ed-monolith-rail[data-psb-param-showexif='false'] .sm-ed2-exif {
+  display: none;
+}
+.sm-ed2-rail {
+  padding-top: 14px;
+  border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+.sm-ed2-note {
+  font-size: 0.9375rem;
+  line-height: 1.72;
+  color: color-mix(in srgb, currentColor 70%, transparent);
+}
+.sm-ed2-note p {
+  margin: 0;
+}
+.sm-ed2-note p + p {
+  margin-top: 0.75em;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-ed2-fig:hover img {
+    opacity: 0.93;
+  }
+}
+@media (pointer: coarse) {
+  .sm-ed2-fig {
+    min-height: 44px;
+  }
+}
+@media (max-width: 860px) {
+  .sm-ed2-layout,
+  .sm-ed2-stream {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-ed-monolith-rail * {
+    transition-duration: 0.01ms;
+  }
+}

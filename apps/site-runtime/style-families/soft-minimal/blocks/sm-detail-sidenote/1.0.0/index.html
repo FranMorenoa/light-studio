@@ -1,0 +1,20 @@
+<div class="sm-blk sm-detail-sidenote">
+  <div class="sm-dts-layout">
+    <aside class="sm-dts-rail" data-psb-omit-empty>
+      <h1 class="sm-dts-title" data-psb-omit-empty>{{text.work.title}}</h1>
+      <div class="sm-dts-notes" data-psb-omit-empty>{{richtext.work.text}}</div>
+    </aside>
+    <div class="sm-dts-stream" data-psb-omit-empty>
+      {{#items}}
+      <figure class="sm-dts-plate">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <figcaption class="sm-dts-caprow" data-psb-omit-empty>
+          <span class="sm-dts-idx">{{item.counter}}</span>
+          <span class="sm-dts-cap" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="sm-dts-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</div>

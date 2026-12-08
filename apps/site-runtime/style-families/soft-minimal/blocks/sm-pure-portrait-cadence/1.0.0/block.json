@@ -1,0 +1,107 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-pure-portrait-cadence",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "03 · 五拍阶梯纯图韵律",
+    "en-US": "03 · Five-Beat Staggered Cadence"
+  },
+  "description": {
+    "zh-CN": "五列轻盈错落节拍墙，借高低沉浮留白营造诗性视觉停顿，悬停安静弱化余帧。",
+    "en-US": "Five-column vertical cadence shaped by staggered top offsets and quiet hover focus."
+  },
+  "category": "pure-photo",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-pure-portrait-cadence/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original HTML and CSS authored for photography-site-builder Stage 4 soft-minimal family. System fonts only. Zero external media, fonts, or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "ef4837901c0b4b58e88e8f5408bb07127d65c3eb07e88b818e3e522d487611ce",
+      "style.css": "9826cf9c217785c74bc6e2de25feefd8d51be329515bcf063d4d9d4293441114"
+    },
+    "reviewedBy": "stage5-soft-minimal",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "members"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "ef4837901c0b4b58e88e8f5408bb07127d65c3eb07e88b818e3e522d487611ce",
+          "bytes": 313
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "9826cf9c217785c74bc6e2de25feefd8d51be329515bcf063d4d9d4293441114",
+          "bytes": 1913
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "showIndexMark": {
+            "type": "boolean",
+            "default": false,
+            "title": {
+              "zh-CN": "显示微小序号角标",
+              "en-US": "Show Subtle Index Mark"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 5,
+          "maxItems": 10,
+          "recommendedRange": [4, 10],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "portrait"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "3455f6552041abd01b78df76734129320cd6836284d76c2c68e478a2ed57a75b"
+}

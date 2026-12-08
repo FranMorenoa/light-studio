@@ -1,0 +1,107 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-title-11",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "11 · 微字索引与巨题对冲",
+    "en-US": "11 · Micro-Index vs. Monumental Title"
+  },
+  "description": {
+    "zh-CN": "极小疏朗索引行与大尺度居中主标题形成安静张力。",
+    "en-US": "Spaced micro-index contrasted against a centered monumental title and year."
+  },
+  "category": "titles",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-title-11/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original HTML and CSS authored for photography-site-builder Stage 4 soft-minimal family. System fonts only. Zero external media, fonts, or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "4b22b240e5f36da4c336a5fec4c139d27eb7d1f36c6c0bdb4cf38e811b0f88e0",
+      "style.css": "dd2f3f908ecf5116558a483150b3447b91aa75d845d1483c0bd76c402ecb4844"
+    },
+    "reviewedBy": "stage5-soft-minimal",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "4b22b240e5f36da4c336a5fec4c139d27eb7d1f36c6c0bdb4cf38e811b0f88e0",
+          "bytes": 279
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "dd2f3f908ecf5116558a483150b3447b91aa75d845d1483c0bd76c402ecb4844",
+          "bytes": 1748
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "gapScale": {
+            "type": "enum",
+            "values": ["standard", "airy"],
+            "default": "airy",
+            "title": {
+              "zh-CN": "索引与标题留白",
+              "en-US": "Vertical Breathing Gap"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "a7385d0450500476926b52c5495bd542774e6a28690507c4a6a122263254bf41"
+}

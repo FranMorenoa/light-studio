@@ -1,0 +1,115 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-title-09",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "09 · 三栏美术馆前言墙",
+    "en-US": "09 · Three-Column Gallery Foreword"
+  },
+  "description": {
+    "zh-CN": "左题、中空、右前言三栏美术馆墙面结构，长文支持轻量加粗与外链。",
+    "en-US": "Three-column museum wall foreword with breathing center spacer and rich-text prose."
+  },
+  "category": "titles",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-title-09/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original HTML and CSS authored for photography-site-builder Stage 4 soft-minimal family. System fonts only. Zero external media, fonts, or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "6fbd05b70b95ea4c614a6c1794be0a3e9096d8f67725693ffe59bb39905955e1",
+      "style.css": "878345a93dd404495def7725e15b38cf930d7f6cbe31b01b0c31a331dcc1aef8"
+    },
+    "reviewedBy": "stage5-soft-minimal",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "dates",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "foreword",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "year",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "6fbd05b70b95ea4c614a6c1794be0a3e9096d8f67725693ffe59bb39905955e1",
+          "bytes": 544
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "878345a93dd404495def7725e15b38cf930d7f6cbe31b01b0c31a331dcc1aef8",
+          "bytes": 2258
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "spacerWidth": {
+            "type": "enum",
+            "values": ["standard", "wide"],
+            "default": "standard",
+            "title": {
+              "zh-CN": "中栏呼吸空隙",
+              "en-US": "Center Void Width"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "b87c16316fa07c7165cf07274e8535e0602c19d0494fb64bf56a2bb99a37d5aa"
+}

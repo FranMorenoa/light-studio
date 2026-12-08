@@ -1,0 +1,17 @@
+<div class="sm-blk sm-book-spread">
+  <div class="sm-bk1-preface" data-psb-omit-empty>{{richtext.preface}}</div>
+  <div class="sm-bk1-spread" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-bk1-page">
+      <div class="sm-bk1-plate">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-bk1-folio" data-psb-omit-empty>
+        <span class="sm-bk1-num">{{item.counter}}</span>
+        <span class="sm-bk1-title" data-psb-omit-empty>{{item.title}}</span>
+        <p class="sm-bk1-cap" data-psb-omit-empty>{{item.caption}}</p>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

@@ -1,0 +1,33 @@
+<div class="sm-blk sm-open-index">
+  <div class="sm-op2-split">
+    <aside class="sm-op2-dir" data-psb-omit-empty>
+      <header class="sm-op2-head" data-psb-omit-empty>
+        <h1 class="sm-op2-title" data-psb-omit-empty>{{text.heading}}</h1>
+        <p class="sm-op2-sub" data-psb-omit-empty>{{text.subtitle}}</p>
+        <span class="sm-op2-meta" data-psb-omit-empty>{{text.meta}}</span>
+      </header>
+      <div class="sm-op2-actions" data-psb-omit-empty>
+        {{#links.cta}}<a class="psb-btn sm-btn" data-role="{{link.role}}" href="{{link.href}}"
+          >{{link.label}}</a
+        >{{/links.cta}}
+      </div>
+    </aside>
+    <div class="sm-op2-plates" data-psb-omit-empty>
+      {{#items}}
+      <article class="sm-op2-plate">
+        <a class="sm-op2-link" href="{{item.href}}">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+        </a>
+        <div class="sm-op2-ledger" data-psb-omit-empty>
+          <div class="sm-op2-row">
+            <span class="sm-op2-idx">{{item.counter}}</span>
+            <span class="sm-op2-work" data-psb-omit-empty>{{item.title}}</span>
+          </div>
+          <p class="sm-op2-cap" data-psb-omit-empty>{{item.caption}}</p>
+          <p class="sm-op2-exif" data-psb-omit-empty>{{item.exifLine}}</p>
+        </div>
+      </article>
+      {{/items}}
+    </div>
+  </div>
+</div>

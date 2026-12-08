@@ -1,0 +1,19 @@
+<div class="sm-blk sm-tl-density-matrix">
+  <div class="sm-tl2-grid" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-tl2-cell">
+      <div class="sm-tl2-head">
+        <span class="sm-tl2-idx">{{item.counter}}</span>
+        <span class="sm-tl2-loc" data-psb-omit-empty>{{item.locationName}}</span>
+      </div>
+      <div class="sm-tl2-media">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-tl2-foot" data-psb-omit-empty>
+        <span class="sm-tl2-title" data-psb-omit-empty>{{item.title}}</span>
+        <p class="sm-tl2-exif" data-psb-omit-empty>{{item.exifLine}}</p>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

@@ -1,0 +1,19 @@
+<div class="sm-blk sm-sp-asymmetric-dialogue">
+  <div class="sm-sp2-split">
+    <div class="sm-sp2-plate" data-psb-omit-empty>
+      {{#items}}
+      <figure class="sm-sp2-fig">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <figcaption class="sm-sp2-cap" data-psb-omit-empty>
+          <span class="sm-sp2-idx">{{item.counter}}</span>
+          <span class="sm-sp2-title" data-psb-omit-empty>{{item.title}}</span>
+          <span class="sm-sp2-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+    <aside class="sm-sp2-aside" data-psb-omit-empty>
+      <div class="sm-sp2-note" data-psb-omit-empty>{{richtext.note}}</div>
+    </aside>
+  </div>
+</div>

@@ -1,0 +1,84 @@
+.sm-blk.sm-pure-triptych {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(20px, 3vw, 48px);
+  color: inherit;
+  background: transparent;
+}
+.sm-ppt-canvas {
+  display: grid;
+  grid-template-columns: 3.4fr 1.6fr 7fr;
+  column-gap: clamp(18px, 3vw, 48px);
+  row-gap: clamp(28px, 4.5vw, 64px);
+  align-items: start;
+}
+.sm-ppt-item {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.sm-ppt-item:nth-child(3n + 1) {
+  grid-column: 1;
+}
+.sm-ppt-item:nth-child(3n + 2) {
+  grid-column: 3;
+  grid-row: span 2;
+  align-self: center;
+  margin-top: clamp(24px, 4vw, 68px);
+}
+.sm-ppt-item:nth-child(3n + 3) {
+  grid-column: 1 / span 2;
+  width: 54%;
+}
+.sm-ppt-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: var(--psb-radius-inner, 6px);
+  outline: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  outline-offset: -1px;
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sm-ppt-idx {
+  display: none;
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, currentColor 45%, transparent);
+}
+.sm-pure-triptych[data-psb-param-showindexmark='true'] .sm-ppt-idx {
+  display: inline-block;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-ppt-item:hover .sm-ppt-media img {
+    opacity: 0.92;
+  }
+}
+@media (pointer: coarse) {
+  .sm-ppt-item {
+    min-height: 44px;
+  }
+}
+@media (max-width: 760px) {
+  .sm-ppt-canvas {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 24px;
+  }
+  .sm-ppt-item:nth-child(3n + 1),
+  .sm-ppt-item:nth-child(3n + 2),
+  .sm-ppt-item:nth-child(3n + 3) {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 0;
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-pure-triptych * {
+    transition-duration: 0.01ms;
+  }
+}

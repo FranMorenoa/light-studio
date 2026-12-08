@@ -1,0 +1,21 @@
+<div class="sm-blk sm-detail-folio-spread">
+  <header class="sm-dtfs-head" data-psb-omit-empty>
+    <h1 class="sm-dtfs-title" data-psb-omit-empty>{{text.work.title}}</h1>
+    <div class="sm-dtfs-notes" data-psb-omit-empty>{{richtext.work.text}}</div>
+  </header>
+  <div class="sm-dtfs-list" data-psb-omit-empty>
+    {{#items}}
+    <article class="sm-dtfs-row">
+      <div class="sm-dtfs-media">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <div class="sm-dtfs-aside">
+        <span class="sm-dtfs-idx">{{item.counter}}</span>
+        <span class="sm-dtfs-loc" data-psb-omit-empty>{{item.locationName}}</span>
+        <p class="sm-dtfs-cap" data-psb-omit-empty>{{item.caption}}</p>
+        <p class="sm-dtfs-exif" data-psb-omit-empty>{{item.exifLine}}</p>
+      </div>
+    </article>
+    {{/items}}
+  </div>
+</div>

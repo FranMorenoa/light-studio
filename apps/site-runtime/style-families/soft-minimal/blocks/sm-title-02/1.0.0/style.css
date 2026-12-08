@@ -1,0 +1,100 @@
+.sm-blk.sm-title-02 {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(20px, 3.2vw, 44px) clamp(20px, 3vw, 48px);
+  color: inherit;
+  background: transparent;
+}
+.sm-t02-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) 1px minmax(0, 1fr);
+  gap: clamp(24px, 3.6vw, 52px);
+  align-items: start;
+}
+.sm-title-02[data-psb-param-ratio='wide-title'] .sm-t02-grid {
+  grid-template-columns: minmax(0, 1.5fr) 1px minmax(0, 1fr);
+}
+.sm-title-02[data-psb-param-showdivider='false'] .sm-t02-divider {
+  opacity: 0;
+}
+.sm-t02-left {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.sm-t02-kicker {
+  margin: 0;
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.78125rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, currentColor 60%, transparent);
+}
+.sm-t02-title {
+  margin: 0;
+  font-family: var(--psb-font-display, inherit);
+  font-size: clamp(2rem, 1.35rem + 2.3vw, 3.25rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.sm-t02-divider {
+  width: 1px;
+  align-self: stretch;
+  background: color-mix(in srgb, currentColor 18%, transparent);
+}
+.sm-t02-right {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding-top: 4px;
+}
+.sm-t02-sub {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: color-mix(in srgb, currentColor 65%, transparent);
+  text-wrap: pretty;
+}
+.sm-t02-sub p {
+  margin: 0;
+}
+.sm-t02-sub p + p {
+  margin-top: 0.75em;
+}
+.sm-t02-facts {
+  margin: 0;
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.78125rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, currentColor 60%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-t02-title {
+    transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+}
+@media (pointer: coarse) {
+  .sm-title-02 {
+    min-height: 44px;
+  }
+}
+@media (max-width: 760px) {
+  .sm-t02-grid,
+  .sm-title-02[data-psb-param-ratio='wide-title'] .sm-t02-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .sm-t02-divider {
+    width: 48px;
+    height: 1px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-title-02 * {
+    transition-duration: 0.01ms;
+  }
+}

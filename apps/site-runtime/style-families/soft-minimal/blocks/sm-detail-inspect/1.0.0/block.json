@@ -1,0 +1,117 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-detail-inspect",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "01 · 单图检视与发丝线参数台",
+    "en-US": "01 · Frame Inspection Ledger"
+  },
+  "description": {
+    "zh-CN": "左图右表 64/36 作品详情预设，元信息退居图外，无 EXIF 时诚实折叠。",
+    "en-US": "64/36 work detail preset keeping EXIF clear of the plate and folding missing metadata cleanly."
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-detail-inspect/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original HTML and CSS authored for photography-site-builder Stage 4 soft-minimal family. System fonts only. Zero external media, fonts, or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "1c4280b948b235c03d6628e2e9201c67fbbaef83ed6d435b964e009c0e216ef4",
+      "style.css": "b0a90adb9cd0fd9b88ce4b4c078cdbe0d50e92f4633d1a4acf5c17e27ca8c7a6"
+    },
+    "reviewedBy": "stage5-soft-minimal",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "1c4280b948b235c03d6628e2e9201c67fbbaef83ed6d435b964e009c0e216ef4",
+          "bytes": 923
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "b0a90adb9cd0fd9b88ce4b4c078cdbe0d50e92f4633d1a4acf5c17e27ca8c7a6",
+          "bytes": 2998
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示拍摄参数行",
+              "en-US": "Show EXIF Line"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          },
+          "showIndex": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示帧序号",
+              "en-US": "Show Frame Index"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "stream",
+          "minItems": 0,
+          "preferredItems": 4,
+          "recommendedRange": [1, 12],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "b520fa7b9139e67e89d28f24eaa4e58cbd130f83bde0c7b9f58326d42ccad58e"
+}

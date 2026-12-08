@@ -1,0 +1,106 @@
+.sm-blk.sm-detail-sidenote {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(20px, 3vw, 48px);
+  color: inherit;
+  background: transparent;
+}
+.sm-dts-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+  gap: clamp(28px, 4.5vw, 64px);
+  align-items: start;
+}
+.sm-dts-rail {
+  padding-top: 14px;
+  border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.sm-dts-title {
+  margin: 0;
+  font-family: var(--psb-font-display, inherit);
+  font-size: clamp(1.55rem, 1.2rem + 1.1vw, 2.15rem);
+  font-weight: 500;
+  line-height: 1.2;
+}
+.sm-dts-notes {
+  font-size: 0.9375rem;
+  line-height: 1.72;
+  color: color-mix(in srgb, currentColor 70%, transparent);
+  text-wrap: pretty;
+}
+.sm-dts-notes p {
+  margin: 0;
+}
+.sm-dts-notes p + p {
+  margin-top: 0.75em;
+}
+.sm-dts-stream {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(28px, 4vw, 52px);
+  min-width: 0;
+}
+.sm-dts-plate {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sm-dts-plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 76dvh;
+  object-fit: contain;
+  border-radius: var(--psb-radius-inner, 6px);
+  outline: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  outline-offset: -1px;
+  transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sm-dts-caprow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+}
+.sm-dts-idx,
+.sm-dts-exif {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, currentColor 58%, transparent);
+}
+.sm-dts-cap {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: color-mix(in srgb, currentColor 76%, transparent);
+}
+.sm-detail-sidenote[data-psb-param-showexif='false'] .sm-dts-exif {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-dts-plate:hover img {
+    opacity: 0.94;
+  }
+}
+@media (pointer: coarse) {
+  .sm-dts-plate {
+    min-height: 44px;
+  }
+}
+@media (max-width: 860px) {
+  .sm-dts-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-detail-sidenote * {
+    transition-duration: 0.01ms;
+  }
+}

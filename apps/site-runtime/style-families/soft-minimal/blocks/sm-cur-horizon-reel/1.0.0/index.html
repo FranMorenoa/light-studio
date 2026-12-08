@@ -1,0 +1,17 @@
+<div class="sm-blk sm-cur-horizon-reel">
+  <div class="sm-cur2-intro" data-psb-omit-empty>{{richtext.intro}}</div>
+  <div class="sm-cur2-reel" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-cur2-item">
+      <div class="sm-cur2-media">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-cur2-cap" data-psb-omit-empty>
+        <span class="sm-cur2-idx">{{item.counter}}</span>
+        <span class="sm-cur2-title" data-psb-omit-empty>{{item.title}}</span>
+        <p class="sm-cur2-text" data-psb-omit-empty>{{item.caption}}</p>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

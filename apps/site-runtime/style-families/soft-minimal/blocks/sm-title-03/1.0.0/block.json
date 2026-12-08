@@ -1,0 +1,117 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-title-03",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "03 · 对开居中画册",
+    "en-US": "03 · Centered Monograph Folio"
+  },
+  "description": {
+    "zh-CN": "上下 48px 居中短细线托起大标题与克制导语，营造画册扉页感。",
+    "en-US": "Centered monograph folio lockup framed by minimal 48px top and bottom rules."
+  },
+  "category": "titles",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-title-03/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original HTML and CSS authored for photography-site-builder Stage 4 soft-minimal family. System fonts only. Zero external media, fonts, or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "4f572bd1e7f3b4674242fd0bc862d7acca359c16a2975a74d70ba093ef89d321",
+      "style.css": "bbb1128cbcedbb078adfac0715d4c96372c4463b546010e4e0337a5874dbbc8f"
+    },
+    "reviewedBy": "stage5-soft-minimal",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "4f572bd1e7f3b4674242fd0bc862d7acca359c16a2975a74d70ba093ef89d321",
+          "bytes": 402
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "bbb1128cbcedbb078adfac0715d4c96372c4463b546010e4e0337a5874dbbc8f",
+          "bytes": 1634
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "showRules": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示上下短细线",
+              "en-US": "Show Hairline Rules"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "spacing": {
+            "type": "enum",
+            "values": ["standard", "generous"],
+            "default": "standard",
+            "title": {
+              "zh-CN": "留白高度",
+              "en-US": "Vertical Breathing"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "6a691071b4ae7be2217aae9781e255fe021cce8ba6d38aaa75ae1d2e7bbbf68d"
+}

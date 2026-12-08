@@ -1,0 +1,156 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-open-stage",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "01 · 非对称开场舞台",
+    "en-US": "01 · Cardless Opening Stage"
+  },
+  "description": {
+    "zh-CN": "72/28 非对称无卡片开场舞台，原比例大图搭配右侧留白导语与克制入口。",
+    "en-US": "72/28 cardless opening stage pairing uncropped lead frames with quiet editorial notes."
+  },
+  "category": "opening",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-open-stage/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original HTML and CSS authored for photography-site-builder Stage 4 soft-minimal family. System fonts only. Zero external media, fonts, or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "5b24ba182158ef7cc9359f1b818bf2a9b3d142e7dd46559e5f3e6305b25d94d5",
+      "style.css": "0935c25701900f6939ed751fd1ec1cf54c4e2adc57ea3724bf9b2b81924c26a0"
+    },
+    "reviewedBy": "stage5-soft-minimal",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "cta",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "5b24ba182158ef7cc9359f1b818bf2a9b3d142e7dd46559e5f3e6305b25d94d5",
+          "bytes": 1450
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "0935c25701900f6939ed751fd1ec1cf54c4e2adc57ea3724bf9b2b81924c26a0",
+          "bytes": 3906
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "splitRatio": {
+            "type": "enum",
+            "values": ["72-28", "64-36"],
+            "default": "72-28",
+            "title": {
+              "zh-CN": "图文比例",
+              "en-US": "Split Ratio"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaption": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示图注",
+              "en-US": "Show Caption"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示相机参数",
+              "en-US": "Show EXIF Line"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 1,
+          "maxItems": 4,
+          "recommendedRange": [1, 4],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "landscape"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "work-detail"
+    }
+  ],
+  "digest": "c03a7420824f3e6e1e9647cbab88df3dfa8fd7b3511bec35c8d208f54cdef865"
+}

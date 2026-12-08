@@ -1,0 +1,19 @@
+<div class="sm-blk sm-wf-ledger">
+  <div class="sm-wfl-stack" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-wfl-item">
+      <div class="sm-wfl-stage">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-wfl-ledger" data-psb-omit-empty>
+        <div class="sm-wfl-left">
+          <span class="sm-wfl-idx">{{item.counter}}</span>
+          <span class="sm-wfl-title" data-psb-omit-empty>{{item.title}}</span>
+          <p class="sm-wfl-cap" data-psb-omit-empty>{{item.caption}}</p>
+        </div>
+        <span class="sm-wfl-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

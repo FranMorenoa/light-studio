@@ -1,0 +1,15 @@
+<div class="sm-blk sm-cur-nine-board">
+  <div class="sm-cur4-grid" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-cur4-cell">
+      <div class="sm-cur4-stage">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-cur4-foot" data-psb-omit-empty>
+        <span class="sm-cur4-idx">{{item.counter}}</span>
+        <span class="sm-cur4-title" data-psb-omit-empty>{{item.title}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

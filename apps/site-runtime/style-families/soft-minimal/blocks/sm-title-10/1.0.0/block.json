@@ -1,0 +1,99 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-title-10",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "10 · 底部基线对齐章节头",
+    "en-US": "10 · Baseline-Anchored Header"
+  },
+  "description": {
+    "zh-CN": "大标题与右侧等宽元信息共落在一条底线之上的克制章节头。",
+    "en-US": "Display chapter title baseline-aligned with right-hand monospace metadata above a 1px hairline."
+  },
+  "category": "titles",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-title-10/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original HTML and CSS authored for photography-site-builder Stage 4 soft-minimal family. System fonts only. Zero external media, fonts, or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "ffec550cee9066d68497fd6c1c6e7de620bcf8d8734f9500987765849a7ccca2",
+      "style.css": "2076e4a1a9b992cec8fd9409b7dbf4da0b8786af60cd81298af4a33bbe5fa2b5"
+    },
+    "reviewedBy": "stage5-soft-minimal",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "ffec550cee9066d68497fd6c1c6e7de620bcf8d8734f9500987765849a7ccca2",
+          "bytes": 210
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "2076e4a1a9b992cec8fd9409b7dbf4da0b8786af60cd81298af4a33bbe5fa2b5",
+          "bytes": 1380
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "showRule": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底部分割细线",
+              "en-US": "Show Bottom Hairline"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "f76aca076eb98314957a3459385d37c353b7f01ef5ba53c1b08a9119ba71ff27"
+}

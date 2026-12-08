@@ -1,0 +1,103 @@
+.sm-blk.sm-ed-scale-triptych {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(20px, 3vw, 48px);
+  color: inherit;
+  background: transparent;
+}
+.sm-ed1-note {
+  max-width: 46rem;
+  margin-bottom: clamp(20px, 3vw, 36px);
+  font-size: 0.96875rem;
+  line-height: 1.72;
+  color: color-mix(in srgb, currentColor 72%, transparent);
+  text-wrap: pretty;
+}
+.sm-ed1-note p {
+  margin: 0;
+}
+.sm-ed1-note p + p {
+  margin-top: 0.75em;
+}
+.sm-ed1-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 3.2fr);
+  gap: clamp(20px, 3vw, 44px);
+  align-items: start;
+}
+.sm-ed1-plate {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  grid-column: 2;
+}
+.sm-ed1-plate:first-child {
+  grid-column: 1;
+  grid-row: 1 / span 6;
+}
+.sm-ed1-plate:only-child {
+  grid-column: 1 / -1;
+}
+.sm-ed1-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 74dvh;
+  object-fit: contain;
+  border-radius: var(--psb-radius-inner, 6px);
+  outline: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  outline-offset: -1px;
+  transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sm-ed1-caprow {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.sm-ed1-idx {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, currentColor 58%, transparent);
+}
+.sm-ed1-title {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.sm-ed1-cap {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.62;
+  color: color-mix(in srgb, currentColor 72%, transparent);
+}
+.sm-ed-scale-triptych[data-psb-param-showcaption='false'] .sm-ed1-cap {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-ed1-plate:hover .sm-ed1-media img {
+    opacity: 0.94;
+  }
+}
+@media (pointer: coarse) {
+  .sm-ed1-plate {
+    min-height: 44px;
+  }
+}
+@media (max-width: 820px) {
+  .sm-ed1-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sm-ed1-plate,
+  .sm-ed1-plate:first-child {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-ed-scale-triptych * {
+    transition-duration: 0.01ms;
+  }
+}

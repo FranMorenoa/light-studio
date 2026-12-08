@@ -287,7 +287,7 @@ describe('桌面打包资源闭包', () => {
   it('本地生产族可被发现，black-gold 保持 quarantined 且 0 板块/0 组合/0 字体', async () => {
     const familiesRoot = join(ROOT, 'apps', 'site-runtime', 'style-families');
     expect(await readStyleFamilyRoots(familiesRoot)).toEqual(
-      ['black-gold', 'folio-gallery', 'folio-paper', 'swiss-editorial'].map((id) =>
+      ['black-gold', 'folio-gallery', 'folio-paper', 'soft-minimal', 'swiss-editorial'].map((id) =>
         join(familiesRoot, id),
       ),
     );

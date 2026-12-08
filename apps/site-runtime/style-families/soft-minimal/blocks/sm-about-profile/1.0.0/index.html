@@ -1,0 +1,25 @@
+<div class="sm-blk sm-about-profile">
+  <div class="sm-ab1-layout">
+    <div class="sm-ab1-portrait-col" data-psb-omit-empty>
+      {{#items}}
+      <figure class="sm-ab1-fig">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <figcaption class="sm-ab1-cap" data-psb-omit-empty>{{item.caption}}</figcaption>
+      </figure>
+      {{/items}}
+    </div>
+    <div class="sm-ab1-body-col">
+      <div class="sm-ab1-head" data-psb-omit-empty>
+        <h2 class="sm-ab1-name" data-psb-omit-empty>{{text.name}}</h2>
+        <p class="sm-ab1-role" data-psb-omit-empty>{{text.role}}</p>
+      </div>
+      <div class="sm-ab1-prose" data-psb-omit-empty>{{richtext.bio}}</div>
+      <div class="sm-ab1-notes" data-psb-omit-empty>{{paragraphs.notes}}</div>
+      <div class="sm-ab1-actions" data-psb-omit-empty>
+        {{#links.cta}}<a class="psb-btn sm-btn" data-role="{{link.role}}" href="{{link.href}}"
+          >{{link.label}}</a
+        >{{/links.cta}}
+      </div>
+    </div>
+  </div>
+</div>

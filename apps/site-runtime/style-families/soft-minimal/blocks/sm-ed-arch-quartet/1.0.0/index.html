@@ -1,0 +1,20 @@
+<div class="sm-blk sm-ed-arch-quartet">
+  <div class="sm-ed3-note" data-psb-omit-empty>{{richtext.note}}</div>
+  <div class="sm-ed3-grid" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-ed3-item">
+      <div class="sm-ed3-media">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-ed3-foot" data-psb-omit-empty>
+        <div class="sm-ed3-top">
+          <span class="sm-ed3-idx">{{item.counter}}</span>
+          <span class="sm-ed3-title" data-psb-omit-empty>{{item.title}}</span>
+        </div>
+        <p class="sm-ed3-cap" data-psb-omit-empty>{{item.caption}}</p>
+        <p class="sm-ed3-exif" data-psb-omit-empty>{{item.exifLine}}</p>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

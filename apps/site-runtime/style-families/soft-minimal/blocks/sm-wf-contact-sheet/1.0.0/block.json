@@ -1,0 +1,157 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-wf-contact-sheet",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "07 · 六列底片接触印样表",
+    "en-US": "07 · Film Contact Sheet Grid"
+  },
+  "description": {
+    "zh-CN": "六列微缩印样暗房矩阵，桌面悬停上浮并显现帧号与简注，触屏常驻浅淡题注。",
+    "en-US": "6-column baseline contact sheet with hover micro-lift on pointer devices and visible mobile captions."
+  },
+  "category": "waterfall",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-wf-contact-sheet/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original HTML and CSS authored for photography-site-builder Stage 4 soft-minimal family. System fonts only. Zero external media, fonts, or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "c68ff83e3b32104f862c0b539331ef4ff900434ae7c8481f1ff73faf0132a413",
+      "style.css": "a2d69f10f8e71c2bae478c4b349173962cbe27d4a69f821ca51a42b9f755c90c"
+    },
+    "reviewedBy": "stage5-soft-minimal",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "members"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "c68ff83e3b32104f862c0b539331ef4ff900434ae7c8481f1ff73faf0132a413",
+          "bytes": 518
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "a2d69f10f8e71c2bae478c4b349173962cbe27d4a69f821ca51a42b9f755c90c",
+          "bytes": 2510
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "type": "enum",
+            "values": ["5", "6"],
+            "default": "6",
+            "title": {
+              "zh-CN": "印样列数",
+              "en-US": "Sheet Columns"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "alwaysShowLabels": {
+            "type": "boolean",
+            "default": false,
+            "title": {
+              "zh-CN": "常驻底边标注",
+              "en-US": "Always Show Frame Labels"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "headerPreset": {
+            "type": "string",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "stream",
+          "minItems": 0,
+          "preferredItems": 18,
+          "recommendedRange": [6, 60],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "797807859041be29496e83355abe0667872fad7dd75a4c4076a6cb217369c865"
+}

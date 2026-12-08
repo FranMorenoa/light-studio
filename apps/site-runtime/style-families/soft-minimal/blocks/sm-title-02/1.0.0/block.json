@@ -1,0 +1,124 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-title-02",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "02 · 双栏细线导读",
+    "en-US": "02 · Wall-Label Split Header"
+  },
+  "description": {
+    "zh-CN": "左右双栏由 1px 垂直细线分割，左置标题与卷次，右置导语与拍摄参数摘要。",
+    "en-US": "Asymmetric split header divided by a crisp 1px vertical hairline."
+  },
+  "category": "titles",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-title-02/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original HTML and CSS authored for photography-site-builder Stage 4 soft-minimal family. System fonts only. Zero external media, fonts, or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "091a4b7a9843049f52df0cc228b5156a86c80918149b3807cb3f2e6b77854203",
+      "style.css": "aef296671b7cb219ef481f95c22b2e504a0d9d807758014a3f9870eaf62b54b8"
+    },
+    "reviewedBy": "stage5-soft-minimal",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "091a4b7a9843049f52df0cc228b5156a86c80918149b3807cb3f2e6b77854203",
+          "bytes": 548
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "aef296671b7cb219ef481f95c22b2e504a0d9d807758014a3f9870eaf62b54b8",
+          "bytes": 2338
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "showDivider": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示中缝细线",
+              "en-US": "Show Center Hairline"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "ratio": {
+            "type": "enum",
+            "values": ["balanced", "wide-title"],
+            "default": "balanced",
+            "title": {
+              "zh-CN": "左右栏比例",
+              "en-US": "Column Ratio"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "c7f5b41c5f2fb78b37ec38c6bb80b6c010a2473fef5df4b08484b29363f04f72"
+}

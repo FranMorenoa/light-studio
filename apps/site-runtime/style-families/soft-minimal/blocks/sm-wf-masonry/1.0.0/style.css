@@ -1,0 +1,87 @@
+.sm-blk.sm-wf-masonry {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(16px, 2.6vw, 40px) clamp(20px, 3vw, 48px);
+  color: inherit;
+  background: transparent;
+}
+.sm-wfm-cols {
+  column-count: 3;
+  column-gap: clamp(18px, 2.5vw, 34px);
+}
+.sm-wf-masonry[data-psb-param-columns='2'] .sm-wfm-cols {
+  column-count: 2;
+}
+.sm-wf-masonry[data-psb-param-columns='4'] .sm-wfm-cols {
+  column-count: 4;
+}
+.sm-wfm-card {
+  margin: 0 0 clamp(22px, 2.8vw, 36px);
+  break-inside: avoid;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sm-wfm-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: var(--psb-radius-inner, 6px);
+  outline: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  outline-offset: -1px;
+  transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sm-wfm-cap {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.sm-wfm-idx {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, currentColor 58%, transparent);
+}
+.sm-wfm-title {
+  font-size: 0.84375rem;
+  font-weight: 500;
+}
+.sm-wfm-text {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: color-mix(in srgb, currentColor 70%, transparent);
+}
+.sm-wf-masonry[data-psb-param-showcaption='false'] .sm-wfm-cap {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-wfm-card:hover img {
+    opacity: 0.93;
+  }
+}
+@media (pointer: coarse) {
+  .sm-wfm-card {
+    min-height: 44px;
+  }
+}
+@media (max-width: 960px) {
+  .sm-wfm-cols,
+  .sm-wf-masonry[data-psb-param-columns='4'] .sm-wfm-cols {
+    column-count: 2;
+  }
+}
+@media (max-width: 560px) {
+  .sm-wfm-cols,
+  .sm-wf-masonry[data-psb-param-columns='2'] .sm-wfm-cols,
+  .sm-wf-masonry[data-psb-param-columns='4'] .sm-wfm-cols {
+    column-count: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-wf-masonry * {
+    transition-duration: 0.01ms;
+  }
+}

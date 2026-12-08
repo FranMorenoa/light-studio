@@ -1,0 +1,12 @@
+<div class="sm-blk sm-pure-triptych">
+  <div class="sm-ppt-canvas" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-ppt-item">
+      <div class="sm-ppt-media">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <span class="sm-ppt-idx">{{item.counter}}</span>
+    </figure>
+    {{/items}}
+  </div>
+</div>

@@ -1,0 +1,22 @@
+<div class="sm-blk sm-about-contact">
+  <div class="sm-ab3-grid">
+    <div class="sm-ab3-main">
+      <h2 class="sm-ab3-title" data-psb-omit-empty>{{text.title}}</h2>
+      <div class="sm-ab3-intro" data-psb-omit-empty>{{richtext.intro}}</div>
+      <div class="sm-ab3-details" data-psb-omit-empty>{{paragraphs.details}}</div>
+      <div class="sm-ab3-actions" data-psb-omit-empty>
+        {{#links.cta}}<a class="psb-btn sm-btn" data-role="{{link.role}}" href="{{link.href}}"
+          >{{link.label}}</a
+        >{{/links.cta}}
+      </div>
+    </div>
+    <div class="sm-ab3-side" data-psb-omit-empty>
+      {{#items}}
+      <figure class="sm-ab3-qr">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <figcaption class="sm-ab3-qrcap" data-psb-omit-empty>{{item.caption}}</figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</div>

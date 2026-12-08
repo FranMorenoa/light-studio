@@ -1,0 +1,117 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-title-04",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "04 · 阶梯缩进节奏",
+    "en-US": "04 · Staggered Baseline Header"
+  },
+  "description": {
+    "zh-CN": "主标顶格、次行以短横线向右阶梯缩进的编辑部节奏标题。",
+    "en-US": "Staggered editorial header pairing a full-width headline with indented second tier."
+  },
+  "category": "titles",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-title-04/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original HTML and CSS authored for photography-site-builder Stage 4 soft-minimal family. System fonts only. Zero external media, fonts, or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "72aed770fadf05220d30ebd62b64acdb8993d6aeccd4a59627155f7b04cf9f51",
+      "style.css": "d6ccfd5f09e4bbc4d0b1402288f1626207020184fa824b830d573e91e7fa215f"
+    },
+    "reviewedBy": "stage5-soft-minimal",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "line2",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "72aed770fadf05220d30ebd62b64acdb8993d6aeccd4a59627155f7b04cf9f51",
+          "bytes": 414
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "d6ccfd5f09e4bbc4d0b1402288f1626207020184fa824b830d573e91e7fa215f",
+          "bytes": 1925
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "showDash": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示缩进短线",
+              "en-US": "Show Lead Dash"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "indentDepth": {
+            "type": "enum",
+            "values": ["standard", "deep"],
+            "default": "standard",
+            "title": {
+              "zh-CN": "阶梯缩进深度",
+              "en-US": "Indent Depth"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "a9410bf9424143ec737c0684d596e590ce37c12e086cee0514413570db950d24"
+}

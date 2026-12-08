@@ -1,0 +1,100 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-title-07",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "07 · 双层次诗行刊头",
+    "en-US": "07 · Two-Tier Poetic Masthead"
+  },
+  "description": {
+    "zh-CN": "左侧三分之一纯净留白，右侧安放标题与舒缓分行诗句或短序。",
+    "en-US": "One-third negative space void balancing a calm two-tier poetic masthead."
+  },
+  "category": "titles",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-title-07/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original HTML and CSS authored for photography-site-builder Stage 4 soft-minimal family. System fonts only. Zero external media, fonts, or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "2437b47132365f7645ded34c3136f7706e07792c5e423bcecdc2222c72bf36cc",
+      "style.css": "b0010a0d480c3295d67b9713fa11c433be7300419d5f26d61b727b8147aa5a17"
+    },
+    "reviewedBy": "stage5-soft-minimal",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "poem",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "2437b47132365f7645ded34c3136f7706e07792c5e423bcecdc2222c72bf36cc",
+          "bytes": 341
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "b0010a0d480c3295d67b9713fa11c433be7300419d5f26d61b727b8147aa5a17",
+          "bytes": 1574
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "voidRatio": {
+            "type": "enum",
+            "values": ["one-third", "half"],
+            "default": "one-third",
+            "title": {
+              "zh-CN": "左侧留白比例",
+              "en-US": "Left Void Proportion"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "269a04b77527bd1426155c714fc64d1408d0ce0a550b20667115e5f06d926d63"
+}

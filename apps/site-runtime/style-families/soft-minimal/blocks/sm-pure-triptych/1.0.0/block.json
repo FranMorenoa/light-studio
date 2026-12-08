@@ -1,0 +1,107 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-pure-triptych",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "01 · 留白悬浮三联构图",
+    "en-US": "01 · Negative-Space Floating Triptych"
+  },
+  "description": {
+    "zh-CN": "去文字极简留白三联画，仅凭幅面大小悬殊与对角负空间构成秩序。",
+    "en-US": "Near-wordless asymmetrical triptych shaped purely by scale contrast and negative space."
+  },
+  "category": "pure-photo",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-pure-triptych/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original HTML and CSS authored for photography-site-builder Stage 4 soft-minimal family. System fonts only. Zero external media, fonts, or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "5a10aff4796402895f94f002f9cb0eb7511dc75c2b875d4f696ec66fa371744f",
+      "style.css": "f2c8973757c4f74c8e25be9c84908d910c3a7dd92820dd67ae3e77b30a114886"
+    },
+    "reviewedBy": "stage5-soft-minimal",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "members"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "5a10aff4796402895f94f002f9cb0eb7511dc75c2b875d4f696ec66fa371744f",
+          "bytes": 353
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "f2c8973757c4f74c8e25be9c84908d910c3a7dd92820dd67ae3e77b30a114886",
+          "bytes": 1916
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "showIndexMark": {
+            "type": "boolean",
+            "default": false,
+            "title": {
+              "zh-CN": "显示微小序号角标",
+              "en-US": "Show Subtle Index Mark"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 3,
+          "maxItems": 6,
+          "recommendedRange": [3, 6],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "edc6985c92051cbd01acda5a1920aa0a50b79efab430950fdc0830480caab9e5"
+}

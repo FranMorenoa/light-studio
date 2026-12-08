@@ -1,0 +1,107 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-title-06",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "06 · 巨幅跨栏错落大字",
+    "en-US": "06 · Broadsheet Offset Display"
+  },
+  "description": {
+    "zh-CN": "两行错落巨幅大标题搭配克制脚注，适合首页或专题大幕开篇。",
+    "en-US": "Two-line broadsheet offset title with staggered second line and mono footnote."
+  },
+  "category": "titles",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-title-06/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original HTML and CSS authored for photography-site-builder Stage 4 soft-minimal family. System fonts only. Zero external media, fonts, or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "69dcab01af29acc242b85895fdc42719adec0e24204bee98b183783cb44df16f",
+      "style.css": "c52acf1db22359b90d56a736d8b4add0596a0966ab3583aa281f6d2101247521"
+    },
+    "reviewedBy": "stage5-soft-minimal",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "line1",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "line2",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "69dcab01af29acc242b85895fdc42719adec0e24204bee98b183783cb44df16f",
+          "bytes": 352
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "c52acf1db22359b90d56a736d8b4add0596a0966ab3583aa281f6d2101247521",
+          "bytes": 1606
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "offset": {
+            "type": "enum",
+            "values": ["wide", "compact"],
+            "default": "wide",
+            "title": {
+              "zh-CN": "第二行错位幅度",
+              "en-US": "Second-Line Offset"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "18e43be68608a6dad8a3e48cdd84751fa29069f1b5e413cf1c7cb967a770eb7e"
+}

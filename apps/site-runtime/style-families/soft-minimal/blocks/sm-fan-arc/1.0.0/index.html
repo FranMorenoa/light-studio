@@ -1,0 +1,15 @@
+<div class="sm-blk sm-fan-arc">
+  <div class="sm-fan1-row" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-fan1-card">
+      <div class="sm-fan1-plate">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-fan1-meta" data-psb-omit-empty>
+        <span class="sm-fan1-idx">{{item.counter}}</span>
+        <span class="sm-fan1-title" data-psb-omit-empty>{{item.title}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

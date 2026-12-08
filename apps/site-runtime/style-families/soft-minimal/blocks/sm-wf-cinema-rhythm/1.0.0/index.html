@@ -1,0 +1,15 @@
+<div class="sm-blk sm-wf-cinema-rhythm">
+  <div class="sm-wfc-grid" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-wfc-fig">
+      <div class="sm-wfc-media">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-wfc-cap" data-psb-omit-empty>
+        <span class="sm-wfc-idx">{{item.counter}}</span>
+        <span class="sm-wfc-text" data-psb-omit-empty>{{item.caption}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>
