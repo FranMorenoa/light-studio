@@ -32,19 +32,30 @@ export async function writeSessionFile(root: string, record: SessionRecord): Pro
   return file;
 }
 
-function isLoopbackOrigin(origin: string): boolean {
+export function normalizeOrigin(origin: string): string | null {
   if (origin === 'null') {
     // file:// 页面的 Origin 是字面量 null：不算同源，拒绝。
-    return false;
+    return null;
   }
   let url: URL;
   try {
     url = new URL(origin);
   } catch {
+    return null;
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+    return null;
+  }
+  return url.origin;
+}
+
+export function isLoopbackOrigin(origin: string): boolean {
+  const normalized = normalizeOrigin(origin);
+  if (normalized === null) {
     return false;
   }
-  const host = url.hostname.toLowerCase();
-  return host === '127.0.0.1' || host === 'localhost' || host === '::1';
+  const host = new URL(normalized).hostname.toLowerCase();
+  return host === '127.0.0.1' || host === 'localhost' || host === '::1' || host === '[::1]';
 }
 
 /**
@@ -114,6 +125,88 @@ export function isJsonWriteRequest(
           expected: 'application/json',
           received: contentType ?? '(missing)',
         },
+      },
+    };
+  }
+  return null;
+}
+
+/**
+ * 二进制分片写路由的四重 CSRF 前三道门（第 4 道有效会话与活跃 uploadId 在路由/上传管理器校验）：
+ * 1. 非简单方法 `PUT` + `Content-Type: application/octet-stream`（违者 404）；
+ * 2. `Sec-Fetch-Site` 严格只放行 `same-origin` / `none`（缺失、cross-site、same-site 一律 403）；
+ * 3. `Origin` 必须存在且严格匹配 `expectedOrigin`（未配置时只允许环回地址），违者 403。
+ */
+export function checkBinaryChunkCsrf(
+  method: string,
+  headers: IncomingHttpHeaders,
+  options: { readonly expectedOrigin: string | null },
+): TransportFailure | null {
+  if (method !== 'PUT') {
+    return {
+      status: 404,
+      body: {
+        ok: false,
+        errorKind: 'usage',
+        usage: { arg: 'method', expected: 'PUT', received: method },
+      },
+    };
+  }
+  const contentType = headers['content-type'];
+  if (
+    typeof contentType !== 'string' ||
+    !contentType.toLowerCase().startsWith('application/octet-stream')
+  ) {
+    return {
+      status: 404,
+      body: {
+        ok: false,
+        errorKind: 'usage',
+        usage: {
+          arg: 'content-type',
+          expected: 'application/octet-stream',
+          received: contentType ?? '(missing)',
+        },
+      },
+    };
+  }
+  const secFetchSite = headers['sec-fetch-site'];
+  if (secFetchSite !== 'same-origin' && secFetchSite !== 'none') {
+    return {
+      status: 403,
+      body: {
+        ok: false,
+        errorKind: 'precondition',
+        reason: 'origin',
+        precondition: { reason: 'csrf-sec-fetch-site' },
+      },
+    };
+  }
+  const origin = headers['origin'];
+  if (typeof origin !== 'string') {
+    return {
+      status: 403,
+      body: {
+        ok: false,
+        errorKind: 'precondition',
+        reason: 'origin',
+        precondition: { reason: 'csrf-origin' },
+      },
+    };
+  }
+  const normalized = normalizeOrigin(origin);
+  const allowed =
+    options.expectedOrigin !== null
+      ? normalized !== null && normalized === options.expectedOrigin
+      : isLoopbackOrigin(origin);
+  if (!allowed) {
+    return {
+      status: 403,
+      body: {
+        ok: false,
+        errorKind: 'precondition',
+        reason: 'origin',
+        precondition: { reason: 'csrf-origin' },
       },
     };
   }

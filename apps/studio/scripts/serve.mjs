@@ -30,11 +30,14 @@ function argValue(name) {
 // apps/studio，直接 resolve 会把项目建到 apps/studio/tests/.tmp 这类地方。
 // pnpm 提供 INIT_CWD（调用者目录），没有时再退回 process.cwd()。
 const baseDir = process.env.INIT_CWD ?? process.cwd();
-const project = resolve(baseDir, argValue('--project') ?? process.env.PSB_STUDIO_PROJECT ?? '.');
-const rawUiDir = argValue('--ui-dir');
-const uiDir = rawUiDir === undefined ? undefined : resolve(baseDir, rawUiDir);
-const rawPort = argValue('--port');
-const port = rawPort === undefined ? undefined : Number(rawPort);
+const project = resolve(
+  baseDir,
+  argValue('--project') ?? process.env.PSB_PROJECT_ROOT ?? process.env.PSB_STUDIO_PROJECT ?? '.',
+);
+const rawUiDir = argValue('--ui-dir') ?? process.env.PSB_UI_DIR;
+const uiDir = rawUiDir === undefined || rawUiDir === '' ? undefined : resolve(baseDir, rawUiDir);
+const rawPort = argValue('--port') ?? process.env.PSB_STUDIO_PORT;
+const port = rawPort === undefined || rawPort === '' ? undefined : Number(rawPort);
 if (port !== undefined && (!Number.isInteger(port) || port < 0 || port > 65_535)) {
   process.stderr.write(`无效端口：${String(rawPort)}\n`);
   process.exit(2);

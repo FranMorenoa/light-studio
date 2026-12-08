@@ -8,7 +8,8 @@
 
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
-import { checkAuth, isJsonWriteRequest } from './auth.js';
+import { checkAuth, checkBinaryChunkCsrf, isJsonWriteRequest, normalizeOrigin } from './auth.js';
+import { streamProjectBackupArchive } from './backup-archive.js';
 import {
   createCollection,
   createPage,
@@ -34,6 +35,7 @@ import {
   readJsonBody,
   sendBinary,
   sendEnvelope,
+  sendEnvelopeWithHeaders,
   sendNotModified,
   sendTransportFailure,
   usageFailure,
@@ -54,12 +56,20 @@ import {
 } from './media.js';
 import { resolvePreviewPath, servePreviewFile } from './preview.js';
 import { readLatestPublishRecord } from './publish.js';
+import type { AuthActionResponse, ServerAuthManager } from './server-auth.js';
 import { serveUiRequest } from './static.js';
 import { duplicateTemplate, listTemplates, swapTemplate } from './template.js';
 import { blocksCatalog, compositionsCatalog } from './catalog.js';
 import type { EventHub } from './tasks.js';
-import type { StudioService } from './state.js';
-import type { StudioEnvelope } from './types.js';
+import { failureOf, preconditionFailure, type StudioService } from './state.js';
+import type {
+  ReleaseLinkAdapter,
+  StudioAuthMode,
+  StudioEnvelope,
+  StudioRuntimeMode,
+} from './types.js';
+import type { UploadManager } from './upload.js';
+import { createPosixReleaseLinkAdapter, rollbackWebRelease } from './web-release.js';
 
 /** 事件流订阅：`/api/events`（token 照查——EventSource 带不了头，客户端用 fetch 流）。 */
 function openEventStream(res: ServerResponse, hub: EventHub): void {
@@ -85,6 +95,25 @@ export interface RouterDeps {
    * `index.html` 兜底；没有值时行为与开发/测试路径完全一致。
    */
   readonly uiDir?: string;
+  readonly runtimeMode?: StudioRuntimeMode;
+  readonly authMode?: StudioAuthMode;
+  readonly uiBasePrefix?: string;
+  readonly adminOrigin?: string;
+  readonly serverAuth?: ServerAuthManager;
+  readonly uploadManager?: UploadManager;
+  readonly webRoot?: string;
+  readonly releaseLinkAdapter?: ReleaseLinkAdapter;
+}
+
+function isDesktopOnlyRoute(pathname: string): boolean {
+  return (
+    pathname === '/api/open' ||
+    pathname === '/api/migration' ||
+    pathname.startsWith('/api/migration/') ||
+    pathname === '/api/import/scan' ||
+    pathname === '/api/import/apply' ||
+    /^\/api\/import\/thumb\/[^/]+$/u.test(pathname)
+  );
 }
 
 export async function handleRequest(
@@ -95,21 +124,52 @@ export async function handleRequest(
   const url = new URL(req.url ?? '/', 'http://127.0.0.1');
   const pathname = url.pathname;
   const method = req.method ?? 'GET';
+  const runtimeMode = deps.runtimeMode ?? 'desktop';
+  const authMode = deps.authMode ?? 'desktop-token';
 
-  // 生产模式（S1）：界面静态文件与 API 同源。静态面不是业务数据、也不在
-  // 令牌契约里，只有 `/api/*` 过鉴权门；开发路径（无 uiDir）保持原顺序。
+  // 生产模式（S1 / ADR-0097）：界面静态文件与 API 同源。静态面不是业务数据、也不在
+  // 令牌/会话契约里，只有 `/api/*` 过鉴权门；开发路径（无 uiDir）保持原顺序。
   const apiPath = pathname === '/api' || pathname.startsWith('/api/');
   if (!apiPath && deps.uiDir !== undefined) {
     // 静态面用**原始** pathname：`new URL` 会把 `%2e%2e` 规范化成普通路径，
     // 那样就分不清「编码的穿越」与「合法文件」；原始串交给 static.ts 严格判定。
     const rawPathname = (req.url ?? '/').split('?')[0] ?? '/';
-    await serveUiRequest(res, deps.uiDir, rawPathname, method);
+    await serveUiRequest(res, deps.uiDir, rawPathname, method, deps.uiBasePrefix ?? '/');
     return;
   }
 
-  const auth = checkAuth(req.headers, deps.token);
-  if (auth !== null) {
-    sendTransportFailure(res, auth);
+  if (authMode === 'server-session') {
+    if (deps.serverAuth === undefined) {
+      sendTransportFailure(res, {
+        status: 401,
+        body: { ok: false, errorKind: 'precondition', reason: 'session' },
+      });
+      return;
+    }
+    const authFailure = await deps.serverAuth.checkRequestAuth(req, pathname, method);
+    if (authFailure !== null) {
+      sendTransportFailure(res, authFailure);
+      return;
+    }
+  } else {
+    const auth = checkAuth(req.headers, deps.token);
+    if (auth !== null) {
+      sendTransportFailure(res, auth);
+      return;
+    }
+  }
+
+  // 自托管模式下显式拦截 5 类桌面专属路由（鉴权后、业务分发前）。
+  if (runtimeMode === 'server' && isDesktopOnlyRoute(pathname)) {
+    sendTransportFailure(res, {
+      status: 403,
+      body: {
+        ok: false,
+        errorKind: 'precondition',
+        reason: 'desktop-only',
+        precondition: { reason: 'desktop-only' },
+      },
+    });
     return;
   }
 
@@ -519,7 +579,219 @@ export async function handleRequest(
     return;
   }
 
+  // PUT /api/upload/:uploadId/chunk/:index（ADR-0097 / §6.2）：独立四重 CSRF 守卫 + 流式写盘
+  const uploadChunk = /^\/api\/upload\/([^/]+)\/chunk\/([^/]+)$/u.exec(pathname);
+  if (uploadChunk !== null) {
+    if (runtimeMode !== 'server' || deps.uploadManager === undefined) {
+      sendTransportFailure(res, notFound(`${method} ${pathname}`));
+      return;
+    }
+    const uploadManager = deps.uploadManager;
+    await respondBinaryChunkWrite(res, req, method, deps, async () => {
+      const root = deps.service.root;
+      if (root === null) {
+        req.resume();
+        sendEnvelope(res, notOpen());
+        return;
+      }
+      let uploadId: string;
+      let chunkIndex: string;
+      try {
+        uploadId = decodeURIComponent(uploadChunk[1] ?? '');
+        chunkIndex = decodeURIComponent(uploadChunk[2] ?? '');
+      } catch {
+        req.resume();
+        sendTransportFailure(res, notFound(`${method} ${pathname}`));
+        return;
+      }
+      const outcome = await uploadManager.writeChunk(root, uploadId, chunkIndex, req);
+      if (outcome.kind === 'transport') {
+        sendTransportFailure(res, outcome.failure);
+        return;
+      }
+      if (outcome.kind === 'envelope') {
+        sendEnvelope(res, outcome.envelope);
+        return;
+      }
+      sendEnvelope(res, { ok: true, value: outcome.value });
+    });
+    return;
+  }
+
+  // POST /api/upload/:uploadId/commit（ADR-0097 / §6.2）：校验分片 + 真解码 + 入库 + 清理临时目录
+  const uploadCommit = /^\/api\/upload\/([^/]+)\/commit$/u.exec(pathname);
+  if (uploadCommit !== null) {
+    if (runtimeMode !== 'server' || deps.uploadManager === undefined) {
+      sendTransportFailure(res, notFound(`${method} ${pathname}`));
+      return;
+    }
+    const uploadManager = deps.uploadManager;
+    await respondWrite(res, req, method, pathname, async (body) => {
+      if (deps.service.root === null) {
+        sendEnvelope(res, notOpen());
+        return;
+      }
+      let uploadId: string;
+      try {
+        uploadId = decodeURIComponent(uploadCommit[1] ?? '');
+      } catch {
+        sendTransportFailure(res, notFound(`${method} ${pathname}`));
+        return;
+      }
+      sendEnvelope(
+        res,
+        await uploadManager.commitUpload(
+          deps.service.root,
+          uploadId,
+          body,
+          deps.service.importDeps,
+          deps.service.backgroundDerivation,
+        ),
+      );
+    });
+    return;
+  }
+
   switch (pathname) {
+    case '/api/auth/status':
+      await respondRead(res, method, pathname, async () => {
+        if (authMode === 'server-session' && deps.serverAuth !== undefined) {
+          sendEnvelope(res, {
+            ok: true,
+            value: await deps.serverAuth.getStatus(req, runtimeMode),
+          });
+          return;
+        }
+        sendEnvelope(res, {
+          ok: true,
+          value: {
+            runtimeMode,
+            authMode,
+            initialized: true,
+            authenticated: true,
+            setupCodeRequired: false,
+          },
+        });
+      });
+      return;
+    case '/api/auth/setup':
+      await respondWrite(res, req, method, pathname, async (body) => {
+        if (authMode !== 'server-session' || deps.serverAuth === undefined) {
+          sendEnvelope(res, preconditionFailure('invalid-state'));
+          return;
+        }
+        sendAuthActionResponse(res, await deps.serverAuth.setup(req, body));
+      });
+      return;
+    case '/api/auth/login':
+      await respondWrite(res, req, method, pathname, async (body) => {
+        if (authMode !== 'server-session' || deps.serverAuth === undefined) {
+          sendEnvelope(res, preconditionFailure('invalid-state'));
+          return;
+        }
+        sendAuthActionResponse(res, await deps.serverAuth.login(req, body));
+      });
+      return;
+    case '/api/auth/logout':
+      await respondWrite(res, req, method, pathname, async (body) => {
+        if (authMode !== 'server-session' || deps.serverAuth === undefined) {
+          sendEnvelope(res, preconditionFailure('invalid-state'));
+          return;
+        }
+        if (body !== undefined && (!isRecord(body) || Object.keys(body).length > 0)) {
+          sendEnvelope(res, usageFailure('body', '{} 或省略', describeType(body)));
+          return;
+        }
+        sendAuthActionResponse(res, await deps.serverAuth.logout(req));
+      });
+      return;
+    case '/api/upload/init':
+      if (runtimeMode !== 'server' || deps.uploadManager === undefined) {
+        sendTransportFailure(res, notFound(`${method} ${pathname}`));
+        return;
+      }
+      {
+        const uploadManager = deps.uploadManager;
+        await respondWrite(res, req, method, pathname, async (body) => {
+          if (deps.service.root === null) {
+            sendEnvelope(res, notOpen());
+            return;
+          }
+          sendEnvelope(res, await uploadManager.initUpload(deps.service.root, body));
+        });
+      }
+      return;
+    case '/api/publish/rollback':
+      if (runtimeMode !== 'server') {
+        sendTransportFailure(res, notFound(`${method} ${pathname}`));
+        return;
+      }
+      await respondWrite(res, req, method, pathname, async (body) => {
+        if (deps.service.root === null) {
+          sendEnvelope(res, notOpen());
+          return;
+        }
+        let targetPublishId: string | undefined;
+        if (body !== undefined) {
+          if (!isRecord(body)) {
+            sendEnvelope(
+              res,
+              usageFailure('body', '{ targetPublishId?: string }', describeType(body)),
+            );
+            return;
+          }
+          for (const key of Object.keys(body)) {
+            if (key !== 'targetPublishId') {
+              sendEnvelope(res, usageFailure('body', '{ targetPublishId?: string }', key));
+              return;
+            }
+          }
+          const rawTarget = body['targetPublishId'];
+          if (rawTarget !== undefined && typeof rawTarget !== 'string') {
+            sendEnvelope(
+              res,
+              usageFailure('targetPublishId', 'string | undefined', describeType(rawTarget)),
+            );
+            return;
+          }
+          targetPublishId = rawTarget;
+        }
+        if (deps.service.runningTaskKind === 'publish') {
+          sendEnvelope(
+            res,
+            failureOf({
+              errorKind: 'precondition',
+              precondition: { reason: 'publish-in-progress' },
+            }),
+          );
+          return;
+        }
+        if (deps.service.runningTaskKind !== null) {
+          sendEnvelope(res, failureOf({ errorKind: 'locked', lock: null, lockReadable: false }));
+          return;
+        }
+        sendEnvelope(
+          res,
+          await rollbackWebRelease({
+            webRoot: deps.webRoot,
+            ...(targetPublishId === undefined ? {} : { targetPublishId }),
+            now: deps.service.importDeps.now,
+            linkAdapter: deps.releaseLinkAdapter ?? createPosixReleaseLinkAdapter(),
+          }),
+        );
+      });
+      return;
+    case '/api/backup/archive':
+      if (runtimeMode !== 'server') {
+        sendTransportFailure(res, notFound(`${method} ${pathname}`));
+        return;
+      }
+      await respondWrite(res, req, method, pathname, async (body) => {
+        await streamProjectBackupArchive(res, deps.service.root, body, {
+          now: deps.service.importDeps.now,
+        });
+      });
+      return;
     case '/api/health':
       await respondRead(res, method, pathname, () => {
         sendEnvelope(res, {
@@ -1202,6 +1474,34 @@ async function respondRead(
     return;
   }
   await respond();
+}
+
+/** 二进制分片写路由的公共门：严格执行四重 CSRF 前三道门。 */
+async function respondBinaryChunkWrite(
+  res: ServerResponse,
+  req: IncomingMessage,
+  method: string,
+  deps: RouterDeps,
+  handle: () => Promise<void>,
+): Promise<void> {
+  const expectedOrigin =
+    deps.serverAuth?.expectedOrigin ??
+    (deps.adminOrigin !== undefined ? normalizeOrigin(deps.adminOrigin) : null);
+  const csrfFailure = checkBinaryChunkCsrf(method, req.headers, { expectedOrigin });
+  if (csrfFailure !== null) {
+    req.resume();
+    sendTransportFailure(res, csrfFailure);
+    return;
+  }
+  await handle();
+}
+
+function sendAuthActionResponse(res: ServerResponse, action: AuthActionResponse): void {
+  if (action.headers !== undefined) {
+    sendEnvelopeWithHeaders(res, action.envelope, action.status, action.headers);
+    return;
+  }
+  sendEnvelope(res, action.envelope, action.status);
 }
 
 /** 写路由的公共门：POST + JSON → 读体 → 交给回调（回调负责发响应）。 */

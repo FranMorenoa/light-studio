@@ -1,13 +1,12 @@
 /**
- * Studio 本机服务（`apps/studio` 的 127.0.0.1 HTTP + SSE 入口）。
+ * Studio 本机/自托管服务（`apps/studio` 的 HTTP + SSE 入口）。
  *
- * `createStudioServer` 是唯一对外装配点：建 `node:http` 服务（只 bind 127.0.0.1，
- * ARCHITECTURE.md §11.2 第 1 条）、生成一次性 token 写 `<项目>/.studio/session.json`、
- * 挂 SSE 总线与文件监听；`close` 断开订阅者并停监听。界面的 main/Electron 壳之后
- * 调它拿 `port` + `token`，Vite 把 `/api` 与 `/preview` 反代到这个端口。
- *
- * 服务层不实现业务规则：open/state/save/check/build 全部转发给 `state.ts` 的
- * `StudioService`，后者直接 import `skill-cli` / `project-io` 的进程内函数。
+ * `createStudioServer` 是唯一对外装配点：
+ * - `runtimeMode: 'desktop'`（默认）：只 bind `127.0.0.1`，生成一次性 token 写 `<项目>/.studio/session.json`，
+ *   鉴权走 `desktop-token`，行为 100% 沿用既有桌面端契约；
+ * - `runtimeMode: 'server'`（ADR-0097）：启动即钉死唯一 `root`，默认 `server-session` 会话门卫与
+ *   `/admin/` 同域托管，支持 3 步断点分片上传、`PSB_WEB_ROOT` 原子目录切换与 K=3 回退、整站归档下载
+ *   以及禁用 5 类桌面专属路由；支持通过 `host` 在容器场景绑定内网桥接地址。
  */
 
 import { createServer, type Server } from 'node:http';
@@ -20,10 +19,18 @@ import { generateToken, writeSessionFile } from './auth.js';
 import { sendEnvelope } from './http.js';
 import { MediaSession } from './media.js';
 import { handleRequest, type RouterDeps } from './routes.js';
+import { ServerAuthManager } from './server-auth.js';
 import { SERVICE_APP_VERSION, StudioService } from './state.js';
+import { normalizeUiBasePrefix } from './static.js';
 import { EventHub, TaskRunner } from './tasks.js';
 import type { StudioServer, StudioServerOptions } from './types.js';
+import { DEFAULT_MAX_UPLOAD_FILE_BYTES, UploadManager } from './upload.js';
 import { ProjectWatcher } from './watch.js';
+import {
+  createPosixReleaseLinkAdapter,
+  DEFAULT_KEEP_RELEASES,
+  syncReleaseToWebRoot,
+} from './web-release.js';
 
 const require = createRequire(import.meta.url);
 
@@ -40,6 +47,8 @@ const STUDIO_VERSION: string = (() => {
   }
 })();
 
+const DEFAULT_ORPHAN_CLEANUP_INTERVAL_MS = 60 * 60 * 1000; // 1 hour
+
 export type { StudioServer, StudioServerOptions } from './types.js';
 
 export async function createStudioServer(options: StudioServerOptions): Promise<StudioServer> {
@@ -47,7 +56,63 @@ export async function createStudioServer(options: StudioServerOptions): Promise<
   const uiDir = options.uiDir === undefined ? undefined : resolve(options.uiDir);
   const now = options.now ?? (() => new Date());
   const startedAt = now().toISOString();
-  const token = generateToken();
+  const runtimeMode = options.runtimeMode ?? 'desktop';
+  const authMode =
+    options.authMode ?? (runtimeMode === 'server' ? 'server-session' : 'desktop-token');
+  const uiBasePrefix = normalizeUiBasePrefix(
+    options.uiBasePrefix ?? (runtimeMode === 'server' ? '/admin/' : '/'),
+  );
+  const keepReleases = options.keepReleases ?? DEFAULT_KEEP_RELEASES;
+  if (!Number.isInteger(keepReleases) || keepReleases < 1) {
+    throw new Error(`无效的 keepReleases：${String(keepReleases)}`);
+  }
+  const maxUploadFileBytes = options.maxUploadFileBytes ?? DEFAULT_MAX_UPLOAD_FILE_BYTES;
+  if (!Number.isInteger(maxUploadFileBytes) || maxUploadFileBytes < 1) {
+    throw new Error(`无效的 maxUploadFileBytes：${String(maxUploadFileBytes)}`);
+  }
+
+  const webRoot = options.webRoot === undefined ? undefined : resolve(options.webRoot);
+  const releaseLinkAdapter = options.releaseLinkAdapter ?? createPosixReleaseLinkAdapter();
+  const listenHost = runtimeMode === 'server' ? (options.host ?? '127.0.0.1') : '127.0.0.1';
+  const token = authMode === 'desktop-token' ? generateToken() : '';
+
+  const serverAuth =
+    authMode === 'server-session'
+      ? new ServerAuthManager({
+          root,
+          now,
+          ...(options.adminOrigin === undefined ? {} : { adminOrigin: options.adminOrigin }),
+          ...(options.setupCode === undefined ? {} : { setupCode: options.setupCode }),
+          ...(options.initPasswordHash === undefined
+            ? {}
+            : { initPasswordHash: options.initPasswordHash }),
+          ...(options.sessionTtlMs === undefined ? {} : { sessionTtlMs: options.sessionTtlMs }),
+          ...(options.authFailDelaysMs === undefined
+            ? {}
+            : { authFailDelaysMs: options.authFailDelaysMs }),
+        })
+      : undefined;
+
+  if (serverAuth !== undefined) {
+    await serverAuth.initialize();
+  }
+
+  const uploadManager =
+    runtimeMode === 'server'
+      ? new UploadManager({
+          now,
+          maxUploadFileBytes,
+          ...(options.maxStorageBytes === undefined
+            ? {}
+            : { maxStorageBytes: options.maxStorageBytes }),
+          ...(options.getAvailableDiskBytes === undefined
+            ? {}
+            : { getAvailableDiskBytes: options.getAvailableDiskBytes }),
+          ...(options.orphanMaxAgeMs === undefined
+            ? {}
+            : { orphanMaxAgeMs: options.orphanMaxAgeMs }),
+        })
+      : undefined;
 
   const hub = new EventHub();
   const media = new MediaSession();
@@ -71,7 +136,32 @@ export async function createStudioServer(options: StudioServerOptions): Promise<
     ...(options.backgroundDerivation === undefined
       ? {}
       : { backgroundDerivation: options.backgroundDerivation }),
+    ...(runtimeMode === 'server' && webRoot !== undefined
+      ? {
+          onPublished: ({ root: projectRoot, publishId, locales }) =>
+            syncReleaseToWebRoot({
+              projectRoot,
+              webRoot,
+              publishId,
+              locales,
+              keepReleases,
+              now,
+              linkAdapter: releaseLinkAdapter,
+            }),
+        }
+      : {}),
   });
+
+  if (runtimeMode === 'server') {
+    // server 模式启动即内部打开并钉死唯一项目根目录（ADR-0097）。
+    const opened = await service.open(root);
+    if (!opened.ok) {
+      throw new Error(`自托管模式打开项目失败（${root}）：${opened.errorKind}`);
+    }
+    if (uploadManager !== undefined) {
+      await uploadManager.cleanupOrphans(root);
+    }
+  }
 
   const server = createServer((req, res) => {
     // 防御：任何一边的 socket 错误都不允许变成未捕获异常（进程崩溃 = 正在编辑的人遭殃）。
@@ -84,6 +174,14 @@ export async function createStudioServer(options: StudioServerOptions): Promise<
       media,
       startedAt,
       version: STUDIO_VERSION,
+      runtimeMode,
+      authMode,
+      uiBasePrefix,
+      releaseLinkAdapter,
+      ...(options.adminOrigin === undefined ? {} : { adminOrigin: options.adminOrigin }),
+      ...(serverAuth === undefined ? {} : { serverAuth }),
+      ...(uploadManager === undefined ? {} : { uploadManager }),
+      ...(webRoot === undefined ? {} : { webRoot }),
       ...(uiDir === undefined ? {} : { uiDir }),
     };
     handleRequest(req, res, deps).catch((error: unknown) => {
@@ -99,28 +197,64 @@ export async function createStudioServer(options: StudioServerOptions): Promise<
 
   const port = await new Promise<number>((resolvePort, rejectPort) => {
     server.once('error', rejectPort);
-    // host 写死 127.0.0.1：本机服务不上局域网（§11.2），不提供任何改绑的口子。
-    server.listen(options.port ?? 0, '127.0.0.1', () => {
+    // 桌面模式恒监听 127.0.0.1；仅 server 模式允许按 host 绑定容器内网桥接地址。
+    server.listen(options.port ?? 0, listenHost, () => {
       const address = server.address();
       resolvePort(typeof address === 'object' && address !== null ? address.port : 0);
     });
   });
 
-  await writeSessionFile(root, { token, pid: process.pid, startedAt, port });
+  if (authMode === 'desktop-token') {
+    await writeSessionFile(root, { token, pid: process.pid, startedAt, port });
+  }
   watcher.start(root);
 
+  let orphanTimer: NodeJS.Timeout | null = null;
+  if (runtimeMode === 'server' && uploadManager !== undefined) {
+    const intervalMs = options.orphanCleanupIntervalMs ?? DEFAULT_ORPHAN_CLEANUP_INTERVAL_MS;
+    orphanTimer = setInterval(() => {
+      void uploadManager.cleanupOrphans(root).catch(() => undefined);
+    }, intervalMs);
+    orphanTimer.unref();
+  }
+
+  const displayHost =
+    listenHost === '0.0.0.0' || listenHost === '::'
+      ? '127.0.0.1'
+      : listenHost.includes(':') && !listenHost.startsWith('[')
+        ? `[${listenHost}]`
+        : listenHost;
+
+  let closed = false;
   return {
     token,
     port,
-    url: `http://127.0.0.1:${String(port)}`,
+    url: `http://${displayHost}:${String(port)}`,
     startedAt,
-    close: () => closeServer(server, watcher, hub),
+    close: async () => {
+      if (closed) {
+        return;
+      }
+      closed = true;
+      await closeServer(server, watcher, hub, orphanTimer);
+    },
   };
 }
 
-async function closeServer(server: Server, watcher: ProjectWatcher, hub: EventHub): Promise<void> {
+async function closeServer(
+  server: Server,
+  watcher: ProjectWatcher,
+  hub: EventHub,
+  orphanTimer: NodeJS.Timeout | null,
+): Promise<void> {
+  if (orphanTimer !== null) {
+    clearInterval(orphanTimer);
+  }
   watcher.stop();
   hub.closeAll();
+  if (!server.listening) {
+    return;
+  }
   await new Promise<void>((resolveClose, rejectClose) => {
     server.close((error) => {
       if (error === undefined) {

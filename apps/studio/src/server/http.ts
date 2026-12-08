@@ -61,16 +61,27 @@ export function readJsonBody(req: IncomingMessage): Promise<JsonBodyResult> {
   });
 }
 
-function writeJson(res: ServerResponse, status: number, body: unknown): void {
+function writeJson(
+  res: ServerResponse,
+  status: number,
+  body: unknown,
+  extraHeaders?: Readonly<Record<string, string | readonly string[]>>,
+): void {
   if (res.writableEnded) {
     return;
   }
   const payload = JSON.stringify(body);
-  res.writeHead(status, {
+  const headers: Record<string, string | string[]> = {
     'content-type': 'application/json; charset=utf-8',
     'cache-control': 'no-store',
-    'content-length': Buffer.byteLength(payload),
-  });
+    'content-length': String(Buffer.byteLength(payload)),
+  };
+  if (extraHeaders !== undefined) {
+    for (const [key, value] of Object.entries(extraHeaders)) {
+      headers[key] = typeof value === 'string' ? value : [...value];
+    }
+  }
+  res.writeHead(status, headers);
   res.end(payload);
 }
 
@@ -78,8 +89,17 @@ export function sendEnvelope(res: ServerResponse, envelope: StudioEnvelope, stat
   writeJson(res, status, envelope);
 }
 
+export function sendEnvelopeWithHeaders(
+  res: ServerResponse,
+  envelope: StudioEnvelope,
+  status: number,
+  headers: Readonly<Record<string, string | readonly string[]>>,
+): void {
+  writeJson(res, status, envelope, headers);
+}
+
 export function sendTransportFailure(res: ServerResponse, failure: TransportFailure): void {
-  writeJson(res, failure.status, failure.body);
+  writeJson(res, failure.status, failure.body, failure.headers);
 }
 
 /** 路由未命中/方法不对（404）的统一响应体。 */

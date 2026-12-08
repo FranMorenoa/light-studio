@@ -248,6 +248,12 @@ export interface StudioServiceOptions {
    * e2e 默认开；单测传 false 保持确定性（补全由用例显式调 completePublicVariants 验证）。
    */
   readonly backgroundDerivation?: boolean;
+  /** 自托管模式发布成功后的原子挂载钩子（将 `dist/` 同步至 `PSB_WEB_ROOT`）。 */
+  readonly onPublished?: (info: {
+    readonly root: string;
+    readonly publishId: string;
+    readonly locales: readonly string[];
+  }) => Promise<{ readonly ok: true } | { readonly ok: false; readonly errorKind: string }>;
 }
 
 import { StudioMigration } from './migration.js';
@@ -377,6 +383,11 @@ export class StudioService {
   /** 路由层据此决定导入成功后是否 fire-and-forget 后台补全（默认开）。 */
   get backgroundDerivation(): boolean {
     return this.options.backgroundDerivation !== false;
+  }
+
+  /** 当前任务队列正在跑的任务类型（`build` / `publish` / `null`）。 */
+  get runningTaskKind(): 'build' | 'publish' | null {
+    return this.options.runner.runningKind;
   }
 
   /** —— POST /api/open —— */
@@ -630,6 +641,16 @@ export class StudioService {
       });
       const value = outcome.value;
       if (isPublishValue(value)) {
+        if (this.options.onPublished !== undefined) {
+          const synced = await this.options.onPublished({
+            root,
+            publishId: value.publishId,
+            locales: value.locales,
+          });
+          if (!synced.ok) {
+            return { ok: false, errorKind: synced.errorKind, publish: true };
+          }
+        }
         return {
           ok: true,
           publish: true,
@@ -1435,6 +1456,7 @@ function isBuildValue(value: unknown): value is BuildValueLike {
 
 /** `runPublish` 成功值里服务层要用的字段（commands/publish.ts 的返回形状）。 */
 interface PublishValueLike {
+  readonly publishId: string;
   readonly buildId: string;
   readonly locales: readonly string[];
   readonly artifacts: readonly { readonly dir: string }[];
