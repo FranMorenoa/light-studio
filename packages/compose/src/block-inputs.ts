@@ -1,6 +1,7 @@
 import type {
   Asset,
   Binding,
+  BindingItemOverride,
   BlockEntityReference,
   BlockInputContract,
   BlockInstance,
@@ -8,6 +9,7 @@ import type {
   CatalogEntry,
   ComposedImage,
   Diagnostic,
+  LinkTarget,
   PageV2,
   ResolveBlockOptions,
   ResolvedBlockLink,
@@ -104,6 +106,11 @@ function image(context: BlockInputContext, assetId: string): ComposedImage | nul
     context.options.locale,
     context.snapshot.project.site.sourceLocale,
   );
+  const locationName = localized(
+    asset.locationName ?? {},
+    context.options.locale,
+    context.snapshot.project.site.sourceLocale,
+  );
   const paramsEnabled = context.snapshot.project.settings.params.enabled;
   const exif = paramsEnabled ? publicExif(asset.exif) : null;
   const params = paramsEnabled ? asset.params.map((item) => ({ ...item })) : [];
@@ -115,6 +122,7 @@ function image(context: BlockInputContext, assetId: string): ComposedImage | nul
     alt: asset.title,
     files,
     text,
+    ...(locationName === '' ? {} : { locationName }),
     exif,
     params,
   };
@@ -127,6 +135,7 @@ function image(context: BlockInputContext, assetId: string): ComposedImage | nul
   context.dependencies.add('content', `content/assets/${asset.id}/alt`, asset.title);
   context.dependencies.add('content', `content/assets/${asset.id}/meta`, {
     text,
+    locationName,
     exif,
     params,
   });
@@ -390,33 +399,191 @@ export function legacyCatalogMetadata(
   return metadata;
 }
 
+function parseTimestamp(raw: string | null | undefined): number | null {
+  if (typeof raw !== 'string' || raw === '') return null;
+  const ms = Date.parse(raw);
+  return Number.isFinite(ms) ? ms : null;
+}
+
+function workSortTimestamp(context: BlockInputContext, workId: string): number | null {
+  const rawWork = context.snapshot.works.find((candidate) => candidate.id === workId);
+  if (rawWork === undefined) return null;
+  const coverId =
+    rawWork.kind === 'single' ? rawWork.assetId : (rawWork.coverAssetId ?? rawWork.members[0]);
+  const coverAsset =
+    coverId === undefined
+      ? undefined
+      : context.snapshot.assets.find((candidate) => candidate.id === coverId);
+  return parseTimestamp(coverAsset?.exif?.capturedAt) ?? parseTimestamp(rawWork.createdAt);
+}
+
+function applyImageOverride(
+  context: BlockInputContext,
+  img: ComposedImage,
+  overrides?: Readonly<Record<string, BindingItemOverride>>,
+): ComposedImage {
+  const override = overrides?.[img.assetId];
+  if (override === undefined) return img;
+  const { locale } = context.options;
+  const { sourceLocale } = context.snapshot.project.site;
+  const titleOverride = override.title ? localized(override.title, locale, sourceLocale) : '';
+  const textOverride = override.text ? localized(override.text, locale, sourceLocale) : '';
+  const locationNameOverride = override.locationName
+    ? localized(override.locationName, locale, sourceLocale)
+    : '';
+  if (titleOverride === '' && textOverride === '' && locationNameOverride === '') return img;
+  return {
+    ...img,
+    ...(titleOverride === '' ? {} : { titleOverride }),
+    ...(textOverride === '' ? {} : { textOverride }),
+    ...(locationNameOverride === '' ? {} : { locationNameOverride }),
+  };
+}
+
+function applyWorkOverrides(
+  context: BlockInputContext,
+  work: ResolvedBlockWork,
+  overrides?: Readonly<Record<string, BindingItemOverride>>,
+): ResolvedBlockWork {
+  if (overrides === undefined) return work;
+  const { locale } = context.options;
+  const { sourceLocale } = context.snapshot.project.site;
+  const workOverride = overrides[work.id];
+  const titleOverride = workOverride?.title
+    ? localized(workOverride.title, locale, sourceLocale)
+    : '';
+  const textOverride = workOverride?.text ? localized(workOverride.text, locale, sourceLocale) : '';
+  const images = work.images.map((item) => applyImageOverride(context, item, overrides));
+  const cover = work.cover === null ? null : applyImageOverride(context, work.cover, overrides);
+  return {
+    ...work,
+    ...(titleOverride === '' ? {} : { title: titleOverride }),
+    ...(textOverride === '' ? {} : { text: textOverride }),
+    images,
+    cover,
+  };
+}
+
+export function resolveLinkTarget(context: BlockInputContext, target: LinkTarget): string | null {
+  if (target.type === 'external') {
+    const valid = isSafeExternalUrl(target.url);
+    if (!valid) missing(context, 'external', target.url);
+    return valid ? target.url : null;
+  }
+  const entityId = target.type === 'work' ? target.workId : target.pageId;
+  reference(context, target.type === 'work' ? 'work' : 'page', entityId);
+  const entity =
+    target.type === 'work'
+      ? context.snapshot.works.find((work) => work.id === entityId)
+      : context.snapshot.pages.find((page) => page.id === entityId);
+  let valid =
+    entity !== undefined &&
+    !entity.withdrawn &&
+    !(
+      target.type === 'work' ? context.snapshot.exclude?.workIds : context.snapshot.exclude?.pageIds
+    )?.includes(entityId);
+  context.dependencies.add(
+    'content',
+    `content/${target.type === 'work' ? 'works' : 'pages'}/${entityId}/link-visible`,
+    valid,
+  );
+  if (target.type === 'block-anchor') {
+    reference(context, 'instance', target.instanceId, target.pageId);
+    const targetPage = context.snapshot.pages.find((page) => page.id === target.pageId);
+    valid =
+      valid &&
+      targetPage?.layout.blocks.some((block) => block.instanceId === target.instanceId) === true;
+    context.dependencies.add(
+      'content',
+      `content/pages/${target.pageId}/anchors/${target.instanceId}`,
+      valid,
+    );
+  }
+  if (!valid)
+    missing(context, target.type, target.type === 'block-anchor' ? target.instanceId : entityId);
+  const address = valid ? href(context, entityId) : null;
+  return address === null
+    ? null
+    : `${address}${target.type === 'block-anchor' ? `#block-${target.instanceId}` : ''}`;
+}
+
 export function resolveBinding(
   context: BlockInputContext,
   binding: Binding,
   contract: Pick<BlockInputContract, 'expand'>,
-): { value: unknown; count: number } {
+): { value: unknown; count: number; format?: 'plain' | 'rich' } {
   switch (binding.type) {
-    case 'collection':
-    case 'works': {
-      const workIds =
-        binding.type === 'works'
-          ? binding.workIds
-          : collectionWorks(context, binding.collectionId, binding.includeDescendants);
-      const value = [...new Set(workIds)]
-        .map((id) => workView(context, id, contract.expand ?? 'cover'))
+    case 'collection': {
+      const expand = binding.expand ?? contract.expand ?? 'cover';
+      const workIds = collectionWorks(context, binding.collectionId, binding.includeDescendants);
+      let works = [...new Set(workIds)]
+        .map((id) => workView(context, id, expand))
         .filter((work): work is ResolvedBlockWork => work !== null);
+      const sortBy = binding.sortBy ?? 'collection';
+      if (sortBy === 'captured-desc' || sortBy === 'captured-asc') {
+        const timestamps = new Map(
+          works.map((work) => {
+            const ts = workSortTimestamp(context, work.id);
+            context.dependencies.add('content', `content/works/${work.id}/sort-captured-at`, ts);
+            return [work.id, ts] as const;
+          }),
+        );
+        works = [...works].sort((left, right) => {
+          const leftTs = timestamps.get(left.id) ?? null;
+          const rightTs = timestamps.get(right.id) ?? null;
+          if (leftTs === null && rightTs === null) {
+            return left.id < right.id ? -1 : left.id > right.id ? 1 : 0;
+          }
+          if (leftTs === null) return 1;
+          if (rightTs === null) return -1;
+          const diff = sortBy === 'captured-desc' ? rightTs - leftTs : leftTs - rightTs;
+          if (diff !== 0) return diff;
+          return left.id < right.id ? -1 : left.id > right.id ? 1 : 0;
+        });
+      } else if (sortBy === 'title-asc') {
+        works = [...works].sort(
+          (left, right) =>
+            left.title.localeCompare(right.title, context.options.locale) ||
+            (left.id < right.id ? -1 : left.id > right.id ? 1 : 0),
+        );
+      }
+      if (binding.limit !== undefined) {
+        works = works.slice(0, binding.limit);
+      }
+      const value = works.map((work) => applyWorkOverrides(context, work, binding.itemOverrides));
       return {
         value,
         count: value.reduce(
-          (count, work) => count + (contract.expand === 'members' ? work.images.length : 1),
+          (count, work) => count + (expand === 'members' ? work.images.length : 1),
+          0,
+        ),
+      };
+    }
+    case 'works': {
+      const expand = binding.expand ?? contract.expand ?? 'cover';
+      let works = [...new Set(binding.workIds)]
+        .map((id) => workView(context, id, expand))
+        .filter((work): work is ResolvedBlockWork => work !== null);
+      if (binding.limit !== undefined) {
+        works = works.slice(0, binding.limit);
+      }
+      const value = works.map((work) => applyWorkOverrides(context, work, binding.itemOverrides));
+      return {
+        value,
+        count: value.reduce(
+          (count, work) => count + (expand === 'members' ? work.images.length : 1),
           0,
         ),
       };
     }
     case 'assets': {
-      const value = binding.assetIds
+      let images = binding.assetIds
         .map((id) => image(context, id))
         .filter((item): item is ComposedImage => item !== null);
+      if (binding.limit !== undefined) {
+        images = images.slice(0, binding.limit);
+      }
+      const value = images.map((item) => applyImageOverride(context, item, binding.itemOverrides));
       return { value, count: value.length };
     }
     case 'text': {
@@ -425,7 +592,11 @@ export function resolveBinding(
         context.options.locale,
         context.snapshot.project.site.sourceLocale,
       );
-      return { value, count: value === '' ? 0 : 1 };
+      return {
+        value,
+        count: value === '' ? 0 : 1,
+        ...(binding.format === undefined ? {} : { format: binding.format }),
+      };
     }
     case 'entity-field': {
       const value = entityField(context, binding);
@@ -466,61 +637,12 @@ export function resolveBinding(
           context.options.locale,
           context.snapshot.project.site.sourceLocale,
         );
-        if (target.type === 'external') {
-          const valid = isSafeExternalUrl(target.url);
-          if (!valid) missing(context, 'external', target.url);
-          return {
-            label,
-            target,
-            href: valid ? target.url : null,
-          };
-        }
-        const entityId = target.type === 'work' ? target.workId : target.pageId;
-        reference(context, target.type === 'work' ? 'work' : 'page', entityId);
-        const entity =
-          target.type === 'work'
-            ? context.snapshot.works.find((work) => work.id === entityId)
-            : context.snapshot.pages.find((page) => page.id === entityId);
-        let valid =
-          entity !== undefined &&
-          !entity.withdrawn &&
-          !(
-            target.type === 'work'
-              ? context.snapshot.exclude?.workIds
-              : context.snapshot.exclude?.pageIds
-          )?.includes(entityId);
-        context.dependencies.add(
-          'content',
-          `content/${target.type === 'work' ? 'works' : 'pages'}/${entityId}/link-visible`,
-          valid,
-        );
-        if (target.type === 'block-anchor') {
-          reference(context, 'instance', target.instanceId, target.pageId);
-          const targetPage = context.snapshot.pages.find((page) => page.id === target.pageId);
-          valid =
-            valid &&
-            targetPage?.layout.blocks.some((block) => block.instanceId === target.instanceId) ===
-              true;
-          context.dependencies.add(
-            'content',
-            `content/pages/${target.pageId}/anchors/${target.instanceId}`,
-            valid,
-          );
-        }
-        if (!valid)
-          missing(
-            context,
-            target.type,
-            target.type === 'block-anchor' ? target.instanceId : entityId,
-          );
-        const address = valid ? href(context, entityId) : null;
+        const resolvedHref = resolveLinkTarget(context, target);
         return {
           label,
           target,
-          href:
-            address === null
-              ? null
-              : `${address}${target.type === 'block-anchor' ? `#block-${target.instanceId}` : ''}`,
+          href: resolvedHref,
+          ...(entry.role === undefined ? {} : { role: entry.role }),
         };
       });
       return { value, count: value.length };

@@ -10,6 +10,7 @@
  */
 
 import {
+  BlockClickActionSchema,
   BlockSlugSchema,
   ExactVersionSchema,
   PageKindSchema,
@@ -29,17 +30,21 @@ import type { BlockBundle, BlockRef } from './block-load.js';
 import {
   ContentRequirementsSchema,
   ParamsNodeSchema,
+  VariantHeaderSchema,
   validateBlockManifestStructure,
   validateParamsValue,
   type BlockManifest,
 } from './block-manifest.js';
 import { parseBlockContentMarkers } from './block-markers.js';
+import { hasNestedInteractiveNode } from './block-render.js';
 import { diagnostic } from './diagnostics.js';
 import {
   BLOCK_MANIFEST_FILE,
   BLOCK_RESOURCE_MANIFEST_VERSION,
   BLOCK_RESOURCE_RENDER_CONTRACT_VERSION,
   ProvenanceSchema,
+  SUPPORTED_BLOCK_RENDER_CONTRACT_VERSIONS,
+  SupportedBlockRenderContractVersionSchema,
   computeFileSha256,
   computeManifestDigest,
 } from './family.js';
@@ -92,6 +97,7 @@ const ProjectInputSchema = z
     localizable: z.boolean(),
     expand: z.enum(['cover', 'members']).optional(),
     fields: z.array(BlockSlugSchema).optional(),
+    richText: z.boolean().optional(),
   })
   .strict();
 
@@ -123,6 +129,8 @@ const ProjectVariantSchema = z
       })
       .strict()
       .optional(),
+    header: VariantHeaderSchema.optional(),
+    defaultClickAction: BlockClickActionSchema.optional(),
     fallback: z.string().min(1).nullable().optional(),
   })
   .strict();
@@ -130,7 +138,7 @@ const ProjectVariantSchema = z
 const ProjectBlockManifestSchema = z
   .object({
     manifestVersion: z.literal(1),
-    renderContractVersion: z.literal(3),
+    renderContractVersion: SupportedBlockRenderContractVersionSchema,
     id: BlockSlugSchema,
     version: ExactVersionSchema,
     styleFamilyId: BlockSlugSchema.optional(),
@@ -283,7 +291,7 @@ function validateHtmlMarkers(html: string): boolean {
       if (current === null || current.name !== name) return false;
       const body = html.slice(current.bodyStart, start);
       const stripped = body.replace(
-        /\{\{(?:link\.(?:href|label)|(?:text|paragraphs|link)\.[a-z0-9._-]+)\}\}/g,
+        /\{\{(?:link\.(?:href|label|role)|(?:text|paragraphs|richtext)\.[a-z0-9._-]+|link\.[a-z0-9._-]+?(?:\.(?:label|href|role))?)\}\}/g,
         '',
       );
       if (stripped.includes('{{') || stripped.includes('}}')) return false;
@@ -300,8 +308,9 @@ function validateHtmlMarkers(html: string): boolean {
     cursor = span.end;
   }
   masked += html.slice(cursor);
-  const withoutNamed = masked.replace(/\{\{(text|paragraphs|link)\.([a-z0-9._-]+)\}\}/g, (marker) =>
-    ' '.repeat(marker.length),
+  const withoutNamed = masked.replace(
+    /\{\{(?:(text|paragraphs|richtext)\.([a-z0-9._-]+)|link\.([a-z0-9._-]+?)(?:\.(label|href|role))?)\}\}/g,
+    (marker) => ' '.repeat(marker.length),
   );
   if (withoutNamed.includes('{{')) {
     return parseBlockContentMarkers(withoutNamed) !== null;
@@ -376,6 +385,13 @@ function validateCustomHtml(
     return {
       ok: false,
       diagnostic: blockResource(manifestPath, blockId, resourcePath, failureReason),
+    };
+  }
+
+  if (hasNestedInteractiveNode(fragment)) {
+    return {
+      ok: false,
+      diagnostic: blockResource(manifestPath, blockId, resourcePath, 'nested-interactive'),
     };
   }
 
@@ -643,7 +659,7 @@ async function readProjectBlockVariantsInternal(
   }
   if (
     typeof loose.renderContractVersion === 'number' &&
-    loose.renderContractVersion !== BLOCK_RESOURCE_RENDER_CONTRACT_VERSION
+    !SUPPORTED_BLOCK_RENDER_CONTRACT_VERSIONS.includes(loose.renderContractVersion as 3 | 4)
   ) {
     return {
       ok: false,
@@ -856,6 +872,10 @@ async function readProjectBlockVariantsInternal(
         : { contentRequirements: variant.contentRequirements }),
       ...(variant.capabilities === undefined ? {} : { capabilities: variant.capabilities }),
       ...(variant.layoutBehavior === undefined ? {} : { layoutBehavior: variant.layoutBehavior }),
+      ...(variant.header === undefined ? {} : { header: variant.header }),
+      ...(variant.defaultClickAction === undefined
+        ? {}
+        : { defaultClickAction: variant.defaultClickAction }),
       ...(variant.fallback === undefined ? {} : { fallback: variant.fallback }),
     });
 
@@ -872,7 +892,7 @@ async function readProjectBlockVariantsInternal(
   const manifestSha256 = computeFileSha256(manifestBytes);
   const manifestWithoutDigest = {
     manifestVersion: 1 as const,
-    renderContractVersion: 3 as const,
+    renderContractVersion: parsedManifest.renderContractVersion,
     id: parsedManifest.id,
     version: parsedManifest.version,
     styleFamilyId: parsedManifest.styleFamilyId ?? 'project',
@@ -1201,6 +1221,10 @@ export function projectBlockResourceView(loaded: ProjectLoadedBlock): BlockResou
     pageKinds: [...manifest.pageKinds],
     inputs: structuredClone(manifest.inputs),
     contentRequirements: structuredClone(variant.contentRequirements ?? {}),
+    ...(variant.header === undefined ? {} : { header: structuredClone(variant.header) }),
+    ...(variant.defaultClickAction === undefined
+      ? {}
+      : { defaultClickAction: variant.defaultClickAction }),
     files,
     resolveParams(params: Params) {
       if (schema === undefined) {

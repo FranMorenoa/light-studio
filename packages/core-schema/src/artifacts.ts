@@ -212,6 +212,14 @@ export interface ComposedImage {
   files: AssetArtifactFile[];
   /** 本地化照片说明（Asset.text 按构建语言回退）；可选以向后兼容旧构造。 */
   text?: string;
+  /** 作者填写地点名称（Asset.locationName 按构建语言回退）；可选。 */
+  locationName?: string;
+  /** 板块局部 itemOverrides 覆写的标题；可选。 */
+  titleOverride?: string;
+  /** 板块局部 itemOverrides 覆写的图注；可选。 */
+  textOverride?: string;
+  /** 板块局部 itemOverrides 覆写的地点名称；可选。 */
+  locationNameOverride?: string;
   /** 相机参数摘要（location 强制脱敏为 null）；可选以向后兼容旧构造。 */
   exif?: ExifSummary | null;
   /** 照片可读参数列表（受 settings.params.enabled 控制）；可选以向后兼容旧构造。 */

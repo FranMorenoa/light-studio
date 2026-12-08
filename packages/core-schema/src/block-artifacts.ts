@@ -6,11 +6,12 @@ import type {
   Sha256Hex,
   SourceFingerprintScope,
 } from './artifacts.js';
-import type { Binding, BlockInstance, Params } from './block.js';
+import type { Binding, BlockInstance, LinkTarget, Params } from './block.js';
 import type { Collection } from './collection.js';
 import type { Diagnostic } from './diagnostics.js';
 import type { PageKind, PageV2 } from './page.js';
 import type { ProjectV2 } from './project.js';
+import type { BlockClickAction, BlockSurface, HeadingPresetId, LinkRole } from './theme.js';
 import type { Work } from './work.js';
 
 export interface BlockInputContract {
@@ -21,6 +22,7 @@ export interface BlockInputContract {
   readonly localizable: boolean;
   readonly expand?: 'cover' | 'members' | undefined;
   readonly fields?: readonly string[] | undefined;
+  readonly richText?: boolean | undefined;
 }
 
 export interface BlockContentRequirement {
@@ -37,6 +39,12 @@ export interface BlockContentRequirement {
   readonly overflow?: string | undefined;
   readonly empty?: string | undefined;
   readonly insufficient?: string | undefined;
+  readonly capacityMode?: 'fixed' | 'flexible' | 'stream' | undefined;
+  readonly recommendedRange?: readonly [number, number] | undefined;
+  readonly allowUserLimit?: boolean | undefined;
+  readonly preferredAspect?: 'any' | 'landscape' | 'portrait' | 'square' | 'wide' | undefined;
+  readonly requiresExifDate?: boolean | undefined;
+  readonly requiresPairedCompare?: boolean | undefined;
 }
 
 export interface BlockResourceView {
@@ -53,6 +61,14 @@ export interface BlockResourceView {
   readonly pageKinds: readonly PageKind[];
   readonly inputs: readonly BlockInputContract[];
   readonly contentRequirements: Readonly<Record<string, BlockContentRequirement>>;
+  readonly header?:
+    | {
+        readonly suppressesPageHeading?: boolean | undefined;
+        readonly hasHeadingSlot?: boolean | undefined;
+        readonly defaultPreset?: HeadingPresetId | undefined;
+      }
+    | undefined;
+  readonly defaultClickAction?: BlockClickAction | undefined;
   readonly files: readonly ScopedSourceFile[];
   readonly resolveParams: (
     params: Params,
@@ -111,12 +127,14 @@ export interface ResolvedBlockLink {
   readonly label: string;
   readonly target: Extract<Binding, { type: 'links' }>['entries'][number]['target'];
   readonly href: string | null;
+  readonly role?: LinkRole | undefined;
 }
 
 export interface ResolvedBlockInput {
   readonly type: Binding['type'] | 'legacy';
   readonly value: unknown;
   readonly count: number;
+  readonly format?: 'plain' | 'rich' | undefined;
   readonly status:
     'ready' | 'empty' | 'insufficient' | 'preferred-shortfall' | 'overflow' | 'missing';
   readonly acknowledgementDigest: string;
@@ -133,6 +151,9 @@ export interface ResolvedBlock {
   readonly familyDigest?: string;
   readonly params: Params;
   readonly inputs: Readonly<Record<string, ResolvedBlockInput>>;
+  readonly surface?: BlockSurface | undefined;
+  readonly clickAction?: BlockClickAction | undefined;
+  readonly blockLink?: { readonly target: LinkTarget; readonly href: string | null } | undefined;
   readonly state: 'ready' | 'neutral-empty' | 'neutral-insufficient' | 'blocked';
   readonly dependencies: BlockDependencySet;
   readonly inputDigest: string;

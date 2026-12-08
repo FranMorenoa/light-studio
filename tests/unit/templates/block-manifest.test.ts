@@ -80,13 +80,37 @@ describe('block manifest 结构校验', () => {
     });
   });
 
-  it('renderContractVersion 不是 3：version_unsupported', async () => {
+  it('renderContractVersion 支持 v3 与 v4 双版本，其它版本报 version_unsupported', async () => {
+    const v3 = await loadWith({
+      blocks: [
+        {
+          build: buildBlock(),
+          mutate: (m) => {
+            m.renderContractVersion = 3;
+          },
+        },
+      ],
+    });
+    expect(v3.ok).toBe(true);
+
+    const v4 = await loadWith({
+      blocks: [
+        {
+          build: buildBlock(),
+          mutate: (m) => {
+            m.renderContractVersion = 4;
+          },
+        },
+      ],
+    });
+    expect(v4.ok).toBe(true);
+
     const result = await loadWith({
       blocks: [
         {
           build: buildBlock(),
           mutate: (m) => {
-            m.renderContractVersion = 9 as unknown as 3;
+            m.renderContractVersion = 9 as unknown as 4;
           },
         },
       ],
@@ -95,7 +119,7 @@ describe('block manifest 结构校验', () => {
     if (result.ok) return;
     expect(result.diagnostics[0]).toMatchObject({
       code: 'block.version_unsupported',
-      params: { found: 9, supported: 3 },
+      params: { found: 9, supported: 4 },
     });
   });
 

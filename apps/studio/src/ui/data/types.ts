@@ -82,6 +82,227 @@ export interface HealthPayload {
 /** data-model.md §3 的 Localized（缺语言键回退 sourceLocale）。 */
 export type Localized<T> = Partial<Record<string, T>>;
 
+/** Stage 4 站点配色方案（ADR-0095 / ADR-0096，ui 层只读镜像）。 */
+export type SitePaletteIdView = 'darkroom' | 'cinema' | 'paper' | 'pure';
+export type SiteFontPairIdView = 'sans-modern' | 'serif-editorial' | 'mono-catalog';
+export type SiteRadiusTierIdView = 'sharp' | 'soft' | 'round';
+export type SiteButtonKitIdView =
+  | 'minimal-rail'
+  | 'serif-underline'
+  | 'editorial-pill'
+  | 'orb-arrow'
+  | 'curtain-fill'
+  | 'gallery-tag'
+  | 'monolith-slab'
+  | 'signal-dot-link';
+export type SiteScalePresetIdView = 'compact' | 'standard' | 'display';
+
+export interface SiteThemeView {
+  readonly palette?: SitePaletteIdView;
+  readonly fontPair?: SiteFontPairIdView;
+  readonly radiusTier?: SiteRadiusTierIdView;
+  readonly buttonKit?: SiteButtonKitIdView;
+  readonly scalePreset?: SiteScalePresetIdView;
+}
+
+export type HeadingGroupIdView = 'minimal' | 'editorial' | 'poster' | 'catalog';
+
+export type HeadingPresetIdView =
+  | 'light-subtitle-clean'
+  | 'light-section-tag'
+  | 'light-micro-footnote'
+  | 'lockup-minimal-stair'
+  | 'lockup-capsule-horizon'
+  | 'lockup-baseline'
+  | 'lockup-editorial'
+  | 'lockup-stagger'
+  | 'lockup-split'
+  | 'lockup-watermark'
+  | 'lockup-index-rail'
+  | 'lockup-monograph-folio'
+  | 'lockup-catalog-band'
+  | 'lockup-gallery-plinth'
+  | 'lockup-cinema-credit'
+  | 'lockup-asymmetric-folio'
+  | 'lockup-editorial-mast'
+  | 'lockup-duotone-stroke'
+  | 'lockup-superscript-index'
+  | 'lockup-diagonal-balance'
+  | 'lockup-band-backdrop'
+  | 'lockup-giant-scale-clash'
+  | 'lockup-kinetic-cascade'
+  | 'lockup-right-flush-monograph'
+  | 'lockup-crosshair-folio'
+  | 'lockup-inverted-slab'
+  | 'lockup-split-folio-serif'
+  | 'lockup-floating-index-tag'
+  | 'lockup-kunsthalle-poster'
+  | 'lockup-ledger-sheet'
+  | 'lockup-bookplate-hanging'
+  | 'lockup-widescreen-split';
+
+export type PageHeadingModeView = 'auto' | 'show' | 'hide';
+
+export type SurfaceToneIdView = 'follow' | 'base' | 'alt' | 'darkroom' | 'paper';
+export type SurfaceSpacingIdView = 'follow' | 'compact' | 'standard' | 'generous';
+export type SurfaceWidthIdView = 'follow' | 'standard' | 'wide' | 'full';
+export type SurfaceSeamIdView =
+  'follow' | 'whitespace' | 'hairline' | 'tone-shift' | 'soft-arc' | 'slant-cut' | 'paper-mist';
+
+export type ScrollTransitionIdView =
+  | 'none'
+  | 'stack-cover'
+  | 'curtain-reveal'
+  | 'soft-glow'
+  | 'micro-parallax'
+  | 'iris-open'
+  | 'diagonal-blade'
+  | 'louver-blinds'
+  | 'split-doors'
+  | 'focus-dissolve'
+  | 'horizon-wash'
+  | 'concentric-ripple'
+  | 'prism-diamond'
+  | 'film-advance';
+
+export interface BlockSurfaceView {
+  readonly tone?: SurfaceToneIdView;
+  readonly spacing?: SurfaceSpacingIdView;
+  readonly width?: SurfaceWidthIdView;
+  readonly seam?: SurfaceSeamIdView;
+  readonly scrollTransition?: ScrollTransitionIdView;
+}
+
+export type BlockClickActionView = 'lightbox' | 'work-detail' | 'link' | 'none';
+export type LinkRoleView = 'primary' | 'secondary' | 'link';
+
+export type LinkTargetView =
+  | Readonly<{ type: 'page'; pageId: string }>
+  | Readonly<{ type: 'work'; workId: string }>
+  | Readonly<{ type: 'block-anchor'; pageId: string; instanceId: string }>
+  | Readonly<{ type: 'external'; url: string }>;
+
+export interface LinkEntryView {
+  readonly label: Readonly<Record<string, string>>;
+  readonly target: LinkTargetView;
+  readonly role?: LinkRoleView;
+}
+
+export type CollectionSortByView = 'collection' | 'captured-desc' | 'captured-asc' | 'title-asc';
+
+export interface BindingItemOverrideView {
+  readonly title?: Localized<string>;
+  readonly text?: Localized<string>;
+  readonly locationName?: Localized<string>;
+}
+
+export type BindingView =
+  | Readonly<{
+      type: 'collection';
+      collectionId: string;
+      includeDescendants: boolean;
+      selection: 'all';
+      sortBy?: CollectionSortByView;
+      limit?: number;
+      expand?: 'cover' | 'members';
+      itemOverrides?: Readonly<Record<string, BindingItemOverrideView>>;
+    }>
+  | Readonly<{
+      type: 'works';
+      workIds: readonly string[];
+      expand?: 'cover' | 'members';
+      limit?: number;
+      itemOverrides?: Readonly<Record<string, BindingItemOverrideView>>;
+    }>
+  | Readonly<{
+      type: 'assets';
+      assetIds: readonly string[];
+      limit?: number;
+      itemOverrides?: Readonly<Record<string, BindingItemOverrideView>>;
+    }>
+  | Readonly<{
+      type: 'entity-field';
+      entity: 'site' | 'page' | 'work' | 'asset';
+      id?: string;
+      field: string;
+    }>
+  | Readonly<{
+      type: 'text';
+      value: Readonly<Record<string, string>>;
+      format?: 'plain' | 'rich';
+    }>
+  | Readonly<{
+      type: 'current-work';
+      fields: readonly string[];
+    }>
+  | Readonly<{
+      type: 'links';
+      entries: readonly LinkEntryView[];
+    }>;
+
+export interface BlockFallbackView {
+  readonly mode: 'neutral-insufficient';
+  readonly acknowledgedDigest: string;
+}
+
+export interface DesignBlockInstanceView {
+  readonly source: 'design';
+  readonly instanceId: string;
+  readonly blockId: string;
+  readonly blockVersion: string;
+  readonly variantId: string;
+  readonly family?: Readonly<{ id: string; version: string; digest: string }>;
+  readonly params: Readonly<Record<string, unknown>>;
+  readonly bindings: Readonly<Record<string, BindingView>>;
+  readonly fallbacks?: Readonly<Record<string, BlockFallbackView>>;
+  readonly surface?: BlockSurfaceView;
+  readonly clickAction?: BlockClickActionView;
+  readonly blockLink?: LinkTargetView;
+}
+
+export interface ProjectBlockInstanceView {
+  readonly source: 'project';
+  readonly instanceId: string;
+  readonly blockId: string;
+  readonly blockVersion: string;
+  readonly variantId: string;
+  readonly params: Readonly<Record<string, unknown>>;
+  readonly bindings: Readonly<Record<string, BindingView>>;
+  readonly fallbacks?: Readonly<Record<string, BlockFallbackView>>;
+  readonly surface?: BlockSurfaceView;
+  readonly clickAction?: BlockClickActionView;
+  readonly blockLink?: LinkTargetView;
+}
+
+export interface SystemBlockInstanceView {
+  readonly source: 'system';
+  readonly instanceId: string;
+  readonly blockId: 'system.legacy-module' | 'system.legacy-body';
+  readonly blockVersion: string;
+  readonly variantId: string;
+  readonly params: Readonly<Record<string, never>>;
+  readonly bindings: Readonly<Record<string, never>>;
+  readonly legacyPayload: string | Readonly<Record<string, unknown>>;
+}
+
+export type BlockInstanceView =
+  DesignBlockInstanceView | ProjectBlockInstanceView | SystemBlockInstanceView;
+
+export interface PageLayoutView {
+  readonly mode: 'blocks';
+  readonly blocks: readonly BlockInstanceView[];
+  readonly chrome: Readonly<{
+    navigation: 'auto' | 'neutral';
+    footer: 'auto' | 'neutral';
+  }>;
+  readonly originComposition?: Readonly<{
+    id: string;
+    version: string;
+    digest: string;
+  }>;
+  readonly pageHeading?: PageHeadingModeView;
+}
+
 export interface SiteView {
   readonly name: string;
   readonly author: string;
@@ -92,6 +313,7 @@ export interface SiteView {
   readonly favicon: string | null;
   readonly footer: Localized<string>;
   readonly basePath: string;
+  readonly theme?: SiteThemeView;
 }
 
 export interface ProjectView {
@@ -166,8 +388,30 @@ export interface PageSummaryView {
   readonly withdrawn: boolean;
 }
 
+/** EXIF 摘要视图（data-model.md §4；公开与状态投影中 `location` 恒为 null）。 */
+export interface ExifSummaryView {
+  readonly capturedAt: string | null;
+  readonly camera: string | null;
+  readonly lens: string | null;
+  readonly focalLength: string | null;
+  readonly aperture: string | null;
+  readonly shutter: string | null;
+  readonly iso: number | null;
+  readonly location: Readonly<{ lat: number; lon: number }> | null;
+  readonly readOk: boolean;
+}
+
+/** 可读参数条目视图（区分 EXIF 抽取与手工填报）。 */
+export interface ParamItemView {
+  readonly key: string;
+  readonly label: string;
+  readonly value: string;
+  readonly source: 'exif' | 'manual';
+}
+
 /**
- * 素材列表行（studio-http.md §3 的 `AssetSummary` 镜像，Wave 4 S1 落地）。
+ * 素材列表行（studio-http.md §3 的 `AssetSummary` 镜像，Wave 4 S1 落地；
+ * `importedAt`/`text`/`exif`/`params` 由 ADR-0094 补全，`locationName` 由 ADR-0095 补全）。
  * `path` 是相对项目根的 originalPath（导入后按内容寻址改名）。
  */
 export interface AssetSummaryView {
@@ -178,6 +422,11 @@ export interface AssetSummaryView {
   readonly height: number;
   readonly sha256: string;
   readonly title: string;
+  readonly importedAt?: string;
+  readonly text?: Localized<string>;
+  readonly exif?: ExifSummaryView | null;
+  readonly params?: readonly ParamItemView[];
+  readonly locationName?: Localized<string>;
 }
 
 /** `GET /api/content/asset/:id` 的 `usage`（works 反向查，studio-http.md §3）。 */
@@ -195,6 +444,11 @@ export interface AssetDetailPayload {
   readonly height: number;
   readonly sha256: string;
   readonly usage: AssetUsageView;
+  readonly importedAt?: string;
+  readonly text?: Localized<string>;
+  readonly exif?: ExifSummaryView | null;
+  readonly params?: readonly ParamItemView[];
+  readonly locationName?: Localized<string>;
 }
 
 /**
@@ -567,4 +821,87 @@ export interface TimelineCommitView {
 /** GET /api/timeline 的成功载荷（服务端固定最近 30 条；空仓为空数组）。 */
 export interface TimelinePayload {
   readonly commits: readonly TimelineCommitView[];
+}
+
+/** 自托管单人服务器后台模式：运行态与鉴权状态（ADR-0097）。 */
+export type RuntimeModeView = 'desktop' | 'server';
+export type AuthModeView = 'desktop-token' | 'server-session';
+
+/** `GET /api/auth/status` 载荷。 */
+export interface AuthStatusPayload {
+  readonly runtimeMode: RuntimeModeView;
+  readonly authMode: AuthModeView;
+  readonly initialized: boolean;
+  readonly authenticated: boolean;
+  readonly setupCodeRequired: boolean;
+  readonly lockRetryAfterSec?: number;
+}
+
+/** `POST /api/auth/setup` 请求。 */
+export interface SetupRequest {
+  readonly password: string;
+  readonly setupCode?: string;
+}
+
+/** `POST /api/auth/login` 请求。 */
+export interface LoginRequest {
+  readonly password: string;
+}
+
+/** `POST /api/upload/init` 请求。 */
+export interface UploadInitRequest {
+  readonly fileName: string;
+  readonly bytes: number;
+  readonly mime: string;
+  readonly totalChunks: number;
+  readonly chunkSize: number;
+  readonly sha256?: string;
+}
+
+/** `POST /api/upload/init` 成功载荷。 */
+export type UploadInitPayload =
+  | Readonly<{ status: 'duplicate'; existingAssetId: string }>
+  | Readonly<{
+      status?: 'ready';
+      uploadId: string;
+      chunkSize: number;
+      maxConcurrency: number;
+    }>;
+
+/** `POST /api/upload/:uploadId/commit` 请求。 */
+export interface UploadCommitRequest {
+  readonly createWorks?: boolean;
+}
+
+/** `POST /api/upload/:uploadId/commit` 成功载荷。 */
+export interface UploadCommitPayload {
+  readonly assetId: string;
+  readonly sha256: string;
+  readonly originalPath: string;
+  readonly workId: string | null;
+}
+
+/** `POST /api/publish/rollback` 请求。 */
+export interface PublishRollbackRequest {
+  readonly targetPublishId?: string;
+}
+
+/** `POST /api/publish/rollback` 成功载荷。 */
+export interface PublishRollbackPayload {
+  readonly publishId: string;
+  readonly previousPublishId: string | null;
+  readonly rolledBackAt: string;
+  readonly retainedReleases: readonly string[];
+}
+
+/** `POST /api/backup/archive` 请求。 */
+export interface BackupArchiveRequest {
+  readonly includeGit?: boolean;
+}
+
+/** `POST /api/backup/archive` 元信息载荷。 */
+export interface BackupArchivePayload {
+  readonly fileName: string;
+  readonly bytes: number;
+  readonly createdAt: string;
 }

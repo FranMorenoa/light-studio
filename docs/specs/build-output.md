@@ -3,11 +3,13 @@ title: 构建产物与指纹
 summary: dist 结构、manifest 字段、指纹算法、过期判断、预览与发布（G-08）
 status: frozen
 frozen: 2026-10-18
-updated: 2026-10-31
+updated: 2026-12-08
 sources:
   - docs/specs/data-model.md
   - docs/specs/project-layout.md
   - docs/ARCHITECTURE.md
+  - docs/adr/0096-render-contract-v4-and-site-chrome.md
+  - docs/adr/0097-self-hosted-single-admin-mode.md
 ---
 # 构建产物与指纹（G-08 · v1.0 已冻结）
 
@@ -412,3 +414,17 @@ W16 的新字段必须先在本文件确定落位，再由实现同步 `site-man
 
 1. 页面使用的 `source: 'project'` 自定义板块文件（`blocks/<blockId>/<version>/block.json`、`index.html`、`style.css` 与可选 `script.mjs`）均以实际内容 SHA-256 纳入页面与站点 `templates` scope 指纹；修改自定义板块任一文件后，`computeBlockPageFreshness` 与 `verifyFormalFreshness` 均识别 `templates` 过期并触发重建。
 2. 通过 AST 静态安全检查的 `script.mjs` 以 `'project-guarded'` 准入写入 `assets/<sha256>.mjs` 并由 `createEnhancementController` 引导加载；页面的 Content-Security-Policy 保持原严格策略不变。
+
+### Render Contract v4 产物与严格 CSP（ADR-0096 / D-289～D-290）
+
+1. **`SiteManifestV2.renderContractVersion`**：同时接受 `3` 与 `4`（`3 | 4`）；`compose` 的 `finalizeBlockManifest` 按快照真实契约版本写入并参与 `renderer` scope 指纹计算。
+2. **全站主题样式与跨块转场外置资源**：全站主题令牌（`StyleFamily.tokens` + `SiteV2.theme` + `buttonKit` + 32 套 `.psb-lockup`）、静态接缝 CSS 与页面级三段式滚动转场脚本均按内容摘要落盘为独立静态 `.css` 与 `.mjs` 文件（仅当页面至少存在一个 `scrollTransition !== 'none'` 的板块时才输出 `scroll-transitions.mjs`）。
+3. **零 `'unsafe-inline'` CSP 守卫**：绝不向页面注入内联 `<script>` 或 `<style>` 标签；静态块根 `style="..."` 内联属性全部哈希计入 `style-src-attr 'unsafe-hashes' ...`，运行时转场进度仅通过 CSSOM 样式属性更新，保持 `default-src 'none'; img-src 'self'; font-src 'self'; style-src-elem 'self'; script-src 'self'; connect-src 'none'` 严格策略不被放宽。
+
+### 自托管可选外置发布挂载层 `PSB_WEB_ROOT`（ADR-0097 / D-292）
+
+在个人自托管服务器模式（`runtimeMode: 'server'`）下，`<project>/dist/<locale>/` 的目录结构、`site-manifest.json`、`publish-record.json`、五 scope 指纹与本地导出 `POST /api/export` 不变量**全部保持不变**；在此之上可选启用面向反向代理（Nginx/Caddy）的服务器外置发布挂载层 `PSB_WEB_ROOT`：
+
+1. **三段式原子目录发布**：`runPublish` 完成检查与构建至 `<project>/dist/<locale>/` 后，服务器同步器将正式静态产物复制到同一文件系统挂载卷下的 `PSB_WEB_ROOT/releases/.staging-<publishId>/` 并核验核心文件完整性，重命名为 `releases/<publishId>/`，最后通过同卷原子符号链接替换（`symlink` + `rename`）将 `PSB_WEB_ROOT/current` 指向新版本，避免覆写撕裂窗口。
+2. **保留最近 `K` 版与瞬间回退**：默认保留最近 **`K = 3`** 个已上线版本（可由 `PSB_KEEP_RELEASES` 配置）；超出 `K` 版的更早版本目录在切换成功后清理，支持通过 `POST /api/publish/rollback` 在历史保留版本间原子切换。
+3. **只读静态托管**：反向代理仅只读挂载 `PSB_WEB_ROOT/current` 对公网提供 `/` 访问，不直接读取项目工作区 `.preview/` 或 `assets/originals/`。

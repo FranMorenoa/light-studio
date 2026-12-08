@@ -86,6 +86,10 @@ export function blockResourceView(
     pageKinds: [...manifest.pageKinds],
     inputs: structuredClone(manifest.inputs),
     contentRequirements: structuredClone(variant.contentRequirements ?? {}),
+    ...(variant.header === undefined ? {} : { header: structuredClone(variant.header) }),
+    ...(variant.defaultClickAction === undefined
+      ? {}
+      : { defaultClickAction: variant.defaultClickAction }),
     files:
       options.files ??
       bundle.files.map((file) => ({

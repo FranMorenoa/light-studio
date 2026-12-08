@@ -2,7 +2,7 @@
 title: 模板契约
 summary: 模板的身份、目录、插槽、令牌、图片与链接规则，以及换版式不丢内容的兼容性校验（G-05）
 status: frozen
-updated: 2026-11-08
+updated: 2026-12-08
 sources:
   - docs/ARCHITECTURE.md
   - docs/specs/data-model.md
@@ -11,6 +11,7 @@ sources:
   - docs/specs/diagnostics.md
   - docs/specs/README.md
   - ../../lnsylight-planning/prototypes/photography-site-builder/src/styles/tokens.css
+  - docs/adr/0096-render-contract-v4-and-site-chrome.md
 ---
 
 # 模板契约（G-05）
@@ -440,3 +441,55 @@ SSR 消费 S4 已核验的 items 有限标记和已解析内容；标记语法�
    - 使用 TypeScript AST 静态扫描器检查 UTF-8 合法性、32 KB 字节上限、语法正确性及单文件标准 ESM 导出 `init({ root, inputs, params, signal, reducedMotion })` 函数（禁止 `import`、`export ... from`、动态 `import()`、`import.meta`、`require`）；
    - 严格拦截联网 API（`fetch`、`XMLHttpRequest`、`WebSocket`、`EventSource`、`sendBeacon` 等）、动态执行（`eval`、`Function`、字符串参数定时器、原型链逃逸）、存储读写（`cookie`、`localStorage`、`sessionStorage`、`indexedDB` 等）、高危 DOM/跨页操作（`innerHTML`、`outerHTML`、`insertAdjacentHTML`、`document.write`/`writeln`、`window.open`、全局 `location`、危险标签/属性动态构造）及下标/解构/别名绕过；
    - 运行时初始化、异步拒绝或清理抛错时，由 `createEnhancementController` 自动中断监听、恢复完整静态 SSR DOM 并显示中性状态提示，保持严格 Content-Security-Policy 不放宽。
+
+---
+
+## 17. 阶段四增补：板块资源契约 v4（ADR-0096）
+
+本节由 [ADR-0096](../adr/0096-render-contract-v4-and-site-chrome.md)（`D-289`～`D-291`）授权，扩展 §16 板块资源契约至 **Render Contract v4**（`BLOCK_RESOURCE_RENDER_CONTRACT_VERSION = 4`），同时**向后兼容加载 v3 与 v4 清单**（`3 | 4`），确保既有 `folio-paper` / `folio-gallery` 与历史夹具继续零修改通过。
+
+### 17.1 清单结构、UI 元数据与三类内容门槛
+
+1. **双版本准入**：`FamilyManifestSchema`、`BlockManifestSchema` 与 `ProjectBlockManifestSchema` 均接受 `renderContractVersion: 3 | 4`。
+2. **`ParamsNodeSchema` UI 元数据**：全部参数节点可选携带中文工作台 UI 元数据：`title?: Localized<string>`、`description?: Localized<string>`、`uiGroup?: BlockSlug`、`widget?: 'toggle' | 'select' | 'segmented' | 'slider' | 'number' | 'text' | 'palette' | 'header-preset'`、`step?: number (>0)`、`unit?: string`。
+3. **`InputSchema.richText`**：`InputSchema` 与 `ProjectInputSchema` 增加可选 `richText?: boolean`（缺省为纯文本）。
+4. **`ContentRequirementsSchema` 三类容量与前置门槛**：
+   - `capacityMode?: 'fixed' | 'flexible' | 'stream'`（固定结构位 / 弹性展陈 / 流式长画廊）
+   - `recommendedRange?: [number, number]`（校验 `recommendedRange[0] <= recommendedRange[1]`）
+   - `allowUserLimit?: boolean`
+   - `preferredAspect?: 'any' | 'landscape' | 'portrait' | 'square' | 'wide'`
+   - `requiresExifDate?: boolean`
+   - `requiresPairedCompare?: boolean`
+5. **`VariantSchema` 头部与默认交互**：增加可选 `header?: { suppressesPageHeading?: boolean, hasHeadingSlot?: boolean, defaultPreset?: HeadingPresetId }` 与 `defaultClickAction?: BlockClickAction`，并经 `blockResourceView` / `projectBlockResourceView` 投影至 `BlockResourceView`。`BlockBundle` 携带来自所属风格族清单的可选 `familyTokens`。
+
+### 17.2 标记语法、裁剪轻富文本与四级图注装配
+
+1. **拓展标记**：
+   - `parseBlockContentMarkers` 支持 `item` 字段：`image`、`alt`、`counter`、`title`、`index`、`href`、`caption`、`text`、`sceneNote`、`locationName`、`exifLine`、`width`、`height`。
+   - 单链接与循环支持 `{{link.<name>}}`、`{{link.<name>.href}}`、`{{link.<name>.label}}`、`{{link.<name>.role}}`，循环体内支持 `{{link.href}}`、`{{link.label}}`、`{{link.role}}`。
+   - 长文富文本支持 `{{richtext.<name>}}`（或声明 `richText: true` / `binding.format === 'rich'` 的槽位）。
+2. **裁剪轻富文本白名单**：
+   - 普通标题、眉标、图注保持严格纯文本转义。
+   - 仅当输入声明 `richText: true`、`binding.format === 'rich'` 或模板使用 `{{richtext.<name>}}` 时，经 `parse5` 清洗生成轻量 HTML：仅放行 `<p>`、`<br>`、`<strong>`、`<em>`、`<a href>`（`<b>`/`<i>` 归一，`script`/`style`/`iframe`/`object`/`embed` 连同内部文本全部移除，其余标签解包保留安全纯文本）。
+   - `<a href>` 必须通过 `isSafeExternalUrl` 或站内安全相对/锚点路径（`/...` 或 `#...`，禁止 `//` 与控制字符）校验；`http(s)` 外链自动补全 `target="_blank" rel="noopener noreferrer"`；剥离一切 `on*`、`style`、`class`、`id` 属性。
+3. **四级随图文字装配与分隔符折叠**：
+   - 优先级：**① 板块局部 `itemOverrides`（`titleOverride`/`textOverride`/`locationNameOverride`）> ② 组照 `sceneNotes` > ③ 所属作品 `title`/`text` > ④ 照片 `text`/`locationName`/`exif`**。
+   - **禁止文件名兜底**：绝不将 `originalPath` 文件名输出为图注或 `alt`。
+   - **分隔符 `·` 折叠**：拼接 `caption` 与 `exifLine` 时先剔除空串再以 `' · '` 拼接，缺字段不留悬空或连续分隔符；全空返回 `''`，配合 `data-psb-omit-empty` 零高度折叠。
+
+### 17.3 主题令牌、8 套按钮家族与 32 套章头锁
+
+1. **CSS 变量层叠**：`buildThemeTokensCss(theme, familyTokens)` 先校验并输出 `StyleFamily.tokens.defaults` 安全自定义属性，再叠加 `:root` 下 `SiteV2.theme` 五维令牌（4 配色 `darkroom`/`cinema`/`paper`/`pure`、3 字体配对 `sans-modern`/`serif-editorial`/`mono-catalog`、3 圆角系数 `sharp`/`soft`/`round`、3 字阶 `compact`/`standard`/`display`），在 `<body>` 标记 `data-button-kit` 与 `data-psb-light`。
+2. **8 套正交按钮家族**：`minimal-rail`、`serif-underline`、`editorial-pill`、`orb-arrow`、`curtain-fill`、`gallery-tag`、`monolith-slab`、`signal-dot-link`，统一覆盖 `.psb-btn`、`.psb-jump-cta`、`.eb-link-pill`、`.psb-dock-btn`、`.psb-mini-btn` 与 `.psb-lb-btn`。
+3. **32 套章头（零减量）**：保留 29 套 `lockup-*` 并补齐 3 套轻量样式（`light-subtitle-clean`、`light-section-tag`、`light-micro-footnote`），按 `minimal`（6）、`editorial`（11）、`poster`（12）、`catalog`（3）分组登记，`renderHeadingLockupHtml` 在五槽全空时返回 `''` 折叠。
+
+### 17.4 整区点击 `clickAction`、页头抑制与通用滚动转场
+
+1. **整区点击与嵌套交互禁令**：
+   - 板块根 `<section>` 输出 `data-click-action="<effectiveClickAction>"`；当整区/整卡可点时（`clickAction === 'link'` 伴随有效 `blockLink.href`，或全区交互覆盖层），若板块内部包含任何 `<a>`、`<button>` 或 `[role="button"]`，构建期（模板加载用 `'block.resource_invalid'`；渲染期用 `'block.incompatible'`，均带 `reason: 'nested-interactive'`）直接失败拒绝，维持 62 条冻结诊断码不变。
+2. **系统页头智能抑制**：
+   - `'withdrawn'` 与 `'moved-alias'` 永不输出 `.psb-page-heading`。
+   - `'page'` / `'detail'` 按 `page.pageHeading ?? 'auto'` 判定：`'auto'` 在首块正常就绪且声明 `header.suppressesPageHeading === true`（或配了 `headerPreset` 且 `headerTitle` 非空）时自动抑制 `.psb-page-heading`。
+3. **静态接缝与三段式滚动转场**：
+   - `<section>` 按 `surface` 输出 `data-tone`、`data-spacing`、`data-width`、`data-seam`（7 模式）与 `data-scroll-transition`（`none` + 4 款轻量 + 9 款重型电影级共 14 预设）。
+   - 运行时脚本作为外置 `.mjs`（仅页面实际启用非 `'none'` 转场时输出）执行「底部停靠 → `0→1` CSSOM 遮罩揭幕 → `100%` 卸妆归零（移除全部临时裁剪/滤镜/变换/粘性）」三段式流程，并强制全局 `overflow-x: clip`、`100dvh`、`@media (prefers-reduced-motion: reduce)` 归零延迟直切静态、移动端压浅弧高及重遮罩轻量化保底，全程保持零 `'unsafe-inline'` 严格 CSP。

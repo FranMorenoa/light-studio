@@ -3,9 +3,11 @@ import type {
   BlockSourceSnapshot,
   HreflangEntry,
   PageArtifactKind,
+  PageHeadingMode,
   ResolvedPageBlocks,
   Sha256Hex,
   SiteManifestV2,
+  SiteTheme,
 } from '@psb/core-schema';
 import { SiteManifestV2Schema, pageArtifactPath } from '@psb/core-schema';
 import { computeSourceFingerprints } from './fingerprints.js';
@@ -26,6 +28,9 @@ export interface BlockPageView {
   readonly footer: string;
   readonly navigation: readonly { readonly label: string; readonly address: string }[];
   readonly chrome: { readonly navigation: 'auto' | 'neutral'; readonly footer: 'auto' | 'neutral' };
+  readonly theme?: SiteTheme | undefined;
+  /** 可选以向后兼容旧构造方；createBlockPageView 显式填充，renderBlockPage 缺省回退为 'auto'。 */
+  readonly pageHeading?: PageHeadingMode | undefined;
   readonly hreflang: readonly HreflangEntry[];
   readonly resolved: ResolvedPageBlocks;
   readonly detailFields: readonly {
@@ -49,6 +54,7 @@ export function createBlockPageView(
   const address = project.addresses[locale]?.[pageId];
   if (address === undefined) throw new Error('Unpublished block page');
   const withdrawn = page?.withdrawn ?? work?.withdrawn ?? false;
+  const detailPreset = snapshot.pages.find((candidate) => candidate.kind === 'detail-preset');
   return {
     id: pageId,
     kind: withdrawn ? 'withdrawn' : work === undefined ? 'page' : 'detail',
@@ -81,10 +87,13 @@ export function createBlockPageView(
       })
       .sort((left, right) => left.order - right.order),
     chrome: page?.layout.chrome ??
-      snapshot.pages.find((candidate) => candidate.kind === 'detail-preset')?.layout.chrome ?? {
+      detailPreset?.layout.chrome ?? {
         navigation: 'neutral',
         footer: 'neutral',
       },
+    ...(project.site.theme === undefined ? {} : { theme: project.site.theme }),
+    pageHeading:
+      (page !== undefined ? page.layout.pageHeading : detailPreset?.layout.pageHeading) ?? 'auto',
     hreflang: withdrawn
       ? []
       : project.site.locales.flatMap((language) => {
@@ -125,7 +134,7 @@ export function finalizeBlockManifest(input: {
       if (item.severity !== 'error') warnings[item.code] = (warnings[item.code] ?? 0) + 1;
   return SiteManifestV2Schema.parse({
     schemaVersion: 2,
-    renderContractVersion: 3,
+    renderContractVersion: input.snapshot.renderContractVersion,
     purpose: input.purpose,
     toolVersion: input.snapshot.toolVersion,
     buildId: input.buildId,
@@ -160,7 +169,7 @@ export function finalizeBlockManifest(input: {
     sourceFingerprints: computeSourceFingerprints({
       sourceFiles: [...entries.values()],
       toolVersion: input.snapshot.toolVersion,
-      renderContractVersion: 3,
+      renderContractVersion: input.snapshot.renderContractVersion,
       sha256Hex: input.sha256Hex,
     }),
     inputCounts: {

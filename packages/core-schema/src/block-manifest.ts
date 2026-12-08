@@ -34,7 +34,7 @@ export type BlockPageArtifact = z.infer<typeof BlockPageArtifactSchema>;
 export const SiteManifestV2Schema = SiteManifestSchema.omit({ preset: true, presetDigest: true })
   .extend({
     schemaVersion: z.literal(2),
-    renderContractVersion: z.literal(3),
+    renderContractVersion: z.union([z.literal(3), z.literal(4)]),
     purpose: z.enum(['production', 'review']),
     styleFamily: StyleFamilyReferenceSchema.nullable(),
     pages: z.array(BlockPageArtifactSchema),

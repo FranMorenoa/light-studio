@@ -22,9 +22,11 @@ import {
   BLOCK_MANIFEST_FILE,
   BLOCK_RESOURCE_MANIFEST_VERSION,
   BLOCK_RESOURCE_RENDER_CONTRACT_VERSION,
+  SUPPORTED_BLOCK_RENDER_CONTRACT_VERSIONS,
   computeFileSha256,
   computeManifestDigest,
   loadStyleFamily,
+  type FamilyManifest,
 } from './family.js';
 import { isWithinRoot, validateRelativePath, type ResourceSource } from './source.js';
 import type { Result } from './types.js';
@@ -43,6 +45,7 @@ export interface BlockBundle {
   readonly html: string;
   readonly css: string;
   readonly script?: string;
+  readonly familyTokens?: FamilyManifest['tokens'];
   /** 已核验的文件（块目录相对路径，含 block.json 之外的声明文件）。 */
   readonly files: readonly {
     readonly path: string;
@@ -262,7 +265,7 @@ async function readBlockBundles(
   }
   if (
     typeof loose.renderContractVersion === 'number' &&
-    loose.renderContractVersion !== BLOCK_RESOURCE_RENDER_CONTRACT_VERSION
+    !SUPPORTED_BLOCK_RENDER_CONTRACT_VERSIONS.includes(loose.renderContractVersion as 3 | 4)
   ) {
     return {
       ok: false,
@@ -464,6 +467,7 @@ async function readBlockBundles(
       html: texts.html,
       css: texts.css,
       ...(texts.script !== undefined ? { script: texts.script } : {}),
+      familyTokens: family.value.tokens,
       files,
     });
   }

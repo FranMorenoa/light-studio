@@ -3,13 +3,14 @@ title: 用户项目目录契约
 summary: 用户摄影项目目录的形状、字段落位、迁移与路径安全（G-02）
 status: frozen
 frozen: 2026-10-18
-updated: 2026-10-31
+updated: 2026-12-08
 sources:
   - E:\project\code\lnsylight-planning\docs\plans\2026-10-07-摄影建站工具PRD初稿.md
   - docs/specs/data-model.md
   - docs/specs/build-output.md
   - docs/ARCHITECTURE.md
   - docs/adr/0003-lock-record-optional-fields.md
+  - docs/adr/0097-self-hosted-single-admin-mode.md
 ---
 # 用户项目目录契约（G-02 · v1.0 已冻结）
 
@@ -286,3 +287,13 @@ v2 编辑页只写 layout，用户配方仍落既有 compositions 目录；写�
 ### 站点私有自定义板块目录（ADR-0093 / D-280）
 
 v2 站点根目录允许可选存在 `blocks/<blockId>/<version>/` 目录存放站点私有自定义板块（`block.json`、`index.html`、`style.css` 及可选 `script.mjs`），纳入站点 Git 历史追踪。该目录仅用于本站点自有板块，严禁与任何官方随包板块重名，且严禁通过符号链接或相对路径逃逸到 `blocks/` 目录之外。
+
+### 自托管运行态文件（不入 Git，ADR-0097 / D-292）
+
+在个人自托管单人服务器后台模式（`runtimeMode: 'server'`）下，`.studio/` 运行态目录额外包含以下**不进入 Git 历史、不随内容同步**的本机/服务器运行态文件（与桌面端 `.studio/session.json` 同属 `.gitignore` 忽略域，用户项目内容与 Git 历史与桌面端 100% 互通）：
+
+| 路径 | 职责 | 进 Git | 约束 |
+| --- | --- | --- | --- |
+| `.studio/auth.json` | 单站长口令盐值、scrypt 哈希与签名密钥 | ❌ | 文件权限 `0600`；由首次引导 `/api/auth/setup` 或服务器 CLI 创建，不得入 Git 或导出包 |
+| `.studio/sessions.json` | 自托管登录会话活跃/吊销状态 | ❌ | 服务器运行态会话持久化，退出登录立即吊销对应 `sid` |
+| `.studio/uploads/<uploadId>/` | 浏览器 3 步分片上传临时目录（`meta.json`、`*.part`、`assembled.*`） | ❌ | `commit` 成功或失败立即清理；启动与每小时清理超过 24 小时未提交的孤儿目录 |

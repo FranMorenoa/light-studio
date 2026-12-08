@@ -4,6 +4,8 @@ import type {
   BlockResourceView,
   ComposedImage,
   Diagnostic,
+  LinkRole,
+  PageHeadingMode,
   RenderedPage,
   ResolvedBlock,
   Sha256Hex,
@@ -12,8 +14,11 @@ import type {
 import { isSafeExternalUrl } from '@psb/core-schema';
 import type { BlockBundle } from '@psb/templates';
 import {
-  prepareBlockMarkup,
+  assembleItemCaption,
+  assembleItemExifLine,
   escapeBlockText,
+  hasInteractiveElement,
+  prepareBlockMarkup,
   type BlockRenderImageVariant,
   type BlockRenderItem,
   type BlockRenderLink,
@@ -23,6 +28,11 @@ import { BLOCK_ENHANCEMENT_SOURCE } from './block-enhancement.js';
 import { blockHref, NEUTRAL_CHROME_CSS, renderNeutralChrome } from './neutral-chrome.js';
 import { neutralMessage, renderNeutralState } from './neutral-state.js';
 import type { Result } from './result.js';
+import {
+  BLOCK_SCROLL_TRANSITION_SOURCE,
+  hasActiveScrollTransitions,
+} from './scroll-transitions.js';
+import { buildSiteThemeStylesheet } from './theme-css.js';
 
 export interface BlockOutputFile {
   readonly path: string;
@@ -98,9 +108,13 @@ function publicExif(exif: ComposedImage['exif']): ComposedImage['exif'] {
   };
 }
 
-function contentItems(
-  value: unknown,
-): Array<{ image: ComposedImage; title: string; href?: string; sceneNote?: string }> {
+function contentItems(value: unknown): Array<{
+  image: ComposedImage;
+  title: string;
+  workText?: string;
+  href?: string;
+  sceneNote?: string;
+}> {
   const image = imageView(value);
   if (image !== undefined) return [{ image, title: image.alt }];
   if (Array.isArray(value)) return value.flatMap(contentItems);
@@ -108,12 +122,15 @@ function contentItems(
   if (entry === undefined) return [];
   if (Array.isArray(entry['images'])) {
     const sceneNotes = record(entry['sceneNotes']);
+    const workText = typeof entry['text'] === 'string' ? entry['text'] : undefined;
     return entry['images'].flatMap(contentItems).map((item) => {
       const rawNote = sceneNotes?.[item.image.assetId];
       const sceneNote = typeof rawNote === 'string' ? rawNote : item.sceneNote;
+      const nextWorkText = workText ?? item.workText;
       return {
         ...item,
         title: typeof entry['title'] === 'string' ? entry['title'] : item.title,
+        ...(nextWorkText === undefined ? {} : { workText: nextWorkText }),
         ...(typeof entry['href'] === 'string' ? { href: entry['href'] } : {}),
         ...(sceneNote === undefined ? {} : { sceneNote }),
       };
@@ -285,17 +302,46 @@ export function projectBlockRenderItems(
           ? variants.map((variant) => `${variant.url} ${variant.w}w`).join(', ')
           : undefined;
       const sanitizedExif = publicExif(item.image.exif);
+      const effectiveTitle = item.image.titleOverride?.trim() || item.title;
+      const effectiveLocation =
+        item.image.locationNameOverride?.trim() || item.image.locationName?.trim() || undefined;
+      const caption = assembleItemCaption({
+        title: effectiveTitle,
+        ...(item.workText === undefined ? {} : { workText: item.workText }),
+        ...(item.image.text === undefined ? {} : { text: item.image.text }),
+        ...(item.sceneNote === undefined ? {} : { sceneNote: item.sceneNote }),
+        ...(item.image.titleOverride === undefined
+          ? {}
+          : { titleOverride: item.image.titleOverride }),
+        ...(item.image.textOverride === undefined ? {} : { textOverride: item.image.textOverride }),
+        ...(item.image.locationName === undefined ? {} : { locationName: item.image.locationName }),
+        ...(item.image.locationNameOverride === undefined
+          ? {}
+          : { locationNameOverride: item.image.locationNameOverride }),
+      });
+      const exifLine = assembleItemExifLine(sanitizedExif, effectiveLocation);
       return {
         image: blockHref(page, primary.path),
         alt: item.image.alt,
-        title: item.title,
+        title: effectiveTitle,
         width: item.image.width,
         height: item.image.height,
         variants,
         ...(srcset === undefined ? {} : { srcset, sizes: BLOCK_IMAGE_SIZES }),
         ...(item.href === undefined ? {} : { href: localBlockHref(page, item.href) }),
         ...(item.image.text === undefined ? {} : { text: item.image.text }),
+        ...(item.workText === undefined ? {} : { workText: item.workText }),
         ...(item.sceneNote === undefined ? {} : { sceneNote: item.sceneNote }),
+        ...(effectiveLocation === undefined ? {} : { locationName: effectiveLocation }),
+        ...(item.image.titleOverride === undefined
+          ? {}
+          : { titleOverride: item.image.titleOverride }),
+        ...(item.image.textOverride === undefined ? {} : { textOverride: item.image.textOverride }),
+        ...(item.image.locationNameOverride === undefined
+          ? {}
+          : { locationNameOverride: item.image.locationNameOverride }),
+        caption,
+        exifLine,
         ...(sanitizedExif === undefined ? {} : { exif: sanitizedExif }),
         ...(item.image.params === undefined
           ? {}
@@ -328,8 +374,13 @@ export function renderBlock(input: {
     string,
     BlockRenderLink[]
   >;
+  const richTextKeys = new Set<string>();
   for (const contract of bundle.resource.inputs) {
-    const value = block.inputs[contract.name]?.value;
+    const inputRecord = block.inputs[contract.name];
+    const value = inputRecord?.value;
+    if (contract.richText === true || inputRecord?.format === 'rich') {
+      richTextKeys.add(contract.name);
+    }
     if (contract.type === 'text' && typeof value === 'string') text[contract.name] = value;
     if (contract.type === 'context')
       for (const [field, fieldValue] of Object.entries(record(value) ?? {}))
@@ -343,10 +394,16 @@ export function renderBlock(input: {
         const resolved = resolvedBlockHref(page, rawHref);
         const rawLabel = typeof entry?.['label'] === 'string' ? entry['label'].trim() : '';
         const fallbackLabel = rawHref.replace(/^(?:mailto:|tel:)/i, '');
+        const rawRole = entry?.['role'];
+        const role: LinkRole | undefined =
+          rawRole === 'primary' || rawRole === 'secondary' || rawRole === 'link'
+            ? rawRole
+            : undefined;
         entries.push({
           label: rawLabel !== '' ? rawLabel : fallbackLabel,
           href: resolved,
           ...(isSafeExternalUrl(rawHref) ? { external: true } : {}),
+          ...(role === undefined ? {} : { role }),
         });
       }
       linkLists[contract.name] = entries;
@@ -364,12 +421,41 @@ export function renderBlock(input: {
     items,
     params: block.params,
     text,
+    richTextKeys,
     links,
     linkLists,
     adapted: bundle.resource.adapterVersion === 'w16-s3-content-v1',
     assetUrls: urls,
+    ...(typeof block.params['headerPreset'] === 'string'
+      ? { headerPreset: block.params['headerPreset'] }
+      : {}),
   });
   if (!prepared.ok) return prepared;
+
+  let blockHtml = prepared.value.html;
+  const effectiveClickAction = block.clickAction ?? bundle.resource.defaultClickAction ?? 'none';
+  if (effectiveClickAction === 'link' && block.blockLink?.href) {
+    if (hasInteractiveElement(blockHtml)) {
+      return { ok: false, diagnostics: [diagnostic(page, block, 'nested-interactive')] };
+    }
+    const rawHref = block.blockLink.href;
+    const hitHref = resolvedBlockHref(page, rawHref);
+    const isExternalHttp = isSafeExternalUrl(rawHref) && /^https?:\/\//i.test(rawHref);
+    const rawLabel =
+      (typeof block.params['headerTitle'] === 'string' && block.params['headerTitle'].trim()) ||
+      (typeof block.params['title'] === 'string' && block.params['title'].trim()) ||
+      page.title ||
+      block.blockId;
+    blockHtml +=
+      '<a class="psb-block-hitarea" href="' +
+      escapeBlockText(hitHref) +
+      '"' +
+      (isExternalHttp ? ' target="_blank" rel="noopener noreferrer"' : '') +
+      ' aria-label="' +
+      escapeBlockText(rawLabel) +
+      '"></a>';
+  }
+
   const css = outputFile('style', prepared.value.css, 'css', sha256Hex);
   const used = Object.values(bundle.files ?? {}).filter((file) =>
     prepared.value.usedUrls.includes(blockHref(page, file.path)),
@@ -390,12 +476,79 @@ export function renderBlock(input: {
   return {
     ok: true,
     value: {
-      html: prepared.value.html,
+      html: blockHtml,
       resources: [css, ...used],
       styleHashes: [...prepared.value.styleHashes],
       imagePaths,
     },
   };
+}
+
+function findMatchingBundle(
+  block: ResolvedBlock,
+  bundles: readonly BlockRenderBundle[],
+): BlockRenderBundle | undefined {
+  return bundles.find(
+    (candidate) =>
+      (block.source === 'project'
+        ? candidate.resource.origin === 'project'
+        : candidate.resource.origin !== 'project') &&
+      candidate.resource.blockId === block.blockId &&
+      candidate.resource.blockVersion === block.blockVersion &&
+      candidate.resource.variantId === block.variantId &&
+      (block.resourceDigest === undefined || candidate.resource.digest === block.resourceDigest) &&
+      (block.familyDigest === undefined || candidate.resource.familyDigest === block.familyDigest),
+  );
+}
+
+function shouldRenderPageHeading(
+  page: BlockPageView,
+  bundles: readonly BlockRenderBundle[],
+): boolean {
+  if (page.kind !== 'page' && page.kind !== 'detail') return false;
+  const mode: PageHeadingMode = page.pageHeading ?? 'auto';
+  if (mode === 'show') return true;
+  if (mode === 'hide') return false;
+  const first = page.resolved.blocks[0];
+  if (first === undefined || first.state !== 'ready') return true;
+  const firstBundle = first.source === 'system' ? undefined : findMatchingBundle(first, bundles);
+  if (firstBundle?.resource.header?.suppressesPageHeading === true) return false;
+  const hasBlockHeader =
+    typeof first.params['headerPreset'] === 'string' &&
+    first.params['headerPreset'] !== '' &&
+    typeof first.params['headerTitle'] === 'string' &&
+    first.params['headerTitle'].trim() !== '';
+  return !hasBlockHeader;
+}
+
+function buildSectionOpenTag(
+  block: ResolvedBlock,
+  page: BlockPageView,
+  bundle?: BlockRenderBundle,
+): string {
+  const attrs: string[] = [
+    `id="block-${escapeBlockText(block.instanceId)}"`,
+    `data-block-instance="${escapeBlockText(block.instanceId)}"`,
+  ];
+  const surface = block.surface;
+  if (surface?.tone !== undefined) attrs.push(`data-tone="${escapeBlockText(surface.tone)}"`);
+  if (surface?.spacing !== undefined)
+    attrs.push(`data-spacing="${escapeBlockText(surface.spacing)}"`);
+  if (surface?.width !== undefined) attrs.push(`data-width="${escapeBlockText(surface.width)}"`);
+  if (surface?.seam !== undefined) attrs.push(`data-seam="${escapeBlockText(surface.seam)}"`);
+  if (surface?.scrollTransition !== undefined) {
+    attrs.push(`data-scroll-transition="${escapeBlockText(surface.scrollTransition)}"`);
+  }
+  const explicitClickAction = block.clickAction ?? bundle?.resource.defaultClickAction;
+  if (explicitClickAction !== undefined) {
+    attrs.push(`data-click-action="${escapeBlockText(explicitClickAction)}"`);
+  }
+  if (explicitClickAction === 'work-detail' && block.blockLink?.href) {
+    attrs.push(
+      `data-work-href="${escapeBlockText(resolvedBlockHref(page, block.blockLink.href))}"`,
+    );
+  }
+  return `<section ${attrs.join(' ')}>`;
 }
 
 export function renderBlockPage(input: {
@@ -410,6 +563,18 @@ export function renderBlockPage(input: {
     resources.set(file.path, file);
   };
   use(outputFile('style', NEUTRAL_CHROME_CSS, 'css', sha256Hex));
+  const primaryFamilyTokens = bundles.find(
+    (candidate) => candidate.bundle.familyTokens !== undefined,
+  )?.bundle.familyTokens;
+  use(
+    outputFile(
+      'style',
+      buildSiteThemeStylesheet(page.theme, primaryFamilyTokens),
+      'css',
+      sha256Hex,
+    ),
+  );
+
   const body: string[] = [];
   const hashes = new Set<string>();
   const capabilities: string[] = [];
@@ -444,12 +609,8 @@ export function renderBlockPage(input: {
     );
   else
     for (const block of page.resolved.blocks) {
-      const prefix =
-        '<section id="block-' +
-        escapeBlockText(block.instanceId) +
-        '" data-block-instance="' +
-        escapeBlockText(block.instanceId) +
-        '">';
+      const bundle = block.source === 'system' ? undefined : findMatchingBundle(block, bundles);
+      const prefix = buildSectionOpenTag(block, page, bundle);
       if (block.state !== 'ready') {
         body.push(
           prefix +
@@ -487,19 +648,6 @@ export function renderBlockPage(input: {
         }
         continue;
       }
-      const bundle = bundles.find(
-        (candidate) =>
-          (block.source === 'project'
-            ? candidate.resource.origin === 'project'
-            : candidate.resource.origin !== 'project') &&
-          candidate.resource.blockId === block.blockId &&
-          candidate.resource.blockVersion === block.blockVersion &&
-          candidate.resource.variantId === block.variantId &&
-          (block.resourceDigest === undefined ||
-            candidate.resource.digest === block.resourceDigest) &&
-          (block.familyDigest === undefined ||
-            candidate.resource.familyDigest === block.familyDigest),
-      );
       if (
         bundle === undefined ||
         (purpose === 'production' &&
@@ -605,6 +753,11 @@ export function renderBlockPage(input: {
     boot = outputFile('script', source, 'mjs', sha256Hex);
     use(boot);
   }
+  let scrollRuntime: BlockOutputFile | undefined;
+  if (hasActiveScrollTransitions(page.resolved.blocks)) {
+    scrollRuntime = outputFile('script', BLOCK_SCROLL_TRANSITION_SOURCE, 'mjs', sha256Hex);
+    use(scrollRuntime);
+  }
   const chrome = renderNeutralChrome(page, capabilities);
   const css = [...resources.values()]
     .filter((file) => file.kind === 'style')
@@ -642,12 +795,20 @@ export function renderBlockPage(input: {
     '</h1>' +
     (page.intro === '' ? '' : '<p>' + escapeBlockText(page.intro) + '</p>') +
     '</div>';
+  const showHeading = shouldRenderPageHeading(page, bundles);
   const fields = page.detailFields
     .map(
       (field) =>
         '<p>' + escapeBlockText(field.label) + ': ' + escapeBlockText(field.value) + '</p>',
     )
     .join('');
+  const buttonKit = page.theme?.buttonKit ?? 'minimal-rail';
+  const paletteAttr =
+    page.theme?.palette === undefined
+      ? ''
+      : page.theme.palette === 'paper' || page.theme.palette === 'pure'
+        ? ' data-psb-light="true"'
+        : ' data-psb-light="false"';
   const html =
     '<!doctype html>\n<html lang="' +
     escapeBlockText(page.locale) +
@@ -661,10 +822,14 @@ export function renderBlockPage(input: {
       : '') +
     css +
     alternate +
-    '</head><body>' +
+    '</head><body data-button-kit="' +
+    escapeBlockText(buttonKit) +
+    '"' +
+    paletteAttr +
+    '>' +
     chrome.before +
     '<main id="psb-main">' +
-    (page.kind === 'page' || page.kind === 'detail' ? title : '') +
+    (showHeading ? title : '') +
     body.join('') +
     (fields === '' ? '' : '<section class="psb-neutral-content">' + fields + '</section>') +
     '</main>' +
@@ -673,6 +838,11 @@ export function renderBlockPage(input: {
       ? ''
       : '<script type="module" src="' +
         escapeBlockText(blockHref(page, boot.path)) +
+        '"></script>') +
+    (scrollRuntime === undefined
+      ? ''
+      : '<script type="module" src="' +
+        escapeBlockText(blockHref(page, scrollRuntime.path)) +
         '"></script>') +
     '</body></html>';
   return {

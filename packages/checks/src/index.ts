@@ -669,6 +669,12 @@ export interface CheckInput {
 export { checkBlockContent } from './block-content.js';
 export { checkBlockDeletion } from './block-references.js';
 export type { BlockDeletion } from './block-references.js';
+export { checkBlockEditorialReadiness, detectConsecutiveHeadings } from './block-headings.js';
+export type {
+  BlockEditorialAdvisory,
+  ConsecutiveHeadingAdvisory,
+  EditorialItemHint,
+} from './block-headings.js';
 
 // ---------------------------------------------------------------------------
 // 常量（与契约阈值一致）

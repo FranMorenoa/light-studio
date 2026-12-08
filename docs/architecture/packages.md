@@ -2,7 +2,7 @@
 title: 13 个包的接口与依赖
 summary: 13 个包各自拥有什么、不拥有什么、导出什么符号、依赖谁，以及包边界的允许/禁止边与契约测试点（G-07）；第 13 包 i18n 由 ADR-0004 恢复
 status: frozen
-updated: 2026-10-20
+updated: 2026-12-08
 sources:
   - docs/ARCHITECTURE.md
   - docs/ROADMAP.md
@@ -17,6 +17,8 @@ sources:
   - docs/adr/0002-release-blocking-scope-assets-and-template-sandbox.md
   - docs/adr/0003-lock-record-optional-fields.md
   - docs/adr/0004-restore-i18n-package.md
+  - docs/adr/0095-stage4-data-model-and-bindings.md
+  - docs/adr/0096-render-contract-v4-and-site-chrome.md
 ---
 
 > **本文回答什么**：谁导出什么、谁依赖谁、哪些边被机器禁止。不回答「功能怎么做」——那是 PRD 与 `docs/specs/` 的事。
@@ -193,6 +195,8 @@ export function graphemeCount(text: string): number;              // Intl.Segmen
 export function checkAddressFormat(slug: string): boolean;         // 只判长度（60 显示字符）与字符集；父前缀与唯一性在 checks（D-050、D-061）
 ```
 
+**Stage 4 增补（ADR-0095 / D-286～D-288）**：新增 `theme.ts` 并从根出口重导出全站主题与表面常量、Schema 及对应类型（`SITE_PALETTE_IDS` / `SitePaletteIdSchema` / `SitePaletteId`、`SITE_FONT_PAIR_IDS` / `SiteFontPairIdSchema` / `SiteFontPairId`、`SITE_RADIUS_TIER_IDS` / `SiteRadiusTierIdSchema` / `SiteRadiusTierId`、`SITE_BUTTON_KIT_IDS` / `SiteButtonKitIdSchema` / `SiteButtonKitId`、`SITE_SCALE_PRESET_IDS` / `SiteScalePresetIdSchema` / `SiteScalePresetId`、`HEADING_GROUP_IDS` / `HeadingGroupIdSchema` / `HeadingGroupId`、`HEADING_PRESET_IDS` / `HeadingPresetIdSchema` / `HeadingPresetId`、`SURFACE_TONE_IDS` / `SurfaceToneIdSchema` / `SurfaceToneId`、`SURFACE_SPACING_IDS` / `SurfaceSpacingIdSchema` / `SurfaceSpacingId`、`SURFACE_WIDTH_IDS` / `SurfaceWidthIdSchema` / `SurfaceWidthId`、`SURFACE_SEAM_IDS` / `SurfaceSeamIdSchema` / `SurfaceSeamId`、`SCROLL_TRANSITION_IDS` / `ScrollTransitionIdSchema` / `ScrollTransitionId`、`BLOCK_CLICK_ACTIONS` / `BlockClickActionSchema` / `BlockClickAction`、`LINK_ROLES` / `LinkRoleSchema` / `LinkRole`、`PAGE_HEADING_MODES` / `PageHeadingModeSchema` / `PageHeadingMode`、`SiteThemeSchema` / `SiteTheme`、`BlockSurfaceSchema` / `BlockSurface`）；同步从 `block.ts` 导出 `COLLECTION_SORT_MODES`、`CollectionSortBySchema`、`CollectionSortBy`、`BindingItemOverrideSchema`、`BindingItemOverride`，并扩展 `AssetSchema`（`locationName`）、`SiteV2Schema`（`theme`）、`PageLayoutSchema`（`pageHeading`）、`BindingSchema`、`BlockInstance`（`surface` / `clickAction` / `blockLink`）、`ComposedImage` / `BlockResourceView` / `ResolvedBlock` 及 `SiteManifestV2Schema`（`renderContractVersion: 3 | 4`）。仍保持除 `zod` 外零运行时依赖（F4）。
+
 ### 5.2 `project-io`
 
 **一句话**：用户项目目录的唯一读写口——落位、原子写、多文件事务、项目锁、schemaVersion 迁移、指纹两函数（哈希原语不在本包）。
@@ -313,6 +317,11 @@ export function scanStyles(bundle: TemplateBundle): Result<StyleFindings>;   // 
 
 **ADR-0093 阶段 2 增补（D-280、D-281）**：根门面增补站点根目录私有自定义板块与轻量脚本安全围栏导出——`MAX_CUSTOM_BLOCK_SCRIPT_BYTES`（32 KB 上限）、`validateCustomBlockScript`（基于仓库已有 TypeScript AST，无新增第三方依赖）、`loadProjectBlock`、`loadProjectBlockVariants`、`loadProjectBlocksCatalog`（严格禁止与官方板块重名并隔离单块故障）及 `projectBlockResourceView`。
 
+**Stage 4 增补（ADR-0096 / D-289～D-291）**：
+- 版本与清单 Schema 导出：`BLOCK_RESOURCE_RENDER_CONTRACT_VERSION = 4`、`SUPPORTED_BLOCK_RENDER_CONTRACT_VERSIONS`、`SupportedBlockRenderContractVersionSchema`、`ParamsNodeSchema`、`ParamsWidgetSchema`、`VariantHeaderSchema` 及类型 `ParamsUiMeta`、`ParamsWidget`、`VariantHeader`。
+- `theme-catalog.ts` 根出口：常量表 `SITE_PALETTES`、`SITE_FONT_PAIRS`、`SITE_RADIUS_TIERS`、`SITE_BUTTON_KITS`、`SITE_SCALE_PRESETS`、`SURFACE_TONES`、`SURFACE_SPACINGS`、`SURFACE_WIDTHS`、`SURFACE_SEAMS`、`SCROLL_TRANSITIONS`、`HEADING_GROUPS`、`HEADING_PRESETS`，函数 `buildThemeTokensCss`、`renderHeadingLockupHtml`、`renderHeadingThumbnailSvg`，以及类型 `HeadingGroupSpec`、`HeadingLockupData`、`HeadingPresetSpec`、`ScrollTransitionSpec`、`SiteButtonKitSpec`、`SiteFontPairSpec`、`SitePaletteSpec`、`SiteRadiusTierSpec`、`SiteScalePresetSpec`。
+- `block-render.ts` 根出口：四级图注装配 `assembleItemCaption`、`assembleItemExifLine` 与裁剪轻富文本清洗 `sanitizeRichTextHtml`、`renderRichTextHtml`，以及加载与渲染期的嵌套交互 `<a>`/`<button>`/`[role="button"]` 静态拦截。
+
 ### 5.6 `checks`
 
 **一句话**：12 条规则的判定器集合——一条规则一个纯函数，输入内存快照，输出 `Diagnostic[]`，无 I/O。
@@ -332,6 +341,8 @@ export interface CheckInput {                        // 只读快照，由 valid
   external: { gitClean?: boolean; originalsVerified?: boolean };
 }
 ```
+
+**Stage 4 增补（ADR-0096 / D-291）**：新增纯零 I/O 模块 `block-headings.ts` 并从根出口导出非阻断编辑建议函数 `detectConsecutiveHeadings`、`checkBlockEditorialReadiness` 与类型 `BlockEditorialAdvisory`、`ConsecutiveHeadingAdvisory`、`EditorialItemHint`；严守依赖边界，仅 `import` `@psb/core-schema`（不得导入 `@psb/templates` 或 `@psb/ui-tokens`），且不新增任何冻结诊断 `DiagnosticCode`。
 
 ### 5.7 `validation`
 
@@ -381,6 +392,8 @@ export function serializeManifest(manifest: SiteManifest): string;              
 export function computeFreshness(manifest: SiteManifest, current: Record<SourceFingerprintScope, string>, input: { toolVersion: string }): ArtifactFreshness;  // 当前版本由调用方注入（D-081）
 ```
 
+**Stage 4 增补（ADR-0095 / D-287、D-288）**：根出口保持白名单精简集合（`composeSite`、`composeBlockPages`、`collectClosure`、`finalizeManifest`、`serializeManifest`、`computeFreshness`、`computeBlockPageFreshness`、`computeSourceFingerprints`、`SOURCE_FINGERPRINT_SCOPES`、`resolvePageBlocks`、`blockSnapshotDigest`、`createBlockSourceSnapshot`、`collectBlockReferences`、`blockPageArtifactInputs`、`createBlockPageView`、`finalizeBlockManifest`、`blockHistoryViews` 及类型 `BlockPageView`、`BlockManifestPage`、`BlockHistoryInputs`）；内部 `block-inputs.ts` 实现 `collection` 的 `sortBy`/`limit`、`collection`/`works` 的 `expand`、`itemOverrides`（含 `locationName`）局部覆写合成与 `link.role` 透传，`resolve-blocks.ts` 解析 `blockLink`、`surface` 与 `clickAction` 并将新字段纳入页级依赖指纹，`BlockPageView` 增加 `theme` 与 `pageHeading`，`finalizeBlockManifest` 按快照真实 `renderContractVersion`（`3 | 4`）校验与计算指纹。
+
 ### 5.9 `site-runtime`
 
 **一句话**：渲染内核——把 `ComposedSite` + `TemplateBundle` 变成 html 字符串与相对路径，纯函数、不落盘。
@@ -399,6 +412,8 @@ export function renderMovedAlias(input: { page: ComposedPage; ctx: RenderContext
 export function renderWithdrawn(input: { page: ComposedPage; ctx: RenderContext }): Promise<Result<RenderedPage>>;
 export function runRendererScript(script: string, data: unknown, opts: { templateId: string; timeoutMs?: number }): Promise<Result<string>>;  // §12 沙箱；data = ComposedPage 全量 JSON 快照（D-084）；templateId 必填并进入诊断 target（D-076 / D-097）
 ```
+
+**Stage 4 增补（ADR-0096 / D-289～D-291）**：升级 `BLOCK_RENDER_CONTRACT_VERSION = 4`（保留 `RENDER_CONTRACT_VERSION = 1`）；新增根导出 `BLOCK_SCROLL_TRANSITION_SOURCE`、`hasActiveScrollTransitions`、`SITE_SURFACE_SEAM_CSS`、`buildSiteThemeStylesheet` 及类型 `BlockOutputFile`、`BlockRenderBundle`、`RenderedBlockPage`；`renderBlockPage` 支持 `pageHeading` 自动抑制（保持 `withdrawn` / `moved-alias` 永不输出页头）、外置全局主题/接缝/转场 CSS 与按需外置三段式 `scroll-transitions.mjs`、`<body>` `data-button-kit` / `data-psb-light` 属性、`<section>` `data-tone` / `data-spacing` / `data-width` / `data-seam` / `data-scroll-transition` / `data-click-action` 属性、四级图注透传与整区点击嵌套交互静态拒绝（`block.incompatible` / `nested-interactive`），严格保持无 `'unsafe-inline'` CSP。
 
 ### 5.10 `ui-tokens`
 

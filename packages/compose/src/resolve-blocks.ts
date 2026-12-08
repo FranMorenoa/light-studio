@@ -15,7 +15,12 @@ import type {
 } from '@psb/core-schema';
 
 import { BlockDependencies, blockSnapshotDigest, valueDigest } from './block-dependencies.js';
-import { legacyCatalogMetadata, localized, resolveBinding } from './block-inputs.js';
+import {
+  legacyCatalogMetadata,
+  localized,
+  resolveBinding,
+  resolveLinkTarget,
+} from './block-inputs.js';
 import { diagnostic } from './diagnostics.js';
 
 function findResource(
@@ -164,7 +169,9 @@ function resolveInstance(
       status = 'preferred-shortfall';
     inputs[name] = {
       type: binding.type,
-      ...resolved,
+      value: resolved.value,
+      count: resolved.count,
+      ...(resolved.format === undefined ? {} : { format: resolved.format }),
       status,
       acknowledgementDigest,
       dependencies: closed,
@@ -186,6 +193,15 @@ function resolveInstance(
         : {}),
       params: instance.params,
       fallbacks: instance.source !== 'system' ? (instance.fallbacks ?? {}) : {},
+      ...(instance.source !== 'system' && instance.surface !== undefined
+        ? { surface: instance.surface }
+        : {}),
+      ...(instance.source !== 'system' && instance.clickAction !== undefined
+        ? { clickAction: instance.clickAction }
+        : {}),
+      ...(instance.source !== 'system' && instance.blockLink !== undefined
+        ? { blockLink: instance.blockLink }
+        : {}),
     },
   );
   if (instance.source === 'system') {
@@ -346,6 +362,10 @@ function resolveInstance(
         adapterVersion: resource.adapterVersion,
         inputs: resource.inputs,
         contentRequirements: resource.contentRequirements,
+        ...(resource.header === undefined ? {} : { header: resource.header }),
+        ...(resource.defaultClickAction === undefined
+          ? {}
+          : { defaultClickAction: resource.defaultClickAction }),
       },
     );
     for (const file of resource.files) {
@@ -378,6 +398,30 @@ function resolveInstance(
       else addInput(contract.name, binding, contract, resource.contentRequirements[contract.name]);
     }
   }
+  const blockLinkHref =
+    instance.source !== 'system' && instance.blockLink !== undefined
+      ? resolveLinkTarget(
+          {
+            snapshot,
+            page,
+            instance,
+            options,
+            inputName: 'blockLink',
+            dependencies,
+            diagnostics,
+          },
+          instance.blockLink,
+        )
+      : null;
+  const surface = instance.source !== 'system' ? instance.surface : undefined;
+  const clickAction =
+    instance.source !== 'system'
+      ? (instance.clickAction ?? resource?.defaultClickAction)
+      : undefined;
+  const blockLink =
+    instance.source !== 'system' && instance.blockLink !== undefined
+      ? { target: instance.blockLink, href: blockLinkHref }
+      : undefined;
   const closed = dependencies.finish();
   const state = diagnostics.some((item) => item.severity === 'error')
     ? 'blocked'
@@ -400,6 +444,9 @@ function resolveInstance(
         }),
     params,
     inputs,
+    ...(surface === undefined ? {} : { surface }),
+    ...(clickAction === undefined ? {} : { clickAction }),
+    ...(blockLink === undefined ? {} : { blockLink }),
     state,
     dependencies: closed,
     inputDigest: closed.digest,
@@ -428,6 +475,7 @@ export function resolvePageBlocks(
     title: page.title,
     intro: localized(page.intro, options.locale, snapshot.project.site.sourceLocale),
     chrome: page.layout.chrome,
+    ...(page.layout.pageHeading === undefined ? {} : { pageHeading: page.layout.pageHeading }),
     instances: page.layout.blocks.map((instance) => instance.instanceId),
     withdrawn: page.withdrawn,
   });
@@ -438,6 +486,7 @@ export function resolvePageBlocks(
     locale: options.locale,
     basePath: snapshot.project.site.basePath,
     params: snapshot.project.settings.params,
+    ...(snapshot.project.site.theme === undefined ? {} : { theme: snapshot.project.site.theme }),
   });
   dependencies.add(
     'project',

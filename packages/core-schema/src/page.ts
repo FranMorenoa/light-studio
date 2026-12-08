@@ -5,6 +5,7 @@
 import { z } from 'zod';
 import { BlockInstanceSchema, ExactVersionSchema } from './block.js';
 import { zId, zLocalized } from './primitives.js';
+import { PageHeadingModeSchema } from './theme.js';
 
 /** 页面类型；detail-preset 是作品详情版式预设，不是逐张照片建页（M01-R02）。 */
 export const PageKindSchema = z.enum(['home', 'about', 'gallery', 'detail-preset', 'custom']);
@@ -91,6 +92,8 @@ export const PageLayoutSchema = z
     blocks: z.array(BlockInstanceSchema),
     chrome: PageChromeSchema,
     originComposition: PageOriginCompositionSchema.optional(),
+    /** 缺省等同 'auto'：若首块自带标题区/开场区则自动抑制系统页头 .psb-page-heading。 */
+    pageHeading: PageHeadingModeSchema.optional(),
   })
   .strict();
 export type PageLayout = z.infer<typeof PageLayoutSchema>;

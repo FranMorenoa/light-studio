@@ -11,17 +11,27 @@
  * 同一块内声明文件的大小写碰撞校验（`files` / `case-collision`）。
  */
 import {
+  BlockClickActionSchema,
   BlockSlugSchema,
   ExactVersionSchema,
+  HeadingPresetIdSchema,
   JsonValueSchema,
   PageKindSchema,
+  zLocalized,
   zSha256,
+  type BlockClickAction,
+  type Diagnostic,
+  type HeadingPresetId,
+  type Localized,
 } from '@psb/core-schema';
 import { z } from 'zod';
 
 import { diagnostic } from './diagnostics.js';
-import { BLOCK_MANIFEST_FILE, ProvenanceSchema } from './family.js';
-import type { Diagnostic } from '@psb/core-schema';
+import {
+  BLOCK_MANIFEST_FILE,
+  ProvenanceSchema,
+  SupportedBlockRenderContractVersionSchema,
+} from './family.js';
 import { zNonEmptyLocalized } from './localized.js';
 
 const DeclaredFileSchema = z
@@ -29,16 +39,49 @@ const DeclaredFileSchema = z
   .strict();
 export type DeclaredFile = z.infer<typeof DeclaredFileSchema>;
 
+export const ParamsWidgetSchema = z.enum([
+  'toggle',
+  'select',
+  'segmented',
+  'slider',
+  'number',
+  'text',
+  'palette',
+  'header-preset',
+]);
+export type ParamsWidget = z.infer<typeof ParamsWidgetSchema>;
+
+const paramsUiMetaShape = {
+  title: zLocalized(z.string()).optional(),
+  description: zLocalized(z.string()).optional(),
+  uiGroup: BlockSlugSchema.optional(),
+  widget: ParamsWidgetSchema.optional(),
+  step: z.number().positive().optional(),
+  unit: z.string().min(1).optional(),
+} as const;
+
+export interface ParamsUiMeta {
+  readonly title?: Localized<string> | undefined;
+  readonly description?: Localized<string> | undefined;
+  readonly uiGroup?: string | undefined;
+  readonly widget?: ParamsWidget | undefined;
+  readonly step?: number | undefined;
+  readonly unit?: string | undefined;
+}
+
 /** 参数 schema 的有限子集：object/boolean/integer/number/string/enum/array，禁远程引用。 */
 export const ParamsNodeSchema: z.ZodType<ParamsNode> = z.lazy(() =>
   z.union([
-    z.object({ type: z.literal('boolean'), default: z.boolean().optional() }).strict(),
+    z
+      .object({ type: z.literal('boolean'), default: z.boolean().optional(), ...paramsUiMetaShape })
+      .strict(),
     z
       .object({
         type: z.literal('integer'),
         default: z.number().int().optional(),
         minimum: z.number().optional(),
         maximum: z.number().optional(),
+        ...paramsUiMetaShape,
       })
       .strict(),
     z
@@ -47,6 +90,7 @@ export const ParamsNodeSchema: z.ZodType<ParamsNode> = z.lazy(() =>
         default: z.number().optional(),
         minimum: z.number().optional(),
         maximum: z.number().optional(),
+        ...paramsUiMetaShape,
       })
       .strict(),
     z
@@ -55,6 +99,7 @@ export const ParamsNodeSchema: z.ZodType<ParamsNode> = z.lazy(() =>
         default: z.string().optional(),
         minLength: z.number().int().nonnegative().optional(),
         maxLength: z.number().int().nonnegative().optional(),
+        ...paramsUiMetaShape,
       })
       .strict(),
     z
@@ -62,6 +107,7 @@ export const ParamsNodeSchema: z.ZodType<ParamsNode> = z.lazy(() =>
         type: z.literal('enum'),
         values: z.array(JsonValueSchema).min(1),
         default: JsonValueSchema.optional(),
+        ...paramsUiMetaShape,
       })
       .strict(),
     z
@@ -71,6 +117,7 @@ export const ParamsNodeSchema: z.ZodType<ParamsNode> = z.lazy(() =>
         default: z.array(JsonValueSchema).optional(),
         minItems: z.number().int().nonnegative().optional(),
         maxItems: z.number().int().nonnegative().optional(),
+        ...paramsUiMetaShape,
       })
       .strict(),
     z
@@ -80,46 +127,47 @@ export const ParamsNodeSchema: z.ZodType<ParamsNode> = z.lazy(() =>
         required: z.array(z.string()).optional(),
         additionalProperties: z.literal(false),
         default: z.record(z.string(), JsonValueSchema).optional(),
+        ...paramsUiMetaShape,
       })
       .strict(),
   ]),
 );
 
 export type ParamsNode =
-  | { type: 'boolean'; default?: boolean | undefined }
-  | {
+  | ({ type: 'boolean'; default?: boolean | undefined } & ParamsUiMeta)
+  | ({
       type: 'integer';
       default?: number | undefined;
       minimum?: number | undefined;
       maximum?: number | undefined;
-    }
-  | {
+    } & ParamsUiMeta)
+  | ({
       type: 'number';
       default?: number | undefined;
       minimum?: number | undefined;
       maximum?: number | undefined;
-    }
-  | {
+    } & ParamsUiMeta)
+  | ({
       type: 'string';
       default?: string | undefined;
       minLength?: number | undefined;
       maxLength?: number | undefined;
-    }
-  | { type: 'enum'; values: unknown[]; default?: unknown }
-  | {
+    } & ParamsUiMeta)
+  | ({ type: 'enum'; values: unknown[]; default?: unknown } & ParamsUiMeta)
+  | ({
       type: 'array';
       items: ParamsNode;
       default?: unknown[] | undefined;
       minItems?: number | undefined;
       maxItems?: number | undefined;
-    }
-  | {
+    } & ParamsUiMeta)
+  | ({
       type: 'object';
       properties: Record<string, ParamsNode>;
       required?: string[] | undefined;
       additionalProperties: false;
       default?: Record<string, unknown> | undefined;
-    };
+    } & ParamsUiMeta);
 
 const InputSchema = z
   .object({
@@ -130,6 +178,7 @@ const InputSchema = z
     localizable: z.boolean(),
     expand: z.enum(['cover', 'members']).optional(),
     fields: z.array(BlockSlugSchema).optional(),
+    richText: z.boolean().optional(),
   })
   .strict();
 export type BlockInput = z.infer<typeof InputSchema>;
@@ -155,6 +204,14 @@ export const ContentRequirementsSchema = z
     overflow: z.string().min(1).optional(),
     empty: z.string().min(1).optional(),
     insufficient: z.string().min(1).optional(),
+    capacityMode: z.enum(['fixed', 'flexible', 'stream']).optional(),
+    recommendedRange: z
+      .tuple([z.number().int().nonnegative(), z.number().int().positive()])
+      .optional(),
+    allowUserLimit: z.boolean().optional(),
+    preferredAspect: z.enum(['any', 'landscape', 'portrait', 'square', 'wide']).optional(),
+    requiresExifDate: z.boolean().optional(),
+    requiresPairedCompare: z.boolean().optional(),
   })
   .strict()
   .superRefine((value, context) => {
@@ -167,8 +224,27 @@ export const ContentRequirementsSchema = z
         return;
       }
     }
+    if (
+      value.recommendedRange !== undefined &&
+      value.recommendedRange[0] > value.recommendedRange[1]
+    ) {
+      context.addIssue({ code: 'custom', message: 'recommended-range-order' });
+    }
   });
 export type ContentRequirements = z.infer<typeof ContentRequirementsSchema>;
+
+export const VariantHeaderSchema = z
+  .object({
+    suppressesPageHeading: z.boolean().optional(),
+    hasHeadingSlot: z.boolean().optional(),
+    defaultPreset: HeadingPresetIdSchema.optional(),
+  })
+  .strict();
+export type VariantHeader = {
+  readonly suppressesPageHeading?: boolean | undefined;
+  readonly hasHeadingSlot?: boolean | undefined;
+  readonly defaultPreset?: HeadingPresetId | undefined;
+};
 
 const VariantSchema = z
   .object({
@@ -198,15 +274,19 @@ const VariantSchema = z
       })
       .strict()
       .optional(),
+    header: VariantHeaderSchema.optional(),
+    defaultClickAction: BlockClickActionSchema.optional(),
     fallback: z.string().min(1).nullable().optional(),
   })
   .strict();
-export type BlockVariant = z.infer<typeof VariantSchema>;
+export type BlockVariant = z.infer<typeof VariantSchema> & {
+  readonly defaultClickAction?: BlockClickAction | undefined;
+};
 
 export const BlockManifestSchema = z
   .object({
     manifestVersion: z.literal(1),
-    renderContractVersion: z.literal(3),
+    renderContractVersion: SupportedBlockRenderContractVersionSchema,
     id: BlockSlugSchema,
     version: ExactVersionSchema,
     styleFamilyId: BlockSlugSchema,

@@ -748,7 +748,28 @@ export class StudioService {
             issues: [{ code: 'too_small', path: ['site', 'name'] }],
           });
         }
-        nextPatch['site'] = { ...current.value.value.site, ...sitePatch };
+        let nextSite: Record<string, unknown> = {
+          ...current.value.value.site,
+          ...sitePatch,
+        };
+        if ('theme' in sitePatch) {
+          const rawTheme = sitePatch['theme'];
+          if (typeof rawTheme === 'object' && rawTheme !== null && !Array.isArray(rawTheme)) {
+            const incomingTheme = Object.fromEntries(
+              Object.entries(rawTheme as Record<string, unknown>).filter(
+                ([, value]) => value !== undefined,
+              ),
+            );
+            nextSite = {
+              ...nextSite,
+              theme: {
+                ...(current.value.value.site.theme ?? {}),
+                ...incomingTheme,
+              },
+            };
+          }
+        }
+        nextPatch['site'] = nextSite;
       }
     }
     const merged = { ...current.value.value, ...nextPatch };
@@ -1115,6 +1136,7 @@ export interface AssetSummary {
   readonly title: string;
   readonly importedAt: string;
   readonly text: Localized<string>;
+  readonly locationName?: Localized<string>;
   readonly exif: ExifSummary | null;
   readonly params: readonly ParamItem[];
 }
@@ -1238,6 +1260,7 @@ function summariesPayload(layers: {
         title: string;
         importedAt: string;
         text: Localized<string>;
+        locationName?: Localized<string>;
         exif: ExifSummary | null;
         params: readonly ParamItem[];
       };
@@ -1251,6 +1274,7 @@ function summariesPayload(layers: {
         title: asset.title,
         importedAt: asset.importedAt,
         text: { ...asset.text },
+        ...(asset.locationName === undefined ? {} : { locationName: { ...asset.locationName } }),
         exif: asset.exif === null ? null : { ...asset.exif, location: null },
         params: asset.params.map((item) => ({ ...item })),
       };

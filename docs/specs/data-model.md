@@ -3,12 +3,13 @@ title: 数据模型
 summary: 摄影建站工具的实体、字段、不变量与 open questions（G-01）
 status: frozen
 frozen: 2026-10-18
-updated: 2026-11-08
+updated: 2026-12-08
 sources:
   - E:\project\code\lnsylight-planning\docs\plans\2026-10-07-摄影建站工具PRD初稿.md
   - E:\project\code\lnsylight-planning\docs\product\photography-site-builder\MODULES.md
   - docs/specs/project-layout.md
   - docs/specs/build-output.md
+  - docs/adr/0095-stage4-data-model-and-bindings.md
 ---
 
 > **已冻结 2026-10-18**。上级决策见 `docs/ARCHITECTURE.md` 的 D-001～D-035；本文件已无待确认项。冻结后任何改动必须开 ADR（`docs/adr/`），不得就地改。
@@ -423,3 +424,69 @@ ProjectBlockInstance = {
 ```
 
 `source: 'project'` 实例从当前站点根目录 `blocks/<blockId>/<version>/` 读取定义，不绑定官方 `styleFamily`（`family` 字段不存在），复用同一套参数校验、内容绑定与 `fallbacks` 语义。
+
+---
+
+## 12. 阶段四增补：内容绑定、全站外观与页面衔接（ADR-0095）
+
+本节由 [ADR-0095](../adr/0095-stage4-data-model-and-bindings.md) 授权，在保持既有一切 v1/v2 字段与 §7 不变量 `I-01`～`I-12` 不变的前提下，为双风格板块、全站主题和跨板块交互增加**全部可选、向后兼容**的扩展字段。
+
+### 12.1 `Asset.locationName`（可读拍摄地点文本）
+
+- `AssetSchema` 增加可选 `locationName?: Localized<string>`，用于作者录入人类可读地点名称（如 `"Tokyo · Shibuya"`）。
+- `ExifSummary.location`（GPS 经纬度）继续严格遵守 §4「位置坐标不出表」规则，在 `ComposedImage` 与公开渲染产物中强制为 `null`；只有 `Asset.locationName` 与局部覆写可进入公开图注。
+
+### 12.2 `SiteV2.theme`（全站五字段受控主题）
+
+`ProjectV2Schema.site` 增加可选 `theme?: SiteTheme`（严格 `.strict()` 五字段，均可选；`headerPreset` 归板块级参数/变体，不进全站 `theme`）：
+
+| 字段 | 受控枚举值 |
+| --- | --- |
+| `palette` | `'darkroom' \| 'cinema' \| 'paper' \| 'pure'` |
+| `fontPair` | `'sans-modern' \| 'serif-editorial' \| 'mono-catalog'` |
+| `radiusTier` | `'sharp' \| 'soft' \| 'round'` |
+| `buttonKit` | `'minimal-rail' \| 'serif-underline' \| 'editorial-pill' \| 'orb-arrow' \| 'curtain-fill' \| 'gallery-tag' \| 'monolith-slab' \| 'signal-dot-link'` |
+| `scalePreset` | `'compact' \| 'standard' \| 'display'` |
+
+### 12.3 `PageLayout.pageHeading`（系统页头显隐控制）
+
+- `PageLayoutSchema` 增加可选 `pageHeading?: 'auto' | 'show' | 'hide'`（缺省视为 `'auto'`）。
+- `'withdrawn'` 与 `'moved-alias'` 状态页永远不渲染系统 `.psb-page-heading`，不受该字段影响。
+
+### 12.4 `Binding` 扩展与 `LinkEntry.role`
+
+`BindingSchema` 全部新增字段均可选，保持既有 v2 绑定 100% 兼容：
+
+| 分支 | 新增可选字段 | 语义约束 |
+| --- | --- | --- |
+| `collection` | `sortBy?: 'collection' \| 'captured-desc' \| 'captured-asc' \| 'title-asc'`、`limit?: number`（正整数）、`expand?: 'cover' \| 'members'`、`itemOverrides?: Record<zId, BindingItemOverride>` | 先排除 `withdrawn` 与 `--exclude` 作品并排序，再截取 `limit`；`captured-*` 取封面 `exif.capturedAt` 回退 `work.createdAt`（无日期排后）并以 `work.id` 稳定破平；`title-asc` 按目标语言 `localeCompare` 并以 `work.id` 破平 |
+| `works` | `expand?: 'cover' \| 'members'`、`limit?: number`（正整数）、`itemOverrides?: Record<zId, BindingItemOverride>` | 支持整组照按封面或摊开成员进入板块，`expand` 缺省继承合同默认 `'cover'` |
+| `assets` | `limit?: number`（正整数）、`itemOverrides?: Record<zId, BindingItemOverride>` | 按数组顺序截取前 `limit` 张 |
+| `text` | `format?: 'plain' \| 'rich'` | `'rich'` 仅对允许富文本的叙事槽位启用裁剪轻富文本（见 `template-contract.md` §17） |
+| `links` 条目 | `role?: 'primary' \| 'secondary' \| 'link'` | 表达主按钮 / 次按钮 / 文字链接语义角色 |
+
+`BindingItemOverride` 严格定义 `{ title?: Localized<string>, text?: Localized<string>, locationName?: Localized<string> }`，按 `assetId`（或 `workId`）仅覆写当前板块实例展示结果，**绝不回写 `Asset` 或 `Work` 原档案**。
+
+### 12.5 `BlockInstance.surface`、`clickAction` 与 `blockLink`
+
+`DesignBlockInstanceSchema` 与 `ProjectBlockInstanceSchema`（`SystemBlockInstanceSchema` 不变）增加以下可选字段：
+
+```ts
+surface?: {
+  tone?: 'follow' | 'base' | 'alt' | 'darkroom' | 'paper';
+  spacing?: 'follow' | 'compact' | 'standard' | 'generous';
+  width?: 'follow' | 'standard' | 'wide' | 'full';
+  seam?: 'follow' | 'whitespace' | 'hairline' | 'tone-shift' | 'soft-arc' | 'slant-cut' | 'paper-mist';
+  scrollTransition?:
+    | 'none'
+    | 'stack-cover' | 'curtain-reveal' | 'soft-glow' | 'micro-parallax'
+    | 'iris-open' | 'diagonal-blade' | 'louver-blinds' | 'split-doors'
+    | 'focus-dissolve' | 'horizon-wash' | 'concentric-ripple' | 'prism-diamond' | 'film-advance';
+};
+clickAction?: 'lightbox' | 'work-detail' | 'link' | 'none';
+blockLink?: LinkTarget;
+```
+
+### 12.6 `SiteManifestV2.renderContractVersion`
+
+`SiteManifestV2Schema.renderContractVersion` 放宽为 `3 | 4`，支持 Render Contract v3 既有站点与 Render Contract v4 新版块并存构建。

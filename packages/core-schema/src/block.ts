@@ -1,7 +1,8 @@
 /** W16 block instances and content binding shapes. */
 import { z } from 'zod';
 
-import { zId, zLocale, zSha256 } from './primitives.js';
+import { zId, zLocale, zLocalized, zSha256 } from './primitives.js';
+import { BlockClickActionSchema, BlockSurfaceSchema, LinkRoleSchema } from './theme.js';
 
 const SLUG_PATTERN = /^[a-z0-9][a-z0-9._-]{0,63}$/;
 const SEMVER_PATTERN =
@@ -102,8 +103,27 @@ const LinkEntrySchema = z
   .object({
     label: z.record(zLocale, z.string()),
     target: LinkTargetSchema,
+    role: LinkRoleSchema.optional(),
   })
   .strict();
+
+export const BindingItemOverrideSchema = z
+  .object({
+    title: zLocalized(z.string()).optional(),
+    text: zLocalized(z.string()).optional(),
+    locationName: zLocalized(z.string()).optional(),
+  })
+  .strict();
+export type BindingItemOverride = z.infer<typeof BindingItemOverrideSchema>;
+
+export const COLLECTION_SORT_MODES = [
+  'collection',
+  'captured-desc',
+  'captured-asc',
+  'title-asc',
+] as const;
+export const CollectionSortBySchema = z.enum(COLLECTION_SORT_MODES);
+export type CollectionSortBy = z.infer<typeof CollectionSortBySchema>;
 
 export const BindingSchema = z.discriminatedUnion('type', [
   z
@@ -112,10 +132,29 @@ export const BindingSchema = z.discriminatedUnion('type', [
       collectionId: zId,
       includeDescendants: z.boolean(),
       selection: z.literal('all'),
+      sortBy: CollectionSortBySchema.optional(),
+      limit: z.number().int().positive().optional(),
+      expand: z.enum(['cover', 'members']).optional(),
+      itemOverrides: z.record(zId, BindingItemOverrideSchema).optional(),
     })
     .strict(),
-  z.object({ type: z.literal('works'), workIds: z.array(zId) }).strict(),
-  z.object({ type: z.literal('assets'), assetIds: z.array(zId) }).strict(),
+  z
+    .object({
+      type: z.literal('works'),
+      workIds: z.array(zId),
+      expand: z.enum(['cover', 'members']).optional(),
+      limit: z.number().int().positive().optional(),
+      itemOverrides: z.record(zId, BindingItemOverrideSchema).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal('assets'),
+      assetIds: z.array(zId),
+      limit: z.number().int().positive().optional(),
+      itemOverrides: z.record(zId, BindingItemOverrideSchema).optional(),
+    })
+    .strict(),
   z
     .object({
       type: z.literal('entity-field'),
@@ -124,7 +163,13 @@ export const BindingSchema = z.discriminatedUnion('type', [
       field: BlockSlugSchema,
     })
     .strict(),
-  z.object({ type: z.literal('text'), value: z.record(zLocale, z.string()) }).strict(),
+  z
+    .object({
+      type: z.literal('text'),
+      value: z.record(zLocale, z.string()),
+      format: z.enum(['plain', 'rich']).optional(),
+    })
+    .strict(),
   z.object({ type: z.literal('current-work'), fields: z.array(BlockSlugSchema).min(1) }).strict(),
   z.object({ type: z.literal('links'), entries: z.array(LinkEntrySchema) }).strict(),
 ]);
@@ -148,6 +193,9 @@ export const DesignBlockInstanceSchema = z
     params: ParamsSchema,
     bindings: z.record(BlockSlugSchema, BindingSchema),
     fallbacks: z.record(BlockSlugSchema, FallbackSchema).optional(),
+    surface: BlockSurfaceSchema.optional(),
+    clickAction: BlockClickActionSchema.optional(),
+    blockLink: LinkTargetSchema.optional(),
   })
   .strict();
 export type DesignBlockInstance = z.infer<typeof DesignBlockInstanceSchema>;
@@ -162,6 +210,9 @@ export const ProjectBlockInstanceSchema = z
     params: ParamsSchema,
     bindings: z.record(BlockSlugSchema, BindingSchema),
     fallbacks: z.record(BlockSlugSchema, FallbackSchema).optional(),
+    surface: BlockSurfaceSchema.optional(),
+    clickAction: BlockClickActionSchema.optional(),
+    blockLink: LinkTargetSchema.optional(),
   })
   .strict();
 export type ProjectBlockInstance = z.infer<typeof ProjectBlockInstanceSchema>;

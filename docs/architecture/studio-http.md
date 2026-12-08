@@ -102,8 +102,42 @@
 
 - 预览路由是**只读**的，不允许写；`dist/.preview/` 由构建写入。
 - 图片通道（`/api/asset/:id/image` 与 `/api/import/thumb/:sha`）也是**只读**的：只认 `assets.json` 的 id 与扫描会话的 sha，不接受路径；令牌仍走 `x-psb-token`，界面用 `apps/studio/src/ui/data/images.ts` 取 Blob 后转 object URL，不把令牌放进 URL。
-- `POST /api/save` 必须走项目 `.lock`（一次命令一把锁，ADR-0019 / D-091）。当 `kind === 'project'` 且 `patch.site` 传入时，v2 项目支持合并更新 `site.name`（trim 后非空）、`site.author` 与 `site.basePath`；`sourceLocale`、`locales`、`styleFamily`、`favicon`、`footer` 维持只读保护，尝试改写返回 `precondition` / `invalid-state`（ADR-0093 / D-279）。
+- `POST /api/save` 必须走项目 `.lock`（一次命令一把锁，ADR-0019 / D-091）。当 `kind === 'project'` 且 `patch.site` 传入时，v2 项目支持合并更新 `site.name`（trim 后非空）、`site.author`、`site.basePath` 与 `site.theme`（ADR-0095 / D-286：仅对受控五字段对象执行浅合并并按 `ProjectV2Schema` 校验）；`sourceLocale`、`locales`、`styleFamily`、`favicon`、`footer` 维持只读保护，尝试改写返回 `precondition` / `invalid-state`（ADR-0093 / D-279）。
 - 导航（`Project.navigation`）的唯一编辑写入口是 `POST /api/save` 的 project 补丁（整表替换）；页面创建路由在 `inNavigation: true` 时同锁追加条目、页面删除照旧同步移除条目（I-10），都复用同一锁语义。`Page.inNavigation` 是同步写回的镜像，不是第二真相（ADR-0057 / D-196）。
 - 不许在服务层拼诊断文案：界面拿 `{ code, params }`，翻译在 `apps/studio`。
 - 首页角色由 `Page.kind === 'home'` 承载（ADR-0086 / D-241～D-242），`POST /api/content/page/:id/set-home` 是唯一换绑写入口；建页白名单不含 home，init 默认骨架是另一条产品路径，两者之外没有别的途径把页面写成或改成首页。改址路由对「该页该语言现持 `index`」的站点入口地址拒绝改走（ADR-0087 / D-244，`entry-address-protected`），保留字校验不放宽——「唯一换绑写入口」由此在写面闭合。
 - 新增路由必须先改本文，再写实现——否则 C 树的 mock 会与 B 树漂移。
+
+## 6. 个人自托管单人服务器后台模式增补（ADR-0097 / D-292）
+
+在保持 §1 桌面模式（`runtimeMode: 'desktop'`、`authMode: 'desktop-token'`）零变化的前提下，新增 `runtimeMode: 'server'` 与 `authMode: 'server-session'` 支持（锁定同域 `/admin/` 入口 + 首次网页引导设密 + 保留最近 3 版 & 单张上限 100 MiB）：
+
+### 6.1 运行模式、入口前缀与会话门卫
+
+- **服务配置选项（`StudioServerOptions`）**：扩展可选字段 `runtimeMode?: 'desktop' | 'server'`、`authMode?: 'desktop-token' | 'server-session'`、`adminOrigin?: string`、`uiBasePrefix?: string`（默认 `/admin/`）、`webRoot?: string`、`keepReleases?: number`（默认 `3`）、`maxUploadFileBytes?: number`（默认 `104857600` 即 `100 MiB`）、`maxStorageBytes?: number`、`setupCode?: string`。
+- **同域路径与代理**：Node 进程仍绑定 `127.0.0.1`（或容器私有桥接），由 Nginx/Caddy 负责 HTTPS 终结与将 `/` 指向 `PSB_WEB_ROOT/current`，同时将 `location ^~ /admin/` 与 `location ^~ /api/` 透传至 Studio 服务；启动即钉死单一 `PSB_PROJECT_ROOT`。
+- **会话与来源校验（`server-session`）**：除 `/api/health`、`GET /api/auth/status`、`POST /api/auth/setup`、`POST /api/auth/login` 豁免白名单外，其余 `/api/*`（含 `/api/preview/*`、`/api/events`、`/api/asset/*`）均校验 `HttpOnly; SameSite=Lax`（公网 HTTPS 附 `Secure`）签名 Cookie `psb_session`，缺失或已吊销返回 `401 { ok: false, errorKind: 'precondition', reason: 'session' }`；跨站 `Sec-Fetch-Site === 'cross-site'` 或 `Origin` 不在 `PSB_ADMIN_ORIGIN` 白名单返回 `403 { ok: false, errorKind: 'precondition', reason: 'origin' }`。
+
+### 6.2 自托管新增 HTTP 路由
+
+| 方法 | 路径 | 请求 | 成功载荷 / 语义 |
+| --- | --- | --- | --- |
+| `GET` | `/api/auth/status` | — | `{ runtimeMode, authMode, initialized, authenticated, setupCodeRequired, lockRetryAfterSec? }` |
+| `POST` | `/api/auth/setup` | `{ password: string, setupCode?: string }` | `{ authenticated: true }`（仅 `.studio/auth.json` 未初始化且未预设口令哈希时一次性有效，校验 `setupCode` 后用 `scryptSync` 写入权限 `0600` 的 `.studio/auth.json` 并签发 Cookie；已初始化后永久拒绝） |
+| `POST` | `/api/auth/login` | `{ password: string }` | `{ authenticated: true }`（校验可信 `X-Real-IP`：单 IP 连续失败 `5` 次或全局连续失败 `15` 次均锁定 `15` 分钟，触发限流返回 `lockRetryAfterSec`；比对使用 `crypto.timingSafeEqual`） |
+| `POST` | `/api/auth/logout` | `{}` | `{ authenticated: false }`（立即吊销服务端会话并下发 `Max-Age=0` 清除 `psb_session`） |
+| `POST` | `/api/upload/init` | `{ fileName, bytes, mime, totalChunks, chunkSize, sha256? }` | `{ status?: 'ready', uploadId, chunkSize, maxConcurrency }` 或 `{ status: 'duplicate', existingAssetId }`（校验允许扩展名/MIME、默认单文件上限 `100 MiB`、存储配额与空间余量，创建 `.studio/uploads/<uploadId>/meta.json`） |
+| `PUT` | `/api/upload/:uploadId/chunk/:index` | 二进制分片流（`application/octet-stream`） | `{ index, bytes }`（经独立四重 CSRF 守卫 `respondBinaryChunkWrite`：`PUT` 非简单方法 + `Sec-Fetch-Site` 为 `same-origin`/`none` + `Origin` 严格匹配 `PSB_ADMIN_ORIGIN` + 有效会话与活跃 `uploadId`；流式写盘，严禁整图入内存） |
+| `POST` | `/api/upload/:uploadId/commit` | `{ createWorks?: boolean }` | `{ assetId, sha256, originalPath, workId }`（`workId: string \| null`；核验全部分片与 `sha256`，经 `@psb/media` `readImageMeta` 真解码与 `exifr` 提取后在 `.lock` 内走标准 `applyImport` 入库并触发后台派生，无论成败清理临时分片目录） |
+| `POST` | `/api/publish/rollback` | `{ targetPublishId?: string }` | `{ publishId, previousPublishId, rolledBackAt, retainedReleases }`（`previousPublishId: string \| null`、`retainedReleases: string[]`；原子切换 `PSB_WEB_ROOT/current` 至保留的最近 `K` 版历史之一，默认 `K=3`） |
+| `POST` | `/api/backup/archive` | `{ includeGit?: boolean }` | 流式下载 `.tar.gz`（`Content-Disposition: attachment; filename="psb-project-backup-<stamp>.tar.gz"`，元信息投影 `BackupArchivePayload = { fileName, bytes, createdAt }`；包含完整项目目录 `project.json`、`content/`、`assets/originals/`、`.git/`、`blocks/`；与仅打包 `dist/` 的 `POST /api/export` 严格区分） |
+
+### 6.3 `server` 模式下显式禁用的 5 类桌面专属路由
+
+在 `runtimeMode === 'server'` 时，以下 5 类仅属于本机桌面的路由在鉴权通过后、业务分发前明确拦截（返回 `403 { ok: false, errorKind: 'precondition', reason: 'desktop-only' }` 或 `404`）：
+
+1. `POST /api/open`
+2. `POST /api/migration/*`（`plan` / `apply` / `inspect` / `recover`）
+3. `POST /api/import/scan`
+4. `POST /api/import/apply`
+5. `GET /api/import/thumb/:sha`

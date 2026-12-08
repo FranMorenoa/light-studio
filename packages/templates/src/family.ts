@@ -28,8 +28,11 @@ import type { Result } from './types.js';
 
 /** 资源清单的 manifestVersion（与项目 schemaVersion、渲染契约版本是三条独立的轴）。 */
 export const BLOCK_RESOURCE_MANIFEST_VERSION = 1;
-/** 资源契约 v3：板块渲染协议版本（旧整站模板 v1/v2 不共用此值）。 */
-export const BLOCK_RESOURCE_RENDER_CONTRACT_VERSION = 3;
+/** 资源契约 v4：板块渲染协议版本（同时兼容 v3 清单；旧整站模板 v1/v2 不共用此值）。 */
+export const BLOCK_RESOURCE_RENDER_CONTRACT_VERSION = 4;
+/** 当前加载器可接受的板块渲染契约版本集合（v3 + v4）。 */
+export const SUPPORTED_BLOCK_RENDER_CONTRACT_VERSIONS = [3, 4] as const;
+export const SupportedBlockRenderContractVersionSchema = z.union([z.literal(3), z.literal(4)]);
 /** 族清单文件名；source 的根即族根。 */
 export const FAMILY_MANIFEST_FILE = 'family.json';
 /** 板块清单文件名（族根相对路径下的 `blocks/<id>/<version>/block.json`）。 */
@@ -82,7 +85,7 @@ const FamilyCompositionEntrySchema = z
 export const FamilyManifestSchema = z
   .object({
     manifestVersion: z.literal(BLOCK_RESOURCE_MANIFEST_VERSION),
-    renderContractVersion: z.literal(BLOCK_RESOURCE_RENDER_CONTRACT_VERSION),
+    renderContractVersion: SupportedBlockRenderContractVersionSchema,
     id: BlockSlugSchema,
     version: ExactVersionSchema,
     name: zNonEmptyLocalized,
@@ -255,7 +258,7 @@ async function readStyleFamily(source: ResourceSource): Promise<Result<FamilyMan
   }
   if (
     typeof loose.renderContractVersion === 'number' &&
-    loose.renderContractVersion !== BLOCK_RESOURCE_RENDER_CONTRACT_VERSION
+    !SUPPORTED_BLOCK_RENDER_CONTRACT_VERSIONS.includes(loose.renderContractVersion as 3 | 4)
   ) {
     const id = typeof loose.id === 'string' ? loose.id : 'family';
     return {

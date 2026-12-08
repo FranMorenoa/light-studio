@@ -38,7 +38,7 @@ async function withFamily(
 }
 
 describe('loadStyleFamily', () => {
-  it('加载结构合法的族清单并复核自述摘要', async () => {
+  it('加载结构合法的族清单并复核自述摘要（兼容 v3 与 v4）', async () => {
     await withFamily(setupFamily({ blocks: [{ build: buildBlock() }] }), async (handle) => {
       const result = await loadStyleFamily(handle.source);
       expect(result.ok).toBe(true);
@@ -46,9 +46,25 @@ describe('loadStyleFamily', () => {
       expect(result.value.id).toBe(FAMILY_ID);
       expect(result.value.version).toBe(FAMILY_VERSION);
       expect(result.value.manifestVersion).toBe(BLOCK_RESOURCE_MANIFEST_VERSION);
-      expect(result.value.renderContractVersion).toBe(BLOCK_RESOURCE_RENDER_CONTRACT_VERSION);
+      expect(result.value.renderContractVersion).toBe(3);
       expect(result.value.digest).toBe(computeManifestDigest(result.value));
     });
+
+    await withFamily(
+      setupFamily({
+        family: (m) => {
+          m.renderContractVersion = BLOCK_RESOURCE_RENDER_CONTRACT_VERSION;
+        },
+        blocks: [{ build: buildBlock() }],
+      }),
+      async (handle) => {
+        const result = await loadStyleFamily(handle.source);
+        expect(result.ok).toBe(true);
+        if (!result.ok) return;
+        expect(result.value.renderContractVersion).toBe(BLOCK_RESOURCE_RENDER_CONTRACT_VERSION);
+        expect(result.value.digest).toBe(computeManifestDigest(result.value));
+      },
+    );
   });
 
   it('family.json 缺失：invalid_manifest / family-json-missing', async () => {
@@ -93,11 +109,11 @@ describe('loadStyleFamily', () => {
     );
   });
 
-  it('renderContractVersion 不是 3：version_unsupported', async () => {
+  it('renderContractVersion 不是 3 或 4：version_unsupported', async () => {
     await withFamily(
       setupFamily({
         family: (m) => {
-          m.renderContractVersion = 2 as unknown as 3;
+          m.renderContractVersion = 2 as unknown as 4;
         },
       }),
       async (handle) => {
@@ -106,7 +122,7 @@ describe('loadStyleFamily', () => {
         if (result.ok) return;
         expect(result.diagnostics[0]).toMatchObject({
           code: 'block.version_unsupported',
-          params: { found: 2, supported: 3 },
+          params: { found: 2, supported: BLOCK_RESOURCE_RENDER_CONTRACT_VERSION },
         });
       },
     );

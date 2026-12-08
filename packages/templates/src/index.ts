@@ -42,6 +42,9 @@ export type {
   ContentRequirements,
   DeclaredFile,
   ParamsNode,
+  ParamsUiMeta,
+  ParamsWidget,
+  VariantHeader,
 } from './block-manifest.js';
 /** 板块加载引用与加载束（设计 D1）。 */
 export type { BlockBundle, BlockRef } from './block-load.js';
@@ -107,11 +110,56 @@ export { TemplateManifestSchema } from './manifest.js';
 export {
   BLOCK_RESOURCE_MANIFEST_VERSION,
   BLOCK_RESOURCE_RENDER_CONTRACT_VERSION,
+  SUPPORTED_BLOCK_RENDER_CONTRACT_VERSIONS,
+  SupportedBlockRenderContractVersionSchema,
 } from './family.js';
 /** 族清单 / 板块清单的 zod schema（§16 严格形状；导出供下游校验复用）。 */
 export { FamilyManifestSchema } from './family.js';
-export { BlockManifestSchema, validateParamsValue } from './block-manifest.js';
+export {
+  BlockManifestSchema,
+  ParamsNodeSchema,
+  ParamsWidgetSchema,
+  VariantHeaderSchema,
+  validateParamsValue,
+} from './block-manifest.js';
 export { blockResourceView } from './block-resource-view.js';
+
+// ---- Stage 4 主题令牌、章头预设、四级图注与轻富文本（ADR-0096 / D-289～D-291）----
+
+export type {
+  HeadingGroupSpec,
+  HeadingLockupData,
+  HeadingPresetSpec,
+  ScrollTransitionSpec,
+  SiteButtonKitSpec,
+  SiteFontPairSpec,
+  SitePaletteSpec,
+  SiteRadiusTierSpec,
+  SiteScalePresetSpec,
+} from './theme-catalog.js';
+export {
+  HEADING_GROUPS,
+  HEADING_PRESETS,
+  SCROLL_TRANSITIONS,
+  SITE_BUTTON_KITS,
+  SITE_FONT_PAIRS,
+  SITE_PALETTES,
+  SITE_RADIUS_TIERS,
+  SITE_SCALE_PRESETS,
+  SURFACE_SEAMS,
+  SURFACE_SPACINGS,
+  SURFACE_TONES,
+  SURFACE_WIDTHS,
+  buildThemeTokensCss,
+  renderHeadingLockupHtml,
+  renderHeadingThumbnailSvg,
+} from './theme-catalog.js';
+export {
+  assembleItemCaption,
+  assembleItemExifLine,
+  renderRichTextHtml,
+  sanitizeRichTextHtml,
+} from './block-render.js';
 
 // ---- 站点私有自定义板块与轻量脚本安全围栏（ADR-0093 / D-280、D-281）----
 

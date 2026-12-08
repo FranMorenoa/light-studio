@@ -54,6 +54,8 @@ const apiProxy = {
 };
 
 export default defineConfig({
+  // 桌面端默认 `'/'`，自托管同域管理台通过 `PSB_UI_BASE=/admin/` 构建（ADR-0097 / D-293）。
+  base: process.env.PSB_UI_BASE || '/',
   plugins: [react()],
   // 界面拿它做启动时 `POST /api/open`（见 StudioApp）。只在 dev 注入：生产构建里
   // 硬编码绝对路径既无意义又会泄露布局，构建时置空，壳自己调 open。
@@ -73,11 +75,10 @@ export default defineConfig({
     outDir: 'dist',
     emptyOutDir: true,
     rollupOptions: {
-      // `@psb/ui-kit` 的 package.json 写的是 `sideEffects: ["*.css"]`，匹配不到
-      // 嵌套的 `src/ui-kit.css`；dev 由 Vite 逐模块注入不受影响，生产构建里
-      // Rollup 会把这条 CSS 导入当无副作用丢掉（界面裸文本、无任何样式）。
-      // 关闭 treeshake 才能保留 CSS 导入（Vite 8/Rolldown 不认函数式
-      // moduleSideEffects；试过 true 也仍被丢）。包体 +10.5 KB，本机界面可接受。
+      // 即使已将 `@psb/ui-kit` 与 `@psb/ui-tokens` 的 `sideEffects` 改为 `["**/*.css"]`，
+      // 经 `@psb/source` 源码解析时 Vite 8.3.4/Rolldown 仍会摇掉 `ui-kit`/`ui-tokens` 的 CSS
+      // 导入（实测 CSS 从 ~85.58 kB 骤降至 3.64 kB / 3640 B，只剩 builder-narrow.css）。
+      // 因此必须保留 `treeshake: false` 以确保生产构建完整保留样式表（ADR-0097 / D-293）。
       treeshake: false,
     },
   },

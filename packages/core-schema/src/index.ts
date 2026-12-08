@@ -8,13 +8,34 @@
 export type { Localized } from './primitives.js';
 export type {
   Binding,
+  BindingItemOverride,
   BlockInstance,
+  CollectionSortBy,
   DesignBlockInstance,
   LinkTarget,
   Params,
   ProjectBlockInstance,
   SystemBlockInstance,
 } from './block.js';
+export type {
+  BlockClickAction,
+  BlockSurface,
+  HeadingGroupId,
+  HeadingPresetId,
+  LinkRole,
+  PageHeadingMode,
+  ScrollTransitionId,
+  SiteButtonKitId,
+  SiteFontPairId,
+  SitePaletteId,
+  SiteRadiusTierId,
+  SiteScalePresetId,
+  SiteTheme,
+  SurfaceSeamId,
+  SurfaceSpacingId,
+  SurfaceToneId,
+  SurfaceWidthId,
+} from './theme.js';
 export type { CompositionBindingSlot, CompositionEntry, PageComposition } from './composition.js';
 // 类型：Asset 及其 EXIF / 参数项（docs/specs/data-model.md §4）
 export type { Asset, ExifSummary, ParamItem } from './asset.js';
@@ -99,9 +120,12 @@ export { pageArtifactPath } from './artifacts.js';
 export { checkAddressFormat } from './address-reserved.js';
 
 export {
+  BindingItemOverrideSchema,
   BindingSchema,
   BlockInstanceSchema,
   BlockSlugSchema,
+  COLLECTION_SORT_MODES,
+  CollectionSortBySchema,
   DesignBlockInstanceSchema,
   ExactVersionSchema,
   FallbackSchema,
@@ -113,6 +137,40 @@ export {
   SystemBlockInstanceSchema,
   isSafeExternalUrl,
 } from './block.js';
+export {
+  BLOCK_CLICK_ACTIONS,
+  BlockClickActionSchema,
+  BlockSurfaceSchema,
+  HEADING_GROUP_IDS,
+  HEADING_PRESET_IDS,
+  HeadingGroupIdSchema,
+  HeadingPresetIdSchema,
+  LINK_ROLES,
+  LinkRoleSchema,
+  PAGE_HEADING_MODES,
+  PageHeadingModeSchema,
+  SCROLL_TRANSITION_IDS,
+  SITE_BUTTON_KIT_IDS,
+  SITE_FONT_PAIR_IDS,
+  SITE_PALETTE_IDS,
+  SITE_RADIUS_TIER_IDS,
+  SITE_SCALE_PRESET_IDS,
+  SURFACE_SEAM_IDS,
+  SURFACE_SPACING_IDS,
+  SURFACE_TONE_IDS,
+  SURFACE_WIDTH_IDS,
+  ScrollTransitionIdSchema,
+  SiteButtonKitIdSchema,
+  SiteFontPairIdSchema,
+  SitePaletteIdSchema,
+  SiteRadiusTierIdSchema,
+  SiteScalePresetIdSchema,
+  SiteThemeSchema,
+  SurfaceSeamIdSchema,
+  SurfaceSpacingIdSchema,
+  SurfaceToneIdSchema,
+  SurfaceWidthIdSchema,
+} from './theme.js';
 export {
   CompositionBindingSlotSchema,
   CompositionChromeSchema,

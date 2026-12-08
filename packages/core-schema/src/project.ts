@@ -5,6 +5,7 @@
 import { z } from 'zod';
 import { zBasePath, zId, zLocale, zLocalized } from './primitives.js';
 import { StyleFamilyReferenceSchema } from './block.js';
+import { SiteThemeSchema } from './theme.js';
 export { StyleFamilyReferenceSchema, type StyleFamilyReference } from './block.js';
 
 /** 导航项；pageId 必须存在是校验器规则 I-10，schema 不解析引用。 */
@@ -55,6 +56,7 @@ export const SiteV2Schema = z
     favicon: z.string().nullable(),
     footer: zLocalized(z.string()),
     basePath: zBasePath.default(''),
+    theme: SiteThemeSchema.optional(),
   })
   .strict();
 export type SiteV2 = z.infer<typeof SiteV2Schema>;

@@ -61,6 +61,95 @@ export interface SessionRecord {
   readonly port: number;
 }
 
+export type StudioRuntimeMode = 'desktop' | 'server';
+export type StudioAuthMode = 'desktop-token' | 'server-session';
+
+/** `GET /api/auth/status` 载荷（ADR-0097 / SELF-HOSTED-SPEC）。 */
+export interface AuthStatusPayload {
+  readonly runtimeMode: StudioRuntimeMode;
+  readonly authMode: StudioAuthMode;
+  readonly initialized: boolean;
+  readonly authenticated: boolean;
+  readonly setupCodeRequired: boolean;
+  readonly lockRetryAfterSec?: number;
+}
+
+/** `POST /api/auth/setup` 请求。 */
+export interface AuthSetupRequest {
+  readonly password: string;
+  readonly setupCode?: string;
+}
+
+/** `POST /api/auth/login` 请求。 */
+export interface AuthLoginRequest {
+  readonly password: string;
+}
+
+/** 服务端签发/校验后的会话视图（`.studio/sessions.json` / Cookie 载荷投影）。 */
+export interface AuthSessionView {
+  readonly sid: string;
+  readonly iat: number;
+  readonly exp: number;
+}
+
+/** `POST /api/upload/init` 请求。 */
+export interface UploadInitRequest {
+  readonly fileName: string;
+  readonly bytes: number;
+  readonly mime: string;
+  readonly totalChunks: number;
+  readonly chunkSize: number;
+  readonly sha256?: string;
+}
+
+/** `POST /api/upload/init` 成功载荷：秒传命中或返回分片会话参数。 */
+export type UploadInitPayload =
+  | Readonly<{ status: 'duplicate'; existingAssetId: string }>
+  | Readonly<{
+      status?: 'ready';
+      uploadId: string;
+      chunkSize: number;
+      maxConcurrency: number;
+    }>;
+
+/** `POST /api/upload/:uploadId/commit` 请求。 */
+export interface UploadCommitRequest {
+  readonly createWorks?: boolean;
+}
+
+/** `POST /api/upload/:uploadId/commit` 成功载荷。 */
+export interface UploadCommitPayload {
+  readonly assetId: string;
+  readonly sha256: string;
+  readonly originalPath: string;
+  readonly workId: string | null;
+}
+
+/** `POST /api/publish/rollback` 请求。 */
+export interface PublishRollbackRequest {
+  readonly targetPublishId?: string;
+}
+
+/** `POST /api/publish/rollback` 成功载荷。 */
+export interface PublishRollbackPayload {
+  readonly publishId: string;
+  readonly previousPublishId: string | null;
+  readonly rolledBackAt: string;
+  readonly retainedReleases: readonly string[];
+}
+
+/** `POST /api/backup/archive` 请求。 */
+export interface BackupArchiveRequest {
+  readonly includeGit?: boolean;
+}
+
+/** `POST /api/backup/archive` 元信息载荷（流式响应头或审计记录投影）。 */
+export interface BackupArchivePayload {
+  readonly fileName: string;
+  readonly bytes: number;
+  readonly createdAt: string;
+}
+
 export interface StudioServerOptions {
   /** 项目根：服务从这里启动；`.studio/session.json` 写在这里。 */
   readonly root: string;
@@ -85,6 +174,24 @@ export interface StudioServerOptions {
    * 补全行为由用例显式调 import.ts 的 completePublicVariants 验证。
    */
   readonly backgroundDerivation?: boolean;
+  /** 运行模式（ADR-0097）：桌面模式 `'desktop'`（默认）或自托管 `'server'`。 */
+  readonly runtimeMode?: StudioRuntimeMode;
+  /** 鉴权模式（ADR-0097）：`'desktop-token'`（默认）或 `'server-session'`。 */
+  readonly authMode?: StudioAuthMode;
+  /** 自托管管理台允许的来源 Origin（如 `https://photos.example.com`）。 */
+  readonly adminOrigin?: string;
+  /** 自托管静态界面挂载前缀（如 `'/admin/'`），默认 `'/'`。 */
+  readonly uiBasePrefix?: string;
+  /** 公开静态站发布挂载根目录（`PSB_WEB_ROOT`，含 `releases/` 与 `current`）。 */
+  readonly webRoot?: string;
+  /** `PSB_WEB_ROOT/releases/` 保留最近版本数（默认 3）。 */
+  readonly keepReleases?: number;
+  /** 单文件分片上传字节上限（默认 104857600 = 100 MiB）。 */
+  readonly maxUploadFileBytes?: number;
+  /** 服务器项目总存储配额字节数。 */
+  readonly maxStorageBytes?: number;
+  /** 首次网页引导初始化口令的一次性校验码（`PSB_SETUP_CODE`）。 */
+  readonly setupCode?: string;
 }
 
 export interface StudioServer {

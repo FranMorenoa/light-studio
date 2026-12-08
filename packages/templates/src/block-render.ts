@@ -1,5 +1,11 @@
 import { createHash } from 'node:crypto';
-import { isSafeExternalUrl, type ExifSummary, type ParamItem, type Params } from '@psb/core-schema';
+import {
+  isSafeExternalUrl,
+  type ExifSummary,
+  type LinkRole,
+  type ParamItem,
+  type Params,
+} from '@psb/core-schema';
 import { parseFragment, serialize } from 'parse5';
 import postcss from 'postcss';
 import selectorParser from 'postcss-selector-parser';
@@ -8,6 +14,7 @@ import type { BlockBundle } from './block-load.js';
 import { reinstanceBlock } from './reinstance-block.js';
 import { adaptBlock } from './adapt-block.js';
 import { parseBlockContentMarkers } from './block-markers.js';
+import { renderHeadingLockupHtml } from './theme-catalog.js';
 import type { Result } from './types.js';
 
 export interface BlockRenderImageVariant {
@@ -27,7 +34,14 @@ export interface BlockRenderItem {
   readonly sizes?: string;
   readonly variants?: readonly BlockRenderImageVariant[];
   readonly text?: string;
+  readonly workText?: string;
   readonly sceneNote?: string;
+  readonly locationName?: string;
+  readonly titleOverride?: string;
+  readonly textOverride?: string;
+  readonly locationNameOverride?: string;
+  readonly caption?: string;
+  readonly exifLine?: string;
   readonly exif?: ExifSummary | null;
   readonly params?: readonly ParamItem[];
 }
@@ -35,6 +49,7 @@ export interface BlockRenderLink {
   readonly label: string;
   readonly href: string;
   readonly external?: boolean;
+  readonly role?: LinkRole;
 }
 interface HtmlNode {
   tagName?: string;
@@ -59,6 +74,61 @@ export function escapeBlockText(value: string): string {
     .replaceAll("'", '&#39;');
 }
 
+function cleanText(value: string | undefined | null): string {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+/**
+ * 四级随图文字装配：
+ * 1. 板块局部覆写（textOverride > titleOverride）
+ * 2. 组照场景备注（sceneNote）
+ * 3. 所属作品说明/标题（workText）
+ * 4. 照片自身说明/地点（text > titleOverride/title > locationName）
+ * 严禁把文件名兜底充当图注；缺项连同分隔符一并折叠。
+ */
+export function assembleItemCaption(
+  item: Pick<
+    BlockRenderItem,
+    | 'titleOverride'
+    | 'textOverride'
+    | 'locationNameOverride'
+    | 'sceneNote'
+    | 'title'
+    | 'workText'
+    | 'text'
+    | 'locationName'
+  >,
+): string {
+  const narrative =
+    cleanText(item.textOverride) ||
+    cleanText(item.sceneNote) ||
+    cleanText(item.workText) ||
+    cleanText(item.text);
+  if (narrative !== '') return narrative;
+  const title = cleanText(item.titleOverride) || cleanText(item.title);
+  if (title !== '') return title;
+  return cleanText(item.locationNameOverride) || cleanText(item.locationName);
+}
+
+/**
+ * 装配单条 EXIF 与地点摘要，按 `·` 拼接并折叠空字段，绝不产生前导、尾随或连续 `·`。
+ */
+export function assembleItemExifLine(exif?: ExifSummary | null, locationName?: string): string {
+  const parts: Array<string | undefined | null> = [
+    locationName,
+    exif?.camera,
+    exif?.lens,
+    exif?.focalLength,
+    exif?.aperture,
+    exif?.shutter,
+    exif?.iso !== null && exif?.iso !== undefined ? `ISO ${String(exif.iso)}` : undefined,
+  ];
+  return parts
+    .map((part) => cleanText(part))
+    .filter(Boolean)
+    .join(' · ');
+}
+
 function renderParagraphsHtml(raw: string): string {
   const normalized = raw.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
   const parts = normalized
@@ -66,6 +136,210 @@ function renderParagraphsHtml(raw: string): string {
     .map((part) => part.trim())
     .filter((part) => part !== '');
   return parts.map((part) => `<p>${escapeBlockText(part).replaceAll('\n', '<br />')}</p>`).join('');
+}
+
+function stripControlAndWhitespace(value: string): string {
+  let result = '';
+  for (let index = 0; index < value.length; index += 1) {
+    const ch = value[index]!;
+    const code = value.charCodeAt(index);
+    if (code > 0x1f && code !== 0x7f && !/\s/u.test(ch)) {
+      result += ch;
+    }
+  }
+  return result;
+}
+
+function hasControlChars(value: string, allowTabNewline: boolean): boolean {
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    if (code === 0x7f) return true;
+    if (code <= 0x1f) {
+      if (allowTabNewline && (code === 0x09 || code === 0x0a || code === 0x0d)) continue;
+      return true;
+    }
+  }
+  return false;
+}
+
+export function isSafeRichTextHref(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (trimmed === '' || hasControlChars(trimmed, false)) return null;
+  const stripped = stripControlAndWhitespace(trimmed);
+  if (
+    stripped === '' ||
+    stripped.startsWith('//') ||
+    stripped.startsWith('/\\') ||
+    stripped.startsWith('\\\\')
+  ) {
+    return null;
+  }
+  if (trimmed.startsWith('/') || trimmed.startsWith('#')) {
+    return /\s/u.test(trimmed) ? null : trimmed;
+  }
+  return isSafeExternalUrl(trimmed) ? trimmed : null;
+}
+
+const RICH_DROP_TAGS = new Set(['script', 'style', 'iframe', 'object', 'embed']);
+
+function renderInlineMarkdown(text: string, collector?: Set<string>): string {
+  const pattern = /\[([^\]\n]+)\]\(([^)\s\n]+)\)|\*\*([^*\n]+)\*\*|\*([^*\n]+)\*/gu;
+  let out = '';
+  let lastIndex = 0;
+  for (const match of text.matchAll(pattern)) {
+    const start = match.index;
+    if (start > lastIndex) {
+      out += escapeBlockText(text.slice(lastIndex, start)).replaceAll('\n', '<br />');
+    }
+    if (match[1] !== undefined && match[2] !== undefined) {
+      const safeHref = isSafeRichTextHref(match[2]);
+      if (safeHref !== null) {
+        collector?.add(safeHref);
+        const extra = /^https?:\/\//i.test(safeHref)
+          ? ' target="_blank" rel="noopener noreferrer"'
+          : '';
+        out += `<a href="${escapeBlockText(safeHref)}"${extra}>${escapeBlockText(match[1])}</a>`;
+      } else {
+        out += escapeBlockText(match[1]);
+      }
+    } else if (match[3] !== undefined) {
+      out += `<strong>${escapeBlockText(match[3])}</strong>`;
+    } else if (match[4] !== undefined) {
+      out += `<em>${escapeBlockText(match[4])}</em>`;
+    }
+    lastIndex = start + match[0].length;
+  }
+  if (lastIndex < text.length) {
+    out += escapeBlockText(text.slice(lastIndex)).replaceAll('\n', '<br />');
+  }
+  return out;
+}
+
+function sanitizeRichTextNode(
+  node: HtmlNode,
+  options: {
+    readonly markdownInline: boolean;
+    readonly insideAnchor: boolean;
+    readonly collector?: Set<string> | undefined;
+  },
+): string {
+  if (node.nodeName === '#text') {
+    const text = node.value ?? '';
+    if (options.markdownInline && !options.insideAnchor) {
+      return renderInlineMarkdown(text, options.collector);
+    }
+    return escapeBlockText(text);
+  }
+  const tag = node.tagName?.toLowerCase();
+  if (tag !== undefined && RICH_DROP_TAGS.has(tag)) {
+    return '';
+  }
+  const childrenHtml = (node.childNodes ?? [])
+    .map((child) =>
+      sanitizeRichTextNode(child, {
+        ...options,
+        insideAnchor: options.insideAnchor || tag === 'a',
+      }),
+    )
+    .join('');
+
+  if (tag === undefined) return childrenHtml;
+  if (tag === 'br') return '<br />';
+  if (tag === 'p') return `<p>${childrenHtml}</p>`;
+  if (tag === 'strong' || tag === 'b') return `<strong>${childrenHtml}</strong>`;
+  if (tag === 'em' || tag === 'i') return `<em>${childrenHtml}</em>`;
+  if (tag === 'a') {
+    if (options.insideAnchor) return childrenHtml;
+    const rawHref =
+      node.attrs?.find((attribute) => attribute.name.toLowerCase() === 'href')?.value ?? '';
+    const safeHref = isSafeRichTextHref(rawHref);
+    if (safeHref === null) return childrenHtml;
+    options.collector?.add(safeHref);
+    const extra = /^https?:\/\//i.test(safeHref)
+      ? ' target="_blank" rel="noopener noreferrer"'
+      : '';
+    return `<a href="${escapeBlockText(safeHref)}"${extra}>${childrenHtml}</a>`;
+  }
+  return childrenHtml;
+}
+
+/**
+ * 裁剪轻富文本 HTML 白名单清洗（基于 `parse5`）：
+ * 仅保留 `<p>`、`<br>`、`<strong>`、`<em>`、`<a href>`（`<b>`/`<i>` 归一）；
+ * 彻底剥离 `<script>`/`<style>`/`<iframe>`/`<object>`/`<embed>` 及其内容；
+ * 其他标签解包保留安全文本；剥离一切 `on*`/`style`/`class`/`id` 属性并校验 `href`。
+ */
+export function sanitizeRichTextHtml(html: string, collector?: Set<string>): string {
+  const normalized = html.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
+  const fragment = parseFragment(normalized) as unknown as HtmlNode;
+  return sanitizeRichTextNode(fragment, {
+    markdownInline: false,
+    insideAnchor: false,
+    collector,
+  });
+}
+
+/**
+ * 渲染受控轻富文本（支持极简 Markdown `**bold**` / `*italic*` / `[label](url)` + 空行分段 + 白名单 HTML）。
+ */
+export function renderRichTextHtml(raw: string, collector?: Set<string>): string {
+  const normalized = raw.replaceAll('\r\n', '\n').replaceAll('\r', '\n').trim();
+  if (normalized === '') return '';
+  if (/<p[\s>]/iu.test(normalized)) {
+    const fragment = parseFragment(normalized) as unknown as HtmlNode;
+    return sanitizeRichTextNode(fragment, {
+      markdownInline: true,
+      insideAnchor: false,
+      collector,
+    });
+  }
+  const paragraphs = normalized
+    .split(/\n{2,}/u)
+    .map((part) => part.trim())
+    .filter((part) => part !== '');
+  return paragraphs
+    .map((part) => {
+      const fragment = parseFragment(part) as unknown as HtmlNode;
+      const body = sanitizeRichTextNode(fragment, {
+        markdownInline: true,
+        insideAnchor: false,
+        collector,
+      });
+      return body === '' ? '' : `<p>${body}</p>`;
+    })
+    .filter(Boolean)
+    .join('');
+}
+
+function isInteractiveHtmlNode(node: HtmlNode): boolean {
+  const tag = node.tagName?.toLowerCase();
+  if (tag === 'a' || tag === 'button') return true;
+  return (
+    node.attrs?.some(
+      (attribute) =>
+        attribute.name.toLowerCase() === 'role' &&
+        attribute.value.trim().toLowerCase() === 'button',
+    ) ?? false
+  );
+}
+
+export function hasNestedInteractiveNode(node: HtmlNode, insideInteractive = false): boolean {
+  const interactive = isInteractiveHtmlNode(node);
+  if (interactive && insideInteractive) return true;
+  const nextInside = insideInteractive || interactive;
+  for (const child of node.childNodes ?? []) {
+    if (hasNestedInteractiveNode(child, nextInside)) return true;
+  }
+  return false;
+}
+
+export function hasInteractiveElement(html: string): boolean {
+  const fragment = parseFragment(html) as unknown as HtmlNode;
+  const walk = (node: HtmlNode): boolean => {
+    if (isInteractiveHtmlNode(node)) return true;
+    return (node.childNodes ?? []).some(walk);
+  };
+  return walk(fragment);
 }
 
 interface LinkLoopSpan {
@@ -99,7 +373,7 @@ function extractLinkLoops(
       if (current === null || current.name !== name) return { ok: false };
       const body = html.slice(current.bodyStart, start);
       const stripped = body.replace(
-        /\{\{(?:link\.(?:href|label)|(?:text|paragraphs|link)\.[a-z0-9._-]+)\}\}/g,
+        /\{\{(?:link\.(?:href|label|role)|(?:text|paragraphs|richtext)\.[a-z0-9._-]+|link\.[a-z0-9._-]+?(?:\.(?:label|href|role))?)\}\}/g,
         '',
       );
       if (stripped.includes('{{') || stripped.includes('}}')) return { ok: false };
@@ -118,34 +392,10 @@ function extractLinkLoops(
   return { ok: true, masked, loops };
 }
 
-function stripControlAndWhitespace(value: string): string {
-  let result = '';
-  for (let index = 0; index < value.length; index += 1) {
-    const ch = value[index]!;
-    const code = value.charCodeAt(index);
-    if (code > 0x1f && code !== 0x7f && !/\s/u.test(ch)) {
-      result += ch;
-    }
-  }
-  return result;
-}
-
 function hasVisibleContent(node: HtmlNode): boolean {
   if (node.nodeName === '#text') return (node.value ?? '').trim() !== '';
   if (node.tagName === 'img' || node.tagName === 'a') return true;
   return (node.childNodes ?? []).some(hasVisibleContent);
-}
-
-function hasControlChars(value: string, allowTabNewline: boolean): boolean {
-  for (let index = 0; index < value.length; index += 1) {
-    const code = value.charCodeAt(index);
-    if (code === 0x7f) return true;
-    if (code <= 0x1f) {
-      if (allowTabNewline && (code === 0x09 || code === 0x0a || code === 0x0d)) continue;
-      return true;
-    }
-  }
-  return false;
 }
 
 function stripUnsafeAttrControlChars(value: string): string {
@@ -308,13 +558,15 @@ export function prepareBlockMarkup(
     readonly params?: Params;
     readonly assetUrls?: Readonly<Record<string, string>>;
     readonly text?: Readonly<Record<string, string>>;
+    readonly richTextKeys?: ReadonlySet<string> | readonly string[];
     readonly links?: Readonly<Record<string, string>>;
     readonly linkLists?: Readonly<Record<string, readonly BlockRenderLink[]>>;
+    readonly headerPreset?: string;
   },
 ): Result<PreparedBlockMarkup> {
   const invalid = (
     resource: string,
-    reason: 'invalid-path' | 'sha256' | 'missing' = 'invalid-path',
+    reason: 'invalid-path' | 'sha256' | 'missing' | 'nested-interactive' = 'invalid-path',
   ): Result<never> => ({
     ok: false,
     diagnostics: [
@@ -326,35 +578,100 @@ export function prepareBlockMarkup(
       },
     ],
   });
+  const richTextKeySet = new Set<string>(options.richTextKeys ?? []);
+  const richTextLinks = new Set<string>();
+  const deferredHtmlSlots: string[] = [];
+  const collisionCorpus =
+    bundle.html +
+    '\n' +
+    options.instanceId +
+    '\n' +
+    (options.headerPreset ?? '') +
+    '\n' +
+    JSON.stringify({
+      text: options.text,
+      items: options.items,
+      links: options.links,
+      linkLists: options.linkLists,
+      params: options.params,
+      assetUrls: options.assetUrls,
+    });
+  let slotPrefix = 'PSBHTMLSLOT';
+  while (collisionCorpus.includes(slotPrefix)) {
+    slotPrefix += 'X';
+  }
+  const deferHtml = (renderedHtml: string): string => {
+    if (renderedHtml === '') return '';
+    const index = deferredHtmlSlots.length;
+    deferredHtmlSlots.push(renderedHtml);
+    return `${slotPrefix}_${index}_END`;
+  };
   const extracted = extractLinkLoops(bundle.html);
   if (!extracted.ok) return invalid('index.html');
-  const namedMarkers = /\{\{(text|paragraphs|link)\.([a-z0-9._-]+)\}\}/g;
+  const namedMarkers =
+    /\{\{(?:(text|paragraphs|richtext)\.([a-z0-9._-]+)|link\.([a-z0-9._-]+?)(?:\.(label|href|role))?)\}\}/g;
+
+  const renderNamedText = (kind: string, key: string): string => {
+    const raw = options.text?.[key] ?? '';
+    if (kind === 'richtext' || richTextKeySet.has(key)) {
+      return deferHtml(renderRichTextHtml(raw, richTextLinks));
+    }
+    if (kind === 'paragraphs') return deferHtml(renderParagraphsHtml(raw));
+    const normalized = raw.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
+    return escapeBlockText(normalized);
+  };
+
+  const resolveSingleLinkField = (key: string, field: string | undefined): string => {
+    const first = options.linkLists?.[key]?.[0];
+    if (field === 'label') return escapeBlockText(first?.label ?? '');
+    if (field === 'role') return escapeBlockText(first?.role ?? '');
+    return escapeBlockText(options.links?.[key] ?? first?.href ?? '');
+  };
+
   const substituteNamed = (text: string): string =>
-    text.replace(namedMarkers, (_marker, kind: string, key: string) => {
-      if (kind === 'paragraphs') return renderParagraphsHtml(options.text?.[key] ?? '');
-      if (kind === 'text') {
-        const raw = (options.text?.[key] ?? '').replaceAll('\r\n', '\n').replaceAll('\r', '\n');
-        return escapeBlockText(raw);
-      }
-      return escapeBlockText(options.links?.[key] ?? '');
-    });
-  const substituteLoopBody = (body: string, entry: BlockRenderLink): string =>
-    body.replace(
-      /\{\{(link\.href|link\.label|(text|paragraphs|link)\.([a-z0-9._-]+))\}\}/g,
-      (_marker, full: string, kind: string | undefined, key: string | undefined) => {
-        if (full === 'link.href') return escapeBlockText(entry.href);
-        if (full === 'link.label') return escapeBlockText(entry.label);
-        if (kind === 'paragraphs' && key !== undefined)
-          return renderParagraphsHtml(options.text?.[key] ?? '');
-        if (kind === 'text' && key !== undefined)
-          return escapeBlockText(
-            (options.text?.[key] ?? '').replaceAll('\r\n', '\n').replaceAll('\r', '\n'),
-          );
-        if (kind === 'link' && key !== undefined)
-          return escapeBlockText(options.links?.[key] ?? '');
+    text.replace(
+      namedMarkers,
+      (
+        _marker,
+        textKind: string | undefined,
+        textKey: string | undefined,
+        linkKey: string | undefined,
+        linkField: string | undefined,
+      ) => {
+        if (textKind !== undefined && textKey !== undefined) {
+          return renderNamedText(textKind, textKey);
+        }
+        if (linkKey !== undefined) {
+          return resolveSingleLinkField(linkKey, linkField);
+        }
         return '';
       },
     );
+
+  const substituteLoopBody = (body: string, entry: BlockRenderLink): string =>
+    body.replace(
+      /\{\{(?:link\.(href|label|role)|(text|paragraphs|richtext)\.([a-z0-9._-]+)|link\.([a-z0-9._-]+?)(?:\.(label|href|role))?)\}\}/g,
+      (
+        _marker,
+        loopField: string | undefined,
+        textKind: string | undefined,
+        textKey: string | undefined,
+        linkKey: string | undefined,
+        linkField: string | undefined,
+      ) => {
+        if (loopField === 'href') return escapeBlockText(entry.href);
+        if (loopField === 'label') return escapeBlockText(entry.label);
+        if (loopField === 'role') return escapeBlockText(entry.role ?? 'link');
+        if (textKind !== undefined && textKey !== undefined) {
+          return renderNamedText(textKind, textKey);
+        }
+        if (linkKey !== undefined) {
+          return resolveSingleLinkField(linkKey, linkField);
+        }
+        return '';
+      },
+    );
+
   const substituteSlice = (startOffset: number, endOffset: number): string => {
     let output = '';
     let cursor = startOffset;
@@ -384,12 +701,41 @@ export function prepareBlockMarkup(
       const item = index === undefined ? undefined : options.items[index];
       if (item === undefined || marker.field === undefined)
         throw new Error('Unresolved block marker');
-      const value =
-        marker.field === 'counter'
-          ? String(index! + 1).padStart(2, '0')
-          : marker.field === 'index'
-            ? String(index! + 1)
-            : (item[marker.field] ?? '');
+      let value: string;
+      switch (marker.field) {
+        case 'counter':
+          value = String(index! + 1).padStart(2, '0');
+          break;
+        case 'index':
+          value = String(index! + 1);
+          break;
+        case 'width':
+          value = item.width !== undefined ? String(item.width) : '';
+          break;
+        case 'height':
+          value = item.height !== undefined ? String(item.height) : '';
+          break;
+        case 'caption':
+          value = item.caption ?? assembleItemCaption(item);
+          break;
+        case 'exifLine':
+          value =
+            item.exifLine ??
+            assembleItemExifLine(
+              item.exif,
+              cleanText(item.locationNameOverride) || cleanText(item.locationName),
+            );
+          break;
+        case 'locationName':
+          value = cleanText(item.locationNameOverride) || cleanText(item.locationName);
+          break;
+        case 'title':
+          value = cleanText(item.titleOverride) || item.title;
+          break;
+        default:
+          value = item[marker.field] ?? '';
+          break;
+      }
       output += substituteSlice(cursor, marker.start) + escapeBlockText(value);
       cursor = marker.end;
     }
@@ -414,6 +760,13 @@ export function prepareBlockMarkup(
     ? reinstanceBlock(html, bundle.css, options.instanceId, bundle.manifest.id)
     : adaptBlock({ ...bundle, html }, { instanceId: options.instanceId });
   if (!adapted.ok) return adapted;
+  const hydratedHtml =
+    deferredHtmlSlots.length === 0
+      ? adapted.value.html
+      : adapted.value.html.replace(
+          new RegExp(`${slotPrefix}_(\\d+)_END`, 'g'),
+          (_token, rawIndex: string) => deferredHtmlSlots[Number(rawIndex)] ?? '',
+        );
   const mapped = options.assetUrls ?? {};
   const allowed = new Set(options.items.map((item) => item.image));
   const links = new Set([
@@ -497,7 +850,10 @@ export function prepareBlockMarkup(
       itemByImageUrl.set(item.image, item);
     }
   }
-  const fragment = parseFragment(adapted.value.html);
+  const fragment = parseFragment(hydratedHtml);
+  if (hasNestedInteractiveNode(fragment)) {
+    return invalid('index.html', 'nested-interactive');
+  }
   const hashes = new Set<string>();
   const walk = (node: HtmlNode): void => {
     if (node.tagName === 'main') {
@@ -552,10 +908,13 @@ export function prepareBlockMarkup(
         } else if (!attribute.value.startsWith('#')) {
           const stripped = stripControlAndWhitespace(attribute.value);
           if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/u.test(stripped)) {
-            if (!isSafeExternalUrl(attribute.value) || !links.has(attribute.value)) {
+            if (
+              !isSafeExternalUrl(attribute.value) ||
+              (!links.has(attribute.value) && !richTextLinks.has(attribute.value))
+            ) {
               failed = true;
             }
-          } else if (!links.has(attribute.value)) {
+          } else if (!links.has(attribute.value) && !richTextLinks.has(attribute.value)) {
             attribute.value = rewriteUrl(attribute.value);
           }
         }
@@ -653,8 +1012,38 @@ export function prepareBlockMarkup(
     return invalid('style.css');
   }
   if (failed) return invalid('local-resources');
+
+  let lockupHtml = '';
+  if (!bundle.html.includes('data-psb-lockup')) {
+    const presetCandidate =
+      typeof options.headerPreset === 'string' && options.headerPreset !== ''
+        ? options.headerPreset
+        : typeof options.params?.['headerPreset'] === 'string' &&
+            options.params['headerPreset'] !== ''
+          ? options.params['headerPreset']
+          : bundle.variant.header?.defaultPreset;
+    const headerField = (key: string): string | undefined => {
+      const p = options.params?.[key];
+      if (typeof p === 'string' && p.trim() !== '') return p;
+      const t = options.text?.[key];
+      return typeof t === 'string' && t.trim() !== '' ? t : undefined;
+    };
+    lockupHtml = renderHeadingLockupHtml(presetCandidate, {
+      headerTitle: headerField('headerTitle'),
+      headerKicker: headerField('headerKicker'),
+      headerSub: headerField('headerSub'),
+      headerNum: headerField('headerNum'),
+      headerMeta: headerField('headerMeta'),
+    });
+  }
+
   return {
     ok: true,
-    value: { html: serialize(fragment), css, usedUrls: [...usedUrls], styleHashes: [...hashes] },
+    value: {
+      html: `${lockupHtml}${serialize(fragment)}`,
+      css,
+      usedUrls: [...usedUrls],
+      styleHashes: [...hashes],
+    },
   };
 }

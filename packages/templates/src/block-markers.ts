@@ -3,7 +3,20 @@ export interface BlockReviewMarker {
   readonly end: number;
   readonly token: string;
   readonly kind: 'start' | 'end' | 'value';
-  readonly field?: 'image' | 'alt' | 'counter' | 'title' | 'index' | 'href';
+  readonly field?:
+    | 'image'
+    | 'alt'
+    | 'counter'
+    | 'title'
+    | 'index'
+    | 'href'
+    | 'caption'
+    | 'text'
+    | 'sceneNote'
+    | 'locationName'
+    | 'exifLine'
+    | 'width'
+    | 'height';
   readonly index?: number;
 }
 
@@ -25,7 +38,10 @@ export function parseBlockContentMarkers(html: string): BlockReviewMarker[] | nu
       inItems = false;
       markers.push({ ...base, kind: 'end' });
     } else {
-      const value = /^\{\{item\.(?:(\d+)\.)?(image|alt|counter|title|index|href)\}\}$/.exec(token);
+      const value =
+        /^\{\{item\.(?:(\d+)\.)?(image|alt|counter|title|index|href|caption|text|sceneNote|locationName|exifLine|width|height)\}\}$/.exec(
+          token,
+        );
       if (value === null || (value[1] === undefined) !== inItems) return null;
       const field = value[2] as NonNullable<BlockReviewMarker['field']>;
       const index = value[1] === undefined ? undefined : Number(value[1]);

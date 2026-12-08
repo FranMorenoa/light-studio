@@ -103,7 +103,7 @@ describe('13 个包的 exports 白名单', () => {
       expect(pkg.files).toContain('dist');
 
       const isUi = name === 'ui-tokens' || name === 'ui-kit';
-      expect(pkg.sideEffects).toEqual(isUi ? ['*.css'] : false);
+      expect(pkg.sideEffects).toEqual(isUi ? ['**/*.css'] : false);
     }
   });
 
