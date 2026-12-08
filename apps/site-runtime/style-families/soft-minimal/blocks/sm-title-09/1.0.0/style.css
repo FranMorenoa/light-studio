@@ -1,0 +1,98 @@
+.sm-blk.sm-title-09 {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(24px, 4vw, 52px) clamp(20px, 3vw, 48px);
+  color: inherit;
+  background: transparent;
+}
+.sm-t09-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(24px, 0.72fr) minmax(0, 1.45fr);
+  gap: clamp(20px, 3vw, 48px);
+  align-items: start;
+}
+.sm-title-09[data-psb-param-spacerwidth='wide'] .sm-t09-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(40px, 1.1fr) minmax(0, 1.3fr);
+}
+.sm-t09-left {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.sm-t09-title {
+  margin: 0;
+  font-family: var(--psb-font-display, inherit);
+  font-size: clamp(1.625rem, 1.25rem + 1.4vw, 2.375rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.sm-t09-dates {
+  margin: 0;
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.78125rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, currentColor 62%, transparent);
+}
+.sm-t09-spacer {
+  min-height: 1px;
+}
+.sm-t09-right {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+  padding-top: 4px;
+}
+.sm-t09-prose {
+  max-width: 48ch;
+  font-size: 0.96875rem;
+  line-height: 1.74;
+  text-wrap: pretty;
+}
+.sm-t09-prose p {
+  margin: 0;
+}
+.sm-t09-prose p + p {
+  margin-top: 0.85em;
+}
+.sm-t09-prose a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sm-t09-year {
+  margin: 4px 0 0;
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.78125rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+  color: color-mix(in srgb, currentColor 62%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-t09-title {
+    transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+}
+@media (pointer: coarse) {
+  .sm-t09-prose a {
+    min-height: 44px;
+  }
+}
+@media (max-width: 720px) {
+  .sm-t09-grid,
+  .sm-title-09[data-psb-param-spacerwidth='wide'] .sm-t09-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sm-t09-spacer {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-title-09 * {
+    transition-duration: 0.01ms;
+  }
+}

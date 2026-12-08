@@ -1,0 +1,20 @@
+<div class="sm-blk sm-cur-directory">
+  <div class="sm-cur1-intro" data-psb-omit-empty>{{richtext.intro}}</div>
+  <div class="sm-cur1-grid" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-cur1-card">
+      <div class="sm-cur1-media">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-cur1-meta" data-psb-omit-empty>
+        <div class="sm-cur1-top">
+          <span class="sm-cur1-idx">{{item.counter}}</span>
+          <span class="sm-cur1-title" data-psb-omit-empty>{{item.title}}</span>
+        </div>
+        <p class="sm-cur1-cap" data-psb-omit-empty>{{item.caption}}</p>
+        <p class="sm-cur1-exif" data-psb-omit-empty>{{item.exifLine}}</p>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

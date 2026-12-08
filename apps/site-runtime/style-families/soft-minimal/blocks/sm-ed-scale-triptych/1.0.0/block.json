@@ -1,0 +1,155 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-ed-scale-triptych",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "01 · 比例悬殊三联编排",
+    "en-US": "01 · Scale-Contrast Triptych Editorial"
+  },
+  "description": {
+    "zh-CN": "一大带两小非对称画幅组合，左侧或底部留白可配编辑短评，呈现出版物节奏。",
+    "en-US": "Asymmetric scale-contrast triptych paired with an optional editorial essay note."
+  },
+  "category": "editorial-layout",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-ed-scale-triptych/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original HTML and CSS authored for photography-site-builder Stage 4 soft-minimal family. System fonts only. Zero external media, fonts, or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "65beec5c29175424f2d0d6d77f76cffebaed801c13a071c394902cdb3e5e7da2",
+      "style.css": "609552e306cb5818b4ec91ca97738d967bf99afc70c931f62f815c647bff73c0"
+    },
+    "reviewedBy": "stage5-soft-minimal",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "members"
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "65beec5c29175424f2d0d6d77f76cffebaed801c13a071c394902cdb3e5e7da2",
+          "bytes": 658
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "609552e306cb5818b4ec91ca97738d967bf99afc70c931f62f815c647bff73c0",
+          "bytes": 2211
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "showCaption": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示图注",
+              "en-US": "Show Captions"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "headerPreset": {
+            "type": "string",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 3,
+          "maxItems": 6,
+          "recommendedRange": [2, 6],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "fbff3e49e49479505e9a101be4c40e14710e386b64e27d1c5fd01526e4c59eb1"
+}

@@ -1,0 +1,147 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-cur-nine-board",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "04 · 九宫策展版面阵列",
+    "en-US": "04 · Nine-Plate Curator Board"
+  },
+  "description": {
+    "zh-CN": "三乘三策展小样版面，每件展品严格保留真实画幅比例，底线微标便于全局审片编排。",
+    "en-US": "3x3 gallery sequencing board preserving natural proportions without square forced cropping."
+  },
+  "category": "curatorial",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-cur-nine-board/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original HTML and CSS authored for photography-site-builder Stage 4 soft-minimal family. System fonts only. Zero external media, fonts, or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "79e8726b9afd6d7edcbf94799cca6ea850c7fa18385011519479a7c322f183e2",
+      "style.css": "2c1c1542c8ebeca102d3a971ae2076cb98ddf2dda8e03b725743e1437b4114b0"
+    },
+    "reviewedBy": "stage5-soft-minimal",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "members"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "79e8726b9afd6d7edcbf94799cca6ea850c7fa18385011519479a7c322f183e2",
+          "bytes": 516
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "2c1c1542c8ebeca102d3a971ae2076cb98ddf2dda8e03b725743e1437b4114b0",
+          "bytes": 1980
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "showTitles": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底边序号与标题",
+              "en-US": "Show Frame Titles"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "headerPreset": {
+            "type": "string",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 9,
+          "maxItems": 12,
+          "recommendedRange": [3, 9],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "1e553d08eaf02e4f9d1f2cbea4d3163ec94f087813050c26b0a351567b5d0ec7"
+}

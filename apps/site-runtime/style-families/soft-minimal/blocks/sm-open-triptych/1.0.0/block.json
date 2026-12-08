@@ -1,0 +1,146 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-open-triptych",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "06 · 主角与伴随联幅开场",
+    "en-US": "06 · Lead & Companion Opening"
+  },
+  "description": {
+    "zh-CN": "首幅为主角大图稳居左侧，其余选片以静默缩略副栏沿右侧纵列展开。",
+    "en-US": "Asymmetric lead frame paired with a quiet vertical companion strip of uncropped plates."
+  },
+  "category": "opening",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-open-triptych/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original HTML and CSS authored for photography-site-builder Stage 4 soft-minimal family. System fonts only. Zero external media, fonts, or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "aced58eb3b13ad91516ccdfc2d08d8d8f6b34dcba0a98bcbc907e1ddb896896e",
+      "style.css": "bb4248b1854e6b5193955bc89b6da2b8d86a008a31e8af566510ee24fcc09a90"
+    },
+    "reviewedBy": "stage5-soft-minimal",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "cta",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "aced58eb3b13ad91516ccdfc2d08d8d8f6b34dcba0a98bcbc907e1ddb896896e",
+          "bytes": 1221
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "bb4248b1854e6b5193955bc89b6da2b8d86a008a31e8af566510ee24fcc09a90",
+          "bytes": 3485
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "companionWidth": {
+            "type": "enum",
+            "values": ["narrow", "balanced"],
+            "default": "narrow",
+            "title": {
+              "zh-CN": "伴随栏宽",
+              "en-US": "Companion Width"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaption": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示图注",
+              "en-US": "Show Caption"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 3,
+          "maxItems": 4,
+          "recommendedRange": [2, 4],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "work-detail"
+    }
+  ],
+  "digest": "519edae88981f68dc3786c13945dd8be93f264fe476baca39e0008b640e10292"
+}

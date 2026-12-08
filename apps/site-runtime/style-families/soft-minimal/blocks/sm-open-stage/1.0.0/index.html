@@ -1,0 +1,35 @@
+<div class="sm-blk sm-open-stage">
+  <header class="sm-op1-header" data-psb-omit-empty>
+    <h1 class="sm-op1-title" data-psb-omit-empty>{{text.heading}}</h1>
+    <div class="sm-op1-subline" data-psb-omit-empty>
+      <p class="sm-op1-subtext" data-psb-omit-empty>{{text.subtitle}}</p>
+      <span class="sm-op1-years" data-psb-omit-empty>{{text.meta}}</span>
+    </div>
+  </header>
+  <div class="sm-op1-split" data-psb-omit-empty>
+    <div class="sm-op1-stage" data-psb-omit-empty>
+      {{#items}}
+      <article class="sm-op1-frame">
+        <a class="sm-op1-frame-link" href="{{item.href}}">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+        </a>
+        <div class="sm-op1-frame-meta" data-psb-omit-empty>
+          <div class="sm-op1-counter-row">
+            <span class="sm-op1-idx">{{item.counter}}</span>
+            <span class="sm-op1-work" data-psb-omit-empty>{{item.title}}</span>
+          </div>
+          <p class="sm-op1-cap" data-psb-omit-empty>{{item.caption}}</p>
+          <p class="sm-op1-exif" data-psb-omit-empty>{{item.exifLine}}</p>
+        </div>
+      </article>
+      {{/items}}
+    </div>
+    <aside class="sm-op1-aside" data-psb-omit-empty>
+      <div class="sm-op1-actions" data-psb-omit-empty>
+        {{#links.cta}}<a class="psb-btn sm-btn" data-role="{{link.role}}" href="{{link.href}}"
+          >{{link.label}}</a
+        >{{/links.cta}}
+      </div>
+    </aside>
+  </div>
+</div>

@@ -1,0 +1,98 @@
+.sm-blk.sm-pure-cross-quartet {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(20px, 3vw, 48px);
+  color: inherit;
+  background: transparent;
+}
+.sm-ppcq-grid {
+  max-width: 1320px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(22px, 4vw, 68px);
+  align-items: center;
+}
+.sm-ppcq-q {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.sm-ppcq-q:nth-child(4n + 1) {
+  align-items: flex-end;
+  align-self: end;
+}
+.sm-ppcq-q:nth-child(4n + 1) .sm-ppcq-frame {
+  width: 92%;
+}
+.sm-ppcq-q:nth-child(4n + 2) {
+  align-items: flex-start;
+  align-self: end;
+}
+.sm-ppcq-q:nth-child(4n + 2) .sm-ppcq-frame {
+  width: 60%;
+}
+.sm-ppcq-q:nth-child(4n + 3) {
+  align-items: flex-end;
+  align-self: start;
+}
+.sm-ppcq-q:nth-child(4n + 3) .sm-ppcq-frame {
+  width: 60%;
+}
+.sm-ppcq-q:nth-child(4n + 4) {
+  align-items: flex-start;
+  align-self: start;
+}
+.sm-ppcq-q:nth-child(4n + 4) .sm-ppcq-frame {
+  width: 92%;
+}
+.sm-ppcq-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: var(--psb-radius-inner, 6px);
+  outline: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  outline-offset: -1px;
+  transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sm-ppcq-idx {
+  display: none;
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, currentColor 45%, transparent);
+}
+.sm-pure-cross-quartet[data-psb-param-showindexmark='true'] .sm-ppcq-idx {
+  display: inline-block;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-ppcq-q:hover .sm-ppcq-frame img {
+    opacity: 0.92;
+  }
+}
+@media (pointer: coarse) {
+  .sm-ppcq-q {
+    min-height: 44px;
+  }
+}
+@media (max-width: 720px) {
+  .sm-ppcq-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .sm-ppcq-q:nth-child(n) {
+    align-items: stretch;
+  }
+  .sm-ppcq-q:nth-child(n) .sm-ppcq-frame {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-pure-cross-quartet * {
+    transition-duration: 0.01ms;
+  }
+}

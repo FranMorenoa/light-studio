@@ -1,0 +1,101 @@
+.sm-blk.sm-cmp-paired {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(20px, 3vw, 48px);
+  color: inherit;
+  background: transparent;
+}
+.sm-cmp1-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-items: start;
+}
+.sm-cmp-paired[data-psb-param-gap='split'] .sm-cmp1-pair {
+  gap: clamp(18px, 3vw, 40px);
+}
+.sm-cmp1-fig {
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sm-cmp1-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: var(--psb-radius-inner, 6px);
+  outline: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  outline-offset: -1px;
+  transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sm-cmp1-cap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 6px;
+}
+.sm-cmp1-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.sm-cmp1-idx {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.78125rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, currentColor 60%, transparent);
+}
+.sm-cmp1-loc {
+  font-size: 0.78125rem;
+  color: color-mix(in srgb, currentColor 58%, transparent);
+}
+.sm-cmp1-text {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.sm-cmp1-exif {
+  margin: 0;
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, currentColor 60%, transparent);
+}
+.sm-cmp-paired[data-psb-param-showexif='false'] .sm-cmp1-exif {
+  display: none;
+}
+.sm-cmp1-note {
+  margin: 20px 0 0;
+  max-width: 56ch;
+  font-size: 0.875rem;
+  line-height: 1.68;
+  color: color-mix(in srgb, currentColor 65%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-cmp1-fig:hover .sm-cmp1-media img {
+    opacity: 0.93;
+  }
+}
+@media (pointer: coarse) {
+  .sm-cmp1-fig {
+    min-height: 44px;
+  }
+}
+@media (max-width: 760px) {
+  .sm-cmp1-pair,
+  .sm-cmp-paired[data-psb-param-gap='split'] .sm-cmp1-pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-cmp-paired * {
+    transition-duration: 0.01ms;
+  }
+}

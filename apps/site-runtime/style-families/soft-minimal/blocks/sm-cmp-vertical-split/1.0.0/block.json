@@ -1,0 +1,155 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-cmp-vertical-split",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "02 · 上下平分视野对照",
+    "en-US": "02 · Vertical Stacked Compare"
+  },
+  "description": {
+    "zh-CN": "宽画幅全景图上下静置比对，限定两张成对底片，缺图或少图自动呈现安全占位。",
+    "en-US": "Top-and-bottom uncropped panorama comparison with strict 2-photo paired validation."
+  },
+  "category": "compare",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-cmp-vertical-split/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original HTML and CSS authored for photography-site-builder Stage 4 soft-minimal family. System fonts only. Zero external media, fonts, or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "9668b8628e7f0f022e64aadf7136078c8cc5dd46ec63574a9265102f8ab79d1a",
+      "style.css": "170a379972620e4caa509b402a6f4076248572a2f282ba4b703591498c1ca903"
+    },
+    "reviewedBy": "stage5-soft-minimal",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "photos",
+      "type": "assets",
+      "required": false,
+      "role": "content",
+      "localizable": false
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "9668b8628e7f0f022e64aadf7136078c8cc5dd46ec63574a9265102f8ab79d1a",
+          "bytes": 666
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "170a379972620e4caa509b402a6f4076248572a2f282ba4b703591498c1ca903",
+          "bytes": 1852
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示两幅拍摄参数",
+              "en-US": "Show Frame EXIF"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          },
+          "headerPreset": {
+            "type": "string",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          }
+        }
+      },
+      "contentRequirements": {
+        "photos": {
+          "capacityMode": "fixed",
+          "minItems": 2,
+          "preferredItems": 2,
+          "maxItems": 2,
+          "recommendedRange": [2, 2],
+          "empty": "neutral",
+          "insufficient": "neutral-insufficient",
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "landscape",
+          "requiresPairedCompare": true
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "6f69ab6d0d8d4216baabc928fe708c554469bf6cef9712dd5a3e5fab9bed3be8"
+}

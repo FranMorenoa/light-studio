@@ -1,0 +1,15 @@
+<div class="sm-blk sm-about-statement">
+  <div class="sm-ab2-wrap">
+    <header class="sm-ab2-head" data-psb-omit-empty>
+      <h2 class="sm-ab2-title" data-psb-omit-empty>{{text.title}}</h2>
+      <p class="sm-ab2-sub" data-psb-omit-empty>{{text.subtitle}}</p>
+    </header>
+    <div class="sm-ab2-prose" data-psb-omit-empty>{{richtext.statement}}</div>
+    <div class="sm-ab2-notes" data-psb-omit-empty>{{paragraphs.notes}}</div>
+    <div class="sm-ab2-actions" data-psb-omit-empty>
+      {{#links.cta}}<a class="psb-btn sm-btn" data-role="{{link.role}}" href="{{link.href}}"
+        >{{link.label}}</a
+      >{{/links.cta}}
+    </div>
+  </div>
+</div>

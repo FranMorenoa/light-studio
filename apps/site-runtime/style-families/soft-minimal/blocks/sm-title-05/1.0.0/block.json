@@ -1,0 +1,131 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-title-05",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "05 · 编目索引横带",
+    "en-US": "05 · Swiss Catalog Index Band"
+  },
+  "description": {
+    "zh-CN": "上下双细线横带配合左侧等宽卷号，清晰归档作品卷宗章节。",
+    "en-US": "Top-and-bottom hairline catalog band with monospace numeral column."
+  },
+  "category": "titles",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-title-05/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original HTML and CSS authored for photography-site-builder Stage 4 soft-minimal family. System fonts only. Zero external media, fonts, or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "478e4a447f0190acfada9da50645d32b56417002d460329e97c7a5a55b2ebd6b",
+      "style.css": "3a26484d5bf7b1e3425ad6482ee1721b3ec2988c742ac24c60c5ab10aa65e06a"
+    },
+    "reviewedBy": "stage5-soft-minimal",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "num",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": false
+    },
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "478e4a447f0190acfada9da50645d32b56417002d460329e97c7a5a55b2ebd6b",
+          "bytes": 568
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "3a26484d5bf7b1e3425ad6482ee1721b3ec2988c742ac24c60c5ab10aa65e06a",
+          "bytes": 2482
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "showBorders": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示上下细线",
+              "en-US": "Show Band Borders"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "numSize": {
+            "type": "enum",
+            "values": ["standard", "large"],
+            "default": "standard",
+            "title": {
+              "zh-CN": "序号尺度",
+              "en-US": "Numeral Scale"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "d89fe4220de42c449b71e6094749c299906bfed75545a4e7cef3ec70aaa3e62c"
+}

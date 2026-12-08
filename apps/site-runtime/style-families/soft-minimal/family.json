@@ -1,0 +1,462 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "soft-minimal",
+  "version": "1.0.0",
+  "name": {
+    "zh-CN": "柔弧极简",
+    "en-US": "Soft Minimal"
+  },
+  "blocks": [
+    {
+      "id": "sm-about-contact",
+      "version": "1.0.0",
+      "digest": "ff21f28a128e2f19986871af063b86a9e46872772682f6fae51ec1c73d16336c"
+    },
+    {
+      "id": "sm-about-profile",
+      "version": "1.0.0",
+      "digest": "24f812f03359f7139ae9f517bd4d0aa11693bd950a194889f5fe389279b070cb"
+    },
+    {
+      "id": "sm-about-statement",
+      "version": "1.0.0",
+      "digest": "d7c5577d67621c104acbfd97313382c345628623c0f0e6052fb3e6dc425f12ec"
+    },
+    {
+      "id": "sm-acc-strip",
+      "version": "1.0.0",
+      "digest": "821ed47d6b4380684faf135d852d84a22c6a6679d73aed8c525a7006678ca772"
+    },
+    {
+      "id": "sm-book-leporello",
+      "version": "1.0.0",
+      "digest": "1af7ea0100241c188a92bb34a6eb9f94f60f6048eac68f3d1de52c7bdd32a743"
+    },
+    {
+      "id": "sm-book-spread",
+      "version": "1.0.0",
+      "digest": "cc8c984e45fd573c411bcdebcc9c56a0676a2feaafde6f73c0d1ffb04b459ec9"
+    },
+    {
+      "id": "sm-cmp-paired",
+      "version": "1.0.0",
+      "digest": "9f16633a4ab5fd5705c3df26601b588b528be6f511c282e1e217249c6c5f4fae"
+    },
+    {
+      "id": "sm-cmp-vertical-split",
+      "version": "1.0.0",
+      "digest": "6f69ab6d0d8d4216baabc928fe708c554469bf6cef9712dd5a3e5fab9bed3be8"
+    },
+    {
+      "id": "sm-cur-directory",
+      "version": "1.0.0",
+      "digest": "6af130b1de4689038b4102d0a457c2c8ea56ac76b64098c2744edb6005c6ee97"
+    },
+    {
+      "id": "sm-cur-horizon-reel",
+      "version": "1.0.0",
+      "digest": "50313c61b983fdf48a86119a8bd28eaf499e249d48eaf58385fe759136badc2c"
+    },
+    {
+      "id": "sm-cur-nine-board",
+      "version": "1.0.0",
+      "digest": "1e553d08eaf02e4f9d1f2cbea4d3163ec94f087813050c26b0a351567b5d0ec7"
+    },
+    {
+      "id": "sm-cur-seasons-acts",
+      "version": "1.0.0",
+      "digest": "9cab48f325d42d8a539bd73f9749e852d43b8501e6c7d9a0f2d756b65de9837b"
+    },
+    {
+      "id": "sm-detail-centered",
+      "version": "1.0.0",
+      "digest": "12a654577fa58a4907fd26f9e346cf700f5d97e585af4634dfb161fd41093798"
+    },
+    {
+      "id": "sm-detail-filmstrip",
+      "version": "1.0.0",
+      "digest": "18586090796e6b6db52406caeab143110ad8a1ade9f6eb9e3e9b9d7a088c27e1"
+    },
+    {
+      "id": "sm-detail-folio-spread",
+      "version": "1.0.0",
+      "digest": "866b764988882acf19cc90432c3f464571263f2f84d623ae44eeed23fc01747f"
+    },
+    {
+      "id": "sm-detail-inspect",
+      "version": "1.0.0",
+      "digest": "b520fa7b9139e67e89d28f24eaa4e58cbd130f83bde0c7b9f58326d42ccad58e"
+    },
+    {
+      "id": "sm-detail-plinth",
+      "version": "1.0.0",
+      "digest": "ab90619afced8d418919edff5ae58346035ad266563789a231b9eee9097d0770"
+    },
+    {
+      "id": "sm-detail-sidenote",
+      "version": "1.0.0",
+      "digest": "415c3bbea2ef1575575707560c0da2339344dee5371b04667fcd1a45df91aa89"
+    },
+    {
+      "id": "sm-ed-arch-quartet",
+      "version": "1.0.0",
+      "digest": "60ebd9e6cad9ab83b3606f32ad716701e0e04fd657350cf86d73b5202338bb34"
+    },
+    {
+      "id": "sm-ed-cinema-counterpoint",
+      "version": "1.0.0",
+      "digest": "5cd74c749ec7403a4c09ce2c113805f8351fa369e5bb1c0da52b94d7de3a9844"
+    },
+    {
+      "id": "sm-ed-monolith-rail",
+      "version": "1.0.0",
+      "digest": "7781be401f6220f6b99f2301069a36988c5d39dcc63cf6e358d2e7ad041e5a4a"
+    },
+    {
+      "id": "sm-ed-scale-triptych",
+      "version": "1.0.0",
+      "digest": "fbff3e49e49479505e9a101be4c40e14710e386b64e27d1c5fd01526e4c59eb1"
+    },
+    {
+      "id": "sm-fan-arc",
+      "version": "1.0.0",
+      "digest": "caeaf66e066db80469bd3470112206bd282e86b2dd909d458763497f8dabfa58"
+    },
+    {
+      "id": "sm-fb-horizon-band",
+      "version": "1.0.0",
+      "digest": "bfe3b752dbb2982ebd6b859dc50e71543d23874a272d0871f31dae7da932d84d"
+    },
+    {
+      "id": "sm-fb-paper-feather",
+      "version": "1.0.0",
+      "digest": "6e9f9ee1238306002c75562b645e6444b0bf3aca4045f1da393a7957fa400c6b"
+    },
+    {
+      "id": "sm-open-cinema",
+      "version": "1.0.0",
+      "digest": "7a738c9e6694d0b506d98668bd115ddc3bb2a7200b4e1a889d5356ffcd8dff7d"
+    },
+    {
+      "id": "sm-open-diptych",
+      "version": "1.0.0",
+      "digest": "74cab27af1d0ab25ed6efdb2455b5a7ac7edc5445042a2f618b29ffabe77444a"
+    },
+    {
+      "id": "sm-open-index",
+      "version": "1.0.0",
+      "digest": "a4071816671ed8e7fd7d9e5b6e3b9253401f2c55b174150283edfc142941e8cf"
+    },
+    {
+      "id": "sm-open-screening",
+      "version": "1.0.0",
+      "digest": "5da096923a99b96289c5ecef5a6dc4d6730a1f5c7feb3d726c2c0adbac0b382a"
+    },
+    {
+      "id": "sm-open-stage",
+      "version": "1.0.0",
+      "digest": "c03a7420824f3e6e1e9647cbab88df3dfa8fd7b3511bec35c8d208f54cdef865"
+    },
+    {
+      "id": "sm-open-triptych",
+      "version": "1.0.0",
+      "digest": "519edae88981f68dc3786c13945dd8be93f264fe476baca39e0008b640e10292"
+    },
+    {
+      "id": "sm-pure-contact-matrix",
+      "version": "1.0.0",
+      "digest": "22d9454545a1ffac7925ec7d5f2361568cb3a85915d56f2b9b09836bb5958f7d"
+    },
+    {
+      "id": "sm-pure-cross-quartet",
+      "version": "1.0.0",
+      "digest": "a6e38530da32ec759afb07a5986277594752b5262d2a8458689de2b5fd8706d8"
+    },
+    {
+      "id": "sm-pure-horizon-strip",
+      "version": "1.0.0",
+      "digest": "c72d0b4d3fd9d1b52d9e79d73012f64dca43885676678f4a5ebabc67cc86461c"
+    },
+    {
+      "id": "sm-pure-monolith-echo",
+      "version": "1.0.0",
+      "digest": "1cdc6525c7d3205dece6575e82fa14043e7c168e81728e4b10d0663b11cf6167"
+    },
+    {
+      "id": "sm-pure-portrait-cadence",
+      "version": "1.0.0",
+      "digest": "3455f6552041abd01b78df76734129320cd6836284d76c2c68e478a2ed57a75b"
+    },
+    {
+      "id": "sm-pure-triptych",
+      "version": "1.0.0",
+      "digest": "edc6985c92051cbd01acda5a1920aa0a50b79efab430950fdc0830480caab9e5"
+    },
+    {
+      "id": "sm-sp-asymmetric-dialogue",
+      "version": "1.0.0",
+      "digest": "c94a88880ccae001e5905750c4cc522c53e1cd1f81758349858c16c87578305f"
+    },
+    {
+      "id": "sm-sp-monolith",
+      "version": "1.0.0",
+      "digest": "862e77f5d5d885360e28daceabd478ab0df39aef41ac67bdeaba204984a9c451"
+    },
+    {
+      "id": "sm-title-01",
+      "version": "1.0.0",
+      "digest": "c91a3807a67bc4735e6602eb5bb034a9dbcc08ff6722ab50d307d2a38d4982cb"
+    },
+    {
+      "id": "sm-title-02",
+      "version": "1.0.0",
+      "digest": "c7f5b41c5f2fb78b37ec38c6bb80b6c010a2473fef5df4b08484b29363f04f72"
+    },
+    {
+      "id": "sm-title-03",
+      "version": "1.0.0",
+      "digest": "6a691071b4ae7be2217aae9781e255fe021cce8ba6d38aaa75ae1d2e7bbbf68d"
+    },
+    {
+      "id": "sm-title-04",
+      "version": "1.0.0",
+      "digest": "a9410bf9424143ec737c0684d596e590ce37c12e086cee0514413570db950d24"
+    },
+    {
+      "id": "sm-title-05",
+      "version": "1.0.0",
+      "digest": "d89fe4220de42c449b71e6094749c299906bfed75545a4e7cef3ec70aaa3e62c"
+    },
+    {
+      "id": "sm-title-06",
+      "version": "1.0.0",
+      "digest": "18e43be68608a6dad8a3e48cdd84751fa29069f1b5e413cf1c7cb967a770eb7e"
+    },
+    {
+      "id": "sm-title-07",
+      "version": "1.0.0",
+      "digest": "269a04b77527bd1426155c714fc64d1408d0ce0a550b20667115e5f06d926d63"
+    },
+    {
+      "id": "sm-title-08",
+      "version": "1.0.0",
+      "digest": "d350327e04cf9705ce8d9b5a9097124ba122ca5b642caf534d064fa7421067bf"
+    },
+    {
+      "id": "sm-title-09",
+      "version": "1.0.0",
+      "digest": "b87c16316fa07c7165cf07274e8535e0602c19d0494fb64bf56a2bb99a37d5aa"
+    },
+    {
+      "id": "sm-title-10",
+      "version": "1.0.0",
+      "digest": "f76aca076eb98314957a3459385d37c353b7f01ef5ba53c1b08a9119ba71ff27"
+    },
+    {
+      "id": "sm-title-11",
+      "version": "1.0.0",
+      "digest": "a7385d0450500476926b52c5495bd542774e6a28690507c4a6a122263254bf41"
+    },
+    {
+      "id": "sm-tl-chronicle",
+      "version": "1.0.0",
+      "digest": "73c8576acff681ecca44afc630764b83fb43c3e295bbd25e42dbcc8af4d07b2d"
+    },
+    {
+      "id": "sm-tl-density-matrix",
+      "version": "1.0.0",
+      "digest": "454916ce8da619d5c8b87d687b03215fef4cb42e79ba048ebf6d68c175707101"
+    },
+    {
+      "id": "sm-wf-cinema-rhythm",
+      "version": "1.0.0",
+      "digest": "4d907d47fb896e9d47b2b7c5d06b9fd72f62caec14a0bb664c529626422f84a5"
+    },
+    {
+      "id": "sm-wf-contact-sheet",
+      "version": "1.0.0",
+      "digest": "797807859041be29496e83355abe0667872fad7dd75a4c4076a6cb217369c865"
+    },
+    {
+      "id": "sm-wf-dense-wall",
+      "version": "1.0.0",
+      "digest": "2a15ea16df9fac94577ec744e02b38ecab6f7e385de55ed009daf6f0398434f9"
+    },
+    {
+      "id": "sm-wf-duo-flow",
+      "version": "1.0.0",
+      "digest": "25ca24cc6c739fb97c7e5fac14e7e745354746f0efa66973ccd841fcc9b307ad"
+    },
+    {
+      "id": "sm-wf-justified",
+      "version": "1.0.0",
+      "digest": "86d11dfa51c44364aa10e0af50cdb4adc1c48c43fbe46c57b3555885e3f388b9"
+    },
+    {
+      "id": "sm-wf-ledger",
+      "version": "1.0.0",
+      "digest": "03252957e2194ff02239d7a07c597b4ecfb9236065b8a506f999311690528082"
+    },
+    {
+      "id": "sm-wf-masonry",
+      "version": "1.0.0",
+      "digest": "fde36af8102c34212fabdbf06bf6fdff5c755d68a437b78c17baf814f5e8083a"
+    }
+  ],
+  "compositions": [],
+  "tokens": {
+    "definitions": {
+      "--sm-bg": {
+        "type": "color",
+        "description": "Soft-minimal primary paper ground"
+      },
+      "--sm-bg-alt": {
+        "type": "color",
+        "description": "Quiet alternating surface ground"
+      },
+      "--sm-well": {
+        "type": "color",
+        "description": "Subtle hover and pressed surface"
+      },
+      "--sm-ink": {
+        "type": "color",
+        "description": "Primary dark charcoal ink"
+      },
+      "--sm-muted": {
+        "type": "color",
+        "description": "Secondary caption and label ink"
+      },
+      "--sm-faint": {
+        "type": "color",
+        "description": "Tertiary micro-index ink"
+      },
+      "--sm-accent": {
+        "type": "color",
+        "description": "Restrained neutral accent ink"
+      },
+      "--sm-accent-ink": {
+        "type": "color",
+        "description": "Foreground on accent fill"
+      },
+      "--sm-hairline": {
+        "type": "color",
+        "description": "1px subtle hairline divider"
+      },
+      "--sm-hairline-strong": {
+        "type": "color",
+        "description": "1px emphasized hairline divider"
+      },
+      "--sm-img-outline": {
+        "type": "color",
+        "description": "1px inner photo outline"
+      },
+      "--sm-radius-photo": {
+        "type": "dimension",
+        "description": "Default photo corner radius"
+      },
+      "--sm-radius-thumb": {
+        "type": "dimension",
+        "description": "Thumbnail corner radius"
+      },
+      "--sm-radius-ctrl": {
+        "type": "dimension",
+        "description": "Control corner radius"
+      },
+      "--sm-radius-track": {
+        "type": "dimension",
+        "description": "Outer segmented track radius"
+      },
+      "--sm-radius-inner": {
+        "type": "dimension",
+        "description": "Concentric inner control radius"
+      },
+      "--sm-radius-overlay": {
+        "type": "dimension",
+        "description": "Overlay surface radius"
+      },
+      "--sm-measure": {
+        "type": "dimension",
+        "description": "Default content measure"
+      },
+      "--sm-measure-wide": {
+        "type": "dimension",
+        "description": "Wide gallery measure"
+      },
+      "--sm-measure-prose": {
+        "type": "dimension",
+        "description": "Editorial prose measure"
+      },
+      "--sm-pad-x": {
+        "type": "dimension",
+        "description": "Responsive horizontal gutter"
+      },
+      "--sm-space-section": {
+        "type": "dimension",
+        "description": "Section rhythm vertical spacing"
+      },
+      "--sm-space-grid": {
+        "type": "dimension",
+        "description": "Gallery grid gutter"
+      },
+      "--sm-space-caption": {
+        "type": "dimension",
+        "description": "Photo-to-caption gap"
+      },
+      "--sm-ease-out": {
+        "type": "cubic-bezier",
+        "description": "Decelerating ease-out curve"
+      },
+      "--sm-dur-ui": {
+        "type": "duration",
+        "description": "Micro-interaction duration"
+      },
+      "--sm-dur-press": {
+        "type": "duration",
+        "description": "Press feedback duration"
+      }
+    },
+    "defaults": {
+      "--sm-bg": "#F7F5F0",
+      "--sm-bg-alt": "#F0EDE6",
+      "--sm-well": "#E8E4DB",
+      "--sm-ink": "#1A1918",
+      "--sm-muted": "#57534E",
+      "--sm-faint": "#66615B",
+      "--sm-accent": "#1A1918",
+      "--sm-accent-ink": "#F7F5F0",
+      "--sm-hairline": "rgba(20, 20, 19, 0.09)",
+      "--sm-hairline-strong": "rgba(20, 20, 19, 0.16)",
+      "--sm-img-outline": "rgba(0, 0, 0, 0.09)",
+      "--sm-radius-photo": "6px",
+      "--sm-radius-thumb": "4px",
+      "--sm-radius-ctrl": "8px",
+      "--sm-radius-track": "10px",
+      "--sm-radius-inner": "7px",
+      "--sm-radius-overlay": "12px",
+      "--sm-measure": "1560px",
+      "--sm-measure-wide": "1800px",
+      "--sm-measure-prose": "46rem",
+      "--sm-pad-x": "clamp(20px, 3vw, 48px)",
+      "--sm-space-section": "clamp(5.5rem, 8vw, 7.5rem)",
+      "--sm-space-grid": "clamp(1.75rem, 3vw, 2.75rem)",
+      "--sm-space-caption": "0.625rem",
+      "--sm-ease-out": "cubic-bezier(0.23, 1, 0.32, 1)",
+      "--sm-dur-ui": "180ms",
+      "--sm-dur-press": "130ms"
+    }
+  },
+  "fonts": [],
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-2026-12",
+    "archiveKey": "soft-minimal",
+    "license": {
+      "status": "confirmed",
+      "note": "Original HTML and CSS authored for photography-site-builder Stage 4 soft-minimal family. System fonts only. Zero external media, fonts, or scripts."
+    },
+    "reviewedBy": "stage5-soft-minimal",
+    "reviewedAt": "2026-12-08"
+  },
+  "digest": "3555530f92da4df91514d752ad49ee5866f76ccd4f5d8e8b864a4f2f8e2ddfdf"
+}

@@ -1,0 +1,98 @@
+.sm-blk.sm-sp-asymmetric-dialogue {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(20px, 3vw, 48px);
+  color: inherit;
+  background: transparent;
+}
+.sm-sp2-split {
+  display: grid;
+  grid-template-columns: minmax(0, 68fr) minmax(0, 32fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: end;
+}
+.sm-sp-asymmetric-dialogue[data-psb-param-imageside='right'] .sm-sp2-split {
+  grid-template-columns: minmax(0, 32fr) minmax(0, 68fr);
+}
+.sm-sp-asymmetric-dialogue[data-psb-param-imageside='right'] .sm-sp2-plate {
+  order: 2;
+}
+.sm-sp-asymmetric-dialogue[data-psb-param-imageside='right'] .sm-sp2-aside {
+  order: 1;
+}
+.sm-sp2-fig {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sm-sp2-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 74dvh;
+  object-fit: contain;
+  border-radius: var(--psb-radius-inner, 6px);
+  outline: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  outline-offset: -1px;
+  transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sm-sp2-cap {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sm-sp2-idx,
+.sm-sp2-exif {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, currentColor 58%, transparent);
+}
+.sm-sp2-title {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.sm-sp2-aside {
+  padding-top: 14px;
+  border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+.sm-sp2-note {
+  font-size: 0.96875rem;
+  line-height: 1.75;
+  color: color-mix(in srgb, currentColor 74%, transparent);
+}
+.sm-sp2-note p {
+  margin: 0;
+}
+.sm-sp2-note p + p {
+  margin-top: 0.75em;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-sp2-fig:hover img {
+    opacity: 0.94;
+  }
+}
+@media (pointer: coarse) {
+  .sm-sp2-fig {
+    min-height: 44px;
+  }
+}
+@media (max-width: 820px) {
+  .sm-sp2-split,
+  .sm-sp-asymmetric-dialogue[data-psb-param-imageside='right'] .sm-sp2-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sm-sp-asymmetric-dialogue[data-psb-param-imageside='right'] .sm-sp2-plate,
+  .sm-sp-asymmetric-dialogue[data-psb-param-imageside='right'] .sm-sp2-aside {
+    order: initial;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-sp-asymmetric-dialogue * {
+    transition-duration: 0.01ms;
+  }
+}

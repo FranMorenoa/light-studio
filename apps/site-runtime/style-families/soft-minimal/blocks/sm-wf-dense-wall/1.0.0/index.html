@@ -1,0 +1,15 @@
+<div class="sm-blk sm-wf-dense-wall">
+  <div class="sm-wfdw-grid" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-wfdw-cell">
+      <div class="sm-wfdw-media">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-wfdw-foot" data-psb-omit-empty>
+        <span class="sm-wfdw-idx">{{item.counter}}</span>
+        <span class="sm-wfdw-title" data-psb-omit-empty>{{item.title}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

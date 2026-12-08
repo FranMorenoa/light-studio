@@ -1,0 +1,107 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-pure-cross-quartet",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "04 · 十字轴线四象限纯图",
+    "en-US": "04 · Cross-Axis Architectural Quartet"
+  },
+  "description": {
+    "zh-CN": "以中心十字隐形轴线牵引四幅选片，大小对角呼应形成安静建筑张力。",
+    "en-US": "Diagonal counterweight composition centered on an unseen architectural crosshair."
+  },
+  "category": "pure-photo",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-pure-cross-quartet/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original HTML and CSS authored for photography-site-builder Stage 4 soft-minimal family. System fonts only. Zero external media, fonts, or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "a8271b35bad43b41b70cf53811ef368589d685c027f46d9380763a35b185f8c7",
+      "style.css": "81f1718e2d7d5c9cef03a293b0700b4bea55418262580f7203642c2b0b7f314a"
+    },
+    "reviewedBy": "stage5-soft-minimal",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "members"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "a8271b35bad43b41b70cf53811ef368589d685c027f46d9380763a35b185f8c7",
+          "bytes": 357
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "81f1718e2d7d5c9cef03a293b0700b4bea55418262580f7203642c2b0b7f314a",
+          "bytes": 2170
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "showIndexMark": {
+            "type": "boolean",
+            "default": false,
+            "title": {
+              "zh-CN": "显示微小序号角标",
+              "en-US": "Show Subtle Index Mark"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 4,
+          "maxItems": 8,
+          "recommendedRange": [4, 4],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "a6e38530da32ec759afb07a5986277594752b5262d2a8458689de2b5fd8706d8"
+}

@@ -1,0 +1,107 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-detail-filmstrip",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "04 · 主图领衔与双栏组片详情预设",
+    "en-US": "04 · Lead Hero & Twin Grid Detail"
+  },
+  "description": {
+    "zh-CN": "作品首张成员图横跨全宽领衔呈现，后续成员图自动排为双栏细线档案序列。",
+    "en-US": "Hero first plate followed by crisp two-column contact frames for series works."
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-detail-filmstrip/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original HTML and CSS authored for photography-site-builder Stage 4 soft-minimal family. System fonts only. Zero external media, fonts, or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "b7427a514b59a602382ebca834f9ade1e4fccb46df65875a3652c56a8d9b14d0",
+      "style.css": "9056c69f78adb59228e6068dad0d39e3c796b0bbfb0173a96c9a3f3cdd1b15c7"
+    },
+    "reviewedBy": "stage5-soft-minimal",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "b7427a514b59a602382ebca834f9ade1e4fccb46df65875a3652c56a8d9b14d0",
+          "bytes": 805
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "9056c69f78adb59228e6068dad0d39e3c796b0bbfb0173a96c9a3f3cdd1b15c7",
+          "bytes": 2325
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示参数行",
+              "en-US": "Show EXIF Line"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "stream",
+          "minItems": 0,
+          "preferredItems": 5,
+          "recommendedRange": [1, 20],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "18586090796e6b6db52406caeab143110ad8a1ade9f6eb9e3e9b9d7a088c27e1"
+}

@@ -1,0 +1,20 @@
+<div class="sm-blk sm-cmp-paired">
+  <div class="sm-cmp1-pair" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-cmp1-fig">
+      <div class="sm-cmp1-media">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-cmp1-cap" data-psb-omit-empty>
+        <div class="sm-cmp1-row">
+          <span class="sm-cmp1-idx">{{item.counter}}</span>
+          <span class="sm-cmp1-loc" data-psb-omit-empty>{{item.locationName}}</span>
+        </div>
+        <p class="sm-cmp1-text" data-psb-omit-empty>{{item.caption}}</p>
+        <p class="sm-cmp1-exif" data-psb-omit-empty>{{item.exifLine}}</p>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+  <p class="sm-cmp1-note" data-psb-omit-empty>{{text.note}}</p>
+</div>

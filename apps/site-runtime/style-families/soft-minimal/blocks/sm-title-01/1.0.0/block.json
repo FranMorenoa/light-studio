@@ -1,0 +1,117 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-title-01",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "01 · 安静左齐刊头",
+    "en-US": "01 · Quiet Left-Rail Header"
+  },
+  "description": {
+    "zh-CN": "左侧 2px 炭黑脊线引导的无框纯净刊头，适合卷首开篇与章节分隔。",
+    "en-US": "Borderless quiet left-rail typographic header with crisp 2px vertical accent."
+  },
+  "category": "titles",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-title-01/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original HTML and CSS authored for photography-site-builder Stage 4 soft-minimal family. System fonts only. Zero external media, fonts, or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "19bcfab049ebbd865a3f08e9c7daecc6c4c9be44ea6027da73534cba0cfca58a",
+      "style.css": "4b3b4ea72a3833b9fcdab7378511cc5671f07c7d41afb4a4789310ecff87638b"
+    },
+    "reviewedBy": "stage5-soft-minimal",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "19bcfab049ebbd865a3f08e9c7daecc6c4c9be44ea6027da73534cba0cfca58a",
+          "bytes": 285
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "4b3b4ea72a3833b9fcdab7378511cc5671f07c7d41afb4a4789310ecff87638b",
+          "bytes": 1900
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "align": {
+            "type": "enum",
+            "values": ["left", "center"],
+            "default": "left",
+            "title": {
+              "zh-CN": "对齐方式",
+              "en-US": "Alignment"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showRail": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示左侧竖线",
+              "en-US": "Show Left Rail"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "c91a3807a67bc4735e6602eb5bb034a9dbcc08ff6722ab50d307d2a38d4982cb"
+}

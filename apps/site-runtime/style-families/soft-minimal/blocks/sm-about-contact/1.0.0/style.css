@@ -1,0 +1,101 @@
+.sm-blk.sm-about-contact {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(24px, 3.6vw, 56px) clamp(20px, 3vw, 48px);
+  color: inherit;
+  background: transparent;
+}
+.sm-ab3-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(160px, 240px);
+  gap: clamp(28px, 4.5vw, 60px);
+  align-items: start;
+  padding-top: 18px;
+  border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+.sm-about-contact[data-psb-param-alignend='true'] .sm-ab3-grid {
+  align-items: end;
+}
+.sm-ab3-main {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.sm-ab3-title {
+  margin: 0;
+  font-family: var(--psb-font-display, inherit);
+  font-size: clamp(1.65rem, 1.25rem + 1.4vw, 2.35rem);
+  font-weight: 500;
+  line-height: 1.2;
+}
+.sm-ab3-intro {
+  max-width: 44rem;
+  font-size: 1rem;
+  line-height: 1.75;
+}
+.sm-ab3-intro p,
+.sm-ab3-details p {
+  margin: 0;
+}
+.sm-ab3-intro p + p,
+.sm-ab3-details p + p {
+  margin-top: 0.75em;
+}
+.sm-ab3-details {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  color: color-mix(in srgb, currentColor 68%, transparent);
+}
+.sm-ab3-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.sm-ab3-qr {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sm-ab3-qr img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: var(--psb-radius-inner, 6px);
+  outline: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  outline-offset: -1px;
+}
+.sm-ab3-qrcap {
+  font-size: 0.78125rem;
+  line-height: 1.5;
+  color: color-mix(in srgb, currentColor 60%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-ab3-actions .sm-btn:hover {
+    opacity: 0.88;
+  }
+}
+@media (pointer: coarse) {
+  .sm-ab3-actions .sm-btn {
+    min-height: 44px;
+  }
+}
+@media (max-width: 720px) {
+  .sm-ab3-grid,
+  .sm-about-contact[data-psb-param-alignend='true'] .sm-ab3-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .sm-ab3-qr {
+    max-width: 220px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-about-contact * {
+    transition-duration: 0.01ms;
+  }
+}

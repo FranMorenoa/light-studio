@@ -1,0 +1,69 @@
+.sm-blk.sm-title-11 {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(24px, 4vw, 52px) clamp(20px, 3vw, 48px);
+  color: inherit;
+  background: transparent;
+}
+.sm-t11-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-block: clamp(16px, 3vw, 36px);
+  min-width: 0;
+}
+.sm-t11-index {
+  margin: 0;
+  max-width: 100%;
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.78125rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.14em;
+  line-height: 1.8;
+  color: color-mix(in srgb, currentColor 62%, transparent);
+  overflow-wrap: break-word;
+}
+.sm-t11-title {
+  margin: clamp(40px, 6.5vw, 84px) 0 0;
+  max-width: 20ch;
+  font-family: var(--psb-font-display, inherit);
+  font-size: clamp(2.125rem, 1.35rem + 3vw, 4rem);
+  font-weight: 500;
+  line-height: 1.14;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.sm-title-11[data-psb-param-gapscale='standard'] .sm-t11-title {
+  margin-top: clamp(20px, 3vw, 36px);
+}
+.sm-t11-year {
+  margin: clamp(16px, 2.2vw, 24px) 0 0;
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.78125rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, currentColor 60%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-t11-title {
+    transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+}
+@media (pointer: coarse) {
+  .sm-title-11 {
+    min-height: 44px;
+  }
+}
+@media (max-width: 720px) {
+  .sm-t11-index {
+    letter-spacing: 0.08em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-title-11 * {
+    transition-duration: 0.01ms;
+  }
+}

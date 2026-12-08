@@ -1,0 +1,15 @@
+<div class="sm-blk sm-acc-strip">
+  <div class="sm-acc1-row" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-acc1-panel">
+      <div class="sm-acc1-media">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-acc1-foot" data-psb-omit-empty>
+        <span class="sm-acc1-idx">{{item.counter}}</span>
+        <span class="sm-acc1-title" data-psb-omit-empty>{{item.title}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

@@ -1,0 +1,20 @@
+<div class="sm-blk sm-detail-filmstrip">
+  <header class="sm-dtf-head" data-psb-omit-empty>
+    <h1 class="sm-dtf-title" data-psb-omit-empty>{{text.work.title}}</h1>
+    <div class="sm-dtf-notes" data-psb-omit-empty>{{richtext.work.text}}</div>
+  </header>
+  <div class="sm-dtf-grid" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-dtf-cell">
+      <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      <figcaption class="sm-dtf-foot" data-psb-omit-empty>
+        <div class="sm-dtf-top">
+          <span class="sm-dtf-idx">{{item.counter}}</span>
+          <span class="sm-dtf-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </div>
+        <p class="sm-dtf-cap" data-psb-omit-empty>{{item.caption}}</p>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

@@ -1,0 +1,15 @@
+<div class="sm-blk sm-wf-justified">
+  <div class="sm-wfj-grid" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-wfj-item">
+      <div class="sm-wfj-media">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-wfj-cap" data-psb-omit-empty>
+        <span class="sm-wfj-text" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="sm-wfj-code">{{item.counter}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

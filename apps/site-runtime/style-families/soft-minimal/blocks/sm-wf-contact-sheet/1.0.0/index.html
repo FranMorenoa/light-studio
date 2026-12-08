@@ -1,0 +1,15 @@
+<div class="sm-blk sm-wf-contact-sheet">
+  <div class="sm-wfcs-grid" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-wfcs-cell">
+      <div class="sm-wfcs-media">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-wfcs-line" data-psb-omit-empty>
+        <span class="sm-wfcs-idx">{{item.counter}}</span>
+        <span class="sm-wfcs-title" data-psb-omit-empty>{{item.title}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

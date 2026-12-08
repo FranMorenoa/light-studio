@@ -1,0 +1,122 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-about-statement",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "02 · 创作自述与履历清单",
+    "en-US": "02 · Artist Statement & Resume"
+  },
+  "description": {
+    "zh-CN": "窄版心克制排版呈现创作自述、参展/出版分段笔记及中性联络按钮，专适正文阅读。",
+    "en-US": "Editorial measure artist statement, exhibit notes, and neutral action buttons."
+  },
+  "category": "about",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-about-statement/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original HTML and CSS authored for photography-site-builder Stage 4 soft-minimal family. System fonts only. Zero external media, fonts, or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "8b8c749fd884159db7756ecbee0e37c6359526386d2aa47d6dfdbc2f9fee6e42",
+      "style.css": "ef37c5e81bebc7d82302ee039d8fb92c8e25c22da9c459f6c5818e519f40a1e8"
+    },
+    "reviewedBy": "stage5-soft-minimal",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["about", "custom", "home"],
+  "inputs": [
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "statement",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "notes",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "cta",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "8b8c749fd884159db7756ecbee0e37c6359526386d2aa47d6dfdbc2f9fee6e42",
+          "bytes": 654
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "ef37c5e81bebc7d82302ee039d8fb92c8e25c22da9c459f6c5818e519f40a1e8",
+          "bytes": 1704
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "measure": {
+            "type": "enum",
+            "values": ["narrow", "wide"],
+            "default": "narrow",
+            "title": {
+              "zh-CN": "栏宽尺度",
+              "en-US": "Measure Width"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "d7c5577d67621c104acbfd97313382c345628623c0f0e6052fb3e6dc425f12ec"
+}

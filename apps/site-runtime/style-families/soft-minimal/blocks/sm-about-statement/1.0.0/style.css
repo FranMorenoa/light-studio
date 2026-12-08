@@ -1,0 +1,78 @@
+.sm-blk.sm-about-statement {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(24px, 3.6vw, 56px) clamp(20px, 3vw, 48px);
+  color: inherit;
+  background: transparent;
+}
+.sm-ab2-wrap {
+  max-width: 46rem;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.sm-about-statement[data-psb-param-measure='wide'] .sm-ab2-wrap {
+  max-width: 64rem;
+}
+.sm-ab2-head {
+  padding-bottom: 16px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sm-ab2-title {
+  margin: 0;
+  font-family: var(--psb-font-display, inherit);
+  font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.5rem);
+  font-weight: 500;
+  line-height: 1.2;
+}
+.sm-ab2-sub {
+  margin: 0;
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.78125rem;
+  color: color-mix(in srgb, currentColor 58%, transparent);
+}
+.sm-ab2-prose,
+.sm-ab2-notes {
+  font-size: 1rem;
+  line-height: 1.78;
+  text-wrap: pretty;
+}
+.sm-ab2-prose p,
+.sm-ab2-notes p {
+  margin: 0;
+}
+.sm-ab2-prose p + p,
+.sm-ab2-notes p + p {
+  margin-top: 0.9em;
+}
+.sm-ab2-notes {
+  padding-top: 18px;
+  border-top: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  font-size: 0.9375rem;
+  color: color-mix(in srgb, currentColor 74%, transparent);
+}
+.sm-ab2-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 6px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-ab2-actions .sm-btn:hover {
+    opacity: 0.88;
+  }
+}
+@media (pointer: coarse) {
+  .sm-ab2-actions .sm-btn {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-about-statement * {
+    transition-duration: 0.01ms;
+  }
+}

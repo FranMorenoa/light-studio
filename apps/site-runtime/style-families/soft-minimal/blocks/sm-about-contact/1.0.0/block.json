@@ -1,0 +1,134 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-about-contact",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "03 · 联络工作室与二维码块",
+    "en-US": "03 · Quiet Contact & Studio Sheet"
+  },
+  "description": {
+    "zh-CN": "承接约拍委托、画册收藏与邮箱直连按钮，右侧可安全配一张原比例二维码或工作室名片图。",
+    "en-US": "Studio inquiry block with contact links and optional uncropped portrait or QR image."
+  },
+  "category": "about",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-about-contact/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original HTML and CSS authored for photography-site-builder Stage 4 soft-minimal family. System fonts only. Zero external media, fonts, or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "9bb07ede3845da3106c51faadadd3c417688571b2dee59cae21116bec4d3b6e3",
+      "style.css": "bacb682c28f60c5175309a49a913dde5ddc43813813630d0999725bbe0a58cc0"
+    },
+    "reviewedBy": "stage5-soft-minimal",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["about", "custom", "home"],
+  "inputs": [
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "intro",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "details",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "qr",
+      "type": "assets",
+      "required": false,
+      "role": "content",
+      "localizable": false
+    },
+    {
+      "name": "cta",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "9bb07ede3845da3106c51faadadd3c417688571b2dee59cae21116bec4d3b6e3",
+          "bytes": 876
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "bacb682c28f60c5175309a49a913dde5ddc43813813630d0999725bbe0a58cc0",
+          "bytes": 2207
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "alignEnd": {
+            "type": "boolean",
+            "default": false,
+            "title": {
+              "zh-CN": "底端对齐右侧附图",
+              "en-US": "Align Image Bottom"
+            },
+            "uiGroup": "layout",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "qr": {
+          "capacityMode": "fixed",
+          "minItems": 0,
+          "preferredItems": 1,
+          "maxItems": 1,
+          "recommendedRange": [0, 1],
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "square"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "ff21f28a128e2f19986871af063b86a9e46872772682f6fae51ec1c73d16336c"
+}

@@ -1,0 +1,68 @@
+.sm-blk.sm-fb-paper-feather {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(12px, 2vw, 28px) 0;
+  color: inherit;
+  background: transparent;
+}
+.sm-fb1-list {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(24px, 3.6vw, 48px);
+}
+.sm-fb1-fig {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sm-fb1-bleed img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 86dvh;
+  object-fit: contain;
+  transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sm-fb1-cap {
+  padding: 0 clamp(20px, 3vw, 48px);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+}
+.sm-fb1-idx,
+.sm-fb1-exif {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.78125rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, currentColor 58%, transparent);
+}
+.sm-fb1-title {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.sm-fb1-text {
+  font-size: 0.9rem;
+  color: color-mix(in srgb, currentColor 74%, transparent);
+}
+.sm-fb-paper-feather[data-psb-param-showcaption='false'] .sm-fb1-cap {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-fb1-fig:hover .sm-fb1-bleed img {
+    opacity: 0.95;
+  }
+}
+@media (pointer: coarse) {
+  .sm-fb1-fig {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-fb-paper-feather * {
+    transition-duration: 0.01ms;
+  }
+}

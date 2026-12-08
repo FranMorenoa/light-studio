@@ -1,0 +1,110 @@
+.sm-blk.sm-book-spread {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(20px, 3vw, 48px);
+  color: inherit;
+  background: transparent;
+}
+.sm-bk1-preface {
+  max-width: 46rem;
+  margin-bottom: clamp(22px, 3vw, 38px);
+  font-size: 0.96875rem;
+  line-height: 1.72;
+  color: color-mix(in srgb, currentColor 72%, transparent);
+}
+.sm-bk1-preface p {
+  margin: 0;
+}
+.sm-bk1-preface p + p {
+  margin-top: 0.75em;
+}
+.sm-bk1-spread {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(24px, 3.6vw, 48px);
+  border-top: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  padding: clamp(20px, 3vw, 38px) 0;
+}
+.sm-bk1-page {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  min-width: 0;
+}
+.sm-bk1-page:nth-child(even) {
+  padding-inline-start: clamp(16px, 2.4vw, 36px);
+  border-inline-start: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+}
+.sm-bk1-plate {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.sm-bk1-plate img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 64dvh;
+  height: auto;
+  object-fit: contain;
+  border-radius: 4px;
+  outline: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  outline-offset: -1px;
+  transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sm-bk1-folio {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sm-bk1-num {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, currentColor 58%, transparent);
+}
+.sm-bk1-title {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.sm-bk1-cap {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: color-mix(in srgb, currentColor 70%, transparent);
+}
+.sm-book-spread[data-psb-param-showfolionumbers='false'] .sm-bk1-num {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-bk1-page:hover .sm-bk1-plate img {
+    opacity: 0.94;
+  }
+}
+@media (pointer: coarse) {
+  .sm-bk1-page {
+    min-height: 44px;
+  }
+}
+@media (max-width: 780px) {
+  .sm-bk1-spread {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .sm-bk1-page:nth-child(even) {
+    padding-inline-start: 0;
+    border-inline-start: none;
+    padding-top: 24px;
+    border-top: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-book-spread * {
+    transition-duration: 0.01ms;
+  }
+}

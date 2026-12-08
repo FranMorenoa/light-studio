@@ -1,0 +1,104 @@
+.sm-blk.sm-cur-directory {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(20px, 3vw, 48px);
+  color: inherit;
+  background: transparent;
+}
+.sm-cur1-intro {
+  max-width: 48rem;
+  margin-bottom: clamp(22px, 3vw, 38px);
+  font-size: 0.96875rem;
+  line-height: 1.72;
+  color: color-mix(in srgb, currentColor 72%, transparent);
+}
+.sm-cur1-intro p {
+  margin: 0;
+}
+.sm-cur1-intro p + p {
+  margin-top: 0.75em;
+}
+.sm-cur1-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(22px, 3vw, 40px);
+  align-items: start;
+}
+.sm-cur1-card {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.sm-cur1-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: var(--psb-radius-inner, 6px);
+  outline: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  outline-offset: -1px;
+  transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sm-cur1-meta {
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sm-cur1-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.sm-cur1-idx,
+.sm-cur1-exif {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, currentColor 58%, transparent);
+}
+.sm-cur1-title {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.sm-cur1-cap {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.sm-cur1-exif {
+  margin: 0;
+}
+.sm-cur-directory[data-psb-param-showexif='false'] .sm-cur1-exif {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-cur1-card:hover .sm-cur1-media img {
+    opacity: 0.93;
+  }
+}
+@media (pointer: coarse) {
+  .sm-cur1-card {
+    min-height: 44px;
+  }
+}
+@media (max-width: 860px) {
+  .sm-cur1-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .sm-cur1-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-cur-directory * {
+    transition-duration: 0.01ms;
+  }
+}

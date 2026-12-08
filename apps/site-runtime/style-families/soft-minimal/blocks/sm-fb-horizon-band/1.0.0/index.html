@@ -1,0 +1,16 @@
+<div class="sm-blk sm-fb-horizon-band">
+  <div class="sm-fb2-wrap" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-fb2-fig">
+      <div class="sm-fb2-bleed">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-fb2-legend" data-psb-omit-empty>
+        <span class="sm-fb2-idx">{{item.counter}}</span>
+        <span class="sm-fb2-title" data-psb-omit-empty>{{item.title}}</span>
+        <span class="sm-fb2-cap" data-psb-omit-empty>{{item.caption}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

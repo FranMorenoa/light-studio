@@ -1,0 +1,156 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-open-screening",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "05 · 多画幅参数审片台",
+    "en-US": "05 · Specimen Screening Opening"
+  },
+  "description": {
+    "zh-CN": "纯净居中审片视口，底部四栏制表位对齐作品号、标题、地点时间与参数。",
+    "en-US": "Minimal specimen viewport with four-column tabular technical ledger below."
+  },
+  "category": "opening",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-open-screening/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original HTML and CSS authored for photography-site-builder Stage 4 soft-minimal family. System fonts only. Zero external media, fonts, or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "9ba0fd9462339081650fdac3c8046a495ab846b5eadf911a87eb38474a1941ee",
+      "style.css": "292b9cc7b7d6f8a1d92d312e67a828fcde576263a0ca8b17317cab7bb1de5390"
+    },
+    "reviewedBy": "stage5-soft-minimal",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "cta",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "9ba0fd9462339081650fdac3c8046a495ab846b5eadf911a87eb38474a1941ee",
+          "bytes": 1702
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "292b9cc7b7d6f8a1d92d312e67a828fcde576263a0ca8b17317cab7bb1de5390",
+          "bytes": 3274
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "stageHeight": {
+            "type": "enum",
+            "values": ["tall", "compact"],
+            "default": "tall",
+            "title": {
+              "zh-CN": "画幅视口高度",
+              "en-US": "Viewport Height"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showSpecStrip": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示规格横条",
+              "en-US": "Show Spec Strip"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示相机参数",
+              "en-US": "Show EXIF Line"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 1,
+          "maxItems": 4,
+          "recommendedRange": [1, 4],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "work-detail"
+    }
+  ],
+  "digest": "5da096923a99b96289c5ecef5a6dc4d6730a1f5c7feb3d726c2c0adbac0b382a"
+}

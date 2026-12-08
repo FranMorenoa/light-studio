@@ -1,0 +1,19 @@
+<div class="sm-blk sm-sp-monolith">
+  <div class="sm-sp1-stage" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-sp1-fig">
+      <div class="sm-sp1-frame">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-sp1-meta" data-psb-omit-empty>
+        <div class="sm-sp1-top">
+          <span class="sm-sp1-idx">{{item.counter}}</span>
+          <span class="sm-sp1-title" data-psb-omit-empty>{{item.title}}</span>
+        </div>
+        <p class="sm-sp1-cap" data-psb-omit-empty>{{item.caption}}</p>
+        <p class="sm-sp1-exif" data-psb-omit-empty>{{item.exifLine}}</p>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

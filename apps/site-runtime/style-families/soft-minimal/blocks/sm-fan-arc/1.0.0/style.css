@@ -1,0 +1,92 @@
+.sm-blk.sm-fan-arc {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(28px, 4vw, 60px) clamp(20px, 3vw, 48px);
+  color: inherit;
+  background: transparent;
+}
+.sm-fan1-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: clamp(12px, 1.8vw, 24px);
+  align-items: center;
+}
+.sm-fan1-card {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  transition:
+    transform 240ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 180ms ease-out;
+}
+.sm-fan1-card:nth-child(5n + 1) {
+  transform: translateY(14px) rotate(-2.5deg);
+}
+.sm-fan1-card:nth-child(5n + 2) {
+  transform: translateY(4px) rotate(-1deg);
+}
+.sm-fan1-card:nth-child(5n + 3) {
+  transform: translateY(-4px) rotate(0deg);
+}
+.sm-fan1-card:nth-child(5n + 4) {
+  transform: translateY(4px) rotate(1deg);
+}
+.sm-fan1-card:nth-child(5n + 5) {
+  transform: translateY(14px) rotate(2.5deg);
+}
+.sm-fan1-plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 44dvh;
+  object-fit: contain;
+  border-radius: var(--psb-radius-inner, 6px);
+  outline: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  outline-offset: -1px;
+}
+.sm-fan1-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sm-fan1-idx {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, currentColor 58%, transparent);
+}
+.sm-fan1-title {
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sm-fan-arc[data-psb-param-showcaption='false'] .sm-fan1-meta {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-fan1-card:hover {
+    transform: translateY(-6px) rotate(0deg);
+  }
+}
+@media (pointer: coarse) {
+  .sm-fan1-card {
+    min-height: 44px;
+  }
+}
+@media (max-width: 760px) {
+  .sm-fan1-card:nth-child(n) {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-fan-arc *,
+  .sm-fan1-card:nth-child(n) {
+    transform: none;
+    transition-duration: 0.01ms;
+  }
+}

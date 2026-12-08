@@ -1,0 +1,107 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-title-08",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "08 · 巨号数字卷首扉页",
+    "en-US": "08 · Monumental Numeral Frontispiece"
+  },
+  "description": {
+    "zh-CN": "超大等宽章节数字与主标题基线对齐，适合摄影专著卷首扉页。",
+    "en-US": "Monumental monospace chapter numeral aligned to baseline beside title and catalog note."
+  },
+  "category": "titles",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-title-08/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original HTML and CSS authored for photography-site-builder Stage 4 soft-minimal family. System fonts only. Zero external media, fonts, or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "3968638585091cc29e5a6b94e200af1ddf9ae36e2e04a838e19687661e0f42e9",
+      "style.css": "50823e2d3a0678f68596cb9c0cd9518c79d4dec93272fc09ab1b6f42bb498714"
+    },
+    "reviewedBy": "stage5-soft-minimal",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "num",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": false
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "3968638585091cc29e5a6b94e200af1ddf9ae36e2e04a838e19687661e0f42e9",
+          "bytes": 363
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "50823e2d3a0678f68596cb9c0cd9518c79d4dec93272fc09ab1b6f42bb498714",
+          "bytes": 1786
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "align": {
+            "type": "enum",
+            "values": ["baseline", "start"],
+            "default": "baseline",
+            "title": {
+              "zh-CN": "数字对齐基线",
+              "en-US": "Numeral Alignment"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "d350327e04cf9705ce8d9b5a9097124ba122ca5b642caf534d064fa7421067bf"
+}
