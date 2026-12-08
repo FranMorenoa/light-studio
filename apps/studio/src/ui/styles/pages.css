@@ -1,0 +1,123 @@
+/* 页面列表（S4） */
+.psb-pages-title-link {
+  color: var(--psb-text);
+  font-weight: var(--psb-weight-medium);
+  text-decoration: none;
+}
+
+.psb-pages-title-link:hover {
+  color: var(--psb-accent);
+}
+
+.psb-pages-order {
+  color: var(--psb-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.psb-pages-intro {
+  display: block;
+  max-width: 320px;
+  overflow: hidden;
+  color: var(--psb-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* -------------------------------------------------------------- 新建向导（W12 S2-R1） */
+
+.psb-page-create {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 100%;
+}
+
+.psb-page-create-kinds {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.psb-page-create-kinds legend {
+  padding: 0 0 var(--space-2);
+  font-size: var(--psb-text-section);
+  font-weight: var(--psb-weight-medium);
+  color: var(--psb-text);
+}
+
+.psb-page-create-kind-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.psb-page-create-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1, 4px);
+  box-sizing: border-box;
+  padding: var(--space-3);
+  text-align: left;
+  color: var(--psb-text);
+  background-color: var(--psb-surface);
+  border: 1px solid var(--psb-line);
+  cursor: pointer;
+}
+
+.psb-page-create-card:hover {
+  background-color: var(--psb-hover);
+}
+
+.psb-page-create-card.is-selected {
+  background-color: var(--psb-accent-dim);
+  border-color: var(--psb-accent);
+}
+
+.psb-page-create-card.is-disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.psb-page-create-card > strong {
+  font-size: var(--psb-text-body);
+  font-weight: var(--psb-weight-medium);
+}
+
+.psb-page-create-card > span {
+  font-size: var(--psb-text-note);
+  color: var(--psb-text-muted);
+  line-height: var(--psb-leading-tight);
+}
+
+@media (max-width: 899.5px) {
+  .psb-page-create-kind-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.psb-page-create-address,
+.psb-page-create-place {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.psb-page-create-address-label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1, 4px);
+  font-size: var(--psb-text-note);
+  color: var(--psb-text-muted);
+}
+
+.psb-page-create-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-2);
+}

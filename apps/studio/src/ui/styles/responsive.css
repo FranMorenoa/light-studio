@@ -1,0 +1,48 @@
+/* 容器查询：.psb-page 是容器，断点按主区可用宽度收窄。 */
+@container (max-width: 819px) {
+  .psb-overview-grid,
+  .psb-import-layout,
+  .psb-library-layout,
+  .psb-editor-grid,
+  .psb-series-grid,
+  .psb-collections-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .psb-media-stage {
+    height: 300px;
+  }
+
+  .psb-series-member {
+    grid-template-columns: 20px 94px minmax(0, 1fr);
+  }
+
+  .psb-series-member-actions {
+    grid-column: 2 / -1;
+    justify-content: flex-start;
+  }
+
+  .psb-import-aside,
+  .psb-library-detail {
+    position: static;
+  }
+}
+
+@container (max-width: 619px) {
+  .psb-overview-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .psb-steps {
+    flex-direction: column;
+  }
+
+  .psb-step {
+    border-right: none;
+    border-bottom: 1px solid var(--psb-line-soft);
+  }
+
+  .psb-step:last-child {
+    border-bottom: none;
+  }
+}

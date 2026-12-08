@@ -1,0 +1,127 @@
+/**
+ * 桌面无框外壳、快捷键保留、680×480 暗房双栏启动页与 preload 白名单单测（阶段 3-1）。
+ */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { describe, expect, it } from 'vitest';
+
+import {
+  DARKROOM_TITLEBAR_OVERLAY,
+  MAIN_WINDOW_SIZE,
+  matchWindowShortcut,
+} from '../../../apps/desktop/src/window.js';
+import { LAUNCHER_WINDOW_SIZE } from '../../../apps/desktop/src/launcher-window.js';
+
+const DESKTOP_SRC = join(process.cwd(), 'apps', 'desktop', 'src');
+
+describe('桌面无框主窗口与快捷键', () => {
+  it('使用 40px 暗房 titleBarOverlay 并保留 Ctrl+R / F12 / Ctrl+O 快捷键', () => {
+    expect(DARKROOM_TITLEBAR_OVERLAY).toEqual({
+      color: '#121316',
+      symbolColor: '#f2f2f0',
+      height: 40,
+    });
+    expect(MAIN_WINDOW_SIZE.minWidth).toBe(900);
+    expect(MAIN_WINDOW_SIZE.minHeight).toBe(600);
+    expect(LAUNCHER_WINDOW_SIZE).toEqual({ width: 680, height: 480 });
+
+    expect(
+      matchWindowShortcut({
+        type: 'keyDown',
+        key: 'r',
+        control: true,
+        meta: false,
+        shift: false,
+        alt: false,
+      }),
+    ).toBe('reload');
+    expect(
+      matchWindowShortcut({
+        type: 'keyDown',
+        key: 'F12',
+        control: false,
+        meta: false,
+        shift: false,
+        alt: false,
+      }),
+    ).toBe('toggle-devtools');
+    expect(
+      matchWindowShortcut({
+        type: 'keyDown',
+        key: 'I',
+        control: true,
+        meta: false,
+        shift: true,
+        alt: false,
+      }),
+    ).toBe('toggle-devtools');
+    expect(
+      matchWindowShortcut({
+        type: 'keyDown',
+        key: 'o',
+        control: true,
+        meta: false,
+        shift: false,
+        alt: false,
+      }),
+    ).toBe('open-project');
+    expect(
+      matchWindowShortcut({
+        type: 'keyUp',
+        key: 'r',
+        control: true,
+        meta: false,
+        shift: false,
+        alt: false,
+      }),
+    ).toBeNull();
+  });
+
+  it('window.ts 与 launcher-window.ts 彻底移除原生菜单栏并配置无框隐藏标题栏', () => {
+    const windowSource = readFileSync(join(DESKTOP_SRC, 'window.ts'), 'utf8');
+    const launcherWindowSource = readFileSync(join(DESKTOP_SRC, 'launcher-window.ts'), 'utf8');
+    expect(windowSource).toContain("titleBarStyle: 'hidden'");
+    expect(windowSource).toContain('Menu.setApplicationMenu(null)');
+    expect(windowSource).toContain('win.setMenu(null)');
+    expect(launcherWindowSource).toContain("titleBarStyle: 'hidden'");
+    expect(launcherWindowSource).toContain('Menu.setApplicationMenu(null)');
+    expect(launcherWindowSource).toContain('win.setMenu(null)');
+  });
+});
+
+describe('preload 白名单通道与暗房双栏启动页', () => {
+  it('preload.cjs 暴露阶段 3-1 具名白名单方法，不暴露通用 invoke', () => {
+    const preloadSource = readFileSync(join(DESKTOP_SRC, 'preload.cjs'), 'utf8');
+    for (const channel of [
+      'getRecentProjects',
+      'switchProject',
+      'newSiteFromApp',
+      'psb:project:recent',
+      'psb:project:switch',
+      'psb:site:new-from-app',
+    ]) {
+      expect(preloadSource).toContain(channel);
+    }
+    expect(preloadSource).not.toMatch(/invoke:\s*\(/u);
+  });
+
+  it('launcher.html / launcher.css / launcher.js 为暗房双栏布局且默认选中摄影作品集', () => {
+    const html = readFileSync(join(DESKTOP_SRC, 'launcher.html'), 'utf8');
+    const css = readFileSync(join(DESKTOP_SRC, 'launcher.css'), 'utf8');
+    const js = readFileSync(join(DESKTOP_SRC, 'launcher.js'), 'utf8');
+
+    expect(html).toContain("default-src 'none'; script-src 'self'; style-src 'self'");
+    expect(html).toContain('<option value="photography-portfolio" selected>');
+    expect(html).toContain('data-template="photography-portfolio"');
+    expect(html).toContain('data-template="blank"');
+    expect(html).toContain('id="recent-list"');
+    expect(css).toContain('color-scheme: dark');
+    expect(css).toContain('#121316');
+    expect(css).toContain('#18191d');
+    expect(css).toContain('#1f2127');
+    expect(css).toContain('#272a31');
+    expect(js).toContain('getRecentProjects');
+    expect(js).toContain('switchProject');
+  });
+});

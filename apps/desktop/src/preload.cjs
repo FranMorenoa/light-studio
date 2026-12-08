@@ -8,6 +8,7 @@
  * 桥面是具名方法白名单（D-149：不提供通用 invoke 透传，每个通道可单独审阅）：
  * - getSession：同步取一次会话（sendSync，D-147——界面挂载前令牌已就位）；
  * - pickProject / openProject：选目录与切换项目（S3）；
+ * - getRecentProjects / switchProject / newSiteFromApp：最近站点、直切与从工作台新建（阶段 3-1）；
  * - createProject / openSiteFromLauncher：首启启动页的新建/打开（W16 F1-03）；
  * - pickDirectory：导入页的照片来源目录（任意本机文件夹）；
  * - revealInFolder / getPathForFile / importPaths：拖拽导入与「在文件夹里显示」（S4）；
@@ -25,6 +26,10 @@ contextBridge.exposeInMainWorld('psbDesktop', {
   // 导入页的照片来源目录：任意本机文件夹，取消返回 null。
   pickDirectory: () => ipcRenderer.invoke('psb:directory:pick'),
   openProject: (root) => ipcRenderer.invoke('psb:project:open', root),
+  // 阶段 3-1 顶栏与启动页最近站点管理：具名白名单通道。
+  getRecentProjects: () => ipcRenderer.invoke('psb:project:recent'),
+  switchProject: (root) => ipcRenderer.invoke('psb:project:switch', root),
+  newSiteFromApp: () => ipcRenderer.invoke('psb:site:new-from-app'),
   // 首启启动页（W16 F1-03）：新建走空目录 + 桌面初始化，打开只接受已有站点。
   createProject: (siteTemplate) => ipcRenderer.invoke('psb:site:create', siteTemplate),
   openSiteFromLauncher: () => ipcRenderer.invoke('psb:site:open'),

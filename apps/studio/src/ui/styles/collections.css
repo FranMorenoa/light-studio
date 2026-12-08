@@ -1,0 +1,230 @@
+/* -------------------------------------------------------------- 合集（S3） */
+
+.psb-collections-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.psb-collections-empty {
+  padding: 16px;
+}
+
+.psb-collection-tree {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.psb-collection-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px calc(12px + var(--psb-collection-indent, 0px));
+  border-bottom: 1px solid var(--psb-line-soft);
+}
+
+.psb-collection-row:last-child {
+  border-bottom: none;
+}
+
+.psb-collection-row[data-depth='1'] {
+  --psb-collection-indent: 18px;
+}
+
+.psb-collection-row[data-depth='2'] {
+  --psb-collection-indent: 36px;
+}
+
+.psb-collection-row[data-depth='3'] {
+  --psb-collection-indent: 54px;
+}
+
+.psb-collection-row[data-depth='4'] {
+  --psb-collection-indent: 72px;
+}
+
+.psb-collection-row[data-depth='5'] {
+  --psb-collection-indent: 90px;
+}
+
+.psb-collection-row[data-depth='6'] {
+  --psb-collection-indent: 108px;
+}
+
+.psb-collection-row[data-depth='7'] {
+  --psb-collection-indent: 126px;
+}
+
+.psb-collection-row[data-depth='8'] {
+  --psb-collection-indent: 144px;
+}
+
+.psb-collection-row[data-selected='true'] {
+  background-color: var(--psb-accent-dim);
+  box-shadow: inset 2px 0 0 var(--psb-accent);
+}
+
+.psb-collection-select {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  color: var(--psb-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.psb-collection-select:focus-visible {
+  outline: 2px solid var(--psb-focus);
+  outline-offset: -2px;
+}
+
+.psb-collection-name {
+  overflow: hidden;
+  font-size: var(--psb-text-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.psb-collection-row[data-selected='true'] .psb-collection-name {
+  color: var(--psb-accent);
+}
+
+.psb-collection-count {
+  flex-shrink: 0;
+  color: var(--psb-text-subtle);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.psb-collection-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+  opacity: 0.55;
+  transition: opacity 120ms ease;
+}
+
+.psb-collection-row:hover .psb-collection-actions,
+.psb-collection-row:focus-within .psb-collection-actions {
+  opacity: 1;
+}
+
+.psb-collections-create {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.psb-collections-create-title {
+  margin: 0;
+  color: var(--psb-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--psb-weight-medium);
+}
+
+.psb-collections-create-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.psb-collections-create .psb-button,
+.psb-collections-form .psb-button {
+  align-self: flex-start;
+}
+
+.psb-collections-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.psb-collections-parent {
+  margin: 0;
+  color: var(--psb-text-muted);
+  font-size: var(--text-sm);
+}
+
+.psb-collections-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.psb-collections-section-title {
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--psb-line-soft);
+  color: var(--psb-text);
+  font-size: var(--text-sm);
+  font-weight: var(--psb-weight-medium);
+}
+
+.psb-collections-works,
+.psb-collections-danger {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.psb-collections-work-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.psb-topic-assignment {
+  display: grid;
+  min-inline-size: 0;
+  gap: 10px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--psb-line-soft);
+}
+
+.psb-topic-assignment > label {
+  display: grid;
+  gap: 4px;
+}
+
+.psb-topic-assignment__items {
+  display: grid;
+  gap: 6px;
+  max-block-size: 15rem;
+  overflow: auto;
+}
+
+.psb-topic-assignment__items label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.psb-topic-assignment .psb-button {
+  justify-self: start;
+}
+
+.psb-collection-work {
+  overflow: hidden;
+  color: var(--psb-text-muted);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.psb-collections-danger-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

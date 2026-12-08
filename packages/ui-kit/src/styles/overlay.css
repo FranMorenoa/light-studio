@@ -1,0 +1,550 @@
+/*
+ * @psb/ui-kit 浮层组件样式：Drawer / ConfirmDialog / SideDialog / Lightbox / Menu / Tooltip / Toast。
+ */
+
+/* -------------------------------------------------------------- 诊断抽屉 */
+
+.psb-drawer {
+  position: relative;
+  z-index: var(--psb-z-drawer);
+  display: flex;
+  flex-direction: column;
+  grid-column: 3;
+  grid-row: 1;
+  width: var(--psb-drawer-width);
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  background-color: var(--psb-surface);
+  border-left: 1px solid var(--psb-line-soft);
+  transform: translateX(100%);
+  transition:
+    transform var(--psb-motion-slow) var(--psb-ease),
+    visibility 0s linear var(--psb-motion-slow);
+}
+
+.psb-app-shell[data-topbar='true'] .psb-drawer {
+  grid-row: 2;
+}
+
+.psb-app-shell[data-drawer='open'] .psb-drawer {
+  visibility: visible;
+  transform: none;
+  transition: transform var(--psb-motion-slow) var(--psb-ease);
+}
+
+.psb-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: var(--psb-drawer-header-height);
+  padding: 0 12px 0 16px;
+  border-bottom: 1px solid var(--psb-line-soft);
+}
+
+.psb-drawer-title {
+  margin: 0;
+  color: var(--psb-text);
+  font-family: var(--psb-font-sans);
+  font-size: var(--psb-text-section);
+  font-weight: var(--psb-weight-medium);
+  line-height: var(--psb-leading-tight);
+}
+
+.psb-drawer-close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--psb-text-muted);
+  background-color: rgb(255 255 255 / 4%);
+  border: 1px solid var(--psb-line);
+  border-radius: var(--psb-radius-sm);
+  font-family: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.psb-drawer-close:hover {
+  color: var(--psb-text);
+  background-color: var(--psb-surface-raised);
+  border-color: var(--psb-line-strong);
+}
+
+.psb-drawer-body {
+  flex: 1;
+  min-height: 0;
+  padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.psb-drawer-backdrop {
+  display: none;
+}
+
+.psb-drawer-panel {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.psb-drawer-note {
+  margin: 0;
+  color: var(--psb-text-muted);
+  font-size: var(--psb-text-note);
+  line-height: var(--psb-leading-body);
+}
+
+.psb-drawer-error {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  color: var(--psb-danger);
+  background-color: var(--psb-danger-dim);
+  border: 1px solid var(--psb-danger-line);
+  border-radius: var(--psb-radius-sm);
+  font-size: var(--psb-text-note);
+}
+
+/* <1366px 退化为覆盖式：抽屉脱离栅格、带遮罩；Esc 与焦点归还仍由组件负责。 */
+@media (max-width: 1365.98px) {
+  .psb-app-shell,
+  .psb-app-shell[data-drawer='open'] {
+    grid-template-columns: var(--psb-sidebar-width) minmax(0, 1fr);
+  }
+
+  .psb-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    box-shadow: var(--psb-shadow-overlay);
+  }
+
+  .psb-app-shell[data-topbar='true'] .psb-drawer {
+    top: var(--psb-topbar-height);
+  }
+
+  .psb-drawer-backdrop {
+    display: block;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: var(--psb-sidebar-width);
+    z-index: calc(var(--psb-z-drawer) - 1);
+    background-color: var(--psb-backdrop);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--psb-motion-slow) var(--psb-ease);
+  }
+
+  .psb-app-shell[data-topbar='true'] .psb-drawer-backdrop {
+    top: var(--psb-topbar-height);
+  }
+
+  .psb-app-shell[data-drawer='open'] .psb-drawer-backdrop {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* -------------------------------------------------------------- Portal 与确认对话框 */
+
+/* Portal 挂在 body 下，不在 .psb-theme 里；这个类承接同一套角色变量。 */
+.psb-dialog-portal {
+  font-family: var(--psb-font-sans);
+  color: var(--psb-text);
+}
+
+.psb-dialog-backdrop {
+  position: fixed;
+  z-index: var(--psb-z-backdrop);
+  inset: 0;
+  background-color: var(--psb-backdrop);
+}
+
+.psb-dialog {
+  position: fixed;
+  z-index: var(--psb-z-dialog);
+  top: 50%;
+  left: 50%;
+  box-sizing: border-box;
+  min-width: 320px;
+  max-width: min(92vw, 480px);
+  padding: var(--space-5);
+  color: var(--psb-text);
+  background-color: var(--psb-surface-raised);
+  border: 1px solid var(--psb-line-strong);
+  border-radius: var(--psb-radius-lg);
+  box-shadow: var(--psb-shadow-overlay);
+  transform: translate(-50%, -50%);
+}
+
+.psb-dialog-title {
+  margin: 0 0 var(--space-3);
+  font-family: var(--psb-font-serif);
+  font-size: var(--text-lg);
+  font-weight: normal;
+}
+
+.psb-dialog-message {
+  margin: 0 0 var(--space-4);
+  color: var(--psb-text-muted);
+}
+
+.psb-dialog-actions {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+
+/* -------------------------------------------------------------- 大图灯箱（Lightbox Portal 隔离防穿透） */
+
+.psb-lightbox-portal {
+  position: relative;
+  z-index: var(--psb-z-lightbox-backdrop, 900);
+  isolation: isolate;
+}
+
+.psb-lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--psb-z-lightbox-backdrop, 900);
+  background-color: var(--psb-lightbox-backdrop, rgb(9 10 13 / 92%));
+  backdrop-filter: blur(6px);
+}
+
+.psb-lightbox {
+  position: fixed;
+  inset: 24px;
+  z-index: var(--psb-z-lightbox, 910);
+  display: flex;
+  flex-direction: column;
+  max-width: 1200px;
+  max-height: calc(100vh - 48px);
+  margin: auto;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--psb-text);
+  background-color: var(--psb-bg-rail, #121316);
+  border: 1px solid var(--psb-line-strong);
+  border-radius: var(--psb-radius-lg);
+  outline: none;
+  box-shadow: var(--psb-shadow-overlay);
+}
+
+.psb-lightbox-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: var(--psb-drawer-header-height);
+  padding: 0 16px;
+  background-color: var(--psb-surface);
+  border-bottom: 1px solid var(--psb-line-soft);
+}
+
+.psb-lightbox-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+
+.psb-lightbox-title {
+  margin: 0;
+  overflow: hidden;
+  color: var(--psb-text);
+  font-size: var(--psb-text-section);
+  font-weight: var(--psb-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.psb-lightbox-counter {
+  color: var(--psb-text-subtle);
+  font-family: var(--psb-font-mono);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.psb-lightbox-stage {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 0;
+  padding: 16px;
+  background-color: var(--psb-bg-rail, #121316);
+}
+
+.psb-lightbox-image {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100vh - 220px);
+  margin: 0 auto;
+  object-fit: contain;
+  background-color: var(--psb-media);
+  border-radius: var(--psb-radius-sm);
+}
+
+.psb-lightbox-fallback {
+  margin: 0 auto;
+  padding: 64px 24px;
+  color: var(--psb-text-muted);
+  font-family: var(--psb-font-mono);
+  font-size: var(--text-sm);
+}
+
+.psb-lightbox-nav {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  color: var(--psb-text);
+  background-color: var(--psb-surface);
+  border: 1px solid var(--psb-line-strong);
+  border-radius: var(--psb-radius-md);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.psb-lightbox-nav:hover {
+  color: var(--psb-accent);
+  background-color: var(--psb-surface-raised);
+  border-color: var(--psb-accent);
+}
+
+.psb-lightbox-caption {
+  margin: 0;
+  padding: 0 16px 16px;
+  color: var(--psb-text-muted);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+/* -------------------------------------------------------------- Toast 提示 */
+
+/* Toast 固定底部居中，3 秒消失由调用方定时器控制；不响应指针、不抢焦点。 */
+.psb-toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  z-index: var(--psb-z-toast);
+  width: max-content;
+  max-width: calc(100vw - 40px);
+  padding: 12px 18px;
+  color: var(--psb-text);
+  background-color: var(--psb-surface-raised);
+  border: 1px solid var(--psb-line-strong);
+  border-radius: var(--psb-radius-md);
+  box-shadow: var(--psb-shadow-overlay);
+  font-size: var(--psb-text-compact);
+  line-height: var(--psb-leading-tight);
+  transform: translateX(-50%);
+  animation: psb-toast-in var(--psb-motion-slow) var(--psb-ease);
+  pointer-events: none;
+}
+
+.psb-toast[data-tone='success'] {
+  border-color: var(--psb-success);
+}
+
+.psb-toast[data-tone='danger'] {
+  border-color: var(--psb-danger);
+}
+
+@keyframes psb-toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+/* -------------------------------------------------------------- 侧滑抽屉（SideDialog） */
+
+.psb-side-dialog-backdrop {
+  position: fixed;
+  z-index: var(--psb-z-backdrop);
+  inset: 0;
+  background-color: var(--psb-backdrop);
+}
+
+.psb-side-dialog {
+  position: fixed;
+  z-index: var(--psb-z-dialog);
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 480px;
+  max-width: 92vw;
+  color: var(--psb-text);
+  background-color: var(--psb-surface);
+  border-left: 1px solid var(--psb-line-strong);
+  box-shadow: var(--psb-shadow-overlay);
+}
+
+.psb-side-dialog-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--psb-drawer-header-height);
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid var(--psb-line-soft);
+}
+
+.psb-side-dialog-title {
+  margin: 0;
+  font-size: var(--psb-text-section);
+  font-weight: var(--psb-weight-medium);
+}
+
+.psb-side-dialog-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-4);
+}
+
+.psb-side-dialog-footer {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--psb-line-soft);
+}
+
+@media (max-width: 899.5px) {
+  .psb-side-dialog {
+    width: 100vw;
+    max-width: none;
+  }
+}
+
+/* -------------------------------------------------------------- Base UI Menu（行菜单与顶栏站点菜单） */
+
+.psb-row-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 28px;
+  padding: 0 var(--space-2);
+  font-family: inherit;
+  font-size: var(--psb-text-compact);
+  color: var(--psb-text-muted);
+  background-color: rgb(255 255 255 / 4%);
+  border: 1px solid var(--psb-line);
+  border-radius: var(--psb-radius-sm);
+  cursor: pointer;
+  user-select: none;
+}
+
+.psb-row-menu-trigger:hover,
+.psb-row-menu-trigger[aria-expanded='true'] {
+  color: var(--psb-text);
+  background-color: var(--psb-surface-raised);
+  border-color: var(--psb-line-strong);
+}
+
+.psb-row-menu-positioner {
+  z-index: var(--psb-z-popover);
+}
+
+.psb-row-menu-list {
+  display: flex;
+  min-width: 180px;
+  padding: 4px;
+  background-color: var(--psb-surface-raised);
+  border: 1px solid var(--psb-line-strong);
+  border-radius: var(--psb-radius-md);
+  box-shadow: var(--psb-shadow-popover);
+  flex-direction: column;
+  gap: 2px;
+}
+
+.psb-row-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  font-family: inherit;
+  font-size: var(--psb-text-compact);
+  text-align: left;
+  color: var(--psb-text);
+  background-color: transparent;
+  border: none;
+  border-radius: var(--psb-radius-sm);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.psb-row-menu-item:hover,
+.psb-row-menu-item[data-highlighted] {
+  background-color: var(--psb-hover);
+}
+
+.psb-row-menu-item:disabled,
+.psb-row-menu-item[data-disabled] {
+  color: var(--psb-text-subtle);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.psb-row-menu-item--danger {
+  color: var(--psb-danger);
+}
+
+/* -------------------------------------------------------------- Base UI Tooltip */
+
+.psb-tooltip-positioner {
+  z-index: var(--psb-z-tooltip);
+}
+
+.psb-tooltip-popup {
+  max-width: 360px;
+  padding: 6px 10px;
+  overflow-wrap: anywhere;
+  color: var(--psb-text);
+  background-color: var(--psb-surface-raised);
+  border: 1px solid var(--psb-line-strong);
+  border-radius: var(--psb-radius-sm);
+  box-shadow: var(--psb-shadow-popover);
+  font-family: var(--psb-font-sans);
+  font-size: var(--psb-text-note);
+  line-height: var(--psb-leading-tight);
+}
+
+.psb-tooltip {
+  max-width: 480px;
+  padding: var(--space-2);
+  overflow-wrap: anywhere;
+  color: var(--psb-text);
+  background-color: var(--psb-surface-raised);
+  border: 1px solid var(--psb-line-strong);
+  border-radius: var(--psb-radius-sm);
+  font-family: var(--psb-font-mono);
+  font-size: var(--text-xs);
+}

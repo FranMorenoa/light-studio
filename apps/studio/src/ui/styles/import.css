@@ -1,0 +1,191 @@
+/* -------------------------------------------------------------- 导入页 */
+
+.psb-dropzone {
+  margin-bottom: var(--space-3);
+  padding: var(--space-3);
+  border: 2px dashed var(--psb-line);
+  color: var(--psb-text);
+  text-align: center;
+}
+
+.psb-dropzone[data-phase='hover'] {
+  border-color: var(--psb-accent);
+}
+
+.psb-dropzone p {
+  margin: 0;
+}
+
+.psb-dropzone-error {
+  color: var(--psb-danger);
+}
+
+.psb-import-steps {
+  margin-bottom: 16px;
+}
+
+.psb-import-layout {
+  display: grid;
+  grid-template-columns: 1.8fr minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.psb-import-main,
+.psb-import-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.psb-import-aside {
+  position: sticky;
+  top: 0;
+}
+
+.psb-import-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.psb-import-source .psb-field-group {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.psb-import-main > .psb-surface-card,
+.psb-import-aside > .psb-surface-card {
+  align-self: stretch;
+}
+
+.psb-import-queue {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 420px;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.psb-import-queue-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.psb-import-queue-select {
+  flex-shrink: 0;
+  margin: 0;
+  accent-color: var(--psb-accent);
+}
+
+.psb-import-queue-item .psb-import-queue-row {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.psb-import-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+
+.psb-import-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 88px;
+}
+
+.psb-import-stat-label {
+  color: var(--psb-text-muted);
+  font-size: var(--text-xs);
+}
+
+.psb-import-stat-value {
+  color: var(--psb-text);
+  font-family: var(--psb-font-serif);
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.psb-import-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.psb-import-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--psb-text-muted);
+  font-size: var(--text-sm);
+}
+
+.psb-import-option input {
+  margin: 3px 0 0;
+  accent-color: var(--psb-accent);
+}
+
+.psb-import-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.psb-import-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--psb-text-muted);
+  font-size: var(--text-sm);
+}
+
+.psb-import-summary-row strong {
+  color: var(--psb-text);
+  font-weight: var(--psb-weight-medium);
+}
+
+.psb-import-skips {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--psb-text-muted);
+  font-size: var(--text-xs);
+}
+
+.psb-import-dock {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--psb-z-save);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  min-height: var(--psb-save-dock-height);
+  margin-top: 16px;
+  padding: 8px 16px;
+  background-color: var(--psb-surface);
+  border: 1px solid var(--psb-line-soft);
+  box-shadow: 0 -8px 24px rgb(0 0 0 / 24%);
+}
+
+.psb-import-dock-count {
+  color: var(--psb-text);
+  font-size: var(--text-sm);
+}
+
+.psb-import-dock .psb-button {
+  margin-left: auto;
+}
+
+.psb-main:has(.psb-import-dock) .psb-page {
+  padding-bottom: calc(var(--psb-save-dock-height) + var(--psb-page-pad-inline));
+}

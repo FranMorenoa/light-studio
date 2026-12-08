@@ -1,0 +1,133 @@
+/* -------------------------------------------------------------- 总览页 */
+
+.psb-overview-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.psb-overview-grid {
+  display: grid;
+  grid-template-columns: 1.45fr minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  margin-bottom: 16px;
+}
+
+.psb-overview-recent {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.psb-overview-recent-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 8px;
+  background-color: var(--psb-surface);
+  border: 1px solid var(--psb-line-soft);
+}
+
+.psb-overview-recent-thumb {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 52px;
+  height: 40px;
+  overflow: hidden;
+  background-color: var(--psb-media);
+  border: 1px solid var(--psb-line-soft);
+}
+
+.psb-overview-recent-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.psb-overview-recent-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.psb-overview-recent-title {
+  overflow: hidden;
+  color: var(--psb-text);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.psb-overview-recent-meta {
+  overflow: hidden;
+  color: var(--psb-text-subtle);
+  font-family: var(--psb-font-mono);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.psb-overview-todo {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.psb-overview-todo-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--psb-line-soft);
+  color: var(--psb-text-muted);
+  font-size: var(--text-sm);
+}
+
+.psb-overview-todo-item:last-child {
+  border-bottom: none;
+}
+
+.psb-overview-timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.psb-overview-timeline-item {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--psb-line-soft);
+}
+
+.psb-overview-timeline-item:last-child {
+  border-bottom: none;
+}
+
+.psb-overview-timeline-time {
+  flex-shrink: 0;
+  width: 88px;
+  color: var(--psb-text-subtle);
+  font-family: var(--psb-font-mono);
+  font-size: var(--text-xs);
+}
+
+.psb-overview-timeline-text {
+  min-width: 0;
+  color: var(--psb-text-muted);
+  font-size: var(--text-sm);
+}
+
+.psb-overview-empty {
+  padding: 24px 0;
+  color: var(--psb-text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}

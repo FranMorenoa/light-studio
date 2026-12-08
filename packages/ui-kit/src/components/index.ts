@@ -73,17 +73,27 @@ export type { ImportQueueRowProps } from './import-queue-row.js';
 export { ImportQueueRow } from './import-queue-row.js';
 
 // 表单与数据
+export type { CheckboxProps } from './checkbox.js';
+export { Checkbox } from './checkbox.js';
 export type { FieldGroupProps } from './field-group.js';
 export { FieldGroup } from './field-group.js';
+export type { SelectOption, SelectProps } from './select.js';
+export { Select } from './select.js';
+export type { SwitchProps } from './switch.js';
+export { Switch } from './switch.js';
+export type { TabItem, TabsProps } from './tabs.js';
+export { Tabs } from './tabs.js';
 export type { WorkbenchTableColumn, WorkbenchTableProps } from './workbench-table.js';
 export { WorkbenchTable } from './workbench-table.js';
 
-// 对话框
+// 对话框与浮层
 export type { ConfirmDialogProps } from './confirm-dialog.js';
 export { ConfirmDialog } from './confirm-dialog.js';
 export type { SideDialogProps } from './side-dialog.js';
 export { SideDialog } from './side-dialog.js';
+export type { TooltipProps, TooltipProviderProps } from './tooltip.js';
+export { Tooltip, TooltipProvider } from './tooltip.js';
 // 行为基元转发（D-007：行为基元来自 Base UI；本包持有 @base-ui/react 依赖）：
-// Menu 不再包第二层——行菜单这类轻量弹层由页面直接组装 Root / Trigger /
-// Positioner / Popup，外观类名由页面自带（ui-kit.css 的 psb-row-menu-*）。
+// Menu 不再包第二层——行菜单或顶栏下拉这类轻量弹层由页面直接组装
+// Root / Trigger / Positioner / Popup，外观类名由页面/overlay.css 自带。
 export { Menu } from '@base-ui/react/menu';

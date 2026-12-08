@@ -1,0 +1,131 @@
+/**
+ * Select——基于 `@base-ui/react/select` 的暗房风格下拉选择器。
+ *
+ * 替代原生 `<select>`，提供统一的键盘导航、暗色弹层与选中指示；Portal
+ * 挂载 `.psb-dialog-portal` 作用域以继承工作台角色变量。
+ */
+import { Select as BaseSelect } from '@base-ui/react/select';
+import type { ReactElement } from 'react';
+
+export interface SelectOption {
+  readonly value: string;
+  readonly label: string;
+  readonly disabled?: boolean;
+}
+
+export interface SelectProps {
+  readonly options: readonly SelectOption[];
+  readonly value?: string | null;
+  readonly defaultValue?: string;
+  readonly onValueChange?: (value: string) => void;
+  readonly placeholder?: string;
+  readonly label?: string;
+  readonly id?: string;
+  readonly name?: string;
+  readonly disabled?: boolean;
+  readonly required?: boolean;
+  readonly size?: 'sm' | 'md';
+  readonly className?: string;
+  readonly dataPsb?: string;
+}
+
+export function Select(props: SelectProps): ReactElement {
+  const {
+    options,
+    value,
+    defaultValue,
+    onValueChange,
+    placeholder = '请选择…',
+    label,
+    id,
+    name,
+    disabled = false,
+    required = false,
+    size = 'md',
+    className,
+    dataPsb = 'select',
+  } = props;
+
+  const selectedOption = options.find((item) => item.value === (value ?? defaultValue));
+
+  return (
+    <BaseSelect.Root
+      disabled={disabled}
+      name={name}
+      onValueChange={(nextValue) => {
+        if (typeof nextValue === 'string') {
+          onValueChange?.(nextValue);
+        }
+      }}
+      required={required}
+      {...(value !== undefined ? { value } : {})}
+      {...(defaultValue !== undefined ? { defaultValue } : {})}
+    >
+      <BaseSelect.Trigger
+        aria-label={label}
+        className={
+          className === undefined ? 'psb-select-trigger' : `psb-select-trigger ${className}`
+        }
+        data-psb={dataPsb}
+        data-size={size}
+        id={id}
+      >
+        <BaseSelect.Value className="psb-select-value" placeholder={placeholder}>
+          {(currentValue: unknown) => {
+            if (typeof currentValue === 'string') {
+              const found = options.find((item) => item.value === currentValue);
+              return found?.label ?? currentValue;
+            }
+            return selectedOption?.label ?? placeholder;
+          }}
+        </BaseSelect.Value>
+        <BaseSelect.Icon className="psb-select-icon">
+          <svg
+            aria-hidden="true"
+            fill="none"
+            height="12"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            viewBox="0 0 16 16"
+            width="12"
+          >
+            <path d="m4 6 4 4 4-4" />
+          </svg>
+        </BaseSelect.Icon>
+      </BaseSelect.Trigger>
+      <BaseSelect.Portal className="psb-dialog-portal">
+        <BaseSelect.Positioner className="psb-select-positioner" sideOffset={4}>
+          <BaseSelect.Popup className="psb-select-popup" data-psb={`${dataPsb}-popup`}>
+            <BaseSelect.List>
+              {options.map((option) => (
+                <BaseSelect.Item
+                  className="psb-select-item"
+                  data-psb={`${dataPsb}-option`}
+                  data-value={option.value}
+                  disabled={option.disabled === true}
+                  key={option.value}
+                  value={option.value}
+                >
+                  <BaseSelect.ItemText>{option.label}</BaseSelect.ItemText>
+                  <BaseSelect.ItemIndicator className="psb-select-item-indicator">
+                    <svg
+                      aria-hidden="true"
+                      fill="none"
+                      height="12"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      viewBox="0 0 16 16"
+                      width="12"
+                    >
+                      <path d="m3.5 8.5 3 3 6-6.5" />
+                    </svg>
+                  </BaseSelect.ItemIndicator>
+                </BaseSelect.Item>
+              ))}
+            </BaseSelect.List>
+          </BaseSelect.Popup>
+        </BaseSelect.Positioner>
+      </BaseSelect.Portal>
+    </BaseSelect.Root>
+  );
+}
