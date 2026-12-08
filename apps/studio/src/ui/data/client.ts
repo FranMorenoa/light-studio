@@ -45,6 +45,9 @@ import type {
   ApiResult,
   AppDiagnostic,
   AssetDetailPayload,
+  AuthStatusPayload,
+  BackupArchivePayload,
+  BackupArchiveRequest,
   BuildPayload,
   CheckPayload,
   CollectionIdPayload,
@@ -58,6 +61,7 @@ import type {
   ImportApplyRequest,
   ImportScanPayload,
   LibraryPayload,
+  LoginRequest,
   OpenPayload,
   PageContentPayload,
   PageIdPayload,
@@ -65,6 +69,10 @@ import type {
   PreviewProbe,
   PublishPayload,
   PublishRecordPayload,
+  PublishRollbackPayload,
+  PublishRollbackRequest,
+  RescanExifPayload,
+  SetupRequest,
   TemplateDuplicatePayload,
   TemplateSwapPayload,
   TemplatesPayload,
@@ -74,6 +82,10 @@ import type {
   TimelinePayload,
   UpdatePageAddressRequest,
   UpdatePageStructureRequest,
+  UploadCommitPayload,
+  UploadCommitRequest,
+  UploadInitPayload,
+  UploadInitRequest,
   WorkContentPayload,
   WorkIdPayload,
 } from './types.js';
@@ -291,6 +303,33 @@ export interface StudioClient {
   importScan(input: { directory: string }): Promise<ApiResult<ImportScanPayload>>;
   /** 把选中的候选导入项目（复制原件、写 assets.json 并记录正式历史；只导照片）。 */
   importApply(input: ImportApplyRequest): Promise<ApiResult<ImportApplyPayload>>;
+  /** 补扫已导入素材的相机参数（POST /api/assets/rescan-exif）。 */
+  rescanAssetsExif(): Promise<ApiResult<RescanExifPayload>>;
+  /** 查询运行时模式与自托管会话状态（GET /api/auth/status）。 */
+  authStatus(): Promise<ApiResult<AuthStatusPayload>>;
+  /** 首次引导设置站长密码（POST /api/auth/setup）。 */
+  authSetup(request: SetupRequest): Promise<ApiResult<{ readonly authenticated: true }>>;
+  /** 自托管站长登录（POST /api/auth/login）。 */
+  authLogin(request: LoginRequest): Promise<ApiResult<{ readonly authenticated: true }>>;
+  /** 退出登录并清除会话 Cookie（POST /api/auth/logout）。 */
+  authLogout(): Promise<ApiResult<{ readonly authenticated: false }>>;
+  /** 初始化浏览器分片上传会话（POST /api/upload/init）。 */
+  uploadInit(request: UploadInitRequest): Promise<ApiResult<UploadInitPayload>>;
+  /** 上传单个二进制分片（PUT /api/upload/:uploadId/chunk/:index）。 */
+  uploadChunk(
+    uploadId: string,
+    index: number,
+    chunk: Blob | ArrayBuffer | Uint8Array,
+  ): Promise<ApiResult<{ readonly index: number; readonly bytes: number }>>;
+  /** 提交分片上传并入库素材（POST /api/upload/:uploadId/commit）。 */
+  uploadCommit(
+    uploadId: string,
+    request?: UploadCommitRequest,
+  ): Promise<ApiResult<UploadCommitPayload>>;
+  /** 服务器模式下回切上一或指定线上发布版本（POST /api/publish/rollback）。 */
+  publishRollback(request?: PublishRollbackRequest): Promise<ApiResult<PublishRollbackPayload>>;
+  /** 下载完整项目迁移归档（POST /api/backup/archive）。 */
+  downloadBackupArchive(request?: BackupArchiveRequest): Promise<ApiResult<BackupArchivePayload>>;
   /** 项目最近 30 条提交（GET /api/timeline，只读；不写 Git、不做回滚）。 */
   timeline(): Promise<ApiResult<TimelinePayload>>;
 }
@@ -326,7 +365,7 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
     }
     let response: Response;
     try {
-      response = await doFetch(path, { ...init, headers });
+      response = await doFetch(path, { credentials: 'same-origin', ...init, headers });
     } catch {
       // 连接被拒 / 服务没起：不是用户的错，也不是某条诊断，归环境错误。
       return failure('env');
@@ -357,7 +396,7 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
       headers.set('x-psb-token', token);
     }
     try {
-      const response = await doFetch(path, { headers });
+      const response = await doFetch(path, { credentials: 'same-origin', headers });
       if (!response.ok) {
         return null;
       }
@@ -444,6 +483,91 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
         ...input,
         files: [...input.files],
       }),
+    rescanAssetsExif: () => post<RescanExifPayload>('/api/assets/rescan-exif', {}),
+    authStatus: () => request<AuthStatusPayload>('/api/auth/status'),
+    authSetup: (input) => post<{ readonly authenticated: true }>('/api/auth/setup', input),
+    authLogin: (input) => post<{ readonly authenticated: true }>('/api/auth/login', input),
+    authLogout: () => post<{ readonly authenticated: false }>('/api/auth/logout', {}),
+    uploadInit: (input) => post<UploadInitPayload>('/api/upload/init', input),
+    uploadChunk: async (uploadId, index, chunk) => {
+      const headers = new Headers({ 'content-type': 'application/octet-stream' });
+      if (token !== undefined) {
+        headers.set('x-psb-token', token);
+      }
+      let response: Response;
+      try {
+        response = await doFetch(
+          `/api/upload/${encodeURIComponent(uploadId)}/chunk/${encodeURIComponent(String(index))}`,
+          {
+            method: 'PUT',
+            credentials: 'same-origin',
+            headers,
+            body: chunk as unknown as BodyInit,
+          },
+        );
+      } catch {
+        return failure('env');
+      }
+      const body: unknown = await readJson(response);
+      if (isEnvelope<{ readonly index: number; readonly bytes: number }>(body)) {
+        return body;
+      }
+      return failure(statusToErrorKind(response.status));
+    },
+    uploadCommit: (uploadId, input) =>
+      post<UploadCommitPayload>(`/api/upload/${encodeURIComponent(uploadId)}/commit`, input ?? {}),
+    publishRollback: (input) => post<PublishRollbackPayload>('/api/publish/rollback', input ?? {}),
+    downloadBackupArchive: async (input) => {
+      const headers = new Headers({ 'content-type': 'application/json' });
+      if (token !== undefined) {
+        headers.set('x-psb-token', token);
+      }
+      let response: Response;
+      try {
+        response = await doFetch('/api/backup/archive', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers,
+          body: JSON.stringify(input ?? {}),
+        });
+      } catch {
+        return failure('env');
+      }
+      const contentType = response.headers.get('content-type') ?? '';
+      if (contentType.toLowerCase().includes('application/json')) {
+        const body: unknown = await readJson(response);
+        if (isEnvelope<BackupArchivePayload>(body)) {
+          return body;
+        }
+        return failure(statusToErrorKind(response.status));
+      }
+      if (!response.ok) {
+        return failure(statusToErrorKind(response.status));
+      }
+      const blob = await response.blob();
+      const headerName = response.headers.get('x-psb-backup-filename')?.trim();
+      const dispositionName = parseContentDispositionFilename(
+        response.headers.get('content-disposition'),
+      );
+      const fileName =
+        headerName !== undefined && headerName.length > 0
+          ? headerName
+          : (dispositionName ?? 'psb-project-backup.tar.gz');
+      const headerCreatedAt = response.headers.get('x-psb-backup-created-at')?.trim();
+      const createdAt =
+        headerCreatedAt !== undefined && headerCreatedAt.length > 0
+          ? headerCreatedAt
+          : new Date().toISOString();
+      return {
+        ok: true,
+        value: {
+          fileName,
+          bytes: blob.size,
+          createdAt,
+          blob,
+        },
+      };
+    },
     timeline: () => request<TimelinePayload>('/api/timeline'),
     async probePreview(locale, address?): Promise<PreviewProbe> {
       const headers = new Headers();
@@ -459,6 +583,7 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
       let response: Response;
       try {
         response = await doFetch(`/api/preview/${encodeURIComponent(locale)}${addressPath}`, {
+          credentials: 'same-origin',
           headers,
         });
       } catch {
@@ -477,6 +602,7 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
       let response: Response;
       try {
         response = await doFetch(`/api/preview/${encodeURIComponent(locale)}/site-manifest.json`, {
+          credentials: 'same-origin',
           headers,
         });
       } catch {
@@ -510,7 +636,11 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
           headers.set('x-psb-token', token);
         }
         try {
-          const response = await doFetch('/api/events', { headers, signal: controller.signal });
+          const response = await doFetch('/api/events', {
+            credentials: 'same-origin',
+            headers,
+            signal: controller.signal,
+          });
           if (!response.ok || response.body === null) {
             return;
           }
@@ -591,7 +721,7 @@ function readEnvelopeToken(envelope: ApiResult<unknown>): string | undefined {
 }
 
 function statusToErrorKind(status: number): ApiFailure['errorKind'] {
-  if (status === 401 || status === 403) {
+  if (status === 401 || status === 403 || status === 429) {
     return 'precondition';
   }
   if (status === 404) {
@@ -602,4 +732,39 @@ function statusToErrorKind(status: number): ApiFailure['errorKind'] {
 
 function failure(errorKind: ApiFailure['errorKind']): ApiFailure {
   return { ok: false, errorKind };
+}
+
+function parseContentDispositionFilename(header: string | null): string | undefined {
+  if (header === null || header.length === 0) {
+    return undefined;
+  }
+  const quoted = /filename="([^"]+)"/iu.exec(header);
+  if (quoted?.[1] !== undefined && quoted[1].trim().length > 0) {
+    return quoted[1].trim();
+  }
+  const bare = /filename=([^;]+)/iu.exec(header);
+  if (bare?.[1] !== undefined && bare[1].trim().length > 0) {
+    return bare[1].trim();
+  }
+  return undefined;
+}
+
+/**
+ * 浏览器端计算文件 SHA-256 十六进制串（用于自托管分片上传秒传去重）。
+ * 在非安全上下文（如纯 HTTP 局域网）`crypto.subtle` 不可用时优雅返回 `undefined`。
+ */
+export async function computeFileSha256(file: Blob): Promise<string | undefined> {
+  const subtle = typeof globalThis.crypto === 'object' ? globalThis.crypto?.subtle : undefined;
+  if (subtle === undefined || typeof subtle.digest !== 'function') {
+    return undefined;
+  }
+  try {
+    const buffer = await file.arrayBuffer();
+    const digest = await subtle.digest('SHA-256', buffer);
+    return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join(
+      '',
+    );
+  } catch {
+    return undefined;
+  }
 }

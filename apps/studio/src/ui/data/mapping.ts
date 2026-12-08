@@ -6,7 +6,7 @@
  */
 import type { DiagnosisView } from '@psb/ui-kit';
 
-import { interpolate } from '../app/messages.js';
+import { interpolate, uiLanguage } from '../app/messages.js';
 import type { AppDiagnostic, ContentProblem } from './types.js';
 
 /** code → 句子模板（占位符集合 = 该 code 的 params 键集合，diagnostics.md §4.2）。 */
@@ -31,6 +31,45 @@ const CODE_MESSAGES: Readonly<Record<string, string>> = {
   'block.params_invalid': '板块「{blockId}」的参数「{field}」无效（{reasonText}）',
   'block.binding_missing':
     '板块「{blockId}」的输入「{inputName}」缺少对应内容（{kind} {entityId}）',
+  'block.content_insufficient':
+    '板块「{blockId}」的输入「{inputName}」只有 {actual} 项内容，至少需要 {min} 项',
+  'block.empty': '板块「{blockId}」的输入「{inputName}」暂无内容（{mode}）',
+  'block.overflow': '板块「{blockId}」的输入「{inputName}」有 {actual} 项内容，超过上限 {max} 项',
+  'block.fallback_unconfirmed':
+    '板块「{blockId}」的输入「{inputName}」的少图展示确认尚未完成（{reasonText}）',
+};
+
+const EN_CODE_MESSAGES: Readonly<Record<string, string>> = {
+  'address.too_long': 'Address {slug} exceeds limit ({length} chars, max {max})',
+  'address.duplicate': 'Address {slug} in {locale} is used by {count} entities ({ids})',
+  'address.reserved_word': 'Address {slug} uses reserved word {reserved}',
+  'work.cover_not_in_members': 'Series cover is not in members (cover asset {coverAssetId})',
+  'work.series_single_member':
+    'Series has only {memberCount} photo; consider converting to single work',
+  'work.missing_asset': 'Work references missing asset {assetId} (field {field})',
+  'work.title_too_long':
+    '{entityKind} {entityId} title is {length} chars (max {max}); shorten before saving',
+  'page.nav_missing_translation': 'Navigation item {navIndex} is missing {locale} label',
+  'page.catalog_target_missing': 'Catalog entry has no target page',
+  'project.locale_not_declared': 'Locale {locale} is not declared in project ({path})',
+  'block.invalid_manifest': 'Block "{blockId}" manifest ({field}) failed check: {reasonText}',
+  'block.resource_invalid': 'Block "{blockId}" resource "{resource}" failed check: {reasonText}',
+  'block.version_unsupported':
+    'Block "{blockId}" version ({found}) is unsupported (supported {supported})',
+  'block.adaptation_unsupported':
+    'Block "{blockId}" resource "{resource}" cannot be adapted safely: {reasonText}',
+  'block.incompatible':
+    'Block "{blockId}" is incompatible with current page or site ({reasonText})',
+  'block.params_invalid': 'Block "{blockId}" param "{field}" is invalid ({reasonText})',
+  'block.binding_missing':
+    'Block "{blockId}" input "{inputName}" is missing target content ({kind} {entityId})',
+  'block.content_insufficient':
+    'Block "{blockId}" input "{inputName}" has {actual} item(s), requiring at least {min}',
+  'block.empty': 'Block "{blockId}" input "{inputName}" is empty ({mode})',
+  'block.overflow':
+    'Block "{blockId}" input "{inputName}" has {actual} item(s), exceeding max {max}',
+  'block.fallback_unconfirmed':
+    'Block "{blockId}" input "{inputName}" fallback acknowledgement is unconfirmed ({reasonText})',
 };
 
 const BLOCK_REASON_MESSAGES: Readonly<Record<string, string>> = {
@@ -82,15 +121,25 @@ const BLOCK_REASON_MESSAGES: Readonly<Record<string, string>> = {
   'script-forbidden-api': '脚本中包含被禁用的语法或接口',
   'resource-missing': '找不到对应的板块文件或未通过校验',
   'page-kind': '该板块不支持当前页面类型',
+  'not-authorized': '该输入不允许使用少图兜底展示',
 };
 
-function explainBlockReason(reason: unknown): string {
+const EN_BLOCK_REASON_MESSAGES: Readonly<Record<string, string>> = {
+  'digest-mismatch': 'digest mismatch (content changed since acknowledgement)',
+  'not-authorized': 'insufficient-content fallback is not permitted for this input',
+  'page-kind': 'block does not support this page kind',
+};
+
+function explainBlockReason(reason: unknown, lang: 'zh-CN' | 'en'): string {
   const raw =
     typeof reason === 'string'
       ? reason
       : typeof reason === 'number' || typeof reason === 'boolean'
         ? String(reason)
         : '';
+  if (lang === 'en') {
+    return EN_BLOCK_REASON_MESSAGES[raw] ?? raw;
+  }
   return BLOCK_REASON_MESSAGES[raw] ?? raw;
 }
 
@@ -129,17 +178,22 @@ export function toProblemViews(problems: readonly ContentProblem[]): readonly Di
 
 /** 诊断 code + params → 可读句子；缺表回 code 本身（发布面板与右栏共用）。 */
 export function diagnosticMessage(diagnostic: AppDiagnostic): string {
-  const template = CODE_MESSAGES[diagnostic.code];
+  const lang = uiLanguage();
+  const template =
+    lang === 'en' ? EN_CODE_MESSAGES[diagnostic.code] : CODE_MESSAGES[diagnostic.code];
   if (template === undefined) {
     // 缺键回 code 本身（与 @psb/i18n 的 `[code]` 占位同一思路）：
     // 宁可给稳定标识，也不编一句可能误导的文案。
     return diagnostic.code;
   }
   const pairs: Array<readonly [string, string]> = Object.entries(diagnostic.params).map(
-    ([key, value]) => [key, Array.isArray(value) ? value.join('、') : String(value)],
+    ([key, value]) => [
+      key,
+      Array.isArray(value) ? value.join(lang === 'en' ? ', ' : '、') : String(value),
+    ],
   );
   if (diagnostic.params['reason'] !== undefined) {
-    pairs.push(['reasonText', explainBlockReason(diagnostic.params['reason'])]);
+    pairs.push(['reasonText', explainBlockReason(diagnostic.params['reason'], lang)]);
   }
   return interpolate(template, Object.fromEntries(pairs));
 }

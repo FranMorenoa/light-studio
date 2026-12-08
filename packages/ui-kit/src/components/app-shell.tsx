@@ -24,6 +24,8 @@ export interface AppShellProps {
   readonly topbar?: ReactNode;
   /** 是否处于桌面无框外壳环境（右侧预留 ~140px 避让 Windows 窗口按钮）。 */
   readonly desktopShell?: boolean;
+  /** 可选收窄侧栏为图标轨（向后兼容，默认 false）。 */
+  readonly sidebarCollapsed?: boolean;
   readonly brand?: ReactNode;
   readonly nav: ReactNode;
   readonly status?: ReactNode;
@@ -40,13 +42,21 @@ export interface AppShellProps {
 }
 
 export function AppShell(props: AppShellProps): ReactElement {
-  const { aside, brand, desktopShell = false, drawerOpen = false, topbar } = props;
+  const {
+    aside,
+    brand,
+    desktopShell = false,
+    drawerOpen = false,
+    sidebarCollapsed = false,
+    topbar,
+  } = props;
   return (
     <div
       className="psb-app-shell"
       data-desktop-shell={desktopShell ? 'true' : undefined}
       data-drawer={aside === undefined ? 'none' : drawerOpen ? 'open' : 'closed'}
       data-psb="app-shell"
+      data-sidebar-collapsed={sidebarCollapsed ? 'true' : undefined}
       data-topbar={topbar === undefined ? undefined : 'true'}
     >
       <a className="psb-skip-link" href="#psb-main-content" onClick={focusMain}>

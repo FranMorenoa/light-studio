@@ -1,15 +1,10 @@
 /**
  * 工作台容器：40px 一体化顶栏 + 侧栏 + 主区 + 诊断抽屉（AppShell）+ hash 路由 + 数据装配。
  *
- * - 数据只经 StudioClient（本机 HTTP 一条路）；界面层不碰 fs / git（§11.1）。
- * - 诊断：界面拿 `{ code, params }`，按 code 查表渲染（§6.2 / §11.5），
- *   `Diagnostic` → `DiagnosisView` 的映射在 data/mapping.ts（P-Q07）。
- * - hash 变化由浏览器原生 `hashchange` 驱动，导航项是普通 `<a href="#/…">`。
- * - `.lock` 非空时主区顶部挂 ReadOnlyBanner（M09-R03：不自动解锁，只提示）。
- * - 抽屉开合按路由记默认值：project / preview 展开，其余收起；<1366 是带遮罩
- *   的覆盖式，默认全收起。顶栏状态胶囊与预览快捷按钮共享抽屉控制。
- * - Node/SSR 环境（单测）没有 window，`readCurrentRoute` 回默认入口；副作用
- *   都在 effect 里，renderToStaticMarkup 只会渲染加载态与壳结构。
+ * - 启动期严格串行鉴权门卫：先 `await client.authStatus()`，再决定进入工作台或渲染 `AuthGate`；
+ *   未通过 `server-session` 登录前绝不请求 `/api/open`、`/api/state`、`/api/timeline` 或 `/api/events`。
+ * - Node/SSR 环境（单测）没有 window，`readCurrentRoute` 回默认入口；副作用都在 effect 里，
+ *   初渲保持完整 `AppShell` + 加载态文案。
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
@@ -25,50 +20,71 @@ import type { DiagnosisView } from '@psb/ui-kit';
 
 import '../styles/index.js';
 
+import { AuthGate } from './AuthGate.js';
+import { DiagnosticsPanel, DiagnosticsTrigger } from './DiagnosticsPanel.js';
 import { neighborIdAfterDelete } from './focus-after-delete.js';
-import { interpolate, messages } from './messages.js';
-import { errorKindLabels } from './messages.js';
-import { BEFORE_ROUTE_CHANGE, readCurrentRoute, routeToHash, workEditorHash } from './router.js';
-import type { AppRoute, RouteId } from './router.js';
+import { errorKindLabels, interpolate, messages } from './messages.js';
 import {
   DEFAULT_DRAWER_CLOSED,
   DEFAULT_DRAWER_OPEN,
   DIAGNOSTICS_DRAWER_ID,
   NAV_GROUPS,
 } from './navigation.js';
-import { DiagnosticsPanel, DiagnosticsTrigger } from './DiagnosticsPanel.js';
-import { ProjectOverviewPage } from '../routes/ProjectOverviewPage.js';
-import type { TimelineBlock } from '../routes/ProjectOverviewPage.js';
-import { WorksPage } from '../routes/WorksPage.js';
-import { WorkEditorPage } from '../features/work-editor/WorkEditorPage.js';
-import { PagesPage } from '../routes/PagesPage.js';
-import { NavigationPage } from '../routes/NavigationPage.js';
-import { SettingsPage } from '../routes/SettingsPage.js';
-import type { SaveOutcome } from '../routes/SettingsPage.js';
-import { PreviewPage } from '../routes/PreviewPage.js';
+import { BEFORE_ROUTE_CHANGE, readCurrentRoute, routeToHash, workEditorHash } from './router.js';
+import type { AppRoute, RouteId } from './router.js';
 import {
-  initialBuildView,
   canStartBuild,
+  initialBuildView,
   isEventForBuildTask,
   reduceBuildEvent,
 } from '../data/build-events.js';
 import type { BuildViewState } from '../data/build-events.js';
+import type { StudioClient } from '../data/client.js';
 import { StudioClientContext } from '../data/context.js';
 import { ImageStoreContext } from '../data/image-context.js';
 import { createImageStore } from '../data/images.js';
-import type { StudioClient } from '../data/client.js';
 import { toDiagnosisViews, toProblemViews } from '../data/mapping.js';
-import type { AppDiagnostic, ErrorKind, PreviewProbe, StatePayload } from '../data/types.js';
+import { RuntimeProvider } from '../data/runtime-context.js';
+import type { RuntimeContextValue } from '../data/runtime-context.js';
+import type {
+  ApiResult,
+  AppDiagnostic,
+  AuthModeView,
+  ErrorKind,
+  PreviewProbe,
+  RuntimeModeView,
+  StatePayload,
+} from '../data/types.js';
+import { CollectionsPage } from '../features/collections/CollectionsPage.js';
 import { ImportPage } from '../features/import/ImportPage.js';
 import { LibraryPage } from '../features/library/LibraryPage.js';
-import { SeriesEditorPage } from '../features/series-editor/SeriesEditorPage.js';
-import { CollectionsPage } from '../features/collections/CollectionsPage.js';
 import { PageEditorPage } from '../features/page-editor/PageEditorPage.js';
+import { SeriesEditorPage } from '../features/series-editor/SeriesEditorPage.js';
+import { WorkEditorPage } from '../features/work-editor/WorkEditorPage.js';
+import { NavigationPage } from '../routes/NavigationPage.js';
+import { PagesPage } from '../routes/PagesPage.js';
+import { PreviewPage } from '../routes/PreviewPage.js';
+import { ProjectOverviewPage } from '../routes/ProjectOverviewPage.js';
+import type { TimelineBlock } from '../routes/ProjectOverviewPage.js';
+import { SettingsPage } from '../routes/SettingsPage.js';
+import type { SaveOutcome } from '../routes/SettingsPage.js';
+import { WorksPage } from '../routes/WorksPage.js';
 
 type SnapshotState =
   | Readonly<{ status: 'loading' }>
   | Readonly<{ status: 'ready'; data: StatePayload }>
   | Readonly<{ status: 'error'; errorKind: ErrorKind }>;
+
+interface AuthBootState {
+  readonly status: 'checking' | 'ready';
+  readonly runtimeMode: RuntimeModeView;
+  readonly authMode: AuthModeView;
+  readonly initialized: boolean;
+  readonly authenticated: boolean;
+  readonly setupCodeRequired: boolean;
+  readonly lockRetryAfterSec?: number;
+  readonly sessionExpired: boolean;
+}
 
 interface RecentProjectView {
   readonly root: string;
@@ -107,20 +123,74 @@ function navigateHash(hash: string): void {
   }
 }
 
+function isSessionExpiredFailure(result: unknown): boolean {
+  if (typeof result !== 'object' || result === null) {
+    return false;
+  }
+  const candidate = result as Partial<ApiResult<unknown>>;
+  if (candidate.ok !== false || candidate.errorKind !== 'precondition') {
+    return false;
+  }
+  return candidate.precondition?.reason === 'session' || candidate.reason === 'session';
+}
+
+const AUTH_EXEMPT_METHODS = new Set<keyof StudioClient>([
+  'authStatus',
+  'authSetup',
+  'authLogin',
+  'authLogout',
+  'assetImage',
+  'importThumb',
+  'probePreview',
+  'previewBuild',
+  'subscribe',
+]);
+
+function wrapClientWithSessionGuard(
+  baseClient: StudioClient,
+  onSessionExpired: () => void,
+): StudioClient {
+  return new Proxy(baseClient, {
+    get(target, prop, receiver) {
+      const value = Reflect.get(target, prop, receiver) as unknown;
+      if (typeof value !== 'function') {
+        return value;
+      }
+      const fn = value as (...params: unknown[]) => unknown;
+      if (typeof prop === 'string' && AUTH_EXEMPT_METHODS.has(prop as keyof StudioClient)) {
+        return (...args: unknown[]): unknown => fn.apply(target, args);
+      }
+      return (...args: unknown[]): unknown => {
+        const result: unknown = fn.apply(target, args);
+        if (result instanceof Promise) {
+          return result.then((resolved: unknown) => {
+            if (isSessionExpiredFailure(resolved)) {
+              onSessionExpired();
+            }
+            return resolved;
+          });
+        }
+        return result;
+      };
+    },
+  });
+}
+
 export interface StudioAppProps {
   readonly client: StudioClient;
 }
 
 export function StudioApp(props: StudioAppProps): ReactElement {
-  const client = props.client;
-  const imageStore = useMemo(() => createImageStore(client), [client]);
-
-  useEffect(
-    () => () => {
-      imageStore.clear();
-    },
-    [imageStore],
-  );
+  const rawClient = props.client;
+  const [authBoot, setAuthBoot] = useState<AuthBootState>({
+    status: 'checking',
+    runtimeMode: 'desktop',
+    authMode: 'desktop-token',
+    initialized: true,
+    authenticated: false,
+    setupCodeRequired: false,
+    sessionExpired: false,
+  });
 
   const [route, setRoute] = useState<AppRoute>(readCurrentRoute);
   const [snapshot, setSnapshot] = useState<SnapshotState>({ status: 'loading' });
@@ -138,6 +208,43 @@ export function StudioApp(props: StudioAppProps): ReactElement {
   const drawerOpen = drawerByRoute[route.page];
   const [recentProjects, setRecentProjects] = useState<readonly RecentProjectView[]>([]);
   const [siteMenuNote, setSiteMenuNote] = useState<string | null>(null);
+
+  const handleSessionExpired = useCallback((): void => {
+    setAuthBoot((previous) => {
+      if (previous.authMode !== 'server-session') {
+        return previous;
+      }
+      if (!previous.authenticated && previous.sessionExpired) {
+        return previous;
+      }
+      return {
+        ...previous,
+        status: 'ready',
+        initialized: true,
+        authenticated: false,
+        sessionExpired: true,
+      };
+    });
+    setSnapshot({ status: 'loading' });
+    setTimeline({ status: 'loading' });
+    setDiagnosisViews([]);
+    setHasChecked(false);
+    setCheckError(null);
+  }, []);
+
+  const client = useMemo(
+    () => wrapClientWithSessionGuard(rawClient, handleSessionExpired),
+    [rawClient, handleSessionExpired],
+  );
+
+  const imageStore = useMemo(() => createImageStore(client), [client]);
+
+  useEffect(
+    () => () => {
+      imageStore.clear();
+    },
+    [imageStore],
+  );
 
   // S11：记住最近编辑的页面（发布面板「本页待处理」的过滤范围）。
   const [lastPageId, setLastPageId] = useState<string | null>(() => {
@@ -162,6 +269,64 @@ export function StudioApp(props: StudioAppProps): ReactElement {
     };
   }, []);
 
+  // 严格串行启动门卫：第一步永远先问 `/api/auth/status`
+  useEffect(() => {
+    let alive = true;
+    void rawClient
+      .authStatus()
+      .then((result) => {
+        if (!alive) {
+          return;
+        }
+        if (!result.ok) {
+          setAuthBoot({
+            status: 'ready',
+            runtimeMode: 'desktop',
+            authMode: 'desktop-token',
+            initialized: true,
+            authenticated: true,
+            setupCodeRequired: false,
+            sessionExpired: false,
+          });
+          return;
+        }
+        const status = result.value;
+        setAuthBoot({
+          status: 'ready',
+          runtimeMode: status.runtimeMode,
+          authMode: status.authMode,
+          initialized: status.initialized,
+          authenticated: status.authMode === 'server-session' ? status.authenticated : true,
+          setupCodeRequired: status.setupCodeRequired,
+          ...(status.lockRetryAfterSec === undefined
+            ? {}
+            : { lockRetryAfterSec: status.lockRetryAfterSec }),
+          sessionExpired: false,
+        });
+      })
+      .catch(() => {
+        if (!alive) {
+          return;
+        }
+        setAuthBoot({
+          status: 'ready',
+          runtimeMode: 'desktop',
+          authMode: 'desktop-token',
+          initialized: true,
+          authenticated: true,
+          setupCodeRequired: false,
+          sessionExpired: false,
+        });
+      });
+    return () => {
+      alive = false;
+    };
+  }, [rawClient]);
+
+  const canAccessWorkspace =
+    authBoot.status === 'ready' &&
+    (authBoot.authMode !== 'server-session' || authBoot.authenticated);
+
   const fetchSnapshot = useCallback((): void => {
     void client.state().then((result) => {
       setSnapshot(
@@ -177,21 +342,6 @@ export function StudioApp(props: StudioAppProps): ReactElement {
     });
   }, [client]);
 
-  useEffect(() => {
-    const autoOpenRoot: string = import.meta.env.VITE_STUDIO_PROJECT ?? '';
-    if (autoOpenRoot.length === 0) {
-      fetchSnapshot();
-      return;
-    }
-    void client.open(autoOpenRoot).then((result) => {
-      if (result.ok) {
-        fetchSnapshot();
-      } else {
-        setSnapshot({ status: 'error', errorKind: result.errorKind });
-      }
-    });
-  }, [client, fetchSnapshot]);
-
   const previewLocale =
     snapshot.status === 'ready' ? snapshot.data.project.site.sourceLocale : DEFAULT_PREVIEW_LOCALE;
 
@@ -200,10 +350,49 @@ export function StudioApp(props: StudioAppProps): ReactElement {
   }, [client, previewLocale]);
 
   useEffect(() => {
-    if (route.page === 'preview') {
+    if (!canAccessWorkspace) {
+      return;
+    }
+    if (authBoot.runtimeMode === 'desktop') {
+      const autoOpenRoot: string = import.meta.env.VITE_STUDIO_PROJECT ?? '';
+      if (autoOpenRoot.length > 0) {
+        void client.open(autoOpenRoot).then((result) => {
+          if (result.ok) {
+            fetchSnapshot();
+          } else {
+            setSnapshot({ status: 'error', errorKind: result.errorKind });
+          }
+        });
+      } else {
+        fetchSnapshot();
+      }
+    } else {
+      fetchSnapshot();
+    }
+
+    const unsubscribe = client.subscribe((event) => {
+      if (event.type === 'task.done' && event.ok) {
+        void window.psbDesktop?.notifyBuildDone().catch(() => undefined);
+      }
+      if (event.type === 'preview.ready') {
+        refreshPreview();
+      }
+      if (!isEventForBuildTask(event, buildTaskId.current)) {
+        return;
+      }
+      setBuild((previous) => reduceBuildEvent(previous, event));
+    });
+
+    return () => {
+      unsubscribe();
+    };
+  }, [authBoot.runtimeMode, canAccessWorkspace, client, fetchSnapshot, refreshPreview]);
+
+  useEffect(() => {
+    if (canAccessWorkspace && route.page === 'preview') {
       refreshPreview();
     }
-  }, [route, refreshPreview]);
+  }, [canAccessWorkspace, route, refreshPreview]);
 
   // 最近编辑页的标题从快照投影派生（快照刷新自动跟新）。
   const lastPageView = useMemo(() => {
@@ -232,23 +421,6 @@ export function StudioApp(props: StudioAppProps): ReactElement {
       refreshPreview();
     });
   }, [build, client, refreshPreview]);
-
-  useEffect(
-    () =>
-      client.subscribe((event) => {
-        if (event.type === 'task.done' && event.ok) {
-          void window.psbDesktop?.notifyBuildDone().catch(() => undefined);
-        }
-        if (event.type === 'preview.ready') {
-          refreshPreview();
-        }
-        if (!isEventForBuildTask(event, buildTaskId.current)) {
-          return;
-        }
-        setBuild((previous) => reduceBuildEvent(previous, event));
-      }),
-    [client, refreshPreview],
-  );
 
   const runCheck = useCallback(() => {
     setChecking(true);
@@ -364,6 +536,48 @@ export function StudioApp(props: StudioAppProps): ReactElement {
     void bridge.revealInFolder('.').catch(() => undefined);
   }, []);
 
+  const handleAuthenticated = useCallback((): void => {
+    setSnapshot({ status: 'loading' });
+    setTimeline({ status: 'loading' });
+    setAuthBoot(({ lockRetryAfterSec: _cleared, ...previous }) => ({
+      ...previous,
+      status: 'ready',
+      initialized: true,
+      authenticated: true,
+      sessionExpired: false,
+    }));
+  }, []);
+
+  const handleLogout = useCallback(async (): Promise<void> => {
+    await rawClient.authLogout().catch(() => undefined);
+    setSnapshot({ status: 'loading' });
+    setTimeline({ status: 'loading' });
+    setDiagnosisViews([]);
+    setHasChecked(false);
+    setCheckError(null);
+    setAuthBoot((previous) => ({
+      ...previous,
+      status: 'ready',
+      initialized: true,
+      authenticated: false,
+      sessionExpired: false,
+    }));
+  }, [rawClient]);
+
+  const runtimeContextValue = useMemo<RuntimeContextValue>(
+    () => ({
+      runtimeMode: authBoot.runtimeMode,
+      authMode: authBoot.authMode,
+      authenticated:
+        authBoot.status === 'ready'
+          ? authBoot.authenticated
+          : authBoot.authMode !== 'server-session',
+      initialized: authBoot.initialized,
+      onLogout: handleLogout,
+    }),
+    [authBoot, handleLogout],
+  );
+
   const diagnosisItems = [
     ...toProblemViews(snapshot.status === 'ready' ? (snapshot.data.problems ?? []) : []),
     ...diagnosisViews,
@@ -406,229 +620,276 @@ export function StudioApp(props: StudioAppProps): ReactElement {
     return null;
   }, [route, snapshot]);
 
-  const isDesktop = desktopBridge() !== undefined;
+  const isServerMode = authBoot.runtimeMode === 'server';
+  const isDesktop = !isServerMode && desktopBridge() !== undefined;
+  const showAuthGate =
+    authBoot.status === 'ready' &&
+    authBoot.authMode === 'server-session' &&
+    !authBoot.authenticated;
 
   return (
-    <ImageStoreContext.Provider value={imageStore}>
-      <StudioClientContext.Provider value={client}>
-        <ThemeProvider>
-          <TooltipProvider>
-            <AppShell
-              desktopShell={isDesktop}
-              skipLabel={messages.app.skipToMain}
-              topbar={
-                <>
-                  <div className="psb-topbar-left">
-                    <span aria-hidden="true" className="psb-topbar-logo" data-psb="topbar-logo">
-                      PS
-                    </span>
-                    <Menu.Root
-                      onOpenChange={(open) => {
-                        if (open) {
-                          loadRecentProjects();
-                        }
-                      }}
-                    >
-                      <Menu.Trigger
-                        aria-label={messages.topbar.siteMenuLabel}
-                        className="psb-topbar-site-trigger"
-                        data-psb="topbar-site-trigger"
-                      >
-                        <span className="psb-topbar-site-name">{siteTitle}</span>
-                        <svg
-                          aria-hidden="true"
-                          fill="none"
-                          height="12"
-                          stroke="currentColor"
-                          strokeWidth="1.6"
-                          viewBox="0 0 16 16"
-                          width="12"
-                        >
-                          <path d="m4 6 4 4 4-4" />
-                        </svg>
-                      </Menu.Trigger>
-                      <Menu.Portal className="psb-dialog-portal">
-                        <Menu.Positioner
-                          align="start"
-                          className="psb-row-menu-positioner"
-                          sideOffset={6}
-                        >
-                          <Menu.Popup
-                            className="psb-row-menu-list psb-topbar-menu-popup"
-                            data-psb="topbar-site-menu"
+    <RuntimeProvider value={runtimeContextValue}>
+      <ImageStoreContext.Provider value={imageStore}>
+        <StudioClientContext.Provider value={client}>
+          <ThemeProvider>
+            <TooltipProvider>
+              {showAuthGate ? (
+                <AuthGate
+                  client={rawClient}
+                  initialized={authBoot.initialized}
+                  {...(authBoot.lockRetryAfterSec === undefined
+                    ? {}
+                    : { initialLockRetryAfterSec: authBoot.lockRetryAfterSec })}
+                  onAuthenticated={handleAuthenticated}
+                  sessionExpired={authBoot.sessionExpired}
+                  setupCodeRequired={authBoot.setupCodeRequired}
+                />
+              ) : (
+                <AppShell
+                  desktopShell={isDesktop}
+                  skipLabel={messages.app.skipToMain}
+                  topbar={
+                    <>
+                      <div className="psb-topbar-left">
+                        <span aria-hidden="true" className="psb-topbar-logo" data-psb="topbar-logo">
+                          PS
+                        </span>
+                        {isServerMode ? (
+                          <span className="psb-topbar-site-label" data-psb="topbar-site-label">
+                            <span className="psb-topbar-site-name">{siteTitle}</span>
+                            <span className="psb-topbar-server-badge">
+                              {messages.topbar.serverBadge}
+                            </span>
+                          </span>
+                        ) : (
+                          <Menu.Root
+                            onOpenChange={(open) => {
+                              if (open) {
+                                loadRecentProjects();
+                              }
+                            }}
                           >
-                            <div className="psb-topbar-menu-heading">
-                              {messages.topbar.recentHeading}
-                            </div>
-                            {recentProjects.length === 0 ? (
-                              <div className="psb-topbar-menu-heading">
-                                {messages.topbar.recentEmpty}
-                              </div>
-                            ) : (
-                              recentProjects.map((item) => (
-                                <Menu.Item
-                                  className="psb-row-menu-item psb-topbar-menu-recent"
-                                  data-psb="topbar-recent-item"
-                                  key={item.root}
-                                  onClick={() => {
-                                    handleSwitchProject(item.root);
-                                  }}
+                            <Menu.Trigger
+                              aria-label={messages.topbar.siteMenuLabel}
+                              className="psb-topbar-site-trigger"
+                              data-psb="topbar-site-trigger"
+                            >
+                              <span className="psb-topbar-site-name">{siteTitle}</span>
+                              <svg
+                                aria-hidden="true"
+                                fill="none"
+                                height="12"
+                                stroke="currentColor"
+                                strokeWidth="1.6"
+                                viewBox="0 0 16 16"
+                                width="12"
+                              >
+                                <path d="m4 6 4 4 4-4" />
+                              </svg>
+                            </Menu.Trigger>
+                            <Menu.Portal className="psb-dialog-portal">
+                              <Menu.Positioner
+                                align="start"
+                                className="psb-row-menu-positioner"
+                                sideOffset={6}
+                              >
+                                <Menu.Popup
+                                  className="psb-row-menu-list psb-topbar-menu-popup"
+                                  data-psb="topbar-site-menu"
                                 >
-                                  <span className="psb-topbar-menu-recent-name">{item.name}</span>
-                                  <span className="psb-topbar-menu-recent-path">{item.root}</span>
-                                </Menu.Item>
-                              ))
-                            )}
-                            <div className="psb-topbar-menu-sep" role="separator" />
-                            <Menu.Item
-                              className="psb-row-menu-item"
-                              data-psb="topbar-open-site"
-                              disabled={!isDesktop}
-                              onClick={handleOpenOtherSite}
-                            >
-                              {messages.topbar.openOtherSite}
-                            </Menu.Item>
-                            <Menu.Item
-                              className="psb-row-menu-item"
-                              data-psb="topbar-new-site"
-                              disabled={!isDesktop}
-                              onClick={handleNewSite}
-                            >
-                              {messages.topbar.newSite}
-                            </Menu.Item>
-                            <Menu.Item
-                              className="psb-row-menu-item"
-                              data-psb="topbar-reveal-site"
-                              disabled={!isDesktop}
-                              onClick={handleRevealSiteDir}
-                            >
-                              {messages.topbar.revealSiteDir}
-                            </Menu.Item>
-                            {siteMenuNote === null ? null : (
-                              <div className="psb-topbar-menu-heading" role="status">
-                                {siteMenuNote}
-                              </div>
-                            )}
-                          </Menu.Popup>
-                        </Menu.Positioner>
-                      </Menu.Portal>
-                    </Menu.Root>
+                                  <div className="psb-topbar-menu-heading">
+                                    {messages.topbar.recentHeading}
+                                  </div>
+                                  {recentProjects.length === 0 ? (
+                                    <div className="psb-topbar-menu-heading">
+                                      {messages.topbar.recentEmpty}
+                                    </div>
+                                  ) : (
+                                    recentProjects.map((item) => (
+                                      <Menu.Item
+                                        className="psb-row-menu-item psb-topbar-menu-recent"
+                                        data-psb="topbar-recent-item"
+                                        key={item.root}
+                                        onClick={() => {
+                                          handleSwitchProject(item.root);
+                                        }}
+                                      >
+                                        <span className="psb-topbar-menu-recent-name">
+                                          {item.name}
+                                        </span>
+                                        <span className="psb-topbar-menu-recent-path">
+                                          {item.root}
+                                        </span>
+                                      </Menu.Item>
+                                    ))
+                                  )}
+                                  <div className="psb-topbar-menu-sep" role="separator" />
+                                  <Menu.Item
+                                    className="psb-row-menu-item"
+                                    data-psb="topbar-open-site"
+                                    disabled={!isDesktop}
+                                    onClick={handleOpenOtherSite}
+                                  >
+                                    {messages.topbar.openOtherSite}
+                                  </Menu.Item>
+                                  <Menu.Item
+                                    className="psb-row-menu-item"
+                                    data-psb="topbar-new-site"
+                                    disabled={!isDesktop}
+                                    onClick={handleNewSite}
+                                  >
+                                    {messages.topbar.newSite}
+                                  </Menu.Item>
+                                  <Menu.Item
+                                    className="psb-row-menu-item"
+                                    data-psb="topbar-reveal-site"
+                                    disabled={!isDesktop}
+                                    onClick={handleRevealSiteDir}
+                                  >
+                                    {messages.topbar.revealSiteDir}
+                                  </Menu.Item>
+                                  {siteMenuNote === null ? null : (
+                                    <div className="psb-topbar-menu-heading" role="status">
+                                      {siteMenuNote}
+                                    </div>
+                                  )}
+                                </Menu.Popup>
+                              </Menu.Positioner>
+                            </Menu.Portal>
+                          </Menu.Root>
+                        )}
 
-                    {secondaryContext === null ? null : (
-                      <div className="psb-topbar-context" data-psb="topbar-context">
+                        {secondaryContext === null ? null : (
+                          <div className="psb-topbar-context" data-psb="topbar-context">
+                            <button
+                              className="psb-button psb-button--subtle psb-button--sm psb-topbar-back"
+                              data-psb="topbar-back"
+                              onClick={() => {
+                                navigateHash(secondaryContext.backHash);
+                              }}
+                              type="button"
+                            >
+                              <svg
+                                aria-hidden="true"
+                                fill="none"
+                                height="12"
+                                stroke="currentColor"
+                                strokeWidth="1.6"
+                                viewBox="0 0 16 16"
+                                width="12"
+                              >
+                                <path d="M10 3 5 8l5 5" />
+                              </svg>
+                              <span>{secondaryContext.backLabel}</span>
+                            </button>
+                            <span aria-hidden="true" className="psb-topbar-context-sep">
+                              /
+                            </span>
+                            <span className="psb-topbar-context-title">
+                              {secondaryContext.title}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="psb-topbar-right">
+                        <DiagnosticsTrigger
+                          checkError={checkError !== null}
+                          checking={checking}
+                          hasChecked={hasChecked}
+                          items={diagnosisItems}
+                          onToggle={toggleDrawer}
+                          open={drawerOpen}
+                          variant="topbar"
+                        />
                         <button
-                          className="psb-button psb-button--subtle psb-button--sm psb-topbar-back"
-                          data-psb="topbar-back"
+                          className="psb-button psb-button--subtle psb-button--sm"
+                          data-psb="topbar-preview"
                           onClick={() => {
-                            navigateHash(secondaryContext.backHash);
+                            navigateHash(routeToHash('preview'));
                           }}
                           type="button"
                         >
                           <svg
                             aria-hidden="true"
                             fill="none"
-                            height="12"
+                            height="13"
                             stroke="currentColor"
-                            strokeWidth="1.6"
-                            viewBox="0 0 16 16"
-                            width="12"
+                            strokeWidth="1.5"
+                            viewBox="0 0 24 24"
+                            width="13"
                           >
-                            <path d="M10 3 5 8l5 5" />
+                            <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
+                            <circle cx="12" cy="12" r="2.5" />
                           </svg>
-                          <span>{secondaryContext.backLabel}</span>
+                          <span>{messages.topbar.previewShortcut}</span>
                         </button>
-                        <span aria-hidden="true" className="psb-topbar-context-sep">
-                          /
-                        </span>
-                        <span className="psb-topbar-context-title">{secondaryContext.title}</span>
+                        {isServerMode && authBoot.authenticated ? (
+                          <button
+                            className="psb-button psb-button--subtle psb-button--sm"
+                            data-psb="topbar-logout"
+                            onClick={() => {
+                              void handleLogout();
+                            }}
+                            type="button"
+                          >
+                            {messages.topbar.logout}
+                          </button>
+                        ) : null}
                       </div>
-                    )}
-                  </div>
-
-                  <div className="psb-topbar-right">
-                    <DiagnosticsTrigger
-                      checkError={checkError !== null}
-                      checking={checking}
-                      hasChecked={hasChecked}
-                      items={diagnosisItems}
-                      onToggle={toggleDrawer}
-                      open={drawerOpen}
-                      variant="topbar"
-                    />
-                    <button
-                      className="psb-button psb-button--subtle psb-button--sm"
-                      data-psb="topbar-preview"
-                      onClick={() => {
-                        navigateHash(routeToHash('preview'));
+                    </>
+                  }
+                  nav={<NavList route={route.page} />}
+                  main={
+                    <MainArea
+                      route={route}
+                      client={client}
+                      snapshot={snapshot}
+                      lastPageView={lastPageView}
+                      timeline={timeline}
+                      saveProject={saveProject}
+                      onImported={fetchSnapshot}
+                      onWorkSaved={fetchSnapshot}
+                      onOpenWork={openWork}
+                      onDissolved={handleDissolved}
+                      worksFocusId={worksFocusId}
+                      onWorksFocused={() => {
+                        setWorksFocusId(undefined);
                       }}
-                      type="button"
-                    >
-                      <svg
-                        aria-hidden="true"
-                        fill="none"
-                        height="13"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        viewBox="0 0 24 24"
-                        width="13"
-                      >
-                        <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
-                        <circle cx="12" cy="12" r="2.5" />
-                      </svg>
-                      <span>{messages.topbar.previewShortcut}</span>
-                    </button>
-                  </div>
-                </>
-              }
-              nav={<NavList route={route.page} />}
-              main={
-                <MainArea
-                  route={route}
-                  client={client}
-                  snapshot={snapshot}
-                  lastPageView={lastPageView}
-                  timeline={timeline}
-                  saveProject={saveProject}
-                  onImported={fetchSnapshot}
-                  onWorkSaved={fetchSnapshot}
-                  onOpenWork={openWork}
-                  onDissolved={handleDissolved}
-                  worksFocusId={worksFocusId}
-                  onWorksFocused={() => {
-                    setWorksFocusId(undefined);
-                  }}
-                  previewLocale={previewLocale}
-                  preview={preview}
-                  build={build}
-                  onBuild={buildPreview}
-                  onRefresh={refreshPreview}
+                      previewLocale={previewLocale}
+                      preview={preview}
+                      build={build}
+                      onBuild={buildPreview}
+                      onRefresh={refreshPreview}
+                    />
+                  }
+                  drawerOpen={drawerOpen}
+                  drawerTitle={messages.drawer.title}
+                  drawerCloseLabel={messages.drawer.close}
+                  drawerId={DIAGNOSTICS_DRAWER_ID}
+                  onDrawerClose={closeDrawer}
+                  aside={
+                    <>
+                      {checkError === null ? null : (
+                        <p className="psb-drawer-error" role="alert">
+                          {messages.app.loadFailed}：{errorKindLabels[checkError]}
+                        </p>
+                      )}
+                      <DiagnosticsPanel
+                        items={diagnosisItems}
+                        checking={checking}
+                        hasChecked={hasChecked}
+                        onRunCheck={runCheck}
+                      />
+                    </>
+                  }
                 />
-              }
-              drawerOpen={drawerOpen}
-              drawerTitle={messages.drawer.title}
-              drawerCloseLabel={messages.drawer.close}
-              drawerId={DIAGNOSTICS_DRAWER_ID}
-              onDrawerClose={closeDrawer}
-              aside={
-                <>
-                  {checkError === null ? null : (
-                    <p className="psb-drawer-error" role="alert">
-                      {messages.app.loadFailed}：{errorKindLabels[checkError]}
-                    </p>
-                  )}
-                  <DiagnosticsPanel
-                    items={diagnosisItems}
-                    checking={checking}
-                    hasChecked={hasChecked}
-                    onRunCheck={runCheck}
-                  />
-                </>
-              }
-            />
-          </TooltipProvider>
-        </ThemeProvider>
-      </StudioClientContext.Provider>
-    </ImageStoreContext.Provider>
+              )}
+            </TooltipProvider>
+          </ThemeProvider>
+        </StudioClientContext.Provider>
+      </ImageStoreContext.Provider>
+    </RuntimeProvider>
   );
 }
 

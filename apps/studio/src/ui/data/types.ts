@@ -58,6 +58,10 @@ export interface ApiFailure {
    * `path` 是相对实体根的键路径（如 `modules.0.title`），界面逐条显示。
    */
   readonly issues?: readonly Readonly<{ path: string; expected?: string; received?: string }>[];
+  /** 自托管鉴权/路由错误信封可能附带的顶层原因与锁定时长（秒）。 */
+  readonly reason?: string;
+  readonly lockRetryAfterSec?: number;
+  readonly retryAfterSec?: number;
 }
 
 export type ApiResult<T> = ApiSuccess<T> | ApiFailure;
@@ -868,9 +872,18 @@ export type UploadInitPayload =
       maxConcurrency: number;
     }>;
 
+/** `POST /api/assets/rescan-exif` 成功载荷。 */
+export interface RescanExifPayload {
+  readonly scanned: number;
+  readonly updated: number;
+  readonly skipped: number;
+  readonly failed: number;
+  readonly updatedIds: readonly string[];
+}
+
 /** `POST /api/upload/:uploadId/commit` 请求。 */
 export interface UploadCommitRequest {
-  readonly createWorks?: boolean;
+  readonly createWorks?: false;
 }
 
 /** `POST /api/upload/:uploadId/commit` 成功载荷。 */
@@ -904,4 +917,5 @@ export interface BackupArchivePayload {
   readonly fileName: string;
   readonly bytes: number;
   readonly createdAt: string;
+  readonly blob?: Blob;
 }

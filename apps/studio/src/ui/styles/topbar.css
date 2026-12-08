@@ -197,3 +197,48 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.psb-topbar-site-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 260px;
+  height: 28px;
+  padding: 0 10px;
+  color: var(--psb-text);
+  background-color: var(--psb-surface);
+  border: 1px solid var(--psb-line-soft);
+  border-radius: var(--psb-radius-sm);
+  font-size: var(--psb-text-note);
+  font-weight: var(--psb-weight-medium);
+}
+
+.psb-topbar-server-badge {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  color: var(--psb-success);
+  background-color: var(--psb-success-dim);
+  border: 1px solid var(--psb-success-line);
+  border-radius: var(--psb-radius-pill);
+  font-size: var(--psb-text-eyebrow);
+  font-weight: var(--psb-weight-medium);
+}
+
+/* 自托管登录/初始化门（置于暗房背景上居中展示，不覆盖顶栏） */
+.psb-auth-gate {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px;
+  background-color: var(--psb-bg);
+  color: var(--psb-text);
+}
+
+.psb-auth-card {
+  width: min(420px, 100%);
+}
+
+.psb-auth-form {
+  display: grid;
+  gap: 14px;
+}

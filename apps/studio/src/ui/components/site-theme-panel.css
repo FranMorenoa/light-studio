@@ -1,0 +1,262 @@
+/*
+ * 全站视觉外观五维编辑器样式（严格消费 --psb-* 暗房工作台令牌）。
+ */
+
+.psb-site-theme-panel {
+  display: grid;
+  gap: 16px;
+}
+
+.psb-site-theme-panel[data-compact='true'] {
+  gap: 12px;
+}
+
+.psb-site-theme-group {
+  display: grid;
+  gap: 8px;
+}
+
+.psb-site-theme-label {
+  margin: 0;
+  color: var(--psb-text-muted);
+  font-size: var(--psb-text-note);
+  font-weight: var(--psb-weight-medium);
+  line-height: var(--psb-leading-tight);
+}
+
+.psb-theme-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.psb-theme-swatch-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 6px 10px;
+  color: var(--psb-text);
+  background-color: var(--psb-surface-raised);
+  border: 1px solid var(--psb-line);
+  border-radius: var(--psb-radius-sm);
+  font-family: inherit;
+  font-size: var(--psb-text-note);
+  font-weight: var(--psb-weight-medium);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--psb-motion-fast) var(--psb-ease),
+    border-color var(--psb-motion-fast) var(--psb-ease),
+    color var(--psb-motion-fast) var(--psb-ease);
+}
+
+.psb-theme-swatch-btn:hover:not(:disabled) {
+  background-color: var(--psb-hover);
+  border-color: var(--psb-line-strong);
+}
+
+.psb-theme-swatch-btn[aria-pressed='true'] {
+  color: var(--psb-accent);
+  background-color: var(--psb-accent-dim);
+  border-color: var(--psb-accent-line);
+}
+
+.psb-theme-swatch-btn:focus-visible,
+.psb-theme-font-btn:focus-visible,
+.psb-theme-kit-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--psb-focus);
+}
+
+.psb-theme-swatch-chip {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--psb-line-strong);
+  border-radius: var(--psb-radius-sm);
+}
+
+.psb-theme-swatch-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.psb-theme-swatch-name,
+.psb-theme-font-name,
+.psb-theme-kit-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.psb-theme-font-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.psb-site-theme-panel[data-compact='true'] .psb-theme-font-grid {
+  grid-template-columns: 1fr;
+}
+
+.psb-theme-font-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 8px 10px;
+  color: var(--psb-text);
+  background-color: var(--psb-surface-raised);
+  border: 1px solid var(--psb-line);
+  border-radius: var(--psb-radius-sm);
+  font-family: inherit;
+  font-size: var(--psb-text-note);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--psb-motion-fast) var(--psb-ease),
+    border-color var(--psb-motion-fast) var(--psb-ease),
+    color var(--psb-motion-fast) var(--psb-ease);
+}
+
+.psb-theme-font-btn:hover:not(:disabled) {
+  background-color: var(--psb-hover);
+  border-color: var(--psb-line-strong);
+}
+
+.psb-theme-font-btn[aria-pressed='true'] {
+  color: var(--psb-accent);
+  background-color: var(--psb-accent-dim);
+  border-color: var(--psb-accent-line);
+}
+
+.psb-theme-font-sample {
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.psb-theme-font-sample--sans {
+  font-family: var(--psb-font-sans);
+}
+
+.psb-theme-font-sample--serif {
+  font-family: var(--psb-font-serif);
+}
+
+.psb-theme-font-sample--mono {
+  font-family: var(--psb-font-mono);
+}
+
+.psb-theme-segmented-wrap {
+  display: flex;
+}
+
+.psb-theme-kit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.psb-theme-kit-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 8px 10px;
+  color: var(--psb-text);
+  background-color: var(--psb-surface-raised);
+  border: 1px solid var(--psb-line);
+  border-radius: var(--psb-radius-sm);
+  font-family: inherit;
+  font-size: var(--psb-text-note);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--psb-motion-fast) var(--psb-ease),
+    border-color var(--psb-motion-fast) var(--psb-ease),
+    color var(--psb-motion-fast) var(--psb-ease);
+}
+
+.psb-theme-kit-btn:hover:not(:disabled) {
+  background-color: var(--psb-hover);
+  border-color: var(--psb-line-strong);
+}
+
+.psb-theme-kit-btn[aria-pressed='true'] {
+  color: var(--psb-accent);
+  background-color: var(--psb-accent-dim);
+  border-color: var(--psb-accent-line);
+}
+
+.psb-theme-kit-preview {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  color: var(--psb-text);
+  font-size: var(--psb-text-eyebrow);
+  line-height: 1.4;
+}
+
+.psb-theme-kit-preview[data-kit='minimal-rail'] {
+  padding: 2px 2px;
+  color: var(--psb-accent);
+  border-bottom: 1.5px solid var(--psb-accent);
+}
+
+.psb-theme-kit-preview[data-kit='serif-underline'] {
+  padding: 2px 2px;
+  font-family: var(--psb-font-serif);
+  border-bottom: 1px solid var(--psb-text);
+}
+
+.psb-theme-kit-preview[data-kit='editorial-pill'] {
+  border-radius: var(--psb-radius-pill);
+  background-color: var(--psb-accent-dim);
+  border: 1px solid var(--psb-accent-line);
+}
+
+.psb-theme-kit-preview[data-kit='orb-arrow'] {
+  border-radius: var(--psb-radius-pill);
+  color: var(--psb-accent);
+  border: 1px solid var(--psb-accent);
+}
+
+.psb-theme-kit-preview[data-kit='curtain-fill'] {
+  color: var(--psb-accent);
+  border: 1px solid var(--psb-accent);
+}
+
+.psb-theme-kit-preview[data-kit='gallery-tag'] {
+  background-color: var(--psb-surface);
+  border: 1px solid var(--psb-line);
+  border-left: 3px solid var(--psb-accent);
+}
+
+.psb-theme-kit-preview[data-kit='monolith-slab'] {
+  color: var(--psb-accent-ink);
+  background-color: var(--psb-accent);
+  font-weight: var(--psb-weight-medium);
+}
+
+.psb-theme-kit-preview[data-kit='signal-dot-link'] {
+  border: 1px solid var(--psb-line);
+}
+
+.psb-theme-kit-preview[data-kit='signal-dot-link']::before {
+  content: '●';
+  color: var(--psb-accent);
+  font-size: 9px;
+}
+
+.psb-theme-swatch-btn:disabled,
+.psb-theme-font-btn:disabled,
+.psb-theme-kit-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

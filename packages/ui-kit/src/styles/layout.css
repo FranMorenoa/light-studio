@@ -26,6 +26,24 @@
   grid-template-columns: var(--psb-sidebar-width) minmax(0, 1fr) var(--psb-drawer-width);
 }
 
+.psb-app-shell[data-sidebar-collapsed='true'] {
+  grid-template-columns: 56px minmax(0, 1fr) 0;
+}
+
+.psb-app-shell[data-sidebar-collapsed='true'][data-drawer='open'] {
+  grid-template-columns: 56px minmax(0, 1fr) var(--psb-drawer-width);
+}
+
+.psb-app-shell[data-sidebar-collapsed='true'] .psb-nav-caption,
+.psb-app-shell[data-sidebar-collapsed='true'] .psb-nav-label {
+  display: none;
+}
+
+.psb-app-shell[data-sidebar-collapsed='true'] .psb-nav-item {
+  justify-content: center;
+  padding: 0;
+}
+
 @media (min-width: 900px) and (min-height: 600px) {
   .psb-app-shell {
     height: 100%;
@@ -274,6 +292,9 @@
 
 /* 主区：独立滚动；页面容器限宽 1600 并建立容器查询上下文。 */
 .psb-workspace {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
   display: grid;
   grid-column: 2;
   grid-row: 1;
