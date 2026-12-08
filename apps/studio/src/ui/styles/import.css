@@ -189,3 +189,137 @@
 .psb-main:has(.psb-import-dock) .psb-page {
   padding-bottom: calc(var(--psb-save-dock-height) + var(--psb-page-pad-inline));
 }
+
+/* -------------------------------------------------------------- 自托管分片上传 */
+
+.psb-upload-page {
+  min-width: 0;
+}
+
+.psb-upload-page a.psb-button {
+  text-decoration: none;
+}
+
+.psb-upload-dropzone {
+  display: grid;
+  gap: 10px;
+  padding: 20px 16px;
+  text-align: center;
+  background-color: var(--psb-bg);
+  border: 2px dashed var(--psb-line);
+  border-radius: var(--psb-radius-md);
+  transition:
+    border-color var(--psb-motion-fast) var(--psb-ease),
+    background-color var(--psb-motion-fast) var(--psb-ease);
+}
+
+.psb-upload-dropzone[data-drag='true'] {
+  background-color: var(--psb-accent-dim);
+  border-color: var(--psb-accent);
+}
+
+.psb-upload-dropzone-hint {
+  margin: 0;
+  color: var(--psb-text);
+  font-size: var(--psb-text-compact);
+  font-weight: var(--psb-weight-medium);
+}
+
+.psb-upload-dropzone .psb-hint {
+  margin: 0;
+}
+
+.psb-upload-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.psb-upload-queue {
+  display: grid;
+  gap: 8px;
+  max-height: 460px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.psb-upload-queue-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 8px 10px;
+  background-color: var(--psb-surface-raised);
+  border: 1px solid var(--psb-line-soft);
+  border-radius: var(--psb-radius-md);
+}
+
+.psb-upload-thumb {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  background-color: var(--psb-media);
+  border: 1px solid var(--psb-line-soft);
+  border-radius: var(--psb-radius-sm);
+}
+
+.psb-upload-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.psb-upload-item-main {
+  display: grid;
+  gap: 4px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.psb-upload-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.psb-upload-item-name {
+  overflow: hidden;
+  color: var(--psb-text);
+  font-size: var(--psb-text-compact);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.psb-upload-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: var(--psb-text-subtle);
+  font-family: var(--psb-font-mono);
+  font-size: var(--psb-text-caption);
+}
+
+.psb-upload-progress {
+  width: 100%;
+  height: 5px;
+  accent-color: var(--psb-accent);
+}
+
+.psb-upload-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--psb-line-soft);
+}

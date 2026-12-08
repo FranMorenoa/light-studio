@@ -1,19 +1,19 @@
 /**
  * 作品编辑页的纯展示层：全部状态由 props 给出，无数据请求、无副作用。
  *
- * 骨架与 S3 统一：页头 + 左媒体 / 右表单 + 吸底保存条。媒体列是 380px 高的
- * 图片台（960 档）+ 6 列缩略图条（480 档）+ 使用位置；右列是标题（字素计数
- * n/20）与正文，下面一张只读照片信息卡。素材接口没有 EXIF 字段，这里只展示
- * 现有尺寸 / 格式 / 文件 / 校验和，不伪造拍摄参数。
- *
- * 单测用 renderToStaticMarkup 逐态断言（脏标记、保存中、失败信封），容器
- * （WorkEditorPage）负责取数、保存与未保存离开；交互细节归 e2e（D-112）。
+ * - 左栏：大图看片台（带灯箱放大按钮）+ 缩略图条 + 所属组照使用位置；
+ * - 右栏：统一 100% 宽度卡片——作品核心文本（标题、图注说明 Work.text、Markdown 正文）、
+ *   自定义字段（Work.customFields 增删改）、只读拍摄参数（EXIF 摘要 + 只读地点/素材说明，
+ *   严禁 GPS 经纬度）与默认折叠的「文件信息」`<details>` 披露区。
  */
+import { useState } from 'react';
 import type { ChangeEvent, ReactElement } from 'react';
 import {
+  Badge,
   ConfirmDialog,
   FieldGroup,
   InlineAlert,
+  Lightbox,
   PageHeader,
   SaveDock,
   Skeleton,
@@ -25,8 +25,16 @@ import { interpolate, workEditorMessages } from '../../app/messages.js';
 import type { StudioLang } from '../../app/messages.js';
 import { routeToHash, workEditorHash } from '../../app/router.js';
 import { useAssetImageUrl } from '../../data/image-context.js';
-import type { ErrorKind } from '../../data/types.js';
+import type { ErrorKind, ExifSummaryView, Localized, ParamItemView } from '../../data/types.js';
 import { countGraphemes, TITLE_LIMIT } from '../../app/title.js';
+import { buildExifRows, fileNameOf, pickLocalizedText } from '../library/library-filter.js';
+import type { ExifDisplayFieldKey } from '../library/library-filter.js';
+
+export interface CustomFieldItem {
+  readonly key: string;
+  readonly label: string;
+  readonly value: string;
+}
 
 /** 一次保存的结局；失败保留信封的 errorKind 与可选文件路径。 */
 export type WorkSaveOutcome =
@@ -40,9 +48,13 @@ export type WorkEditorViewState =
       status: 'ready';
       title: string;
       body: string;
+      textValue?: string;
+      customFields?: readonly CustomFieldItem[];
       /** 上次保存落盘的值：脏标记 = 当前值 ≠ 落盘值。 */
       savedTitle: string;
       savedBody: string;
+      savedTextValue?: string;
+      savedCustomFields?: readonly CustomFieldItem[];
       saving: boolean;
       outcome: WorkSaveOutcome | null;
       /** 本次会话保存成功的时刻（HH:mm）；失败或未保存时缺省。 */
@@ -57,6 +69,10 @@ export interface WorkEditorPhoto {
   readonly mime: string;
   readonly path: string;
   readonly sha256: string;
+  readonly exif?: ExifSummaryView | null;
+  readonly params?: readonly ParamItemView[];
+  readonly locationName?: Localized<string>;
+  readonly assetText?: Localized<string>;
 }
 
 export interface WorkEditorStripItem {
@@ -80,29 +96,156 @@ export interface WorkEditorMedia {
 
 export interface WorkEditorViewProps {
   readonly lang: StudioLang;
+  readonly sourceLocale?: string;
   readonly state: WorkEditorViewState;
   readonly media?: WorkEditorMedia;
   /** 未保存离开的确认框是否打开（容器拦截导航后置真）。 */
   readonly leaveOpen?: boolean;
   readonly onTitleChange: (title: string) => void;
   readonly onBodyChange: (body: string) => void;
+  readonly onTextChange?: (textValue: string) => void;
+  readonly onCustomFieldsChange?: (fields: readonly CustomFieldItem[]) => void;
   readonly onSave: () => void;
   readonly onLeaveStay?: () => void;
   readonly onLeaveDiscard?: () => void;
   readonly onLeaveSave?: () => void;
 }
 
+interface WorkEditorExtraText {
+  readonly zoomOpen: string;
+  readonly lightboxLabel: string;
+  readonly lightboxClose: string;
+  readonly lightboxPrev: string;
+  readonly lightboxNext: string;
+  readonly workTextLabel: string;
+  readonly workTextHint: string;
+  readonly workTextPlaceholder: string;
+  readonly customFieldsTitle: string;
+  readonly customFieldsEmpty: string;
+  readonly customFieldAdd: string;
+  readonly customFieldKey: string;
+  readonly customFieldLabel: string;
+  readonly customFieldValue: string;
+  readonly customFieldRemove: string;
+  readonly exifHeading: string;
+  readonly exifUnknown: string;
+  readonly exifCapturedAt: string;
+  readonly exifCamera: string;
+  readonly exifLens: string;
+  readonly exifFocalLength: string;
+  readonly exifAperture: string;
+  readonly exifShutter: string;
+  readonly exifIso: string;
+  readonly paramsHeading: string;
+  readonly paramSourceExif: string;
+  readonly paramSourceManual: string;
+  readonly locationNameLabel: string;
+  readonly assetCaptionLabel: string;
+  readonly fileInfoSummary: string;
+  readonly photoInfoReadonlyHint: string;
+}
+
+const EXTRA_TEXT: Readonly<Record<StudioLang, WorkEditorExtraText>> = {
+  'zh-CN': {
+    zoomOpen: '放大看图',
+    lightboxLabel: '作品大图预览',
+    lightboxClose: '关闭',
+    lightboxPrev: '上一张',
+    lightboxNext: '下一张',
+    workTextLabel: '作品说明（{locale}）',
+    workTextHint: '展陈时配合图片展示的简短说明文字。',
+    workTextPlaceholder: '补充作品说明或创作笔记…',
+    customFieldsTitle: '自定义字段',
+    customFieldsEmpty: '还没有自定义字段；可按需要添加「年份 / 媒材 / 尺寸」等展签信息。',
+    customFieldAdd: '添加字段',
+    customFieldKey: '字段标识',
+    customFieldLabel: '显示名称',
+    customFieldValue: '字段内容',
+    customFieldRemove: '删除',
+    exifHeading: '拍摄参数（只读）',
+    exifUnknown: '未知',
+    exifCapturedAt: '拍摄时间',
+    exifCamera: '相机机身',
+    exifLens: '镜头',
+    exifFocalLength: '焦段',
+    exifAperture: '光圈',
+    exifShutter: '快门',
+    exifIso: '感光度',
+    paramsHeading: '展示参数',
+    paramSourceExif: '相机参数',
+    paramSourceManual: '手工补充',
+    locationNameLabel: '拍摄地点（只读）',
+    assetCaptionLabel: '素材附注（只读）',
+    fileInfoSummary: '文件信息',
+    photoInfoReadonlyHint: '只读；展示照片尺寸、拍摄参数与地点附注。',
+  },
+  en: {
+    zoomOpen: 'Zoom',
+    lightboxLabel: 'Work photo preview',
+    lightboxClose: 'Close',
+    lightboxPrev: 'Previous',
+    lightboxNext: 'Next',
+    workTextLabel: 'Work caption ({locale})',
+    workTextHint: 'Short caption displayed alongside the work.',
+    workTextPlaceholder: 'Add a short caption or note…',
+    customFieldsTitle: 'Custom fields',
+    customFieldsEmpty: 'No custom fields yet. Add fields like Year, Medium, or Print size.',
+    customFieldAdd: 'Add field',
+    customFieldKey: 'Key',
+    customFieldLabel: 'Label',
+    customFieldValue: 'Value',
+    customFieldRemove: 'Remove',
+    exifHeading: 'Camera EXIF (read-only)',
+    exifUnknown: 'Unknown',
+    exifCapturedAt: 'Captured at',
+    exifCamera: 'Camera',
+    exifLens: 'Lens',
+    exifFocalLength: 'Focal length',
+    exifAperture: 'Aperture',
+    exifShutter: 'Shutter',
+    exifIso: 'ISO',
+    paramsHeading: 'Parameters',
+    paramSourceExif: 'EXIF',
+    paramSourceManual: 'Manual',
+    locationNameLabel: 'Location (read-only)',
+    assetCaptionLabel: 'Asset note (read-only)',
+    fileInfoSummary: 'File details',
+    photoInfoReadonlyHint: 'Read-only photo dimensions, camera EXIF, and location notes.',
+  },
+};
+
+const EXIF_EXTRA_KEYS: Readonly<Record<ExifDisplayFieldKey, keyof WorkEditorExtraText>> = {
+  capturedAt: 'exifCapturedAt',
+  camera: 'exifCamera',
+  lens: 'exifLens',
+  focalLength: 'exifFocalLength',
+  aperture: 'exifAperture',
+  shutter: 'exifShutter',
+  iso: 'exifIso',
+};
+
 const EMPTY_MEDIA: WorkEditorMedia = { photo: null, strip: [], usages: [] };
 
+function customFieldsEqual(a: readonly CustomFieldItem[], b: readonly CustomFieldItem[]): boolean {
+  if (a.length !== b.length) {
+    return false;
+  }
+  return a.every(
+    (item, idx) =>
+      item.key === b[idx]?.key && item.label === b[idx]?.label && item.value === b[idx]?.value,
+  );
+}
+
 export function WorkEditorView(props: WorkEditorViewProps): ReactElement {
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const text = workEditorMessages[props.lang];
+  const extra = EXTRA_TEXT[props.lang];
+  const sourceLocale = props.sourceLocale ?? 'zh-CN';
   const backLink = (
-    <a className="psb-button psb-button--ghost" href={routeToHash('works')}>
+    <a className="psb-button psb-button--subtle" href={routeToHash('works')}>
       {text.backToList}
     </a>
   );
-  // 面包屑只在就绪后出现（作品 → 标题）；读取中 / 读取失败只渲染一级会被
-  // 标成「当前页」，语义不对，留给返回链接承担导航。
   const breadcrumb: readonly PageHeaderBreadcrumb[] | undefined =
     props.state.status === 'ready'
       ? [
@@ -147,7 +290,16 @@ export function WorkEditorView(props: WorkEditorViewProps): ReactElement {
 
   const current = props.state;
   const media = props.media ?? EMPTY_MEDIA;
-  const dirty = current.title !== current.savedTitle || current.body !== current.savedBody;
+  const textValue = current.textValue ?? '';
+  const savedTextValue = current.savedTextValue ?? '';
+  const customFields = current.customFields ?? [];
+  const savedCustomFields = current.savedCustomFields ?? [];
+  const dirty =
+    current.title !== current.savedTitle ||
+    current.body !== current.savedBody ||
+    textValue !== savedTextValue ||
+    !customFieldsEqual(customFields, savedCustomFields);
+
   const titleCount = countGraphemes(current.title);
   const overLimit = titleCount > TITLE_LIMIT;
   const dockState: SaveDockState = current.saving
@@ -165,6 +317,15 @@ export function WorkEditorView(props: WorkEditorViewProps): ReactElement {
           : ' ' + interpolate(text.fileMissing, { path: current.outcome.path }))
       : undefined;
 
+  const exifRows = buildExifRows(media.photo?.exif, extra.exifUnknown);
+  const locationText = pickLocalizedText(media.photo?.locationName, sourceLocale);
+  const assetCaptionText = pickLocalizedText(media.photo?.assetText, sourceLocale);
+  const paramsList = media.photo?.params ?? [];
+  const photoInfoHintText =
+    text.photoInfoHint.includes('素材接口') || text.photoInfoHint.includes('asset API')
+      ? extra.photoInfoReadonlyHint
+      : text.photoInfoHint;
+
   return (
     <div className="psb-editor-page" data-psb="work-editor">
       <PageHeader
@@ -177,9 +338,33 @@ export function WorkEditorView(props: WorkEditorViewProps): ReactElement {
         <section className="psb-editor-media" data-psb="work-editor-media">
           <div className="psb-editor-panel-head">
             <h2 className="psb-editor-panel-title">{text.photoPreview}</h2>
-            <span className="psb-editor-panel-note">{text.originalRatio}</span>
+            <div className="psb-editor-stage-actions">
+              <span className="psb-editor-panel-note">{text.originalRatio}</span>
+              {media.photo === null ? null : (
+                <button
+                  type="button"
+                  className="psb-button psb-button--subtle psb-button--sm"
+                  data-psb="work-editor-zoom"
+                  onClick={() => {
+                    setLightboxOpen(true);
+                  }}
+                >
+                  {extra.zoomOpen}
+                </button>
+              )}
+            </div>
           </div>
-          <MediaStage photo={media.photo} text={text} />
+          <MediaStage
+            photo={media.photo}
+            text={text}
+            onZoom={
+              media.photo === null
+                ? undefined
+                : () => {
+                    setLightboxOpen(true);
+                  }
+            }
+          />
           <p className="psb-media-caption">
             {media.photo === null
               ? text.photoInfoUnavailable
@@ -224,74 +409,236 @@ export function WorkEditorView(props: WorkEditorViewProps): ReactElement {
 
         <div className="psb-editor-form">
           <SurfaceCard>
-            <FieldGroup
-              label={text.titleLabel}
-              hint={text.titleHint}
-              htmlFor="work-editor-title"
-              {...(overLimit
-                ? { error: interpolate(text.titleLimit, { limit: TITLE_LIMIT }) }
-                : {})}
-            >
-              <div className="psb-title-field">
-                <input
-                  aria-describedby="work-editor-title-count"
-                  aria-invalid={overLimit ? true : undefined}
-                  className="psb-input"
-                  id="work-editor-title"
-                  onChange={(event: ChangeEvent<HTMLInputElement>) =>
-                    props.onTitleChange(event.currentTarget.value)
-                  }
-                  value={current.title}
-                />
-                <span
-                  className="psb-title-counter"
-                  data-over={overLimit ? 'true' : undefined}
-                  id="work-editor-title-count"
+            <div className="psb-editor-card-fields">
+              <FieldGroup
+                label={text.titleLabel}
+                hint={text.titleHint}
+                htmlFor="work-editor-title"
+                {...(overLimit
+                  ? { error: interpolate(text.titleLimit, { limit: TITLE_LIMIT }) }
+                  : {})}
+              >
+                <div className="psb-title-field">
+                  <input
+                    aria-describedby="work-editor-title-count"
+                    aria-invalid={overLimit ? true : undefined}
+                    className="psb-input"
+                    id="work-editor-title"
+                    onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                      props.onTitleChange(event.currentTarget.value)
+                    }
+                    value={current.title}
+                  />
+                  <span
+                    className="psb-title-counter"
+                    data-over={overLimit ? 'true' : undefined}
+                    id="work-editor-title-count"
+                  >
+                    {titleCount} / {TITLE_LIMIT}
+                  </span>
+                </div>
+              </FieldGroup>
+
+              {props.onTextChange === undefined ? null : (
+                <FieldGroup
+                  label={interpolate(extra.workTextLabel, { locale: sourceLocale })}
+                  hint={extra.workTextHint}
+                  htmlFor="work-editor-text"
                 >
-                  {titleCount} / {TITLE_LIMIT}
-                </span>
-              </div>
-            </FieldGroup>
-            <FieldGroup label={text.bodyLabel} htmlFor="work-editor-body">
-              <textarea
-                className="psb-input psb-editor-body"
-                id="work-editor-body"
-                onChange={(event: ChangeEvent<HTMLTextAreaElement>) =>
-                  props.onBodyChange(event.currentTarget.value)
-                }
-                spellCheck={false}
-                value={current.body}
-              />
-            </FieldGroup>
+                  <textarea
+                    className="psb-input psb-editor-caption-input"
+                    id="work-editor-text"
+                    placeholder={extra.workTextPlaceholder}
+                    rows={3}
+                    value={textValue}
+                    onChange={(event: ChangeEvent<HTMLTextAreaElement>) => {
+                      props.onTextChange?.(event.currentTarget.value);
+                    }}
+                  />
+                </FieldGroup>
+              )}
+
+              <FieldGroup label={text.bodyLabel} htmlFor="work-editor-body">
+                <textarea
+                  className="psb-input psb-editor-body"
+                  id="work-editor-body"
+                  onChange={(event: ChangeEvent<HTMLTextAreaElement>) =>
+                    props.onBodyChange(event.currentTarget.value)
+                  }
+                  spellCheck={false}
+                  value={current.body}
+                />
+              </FieldGroup>
+            </div>
           </SurfaceCard>
 
-          <SurfaceCard>
-            <h2 className="psb-editor-panel-title">{text.photoInfoTitle}</h2>
-            <p className="psb-editor-muted">{text.photoInfoHint}</p>
-            {media.photo === null ? (
-              <p className="psb-editor-muted">{text.photoInfoUnavailable}</p>
-            ) : (
-              <dl className="psb-meta-list">
-                <div>
-                  <dt>{text.metaSize}</dt>
-                  <dd>
-                    {media.photo.width} × {media.photo.height}
-                  </dd>
-                </div>
-                <div>
-                  <dt>{text.metaFormat}</dt>
-                  <dd>{mimeLabel(media.photo.mime)}</dd>
-                </div>
-                <div>
-                  <dt>{text.metaPath}</dt>
-                  <dd>{media.photo.path}</dd>
-                </div>
-                <div>
-                  <dt>{text.metaChecksum}</dt>
-                  <dd title={media.photo.sha256}>{shortChecksum(media.photo.sha256)}</dd>
-                </div>
-              </dl>
-            )}
+          {props.onCustomFieldsChange === undefined ? null : (
+            <SurfaceCard
+              title={extra.customFieldsTitle}
+              actions={
+                <button
+                  type="button"
+                  className="psb-button psb-button--secondary psb-button--sm"
+                  data-psb="work-custom-field-add"
+                  onClick={() => {
+                    props.onCustomFieldsChange?.([
+                      ...customFields,
+                      { key: '', label: '', value: '' },
+                    ]);
+                  }}
+                >
+                  {extra.customFieldAdd}
+                </button>
+              }
+            >
+              <div className="psb-custom-fields" data-psb="work-custom-fields">
+                {customFields.length === 0 ? (
+                  <p className="psb-editor-muted">{extra.customFieldsEmpty}</p>
+                ) : (
+                  <ul className="psb-custom-fields-list">
+                    {customFields.map((field, index) => (
+                      <li
+                        className="psb-custom-field-row"
+                        data-psb="work-custom-field-row"
+                        key={index}
+                      >
+                        <input
+                          type="text"
+                          className="psb-input"
+                          aria-label={`${extra.customFieldKey} ${index + 1}`}
+                          placeholder={extra.customFieldKey}
+                          value={field.key}
+                          onChange={(event) => {
+                            const next = customFields.map((item, idx) =>
+                              idx === index ? { ...item, key: event.currentTarget.value } : item,
+                            );
+                            props.onCustomFieldsChange?.(next);
+                          }}
+                        />
+                        <input
+                          type="text"
+                          className="psb-input"
+                          aria-label={`${extra.customFieldLabel} ${index + 1}`}
+                          placeholder={extra.customFieldLabel}
+                          value={field.label}
+                          onChange={(event) => {
+                            const next = customFields.map((item, idx) =>
+                              idx === index ? { ...item, label: event.currentTarget.value } : item,
+                            );
+                            props.onCustomFieldsChange?.(next);
+                          }}
+                        />
+                        <input
+                          type="text"
+                          className="psb-input"
+                          aria-label={`${extra.customFieldValue} ${index + 1}`}
+                          placeholder={extra.customFieldValue}
+                          value={field.value}
+                          onChange={(event) => {
+                            const next = customFields.map((item, idx) =>
+                              idx === index ? { ...item, value: event.currentTarget.value } : item,
+                            );
+                            props.onCustomFieldsChange?.(next);
+                          }}
+                        />
+                        <button
+                          type="button"
+                          className="psb-button psb-button--danger psb-button--sm"
+                          data-psb="work-custom-field-remove"
+                          onClick={() => {
+                            props.onCustomFieldsChange?.(
+                              customFields.filter((_, idx) => idx !== index),
+                            );
+                          }}
+                        >
+                          {extra.customFieldRemove}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </SurfaceCard>
+          )}
+
+          <SurfaceCard title={text.photoInfoTitle}>
+            <div className="psb-work-photo-info" data-psb="work-editor-photo-info">
+              <p className="psb-editor-muted">{photoInfoHintText}</p>
+              {media.photo === null ? (
+                <p className="psb-editor-muted">{text.photoInfoUnavailable}</p>
+              ) : (
+                <>
+                  <dl className="psb-meta-list">
+                    <div>
+                      <dt>{text.metaSize}</dt>
+                      <dd>
+                        {media.photo.width} × {media.photo.height}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{text.metaFormat}</dt>
+                      <dd>{mimeLabel(media.photo.mime)}</dd>
+                    </div>
+                    <div>
+                      <dt>{extra.locationNameLabel}</dt>
+                      <dd>{locationText || extra.exifUnknown}</dd>
+                    </div>
+                    <div>
+                      <dt>{extra.assetCaptionLabel}</dt>
+                      <dd>{assetCaptionText || extra.exifUnknown}</dd>
+                    </div>
+                  </dl>
+
+                  <h3 className="psb-editor-subhead psb-work-exif-subhead">{extra.exifHeading}</h3>
+                  <dl className="psb-meta-list" data-psb="work-editor-exif">
+                    {exifRows.map((row) => (
+                      <div key={row.key}>
+                        <dt>{extra[EXIF_EXTRA_KEYS[row.key]]}</dt>
+                        <dd>{row.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+
+                  {paramsList.length > 0 ? (
+                    <>
+                      <h3 className="psb-editor-subhead psb-work-exif-subhead">
+                        {extra.paramsHeading}
+                      </h3>
+                      <ul className="psb-library-params-list">
+                        {paramsList.map((param) => (
+                          <li
+                            className="psb-library-param-item"
+                            key={`${param.source}:${param.key}`}
+                          >
+                            <span className="psb-library-param-label">{param.label}</span>
+                            <span className="psb-library-param-value">{param.value}</span>
+                            <Badge tone={param.source === 'manual' ? 'gold' : 'neutral'}>
+                              {param.source === 'manual'
+                                ? extra.paramSourceManual
+                                : extra.paramSourceExif}
+                            </Badge>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  ) : null}
+
+                  <details className="psb-file-info-disclosure" data-psb="work-file-info">
+                    <summary className="psb-file-info-summary">{extra.fileInfoSummary}</summary>
+                    <dl className="psb-meta-list">
+                      <div>
+                        <dt>{text.metaPath}</dt>
+                        <dd>{media.photo.path}</dd>
+                      </div>
+                      <div>
+                        <dt>{text.metaChecksum}</dt>
+                        <dd title={media.photo.sha256}>{shortChecksum(media.photo.sha256)}</dd>
+                      </div>
+                    </dl>
+                  </details>
+                </>
+              )}
+            </div>
           </SurfaceCard>
         </div>
       </div>
@@ -321,7 +668,54 @@ export function WorkEditorView(props: WorkEditorViewProps): ReactElement {
         onCancel={props.onLeaveStay ?? (() => undefined)}
         onConfirm={props.onLeaveSave ?? (() => undefined)}
       />
+
+      {media.photo === null ? null : (
+        <WorkLightbox
+          open={lightboxOpen}
+          assetId={media.photo.assetId}
+          title={current.title.trim() || text.untitled}
+          caption={`${String(media.photo.width)} × ${String(media.photo.height)}`}
+          failedLabel={fileNameOf(media.photo.path)}
+          extra={extra}
+          onClose={() => {
+            setLightboxOpen(false);
+          }}
+        />
+      )}
     </div>
+  );
+}
+
+function WorkLightbox(props: {
+  readonly open: boolean;
+  readonly assetId: string;
+  readonly title: string;
+  readonly caption: string;
+  readonly failedLabel: string;
+  readonly extra: WorkEditorExtraText;
+  readonly onClose: () => void;
+}): ReactElement {
+  const imageUrl = useAssetImageUrl(props.open ? props.assetId : null, 1440);
+  return (
+    <Lightbox
+      open={props.open}
+      items={[
+        {
+          id: props.assetId,
+          title: props.title,
+          imageUrl,
+          caption: props.caption,
+        },
+      ]}
+      index={0}
+      onIndexChange={() => undefined}
+      onClose={props.onClose}
+      label={props.extra.lightboxLabel}
+      closeLabel={props.extra.lightboxClose}
+      prevLabel={props.extra.lightboxPrev}
+      nextLabel={props.extra.lightboxNext}
+      failedLabel={props.failedLabel}
+    />
   );
 }
 
@@ -349,6 +743,7 @@ function dockMessage(
 function MediaStage(props: {
   readonly photo: WorkEditorPhoto | null;
   readonly text: TextTable;
+  readonly onZoom?: (() => void) | undefined;
 }): ReactElement {
   const url = useAssetImageUrl(props.photo?.assetId, 960);
   if (props.photo === null) {
@@ -367,7 +762,13 @@ function MediaStage(props: {
   }
   return (
     <div className="psb-media-stage" data-image="ready" data-psb="work-editor-stage">
-      <img alt="" src={url} />
+      {props.onZoom === undefined ? (
+        <img alt="" src={url} />
+      ) : (
+        <button type="button" className="psb-media-stage-trigger" onClick={props.onZoom}>
+          <img alt="" src={url} />
+        </button>
+      )}
     </div>
   );
 }

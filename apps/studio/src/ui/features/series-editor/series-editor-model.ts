@@ -1,14 +1,17 @@
 /**
  * 组照编辑的草稿运算（纯函数；react-refresh 要求组件文件只导出组件，所以单独
  * 成文件）。schema 与「封面必须在成员里」的权威在服务端 / 检查器（data-model.md
- * I-06），这里只保证**界面自己不发非法补丁**：成员至少剩一张才允许移出（schema
- * `members.min(1)`），移出的成员是封面时封面回落「跟随首张」（`coverAssetId:
- * null`，M04-R02），成员顺序用「上移 / 下移」交换相邻两项。
- *
- * 保存补丁只带真正改过的键（`buildPatch`），POST /api/save 的 work 补丁按顶层
- * 字段替换（studio-http.md §3），没改的键不进补丁就不会被无谓覆盖。
+ * I-06），这里只保证界面自己不发非法补丁：成员至少剩一张才允许移出，移出封面成员时
+ * 封面回落「跟随首张」（`coverAssetId: null`），支持逐张分镜说明 `sceneNotes`（纯 string）
+ * 与自定义字段 `customFields` 的增量补丁计算。
  */
 import type { WorkContentPayload } from '../../data/types.js';
+
+export interface SeriesCustomField {
+  readonly key: string;
+  readonly label: string;
+  readonly value: string;
+}
 
 /** 组照编辑的一份草稿（当前值）；`saved` 是上次落盘值，脏标记 = 两者不等。 */
 export interface SeriesDraft {
@@ -17,9 +20,45 @@ export interface SeriesDraft {
   readonly members: readonly string[];
   /** null = 跟随首张（data-model.md §5 的 M04-R02）。 */
   readonly coverAssetId: string | null;
+  /** 逐张分镜说明：`Record<assetId, string>`（纯 string，非 Localized）。 */
+  readonly sceneNotes?: Readonly<Record<string, string>>;
+  /** 自定义文字字段：`Array<{ key, label, value }>`。 */
+  readonly customFields?: readonly SeriesCustomField[];
 }
 
 export type MemberMove = 'up' | 'down';
+
+function readSceneNotes(raw: unknown): Record<string, string> {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    return {};
+  }
+  const result: Record<string, string> = {};
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof value === 'string' && value.length > 0) {
+      result[key] = value;
+    }
+  }
+  return result;
+}
+
+function readCustomFields(raw: unknown): SeriesCustomField[] {
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+  const result: SeriesCustomField[] = [];
+  for (const item of raw) {
+    if (typeof item !== 'object' || item === null || Array.isArray(item)) {
+      continue;
+    }
+    const record = item as Record<string, unknown>;
+    result.push({
+      key: typeof record['key'] === 'string' ? record['key'] : '',
+      label: typeof record['label'] === 'string' ? record['label'] : '',
+      value: typeof record['value'] === 'string' ? record['value'] : '',
+    });
+  }
+  return result;
+}
 
 /** 从 `GET /api/content/work/:id` 的 frontmatter 读草稿；不是组照（kind ≠ series）回 null。 */
 export function draftFromFrontmatter(
@@ -33,10 +72,14 @@ export function draftFromFrontmatter(
     ? rawMembers.filter((id): id is string => typeof id === 'string')
     : [];
   const rawCover = frontmatter['coverAssetId'];
+  const sceneNotes = readSceneNotes(frontmatter['sceneNotes']);
+  const customFields = readCustomFields(frontmatter['customFields']);
   return {
     title: typeof frontmatter['title'] === 'string' ? frontmatter['title'] : '',
     members,
     coverAssetId: typeof rawCover === 'string' ? rawCover : null,
+    ...(Object.keys(sceneNotes).length > 0 ? { sceneNotes } : {}),
+    ...(customFields.length > 0 ? { customFields } : {}),
   };
 }
 
@@ -70,10 +113,21 @@ export function removeMember(draft: SeriesDraft, id: string): SeriesDraft {
   if (!draft.members.includes(id)) {
     return draft;
   }
+  const nextMembers = draft.members.filter((member) => member !== id);
+  const nextCover = draft.coverAssetId === id ? null : draft.coverAssetId;
+  if (draft.sceneNotes === undefined || !(id in draft.sceneNotes)) {
+    return {
+      ...draft,
+      members: nextMembers,
+      coverAssetId: nextCover,
+    };
+  }
+  const { [id]: _removed, ...restNotes } = draft.sceneNotes;
   return {
     ...draft,
-    members: draft.members.filter((member) => member !== id),
-    coverAssetId: draft.coverAssetId === id ? null : draft.coverAssetId,
+    members: nextMembers,
+    coverAssetId: nextCover,
+    sceneNotes: restNotes,
   };
 }
 
@@ -90,11 +144,77 @@ export function coverFollowsFirst(draft: SeriesDraft): SeriesDraft {
   return { ...draft, coverAssetId: null };
 }
 
+/** 更新某张成员照片的现场分镜说明（纯 string）。 */
+export function setSceneNote(draft: SeriesDraft, assetId: string, note: string): SeriesDraft {
+  const current = draft.sceneNotes ?? {};
+  const next: Record<string, string> = { ...current };
+  if (note.length === 0) {
+    delete next[assetId];
+  } else {
+    next[assetId] = note;
+  }
+  return { ...draft, sceneNotes: next };
+}
+
+/** 更新自定义字段列表。 */
+export function setCustomFields(
+  draft: SeriesDraft,
+  customFields: readonly SeriesCustomField[],
+): SeriesDraft {
+  return { ...draft, customFields: [...customFields] };
+}
+
+function normalizeSceneNotes(
+  notes: Readonly<Record<string, string>> | undefined,
+): Readonly<Record<string, string>> {
+  if (notes === undefined) {
+    return {};
+  }
+  const out: Record<string, string> = {};
+  for (const [key, val] of Object.entries(notes)) {
+    if (val.length > 0) {
+      out[key] = val;
+    }
+  }
+  return out;
+}
+
+function sceneNotesDiffer(
+  a: Readonly<Record<string, string>> | undefined,
+  b: Readonly<Record<string, string>> | undefined,
+): boolean {
+  const na = normalizeSceneNotes(a);
+  const nb = normalizeSceneNotes(b);
+  const keysA = Object.keys(na);
+  const keysB = Object.keys(nb);
+  if (keysA.length !== keysB.length) {
+    return true;
+  }
+  return keysA.some((key) => na[key] !== nb[key]);
+}
+
+function customFieldsDiffer(
+  a: readonly SeriesCustomField[] | undefined,
+  b: readonly SeriesCustomField[] | undefined,
+): boolean {
+  const fa = a ?? [];
+  const fb = b ?? [];
+  if (fa.length !== fb.length) {
+    return true;
+  }
+  return fa.some(
+    (item, idx) =>
+      item.key !== fb[idx]?.key || item.label !== fb[idx]?.label || item.value !== fb[idx]?.value,
+  );
+}
+
 export function isDirty(draft: SeriesDraft, saved: SeriesDraft): boolean {
   return (
     draft.title !== saved.title ||
     draft.coverAssetId !== saved.coverAssetId ||
-    membersDiffer(draft.members, saved.members)
+    membersDiffer(draft.members, saved.members) ||
+    sceneNotesDiffer(draft.sceneNotes, saved.sceneNotes) ||
+    customFieldsDiffer(draft.customFields, saved.customFields)
   );
 }
 
@@ -113,6 +233,16 @@ export function buildPatch(draft: SeriesDraft, saved: SeriesDraft): Record<strin
   }
   if (membersDiffer(draft.members, saved.members)) {
     patch['members'] = [...draft.members];
+  }
+  if (sceneNotesDiffer(draft.sceneNotes, saved.sceneNotes)) {
+    patch['sceneNotes'] = normalizeSceneNotes(draft.sceneNotes);
+  }
+  if (customFieldsDiffer(draft.customFields, saved.customFields)) {
+    patch['customFields'] = (draft.customFields ?? []).map((field) => ({
+      key: field.key,
+      label: field.label,
+      value: field.value,
+    }));
   }
   return patch;
 }

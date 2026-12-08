@@ -1,20 +1,28 @@
 /**
- * 设置：左列站点信息（只读事实 + 唯一可编辑字段 basePath），右列版式卡。
+ * 设置：站点基础信息 + 全站视觉外观（SiteThemePanel）+ 板块与风格卡 +
+ * 桌面端专属（检查更新 / AI 协作）或自托管专属（完整项目备份归档 .tar.gz）。
  *
- * basePath 的合法性是数据契约（data-model.md §6.4），判定在服务端；界面只展示
- * 失败原因（errorKind），这是 §11.1「界面不实现业务规则」。
- *
- * 「检查更新」行（ADR-0060）：手动查一次更新清单，只读提示、不下载不执行；
- * 没有壳桥（浏览器模式）整行不渲染，未配置地址时按钮置灰 + 说明。
+ * 依据 `useRuntimeContext().runtimeMode` 自动裁剪：
+ * - `desktop`：保留 Electron 更新检查、AI 协作指令与迁移卡片；
+ * - `server`：隐藏桌面专属控件，开放「完整项目备份与迁移 (.tar.gz)」下载。
  */
 import { useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
-import { FieldGroup, PageHeader, SaveDock, SurfaceCard } from '@psb/ui-kit';
+import { Checkbox, FieldGroup, InlineAlert, PageHeader, SaveDock, SurfaceCard } from '@psb/ui-kit';
 import type { SaveDockState } from '@psb/ui-kit';
 
-import { errorKindLabels, interpolate, messages } from '../app/messages.js';
+import { errorKindLabels, interpolate, messages, uiLanguage } from '../app/messages.js';
+import { SiteThemePanel } from '../components/SiteThemePanel.js';
 import type { StudioClient } from '../data/client.js';
-import type { ErrorKind, PageSummaryView, SavePayload, SiteView } from '../data/types.js';
+import { useRuntimeContext } from '../data/runtime-context.js';
+import type {
+  ErrorKind,
+  PageSummaryView,
+  SavePayload,
+  SiteThemeView,
+  SiteView,
+} from '../data/types.js';
+import { formatBytes } from '../features/import/ImportPage.js';
 import { BlocksStyleCard } from '../features/templates/BlocksStyleCard.js';
 
 export type SaveOutcome =
@@ -54,24 +62,68 @@ export interface SettingsPageProps {
   readonly pages?: readonly PageSummaryView[];
   /** 换版成功后「重建预览」的宿主入口。 */
   readonly onBuildPreview?: () => void;
-  /** 壳桥（ADR-0060）；缺省（浏览器 / SSR）时「检查更新」行不渲染。 */
+  /** 壳桥（ADR-0060）；缺省（浏览器 / SSR）或 server 模式时不渲染。 */
   readonly updateBridge?: UpdateCheckBridge | null;
-  /** 壳桥（ADR-0089）；缺省时「AI 协作」卡片不渲染。 */
+  /** 壳桥（ADR-0089）；缺省或 server 模式时不渲染。 */
   readonly aiBridge?: AiInstructionsBridge | null;
 }
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'failed';
 
+function settingsExtras() {
+  return uiLanguage() === 'en'
+    ? {
+        themeSave: 'Save appearance',
+        themeSaving: 'Saving…',
+        themeSaved: 'Appearance saved.',
+        themeV1Hint: 'Site theme customization requires a v2 project.',
+        readOnlyNoteV2:
+          'Site locales stay read-only here; site name, author, and basePath can be edited and saved.',
+        backupSizeLabel: 'Archive size',
+        backupTimeLabel: 'Created at',
+        backupLockedHint: 'Another write task is active; try downloading again shortly.',
+      }
+    : {
+        themeSave: '保存外观',
+        themeSaving: '保存中…',
+        themeSaved: '全站外观已保存。',
+        themeV1Hint: '旧版 v1 项目暂不支持全站外观保存，请先升级为 v2。',
+        readOnlyNoteV2: '站点语言不可在此处修改，网站名称、作者署名与部署子路径可直接编辑保存。',
+        backupSizeLabel: '归档大小',
+        backupTimeLabel: '生成时间',
+        backupLockedHint: '项目正在写入（锁定中），请稍后再试下载备份。',
+      };
+}
+
+function sameTheme(left: SiteThemeView | undefined, right: SiteThemeView | undefined): boolean {
+  return (
+    (left?.palette ?? 'darkroom') === (right?.palette ?? 'darkroom') &&
+    (left?.fontPair ?? 'sans-modern') === (right?.fontPair ?? 'sans-modern') &&
+    (left?.radiusTier ?? 'soft') === (right?.radiusTier ?? 'soft') &&
+    (left?.buttonKit ?? 'minimal-rail') === (right?.buttonKit ?? 'minimal-rail') &&
+    (left?.scalePreset ?? 'standard') === (right?.scalePreset ?? 'standard')
+  );
+}
+
 export function SettingsPage(props: SettingsPageProps): ReactElement {
+  const { runtimeMode } = useRuntimeContext();
+  const isServer = runtimeMode === 'server';
+  const extras = settingsExtras();
+
   const [editedName, setEditedName] = useState<string | null>(null);
   const [editedAuthor, setEditedAuthor] = useState<string | null>(null);
   const [editedBasePath, setEditedBasePath] = useState<string | null>(null);
   const [status, setStatus] = useState<SaveStatus>('idle');
   const [failureKind, setFailureKind] = useState<ErrorKind | undefined>(undefined);
 
+  const [editedTheme, setEditedTheme] = useState<SiteThemeView | null>(null);
+  const [themeStatus, setThemeStatus] = useState<SaveStatus>('idle');
+  const [themeFailureKind, setThemeFailureKind] = useState<ErrorKind | undefined>(undefined);
+
   const name = editedName ?? props.site.name;
   const author = editedAuthor ?? props.site.author;
   const basePath = editedBasePath ?? props.site.basePath;
+  const activeTheme = editedTheme ?? props.site.theme;
 
   const trimmedName = name.trim();
   const trimmedAuthor = author.trim();
@@ -80,6 +132,10 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
     trimmedName !== props.site.name ||
     trimmedAuthor !== props.site.author ||
     basePath !== props.site.basePath;
+  const themeDirty = editedTheme !== null && !sameTheme(editedTheme, props.site.theme);
+
+  const presetValue = props.site.styleFamily?.id ?? props.site.preset ?? '';
+  const showPresetRow = props.schemaVersion !== 2 && presetValue.length > 0;
 
   const clearFeedback = (): void => {
     if (status !== 'idle') {
@@ -109,6 +165,24 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
           setFailureKind(outcome.errorKind);
         }
       });
+  };
+
+  const handleSaveTheme = (): void => {
+    if (props.schemaVersion === 1 || !themeDirty || editedTheme === null) {
+      return;
+    }
+    setThemeStatus('saving');
+    setThemeFailureKind(undefined);
+    void props.onSave({ site: { theme: editedTheme } }).then((outcome) => {
+      if (outcome.ok) {
+        setEditedTheme(null);
+        setThemeStatus('saved');
+        setThemeFailureKind(undefined);
+      } else {
+        setThemeStatus('failed');
+        setThemeFailureKind(outcome.errorKind);
+      }
+    });
   };
 
   const dockState: SaveDockState =
@@ -168,12 +242,13 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
           <dl className="psb-fact-list" data-psb="settings-facts">
             <Fact label={messages.settings.rows.sourceLocale} value={props.site.sourceLocale} />
             <Fact label={messages.settings.rows.locales} value={props.site.locales.join(' + ')} />
-            <Fact
-              label={messages.settings.rows.preset}
-              value={props.site.styleFamily?.id ?? props.site.preset ?? ''}
-            />
+            {showPresetRow ? (
+              <Fact label={messages.settings.rows.preset} value={presetValue} />
+            ) : null}
           </dl>
-          <p className="psb-hint">{messages.settings.readOnlyNote}</p>
+          <p className="psb-hint">
+            {props.schemaVersion === 2 ? extras.readOnlyNoteV2 : messages.settings.readOnlyNote}
+          </p>
           <FieldGroup
             htmlFor="settings-base-path"
             label={messages.settings.basePathLabel}
@@ -202,31 +277,176 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
           />
         </SurfaceCard>
 
-        {props.client === undefined ? null : (
-          <BlocksStyleCard
-            client={props.client}
-            site={props.site}
-            {...(props.schemaVersion === undefined ? {} : { schemaVersion: props.schemaVersion })}
-            {...(props.onMigrated === undefined ? {} : { onMigrated: props.onMigrated })}
-          />
-        )}
+        <div className="psb-settings-column">
+          <SurfaceCard
+            title={messages.settings.themeCardTitle}
+            description={messages.settings.themeCardDescription}
+          >
+            <div className="psb-settings-theme-card" data-psb="settings-theme-card">
+              <SiteThemePanel
+                disabled={props.schemaVersion === 1 || themeStatus === 'saving'}
+                onChange={(next) => {
+                  setEditedTheme(next);
+                  if (themeStatus !== 'idle') {
+                    setThemeStatus('idle');
+                    setThemeFailureKind(undefined);
+                  }
+                }}
+                value={activeTheme}
+              />
+              {props.schemaVersion === 1 ? <p className="psb-hint">{extras.themeV1Hint}</p> : null}
+              <div className="psb-settings-theme-actions">
+                <button
+                  className="psb-button psb-button--primary"
+                  data-psb="settings-theme-save"
+                  disabled={props.schemaVersion === 1 || !themeDirty || themeStatus === 'saving'}
+                  onClick={handleSaveTheme}
+                  type="button"
+                >
+                  {themeStatus === 'saving' ? extras.themeSaving : extras.themeSave}
+                </button>
+                {themeStatus === 'saved' ? (
+                  <span className="psb-inline-ok" role="status">
+                    {extras.themeSaved}
+                  </span>
+                ) : null}
+                {themeStatus === 'failed' && themeFailureKind !== undefined ? (
+                  <span className="psb-field-error" role="alert">
+                    {messages.settings.saveFailed}：{errorKindLabels[themeFailureKind]}
+                  </span>
+                ) : null}
+              </div>
+            </div>
+          </SurfaceCard>
 
-        {props.updateBridge === undefined || props.updateBridge === null ? null : (
-          <CheckUpdateCard bridge={props.updateBridge} />
-        )}
+          {props.client === undefined ? null : (
+            <BlocksStyleCard
+              client={props.client}
+              site={props.site}
+              {...(props.schemaVersion === undefined ? {} : { schemaVersion: props.schemaVersion })}
+              {...(props.onMigrated === undefined ? {} : { onMigrated: props.onMigrated })}
+            />
+          )}
 
-        {props.aiBridge === undefined || props.aiBridge === null ? null : (
-          <AiInstructionsCard bridge={props.aiBridge} />
-        )}
+          {isServer && props.client !== undefined ? (
+            <BackupArchiveCard client={props.client} />
+          ) : null}
+
+          {!isServer && props.updateBridge !== undefined && props.updateBridge !== null ? (
+            <CheckUpdateCard bridge={props.updateBridge} />
+          ) : null}
+
+          {!isServer && props.aiBridge !== undefined && props.aiBridge !== null ? (
+            <AiInstructionsCard bridge={props.aiBridge} />
+          ) : null}
+        </div>
       </div>
     </div>
   );
 }
 
+interface BackupDownloadReceipt {
+  readonly fileName: string;
+  readonly bytes: number;
+  readonly createdAt: string;
+}
+
 /**
- * 「检查更新」行（ADR-0060）：地址输入（本地存储持久化）+ 手动检查按钮 + 行内
- * 结果。未配置地址按钮置灰并给说明；失败按形态查表给固定句子，不拼技术报错；
- * 只读提示半边——没有下载、没有安装，打开下载页也只是把清单里的地址交给壳开。
+ * 自托管模式专属：「完整项目备份与迁移」下载卡（POST /api/backup/archive）。
+ */
+function BackupArchiveCard(props: { readonly client: StudioClient }): ReactElement {
+  const text = messages.settings;
+  const extras = settingsExtras();
+  const [includeGit, setIncludeGit] = useState(true);
+  const [downloading, setDownloading] = useState(false);
+  const [receipt, setReceipt] = useState<BackupDownloadReceipt | null>(null);
+  const [errorKind, setErrorKind] = useState<ErrorKind | null>(null);
+
+  const handleDownload = (): void => {
+    if (downloading) {
+      return;
+    }
+    setDownloading(true);
+    setErrorKind(null);
+    void props.client
+      .downloadBackupArchive({ includeGit })
+      .then((result) => {
+        if (!result.ok) {
+          setErrorKind(result.errorKind);
+          return;
+        }
+        const { fileName, bytes, createdAt, blob } = result.value;
+        if (
+          blob !== undefined &&
+          typeof document !== 'undefined' &&
+          typeof URL !== 'undefined' &&
+          typeof URL.createObjectURL === 'function'
+        ) {
+          const objectUrl = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = objectUrl;
+          link.download = fileName;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          if (typeof URL.revokeObjectURL === 'function') {
+            URL.revokeObjectURL(objectUrl);
+          }
+        }
+        setReceipt({ fileName, bytes, createdAt });
+      })
+      .catch(() => {
+        setErrorKind('env');
+      })
+      .finally(() => {
+        setDownloading(false);
+      });
+  };
+
+  return (
+    <SurfaceCard title={text.backupCardTitle} description={text.backupCardDescription}>
+      <div className="psb-backup-card" data-psb="settings-backup-card">
+        <Checkbox
+          checked={includeGit}
+          dataPsb="settings-backup-include-git"
+          disabled={downloading}
+          label={text.backupIncludeGit}
+          onCheckedChange={setIncludeGit}
+        />
+        <div className="psb-backup-actions">
+          <button
+            className="psb-button psb-button--primary"
+            data-psb="settings-backup-btn"
+            disabled={downloading}
+            onClick={handleDownload}
+            type="button"
+          >
+            {downloading ? text.backupDownloading : text.backupDownload}
+          </button>
+        </div>
+        {errorKind === null ? null : (
+          <InlineAlert title={text.backupFailed} tone="danger">
+            {errorKind === 'locked' ? extras.backupLockedHint : errorKindLabels[errorKind]}
+          </InlineAlert>
+        )}
+        {receipt === null ? null : (
+          <div className="psb-backup-receipt" data-psb="settings-backup-result" role="status">
+            <p className="psb-inline-ok">
+              {interpolate(text.backupDone, { file: receipt.fileName })}
+            </p>
+            <dl className="psb-fact-list">
+              <Fact label={extras.backupSizeLabel} value={formatBytes(receipt.bytes)} />
+              <Fact label={extras.backupTimeLabel} value={receipt.createdAt} />
+            </dl>
+          </div>
+        )}
+      </div>
+    </SurfaceCard>
+  );
+}
+
+/**
+ * 「检查更新」行（ADR-0060，仅桌面端）。
  */
 function CheckUpdateCard(props: { readonly bridge: UpdateCheckBridge }): ReactElement {
   const text = messages.settings;
@@ -284,15 +504,17 @@ function CheckUpdateCard(props: { readonly bridge: UpdateCheckBridge }): ReactEl
           spellCheck={false}
         />
       </FieldGroup>
-      <button
-        type="button"
-        className="psb-button psb-button--ghost"
-        data-testid="settings-update-check"
-        disabled={url.trim() === '' || checking}
-        onClick={runCheck}
-      >
-        {checking ? text.updateChecking : text.updateCheck}
-      </button>
+      <div className="psb-settings-card-actions">
+        <button
+          type="button"
+          className="psb-button psb-button--secondary"
+          data-testid="settings-update-check"
+          disabled={url.trim() === '' || checking}
+          onClick={runCheck}
+        >
+          {checking ? text.updateChecking : text.updateCheck}
+        </button>
+      </div>
       {url.trim() === '' ? <p className="psb-hint">{text.updateIdleHint}</p> : null}
       {result === null ? null : result.kind === 'latest' ? (
         <p className="psb-hint" role="status" data-testid="settings-update-result">
@@ -306,7 +528,7 @@ function CheckUpdateCard(props: { readonly bridge: UpdateCheckBridge }): ReactEl
               {' '}
               <button
                 type="button"
-                className="psb-button psb-button--ghost"
+                className="psb-button psb-button--secondary psb-button--sm"
                 data-testid="settings-update-open"
                 onClick={() => {
                   void props.bridge.openUpdatePage(result.downloadUrl ?? '');
@@ -327,8 +549,7 @@ function CheckUpdateCard(props: { readonly bridge: UpdateCheckBridge }): ReactEl
 }
 
 /**
- * 「AI 协作」（ADR-0089）：主进程生成的本机说明（站点绝对目录 + 正式命令 + 冲突
- * 处置），一键复制给用户自己的 AI。绝对路径只在这份本机文本里，站点 Skill 不改。
+ * 「AI 协作」（ADR-0089，仅桌面端）：自动折行，彻底消除横向滚动条。
  */
 function AiInstructionsCard(props: { readonly bridge: AiInstructionsBridge }): ReactElement {
   const text = messages.settings;
@@ -379,18 +600,20 @@ function AiInstructionsCard(props: { readonly bridge: AiInstructionsBridge }): R
           {text.aiUnavailable}
         </p>
       ) : (
-        <>
-          <pre className="psb-hint" data-testid="settings-ai-instructions">
+        <div className="psb-settings-ai-wrap">
+          <pre className="psb-settings-ai-pre" data-testid="settings-ai-instructions">
             {instructions}
           </pre>
-          <button
-            type="button"
-            className="psb-button psb-button--ghost"
-            data-testid="settings-ai-copy"
-            onClick={copy}
-          >
-            {text.aiCopy}
-          </button>
+          <div className="psb-settings-card-actions">
+            <button
+              type="button"
+              className="psb-button psb-button--secondary"
+              data-testid="settings-ai-copy"
+              onClick={copy}
+            >
+              {text.aiCopy}
+            </button>
+          </div>
           {copyState === 'idle' ? null : (
             <p
               className="psb-hint"
@@ -400,7 +623,7 @@ function AiInstructionsCard(props: { readonly bridge: AiInstructionsBridge }): R
               {copyState === 'copied' ? text.aiCopied : text.aiCopyFailed}
             </p>
           )}
-        </>
+        </div>
       )}
     </SurfaceCard>
   );

@@ -1,4 +1,4 @@
-/* -------------------------------------------------------------- 合集（S3） */
+/* -------------------------------------------------------------- 合集（S3 + Stage 6 缩略图选片网格） */
 
 .psb-collections-grid {
   display: grid;
@@ -108,7 +108,7 @@
   display: flex;
   flex-shrink: 0;
   gap: 4px;
-  opacity: 0.55;
+  opacity: 0.72;
   transition: opacity 120ms ease;
 }
 
@@ -183,6 +183,24 @@
   list-style: none;
 }
 
+.psb-collection-work {
+  overflow: hidden;
+  color: var(--psb-text-muted);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.psb-collection-work-link {
+  color: var(--psb-text-muted);
+  text-decoration: none;
+}
+
+.psb-collection-work-link:hover {
+  color: var(--psb-accent);
+  text-decoration: underline;
+}
+
 .psb-topic-assignment {
   display: grid;
   min-inline-size: 0;
@@ -190,37 +208,113 @@
   margin: 0;
   padding: 12px;
   border: 1px solid var(--psb-line-soft);
+  border-radius: var(--psb-radius-md);
 }
 
-.psb-topic-assignment > label {
+.psb-topic-assignment__mode {
   display: grid;
   gap: 4px;
+  color: var(--psb-text-muted);
+  font-size: var(--text-xs);
 }
 
-.psb-topic-assignment__items {
+.psb-topic-assignment__grid {
   display: grid;
-  gap: 6px;
-  max-block-size: 15rem;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 8px;
+  max-block-size: 18rem;
   overflow: auto;
+  padding: 2px;
 }
 
-.psb-topic-assignment__items label {
+.psb-topic-assignment__card {
+  position: relative;
   display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  overflow-wrap: anywhere;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background-color: var(--psb-surface-raised);
+  border: 1px solid var(--psb-line-soft);
+  border-radius: var(--psb-radius-sm);
+  cursor: pointer;
+  transition: border-color var(--psb-motion-fast) var(--psb-ease);
+}
+
+.psb-topic-assignment__card:hover {
+  border-color: var(--psb-line-strong);
+}
+
+.psb-topic-assignment__card[data-selected='true'] {
+  border-color: var(--psb-accent);
+  box-shadow: inset 0 0 0 1px var(--psb-accent);
+}
+
+.psb-topic-assignment__check {
+  position: absolute;
+  z-index: 1;
+  top: 6px;
+  left: 6px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  background-color: rgb(14 15 18 / 78%);
+  border: 1px solid var(--psb-line);
+  border-radius: var(--psb-radius-sm);
+}
+
+.psb-topic-assignment__check input {
+  margin: 0;
+  accent-color: var(--psb-accent);
+  cursor: pointer;
+}
+
+.psb-topic-assignment__thumb {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  overflow: hidden;
+  background-color: var(--psb-media);
+  border-bottom: 1px solid var(--psb-line-soft);
+}
+
+.psb-topic-assignment__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.psb-topic-assignment__thumb-empty {
+  color: var(--psb-text-subtle);
+  font-size: var(--psb-text-caption);
+}
+
+.psb-topic-assignment__card-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+}
+
+.psb-topic-assignment__card-title {
+  overflow: hidden;
+  color: var(--psb-text);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.psb-topic-assignment__card-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 
 .psb-topic-assignment .psb-button {
   justify-self: start;
-}
-
-.psb-collection-work {
-  overflow: hidden;
-  color: var(--psb-text-muted);
-  font-size: var(--text-sm);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .psb-collections-danger-actions {

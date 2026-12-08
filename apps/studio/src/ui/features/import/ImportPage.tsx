@@ -1,17 +1,14 @@
 /**
- * 导入页：选择目录 → 扫描 → 导入项目（S2 视觉重做）。
- *
- * 数据只走 StudioClient 的 `importScan` / `importApply`（studio-http.md §3），
- * 本页不碰 fs。扫描后**新图默认全选、重复项默认不选**；导入只导照片，不建作品
- * （ADR-0084 / D-235）。应用成功留在本页显示摘要，不自动跳页。缩略图经图片
- * store 取导入会话内的 sha（重新扫描后旧 sha 失效，取不到就留空位）。
- *
- * 展示逻辑收在 `ImportView`（纯 props），容器只管状态与请求；队列行的取图
- * 在叶子组件里，SSR 不跑 effect，测试注入空 store 即可。
+ * 导入页：
+ * - `desktop` 模式：选择目录 → 扫描 → 导入项目（保留既有桌面壳拖拽与目录扫描队列）。
+ * - `server` 模式：隐藏本机目录选择与扫描文案，改为浏览器多选 / 拖拽 3 步断点分片上传队列
+ *   （客户端格式与 100 MiB 上限校验 → 可选 SHA-256 秒传去重 → 4 MiB 分片 ≤3 路并发
+ *   含单分片重试 → commit 入库并刷新状态，绝不传 `createWorks: true`）。
  */
-import { useCallback, useState } from 'react';
-import type { ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ChangeEvent, DragEvent, ReactElement } from 'react';
 import {
+  Badge,
   EmptyState,
   ImportQueueRow,
   InlineAlert,
@@ -20,16 +17,73 @@ import {
   SurfaceCard,
 } from '@psb/ui-kit';
 
-import { errorKindLabels, interpolate, messages } from '../../app/messages.js';
+import { errorKindLabels, interpolate, messages, uiLanguage } from '../../app/messages.js';
+import { computeFileSha256 } from '../../data/client.js';
 import type { StudioClient } from '../../data/client.js';
 import { useImportThumbUrl } from '../../data/image-context.js';
+import { useRuntimeContext } from '../../data/runtime-context.js';
 import type {
+  ApiFailure,
   ErrorKind,
   ImportApplyPayload,
   ImportCandidateView,
   ImportScanPayload,
 } from '../../data/types.js';
 import { DropZone } from './dropzone.js';
+
+export const UPLOAD_CHUNK_SIZE = 4_194_304; // 4 MiB
+export const MAX_UPLOAD_FILE_BYTES = 104_857_600; // 100 MiB
+export const MAX_UPLOAD_CONCURRENCY = 3;
+export const MAX_CHUNK_RETRIES = 2;
+
+const EXT_TO_MIME: Readonly<Record<string, string>> = {
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.tiff': 'image/tiff',
+  '.tif': 'image/tiff',
+};
+
+export type UploadValidationResult =
+  | Readonly<{ ok: true; mime: string }>
+  | Readonly<{ ok: false; reason: 'format' | 'size-limit' | 'empty' }>;
+
+export function validateUploadFile(
+  file: Pick<File, 'name' | 'size' | 'type'>,
+): UploadValidationResult {
+  const dot = file.name.lastIndexOf('.');
+  const ext = dot >= 0 ? file.name.slice(dot).toLowerCase() : '';
+  const mime = EXT_TO_MIME[ext];
+  if (mime === undefined) {
+    return { ok: false, reason: 'format' };
+  }
+  if (file.size <= 0) {
+    return { ok: false, reason: 'empty' };
+  }
+  if (file.size > MAX_UPLOAD_FILE_BYTES) {
+    return { ok: false, reason: 'size-limit' };
+  }
+  return { ok: true, mime };
+}
+
+export type UploadItemStatus =
+  'queued' | 'hashing' | 'uploading' | 'committing' | 'done' | 'duplicate' | 'failed';
+
+export interface UploadQueueItemState {
+  readonly id: string;
+  readonly file: File;
+  readonly fileName: string;
+  readonly bytes: number;
+  readonly mime: string;
+  readonly previewUrl: string | null;
+  readonly status: UploadItemStatus;
+  readonly uploadedChunks: number;
+  readonly totalChunks: number;
+  readonly retryable: boolean;
+  readonly error?: string;
+  readonly assetId?: string;
+}
 
 type ScanState =
   | Readonly<{ phase: 'idle' }>
@@ -55,19 +109,685 @@ type ApplyState =
 
 export interface ImportPageProps {
   readonly client: StudioClient;
-  /** 应用成功后通知容器拉一遍 `/api/state`（计数与新作品列表）。 */
+  /** 应用成功后通知容器拉一遍 `/api/state`（计数与新素材列表）。 */
   readonly onImported: () => void;
 }
 
+function uploadExtras() {
+  return uiLanguage() === 'en'
+    ? {
+        summaryHeading: 'Upload summary',
+        totalCount: 'Files in queue',
+        doneCount: 'Imported',
+        duplicateCount: 'Duplicates',
+        failedCount: 'Failed',
+        goLibrary: 'Open library',
+        goWorks: 'View works',
+        chunkProgress: '{done}/{total} chunks',
+        emptyFileError: 'File is empty and cannot be uploaded',
+        removeItem: 'Remove',
+        stepSelect: 'Select photos',
+        stepSelectHint: 'JPG / PNG / WebP / TIFF, max 100 MB',
+        stepUpload: 'Chunked upload',
+        stepUploadHint: '4 MB chunks with dedup & retry',
+        stepDone: 'Saved to library',
+        stepDoneHint: 'Ready to curate works & series',
+      }
+    : {
+        summaryHeading: '上传摘要',
+        totalCount: '队列总数',
+        doneCount: '已入库',
+        duplicateCount: '已存在（秒传）',
+        failedCount: '失败',
+        goLibrary: '去素材库选片',
+        goWorks: '查看作品',
+        chunkProgress: '{done}/{total} 分片',
+        emptyFileError: '文件大小为 0，无法上传',
+        removeItem: '移除',
+        stepSelect: '选择照片',
+        stepSelectHint: 'JPG / PNG / WebP / TIFF，单张 ≤ 100 MB',
+        stepUpload: '分片上传',
+        stepUploadHint: '4 MB 分片并发上传与秒传去重',
+        stepDone: '入库完成',
+        stepDoneHint: '可去素材库组照或建作品',
+      };
+}
+
+function uploadFailureMessage(failure: ApiFailure): string {
+  const isEn = uiLanguage() === 'en';
+  const reason = failure.precondition?.reason ?? failure.reason;
+  if (reason !== undefined) {
+    switch (reason) {
+      case 'file-too-large':
+        return messages.import.uploadSizeLimit;
+      case 'upload-session-limit':
+        return isEn
+          ? 'Too many active upload sessions on server; retry shortly.'
+          : '服务端同时上传任务过多，请稍后重试。';
+      case 'storage-quota-exceeded':
+        return isEn ? 'Project storage quota exceeded.' : '已超出项目存储空间配额。';
+      case 'insufficient-disk-space':
+        return isEn
+          ? 'Insufficient free disk space on server.'
+          : '服务器磁盘剩余空间不足，已暂停接收新文件。';
+      case 'sha256-mismatch':
+        return isEn
+          ? 'Uploaded file checksum mismatch; please retry.'
+          : '上传文件校验不一致，请重试。';
+      case 'invalid-image':
+        return isEn
+          ? 'File failed image decoding check; verify it is a valid photo.'
+          : '文件未通过图片解码校验，请确认不是损坏文件或改名文件。';
+      case 'upload-commit-in-progress':
+        return isEn ? 'Upload commit is already in progress.' : '该文件正在入库收尾中，请稍候。';
+      case 'upload-not-found':
+        return isEn
+          ? 'Upload session expired; retry to re-upload.'
+          : '上传会话已失效，请点击重试重新上传。';
+    }
+  }
+  return errorKindLabels[failure.errorKind];
+}
+
+export async function uploadSingleFile(options: {
+  readonly client: StudioClient;
+  readonly file: Blob & { readonly name: string };
+  readonly mime: string;
+  readonly onStage?: (stage: 'hashing' | 'uploading' | 'committing') => void;
+  readonly onChunkProgress?: (uploadedChunks: number, totalChunks: number) => void;
+  readonly hashFn?: (file: Blob) => Promise<string | undefined>;
+}): Promise<
+  | Readonly<{ status: 'done'; assetId: string; totalChunks: number }>
+  | Readonly<{ status: 'duplicate'; assetId: string; totalChunks: number }>
+  | Readonly<{ status: 'failed'; error: string }>
+> {
+  const { client, file, mime } = options;
+  const initialTotalChunks = Math.max(1, Math.ceil(file.size / UPLOAD_CHUNK_SIZE));
+  options.onStage?.('hashing');
+  const sha256 = await (options.hashFn ?? computeFileSha256)(file);
+
+  const initResult = await client.uploadInit({
+    fileName: file.name,
+    bytes: file.size,
+    mime,
+    totalChunks: initialTotalChunks,
+    chunkSize: UPLOAD_CHUNK_SIZE,
+    ...(sha256 === undefined ? {} : { sha256 }),
+  });
+
+  if (!initResult.ok) {
+    return { status: 'failed', error: uploadFailureMessage(initResult) };
+  }
+
+  if (initResult.value.status === 'duplicate') {
+    options.onChunkProgress?.(initialTotalChunks, initialTotalChunks);
+    return {
+      status: 'duplicate',
+      assetId: initResult.value.existingAssetId,
+      totalChunks: initialTotalChunks,
+    };
+  }
+
+  const { uploadId, chunkSize, maxConcurrency } = initResult.value;
+  const effectiveChunkSize = Math.max(1, Math.min(UPLOAD_CHUNK_SIZE, chunkSize));
+  const totalChunks = Math.max(1, Math.ceil(file.size / effectiveChunkSize));
+  const workerCount = Math.min(
+    totalChunks,
+    Math.max(1, Math.min(MAX_UPLOAD_CONCURRENCY, maxConcurrency || MAX_UPLOAD_CONCURRENCY)),
+  );
+
+  options.onStage?.('uploading');
+  options.onChunkProgress?.(0, totalChunks);
+
+  let nextChunkIndex = 0;
+  let completedChunks = 0;
+  let chunkFailureError: string | null = null;
+
+  const uploadChunkWithRetry = async (index: number): Promise<boolean> => {
+    const start = index * effectiveChunkSize;
+    const end = Math.min(file.size, start + effectiveChunkSize);
+    const slice = file.slice(start, end);
+    let lastError = errorKindLabels.internal;
+
+    for (let attempt = 0; attempt <= MAX_CHUNK_RETRIES; attempt += 1) {
+      const res = await client.uploadChunk(uploadId, index, slice);
+      if (res.ok) {
+        return true;
+      }
+      lastError = uploadFailureMessage(res);
+      if (res.errorKind === 'precondition' && res.precondition?.reason === 'upload-not-found') {
+        break;
+      }
+    }
+    chunkFailureError = lastError;
+    return false;
+  };
+
+  await Promise.all(
+    Array.from({ length: workerCount }, async () => {
+      while (chunkFailureError === null) {
+        const index = nextChunkIndex;
+        nextChunkIndex += 1;
+        if (index >= totalChunks) {
+          return;
+        }
+        const ok = await uploadChunkWithRetry(index);
+        if (!ok) {
+          return;
+        }
+        completedChunks += 1;
+        options.onChunkProgress?.(completedChunks, totalChunks);
+      }
+    }),
+  );
+
+  if (chunkFailureError !== null) {
+    return { status: 'failed', error: chunkFailureError };
+  }
+
+  options.onStage?.('committing');
+  // 契约要求：commit 绝不传 createWorks: true（服务端会以 usage 拒绝）。
+  const commitResult = await client.uploadCommit(uploadId, {});
+  if (!commitResult.ok) {
+    return { status: 'failed', error: uploadFailureMessage(commitResult) };
+  }
+
+  return {
+    status: 'done',
+    assetId: commitResult.value.assetId,
+    totalChunks,
+  };
+}
+
 export function ImportPage(props: ImportPageProps): ReactElement {
+  const { runtimeMode } = useRuntimeContext();
+  if (runtimeMode === 'server') {
+    return <ServerUploadPage client={props.client} onImported={props.onImported} />;
+  }
+  return <DesktopImportPage client={props.client} onImported={props.onImported} />;
+}
+
+function ServerUploadPage(props: ImportPageProps): ReactElement {
+  const [queue, setQueue] = useState<readonly UploadQueueItemState[]>([]);
+  const [dragging, setDragging] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const queueRef = useRef<readonly UploadQueueItemState[]>([]);
+  const objectUrlsRef = useRef<Set<string>>(new Set());
+  const fileCounterRef = useRef(0);
+
+  useEffect(() => {
+    queueRef.current = queue;
+  }, [queue]);
+
+  useEffect(() => {
+    const urls = objectUrlsRef.current;
+    return () => {
+      for (const url of urls) {
+        if (typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+          URL.revokeObjectURL(url);
+        }
+      }
+      urls.clear();
+    };
+  }, []);
+
+  const addFiles = useCallback((files: FileList | readonly File[]): void => {
+    const incoming = Array.from(files);
+    if (incoming.length === 0) {
+      return;
+    }
+    const items: UploadQueueItemState[] = incoming.map((file) => {
+      fileCounterRef.current += 1;
+      const id = `upload-item-${String(fileCounterRef.current)}`;
+      const validation = validateUploadFile(file);
+      let previewUrl: string | null = null;
+      if (
+        validation.ok &&
+        typeof URL !== 'undefined' &&
+        typeof URL.createObjectURL === 'function'
+      ) {
+        previewUrl = URL.createObjectURL(file);
+        objectUrlsRef.current.add(previewUrl);
+      }
+      if (!validation.ok) {
+        const extras = uploadExtras();
+        const error =
+          validation.reason === 'format'
+            ? messages.import.uploadSupportedFormats
+            : validation.reason === 'size-limit'
+              ? messages.import.uploadSizeLimit
+              : extras.emptyFileError;
+        return {
+          id,
+          file,
+          fileName: file.name,
+          bytes: file.size,
+          mime: file.type,
+          previewUrl: null,
+          status: 'failed',
+          uploadedChunks: 0,
+          totalChunks: 1,
+          retryable: false,
+          error,
+        };
+      }
+      return {
+        id,
+        file,
+        fileName: file.name,
+        bytes: file.size,
+        mime: validation.mime,
+        previewUrl,
+        status: 'queued',
+        uploadedChunks: 0,
+        totalChunks: Math.max(1, Math.ceil(file.size / UPLOAD_CHUNK_SIZE)),
+        retryable: true,
+      };
+    });
+    setQueue((current) => [...current, ...items]);
+  }, []);
+
+  const updateItem = useCallback((id: string, patch: Partial<UploadQueueItemState>): void => {
+    setQueue((current) =>
+      current.map((entry) => (entry.id === id ? { ...entry, ...patch } : entry)),
+    );
+  }, []);
+
+  const runQueue = useCallback(
+    async (itemsToRun: readonly UploadQueueItemState[]): Promise<void> => {
+      if (itemsToRun.length === 0) {
+        return;
+      }
+      setUploading(true);
+      let importedAny = false;
+      try {
+        for (const item of itemsToRun) {
+          const outcome = await uploadSingleFile({
+            client: props.client,
+            file: item.file,
+            mime: item.mime,
+            onStage: (stage) => {
+              updateItem(item.id, { status: stage });
+            },
+            onChunkProgress: (uploadedChunks, totalChunks) => {
+              updateItem(item.id, { uploadedChunks, totalChunks });
+            },
+          });
+          if (outcome.status === 'done') {
+            importedAny = true;
+            updateItem(item.id, {
+              status: 'done',
+              uploadedChunks: outcome.totalChunks,
+              totalChunks: outcome.totalChunks,
+              assetId: outcome.assetId,
+            });
+          } else if (outcome.status === 'duplicate') {
+            updateItem(item.id, {
+              status: 'duplicate',
+              uploadedChunks: outcome.totalChunks,
+              totalChunks: outcome.totalChunks,
+              assetId: outcome.assetId,
+            });
+          } else {
+            updateItem(item.id, {
+              status: 'failed',
+              error: outcome.error,
+              retryable: true,
+            });
+          }
+        }
+      } finally {
+        setUploading(false);
+        if (importedAny) {
+          props.onImported();
+        }
+      }
+    },
+    [props, updateItem],
+  );
+
+  const startUpload = useCallback((): void => {
+    if (uploading) {
+      return;
+    }
+    const pending = queueRef.current.filter((item) => item.status === 'queued');
+    void runQueue(pending);
+  }, [runQueue, uploading]);
+
+  const retryFailed = useCallback((): void => {
+    if (uploading) {
+      return;
+    }
+    const retryItems = queueRef.current.filter(
+      (item) => item.status === 'failed' && item.retryable,
+    );
+    if (retryItems.length === 0) {
+      return;
+    }
+    const retryIds = new Set(retryItems.map((item) => item.id));
+    setQueue((current) =>
+      current.map((entry) => {
+        if (!retryIds.has(entry.id)) {
+          return entry;
+        }
+        const { error: _cleared, ...rest } = entry;
+        return {
+          ...rest,
+          status: 'queued',
+          uploadedChunks: 0,
+        };
+      }),
+    );
+    void runQueue(retryItems);
+  }, [runQueue, uploading]);
+
+  const clearDone = useCallback((): void => {
+    setQueue((current) => {
+      const next: UploadQueueItemState[] = [];
+      for (const entry of current) {
+        if (entry.status === 'done' || entry.status === 'duplicate') {
+          if (
+            entry.previewUrl !== null &&
+            typeof URL !== 'undefined' &&
+            typeof URL.revokeObjectURL === 'function'
+          ) {
+            URL.revokeObjectURL(entry.previewUrl);
+            objectUrlsRef.current.delete(entry.previewUrl);
+          }
+          continue;
+        }
+        next.push(entry);
+      }
+      return next;
+    });
+  }, []);
+
+  const removeItem = useCallback((id: string): void => {
+    setQueue((current) => {
+      const target = current.find((entry) => entry.id === id);
+      if (
+        target?.previewUrl !== null &&
+        target?.previewUrl !== undefined &&
+        typeof URL !== 'undefined' &&
+        typeof URL.revokeObjectURL === 'function'
+      ) {
+        URL.revokeObjectURL(target.previewUrl);
+        objectUrlsRef.current.delete(target.previewUrl);
+      }
+      return current.filter((entry) => entry.id !== id);
+    });
+  }, []);
+
+  return (
+    <ServerUploadView
+      dragging={dragging}
+      onAddFiles={addFiles}
+      onClearDone={clearDone}
+      onDragOverChange={setDragging}
+      onRemoveItem={removeItem}
+      onRetryFailed={retryFailed}
+      onStartUpload={startUpload}
+      queue={queue}
+      uploading={uploading}
+    />
+  );
+}
+
+export interface ServerUploadViewProps {
+  readonly queue: readonly UploadQueueItemState[];
+  readonly dragging: boolean;
+  readonly uploading: boolean;
+  readonly onDragOverChange: (dragging: boolean) => void;
+  readonly onAddFiles: (files: FileList | readonly File[]) => void;
+  readonly onStartUpload: () => void;
+  readonly onRetryFailed: () => void;
+  readonly onClearDone: () => void;
+  readonly onRemoveItem: (id: string) => void;
+}
+
+export function ServerUploadView(props: ServerUploadViewProps): ReactElement {
+  const text = messages.import;
+  const extras = uploadExtras();
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const queuedCount = props.queue.filter((item) => item.status === 'queued').length;
+  const doneCount = props.queue.filter((item) => item.status === 'done').length;
+  const duplicateCount = props.queue.filter((item) => item.status === 'duplicate').length;
+  const retryableFailedCount = props.queue.filter(
+    (item) => item.status === 'failed' && item.retryable,
+  ).length;
+  const failedCount = props.queue.filter((item) => item.status === 'failed').length;
+  const completedCount = doneCount + duplicateCount;
+
+  const currentStep =
+    completedCount > 0 && queuedCount === 0 && !props.uploading
+      ? 2
+      : props.uploading || props.queue.length > 0
+        ? 1
+        : 0;
+
+  const handleDrop = (event: DragEvent<HTMLDivElement>): void => {
+    event.preventDefault();
+    props.onDragOverChange(false);
+    if (event.dataTransfer.files.length > 0) {
+      props.onAddFiles(event.dataTransfer.files);
+    }
+  };
+
+  const handleFileChange = (event: ChangeEvent<HTMLInputElement>): void => {
+    if (event.target.files !== null && event.target.files.length > 0) {
+      props.onAddFiles(event.target.files);
+      event.target.value = '';
+    }
+  };
+
+  return (
+    <div className="psb-upload-page" data-psb="server-upload-page">
+      <PageHeader title={text.uploadHeading} description={text.uploadDescription} />
+
+      <div className="psb-import-steps">
+        <Steps
+          current={currentStep}
+          label={text.stepLabel}
+          items={[
+            { label: extras.stepSelect, description: extras.stepSelectHint },
+            { label: extras.stepUpload, description: extras.stepUploadHint },
+            { label: extras.stepDone, description: extras.stepDoneHint },
+          ]}
+        />
+      </div>
+
+      <div className="psb-import-layout">
+        <div className="psb-import-main">
+          <SurfaceCard title={text.uploadHeading} description={text.uploadDescription}>
+            <div
+              className="psb-upload-dropzone"
+              data-drag={props.dragging ? 'true' : undefined}
+              data-psb="upload-dropzone"
+              onDragLeave={() => {
+                props.onDragOverChange(false);
+              }}
+              onDragOver={(event) => {
+                event.preventDefault();
+                props.onDragOverChange(true);
+              }}
+              onDrop={handleDrop}
+            >
+              <p className="psb-upload-dropzone-hint">{text.uploadDropHint}</p>
+              <p className="psb-hint">{text.uploadSupportedFormats}</p>
+              <input
+                accept=".jpg,.jpeg,.png,.webp,.tiff,.tif,image/jpeg,image/png,image/webp,image/tiff"
+                className="psb-visually-hidden"
+                data-psb="upload-file-input"
+                multiple
+                onChange={handleFileChange}
+                ref={fileInputRef}
+                type="file"
+              />
+              <div className="psb-upload-actions">
+                <button
+                  className="psb-button psb-button--secondary"
+                  data-psb="upload-select-files"
+                  disabled={props.uploading}
+                  onClick={() => {
+                    fileInputRef.current?.click();
+                  }}
+                  type="button"
+                >
+                  {text.uploadSelectFiles}
+                </button>
+                <button
+                  className="psb-button psb-button--primary"
+                  data-psb="upload-start"
+                  disabled={props.uploading || queuedCount === 0}
+                  onClick={props.onStartUpload}
+                  type="button"
+                >
+                  {props.uploading ? text.uploadUploading : text.uploadStart}
+                </button>
+                {retryableFailedCount > 0 ? (
+                  <button
+                    className="psb-button psb-button--secondary"
+                    data-psb="upload-retry"
+                    disabled={props.uploading}
+                    onClick={props.onRetryFailed}
+                    type="button"
+                  >
+                    {text.uploadRetry}
+                  </button>
+                ) : null}
+                {completedCount > 0 ? (
+                  <button
+                    className="psb-button psb-button--subtle"
+                    data-psb="upload-clear-done"
+                    disabled={props.uploading}
+                    onClick={props.onClearDone}
+                    type="button"
+                  >
+                    {text.uploadClearDone}
+                  </button>
+                ) : null}
+              </div>
+            </div>
+          </SurfaceCard>
+
+          <SurfaceCard title={text.queueHeading}>
+            {props.queue.length === 0 ? (
+              <p className="psb-overview-empty">{text.uploadQueueEmpty}</p>
+            ) : (
+              <ul className="psb-upload-queue" data-psb="upload-queue">
+                {props.queue.map((item) => {
+                  const isActive =
+                    item.status === 'hashing' ||
+                    item.status === 'uploading' ||
+                    item.status === 'committing';
+                  const ratio =
+                    item.totalChunks > 0 ? Math.min(1, item.uploadedChunks / item.totalChunks) : 0;
+                  const tone =
+                    item.status === 'done'
+                      ? 'success'
+                      : item.status === 'duplicate'
+                        ? 'info'
+                        : item.status === 'failed'
+                          ? 'danger'
+                          : isActive
+                            ? 'gold'
+                            : 'neutral';
+                  return (
+                    <li
+                      className="psb-upload-queue-item"
+                      data-psb="upload-queue-row"
+                      data-status={item.status}
+                      key={item.id}
+                    >
+                      <span aria-hidden="true" className="psb-upload-thumb">
+                        {item.previewUrl === null ? null : <img alt="" src={item.previewUrl} />}
+                      </span>
+                      <div className="psb-upload-item-main">
+                        <div className="psb-upload-item-head">
+                          <span className="psb-upload-item-name">{item.fileName}</span>
+                          <Badge tone={tone}>{text.uploadStatusLabels[item.status]}</Badge>
+                        </div>
+                        <div className="psb-upload-item-meta">
+                          <span>{formatBytes(item.bytes)}</span>
+                          <span>
+                            {interpolate(extras.chunkProgress, {
+                              done: item.uploadedChunks,
+                              total: item.totalChunks,
+                            })}
+                          </span>
+                        </div>
+                        {item.status === 'duplicate' ? (
+                          <p className="psb-hint">{text.uploadDuplicate}</p>
+                        ) : null}
+                        {item.error !== undefined ? (
+                          <p className="psb-field-error" role="alert">
+                            {item.error}
+                          </p>
+                        ) : null}
+                        <progress className="psb-upload-progress" max={1} value={ratio} />
+                      </div>
+                      {!isActive ? (
+                        <button
+                          aria-label={`${extras.removeItem} ${item.fileName}`}
+                          className="psb-button psb-button--subtle psb-button--sm"
+                          onClick={() => {
+                            props.onRemoveItem(item.id);
+                          }}
+                          type="button"
+                        >
+                          {extras.removeItem}
+                        </button>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </SurfaceCard>
+        </div>
+
+        <aside className="psb-import-aside">
+          <SurfaceCard title={extras.summaryHeading}>
+            <div className="psb-import-stats">
+              <ImportStat label={extras.totalCount} value={String(props.queue.length)} />
+              <ImportStat label={extras.doneCount} value={String(doneCount)} />
+              <ImportStat label={extras.duplicateCount} value={String(duplicateCount)} />
+              <ImportStat label={extras.failedCount} value={String(failedCount)} />
+            </div>
+            <div className="psb-upload-links">
+              <a
+                className="psb-button psb-button--secondary psb-button--sm"
+                data-psb="upload-link-library"
+                href="#/library"
+              >
+                {extras.goLibrary}
+              </a>
+              <a
+                className="psb-button psb-button--secondary psb-button--sm"
+                data-psb="upload-link-works"
+                href="#/works"
+              >
+                {extras.goWorks}
+              </a>
+              <a className="psb-button psb-button--subtle psb-button--sm" href="#/preview">
+                {text.goPreview}
+              </a>
+            </div>
+          </SurfaceCard>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function DesktopImportPage(props: ImportPageProps): ReactElement {
   const client = props.client;
   const [directory, setDirectory] = useState('');
   const [scan, setScan] = useState<ScanState>({ phase: 'idle' });
   const [apply, setApply] = useState<ApplyState>({ phase: 'idle' });
   const [selected, setSelected] = useState<readonly string[]>([]);
 
-  // 扫描按显式目录执行：拖拽进来的目录要立刻扫（state 还没来得及更新，不能读
-  // 闭包里的旧值）；工具栏按钮仍走 runScan（读当前输入框）。
   const runScanDirectory = useCallback(
     (directory: string) => {
       const target = directory.trim();
@@ -93,7 +813,6 @@ export function ImportPage(props: ImportPageProps): ReactElement {
     runScanDirectory(directory);
   }, [directory, runScanDirectory]);
 
-  // 原生目录选择器（仅桌面壳里渲染按钮）：选完填输入框并直接扫描，与拖入同款。
   const [picking, setPicking] = useState(false);
   const canPickDirectory = typeof window !== 'undefined' && window.psbDesktop !== undefined;
   const pickDirectory = useCallback(() => {
@@ -116,7 +835,6 @@ export function ImportPage(props: ImportPageProps): ReactElement {
       });
   }, [runScanDirectory]);
 
-  // 拖拽校验通过（仅壳路径）：填输入框并直接触发既有扫描（D-148）。
   const handleDropDirectory = useCallback(
     (directory: string) => {
       setDirectory(directory);
@@ -140,7 +858,6 @@ export function ImportPage(props: ImportPageProps): ReactElement {
     setApply({ phase: 'applying', requested, paths });
     const scannedDirectory = scan.payload.directory;
     void client
-      // 当前范围只导照片：不建作品，固定 false。
       .importApply({ directory: scannedDirectory, files: paths, createWorks: false })
       .then((result) => {
         if (!result.ok) {
@@ -149,8 +866,6 @@ export function ImportPage(props: ImportPageProps): ReactElement {
         }
         setApply({ phase: 'done', payload: result.value, requested, paths });
         props.onImported();
-        // 重扫一遍让队列回到盘上现状；已导入行按 appliedPaths 标「已导入」，
-        // 摘要保持不动（不自动跳页）。
         void client.importScan({ directory: scannedDirectory }).then((next) => {
           if (next.ok) {
             setScan({ phase: 'ready', payload: next.value });
@@ -260,7 +975,7 @@ export function ImportView(props: ImportViewProps): ReactElement {
               </label>
               {props.onPickDirectory === undefined ? null : (
                 <button
-                  className="psb-button psb-button--ghost"
+                  className="psb-button psb-button--secondary"
                   data-psb="import-pick-directory"
                   disabled={props.scanning || props.picking === true}
                   onClick={props.onPickDirectory}
@@ -503,7 +1218,7 @@ function ApplySummary(props: { result: ImportApplyPayload; requested: number }):
           </ul>
         </>
       )}
-      <a className="psb-button psb-button--ghost" href="#/preview">
+      <a className="psb-button psb-button--secondary psb-button--sm" href="#/preview">
         {messages.import.goPreview}
       </a>
     </>

@@ -3,15 +3,12 @@
  *
  * 真相源只有导航表：列表 = 排序后的草稿，保存 = `POST /api/save` 的 project 补丁
  * 整表替换（槽位 order 按下标归一），服务端同锁校验槽位并回写受影响页面的
- * `inNavigation` 镜像。页面的勾选框已退场——`inNavigation` 是派生投影，不是可写
- * 字段；本页是导航的唯一编辑入口（ADR-0056 的建页路由在 `inNavigation: true` 时
- * 同锁追加条目，是创建侧的另一个写点）。
+ * `inNavigation` 镜像。
  *
- * 交互：槽位上移/下移（键盘与 e2e 路径）+ HTML5 原生拖拽（跨多位，落点高亮）；
- * label 按 S9 语言页签编辑（空串 = 保存时省略该语言键，构建回退源语言）；撤下
- * 中的条目保留显示（删除线 + 提示），不自动删除。保存失败保留草稿可重试。
+ * 交互：槽位上移/下移 + HTML5 原生拖拽；label 未填时以页面原标题作输入占位提示，
+ * 不阻塞保存（保存时回退到页面原标题）；行操作按钮带清晰边框底色与图标。
  */
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { ChangeEvent, DragEvent, ReactElement } from 'react';
 import { EmptyState, PageHeader, SaveDock, SurfaceCard } from '@psb/ui-kit';
 import type { SaveDockState } from '@psb/ui-kit';
@@ -22,7 +19,6 @@ import type { PageSummaryView } from '../data/types.js';
 import {
   addEntry,
   buildNavigationPatch,
-  hasMissingSourceLabel,
   isNavigationDirty,
   moveEntryTo,
   readNavigationDraft,
@@ -30,6 +26,7 @@ import {
   updateEntryLabel,
 } from '../features/navigation/navigation-model.js';
 import type {
+  BuildNavigationPatchOptions,
   NavigationEntryDraft,
   NavigationSourceEntry,
 } from '../features/navigation/navigation-model.js';
@@ -63,26 +60,28 @@ export function NavigationPage(props: NavigationPageProps): ReactElement {
     readNavigationDraft(props.navigation),
   );
   const [status, setStatus] = useState<SaveStatus>('idle');
-  // 保存失败的原因：nav-slot-occupied 有专属文案（并发下才会出现——本页补丁的
-  // order 按下标归一，自身不会撞槽），其余按 errorKind。
   const [failureKind, setFailureKind] = useState<string | null>(null);
   const [addPageId, setAddPageId] = useState('');
-  // 拖拽态：dragIndex = 拖起的行，dropIndex = 当前悬停的落点（高亮用）。
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dropIndex, setDropIndex] = useState<number | null>(null);
 
   const addressLocale = props.locale;
-  // S9 同口径：站点语言集为空时回落源语言（正常数据至少含源语言，防御性守卫）。
   const labelLocales = props.locales.length === 0 ? [props.sourceLocale] : props.locales;
-  const titleOf = (pageId: string): string =>
-    props.pages.find((page) => page.id === pageId)?.title ?? pageId;
+  const fallbackTitles = useMemo<Readonly<Record<string, string>>>(() => {
+    const map: Record<string, string> = {};
+    for (const page of props.pages) {
+      map[page.id] = page.title;
+    }
+    return map;
+  }, [props.pages]);
+
+  const titleOf = (pageId: string): string => fallbackTitles[pageId] ?? pageId;
   const withdrawnOf = (pageId: string): boolean =>
     props.pages.find((page) => page.id === pageId)?.withdrawn ?? false;
   const inNav = new Set(draft.map((entry) => entry.pageId));
   const candidates = props.pages.filter((page) => !inNav.has(page.id));
 
   const dirty = isNavigationDirty(draft, initial);
-  const missingLabel = hasMissingSourceLabel(draft, props.sourceLocale);
   const dockState: SaveDockState =
     status === 'saving' ? 'saving' : status === 'failed' ? 'failed' : dirty ? 'dirty' : 'saved';
   const dockMessage =
@@ -95,23 +94,25 @@ export function NavigationPage(props: NavigationPageProps): ReactElement {
           : text.unchanged;
 
   const handleSave = (): void => {
-    if (status === 'saving' || !dirty || missingLabel) {
+    if (status === 'saving' || !dirty) {
       return;
     }
     setStatus('saving');
     setFailureKind(null);
+    const patchOptions: BuildNavigationPatchOptions = {
+      sourceLocale: props.sourceLocale,
+      fallbackTitles,
+    };
+    const patchNavigation = buildNavigationPatch(draft, patchOptions);
     void client
       .save({
         kind: 'project',
         id: 'project.json',
-        patch: { navigation: buildNavigationPatch(draft) },
+        patch: { navigation: patchNavigation },
       })
       .then((result) => {
         if (result.ok) {
-          // 成功即归一：草稿与快照同形（label 省略空键），dirty 当场清掉；外层
-          // onSaved 重拉 state 只是让页面列表的导航徽章跟着变。保存失败保留草稿
-          // 可重试（nav-slot-occupied 有专属文案，其余按 errorKind）。
-          const normalized = buildNormalizedDraft(draft);
+          const normalized = buildNormalizedDraft(draft, patchOptions);
           setDraft(normalized);
           setInitial(normalized);
           setStatus('idle');
@@ -141,12 +142,13 @@ export function NavigationPage(props: NavigationPageProps): ReactElement {
   };
 
   const onDragOver = (event: DragEvent<HTMLLIElement>, index: number): void => {
-    event.preventDefault(); // 允许落点
+    event.preventDefault();
     setDropIndex(index);
   };
 
   const rows = draft.map((entry, index) => {
     const withdrawn = withdrawnOf(entry.pageId);
+    const pageTitle = titleOf(entry.pageId);
     return (
       <li
         className={
@@ -181,10 +183,9 @@ export function NavigationPage(props: NavigationPageProps): ReactElement {
           ⠿
         </span>
         <span className="psb-nav-entry-slot">{index + 1}</span>
-        {/* 标题与地址同列上下排（分列显示，不粘连）；撤下提示跟在标题后。 */}
         <span className="psb-nav-entry-main">
           <span className={withdrawn ? 'psb-nav-entry-title is-withdrawn' : 'psb-nav-entry-title'}>
-            {titleOf(entry.pageId)}
+            {pageTitle}
             {withdrawn ? <em className="psb-nav-entry-hint">{text.withdrawnHint}</em> : null}
           </span>
           <span className="psb-nav-entry-address">
@@ -195,6 +196,7 @@ export function NavigationPage(props: NavigationPageProps): ReactElement {
           <EntryLabels
             entry={entry}
             locales={labelLocales}
+            pageTitle={pageTitle}
             sourceLocale={props.sourceLocale}
             onLabelChange={(locale, value) => {
               setDraft((current) => updateEntryLabel(current, index, locale, value));
@@ -204,40 +206,77 @@ export function NavigationPage(props: NavigationPageProps): ReactElement {
         <span className="psb-nav-entry-actions">
           <button
             aria-label={text.moveUp}
-            className="psb-button psb-button--ghost psb-button--sm"
+            className="psb-button psb-button--subtle psb-button--sm psb-nav-action-btn"
             data-index={index}
             data-psb="navigation-move-up"
             disabled={index === 0}
             onClick={() => {
               setDraft((current) => moveEntryTo(current, index, index - 1));
             }}
+            title={text.moveUp}
             type="button"
           >
-            {text.moveUp}
+            <svg
+              aria-hidden="true"
+              fill="none"
+              height="13"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              viewBox="0 0 16 16"
+              width="13"
+            >
+              <path d="M8 12V4m0 0-3.5 3.5M8 4l3.5 3.5" />
+            </svg>
+            <span>{text.moveUp}</span>
           </button>
           <button
             aria-label={text.moveDown}
-            className="psb-button psb-button--ghost psb-button--sm"
+            className="psb-button psb-button--subtle psb-button--sm psb-nav-action-btn"
             data-index={index}
             data-psb="navigation-move-down"
             disabled={index === draft.length - 1}
             onClick={() => {
               setDraft((current) => moveEntryTo(current, index, index + 1));
             }}
+            title={text.moveDown}
             type="button"
           >
-            {text.moveDown}
+            <svg
+              aria-hidden="true"
+              fill="none"
+              height="13"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              viewBox="0 0 16 16"
+              width="13"
+            >
+              <path d="M8 4v8m0 0-3.5-3.5M8 12l3.5-3.5" />
+            </svg>
+            <span>{text.moveDown}</span>
           </button>
           <button
-            className="psb-button psb-button--ghost psb-button--sm"
+            aria-label={text.remove}
+            className="psb-button psb-button--subtle psb-button--sm psb-nav-action-btn psb-nav-action-btn--remove"
             data-index={index}
             data-psb="navigation-remove"
             onClick={() => {
               setDraft((current) => removeEntryAt(current, index));
             }}
+            title={text.remove}
             type="button"
           >
-            {text.remove}
+            <svg
+              aria-hidden="true"
+              fill="none"
+              height="13"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              viewBox="0 0 16 16"
+              width="13"
+            >
+              <path d="M4 4l8 8M12 4l-8 8" />
+            </svg>
+            <span>{text.remove}</span>
           </button>
         </span>
       </li>
@@ -294,11 +333,6 @@ export function NavigationPage(props: NavigationPageProps): ReactElement {
           </div>
         </SurfaceCard>
       )}
-      {missingLabel ? (
-        <p className="psb-form-error" role="alert">
-          {text.labelRequired}
-        </p>
-      ) : null}
       <SaveDock
         error={
           status === 'failed'
@@ -311,7 +345,7 @@ export function NavigationPage(props: NavigationPageProps): ReactElement {
         }
         message={dockMessage}
         onSave={handleSave}
-        saveDisabled={!dirty || missingLabel}
+        saveDisabled={!dirty}
         saveLabel={text.save}
         saveTestId="navigation-save"
         state={dockState}
@@ -321,31 +355,23 @@ export function NavigationPage(props: NavigationPageProps): ReactElement {
 }
 
 /**
- * 保存成功后的草稿归一：补丁的 label 已省略空键、order 已按下标编号，把草稿
- * 同步成同一形状（清掉空串语言键），dirty 随外层重拉自然消失。
+ * 保存成功后的草稿归一：补丁的 label 已省略空键并按需回退原标题、order 已按下标编号，
+ * 把草稿同步成同一形状，dirty 随外层重拉自然消失。
  */
 function buildNormalizedDraft(
   draft: readonly NavigationEntryDraft[],
+  options?: BuildNavigationPatchOptions,
 ): readonly NavigationEntryDraft[] {
-  return buildNavigationPatch(draft).map((entry) => ({
+  return buildNavigationPatch(draft, options).map((entry) => ({
     pageId: entry.pageId,
     label: entry.label,
   }));
 }
 
-/**
- * 单条导航的语言页签区（S9 同口径，与页面 intro / 章节 intro 同形态同文案）：
- * 按 site.locales 出 tab，激活哪个语言就显示哪个语言的输入框，源语言默认激活；
- * 激活语言被移出站点语言集时回落第一个语言。未填的非源语言在 tab 上带「未填写」
- * 标记，激活后给回退提示与「从源语言复制」（用户主动动作，不自动填充）。
- *
- * 页签态是每条目各自的（useState 默认源语言），与章节 intro 的归属一致；
- * 外层复用 `.psb-nav-entry-label`（纵向堆叠）与 `.psb-inline-row` /
- * `.psb-builder-hint` 三个既有工具类，不加新样式。
- */
 function EntryLabels(props: {
   readonly entry: NavigationEntryDraft;
   readonly locales: readonly string[];
+  readonly pageTitle: string;
   readonly sourceLocale: string;
   readonly onLabelChange: (locale: string, value: string) => void;
 }): ReactElement {
@@ -368,7 +394,7 @@ function EntryLabels(props: {
             <button
               key={locale}
               type="button"
-              className="psb-button psb-button--ghost"
+              className="psb-button psb-button--subtle psb-button--sm psb-nav-label-tab"
               data-psb="navigation-label-tab"
               data-locale={locale}
               aria-pressed={activeLocale === locale}
@@ -386,6 +412,7 @@ function EntryLabels(props: {
         className="psb-input"
         data-psb="navigation-label"
         data-locale={activeLocale}
+        placeholder={props.pageTitle}
         value={value}
         onChange={(event: ChangeEvent<HTMLInputElement>) => {
           props.onLabelChange(activeLocale, event.currentTarget.value);
@@ -395,7 +422,7 @@ function EntryLabels(props: {
       {activeLocale !== props.sourceLocale ? (
         <button
           type="button"
-          className="psb-button psb-button--ghost"
+          className="psb-button psb-button--subtle psb-button--sm"
           data-psb="navigation-label-copy"
           data-locale={activeLocale}
           disabled={sourceValue === '' || value === sourceValue}

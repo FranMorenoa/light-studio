@@ -3,7 +3,7 @@
  *
  * 「移到自己的子孙下」的拦截只在这一层与选项列表：换父候选（`reparentOptions`）
  * 本来就不含自己与自己的后代，`canReparentTo` 再兜一道；服务端 `POST /api/save`
- * 的 collection 补丁只校验 schema，跨条目的环检测目前是界面的职责（登记在日志待拍板）。
+ * 的 collection 补丁只校验 schema，跨条目的环检测目前是界面的职责。
  *
  * 顺序交换沿用组照成员同款语义：上移 / 下移只与相邻同级交换 `order`，返回两条
  * `{ id, order }` 补丁（`POST /api/save` 按顶层字段替换，一条一个请求）。
@@ -66,6 +66,13 @@ export function treeRows(
     });
   }
   return rows;
+}
+
+/** 默认选中的首个合集 id（按树展示序第一条；空列表返回 null）。 */
+export function defaultSelectedCollectionId(
+  collections: readonly CollectionSummaryView[],
+): string | null {
+  return treeRows(collections)[0]?.collection.id ?? null;
 }
 
 /** `rootId` 的全部后代 id（不含自己）；父子成环时访问过的不再进队。 */

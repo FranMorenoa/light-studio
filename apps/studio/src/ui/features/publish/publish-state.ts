@@ -1,14 +1,18 @@
 /**
- * 发布面板的纯状态机（studio-http.md §3 /api/publish 行、§4 事件形状同 build）。
+ * 发布面板的纯状态机（studio-http.md §3 /api/publish 行、§4 事件形状同 build、§6 回切版本）。
  *
  * 抽成纯函数与 `data/build-events.ts` 同一个理由：界面只把事件与接口结果喂进来，
  * 不自己拼「进行到哪了」。发布事件按 taskId 过滤——预览页的构建与本面板的发布
  * 共用同一条 `/api/events`，互不认领对方的任务。
  */
 
-import type { CheckPayload, PublishRecordPayload } from '../../data/types.js';
+import type {
+  CheckPayload,
+  PublishRecordPayload,
+  PublishRollbackPayload,
+} from '../../data/types.js';
 import { diagnosticMessage } from '../../data/mapping.js';
-import { interpolate, messages } from '../../app/messages.js';
+import { interpolate, messages, uiLanguage } from '../../app/messages.js';
 
 /** 发布任务的阶段；与 build 共用同一套三帧（queued / precheck / write），不另造形状。 */
 export type PublishPhase = 'queued' | 'precheck' | 'write';
@@ -243,4 +247,65 @@ export function failureText(errorKind: string, reason?: string): string {
     }
   }
   return failures[errorKind] ?? interpolate(messages.publish.failuresFallback, { kind: errorKind });
+}
+
+/** 自托管线上版本回切（POST /api/publish/rollback）的状态机。 */
+export type RollbackState =
+  | Readonly<{ status: 'idle' }>
+  | Readonly<{ status: 'running' }>
+  | Readonly<{ status: 'done'; result: PublishRollbackPayload }>
+  | Readonly<{ status: 'failed'; errorKind: string; reason?: string }>;
+
+export const initialRollbackState: RollbackState = { status: 'idle' };
+
+export function rollbackStateFromResult(result: {
+  readonly ok: boolean;
+  readonly errorKind?: string;
+  readonly reason?: string;
+  readonly precondition?: Readonly<{ reason: string }>;
+  readonly value?: PublishRollbackPayload;
+}): RollbackState {
+  if (result.ok && result.value !== undefined) {
+    return { status: 'done', result: result.value };
+  }
+  const resolvedReason = result.precondition?.reason ?? result.reason;
+  return {
+    status: 'failed',
+    errorKind: result.errorKind ?? 'internal',
+    ...(resolvedReason === undefined ? {} : { reason: resolvedReason }),
+  };
+}
+
+export function rollbackFailureText(errorKind: string, reason?: string): string {
+  const isEn = uiLanguage() === 'en';
+  if (errorKind === 'locked' || reason === 'publish-in-progress') {
+    return isEn
+      ? 'A publish or write operation is currently running; retry rollback once it finishes.'
+      : '当前正在执行发布或写入任务，请等待完成后再回切版本。';
+  }
+  if (errorKind === 'precondition' && reason !== undefined) {
+    switch (reason) {
+      case 'web-root-not-configured':
+        return isEn
+          ? 'Live web root is not configured on the server; rollback is unavailable.'
+          : '服务器尚未配置线上站点目录，无法执行版本回切。';
+      case 'no-previous-release':
+        return isEn
+          ? 'No previous retained release is available to roll back to.'
+          : '当前没有可回切的上一发布版本。';
+      case 'release-not-found':
+        return isEn
+          ? 'The target release directory could not be found on the server.'
+          : '服务器上找不到目标发布版本，可能已被清理。';
+      case 'release-corrupt':
+        return isEn
+          ? 'The target release failed integrity verification and was not activated.'
+          : '目标版本文件完整性校验未通过，为避免站点异常已中止切换。';
+      case 'not-found':
+        return isEn
+          ? 'No published releases exist on the server yet.'
+          : '服务器上还没有任何已发布版本记录。';
+    }
+  }
+  return failureText(errorKind, reason);
 }

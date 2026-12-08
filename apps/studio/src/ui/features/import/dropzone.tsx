@@ -11,6 +11,7 @@ import { useCallback, useState } from 'react';
 import type { DragEvent, ReactElement } from 'react';
 
 import { messages } from '../../app/messages.js';
+import { useRuntimeContext } from '../../data/runtime-context.js';
 
 type DropState =
   | Readonly<{ phase: 'idle' }>
@@ -27,6 +28,7 @@ export interface DropZoneProps {
 }
 
 export function DropZone(props: DropZoneProps): ReactElement | null {
+  const { runtimeMode } = useRuntimeContext();
   const [state, setState] = useState<DropState>({ phase: 'idle' });
 
   const handleDrop = useCallback(
@@ -65,8 +67,12 @@ export function DropZone(props: DropZoneProps): ReactElement | null {
     setState({ phase: 'idle' });
   }, []);
 
-  // 浏览器 / Node（renderToStaticMarkup）里没有壳的桥：整块不渲染。
-  if (typeof window === 'undefined' || window.psbDesktop === undefined) {
+  // 浏览器 / Node（renderToStaticMarkup）/ server 模式下没有壳的桥：整块不渲染。
+  if (
+    runtimeMode === 'server' ||
+    typeof window === 'undefined' ||
+    window.psbDesktop === undefined
+  ) {
     return null;
   }
 

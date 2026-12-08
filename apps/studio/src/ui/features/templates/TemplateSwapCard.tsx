@@ -17,6 +17,7 @@ import { Badge, ConfirmDialog, SurfaceCard } from '@psb/ui-kit';
 import { interpolate, messages } from '../../app/messages.js';
 import { markPreviewStale } from '../../app/preview-staleness.js';
 import type { StudioClient } from '../../data/client.js';
+import { useRuntimeContext } from '../../data/runtime-context.js';
 import type { AppDiagnostic, PageSummaryView, TemplateSummaryView } from '../../data/types.js';
 import { CHECKING_SWAP, analyzeSwap, describeSwapDiagnostics } from './template-swap-model.js';
 import type { PageUsage, SwapCheck, SwapDiagnosticDetail } from './template-swap-model.js';
@@ -34,6 +35,7 @@ export interface TemplateSwapCardProps {
 }
 
 export function TemplateSwapCard(props: TemplateSwapCardProps): ReactElement {
+  const { runtimeMode } = useRuntimeContext();
   const client = props.client;
   const pages = props.pages ?? EMPTY_PAGES;
   const [presets, setPresets] = useState<readonly TemplateSummaryView[] | null>(null);
@@ -158,8 +160,9 @@ export function TemplateSwapCard(props: TemplateSwapCardProps): ReactElement {
     });
   }, [client, copyFrom, copyTo, reload]);
 
-  // 桌面壳才有的能力：浏览器 / Playwright 里没有桥，按钮不渲染。
-  const canReveal = typeof window !== 'undefined' && window.psbDesktop !== undefined;
+  // 桌面壳才有的能力：浏览器 / Playwright / server 模式不渲染。
+  const canReveal =
+    runtimeMode !== 'server' && typeof window !== 'undefined' && window.psbDesktop !== undefined;
   const reveal = useCallback((templateId: string): void => {
     void window.psbDesktop?.revealInFolder(`templates/${templateId}`).catch(() => undefined);
   }, []);

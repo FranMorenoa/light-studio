@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { SurfaceCard } from '@psb/ui-kit';
 import type { MigrationInspection, MigrationInspectionEntry } from '@psb/project-io';
 import type { StudioClient } from '../../data/client.js';
+import { useRuntimeContext } from '../../data/runtime-context.js';
 import type { SiteView } from '../../data/types.js';
 import { blockText } from '../page-editor/block-editor-messages.js';
 
@@ -20,6 +21,8 @@ export function BlocksStyleCard(props: {
   readonly onMigrated?: () => void;
 }): ReactElement {
   const text = blockText();
+  const { runtimeMode } = useRuntimeContext();
+  const isServer = runtimeMode === 'server';
   const isLegacyV1 =
     props.schemaVersion !== undefined
       ? props.schemaVersion === 1
@@ -30,8 +33,11 @@ export function BlocksStyleCard(props: {
   const [scene, setScene] = useState<MigrationInspection | null>(null);
   const [recoverError, setRecoverError] = useState(false);
 
-  // 打开板块与风格入口时只读检测一次（服务端 inspect 不写盘、不解锁）。
+  // 打开板块与风格入口时只读检测一次（仅桌面端；server 模式禁用 /api/migration/*）。
   useEffect(() => {
+    if (isServer) {
+      return;
+    }
     let cancelled = false;
     void props.client
       .migrationInspect()
@@ -43,11 +49,14 @@ export function BlocksStyleCard(props: {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [isServer]);
 
-  const targets = scene === null ? [] : recoveryTargets(scene);
+  const targets = isServer || scene === null ? [] : recoveryTargets(scene);
 
   const refreshScene = () => {
+    if (isServer) {
+      return;
+    }
     void props.client
       .migrationInspect()
       .then((result) => {
@@ -57,6 +66,9 @@ export function BlocksStyleCard(props: {
   };
 
   const recover = (migrationId: string) => {
+    if (isServer) {
+      return;
+    }
     setBusy(true);
     setRecoverError(false);
     void props.client
@@ -72,18 +84,24 @@ export function BlocksStyleCard(props: {
 
   return (
     <SurfaceCard title={text.style}>
-      <p>
-        {props.site.styleFamily?.id === 'black-gold'
-          ? '黑金'
-          : (props.site.styleFamily?.id ??
-            (isLegacyV1 ? (props.site.preset ?? text.unknown) : text.noDefaultStyleFamily))}
-      </p>
-      <a href="#/pages">{text.openPages}</a>
-      {isLegacyV1 ? (
-        <div>
-          <p>{text.upgradeHint}</p>
+      <div className="psb-style-family-card">
+        <p className="psb-style-family-value">
+          {props.site.styleFamily?.id === 'black-gold'
+            ? '黑金'
+            : (props.site.styleFamily?.id ??
+              (isLegacyV1 ? (props.site.preset ?? text.unknown) : text.noDefaultStyleFamily))}
+        </p>
+        <div className="psb-style-family-actions">
+          <a className="psb-button psb-button--secondary psb-button--sm" href="#/pages">
+            {text.openPages}
+          </a>
+        </div>
+      </div>
+      {!isServer && isLegacyV1 ? (
+        <div className="psb-style-migration-box">
+          <p className="psb-hint">{text.upgradeHint}</p>
           <button
-            className="psb-button"
+            className="psb-button psb-button--secondary psb-button--sm"
             type="button"
             disabled={busy}
             onClick={() => {
@@ -108,48 +126,55 @@ export function BlocksStyleCard(props: {
           </button>
         </div>
       ) : null}
-      {plan === null ? null : (
-        <div role="group" aria-label={text.confirmUpgrade}>
+      {!isServer && plan !== null ? (
+        <div className="psb-style-migration-box" role="group" aria-label={text.confirmUpgrade}>
           <p>
             {text.page} {plan.pages} · {text.blocks} {plan.modules}
           </p>
-          <p>{text.upgradeHint}</p>
-          <button
-            className="psb-button"
-            type="button"
-            disabled={busy}
-            onClick={() => {
-              setBusy(true);
-              setFailed(false);
-              void props.client
-                .applyMigration(plan.id)
-                .then((result) => {
-                  if (result.ok) {
-                    setPlan(null);
-                    props.onMigrated?.();
-                  } else setFailed(true);
-                })
-                .catch(() => setFailed(true))
-                .finally(() => setBusy(false));
-            }}
-          >
-            {text.confirmUpgrade}
-          </button>
-          <button
-            className="psb-button"
-            type="button"
-            disabled={busy}
-            onClick={() => setPlan(null)}
-          >
-            {text.cancel}
-          </button>
+          <p className="psb-hint">{text.upgradeHint}</p>
+          <div className="psb-style-migration-actions">
+            <button
+              className="psb-button psb-button--primary psb-button--sm"
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setBusy(true);
+                setFailed(false);
+                void props.client
+                  .applyMigration(plan.id)
+                  .then((result) => {
+                    if (result.ok) {
+                      setPlan(null);
+                      props.onMigrated?.();
+                    } else setFailed(true);
+                  })
+                  .catch(() => setFailed(true))
+                  .finally(() => setBusy(false));
+              }}
+            >
+              {text.confirmUpgrade}
+            </button>
+            <button
+              className="psb-button psb-button--subtle psb-button--sm"
+              type="button"
+              disabled={busy}
+              onClick={() => setPlan(null)}
+            >
+              {text.cancel}
+            </button>
+          </div>
         </div>
-      )}
+      ) : null}
       {failed ? <p role="alert">{text.failed}</p> : null}
       {targets.length > 0 ? (
-        <div role="group" aria-label={text.recoveryFound}>
+        <div className="psb-style-migration-box" role="group" aria-label={text.recoveryFound}>
           <p>{text.recoveryFound}</p>
-          <button className="psb-button" type="button" disabled={busy} onClick={refreshScene}>
+          <button
+            className="psb-button psb-button--secondary psb-button--sm"
+            type="button"
+            disabled={busy}
+            onClick={refreshScene}
+          >
             {text.recoveryCheck}
           </button>
           {targets.map((entry) => (
@@ -168,7 +193,7 @@ export function BlocksStyleCard(props: {
               ) : null}
               {entry.verdict === 'conflict' ? null : (
                 <button
-                  className="psb-button"
+                  className="psb-button psb-button--secondary psb-button--sm"
                   type="button"
                   disabled={busy}
                   onClick={() => recover(entry.migrationId)}

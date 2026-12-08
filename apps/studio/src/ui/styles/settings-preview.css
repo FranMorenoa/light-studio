@@ -6,12 +6,119 @@
   min-width: 0;
 }
 
+.psb-settings-page a.psb-button,
+.psb-preview-page a.psb-button {
+  text-decoration: none;
+}
+
 .psb-settings-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr);
   gap: 16px;
   align-items: start;
   min-width: 0;
+}
+
+.psb-settings-column {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.psb-settings-theme-card {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.psb-settings-theme-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--psb-line-soft);
+}
+
+.psb-style-family-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.psb-style-family-value {
+  margin: 0;
+  color: var(--psb-text);
+  font-size: var(--psb-text-compact);
+  font-weight: var(--psb-weight-medium);
+}
+
+.psb-style-family-actions,
+.psb-style-migration-actions,
+.psb-settings-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.psb-style-family-actions {
+  margin-top: 0;
+}
+
+.psb-style-migration-box {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--psb-line-soft);
+}
+
+.psb-settings-ai-wrap {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.psb-settings-ai-pre {
+  margin: 0;
+  padding: 12px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  color: var(--psb-text);
+  background-color: var(--psb-bg);
+  border: 1px solid var(--psb-line-soft);
+  border-radius: var(--psb-radius-sm);
+  font-family: var(--psb-font-mono);
+  font-size: var(--psb-text-note);
+  line-height: var(--psb-leading-body);
+}
+
+.psb-backup-card {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.psb-backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.psb-backup-receipt {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  background-color: var(--psb-bg);
+  border: 1px solid var(--psb-line-soft);
+  border-radius: var(--psb-radius-sm);
 }
 
 .psb-fact-list {
@@ -481,7 +588,7 @@
   text-align: center;
 }
 
-@container (max-width: 819px) {
+@container (max-width: 920px) {
   .psb-settings-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -580,11 +687,89 @@
   max-width: 390px;
 }
 
-/* 发布面板 */
+/* 发布面板：三步分层（1 检查 → 2 正式发布 → 3 检查并导出 ZIP） */
 .psb-publish-panel {
   display: grid;
   gap: 14px;
   min-width: 0;
+}
+
+.psb-publish-step {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--psb-line-soft);
+}
+
+.psb-publish-step-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.psb-publish-step-title {
+  margin: 0;
+  color: var(--psb-text);
+  font-size: var(--psb-text-compact);
+  font-weight: var(--psb-weight-medium);
+  letter-spacing: 0.02em;
+}
+
+.psb-publish-rollback {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  background-color: var(--psb-bg);
+  border: 1px solid var(--psb-line-soft);
+  border-radius: var(--psb-radius-sm);
+}
+
+.psb-publish-rollback-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.psb-publish-rollback-title {
+  margin: 0 0 2px;
+  color: var(--psb-text);
+  font-size: var(--psb-text-compact);
+  font-weight: var(--psb-weight-medium);
+}
+
+.psb-publish-rollback-done {
+  display: grid;
+  gap: 8px;
+}
+
+.psb-rollback-releases {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.psb-rollback-release-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  background-color: var(--psb-surface);
+  border: 1px solid var(--psb-line-soft);
+  border-radius: var(--psb-radius-sm);
+}
+
+.psb-rollback-release-item code {
+  font-family: var(--psb-font-mono);
+  font-size: var(--psb-text-caption);
+  overflow-wrap: anywhere;
 }
 
 .psb-publish-meta {
@@ -845,5 +1030,19 @@
 
   .psb-preview-viewport {
     min-height: 360px;
+  }
+}
+
+@media (max-width: 1220px) {
+  .psb-preview-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .psb-preview-viewport {
+    min-height: 360px;
+  }
+
+  .psb-settings-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

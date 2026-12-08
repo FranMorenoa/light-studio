@@ -5,19 +5,19 @@
   flex-direction: column;
   gap: var(--space-2);
   margin: 0;
-  padding: 0 var(--space-3) 0 0;
+  padding: var(--space-3);
   list-style: none;
 }
 
 .psb-nav-entry {
   display: grid;
-  grid-template-columns: 24px 32px minmax(0, 1fr) auto auto;
+  grid-template-columns: 24px 32px minmax(0, 1fr) minmax(220px, 320px) auto;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2);
-  background-color: var(--psb-surface);
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--psb-surface-raised);
   border: 1px solid var(--psb-line-soft);
-  border-radius: var(--radius-sm, 4px);
+  border-radius: var(--psb-radius-sm, 4px);
 }
 
 .psb-nav-entry.is-drop-target {
@@ -35,6 +35,7 @@
   font-size: var(--psb-text-note);
   color: var(--psb-text-muted);
   text-align: center;
+  font-family: var(--psb-font-mono);
 }
 
 /* 标题与地址同一列上下排（分列显示，不粘连）。 */
@@ -56,6 +57,7 @@
 }
 
 .psb-nav-entry-hint {
+  margin-left: 6px;
   font-size: var(--psb-text-caption);
   font-style: normal;
   color: var(--psb-text-subtle);
@@ -68,17 +70,17 @@
   overflow-wrap: anywhere;
 }
 
-/* 各语言 label 两列；语言更多时自动加列。 */
 .psb-nav-entry-labels {
   display: grid;
-  grid-template-columns: repeat(2, minmax(120px, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
+  min-width: 0;
 }
 
 .psb-nav-entry-label {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 6px;
   min-width: 0;
   font-size: var(--psb-text-caption);
   color: var(--psb-text-subtle);
@@ -88,13 +90,37 @@
   font-size: var(--psb-text-compact);
 }
 
+.psb-nav-label-tab[aria-pressed='true'] {
+  color: var(--psb-accent);
+  background-color: var(--psb-accent-dim);
+  border-color: var(--psb-accent-line);
+}
+
 .psb-nav-entry-actions {
   display: flex;
-  gap: var(--space-1, 4px);
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.psb-nav-action-btn {
+  border-color: var(--psb-line);
+  background-color: var(--psb-surface);
+}
+
+.psb-nav-action-btn:hover:not(:disabled) {
+  border-color: var(--psb-line-strong);
+  background-color: var(--psb-hover);
+}
+
+.psb-nav-action-btn--remove:hover:not(:disabled) {
+  color: var(--psb-danger);
+  border-color: var(--psb-danger-line);
+  background-color: var(--psb-danger-dim);
 }
 
 .psb-nav-editor-add {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
@@ -108,7 +134,7 @@
 }
 
 .psb-nav-editor-add > select {
-  flex: 1;
+  flex: 1 1 200px;
   min-width: 0;
 }
 

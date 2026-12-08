@@ -1,26 +1,23 @@
 /**
- * 作品编辑页的容器：取数（`getWorkContent`）→ 组装媒体列（素材 + 使用位置 +
- * 单图作品缩略图条）→ 交给纯展示层（WorkEditorView）→ 保存（`saveWork`，
- * 服务端走 `.lock`）→ 成功后通知外层刷新全局状态。
- *
- * 界面层不碰 fs / git（ARCHITECTURE.md §11.1）：frontmatter 与正文只以接口
- * 载荷的形态经过这里；标题取 frontmatter 的 `title` 字段（缺失显示空串，
- * 让用户补上而不是报错挡门）。素材接口没有 EXIF 字段，媒体列只展示现有
- * 尺寸 / 格式 / 文件 / 校验和（见 WorkEditorView）。
- *
- * 未保存离开：有脏改动时拦截文档层的同源 hash 链接（侧栏、返回、缩略图条都
- * 走这里），三选一交给 ConfirmDialog；关窗走原生 beforeunload。保存并离开
- * 失败则留在本页，原因由保存条展示。
+ * 作品编辑页的容器：取数（`getWorkContent` + `library` + `state`）→ 组装媒体列 →
+ * 纯展示层（WorkEditorView）→ 保存（`saveWork`，含 title / body / text / customFields）→
+ * 成功后通知外层刷新全局状态。
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 
 import { uiLanguage, type StudioLang } from '../../app/messages.js';
 import { useStudioClient } from '../../data/context.js';
-import type { AssetSummaryView, AssetUsageView, WorkSummaryView } from '../../data/types.js';
+import type {
+  AssetSummaryView,
+  AssetUsageView,
+  Localized,
+  WorkSummaryView,
+} from '../../data/types.js';
 import { countGraphemes, TITLE_LIMIT } from '../../app/title.js';
 import { WorkEditorView } from './WorkEditorView.js';
 import type {
+  CustomFieldItem,
   WorkEditorMedia,
   WorkEditorStripItem,
   WorkEditorUsageRef,
@@ -50,6 +47,63 @@ function readAssetId(frontMatter: Readonly<Record<string, unknown>>): string | n
   return typeof assetId === 'string' ? assetId : null;
 }
 
+function readLocalizedMap(frontMatter: Readonly<Record<string, unknown>>): Record<string, string> {
+  const raw = frontMatter['text'];
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    return {};
+  }
+  const map: Record<string, string> = {};
+  for (const [key, val] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof val === 'string') {
+      map[key] = val;
+    }
+  }
+  return map;
+}
+
+function readCustomFields(frontMatter: Readonly<Record<string, unknown>>): CustomFieldItem[] {
+  const raw = frontMatter['customFields'];
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+  const result: CustomFieldItem[] = [];
+  for (const entry of raw) {
+    if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) {
+      continue;
+    }
+    const record = entry as Record<string, unknown>;
+    result.push({
+      key: typeof record['key'] === 'string' ? record['key'] : '',
+      label: typeof record['label'] === 'string' ? record['label'] : '',
+      value: typeof record['value'] === 'string' ? record['value'] : '',
+    });
+  }
+  return result;
+}
+
+function pickSourceText(map: Readonly<Record<string, string>>, locale: string): string {
+  const direct = map[locale];
+  if (typeof direct === 'string') {
+    return direct;
+  }
+  for (const val of Object.values(map)) {
+    if (typeof val === 'string') {
+      return val;
+    }
+  }
+  return '';
+}
+
+function customFieldsEqual(a: readonly CustomFieldItem[], b: readonly CustomFieldItem[]): boolean {
+  if (a.length !== b.length) {
+    return false;
+  }
+  return a.every(
+    (item, idx) =>
+      item.key === b[idx]?.key && item.label === b[idx]?.label && item.value === b[idx]?.value,
+  );
+}
+
 type ReadyState = Extract<WorkEditorViewState, { status: 'ready' }>;
 
 interface LibraryIndex {
@@ -63,17 +117,19 @@ export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
   const client = useStudioClient();
   const [state, setState] = useState<WorkEditorViewState>({ status: 'loading' });
   const [assetId, setAssetId] = useState<string | null>(null);
+  const [sourceLocale, setSourceLocale] = useState('zh-CN');
+  const [textMap, setTextMap] = useState<Readonly<Record<string, string>>>({});
+  const textMapRef = useRef<Readonly<Record<string, string>>>({});
+  const [stateAssets, setStateAssets] = useState<readonly AssetSummaryView[]>([]);
   const [index, setIndex] = useState<LibraryIndex>(EMPTY_INDEX);
   const [pendingHash, setPendingHash] = useState<string | null>(null);
   const leaveTargetRef = useRef<string | null>(null);
 
   useEffect(() => {
     let alive = true;
-    // 复位到读取中不在这里同步做（react-hooks/set-state-in-effect）：
-    // StudioApp 用 key=<workId> 渲染本组件，换作品就是重挂载，初始态自然是 loading。
     void client.getWorkContent(props.workId).then((result) => {
       if (!alive) {
-        return; // 路由已切走 / 换了作品：过期响应不落地
+        return;
       }
       if (!result.ok) {
         setState({
@@ -84,13 +140,22 @@ export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
         return;
       }
       const title = readTitle(result.value.frontmatter);
+      const loadedTextMap = readLocalizedMap(result.value.frontmatter);
+      const loadedCustomFields = readCustomFields(result.value.frontmatter);
+      const initialText = pickSourceText(loadedTextMap, 'zh-CN');
       setAssetId(readAssetId(result.value.frontmatter));
+      textMapRef.current = loadedTextMap;
+      setTextMap(loadedTextMap);
       setState({
         status: 'ready',
         title,
         body: result.value.body,
+        textValue: initialText,
+        customFields: loadedCustomFields,
         savedTitle: title,
         savedBody: result.value.body,
+        savedTextValue: initialText,
+        savedCustomFields: loadedCustomFields,
         saving: false,
         outcome: null,
       });
@@ -100,8 +165,6 @@ export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
     };
   }, [client, props.workId]);
 
-  // 使用位置 / 单图作品缩略图条一次取齐（与作品列表同一个 `/api/library` 投影）；
-  // 取不到只影响媒体列，不挡编辑与保存。
   useEffect(() => {
     let cancelled = false;
     void client.library().then((result) => {
@@ -117,6 +180,28 @@ export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
         }
       });
       setIndex({ usageByAssetId, assetBySingleWorkId });
+    });
+    void client.state().then((result) => {
+      if (cancelled || !result.ok) {
+        return;
+      }
+      const locale = result.value.project.site.sourceLocale;
+      setSourceLocale(locale);
+      setStateAssets(result.value.assets ?? []);
+      setState((current) => {
+        if (current.status !== 'ready') {
+          return current;
+        }
+        const resolved = textMapRef.current[locale];
+        if (typeof resolved === 'string' && current.textValue === current.savedTextValue) {
+          return {
+            ...current,
+            textValue: resolved,
+            savedTextValue: resolved,
+          };
+        }
+        return current;
+      });
     });
     return () => {
       cancelled = true;
@@ -135,6 +220,15 @@ export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
     (body: string): void => patchReady((current) => ({ ...current, body })),
     [patchReady],
   );
+  const onTextChange = useCallback(
+    (textValue: string): void => patchReady((current) => ({ ...current, textValue })),
+    [patchReady],
+  );
+  const onCustomFieldsChange = useCallback(
+    (customFields: readonly CustomFieldItem[]): void =>
+      patchReady((current) => ({ ...current, customFields })),
+    [patchReady],
+  );
 
   const onSave = useCallback((): void => {
     if (state.status !== 'ready' || state.saving) {
@@ -144,14 +238,36 @@ export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
       return; // I-03：超限不自动截断，也不提交
     }
     const { title, body } = state;
+    const textValue = state.textValue ?? '';
+    const customFields = state.customFields ?? [];
+    const nextText: Localized<string> = {
+      ...textMap,
+      [sourceLocale]: textValue,
+    };
+    const nextCustomFields = customFields.map((field) => ({
+      key: field.key,
+      label: field.label,
+      value: field.value,
+    }));
+    const patch: Record<string, unknown> = {
+      title,
+      body,
+      text: nextText,
+      customFields: nextCustomFields,
+    };
     patchReady((current) => ({ ...current, saving: true }));
-    void client.saveWork(props.workId, { title, body }).then((result) => {
+    void client.saveWork(props.workId, patch).then((result) => {
       if (result.ok) {
+        const updatedMap = { ...textMap, [sourceLocale]: textValue };
+        textMapRef.current = updatedMap;
+        setTextMap(updatedMap);
         patchReady((current) => ({
           ...current,
           saving: false,
           savedTitle: title,
           savedBody: body,
+          savedTextValue: textValue,
+          savedCustomFields: nextCustomFields,
           outcome: { kind: 'saved' },
           savedAt: clockTime(),
         }));
@@ -176,11 +292,14 @@ export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
         }));
       }
     });
-  }, [client, patchReady, props, state]);
+  }, [client, patchReady, props, sourceLocale, state, textMap]);
 
   const dirty =
     state.status === 'ready' &&
-    (state.title !== state.savedTitle || state.body !== state.savedBody);
+    (state.title !== state.savedTitle ||
+      state.body !== state.savedBody ||
+      (state.textValue ?? '') !== (state.savedTextValue ?? '') ||
+      !customFieldsEqual(state.customFields ?? [], state.savedCustomFields ?? []));
 
   useEffect(() => {
     if (!dirty) {
@@ -258,14 +377,26 @@ export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
     onSave();
   }, [onSave, pendingHash, state]);
 
+  const mergedAssets = useMemo((): readonly AssetSummaryView[] => {
+    const propAssets = props.assets ?? [];
+    if (stateAssets.length === 0) {
+      return propAssets;
+    }
+    const byId = new Map(stateAssets.map((asset) => [asset.id, asset]));
+    return propAssets.map((asset) => ({ ...asset, ...(byId.get(asset.id) ?? {}) }));
+  }, [props.assets, stateAssets]);
+
   return (
     <WorkEditorView
       lang={props.lang ?? uiLanguage()}
+      sourceLocale={sourceLocale}
       state={state}
-      media={buildMedia(props, state, assetId, index)}
+      media={buildMedia(props.workId, props.works ?? [], mergedAssets, state, assetId, index)}
       leaveOpen={pendingHash !== null}
       onTitleChange={onTitleChange}
       onBodyChange={onBodyChange}
+      onTextChange={onTextChange}
+      onCustomFieldsChange={onCustomFieldsChange}
       onSave={onSave}
       onLeaveStay={onLeaveStay}
       onLeaveDiscard={onLeaveDiscard}
@@ -275,13 +406,13 @@ export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
 }
 
 function buildMedia(
-  props: WorkEditorPageProps,
+  currentWorkId: string,
+  works: readonly WorkSummaryView[],
+  assets: readonly AssetSummaryView[],
   state: WorkEditorViewState,
   assetId: string | null,
   index: LibraryIndex,
 ): WorkEditorMedia {
-  const works = props.works ?? [];
-  const assets = props.assets ?? [];
   const assetById = new Map(assets.map((asset) => [asset.id, asset]));
   const titleById = new Map(works.map((work) => [work.id, work.title]));
 
@@ -298,11 +429,11 @@ function buildMedia(
       workId: work.id,
       title: work.title,
       assetId: index.assetBySingleWorkId[work.id] ?? null,
-      current: work.id === props.workId,
+      current: work.id === currentWorkId,
     }));
   if (!strip.some((item) => item.current)) {
     strip.unshift({
-      workId: props.workId,
+      workId: currentWorkId,
       title: state.status === 'ready' ? state.title : '',
       assetId: currentAsset?.id ?? null,
       current: true,
@@ -320,6 +451,12 @@ function buildMedia(
             mime: currentAsset.mime,
             path: currentAsset.path,
             sha256: currentAsset.sha256,
+            ...(currentAsset.exif === undefined ? {} : { exif: currentAsset.exif }),
+            ...(currentAsset.params === undefined ? {} : { params: currentAsset.params }),
+            ...(currentAsset.locationName === undefined
+              ? {}
+              : { locationName: currentAsset.locationName }),
+            ...(currentAsset.text === undefined ? {} : { assetText: currentAsset.text }),
           },
     strip,
     usages,

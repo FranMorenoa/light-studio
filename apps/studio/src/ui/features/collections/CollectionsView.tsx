@@ -26,6 +26,7 @@ import {
 } from '@psb/ui-kit';
 
 import { errorKindLabels, interpolate, messages } from '../../app/messages.js';
+import { workEditorHash } from '../../app/router.js';
 import type { ErrorKind } from '../../data/types.js';
 import type { CollectionTreeRow } from './collections-model.js';
 import { workLabel } from './collections-model.js';
@@ -454,7 +455,9 @@ function CollectionDetail(props: {
           <ul className="psb-collections-work-list">
             {props.selected.workIds.map((workId) => (
               <li className="psb-collection-work" key={workId}>
-                {workLabel(props.works, workId)}
+                <a className="psb-collection-work-link" href={workEditorHash(workId)}>
+                  {workLabel(props.works, workId)}
+                </a>
               </li>
             ))}
           </ul>

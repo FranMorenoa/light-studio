@@ -4,7 +4,8 @@
  *
  * 真相源只有 `Project.navigation`（构建与检查都从它派生）；页面 frontmatter 的
  * `inNavigation` 是服务端保存时回写的镜像（ADR-0057 §2.2-4），编辑器不碰页面文件。
- * `label` 的空串值在补丁里省略该语言键（构建时缺语言回退 sourceLocale，D-021）。
+ * `label` 的空串值在补丁里省略该语言键（构建时缺语言回退 sourceLocale，D-021）；
+ * 若源语言留空且传入了 `fallbackTitles` / `sourceLocale`，保存时自动回退到页面原标题。
  */
 import type { Localized } from '../../data/types.js';
 
@@ -19,6 +20,11 @@ export interface NavigationSourceEntry {
 export interface NavigationEntryDraft {
   readonly pageId: string;
   readonly label: Record<string, string>;
+}
+
+export interface BuildNavigationPatchOptions {
+  readonly sourceLocale?: string;
+  readonly fallbackTitles?: Readonly<Record<string, string>>;
 }
 
 /** 读入：按 order 升序、同 order 按出现顺序（Array.prototype.sort 稳定）排成草稿。 */
@@ -92,18 +98,40 @@ export function updateEntryLabel(
   );
 }
 
-/** 保存补丁：槽位 order 按数组下标归一（0..n-1），label 省略空串语言键。 */
+/**
+ * 保存补丁：槽位 order 按数组下标归一（0..n-1），label 省略空串语言键。
+ * 若源语言留空且提供了页面原标题回退映射，保存时自动填充为页面原标题。
+ */
 export function buildNavigationPatch(
   entries: readonly NavigationEntryDraft[],
+  options?: BuildNavigationPatchOptions,
 ): readonly { pageId: string; label: Record<string, string>; order: number }[] {
-  return entries.map((entry, index) => ({
-    pageId: entry.pageId,
-    label: omitEmptyValues(entry.label),
-    order: index,
-  }));
+  const sourceLocale = options?.sourceLocale;
+  const fallbackTitles = options?.fallbackTitles;
+  return entries.map((entry, index) => {
+    const label = omitEmptyValues(entry.label);
+    if (
+      sourceLocale !== undefined &&
+      fallbackTitles !== undefined &&
+      (label[sourceLocale] ?? '').trim() === ''
+    ) {
+      const fallback = fallbackTitles[entry.pageId]?.trim();
+      if (fallback !== undefined && fallback !== '') {
+        label[sourceLocale] = fallback;
+      }
+    }
+    return {
+      pageId: entry.pageId,
+      label,
+      order: index,
+    };
+  });
 }
 
-/** 源语言的显示文字是否全部非空（保存前校验；空串 = 该条目在站点上没名字）。 */
+/**
+ * 源语言的显示文字是否为空或缺失（保留导出以维持向后兼容；
+ * UI 已改为非阻塞占位提示，保存时自动回退为页面原标题）。
+ */
 export function hasMissingSourceLabel(
   entries: readonly NavigationEntryDraft[],
   sourceLocale: string,

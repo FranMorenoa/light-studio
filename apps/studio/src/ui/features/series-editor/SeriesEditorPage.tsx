@@ -1,23 +1,18 @@
 /**
- * 组照编辑页的容器：取数（`getWorkContent`）→ 纯展示层（SeriesEditorView）→
- * 保存（`saveWork`，成员顺序 / 封面 / 标题一个补丁走 `POST /api/save`）→
- * 解散（`deleteWork`，`POST /api/content/work/:id/delete`）→ 成功后通知外层。
- *
- * 草稿运算全部在 series-editor-model（纯函数）；界面不发非法补丁——成员至少留
- * 一张、移出封面成员时封面回落「跟随首张」（data-model.md I-06 / M04-R02），
- * 服务端 schema 与检查器仍是最终权威。
- *
- * 未保存离开与单图编辑页同款：有脏改动时拦截文档层的同源 hash 链接，三选一
- * 交给 ConfirmDialog；关窗走原生 beforeunload。保存并离开失败则留在本页。
+ * 组照编辑页的容器：取数（`getWorkContent` + `state`）→ 纯展示层（SeriesEditorView）→
+ * 保存（`saveWork`，成员顺序 / 封面 / 标题 / sceneNotes / customFields 增量走 `POST /api/save`）→
+ * 解散（`deleteWork`）→ 成功后通知外层。
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 
 import { countGraphemes, TITLE_LIMIT } from '../../app/title.js';
 import { useStudioClient } from '../../data/context.js';
+import type { AssetSummaryView } from '../../data/types.js';
 import { SeriesEditorView } from './SeriesEditorView.js';
 import type {
   DissolveState,
+  SeriesAssetInfo,
   SeriesEditorViewState,
   SeriesSaveOutcome,
 } from './SeriesEditorView.js';
@@ -29,17 +24,19 @@ import {
   moveMember,
   removeMember,
   setCover,
+  setCustomFields,
+  setSceneNote,
 } from './series-editor-model.js';
-import type { MemberMove } from './series-editor-model.js';
+import type { MemberMove, SeriesCustomField } from './series-editor-model.js';
 
 export interface SeriesEditorPageProps {
   /** 作品 id（路由 `#/works/<id>` 的第二段）。 */
   readonly workId: string;
-  /** 素材列表（`/api/state` 的 assets 投影），成员 id 翻标题用。 */
-  readonly assets: readonly { readonly id: string; readonly title: string }[];
+  /** 素材列表（`/api/state` 的 assets 投影），成员 id 翻标题与 EXIF 用。 */
+  readonly assets: readonly SeriesAssetInfo[];
   /** 保存成功后通知外层（StudioApp 重拉 /api/state，列表标题与计数跟着变）。 */
   readonly onSaved?: () => void;
-  /** 解散成功后通知外层（StudioApp 回作品列表并落焦相邻作品，:354 口径）。 */
+  /** 解散成功后通知外层（StudioApp 回作品列表并落焦相邻作品）。 */
   readonly onDissolved?: (workId: string) => void;
 }
 
@@ -48,16 +45,16 @@ type ReadyState = Extract<SeriesEditorViewState, { status: 'ready' }>;
 export function SeriesEditorPage(props: SeriesEditorPageProps): ReactElement {
   const client = useStudioClient();
   const [state, setState] = useState<SeriesEditorViewState>({ status: 'loading' });
+  const [stateAssets, setStateAssets] = useState<readonly AssetSummaryView[]>([]);
+  const [sourceLocale, setSourceLocale] = useState('zh-CN');
   const [pendingHash, setPendingHash] = useState<string | null>(null);
   const leaveTargetRef = useRef<string | null>(null);
 
   useEffect(() => {
     let alive = true;
-    // 复位到读取中不在这里同步做（react-hooks/set-state-in-effect）：
-    // StudioApp 用 key=<workId> 渲染本组件，换作品就是重挂载，初始态自然是 loading。
     void client.getWorkContent(props.workId).then((result) => {
       if (!alive) {
-        return; // 路由已切走 / 换了作品：过期响应不落地
+        return;
       }
       if (!result.ok) {
         setState({
@@ -69,7 +66,6 @@ export function SeriesEditorPage(props: SeriesEditorPageProps): ReactElement {
       }
       const draft = draftFromWorkContent(result.value);
       if (draft === null) {
-        // 路由层只把 kind=series 的作品送到这里；直改地址栏闯进来给 schema 错。
         setState({ status: 'loadFailed', errorKind: 'schema' });
         return;
       }
@@ -81,6 +77,13 @@ export function SeriesEditorPage(props: SeriesEditorPageProps): ReactElement {
         outcome: null,
         dissolve: { phase: 'idle' },
       });
+    });
+    void client.state().then((result) => {
+      if (!alive || !result.ok) {
+        return;
+      }
+      setSourceLocale(result.value.project.site.sourceLocale);
+      setStateAssets(result.value.assets ?? []);
     });
     return () => {
       alive = false;
@@ -120,6 +123,18 @@ export function SeriesEditorPage(props: SeriesEditorPageProps): ReactElement {
   const onRemoveMember = useCallback(
     (id: string): void =>
       patchReady((current) => ({ ...current, draft: removeMember(current.draft, id) })),
+    [patchReady],
+  );
+
+  const onSceneNoteChange = useCallback(
+    (assetId: string, note: string): void =>
+      patchReady((current) => ({ ...current, draft: setSceneNote(current.draft, assetId, note) })),
+    [patchReady],
+  );
+
+  const onCustomFieldsChange = useCallback(
+    (fields: readonly SeriesCustomField[]): void =>
+      patchReady((current) => ({ ...current, draft: setCustomFields(current.draft, fields) })),
     [patchReady],
   );
 
@@ -235,7 +250,7 @@ export function SeriesEditorPage(props: SeriesEditorPageProps): ReactElement {
       return;
     }
     if (state.status === 'ready' && countGraphemes(state.draft.title) > TITLE_LIMIT) {
-      setPendingHash(null); // 超限先回去改标题；字段错误已经给出原因
+      setPendingHash(null);
       return;
     }
     leaveTargetRef.current = pendingHash;
@@ -283,13 +298,23 @@ export function SeriesEditorPage(props: SeriesEditorPageProps): ReactElement {
     });
   }, [client, patchReady, props, state]);
 
+  const mergedAssets = useMemo((): readonly SeriesAssetInfo[] => {
+    if (stateAssets.length === 0) {
+      return props.assets;
+    }
+    const byId = new Map(stateAssets.map((asset) => [asset.id, asset]));
+    return props.assets.map((asset) => ({ ...asset, ...(byId.get(asset.id) ?? {}) }));
+  }, [props.assets, stateAssets]);
+
   return (
     <SeriesEditorView
-      assets={props.assets}
+      assets={mergedAssets}
+      sourceLocale={sourceLocale}
       leaveOpen={pendingHash !== null}
       onArmDissolve={onArmDissolve}
       onCancelDissolve={onCancelDissolve}
       onCoverFollowsFirst={onCoverFollowsFirst}
+      onCustomFieldsChange={onCustomFieldsChange}
       onDissolve={onDissolve}
       onLeaveDiscard={onLeaveDiscard}
       onLeaveSave={onLeaveSave}
@@ -297,6 +322,7 @@ export function SeriesEditorPage(props: SeriesEditorPageProps): ReactElement {
       onMoveMember={onMoveMember}
       onRemoveMember={onRemoveMember}
       onSave={onSave}
+      onSceneNoteChange={onSceneNoteChange}
       onSetCover={onSetCover}
       onTitleChange={onTitleChange}
       state={state}
