@@ -1,5 +1,6 @@
 import type { BlockPageView } from '@psb/compose';
 import type {
+  AssetArtifactFile,
   BlockResourceView,
   ComposedImage,
   Diagnostic,
@@ -13,6 +14,7 @@ import type { BlockBundle } from '@psb/templates';
 import {
   prepareBlockMarkup,
   escapeBlockText,
+  type BlockRenderImageVariant,
   type BlockRenderItem,
   type BlockRenderLink,
 } from '@psb/templates/block-render';
@@ -61,20 +63,62 @@ function imageView(value: unknown): ComposedImage | undefined {
     : undefined;
 }
 
+const BLOCK_IMAGE_SIZES = '(min-width: 767px) 50vw, 100vw';
+const FORMAT_PRIORITY: Record<AssetArtifactFile['format'], number> = {
+  webp: 0,
+  jpeg: 1,
+  avif: 2,
+};
+
+function selectResponsiveFiles(files: readonly AssetArtifactFile[]): readonly AssetArtifactFile[] {
+  const byWidth = new Map<number, AssetArtifactFile>();
+  for (const file of files) {
+    const current = byWidth.get(file.w);
+    if (current === undefined || FORMAT_PRIORITY[file.format] < FORMAT_PRIORITY[current.format]) {
+      byWidth.set(file.w, file);
+    }
+  }
+  return [...byWidth.values()].sort((left, right) => left.w - right.w);
+}
+
+function publicExif(exif: ComposedImage['exif']): ComposedImage['exif'] {
+  if (exif === undefined || exif === null) {
+    return exif;
+  }
+  return {
+    capturedAt: exif.capturedAt,
+    camera: exif.camera,
+    lens: exif.lens,
+    focalLength: exif.focalLength,
+    aperture: exif.aperture,
+    shutter: exif.shutter,
+    iso: exif.iso,
+    location: null,
+    readOk: exif.readOk,
+  };
+}
+
 function contentItems(
   value: unknown,
-): Array<{ image: ComposedImage; title: string; href?: string }> {
+): Array<{ image: ComposedImage; title: string; href?: string; sceneNote?: string }> {
   const image = imageView(value);
   if (image !== undefined) return [{ image, title: image.alt }];
   if (Array.isArray(value)) return value.flatMap(contentItems);
   const entry = record(value);
   if (entry === undefined) return [];
-  if (Array.isArray(entry['images']))
-    return entry['images'].flatMap(contentItems).map((item) => ({
-      ...item,
-      title: typeof entry['title'] === 'string' ? entry['title'] : item.title,
-      ...(typeof entry['href'] === 'string' ? { href: entry['href'] } : {}),
-    }));
+  if (Array.isArray(entry['images'])) {
+    const sceneNotes = record(entry['sceneNotes']);
+    return entry['images'].flatMap(contentItems).map((item) => {
+      const rawNote = sceneNotes?.[item.image.assetId];
+      const sceneNote = typeof rawNote === 'string' ? rawNote : item.sceneNote;
+      return {
+        ...item,
+        title: typeof entry['title'] === 'string' ? entry['title'] : item.title,
+        ...(typeof entry['href'] === 'string' ? { href: entry['href'] } : {}),
+        ...(sceneNote === undefined ? {} : { sceneNote }),
+      };
+    });
+  }
   return ['members', 'cover'].flatMap((key) => contentItems(entry[key]));
 }
 
@@ -131,8 +175,21 @@ function neutralBlock(block: ResolvedBlock, page: BlockPageView): string {
   const items = Object.values(block.inputs).flatMap((input) => contentItems(input.value));
   const images = items
     .map((item) => {
-      const file = item.image.files[0];
+      const responsiveFiles = selectResponsiveFiles(item.image.files);
+      const file = responsiveFiles[0];
       if (file === undefined) throw new Error('Missing resolved image');
+      const srcsetAttr =
+        responsiveFiles.length > 1
+          ? ' srcset="' +
+            escapeBlockText(
+              responsiveFiles
+                .map((candidate) => `${blockHref(page, candidate.path)} ${candidate.w}w`)
+                .join(', '),
+            ) +
+            '" sizes="' +
+            escapeBlockText(BLOCK_IMAGE_SIZES) +
+            '"'
+          : '';
       return (
         '<figure><img src="' +
         escapeBlockText(blockHref(page, file.path)) +
@@ -140,7 +197,9 @@ function neutralBlock(block: ResolvedBlock, page: BlockPageView): string {
         item.image.width +
         '" height="' +
         item.image.height +
-        '" alt="' +
+        '"' +
+        srcsetAttr +
+        ' alt="' +
         escapeBlockText(item.image.alt) +
         '"></figure>'
       );
@@ -198,6 +257,53 @@ function neutralBlock(block: ResolvedBlock, page: BlockPageView): string {
   return '<div class="psb-neutral-content">' + text + images + links + '</div>';
 }
 
+const IMAGE_INPUT_TYPES = new Set(['works', 'collection', 'assets', 'context']);
+
+export function projectBlockRenderItems(
+  block: ResolvedBlock,
+  page: BlockPageView,
+  resource: BlockResourceView,
+): readonly BlockRenderItem[] {
+  const selected = resource.inputs.filter(
+    (contract) =>
+      (contract.role === 'content' || contract.role === 'decoration') &&
+      IMAGE_INPUT_TYPES.has(contract.type),
+  );
+  return selected
+    .flatMap((contract) => contentItems(block.inputs[contract.name]?.value))
+    .map((item) => {
+      const responsiveFiles = selectResponsiveFiles(item.image.files);
+      const primary = responsiveFiles[0];
+      if (primary === undefined) throw new Error('Missing resolved image');
+      const variants: BlockRenderImageVariant[] = responsiveFiles.map((file) => ({
+        url: blockHref(page, file.path),
+        w: file.w,
+        format: file.format,
+      }));
+      const srcset =
+        variants.length > 1
+          ? variants.map((variant) => `${variant.url} ${variant.w}w`).join(', ')
+          : undefined;
+      const sanitizedExif = publicExif(item.image.exif);
+      return {
+        image: blockHref(page, primary.path),
+        alt: item.image.alt,
+        title: item.title,
+        width: item.image.width,
+        height: item.image.height,
+        variants,
+        ...(srcset === undefined ? {} : { srcset, sizes: BLOCK_IMAGE_SIZES }),
+        ...(item.href === undefined ? {} : { href: localBlockHref(page, item.href) }),
+        ...(item.image.text === undefined ? {} : { text: item.image.text }),
+        ...(item.sceneNote === undefined ? {} : { sceneNote: item.sceneNote }),
+        ...(sanitizedExif === undefined ? {} : { exif: sanitizedExif }),
+        ...(item.image.params === undefined
+          ? {}
+          : { params: item.image.params.map((entry) => ({ ...entry })) }),
+      };
+    });
+}
+
 export function renderBlock(input: {
   readonly block: ResolvedBlock;
   readonly page: BlockPageView;
@@ -212,21 +318,10 @@ export function renderBlock(input: {
   const { block, page, bundle, sha256Hex } = input;
   const selected = bundle.resource.inputs.filter(
     (contract) =>
-      contract.role === 'content' &&
-      ['works', 'collection', 'assets', 'context'].includes(contract.type),
+      (contract.role === 'content' || contract.role === 'decoration') &&
+      IMAGE_INPUT_TYPES.has(contract.type),
   );
-  const items: BlockRenderItem[] = selected
-    .flatMap((contract) => contentItems(block.inputs[contract.name]?.value))
-    .map((item) => {
-      const file = item.image.files[0];
-      if (file === undefined) throw new Error('Missing resolved image');
-      return {
-        image: blockHref(page, file.path),
-        alt: item.image.alt,
-        title: item.title,
-        ...(item.href === undefined ? {} : { href: localBlockHref(page, item.href) }),
-      };
-    });
+  const items = [...projectBlockRenderItems(block, page, bundle.resource)];
   const text: Record<string, string> = Object.create(null) as Record<string, string>;
   const links: Record<string, string> = Object.create(null) as Record<string, string>;
   const linkLists: Record<string, BlockRenderLink[]> = Object.create(null) as Record<
@@ -267,6 +362,7 @@ export function renderBlock(input: {
   const prepared = prepareBlockMarkup(bundle.bundle, {
     instanceId: 'i-' + block.instanceId,
     items,
+    params: block.params,
     text,
     links,
     linkLists,
@@ -278,20 +374,26 @@ export function renderBlock(input: {
   const used = Object.values(bundle.files ?? {}).filter((file) =>
     prepared.value.usedUrls.includes(blockHref(page, file.path)),
   );
+  const usedUrlSet = new Set(prepared.value.usedUrls);
+  const seenImagePaths = new Set<string>();
+  const imagePaths: string[] = [];
+  for (const contract of selected) {
+    for (const entry of contentItems(block.inputs[contract.name]?.value)) {
+      for (const file of selectResponsiveFiles(entry.image.files)) {
+        if (usedUrlSet.has(blockHref(page, file.path)) && !seenImagePaths.has(file.path)) {
+          seenImagePaths.add(file.path);
+          imagePaths.push(file.path);
+        }
+      }
+    }
+  }
   return {
     ok: true,
     value: {
       html: prepared.value.html,
       resources: [css, ...used],
       styleHashes: [...prepared.value.styleHashes],
-      imagePaths: selected
-        .flatMap((contract) => contentItems(block.inputs[contract.name]?.value))
-        .flatMap((item) =>
-          item.image.files[0] &&
-          prepared.value.usedUrls.includes(blockHref(page, item.image.files[0].path))
-            ? [item.image.files[0].path]
-            : [],
-        ),
+      imagePaths,
     },
   };
 }
@@ -373,8 +475,11 @@ export function renderBlockPage(input: {
           body.push(prefix + neutralBlock(block, page) + '</section>');
           for (const item of Object.values(block.inputs).flatMap((input) =>
             contentItems(input.value),
-          ))
-            if (item.image.files[0]) imagePaths.add(item.image.files[0].path);
+          )) {
+            for (const file of selectResponsiveFiles(item.image.files)) {
+              imagePaths.add(file.path);
+            }
+          }
         } catch {
           if (purpose === 'production')
             return { ok: false, diagnostics: [diagnostic(page, block, 'resource-missing')] };

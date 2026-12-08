@@ -15,12 +15,13 @@
  */
 
 import { readdir, readFile, rm, stat } from 'node:fs/promises';
-import { extname, join, relative, resolve, sep } from 'node:path';
+import { extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import type { Dirent } from 'node:fs';
 
-import { AssetSchema, type Asset } from '@psb/core-schema';
+import { AssetSchema, type Asset, type ParamItem } from '@psb/core-schema';
 import {
   createWorkerPool,
+  extractImageExif,
   planVariants,
   readImageMeta,
   renderVariants,
@@ -383,6 +384,7 @@ async function applyInsideLock(
     if (!variantsOutcome.ok) {
       return variantsOutcome;
     }
+    const extractedExif = await extractImageExif(copyOutcome.value.path);
     const asset: Asset = {
       id: deps.newId(),
       sha256,
@@ -394,8 +396,8 @@ async function applyInsideLock(
       importedAt: deps.now().toISOString(),
       title: titleFromFileName(absPath),
       text: {},
-      exif: null,
-      params: [],
+      exif: extractedExif.exif,
+      params: [...extractedExif.params],
     };
     const parsed = AssetSchema.safeParse(asset);
     if (!parsed.success) {
@@ -461,6 +463,182 @@ async function applyInsideLock(
   return { ok: true, value: { imported: results, skipped } };
 }
 
+export interface RescanExifValue {
+  readonly scanned: number;
+  readonly updated: number;
+  readonly skipped: number;
+  readonly failed: number;
+  readonly updatedIds: readonly string[];
+}
+
+/**
+ * 老照片一键补扫相机参数（ADR-0094 / D-285，`POST /api/assets/rescan-exif`）：
+ * - 遵循 v2 写门控与产品写锁（`withWriteLock`）；
+ * - 仅补扫 `exif === null` 或 `exif.readOk === false` 且原图存在的资产；
+ * - 保留已有 `source: 'manual'` 手填参数（同键以手填优先），强制 `location: null`；
+ * - 没有任何变化时零写盘、零 Git 提交，不触发 `onFilesWritten`。
+ */
+export async function rescanAssetsExif(
+  root: string | null,
+  deps: ImportDeps,
+): Promise<ImportResult<RescanExifValue>> {
+  if (root === null) {
+    return preconditionFailure('not-a-project');
+  }
+  let document: Awaited<ReturnType<typeof readProjectDocument>>;
+  try {
+    document = await readProjectDocument(root);
+  } catch (error) {
+    return ioFailure(error);
+  }
+  const outcome = await withWriteLock(
+    root,
+    { appVersion: deps.appVersion },
+    {
+      waitSeconds: 0,
+      ...(document.ok && document.value.kind === 'v2' ? { purpose: 'block-project' as const } : {}),
+    },
+    () => rescanExifInsideLock(root, deps),
+  );
+  if (!outcome.ok) {
+    return failureOf(outcome.failure);
+  }
+  return outcome.value;
+}
+
+async function rescanExifInsideLock(
+  root: string,
+  deps: ImportDeps,
+): Promise<ImportResult<RescanExifValue>> {
+  const gate = await importWriteGate(root);
+  if (gate !== null) {
+    return gate;
+  }
+  const assetsFile = assetsIndexFilePath(root);
+  const assetsRel = toPosix(relative(root, assetsFile));
+  const existing = await readAssetsIndex(assetsFile, assetsRel);
+  if (!existing.ok) {
+    return existing;
+  }
+
+  let scanned = 0;
+  let skipped = 0;
+  let failed = 0;
+  const updatedIds: string[] = [];
+  const nextAssets: Asset[] = [];
+
+  for (const asset of existing.value) {
+    if (asset.exif !== null && asset.exif.readOk) {
+      skipped += 1;
+      nextAssets.push(asset);
+      continue;
+    }
+
+    scanned += 1;
+    const absOriginal = resolve(root, ...asset.originalPath.split('/'));
+    const relOriginal = relative(root, absOriginal);
+    if (relOriginal === '' || relOriginal.startsWith('..') || isAbsolute(relOriginal)) {
+      failed += 1;
+      nextAssets.push(asset);
+      continue;
+    }
+
+    let originalExists: boolean;
+    try {
+      const info = await stat(absOriginal);
+      originalExists = info.isFile();
+    } catch {
+      originalExists = false;
+    }
+    if (!originalExists) {
+      failed += 1;
+      nextAssets.push(asset);
+      continue;
+    }
+
+    const extracted = await extractImageExif(absOriginal);
+    const manualParams = asset.params.filter((item) => item.source === 'manual');
+    const manualKeys = new Set(manualParams.map((item) => item.key));
+    const newExifParams: ParamItem[] = extracted.params
+      .filter((item) => !manualKeys.has(item.key))
+      .map((item) => ({ ...item }));
+    const nextParams: ParamItem[] = [...newExifParams, ...manualParams];
+
+    const candidate: Asset = {
+      ...asset,
+      exif: extracted.exif,
+      params: nextParams,
+    };
+    const parsed = AssetSchema.safeParse(candidate);
+    if (!parsed.success) {
+      return schemaFailure(assetsRel, parsed.error);
+    }
+
+    if (canonicalJson(parsed.data) === canonicalJson(asset)) {
+      skipped += 1;
+      nextAssets.push(asset);
+      continue;
+    }
+
+    updatedIds.push(parsed.data.id);
+    nextAssets.push(parsed.data);
+  }
+
+  if (updatedIds.length === 0) {
+    return {
+      ok: true,
+      value: { scanned, updated: 0, skipped, failed, updatedIds: [] },
+    };
+  }
+
+  const gitGate = await preflightImportHistory(root, assetsRel);
+  if (gitGate !== null) {
+    return gitGate;
+  }
+
+  let previousAssetsText: string | null = null;
+  try {
+    previousAssetsText = await readFile(assetsFile, 'utf8');
+  } catch (error) {
+    if (!isMissingEntry(error)) {
+      return ioFailure(error);
+    }
+  }
+  try {
+    await writeTextAtomic(assetsFile, canonicalJson(nextAssets));
+  } catch (error) {
+    return ioFailure(error);
+  }
+
+  const history = await recordAssetsHistory(root, assetsRel, updatedIds.length, {
+    command: 'studio rescan-exif',
+    summary: `补扫 ${updatedIds.length} 张照片相机参数`,
+    tempDirName: 'studio-rescan-exif',
+  });
+  if (history !== null) {
+    if (!history.headUpdated) {
+      const rollback = await restoreAssetsIndex(assetsFile, previousAssetsText);
+      if (rollback !== null) {
+        return rollback;
+      }
+      return history.failure;
+    }
+    return history.failure;
+  }
+
+  deps.onFilesWritten([assetsRel]);
+  return {
+    ok: true,
+    value: {
+      scanned,
+      updated: updatedIds.length,
+      skipped,
+      failed,
+      updatedIds,
+    },
+  };
+}
+
 /**
  * 导入写历史前的只读预检（ADR-0084 第二轮返修，第四轮补安全自愈与改动冲突）。
  *
@@ -521,12 +699,21 @@ async function recordAssetsHistory(
   root: string,
   assetsRel: string,
   count: number,
+  meta: {
+    readonly command: string;
+    readonly summary: string;
+    readonly tempDirName: string;
+  } = {
+    command: 'studio import',
+    summary: `导入 ${count} 张照片`,
+    tempDirName: 'studio-import',
+  },
 ): Promise<AssetsHistoryFailure | null> {
-  const tempDir = join(root, '.txn', 'studio-import');
+  const tempDir = join(root, '.txn', meta.tempDirName);
   try {
     const message = formatCommitMessage({
-      command: 'studio import',
-      summary: `导入 ${count} 张照片`,
+      command: meta.command,
+      summary: meta.summary,
       details: { assets: count, index: assetsRel },
     });
     await gitCommitPathsIsolated(root, {

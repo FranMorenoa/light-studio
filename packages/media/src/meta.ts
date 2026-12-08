@@ -28,7 +28,7 @@ export interface ImageMeta {
   readonly hasAlpha: boolean;
   /** 色彩空间字符串（libvips 原样返回，如 srgb / rgb16 / cmyk）。 */
   readonly space: string | undefined;
-  /** 是否带 EXIF 块（不含 GPS 解析；EXIF 摘要是后续切片）。 */
+  /** 是否带 EXIF 块（详细相机参数摘要由 `extractImageExif` 提取）。 */
   readonly hasExif: boolean;
   /** 文件字节数。 */
   readonly bytes: number;
@@ -81,7 +81,7 @@ function mapSharpReadError(error: unknown, absPath: string): MediaError {
 /**
  * 只读文件元数据：格式、显示方向尺寸、方向值、alpha、色彩空间、是否带 EXIF、字节数。
  *
- * 不做 EXIF 摘要（那需要 exifr，用户只批了 sharp）；不做色彩空间转换；不写任何文件。
+ * 不做 EXIF 标签解析（那由 `./exif.js` 的 `extractImageExif` 负责）；不做色彩空间转换；不写任何文件。
  * 文件不存在 → `MEDIA_MISSING_FILE`；能读但不是受支持图片 → `MEDIA_UNSUPPORTED_FORMAT`；
  * 读到了但解码失败 → `MEDIA_DECODE_FAILED`。
  */

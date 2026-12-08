@@ -38,7 +38,12 @@ import {
   sendTransportFailure,
   usageFailure,
 } from './http.js';
-import { applyImport, scanDirectory, scheduleVariantCompletion } from './import.js';
+import {
+  applyImport,
+  rescanAssetsExif,
+  scanDirectory,
+  scheduleVariantCompletion,
+} from './import.js';
 import {
   isImageWidth,
   readAssetImage,
@@ -935,6 +940,19 @@ export async function handleRequest(
           scheduleVariantCompletion(deps.service.root, applied.value.imported);
         }
         sendEnvelope(res, applied);
+      });
+      return;
+    case '/api/assets/rescan-exif':
+      await respondWrite(res, req, method, pathname, async (body) => {
+        if (deps.service.root === null) {
+          sendEnvelope(res, notOpen());
+          return;
+        }
+        if (body !== undefined && (!isRecord(body) || Object.keys(body).length > 0)) {
+          sendEnvelope(res, usageFailure('body', '{} 或省略', describeType(body)));
+          return;
+        }
+        sendEnvelope(res, await rescanAssetsExif(deps.service.root, deps.service.importDeps));
       });
       return;
     case '/api/content/work':

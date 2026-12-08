@@ -2,7 +2,7 @@
 title: 工具链与版本锁定（G-10）
 summary: 这家仓库用哪个运行时、哪个包管理器、每个关键依赖锁在哪个版本、为什么锁在这里，以及什么条件下才允许升
 status: frozen
-updated: 2026-10-18
+updated: 2026-12-08
 sources:
   - docs/ARCHITECTURE.md
   - docs/dev/testing.md
@@ -94,6 +94,7 @@ sources:
 | `zod` | 4.6.7 | `core-schema`：契约实体 schema 与推断类型的唯一源；`templates`：`TemplateManifestSchema: z.ZodType` 出现在公开面（ADR-0015 / D-065） | Node 无 schema 校验；手写校验会让 TS 类型与磁盘格式各说各话 |
 | `yaml` | 2.9.1 | `project-io`：frontmatter 与 `project.json` 的解析/序列化 | 手写 YAML 子集迟早遇到引号、多行折叠、锚点；这是唯一允许的解析器 |
 | `sharp` | 0.35.5 | `media`：缩放、转码、取尺寸 | Node 无图像解码；纯 JS 解码器慢 10 倍以上且在 HEIC 上不可靠 |
+| `exifr` | 7.1.3 | `media`：提取基础相机 EXIF 摘要并强制脱敏 GPS（ADR-0094 / D-283） | Node 无 EXIF/TIFF IFD 解析器，`sharp` 仅给原始二进制块；`exifr` 零依赖且覆盖 JPEG/PNG/WebP/TIFF/HEIC |
 | `execa` | 10.1.1 | `git-service`：调用系统 `git` | `child_process` 手拼参数在 Windows 上会被空格与引号坑（路径里带中文与空格是常态） |
 | `postcss` | 8.5.30 | `templates`：CSS 静态扫描只 parse、不装插件（ADR-0013 / D-062） | 正则扫 CSS 会在 `@media` 嵌套与注释上误判，误判在用户侧表现为「模板莫名其妙不可用」（`packages.md` §5.5） |
 | `esbuild` | 0.28.2 | `apps/desktop/scripts/build-kernel.mjs`：把 Studio 服务端与内核包打成单文件（ADR-0029） | 安装包不能带 Vite 与 TS 源码；Node 无内置打包器，esbuild 是唯一新增的构建工具 |
@@ -180,7 +181,7 @@ sources:
 
 ### 6.2 每个包的依赖上限
 
-- 内核包（`core-schema` / `project-io` / `media` / `git-service` / `validation` / `checks` / `compose` / `site-runtime` / `templates` / `skill-cli`）：**运行时依赖合计 ≤ 4**，且必须是 §4.2 白名单里的。
+- 内核包（`core-schema` / `project-io` / `media` / `git-service` / `validation` / `checks` / `compose` / `site-runtime` / `templates` / `skill-cli`）：**运行时依赖合计 ≤ 4**，且必须是 §4.2 白名单里的（当前 `media` 含 `sharp` + `exifr` 共 2 个运行时依赖，见 ADR-0094 / D-283）。
 - `ui-*`：运行时依赖 ≤ 6（React + Base UI + TanStack 两件 + 表单）。
 - 超过上限要开 ADR——上限的意义不是「省体积」，是**强迫每次加依赖都过一遍六问**。
 

@@ -70,6 +70,23 @@ function reference(
   });
 }
 
+function publicExif(exif: Asset['exif']): Asset['exif'] {
+  if (exif === null) {
+    return null;
+  }
+  return {
+    capturedAt: exif.capturedAt,
+    camera: exif.camera,
+    lens: exif.lens,
+    focalLength: exif.focalLength,
+    aperture: exif.aperture,
+    shutter: exif.shutter,
+    iso: exif.iso,
+    location: null,
+    readOk: exif.readOk,
+  };
+}
+
 function image(context: BlockInputContext, assetId: string): ComposedImage | null {
   reference(context, 'asset', assetId);
   const asset = context.snapshot.assets.find((candidate) => candidate.id === assetId);
@@ -82,13 +99,24 @@ function image(context: BlockInputContext, assetId: string): ComposedImage | nul
     ...file,
     path: `assets/${asset.sha256.slice(0, 12)}-${String(file.w)}.${file.format}`,
   }));
-  const value = {
+  const text = localized(
+    asset.text,
+    context.options.locale,
+    context.snapshot.project.site.sourceLocale,
+  );
+  const paramsEnabled = context.snapshot.project.settings.params.enabled;
+  const exif = paramsEnabled ? publicExif(asset.exif) : null;
+  const params = paramsEnabled ? asset.params.map((item) => ({ ...item })) : [];
+  const value: ComposedImage = {
     assetId,
     sha256: asset.sha256,
     width: asset.width,
     height: asset.height,
     alt: asset.title,
     files,
+    text,
+    exif,
+    params,
   };
   context.dependencies.add('assets', `assets/${asset.id}/pixels`, {
     sha256: asset.sha256,
@@ -97,6 +125,11 @@ function image(context: BlockInputContext, assetId: string): ComposedImage | nul
     files,
   });
   context.dependencies.add('content', `content/assets/${asset.id}/alt`, asset.title);
+  context.dependencies.add('content', `content/assets/${asset.id}/meta`, {
+    text,
+    exif,
+    params,
+  });
   return value;
 }
 
@@ -152,6 +185,15 @@ function workView(
         (expand === 'members' ? image(context, coverId) : null));
   const { locale } = context.options;
   const customFields = context.snapshot.project.settings.params.enabled ? work.customFields : [];
+  const sceneNotes =
+    work.kind === 'series'
+      ? Object.fromEntries(
+          ids.flatMap((memberId) => {
+            const note = work.sceneNotes[memberId];
+            return note === undefined ? [] : ([[memberId, note]] as const);
+          }),
+        )
+      : undefined;
   const value: ResolvedBlockWork = {
     id: work.id,
     kind: work.kind,
@@ -161,6 +203,7 @@ function workView(
     images,
     cover,
     href: context.snapshot.project.addresses[locale]?.[workId] ? href(context, workId) : null,
+    ...(sceneNotes === undefined ? {} : { sceneNotes }),
   };
   context.dependencies.add('content', `content/works/${work.id}/${expand}`, {
     ...value,

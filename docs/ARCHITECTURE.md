@@ -333,6 +333,9 @@
 | D-280 | **站点根私有自定义板块目录**：可选 `blocks/<板块名>/` 纳入项目 Git，严禁与官方随包板块重名（[ADR-0093](adr/0093-personal-site-blocks-and-project-custom-blocks.md)） | 已定 2026-11-30（阶段 2 实现） | 与官方资源注册表隔离，避免覆盖官方板块 | 高 |
 | D-281 | **私有板块轻量交互脚本安全保护**：可选 `script.mjs` 受静态检查与运行时错误隔离保护，失败保留 SSR（[ADR-0093](adr/0093-personal-site-blocks-and-project-custom-blocks.md)） | 已定 2026-11-30（阶段 2 实现） | 兼顾轻量交互与离线静态站稳定性 | 高 |
 | D-282 | **用户侧 Skill 手册与制作卡扩展**：阶段 2 更新 `.agents/skills/` 并新增 `psb-custom-block` 制作卡（[ADR-0093](adr/0093-personal-site-blocks-and-project-custom-blocks.md)） | 已定 2026-11-30（阶段 2 实现） | 统一用户侧编码智能体的自定义板块制作规范 | 中 |
+| D-283 | **准入 `exifr@7.1.3` 与 EXIF 隐私脱敏**：`packages/media` 锁定引入 `exifr@7.1.3` 提取相机参数并生成 `ParamItem[]`，关闭 GPS 段且强制 `location: null`（[ADR-0094](adr/0094-stage4-render-plumbing-and-exifr.md)） | 已定 2026-12-08（阶段四 · 阶段 1） | 补齐自动相机参数读取且杜绝 GPS 隐私泄漏 | 高 |
+| D-284 | **渲染水管修复与完整元数据投影**：`resolveParams` 合并默认值并安全注入 `--psb-param-*`/`data-psb-param-*`（兼容 CSP）、打通多档 `srcset`/尺寸与 `decoration` 装饰图、向后兼容投影 `text`/`exif`/`params`/`sceneNotes`（[ADR-0094](adr/0094-stage4-render-plumbing-and-exifr.md)） | 已定 2026-12-08（阶段四 · 阶段 1） | 修复板块参数静态链、响应图退化与元数据丢弃 | 高 |
+| D-285 | **老照片一键补扫 EXIF 接口**：新增 `POST /api/assets/rescan-exif`，v2 写门控与写锁内仅补扫缺失/无效 EXIF 项、保留 `manual` 参数、无变更零写盘零提交（[ADR-0094](adr/0094-stage4-render-plumbing-and-exifr.md)） | 已定 2026-12-08（阶段四 · 阶段 1） | 让既有老站照片无需重导即可补齐相机参数 | 中 |
 
 ## 3. 硬约束
 
@@ -1905,3 +1908,11 @@ D-276 统一了默认命令与显式空白站的初始化行为。详情见 [ADR
   2. **轻量脚本安全围栏（`D-281`）**：`templates/src/script-guard.ts` 复用仓库已有 TypeScript 编译器 AST（零新依赖），校验 UTF-8、32 KB 上限、单文件标准 ESM 导出 `init(...)`，拦截 `import`/动态 `import()`/`require`、联网请求、`eval`/`Function`、存储读写、高危 DOM/跨页操作及下标/解构/别名绕过；`site-runtime` 将通过校验的脚本以 `'project-guarded'` 准入输出到 `assets/<sha256>.mjs`，保持严格 CSP 不放宽，并复用 `createEnhancementController` 在抛错时自动恢复完整静态画面。
   3. **用户侧 AI 手册同步（`D-282`）**：同步更新 `psb-site`、`psb-skin`、`psb-protect`（明示尚未内置自动水印）、`psb-detail`（明示尚未内置自动读取 EXIF），新增 `psb-custom-block`，重算 `.agents/_shared/version.json` 与 `skills.generated.ts`（共 17 份手册），并同步更新 `project-layout.md`、`data-model.md`、`template-contract.md`、`build-output.md`、`diagnostics.md`、`ROADMAP.md` 与本文件。
 - **验证**：以本轮 `pnpm check`、`pnpm docs:check`、`git diff --check`、新增自动化单测与仓库外隔离站点全链实机及负面实测结果为准（见交付报告）。
+
+### Round 104：阶段四阶段 1 —— 底层渲染水管修复与相机参数自动提取（2026-12-08）
+
+- **议题**：进入阶段四界面重构前，修复渲染链与照片元数据链路断点：导入写死 `exif: null` / `params: []` 且缺少老照片补扫接口；`resolveParams` 未合并 `paramsSchema` 默认值、`prepareBlockMarkup` 未注入块根参数、站点运行时仅用首档图并过滤 `decoration` 图片；`ComposedImage` / `ResolvedBlockWork` / Studio 摘要投影丢弃已有 `text`、`exif`、`params` 与 `sceneNotes`。
+- **结论**：新增 [ADR-0094](adr/0094-stage4-render-plumbing-and-exifr.md)，登记 `D-283`～`D-285`（后续阶段 2 原规划 ADR 顺延为 `0095`/`0096`/`0097`）并同步 [工具链与版本锁定](dev/toolchain.md)、[Studio HTTP 接口](architecture/studio-http.md) 与 [文档总索引](README.md)：
+  1. **准入 `exifr@7.1.3` 与导入/补扫 EXIF（`D-283`、`D-285`）**：在 `packages/media` 精确安装 `exifr@7.1.3`（零传递依赖、默认禁用 GPS、`location` 恒 `null`、WebP 经 `sharp` 原始 EXIF 回退、坏头容错）；`apps/studio/src/server/import.ts` 导入即入库真实 `exif` 与 `params`（`source: 'exif'`），并接入 `POST /api/assets/rescan-exif`（v2 写门控 + `.lock`、仅扫缺失/`readOk=false` 项、保留同键 `source: 'manual'`、无变化零写盘零提交、有变化仅隔离提交 `content/assets.json`）。
+  2. **打通渲染水管与元数据投影（`D-284`）**：`templates/src/block-resource-view.ts` 升级 `resolveParams` 递归合并默认值；`templates/src/block-render.ts` 安全向 `[data-psb-root]` 注入 `data-psb-param-*` 与 `--psb-param-*`、在 `rewriteCss` 还原 `var(--psb-param-*)`、保持严谨字符串转义与 `styleHashes` 计算，并在白名单校验下注入受控 `width`/`height`/`srcset`/`sizes`；`site-runtime/src/blocks.ts` 传入 `block.params`、统一 `renderBlock` 与 `neutralBlock` 的同宽优先 `webp > jpeg > avif` 多档响应图选择及 `imagePaths` 收集、放行 `decoration` 绑定图片；`core-schema`、`compose`、`site-runtime` 与 Studio 服务端补齐 `text`、`sceneNotes`、脱敏 `exif`、`params` 与 `importedAt` 投影。
+- **验证**：以最终改动后的 `pnpm check`、`pnpm fixtures:verify`、`pnpm deps:check` 与 `pnpm docs:check` 执行结果为准。

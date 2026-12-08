@@ -21,6 +21,9 @@ import {
   WorkSchema,
   type Diagnostic,
   type DiagnosticCategory,
+  type ExifSummary,
+  type Localized,
+  type ParamItem,
 } from '@psb/core-schema';
 import type { Project, ProjectV2 } from '@psb/core-schema';
 import { gitLog } from '@psb/git-service';
@@ -1110,6 +1113,10 @@ export interface AssetSummary {
   readonly height: number;
   readonly sha256: string;
   readonly title: string;
+  readonly importedAt: string;
+  readonly text: Localized<string>;
+  readonly exif: ExifSummary | null;
+  readonly params: readonly ParamItem[];
 }
 
 export interface CollectionSummary {
@@ -1229,6 +1236,10 @@ function summariesPayload(layers: {
         height: number;
         sha256: string;
         title: string;
+        importedAt: string;
+        text: Localized<string>;
+        exif: ExifSummary | null;
+        params: readonly ParamItem[];
       };
       return {
         id: asset.id,
@@ -1238,6 +1249,10 @@ function summariesPayload(layers: {
         height: asset.height,
         sha256: asset.sha256,
         title: asset.title,
+        importedAt: asset.importedAt,
+        text: { ...asset.text },
+        exif: asset.exif === null ? null : { ...asset.exif, location: null },
+        params: asset.params.map((item) => ({ ...item })),
       };
     }),
     collections: layers.collections.map((entry) => {

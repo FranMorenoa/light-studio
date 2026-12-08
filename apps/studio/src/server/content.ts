@@ -27,6 +27,9 @@ import {
   PageV2Schema,
   ProjectSchema,
   ProjectV2Schema,
+  type ExifSummary,
+  type Localized,
+  type ParamItem,
   type ProjectV2,
   type Binding,
   type Page,
@@ -351,6 +354,10 @@ export interface LibraryAsset {
   readonly height: number;
   readonly sha256: string;
   readonly title: string;
+  readonly importedAt: string;
+  readonly text: Localized<string>;
+  readonly exif: ExifSummary | null;
+  readonly params: readonly ParamItem[];
   readonly usage: AssetUsage;
 }
 
@@ -405,6 +412,10 @@ export async function readLibrary(
       height: asset.height,
       sha256: asset.sha256,
       title: asset.title,
+      importedAt: asset.importedAt,
+      text: { ...asset.text },
+      exif: asset.exif === null ? null : { ...asset.exif, location: null },
+      params: asset.params.map((item) => ({ ...item })),
       usage: assetUsageFromWorks(layers.layers.works, asset.id),
     }));
   const series = layers.layers.works

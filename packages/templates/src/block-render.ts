@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { isSafeExternalUrl } from '@psb/core-schema';
+import { isSafeExternalUrl, type ExifSummary, type ParamItem, type Params } from '@psb/core-schema';
 import { parseFragment, serialize } from 'parse5';
 import postcss from 'postcss';
 import selectorParser from 'postcss-selector-parser';
@@ -10,11 +10,26 @@ import { adaptBlock } from './adapt-block.js';
 import { parseBlockContentMarkers } from './block-markers.js';
 import type { Result } from './types.js';
 
+export interface BlockRenderImageVariant {
+  readonly url: string;
+  readonly w: number;
+  readonly format: 'avif' | 'webp' | 'jpeg';
+}
+
 export interface BlockRenderItem {
   readonly image: string;
   readonly alt: string;
   readonly title: string;
   readonly href?: string;
+  readonly width?: number;
+  readonly height?: number;
+  readonly srcset?: string;
+  readonly sizes?: string;
+  readonly variants?: readonly BlockRenderImageVariant[];
+  readonly text?: string;
+  readonly sceneNote?: string;
+  readonly exif?: ExifSummary | null;
+  readonly params?: readonly ParamItem[];
 }
 export interface BlockRenderLink {
   readonly label: string;
@@ -121,12 +136,176 @@ function hasVisibleContent(node: HtmlNode): boolean {
   return (node.childNodes ?? []).some(hasVisibleContent);
 }
 
+function hasControlChars(value: string, allowTabNewline: boolean): boolean {
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    if (code === 0x7f) return true;
+    if (code <= 0x1f) {
+      if (allowTabNewline && (code === 0x09 || code === 0x0a || code === 0x0d)) continue;
+      return true;
+    }
+  }
+  return false;
+}
+
+function stripUnsafeAttrControlChars(value: string): string {
+  let result = '';
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    if (code === 0x7f || (code <= 0x1f && code !== 0x09 && code !== 0x0a && code !== 0x0d)) {
+      continue;
+    }
+    result += value[index]!;
+  }
+  return result;
+}
+
+function hasBalancedParens(value: string): boolean {
+  let depth = 0;
+  for (let index = 0; index < value.length; index += 1) {
+    const ch = value[index];
+    if (ch === '(') depth += 1;
+    else if (ch === ')') {
+      depth -= 1;
+      if (depth < 0) return false;
+    }
+  }
+  return depth === 0;
+}
+
+function escapeCssStringLiteral(value: string): string {
+  let escaped = '';
+  let index = 0;
+  while (index < value.length) {
+    const ch = value[index]!;
+    const code = value.charCodeAt(index);
+    if (ch === '\\') {
+      escaped += '\\\\';
+    } else if (ch === '"') {
+      escaped += '\\"';
+    } else if (ch === '{') {
+      escaped += '\\7b ';
+    } else if (ch === '}') {
+      escaped += '\\7d ';
+    } else if (ch === '\r') {
+      if (value[index + 1] === '\n') index += 1;
+      escaped += '\\a ';
+    } else if (ch === '\n') {
+      escaped += '\\a ';
+    } else if (code <= 0x1f || code === 0x7f) {
+      // 忽略其余不可见控制字符，防止注入声明终止符或坏字符。
+    } else {
+      escaped += ch;
+    }
+    index += 1;
+  }
+  return `"${escaped}"`;
+}
+
+const SAFE_PARAM_KEY_RE = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/u;
+const CSS_UNSAFE_TOKEN_RE =
+  /\b(?:url|image-set|-webkit-image-set|image|src|expression)\s*\(|@import|javascript\s*:/iu;
+
+function formatSafeCssParamValue(value: string | number | boolean): string {
+  if (typeof value === 'boolean') return value ? 'true' : 'false';
+  if (typeof value === 'number') return String(value);
+  const trimmed = value.trim();
+  if (trimmed === '') return '""';
+  if (
+    trimmed.length <= 256 &&
+    !hasControlChars(trimmed, false) &&
+    !trimmed.includes(';') &&
+    !trimmed.includes('{') &&
+    !trimmed.includes('}') &&
+    !trimmed.includes('\\') &&
+    !trimmed.includes('"') &&
+    !trimmed.includes("'") &&
+    !trimmed.includes('/*') &&
+    !trimmed.includes('*/') &&
+    hasBalancedParens(trimmed) &&
+    !CSS_UNSAFE_TOKEN_RE.test(trimmed)
+  ) {
+    return trimmed;
+  }
+  return escapeCssStringLiteral(value);
+}
+
+interface PreparedBlockParam {
+  readonly attrName: string;
+  readonly attrValue: string;
+  readonly cssProp: string;
+  readonly cssValue: string;
+}
+
+function prepareBlockParams(params: Params | undefined): readonly PreparedBlockParam[] {
+  if (params === undefined) return [];
+  const entries: PreparedBlockParam[] = [];
+  const keys = Object.keys(params).sort((left, right) =>
+    left < right ? -1 : left > right ? 1 : 0,
+  );
+  for (const key of keys) {
+    if (!SAFE_PARAM_KEY_RE.test(key)) continue;
+    const raw = params[key];
+    if (
+      typeof raw !== 'string' &&
+      typeof raw !== 'boolean' &&
+      !(typeof raw === 'number' && Number.isFinite(raw))
+    ) {
+      continue;
+    }
+    const attrValue =
+      typeof raw === 'boolean'
+        ? raw
+          ? 'true'
+          : 'false'
+        : typeof raw === 'number'
+          ? String(raw)
+          : stripUnsafeAttrControlChars(raw);
+    entries.push({
+      attrName: `data-psb-param-${key.toLowerCase()}`,
+      attrValue,
+      cssProp: `--psb-param-${key}`,
+      cssValue: formatSafeCssParamValue(raw),
+    });
+  }
+  return entries;
+}
+
+const SRCSET_DESCRIPTOR_RE = /^(?:[1-9]\d*w|[1-9]\d*(?:\.\d+)?x)$/u;
+
+function parseAndValidateSrcset(
+  rawSrcset: string,
+  item: BlockRenderItem,
+): readonly string[] | null {
+  if (hasControlChars(rawSrcset, false)) return null;
+  const allowedUrls = new Set<string>([
+    item.image,
+    ...(item.variants ?? []).map((variant) => variant.url),
+  ]);
+  const validatedUrls: string[] = [];
+  for (const segment of rawSrcset.split(',')) {
+    const trimmed = segment.trim();
+    if (trimmed === '') return null;
+    const parts = trimmed.split(/\s+/u);
+    if (parts.length === 0 || parts.length > 2) return null;
+    const url = parts[0]!;
+    if (url === '' || url.startsWith('//')) return null;
+    const stripped = stripControlAndWhitespace(url);
+    if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/u.test(stripped)) return null;
+    if (!allowedUrls.has(url)) return null;
+    if (parts.length === 2 && !SRCSET_DESCRIPTOR_RE.test(parts[1]!)) return null;
+    validatedUrls.push(url);
+  }
+  return validatedUrls.length > 0 ? validatedUrls : null;
+}
+
 export function prepareBlockMarkup(
   bundle: BlockBundle,
   options: {
     readonly instanceId: string;
     readonly adapted?: boolean;
     readonly items: readonly BlockRenderItem[];
+    readonly params?: Params;
     readonly assetUrls?: Readonly<Record<string, string>>;
     readonly text?: Readonly<Record<string, string>>;
     readonly links?: Readonly<Record<string, string>>;
@@ -279,7 +458,14 @@ export function prepareBlockMarkup(
     });
     parsed.walkDecls((declaration) => {
       const value = valueParser(declaration.value);
+      const paramPrefix = `--${options.instanceId}-psb-param-`;
       value.walk((node) => {
+        if (node.type === 'function' && node.value.toLowerCase() === 'var') {
+          const property = node.nodes.find((child) => child.type === 'word');
+          if (property?.type === 'word' && property.value.startsWith(paramPrefix)) {
+            property.value = `--psb-param-${property.value.slice(paramPrefix.length)}`;
+          }
+        }
         if (
           node.type === 'function' &&
           ['image-set', '-webkit-image-set', 'image', 'src'].includes(node.value.toLowerCase())
@@ -304,6 +490,13 @@ export function prepareBlockMarkup(
     });
     return parsed.toResult().css;
   };
+  const paramEntries = prepareBlockParams(options.params);
+  const itemByImageUrl = new Map<string, BlockRenderItem>();
+  for (const item of options.items) {
+    if (!itemByImageUrl.has(item.image)) {
+      itemByImageUrl.set(item.image, item);
+    }
+  }
   const fragment = parseFragment(adapted.value.html);
   const hashes = new Set<string>();
   const walk = (node: HtmlNode): void => {
@@ -318,6 +511,34 @@ export function prepareBlockMarkup(
       )
     )
       failed = true;
+    const nodeAttrs = node.attrs;
+    if (
+      paramEntries.length > 0 &&
+      nodeAttrs !== undefined &&
+      nodeAttrs.some(
+        (attribute) => attribute.name === 'data-psb-root' && attribute.value === options.instanceId,
+      )
+    ) {
+      for (const entry of paramEntries) {
+        const existingAttr = nodeAttrs.find((attribute) => attribute.name === entry.attrName);
+        if (existingAttr === undefined) {
+          nodeAttrs.push({ name: entry.attrName, value: entry.attrValue });
+        } else {
+          existingAttr.value = entry.attrValue;
+        }
+      }
+      const paramStyleDecls = paramEntries
+        .map((entry) => `${entry.cssProp}:${entry.cssValue}`)
+        .join(';');
+      const styleAttr = nodeAttrs.find((attribute) => attribute.name === 'style');
+      if (styleAttr === undefined) {
+        nodeAttrs.push({ name: 'style', value: paramStyleDecls });
+      } else {
+        const trimmedStyle = styleAttr.value.trim().replace(/;+$/u, '');
+        styleAttr.value =
+          trimmedStyle === '' ? paramStyleDecls : `${trimmedStyle};${paramStyleDecls}`;
+      }
+    }
     for (const attribute of node.attrs ?? []) {
       if (
         attribute.name.startsWith('on') ||
@@ -345,6 +566,47 @@ export function prepareBlockMarkup(
         hashes.add(
           "'sha256-" + createHash('sha256').update(attribute.value).digest('base64') + "'",
         );
+      }
+    }
+    if (node.tagName === 'img') {
+      const srcAttr = node.attrs?.find((attribute) => attribute.name === 'src');
+      const matchedItem = srcAttr === undefined ? undefined : itemByImageUrl.get(srcAttr.value);
+      if (matchedItem !== undefined) {
+        const attrs = (node.attrs ??= []);
+        if (
+          matchedItem.width !== undefined &&
+          Number.isInteger(matchedItem.width) &&
+          matchedItem.width > 0 &&
+          !attrs.some((attribute) => attribute.name === 'width')
+        ) {
+          attrs.push({ name: 'width', value: String(matchedItem.width) });
+        }
+        if (
+          matchedItem.height !== undefined &&
+          Number.isInteger(matchedItem.height) &&
+          matchedItem.height > 0 &&
+          !attrs.some((attribute) => attribute.name === 'height')
+        ) {
+          attrs.push({ name: 'height', value: String(matchedItem.height) });
+        }
+        if (matchedItem.srcset !== undefined && matchedItem.srcset.trim() !== '') {
+          const validatedUrls = parseAndValidateSrcset(matchedItem.srcset, matchedItem);
+          if (validatedUrls === null) {
+            failed = true;
+          } else {
+            for (const url of validatedUrls) {
+              usedUrls.add(url);
+            }
+            attrs.push({ name: 'srcset', value: matchedItem.srcset });
+            if (
+              matchedItem.sizes !== undefined &&
+              matchedItem.sizes.trim() !== '' &&
+              !attrs.some((attribute) => attribute.name === 'sizes')
+            ) {
+              attrs.push({ name: 'sizes', value: matchedItem.sizes });
+            }
+          }
+        }
       }
     }
     if (node.tagName === 'a') {

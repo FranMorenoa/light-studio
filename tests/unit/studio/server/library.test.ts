@@ -76,7 +76,19 @@ describe('GET /api/state 的 assets / collections 投影', () => {
     expect(assets).toHaveLength(11);
     const first = assets?.find((asset) => asset['id'] === ASSET_RIDGE_01);
     expect(Object.keys(first ?? {}).sort()).toEqual(
-      ['height', 'id', 'mime', 'path', 'sha256', 'title', 'width'].sort(),
+      [
+        'exif',
+        'height',
+        'id',
+        'importedAt',
+        'mime',
+        'params',
+        'path',
+        'sha256',
+        'text',
+        'title',
+        'width',
+      ].sort(),
     );
     expect(first).toEqual({
       id: ASSET_RIDGE_01,
@@ -86,6 +98,10 @@ describe('GET /api/state 的 assets / collections 投影', () => {
       height: 8,
       sha256: '017f106070fc52d36283942ca5215e72bbf52dc864e8916fd84b39fbdb29fe07',
       title: '山径 01',
+      importedAt: '2026-10-18T00:00:00.000Z',
+      text: { 'zh-CN': '山径第一帧。', en: 'First frame on the ridge.' },
+      exif: null,
+      params: [],
     });
   });
 
@@ -186,7 +202,20 @@ describe('GET /api/library（ADR-0026 §3-5 拍板：聚合路由）', () => {
     // LibraryAsset = AssetSummary 加 usage：字段集合 = 七字段 + usage。
     const ridge = assets?.find((asset) => asset['id'] === ASSET_RIDGE_01);
     expect(Object.keys(ridge ?? {}).sort()).toEqual(
-      ['height', 'id', 'mime', 'path', 'sha256', 'title', 'usage', 'width'].sort(),
+      [
+        'exif',
+        'height',
+        'id',
+        'importedAt',
+        'mime',
+        'params',
+        'path',
+        'sha256',
+        'text',
+        'title',
+        'usage',
+        'width',
+      ].sort(),
     );
     expect(ridge?.['usage']).toEqual({
       singleWorkId: null,

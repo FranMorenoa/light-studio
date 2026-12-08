@@ -13,7 +13,7 @@
  *    且只有 `site-runtime` 消费，所以落在 `site-runtime`（ADR-0017 / D-075）。
  */
 import { z } from 'zod';
-import type { Asset } from './asset.js';
+import type { Asset, ExifSummary, ParamItem } from './asset.js';
 import type { Collection } from './collection.js';
 import type { Diagnostic } from './diagnostics.js';
 import type { Module, Page, PageKind } from './page.js';
@@ -210,6 +210,12 @@ export interface ComposedImage {
   height: number;
   alt: string;
   files: AssetArtifactFile[];
+  /** 本地化照片说明（Asset.text 按构建语言回退）；可选以向后兼容旧构造。 */
+  text?: string;
+  /** 相机参数摘要（location 强制脱敏为 null）；可选以向后兼容旧构造。 */
+  exif?: ExifSummary | null;
+  /** 照片可读参数列表（受 settings.params.enabled 控制）；可选以向后兼容旧构造。 */
+  params?: readonly ParamItem[];
 }
 
 /** 目录项展开后的目标：目标页未在本语言发布时为 `null`（不猜地址，D-021）。 */

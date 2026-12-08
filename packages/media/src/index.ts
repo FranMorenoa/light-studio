@@ -20,6 +20,13 @@ export {
 export { isSha256Hex, sha256File, sha256Hex } from './hash.js';
 export { type ImageFormat, type ImageMeta, type Orientation, readImageMeta } from './meta.js';
 export {
+  buildExifParamItems,
+  extractImageExif,
+  type ExifParamItem,
+  type ExifSummary,
+  type ExtractedImageExif,
+} from './exif.js';
+export {
   DEFAULT_MAX_WIDTH,
   VARIANT_ENCODINGS,
   VARIANT_ENCODER_VERSION,

@@ -127,6 +127,7 @@ status: living
 - [ADR-0091 整站搭配与板块来源](adr/0091-site-template-recipes.md)
 - [ADR-0092 默认命令创建空白站](adr/0092-default-init-blank.md)
 - [ADR-0093 完整个人站基础拼图与站点私有自定义板块](adr/0093-personal-site-blocks-and-project-custom-blocks.md) —— 登记 D-277～D-282：安全外部链接、三个个人站基础随包板块、设置页编辑与空白站升级提示修复，以及留待阶段 2 的站点私有自定义板块方案
+- [ADR-0094 阶段四底层渲染水管修复、exifr 准入与老照片 EXIF 补扫](adr/0094-stage4-render-plumbing-and-exifr.md) —— 登记 D-283～D-285：准入 exifr@7.1.3 与 GPS 隐私脱敏、打通 params 静态注入/多档响应图/装饰图与完整元数据投影、以及老照片一键补扫 EXIF 服务端接口；后续阶段 2 原规划 ADR 顺延为 ADR-0095/0096/0097
 
 ## 开发与发布（dev/）
 
