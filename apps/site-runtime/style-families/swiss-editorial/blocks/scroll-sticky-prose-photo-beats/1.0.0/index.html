@@ -1,0 +1,19 @@
+<div class="se-root se-scroll-beats">
+  <div class="se-sb-grid">
+    <aside class="se-sb-prose" data-psb-omit-empty>
+      <div class="se-prose se-sb-essay" data-psb-omit-empty>{{richtext.essay}}</div>
+    </aside>
+    <div class="se-sb-column">
+      {{#items}}
+      <figure class="se-plate se-sb-beat">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <figcaption class="se-sb-meta" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</div>

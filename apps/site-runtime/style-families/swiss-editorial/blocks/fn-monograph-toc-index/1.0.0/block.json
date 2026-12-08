@@ -1,0 +1,133 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "fn-monograph-toc-index",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "精装画册目录索引条",
+    "en-US": "Monograph Chapter Index"
+  },
+  "description": {
+    "zh-CN": "左置章节名称经点状引导线直连右齐入口箭头，打造精装摄影画册目录页体验",
+    "en-US": "Art-book dotted-leader table of contents connecting chapter titles to links"
+  },
+  "category": "editorial-utility",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/fn-monograph-toc-index/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "e6048cfadb3843f632936673e61d3252aa0a42a2d6747cdd89cd1bcb356be16c",
+      "style.css": "6bc4b052dea7fe4d459f3474bcf54c29b3b6ae0da6c1eeb0f0c72ff3bc950630"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "chapters",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "e6048cfadb3843f632936673e61d3252aa0a42a2d6747cdd89cd1bcb356be16c",
+          "bytes": 781
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "6bc4b052dea7fe4d459f3474bcf54c29b3b6ae0da6c1eeb0f0c72ff3bc950630",
+          "bytes": 4316
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "showDottedLeaders": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示点状引导线",
+              "en-US": "Show dotted leaders"
+            },
+            "description": {
+              "zh-CN": "在章节标题与右侧箭头之间填充纤细点状引导线"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "maxWidth": {
+            "type": "enum",
+            "values": ["narrow", "wide"],
+            "default": "narrow",
+            "title": {
+              "zh-CN": "目录宽度",
+              "en-US": "Index width"
+            },
+            "description": {
+              "zh-CN": "切换精装内页窄宽目录或阔幅全览索引"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          }
+        }
+      },
+      "contentRequirements": {
+        "chapters": {
+          "maxItems": 12
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "67b4550807859b61ab987d0a0d1c6413db4f0ab3821667c7ebcc089fa749ce2b"
+}

@@ -1,0 +1,142 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "fn-editorial-footnote-grid",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "三栏网格档案摘要块",
+    "en-US": "Swiss 3-Column Archive Dossier"
+  },
+  "description": {
+    "zh-CN": "瑞士 2px 顶梁配三栏竖线网格齐平序号参数、展示标题与档案手记说明",
+    "en-US": "Swiss 2px top beam with three-column hairline grid for archive dossiers"
+  },
+  "category": "editorial-utility",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/fn-editorial-footnote-grid/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "8d5de301a81b140d57a6c15aab770aa7be048d65adbc8d04b4110fdfcf313043",
+      "style.css": "8bbb709b44c64e90ad4b09833df69c07404f14f4933c4040830729d6e0067ec9"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "num",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "notes",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "8d5de301a81b140d57a6c15aab770aa7be048d65adbc8d04b4110fdfcf313043",
+          "bytes": 750
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "8bbb709b44c64e90ad4b09833df69c07404f14f4933c4040830729d6e0067ec9",
+          "bytes": 4355
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "showTopBeam": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示 2px 顶部横梁",
+              "en-US": "Show top 2px beam"
+            },
+            "description": {
+              "zh-CN": "在三栏网格顶部显示强调色 2px 瑞士建筑粗线"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showColumnDividers": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示栏间竖线",
+              "en-US": "Show column hairlines"
+            },
+            "description": {
+              "zh-CN": "在三栏各自之间绘制 1px 垂直分隔线"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "6909c4ca48b48250656e373c1fa844434185e2a117422690b7d229fa526b5883"
+}

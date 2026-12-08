@@ -1,0 +1,151 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "bleed-side-feather",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "全宽单侧深羽化幕",
+    "en-US": "Side-Feather Full Bleed"
+  },
+  "description": {
+    "zh-CN": "整幅摄影画面从单侧柔顺羽化融入站点底色，平稳承接叙事标题与主按钮",
+    "en-US": "Full-width plate gently feathered into the page background for narrative copy"
+  },
+  "category": "full-bleed",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/bleed-side-feather/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "10997e66f3eba6e7d6b2f0911ef0abfe01635fa549312dd89390abfb4faa1f27",
+      "style.css": "f52654c0ce4e8f499228a08c0faa6effc786090b324087e0f97cb6fdc2b18ff5"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "copy",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "featured",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "cta",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "10997e66f3eba6e7d6b2f0911ef0abfe01635fa549312dd89390abfb4faa1f27",
+          "bytes": 1088
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "f52654c0ce4e8f499228a08c0faa6effc786090b324087e0f97cb6fdc2b18ff5",
+          "bytes": 4817
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "featherSide": {
+            "type": "enum",
+            "values": ["left", "right"],
+            "default": "left",
+            "title": {
+              "zh-CN": "文字留白侧",
+              "en-US": "Copy feather side"
+            },
+            "description": {
+              "zh-CN": "选择羽化文字承接区在画面左侧或右侧"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaption": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底缘图注",
+              "en-US": "Show photo caption"
+            },
+            "description": {
+              "zh-CN": "在羽化画面下方保留一行低调图注与参数"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "featured": {
+          "capacityMode": "fixed",
+          "minItems": 1,
+          "preferredItems": 1,
+          "maxItems": 1,
+          "recommendedRange": [1, 1],
+          "preferredAspect": "landscape",
+          "insufficient": "neutral-insufficient"
+        },
+        "cta": {
+          "maxItems": 1
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "19c65de5a681163ae1f82a14b72f02f58828117f1096c273d9cc44c6fc3f2615"
+}

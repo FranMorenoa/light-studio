@@ -1,0 +1,18 @@
+<div class="se-root se-wf-ledger">
+  <div class="se-lg-list">
+    {{#items}}
+    <article class="se-lg-row">
+      <a class="se-tile-link se-lg-link" href="{{item.href}}">
+        <div class="se-lg-meta">
+          <span class="se-counter se-lg-no" data-psb-omit-empty>{{item.counter}}</span>
+          <p class="se-caption se-lg-cap" data-psb-omit-empty>{{item.caption}}</p>
+          <span class="se-exif se-lg-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </div>
+        <figure class="se-plate se-lg-plate">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </figure>
+      </a>
+    </article>
+    {{/items}}
+  </div>
+</div>

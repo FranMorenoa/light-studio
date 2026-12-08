@@ -1,0 +1,136 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "text-exhibition-statement",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "策展前言长文导读块",
+    "en-US": "Curatorial Statement Spread"
+  },
+  "description": {
+    "zh-CN": "38/62 双栏策展前言排版，左锚标题副题、右展轻富文本长文与署名注记",
+    "en-US": "38/62 editorial exhibition statement spread with hairline index & rich-text prose"
+  },
+  "category": "editorial-text",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/text-exhibition-statement/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "a466ca9df0791da844630448f7f65d625cb978efcbfa954e443393cc89d90d29",
+      "style.css": "2125a7deb41bca0a05afc2522e03ccecc38535dc4ab085375116607e73afddec"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "body",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "a466ca9df0791da844630448f7f65d625cb978efcbfa954e443393cc89d90d29",
+          "bytes": 672
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "2125a7deb41bca0a05afc2522e03ccecc38535dc4ab085375116607e73afddec",
+          "bytes": 5004
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "splitRatio": {
+            "type": "enum",
+            "values": ["38-62", "50-50"],
+            "default": "38-62",
+            "title": {
+              "zh-CN": "双栏分割比例",
+              "en-US": "Split ratio"
+            },
+            "description": {
+              "zh-CN": "选择瑞士 38:62 编辑比例或 50:50 对称分栏"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showRules": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示建筑细线",
+              "en-US": "Show architectural hairlines"
+            },
+            "description": {
+              "zh-CN": "显示顶部索引细线与双栏中缝竖线"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "89a9087140f74ae6fc0801d1a2c73dcfcdc15bcf0d34d57b14330faf8544b526"
+}

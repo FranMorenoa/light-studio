@@ -1,0 +1,27 @@
+<div class="se-root se-bleed-side" data-psb-lockup="self">
+  <div class="se-bsf-stage">
+    <div class="se-bsf-media">
+      {{#items}}
+      <figure class="se-plate se-bsf-fig">
+        <div class="se-bsf-mask">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="se-bsf-cap" data-psb-omit-empty>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+    <div class="se-bsf-copy" data-psb-omit-empty>
+      <p class="se-kicker" data-psb-omit-empty>{{text.kicker}}</p>
+      <h2 class="se-title se-bsf-title" data-psb-omit-empty>{{text.title}}</h2>
+      <div class="se-prose se-bsf-prose" data-psb-omit-empty>{{richtext.copy}}</div>
+      <div class="se-actions" data-psb-omit-empty>
+        <a class="psb-btn se-cta" data-role="{{link.cta.role}}" href="{{link.cta.href}}"
+          >{{link.cta.label}}</a
+        >
+      </div>
+    </div>
+  </div>
+</div>

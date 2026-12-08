@@ -1,0 +1,24 @@
+<div class="se-root se-chapter-index">
+  <div class="se-ci-grid">
+    <nav class="se-ci-nav" aria-label="精选卷目" data-psb-omit-empty>
+      <ul class="se-ci-list" data-psb-omit-empty>
+        {{#links.chapters}}
+        <li class="se-ci-row">
+          <a class="se-ci-link" href="{{link.href}}">
+            <span class="se-ci-label">{{link.label}}</span>
+            <span class="se-ci-arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
+        {{/links.chapters}}
+      </ul>
+    </nav>
+    <div class="se-ci-previews" data-psb-omit-empty>
+      {{#items}}
+      <figure class="se-plate se-ci-plate">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <figcaption class="se-caption" data-psb-omit-empty>{{item.caption}}</figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</div>

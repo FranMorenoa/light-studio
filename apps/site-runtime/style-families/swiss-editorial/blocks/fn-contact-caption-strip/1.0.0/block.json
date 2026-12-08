@@ -1,0 +1,134 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "fn-contact-caption-strip",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "底片边码编目注脚条",
+    "en-US": "Archival Film-Margin Strip"
+  },
+  "description": {
+    "zh-CN": "上下精密微刻度细轨配边角定位刻线与反色帧号方章，适合组照题头与印样注解",
+    "en-US": "Calibrated darkroom proof-sheet caption strip with tabular frame stamp"
+  },
+  "category": "editorial-utility",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/fn-contact-caption-strip/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "ff279a478b69296f9d760e11e338fea3fd2abc9cae8f621c70f79aec26793ae1",
+      "style.css": "099bd8ac5a7d1c0935bc4bfd66d49335f885b02fd602e87bb50bd0d094f6ac7f"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "frame-code",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "ff279a478b69296f9d760e11e338fea3fd2abc9cae8f621c70f79aec26793ae1",
+          "bytes": 609
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "099bd8ac5a7d1c0935bc4bfd66d49335f885b02fd602e87bb50bd0d094f6ac7f",
+          "bytes": 4232
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "showTicks": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底片轨道线",
+              "en-US": "Show margin rails"
+            },
+            "description": {
+              "zh-CN": "在注脚条上下显示精密微刻度边框细线"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "compactPadding": {
+            "type": "boolean",
+            "default": false,
+            "title": {
+              "zh-CN": "紧凑型条带高度",
+              "en-US": "Compact strip height"
+            },
+            "description": {
+              "zh-CN": "缩减上下内边距以适应高密度页面穿插"
+            },
+            "uiGroup": "layout",
+            "widget": "toggle"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "e3f5c4ff081db4aa13315905b75449bb1ac08851e21e6e0f573505a658711803"
+}

@@ -1,0 +1,206 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "layout-magazine-folio",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "杂志专刊图文开本",
+    "en-US": "Magazine Folio Spread"
+  },
+  "description": {
+    "zh-CN": "纸质摄影杂志特稿排印与多尺幅原比例摄影作品交错编排，正文支持轻富文本",
+    "en-US": "Magazine feature prose spread interwoven with multi-scale uncropped plates"
+  },
+  "category": "editorial-layout",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/layout-magazine-folio/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "44e4dcec8e06ac6cdb137914cb3d5ea032c3f2bd69b195f6b11480d6d252b1e8",
+      "style.css": "04b0b4008379fe78d740cc94189200773e5a6332ed4523dbed3b7c0a67096e51"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "essay",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "works",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "44e4dcec8e06ac6cdb137914cb3d5ea032c3f2bd69b195f6b11480d6d252b1e8",
+          "bytes": 771
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "04b0b4008379fe78d740cc94189200773e5a6332ed4523dbed3b7c0a67096e51",
+          "bytes": 4093
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-editorial-mast",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "essayColumns": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2,
+            "step": 1,
+            "unit": "col",
+            "default": 2,
+            "title": {
+              "zh-CN": "正文分栏数",
+              "en-US": "Essay columns"
+            },
+            "description": {
+              "zh-CN": "杂志导读长文采用单栏阅读或报刊双栏排印"
+            },
+            "uiGroup": "typography",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示图注参数",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "在专刊每幅照片底部显示图注与相机信息"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 3,
+          "maxItems": 5,
+          "recommendedRange": [2, 5],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-editorial-mast"
+      },
+      "defaultClickAction": "work-detail"
+    }
+  ],
+  "digest": "48e529603796ffb5c95f0d2e064630ab4efb30ae4d9531d36003c3cbfb849d19"
+}

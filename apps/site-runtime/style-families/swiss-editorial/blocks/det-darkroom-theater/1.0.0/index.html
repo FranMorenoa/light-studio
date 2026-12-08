@@ -1,0 +1,26 @@
+<div class="se-root se-det-darkroom" data-psb-lockup="self">
+  <div class="se-det-shell">
+    <header class="se-det-head" data-psb-omit-empty>
+      <h1 class="se-title se-det-title" data-psb-omit-empty>{{text.work.title}}</h1>
+      <p class="se-subtitle se-det-lead" data-psb-omit-empty>{{text.work.text}}</p>
+    </header>
+    <div class="se-det-frames">
+      {{#items}}
+      <figure class="se-plate se-det-frame">
+        <div class="se-det-media">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+        </div>
+        <figcaption class="se-det-capbar" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+    <details class="se-det-drawer" data-psb-omit-empty>
+      <summary class="se-det-summary">档案手记 / Notes</summary>
+      <div class="se-prose se-det-note" data-psb-omit-empty>{{richtext.note}}</div>
+    </details>
+  </div>
+</div>

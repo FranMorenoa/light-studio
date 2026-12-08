@@ -1,0 +1,135 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "fn-didactic-wall-placard",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "美术馆展墙作品铭牌块",
+    "en-US": "Museum Wall Didactic Placard"
+  },
+  "description": {
+    "zh-CN": "还原真实画廊展墙作品铭牌比例与微抬底面，信息克制清晰，支持整卡链接跳转",
+    "en-US": "Authentic museum didactic wall placard supporting safe whole-block link action"
+  },
+  "category": "editorial-utility",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/fn-didactic-wall-placard/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "0b7138a565b00a3817668b10121455d8b5337eb2ec065191fe0238a98fbc4a1e",
+      "style.css": "f55c4da48852462a8c633abfada3d413e7bdf12e83908d2fd97c768fb6294ef4"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "body",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "spec",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "0b7138a565b00a3817668b10121455d8b5337eb2ec065191fe0238a98fbc4a1e",
+          "bytes": 496
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "f55c4da48852462a8c633abfada3d413e7bdf12e83908d2fd97c768fb6294ef4",
+          "bytes": 3851
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "placardAlign": {
+            "type": "enum",
+            "values": ["left", "center"],
+            "default": "left",
+            "title": {
+              "zh-CN": "展签版面位置",
+              "en-US": "Placard alignment"
+            },
+            "description": {
+              "zh-CN": "切换展墙铭牌靠左留白或居中展示"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showBorder": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示细框线边框",
+              "en-US": "Show placard border"
+            },
+            "description": {
+              "zh-CN": "展示 1px 画廊展签轮廓细线"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "link"
+    }
+  ],
+  "digest": "b9a7430e6e1b2e495f68c57eeb1bcbb8c13b07410986a43ffb08317a52bc5295"
+}

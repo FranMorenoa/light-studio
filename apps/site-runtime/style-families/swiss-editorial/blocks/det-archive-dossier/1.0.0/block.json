@@ -1,0 +1,129 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "det-archive-dossier",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "左图右档案清册详情",
+    "en-US": "Archive Dossier Detail"
+  },
+  "description": {
+    "zh-CN": "64/36 建筑感分屏详情，左侧吸顶无裁切原片、右侧瑞士细线编目清册与手记",
+    "en-US": "64/36 sticky-stage plate paired with scrolling Swiss archival dossier rail"
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/det-archive-dossier/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "52892831baf2e6a239a67ca29b8dc2e7a30f61d2d1d0983684076e4b09170aac",
+      "style.css": "f508ddea053fba2228f840189bbb22f7dd46d39b064fa2ff7b64dccdc46f0597"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "52892831baf2e6a239a67ca29b8dc2e7a30f61d2d1d0983684076e4b09170aac",
+          "bytes": 993
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "f508ddea053fba2228f840189bbb22f7dd46d39b064fa2ff7b64dccdc46f0597",
+          "bytes": 4492
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "stickyImage": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "左侧大图随屏吸顶",
+              "en-US": "Sticky image stage"
+            },
+            "description": {
+              "zh-CN": "在长档案或组照滚动阅览时保持左侧作品固定"
+            },
+            "uiGroup": "layout",
+            "widget": "toggle"
+          },
+          "showCounter": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底片帧号",
+              "en-US": "Show frame index"
+            },
+            "description": {
+              "zh-CN": "在每幅作品的编目行前显示自动等宽序号"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "recommendedRange": [1, 12],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "sticky": true
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "e8d84a14352b48ca0905198f20027f498f60dbe1d38d1cb82684c7a7eac61ef9"
+}

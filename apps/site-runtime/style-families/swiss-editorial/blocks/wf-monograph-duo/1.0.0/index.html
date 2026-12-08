@@ -1,0 +1,18 @@
+<div class="se-root se-wf-duo">
+  <div class="se-duo-grid">
+    {{#items}}
+    <article class="se-duo-card">
+      <a class="se-tile-link se-duo-link" href="{{item.href}}">
+        <figure class="se-plate se-duo-plate">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+          <figcaption class="se-duo-meta" data-psb-omit-empty>
+            <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+            <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+            <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+          </figcaption>
+        </figure>
+      </a>
+    </article>
+    {{/items}}
+  </div>
+</div>

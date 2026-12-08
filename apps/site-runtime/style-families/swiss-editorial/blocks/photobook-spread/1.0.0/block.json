@@ -1,0 +1,198 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "photobook-spread",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "精装画册跨页翻阅台",
+    "en-US": "Hardcover Photobook Spread"
+  },
+  "description": {
+    "zh-CN": "横向捕捉翻阅的精装摄影书跨页体验，带微妙中脊折影与编目页码，零裁剪原片展示",
+    "en-US": "Horizontal scroll-snap hardcover photobook spreads with spine crease & plate indices"
+  },
+  "category": "book",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/photobook-spread/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "7bcaa00326dbcc2ad3e0af419a5f909714aa0930169a4006638dc8a37a76ba30",
+      "style.css": "242f92fa88b9bc577480bdded639b936fcf3be13952850cefb0d858add2bc5fa"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "7bcaa00326dbcc2ad3e0af419a5f909714aa0930169a4006638dc8a37a76ba30",
+          "bytes": 593
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "242f92fa88b9bc577480bdded639b936fcf3be13952850cefb0d858add2bc5fa",
+          "bytes": 4488
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-monograph-folio",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "spreadMode": {
+            "type": "enum",
+            "values": ["snap-track", "stacked"],
+            "default": "snap-track",
+            "title": {
+              "zh-CN": "翻阅呈现模式",
+              "en-US": "Spread mode"
+            },
+            "description": {
+              "zh-CN": "横向平铺翻阅轨道或纵向逐页展陈跨页"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showPlateNumbers": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示画册页码",
+              "en-US": "Show plate numbers"
+            },
+            "description": {
+              "zh-CN": "在每幅跨页外缘保留图版序号与拍摄信息"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 6,
+          "maxItems": 12,
+          "recommendedRange": [2, 12],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "horizontalScroll": true
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-monograph-folio"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "d8182bcde937f15bc933b7c6f6ef2b27183c10c39edc5457638a681cfe748afe"
+}

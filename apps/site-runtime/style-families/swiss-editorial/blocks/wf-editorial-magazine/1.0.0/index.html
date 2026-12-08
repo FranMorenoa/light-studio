@@ -1,0 +1,20 @@
+<div class="se-root se-wf-magazine">
+  <div class="se-mag-grid">
+    {{#items}}
+    <article class="se-mag-card">
+      <a class="se-tile-link se-mag-link" href="{{item.href}}">
+        <div class="se-mag-media">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <div class="se-mag-foot" data-psb-omit-empty>
+          <div class="se-mag-top" data-psb-omit-empty>
+            <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+            <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+          </div>
+          <p class="se-caption se-mag-title" data-psb-omit-empty>{{item.caption}}</p>
+        </div>
+      </a>
+    </article>
+    {{/items}}
+  </div>
+</div>

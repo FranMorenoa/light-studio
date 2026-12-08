@@ -1,0 +1,150 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "about-minimal-manifesto",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "无肖像态度名片",
+    "en-US": "Minimal Manifesto Card"
+  },
+  "description": {
+    "zh-CN": "不放自拍照与干瘪履历，以一句大字宣言、富文本自述、可选作品带与联络按钮一屏定调",
+    "en-US": "Typographic artist manifesto with rich statement, optional sample strip & links"
+  },
+  "category": "about",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/about-minimal-manifesto/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "dfb7c3a03963de4156976de4de4aa97a7789031b8bed4db98ce4300979a262c3",
+      "style.css": "dbd7c7bad5fcfb9f2bac8b489b62a654d48e4b878405f31c0fa4a5ead88a8396"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["about", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "manifesto-lead",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "manifesto",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "samples",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "dfb7c3a03963de4156976de4de4aa97a7789031b8bed4db98ce4300979a262c3",
+          "bytes": 866
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "dbd7c7bad5fcfb9f2bac8b489b62a654d48e4b878405f31c0fa4a5ead88a8396",
+          "bytes": 3875
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "align": {
+            "type": "enum",
+            "values": ["left", "center"],
+            "default": "left",
+            "title": {
+              "zh-CN": "排版对齐方式",
+              "en-US": "Alignment"
+            },
+            "description": {
+              "zh-CN": "切换宣言文字居左编排或居中对称陈列"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showSampleBand": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底缘色带作品条",
+              "en-US": "Show sample photo band"
+            },
+            "description": {
+              "zh-CN": "在宣言下方横排展示最多 6 幅代表作切片"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "samples": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 5,
+          "maxItems": 6,
+          "recommendedRange": [0, 6],
+          "preferredAspect": "any"
+        },
+        "actions": {
+          "maxItems": 2
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "6050c2eaad2eb7af812e86409895d82a613fe9730ef033acc0f67ad2ce55371e"
+}

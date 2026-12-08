@@ -1,0 +1,128 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "text-pullquote-epigraph",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "巨幅引语金句块",
+    "en-US": "Editorial Pull-Quote Block"
+  },
+  "description": {
+    "zh-CN": "柔和巨号衬线引号衬托大字引文、静谧对译副行与右移破折号出处署名",
+    "en-US": "Monumental serif opening quote mark framing an editorial pull quote & attribution"
+  },
+  "category": "editorial-text",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/text-pullquote-epigraph/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "93087107311362b6b2feae9658e6a7581fc84b97754a4cf5587c06c987b86c95",
+      "style.css": "3385a2e4f6d99fd42810146e3afaa1e9446a54922dc95ee012deabf087ef8f0f"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "quote",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "echo",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "attribution",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "93087107311362b6b2feae9658e6a7581fc84b97754a4cf5587c06c987b86c95",
+          "bytes": 483
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "3385a2e4f6d99fd42810146e3afaa1e9446a54922dc95ee012deabf087ef8f0f",
+          "bytes": 4322
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "showQuoteMark": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示巨幅衬线引号",
+              "en-US": "Show oversized quote mark"
+            },
+            "description": {
+              "zh-CN": "在引文左上角展示淡灰巨幅衬线前引号作为装饰韵脚"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "quoteScale": {
+            "type": "enum",
+            "values": ["standard", "display"],
+            "default": "display",
+            "title": {
+              "zh-CN": "引文字号尺度",
+              "en-US": "Quote scale"
+            },
+            "description": {
+              "zh-CN": "选择适中正文字号或巨幅展墙引语尺度"
+            },
+            "uiGroup": "typography",
+            "widget": "segmented"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "link"
+    }
+  ],
+  "digest": "0773d6c54dfcd4f7486383afa6b1677ad9940ff4042da5a08621982177c1acd8"
+}

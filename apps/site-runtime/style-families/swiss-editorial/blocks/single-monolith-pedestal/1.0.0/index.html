@@ -1,0 +1,15 @@
+<div class="se-root se-single-monolith">
+  <div class="se-sm-stage">
+    {{#items}}
+    <figure class="se-plate se-sm-fig">
+      <div class="se-sm-frame">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-sm-plinth" data-psb-omit-empty>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

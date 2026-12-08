@@ -1,0 +1,23 @@
+<div class="se-root se-det-dossier" data-psb-lockup="self">
+  <div class="se-dd-layout">
+    <div class="se-dd-stage">
+      {{#items}}
+      <figure class="se-plate se-dd-fig">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+        <figcaption class="se-dd-row" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+    <aside class="se-dd-rail">
+      <header class="se-dd-head" data-psb-omit-empty>
+        <h1 class="se-title se-dd-title" data-psb-omit-empty>{{text.work.title}}</h1>
+        <p class="se-subtitle se-dd-sub" data-psb-omit-empty>{{text.work.text}}</p>
+      </header>
+      <div class="se-prose se-dd-note" data-psb-omit-empty>{{richtext.note}}</div>
+    </aside>
+  </div>
+</div>

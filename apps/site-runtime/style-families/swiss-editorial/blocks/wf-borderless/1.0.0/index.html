@@ -1,0 +1,13 @@
+<div class="se-root se-wf-borderless">
+  <div class="se-bl-cols">
+    {{#items}}
+    <figure class="se-plate se-bl-item">
+      <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      <figcaption class="se-bl-meta" data-psb-omit-empty>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

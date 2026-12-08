@@ -1,0 +1,212 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "wf-spotlight-focus",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "悬停聚光沉浸画廊流",
+    "en-US": "Spotlight Focus Stream"
+  },
+  "description": {
+    "zh-CN": "大间距无框展列，桌面悬停选中某作时其余作品柔和退暗让出聚光舞台",
+    "en-US": "Generous borderless gallery dimming sibling plates on fine-pointer hover"
+  },
+  "category": "gallery",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/wf-spotlight-focus/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "e3d318a5493d40a69fd9ffe7753706781d8c072d9dc68c30caa17db89344857f",
+      "style.css": "0903bd7efe9dca685211a843b9dc91e514547e67724b2c501765a5db0f7a6b0e"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "e3d318a5493d40a69fd9ffe7753706781d8c072d9dc68c30caa17db89344857f",
+          "bytes": 512
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "0903bd7efe9dca685211a843b9dc91e514547e67724b2c501765a5db0f7a6b0e",
+          "bytes": 4310
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-gallery-plinth",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerKicker": {
+            "type": "string",
+            "default": "",
+            "maxLength": 48,
+            "title": {
+              "zh-CN": "章头眉标",
+              "en-US": "Header kicker"
+            },
+            "description": {
+              "zh-CN": "可选短索引眉标，留空自动折叠不占位"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "columns": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 4,
+            "step": 1,
+            "unit": "col",
+            "default": 3,
+            "title": {
+              "zh-CN": "展列栏数",
+              "en-US": "Columns"
+            },
+            "description": {
+              "zh-CN": "桌面端并排列数（2 至 4 列）"
+            },
+            "uiGroup": "layout",
+            "widget": "slider"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示聚光图注",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "在作品底部显示精简标题与相机参数"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "stream",
+          "minItems": 1,
+          "preferredItems": 12,
+          "recommendedRange": [6, 60],
+          "allowUserLimit": true,
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-gallery-plinth"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "c22a9c58f5718b0c87c3d69ae0ffd79cb29ff76ec2916f0c9c6ba3272a14fa4d"
+}

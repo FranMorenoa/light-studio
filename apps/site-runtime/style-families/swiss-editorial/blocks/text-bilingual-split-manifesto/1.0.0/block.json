@@ -1,0 +1,143 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "text-bilingual-split-manifesto",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "双语对照宣言排版块",
+    "en-US": "Bilingual Parallel Manifesto"
+  },
+  "description": {
+    "zh-CN": "50/50 竖向细线等分双栏平行宣言，适合双语摄影展主旨与声明呈现",
+    "en-US": "Balanced 50/50 bilingual manifesto split by a crisp vertical hairline"
+  },
+  "category": "editorial-text",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/text-bilingual-split-manifesto/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "2a4fa9a863fd088f07dece6da223c7984a803925163d84bff90621775c611b3a",
+      "style.css": "c4fed81b79687f5e47121c6807825ee49bad070ac59ac3f0c684831aac7dcb26"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title-primary",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title-secondary",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "body-primary",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "body-secondary",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "2a4fa9a863fd088f07dece6da223c7984a803925163d84bff90621775c611b3a",
+          "bytes": 841
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "c4fed81b79687f5e47121c6807825ee49bad070ac59ac3f0c684831aac7dcb26",
+          "bytes": 4685
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "showCenterRule": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示中轴竖线",
+              "en-US": "Show center divider"
+            },
+            "description": {
+              "zh-CN": "在双语两栏正中显示 1px 瑞士竖向分隔线"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showTopBorder": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示上下收边线",
+              "en-US": "Show frame rules"
+            },
+            "description": {
+              "zh-CN": "在双语宣言顶部与底部绘制细框线"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "79d6301805499e12be6ca4b38d6c9f0fdfa52a082700b49a14ed2199a2604b8c"
+}

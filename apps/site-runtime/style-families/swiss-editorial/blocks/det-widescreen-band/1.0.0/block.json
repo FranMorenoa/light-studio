@@ -1,0 +1,127 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "det-widescreen-band",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "宽幅上下对照银幕详情",
+    "en-US": "Widescreen Band Detail"
+  },
+  "description": {
+    "zh-CN": "横贯银幕比例舞台配顶部片头信息轨与下方双栏图注参数条，专为宽幅电影画面打造",
+    "en-US": "Cinema widescreen band with top ledger bar and two-column bottom metadata strip"
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/det-widescreen-band/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "746e1e601062f9ec50598902d3de71fd0492c86755e9c4d9c3898adae86eed4f",
+      "style.css": "0f55b23c0622ffa58e438711c7e967350eadec17a70b1ac96a83f2514d6e24d4"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "746e1e601062f9ec50598902d3de71fd0492c86755e9c4d9c3898adae86eed4f",
+          "bytes": 910
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "0f55b23c0622ffa58e438711c7e967350eadec17a70b1ac96a83f2514d6e24d4",
+          "bytes": 4522
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "bandWidth": {
+            "type": "enum",
+            "values": ["wide", "full"],
+            "default": "wide",
+            "title": {
+              "zh-CN": "银幕横向宽度",
+              "en-US": "Screen width"
+            },
+            "description": {
+              "zh-CN": "切换宽版居中或通栏满幅展现电影比例摄影作品"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExifBar": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底栏参数条",
+              "en-US": "Show EXIF strip"
+            },
+            "description": {
+              "zh-CN": "在银幕下方显示拍摄手记与相机参数摘要"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "recommendedRange": [1, 12],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "9d0fadd4407489ca73d2a82b2e69ce6fe32eadb77118670ec177e62ac667a684"
+}

@@ -1,0 +1,127 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "det-floating-glass",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "沉浸满幅悬浮展签详情",
+    "en-US": "Floating Placard Detail"
+  },
+  "description": {
+    "zh-CN": "阔大原片舞台配底缘磨砂悬浮展签栏，支持按需折叠展开长篇档案手记",
+    "en-US": "Expansive detail stage with translucent frosted bottom placard & expandable notes"
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/det-floating-glass/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "03b91f587deaf2c9e168439ddbf7ec3b340b9b289b63e2081b503d363bb7dadc",
+      "style.css": "705011a6a91c2e6500918a1e2f84643f12df7ea5665601125692e341f9d91920"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "03b91f587deaf2c9e168439ddbf7ec3b340b9b289b63e2081b503d363bb7dadc",
+          "bytes": 1119
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "705011a6a91c2e6500918a1e2f84643f12df7ea5665601125692e341f9d91920",
+          "bytes": 4486
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "placardAlign": {
+            "type": "enum",
+            "values": ["left", "center"],
+            "default": "center",
+            "title": {
+              "zh-CN": "展签对齐方式",
+              "en-US": "Placard alignment"
+            },
+            "description": {
+              "zh-CN": "选择底部磨砂展签卡居中或左齐陈列"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示拍摄参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "description": {
+              "zh-CN": "在展签卡内显示相机与焦段快门等实录信息"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "recommendedRange": [1, 12],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "9bba926e5f0e008206b98bcb97a382b35f56133f4b815a9bcd0c518c68a11a63"
+}

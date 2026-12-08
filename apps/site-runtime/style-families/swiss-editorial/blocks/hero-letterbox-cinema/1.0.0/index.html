@@ -1,0 +1,28 @@
+<div class="se-root se-hero-letterbox" data-psb-lockup="self">
+  <div class="se-lb-band se-lb-top" data-psb-omit-empty>
+    <span class="se-kicker" data-psb-omit-empty>{{text.kicker}}</span>
+    <h1 class="se-title se-lb-title" data-psb-omit-empty>{{text.title}}</h1>
+    <span class="se-meta" data-psb-omit-empty>{{text.meta}}</span>
+  </div>
+  <div class="se-lb-screen">
+    {{#items}}
+    <figure class="se-plate se-lb-plate">
+      <div class="se-lb-frame">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+      </div>
+      <figcaption class="se-lb-cap" data-psb-omit-empty>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+  <div class="se-lb-band se-lb-bottom" data-psb-omit-empty>
+    <p class="se-subtitle se-lb-sub" data-psb-omit-empty>{{text.subtitle}}</p>
+    <div class="se-actions" data-psb-omit-empty>
+      <a class="psb-btn se-cta" data-role="{{link.cta.role}}" href="{{link.cta.href}}"
+        >{{link.cta.label}}</a
+      >
+    </div>
+  </div>
+</div>

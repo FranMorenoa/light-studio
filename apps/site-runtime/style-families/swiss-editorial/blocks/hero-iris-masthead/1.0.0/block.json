@@ -1,0 +1,160 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "hero-iris-masthead",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "巨瞳光圈旋启开场",
+    "en-US": "Iris Aperture Masthead Hero"
+  },
+  "description": {
+    "zh-CN": "左右对称巨字夹护正中八叶光圈/圆瞳视窗，凝练摄影光学仪感",
+    "en-US": "Symmetrical Swiss masthead framing a centered octagonal or circular optical iris"
+  },
+  "category": "hero",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/hero-iris-masthead/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "9f784badda8828be45ddb2547b245e97484e8719d6a53a1014fe66060ee25381",
+      "style.css": "8e0eec8b80573544fb7c07deeaed6129278b633b141f6d545b1199b59e586791"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "featured",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "9f784badda8828be45ddb2547b245e97484e8719d6a53a1014fe66060ee25381",
+          "bytes": 1449
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "8e0eec8b80573544fb7c07deeaed6129278b633b141f6d545b1199b59e586791",
+          "bytes": 5392
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "irisShape": {
+            "type": "enum",
+            "values": ["octagon", "circle", "full"],
+            "default": "octagon",
+            "title": {
+              "zh-CN": "光圈叶片形状",
+              "en-US": "Iris blade shape"
+            },
+            "description": {
+              "zh-CN": "切换八角机械光圈、圆形瞳窗或完整矩形画幅"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示光学铭文注脚",
+              "en-US": "Show optical caption"
+            },
+            "description": {
+              "zh-CN": "在光圈视窗下方保留图注与 EXIF 光圈快门信息"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "featured": {
+          "capacityMode": "fixed",
+          "minItems": 1,
+          "preferredItems": 1,
+          "maxItems": 2,
+          "recommendedRange": [1, 2],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        },
+        "actions": {
+          "maxItems": 2
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "88dvh"
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "b2ac3334955d4d94d3afe7abb1d4606bf81e21c872d2921b834d9e09239fb350"
+}

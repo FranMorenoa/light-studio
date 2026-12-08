@@ -1,0 +1,27 @@
+<div class="se-root se-det-glass" data-psb-lockup="self">
+  <div class="se-dg-wrap">
+    <div class="se-dg-stage">
+      {{#items}}
+      <figure class="se-plate se-dg-fig">
+        <div class="se-dg-media">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+        </div>
+        <figcaption class="se-dg-bar" data-psb-omit-empty>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+    <div class="se-dg-placard" data-psb-omit-empty>
+      <div class="se-dg-info" data-psb-omit-empty>
+        <h1 class="se-title se-dg-title" data-psb-omit-empty>{{text.work.title}}</h1>
+        <p class="se-subtitle se-dg-sub" data-psb-omit-empty>{{text.work.text}}</p>
+      </div>
+      <details class="se-dg-more" data-psb-omit-empty>
+        <summary class="se-dg-toggle">展签详注 / Placard</summary>
+        <div class="se-prose se-dg-note" data-psb-omit-empty>{{richtext.note}}</div>
+      </details>
+    </div>
+  </div>
+</div>

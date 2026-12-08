@@ -1,0 +1,36 @@
+<div class="se-root se-hero-iris" data-psb-lockup="self">
+  <div class="se-ir-wrap">
+    <div class="se-ir-top" data-psb-omit-empty>
+      <span class="se-kicker" data-psb-omit-empty>{{text.kicker}}</span>
+      <span class="se-meta" data-psb-omit-empty>{{text.meta}}</span>
+    </div>
+    <div class="se-ir-grid">
+      <div class="se-ir-flank se-ir-left" data-psb-omit-empty>
+        <h1 class="se-title se-ir-title" data-psb-omit-empty>{{text.title}}</h1>
+      </div>
+      <div class="se-ir-stage">
+        {{#items}}
+        <figure class="se-plate se-ir-plate">
+          <div class="se-ir-aperture">
+            <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+          </div>
+          <figcaption class="se-ir-cap" data-psb-omit-empty>
+            <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+            <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+          </figcaption>
+        </figure>
+        {{/items}}
+      </div>
+      <div class="se-ir-flank se-ir-right" data-psb-omit-empty>
+        <p class="se-subtitle se-ir-sub" data-psb-omit-empty>{{text.subtitle}}</p>
+        <div class="se-actions se-ir-actions" data-psb-omit-empty>
+          {{#links.actions}}
+          <a class="psb-btn se-cta" data-role="{{link.role}}" href="{{link.href}}"
+            >{{link.label}}</a
+          >
+          {{/links.actions}}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

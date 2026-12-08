@@ -1,0 +1,128 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "fn-colophon-spec-note",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "出版物版权技术说明块",
+    "en-US": "Technical Colophon & Rights Note"
+  },
+  "description": {
+    "zh-CN": "双线出版物版权说明与右齐版本印记盒，适合页脚授权、色彩管理与版权声明",
+    "en-US": "Fine-print book colophon with double rules, rights note & spec stamp"
+  },
+  "category": "editorial-utility",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/fn-colophon-spec-note/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "c7bcec35dff8d41399072add6d6efc0901269cee363793d12e976d03ab837555",
+      "style.css": "09af634607deda39355f374a1d32a0ddbf4d0e7eae49e48fe4acf6375e791aa8"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "body",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "spec-stamp",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "c7bcec35dff8d41399072add6d6efc0901269cee363793d12e976d03ab837555",
+          "bytes": 528
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "09af634607deda39355f374a1d32a0ddbf4d0e7eae49e48fe4acf6375e791aa8",
+          "bytes": 4131
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "showDoubleRules": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示精装双横线",
+              "en-US": "Show double rules"
+            },
+            "description": {
+              "zh-CN": "在版权块上方与下方显示上粗下细双线框"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "compactSize": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "紧凑版权字阶",
+              "en-US": "Compact colophon scale"
+            },
+            "description": {
+              "zh-CN": "以低调小号书刊排版显示版权声明正文"
+            },
+            "uiGroup": "typography",
+            "widget": "toggle"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "9a8c3d28e2cf1e90dae88cd13025eebe65d5bbf54fb759a12155b182ecbc825e"
+}

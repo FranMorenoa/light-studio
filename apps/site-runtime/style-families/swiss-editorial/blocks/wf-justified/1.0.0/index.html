@@ -1,0 +1,15 @@
+<div class="se-root se-wf-justified">
+  <div class="se-jf-grid">
+    {{#items}}
+    <figure class="se-plate se-jf-item">
+      <div class="se-jf-media">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-jf-meta" data-psb-omit-empty>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

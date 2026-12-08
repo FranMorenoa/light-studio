@@ -1,0 +1,127 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "det-portrait-split",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "竖构图对称双栏画册详情",
+    "en-US": "Portrait Book Split Detail"
+  },
+  "description": {
+    "zh-CN": "竖幅摄影专著跨页对开构图，左右并置原比例竖片与编辑部文字说明",
+    "en-US": "Facing-page photobook split tailored for vertical portraits & monograph notes"
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/det-portrait-split/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "83f710ed976d37396ec0b8afcf0e0ef7369663bb23c2ea98d40841076fe4c12e",
+      "style.css": "7549f7b776f4b07545118b58eaa67d46f57afbc0480b8028ab5280775190f7ee"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "83f710ed976d37396ec0b8afcf0e0ef7369663bb23c2ea98d40841076fe4c12e",
+          "bytes": 914
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "7549f7b776f4b07545118b58eaa67d46f57afbc0480b8028ab5280775190f7ee",
+          "bytes": 4837
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "imageSide": {
+            "type": "enum",
+            "values": ["left", "right"],
+            "default": "left",
+            "title": {
+              "zh-CN": "画幅所在页",
+              "en-US": "Plate side"
+            },
+            "description": {
+              "zh-CN": "切换作品位于左页还是右页"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showSpineRule": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示书脊中线",
+              "en-US": "Show book spine rule"
+            },
+            "description": {
+              "zh-CN": "在对页中央显示精装画册 1px 中轴分割线"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "recommendedRange": [1, 12],
+          "preferredAspect": "portrait",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "b79ec50dff75d70f78a039341a3511d67615c70268d40fe7b861baba875f81e8"
+}

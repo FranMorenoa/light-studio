@@ -1,0 +1,19 @@
+<div class="se-root se-single-cinema" data-psb-lockup="self">
+  <div class="se-sc-box">
+    <div class="se-sc-bar se-sc-top" data-psb-omit-empty>
+      <span class="se-kicker" data-psb-omit-empty>{{text.kicker}}</span>
+      <h2 class="se-title se-sc-title" data-psb-omit-empty>{{text.title}}</h2>
+    </div>
+    {{#items}}
+    <figure class="se-plate se-sc-fig">
+      <div class="se-sc-frame">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-sc-bar se-sc-bot" data-psb-omit-empty>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

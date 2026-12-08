@@ -1,0 +1,128 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "det-museum-plinth",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "美术馆极简留白台详情",
+    "en-US": "Museum Plinth Detail"
+  },
+  "description": {
+    "zh-CN": "大尺度展墙呼吸留白静静托起摄影原作，右下角收束极克制美术馆墙签",
+    "en-US": "Generous museum-wall negative space framing uncropped work with subtle wall label"
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/det-museum-plinth/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "861731618f8398bf574b2fed9a9eef2f15d15e418e630c02737101f51af1873e",
+      "style.css": "8d1317c42c7fd9174cd43067f7644fe81057e02bfa11e4a3d1dc4b3686e9eeab"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "861731618f8398bf574b2fed9a9eef2f15d15e418e630c02737101f51af1873e",
+          "bytes": 859
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "8d1317c42c7fd9174cd43067f7644fe81057e02bfa11e4a3d1dc4b3686e9eeab",
+          "bytes": 4165
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "wallBreathing": {
+            "type": "enum",
+            "values": ["standard", "expansive"],
+            "default": "expansive",
+            "title": {
+              "zh-CN": "墙面留白尺度",
+              "en-US": "Wall breathing room"
+            },
+            "description": {
+              "zh-CN": "控制作品周围的展墙负空间大小"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "labelPosition": {
+            "type": "enum",
+            "values": ["right", "left"],
+            "default": "right",
+            "title": {
+              "zh-CN": "墙签位置",
+              "en-US": "Wall label side"
+            },
+            "description": {
+              "zh-CN": "将美术馆展签置放于画面下方右侧或左侧"
+            },
+            "uiGroup": "display",
+            "widget": "segmented"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "recommendedRange": [1, 12],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "dbcf319ddd25bef60a08962aa72637f34bae2bef23fef2db07320d414597bcd6"
+}
