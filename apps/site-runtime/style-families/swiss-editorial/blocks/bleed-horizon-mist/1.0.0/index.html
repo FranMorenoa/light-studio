@@ -1,0 +1,25 @@
+<div class="se-root se-bleed-mist" data-psb-lockup="self">
+  <div class="se-bm-wrap">
+    <div class="se-bm-media">
+      {{#items}}
+      <figure class="se-plate se-bm-fig">
+        <div class="se-bm-mask">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="se-bm-meta" data-psb-omit-empty>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+    <div class="se-bm-copy" data-psb-omit-empty>
+      <div class="se-bm-head" data-psb-omit-empty>
+        <span class="se-kicker" data-psb-omit-empty>{{text.kicker}}</span>
+        <h2 class="se-title se-bm-title" data-psb-omit-empty>{{text.title}}</h2>
+      </div>
+      <div class="se-prose se-bm-prose" data-psb-omit-empty>{{paragraphs.copy}}</div>
+      <span class="se-bm-arrow" aria-hidden="true">→</span>
+    </div>
+  </div>
+</div>

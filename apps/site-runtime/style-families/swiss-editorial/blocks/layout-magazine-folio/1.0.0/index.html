@@ -1,0 +1,20 @@
+<div class="se-root se-layout-magfolio">
+  <div class="se-mf-layout">
+    <div class="se-prose se-mf-essay" data-psb-omit-empty>{{richtext.essay}}</div>
+    <div class="se-mf-gallery">
+      {{#items}}
+      <article class="se-mf-card">
+        <a class="se-tile-link se-mf-link" href="{{item.href}}">
+          <figure class="se-plate se-mf-fig">
+            <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+            <figcaption class="se-mf-meta" data-psb-omit-empty>
+              <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+              <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+            </figcaption>
+          </figure>
+        </a>
+      </article>
+      {{/items}}
+    </div>
+  </div>
+</div>

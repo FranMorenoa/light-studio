@@ -1,0 +1,19 @@
+<div class="se-root se-scroll-aperture">
+  <p class="se-subtitle se-ssa-note" data-psb-omit-empty>{{text.note}}</p>
+  <div class="se-ssa-acts">
+    {{#items}}
+    <section class="se-ssa-act">
+      <figure class="se-plate se-ssa-fig">
+        <div class="se-ssa-frame">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="se-ssa-meta" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>ACT {{item.counter}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+    </section>
+    {{/items}}
+  </div>
+</div>

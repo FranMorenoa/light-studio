@@ -1,0 +1,22 @@
+<div class="se-root se-about-contact-sheet" data-psb-lockup="self">
+  <div class="se-cs-wrap">
+    <div class="se-cs-copy" data-psb-omit-empty>
+      <p class="se-kicker" data-psb-omit-empty>{{text.kicker}}</p>
+      <h2 class="se-title se-cs-title" data-psb-omit-empty>{{text.heading}}</h2>
+      <div class="se-prose se-cs-bio" data-psb-omit-empty>{{richtext.bio}}</div>
+      <div class="se-actions" data-psb-omit-empty>
+        {{#links.actions}}
+        <a class="psb-btn se-cta" data-role="{{link.role}}" href="{{link.href}}">{{link.label}}</a>
+        {{/links.actions}}
+      </div>
+    </div>
+    <div class="se-cs-mosaic" data-psb-omit-empty>
+      {{#items}}
+      <figure class="se-plate se-cs-tile">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <figcaption class="se-caption se-cs-cap" data-psb-omit-empty>{{item.caption}}</figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</div>

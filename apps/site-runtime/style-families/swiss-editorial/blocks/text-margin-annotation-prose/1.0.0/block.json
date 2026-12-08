@@ -1,0 +1,136 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "text-margin-annotation-prose",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "边栏批注式图文导语块",
+    "en-US": "Margin-Note Editorial Prose"
+  },
+  "description": {
+    "zh-CN": "66% 主叙事阅读栏搭配右侧 34% 细竖线边栏技术批注，学术摄影画册质感",
+    "en-US": "66% reading prose column paired with 34% hairline-linked margin annotation"
+  },
+  "category": "editorial-text",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/text-margin-annotation-prose/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "f660a67c03b1d19e9383366618e6966c37f63d8aa28a56ce28c336443bfd8e09",
+      "style.css": "e4f8daa95d21a4206de3f6b2b3a9cf51b0e544880662222249a5788bee029b16"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "body",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "annotation",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "f660a67c03b1d19e9383366618e6966c37f63d8aa28a56ce28c336443bfd8e09",
+          "bytes": 588
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "e4f8daa95d21a4206de3f6b2b3a9cf51b0e544880662222249a5788bee029b16",
+          "bytes": 4468
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "noteSide": {
+            "type": "enum",
+            "values": ["right", "left"],
+            "default": "right",
+            "title": {
+              "zh-CN": "批注边栏侧位",
+              "en-US": "Margin note side"
+            },
+            "description": {
+              "zh-CN": "设置边栏批注置于主阅读区右侧或左侧"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showRule": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示边栏垂线",
+              "en-US": "Show margin hairline"
+            },
+            "description": {
+              "zh-CN": "在主正文与技术批注边栏之间绘制竖向分割线"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "5a44f257a61c31ce29cdd9931f3c3f86f1c7d7f0e85c7ecd0a412f7a6a8537c0"
+}

@@ -1,0 +1,15 @@
+<div class="se-root se-wf-spotlight">
+  <div class="se-sp-grid">
+    {{#items}}
+    <figure class="se-plate se-sp-tile">
+      <div class="se-sp-frame">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-sp-meta" data-psb-omit-empty>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

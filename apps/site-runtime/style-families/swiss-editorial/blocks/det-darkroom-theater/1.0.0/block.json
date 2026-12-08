@@ -1,0 +1,144 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "det-darkroom-theater",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "暗房极黑沉浸详情",
+    "en-US": "Darkroom Theater Detail"
+  },
+  "description": {
+    "zh-CN": "零干扰居中原比例大作舞台，原生可折叠档案抽屉承载说明与诚实 EXIF 参数",
+    "en-US": "Zero-distraction centered darkroom stage with collapsible dossier & EXIF drawer"
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/det-darkroom-theater/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "6a398e43bc59b1167721135790ab5c2ab30b108fc7277e0e9501bad4d9d174c7",
+      "style.css": "55f3bb8af1e66bdc62eb6c18369e0ded18cc1321eea5417fa23d9d381eda9723"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "6a398e43bc59b1167721135790ab5c2ab30b108fc7277e0e9501bad4d9d174c7",
+          "bytes": 1148
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "55f3bb8af1e66bdc62eb6c18369e0ded18cc1321eea5417fa23d9d381eda9723",
+          "bytes": 5397
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "stageTone": {
+            "type": "enum",
+            "values": ["follow", "darkroom"],
+            "default": "darkroom",
+            "title": {
+              "zh-CN": "暗房舞台底色",
+              "en-US": "Stage tone"
+            },
+            "description": {
+              "zh-CN": "选择跟随全站配色或固定使用深炭暗房舞台"
+            },
+            "uiGroup": "display",
+            "widget": "segmented"
+          },
+          "showExifDrawer": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示档案与参数抽屉",
+              "en-US": "Show dossier drawer"
+            },
+            "description": {
+              "zh-CN": "控制底部可展开的作品叙事与相机参数抽屉"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "maxStageHeight": {
+            "type": "enum",
+            "values": ["compact", "cinema", "tall"],
+            "default": "cinema",
+            "title": {
+              "zh-CN": "舞台视口限高",
+              "en-US": "Stage height"
+            },
+            "description": {
+              "zh-CN": "约束单幅作品在桌面屏上的最大视觉高度"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "recommendedRange": [1, 12],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "76dvh"
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "47a5538684f5c50cd6a29181e1938c742e10598aa3b0ead1056851949c8f4a1e"
+}

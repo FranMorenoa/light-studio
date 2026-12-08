@@ -1,0 +1,16 @@
+<div class="se-root se-parallax-divider" data-psb-lockup="self">
+  <div class="se-pd-stage">
+    <div class="se-pd-media">
+      {{#items}}
+      <figure class="se-plate se-pd-fig">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </figure>
+      {{/items}}
+    </div>
+    <div class="se-pd-scrim" aria-hidden="true"></div>
+    <div class="se-pd-overlay" data-psb-omit-empty>
+      <span class="se-kicker se-pd-kicker" data-psb-omit-empty>{{text.kicker}}</span>
+      <p class="se-title se-pd-quote" data-psb-omit-empty>{{text.quote}}</p>
+    </div>
+  </div>
+</div>

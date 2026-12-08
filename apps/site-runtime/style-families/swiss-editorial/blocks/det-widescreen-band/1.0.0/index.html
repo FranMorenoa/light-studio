@@ -1,0 +1,22 @@
+<div class="se-root se-det-wide" data-psb-lockup="self">
+  <div class="se-dw-shell">
+    <header class="se-dw-head" data-psb-omit-empty>
+      <h1 class="se-title se-dw-title" data-psb-omit-empty>{{text.work.title}}</h1>
+      <p class="se-subtitle se-dw-lead" data-psb-omit-empty>{{text.work.text}}</p>
+    </header>
+    <div class="se-dw-band">
+      {{#items}}
+      <figure class="se-plate se-dw-frame">
+        <div class="se-dw-media">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+        </div>
+        <figcaption class="se-dw-foot" data-psb-omit-empty>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+    <div class="se-prose se-dw-note" data-psb-omit-empty>{{richtext.note}}</div>
+  </div>
+</div>

@@ -1,0 +1,380 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "swiss-editorial",
+  "version": "1.0.0",
+  "name": {
+    "zh-CN": "瑞士编辑风",
+    "en-US": "Swiss Editorial"
+  },
+  "blocks": [
+    {
+      "id": "about-artist-monograph",
+      "version": "1.0.0",
+      "digest": "276518bf25545ec6fd7e27cefbc3e8a37b4180f4bad83f2697b46a351820686a"
+    },
+    {
+      "id": "about-booking-manual",
+      "version": "1.0.0",
+      "digest": "d6d71c42013c7a6ec018b5f541b289907929c3f58ef9f45168fa20623fa5f492"
+    },
+    {
+      "id": "about-contact-hub-card",
+      "version": "1.0.0",
+      "digest": "e7a6cf373283e70af0d252d099e1595cfe6dfa4f8c307912cb483496b8577b85"
+    },
+    {
+      "id": "about-contact-selfportrait",
+      "version": "1.0.0",
+      "digest": "e798ed6ebae38ee7ea7a81f15f8d5680369c0043847f51aa1dc9b92be2d77116"
+    },
+    {
+      "id": "about-interview-qa",
+      "version": "1.0.0",
+      "digest": "a560681806bb928d634d931847a6ca70ce5370818c9071c62e2ab5aec128fcbe"
+    },
+    {
+      "id": "about-minimal-manifesto",
+      "version": "1.0.0",
+      "digest": "6050c2eaad2eb7af812e86409895d82a613fe9730ef033acc0f67ad2ce55371e"
+    },
+    {
+      "id": "acc-vertical-index-drawer",
+      "version": "1.0.0",
+      "digest": "85931e3b8744d6efac28f9405efdadcbe24b43262721f620ce5ffd62b9d4eb4c"
+    },
+    {
+      "id": "accordion-panels",
+      "version": "1.0.0",
+      "digest": "dc7e9b25b7d798fd32d9780c887524dacfc4c1f2177d1e639fa9026f1134c8e4"
+    },
+    {
+      "id": "bleed-horizon-mist",
+      "version": "1.0.0",
+      "digest": "48eaaf961c220abee0dd1ee4fec28fbf8aa8e0ad820cd933ef5fea678fd03fe7"
+    },
+    {
+      "id": "bleed-side-feather",
+      "version": "1.0.0",
+      "digest": "19c65de5a681163ae1f82a14b72f02f58828117f1096c273d9cc44c6fc3f2615"
+    },
+    {
+      "id": "book-clamshell-plate-index",
+      "version": "1.0.0",
+      "digest": "2f629f16813691f35a4f787dff4f3a24bcb1e3e461228a3eb2d2b4904fc83dc8"
+    },
+    {
+      "id": "compare-twin-zoom-sync",
+      "version": "1.0.0",
+      "digest": "999d614c2837c094899384d0169ed27f37231cc4805d6e0d0cf4787b8767aa5f"
+    },
+    {
+      "id": "curated-pair",
+      "version": "1.0.0",
+      "digest": "dae1231bfb91b63defb279c01ba5d391c8a6fbe8eba735124ba76f4f3156f6b2"
+    },
+    {
+      "id": "curatorial-chapter-index",
+      "version": "1.0.0",
+      "digest": "05804cee6ad589035ad104717285fd378c8efb8a3ae7d3b2b879dc88cc3aece4"
+    },
+    {
+      "id": "det-archive-dossier",
+      "version": "1.0.0",
+      "digest": "e8d84a14352b48ca0905198f20027f498f60dbe1d38d1cb82684c7a7eac61ef9"
+    },
+    {
+      "id": "det-darkroom-theater",
+      "version": "1.0.0",
+      "digest": "47a5538684f5c50cd6a29181e1938c742e10598aa3b0ead1056851949c8f4a1e"
+    },
+    {
+      "id": "det-floating-glass",
+      "version": "1.0.0",
+      "digest": "9bba926e5f0e008206b98bcb97a382b35f56133f4b815a9bcd0c518c68a11a63"
+    },
+    {
+      "id": "det-museum-plinth",
+      "version": "1.0.0",
+      "digest": "dbcf319ddd25bef60a08962aa72637f34bae2bef23fef2db07320d414597bcd6"
+    },
+    {
+      "id": "det-portrait-split",
+      "version": "1.0.0",
+      "digest": "b79ec50dff75d70f78a039341a3511d67615c70268d40fe7b861baba875f81e8"
+    },
+    {
+      "id": "det-widescreen-band",
+      "version": "1.0.0",
+      "digest": "9d0fadd4407489ca73d2a82b2e69ce6fe32eadb77118670ec177e62ac667a684"
+    },
+    {
+      "id": "fn-chronicle-timeline-bar",
+      "version": "1.0.0",
+      "digest": "24db356b83151252bb658df8607ced6b1a436bcd126a2800a98ffbf4ddd11d12"
+    },
+    {
+      "id": "fn-colophon-spec-note",
+      "version": "1.0.0",
+      "digest": "9a8c3d28e2cf1e90dae88cd13025eebe65d5bbf54fb759a12155b182ecbc825e"
+    },
+    {
+      "id": "fn-contact-caption-strip",
+      "version": "1.0.0",
+      "digest": "e3f5c4ff081db4aa13315905b75449bb1ac08851e21e6e0f573505a658711803"
+    },
+    {
+      "id": "fn-didactic-wall-placard",
+      "version": "1.0.0",
+      "digest": "b9a7430e6e1b2e495f68c57eeb1bcbb8c13b07410986a43ffb08317a52bc5295"
+    },
+    {
+      "id": "fn-editorial-footnote-grid",
+      "version": "1.0.0",
+      "digest": "6909c4ca48b48250656e373c1fa844434185e2a117422690b7d229fa526b5883"
+    },
+    {
+      "id": "fn-exhibition-schedule-card",
+      "version": "1.0.0",
+      "digest": "b2fee35db0b6701fe526787026803eb8caa4fb39d54312baf6c89923883b199a"
+    },
+    {
+      "id": "fn-monograph-toc-index",
+      "version": "1.0.0",
+      "digest": "67b4550807859b61ab987d0a0d1c6413db4f0ab3821667c7ebcc089fa749ce2b"
+    },
+    {
+      "id": "fn-soft-atelier-card",
+      "version": "1.0.0",
+      "digest": "9b3317d799c6ffb435c782eff2e7091a73b2f14938048303573c2a04e11543f9"
+    },
+    {
+      "id": "hero-atelier-veil",
+      "version": "1.0.0",
+      "digest": "1c6e34fa18d07796aa945b73626dee2238c53a142b3789c886cc3f81c8a95350"
+    },
+    {
+      "id": "hero-curtain-masthead",
+      "version": "1.0.0",
+      "digest": "5cc5048213c99b878404898dc6b12d31c53989556602f6cddb50cfabb58c5dfd"
+    },
+    {
+      "id": "hero-iris-masthead",
+      "version": "1.0.0",
+      "digest": "b2ac3334955d4d94d3afe7abb1d4606bf81e21c872d2921b834d9e09239fb350"
+    },
+    {
+      "id": "hero-kinetic-gallery",
+      "version": "1.0.0",
+      "digest": "ac4f1e6f38af686526dfa7caf8454ee965ae8c060892b1db0ae778bc70b9039c"
+    },
+    {
+      "id": "hero-letterbox-cinema",
+      "version": "1.0.0",
+      "digest": "035599c4eba24ab6d136c122016cfc64b1efe88e1c6bb18b35f4dfb2cc2e3e6f"
+    },
+    {
+      "id": "hero-magazine-toc",
+      "version": "1.0.0",
+      "digest": "77ba4060c498e04ee72e221be798eb1ba7ed5d60f57fd4326011190f8cb4168f"
+    },
+    {
+      "id": "hero-scroll-aperture",
+      "version": "1.0.0",
+      "digest": "cd31c5876d34069b18239c1bc9a3c656e43a5f09f11bec0259b14c250d1d2d6b"
+    },
+    {
+      "id": "layout-architectural-quartet",
+      "version": "1.0.0",
+      "digest": "4bb98dec3777f25192f083491f75f62824720df502a84abffd89a3f90cc41425"
+    },
+    {
+      "id": "layout-magazine-folio",
+      "version": "1.0.0",
+      "digest": "48e529603796ffb5c95f0d2e064630ab4efb30ae4d9531d36003c3cbfb849d19"
+    },
+    {
+      "id": "layout-monolith-index",
+      "version": "1.0.0",
+      "digest": "fb64b0ded506ee5ea6ae6eba4b67d2bbab01f57b3fecaf43ed02103d24ea42a4"
+    },
+    {
+      "id": "parallax-divider",
+      "version": "1.0.0",
+      "digest": "296d4745e0432f00238b9eb9f72988cdc77180a1dfd72863acf5022809b1a256"
+    },
+    {
+      "id": "photobook-spread",
+      "version": "1.0.0",
+      "digest": "d8182bcde937f15bc933b7c6f6ef2b27183c10c39edc5457638a681cfe748afe"
+    },
+    {
+      "id": "scroll-scale-crescendo-gallery",
+      "version": "1.0.0",
+      "digest": "ac51577324d7d61d6f870b16015c28a8d5f2a4c0ed12fe7b431818262e8d0a36"
+    },
+    {
+      "id": "scroll-sticky-prose-photo-beats",
+      "version": "1.0.0",
+      "digest": "bac09949bc869de16417b8de99d218dc028cdc5a66a9c9289170a529fd244929"
+    },
+    {
+      "id": "single-cinema-letterbox",
+      "version": "1.0.0",
+      "digest": "2c7c0c38db7526bab8facbc23fc5c2213a91f2b10ea6e4e11c56875d0beb1084"
+    },
+    {
+      "id": "single-margin-notes",
+      "version": "1.0.0",
+      "digest": "e784e5ff8984b7c5d75b99e937fda1d043d0d10d67db82e7778c0c60ca96ddc7"
+    },
+    {
+      "id": "single-monolith-pedestal",
+      "version": "1.0.0",
+      "digest": "fa45daf9de9bf89201e0767ce4133fd257ffa88616481e7784396606f9cdf83f"
+    },
+    {
+      "id": "spatial-scroll-aperture",
+      "version": "1.0.0",
+      "digest": "6b6f6df98d5dc8b65e69723f65f21d7cd4d84a57eefe10923792844c741ae2f4"
+    },
+    {
+      "id": "split-compare",
+      "version": "1.0.0",
+      "digest": "c392b9c5fc7eededbc594f786504615fa53fe6c980bdb6e76a407b9846ebd74a"
+    },
+    {
+      "id": "text-award-laurel-citation",
+      "version": "1.0.0",
+      "digest": "6c2b6e59723904245c6e0f7902b96a203eb6b54ce9340e784feee991b07cf3a9"
+    },
+    {
+      "id": "text-bilingual-split-manifesto",
+      "version": "1.0.0",
+      "digest": "79d6301805499e12be6ca4b38d6c9f0fdfa52a082700b49a14ed2199a2604b8c"
+    },
+    {
+      "id": "text-dropcap-essay-opener",
+      "version": "1.0.0",
+      "digest": "7d1a63dd0a3990598d5bf3cfe6a28a89fe90f3f26d28e1d0654a349f70428518"
+    },
+    {
+      "id": "text-exhibition-statement",
+      "version": "1.0.0",
+      "digest": "89a9087140f74ae6fc0801d1a2c73dcfcdc15bcf0d34d57b14330faf8544b526"
+    },
+    {
+      "id": "text-interview-dialogue-lead",
+      "version": "1.0.0",
+      "digest": "6d8dd988bb3a1931514cf0e956d1a4602bfbeef806ec0402da9a6baef381bb1f"
+    },
+    {
+      "id": "text-margin-annotation-prose",
+      "version": "1.0.0",
+      "digest": "5a44f257a61c31ce29cdd9931f3c3f86f1c7d7f0e85c7ecd0a412f7a6a8537c0"
+    },
+    {
+      "id": "text-poetic-stanza-center",
+      "version": "1.0.0",
+      "digest": "e565a52ad470f06ba5ba43e56abf66a12962e0d59abeb9f64547074346ba254d"
+    },
+    {
+      "id": "text-pullquote-epigraph",
+      "version": "1.0.0",
+      "digest": "0773d6c54dfcd4f7486383afa6b1677ad9940ff4042da5a08621982177c1acd8"
+    },
+    {
+      "id": "tl-sticky-spine-chronicle",
+      "version": "1.0.0",
+      "digest": "2f0b0757babda3992b96ff9d845d4e6acfe183e377675ab6e830ca2b2fed60a6"
+    },
+    {
+      "id": "tl-swiss-archive-ledger",
+      "version": "1.0.0",
+      "digest": "07fd2b98b87b0b0b4818b9744f9dd699d2dadc0b27238fe8c627ee80d1cf22ef"
+    },
+    {
+      "id": "wf-borderless",
+      "version": "1.0.0",
+      "digest": "c300915d54f3298c814d1d3d8399056d02c345c0d54718d69a170f29db7dc45e"
+    },
+    {
+      "id": "wf-cinema-rhythms",
+      "version": "1.0.0",
+      "digest": "88e9674ff5ae80a6f2938b2f5c6b6eb55e466d90443dd8874e1d4c781fcd0d6a"
+    },
+    {
+      "id": "wf-editorial-magazine",
+      "version": "1.0.0",
+      "digest": "e843f4a52134ed8dcbff397ea69c5d004f2226f6e3902ca52e0dee4cf85b30d3"
+    },
+    {
+      "id": "wf-justified",
+      "version": "1.0.0",
+      "digest": "8538c3cf6fbc40ddb3d29f1cbda0ad3741134a28fea212183a3f51aab126c241"
+    },
+    {
+      "id": "wf-monograph-duo",
+      "version": "1.0.0",
+      "digest": "ee668a26172c72356d1eb77f7074415049a1c9b2525382398d32126699e0c313"
+    },
+    {
+      "id": "wf-spotlight-focus",
+      "version": "1.0.0",
+      "digest": "c22a9c58f5718b0c87c3d69ae0ffd79cb29ff76ec2916f0c9c6ba3272a14fa4d"
+    },
+    {
+      "id": "wf-swiss-ledger",
+      "version": "1.0.0",
+      "digest": "3b60149963a6ecfb2c610ee3101bf69b19ff202967b9321bf7c1f9678a976c06"
+    }
+  ],
+  "compositions": [],
+  "tokens": {
+    "definitions": {
+      "measure": {
+        "description": "Maximum editorial measure width",
+        "type": "dimension"
+      },
+      "padX": {
+        "description": "Responsive horizontal stage padding",
+        "type": "dimension"
+      },
+      "gapSection": {
+        "description": "Vertical rhythm gap between internal stages",
+        "type": "dimension"
+      },
+      "ease": {
+        "description": "Swiss editorial deceleration curve",
+        "type": "cubic-bezier"
+      },
+      "durUi": {
+        "description": "Interactive control transition duration",
+        "type": "duration"
+      },
+      "durReveal": {
+        "description": "Editorial plate reveal duration",
+        "type": "duration"
+      }
+    },
+    "defaults": {
+      "measure": "1480px",
+      "padX": "clamp(1.25rem, 5vw, 5.5rem)",
+      "gapSection": "clamp(2.5rem, 6vw, 5rem)",
+      "ease": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "durUi": "220ms",
+      "durReveal": "560ms"
+    }
+  },
+  "fonts": [],
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 Swiss Editorial style family engineered for this project. System fonts only. Zero external media or scripts."
+    }
+  },
+  "digest": "c20b3aa70af3a5a052418644aa76c567ff9e163d7484feaa670291ba4156b0aa"
+}

@@ -1,0 +1,153 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "hero-magazine-toc",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "通透杂志目录直达开场",
+    "en-US": "Magazine TOC Hero"
+  },
+  "description": {
+    "zh-CN": "左栏瑞士细线专题目录索引直跳各系列页面，右栏零遮罩原比例实拍大片",
+    "en-US": "Ruled editorial chapter index paired with zero-overlay featured photography"
+  },
+  "category": "hero",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/hero-magazine-toc/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "349aa1eb4bef84eafcc770b6c62f04c6e7d261c67b83ed20e0360c450e74fc60",
+      "style.css": "547f32f76310b9a38362591e878cec180d034124e3787c7cc1558fecddbc3bba"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "featured",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "chapters",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "349aa1eb4bef84eafcc770b6c62f04c6e7d261c67b83ed20e0360c450e74fc60",
+          "bytes": 1371
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "547f32f76310b9a38362591e878cec180d034124e3787c7cc1558fecddbc3bba",
+          "bytes": 5310
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "tocWidth": {
+            "type": "enum",
+            "values": ["compact", "wide"],
+            "default": "compact",
+            "title": {
+              "zh-CN": "目录栏宽度",
+              "en-US": "Index column width"
+            },
+            "description": {
+              "zh-CN": "调整左侧专题目录索引栏的横向占比"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示摄影注脚",
+              "en-US": "Show photo captions"
+            },
+            "description": {
+              "zh-CN": "在右侧原片底部保留精简图注与相机参数"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "featured": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 3,
+          "maxItems": 4,
+          "recommendedRange": [1, 4],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        },
+        "chapters": {
+          "maxItems": 6
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "86dvh"
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "77ba4060c498e04ee72e221be798eb1ba7ed5d60f57fd4326011190f8cb4168f"
+}

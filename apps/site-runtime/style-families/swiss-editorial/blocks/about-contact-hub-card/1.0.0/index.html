@@ -1,0 +1,31 @@
+<div class="se-root se-about-hub" data-psb-lockup="self">
+  <div class="se-hub-card">
+    <div class="se-hub-main">
+      <header class="se-hub-head" data-psb-omit-empty>
+        <p class="se-kicker" data-psb-omit-empty>{{text.kicker}}</p>
+        <h2 class="se-title se-hub-title" data-psb-omit-empty>{{text.heading}}</h2>
+      </header>
+      <div class="se-prose se-hub-note" data-psb-omit-empty>{{richtext.note}}</div>
+      <ul class="se-hub-channels" data-psb-omit-empty>
+        {{#links.channels}}
+        <li class="se-hub-channel">
+          <a class="se-hub-link" href="{{link.href}}">
+            <span class="se-hub-label">{{link.label}}</span>
+            <span class="se-hub-arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        {{/links.channels}}
+      </ul>
+    </div>
+    <div class="se-hub-qrcol" data-psb-omit-empty>
+      <div class="se-hub-qrs" data-psb-omit-empty>
+        {{#items}}
+        <figure class="se-plate se-hub-qr">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </figure>
+        {{/items}}
+      </div>
+      <p class="se-meta se-hub-qrcap" data-psb-omit-empty>{{text.qr-caption}}</p>
+    </div>
+  </div>
+</div>

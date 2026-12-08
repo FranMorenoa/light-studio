@@ -1,0 +1,18 @@
+<div class="se-root se-layout-monolith">
+  <div class="se-lm-grid">
+    {{#items}}
+    <article class="se-lm-item">
+      <a class="se-tile-link se-lm-link" href="{{item.href}}">
+        <figure class="se-plate se-lm-fig">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+          <figcaption class="se-lm-meta" data-psb-omit-empty>
+            <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+            <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+            <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+          </figcaption>
+        </figure>
+      </a>
+    </article>
+    {{/items}}
+  </div>
+</div>

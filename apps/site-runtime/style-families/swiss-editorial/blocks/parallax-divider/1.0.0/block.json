@@ -1,0 +1,137 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "parallax-divider",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "满屏视差过场隔断",
+    "en-US": "Editorial Interlude Divider"
+  },
+  "description": {
+    "zh-CN": "章节过渡用的全宽羽化沉浸隔断幕，支持整区直达跳转与减弱动效零延迟降级",
+    "en-US": "Full-width interlude divider band supporting clean whole-block link action"
+  },
+  "category": "curatorial",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/parallax-divider/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "ab747a11f872f8e5581100725767a41de0b90f746673df705efbc7c4215e47a6",
+      "style.css": "5374408c9b83dbbb5a067e5e9bc213f4d70933fb28345c541bca5aa2e72cad7f"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "quote",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "featured",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "ab747a11f872f8e5581100725767a41de0b90f746673df705efbc7c4215e47a6",
+          "bytes": 594
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "5374408c9b83dbbb5a067e5e9bc213f4d70933fb28345c541bca5aa2e72cad7f",
+          "bytes": 4120
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "bandHeight": {
+            "type": "enum",
+            "values": ["compact", "cinema"],
+            "default": "cinema",
+            "title": {
+              "zh-CN": "过场幕高度",
+              "en-US": "Divider height"
+            },
+            "description": {
+              "zh-CN": "控制全宽过场横带的视口垂直高度"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showScrim": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "启用字底柔暗护层",
+              "en-US": "Show scrim"
+            },
+            "description": {
+              "zh-CN": "在过场题词下方叠加柔和渐暗保护文字对比度"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "featured": {
+          "capacityMode": "fixed",
+          "minItems": 1,
+          "preferredItems": 1,
+          "maxItems": 1,
+          "recommendedRange": [1, 1],
+          "preferredAspect": "wide",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "48dvh",
+        "viewportEffects": true
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "link"
+    }
+  ],
+  "digest": "296d4745e0432f00238b9eb9f72988cdc77180a1dfd72863acf5022809b1a256"
+}

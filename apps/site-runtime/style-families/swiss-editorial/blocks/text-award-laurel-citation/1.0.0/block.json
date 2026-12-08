@@ -1,0 +1,136 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "text-award-laurel-citation",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "展评寄语与括号铭文块",
+    "en-US": "Bracketed Exhibition Citation"
+  },
+  "description": {
+    "zh-CN": "左右全高建筑细线方括号 [ ] 温柔合围居中题名与评语短段，庄重克制",
+    "en-US": "Centered citation enclosed by architectural left and right hairline brackets"
+  },
+  "category": "editorial-text",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/text-award-laurel-citation/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "53cc5c0894b35bab6e6603ae6199eedd9e1d1680944abce4edb68d0361a562d7",
+      "style.css": "78ebb26e187048fc4d3f661ae46feec7995175427f2ae334fa5f3bdce2953420"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "citation",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "53cc5c0894b35bab6e6603ae6199eedd9e1d1680944abce4edb68d0361a562d7",
+          "bytes": 472
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "78ebb26e187048fc4d3f661ae46feec7995175427f2ae334fa5f3bdce2953420",
+          "bytes": 4207
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "showBrackets": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示两侧建筑括号",
+              "en-US": "Show side brackets"
+            },
+            "description": {
+              "zh-CN": "在铭文左右两侧显示对称建筑细线方括号"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "maxWidth": {
+            "type": "enum",
+            "values": ["compact", "standard"],
+            "default": "standard",
+            "title": {
+              "zh-CN": "铭文容器宽窄",
+              "en-US": "Frame width"
+            },
+            "description": {
+              "zh-CN": "切换紧凑卡片尺寸或标准居宽展评区"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "6c2b6e59723904245c6e0f7902b96a203eb6b54ce9340e784feee991b07cf3a9"
+}

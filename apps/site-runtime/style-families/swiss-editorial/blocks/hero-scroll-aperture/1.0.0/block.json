@@ -1,0 +1,167 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "hero-scroll-aperture",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "滚动扩张巨幕开场",
+    "en-US": "Scroll Aperture Hero"
+  },
+  "description": {
+    "zh-CN": "左右巨字夹护中央广角摄影视窗，首屏无框直入代表作",
+    "en-US": "Flanking Swiss typography framing a centered wide-aperture showcase stage"
+  },
+  "category": "hero",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/hero-scroll-aperture/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "549de5863316d20b5fbbb36fa5eb598681ce80af496ffa8acdbe0f762cec3c7c",
+      "style.css": "093c33b47c9eb06e15f8d44e98ad94958a3bf2ebecd25d88918af9f71132d4ea"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "featured",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "549de5863316d20b5fbbb36fa5eb598681ce80af496ffa8acdbe0f762cec3c7c",
+          "bytes": 1216
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "093c33b47c9eb06e15f8d44e98ad94958a3bf2ebecd25d88918af9f71132d4ea",
+          "bytes": 5642
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "apertureWidth": {
+            "type": "enum",
+            "values": ["narrow", "balanced", "wide"],
+            "default": "balanced",
+            "title": {
+              "zh-CN": "中窗开合尺度",
+              "en-US": "Aperture width"
+            },
+            "description": {
+              "zh-CN": "调整中央代表作画窗的横向张力比例"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底缘图注",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "控制作品标题与拍摄参数条是否在画幅下方显示"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showIndexMarks": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示瑞士序号",
+              "en-US": "Show frame index"
+            },
+            "description": {
+              "zh-CN": "在多幅代表作上保留等宽帧号角标"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "featured": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 3,
+          "maxItems": 3,
+          "recommendedRange": [1, 3],
+          "preferredAspect": "wide",
+          "insufficient": "neutral-insufficient"
+        },
+        "actions": {
+          "maxItems": 2
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "88dvh",
+        "viewportEffects": true
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "cd31c5876d34069b18239c1bc9a3c656e43a5f09f11bec0259b14c250d1d2d6b"
+}

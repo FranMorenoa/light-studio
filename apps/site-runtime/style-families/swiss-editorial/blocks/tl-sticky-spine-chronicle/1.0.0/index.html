@@ -1,0 +1,25 @@
+<div class="se-root se-tl-chronicle">
+  <div class="se-tc-grid">
+    <aside class="se-tc-spine" data-psb-omit-empty>
+      <p class="se-kicker se-tc-era" data-psb-omit-empty>{{text.era-label}}</p>
+      <p class="se-subtitle se-tc-summary" data-psb-omit-empty>{{text.summary}}</p>
+    </aside>
+    <div class="se-tc-entries">
+      {{#items}}
+      <article class="se-tc-entry">
+        <span class="se-tc-dot" aria-hidden="true"></span>
+        <a class="se-tile-link se-tc-link" href="{{item.href}}">
+          <div class="se-tc-meta" data-psb-omit-empty>
+            <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+            <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+            <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          </div>
+          <figure class="se-plate se-tc-fig">
+            <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+          </figure>
+        </a>
+      </article>
+      {{/items}}
+    </div>
+  </div>
+</div>

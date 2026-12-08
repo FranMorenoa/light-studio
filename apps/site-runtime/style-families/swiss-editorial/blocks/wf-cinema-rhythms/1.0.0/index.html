@@ -1,0 +1,18 @@
+<div class="se-root se-wf-cinema">
+  <div class="se-cn-grid">
+    {{#items}}
+    <article class="se-cn-card">
+      <a class="se-tile-link se-cn-link" href="{{item.href}}">
+        <figure class="se-plate se-cn-plate">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+          <figcaption class="se-cn-meta" data-psb-omit-empty>
+            <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+            <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+            <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+          </figcaption>
+        </figure>
+      </a>
+    </article>
+    {{/items}}
+  </div>
+</div>

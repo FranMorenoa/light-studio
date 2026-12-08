@@ -1,0 +1,156 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "about-contact-hub-card",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "多渠道联络与双码名片页",
+    "en-US": "Contact Hub & Dual QR Card"
+  },
+  "description": {
+    "zh-CN": "左栏集中展示邮箱、电话与社媒直达入口，右栏承载 1～2 枚本地二维码图片及说明",
+    "en-US": "Direct email, social channels & optional dual QR code studio visiting card"
+  },
+  "category": "about",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/about-contact-hub-card/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "bd72635b5c5c7c6afdf8cc5f5f043f3ff0ad536eb80a1207a74d848b63191c83",
+      "style.css": "204e21642a4422a8f78b44546165153685c942d75065060901617f03eff978a4"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["about", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "qr-caption",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "channels",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "qrcodes",
+      "type": "assets",
+      "required": false,
+      "role": "content",
+      "localizable": false
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "bd72635b5c5c7c6afdf8cc5f5f043f3ff0ad536eb80a1207a74d848b63191c83",
+          "bytes": 1205
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "204e21642a4422a8f78b44546165153685c942d75065060901617f03eff978a4",
+          "bytes": 5632
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cardSurface": {
+            "type": "enum",
+            "values": ["bordered", "minimal"],
+            "default": "bordered",
+            "title": {
+              "zh-CN": "名片框线样式",
+              "en-US": "Card border style"
+            },
+            "description": {
+              "zh-CN": "切换带微隆起细框卡片或极简无框分割布局"
+            },
+            "uiGroup": "display",
+            "widget": "segmented"
+          },
+          "showQrCaption": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示扫码说明",
+              "en-US": "Show QR caption"
+            },
+            "description": {
+              "zh-CN": "在右侧二维码下方显示联络提示说明"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "qrcodes": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 1,
+          "maxItems": 2,
+          "recommendedRange": [0, 2],
+          "preferredAspect": "square"
+        },
+        "channels": {
+          "maxItems": 6
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "e7a6cf373283e70af0d252d099e1595cfe6dfa4f8c307912cb483496b8577b85"
+}

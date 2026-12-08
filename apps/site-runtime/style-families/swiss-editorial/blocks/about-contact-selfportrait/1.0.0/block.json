@@ -1,0 +1,150 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "about-contact-selfportrait",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "视觉接触印样自画像",
+    "en-US": "Contact Self-Portrait"
+  },
+  "description": {
+    "zh-CN": "少字多图，以多种横竖画幅原比例接触印样拼出摄影师的个人观看气质",
+    "en-US": "Image-led contact sheet self-portrait with concise bio and action links"
+  },
+  "category": "about",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/about-contact-selfportrait/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "44f35480f7876a7e7cd939b92422e2403798aade2dcb8492a076ffa0e1afca04",
+      "style.css": "4259fcb9cfdbcb12fe660c4610d2440fd2843243001d636bfd2b118a9ca16650"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["about", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "bio",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "plates",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "44f35480f7876a7e7cd939b92422e2403798aade2dcb8492a076ffa0e1afca04",
+          "bytes": 943
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "4259fcb9cfdbcb12fe660c4610d2440fd2843243001d636bfd2b118a9ca16650",
+          "bytes": 4499
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sheetSpacing": {
+            "type": "enum",
+            "values": ["tight", "relaxed"],
+            "default": "relaxed",
+            "title": {
+              "zh-CN": "印样错落留白",
+              "en-US": "Sheet spacing"
+            },
+            "description": {
+              "zh-CN": "控制多幅原比例印样之间的负空间松紧"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showBioTop": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "简介置于顶部",
+              "en-US": "Bio above plates"
+            },
+            "description": {
+              "zh-CN": "开启时简短自述置于印样上方，关闭则收于下方"
+            },
+            "uiGroup": "layout",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "plates": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 6,
+          "maxItems": 8,
+          "recommendedRange": [3, 7],
+          "preferredAspect": "any"
+        },
+        "actions": {
+          "maxItems": 2
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "e798ed6ebae38ee7ea7a81f15f8d5680369c0043847f51aa1dc9b92be2d77116"
+}

@@ -1,0 +1,173 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "hero-curtain-masthead",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "双帘破幕巨字开场",
+    "en-US": "Curtain Masthead Hero"
+  },
+  "description": {
+    "zh-CN": "38:62 瑞士杂志封面分栏，左栏纯色巨字刊头配行动按钮，右栏纯图无字展映",
+    "en-US": "38:62 Swiss magazine split pairing left masthead with right zero-overlay photography"
+  },
+  "category": "hero",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/hero-curtain-masthead/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "20a3bc14f92794eec81f2eaf4ebc25082c53ec09fa025d7c2085b2333a15f133",
+      "style.css": "7889e98e3e8a3e3bc76f1528d90350fcd955be0f214abefc3764dc321264e5f1"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "featured",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "20a3bc14f92794eec81f2eaf4ebc25082c53ec09fa025d7c2085b2333a15f133",
+          "bytes": 1289
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "7889e98e3e8a3e3bc76f1528d90350fcd955be0f214abefc3764dc321264e5f1",
+          "bytes": 5745
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "splitSide": {
+            "type": "enum",
+            "values": ["text-left", "text-right"],
+            "default": "text-left",
+            "title": {
+              "zh-CN": "文字栏位置",
+              "en-US": "Masthead side"
+            },
+            "description": {
+              "zh-CN": "切换杂志刊头文字栏居左或居右"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showHairline": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示分栏细线",
+              "en-US": "Show split rule"
+            },
+            "description": {
+              "zh-CN": "在文字栏与摄影画面之间保留 1px 瑞士建筑分割线"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底缘注脚",
+              "en-US": "Show plate caption"
+            },
+            "description": {
+              "zh-CN": "在照片下方保留精简图注与相机参数"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "featured": {
+          "capacityMode": "fixed",
+          "minItems": 1,
+          "preferredItems": 2,
+          "maxItems": 2,
+          "recommendedRange": [1, 2],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        },
+        "actions": {
+          "maxItems": 2
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "88dvh"
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "5cc5048213c99b878404898dc6b12d31c53989556602f6cddb50cfabb58c5dfd"
+}

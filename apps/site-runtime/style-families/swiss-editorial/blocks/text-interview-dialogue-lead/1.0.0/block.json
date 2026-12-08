@@ -1,0 +1,135 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "text-interview-dialogue-lead",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "对谈问答引言排版块",
+    "en-US": "Interview Q&A Dialogue Lead"
+  },
+  "description": {
+    "zh-CN": "双声部对谈设计，细线 Q 方章标识提问主句，左轨缩进承载富文本回答与出处",
+    "en-US": "Two-voice editorial Q&A pairing Q-badged prompt with indented left-rule response"
+  },
+  "category": "editorial-text",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/text-interview-dialogue-lead/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "6dfadc9003d20b57284be2ef4993bc1a77cb2455666e8a1091d2c8e632e903e3",
+      "style.css": "fe48bc43092e6ebad076078e4fbeb857bad72c26b80b0f0b7faaf3a4e571348a"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "question",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "echo",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "answer",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "credit",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "6dfadc9003d20b57284be2ef4993bc1a77cb2455666e8a1091d2c8e632e903e3",
+          "bytes": 725
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "fe48bc43092e6ebad076078e4fbeb857bad72c26b80b0f0b7faaf3a4e571348a",
+          "bytes": 4385
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "showQBadge": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示 Q 细线角标",
+              "en-US": "Show Q badge"
+            },
+            "description": {
+              "zh-CN": "在提问句子左侧显示极简等宽 Q 标识章"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showAnswerRail": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示回答左轨线",
+              "en-US": "Show response rail"
+            },
+            "description": {
+              "zh-CN": "在回答段落左侧绘制 1.5px 瑞士导读竖线"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "6d8dd988bb3a1931514cf0e956d1a4602bfbeef806ec0402da9a6baef381bb1f"
+}

@@ -1,0 +1,209 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "wf-swiss-ledger",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "瑞士编目双栏图录流",
+    "en-US": "Swiss Archival Ledger Stream"
+  },
+  "description": {
+    "zh-CN": "极细横线瑞士档案清册，左列等宽序号、图注与诚实 EXIF，右列完整大尺幅原片",
+    "en-US": "Swiss archival rows pairing tabular metadata left with uncropped plates right"
+  },
+  "category": "gallery",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/wf-swiss-ledger/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "a3b5fc551c43183cc6f8ef5b6a6c416cf0cb00fd604cff28e21414fb266ac152",
+      "style.css": "77c349a9cfd9f9fdd23a9fcb7fe293d556dad4c1d41d0a6f0943f22cc8dcbbe4"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "a3b5fc551c43183cc6f8ef5b6a6c416cf0cb00fd604cff28e21414fb266ac152",
+          "bytes": 673
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "77c349a9cfd9f9fdd23a9fcb7fe293d556dad4c1d41d0a6f0943f22cc8dcbbe4",
+          "bytes": 4269
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-catalog-band",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerKicker": {
+            "type": "string",
+            "default": "",
+            "maxLength": 48,
+            "title": {
+              "zh-CN": "章头眉标",
+              "en-US": "Header kicker"
+            },
+            "description": {
+              "zh-CN": "可选短索引眉标，留空自动折叠不占位"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "plateSize": {
+            "type": "enum",
+            "values": ["compact", "large"],
+            "default": "large",
+            "title": {
+              "zh-CN": "右侧原片尺幅",
+              "en-US": "Plate scale"
+            },
+            "description": {
+              "zh-CN": "调节右侧原比例摄影作品的视觉体量"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCounter": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示档案序号",
+              "en-US": "Show frame number"
+            },
+            "description": {
+              "zh-CN": "在左栏顶部自动生成等宽两位数编目序号"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "stream",
+          "minItems": 1,
+          "preferredItems": 12,
+          "recommendedRange": [4, 60],
+          "allowUserLimit": true,
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-catalog-band"
+      },
+      "defaultClickAction": "work-detail"
+    }
+  ],
+  "digest": "3b60149963a6ecfb2c610ee3101bf69b19ff202967b9321bf7c1f9678a976c06"
+}

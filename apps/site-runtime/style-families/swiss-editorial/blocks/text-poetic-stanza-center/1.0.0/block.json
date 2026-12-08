@@ -1,0 +1,135 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "text-poetic-stanza-center",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "居中诗节题献留白块",
+    "en-US": "Centered Poetic Dedication"
+  },
+  "description": {
+    "zh-CN": "丰沛上下呼吸空间配中央垂线饰针与居中轻盈诗句，适合扉页题献与章节停顿",
+    "en-US": "Generous breathing interlude with slender vertical pin & centered poetic prose"
+  },
+  "category": "editorial-text",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/text-poetic-stanza-center/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "c45e16a8b0228d5e9c5ff9e2f855da82b348687ffd89062430a968a2a182e4af",
+      "style.css": "c55ebac5dbba826e5bf9cfcb9133cfb005e558da1bce4228aa5286bceacdc909"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "stanza",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "c45e16a8b0228d5e9c5ff9e2f855da82b348687ffd89062430a968a2a182e4af",
+          "bytes": 536
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "c55ebac5dbba826e5bf9cfcb9133cfb005e558da1bce4228aa5286bceacdc909",
+          "bytes": 3683
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "showAccentPin": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示中央垂线饰针",
+              "en-US": "Show center accent pin"
+            },
+            "description": {
+              "zh-CN": "在题献上方绘制极细垂直饰线引导视线"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "verticalPause": {
+            "type": "enum",
+            "values": ["standard", "generous"],
+            "default": "generous",
+            "title": {
+              "zh-CN": "上下呼吸留白",
+              "en-US": "Vertical breathing room"
+            },
+            "description": {
+              "zh-CN": "调整诗节题献块上下的留白尺度"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "link"
+    }
+  ],
+  "digest": "e565a52ad470f06ba5ba43e56abf66a12962e0d59abeb9f64547074346ba254d"
+}

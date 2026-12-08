@@ -1,0 +1,153 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "hero-atelier-veil",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "幕帘切影分栏开场",
+    "en-US": "Atelier Veil Hero"
+  },
+  "description": {
+    "zh-CN": "当代工作室留白大字编目搭配右侧竖向无边幕帘多幅作品展廊",
+    "en-US": "Atelier whitespace index paired with right vertical photographic veil strips"
+  },
+  "category": "hero",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/hero-atelier-veil/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "be90c24b4242c4ea7aaae919070c23118803096a332cd29ea68115af33d47615",
+      "style.css": "1bf246f56e9996e37d5b9be472f15b0df568ea64c036daa8ac21af185c349516"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "featured",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "be90c24b4242c4ea7aaae919070c23118803096a332cd29ea68115af33d47615",
+          "bytes": 1093
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "1bf246f56e9996e37d5b9be472f15b0df568ea64c036daa8ac21af185c349516",
+          "bytes": 4731
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "veilDensity": {
+            "type": "enum",
+            "values": ["relaxed", "tight"],
+            "default": "relaxed",
+            "title": {
+              "zh-CN": "幕帘列距",
+              "en-US": "Veil spacing"
+            },
+            "description": {
+              "zh-CN": "切换右侧垂直切片画廊的呼吸间距"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showIndexMarks": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底缘帧号",
+              "en-US": "Show index marks"
+            },
+            "description": {
+              "zh-CN": "显示每幅幕帘作品底部的等宽编号与标题"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "featured": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 3,
+          "maxItems": 4,
+          "recommendedRange": [1, 4],
+          "preferredAspect": "portrait",
+          "insufficient": "neutral-insufficient"
+        },
+        "actions": {
+          "maxItems": 2
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "86dvh"
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "1c6e34fa18d07796aa945b73626dee2238c53a142b3789c886cc3f81c8a95350"
+}

@@ -1,0 +1,133 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "single-cinema-letterbox",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "院线黑边剧照单作",
+    "en-US": "Cinema Letterbox Plate"
+  },
+  "description": {
+    "zh-CN": "上下纯黑影院边框承载片名、眉标与参数，中间 100% 原比例大作零文字压挡",
+    "en-US": "Matte cinema letterbox bands framing a completely unobstructed widescreen frame"
+  },
+  "category": "single-photo",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/single-cinema-letterbox/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "39796d2905085d728086eba908f34a6e071c9b8b4dafe29d93ed5dd0a758a9a4",
+      "style.css": "ea8d0d6eeff39b2b31852361e728753a678248c815c381f270e3ea729cbe055e"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "featured",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "39796d2905085d728086eba908f34a6e071c9b8b4dafe29d93ed5dd0a758a9a4",
+          "bytes": 764
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "ea8d0d6eeff39b2b31852361e728753a678248c815c381f270e3ea729cbe055e",
+          "bytes": 3808
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "bandPadding": {
+            "type": "enum",
+            "values": ["compact", "cinema"],
+            "default": "cinema",
+            "title": {
+              "zh-CN": "黑边留白高度",
+              "en-US": "Letterbox padding"
+            },
+            "description": {
+              "zh-CN": "调整上下哑光黑边的视觉厚度"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底边参数",
+              "en-US": "Show EXIF strip"
+            },
+            "description": {
+              "zh-CN": "在底缘黑边带展示图注与相机拍摄参数"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "featured": {
+          "capacityMode": "fixed",
+          "minItems": 1,
+          "preferredItems": 1,
+          "maxItems": 1,
+          "recommendedRange": [1, 1],
+          "preferredAspect": "wide",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "2c7c0c38db7526bab8facbc23fc5c2213a91f2b10ea6e4e11c56875d0beb1084"
+}

@@ -1,0 +1,135 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "fn-chronicle-timeline-bar",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "编年时间轴文字标尺块",
+    "en-US": "Chronological Milestone Bar"
+  },
+  "description": {
+    "zh-CN": "顶部通栏时间轨道配实心圆点节点与年份标章，清晰承接创作阶段手记",
+    "en-US": "Horizontal milestone timeline rail with period stamp and stemmed prose"
+  },
+  "category": "editorial-utility",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/fn-chronicle-timeline-bar/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "371a1ccaa0dd51e3c4a04f24025f4b52f583e5fa2d030fa6497cf2abd45372c3",
+      "style.css": "fb6818deaacf0a74a30863891ce6699b22afc8d90b51dac59e032da34a502f68"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "period",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "body",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "371a1ccaa0dd51e3c4a04f24025f4b52f583e5fa2d030fa6497cf2abd45372c3",
+          "bytes": 621
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "fb6818deaacf0a74a30863891ce6699b22afc8d90b51dac59e032da34a502f68",
+          "bytes": 4319
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "showNodeDot": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示时间圆点节点",
+              "en-US": "Show milestone dot"
+            },
+            "description": {
+              "zh-CN": "在顶部水平轨道转折处绘制实心时间刻度圆点"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showStemLine": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示垂直引导线",
+              "en-US": "Show stem line"
+            },
+            "description": {
+              "zh-CN": "显示节点下方顺延至叙事文字的竖向细线"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "24db356b83151252bb658df8607ced6b1a436bcd126a2800a98ffbf4ddd11d12"
+}

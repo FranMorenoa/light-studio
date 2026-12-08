@@ -1,0 +1,34 @@
+<div class="se-root se-hero-toc" data-psb-lockup="self">
+  <div class="se-toc-shell">
+    <div class="se-toc-rail">
+      <header class="se-toc-head" data-psb-omit-empty>
+        <p class="se-kicker" data-psb-omit-empty>{{text.kicker}}</p>
+        <h1 class="se-title se-toc-title" data-psb-omit-empty>{{text.title}}</h1>
+        <p class="se-subtitle se-toc-sub" data-psb-omit-empty>{{text.subtitle}}</p>
+      </header>
+      <nav class="se-toc-nav" aria-label="卷目索引" data-psb-omit-empty>
+        <ul class="se-toc-list" data-psb-omit-empty>
+          {{#links.chapters}}
+          <li class="se-toc-row">
+            <a class="se-toc-link" href="{{link.href}}">
+              <span class="se-toc-label">{{link.label}}</span>
+              <span class="se-toc-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          {{/links.chapters}}
+        </ul>
+      </nav>
+    </div>
+    <div class="se-toc-stage">
+      {{#items}}
+      <figure class="se-plate se-toc-plate">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+        <figcaption class="se-toc-cap" data-psb-omit-empty>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</div>

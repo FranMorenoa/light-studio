@@ -1,0 +1,154 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "hero-kinetic-gallery",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "留白悬浮画廊开场",
+    "en-US": "Kinetic Floating Gallery Hero"
+  },
+  "description": {
+    "zh-CN": "高定画廊留白舞台，居中大字主标题呼应四周悬浮展出的多幅原比例实拍",
+    "en-US": "Centered gallery display title flanked by floating uncropped photographic plates"
+  },
+  "category": "hero",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/hero-kinetic-gallery/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "2449214c3e4350d59c956c2b15c81f37ac44f58ae57947c241d074c7dcca0544",
+      "style.css": "4ef367badf45afac4e1cab9c0c912ea7f380f7011980121804efb8048a20993b"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "featured",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "2449214c3e4350d59c956c2b15c81f37ac44f58ae57947c241d074c7dcca0544",
+          "bytes": 1077
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "4ef367badf45afac4e1cab9c0c912ea7f380f7011980121804efb8048a20993b",
+          "bytes": 5021
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "gallerySpread": {
+            "type": "enum",
+            "values": ["compact", "expansive"],
+            "default": "expansive",
+            "title": {
+              "zh-CN": "悬浮留白尺度",
+              "en-US": "Gallery spread"
+            },
+            "description": {
+              "zh-CN": "控制四周悬浮画幅之间的负空间松紧程度"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": false,
+            "title": {
+              "zh-CN": "显示图注序号",
+              "en-US": "Show frame index"
+            },
+            "description": {
+              "zh-CN": "默认纯净无字，开启后在图下显示编号与图注"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "featured": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 4,
+          "maxItems": 6,
+          "recommendedRange": [2, 6],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        },
+        "actions": {
+          "maxItems": 2
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "88dvh",
+        "viewportEffects": true
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "ac4f1e6f38af686526dfa7caf8454ee965ae8c060892b1db0ae778bc70b9039c"
+}

@@ -1,0 +1,148 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "fn-exhibition-schedule-card",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "展期与主创公告文字牌",
+    "en-US": "Exhibition Notice & Schedule Card"
+  },
+  "description": {
+    "zh-CN": "醒目展讯公告与展期信息轨，配合预约或导览链接，适合毕业展与个展预告",
+    "en-US": "Bold exhibition announcement notice with schedule rail and optional RSVP button"
+  },
+  "category": "editorial-utility",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/fn-exhibition-schedule-card/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "26bbc7e95341909d0e9b40b85e2d5ddc4f29eb1b94c23c6fb8176f7e3380b4e3",
+      "style.css": "240d179bcfbaea9c2289cb8256c5980a09918062f426576642cdf3558f989950"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "schedule",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "details",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "cta",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "26bbc7e95341909d0e9b40b85e2d5ddc4f29eb1b94c23c6fb8176f7e3380b4e3",
+          "bytes": 796
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "240d179bcfbaea9c2289cb8256c5980a09918062f426576642cdf3558f989950",
+          "bytes": 4242
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "showInvertedBar": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示反色顶带",
+              "en-US": "Show accent top bar"
+            },
+            "description": {
+              "zh-CN": "在公告卡片顶部显示高对比反色展讯眉标带"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "cardWidth": {
+            "type": "enum",
+            "values": ["standard", "wide"],
+            "default": "standard",
+            "title": {
+              "zh-CN": "公告牌宽度",
+              "en-US": "Card width"
+            },
+            "description": {
+              "zh-CN": "调整展讯公告卡片的横向占用比例"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          }
+        }
+      },
+      "contentRequirements": {
+        "cta": {
+          "maxItems": 1
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "b2fee35db0b6701fe526787026803eb8caa4fb39d54312baf6c89923883b199a"
+}

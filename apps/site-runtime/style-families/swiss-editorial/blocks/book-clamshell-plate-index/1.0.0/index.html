@@ -1,0 +1,21 @@
+<div class="se-root se-book-clamshell">
+  <div class="se-bc-grid">
+    <aside class="se-bc-preface" data-psb-omit-empty>
+      <div class="se-prose se-bc-prose" data-psb-omit-empty>{{richtext.preface}}</div>
+    </aside>
+    <div class="se-bc-plates">
+      {{#items}}
+      <figure class="se-plate se-bc-mat">
+        <div class="se-bc-frame">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="se-bc-cap" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</div>

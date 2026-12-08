@@ -1,0 +1,215 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "wf-borderless",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "纯图无框瀑布流",
+    "en-US": "Borderless Masonry Stream"
+  },
+  "description": {
+    "zh-CN": "纯白或深暗背景上的零边框原比例瀑布流，少图自动居中收列",
+    "en-US": "Zero-border uncropped multi-column photography masonry wall"
+  },
+  "category": "gallery",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/wf-borderless/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "55f36d6656186f8017df0fde2e3be45530e7e69f82ac4a8029556f2d6941e655",
+      "style.css": "6a9ba9539b88b659a8b9083fd882e1b2bd6d0e98e17217773c8ab777963a3b70"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "55f36d6656186f8017df0fde2e3be45530e7e69f82ac4a8029556f2d6941e655",
+          "bytes": 466
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "6a9ba9539b88b659a8b9083fd882e1b2bd6d0e98e17217773c8ab777963a3b70",
+          "bytes": 4031
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "columns": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 4,
+            "step": 1,
+            "unit": "col",
+            "default": 3,
+            "title": {
+              "zh-CN": "瀑布流列数",
+              "en-US": "Columns"
+            },
+            "description": {
+              "zh-CN": "桌面端作品列数（2 至 4 列），少图自动收束"
+            },
+            "uiGroup": "layout",
+            "widget": "slider"
+          },
+          "gap": {
+            "type": "integer",
+            "minimum": 4,
+            "maximum": 40,
+            "step": 4,
+            "unit": "px",
+            "default": 16,
+            "title": {
+              "zh-CN": "列间留白",
+              "en-US": "Gap"
+            },
+            "description": {
+              "zh-CN": "照片之间的水平与垂直间距"
+            },
+            "uiGroup": "layout",
+            "widget": "slider"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": false,
+            "title": {
+              "zh-CN": "显示图外短注",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "默认纯粹无字，开启后在图下显示精简图注"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "stream",
+          "minItems": 1,
+          "preferredItems": 12,
+          "recommendedRange": [6, 60],
+          "allowUserLimit": true,
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "c300915d54f3298c814d1d3d8399056d02c345c0d54718d69a170f29db7dc45e"
+}

@@ -1,0 +1,19 @@
+<div class="se-root se-acc-drawer">
+  <div class="se-ad-list">
+    {{#items}}
+    <details class="se-ad-item">
+      <summary class="se-ad-summary">
+        <span class="se-counter se-ad-no" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption se-ad-title" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif se-ad-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        <span class="se-ad-plus" aria-hidden="true">+</span>
+      </summary>
+      <div class="se-ad-body">
+        <figure class="se-plate se-ad-fig">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </figure>
+      </div>
+    </details>
+    {{/items}}
+  </div>
+</div>

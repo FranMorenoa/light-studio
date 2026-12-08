@@ -1,0 +1,174 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "about-booking-manual",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "约拍合作与借展说明书",
+    "en-US": "Booking & Loan Manual"
+  },
+  "description": {
+    "zh-CN": "结构化承接肖像、活动、空间拍摄与展览借阅四类合作说明，附参考样片与预约按钮",
+    "en-US": "Structured photography commission & exhibition loan manual with reference plates"
+  },
+  "category": "about",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/about-booking-manual/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "0a5296a2befb4dc169b8f1bc60375c65c3bc1e635b533f2b26e535a299d4541f",
+      "style.css": "3527b9de707ba9d3adb753a80b04de35b90455d3be5c8d4fbc92d15ad8ec97d6"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["about", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "manual",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "scope-1",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "scope-2",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "scope-3",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "references",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "0a5296a2befb4dc169b8f1bc60375c65c3bc1e635b533f2b26e535a299d4541f",
+          "bytes": 1432
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "3527b9de707ba9d3adb753a80b04de35b90455d3be5c8d4fbc92d15ad8ec97d6",
+          "bytes": 4144
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "scopeColumns": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3,
+            "step": 1,
+            "unit": "col",
+            "default": 3,
+            "title": {
+              "zh-CN": "合作条目列数",
+              "en-US": "Scope columns"
+            },
+            "description": {
+              "zh-CN": "调整合作须知分栏数量（空条目自动收起）"
+            },
+            "uiGroup": "layout",
+            "widget": "slider"
+          },
+          "showRules": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示清单分隔线",
+              "en-US": "Show scope rules"
+            },
+            "description": {
+              "zh-CN": "为每一项拍摄合作条款顶部绘制瑞士 1px 引导线"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "references": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 3,
+          "maxItems": 4,
+          "recommendedRange": [0, 4],
+          "preferredAspect": "any"
+        },
+        "actions": {
+          "maxItems": 2
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "d6d71c42013c7a6ec018b5f541b289907929c3f58ef9f45168fa20623fa5f492"
+}

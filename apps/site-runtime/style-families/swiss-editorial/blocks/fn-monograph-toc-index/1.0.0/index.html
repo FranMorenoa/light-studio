@@ -1,0 +1,20 @@
+<div class="se-root se-fn-toc" data-psb-lockup="self">
+  <div class="se-ft-wrap">
+    <header class="se-ft-head" data-psb-omit-empty>
+      <p class="se-kicker" data-psb-omit-empty>{{text.kicker}}</p>
+      <h2 class="se-title se-ft-title" data-psb-omit-empty>{{text.title}}</h2>
+      <p class="se-subtitle" data-psb-omit-empty>{{text.note}}</p>
+    </header>
+    <ol class="se-ft-list" data-psb-omit-empty>
+      {{#links.chapters}}
+      <li class="se-ft-row">
+        <a class="se-ft-link" href="{{link.href}}">
+          <span class="se-ft-label">{{link.label}}</span>
+          <span class="se-ft-leader" aria-hidden="true"></span>
+          <span class="se-ft-arrow" aria-hidden="true">→</span>
+        </a>
+      </li>
+      {{/links.chapters}}
+    </ol>
+  </div>
+</div>

@@ -1,0 +1,160 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "hero-letterbox-cinema",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "院线宽幕首映开场",
+    "en-US": "Letterbox Cinema Hero"
+  },
+  "description": {
+    "zh-CN": "2.35:1 银幕上下纯黑哑光边带承载主标与按钮，零文字遮挡摄影画面",
+    "en-US": "Matte cinema letterbox bands holding masthead & CTA with zero text over photography"
+  },
+  "category": "hero",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/hero-letterbox-cinema/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "e86def3dc65b25496447d31588bb48e1fa6b73153198e05e620a65d61c4b9228",
+      "style.css": "8f51bd32d8049c32e6e069ed7f5edcd8179d46d61624b04c80eba1f2424ff5ab"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "featured",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "cta",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "e86def3dc65b25496447d31588bb48e1fa6b73153198e05e620a65d61c4b9228",
+          "bytes": 1155
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "8f51bd32d8049c32e6e069ed7f5edcd8179d46d61624b04c80eba1f2424ff5ab",
+          "bytes": 4761
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cinemaFrame": {
+            "type": "enum",
+            "values": ["scope-235", "natural"],
+            "default": "scope-235",
+            "title": {
+              "zh-CN": "银幕比例框型",
+              "en-US": "Cinema frame ratio"
+            },
+            "description": {
+              "zh-CN": "切换 2.35:1 宽幕片门或严格保持原片长宽比"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showBottomBar": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底缘银幕铭牌",
+              "en-US": "Show bottom bar"
+            },
+            "description": {
+              "zh-CN": "在宽银幕下方哑光边带展示副题、拍摄参数与入口按钮"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "featured": {
+          "capacityMode": "fixed",
+          "minItems": 1,
+          "preferredItems": 1,
+          "maxItems": 2,
+          "recommendedRange": [1, 2],
+          "preferredAspect": "wide",
+          "insufficient": "neutral-insufficient"
+        },
+        "cta": {
+          "maxItems": 1
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "86dvh"
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "035599c4eba24ab6d136c122016cfc64b1efe88e1c6bb18b35f4dfb2cc2e3e6f"
+}

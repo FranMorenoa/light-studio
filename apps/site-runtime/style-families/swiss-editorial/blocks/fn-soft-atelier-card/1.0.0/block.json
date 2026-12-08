@@ -1,0 +1,142 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "fn-soft-atelier-card",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "扉页导览柔雾功能块",
+    "en-US": "Soft Atelier Directory Card"
+  },
+  "description": {
+    "zh-CN": "无生硬框线的柔雾质感扉页功能块，承托导览简介与单一主行动引导按钮",
+    "en-US": "Borderless tonal frontispiece utility block with clean heading, prose & CTA"
+  },
+  "category": "editorial-utility",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-2026-12",
+    "archiveKey": "swiss-editorial/blocks/fn-soft-atelier-card/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "dfc14062b520e50d8c59f303b712d660fe4a8e47ad2c9e9799811ec2df9a2b65",
+      "style.css": "ae452a3879ae184231747b5bdccd6f8b783313027d99c246dfd74aa5d88244ee"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "body",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "cta",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "dfc14062b520e50d8c59f303b712d660fe4a8e47ad2c9e9799811ec2df9a2b65",
+          "bytes": 580
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "ae452a3879ae184231747b5bdccd6f8b783313027d99c246dfd74aa5d88244ee",
+          "bytes": 3802
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "surfaceElevation": {
+            "type": "enum",
+            "values": ["tinted", "transparent"],
+            "default": "tinted",
+            "title": {
+              "zh-CN": "展室底面质感",
+              "en-US": "Atelier surface"
+            },
+            "description": {
+              "zh-CN": "使用柔和微抬底色或完全融入页面背景"
+            },
+            "uiGroup": "display",
+            "widget": "segmented"
+          },
+          "textAlign": {
+            "type": "enum",
+            "values": ["left", "center"],
+            "default": "left",
+            "title": {
+              "zh-CN": "文本对齐",
+              "en-US": "Text alignment"
+            },
+            "description": {
+              "zh-CN": "设置扉页卡内的排版对齐方向"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          }
+        }
+      },
+      "contentRequirements": {
+        "cta": {
+          "maxItems": 1
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "9b3317d799c6ffb435c782eff2e7091a73b2f14938048303573c2a04e11543f9"
+}
