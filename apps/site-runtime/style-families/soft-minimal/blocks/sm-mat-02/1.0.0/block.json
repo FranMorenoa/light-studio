@@ -1,0 +1,183 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-mat-02",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "02 · 指针景深透视双片",
+    "en-US": "02 · Pointer Parallax Diptych"
+  },
+  "description": {
+    "zh-CN": "双栏立体透视陈列，左右画板呈微幅迎面折角相对立，悬停或聚焦即平直归位。",
+    "en-US": "Twin-column 3D parallax diptych angling opposing planes softly in depth that square crisp on hover."
+  },
+  "category": "three-craft",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-mat-02/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "35576fe6655b0080b806a13313e9ecb5cade9e5934f45d5f2f07ef23966b57d0",
+      "style.css": "bff93f0587a816dfa851d43c44b233a14a2fd99dbd8f31d1d1981268a1c9ad52"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "35576fe6655b0080b806a13313e9ecb5cade9e5934f45d5f2f07ef23966b57d0",
+          "bytes": 674
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "bff93f0587a816dfa851d43c44b233a14a2fd99dbd8f31d1d1981268a1c9ad52",
+          "bytes": 2854
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "tiltDepth": {
+            "type": "enum",
+            "values": ["subtle", "dramatic"],
+            "default": "subtle",
+            "title": {
+              "zh-CN": "立体迎面倾角",
+              "en-US": "Perspective angle"
+            },
+            "description": {
+              "zh-CN": "调整双栏画板的立体对望倾斜角度",
+              "en-US": "Perspective angle"
+            },
+            "uiGroup": "optical",
+            "widget": "segmented"
+          },
+          "spreadGap": {
+            "type": "enum",
+            "values": ["wide", "close"],
+            "default": "wide",
+            "title": {
+              "zh-CN": "双片留白间距",
+              "en-US": "Diptych spacing"
+            },
+            "description": {
+              "zh-CN": "调节左右立体展板之间的距离",
+              "en-US": "Diptych spacing"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示展板说明",
+              "en-US": "Show metadata"
+            },
+            "description": {
+              "zh-CN": "展示编号、标题与拍摄参数",
+              "en-US": "Show metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 4,
+          "recommendedRange": [2, 10],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "324a2e1fd0c94d94c7da12e37621a5dafa0249b9a717fd413bb146d11186c1d1"
+}

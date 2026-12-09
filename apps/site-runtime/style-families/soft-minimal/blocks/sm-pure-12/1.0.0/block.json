@@ -1,0 +1,123 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-pure-12",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "12 · 无缝砖拼几何墙",
+    "en-US": "12 · Brick-Geometry Flush Collage"
+  },
+  "description": {
+    "zh-CN": "仿砖砌灰缝的 9:8 与 8:9 交错双列几何拼图，以极细白线拼接形成紧凑平面秩序。",
+    "en-US": "Flush 2px-mortar brick collage alternating 9:8 and 8:9 uncropped column proportions down a crisp wall."
+  },
+  "category": "pure-photo",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-pure-12/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "4169aa50ddc3f0f09cb5041a9c43b552c73b76ba8f7e6c46865b50543b204900",
+      "style.css": "122eb6047328595459550f718168eb3ee29bc1038f3ad14fc509832ee69d14ea"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "4169aa50ddc3f0f09cb5041a9c43b552c73b76ba8f7e6c46865b50543b204900",
+          "bytes": 459
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "122eb6047328595459550f718168eb3ee29bc1038f3ad14fc509832ee69d14ea",
+          "bytes": 1868
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mortarLine": {
+            "type": "enum",
+            "values": ["razor", "fine"],
+            "default": "razor",
+            "title": {
+              "zh-CN": "砖缝宽度",
+              "en-US": "Mortar Gap"
+            },
+            "description": {
+              "zh-CN": "砖缝宽度",
+              "en-US": "Mortar Gap"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showIndexMark": {
+            "type": "boolean",
+            "title": {
+              "zh-CN": "显示角标序号",
+              "en-US": "Show Index Markers"
+            },
+            "description": {
+              "zh-CN": "显示角标序号",
+              "en-US": "Show Index Markers"
+            },
+            "default": false,
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "minItems": 0,
+          "maxItems": 12,
+          "capacityMode": "flexible",
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "6aea39c123ea29aa0b481d57279c5ba5f8d0109df003fdd346efedcfb2900289"
+}

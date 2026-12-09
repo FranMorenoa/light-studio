@@ -1,0 +1,156 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-open-w4-04",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "15 · 双列反向漂移幕",
+    "en-US": "15 · Dual-Column Opposing Drift"
+  },
+  "description": {
+    "zh-CN": "左侧静置导语边栏搭配右侧双列错落画幅流，横幅与立幅以原生高宽比交错排列。",
+    "en-US": "Fixed editorial sidebar paired with a staggered two-column gallery stream preserving native frame ratios."
+  },
+  "category": "opening",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-open-w4-04/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "9eaedde41aca5d5bbfe4cc2c2d6fcbd2c7302a0bfc0133d91dae3e4fe7c07ac9",
+      "style.css": "164fa26dc62b56363d482763887fc558294c8026a0cf160cfd1cec28807599f3"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "cta",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "9eaedde41aca5d5bbfe4cc2c2d6fcbd2c7302a0bfc0133d91dae3e4fe7c07ac9",
+          "bytes": 1248
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "164fa26dc62b56363d482763887fc558294c8026a0cf160cfd1cec28807599f3",
+          "bytes": 3442
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "staggerOffset": {
+            "type": "enum",
+            "values": ["pronounced", "subtle"],
+            "default": "pronounced",
+            "title": {
+              "zh-CN": "错落幅度",
+              "en-US": "Stagger Offset"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaption": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示图注",
+              "en-US": "Show Captions"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showSurfaceWell": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示浅底场域",
+              "en-US": "Surface Tint"
+            },
+            "uiGroup": "framing",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 4,
+          "maxItems": 6,
+          "recommendedRange": [1, 6],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "work-detail"
+    }
+  ],
+  "digest": "ac3979e270cc3b8a00b0adce3df0d45b572348b3b22d769ce5f53f61bf0eadda"
+}

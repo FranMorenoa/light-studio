@@ -1,0 +1,195 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-scr-w3-01",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "06 · 全屏幕布滚屏换景",
+    "en-US": "06 · Full-Screen Scroll Crossfade"
+  },
+  "description": {
+    "zh-CN": "全幅无边界滚屏章节幕布，支持吸顶换景与可选导读序言置顶或侧置。",
+    "en-US": "Full-screen scroll crossfade chapters pairing borderless full-bleed plates with optional essay commentary."
+  },
+  "category": "scroll-story",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-scr-w3-01/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "f347db1c4171596d5b7276f02d10a33067b6fd867a6b934fa2f400aad40f505d",
+      "style.css": "66ed5ae06703af5faa3face85a5e9c8ead82b01fbc579ebb4ce60a496b718cf0"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "essay",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "f347db1c4171596d5b7276f02d10a33067b6fd867a6b934fa2f400aad40f505d",
+          "bytes": 905
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "66ed5ae06703af5faa3face85a5e9c8ead82b01fbc579ebb4ce60a496b718cf0",
+          "bytes": 2815
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "stickyScenes": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "全屏章节吸顶",
+              "en-US": "Sticky scenes"
+            },
+            "description": {
+              "zh-CN": "开启后每一幕全幅作品吸顶平顺换场",
+              "en-US": "Sticky scenes"
+            },
+            "uiGroup": "motion",
+            "widget": "toggle"
+          },
+          "essayPlacement": {
+            "type": "enum",
+            "values": ["centered", "left"],
+            "default": "left",
+            "title": {
+              "zh-CN": "叙事导读位置",
+              "en-US": "Essay placement"
+            },
+            "description": {
+              "zh-CN": "切换序言置顶居中或左对齐导语栏",
+              "en-US": "Essay placement"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示幕次信息",
+              "en-US": "Show scene captions"
+            },
+            "description": {
+              "zh-CN": "展示序号、图注与拍摄参数",
+              "en-US": "Show scene captions"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 4,
+          "recommendedRange": [2, 12],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "86dvh",
+        "sticky": true,
+        "viewportEffects": true
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "f8cf056c6196ac593b826a96f80a234f1bf23c2a9926e7bf99c360c170285820"
+}

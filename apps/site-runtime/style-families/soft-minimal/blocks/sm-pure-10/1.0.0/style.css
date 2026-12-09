@@ -1,0 +1,92 @@
+.sm-pure-10 {
+  overflow-x: clip;
+  background: var(--psb-bg, #f7f5f0);
+  color: var(--psb-ink, #1c1b19);
+  padding: clamp(20px, 4dvh, 56px) clamp(14px, 3vw, 48px);
+}
+.sm-p10-stream {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(32px, 6dvh, 84px);
+  max-width: 1340px;
+  margin: 0 auto;
+}
+.sm-pure-10[data-psb-param-cadencegap='tight'] .sm-p10-stream {
+  gap: clamp(16px, 2.5dvh, 36px);
+}
+.sm-p10-beat {
+  margin: 0;
+  width: 100%;
+}
+.sm-p10-beat:nth-child(4n + 2) {
+  width: min(38%, 480px);
+  margin-inline: auto;
+}
+.sm-p10-beat:nth-child(4n + 3) {
+  width: 78%;
+  margin-inline: auto;
+}
+.sm-p10-beat:nth-child(4n + 4) {
+  width: 66%;
+  margin-left: auto;
+  margin-right: 0;
+}
+.sm-p10-link {
+  display: block;
+  position: relative;
+  text-decoration: none;
+  color: inherit;
+  border: 1px solid transparent;
+  border-radius: var(--psb-radius-inner, 6px);
+  transition:
+    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sm-p10-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 82dvh;
+  object-fit: contain;
+  border-radius: var(--psb-radius-inner, 6px);
+}
+.sm-p10-idx {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 65%, transparent));
+  background: color-mix(in srgb, var(--psb-bg, #f7f5f0) 82%, transparent);
+  padding: 3px 5px;
+  border-radius: 3px;
+}
+.sm-pure-10[data-psb-param-showindexmark='false'] .sm-p10-idx {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-p10-link:hover {
+    border-color: var(--psb-line, color-mix(in srgb, currentColor 18%, transparent));
+    opacity: 0.94;
+  }
+}
+@media (pointer: coarse) {
+  .sm-p10-link {
+    min-height: 44px;
+  }
+}
+@media (max-width: 720px) {
+  .sm-p10-beat:nth-child(4n + 2),
+  .sm-p10-beat:nth-child(4n + 3),
+  .sm-p10-beat:nth-child(4n + 4) {
+    width: 100%;
+    margin-inline: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-p10-link {
+    transition: none;
+  }
+}

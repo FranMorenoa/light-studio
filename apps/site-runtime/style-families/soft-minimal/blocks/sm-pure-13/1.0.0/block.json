@@ -1,0 +1,123 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-pure-13",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "13 · 异比例等高长卷",
+    "en-US": "13 · Mixed-Ratio Equal-Height Strip"
+  },
+  "description": {
+    "zh-CN": "横向等高画带将超宽景与窄竖幅自然并置，每幅依自身原始画幅宽度顺滑延展，零裁切横览。",
+    "en-US": "Equal-height panoramic strip letting contrasting wide and narrow aspect frames align to one crisp eye-line."
+  },
+  "category": "pure-photo",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-pure-13/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "fe16468b701c9e01eb12330ce7d08848b52e4a3a7e51d4df724742b74d3cc4e4",
+      "style.css": "7d72690fcfd4e6bc64dc23eefd67b02dbd9bb9b92fa42626f9b39f1541733a3e"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "fe16468b701c9e01eb12330ce7d08848b52e4a3a7e51d4df724742b74d3cc4e4",
+          "bytes": 460
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "7d72690fcfd4e6bc64dc23eefd67b02dbd9bb9b92fa42626f9b39f1541733a3e",
+          "bytes": 1830
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "stripHeight": {
+            "type": "enum",
+            "values": ["medium", "tall"],
+            "default": "medium",
+            "title": {
+              "zh-CN": "长卷高度",
+              "en-US": "Strip Height"
+            },
+            "description": {
+              "zh-CN": "长卷高度",
+              "en-US": "Strip Height"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showIndexMark": {
+            "type": "boolean",
+            "title": {
+              "zh-CN": "显示角标序号",
+              "en-US": "Show Index Markers"
+            },
+            "description": {
+              "zh-CN": "显示角标序号",
+              "en-US": "Show Index Markers"
+            },
+            "default": false,
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "minItems": 0,
+          "maxItems": 14,
+          "capacityMode": "stream",
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "f166f56560a438dff2c489fc6b63307f264ee8ba585d7df725944e4b8310c421"
+}

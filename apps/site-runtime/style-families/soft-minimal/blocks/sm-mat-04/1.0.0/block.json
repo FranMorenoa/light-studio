@@ -1,0 +1,183 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-mat-04",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "04 · 暗房显影呼吸画幅",
+    "en-US": "04 · Darkroom Scroll-Reveal Plate"
+  },
+  "description": {
+    "zh-CN": "潜影暗房显影质感：画幅静置时呈现含蓄低反差银盐色调，悬停或聚焦即显影出饱满影调与色彩。",
+    "en-US": "Darkroom latent-image development bays transitioning smoothly from subdued monochrome silver into full tonal clarity."
+  },
+  "category": "three-craft",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-mat-04/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "85684a33c158d9903ee8ac2624a425682ff7ef05135e65500ca04403d7a138eb",
+      "style.css": "45be68687903c9a32213a9dec9dd9296c1cac33efc45fd17c75da049fdc1ea9f"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "85684a33c158d9903ee8ac2624a425682ff7ef05135e65500ca04403d7a138eb",
+          "bytes": 671
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "45be68687903c9a32213a9dec9dd9296c1cac33efc45fd17c75da049fdc1ea9f",
+          "bytes": 2570
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "bathTone": {
+            "type": "enum",
+            "values": ["silver", "sepia"],
+            "default": "silver",
+            "title": {
+              "zh-CN": "显影药液基底",
+              "en-US": "Developing bath tone"
+            },
+            "description": {
+              "zh-CN": "切换银灰冷调潜影或微暖褐潜影基底",
+              "en-US": "Developing bath tone"
+            },
+            "uiGroup": "style",
+            "widget": "segmented"
+          },
+          "plateCols": {
+            "type": "enum",
+            "values": ["3", "1"],
+            "default": "3",
+            "title": {
+              "zh-CN": "展排栏数",
+              "en-US": "Bay columns"
+            },
+            "description": {
+              "zh-CN": "选择三列并排或宽幅逐列直陈",
+              "en-US": "Bay columns"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示作品信息",
+              "en-US": "Show metadata"
+            },
+            "description": {
+              "zh-CN": "显示序号、标题与拍摄参数",
+              "en-US": "Show metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 3,
+          "recommendedRange": [1, 9],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "b228111d4ee4c994d0be35ffa9f22ba82e9e36f7c6f5bf016c970747e0ef3964"
+}

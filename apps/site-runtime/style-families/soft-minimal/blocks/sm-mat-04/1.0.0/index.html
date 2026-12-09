@@ -1,0 +1,17 @@
+<div class="sm-blk sm-mat-04">
+  <div class="sm-tc04-bays" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-tc04-bay" tabindex="0">
+      <div class="sm-tc04-bath">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-tc04-cap" data-psb-omit-empty>
+        <span class="sm-tc04-idx">{{item.counter}}</span>
+        <span class="sm-tc04-title" data-psb-omit-empty>{{item.title}}</span>
+        <p class="sm-tc04-text" data-psb-omit-empty>{{item.caption}}</p>
+        <span class="sm-tc04-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

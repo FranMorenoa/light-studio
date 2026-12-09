@@ -1,0 +1,123 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-pure-15",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "15 · 三幕双联序列",
+    "en-US": "15 · Three-Act Diptych Sequence"
+  },
+  "description": {
+    "zh-CN": "双联成对循序推进：首幕左偏轻合、次幕右偏对位、末幕全幅收束，全篇无一字冗余。",
+    "en-US": "Sequential paired diptych acts shifting from left-anchored 78% span to right-anchored span and full width."
+  },
+  "category": "pure-photo",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-pure-15/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "f2bbe11a690b6c70facd97d5196a3576cfcff2bc1e36a633de7a44cef2177dbe",
+      "style.css": "c23b76b99bbe972073ce0ef5dfb4eee2f259713ea63bb61dfec1e9cb1173b51b"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "f2bbe11a690b6c70facd97d5196a3576cfcff2bc1e36a633de7a44cef2177dbe",
+          "bytes": 457
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "c23b76b99bbe972073ce0ef5dfb4eee2f259713ea63bb61dfec1e9cb1173b51b",
+          "bytes": 2352
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "pairSpacing": {
+            "type": "enum",
+            "values": ["calm", "dense"],
+            "default": "calm",
+            "title": {
+              "zh-CN": "幕间间距",
+              "en-US": "Act Spacing"
+            },
+            "description": {
+              "zh-CN": "幕间间距",
+              "en-US": "Act Spacing"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showIndexMark": {
+            "type": "boolean",
+            "title": {
+              "zh-CN": "显示角标序号",
+              "en-US": "Show Index Markers"
+            },
+            "description": {
+              "zh-CN": "显示角标序号",
+              "en-US": "Show Index Markers"
+            },
+            "default": false,
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "minItems": 0,
+          "maxItems": 12,
+          "capacityMode": "flexible",
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "52437994ba3e6c9b0ac7c073826b8d5cdd8363c84477cb93ddc9d3580e445c24"
+}

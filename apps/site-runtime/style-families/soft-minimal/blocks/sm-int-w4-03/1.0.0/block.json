@@ -1,0 +1,183 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-int-w4-03",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "13 · 全幅隐式分区影调带",
+    "en-US": "13 · Stationary-Zone Tonal Strip"
+  },
+  "description": {
+    "zh-CN": "在宽银幕原比例画幅表面铺设五道分区曝光光区带，悬停即刻消除遮罩以纯净全貌对照。",
+    "en-US": "Five-zone Zone-System tonal gradient bands spanning widescreen plates that clear smoothly on hover or focus."
+  },
+  "category": "interactive",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-int-w4-03/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "dd3739c35838d5a7e870445e460b15f5a4f51acd1783c5ed25efea4d6153a845",
+      "style.css": "d789d59fe82b513038469237e51d3beb362d5667529add64a83b8817328deec5"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "dd3739c35838d5a7e870445e460b15f5a4f51acd1783c5ed25efea4d6153a845",
+          "bytes": 741
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "d789d59fe82b513038469237e51d3beb362d5667529add64a83b8817328deec5",
+          "bytes": 2617
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "zoneContrast": {
+            "type": "enum",
+            "values": ["subtle", "pronounced"],
+            "default": "subtle",
+            "title": {
+              "zh-CN": "分区光阶强弱",
+              "en-US": "Zone contrast"
+            },
+            "description": {
+              "zh-CN": "调整五道纵向曝光分区的明暗对照强度",
+              "en-US": "Zone contrast"
+            },
+            "uiGroup": "style",
+            "widget": "segmented"
+          },
+          "stripScale": {
+            "type": "enum",
+            "values": ["cinema", "compact"],
+            "default": "cinema",
+            "title": {
+              "zh-CN": "银幕显示高度",
+              "en-US": "Strip height"
+            },
+            "description": {
+              "zh-CN": "切换电影宽银幕标准高度或紧凑条带高度",
+              "en-US": "Strip height"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示作品信息",
+              "en-US": "Show EXIF metadata"
+            },
+            "description": {
+              "zh-CN": "展示序号、图注与拍摄参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 3,
+          "recommendedRange": [1, 8],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "508f1ab72521b1bfb9d9d66d6d1ecc7b870fbf7c5dbcda9dd05200e16dee1630"
+}

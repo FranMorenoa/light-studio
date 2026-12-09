@@ -1,0 +1,195 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-scr-04",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "04 · 全屏胶片过片横推进",
+    "en-US": "04 · Cinema Film-Gate Advance"
+  },
+  "description": {
+    "zh-CN": "横向滚动吸附的胶片片门过片叙事带，上下保留胶片细线片门边界，一帧一景平稳横推展开。",
+    "en-US": "Horizontal scroll-snap cinema film-gate advance pairing hairline sprocketed margins with sequential frames."
+  },
+  "category": "scroll-story",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-scr-04/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "edcd5f3e5cf27c2a057f59a1a612c552921cfb87a41a205152b32f6195b75604",
+      "style.css": "11dc3e71f9d555ec92dea325ed2d7bb4f1b2312ce877a6986698781064e4b446"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "essay",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "edcd5f3e5cf27c2a057f59a1a612c552921cfb87a41a205152b32f6195b75604",
+          "bytes": 886
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "11dc3e71f9d555ec92dea325ed2d7bb4f1b2312ce877a6986698781064e4b446",
+          "bytes": 2836
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "gateStyle": {
+            "type": "enum",
+            "values": ["cinema", "borderless"],
+            "default": "cinema",
+            "title": {
+              "zh-CN": "胶片片门边界",
+              "en-US": "Film-gate frame"
+            },
+            "description": {
+              "zh-CN": "切换电影细线片门边界或纯净无边界全宽卷",
+              "en-US": "Film-gate frame"
+            },
+            "uiGroup": "style",
+            "widget": "segmented"
+          },
+          "reelHeight": {
+            "type": "enum",
+            "values": ["tall", "medium"],
+            "default": "tall",
+            "title": {
+              "zh-CN": "胶片长卷高度",
+              "en-US": "Reel scale"
+            },
+            "description": {
+              "zh-CN": "调节横向胶片推进卷轴的垂直视觉高度",
+              "en-US": "Reel scale"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示每帧注脚",
+              "en-US": "Show frame captions"
+            },
+            "description": {
+              "zh-CN": "展示序号、图注与拍摄参数",
+              "en-US": "Show frame captions"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 5,
+          "recommendedRange": [2, 16],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "horizontalScroll": true,
+        "viewportEffects": true
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "f03ad8c09fa88ece0bb03a572cae31edc6a91ecec2b3bea44b05c98fc9712cc1"
+}

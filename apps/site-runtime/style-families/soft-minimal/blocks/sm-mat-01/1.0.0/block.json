@@ -1,0 +1,183 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-mat-01",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "01 · 棉纸画布随光",
+    "en-US": "01 · Cotton Paper Ambient Canvas"
+  },
+  "description": {
+    "zh-CN": "细腻纯棉画布纹底与柔和环境漫射光晕包裹单幅大图，保留宽敞四边呼吸留白与无框净度。",
+    "en-US": "Tactile cotton-rag paper surface with warm radial ambient light framing uncropped lead plates."
+  },
+  "category": "three-craft",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-mat-01/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "481edc5c5e5187b860ae5e8674530ce6bcbd311d5581cc71017fa201a8df2a78",
+      "style.css": "fcb67acb517c666542bff040c17ee21ea3298386ccef2828ef0c26b2782a5b32"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "481edc5c5e5187b860ae5e8674530ce6bcbd311d5581cc71017fa201a8df2a78",
+          "bytes": 674
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "fcb67acb517c666542bff040c17ee21ea3298386ccef2828ef0c26b2782a5b32",
+          "bytes": 2952
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "ambientWarmth": {
+            "type": "enum",
+            "values": ["warm", "neutral"],
+            "default": "warm",
+            "title": {
+              "zh-CN": "棉纸光晕色温",
+              "en-US": "Paper light warmth"
+            },
+            "description": {
+              "zh-CN": "切换暖棉纸微光或中性美术馆冷光晕",
+              "en-US": "Paper light warmth"
+            },
+            "uiGroup": "style",
+            "widget": "segmented"
+          },
+          "paperMargin": {
+            "type": "enum",
+            "values": ["generous", "compact"],
+            "default": "generous",
+            "title": {
+              "zh-CN": "画布留白边距",
+              "en-US": "Canvas margin"
+            },
+            "description": {
+              "zh-CN": "调整画幅周围纯棉衬底的留白宽度",
+              "en-US": "Canvas margin"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示纸基参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "description": {
+              "zh-CN": "展示序号、图注与拍摄参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 2,
+          "recommendedRange": [1, 6],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "760f342ea732db1bab5d4e9fa3f4cc5fab6b949625155989ccd26351b5bf05f7"
+}

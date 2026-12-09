@@ -1,0 +1,198 @@
+.sm-blk.sm-open-w3-03 {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(18px, 2.8vw, 42px) clamp(20px, 3vw, 48px);
+  color: inherit;
+  background: transparent;
+}
+.sm-op09-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 24px;
+  flex-wrap: wrap;
+  margin-bottom: clamp(18px, 2.5vw, 30px);
+}
+.sm-op09-headtext {
+  min-width: 0;
+  flex: 1 1 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sm-op09-title {
+  margin: 0;
+  font-family: var(--psb-font-display, inherit);
+  font-size: clamp(1.85rem, 1.25rem + 2.1vw, 3.1rem);
+  font-weight: 500;
+  line-height: 1.14;
+}
+.sm-op09-sub {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.62;
+  color: color-mix(in srgb, currentColor 66%, transparent);
+}
+.sm-op09-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.sm-op09-meta {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.78125rem;
+  color: color-mix(in srgb, currentColor 58%, transparent);
+}
+.sm-op09-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sm-op09-finder {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(24px, 3.4vw, 44px);
+}
+.sm-op09-plate {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sm-op09-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(18px, 3vw, 38px);
+  background: #0c0c0e;
+  color: #f4f3f0;
+  border-radius: var(--psb-radius-inner, 6px);
+  overflow: hidden;
+}
+.sm-open-w3-03[data-psb-param-stagetone='neutral'] .sm-op09-stage {
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  color: inherit;
+}
+.sm-op09-stage img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 68dvh;
+  height: auto;
+  object-fit: contain;
+  border-radius: 2px;
+  transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sm-op09-corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+  border-color: currentColor;
+  opacity: 0.55;
+}
+.sm-op09-tl {
+  top: 14px;
+  left: 14px;
+  border-top: 1px solid;
+  border-left: 1px solid;
+}
+.sm-op09-tr {
+  top: 14px;
+  right: 14px;
+  border-top: 1px solid;
+  border-right: 1px solid;
+}
+.sm-op09-bl {
+  bottom: 14px;
+  left: 14px;
+  border-bottom: 1px solid;
+  border-left: 1px solid;
+}
+.sm-op09-br {
+  bottom: 14px;
+  right: 14px;
+  border-bottom: 1px solid;
+  border-right: 1px solid;
+}
+.sm-op09-cross {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 36px;
+  height: 36px;
+  transform: translate(-50%, -50%);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sm-open-w3-03[data-psb-param-showreticle='false'] .sm-op09-corner,
+.sm-open-w3-03[data-psb-param-showreticle='false'] .sm-op09-cross {
+  display: none;
+}
+.sm-op09-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px 22px;
+  flex-wrap: wrap;
+}
+.sm-op09-caprow {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.sm-op09-idx,
+.sm-op09-exif {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.78125rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, currentColor 60%, transparent);
+}
+.sm-op09-work {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.sm-op09-cap {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: color-mix(in srgb, currentColor 76%, transparent);
+}
+.sm-open-w3-03[data-psb-param-showexif='false'] .sm-op09-exif {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-op09-stage:hover .sm-op09-cross {
+    opacity: 0.55;
+  }
+  .sm-op09-stage:hover img {
+    opacity: 0.95;
+  }
+}
+@media (pointer: coarse) {
+  .sm-op09-stage,
+  .sm-op09-actions .sm-btn {
+    min-height: 44px;
+  }
+}
+@media (max-width: 760px) {
+  .sm-op09-right {
+    align-items: flex-start;
+  }
+  .sm-op09-stage {
+    padding: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-open-w3-03 * {
+    transition-duration: 0.01ms;
+  }
+}

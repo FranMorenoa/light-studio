@@ -1,0 +1,32 @@
+<div class="sm-blk sm-open-w4-02">
+  <div class="sm-op13-shell">
+    <header class="sm-op13-top" data-psb-omit-empty>
+      <div class="sm-op13-titles" data-psb-omit-empty>
+        <h1 class="sm-op13-title" data-psb-omit-empty>{{text.heading}}</h1>
+        <p class="sm-op13-sub" data-psb-omit-empty>{{text.subtitle}}</p>
+      </div>
+      <div class="sm-op13-right" data-psb-omit-empty>
+        <span class="sm-op13-meta" data-psb-omit-empty>{{text.meta}}</span>
+        <div class="sm-op13-actions" data-psb-omit-empty>
+          {{#links.cta}}<a class="psb-btn sm-btn" data-role="{{link.role}}" href="{{link.href}}"
+            >{{link.label}}</a
+          >{{/links.cta}}
+        </div>
+      </div>
+    </header>
+    <div class="sm-op13-reel" data-psb-omit-empty>
+      {{#items}}
+      <figure class="sm-op13-plate">
+        <div class="sm-op13-aperture">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+        </div>
+        <figcaption class="sm-op13-bot" data-psb-omit-empty>
+          <span class="sm-op13-idx">{{item.counter}}</span>
+          <p class="sm-op13-cap" data-psb-omit-empty>{{item.caption}}</p>
+          <span class="sm-op13-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</div>

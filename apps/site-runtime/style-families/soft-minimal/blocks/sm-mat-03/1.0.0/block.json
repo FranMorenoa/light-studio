@@ -1,0 +1,183 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-mat-03",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "03 · 棱角光泽跟随画台",
+    "en-US": "03 · Angled Sheen Gallery Table"
+  },
+  "description": {
+    "zh-CN": "展台玻璃面掠过一道斜向高光光泽带，悬停时高光轻扫退让，显露细腻无反光的画幅质感。",
+    "en-US": "Gallery inspection table featuring an angled glass specular sheen band across uncropped plates."
+  },
+  "category": "three-craft",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-mat-03/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "0cb4f3ead8f084a6bc748cd485e83671e60746478c5c44359779124d0ea91791",
+      "style.css": "83dd00733f2bfd29b95cc7ae3317ae8f775801a83641654f9ab8eea5adcd921f"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "0cb4f3ead8f084a6bc748cd485e83671e60746478c5c44359779124d0ea91791",
+          "bytes": 739
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "83dd00733f2bfd29b95cc7ae3317ae8f775801a83641654f9ab8eea5adcd921f",
+          "bytes": 2609
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "sheenAngle": {
+            "type": "enum",
+            "values": ["124deg", "56deg"],
+            "default": "124deg",
+            "title": {
+              "zh-CN": "斜向光泽角度",
+              "en-US": "Sheen direction"
+            },
+            "description": {
+              "zh-CN": "切换左上斜向或右上斜向的玻璃反光带角度",
+              "en-US": "Sheen direction"
+            },
+            "uiGroup": "optical",
+            "widget": "segmented"
+          },
+          "sheenFinish": {
+            "type": "enum",
+            "values": ["satin", "matte"],
+            "default": "satin",
+            "title": {
+              "zh-CN": "玻璃表面质感",
+              "en-US": "Surface finish"
+            },
+            "description": {
+              "zh-CN": "切换柔哑光或缎面高光反光强度",
+              "en-US": "Surface finish"
+            },
+            "uiGroup": "style",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示作品参数",
+              "en-US": "Show EXIF line"
+            },
+            "description": {
+              "zh-CN": "展示序号、图注与拍摄参数",
+              "en-US": "Show EXIF line"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 2,
+          "recommendedRange": [1, 6],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "2e5e42d25bfdec6bede3169738a5fa2aee48f39c9f7aafade1ee176558be17f2"
+}

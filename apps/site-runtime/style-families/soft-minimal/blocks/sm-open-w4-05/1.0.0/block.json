@@ -1,0 +1,156 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-open-w4-05",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "16 · 静默印样悬停展台",
+    "en-US": "16 · Silent Contact-Sheet Hero"
+  },
+  "description": {
+    "zh-CN": "首幅为主角大图舞台，其余底片按六列静默印样整齐列阵，微幅序号贴角而不遮挡原片。",
+    "en-US": "Hero spotlight frame crowned above a quiet multi-column contact sheet proof grid."
+  },
+  "category": "opening",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-open-w4-05/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "49abca73cd5eecae9cabe298b719685f2747582de72e191ffba7dd1236eec624",
+      "style.css": "980e3087e5826d91256c2068207f28e2ed6f767f09c00d1505d0ba7db5a2e0ba"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "cta",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "49abca73cd5eecae9cabe298b719685f2747582de72e191ffba7dd1236eec624",
+          "bytes": 1073
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "980e3087e5826d91256c2068207f28e2ed6f767f09c00d1505d0ba7db5a2e0ba",
+          "bytes": 3362
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sheetColumns": {
+            "type": "enum",
+            "values": ["6", "4"],
+            "default": "6",
+            "title": {
+              "zh-CN": "印样列数",
+              "en-US": "Sheet Columns"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showNumbers": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示胶片序号",
+              "en-US": "Show Frame Numbers"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showCaption": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示图注",
+              "en-US": "Show Captions"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 4,
+          "maxItems": 6,
+          "recommendedRange": [1, 6],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "landscape"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "9a5bc8c6ab892559b2f51401bc31dcc319ce37dfd0c03629f040a969c4b82753"
+}

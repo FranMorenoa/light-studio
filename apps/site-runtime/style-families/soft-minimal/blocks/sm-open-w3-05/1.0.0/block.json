@@ -1,0 +1,156 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-open-w3-05",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "11 · 视界横移片幕开场",
+    "en-US": "11 · Daylight Horizon Scrub Opening"
+  },
+  "description": {
+    "zh-CN": "横向滚动的日光视界长片幕，每一帧下方同步刻度尺编号与光影参数摘要，保留完整宽幅比例。",
+    "en-US": "Horizontal scroll-snap daylight panorama strip with horizon index ticks and EXIF notes."
+  },
+  "category": "opening",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-open-w3-05/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "1fcd564b594a96c4274285e21b56491009636ae8fd9f9a717bd0e9da3071841a",
+      "style.css": "466c54a01c32bd6f377371b3f1e58ece5dec86a7c0f8b1063985d97fb205eafa"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "cta",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "1fcd564b594a96c4274285e21b56491009636ae8fd9f9a717bd0e9da3071841a",
+          "bytes": 1275
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "466c54a01c32bd6f377371b3f1e58ece5dec86a7c0f8b1063985d97fb205eafa",
+          "bytes": 3095
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "frameHeight": {
+            "type": "enum",
+            "values": ["standard", "cinema"],
+            "default": "cinema",
+            "title": {
+              "zh-CN": "片幕高度",
+              "en-US": "Stage Height"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示参数刻度",
+              "en-US": "Show EXIF Readout"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showCaption": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示图注",
+              "en-US": "Show Captions"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 4,
+          "maxItems": 6,
+          "recommendedRange": [1, 6],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "wide"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "571b80c106ce13c9881cea0fe6a21f641bd7133e71f34f2cd16d54f74a5b8892"
+}

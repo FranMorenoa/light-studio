@@ -1,0 +1,18 @@
+<section class="sm-pure-10">
+  <div class="sm-p10-stream" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-p10-beat">
+      <a class="sm-p10-link" href="{{item.href}}">
+        <img
+          class="sm-p10-img"
+          src="{{item.image}}"
+          alt="{{item.alt}}"
+          loading="lazy"
+          decoding="async"
+        />
+        <span class="sm-p10-idx">{{item.counter}}</span>
+      </a>
+    </figure>
+    {{/items}}
+  </div>
+</section>

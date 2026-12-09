@@ -1,0 +1,195 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-scr-03",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "03 · 全屏光圈旋开影幕",
+    "en-US": "03 · Optical Iris Reveal"
+  },
+  "description": {
+    "zh-CN": "光学镜头光圈遮罩随悬停或聚焦旋开显影，可选择八叶机械光圈或纯圆光学孔径。",
+    "en-US": "Optical iris reveal framing each sticky story plate inside an octagon or circle aperture that dilates open on focus."
+  },
+  "category": "scroll-story",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-scr-03/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "1420e2ca0fef5b8d38d0278497373ebaf1f1e4ebdde488cdc493ee45e43fe94a",
+      "style.css": "7a134934bd8c0a357863b169e7dd0056230b076daad09050d7b2f6c82f494ba4"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "essay",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "1420e2ca0fef5b8d38d0278497373ebaf1f1e4ebdde488cdc493ee45e43fe94a",
+          "bytes": 886
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "7a134934bd8c0a357863b169e7dd0056230b076daad09050d7b2f6c82f494ba4",
+          "bytes": 3489
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "irisShape": {
+            "type": "enum",
+            "values": ["circle", "octagon"],
+            "default": "circle",
+            "title": {
+              "zh-CN": "光圈孔径轮廓",
+              "en-US": "Iris blade shape"
+            },
+            "description": {
+              "zh-CN": "切换纯圆镜头孔径或八边形机械叶片光圈",
+              "en-US": "Iris blade shape"
+            },
+            "uiGroup": "style",
+            "widget": "segmented"
+          },
+          "stickyIris": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "光圈幕间吸顶",
+              "en-US": "Sticky iris stage"
+            },
+            "description": {
+              "zh-CN": "开启后每一幕光圈在视口停靠接续",
+              "en-US": "Sticky iris stage"
+            },
+            "uiGroup": "motion",
+            "widget": "toggle"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示帧号与参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "description": {
+              "zh-CN": "展示序号、图注与拍摄参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 4,
+          "recommendedRange": [2, 12],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "84dvh",
+        "sticky": true,
+        "viewportEffects": true
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "e32b38b29f51e3bf9e79016ce9728fadd17a1cb18bf7596389e44468364e7d2f"
+}

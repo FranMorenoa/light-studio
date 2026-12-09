@@ -1,0 +1,123 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-pure-09",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "09 · 大小对比阶梯序列",
+    "en-US": "09 · Scale-Progression Skyline"
+  },
+  "description": {
+    "zh-CN": "底部对齐的五级尺度阶梯序列，照片按自然长宽比由小至大再回落，形成静默天际线节奏。",
+    "en-US": "Bottom-aligned 5-column proportional skyline shifting cleanly across uncropped frame weights."
+  },
+  "category": "pure-photo",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-pure-09/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "8c6d48b95900508f5ef15ea6b2b8137c6c84e4794b2026528a9f021a3797d072",
+      "style.css": "d0f2bb9be0dc4487e4a99cc006400828730011614fd5cfa16a765d09f2764ac1"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "8c6d48b95900508f5ef15ea6b2b8137c6c84e4794b2026528a9f021a3797d072",
+          "bytes": 462
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "d0f2bb9be0dc4487e4a99cc006400828730011614fd5cfa16a765d09f2764ac1",
+          "bytes": 1775
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "baselineAlign": {
+            "type": "enum",
+            "values": ["bottom", "center"],
+            "default": "bottom",
+            "title": {
+              "zh-CN": "对齐基准",
+              "en-US": "Baseline Alignment"
+            },
+            "description": {
+              "zh-CN": "对齐基准",
+              "en-US": "Baseline Alignment"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showIndexMark": {
+            "type": "boolean",
+            "title": {
+              "zh-CN": "显示角标序号",
+              "en-US": "Show Index Markers"
+            },
+            "description": {
+              "zh-CN": "显示角标序号",
+              "en-US": "Show Index Markers"
+            },
+            "default": false,
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "minItems": 0,
+          "maxItems": 10,
+          "capacityMode": "flexible",
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "42f9aacc38d75ede19f1be9b5f5aa96ec9950413473677c97a26b76b015ab909"
+}

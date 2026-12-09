@@ -1,0 +1,156 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-open-w3-02",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "08 · 四象限光域入口",
+    "en-US": "08 · Four-Quadrant Photo Portal"
+  },
+  "description": {
+    "zh-CN": "四象限 2px 细缝无边框画廊入口墙，悬停任一象限其余柔暗退让，直接点入作品详情。",
+    "en-US": "Four-quadrant 2px-seam portal wall where hovering one plate dims neighbors and opens work details."
+  },
+  "category": "opening",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-open-w3-02/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "a488dbbbb5e3d0abfcba30a0229e74393b01d8c6cce49ce0e9a71713e0b08117",
+      "style.css": "d134cd8e76e9631b9b7bbae4e34e67cbe410897bf900fa62146cf6b769036939"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "cta",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "a488dbbbb5e3d0abfcba30a0229e74393b01d8c6cce49ce0e9a71713e0b08117",
+          "bytes": 1215
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "d134cd8e76e9631b9b7bbae4e34e67cbe410897bf900fa62146cf6b769036939",
+          "bytes": 3538
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "type": "enum",
+            "values": ["2", "4"],
+            "default": "2",
+            "title": {
+              "zh-CN": "象限列数",
+              "en-US": "Quadrant Columns"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaption": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示暗幕说明",
+              "en-US": "Show Overlay Caption"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "dimSiblings": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "悬停暗退邻片",
+              "en-US": "Dim Inactive Quads"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 4,
+          "maxItems": 4,
+          "recommendedRange": [1, 4],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "landscape"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "work-detail"
+    }
+  ],
+  "digest": "364d11bdba54dab5ee7b789e3b0095a1b7c2e850bd1f4b35555a5045e22c356d"
+}

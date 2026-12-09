@@ -1,0 +1,18 @@
+<section class="sm-pure-11">
+  <div class="sm-p11-constellation" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-p11-node">
+      <a class="sm-p11-link" href="{{item.href}}">
+        <img
+          class="sm-p11-img"
+          src="{{item.image}}"
+          alt="{{item.alt}}"
+          loading="lazy"
+          decoding="async"
+        />
+        <span class="sm-p11-idx">{{item.counter}}</span>
+      </a>
+    </figure>
+    {{/items}}
+  </div>
+</section>

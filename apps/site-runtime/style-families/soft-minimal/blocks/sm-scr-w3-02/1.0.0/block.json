@@ -1,0 +1,195 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-scr-w3-02",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "07 · 滚动拉开双幕视界",
+    "en-US": "07 · Scroll-Wipe Curtain Reveal"
+  },
+  "description": {
+    "zh-CN": "左右对称光帘切开画幕，悬停或聚焦即向两侧滑开显露完整双幕全宽景致。",
+    "en-US": "Sticky split-curtain wipe reveal parting horizontal clip curtains cleanly open on hover or focus."
+  },
+  "category": "scroll-story",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-scr-w3-02/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "a3a9e835e292f2e89e263d4954297b806c1283ae7aca07bb5dc373a4c352d067",
+      "style.css": "c0029d418b2b2fe2722d2a646c55f9d255cb0433f42657985f77c15067817744"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "essay",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "a3a9e835e292f2e89e263d4954297b806c1283ae7aca07bb5dc373a4c352d067",
+          "bytes": 900
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "c0029d418b2b2fe2722d2a646c55f9d255cb0433f42657985f77c15067817744",
+          "bytes": 3044
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "wipeAxis": {
+            "type": "enum",
+            "values": ["center", "side"],
+            "default": "center",
+            "title": {
+              "zh-CN": "幕帘拉合方式",
+              "en-US": "Wipe direction"
+            },
+            "description": {
+              "zh-CN": "选择双侧中央拉开或单向斜角幕帘开启",
+              "en-US": "Wipe direction"
+            },
+            "uiGroup": "style",
+            "widget": "segmented"
+          },
+          "stickyWipe": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "双幕吸顶切换",
+              "en-US": "Sticky wipe acts"
+            },
+            "description": {
+              "zh-CN": "开启后每一幕画面停靠视口拉开",
+              "en-US": "Sticky wipe acts"
+            },
+            "uiGroup": "motion",
+            "widget": "toggle"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示作品信息",
+              "en-US": "Show EXIF metadata"
+            },
+            "description": {
+              "zh-CN": "展示序号、图注与拍摄参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 4,
+          "recommendedRange": [2, 12],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "82dvh",
+        "sticky": true,
+        "viewportEffects": true
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "67284d5a3af0a28cfd7a924e18b80c71325aae504e7af36021a88dbe04f78917"
+}

@@ -1,0 +1,156 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-open-w4-02",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "13 · 滚轮光圈幕布",
+    "en-US": "13 · Wheel-Driven Aperture Hero"
+  },
+  "description": {
+    "zh-CN": "2.35 宽幅光圈遮幅开场舞台，悬停柔和展平左右遮幅边线，顶部随附相机参数微胶囊。",
+    "en-US": "Panoramic aperture hero stage with crisp clip reveal on hover and top EXIF metadata badges."
+  },
+  "category": "opening",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-open-w4-02/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "c24ac4ccf9d65c460cbdd0a99f4b76077b748b045e15e758c2d30417fcc65cf5",
+      "style.css": "6d7005359d68893fa116e73488bd6485b38421c1050a081b200ee7084910d0c2"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "cta",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "c24ac4ccf9d65c460cbdd0a99f4b76077b748b045e15e758c2d30417fcc65cf5",
+          "bytes": 1311
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "6d7005359d68893fa116e73488bd6485b38421c1050a081b200ee7084910d0c2",
+          "bytes": 3221
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "shutterFraming": {
+            "type": "enum",
+            "values": ["aperture", "open"],
+            "default": "aperture",
+            "title": {
+              "zh-CN": "光圈遮幅",
+              "en-US": "Aperture Framing"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示参数条",
+              "en-US": "Show EXIF Readout"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showCaption": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示图注",
+              "en-US": "Show Captions"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 3,
+          "maxItems": 5,
+          "recommendedRange": [1, 5],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "wide"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "157bff9862e655c7e0122c619da8649ba7d6dec3b944020316ea4c2f43994bce"
+}

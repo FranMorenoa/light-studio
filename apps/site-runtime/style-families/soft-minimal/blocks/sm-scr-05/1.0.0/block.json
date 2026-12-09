@@ -1,0 +1,195 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-scr-05",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "05 · 全屏建筑阶梯叠幕",
+    "en-US": "05 · Stepped Veil Rise"
+  },
+  "description": {
+    "zh-CN": "建筑五阶梯级叠幕叙事：各幕画面按梯级横向缩进错位入场，悬停或聚焦即展开至完整通栏幅宽。",
+    "en-US": "Stepped architectural veil narrative staggering sequential acts across graduated horizontal inset widths."
+  },
+  "category": "scroll-story",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-scr-05/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "aa9bd32ce1d946eb91c6dca8342a52bda70e8c80dac3efa380f1efd568f1d400",
+      "style.css": "6ffb11272bdb4a470edd5d90bd27856747d2cfdf61f3df2eeb5b4001296930ea"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "essay",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "aa9bd32ce1d946eb91c6dca8342a52bda70e8c80dac3efa380f1efd568f1d400",
+          "bytes": 887
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "6ffb11272bdb4a470edd5d90bd27856747d2cfdf61f3df2eeb5b4001296930ea",
+          "bytes": 3647
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "stepPattern": {
+            "type": "enum",
+            "values": ["ascending", "alternating"],
+            "default": "ascending",
+            "title": {
+              "zh-CN": "阶梯错落律动",
+              "en-US": "Step cadence"
+            },
+            "description": {
+              "zh-CN": "切换逐级加宽上升或左右交替阶梯缩进",
+              "en-US": "Step cadence"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "stickySteps": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "阶梯幕间吸顶",
+              "en-US": "Sticky stepped acts"
+            },
+            "description": {
+              "zh-CN": "开启后每一阶梯作品顺畅吸顶衔接",
+              "en-US": "Sticky stepped acts"
+            },
+            "uiGroup": "motion",
+            "widget": "toggle"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示阶梯注脚",
+              "en-US": "Show EXIF metadata"
+            },
+            "description": {
+              "zh-CN": "展示序号、图注与拍摄参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 5,
+          "recommendedRange": [2, 12],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "82dvh",
+        "sticky": true,
+        "viewportEffects": true
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "63461d0b5dacf21de55a16930b28f17888a0a4368add0e8bb4f3aff1b2de55a0"
+}

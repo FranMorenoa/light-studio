@@ -1,0 +1,18 @@
+<section class="sm-pure-12">
+  <div class="sm-p12-brick" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-p12-tile">
+      <a class="sm-p12-link" href="{{item.href}}">
+        <img
+          class="sm-p12-img"
+          src="{{item.image}}"
+          alt="{{item.alt}}"
+          loading="lazy"
+          decoding="async"
+        />
+        <span class="sm-p12-idx">{{item.counter}}</span>
+      </a>
+    </figure>
+    {{/items}}
+  </div>
+</section>

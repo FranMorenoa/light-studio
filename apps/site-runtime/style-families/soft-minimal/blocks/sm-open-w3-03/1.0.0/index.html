@@ -1,0 +1,38 @@
+<div class="sm-blk sm-open-w3-03">
+  <header class="sm-op09-head" data-psb-omit-empty>
+    <div class="sm-op09-headtext" data-psb-omit-empty>
+      <h1 class="sm-op09-title" data-psb-omit-empty>{{text.heading}}</h1>
+      <p class="sm-op09-sub" data-psb-omit-empty>{{text.subtitle}}</p>
+    </div>
+    <div class="sm-op09-right" data-psb-omit-empty>
+      <span class="sm-op09-meta" data-psb-omit-empty>{{text.meta}}</span>
+      <div class="sm-op09-actions" data-psb-omit-empty>
+        {{#links.cta}}<a class="psb-btn sm-btn" data-role="{{link.role}}" href="{{link.href}}"
+          >{{link.label}}</a
+        >{{/links.cta}}
+      </div>
+    </div>
+  </header>
+  <div class="sm-op09-finder" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-op09-plate">
+      <div class="sm-op09-stage">
+        <span class="sm-op09-corner sm-op09-tl" aria-hidden="true"></span>
+        <span class="sm-op09-corner sm-op09-tr" aria-hidden="true"></span>
+        <span class="sm-op09-corner sm-op09-bl" aria-hidden="true"></span>
+        <span class="sm-op09-corner sm-op09-br" aria-hidden="true"></span>
+        <span class="sm-op09-cross" aria-hidden="true"></span>
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+      </div>
+      <figcaption class="sm-op09-foot" data-psb-omit-empty>
+        <div class="sm-op09-caprow" data-psb-omit-empty>
+          <span class="sm-op09-idx">{{item.counter}}</span>
+          <span class="sm-op09-work" data-psb-omit-empty>{{item.title}}</span>
+          <p class="sm-op09-cap" data-psb-omit-empty>{{item.caption}}</p>
+        </div>
+        <span class="sm-op09-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

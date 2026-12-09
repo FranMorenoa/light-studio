@@ -1,0 +1,195 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-scr-02",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "02 · 全屏天际溶光渐变幕",
+    "en-US": "02 · Horizon Veil Scroll"
+  },
+  "description": {
+    "zh-CN": "每幕上下缘以柔光纸雾渐隐融入背景，营造连绵天际线般的呼吸视觉漫游。",
+    "en-US": "Horizon veil scroll story dissolving top and bottom plate boundaries softly into surrounding paper ground."
+  },
+  "category": "scroll-story",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-scr-02/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "811158f5abbe76a9a2b2603bd596aa6a59ac9806015cf3fb281f79892a257b8d",
+      "style.css": "14e0955a1b401f73779e4798cb5bfcd48adf829acd4a7a1a5474be94d802e8e0"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "essay",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "811158f5abbe76a9a2b2603bd596aa6a59ac9806015cf3fb281f79892a257b8d",
+          "bytes": 886
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "14e0955a1b401f73779e4798cb5bfcd48adf829acd4a7a1a5474be94d802e8e0",
+          "bytes": 3074
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "veilSoftness": {
+            "type": "enum",
+            "values": ["soft", "crisp"],
+            "default": "soft",
+            "title": {
+              "zh-CN": "上下溶光柔和度",
+              "en-US": "Horizon veil feather"
+            },
+            "description": {
+              "zh-CN": "调整天际画幕上下边缘溶入纸面的羽化深度",
+              "en-US": "Horizon veil feather"
+            },
+            "uiGroup": "style",
+            "widget": "segmented"
+          },
+          "stickyActs": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "幕间吸顶溶景",
+              "en-US": "Sticky veil acts"
+            },
+            "description": {
+              "zh-CN": "开启后每一幕画面吸顶稳步接续",
+              "en-US": "Sticky veil acts"
+            },
+            "uiGroup": "motion",
+            "widget": "toggle"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示幕间短注",
+              "en-US": "Show act captions"
+            },
+            "description": {
+              "zh-CN": "展示序号、图注与拍摄参数",
+              "en-US": "Show act captions"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 4,
+          "recommendedRange": [2, 12],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "82dvh",
+        "sticky": true,
+        "viewportEffects": true
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "6ba51c30f11eadb0da485113b1c07494d5036e5a01a1cdd397fe01aaf0a58dc5"
+}

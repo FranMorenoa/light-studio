@@ -1,0 +1,123 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-pure-14",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "14 · 斜角三叠无框浮层",
+    "en-US": "14 · Diagonal Three-Tier Overlap"
+  },
+  "description": {
+    "zh-CN": "三层级斜向交错浮层，每帧作品自左上向右下缓缓推进并由纸底细描边柔和区隔层次。",
+    "en-US": "Diagonal three-tier overlapping progression stepping downward across 12 columns with subtle paper separation."
+  },
+  "category": "pure-photo",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-pure-14/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "3c750d24fba265289e232073378b6fbf30f984de992064d250f4b032e242ad43",
+      "style.css": "7b357bc11e71f83cb2e3663aa32801bd12f09e87ae47af3183ae1df5bed96a5e"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "3c750d24fba265289e232073378b6fbf30f984de992064d250f4b032e242ad43",
+          "bytes": 461
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "7b357bc11e71f83cb2e3663aa32801bd12f09e87ae47af3183ae1df5bed96a5e",
+          "bytes": 2537
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "stepDirection": {
+            "type": "enum",
+            "values": ["descend", "ascend"],
+            "default": "descend",
+            "title": {
+              "zh-CN": "斜向趋势",
+              "en-US": "Diagonal Direction"
+            },
+            "description": {
+              "zh-CN": "斜向趋势",
+              "en-US": "Diagonal Direction"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showIndexMark": {
+            "type": "boolean",
+            "title": {
+              "zh-CN": "显示角标序号",
+              "en-US": "Show Index Markers"
+            },
+            "description": {
+              "zh-CN": "显示角标序号",
+              "en-US": "Show Index Markers"
+            },
+            "default": false,
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "minItems": 0,
+          "maxItems": 9,
+          "capacityMode": "flexible",
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "f6f0ede8e829cdd8728099d8c75e7d25dda6b8010cb3c41394f281327a5bac36"
+}

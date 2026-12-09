@@ -1,0 +1,29 @@
+<div class="sm-blk sm-open-w4-01">
+  <div class="sm-op12-wrap">
+    <div class="sm-op12-stage" data-psb-omit-empty>
+      {{#items}}
+      <figure class="sm-op12-slide">
+        <div class="sm-op12-media">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+        </div>
+        <figcaption class="sm-op12-slide-meta" data-psb-omit-empty>
+          <span class="sm-op12-idx">{{item.counter}}</span>
+          <span class="sm-op12-cap" data-psb-omit-empty>{{item.caption}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+    <div class="sm-op12-hud" data-psb-omit-empty>
+      <div class="sm-op12-copy" data-psb-omit-empty>
+        <span class="sm-op12-meta" data-psb-omit-empty>{{text.meta}}</span>
+        <h1 class="sm-op12-title" data-psb-omit-empty>{{text.heading}}</h1>
+        <p class="sm-op12-sub" data-psb-omit-empty>{{text.subtitle}}</p>
+      </div>
+      <div class="sm-op12-actions" data-psb-omit-empty>
+        {{#links.cta}}<a class="psb-btn sm-btn" data-role="{{link.role}}" href="{{link.href}}"
+          >{{link.label}}</a
+        >{{/links.cta}}
+      </div>
+    </div>
+  </div>
+</div>

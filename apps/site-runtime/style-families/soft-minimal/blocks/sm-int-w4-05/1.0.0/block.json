@@ -1,0 +1,183 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-int-w4-05",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "15 · 滚轮光学放大检视镜",
+    "en-US": "15 · Wheel-Driven Optical Loupe"
+  },
+  "description": {
+    "zh-CN": "多幅组照光学检视台，支持选择 1.25x 至 1.55x 放大倍率与校焦十字准星，悬停即可顺滑推近检片。",
+    "en-US": "Multi-plate optical inspection bench with selectable magnification powers and calibrated crosshair loupe ring."
+  },
+  "category": "interactive",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-int-w4-05/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "62e3d2cdf5607301ec86b5c8e55d770362227385b25eb57d6c3dfccbeff14821",
+      "style.css": "717c7ea20b6154c6bf5035eb7a60762c25996197601f242f79afe5b9777baa88"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "62e3d2cdf5607301ec86b5c8e55d770362227385b25eb57d6c3dfccbeff14821",
+          "bytes": 739
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "717c7ea20b6154c6bf5035eb7a60762c25996197601f242f79afe5b9777baa88",
+          "bytes": 3471
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "loupePower": {
+            "type": "enum",
+            "values": ["1.25x", "1.55x"],
+            "default": "1.25x",
+            "title": {
+              "zh-CN": "光学放大倍率",
+              "en-US": "Loupe power"
+            },
+            "description": {
+              "zh-CN": "切换悬停检片时的放大倍率",
+              "en-US": "Loupe power"
+            },
+            "uiGroup": "optical",
+            "widget": "segmented"
+          },
+          "bezelStyle": {
+            "type": "enum",
+            "values": ["ring", "crosshair"],
+            "default": "crosshair",
+            "title": {
+              "zh-CN": "放大镜准星框",
+              "en-US": "Loupe bezel"
+            },
+            "description": {
+              "zh-CN": "切换纯圆环或带十字准星的光学环",
+              "en-US": "Loupe bezel"
+            },
+            "uiGroup": "style",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示细部参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "description": {
+              "zh-CN": "展示序号、图注与拍摄参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 4,
+          "recommendedRange": [1, 10],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "d47ee635f75a831d17ff35291c55ca72aba2bf19e6c760ce0726d11a20eced51"
+}

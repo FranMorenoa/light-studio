@@ -1,0 +1,123 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-pure-11",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "11 · 中轴独柱与四角卫星",
+    "en-US": "11 · Center Monolith & Corner Satellites"
+  },
+  "description": {
+    "zh-CN": "居中大型独柱统摄视觉中心，四张小幅卫星作品安静居于四角外缘形成环伺秩序。",
+    "en-US": "Symmetric 3x3 constellation anchoring the lead plate at center while four satellite frames rest in the corners."
+  },
+  "category": "pure-photo",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-pure-11/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "f7fad007c86c4dc10e97f6429f78cbd6d946245c2b89fbe2062015b60ad1b3c0",
+      "style.css": "6b20ce6d8124a902092891207ceec9756fb755eaa0152bd750fcbbf6807b950b"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "f7fad007c86c4dc10e97f6429f78cbd6d946245c2b89fbe2062015b60ad1b3c0",
+          "bytes": 467
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "6b20ce6d8124a902092891207ceec9756fb755eaa0152bd750fcbbf6807b950b",
+          "bytes": 2801
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "orbitSpread": {
+            "type": "enum",
+            "values": ["balanced", "airy"],
+            "default": "balanced",
+            "title": {
+              "zh-CN": "卫星疏密",
+              "en-US": "Orbit Spread"
+            },
+            "description": {
+              "zh-CN": "卫星疏密",
+              "en-US": "Orbit Spread"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showIndexMark": {
+            "type": "boolean",
+            "title": {
+              "zh-CN": "显示角标序号",
+              "en-US": "Show Index Markers"
+            },
+            "description": {
+              "zh-CN": "显示角标序号",
+              "en-US": "Show Index Markers"
+            },
+            "default": false,
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "minItems": 0,
+          "maxItems": 10,
+          "capacityMode": "flexible",
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "1414600f7512a397f0c9c081333f7433868028068a8a212490b00f8c29484d63"
+}

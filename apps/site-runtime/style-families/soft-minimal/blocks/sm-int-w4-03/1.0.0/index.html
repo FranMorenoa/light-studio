@@ -1,0 +1,18 @@
+<div class="sm-blk sm-int-w4-03">
+  <div class="sm-iw43-list" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-iw43-strip" tabindex="0">
+      <div class="sm-iw43-canvas">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <span class="sm-iw43-zones" aria-hidden="true"></span>
+      </div>
+      <figcaption class="sm-iw43-meta" data-psb-omit-empty>
+        <span class="sm-iw43-idx">{{item.counter}}</span>
+        <span class="sm-iw43-title" data-psb-omit-empty>{{item.title}}</span>
+        <p class="sm-iw43-cap" data-psb-omit-empty>{{item.caption}}</p>
+        <span class="sm-iw43-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

@@ -1,0 +1,17 @@
+<div class="sm-blk sm-mat-02">
+  <div class="sm-tc02-stage" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-tc02-plane" tabindex="0">
+      <div class="sm-tc02-leaf">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-tc02-meta" data-psb-omit-empty>
+        <span class="sm-tc02-idx">{{item.counter}}</span>
+        <span class="sm-tc02-title" data-psb-omit-empty>{{item.title}}</span>
+        <p class="sm-tc02-cap" data-psb-omit-empty>{{item.caption}}</p>
+        <span class="sm-tc02-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

@@ -1,0 +1,156 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-open-w4-01",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "12 · 整幅无界悬停幕",
+    "en-US": "12 · Full-Bleed Edge-Hover Curtain"
+  },
+  "description": {
+    "zh-CN": "96% 宽幅深色大银幕开场，左下角静置无边框标题浮层与右下角分帧刻条，点击直开原图。",
+    "en-US": "96%-measure darkroom cinema curtain with bottom corner HUD copy and indicator ticks."
+  },
+  "category": "opening",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-open-w4-01/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "4e2a97ae6b7c70672a2d4e78bef26d3115789f275845b2200c39d775390ef7f9",
+      "style.css": "29e48a59b257dd2cc84ecfeb84cdf82783a4fc1ec31bf5258293427b742d9161"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "cta",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "4e2a97ae6b7c70672a2d4e78bef26d3115789f275845b2200c39d775390ef7f9",
+          "bytes": 1154
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "29e48a59b257dd2cc84ecfeb84cdf82783a4fc1ec31bf5258293427b742d9161",
+          "bytes": 2953
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "showHud": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示角标浮层",
+              "en-US": "Show HUD Overlay"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showCaption": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示图注",
+              "en-US": "Show Captions"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "stageRatio": {
+            "type": "enum",
+            "values": ["wide", "tall"],
+            "default": "wide",
+            "title": {
+              "zh-CN": "舞台纵深",
+              "en-US": "Stage Scale"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 2,
+          "maxItems": 5,
+          "recommendedRange": [1, 5],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "wide"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "9da8f8d6bb1f82ef0df70e10e2c1b3c5592035f4df23b45c39539a0e6a12dc0f"
+}

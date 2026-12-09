@@ -1,0 +1,157 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-open-w3-01",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "07 · 照片即导航大幕",
+    "en-US": "07 · Full-Frame Nav Curtain"
+  },
+  "description": {
+    "zh-CN": "通栏深色调放映幕布叠加顶部与底缘导航条，首帧领衔宽幅入口，其余作品沿底部序列静默排布。",
+    "en-US": "Full-width darkroom curtain pairing top editorial navigation with an uncropped lead plate and bottom index strip."
+  },
+  "category": "opening",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-open-w3-01/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "4a23c9a438d6185a9790dae2243540665b562e0c75af6929f00c2b7bd3bf9093",
+      "style.css": "03a889d6d0b1b937a7e52d56585ab9240f1674e0115dec7cf0cf2d44219fcfa9"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "cta",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "4a23c9a438d6185a9790dae2243540665b562e0c75af6929f00c2b7bd3bf9093",
+          "bytes": 1229
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "03a889d6d0b1b937a7e52d56585ab9240f1674e0115dec7cf0cf2d44219fcfa9",
+          "bytes": 3284
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "stageHeight": {
+            "type": "enum",
+            "values": ["compact", "tall"],
+            "default": "tall",
+            "title": {
+              "zh-CN": "幕布高度",
+              "en-US": "Curtain Height"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showCaption": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示图注",
+              "en-US": "Show Captions"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "scrimDepth": {
+            "type": "enum",
+            "values": ["balanced", "deep"],
+            "default": "balanced",
+            "title": {
+              "zh-CN": "暗幕浓度",
+              "en-US": "Scrim Contrast"
+            },
+            "uiGroup": "display",
+            "widget": "segmented"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 4,
+          "maxItems": 6,
+          "recommendedRange": [1, 6],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "wide"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "work-detail"
+    }
+  ],
+  "digest": "c0ac646d2f3c64df1d4bbf675795ecb3160fe0a2d8389ee7753e5a646d0c5420"
+}

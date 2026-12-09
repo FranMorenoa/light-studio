@@ -1,0 +1,17 @@
+<div class="sm-blk sm-mat-01">
+  <div class="sm-tc01-canvas" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-tc01-sheet" tabindex="0">
+      <div class="sm-tc01-rag">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-tc01-foot" data-psb-omit-empty>
+        <span class="sm-tc01-idx">{{item.counter}}</span>
+        <span class="sm-tc01-title" data-psb-omit-empty>{{item.title}}</span>
+        <p class="sm-tc01-cap" data-psb-omit-empty>{{item.caption}}</p>
+        <span class="sm-tc01-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

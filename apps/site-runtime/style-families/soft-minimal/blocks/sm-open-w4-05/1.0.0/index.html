@@ -1,0 +1,27 @@
+<div class="sm-blk sm-open-w4-05">
+  <header class="sm-op16-head" data-psb-omit-empty>
+    <div class="sm-op16-headtext" data-psb-omit-empty>
+      <h1 class="sm-op16-title" data-psb-omit-empty>{{text.heading}}</h1>
+      <p class="sm-op16-sub" data-psb-omit-empty>{{text.subtitle}}</p>
+    </div>
+    <div class="sm-op16-right" data-psb-omit-empty>
+      <span class="sm-op16-meta" data-psb-omit-empty>{{text.meta}}</span>
+      <div class="sm-op16-actions" data-psb-omit-empty>
+        {{#links.cta}}<a class="psb-btn sm-btn" data-role="{{link.role}}" href="{{link.href}}"
+          >{{link.label}}</a
+        >{{/links.cta}}
+      </div>
+    </div>
+  </header>
+  <div class="sm-op16-sheet" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-op16-cell">
+      <div class="sm-op16-media">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+        <span class="sm-op16-num">{{item.counter}}</span>
+      </div>
+      <figcaption class="sm-op16-cap" data-psb-omit-empty>{{item.caption}}</figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

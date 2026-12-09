@@ -1,0 +1,156 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-open-w4-03",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "14 · 非对称巨字与立幅",
+    "en-US": "14 · Asymmetric Macro-Type & Portrait"
+  },
+  "description": {
+    "zh-CN": "左侧巨型展示字体与短导语，右侧双立幅原比例并置，让大字阶与竖构图形成干净对撞。",
+    "en-US": "Monumental macro-type left column balanced against a two-column uncropped vertical diptych."
+  },
+  "category": "opening",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-open-w4-03/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "1112bf7b2cbff5442a965266851b2fd0c331a01aa940b63bae0b506e572b315d",
+      "style.css": "fb27593236a744296bbce198515331d2b10d605f80ba43fd0558329863a0b734"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "cta",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "1112bf7b2cbff5442a965266851b2fd0c331a01aa940b63bae0b506e572b315d",
+          "bytes": 1094
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "fb27593236a744296bbce198515331d2b10d605f80ba43fd0558329863a0b734",
+          "bytes": 2967
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "typeScale": {
+            "type": "enum",
+            "values": ["macro", "balanced"],
+            "default": "macro",
+            "title": {
+              "zh-CN": "大字尺度",
+              "en-US": "Type Scale"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaption": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示图注",
+              "en-US": "Show Captions"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "highlightLead": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "柔淡次幅",
+              "en-US": "Subtle Companion"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 2,
+          "maxItems": 4,
+          "recommendedRange": [1, 4],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "portrait"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "work-detail"
+    }
+  ],
+  "digest": "299437405a185f9f989055e48a91f23befd153b6331d7e80e671fc06c84dea82"
+}

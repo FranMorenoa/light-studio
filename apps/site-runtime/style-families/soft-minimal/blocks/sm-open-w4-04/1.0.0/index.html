@@ -1,0 +1,31 @@
+<div class="sm-blk sm-open-w4-04">
+  <div class="sm-op15-stage">
+    <aside class="sm-op15-aside" data-psb-omit-empty>
+      <div class="sm-op15-intro" data-psb-omit-empty>
+        <h1 class="sm-op15-title" data-psb-omit-empty>{{text.heading}}</h1>
+        <p class="sm-op15-sub" data-psb-omit-empty>{{text.subtitle}}</p>
+      </div>
+      <div class="sm-op15-foot" data-psb-omit-empty>
+        <span class="sm-op15-meta" data-psb-omit-empty>{{text.meta}}</span>
+        <div class="sm-op15-actions" data-psb-omit-empty>
+          {{#links.cta}}<a class="psb-btn sm-btn" data-role="{{link.role}}" href="{{link.href}}"
+            >{{link.label}}</a
+          >{{/links.cta}}
+        </div>
+      </div>
+    </aside>
+    <div class="sm-op15-cols" data-psb-omit-empty>
+      {{#items}}
+      <figure class="sm-op15-card">
+        <a class="sm-op15-link" href="{{item.href}}">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+        </a>
+        <figcaption class="sm-op15-caprow" data-psb-omit-empty>
+          <span class="sm-op15-idx">{{item.counter}}</span>
+          <span class="sm-op15-cap" data-psb-omit-empty>{{item.caption}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</div>

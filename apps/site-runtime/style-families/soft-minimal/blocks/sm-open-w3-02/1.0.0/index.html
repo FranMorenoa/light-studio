@@ -1,0 +1,30 @@
+<div class="sm-blk sm-open-w3-02">
+  <header class="sm-op08-head" data-psb-omit-empty>
+    <div class="sm-op08-headtext" data-psb-omit-empty>
+      <h1 class="sm-op08-title" data-psb-omit-empty>{{text.heading}}</h1>
+      <p class="sm-op08-sub" data-psb-omit-empty>{{text.subtitle}}</p>
+    </div>
+    <div class="sm-op08-aside" data-psb-omit-empty>
+      <span class="sm-op08-meta" data-psb-omit-empty>{{text.meta}}</span>
+      <div class="sm-op08-actions" data-psb-omit-empty>
+        {{#links.cta}}<a class="psb-btn sm-btn" data-role="{{link.role}}" href="{{link.href}}"
+          >{{link.label}}</a
+        >{{/links.cta}}
+      </div>
+    </div>
+  </header>
+  <div class="sm-op08-wall" data-psb-omit-empty>
+    {{#items}}
+    <article class="sm-op08-quad">
+      <a class="sm-op08-link" href="{{item.href}}">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+      </a>
+      <span class="sm-op08-tag">{{item.counter}}</span>
+      <div class="sm-op08-scrim" data-psb-omit-empty>
+        <h2 class="sm-op08-qtitle" data-psb-omit-empty>{{item.title}}</h2>
+        <p class="sm-op08-qcap" data-psb-omit-empty>{{item.caption}}</p>
+      </div>
+    </article>
+    {{/items}}
+  </div>
+</div>

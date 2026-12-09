@@ -1,0 +1,106 @@
+.sm-blk.sm-mat-04 {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(20px, 3vw, 48px);
+  color: inherit;
+  background: transparent;
+}
+.sm-blk.sm-mat-04 * {
+  box-sizing: border-box;
+}
+.sm-tc04-bays {
+  max-width: 1380px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(18px, 2.8vw, 36px);
+  align-items: start;
+}
+.sm-mat-04[data-psb-param-platecols='1'] .sm-tc04-bays {
+  grid-template-columns: minmax(0, 1080px);
+  justify-content: center;
+  gap: clamp(28px, 4vw, 52px);
+}
+.sm-tc04-bay {
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sm-tc04-bay:focus-visible {
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: 4px;
+}
+.sm-tc04-bath img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 62dvh;
+  object-fit: contain;
+  border-radius: var(--psb-radius-inner, 6px);
+  outline: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  outline-offset: -1px;
+  filter: grayscale(0.82) contrast(0.84) brightness(1.04);
+  transition:
+    filter 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sm-mat-04[data-psb-param-bathtone='sepia'] .sm-tc04-bath img {
+  filter: sepia(0.55) contrast(0.86) brightness(1.02);
+}
+.sm-tc04-cap {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.sm-tc04-idx,
+.sm-tc04-exif {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, currentColor 58%, transparent);
+}
+.sm-tc04-title {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.sm-tc04-text {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: color-mix(in srgb, currentColor 70%, transparent);
+}
+.sm-mat-04[data-psb-param-showmeta='false'] .sm-tc04-cap {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-tc04-bay:hover .sm-tc04-bath img,
+  .sm-tc04-bay:focus-within .sm-tc04-bath img {
+    filter: none;
+    transform: scale(1.015);
+  }
+}
+@media (pointer: coarse) {
+  .sm-tc04-bay {
+    min-block-size: 44px;
+  }
+}
+@media (max-width: 780px) {
+  .sm-tc04-bays {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sm-tc04-bath img,
+  .sm-mat-04[data-psb-param-bathtone='sepia'] .sm-tc04-bath img {
+    filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-tc04-bath img,
+  .sm-mat-04[data-psb-param-bathtone='sepia'] .sm-tc04-bath img {
+    filter: none;
+    transform: none;
+    transition-duration: 0.01ms;
+  }
+}

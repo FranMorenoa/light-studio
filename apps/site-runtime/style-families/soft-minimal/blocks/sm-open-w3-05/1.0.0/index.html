@@ -1,0 +1,31 @@
+<div class="sm-blk sm-open-w3-05">
+  <header class="sm-op11-top" data-psb-omit-empty>
+    <div class="sm-op11-headtext" data-psb-omit-empty>
+      <span class="sm-op11-meta" data-psb-omit-empty>{{text.meta}}</span>
+      <h1 class="sm-op11-title" data-psb-omit-empty>{{text.heading}}</h1>
+      <p class="sm-op11-sub" data-psb-omit-empty>{{text.subtitle}}</p>
+    </div>
+    <div class="sm-op11-actions" data-psb-omit-empty>
+      {{#links.cta}}<a class="psb-btn sm-btn" data-role="{{link.role}}" href="{{link.href}}"
+        >{{link.label}}</a
+      >{{/links.cta}}
+    </div>
+  </header>
+  <div class="sm-op11-track" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-op11-slide">
+      <div class="sm-op11-media">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+      </div>
+      <figcaption class="sm-op11-ruler" data-psb-omit-empty>
+        <div class="sm-op11-row">
+          <span class="sm-op11-idx">{{item.counter}}</span>
+          <span class="sm-op11-work" data-psb-omit-empty>{{item.title}}</span>
+        </div>
+        <p class="sm-op11-cap" data-psb-omit-empty>{{item.caption}}</p>
+        <span class="sm-op11-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

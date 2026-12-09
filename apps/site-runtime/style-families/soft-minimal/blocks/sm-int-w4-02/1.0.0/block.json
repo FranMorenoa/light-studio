@@ -1,0 +1,183 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-int-w4-02",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "12 · 双片焦平面微调台",
+    "en-US": "12 · Focal-Plane Rack Bench"
+  },
+  "description": {
+    "zh-CN": "双幅并置的焦点微调对照台，可设定前景/远景焦平面偏向，鼠标或键盘聚焦任一幅即刻锁定锐利合焦。",
+    "en-US": "Twin-plate optical focus bench toggling depth-of-field emphasis with crisp focus lock on hover or focus."
+  },
+  "category": "interactive",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-int-w4-02/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "c7f4939650d948191311bfc27bd91288b73932c04c93702fe23546573339fcac",
+      "style.css": "6fd7ec6b6ed1c3c4a4936f155a80ea5f7d87391e780fae00b0c96c615e10f361"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "c7f4939650d948191311bfc27bd91288b73932c04c93702fe23546573339fcac",
+          "bytes": 677
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "6fd7ec6b6ed1c3c4a4936f155a80ea5f7d87391e780fae00b0c96c615e10f361",
+          "bytes": 2958
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "focusBias": {
+            "type": "enum",
+            "values": ["balanced", "odd-sharp", "even-sharp"],
+            "default": "odd-sharp",
+            "title": {
+              "zh-CN": "初始焦点偏向",
+              "en-US": "Initial focus plane"
+            },
+            "description": {
+              "zh-CN": "设定静止时奇偶焦平面的虚实偏向",
+              "en-US": "Initial focus plane"
+            },
+            "uiGroup": "optical",
+            "widget": "segmented"
+          },
+          "planeGap": {
+            "type": "enum",
+            "values": ["narrow", "wide"],
+            "default": "narrow",
+            "title": {
+              "zh-CN": "双片间距",
+              "en-US": "Pair spacing"
+            },
+            "description": {
+              "zh-CN": "调节并置双片之间的透气间距",
+              "en-US": "Pair spacing"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示图注参数",
+              "en-US": "Show metadata"
+            },
+            "description": {
+              "zh-CN": "显示编号、标题与拍摄参数",
+              "en-US": "Show metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 4,
+          "recommendedRange": [2, 12],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "df4fa22afbb3b3bf4b0e6e5a7d855f85283aa7cce74067294feefdbdf69093d0"
+}

@@ -1,0 +1,18 @@
+<section class="sm-pure-15">
+  <div class="sm-p15-seq" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-p15-pane">
+      <a class="sm-p15-link" href="{{item.href}}">
+        <img
+          class="sm-p15-img"
+          src="{{item.image}}"
+          alt="{{item.alt}}"
+          loading="lazy"
+          decoding="async"
+        />
+        <span class="sm-p15-idx">{{item.counter}}</span>
+      </a>
+    </figure>
+    {{/items}}
+  </div>
+</section>

@@ -1,0 +1,18 @@
+<section class="sm-pure-09">
+  <div class="sm-p09-skyline" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-p09-tower">
+      <a class="sm-p09-link" href="{{item.href}}">
+        <img
+          class="sm-p09-img"
+          src="{{item.image}}"
+          alt="{{item.alt}}"
+          loading="lazy"
+          decoding="async"
+        />
+        <span class="sm-p09-idx">{{item.counter}}</span>
+      </a>
+    </figure>
+    {{/items}}
+  </div>
+</section>

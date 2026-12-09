@@ -1,0 +1,156 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-open-w3-03",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "09 · 取景器全屏开场",
+    "en-US": "09 · Optical Finder Opening"
+  },
+  "description": {
+    "zh-CN": "旁轴取景框线与四角光学定位标记包裹未裁切大片，底部承接图注与参数条，轻触直开灯箱。",
+    "en-US": "Rangefinder corner brackets and center reticle framing uncropped frames with clean HUD EXIF readout."
+  },
+  "category": "opening",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-open-w3-03/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "26f38efab3257a5672d79dd8dc9b58e30cc193695e21515c6b0b6532fe55f666",
+      "style.css": "5bf3a35379c28b0fb146d57d41cc0c44e572351a9a405fa1fc6f3818c16302ec"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "cta",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "26f38efab3257a5672d79dd8dc9b58e30cc193695e21515c6b0b6532fe55f666",
+          "bytes": 1737
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "5bf3a35379c28b0fb146d57d41cc0c44e572351a9a405fa1fc6f3818c16302ec",
+          "bytes": 4164
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "showReticle": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示取景框线",
+              "en-US": "Show Finder Frame"
+            },
+            "uiGroup": "framing",
+            "widget": "toggle"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示参数条",
+              "en-US": "Show EXIF Line"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "stageTone": {
+            "type": "enum",
+            "values": ["darkroom", "neutral"],
+            "default": "darkroom",
+            "title": {
+              "zh-CN": "视窗底色",
+              "en-US": "Finder Ground"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 3,
+          "maxItems": 5,
+          "recommendedRange": [1, 5],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "landscape"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "acaa2e222a842885b243dde968f4dbefad5a3d3095ae2ccfa286db07a1349499"
+}

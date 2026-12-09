@@ -1,0 +1,183 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-int-w4-04",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "14 · 自由拖拽拼版看片台",
+    "en-US": "14 · Free-Drag Contact Table"
+  },
+  "description": {
+    "zh-CN": "自然散落倾角的看片工作台，各幅原比例照片错落铺排，悬停或聚焦即扶正抬升供细读。",
+    "en-US": "Organic light-table arrangement with gentle print tilts that straighten cleanly into focus on hover."
+  },
+  "category": "interactive",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-int-w4-04/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "038859efa296de59017f334eb84dac9048402e1c6afe0f87371419e996085b4a",
+      "style.css": "f611f9a7c6bbf6a9dca71340787635c17cff27d704184f6acf7d618455653511"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "038859efa296de59017f334eb84dac9048402e1c6afe0f87371419e996085b4a",
+          "bytes": 606
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "f611f9a7c6bbf6a9dca71340787635c17cff27d704184f6acf7d618455653511",
+          "bytes": 2737
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "scatterMood": {
+            "type": "enum",
+            "values": ["organic", "aligned"],
+            "default": "organic",
+            "title": {
+              "zh-CN": "桌面摆片姿态",
+              "en-US": "Table scatter"
+            },
+            "description": {
+              "zh-CN": "切换微倾角散排桌面或齐整对齐网格",
+              "en-US": "Table scatter"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "tableSurface": {
+            "type": "enum",
+            "values": ["transparent", "tinted"],
+            "default": "tinted",
+            "title": {
+              "zh-CN": "看片台底色",
+              "en-US": "Table tone"
+            },
+            "description": {
+              "zh-CN": "切换通透无底或极浅纸色看片台面",
+              "en-US": "Table tone"
+            },
+            "uiGroup": "style",
+            "widget": "segmented"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示角标说明",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "显示编号、标题与拍摄参数",
+              "en-US": "Show captions"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 6,
+          "recommendedRange": [3, 18],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "8e71c57df791291d3596f2681a52a1109b118f63ef2ea51de037ae808181700c"
+}

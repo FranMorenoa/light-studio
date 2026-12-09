@@ -1,0 +1,123 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-pure-08",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "08 · 错层叠景双幅画室",
+    "en-US": "08 · Layered Overlap Diptych"
+  },
+  "description": {
+    "zh-CN": "双片错层轻叠构图，主副画面保持各自完整画幅比例，以微细纸面轮廓分隔交叠边缘。",
+    "en-US": "Staggered overlapping diptych layout where paired uncropped photographs cross slightly with a thin paper halo."
+  },
+  "category": "pure-photo",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-pure-08/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "71c803232152710b570cd6fabfb71b04344a54a3d02d9c4e5679594849b75cac",
+      "style.css": "526ffd2773fe6759ced3c138d078fdf462c21d5a9492038d1b9405167cb29f7e"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "71c803232152710b570cd6fabfb71b04344a54a3d02d9c4e5679594849b75cac",
+          "bytes": 459
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "526ffd2773fe6759ced3c138d078fdf462c21d5a9492038d1b9405167cb29f7e",
+          "bytes": 2313
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "overlapDepth": {
+            "type": "enum",
+            "values": ["gentle", "deep"],
+            "default": "gentle",
+            "title": {
+              "zh-CN": "交叠幅度",
+              "en-US": "Overlap Depth"
+            },
+            "description": {
+              "zh-CN": "交叠幅度",
+              "en-US": "Overlap Depth"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showIndexMark": {
+            "type": "boolean",
+            "title": {
+              "zh-CN": "显示角标序号",
+              "en-US": "Show Index Markers"
+            },
+            "description": {
+              "zh-CN": "显示角标序号",
+              "en-US": "Show Index Markers"
+            },
+            "default": false,
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "minItems": 0,
+          "maxItems": 8,
+          "capacityMode": "flexible",
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "d80e2a024c84eccbf1044fee8380875d508dd37114aae59e625cfc7b62991be3"
+}

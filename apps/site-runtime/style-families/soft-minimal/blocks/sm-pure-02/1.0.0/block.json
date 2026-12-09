@@ -1,0 +1,123 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-pure-02",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "02 · 极窄缝全幅建筑壁",
+    "en-US": "02 · Hairline-Seam Monumental Wall"
+  },
+  "description": {
+    "zh-CN": "无裁切高密度建筑摄影组合墙，首幅全宽展开后以极窄纸缝交错排布多幅作品，仅保留可选极细编号角标。",
+    "en-US": "Uncropped architectural image wall pairing a full-width opener with 9:4:9 and 4:9:4 hairline-seam rows."
+  },
+  "category": "pure-photo",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-pure-02/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "e06cca61b29998c133291c1b6c3b51c666c206da066e708836f56c9b113552bd",
+      "style.css": "84b2cdcd81304735ae5c9f555d139efff4b1c2fd83e4922c306713cc7c83cef8"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "e06cca61b29998c133291c1b6c3b51c666c206da066e708836f56c9b113552bd",
+          "bytes": 458
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "84b2cdcd81304735ae5c9f555d139efff4b1c2fd83e4922c306713cc7c83cef8",
+          "bytes": 2552
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "seamGap": {
+            "type": "enum",
+            "values": ["hairline", "breath"],
+            "default": "hairline",
+            "title": {
+              "zh-CN": "纸缝间距",
+              "en-US": "Seam Width"
+            },
+            "description": {
+              "zh-CN": "纸缝间距",
+              "en-US": "Seam Width"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showIndexMark": {
+            "type": "boolean",
+            "title": {
+              "zh-CN": "显示角标序号",
+              "en-US": "Show Index Markers"
+            },
+            "description": {
+              "zh-CN": "显示角标序号",
+              "en-US": "Show Index Markers"
+            },
+            "default": false,
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "minItems": 0,
+          "maxItems": 12,
+          "capacityMode": "flexible",
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "2736f7189eff07c8b004c0d5afdb9793ae1a6407dc27084f5e964efaefbb79b6"
+}

@@ -1,0 +1,22 @@
+<div class="sm-blk sm-scr-04">
+  <aside class="sm-ss04-essay-wrap" data-psb-omit-empty>
+    <div class="sm-ss04-essay" data-psb-omit-empty>{{richtext.essay}}</div>
+  </aside>
+  <div class="sm-ss04-gate" data-psb-omit-empty>
+    <div class="sm-ss04-reel">
+      {{#items}}
+      <figure class="sm-ss04-frame" tabindex="0">
+        <div class="sm-ss04-plate">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="sm-ss04-meta" data-psb-omit-empty>
+          <span class="sm-ss04-idx">{{item.counter}}</span>
+          <span class="sm-ss04-title" data-psb-omit-empty>{{item.title}}</span>
+          <p class="sm-ss04-cap" data-psb-omit-empty>{{item.caption}}</p>
+          <span class="sm-ss04-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</div>

@@ -1,0 +1,183 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-int-w4-01",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "11 · 暗房加减光光锥台",
+    "en-US": "11 · Darkroom Dodge & Burn Cone"
+  },
+  "description": {
+    "zh-CN": "模拟放大机暗房局部加减光光锥效果，可调压暗或提亮挡位与光锥半径，悬停均匀显露原图影调。",
+    "en-US": "Darkroom dodge-and-burn spotlight easel with selectable exposure bias and cone spread."
+  },
+  "category": "interactive",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-int-w4-01/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "34f3255b438456cf781b4852631ad1a87054a5e8ad8d5f2166976011ea91b4eb",
+      "style.css": "f903475c44998319aef2be891133e7f9659b356bf1f23fd9e3b733ab4bf1e663"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "34f3255b438456cf781b4852631ad1a87054a5e8ad8d5f2166976011ea91b4eb",
+          "bytes": 740
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "f903475c44998319aef2be891133e7f9659b356bf1f23fd9e3b733ab4bf1e663",
+          "bytes": 2617
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "exposureBias": {
+            "type": "enum",
+            "values": ["burn", "balanced", "dodge"],
+            "default": "burn",
+            "title": {
+              "zh-CN": "暗房加减光倾向",
+              "en-US": "Dodge / burn bias"
+            },
+            "description": {
+              "zh-CN": "切换周边压暗、自然均衡或中央提亮光锥",
+              "en-US": "Dodge / burn bias"
+            },
+            "uiGroup": "optical",
+            "widget": "segmented"
+          },
+          "coneSpread": {
+            "type": "enum",
+            "values": ["tight", "wide"],
+            "default": "tight",
+            "title": {
+              "zh-CN": "光锥孔径大小",
+              "en-US": "Cone radius"
+            },
+            "description": {
+              "zh-CN": "调节放大机聚光光锥的照射范围",
+              "en-US": "Cone radius"
+            },
+            "uiGroup": "style",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示印样参数",
+              "en-US": "Show EXIF line"
+            },
+            "description": {
+              "zh-CN": "展示序号、说明与曝光信息",
+              "en-US": "Show EXIF line"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 3,
+          "recommendedRange": [1, 8],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "a616f4ccb37b1140b8fe255328d4d00e37e476198b86669b078a50af17d88808"
+}

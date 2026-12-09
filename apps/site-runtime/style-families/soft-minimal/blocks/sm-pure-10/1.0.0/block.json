@@ -1,0 +1,123 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-pure-10",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "10 · 四幕静默通栏长诗",
+    "en-US": "10 · Four-Plate Quiet Vertical Poem"
+  },
+  "description": {
+    "zh-CN": "纵深呼吸的四幕节奏序列，在全幅、窄幅中心留白、宽松双侧与右偏轴线之间交替呼应。",
+    "en-US": "Vertical four-beat poem alternating full span, 38% whisper, 78% anchor, and 66% right alignment."
+  },
+  "category": "pure-photo",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-pure-10/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "1192cf04b95da56ebc28944f23981b43c61cc9625e6fac69a253a2636781b5ea",
+      "style.css": "6799324a8eb28c8a57bf18354361988c0c1591f3cf4339d95774a88cebd37f03"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "1192cf04b95da56ebc28944f23981b43c61cc9625e6fac69a253a2636781b5ea",
+          "bytes": 460
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "6799324a8eb28c8a57bf18354361988c0c1591f3cf4339d95774a88cebd37f03",
+          "bytes": 2162
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cadenceGap": {
+            "type": "enum",
+            "values": ["poetic", "tight"],
+            "default": "poetic",
+            "title": {
+              "zh-CN": "呼吸留白",
+              "en-US": "Vertical Cadence"
+            },
+            "description": {
+              "zh-CN": "呼吸留白",
+              "en-US": "Vertical Cadence"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showIndexMark": {
+            "type": "boolean",
+            "title": {
+              "zh-CN": "显示角标序号",
+              "en-US": "Show Index Markers"
+            },
+            "description": {
+              "zh-CN": "显示角标序号",
+              "en-US": "Show Index Markers"
+            },
+            "default": false,
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "minItems": 0,
+          "maxItems": 12,
+          "capacityMode": "stream",
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "5d1bc82c510dd034374bf50380d39b00139cd75d5164f46d286e84eaa07f34bc"
+}

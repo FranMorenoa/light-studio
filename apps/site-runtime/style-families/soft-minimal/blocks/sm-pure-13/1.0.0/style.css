@@ -1,0 +1,76 @@
+.sm-pure-13 {
+  overflow-x: clip;
+  background: var(--psb-bg, #f7f5f0);
+  color: var(--psb-ink, #1c1b19);
+  padding: clamp(24px, 4dvh, 52px) 0;
+}
+.sm-p13-strip {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: clamp(8px, 1.2vw, 16px);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding-inline: clamp(16px, 4vw, 48px);
+  padding-bottom: 10px;
+  scrollbar-width: thin;
+}
+.sm-p13-frame {
+  margin: 0;
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+.sm-p13-link {
+  display: block;
+  position: relative;
+  text-decoration: none;
+  color: inherit;
+  border-radius: var(--psb-radius-inner, 4px);
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sm-p13-img {
+  display: block;
+  height: clamp(220px, 36dvh, 420px);
+  width: auto;
+  max-width: 84vw;
+  object-fit: contain;
+  border-radius: var(--psb-radius-inner, 4px);
+}
+.sm-pure-13[data-psb-param-stripheight='tall'] .sm-p13-img {
+  height: clamp(280px, 50dvh, 560px);
+}
+.sm-p13-idx {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 68%, transparent));
+  background: color-mix(in srgb, var(--psb-bg, #f7f5f0) 86%, transparent);
+  padding: 2px 5px;
+  border-radius: 3px;
+}
+.sm-pure-13[data-psb-param-showindexmark='false'] .sm-p13-idx {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-p13-link:hover {
+    transform: translateY(-2px);
+    opacity: 0.94;
+  }
+}
+@media (pointer: coarse) {
+  .sm-p13-link {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-p13-link {
+    transition: none;
+    transform: none;
+  }
+}

@@ -1,0 +1,17 @@
+<div class="sm-blk sm-int-w4-02">
+  <div class="sm-iw42-bench" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-iw42-pane" tabindex="0">
+      <div class="sm-iw42-glass">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-iw42-meta" data-psb-omit-empty>
+        <span class="sm-iw42-idx">{{item.counter}}</span>
+        <span class="sm-iw42-title" data-psb-omit-empty>{{item.title}}</span>
+        <p class="sm-iw42-cap" data-psb-omit-empty>{{item.caption}}</p>
+        <span class="sm-iw42-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

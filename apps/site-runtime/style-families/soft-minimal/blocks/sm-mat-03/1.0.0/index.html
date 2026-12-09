@@ -1,0 +1,18 @@
+<div class="sm-blk sm-mat-03">
+  <div class="sm-tc03-table" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-tc03-plinth" tabindex="0">
+      <div class="sm-tc03-glass">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <span class="sm-tc03-sheen" aria-hidden="true"></span>
+      </div>
+      <figcaption class="sm-tc03-foot" data-psb-omit-empty>
+        <span class="sm-tc03-idx">{{item.counter}}</span>
+        <span class="sm-tc03-title" data-psb-omit-empty>{{item.title}}</span>
+        <p class="sm-tc03-cap" data-psb-omit-empty>{{item.caption}}</p>
+        <span class="sm-tc03-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>
