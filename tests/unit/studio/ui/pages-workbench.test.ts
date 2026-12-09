@@ -15,10 +15,17 @@ import {
 import {
   buildMovedNavigation,
   buildToggledNavigation,
+  canOfferDeletePage,
+  computeBoardCanvasBounds,
+  computeBoardCurvePath,
+  computeDefaultBoardPositions,
   computePageLinkGraph,
   extractOutgoingLinksFromFrontmatter,
+  linkPageFrontmatterTarget,
+  orderPagesAsTree,
   partitionPages1Plus2,
   sortPagesForWorkbench,
+  unlinkPageFrontmatterTarget,
 } from '../../../../apps/studio/src/ui/routes/pages-page-model.js';
 import { BlockEditorView } from '../../../../apps/studio/src/ui/features/page-editor/BlockEditorView.js';
 import { BlockLibrary } from '../../../../apps/studio/src/ui/features/page-editor/BlockLibrary.js';
@@ -153,6 +160,156 @@ describe('pages-page-model (Stage 6 M2)', () => {
     const removed = buildToggledNavigation(added, PAGES[0]!, false, 'zh-CN');
     expect(removed.map((e) => e.pageId)).toEqual(['P_HOME', 'P_GALLERY']);
   });
+
+  it('Stage U4: 全图 BFS 可识别脱离主循环的独立环路孤岛并支持多槽位保护与往左外绕曲线', () => {
+    const loopPages: readonly PageSummaryView[] = [
+      ...PAGES,
+      {
+        id: 'P_LOOP_A',
+        kind: 'custom',
+        title: '环路甲',
+        intro: {},
+        parentId: null,
+        order: 3,
+        inNavigation: false,
+        withdrawn: false,
+      },
+      {
+        id: 'P_LOOP_B',
+        kind: 'custom',
+        title: '环路乙',
+        intro: {},
+        parentId: 'P_LOOP_A',
+        order: 4,
+        inNavigation: false,
+        withdrawn: false,
+      },
+      {
+        id: 'P_WITHDRAWN',
+        kind: 'custom',
+        title: '已撤下',
+        intro: {},
+        parentId: null,
+        order: 5,
+        inNavigation: false,
+        withdrawn: true,
+      },
+    ];
+    // P_HOME -> P_INNER（主循环可达），P_LOOP_A ⇄ P_LOOP_B（互指入度=1，但脱离首页与导航树）
+    const graph = computePageLinkGraph(loopPages, NAV, {
+      P_HOME: [{ targetType: 'page', targetId: 'P_INNER', label: '内页', sourceLabel: 'Hero' }],
+      P_LOOP_A: [{ targetType: 'page', targetId: 'P_LOOP_B', label: '乙', sourceLabel: 'CTA' }],
+      P_LOOP_B: [{ targetType: 'page', targetId: 'P_LOOP_A', label: '甲', sourceLabel: 'CTA' }],
+    });
+    expect(graph.orphanPageIds).toEqual(['P_LOOP_A', 'P_LOOP_B']);
+    expect(graph.orphanPageIds).not.toContain('P_WITHDRAWN');
+    expect(graph.orphanPageIds).not.toContain('P_DETAIL');
+
+    // 父子树缩进与删除权限判定
+    const treeRows = orderPagesAsTree(loopPages);
+    expect(treeRows.find((r) => r.page.id === 'P_LOOP_B')?.depth).toBe(1);
+    expect(canOfferDeletePage(loopPages.find((p) => p.id === 'P_HOME')!)).toBe(false);
+    expect(canOfferDeletePage(loopPages.find((p) => p.id === 'P_LOOP_A')!)).toBe(true);
+
+    // 往左回连曲线向外绕弧，控制点纵坐标避开卡片内部
+    const leftward = computeBoardCurvePath(
+      { x: 640, y: 200, width: 252, height: 176 },
+      { x: 120, y: 200, width: 252, height: 176 },
+    );
+    expect(leftward.isLeftward).toBe(true);
+    expect(leftward.midY).toBeLessThan(200);
+
+    // 跨行往左回连：中点落在上下两行之间的空白水平走廊，不穿切两张卡片
+    const crossRowLeft = computeBoardCurvePath(
+      { x: 320, y: 488, width: 244, height: 200 },
+      { x: 24, y: 176, width: 244, height: 210 },
+    );
+    expect(crossRowLeft.isLeftward).toBe(true);
+    expect(crossRowLeft.midY).toBeGreaterThan(176 + 210);
+    expect(crossRowLeft.midY).toBeLessThan(488);
+
+    // 同行跨卡跳跃（卡 0 -> 卡 2）：弧线向上避开中间卡片
+    const sameRowHop = computeBoardCurvePath(
+      { x: 24, y: 176, width: 244, height: 220 },
+      { x: 616, y: 176, width: 244, height: 184 },
+    );
+    expect(sameRowHop.midY).toBeLessThan(176);
+
+    // 首页未进 navigation[] 时白板依然将其置于第一行，并为高卡留足行距
+    const { navPages: navOnly, innerPages: innerWithHome } = partitionPages1Plus2(loopPages, [
+      { pageId: 'P_GALLERY', label: { 'zh-CN': '画廊' }, order: 0 },
+    ]);
+    const defaultPos = computeDefaultBoardPositions(navOnly, innerWithHome, {
+      P_HOME: { width: 244, height: 290 },
+    });
+    expect(defaultPos['P_HOME']?.y).toBe(defaultPos['P_GALLERY']?.y);
+    expect(defaultPos['P_INNER']!.y).toBeGreaterThanOrEqual(defaultPos['P_HOME']!.y + 290 + 80);
+
+    // 超过 7 页动态扩边
+    const manyPos: Record<string, { readonly x: number; readonly y: number }> = {};
+    for (let i = 0; i < 9; i += 1) {
+      manyPos[`P_${i}`] = { x: 40 + (i % 4) * 320, y: 120 + Math.floor(i / 4) * 260 };
+    }
+    const bounds = computeBoardCanvasBounds(manyPos);
+    expect(bounds.width).toBeGreaterThan(1100);
+    expect(bounds.height).toBeGreaterThan(640);
+
+    // 多链接提取与保护非页面配置
+    const fm: Record<string, unknown> = {
+      layout: {
+        mode: 'blocks',
+        blocks: [
+          {
+            instanceId: 'B1',
+            blockId: 'hero',
+            params: { headerTitle: '顶部横幅' },
+            bindings: {
+              cta: {
+                type: 'links',
+                entries: [
+                  {
+                    label: { 'zh-CN': '外链' },
+                    target: { type: 'external', url: 'https://a.example' },
+                  },
+                ],
+              },
+            },
+            clickAction: 'link',
+            blockLink: { type: 'work', workId: 'W1' },
+          },
+        ],
+      },
+    };
+    const extracted = extractOutgoingLinksFromFrontmatter(fm, loopPages, WORKS, 'zh-CN');
+    expect(extracted[0]?.linkOrigin).toBe('blockLink');
+    expect(extracted[1]?.slotName).toBe('cta');
+    expect(extracted[1]?.entryIndex).toBe(0);
+
+    // 显式指向已占用非页面槽位时不覆写
+    const refused = linkPageFrontmatterTarget(fm, 'P_HOME', 'P_INNER', '专题内页', 'zh-CN', {
+      blockInstanceId: 'B1',
+      linkOrigin: 'blockLink',
+    });
+    expect(refused).toEqual({ ok: false, reason: 'non-page-occupied' });
+
+    // 追加到 links 槽位后再精确移除
+    const appended = linkPageFrontmatterTarget(fm, 'P_HOME', 'P_INNER', '专题内页', 'zh-CN');
+    expect(appended.ok).toBe(true);
+    if (appended.ok) {
+      const linksAfter = extractOutgoingLinksFromFrontmatter(
+        { layout: appended.layout },
+        loopPages,
+        WORKS,
+        'zh-CN',
+      );
+      const newPageLink = linksAfter.find(
+        (l) => l.targetType === 'page' && l.targetId === 'P_INNER',
+      );
+      expect(newPageLink).toBeDefined();
+      const unlinked = unlinkPageFrontmatterTarget({ layout: appended.layout }, newPageLink!);
+      expect(unlinked.ok).toBe(true);
+    }
+  });
 });
 
 describe('PagesPage 1+2 与动线白板渲染 (Stage 6 M2)', () => {
@@ -180,7 +337,7 @@ describe('PagesPage 1+2 与动线白板渲染 (Stage 6 M2)', () => {
     expect(html.match(/data-psb="page-menu"/gu)).toHaveLength(PAGES.length);
   });
 
-  it('动线白板视图渲染节点卡片与 SVG 连线图层', () => {
+  it('动线白板视图渲染无彩色状态胶囊的节点卡片与 SVG 连线图层', () => {
     const html = renderToStaticMarkup(
       createElement(PagesPage, {
         client: createClientFixture(),
@@ -191,10 +348,13 @@ describe('PagesPage 1+2 与动线白板渲染 (Stage 6 M2)', () => {
         initialView: 'board',
       }),
     );
-    expect(html).toContain('data-psb="pages-whiteboard"');
-    expect(html).toContain('psb-pages-board-svg');
+    expect(html).toContain('data-psb="flow-whiteboard"');
+    expect(html).toContain('psb-board-svg');
+    // 已彻底移除「全站入口通畅」绿框胶囊
+    expect(html).not.toContain('psb-pages-health-pill');
+    expect(html).not.toContain('全站入口通畅');
     // 除 detail-preset 外的 3 个页面都以白板卡片展示
-    expect(html.match(/data-psb="pages-board-card"/gu)).toHaveLength(3);
+    expect(html.match(/data-psb="board-card"/gu)).toHaveLength(3);
   });
 });
 
@@ -313,7 +473,7 @@ describe('BlockEditorView 4-Zone 工作台与 BlockLibrary (Stage 6 M2)', () => 
     expect(html).toContain('分屏实时预览');
     expect(html).toContain('aria-label="编辑"');
     expect(html).toContain('aria-label="预览"');
-    expect(html).toContain('data-psb="builder-icon-rail"');
+    expect(html).toContain('data-psb="builder-left-tabs"');
     expect(html).toContain('data-psb="builder-left-panel"');
     expect(html).toContain('data-psb="builder-stage"');
     expect(html).toContain('data-psb="builder-inspector"');
@@ -464,9 +624,14 @@ describe('Stage 6 M2 门禁回归修复', () => {
         initialView: 'board',
       }),
     );
-    // 白板卡片：P_INNER 应显示「在导航」（由 navPages 决定），P_GALLERY 不再显示「在导航」而是「暂无入口」
-    expect(boardHtml).toMatch(/<strong>专题内页<\/strong><span[^>]*>在导航<\/span>/u);
-    expect(boardHtml).toMatch(/<strong>作品展列<\/strong><span[^>]*>暂无入口<\/span>/u);
+    // 白板卡片：标题栏干净无彩色右上角胶囊，顶部菜单页在卡脚显示「在导航」，孤岛页显示「暂无入口」+「放入顶栏」
+    expect(boardHtml).not.toContain('psb-pages-health-pill');
+    expect(boardHtml).not.toMatch(/<strong[^>]*>专题内页<\/strong><span[^>]*class="psb-badge/u);
+    expect(boardHtml).toContain('专题内页');
+    expect(boardHtml).toContain('在导航');
+    expect(boardHtml).toContain('作品展列');
+    expect(boardHtml).toContain('暂无入口');
+    expect(boardHtml).toContain('data-psb="board-put-in-nav"');
 
     // 编辑视图：selectedPage 默认是首页（在 navPages 中），如果把首页移出排序第一（无首页场景），
     // index === 1 的非首页导航条目上移按钮不应 disabled

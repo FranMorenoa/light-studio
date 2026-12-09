@@ -35,6 +35,7 @@ import type {
 } from '../../data/types.js';
 import {
   blockCatalogKey,
+  catalogBlockForInstance,
   computeFallbackAckDigest,
   replaceBlock,
   resolveCollectionWorkIds,
@@ -51,6 +52,7 @@ import {
   type ParamsNodeView,
 } from './block-editor-model.js';
 import { blockText, friendlyFieldLabel, localizedName } from './block-editor-messages.js';
+import { boardText } from './board-messages.js';
 import { HeaderPresetPicker } from './header-presets.js';
 import { resolveBindingText } from './preview-edit-bridge.js';
 
@@ -452,6 +454,7 @@ export interface BindingOptions {
   readonly collections: readonly CollectionSummaryView[];
   readonly assets: readonly AssetSummaryView[];
   readonly blocks: PageLayout['blocks'];
+  readonly manifests?: readonly BlockManifestView[];
 }
 
 function missingBinding(
@@ -1138,9 +1141,14 @@ function BindingField(props: {
               });
             }}
           >
-            {['page', 'site', 'work', 'asset'].map((entity) => (
-              <option key={entity}>{entity}</option>
-            ))}
+            {['page', 'site', 'work', 'asset'].map((entity) => {
+              const label = boardText().entityLabels[entity] ?? entity;
+              return (
+                <option key={entity} value={entity}>
+                  {label}
+                </option>
+              );
+            })}
           </select>
           {binding.entity === 'site' ? null : (
             <select
@@ -1640,7 +1648,15 @@ function BindingField(props: {
                     });
                   }}
                 >
-                  {target.type === 'external' ? null : <option value={key}>{key}</option>}
+                  {target.type === 'external' ||
+                  key === '' ||
+                  options.pages.some((p) => 'page:' + p.id === key) ||
+                  options.works.some((w) => 'work:' + w.id === key) ||
+                  options.blocks.some(
+                    (b) => 'anchor:' + options.pageId + ':' + b.instanceId === key,
+                  ) ? null : (
+                    <option value={key}>{`${boardText().missingTargetPrefix} (${key})`}</option>
+                  )}
                   <option value="external">{text.externalLink}</option>
                   {options.pages.map((page) => (
                     <option key={page.id} value={'page:' + page.id}>
@@ -1652,14 +1668,24 @@ function BindingField(props: {
                       {text.work} · {work.title}
                     </option>
                   ))}
-                  {options.blocks.map((block) => (
-                    <option
-                      key={block.instanceId}
-                      value={'anchor:' + options.pageId + ':' + block.instanceId}
-                    >
-                      {text.anchor} · {block.blockId}
-                    </option>
-                  ))}
+                  {options.blocks.map((block, bIdx) => {
+                    const m = catalogBlockForInstance(options.manifests ?? [], block);
+                    const bTitle =
+                      typeof block.params['headerTitle'] === 'string' &&
+                      block.params['headerTitle'].trim() !== ''
+                        ? block.params['headerTitle'].trim()
+                        : m !== undefined
+                          ? localizedName(m.manifest.name, options.locale)
+                          : `${text.blocks} #${bIdx + 1}`;
+                    return (
+                      <option
+                        key={block.instanceId}
+                        value={'anchor:' + options.pageId + ':' + block.instanceId}
+                      >
+                        {text.anchor} · {bTitle}
+                      </option>
+                    );
+                  })}
                 </select>
                 {target.type === 'external' ? (
                   <>
@@ -1772,45 +1798,114 @@ function transitionPreviewTransform(
   readonly clipPath: string;
   readonly transform: string;
   readonly opacity: string;
+  readonly filter: string;
 } {
   const p = Math.max(0, Math.min(100, pct)) / 100;
   if (p >= 1 || transitionId === 'none') {
-    return { clipPath: 'none', transform: 'none', opacity: '1' };
+    return { clipPath: 'none', transform: 'none', opacity: '1', filter: 'none' };
   }
   switch (transitionId) {
     case 'stack-cover':
       return {
         clipPath: 'none',
-        transform: `translateY(${Math.round((1 - p) * 50)}%)`,
+        transform: `translateY(${Math.round((1 - p) * 60)}%)`,
         opacity: String((0.5 + 0.5 * p).toFixed(2)),
+        filter: 'none',
       };
     case 'curtain-reveal':
       return {
         clipPath: `inset(${Math.round((1 - p) * 100)}% 0 0 0)`,
         transform: 'none',
         opacity: '1',
+        filter: 'none',
+      };
+    case 'soft-glow':
+      return {
+        clipPath: 'none',
+        transform: `scale(${(0.96 + 0.04 * p).toFixed(3)})`,
+        opacity: String(p.toFixed(2)),
+        filter: `brightness(${(0.75 + 0.25 * p).toFixed(2)})`,
+      };
+    case 'micro-parallax':
+      return {
+        clipPath: 'none',
+        transform: `translateY(${Math.round((1 - p) * 28)}px)`,
+        opacity: String((0.4 + 0.6 * p).toFixed(2)),
+        filter: 'none',
       };
     case 'iris-open':
       return {
         clipPath: `circle(${Math.round(p * 85)}% at 50% 50%)`,
         transform: 'none',
         opacity: '1',
+        filter: 'none',
+      };
+    case 'diagonal-blade':
+      return {
+        clipPath: `polygon(0 0, ${Math.round(p * 130)}% 0, ${Math.round(Math.max(0, p * 130 - 30))}% 100%, 0 100%)`,
+        transform: 'none',
+        opacity: '1',
+        filter: 'none',
+      };
+    case 'louver-blinds':
+      return {
+        clipPath: `inset(0 ${Math.round((1 - p) * 45)}% 0 0)`,
+        transform: `skewX(${((1 - p) * -4).toFixed(1)}deg)`,
+        opacity: String((0.3 + 0.7 * p).toFixed(2)),
+        filter: 'none',
       };
     case 'split-doors': {
       const insetX = Math.round((1 - p) * 50);
-      return { clipPath: `inset(0 ${insetX}% 0 ${insetX}%)`, transform: 'none', opacity: '1' };
+      return {
+        clipPath: `inset(0 ${insetX}% 0 ${insetX}%)`,
+        transform: 'none',
+        opacity: '1',
+        filter: 'none',
+      };
+    }
+    case 'focus-dissolve':
+      return {
+        clipPath: 'none',
+        transform: `scale(${(1.04 - 0.04 * p).toFixed(3)})`,
+        opacity: String(p.toFixed(2)),
+        filter: `blur(${((1 - p) * 6).toFixed(1)}px)`,
+      };
+    case 'horizon-wash':
+      return {
+        clipPath: `inset(0 0 ${Math.round((1 - p) * 100)}% 0)`,
+        transform: 'none',
+        opacity: String((0.4 + 0.6 * p).toFixed(2)),
+        filter: 'none',
+      };
+    case 'concentric-ripple':
+      return {
+        clipPath: `ellipse(${Math.round(20 + p * 80)}% ${Math.round(15 + p * 85)}% at 50% 50%)`,
+        transform: 'none',
+        opacity: '1',
+        filter: 'none',
+      };
+    case 'prism-diamond': {
+      const half = Math.round(p * 100);
+      return {
+        clipPath: `polygon(50% ${50 - half}%, ${50 + half}% 50%, 50% ${50 + half}%, ${50 - half}% 50%)`,
+        transform: 'none',
+        opacity: '1',
+        filter: 'none',
+      };
     }
     case 'film-advance':
       return {
         clipPath: 'none',
-        transform: `translateX(${Math.round((1 - p) * 70)}%)`,
+        transform: `translateX(${Math.round((1 - p) * 75)}%)`,
         opacity: String((0.5 + 0.5 * p).toFixed(2)),
+        filter: 'none',
       };
     default:
       return {
         clipPath: 'none',
         transform: `scale(${(0.95 + 0.05 * p).toFixed(3)})`,
         opacity: String(p.toFixed(2)),
+        filter: 'none',
       };
   }
 }
@@ -1820,6 +1915,7 @@ export function BlockInspector(props: {
   readonly manifest: BlockManifestView | undefined;
   readonly manifests: readonly BlockManifestView[];
   readonly options: BindingOptions;
+  readonly disabled?: boolean;
   readonly onChange: (block: EditableBlockInstance) => void;
   readonly pageHeading?: PageHeadingMode;
   readonly onPageHeadingChange?: (mode: PageHeadingMode) => void;
@@ -1828,6 +1924,13 @@ export function BlockInspector(props: {
   readonly fallbackDigests?: Readonly<Record<string, string>>;
 }): ReactElement {
   const text = blockText();
+  const bt = boardText();
+  const isDisabled = props.disabled === true;
+  const emitChange = (next: EditableBlockInstance): void => {
+    if (!isDisabled) {
+      props.onChange(next);
+    }
+  };
   const [transitionScrub, setTransitionScrub] = useState(55);
   const [activeTab, setActiveTab] = useState<'content' | 'appearance'>(
     props.initialTab ?? 'content',
@@ -1887,7 +1990,7 @@ export function BlockInspector(props: {
           locale={locale}
           excludeGroup="header"
           onChange={(value) =>
-            props.onChange(updateBlockParams(props.block, value as Record<string, unknown>))
+            emitChange(updateBlockParams(props.block, value as Record<string, unknown>))
           }
         />
       )}
@@ -1911,12 +2014,12 @@ export function BlockInspector(props: {
               {...(props.fallbackDigests?.[input.name] === undefined
                 ? {}
                 : { serverAckDigest: props.fallbackDigests[input.name] })}
-              options={props.options}
+              options={{ ...props.options, manifests: props.manifests }}
               onChange={(binding) =>
-                props.onChange(updateBlockBinding(props.block, input.name, binding))
+                emitChange(updateBlockBinding(props.block, input.name, binding))
               }
               onFallbackChange={(fallback) =>
-                props.onChange(updateBlockFallback(props.block, input.name, fallback))
+                emitChange(updateBlockFallback(props.block, input.name, fallback))
               }
             />
           ))}
@@ -1940,7 +2043,9 @@ export function BlockInspector(props: {
               { value: 'show', label: text.pageHeadingModes.show },
               { value: 'hide', label: text.pageHeadingModes.hide },
             ]}
-            onChange={(mode) => props.onPageHeadingChange?.(mode)}
+            onChange={(mode) => {
+              if (!isDisabled) props.onPageHeadingChange?.(mode);
+            }}
           />
           {props.pageHeading === 'show' && variant?.header?.suppressesPageHeading ? (
             <p className="psb-bi-advisory" role="status">
@@ -1965,7 +2070,7 @@ export function BlockInspector(props: {
           onlyGroup="header"
           label={text.headerSection}
           onChange={(value) =>
-            props.onChange(updateBlockParams(props.block, value as Record<string, unknown>))
+            emitChange(updateBlockParams(props.block, value as Record<string, unknown>))
           }
         />
       ) : null}
@@ -1985,7 +2090,7 @@ export function BlockInspector(props: {
             locale={locale}
             label={text.headerSection}
             onChange={(presetId) =>
-              props.onChange(updateBlockParams(props.block, { headerPreset: presetId }))
+              emitChange(updateBlockParams(props.block, { headerPreset: presetId }))
             }
           />
         </div>
@@ -2009,13 +2114,14 @@ export function BlockInspector(props: {
               label={text.surfaceToneLabel}
               size="sm"
               dataPsb="surface-tone"
+              disabled={isDisabled}
               value={toneVal}
               options={SURFACE_TONE_IDS.map((id) => ({
                 value: id,
                 label: text.surfaceTones[id],
               }))}
               onValueChange={(next) =>
-                props.onChange(updateBlockSurface(props.block, { tone: next as SurfaceToneId }))
+                emitChange(updateBlockSurface(props.block, { tone: next as SurfaceToneId }))
               }
             />
           </div>
@@ -2037,15 +2143,14 @@ export function BlockInspector(props: {
               label={text.surfaceSpacingLabel}
               size="sm"
               dataPsb="surface-spacing"
+              disabled={isDisabled}
               value={spacingVal}
               options={SURFACE_SPACING_IDS.map((id) => ({
                 value: id,
                 label: text.surfaceSpacings[id],
               }))}
               onValueChange={(next) =>
-                props.onChange(
-                  updateBlockSurface(props.block, { spacing: next as SurfaceSpacingId }),
-                )
+                emitChange(updateBlockSurface(props.block, { spacing: next as SurfaceSpacingId }))
               }
             />
           </div>
@@ -2067,13 +2172,14 @@ export function BlockInspector(props: {
               label={text.surfaceWidthLabel}
               size="sm"
               dataPsb="surface-width"
+              disabled={isDisabled}
               value={widthVal}
               options={SURFACE_WIDTH_IDS.map((id) => ({
                 value: id,
                 label: text.surfaceWidths[id],
               }))}
               onValueChange={(next) =>
-                props.onChange(updateBlockSurface(props.block, { width: next as SurfaceWidthId }))
+                emitChange(updateBlockSurface(props.block, { width: next as SurfaceWidthId }))
               }
             />
           </div>
@@ -2093,13 +2199,14 @@ export function BlockInspector(props: {
               label={text.surfaceSeamLabel}
               size="sm"
               dataPsb="surface-seam"
+              disabled={isDisabled}
               value={seamVal}
               options={SURFACE_SEAM_IDS.map((id) => ({
                 value: id,
                 label: text.surfaceSeams[id],
               }))}
               onValueChange={(next) =>
-                props.onChange(updateBlockSurface(props.block, { seam: next as SurfaceSeamId }))
+                emitChange(updateBlockSurface(props.block, { seam: next as SurfaceSeamId }))
               }
             />
           </div>
@@ -2121,13 +2228,14 @@ export function BlockInspector(props: {
               label={text.scrollTransitionLabel}
               size="sm"
               dataPsb="surface-scroll-transition"
+              disabled={isDisabled}
               value={transitionVal}
               options={SCROLL_TRANSITION_IDS.map((id) => ({
                 value: id,
                 label: text.scrollTransitions[id],
               }))}
               onValueChange={(next) =>
-                props.onChange(
+                emitChange(
                   updateBlockSurface(props.block, {
                     scrollTransition: next as ScrollTransitionId,
                   }),
@@ -2143,6 +2251,7 @@ export function BlockInspector(props: {
                       clipPath: previewStyle.clipPath,
                       transform: previewStyle.transform,
                       opacity: previewStyle.opacity,
+                      filter: previewStyle.filter,
                     }}
                   >
                     {text.scrollTransitions[transitionVal]}
@@ -2170,6 +2279,7 @@ export function BlockInspector(props: {
           label={text.clickActionLabel}
           size="sm"
           dataPsb="block-click-action"
+          disabled={isDisabled}
           value={clickActionVal}
           options={BLOCK_CLICK_ACTIONS.map((action) => ({
             value: action,
@@ -2181,7 +2291,7 @@ export function BlockInspector(props: {
               action === 'link'
                 ? (blockLink ?? { type: 'page', pageId: props.options.pageId })
                 : undefined;
-            props.onChange(updateBlockClickAction(props.block, action, defaultTarget));
+            emitChange(updateBlockClickAction(props.block, action, defaultTarget));
           }}
         />
         {clickActionVal === 'link' ? (
@@ -2191,11 +2301,12 @@ export function BlockInspector(props: {
               <select
                 aria-label={text.blockLinkTargetType}
                 data-psb="block-link-target"
+                disabled={isDisabled}
                 value={blockLinkKey}
                 onChange={(event) => {
                   const val = event.target.value;
                   if (val === 'external') {
-                    props.onChange(
+                    emitChange(
                       updateBlockClickAction(props.block, 'link', {
                         type: 'external',
                         url: blockLink?.type === 'external' ? blockLink.url : '',
@@ -2211,11 +2322,23 @@ export function BlockInspector(props: {
                       : type === 'work'
                         ? { type: 'work', workId: id }
                         : { type: 'block-anchor', pageId: id, instanceId: instanceId ?? id };
-                  props.onChange(updateBlockClickAction(props.block, 'link', target));
+                  emitChange(updateBlockClickAction(props.block, 'link', target));
                 }}
               >
-                {blockLink?.type === 'external' ? null : (
-                  <option value={blockLinkKey}>{blockLinkKey || text.choose}</option>
+                {blockLink?.type === 'external' ||
+                blockLinkKey === '' ||
+                props.options.pages.some((p) => 'page:' + p.id === blockLinkKey) ||
+                props.options.works.some((w) => 'work:' + w.id === blockLinkKey) ||
+                props.options.blocks.some(
+                  (b) => 'anchor:' + props.options.pageId + ':' + b.instanceId === blockLinkKey,
+                ) ? (
+                  blockLinkKey === '' ? (
+                    <option value="">{text.choose}</option>
+                  ) : null
+                ) : (
+                  <option
+                    value={blockLinkKey}
+                  >{`${bt.missingTargetPrefix} (${blockLinkKey})`}</option>
                 )}
                 <option value="external">{text.externalLink}</option>
                 {props.options.pages.map((page) => (
@@ -2228,14 +2351,24 @@ export function BlockInspector(props: {
                     {text.work} · {work.title}
                   </option>
                 ))}
-                {props.options.blocks.map((block) => (
-                  <option
-                    key={block.instanceId}
-                    value={'anchor:' + props.options.pageId + ':' + block.instanceId}
-                  >
-                    {text.anchor} · {block.blockId}
-                  </option>
-                ))}
+                {props.options.blocks.map((block, bIdx) => {
+                  const m = catalogBlockForInstance(props.manifests, block);
+                  const bTitle =
+                    typeof block.params['headerTitle'] === 'string' &&
+                    block.params['headerTitle'].trim() !== ''
+                      ? block.params['headerTitle'].trim()
+                      : m !== undefined
+                        ? localizedName(m.manifest.name, locale)
+                        : `${text.blocks} #${bIdx + 1}`;
+                  return (
+                    <option
+                      key={block.instanceId}
+                      value={'anchor:' + props.options.pageId + ':' + block.instanceId}
+                    >
+                      {text.anchor} · {bTitle}
+                    </option>
+                  );
+                })}
               </select>
             </label>
             {blockLink?.type === 'external' ? (
@@ -2246,11 +2379,12 @@ export function BlockInspector(props: {
                 <input
                   id={'block-link-url-' + props.block.instanceId}
                   type="text"
+                  disabled={isDisabled}
                   placeholder="https:// / mailto: / tel:"
                   value={blockLink.url}
                   aria-invalid={blockLinkExternalInvalid}
                   onChange={(event) =>
-                    props.onChange(
+                    emitChange(
                       updateBlockClickAction(props.block, 'link', {
                         type: 'external',
                         url: event.target.value,
@@ -2268,7 +2402,11 @@ export function BlockInspector(props: {
   );
 
   return (
-    <section aria-label={text.inspector} className="psb-block-inspector">
+    <section
+      aria-label={text.inspector}
+      className="psb-block-inspector"
+      data-disabled={isDisabled ? 'true' : undefined}
+    >
       <div className="psb-bi-top">
         <div className="psb-bi-top-head">
           <h2>{text.inspector}</h2>
@@ -2279,13 +2417,14 @@ export function BlockInspector(props: {
         <label className="psb-bi-select-row">
           {text.replace}
           <select
+            disabled={isDisabled}
             value={props.manifest === undefined ? '' : blockCatalogKey(props.manifest)}
             onChange={(event) => {
               const block = props.manifests.find(
                 (entry) => blockCatalogKey(entry) === event.target.value,
               );
               const first = block?.manifest.variants[0];
-              if (block && first) props.onChange(replaceBlock(props.block, block, first.id));
+              if (block && first) emitChange(replaceBlock(props.block, block, first.id));
             }}
           >
             <option value="">{text.choose}</option>
@@ -2306,10 +2445,11 @@ export function BlockInspector(props: {
           <label className="psb-bi-select-row">
             {text.variant}
             <select
+              disabled={isDisabled}
               value={props.block.variantId}
               onChange={(event) => {
                 if (props.manifest)
-                  props.onChange(replaceBlock(props.block, props.manifest, event.target.value));
+                  emitChange(replaceBlock(props.block, props.manifest, event.target.value));
               }}
             >
               {props.manifest.manifest.variants.map((entry) => (

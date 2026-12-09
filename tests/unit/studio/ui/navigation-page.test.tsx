@@ -9,7 +9,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { createElement, renderToStaticMarkup } from '../../../../apps/studio/src/ui/testing.js';
-import { zhCNMessages } from '../../../../apps/studio/src/ui/app/messages.js';
 import { NavigationPage } from '../../../../apps/studio/src/ui/routes/NavigationPage.js';
 import { createClientFixture } from './client-fixture.js';
 import {
@@ -127,9 +126,7 @@ describe('navigation-model：label 与补丁', () => {
   });
 });
 
-describe('NavigationPage（renderToStaticMarkup）', () => {
-  const TEXT = zhCNMessages.navigationEditor;
-
+describe('NavigationPage 动线白板（Stage U4 renderToStaticMarkup）', () => {
   const PAGES = [
     {
       id: P1,
@@ -181,92 +178,86 @@ describe('NavigationPage（renderToStaticMarkup）', () => {
     );
   }
 
-  it('条目行：槽位序号、标题、当前语言地址、语言页签与激活输入框、上移/下移/移除', () => {
+  it('白板骨架：顶部导航 Hub + 虚线箭头 + 卡片标题区无彩色状态胶囊，彻底移除「全站入口通畅」胶囊', () => {
     const html = render();
     expect(html).toContain('data-psb="navigation-page"');
-    expect(html).toContain('data-psb="navigation-entry"');
-    expect(html).toContain('>首页</span>');
-    expect(html).toContain('>index</span>');
-    // S9 同口径：每条目按 site.locales 出两个页签，默认激活源语言 → 只渲染源输入框。
-    expect(html.match(/data-psb="navigation-label-tab"/gu)).toHaveLength(4);
-    expect(html.match(/data-psb="navigation-label"/gu)).toHaveLength(2);
-    expect(html).toContain('data-psb="navigation-label" data-locale="zh-CN"');
-    expect(html).not.toContain('data-psb="navigation-label" data-locale="en"');
-    expect(html).toContain('data-psb="navigation-move-up"');
-    expect(html).toContain('data-psb="navigation-move-down"');
-    expect(html).toContain('data-psb="navigation-remove"');
-    expect(html).toContain('psb-button--subtle');
-    expect(html).toContain('placeholder="首页"');
-    // 不在导航里的「关于」是候选；前两行已在导航 → 只剩一个可选项
-    expect(html).toContain('>选择页面…</option>');
-    expect(html).toContain(`<option value="${P3}">关于</option>`);
+    expect(html).toContain('data-psb="flow-whiteboard"');
+    expect(html).toContain('data-psb="board-nav-hub"');
+    expect(html).toContain('psb-board-hub-edge');
+    expect(html.match(/data-psb="board-card"/gu)).toHaveLength(3);
+    expect(html).not.toContain('全站入口通畅');
+    expect(html).not.toContain('psb-pages-health-pill');
+    expect(html).not.toContain('psb-badge');
   });
 
-  it('语言页签（S9 同口径）：未填的非源语言 tab 带「未填写」标记，默认激活源语言', () => {
-    const html = render();
-    expect(html).toContain('data-psb="navigation-label-tabs"');
-    expect(html).toContain('data-psb="navigation-label-tab" data-locale="zh-CN"');
-    expect(html).toContain('data-psb="navigation-label-tab" data-locale="en"');
-    // 夹具的条目都只有 zh-CN label → en tab 文案带标记；aria-pressed 只落在源语言。
-    expect(html).toContain('>en · 未填写</button>');
-    expect(html.match(/aria-pressed="true"/gu)).toHaveLength(2);
-    // 默认源语言态：回退提示与复制按钮都不出现（激活 en 后才有，见下条）。
-    expect(html).not.toContain('data-psb="navigation-label-copy"');
-    expect(html).not.toContain('未填写（构建时回退到源语言）');
-  });
-
-  it('未填提示与从源语言复制：激活非源语言时出现；源语言为空则复制禁用', () => {
-    // 正常数据激活态默认源语言，提示与按钮归交互路径（S9 同口径）；SSR 下唯一
-    // 能静态呈现「激活非源语言」的是语言集不含源语言的防御回退分支，借它断言。
-    const filled = render({ locales: ['en'], sourceLocale: 'zh-CN' });
-    expect(filled).toContain('data-psb="navigation-label" data-locale="en"');
-    expect(filled).toContain('未填写（构建时回退到源语言）');
-    expect(filled).toContain('data-psb="navigation-label-copy" data-locale="en">');
-    // 源语言 label 为空的条目：提示仍在，复制按钮禁用（没有可复制的内容）。
-    const emptySource = render({
-      locales: ['en'],
-      sourceLocale: 'zh-CN',
-      navigation: [
-        { pageId: P1, label: {}, order: 0 },
-        { pageId: P2, label: { en: 'Gallery' }, order: 1 },
-      ],
-    });
-    expect(emptySource).toContain('data-psb="navigation-label-copy" data-locale="en" disabled');
-  });
-
-  it('撤下中的条目：提示「撤下中，站点不显示」，不自动删除', () => {
-    const html = render();
-    expect(html).toContain(TEXT.withdrawnHint);
-    expect(html).toContain('>展列');
-  });
-
-  it('空导航：显示空态文案与说明；没有条目行', () => {
-    const html = render({ navigation: [] });
-    expect(html).toContain(TEXT.emptyDescription);
-    expect(html).not.toContain('data-psb="navigation-entry"');
-  });
-
-  it('所有页面都已在导航里：添加区给「都在导航里」说明', () => {
+  it('出边圆点与非页面标记：多链接出口渲染多个 anchor-dot，作品/外链/页内锚点渲染清晰文本标记', () => {
     const html = render({
-      navigation: [
-        { pageId: P1, label: { 'zh-CN': '首页' }, order: 0 },
-        { pageId: P2, label: { 'zh-CN': '展列' }, order: 1 },
-        { pageId: P3, label: { 'zh-CN': '关于' }, order: 2 },
-      ],
+      preloadedOutgoingByPageId: {
+        [P1]: [
+          {
+            targetType: 'page',
+            targetId: P3,
+            label: '关于我',
+            sourceLabel: '主视觉按钮',
+            linkOrigin: 'links',
+            blockInstanceId: 'B1',
+            slotName: 'actions',
+            entryIndex: 0,
+          },
+          {
+            targetType: 'block-anchor',
+            targetId: P3,
+            anchorInstanceId: 'B9',
+            label: '联系段',
+            sourceLabel: '次按钮',
+            linkOrigin: 'links',
+            blockInstanceId: 'B1',
+            slotName: 'actions',
+            entryIndex: 1,
+          },
+          {
+            targetType: 'work',
+            targetId: 'W1',
+            label: '山野单图',
+            sourceLabel: '画廊',
+            linkOrigin: 'works',
+          },
+          {
+            targetType: 'external',
+            url: 'https://example.com',
+            label: '摄影笔记',
+            sourceLabel: '导航按钮',
+            linkOrigin: 'links',
+          },
+        ],
+      },
     });
-    expect(html).toContain(TEXT.noCandidates);
+    expect(html.match(/data-psb="board-anchor-dot"/gu)).toHaveLength(2);
+    expect(html).toContain('data-non-page-type="work"');
+    expect(html).toContain('作品详情');
+    expect(html).toContain('data-non-page-type="external"');
+    expect(html).toContain('外部链接');
+    expect(html).toContain('data-psb="board-edge-unlink"');
   });
 
-  it('保存条：干净态显示「已是保存后的内容」、保存禁用；源语言为空时不报「必填」阻断且占位为原标题', () => {
+  it('孤岛卡片标记与底栏入口：显示「暂无入口」与左下「放入顶栏」按钮，提供全站页脚与新建页面按钮', () => {
     const html = render();
-    expect(html).toContain('data-testid="navigation-save"');
-    expect(html).toContain('disabled');
-    expect(html).toContain(TEXT.unchanged);
+    expect(html).toContain('is-orphan');
+    expect(html).toContain('暂无入口');
+    expect(html).toContain('data-psb="board-put-in-nav"');
+    expect(html).toContain('data-psb="board-footer-open"');
+    expect(html).toContain('data-psb="board-create-page"');
+    expect(html).toContain('data-psb="board-tidy"');
+  });
 
-    const emptyLabelHtml = render({
-      navigation: [{ pageId: P1, label: {}, order: 0 }],
-    });
-    expect(emptyLabelHtml).not.toContain(TEXT.labelRequired);
-    expect(emptyLabelHtml).toContain('placeholder="首页"');
+  it('只读锁保护：readOnly 为 true 时呈现只读提示横幅、禁用写按钮并移除连线改动入口', () => {
+    const html = render({ readOnly: true });
+    expect(html).toContain('data-readonly="true"');
+    expect(html).toContain('只读保护');
+    expect(html).toMatch(/data-psb="board-create-page"[^>]*disabled/u);
+    expect(html).toMatch(/data-psb="board-footer-open"[^>]*disabled/u);
+    expect(html).toMatch(/data-psb="board-put-in-nav"[^>]*disabled/u);
+    expect(html).not.toContain('data-psb="board-edge-unlink"');
+    expect(html).not.toContain('data-psb="board-anchor-dot-add"');
   });
 });

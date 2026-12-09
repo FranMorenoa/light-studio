@@ -25,10 +25,15 @@ import type {
   CollectionSummaryView,
   ErrorKind,
   AppDiagnostic,
+  Localized,
+  LockSnapshotView,
   PageSummaryView,
+  ProjectView,
   SiteThemeView,
+  SiteView,
   WorkSummaryView,
 } from '../../data/types.js';
+import { buildToggledNavigation } from '../../routes/pages-page-model.js';
 import { PageEditorView, PreviewPane } from './PageEditorView.js';
 import { LegacyPageSummary } from './LegacyPageSummary.js';
 import { BlockEditorView } from './BlockEditorView.js';
@@ -152,22 +157,55 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
     blocks: BlocksPayload;
     compositions: CompositionsPayload;
   }>({ status: 'loading', blocks: { families: [] }, compositions: { families: [] } });
+  const [projectMeta, setProjectMeta] = useState<{
+    readonly lock: LockSnapshotView | null;
+    readonly site?: SiteView;
+    readonly navigation?: ProjectView['navigation'];
+    readonly schemaVersion?: number;
+    readonly addresses?: Readonly<Record<string, Readonly<Record<string, string>>>>;
+  }>({ lock: null });
+
+  const refreshProjectMeta = useCallback(() => {
+    return client
+      .state()
+      .then((result) => {
+        if (!result.ok) return;
+        if (props.siteTheme === undefined) {
+          setLoadedSiteTheme(result.value.project.site.theme);
+        }
+        setProjectMeta({
+          lock: result.value.lock,
+          site: result.value.project.site,
+          navigation: result.value.project.navigation,
+          schemaVersion: result.value.project.schemaVersion,
+          addresses: result.value.project.addresses,
+        });
+      })
+      .catch(() => undefined);
+  }, [client, props.siteTheme]);
+
   useEffect(() => {
-    if (props.siteTheme !== undefined) {
-      return;
-    }
     let alive = true;
     void client
       .state()
       .then((result) => {
         if (!alive || !result.ok) return;
-        setLoadedSiteTheme(result.value.project.site.theme);
+        if (props.siteTheme === undefined) {
+          setLoadedSiteTheme(result.value.project.site.theme);
+        }
+        setProjectMeta({
+          lock: result.value.lock,
+          site: result.value.project.site,
+          navigation: result.value.project.navigation,
+          schemaVersion: result.value.project.schemaVersion,
+          addresses: result.value.project.addresses,
+        });
       })
       .catch(() => undefined);
     return () => {
       alive = false;
     };
-  }, [client, props.siteTheme]);
+  }, [client, props.siteTheme, props.pageId]);
 
   useEffect(() => {
     let alive = true;
@@ -548,8 +586,10 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
     [client, onSaved, props.pageId],
   );
 
+  const pageReadOnly = projectMeta.lock !== null;
+
   const onSave = useCallback((): void => {
-    if (state.status !== 'ready' || state.saving) {
+    if (pageReadOnly || state.status !== 'ready' || state.saving) {
       return;
     }
     const pageDirty = isPageDirty(state.draft, state.saved);
@@ -643,6 +683,7 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
   }, [
     client,
     introAll,
+    pageReadOnly,
     patchReady,
     preview,
     props,
@@ -674,6 +715,14 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
     return (
       <BlockEditorView
         state={state}
+        client={client}
+        readOnly={pageReadOnly}
+        {...(projectMeta.schemaVersion === undefined
+          ? {}
+          : { schemaVersion: projectMeta.schemaVersion })}
+        {...(projectMeta.site === undefined ? {} : { site: projectMeta.site })}
+        {...(projectMeta.navigation === undefined ? {} : { navigation: projectMeta.navigation })}
+        allAddresses={projectMeta.addresses ?? props.addresses ?? {}}
         options={{
           pageId: props.pageId,
           locale: props.sourceLocale,
@@ -700,6 +749,63 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
         onDraftChange={(draft) => patchReady((current) => ({ ...current, draft }))}
         onSave={onSave}
         onBuild={startAutoBuild}
+        onPagesUpdated={() => {
+          void refreshProjectMeta();
+          props.onSaved?.();
+        }}
+        onDeletePage={async (targetId) => {
+          const res = await client.deletePage(targetId);
+          if (res.ok) {
+            await refreshProjectMeta();
+            props.onSaved?.();
+          }
+          return res.ok;
+        }}
+        onSetHomePage={async (targetId) => {
+          const res = await client.setHomePage(targetId);
+          if (res.ok) {
+            markPreviewStale();
+            await refreshProjectMeta();
+            props.onSaved?.();
+          }
+          return res.ok;
+        }}
+        onToggleNav={async (targetPage, putIn) => {
+          const nextNav = buildToggledNavigation(
+            projectMeta.navigation ?? [],
+            targetPage,
+            putIn,
+            props.sourceLocale,
+          );
+          const res = await client.save({
+            kind: 'project',
+            id: 'project.json',
+            patch: { navigation: nextNav },
+          });
+          if (res.ok) {
+            markPreviewStale();
+            await refreshProjectMeta();
+            props.onSaved?.();
+          }
+        }}
+        onSiteFooterSave={async (nextFooter: Localized<string>) => {
+          if (projectMeta.site === undefined) return false;
+          const cleaned: Record<string, string> = {};
+          for (const [loc, val] of Object.entries(nextFooter)) {
+            if (typeof val === 'string' && val.trim() !== '') cleaned[loc] = val;
+          }
+          const res = await client.save({
+            kind: 'project',
+            id: 'project.json',
+            patch: { site: { ...projectMeta.site, footer: cleaned } },
+          });
+          if (res.ok) {
+            markPreviewStale();
+            await refreshProjectMeta();
+            props.onSaved?.();
+          }
+          return res.ok;
+        }}
         onExport={async (name) => {
           const result = await client.saveComposition({
             pageId: props.pageId,

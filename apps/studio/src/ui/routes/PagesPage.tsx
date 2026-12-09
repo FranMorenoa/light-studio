@@ -5,7 +5,7 @@
  * - 「编辑视图（1+2 两段树 + 本页出口/入口与结构/地址快捷编辑 + 兼容页面表）」与
  *   「动线白板（可视化页面卡片 + SVG 连线图与孤岛页检查）」无缝切换。
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import {
   AddressInput,
@@ -15,6 +15,7 @@ import {
   InlineAlert,
   Menu,
   PageHeader,
+  ReadOnlyBanner,
   SegmentedControl,
   SurfaceCard,
   WorkbenchTable,
@@ -29,20 +30,30 @@ import {
   pageSubtreeIds,
   siblingSwapOrder,
 } from '../features/page-editor/page-editor-model.js';
+import { TopbarPortal } from '../features/page-editor/TopbarPortal.js';
+import { boardText } from '../features/page-editor/board-messages.js';
+import { FlowWhiteboard } from '../features/navigation/FlowWhiteboard.js';
 import { PageCreateWizard } from '../features/page-create/PageCreateWizard.js';
 import type { StudioClient } from '../data/client.js';
-import type { ErrorKind, PageSummaryView, ProjectView, WorkSummaryView } from '../data/types.js';
+import type {
+  ErrorKind,
+  LockSnapshotView,
+  PageSummaryView,
+  ProjectView,
+  SiteView,
+  WorkSummaryView,
+} from '../data/types.js';
 import {
   buildMovedNavigation,
   buildToggledNavigation,
   canOfferSetHome,
-  computeDefaultBoardPositions,
   computePageLinkGraph,
   extractOutgoingLinksFromFrontmatter,
+  orderPagesAsTree,
   partitionPages1Plus2,
   sortPagesForWorkbench,
 } from './pages-page-model.js';
-import type { BoardNodePosition, PageOutgoingLink } from './pages-page-model.js';
+import type { PageOutgoingLink } from './pages-page-model.js';
 
 interface DeleteFailure {
   readonly errorKind: ErrorKind;
@@ -184,14 +195,10 @@ export function filterBoardOutgoingEdges(
   );
 }
 
-function makeCurvePath(x1: number, y1: number, x2: number, y2: number): string {
-  const dx = Math.max(48, Math.abs(x2 - x1) * 0.45);
-  return `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
-}
-
 export function PagesPage(props: PagesPageProps): ReactElement {
   const text = messages.pages;
   const wb = workbenchText();
+  const bt = boardText();
   const sortedPages = useMemo(() => sortPagesForWorkbench(props.pages), [props.pages]);
 
   const [viewMode, setViewMode] = useState<'tree' | 'board'>(props.initialView ?? 'tree');
@@ -208,35 +215,32 @@ export function PagesPage(props: PagesPageProps): ReactElement {
   const [quickStatus, setQuickStatus] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
 
-  // 客户端异步补充：navigation、works、各页 frontmatter 出口链接（绝不在 SSR 执行）
+  // 客户端异步补充：navigation、works、site、lock、各页 frontmatter 出口链接（绝不在 SSR 执行）
   const [loadedNav, setLoadedNav] = useState<ProjectView['navigation'] | undefined>(
     props.navigation,
   );
   const [loadedAddresses, setLoadedAddresses] = useState<
     Readonly<Record<string, Readonly<Record<string, string>>>> | undefined
   >(props.addresses);
+  const [loadedWorks, setLoadedWorks] = useState<readonly WorkSummaryView[] | undefined>(
+    props.works,
+  );
+  const [loadedSite, setLoadedSite] = useState<SiteView | undefined>(undefined);
+  const [loadedLock, setLoadedLock] = useState<LockSnapshotView | null>(null);
   const [loadedLocales, setLoadedLocales] = useState<readonly string[]>([props.sourceLocale]);
   const [outgoingByPageId, setOutgoingByPageId] = useState<
     Readonly<Record<string, readonly PageOutgoingLink[]>>
   >({});
   const [navBusy, setNavBusy] = useState(false);
   const [addressDrafts, setAddressDrafts] = useState<Readonly<Record<string, string>>>({});
-  const [boardPositions, setBoardPositions] = useState<Readonly<Record<string, BoardNodePosition>>>(
-    {},
-  );
-  const [draggingCard, setDraggingCard] = useState<{
-    readonly pageId: string;
-    readonly startX: number;
-    readonly startY: number;
-    readonly origX: number;
-    readonly origY: number;
-  } | null>(null);
 
   const focusRequestRef = useRef<string | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
 
   const activeNav = props.navigation ?? loadedNav;
   const activeAddresses = props.addresses ?? loadedAddresses ?? {};
+  const activeWorks = props.works ?? loadedWorks ?? [];
+  const pagesReadOnly = loadedLock !== null;
 
   useEffect(() => {
     let alive = true;
@@ -245,11 +249,14 @@ export function PagesPage(props: PagesPageProps): ReactElement {
       if (!alive) return;
       let currentWorks = props.works ?? [];
       if (stateResult !== null && stateResult.ok) {
+        setLoadedLock(stateResult.value.lock);
+        setLoadedSite(stateResult.value.project.site);
         if (props.navigation === undefined) {
           setLoadedNav(stateResult.value.project.navigation);
         }
         if (props.works === undefined) {
           currentWorks = stateResult.value.works ?? [];
+          setLoadedWorks(currentWorks);
         }
         if (props.addresses === undefined) {
           setLoadedAddresses(stateResult.value.project.addresses);
@@ -324,49 +331,12 @@ export function PagesPage(props: PagesPageProps): ReactElement {
     () => partitionPages1Plus2(sortedPages, activeNav),
     [sortedPages, activeNav],
   );
+  const innerTreeRows = useMemo(() => orderPagesAsTree(innerPages), [innerPages]);
 
   const linkGraph = useMemo(
     () => computePageLinkGraph(sortedPages, activeNav, outgoingByPageId),
     [sortedPages, activeNav, outgoingByPageId],
   );
-
-  const defaultBoardPos = useMemo(
-    () => computeDefaultBoardPositions(navPages, innerPages),
-    [navPages, innerPages],
-  );
-
-  const getCardPos = useCallback(
-    (pageId: string): BoardNodePosition =>
-      boardPositions[pageId] ?? defaultBoardPos[pageId] ?? { x: 40, y: 120 },
-    [boardPositions, defaultBoardPos],
-  );
-
-  useEffect(() => {
-    if (draggingCard === null || typeof window === 'undefined') return;
-    const onMove = (event: MouseEvent): void => {
-      const nextX = Math.max(
-        16,
-        Math.min(920, draggingCard.origX + (event.clientX - draggingCard.startX)),
-      );
-      const nextY = Math.max(
-        96,
-        Math.min(680, draggingCard.origY + (event.clientY - draggingCard.startY)),
-      );
-      setBoardPositions((prev) => ({
-        ...prev,
-        [draggingCard.pageId]: { x: nextX, y: nextY },
-      }));
-    };
-    const onUp = (): void => {
-      setDraggingCard(null);
-    };
-    window.addEventListener('mousemove', onMove);
-    window.addEventListener('mouseup', onUp);
-    return () => {
-      window.removeEventListener('mousemove', onMove);
-      window.removeEventListener('mouseup', onUp);
-    };
-  }, [draggingCard]);
 
   const isHomeProtected = (id: string): boolean =>
     sortedPages.find((page) => page.id === id)?.kind === 'home';
@@ -463,7 +433,7 @@ export function PagesPage(props: PagesPageProps): ReactElement {
   };
 
   const saveNavigationList = (nextNav: ProjectView['navigation']): void => {
-    if (navBusy) return;
+    if (navBusy || pagesReadOnly) return;
     setNavBusy(true);
     setActionFailure(null);
     void props.client
@@ -509,7 +479,7 @@ export function PagesPage(props: PagesPageProps): ReactElement {
     pageId: string,
     input: Readonly<{ parentId?: string | null; order?: number }>,
   ): void => {
-    if (navBusy) return;
+    if (navBusy || pagesReadOnly) return;
     setNavBusy(true);
     setActionFailure(null);
     setQuickStatus(null);
@@ -532,7 +502,7 @@ export function PagesPage(props: PagesPageProps): ReactElement {
   };
 
   const handleQuickAddress = (pageId: string, locale: string, address: string): void => {
-    if (navBusy) return;
+    if (navBusy || pagesReadOnly) return;
     setNavBusy(true);
     setActionFailure(null);
     setQuickStatus(null);
@@ -587,6 +557,7 @@ export function PagesPage(props: PagesPageProps): ReactElement {
                 <Menu.Item
                   className="psb-row-menu-item"
                   data-psb="page-duplicate"
+                  disabled={pagesReadOnly}
                   onClick={() => duplicatePage(page.id)}
                 >
                   {text.duplicate}
@@ -596,6 +567,7 @@ export function PagesPage(props: PagesPageProps): ReactElement {
                 <Menu.Item
                   className="psb-row-menu-item"
                   data-psb="page-set-home"
+                  disabled={pagesReadOnly}
                   onClick={() => armSetHome(page.id)}
                 >
                   {text.setHome}
@@ -604,6 +576,7 @@ export function PagesPage(props: PagesPageProps): ReactElement {
               <Menu.Item
                 className="psb-row-menu-item"
                 data-psb="page-withdraw"
+                disabled={pagesReadOnly}
                 onClick={() => toggleWithdrawn(page)}
               >
                 {page.withdrawn ? text.restore : text.withdraw}
@@ -612,6 +585,7 @@ export function PagesPage(props: PagesPageProps): ReactElement {
                 <Menu.Item
                   className="psb-row-menu-item psb-row-menu-item--danger"
                   data-psb="page-delete"
+                  disabled={pagesReadOnly}
                   onClick={() => armDelete(page.id)}
                 >
                   {text.delete}
@@ -639,50 +613,74 @@ export function PagesPage(props: PagesPageProps): ReactElement {
     );
   };
 
-  const orphanCount = linkGraph.orphanPageIds.length;
+  const treeTopbarCenter = (
+    <div className="psb-board-topbar-switch" role="tablist" aria-label={wb.viewSwitchLabel}>
+      <button
+        role="tab"
+        aria-selected={viewMode === 'tree'}
+        className={`psb-board-mode-btn${viewMode === 'tree' ? ' is-active' : ''}`}
+        type="button"
+        onClick={() => setViewMode('tree')}
+      >
+        {bt.topbarPagesList}
+      </button>
+      <button
+        role="tab"
+        aria-selected={viewMode === 'board'}
+        className={`psb-board-mode-btn${viewMode === 'board' ? ' is-active' : ''}`}
+        type="button"
+        onClick={() => setViewMode('board')}
+      >
+        {bt.topbarFlowBoard}
+      </button>
+    </div>
+  );
+
+  const treeTopbarLeft = (
+    <div className="psb-board-topbar-actions">
+      <button
+        className="psb-button psb-button--primary psb-button--sm"
+        data-psb="page-create-open"
+        disabled={pagesReadOnly}
+        onClick={() => setCreateOpen(true)}
+        type="button"
+      >
+        {text.createOpen}
+      </button>
+    </div>
+  );
 
   const header = (
-    <PageHeader
-      title={messages.nav.pages}
-      description={interpolate(text.total, { count: sortedPages.length })}
-      actions={
-        <div className="psb-pages-header-actions">
-          <SegmentedControl<'tree' | 'board'>
-            label={wb.viewSwitchLabel}
-            value={viewMode}
-            options={[
-              { value: 'tree', label: wb.viewTree },
-              { value: 'board', label: wb.viewBoard },
-            ]}
-            onChange={setViewMode}
-          />
-          <button
-            className={`psb-pages-health-pill ${orphanCount === 0 ? 'is-ok' : 'is-warn'}`}
-            data-psb="pages-health-pill"
-            onClick={() => {
-              const firstOrphan = linkGraph.orphanPageIds[0];
-              if (firstOrphan !== undefined) {
-                setSelectedPageId(firstOrphan);
-              }
-            }}
-            type="button"
-          >
-            <span aria-hidden="true" className="psb-pages-health-dot" />
-            <span>
-              {orphanCount === 0
-                ? wb.healthOk
-                : interpolate(wb.healthOrphan, { count: orphanCount })}
-            </span>
-          </button>
-          <button
-            className="psb-button psb-button--primary"
-            data-psb="page-create-open"
-            onClick={() => setCreateOpen(true)}
-            type="button"
-          >
-            {text.createOpen}
-          </button>
-        </div>
+    <TopbarPortal
+      center={treeTopbarCenter}
+      left={treeTopbarLeft}
+      fallback={
+        <PageHeader
+          title={messages.nav.pages}
+          description={interpolate(text.total, { count: sortedPages.length })}
+          actions={
+            <div className="psb-pages-header-actions">
+              <SegmentedControl<'tree' | 'board'>
+                label={wb.viewSwitchLabel}
+                value={viewMode}
+                options={[
+                  { value: 'tree', label: wb.viewTree },
+                  { value: 'board', label: wb.viewBoard },
+                ]}
+                onChange={setViewMode}
+              />
+              <button
+                className="psb-button psb-button--primary"
+                data-psb="page-create-open"
+                disabled={pagesReadOnly}
+                onClick={() => setCreateOpen(true)}
+                type="button"
+              >
+                {text.createOpen}
+              </button>
+            </div>
+          }
+        />
       }
     />
   );
@@ -802,11 +800,6 @@ export function PagesPage(props: PagesPageProps): ReactElement {
     return message;
   };
 
-  const boardCards = useMemo(
-    () => sortedPages.filter((p) => p.kind !== 'detail-preset'),
-    [sortedPages],
-  );
-
   const selectedPage =
     sortedPages.find((page) => page.id === selectedPageId) ?? sortedPages[0] ?? null;
   const selectedOutgoing = selectedPage ? (outgoingByPageId[selectedPage.id] ?? []) : [];
@@ -819,15 +812,42 @@ export function PagesPage(props: PagesPageProps): ReactElement {
   const siblingUpOrder = selectedPage ? siblingSwapOrder(sortedPages, selectedPage.id, -1) : null;
   const siblingDownOrder = selectedPage ? siblingSwapOrder(sortedPages, selectedPage.id, 1) : null;
 
+  if (viewMode === 'board') {
+    return (
+      <div className="psb-editor-page" data-psb="pages-page" ref={rootRef} tabIndex={-1}>
+        <FlowWhiteboard
+          addresses={activeAddresses}
+          client={props.client}
+          currentView="board"
+          locales={loadedLocales}
+          lock={loadedLock}
+          navigation={activeNav ?? []}
+          {...(props.onSaved === undefined ? {} : { onSaved: props.onSaved })}
+          onSwitchToTree={() => setViewMode('tree')}
+          pages={sortedPages}
+          preloadedOutgoingByPageId={outgoingByPageId}
+          {...(props.schemaVersion === undefined ? {} : { schemaVersion: props.schemaVersion })}
+          {...(loadedSite === undefined ? {} : { site: loadedSite })}
+          sourceLocale={props.sourceLocale}
+          works={activeWorks}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="psb-editor-page" data-psb="pages-page" ref={rootRef} tabIndex={-1}>
       {header}
+      {pagesReadOnly ? (
+        <ReadOnlyBanner reason={`${bt.readOnlyBannerTitle}：${bt.readOnlyBannerDetail}`} />
+      ) : null}
       {sortedPages.length === 0 ? (
         <EmptyState
           action={
             <button
               className="psb-button psb-button--primary"
               data-psb="page-create-open"
+              disabled={pagesReadOnly}
               onClick={() => setCreateOpen(true)}
               type="button"
             >
@@ -839,466 +859,297 @@ export function PagesPage(props: PagesPageProps): ReactElement {
         />
       ) : (
         <>
-          {viewMode === 'board' ? (
-            <section className="psb-pages-board" data-psb="pages-whiteboard">
-              <div className="psb-pages-board-toolbar">
-                <span className="psb-pages-board-hint">{wb.boardHubTitle}</span>
-                <button
-                  className="psb-button psb-button--secondary psb-button--sm"
-                  data-psb="pages-board-tidy"
-                  onClick={() => setBoardPositions(defaultBoardPos)}
-                  type="button"
-                >
-                  {wb.tidyBoard}
-                </button>
-              </div>
-              <div className="psb-pages-board-viewport">
-                <div className="psb-pages-board-canvas">
-                  <div className="psb-pages-board-hub">
-                    <strong>{wb.boardHubTitle}</strong>
-                    <div className="psb-pages-board-hub-pills">
-                      {navPages.map((p) => (
-                        <span className="psb-pages-board-hub-chip" key={p.id}>
-                          {p.title}
-                        </span>
-                      ))}
+          <div className="psb-pages-fusion" data-psb="pages-fusion-tree">
+            <div className="psb-pages-fusion-top">
+              <SurfaceCard>
+                <div className="psb-pages-tree-card">
+                  <section className="psb-pages-tree-section">
+                    <div className="psb-pages-tree-sec-head">
+                      <span>{wb.navSectionTitle}</span>
+                      <span>{interpolate(wb.pageCountUnit, { count: navPages.length })}</span>
                     </div>
-                  </div>
-                  <svg aria-hidden="true" className="psb-pages-board-svg" viewBox="0 0 1120 760">
-                    <defs>
-                      <marker
-                        id="psb-arrow-gold"
-                        markerHeight="6"
-                        markerWidth="6"
-                        orient="auto-start-reverse"
-                        refX="8"
-                        refY="5"
-                        viewBox="0 0 10 10"
-                      >
-                        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--psb-accent)" />
-                      </marker>
-                      <marker
-                        id="psb-arrow-dim"
-                        markerHeight="5"
-                        markerWidth="5"
-                        orient="auto-start-reverse"
-                        refX="8"
-                        refY="5"
-                        viewBox="0 0 10 10"
-                      >
-                        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="rgba(255,255,255,0.28)" />
-                      </marker>
-                    </defs>
-                    {navPages.map((p) => {
-                      const pos = getCardPos(p.id);
-                      const tx = pos.x + 115;
-                      const ty = pos.y - 2;
-                      return (
-                        <path
-                          d={`M ${tx} 76 L ${tx} ${ty}`}
-                          fill="none"
-                          key={`hub-${p.id}`}
-                          markerEnd="url(#psb-arrow-dim)"
-                          stroke="rgba(255,255,255,0.22)"
-                          strokeDasharray="4 4"
-                          strokeWidth="1.4"
-                        />
-                      );
-                    })}
-                    {boardCards.flatMap((fromPage) => {
-                      const fromPos = getCardPos(fromPage.id);
-                      const outgoing = outgoingByPageId[fromPage.id] ?? [];
-                      return filterBoardOutgoingEdges(fromPage.id, outgoing, boardCards).map(
-                        (link, idx) => {
-                          const targetPos = getCardPos(link.targetId!);
-                          const x1 = fromPos.x + 224;
-                          const y1 = fromPos.y + 62 + idx * 14;
-                          const targetOnLeft = targetPos.x + 230 < x1 - 30;
-                          const x2 = targetOnLeft ? targetPos.x + 230 : targetPos.x;
-                          const y2 = targetPos.y + 28;
-                          return (
-                            <path
-                              d={makeCurvePath(x1, y1, x2, y2)}
-                              fill="none"
-                              key={`edge-${fromPage.id}-${link.targetId}-${idx}`}
-                              markerEnd="url(#psb-arrow-gold)"
-                              stroke="var(--psb-accent)"
-                              strokeWidth="1.8"
-                            />
-                          );
-                        },
-                      );
-                    })}
-                  </svg>
-                  {boardCards.map((page) => {
-                    const pos = getCardPos(page.id);
-                    const isOrphan = linkGraph.orphanPageIds.includes(page.id);
-                    const outgoing = outgoingByPageId[page.id] ?? [];
-                    return (
-                      <article
-                        className={`psb-pages-board-card${isOrphan ? ' is-orphan' : ''}${
-                          page.kind === 'home' ? ' is-home' : ''
-                        }`}
-                        data-psb="pages-board-card"
-                        key={page.id}
-                        style={{ left: `${pos.x}px`, top: `${pos.y}px` }}
-                      >
-                        <div
-                          className="psb-pages-board-card-head"
-                          onMouseDown={(event) => {
-                            event.preventDefault();
-                            setDraggingCard({
-                              pageId: page.id,
-                              startX: event.clientX,
-                              startY: event.clientY,
-                              origX: pos.x,
-                              origY: pos.y,
-                            });
-                          }}
-                        >
-                          <strong>{page.title}</strong>
-                          {page.kind === 'home' ? (
-                            <Badge tone="gold">{text.kindLabels.home}</Badge>
-                          ) : navPages.some((p) => p.id === page.id) ? (
-                            <Badge tone="info">{text.inNavigation}</Badge>
-                          ) : isOrphan ? (
-                            <Badge tone="warning">{wb.orphanBadge}</Badge>
-                          ) : (
-                            <Badge tone="neutral">{text.notInNavigation}</Badge>
-                          )}
-                        </div>
-                        <div className="psb-pages-board-card-body">
-                          {outgoing.length === 0 ? (
-                            <span className="psb-editor-muted">{wb.outgoingEmpty}</span>
-                          ) : (
-                            outgoing.slice(0, 3).map((link, idx) => (
-                              <div className="psb-pages-board-link-row" key={idx}>
-                                <span>{link.sourceLabel}</span>
-                                <span>→ {link.label}</span>
-                              </div>
-                            ))
-                          )}
-                        </div>
-                        <div className="psb-pages-board-card-foot">
-                          {isOrphan ? (
+                    <ul className="psb-pages-tree-list">
+                      {navPages.map((page, index) => {
+                        const isSelected = selectedPage?.id === page.id;
+                        const isHome = page.kind === 'home';
+                        return (
+                          <li
+                            className={`psb-pages-tree-row${isSelected ? ' is-selected' : ''}`}
+                            key={page.id}
+                          >
                             <button
-                              className="psb-button psb-button--secondary psb-button--sm"
-                              disabled={navBusy}
-                              onClick={() => togglePageInNav(page, true)}
+                              className="psb-pages-tree-select"
+                              onClick={() => setSelectedPageId(page.id)}
                               type="button"
                             >
-                              {wb.putInNav}
+                              <span className="psb-pages-tree-name">{page.title}</span>
+                              {isHome ? <Badge tone="gold">{text.kindLabels.home}</Badge> : null}
                             </button>
-                          ) : (
-                            <span className="psb-editor-muted">
-                              {activeAddresses[addressLocale]?.[page.id] ?? '—'}
-                            </span>
-                          )}
-                          <a
-                            className="psb-button psb-button--primary psb-button--sm"
-                            href={pageEditorHash(page.id)}
-                          >
-                            {wb.editPageCta}
-                          </a>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              </div>
-            </section>
-          ) : (
-            <div className="psb-pages-fusion" data-psb="pages-fusion-tree">
-              <div className="psb-pages-fusion-top">
-                <SurfaceCard>
-                  <div className="psb-pages-tree-card">
-                    <section className="psb-pages-tree-section">
-                      <div className="psb-pages-tree-sec-head">
-                        <span>{wb.navSectionTitle}</span>
-                        <span>{interpolate(wb.pageCountUnit, { count: navPages.length })}</span>
-                      </div>
-                      <ul className="psb-pages-tree-list">
-                        {navPages.map((page, index) => {
-                          const isSelected = selectedPage?.id === page.id;
-                          const isHome = page.kind === 'home';
-                          return (
-                            <li
-                              className={`psb-pages-tree-row${isSelected ? ' is-selected' : ''}`}
-                              key={page.id}
-                            >
-                              <button
-                                className="psb-pages-tree-select"
-                                onClick={() => setSelectedPageId(page.id)}
-                                type="button"
-                              >
-                                <span className="psb-pages-tree-name">{page.title}</span>
-                                {isHome ? <Badge tone="gold">{text.kindLabels.home}</Badge> : null}
-                              </button>
-                              {isHome ? null : (
-                                <div className="psb-pages-tree-ops">
-                                  <button
-                                    aria-label={`${wb.moveUpNav} ${page.title}`}
-                                    className="psb-button psb-button--subtle psb-button--sm"
-                                    disabled={
-                                      navBusy ||
-                                      index === 0 ||
-                                      (index === 1 && navPages[0]?.kind === 'home')
-                                    }
-                                    onClick={() => moveNavEntry(page.id, -1)}
-                                    type="button"
-                                  >
-                                    ↑
-                                  </button>
-                                  <button
-                                    aria-label={`${wb.moveDownNav} ${page.title}`}
-                                    className="psb-button psb-button--subtle psb-button--sm"
-                                    disabled={navBusy || index >= navPages.length - 1}
-                                    onClick={() => moveNavEntry(page.id, 1)}
-                                    type="button"
-                                  >
-                                    ↓
-                                  </button>
-                                  <button
-                                    aria-label={`${wb.removeFromNav} ${page.title}`}
-                                    className="psb-button psb-button--subtle psb-button--sm"
-                                    disabled={navBusy}
-                                    onClick={() => togglePageInNav(page, false)}
-                                    type="button"
-                                  >
-                                    {wb.removeFromNav}
-                                  </button>
-                                </div>
-                              )}
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </section>
-
-                    <section className="psb-pages-tree-section">
-                      <div className="psb-pages-tree-sec-head">
-                        <span>{wb.innerSectionTitle}</span>
-                        <span>{interpolate(wb.pageCountUnit, { count: innerPages.length })}</span>
-                      </div>
-                      <ul className="psb-pages-tree-list">
-                        {innerPages.map((page) => {
-                          const isSelected = selectedPage?.id === page.id;
-                          const incoming = linkGraph.incomingByPageId[page.id] ?? [];
-                          const isOrphan = linkGraph.orphanPageIds.includes(page.id);
-                          return (
-                            <li
-                              className={`psb-pages-tree-row${isSelected ? ' is-selected' : ''}`}
-                              key={page.id}
-                            >
-                              <button
-                                className="psb-pages-tree-select"
-                                onClick={() => setSelectedPageId(page.id)}
-                                type="button"
-                              >
-                                <span className="psb-pages-tree-name">{page.title}</span>
-                                {incoming.length > 0 ? (
-                                  <Badge tone="success">
-                                    {interpolate(wb.linkedFrom, {
-                                      title: incoming[0]?.fromPageTitle ?? '',
-                                    })}
-                                  </Badge>
-                                ) : isOrphan ? (
-                                  <Badge tone="warning">{wb.orphanBadge}</Badge>
-                                ) : null}
-                              </button>
+                            {isHome ? null : (
                               <div className="psb-pages-tree-ops">
                                 <button
-                                  aria-label={`${wb.putInNav} ${page.title}`}
-                                  className="psb-button psb-button--secondary psb-button--sm"
-                                  data-psb="page-put-in-nav"
-                                  disabled={navBusy}
-                                  onClick={() => togglePageInNav(page, true)}
+                                  aria-label={`${wb.moveUpNav} ${page.title}`}
+                                  className="psb-button psb-button--subtle psb-button--sm"
+                                  disabled={
+                                    pagesReadOnly ||
+                                    navBusy ||
+                                    index === 0 ||
+                                    (index === 1 && navPages[0]?.kind === 'home')
+                                  }
+                                  onClick={() => moveNavEntry(page.id, -1)}
                                   type="button"
                                 >
-                                  {wb.putInNav}
+                                  ↑
+                                </button>
+                                <button
+                                  aria-label={`${wb.moveDownNav} ${page.title}`}
+                                  className="psb-button psb-button--subtle psb-button--sm"
+                                  disabled={
+                                    pagesReadOnly || navBusy || index >= navPages.length - 1
+                                  }
+                                  onClick={() => moveNavEntry(page.id, 1)}
+                                  type="button"
+                                >
+                                  ↓
+                                </button>
+                                <button
+                                  aria-label={`${wb.removeFromNav} ${page.title}`}
+                                  className="psb-button psb-button--subtle psb-button--sm"
+                                  disabled={pagesReadOnly || navBusy}
+                                  onClick={() => togglePageInNav(page, false)}
+                                  type="button"
+                                >
+                                  {wb.removeFromNav}
                                 </button>
                               </div>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </section>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </section>
 
-                    {detailPresetPage === null ? null : (
-                      <div
-                        className="psb-pages-detail-anchor"
-                        data-psb="pages-detail-preset-anchor"
-                      >
-                        <div className="psb-pages-detail-anchor-info">
-                          <strong>{wb.detailPresetTitle}</strong>
-                          <span>{wb.detailPresetSub}</span>
-                        </div>
-                        <a
-                          className="psb-button psb-button--secondary psb-button--sm"
-                          href={pageEditorHash(detailPresetPage.id)}
-                        >
-                          {wb.detailPresetAction}
-                        </a>
-                      </div>
-                    )}
-                  </div>
-                </SurfaceCard>
-
-                {selectedPage === null ? null : (
-                  <SurfaceCard>
-                    <div className="psb-pages-inspector-card" data-psb="pages-link-summary">
-                      <div className="psb-pages-inspector-head">
-                        <div>
-                          <h3 className="psb-pages-inspector-title">{selectedPage.title}</h3>
-                          <span className="psb-editor-muted">
-                            {text.kindLabels[selectedPage.kind]} ·{' '}
-                            {activeAddresses[addressLocale]?.[selectedPage.id] ?? '—'}
-                          </span>
-                        </div>
-                        <a
-                          className="psb-button psb-button--primary psb-button--sm"
-                          href={pageEditorHash(selectedPage.id)}
-                        >
-                          {wb.editPageCta}
-                        </a>
-                      </div>
-
-                      <div className="psb-pages-inspector-block">
-                        <h4>{wb.incomingHeading}</h4>
-                        {navPages.some((p) => p.id === selectedPage.id) ? (
-                          <p className="psb-editor-muted">{wb.navSectionTitle}</p>
-                        ) : selectedIncoming.length === 0 ? (
-                          <InlineAlert tone="warning">{wb.incomingEmpty}</InlineAlert>
-                        ) : (
-                          <ul className="psb-pages-link-list">
-                            {selectedIncoming.map((item, idx) => (
-                              <li key={idx}>
-                                <span>{item.fromPageTitle}</span>
-                                <span className="psb-editor-muted">({item.sourceLabel})</span>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </div>
-
-                      <div className="psb-pages-inspector-block">
-                        <h4>{wb.outgoingHeading}</h4>
-                        {selectedOutgoing.length === 0 ? (
-                          <p className="psb-editor-muted">{wb.outgoingEmpty}</p>
-                        ) : (
-                          <ul className="psb-pages-link-list">
-                            {selectedOutgoing.map((link, idx) => (
-                              <li key={idx}>
-                                <Badge tone="neutral">{wb.targetTypeLabels[link.targetType]}</Badge>
-                                <span>{link.label}</span>
-                                <span className="psb-editor-muted">({link.sourceLabel})</span>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </div>
-
-                      <div className="psb-pages-inspector-block">
-                        <h4>{wb.quickStructureHeading}</h4>
-                        <div className="psb-pages-quick-grid">
-                          <label className="psb-pages-quick-field">
-                            <span>{text.pageSettings.parentLabel}</span>
-                            <select
-                              className="psb-input"
-                              disabled={navBusy}
-                              onChange={(event) => {
-                                const value = event.currentTarget.value;
-                                handleQuickStructure(selectedPage.id, {
-                                  parentId: value === '' ? null : value,
-                                });
-                              }}
-                              value={selectedPage.parentId ?? ''}
-                            >
-                              <option value="">{text.pageSettings.parentRoot}</option>
-                              {parentCandidates.map((candidate) => (
-                                <option key={candidate.id} value={candidate.id}>
-                                  {candidate.title}
-                                </option>
-                              ))}
-                            </select>
-                          </label>
-                          <div className="psb-pages-quick-order">
+                  <section className="psb-pages-tree-section">
+                    <div className="psb-pages-tree-sec-head">
+                      <span>{wb.innerSectionTitle}</span>
+                      <span>{interpolate(wb.pageCountUnit, { count: innerPages.length })}</span>
+                    </div>
+                    <ul className="psb-pages-tree-list">
+                      {innerTreeRows.map(({ page, depth }) => {
+                        const isSelected = selectedPage?.id === page.id;
+                        const incoming = linkGraph.incomingByPageId[page.id] ?? [];
+                        const isOrphan = linkGraph.orphanPageIds.includes(page.id);
+                        return (
+                          <li
+                            className={`psb-pages-tree-row${isSelected ? ' is-selected' : ''}`}
+                            data-depth={depth}
+                            key={page.id}
+                            style={depth > 0 ? { paddingLeft: `${10 + depth * 16}px` } : undefined}
+                          >
                             <button
-                              className="psb-button psb-button--secondary psb-button--sm"
-                              disabled={navBusy || siblingUpOrder === null}
-                              onClick={() => {
-                                if (siblingUpOrder !== null) {
-                                  handleQuickStructure(selectedPage.id, { order: siblingUpOrder });
-                                }
-                              }}
+                              className="psb-pages-tree-select"
+                              onClick={() => setSelectedPageId(page.id)}
                               type="button"
                             >
-                              {text.pageSettings.siblingMoveUp}
+                              <span className="psb-pages-tree-name">
+                                {depth > 0 ? '└ ' : ''}
+                                {page.title}
+                              </span>
+                              {incoming.length > 0 ? (
+                                <Badge tone="success">
+                                  {interpolate(wb.linkedFrom, {
+                                    title: incoming[0]?.fromPageTitle ?? '',
+                                  })}
+                                </Badge>
+                              ) : isOrphan ? (
+                                <Badge tone="warning">{wb.orphanBadge}</Badge>
+                              ) : null}
                             </button>
-                            <button
-                              className="psb-button psb-button--secondary psb-button--sm"
-                              disabled={navBusy || siblingDownOrder === null}
-                              onClick={() => {
-                                if (siblingDownOrder !== null) {
-                                  handleQuickStructure(selectedPage.id, {
-                                    order: siblingDownOrder,
-                                  });
-                                }
-                              }}
-                              type="button"
-                            >
-                              {text.pageSettings.siblingMoveDown}
-                            </button>
-                          </div>
-                        </div>
-                        {loadedLocales.map((locale) => {
-                          const key = `${selectedPage.id}:${locale}`;
-                          const savedAddr = activeAddresses[locale]?.[selectedPage.id] ?? '';
-                          const draftAddr = addressDrafts[key] ?? savedAddr;
-                          const changed = draftAddr !== savedAddr;
-                          return (
-                            <div className="psb-pages-quick-addr" key={locale}>
-                              <label>
-                                <span>
-                                  {interpolate(text.pageSettings.addressLabel, { locale })}
-                                </span>
-                                <AddressInput
-                                  disabled={navBusy}
-                                  onChange={(val) =>
-                                    setAddressDrafts((prev) => ({ ...prev, [key]: val }))
-                                  }
-                                  value={draftAddr}
-                                />
-                              </label>
+                            <div className="psb-pages-tree-ops">
                               <button
+                                aria-label={`${wb.putInNav} ${page.title}`}
                                 className="psb-button psb-button--secondary psb-button--sm"
-                                disabled={navBusy || !changed}
-                                onClick={() =>
-                                  handleQuickAddress(selectedPage.id, locale, draftAddr)
-                                }
+                                data-psb="page-put-in-nav"
+                                disabled={pagesReadOnly || navBusy}
+                                onClick={() => togglePageInNav(page, true)}
                                 type="button"
                               >
-                                {text.pageSettings.addressSave}
+                                {wb.putInNav}
                               </button>
                             </div>
-                          );
-                        })}
-                        {quickStatus === null ? null : (
-                          <p className="psb-editor-note" role="status">
-                            {quickStatus}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  </SurfaceCard>
-                )}
-              </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </section>
 
-              <SurfaceCard flush>
-                <WorkbenchTable columns={columns()} label={messages.nav.pages} rows={rows} />
+                  {detailPresetPage === null ? null : (
+                    <div className="psb-pages-detail-anchor" data-psb="pages-detail-preset-anchor">
+                      <div className="psb-pages-detail-anchor-info">
+                        <strong>{wb.detailPresetTitle}</strong>
+                        <span>{wb.detailPresetSub}</span>
+                      </div>
+                      <a
+                        className="psb-button psb-button--secondary psb-button--sm"
+                        href={pageEditorHash(detailPresetPage.id)}
+                      >
+                        {wb.detailPresetAction}
+                      </a>
+                    </div>
+                  )}
+                </div>
               </SurfaceCard>
+
+              {selectedPage === null ? null : (
+                <SurfaceCard>
+                  <div className="psb-pages-inspector-card" data-psb="pages-link-summary">
+                    <div className="psb-pages-inspector-head">
+                      <div>
+                        <h3 className="psb-pages-inspector-title">{selectedPage.title}</h3>
+                        <span className="psb-editor-muted">
+                          {text.kindLabels[selectedPage.kind]} ·{' '}
+                          {activeAddresses[addressLocale]?.[selectedPage.id] ?? '—'}
+                        </span>
+                      </div>
+                      <a
+                        className="psb-button psb-button--primary psb-button--sm"
+                        href={pageEditorHash(selectedPage.id)}
+                      >
+                        {wb.editPageCta}
+                      </a>
+                    </div>
+
+                    <div className="psb-pages-inspector-block">
+                      <h4>{wb.incomingHeading}</h4>
+                      {navPages.some((p) => p.id === selectedPage.id) ? (
+                        <p className="psb-editor-muted">{wb.navSectionTitle}</p>
+                      ) : selectedIncoming.length === 0 ? (
+                        <InlineAlert tone="warning">{wb.incomingEmpty}</InlineAlert>
+                      ) : (
+                        <ul className="psb-pages-link-list">
+                          {selectedIncoming.map((item, idx) => (
+                            <li key={idx}>
+                              <span>{item.fromPageTitle}</span>
+                              <span className="psb-editor-muted">({item.sourceLabel})</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+
+                    <div className="psb-pages-inspector-block">
+                      <h4>{wb.outgoingHeading}</h4>
+                      {selectedOutgoing.length === 0 ? (
+                        <p className="psb-editor-muted">{wb.outgoingEmpty}</p>
+                      ) : (
+                        <ul className="psb-pages-link-list">
+                          {selectedOutgoing.map((link, idx) => (
+                            <li key={idx}>
+                              <Badge tone="neutral">{wb.targetTypeLabels[link.targetType]}</Badge>
+                              <span>{link.label}</span>
+                              <span className="psb-editor-muted">({link.sourceLabel})</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+
+                    <div className="psb-pages-inspector-block">
+                      <h4>{wb.quickStructureHeading}</h4>
+                      <div className="psb-pages-quick-grid">
+                        <label className="psb-pages-quick-field">
+                          <span>{text.pageSettings.parentLabel}</span>
+                          <select
+                            className="psb-input"
+                            disabled={pagesReadOnly || navBusy}
+                            onChange={(event) => {
+                              const value = event.currentTarget.value;
+                              handleQuickStructure(selectedPage.id, {
+                                parentId: value === '' ? null : value,
+                              });
+                            }}
+                            value={selectedPage.parentId ?? ''}
+                          >
+                            <option value="">{text.pageSettings.parentRoot}</option>
+                            {parentCandidates.map((candidate) => (
+                              <option key={candidate.id} value={candidate.id}>
+                                {candidate.title}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <div className="psb-pages-quick-order">
+                          <button
+                            className="psb-button psb-button--secondary psb-button--sm"
+                            disabled={pagesReadOnly || navBusy || siblingUpOrder === null}
+                            onClick={() => {
+                              if (siblingUpOrder !== null) {
+                                handleQuickStructure(selectedPage.id, { order: siblingUpOrder });
+                              }
+                            }}
+                            type="button"
+                          >
+                            {text.pageSettings.siblingMoveUp}
+                          </button>
+                          <button
+                            className="psb-button psb-button--secondary psb-button--sm"
+                            disabled={pagesReadOnly || navBusy || siblingDownOrder === null}
+                            onClick={() => {
+                              if (siblingDownOrder !== null) {
+                                handleQuickStructure(selectedPage.id, {
+                                  order: siblingDownOrder,
+                                });
+                              }
+                            }}
+                            type="button"
+                          >
+                            {text.pageSettings.siblingMoveDown}
+                          </button>
+                        </div>
+                      </div>
+                      {loadedLocales.map((locale) => {
+                        const key = `${selectedPage.id}:${locale}`;
+                        const savedAddr = activeAddresses[locale]?.[selectedPage.id] ?? '';
+                        const draftAddr = addressDrafts[key] ?? savedAddr;
+                        const changed = draftAddr !== savedAddr;
+                        return (
+                          <div className="psb-pages-quick-addr" key={locale}>
+                            <label>
+                              <span>{interpolate(text.pageSettings.addressLabel, { locale })}</span>
+                              <AddressInput
+                                disabled={pagesReadOnly || navBusy}
+                                onChange={(val) =>
+                                  setAddressDrafts((prev) => ({ ...prev, [key]: val }))
+                                }
+                                value={draftAddr}
+                              />
+                            </label>
+                            <button
+                              className="psb-button psb-button--secondary psb-button--sm"
+                              disabled={pagesReadOnly || navBusy || !changed}
+                              onClick={() => handleQuickAddress(selectedPage.id, locale, draftAddr)}
+                              type="button"
+                            >
+                              {text.pageSettings.addressSave}
+                            </button>
+                          </div>
+                        );
+                      })}
+                      {quickStatus === null ? null : (
+                        <p className="psb-editor-note" role="status">
+                          {quickStatus}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </SurfaceCard>
+              )}
             </div>
-          )}
+
+            <SurfaceCard flush>
+              <WorkbenchTable columns={columns()} label={messages.nav.pages} rows={rows} />
+            </SurfaceCard>
+          </div>
         </>
       )}
       {duplicatedId === null ? null : (

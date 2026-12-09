@@ -112,6 +112,10 @@ export interface PageOutgoingLink {
   readonly url?: string;
   readonly label: string;
   readonly sourceLabel: string;
+  readonly linkOrigin?: 'blockLink' | 'links' | 'works' | 'v1-catalog';
+  readonly blockInstanceId?: string;
+  readonly slotName?: string;
+  readonly entryIndex?: number;
 }
 
 export interface PageIncomingLink {
@@ -124,6 +128,51 @@ export interface PageIncomingLink {
 export interface PageLinkGraph {
   readonly incomingByPageId: Readonly<Record<string, readonly PageIncomingLink[]>>;
   readonly orphanPageIds: readonly string[];
+}
+
+export interface PageTreeRow {
+  readonly page: PageSummaryView;
+  readonly depth: number;
+}
+
+/** 非首页与非详情预设才允许删除。 */
+export function canOfferDeletePage(page: Pick<PageSummaryView, 'kind'>): boolean {
+  return page.kind !== 'home' && page.kind !== 'detail-preset';
+}
+
+/**
+ * 将同组页面按 parentId 折叠缩进成树序（cycle-safe，最多 4 层缩进）。
+ * 若某子页的父页不在此组（例如父页在顶部菜单而子页在内页），按深度 0 兜底呈现。
+ */
+export function orderPagesAsTree(pages: readonly PageSummaryView[]): readonly PageTreeRow[] {
+  const inGroup = new Set(pages.map((p) => p.id));
+  const childrenMap = new Map<string | null, PageSummaryView[]>();
+  for (const p of pages) {
+    const parent =
+      p.parentId !== null && inGroup.has(p.parentId) && p.parentId !== p.id ? p.parentId : null;
+    const bucket = childrenMap.get(parent) ?? [];
+    bucket.push(p);
+    childrenMap.set(parent, bucket);
+  }
+  const result: PageTreeRow[] = [];
+  const visited = new Set<string>();
+  const visit = (parentId: string | null, depth: number): void => {
+    const siblings = childrenMap.get(parentId) ?? [];
+    for (const node of siblings) {
+      if (visited.has(node.id)) continue;
+      visited.add(node.id);
+      result.push({ page: node, depth: Math.min(depth, 4) });
+      visit(node.id, depth + 1);
+    }
+  };
+  visit(null, 0);
+  // 防御环路遗漏
+  for (const node of pages) {
+    if (!visited.has(node.id)) {
+      result.push({ page: node, depth: 0 });
+    }
+  }
+  return result;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -218,6 +267,8 @@ export function extractOutgoingLinksFromFrontmatter(
     for (const rawBlock of layout['blocks']) {
       if (!isRecord(rawBlock)) continue;
       const blockId = typeof rawBlock['blockId'] === 'string' ? rawBlock['blockId'] : 'block';
+      const instanceId =
+        typeof rawBlock['instanceId'] === 'string' ? rawBlock['instanceId'] : undefined;
       const params = isRecord(rawBlock['params']) ? rawBlock['params'] : {};
       const headerTitle =
         typeof params['headerTitle'] === 'string' && params['headerTitle'].trim() !== ''
@@ -227,16 +278,20 @@ export function extractOutgoingLinksFromFrontmatter(
       if (rawBlock['blockLink'] !== undefined) {
         const direct = linkFromTarget(rawBlock['blockLink'], '', headerTitle, pagesById, worksById);
         if (direct !== null) {
-          out.push(direct);
+          out.push({
+            ...direct,
+            linkOrigin: 'blockLink',
+            ...(instanceId === undefined ? {} : { blockInstanceId: instanceId }),
+          });
         }
       }
 
       const bindings = isRecord(rawBlock['bindings']) ? rawBlock['bindings'] : {};
-      for (const binding of Object.values(bindings)) {
+      for (const [slotName, binding] of Object.entries(bindings)) {
         if (!isRecord(binding)) continue;
         if (binding['type'] === 'links' && Array.isArray(binding['entries'])) {
-          for (const entry of binding['entries']) {
-            if (!isRecord(entry)) continue;
+          binding['entries'].forEach((entry, entryIndex) => {
+            if (!isRecord(entry)) return;
             const entryLabel = pickLocalizedText(entry['label'], locale);
             const parsed = linkFromTarget(
               entry['target'],
@@ -246,9 +301,15 @@ export function extractOutgoingLinksFromFrontmatter(
               worksById,
             );
             if (parsed !== null) {
-              out.push(parsed);
+              out.push({
+                ...parsed,
+                linkOrigin: 'links',
+                ...(instanceId === undefined ? {} : { blockInstanceId: instanceId }),
+                slotName,
+                entryIndex,
+              });
             }
-          }
+          });
         } else if (binding['type'] === 'works' && Array.isArray(binding['workIds'])) {
           for (const workId of binding['workIds']) {
             if (typeof workId !== 'string') continue;
@@ -258,6 +319,9 @@ export function extractOutgoingLinksFromFrontmatter(
               targetId: workId,
               label: work?.title || workId,
               sourceLabel: headerTitle,
+              linkOrigin: 'works',
+              ...(instanceId === undefined ? {} : { blockInstanceId: instanceId }),
+              slotName,
             });
           }
         }
@@ -287,6 +351,7 @@ export function extractOutgoingLinksFromFrontmatter(
               targetId: target['pageId'],
               label: entryTitle || targetPage?.title || target['pageId'],
               sourceLabel: entryTitle || '目录条目',
+              linkOrigin: 'v1-catalog',
             });
           }
         }
@@ -296,15 +361,22 @@ export function extractOutgoingLinksFromFrontmatter(
   return out;
 }
 
-/** 计算全站页面入向引用与无入口孤岛页面。 */
+/**
+ * 计算全站页面入向引用与无入口孤岛页面。
+ * 使用全图 BFS（从首页与顶部菜单中的在架页面出发，经页面/锚点出边可达传播），
+ * 可识别脱离主循环的独立孤立环路（例如 A ⇄ B）。自动排除 `detail-preset` 与 `withdrawn`。
+ */
 export function computePageLinkGraph(
   pages: readonly PageSummaryView[],
   navigation: ProjectView['navigation'] | undefined,
   outgoingByPageId: Readonly<Record<string, readonly PageOutgoingLink[]>>,
 ): PageLinkGraph {
+  const pagesById = new Map(pages.map((page) => [page.id, page] as const));
   const incomingMap = new Map<string, PageIncomingLink[]>();
+  const outEdgeMap = new Map<string, Set<string>>();
   for (const page of pages) {
     incomingMap.set(page.id, []);
+    outEdgeMap.set(page.id, new Set());
   }
   for (const fromPage of pages) {
     const outgoing = outgoingByPageId[fromPage.id] ?? [];
@@ -323,13 +395,51 @@ export function computePageLinkGraph(
             label: link.label,
           });
         }
+        if (!fromPage.withdrawn) {
+          const targetPage = pagesById.get(link.targetId);
+          if (
+            targetPage !== undefined &&
+            !targetPage.withdrawn &&
+            targetPage.kind !== 'detail-preset'
+          ) {
+            outEdgeMap.get(fromPage.id)?.add(link.targetId);
+          }
+        }
       }
     }
   }
 
-  const { innerPages } = partitionPages1Plus2(pages, navigation);
+  const { navPages, innerPages } = partitionPages1Plus2(pages, navigation);
+  const visited = new Set<string>();
+  const queue: string[] = [];
+
+  for (const page of pages) {
+    if (page.kind === 'home' && !page.withdrawn && !visited.has(page.id)) {
+      visited.add(page.id);
+      queue.push(page.id);
+    }
+  }
+  for (const navPage of navPages) {
+    if (!navPage.withdrawn && !visited.has(navPage.id)) {
+      visited.add(navPage.id);
+      queue.push(navPage.id);
+    }
+  }
+
+  let head = 0;
+  while (head < queue.length) {
+    const cur = queue[head]!;
+    head += 1;
+    for (const nextId of outEdgeMap.get(cur) ?? []) {
+      if (!visited.has(nextId)) {
+        visited.add(nextId);
+        queue.push(nextId);
+      }
+    }
+  }
+
   const orphanPageIds = innerPages
-    .filter((page) => !page.withdrawn && (incomingMap.get(page.id) ?? []).length === 0)
+    .filter((page) => !page.withdrawn && page.kind !== 'detail-preset' && !visited.has(page.id))
     .map((page) => page.id);
 
   const incomingByPageId: Record<string, readonly PageIncomingLink[]> = {};
@@ -398,26 +508,406 @@ export interface BoardNodePosition {
   readonly y: number;
 }
 
-/** 为动线白板计算整齐的默认卡片坐标（顶栏一行 + 内页一行）。 */
+/** 为动线白板计算整齐的默认卡片坐标（首页 + 顶栏第一行，独立内页第二行；动态留足行间距防止压卡）。 */
 export function computeDefaultBoardPositions(
   navPages: readonly PageSummaryView[],
   innerPages: readonly PageSummaryView[],
+  cardSizes?: Readonly<Record<string, { readonly width: number; readonly height: number }>>,
 ): Readonly<Record<string, BoardNodePosition>> {
   const positions: Record<string, BoardNodePosition> = {};
+  const homePage =
+    navPages.find((page) => page.kind === 'home') ??
+    innerPages.find((page) => page.kind === 'home');
+  const topRowPages = [
+    ...(homePage === undefined ? [] : [homePage]),
+    ...navPages.filter((page) => page.kind !== 'home'),
+  ];
+  const lowerRowPages = innerPages.filter((page) => page.kind !== 'home');
+
   const navCols = 4;
-  navPages.forEach((page, index) => {
+  topRowPages.forEach((page, index) => {
     positions[page.id] = {
-      x: 32 + (index % navCols) * 260,
-      y: 112 + Math.floor(index / navCols) * 210,
+      x: 24 + (index % navCols) * 296,
+      y: 176 + Math.floor(index / navCols) * 300,
     };
   });
-  const navRows = Math.max(1, Math.ceil(navPages.length / navCols));
-  const innerBaseY = 112 + navRows * 240;
-  innerPages.forEach((page, index) => {
+
+  let maxTopBottom = 176 + 236;
+  for (const page of topRowPages) {
+    const pos = positions[page.id];
+    if (pos === undefined) continue;
+    const h = cardSizes?.[page.id]?.height ?? 236;
+    maxTopBottom = Math.max(maxTopBottom, pos.y + h);
+  }
+  const innerBaseY = Math.max(488, maxTopBottom + 84);
+  lowerRowPages.forEach((page, index) => {
     positions[page.id] = {
-      x: 80 + (index % 3) * 290,
-      y: innerBaseY + Math.floor(index / 3) * 210,
+      x: 48 + (index % 3) * 304,
+      y: innerBaseY + Math.floor(index / 3) * 290,
     };
   });
   return positions;
+}
+
+export interface BoardCardRect {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+export interface BoardCurveGeometry {
+  readonly path: string;
+  readonly x1: number;
+  readonly y1: number;
+  readonly x2: number;
+  readonly y2: number;
+  readonly midX: number;
+  readonly midY: number;
+  readonly isLeftward: boolean;
+}
+
+/**
+ * 计算白板连线 SVG 三次贝塞尔路径与精确中点（t = 0.5）。
+ * 重点修复：当终点卡片在起点左侧或与起点水平重叠时，向外（上方/下方）绕弧，
+ * 严禁直线横穿卡片内部文字。
+ */
+export function computeBoardCurvePath(
+  from: BoardCardRect,
+  to: BoardCardRect,
+  slotIndex = 0,
+  totalSlots = 1,
+): BoardCurveGeometry {
+  const safeTotal = Math.max(1, totalSlots);
+  const fraction = (slotIndex + 1) / (safeTotal + 1);
+  const x1 = from.x + from.width;
+  const y1 =
+    from.y + Math.max(46, Math.min(from.height - 20, from.height * (0.42 + fraction * 0.42)));
+  const x2 = to.x;
+  const y2 = to.y + Math.max(32, Math.min(to.height - 24, 44 + ((slotIndex % 3) - 1) * 18));
+
+  const horizontalGap = x2 - x1;
+  const isLeftward = horizontalGap < 36;
+  const isCrossRow = Math.abs(from.y - to.y) >= 120;
+  const isSameRowHop = !isCrossRow && horizontalGap >= 220;
+
+  let c1x: number;
+  let c1y: number;
+  let c2x: number;
+  let c2y: number;
+
+  if (!isCrossRow && !isLeftward && !isSameRowHop) {
+    const dx = Math.max(14, horizontalGap * 0.44);
+    c1x = x1 + dx;
+    c1y = y1;
+    c2x = x2 - dx;
+    c2y = y2;
+  } else if (isCrossRow && !isLeftward && horizontalGap < 220) {
+    const dx = Math.max(24, horizontalGap * 0.44);
+    c1x = x1 + dx;
+    c1y = y1;
+    c2x = x2 - dx;
+    c2y = y2;
+  } else if (isSameRowHop) {
+    // 同行跨卡跳跃（如卡 0 连向卡 2）：保持在顶栏 Hub 下方与卡片顶边之间外绕，不切卡片也不压 Hub
+    const laneOffset = 28 + (slotIndex % 3) * 14;
+    const goAbove = Math.min(from.y, to.y) >= 136;
+    const targetArcY = goAbove
+      ? Math.min(from.y, to.y) - laneOffset
+      : Math.max(from.y + from.height, to.y + to.height) + laneOffset;
+    const cY = (targetArcY - 0.125 * (y1 + y2)) / 0.75;
+    const extendX = Math.min(96, horizontalGap * 0.24);
+    c1x = x1 + extendX;
+    c1y = cY;
+    c2x = x2 - extendX;
+    c2y = cY;
+  } else if (isCrossRow) {
+    // 跨行往左回连或跨多列斜向跳转：沿上下两行之间的空白水平走廊穿行
+    const upper = from.y < to.y ? from : to;
+    const lower = from.y < to.y ? to : from;
+    const upperBottom = upper.y + upper.height;
+    const lowerTop = lower.y;
+    const laneShift = ((slotIndex % 3) - 1) * 14;
+    const targetCorridorY =
+      lowerTop - upperBottom >= 24
+        ? (upperBottom + lowerTop) / 2 + laneShift
+        : Math.max(upperBottom, lower.y + lower.height) + 52 + (slotIndex % 3) * 18;
+    const cY = (targetCorridorY - 0.125 * (y1 + y2)) / 0.75;
+    const extendX = isLeftward
+      ? Math.max(56, Math.min(115, Math.abs(horizontalGap) * 0.22 + 52))
+      : Math.min(115, horizontalGap * 0.24);
+    c1x = x1 + extendX;
+    c1y = cY;
+    c2x = x2 - extendX;
+    c2y = cY;
+  } else {
+    // 同行往左回连：根据所在行位置向下或向上绕过卡片外框
+    const goBelow = from.y >= 300 || Math.min(from.y, to.y) < 136;
+    const laneOffset = (goBelow ? 84 : 48) + (slotIndex % 3) * 20;
+    const targetArcY = goBelow
+      ? Math.max(from.y + from.height, to.y + to.height) + laneOffset
+      : Math.min(from.y, to.y) - laneOffset;
+    const cY = (targetArcY - 0.125 * (y1 + y2)) / 0.75;
+    const extendX = Math.max(60, Math.min(120, Math.abs(horizontalGap) * 0.24 + 56));
+    c1x = x1 + extendX;
+    c1y = cY;
+    c2x = x2 - extendX;
+    c2y = cY;
+  }
+
+  // 三次贝塞尔 B(0.5) = 0.125*P0 + 0.375*P1 + 0.375*P2 + 0.125*P3
+  const midX = 0.125 * x1 + 0.375 * c1x + 0.375 * c2x + 0.125 * x2;
+  const midY = 0.125 * y1 + 0.375 * c1y + 0.375 * c2y + 0.125 * y2;
+
+  return {
+    path: `M ${Math.round(x1)} ${Math.round(y1)} C ${Math.round(c1x)} ${Math.round(c1y)}, ${Math.round(c2x)} ${Math.round(c2y)}, ${Math.round(x2)} ${Math.round(y2)}`,
+    x1,
+    y1,
+    x2,
+    y2,
+    midX,
+    midY,
+    isLeftward,
+  };
+}
+
+export function computeBoardCanvasBounds(
+  positions: Readonly<Record<string, BoardNodePosition>>,
+  cardSizes: Readonly<Record<string, { readonly width: number; readonly height: number }>> = {},
+  minWidth = 1040,
+  minHeight = 620,
+): { readonly width: number; readonly height: number } {
+  let maxX = minWidth;
+  let maxY = minHeight;
+  for (const [id, pos] of Object.entries(positions)) {
+    const size = cardSizes[id];
+    const w = size?.width ?? 244;
+    const h = size?.height ?? 184;
+    maxX = Math.max(maxX, pos.x + w + 140);
+    maxY = Math.max(maxY, pos.y + h + 140);
+  }
+  return { width: Math.ceil(maxX), height: Math.ceil(maxY) };
+}
+
+export interface BoardSourceSlotSpec {
+  readonly blockInstanceId?: string;
+  readonly linkOrigin?: 'blockLink' | 'links';
+  readonly slotName?: string;
+  readonly entryIndex?: number;
+}
+
+export type FrontmatterLinkMutationResult =
+  | { readonly ok: true; readonly layout: Record<string, unknown> }
+  | {
+      readonly ok: false;
+      readonly reason: 'self-link' | 'no-layout' | 'non-page-occupied' | 'no-available-slot';
+    };
+
+/**
+ * 把起点页面 frontmatter 的指定槽位（或空余链接槽位）指向目标页面；
+ * 绝不静默覆写既有的非页面目标（work / external / block-anchor）。
+ */
+export function linkPageFrontmatterTarget(
+  frontmatter: Readonly<Record<string, unknown>>,
+  fromPageId: string,
+  targetPageId: string,
+  targetTitle: string,
+  locale: string,
+  sourceSlot?: BoardSourceSlotSpec,
+): FrontmatterLinkMutationResult {
+  if (fromPageId === targetPageId) {
+    return { ok: false, reason: 'self-link' };
+  }
+  const rawLayout = frontmatter['layout'];
+  if (!isRecord(rawLayout) || !Array.isArray(rawLayout['blocks'])) {
+    return { ok: false, reason: 'no-layout' };
+  }
+
+  const nextBlocks = structuredClone(rawLayout['blocks']) as Record<string, unknown>[];
+
+  const isPageTarget = (target: unknown): boolean => isRecord(target) && target['type'] === 'page';
+
+  // 1) 若明确选中了某一槽位圆点
+  if (sourceSlot?.blockInstanceId !== undefined) {
+    const block = nextBlocks.find((b) => b['instanceId'] === sourceSlot.blockInstanceId);
+    if (block !== undefined) {
+      if (sourceSlot.linkOrigin === 'blockLink') {
+        const cur = block['blockLink'];
+        if (cur !== undefined && !isPageTarget(cur)) {
+          return { ok: false, reason: 'non-page-occupied' };
+        }
+        block['clickAction'] = 'link';
+        block['blockLink'] = { type: 'page', pageId: targetPageId };
+        return { ok: true, layout: { ...rawLayout, blocks: nextBlocks } };
+      }
+      if (
+        sourceSlot.linkOrigin === 'links' &&
+        sourceSlot.slotName !== undefined &&
+        isRecord(block['bindings'])
+      ) {
+        const slot = block['bindings'][sourceSlot.slotName];
+        if (isRecord(slot) && slot['type'] === 'links' && Array.isArray(slot['entries'])) {
+          const entries = slot['entries'] as Record<string, unknown>[];
+          const idx = sourceSlot.entryIndex;
+          if (idx !== undefined && idx >= 0 && idx < entries.length) {
+            const existing = entries[idx]!;
+            if (existing['target'] !== undefined && !isPageTarget(existing['target'])) {
+              return { ok: false, reason: 'non-page-occupied' };
+            }
+            existing['target'] = { type: 'page', pageId: targetPageId };
+            return { ok: true, layout: { ...rawLayout, blocks: nextBlocks } };
+          }
+          entries.push({
+            label: { [locale]: targetTitle },
+            target: { type: 'page', pageId: targetPageId },
+            role: 'primary',
+          });
+          return { ok: true, layout: { ...rawLayout, blocks: nextBlocks } };
+        }
+      }
+    }
+  }
+
+  // 2) 未指定具体槽位或兜底：优先往第一个带 `links` 槽位的板块追加（若尚无指向同一页面）
+  for (const block of nextBlocks) {
+    const bindings = block['bindings'];
+    if (!isRecord(bindings)) continue;
+    for (const slot of Object.values(bindings)) {
+      if (isRecord(slot) && slot['type'] === 'links' && Array.isArray(slot['entries'])) {
+        const entries = slot['entries'] as Record<string, unknown>[];
+        const dup = entries.some(
+          (entry) =>
+            isRecord(entry['target']) &&
+            entry['target']['type'] === 'page' &&
+            entry['target']['pageId'] === targetPageId,
+        );
+        if (!dup) {
+          entries.push({
+            label: { [locale]: targetTitle },
+            target: { type: 'page', pageId: targetPageId },
+            role: 'primary',
+          });
+        }
+        return { ok: true, layout: { ...rawLayout, blocks: nextBlocks } };
+      }
+    }
+  }
+
+  // 3) 其次找一个未占用的 blockLink 槽位（不覆写既有非页面 / 他页跳转）
+  let hadOccupiedNonPage = false;
+  for (const block of nextBlocks) {
+    const existing = block['blockLink'];
+    if (existing === undefined) {
+      block['clickAction'] = 'link';
+      block['blockLink'] = { type: 'page', pageId: targetPageId };
+      return { ok: true, layout: { ...rawLayout, blocks: nextBlocks } };
+    }
+    if (!isPageTarget(existing)) {
+      hadOccupiedNonPage = true;
+    }
+  }
+
+  return { ok: false, reason: hadOccupiedNonPage ? 'non-page-occupied' : 'no-available-slot' };
+}
+
+/** 从页面 frontmatter 精确摘除一条已知出口跳转（供白板连线中点 `×` 取消跳转）。 */
+export function unlinkPageFrontmatterTarget(
+  frontmatter: Readonly<Record<string, unknown>>,
+  link: PageOutgoingLink,
+): { readonly ok: true; readonly layout: Record<string, unknown> } | { readonly ok: false } {
+  const rawLayout = frontmatter['layout'];
+  if (!isRecord(rawLayout) || !Array.isArray(rawLayout['blocks'])) {
+    return { ok: false };
+  }
+  const nextBlocks = structuredClone(rawLayout['blocks']) as Record<string, unknown>[];
+  const block =
+    link.blockInstanceId !== undefined
+      ? nextBlocks.find((b) => b['instanceId'] === link.blockInstanceId)
+      : nextBlocks.find((b) => {
+          if (link.linkOrigin === 'blockLink') {
+            return isRecord(b['blockLink']) && b['blockLink']['pageId'] === link.targetId;
+          }
+          return false;
+        });
+
+  if (block === undefined) {
+    return { ok: false };
+  }
+
+  if (link.linkOrigin === 'blockLink') {
+    delete block['blockLink'];
+    if (block['clickAction'] === 'link') {
+      delete block['clickAction'];
+    }
+    return { ok: true, layout: { ...rawLayout, blocks: nextBlocks } };
+  }
+
+  if (link.linkOrigin === 'links' && link.slotName !== undefined && isRecord(block['bindings'])) {
+    const slot = block['bindings'][link.slotName];
+    if (isRecord(slot) && slot['type'] === 'links' && Array.isArray(slot['entries'])) {
+      const entries = slot['entries'] as Record<string, unknown>[];
+      const idx =
+        link.entryIndex !== undefined && link.entryIndex >= 0 && link.entryIndex < entries.length
+          ? link.entryIndex
+          : entries.findIndex(
+              (entry) => isRecord(entry['target']) && entry['target']['pageId'] === link.targetId,
+            );
+      if (idx >= 0) {
+        entries.splice(idx, 1);
+        return { ok: true, layout: { ...rawLayout, blocks: nextBlocks } };
+      }
+    }
+  }
+
+  return { ok: false };
+}
+
+const BOARD_LAYOUT_PREFIX = 'psb.board.layout.v1.';
+
+export function readBoardPositions(
+  siteKey: string,
+): Readonly<Record<string, BoardNodePosition>> | null {
+  try {
+    if (typeof window === 'undefined' || typeof window.localStorage === 'undefined') {
+      return null;
+    }
+    const raw = window.localStorage.getItem(BOARD_LAYOUT_PREFIX + siteKey);
+    if (raw === null) return null;
+    const parsed = JSON.parse(raw) as unknown;
+    if (!isRecord(parsed)) return null;
+    const out: Record<string, BoardNodePosition> = {};
+    for (const [k, v] of Object.entries(parsed)) {
+      if (isRecord(v) && typeof v['x'] === 'number' && typeof v['y'] === 'number') {
+        out[k] = { x: Math.max(12, Math.round(v['x'])), y: Math.max(12, Math.round(v['y'])) };
+      }
+    }
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+export function writeBoardPositions(
+  siteKey: string,
+  positions: Readonly<Record<string, BoardNodePosition>>,
+): void {
+  try {
+    if (typeof window === 'undefined' || typeof window.localStorage === 'undefined') {
+      return;
+    }
+    window.localStorage.setItem(BOARD_LAYOUT_PREFIX + siteKey, JSON.stringify(positions));
+  } catch {
+    // 隐私模式或超配额静默忽略，仅本地布局偏好
+  }
+}
+
+export function clearBoardPositions(siteKey: string): void {
+  try {
+    if (typeof window === 'undefined' || typeof window.localStorage === 'undefined') {
+      return;
+    }
+    window.localStorage.removeItem(BOARD_LAYOUT_PREFIX + siteKey);
+  } catch {
+    // 忽略
+  }
 }
