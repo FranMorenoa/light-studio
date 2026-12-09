@@ -1,0 +1,217 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "layout-asymmetric-pair",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "大留白非对称双帧对望",
+    "en-US": "Asymmetric Quiet Diptych"
+  },
+  "description": {
+    "zh-CN": "12 栏宽阔负空间画布：一巨一小双帧错位对望，以导读手记承担中间停顿",
+    "en-US": "12-column negative-space canvas staging a dominant plate opposite a small offset echo"
+  },
+  "category": "editorial-layout",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/layout-asymmetric-pair/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "4d482e99bd66c0e66a52fd424998a236ed5567c70d40187642cc71bf9bb58ca9",
+      "style.css": "8d08eec2e86e8276a6aca6267016975a6b7fe3f295552b1e4ff562a17a09d857"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "essay",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "4d482e99bd66c0e66a52fd424998a236ed5567c70d40187642cc71bf9bb58ca9",
+          "bytes": 638
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "8d08eec2e86e8276a6aca6267016975a6b7fe3f295552b1e4ff562a17a09d857",
+          "bytes": 4742
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-asymmetric-folio",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "balance": {
+            "type": "enum",
+            "values": ["heavy-left", "light-left"],
+            "default": "heavy-left",
+            "title": {
+              "zh-CN": "主辅视觉重心",
+              "en-US": "Weight balance"
+            },
+            "description": {
+              "zh-CN": "切换左重右轻或左轻右重非对称平衡"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "spaceRhythm": {
+            "type": "enum",
+            "values": ["airy", "tight"],
+            "default": "airy",
+            "title": {
+              "zh-CN": "负空间呼吸尺度",
+              "en-US": "Space rhythm"
+            },
+            "description": {
+              "zh-CN": "控制双帧与肩部文案之间的留白跨度"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示双帧图注",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "在主幅与呼应小幅下方展示图注与参数"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 2,
+          "maxItems": 2,
+          "recommendedRange": [2, 2],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-asymmetric-folio"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "8a7d79fae86f47f821d5cc2456618322a7a412f0d98a8826e5350ea79c41b3d1"
+}

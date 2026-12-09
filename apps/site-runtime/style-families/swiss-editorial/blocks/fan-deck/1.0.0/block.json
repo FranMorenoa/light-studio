@@ -1,0 +1,197 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "fan-deck",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "暗房片叠抽选台",
+    "en-US": "Tactile Darkroom Print Stack"
+  },
+  "description": {
+    "zh-CN": "模拟暗房工作台散落片叠与微错位边角，悬停逐张拨散显露墙签",
+    "en-US": "Tactile angled darkroom print deck fanning cleanly outward on hover and focus"
+  },
+  "category": "fan",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/fan-deck/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "9c1a74cdee471c59599967c0d3446f7213f0cba16c972549cb1a6e11de9e61a1",
+      "style.css": "ac076f10994d358f8d0b1286916b73b51d7fc6cebf6f717c70b95f3519d388d2"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "9c1a74cdee471c59599967c0d3446f7213f0cba16c972549cb1a6e11de9e61a1",
+          "bytes": 599
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "ac076f10994d358f8d0b1286916b73b51d7fc6cebf6f717c70b95f3519d388d2",
+          "bytes": 5303
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-floating-index-tag",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "deckSpread": {
+            "type": "enum",
+            "values": ["tight", "fanned"],
+            "default": "fanned",
+            "title": {
+              "zh-CN": "片叠散开度",
+              "en-US": "Stack splay"
+            },
+            "description": {
+              "zh-CN": "调节桌面片叠的错落角度与散开张力",
+              "en-US": "Angular splay across the print deck cards"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示暗房墙签",
+              "en-US": "Show deck placard"
+            },
+            "description": {
+              "zh-CN": "在每张暗房散片底部保留编号与铭文",
+              "en-US": "Show index and caption under each stacked plate"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 5,
+          "maxItems": 8,
+          "recommendedRange": [3, 8],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-floating-index-tag"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "5abac616c8c9035634f4d0499eaaab7174f3a33de88e4714a58a3d79f573312b"
+}

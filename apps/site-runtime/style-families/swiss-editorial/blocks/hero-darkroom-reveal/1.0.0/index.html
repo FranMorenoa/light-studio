@@ -1,0 +1,26 @@
+<div class="se-root se-hero-darkroom-reveal" data-psb-lockup="self">
+  <div class="se-hdr-stage">
+    <div class="se-hdr-backdrop">
+      {{#items}}
+      <figure class="se-plate se-hdr-plate">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+        <figcaption class="se-hdr-dock" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+    <header class="se-hdr-center" data-psb-omit-empty>
+      <p class="se-kicker se-hdr-kicker" data-psb-omit-empty>{{text.kicker}}</p>
+      <h1 class="se-title se-hdr-title" data-psb-omit-empty>{{text.title}}</h1>
+      <p class="se-subtitle se-hdr-lead" data-psb-omit-empty>{{text.subtitle}}</p>
+      <div class="se-actions se-hdr-acts" data-psb-omit-empty>
+        {{#links.actions}}
+        <a class="psb-btn se-cta" data-role="{{link.role}}" href="{{link.href}}">{{link.label}}</a>
+        {{/links.actions}}
+      </div>
+    </header>
+  </div>
+</div>

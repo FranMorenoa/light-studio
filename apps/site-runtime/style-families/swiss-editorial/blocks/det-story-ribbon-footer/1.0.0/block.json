@@ -1,0 +1,144 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "det-story-ribbon-footer",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "沉浸大作与同卷微缩画廊详情",
+    "en-US": "Full Stage + Series Ribbon"
+  },
+  "description": {
+    "zh-CN": "首幅领衔大图居中坐镇，同卷其余帧排布成底部紧凑横带方便联读叙事",
+    "en-US": "Dominant lead photograph elevated above a rhythmic series thumbnail ribbon"
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/det-story-ribbon-footer/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "27206e50e5e7773e830dc95983c4fcd521ee39f5d817195dd3fc237826b70c5a",
+      "style.css": "183f606392f63f91990dd7daee5cae7b2e356becfe0850ab705a57d55e059ebc"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "27206e50e5e7773e830dc95983c4fcd521ee39f5d817195dd3fc237826b70c5a",
+          "bytes": 1018
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "183f606392f63f91990dd7daee5cae7b2e356becfe0850ab705a57d55e059ebc",
+          "bytes": 4972
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ribbonColumns": {
+            "type": "enum",
+            "values": ["four", "three"],
+            "default": "four",
+            "title": {
+              "zh-CN": "副帧横带列数",
+              "en-US": "Ribbon columns"
+            },
+            "description": {
+              "zh-CN": "后续组图帧在下方横带中的分列密度"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "leadStageTone": {
+            "type": "enum",
+            "values": ["elevated", "flush"],
+            "default": "elevated",
+            "title": {
+              "zh-CN": "主舞台底衬",
+              "en-US": "Lead backdrop"
+            },
+            "description": {
+              "zh-CN": "浅底沉框烘托或纯白无边界呈现"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底边说明与序号",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "在主图及副帧下保留帧号与图注"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "recommendedRange": [1, 12],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "78dvh"
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "d11583c9206380dae6ceebef5f769b887c8020130cd6a5da8b7f4de4fcc3ceb3"
+}

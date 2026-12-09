@@ -1,0 +1,175 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "hero-louvers-gallery",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "建筑光栅展廊开场",
+    "en-US": "Architectural Louvers"
+  },
+  "description": {
+    "zh-CN": "多道竖向建筑光栅立面托起居中主标题，悬停透亮展映工业建筑与纪实大片",
+    "en-US": "Vertical architectural louver blades framing centered display typography"
+  },
+  "category": "hero",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/hero-louvers-gallery/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "fcf556ed301cc7c255af8805978e142511cd99a53c5b02e1d41a347d304e422f",
+      "style.css": "7ebe84e5312abed3e76420d368d12c2f0f3c3f08888588c261d93c00740feb8a"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "featured",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "fcf556ed301cc7c255af8805978e142511cd99a53c5b02e1d41a347d304e422f",
+          "bytes": 1282
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "7ebe84e5312abed3e76420d368d12c2f0f3c3f08888588c261d93c00740feb8a",
+          "bytes": 5730
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "louverDensity": {
+            "type": "enum",
+            "values": ["architectural", "wide"],
+            "default": "architectural",
+            "title": {
+              "zh-CN": "光栅立面密度",
+              "en-US": "Louver density"
+            },
+            "description": {
+              "zh-CN": "调整竖向建筑光栅画幅的列宽比例"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "louverVeil": {
+            "type": "enum",
+            "values": ["tinted", "clear"],
+            "default": "tinted",
+            "title": {
+              "zh-CN": "光栅暗调亮度",
+              "en-US": "Louver tone"
+            },
+            "description": {
+              "zh-CN": "静止微暗突出刊头，悬停亮起或直接明晰透映"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底缘编号",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "控制光栅柱脚序号与标题显示"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "featured": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 4,
+          "maxItems": 7,
+          "recommendedRange": [2, 7],
+          "preferredAspect": "portrait",
+          "insufficient": "neutral-insufficient"
+        },
+        "actions": {
+          "maxItems": 2
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "86dvh",
+        "viewportEffects": true
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "55d421446bf6e0f0044c3a03a440160d927ff292b4ac8e3f29f25f82eb3df26f"
+}

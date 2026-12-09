@@ -1,0 +1,168 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "hero-editorial-diptych",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "双轨对望巨幅开场",
+    "en-US": "Editorial Diptych Opening"
+  },
+  "description": {
+    "zh-CN": "50:50 对望双幅配居中跨缝标题铭牌，呈现出版物跨页般的张力对话",
+    "en-US": "50:50 split diptych showcase bridged by a centered straddling editorial title"
+  },
+  "category": "hero",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/hero-editorial-diptych/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "a687e425374bfea8a15c7dccb87139c5ee62037ea02a2c697be2c8e78de83412",
+      "style.css": "6fde11169770593dcb738d5ecbcce660115260a76bb03026212b4a1763fd1d84"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "featured",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "a687e425374bfea8a15c7dccb87139c5ee62037ea02a2c697be2c8e78de83412",
+          "bytes": 1220
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "6fde11169770593dcb738d5ecbcce660115260a76bb03026212b4a1763fd1d84",
+          "bytes": 5367
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "splitRatio": {
+            "type": "enum",
+            "values": ["even", "asymmetric"],
+            "default": "even",
+            "title": {
+              "zh-CN": "双幅比例分配",
+              "en-US": "Split ratio"
+            },
+            "description": {
+              "zh-CN": "切换 50:50 均分双轨或 58:42 主次对望"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "seamStyle": {
+            "type": "enum",
+            "values": ["hairline", "gap"],
+            "default": "hairline",
+            "title": {
+              "zh-CN": "中缝衔接方式",
+              "en-US": "Center seam"
+            },
+            "description": {
+              "zh-CN": "切换极细实线拼缝或留白间距双幅"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底缘图注",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "在双幅画面底部保留作品注脚与参数"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "featured": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 2,
+          "maxItems": 4,
+          "recommendedRange": [2, 4],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        },
+        "actions": {
+          "maxItems": 2
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "86dvh",
+        "viewportEffects": true
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "c2a482f90237907963e5f1cec33f850a3af834250618c8f0a300fd00a737b7d8"
+}

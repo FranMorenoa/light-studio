@@ -1,0 +1,168 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "hero-terrace-unveil",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "阶梯卷幕双幕开场",
+    "en-US": "Architectural Terrace Opening"
+  },
+  "description": {
+    "zh-CN": "左上巨幅编目海报搭配阶梯式逐级错落建筑幕墙画幅，营造建筑展廊空间纵深",
+    "en-US": "Top-left monumental poster paired with descending architectural terrace columns"
+  },
+  "category": "hero",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/hero-terrace-unveil/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "57633e486981b61c738572f770e60bb5ef3e1f59d5ca86e55d4eb31b6c45adbf",
+      "style.css": "1a81fa677569404345681a8588f2832b5358168e9036d6d2816f133018d8d136"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "featured",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "57633e486981b61c738572f770e60bb5ef3e1f59d5ca86e55d4eb31b6c45adbf",
+          "bytes": 1128
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "1a81fa677569404345681a8588f2832b5358168e9036d6d2816f133018d8d136",
+          "bytes": 5841
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "terraceStep": {
+            "type": "enum",
+            "values": ["steep", "gentle"],
+            "default": "steep",
+            "title": {
+              "zh-CN": "阶梯落差幅度",
+              "en-US": "Terrace step depth"
+            },
+            "description": {
+              "zh-CN": "调整右下建筑幕墙列柱的阶梯高低落差"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "columnGap": {
+            "type": "enum",
+            "values": ["hairline", "airy"],
+            "default": "hairline",
+            "title": {
+              "zh-CN": "立柱缝隙",
+              "en-US": "Column gap"
+            },
+            "description": {
+              "zh-CN": "切换紧邻暗房细缝或松弛建筑列距"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底缘图注",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "在阶梯柱脚显示序号与图注"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "featured": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 4,
+          "maxItems": 5,
+          "recommendedRange": [2, 5],
+          "preferredAspect": "portrait",
+          "insufficient": "neutral-insufficient"
+        },
+        "actions": {
+          "maxItems": 2
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "86dvh",
+        "viewportEffects": true
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "f9ae544510b88001e42167e929b64973fe0840919ba29ee1e7b3ba3f2b7c34ca"
+}

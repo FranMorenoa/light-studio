@@ -1,0 +1,168 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "hero-horizon-mist",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "晨雾溶光诗意开场",
+    "en-US": "Atmospheric Mist Opening"
+  },
+  "description": {
+    "zh-CN": "画册专著大留白首屏配四周柔化溶边实拍视界，安静柔和融入页面底色",
+    "en-US": "Ample monograph negative space transitioning into edge-feathered atmospheric plates"
+  },
+  "category": "hero",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/hero-horizon-mist/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "6eb8e329421f7c139d2bad7c671e9f1ec345b1f84ccacdd7c5126846146c6178",
+      "style.css": "d26838c5f0f4ab93f971c8dcea1ff02aac3e064accc39b0ee15915a95b1c00d4"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "featured",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "6eb8e329421f7c139d2bad7c671e9f1ec345b1f84ccacdd7c5126846146c6178",
+          "bytes": 1140
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "d26838c5f0f4ab93f971c8dcea1ff02aac3e064accc39b0ee15915a95b1c00d4",
+          "bytes": 4897
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "featherEdge": {
+            "type": "enum",
+            "values": ["soft", "crisp"],
+            "default": "soft",
+            "title": {
+              "zh-CN": "边缘羽化溶光",
+              "en-US": "Feather dissolve"
+            },
+            "description": {
+              "zh-CN": "选择上下柔光羽化溶边或完整硬切原片边界"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "mastAlign": {
+            "type": "enum",
+            "values": ["center", "left"],
+            "default": "center",
+            "title": {
+              "zh-CN": "刊头对齐方式",
+              "en-US": "Masthead alignment"
+            },
+            "description": {
+              "zh-CN": "控制上方画册标题区居中或左齐排版"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示诗意注脚",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "在雾幕底部保留作品图注与拍摄参数"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "featured": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "maxItems": 2,
+          "recommendedRange": [1, 2],
+          "preferredAspect": "wide",
+          "insufficient": "neutral-insufficient"
+        },
+        "actions": {
+          "maxItems": 2
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "88dvh",
+        "viewportEffects": true
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "09395895c5013ce459ebab86410848c6611117aee2fd2c34615e3c6d08eb2205"
+}

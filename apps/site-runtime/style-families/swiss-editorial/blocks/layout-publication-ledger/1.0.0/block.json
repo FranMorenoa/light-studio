@@ -1,0 +1,216 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "layout-publication-ledger",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "出版物图录索引版",
+    "en-US": "Publication Plate Ledger"
+  },
+  "description": {
+    "zh-CN": "瑞士网格图录版排布，首幅跨栏大图配后续双联图版与精密清册注脚",
+    "en-US": "Swiss exhibition catalogue pairing lead spread with modular grid & tabular plate notes"
+  },
+  "category": "editorial-layout",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/layout-publication-ledger/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "8e4303b4ea1a9fc4fb27b377f45bf731fa0e0e13e1c75cb93b6c4574b71c13e5",
+      "style.css": "1ca41d9a32cdda5668e957710213837371470a7b04458ee91f4bc59cb9202b81"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "essay",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "8e4303b4ea1a9fc4fb27b377f45bf731fa0e0e13e1c75cb93b6c4574b71c13e5",
+          "bytes": 758
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "1ca41d9a32cdda5668e957710213837371470a7b04458ee91f4bc59cb9202b81",
+          "bytes": 4357
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-ledger-sheet",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "showLedgerRule": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示图录分割线",
+              "en-US": "Show ledger rules"
+            },
+            "description": {
+              "zh-CN": "在每张图版的清册注脚顶部绘制 1px 细线"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "rowSpacing": {
+            "type": "enum",
+            "values": ["standard", "compact"],
+            "default": "standard",
+            "title": {
+              "zh-CN": "清册编排间距",
+              "en-US": "Grid spacing"
+            },
+            "description": {
+              "zh-CN": "切换宽裕或紧凑编目网格间距"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示图录清单",
+              "en-US": "Show plate index"
+            },
+            "description": {
+              "zh-CN": "展示图版编号、图注与相机拍摄参数"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 4,
+          "maxItems": 6,
+          "recommendedRange": [2, 6],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-ledger-sheet"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "ed43a0878b15a250f075bb739039fedfa644510d66a4648aa9fc44722f9e97d8"
+}

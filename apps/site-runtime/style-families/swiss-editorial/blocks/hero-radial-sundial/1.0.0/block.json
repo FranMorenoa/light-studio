@@ -1,0 +1,175 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "hero-radial-sundial",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "日晷光束扫幕开场",
+    "en-US": "Swiss Sundial Opening"
+  },
+  "description": {
+    "zh-CN": "瑞士极简细环表盘构图搭配圆瞳/方环展框，深浅底色皆清晰锐利",
+    "en-US": "Swiss minimalist circular dial ring framing centered title and aperture plate"
+  },
+  "category": "hero",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/hero-radial-sundial/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "ff7baa9cf57fad3552122a8d9b903d92ea9d4a0009b934edf40b43c615fbb55e",
+      "style.css": "050e32b445e65777b41e4f81e066a0217f35db062f72e617a984f39cbe1fedfa"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "featured",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "ff7baa9cf57fad3552122a8d9b903d92ea9d4a0009b934edf40b43c615fbb55e",
+          "bytes": 1336
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "050e32b445e65777b41e4f81e066a0217f35db062f72e617a984f39cbe1fedfa",
+          "bytes": 5579
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "dialFrame": {
+            "type": "enum",
+            "values": ["circle", "ring-square"],
+            "default": "circle",
+            "title": {
+              "zh-CN": "表盘框型",
+              "en-US": "Dial plate frame"
+            },
+            "description": {
+              "zh-CN": "切换圆形日晷瞳窗或表盘环绕标准画幅"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "dialScale": {
+            "type": "enum",
+            "values": ["standard", "grand"],
+            "default": "standard",
+            "title": {
+              "zh-CN": "表盘尺度",
+              "en-US": "Dial scale"
+            },
+            "description": {
+              "zh-CN": "调整瑞士同心表盘的直径尺寸"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示图注参数",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "在表盘下方保留精简作品图注与 EXIF"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "featured": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "maxItems": 2,
+          "recommendedRange": [1, 2],
+          "preferredAspect": "square",
+          "insufficient": "neutral-insufficient"
+        },
+        "actions": {
+          "maxItems": 2
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "86dvh",
+        "viewportEffects": true
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "f96f6ea44f91319bcd57e1949c43fb9b6d6843eb51fb248610f937a02d1aa04c"
+}

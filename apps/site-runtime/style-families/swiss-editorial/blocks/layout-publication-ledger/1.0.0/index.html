@@ -1,0 +1,19 @@
+<div class="se-root se-layout-publedger">
+  <div class="se-epl-wrap">
+    <div class="se-prose se-epl-essay" data-psb-omit-empty>{{richtext.essay}}</div>
+    <div class="se-epl-grid">
+      {{#items}}
+      <figure class="se-plate se-epl-item">
+        <div class="se-epl-frame">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="se-epl-cap" data-psb-omit-empty>
+          <span class="se-counter se-epl-plate" data-psb-omit-empty>{{item.counter}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</div>

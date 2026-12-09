@@ -1,0 +1,21 @@
+<div class="se-root se-layout-portrow">
+  <div class="se-elp-wrap">
+    <div class="se-prose se-elp-essay" data-psb-omit-empty>{{richtext.essay}}</div>
+    <div class="se-elp-wall">
+      <div class="se-elp-row">
+        {{#items}}
+        <figure class="se-plate se-elp-slot">
+          <div class="se-elp-mat">
+            <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+          </div>
+          <figcaption class="se-elp-cap" data-psb-omit-empty>
+            <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+            <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+            <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+          </figcaption>
+        </figure>
+        {{/items}}
+      </div>
+    </div>
+  </div>
+</div>

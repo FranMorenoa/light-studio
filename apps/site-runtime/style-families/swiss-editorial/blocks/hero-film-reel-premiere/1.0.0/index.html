@@ -1,0 +1,31 @@
+<div class="se-root se-hero-film-reel-premiere" data-psb-lockup="self">
+  <div class="se-hfrp-gate">
+    <div class="se-hfrp-left" data-psb-omit-empty>
+      <div class="se-hfrp-top" data-psb-omit-empty>
+        <p class="se-kicker" data-psb-omit-empty>{{text.kicker}}</p>
+        <span class="se-meta" data-psb-omit-empty>{{text.meta}}</span>
+      </div>
+      <h1 class="se-title se-hfrp-title" data-psb-omit-empty>{{text.title}}</h1>
+      <p class="se-subtitle se-hfrp-sub" data-psb-omit-empty>{{text.subtitle}}</p>
+      <div class="se-actions" data-psb-omit-empty>
+        {{#links.actions}}
+        <a class="psb-btn se-cta" data-role="{{link.role}}" href="{{link.href}}">{{link.label}}</a>
+        {{/links.actions}}
+      </div>
+    </div>
+    <div class="se-hfrp-right">
+      {{#items}}
+      <figure class="se-plate se-hfrp-frame">
+        <div class="se-hfrp-media">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+        </div>
+        <figcaption class="se-hfrp-cap" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</div>

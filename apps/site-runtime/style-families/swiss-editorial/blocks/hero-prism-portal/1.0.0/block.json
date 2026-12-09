@@ -1,0 +1,174 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "hero-prism-portal",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "棱镜破幕首页开场",
+    "en-US": "Diamond-Prism Poster"
+  },
+  "description": {
+    "zh-CN": "美术馆海报构图配正中 45° 菱形实拍光窗，悬停破框撑展，适配深浅双色底",
+    "en-US": "Museum poster grid framing a centered 45-degree diamond photographic prism portal"
+  },
+  "category": "hero",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/hero-prism-portal/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "fe833e6d16610bffb98d8e7268aff32da5d6f1b7df2964314aa1cfce99ec7ffa",
+      "style.css": "b312b20215872c59ad0038d7f98329ca8bcfef8c46f4c9f44e739710b7e3c735"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "featured",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "fe833e6d16610bffb98d8e7268aff32da5d6f1b7df2964314aa1cfce99ec7ffa",
+          "bytes": 1273
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "b312b20215872c59ad0038d7f98329ca8bcfef8c46f4c9f44e739710b7e3c735",
+          "bytes": 5936
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "portalShape": {
+            "type": "enum",
+            "values": ["diamond", "octagon", "expanded"],
+            "default": "diamond",
+            "title": {
+              "zh-CN": "棱镜窗形",
+              "en-US": "Portal clip shape"
+            },
+            "description": {
+              "zh-CN": "切换 45° 菱形光窗、八角切角或展开矩形画幅"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showCrosshair": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示海报准星线",
+              "en-US": "Show crosshair guides"
+            },
+            "description": {
+              "zh-CN": "保留瑞士海报构图的纵横十字准星参考线"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示作品注脚",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "在光窗下方展示精简图注与相机参数"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "featured": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "maxItems": 3,
+          "recommendedRange": [1, 3],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        },
+        "actions": {
+          "maxItems": 2
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "86dvh",
+        "viewportEffects": true
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "e08e22028b3e7ebfa8567c67900e56b74cb25a67d9edd385d3c3d116e26c4ac8"
+}

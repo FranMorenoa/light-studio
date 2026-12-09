@@ -1,0 +1,252 @@
+.se-root {
+  box-sizing: border-box;
+  inline-size: 100%;
+  overflow-x: clip;
+  color: var(--psb-ink, currentColor);
+  font-family: var(
+    --psb-font-body,
+    'PingFang SC',
+    'Microsoft YaHei',
+    system-ui,
+    -apple-system,
+    sans-serif
+  );
+}
+.se-root *,
+.se-root *::before,
+.se-root *::after {
+  box-sizing: border-box;
+}
+.se-kicker {
+  margin: 0;
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  color: var(--psb-accent, currentColor);
+}
+.se-title {
+  margin: 0;
+  font-family: var(--psb-font-display, 'Noto Serif SC', Georgia, serif);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.se-subtitle {
+  margin: 0;
+  font-size: clamp(0.95rem, 0.9rem + 0.3vw, 1.125rem);
+  line-height: 1.65;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 66%, transparent));
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.se-prose {
+  font-size: clamp(0.95rem, 0.92rem + 0.2vw, 1.05rem);
+  line-height: 1.78;
+  color: var(--psb-ink, currentColor);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.se-prose p {
+  margin: 0 0 1em;
+}
+.se-prose p:last-child {
+  margin-bottom: 0;
+}
+.se-prose a {
+  color: var(--psb-accent, currentColor);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.se-meta,
+.se-counter,
+.se-exif {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 64%, transparent));
+  overflow-wrap: anywhere;
+}
+.se-caption {
+  font-size: 0.85rem;
+  line-height: 1.48;
+  color: var(--psb-ink, currentColor);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.se-plate {
+  margin: 0;
+  min-inline-size: 0;
+}
+.se-plate img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--psb-radius-inner, 0px);
+}
+.se-tile-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  min-inline-size: 0;
+}
+.se-tile-link:focus-visible {
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: 3px;
+}
+.se-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.15rem;
+}
+.se-cta[data-psb-no-link],
+.se-cta:empty,
+.se-actions:not(:has(a[href])) {
+  display: none;
+}
+.se-kicker:empty,
+.se-title:empty,
+.se-subtitle:empty,
+.se-prose:empty,
+.se-meta:empty,
+.se-caption:empty,
+.se-exif:empty,
+.se-counter:empty {
+  display: none;
+}
+@media (pointer: coarse) {
+  .se-actions a,
+  .se-tile-link,
+  summary {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .se-root *,
+  .se-root *::before,
+  .se-root *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+  }
+}
+
+.se-hero-poster-index {
+  min-block-size: clamp(34rem, 86dvh, 62rem);
+  padding: clamp(2rem, 4.5vw, 4rem) clamp(1.25rem, 5vw, 5.5rem);
+}
+.se-hpi-wrap {
+  max-inline-size: 1480px;
+  margin-inline: auto;
+  display: grid;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+}
+.se-hpi-mast {
+  display: grid;
+  gap: 0.8rem;
+  padding-bottom: clamp(1rem, 2.2vw, 1.75rem);
+  border-bottom: 1px solid var(--psb-line, color-mix(in srgb, currentColor 24%, transparent));
+}
+.se-hpi-krow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+.se-hpi-title {
+  font-size: clamp(2.8rem, 1.5rem + 5.2vw, calc(6.5rem * var(--psb-scale-mul, 1)));
+  letter-spacing: -0.025em;
+  line-height: 0.96;
+}
+.se-hero-poster-index[data-psb-param-posterscale='compact'] .se-hpi-title {
+  font-size: clamp(2.1rem, 1.25rem + 3.2vw, calc(4.2rem * var(--psb-scale-mul, 1)));
+}
+.se-hpi-sub {
+  justify-self: end;
+  max-inline-size: 46ch;
+  text-align: end;
+}
+.se-hpi-split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(1.5rem, 3.5vw, 3.25rem);
+  align-items: start;
+}
+.se-hero-poster-index[data-psb-param-indexalign='right'] .se-hpi-split {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+}
+.se-hero-poster-index[data-psb-param-indexalign='right'] .se-hpi-index {
+  order: 2;
+}
+.se-hpi-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--psb-line, color-mix(in srgb, currentColor 20%, transparent));
+}
+.se-hpi-row {
+  border-bottom: 1px solid var(--psb-line, color-mix(in srgb, currentColor 15%, transparent));
+}
+.se-hpi-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.95rem 0.5rem;
+  color: inherit;
+  text-decoration: none;
+  font-family: var(--psb-font-display, 'Noto Serif SC', Georgia, serif);
+  font-size: 1.08rem;
+  transition:
+    padding-inline 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease;
+}
+.se-hpi-link:hover,
+.se-hpi-link:focus-visible {
+  padding-inline: 1rem;
+  background: var(--psb-bg-alt, color-mix(in srgb, currentColor 6%, transparent));
+}
+.se-hpi-stage {
+  display: grid;
+  gap: 1.25rem;
+}
+.se-hpi-stage:has(> .se-hpi-plate:nth-child(2)) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.se-hpi-plate {
+  display: grid;
+  gap: 0.5rem;
+}
+.se-hpi-plate:first-child {
+  grid-column: 1 / -1;
+}
+.se-hpi-cap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+}
+.se-hero-poster-index[data-psb-param-showcaptions='false'] .se-hpi-cap {
+  display: none;
+}
+@media (max-width: 767px) {
+  .se-hero-poster-index {
+    min-block-size: auto;
+  }
+  .se-hpi-sub {
+    justify-self: start;
+    text-align: start;
+  }
+  .se-hpi-split,
+  .se-hero-poster-index[data-psb-param-indexalign='right'] .se-hpi-split,
+  .se-hpi-stage:has(> .se-hpi-plate:nth-child(2)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .se-hero-poster-index[data-psb-param-indexalign='right'] .se-hpi-index {
+    order: 0;
+  }
+}

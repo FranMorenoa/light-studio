@@ -1,0 +1,217 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "int-geo-journey",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "城市足迹与地标轨迹图",
+    "en-US": "Location Footprint Atlas"
+  },
+  "description": {
+    "zh-CN": "纯本地矢量经纬网格与路线图谱，直接读取作品自带地点名、图注与拍摄参数串联轨迹",
+    "en-US": "Offline SVG graticule & trajectory atlas linked dynamically to work location metadata"
+  },
+  "category": "interactive",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/int-geo-journey/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "85f33a378ab64f8fdefcfca1ff36003aa9f53fa6693f5991e1222d50e4371ae9",
+      "style.css": "2dc35279f59875e86a7d3d839626d9caa186ee0939441a8d59398756e262e27d"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "route-note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "85f33a378ab64f8fdefcfca1ff36003aa9f53fa6693f5991e1222d50e4371ae9",
+          "bytes": 1629
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "2dc35279f59875e86a7d3d839626d9caa186ee0939441a8d59398756e262e27d",
+          "bytes": 4916
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-index-rail",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "backdropMode": {
+            "type": "enum",
+            "values": ["graticule", "contour"],
+            "default": "graticule",
+            "title": {
+              "zh-CN": "图谱底纹样式",
+              "en-US": "Atlas grid"
+            },
+            "description": {
+              "zh-CN": "切换经纬坐标网或极简等高线底纹"
+            },
+            "uiGroup": "display",
+            "widget": "segmented"
+          },
+          "layoutMode": {
+            "type": "enum",
+            "values": ["split", "stacked"],
+            "default": "split",
+            "title": {
+              "zh-CN": "轨迹与画面排布",
+              "en-US": "Atlas layout"
+            },
+            "description": {
+              "zh-CN": "切换左图谱右站点或上下排布"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示地点与参数",
+              "en-US": "Show location & EXIF"
+            },
+            "description": {
+              "zh-CN": "在每个足迹站点下方显示拍摄地点与 EXIF 参数"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 6,
+          "maxItems": 12,
+          "recommendedRange": [2, 12],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-index-rail"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "8d939904b7ddff1ec4b3ec7cb2824dbcd486a3a429c027866a2c227def761147"
+}

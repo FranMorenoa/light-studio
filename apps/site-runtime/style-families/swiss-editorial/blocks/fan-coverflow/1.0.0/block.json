@@ -1,0 +1,200 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "fan-coverflow",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "立体回廊画幅舞台",
+    "en-US": "3D Wing Coverflow Stage"
+  },
+  "description": {
+    "zh-CN": "纵深三维景深回廊配对称侧翼透视倾角，聚焦主画幅自动正立跃升",
+    "en-US": "Three-dimensional perspective coverflow corridor leveling the active plate center stage"
+  },
+  "category": "fan",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/fan-coverflow/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "9ace9903850e3dfa6686cd37b8a958c7e3f2152c60af195efd508439cf23d7dd",
+      "style.css": "801927b7d135ed1747d5762870b83dc324d0125cfa18484edab2fbcc3718a680"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "9ace9903850e3dfa6686cd37b8a958c7e3f2152c60af195efd508439cf23d7dd",
+          "bytes": 525
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "801927b7d135ed1747d5762870b83dc324d0125cfa18484edab2fbcc3718a680",
+          "bytes": 5648
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-kinetic-cascade",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "wingDepth": {
+            "type": "enum",
+            "values": ["moderate", "deep"],
+            "default": "deep",
+            "title": {
+              "zh-CN": "回廊景深倾角",
+              "en-US": "Perspective depth"
+            },
+            "description": {
+              "zh-CN": "调整两侧翼板向内收敛的立体旋转角度",
+              "en-US": "3D rotation depth of flanking wing frames"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示展品名录",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "在回廊画框下方显示编号与作品标题",
+              "en-US": "Show frame index and title"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 5,
+          "maxItems": 10,
+          "recommendedRange": [3, 10],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "horizontalScroll": true
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-kinetic-cascade"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "800e7ab0b2161485976c21f2ccfdb40c0cfe4bdba50865cc56e9ba9bf4426221"
+}

@@ -1,0 +1,24 @@
+<article class="se-root se-det-swiss-grid-dossier" data-psb-lockup="self">
+  <header class="se-dsgd-banner" data-psb-omit-empty>
+    <h1 class="se-title se-dsgd-title" data-psb-omit-empty>{{text.work.title}}</h1>
+    <p class="se-prose se-dsgd-desc" data-psb-omit-empty>{{text.work.text}}</p>
+  </header>
+  <div class="se-dsgd-sheet">
+    {{#items}}
+    <figure class="se-plate se-dsgd-row">
+      <div class="se-dsgd-cell-img">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-dsgd-cell-spec" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-meta" data-psb-omit-empty>{{item.locationName}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+  <footer class="se-dsgd-foot" data-psb-omit-empty>
+    <div class="se-prose se-dsgd-note" data-psb-omit-empty>{{richtext.note}}</div>
+  </footer>
+</article>

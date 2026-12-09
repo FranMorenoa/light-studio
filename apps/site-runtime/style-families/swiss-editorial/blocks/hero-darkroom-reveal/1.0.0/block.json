@@ -1,0 +1,168 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "hero-darkroom-reveal",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "指针显影暗房幕",
+    "en-US": "Darkroom Optical Reveal Hero"
+  },
+  "description": {
+    "zh-CN": "暗房安全灯底幕配居中柔光刊头，桌面端悬停时暗影散去全幅显影点亮",
+    "en-US": "Darkroom safelight opening with centered veil masthead illuminating on hover"
+  },
+  "category": "hero",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/hero-darkroom-reveal/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "5109981c18ad3b8f4c8a23b7f301e86ad88587951e6c239737ca7a2b4fe6f5a5",
+      "style.css": "f7d027f24bd2604b59e07873f6bf30b37c87fffc03e7fa3fd6005b504d8e8346"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "featured",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "5109981c18ad3b8f4c8a23b7f301e86ad88587951e6c239737ca7a2b4fe6f5a5",
+          "bytes": 1187
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "f7d027f24bd2604b59e07873f6bf30b37c87fffc03e7fa3fd6005b504d8e8346",
+          "bytes": 5765
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "exposureTone": {
+            "type": "enum",
+            "values": ["safelight", "luminous"],
+            "default": "safelight",
+            "title": {
+              "zh-CN": "暗房显影亮度",
+              "en-US": "Darkroom exposure"
+            },
+            "description": {
+              "zh-CN": "切换低照度安全灯显影（悬停全亮）或直接高光全亮"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "veilContrast": {
+            "type": "enum",
+            "values": ["deep", "subtle"],
+            "default": "deep",
+            "title": {
+              "zh-CN": "中心柔光衬底",
+              "en-US": "Center veil"
+            },
+            "description": {
+              "zh-CN": "调整主标题背后的暗调径向保护衬层深浅"
+            },
+            "uiGroup": "display",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底栏铭文",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "在暗房底栏保留编号、图注与拍摄参数"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "featured": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "maxItems": 3,
+          "recommendedRange": [1, 3],
+          "preferredAspect": "wide",
+          "insufficient": "neutral-insufficient"
+        },
+        "actions": {
+          "maxItems": 2
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "88dvh",
+        "viewportEffects": true
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "72e00b9e37764ba807505c04e2f3c424b370b65ed18a7c416632161f1959b5b7"
+}

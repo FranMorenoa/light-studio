@@ -1,0 +1,168 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "hero-depth-parallax",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "景深层叠视差空间开场",
+    "en-US": "Multi-Plane Depth Space"
+  },
+  "description": {
+    "zh-CN": "通透留白左栏主入口配右区远/中/近三层阶梯画幅，营造立体景深画廊感",
+    "en-US": "Whitespace left masthead paired with multi-plane staggered photographic gallery"
+  },
+  "category": "hero",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/hero-depth-parallax/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "5f4c84ef92c5e87082bdd010db02e21c668492ec040c65eff505e503ba05cf3d",
+      "style.css": "1e553510b36d777716e22ddc57e425f1cb6f1abe846f268e54c42e6cea67f051"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "featured",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "5f4c84ef92c5e87082bdd010db02e21c668492ec040c65eff505e503ba05cf3d",
+          "bytes": 1129
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "1e553510b36d777716e22ddc57e425f1cb6f1abe846f268e54c42e6cea67f051",
+          "bytes": 5808
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "depthSpread": {
+            "type": "enum",
+            "values": ["layered", "flat"],
+            "default": "layered",
+            "title": {
+              "zh-CN": "景深阶梯错位",
+              "en-US": "Depth stagger"
+            },
+            "description": {
+              "zh-CN": "切换远中近三层立体错位或齐整画廊排布"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "stageElevation": {
+            "type": "enum",
+            "values": ["elevated", "borderless"],
+            "default": "elevated",
+            "title": {
+              "zh-CN": "画幅浮影边框",
+              "en-US": "Plate elevation"
+            },
+            "description": {
+              "zh-CN": "为层级展框保留细线衬边或纯然无框悬浮"
+            },
+            "uiGroup": "display",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底缘编号",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "控制层叠展框底部的序号与图注条"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "featured": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 3,
+          "maxItems": 4,
+          "recommendedRange": [2, 4],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        },
+        "actions": {
+          "maxItems": 2
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "84dvh",
+        "viewportEffects": true
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "cf9f98eb51c3504a46a52eccc5aeae1d1e74723a44394000f9d02321f724c020"
+}

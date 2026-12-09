@@ -1,0 +1,30 @@
+<div class="se-root se-hero-prism-portal" data-psb-lockup="self">
+  <div class="se-hpp-poster">
+    <div class="se-hpp-top" data-psb-omit-empty>
+      <span class="se-kicker" data-psb-omit-empty>{{text.kicker}}</span>
+      <h1 class="se-title se-hpp-title" data-psb-omit-empty>{{text.title}}</h1>
+      <span class="se-meta" data-psb-omit-empty>{{text.meta}}</span>
+    </div>
+    <div class="se-hpp-stage">
+      {{#items}}
+      <figure class="se-plate se-hpp-plate">
+        <div class="se-hpp-portal">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+        </div>
+        <figcaption class="se-hpp-cap" data-psb-omit-empty>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+    <footer class="se-hpp-foot" data-psb-omit-empty>
+      <p class="se-subtitle se-hpp-sub" data-psb-omit-empty>{{text.subtitle}}</p>
+      <div class="se-actions se-hpp-acts" data-psb-omit-empty>
+        {{#links.actions}}
+        <a class="psb-btn se-cta" data-role="{{link.role}}" href="{{link.href}}">{{link.label}}</a>
+        {{/links.actions}}
+      </div>
+    </footer>
+  </div>
+</div>

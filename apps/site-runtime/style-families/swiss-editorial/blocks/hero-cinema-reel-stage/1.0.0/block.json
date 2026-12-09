@@ -1,0 +1,166 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "hero-cinema-reel-stage",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "多画幅影展放映厅首屏",
+    "en-US": "Multi-Aspect Screening Stage"
+  },
+  "description": {
+    "zh-CN": "影展放映厅首屏架构，可在参数中切换自然原比例与 2.35:1/3:2/1:1 银幕框型",
+    "en-US": "Film-festival screening hero supporting natural, 2.35:1, 3:2, and 1:1 viewports"
+  },
+  "category": "hero",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/hero-cinema-reel-stage/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "c49f45b2a7437e28e6bde7dc0d6a06fba2bff3605e096385ecdf9d72ae3e7c56",
+      "style.css": "60cf005145861c439a48eb10c89a44764d3c84424d60adedba86642d6845b095"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "featured",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "c49f45b2a7437e28e6bde7dc0d6a06fba2bff3605e096385ecdf9d72ae3e7c56",
+          "bytes": 1291
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "60cf005145861c439a48eb10c89a44764d3c84424d60adedba86642d6845b095",
+          "bytes": 5865
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "aspectPreset": {
+            "type": "enum",
+            "values": ["natural", "scope-235", "classic-32", "square-11"],
+            "default": "natural",
+            "title": {
+              "zh-CN": "放映画幅框型",
+              "en-US": "Aspect viewport"
+            },
+            "description": {
+              "zh-CN": "切换原比例零裁切放映或经典电影银幕画幅框"
+            },
+            "uiGroup": "framing",
+            "widget": "select"
+          },
+          "stageBorder": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示放映框细线",
+              "en-US": "Show stage hairline"
+            },
+            "description": {
+              "zh-CN": "在主展屏与底栏信息带之间绘制分隔细线"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示放映铭牌",
+              "en-US": "Show screening info"
+            },
+            "description": {
+              "zh-CN": "在放映舞台下方保留编号、图注与拍摄参数"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "featured": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 3,
+          "maxItems": 4,
+          "recommendedRange": [1, 4],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        },
+        "actions": {
+          "maxItems": 2
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "84dvh"
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "c385d401a131ef718a9b4cb46b396dcc6d091a787e09254d7e7611d5b862c712"
+}

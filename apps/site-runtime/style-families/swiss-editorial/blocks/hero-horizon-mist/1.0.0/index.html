@@ -1,0 +1,27 @@
+<div class="se-root se-hero-horizon-mist" data-psb-lockup="self">
+  <div class="se-hhm-stack">
+    <header class="se-hhm-cover" data-psb-omit-empty>
+      <p class="se-kicker" data-psb-omit-empty>{{text.kicker}}</p>
+      <h1 class="se-title se-hhm-title" data-psb-omit-empty>{{text.title}}</h1>
+      <p class="se-subtitle se-hhm-lead" data-psb-omit-empty>{{text.subtitle}}</p>
+      <div class="se-actions se-hhm-acts" data-psb-omit-empty>
+        {{#links.actions}}
+        <a class="psb-btn se-cta" data-role="{{link.role}}" href="{{link.href}}">{{link.label}}</a>
+        {{/links.actions}}
+      </div>
+    </header>
+    <div class="se-hhm-plates">
+      {{#items}}
+      <figure class="se-plate se-hhm-fig">
+        <div class="se-hhm-mistwrap">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+        </div>
+        <figcaption class="se-hhm-cap" data-psb-omit-empty>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</div>

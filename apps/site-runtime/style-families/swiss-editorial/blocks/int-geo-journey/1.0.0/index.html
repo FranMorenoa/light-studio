@@ -1,0 +1,38 @@
+<div class="se-root se-int-geo">
+  <div class="se-igj-grid">
+    <div class="se-igj-atlas">
+      <svg class="se-igj-svg" viewBox="0 0 640 240" aria-hidden="true">
+        <g class="se-igj-lines">
+          <line x1="20" y1="48" x2="620" y2="48" />
+          <line x1="20" y1="120" x2="620" y2="120" />
+          <line x1="20" y1="192" x2="620" y2="192" />
+          <line x1="120" y1="20" x2="120" y2="220" />
+          <line x1="320" y1="20" x2="320" y2="220" />
+          <line x1="520" y1="20" x2="520" y2="220" />
+        </g>
+        <path class="se-igj-route" d="M 70 180 Q 190 60 320 120 T 570 68" fill="none" />
+        <circle class="se-igj-dot" cx="70" cy="180" r="5" />
+        <circle class="se-igj-dot" cx="320" cy="120" r="5" />
+        <circle class="se-igj-dot" cx="570" cy="68" r="5" />
+      </svg>
+      <div class="se-prose se-igj-note" data-psb-omit-empty>{{richtext.route-note}}</div>
+    </div>
+    <div class="se-igj-stops">
+      {{#items}}
+      <details class="se-igj-stop" open>
+        <summary class="se-igj-sum">
+          <span class="se-counter">{{item.counter}}</span>
+          <span class="se-igj-loc" data-psb-omit-empty>{{item.locationName}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        </summary>
+        <div class="se-igj-body">
+          <figure class="se-plate se-igj-fig">
+            <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+            <figcaption class="se-exif" data-psb-omit-empty>{{item.exifLine}}</figcaption>
+          </figure>
+        </div>
+      </details>
+      {{/items}}
+    </div>
+  </div>
+</div>

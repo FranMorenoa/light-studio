@@ -1,0 +1,38 @@
+<div class="se-root se-hero-poster-index" data-psb-lockup="self">
+  <div class="se-hpi-wrap">
+    <header class="se-hpi-mast" data-psb-omit-empty>
+      <div class="se-hpi-krow" data-psb-omit-empty>
+        <span class="se-kicker" data-psb-omit-empty>{{text.kicker}}</span>
+        <span class="se-meta" data-psb-omit-empty>{{text.meta}}</span>
+      </div>
+      <h1 class="se-title se-hpi-title" data-psb-omit-empty>{{text.title}}</h1>
+      <p class="se-subtitle se-hpi-sub" data-psb-omit-empty>{{text.subtitle}}</p>
+    </header>
+    <div class="se-hpi-split">
+      <nav class="se-hpi-index" aria-label="专题索引" data-psb-omit-empty>
+        <ul class="se-hpi-list" data-psb-omit-empty>
+          {{#links.actions}}
+          <li class="se-hpi-row">
+            <a class="se-hpi-link" href="{{link.href}}">
+              <span class="se-hpi-label">{{link.label}}</span>
+              <span class="se-hpi-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          {{/links.actions}}
+        </ul>
+      </nav>
+      <div class="se-hpi-stage">
+        {{#items}}
+        <figure class="se-plate se-hpi-plate">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+          <figcaption class="se-hpi-cap" data-psb-omit-empty>
+            <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+            <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+            <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+          </figcaption>
+        </figure>
+        {{/items}}
+      </div>
+    </div>
+  </div>
+</div>

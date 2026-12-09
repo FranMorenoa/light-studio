@@ -1,0 +1,174 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "hero-poster-index",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "超尺幅动态排版海报开场",
+    "en-US": "Architectural Poster & Instant Index"
+  },
+  "description": {
+    "zh-CN": "瑞士建筑海报错落巨字统领上方，下分左右编目索引与右侧无框原比例展片",
+    "en-US": "Staggered Swiss architectural poster masthead above ruled index and uncropped plates"
+  },
+  "category": "hero",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/hero-poster-index/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "2e7d468cf2ad12dc3743cbad8604c8f386f81d2dbbfd5aba86e475c7e20df34d",
+      "style.css": "1fdaea5f4dba4665eff7a7d895d82adc13d7115a6e9e8459fb5ea3e0d246fda4"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "featured",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "2e7d468cf2ad12dc3743cbad8604c8f386f81d2dbbfd5aba86e475c7e20df34d",
+          "bytes": 1617
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "1fdaea5f4dba4665eff7a7d895d82adc13d7115a6e9e8459fb5ea3e0d246fda4",
+          "bytes": 5958
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "posterScale": {
+            "type": "enum",
+            "values": ["colossal", "compact"],
+            "default": "colossal",
+            "title": {
+              "zh-CN": "海报标题尺幅",
+              "en-US": "Poster type scale"
+            },
+            "description": {
+              "zh-CN": "调整上方主标题的跨栏视觉张力"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "indexAlign": {
+            "type": "enum",
+            "values": ["left", "right"],
+            "default": "left",
+            "title": {
+              "zh-CN": "索引栏左右落位",
+              "en-US": "Index side"
+            },
+            "description": {
+              "zh-CN": "将目录导航列置放于主图左侧或右侧"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底缘图注",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "控制展片底部编号与 EXIF 信息条"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "featured": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 2,
+          "maxItems": 4,
+          "recommendedRange": [1, 4],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        },
+        "actions": {
+          "maxItems": 5
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "86dvh"
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "e2008d2af279728e4127eebe98bc241197a31235105ae2f6d694ab450b26a86e"
+}

@@ -1,0 +1,30 @@
+<div class="se-root se-int-loupe">
+  <div class="se-ol-wrap">
+    {{#items}}
+    <figure class="se-plate se-ol-fig">
+      <div class="se-ol-stage" tabindex="0">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <span class="se-ol-reticle" aria-hidden="true"></span>
+      </div>
+      <figcaption class="se-ol-bar">
+        <div class="se-ol-meta" data-psb-omit-empty>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </div>
+        <details class="se-ol-panel">
+          <summary class="se-ol-toggle" aria-label="Loupe specifications"></summary>
+          <div class="se-ol-specs" data-psb-omit-empty>
+            <span class="se-meta se-ol-dims" data-psb-omit-empty
+              ><span class="se-ol-w" data-psb-omit-empty>{{item.width}}</span
+              ><span class="se-ol-h" data-psb-omit-empty>{{item.height}}</span></span
+            >
+            <span class="se-meta" data-psb-omit-empty>{{item.locationName}}</span>
+            <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+          </div>
+        </details>
+      </figcaption>
+    </figure>
+    {{/items}}
+    <div class="se-prose se-ol-note" data-psb-omit-empty>{{richtext.note}}</div>
+  </div>
+</div>

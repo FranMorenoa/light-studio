@@ -1,0 +1,35 @@
+<div class="se-root se-hero-bleed" data-psb-lockup="self">
+  <div class="se-hb-stage">
+    <div class="se-hb-media">
+      {{#items}}
+      <figure class="se-plate se-hb-fig">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+        <figcaption class="se-hb-cap" data-psb-omit-empty>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+      <div class="se-hb-scrim" aria-hidden="true"></div>
+    </div>
+    <div class="se-hb-inner">
+      <header class="se-hb-copy" data-psb-omit-empty>
+        <p class="se-kicker se-hb-kicker" data-psb-omit-empty>{{text.kicker}}</p>
+        <h1 class="se-title se-hb-title" data-psb-omit-empty>{{text.title}}</h1>
+        <span class="se-hb-rule" aria-hidden="true"></span>
+        <p class="se-subtitle se-hb-sub" data-psb-omit-empty>{{text.subtitle}}</p>
+        <div class="se-actions se-hb-acts" data-psb-omit-empty>
+          {{#links.actions}}
+          <a class="psb-btn se-cta" data-role="{{link.role}}" href="{{link.href}}"
+            >{{link.label}}</a
+          >
+          {{/links.actions}}
+        </div>
+      </header>
+      <div class="se-hb-rail" data-psb-omit-empty>
+        <span class="se-meta se-hb-vmeta" data-psb-omit-empty>{{text.meta}}</span>
+        <span class="se-hb-stem" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+</div>

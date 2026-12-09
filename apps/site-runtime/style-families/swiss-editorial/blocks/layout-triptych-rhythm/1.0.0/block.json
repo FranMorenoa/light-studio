@@ -1,0 +1,217 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "layout-triptych-rhythm",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "跨栏错落呼吸三联",
+    "en-US": "Staggered Breathing Triptych"
+  },
+  "description": {
+    "zh-CN": "三幅不等宽无框作品按高低阶梯基线悬置，极细基准线串联视觉三拍对话",
+    "en-US": "Three frameless unequal-width plates stepped across an open gallery canvas"
+  },
+  "category": "editorial-layout",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/layout-triptych-rhythm/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "3fd59ef53ce010a06dc466ad9eaa496d163616051d7b9b4923bdc1f54e1469f0",
+      "style.css": "d23e88adbe5cfd8ea8d7fe87b1fa8910a0429bebbc5a3c0cf18dd1c08e9bafed"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "essay",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "3fd59ef53ce010a06dc466ad9eaa496d163616051d7b9b4923bdc1f54e1469f0",
+          "bytes": 615
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "d23e88adbe5cfd8ea8d7fe87b1fa8910a0429bebbc5a3c0cf18dd1c08e9bafed",
+          "bytes": 4652
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-stagger",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "rhythm": {
+            "type": "enum",
+            "values": ["valley", "ascend"],
+            "default": "valley",
+            "title": {
+              "zh-CN": "三联高低节拍",
+              "en-US": "Step rhythm"
+            },
+            "description": {
+              "zh-CN": "选择中间低谷下沉或由左至右阶梯抬升"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "airSpacing": {
+            "type": "enum",
+            "values": ["generous", "compact"],
+            "default": "generous",
+            "title": {
+              "zh-CN": "跨栏呼吸间距",
+              "en-US": "Column spacing"
+            },
+            "description": {
+              "zh-CN": "调节三幅作品之间的水平呼吸缝隙"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底部注脚",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "展示三联画幅下方序号与图注"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 3,
+          "maxItems": 3,
+          "recommendedRange": [2, 3],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-stagger"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "bdaab437b0eae1f84a4f2fc18cb382498b84d4bca0f381387ce1686e0333840d"
+}

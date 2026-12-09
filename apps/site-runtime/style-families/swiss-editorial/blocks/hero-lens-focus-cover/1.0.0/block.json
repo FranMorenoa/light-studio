@@ -1,0 +1,168 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "hero-lens-focus-cover",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "光学跟焦巨幕开场",
+    "en-US": "Cinema Rack-Focus Cover"
+  },
+  "description": {
+    "zh-CN": "电影片头式光学焦点封面，中心锐利主标配柔焦暗角视界，悬停瞬时锁定清澈实拍",
+    "en-US": "Cinema title-card opening with optical rack-focus reveal over full-bleed plates"
+  },
+  "category": "hero",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/hero-lens-focus-cover/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "1b84ee8656b2dae9fb491fc44babd50e098ef28da8a0612de4a14d0001a98aad",
+      "style.css": "09c5782035d607408e17ce52658a309a740df9fdc6987cc131ef32dd4432690a"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "featured",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "1b84ee8656b2dae9fb491fc44babd50e098ef28da8a0612de4a14d0001a98aad",
+          "bytes": 1095
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "09c5782035d607408e17ce52658a309a740df9fdc6987cc131ef32dd4432690a",
+          "bytes": 5816
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "focusDepth": {
+            "type": "enum",
+            "values": ["rack-blur", "sharp"],
+            "default": "rack-blur",
+            "title": {
+              "zh-CN": "光学虚化程度",
+              "en-US": "Optical blur"
+            },
+            "description": {
+              "zh-CN": "静止时呈电影虚化氛围，悬停立即拉焦合焦"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "cardPlacement": {
+            "type": "enum",
+            "values": ["center", "lower"],
+            "default": "center",
+            "title": {
+              "zh-CN": "标题卡落位",
+              "en-US": "Title placement"
+            },
+            "description": {
+              "zh-CN": "切换主标题在银幕中央或底部落位"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底栏注脚",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "在底缘保留精简作品图注与拍摄参数"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "featured": {
+          "capacityMode": "fixed",
+          "minItems": 1,
+          "preferredItems": 1,
+          "maxItems": 2,
+          "recommendedRange": [1, 2],
+          "preferredAspect": "wide",
+          "insufficient": "neutral-insufficient"
+        },
+        "actions": {
+          "maxItems": 2
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "88dvh",
+        "viewportEffects": true
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "2bd7d23d7a2465671e4e562ef5eeced83e82a380eb2ddea412b5ad7bf8d0dd0c"
+}

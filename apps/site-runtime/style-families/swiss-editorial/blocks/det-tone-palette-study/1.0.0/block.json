@@ -1,0 +1,143 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "det-tone-palette-study",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "影调解析与色彩情绪辅助观片",
+    "en-US": "Tonal & Palette Study View"
+  },
+  "description": {
+    "zh-CN": "提供 18% 灰、炭黑与暖纸三种标准校色底板，附带十阶暗房灰阶标尺辅助评片",
+    "en-US": "Calibrated tonal inspection bay with 18% gray ground and 10-step zone scale bar"
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/det-tone-palette-study/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "0e9b106b6cab06c40d6b7628603e54b683f90b10a06ad7889187724979390e13",
+      "style.css": "0326616b69182822c06d38d6a932e1aa2926dc9694bddde47e3a21d222b85d27"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "0e9b106b6cab06c40d6b7628603e54b683f90b10a06ad7889187724979390e13",
+          "bytes": 1021
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "0326616b69182822c06d38d6a932e1aa2926dc9694bddde47e3a21d222b85d27",
+          "bytes": 5015
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "canvasTone": {
+            "type": "enum",
+            "values": ["mid-gray-18", "charcoal", "paper-warm"],
+            "default": "mid-gray-18",
+            "title": {
+              "zh-CN": "校色底板灰度",
+              "en-US": "Calibration ground"
+            },
+            "description": {
+              "zh-CN": "标准 18% 中性灰、暗房炭黑或暖白棉纸"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showZoneBar": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示十阶灰阶参考条",
+              "en-US": "Show 10-zone scale"
+            },
+            "description": {
+              "zh-CN": "画框底部嵌入分区曝光法 0-X 灰阶校准带"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showSpecs": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示曝光数据",
+              "en-US": "Show film specs"
+            },
+            "description": {
+              "zh-CN": "在图注栏展示镜头与拍摄参数"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "recommendedRange": [1, 12],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "78dvh"
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "45ce3f5ad0eff4d805fd59631d97fc22ab435e11c99eeb8af0db6920e6129823"
+}

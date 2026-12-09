@@ -1,0 +1,174 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "hero-film-reel-premiere",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "胶片片门推进开场",
+    "en-US": "Film-Gate Premiere"
+  },
+  "description": {
+    "zh-CN": "90% 居中放映片门左文右图首映框，配胶片齿孔刻度线营造暗房放映仪式感",
+    "en-US": "90% centered projector film-gate split card with optical registration ticks"
+  },
+  "category": "hero",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/hero-film-reel-premiere/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "423867258a81021eba8598de143bca1a18003c6dbc5e26bb7a8de5cf225483fb",
+      "style.css": "17ec632828cddecd18e3cdc990d6cad5c9d968f43b3f525badb1de2bda94c9c6"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "featured",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "423867258a81021eba8598de143bca1a18003c6dbc5e26bb7a8de5cf225483fb",
+          "bytes": 1348
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "17ec632828cddecd18e3cdc990d6cad5c9d968f43b3f525badb1de2bda94c9c6",
+          "bytes": 5671
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "gateTone": {
+            "type": "enum",
+            "values": ["darkroom", "follow"],
+            "default": "darkroom",
+            "title": {
+              "zh-CN": "片门放映底色",
+              "en-US": "Gate tone"
+            },
+            "description": {
+              "zh-CN": "选择深炭暗房放映框或跟随全站主题配色"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showTicks": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示片门刻度线",
+              "en-US": "Show gate ticks"
+            },
+            "description": {
+              "zh-CN": "在放映框上下缘保留中心准星刻度"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示片尾铭文",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "在首映框右侧照片下保留作品图注与 EXIF"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "featured": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "maxItems": 3,
+          "recommendedRange": [1, 3],
+          "preferredAspect": "wide",
+          "insufficient": "neutral-insufficient"
+        },
+        "actions": {
+          "maxItems": 2
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "86dvh",
+        "viewportEffects": true
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "3db72f2bdae151a2dafcf268b9439d74d1f95e49bc0cfc937bb69f2547e0b4fc"
+}

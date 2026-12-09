@@ -1,0 +1,168 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "hero-triptych-showcase",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "三联悬幕合拢开场",
+    "en-US": "Triptych Expand Opening"
+  },
+  "description": {
+    "zh-CN": "顶栏左标右钮配下方三联高幅悬幕，中央主幕放大突出、两侧作品对称护翼",
+    "en-US": "Split header over a three-panel hanging triptych with emphasized centerpiece plate"
+  },
+  "category": "hero",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/hero-triptych-showcase/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "2d88bf4a91963b19af54ae30c2cd00d1156a3897dbed8bd7d0363ded866fc992",
+      "style.css": "28305bda067c7db4bf08493b2b0e787aceacc377cb03a866ccabd6d2e65c3a34"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "featured",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "2d88bf4a91963b19af54ae30c2cd00d1156a3897dbed8bd7d0363ded866fc992",
+          "bytes": 1319
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "28305bda067c7db4bf08493b2b0e787aceacc377cb03a866ccabd6d2e65c3a34",
+          "bytes": 6185
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "centerEmphasis": {
+            "type": "enum",
+            "values": ["prominent", "equal"],
+            "default": "prominent",
+            "title": {
+              "zh-CN": "中幅主幕权重",
+              "en-US": "Center emphasis"
+            },
+            "description": {
+              "zh-CN": "切换主次三联（中幅放大）或均等三栏"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "panelGap": {
+            "type": "enum",
+            "values": ["airy", "tight"],
+            "default": "airy",
+            "title": {
+              "zh-CN": "悬幕间距",
+              "en-US": "Panel gap"
+            },
+            "description": {
+              "zh-CN": "调节三联悬幕之间的留白宽度"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底缘编号",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "在三联幕墙底部展示编号与作品标题"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "featured": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 3,
+          "maxItems": 3,
+          "recommendedRange": [2, 3],
+          "preferredAspect": "portrait",
+          "insufficient": "neutral-insufficient"
+        },
+        "actions": {
+          "maxItems": 2
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "86dvh",
+        "viewportEffects": true
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "e95938b9b3edac2c4a5ba5cc0aeca00b07e6e09cb49a7c94366ac6a963127152"
+}

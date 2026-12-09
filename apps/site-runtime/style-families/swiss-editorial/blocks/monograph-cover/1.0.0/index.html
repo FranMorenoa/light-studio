@@ -1,0 +1,27 @@
+<div class="se-root se-monograph-cover" data-psb-lockup="self">
+  <div class="se-mc-grid">
+    <header class="se-mc-copy" data-psb-omit-empty>
+      <p class="se-kicker" data-psb-omit-empty>{{text.kicker}}</p>
+      <h1 class="se-title se-mc-title" data-psb-omit-empty>{{text.title}}</h1>
+      <p class="se-subtitle se-mc-lead" data-psb-omit-empty>{{text.subtitle}}</p>
+      <div class="se-actions" data-psb-omit-empty>
+        {{#links.actions}}
+        <a class="psb-btn se-cta" data-role="{{link.role}}" href="{{link.href}}">{{link.label}}</a>
+        {{/links.actions}}
+      </div>
+    </header>
+    <div class="se-mc-stage">
+      {{#items}}
+      <figure class="se-plate se-mc-plate">
+        <div class="se-mc-media">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+        </div>
+        <figcaption class="se-mc-cap" data-psb-omit-empty>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</div>

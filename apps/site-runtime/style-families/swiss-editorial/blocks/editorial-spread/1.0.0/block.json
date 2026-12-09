@@ -1,0 +1,216 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "editorial-spread",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "8:4 大开本与策展手记",
+    "en-US": "8:4 Feature Spread & Notes"
+  },
+  "description": {
+    "zh-CN": "左 8 列原比例大开本实拍搭配右 4 列横排策展手记与拍摄参数摘要",
+    "en-US": "12-column 8:4 editorial spread pairing lead photograph with curatorial essay & EXIF"
+  },
+  "category": "curatorial",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/editorial-spread/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "bc6946df8ffb2f464faa803e08973cacd7853ea3c8bccb78cfb20c56c392f65b",
+      "style.css": "dba8870ef90aab7001f32801dedf43f6829b9364275c6bb5fa5007cdc23181a0"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "featured",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "essay",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "bc6946df8ffb2f464faa803e08973cacd7853ea3c8bccb78cfb20c56c392f65b",
+          "bytes": 675
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "dba8870ef90aab7001f32801dedf43f6829b9364275c6bb5fa5007cdc23181a0",
+          "bytes": 4807
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-monograph-folio",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "spreadDirection": {
+            "type": "enum",
+            "values": ["image-left", "essay-left"],
+            "default": "image-left",
+            "title": {
+              "zh-CN": "开本左右方向",
+              "en-US": "Spread direction"
+            },
+            "description": {
+              "zh-CN": "切换 8 栏大图在左或 4 栏手记在左"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showRule": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示手记边线",
+              "en-US": "Show essay border"
+            },
+            "description": {
+              "zh-CN": "在策展手记栏侧缘绘制 1px 瑞士细线"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示作品参数",
+              "en-US": "Show EXIF details"
+            },
+            "description": {
+              "zh-CN": "在作品下方保留图注与 EXIF 参数"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "featured": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "maxItems": 2,
+          "recommendedRange": [1, 2],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-monograph-folio"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "4ae76c3501d2387381ff1ed188f5b96db9f34300202100ce8fd4f0fb9760972d"
+}

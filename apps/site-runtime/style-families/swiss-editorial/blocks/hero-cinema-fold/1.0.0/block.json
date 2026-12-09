@@ -1,0 +1,175 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "hero-cinema-fold",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "巨幕双翼折屏开场",
+    "en-US": "Folding-Gate Opening"
+  },
+  "description": {
+    "zh-CN": "居中双行巨字横跨折缝，双翼叠幕结构配三幅代表作展示，主次鲜明",
+    "en-US": "Monumental display lockup across a folding horizon seam with winged featured plates"
+  },
+  "category": "hero",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/hero-cinema-fold/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "5ed7fda4e09a3aa50d0e8a9f80f70242d64ec8904c8f3d37356e1b133f1d928b",
+      "style.css": "801964d1634fa3bfa4f7c68377430b8a1e9b751b05a052ff31cac50940d05f69"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "featured",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "5ed7fda4e09a3aa50d0e8a9f80f70242d64ec8904c8f3d37356e1b133f1d928b",
+          "bytes": 1415
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "801964d1634fa3bfa4f7c68377430b8a1e9b751b05a052ff31cac50940d05f69",
+          "bytes": 5964
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "foldStyle": {
+            "type": "enum",
+            "values": ["creased", "flat"],
+            "default": "creased",
+            "title": {
+              "zh-CN": "折缝分屏线",
+              "en-US": "Fold seam"
+            },
+            "description": {
+              "zh-CN": "控制中轴水平折缝与双翼层次阴影"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "wingSpread": {
+            "type": "enum",
+            "values": ["balanced", "compact"],
+            "default": "balanced",
+            "title": {
+              "zh-CN": "双翼间距",
+              "en-US": "Wing spread"
+            },
+            "description": {
+              "zh-CN": "调节代表作展翼之间的透气间距"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底缘图注",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "在折翼展画下方保留编号与图注"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "featured": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 3,
+          "maxItems": 3,
+          "recommendedRange": [1, 3],
+          "preferredAspect": "wide",
+          "insufficient": "neutral-insufficient"
+        },
+        "actions": {
+          "maxItems": 2
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "86dvh",
+        "viewportEffects": true
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "10a345f4c51f91cfb52cd1aa5d2b52079f30648ed7b1a2261f42114230e23946"
+}

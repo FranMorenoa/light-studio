@@ -1,0 +1,28 @@
+<div class="se-root se-hero-editorial-diptych" data-psb-lockup="self">
+  <div class="se-hed-stage">
+    <div class="se-hed-grid">
+      {{#items}}
+      <figure class="se-plate se-hed-pane">
+        <div class="se-hed-media">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+        </div>
+        <figcaption class="se-hed-cap" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+    <header class="se-hed-center" data-psb-omit-empty>
+      <p class="se-kicker" data-psb-omit-empty>{{text.kicker}}</p>
+      <h1 class="se-title se-hed-title" data-psb-omit-empty>{{text.title}}</h1>
+      <p class="se-subtitle se-hed-sub" data-psb-omit-empty>{{text.subtitle}}</p>
+      <div class="se-actions se-hed-acts" data-psb-omit-empty>
+        {{#links.actions}}
+        <a class="psb-btn se-cta" data-role="{{link.role}}" href="{{link.href}}">{{link.label}}</a>
+        {{/links.actions}}
+      </div>
+    </header>
+  </div>
+</div>

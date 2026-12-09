@@ -1,0 +1,173 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "hero-bleed",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "满屏出血开场",
+    "en-US": "Full-Bleed Hero"
+  },
+  "description": {
+    "zh-CN": "经典整屏满幅出血大图开场，底部自然溶入页面背景并配垂直参考线",
+    "en-US": "Classic full-bleed viewport-height opening dissolving smoothly into canvas bottom"
+  },
+  "category": "hero",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/hero-bleed/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "0201d474bbc7c777dd7a962938d03abe5acecc5a235791825cfadac65bb121b7",
+      "style.css": "3d4ca40afdafaaa27b60201def48255c6a226c2a8492527a707b18bba7f7771c"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "featured",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "0201d474bbc7c777dd7a962938d03abe5acecc5a235791825cfadac65bb121b7",
+          "bytes": 1489
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "3d4ca40afdafaaa27b60201def48255c6a226c2a8492527a707b18bba7f7771c",
+          "bytes": 5917
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "scrimDepth": {
+            "type": "enum",
+            "values": ["balanced", "minimal"],
+            "default": "balanced",
+            "title": {
+              "zh-CN": "底缘溶幕浓度",
+              "en-US": "Scrim depth"
+            },
+            "description": {
+              "zh-CN": "调节摄影作品向下方正文过渡的渐隐层次"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "verticalMeta": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示侧边垂线坐标",
+              "en-US": "Show side stem"
+            },
+            "description": {
+              "zh-CN": "在右下角显示纵排元信息与细线引导标"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示作品铭文",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "在首屏底部展示精简作品图注"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "featured": {
+          "capacityMode": "fixed",
+          "minItems": 1,
+          "preferredItems": 1,
+          "maxItems": 1,
+          "recommendedRange": [1, 1],
+          "preferredAspect": "wide",
+          "insufficient": "neutral-insufficient"
+        },
+        "actions": {
+          "maxItems": 2
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "92dvh"
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "359ea6d288b2d47347b0bb4e3f70c0f96abcfae00061906a585aa6131811da81"
+}

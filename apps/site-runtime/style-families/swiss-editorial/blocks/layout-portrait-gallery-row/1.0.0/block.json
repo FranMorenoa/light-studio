@@ -1,0 +1,217 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "layout-portrait-gallery-row",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "竖构图呼吸廊与注脚索引",
+    "en-US": "Portrait Gallery Row & Index"
+  },
+  "description": {
+    "zh-CN": "专为竖构图作品定制的三联展壁，配底部贯穿全幅的横排编目注脚带",
+    "en-US": "Dedicated portrait-ratio gallery wall paired with full-span catalog index footer"
+  },
+  "category": "editorial-layout",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/layout-portrait-gallery-row/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "fded847afb600a160e9555f86470eb285856f0cdf32bb9956fd15762e3a944eb",
+      "style.css": "99e54f0e48088451aabb612d238b73d1a46b0bc3a1506f66127ca0c58bd99275"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "essay",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "fded847afb600a160e9555f86470eb285856f0cdf32bb9956fd15762e3a944eb",
+          "bytes": 809
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "99e54f0e48088451aabb612d238b73d1a46b0bc3a1506f66127ca0c58bd99275",
+          "bytes": 4595
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-gallery-plinth",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "frameMode": {
+            "type": "enum",
+            "values": ["mat", "frameless"],
+            "default": "mat",
+            "title": {
+              "zh-CN": "展墙装裱样式",
+              "en-US": "Frame mode"
+            },
+            "description": {
+              "zh-CN": "选择深浅自适应卡纸装裱或纯粹无框陈列"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "wallPadding": {
+            "type": "enum",
+            "values": ["generous", "compact"],
+            "default": "generous",
+            "title": {
+              "zh-CN": "展壁留白尺度",
+              "en-US": "Wall padding"
+            },
+            "description": {
+              "zh-CN": "调整展壁内部竖片之间的呼吸距离"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示编目注脚",
+              "en-US": "Show index strip"
+            },
+            "description": {
+              "zh-CN": "在展壁下方展示作品编号、图注与 EXIF"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 3,
+          "maxItems": 6,
+          "recommendedRange": [2, 6],
+          "preferredAspect": "portrait",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-gallery-plinth"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "f85dc480017d61659c036c1377344eb846a3d0bb6a42b65ce2db32f1ad0e0256"
+}

@@ -1,0 +1,16 @@
+<div class="se-root se-fan-ribbon">
+  <div class="se-frb-arc">
+    {{#items}}
+    <figure class="se-plate se-frb-item" tabindex="0">
+      <div class="se-frb-frame">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-frb-cap" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+  <div class="se-frb-horizon" aria-hidden="true"></div>
+</div>

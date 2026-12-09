@@ -1,0 +1,19 @@
+<div class="se-root se-gal-wall">
+  <div class="se-gw-room">
+    <div class="se-gw-hang">
+      {{#items}}
+      <figure class="se-plate se-gw-frame" tabindex="0">
+        <div class="se-gw-mat">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="se-gw-card" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+    <div class="se-gw-floor" aria-hidden="true"></div>
+  </div>
+</div>

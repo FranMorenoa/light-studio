@@ -1,0 +1,256 @@
+.se-root {
+  box-sizing: border-box;
+  inline-size: 100%;
+  overflow-x: clip;
+  color: var(--psb-ink, currentColor);
+  font-family: var(
+    --psb-font-body,
+    'PingFang SC',
+    'Microsoft YaHei',
+    system-ui,
+    -apple-system,
+    sans-serif
+  );
+}
+.se-root *,
+.se-root *::before,
+.se-root *::after {
+  box-sizing: border-box;
+}
+.se-kicker {
+  margin: 0;
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  color: var(--psb-accent, currentColor);
+}
+.se-title {
+  margin: 0;
+  font-family: var(--psb-font-display, 'Noto Serif SC', Georgia, serif);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.se-subtitle {
+  margin: 0;
+  font-size: clamp(0.95rem, 0.9rem + 0.3vw, 1.125rem);
+  line-height: 1.65;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 66%, transparent));
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.se-prose {
+  font-size: clamp(0.95rem, 0.92rem + 0.2vw, 1.05rem);
+  line-height: 1.78;
+  color: var(--psb-ink, currentColor);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.se-prose p {
+  margin: 0 0 1em;
+}
+.se-prose p:last-child {
+  margin-bottom: 0;
+}
+.se-prose a {
+  color: var(--psb-accent, currentColor);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.se-meta,
+.se-counter,
+.se-exif {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 64%, transparent));
+  overflow-wrap: anywhere;
+}
+.se-caption {
+  font-size: 0.85rem;
+  line-height: 1.48;
+  color: var(--psb-ink, currentColor);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.se-plate {
+  margin: 0;
+  min-inline-size: 0;
+}
+.se-plate img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--psb-radius-inner, 0px);
+}
+.se-tile-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  min-inline-size: 0;
+}
+.se-tile-link:focus-visible {
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: 3px;
+}
+.se-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.15rem;
+}
+.se-cta[data-psb-no-link],
+.se-cta:empty,
+.se-actions:not(:has(a[href])) {
+  display: none;
+}
+.se-kicker:empty,
+.se-title:empty,
+.se-subtitle:empty,
+.se-prose:empty,
+.se-meta:empty,
+.se-caption:empty,
+.se-exif:empty,
+.se-counter:empty {
+  display: none;
+}
+@media (pointer: coarse) {
+  .se-actions a,
+  .se-tile-link,
+  summary {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .se-root *,
+  .se-root *::before,
+  .se-root *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+  }
+}
+
+.se-hero-prism-portal {
+  min-block-size: clamp(34rem, 86dvh, 62rem);
+  padding: clamp(1.5rem, 3.8vw, 3.25rem) clamp(1.25rem, 5vw, 5.5rem);
+  display: grid;
+}
+.se-hpp-poster {
+  max-inline-size: 1480px;
+  inline-size: 100%;
+  margin-inline: auto;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: clamp(1.25rem, 3vw, 2.25rem);
+  position: relative;
+}
+.se-hero-prism-portal[data-psb-param-showcrosshair='true'] .se-hpp-poster::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block: 3.5rem;
+  inline-size: 1px;
+  background: var(--psb-line, color-mix(in srgb, currentColor 18%, transparent));
+  pointer-events: none;
+}
+.se-hpp-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.75rem 1.5rem;
+  position: relative;
+  z-index: 2;
+}
+.se-hpp-top .se-meta {
+  justify-self: end;
+}
+.se-hpp-title {
+  font-size: clamp(1.9rem, 1.15rem + 2.6vw, calc(3.8rem * var(--psb-scale-mul, 1)));
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+.se-hpp-stage {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: clamp(1rem, 2.4vw, 2rem);
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+.se-hpp-plate {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: center;
+}
+.se-hpp-portal {
+  inline-size: min(100%, 34rem);
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: var(--psb-bg-alt, color-mix(in srgb, currentColor 5%, transparent));
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+  transition:
+    clip-path 560ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.se-hero-prism-portal[data-psb-param-portalshape='octagon'] .se-hpp-portal {
+  clip-path: polygon(28% 0%, 72% 0%, 100% 28%, 100% 72%, 72% 100%, 28% 100%, 0% 72%, 0% 28%);
+}
+.se-hero-prism-portal[data-psb-param-portalshape='expanded'] .se-hpp-portal {
+  clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+  aspect-ratio: 4 / 3;
+}
+@media (hover: hover) and (pointer: fine) {
+  .se-hpp-plate:hover .se-hpp-portal {
+    clip-path: polygon(10% 0%, 90% 0%, 100% 10%, 100% 90%, 90% 100%, 10% 100%, 0% 90%, 0% 10%);
+  }
+}
+.se-hpp-portal img {
+  block-size: 100%;
+  object-fit: cover;
+}
+.se-hpp-cap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 0.75rem;
+  text-align: center;
+}
+.se-hero-prism-portal[data-psb-param-showcaptions='false'] .se-hpp-cap {
+  display: none;
+}
+.se-hpp-foot {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 0.85rem;
+  position: relative;
+  z-index: 2;
+}
+.se-hpp-acts {
+  justify-content: center;
+}
+@media (max-width: 767px) {
+  .se-hero-prism-portal {
+    min-block-size: auto;
+  }
+  .se-hpp-top {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .se-hpp-top .se-meta {
+    justify-self: center;
+  }
+  .se-hpp-stage {
+    grid-auto-flow: row;
+  }
+  .se-hpp-portal {
+    inline-size: min(100%, 22rem);
+  }
+}
