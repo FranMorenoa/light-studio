@@ -169,8 +169,8 @@
   display: inline-flex;
   padding: 2px;
   gap: 2px;
-  background-color: var(--psb-bg-rail);
-  border: 1px solid var(--psb-line);
+  background-color: var(--psb-hover-subtle);
+  border: 1px solid transparent;
   border-radius: var(--psb-radius-md);
 }
 
@@ -179,25 +179,24 @@
   padding: 0 10px;
   color: var(--psb-text-muted);
   background-color: transparent;
-  border: 1px solid transparent;
+  border: 0;
   border-radius: var(--psb-radius-sm);
   font-family: inherit;
   font-size: var(--psb-text-note);
   cursor: pointer;
   transition:
     background-color var(--psb-motion-fast) var(--psb-ease),
-    color var(--psb-motion-fast) var(--psb-ease),
-    border-color var(--psb-motion-fast) var(--psb-ease);
+    color var(--psb-motion-fast) var(--psb-ease);
 }
 
 .psb-segmented-option:hover {
   color: var(--psb-text);
-  background-color: var(--psb-surface);
+  background-color: var(--psb-hover);
 }
 
 .psb-segmented-option[aria-pressed='true'] {
   color: var(--psb-accent-ink);
-  background-color: var(--psb-accent);
+  background-color: var(--psb-accent-solid);
   font-weight: var(--psb-weight-medium);
 }
 
@@ -338,32 +337,32 @@
   opacity: 0.58;
 }
 
-/* 1. 主按钮：柔金实心底 + 深墨文字 */
+/* 1. 主按钮：工具蓝实心底 + 白色高对比文字 */
 .psb-button--primary {
   color: var(--psb-accent-ink);
-  background-color: var(--psb-accent);
-  border-color: var(--psb-accent);
+  background-color: var(--psb-accent-solid);
+  border-color: var(--psb-accent-solid);
   font-weight: var(--psb-weight-medium);
 }
 
 .psb-button--primary:hover:not(:disabled) {
   color: var(--psb-accent-ink);
-  background-color: var(--psb-accent-hover);
-  border-color: var(--psb-accent-hover);
+  background-color: var(--psb-accent-solid-hover);
+  border-color: var(--psb-accent-solid-hover);
 }
 
-/* 3. 轻量描边按钮（--subtle 与历史别名 --ghost 统一具备非悬停态可见边界与微底，杜绝纯文字按钮） */
+/* 3. 轻量按钮（去重描边但保留温和底色/聚焦可辨识） */
 .psb-button--subtle,
 .psb-button--ghost {
   color: var(--psb-text-muted);
-  background-color: rgb(255 255 255 / 4%);
+  background-color: var(--psb-hover-subtle);
   border-color: var(--psb-line);
 }
 
 .psb-button--subtle:hover:not(:disabled),
 .psb-button--ghost:hover:not(:disabled) {
   color: var(--psb-text);
-  background-color: var(--psb-surface-raised);
+  background-color: var(--psb-hover);
   border-color: var(--psb-line-strong);
 }
 
@@ -376,7 +375,7 @@
 
 .psb-button--danger:hover:not(:disabled) {
   color: var(--psb-danger);
-  background-color: rgb(235 122 114 / 22%);
+  background-color: color-mix(in srgb, var(--psb-danger) 20%, transparent);
   border-color: var(--psb-danger);
 }
 
@@ -390,6 +389,13 @@
   min-width: 28px;
   min-height: 28px;
   padding: 0 6px;
+  background-color: transparent;
+  border-color: transparent;
+}
+
+.psb-button--icon:hover:not(:disabled) {
+  background-color: var(--psb-hover);
+  border-color: transparent;
 }
 
 /* -------------------------------------------------------------- Base UI Select */
@@ -455,6 +461,34 @@
   color: var(--psb-text-muted);
 }
 
+.psb-select-value-inner,
+.psb-select-item-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.psb-select-value-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.psb-select-option-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: var(--psb-text-muted);
+}
+
+.psb-select-item[data-selected] .psb-select-option-icon {
+  color: var(--psb-accent);
+}
+
 .psb-select-positioner {
   z-index: var(--psb-z-popover);
 }
@@ -465,8 +499,8 @@
   padding: 4px;
   overflow-y: auto;
   color: var(--psb-text);
-  background-color: var(--psb-surface-raised);
-  border: 1px solid var(--psb-line-strong);
+  background-color: var(--psb-surface-popover, var(--psb-surface-raised));
+  border: 1px solid var(--psb-line-card, var(--psb-line-strong));
   border-radius: var(--psb-radius-md);
   box-shadow: var(--psb-shadow-popover);
 }
@@ -540,8 +574,8 @@
 }
 
 .psb-switch-root[data-checked] {
-  background-color: var(--psb-accent);
-  border-color: var(--psb-accent);
+  background-color: var(--psb-accent-solid);
+  border-color: var(--psb-accent-solid);
 }
 
 .psb-switch-root[data-disabled] {
@@ -602,8 +636,8 @@
 
 .psb-checkbox-root[data-checked],
 .psb-checkbox-root[data-indeterminate] {
-  background-color: var(--psb-accent);
-  border-color: var(--psb-accent);
+  background-color: var(--psb-accent-solid);
+  border-color: var(--psb-accent-solid);
 }
 
 .psb-checkbox-root[data-disabled] {
@@ -637,8 +671,8 @@
 .psb-tabs[data-variant='segmented'] .psb-tabs-list {
   align-self: flex-start;
   padding: 2px;
-  background-color: var(--psb-bg-rail);
-  border: 1px solid var(--psb-line);
+  background-color: var(--psb-hover-subtle);
+  border: 1px solid transparent;
   border-radius: var(--psb-radius-md);
 }
 
@@ -667,7 +701,7 @@
 
 .psb-tabs-tab:hover:not([data-disabled]) {
   color: var(--psb-text);
-  background-color: rgb(255 255 255 / 4%);
+  background-color: var(--psb-hover-subtle);
 }
 
 .psb-tabs-tab[data-active] {
@@ -686,8 +720,8 @@
 
 .psb-tabs[data-variant='segmented'] .psb-tabs-tab[data-active] {
   color: var(--psb-accent-ink);
-  background-color: var(--psb-accent);
-  border-color: var(--psb-accent);
+  background-color: var(--psb-accent-solid);
+  border-color: transparent;
 }
 
 .psb-tabs-panel {

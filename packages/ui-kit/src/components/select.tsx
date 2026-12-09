@@ -5,11 +5,12 @@
  * 挂载 `.psb-dialog-portal` 作用域以继承工作台角色变量。
  */
 import { Select as BaseSelect } from '@base-ui/react/select';
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 
 export interface SelectOption {
   readonly value: string;
   readonly label: string;
+  readonly icon?: ReactNode;
   readonly disabled?: boolean;
 }
 
@@ -72,11 +73,24 @@ export function Select(props: SelectProps): ReactElement {
       >
         <BaseSelect.Value className="psb-select-value" placeholder={placeholder}>
           {(currentValue: unknown) => {
-            if (typeof currentValue === 'string') {
-              const found = options.find((item) => item.value === currentValue);
-              return found?.label ?? currentValue;
+            const found =
+              typeof currentValue === 'string'
+                ? options.find((item) => item.value === currentValue)
+                : selectedOption;
+            if (found === undefined) {
+              return typeof currentValue === 'string' ? currentValue : placeholder;
             }
-            return selectedOption?.label ?? placeholder;
+            if (found.icon === undefined) {
+              return found.label;
+            }
+            return (
+              <span className="psb-select-value-inner">
+                <span aria-hidden="true" className="psb-select-option-icon">
+                  {found.icon}
+                </span>
+                <span className="psb-select-value-label">{found.label}</span>
+              </span>
+            );
           }}
         </BaseSelect.Value>
         <BaseSelect.Icon className="psb-select-icon">
@@ -106,7 +120,14 @@ export function Select(props: SelectProps): ReactElement {
                   key={option.value}
                   value={option.value}
                 >
-                  <BaseSelect.ItemText>{option.label}</BaseSelect.ItemText>
+                  <span className="psb-select-item-main">
+                    {option.icon === undefined ? null : (
+                      <span aria-hidden="true" className="psb-select-option-icon">
+                        {option.icon}
+                      </span>
+                    )}
+                    <BaseSelect.ItemText>{option.label}</BaseSelect.ItemText>
+                  </span>
                   <BaseSelect.ItemIndicator className="psb-select-item-indicator">
                     <svg
                       aria-hidden="true"

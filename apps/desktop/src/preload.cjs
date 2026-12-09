@@ -40,6 +40,8 @@ contextBridge.exposeInMainWorld('psbDesktop', {
   importPaths: (paths) => ipcRenderer.invoke('psb:import:paths', paths),
   // 构建完成：主进程只在窗口不可见时发系统通知，返回是否发出。
   notifyBuildDone: () => ipcRenderer.invoke('psb:notify:build-done'),
+  // 同步桌面标题栏原生窗口控制钮配色（dark / light）。
+  setWindowTheme: (theme) => ipcRenderer.invoke('psb:window:theme', theme),
   // 检查更新·手动提示（ADR-0060）：只读清单 + 比版本，失败收敛为形态枚举；
   // 开下载页是独立通道，协议由主进程校验。
   checkUpdate: (url) => ipcRenderer.invoke('psb:update:check', url),

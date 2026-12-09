@@ -1,5 +1,5 @@
 /*
- * @psb/ui-kit 基础令牌桥与全局暗房约束（从 ui-kit.css 拆出）。
+ * @psb/ui-kit 基础令牌桥与全局工作台约束（从 ui-kit.css 拆出）。
  */
 
 .psb-theme,
@@ -17,12 +17,13 @@
 html:has(.psb-theme),
 body:has(.psb-theme) {
   margin: 0;
-  background-color: var(--psb-bg, #18191d);
+  background-color: var(--psb-bg-shell, #21242b);
+  font-family: var(--psb-font-sans);
 }
 
 .psb-theme {
   min-height: 100vh;
-  background-color: var(--psb-bg);
+  background-color: var(--psb-bg-shell, #21242b);
   color: var(--psb-text);
   font-family: var(--psb-font-sans);
   font-size: var(--psb-text-body);

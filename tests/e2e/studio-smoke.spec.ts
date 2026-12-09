@@ -141,19 +141,18 @@ test('打开项目 → 作品列表 5 件 → 构建预览后 iframe 有内容',
 
   await page.goto('/');
 
-  // 壳：导航是带 aria-label 的列表（StudioApp.NavList）；Wave 4 起扩充，
-  // Wave 12 S2 加「导航」成九个入口（router.ts ROUTE_ORDER）。
+  // 壳：导航是带 aria-label 的列表（StudioApp.NavList）；阶段 4 U1 收拢为 7 个主入口（router.ts ROUTE_ORDER）。
   const nav = page.getByRole('list', { name: '工作台导航' });
   await expect(nav).toBeVisible();
-  await expect(nav.getByRole('link')).toHaveCount(9);
+  await expect(nav.getByRole('link')).toHaveCount(7);
 
   // 作品：夹具 typical 有 5 件；数量文案由 state 聚合，能出现说明读盘链路通了。
-  await nav.getByRole('link', { name: '作品', exact: true }).click();
+  await nav.getByRole('link', { name: '照片与作品', exact: true }).click();
   await expect(page.getByRole('heading', { name: '作品' })).toBeVisible();
   await expect(page.getByText('共 5 件')).toBeVisible();
 
   // 预览：构建是异步任务，未接事件流（PreviewPage 注释），靠「刷新」重新探测。
-  await nav.getByRole('link', { name: '预览', exact: true }).click();
+  await nav.getByRole('link', { name: '发布', exact: true }).click();
   await page.getByRole('button', { name: '构建预览' }).click();
 
   const frame = page.locator('iframe');
@@ -195,7 +194,8 @@ test('素材库：夹具 11 份素材 → 点开「山径 01」看到组照引�
   const nav = page.getByRole('list', { name: '工作台导航' });
 
   // 素材库：列表来自 /api/state 的 assets 投影，夹具 assets.json 有 11 份。
-  await nav.getByRole('link', { name: '素材库', exact: true }).click();
+  await nav.getByRole('link', { name: '照片与作品', exact: true }).click();
+  await page.locator('[data-psb="media-tab-library"]').click();
   await expect(page.getByRole('heading', { name: '素材库' })).toBeVisible();
   await expect(page.getByText('共 11 份素材')).toBeVisible();
 
@@ -225,7 +225,8 @@ test('素材库：勾选两张 → 灯箱 ←/→/Esc 计数与焦点归还（B1
 
   await page.goto('/');
   const nav = page.getByRole('list', { name: '工作台导航' });
-  await nav.getByRole('link', { name: '素材库', exact: true }).click();
+  await nav.getByRole('link', { name: '照片与作品', exact: true }).click();
+  await page.locator('[data-psb="media-tab-library"]').click();
   await expect(page.getByText('共 11 份素材')).toBeVisible();
 
   // 灯箱：11 张图按网格顺序排列，首尾循环由 ArrowLeft / ArrowRight 驱动。
@@ -278,7 +279,7 @@ test('发布：阻断 → 去处理 → 修复 → 重检 → 确认 → 成功�
 
     await page.goto('/');
     const nav = page.getByRole('list', { name: '工作台导航' });
-    await nav.getByRole('link', { name: '预览', exact: true }).click();
+    await nav.getByRole('link', { name: '发布', exact: true }).click();
     await expect(page.getByRole('heading', { name: '站点预览', exact: true })).toBeVisible();
 
     // 发布级检查发现超长标题：按钮禁用，阻塞项可直达编辑器。
@@ -298,7 +299,7 @@ test('发布：阻断 → 去处理 → 修复 → 重检 → 确认 → 成功�
       timeout: 30_000,
     });
 
-    await nav.getByRole('link', { name: '预览', exact: true }).click();
+    await nav.getByRole('link', { name: '发布', exact: true }).click();
     await expect(page.getByTestId('publish-precheck')).toContainText('无阻塞结论', {
       timeout: 120_000,
     });
@@ -377,7 +378,7 @@ test('发布级升级：组照删到剩 1 张 → 再发布 → 阻塞留档、�
 
     await page.goto('/');
     const nav = page.getByRole('list', { name: '工作台导航' });
-    await nav.getByRole('link', { name: '预览', exact: true }).click();
+    await nav.getByRole('link', { name: '发布', exact: true }).click();
 
     // 升级是 warning：预检不拦（逐件阻塞、其余照常），发布按钮可点。
     await expect(page.getByTestId('publish-precheck')).toContainText('无阻塞结论', {
@@ -459,7 +460,7 @@ test('导出 zip：预览构建 → 点「导出 zip」→ exports/ 落 zip，�
 
   await page.goto('/');
   const nav = page.getByRole('list', { name: '工作台导航' });
-  await nav.getByRole('link', { name: '预览', exact: true }).click();
+  await nav.getByRole('link', { name: '发布', exact: true }).click();
 
   // dist/ 存在是导出的前置（precondition / dist-missing）：先构建一次预览，
   // 状态行给出「构建完成」（build done + probe ready 的合并口径）。
@@ -847,7 +848,7 @@ test('搭建器取材器：Drawer 选 3 张作品 → 保存 → 预览出现 3 
 
   await page
     .getByRole('list', { name: '工作台导航' })
-    .getByRole('link', { name: '预览', exact: true })
+    .getByRole('link', { name: '发布', exact: true })
     .click();
   await page.getByRole('button', { name: '构建预览' }).click();
   await expect(page.locator('.psb-preview-status')).toContainText('构建完成', {
@@ -932,7 +933,7 @@ test('搭建器保存与预览循环：脏横幅 → 保存后自动构建 → �
   await expect(page.getByText('已保存。')).toBeVisible({ timeout: 30_000 });
 
   // 手动构建一次预览：之后保存时预览才是「过期」状态，自动构建才触发。
-  await nav.getByRole('link', { name: '预览', exact: true }).click();
+  await nav.getByRole('link', { name: '发布', exact: true }).click();
   await page.getByRole('button', { name: '构建预览' }).click();
   await expect(page.locator('.psb-preview-status')).toContainText('构建完成', {
     timeout: 120_000,
@@ -1000,7 +1001,8 @@ test('素材库过滤：类型选 video → 共 0 份；选回 image → 共 11 
 
   await page.goto('/');
   const nav = page.getByRole('list', { name: '工作台导航' });
-  await nav.getByRole('link', { name: '素材库', exact: true }).click();
+  await nav.getByRole('link', { name: '照片与作品', exact: true }).click();
+  await page.locator('[data-psb="media-tab-library"]').click();
   await expect(page.getByText('共 11 份素材')).toBeVisible();
 
   // 夹具 11 份全是 PNG：video 桶为空、image 桶为全量——过滤在服务端按 mime 生效。
@@ -1018,7 +1020,8 @@ test('建组照：素材库勾选两张 → 建组照 → 跳转组照编辑（W
 
   await page.goto('/');
   const nav = page.getByRole('list', { name: '工作台导航' });
-  await nav.getByRole('link', { name: '素材库', exact: true }).click();
+  await nav.getByRole('link', { name: '照片与作品', exact: true }).click();
+  await page.locator('[data-psb="media-tab-library"]').click();
 
   // 勾选顺序 = members 顺序（先选的排前面）；勾选后出现「建组照」操作条。
   await page.getByRole('checkbox', { name: '选择「山径 01」' }).check();
@@ -1037,7 +1040,7 @@ test('建合集：填名称 → 建合集 → 树上出现新节点（Wave 5 S6-
 
   await page.goto('/');
   const nav = page.getByRole('list', { name: '工作台导航' });
-  await nav.getByRole('link', { name: '合集', exact: true }).click();
+  await nav.getByRole('link', { name: '合集管理', exact: true }).click();
 
   await page.getByRole('textbox', { name: '名称' }).fill('山野四季');
   await page.getByRole('button', { name: '建合集', exact: true }).click();
@@ -1065,7 +1068,7 @@ test('导入：扫描目录 → 勾选候选 → 应用（建单图作品）（W
 
   await page.goto('/');
   const nav = page.getByRole('list', { name: '工作台导航' });
-  await nav.getByRole('link', { name: '导入', exact: true }).click();
+  await nav.getByRole('link', { name: '导入照片', exact: true }).click();
 
   await page.getByRole('textbox', { name: '照片目录' }).fill(IMPORT_SOURCE_DIR);
   await page.getByRole('button', { name: '扫描目录' }).click();
@@ -1105,7 +1108,7 @@ test('导入：默认全选与建作品 → 应用后停留摘要四计数 + 去
 
   await page.goto('/');
   const nav = page.getByRole('list', { name: '工作台导航' });
-  await nav.getByRole('link', { name: '导入', exact: true }).click();
+  await nav.getByRole('link', { name: '导入照片', exact: true }).click();
 
   await page.getByRole('textbox', { name: '照片目录' }).fill(IMPORT_SUMMARY_SOURCE_DIR);
   await page.getByRole('button', { name: '扫描目录' }).click();
@@ -1178,7 +1181,7 @@ test('未保存离开：三选一齐全，留在本页 / 放弃改动 / 保存�
 
   // 一：留在本页——对话框关掉，输入保持原样，路由不变。
   await title.fill('未保存的标题');
-  await nav.getByRole('link', { name: '素材库', exact: true }).click();
+  await nav.getByRole('link', { name: '照片与作品', exact: true }).click();
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('button', { name: '留在本页' })).toBeVisible();
   await expect(dialog.getByRole('button', { name: '放弃改动' })).toBeVisible();
@@ -1188,10 +1191,11 @@ test('未保存离开：三选一齐全，留在本页 / 放弃改动 / 保存�
   await expect(page).toHaveURL(/#\/works\/01JD8Q2W3X4Y5Z6A7B8C9DW002/);
   await expect(title).toHaveValue('未保存的标题');
 
-  // 二：放弃改动——离开到素材库，再回来读到的仍是上次落盘的标题。
-  await nav.getByRole('link', { name: '素材库', exact: true }).click();
+  // 二：放弃改动——离开到照片与作品并切到素材库，再回来读到的仍是上次落盘的标题。
+  await nav.getByRole('link', { name: '照片与作品', exact: true }).click();
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: '放弃改动' }).click();
+  await page.locator('[data-psb="media-tab-library"]').click();
   await expect(page.getByRole('heading', { name: '素材库' })).toBeVisible();
   await page.goto('/#/works/01JD8Q2W3X4Y5Z6A7B8C9DW002');
   await expect(page.getByRole('textbox', { name: '标题' })).toHaveValue(savedTitle);
@@ -1199,7 +1203,7 @@ test('未保存离开：三选一齐全，留在本页 / 放弃改动 / 保存�
   // 三：保存并离开——先落盘再走，回到编辑器能读出新标题。
   const nextTitle = page.getByRole('textbox', { name: '标题' });
   await nextTitle.fill('保存并离开（B1）');
-  await nav.getByRole('link', { name: '作品', exact: true }).click();
+  await nav.getByRole('link', { name: '照片与作品', exact: true }).click();
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: '保存并离开' }).click();
   await expect(page.getByRole('heading', { name: '作品', exact: true })).toBeVisible();
@@ -1397,8 +1401,8 @@ test('新建页面 → 列表出现 → 加入导航 → 预览可见（Wave 12 
   await nav.getByRole('link', { name: '页面', exact: true }).click();
   await expect(page.getByRole('link', { name: 'Press', exact: true })).toBeVisible();
 
-  // 3) 侧栏进「导航」：添加 Press → 保存 → 条目在列表（服务端同锁校验并回写镜像）。
-  await nav.getByRole('link', { name: '导航', exact: true }).click();
+  // 3) 顶栏切到「动线白板」（NavigationPage）：添加 Press → 保存 → 条目在列表（服务端同锁校验并回写镜像）。
+  await page.locator('[data-psb="pages-view-board"]').click();
   await expect(page.getByRole('heading', { name: '导航' })).toBeVisible();
   await page.locator('#navigation-add-select').selectOption({ label: 'Press' });
   await page.getByRole('button', { name: '添加页面到导航' }).click();
@@ -1406,7 +1410,7 @@ test('新建页面 → 列表出现 → 加入导航 → 预览可见（Wave 12 
   await expect(page.locator('[data-psb="navigation-entry"]', { hasText: 'Press' })).toBeVisible();
 
   // 4) 预览：构建完成后站点头部菜单里有 Press 的链接（导航 label = 页面标题）。
-  await nav.getByRole('link', { name: '预览', exact: true }).click();
+  await nav.getByRole('link', { name: '发布', exact: true }).click();
   await page.getByRole('button', { name: '构建预览' }).click();
   await expect(page.locator('.psb-preview-status')).toContainText('构建完成', {
     timeout: 120_000,
@@ -1602,7 +1606,7 @@ test('搭建器页面设置：改地址 → 重建 → 旧地址保留为跳转�
   // 先构建一次预览：moved-alias 跳转页只认「上一版产物」清单（ADR-0048），
   // 旧地址必须先出现在上一版里。
   const nav = page.getByRole('list', { name: '工作台导航' });
-  await nav.getByRole('link', { name: '预览', exact: true }).click();
+  await nav.getByRole('link', { name: '发布', exact: true }).click();
   await page.getByRole('button', { name: '构建预览' }).click();
   await expect(page.locator('.psb-preview-status')).toContainText('构建完成', {
     timeout: 120_000,
@@ -1617,7 +1621,7 @@ test('搭建器页面设置：改地址 → 重建 → 旧地址保留为跳转�
   await expect(page.getByText('地址已保存', { exact: false })).toBeVisible();
 
   // 重建：这次构建读上一版清单，给旧地址生成 moved-alias 跳转页。
-  await nav.getByRole('link', { name: '预览', exact: true }).click();
+  await nav.getByRole('link', { name: '发布', exact: true }).click();
   await page.getByRole('button', { name: '构建预览' }).click();
   await expect(page.locator('.psb-preview-status')).toContainText('构建完成', {
     timeout: 120_000,
@@ -1760,7 +1764,7 @@ test('搭建器多语言预览：该页在 en 无地址 → 切预览语言出�
   expect(pageId).not.toBe('');
 
   // 先构建一次预览（该页只有 zh-CN 地址）。
-  await nav.getByRole('link', { name: '预览', exact: true }).click();
+  await nav.getByRole('link', { name: '发布', exact: true }).click();
   await page.getByRole('button', { name: '构建预览' }).click();
   await expect(page.locator('.psb-preview-status')).toContainText('构建完成', {
     timeout: 120_000,
@@ -1869,7 +1873,7 @@ test('校验安全网：missing 目标 → 页内汇总条 → 发布面板出�
   await expect(page.getByTestId('module-0-catalog')).toBeVisible();
 
   // 去预览与发布：面板的「本页待处理」区出现该诊断与「先去检查这一页」链接。
-  await nav.getByRole('link', { name: '预览', exact: true }).click();
+  await nav.getByRole('link', { name: '发布', exact: true }).click();
   await expect(page.getByTestId('publish-page-pending')).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId('publish-page-pending')).toContainText(
     'page.catalog_target_missing',

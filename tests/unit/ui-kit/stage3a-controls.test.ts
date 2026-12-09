@@ -52,6 +52,40 @@ describe('阶段 3-1 Base UI 控件', () => {
     expect(findByPsb(tree, 'select-popup')).toBeDefined();
   });
 
+  it('Select 支持可选 icon：触发器与弹层选项同时渲染图标并兼容纯文本选项', () => {
+    const iconEl = createElement('svg', { 'data-psb': 'custom-opt-icon', width: 12, height: 12 });
+    const html = renderToStaticMarkup(
+      createElement(Select, {
+        label: '公开状态',
+        value: 'public',
+        options: [
+          { value: 'public', label: '已公开', icon: iconEl },
+          { value: 'hidden', label: '暂不公开' },
+        ],
+      }),
+    );
+    expect(html).toContain('psb-select-value-inner');
+    expect(html).toContain('psb-select-option-icon');
+    expect(html).toContain('data-psb="custom-opt-icon"');
+    expect(html).toContain('已公开');
+
+    const tree = Select({
+      label: '公开状态',
+      value: 'public',
+      options: [
+        { value: 'public', label: '已公开', icon: iconEl },
+        { value: 'hidden', label: '暂不公开' },
+      ],
+    });
+    const popup = findByPsb(tree, 'select-popup');
+    expect(popup).toBeDefined();
+    const withIcon = findElement(
+      tree,
+      (element) => element.props['className'] === 'psb-select-item-main',
+    );
+    expect(withIcon).toBeDefined();
+  });
+
   it('Switch 渲染开关与关联文字并触发 onCheckedChange', () => {
     const html = renderToStaticMarkup(createElement(Switch, { checked: true, label: '含子合集' }));
     expect(html).toContain('data-psb="switch"');

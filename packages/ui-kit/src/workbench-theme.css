@@ -1,92 +1,136 @@
 /*
- * 工作台主题层（阶段 3-1 暗房升级）：中性深炭灰明度阶梯 + 克制微圆角 + 定制细滚动条。
+ * 工作台专用双主题视觉变量与排版度量（工具蓝暗色 / 浅色 + MiSans UI）。
  *
- * 规则：
- * - 第一层 `@psb/ui-tokens` 是公开模板契约，本文件只读不改；
- * - 第二层在这里定义工作台专用 `--psb-*` 角色，页面与组件只消费 `--psb-*`。
- * - 公开站 HTML/CSS 不引入本文件，不受工作台换肤影响。
+ * 与公开站主题（@psb/ui-tokens/src/tokens.css）严格分层：
+ * - `tokens.css` 只服务生成出来的公开摄影站点。
+ * - 本文件只服务 Studio 工作台与确认框/下拉框/Lightbox 等 Portal，
+ *   通过 `.psb-theme` 与 `.psb-dialog-portal` 的 `[data-theme]` 切换深浅外观。
  */
 
+@font-face {
+  font-family: 'MiSans UI';
+  font-style: normal;
+  font-weight: 400;
+  src: local('MiSans Regular'), local('MiSans-Regular'), local('MiSans');
+}
+
+@font-face {
+  font-family: 'MiSans UI';
+  font-style: normal;
+  font-weight: 500;
+  src: local('MiSans Medium'), local('MiSans-Medium');
+}
+
+@font-face {
+  font-family: 'MiSans UI';
+  font-style: normal;
+  font-weight: 600;
+  src: local('MiSans Semibold'), local('MiSans-Semibold');
+}
+
+@font-face {
+  font-family: 'MiSans UI';
+  font-style: normal;
+  font-weight: 700;
+  src: local('MiSans Bold'), local('MiSans-Bold');
+}
+
+:root,
+:root[data-theme='dark'],
 .psb-theme,
 .psb-theme[data-theme='dark'],
-.psb-dialog-portal {
+.psb-dialog-portal,
+.psb-dialog-portal[data-theme='dark'] {
   color-scheme: dark;
 
-  /* 4 级中性炭灰明度阶梯（#121316 → #18191d → #1f2127 → #272a31） */
-  --psb-bg-rail: #121316;
-  --psb-bg: #18191d;
-  --psb-sidebar-bg: #18191d;
-  --psb-surface: #1f2127;
-  --psb-surface-raised: #272a31;
-  --psb-canvas-stage: #121316;
-  --psb-media: #0e0f12;
-  --psb-hover: #2e323b;
-  --psb-help-surface: #252830;
+  /* 暗色工具蓝明度阶梯（L 形外壳 #21242b + 内嵌圆角工作区 #13161d） */
+  --psb-bg-shell: #21242b;
+  --psb-bg-lowest: #0b0d11;
+  --psb-bg-rail: #0f1218;
+  --psb-bg: #13161d;
+  --psb-sidebar-bg: #21242b;
+  --psb-surface: #181c24;
+  --psb-surface-popover: #232834;
+  --psb-surface-raised: #2b303c;
+  --psb-canvas-stage: #0f1218;
+  --psb-media: #0b0d11;
+  --psb-hover: #2b303c;
+  --psb-hover-subtle: rgb(255 255 255 / 6%);
+  --psb-help-surface: #1d222c;
 
-  /* 文字阶梯（最小辅助字号 >= 11px） */
-  --psb-text: #f2f2f0;
-  --psb-text-muted: #a6a9b3;
-  --psb-text-subtle: #828794;
+  /* 文字三阶 */
+  --psb-text: #e6e8ed;
+  --psb-text-muted: #9fa6b5;
+  --psb-text-subtle: #777f90;
 
-  /* 柔金强调色与焦点 */
-  --psb-accent: #ddc28e;
-  --psb-accent-hover: #e7cfa0;
-  --psb-accent-ink: #14120e;
-  --psb-accent-dim: rgb(221 194 142 / 14%);
-  --psb-accent-line: rgb(221 194 142 / 46%);
+  /* 工具蓝强调色与实心按钮底色 */
+  --psb-accent: #5c9cff;
+  --psb-accent-hover: #7bb0ff;
+  --psb-accent-solid: #2f6feb;
+  --psb-accent-solid-hover: #3b7cf5;
+  --psb-accent-ink: #ffffff;
+  --psb-accent-dim: rgb(92 156 255 / 14%);
+  --psb-accent-line: rgb(92 156 255 / 42%);
 
-  /* 极细发丝线边框与分割线 */
-  --psb-line: rgb(255 255 255 / 10%);
-  --psb-line-soft: rgb(255 255 255 / 6%);
-  --psb-line-strong: rgb(255 255 255 / 16%);
+  /* 分隔线阶梯 */
+  --psb-line: rgb(255 255 255 / 8%);
+  --psb-line-pane: rgb(255 255 255 / 10%);
+  --psb-line-card: rgb(255 255 255 / 11%);
+  --psb-line-soft: rgb(255 255 255 / 5%);
+  --psb-line-strong: rgb(255 255 255 / 17%);
 
-  /* 语义色（暗房柔和高可读度） */
-  --psb-success: #5cc38f;
-  --psb-success-dim: rgb(92 195 143 / 14%);
-  --psb-success-line: rgb(92 195 143 / 40%);
-  --psb-warning: #e5b567;
-  --psb-warning-dim: rgb(229 181 103 / 14%);
-  --psb-warning-line: rgb(229 181 103 / 42%);
-  --psb-danger: #eb7a72;
-  --psb-danger-dim: rgb(235 122 114 / 14%);
-  --psb-danger-line: rgb(235 122 114 / 42%);
-  --psb-info: #85b8e8;
-  --psb-info-dim: rgb(133 184 232 / 14%);
-  --psb-info-line: rgb(133 184 232 / 40%);
-  --psb-focus: 0 0 0 2px rgb(221 194 142 / 48%);
+  /* 语义色 */
+  --psb-success: #3fb975;
+  --psb-success-dim: rgb(63 185 117 / 14%);
+  --psb-success-line: rgb(63 185 117 / 38%);
+  --psb-warning: #e0a944;
+  --psb-warning-dim: rgb(224 169 68 / 14%);
+  --psb-warning-line: rgb(224 169 68 / 40%);
+  --psb-danger: #e56f6a;
+  --psb-danger-dim: rgb(229 111 106 / 14%);
+  --psb-danger-line: rgb(229 111 106 / 40%);
+  --psb-info: #5c9cff;
+  --psb-info-dim: rgb(92 156 255 / 14%);
+  --psb-info-line: rgb(92 156 255 / 40%);
+  --psb-focus: 0 0 0 2px rgb(92 156 255 / 48%);
 
-  /* 字体角色 */
-  --psb-font-sans: var(--sans);
-  --psb-font-serif: var(--serif);
-  --psb-font-mono: var(--mono);
+  /* 工作台排版度量（MiSans UI 中英数字一体） */
+  --psb-font-sans:
+    'MiSans UI', 'MiSans', 'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', system-ui,
+    sans-serif;
+  --psb-font-serif: var(--psb-font-sans);
+  --psb-font-mono: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
   --psb-text-page: 18px;
   --psb-text-section: 14px;
   --psb-text-body: 14px;
   --psb-text-compact: 13px;
   --psb-text-note: 12px;
-  --psb-text-eyebrow: 11px;
-  --psb-text-caption: 11px;
+  --psb-text-eyebrow: 12px;
+  --psb-text-caption: 12px;
   --psb-text-metric: 26px;
   --psb-leading-tight: 1.4;
   --psb-leading-body: 1.6;
   --psb-leading-relaxed: 1.9;
   --psb-weight-regular: 400;
   --psb-weight-medium: 500;
+  --psb-weight-semibold: 600;
 
-  /* 克制微圆角与暗色细滚动条 */
+  /* 几何、间距与滚动条 */
   --psb-radius-sm: 4px;
   --psb-radius-md: 6px;
   --psb-radius-lg: 8px;
+  --psb-radius-workspace: 10px;
   --psb-radius-pill: 999px;
   --psb-scrollbar-size: 8px;
   --psb-scrollbar-thumb: rgb(255 255 255 / 18%);
   --psb-scrollbar-thumb-hover: rgb(255 255 255 / 32%);
   --psb-scrollbar-track: transparent;
 
-  /* 布局角色 */
-  --psb-topbar-height: 40px;
+  /* 布局尺寸（42px 一体化顶栏 + 192px/56px 可折叠侧栏） */
+  --psb-topbar-height: 42px;
   --psb-topbar-overlay-inset: 140px;
   --psb-sidebar-width: 192px;
+  --psb-sidebar-collapsed-width: 56px;
   --psb-drawer-width: 320px;
   --psb-brand-height: 64px;
   --psb-status-height: 40px;
@@ -108,7 +152,7 @@
   --psb-motion-slow: 180ms;
   --psb-ease: cubic-bezier(0.2, 0.6, 0.2, 1);
 
-  /* 层级 */
+  /* 层级、阴影与遮罩 */
   --psb-z-nav: 10;
   --psb-z-drawer: 20;
   --psb-z-topbar: 25;
@@ -121,14 +165,70 @@
   --psb-z-lightbox: 910;
   --psb-z-toast: 950;
   --psb-shadow-overlay: 0 16px 40px rgb(0 0 0 / 55%);
-  --psb-shadow-popover: 0 10px 28px rgb(0 0 0 / 48%);
-  --psb-backdrop: rgb(10 11 14 / 72%);
+  --psb-shadow-popover: 0 12px 32px rgb(0 0 0 / 55%);
+  --psb-backdrop: rgb(11 13 17 / 72%);
   --psb-lightbox-backdrop: rgb(9 10 13 / 92%);
 }
 
-/*
- * 浅色主题预留位：后续可在此补充 `[data-theme='light']` 角色值。
- */
+/* 浅色工具蓝双主题（同步作用到根工作台与 body 下 Portal 浮层） */
+:root[data-theme='light'],
+.psb-theme[data-theme='light'],
+.psb-dialog-portal[data-theme='light'] {
+  color-scheme: light;
+
+  --psb-bg-shell: #e6ebf2;
+  --psb-bg-lowest: #e0e5ee;
+  --psb-bg-rail: #eef1f6;
+  --psb-bg: #ffffff;
+  --psb-sidebar-bg: #e6ebf2;
+  --psb-surface: #f4f6fa;
+  --psb-surface-popover: #ffffff;
+  --psb-surface-raised: #dde3ec;
+  --psb-canvas-stage: #eef1f6;
+  --psb-media: #e8edf5;
+  --psb-hover: #dde3ec;
+  --psb-hover-subtle: rgb(15 23 42 / 5%);
+  --psb-help-surface: #f4f6fa;
+
+  --psb-text: #111827;
+  --psb-text-muted: #525d70;
+  --psb-text-subtle: #667285;
+
+  --psb-accent: #2563eb;
+  --psb-accent-hover: #1d4ed8;
+  --psb-accent-solid: #2563eb;
+  --psb-accent-solid-hover: #1d4ed8;
+  --psb-accent-ink: #ffffff;
+  --psb-accent-dim: rgb(37 99 235 / 11%);
+  --psb-accent-line: rgb(37 99 235 / 38%);
+
+  --psb-line: rgb(15 23 42 / 9%);
+  --psb-line-pane: rgb(15 23 42 / 11%);
+  --psb-line-card: rgb(15 23 42 / 14%);
+  --psb-line-soft: rgb(15 23 42 / 6%);
+  --psb-line-strong: rgb(15 23 42 / 20%);
+
+  --psb-success: #15803d;
+  --psb-success-dim: rgb(21 128 61 / 10%);
+  --psb-success-line: rgb(21 128 61 / 32%);
+  --psb-warning: #b45309;
+  --psb-warning-dim: rgb(180 83 9 / 11%);
+  --psb-warning-line: rgb(180 83 9 / 34%);
+  --psb-danger: #dc2626;
+  --psb-danger-dim: rgb(220 38 38 / 10%);
+  --psb-danger-line: rgb(220 38 38 / 32%);
+  --psb-info: #2563eb;
+  --psb-info-dim: rgb(37 99 235 / 10%);
+  --psb-info-line: rgb(37 99 235 / 32%);
+  --psb-focus: 0 0 0 2px rgb(37 99 235 / 40%);
+
+  --psb-scrollbar-thumb: rgb(15 23 42 / 18%);
+  --psb-scrollbar-thumb-hover: rgb(15 23 42 / 32%);
+  --psb-shadow-overlay: 0 18px 42px rgb(15 23 42 / 16%);
+  --psb-shadow-popover: 0 10px 28px rgb(15 23 42 / 14%);
+  --psb-backdrop: rgb(15 23 42 / 36%);
+  --psb-lightbox-backdrop: rgb(15 23 42 / 86%);
+}
 
 @media (prefers-reduced-motion: reduce) {
   .psb-theme *,
@@ -138,8 +238,7 @@
   .psb-dialog-portal *::before,
   .psb-dialog-portal *::after {
     scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
   }
 }

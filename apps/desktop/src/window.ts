@@ -30,10 +30,24 @@ export const MAIN_WINDOW_SIZE = {
   minHeight: 600,
 } as const;
 export const DARKROOM_TITLEBAR_OVERLAY = {
-  color: '#121316',
-  symbolColor: '#f2f2f0',
-  height: 40,
+  color: '#21242b',
+  symbolColor: '#e6e8ed',
+  height: 42,
 } as const;
+
+export const LIGHT_TITLEBAR_OVERLAY = {
+  color: '#e6ebf2',
+  symbolColor: '#111827',
+  height: 42,
+} as const;
+
+export function titlebarOverlayForTheme(theme: 'dark' | 'light'): {
+  readonly color: string;
+  readonly symbolColor: string;
+  readonly height: number;
+} {
+  return theme === 'light' ? LIGHT_TITLEBAR_OVERLAY : DARKROOM_TITLEBAR_OVERLAY;
+}
 
 export type WindowShortcutAction = 'reload' | 'toggle-devtools' | 'open-project' | null;
 
@@ -74,7 +88,7 @@ export function createMainWindow(
     height: MAIN_WINDOW_SIZE.height,
     minWidth: MAIN_WINDOW_SIZE.minWidth,
     minHeight: MAIN_WINDOW_SIZE.minHeight,
-    backgroundColor: '#18191d',
+    backgroundColor: '#21242b',
     titleBarStyle: 'hidden',
     titleBarOverlay: DARKROOM_TITLEBAR_OVERLAY,
     autoHideMenuBar: true,

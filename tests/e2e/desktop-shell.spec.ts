@@ -157,9 +157,9 @@ test.afterEach(async () => {
 test('起窗：标题正确、preload 桥存在，--project 自动打开夹具项目', async () => {
   const { app, page } = await launchApp('open');
   const nav = page.getByRole('list', { name: '工作台导航' });
-  // Wave 12 S2 在 pages 后加「导航」项：3 组 9 项（navigation.ts 头注口径）。
-  await expect(nav.getByRole('link')).toHaveCount(9);
-  // 阶段 3-1：无原生菜单条、40px 一体化顶栏与初始「待检查」真实检查胶囊，运行检查后更新状态。
+  // 阶段 4 U1：3 组 7 项（概览/页面 | 照片与作品/合集管理 | 导入照片/发布/设置）。
+  await expect(nav.getByRole('link')).toHaveCount(7);
+  // 无原生菜单条、42px L 形一体化顶栏与初始「待检查」真实检查入口，运行检查后更新状态。
   expect(await app.evaluate(({ Menu }) => Menu.getApplicationMenu() !== null)).toBe(false);
   await expect(page.locator('[data-psb="topbar"]')).toBeVisible();
   const checkTrigger = page.locator('[data-psb="drawer-trigger"]');
@@ -171,7 +171,8 @@ test('起窗：标题正确、preload 桥存在，--project 自动打开夹具�
   await page.keyboard.press('Escape');
   await expect(page.locator('[data-psb="drawer"]')).toHaveAttribute('data-open', 'false');
   // 素材库灯箱遮罩隔离：打开大图时遮罩覆盖中心视口，无底层卡片或详情卡穿透。
-  await nav.getByRole('link', { name: '素材库', exact: true }).click();
+  await nav.getByRole('link', { name: '照片与作品', exact: true }).click();
+  await page.locator('[data-psb="media-tab-library"]').click();
   await page.getByRole('button', { name: '查看「山径 01」大图' }).click();
   const lightbox = page.locator('[data-psb="lightbox"]');
   await expect(lightbox).toBeVisible();
@@ -182,14 +183,14 @@ test('起窗：标题正确、preload 桥存在，--project 自动打开夹具�
   expect(centerInsideLightbox).toBe(true);
   await page.keyboard.press('Escape');
   await expect(lightbox).toBeHidden();
-  await nav.getByRole('link', { name: '作品', exact: true }).click();
+  await page.locator('[data-psb="media-tab-works"]').click();
   await expect(page.getByText('共 5 件')).toBeVisible();
 });
 
 test('拖拽：CDP 注入项目内图片路径 → 导入页扫描到 11 张', async () => {
   const { page } = await launchApp('drop');
   const nav = page.getByRole('list', { name: '工作台导航' });
-  await nav.getByRole('link', { name: '导入', exact: true }).click();
+  await nav.getByRole('link', { name: '导入照片', exact: true }).click();
   await expect(page.getByRole('heading', { name: '导入素材' })).toBeVisible();
 
   const hint = page.getByText('把照片或文件夹拖到这里，直接扫描');
@@ -342,7 +343,7 @@ test('通知：窗口隐藏时构建完成才通知，点击回到窗口', async
   // 隐藏窗口后走真实构建：SSE task.done → StudioApp 调桥 → 通知。
   await page
     .getByRole('list', { name: '工作台导航' })
-    .getByRole('link', { name: '预览', exact: true })
+    .getByRole('link', { name: '发布', exact: true })
     .click();
   await expect(page.getByRole('heading', { name: '站点预览', exact: true })).toBeVisible();
   await app.evaluate(({ BrowserWindow }) => {

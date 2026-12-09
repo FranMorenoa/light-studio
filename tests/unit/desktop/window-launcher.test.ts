@@ -8,20 +8,29 @@ import { describe, expect, it } from 'vitest';
 
 import {
   DARKROOM_TITLEBAR_OVERLAY,
+  LIGHT_TITLEBAR_OVERLAY,
   MAIN_WINDOW_SIZE,
   matchWindowShortcut,
+  titlebarOverlayForTheme,
 } from '../../../apps/desktop/src/window.js';
 import { LAUNCHER_WINDOW_SIZE } from '../../../apps/desktop/src/launcher-window.js';
 
 const DESKTOP_SRC = join(process.cwd(), 'apps', 'desktop', 'src');
 
 describe('桌面无框主窗口与快捷键', () => {
-  it('使用 40px 暗房 titleBarOverlay 并保留 Ctrl+R / F12 / Ctrl+O 快捷键', () => {
+  it('使用 42px 工具蓝深浅 titleBarOverlay 并保留 Ctrl+R / F12 / Ctrl+O 快捷键', () => {
     expect(DARKROOM_TITLEBAR_OVERLAY).toEqual({
-      color: '#121316',
-      symbolColor: '#f2f2f0',
-      height: 40,
+      color: '#21242b',
+      symbolColor: '#e6e8ed',
+      height: 42,
     });
+    expect(LIGHT_TITLEBAR_OVERLAY).toEqual({
+      color: '#e6ebf2',
+      symbolColor: '#111827',
+      height: 42,
+    });
+    expect(titlebarOverlayForTheme('dark')).toEqual(DARKROOM_TITLEBAR_OVERLAY);
+    expect(titlebarOverlayForTheme('light')).toEqual(LIGHT_TITLEBAR_OVERLAY);
     expect(MAIN_WINDOW_SIZE.minWidth).toBe(900);
     expect(MAIN_WINDOW_SIZE.minHeight).toBe(600);
     expect(LAUNCHER_WINDOW_SIZE).toEqual({ width: 680, height: 480 });
@@ -97,9 +106,11 @@ describe('preload 白名单通道与暗房双栏启动页', () => {
       'getRecentProjects',
       'switchProject',
       'newSiteFromApp',
+      'setWindowTheme',
       'psb:project:recent',
       'psb:project:switch',
       'psb:site:new-from-app',
+      'psb:window:theme',
     ]) {
       expect(preloadSource).toContain(channel);
     }

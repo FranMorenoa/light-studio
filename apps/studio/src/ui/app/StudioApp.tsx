@@ -1,5 +1,5 @@
 /**
- * 工作台容器：40px 一体化顶栏 + 侧栏 + 主区 + 诊断抽屉（AppShell）+ hash 路由 + 数据装配。
+ * 工作台容器：42px 一体化 L 形外壳顶栏 + 可折叠侧栏 + 圆角内嵌主区 + 诊断抽屉 + 7 入口 hash 路由。
  *
  * - 启动期严格串行鉴权门卫：先 `await client.authStatus()`，再决定进入工作台或渲染 `AuthGate`；
  *   未通过 `server-session` 登录前绝不请求 `/api/open`、`/api/state`、`/api/timeline` 或 `/api/events`。
@@ -15,8 +15,9 @@ import {
   ReadOnlyBanner,
   ThemeProvider,
   TooltipProvider,
+  readStoredTheme,
 } from '@psb/ui-kit';
-import type { DiagnosisView } from '@psb/ui-kit';
+import type { DiagnosisView, ThemeName } from '@psb/ui-kit';
 
 import '../styles/index.js';
 
@@ -31,8 +32,15 @@ import {
   DIAGNOSTICS_DRAWER_ID,
   NAV_GROUPS,
 } from './navigation.js';
-import { BEFORE_ROUTE_CHANGE, readCurrentRoute, routeToHash, workEditorHash } from './router.js';
-import type { AppRoute, RouteId } from './router.js';
+import {
+  BEFORE_ROUTE_CHANGE,
+  mediaRouteHash,
+  pagesBoardHash,
+  readCurrentRoute,
+  routeToHash,
+  workEditorHash,
+} from './router.js';
+import type { AppRoute, MediaTab, RouteId } from './router.js';
 import {
   canStartBuild,
   initialBuildView,
@@ -58,10 +66,10 @@ import type {
 } from '../data/types.js';
 import { CollectionsPage } from '../features/collections/CollectionsPage.js';
 import { ImportPage } from '../features/import/ImportPage.js';
-import { LibraryPage } from '../features/library/LibraryPage.js';
 import { PageEditorPage } from '../features/page-editor/PageEditorPage.js';
 import { SeriesEditorPage } from '../features/series-editor/SeriesEditorPage.js';
 import { WorkEditorPage } from '../features/work-editor/WorkEditorPage.js';
+import { MediaHostPage } from '../routes/MediaHostPage.js';
 import { NavigationPage } from '../routes/NavigationPage.js';
 import { PagesPage } from '../routes/PagesPage.js';
 import { PreviewPage } from '../routes/PreviewPage.js';
@@ -69,7 +77,6 @@ import { ProjectOverviewPage } from '../routes/ProjectOverviewPage.js';
 import type { TimelineBlock } from '../routes/ProjectOverviewPage.js';
 import { SettingsPage } from '../routes/SettingsPage.js';
 import type { SaveOutcome } from '../routes/SettingsPage.js';
-import { WorksPage } from '../routes/WorksPage.js';
 
 type SnapshotState =
   | Readonly<{ status: 'loading' }>
@@ -94,12 +101,37 @@ interface RecentProjectView {
   readonly openedAt: string;
 }
 
-/** 阶段 3-1 扩展桌面桥接（不修改 vite-env.d.ts，保持全局类型面兼容）。 */
+/** 阶段 3-1 / 阶段 4 扩展桌面桥接（不修改 vite-env.d.ts，保持全局类型面兼容）。 */
 type ExtendedDesktopBridge = NonNullable<Window['psbDesktop']> & {
   readonly getRecentProjects?: () => Promise<readonly RecentProjectView[]>;
   readonly switchProject?: (root: string) => Promise<Readonly<{ ok: boolean; message?: string }>>;
   readonly newSiteFromApp?: () => Promise<Readonly<{ ok: boolean }>>;
+  readonly setWindowTheme?: (theme: ThemeName) => Promise<void>;
 };
+
+const SIDEBAR_COLLAPSED_STORAGE_KEY = 'psb.studio.sidebarCollapsed';
+
+function readStoredSidebarCollapsed(): boolean {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+  try {
+    return window.localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function writeStoredSidebarCollapsed(collapsed: boolean): void {
+  if (typeof window === 'undefined') {
+    return;
+  }
+  try {
+    window.localStorage.setItem(SIDEBAR_COLLAPSED_STORAGE_KEY, collapsed ? '1' : '0');
+  } catch {
+    // 禁用存储或隐私模式下忽略。
+  }
+}
 
 function desktopBridge(): ExtendedDesktopBridge | undefined {
   if (typeof window === 'undefined') {
@@ -196,6 +228,8 @@ export function StudioApp(props: StudioAppProps): ReactElement {
   });
 
   const [route, setRoute] = useState<AppRoute>(readCurrentRoute);
+  const [theme, setTheme] = useState<ThemeName>(readStoredTheme);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(readStoredSidebarCollapsed);
   const [snapshot, setSnapshot] = useState<SnapshotState>({ status: 'loading' });
   const [timeline, setTimeline] = useState<TimelineBlock>({ status: 'loading' });
   const [diagnosisViews, setDiagnosisViews] = useState<readonly DiagnosisView[]>([]);
@@ -460,7 +494,38 @@ export function StudioApp(props: StudioAppProps): ReactElement {
     navigateHash(workEditorHash(workId));
   }, []);
   const openWorksList = useCallback((): void => {
-    navigateHash(routeToHash('works'));
+    navigateHash(routeToHash('media'));
+  }, []);
+  const handleMediaTabChange = useCallback((tab: MediaTab): void => {
+    navigateHash(mediaRouteHash(tab));
+  }, []);
+  const toggleTheme = useCallback((): void => {
+    setTheme((previous) => (previous === 'dark' ? 'light' : 'dark'));
+  }, []);
+  const toggleSidebar = useCallback((): void => {
+    setSidebarCollapsed((previous) => {
+      const next = !previous;
+      writeStoredSidebarCollapsed(next);
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    void desktopBridge()?.setWindowTheme?.(theme);
+  }, [theme]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return undefined;
+    }
+    const query = window.matchMedia('(max-width: 1365.98px)');
+    const onChange = (event: MediaQueryListEvent): void => {
+      setDrawerByRoute(event.matches ? DEFAULT_DRAWER_CLOSED : DEFAULT_DRAWER_OPEN);
+    };
+    query.addEventListener('change', onChange);
+    return () => {
+      query.removeEventListener('change', onChange);
+    };
   }, []);
 
   const [worksFocusId, setWorksFocusId] = useState<string | null | undefined>(undefined);
@@ -642,14 +707,14 @@ export function StudioApp(props: StudioAppProps): ReactElement {
             : messages.topbar.untitledPage,
       };
     }
-    if (route.page === 'works' && route.workId !== null) {
+    if (route.page === 'media' && route.workId !== null) {
       const workTitle =
         snapshot.status === 'ready'
           ? (snapshot.data.works ?? []).find((item) => item.id === route.workId)?.title
           : undefined;
       return {
         backLabel: messages.topbar.backToWorks,
-        backHash: routeToHash('works'),
+        backHash: routeToHash('media'),
         title:
           workTitle !== undefined && workTitle.trim().length > 0
             ? workTitle
@@ -675,7 +740,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
     <RuntimeProvider value={runtimeContextValue}>
       <ImageStoreContext.Provider value={imageStore}>
         <StudioClientContext.Provider value={client}>
-          <ThemeProvider>
+          <ThemeProvider theme={theme}>
             <TooltipProvider>
               {showAuthGate ? (
                 <AuthGate
@@ -698,6 +763,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
               ) : (
                 <AppShell
                   desktopShell={isDesktop}
+                  sidebarCollapsed={sidebarCollapsed}
                   skipLabel={messages.app.skipToMain}
                   topbar={
                     <>
@@ -705,12 +771,39 @@ export function StudioApp(props: StudioAppProps): ReactElement {
                         <span aria-hidden="true" className="psb-topbar-logo" data-psb="topbar-logo">
                           PS
                         </span>
+                        <button
+                          aria-label={
+                            sidebarCollapsed
+                              ? messages.topbar.expandSidebar
+                              : messages.topbar.collapseSidebar
+                          }
+                          aria-pressed={sidebarCollapsed}
+                          className="psb-topbar-icon-btn"
+                          data-psb="sidebar-toggle"
+                          onClick={toggleSidebar}
+                          title={
+                            sidebarCollapsed
+                              ? messages.topbar.expandSidebar
+                              : messages.topbar.collapseSidebar
+                          }
+                          type="button"
+                        >
+                          <svg
+                            aria-hidden="true"
+                            fill="none"
+                            height="15"
+                            stroke="currentColor"
+                            strokeWidth="1.5"
+                            viewBox="0 0 16 16"
+                            width="15"
+                          >
+                            <rect x="2" y="2.5" width="12" height="11" rx="1.6" />
+                            <path d="M6 2.5v11" />
+                          </svg>
+                        </button>
                         {isServerMode ? (
                           <span className="psb-topbar-site-label" data-psb="topbar-site-label">
                             <span className="psb-topbar-site-name">{siteTitle}</span>
-                            <span className="psb-topbar-server-badge">
-                              {messages.topbar.serverBadge}
-                            </span>
                           </span>
                         ) : (
                           <Menu.Root
@@ -813,7 +906,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
                         {secondaryContext === null ? null : (
                           <div className="psb-topbar-context" data-psb="topbar-context">
                             <button
-                              className="psb-button psb-button--subtle psb-button--sm psb-topbar-back"
+                              className="psb-topbar-back"
                               data-psb="topbar-back"
                               onClick={() => {
                                 navigateHash(secondaryContext.backHash);
@@ -841,9 +934,91 @@ export function StudioApp(props: StudioAppProps): ReactElement {
                             </span>
                           </div>
                         )}
+                        <div className="psb-topbar-slot" id="psb-topbar-left-slot" />
+                      </div>
+
+                      <div className="psb-topbar-center">
+                        <div className="psb-topbar-slot" id="psb-topbar-center-slot" />
+                        {route.page === 'pages' && route.pageId === null ? (
+                          <div
+                            aria-label={messages.topbar.pagesViewLabel}
+                            className="psb-topbar-mode-tabs"
+                            data-psb="pages-view-tabs"
+                            role="tablist"
+                          >
+                            <button
+                              aria-selected={route.pageView !== 'board'}
+                              className="psb-topbar-mode-tab"
+                              data-psb="pages-view-edit"
+                              onClick={() => {
+                                navigateHash(routeToHash('pages'));
+                              }}
+                              role="tab"
+                              type="button"
+                            >
+                              {messages.topbar.pagesViewEdit}
+                            </button>
+                            <button
+                              aria-selected={route.pageView === 'board'}
+                              className="psb-topbar-mode-tab"
+                              data-psb="pages-view-board"
+                              onClick={() => {
+                                navigateHash(pagesBoardHash());
+                              }}
+                              role="tab"
+                              type="button"
+                            >
+                              {messages.topbar.pagesViewBoard}
+                            </button>
+                          </div>
+                        ) : null}
                       </div>
 
                       <div className="psb-topbar-right">
+                        <button
+                          aria-label={
+                            theme === 'dark'
+                              ? messages.topbar.themeToLight
+                              : messages.topbar.themeToDark
+                          }
+                          className="psb-topbar-icon-btn"
+                          data-psb="theme-toggle"
+                          data-theme-mode={theme}
+                          onClick={toggleTheme}
+                          title={
+                            theme === 'dark'
+                              ? messages.topbar.themeToLight
+                              : messages.topbar.themeToDark
+                          }
+                          type="button"
+                        >
+                          {theme === 'dark' ? (
+                            <svg
+                              aria-hidden="true"
+                              fill="none"
+                              height="15"
+                              stroke="currentColor"
+                              strokeWidth="1.5"
+                              viewBox="0 0 16 16"
+                              width="15"
+                            >
+                              <circle cx="8" cy="8" r="3" />
+                              <path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" />
+                            </svg>
+                          ) : (
+                            <svg
+                              aria-hidden="true"
+                              fill="none"
+                              height="15"
+                              stroke="currentColor"
+                              strokeWidth="1.5"
+                              viewBox="0 0 16 16"
+                              width="15"
+                            >
+                              <path d="M13 9.7A5.2 5.2 0 0 1 6.3 3a5.2 5.2 0 1 0 6.7 6.7Z" />
+                            </svg>
+                          )}
+                        </button>
                         <DiagnosticsTrigger
                           checkError={checkError !== null}
                           checking={checking}
@@ -854,37 +1029,53 @@ export function StudioApp(props: StudioAppProps): ReactElement {
                           variant="topbar"
                         />
                         <button
-                          className="psb-button psb-button--subtle psb-button--sm"
+                          aria-label={messages.topbar.previewShortcut}
+                          className="psb-topbar-icon-btn"
                           data-psb="topbar-preview"
                           onClick={() => {
                             navigateHash(routeToHash('preview'));
                           }}
+                          title={messages.topbar.previewShortcut}
                           type="button"
                         >
                           <svg
                             aria-hidden="true"
                             fill="none"
-                            height="13"
+                            height="15"
                             stroke="currentColor"
                             strokeWidth="1.5"
                             viewBox="0 0 24 24"
-                            width="13"
+                            width="15"
                           >
                             <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
                             <circle cx="12" cy="12" r="2.5" />
                           </svg>
-                          <span>{messages.topbar.previewShortcut}</span>
+                          <span className="psb-sr-only">{messages.topbar.previewShortcut}</span>
                         </button>
                         {isServerMode && authBoot.authenticated ? (
                           <button
-                            className="psb-button psb-button--subtle psb-button--sm"
+                            aria-label={messages.topbar.logout}
+                            className="psb-topbar-icon-btn"
                             data-psb="topbar-logout"
                             onClick={() => {
                               void handleLogout();
                             }}
+                            title={messages.topbar.logout}
                             type="button"
                           >
-                            {messages.topbar.logout}
+                            <svg
+                              aria-hidden="true"
+                              fill="none"
+                              height="15"
+                              stroke="currentColor"
+                              strokeWidth="1.5"
+                              viewBox="0 0 16 16"
+                              width="15"
+                            >
+                              <path d="M6.5 2.5h-3a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h3" />
+                              <path d="M10.5 11 13.5 8l-3-3M6 8h7.5" />
+                            </svg>
+                            <span className="psb-sr-only">{messages.topbar.logout}</span>
                           </button>
                         ) : null}
                       </div>
@@ -902,6 +1093,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
                       onImported={fetchSnapshot}
                       onWorkSaved={fetchSnapshot}
                       onOpenWork={openWork}
+                      onMediaTabChange={handleMediaTabChange}
                       onDissolved={handleDissolved}
                       worksFocusId={worksFocusId}
                       onWorksFocused={() => {
@@ -949,15 +1141,29 @@ function NavList(props: { route: RouteId }): ReactElement {
   return (
     <ul aria-label={messages.app.navLabel} className="psb-nav">
       {NAV_GROUPS.map((group) => (
-        <li className="psb-nav-group" key={group.id}>
-          <span className="psb-nav-caption">{messages.navGroups[group.id]}</span>
+        <li
+          className={
+            group.footer === true ? 'psb-nav-group psb-nav-group--footer' : 'psb-nav-group'
+          }
+          key={group.id}
+        >
+          <span
+            className={group.footer === true ? 'psb-nav-caption psb-sr-only' : 'psb-nav-caption'}
+          >
+            {messages.navGroups[group.id]}
+          </span>
           <ul className="psb-nav-group-list">
             {group.items.map((item) => (
               <li key={item.id}>
                 <a
                   aria-current={props.route === item.id ? 'page' : undefined}
-                  className="psb-nav-item"
+                  className={
+                    item.emphasis === 'publish'
+                      ? 'psb-nav-item psb-nav-item--publish'
+                      : 'psb-nav-item'
+                  }
                   href={routeToHash(item.id)}
+                  title={messages.nav[item.id]}
                 >
                   <NavIcon name={item.icon} />
                   <span className="psb-nav-label">{messages.nav[item.id]}</span>
@@ -981,6 +1187,7 @@ function MainArea(props: {
   onImported: () => void;
   onWorkSaved: () => void;
   onOpenWork: (workId: string) => void;
+  onMediaTabChange: (tab: MediaTab) => void;
   onDissolved: (workId: string) => void;
   worksFocusId: string | null | undefined;
   onWorksFocused: () => void;
@@ -1025,7 +1232,7 @@ function MainArea(props: {
           />
         </>
       );
-    case 'works': {
+    case 'media': {
       const workSummary =
         props.route.workId === null
           ? undefined
@@ -1035,13 +1242,17 @@ function MainArea(props: {
           {banner}
           {problemsBanner}
           {props.route.workId === null ? (
-            <WorksPage
-              client={props.client}
-              works={data.works ?? []}
-              total={data.counts.works}
+            <MediaHostPage
+              activeTab={props.route.mediaTab ?? 'all'}
               assets={data.assets ?? []}
+              client={props.client}
               focusWorkId={props.worksFocusId}
               onFocused={props.onWorksFocused}
+              onImported={props.onImported}
+              onOpenWork={props.onOpenWork}
+              onTabChange={props.onMediaTabChange}
+              totalWorks={data.counts.works}
+              works={data.works ?? []}
             />
           ) : workSummary?.kind === 'series' ? (
             <SeriesEditorPage
@@ -1070,19 +1281,6 @@ function MainArea(props: {
           <ImportPage client={props.client} onImported={props.onImported} />
         </>
       );
-    case 'library':
-      return (
-        <>
-          {banner}
-          <LibraryPage
-            client={props.client}
-            assets={data.assets ?? []}
-            works={data.works ?? []}
-            onOpenWork={props.onOpenWork}
-            onImported={props.onImported}
-          />
-        </>
-      );
     case 'collections':
       return (
         <>
@@ -1100,17 +1298,7 @@ function MainArea(props: {
         <>
           {banner}
           {problemsBanner}
-          {props.route.pageId === null ? (
-            <PagesPage
-              schemaVersion={data.project.schemaVersion}
-              client={props.client}
-              pages={data.pages ?? []}
-              sourceLocale={data.project.site.sourceLocale}
-              addresses={data.project.addresses}
-              previewLocale={props.previewLocale}
-              onSaved={props.onWorkSaved}
-            />
-          ) : (
+          {props.route.pageId !== null ? (
             <PageEditorPage
               key={props.route.pageId}
               pageId={props.route.pageId}
@@ -1126,23 +1314,28 @@ function MainArea(props: {
               assets={data.assets ?? []}
               onSaved={props.onWorkSaved}
             />
+          ) : props.route.pageView === 'board' ? (
+            <NavigationPage
+              client={props.client}
+              navigation={data.project.navigation}
+              pages={data.pages ?? []}
+              addresses={data.project.addresses}
+              locales={data.project.site.locales}
+              sourceLocale={data.project.site.sourceLocale}
+              locale={props.previewLocale}
+              onSaved={props.onWorkSaved}
+            />
+          ) : (
+            <PagesPage
+              schemaVersion={data.project.schemaVersion}
+              client={props.client}
+              pages={data.pages ?? []}
+              sourceLocale={data.project.site.sourceLocale}
+              addresses={data.project.addresses}
+              previewLocale={props.previewLocale}
+              onSaved={props.onWorkSaved}
+            />
           )}
-        </>
-      );
-    case 'navigation':
-      return (
-        <>
-          {banner}
-          <NavigationPage
-            client={props.client}
-            navigation={data.project.navigation}
-            pages={data.pages ?? []}
-            addresses={data.project.addresses}
-            locales={data.project.site.locales}
-            sourceLocale={data.project.site.sourceLocale}
-            locale={props.previewLocale}
-            onSaved={props.onWorkSaved}
-          />
         </>
       );
     case 'settings':

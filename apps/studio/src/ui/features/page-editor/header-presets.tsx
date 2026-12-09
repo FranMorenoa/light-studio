@@ -267,10 +267,10 @@ const PRESET_BY_ID: ReadonlyMap<string, HeadingPresetMeta> = new Map(
   HEADING_PRESETS.map((preset) => [preset.id, preset] as const),
 );
 
-const INK = '#e6e8ed';
-const MUTED = 'rgba(230,232,237,0.45)';
-const GOLD = '#ddc28e';
-const LINE = 'rgba(230,232,237,0.22)';
+const INK = 'var(--psb-text)';
+const MUTED = 'var(--psb-text-subtle)';
+const GOLD = 'var(--psb-accent)';
+const LINE = 'var(--psb-line-strong)';
 
 function renderThumbGeometry(thumb: string): ReactElement {
   switch (thumb) {

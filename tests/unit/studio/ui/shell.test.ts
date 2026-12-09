@@ -18,16 +18,28 @@ import {
   RuntimeProvider,
   useRuntimeContext,
 } from '../../../../apps/studio/src/ui/data/runtime-context.js';
+import { MediaHostPage } from '../../../../apps/studio/src/ui/routes/MediaHostPage.js';
 import { createElement, renderToStaticMarkup } from '../../../../apps/studio/src/ui/testing.js';
 import { createClientFixture } from './client-fixture.js';
+import { withImageStore } from './image-store-fixture.js';
 
 function renderShell(): string {
   return renderToStaticMarkup(createElement(StudioApp, { client: createClientFixture() }));
 }
 
 describe('StudioApp 壳结构', () => {
-  it('左侧导航包含九个入口链接，按分组顺序排列', () => {
+  it('左侧导航严格为七个入口且按「概览/页面 | 照片与作品/合集管理 | 底部：导入照片/发布/设置」顺序排列', () => {
     const html = renderShell();
+    const allIds = NAV_GROUPS.flatMap((group) => group.items.map((item) => item.id));
+    expect(allIds).toEqual([
+      'project',
+      'pages',
+      'media',
+      'collections',
+      'import',
+      'preview',
+      'settings',
+    ]);
     let cursor = -1;
     for (const group of NAV_GROUPS) {
       const captionAt = html.indexOf(`>${messages.navGroups[group.id]}<`);
@@ -39,12 +51,14 @@ describe('StudioApp 壳结构', () => {
         cursor = at;
       }
     }
+    expect(html).toContain('psb-nav-group--footer');
+    expect(html).toContain('psb-nav-item--publish');
   });
 
   it('当前入口带 aria-current（默认 project）', () => {
     const html = renderShell();
     expect(html).toContain('aria-current="page"');
-    expect(html.indexOf('aria-current="page"')).toBeLessThan(html.indexOf('href="#/works"'));
+    expect(html.indexOf('aria-current="page"')).toBeLessThan(html.indexOf('href="#/pages"'));
   });
 
   it('导航有可访问名，主区是加载态', () => {
@@ -53,22 +67,52 @@ describe('StudioApp 壳结构', () => {
     expect(html).toContain(messages.app.loading);
   });
 
-  it('渲染 40px 一体化顶栏：PS 徽标、站点菜单触发器、待检查胶囊与预览快捷按钮', () => {
+  it('渲染 42px 一体化顶栏：PS 徽标、折叠侧栏按钮、站点触发器、主题切换、Portal 插槽与检查入口', () => {
     const html = renderShell();
     expect(html).toContain('data-psb="topbar"');
     expect(html).toContain('data-psb="topbar-logo"');
+    expect(html).toContain('data-psb="sidebar-toggle"');
     expect(html).toContain('data-psb="topbar-site-trigger"');
+    expect(html).toContain('id="psb-topbar-left-slot"');
+    expect(html).toContain('id="psb-topbar-center-slot"');
+    expect(html).toContain('data-psb="theme-toggle"');
     expect(html).toContain('data-psb="drawer-trigger"');
     expect(html).toContain(messages.status.idle);
     expect(html).not.toContain(messages.status.pass);
     expect(html).toContain('data-psb="topbar-preview"');
     expect(html).toContain(messages.topbar.previewShortcut);
+    expect(html).not.toContain('psb-topbar-server-badge');
   });
 
   it('右栏诊断面板在壳里（aria-label 可访问名）', () => {
     const html = renderShell();
     expect(html).toContain(`aria-label="${messages.aside.heading}"`);
     expect(html).toContain(messages.aside.empty);
+  });
+});
+
+describe('MediaHostPage 宿主页签', () => {
+  it('默认 works 页签展示作品列表，切换 library 页签展示素材库', () => {
+    const baseProps = {
+      client: createClientFixture(),
+      works: [],
+      totalWorks: 0,
+      assets: [],
+      onOpenWork: () => undefined,
+      onImported: () => undefined,
+      onTabChange: () => undefined,
+    } as const;
+    const worksHtml = renderToStaticMarkup(
+      withImageStore(createElement(MediaHostPage, { ...baseProps, activeTab: 'works' })),
+    );
+    expect(worksHtml).toContain('data-psb="media-host"');
+    expect(worksHtml).toContain('data-psb="works-page"');
+    expect(worksHtml).toContain('data-psb="media-tab-works"');
+
+    const libraryHtml = renderToStaticMarkup(
+      withImageStore(createElement(MediaHostPage, { ...baseProps, activeTab: 'library' })),
+    );
+    expect(libraryHtml).toContain('data-psb="library-page"');
   });
 });
 

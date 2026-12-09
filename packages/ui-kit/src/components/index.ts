@@ -19,8 +19,15 @@ export type { SplitPaneProps } from './split-pane.js';
 export { SplitPane } from './split-pane.js';
 export type { ToolbarProps } from './toolbar.js';
 export { Toolbar } from './toolbar.js';
-export type { ThemeProviderProps } from './theme-provider.js';
-export { ThemeProvider } from './theme-provider.js';
+export type { ThemeName, ThemeProviderProps } from './theme-provider.js';
+export {
+  THEME_STORAGE_KEY,
+  ThemeProvider,
+  normalizeThemeName,
+  readStoredTheme,
+  syncPortalThemes,
+  writeStoredTheme,
+} from './theme-provider.js';
 
 // 页面骨架
 export type { PageHeaderBreadcrumb, PageHeaderProps } from './page-header.js';

@@ -21,23 +21,38 @@ import {
   Toast,
   Toolbar,
   WorkbenchTable,
+  normalizeThemeName,
+  readStoredTheme,
   type StatusState,
 } from '../../../packages/ui-kit/src/index.js';
 import { renderToStaticMarkup } from '../../../packages/ui-kit/src/test-ssr.js';
 import { findByPsb, invokeProp } from './helpers.js';
 
 describe('ThemeProvider', () => {
-  it('渲染主题根并带出子内容', () => {
-    const html = renderToStaticMarkup(ThemeProvider({ children: '内容' }));
-    expect(html).toContain('data-psb="theme-provider"');
-    expect(html).toContain('内容');
+  it('默认渲染暗色主题并支持显式切换浅色，SSR 下可安全读取默认主题', () => {
+    expect(readStoredTheme()).toBe('dark');
+    expect(normalizeThemeName('light')).toBe('light');
+    expect(normalizeThemeName('unknown')).toBe('dark');
+
+    const darkHtml = renderToStaticMarkup(ThemeProvider({ children: '内容' }));
+    expect(darkHtml).toContain('data-psb="theme-provider"');
+    expect(darkHtml).toContain('data-theme="dark"');
+    expect(darkHtml).toContain('内容');
+
+    const lightHtml = renderToStaticMarkup(ThemeProvider({ theme: 'light', children: '浅色内容' }));
+    expect(lightHtml).toContain('data-theme="light"');
+    expect(lightHtml).toContain('浅色内容');
   });
 });
 
 describe('AppShell', () => {
-  it('渲染侧栏导航与主区，未给 aside 时不渲染抽屉', () => {
-    const html = renderToStaticMarkup(AppShell({ nav: '导航', main: '主区' }));
+  it('渲染侧栏导航与主区，未给 aside 时不渲染抽屉，支持折叠侧栏与桌面顶栏标志', () => {
+    const html = renderToStaticMarkup(
+      AppShell({ nav: '导航', main: '主区', sidebarCollapsed: true, desktopShell: true }),
+    );
     expect(html).toContain('data-psb="app-shell"');
+    expect(html).toContain('data-sidebar-collapsed="true"');
+    expect(html).toContain('data-desktop-shell="true"');
     expect(html).toContain('data-psb="sidebar"');
     expect(html).toContain('导航');
     expect(html).toContain('主区');

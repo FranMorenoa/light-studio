@@ -26,6 +26,10 @@
 
 .psb-app-shell[data-topbar='true'] .psb-drawer {
   grid-row: 2;
+  width: auto;
+  margin: 0 8px 8px 0;
+  border: 1px solid var(--psb-line-card);
+  border-radius: var(--psb-radius-workspace, 10px);
 }
 
 .psb-app-shell[data-drawer='open'] .psb-drawer {
@@ -60,19 +64,22 @@
   height: 28px;
   padding: 0;
   color: var(--psb-text-muted);
-  background-color: rgb(255 255 255 / 4%);
-  border: 1px solid var(--psb-line);
-  border-radius: var(--psb-radius-sm);
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--psb-radius-md);
   font-family: inherit;
   font-size: 18px;
   line-height: 1;
   cursor: pointer;
+  transition:
+    background-color var(--psb-motion-fast) var(--psb-ease),
+    color var(--psb-motion-fast) var(--psb-ease);
 }
 
 .psb-drawer-close:hover {
   color: var(--psb-text);
-  background-color: var(--psb-surface-raised);
-  border-color: var(--psb-line-strong);
+  background-color: var(--psb-hover);
+  border-color: transparent;
 }
 
 .psb-drawer-body {
@@ -117,16 +124,27 @@
     grid-template-columns: var(--psb-sidebar-width) minmax(0, 1fr);
   }
 
+  .psb-app-shell[data-sidebar-collapsed='true'],
+  .psb-app-shell[data-sidebar-collapsed='true'][data-drawer='open'] {
+    grid-template-columns: var(--psb-sidebar-collapsed-width, 56px) minmax(0, 1fr);
+  }
+
   .psb-drawer {
     position: fixed;
     top: 0;
     right: 0;
     bottom: 0;
+    width: var(--psb-drawer-width);
     box-shadow: var(--psb-shadow-overlay);
   }
 
   .psb-app-shell[data-topbar='true'] .psb-drawer {
     top: var(--psb-topbar-height);
+    right: 8px;
+    bottom: 8px;
+    width: var(--psb-drawer-width);
+    margin: 0;
+    border-radius: var(--psb-radius-workspace, 10px);
   }
 
   .psb-drawer-backdrop {
@@ -143,8 +161,15 @@
     transition: opacity var(--psb-motion-slow) var(--psb-ease);
   }
 
+  .psb-app-shell[data-sidebar-collapsed='true'] .psb-drawer-backdrop {
+    left: var(--psb-sidebar-collapsed-width, 56px);
+  }
+
   .psb-app-shell[data-topbar='true'] .psb-drawer-backdrop {
     top: var(--psb-topbar-height);
+    right: 8px;
+    bottom: 8px;
+    border-radius: var(--psb-radius-workspace, 10px);
   }
 
   .psb-app-shell[data-drawer='open'] .psb-drawer-backdrop {
@@ -231,7 +256,7 @@
   overflow: hidden;
   isolation: isolate;
   color: var(--psb-text);
-  background-color: var(--psb-bg-rail, #121316);
+  background-color: var(--psb-bg-lowest, #0b0d11);
   border: 1px solid var(--psb-line-strong);
   border-radius: var(--psb-radius-lg);
   outline: none;
@@ -281,7 +306,7 @@
   gap: 12px;
   min-height: 0;
   padding: 16px;
-  background-color: var(--psb-bg-rail, #121316);
+  background-color: var(--psb-bg-lowest, #0b0d11);
 }
 
 .psb-lightbox-image {
@@ -447,24 +472,27 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 32px;
+  min-width: 30px;
   min-height: 28px;
   padding: 0 var(--space-2);
   font-family: inherit;
   font-size: var(--psb-text-compact);
   color: var(--psb-text-muted);
-  background-color: rgb(255 255 255 / 4%);
-  border: 1px solid var(--psb-line);
-  border-radius: var(--psb-radius-sm);
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--psb-radius-md);
   cursor: pointer;
   user-select: none;
+  transition:
+    background-color var(--psb-motion-fast) var(--psb-ease),
+    color var(--psb-motion-fast) var(--psb-ease);
 }
 
 .psb-row-menu-trigger:hover,
 .psb-row-menu-trigger[aria-expanded='true'] {
   color: var(--psb-text);
-  background-color: var(--psb-surface-raised);
-  border-color: var(--psb-line-strong);
+  background-color: var(--psb-hover);
+  border-color: transparent;
 }
 
 .psb-row-menu-positioner {
@@ -475,8 +503,8 @@
   display: flex;
   min-width: 180px;
   padding: 4px;
-  background-color: var(--psb-surface-raised);
-  border: 1px solid var(--psb-line-strong);
+  background-color: var(--psb-surface-popover, var(--psb-surface-raised));
+  border: 1px solid var(--psb-line-card, var(--psb-line-strong));
   border-radius: var(--psb-radius-md);
   box-shadow: var(--psb-shadow-popover);
   flex-direction: column;
@@ -528,8 +556,8 @@
   padding: 6px 10px;
   overflow-wrap: anywhere;
   color: var(--psb-text);
-  background-color: var(--psb-surface-raised);
-  border: 1px solid var(--psb-line-strong);
+  background-color: var(--psb-surface-popover, var(--psb-surface-raised));
+  border: 1px solid var(--psb-line-card, var(--psb-line-strong));
   border-radius: var(--psb-radius-sm);
   box-shadow: var(--psb-shadow-popover);
   font-family: var(--psb-font-sans);

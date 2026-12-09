@@ -83,6 +83,8 @@ describe('en 渲染壳', () => {
     const html = renderToStaticMarkup(createElement(StudioApp, { client: createClientFixture() }));
     expect(html).not.toMatch(CJK);
     expect(html).toContain(enMessages.app.loading);
-    expect(html).toContain(enMessages.nav.works);
+    expect(html).toContain(enMessages.nav.pages);
+    expect(html).toContain('Photos &amp; Works');
+    expect(html).toContain(enMessages.topbar.themeToLight);
   });
 });

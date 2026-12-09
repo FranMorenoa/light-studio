@@ -355,7 +355,10 @@ test('桌面关闭后外部 psb.cmd 接手：check → 建合集 → 随包 Git 
   apps.push(app);
   const page = await app.firstWindow({ timeout: 120_000 });
   await expect(page).toHaveTitle('摄影建站工具 · Studio', { timeout: 120_000 });
-  await page.getByRole('list', { name: '工作台导航' }).getByRole('link', { name: '合集' }).click();
+  await page
+    .getByRole('list', { name: '工作台导航' })
+    .getByRole('link', { name: '合集管理' })
+    .click();
   await expect(page.getByRole('list', { name: '合集树' })).toContainText('未命名合集', {
     timeout: 30_000,
   });

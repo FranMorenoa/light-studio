@@ -509,9 +509,9 @@ test.describe('Stage 6 桌面工作台双视口验收（1440×900 & 1100×800）
     await expect(board.locator('[data-psb="pages-board-card"]')).toHaveCount(4);
     const svg = board.locator('svg.psb-pages-board-svg');
     await expect(svg).toBeVisible();
-    // 顶部导航虚线 + 首页到隐藏特展内页的金色实线箭头
+    // 顶部导航虚线 + 首页到隐藏特展内页的工具蓝实线箭头
     expect(await svg.locator('path').count()).toBeGreaterThanOrEqual(4);
-    await expect(svg.locator('path[stroke="#ddc28e"]')).toHaveCount(1);
+    await expect(svg.locator('path[stroke="var(--psb-accent)"]')).toHaveCount(1);
     await assertNoHorizontalOverflow(page);
 
     // 1100×800 下白板仍不产生页面级横向溢出

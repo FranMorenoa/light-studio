@@ -162,10 +162,10 @@ export function mountPreviewTextBridge(
   const style = doc.createElement('style');
   style.id = 'psb-preview-edit-style';
   style.textContent =
-    '.psb-preview-editable{outline:1px dashed rgba(221,194,142,0.72);outline-offset:2px;cursor:text;transition:outline-color 120ms ease}' +
-    '.psb-preview-editable:hover,.psb-preview-editable:focus{outline:2px solid #ddc28e;outline-offset:2px}' +
+    '.psb-preview-editable{outline:1px dashed rgba(92,156,255,0.72);outline-offset:2px;cursor:text;transition:outline-color 120ms ease}' +
+    '.psb-preview-editable:hover,.psb-preview-editable:focus{outline:2px solid #5c9cff;outline-offset:2px}' +
     '.psb-preview-empty-slot{display:inline-block;margin:.25rem;padding:.2rem .5rem;' +
-    'border:1px dashed rgba(221,194,142,0.55);border-radius:4px;background:rgba(24,25,29,0.88);color:#f2f2f0;font:12px/1.4 sans-serif;cursor:pointer}';
+    'border:1px dashed rgba(92,156,255,0.55);border-radius:4px;background:rgba(19,22,29,0.92);color:#e6e8ed;font:12px/1.4 sans-serif;cursor:pointer}';
   doc.head.appendChild(style);
 
   for (const slot of slots) {

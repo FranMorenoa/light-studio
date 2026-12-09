@@ -1,16 +1,18 @@
 /**
- * U-：hash 路由的解析与序列化（纯函数，八个入口 + Wave 2 作品详情 + Wave 4 S5
- * 页面编辑 + 未知段回退）。
+ * U-：hash 路由的解析与序列化（7 主入口 + 作品/页面详情 + 宿主页签/白板视图 + 旧地址兼容）。
  */
 import { describe, expect, it } from 'vitest';
 
-import { parseHash, routeToHash } from '../../../../apps/studio/src/ui/app/router.js';
 import {
-  parseHashRoute,
+  ROUTE_ORDER,
+  mediaRouteHash,
   pageEditorHash,
+  pagesBoardHash,
+  parseHash,
+  parseHashRoute,
+  routeToHash,
   workEditorHash,
 } from '../../../../apps/studio/src/ui/app/router.js';
-import { ROUTE_ORDER } from '../../../../apps/studio/src/ui/app/router.js';
 
 describe('parseHash', () => {
   it('空 hash 与根 hash 回默认入口 project', () => {
@@ -18,15 +20,27 @@ describe('parseHash', () => {
     expect(parseHash('#/')).toBe('project');
   });
 
-  it('八个入口都能解析', () => {
+  it('七个主入口都能解析，且顺序符合 v2 原型', () => {
+    expect(ROUTE_ORDER).toEqual([
+      'project',
+      'pages',
+      'media',
+      'collections',
+      'import',
+      'preview',
+      'settings',
+    ]);
     for (const route of ROUTE_ORDER) {
       expect(parseHash(routeToHash(route))).toBe(route);
     }
   });
 
-  it('未知段回 project；works 的第二段折叠成 works 页（详情由 workId 表达）', () => {
+  it('未知段回 project；旧 works / library / navigation 收拢到新主入口', () => {
     expect(parseHash('#/nope')).toBe('project');
-    expect(parseHash('#/works/extra')).toBe('works');
+    expect(parseHash('#/works')).toBe('media');
+    expect(parseHash('#/works/extra')).toBe('media');
+    expect(parseHash('#/library')).toBe('media');
+    expect(parseHash('#/navigation')).toBe('pages');
   });
 
   it('带查询串时取路径段', () => {
@@ -35,73 +49,143 @@ describe('parseHash', () => {
 });
 
 describe('parseHashRoute', () => {
-  it('单段入口的 workId 与 pageId 恒为 null', () => {
-    expect(parseHashRoute('#/works')).toEqual({ page: 'works', workId: null, pageId: null });
-    expect(parseHashRoute('#/settings')).toEqual({ page: 'settings', workId: null, pageId: null });
-    expect(parseHashRoute('#/pages')).toEqual({ page: 'pages', workId: null, pageId: null });
-  });
-
-  it('#/works/<id> 解析出作品详情路由', () => {
-    const id = '01JD8Q2W3X4Y5Z6A7B8C9DW001';
-    expect(parseHashRoute(`#/works/${id}`)).toEqual({
-      page: 'works',
-      workId: id,
+  it('单段入口与默认子视图解析准确', () => {
+    expect(parseHashRoute('#/media')).toEqual({
+      page: 'media',
+      workId: null,
       pageId: null,
+      mediaTab: 'all',
+    });
+    expect(parseHashRoute('#/media?tab=library')).toEqual({
+      page: 'media',
+      workId: null,
+      pageId: null,
+      mediaTab: 'library',
+    });
+    expect(parseHashRoute('#/media?tab=works')).toEqual({
+      page: 'media',
+      workId: null,
+      pageId: null,
+      mediaTab: 'works',
+    });
+    expect(parseHashRoute('#/settings')).toEqual({ page: 'settings', workId: null, pageId: null });
+    expect(parseHashRoute('#/pages')).toEqual({
+      page: 'pages',
+      workId: null,
+      pageId: null,
+      pageView: 'edit',
+    });
+    expect(parseHashRoute('#/pages?view=board')).toEqual({
+      page: 'pages',
+      workId: null,
+      pageId: null,
+      pageView: 'board',
     });
   });
 
-  it('#/pages/<id> 解析出页面编辑路由（Wave 4 S5）', () => {
+  it('向后兼容旧路由：#/works / #/library / #/navigation', () => {
+    expect(parseHashRoute('#/works')).toEqual({
+      page: 'media',
+      workId: null,
+      pageId: null,
+      mediaTab: 'works',
+    });
+    expect(parseHashRoute('#/library')).toEqual({
+      page: 'media',
+      workId: null,
+      pageId: null,
+      mediaTab: 'library',
+    });
+    expect(parseHashRoute('#/navigation')).toEqual({
+      page: 'pages',
+      workId: null,
+      pageId: null,
+      pageView: 'board',
+    });
+  });
+
+  it('#/works/<id> 解析出作品详情路由（归属 media 主入口）', () => {
+    const id = '01JD8Q2W3X4Y5Z6A7B8C9DW001';
+    expect(parseHashRoute(`#/works/${id}`)).toEqual({
+      page: 'media',
+      workId: id,
+      pageId: null,
+      mediaTab: 'works',
+    });
+  });
+
+  it('#/pages/<id> 解析出页面编辑路由', () => {
     const id = '01JD8Q2W3X4Y5Z6A7B8C9DP001';
     expect(parseHashRoute(`#/pages/${id}`)).toEqual({
       page: 'pages',
       workId: null,
       pageId: id,
+      pageView: 'edit',
     });
   });
 
-  it('带查询串时取路径段、忽略参数', () => {
+  it('带查询串时正确解析详情路由', () => {
     expect(parseHashRoute('#/works/01JD8Q2W3X4Y5Z6A7B8C9DW001?tab=body')).toEqual({
-      page: 'works',
+      page: 'media',
       workId: '01JD8Q2W3X4Y5Z6A7B8C9DW001',
       pageId: null,
+      mediaTab: 'works',
     });
     expect(parseHashRoute('#/pages/01JD8Q2W3X4Y5Z6A7B8C9DP001?x=1')).toEqual({
       page: 'pages',
       workId: null,
       pageId: '01JD8Q2W3X4Y5Z6A7B8C9DP001',
+      pageView: 'edit',
     });
   });
 
   it('尾斜杠空段折叠回列表；更深路径与未知首段都回 project', () => {
-    expect(parseHashRoute('#/works/')).toEqual({ page: 'works', workId: null, pageId: null });
-    expect(parseHashRoute('#/pages/')).toEqual({ page: 'pages', workId: null, pageId: null });
+    expect(parseHashRoute('#/works/')).toEqual({
+      page: 'media',
+      workId: null,
+      pageId: null,
+      mediaTab: 'works',
+    });
+    expect(parseHashRoute('#/pages/')).toEqual({
+      page: 'pages',
+      workId: null,
+      pageId: null,
+      pageView: 'edit',
+    });
     expect(parseHashRoute('#/works/a/b')).toEqual({ page: 'project', workId: null, pageId: null });
     expect(parseHashRoute('#/pages/a/b')).toEqual({ page: 'project', workId: null, pageId: null });
     expect(parseHashRoute('#/nope/x')).toEqual({ page: 'project', workId: null, pageId: null });
   });
 });
 
-describe('workEditorHash / pageEditorHash', () => {
-  it('生成 #/works/<id> 链接并与 parseHashRoute 互逆', () => {
-    const id = '01JD8Q2W3X4Y5Z6A7B8C9DW002';
-    expect(workEditorHash(id)).toBe(`#/works/${id}`);
-    expect(parseHashRoute(workEditorHash(id)).workId).toBe(id);
+describe('hash 构造助手', () => {
+  it('生成 #/works/<id> 与 #/pages/<id> 并与 parseHashRoute 互逆', () => {
+    const workId = '01JD8Q2W3X4Y5Z6A7B8C9DW002';
+    const pageId = '01JD8Q2W3X4Y5Z6A7B8C9DP002';
+    expect(workEditorHash(workId)).toBe(`#/works/${workId}`);
+    expect(parseHashRoute(workEditorHash(workId)).workId).toBe(workId);
+    expect(pageEditorHash(pageId)).toBe(`#/pages/${pageId}`);
+    expect(parseHashRoute(pageEditorHash(pageId)).pageId).toBe(pageId);
   });
 
-  it('生成 #/pages/<id> 链接并与 parseHashRoute 互逆', () => {
-    const id = '01JD8Q2W3X4Y5Z6A7B8C9DP002';
-    expect(pageEditorHash(id)).toBe(`#/pages/${id}`);
-    expect(parseHashRoute(pageEditorHash(id)).pageId).toBe(id);
+  it('mediaRouteHash 与 pagesBoardHash 互逆', () => {
+    expect(mediaRouteHash()).toBe('#/media');
+    expect(mediaRouteHash('works')).toBe('#/media?tab=works');
+    expect(mediaRouteHash('library')).toBe('#/media?tab=library');
+    expect(parseHashRoute(mediaRouteHash('library')).mediaTab).toBe('library');
+    expect(pagesBoardHash()).toBe('#/pages?view=board');
+    expect(parseHashRoute(pagesBoardHash()).pageView).toBe('board');
   });
 });
 
 describe('routeToHash', () => {
-  it('生成 #/ 前缀的链接地址', () => {
+  it('生成 #/ 前缀的链接地址并支持旧别名', () => {
+    expect(routeToHash('media')).toBe('#/media');
     expect(routeToHash('works')).toBe('#/works');
     expect(routeToHash('settings')).toBe('#/settings');
   });
 
-  it('与 parseHash 互逆', () => {
+  it('主入口与 parseHash 互逆', () => {
     for (const route of ROUTE_ORDER) {
       expect(parseHash(routeToHash(route))).toBe(route);
     }

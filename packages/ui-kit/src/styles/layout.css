@@ -14,7 +14,7 @@
   min-height: 600px;
   overflow: hidden;
   color: var(--psb-text);
-  background-color: var(--psb-bg);
+  background-color: var(--psb-bg-shell);
   transition: grid-template-columns var(--psb-motion-slow) var(--psb-ease);
 }
 
@@ -27,11 +27,13 @@
 }
 
 .psb-app-shell[data-sidebar-collapsed='true'] {
-  grid-template-columns: 56px minmax(0, 1fr) 0;
+  grid-template-columns: var(--psb-sidebar-collapsed-width, 56px) minmax(0, 1fr) 0;
 }
 
 .psb-app-shell[data-sidebar-collapsed='true'][data-drawer='open'] {
-  grid-template-columns: 56px minmax(0, 1fr) var(--psb-drawer-width);
+  grid-template-columns:
+    var(--psb-sidebar-collapsed-width, 56px) minmax(0, 1fr)
+    var(--psb-drawer-width);
 }
 
 .psb-app-shell[data-sidebar-collapsed='true'] .psb-nav-caption,
@@ -39,9 +41,24 @@
   display: none;
 }
 
+.psb-app-shell[data-sidebar-collapsed='true'] .psb-sidebar {
+  padding-inline: 0;
+}
+
+.psb-app-shell[data-sidebar-collapsed='true'] .psb-sidebar-nav {
+  padding: 6px 6px 10px;
+}
+
 .psb-app-shell[data-sidebar-collapsed='true'] .psb-nav-item {
   justify-content: center;
+  width: 36px;
+  height: 34px;
+  margin-inline: auto;
   padding: 0;
+}
+
+.psb-app-shell[data-sidebar-collapsed='true'] .psb-nav-item::before {
+  display: none;
 }
 
 @media (min-width: 900px) and (min-height: 600px) {
@@ -62,8 +79,7 @@
   height: var(--psb-topbar-height);
   min-width: 0;
   padding: 0 12px;
-  background-color: var(--psb-bg-rail);
-  border-bottom: 1px solid var(--psb-line-soft);
+  background-color: var(--psb-bg-shell);
   -webkit-app-region: drag;
   user-select: none;
 }
@@ -81,7 +97,7 @@
   -webkit-app-region: no-drag;
 }
 
-/* 侧栏：可选品牌 + 导航（独立滚动）+ 可选状态条 */
+/* 侧栏：与顶栏共用 --psb-bg-shell 构成无分隔线 L 形外壳 */
 .psb-sidebar {
   display: grid;
   grid-column: 1;
@@ -90,8 +106,7 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  background-color: var(--psb-sidebar-bg);
-  border-right: 1px solid var(--psb-line-soft);
+  background-color: var(--psb-bg-shell);
 }
 
 .psb-app-shell[data-topbar='true'] .psb-sidebar {
@@ -155,15 +170,20 @@
 }
 
 .psb-sidebar-nav {
+  display: flex;
+  flex-direction: column;
   min-height: 0;
-  padding: 16px 10px;
+  padding: 6px 10px 10px;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
 .psb-nav {
-  display: grid;
-  gap: 18px;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 14px;
+  min-height: 0;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -171,16 +191,21 @@
 
 .psb-nav-group {
   display: grid;
-  gap: 3px;
+  gap: 2px;
+}
+
+.psb-nav-group--footer {
+  margin-top: auto;
+  padding-top: 8px;
 }
 
 .psb-nav-caption {
   display: block;
-  padding: 0 10px 5px;
+  padding: 4px 10px 4px;
   color: var(--psb-text-subtle);
   font-size: var(--psb-text-caption);
   line-height: var(--psb-leading-tight);
-  letter-spacing: 0.1em;
+  letter-spacing: 0.04em;
 }
 
 .psb-nav-group-list {
@@ -192,14 +217,15 @@
 }
 
 .psb-nav-item {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
   min-height: 34px;
   padding: 0 10px;
   color: var(--psb-text-muted);
-  border-left: 2px solid transparent;
-  border-radius: var(--psb-radius-sm);
+  border: 0;
+  border-radius: var(--psb-radius-md);
   font-size: var(--psb-text-compact);
   line-height: var(--psb-leading-tight);
   text-decoration: none;
@@ -210,14 +236,38 @@
 
 .psb-nav-item:hover {
   color: var(--psb-text);
-  background-color: var(--psb-surface);
+  background-color: var(--psb-hover-subtle);
 }
 
 .psb-nav-item[aria-current='page'] {
-  color: var(--psb-accent);
-  background-color: var(--psb-surface);
-  border-left-color: var(--psb-accent);
+  color: var(--psb-text);
+  background-color: var(--psb-surface-raised);
   font-weight: var(--psb-weight-medium);
+}
+
+.psb-nav-item[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 2.5px;
+  border-radius: 0 2px 2px 0;
+  background-color: var(--psb-accent);
+}
+
+.psb-nav-item--publish {
+  color: var(--psb-accent);
+}
+
+.psb-nav-item--publish:hover {
+  color: var(--psb-accent);
+  background-color: var(--psb-accent-dim);
+}
+
+.psb-nav-item--publish[aria-current='page'] {
+  color: var(--psb-accent);
+  background-color: var(--psb-accent-dim);
 }
 
 .psb-nav-icon {
@@ -290,7 +340,7 @@
   background-color: var(--psb-info);
 }
 
-/* 主区：独立滚动；页面容器限宽 1600 并建立容器查询上下文。 */
+/* 主区：独立滚动；L 形外壳内嵌 10px 圆角工作区，限宽 1600 并建立容器查询上下文。 */
 .psb-workspace {
   position: relative;
   z-index: 1;
@@ -307,6 +357,16 @@
 
 .psb-app-shell[data-topbar='true'] .psb-workspace {
   grid-row: 2;
+  margin: 0 8px 8px 0;
+  border: 1px solid var(--psb-line-card);
+  border-radius: var(--psb-radius-workspace, 10px);
+  border-top-left-radius: var(--psb-radius-workspace, 10px);
+}
+
+@media (max-width: 1199.5px) {
+  .psb-page {
+    padding-inline: 20px;
+  }
 }
 
 .psb-main {
@@ -1122,7 +1182,7 @@
   width: 22px;
   height: 22px;
   color: var(--psb-accent-ink);
-  background-color: var(--psb-accent);
+  background-color: var(--psb-accent-solid);
   border-bottom-left-radius: var(--psb-radius-sm);
   font-size: 12px;
 }

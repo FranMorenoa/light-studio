@@ -28,7 +28,7 @@ async function savePage(page: Page): Promise<void> {
 }
 
 async function exportSite(page: Page, root: string, portfolio: boolean): Promise<string> {
-  await navigation(page, '预览').click();
+  await navigation(page, '发布').click();
   await page.getByRole('button', { name: '构建预览', exact: true }).click();
   await expect(page.locator('.psb-preview-status')).toContainText('构建完成');
   const preview = page.frameLocator('iframe.psb-preview-frame');
@@ -79,7 +79,7 @@ for (const template of ['blank', 'photography-portfolio']) {
         launcher.getByRole('button', { name: '新建站点' }).click(),
       ]);
       if (portfolio) {
-        await navigation(page, '导入').click();
+        await navigation(page, '导入照片').click();
         await page.getByRole('textbox', { name: '照片目录' }).fill(photos);
         await page.getByRole('button', { name: '扫描目录' }).click();
         await expect(page.getByRole('checkbox', { name: 'Photo4.png' })).toBeVisible();
@@ -87,7 +87,7 @@ for (const template of ['blank', 'photography-portfolio']) {
         await page.getByRole('button', { name: '导入所选' }).click();
         expect(await (await imported).json()).toMatchObject({ ok: true });
         await expect.poll(() => readdirSync(join(site, 'assets', 'originals')).length).toBe(4);
-        await navigation(page, '合集').click();
+        await navigation(page, '合集管理').click();
         await page.locator('[data-psb="collection-select"]').filter({ hasText: '街头' }).click();
         const assign = page.getByRole('group', { name: '加入合集' });
         const add = async (mode: string, names: RegExp[]): Promise<void> => {

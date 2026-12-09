@@ -875,7 +875,7 @@ export function PagesPage(props: PagesPageProps): ReactElement {
                         refY="5"
                         viewBox="0 0 10 10"
                       >
-                        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#ddc28e" />
+                        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--psb-accent)" />
                       </marker>
                       <marker
                         id="psb-arrow-dim"
@@ -922,7 +922,7 @@ export function PagesPage(props: PagesPageProps): ReactElement {
                               fill="none"
                               key={`edge-${fromPage.id}-${link.targetId}-${idx}`}
                               markerEnd="url(#psb-arrow-gold)"
-                              stroke="#ddc28e"
+                              stroke="var(--psb-accent)"
                               strokeWidth="1.8"
                             />
                           );

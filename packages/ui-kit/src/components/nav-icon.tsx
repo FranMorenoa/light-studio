@@ -9,6 +9,7 @@ import type { ReactElement, ReactNode } from 'react';
 export type NavIconName =
   | 'project'
   | 'works'
+  | 'media'
   | 'collections'
   | 'import'
   | 'library'
@@ -29,6 +30,13 @@ const PATHS: Readonly<Record<NavIconName, ReactNode>> = {
   works: (
     <>
       <rect x="3.5" y="4.5" width="17" height="15" />
+      <circle cx="8.5" cy="9.5" r="1.5" />
+      <path d="m4 17 5-5 4 4 3-3 4 4" />
+    </>
+  ),
+  media: (
+    <>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="1.5" />
       <circle cx="8.5" cy="9.5" r="1.5" />
       <path d="m4 17 5-5 4 4 3-3 4 4" />
     </>

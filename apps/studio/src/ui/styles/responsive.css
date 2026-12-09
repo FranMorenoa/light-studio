@@ -46,3 +46,16 @@
     border-bottom: none;
   }
 }
+
+/* 1100–1199px 与桌面窄视口护栏：避免 L 形外壳与主工作区之间出现横向溢出。 */
+@media (max-width: 1199.5px) {
+  .psb-topbar {
+    gap: 8px;
+    padding-left: 10px;
+  }
+
+  .psb-page {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+}

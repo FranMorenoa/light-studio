@@ -59,7 +59,7 @@ import { addRecent, readRecentFile, writeRecentFile } from './session.js';
 import type { RecentEntry } from './session.js';
 import { BUILD_DONE_PROTOCOL, buildToastXml } from './toast.js';
 import { checkUpdateFrom, isManifestUrl } from './update.js';
-import { createMainWindow } from './window.js';
+import { createMainWindow, titlebarOverlayForTheme } from './window.js';
 import type { ShellState } from './window.js';
 
 /** API 与界面的就绪超时（任务书 S2：15s）。 */
@@ -172,6 +172,22 @@ ipcMain.handle('psb:site:open', (event) => openSiteFromLauncher(event));
 ipcMain.handle('psb:reveal', (_event, target: unknown) => revealInFolder(target));
 ipcMain.handle('psb:import:paths', (_event, paths: unknown) => resolveImportPathsForSession(paths));
 ipcMain.handle('psb:notify:build-done', () => notifyBuildDone());
+ipcMain.handle('psb:window:theme', (event, rawTheme: unknown) => {
+  const theme = rawTheme === 'light' ? 'light' : 'dark';
+  const overlay = titlebarOverlayForTheme(theme);
+  const win = BrowserWindow.fromWebContents(event.sender);
+  if (win === null || win.isDestroyed()) {
+    return;
+  }
+  try {
+    win.setBackgroundColor(overlay.color);
+    if (typeof win.setTitleBarOverlay === 'function') {
+      win.setTitleBarOverlay(overlay);
+    }
+  } catch {
+    // 非 Windows/Linux 或无标题栏浮层环境下忽略。
+  }
+});
 // 检查更新·手动提示（ADR-0060）：只读清单 + 比版本，不下载不执行；失败收敛成
 // 固定形态枚举。开下载页是第二个具名通道，协议在主进程再校验一道。
 ipcMain.handle('psb:update:check', (_event, url: unknown) =>
