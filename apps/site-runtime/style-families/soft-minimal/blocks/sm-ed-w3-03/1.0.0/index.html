@@ -1,0 +1,24 @@
+<section class="sm-ed-w3-03">
+  <div class="sm-ed33-wall" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-ed33-cell">
+      <a class="sm-ed33-link" href="{{item.href}}">
+        <img
+          class="sm-ed33-img"
+          src="{{item.image}}"
+          alt="{{item.alt}}"
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
+      <figcaption class="sm-ed33-note" data-psb-omit-empty>
+        <span class="sm-ed33-title" data-psb-omit-empty>{{item.title}}</span>
+        <span class="sm-ed33-cap" data-psb-omit-empty>{{item.caption}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+  <div class="sm-ed33-band" data-psb-omit-empty>
+    <div class="sm-ed33-intro" data-psb-omit-empty>{{richtext.intro}}</div>
+  </div>
+</section>

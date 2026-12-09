@@ -1,0 +1,118 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-detail-w4-03",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "19 · 右缘触显参数剖面",
+    "en-US": "19 · Split-Surface EXIF Reveal"
+  },
+  "description": {
+    "zh-CN": "94% 暗场大画幅右侧紧贴发丝线参数剖面列，图与参数齐肩并读而互不干扰。",
+    "en-US": "94%-measure darkroom stage paired with an edge-mounted hairline EXIF profile column."
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-detail-w4-03/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "ed33ca431922d238c86be316e4c1568a3fac1355cb4b2668db661acd15822d34",
+      "style.css": "d76ada41a4cb011cc783357c00f4e182e086526b3cbcc19326b9e937946e5fb0"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "ed33ca431922d238c86be316e4c1568a3fac1355cb4b2668db661acd15822d34",
+          "bytes": 932
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "d76ada41a4cb011cc783357c00f4e182e086526b3cbcc19326b9e937946e5fb0",
+          "bytes": 2811
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "panelLayout": {
+            "type": "enum",
+            "values": ["attached", "compact"],
+            "default": "attached",
+            "title": {
+              "zh-CN": "剖面宽度",
+              "en-US": "Profile Width"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示参数剖面",
+              "en-US": "Show EXIF Profile"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "stream",
+          "minItems": 0,
+          "preferredItems": 4,
+          "recommendedRange": [1, 12],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "30bf20a245ca4d88452803b7ac3be5dd24a58272961b98127a803e26c06aa875"
+}

@@ -1,0 +1,169 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-fan-w3-03",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "14 · 环形视窗辐射展盘",
+    "en-US": "14 · Radial Rim Fan Stage"
+  },
+  "description": {
+    "zh-CN": "沿极细圆环导轨辐射排列样片卡，构成精准的弧面展盘秩序。",
+    "en-US": "Curved upper-rim gallery stage fanning plates radially along a hairline orbital guide."
+  },
+  "category": "fan",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-fan-w3-03/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "b917fca5456098ad6e38aa0ae485e06957a4dc3418d67f7621de9f49ec906f3d",
+      "style.css": "fbb063e6564ecda509f7c282525dfe7746d23fe4c6e964d095c474ee1db274bb"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "b917fca5456098ad6e38aa0ae485e06957a4dc3418d67f7621de9f49ec906f3d",
+          "bytes": 679
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "fbb063e6564ecda509f7c282525dfe7746d23fe4c6e964d095c474ee1db274bb",
+          "bytes": 4219
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "rimGuide": {
+            "type": "enum",
+            "values": ["visible", "minimal"],
+            "default": "visible",
+            "title": {
+              "zh-CN": "圆环轨线",
+              "en-US": "Rim guide"
+            },
+            "description": {
+              "zh-CN": "选择可见圆环参考边框或极简留白",
+              "en-US": "Show subtle circular orbital hairline border or keep minimal"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示弧盘标注",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "展示底缘编号与题签",
+              "en-US": "Show counter and title"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 5,
+          "maxItems": 7,
+          "recommendedRange": [3, 7],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "aeeabb2f379fbca7d26ff747b932d41913131eb01733f33e720383d5fd69ed89"
+}

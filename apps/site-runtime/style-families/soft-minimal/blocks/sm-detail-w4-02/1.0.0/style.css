@@ -1,0 +1,106 @@
+.sm-blk.sm-detail-w4-02 {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(18px, 2.6vw, 38px) 0;
+  color: inherit;
+  background: transparent;
+}
+.sm-dt18-head {
+  width: min(94vw, var(--psb-measure-wide, 1800px));
+  margin-inline: auto;
+  margin-bottom: clamp(18px, 2.6vw, 30px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sm-dt18-title {
+  margin: 0;
+  font-family: var(--psb-font-display, inherit);
+  font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.5rem);
+  font-weight: 500;
+}
+.sm-dt18-notes {
+  max-width: 54rem;
+  font-size: 0.96875rem;
+  line-height: 1.7;
+  color: color-mix(in srgb, currentColor 68%, transparent);
+}
+.sm-dt18-notes p {
+  margin: 0;
+}
+.sm-dt18-notes p + p {
+  margin-top: 0.7em;
+}
+.sm-dt18-strip {
+  display: flex;
+  gap: clamp(12px, 1.8vw, 24px);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding-inline: clamp(18px, 3vw, 48px);
+  padding-bottom: 12px;
+}
+.sm-dt18-frame {
+  margin: 0;
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sm-dt18-media {
+  height: clamp(300px, 60dvh, 620px);
+  background: #0c0c0e;
+  border-radius: var(--psb-radius-inner, 6px);
+  overflow: hidden;
+}
+.sm-detail-w4-02[data-psb-param-framescale='medium'] .sm-dt18-media {
+  height: clamp(220px, 42dvh, 420px);
+}
+.sm-dt18-media img {
+  display: block;
+  width: auto;
+  height: 100%;
+  max-width: 88vw;
+  object-fit: contain;
+  transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sm-dt18-readout {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: 30rem;
+}
+.sm-dt18-code,
+.sm-dt18-exif {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.75rem;
+  color: color-mix(in srgb, currentColor 58%, transparent);
+}
+.sm-dt18-cap {
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.sm-detail-w4-02[data-psb-param-showexif='false'] .sm-dt18-exif {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-dt18-frame:hover .sm-dt18-media img {
+    opacity: 0.92;
+  }
+}
+@media (pointer: coarse) {
+  .sm-dt18-frame {
+    min-height: 44px;
+  }
+}
+@media (max-width: 720px) {
+  .sm-dt18-media {
+    height: 260px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-detail-w4-02 * {
+    transition-duration: 0.01ms;
+  }
+}

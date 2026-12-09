@@ -1,0 +1,22 @@
+<section class="sm-ed-w4-05">
+  <div class="sm-ed45-spread" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-ed45-plate">
+      <a class="sm-ed45-link" href="{{item.href}}">
+        <img
+          class="sm-ed45-img"
+          src="{{item.image}}"
+          alt="{{item.alt}}"
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
+      <figcaption class="sm-ed45-cap" data-psb-omit-empty>
+        <span class="sm-ed45-title" data-psb-omit-empty>{{item.title}}</span>
+        <span class="sm-ed45-note" data-psb-omit-empty>{{item.caption}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+  <div class="sm-ed45-intro" data-psb-omit-empty>{{richtext.intro}}</div>
+</section>

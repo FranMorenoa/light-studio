@@ -1,0 +1,169 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-fan-10",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "10 · 水平波浪错角丝带扇",
+    "en-US": "10 · Sine-Wave Ribbon Fan"
+  },
+  "description": {
+    "zh-CN": "作品沿正弦波浪轨道交替高低摇曳，悬停任意画幅即平滑归平于观阅基线。",
+    "en-US": "Alternating sine-wave print ribbon along a subtle horizon guide, leveling flat when focused."
+  },
+  "category": "fan",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-fan-10/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "4d6625515da87e1c33e07da2bd0351860a00ee6ad655598c41261674d632398f",
+      "style.css": "e68bd7f08e155a77b888dabdda0d933e94b25c214a025972d7901371765fa6b0"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "4d6625515da87e1c33e07da2bd0351860a00ee6ad655598c41261674d632398f",
+          "bytes": 668
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "e68bd7f08e155a77b888dabdda0d933e94b25c214a025972d7901371765fa6b0",
+          "bytes": 3851
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "waveAmplitude": {
+            "type": "enum",
+            "values": ["soft", "expressive"],
+            "default": "soft",
+            "title": {
+              "zh-CN": "波浪起伏",
+              "en-US": "Wave amplitude"
+            },
+            "description": {
+              "zh-CN": "控制正弦波形交替高低幅度",
+              "en-US": "Set vertical oscillation amplitude along wave"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示波浪脚注",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "展示作品编号与题签",
+              "en-US": "Display counter and title under print"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 6,
+          "maxItems": 8,
+          "recommendedRange": [4, 8],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "318165c2e77f9feecee103eff08f3a8928c3291b21400f1c49385a28e44ecf49"
+}

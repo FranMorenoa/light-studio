@@ -1,0 +1,31 @@
+<section class="sm-ed-w3-02">
+  <div class="sm-ed32-book" data-psb-omit-empty>
+    <article class="sm-ed32-text" data-psb-omit-empty>
+      <div class="sm-ed32-essay" data-psb-omit-empty>{{richtext.essay}}</div>
+      <nav class="sm-ed32-links" data-psb-omit-empty>
+        {{#links.links}}<a class="sm-ed32-navlink" href="{{link.href}}">{{link.label}}</a
+        >{{/links.links}}
+      </nav>
+    </article>
+    <div class="sm-ed32-stream" data-psb-omit-empty>
+      {{#items}}
+      <figure class="sm-ed32-plate">
+        <a class="sm-ed32-link" href="{{item.href}}">
+          <img
+            class="sm-ed32-img"
+            src="{{item.image}}"
+            alt="{{item.alt}}"
+            loading="lazy"
+            decoding="async"
+          />
+        </a>
+        <figcaption class="sm-ed32-meta" data-psb-omit-empty>
+          <span class="sm-ed32-title" data-psb-omit-empty>{{item.title}}</span>
+          <span class="sm-ed32-loc" data-psb-omit-empty>{{item.locationName}}</span>
+          <span class="sm-ed32-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,30 @@
+<section class="sm-ed-04">
+  <div class="sm-ed04-grid" data-psb-omit-empty>
+    <aside class="sm-ed04-essaybox" data-psb-omit-empty>
+      <div class="sm-ed04-essay" data-psb-omit-empty>{{richtext.essay}}</div>
+      <nav class="sm-ed04-links" data-psb-omit-empty>
+        {{#links.links}}<a class="sm-ed04-navlink" href="{{link.href}}">{{link.label}}</a
+        >{{/links.links}}
+      </nav>
+    </aside>
+    <div class="sm-ed04-plates" data-psb-omit-empty>
+      {{#items}}
+      <figure class="sm-ed04-plate">
+        <a class="sm-ed04-link" href="{{item.href}}">
+          <img
+            class="sm-ed04-img"
+            src="{{item.image}}"
+            alt="{{item.alt}}"
+            loading="lazy"
+            decoding="async"
+          />
+        </a>
+        <figcaption class="sm-ed04-cap" data-psb-omit-empty>
+          <span class="sm-ed04-title" data-psb-omit-empty>{{item.title}}</span>
+          <span class="sm-ed04-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</section>

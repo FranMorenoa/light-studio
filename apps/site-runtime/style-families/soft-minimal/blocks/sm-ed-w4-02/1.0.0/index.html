@@ -1,0 +1,22 @@
+<section class="sm-ed-w4-02">
+  <div class="sm-ed42-intro" data-psb-omit-empty>{{richtext.intro}}</div>
+  <div class="sm-ed42-folios" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-ed42-leaf">
+      <a class="sm-ed42-link" href="{{item.href}}">
+        <img
+          class="sm-ed42-img"
+          src="{{item.image}}"
+          alt="{{item.alt}}"
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
+      <figcaption class="sm-ed42-foot" data-psb-omit-empty>
+        <span class="sm-ed42-title" data-psb-omit-empty>{{item.title}}</span>
+        <span class="sm-ed42-cap" data-psb-omit-empty>{{item.caption}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</section>

@@ -1,0 +1,118 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-detail-w3-03",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "14 · 上下暗幕悬浮参数详情",
+    "en-US": "14 · Top-Bottom Scrim Spec Stage"
+  },
+  "description": {
+    "zh-CN": "上下对称暗幕分别承载帧序标题与相机参数栏，中间画幅毫无遮挡，还原放映厅仪式感。",
+    "en-US": "Top and bottom darkroom scrims framing the unobstructed central photograph."
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-detail-w3-03/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "b5b8e8884bd866493e6b54afdabcfab1e94f207ed172dae76749364729e6bcc4",
+      "style.css": "b58be93fe3af752c2c82862a96d131bb587b26afa008583f3891a7aae05291e7"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "b5b8e8884bd866493e6b54afdabcfab1e94f207ed172dae76749364729e6bcc4",
+          "bytes": 906
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "b58be93fe3af752c2c82862a96d131bb587b26afa008583f3891a7aae05291e7",
+          "bytes": 3139
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "scrimVisibility": {
+            "type": "enum",
+            "values": ["always", "hover"],
+            "default": "always",
+            "title": {
+              "zh-CN": "暗幕显隐",
+              "en-US": "Scrim Display"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示参数条",
+              "en-US": "Show EXIF Line"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "stream",
+          "minItems": 0,
+          "preferredItems": 4,
+          "recommendedRange": [1, 12],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "79f607cfd8ab4be515349c42ec161f692fe6270fd5d5dbd394a941f329342323"
+}

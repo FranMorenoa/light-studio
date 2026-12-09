@@ -1,0 +1,25 @@
+<div class="sm-blk sm-detail-w3-02">
+  <header class="sm-dt13-head" data-psb-omit-empty>
+    <h1 class="sm-dt13-title" data-psb-omit-empty>{{text.work.title}}</h1>
+    <div class="sm-dt13-notes" data-psb-omit-empty>{{richtext.work.text}}</div>
+  </header>
+  <div class="sm-dt13-list" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-dt13-frame">
+      <div class="sm-dt13-canvas">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <span class="sm-dt13-dot sm-dt13-dot-a" aria-hidden="true"></span>
+        <span class="sm-dt13-dot sm-dt13-dot-b" aria-hidden="true"></span>
+      </div>
+      <figcaption class="sm-dt13-ledger" data-psb-omit-empty>
+        <div class="sm-dt13-left" data-psb-omit-empty>
+          <span class="sm-dt13-idx">{{item.counter}}</span>
+          <span class="sm-dt13-loc" data-psb-omit-empty>{{item.locationName}}</span>
+          <p class="sm-dt13-cap" data-psb-omit-empty>{{item.caption}}</p>
+        </div>
+        <span class="sm-dt13-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

@@ -1,0 +1,118 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-detail-w4-02",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "18 · 滚轮步进胶片检视台",
+    "en-US": "18 · Wheel-Stepping Filmstrip Detail"
+  },
+  "description": {
+    "zh-CN": "横向滚动的宽幅胶片步进台，等高呈现组照全序列与底片编号刻度，保留原片完整比例。",
+    "en-US": "Horizontal wheel-scroll filmstrip bench presenting sequence frames with mono ticks."
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-detail-w4-02/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "f00162cd404d9bca8ee861e4f2cf42f2dd365555cbe8593a0f5efc34053857dd",
+      "style.css": "cd55e4bdb9da84b7d45607df5737ee7f3343d50b12f4e131f89204cfc0b3b702"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "f00162cd404d9bca8ee861e4f2cf42f2dd365555cbe8593a0f5efc34053857dd",
+          "bytes": 819
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "cd55e4bdb9da84b7d45607df5737ee7f3343d50b12f4e131f89204cfc0b3b702",
+          "bytes": 2287
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "frameScale": {
+            "type": "enum",
+            "values": ["medium", "large"],
+            "default": "large",
+            "title": {
+              "zh-CN": "胶片高度",
+              "en-US": "Filmstrip Height"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示参数",
+              "en-US": "Show EXIF Line"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "stream",
+          "minItems": 0,
+          "preferredItems": 4,
+          "recommendedRange": [1, 12],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "6a4e66f87885021e130a8b7594e8069edbdf458f7b98f1ddae89237d43438568"
+}

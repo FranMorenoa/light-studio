@@ -1,0 +1,25 @@
+<section class="sm-ed-w3-04">
+  <div class="sm-ed34-canvas" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-ed34-plate">
+      <a class="sm-ed34-link" href="{{item.href}}">
+        <img
+          class="sm-ed34-img"
+          src="{{item.image}}"
+          alt="{{item.alt}}"
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
+      <figcaption class="sm-ed34-title" data-psb-omit-empty>{{item.title}}</figcaption>
+    </figure>
+    {{/items}}
+  </div>
+  <article class="sm-ed34-island" data-psb-omit-empty>
+    <div class="sm-ed34-essay" data-psb-omit-empty>{{richtext.essay}}</div>
+    <nav class="sm-ed34-links" data-psb-omit-empty>
+      {{#links.links}}<a class="sm-ed34-navlink" href="{{link.href}}">{{link.label}}</a
+      >{{/links.links}}
+    </nav>
+  </article>
+</section>

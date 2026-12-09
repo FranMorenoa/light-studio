@@ -1,0 +1,118 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-detail-w3-01",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "12 · 全幅影面侧滑抽屉详情",
+    "en-US": "12 · Photo Surface Slide-Drawer Detail"
+  },
+  "description": {
+    "zh-CN": "全幅暗场舞台右缘内置毛玻璃参数侧抽屉，展示原比例大图与摄影笔记及 EXIF 表。",
+    "en-US": "Full-stage darkroom viewer with frosted right-edge metadata drawer beside the photograph."
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-detail-w3-01/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "37aaa8364b471d8b8121310db1db5132ce20e48a6a9888f4133e4fb427b5838f",
+      "style.css": "3ec0fc47b006756cdc1ffea1e77f003cf32a0f847d8b220722da47b24892fb8e"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "37aaa8364b471d8b8121310db1db5132ce20e48a6a9888f4133e4fb427b5838f",
+          "bytes": 955
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "3ec0fc47b006756cdc1ffea1e77f003cf32a0f847d8b220722da47b24892fb8e",
+          "bytes": 2691
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "drawerMode": {
+            "type": "enum",
+            "values": ["pinned", "hover"],
+            "default": "pinned",
+            "title": {
+              "zh-CN": "抽屉显示",
+              "en-US": "Drawer Mode"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示参数",
+              "en-US": "Show EXIF Line"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "stream",
+          "minItems": 0,
+          "preferredItems": 4,
+          "recommendedRange": [1, 12],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "20a020d3039dd293e6be27fc8cdb359073230a91f6e231ac4f51f75662a06197"
+}

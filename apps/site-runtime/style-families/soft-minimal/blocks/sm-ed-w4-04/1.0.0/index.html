@@ -1,0 +1,26 @@
+<section class="sm-ed-w4-04">
+  <div class="sm-ed44-intro" data-psb-omit-empty>{{richtext.intro}}</div>
+  <div class="sm-ed44-ledger" data-psb-omit-empty>
+    {{#items}}
+    <article class="sm-ed44-entry">
+      <div class="sm-ed44-meta">
+        <span class="sm-ed44-idx">{{item.counter}}</span>
+        <a class="sm-ed44-titlelink" href="{{item.href}}" data-psb-omit-empty>{{item.title}}</a>
+        <span class="sm-ed44-loc" data-psb-omit-empty>{{item.locationName}}</span>
+        <span class="sm-ed44-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </div>
+      <figure class="sm-ed44-preview">
+        <a class="sm-ed44-imglink" href="{{item.href}}">
+          <img
+            class="sm-ed44-img"
+            src="{{item.image}}"
+            alt="{{item.alt}}"
+            loading="lazy"
+            decoding="async"
+          />
+        </a>
+      </figure>
+    </article>
+    {{/items}}
+  </div>
+</section>

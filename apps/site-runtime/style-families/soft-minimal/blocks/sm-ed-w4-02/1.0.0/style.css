@@ -1,0 +1,95 @@
+.sm-ed-w4-02 {
+  overflow-x: clip;
+  background: var(--psb-bg, #f7f5f0);
+  color: var(--psb-ink, #1c1b19);
+  padding: clamp(24px, 5dvh, 64px) clamp(16px, 4vw, 52px);
+}
+.sm-ed42-intro {
+  max-width: 66ch;
+  margin: 0 auto clamp(24px, 4dvh, 40px);
+  text-align: center;
+  font-size: 0.94rem;
+  line-height: 1.66;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 68%, transparent));
+}
+.sm-ed42-folios {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 44px) clamp(16px, 3vw, 48px);
+  max-width: 1280px;
+  margin: 0 auto;
+  position: relative;
+}
+.sm-ed42-folios::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: var(--psb-line, color-mix(in srgb, currentColor 14%, transparent));
+  pointer-events: none;
+}
+.sm-ed-w4-02[data-psb-param-gutterline='false'] .sm-ed42-folios::before {
+  display: none;
+}
+.sm-ed42-leaf {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.sm-ed42-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sm-ed42-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 68dvh;
+  object-fit: contain;
+  border-radius: var(--psb-radius-inner, 4px);
+}
+.sm-ed42-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 0.82rem;
+}
+.sm-ed-w4-02[data-psb-param-showmeta='false'] .sm-ed42-foot {
+  display: none;
+}
+.sm-ed42-title {
+  font-family: var(--psb-font-display, 'Noto Serif SC', Georgia, serif);
+}
+.sm-ed42-cap {
+  color: var(--psb-muted, color-mix(in srgb, currentColor 62%, transparent));
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-ed42-link:hover {
+    transform: translateY(-2px);
+  }
+}
+@media (pointer: coarse) {
+  .sm-ed42-link {
+    min-height: 44px;
+  }
+}
+@media (max-width: 760px) {
+  .sm-ed42-folios {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sm-ed42-folios::before {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-ed42-link {
+    transition: none;
+    transform: none;
+  }
+}

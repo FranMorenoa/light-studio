@@ -1,0 +1,93 @@
+.sm-ed-w4-05 {
+  overflow-x: clip;
+  background: var(--psb-bg, #f7f5f0);
+  color: var(--psb-ink, #1c1b19);
+  padding: clamp(24px, 5dvh, 64px) clamp(16px, 4vw, 52px);
+}
+.sm-ed45-spread {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(16px, 2.5vw, 34px);
+  max-width: 1340px;
+  margin: 0 auto;
+  align-items: end;
+}
+.sm-ed45-plate {
+  margin: 0;
+  grid-column: span 6;
+}
+.sm-ed45-plate:nth-child(odd) {
+  grid-column: span 9;
+}
+.sm-ed45-plate:nth-child(even) {
+  grid-column: span 3;
+}
+.sm-ed-w4-05[data-psb-param-counterpointside='left'] .sm-ed45-plate:nth-child(odd) {
+  grid-column: span 3;
+}
+.sm-ed-w4-05[data-psb-param-counterpointside='left'] .sm-ed45-plate:nth-child(even) {
+  grid-column: span 9;
+}
+.sm-ed45-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  border-radius: var(--psb-radius-inner, 4px);
+  transition: opacity 210ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sm-ed45-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 76dvh;
+  object-fit: contain;
+  border-radius: var(--psb-radius-inner, 4px);
+}
+.sm-ed45-cap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 8px;
+}
+.sm-ed-w4-05[data-psb-param-showmeta='false'] .sm-ed45-cap {
+  display: none;
+}
+.sm-ed45-title {
+  font-family: var(--psb-font-display, 'Noto Serif SC', Georgia, serif);
+  font-size: 0.92rem;
+}
+.sm-ed45-note {
+  font-size: 0.8rem;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 62%, transparent));
+}
+.sm-ed45-intro {
+  max-width: 66ch;
+  margin: 24px auto 0;
+  font-size: 0.94rem;
+  line-height: 1.68;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 70%, transparent));
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-ed45-link:hover {
+    opacity: 0.92;
+  }
+}
+@media (pointer: coarse) {
+  .sm-ed45-link {
+    min-height: 44px;
+  }
+}
+@media (max-width: 780px) {
+  .sm-ed45-spread {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sm-ed45-plate:nth-child(n),
+  .sm-ed-w4-05[data-psb-param-counterpointside='left'] .sm-ed45-plate:nth-child(n) {
+    grid-column: 1 / -1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-ed45-link {
+    transition: none;
+  }
+}

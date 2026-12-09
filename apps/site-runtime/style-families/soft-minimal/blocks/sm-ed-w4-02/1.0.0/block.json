@@ -1,0 +1,173 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-ed-w4-02",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "12 · 跨中缝滚轮换对双联",
+    "en-US": "12 · Cross-Gutter Wheel-Paired Diptych"
+  },
+  "description": {
+    "zh-CN": "仿画册书脊跨中缝对页版式，成对作品沿中央极细中缝左右并映，呼应阅读翻页节奏。",
+    "en-US": "Book-gutter diptych pairs aligned across a central hairline spine divider for quiet folio comparison."
+  },
+  "category": "editorial-layout",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-ed-w4-02/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "fb67bbf78670c29a509d0140e005762a421e8313ff91133fc3c7bacaa5de2a52",
+      "style.css": "d9ceec91c0bc75436eb63c922735ae142b9d0ed82e9cd30adb00b259683e8226"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "intro",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "fb67bbf78670c29a509d0140e005762a421e8313ff91133fc3c7bacaa5de2a52",
+          "bytes": 718
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "d9ceec91c0bc75436eb63c922735ae142b9d0ed82e9cd30adb00b259683e8226",
+          "bytes": 2143
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "gutterLine": {
+            "type": "boolean",
+            "title": {
+              "zh-CN": "显示中心书脊细线",
+              "en-US": "Show Center Spine Rule"
+            },
+            "description": {
+              "zh-CN": "显示中心书脊细线",
+              "en-US": "Show Center Spine Rule"
+            },
+            "default": true,
+            "uiGroup": "style",
+            "widget": "toggle"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "title": {
+              "zh-CN": "显示页码标题",
+              "en-US": "Show Folio Labels"
+            },
+            "description": {
+              "zh-CN": "显示页码标题",
+              "en-US": "Show Folio Labels"
+            },
+            "default": true,
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "minItems": 0,
+          "maxItems": 8,
+          "capacityMode": "flexible",
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "3276bda085d2950577192abf04b399778e5e24752af5c9aa559d7770404a3e25"
+}

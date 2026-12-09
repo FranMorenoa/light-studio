@@ -1,0 +1,118 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-detail-w4-01",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "17 · 直触光学放大镜详情",
+    "en-US": "17 · Direct Pointer Loupe Detail"
+  },
+  "description": {
+    "zh-CN": "94% 宽暗场画布左上角嵌帧号与地点徽章，边缘微渐暗衬托画幅核心，轻点进入灯箱细看。",
+    "en-US": "94%-measure darkroom optical plate with corner frame badge and edge-vignette framing."
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-detail-w4-01/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "2127131ce060e5a7e31f14191bbe9962654768f7c4b0f8d561f8674e13238f2b",
+      "style.css": "d4855f83e1bc03a163112e3eb344d90a9fd353c6017fcbb168d8748c0f0f9b49"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "2127131ce060e5a7e31f14191bbe9962654768f7c4b0f8d561f8674e13238f2b",
+          "bytes": 809
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "d4855f83e1bc03a163112e3eb344d90a9fd353c6017fcbb168d8748c0f0f9b49",
+          "bytes": 2713
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "badgeTone": {
+            "type": "enum",
+            "values": ["scrim", "minimal"],
+            "default": "scrim",
+            "title": {
+              "zh-CN": "角标样式",
+              "en-US": "Badge Style"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示参数",
+              "en-US": "Show EXIF Line"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "stream",
+          "minItems": 0,
+          "preferredItems": 4,
+          "recommendedRange": [1, 12],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "38bbbca26cb61c251128bec1d9e9ad8c297f0b34b9741efb469fe176094cbd82"
+}

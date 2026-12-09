@@ -1,0 +1,118 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-detail-w4-05",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "21 · 手势平移原生全幅检视",
+    "en-US": "21 · Gesture-Pan Uncropped Plate"
+  },
+  "description": {
+    "zh-CN": "最高 86dvh 超大全幅原片直陈，极简顶部角标与底部居中发丝线注脚呈现最大画幅张力。",
+    "en-US": "Oversized up to 86dvh uncropped plate stream with minimal corner tag and hairline caption bar."
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-detail-w4-05/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "11c28d705ec3616b37ee419b65594a40d9e704371ce6be3069811249ccb39316",
+      "style.css": "f475e7b3dbb6514bdc2a440dbdd7a630acfc2616b23e07d37911c756f08bbb17"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "11c28d705ec3616b37ee419b65594a40d9e704371ce6be3069811249ccb39316",
+          "bytes": 891
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "f475e7b3dbb6514bdc2a440dbdd7a630acfc2616b23e07d37911c756f08bbb17",
+          "bytes": 2713
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "plateScale": {
+            "type": "enum",
+            "values": ["wide", "full"],
+            "default": "full",
+            "title": {
+              "zh-CN": "画幅尺度",
+              "en-US": "Plate Scale"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示参数",
+              "en-US": "Show EXIF Line"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "stream",
+          "minItems": 0,
+          "preferredItems": 4,
+          "recommendedRange": [1, 12],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "26fcaa156e97edd9c95d1a10839325e6b90cd8e34ed5ecf058e6efac6ef8deaa"
+}

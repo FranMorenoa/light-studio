@@ -1,0 +1,23 @@
+<div class="sm-blk sm-detail-w4-03">
+  <header class="sm-dt19-head" data-psb-omit-empty>
+    <h1 class="sm-dt19-title" data-psb-omit-empty>{{text.work.title}}</h1>
+    <div class="sm-dt19-notes" data-psb-omit-empty>{{richtext.work.text}}</div>
+  </header>
+  <div class="sm-dt19-list" data-psb-omit-empty>
+    {{#items}}
+    <article class="sm-dt19-row">
+      <div class="sm-dt19-stage">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <aside class="sm-dt19-profile" data-psb-omit-empty>
+        <div class="sm-dt19-meta">
+          <span class="sm-dt19-idx">{{item.counter}}</span>
+          <span class="sm-dt19-loc" data-psb-omit-empty>{{item.locationName}}</span>
+        </div>
+        <p class="sm-dt19-cap" data-psb-omit-empty>{{item.caption}}</p>
+        <p class="sm-dt19-exif" data-psb-omit-empty>{{item.exifLine}}</p>
+      </aside>
+    </article>
+    {{/items}}
+  </div>
+</div>

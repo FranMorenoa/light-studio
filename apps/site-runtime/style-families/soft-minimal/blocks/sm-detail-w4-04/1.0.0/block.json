@@ -1,0 +1,118 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-detail-w4-04",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "20 · 横竖双幅同框检视",
+    "en-US": "20 · Dual-Orientation Frame Inspector"
+  },
+  "description": {
+    "zh-CN": "9:4 横竖双翼并置同框检视台，展现同一场景下横幅广角与立幅切面的空间呼应。",
+    "en-US": "9:4 dual-orientation frame inspector pairing landscape and vertical perspectives side by side."
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-detail-w4-04/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "9813b77a5763ca12001f7bc4fef3db0939f04259a26ae29183a9e0e25595a764",
+      "style.css": "a058633045bf33e0c540d83cef7d5618955600ad1dc61e514887a6807a6b1326"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "9813b77a5763ca12001f7bc4fef3db0939f04259a26ae29183a9e0e25595a764",
+          "bytes": 814
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "a058633045bf33e0c540d83cef7d5618955600ad1dc61e514887a6807a6b1326",
+          "bytes": 2414
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "wingBalance": {
+            "type": "enum",
+            "values": ["9-4", "1-1"],
+            "default": "9-4",
+            "title": {
+              "zh-CN": "双翼比例",
+              "en-US": "Wing Balance"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示参数",
+              "en-US": "Show EXIF Line"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "stream",
+          "minItems": 0,
+          "preferredItems": 4,
+          "recommendedRange": [1, 12],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "a83921514f4d4aef447b5b1ba227e2d6be260990d13adc5e9cab5ca8d3469957"
+}

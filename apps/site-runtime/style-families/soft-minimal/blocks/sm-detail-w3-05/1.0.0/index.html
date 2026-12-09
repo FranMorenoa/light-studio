@@ -1,0 +1,21 @@
+<div class="sm-blk sm-detail-w3-05">
+  <header class="sm-dt16-head" data-psb-omit-empty>
+    <h1 class="sm-dt16-title" data-psb-omit-empty>{{text.work.title}}</h1>
+    <div class="sm-dt16-notes" data-psb-omit-empty>{{richtext.work.text}}</div>
+  </header>
+  <div class="sm-dt16-list" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-dt16-stage">
+      <div class="sm-dt16-frame">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <span class="sm-dt16-thirds" aria-hidden="true"></span>
+      </div>
+      <figcaption class="sm-dt16-chip" data-psb-omit-empty>
+        <span class="sm-dt16-idx">{{item.counter}}</span>
+        <span class="sm-dt16-cap" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="sm-dt16-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

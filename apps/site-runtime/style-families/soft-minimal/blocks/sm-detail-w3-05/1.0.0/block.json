@@ -1,0 +1,118 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-detail-w3-05",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "16 · 影面直控四区检视器",
+    "en-US": "16 · Quad-Zone Direct Inspection Frame"
+  },
+  "description": {
+    "zh-CN": "可选三分构图辅助线叠加的纯影面检视器，悬停时温和显现构图格与左下微芯片图注。",
+    "en-US": "Pure inspection stage with toggleable rule-of-thirds hairline guides and corner caption chip."
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-detail-w3-05/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "7a4e6e103d7baad9058c7090c07af66014d6bf8120ac61d0ec56c66ff7638438",
+      "style.css": "d904e30263beda73faec35c381537fe6ad77370e4bec11d30abda48474164413"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "7a4e6e103d7baad9058c7090c07af66014d6bf8120ac61d0ec56c66ff7638438",
+          "bytes": 878
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "d904e30263beda73faec35c381537fe6ad77370e4bec11d30abda48474164413",
+          "bytes": 2738
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "guideGrid": {
+            "type": "enum",
+            "values": ["none", "thirds"],
+            "default": "thirds",
+            "title": {
+              "zh-CN": "构图辅助线",
+              "en-US": "Composition Guide"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示参数",
+              "en-US": "Show EXIF Line"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "stream",
+          "minItems": 0,
+          "preferredItems": 4,
+          "recommendedRange": [1, 12],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "9284ca63a8281902a9f6b875c620ce024db50c7a451d2d82de5f2a6e91fc2468"
+}

@@ -1,0 +1,20 @@
+<div class="sm-blk sm-detail-w4-01">
+  <header class="sm-dt17-head" data-psb-omit-empty>
+    <h1 class="sm-dt17-title" data-psb-omit-empty>{{text.work.title}}</h1>
+    <div class="sm-dt17-notes" data-psb-omit-empty>{{richtext.work.text}}</div>
+  </header>
+  <div class="sm-dt17-list" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-dt17-item">
+      <div class="sm-dt17-stage">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <span class="sm-dt17-badge">{{item.counter}}</span>
+      </div>
+      <figcaption class="sm-dt17-foot" data-psb-omit-empty>
+        <p class="sm-dt17-cap" data-psb-omit-empty>{{item.caption}}</p>
+        <span class="sm-dt17-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

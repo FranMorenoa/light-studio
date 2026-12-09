@@ -1,0 +1,118 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-detail-w3-04",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "15 · 双联实景主副控台",
+    "en-US": "15 · Split-Field Primary & Companion Detail"
+  },
+  "description": {
+    "zh-CN": "62/38 双联实景对照详情，主幅横展铺陈与副幅纵列呼应，组照多帧一眼对比。",
+    "en-US": "62/38 split-field detail stage pairing a primary lead plate with companion sequence frames."
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-detail-w3-04/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "ee59441b2e3889ed06bd697ea838764f37b03b7a8af089d404c76f39a9638cd9",
+      "style.css": "bb331f5b6650275388896abc903684959c4aed3f1143d8f6f819be5e780e05b5"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "ee59441b2e3889ed06bd697ea838764f37b03b7a8af089d404c76f39a9638cd9",
+          "bytes": 813
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "bb331f5b6650275388896abc903684959c4aed3f1143d8f6f819be5e780e05b5",
+          "bytes": 2257
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "fieldRatio": {
+            "type": "enum",
+            "values": ["62-38", "50-50"],
+            "default": "62-38",
+            "title": {
+              "zh-CN": "主副比例",
+              "en-US": "Field Split"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示参数",
+              "en-US": "Show EXIF Line"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "stream",
+          "minItems": 0,
+          "preferredItems": 4,
+          "recommendedRange": [1, 12],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "89f8dc9a6d3989ea79951539316dec264d200fc31bdb5965deaad73cfd5b0359"
+}

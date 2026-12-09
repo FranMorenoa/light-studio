@@ -1,0 +1,131 @@
+.sm-blk.sm-detail-w3-05 {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(20px, 3vw, 48px);
+  color: inherit;
+  background: transparent;
+}
+.sm-dt16-head {
+  max-width: 54rem;
+  margin-bottom: clamp(20px, 2.8vw, 36px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sm-dt16-title {
+  margin: 0;
+  font-family: var(--psb-font-display, inherit);
+  font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.5rem);
+  font-weight: 500;
+}
+.sm-dt16-notes {
+  font-size: 0.96875rem;
+  line-height: 1.7;
+  color: color-mix(in srgb, currentColor 68%, transparent);
+}
+.sm-dt16-notes p {
+  margin: 0;
+}
+.sm-dt16-notes p + p {
+  margin-top: 0.7em;
+}
+.sm-dt16-list {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(32px, 4.5vw, 56px);
+}
+.sm-dt16-stage {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+.sm-dt16-frame {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  border-radius: var(--psb-radius-inner, 6px);
+  overflow: hidden;
+  background: #0c0c0e;
+}
+.sm-dt16-frame img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 78dvh;
+  height: auto;
+  object-fit: contain;
+}
+.sm-dt16-thirds {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      to right,
+      transparent 33.2%,
+      rgba(255, 255, 255, 0.28) 33.3%,
+      transparent 33.5%,
+      transparent 66.5%,
+      rgba(255, 255, 255, 0.28) 66.6%,
+      transparent 66.8%
+    ),
+    linear-gradient(
+      to bottom,
+      transparent 33.2%,
+      rgba(255, 255, 255, 0.28) 33.3%,
+      transparent 33.5%,
+      transparent 66.5%,
+      rgba(255, 255, 255, 0.28) 66.6%,
+      transparent 66.8%
+    );
+  opacity: 0;
+  transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sm-detail-w3-05[data-psb-param-guidegrid='none'] .sm-dt16-thirds {
+  display: none;
+}
+.sm-dt16-chip {
+  width: 100%;
+  max-width: 56rem;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px 20px;
+  flex-wrap: wrap;
+}
+.sm-dt16-idx,
+.sm-dt16-exif {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.78125rem;
+  color: color-mix(in srgb, currentColor 58%, transparent);
+}
+.sm-dt16-cap {
+  font-size: 0.9375rem;
+  flex: 1 1 240px;
+}
+.sm-detail-w3-05[data-psb-param-showexif='false'] .sm-dt16-exif {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-dt16-frame:hover .sm-dt16-thirds {
+    opacity: 0.85;
+  }
+}
+@media (pointer: coarse) {
+  .sm-dt16-frame {
+    min-height: 44px;
+  }
+}
+@media (max-width: 720px) {
+  .sm-dt16-thirds {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-detail-w3-05 * {
+    transition-duration: 0.01ms;
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-detail-w3-02",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "13 · 光学热区标注详情台",
+    "en-US": "13 · Optical Hotspot Annotation Frame"
+  },
+  "description": {
+    "zh-CN": "通栏光学检视舞台搭配角落微环靶心标记与底部发丝线注释台，精准阅读画幅细部。",
+    "en-US": "Optical inspection canvas with corner reticle accents and structured annotation ledger bar."
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-detail-w3-02/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "8eff3e7b239c29f03630ee4ca6e7a16e5117889618ac2d3f18edfab65eedaa36",
+      "style.css": "5a83f1a02f78ac87528c8ad57c2fa124f21e96a9637bd51d668d709285da7409"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "8eff3e7b239c29f03630ee4ca6e7a16e5117889618ac2d3f18edfab65eedaa36",
+          "bytes": 1120
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "5a83f1a02f78ac87528c8ad57c2fa124f21e96a9637bd51d668d709285da7409",
+          "bytes": 2700
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "showMarkers": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示光学靶标",
+              "en-US": "Show Reticle Rings"
+            },
+            "uiGroup": "framing",
+            "widget": "toggle"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示参数",
+              "en-US": "Show EXIF Line"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "stream",
+          "minItems": 0,
+          "preferredItems": 4,
+          "recommendedRange": [1, 12],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "f6bffadb10dc6fe14198dbfda8729d8a7c6c34e1f771a6cb8966867a9250180b"
+}

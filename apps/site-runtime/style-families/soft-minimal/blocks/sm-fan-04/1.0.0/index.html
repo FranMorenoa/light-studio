@@ -1,0 +1,17 @@
+<section class="sm-blk sm-fan-04">
+  <div class="kf04-stage">
+    {{#items}}
+    <figure class="kf04-item" tabindex="0">
+      <div class="kf04-frame">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="kf04-cap" data-psb-omit-empty>
+        <span class="kf04-idx" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="kf04-title" data-psb-omit-empty>{{item.title}}</span>
+        <span class="kf04-cap-text" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="kf04-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</section>
