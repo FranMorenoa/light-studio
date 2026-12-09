@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "01JH8SE0000000000000000T06",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "name": {
+    "zh-CN": "瑞士编年时间轴与对照档案页",
+    "en-US": "Swiss Chronicle & Compare Page"
+  },
+  "preview": "",
+  "pageKinds": ["custom"],
+  "entries": [
+    {
+      "key": "chronicle-spine",
+      "blockId": "tl-vertical-spine-milestones",
+      "blockVersion": "1.0.0",
+      "variantId": "default",
+      "params": {},
+      "bindingSlots": {
+        "era-label": {
+          "type": "text",
+          "required": false,
+          "label": {
+            "zh-CN": "年代题签",
+            "en-US": "Era Label"
+          }
+        },
+        "summary": {
+          "type": "text",
+          "required": false,
+          "label": {
+            "zh-CN": "编年综述",
+            "en-US": "Summary"
+          }
+        },
+        "works": {
+          "type": "works",
+          "required": true,
+          "label": {
+            "zh-CN": "编年影像序列",
+            "en-US": "Timeline Works"
+          }
+        }
+      }
+    },
+    {
+      "key": "paired-compare",
+      "blockId": "split-compare",
+      "blockVersion": "1.0.0",
+      "variantId": "default",
+      "params": {},
+      "bindingSlots": {
+        "photos": {
+          "type": "works",
+          "required": true,
+          "label": {
+            "zh-CN": "成对对照作品",
+            "en-US": "Paired Works"
+          }
+        }
+      }
+    }
+  ],
+  "chrome": {
+    "navigation": "neutral",
+    "footer": "neutral"
+  }
+}

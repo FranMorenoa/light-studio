@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "01JH8SE0000000000000000E05",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "name": {
+    "zh-CN": "瑞士空间长廊与画册展陈页",
+    "en-US": "Swiss Spatial & Photobook Gallery"
+  },
+  "preview": "",
+  "pageKinds": ["gallery"],
+  "entries": [
+    {
+      "key": "spatial-morph",
+      "blockId": "spatial-morph-gallery",
+      "blockVersion": "1.0.0",
+      "variantId": "default",
+      "params": {},
+      "bindingSlots": {
+        "works": {
+          "type": "collection",
+          "required": true,
+          "label": {
+            "zh-CN": "空间展陈合集",
+            "en-US": "Spatial Collection"
+          }
+        }
+      }
+    },
+    {
+      "key": "photobook-spread",
+      "blockId": "photobook-spread",
+      "blockVersion": "1.0.0",
+      "variantId": "default",
+      "params": {},
+      "bindingSlots": {
+        "works": {
+          "type": "works",
+          "required": true,
+          "label": {
+            "zh-CN": "画册跨页作品",
+            "en-US": "Photobook Works"
+          }
+        }
+      }
+    }
+  ],
+  "chrome": {
+    "navigation": "neutral",
+    "footer": "neutral"
+  }
+}

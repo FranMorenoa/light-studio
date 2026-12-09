@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "01JH8SM0000000000000000P06",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "name": {
+    "zh-CN": "柔弧纯图呼吸画廊页",
+    "en-US": "Soft Minimal Pure-Photo Breathing Page"
+  },
+  "preview": "",
+  "pageKinds": ["custom"],
+  "entries": [
+    {
+      "key": "pure-wall",
+      "blockId": "sm-pure-02",
+      "blockVersion": "1.0.0",
+      "variantId": "default",
+      "params": {},
+      "bindingSlots": {
+        "works": {
+          "type": "works",
+          "required": false,
+          "label": {
+            "zh-CN": "极窄缝全幅作品",
+            "en-US": "Monumental Wall Works"
+          }
+        }
+      }
+    },
+    {
+      "key": "pure-overlap",
+      "blockId": "sm-pure-08",
+      "blockVersion": "1.0.0",
+      "variantId": "default",
+      "params": {},
+      "bindingSlots": {
+        "works": {
+          "type": "works",
+          "required": false,
+          "label": {
+            "zh-CN": "错层叠景双幅",
+            "en-US": "Layered Diptych Works"
+          }
+        }
+      }
+    }
+  ],
+  "chrome": {
+    "navigation": "neutral",
+    "footer": "neutral"
+  }
+}

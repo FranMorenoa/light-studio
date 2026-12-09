@@ -354,6 +354,32 @@ it.each([
     ],
     detailMarker: 'det-darkroom-theater',
   },
+  {
+    id: 'swiss-exhibition-chronicle',
+    familyRoot: swissEditorialRoot,
+    styleFamilyId: 'swiss-editorial',
+    palette: 'paper',
+    galleries: ['spatial', 'chronicle'],
+    homeBlockIds: ['hero-cinema-fold', 'photobook-spread', 'curatorial-chapter-index'],
+    homeMarkers: ['se-chapter-index', 'data-psb-light="true"', 'data-button-kit="curtain-fill"'],
+    detailMarker: 'det-loupe-inspect',
+  },
+  {
+    id: 'soft-minimal-monograph',
+    familyRoot: softMinimalRoot,
+    styleFamilyId: 'soft-minimal',
+    palette: 'paper',
+    galleries: ['monograph', 'sequence'],
+    homeBlockIds: ['sm-open-w3-01', 'sm-pure-08', 'sm-spa-01'],
+    homeMarkers: [
+      'sm-open-w3-01',
+      'sm-pure-08',
+      'sm-spa-01',
+      'data-psb-light="true"',
+      'data-button-kit="editorial-pill"',
+    ],
+    detailMarker: 'sm-detail-08',
+  },
 ])(
   'Stage 4 recipe $id initializes atomically, passes zero-error check, and builds valid static output',
   async ({

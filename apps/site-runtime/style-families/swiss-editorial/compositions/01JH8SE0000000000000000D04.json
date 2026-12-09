@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "01JH8SE0000000000000000D04",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "name": {
+    "zh-CN": "瑞士双屏放大检片详情页",
+    "en-US": "Swiss Loupe Detail Preset"
+  },
+  "preview": "",
+  "pageKinds": ["detail-preset"],
+  "entries": [
+    {
+      "key": "loupe-inspect",
+      "blockId": "det-loupe-inspect",
+      "blockVersion": "1.0.0",
+      "variantId": "default",
+      "params": {},
+      "bindingSlots": {
+        "note": {
+          "type": "text",
+          "required": false,
+          "label": {
+            "zh-CN": "检片补充说明",
+            "en-US": "Inspection Note"
+          }
+        }
+      }
+    }
+  ],
+  "chrome": {
+    "navigation": "neutral",
+    "footer": "neutral"
+  }
+}

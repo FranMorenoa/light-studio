@@ -23,12 +23,12 @@ const gallery: StyleFamilyReference = {
 const swissEditorial: StyleFamilyReference = {
   id: 'swiss-editorial',
   version: '1.0.0',
-  digest: '90c6269792761e3648f76bc0435289c7a0c306ff80d0545ad9329cd50d9d4675',
+  digest: '5a794c59ee3c97db62566f4f4d8645e059f46b10b385b3e14ba6bfd7ec244206',
 };
 const softMinimal: StyleFamilyReference = {
   id: 'soft-minimal',
   version: '1.0.0',
-  digest: '1e43d0ac49ef4d78952c180ddc422c009c6ab38f874d57ae6fd4b3d6c3071d02',
+  digest: '006e264f62cd33cb5d220e4790533acbe90ec52cce7891b89a4334611d1274f5',
 };
 
 interface SiteSkeleton {
@@ -52,6 +52,16 @@ const recipes: readonly SiteTemplate[] = [
   },
   { id: 'soft-minimal-gallery', category: 'minimal', assemble: softMinimalGallery },
   { id: 'darkroom-narrative', category: 'narrative', assemble: darkroomNarrative },
+  {
+    id: 'swiss-exhibition-chronicle',
+    category: 'exhibition',
+    assemble: swissExhibitionChronicle,
+  },
+  {
+    id: 'soft-minimal-monograph',
+    category: 'monograph',
+    assemble: softMinimalMonograph,
+  },
 ];
 
 function photographyPortfolio(project: ProjectV2, home: PageV2, newId: () => string): SiteSkeleton {
@@ -867,6 +877,392 @@ function darkroomNarrative(project: ProjectV2, home: PageV2, newId: () => string
           radiusTier: 'sharp',
           buttonKit: 'curtain-fill',
           scalePreset: 'display',
+        },
+      },
+    },
+    pages: [{ ...home, layout: { ...home.layout, blocks: homeBlocks } }, ...pages],
+    collections,
+  };
+}
+
+function swissExhibitionChronicle(
+  project: ProjectV2,
+  home: PageV2,
+  newId: () => string,
+): SiteSkeleton {
+  const locale = project.site.sourceLocale;
+  const { copy, text, block } = makeBlockHelper(locale, newId, swissEditorial);
+  const pages: PageV2[] = [];
+  const collections: Collection[] = [];
+  const galleryIds: string[] = [];
+  const collectionIds: string[] = [];
+  const topics = [
+    { title: copy('空间策展', 'Spatial'), address: 'spatial' },
+    { title: copy('编年档案', 'Chronicle'), address: 'chronicle' },
+  ];
+
+  for (const [order, { title, address }] of topics.entries()) {
+    const collectionId = newId();
+    const pageId = newId();
+    collectionIds.push(collectionId);
+    galleryIds.push(pageId);
+    collections.push({
+      id: collectionId,
+      parentId: null,
+      order,
+      name: title,
+      workIds: [],
+      withdrawn: false,
+    });
+    const blockEntry =
+      order === 0
+        ? block('spatial-morph-gallery', {
+            works: {
+              type: 'collection',
+              collectionId,
+              includeDescendants: false,
+              selection: 'all',
+            },
+          })
+        : block('tl-vertical-spine-milestones', {
+            'era-label': text(copy('时间脉络', 'Chronology')),
+            summary: text(
+              copy(
+                '按真实拍摄时间呈现影像创作阶段，导入带拍摄日期的作品后自动延展时间节点。',
+                'Chronological archive arranged by EXIF capture dates.',
+              ),
+            ),
+            works: {
+              type: 'collection',
+              collectionId,
+              includeDescendants: false,
+              selection: 'all',
+            },
+          });
+    pages.push({
+      ...home,
+      id: pageId,
+      kind: 'gallery',
+      title,
+      order: order + 1,
+      inNavigation: true,
+      layout: {
+        ...home.layout,
+        blocks: [blockEntry],
+      },
+    });
+    for (const addresses of Object.values(project.addresses)) addresses[pageId] = address;
+    project.navigation.push({ pageId, label: {}, order });
+  }
+
+  const aboutPageId = newId();
+  pages.push({
+    ...home,
+    id: aboutPageId,
+    kind: 'about',
+    title: copy('画廊名片与访谈', 'Visiting Card & Q&A'),
+    order: topics.length + 1,
+    inNavigation: true,
+    layout: {
+      ...home.layout,
+      blocks: [
+        block('about-studio-visiting-card', {
+          kicker: text(copy('画廊名片', 'Studio Card')),
+          heading: text(project.site.name),
+          bio: text(
+            copy(
+              '专注于长期专题纪实与空间摄影，可在编辑器中直接替换工作室简介与展览记录。',
+              'Long-horizon documentary and spatial photography studio. Edit copy directly in Studio.',
+            ),
+          ),
+          'series-note': text(copy('常驻专题：\n策展方向：', 'Core series:\nCuratorial focus:')),
+          'booking-note': text(
+            copy('约拍与借展合作请通过下方方式联络。', 'Contact below for loans or commissions.'),
+          ),
+          qrcodes: { type: 'assets', assetIds: [] },
+          actions: { type: 'links', entries: [] },
+        }),
+        block('about-interview-qa', {
+          kicker: text(copy('对话', 'Q&A')),
+          heading: text(copy('创作问答', 'Studio Dialogue')),
+          intro: text(
+            copy(
+              '关于光线、媒介与编辑方法的几个简短回答。',
+              'Notes on light, process, and sequence.',
+            ),
+          ),
+          dialogue: text(
+            copy(
+              '问：为什么坚持原比例？\n答：保留取景器中的完整空间关系。',
+              'Q: Why keep native proportions?\nA: To honor the spatial tension captured in frame.',
+            ),
+          ),
+          plates: { type: 'works', workIds: [] },
+        }),
+      ],
+    },
+  });
+  for (const addresses of Object.values(project.addresses))
+    addresses[aboutPageId] = 'about-contact';
+  project.navigation.push({ pageId: aboutPageId, label: {}, order: topics.length });
+
+  pages.push({
+    ...home,
+    id: newId(),
+    kind: 'detail-preset',
+    title: copy('放大镜检片详情', 'Loupe inspection detail'),
+    order: topics.length + 2,
+    layout: {
+      ...home.layout,
+      blocks: [
+        block('det-loupe-inspect', {
+          work: { type: 'current-work', fields: ['title', 'text', 'members'] },
+          note: text(''),
+        }),
+      ],
+    },
+  });
+
+  const firstGalleryId = galleryIds[0];
+  const homeBlocks: DesignBlockInstance[] = [
+    block('hero-cinema-fold', {
+      kicker: text(copy('展陈与编年', 'Exhibition & Chronicle')),
+      title: text(project.site.name),
+      subtitle: text(
+        copy(
+          '折屏开场、空间长廊与摄影画册跨页 · 瑞士展陈配比',
+          'Folded curtain opening, spatial galleries & photobook spread',
+        ),
+      ),
+      meta: text(''),
+      featured: { type: 'works', workIds: [] },
+      actions: {
+        type: 'links',
+        entries:
+          firstGalleryId === undefined
+            ? []
+            : [
+                {
+                  label: { [locale]: copy('进入空间展厅', 'Enter Exhibition') },
+                  role: 'primary',
+                  target: { type: 'page', pageId: firstGalleryId },
+                },
+              ],
+      },
+    }),
+    block('photobook-spread', {
+      works: {
+        type: 'collection',
+        collectionId: collectionIds[0]!,
+        includeDescendants: false,
+        selection: 'all',
+      },
+    }),
+    block('curatorial-chapter-index', {
+      chapters: {
+        type: 'links',
+        entries: topics.map((topic, index) => ({
+          label: { [locale]: topic.title },
+          target: { type: 'page' as const, pageId: galleryIds[index]! },
+        })),
+      },
+      previews: { type: 'works', workIds: [] },
+    }),
+  ];
+
+  return {
+    project: {
+      ...project,
+      site: {
+        ...project.site,
+        styleFamily: swissEditorial,
+        theme: {
+          palette: 'paper',
+          fontPair: 'serif-editorial',
+          radiusTier: 'sharp',
+          buttonKit: 'curtain-fill',
+          scalePreset: 'display',
+        },
+      },
+    },
+    pages: [{ ...home, layout: { ...home.layout, blocks: homeBlocks } }, ...pages],
+    collections,
+  };
+}
+
+function softMinimalMonograph(project: ProjectV2, home: PageV2, newId: () => string): SiteSkeleton {
+  const locale = project.site.sourceLocale;
+  const { copy, text, block } = makeBlockHelper(locale, newId, softMinimal);
+  const pages: PageV2[] = [];
+  const collections: Collection[] = [];
+  const galleryIds: string[] = [];
+  const collectionIds: string[] = [];
+  const topics = [
+    { title: copy('画册章回', 'Monograph'), address: 'monograph' },
+    { title: copy('纯图序列', 'Sequence'), address: 'sequence' },
+  ];
+
+  for (const [order, { title, address }] of topics.entries()) {
+    const collectionId = newId();
+    const pageId = newId();
+    collectionIds.push(collectionId);
+    galleryIds.push(pageId);
+    collections.push({
+      id: collectionId,
+      parentId: null,
+      order,
+      name: title,
+      workIds: [],
+      withdrawn: false,
+    });
+    const blockEntry =
+      order === 0
+        ? block('sm-book-03', {
+            preface: text(
+              copy(
+                '布面收藏函套式画册页面，向对应合集添加作品后自动平展全套跨页。',
+                'Slipcase monograph spread calibrated for uncropped paper sequences.',
+              ),
+            ),
+            works: {
+              type: 'collection',
+              collectionId,
+              includeDescendants: false,
+              selection: 'all',
+            },
+          })
+        : block('sm-pure-02', {
+            works: {
+              type: 'collection',
+              collectionId,
+              includeDescendants: false,
+              selection: 'all',
+            },
+          });
+    pages.push({
+      ...home,
+      id: pageId,
+      kind: 'gallery',
+      title,
+      order: order + 1,
+      inNavigation: true,
+      layout: {
+        ...home.layout,
+        blocks: [blockEntry],
+      },
+    });
+    for (const addresses of Object.values(project.addresses)) addresses[pageId] = address;
+    project.navigation.push({ pageId, label: {}, order });
+  }
+
+  const aboutPageId = newId();
+  pages.push({
+    ...home,
+    id: aboutPageId,
+    kind: 'about',
+    title: copy('版记与联络', 'Colophon & Contact'),
+    order: topics.length + 1,
+    inNavigation: true,
+    layout: {
+      ...home.layout,
+      blocks: [
+        block('sm-about-w4-01', {
+          heading: text(project.site.author),
+          statement: text(
+            copy(
+              '用暖白纸面留白与原片呼吸节奏编辑线上影书，所有版权与出版说明均可在此处自由增删。',
+              'Editing uncropped paper monographs with calm spacing and tactile restraint.',
+            ),
+          ),
+          details: text(copy('印刷与装帧：\n常驻工作地：', 'Print & binding:\nStudio location:')),
+          portrait: { type: 'assets', assetIds: [] },
+          cta: { type: 'links', entries: [] },
+        }),
+        block('sm-about-contact', {
+          title: text(copy('藏书与合作联系', 'Editions & Commissions')),
+          intro: text(
+            copy(
+              '如需典藏手工画册、借展或约拍合作，欢迎通过下方联络渠道沟通。',
+              'Reach out below for archival prints, book inquiries, or commissions.',
+            ),
+          ),
+          details: text(copy('联系邮箱：\n个人主页：', 'Email:\nWebsite:')),
+          qr: { type: 'assets', assetIds: [] },
+          cta: { type: 'links', entries: [] },
+        }),
+      ],
+    },
+  });
+  for (const addresses of Object.values(project.addresses))
+    addresses[aboutPageId] = 'about-contact';
+  project.navigation.push({ pageId: aboutPageId, label: {}, order: topics.length });
+
+  pages.push({
+    ...home,
+    id: newId(),
+    kind: 'detail-preset',
+    title: copy('光桌细节详情', 'Light-table loupe detail'),
+    order: topics.length + 2,
+    layout: {
+      ...home.layout,
+      blocks: [
+        block('sm-detail-08', {
+          work: { type: 'current-work', fields: ['title', 'text', 'members'] },
+        }),
+      ],
+    },
+  });
+
+  const firstGalleryId = galleryIds[0];
+  const homeBlocks: DesignBlockInstance[] = [
+    block('sm-open-w3-01', {
+      heading: text(project.site.name),
+      subtitle: text(
+        copy(
+          '柔弧极简画册版 · 照片即导航大幕',
+          'Soft Minimal Monograph · Full-frame photographic entry',
+        ),
+      ),
+      meta: text(''),
+      works: { type: 'works', workIds: [] },
+      cta: {
+        type: 'links',
+        entries:
+          firstGalleryId === undefined
+            ? []
+            : [
+                {
+                  label: { [locale]: copy('翻阅画册', 'Open Monograph') },
+                  target: { type: 'page', pageId: firstGalleryId },
+                },
+              ],
+      },
+    }),
+    block('sm-pure-08', {
+      works: { type: 'works', workIds: [] },
+    }),
+    block('sm-spa-01', {
+      works: {
+        type: 'collection',
+        collectionId: collectionIds[0]!,
+        includeDescendants: false,
+        selection: 'all',
+      },
+    }),
+  ];
+
+  return {
+    project: {
+      ...project,
+      site: {
+        ...project.site,
+        styleFamily: softMinimal,
+        theme: {
+          palette: 'paper',
+          fontPair: 'serif-editorial',
+          radiusTier: 'soft',
+          buttonKit: 'editorial-pill',
+          scalePreset: 'standard',
         },
       },
     },

@@ -113,8 +113,18 @@ describe('preload 白名单通道与暗房双栏启动页', () => {
 
     expect(html).toContain("default-src 'none'; script-src 'self'; style-src 'self'");
     expect(html).toContain('<option value="photography-portfolio" selected>');
-    expect(html).toContain('data-template="photography-portfolio"');
-    expect(html).toContain('data-template="blank"');
+    for (const templateId of [
+      'photography-portfolio',
+      'swiss-editorial-portfolio',
+      'soft-minimal-gallery',
+      'darkroom-narrative',
+      'swiss-exhibition-chronicle',
+      'soft-minimal-monograph',
+      'blank',
+    ]) {
+      expect(html).toContain(`<option value="${templateId}"`);
+      expect(html).toContain(`data-template="${templateId}"`);
+    }
     expect(html).toContain('id="recent-list"');
     expect(css).toContain('color-scheme: dark');
     expect(css).toContain('#121316');

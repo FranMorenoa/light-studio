@@ -2,7 +2,7 @@
 title: 路线图（唯一状态入口）
 summary: 这个项目现在在哪、还缺什么、下一步做什么；供任何 AI 会话在五分钟内接手
 status: living
-updated: 2026-12-08
+updated: 2026-12-09
 sources:
   - docs/ARCHITECTURE.md
   - docs/specs/README.md
@@ -26,6 +26,8 @@ sources:
 **判断文件是否可信**：`docs/specs/*.md` 的 frontmatter 里 `status: frozen` 表示已冻结（改它必须开 ADR）；`status: draft` 表示还在写。
 
 ## 2. 现在在哪
+
+**2026-12-09 「两大风格族全量展陈板块扩容、官方页面组合补全、整站配方扩编与桌面新建向导全量嵌入」已在主工作区完成开发与定向校验（未提交，待站长拍板提交/重打安装包）**。完成内容：① `swiss-editorial` 由 64 块扩容至 270 块（+206，覆盖阶段四策展评价表中全部 19 类非标题/非按钮组 T1/T2 板块），官方页面组合由 3 套增至 6 套（补全详情 preset `01JH8SE0000000000000000D04`、空间画册展陈 `E05`、编年对照页 `T06`，`D04` 依 `CompositionBindingSlotSchema` 省去 `context` 槽位，`family.json` digest 更新为 `5a794c59ee3c97db62566f4f4d8645e059f46b10b385b3e14ba6bfd7ec244206`）；② `soft-minimal` 由 59 块扩容至 317 块（+258，覆盖全部 19 类，含 `sm-title-12..21`），官方页面组合由 3 套增至 6 套（补全光桌详情 `01JH8SM0000000000000000D04`、空间藏书展陈 `E05`、纯图呼吸页 `P06`，`family.json` digest 更新为 `006e264f62cd33cb5d220e4790533acbe90ec52cce7891b89a4334611d1274f5`）；③ `packages/skill-cli/src/site-templates.ts` 同步两套 digest 并扩编整站搭配为 6 套（新增 `swiss-exhibition-chronicle`、`soft-minimal-monograph`）；④ 桌面新建向导 `apps/desktop/src/launcher.html` / `launcher.css` 嵌入全部 6 套整站搭配 + `blank` 卡片（默认仍选中 `photography-portfolio`）。
 
 **2026-12-08 「阶段四阶段 7：整站配方装配、体验补丁与双端实机总验收」已在独立工作树 `feat/s7-recipes-acceptance` 完成全部开发、双端实机验收与收尾复测（待总控主对话独立验收合流）**。完成内容：① 修复 `block-render.ts` 中 `M-03` 主题令牌（先保留或补回通用 `--psb-*` 映射，实测切色即时切换）；② 落地 `S7-B1`（素材 `locationName` / `text` / 手动 `params` 投影与 `POST /api/save { kind: 'asset' }` 写面、强制 `location: null`、Studio 素材详情与参数对照表 UI）及 `S7-B2`（服务端 `fallbackDigests` 只读投影、实时计算接口 `POST /api/content/page/:id/fallback-digests` 并同步 `docs/architecture/studio-http.md`，修复双语/预览 `acknowledgementDigest` 随 locale/basePath 漂移问题）；③ 为 `swiss-editorial`（`H01`/`G02`/`A03`）与 `soft-minimal`（`H01`/`G02`/`A03`）各装配 3 套官方组合与 `family.json` 摘要，在 `site-templates.ts` 新增 3 个整站配方（`swiss-editorial-portfolio`、`soft-minimal-gallery`、`darkroom-narrative`，保留 `photography-portfolio`）并清理 `CollectionsView.tsx` 唯一 ESLint hook 警告；④ 修复 `tests/perf/measure.test.ts` 过时前条件与动态端口冲突，通过 G-12 四预算、双入口 `@psb/studio build`、三套新配方 1440×900 / 390×844 双视口 Chromium 实测、Windows 桌面构建/打包与 `pnpm test:desktop` 实跑；⑤ 在真实 Docker + Nginx HTTPS（`deploy/*` + `.dockerignore`）下发现并修复容器系统级默认 Git 身份缺失与 `loadContentTolerant`/`loadAssetFiles` 读取后台派生 `.tmp` 并发竞态两项线上问题，随后完成未登录 `401` → `/admin/` 设密 → 上传/两版发布与公开站 `/`、`street/` 校验 → 原子 `rollback` → `.tar.gz` 搬迁归档校验 → 退出登录全 6 步端到端验收并彻底停机清卷。**仍未覆盖（如实保留）**：Windows SmartScreen / 代码签名实机确认、无预装 Git 的干净 Windows 整机手工核验、公网真域名 TLS 证书自动续期。
 
@@ -472,6 +474,8 @@ S4-B1 已获用户授权并登记 ADR-0071 / D-219：独立 review-only 叠加�
 **2026-11-30 完整个人站基础拼图（阶段 1，已合入当前起点 `31b83c1`）**：按 [ADR-0093](adr/0093-personal-site-blocks-and-project-custom-blocks.md)（`D-277`～`D-279`）实现安全外链、`folio-author` / `folio-pricing` / `folio-contact` 三板块及作品集默认「关于与联系」页（`about-contact`）、设置页站点名与作者编辑、v2 空白站去除旧版升级误弹与外链编辑器校验。
 
 **2026-12-08 阶段四收官轮（阶段 7：整站配方装配、体验补丁与双端实机总验收，工作树 `feat/s7-recipes-acceptance`，待总控主对话独立验收合流）**：落地 `M-03`、`S7-B1`/`S7-B2`（含双语 `acknowledgementDigest` 稳定化）、`swiss-editorial`/`soft-minimal` 各 3 套官方组合与 3 套新整站配方，并完成 `pnpm check`、`pnpm docs:check`、`pnpm fixtures:verify`、`pnpm perf:measure`、双入口构建、三配方双视口 Chromium 实测、Windows 桌面打包/实跑与 Docker + Nginx HTTPS 6 步实机闭环（含修复 `Dockerfile` 默认 Git 身份与 `.tmp` 并发读盘竞态）。仍开放人工/外部发布项：Windows 代码签名与 SmartScreen、干净 Windows 无预装 Git 手工验证、公网域名自动 TLS 续期。
+
+**2026-12-09 阶段四续批（两大风格族全量扩容与模板搭配嵌入，未提交）**：将 `swiss-editorial` 扩至 270 板块 + 6 套官方页面组合、`soft-minimal` 扩至 317 板块 + 6 套官方页面组合，`site-templates.ts` 扩为 6 套整站搭配（新增 `swiss-exhibition-chronicle`、`soft-minimal-monograph`），并在桌面端新建向导（`launcher.html` / `launcher.css`）嵌入全部 6 套搭配 + `blank` 选项。
 
 #### 原 S1～S7 排期与历史证据（保留，不作当前任务队列）
 

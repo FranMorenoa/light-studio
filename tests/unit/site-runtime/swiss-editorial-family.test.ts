@@ -473,8 +473,11 @@ describe('Stage 4 瑞士编辑风正式风格族（swiss-editorial）完整校�
     expect(familyRes.value.fonts).toEqual([]);
     expect(familyRes.value.compositions.map((entry) => entry.id)).toEqual([
       '01JH8SE0000000000000000A03',
+      '01JH8SE0000000000000000D04',
+      '01JH8SE0000000000000000E05',
       '01JH8SE0000000000000000G02',
       '01JH8SE0000000000000000H01',
+      '01JH8SE0000000000000000T06',
     ]);
     expect(Object.keys(familyRes.value.tokens.defaults).length).toBeGreaterThan(0);
 
@@ -483,24 +486,31 @@ describe('Stage 4 瑞士编辑风正式风格族（swiss-editorial）完整校�
     if (!catalogRes.ok || catalogRes.value === null) return;
     expect(catalogRes.value.compositions.map((entry) => entry.compositionId)).toEqual([
       '01JH8SE0000000000000000A03',
+      '01JH8SE0000000000000000D04',
+      '01JH8SE0000000000000000E05',
       '01JH8SE0000000000000000G02',
       '01JH8SE0000000000000000H01',
+      '01JH8SE0000000000000000T06',
     ]);
 
     const expectedCategoryCounts: Record<string, number> = {
-      hero: 7,
-      gallery: 7,
-      detail: 6,
-      about: 6,
-      'single-photo': 3,
-      'editorial-layout': 3,
-      'full-bleed': 2,
-      curatorial: 3,
-      accordion: 2,
-      book: 2,
-      'scroll-story': 3,
-      compare: 2,
-      timeline: 2,
+      hero: 26,
+      gallery: 20,
+      detail: 29,
+      about: 19,
+      'single-photo': 21,
+      'editorial-layout': 9,
+      'full-bleed': 9,
+      curatorial: 9,
+      accordion: 13,
+      book: 12,
+      fan: 4,
+      interactive: 4,
+      'spatial-lab': 13,
+      'three-craft': 6,
+      'scroll-story': 32,
+      compare: 8,
+      timeline: 20,
       'editorial-text': 8,
       'editorial-utility': 8,
     };
@@ -509,8 +519,8 @@ describe('Stage 4 瑞士编辑风正式风格族（swiss-editorial）完整校�
       actualCounts[entry.manifest.category] = (actualCounts[entry.manifest.category] ?? 0) + 1;
       expect(entry.manifest.provenance.status, `${entry.blockId} 必须为 approved`).toBe('approved');
     }
-    expect(catalogRes.value.blocks).toHaveLength(64);
-    expect(familyRes.value.blocks).toHaveLength(64);
+    expect(catalogRes.value.blocks).toHaveLength(270);
+    expect(familyRes.value.blocks).toHaveLength(270);
     expect(actualCounts).toEqual(expectedCategoryCounts);
   });
 
@@ -819,7 +829,7 @@ describe('Stage 4 瑞士编辑风正式风格族（swiss-editorial）完整校�
         expect(out).not.toContain('data-psb-omit-empty');
       }
     }
-  });
+  }, 60_000);
 
   it('校验等高流尾行护栏、板块抬头显隐及 v4 surface 滚屏转场外置脚本与严格 CSP', async () => {
     const source = createNodeResourceSource(FAMILY_ROOT);

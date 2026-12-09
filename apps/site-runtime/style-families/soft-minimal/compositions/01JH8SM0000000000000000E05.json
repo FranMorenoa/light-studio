@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "01JH8SM0000000000000000E05",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "name": {
+    "zh-CN": "柔弧空间画廊与精装函套展陈页",
+    "en-US": "Soft Minimal Spatial & Monograph Gallery"
+  },
+  "preview": "",
+  "pageKinds": ["gallery"],
+  "entries": [
+    {
+      "key": "spatial-stage",
+      "blockId": "sm-spa-01",
+      "blockVersion": "1.0.0",
+      "variantId": "default",
+      "params": {},
+      "bindingSlots": {
+        "works": {
+          "type": "collection",
+          "required": false,
+          "label": {
+            "zh-CN": "空间展陈合集",
+            "en-US": "Spatial Collection"
+          }
+        }
+      }
+    },
+    {
+      "key": "slipcase-book",
+      "blockId": "sm-book-03",
+      "blockVersion": "1.0.0",
+      "variantId": "default",
+      "params": {},
+      "bindingSlots": {
+        "works": {
+          "type": "works",
+          "required": false,
+          "label": {
+            "zh-CN": "画册函套作品",
+            "en-US": "Monograph Works"
+          }
+        },
+        "preface": {
+          "type": "text",
+          "required": false,
+          "label": {
+            "zh-CN": "画册序言",
+            "en-US": "Preface"
+          }
+        }
+      }
+    }
+  ],
+  "chrome": {
+    "navigation": "neutral",
+    "footer": "neutral"
+  }
+}

@@ -319,13 +319,16 @@ describe('soft-minimal 正式风格族全量迁移校验（Render Contract v4）
     expect(family.fonts).toEqual([]);
     expect(family.compositions.map((entry) => entry.id)).toEqual([
       '01JH8SM0000000000000000A03',
+      '01JH8SM0000000000000000D04',
+      '01JH8SM0000000000000000E05',
       '01JH8SM0000000000000000G02',
       '01JH8SM0000000000000000H01',
+      '01JH8SM0000000000000000P06',
     ]);
-    expect(family.blocks).toHaveLength(59);
+    expect(family.blocks).toHaveLength(317);
 
     const expectedTitles = Array.from(
-      { length: 11 },
+      { length: 21 },
       (_unused, idx) => `sm-title-${String(idx + 1).padStart(2, '0')}`,
     );
     for (const titleId of expectedTitles) {
@@ -351,8 +354,11 @@ describe('soft-minimal 正式风格族全量迁移校验（Render Contract v4）
     expect(catalogRes.value.blocks).toHaveLength(family.blocks.length);
     expect(catalogRes.value.compositions.map((entry) => entry.compositionId)).toEqual([
       '01JH8SM0000000000000000A03',
+      '01JH8SM0000000000000000D04',
+      '01JH8SM0000000000000000E05',
       '01JH8SM0000000000000000G02',
       '01JH8SM0000000000000000H01',
+      '01JH8SM0000000000000000P06',
     ]);
 
     const categoryCounts: Record<string, number> = {};
@@ -408,21 +414,25 @@ describe('soft-minimal 正式风格族全量迁移校验（Render Contract v4）
     }
 
     expect(categoryCounts).toEqual({
-      titles: 11,
-      opening: 6,
-      waterfall: 7,
-      'pure-photo': 6,
-      detail: 6,
-      'editorial-layout': 4,
-      curatorial: 4,
-      'single-photo': 2,
-      'full-bleed': 2,
-      book: 2,
-      accordion: 1,
-      fan: 1,
-      compare: 2,
-      timeline: 2,
-      about: 3,
+      titles: 21,
+      opening: 16,
+      waterfall: 21,
+      'pure-photo': 15,
+      detail: 21,
+      'editorial-layout': 15,
+      curatorial: 15,
+      'single-photo': 15,
+      'full-bleed': 15,
+      book: 15,
+      accordion: 21,
+      fan: 21,
+      compare: 15,
+      timeline: 15,
+      about: 16,
+      interactive: 15,
+      'three-craft': 15,
+      'spatial-lab': 15,
+      'scroll-story': 15,
     });
     expect(linkActionBlocks.sort()).toEqual([
       'sm-cur-seasons-acts',
@@ -459,7 +469,7 @@ describe('soft-minimal 正式风格族全量迁移校验（Render Contract v4）
     for (let i = 0; i < loadedBundles.length; i += 1) {
       const { bundle } = loadedBundles[i]!;
       const isDetail = bundle.manifest.pageKinds.includes('detail-preset');
-      const instanceId = `${ID_INST_PREFIX}${String(i).padStart(2, '0')}`;
+      const instanceId = `${ID_INST_PREFIX}${String(i).padStart(3, '0')}`;
       const blockInstance: BlockInstance = {
         source: 'design',
         instanceId,
@@ -483,7 +493,11 @@ describe('soft-minimal 正式风格族全量迁移校验（Render Contract v4）
 
       const targetPage: PageV2 = {
         id: isDetail ? ID_PAGE_DETAIL : ID_PAGE_HOME,
-        kind: isDetail ? 'detail-preset' : 'home',
+        kind: isDetail
+          ? 'detail-preset'
+          : bundle.manifest.pageKinds.includes('home')
+            ? 'home'
+            : 'about',
         parentId: null,
         title: `测试页 · ${bundle.manifest.id}`,
         intro: { 'zh-CN': '导语' },
@@ -567,7 +581,7 @@ describe('soft-minimal 正式风格族全量迁移校验（Render Contract v4）
         expect(htmlOut).toContain('data-click-action="link"');
       }
     }
-  });
+  }, 60_000);
 
   it('0 图 / 少图 / 缺 EXIF 与文件名防兜底诚实折叠（含 paired-compare 中性态与 richText 清洗）', async () => {
     const source = createNodeResourceSource(FAMILY_ROOT);

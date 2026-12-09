@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "01JH8SM0000000000000000D04",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "name": {
+    "zh-CN": "柔弧光桌细节检视详情页",
+    "en-US": "Soft Minimal Loupe Detail Preset"
+  },
+  "preview": "",
+  "pageKinds": ["detail-preset"],
+  "entries": [
+    {
+      "key": "detail-loupe",
+      "blockId": "sm-detail-08",
+      "blockVersion": "1.0.0",
+      "variantId": "default",
+      "params": {},
+      "bindingSlots": {}
+    }
+  ],
+  "chrome": {
+    "navigation": "neutral",
+    "footer": "neutral"
+  }
+}
