@@ -172,8 +172,8 @@ test('起窗：标题正确、preload 桥存在，--project 自动打开夹具�
   await expect(page.locator('[data-psb="drawer"]')).toHaveAttribute('data-open', 'false');
   // 素材库灯箱遮罩隔离：打开大图时遮罩覆盖中心视口，无底层卡片或详情卡穿透。
   await nav.getByRole('link', { name: '照片与作品', exact: true }).click();
-  await page.locator('[data-psb="media-tab-library"]').click();
-  await page.getByRole('button', { name: '查看「山径 01」大图' }).click();
+  await page.locator('[data-psb="media-tab-all"]').click();
+  await page.getByRole('button', { name: '查看「山径八帧」大图' }).click();
   const lightbox = page.locator('[data-psb="lightbox"]');
   await expect(lightbox).toBeVisible();
   const centerInsideLightbox = await page.evaluate(() => {
@@ -184,7 +184,7 @@ test('起窗：标题正确、preload 桥存在，--project 自动打开夹具�
   await page.keyboard.press('Escape');
   await expect(lightbox).toBeHidden();
   await page.locator('[data-psb="media-tab-works"]').click();
-  await expect(page.getByText('共 5 件')).toBeVisible();
+  await expect(page.getByText('共 3 件')).toBeVisible();
 });
 
 test('拖拽：CDP 注入项目内图片路径 → 导入页扫描到 11 张', async () => {
@@ -345,7 +345,7 @@ test('通知：窗口隐藏时构建完成才通知，点击回到窗口', async
     .getByRole('list', { name: '工作台导航' })
     .getByRole('link', { name: '发布', exact: true })
     .click();
-  await expect(page.getByRole('heading', { name: '站点预览', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '整站效果预览', exact: true })).toBeVisible();
   await app.evaluate(({ BrowserWindow }) => {
     BrowserWindow.getAllWindows()[0]?.hide();
   });

@@ -75,6 +75,7 @@ import type {
   PreviewProbe,
   PublishPayload,
   PublishRecordPayload,
+  PublishReleasesPayload,
   PublishRollbackPayload,
   PublishRollbackRequest,
   RescanExifPayload,
@@ -345,6 +346,8 @@ export interface StudioClient {
   ): Promise<ApiResult<UploadCommitPayload>>;
   /** 服务器模式下回切上一或指定线上发布版本（POST /api/publish/rollback）。 */
   publishRollback(request?: PublishRollbackRequest): Promise<ApiResult<PublishRollbackPayload>>;
+  /** 服务器模式下只读获取保留的最近 K 版线上历史列表（GET /api/publish/releases）。 */
+  publishReleases(): Promise<ApiResult<PublishReleasesPayload>>;
   /** 下载完整项目迁移归档（POST /api/backup/archive）。 */
   downloadBackupArchive(request?: BackupArchiveRequest): Promise<ApiResult<BackupArchivePayload>>;
   /** 初始化完整备份归档恢复会话（POST /api/backup/restore/init）。 */
@@ -556,6 +559,7 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
     uploadCommit: (uploadId, input) =>
       post<UploadCommitPayload>(`/api/upload/${encodeURIComponent(uploadId)}/commit`, input ?? {}),
     publishRollback: (input) => post<PublishRollbackPayload>('/api/publish/rollback', input ?? {}),
+    publishReleases: () => request<PublishReleasesPayload>('/api/publish/releases'),
     downloadBackupArchive: async (input) => {
       const headers = new Headers({ 'content-type': 'application/json' });
       if (token !== undefined) {

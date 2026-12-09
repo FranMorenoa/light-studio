@@ -445,7 +445,7 @@ test.describe('Stage 6 桌面工作台双视口验收（1440×900 & 1100×800）
       { hash: '#/works', selector: '[data-psb="works-page"]' },
       { hash: '#/collections', selector: 'h1' },
       { hash: '#/pages', selector: '[data-psb="pages-page"]' },
-      { hash: '#/navigation', selector: 'h1' },
+      { hash: '#/navigation', selector: '[data-psb="flow-whiteboard"]' },
       { hash: '#/settings', selector: '[data-psb="settings-page"]' },
       { hash: '#/preview', selector: '[data-psb="preview-page"]' },
     ];
@@ -460,7 +460,11 @@ test.describe('Stage 6 桌面工作台双视口验收（1440×900 & 1100×800）
         await expect(page.locator(route.selector).first()).toBeVisible();
         await assertNoHorizontalOverflow(page);
 
-        const heading = page.locator('main h1').first();
+        const heading = page
+          .locator(
+            'main h1, [data-psb="media-host-tabs"], [data-psb="pages-fusion-tree"], [data-psb="flow-whiteboard"]',
+          )
+          .first();
         await expect(heading).toBeVisible();
         const box = await heading.boundingBox();
         expect(box).not.toBeNull();
@@ -503,11 +507,11 @@ test.describe('Stage 6 桌面工作台双视口验收（1440×900 & 1100×800）
     await expect(page.locator('[data-psb="pages-fusion-tree"]')).toContainText('← 首页');
 
     // 切换「动线白板」验证 SVG 连线图
-    await page.getByRole('button', { name: '动线白板', exact: true }).click();
-    const board = page.locator('[data-psb="pages-whiteboard"]');
+    await page.getByRole('tab', { name: '动线白板', exact: true }).click();
+    const board = page.locator('[data-psb="flow-whiteboard"]');
     await expect(board).toBeVisible();
-    await expect(board.locator('[data-psb="pages-board-card"]')).toHaveCount(4);
-    const svg = board.locator('svg.psb-pages-board-svg');
+    await expect(board.locator('[data-psb="board-card"]')).toHaveCount(4);
+    const svg = board.locator('svg.psb-board-svg');
     await expect(svg).toBeVisible();
     // 顶部导航虚线 + 首页到隐藏特展内页的工具蓝实线箭头
     expect(await svg.locator('path').count()).toBeGreaterThanOrEqual(4);
@@ -532,7 +536,7 @@ test.describe('Stage 6 桌面工作台双视口验收（1440×900 & 1100×800）
     await expect(page.getByTestId('block-editor')).toBeVisible();
 
     // 1) 三模式顶栏切换（兼容 aria-label="编辑"/"预览"，同时验证可见文案）
-    const modebar = page.locator('[data-psb="builder-modebar"]');
+    const modebar = page.locator('.psb-builder-mode-group');
     const btnSplit = modebar.locator('button', { hasText: '分屏实时预览' });
     const btnCards = modebar.locator('button', { hasText: '纯结构卡片' });
     const btnPreview = modebar.locator('button', { hasText: '全屏预览' });
@@ -543,22 +547,22 @@ test.describe('Stage 6 桌面工作台双视口验收（1440×900 & 1100×800）
     await expect(page.locator('.psb-builder-full-preview')).toBeVisible();
     await btnSplit.click();
 
-    // 2) 52px 图标轨 + 260px 可折叠左侧面板
-    const railBox = await page.locator('[data-psb="builder-icon-rail"]').boundingBox();
+    // 2) 四页签左栏与可折叠开关
+    const leftTabs = page.locator('[data-psb="builder-left-tabs"]');
+    await expect(leftTabs).toBeVisible();
     const leftBox = await page.locator('[data-psb="builder-left-panel"]').boundingBox();
-    expect(railBox).not.toBeNull();
     expect(leftBox).not.toBeNull();
-    expect(Math.round(railBox!.width)).toBe(52);
-    expect(Math.round(leftBox!.width)).toBe(260);
+    expect(leftBox!.width).toBeGreaterThanOrEqual(200);
 
-    await page.getByRole('button', { name: '收起左侧面板', exact: true }).click();
+    await page.locator('[data-psb="builder-toggle-left"]').click();
     await expect(page.locator('[data-psb="builder-left-panel"]')).toHaveCount(0);
-    await page.getByRole('button', { name: '展开左侧面板', exact: true }).click();
+    await page.locator('[data-psb="builder-toggle-left"]').click();
     await expect(page.locator('[data-psb="builder-left-panel"]')).toBeVisible();
 
-    // 3) 选中板块 → 验证 Stage 4 collection -> works 快照保留
+    // 3) 切到顺序页签选中板块 → 验证 Stage 4 collection -> works 快照保留
+    await page.locator('[data-psb="builder-left-tab-order"]').click();
     await page.locator('[data-psb="builder-left-panel"] .psb-block-select').first().click();
-    const inspector = page.getByRole('region', { name: '检查器', exact: true });
+    const inspector = page.locator('[data-psb="builder-inspector"]');
     await expect(inspector).toBeVisible();
     await inspector
       .getByRole('group', { name: /^展示作品/u })
@@ -628,15 +632,16 @@ test.describe('Stage 6 桌面工作台双视口验收（1440×900 & 1100×800）
     }, desktopServer.token);
 
     await page.goto(`${desktopServer.url}/#/library`);
-    await expect(page.locator('[data-psb="library-page"]')).toBeVisible();
+    await expect(page.locator('[data-psb="media-host"]')).toBeVisible();
+    await page.locator('[data-psb="media-tab-all"]').click();
 
-    // 勾选两张，让底部悬浮批量操作条出现，一起验证灯箱绝对覆盖
-    await page.getByRole('checkbox', { name: '选择「山径 01」' }).check();
-    await expect(page.getByRole('region', { name: '建组照' })).toBeVisible();
+    // 勾选卡片，让底部悬浮批量操作条出现，一起验证灯箱绝对覆盖
+    await page.getByRole('button', { name: '选中此项 山径八帧' }).click();
+    await expect(page.locator('[data-psb="batch-dock"]')).toBeVisible();
 
     for (const vp of DUAL_VIEWPORTS) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
-      await page.getByRole('button', { name: '查看「山径 01」大图' }).click();
+      await page.getByRole('button', { name: '查看「山径八帧」大图' }).click();
       const lightbox = page.locator('[data-psb="lightbox"]');
       const backdrop = page.locator('[data-psb="lightbox-backdrop"]');
       await expect(lightbox).toBeVisible();
@@ -669,10 +674,9 @@ test.describe('Stage 6 桌面工作台双视口验收（1440×900 & 1100×800）
 
     await page.getByRole('button', { name: '取消选择' }).click();
     await page.locator('[data-psb="library-rescan-exif"]').click();
-    await expect(page.locator('[data-psb="library-rescan-result"]')).toBeVisible({
-      timeout: 30_000,
-    });
-    await expect(page.locator('[data-psb="library-rescan-result"]')).toContainText('已扫描');
+    const feedback = page.locator('.psb-media-feedback[role="status"]');
+    await expect(feedback).toBeVisible({ timeout: 30_000 });
+    await expect(feedback).toContainText('已扫描');
   });
 
   test('SettingsPage：五维全站外观编辑器保存 + AI 协作指令自动折行无横向滚动条', async ({
@@ -908,12 +912,14 @@ test.describe('Stage 6 自托管服务端全链路验收（/admin/ + server-sess
       expect(uploadHits.some((h) => /200:\/api\/upload\/[^/]+\/chunk\/0/.test(h))).toBe(true);
       expect(uploadHits.some((h) => /200:\/api\/upload\/[^/]+\/commit/.test(h))).toBe(true);
 
-      // 验证素材库中已出现新上传的照片（11 → 12）
+      // 验证未展出原图列表中已出现新上传的照片（0 → 1）
       await page.goto(`${server2.url}/admin/#/library`);
-      await expect(page.getByText('共 12 份素材')).toBeVisible({ timeout: 30_000 });
+      await expect(
+        page.locator('[data-psb="media-host-tabs"]').getByRole('tab', { name: /^未展出原图\s+1$/ }),
+      ).toBeVisible({ timeout: 30_000 });
       await expect(page.getByText('stage6-upload-verify')).toBeVisible();
 
-      // 3) 两次发布 + 线上版本一键回切（/api/publish/rollback）
+      // 3) 两次发布 + 回切前即见近 K=3 历史版本列表 + 线上版本一键回切（/api/publish/rollback）
       await page.goto(`${server2.url}/admin/#/preview`);
       await expect(page.getByTestId('publish-button')).toBeEnabled({ timeout: 60_000 });
 
@@ -935,6 +941,14 @@ test.describe('Stage 6 自托管服务端全链路验收（/admin/ + server-sess
       await page.waitForTimeout(1_100);
       const publishId2 = await runPublishOnce();
       expect(publishId2.length).toBeGreaterThan(0);
+
+      // U5 新增：未执行回切前即展示保留的历史版本列表（含 publishId1 与 publishId2）
+      await expect(page.locator('[data-psb="publish-retained-releases"]')).toBeVisible({
+        timeout: 30_000,
+      });
+      const releaseList = page.locator('.psb-rollback-releases');
+      await expect(releaseList).toContainText(publishId1);
+      await expect(releaseList).toContainText(publishId2);
 
       const rollbackResPromise = page.waitForResponse(
         (res) => new URL(res.url()).pathname === '/api/publish/rollback',

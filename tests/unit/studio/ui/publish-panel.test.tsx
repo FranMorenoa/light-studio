@@ -568,14 +568,14 @@ describe('W12 S11 发布面板按页过滤（publish-state）', () => {
 });
 
 describe('阶段 6 三步发布层次与自托管版本回切', () => {
-  it('PublishPanelView 呈现「1 检查 → 2 正式发布 → 3 检查并导出 ZIP」三步分区', () => {
+  it('PublishPanelView 呈现「发布前检查 → 正式发布 → 检查并导出 ZIP」三步分区', () => {
     const out = html(viewProps());
     expect(out).toContain('data-psb="publish-step-check"');
     expect(out).toContain('data-psb="publish-step-release"');
     expect(out).toContain('data-psb="publish-step-export"');
-    expect(out).toContain('1 检查');
-    expect(out).toContain('2 正式发布');
-    expect(out).toContain('3 检查并导出 ZIP');
+    expect(out).toContain('发布前检查');
+    expect(out).toContain('正式发布');
+    expect(out).toContain('检查并导出 ZIP');
   });
 
   it('desktop 模式不渲染回切面板；server 模式隐藏 export-reveal 并渲染线上版本回切面板', () => {
@@ -643,5 +643,80 @@ describe('阶段 6 三步发布层次与自托管版本回切', () => {
       '找不到目标发布版本',
     );
     expect(rollbackFailureText('precondition', 'release-corrupt')).toContain('完整性校验未通过');
+  });
+});
+
+describe('U5 三段式发布轨道与 K=3 历史版本展示', () => {
+  it('展示 1/2/3 步骤区与中立未检查态，不在初始状态抢跑错误横幅', () => {
+    const out = html(
+      viewProps({
+        precheck: initialPrecheck,
+        canReveal: true,
+        projectRoot: 'E:/demo/site',
+      }),
+    );
+    expect(out).toContain('data-psb="publish-step-check"');
+    expect(out).toContain('data-psb="publish-step-release"');
+    expect(out).toContain('data-psb="publish-step-export"');
+    expect(out).toContain('data-psb="publish-precheck-idle"');
+    expect(out).toContain('data-psb="publish-reveal-dist"');
+    expect(out).toContain('E:/demo/site/dist/zh-CN');
+  });
+
+  it('server 模式在未执行回切前即列出最多 K=3 历史版本并高亮当前线上版本', () => {
+    const out = html(
+      viewProps({
+        isServerMode: true,
+        releases: {
+          configured: true,
+          currentPublishId: 'PUB_003',
+          releases: [
+            {
+              publishId: 'PUB_003',
+              publishedAt: '2026-12-09T12:00:00Z',
+              locales: ['zh-CN'],
+              primaryLocale: 'zh-CN',
+            },
+            {
+              publishId: 'PUB_002',
+              publishedAt: '2026-12-08T12:00:00Z',
+              locales: ['zh-CN'],
+              primaryLocale: 'zh-CN',
+            },
+            {
+              publishId: 'PUB_001',
+              publishedAt: '2026-12-07T12:00:00Z',
+              locales: ['zh-CN'],
+              primaryLocale: 'zh-CN',
+            },
+          ],
+        },
+      }),
+    );
+    expect(out).toContain('data-psb="publish-retained-releases"');
+    expect(out).toContain('PUB_003');
+    expect(out).toContain('PUB_002');
+    expect(out).toContain('PUB_001');
+    expect(out.match(/data-psb="publish-rollback-target"/gu)).toHaveLength(2);
+  });
+
+  it('readOnly 锁激活时禁用发布与回切按钮，并正确插值发布进行中按钮文案', () => {
+    const lockedOut = html(
+      viewProps({
+        readOnly: true,
+        isServerMode: true,
+      }),
+    );
+    expect(buttonTag(lockedOut, 'publish-button')).toContain('disabled');
+    expect(buttonTag(lockedOut, 'publish-rollback-btn')).toContain('disabled');
+
+    const runningOut = html(
+      viewProps({
+        action: { status: 'running', phase: 'write', done: 1, total: 4 },
+      }),
+    );
+    expect(runningOut).toContain(TEXT.phaseLabels.write);
+    expect(runningOut).toContain('1/4');
+    expect(runningOut).not.toContain('{phase}');
   });
 });

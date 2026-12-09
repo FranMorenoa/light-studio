@@ -102,12 +102,7 @@ export function ProjectOverviewPage(props: ProjectOverviewPageProps): ReactEleme
   const metaParts = [project.site.author.trim(), languageSummary].filter((part) => part.length > 0);
 
   return (
-    <div
-      className="psb-overview-page"
-      data-preset={project.site.preset || undefined}
-      data-psb="overview-page"
-      data-schema-version={`v${String(project.schemaVersion)}`}
-    >
+    <div className="psb-overview-page" data-psb="overview-page">
       {locked ? (
         <div className="psb-overview-readonly-banner" role="status">
           {u3.common.readonlyBanner}

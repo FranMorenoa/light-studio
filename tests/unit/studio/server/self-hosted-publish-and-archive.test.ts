@@ -257,6 +257,24 @@ describe('自托管模式 ③：POSIX 原子目录切换、K=3 回退、流式�
     expect(indexBefore.currentPublishId).toBe(p4);
     expect(indexBefore.releases.map((r) => r.publishId)).toEqual([p2, p3, p4]);
 
+    // GET /api/publish/releases 在首次回退前即返回 K=3 历史版本清单
+    const releasesBefore = await fetch(`${server.url}/api/publish/releases`, {
+      headers: { cookie, origin: ADMIN_ORIGIN },
+    });
+    expect(releasesBefore.status).toBe(200);
+    const releasesBeforeJson = (await releasesBefore.json()) as {
+      ok: boolean;
+      value: {
+        configured: boolean;
+        currentPublishId: string | null;
+        releases: Array<{ publishId: string }>;
+      };
+    };
+    expect(releasesBeforeJson.ok).toBe(true);
+    expect(releasesBeforeJson.value.configured).toBe(true);
+    expect(releasesBeforeJson.value.currentPublishId).toBe(p4);
+    expect(releasesBeforeJson.value.releases.map((r) => r.publishId)).toEqual([p2, p3, p4]);
+
     // 省略 targetPublishId 回退上一保留版本（p4 -> p3）
     const rb1 = (await (
       await fetch(`${server.url}/api/publish/rollback`, {
@@ -288,6 +306,36 @@ describe('自托管模式 ③：POSIX 原子目录切换、K=3 回退、流式�
     expect(rb2.ok).toBe(true);
     expect(rb2.value.publishId).toBe(p2);
     expect(rb2.value.previousPublishId).toBe(p3);
+
+    const releasesAfter = (await (
+      await fetch(`${server.url}/api/publish/releases`, {
+        headers: { cookie, origin: ADMIN_ORIGIN },
+      })
+    ).json()) as {
+      ok: boolean;
+      value: { currentPublishId: string | null; releases: Array<{ publishId: string }> };
+    };
+    expect(releasesAfter.ok).toBe(true);
+    expect(releasesAfter.value.currentPublishId).toBe(p2);
+    expect(releasesAfter.value.releases.map((r) => r.publishId)).toEqual([p2, p3, p4]);
+
+    // 桌面模式下 GET /api/publish/releases 返回 404
+    const desktopRoot = await freshDir('desktop-releases-404');
+    dirs.push(desktopRoot);
+    for (const entry of await readdir(TYPICAL_FIXTURE)) {
+      await cp(join(TYPICAL_FIXTURE, entry), join(desktopRoot, entry), { recursive: true });
+    }
+    const desktopServer = await createStudioServer({
+      root: desktopRoot,
+      appVersion: '0.0.0-test',
+      runtimeMode: 'desktop',
+      builtinTemplatesDir: BUILTIN_TEMPLATES,
+    });
+    servers.push(desktopServer);
+    const desktopReleasesRes = await fetch(`${desktopServer.url}/api/publish/releases`, {
+      headers: { 'x-psb-token': desktopServer.token },
+    });
+    expect(desktopReleasesRes.status).toBe(404);
 
     // 已被清理的 p1 回退被拒绝
     const rbPruned = (await (

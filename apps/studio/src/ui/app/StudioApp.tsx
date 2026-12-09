@@ -1105,6 +1105,10 @@ export function StudioApp(props: StudioAppProps): ReactElement {
                       onBuild={buildPreview}
                       onRefresh={refreshPreview}
                       onRestored={handleProjectRestored}
+                      theme={theme}
+                      onThemeChange={setTheme}
+                      sidebarCollapsed={sidebarCollapsed}
+                      onToggleSidebar={toggleSidebar}
                     />
                   }
                   drawerOpen={drawerOpen}
@@ -1147,11 +1151,7 @@ function NavList(props: { route: RouteId }): ReactElement {
           }
           key={group.id}
         >
-          <span
-            className={group.footer === true ? 'psb-nav-caption psb-sr-only' : 'psb-nav-caption'}
-          >
-            {messages.navGroups[group.id]}
-          </span>
+          <span className="psb-nav-caption psb-sr-only">{messages.navGroups[group.id]}</span>
           <ul className="psb-nav-group-list">
             {group.items.map((item) => (
               <li key={item.id}>
@@ -1197,6 +1197,10 @@ function MainArea(props: {
   onBuild: () => void;
   onRefresh: () => void;
   onRestored: () => void;
+  theme: ThemeName;
+  onThemeChange: (next: ThemeName) => void;
+  sidebarCollapsed: boolean;
+  onToggleSidebar: () => void;
 }): ReactElement {
   if (props.snapshot.status === 'loading') {
     return <p>{messages.app.loading}</p>;
@@ -1354,21 +1358,37 @@ function MainArea(props: {
             onBuildPreview={props.onBuild}
             updateBridge={window.psbDesktop ?? null}
             aiBridge={window.psbDesktop ?? null}
+            readOnly={data.lock !== null}
+            paramsEnabled={data.project.settings.params.enabled}
+            counts={data.counts}
+            timeline={props.timeline}
+            projectRoot={data.root}
+            theme={props.theme}
+            onThemeChange={props.onThemeChange}
+            sidebarCollapsed={props.sidebarCollapsed}
+            onToggleSidebar={props.onToggleSidebar}
           />
         </>
       );
     case 'preview':
       return (
-        <PreviewPage
-          locale={props.previewLocale}
-          probe={props.preview}
-          build={props.build}
-          onBuild={props.onBuild}
-          onRefresh={props.onRefresh}
-          siteName={data.project.site.name}
-          client={props.client}
-          {...(props.lastPageView === null ? {} : { currentPage: props.lastPageView })}
-        />
+        <>
+          {banner}
+          <PreviewPage
+            locale={props.previewLocale}
+            probe={props.preview}
+            build={props.build}
+            onBuild={props.onBuild}
+            onRefresh={props.onRefresh}
+            siteName={data.project.site.name}
+            client={props.client}
+            readOnly={data.lock !== null}
+            pages={data.pages ?? []}
+            addresses={data.project.addresses}
+            projectRoot={data.root}
+            {...(props.lastPageView === null ? {} : { currentPage: props.lastPageView })}
+          />
+        </>
       );
   }
 }

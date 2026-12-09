@@ -10,6 +10,11 @@ import { describe, expect, it } from 'vitest';
 
 import { createElement, renderToStaticMarkup } from '../../../../apps/studio/src/ui/testing.js';
 import { NavigationPage } from '../../../../apps/studio/src/ui/routes/NavigationPage.js';
+import {
+  extractBlockNamesFromCatalog,
+  extractOutgoingLinksFromFrontmatter,
+  friendlyBlockFallbackLabel,
+} from '../../../../apps/studio/src/ui/routes/pages-page-model.js';
 import { createClientFixture } from './client-fixture.js';
 import {
   addEntry,
@@ -259,5 +264,99 @@ describe('NavigationPage 动线白板（Stage U4 renderToStaticMarkup）', () =>
     expect(html).toMatch(/data-psb="board-put-in-nav"[^>]*disabled/u);
     expect(html).not.toContain('data-psb="board-edge-unlink"');
     expect(html).not.toContain('data-psb="board-anchor-dot-add"');
+  });
+
+  it('未命名板块链接出口：优先用目录人类名称，缺失时映射友好中文名而不裸露英文 blockId', () => {
+    const names = extractBlockNamesFromCatalog(
+      {
+        families: [
+          {
+            blocks: [
+              {
+                blockId: 'fp/hero-banner',
+                manifest: { name: { 'zh-CN': '大幅开场视觉', en: 'Opening Hero' } },
+              },
+            ],
+          },
+        ],
+      },
+      'zh-CN',
+    );
+    const links = extractOutgoingLinksFromFrontmatter(
+      {
+        layout: {
+          mode: 'blocks',
+          chrome: { navigation: 'auto', footer: 'auto' },
+          blocks: [
+            {
+              source: 'design',
+              instanceId: 'B1',
+              blockId: 'fp/hero-banner',
+              blockVersion: '1.0.0',
+              variantId: 'default',
+              params: {},
+              bindings: {
+                actions: {
+                  type: 'links',
+                  entries: [{ label: { 'zh-CN': '看作品' }, target: { type: 'page', pageId: P2 } }],
+                },
+              },
+            },
+            {
+              source: 'design',
+              instanceId: 'B2',
+              blockId: 'custom/unknown-xyz',
+              blockVersion: '1.0.0',
+              variantId: 'default',
+              params: {},
+              bindings: {
+                cta: {
+                  type: 'links',
+                  entries: [{ label: { 'zh-CN': '关于我' }, target: { type: 'page', pageId: P3 } }],
+                },
+              },
+            },
+          ],
+        },
+      },
+      [
+        {
+          id: P1,
+          kind: 'home',
+          title: '首页',
+          intro: {},
+          withdrawn: false,
+          inNavigation: true,
+          parentId: null,
+          order: 0,
+        },
+        {
+          id: P2,
+          kind: 'gallery',
+          title: '展列',
+          intro: {},
+          withdrawn: false,
+          inNavigation: true,
+          parentId: null,
+          order: 1,
+        },
+        {
+          id: P3,
+          kind: 'about',
+          title: '关于',
+          intro: {},
+          withdrawn: false,
+          inNavigation: false,
+          parentId: null,
+          order: 2,
+        },
+      ],
+      [],
+      'zh-CN',
+      names,
+    );
+    expect(links.map((l) => l.sourceLabel)).toEqual(['大幅开场视觉', '页面区块']);
+    expect(friendlyBlockFallbackLabel('fg/gallery-grid', 'zh-CN')).toBe('作品画廊');
+    expect(friendlyBlockFallbackLabel('fg/gallery-grid', 'en')).toBe('Gallery section');
   });
 });

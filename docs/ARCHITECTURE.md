@@ -1974,3 +1974,11 @@ D-276 统一了默认命令与显式空白站的初始化行为。详情见 [ADR
   2. **相机 `RAW` 轻量快解与 `Asset.mime` 扩展（`D-295`）**：[数据模型](specs/data-model.md) §13 与 `AssetSchema.mime` 扩充至 13 项，零新增依赖实现 `raw.ts` 支持 `.dng`/`.cr2`/`.cr3`/`.nef`/`.arw`/`.raf`/`.orf`/`.rw2` 容器识别、最高分辨率内嵌 JPEG 预览提取与 1..8 方向旋正、以及普通带相机厂商标签的 `.tif`/`.tiff` 防误判保护；`renderVariants` 改为每轮惰性单次缓存解码并保留原始底片于 `assets/originals/`。
   3. **EXIF 脱敏、CLI 与 Studio 全端打通（`D-296`）**：`exif.ts` 保持 `gps: false` / `location: null`（`CR3` 跳过 `CMT4`、`ORF`/`RW2` 规范化 TIFF 副本）；`psb init --assets`、桌面扫描导入、自托管 3 步分片上传（含非原生格式 128px 真解码防伪造校验）、`/api/asset/:id/image` 不可直渲原件按需 WebP 回退、上传队列格式徽标与编辑器格式标签全面接通。
 - **验证**：以全部文档与代码定稿后工作树实跑的 `pnpm docs:check`（10/10）、`pnpm fixtures:verify`、`pnpm check`、Studio 双入口（`/` 与 `/admin/`）构建、`@psb/desktop` 构建与单文件内核 `server.mjs` 实际启动 HTTP 实测，以及真实 Chromium 浏览器完整导入上传/图库预览实测结果为准。
+
+### Round 110：工作台界面全面重构与双端收口（U0–U5，2026-12-09）
+
+- **议题**：工作台界面（`@psb/studio` 与桌面启动页）原有金色边框卡片风格与多段分散交互偏离后续确立的「工具蓝现代扁平原型」，且缺失自托管模式回切前最近发布版本列表展示与全端直观口语化表达。
+- **结论**：分 U1–U5 五批完成合并与收口，严格维持冻结契约与三大风格族目录零改动：
+  1. **U1–U4 合流与原型对齐（`a32ab5f0` / `9125946b` / `70954587` / `2cf45138`）**：落地工具蓝深浅双主题切换与侧边栏外壳、`apps/desktop` 暗房启动器与自托管空目录设密建站/分片恢复界面、图库/作品/组照/合集三段式策展工作区，以及页面编辑与连线动线白板（1+2 分区、自动读取 `/api/blocks` 人类名称兜底与 `.lock` 只读保护）。
+  2. **U5 发布、设置与接口扩展（同步 [Studio HTTP 接口](architecture/studio-http.md) §6.2）**：新增自托管专用 `GET /api/publish/releases` 接口（`readWebReleases` 返回保留的最近 K=3 线上版本与时间，桌面模式严格 404）；`PreviewPage` 重构为无框 42px 紧凑子工具条、`PublishPanel` 改为三步分层并支持回切前直列 K=3 历史版本及只读锁禁用；`SettingsPage` 重构为飞书风左侧目录 + 吸顶面包屑 + 连续滚动分节（自动按 `runtimeMode` 区分桌面/自托管内容），全面清退金色强调色与生硬技术术语并统一按钮进度插值。
+- **验证**：以全部修改定稿后在 `main` 实际复跑的 `pnpm docs:check`、`pnpm fixtures:verify`、`pnpm check`、Studio 双入口构建（`/` 与 `PSB_UI_BASE=/admin/`）、`@psb/desktop` 构建、`pnpm test:e2e`、`pnpm test:desktop`、Chromium 多视口截图目检及 `pnpm package` 安装包实跑结果为准。

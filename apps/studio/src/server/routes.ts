@@ -72,7 +72,11 @@ import type {
   StudioRuntimeMode,
 } from './types.js';
 import type { UploadManager } from './upload.js';
-import { createPosixReleaseLinkAdapter, rollbackWebRelease } from './web-release.js';
+import {
+  createPosixReleaseLinkAdapter,
+  readWebReleases,
+  rollbackWebRelease,
+} from './web-release.js';
 
 /** 事件流订阅：`/api/events`（token 照查——EventSource 带不了头，客户端用 fetch 流）。 */
 function openEventStream(res: ServerResponse, hub: EventHub): void {
@@ -1390,6 +1394,19 @@ export async function handleRequest(
                 },
           ),
         );
+      });
+      return;
+    case '/api/publish/releases':
+      if (runtimeMode !== 'server') {
+        sendTransportFailure(res, notFound(`${method} ${pathname}`));
+        return;
+      }
+      await respondRead(res, method, pathname, async () => {
+        if (deps.service.root === null) {
+          sendEnvelope(res, notOpen());
+          return;
+        }
+        sendEnvelope(res, { ok: true, value: await readWebReleases(deps.webRoot) });
       });
       return;
     case '/api/publish-record':

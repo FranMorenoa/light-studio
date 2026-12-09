@@ -73,12 +73,15 @@ function renderWithImages(component: React.ReactElement): string {
 }
 
 describe('ProjectOverviewPage', () => {
-  it('展示名称、双语、结构版本与模板预设', () => {
+  it('展示名称、作者与双语，不在概览卡片泄露技术版本号或风格代号', () => {
     const html = render(createElement(ProjectOverviewPage, { project: PROJECT, counts: COUNTS }));
     expect(html).toContain('临水映像');
+    expect(html).toContain('林晚');
     expect(html).toContain('zh-CN + en');
-    expect(html).toContain('v1');
-    expect(html).toContain('editorial-black');
+    expect(html).not.toContain('data-schema-version');
+    expect(html).not.toContain('data-preset');
+    expect(html).not.toContain('>v1<');
+    expect(html).not.toContain('editorial-black');
   });
 
   it('四项指标卡展示内容计数，并保留「内容计数」可访问标题', () => {
@@ -788,6 +791,55 @@ describe('SettingsPage', () => {
     expect(html).toContain('data-psb="settings-backup-btn"');
     expect(html).toContain(messages.settings.backupIncludeGit);
     expect(html).toContain(messages.settings.backupDownload);
+    expect(html).not.toContain('data-psb="settings-tab-agent"');
+  });
+
+  it('U5 飞书式扁平导航：desktop 显示 5 个分节、目录、版本历史与主题切换；readOnly 锁定写操作', () => {
+    const html = render(
+      createElement(SettingsPage, {
+        site: SITE,
+        schemaVersion: 2,
+        readOnly: true,
+        paramsEnabled: false,
+        projectRoot: 'E:/demo/site',
+        theme: 'dark',
+        onThemeChange: () => undefined,
+        sidebarCollapsed: false,
+        onToggleSidebar: () => undefined,
+        counts: COUNTS,
+        timeline: {
+          status: 'ready',
+          commits: [
+            {
+              id: 'abc1234000000000000000000000000000000000',
+              summary: 'feat: 首版上线',
+              author: 'Tester',
+              date: '2026-12-09T10:00:00Z',
+            },
+          ],
+        },
+        updateBridge: {
+          checkUpdate: () => Promise.reject(new Error('单测不应发起检查')),
+          openUpdatePage: () => Promise.reject(new Error('单测不应开下载页')),
+        },
+        aiBridge: {
+          getAiInstructions: () => Promise.reject(new Error('单测不应读取助手手册')),
+        },
+        onSave: () => Promise.resolve({ ok: true as const, value: { savedAt: '', revision: 1 } }),
+      }),
+    );
+    expect(html).toContain('data-psb="settings-tab-app"');
+    expect(html).toContain('data-psb="settings-tab-site"');
+    expect(html).toContain('data-psb="settings-tab-storage"');
+    expect(html).toContain('data-psb="settings-tab-agent"');
+    expect(html).toContain('data-psb="settings-tab-history"');
+    expect(html).toContain('data-psb="settings-facts"');
+    expect(html).toContain('psb-st-dir-input');
+    expect(html).toContain('E:/demo/site');
+    expect(html).toContain('data-psb="settings-history-list"');
+    expect(html).toContain('首版上线');
+    expect(html).toMatch(/data-testid="settings-site-name"[^>]*disabled/u);
+    expect(html).toMatch(/data-testid="settings-site-author"[^>]*disabled/u);
   });
 });
 
@@ -852,6 +904,45 @@ describe('PreviewPage', () => {
     );
     expect(html).toContain('internal');
     expect(html).not.toContain('disabled');
+  });
+
+  it('U5 紧凑子工具条：渲染页面切换、桌面/平板/手机宽度按钮、构建进度插值与收起右栏开关', () => {
+    const html = render(
+      createElement(PreviewPage, {
+        locale: 'zh-CN',
+        probe: { state: 'ready' },
+        build: { status: 'running', phase: 'write', done: 2, total: 5 },
+        siteName: '临水映像',
+        client: createClientFixture(),
+        pages: [
+          {
+            id: '01JD8Q2W3X4Y5Z6A7B8C9DP001',
+            kind: 'home',
+            title: '首页',
+            intro: {},
+            withdrawn: false,
+            inNavigation: true,
+            parentId: null,
+            order: 0,
+          },
+        ],
+        addresses: {
+          'zh-CN': { '01JD8Q2W3X4Y5Z6A7B8C9DP001': '/' },
+        },
+        onBuild: () => undefined,
+        onRefresh: () => undefined,
+      }),
+    );
+    expect(html).toContain('data-psb="preview-subbar"');
+    expect(html).toContain('data-psb="preview-page-select"');
+    expect(html).toContain('data-psb="preview-device-desktop"');
+    expect(html).toContain('data-psb="preview-device-tablet"');
+    expect(html).toContain('data-psb="preview-device-mobile"');
+    expect(html).toContain('data-psb="preview-toggle-rail"');
+    expect(html).toContain(messages.preview.phaseLabels.write);
+    expect(html).toContain('2/5');
+    expect(html).not.toContain('{phase}');
+    expect(html).toContain('data-psb="publish-panel"');
   });
 });
 

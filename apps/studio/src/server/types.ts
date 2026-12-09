@@ -162,6 +162,21 @@ export interface PublishRollbackPayload {
   readonly retainedReleases: readonly string[];
 }
 
+/** `GET /api/publish/releases` 单条已保留发布版本信息。 */
+export interface WebReleaseEntryView {
+  readonly publishId: string;
+  readonly publishedAt: string;
+  readonly locales: readonly string[];
+  readonly primaryLocale: string;
+}
+
+/** `GET /api/publish/releases` 成功载荷（只读返回保留的最近 K 版列表）。 */
+export interface PublishReleasesPayload {
+  readonly configured: boolean;
+  readonly currentPublishId: string | null;
+  readonly releases: readonly WebReleaseEntryView[];
+}
+
 /** `POST /api/backup/archive` 请求。 */
 export interface BackupArchiveRequest {
   readonly includeGit?: boolean;

@@ -9,13 +9,13 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
-import { Badge, ConfirmDialog, InlineAlert, SurfaceCard, Toast } from '@psb/ui-kit';
+import { Badge, ConfirmDialog, InlineAlert, Toast } from '@psb/ui-kit';
 
 import { interpolate, messages, uiLanguage } from '../../app/messages.js';
 import type { StudioClient } from '../../data/client.js';
 import type { BuildEvent } from '../../data/build-events.js';
 import { useRuntimeContext } from '../../data/runtime-context.js';
-import type { PublishRecordPayload } from '../../data/types.js';
+import type { PublishRecordPayload, PublishReleasesPayload } from '../../data/types.js';
 import {
   canPublish,
   diagnosticsForPage,
@@ -59,27 +59,44 @@ export interface PublishPanelProps {
   readonly onBuild: () => void;
   /** 最近编辑的页面（S11「本页待处理」范围；undefined = 没有页面语境）。 */
   readonly pageScope?: Readonly<{ readonly id: string; readonly title: string }>;
+  /** 只读锁定状态（存在他人或会话 .lock 时禁写发布/回切）。 */
+  readonly readOnly?: boolean;
+  /** 本地项目根目录（用于第 3 步输出目录明确展示）。 */
+  readonly projectRoot?: string;
 }
 
 function publishStepText() {
   return uiLanguage() === 'en'
     ? {
-        step1: '1. Pre-check',
-        step2: '2. Publish Release',
-        step3: '3. Verify & Export ZIP',
+        step1: 'Pre-publish check',
+        step2: 'Publish release',
+        step3: 'Verify & export ZIP',
         rollbackActionLabel: messages.publish.rollbackButton,
+        rollbackPickLabel: 'Switch to this version',
         rollbackTargetLabel: 'Target release',
         rollbackPreviousDefault: 'Previous retained release',
         rollbackCurrentTag: 'Live',
+        precheckIdle:
+          'Pre-publish check has not run yet. Click "Check again" to verify links and pages.',
+        readonlyNotice: 'Read-only lock active: publishing and version switching are disabled.',
+        backupHintServer:
+          'Static ZIP only contains dist/ output; for full backup (.tar.gz), go to Settings -> Storage & Backup.',
+        outputDirLabel: 'Output path',
       }
     : {
-        step1: '1 检查',
-        step2: '2 正式发布',
-        step3: '3 检查并导出 ZIP',
+        step1: '发布前检查',
+        step2: '正式发布',
+        step3: '检查并导出 ZIP',
         rollbackActionLabel: '切回上一发布版本',
+        rollbackPickLabel: '切回此版本',
         rollbackTargetLabel: '目标版本',
         rollbackPreviousDefault: '上一保留版本',
         rollbackCurrentTag: '当前线上',
+        precheckIdle: '尚未运行发布前检查，点击右上角「重新检查」核对链接与页面入口。',
+        readonlyNotice: '当前项目处于只读保护状态，发布与线上版本切换已禁用。',
+        backupHintServer:
+          '静态包仅含成品网页与图片（dist/）；完整备份（.tar.gz）请前往「设置 → 目录与备份」。',
+        outputDirLabel: '输出目录',
       };
 }
 
@@ -105,8 +122,20 @@ export function PublishPanel(props: PublishPanelProps): ReactElement {
   const [selectedRollbackTarget, setSelectedRollbackTarget] = useState<string | undefined>(
     undefined,
   );
+  const [releases, setReleases] = useState<PublishReleasesPayload | null>(null);
 
   const canReveal = !isServer && typeof window !== 'undefined' && window.psbDesktop !== undefined;
+
+  const refreshReleases = useCallback((): void => {
+    if (!isServer) {
+      return;
+    }
+    void client.publishReleases().then((result) => {
+      if (result.ok) {
+        setReleases(result.value);
+      }
+    });
+  }, [client, isServer]);
 
   const refreshRecord = useCallback((): void => {
     void client.publishRecord().then((result) => {
@@ -140,7 +169,8 @@ export function PublishPanel(props: PublishPanelProps): ReactElement {
   useEffect(() => {
     refreshPrecheck();
     refreshRecord();
-  }, [refreshPrecheck, refreshRecord]);
+    refreshReleases();
+  }, [refreshPrecheck, refreshRecord, refreshReleases]);
 
   useEffect(() => {
     if (action.status !== 'done') {
@@ -148,7 +178,8 @@ export function PublishPanel(props: PublishPanelProps): ReactElement {
     }
     refreshRecord();
     refreshPrecheck();
-  }, [action.status, refreshPrecheck, refreshRecord]);
+    refreshReleases();
+  }, [action.status, refreshPrecheck, refreshRecord, refreshReleases]);
 
   const recheck = useCallback((): void => {
     if (precheck.status === 'loading' || action.status === 'running') {
@@ -160,14 +191,14 @@ export function PublishPanel(props: PublishPanelProps): ReactElement {
   }, [action.status, precheck.status, refreshPrecheck]);
 
   const openConfirm = useCallback((): void => {
-    if (!canPublish(precheck, action)) {
+    if (props.readOnly === true || !canPublish(precheck, action)) {
       return;
     }
     setConfirmOpen(true);
-  }, [action, precheck]);
+  }, [action, precheck, props.readOnly]);
 
   const publish = useCallback((): void => {
-    if (!canPublish(precheck, action)) {
+    if (props.readOnly === true || !canPublish(precheck, action)) {
       return;
     }
     setConfirmOpen(false);
@@ -201,7 +232,7 @@ export function PublishPanel(props: PublishPanelProps): ReactElement {
         task.current = null;
         setAction({ status: 'failed', errorKind: 'env' });
       });
-  }, [action, client, precheck]);
+  }, [action, client, precheck, props.readOnly]);
 
   useEffect(
     () =>
@@ -290,17 +321,25 @@ export function PublishPanel(props: PublishPanelProps): ReactElement {
 
   const openRollbackConfirm = useCallback(
     (targetPublishId?: string): void => {
-      if (action.status === 'running' || rollbackState.status === 'running') {
+      if (
+        props.readOnly === true ||
+        action.status === 'running' ||
+        rollbackState.status === 'running'
+      ) {
         return;
       }
       setSelectedRollbackTarget(targetPublishId);
       setRollbackConfirmOpen(true);
     },
-    [action.status, rollbackState.status],
+    [action.status, props.readOnly, rollbackState.status],
   );
 
   const confirmRollback = useCallback((): void => {
-    if (action.status === 'running' || rollbackState.status === 'running') {
+    if (
+      props.readOnly === true ||
+      action.status === 'running' ||
+      rollbackState.status === 'running'
+    ) {
       return;
     }
     setRollbackConfirmOpen(false);
@@ -315,12 +354,21 @@ export function PublishPanel(props: PublishPanelProps): ReactElement {
         setSelectedRollbackTarget(undefined);
         if (next.status === 'done') {
           refreshRecord();
+          refreshReleases();
         }
       })
       .catch(() => {
         setRollbackState({ status: 'failed', errorKind: 'env' });
       });
-  }, [action.status, client, refreshRecord, rollbackState.status, selectedRollbackTarget]);
+  }, [
+    action.status,
+    client,
+    props.readOnly,
+    refreshRecord,
+    refreshReleases,
+    rollbackState.status,
+    selectedRollbackTarget,
+  ]);
 
   return (
     <PublishPanelView
@@ -338,8 +386,12 @@ export function PublishPanel(props: PublishPanelProps): ReactElement {
       exportToast={exportToast}
       checkExport={checkExport}
       isServerMode={isServer}
+      readOnly={props.readOnly === true}
+      {...(props.projectRoot === undefined ? {} : { projectRoot: props.projectRoot })}
+      releases={releases}
       rollbackState={rollbackState}
       rollbackConfirmOpen={rollbackConfirmOpen}
+      selectedRollbackTarget={selectedRollbackTarget}
       onCheckExport={runCheckExport}
       onOpenConfirm={openConfirm}
       onCancelConfirm={() => {
@@ -382,8 +434,15 @@ export interface PublishPanelViewProps {
   readonly checkExport: CheckExportState;
   /** 自托管服务端模式：隐藏桌面目录动作并渲染版本回切区。 */
   readonly isServerMode?: boolean;
+  /** 只读锁激活（禁用发布与回切动作）。 */
+  readonly readOnly?: boolean;
+  /** 项目根目录（用于第 3 步输出路径显示）。 */
+  readonly projectRoot?: string;
+  /** 服务端已保留的最近 K 版列表（GET /api/publish/releases）。 */
+  readonly releases?: PublishReleasesPayload | null;
   readonly rollbackState?: RollbackState;
   readonly rollbackConfirmOpen?: boolean;
+  readonly selectedRollbackTarget?: string | undefined;
   readonly onCheckExport: () => void;
   readonly onOpenConfirm: () => void;
   readonly onCancelConfirm: () => void;
@@ -404,179 +463,228 @@ export function PublishPanelView(props: PublishPanelViewProps): ReactElement {
   const exportText = messages.preview;
   const stepText = publishStepText();
   const running = props.action.status === 'running';
-  const publishable = canPublish(props.precheck, props.action);
+  const readOnly = props.readOnly === true;
+  const publishable = !readOnly && canPublish(props.precheck, props.action);
   const rollbackState = props.rollbackState ?? initialRollbackState;
   const rollbackRunning = rollbackState.status === 'running';
+  const outputPathDisplay =
+    props.projectRoot !== undefined && props.projectRoot.trim().length > 0
+      ? `${props.projectRoot}/dist/${props.locale}`
+      : `dist/${props.locale}/`;
 
   return (
     <>
-      <SurfaceCard title={text.heading} description={text.intro}>
-        <div className="psb-publish-panel" data-psb="publish-panel">
-          <div className="psb-publish-meta">
-            <span>
-              {text.latestBuild}：<code>{props.buildId ?? text.noBuild}</code>
-            </span>
+      <div className="psb-publish-panel" data-psb="publish-panel">
+        {readOnly ? <InlineAlert tone="warning">{stepText.readonlyNotice}</InlineAlert> : null}
+
+        <div className="psb-publish-meta">
+          <span>
+            {text.latestBuild}：<code>{props.buildId ?? text.noBuild}</code>
+          </span>
+        </div>
+
+        <section className="psb-publish-step" data-psb="publish-step-check">
+          <div className="psb-publish-step-head">
+            <h3 className="psb-publish-step-title">
+              <span aria-hidden="true" className="psb-publish-step-idx">
+                1
+              </span>
+              <span>{stepText.step1}</span>
+            </h3>
+            {running ? null : (
+              <button
+                className="psb-button psb-button--subtle psb-button--sm"
+                data-testid="publish-recheck"
+                disabled={props.precheck.status === 'loading'}
+                onClick={props.onRecheck}
+                type="button"
+              >
+                {text.recheck}
+              </button>
+            )}
           </div>
 
-          <section className="psb-publish-step" data-psb="publish-step-check">
-            <div className="psb-publish-step-head">
-              <h3 className="psb-publish-step-title">{stepText.step1}</h3>
-              {running ? null : (
-                <button
-                  className="psb-button psb-button--subtle psb-button--sm"
-                  data-testid="publish-recheck"
-                  disabled={props.precheck.status === 'loading'}
-                  onClick={props.onRecheck}
-                  type="button"
-                >
-                  {text.recheck}
-                </button>
-              )}
-            </div>
+          <PrecheckBlock idleText={stepText.precheckIdle} state={props.precheck} />
 
-            <PrecheckBlock state={props.precheck} />
-
-            {props.precheck.status === 'ready' && props.pageScope !== undefined
-              ? (() => {
-                  const scope = props.pageScope;
-                  const pageItems = diagnosticsForPage(props.precheck.pending, scope.id);
-                  if (pageItems.length === 0) {
-                    return null;
-                  }
-                  return (
-                    <div
-                      className="psb-publish-page-pending"
-                      data-testid="publish-page-pending"
-                      role="status"
+          {props.precheck.status === 'ready' && props.pageScope !== undefined
+            ? (() => {
+                const scope = props.pageScope;
+                const pageItems = diagnosticsForPage(props.precheck.pending, scope.id);
+                if (pageItems.length === 0) {
+                  return null;
+                }
+                return (
+                  <div
+                    className="psb-publish-page-pending"
+                    data-testid="publish-page-pending"
+                    role="status"
+                  >
+                    <p>
+                      {interpolate(text.pagePendingHeading, {
+                        title: scope.title,
+                        count: pageItems.length,
+                      })}
+                    </p>
+                    <ul className="psb-issue-list">
+                      {pageItems.map((item, index) => (
+                        <li key={`${item.code}:${String(index)}`}>
+                          <code>{item.code}</code> <span>{item.message}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <a
+                      className="psb-button psb-button--secondary psb-button--sm"
+                      href={`#/pages/${scope.id}`}
                     >
-                      <p>
-                        {interpolate(text.pagePendingHeading, {
-                          title: scope.title,
-                          count: pageItems.length,
-                        })}
-                      </p>
-                      <ul className="psb-issue-list">
-                        {pageItems.map((item, index) => (
-                          <li key={`${item.code}:${String(index)}`}>
-                            <code>{item.code}</code> <span>{item.message}</span>
-                          </li>
-                        ))}
-                      </ul>
-                      <a
-                        className="psb-button psb-button--secondary psb-button--sm"
-                        href={`#/pages/${scope.id}`}
-                      >
-                        {text.goCheckPage}
-                      </a>
-                    </div>
-                  );
-                })()
-              : null}
+                      {text.goCheckPage}
+                    </a>
+                  </div>
+                );
+              })()
+            : null}
 
-            {props.precheck.status === 'ready' && props.precheck.blocking.length > 0 ? (
-              <BlockingList
-                items={props.precheck.blocking}
-                canReveal={props.canReveal}
-                onOpenTarget={props.onOpenTarget}
-                onCopyPath={props.onCopyPath}
-                onRevealPath={props.onRevealPath}
-              />
-            ) : null}
-          </section>
-
-          <section className="psb-publish-step" data-psb="publish-step-release">
-            <div className="psb-publish-step-head">
-              <h3 className="psb-publish-step-title">{stepText.step2}</h3>
-            </div>
-
-            <div className="psb-publish-actions">
-              <button
-                className="psb-button psb-button--primary"
-                data-testid="publish-button"
-                disabled={!publishable}
-                onClick={props.onOpenConfirm}
-                type="button"
-              >
-                {running ? text.publishing : text.publish}
-              </button>
-            </div>
-
-            {running ? <PublishProgress action={props.action} /> : null}
-            {props.action.status === 'done' ? <SuccessCard {...props} /> : null}
-            {props.action.status === 'failed' ? (
-              <div data-testid="publish-failure">
-                <InlineAlert
-                  tone="danger"
-                  title={failureText(props.action.errorKind, props.action.reason)}
-                />
-              </div>
-            ) : null}
-
-            <RecordBlock state={props.record} hideFacts={props.action.status === 'done'} />
-
-            {props.isServerMode === true ? (
-              <RollbackPanel
-                actionLabel={stepText.rollbackActionLabel}
-                currentTag={stepText.rollbackCurrentTag}
-                onOpenRollback={(targetId) => {
-                  props.onOpenRollbackConfirm?.(targetId);
-                }}
-                publishRunning={running}
-                record={props.record}
-                rollback={rollbackState}
-              />
-            ) : null}
-          </section>
-
-          <section className="psb-publish-step" data-psb="publish-step-export">
-            <div className="psb-publish-step-head">
-              <h3 className="psb-publish-step-title">{stepText.step3}</h3>
-            </div>
-
-            <div className="psb-publish-actions">
-              <button
-                className="psb-button psb-button--secondary"
-                data-testid="check-export-site"
-                disabled={running || props.checkExport.status === 'running'}
-                onClick={props.onCheckExport}
-                type="button"
-              >
-                {props.checkExport.status === 'running' ? text.checkingExport : text.checkExport}
-              </button>
-              <button
-                className="psb-button psb-button--secondary"
-                data-psb="export-zip"
-                data-testid="export-zip"
-                disabled={running || props.exportState.status === 'running'}
-                onClick={props.onExport}
-                type="button"
-              >
-                {props.exportState.status === 'running'
-                  ? exportText.exporting
-                  : exportText.exportZip}
-              </button>
-            </div>
-
-            <ExportResult
-              state={props.exportState}
+          {props.precheck.status === 'ready' && props.precheck.blocking.length > 0 ? (
+            <BlockingList
+              items={props.precheck.blocking}
               canReveal={props.canReveal}
-              onBuild={props.onBuild}
+              onOpenTarget={props.onOpenTarget}
+              onCopyPath={props.onCopyPath}
               onRevealPath={props.onRevealPath}
             />
+          ) : null}
+        </section>
 
-            <CheckExportResult state={props.checkExport} onBuild={props.onBuild} />
+        <section className="psb-publish-step" data-psb="publish-step-release">
+          <div className="psb-publish-step-head">
+            <h3 className="psb-publish-step-title">
+              <span aria-hidden="true" className="psb-publish-step-idx">
+                2
+              </span>
+              <span>{stepText.step2}</span>
+            </h3>
+          </div>
 
-            <section aria-label={text.nextHeading} className="psb-publish-next">
-              <h3>{text.nextHeading}</h3>
-              <ol>
-                {text.nextItems.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ol>
-            </section>
-          </section>
-        </div>
-      </SurfaceCard>
+          <div className="psb-publish-actions">
+            <button
+              className="psb-button psb-button--primary"
+              data-testid="publish-button"
+              disabled={!publishable}
+              onClick={props.onOpenConfirm}
+              type="button"
+            >
+              {props.action.status === 'running'
+                ? interpolate(text.publishing, {
+                    phase:
+                      (text.phaseLabels as Readonly<Record<string, string>>)[props.action.phase] ??
+                      props.action.phase,
+                    done: props.action.done,
+                    total: props.action.total,
+                  })
+                : text.publish}
+            </button>
+          </div>
+
+          {running ? <PublishProgress action={props.action} /> : null}
+          {props.action.status === 'done' ? <SuccessCard {...props} /> : null}
+          {props.action.status === 'failed' ? (
+            <div data-testid="publish-failure">
+              <InlineAlert
+                tone="danger"
+                title={failureText(props.action.errorKind, props.action.reason)}
+              />
+            </div>
+          ) : null}
+
+          <RecordBlock state={props.record} hideFacts={props.action.status === 'done'} />
+
+          {props.isServerMode === true ? (
+            <RollbackPanel
+              actionLabel={stepText.rollbackActionLabel}
+              currentTag={stepText.rollbackCurrentTag}
+              onOpenRollback={(targetId) => {
+                props.onOpenRollbackConfirm?.(targetId);
+              }}
+              pickLabel={stepText.rollbackPickLabel}
+              publishRunning={running}
+              readOnly={readOnly}
+              record={props.record}
+              releases={props.releases ?? null}
+              rollback={rollbackState}
+            />
+          ) : null}
+        </section>
+
+        <section className="psb-publish-step" data-psb="publish-step-export">
+          <div className="psb-publish-step-head">
+            <h3 className="psb-publish-step-title">
+              <span aria-hidden="true" className="psb-publish-step-idx">
+                3
+              </span>
+              <span>{stepText.step3}</span>
+            </h3>
+          </div>
+
+          <p className="psb-publish-note">
+            {stepText.outputDirLabel}：<code>{outputPathDisplay}</code>
+          </p>
+
+          <div className="psb-publish-actions">
+            <button
+              className="psb-button psb-button--secondary"
+              data-testid="check-export-site"
+              disabled={running || props.checkExport.status === 'running'}
+              onClick={props.onCheckExport}
+              type="button"
+            >
+              {props.checkExport.status === 'running' ? text.checkingExport : text.checkExport}
+            </button>
+            <button
+              className="psb-button psb-button--secondary"
+              data-psb="export-zip"
+              data-testid="export-zip"
+              disabled={running || props.exportState.status === 'running'}
+              onClick={props.onExport}
+              type="button"
+            >
+              {props.exportState.status === 'running' ? exportText.exporting : exportText.exportZip}
+            </button>
+            {props.canReveal ? (
+              <button
+                className="psb-button psb-button--ghost psb-button--sm"
+                data-psb="publish-reveal-dist"
+                onClick={() => {
+                  props.onRevealPath(`dist/${props.locale}`);
+                }}
+                type="button"
+              >
+                {text.revealFolder}
+              </button>
+            ) : null}
+          </div>
+
+          {props.isServerMode === true ? (
+            <p className="psb-publish-note">{stepText.backupHintServer}</p>
+          ) : null}
+
+          <ExportResult
+            state={props.exportState}
+            canReveal={props.canReveal}
+            onBuild={props.onBuild}
+            onRevealPath={props.onRevealPath}
+          />
+
+          <CheckExportResult state={props.checkExport} onBuild={props.onBuild} />
+
+          <details aria-label={text.nextHeading} className="psb-publish-next" open>
+            <summary>{text.nextHeading}</summary>
+            <ol>
+              {text.nextItems.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ol>
+          </details>
+        </section>
+      </div>
 
       <Toast
         message={
@@ -615,7 +723,11 @@ export function PublishPanelView(props: PublishPanelViewProps): ReactElement {
         <ConfirmDialog
           open={props.rollbackConfirmOpen === true}
           title={text.rollbackConfirmTitle}
-          message={text.rollbackConfirmMessage}
+          message={
+            props.selectedRollbackTarget !== undefined
+              ? `${text.rollbackConfirmMessage} (${stepText.rollbackTargetLabel}: ${props.selectedRollbackTarget})`
+              : text.rollbackConfirmMessage
+          }
           confirmLabel={text.rollbackConfirmYes}
           cancelLabel={text.rollbackCancel}
           pending={rollbackRunning}
@@ -634,9 +746,12 @@ export function PublishPanelView(props: PublishPanelViewProps): ReactElement {
 
 function RollbackPanel(props: {
   readonly record: RecordState;
+  readonly releases: PublishReleasesPayload | null;
   readonly rollback: RollbackState;
   readonly publishRunning: boolean;
+  readonly readOnly: boolean;
   readonly actionLabel: string;
+  readonly pickLabel: string;
   readonly currentTag: string;
   readonly onOpenRollback: (targetPublishId?: string) => void;
 }): ReactElement {
@@ -646,9 +761,8 @@ function RollbackPanel(props: {
   const livePublishId =
     rollbackResult !== null
       ? rollbackResult.publishId
-      : props.record.status === 'ready'
-        ? props.record.record.publishId
-        : null;
+      : (props.releases?.currentPublishId ??
+        (props.record.status === 'ready' ? props.record.record.publishId : null));
   const previousPublishId =
     rollbackResult !== null
       ? rollbackResult.previousPublishId
@@ -662,6 +776,19 @@ function RollbackPanel(props: {
         ? props.record.record.publishedAt
         : null;
 
+  const retainedEntries: readonly {
+    readonly publishId: string;
+    readonly publishedAt?: string;
+  }[] =
+    props.releases !== null && props.releases.releases.length > 0
+      ? [...props.releases.releases].reverse().map((item) => ({
+          publishId: item.publishId,
+          publishedAt: item.publishedAt,
+        }))
+      : rollbackResult !== null
+        ? [...rollbackResult.retainedReleases].reverse().map((id) => ({ publishId: id }))
+        : [];
+
   return (
     <div className="psb-publish-rollback" data-psb="publish-rollback-panel">
       <div className="psb-publish-rollback-head">
@@ -673,7 +800,7 @@ function RollbackPanel(props: {
           className="psb-button psb-button--secondary psb-button--sm"
           data-psb="publish-rollback-btn"
           data-testid="publish-rollback-btn"
-          disabled={props.publishRunning || rollbackRunning}
+          disabled={props.readOnly || props.publishRunning || rollbackRunning}
           onClick={() => {
             props.onOpenRollback();
           }}
@@ -705,38 +832,48 @@ function RollbackPanel(props: {
           <InlineAlert tone="success">
             {interpolate(text.rollbackSuccess, { publishId: rollbackResult.publishId })}
           </InlineAlert>
+        </div>
+      ) : null}
+
+      {retainedEntries.length > 0 ? (
+        <div className="psb-publish-rollback-list-wrap">
           <p className="psb-publish-note" data-psb="publish-retained-releases">
             {interpolate(text.retainedReleases, {
-              count: rollbackResult.retainedReleases.length,
+              count: retainedEntries.length,
             })}
           </p>
-          {rollbackResult.retainedReleases.length > 0 ? (
-            <ul className="psb-rollback-releases">
-              {rollbackResult.retainedReleases.map((releaseId) => {
-                const isLive = releaseId === rollbackResult.publishId;
-                return (
-                  <li className="psb-rollback-release-item" key={releaseId}>
-                    <code>{releaseId}</code>
-                    {isLive ? (
-                      <Badge tone="gold">{props.currentTag}</Badge>
-                    ) : (
-                      <button
-                        className="psb-button psb-button--subtle psb-button--sm"
-                        data-psb="publish-rollback-target"
-                        disabled={props.publishRunning || rollbackRunning}
-                        onClick={() => {
-                          props.onOpenRollback(releaseId);
-                        }}
-                        type="button"
-                      >
-                        {props.actionLabel}
-                      </button>
+          <ul className="psb-rollback-releases">
+            {retainedEntries.map((entry) => {
+              const isLive = entry.publishId === livePublishId;
+              return (
+                <li className="psb-rollback-release-item" key={entry.publishId}>
+                  <div className="psb-rollback-release-meta">
+                    <code>{entry.publishId}</code>
+                    {entry.publishedAt === undefined ? null : (
+                      <span className="psb-rollback-release-time">
+                        {entry.publishedAt.slice(0, 19).replace('T', ' ')}
+                      </span>
                     )}
-                  </li>
-                );
-              })}
-            </ul>
-          ) : null}
+                  </div>
+                  {isLive ? (
+                    <Badge tone="info">{props.currentTag}</Badge>
+                  ) : (
+                    <button
+                      className="psb-button psb-button--subtle psb-button--sm"
+                      data-psb="publish-rollback-target"
+                      disabled={props.readOnly || props.publishRunning || rollbackRunning}
+                      onClick={() => {
+                        props.onOpenRollback(entry.publishId);
+                      }}
+                      type="button"
+                    >
+                      {props.pickLabel}
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
         </div>
       ) : null}
 
@@ -887,10 +1024,15 @@ function CheckExportResult(props: {
   }
 }
 
-function PrecheckBlock(props: { state: PrecheckState }): ReactElement {
+function PrecheckBlock(props: { state: PrecheckState; idleText: string }): ReactElement {
   const text = messages.publish;
   switch (props.state.status) {
     case 'idle':
+      return (
+        <div data-psb="publish-precheck-idle">
+          <InlineAlert tone="info">{props.idleText}</InlineAlert>
+        </div>
+      );
     case 'loading':
       return <InlineAlert tone="info">{text.precheckRunning}</InlineAlert>;
     case 'failed':

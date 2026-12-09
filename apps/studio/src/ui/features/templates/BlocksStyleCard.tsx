@@ -19,6 +19,8 @@ export function BlocksStyleCard(props: {
   readonly schemaVersion?: number;
   readonly client: StudioClient;
   readonly onMigrated?: () => void;
+  readonly flat?: boolean;
+  readonly readOnly?: boolean;
 }): ReactElement {
   const text = blockText();
   const { runtimeMode } = useRuntimeContext();
@@ -82,8 +84,8 @@ export function BlocksStyleCard(props: {
       .finally(() => setBusy(false));
   };
 
-  return (
-    <SurfaceCard title={text.style}>
+  const body = (
+    <>
       <div className="psb-style-family-card">
         <p className="psb-style-family-value">
           {props.site.styleFamily?.id === 'black-gold'
@@ -103,7 +105,7 @@ export function BlocksStyleCard(props: {
           <button
             className="psb-button psb-button--secondary psb-button--sm"
             type="button"
-            disabled={busy}
+            disabled={busy || props.readOnly === true}
             onClick={() => {
               setBusy(true);
               setFailed(false);
@@ -136,7 +138,7 @@ export function BlocksStyleCard(props: {
             <button
               className="psb-button psb-button--primary psb-button--sm"
               type="button"
-              disabled={busy}
+              disabled={busy || props.readOnly === true}
               onClick={() => {
                 setBusy(true);
                 setFailed(false);
@@ -195,7 +197,7 @@ export function BlocksStyleCard(props: {
                 <button
                   className="psb-button psb-button--secondary psb-button--sm"
                   type="button"
-                  disabled={busy}
+                  disabled={busy || props.readOnly === true}
                   onClick={() => recover(entry.migrationId)}
                 >
                   {entry.verdict === 'incomplete'
@@ -208,6 +210,19 @@ export function BlocksStyleCard(props: {
           {recoverError ? <p role="alert">{text.recoveryFailed}</p> : null}
         </div>
       ) : null}
-    </SurfaceCard>
+    </>
   );
+
+  if (props.flat === true) {
+    return (
+      <section className="psb-st-subsection" data-psb="blocks-style-section">
+        <div className="psb-st-subhead">
+          <h3 className="psb-st-subhead-label">{text.style}</h3>
+        </div>
+        {body}
+      </section>
+    );
+  }
+
+  return <SurfaceCard title={text.style}>{body}</SurfaceCard>;
 }

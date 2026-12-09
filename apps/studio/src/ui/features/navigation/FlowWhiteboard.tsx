@@ -41,6 +41,7 @@ import {
   computeBoardCurvePath,
   computeDefaultBoardPositions,
   computePageLinkGraph,
+  extractBlockNamesFromCatalog,
   extractOutgoingLinksFromFrontmatter,
   linkPageFrontmatterTarget,
   partitionPages1Plus2,
@@ -137,6 +138,7 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
   const [frontmatterByPageId, setFrontmatterByPageId] = useState<
     Readonly<Record<string, Readonly<Record<string, unknown>>>>
   >({});
+  const [blockNamesById, setBlockNamesById] = useState<Readonly<Record<string, string>>>({});
   const [cardSizes, setCardSizes] = useState<
     Readonly<Record<string, { readonly width: number; readonly height: number }>>
   >({});
@@ -163,8 +165,13 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
   const cardElMap = useRef<Map<string, HTMLElement>>(new Map());
 
   const refreshAllContent = useCallback(async () => {
-    const [stateRes, ...contentResults] = await Promise.all([
+    const blocksPromise =
+      typeof props.client.blocks === 'function'
+        ? props.client.blocks().catch(() => ({ ok: false as const }))
+        : Promise.resolve({ ok: false as const });
+    const [stateRes, blocksRes, ...contentResults] = await Promise.all([
       props.client.state(),
+      blocksPromise,
       ...props.pages
         .filter((p) => p.kind !== 'detail-preset')
         .map(async (page) => ({
@@ -181,6 +188,9 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
         works: stateRes.value.works ?? [],
       });
     }
+    if (blocksRes.ok) {
+      setBlockNamesById(extractBlockNamesFromCatalog(blocksRes.value, props.sourceLocale));
+    }
     const fmMap: Record<string, Readonly<Record<string, unknown>>> = {};
     for (const item of contentResults) {
       if (item.res.ok) {
@@ -188,7 +198,7 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
       }
     }
     setFrontmatterByPageId(fmMap);
-  }, [props.client, props.pages]);
+  }, [props.client, props.pages, props.sourceLocale]);
 
   useEffect(() => {
     let active = true;
@@ -202,6 +212,16 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
         works: stateRes.value.works ?? [],
       });
     });
+
+    if (typeof props.client.blocks === 'function') {
+      void props.client
+        .blocks()
+        .catch(() => ({ ok: false as const }))
+        .then((blocksRes) => {
+          if (!active || !blocksRes.ok) return;
+          setBlockNamesById(extractBlockNamesFromCatalog(blocksRes.value, props.sourceLocale));
+        });
+    }
 
     const boardPages = props.pages.filter((p) => p.kind !== 'detail-preset');
     void Promise.all(
@@ -222,7 +242,7 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
     return () => {
       active = false;
     };
-  }, [props.client, props.pages]);
+  }, [props.client, props.pages, props.sourceLocale]);
 
   const { navPages, innerPages } = useMemo(
     () => partitionPages1Plus2(props.pages, effectiveNav),
@@ -245,6 +265,7 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
               props.pages,
               effectiveWorks,
               props.sourceLocale,
+              blockNamesById,
             );
     }
     return map;
@@ -255,6 +276,7 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
     props.pages,
     effectiveWorks,
     props.sourceLocale,
+    blockNamesById,
   ]);
 
   const linkGraph = useMemo(

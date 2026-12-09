@@ -48,6 +48,7 @@ import {
   buildToggledNavigation,
   canOfferSetHome,
   computePageLinkGraph,
+  extractBlockNamesFromCatalog,
   extractOutgoingLinksFromFrontmatter,
   orderPagesAsTree,
   partitionPages1Plus2,
@@ -273,13 +274,23 @@ export function PagesPage(props: PagesPageProps): ReactElement {
         return;
       }
 
-      const contents = await Promise.all(
-        props.pages.map(async (page) => {
-          const res = await props.client.getPageContent(page.id).catch(() => null);
-          return [page.id, res] as const;
-        }),
-      );
+      const blocksPromise =
+        typeof props.client.blocks === 'function'
+          ? props.client.blocks().catch(() => ({ ok: false as const }))
+          : Promise.resolve({ ok: false as const });
+      const [blocksRes, contents] = await Promise.all([
+        blocksPromise,
+        Promise.all(
+          props.pages.map(async (page) => {
+            const res = await props.client.getPageContent(page.id).catch(() => null);
+            return [page.id, res] as const;
+          }),
+        ),
+      ]);
       if (!alive) return;
+      const blockNames = blocksRes.ok
+        ? extractBlockNamesFromCatalog(blocksRes.value, props.sourceLocale)
+        : {};
       const nextOutgoing: Record<string, readonly PageOutgoingLink[]> = {};
       for (const [id, res] of contents) {
         if (res !== null && res.ok) {
@@ -288,6 +299,7 @@ export function PagesPage(props: PagesPageProps): ReactElement {
             props.pages,
             currentWorks,
             props.sourceLocale,
+            blockNames,
           );
         } else {
           nextOutgoing[id] = [];

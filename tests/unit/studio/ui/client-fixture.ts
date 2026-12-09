@@ -29,6 +29,7 @@ import type {
   PageFallbackDigestsPayload,
   PreviewBuildView,
   ProjectView,
+  PublishReleasesPayload,
   PublishRollbackPayload,
   RescanExifPayload,
   ServerSiteInitPayload,
@@ -1674,6 +1675,15 @@ export function createClientFixture(options?: ClientFixtureOptions): StudioClien
         } satisfies PublishRollbackPayload,
       });
     },
+    publishReleases: () =>
+      Promise.resolve({
+        ok: true as const,
+        value: {
+          configured: false,
+          currentPublishId: null,
+          releases: [],
+        } satisfies PublishReleasesPayload,
+      }),
     downloadBackupArchive: (input) => {
       const blob = new Blob(['fixture-tar-gz'], { type: 'application/gzip' });
       return Promise.resolve({

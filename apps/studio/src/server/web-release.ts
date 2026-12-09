@@ -30,7 +30,11 @@ import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { readProjectDocument } from '@psb/project-io';
 
 import { failureOf, ioFailure, usageFailureOf, type ServiceResult } from './state.js';
-import type { PublishRollbackPayload, ReleaseLinkAdapter } from './types.js';
+import type {
+  PublishReleasesPayload,
+  PublishRollbackPayload,
+  ReleaseLinkAdapter,
+} from './types.js';
 
 export const DEFAULT_KEEP_RELEASES = 3;
 const RELEASES_DIR = 'releases';
@@ -464,6 +468,20 @@ export async function syncReleaseToWebRoot(
     await rm(stagingDir, { recursive: true, force: true }).catch(() => undefined);
     return { ok: false, errorKind: 'env' };
   }
+}
+
+export async function readWebReleases(
+  webRoot: string | undefined,
+): Promise<PublishReleasesPayload> {
+  if (webRoot === undefined || webRoot.trim() === '') {
+    return { configured: false, currentPublishId: null, releases: [] };
+  }
+  const index = await readReleasesIndex(webRoot);
+  return {
+    configured: true,
+    currentPublishId: index.currentPublishId,
+    releases: index.releases,
+  };
 }
 
 export interface RollbackWebReleaseInput {

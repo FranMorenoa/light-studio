@@ -249,6 +249,110 @@ function linkFromTarget(
   return null;
 }
 
+const BLOCK_FALLBACK_ZH: Readonly<Record<string, string>> = {
+  hero: '主视觉区块',
+  'nav-bar': '顶部菜单',
+  nav: '顶部菜单',
+  gallery: '作品画廊',
+  'featured-works': '精选作品',
+  'works-grid': '作品网格',
+  'about-intro': '关于简介',
+  about: '关于简介',
+  footer: '页脚',
+  credits: '致谢与版权',
+  'contact-panel': '联系板块',
+  cta: '行动引导',
+  'split-feature': '图文分栏',
+  'text-block': '文字区块',
+  showcase: '展陈区块',
+  'index-list': '索引列表',
+};
+
+const BLOCK_FALLBACK_EN: Readonly<Record<string, string>> = {
+  hero: 'Hero section',
+  'nav-bar': 'Header navigation',
+  nav: 'Header navigation',
+  gallery: 'Gallery section',
+  'featured-works': 'Featured works',
+  'works-grid': 'Works grid',
+  'about-intro': 'About intro',
+  about: 'About section',
+  footer: 'Footer',
+  credits: 'Credits section',
+  'contact-panel': 'Contact section',
+  cta: 'Call to action',
+  'split-feature': 'Split feature',
+  'text-block': 'Text section',
+  showcase: 'Showcase section',
+  'index-list': 'Index list',
+};
+
+export function friendlyBlockFallbackLabel(blockId: string, locale: string): string {
+  const normalized = blockId.trim();
+  const isEn = locale.toLowerCase().startsWith('en');
+  if (normalized === '' || normalized === 'block') {
+    return isEn ? 'Page section' : '页面区块';
+  }
+  const suffix = normalized.includes('/')
+    ? (normalized.split('/').pop() ?? normalized)
+    : normalized;
+  const direct = (isEn ? BLOCK_FALLBACK_EN : BLOCK_FALLBACK_ZH)[suffix];
+  if (direct !== undefined) {
+    return direct;
+  }
+  for (const [key, label] of Object.entries(isEn ? BLOCK_FALLBACK_EN : BLOCK_FALLBACK_ZH)) {
+    if (suffix.includes(key)) {
+      return label;
+    }
+  }
+  return isEn ? 'Page section' : '页面区块';
+}
+
+export function extractBlockNamesFromCatalog(
+  payload:
+    | Readonly<{
+        readonly families?: readonly Readonly<{
+          readonly blocks?: readonly Readonly<{
+            readonly blockId: string;
+            readonly manifest?: Readonly<{ readonly name?: unknown }>;
+          }>[];
+        }>[];
+        readonly projectBlocks?: readonly Readonly<{
+          readonly blockId: string;
+          readonly manifest?: Readonly<{ readonly name?: unknown }>;
+        }>[];
+      }>
+    | null
+    | undefined,
+  locale: string,
+): Readonly<Record<string, string>> {
+  if (payload === null || payload === undefined) {
+    return {};
+  }
+  const map: Record<string, string> = {};
+  const collect = (
+    list:
+      | readonly Readonly<{
+          readonly blockId: string;
+          readonly manifest?: Readonly<{ readonly name?: unknown }>;
+        }>[]
+      | undefined,
+  ): void => {
+    if (list === undefined) return;
+    for (const item of list) {
+      const name = pickLocalizedText(item.manifest?.name, locale);
+      if (name !== '') {
+        map[item.blockId] = name;
+      }
+    }
+  };
+  for (const fam of payload.families ?? []) {
+    collect(fam.blocks);
+  }
+  collect(payload.projectBlocks);
+  return map;
+}
+
 /**
  * 从页面 frontmatter 抽取本页的所有出口跳转（兼容 v2 `layout.blocks` 与 v1 `modules`）。
  */
@@ -257,6 +361,7 @@ export function extractOutgoingLinksFromFrontmatter(
   pages: readonly PageSummaryView[],
   works: readonly WorkSummaryView[],
   locale: string,
+  blockNames: Readonly<Record<string, string>> = {},
 ): readonly PageOutgoingLink[] {
   const pagesById = new Map(pages.map((page) => [page.id, page] as const));
   const worksById = new Map(works.map((work) => [work.id, work] as const));
@@ -273,7 +378,7 @@ export function extractOutgoingLinksFromFrontmatter(
       const headerTitle =
         typeof params['headerTitle'] === 'string' && params['headerTitle'].trim() !== ''
           ? params['headerTitle'].trim()
-          : blockId;
+          : (blockNames[blockId] ?? friendlyBlockFallbackLabel(blockId, locale));
 
       if (rawBlock['blockLink'] !== undefined) {
         const direct = linkFromTarget(rawBlock['blockLink'], '', headerTitle, pagesById, worksById);
