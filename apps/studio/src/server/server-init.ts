@@ -62,6 +62,15 @@ export const DEFAULT_PROJECT_GITATTRIBUTES = [
   '*.tif binary',
   '*.tiff binary',
   '*.heic binary',
+  '*.heif binary',
+  '*.dng binary',
+  '*.cr2 binary',
+  '*.cr3 binary',
+  '*.nef binary',
+  '*.arw binary',
+  '*.raf binary',
+  '*.orf binary',
+  '*.rw2 binary',
   '',
 ].join('\n');
 

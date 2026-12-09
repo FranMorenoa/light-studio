@@ -432,7 +432,8 @@ export const zhCNMessages = {
     uploadRetry: '重试失败项',
     uploadClearDone: '清空已完成',
     uploadSizeLimit: '文件超过 100 MB 上限',
-    uploadSupportedFormats: '仅支持 JPG / PNG / WebP / TIFF 照片',
+    uploadSupportedFormats:
+      '支持 JPG / PNG / WebP / TIFF / HEIC 及相机 RAW（DNG / CR2 / CR3 / NEF / ARW / RAF / ORF / RW2）',
     uploadQueueEmpty: '还没有加入待上传的照片。',
     uploadDuplicate: '站内已存在相同照片，已跳过重复上传。',
     uploadStatusLabels: {
@@ -1649,7 +1650,8 @@ export const enMessages = {
     uploadRetry: 'Retry failed',
     uploadClearDone: 'Clear completed',
     uploadSizeLimit: 'File exceeds the 100 MB limit',
-    uploadSupportedFormats: 'Only JPG / PNG / WebP / TIFF photos are supported',
+    uploadSupportedFormats:
+      'Supports JPG / PNG / WebP / TIFF / HEIC and camera RAW (DNG / CR2 / CR3 / NEF / ARW / RAF / ORF / RW2)',
     uploadQueueEmpty: 'No photos queued for upload yet.',
     uploadDuplicate: 'Already exists in library; upload skipped.',
     uploadStatusLabels: {

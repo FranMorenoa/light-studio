@@ -2,6 +2,8 @@
  * @psb/media —— 图片派生流水线。
  *
  * 分层：L1，只允许依赖 L0 与第三方图像库（docs/architecture/packages.md §3、§5.3）。
+ * 导出规范见 docs/architecture/packages.md §4（I1–I5）：显式点名、按「类型 → 函数 → 常量」分组、
+ * 类型使用 `export type`、无默认导出、不导出 wasm/sharp 等底层实例。
  *
  * 职责边界（刻意不做的）：
  * - 不决定项目目录结构、不读写 `.lock`、不写 assets.json / manifest —— 那是 project-io。
@@ -9,47 +11,94 @@
  * - 不拼接诊断句子 —— 失败用带稳定错误码的 `MediaError` 抛出，由上层映射诊断 code。
  * - 只接收路径与元数据，返回纯数据；同一输入同一输出名（内容寻址）。
  */
-export {
-  MEDIA_ERROR_CODES,
-  MediaError,
-  abortedError,
-  asMediaError,
-  type MediaErrorCode,
-  type MediaErrorOptions,
-} from './errors.js';
+
+// —— 类型 ——
+
+// 见 docs/architecture/packages.md §5.3、errors.ts（带稳定错误码的失败模型）
+export type { MediaErrorCode, MediaErrorOptions } from './errors.js';
+
+// 见 docs/specs/data-model.md §4 / §13、docs/adr/0098（原图元数据与 RAW 枚举）
+export type { ImageFormat, ImageMeta, Orientation, RawImageFormat } from './meta.js';
+
+// 见 docs/adr/0098 D-294（HEIC 容器探测、元数据与 RGBA 解码结果）
+export type { DecodedHeicRgba, HeicMeta, IsobmffBrand } from './heic.js';
+
+// 见 docs/adr/0098 D-295（相机 RAW 内嵌预览提取结果）
+export type { RawPreviewResult } from './raw.js';
+
+// 见 docs/specs/data-model.md §4、docs/adr/0094 D-283（EXIF 摘要与参数项）
+export type { ExifParamItem, ExifSummary, ExtractedImageExif } from './exif.js';
+
+// 见 docs/specs/build-output.md §7（派生格式、命名口径与编码参数）
+export type { VariantEncoding, VariantFormat, VariantNamingKind } from './formats.js';
+
+// 见 docs/specs/build-output.md §7（派生档位规划）
+export type { VariantPlan, VariantPreset } from './variants.js';
+
+// 见 docs/architecture/packages.md §5.3（并发池抽象）
+export type { MediaWorkerPool } from './pool.js';
+
+// 见 docs/architecture/packages.md §5.3、docs/specs/build-output.md §7（派生渲染与缓存检验）
+export type {
+  RenderedVariant,
+  RenderVariantsInput,
+  RenderVariantsResult,
+  VariantExpectation,
+  VariantFreshness,
+  VariantStaleReason,
+} from './render.js';
+
+// —— 函数与错误类 ——
+
+// 见 docs/architecture/packages.md §5.3（统一异常收敛）
+export { MediaError, abortedError, asMediaError } from './errors.js';
+
+// 见 docs/specs/build-output.md §4.2、docs/architecture/packages.md F9（内容指纹唯一实现）
 export { isSha256Hex, sha256File, sha256Hex } from './hash.js';
-export { type ImageFormat, type ImageMeta, type Orientation, readImageMeta } from './meta.js';
+
+// 见 docs/architecture/packages.md §5.3、docs/adr/0098（元数据读取）
+export { readImageMeta } from './meta.js';
+
+// 见 docs/adr/0098 D-294（ISOBMFF 品牌鉴别与 HEIC 完整解码；不导出底层 WASM 实例）
+export { decodeHeicToRgba, inspectIsobmffBrand, readHeicMeta } from './heic.js';
+
+// 见 docs/adr/0098 D-295 / D-296（相机 RAW 识别、内嵌预览提取与脱敏 EXIF 切片）
+export { detectRawFormat, extractRawExifBuffers, extractRawPreview } from './raw.js';
+
+// 见 docs/adr/0094 D-283、docs/adr/0098 D-296（相机 EXIF 提取与零 GPS 隐私边界）
+export { buildExifParamItems, extractImageExif } from './exif.js';
+
+// 见 docs/specs/build-output.md §7（派生文件名与参数摘要）
 export {
-  buildExifParamItems,
-  extractImageExif,
-  type ExifParamItem,
-  type ExifSummary,
-  type ExtractedImageExif,
-} from './exif.js';
-export {
-  DEFAULT_MAX_WIDTH,
-  VARIANT_ENCODINGS,
-  VARIANT_ENCODER_VERSION,
-  VARIANT_WIDTHS,
   assetFileName,
   formatsFor,
   publicVariantFileName,
   sha12Of,
   variantFileName,
   variantParamsDigest,
-  type VariantEncoding,
-  type VariantFormat,
-  type VariantNamingKind,
 } from './formats.js';
-export { type VariantPlan, type VariantPreset, planVariants } from './variants.js';
-export { createWorkerPool, defaultConcurrency, type MediaWorkerPool } from './pool.js';
+
+// 见 docs/specs/build-output.md §7（派生档位计算）
+export { planVariants } from './variants.js';
+
+// 见 docs/architecture/packages.md §5.3（进程内并发池）
+export { createWorkerPool, defaultConcurrency } from './pool.js';
+
+// 见 docs/architecture/packages.md §5.3、docs/specs/build-output.md §7（派生图渲染与缓存判断）
+export { inspectVariant, renderVariants } from './render.js';
+
+// —— 常量 ——
+
+// 见 docs/architecture/packages.md §5.3（错误码封闭表）
+export { MEDIA_ERROR_CODES } from './errors.js';
+
+// 见 docs/specs/data-model.md §13、docs/adr/0098 D-295（8 种受支持相机 RAW 格式）
+export { RAW_IMAGE_FORMATS } from './meta.js';
+
+// 见 docs/specs/build-output.md §7（派生宽度与编码参数表）
 export {
-  inspectVariant,
-  renderVariants,
-  type RenderedVariant,
-  type RenderVariantsInput,
-  type RenderVariantsResult,
-  type VariantExpectation,
-  type VariantFreshness,
-  type VariantStaleReason,
-} from './render.js';
+  DEFAULT_MAX_WIDTH,
+  VARIANT_ENCODINGS,
+  VARIANT_ENCODER_VERSION,
+  VARIANT_WIDTHS,
+} from './formats.js';

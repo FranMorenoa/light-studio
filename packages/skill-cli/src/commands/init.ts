@@ -95,6 +95,14 @@ const IMAGE_EXTENSIONS: ReadonlySet<string> = new Set([
   '.tiff',
   '.heic',
   '.heif',
+  '.dng',
+  '.cr2',
+  '.cr3',
+  '.nef',
+  '.arw',
+  '.raf',
+  '.orf',
+  '.rw2',
 ]);
 
 /**
@@ -128,6 +136,15 @@ const GITATTRIBUTES_TEXT = [
   '*.tif binary',
   '*.tiff binary',
   '*.heic binary',
+  '*.heif binary',
+  '*.dng binary',
+  '*.cr2 binary',
+  '*.cr3 binary',
+  '*.nef binary',
+  '*.arw binary',
+  '*.raf binary',
+  '*.orf binary',
+  '*.rw2 binary',
   '',
 ].join('\n');
 
@@ -868,7 +885,7 @@ async function importAssets(
   return { assets, created };
 }
 
-/** `ImageMeta.format` → `Asset.mime`（`data-model.md` §4 的封闭集合）。 */
+/** `ImageMeta.format` → `Asset.mime`（`data-model.md` §4 及 §13 的封闭集合）。 */
 function mimeForFormat(format: string): Asset['mime'] | null {
   switch (format) {
     case 'jpeg':
@@ -881,6 +898,22 @@ function mimeForFormat(format: string): Asset['mime'] | null {
       return 'image/tiff';
     case 'heic':
       return 'image/heic';
+    case 'dng':
+      return 'image/x-adobe-dng';
+    case 'cr2':
+      return 'image/x-canon-cr2';
+    case 'cr3':
+      return 'image/x-canon-cr3';
+    case 'nef':
+      return 'image/x-nikon-nef';
+    case 'arw':
+      return 'image/x-sony-arw';
+    case 'raf':
+      return 'image/x-fuji-raf';
+    case 'orf':
+      return 'image/x-olympus-orf';
+    case 'rw2':
+      return 'image/x-panasonic-rw2';
     default:
       return null;
   }
@@ -899,6 +932,22 @@ function extensionForFormat(format: string): string | null {
       return '.tif';
     case 'heic':
       return '.heic';
+    case 'dng':
+      return '.dng';
+    case 'cr2':
+      return '.cr2';
+    case 'cr3':
+      return '.cr3';
+    case 'nef':
+      return '.nef';
+    case 'arw':
+      return '.arw';
+    case 'raf':
+      return '.raf';
+    case 'orf':
+      return '.orf';
+    case 'rw2':
+      return '.rw2';
     default:
       return null;
   }

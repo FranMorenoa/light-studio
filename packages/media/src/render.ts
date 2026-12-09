@@ -13,7 +13,10 @@ import {
   type VariantNamingKind,
 } from './formats.js';
 import { sha256File } from './hash.js';
+import { decodeHeicToRgba, inspectIsobmffBrand } from './heic.js';
+import type { Orientation } from './meta.js';
 import type { MediaWorkerPool } from './pool.js';
+import { detectRawFormat, extractRawPreview } from './raw.js';
 import type { VariantPlan } from './variants.js';
 
 /** 渲染输入：只给绝对路径、已算好的原图 sha256、输出目录与命名口径。 */
@@ -138,22 +141,128 @@ export async function inspectVariant(
   return { fresh: true, height: metadata.height, bytes: info.size };
 }
 
-function createPipeline(bytes: Buffer, width: number): Sharp {
-  // 只给 width、不传 height：保持比例，不裁切；rotate() 应用 EXIF 方向；
+type PreparedSource =
+  | {
+      readonly kind: 'raw-rgba';
+      readonly width: number;
+      readonly height: number;
+      readonly rgba: Buffer;
+    }
+  | {
+      readonly kind: 'raw-preview';
+      readonly jpeg: Buffer;
+      readonly previewOrientation: Orientation;
+      readonly containerOrientation: Orientation;
+    }
+  | {
+      readonly kind: 'sharp-buffer';
+      readonly bytes: Buffer;
+    };
+
+async function prepareSource(absPath: string): Promise<PreparedSource> {
+  let bytes: Buffer;
+  try {
+    bytes = await readFile(absPath);
+  } catch (error) {
+    throw asMediaError(error, MEDIA_ERROR_CODES.ioFailed, `读取原图失败（${absPath}）`, absPath);
+  }
+
+  const brand = inspectIsobmffBrand(bytes);
+  if (brand === 'avif') {
+    throw new MediaError(
+      MEDIA_ERROR_CODES.unsupportedFormat,
+      `不支持的图片格式：avif（${absPath}）`,
+      {
+        path: absPath,
+      },
+    );
+  }
+  if (brand === 'heic') {
+    const decoded = await decodeHeicToRgba(bytes, absPath);
+    return {
+      kind: 'raw-rgba',
+      width: decoded.width,
+      height: decoded.height,
+      rgba: decoded.rgba,
+    };
+  }
+
+  const rawFormat = detectRawFormat(bytes, absPath);
+  if (rawFormat !== null) {
+    const preview = await extractRawPreview(bytes, rawFormat, absPath);
+    return {
+      kind: 'raw-preview',
+      jpeg: preview.jpeg,
+      previewOrientation: preview.previewOrientation,
+      containerOrientation: preview.containerOrientation,
+    };
+  }
+
+  return { kind: 'sharp-buffer', bytes };
+}
+
+function applyManualOrientation(pipeline: Sharp, orientation: Orientation): Sharp {
+  // sharp 内部对同一实例会先执行 flip/flop 再执行 rotate；5/7 经实测与 EXIF 自动旋正逐像素等价。
+  switch (orientation) {
+    case 1:
+      return pipeline;
+    case 2:
+      return pipeline.flop();
+    case 3:
+      return pipeline.rotate(180);
+    case 4:
+      return pipeline.flip();
+    case 5:
+      return pipeline.rotate(270).flop();
+    case 6:
+      return pipeline.rotate(90);
+    case 7:
+      return pipeline.rotate(90).flop();
+    case 8:
+      return pipeline.rotate(270);
+  }
+}
+
+function createPipeline(source: PreparedSource, width: number): Sharp {
+  // 只给 width、不传 height：保持比例，不裁切；
   // keepIccProfile() 保留原色彩空间，不转 sRGB（契约 C-11 保色）。
   // 不调用 withMetadata：EXIF/GPS 默认被剥离，不把作者隐私带进产物。
-  // 缓冲输入（同 inspectVariant 的理由）：路径输入的 mmap 句柄要等 GC，
-  // 调用方删目录会撞 EINVAL/EBUSY。
-  return sharp(bytes).rotate().resize({ width, withoutEnlargement: true }).keepIccProfile();
+  switch (source.kind) {
+    case 'raw-rgba':
+      // libheif 已应用 irot/imir，不能再次调用 rotate()。
+      return sharp(source.rgba, {
+        raw: {
+          width: source.width,
+          height: source.height,
+          channels: 4,
+        },
+      })
+        .resize({ width, withoutEnlargement: true })
+        .keepIccProfile();
+    case 'raw-preview': {
+      const oriented =
+        source.previewOrientation !== 1
+          ? sharp(source.jpeg).rotate()
+          : applyManualOrientation(sharp(source.jpeg), source.containerOrientation);
+      return oriented.resize({ width, withoutEnlargement: true }).keepIccProfile();
+    }
+    case 'sharp-buffer':
+      // 缓冲输入（同 inspectVariant 的理由）：路径输入的 mmap 句柄要等 GC，
+      // 调用方删目录会撞 EINVAL/EBUSY。
+      return sharp(source.bytes)
+        .rotate()
+        .resize({ width, withoutEnlargement: true })
+        .keepIccProfile();
+  }
 }
 
 async function encodeToFile(
-  bytes: Buffer,
+  source: PreparedSource,
   tmpPath: string,
   width: number,
   format: VariantFormat,
 ): Promise<OutputInfo> {
-  const pipeline = createPipeline(bytes, width);
+  const pipeline = createPipeline(source, width);
   switch (format) {
     case 'webp':
       return pipeline
@@ -186,6 +295,7 @@ async function renderOne(
   width: number,
   format: VariantFormat,
   fileName: string,
+  getPreparedSource: () => Promise<PreparedSource>,
   signal?: AbortSignal,
 ): Promise<RenderedVariant> {
   const targetPath = path.join(input.outDir, fileName);
@@ -214,7 +324,8 @@ async function renderOne(
 
   const tmpPath = `${targetPath}.${randomUUID()}.tmp`;
   try {
-    const info = await encodeToFile(await readFile(input.absPath), tmpPath, width, format);
+    const source = await getPreparedSource();
+    const info = await encodeToFile(source, tmpPath, width, format);
     const encodedSha = await sha256File(tmpPath);
     await rename(tmpPath, targetPath);
     return {
@@ -290,10 +401,18 @@ export async function renderVariants(
     }
   }
 
+  let preparedPromise: Promise<PreparedSource> | undefined;
+  const getPreparedSource = (): Promise<PreparedSource> => {
+    if (preparedPromise === undefined) {
+      preparedPromise = prepareSource(input.absPath);
+    }
+    return preparedPromise;
+  };
+
   const jobs = slots.map(({ width, format }) => {
     const fileName = variantFileName(input.sha256, width, format, naming);
     return async (): Promise<RenderedVariant> =>
-      renderOne(input, plan, width, format, fileName, signal);
+      renderOne(input, plan, width, format, fileName, getPreparedSource, signal);
   });
 
   const variants: RenderedVariant[] = [];

@@ -8,11 +8,26 @@ describe('AssetSchema', () => {
     expect(AssetSchema.safeParse(assetFixture).success).toBe(true);
   });
 
-  it('mime 只接受 data-model.md §4 列出的五种', () => {
-    for (const mime of ['image/jpeg', 'image/png', 'image/webp', 'image/tiff', 'image/heic']) {
+  it('mime 接受 data-model.md §4 与 §13 列出的全部 13 种图片及相机 RAW 格式', () => {
+    for (const mime of [
+      'image/jpeg',
+      'image/png',
+      'image/webp',
+      'image/tiff',
+      'image/heic',
+      'image/x-adobe-dng',
+      'image/x-canon-cr2',
+      'image/x-canon-cr3',
+      'image/x-nikon-nef',
+      'image/x-sony-arw',
+      'image/x-fuji-raf',
+      'image/x-olympus-orf',
+      'image/x-panasonic-rw2',
+    ]) {
       expect(AssetSchema.safeParse({ ...assetFixture, mime }).success).toBe(true);
     }
     expect(AssetSchema.safeParse({ ...assetFixture, mime: 'image/gif' }).success).toBe(false);
+    expect(AssetSchema.safeParse({ ...assetFixture, mime: 'image/avif' }).success).toBe(false);
   });
 
   it('bytes / width / height 必须是正整数', () => {

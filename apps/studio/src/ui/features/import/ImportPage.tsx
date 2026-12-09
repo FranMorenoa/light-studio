@@ -43,7 +43,48 @@ const EXT_TO_MIME: Readonly<Record<string, string>> = {
   '.webp': 'image/webp',
   '.tiff': 'image/tiff',
   '.tif': 'image/tiff',
+  '.heic': 'image/heic',
+  '.heif': 'image/heic',
+  '.dng': 'image/x-adobe-dng',
+  '.cr2': 'image/x-canon-cr2',
+  '.cr3': 'image/x-canon-cr3',
+  '.nef': 'image/x-nikon-nef',
+  '.arw': 'image/x-sony-arw',
+  '.raf': 'image/x-fuji-raf',
+  '.orf': 'image/x-olympus-orf',
+  '.rw2': 'image/x-panasonic-rw2',
 };
+
+const BROWSER_PREVIEWABLE_MIMES: ReadonlySet<string> = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+]);
+
+const UPLOAD_THUMB_FORMAT_LABELS: Readonly<Record<string, string>> = {
+  'image/jpeg': 'JPG',
+  'image/png': 'PNG',
+  'image/webp': 'WEBP',
+  'image/tiff': 'TIFF',
+  'image/heic': 'HEIC',
+  'image/x-adobe-dng': 'DNG',
+  'image/x-canon-cr2': 'CR2',
+  'image/x-canon-cr3': 'CR3',
+  'image/x-nikon-nef': 'NEF',
+  'image/x-sony-arw': 'ARW',
+  'image/x-fuji-raf': 'RAF',
+  'image/x-olympus-orf': 'ORF',
+  'image/x-panasonic-rw2': 'RW2',
+};
+
+function uploadThumbFormatBadge(mime: string, fileName: string): string {
+  const mapped = UPLOAD_THUMB_FORMAT_LABELS[mime];
+  if (mapped !== undefined) {
+    return mapped;
+  }
+  const dot = fileName.lastIndexOf('.');
+  return dot >= 0 && dot < fileName.length - 1 ? fileName.slice(dot + 1).toUpperCase() : 'IMG';
+}
 
 export type UploadValidationResult =
   | Readonly<{ ok: true; mime: string }>
@@ -127,7 +168,7 @@ function uploadExtras() {
         emptyFileError: 'File is empty and cannot be uploaded',
         removeItem: 'Remove',
         stepSelect: 'Select photos',
-        stepSelectHint: 'JPG / PNG / WebP / TIFF, max 100 MB',
+        stepSelectHint: 'JPG / PNG / WebP / TIFF / HEIC / RAW, max 100 MB',
         stepUpload: 'Chunked upload',
         stepUploadHint: '4 MB chunks with dedup & retry',
         stepDone: 'Saved to library',
@@ -145,7 +186,7 @@ function uploadExtras() {
         emptyFileError: '文件大小为 0，无法上传',
         removeItem: '移除',
         stepSelect: '选择照片',
-        stepSelectHint: 'JPG / PNG / WebP / TIFF，单张 ≤ 100 MB',
+        stepSelectHint: 'JPG / PNG / WebP / TIFF / HEIC / RAW，单张 ≤ 100 MB',
         stepUpload: '分片上传',
         stepUploadHint: '4 MB 分片并发上传与秒传去重',
         stepDone: '入库完成',
@@ -343,6 +384,7 @@ function ServerUploadPage(props: ImportPageProps): ReactElement {
       let previewUrl: string | null = null;
       if (
         validation.ok &&
+        BROWSER_PREVIEWABLE_MIMES.has(validation.mime) &&
         typeof URL !== 'undefined' &&
         typeof URL.createObjectURL === 'function'
       ) {
@@ -616,7 +658,7 @@ export function ServerUploadView(props: ServerUploadViewProps): ReactElement {
               <p className="psb-upload-dropzone-hint">{text.uploadDropHint}</p>
               <p className="psb-hint">{text.uploadSupportedFormats}</p>
               <input
-                accept=".jpg,.jpeg,.png,.webp,.tiff,.tif,image/jpeg,image/png,image/webp,image/tiff"
+                accept=".jpg,.jpeg,.png,.webp,.tiff,.tif,.heic,.heif,.dng,.cr2,.cr3,.nef,.arw,.raf,.orf,.rw2,image/jpeg,image/png,image/webp,image/tiff,image/heic,image/heif"
                 className="psb-visually-hidden"
                 data-psb="upload-file-input"
                 multiple
@@ -701,7 +743,17 @@ export function ServerUploadView(props: ServerUploadViewProps): ReactElement {
                       key={item.id}
                     >
                       <span aria-hidden="true" className="psb-upload-thumb">
-                        {item.previewUrl === null ? null : <img alt="" src={item.previewUrl} />}
+                        {item.previewUrl !== null && BROWSER_PREVIEWABLE_MIMES.has(item.mime) ? (
+                          <img alt="" src={item.previewUrl} />
+                        ) : (
+                          <span
+                            className="psb-badge"
+                            data-psb="upload-thumb-format-badge"
+                            data-tone="neutral"
+                          >
+                            {uploadThumbFormatBadge(item.mime, item.fileName)}
+                          </span>
+                        )}
                       </span>
                       <div className="psb-upload-item-main">
                         <div className="psb-upload-item-head">

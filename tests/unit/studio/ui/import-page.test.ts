@@ -314,7 +314,7 @@ describe('ImportPage（容器冒烟）', () => {
 });
 
 describe('自托管浏览器分片上传校验与 3 步队列', () => {
-  it('validateUploadFile：仅接受 jpg/jpeg/png/webp/tiff/tif 且 ≤100 MiB', () => {
+  it('validateUploadFile：接受 jpg/jpeg/png/webp/tiff/tif/heic/heif 与 8 种相机 RAW（≤100 MiB），拒绝 gif/svg/avif/超限/空文件', () => {
     expect(validateUploadFile({ name: 'a.jpg', size: 1024, type: 'image/jpeg' })).toEqual({
       ok: true,
       mime: 'image/jpeg',
@@ -329,11 +329,56 @@ describe('自托管浏览器分片上传校验与 3 步队列', () => {
       ok: true,
       mime: 'image/webp',
     });
+    expect(validateUploadFile({ name: 'iphone.heic', size: 4096, type: '' })).toEqual({
+      ok: true,
+      mime: 'image/heic',
+    });
+    expect(validateUploadFile({ name: 'apple.HEIF', size: 4096, type: 'image/heif' })).toEqual({
+      ok: true,
+      mime: 'image/heic',
+    });
+    expect(validateUploadFile({ name: 'leica.dng', size: 1024, type: '' })).toEqual({
+      ok: true,
+      mime: 'image/x-adobe-dng',
+    });
+    expect(validateUploadFile({ name: 'raw.cr2', size: 100, type: '' })).toEqual({
+      ok: true,
+      mime: 'image/x-canon-cr2',
+    });
+    expect(validateUploadFile({ name: 'canon.CR3', size: 1024, type: '' })).toEqual({
+      ok: true,
+      mime: 'image/x-canon-cr3',
+    });
+    expect(validateUploadFile({ name: 'nikon.nef', size: 1024, type: '' })).toEqual({
+      ok: true,
+      mime: 'image/x-nikon-nef',
+    });
+    expect(validateUploadFile({ name: 'sony.arw', size: 1024, type: '' })).toEqual({
+      ok: true,
+      mime: 'image/x-sony-arw',
+    });
+    expect(validateUploadFile({ name: 'fuji.raf', size: 1024, type: '' })).toEqual({
+      ok: true,
+      mime: 'image/x-fuji-raf',
+    });
+    expect(validateUploadFile({ name: 'om.orf', size: 1024, type: '' })).toEqual({
+      ok: true,
+      mime: 'image/x-olympus-orf',
+    });
+    expect(validateUploadFile({ name: 'lumix.rw2', size: 1024, type: '' })).toEqual({
+      ok: true,
+      mime: 'image/x-panasonic-rw2',
+    });
+
     expect(validateUploadFile({ name: 'anim.gif', size: 100, type: 'image/gif' })).toEqual({
       ok: false,
       reason: 'format',
     });
-    expect(validateUploadFile({ name: 'raw.cr2', size: 100, type: '' })).toEqual({
+    expect(validateUploadFile({ name: 'vector.svg', size: 100, type: 'image/svg+xml' })).toEqual({
+      ok: false,
+      reason: 'format',
+    });
+    expect(validateUploadFile({ name: 'modern.avif', size: 100, type: 'image/avif' })).toEqual({
       ok: false,
       reason: 'format',
     });
@@ -347,6 +392,99 @@ describe('自托管浏览器分片上传校验与 3 步队列', () => {
       ok: false,
       reason: 'empty',
     });
+  });
+
+  it('ServerUploadView：<input accept> 放行 HEIC 与 8 种 RAW，JPEG 渲染 <img> 而 HEIC/RAW 渲染格式徽标无破图', () => {
+    const file = new Blob(['x'], { type: 'application/octet-stream' }) as File;
+    const html = renderToStaticMarkup(
+      createElement(ServerUploadView, {
+        queue: [
+          {
+            id: 'q-jpg',
+            file,
+            fileName: 'sunset.jpg',
+            bytes: 4096,
+            mime: 'image/jpeg',
+            previewUrl: 'blob:https://example.com/jpeg-1',
+            status: 'queued',
+            uploadedChunks: 0,
+            totalChunks: 1,
+            retryable: true,
+          },
+          {
+            id: 'q-heic',
+            file,
+            fileName: 'iphone.heic',
+            bytes: 8192,
+            mime: 'image/heic',
+            previewUrl: null,
+            status: 'queued',
+            uploadedChunks: 0,
+            totalChunks: 1,
+            retryable: true,
+          },
+          {
+            id: 'q-cr3',
+            file,
+            fileName: 'canon.cr3',
+            bytes: 16384,
+            mime: 'image/x-canon-cr3',
+            previewUrl: null,
+            status: 'queued',
+            uploadedChunks: 0,
+            totalChunks: 1,
+            retryable: true,
+          },
+          {
+            id: 'q-nef',
+            file,
+            fileName: 'nikon.nef',
+            bytes: 16384,
+            mime: 'image/x-nikon-nef',
+            previewUrl: 'blob:https://example.com/should-ignore-raw',
+            status: 'queued',
+            uploadedChunks: 0,
+            totalChunks: 1,
+            retryable: true,
+          },
+        ],
+        dragging: false,
+        uploading: false,
+        onDragOverChange: NOOP,
+        onAddFiles: NOOP,
+        onStartUpload: NOOP,
+        onRetryFailed: NOOP,
+        onClearDone: NOOP,
+        onRemoveItem: NOOP,
+      }),
+    );
+
+    const acceptMatch = /accept="([^"]+)"/.exec(html);
+    expect(acceptMatch).not.toBeNull();
+    const acceptList = (acceptMatch?.[1] ?? '').split(',');
+    for (const token of [
+      '.heic',
+      '.heif',
+      '.dng',
+      '.cr2',
+      '.cr3',
+      '.nef',
+      '.arw',
+      '.raf',
+      '.orf',
+      '.rw2',
+      'image/heic',
+      'image/heif',
+    ]) {
+      expect(acceptList).toContain(token);
+    }
+
+    expect(html).toContain('<img alt="" src="blob:https://example.com/jpeg-1"/>');
+    expect(html.match(/<img\b/g)).toHaveLength(1);
+    expect(html).toContain('data-psb="upload-thumb-format-badge"');
+    expect(html).toContain('>HEIC</span>');
+    expect(html).toContain('>CR3</span>');
+    expect(html).toContain('>NEF</span>');
   });
 
   it('ServerUploadView 渲染队列状态、秒传提示与重试/清空按钮', () => {

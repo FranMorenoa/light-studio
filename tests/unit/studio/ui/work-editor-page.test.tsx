@@ -256,6 +256,29 @@ describe('WorkEditorView 就绪态', () => {
     });
     expect(dirtyFields).toContain('data-state="dirty"');
   });
+
+  it('照片信息友好展示 TIFF / HEIC 及全部 8 种相机 RAW 格式名', () => {
+    const cases: ReadonlyArray<readonly [string, string]> = [
+      ['image/tiff', 'TIFF'],
+      ['image/heic', 'HEIC'],
+      ['image/x-adobe-dng', 'DNG (RAW)'],
+      ['image/x-canon-cr2', 'Canon CR2'],
+      ['image/x-canon-cr3', 'Canon CR3'],
+      ['image/x-nikon-nef', 'Nikon NEF'],
+      ['image/x-sony-arw', 'Sony ARW'],
+      ['image/x-fuji-raf', 'Fujifilm RAF'],
+      ['image/x-olympus-orf', 'Olympus ORF'],
+      ['image/x-panasonic-rw2', 'Panasonic RW2'],
+    ];
+    for (const [mime, expectedLabel] of cases) {
+      const html = renderView(CLEAN, 'zh-CN', {
+        ...MEDIA,
+        photo: { ...MEDIA.photo!, mime },
+      });
+      expect(html, mime).toContain(expectedLabel);
+      expect(html, mime).not.toContain(`>${mime}<`);
+    }
+  });
 });
 
 describe('WorkEditorView 读取失败与语言', () => {

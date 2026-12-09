@@ -1,14 +1,23 @@
-import { stat } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 
 import sharp, { type Metadata } from 'sharp';
 
 import { MEDIA_ERROR_CODES, MediaError, asMediaError } from './errors.js';
+import { inspectIsobmffBrand, readHeicMeta } from './heic.js';
+import { detectRawFormat, extractRawPreview } from './raw.js';
 
 /**
- * 输入图片格式。与 `docs/specs/data-model.md` §4 的 `Asset.mime` 一一对应：
- * 只接受 jpeg / png / webp / tiff / heic，其余（gif、svg、raw…）显式不支持。
+ * 受支持的相机 RAW 格式标识符（ADR-0098 / D-295）。
  */
-export type ImageFormat = 'jpeg' | 'png' | 'webp' | 'tiff' | 'heic';
+export const RAW_IMAGE_FORMATS = ['dng', 'cr2', 'cr3', 'nef', 'arw', 'raf', 'orf', 'rw2'] as const;
+
+export type RawImageFormat = (typeof RAW_IMAGE_FORMATS)[number];
+
+/**
+ * 输入图片格式。与 `docs/specs/data-model.md` §4 及 §13（ADR-0098）的 `Asset.mime` 一一对应：
+ * 支持 jpeg / png / webp / tiff / heic 与 8 种相机 RAW，其余（gif、svg、avif…）显式不支持。
+ */
+export type ImageFormat = 'jpeg' | 'png' | 'webp' | 'tiff' | 'heic' | RawImageFormat;
 
 /** EXIF 方向值 1–8（5–8 表示存储宽高与显示宽高互换）。 */
 export type Orientation = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
@@ -104,9 +113,65 @@ export async function readImageMeta(absPath: string): Promise<ImageMeta> {
     );
   }
 
+  let fileBytes: Buffer;
+  try {
+    fileBytes = await readFile(absPath);
+  } catch (error) {
+    throw asMediaError(error, MEDIA_ERROR_CODES.ioFailed, `读取文件失败（${absPath}）`, absPath);
+  }
+
+  const isobmffBrand = inspectIsobmffBrand(fileBytes);
+  if (isobmffBrand === 'avif') {
+    throw new MediaError(
+      MEDIA_ERROR_CODES.unsupportedFormat,
+      `不支持的图片格式：avif（${absPath}）`,
+      {
+        path: absPath,
+      },
+    );
+  }
+  if (isobmffBrand === 'heic') {
+    const heic = readHeicMeta(fileBytes, absPath);
+    return {
+      absPath,
+      format: 'heic',
+      width: heic.width,
+      height: heic.height,
+      storageWidth: heic.width,
+      storageHeight: heic.height,
+      orientation: 1,
+      hasAlpha: heic.hasAlpha,
+      space: 'srgb',
+      hasExif: heic.hasExif,
+      bytes,
+    };
+  }
+
+  const rawFormat = detectRawFormat(fileBytes, absPath);
+  if (rawFormat !== null) {
+    const preview = await extractRawPreview(fileBytes, rawFormat, absPath);
+    const orientation: Orientation =
+      preview.previewOrientation !== 1 ? preview.previewOrientation : preview.containerOrientation;
+    const width = orientation >= 5 ? preview.previewHeight : preview.previewWidth;
+    const height = orientation >= 5 ? preview.previewWidth : preview.previewHeight;
+    return {
+      absPath,
+      format: rawFormat,
+      width,
+      height,
+      storageWidth: preview.previewWidth,
+      storageHeight: preview.previewHeight,
+      orientation,
+      hasAlpha: false,
+      space: preview.space ?? 'srgb',
+      hasExif: preview.hasExif,
+      bytes,
+    };
+  }
+
   let metadata: Metadata;
   try {
-    metadata = await sharp(absPath).metadata();
+    metadata = await sharp(fileBytes).metadata();
   } catch (error) {
     throw mapSharpReadError(error, absPath);
   }

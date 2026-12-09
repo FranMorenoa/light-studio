@@ -111,16 +111,34 @@ const IMPORTABLE_EXTENSIONS: ReadonlySet<string> = new Set([
   '.webp',
   '.tiff',
   '.tif',
+  '.heic',
+  '.heif',
+  '.dng',
+  '.cr2',
+  '.cr3',
+  '.nef',
+  '.arw',
+  '.raf',
+  '.orf',
+  '.rw2',
   '.avif',
 ]);
 
-/** `Asset.mime` 的枚举值（data-model.md §4）；键是 readImageMeta 的 ImageFormat。 */
+/** `Asset.mime` 的枚举值（data-model.md §4 及 §13）；键是 readImageMeta 的 ImageFormat。 */
 const FORMAT_MIME: Readonly<Record<ImageMeta['format'], Asset['mime']>> = {
   jpeg: 'image/jpeg',
   png: 'image/png',
   webp: 'image/webp',
   tiff: 'image/tiff',
   heic: 'image/heic',
+  dng: 'image/x-adobe-dng',
+  cr2: 'image/x-canon-cr2',
+  cr3: 'image/x-canon-cr3',
+  nef: 'image/x-nikon-nef',
+  arw: 'image/x-sony-arw',
+  raf: 'image/x-fuji-raf',
+  orf: 'image/x-olympus-orf',
+  rw2: 'image/x-panasonic-rw2',
 };
 
 /** 扫描只看直接子文件：候选来源是「一个拍摄批次 / 一个导出文件夹」，不递归。 */

@@ -1,5 +1,9 @@
+import { readFile } from 'node:fs/promises';
+
 import exifr from 'exifr';
 import sharp from 'sharp';
+
+import { detectRawFormat, extractRawExifBuffers } from './raw.js';
 
 /**
  * 相机 EXIF 摘要（与 `@psb/core-schema` 的 `ExifSummary` 结构保持一致；
@@ -255,33 +259,102 @@ export function buildExifParamItems(exif: ExifSummary): ExifParamItem[] {
   return items;
 }
 
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isGpsFieldName(key: string): boolean {
+  const lower = key.toLowerCase();
+  return (
+    lower.startsWith('gps') || lower === 'latitude' || lower === 'longitude' || lower === 'altitude'
+  );
+}
+
+function mergeCameraTags(target: Record<string, unknown>, source: Record<string, unknown>): void {
+  for (const [key, value] of Object.entries(source)) {
+    if (value === undefined || isGpsFieldName(key) || target[key] !== undefined) {
+      continue;
+    }
+    target[key] = value;
+  }
+}
+
+function hasCompleteCameraTags(tags: Record<string, unknown>): boolean {
+  const hasCamera = tags['Make'] !== undefined || tags['Model'] !== undefined;
+  const hasLens = tags['LensModel'] !== undefined;
+  const hasFocal =
+    tags['FocalLength'] !== undefined || tags['FocalLengthIn35mmFormat'] !== undefined;
+  const hasAperture = tags['FNumber'] !== undefined || tags['ApertureValue'] !== undefined;
+  const hasShutter = tags['ExposureTime'] !== undefined || tags['ShutterSpeedValue'] !== undefined;
+  const hasIso =
+    tags['ISO'] !== undefined ||
+    tags['ISOSpeedRatings'] !== undefined ||
+    tags['PhotographicSensitivity'] !== undefined;
+  return hasCamera && hasLens && hasFocal && hasAperture && hasShutter && hasIso;
+}
+
 async function parseRawExifTags(absPath: string): Promise<Record<string, unknown> | null> {
+  const merged: Record<string, unknown> = {};
+
   try {
     const direct: unknown = await exifr.parse(absPath, EXIFR_PARSE_OPTIONS);
-    if (typeof direct === 'object' && direct !== null && !Array.isArray(direct)) {
-      return direct as Record<string, unknown>;
+    if (isPlainRecord(direct)) {
+      mergeCameraTags(merged, direct);
+    }
+  } catch {
+    // 某些容器（CR3 / RAF / ORF / RW2 / WebP）不被 exifr 文件嗅探直接识别，继续走下方回退。
+  }
+
+  if (hasCompleteCameraTags(merged)) {
+    return merged;
+  }
+
+  let bytes: Buffer;
+  try {
+    bytes = await readFile(absPath);
+  } catch {
+    return Object.keys(merged).length > 0 ? merged : null;
+  }
+
+  const rawFormat = detectRawFormat(bytes, absPath);
+  if (rawFormat !== null) {
+    const buffers = extractRawExifBuffers(bytes, rawFormat);
+    for (const buf of buffers) {
+      try {
+        const parsed: unknown = await exifr.parse(buf, EXIFR_PARSE_OPTIONS);
+        if (isPlainRecord(parsed)) {
+          mergeCameraTags(merged, parsed);
+        }
+      } catch {
+        // 单个片段解析失败不影响后续备用预览 JPEG。
+      }
+    }
+    return Object.keys(merged).length > 0 ? merged : null;
+  }
+
+  if (Object.keys(merged).length > 0) {
+    return merged;
+  }
+
+  // WebP 等容器不直接受 exifr 文件解析器识别；回退读取 sharp 暴露的原始 EXIF 块再交 exifr 解析。
+  try {
+    const metadata = await sharp(bytes).metadata();
+    const raw = metadata.exif;
+    if (raw === undefined || raw.byteLength === 0) {
+      return null;
+    }
+    const tiffSlice =
+      raw.byteLength >= 6 && raw.subarray(0, 6).toString('ascii') === 'Exif\0\0'
+        ? raw.subarray(6)
+        : raw;
+    const parsed: unknown = await exifr.parse(tiffSlice, EXIFR_PARSE_OPTIONS);
+    if (isPlainRecord(parsed)) {
+      mergeCameraTags(merged, parsed);
+      return Object.keys(merged).length > 0 ? merged : null;
     }
     return null;
   } catch {
-    // WebP 等容器不直接受 exifr 文件解析器识别；回退读取 sharp 暴露的原始 EXIF 块再交 exifr 解析。
-    try {
-      const metadata = await sharp(absPath).metadata();
-      const raw = metadata.exif;
-      if (raw === undefined || raw.byteLength === 0) {
-        return null;
-      }
-      const tiffSlice =
-        raw.byteLength >= 6 && raw.subarray(0, 6).toString('ascii') === 'Exif\0\0'
-          ? raw.subarray(6)
-          : raw;
-      const parsed: unknown = await exifr.parse(tiffSlice, EXIFR_PARSE_OPTIONS);
-      if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {
-        return parsed as Record<string, unknown>;
-      }
-      return null;
-    } catch {
-      return null;
-    }
+    return null;
   }
 }
 

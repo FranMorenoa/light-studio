@@ -11,12 +11,17 @@
  * 鉴权与来路门在路由分发之前（auth.ts），本文件不重复判定。
  */
 
-import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve, sep } from 'node:path';
 
 import { AssetSchema, type Asset } from '@psb/core-schema';
-import { VARIANT_ENCODER_VERSION, renderVariants, type VariantPlan } from '@psb/media';
+import {
+  VARIANT_ENCODER_VERSION,
+  readImageMeta,
+  renderVariants,
+  type VariantPlan,
+} from '@psb/media';
 import { assetsIndexFilePath, publicDirPath } from '@psb/project-io';
 
 import { failureOf, ioFailure } from './state.js';
@@ -128,6 +133,13 @@ export async function readAssetImage(
     };
   }
 
+  if (isNonBrowserRenderableMime(asset.mime)) {
+    const renderedFallback = await renderAssetWebpFallback(root, asset, width);
+    if (renderedFallback !== null) {
+      return renderedFallback;
+    }
+  }
+
   const original = await readOriginal(root, asset);
   if (!original.ok) {
     return original;
@@ -236,9 +248,8 @@ async function findVariant(
 }
 
 async function readOriginal(root: string, asset: Asset): Promise<MediaResult<Buffer>> {
-  const base = resolve(root);
-  const target = resolve(base, asset.originalPath);
-  if (target !== base && !target.startsWith(base + sep)) {
+  const target = resolveOriginalPath(root, asset);
+  if (target === null) {
     return notFound('content/assets.json');
   }
   try {
@@ -248,6 +259,83 @@ async function readOriginal(root: string, asset: Asset): Promise<MediaResult<Buf
       return notFound(asset.originalPath);
     }
     return ioFailure(error);
+  }
+}
+
+function resolveOriginalPath(root: string, asset: Asset): string | null {
+  const base = resolve(root);
+  const target = resolve(base, asset.originalPath);
+  if (target !== base && !target.startsWith(base + sep)) {
+    return null;
+  }
+  return target;
+}
+
+function isNonBrowserRenderableMime(mime: string): boolean {
+  return mime === 'image/heic' || mime === 'image/tiff' || mime.startsWith('image/x-');
+}
+
+/**
+ * 浏览器不可直渲格式（HEIC / TIFF / 相机 RAW）在缺少派生图时按需临时生成单档 WebP 回退。
+ * 原件不存在先返回 `not-found`；编码/解码失败时返回 `null` 由外层回退 `readOriginal`。
+ */
+async function renderAssetWebpFallback(
+  root: string,
+  asset: Asset,
+  width: ImageWidth,
+): Promise<MediaResult<BinaryPayload> | null> {
+  const target = resolveOriginalPath(root, asset);
+  if (target === null) {
+    return notFound('content/assets.json');
+  }
+  try {
+    const info = await stat(target);
+    if (!info.isFile()) {
+      return notFound(asset.originalPath);
+    }
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      return notFound(asset.originalPath);
+    }
+    return ioFailure(error);
+  }
+
+  let dir: string | null = null;
+  try {
+    const meta = await readImageMeta(target);
+    const renderWidth = Math.max(1, Math.min(width, Math.floor(meta.width)));
+    const plan: VariantPlan = {
+      sourceWidth: meta.width,
+      sourceHeight: meta.height,
+      widths: [renderWidth],
+      formats: ['webp'],
+      maxWidth: renderWidth,
+      encoderVersion: VARIANT_ENCODER_VERSION,
+    };
+    dir = await mkdtemp(join(tmpdir(), 'psb-asset-fallback-'));
+    const rendered = await renderVariants(
+      { absPath: target, sha256: asset.sha256, outDir: dir, naming: 'public' },
+      plan,
+    );
+    const variant = rendered.variants[0];
+    if (variant === undefined) {
+      return null;
+    }
+    return {
+      ok: true,
+      value: {
+        bytes: await readFile(variant.path),
+        contentType: 'image/webp',
+        cacheControl: IMAGE_CACHE_CONTROL,
+        etag: `"${asset.sha256}-${String(width)}-fallback"`,
+      },
+    };
+  } catch {
+    return null;
+  } finally {
+    if (dir !== null) {
+      await rm(dir, { recursive: true, force: true }).catch(() => undefined);
+    }
   }
 }
 

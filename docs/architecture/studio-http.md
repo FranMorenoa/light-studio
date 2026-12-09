@@ -129,9 +129,9 @@
 | `POST` | `/api/auth/login` | `{ password: string }` | `{ authenticated: true }`（校验可信 `X-Real-IP`：单 IP 连续失败 `5` 次或全局连续失败 `15` 次均锁定 `15` 分钟，触发限流返回 `lockRetryAfterSec`；比对使用 `crypto.timingSafeEqual`） |
 | `POST` | `/api/auth/logout` | `{}` | `{ authenticated: false }`（立即吊销服务端会话并下发 `Max-Age=0` 清除 `psb_session`） |
 | `POST` | `/api/server/init-site` | `{ name: string, author?: string, siteTemplate?: string }` | `{ root, siteName, siteTemplate, createdCount }`（已登录后在空目录或仅含 `.studio/` 的目录下用官方搭配建站并自动 `open`；`siteTemplate` 白名单含 6 套官方整站搭配与 `blank`；目录已含站点回 `project-already-initialized`，非空杂乱回 `target-not-empty`） |
-| `POST` | `/api/upload/init` | `{ fileName, bytes, mime, totalChunks, chunkSize, sha256? }` | `{ status?: 'ready', uploadId, chunkSize, maxConcurrency }` 或 `{ status: 'duplicate', existingAssetId }`（校验允许扩展名/MIME、默认单文件上限 `100 MiB`、存储配额与空间余量，创建 `.studio/uploads/<uploadId>/meta.json`） |
+| `POST` | `/api/upload/init` | `{ fileName, bytes, mime, totalChunks, chunkSize, sha256? }` | `{ status?: 'ready', uploadId, chunkSize, maxConcurrency }` 或 `{ status: 'duplicate', existingAssetId }`（校验允许扩展名/MIME：`.jpg`/`.jpeg`/`.png`/`.webp`/`.tif`/`.tiff`/`.heic`/`.heif` 及 `.dng`/`.cr2`/`.cr3`/`.nef`/`.arw`/`.raf`/`.orf`/`.rw2`，默认单文件上限 `100 MiB`、存储配额与空间余量，创建 `.studio/uploads/<uploadId>/meta.json`） |
 | `PUT` | `/api/upload/:uploadId/chunk/:index` | 二进制分片流（`application/octet-stream`） | `{ index, bytes }`（经独立四重 CSRF 守卫 `respondBinaryChunkWrite`：`PUT` 非简单方法 + `Sec-Fetch-Site` 为 `same-origin`/`none` + `Origin` 严格匹配 `PSB_ADMIN_ORIGIN` + 有效会话与活跃 `uploadId`；流式写盘，严禁整图入内存） |
-| `POST` | `/api/upload/:uploadId/commit` | `{ createWorks?: boolean }` | `{ assetId, sha256, originalPath, workId }`（`workId: string \| null`；核验全部分片与 `sha256`，经 `@psb/media` `readImageMeta` 真解码与 `exifr` 提取后在 `.lock` 内走标准 `applyImport` 入库并触发后台派生，无论成败清理临时分片目录） |
+| `POST` | `/api/upload/:uploadId/commit` | `{ createWorks?: boolean }` | `{ assetId, sha256, originalPath, workId }`（`workId: string \| null`；核验全部分片与 `sha256`，经 `@psb/media` 真解码/提取合法内嵌预览校验及 `exifr` 提取（无 GPS 经纬度）后在 `.lock` 内走标准 `applyImport` 入库并触发后台派生，无论成败清理临时分片目录） |
 | `POST` | `/api/publish/rollback` | `{ targetPublishId?: string }` | `{ publishId, previousPublishId, rolledBackAt, retainedReleases }`（`previousPublishId: string \| null`、`retainedReleases: string[]`；原子切换 `PSB_WEB_ROOT/current` 至保留的最近 `K` 版历史之一，默认 `K=3`） |
 | `POST` | `/api/backup/archive` | `{ includeGit?: boolean }` | 流式下载 `.tar.gz`（`Content-Disposition: attachment; filename="psb-project-backup-<stamp>.tar.gz"`，元信息投影 `BackupArchivePayload = { fileName, bytes, createdAt }`；包含完整项目目录 `project.json`、`content/`、`assets/originals/`、`.git/`、`blocks/`；与仅打包 `dist/` 的 `POST /api/export` 严格区分） |
 | `POST` | `/api/backup/restore/init` | `{ fileName, bytes, totalChunks, chunkSize, sha256?, confirmReplace? }` | `{ restoreId, chunkSize, maxConcurrency }`（校验压缩包上限、磁盘可用空间与既有项目覆盖确认门 `confirm-replace-required`，于 `.studio/restore-uploads/<restoreId>/` 建分片会话） |
@@ -147,3 +147,7 @@
 3. `POST /api/import/scan`
 4. `POST /api/import/apply`
 5. `GET /api/import/thumb/:sha`
+
+### 6.4 HEIC 与相机 RAW 轻量上传及预览约定（ADR-0098 / D-295～D-296）
+
+- 桌面扫描导入、自托管 3 步断点分片上传与前端文件选择框同步放行 `HEIC`（`.heic`/`.heif` → `image/heic`）与 8 种相机 `RAW`（`.dng`/`.cr2`/`.cr3`/`.nef`/`.arw`/`.raf`/`.orf`/`.rw2` → `image/x-*`），同时在 `/api/asset/:id/image` 缺少派生图且原件 `mime` 为浏览器不可直渲格式（`image/heic`、`image/tiff`、`image/x-*`）时按需生成临时 WebP 回退返回，确保缩略图与详情大图可读。

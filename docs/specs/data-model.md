@@ -3,13 +3,14 @@ title: 数据模型
 summary: 摄影建站工具的实体、字段、不变量与 open questions（G-01）
 status: frozen
 frozen: 2026-10-18
-updated: 2026-12-08
+updated: 2026-12-09
 sources:
   - E:\project\code\lnsylight-planning\docs\plans\2026-10-07-摄影建站工具PRD初稿.md
   - E:\project\code\lnsylight-planning\docs\product\photography-site-builder\MODULES.md
   - docs/specs/project-layout.md
   - docs/specs/build-output.md
   - docs/adr/0095-stage4-data-model-and-bindings.md
+  - docs/adr/0098-heic-and-raw-lightweight-import.md
 ---
 
 > **已冻结 2026-10-18**。上级决策见 `docs/ARCHITECTURE.md` 的 D-001～D-035；本文件已无待确认项。冻结后任何改动必须开 ADR（`docs/adr/`），不得就地改。
@@ -490,3 +491,22 @@ blockLink?: LinkTarget;
 ### 12.6 `SiteManifestV2.renderContractVersion`
 
 `SiteManifestV2Schema.renderContractVersion` 放宽为 `3 | 4`，支持 Render Contract v3 既有站点与 Render Contract v4 新版块并存构建。
+
+---
+
+## 13. 相机 RAW 轻量导入与 MIME 扩展（ADR-0098）
+
+本节由 [ADR-0098](../adr/0098-heic-and-raw-lightweight-import.md)（`D-294`～`D-296`）授权，在不破坏 §4 原有五项基础图片 MIME 的前提下，将 `AssetSchema.mime` 封闭枚举由 5 项扩展至 13 项，纳入 8 种主流相机 RAW 格式以支持「原片字节留档 + 内嵌高清预览快速派生」的轻量导入：
+
+| 格式 | `Asset.mime` | 扩展名 | 轻量快解策略 |
+| --- | --- | --- | --- |
+| Adobe DNG | `image/x-adobe-dng` | `.dng` | 原件留档，提取最高分辨率内嵌 JPEG 预览 + EXIF（`location: null`） |
+| Canon CR2 | `image/x-canon-cr2` | `.cr2` | 同上 |
+| Canon CR3 | `image/x-canon-cr3` | `.cr3` | 原件留档，提取 `PRVW`/`moov` 预览帧 + `CMT1`/`CMT2` EXIF（跳过 `CMT4` GPS） |
+| Nikon NEF | `image/x-nikon-nef` | `.nef` | 原件留档，提取最高分辨率内嵌 JPEG 预览 + EXIF（`location: null`） |
+| Sony ARW | `image/x-sony-arw` | `.arw` | 同上 |
+| Fujifilm RAF | `image/x-fuji-raf` | `.raf` | 同上 |
+| Olympus ORF | `image/x-olympus-orf` | `.orf` | 同上（支持 `IIRO`/`IIRS`/`MMOR` 头部） |
+| Panasonic RW2 | `image/x-panasonic-rw2` | `.rw2` | 同上（支持 `IIU\0` 头部与 `0x002E` 预览） |
+
+说明：`image/heic`（`.heic`/`.heif`）仍在 §4 既有枚举之内，由 `libheif-js` 执行完整像素解码；`image/avif` 与 `image/gif` 等非相机原片格式继续维持不支持边界。

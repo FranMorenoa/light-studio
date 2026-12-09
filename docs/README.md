@@ -131,6 +131,7 @@ status: living
 - [ADR-0095 Stage 4 数据模型、内容绑定与全站外观扩展](adr/0095-stage4-data-model-and-bindings.md) —— 登记 D-286～D-288：新增全站五字段主题 SiteTheme（并解锁 POST /api/save 对 site.theme 的保存）、Asset.locationName 与四级图文绑定扩展（sortBy/limit/expand/itemOverrides/link.role/text.format）、PageLayout.pageHeading 与 BlockInstance 通用表面/接缝/滚动转场/整区点击字段
 - [ADR-0096 Render Contract v4：静态参数、主题令牌、32 章头与跨块通用滚动转场](adr/0096-render-contract-v4-and-site-chrome.md) —— 登记 D-289～D-291：Render Contract v4（兼容 v3/v4 双清单）、ParamsNode UI 元数据、三类容量门槛、轻富文本白名单、四级图注装配、32 章头与 8 套按钮令牌注入、无诊断 code 膨胀的编辑护栏（保持 62 条冻结码）以及跨块三段式滚动转场引擎
 - [ADR-0097 个人自托管单人服务器后台模式与部署契约](adr/0097-self-hosted-single-admin-mode.md) —— 登记 D-292～D-293：锁定「111」自托管单人服务器模式（同域 /admin/ + /api/*、首次网页引导设密、scryptSync 会话与四重 CSRF 分片上传、PSB_WEB_ROOT 原子发布与 K=3 回退、整站归档备份、5 类桌面专属路由禁用），以及 Studio Vite 双基路径构建与 sideEffects 样式保留验证契约
+- [ADR-0098 苹果 HEIC 完整解码与相机 RAW 轻量快解导入](adr/0098-heic-and-raw-lightweight-import.md) —— 登记 D-294～D-296：准入 libheif-js@1.23.7 解决预编译 sharp 缺 HEVC 解码器的断口、纯 TS 轻量提取 8 种主流相机 RAW 内嵌高清预览与扩展 Asset.mime 枚举，以及 HEIC/RAW EXIF 补扫、GPS 严格脱敏与全入口放行契约
 
 ## 开发与发布（dev/）
 

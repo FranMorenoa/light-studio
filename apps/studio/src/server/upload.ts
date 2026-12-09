@@ -11,11 +11,20 @@
  */
 
 import { randomBytes } from 'node:crypto';
-import { mkdir, readdir, rm, stat } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, rm, stat } from 'node:fs/promises';
 import type { IncomingMessage } from 'node:http';
+import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 
-import { readImageMeta, type ImageMeta } from '@psb/media';
+import {
+  MediaError,
+  RAW_IMAGE_FORMATS,
+  VARIANT_ENCODER_VERSION,
+  readImageMeta,
+  renderVariants,
+  type ImageMeta,
+  type VariantPlan,
+} from '@psb/media';
 
 import {
   DEFAULT_ORPHAN_MAX_AGE_MS,
@@ -39,6 +48,7 @@ import {
   findVerifiedIndexedAssetBySha,
   scheduleVariantCompletion,
   titleFromFileName,
+  type ImportApplyValue,
   type ImportDeps,
   type ImportResult,
 } from './import.js';
@@ -59,9 +69,43 @@ const ALLOWED_EXT_MIME = new Map<string, string>([
   ['.webp', 'image/webp'],
   ['.tiff', 'image/tiff'],
   ['.tif', 'image/tiff'],
+  ['.heic', 'image/heic'],
+  ['.heif', 'image/heic'],
+  ['.dng', 'image/x-adobe-dng'],
+  ['.cr2', 'image/x-canon-cr2'],
+  ['.cr3', 'image/x-canon-cr3'],
+  ['.nef', 'image/x-nikon-nef'],
+  ['.arw', 'image/x-sony-arw'],
+  ['.raf', 'image/x-fuji-raf'],
+  ['.orf', 'image/x-olympus-orf'],
+  ['.rw2', 'image/x-panasonic-rw2'],
 ]);
 
-const ALLOWED_DECODED_FORMATS = new Set<ImageMeta['format']>(['jpeg', 'png', 'webp', 'tiff']);
+const RAW_FORMAT_SET = new Set<string>(RAW_IMAGE_FORMATS);
+
+const ALLOWED_DECODED_FORMATS = new Set<ImageMeta['format']>([
+  'jpeg',
+  'png',
+  'webp',
+  'tiff',
+  'heic',
+  ...RAW_IMAGE_FORMATS,
+]);
+
+const VERIFY_DECODE_WIDTH = 128;
+
+function isMediaDecodeFailure(failure: ImportResult<unknown>): boolean {
+  if (failure.ok || failure.errorKind !== 'env') {
+    return false;
+  }
+  const detail = failure.params?.['stderrTail'];
+  if (typeof detail !== 'string') {
+    return false;
+  }
+  return /无法解码图片|不支持的图片格式|派生图失败|unsupported image format|corrupt|hevc|libheif|libde255/iu.test(
+    detail,
+  );
+}
 
 interface UploadSessionMeta {
   readonly version: 1;
@@ -182,7 +226,7 @@ export class UploadManager {
     if (expectedMime === undefined) {
       return usageFailureOf(
         'fileName',
-        '支持扩展名 .jpg / .jpeg / .png / .webp / .tiff / .tif',
+        '支持扩展名 .jpg / .jpeg / .png / .webp / .tiff / .tif / .heic / .heif / .dng / .cr2 / .cr3 / .nef / .arw / .raf / .orf / .rw2',
         fileName,
       );
     }
@@ -404,17 +448,79 @@ export class UploadManager {
         });
       }
 
+      // 3.5. 非原生/容器复合格式额外实测可解码出缩略像素（防损坏 HEVC 码流或无预览 RAW 落盘）
+      if (
+        decodedMeta.format === 'heic' ||
+        decodedMeta.format === 'tiff' ||
+        RAW_FORMAT_SET.has(decodedMeta.format)
+      ) {
+        let verifyDir: string | null = null;
+        try {
+          if (decodedMeta.width <= 0 || decodedMeta.height <= 0) {
+            throw new Error('invalid image dimensions');
+          }
+          const verifyWidth = Math.max(
+            1,
+            Math.min(Math.floor(decodedMeta.width), VERIFY_DECODE_WIDTH),
+          );
+          const verifyPlan: VariantPlan = {
+            sourceWidth: decodedMeta.width,
+            sourceHeight: decodedMeta.height,
+            widths: [verifyWidth],
+            formats: ['webp'],
+            maxWidth: verifyWidth,
+            encoderVersion: VARIANT_ENCODER_VERSION,
+          };
+          verifyDir = await mkdtemp(join(tmpdir(), 'psb-upload-verify-'));
+          await renderVariants(
+            {
+              absPath: assembledPath,
+              sha256: actualSha256,
+              outDir: verifyDir,
+              naming: 'public',
+            },
+            verifyPlan,
+          );
+        } catch {
+          return failureOf({
+            errorKind: 'precondition',
+            precondition: { reason: 'invalid-image' },
+          });
+        } finally {
+          if (verifyDir !== null) {
+            await rm(verifyDir, { recursive: true, force: true }).catch(() => undefined);
+          }
+        }
+      }
+
       // 4. 在 `.lock` 内走标准 `applyImport` 同款入库逻辑（含 EXIF 提取与隔离 Git 记录）
-      const applied = await applyImport(
-        root,
-        {
-          directory: sessionDir,
-          files: [assembledFileName],
-          titleOverrides: new Map([[assembledPath, titleFromFileName(meta.fileName)]]),
-        },
-        importDeps,
-      );
+      let applied: ImportResult<ImportApplyValue>;
+      try {
+        applied = await applyImport(
+          root,
+          {
+            directory: sessionDir,
+            files: [assembledFileName],
+            titleOverrides: new Map([[assembledPath, titleFromFileName(meta.fileName)]]),
+          },
+          importDeps,
+        );
+      } catch (error) {
+        if (error instanceof MediaError) {
+          return failureOf({
+            errorKind: 'precondition',
+            precondition: { reason: 'invalid-image' },
+          });
+        }
+        return ioFailure(error);
+      }
       if (!applied.ok) {
+        if (isMediaDecodeFailure(applied)) {
+          return failureOf({
+            errorKind: 'precondition',
+            precondition: { reason: 'invalid-image' },
+          });
+        }
         return applied;
       }
       const imported = applied.value.imported[0];
