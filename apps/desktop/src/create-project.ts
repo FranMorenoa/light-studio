@@ -71,6 +71,11 @@ export interface InitInvocation {
 export interface InitInvocationInput {
   readonly root: string;
   readonly siteTemplate?: string;
+  readonly name?: string;
+  readonly author?: string;
+  readonly sourceLocale?: string;
+  readonly locales?: readonly string[];
+  readonly assetsDir?: string;
   readonly packaged: boolean;
   readonly resourcesPath: string;
   readonly repoRoot: string;
@@ -132,21 +137,54 @@ export interface InitEnvelopeSummary {
  * 目标目录形态。`existing-project` 与 `non-empty` 分开：前者引导用户改走
  * 「打开站点」，后者提示换一个空文件夹。
  */
-export async function inspectNewSiteTarget(root: string): Promise<NewSiteTargetState> {
+export interface NewSiteDirectoryInspection {
+  readonly state: NewSiteTargetState;
+  readonly entryCount: number;
+  readonly siteName?: string;
+}
+
+export async function inspectNewSiteDirectoryInfo(
+  root: string,
+): Promise<NewSiteDirectoryInspection> {
   let info;
   try {
     info = await stat(root);
   } catch {
-    return 'missing';
+    return { state: 'missing', entryCount: 0 };
   }
   if (!info.isDirectory()) {
-    return 'not-directory';
+    return { state: 'not-directory', entryCount: 0 };
   }
   const entries = await readdir(root);
   if (entries.length === 0) {
-    return 'empty';
+    return { state: 'empty', entryCount: 0 };
   }
-  return existsSync(join(root, 'project.json')) ? 'existing-project' : 'non-empty';
+  const projectJsonPath = join(root, 'project.json');
+  if (existsSync(projectJsonPath)) {
+    let siteName: string | undefined;
+    try {
+      const parsed = JSON.parse(await readFile(projectJsonPath, 'utf8')) as Record<string, unknown>;
+      const site = parsed['site'];
+      if (typeof site === 'object' && site !== null) {
+        const rawName = (site as Record<string, unknown>)['name'];
+        if (typeof rawName === 'string' && rawName.trim().length > 0) {
+          siteName = rawName.trim();
+        }
+      }
+    } catch {
+      // ignore malformed project.json when only probing directory title
+    }
+    return {
+      state: 'existing-project',
+      entryCount: entries.length,
+      ...(siteName !== undefined ? { siteName } : {}),
+    };
+  }
+  return { state: 'non-empty', entryCount: entries.length };
+}
+
+export async function inspectNewSiteTarget(root: string): Promise<NewSiteTargetState> {
+  return (await inspectNewSiteDirectoryInfo(root)).state;
 }
 
 /**
@@ -175,7 +213,7 @@ const EXTERNAL_GIT_ENV_KEYS = [
 ] as const;
 
 /** 复制 `process.env` 并剔除外部 Git 定位/身份变量；其余变量原样保留。 */
-function sanitizedSpawnEnv(): Record<string, string | undefined> {
+export function sanitizedSpawnEnv(): Record<string, string | undefined> {
   const env: Record<string, string | undefined> = { ...process.env };
   for (const key of EXTERNAL_GIT_ENV_KEYS) {
     delete env[key];
@@ -218,12 +256,28 @@ export function resolveDesktopGit(input: {
  * 系统 Node，也不需要 pnpm。
  */
 export function buildInitInvocation(input: InitInvocationInput): InitInvocation {
-  const name = basename(input.root);
+  const trimmedName = input.name?.trim();
+  const name =
+    trimmedName !== undefined && trimmedName.length > 0 ? trimmedName : basename(input.root);
+  const trimmedAuthor = input.author?.trim();
+  const trimmedSourceLocale = input.sourceLocale?.trim();
+  const normalizedLocales = input.locales?.map((l) => l.trim()).filter((l) => l.length > 0);
+  const trimmedAssetsDir = input.assetsDir?.trim();
   const initArgs = [
     'init',
     '--root',
     input.root,
     ...(name === '' ? [] : ['--name', name]),
+    ...(trimmedAuthor !== undefined && trimmedAuthor.length > 0 ? ['--author', trimmedAuthor] : []),
+    ...(trimmedSourceLocale !== undefined && trimmedSourceLocale.length > 0
+      ? ['--source-locale', trimmedSourceLocale]
+      : []),
+    ...(normalizedLocales !== undefined && normalizedLocales.length > 0
+      ? ['--locales', normalizedLocales.join(',')]
+      : []),
+    ...(trimmedAssetsDir !== undefined && trimmedAssetsDir.length > 0
+      ? ['--assets', trimmedAssetsDir]
+      : []),
     ...(input.siteTemplate === undefined ? [] : ['--site-template', input.siteTemplate]),
   ];
 

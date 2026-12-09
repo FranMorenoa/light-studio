@@ -2,16 +2,23 @@
  * 自托管空目录建站与备份恢复门卫：
  * 供「已完成身份登录，但服务器挂点目录尚未创建或恢复站点（projectInitialized === false）」使用。
  */
+import '../styles/onboarding.css';
+
 import { useId, useState } from 'react';
-import type { ChangeEvent, FormEvent, ReactElement } from 'react';
+import type { ChangeEvent, DragEvent, FormEvent, ReactElement } from 'react';
 import { FieldGroup, InlineAlert, SurfaceCard } from '@psb/ui-kit';
 
 import { errorKindLabels, messages } from './messages.js';
 import {
+  applyOnboardingTheme,
   formatRestoreProgressLabel,
+  getRestoreProgressPercent,
+  readOnboardingTheme,
   resolveBackupRestoreFailureText,
+  type OnboardingTheme,
   type StarterTemplateId,
 } from './onboarding-helpers.js';
+import { getOnboardingCopy } from './onboarding-messages.js';
 import { StarterTemplatePicker } from './StarterTemplatePicker.js';
 import { uploadAndRestoreBackup } from '../data/client.js';
 import type { StudioClient } from '../data/client.js';
@@ -30,16 +37,26 @@ export function ServerOnboardingGate(props: ServerOnboardingGateProps): ReactEle
   const text = messages.onboarding;
   const authText = messages.auth;
   const restoreCopy = messages.settings;
+  const extraCopy = getOnboardingCopy();
   const fileInputId = useId();
 
+  const [theme, setTheme] = useState<OnboardingTheme>(() => readOnboardingTheme());
   const [tab, setTab] = useState<OnboardingTab>('create');
   const [siteName, setSiteName] = useState(authText.siteNameDefault);
+  const [siteNameTouched, setSiteNameTouched] = useState(false);
   const [siteAuthor, setSiteAuthor] = useState('');
   const [siteTemplate, setSiteTemplate] = useState<StarterTemplateId>('photography-portfolio');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [dragActive, setDragActive] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [progress, setProgress] = useState<BackupRestoreProgress | null>(null);
   const [errorText, setErrorText] = useState<string | null>(null);
+
+  const toggleTheme = (): void => {
+    const next: OnboardingTheme = theme === 'light' ? 'dark' : 'light';
+    setTheme(next);
+    applyOnboardingTheme(next);
+  };
 
   const switchTab = (next: OnboardingTab): void => {
     if (submitting) {
@@ -102,6 +119,32 @@ export function ServerOnboardingGate(props: ServerOnboardingGateProps): ReactEle
     setProgress(null);
   };
 
+  const handleDropZoneOver = (event: DragEvent<HTMLDivElement>): void => {
+    event.preventDefault();
+    if (!submitting) {
+      setDragActive(true);
+    }
+  };
+
+  const handleDropZoneLeave = (event: DragEvent<HTMLDivElement>): void => {
+    event.preventDefault();
+    setDragActive(false);
+  };
+
+  const handleDropZoneDrop = (event: DragEvent<HTMLDivElement>): void => {
+    event.preventDefault();
+    setDragActive(false);
+    if (submitting) {
+      return;
+    }
+    const dropped = event.dataTransfer.files.item(0);
+    if (dropped !== null) {
+      setSelectedFile(dropped);
+      setErrorText(null);
+      setProgress(null);
+    }
+  };
+
   const handleRestoreSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
     if (submitting || selectedFile === null) {
@@ -132,22 +175,42 @@ export function ServerOnboardingGate(props: ServerOnboardingGateProps): ReactEle
       });
   };
 
+  const siteNameMissing = siteNameTouched && siteName.trim().length === 0;
+  const progressPercent = getRestoreProgressPercent(progress);
+
   return (
-    <div className="psb-auth-gate" data-psb="server-onboarding-gate">
+    <div
+      className="psb-auth-gate psb-onb-gate"
+      data-onb-theme={theme}
+      data-psb="server-onboarding-gate"
+    >
       <div className="psb-auth-card psb-auth-card--wide">
         <div className="psb-onboarding-top">
-          <span className="psb-topbar-server-badge">{messages.topbar.serverBadge}</span>
-          <button
-            className="psb-button psb-button--subtle psb-button--sm"
-            data-psb="onboarding-logout"
-            disabled={submitting}
-            onClick={() => {
-              void props.onLogout();
-            }}
-            type="button"
-          >
-            {text.logout}
-          </button>
+          <div className="psb-onb-top-left">
+            <span className="psb-onb-pill">{messages.topbar.serverBadge}</span>
+          </div>
+          <div className="psb-onb-top-right">
+            <button
+              aria-pressed={theme === 'light'}
+              className="psb-onb-theme-btn"
+              data-psb="onboarding-theme-toggle"
+              onClick={toggleTheme}
+              type="button"
+            >
+              {theme === 'light' ? extraCopy.themeToDark : extraCopy.themeToLight}
+            </button>
+            <button
+              className="psb-button psb-button--subtle psb-button--sm"
+              data-psb="onboarding-logout"
+              disabled={submitting}
+              onClick={() => {
+                void props.onLogout();
+              }}
+              type="button"
+            >
+              {text.logout}
+            </button>
+          </div>
         </div>
         <SurfaceCard title={text.title} description={text.description}>
           <div className="psb-onboarding-body">
@@ -197,17 +260,25 @@ export function ServerOnboardingGate(props: ServerOnboardingGateProps): ReactEle
                     required
                   >
                     <input
+                      aria-invalid={siteNameMissing}
                       className="psb-input"
                       data-psb="onboarding-site-name"
                       disabled={submitting}
                       id="psb-onboarding-site-name"
+                      onBlur={() => {
+                        setSiteNameTouched(true);
+                      }}
                       onChange={(event) => {
+                        setSiteNameTouched(true);
                         setSiteName(event.target.value);
                       }}
                       placeholder={authText.siteNamePlaceholder}
                       type="text"
                       value={siteName}
                     />
+                    {siteNameMissing ? (
+                      <p className="psb-onb-inline-err">{authText.siteNameRequired}</p>
+                    ) : null}
                   </FieldGroup>
                   <FieldGroup htmlFor="psb-onboarding-site-author" label={authText.siteAuthorLabel}>
                     <input
@@ -223,6 +294,13 @@ export function ServerOnboardingGate(props: ServerOnboardingGateProps): ReactEle
                       value={siteAuthor}
                     />
                   </FieldGroup>
+                </div>
+
+                <div className="psb-onb-lang-note">
+                  <span className="psb-onb-lang-pill">
+                    {extraCopy.languageLabel} · {extraCopy.languageCurrent}
+                  </span>
+                  <span className="psb-onb-lang-hint">{extraCopy.languageHint}</span>
                 </div>
 
                 <FieldGroup label={authText.starterTemplateLabel}>
@@ -246,34 +324,70 @@ export function ServerOnboardingGate(props: ServerOnboardingGateProps): ReactEle
             ) : (
               <form className="psb-auth-form" onSubmit={handleRestoreSubmit}>
                 <FieldGroup htmlFor={fileInputId} label={text.restoreFileLabel} required>
-                  <div className="psb-restore-picker-row">
-                    <label
-                      className="psb-button psb-button--secondary psb-file-trigger"
-                      htmlFor={fileInputId}
-                    >
-                      <input
-                        accept=".tar.gz,.tgz,application/gzip,application/x-gzip"
-                        className="psb-sr-file-input"
-                        data-psb="onboarding-restore-file"
-                        disabled={submitting}
-                        id={fileInputId}
-                        onChange={handleFileChange}
-                        type="file"
-                      />
-                      <span>{text.restorePickFile}</span>
-                    </label>
-                    <span className="psb-restore-filename" data-psb="onboarding-restore-filename">
-                      {selectedFile === null
-                        ? text.restoreNoFile
-                        : `${selectedFile.name} (${formatBytes(selectedFile.size)})`}
-                    </span>
+                  <div
+                    className={dragActive ? 'psb-onb-dropzone is-dragover' : 'psb-onb-dropzone'}
+                    onDragLeave={handleDropZoneLeave}
+                    onDragOver={handleDropZoneOver}
+                    onDrop={handleDropZoneDrop}
+                  >
+                    <p className="psb-onb-dropzone-text">{extraCopy.dropzonePrompt}</p>
+                    <p className="psb-onb-dropzone-sub">{extraCopy.dropzoneSub}</p>
+                    <div className="psb-restore-picker-row">
+                      <label
+                        className="psb-button psb-button--secondary psb-file-trigger"
+                        htmlFor={fileInputId}
+                      >
+                        <input
+                          accept=".tar.gz,.tgz,application/gzip,application/x-gzip"
+                          className="psb-sr-file-input"
+                          data-psb="onboarding-restore-file"
+                          disabled={submitting}
+                          id={fileInputId}
+                          onChange={handleFileChange}
+                          type="file"
+                        />
+                        <span>{text.restorePickFile}</span>
+                      </label>
+                      <span className="psb-restore-filename" data-psb="onboarding-restore-filename">
+                        {selectedFile === null
+                          ? text.restoreNoFile
+                          : `${selectedFile.name} (${formatBytes(selectedFile.size)})`}
+                      </span>
+                      {selectedFile !== null && !submitting ? (
+                        <button
+                          className="psb-onb-theme-btn"
+                          onClick={() => {
+                            setSelectedFile(null);
+                            setProgress(null);
+                            setErrorText(null);
+                          }}
+                          type="button"
+                        >
+                          {extraCopy.clearFile}
+                        </button>
+                      ) : null}
+                    </div>
                   </div>
                 </FieldGroup>
 
                 {progress === null ? null : (
-                  <p className="psb-hint" data-psb="onboarding-restore-progress" role="status">
-                    {formatRestoreProgressLabel(progress, text)}
-                  </p>
+                  <div className="psb-onb-progress-wrap">
+                    <div
+                      aria-valuemax={100}
+                      aria-valuemin={0}
+                      aria-valuenow={progressPercent}
+                      className="psb-onb-progress-track"
+                      role="progressbar"
+                    >
+                      <div
+                        className="psb-onb-progress-fill"
+                        style={{ width: `${String(progressPercent)}%` }}
+                      />
+                    </div>
+                    <p className="psb-hint" data-psb="onboarding-restore-progress" role="status">
+                      {formatRestoreProgressLabel(progress, text)}
+                    </p>
+                  </div>
                 )}
 
                 <button

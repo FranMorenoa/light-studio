@@ -30,9 +30,15 @@ contextBridge.exposeInMainWorld('psbDesktop', {
   getRecentProjects: () => ipcRenderer.invoke('psb:project:recent'),
   switchProject: (root) => ipcRenderer.invoke('psb:project:switch', root),
   newSiteFromApp: () => ipcRenderer.invoke('psb:site:new-from-app'),
-  // 首启启动页（W16 F1-03）：新建走空目录 + 桌面初始化，打开只接受已有站点。
-  createProject: (siteTemplate) => ipcRenderer.invoke('psb:site:create', siteTemplate),
-  openSiteFromLauncher: () => ipcRenderer.invoke('psb:site:open'),
+  // 首启启动页（W16 F1-03 / 阶段 U2）：新建支持站点元数据、目录三态预检、可选首批照片与 .tar.gz 恢复。
+  createProject: (payload) => ipcRenderer.invoke('psb:site:create', payload),
+  openSiteFromLauncher: (dirPath) => ipcRenderer.invoke('psb:site:open', dirPath),
+  pickNewSiteDirectory: () => ipcRenderer.invoke('psb:site:pick-new-dir'),
+  inspectNewSiteDirectory: (dirPath) => ipcRenderer.invoke('psb:site:inspect-dir', dirPath),
+  pickSeedFiles: () => ipcRenderer.invoke('psb:site:pick-seed-files'),
+  pickSeedDirectory: () => ipcRenderer.invoke('psb:site:pick-seed-dir'),
+  pickBackupArchive: () => ipcRenderer.invoke('psb:site:pick-backup'),
+  restoreProject: (payload) => ipcRenderer.invoke('psb:site:restore', payload),
   // 「在文件夹里显示」：路径由主进程校验在项目根内才放行。
   revealInFolder: (target) => ipcRenderer.invoke('psb:reveal', target),
   // 拖拽：File → 绝对路径（Electron 32+ 官方路径，沙箱可用）；路径 → 来源目录。

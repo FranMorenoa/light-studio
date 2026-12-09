@@ -16,6 +16,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   buildInitInvocation,
   cleanupAfterTimeout,
+  inspectNewSiteDirectoryInfo,
   inspectNewSiteTarget,
   mapInitFailure,
   parseInitEnvelope,
@@ -69,6 +70,30 @@ describe('inspectNewSiteTarget', () => {
     expect(await inspectNewSiteTarget(existing)).toBe('existing-project');
     expect(await inspectNewSiteTarget(file)).toBe('not-directory');
   });
+
+  it('inspectNewSiteDirectoryInfo 返回条目计数与已有站点名', async () => {
+    const base = await tempRoot();
+    const nonEmpty = join(base, 'non-empty');
+    const existing = join(base, 'existing');
+    await mkdir(nonEmpty);
+    await writeFile(join(nonEmpty, 'a.jpg'), 'a');
+    await writeFile(join(nonEmpty, 'b.jpg'), 'b');
+    await mkdir(existing);
+    await writeFile(
+      join(existing, 'project.json'),
+      JSON.stringify({ schemaVersion: 2, site: { name: '光影纪事' } }),
+    );
+
+    expect(await inspectNewSiteDirectoryInfo(nonEmpty)).toEqual({
+      state: 'non-empty',
+      entryCount: 2,
+    });
+    expect(await inspectNewSiteDirectoryInfo(existing)).toEqual({
+      state: 'existing-project',
+      entryCount: 1,
+      siteName: '光影纪事',
+    });
+  });
 });
 
 describe('buildInitInvocation', () => {
@@ -93,6 +118,40 @@ describe('buildInitInvocation', () => {
     ]);
     expect(invocation.cwd).toBe(join('E:', 'repo'));
     expect(invocation.env['ELECTRON_RUN_AS_NODE']).toBe('1');
+  });
+
+  it('显式传入 name / author / sourceLocale / locales / assetsDir 时不以目录名替代且完整透传参数', () => {
+    const assetsDir = join('E:', 'photos', 'seed');
+    const invocation = buildInitInvocation({
+      root,
+      name: '  山风集 · 林深摄影  ',
+      author: '  林晚  ',
+      sourceLocale: 'zh',
+      locales: ['zh', 'en'],
+      assetsDir,
+      siteTemplate: 'photography-portfolio',
+      packaged: false,
+      resourcesPath: 'unused',
+      repoRoot: join('E:', 'repo'),
+    });
+    expect(invocation.args).toEqual([
+      join('E:', 'repo', 'scripts', 'psb.mjs'),
+      'init',
+      '--root',
+      root,
+      '--name',
+      '山风集 · 林深摄影',
+      '--author',
+      '林晚',
+      '--source-locale',
+      'zh',
+      '--locales',
+      'zh,en',
+      '--assets',
+      assetsDir,
+      '--site-template',
+      'photography-portfolio',
+    ]);
   });
 
   it('打包态走内核 --init-mode，模板与风格族指向 resources，不含仓库路径', () => {

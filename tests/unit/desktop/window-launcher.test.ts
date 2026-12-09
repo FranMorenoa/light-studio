@@ -33,7 +33,12 @@ describe('桌面无框主窗口与快捷键', () => {
     expect(titlebarOverlayForTheme('light')).toEqual(LIGHT_TITLEBAR_OVERLAY);
     expect(MAIN_WINDOW_SIZE.minWidth).toBe(900);
     expect(MAIN_WINDOW_SIZE.minHeight).toBe(600);
-    expect(LAUNCHER_WINDOW_SIZE).toEqual({ width: 680, height: 480 });
+    expect(LAUNCHER_WINDOW_SIZE).toEqual({
+      width: 980,
+      height: 680,
+      minWidth: 840,
+      minHeight: 580,
+    });
 
     expect(
       matchWindowShortcut({
@@ -107,10 +112,22 @@ describe('preload 白名单通道与暗房双栏启动页', () => {
       'switchProject',
       'newSiteFromApp',
       'setWindowTheme',
+      'pickNewSiteDirectory',
+      'inspectNewSiteDirectory',
+      'pickSeedFiles',
+      'pickSeedDirectory',
+      'pickBackupArchive',
+      'restoreProject',
       'psb:project:recent',
       'psb:project:switch',
       'psb:site:new-from-app',
       'psb:window:theme',
+      'psb:site:pick-new-dir',
+      'psb:site:inspect-dir',
+      'psb:site:pick-seed-files',
+      'psb:site:pick-seed-dir',
+      'psb:site:pick-backup',
+      'psb:site:restore',
     ]) {
       expect(preloadSource).toContain(channel);
     }
@@ -137,12 +154,17 @@ describe('preload 白名单通道与暗房双栏启动页', () => {
       expect(html).toContain(`data-template="${templateId}"`);
     }
     expect(html).toContain('id="recent-list"');
+    expect(html).toContain('id="site-name"');
+    expect(html).toContain('id="restore-dialog"');
     expect(css).toContain('color-scheme: dark');
-    expect(css).toContain('#121316');
-    expect(css).toContain('#18191d');
-    expect(css).toContain('#1f2127');
-    expect(css).toContain('#272a31');
+    expect(css).toContain('color-scheme: light');
+    expect(css).toContain('#13161d');
+    expect(css).toContain('#21242b');
+    expect(css).toContain('#2f6feb');
+    expect(css).toContain('#e6ebf2');
+    expect(css).toContain('#2563eb');
     expect(js).toContain('getRecentProjects');
     expect(js).toContain('switchProject');
+    expect(js).toContain('restoreProject');
   });
 });

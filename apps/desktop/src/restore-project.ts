@@ -1,0 +1,862 @@
+import { spawn } from 'node:child_process';
+import { createReadStream, createWriteStream } from 'node:fs';
+import {
+  cp,
+  lstat,
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  rename,
+  rm,
+  stat,
+  writeFile,
+} from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { basename, isAbsolute, join, relative, resolve } from 'node:path';
+import { createGunzip } from 'node:zlib';
+import {
+  inspectNewSiteTarget,
+  resolveDesktopGit,
+  sanitizedSpawnEnv,
+  type NewSiteTargetState,
+} from './create-project.js';
+
+/**
+ * 桌面侧 `.tar.gz` 备份安全恢复模块（U2 / D-144）。
+ *
+ * 严格遵守 D-144 边界：不 import `packages/*` 与 `apps/studio/*`，仅用 Node 内置模块与
+ * `./create-project.js`。所有归档校验逻辑与服务侧 `backup-restore.ts` 对齐：
+ * 1. 上限：归档 <= 512 MiB、解压总字节 <= 2 GiB、条目 <= 50,000；
+ * 2. 路径与类型白名单：拒绝软链/硬链/设备节点/`..`/反斜杠/盘符/NUL，只放行
+ *    `project.json`/`.gitignore`/`.gitattributes`/`content/`/`assets/originals/`/`.git/`/`blocks/`/`.agents/`，
+ *    严禁写 `.studio/` 或 `.lock`；
+ * 3. 解压先落临时目录，验过 `project.json`（v2）与 `content/` 再移入空/不存在的目标目录，
+ *    失败全量清退；无 `.git/` 时按随包 Git 自动初始化并完成首笔恢复提交。
+ */
+
+export const DEFAULT_MAX_RESTORE_ARCHIVE_BYTES = 512 * 1024 * 1024;
+export const DEFAULT_MAX_RESTORE_EXTRACTED_BYTES = 2 * 1024 * 1024 * 1024;
+export const MAX_RESTORE_ENTRIES = 50_000;
+const TAR_BLOCK_SIZE = 512;
+const MAX_TAR_METADATA_BLOCK_BYTES = 64 * 1024;
+
+const RESTORE_GIT_NAME = 'PSB 摄影建站工具';
+const RESTORE_GIT_EMAIL = 'psb@localhost';
+
+const DEFAULT_PROJECT_GITIGNORE = [
+  '# 由 psb restore 补齐（project-layout.md §10）',
+  '.lock',
+  '.txn/',
+  '.drafts/',
+  '.studio/',
+  '.trash/',
+  'dist/',
+  'assets/originals/',
+  '',
+].join('\n');
+
+const DEFAULT_PROJECT_GITATTRIBUTES = [
+  '# 由 psb restore 补齐（project-layout.md §10）',
+  '* text=auto eol=lf',
+  '*.jpg binary',
+  '*.jpeg binary',
+  '*.png binary',
+  '*.webp binary',
+  '*.tif binary',
+  '*.tiff binary',
+  '*.heic binary',
+  '*.heif binary',
+  '*.dng binary',
+  '*.cr2 binary',
+  '*.cr3 binary',
+  '*.nef binary',
+  '*.arw binary',
+  '*.raf binary',
+  '*.orf binary',
+  '*.rw2 binary',
+  '',
+].join('\n');
+
+const ALLOWED_DIR_PREFIXES = ['content/', 'assets/originals/', '.git/', 'blocks/', '.agents/'];
+const ALLOWED_TOP_DIRS = new Set([
+  'assets',
+  'content',
+  'assets/originals',
+  '.git',
+  'blocks',
+  '.agents',
+]);
+const ALLOWED_EXACT_FILES = new Set(['project.json', '.gitignore', '.gitattributes']);
+
+export interface RestoreProjectInput {
+  readonly archivePath: string;
+  readonly targetRoot: string;
+  readonly packaged: boolean;
+  readonly resourcesPath: string;
+  readonly maxArchiveBytes?: number;
+  readonly maxExtractedBytes?: number;
+}
+
+export type RestoreProjectResult =
+  | {
+      readonly ok: true;
+      readonly root: string;
+      readonly siteName: string;
+      readonly restoredFiles: number;
+      readonly gitRestored: boolean;
+    }
+  | {
+      readonly ok: false;
+      readonly code: string;
+      readonly message: string;
+    };
+
+class RestoreArchiveError extends Error {
+  constructor(
+    public readonly code: string,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'RestoreArchiveError';
+  }
+}
+
+export function isAllowedBackupFileName(fileName: string): boolean {
+  const lower = fileName.trim().toLowerCase();
+  return lower.endsWith('.tar.gz') || lower.endsWith('.tgz');
+}
+
+function readNullTerminatedUtf8(buf: Buffer): string {
+  const zero = buf.indexOf(0);
+  return buf.subarray(0, zero >= 0 ? zero : buf.length).toString('utf8');
+}
+
+function parseTarNumber(field: Buffer): number {
+  if ((field[0] ?? 0) & 0x80) {
+    if ((field[0] ?? 0) & 0x40) {
+      return -1;
+    }
+    let val = BigInt((field[0] ?? 0) & 0x3f);
+    for (let i = 1; i < field.length; i += 1) {
+      val = (val << 8n) + BigInt(field[i] ?? 0);
+    }
+    if (val > BigInt(Number.MAX_SAFE_INTEGER)) {
+      return -1;
+    }
+    return Number(val);
+  }
+  const raw = readNullTerminatedUtf8(field).trim();
+  if (raw === '') {
+    return 0;
+  }
+  if (!/^[0-7]+$/u.test(raw)) {
+    return -1;
+  }
+  const parsed = Number.parseInt(raw, 8);
+  return Number.isSafeInteger(parsed) ? parsed : -1;
+}
+
+function verifyTarChecksum(header: Buffer): boolean {
+  const expected = parseTarNumber(header.subarray(148, 156));
+  if (expected < 0) {
+    return false;
+  }
+  let unsignedSum = 0;
+  for (let i = 0; i < TAR_BLOCK_SIZE; i += 1) {
+    const byte = i >= 148 && i < 156 ? 0x20 : (header[i] ?? 0);
+    unsignedSum += byte;
+  }
+  return expected === unsignedSum;
+}
+
+function parsePaxRecords(data: Buffer): { path?: string; size?: number } {
+  const result: { path?: string; size?: number } = {};
+  let bytePos = 0;
+  while (bytePos < data.length) {
+    const sp = data.indexOf(0x20, bytePos);
+    if (sp <= bytePos) {
+      throw new RestoreArchiveError('invalid-archive', '备份包格式异常：PAX 记录缺少长度分隔');
+    }
+    const lenStr = data.subarray(bytePos, sp).toString('ascii');
+    const recBytes = Number.parseInt(lenStr, 10);
+    if (!Number.isInteger(recBytes) || recBytes <= 0 || bytePos + recBytes > data.length) {
+      throw new RestoreArchiveError('invalid-archive', '备份包格式异常：PAX 记录长度越界');
+    }
+    const rec = data.subarray(sp + 1, bytePos + recBytes);
+    const nlRemoved =
+      rec.length > 0 && rec[rec.length - 1] === 0x0a ? rec.subarray(0, rec.length - 1) : rec;
+    const eq = nlRemoved.indexOf(0x3d);
+    if (eq > 0) {
+      const key = nlRemoved.subarray(0, eq).toString('utf8');
+      const val = nlRemoved.subarray(eq + 1).toString('utf8');
+      if (key === 'path') {
+        result.path = val;
+      } else if (key === 'size') {
+        const parsedSize = Number(val);
+        if (!Number.isInteger(parsedSize) || parsedSize < 0) {
+          throw new RestoreArchiveError('invalid-archive', '备份包格式异常：PAX size 非法');
+        }
+        result.size = parsedSize;
+      }
+    }
+    bytePos += recBytes;
+  }
+  return result;
+}
+
+function normalizeAndWhitelistEntryPath(rawPath: string, isDir: boolean): string {
+  if (rawPath.includes('\0') || rawPath.includes('\\') || rawPath.startsWith('/')) {
+    throw new RestoreArchiveError('invalid-archive-entry', `备份包包含非法路径：${rawPath}`);
+  }
+  if (/^[A-Za-z]:/u.test(rawPath)) {
+    throw new RestoreArchiveError('invalid-archive-entry', `备份包包含非法盘符路径：${rawPath}`);
+  }
+
+  let normalized = rawPath.replace(/^(?:\.\/)+/u, '');
+  if (isDir) {
+    normalized = normalized.replace(/\/+$/u, '');
+  }
+  if (normalized === '' || normalized === '.') {
+    if (!isDir) {
+      throw new RestoreArchiveError('invalid-archive-entry', `备份包包含无效文件路径：${rawPath}`);
+    }
+    return '';
+  }
+
+  const segments = normalized.split('/');
+  for (const seg of segments) {
+    if (seg === '' || seg === '.' || seg === '..') {
+      throw new RestoreArchiveError('invalid-archive-entry', `备份包包含越界路径段：${rawPath}`);
+    }
+  }
+  const joined = segments.join('/');
+  if (isDir) {
+    if (
+      ALLOWED_TOP_DIRS.has(joined) ||
+      ALLOWED_DIR_PREFIXES.some((prefix) => joined.startsWith(prefix))
+    ) {
+      return joined;
+    }
+    throw new RestoreArchiveError('invalid-archive-entry', `备份包包含禁止的目录：${joined}`);
+  }
+
+  if (
+    ALLOWED_EXACT_FILES.has(joined) ||
+    ALLOWED_DIR_PREFIXES.some((prefix) => joined.startsWith(prefix))
+  ) {
+    return joined;
+  }
+  throw new RestoreArchiveError(
+    'invalid-archive-entry',
+    `备份包包含不在恢复白名单内的文件：${joined}`,
+  );
+}
+
+function isInside(root: string, target: string): boolean {
+  const rel = relative(root, target);
+  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
+}
+
+class TarStreamReader {
+  private readonly iterator: AsyncIterator<Buffer>;
+  private chunks: Buffer[] = [];
+  private bufferedLen = 0;
+  private eof = false;
+  private decompressedBytes = 0;
+
+  constructor(
+    source: AsyncIterable<Buffer>,
+    private readonly maxExtractedBytes: number,
+  ) {
+    this.iterator = source[Symbol.asyncIterator]();
+  }
+
+  private async pullMore(): Promise<boolean> {
+    if (this.eof) {
+      return false;
+    }
+    const next = await this.iterator.next();
+    if (next.done === true) {
+      this.eof = true;
+      return false;
+    }
+    const buf = Buffer.isBuffer(next.value) ? next.value : Buffer.from(next.value);
+    if (buf.length === 0) {
+      return this.pullMore();
+    }
+    this.decompressedBytes += buf.length;
+    if (this.decompressedBytes > this.maxExtractedBytes) {
+      throw new RestoreArchiveError('archive-too-large', '备份包解压体积超出允许上限（2 GiB）');
+    }
+    this.chunks.push(buf);
+    this.bufferedLen += buf.length;
+    return true;
+  }
+
+  private consumeFromQueue(maxBytes: number): Buffer {
+    if (this.bufferedLen === 0 || maxBytes <= 0) {
+      return Buffer.alloc(0);
+    }
+    const first = this.chunks[0]!;
+    if (first.length <= maxBytes) {
+      this.chunks.shift();
+      this.bufferedLen -= first.length;
+      return first;
+    }
+    const slice = first.subarray(0, maxBytes);
+    this.chunks[0] = first.subarray(maxBytes);
+    this.bufferedLen -= maxBytes;
+    return slice;
+  }
+
+  async readExact(n: number, allowCleanZeroEof = false): Promise<Buffer | null> {
+    while (this.bufferedLen < n) {
+      const ok = await this.pullMore();
+      if (!ok) {
+        if (allowCleanZeroEof && this.bufferedLen === 0) {
+          return null;
+        }
+        throw new RestoreArchiveError('invalid-archive', '备份包数据不完整或提前结束');
+      }
+    }
+    const parts: Buffer[] = [];
+    let need = n;
+    while (need > 0) {
+      const piece = this.consumeFromQueue(need);
+      parts.push(piece);
+      need -= piece.length;
+    }
+    return parts.length === 1 ? parts[0]! : Buffer.concat(parts, n);
+  }
+
+  async pipeExactToFile(n: number, outPath: string): Promise<void> {
+    const out = createWriteStream(outPath);
+    const outError = new Promise<never>((_resolve, reject) => {
+      out.once('error', reject);
+    });
+    let remaining = n;
+    const writeBody = async (): Promise<void> => {
+      while (remaining > 0) {
+        if (this.bufferedLen === 0) {
+          const ok = await this.pullMore();
+          if (!ok) {
+            throw new RestoreArchiveError('invalid-archive', '备份包内的文件内容被截断');
+          }
+        }
+        const piece = this.consumeFromQueue(remaining);
+        remaining -= piece.length;
+        if (!out.write(piece)) {
+          await Promise.race([
+            new Promise<void>((resDrain) => {
+              out.once('drain', resDrain);
+            }),
+            outError,
+          ]);
+        }
+      }
+      await new Promise<void>((resolveEnd, rejectEnd) => {
+        out.once('error', rejectEnd);
+        out.end(() => resolveEnd());
+      });
+    };
+    try {
+      await Promise.race([writeBody(), outError]);
+    } catch (error) {
+      out.destroy();
+      throw error;
+    }
+  }
+
+  async discardExact(n: number): Promise<void> {
+    let remaining = n;
+    while (remaining > 0) {
+      if (this.bufferedLen === 0) {
+        const ok = await this.pullMore();
+        if (!ok) {
+          throw new RestoreArchiveError('invalid-archive', '备份包填充块被截断');
+        }
+      }
+      const piece = this.consumeFromQueue(remaining);
+      remaining -= piece.length;
+    }
+  }
+}
+
+async function extractSafeTarGz(
+  archivePath: string,
+  stagedDir: string,
+  maxExtractedBytes: number,
+): Promise<{ readonly restoredFiles: number }> {
+  await mkdir(stagedDir, { recursive: true });
+  const fileStream = createReadStream(archivePath);
+  const gunzip = createGunzip();
+  fileStream.on('error', (err) => gunzip.destroy(err));
+  fileStream.pipe(gunzip);
+
+  const reader = new TarStreamReader(gunzip, maxExtractedBytes);
+  let restoredFiles = 0;
+  let entriesSeen = 0;
+  let pendingPax: { path?: string; size?: number } = {};
+  let pendingGnuLongName: string | null = null;
+
+  try {
+    for (;;) {
+      const header = await reader.readExact(TAR_BLOCK_SIZE, true);
+      if (header === null || header.every((byte) => byte === 0)) {
+        break;
+      }
+      if (!verifyTarChecksum(header)) {
+        throw new RestoreArchiveError('invalid-archive', '备份包结构损坏（tar 校验和失败）');
+      }
+
+      const rawTypeByte = header[156] ?? 0;
+      const typeFlag = rawTypeByte === 0 ? '0' : String.fromCharCode(rawTypeByte);
+      const rawSize = parseTarNumber(header.subarray(124, 136));
+      if (rawSize < 0) {
+        throw new RestoreArchiveError('invalid-archive', '备份包条目长度字段无效');
+      }
+      const padBytes = (TAR_BLOCK_SIZE - (rawSize % TAR_BLOCK_SIZE)) % TAR_BLOCK_SIZE;
+
+      if (typeFlag === 'x') {
+        if (rawSize > MAX_TAR_METADATA_BLOCK_BYTES) {
+          throw new RestoreArchiveError('invalid-archive', '备份包 PAX 元数据块过大');
+        }
+        const paxData = (await reader.readExact(rawSize)) ?? Buffer.alloc(0);
+        await reader.discardExact(padBytes);
+        pendingPax = { ...pendingPax, ...parsePaxRecords(paxData) };
+        continue;
+      }
+
+      if (typeFlag === 'g') {
+        if (rawSize > MAX_TAR_METADATA_BLOCK_BYTES) {
+          throw new RestoreArchiveError('invalid-archive', '备份包全局 PAX 元数据块过大');
+        }
+        await reader.discardExact(rawSize + padBytes);
+        continue;
+      }
+
+      if (typeFlag === 'L') {
+        if (rawSize > MAX_TAR_METADATA_BLOCK_BYTES) {
+          throw new RestoreArchiveError('invalid-archive', '备份包 GNU LongName 元数据块过大');
+        }
+        const nameData = (await reader.readExact(rawSize)) ?? Buffer.alloc(0);
+        await reader.discardExact(padBytes);
+        pendingGnuLongName = readNullTerminatedUtf8(nameData);
+        continue;
+      }
+
+      if (typeFlag !== '0' && typeFlag !== '5') {
+        throw new RestoreArchiveError(
+          'invalid-archive-entry',
+          `备份包包含禁止的条目类型（如符号链接或特殊节点）：${typeFlag}`,
+        );
+      }
+
+      const name = readNullTerminatedUtf8(header.subarray(0, 100));
+      const prefix = readNullTerminatedUtf8(header.subarray(345, 500));
+      const ustarPath = prefix !== '' ? `${prefix}/${name}` : name;
+      const effectivePath = pendingPax.path ?? pendingGnuLongName ?? ustarPath;
+      const effectiveSize = pendingPax.size ?? rawSize;
+      pendingPax = {};
+      pendingGnuLongName = null;
+
+      entriesSeen += 1;
+      if (entriesSeen > MAX_RESTORE_ENTRIES) {
+        throw new RestoreArchiveError('archive-too-large', '备份包内条目数量超出允许上限');
+      }
+
+      const isDir = typeFlag === '5';
+      const rel = normalizeAndWhitelistEntryPath(effectivePath, isDir);
+      if (isDir) {
+        if (effectiveSize > 0) {
+          await reader.discardExact(
+            effectiveSize + ((TAR_BLOCK_SIZE - (effectiveSize % TAR_BLOCK_SIZE)) % TAR_BLOCK_SIZE),
+          );
+        }
+        if (rel !== '') {
+          const targetDir = resolve(stagedDir, ...rel.split('/'));
+          if (!isInside(stagedDir, targetDir)) {
+            throw new RestoreArchiveError('invalid-archive-entry', rel);
+          }
+          await mkdir(targetDir, { recursive: true });
+        }
+        continue;
+      }
+
+      const destPath = resolve(stagedDir, ...rel.split('/'));
+      if (!isInside(stagedDir, destPath)) {
+        throw new RestoreArchiveError('invalid-archive-entry', rel);
+      }
+      await mkdir(resolve(destPath, '..'), { recursive: true });
+
+      const existing = await lstat(destPath).catch(() => null);
+      if (existing !== null && existing.isSymbolicLink()) {
+        throw new RestoreArchiveError('invalid-archive-entry', rel);
+      }
+
+      await reader.pipeExactToFile(effectiveSize, destPath);
+      const effectivePad = (TAR_BLOCK_SIZE - (effectiveSize % TAR_BLOCK_SIZE)) % TAR_BLOCK_SIZE;
+      if (effectivePad > 0) {
+        await reader.discardExact(effectivePad);
+      }
+      restoredFiles += 1;
+    }
+  } finally {
+    fileStream.destroy();
+    gunzip.destroy();
+  }
+
+  return { restoredFiles };
+}
+
+function describeRestoreTargetBlock(state: NewSiteTargetState): { code: string; message: string } {
+  switch (state) {
+    case 'existing-project':
+      return {
+        code: 'already-project',
+        message: '所选文件夹里已经有摄影站点，不能直接覆盖恢复。请改选一个空文件夹。',
+      };
+    case 'non-empty':
+      return {
+        code: 'target-not-empty',
+        message: '所选文件夹里已有其他文件，恢复站点需要一个空文件夹或尚不存在的文件夹。',
+      };
+    case 'not-directory':
+      return {
+        code: 'target-not-directory',
+        message: '所选路径不是文件夹，请换一个空文件夹重试。',
+      };
+    default:
+      return {
+        code: 'target-invalid',
+        message: '所选目标文件夹不可用，请换一个空文件夹重试。',
+      };
+  }
+}
+
+async function moveStagedEntry(sourcePath: string, destPath: string): Promise<void> {
+  try {
+    await rename(sourcePath, destPath);
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === 'EXDEV' || code === 'EPERM' || code === 'EACCES') {
+      await cp(sourcePath, destPath, { recursive: true, force: false, errorOnExist: true });
+      await rm(sourcePath, { recursive: true, force: true });
+      return;
+    }
+    throw error;
+  }
+}
+
+async function runDesktopGitCommand(
+  args: readonly string[],
+  cwd: string,
+  gitCommand: string,
+): Promise<{ readonly code: number | null; readonly stdout: string; readonly stderr: string }> {
+  return new Promise((resolveRun) => {
+    const env = sanitizedSpawnEnv();
+    env['GIT_AUTHOR_NAME'] = RESTORE_GIT_NAME;
+    env['GIT_AUTHOR_EMAIL'] = RESTORE_GIT_EMAIL;
+    env['GIT_COMMITTER_NAME'] = RESTORE_GIT_NAME;
+    env['GIT_COMMITTER_EMAIL'] = RESTORE_GIT_EMAIL;
+
+    const child = spawn(gitCommand, [...args], {
+      cwd,
+      env,
+      stdio: ['ignore', 'pipe', 'pipe'],
+      windowsHide: true,
+    });
+    let stdout = '';
+    let stderr = '';
+    child.stdout?.on('data', (chunk: Buffer) => {
+      stdout += chunk.toString('utf8');
+    });
+    child.stderr?.on('data', (chunk: Buffer) => {
+      stderr += chunk.toString('utf8');
+    });
+    child.once('error', (error) => {
+      resolveRun({ code: null, stdout, stderr: error.message });
+    });
+    child.once('close', (code) => {
+      resolveRun({ code, stdout, stderr });
+    });
+  });
+}
+
+async function validateStagedBackup(
+  stagedDir: string,
+  fallbackSiteName: string,
+): Promise<{ readonly siteName: string }> {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(await readFile(join(stagedDir, 'project.json'), 'utf8')) as unknown;
+  } catch {
+    throw new RestoreArchiveError('missing-project-json', '备份包内缺少可读取的 project.json');
+  }
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+    throw new RestoreArchiveError('invalid-project-json', '备份包内的 project.json 格式无效');
+  }
+  const record = parsed as Record<string, unknown>;
+  if (record['schemaVersion'] !== 2) {
+    throw new RestoreArchiveError(
+      'unsupported-schema-version',
+      `备份包项目格式版本不受支持（schemaVersion=${String(record['schemaVersion'])}，当前需要 2）`,
+    );
+  }
+  const contentStat = await stat(join(stagedDir, 'content')).catch(() => null);
+  if (contentStat === null || !contentStat.isDirectory()) {
+    throw new RestoreArchiveError('missing-content-dir', '备份包内缺少 content/ 内容目录');
+  }
+
+  let siteName = fallbackSiteName;
+  const site = record['site'];
+  if (typeof site === 'object' && site !== null && !Array.isArray(site)) {
+    const rawName = (site as Record<string, unknown>)['name'];
+    if (typeof rawName === 'string' && rawName.trim().length > 0) {
+      siteName = rawName.trim();
+    }
+  }
+  return { siteName };
+}
+
+/**
+ * 从 `.tar.gz` / `.tgz` 备份包恢复摄影站点到空的（或尚未创建的）目标文件夹。
+ */
+export async function restoreProjectArchive(
+  input: RestoreProjectInput,
+): Promise<RestoreProjectResult> {
+  const archivePath = resolve(input.archivePath);
+  const targetRoot = resolve(input.targetRoot);
+  const maxArchiveBytes = input.maxArchiveBytes ?? DEFAULT_MAX_RESTORE_ARCHIVE_BYTES;
+  const maxExtractedBytes = input.maxExtractedBytes ?? DEFAULT_MAX_RESTORE_EXTRACTED_BYTES;
+
+  if (!isAllowedBackupFileName(basename(archivePath))) {
+    return {
+      ok: false,
+      code: 'invalid-archive-extension',
+      message: '只支持恢复 .tar.gz 或 .tgz 格式的站点备份包。',
+    };
+  }
+
+  const archiveStat = await stat(archivePath).catch(() => null);
+  if (archiveStat === null || !archiveStat.isFile()) {
+    return {
+      ok: false,
+      code: 'archive-not-found',
+      message: '找不到所选的备份包文件，请重新选择。',
+    };
+  }
+  if (archiveStat.size <= 0) {
+    return {
+      ok: false,
+      code: 'invalid-archive',
+      message: '所选备份包是空文件，无法恢复。',
+    };
+  }
+  if (archiveStat.size > maxArchiveBytes) {
+    return {
+      ok: false,
+      code: 'archive-too-large',
+      message: '所选备份包体积超出允许上限（512 MiB），无法恢复。',
+    };
+  }
+
+  const initialTargetState = await inspectNewSiteTarget(targetRoot);
+  if (initialTargetState !== 'missing' && initialTargetState !== 'empty') {
+    return { ok: false, ...describeRestoreTargetBlock(initialTargetState) };
+  }
+
+  const git = resolveDesktopGit({
+    packaged: input.packaged,
+    resourcesPath: input.resourcesPath,
+  });
+  if (!git.available) {
+    return {
+      ok: false,
+      code: 'git-unavailable',
+      message: `无法找到 Git 工具（${git.command}），暂不能恢复站点版本历史。`,
+    };
+  }
+
+  const stagingRoot = await mkdtemp(join(tmpdir(), 'psb-desktop-restore-'));
+  const stagedDir = join(stagingRoot, 'extracted');
+  const createdEntries: string[] = [];
+  let createdTargetDir = false;
+
+  const rollbackTarget = async (): Promise<void> => {
+    if (createdTargetDir) {
+      await rm(targetRoot, { recursive: true, force: true }).catch(() => undefined);
+      return;
+    }
+    for (const entry of createdEntries) {
+      await rm(join(targetRoot, entry), { recursive: true, force: true }).catch(() => undefined);
+    }
+  };
+
+  try {
+    const { restoredFiles } = await extractSafeTarGz(archivePath, stagedDir, maxExtractedBytes);
+    const { siteName } = await validateStagedBackup(
+      stagedDir,
+      basename(targetRoot) || '已恢复站点',
+    );
+
+    const preCommitTargetState = await inspectNewSiteTarget(targetRoot);
+    if (preCommitTargetState !== 'missing' && preCommitTargetState !== 'empty') {
+      return { ok: false, ...describeRestoreTargetBlock(preCommitTargetState) };
+    }
+
+    if (preCommitTargetState === 'missing') {
+      await mkdir(targetRoot, { recursive: true });
+      createdTargetDir = true;
+    }
+
+    const stagedEntries = (await readdir(stagedDir)).filter(
+      (name) => name !== '.studio' && name !== '.lock',
+    );
+    stagedEntries.sort((a, b) => (a === '.git' ? 1 : b === '.git' ? -1 : a.localeCompare(b, 'en')));
+
+    for (const entry of stagedEntries) {
+      createdEntries.push(entry);
+      await moveStagedEntry(join(stagedDir, entry), join(targetRoot, entry));
+    }
+
+    await mkdir(join(targetRoot, 'assets', 'originals'), { recursive: true });
+    if (!createdEntries.includes('assets')) {
+      createdEntries.push('assets');
+    }
+
+    const gitignorePath = join(targetRoot, '.gitignore');
+    if ((await stat(gitignorePath).catch(() => null)) === null) {
+      if (!createdEntries.includes('.gitignore')) {
+        createdEntries.push('.gitignore');
+      }
+      await writeFile(gitignorePath, DEFAULT_PROJECT_GITIGNORE, 'utf8');
+    }
+    const gitattributesPath = join(targetRoot, '.gitattributes');
+    if ((await stat(gitattributesPath).catch(() => null)) === null) {
+      if (!createdEntries.includes('.gitattributes')) {
+        createdEntries.push('.gitattributes');
+      }
+      await writeFile(gitattributesPath, DEFAULT_PROJECT_GITATTRIBUTES, 'utf8');
+    }
+
+    const gitDirInfo = await stat(join(targetRoot, '.git')).catch(() => null);
+    const hasExistingGit = gitDirInfo !== null && gitDirInfo.isDirectory();
+
+    if (hasExistingGit) {
+      const check = await runDesktopGitCommand(
+        ['rev-list', '--count', 'HEAD'],
+        targetRoot,
+        git.command,
+      );
+      const count = Number.parseInt(check.stdout.trim(), 10);
+      if (check.code !== 0 || !Number.isInteger(count) || count < 1) {
+        await rollbackTarget();
+        return {
+          ok: false,
+          code: 'invalid-git-history',
+          message: '备份包内的版本历史目录（.git）已损坏或没有有效提交，已撤销恢复并清理现场。',
+        };
+      }
+      return {
+        ok: true,
+        root: targetRoot,
+        siteName,
+        restoredFiles,
+        gitRestored: true,
+      };
+    }
+
+    if (!createdEntries.includes('.git')) {
+      createdEntries.push('.git');
+    }
+    const initRes = await runDesktopGitCommand(['init', '-b', 'main'], targetRoot, git.command);
+    if (initRes.code !== 0) {
+      const fallbackInit = await runDesktopGitCommand(['init'], targetRoot, git.command);
+      if (fallbackInit.code !== 0) {
+        await rollbackTarget();
+        return {
+          ok: false,
+          code: 'git-init-failed',
+          message: '初始化站点版本历史失败，已撤销恢复并清理现场。',
+        };
+      }
+    }
+
+    const trackPaths: string[] = [];
+    for (const candidate of [
+      'project.json',
+      '.gitignore',
+      '.gitattributes',
+      'content',
+      'blocks',
+      '.agents',
+    ]) {
+      if ((await stat(join(targetRoot, candidate)).catch(() => null)) !== null) {
+        trackPaths.push(candidate);
+      }
+    }
+
+    if (trackPaths.length > 0) {
+      const addRes = await runDesktopGitCommand(
+        ['add', '--', ...trackPaths],
+        targetRoot,
+        git.command,
+      );
+      if (addRes.code !== 0) {
+        await rollbackTarget();
+        return {
+          ok: false,
+          code: 'git-add-failed',
+          message: '整理恢复站点初始版本文件失败，已撤销恢复并清理现场。',
+        };
+      }
+      const commitRes = await runDesktopGitCommand(
+        [
+          '-c',
+          `user.name=${RESTORE_GIT_NAME}`,
+          '-c',
+          `user.email=${RESTORE_GIT_EMAIL}`,
+          'commit',
+          '-m',
+          `restore: 从备份包恢复站点（${siteName}）`,
+        ],
+        targetRoot,
+        git.command,
+      );
+      if (commitRes.code !== 0) {
+        await rollbackTarget();
+        return {
+          ok: false,
+          code: 'git-commit-failed',
+          message: '写入恢复站点初始版本记录失败，已撤销恢复并清理现场。',
+        };
+      }
+    }
+
+    return {
+      ok: true,
+      root: targetRoot,
+      siteName,
+      restoredFiles,
+      gitRestored: false,
+    };
+  } catch (error) {
+    await rollbackTarget();
+    if (error instanceof RestoreArchiveError) {
+      return { ok: false, code: error.code, message: error.message };
+    }
+    const detail = error instanceof Error ? error.message : String(error);
+    return {
+      ok: false,
+      code: 'restore-failed',
+      message:
+        detail.includes('incorrect header check') || detail.includes('unexpected end of file')
+          ? '所选文件不是有效的 .tar.gz 压缩备份包，已取消恢复。'
+          : `从备份包恢复失败：${detail}`,
+    };
+  } finally {
+    await rm(stagingRoot, { recursive: true, force: true }).catch(() => undefined);
+  }
+}
