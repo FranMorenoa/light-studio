@@ -1,0 +1,66 @@
+.sm-sp-w4-01 {
+  overflow-x: clip;
+  background: var(--psb-bg, #f7f5f0);
+  color: var(--psb-ink, #1c1b19);
+  padding: clamp(44px, 8dvh, 108px) clamp(20px, 5vw, 72px) clamp(28px, 5dvh, 64px);
+}
+.sm-sp-w4-01[data-psb-param-topbreath='monumental'] {
+  padding-top: clamp(72px, 14dvh, 168px);
+}
+.sm-sp41-void {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(44px, 8dvh, 96px);
+  width: min(90%, 1180px);
+  margin: 0 auto;
+}
+.sm-sp41-monolith {
+  margin: 0;
+}
+.sm-sp41-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sm-sp41-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 78dvh;
+  object-fit: contain;
+  border-radius: var(--psb-radius-inner, 4px);
+}
+.sm-sp41-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  margin-top: 10px;
+}
+.sm-sp-w4-01[data-psb-param-showmeta='false'] .sm-sp41-foot {
+  display: none;
+}
+.sm-sp41-title {
+  font-family: var(--psb-font-display, 'Noto Serif SC', Georgia, serif);
+  font-size: 0.92rem;
+}
+.sm-sp41-cap {
+  font-size: 0.82rem;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 62%, transparent));
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-sp41-link:hover {
+    opacity: 0.94;
+  }
+}
+@media (pointer: coarse) {
+  .sm-sp41-link {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-sp41-link {
+    transition: none;
+  }
+}

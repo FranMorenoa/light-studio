@@ -1,0 +1,63 @@
+.sm-sp-w4-05 {
+  overflow-x: clip;
+  background: var(--psb-bg, #f7f5f0);
+  color: var(--psb-ink, #1c1b19);
+  padding: clamp(24px, 5dvh, 64px) clamp(14px, 4vw, 52px);
+}
+.sm-sp45-room {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(40px, 7dvh, 88px);
+  width: min(92%, 1280px);
+  margin: 0 auto;
+}
+.sm-sp45-plate {
+  margin: 0;
+}
+.sm-sp45-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sm-sp45-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 84dvh;
+  object-fit: contain;
+  border-radius: var(--psb-radius-inner, 4px);
+}
+.sm-sp45-colophon {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  margin-top: 10px;
+}
+.sm-sp-w4-05[data-psb-param-showmeta='false'] .sm-sp45-colophon {
+  display: none;
+}
+.sm-sp45-title {
+  font-family: var(--psb-font-display, 'Noto Serif SC', Georgia, serif);
+  font-size: 0.92rem;
+}
+.sm-sp45-cap {
+  font-size: 0.8rem;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 60%, transparent));
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-sp45-link:hover {
+    opacity: 0.94;
+  }
+}
+@media (pointer: coarse) {
+  .sm-sp45-link {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-sp45-link {
+    transition: none;
+  }
+}

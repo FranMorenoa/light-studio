@@ -1,0 +1,28 @@
+<section class="sm-sp-04">
+  <div class="sm-sp04-wall" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-sp04-stage">
+      <a class="sm-sp04-link" href="{{item.href}}">
+        <span class="sm-sp04-edge sm-sp04-edge-l" aria-hidden="true"></span>
+        <img
+          class="sm-sp04-img"
+          src="{{item.image}}"
+          alt="{{item.alt}}"
+          loading="lazy"
+          decoding="async"
+        />
+        <span class="sm-sp04-edge sm-sp04-edge-r" aria-hidden="true"></span>
+      </a>
+      <figcaption class="sm-sp04-meta" data-psb-omit-empty>
+        <span class="sm-sp04-title" data-psb-omit-empty>{{item.title}}</span>
+        <span class="sm-sp04-cap" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="sm-sp04-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+  <nav class="sm-sp04-nav" data-psb-omit-empty>
+    {{#links.links}}<a class="sm-sp04-navlink" href="{{link.href}}">{{link.label}}</a
+    >{{/links.links}}
+  </nav>
+</section>

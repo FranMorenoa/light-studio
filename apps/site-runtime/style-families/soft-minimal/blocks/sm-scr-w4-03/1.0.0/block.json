@@ -1,0 +1,194 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-scr-w4-03",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "13 · 宽幅银幕横向长卷",
+    "en-US": "13 · Panoramic Scroll-Scrubbed Reel"
+  },
+  "description": {
+    "zh-CN": "宽幅银幕横向连续卷轴长卷，竖向细线标出每帧位置，流畅支持横滑吸附与原比例展示。",
+    "en-US": "Widescreen horizontal cinema reel aligning sequential uncropped plates along crisp vertical hairline dividers."
+  },
+  "category": "scroll-story",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-scr-w4-03/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "c92367295998c303298a0687bf1f7e0f7ee747665d57eee30a6762a2cf8d74e1",
+      "style.css": "11e923ad3afc75c48fc4e1474fd9e4fe95f471378f0534a4010eb6f3b0e38f52"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "essay",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "c92367295998c303298a0687bf1f7e0f7ee747665d57eee30a6762a2cf8d74e1",
+          "bytes": 832
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "11e923ad3afc75c48fc4e1474fd9e4fe95f471378f0534a4010eb6f3b0e38f52",
+          "bytes": 2881
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "reelAspect": {
+            "type": "enum",
+            "values": ["cinema", "tall"],
+            "default": "cinema",
+            "title": {
+              "zh-CN": "银幕显示比例高度",
+              "en-US": "Reel frame scale"
+            },
+            "description": {
+              "zh-CN": "切换高幕影院比例或紧凑水平卷轴高度",
+              "en-US": "Reel frame scale"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "seamRule": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示竖向分割发丝线",
+              "en-US": "Show vertical dividers"
+            },
+            "description": {
+              "zh-CN": "在相邻画面间添加极细竖向间隔线",
+              "en-US": "Show vertical dividers"
+            },
+            "uiGroup": "style",
+            "widget": "toggle"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示作品信息",
+              "en-US": "Show metadata"
+            },
+            "description": {
+              "zh-CN": "展示序号、图注与拍摄参数",
+              "en-US": "Show metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 6,
+          "recommendedRange": [2, 18],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "horizontalScroll": true,
+        "viewportEffects": true
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "e7c0f0a241ea6f89bd7574b49658ee0c59d3d65cc936d20f6f362afb9a056378"
+}

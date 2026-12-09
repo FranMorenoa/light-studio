@@ -1,0 +1,20 @@
+<div class="sm-blk sm-scr-w4-03">
+  <aside class="sm-ssw43-essay-wrap" data-psb-omit-empty>
+    <div class="sm-ssw43-essay" data-psb-omit-empty>{{richtext.essay}}</div>
+  </aside>
+  <div class="sm-ssw43-reel" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-ssw43-slide" tabindex="0">
+      <div class="sm-ssw43-screen">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-ssw43-meta" data-psb-omit-empty>
+        <span class="sm-ssw43-idx">{{item.counter}}</span>
+        <span class="sm-ssw43-title" data-psb-omit-empty>{{item.title}}</span>
+        <p class="sm-ssw43-cap" data-psb-omit-empty>{{item.caption}}</p>
+        <span class="sm-ssw43-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

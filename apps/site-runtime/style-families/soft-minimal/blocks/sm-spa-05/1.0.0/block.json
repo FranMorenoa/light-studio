@@ -1,0 +1,185 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-spa-05",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "05 · 自由拖拽拼版桌面",
+    "en-US": "05 · Freeform Drag Light-Table"
+  },
+  "description": {
+    "zh-CN": "四向柔羽化自由漫游看片桌面，支持横向滚动吸附与错落排版，悬停聚焦任意一幅作品。",
+    "en-US": "Feathered-edge pannable light-table canvas allowing free spatial browsing across staggered uncropped prints."
+  },
+  "category": "spatial-lab",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-spa-05/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "1173d2d1a0967c743ed11e5d8a0141804cdeb746bdb48c569d807b665c27465d",
+      "style.css": "f0b113df2a0ae3ef10f9b013936772b7136b39b0e86b7ad9fe0de90ebe159afb"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "1173d2d1a0967c743ed11e5d8a0141804cdeb746bdb48c569d807b665c27465d",
+          "bytes": 671
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "f0b113df2a0ae3ef10f9b013936772b7136b39b0e86b7ad9fe0de90ebe159afb",
+          "bytes": 3030
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "tableRhythm": {
+            "type": "enum",
+            "values": ["staggered", "level"],
+            "default": "staggered",
+            "title": {
+              "zh-CN": "桌面错落韵律",
+              "en-US": "Canvas rhythm"
+            },
+            "description": {
+              "zh-CN": "切换高低错落自然散布或齐平基线陈列",
+              "en-US": "Canvas rhythm"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "featherEdges": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "桌面边缘柔雾羽化",
+              "en-US": "Feather canvas edges"
+            },
+            "description": {
+              "zh-CN": "在看片桌面左右边缘开启柔雾融入底色效果",
+              "en-US": "Feather canvas edges"
+            },
+            "uiGroup": "style",
+            "widget": "toggle"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底片标号",
+              "en-US": "Show plate captions"
+            },
+            "description": {
+              "zh-CN": "在每幅照片下方展示编号与图注",
+              "en-US": "Show plate captions"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 6,
+          "recommendedRange": [3, 20],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "horizontalScroll": true
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "d20cbb101da6d640cee6f14604b2ae0cf075b26c6f77c021cb2e1d55994ce360"
+}

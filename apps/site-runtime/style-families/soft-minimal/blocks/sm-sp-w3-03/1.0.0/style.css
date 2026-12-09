@@ -1,0 +1,108 @@
+.sm-sp-w3-03 {
+  overflow-x: clip;
+  background: var(--psb-bg, #f7f5f0);
+  color: var(--psb-ink, #1c1b19);
+  padding: clamp(24px, 5dvh, 68px) clamp(16px, 4vw, 52px);
+}
+.sm-sp33-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(32px, 6dvh, 72px);
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.sm-sp33-fig {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.sm-sp33-link {
+  display: block;
+  max-width: 100%;
+  text-decoration: none;
+  color: inherit;
+}
+.sm-sp33-img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 78dvh;
+  object-fit: contain;
+  border-radius: var(--psb-radius-inner, 6px);
+}
+.sm-sp33-drawer {
+  width: min(100%, 620px);
+  margin-top: 12px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--psb-line, color-mix(in srgb, currentColor 14%, transparent));
+}
+.sm-sp-w3-03[data-psb-param-labelhint='bordered'] .sm-sp33-drawer {
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 14%, transparent));
+  border-radius: var(--psb-radius-inner, 6px);
+  background: var(--psb-bg-alt, #f0ede6);
+}
+.sm-sp-w3-03[data-psb-param-showmeta='false'] .sm-sp33-drawer {
+  display: none;
+}
+.sm-sp33-sum {
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  list-style: none;
+  padding: 6px 0;
+  font-size: 0.9rem;
+}
+.sm-sp33-sum::-webkit-details-marker {
+  display: none;
+}
+.sm-sp33-title {
+  font-family: var(--psb-font-display, 'Noto Serif SC', Georgia, serif);
+}
+.sm-sp33-loc {
+  font-size: 0.8rem;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 62%, transparent));
+}
+.sm-sp33-body {
+  padding: 8px 0 6px;
+  border-top: 1px solid var(--psb-line, color-mix(in srgb, currentColor 10%, transparent));
+}
+.sm-sp33-cap {
+  margin: 0 0 6px;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 72%, transparent));
+}
+.sm-sp33-exif {
+  margin: 0;
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 60%, transparent));
+}
+.sm-sp33-note {
+  max-width: 62ch;
+  margin: 28px auto 0;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 68%, transparent));
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-sp33-sum:hover {
+    opacity: 0.78;
+  }
+}
+@media (pointer: coarse) {
+  .sm-sp33-sum,
+  .sm-sp33-link {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-sp33-drawer {
+    transition: none;
+  }
+}

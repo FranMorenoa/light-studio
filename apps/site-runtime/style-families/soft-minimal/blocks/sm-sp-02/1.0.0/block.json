@@ -1,0 +1,174 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-sp-02",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "02 · 指针微距详览大图",
+    "en-US": "02 · Cursor Macro Loupe Plate"
+  },
+  "description": {
+    "zh-CN": "大画幅直接落纸，桌面端指针悬停时画面微微趋近放大细节，配合下方极细暗房参数栏品读原作。",
+    "en-US": "Crisp monumental plate on gallery paper offering subtle pointer-hover detail emphasis and calm EXIF readout."
+  },
+  "category": "single-photo",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-sp-02/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "73f1f2f12733af2b0762acbc35ee13d8a9c240140c87c86e1c2bec8495d7fa31",
+      "style.css": "d8f3335c15eb1dbab650a1e71a93bfda009a5c5dcaa849f6af8c98840b7a6c91"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "intro",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "73f1f2f12733af2b0762acbc35ee13d8a9c240140c87c86e1c2bec8495d7fa31",
+          "bytes": 860
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "d8f3335c15eb1dbab650a1e71a93bfda009a5c5dcaa849f6af8c98840b7a6c91",
+          "bytes": 2472
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "loupeScale": {
+            "type": "enum",
+            "values": ["subtle", "macro"],
+            "default": "subtle",
+            "title": {
+              "zh-CN": "细部悬停放大",
+              "en-US": "Hover Magnification"
+            },
+            "description": {
+              "zh-CN": "细部悬停放大",
+              "en-US": "Hover Magnification"
+            },
+            "uiGroup": "behavior",
+            "widget": "segmented"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "title": {
+              "zh-CN": "显示底部参数条",
+              "en-US": "Show Metadata Strip"
+            },
+            "description": {
+              "zh-CN": "显示底部参数条",
+              "en-US": "Show Metadata Strip"
+            },
+            "default": true,
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "minItems": 0,
+          "maxItems": 4,
+          "capacityMode": "flexible",
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "ff9169b1e09428e7bd6e6abaf938255648f12c41442266c295cc78caff041710"
+}

@@ -1,0 +1,183 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-spa-02",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "02 · 指针显影目录",
+    "en-US": "02 · Pointer-Reveal Directory"
+  },
+  "description": {
+    "zh-CN": "瑞士编目式索引目录，左侧排列极细行线与文字索引，右侧配悬停渐亮展露的原比例画幅。",
+    "en-US": "Swiss archival directory pairing horizontal index rows with uncropped preview plates revealed cleanly on hover."
+  },
+  "category": "spatial-lab",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-spa-02/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "b2e89f05d23680f5fc0cf77e43879b5d7cd6111e9d1f002180345b7f67a277ee",
+      "style.css": "465bbeb01d709dbb4720c7fc515dbaabf34a8cdbcfac1e9f1f79376bac536c35"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "b2e89f05d23680f5fc0cf77e43879b5d7cd6111e9d1f002180345b7f67a277ee",
+          "bytes": 648
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "465bbeb01d709dbb4720c7fc515dbaabf34a8cdbcfac1e9f1f79376bac536c35",
+          "bytes": 3186
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "rowDensity": {
+            "type": "enum",
+            "values": ["airy", "compact"],
+            "default": "airy",
+            "title": {
+              "zh-CN": "目录行间距",
+              "en-US": "Row cadence"
+            },
+            "description": {
+              "zh-CN": "调整目录索引行之间的上下留白疏密",
+              "en-US": "Row cadence"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "previewSide": {
+            "type": "enum",
+            "values": ["right", "left"],
+            "default": "right",
+            "title": {
+              "zh-CN": "画幅靠边侧位",
+              "en-US": "Plate alignment"
+            },
+            "description": {
+              "zh-CN": "切换索引行中图片靠右或靠左排布",
+              "en-US": "Plate alignment"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示目录参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "description": {
+              "zh-CN": "展示序号、图注与拍摄参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 6,
+          "recommendedRange": [2, 20],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "137dfa40f83d4f4b65624205d2620e7f22bd490fbc8ff807e8b9b666de521d2f"
+}

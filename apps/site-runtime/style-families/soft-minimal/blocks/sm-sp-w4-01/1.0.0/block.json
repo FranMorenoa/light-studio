@@ -1,0 +1,166 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-sp-w4-01",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "11 · 极简负空间巨碑独幅",
+    "en-US": "11 · Negative-Space Monolith"
+  },
+  "description": {
+    "zh-CN": "大面积留白将单幅推向静谧视域，零装饰框线，左下角仅以微弱标题标明原作身份。",
+    "en-US": "Generous top and lateral negative space framing a solitary unbordered monolith with bottom-left micro-title."
+  },
+  "category": "single-photo",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-sp-w4-01/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "2f473699cb7da95d289bc033c39a3c8fb2cb87cc2ba5a29472b0f0c77f7a5a11",
+      "style.css": "2f620c7ef3e9319de0400ca3991eeb85c37a84c036fd1b1ca0c24c262be9ebbd"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "2f473699cb7da95d289bc033c39a3c8fb2cb87cc2ba5a29472b0f0c77f7a5a11",
+          "bytes": 646
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "2f620c7ef3e9319de0400ca3991eeb85c37a84c036fd1b1ca0c24c262be9ebbd",
+          "bytes": 1446
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "topBreath": {
+            "type": "enum",
+            "values": ["generous", "monumental"],
+            "default": "generous",
+            "title": {
+              "zh-CN": "上方负空间",
+              "en-US": "Top Void Height"
+            },
+            "description": {
+              "zh-CN": "上方负空间",
+              "en-US": "Top Void Height"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "title": {
+              "zh-CN": "显示左下微标题",
+              "en-US": "Show Bottom-Left Title"
+            },
+            "description": {
+              "zh-CN": "显示左下微标题",
+              "en-US": "Show Bottom-Left Title"
+            },
+            "default": true,
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "minItems": 0,
+          "maxItems": 4,
+          "capacityMode": "flexible",
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "f561fba1a5d1a5cab2dbb622988d90bbc3e5c68858dd4e689daeafd2d63637b1"
+}

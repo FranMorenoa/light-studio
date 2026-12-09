@@ -1,0 +1,16 @@
+<div class="sm-blk sm-spa-w4-04">
+  <div class="sm-spw44-strip" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-spw44-frame" tabindex="0">
+      <div class="sm-spw44-cell">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-spw44-meta" data-psb-omit-empty>
+        <span class="sm-spw44-idx">{{item.counter}}</span>
+        <span class="sm-spw44-title" data-psb-omit-empty>{{item.title}}</span>
+        <span class="sm-spw44-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

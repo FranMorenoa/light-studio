@@ -1,0 +1,166 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-sp-w4-03",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "13 · 边角低语参数独幅",
+    "en-US": "13 · Corner-Whisper EXIF Plate"
+  },
+  "description": {
+    "zh-CN": "四隅仅在视线触及时轻声显现器材与地点参数，平日安静退隐让作品独自呼吸。",
+    "en-US": "Minimal single plate keeping camera and location marks muted at the outer corners until hovered or focused."
+  },
+  "category": "single-photo",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-sp-w4-03/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "16fb2ae8a84109dd1548dc8d1899349809a6fdb3a3503a4cdfb73452aed5a00e",
+      "style.css": "a1c347f59cefc39273df0d4a4ddb4a25e7d44dca246fed8afb11b9e274059de3"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "16fb2ae8a84109dd1548dc8d1899349809a6fdb3a3503a4cdfb73452aed5a00e",
+          "bytes": 731
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "a1c347f59cefc39273df0d4a4ddb4a25e7d44dca246fed8afb11b9e274059de3",
+          "bytes": 1720
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "whisperMode": {
+            "type": "enum",
+            "values": ["hover", "always"],
+            "default": "hover",
+            "title": {
+              "zh-CN": "边角可见性",
+              "en-US": "Corner Visibility"
+            },
+            "description": {
+              "zh-CN": "边角可见性",
+              "en-US": "Corner Visibility"
+            },
+            "uiGroup": "behavior",
+            "widget": "segmented"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "title": {
+              "zh-CN": "显示底部说明",
+              "en-US": "Show Bottom Note"
+            },
+            "description": {
+              "zh-CN": "显示底部说明",
+              "en-US": "Show Bottom Note"
+            },
+            "default": true,
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "minItems": 0,
+          "maxItems": 4,
+          "capacityMode": "flexible",
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "92d90d46f4445a9d9879cdd18363b3fd874e9791c0087376da20527defff34e6"
+}

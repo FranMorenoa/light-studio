@@ -1,0 +1,182 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-spa-w3-03",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "08 · 影面直绘视线焦点窗",
+    "en-US": "08 · Live Focal-Window Scanner"
+  },
+  "description": {
+    "zh-CN": "画面中央悬浮可调式光学扫描聚焦窗，周缘略为降亮聚焦视线，悬停或聚焦即打开全幅清晰视域。",
+    "en-US": "Live focal scanner frame hovering over full-width prints with subtle outer dimming that clears on focus."
+  },
+  "category": "spatial-lab",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-spa-w3-03/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "d52cb632455a88859f0796496219dc3ea92a61fe0b919f56693d7ae58a1f81fb",
+      "style.css": "87fb467333952cfffa1c5d3bf848e342766300f47a2a5fb961972b632c08e04d"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "d52cb632455a88859f0796496219dc3ea92a61fe0b919f56693d7ae58a1f81fb",
+          "bytes": 750
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "87fb467333952cfffa1c5d3bf848e342766300f47a2a5fb961972b632c08e04d",
+          "bytes": 2388
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "scannerShape": {
+            "type": "enum",
+            "values": ["bracket", "inset"],
+            "default": "bracket",
+            "title": {
+              "zh-CN": "聚焦扫描窗样式",
+              "en-US": "Scanner style"
+            },
+            "description": {
+              "zh-CN": "切换极简四角取景框或柔和暗化边框视窗",
+              "en-US": "Scanner style"
+            },
+            "uiGroup": "optical",
+            "widget": "segmented"
+          },
+          "outerDim": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "柔暗聚焦框外区域",
+              "en-US": "Dim outer area"
+            },
+            "description": {
+              "zh-CN": "轻微降低聚焦框外部亮度突出视觉中心",
+              "en-US": "Dim outer area"
+            },
+            "uiGroup": "style",
+            "widget": "toggle"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示作品信息",
+              "en-US": "Show EXIF metadata"
+            },
+            "description": {
+              "zh-CN": "展示序号、图注与拍摄参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 3,
+          "recommendedRange": [1, 8],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "26e2cc205ba985c766e4ee5ec242bcc7d329e28ad270f6e1a3b96e053360f20f"
+}

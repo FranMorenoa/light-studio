@@ -1,0 +1,22 @@
+<section class="sm-sp-w3-04">
+  <div class="sm-sp34-bench" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-sp34-plate">
+      <a class="sm-sp34-link" href="{{item.href}}">
+        <img
+          class="sm-sp34-img"
+          src="{{item.image}}"
+          alt="{{item.alt}}"
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
+      <figcaption class="sm-sp34-ledger" data-psb-omit-empty>
+        <span class="sm-sp34-title" data-psb-omit-empty>{{item.title}}</span>
+        <span class="sm-sp34-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        <span class="sm-sp34-cap" data-psb-omit-empty>{{item.caption}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</section>

@@ -1,0 +1,186 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-spa-w4-04",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "14 · 惯性斜切横向底片带",
+    "en-US": "14 · Velocity-Skew Horizontal Filmstrip"
+  },
+  "description": {
+    "zh-CN": "横向滚动吸附的斜切底片卷轴，静止时呈轻微动势斜切排列，悬停任意底片即摆正平直供端详。",
+    "en-US": "Horizontal scroll-snap filmstrip styling frames with subtle kinetic slant that levels crisp on focus."
+  },
+  "category": "spatial-lab",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-spa-w4-04/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "651896839f005d05e476b5b91d15ce72dc1ed875025a8b1da4791bff20972363",
+      "style.css": "bd13ab71345cbafbc1f88673e3f9f42873e69bc3693b22f3521428cc79d3612d"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "651896839f005d05e476b5b91d15ce72dc1ed875025a8b1da4791bff20972363",
+          "bytes": 612
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "bd13ab71345cbafbc1f88673e3f9f42873e69bc3693b22f3521428cc79d3612d",
+          "bytes": 2444
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "stripSkew": {
+            "type": "enum",
+            "values": ["kinetic", "straight"],
+            "default": "kinetic",
+            "title": {
+              "zh-CN": "底片带动态斜切",
+              "en-US": "Filmstrip slant"
+            },
+            "description": {
+              "zh-CN": "切换动感斜切姿态或垂直正交胶片带",
+              "en-US": "Filmstrip slant"
+            },
+            "uiGroup": "motion",
+            "widget": "segmented"
+          },
+          "filmHeight": {
+            "type": "enum",
+            "values": ["cinema", "compact"],
+            "default": "cinema",
+            "title": {
+              "zh-CN": "底片高度尺度",
+              "en-US": "Strip height"
+            },
+            "description": {
+              "zh-CN": "调整横向胶片带在屏幕上的高度比例",
+              "en-US": "Strip height"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示片边参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "description": {
+              "zh-CN": "展示底片序号、标题与参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 6,
+          "recommendedRange": [3, 20],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "horizontalScroll": true
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "9f6b1fb6bd07d396cdc40dd4ba1d3fb0c85e041b30ea76235ee3d7bdc971f9bf"
+}

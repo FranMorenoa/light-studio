@@ -1,0 +1,19 @@
+<div class="sm-blk sm-spa-w3-02">
+  <div class="sm-spw32-tunnel" data-psb-omit-empty>
+    {{#items}}
+    <section class="sm-spw32-ring" tabindex="0">
+      <figure class="sm-spw32-portal">
+        <div class="sm-spw32-frame">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="sm-spw32-meta" data-psb-omit-empty>
+          <span class="sm-spw32-idx">{{item.counter}}</span>
+          <span class="sm-spw32-title" data-psb-omit-empty>{{item.title}}</span>
+          <p class="sm-spw32-cap" data-psb-omit-empty>{{item.caption}}</p>
+          <span class="sm-spw32-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+    </section>
+    {{/items}}
+  </div>
+</div>

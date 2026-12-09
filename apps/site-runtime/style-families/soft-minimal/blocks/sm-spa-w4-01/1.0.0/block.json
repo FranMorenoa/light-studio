@@ -1,0 +1,186 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-spa-w4-01",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "11 · 滚轮纵深穿行光廊",
+    "en-US": "11 · Wheel-Driven Z-Depth Corridor"
+  },
+  "description": {
+    "zh-CN": "吸顶 Z 轴景深长廊：每幅作品自纵深远端稳步推进至视口正中，悬停即锁定全幅饱满比例。",
+    "en-US": "Sticky Z-depth gallery corridor presenting recessed stacked planes that surge smoothly to full clarity on focus."
+  },
+  "category": "spatial-lab",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-spa-w4-01/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "6d68c7eaf744fc417f9d8f1922fdc673b13e936102e5bcf79eb3f918b2f98640",
+      "style.css": "38bdc6633a6eb73a3ef6831ec2fd563e703d9495ab5bd07abc81b5fd1900f685"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "6d68c7eaf744fc417f9d8f1922fdc673b13e936102e5bcf79eb3f918b2f98640",
+          "bytes": 759
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "38bdc6633a6eb73a3ef6831ec2fd563e703d9495ab5bd07abc81b5fd1900f685",
+          "bytes": 2852
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "stickyDepth": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "光廊逐幕吸顶",
+              "en-US": "Sticky corridor"
+            },
+            "description": {
+              "zh-CN": "开启后每一幕作品顺次停靠视口中央推进",
+              "en-US": "Sticky corridor"
+            },
+            "uiGroup": "motion",
+            "widget": "toggle"
+          },
+          "corridorTone": {
+            "type": "enum",
+            "values": ["neutral", "tinted"],
+            "default": "neutral",
+            "title": {
+              "zh-CN": "光廊背景基底",
+              "en-US": "Corridor surface"
+            },
+            "description": {
+              "zh-CN": "切换透明纸面基底或柔和浅底晕场域",
+              "en-US": "Corridor surface"
+            },
+            "uiGroup": "style",
+            "widget": "segmented"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示帧号与参数",
+              "en-US": "Show metadata"
+            },
+            "description": {
+              "zh-CN": "展示序号、图注与拍摄参数",
+              "en-US": "Show metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 5,
+          "recommendedRange": [2, 12],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "sticky": true,
+        "viewportEffects": true
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "910de59906a50e8ec788afe0d70e8acb6030bcf5d29358c9dfd588de9d831735"
+}

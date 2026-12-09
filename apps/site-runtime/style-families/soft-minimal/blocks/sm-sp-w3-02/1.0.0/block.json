@@ -1,0 +1,165 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-sp-w3-02",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "07 · 四角标尺博物馆巨幅",
+    "en-US": "07 · Corner-Calibrated Museum Plate"
+  },
+  "description": {
+    "zh-CN": "围绕单幅原作排布极细四角校准线与档案馆坐标注记，复刻美术馆印样校准台质感。",
+    "en-US": "Precision exhibition frame anchored with four hairline registration corner brackets and archival corner coordinates."
+  },
+  "category": "single-photo",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-sp-w3-02/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "69e40a175e68cf17cf2b9568ba3e46b46072efa4272ecee1da7b9324b0e03a44",
+      "style.css": "f95ea2ed73742a794d691bc1341529410bad29cc1926895b6cb3e52eef11d943"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "69e40a175e68cf17cf2b9568ba3e46b46072efa4272ecee1da7b9324b0e03a44",
+          "bytes": 935
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "f95ea2ed73742a794d691bc1341529410bad29cc1926895b6cb3e52eef11d943",
+          "bytes": 2217
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "cornerTicks": {
+            "type": "boolean",
+            "title": {
+              "zh-CN": "显示四角校准标尺",
+              "en-US": "Show Corner Brackets"
+            },
+            "description": {
+              "zh-CN": "显示四角校准标尺",
+              "en-US": "Show Corner Brackets"
+            },
+            "default": true,
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "title": {
+              "zh-CN": "显示四角坐标信息",
+              "en-US": "Show Coordinate Metadata"
+            },
+            "description": {
+              "zh-CN": "显示四角坐标信息",
+              "en-US": "Show Coordinate Metadata"
+            },
+            "default": true,
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "minItems": 0,
+          "maxItems": 4,
+          "capacityMode": "flexible",
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "742756b755cf89a42c07aa36d83ecf4f854841e8c9f24cc7e37327f4c0ef06a2"
+}

@@ -1,0 +1,18 @@
+<div class="sm-blk sm-spa-w3-03">
+  <div class="sm-spw33-list" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-spw33-item" tabindex="0">
+      <div class="sm-spw33-stage">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <span class="sm-spw33-scanner" aria-hidden="true"></span>
+      </div>
+      <figcaption class="sm-spw33-foot" data-psb-omit-empty>
+        <span class="sm-spw33-idx">{{item.counter}}</span>
+        <span class="sm-spw33-title" data-psb-omit-empty>{{item.title}}</span>
+        <p class="sm-spw33-cap" data-psb-omit-empty>{{item.caption}}</p>
+        <span class="sm-spw33-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

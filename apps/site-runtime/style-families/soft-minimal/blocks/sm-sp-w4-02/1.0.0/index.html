@@ -1,0 +1,21 @@
+<section class="sm-sp-w4-02">
+  <div class="sm-sp42-rail" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-sp42-plate">
+      <a class="sm-sp42-link" href="{{item.href}}">
+        <img
+          class="sm-sp42-img"
+          src="{{item.image}}"
+          alt="{{item.alt}}"
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
+      <figcaption class="sm-sp42-meta" data-psb-omit-empty>
+        <span class="sm-sp42-title" data-psb-omit-empty>{{item.title}}</span>
+        <span class="sm-sp42-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</section>

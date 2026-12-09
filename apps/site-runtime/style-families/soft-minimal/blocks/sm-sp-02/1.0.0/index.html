@@ -1,0 +1,25 @@
+<section class="sm-sp-02">
+  <div class="sm-sp02-intro" data-psb-omit-empty>{{richtext.intro}}</div>
+  <div class="sm-sp02-list" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-sp02-plate">
+      <a class="sm-sp02-link" href="{{item.href}}">
+        <span class="sm-sp02-frame">
+          <img
+            class="sm-sp02-img"
+            src="{{item.image}}"
+            alt="{{item.alt}}"
+            loading="lazy"
+            decoding="async"
+          />
+        </span>
+      </a>
+      <figcaption class="sm-sp02-bar" data-psb-omit-empty>
+        <span class="sm-sp02-title" data-psb-omit-empty>{{item.title}}</span>
+        <span class="sm-sp02-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        <span class="sm-sp02-cap" data-psb-omit-empty>{{item.caption}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</section>

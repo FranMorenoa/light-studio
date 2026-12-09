@@ -1,0 +1,186 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-spa-w3-02",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "07 · 隧道景深穿行视界",
+    "en-US": "07 · Depth-Tunnel Step Corridor"
+  },
+  "description": {
+    "zh-CN": "同心景深穿行隧道视界：作品呈阶梯式渐远嵌套透视排列，悬停任意一帧即刻推近占满视野中央。",
+    "en-US": "Sticky concentric depth-tunnel corridor scaling sequential frames steadily along a central focal axis."
+  },
+  "category": "spatial-lab",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-spa-w3-02/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "02024cac0cb4714fea7a4f1cc90804c7f0e29ddeca391f3f15b08cb757f422dd",
+      "style.css": "372f291acc9ed078de2c59ee36b4a210536a6c8a23058f4cbf1c75c43d3dc51e"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "02024cac0cb4714fea7a4f1cc90804c7f0e29ddeca391f3f15b08cb757f422dd",
+          "bytes": 761
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "372f291acc9ed078de2c59ee36b4a210536a6c8a23058f4cbf1c75c43d3dc51e",
+          "bytes": 3460
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "tunnelContrast": {
+            "type": "enum",
+            "values": ["gradual", "steep"],
+            "default": "gradual",
+            "title": {
+              "zh-CN": "隧道阶梯缩尺",
+              "en-US": "Tunnel step"
+            },
+            "description": {
+              "zh-CN": "调节每层画幅之间的景深尺度落差",
+              "en-US": "Tunnel step"
+            },
+            "uiGroup": "optical",
+            "widget": "segmented"
+          },
+          "stickyTunnel": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "隧道幕间吸顶",
+              "en-US": "Sticky tunnel stages"
+            },
+            "description": {
+              "zh-CN": "开启后每一幕隧道在视口中央顺畅停靠",
+              "en-US": "Sticky tunnel stages"
+            },
+            "uiGroup": "motion",
+            "widget": "toggle"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示穿行参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "description": {
+              "zh-CN": "展示序号、图注与拍摄参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 5,
+          "recommendedRange": [2, 10],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "sticky": true,
+        "viewportEffects": true
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "42518c5725770a5c6025fe95d54efcb2e7de1095a79813a838d4d788bfe2c726"
+}

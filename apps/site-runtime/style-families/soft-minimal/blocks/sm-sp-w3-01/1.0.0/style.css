@@ -1,0 +1,96 @@
+.sm-sp-w3-01 {
+  overflow-x: clip;
+  background: radial-gradient(
+    circle at 50% 42%,
+    var(--psb-bg-alt, #f0ede6) 0%,
+    var(--psb-bg, #f7f5f0) 76%
+  );
+  color: var(--psb-ink, #1c1b19);
+  padding: clamp(32px, 6dvh, 80px) clamp(16px, 4vw, 56px);
+}
+.sm-sp-w3-01[data-psb-param-backdroptone='darkroom'] {
+  background: radial-gradient(circle at 50% 42%, #242320 0%, #161513 78%);
+  color: #f3efe7;
+}
+.sm-sp31-intro {
+  max-width: 64ch;
+  margin: 0 auto clamp(24px, 4dvh, 42px);
+  text-align: center;
+  font-size: 0.94rem;
+  line-height: 1.65;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 70%, transparent));
+}
+.sm-sp-w3-01[data-psb-param-backdroptone='darkroom'] .sm-sp31-intro,
+.sm-sp-w3-01[data-psb-param-backdroptone='darkroom'] .sm-sp31-loc,
+.sm-sp-w3-01[data-psb-param-backdroptone='darkroom'] .sm-sp31-exif {
+  color: color-mix(in srgb, #f3efe7 68%, transparent);
+}
+.sm-sp31-spotlist {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(38px, 7dvh, 86px);
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.sm-sp31-stage {
+  margin: 0;
+  text-align: center;
+}
+.sm-sp31-link {
+  display: inline-block;
+  max-width: 100%;
+  text-decoration: none;
+  color: inherit;
+  transition:
+    transform 230ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 230ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sm-sp31-img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 78dvh;
+  object-fit: contain;
+  border-radius: var(--psb-radius-inner, 6px);
+}
+.sm-sp31-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 16px;
+  margin-top: 14px;
+  font-size: 0.85rem;
+}
+.sm-sp-w3-01[data-psb-param-showmeta='false'] .sm-sp31-caption {
+  display: none;
+}
+.sm-sp31-title {
+  font-family: var(--psb-font-display, 'Noto Serif SC', Georgia, serif);
+}
+.sm-sp31-loc {
+  color: var(--psb-muted, color-mix(in srgb, currentColor 65%, transparent));
+}
+.sm-sp31-exif {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 60%, transparent));
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-sp31-link:hover {
+    transform: translateY(-2px);
+    opacity: 0.95;
+  }
+}
+@media (pointer: coarse) {
+  .sm-sp31-link {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-sp31-link {
+    transition: none;
+    transform: none;
+  }
+}

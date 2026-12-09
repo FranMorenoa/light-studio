@@ -1,0 +1,183 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-spa-01",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "01 · 透视退让矩阵",
+    "en-US": "01 · Perspective Recede Matrix"
+  },
+  "description": {
+    "zh-CN": "三维纵深退让阵列，静止时每帧作品呈微倾退景陈列，悬停或聚焦即平直推进至眼前。",
+    "en-US": "3D perspective-receded gallery matrix that pulls focused frames forward cleanly to z=0."
+  },
+  "category": "spatial-lab",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-spa-01/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "5f1d5290af1b1c6886b11e8fc7d575ba5cc2a4c0b5cfe38a66debfd7b13d64ba",
+      "style.css": "31bd09057d133649662b6aaa1fd2bcd48fc8e46185512189ffdb0db7d6d4ee8c"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "5f1d5290af1b1c6886b11e8fc7d575ba5cc2a4c0b5cfe38a66debfd7b13d64ba",
+          "bytes": 673
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "31bd09057d133649662b6aaa1fd2bcd48fc8e46185512189ffdb0db7d6d4ee8c",
+          "bytes": 2655
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "matrixCols": {
+            "type": "enum",
+            "values": ["3", "2"],
+            "default": "3",
+            "title": {
+              "zh-CN": "矩阵列数",
+              "en-US": "Matrix columns"
+            },
+            "description": {
+              "zh-CN": "切换桌面端三列或双列透视矩阵",
+              "en-US": "Matrix columns"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "tiltDepth": {
+            "type": "enum",
+            "values": ["deep", "gentle"],
+            "default": "deep",
+            "title": {
+              "zh-CN": "纵深退景倾角",
+              "en-US": "Tilt angle"
+            },
+            "description": {
+              "zh-CN": "调节静止画格的空间俯仰透视深度",
+              "en-US": "Tilt angle"
+            },
+            "uiGroup": "optical",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示矩阵参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "description": {
+              "zh-CN": "展示序号、图注与拍摄参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 6,
+          "recommendedRange": [3, 18],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "1822a651367b686fb2916e9e6d03d99bd31722d9dcf8182fcb2625b9fd8dd2a0"
+}

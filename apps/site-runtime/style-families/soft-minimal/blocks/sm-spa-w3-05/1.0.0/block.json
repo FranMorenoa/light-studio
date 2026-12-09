@@ -1,0 +1,183 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-spa-w3-05",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "10 · 无界磁吸分屏实验台",
+    "en-US": "10 · Magnetic Column-Ratio Tri-Wall"
+  },
+  "description": {
+    "zh-CN": "无界多栏弹性分屏实验台，悬停或聚焦任意一栏时该栏顺滑磁吸拓宽，其余分栏自然收敛让位。",
+    "en-US": "Magnetic elastic multi-column wall expanding focused columns seamlessly while adjacent bays yield."
+  },
+  "category": "spatial-lab",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-spa-w3-05/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "7feabb0de4cf2e5a98d0a61f082b1c821f01f28e5dca1c2d001512293c907f7f",
+      "style.css": "836429ed6c3c3b9f2a87c9599540cafa97c4d2cca3cee994c092a4d5d0dbbbfb"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "7feabb0de4cf2e5a98d0a61f082b1c821f01f28e5dca1c2d001512293c907f7f",
+          "bytes": 609
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "836429ed6c3c3b9f2a87c9599540cafa97c4d2cca3cee994c092a4d5d0dbbbfb",
+          "bytes": 2515
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "expandRatio": {
+            "type": "enum",
+            "values": ["wide", "gentle"],
+            "default": "wide",
+            "title": {
+              "zh-CN": "磁吸拓宽幅度",
+              "en-US": "Expansion ratio"
+            },
+            "description": {
+              "zh-CN": "设定悬停单栏时的展开拓宽比例",
+              "en-US": "Expansion ratio"
+            },
+            "uiGroup": "motion",
+            "widget": "segmented"
+          },
+          "bayHeight": {
+            "type": "enum",
+            "values": ["tall", "medium"],
+            "default": "tall",
+            "title": {
+              "zh-CN": "分栏展示高度",
+              "en-US": "Bay height"
+            },
+            "description": {
+              "zh-CN": "调整桌面端多栏展墙的垂直视窗高度",
+              "en-US": "Bay height"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底边标签",
+              "en-US": "Show bay labels"
+            },
+            "description": {
+              "zh-CN": "在每栏底部展示序号、标题与参数",
+              "en-US": "Show bay labels"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 3,
+          "recommendedRange": [2, 7],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "b63241f0972c12ae7827ca9b5384e8723f3d598851efb913be9a17f6da0f40dc"
+}

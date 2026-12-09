@@ -1,0 +1,24 @@
+<section class="sm-sp-w3-05">
+  <div class="sm-sp35-intro" data-psb-omit-empty>{{richtext.intro}}</div>
+  <div class="sm-sp35-grid" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-sp35-entry">
+      <a class="sm-sp35-link" href="{{item.href}}">
+        <img
+          class="sm-sp35-img"
+          src="{{item.image}}"
+          alt="{{item.alt}}"
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
+      <figcaption class="sm-sp35-aside" data-psb-omit-empty>
+        <span class="sm-sp35-title" data-psb-omit-empty>{{item.title}}</span>
+        <span class="sm-sp35-cap" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="sm-sp35-loc" data-psb-omit-empty>{{item.locationName}}</span>
+        <span class="sm-sp35-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</section>

@@ -1,0 +1,183 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-spa-w4-02",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "12 · 平面透视看片光桌",
+    "en-US": "12 · Planar Perspective Contact Table"
+  },
+  "description": {
+    "zh-CN": "建筑工作台平面透视看片阵：整面光桌以低俯角斜置呈现在眼前，悬停任意作品即从桌面抬升直面。",
+    "en-US": "Tilted planar perspective contact-sheet table where prints sit along an angled plane and lift upright on hover."
+  },
+  "category": "spatial-lab",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-spa-w4-02/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "39871e9abc6f5c7e4eaea91344db02633b2cb7687ce6f472548cc24202988875",
+      "style.css": "50f97e3dfc8260457c8b76eddcec27e058e6c70c98eb4a3f39a1931c705eea84"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "39871e9abc6f5c7e4eaea91344db02633b2cb7687ce6f472548cc24202988875",
+          "bytes": 677
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "50f97e3dfc8260457c8b76eddcec27e058e6c70c98eb4a3f39a1931c705eea84",
+          "bytes": 2659
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "tableTilt": {
+            "type": "enum",
+            "values": ["angled", "flat"],
+            "default": "angled",
+            "title": {
+              "zh-CN": "光桌倾角模式",
+              "en-US": "Table perspective"
+            },
+            "description": {
+              "zh-CN": "切换立体透视斜桌面或水平正交平面",
+              "en-US": "Table perspective"
+            },
+            "uiGroup": "optical",
+            "widget": "segmented"
+          },
+          "gridCols": {
+            "type": "enum",
+            "values": ["3", "4"],
+            "default": "3",
+            "title": {
+              "zh-CN": "光桌每行格数",
+              "en-US": "Table columns"
+            },
+            "description": {
+              "zh-CN": "设置桌面端每行印样列数",
+              "en-US": "Table columns"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示印样参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "description": {
+              "zh-CN": "展示序号、图注与拍摄参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 6,
+          "recommendedRange": [3, 16],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "92896d45f3fb72fdae32accc2ce624c398d3525c5c6247b88d4fb0682a21891a"
+}

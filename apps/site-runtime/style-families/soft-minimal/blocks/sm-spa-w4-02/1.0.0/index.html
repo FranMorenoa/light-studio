@@ -1,0 +1,18 @@
+<div class="sm-blk sm-spa-w4-02">
+  <div class="sm-spw42-stage" data-psb-omit-empty>
+    <div class="sm-spw42-desk">
+      {{#items}}
+      <figure class="sm-spw42-card" tabindex="0">
+        <div class="sm-spw42-img">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="sm-spw42-meta" data-psb-omit-empty>
+          <span class="sm-spw42-idx">{{item.counter}}</span>
+          <span class="sm-spw42-title" data-psb-omit-empty>{{item.title}}</span>
+          <span class="sm-spw42-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</div>

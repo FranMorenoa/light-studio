@@ -1,0 +1,182 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-spa-w4-03",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "13 · 自由拖拽策展工作台",
+    "en-US": "13 · Free-Drag Curatorial Desk"
+  },
+  "description": {
+    "zh-CN": "策展选片工作台：多幅不同比例照片呈自由偏移序列并置，悬停聚焦即跃升前层并显露完整编号签。",
+    "en-US": "Curatorial drafting desk staggering mixed-ratio prints across an asymmetric spatial layout."
+  },
+  "category": "spatial-lab",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-spa-w4-03/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "110ff0b35bcda21e9c524ba3c3138ea7f5bde32119a13b39d71af1e2afa42d7b",
+      "style.css": "62b3f5c71f0cff70a1ba6465b60fe5ee13d21cee2af8df6a716209c16cb11d88"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "110ff0b35bcda21e9c524ba3c3138ea7f5bde32119a13b39d71af1e2afa42d7b",
+          "bytes": 684
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "62b3f5c71f0cff70a1ba6465b60fe5ee13d21cee2af8df6a716209c16cb11d88",
+          "bytes": 3217
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "deskSpread": {
+            "type": "enum",
+            "values": ["editorial", "structured"],
+            "default": "editorial",
+            "title": {
+              "zh-CN": "工作台编排密度",
+              "en-US": "Desk spread"
+            },
+            "description": {
+              "zh-CN": "切换错落编排风格或规整对齐工作台",
+              "en-US": "Desk spread"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "indexBorders": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示台面索引分割线",
+              "en-US": "Show desk dividers"
+            },
+            "description": {
+              "zh-CN": "保留工作台分格极细发丝标线",
+              "en-US": "Show desk dividers"
+            },
+            "uiGroup": "style",
+            "widget": "toggle"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示作品信息",
+              "en-US": "Show metadata"
+            },
+            "description": {
+              "zh-CN": "展示序号、图注与拍摄参数",
+              "en-US": "Show metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 6,
+          "recommendedRange": [2, 16],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "265c042ba0b7d6bba9ed1b039a074c159415da8fdc606ca294f736d2d9e0b199"
+}

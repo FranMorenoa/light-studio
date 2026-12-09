@@ -1,0 +1,18 @@
+<div class="sm-blk sm-spa-05">
+  <div class="sm-sp05-viewport" data-psb-omit-empty>
+    <div class="sm-sp05-plane">
+      {{#items}}
+      <figure class="sm-sp05-print" tabindex="0">
+        <div class="sm-sp05-img">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="sm-sp05-meta" data-psb-omit-empty>
+          <span class="sm-sp05-idx">{{item.counter}}</span>
+          <span class="sm-sp05-title" data-psb-omit-empty>{{item.title}}</span>
+          <span class="sm-sp05-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</div>

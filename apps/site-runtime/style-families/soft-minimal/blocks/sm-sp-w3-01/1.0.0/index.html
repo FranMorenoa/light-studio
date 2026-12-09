@@ -1,0 +1,23 @@
+<section class="sm-sp-w3-01">
+  <div class="sm-sp31-intro" data-psb-omit-empty>{{richtext.intro}}</div>
+  <div class="sm-sp31-spotlist" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-sp31-stage">
+      <a class="sm-sp31-link" href="{{item.href}}">
+        <img
+          class="sm-sp31-img"
+          src="{{item.image}}"
+          alt="{{item.alt}}"
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
+      <figcaption class="sm-sp31-caption" data-psb-omit-empty>
+        <span class="sm-sp31-title" data-psb-omit-empty>{{item.title}}</span>
+        <span class="sm-sp31-loc" data-psb-omit-empty>{{item.locationName}}</span>
+        <span class="sm-sp31-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</section>

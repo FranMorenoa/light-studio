@@ -1,0 +1,186 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-spa-04",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "04 · 滚屏纵深长廊",
+    "en-US": "04 · Scroll-Depth Corridor"
+  },
+  "description": {
+    "zh-CN": "建筑长廊吸顶纵深序列：奇偶画幅分置中心走廊轴线左右两侧，随浏览逐幕停靠行进。",
+    "en-US": "Sticky architectural gallery corridor staging alternating left and right plates along a central axis."
+  },
+  "category": "spatial-lab",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-spa-04/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "cfd0db9aa1141b00fdb1e9d3342be59d8b0c2bc6fdd0db6d2838a1d67ec6d863",
+      "style.css": "d68a15743eb9162f12d85a01e49a4d88586b78588071776a5d39d171ba5cf9b3"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "cfd0db9aa1141b00fdb1e9d3342be59d8b0c2bc6fdd0db6d2838a1d67ec6d863",
+          "bytes": 696
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "d68a15743eb9162f12d85a01e49a4d88586b78588071776a5d39d171ba5cf9b3",
+          "bytes": 3243
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "corridorWidth": {
+            "type": "enum",
+            "values": ["wide", "intimate"],
+            "default": "wide",
+            "title": {
+              "zh-CN": "长廊通道尺度",
+              "en-US": "Corridor span"
+            },
+            "description": {
+              "zh-CN": "切换宽景交错长廊或紧凑居中走道",
+              "en-US": "Corridor span"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "stickyFrames": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "画幅吸顶停靠",
+              "en-US": "Sticky framing"
+            },
+            "description": {
+              "zh-CN": "开启后每一幕作品顺畅停靠视口中央",
+              "en-US": "Sticky framing"
+            },
+            "uiGroup": "motion",
+            "widget": "toggle"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示长廊参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "description": {
+              "zh-CN": "展示序号、图注与拍摄参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 5,
+          "recommendedRange": [2, 12],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "sticky": true,
+        "viewportEffects": true
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "9e63db77fa65fe5643655cf0c7187ea31789ed678f291462b5e1900bc7996498"
+}

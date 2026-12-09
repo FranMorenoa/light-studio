@@ -1,0 +1,97 @@
+.sm-sp-02 {
+  overflow-x: clip;
+  background: var(--psb-bg, #f7f5f0);
+  color: var(--psb-ink, #1c1b19);
+  padding: clamp(24px, 5dvh, 64px) clamp(16px, 4vw, 52px);
+}
+.sm-sp02-intro {
+  max-width: 68ch;
+  margin: 0 auto clamp(20px, 3dvh, 36px);
+  font-family: var(--psb-font-body, system-ui, -apple-system, sans-serif);
+  font-size: 0.94rem;
+  line-height: 1.68;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 66%, transparent));
+}
+.sm-sp02-list {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(32px, 6dvh, 72px);
+  max-width: 1180px;
+  margin: 0 auto;
+}
+.sm-sp02-plate {
+  margin: 0;
+}
+.sm-sp02-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+.sm-sp02-frame {
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: var(--psb-radius-inner, 6px);
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 11%, transparent));
+  padding: clamp(8px, 1.5vw, 18px);
+  background: var(--psb-bg-alt, #f0ede6);
+}
+.sm-sp02-img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 76dvh;
+  object-fit: contain;
+  border-radius: 3px;
+  transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sm-sp02-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 20px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--psb-line, color-mix(in srgb, currentColor 12%, transparent));
+}
+.sm-sp-02[data-psb-param-showmeta='false'] .sm-sp02-bar {
+  display: none;
+}
+.sm-sp02-title {
+  font-family: var(--psb-font-display, 'Noto Serif SC', Georgia, serif);
+  font-size: 1rem;
+  font-weight: 500;
+}
+.sm-sp02-exif {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 65%, transparent));
+}
+.sm-sp02-cap {
+  flex-basis: 100%;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 68%, transparent));
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-sp02-link:hover .sm-sp02-img {
+    transform: scale(1.03);
+  }
+  .sm-sp-02[data-psb-param-loupescale='macro'] .sm-sp02-link:hover .sm-sp02-img {
+    transform: scale(1.09);
+  }
+}
+@media (pointer: coarse) {
+  .sm-sp02-link {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-sp02-img {
+    transition: none;
+    transform: none;
+  }
+}

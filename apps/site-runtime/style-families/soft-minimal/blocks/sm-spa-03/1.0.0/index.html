@@ -1,0 +1,17 @@
+<div class="sm-blk sm-spa-03">
+  <div class="sm-sp03-matrix" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-sp03-slot" tabindex="0">
+      <div class="sm-sp03-imgbox">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-sp03-meta" data-psb-omit-empty>
+        <span class="sm-sp03-idx">{{item.counter}}</span>
+        <span class="sm-sp03-title" data-psb-omit-empty>{{item.title}}</span>
+        <p class="sm-sp03-cap" data-psb-omit-empty>{{item.caption}}</p>
+        <span class="sm-sp03-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

@@ -1,0 +1,77 @@
+.sm-sp-w4-03 {
+  overflow-x: clip;
+  background: var(--psb-bg, #f7f5f0);
+  color: var(--psb-ink, #1c1b19);
+  padding: clamp(28px, 6dvh, 76px) clamp(16px, 4vw, 56px);
+}
+.sm-sp43-list {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(36px, 7dvh, 84px);
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.sm-sp43-stage {
+  margin: 0;
+  position: relative;
+}
+.sm-sp43-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+.sm-sp43-img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 78dvh;
+  margin: 0 auto;
+  object-fit: contain;
+  border-radius: var(--psb-radius-inner, 4px);
+}
+.sm-sp43-corners {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-top: 12px;
+  font-size: 0.8rem;
+  opacity: 0.42;
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sm-sp-w4-03[data-psb-param-whispermode='always'] .sm-sp43-corners {
+  opacity: 0.82;
+}
+.sm-sp-w4-03[data-psb-param-showmeta='false'] .sm-sp43-corners {
+  display: none;
+}
+.sm-sp43-title {
+  font-family: var(--psb-font-display, 'Noto Serif SC', Georgia, serif);
+}
+.sm-sp43-loc {
+  color: var(--psb-muted, color-mix(in srgb, currentColor 65%, transparent));
+}
+.sm-sp43-exif {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-variant-numeric: tabular-nums;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-sp43-stage:hover .sm-sp43-corners,
+  .sm-sp43-stage:focus-within .sm-sp43-corners {
+    opacity: 0.92;
+  }
+}
+@media (pointer: coarse) {
+  .sm-sp43-corners {
+    opacity: 0.85;
+  }
+  .sm-sp43-link {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-sp43-corners {
+    transition: none;
+  }
+}

@@ -1,0 +1,99 @@
+.sm-blk.sm-spa-w4-04 {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(20px, 3vw, 48px) 0;
+  color: inherit;
+  background: transparent;
+}
+.sm-blk.sm-spa-w4-04 * {
+  box-sizing: border-box;
+}
+.sm-spw44-strip {
+  display: flex;
+  gap: clamp(16px, 2.4vw, 32px);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 18px clamp(20px, 4vw, 56px);
+  border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+.sm-spw44-frame {
+  margin: 0;
+  flex: 0 0 clamp(260px, 38vw, 520px);
+  scroll-snap-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transform: skewX(-2.2deg);
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease;
+}
+.sm-spa-w4-04[data-psb-param-stripskew='straight'] .sm-spw44-frame {
+  transform: none;
+}
+.sm-spw44-frame:focus-visible {
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: 4px;
+}
+.sm-spw44-cell img {
+  display: block;
+  width: 100%;
+  height: clamp(220px, 42dvh, 460px);
+  object-fit: contain;
+  border-radius: var(--psb-radius-inner, 6px);
+  outline: 1px solid color-mix(in srgb, currentColor 11%, transparent);
+  outline-offset: -1px;
+}
+.sm-spa-w4-04[data-psb-param-filmheight='compact'] .sm-spw44-cell img {
+  height: clamp(160px, 28dvh, 300px);
+}
+.sm-spw44-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+.sm-spw44-idx,
+.sm-spw44-exif {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, currentColor 58%, transparent);
+}
+.sm-spw44-title {
+  font-size: 0.84375rem;
+  font-weight: 500;
+}
+.sm-spa-w4-04[data-psb-param-showexif='false'] .sm-spw44-exif {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-spw44-frame:hover,
+  .sm-spw44-frame:focus-within {
+    transform: skewX(0deg) scale(1.02);
+  }
+}
+@media (pointer: coarse) {
+  .sm-spw44-frame {
+    min-block-size: 44px;
+  }
+}
+@media (max-width: 720px) {
+  .sm-spw44-frame {
+    flex: 0 0 82vw;
+    transform: none;
+  }
+  .sm-spw44-cell img,
+  .sm-spa-w4-04[data-psb-param-filmheight='compact'] .sm-spw44-cell img {
+    height: auto;
+    max-height: 54dvh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-spw44-frame {
+    transform: none;
+    transition-duration: 0.01ms;
+  }
+}
