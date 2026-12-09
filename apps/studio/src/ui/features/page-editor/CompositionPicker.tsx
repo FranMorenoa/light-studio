@@ -7,6 +7,7 @@ export function CompositionPicker(props: {
   readonly compositions: readonly CompositionView[];
   readonly locale: string;
   readonly blockCount: number;
+  readonly disabled?: boolean;
   readonly currentBlocks?: readonly string[];
   readonly onInstall: (composition: CompositionView, replace: boolean) => void;
 }): ReactElement {
@@ -14,6 +15,7 @@ export function CompositionPicker(props: {
   const text = blockText();
   const dialog = useRef<HTMLDialogElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);
+  const disabled = props.disabled === true;
   useEffect(() => {
     if (pending === null || dialog.current === null) return;
     const element = dialog.current;
@@ -41,6 +43,7 @@ export function CompositionPicker(props: {
               <div className="psb-composition-actions">
                 <button
                   className="psb-button psb-button--secondary psb-button--sm"
+                  disabled={disabled}
                   type="button"
                   onClick={() => props.onInstall(composition, false)}
                 >
@@ -49,6 +52,7 @@ export function CompositionPicker(props: {
                 {props.blockCount === 0 ? null : (
                   <button
                     className="psb-button psb-button--subtle psb-button--sm"
+                    disabled={disabled}
                     type="button"
                     onClick={() => setPending(composition)}
                   >

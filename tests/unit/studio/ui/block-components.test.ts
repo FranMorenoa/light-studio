@@ -689,4 +689,122 @@ describe('block builder accessible states', () => {
     );
     expect(matchedHtml).toMatch(/data-psb="fallback-confirm-photos"[^>]*checked/);
   });
+
+  it('Stage U4: BlockLibrary 分批懒加载、BlockEditorView 四页签与只读锁保护、BlockInspector 13 转场全覆盖', () => {
+    // 60 个板块只先渲染首批 24 个并提供加载更多
+    const manyBlocks = Array.from({ length: 60 }, (_, idx) => ({
+      origin: 'official' as const,
+      family: {
+        id: idx % 2 === 0 ? 'swiss-editorial' : 'soft-minimal',
+        version: '1.0.0',
+        digest: 'a'.repeat(64),
+      },
+      blockId: `blk-${idx}`,
+      version: '1.0.0',
+      digest: 'a'.repeat(64),
+      manifest: {
+        id: `blk-${idx}`,
+        version: '1.0.0',
+        name: { 'zh-CN': `板块 ${idx + 1}` },
+        styleFamilyId: idx % 2 === 0 ? 'swiss-editorial' : 'soft-minimal',
+        pageKinds: ['home' as const],
+        variants: [{ id: 'default', name: { 'zh-CN': '默认' } }],
+        inputs: [],
+      },
+    }));
+    const libHtml = renderToStaticMarkup(
+      createElement(BlockLibrary, { blocks: manyBlocks, locale: 'zh-CN', onInsert: () => {} }),
+    );
+    expect(libHtml).toContain('共匹配 60 套');
+    expect(libHtml).toContain('data-psb="block-library-load-more"');
+    expect(libHtml).toContain('加载更多（剩余 36 套）');
+    expect(libHtml).toContain('板块 24');
+    expect(libHtml).not.toContain('板块 25');
+
+    // BlockEditorView 四页签 + 只读锁禁用
+    const draft = {
+      title: '首页',
+      intro: '',
+      introLocales: {},
+      withdrawn: false,
+      modules: [],
+      layout: {
+        mode: 'blocks' as const,
+        blocks: [],
+        chrome: { navigation: 'auto' as const, footer: 'auto' as const },
+      },
+    };
+    const roEditorHtml = renderToStaticMarkup(
+      createElement(BlockEditorView, {
+        state: { status: 'ready', draft, saved: draft, saving: false, outcome: null },
+        options: {
+          pageId: 'p1',
+          locale: 'zh-CN',
+          pages: [],
+          works: [],
+          collections: [],
+          assets: [],
+        },
+        blocks: [],
+        compositions: [],
+        catalogStatus: 'ready',
+        readOnly: true,
+        onDraftChange: () => {},
+        onSave: () => {},
+        onBuild: () => {},
+        preview: createElement('div'),
+      }),
+    );
+    expect(roEditorHtml).toContain('data-psb="builder-left-tab-pages"');
+    expect(roEditorHtml).toContain('data-psb="builder-left-tab-templates"');
+    expect(roEditorHtml).toContain('data-psb="builder-left-tab-order"');
+    expect(roEditorHtml).toContain('data-psb="builder-left-tab-assets"');
+    expect(roEditorHtml).toContain('data-readonly="true"');
+    expect(roEditorHtml).toContain('只读保护');
+
+    // BlockInspector 电影感滚动转场（focus-dissolve / prism-diamond）包含对应 filter 与 polygon
+    const renderTrans = (scrollTransition: 'focus-dissolve' | 'prism-diamond') =>
+      renderToStaticMarkup(
+        createElement(BlockInspector, {
+          initialTab: 'appearance',
+          block: {
+            source: 'design',
+            instanceId: 'inst-trans',
+            blockId: 'hero',
+            blockVersion: '1.0.0',
+            variantId: 'default',
+            params: {},
+            bindings: {},
+            surface: { scrollTransition },
+          },
+          manifest: {
+            blockId: 'hero',
+            version: '1.0.0',
+            digest: 'a'.repeat(64),
+            manifest: {
+              id: 'hero',
+              version: '1.0.0',
+              name: { 'zh-CN': '开场' },
+              styleFamilyId: 'swiss-editorial',
+              pageKinds: ['home'],
+              variants: [{ id: 'default', name: { 'zh-CN': '默认' } }],
+              inputs: [],
+            },
+          },
+          manifests: [],
+          options: {
+            pageId: 'p1',
+            locale: 'zh-CN',
+            pages: [],
+            works: [],
+            collections: [],
+            assets: [],
+            blocks: [],
+          },
+          onChange: () => {},
+        }),
+      );
+    expect(renderTrans('focus-dissolve')).toContain('blur(');
+    expect(renderTrans('prism-diamond')).toContain('polygon(');
+  });
 });

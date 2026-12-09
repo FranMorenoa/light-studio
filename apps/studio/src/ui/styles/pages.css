@@ -1,4 +1,8 @@
-/* 页面列表与 1+2 页面编排工作台（Stage 6 M2） */
+/* 页面列表与 1+2 页面编排工作台（Stage 6 M2 -> Stage U4） */
+.psb-topbar-center:has(#psb-topbar-center-slot:not(:empty)) .psb-topbar-mode-tabs {
+  display: none;
+}
+
 .psb-pages-header-actions {
   display: flex;
   flex-wrap: wrap;

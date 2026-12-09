@@ -7,7 +7,7 @@
 }
 
 .psb-builder-workbench[data-narrow='true'] {
-  grid-template-columns: 52px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .psb-builder-narrow-actions {
@@ -21,7 +21,7 @@
   }
 
   .psb-builder-workbench {
-    grid-template-columns: 52px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .psb-builder-modebar {

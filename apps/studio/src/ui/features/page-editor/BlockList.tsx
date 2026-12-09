@@ -1,24 +1,34 @@
 import { catalogBlockForInstance } from './block-editor-model.js';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import type { PageLayout } from '@psb/core-schema';
+import { ConfirmDialog } from '@psb/ui-kit';
 import { messages } from '../../app/messages.js';
 import type { BlockManifestView } from './block-editor-model.js';
 import { blockText, localizedName } from './block-editor-messages.js';
+import { boardText, formatBoardMsg } from './board-messages.js';
 
 export function BlockList(props: {
   readonly blocks: PageLayout['blocks'];
   readonly manifests: readonly BlockManifestView[];
   readonly locale: string;
   readonly selectedId: string | null;
+  readonly disabled?: boolean;
   readonly onSelect: (id: string) => void;
   readonly onMove: (from: number, to: number) => void;
   readonly onRemove: (index: number) => void;
   readonly onDuplicate?: (index: number) => void;
 }): ReactElement {
   const text = blockText();
+  const bt = boardText();
   const duplicateLabel = messages.pages.builder.duplicate;
   const dragging = useRef<number | null>(null);
+  const [confirmRemove, setConfirmRemove] = useState<{
+    readonly index: number;
+    readonly label: string;
+  } | null>(null);
+  const disabled = props.disabled === true;
+
   return (
     <section aria-label={text.list}>
       <h2>{text.list}</h2>
@@ -37,14 +47,19 @@ export function BlockList(props: {
             <li
               key={block.instanceId}
               data-selected={selected}
-              draggable
+              draggable={!disabled}
               onDragStart={() => {
+                if (disabled) return;
                 dragging.current = index;
               }}
-              onDragOver={(event) => event.preventDefault()}
+              onDragOver={(event) => {
+                if (!disabled) event.preventDefault();
+              }}
               onDrop={(event) => {
                 event.preventDefault();
-                if (dragging.current !== null) props.onMove(dragging.current, index);
+                if (!disabled && dragging.current !== null) {
+                  props.onMove(dragging.current, index);
+                }
                 dragging.current = null;
               }}
             >
@@ -55,8 +70,10 @@ export function BlockList(props: {
                 aria-pressed={selected}
                 onClick={() => props.onSelect(block.instanceId)}
                 onKeyDown={(event) => {
-                  if (!event.ctrlKey || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown'))
+                  if (disabled) return;
+                  if (!event.ctrlKey || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) {
                     return;
+                  }
                   event.preventDefault();
                   props.onMove(index, index + (event.key === 'ArrowUp' ? -1 : 1));
                 }}
@@ -76,7 +93,7 @@ export function BlockList(props: {
                 <button
                   className="psb-button psb-button--subtle psb-button--sm"
                   type="button"
-                  disabled={index === 0}
+                  disabled={disabled || index === 0}
                   aria-label={text.up + ' ' + label}
                   onClick={() => props.onMove(index, index - 1)}
                 >
@@ -85,7 +102,7 @@ export function BlockList(props: {
                 <button
                   className="psb-button psb-button--subtle psb-button--sm"
                   type="button"
-                  disabled={index === props.blocks.length - 1}
+                  disabled={disabled || index === props.blocks.length - 1}
                   aria-label={text.down + ' ' + label}
                   onClick={() => props.onMove(index, index + 1)}
                 >
@@ -95,6 +112,7 @@ export function BlockList(props: {
                   <button
                     className="psb-button psb-button--subtle psb-button--sm"
                     type="button"
+                    disabled={disabled}
                     aria-label={duplicateLabel + ' ' + label}
                     onClick={() => props.onDuplicate?.(index)}
                   >
@@ -104,8 +122,9 @@ export function BlockList(props: {
                 <button
                   className="psb-button psb-button--danger psb-button--sm"
                   type="button"
+                  disabled={disabled}
                   aria-label={text.remove + ' ' + label}
-                  onClick={() => props.onRemove(index)}
+                  onClick={() => setConfirmRemove({ index, label })}
                 >
                   {text.remove}
                 </button>
@@ -115,6 +134,25 @@ export function BlockList(props: {
         })}
       </ol>
       {props.blocks.length === 0 ? <p>{text.emptyPage}</p> : null}
+      <ConfirmDialog
+        cancelLabel={text.cancel}
+        confirmLabel={bt.deleteBlockConfirmOk}
+        message={
+          confirmRemove === null
+            ? ''
+            : formatBoardMsg(bt.deleteBlockConfirmBody, { title: confirmRemove.label })
+        }
+        onCancel={() => setConfirmRemove(null)}
+        onConfirm={() => {
+          if (confirmRemove !== null && !disabled) {
+            props.onRemove(confirmRemove.index);
+          }
+          setConfirmRemove(null);
+        }}
+        open={confirmRemove !== null}
+        title={bt.deleteBlockConfirmTitle}
+        tone="danger"
+      />
     </section>
   );
 }

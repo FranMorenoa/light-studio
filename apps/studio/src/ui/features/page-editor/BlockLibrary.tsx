@@ -1,14 +1,18 @@
 import { blockCatalogKey } from './block-editor-model.js';
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
-import { InlineAlert } from '@psb/ui-kit';
+import { InlineAlert, SideDialog } from '@psb/ui-kit';
 import type { AppDiagnostic } from '../../data/types.js';
 import { uiLanguage } from '../../app/messages.js';
 import { diagnosticMessage } from '../../data/mapping.js';
 import type { BlockManifestView } from './block-editor-model.js';
-import { blockText, localizedName } from './block-editor-messages.js';
+import { blockText, friendlyFieldLabel, localizedName } from './block-editor-messages.js';
+import { boardText, formatBoardMsg } from './board-messages.js';
 
 type OriginFilter = 'all' | 'swiss-editorial' | 'soft-minimal' | 'legacy-official' | 'project';
+
+const LIBRARY_BATCH_SIZE = 24;
+const SEARCH_DEBOUNCE_MS = 160;
 
 function blockOriginGroup(block: BlockManifestView): Exclude<OriginFilter, 'all'> {
   if (block.origin === 'project') {
@@ -24,72 +28,209 @@ function blockOriginGroup(block: BlockManifestView): Exclude<OriginFilter, 'all'
   return 'legacy-official';
 }
 
+function renderBlockSchematicSvg(block: BlockManifestView): ReactElement {
+  const cat = (block.manifest.category ?? '').toLowerCase();
+  const id = block.blockId.toLowerCase();
+  const accent = 'var(--psb-accent)';
+  const ink = 'var(--psb-text)';
+  const muted = 'var(--psb-line-strong, var(--psb-line))';
+  const fillSoft = 'var(--psb-surface-raised)';
+
+  if (
+    cat.includes('hero') ||
+    id.includes('hero') ||
+    id.includes('opening') ||
+    id.includes('cover')
+  ) {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 120 56" fill="none" className="psb-block-schematic">
+        <rect x="4" y="4" width="112" height="48" rx="3" fill={fillSoft} stroke={muted} />
+        <rect x="14" y="16" width="52" height="7" rx="1.5" fill={ink} />
+        <rect x="14" y="27" width="38" height="3.5" rx="1" fill={muted} />
+        <rect x="14" y="36" width="22" height="6" rx="2" fill={accent} />
+        <rect x="74" y="12" width="34" height="32" rx="2" stroke={muted} strokeWidth="1.2" />
+      </svg>
+    );
+  }
+  if (
+    cat.includes('gallery') ||
+    cat.includes('grid') ||
+    id.includes('grid') ||
+    id.includes('strip')
+  ) {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 120 56" fill="none" className="psb-block-schematic">
+        <rect x="6" y="8" width="32" height="38" rx="2" fill={fillSoft} stroke={muted} />
+        <rect x="44" y="8" width="32" height="38" rx="2" fill={fillSoft} stroke={muted} />
+        <rect x="82" y="8" width="32" height="38" rx="2" fill={fillSoft} stroke={accent} />
+        <rect x="6" y="49" width="24" height="2.5" rx="1" fill={muted} />
+        <rect x="44" y="49" width="24" height="2.5" rx="1" fill={muted} />
+      </svg>
+    );
+  }
+  if (
+    cat.includes('contact') ||
+    cat.includes('footer') ||
+    id.includes('contact') ||
+    id.includes('links')
+  ) {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 120 56" fill="none" className="psb-block-schematic">
+        <rect x="8" y="12" width="44" height="5" rx="1" fill={ink} />
+        <rect x="8" y="22" width="60" height="3" rx="1" fill={muted} />
+        <rect x="8" y="32" width="28" height="10" rx="2" fill={accent} />
+        <rect x="42" y="32" width="28" height="10" rx="2" stroke={muted} />
+      </svg>
+    );
+  }
+  return (
+    <svg aria-hidden="true" viewBox="0 0 120 56" fill="none" className="psb-block-schematic">
+      <rect x="8" y="10" width="36" height="5" rx="1" fill={accent} />
+      <rect x="8" y="20" width="104" height="10" rx="2" fill={fillSoft} stroke={muted} />
+      <rect x="8" y="35" width="76" height="3" rx="1" fill={muted} />
+      <rect x="8" y="42" width="52" height="3" rx="1" fill={muted} />
+    </svg>
+  );
+}
+
 export function BlockLibrary(props: {
   readonly blocks: readonly BlockManifestView[];
   readonly locale: string;
+  readonly disabled?: boolean;
+  readonly selectedBlockTitle?: string | null;
   readonly projectBlockDiagnostics?: readonly AppDiagnostic[];
-  readonly onInsert: (block: BlockManifestView) => void;
+  readonly onInsert: (block: BlockManifestView, variantId?: string) => void;
+  readonly onReplace?: (block: BlockManifestView, variantId: string) => void;
 }): ReactElement {
   const text = blockText();
+  const bt = boardText();
   const isEn = uiLanguage() === 'en';
+  const disabled = props.disabled === true;
+
   const [category, setCategory] = useState('');
-  const [query, setQuery] = useState('');
+  const [rawQuery, setRawQuery] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
   const [originFilter, setOriginFilter] = useState<OriginFilter>('all');
+  const [visibleCount, setVisibleCount] = useState(LIBRARY_BATCH_SIZE);
+  const [previewBlock, setPreviewBlock] = useState<BlockManifestView | null>(null);
+  const [previewVariantId, setPreviewVariantId] = useState<string>('');
 
-  const categories = [
-    ...new Set(
-      props.blocks.flatMap((block) =>
-        block.manifest.category === undefined ? [] : [block.manifest.category],
-      ),
-    ),
-  ].sort();
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
 
-  const availableGroups = new Set(props.blocks.map(blockOriginGroup));
-  const normalizedQuery = query.trim().toLowerCase();
-
-  const blocks = props.blocks.filter((block) => {
-    if (category !== '' && block.manifest.category !== category) {
-      return false;
-    }
-    if (originFilter !== 'all' && blockOriginGroup(block) !== originFilter) {
-      return false;
-    }
-    if (normalizedQuery === '') {
-      return true;
-    }
-    const name = localizedName(block.manifest.name, props.locale).toLowerCase();
-    const cat = (block.manifest.category ?? '').toLowerCase();
-    return (
-      name.includes(normalizedQuery) ||
-      cat.includes(normalizedQuery) ||
-      block.blockId.toLowerCase().includes(normalizedQuery)
+  // 160ms 搜索防抖，防止 587+ 套板块输入时每键重排卡顿（始终通过定时器回调更新）
+  useEffect(() => {
+    const trimmed = rawQuery.trim().toLowerCase();
+    const timer = window.setTimeout(
+      () => setDebouncedQuery(trimmed),
+      trimmed === '' ? 0 : SEARCH_DEBOUNCE_MS,
     );
-  });
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [rawQuery]);
+
+  const categories = useMemo(
+    () =>
+      [
+        ...new Set(
+          props.blocks.flatMap((block) =>
+            block.manifest.category === undefined ? [] : [block.manifest.category],
+          ),
+        ),
+      ].sort(),
+    [props.blocks],
+  );
+
+  const availableGroups = useMemo(
+    () => new Set(props.blocks.map(blockOriginGroup)),
+    [props.blocks],
+  );
+
+  const matchedBlocks = useMemo(() => {
+    return props.blocks.filter((block) => {
+      if (category !== '' && block.manifest.category !== category) {
+        return false;
+      }
+      if (originFilter !== 'all' && blockOriginGroup(block) !== originFilter) {
+        return false;
+      }
+      if (debouncedQuery === '') {
+        return true;
+      }
+      const name = localizedName(block.manifest.name, props.locale).toLowerCase();
+      const cat = (block.manifest.category ?? '').toLowerCase();
+      return (
+        name.includes(debouncedQuery) ||
+        cat.includes(debouncedQuery) ||
+        block.blockId.toLowerCase().includes(debouncedQuery)
+      );
+    });
+  }, [props.blocks, props.locale, category, originFilter, debouncedQuery]);
+
+  const visibleBlocks = useMemo(
+    () => matchedBlocks.slice(0, visibleCount),
+    [matchedBlocks, visibleCount],
+  );
+  const remainingCount = Math.max(0, matchedBlocks.length - visibleBlocks.length);
+
+  // 视口懒加载哨兵：滚到底部自动再渲染下一批 24 套
+  useEffect(() => {
+    if (remainingCount === 0 || typeof IntersectionObserver === 'undefined') {
+      return;
+    }
+    const el = sentinelRef.current;
+    if (el === null) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisibleCount((cur) => cur + LIBRARY_BATCH_SIZE);
+        }
+      },
+      { rootMargin: '120px' },
+    );
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+    };
+  }, [remainingCount, visibleBlocks.length]);
 
   const projectBlockDiagnostics = props.projectBlockDiagnostics ?? [];
   const groupLabels: Record<OriginFilter, string> = isEn
     ? {
-        all: 'All',
-        'swiss-editorial': 'Swiss Editorial',
-        'soft-minimal': 'Soft Minimal',
-        'legacy-official': 'Other Official',
-        project: 'Site Custom',
+        all: bt.familyFilterAll,
+        'swiss-editorial': bt.familyFilterSwiss,
+        'soft-minimal': bt.familyFilterSoft,
+        'legacy-official': bt.familyFilterLegacy,
+        project: bt.familyFilterCustom,
       }
     : {
-        all: '全部来源',
-        'swiss-editorial': '瑞士编辑风',
-        'soft-minimal': '柔弧极简',
-        'legacy-official': '既有官方',
-        project: '本站自定义',
+        all: bt.familyFilterAll,
+        'swiss-editorial': bt.familyFilterSwiss,
+        'soft-minimal': bt.familyFilterSoft,
+        'legacy-official': bt.familyFilterLegacy,
+        project: bt.familyFilterCustom,
       };
 
   const filterButtons: OriginFilter[] = (
     ['all', 'swiss-editorial', 'soft-minimal', 'legacy-official', 'project'] as const
   ).filter((key) => key === 'all' || availableGroups.has(key));
 
+  const openPreview = (block: BlockManifestView): void => {
+    setPreviewBlock(block);
+    setPreviewVariantId(block.manifest.variants[0]?.id ?? 'default');
+  };
+
   return (
-    <section aria-label={text.library} className="psb-block-library">
-      <h2>{text.library}</h2>
+    <section aria-label={text.library} className="psb-block-library" data-psb="block-library">
+      <div className="psb-block-library-head">
+        <h2>{text.library}</h2>
+        {matchedBlocks.length > 0 ? (
+          <span className="psb-block-library-count">
+            {formatBoardMsg(bt.blockMatchCount, { count: matchedBlocks.length })}
+          </span>
+        ) : null}
+      </div>
+
       {projectBlockDiagnostics.length === 0 ? null : (
         <div className="psb-project-block-errors" data-testid="project-block-errors">
           <InlineAlert title={text.projectBlockErrorsTitle} tone="warning">
@@ -101,28 +242,35 @@ export function BlockLibrary(props: {
           </InlineAlert>
         </div>
       )}
+
       {props.blocks.length === 0 ? null : (
         <div className="psb-block-library-filters">
           <input
             aria-label={isEn ? 'Search blocks' : '搜索板块'}
             className="psb-input psb-block-library-search"
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              setRawQuery(event.target.value);
+              setVisibleCount(LIBRARY_BATCH_SIZE);
+            }}
             placeholder={isEn ? 'Search blocks…' : '按名称或分类搜索…'}
             type="search"
-            value={query}
+            value={rawQuery}
           />
           {filterButtons.length > 2 ? (
             <div
               className="psb-block-library-origins"
               role="group"
-              aria-label={isEn ? 'Source' : '来源筛选'}
+              aria-label={isEn ? 'Style family filter' : '风格来源筛选'}
             >
               {filterButtons.map((group) => (
                 <button
                   aria-pressed={originFilter === group}
                   className="psb-button psb-button--subtle psb-button--sm"
                   key={group}
-                  onClick={() => setOriginFilter(group)}
+                  onClick={() => {
+                    setOriginFilter(group);
+                    setVisibleCount(LIBRARY_BATCH_SIZE);
+                  }}
                   type="button"
                 >
                   {groupLabels[group]}
@@ -132,10 +280,17 @@ export function BlockLibrary(props: {
           ) : null}
         </div>
       )}
+
       {categories.length < 2 ? null : (
-        <label>
-          {text.category}
-          <select value={category} onChange={(event) => setCategory(event.target.value)}>
+        <label className="psb-block-library-cat">
+          <span>{text.category}</span>
+          <select
+            value={category}
+            onChange={(event) => {
+              setCategory(event.target.value);
+              setVisibleCount(LIBRARY_BATCH_SIZE);
+            }}
+          >
             <option value="">{text.all}</option>
             {categories.map((entry) => (
               <option key={entry}>{entry}</option>
@@ -143,37 +298,171 @@ export function BlockLibrary(props: {
           </select>
         </label>
       )}
-      {blocks.length === 0 ? (
+
+      {matchedBlocks.length === 0 ? (
         <p role="status">{text.emptyLibrary}</p>
       ) : (
-        <ul>
-          {blocks.map((block) => {
-            const origin = block.origin === 'project' ? 'project' : 'official';
-            const group = blockOriginGroup(block);
-            const originLabel =
-              origin === 'project'
-                ? text.originProject
-                : group === 'swiss-editorial' || group === 'soft-minimal'
-                  ? `${text.originOfficial} · ${groupLabels[group]}`
-                  : text.originOfficial;
-            const name = localizedName(block.manifest.name, props.locale);
-            return (
-              <li key={blockCatalogKey(block)} data-origin={origin}>
+        <>
+          <ul className="psb-block-library-grid">
+            {visibleBlocks.map((block) => {
+              const origin = block.origin === 'project' ? 'project' : 'official';
+              const group = blockOriginGroup(block);
+              const originLabel =
+                origin === 'project'
+                  ? text.originProject
+                  : group === 'swiss-editorial' || group === 'soft-minimal'
+                    ? `${text.originOfficial} · ${groupLabels[group]}`
+                    : text.originOfficial;
+              const name = localizedName(block.manifest.name, props.locale);
+              return (
+                <li
+                  className="psb-block-library-card"
+                  data-origin={origin}
+                  key={blockCatalogKey(block)}
+                >
+                  <button
+                    className="psb-block-card-preview-trigger"
+                    onClick={() => openPreview(block)}
+                    title={bt.previewBlock}
+                    type="button"
+                  >
+                    {renderBlockSchematicSvg(block)}
+                  </button>
+                  <div className="psb-block-library-card-meta">
+                    <span className="psb-block-library-name" title={name}>
+                      {name}
+                    </span>
+                    <span className="psb-block-origin" data-origin={origin}>
+                      {originLabel}
+                    </span>
+                  </div>
+                  <div className="psb-block-library-card-actions">
+                    <button
+                      aria-label={name}
+                      className="psb-button psb-button--secondary psb-button--sm"
+                      disabled={disabled}
+                      onClick={() => props.onInsert(block)}
+                      type="button"
+                    >
+                      + {text.add}
+                    </button>
+                    <button
+                      className="psb-button psb-button--subtle psb-button--sm"
+                      onClick={() => openPreview(block)}
+                      type="button"
+                    >
+                      {isEn ? 'Preview' : '预览'}
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+
+          {remainingCount > 0 ? (
+            <div className="psb-block-library-more" ref={sentinelRef}>
+              <button
+                className="psb-button psb-button--secondary psb-button--sm"
+                data-psb="block-library-load-more"
+                onClick={() => setVisibleCount((cur) => cur + LIBRARY_BATCH_SIZE)}
+                type="button"
+              >
+                {formatBoardMsg(bt.loadMoreBlocks, { count: remainingCount })}
+              </button>
+            </div>
+          ) : null}
+        </>
+      )}
+
+      {previewBlock === null ? null : (
+        <SideDialog
+          closeLabel={text.cancel}
+          dataPsb="block-preview-modal"
+          onClose={() => setPreviewBlock(null)}
+          open={previewBlock !== null}
+          title={localizedName(previewBlock.manifest.name, props.locale)}
+        >
+          <div className="psb-block-preview-body">
+            <div className="psb-block-preview-canvas">{renderBlockSchematicSvg(previewBlock)}</div>
+            <dl className="psb-block-preview-meta">
+              <div>
+                <dt>{bt.blockMetaFamily}</dt>
+                <dd>{groupLabels[blockOriginGroup(previewBlock)]}</dd>
+              </div>
+              {previewBlock.manifest.category !== undefined ? (
+                <div>
+                  <dt>{text.category}</dt>
+                  <dd>{previewBlock.manifest.category}</dd>
+                </div>
+              ) : null}
+              <div>
+                <dt>{bt.blockMetaInputs}</dt>
+                <dd>
+                  {previewBlock.manifest.inputs.length === 0
+                    ? text.all
+                    : previewBlock.manifest.inputs
+                        .map((inp) =>
+                          friendlyFieldLabel(inp.name, undefined, props.locale, inp.name),
+                        )
+                        .join(' / ')}
+                </dd>
+              </div>
+            </dl>
+
+            {previewBlock.manifest.variants.length > 1 ? (
+              <label className="psb-block-field">
+                <span>{text.variant}</span>
+                <select
+                  onChange={(event) => setPreviewVariantId(event.target.value)}
+                  value={previewVariantId}
+                >
+                  {previewBlock.manifest.variants.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {localizedName(v.name, props.locale)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+
+            <div className="psb-block-preview-actions">
+              {props.onReplace !== undefined &&
+              props.selectedBlockTitle !== undefined &&
+              props.selectedBlockTitle !== null ? (
                 <button
-                  aria-label={name}
-                  className="psb-button"
-                  onClick={() => props.onInsert(block)}
+                  className="psb-button psb-button--secondary"
+                  data-psb="block-preview-replace"
+                  disabled={disabled}
+                  onClick={() => {
+                    const chosenVar =
+                      previewVariantId || previewBlock.manifest.variants[0]?.id || 'default';
+                    props.onReplace?.(previewBlock, chosenVar);
+                    setPreviewBlock(null);
+                  }}
                   type="button"
                 >
-                  <span className="psb-block-library-name">{name}</span>
-                  <span className="psb-block-origin" data-origin={origin}>
-                    {originLabel}
-                  </span>
+                  {bt.replaceCurrentBlock}
                 </button>
-              </li>
-            );
-          })}
-        </ul>
+              ) : (
+                <span className="psb-builder-hint">{bt.noBlockSelectedForReplace}</span>
+              )}
+              <button
+                className="psb-button psb-button--primary"
+                data-psb="block-preview-insert"
+                disabled={disabled}
+                onClick={() => {
+                  const chosenVar =
+                    previewVariantId || previewBlock.manifest.variants[0]?.id || 'default';
+                  props.onInsert(previewBlock, chosenVar);
+                  setPreviewBlock(null);
+                }}
+                type="button"
+              >
+                {bt.insertIntoPage}
+              </button>
+            </div>
+          </div>
+        </SideDialog>
       )}
     </section>
   );
