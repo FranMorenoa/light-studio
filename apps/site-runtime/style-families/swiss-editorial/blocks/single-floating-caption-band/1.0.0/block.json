@@ -1,0 +1,217 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "single-floating-caption-band",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "跨边浮标展带单作",
+    "en-US": "Corner Floating Placard Plate"
+  },
+  "description": {
+    "zh-CN": "无框原片底部锚定轻巧磨砂展签浮标，避免压挡画面主体且移动端自动顺流下移",
+    "en-US": "Uncropped photograph anchored with a translucent corner placard flowing cleanly on mobile"
+  },
+  "category": "single-photo",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/single-floating-caption-band/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "ce0b73b62f03921471cd178ac591793bd473e4c655938c1cf141c0537cc5ad6e",
+      "style.css": "6e0bc045ca72807bc3aca557eea30549b8716d079a7450784e75fbea642f4563"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "photo",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "ce0b73b62f03921471cd178ac591793bd473e4c655938c1cf141c0537cc5ad6e",
+          "bytes": 607
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "6e0bc045ca72807bc3aca557eea30549b8716d079a7450784e75fbea642f4563",
+          "bytes": 4446
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-editorial",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "corner": {
+            "type": "enum",
+            "values": ["left", "right"],
+            "default": "left",
+            "title": {
+              "zh-CN": "浮标角位",
+              "en-US": "Placard corner"
+            },
+            "description": {
+              "zh-CN": "将跨边磨砂展签锚定在左下或右下角"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "placardDensity": {
+            "type": "enum",
+            "values": ["standard", "compact"],
+            "default": "standard",
+            "title": {
+              "zh-CN": "浮标留白尺寸",
+              "en-US": "Placard size"
+            },
+            "description": {
+              "zh-CN": "调整磨砂展签浮标的内边距与宽度"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示展签参数",
+              "en-US": "Show EXIF strip"
+            },
+            "description": {
+              "zh-CN": "在浮标内保留相机与拍摄参数"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "photo": {
+          "capacityMode": "fixed",
+          "minItems": 1,
+          "preferredItems": 1,
+          "maxItems": 1,
+          "recommendedRange": [1, 1],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-editorial"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "9572ac15a663d48e9bcc603fa01b8d46dd352e94b9dfad495e49196d52c8499e"
+}

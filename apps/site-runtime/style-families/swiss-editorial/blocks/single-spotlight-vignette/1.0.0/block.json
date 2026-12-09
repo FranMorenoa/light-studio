@@ -1,0 +1,217 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "single-spotlight-vignette",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "暗房光晕单图聚焦",
+    "en-US": "Darkroom Spotlight Vignette"
+  },
+  "description": {
+    "zh-CN": "椭圆径向柔光遮罩消融照片四边硬框，让焦点影像从画布中央静谧浮现",
+    "en-US": "Elliptical radial alpha mask dissolving all four borders cleanly into the canvas"
+  },
+  "category": "single-photo",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/single-spotlight-vignette/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "49e9d340100bb386e638f72d2ee7d23d89591ad83454a5727859c62fdb9e6ebd",
+      "style.css": "c4b5d4edb377204d7f5942282c34b3f9676fb8e735b502533baa1ae4737b68e3"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "photo",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "49e9d340100bb386e638f72d2ee7d23d89591ad83454a5727859c62fdb9e6ebd",
+          "bytes": 594
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "c4b5d4edb377204d7f5942282c34b3f9676fb8e735b502533baa1ae4737b68e3",
+          "bytes": 4742
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-editorial",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "featherRadius": {
+            "type": "enum",
+            "values": ["soft", "tight"],
+            "default": "soft",
+            "title": {
+              "zh-CN": "椭圆光晕范围",
+              "en-US": "Vignette spread"
+            },
+            "description": {
+              "zh-CN": "调整径向渐隐遮罩向外消融的过渡幅度"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "copyAlign": {
+            "type": "enum",
+            "values": ["center", "side"],
+            "default": "center",
+            "title": {
+              "zh-CN": "说明文字布局",
+              "en-US": "Caption layout"
+            },
+            "description": {
+              "zh-CN": "选择画幅下方居中或右侧并排文字"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示摄影参数",
+              "en-US": "Show EXIF details"
+            },
+            "description": {
+              "zh-CN": "保留图注与 EXIF 参数记录"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "photo": {
+          "capacityMode": "fixed",
+          "minItems": 1,
+          "preferredItems": 1,
+          "maxItems": 1,
+          "recommendedRange": [1, 1],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-editorial"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "f6451f43000e7c3c5b825696382dad0c7da9a08d7e9d5dd617dc1c5d87027150"
+}

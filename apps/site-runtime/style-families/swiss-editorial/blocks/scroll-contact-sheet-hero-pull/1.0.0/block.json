@@ -1,0 +1,220 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "scroll-contact-sheet-hero-pull",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "暗房印样滚屏逐帧检选",
+    "en-US": "Contact-Sheet Proof & Selection Scroll"
+  },
+  "description": {
+    "zh-CN": "暗房底片印样检选台：一侧吸顶展示策展手记，主栏排布带暗房选框标记的原比例印样格",
+    "en-US": "Darkroom contact-sheet proof deck pairing sticky editorial selection notes with marked uncropped proof frames"
+  },
+  "category": "scroll-story",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/scroll-contact-sheet-hero-pull/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "9e894360624cf4c0696a41dd0888a887d4280a896911baa7f8bc9d0e5d85787a",
+      "style.css": "d5bd1c614ca50dafd4271d3fa11d9c6a99bd5feb1e9af6d33aeddc48069aed1a"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "essay",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "works",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "9e894360624cf4c0696a41dd0888a887d4280a896911baa7f8bc9d0e5d85787a",
+          "bytes": 830
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "d5bd1c614ca50dafd4271d3fa11d9c6a99bd5feb1e9af6d33aeddc48069aed1a",
+          "bytes": 5366
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-editorial",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "markStyle": {
+            "type": "enum",
+            "values": ["amber", "swiss"],
+            "default": "amber",
+            "title": {
+              "zh-CN": "暗房选框样式",
+              "en-US": "Selection mark"
+            },
+            "description": {
+              "zh-CN": "切换暗房琥珀选框线或瑞士极简反色线框"
+            },
+            "uiGroup": "style",
+            "widget": "segmented"
+          },
+          "sheetColumns": {
+            "type": "enum",
+            "values": ["three", "two"],
+            "default": "three",
+            "title": {
+              "zh-CN": "印样每行格数",
+              "en-US": "Proof columns"
+            },
+            "description": {
+              "zh-CN": "设置桌面端印样格阵列密度"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底片编号与图注",
+              "en-US": "Show frame info"
+            },
+            "description": {
+              "zh-CN": "显示印样编号、说明与 EXIF"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 6,
+          "recommendedRange": [2, 12],
+          "allowUserLimit": true,
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "sticky": true,
+        "viewportEffects": true
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-editorial"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "1981b5f15d6d2b13aae5a39505462d88c78ad86d6b3cd679ebc2567d1bbe8e03"
+}

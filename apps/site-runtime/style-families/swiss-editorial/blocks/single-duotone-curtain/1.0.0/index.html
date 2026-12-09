@@ -1,0 +1,14 @@
+<div class="se-root se-single-curtain">
+  <div class="se-sdc-wrap">
+    {{#items}}
+    <div class="se-sdc-curtain">
+      <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+    </div>
+    <div class="se-sdc-card">
+      <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+      <div class="se-prose se-sdc-note" data-psb-omit-empty>{{richtext.note}}</div>
+      <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+    </div>
+    {{/items}}
+  </div>
+</div>

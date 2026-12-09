@@ -1,0 +1,22 @@
+<div class="se-root se-single-macroduo">
+  <div class="se-smd-grid">
+    {{#items}}
+    <figure class="se-plate se-smd-macro">
+      <div class="se-smd-crop">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+    </figure>
+    <aside class="se-smd-aside">
+      <div class="se-prose se-smd-note" data-psb-omit-empty>{{richtext.note}}</div>
+      <div class="se-smd-meta" data-psb-omit-empty>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-meta se-smd-dims" data-psb-omit-empty
+          ><span class="se-smd-w" data-psb-omit-empty>{{item.width}}</span
+          ><span class="se-smd-h" data-psb-omit-empty>{{item.height}}</span></span
+        >
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </div>
+    </aside>
+    {{/items}}
+  </div>
+</div>

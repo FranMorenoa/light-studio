@@ -1,0 +1,23 @@
+<div class="se-root se-sci">
+  <div class="se-sci-bar">
+    <span class="se-counter">RETROSPECTIVE · FOLIO</span>
+    <span class="se-sci-rule" aria-hidden="true"></span>
+  </div>
+  <div class="se-sci-body">
+    <aside class="se-sci-essay-col" data-psb-omit-empty>
+      <div class="se-prose se-sci-essay" data-psb-omit-empty>{{richtext.essay}}</div>
+    </aside>
+    <div class="se-sci-volumes">
+      {{#items}}
+      <figure class="se-plate se-sci-vol">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <figcaption class="se-sci-meta" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>VOL · {{item.counter}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</div>

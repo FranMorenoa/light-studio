@@ -1,0 +1,211 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "spatial-gravity-shelf",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "弹性错层画廊书架",
+    "en-US": "Elastic Staggered Contact Rail"
+  },
+  "description": {
+    "zh-CN": "建筑基线陈列搁架：原比例实拍立于 1 像素基线之上，悬停即泛起放大波峰且左右邻片柔和过渡",
+    "en-US": "Museum reading ledge along a 1px architectural baseline where hovering triggers a smooth wave magnification across adjacent frames"
+  },
+  "category": "spatial-lab",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/spatial-gravity-shelf/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "1aeab02bfff842606b83d10db18327f6d1a386ce2d55555770b2d98f56f60e92",
+      "style.css": "6ae0a29ee6ceac5eb7a30fa99f56431bcbde34dd51a11e73ee299f433a09181f"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "1aeab02bfff842606b83d10db18327f6d1a386ce2d55555770b2d98f56f60e92",
+          "bytes": 521
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "6ae0a29ee6ceac5eb7a30fa99f56431bcbde34dd51a11e73ee299f433a09181f",
+          "bytes": 4908
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-editorial",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "shelfAlign": {
+            "type": "enum",
+            "values": ["baseline", "center"],
+            "default": "baseline",
+            "title": {
+              "zh-CN": "搁架对齐基线",
+              "en-US": "Shelf alignment"
+            },
+            "description": {
+              "zh-CN": "选择底缘基线对齐或中轴水平对齐"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "waveGain": {
+            "type": "enum",
+            "values": ["grand", "subtle"],
+            "default": "grand",
+            "title": {
+              "zh-CN": "波峰放大倍率",
+              "en-US": "Magnification wave"
+            },
+            "description": {
+              "zh-CN": "调整聚焦单帧时的弹出放大倍率"
+            },
+            "uiGroup": "motion",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示作品信息",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "在基线下方展示序号与图注"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 6,
+          "recommendedRange": [2, 12],
+          "allowUserLimit": true,
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "viewportEffects": true
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-editorial"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "f4547bc95606decdbd0d041167d2e3c22646730b5b22c2916a1859f23c313804"
+}

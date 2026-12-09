@@ -1,0 +1,14 @@
+<div class="se-root se-single-quiet">
+  <div class="se-sqf-stage">
+    {{#items}}
+    <figure class="se-plate se-sqf-fig">
+      <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      <figcaption class="se-sqf-cap" data-psb-omit-empty>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+    <div class="se-prose se-sqf-note" data-psb-omit-empty>{{richtext.note}}</div>
+  </div>
+</div>

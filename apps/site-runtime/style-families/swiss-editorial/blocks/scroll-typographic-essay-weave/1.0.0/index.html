@@ -1,0 +1,19 @@
+<div class="se-root se-tew">
+  <div class="se-tew-wrap">
+    <aside class="se-tew-essay-col" data-psb-omit-empty>
+      <div class="se-prose se-tew-essay" data-psb-omit-empty>{{richtext.essay}}</div>
+    </aside>
+    <div class="se-tew-weave">
+      {{#items}}
+      <figure class="se-plate se-tew-plate" tabindex="0">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <figcaption class="se-tew-meta" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</div>

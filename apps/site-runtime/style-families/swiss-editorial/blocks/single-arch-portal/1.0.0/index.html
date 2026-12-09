@@ -1,0 +1,18 @@
+<div class="se-root se-single-arch">
+  <div class="se-sap-grid">
+    {{#items}}
+    <figure class="se-plate se-sap-portalcol">
+      <div class="se-sap-frame">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+    </figure>
+    <aside class="se-sap-aside">
+      <div class="se-prose se-sap-note" data-psb-omit-empty>{{richtext.note}}</div>
+      <div class="se-sap-meta" data-psb-omit-empty>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </div>
+    </aside>
+    {{/items}}
+  </div>
+</div>

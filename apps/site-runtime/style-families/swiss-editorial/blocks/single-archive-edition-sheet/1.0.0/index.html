@@ -1,0 +1,22 @@
+<div class="se-root se-single-edition">
+  <div class="se-sed-sheet">
+    {{#items}}
+    <figure class="se-plate se-sed-fig">
+      <div class="se-sed-imgbox">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-sed-colophon" data-psb-omit-empty>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <div class="se-sed-specs" data-psb-omit-empty>
+          <span class="se-meta se-sed-dims" data-psb-omit-empty
+            ><span class="se-sed-w" data-psb-omit-empty>{{item.width}}</span
+            ><span class="se-sed-h" data-psb-omit-empty>{{item.height}}</span></span
+          >
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </div>
+      </figcaption>
+    </figure>
+    {{/items}}
+    <div class="se-prose se-sed-note" data-psb-omit-empty>{{richtext.note}}</div>
+  </div>
+</div>

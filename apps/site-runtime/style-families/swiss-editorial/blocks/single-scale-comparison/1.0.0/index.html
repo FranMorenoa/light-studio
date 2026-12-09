@@ -1,0 +1,19 @@
+<div class="se-root se-single-scale">
+  <div class="se-ssc-wall">
+    {{#items}}
+    <figure class="se-plate se-ssc-fig">
+      <div class="se-ssc-mat">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <div class="se-ssc-ruler" aria-hidden="true">
+        <span>0 cm</span><span>50 cm</span><span>100 cm</span><span>150 cm</span>
+      </div>
+      <figcaption class="se-ssc-cap" data-psb-omit-empty>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+    <div class="se-prose se-ssc-note" data-psb-omit-empty>{{richtext.note}}</div>
+  </div>
+</div>

@@ -1,0 +1,16 @@
+<div class="se-root se-single-diagribbon">
+  <div class="se-sdr-stage">
+    {{#items}}
+    <div class="se-sdr-media">
+      <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+    </div>
+    <div class="se-sdr-copy">
+      <div class="se-prose se-sdr-note" data-psb-omit-empty>{{richtext.note}}</div>
+      <div class="se-sdr-meta" data-psb-omit-empty>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </div>
+    </div>
+    {{/items}}
+  </div>
+</div>

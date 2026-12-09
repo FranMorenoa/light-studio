@@ -1,0 +1,216 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "single-color-swatches-plate",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "影调色票联展单作",
+    "en-US": "Tonal Swatch Study Plate"
+  },
+  "description": {
+    "zh-CN": "无裁切摄影单作下方并置五阶影调色阶标尺与柔光氛围衬底，凸显光影层次",
+    "en-US": "Uncropped photograph framed over subtle ambient aura with a 5-step tonal zone scale"
+  },
+  "category": "single-photo",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/single-color-swatches-plate/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "881ce537629e2f6b694f06196ef76a9413d954fa5db190b118c5b323184d1858",
+      "style.css": "aaf43d7749f5d9bad56fefcd9f163b7cd3391a1d9bab4aeb3d1517654d4b890c"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "photo",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "881ce537629e2f6b694f06196ef76a9413d954fa5db190b118c5b323184d1858",
+          "bytes": 839
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "aaf43d7749f5d9bad56fefcd9f163b7cd3391a1d9bab4aeb3d1517654d4b890c",
+          "bytes": 4860
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-editorial",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "glowDepth": {
+            "type": "enum",
+            "values": ["subtle", "vivid"],
+            "default": "subtle",
+            "title": {
+              "zh-CN": "舞台背光浓度",
+              "en-US": "Stage glow"
+            },
+            "description": {
+              "zh-CN": "调节舞台背景主题强调光晕的柔和程度"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showToneBar": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示五阶影调尺",
+              "en-US": "Show tonal zone scale"
+            },
+            "description": {
+              "zh-CN": "在画面下方展示 Zone I–V 明度标尺"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底部参数",
+              "en-US": "Show EXIF details"
+            },
+            "description": {
+              "zh-CN": "展示作品图注与相机拍摄参数"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "photo": {
+          "capacityMode": "fixed",
+          "minItems": 1,
+          "preferredItems": 1,
+          "maxItems": 1,
+          "recommendedRange": [1, 1],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-editorial"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "4f4cc83a819abdeea14589670778cdca19b25e3408c4a2eb805e3eb0126cb491"
+}

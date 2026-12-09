@@ -1,0 +1,20 @@
+<div class="se-root se-single-swatches">
+  <div class="se-ssw-stage">
+    {{#items}}
+    <figure class="se-plate se-ssw-fig">
+      <div class="se-ssw-frame">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <div class="se-ssw-zones" aria-hidden="true">
+        <span class="se-ssw-z1"></span><span class="se-ssw-z2"></span><span class="se-ssw-z3"></span
+        ><span class="se-ssw-z4"></span><span class="se-ssw-z5"></span>
+      </div>
+      <figcaption class="se-ssw-meta" data-psb-omit-empty>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+    <div class="se-prose se-ssw-note" data-psb-omit-empty>{{richtext.note}}</div>
+  </div>
+</div>

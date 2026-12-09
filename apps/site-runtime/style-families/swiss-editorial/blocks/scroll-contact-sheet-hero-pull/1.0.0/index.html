@@ -1,0 +1,21 @@
+<div class="se-root se-scs">
+  <div class="se-scs-layout">
+    <aside class="se-scs-essay-col" data-psb-omit-empty>
+      <div class="se-prose se-scs-essay" data-psb-omit-empty>{{richtext.essay}}</div>
+    </aside>
+    <div class="se-scs-sheet">
+      {{#items}}
+      <figure class="se-plate se-scs-cell" tabindex="0">
+        <div class="se-scs-proof">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="se-scs-foot" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>PROOF · {{item.counter}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</div>

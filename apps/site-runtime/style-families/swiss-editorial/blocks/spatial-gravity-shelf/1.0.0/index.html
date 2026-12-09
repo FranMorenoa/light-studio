@@ -1,0 +1,15 @@
+<div class="se-root se-sgs">
+  <div class="se-sgs-rail">
+    {{#items}}
+    <figure class="se-plate se-sgs-item" tabindex="0">
+      <div class="se-sgs-card">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-sgs-foot" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

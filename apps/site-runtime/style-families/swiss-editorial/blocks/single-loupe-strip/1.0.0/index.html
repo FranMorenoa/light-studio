@@ -1,0 +1,28 @@
+<div class="se-root se-single-loupestrip">
+  <div class="se-sls-wrap">
+    {{#items}}
+    <figure class="se-plate se-sls-fig">
+      <div class="se-sls-stage">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <span class="se-sls-reticle" aria-hidden="true"></span>
+      </div>
+      <details class="se-sls-strip" open>
+        <summary class="se-sls-sum">
+          DETAIL STRIP<span class="se-sls-dims" data-psb-omit-empty
+            ><span class="se-sls-w" data-psb-omit-empty>{{item.width}}</span
+            ><span class="se-sls-h" data-psb-omit-empty>{{item.height}}</span></span
+          >
+        </summary>
+        <div class="se-sls-cropbox">
+          <img src="{{item.image}}" alt="" loading="lazy" />
+        </div>
+      </details>
+      <figcaption class="se-sls-cap" data-psb-omit-empty>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+    <div class="se-prose se-sls-note" data-psb-omit-empty>{{richtext.note}}</div>
+  </div>
+</div>

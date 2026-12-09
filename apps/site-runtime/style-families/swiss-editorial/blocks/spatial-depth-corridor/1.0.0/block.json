@@ -1,0 +1,211 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "spatial-depth-corridor",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "无界纵深美术馆长廊",
+    "en-US": "Infinite Depth-Field Gallery Walk"
+  },
+  "description": {
+    "zh-CN": "透视三维美术馆空间：双翼展墙沿纵深斜向悬置（或切换环廊），悬停任意作品即迎面转向平视锐利合焦",
+    "en-US": "Borderless 3D perspective architectural gallery corridor or rotunda where angled plates swing face-on into sharp focus on hover or focus"
+  },
+  "category": "spatial-lab",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/spatial-depth-corridor/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "dc89e02a3f310e7a78dc4f372e259a32438ec64561ecea563cf0472e1495eba2",
+      "style.css": "6a3cb6f7e79372199968cb46a5e73d274053622e0851d2fc4a1c2a156ccb3399"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "dc89e02a3f310e7a78dc4f372e259a32438ec64561ecea563cf0472e1495eba2",
+          "bytes": 597
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "6a3cb6f7e79372199968cb46a5e73d274053622e0851d2fc4a1c2a156ccb3399",
+          "bytes": 5528
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-editorial",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "corridorMode": {
+            "type": "enum",
+            "values": ["corridor", "rotunda"],
+            "default": "corridor",
+            "title": {
+              "zh-CN": "空间拓扑",
+              "en-US": "Space topology"
+            },
+            "description": {
+              "zh-CN": "选择双翼纵深走廊或弧形环廊透视"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "depthIntensity": {
+            "type": "enum",
+            "values": ["deep", "subtle"],
+            "default": "deep",
+            "title": {
+              "zh-CN": "透视景深强度",
+              "en-US": "Perspective depth"
+            },
+            "description": {
+              "zh-CN": "调整立体展墙的偏转角度"
+            },
+            "uiGroup": "motion",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示展品说明",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "在透视画框下方呈现作品编号与拍摄记录"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 6,
+          "recommendedRange": [2, 12],
+          "allowUserLimit": true,
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "viewportEffects": true
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-editorial"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "b86a11a40ff1119c6d16b9759f70a06bc9d72223bc2c74a9ce119364e738fee2"
+}

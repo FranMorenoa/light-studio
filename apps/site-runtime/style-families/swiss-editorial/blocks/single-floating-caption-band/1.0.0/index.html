@@ -1,0 +1,16 @@
+<div class="se-root se-single-placard">
+  <div class="se-spl-stage">
+    {{#items}}
+    <figure class="se-plate se-spl-fig">
+      <div class="se-spl-media">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-spl-placard" data-psb-omit-empty>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <div class="se-prose se-spl-note" data-psb-omit-empty>{{richtext.note}}</div>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

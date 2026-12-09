@@ -1,0 +1,15 @@
+<div class="se-root se-single-micro">
+  <div class="se-smi-void">
+    {{#items}}
+    <figure class="se-plate se-smi-fig">
+      <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      <figcaption class="se-smi-cap" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+    <div class="se-prose se-smi-note" data-psb-omit-empty>{{richtext.note}}</div>
+  </div>
+</div>

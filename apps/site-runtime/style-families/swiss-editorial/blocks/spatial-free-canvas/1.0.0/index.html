@@ -1,0 +1,15 @@
+<div class="se-root se-sfc">
+  <div class="se-sfc-viewport">
+    <div class="se-sfc-plane">
+      {{#items}}
+      <figure class="se-plate se-sfc-print" tabindex="0">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <figcaption class="se-sfc-tag" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</div>

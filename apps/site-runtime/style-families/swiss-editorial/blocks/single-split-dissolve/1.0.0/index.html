@@ -1,0 +1,17 @@
+<div class="se-root se-single-splitdis">
+  <div class="se-ssd-canvas">
+    {{#items}}
+    <div class="se-ssd-media">
+      <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+    </div>
+    <div class="se-ssd-copy">
+      <h2 class="se-title se-ssd-title" data-psb-omit-empty>{{item.title}}</h2>
+      <div class="se-prose se-ssd-note" data-psb-omit-empty>{{richtext.note}}</div>
+      <div class="se-ssd-meta" data-psb-omit-empty>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </div>
+    </div>
+    {{/items}}
+  </div>
+</div>

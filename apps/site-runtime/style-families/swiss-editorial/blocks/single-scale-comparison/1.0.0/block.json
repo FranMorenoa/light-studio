@@ -1,0 +1,217 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "single-scale-comparison",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "实体装裱尺寸对照单作",
+    "en-US": "Print Scale Gallery Reference"
+  },
+  "description": {
+    "zh-CN": "模拟画廊展墙挂墙尺度对照，支持切换 40×60 / 80×120 / 120×180 cm 印幅比例与卡纸装裱",
+    "en-US": "Gallery wall elevation preview comparing physical print scale tiers & mat framing"
+  },
+  "category": "single-photo",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/single-scale-comparison/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "9952647f19180071b177c5057d92074405e06acae8bf669575c94a2474f2c3a8",
+      "style.css": "76b66321a4115effe74ebdf6b68e99b555ec1b1f097213c1f6b7ac0ce12f66fd"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "photo",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "9952647f19180071b177c5057d92074405e06acae8bf669575c94a2474f2c3a8",
+          "bytes": 741
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "76b66321a4115effe74ebdf6b68e99b555ec1b1f097213c1f6b7ac0ce12f66fd",
+          "bytes": 4833
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-editorial",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "printSize": {
+            "type": "enum",
+            "values": ["40x60", "80x120", "120x180"],
+            "default": "80x120",
+            "title": {
+              "zh-CN": "模拟装裱尺幅",
+              "en-US": "Print scale"
+            },
+            "description": {
+              "zh-CN": "对照不同实体收藏输出尺幅在展墙上的占比"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "mountFrame": {
+            "type": "enum",
+            "values": ["museum-mat", "frameless"],
+            "default": "museum-mat",
+            "title": {
+              "zh-CN": "装裱卡纸样式",
+              "en-US": "Mount frame"
+            },
+            "description": {
+              "zh-CN": "选择美术馆卡纸装裱框或极简无框挂墙"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showScaleRuler": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示厘米参考标尺",
+              "en-US": "Show scale ruler"
+            },
+            "description": {
+              "zh-CN": "在展墙底部绘制厘米视觉参考尺度线"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "photo": {
+          "capacityMode": "fixed",
+          "minItems": 1,
+          "preferredItems": 1,
+          "maxItems": 1,
+          "recommendedRange": [1, 1],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-editorial"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "0af1181964e2054d602e4dc7109531c9227977ab088b534e8e1a8f538a6abe9d"
+}

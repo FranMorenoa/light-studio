@@ -1,0 +1,16 @@
+<div class="se-root se-single-interweave">
+  <div class="se-siw-stage">
+    {{#items}}
+    <span class="se-siw-backword" aria-hidden="true" data-psb-omit-empty>{{item.title}}</span>
+    <figure class="se-plate se-siw-fig">
+      <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      <figcaption class="se-siw-meta" data-psb-omit-empty>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    <span class="se-siw-foreword" aria-hidden="true" data-psb-omit-empty>{{item.title}}</span>
+    {{/items}}
+  </div>
+  <div class="se-prose se-siw-note" data-psb-omit-empty>{{richtext.note}}</div>
+</div>

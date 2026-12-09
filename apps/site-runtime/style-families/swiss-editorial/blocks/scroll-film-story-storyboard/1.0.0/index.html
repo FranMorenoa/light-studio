@@ -1,0 +1,24 @@
+<div class="se-root se-sfs">
+  <div class="se-sfs-slate">
+    <span class="se-counter">STORYBOARD · FIELD SLATE</span>
+  </div>
+  <div class="se-sfs-grid">
+    <aside class="se-sfs-essay-col" data-psb-omit-empty>
+      <div class="se-prose se-sfs-essay" data-psb-omit-empty>{{richtext.essay}}</div>
+    </aside>
+    <div class="se-sfs-scenes">
+      {{#items}}
+      <figure class="se-plate se-sfs-scene">
+        <div class="se-sfs-frame">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="se-sfs-notes" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>SCENE {{item.counter}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</div>

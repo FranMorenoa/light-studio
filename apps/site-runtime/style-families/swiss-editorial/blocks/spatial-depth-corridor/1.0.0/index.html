@@ -1,0 +1,16 @@
+<div class="se-root se-sdc">
+  <div class="se-sdc-hall">
+    {{#items}}
+    <figure class="se-plate se-sdc-wing" tabindex="0">
+      <div class="se-sdc-frame">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-sdc-meta" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

@@ -1,0 +1,17 @@
+<div class="se-root se-single-poster">
+  <div class="se-spf-stage">
+    {{#items}}
+    <span class="se-spf-bgword" aria-hidden="true" data-psb-omit-empty>{{item.title}}</span>
+    <figure class="se-plate se-spf-fig">
+      <div class="se-spf-imgbox">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-spf-cap" data-psb-omit-empty>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+    <div class="se-prose se-spf-note" data-psb-omit-empty>{{richtext.note}}</div>
+  </div>
+</div>
