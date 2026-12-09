@@ -1,0 +1,15 @@
+<div class="se-root se-wf-horizon-three-lane">
+  <div class="se-whtl-lanes">
+    {{#items}}
+    <figure class="se-plate se-whtl-card">
+      <div class="se-whtl-media">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-whtl-cap" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption" data-psb-omit-empty>{{item.title}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

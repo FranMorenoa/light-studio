@@ -1,0 +1,211 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "tl-vertical-spine-milestones",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "左侧主线圆点编年长卷",
+    "en-US": "Vertical Spine Milestones"
+  },
+  "description": {
+    "zh-CN": "经典左线右图编年画册版式，双环里程碑锚点沿纵线连接大画幅作品",
+    "en-US": "Classic vertical spine with double-ring milestone markers branching right to large plates"
+  },
+  "category": "timeline",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/tl-vertical-spine-milestones/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "b5f0e3ee8545dfcbdfb72101f98df8be76ae59f78bb35d4589161644ad5e10ab",
+      "style.css": "486ef7f4188ad799f03632c36d38135291388c1da321b28d336e3c309c7a4126"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "era-label",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "summary",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "works",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "b5f0e3ee8545dfcbdfb72101f98df8be76ae59f78bb35d4589161644ad5e10ab",
+          "bytes": 1003
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "486ef7f4188ad799f03632c36d38135291388c1da321b28d336e3c309c7a4126",
+          "bytes": 4903
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-monograph-folio",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "markerStyle": {
+            "type": "enum",
+            "values": ["ringed", "solid"],
+            "default": "ringed",
+            "title": {
+              "zh-CN": "里程碑节点圈型",
+              "en-US": "Milestone ring"
+            },
+            "description": {
+              "zh-CN": "选择双环靶心圆点或实心日期锚点风格",
+              "en-US": "Double-ring milestone target vs solid ink dot"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示编年明细",
+              "en-US": "Show entry details"
+            },
+            "description": {
+              "zh-CN": "在每枚里程碑画幅旁显示拍摄日期与说明",
+              "en-US": "Display EXIF date and entry notes"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "stream",
+          "minItems": 1,
+          "preferredItems": 12,
+          "recommendedRange": [4, 48],
+          "allowUserLimit": true,
+          "preferredAspect": "any",
+          "requiresExifDate": true
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-monograph-folio"
+      },
+      "defaultClickAction": "work-detail"
+    }
+  ],
+  "digest": "2197479a4c84df65c6323bb28fbc341d90da0e74c31e270ee30fae36a5bc0c17"
+}

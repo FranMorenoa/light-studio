@@ -1,0 +1,214 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "tl-horizontal-ruler-reel",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "横向精密标尺画廊长卷",
+    "en-US": "Horizontal Millimeter Ruler Reel"
+  },
+  "description": {
+    "zh-CN": "顶部瑞士刻度标尺与游标随横滑长卷贯通延展，原比例画幅横向陈列",
+    "en-US": "Continuous Swiss millimeter ruler strip indexing an uncropped horizontal chronological reel"
+  },
+  "category": "timeline",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/tl-horizontal-ruler-reel/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "8ea4b93d61c630b426b003fd67810085d608b5d84bcdcfcbe3ee2980c8093d65",
+      "style.css": "d32541a47e3e9712f23d463e82ba2dd016ebe393d57942114f6218d2e1c40df3"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "era-label",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "summary",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "works",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "8ea4b93d61c630b426b003fd67810085d608b5d84bcdcfcbe3ee2980c8093d65",
+          "bytes": 995
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "d32541a47e3e9712f23d463e82ba2dd016ebe393d57942114f6218d2e1c40df3",
+          "bytes": 4860
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-baseline",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "rulerDensity": {
+            "type": "enum",
+            "values": ["fine", "coarse"],
+            "default": "fine",
+            "title": {
+              "zh-CN": "标尺刻度密度",
+              "en-US": "Tick scale"
+            },
+            "description": {
+              "zh-CN": "选择顶部精密游标标尺的细分刻度密度",
+              "en-US": "Millimeter tick density along the top chronological rule"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示日期与图注",
+              "en-US": "Show date and caption"
+            },
+            "description": {
+              "zh-CN": "在画卷作品下方展示拍摄日期记录与作品名",
+              "en-US": "Display EXIF timestamp and caption text"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "stream",
+          "minItems": 1,
+          "preferredItems": 12,
+          "recommendedRange": [4, 48],
+          "allowUserLimit": true,
+          "preferredAspect": "any",
+          "requiresExifDate": true
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "horizontalScroll": true
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-baseline"
+      },
+      "defaultClickAction": "work-detail"
+    }
+  ],
+  "digest": "3ab56d1fd7405c2f0a6d4006e4622e9226ff50d11610485b44f6cda78aa839df"
+}

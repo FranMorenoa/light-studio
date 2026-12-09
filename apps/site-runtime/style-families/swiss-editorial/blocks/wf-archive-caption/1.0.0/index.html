@@ -1,0 +1,22 @@
+<div class="se-root se-wf-archive-caption">
+  <div class="se-wac-list">
+    {{#items}}
+    <figure class="se-plate se-wac-folio">
+      <a class="se-tile-link se-wac-link" href="{{item.href}}">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </a>
+      <figcaption class="se-wac-ledger" data-psb-omit-empty>
+        <div class="se-wac-row" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.title}}</span>
+        </div>
+        <p class="se-prose se-wac-note" data-psb-omit-empty>{{item.caption}}</p>
+        <div class="se-wac-tech" data-psb-omit-empty>
+          <span class="se-meta" data-psb-omit-empty>{{item.locationName}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </div>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

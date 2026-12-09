@@ -1,0 +1,212 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "wf-accordion-strip",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "手风琴流体聚光横带流",
+    "en-US": "Accordion Fluid Strip Waterfall"
+  },
+  "description": {
+    "zh-CN": "多张作品压缩成一条紧致水平手风琴横带，悬停或聚焦时单幅流体展开成聚光主体",
+    "en-US": "Fluid horizontal accordion strip where focused plates smoothly bloom outward"
+  },
+  "category": "gallery",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/wf-accordion-strip/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "5dbd1c35c81afaceadaaea1b673d8888d7af0493b0e9f2f5a722c1eca879f8fe",
+      "style.css": "965662514a4316faae13b1f5f964c4a8d40a2fd153b23ad444cb506339ea3282"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "5dbd1c35c81afaceadaaea1b673d8888d7af0493b0e9f2f5a722c1eca879f8fe",
+          "bytes": 487
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "965662514a4316faae13b1f5f964c4a8d40a2fd153b23ad444cb506339ea3282",
+          "bytes": 5878
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-band-backdrop",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "expandRatio": {
+            "type": "enum",
+            "values": ["dramatic", "gentle"],
+            "default": "dramatic",
+            "title": {
+              "zh-CN": "悬停展开倍率",
+              "en-US": "Bloom ratio"
+            },
+            "description": {
+              "zh-CN": "聚焦单幅时相对未选中条带的扩张倍数"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "stripHeight": {
+            "type": "enum",
+            "values": ["tall", "medium"],
+            "default": "tall",
+            "title": {
+              "zh-CN": "横带画廊高度",
+              "en-US": "Strip height"
+            },
+            "description": {
+              "zh-CN": "标准展陈高度或紧凑条带高度"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "展开时显露标签",
+              "en-US": "Reveal label on focus"
+            },
+            "description": {
+              "zh-CN": "在手风琴展开画幅底部显现编号与标题"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "stream",
+          "minItems": 1,
+          "preferredItems": 12,
+          "recommendedRange": [4, 48],
+          "allowUserLimit": true,
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "64dvh"
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-band-backdrop"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "945adec58a0a598098a055f379499f792fa918f7bee709df25943f6e167d1cf6"
+}

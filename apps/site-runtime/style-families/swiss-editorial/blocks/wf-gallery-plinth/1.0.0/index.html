@@ -1,0 +1,17 @@
+<div class="se-root se-wf-gallery-plinth">
+  <div class="se-wgp-wall">
+    {{#items}}
+    <figure class="se-plate se-wgp-plinth">
+      <a class="se-tile-link se-wgp-mat" href="{{item.href}}">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </a>
+      <figcaption class="se-wgp-placard" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption" data-psb-omit-empty>{{item.title}}</span>
+        <span class="se-meta" data-psb-omit-empty>{{item.locationName}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

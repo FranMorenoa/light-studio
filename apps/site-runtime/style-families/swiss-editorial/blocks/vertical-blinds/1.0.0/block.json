@@ -1,0 +1,197 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "vertical-blinds",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "纵卷百叶画廊",
+    "en-US": "Vertical Blinds Gallery"
+  },
+  "description": {
+    "zh-CN": "满宽横向切片纵向叠合百叶展开，建筑尺度分明",
+    "en-US": "Full-width horizontal louver slats stacking and expanding vertically on focus"
+  },
+  "category": "accordion",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/vertical-blinds/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "2e6ed2d69de4f83ded7cc5bd8d798935bc61bd139f8f92edf1f0bd8f41387a99",
+      "style.css": "4bb01525564992d67ed9f059e3536d4cd44255ff9ebf1b09a771d9f2b93a4a4e"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "2e6ed2d69de4f83ded7cc5bd8d798935bc61bd139f8f92edf1f0bd8f41387a99",
+          "bytes": 627
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "4bb01525564992d67ed9f059e3536d4cd44255ff9ebf1b09a771d9f2b93a4a4e",
+          "bytes": 5703
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-minimal-stair",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "slatHeight": {
+            "type": "enum",
+            "values": ["compact", "balanced", "cinema"],
+            "default": "balanced",
+            "title": {
+              "zh-CN": "展开片高",
+              "en-US": "Expanded slat height"
+            },
+            "description": {
+              "zh-CN": "控制展开焦点百叶的纵向画幅高度",
+              "en-US": "Height of the expanded active louver blade"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示图注",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "在百叶右侧显示作品标题与参数",
+              "en-US": "Display caption and camera data"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 5,
+          "maxItems": 8,
+          "recommendedRange": [3, 8],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-minimal-stair"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "78e7d028950010d4f658acbe65ba9b22e8d98e44a8cc1e621e979b41077ee90f"
+}

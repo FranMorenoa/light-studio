@@ -1,0 +1,25 @@
+<div class="se-root se-tl-tree">
+  <div class="se-tltr-grid">
+    <aside class="se-tltr-trunk" data-psb-omit-empty>
+      <span class="se-kicker" data-psb-omit-empty>{{text.era-label}}</span>
+      <p class="se-prose" data-psb-omit-empty>{{text.summary}}</p>
+    </aside>
+    <div class="se-tltr-branches">
+      {{#items}}
+      <article class="se-tltr-leaf">
+        <a class="se-tile-link se-tltr-link" href="{{item.href}}">
+          <span class="se-tltr-elbow" aria-hidden="true"></span>
+          <figure class="se-plate se-tltr-plate">
+            <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+          </figure>
+          <div class="se-tltr-meta" data-psb-omit-empty>
+            <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+            <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+            <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          </div>
+        </a>
+      </article>
+      {{/items}}
+    </div>
+  </div>
+</div>

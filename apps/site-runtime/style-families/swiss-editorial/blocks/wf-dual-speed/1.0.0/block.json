@@ -1,0 +1,212 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "wf-dual-speed",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "双轨异速交错瀑布流",
+    "en-US": "Dual-Speed Staggered Stream"
+  },
+  "description": {
+    "zh-CN": "左右双列采用差异化列宽与垂直起跑位错，强化单双页对比呼吸感",
+    "en-US": "Asymmetric twin tracks with opposing vertical offsets for curated cadence"
+  },
+  "category": "gallery",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/wf-dual-speed/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "18dc458ba44a0db701317bf4e41a28b51e081303d92a54b712a323e6737aa72b",
+      "style.css": "5fe4e395bf800ede2a60115b851270dfde1ba05fd16e76a1109b5b9480b3b3c4"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "18dc458ba44a0db701317bf4e41a28b51e081303d92a54b712a323e6737aa72b",
+          "bytes": 707
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "5fe4e395bf800ede2a60115b851270dfde1ba05fd16e76a1109b5b9480b3b3c4",
+          "bytes": 4851
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-stagger",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "staggerOffset": {
+            "type": "enum",
+            "values": ["dramatic", "subtle"],
+            "default": "dramatic",
+            "title": {
+              "zh-CN": "右轨错位幅度",
+              "en-US": "Right-track offset"
+            },
+            "description": {
+              "zh-CN": "调整右列相比左列的垂直起始下落距离"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "columnRatio": {
+            "type": "enum",
+            "values": ["asymmetric", "balanced"],
+            "default": "asymmetric",
+            "title": {
+              "zh-CN": "双轨列宽比例",
+              "en-US": "Track proportion"
+            },
+            "description": {
+              "zh-CN": "主次错落列宽或等宽双栏对照"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底缘注脚",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "每幅作品下方保留编号、标题与参数行"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "stream",
+          "minItems": 1,
+          "preferredItems": 12,
+          "recommendedRange": [4, 48],
+          "allowUserLimit": true,
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "60dvh"
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-stagger"
+      },
+      "defaultClickAction": "work-detail"
+    }
+  ],
+  "digest": "2f1548c9ad2b0399d07469fb489fe2fe7c01313c5b894c27c400854f1254aa83"
+}

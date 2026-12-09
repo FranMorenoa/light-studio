@@ -1,0 +1,15 @@
+<div class="se-root se-wf-diagonal-wave">
+  <div class="se-wdw-wave">
+    {{#items}}
+    <figure class="se-plate se-wdw-item">
+      <div class="se-wdw-media">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-wdw-cap" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption" data-psb-omit-empty>{{item.title}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

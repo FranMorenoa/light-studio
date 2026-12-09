@@ -1,0 +1,212 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "wf-nebula-scatter",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "星云呼吸自由错落流",
+    "en-US": "Breathing Nebula Scatter"
+  },
+  "description": {
+    "zh-CN": "十二列瑞士自由排布，作品大小幅与错落留白交替出现，像摊在桌面上的散页底片",
+    "en-US": "Nonlinear 12-column editorial scatter suspending frames in open space"
+  },
+  "category": "gallery",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/wf-nebula-scatter/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "17f9b8e2608dcbb67b249ba8a0268878b63798a5b2f6679b581804b526fc44a0",
+      "style.css": "9598a69f3fd60df2f2005f6ab895491149d3b36dd53789e727c072491b270e75"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "17f9b8e2608dcbb67b249ba8a0268878b63798a5b2f6679b581804b526fc44a0",
+          "bytes": 521
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "9598a69f3fd60df2f2005f6ab895491149d3b36dd53789e727c072491b270e75",
+          "bytes": 4942
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-diagonal-balance",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "scatterAir": {
+            "type": "enum",
+            "values": ["spacious", "moderated"],
+            "default": "spacious",
+            "title": {
+              "zh-CN": "星云留白跨度",
+              "en-US": "Negative space"
+            },
+            "description": {
+              "zh-CN": "大幅空隙或收敛紧凑错落排列"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "edgeBleed": {
+            "type": "enum",
+            "values": ["inset", "wide"],
+            "default": "inset",
+            "title": {
+              "zh-CN": "侧缘边距",
+              "en-US": "Lateral inset"
+            },
+            "description": {
+              "zh-CN": "保留两侧呼吸边距或贴近容器边缘"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示角注编号",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "每幅影像下角显示索引与作品名"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "stream",
+          "minItems": 1,
+          "preferredItems": 12,
+          "recommendedRange": [4, 48],
+          "allowUserLimit": true,
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "64dvh"
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-diagonal-balance"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "bd51b68f9f9dcbf735538cb6688f86eac225b85502aa1e038d8023dc76369d9f"
+}

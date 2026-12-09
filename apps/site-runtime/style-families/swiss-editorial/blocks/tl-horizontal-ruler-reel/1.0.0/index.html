@@ -1,0 +1,24 @@
+<div class="se-root se-tl-ruler">
+  <div class="se-tlr-head" data-psb-omit-empty>
+    <span class="se-kicker" data-psb-omit-empty>{{text.era-label}}</span>
+    <p class="se-prose se-tlr-sum" data-psb-omit-empty>{{text.summary}}</p>
+  </div>
+  <div class="se-tlr-scale" aria-hidden="true"></div>
+  <div class="se-tlr-reel">
+    {{#items}}
+    <article class="se-tlr-card">
+      <a class="se-tile-link se-tlr-link" href="{{item.href}}">
+        <div class="se-tlr-notch" aria-hidden="true"></div>
+        <figure class="se-plate se-tlr-plate">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </figure>
+        <div class="se-tlr-meta" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        </div>
+      </a>
+    </article>
+    {{/items}}
+  </div>
+</div>

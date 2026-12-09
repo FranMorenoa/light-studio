@@ -1,0 +1,23 @@
+<div class="se-root se-tl-journal">
+  <div class="se-tlj-head" data-psb-omit-empty>
+    <span class="se-kicker" data-psb-omit-empty>{{text.era-label}}</span>
+    <p class="se-prose" data-psb-omit-empty>{{text.summary}}</p>
+  </div>
+  <div class="se-tlj-axis">
+    {{#items}}
+    <article class="se-tlj-entry">
+      <a class="se-tile-link se-tlj-link" href="{{item.href}}">
+        <figure class="se-plate se-tlj-plate">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </figure>
+        <div class="se-tlj-body" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <p class="se-prose" data-psb-omit-empty>{{item.sceneNote}}</p>
+        </div>
+      </a>
+    </article>
+    {{/items}}
+  </div>
+</div>

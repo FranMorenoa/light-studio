@@ -1,0 +1,25 @@
+<div class="se-root se-tl-vspine">
+  <div class="se-tlvs-head" data-psb-omit-empty>
+    <span class="se-kicker" data-psb-omit-empty>{{text.era-label}}</span>
+    <p class="se-prose" data-psb-omit-empty>{{text.summary}}</p>
+  </div>
+  <div class="se-tlvs-spine">
+    {{#items}}
+    <article class="se-tlvs-row">
+      <a class="se-tile-link se-tlvs-link" href="{{item.href}}">
+        <div class="se-tlvs-node" aria-hidden="true"></div>
+        <div class="se-tlvs-card">
+          <div class="se-tlvs-meta" data-psb-omit-empty>
+            <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+            <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+            <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          </div>
+          <figure class="se-plate se-tlvs-plate">
+            <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+          </figure>
+        </div>
+      </a>
+    </article>
+    {{/items}}
+  </div>
+</div>

@@ -1,0 +1,23 @@
+<div class="se-root se-tl-matrix">
+  <div class="se-tlm-head" data-psb-omit-empty>
+    <span class="se-kicker" data-psb-omit-empty>{{text.era-label}}</span>
+    <p class="se-prose" data-psb-omit-empty>{{text.summary}}</p>
+  </div>
+  <div class="se-tlm-bar" aria-hidden="true"></div>
+  <div class="se-tlm-grid">
+    {{#items}}
+    <article class="se-tlm-cell">
+      <a class="se-tile-link se-tlm-link" href="{{item.href}}">
+        <div class="se-tlm-top" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </div>
+        <figure class="se-plate se-tlm-img">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </figure>
+        <span class="se-caption se-tlm-cap" data-psb-omit-empty>{{item.caption}}</span>
+      </a>
+    </article>
+    {{/items}}
+  </div>
+</div>

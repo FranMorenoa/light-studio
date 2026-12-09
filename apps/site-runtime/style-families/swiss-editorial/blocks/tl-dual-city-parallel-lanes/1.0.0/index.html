@@ -1,0 +1,22 @@
+<div class="se-root se-tl-duallane">
+  <div class="se-tldl-head" data-psb-omit-empty>
+    <span class="se-kicker" data-psb-omit-empty>{{text.era-label}}</span>
+    <p class="se-prose" data-psb-omit-empty>{{text.summary}}</p>
+  </div>
+  <div class="se-tldl-tracks">
+    {{#items}}
+    <article class="se-tldl-node">
+      <a class="se-tile-link se-tldl-link" href="{{item.href}}">
+        <div class="se-tldl-meta" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </div>
+        <figure class="se-plate se-tldl-plate">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </figure>
+        <span class="se-caption se-tldl-cap" data-psb-omit-empty>{{item.caption}}</span>
+      </a>
+    </article>
+    {{/items}}
+  </div>
+</div>

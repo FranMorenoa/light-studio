@@ -1,0 +1,25 @@
+<div class="se-root se-tl-prop">
+  <div class="se-tlp-head" data-psb-omit-empty>
+    <span class="se-kicker" data-psb-omit-empty>{{text.era-label}}</span>
+    <p class="se-prose" data-psb-omit-empty>{{text.summary}}</p>
+  </div>
+  <div class="se-tlp-spine">
+    {{#items}}
+    <article class="se-tlp-entry">
+      <a class="se-tile-link se-tlp-link" href="{{item.href}}">
+        <div class="se-tlp-tick" aria-hidden="true"></div>
+        <div class="se-tlp-box">
+          <figure class="se-plate se-tlp-plate">
+            <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+          </figure>
+          <div class="se-tlp-meta" data-psb-omit-empty>
+            <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+            <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+            <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          </div>
+        </div>
+      </a>
+    </article>
+    {{/items}}
+  </div>
+</div>

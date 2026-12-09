@@ -1,0 +1,24 @@
+<div class="se-root se-tl-erastage">
+  <div class="se-tles-layout">
+    <aside class="se-tles-rail" data-psb-omit-empty>
+      <span class="se-kicker se-tles-era" data-psb-omit-empty>{{text.era-label}}</span>
+      <p class="se-prose se-tles-sum" data-psb-omit-empty>{{text.summary}}</p>
+    </aside>
+    <div class="se-tles-stages">
+      {{#items}}
+      <article class="se-tles-act">
+        <a class="se-tile-link se-tles-link" href="{{item.href}}">
+          <span class="se-counter se-tles-giant" data-psb-omit-empty>{{item.counter}}</span>
+          <figure class="se-plate se-tles-plate">
+            <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+          </figure>
+          <div class="se-tles-note" data-psb-omit-empty>
+            <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+            <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          </div>
+        </a>
+      </article>
+      {{/items}}
+    </div>
+  </div>
+</div>

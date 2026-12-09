@@ -1,0 +1,17 @@
+<div class="se-root se-wf-dual-speed">
+  <div class="se-wds-grid">
+    {{#items}}
+    <figure class="se-plate se-wds-item">
+      <a class="se-tile-link se-wds-link" href="{{item.href}}">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </a>
+      <figcaption class="se-wds-cap" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption" data-psb-omit-empty>{{item.title}}</span>
+        <span class="se-prose se-wds-note" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

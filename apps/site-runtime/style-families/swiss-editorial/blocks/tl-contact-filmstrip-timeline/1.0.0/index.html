@@ -1,0 +1,26 @@
+<div class="se-root se-tl-filmstrip">
+  <div class="se-tlf-head" data-psb-omit-empty>
+    <span class="se-kicker" data-psb-omit-empty>{{text.era-label}}</span>
+    <p class="se-prose" data-psb-omit-empty>{{text.summary}}</p>
+  </div>
+  <div class="se-tlf-strip">
+    <div class="se-tlf-sprockets" aria-hidden="true"></div>
+    <div class="se-tlf-frames">
+      {{#items}}
+      <article class="se-tlf-frame">
+        <a class="se-tile-link se-tlf-link" href="{{item.href}}">
+          <figure class="se-plate se-tlf-plate">
+            <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+          </figure>
+          <div class="se-tlf-stamp" data-psb-omit-empty>
+            <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+            <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+            <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          </div>
+        </a>
+      </article>
+      {{/items}}
+    </div>
+    <div class="se-tlf-sprockets" aria-hidden="true"></div>
+  </div>
+</div>

@@ -1,0 +1,24 @@
+<div class="se-root se-tl-arc">
+  <div class="se-tlarc-head" data-psb-omit-empty>
+    <span class="se-kicker" data-psb-omit-empty>{{text.era-label}}</span>
+    <p class="se-prose" data-psb-omit-empty>{{text.summary}}</p>
+  </div>
+  <div class="se-tlarc-canopy" aria-hidden="true"></div>
+  <div class="se-tlarc-sky">
+    {{#items}}
+    <article class="se-tlarc-star">
+      <a class="se-tile-link se-tlarc-link" href="{{item.href}}">
+        <span class="se-tlarc-cord" aria-hidden="true"></span>
+        <figure class="se-plate se-tlarc-plate">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </figure>
+        <div class="se-tlarc-meta" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        </div>
+      </a>
+    </article>
+    {{/items}}
+  </div>
+</div>

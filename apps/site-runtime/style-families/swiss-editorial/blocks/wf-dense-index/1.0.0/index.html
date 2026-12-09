@@ -1,0 +1,17 @@
+<div class="se-root se-wf-dense-index">
+  <div class="se-wdi-matrix">
+    {{#items}}
+    <figure class="se-plate se-wdi-cell">
+      <div class="se-wdi-tag" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+      </div>
+      <div class="se-wdi-thumb">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-wdi-cap" data-psb-omit-empty>
+        <span class="se-caption" data-psb-omit-empty>{{item.title}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

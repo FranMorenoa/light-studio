@@ -1,0 +1,19 @@
+<div class="se-root se-wf-cadence-triplet">
+  <div class="se-wct-grid">
+    {{#items}}
+    <figure class="se-plate se-wct-beat">
+      <div class="se-wct-head" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-meta" data-psb-omit-empty>{{item.locationName}}</span>
+      </div>
+      <a class="se-tile-link se-wct-link" href="{{item.href}}">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </a>
+      <figcaption class="se-wct-cap" data-psb-omit-empty>
+        <span class="se-caption" data-psb-omit-empty>{{item.title}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

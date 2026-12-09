@@ -1,0 +1,29 @@
+<div class="se-root se-tl-dial">
+  <div class="se-tld-wrap">
+    <aside class="se-tld-orb">
+      <div class="se-tld-ring" aria-hidden="true">
+        <span class="se-tld-hand"></span>
+      </div>
+      <div class="se-tld-copy" data-psb-omit-empty>
+        <span class="se-kicker" data-psb-omit-empty>{{text.era-label}}</span>
+        <p class="se-prose" data-psb-omit-empty>{{text.summary}}</p>
+      </div>
+    </aside>
+    <div class="se-tld-list">
+      {{#items}}
+      <article class="se-tld-card">
+        <a class="se-tile-link se-tld-link" href="{{item.href}}">
+          <figure class="se-plate se-tld-plate">
+            <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+          </figure>
+          <div class="se-tld-meta" data-psb-omit-empty>
+            <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+            <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+            <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+          </div>
+        </a>
+      </article>
+      {{/items}}
+    </div>
+  </div>
+</div>

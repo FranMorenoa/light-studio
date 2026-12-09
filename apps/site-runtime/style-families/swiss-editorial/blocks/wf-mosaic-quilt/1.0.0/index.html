@@ -1,0 +1,13 @@
+<div class="se-root se-wf-mosaic-quilt">
+  <div class="se-wmq-grid">
+    {{#items}}
+    <figure class="se-plate se-wmq-tile">
+      <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      <figcaption class="se-wmq-overlay" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption" data-psb-omit-empty>{{item.title}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

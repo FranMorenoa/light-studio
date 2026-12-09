@@ -1,0 +1,212 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "wf-horizontal-double-scroll",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "双行无框横向长卷瀑布流",
+    "en-US": "Dual-Row Horizontal Gallery"
+  },
+  "description": {
+    "zh-CN": "上下两行同步横向卷轴展画，奇数偶数交替排布，形成画廊长廊漫游体验",
+    "en-US": "Two parallel horizontal gallery tracks scrolling smoothly in lockstep"
+  },
+  "category": "gallery",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/wf-horizontal-double-scroll/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "6c3d4ad578fc73ff2fc91811c003bb728a5a4185bd42c12560b031082d118dd6",
+      "style.css": "c3b5a130178fa8822d776b8795a8d91a831db004c616045a539e2abf1f5bfa2e"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "6c3d4ad578fc73ff2fc91811c003bb728a5a4185bd42c12560b031082d118dd6",
+          "bytes": 534
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "c3b5a130178fa8822d776b8795a8d91a831db004c616045a539e2abf1f5bfa2e",
+          "bytes": 4488
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-widescreen-split",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "cardWidth": {
+            "type": "enum",
+            "values": ["regular", "wide"],
+            "default": "regular",
+            "title": {
+              "zh-CN": "画幅卷轴宽度",
+              "en-US": "Frame width"
+            },
+            "description": {
+              "zh-CN": "标准展卡宽度或宽银幕画幅步长"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "rowOffset": {
+            "type": "enum",
+            "values": ["staggered", "aligned"],
+            "default": "staggered",
+            "title": {
+              "zh-CN": "双行咬合节奏",
+              "en-US": "Row cadence"
+            },
+            "description": {
+              "zh-CN": "下行微微错开半拍以打破网格感"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示卡片角标",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "在每幅画下方显示编号与作品标题"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "stream",
+          "minItems": 1,
+          "preferredItems": 12,
+          "recommendedRange": [4, 48],
+          "allowUserLimit": true,
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "62dvh"
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-widescreen-split"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "e2161a7a5c56e837eed441fe9b72847317e6d57178d05666365666dce94dd05b"
+}
