@@ -8,6 +8,7 @@
  */
 import { useState } from 'react';
 import type { ChangeEvent, ReactElement } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Badge,
   ConfirmDialog,
@@ -18,13 +19,15 @@ import {
   SaveDock,
   Skeleton,
   SurfaceCard,
+  Switch,
 } from '@psb/ui-kit';
 import type { PageHeaderBreadcrumb, SaveDockState } from '@psb/ui-kit';
 
 import { interpolate, workEditorMessages } from '../../app/messages.js';
 import type { StudioLang } from '../../app/messages.js';
 import { routeToHash, workEditorHash } from '../../app/router.js';
-import { useAssetImageUrl } from '../../data/image-context.js';
+import { useSafeAssetImageUrl } from '../library/use-safe-image.js';
+import { u3Copy } from '../library/u3-copy.js';
 import type { ErrorKind, ExifSummaryView, Localized, ParamItemView } from '../../data/types.js';
 import { countGraphemes, TITLE_LIMIT } from '../../app/title.js';
 import { buildExifRows, fileNameOf, pickLocalizedText } from '../library/library-filter.js';
@@ -50,11 +53,13 @@ export type WorkEditorViewState =
       body: string;
       textValue?: string;
       customFields?: readonly CustomFieldItem[];
+      withdrawn?: boolean;
       /** 上次保存落盘的值：脏标记 = 当前值 ≠ 落盘值。 */
       savedTitle: string;
       savedBody: string;
       savedTextValue?: string;
       savedCustomFields?: readonly CustomFieldItem[];
+      savedWithdrawn?: boolean;
       saving: boolean;
       outcome: WorkSaveOutcome | null;
       /** 本次会话保存成功的时刻（HH:mm）；失败或未保存时缺省。 */
@@ -105,6 +110,8 @@ export interface WorkEditorViewProps {
   readonly onBodyChange: (body: string) => void;
   readonly onTextChange?: (textValue: string) => void;
   readonly onCustomFieldsChange?: (fields: readonly CustomFieldItem[]) => void;
+  readonly onWithdrawnChange?: (withdrawn: boolean) => void;
+  readonly readOnly?: boolean;
   readonly onSave: () => void;
   readonly onLeaveStay?: () => void;
   readonly onLeaveDiscard?: () => void;
@@ -290,14 +297,19 @@ export function WorkEditorView(props: WorkEditorViewProps): ReactElement {
 
   const current = props.state;
   const media = props.media ?? EMPTY_MEDIA;
+  const readOnly = props.readOnly === true;
+  const copy = u3Copy();
   const textValue = current.textValue ?? '';
   const savedTextValue = current.savedTextValue ?? '';
   const customFields = current.customFields ?? [];
   const savedCustomFields = current.savedCustomFields ?? [];
+  const withdrawn = current.withdrawn === true;
+  const savedWithdrawn = current.savedWithdrawn === true;
   const dirty =
     current.title !== current.savedTitle ||
     current.body !== current.savedBody ||
     textValue !== savedTextValue ||
+    withdrawn !== savedWithdrawn ||
     !customFieldsEqual(customFields, savedCustomFields);
 
   const titleCount = countGraphemes(current.title);
@@ -334,24 +346,17 @@ export function WorkEditorView(props: WorkEditorViewProps): ReactElement {
         title={text.heading}
         actions={backLink}
       />
+      {readOnly ? (
+        <div className="psb-editor-readonly-banner" data-psb="work-editor-readonly" role="status">
+          {copy.common.readonlyBanner}
+        </div>
+      ) : null}
       <div className="psb-editor-grid" data-psb="work-editor-grid">
         <section className="psb-editor-media" data-psb="work-editor-media">
           <div className="psb-editor-panel-head">
             <h2 className="psb-editor-panel-title">{text.photoPreview}</h2>
             <div className="psb-editor-stage-actions">
               <span className="psb-editor-panel-note">{text.originalRatio}</span>
-              {media.photo === null ? null : (
-                <button
-                  type="button"
-                  className="psb-button psb-button--subtle psb-button--sm"
-                  data-psb="work-editor-zoom"
-                  onClick={() => {
-                    setLightboxOpen(true);
-                  }}
-                >
-                  {extra.zoomOpen}
-                </button>
-              )}
             </div>
           </div>
           <MediaStage
@@ -423,6 +428,7 @@ export function WorkEditorView(props: WorkEditorViewProps): ReactElement {
                     aria-describedby="work-editor-title-count"
                     aria-invalid={overLimit ? true : undefined}
                     className="psb-input"
+                    disabled={readOnly}
                     id="work-editor-title"
                     onChange={(event: ChangeEvent<HTMLInputElement>) =>
                       props.onTitleChange(event.currentTarget.value)
@@ -438,6 +444,25 @@ export function WorkEditorView(props: WorkEditorViewProps): ReactElement {
                   </span>
                 </div>
               </FieldGroup>
+
+              {props.onWithdrawnChange === undefined ? null : (
+                <div className="psb-editor-visibility-card">
+                  <div className="psb-editor-visibility-text">
+                    <span className="psb-editor-visibility-label">
+                      {copy.editors.visibilitySection}
+                    </span>
+                    <span className="psb-editor-visibility-hint">
+                      {withdrawn ? copy.editors.visibilityOff : copy.editors.visibilityOn}
+                    </span>
+                  </div>
+                  <Switch
+                    aria-label={copy.editors.visibilitySection}
+                    checked={!withdrawn}
+                    disabled={readOnly}
+                    onCheckedChange={(checked) => props.onWithdrawnChange?.(!checked)}
+                  />
+                </div>
+              )}
 
               {props.onTextChange === undefined ? null : (
                 <FieldGroup
@@ -644,7 +669,7 @@ export function WorkEditorView(props: WorkEditorViewProps): ReactElement {
       </div>
 
       <SaveDock
-        saveDisabled={!dirty || overLimit}
+        saveDisabled={readOnly || !dirty || overLimit}
         saveLabel={current.saving ? text.saving : text.save}
         shortcutLabel={saveShortcutLabel()}
         state={dockState}
@@ -695,8 +720,8 @@ function WorkLightbox(props: {
   readonly extra: WorkEditorExtraText;
   readonly onClose: () => void;
 }): ReactElement {
-  const imageUrl = useAssetImageUrl(props.open ? props.assetId : null, 1440);
-  return (
+  const imageUrl = useSafeAssetImageUrl(props.open ? props.assetId : null, 1440);
+  const node = (
     <Lightbox
       open={props.open}
       items={[
@@ -717,6 +742,10 @@ function WorkLightbox(props: {
       failedLabel={props.failedLabel}
     />
   );
+  if (props.open && typeof document !== 'undefined') {
+    return createPortal(node, document.body);
+  }
+  return node;
 }
 
 type TextTable = (typeof workEditorMessages)[StudioLang];
@@ -745,7 +774,7 @@ function MediaStage(props: {
   readonly text: TextTable;
   readonly onZoom?: (() => void) | undefined;
 }): ReactElement {
-  const url = useAssetImageUrl(props.photo?.assetId, 960);
+  const url = useSafeAssetImageUrl(props.photo?.assetId, 960);
   if (props.photo === null) {
     return (
       <div className="psb-media-stage" data-image="missing" data-psb="work-editor-stage">
@@ -757,6 +786,18 @@ function MediaStage(props: {
     return (
       <div className="psb-media-stage" data-image="placeholder" data-psb="work-editor-stage">
         <span className="psb-media-stage-empty">{props.text.loading}</span>
+        {props.onZoom === undefined ? null : (
+          <div className="psb-media-stage-corner-bar">
+            <button
+              className="psb-media-stage-corner-btn"
+              data-psb="work-editor-zoom"
+              onClick={props.onZoom}
+              type="button"
+            >
+              {u3Copy().media.zoomPhoto}
+            </button>
+          </div>
+        )}
       </div>
     );
   }
@@ -769,12 +810,24 @@ function MediaStage(props: {
           <img alt="" src={url} />
         </button>
       )}
+      {props.onZoom === undefined ? null : (
+        <div className="psb-media-stage-corner-bar">
+          <button
+            className="psb-media-stage-corner-btn"
+            data-psb="work-editor-zoom"
+            onClick={props.onZoom}
+            type="button"
+          >
+            {u3Copy().media.zoomPhoto}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
 
 function StripThumb(props: { readonly assetId: string | null }): ReactElement {
-  const url = useAssetImageUrl(props.assetId, 480);
+  const url = useSafeAssetImageUrl(props.assetId, 480);
   if (url === null) {
     return <span className="psb-media-strip-placeholder" />;
   }

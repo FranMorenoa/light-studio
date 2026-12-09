@@ -11,6 +11,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactElement } from 'react';
+import { createPortal } from 'react-dom';
 import {
   AssetCard,
   Badge,
@@ -24,7 +25,7 @@ import {
 import { errorKindLabels, interpolate, messages, uiLanguage } from '../../app/messages.js';
 import type { StudioLang } from '../../app/messages.js';
 import type { StudioClient } from '../../data/client.js';
-import { useAssetImageUrl } from '../../data/image-context.js';
+import { useSafeAssetImageUrl } from './use-safe-image.js';
 import { useRuntimeContext } from '../../data/runtime-context.js';
 import type {
   ApiResult,
@@ -1073,7 +1074,7 @@ function LibraryAssetCard(props: {
   readonly onOpen: () => void;
 }): ReactElement {
   const isVideo = props.asset.mime.startsWith('video/');
-  const imageUrl = useAssetImageUrl(isVideo ? null : props.asset.id, 480);
+  const imageUrl = useSafeAssetImageUrl(isVideo ? null : props.asset.id, 480);
   return (
     <AssetCard
       title={props.asset.title}
@@ -1362,13 +1363,13 @@ function LibraryLightbox(props: {
   readonly index: number | null;
   readonly onIndexChange: (index: number) => void;
   readonly onClose: () => void;
-}): ReactElement {
+}): ReactElement | null {
   const count = props.assets.length;
   const clamped =
     props.index === null || count === 0 ? null : Math.min(Math.max(props.index, 0), count - 1);
   const current = clamped === null ? null : (props.assets[clamped] ?? null);
-  const imageUrl = useAssetImageUrl(current?.id, 1440);
-  return (
+  const imageUrl = useSafeAssetImageUrl(current?.id, 1440);
+  const node = (
     <Lightbox
       open={clamped !== null}
       items={props.assets.map((asset) => ({
@@ -1387,4 +1388,8 @@ function LibraryLightbox(props: {
       failedLabel={current === null ? undefined : fileNameOf(current.path)}
     />
   );
+  if (clamped !== null && typeof document !== 'undefined') {
+    return createPortal(node, document.body);
+  }
+  return node;
 }

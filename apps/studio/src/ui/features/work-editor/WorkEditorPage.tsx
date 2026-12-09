@@ -8,6 +8,7 @@ import type { ReactElement } from 'react';
 
 import { uiLanguage, type StudioLang } from '../../app/messages.js';
 import { useStudioClient } from '../../data/context.js';
+import { useReadOnlyLock } from '../library/use-readonly-lock.js';
 import type {
   AssetSummaryView,
   AssetUsageView,
@@ -115,6 +116,7 @@ const EMPTY_INDEX: LibraryIndex = { usageByAssetId: {}, assetBySingleWorkId: {} 
 
 export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
   const client = useStudioClient();
+  const { locked: readOnly } = useReadOnlyLock(client);
   const [state, setState] = useState<WorkEditorViewState>({ status: 'loading' });
   const [assetId, setAssetId] = useState<string | null>(null);
   const [sourceLocale, setSourceLocale] = useState('zh-CN');
@@ -142,6 +144,7 @@ export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
       const title = readTitle(result.value.frontmatter);
       const loadedTextMap = readLocalizedMap(result.value.frontmatter);
       const loadedCustomFields = readCustomFields(result.value.frontmatter);
+      const loadedWithdrawn = result.value.frontmatter['withdrawn'] === true;
       const initialText = pickSourceText(loadedTextMap, 'zh-CN');
       setAssetId(readAssetId(result.value.frontmatter));
       textMapRef.current = loadedTextMap;
@@ -152,10 +155,12 @@ export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
         body: result.value.body,
         textValue: initialText,
         customFields: loadedCustomFields,
+        withdrawn: loadedWithdrawn,
         savedTitle: title,
         savedBody: result.value.body,
         savedTextValue: initialText,
         savedCustomFields: loadedCustomFields,
+        savedWithdrawn: loadedWithdrawn,
         saving: false,
         outcome: null,
       });
@@ -229,9 +234,13 @@ export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
       patchReady((current) => ({ ...current, customFields })),
     [patchReady],
   );
+  const onWithdrawnChange = useCallback(
+    (withdrawn: boolean): void => patchReady((current) => ({ ...current, withdrawn })),
+    [patchReady],
+  );
 
   const onSave = useCallback((): void => {
-    if (state.status !== 'ready' || state.saving) {
+    if (readOnly || state.status !== 'ready' || state.saving) {
       return;
     }
     if (countGraphemes(state.title) > TITLE_LIMIT) {
@@ -240,6 +249,7 @@ export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
     const { title, body } = state;
     const textValue = state.textValue ?? '';
     const customFields = state.customFields ?? [];
+    const withdrawn = state.withdrawn === true;
     const nextText: Localized<string> = {
       ...textMap,
       [sourceLocale]: textValue,
@@ -254,6 +264,7 @@ export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
       body,
       text: nextText,
       customFields: nextCustomFields,
+      withdrawn,
     };
     patchReady((current) => ({ ...current, saving: true }));
     void client.saveWork(props.workId, patch).then((result) => {
@@ -268,6 +279,7 @@ export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
           savedBody: body,
           savedTextValue: textValue,
           savedCustomFields: nextCustomFields,
+          savedWithdrawn: withdrawn,
           outcome: { kind: 'saved' },
           savedAt: clockTime(),
         }));
@@ -292,13 +304,14 @@ export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
         }));
       }
     });
-  }, [client, patchReady, props, sourceLocale, state, textMap]);
+  }, [client, patchReady, props, readOnly, sourceLocale, state, textMap]);
 
   const dirty =
     state.status === 'ready' &&
     (state.title !== state.savedTitle ||
       state.body !== state.savedBody ||
       (state.textValue ?? '') !== (state.savedTextValue ?? '') ||
+      (state.withdrawn === true) !== (state.savedWithdrawn === true) ||
       !customFieldsEqual(state.customFields ?? [], state.savedCustomFields ?? []));
 
   useEffect(() => {
@@ -397,6 +410,8 @@ export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
       onBodyChange={onBodyChange}
       onTextChange={onTextChange}
       onCustomFieldsChange={onCustomFieldsChange}
+      onWithdrawnChange={onWithdrawnChange}
+      readOnly={readOnly}
       onSave={onSave}
       onLeaveStay={onLeaveStay}
       onLeaveDiscard={onLeaveDiscard}

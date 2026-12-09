@@ -18,9 +18,12 @@ import {
 } from '@psb/ui-kit';
 
 import { errorKindLabels, interpolate, messages, uiLanguage } from '../../app/messages.js';
+import { workEditorHash } from '../../app/router.js';
 import { computeFileSha256 } from '../../data/client.js';
 import type { StudioClient } from '../../data/client.js';
-import { useImportThumbUrl } from '../../data/image-context.js';
+import { useSafeImportThumbUrl } from '../library/use-safe-image.js';
+import { useReadOnlyLock } from '../library/use-readonly-lock.js';
+import { u3Copy } from '../library/u3-copy.js';
 import { useRuntimeContext } from '../../data/runtime-context.js';
 import type {
   ApiFailure,
@@ -348,17 +351,112 @@ export function ImportPage(props: ImportPageProps): ReactElement {
   return <DesktopImportPage client={props.client} onImported={props.onImported} />;
 }
 
+export type PostImportMode = 'library-only' | 'create-singles' | 'create-series';
+
+export interface PostImportSummary {
+  readonly mode: PostImportMode;
+  readonly createdSingles: number;
+  readonly createdSeriesId: string | null;
+  readonly seriesTitle: string;
+  readonly memberCount: number;
+  readonly failedCount: number;
+}
+
+/**
+ * 导入完成后由前端顺序调用既有 `createWork`（绝不向后端传 `createWorks: true`）。
+ */
+export async function runPostImportWorks(
+  client: StudioClient,
+  importedAssetIds: readonly string[],
+  mode: PostImportMode,
+  seriesTitle: string,
+): Promise<PostImportSummary> {
+  const cleanIds = importedAssetIds.filter((id) => id.trim().length > 0);
+  const resolvedSeriesTitle = seriesTitle.trim();
+  if (mode === 'library-only' || cleanIds.length === 0) {
+    return {
+      mode,
+      createdSingles: 0,
+      createdSeriesId: null,
+      seriesTitle: resolvedSeriesTitle,
+      memberCount: 0,
+      failedCount: 0,
+    };
+  }
+  if (mode === 'create-singles') {
+    let createdSingles = 0;
+    let failedCount = 0;
+    for (const assetId of cleanIds) {
+      const res = await client.createWork({ kind: 'single', assetId });
+      if (res.ok) {
+        createdSingles += 1;
+      } else {
+        failedCount += 1;
+      }
+    }
+    return {
+      mode,
+      createdSingles,
+      createdSeriesId: null,
+      seriesTitle: '',
+      memberCount: cleanIds.length,
+      failedCount,
+    };
+  }
+  const created = await client.createWork({
+    kind: 'series',
+    members: cleanIds,
+    coverAssetId: null,
+  });
+  if (!created.ok) {
+    return {
+      mode,
+      createdSingles: 0,
+      createdSeriesId: null,
+      seriesTitle: resolvedSeriesTitle,
+      memberCount: cleanIds.length,
+      failedCount: 1,
+    };
+  }
+  if (resolvedSeriesTitle.length > 0) {
+    await client.saveWork(created.value.id, { title: resolvedSeriesTitle });
+  }
+  return {
+    mode,
+    createdSingles: 0,
+    createdSeriesId: created.value.id,
+    seriesTitle: resolvedSeriesTitle,
+    memberCount: cleanIds.length,
+    failedCount: 0,
+  };
+}
+
 function ServerUploadPage(props: ImportPageProps): ReactElement {
+  const { locked: readOnly } = useReadOnlyLock(props.client);
   const [queue, setQueue] = useState<readonly UploadQueueItemState[]>([]);
   const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [postMode, setPostMode] = useState<PostImportMode>('library-only');
+  const [postSeriesTitle, setPostSeriesTitle] = useState('');
+  const [creatingWorks, setCreatingWorks] = useState(false);
+  const [postSummary, setPostSummary] = useState<PostImportSummary | null>(null);
   const queueRef = useRef<readonly UploadQueueItemState[]>([]);
+  const postModeRef = useRef<PostImportMode>('library-only');
+  const postSeriesTitleRef = useRef('');
   const objectUrlsRef = useRef<Set<string>>(new Set());
   const fileCounterRef = useRef(0);
 
   useEffect(() => {
     queueRef.current = queue;
   }, [queue]);
+
+  useEffect(() => {
+    postModeRef.current = postMode;
+  }, [postMode]);
+
+  useEffect(() => {
+    postSeriesTitleRef.current = postSeriesTitle;
+  }, [postSeriesTitle]);
 
   useEffect(() => {
     const urls = objectUrlsRef.current;
@@ -437,11 +535,13 @@ function ServerUploadPage(props: ImportPageProps): ReactElement {
 
   const runQueue = useCallback(
     async (itemsToRun: readonly UploadQueueItemState[]): Promise<void> => {
-      if (itemsToRun.length === 0) {
+      if (readOnly || itemsToRun.length === 0) {
         return;
       }
       setUploading(true);
+      setPostSummary(null);
       let importedAny = false;
+      const importedAssetIds: string[] = [];
       try {
         for (const item of itemsToRun) {
           const outcome = await uploadSingleFile({
@@ -457,6 +557,7 @@ function ServerUploadPage(props: ImportPageProps): ReactElement {
           });
           if (outcome.status === 'done') {
             importedAny = true;
+            importedAssetIds.push(outcome.assetId);
             updateItem(item.id, {
               status: 'done',
               uploadedChunks: outcome.totalChunks,
@@ -478,6 +579,21 @@ function ServerUploadPage(props: ImportPageProps): ReactElement {
             });
           }
         }
+        const chosenMode = postModeRef.current;
+        if (importedAssetIds.length > 0 && chosenMode !== 'library-only') {
+          setCreatingWorks(true);
+          try {
+            const summary = await runPostImportWorks(
+              props.client,
+              importedAssetIds,
+              chosenMode,
+              postSeriesTitleRef.current,
+            );
+            setPostSummary(summary);
+          } finally {
+            setCreatingWorks(false);
+          }
+        }
       } finally {
         setUploading(false);
         if (importedAny) {
@@ -485,7 +601,7 @@ function ServerUploadPage(props: ImportPageProps): ReactElement {
         }
       }
     },
-    [props, updateItem],
+    [props, readOnly, updateItem],
   );
 
   const startUpload = useCallback((): void => {
@@ -562,14 +678,21 @@ function ServerUploadPage(props: ImportPageProps): ReactElement {
 
   return (
     <ServerUploadView
+      creatingWorks={creatingWorks}
       dragging={dragging}
       onAddFiles={addFiles}
       onClearDone={clearDone}
       onDragOverChange={setDragging}
+      onPostImportModeChange={setPostMode}
+      onPostSeriesTitleChange={setPostSeriesTitle}
       onRemoveItem={removeItem}
       onRetryFailed={retryFailed}
       onStartUpload={startUpload}
+      postImportMode={postMode}
+      postSeriesTitle={postSeriesTitle}
+      postSummary={postSummary}
       queue={queue}
+      readOnly={readOnly}
       uploading={uploading}
     />
   );
@@ -579,6 +702,13 @@ export interface ServerUploadViewProps {
   readonly queue: readonly UploadQueueItemState[];
   readonly dragging: boolean;
   readonly uploading: boolean;
+  readonly readOnly?: boolean;
+  readonly postImportMode?: PostImportMode;
+  readonly onPostImportModeChange?: (mode: PostImportMode) => void;
+  readonly postSeriesTitle?: string;
+  readonly onPostSeriesTitleChange?: (title: string) => void;
+  readonly creatingWorks?: boolean;
+  readonly postSummary?: PostImportSummary | null;
   readonly onDragOverChange: (dragging: boolean) => void;
   readonly onAddFiles: (files: FileList | readonly File[]) => void;
   readonly onStartUpload: () => void;
@@ -589,7 +719,9 @@ export interface ServerUploadViewProps {
 
 export function ServerUploadView(props: ServerUploadViewProps): ReactElement {
   const text = messages.import;
+  const copy = u3Copy();
   const extras = uploadExtras();
+  const readOnly = props.readOnly === true;
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const queuedCount = props.queue.filter((item) => item.status === 'queued').length;
@@ -624,8 +756,14 @@ export function ServerUploadView(props: ServerUploadViewProps): ReactElement {
   };
 
   return (
-    <div className="psb-upload-page" data-psb="server-upload-page">
-      <PageHeader title={text.uploadHeading} description={text.uploadDescription} />
+    <div className="psb-upload-page" data-psb="server-upload-page" id="view-import">
+      <PageHeader title={text.uploadHeading} description={copy.importFlow.serverLead} />
+
+      {readOnly ? (
+        <div className="psb-import-readonly-banner" data-psb="import-readonly" role="status">
+          {copy.common.readonlyBanner}
+        </div>
+      ) : null}
 
       <div className="psb-import-steps">
         <Steps
@@ -670,7 +808,7 @@ export function ServerUploadView(props: ServerUploadViewProps): ReactElement {
                 <button
                   className="psb-button psb-button--secondary"
                   data-psb="upload-select-files"
-                  disabled={props.uploading}
+                  disabled={readOnly || props.uploading}
                   onClick={() => {
                     fileInputRef.current?.click();
                   }}
@@ -681,7 +819,7 @@ export function ServerUploadView(props: ServerUploadViewProps): ReactElement {
                 <button
                   className="psb-button psb-button--primary"
                   data-psb="upload-start"
-                  disabled={props.uploading || queuedCount === 0}
+                  disabled={readOnly || props.uploading || queuedCount === 0}
                   onClick={props.onStartUpload}
                   type="button"
                 >
@@ -691,7 +829,7 @@ export function ServerUploadView(props: ServerUploadViewProps): ReactElement {
                   <button
                     className="psb-button psb-button--secondary"
                     data-psb="upload-retry"
-                    disabled={props.uploading}
+                    disabled={readOnly || props.uploading}
                     onClick={props.onRetryFailed}
                     type="button"
                   >
@@ -712,6 +850,26 @@ export function ServerUploadView(props: ServerUploadViewProps): ReactElement {
               </div>
             </div>
           </SurfaceCard>
+
+          {props.onPostImportModeChange === undefined ? null : (
+            <PostImportOptionsCard
+              disabled={readOnly || props.uploading || props.creatingWorks === true}
+              mode={props.postImportMode ?? 'library-only'}
+              onModeChange={props.onPostImportModeChange}
+              onSeriesTitleChange={props.onPostSeriesTitleChange}
+              seriesTitle={props.postSeriesTitle ?? ''}
+            />
+          )}
+
+          {props.creatingWorks ? (
+            <div className="psb-import-post-status" role="status">
+              {copy.importFlow.creatingWorksProgress}
+            </div>
+          ) : null}
+
+          {props.postSummary !== undefined && props.postSummary !== null ? (
+            <PostImportSummaryBanner summary={props.postSummary} />
+          ) : null}
 
           <SurfaceCard title={text.queueHeading}>
             {props.queue.length === 0 ? (
@@ -809,6 +967,13 @@ export function ServerUploadView(props: ServerUploadViewProps): ReactElement {
             </div>
             <div className="psb-upload-links">
               <a
+                className="psb-button psb-button--primary psb-button--sm"
+                data-psb="upload-link-media"
+                href="#/media"
+              >
+                {copy.importFlow.goMediaAction}
+              </a>
+              <a
                 className="psb-button psb-button--secondary psb-button--sm"
                 data-psb="upload-link-library"
                 href="#/library"
@@ -835,10 +1000,15 @@ export function ServerUploadView(props: ServerUploadViewProps): ReactElement {
 
 function DesktopImportPage(props: ImportPageProps): ReactElement {
   const client = props.client;
+  const { locked: readOnly } = useReadOnlyLock(client);
   const [directory, setDirectory] = useState('');
   const [scan, setScan] = useState<ScanState>({ phase: 'idle' });
   const [apply, setApply] = useState<ApplyState>({ phase: 'idle' });
   const [selected, setSelected] = useState<readonly string[]>([]);
+  const [postMode, setPostMode] = useState<PostImportMode>('library-only');
+  const [postSeriesTitle, setPostSeriesTitle] = useState('');
+  const [creatingWorks, setCreatingWorks] = useState(false);
+  const [postSummary, setPostSummary] = useState<PostImportSummary | null>(null);
 
   const runScanDirectory = useCallback(
     (directory: string) => {
@@ -902,21 +1072,39 @@ function DesktopImportPage(props: ImportPageProps): ReactElement {
   }, []);
 
   const runApply = useCallback(() => {
-    if (scan.phase !== 'ready' || selected.length === 0) {
+    if (readOnly || scan.phase !== 'ready' || selected.length === 0) {
       return;
     }
     const requested = selected.length;
     const paths = [...selected];
     setApply({ phase: 'applying', requested, paths });
+    setPostSummary(null);
     const scannedDirectory = scan.payload.directory;
+    const activePostMode = postMode;
+    const activeSeriesTitle = postSeriesTitle;
     void client
       .importApply({ directory: scannedDirectory, files: paths, createWorks: false })
-      .then((result) => {
+      .then(async (result) => {
         if (!result.ok) {
           setApply({ phase: 'failed', errorKind: result.errorKind, requested, paths });
           return;
         }
         setApply({ phase: 'done', payload: result.value, requested, paths });
+        const importedIds = result.value.imported.map((item) => item.assetId);
+        if (importedIds.length > 0 && activePostMode !== 'library-only') {
+          setCreatingWorks(true);
+          try {
+            const summary = await runPostImportWorks(
+              client,
+              importedIds,
+              activePostMode,
+              activeSeriesTitle,
+            );
+            setPostSummary(summary);
+          } finally {
+            setCreatingWorks(false);
+          }
+        }
         props.onImported();
         void client.importScan({ directory: scannedDirectory }).then((next) => {
           if (next.ok) {
@@ -925,7 +1113,7 @@ function DesktopImportPage(props: ImportPageProps): ReactElement {
           }
         });
       });
-  }, [client, scan, selected, props]);
+  }, [client, postMode, postSeriesTitle, props, readOnly, scan, selected]);
 
   return (
     <ImportView
@@ -944,6 +1132,13 @@ function DesktopImportPage(props: ImportPageProps): ReactElement {
       appliedPaths={apply.phase === 'idle' ? [] : apply.paths}
       applyError={apply.phase === 'failed' ? apply.errorKind : null}
       onDropDirectory={handleDropDirectory}
+      postImportMode={postMode}
+      onPostImportModeChange={setPostMode}
+      postSeriesTitle={postSeriesTitle}
+      onPostSeriesTitleChange={setPostSeriesTitle}
+      creatingWorks={creatingWorks}
+      postSummary={postSummary}
+      readOnly={readOnly}
       {...(canPickDirectory ? { onPickDirectory: pickDirectory, picking } : {})}
     />
   );
@@ -972,9 +1167,18 @@ export interface ImportViewProps {
   readonly onPickDirectory?: () => void;
   /** 选择器打开中（按钮禁用并换文案）。 */
   readonly picking?: boolean;
+  readonly readOnly?: boolean;
+  readonly postImportMode?: PostImportMode;
+  readonly onPostImportModeChange?: (mode: PostImportMode) => void;
+  readonly postSeriesTitle?: string;
+  readonly onPostSeriesTitleChange?: (title: string) => void;
+  readonly creatingWorks?: boolean;
+  readonly postSummary?: PostImportSummary | null;
 }
 
 export function ImportView(props: ImportViewProps): ReactElement {
+  const copy = u3Copy();
+  const readOnly = props.readOnly === true;
   const candidates = props.payload?.candidates ?? [];
   const hasCandidates = props.payload !== null && candidates.length > 0;
   const newCount = candidates.filter((candidate) => candidate.duplicateOf === null).length;
@@ -990,8 +1194,14 @@ export function ImportView(props: ImportViewProps): ReactElement {
         : 0;
 
   return (
-    <div>
-      <PageHeader title={messages.import.heading} />
+    <div className="psb-import-page" data-psb="desktop-import-page" id="view-import">
+      <PageHeader title={messages.import.heading} description={copy.importFlow.desktopLead} />
+
+      {readOnly ? (
+        <div className="psb-import-readonly-banner" data-psb="import-readonly" role="status">
+          {copy.common.readonlyBanner}
+        </div>
+      ) : null}
 
       <div className="psb-import-steps">
         <Steps
@@ -1029,7 +1239,7 @@ export function ImportView(props: ImportViewProps): ReactElement {
                 <button
                   className="psb-button psb-button--secondary"
                   data-psb="import-pick-directory"
-                  disabled={props.scanning || props.picking === true}
+                  disabled={readOnly || props.scanning || props.picking === true}
                   onClick={props.onPickDirectory}
                   type="button"
                 >
@@ -1039,7 +1249,7 @@ export function ImportView(props: ImportViewProps): ReactElement {
               <button
                 className="psb-button psb-button--primary"
                 type="button"
-                disabled={props.scanning || props.directory.trim().length === 0}
+                disabled={readOnly || props.scanning || props.directory.trim().length === 0}
                 onClick={props.onScan}
               >
                 {props.scanning ? messages.import.scanning : messages.import.scan}
@@ -1051,6 +1261,26 @@ export function ImportView(props: ImportViewProps): ReactElement {
               </InlineAlert>
             )}
           </SurfaceCard>
+
+          {props.onPostImportModeChange === undefined ? null : (
+            <PostImportOptionsCard
+              disabled={readOnly || props.applying || props.creatingWorks === true}
+              mode={props.postImportMode ?? 'library-only'}
+              onModeChange={props.onPostImportModeChange}
+              onSeriesTitleChange={props.onPostSeriesTitleChange}
+              seriesTitle={props.postSeriesTitle ?? ''}
+            />
+          )}
+
+          {props.creatingWorks ? (
+            <div className="psb-import-post-status" role="status">
+              {copy.importFlow.creatingWorksProgress}
+            </div>
+          ) : null}
+
+          {props.postSummary !== undefined && props.postSummary !== null ? (
+            <PostImportSummaryBanner summary={props.postSummary} />
+          ) : null}
 
           <SurfaceCard
             title={messages.import.queueHeading}
@@ -1100,7 +1330,7 @@ export function ImportView(props: ImportViewProps): ReactElement {
             description={messages.import.resultDescription}
           >
             {props.payload === null ? (
-              <p className="psb-overview-empty">{messages.import.queueEmpty}</p>
+              <p className="psb-overview-empty">{copy.importFlow.asideIdleHint}</p>
             ) : (
               <>
                 <p className="psb-import-summary-row">
@@ -1154,13 +1384,130 @@ export function ImportView(props: ImportViewProps): ReactElement {
           <button
             className="psb-button psb-button--primary"
             type="button"
-            disabled={props.applying || props.selected.length === 0}
+            disabled={readOnly || props.applying || props.selected.length === 0}
             onClick={props.onApply}
           >
             {props.applying ? messages.import.applying : messages.import.apply}
           </button>
         </div>
       ) : null}
+    </div>
+  );
+}
+
+function PostImportOptionsCard(props: {
+  readonly mode: PostImportMode;
+  readonly onModeChange: (mode: PostImportMode) => void;
+  readonly seriesTitle: string;
+  readonly onSeriesTitleChange?: ((title: string) => void) | undefined;
+  readonly disabled: boolean;
+}): ReactElement {
+  const copy = u3Copy();
+  const options: ReadonlyArray<{
+    readonly value: PostImportMode;
+    readonly label: string;
+    readonly hint: string;
+  }> = [
+    {
+      value: 'library-only',
+      label: copy.importFlow.postActionLibraryOnly,
+      hint: copy.importFlow.postActionLibraryOnlyHint,
+    },
+    {
+      value: 'create-singles',
+      label: copy.importFlow.postActionCreateSingles,
+      hint: copy.importFlow.postActionCreateSinglesHint,
+    },
+    {
+      value: 'create-series',
+      label: copy.importFlow.postActionCreateSeries,
+      hint: copy.importFlow.postActionCreateSeriesHint,
+    },
+  ];
+  return (
+    <SurfaceCard title={copy.importFlow.postActionHeading}>
+      <div className="psb-import-post-options" data-psb="import-post-options" role="radiogroup">
+        {options.map((opt) => (
+          <label
+            className="psb-import-post-option"
+            data-selected={props.mode === opt.value ? 'true' : 'false'}
+            key={opt.value}
+          >
+            <input
+              checked={props.mode === opt.value}
+              disabled={props.disabled}
+              name="psb-post-import-mode"
+              onChange={() => props.onModeChange(opt.value)}
+              type="radio"
+              value={opt.value}
+            />
+            <span className="psb-import-post-option-copy">
+              <span className="psb-import-post-option-title">{opt.label}</span>
+              <span className="psb-import-post-option-hint">{opt.hint}</span>
+            </span>
+          </label>
+        ))}
+        {props.mode === 'create-series' ? (
+          <div className="psb-import-post-series-title">
+            <label className="psb-field-group">
+              <span className="psb-field-group-label">
+                {copy.importFlow.postActionSeriesTitleLabel}
+              </span>
+              <input
+                className="psb-input"
+                data-psb="import-post-series-title"
+                disabled={props.disabled}
+                onChange={(event) => props.onSeriesTitleChange?.(event.target.value)}
+                placeholder={copy.importFlow.postActionSeriesTitlePlaceholder}
+                value={props.seriesTitle}
+              />
+            </label>
+          </div>
+        ) : null}
+      </div>
+    </SurfaceCard>
+  );
+}
+
+function PostImportSummaryBanner(props: {
+  readonly summary: PostImportSummary;
+}): ReactElement | null {
+  const copy = u3Copy();
+  const { summary } = props;
+  if (summary.mode === 'library-only') {
+    return null;
+  }
+  const summaryText =
+    summary.mode === 'create-singles'
+      ? copy.importFlow.createdSinglesSummary.replace('{count}', String(summary.createdSingles))
+      : summary.createdSeriesId !== null
+        ? copy.importFlow.createdSeriesSummary
+            .replace('{title}', summary.seriesTitle || copy.media.kindSeries)
+            .replace('{count}', String(summary.memberCount))
+        : copy.importFlow.createdPartialWarning.replace('{failed}', String(summary.failedCount));
+  return (
+    <div className="psb-import-post-summary" data-psb="import-post-summary" role="status">
+      <div className="psb-import-post-summary-text">
+        <span>{summaryText}</span>
+        {summary.mode === 'create-singles' && summary.failedCount > 0 ? (
+          <span className="psb-import-post-warn">
+            {copy.importFlow.createdPartialWarning.replace('{failed}', String(summary.failedCount))}
+          </span>
+        ) : null}
+      </div>
+      <div className="psb-import-post-summary-links">
+        {summary.createdSeriesId !== null ? (
+          <a
+            className="psb-button psb-button--secondary psb-button--sm"
+            href={workEditorHash(summary.createdSeriesId)}
+          >
+            {copy.media.openSeriesEditor}
+          </a>
+        ) : null}
+        <a className="psb-button psb-button--primary psb-button--sm" href="#/media">
+          {copy.importFlow.goMediaAction}
+        </a>
+      </div>
     </div>
   );
 }
@@ -1181,7 +1528,7 @@ function ImportQueueItem(props: {
   applyResult: ImportApplyPayload | null;
   appliedPaths: readonly string[];
 }): ReactElement {
-  const thumbnailUrl = useImportThumbUrl(props.candidate.sha256);
+  const thumbnailUrl = useSafeImportThumbUrl(props.candidate.sha256);
   const state = queueStateOf(props);
   return (
     <ImportQueueRow
@@ -1270,9 +1617,14 @@ function ApplySummary(props: { result: ImportApplyPayload; requested: number }):
           </ul>
         </>
       )}
-      <a className="psb-button psb-button--secondary psb-button--sm" href="#/preview">
-        {messages.import.goPreview}
-      </a>
+      <div className="psb-import-summary-actions">
+        <a className="psb-button psb-button--primary psb-button--sm" href="#/media">
+          {u3Copy().importFlow.goMediaAction}
+        </a>
+        <a className="psb-button psb-button--secondary psb-button--sm" href="#/preview">
+          {messages.import.goPreview}
+        </a>
+      </div>
     </>
   );
 }
