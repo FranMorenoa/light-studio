@@ -1,0 +1,22 @@
+<div class="sm-blk sm-about-w3-04">
+  <div class="sm-ab10-stage">
+    <div class="sm-ab10-media" data-psb-omit-empty>
+      {{#items}}
+      <figure class="sm-ab10-fig">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <span class="sm-ab10-pin" aria-hidden="true">{{item.counter}}</span>
+      </figure>
+      {{/items}}
+    </div>
+    <div class="sm-ab10-spec" data-psb-omit-empty>
+      <h2 class="sm-ab10-model" data-psb-omit-empty>{{text.heading}}</h2>
+      <div class="sm-ab10-prose" data-psb-omit-empty>{{richtext.statement}}</div>
+      <div class="sm-ab10-note" data-psb-omit-empty>{{paragraphs.details}}</div>
+      <div class="sm-ab10-actions" data-psb-omit-empty>
+        {{#links.cta}}<a class="psb-btn sm-btn" data-role="{{link.role}}" href="{{link.href}}"
+          >{{link.label}}</a
+        >{{/links.cta}}
+      </div>
+    </div>
+  </div>
+</div>

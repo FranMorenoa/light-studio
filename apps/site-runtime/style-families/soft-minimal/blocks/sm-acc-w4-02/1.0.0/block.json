@@ -1,0 +1,169 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-acc-w4-02",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "18 · 定高纵向百叶窗展架",
+    "en-US": "18 · Fixed-Height Vertical Louver Accordion"
+  },
+  "description": {
+    "zh-CN": "建筑竖窗棂分隔的定高百叶展架，窗扇启闭如百叶转轴平滑舒展。",
+    "en-US": "Architectural vertical louver bays partitioned by clean mullions, pivoting smoothly open inside a locked frame."
+  },
+  "category": "accordion",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-acc-w4-02/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "231faf880b6f328fe88f5c2aef04c60fada500e01e8f72018158608d245cd720",
+      "style.css": "6285971b26cb87f557d545c44bf7a2f271da5fd53c6010d62d836a27f0334e42"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "231faf880b6f328fe88f5c2aef04c60fada500e01e8f72018158608d245cd720",
+          "bytes": 679
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "6285971b26cb87f557d545c44bf7a2f271da5fd53c6010d62d836a27f0334e42",
+          "bytes": 3831
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "mullionStyle": {
+            "type": "enum",
+            "values": ["hairline", "mullion"],
+            "default": "mullion",
+            "title": {
+              "zh-CN": "窗棂线格",
+              "en-US": "Mullion style"
+            },
+            "description": {
+              "zh-CN": "切换细线窗框或双线建筑窗棂",
+              "en-US": "Switch hairline or dual architectural mullions"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示百叶脚注",
+              "en-US": "Show EXIF footnote"
+            },
+            "description": {
+              "zh-CN": "显示编号与相机参数",
+              "en-US": "Display EXIF line inside louvers"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 5,
+          "maxItems": 7,
+          "recommendedRange": [3, 7],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "55a62e339cafb1aa1c85c00e8b6d42686f16ad8377ec55358406d6a6b234d8fc"
+}

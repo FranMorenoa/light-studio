@@ -1,0 +1,177 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-book-04",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "04 · 硫酸纸护页翻折画册",
+    "en-US": "04 · Translucent Vellum Guard Monograph"
+  },
+  "description": {
+    "zh-CN": "手工摄影画册特有的半透明硫酸纸保护页结构，悬停或聚焦即绕装订书脊向侧翻开显露清晰原图。",
+    "en-US": "Handmade monograph with a translucent vellum guard sheet that swings smoothly aside around the binding spine."
+  },
+  "category": "book",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-book-04/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "7313bad7d27197ed0b5a312100162d64902d90173c323dc7f53a47707e9f5c67",
+      "style.css": "7d051d4dffc43d3cfd73f0aaa724aa2a4e1127bfe76a365afb55d35e55f7f589"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "preface",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "7313bad7d27197ed0b5a312100162d64902d90173c323dc7f53a47707e9f5c67",
+          "bytes": 909
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "7d051d4dffc43d3cfd73f0aaa724aa2a4e1127bfe76a365afb55d35e55f7f589",
+          "bytes": 4419
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "vellumOpacity": {
+            "type": "enum",
+            "values": ["sheer", "frosted"],
+            "default": "frosted",
+            "title": {
+              "zh-CN": "硫酸纸透度",
+              "en-US": "Vellum tint"
+            },
+            "description": {
+              "zh-CN": "调整硫酸纸保护页的半透磨砂浓度",
+              "en-US": "Adjust translucent vellum frost density"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示护页下题签",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "展示页码编号与图注",
+              "en-US": "Display folio index and caption"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 4,
+          "maxItems": 6,
+          "recommendedRange": [2, 6],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "c5e28ebf529fcbda2bdcf7dd6bf3107acb25665d3505bd7e2c0398a85a59cb39"
+}

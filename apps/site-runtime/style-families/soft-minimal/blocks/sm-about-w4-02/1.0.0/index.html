@@ -1,0 +1,27 @@
+<div class="sm-blk sm-about-w4-02">
+  <div class="sm-ab13-wrap">
+    <div class="sm-ab13-strip" data-psb-omit-empty>
+      {{#items}}
+      <figure class="sm-ab13-frame">
+        <div class="sm-ab13-media">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+          <span class="sm-ab13-badge">{{item.counter}}</span>
+        </div>
+        <figcaption class="sm-ab13-exif" data-psb-omit-empty>{{item.exifLine}}</figcaption>
+      </figure>
+      {{/items}}
+    </div>
+    <div class="sm-ab13-proof" data-psb-omit-empty>
+      <div class="sm-ab13-info">
+        <h2 class="sm-ab13-gear" data-psb-omit-empty>{{text.heading}}</h2>
+        <div class="sm-ab13-prose" data-psb-omit-empty>{{richtext.statement}}</div>
+        <div class="sm-ab13-details" data-psb-omit-empty>{{paragraphs.details}}</div>
+      </div>
+      <div class="sm-ab13-actions" data-psb-omit-empty>
+        {{#links.cta}}<a class="psb-btn sm-btn" data-role="{{link.role}}" href="{{link.href}}"
+          >{{link.label}}</a
+        >{{/links.cta}}
+      </div>
+    </div>
+  </div>
+</div>

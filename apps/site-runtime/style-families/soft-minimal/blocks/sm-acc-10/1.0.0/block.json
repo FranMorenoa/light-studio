@@ -1,0 +1,169 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-acc-10",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "10 · 展室移门导轨手风琴",
+    "en-US": "10 · Sliding-Partition Room"
+  },
+  "description": {
+    "zh-CN": "上下导轨框定半透明隔扇，悬停开启任意展室移门即退去纱雾显露清澈画幅。",
+    "en-US": "Shoji-like sliding partition doors set between continuous top and bottom rails, clearing mist upon activation."
+  },
+  "category": "accordion",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-acc-10/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "00a5e9b17e75f52568593db04e57fc368bd9595581296ddbd3a09a4c83ce641c",
+      "style.css": "f9583c466311b47f847250e98661580f0e5cb68a1023edb0e8bfc0824393cadd"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "00a5e9b17e75f52568593db04e57fc368bd9595581296ddbd3a09a4c83ce641c",
+          "bytes": 668
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "f9583c466311b47f847250e98661580f0e5cb68a1023edb0e8bfc0824393cadd",
+          "bytes": 3810
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "doorTrack": {
+            "type": "enum",
+            "values": ["framed", "open"],
+            "default": "framed",
+            "title": {
+              "zh-CN": "导轨框型",
+              "en-US": "Track rail"
+            },
+            "description": {
+              "zh-CN": "选择完整上下导轨框或极简边轨",
+              "en-US": "Show full partition rails or minimal tracks"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示移门注脚",
+              "en-US": "Show door metadata"
+            },
+            "description": {
+              "zh-CN": "在隔扇底部展示作品标题与编号",
+              "en-US": "Show title and index inside active partition"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 5,
+          "maxItems": 7,
+          "recommendedRange": [3, 7],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "7832b5e8ce951cb208ea0d70935cfe80ee2a131a2fe8fe46f059358f4898f1ce"
+}

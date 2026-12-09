@@ -1,0 +1,29 @@
+<div class="sm-blk sm-about-w3-02">
+  <div class="sm-ab08-stage">
+    <div class="sm-ab08-wall" data-psb-omit-empty>
+      {{#items}}
+      <figure class="sm-ab08-tile">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <figcaption class="sm-ab08-scrim" data-psb-omit-empty>
+          <span class="sm-ab08-cap" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="sm-ab08-num">{{item.counter}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+    <div class="sm-ab08-drawer" data-psb-omit-empty>
+      <div class="sm-ab08-head">
+        <h2 class="sm-ab08-title" data-psb-omit-empty>{{text.heading}}</h2>
+        <div class="sm-ab08-actions" data-psb-omit-empty>
+          {{#links.cta}}<a class="psb-btn sm-btn" data-role="{{link.role}}" href="{{link.href}}"
+            >{{link.label}}</a
+          >{{/links.cta}}
+        </div>
+      </div>
+      <div class="sm-ab08-body">
+        <div class="sm-ab08-prose" data-psb-omit-empty>{{richtext.statement}}</div>
+        <div class="sm-ab08-details" data-psb-omit-empty>{{paragraphs.details}}</div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,169 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-acc-07",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "07 · 展厅错落基座展墙",
+    "en-US": "07 · Stepped Plinth Gallery Wall"
+  },
+  "description": {
+    "zh-CN": "作品沿展墙基座由低至高依次阶梯抬升，悬停切片立即齐平地平线展开全貌。",
+    "en-US": "Architectural plinth strip stepping gracefully across elevations and leveling cleanly into view on hover."
+  },
+  "category": "accordion",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-acc-07/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "08f11476ecf41b6fda1953d663463650e1b68dc7203236d02e8ae5ff510ee4a9",
+      "style.css": "4a72083b4e36bb972c501b64b019891f69313596b663ded527922b3ac5426c73"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "08f11476ecf41b6fda1953d663463650e1b68dc7203236d02e8ae5ff510ee4a9",
+          "bytes": 668
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "4a72083b4e36bb972c501b64b019891f69313596b663ded527922b3ac5426c73",
+          "bytes": 3792
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "stepSlope": {
+            "type": "enum",
+            "values": ["gentle", "architectural"],
+            "default": "architectural",
+            "title": {
+              "zh-CN": "阶梯落差",
+              "en-US": "Plinth slope"
+            },
+            "description": {
+              "zh-CN": "调节展墙基座高低落差",
+              "en-US": "Choose gentle or pronounced plinth stepping"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示基座铭牌",
+              "en-US": "Show plaque captions"
+            },
+            "description": {
+              "zh-CN": "在基座下方展示作品名与编号",
+              "en-US": "Render index and title along bottom plinth"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 6,
+          "maxItems": 8,
+          "recommendedRange": [4, 8],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "70f91effd9a69f41b46f63e28ed9e51f7f077fb83be91441aab6e6abd5ebc5c2"
+}

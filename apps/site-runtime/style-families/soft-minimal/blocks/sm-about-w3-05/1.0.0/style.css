@@ -1,0 +1,116 @@
+.sm-blk.sm-about-w3-05 {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+}
+.sm-ab11-curtain {
+  position: relative;
+  background: #0c0c0e;
+  color: #f4f3f0;
+  overflow: hidden;
+}
+.sm-ab11-imprint {
+  position: absolute;
+  top: clamp(18px, 3vw, 38px);
+  left: clamp(18px, 3vw, 48px);
+  z-index: 3;
+  padding: 10px 16px;
+  border-radius: var(--psb-radius-inner, 6px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(12, 12, 14, 0.84);
+}
+.sm-about-w3-05[data-psb-param-imprintalign='center'] .sm-ab11-imprint {
+  left: 50%;
+  transform: translateX(-50%);
+}
+.sm-ab11-seal {
+  margin: 0;
+  font-family: var(--psb-font-display, inherit);
+  font-size: clamp(1.25rem, 1rem + 0.8vw, 1.75rem);
+  font-weight: 500;
+}
+.sm-ab11-fig {
+  margin: 0;
+}
+.sm-ab11-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 76dvh;
+  object-fit: contain;
+  transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sm-ab11-cap {
+  padding: 6px clamp(18px, 3vw, 48px);
+  font-size: 0.78125rem;
+  color: rgba(244, 243, 240, 0.72);
+}
+.sm-about-w3-05[data-psb-param-showcaption='false'] .sm-ab11-cap {
+  display: none;
+}
+.sm-ab11-bot {
+  padding: clamp(20px, 3vw, 40px) clamp(18px, 3vw, 48px);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px 32px;
+  flex-wrap: wrap;
+}
+.sm-ab11-contact {
+  max-width: 38rem;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sm-ab11-prose,
+.sm-ab11-details {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: rgba(244, 243, 240, 0.86);
+}
+.sm-ab11-prose p,
+.sm-ab11-details p {
+  margin: 0;
+}
+.sm-ab11-prose p + p,
+.sm-ab11-details p + p {
+  margin-top: 0.6em;
+}
+.sm-ab11-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-ab11-fig:hover img {
+    opacity: 0.92;
+  }
+}
+@media (pointer: coarse) {
+  .sm-ab11-actions .sm-btn {
+    min-height: 44px;
+  }
+  .sm-ab11-imprint {
+    position: static;
+    transform: none;
+    margin: 14px 16px 0;
+    display: inline-block;
+  }
+}
+@media (max-width: 720px) {
+  .sm-ab11-imprint {
+    position: static;
+    transform: none;
+    margin: 14px 16px 0;
+    display: inline-block;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-about-w3-05 * {
+    transition-duration: 0.01ms;
+  }
+}

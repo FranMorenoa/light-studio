@@ -1,0 +1,177 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-book-03",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "03 · 布面收藏函套抽拉画册",
+    "en-US": "03 · Archival Linen Slipcase Monograph"
+  },
+  "description": {
+    "zh-CN": "哑光亚麻细纹立体书匣配半圆指纹抽槽，悬停即向右滑出画册展露内页大作。",
+    "en-US": "Matte woven linen slipcase featuring a half-round thumb notch that draws the monograph open cleanly on hover."
+  },
+  "category": "book",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-book-03/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "7efcebdaf7ae53a00d5221356e619fe42055130961df882a9c6c429428bfdead",
+      "style.css": "329fa6ee38a2b4cdfd46a4df0a6d8b27d08b459dc498b48392afe6a7f0ee5ebe"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "preface",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "7efcebdaf7ae53a00d5221356e619fe42055130961df882a9c6c429428bfdead",
+          "bytes": 908
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "329fa6ee38a2b4cdfd46a4df0a6d8b27d08b459dc498b48392afe6a7f0ee5ebe",
+          "bytes": 4478
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "linenTone": {
+            "type": "enum",
+            "values": ["warm", "charcoal"],
+            "default": "warm",
+            "title": {
+              "zh-CN": "函套布色",
+              "en-US": "Linen cloth tone"
+            },
+            "description": {
+              "zh-CN": "选择柔暖原色亚麻或深炭布纹函套",
+              "en-US": "Choose warm oatmeal linen or deep slate slipcase finish"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示扉页图注",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "展示页码编号与图注",
+              "en-US": "Display folio counter and caption"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 4,
+          "maxItems": 6,
+          "recommendedRange": [2, 6],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "25719117bd559e89b49514766d8e39820e5f81f6725f31cb0c966e237e1ef4b3"
+}

@@ -1,0 +1,183 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-acc-w3-01",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "12 · 全幅切片百叶界面墙",
+    "en-US": "12 · Clip-Curtain Elastic Gallery"
+  },
+  "description": {
+    "zh-CN": "全幅 2.35:1 摄影画布，鼠标直接在照片切片表面移动即可无抖动拉开对应画幅，点已展开画面查看原图。",
+    "en-US": "Full-width 2.35:1 elastic clip-curtain canvas expanding hovered frames fluidly without outer interface chrome."
+  },
+  "category": "accordion",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-acc-w3-01/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "5c312dff4b1d838eee52becb1fd67dc3cc5c6e220a1368a2e6f686860278b2fc",
+      "style.css": "72980ff25ef73e3139a2ee01b71eef36e6848ce803433908197f3db5cc68e54b"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "5c312dff4b1d838eee52becb1fd67dc3cc5c6e220a1368a2e6f686860278b2fc",
+          "bytes": 679
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "72980ff25ef73e3139a2ee01b71eef36e6848ce803433908197f3db5cc68e54b",
+          "bytes": 4225
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "aspectMode": {
+            "type": "enum",
+            "values": ["cinema", "wide"],
+            "default": "cinema",
+            "title": {
+              "zh-CN": "银幕比例",
+              "en-US": "Aspect ratio"
+            },
+            "description": {
+              "zh-CN": "在 2.35:1 超宽银幕与 16:9 宽屏间切换",
+              "en-US": "Switch between 2.35:1 scope and 16:9 wide deck"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "dimPeers": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "弱化非焦点切片",
+              "en-US": "Dim inactive slices"
+            },
+            "description": {
+              "zh-CN": "聚焦时轻微收暗相邻画幅以凸显主画面",
+              "en-US": "Softly lower opacity of adjacent inactive slices"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示悬浮标签",
+              "en-US": "Show float caption"
+            },
+            "description": {
+              "zh-CN": "仅在展开画幅左下角显示精简标注",
+              "en-US": "Reveal quiet caption pill on active clip"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 5,
+          "maxItems": 7,
+          "recommendedRange": [4, 7],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "45a30b3b7bdc67331d3a748fc7772c0168de1eca346c1e0ddc86679479090e5c"
+}

@@ -1,0 +1,21 @@
+<div class="sm-blk sm-about-w3-01">
+  <div class="sm-ab07-curtain">
+    <div class="sm-ab07-media" data-psb-omit-empty>
+      {{#items}}
+      <figure class="sm-ab07-fig">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </figure>
+      {{/items}}
+    </div>
+    <aside class="sm-ab07-panel">
+      <h2 class="sm-ab07-heading" data-psb-omit-empty>{{text.heading}}</h2>
+      <div class="sm-ab07-prose" data-psb-omit-empty>{{richtext.statement}}</div>
+      <div class="sm-ab07-details" data-psb-omit-empty>{{paragraphs.details}}</div>
+      <div class="sm-ab07-actions" data-psb-omit-empty>
+        {{#links.cta}}<a class="psb-btn sm-btn" data-role="{{link.role}}" href="{{link.href}}"
+          >{{link.label}}</a
+        >{{/links.cta}}
+      </div>
+    </aside>
+  </div>
+</div>

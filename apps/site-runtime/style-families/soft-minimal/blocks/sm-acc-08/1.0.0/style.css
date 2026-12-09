@@ -1,0 +1,167 @@
+.sm-blk.sm-acc-08 {
+  overflow-x: clip;
+  box-sizing: border-box;
+  width: 100%;
+  color: var(--psb-ink, currentColor);
+  font-family: var(--psb-font-body, system-ui, sans-serif);
+}
+.sm-blk.sm-acc-08 *,
+.sm-blk.sm-acc-08 *::before,
+.sm-blk.sm-acc-08 *::after {
+  box-sizing: border-box;
+}
+.sm-blk.sm-acc-08 figure {
+  margin: 0;
+}
+.sm-blk.sm-acc-08 img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: var(--psb-radius-inner, 6px);
+}
+.sm-blk.sm-acc-08 .ka08-idx,
+.sm-blk.sm-acc-08 .ka08-exif {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 62%, transparent));
+}
+.sm-blk.sm-acc-08 .ka08-title {
+  font-family: var(--psb-font-display, 'Noto Serif SC', Georgia, serif);
+  font-size: 0.96rem;
+  font-weight: 500;
+  line-height: 1.32;
+  color: var(--psb-ink, currentColor);
+}
+.sm-blk.sm-acc-08 .ka08-cap-text {
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 68%, transparent));
+  text-wrap: pretty;
+}
+.sm-blk.sm-acc-08 [data-psb-omit-empty]:empty {
+  display: none;
+}
+
+.sm-blk.sm-acc-08 .ka08-stage {
+  display: flex;
+  gap: 6px;
+  align-items: flex-end;
+  height: clamp(360px, 50dvh, 520px);
+  padding: 18px 8px 10px;
+  border-bottom: 2px solid var(--psb-line, color-mix(in srgb, currentColor 20%, transparent));
+}
+.sm-blk.sm-acc-08 .ka08-stage:empty {
+  display: none;
+}
+.sm-blk.sm-acc-08 .ka08-item {
+  flex: 0.9 1 0;
+  min-width: 44px;
+  height: 92%;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 10px;
+  padding: 10px 8px;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 16%, transparent));
+  border-bottom: none;
+  border-radius: var(--psb-radius-inner, 6px) var(--psb-radius-inner, 6px) 0 0;
+  background: var(--psb-bg-alt, color-mix(in srgb, currentColor 4%, transparent));
+  overflow: hidden;
+  transition:
+    flex-grow 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms ease;
+  cursor: pointer;
+}
+.sm-blk.sm-acc-08 .ka08-cap {
+  writing-mode: vertical-rl;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-start;
+  flex: 0 0 auto;
+  padding-block: 4px;
+}
+.sm-blk.sm-acc-08 .ka08-frame {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.35;
+  transition: opacity 280ms ease;
+}
+.sm-blk.sm-acc-08 .ka08-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.sm-blk.sm-acc-08[data-psb-param-showexif='false'] .ka08-exif {
+  display: none;
+}
+.sm-blk.sm-acc-08 .ka08-item:focus-within {
+  flex-grow: 6;
+  transform: translateY(-10px);
+  border-color: var(--psb-accent, currentColor);
+  outline: none;
+}
+.sm-blk.sm-acc-08 .ka08-item:focus-within .ka08-frame {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .sm-blk.sm-acc-08 .ka08-item:hover {
+    flex-grow: 6;
+    transform: translateY(-12px);
+    border-color: var(--psb-accent, currentColor);
+  }
+  .sm-blk.sm-acc-08[data-psb-param-shelfdepth='flush'] .ka08-item:hover {
+    transform: translateY(0);
+  }
+  .sm-blk.sm-acc-08 .ka08-item:hover .ka08-frame {
+    opacity: 1;
+  }
+}
+@media (max-width: 760px) {
+  .sm-blk.sm-acc-08 .ka08-stage {
+    flex-direction: column;
+    height: auto;
+    padding: 0;
+    gap: 12px;
+    border-bottom: none;
+  }
+  .sm-blk.sm-acc-08 .ka08-item {
+    flex: none;
+    width: 100%;
+    height: auto;
+    flex-direction: column;
+    border-bottom: 1px solid var(--psb-line, color-mix(in srgb, currentColor 16%, transparent));
+    border-radius: var(--psb-radius-inner, 6px);
+  }
+  .sm-blk.sm-acc-08 .ka08-cap {
+    writing-mode: horizontal-tb;
+    flex-wrap: wrap;
+  }
+  .sm-blk.sm-acc-08 .ka08-frame {
+    opacity: 1;
+  }
+  .sm-blk.sm-acc-08 .ka08-frame img {
+    height: auto;
+    max-height: 52dvh;
+  }
+}
+@media (pointer: coarse) {
+  .sm-blk.sm-acc-08 .ka08-item {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-blk.sm-acc-08 .ka08-item,
+  .sm-blk.sm-acc-08 .ka08-frame {
+    transition: none;
+    transform: none;
+  }
+}

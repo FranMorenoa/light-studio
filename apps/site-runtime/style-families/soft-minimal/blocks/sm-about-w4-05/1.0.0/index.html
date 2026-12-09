@@ -1,0 +1,22 @@
+<div class="sm-blk sm-about-w4-05">
+  <div class="sm-ab16-curtain">
+    <div class="sm-ab16-index">
+      <h2 class="sm-ab16-title" data-psb-omit-empty>{{text.heading}}</h2>
+      <div class="sm-ab16-prose" data-psb-omit-empty>{{richtext.statement}}</div>
+      <div class="sm-ab16-lines" data-psb-omit-empty>{{paragraphs.details}}</div>
+      <div class="sm-ab16-actions" data-psb-omit-empty>
+        {{#links.cta}}<a class="psb-btn sm-btn" data-role="{{link.role}}" href="{{link.href}}"
+          >{{link.label}}</a
+        >{{/links.cta}}
+      </div>
+    </div>
+    <div class="sm-ab16-bg" data-psb-omit-empty>
+      {{#items}}
+      <figure class="sm-ab16-fig">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <figcaption class="sm-ab16-cap" data-psb-omit-empty>{{item.caption}}</figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</div>

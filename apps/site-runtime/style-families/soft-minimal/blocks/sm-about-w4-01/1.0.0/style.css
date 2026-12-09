@@ -1,0 +1,105 @@
+.sm-blk.sm-about-w4-01 {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(24px, 4vw, 56px) clamp(20px, 3vw, 48px);
+  color: inherit;
+  background: transparent;
+}
+.sm-ab12-wrap {
+  width: min(94vw, var(--psb-measure-wide, 1800px));
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  align-items: end;
+  gap: clamp(24px, 4vw, 64px);
+}
+.sm-about-w4-01[data-psb-param-alignbottom='false'] .sm-ab12-wrap {
+  align-items: start;
+}
+.sm-ab12-colophon {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2vw, 24px);
+  min-width: 0;
+}
+.sm-ab12-statement {
+  margin: 0;
+  font-family: var(--psb-font-display, inherit);
+  font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.sm-ab12-prose {
+  max-width: 38rem;
+  font-size: 0.96875rem;
+  line-height: 1.72;
+  color: color-mix(in srgb, currentColor 72%, transparent);
+}
+.sm-ab12-prose p {
+  margin: 0;
+}
+.sm-ab12-prose p + p {
+  margin-top: 0.8em;
+}
+.sm-ab12-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 20px;
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.8125rem;
+  color: color-mix(in srgb, currentColor 62%, transparent);
+}
+.sm-ab12-facts p {
+  margin: 0;
+}
+.sm-ab12-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.sm-ab12-fig {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sm-ab12-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: var(--psb-radius-inner, 6px);
+  outline: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  outline-offset: -1px;
+  transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sm-ab12-cap {
+  font-size: 0.8125rem;
+  color: color-mix(in srgb, currentColor 60%, transparent);
+}
+.sm-about-w4-01[data-psb-param-showcaption='false'] .sm-ab12-cap {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-ab12-fig:hover img {
+    opacity: 0.94;
+  }
+}
+@media (pointer: coarse) {
+  .sm-ab12-actions .sm-btn {
+    min-height: 44px;
+  }
+}
+@media (max-width: 820px) {
+  .sm-ab12-wrap,
+  .sm-ab12-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-about-w4-01 * {
+    transition-duration: 0.01ms;
+  }
+}

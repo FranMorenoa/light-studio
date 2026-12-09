@@ -1,0 +1,184 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-acc-03",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "03 · 纵向剧场目录",
+    "en-US": "03 · Vertical Theatrical Index"
+  },
+  "description": {
+    "zh-CN": "单一定高平滑抽屉目录，六组展品全部预渲染于结构内，切换时一收一展总高度恒定不跳屏。",
+    "en-US": "Fixed-height vertical theatrical accordion where collapsed index bars open smoothly into full side-by-side plates."
+  },
+  "category": "accordion",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-acc-03/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "3928158a2c504b6ef00abb7ee6e3945d860ec0ff0c7bc8319fface98d0509d22",
+      "style.css": "885c066fe46c2e5caa30db4220562784b528d2d1b19e3328613d7f7122b727a4"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "3928158a2c504b6ef00abb7ee6e3945d860ec0ff0c7bc8319fface98d0509d22",
+          "bytes": 668
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "885c066fe46c2e5caa30db4220562784b528d2d1b19e3328613d7f7122b727a4",
+          "bytes": 4607
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "drawerHeight": {
+            "type": "enum",
+            "values": ["compact", "tall"],
+            "default": "tall",
+            "title": {
+              "zh-CN": "剧场总高",
+              "en-US": "Stage height"
+            },
+            "description": {
+              "zh-CN": "切换剧场面板整体高度",
+              "en-US": "Choose compact or tall vertical drawer stage"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "highlightRule": {
+            "type": "enum",
+            "values": ["accent", "ink"],
+            "default": "accent",
+            "title": {
+              "zh-CN": "聚焦标线",
+              "en-US": "Focus indicator"
+            },
+            "description": {
+              "zh-CN": "展开行的左侧边线强调色",
+              "en-US": "Select left indicator tone on active row"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示编号与参数",
+              "en-US": "Show metadata"
+            },
+            "description": {
+              "zh-CN": "在目录条右侧显示编号与拍摄参数",
+              "en-US": "Display counter and EXIF notes"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 6,
+          "maxItems": 7,
+          "recommendedRange": [4, 7],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "e887efde36d66934067b79be72f49c6be89d6242b4ebc567d2e37c8019d60001"
+}

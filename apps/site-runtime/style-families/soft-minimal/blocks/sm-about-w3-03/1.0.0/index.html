@@ -1,0 +1,27 @@
+<div class="sm-blk sm-about-w3-03">
+  <div class="sm-ab09-grid" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-ab09-city">
+      <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      <figcaption class="sm-ab09-bot" data-psb-omit-empty>
+        <span class="sm-ab09-loc" data-psb-omit-empty>{{item.locationName}}</span>
+        <span class="sm-ab09-cap" data-psb-omit-empty>{{item.caption}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+  <div class="sm-ab09-ledger" data-psb-omit-empty>
+    <div class="sm-ab09-intro">
+      <h2 class="sm-ab09-title" data-psb-omit-empty>{{text.heading}}</h2>
+      <div class="sm-ab09-prose" data-psb-omit-empty>{{richtext.statement}}</div>
+    </div>
+    <div class="sm-ab09-side">
+      <div class="sm-ab09-details" data-psb-omit-empty>{{paragraphs.details}}</div>
+      <div class="sm-ab09-actions" data-psb-omit-empty>
+        {{#links.cta}}<a class="psb-btn sm-btn" data-role="{{link.role}}" href="{{link.href}}"
+          >{{link.label}}</a
+        >{{/links.cta}}
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,145 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-about-w4-03",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "14 · 滚轮年表与联络码",
+    "en-US": "14 · Wheel-Stepped Timeline & QR"
+  },
+  "description": {
+    "zh-CN": "左侧年表足迹与创作脉络，右侧配一张原比例方幅联络二维码或工作室印信。",
+    "en-US": "1.12:0.88 timeline milestone chronology paired with a square uncropped QR or studio emblem."
+  },
+  "category": "about",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-about-w4-03/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "17d48f22ef36ef212963c8b6ff0926901021fe4ad452614d18c232cdbc11fb97",
+      "style.css": "0ec533fd91b243c4a87a6a5973e30fdad993759c45a82fe14b60975bb162899e"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["about", "custom"],
+  "inputs": [
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "statement",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "details",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "qr",
+      "type": "assets",
+      "required": false,
+      "role": "content",
+      "localizable": false
+    },
+    {
+      "name": "cta",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "17d48f22ef36ef212963c8b6ff0926901021fe4ad452614d18c232cdbc11fb97",
+          "bytes": 891
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "0ec533fd91b243c4a87a6a5973e30fdad993759c45a82fe14b60975bb162899e",
+          "bytes": 2808
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "qrSide": {
+            "type": "enum",
+            "values": ["right", "left"],
+            "default": "right",
+            "title": {
+              "zh-CN": "二维码位置",
+              "en-US": "QR Placement"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaption": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示扫码提示",
+              "en-US": "Show QR Caption"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "qr": {
+          "capacityMode": "fixed",
+          "minItems": 0,
+          "preferredItems": 1,
+          "maxItems": 1,
+          "recommendedRange": [0, 1],
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "square"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "7088c624465427486b68572d0630a711cb8f6d454f2e5b3223f78c61c2b6ba4e"
+}

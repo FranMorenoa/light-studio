@@ -1,0 +1,17 @@
+<section class="sm-blk sm-acc-w4-01">
+  <div class="kaw41-stage">
+    {{#items}}
+    <figure class="kaw41-item" tabindex="0">
+      <div class="kaw41-frame">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="kaw41-cap" data-psb-omit-empty>
+        <span class="kaw41-idx" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="kaw41-title" data-psb-omit-empty>{{item.title}}</span>
+        <span class="kaw41-cap-text" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="kaw41-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</section>

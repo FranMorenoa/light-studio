@@ -1,0 +1,144 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-about-w4-01",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "12 · 留白版记宣言",
+    "en-US": "12 · Minimalist Photographer Colophon"
+  },
+  "description": {
+    "zh-CN": "0.78:1.22 非对称底齐留白宣言，左侧呈现摄影自述与工作室要点，右侧展示大方原幅样片。",
+    "en-US": "0.78:1.22 bottom-aligned colophon statement paired with a generous uncropped studio plate."
+  },
+  "category": "about",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-about-w4-01/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "16b72175417960576aa6bee53be2dcf7e09afc8933466194d8183afaa463abf0",
+      "style.css": "999317447e31a4f4b09acf013290c3d1b99d3d0ff31ab900a6dfa434f80da851"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["about", "custom"],
+  "inputs": [
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "statement",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "details",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "portrait",
+      "type": "assets",
+      "required": false,
+      "role": "content",
+      "localizable": false
+    },
+    {
+      "name": "cta",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "16b72175417960576aa6bee53be2dcf7e09afc8933466194d8183afaa463abf0",
+          "bytes": 895
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "999317447e31a4f4b09acf013290c3d1b99d3d0ff31ab900a6dfa434f80da851",
+          "bytes": 2384
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "alignBottom": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "底线对齐",
+              "en-US": "Align Bottom Baseline"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showCaption": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示图注",
+              "en-US": "Show Plate Caption"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "portrait": {
+          "capacityMode": "fixed",
+          "minItems": 0,
+          "preferredItems": 1,
+          "maxItems": 1,
+          "recommendedRange": [0, 1],
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "landscape"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "dd27ea1db3b1843745deab342b3d7fdfcfdcb3351c302e4b2219fa3ac96d1102"
+}

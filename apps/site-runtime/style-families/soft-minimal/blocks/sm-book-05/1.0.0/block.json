@@ -1,0 +1,177 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-book-05",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "05 · 裸脊锁线平摊书叠与刷页台",
+    "en-US": "05 · Swiss-Bound Spine & Fore-Edge Thumb-Flip"
+  },
+  "description": {
+    "zh-CN": "平摊裸脊锁线精装大画册，中缝呈现实体棉线锁线，左右书口阶梯切口叠边刻画真实书本厚度。",
+    "en-US": "Exposed Swiss-bound flat monograph displaying woven cotton spine stitches and multi-leaf fore-edge rules."
+  },
+  "category": "book",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-book-05/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "43ec012f4eea5635b431effdde93edd06fa40088807ce90ec295c6f4828c1d5d",
+      "style.css": "a5249b82aacc7a91e40c7de6f0adfb88f4d128a127f3d97b408daa328c8c2cf5"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "preface",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "43ec012f4eea5635b431effdde93edd06fa40088807ce90ec295c6f4828c1d5d",
+          "bytes": 911
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "a5249b82aacc7a91e40c7de6f0adfb88f4d128a127f3d97b408daa328c8c2cf5",
+          "bytes": 4553
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "stitchTone": {
+            "type": "enum",
+            "values": ["accent", "natural"],
+            "default": "accent",
+            "title": {
+              "zh-CN": "棉线色泽",
+              "en-US": "Stitch thread"
+            },
+            "description": {
+              "zh-CN": "选择强调色锁线或原色亚麻棉线",
+              "en-US": "Pick accent or natural linen thread along exposed spine"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示书脚参数",
+              "en-US": "Show EXIF footnote"
+            },
+            "description": {
+              "zh-CN": "在每页底部显示拍摄参数",
+              "en-US": "Display EXIF detail beneath pages"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 4,
+          "maxItems": 8,
+          "recommendedRange": [2, 8],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "3f23a7f3b9dfe995b4ffeeef7a8a351b942a4659449675c1def8691f39009030"
+}

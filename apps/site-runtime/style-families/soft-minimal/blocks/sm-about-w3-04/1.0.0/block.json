@@ -1,0 +1,145 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-about-w3-04",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "10 · 器材铭牌光影台",
+    "en-US": "10 · Optical Rig Hotspot Stage"
+  },
+  "description": {
+    "zh-CN": "全景工作台图幅内嵌左下角器材与工艺铭牌卡片，直观交待机身镜头、介质与输出标准。",
+    "en-US": "Wide optical rig plate hosting an anchored specification card for camera, lens, and print notes."
+  },
+  "category": "about",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-about-w3-04/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "e34c494d1b6955eab56f5a3571f44a0c3b16f4b2338943fc65c821c587fd758a",
+      "style.css": "eaf6f4d6d26fccc9e2a4b6af6e6540854f233b6e822f52899fb9834c2211f8d7"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["about", "custom"],
+  "inputs": [
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "statement",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "details",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "portrait",
+      "type": "assets",
+      "required": false,
+      "role": "content",
+      "localizable": false
+    },
+    {
+      "name": "cta",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "e34c494d1b6955eab56f5a3571f44a0c3b16f4b2338943fc65c821c587fd758a",
+          "bytes": 894
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "eaf6f4d6d26fccc9e2a4b6af6e6540854f233b6e822f52899fb9834c2211f8d7",
+          "bytes": 2345
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "specPlacement": {
+            "type": "enum",
+            "values": ["overlay", "below"],
+            "default": "overlay",
+            "title": {
+              "zh-CN": "铭牌位置",
+              "en-US": "Spec Card Position"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showCaption": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示微标点",
+              "en-US": "Show Pin Accent"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "portrait": {
+          "capacityMode": "fixed",
+          "minItems": 0,
+          "preferredItems": 1,
+          "maxItems": 1,
+          "recommendedRange": [0, 1],
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "wide"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "faac6242faefd5136a45c5bdb68da143e91c8a7f0835c54f263314502f6b9c8a"
+}

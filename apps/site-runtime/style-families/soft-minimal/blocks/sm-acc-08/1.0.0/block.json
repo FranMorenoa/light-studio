@@ -1,0 +1,169 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-acc-08",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "08 · 书脊拉抽式作品展架",
+    "en-US": "08 · Pull-Out Spine Shelf"
+  },
+  "description": {
+    "zh-CN": "直立书架式书脊索引排开，悬停任意一册即向上抽出书脊并横向展露完整画面。",
+    "en-US": "Vertical library spine shelf where hovering lifts the selected volume upward and opens its framed photograph."
+  },
+  "category": "accordion",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-acc-08/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "7c20863a84d00f85e6edcf9e88e3d5966c705a95dcad266636c716c1aa97b3da",
+      "style.css": "2026b79f0aae59d387d78bb9a0a15744ff00df7368e49a8efab66e4da8d826bd"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "7c20863a84d00f85e6edcf9e88e3d5966c705a95dcad266636c716c1aa97b3da",
+          "bytes": 668
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "2026b79f0aae59d387d78bb9a0a15744ff00df7368e49a8efab66e4da8d826bd",
+          "bytes": 4245
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "shelfDepth": {
+            "type": "enum",
+            "values": ["flush", "raised"],
+            "default": "raised",
+            "title": {
+              "zh-CN": "书脊抽出幅度",
+              "en-US": "Pull elevation"
+            },
+            "description": {
+              "zh-CN": "悬停抽出时书脊上浮的高度",
+              "en-US": "Vertical lift offset on active spine"
+            },
+            "uiGroup": "motion",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示书脊参数",
+              "en-US": "Show spine EXIF"
+            },
+            "description": {
+              "zh-CN": "展开时显示作品参数注脚",
+              "en-US": "Display EXIF detail inside active shelf volume"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 6,
+          "maxItems": 8,
+          "recommendedRange": [4, 8],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "7f3f21331a30dc0b58a7a06f05f9b101f9b5f2d844207a43e6af7f94b5a3b101"
+}

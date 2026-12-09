@@ -1,0 +1,145 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-about-w4-02",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "13 · 悬停底片参数带",
+    "en-US": "13 · Hover-Over-Photo Gear & EXIF Strip"
+  },
+  "description": {
+    "zh-CN": "四列底片样张带悬停点亮局部参数，下方以浅底器材铭牌带归档主机身镜头。",
+    "en-US": "Four-frame proof strip highlighting active gear plates above a quiet EXIF specification band."
+  },
+  "category": "about",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-about-w4-02/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "fa1261fc94c6e8cb7a71b408efe76971f98c140b2682cca2c2d363c6f354052c",
+      "style.css": "d351e2f2cf7ab87e71c0889665e078fb0d423d3c05359143ce4f8f9a332edc3b"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["about", "custom"],
+  "inputs": [
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "statement",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "details",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "portrait",
+      "type": "assets",
+      "required": false,
+      "role": "content",
+      "localizable": false
+    },
+    {
+      "name": "cta",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "fa1261fc94c6e8cb7a71b408efe76971f98c140b2682cca2c2d363c6f354052c",
+          "bytes": 1080
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "d351e2f2cf7ab87e71c0889665e078fb0d423d3c05359143ce4f8f9a332edc3b",
+          "bytes": 2899
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "stripCols": {
+            "type": "enum",
+            "values": ["4", "2"],
+            "default": "4",
+            "title": {
+              "zh-CN": "样片列数",
+              "en-US": "Strip Columns"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示样片参数",
+              "en-US": "Show EXIF Readout"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "portrait": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 2,
+          "maxItems": 4,
+          "recommendedRange": [0, 4],
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "landscape"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "6f5febe1c9b6a94ef1555c2bbadf40ef4512cf30bc22187699b9871d1b8289d2"
+}

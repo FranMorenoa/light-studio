@@ -1,0 +1,110 @@
+.sm-blk.sm-about-w3-03 {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+}
+.sm-ab09-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  background: #0c0c0e;
+}
+.sm-about-w3-03[data-psb-param-splitmode='stacked'] .sm-ab09-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.sm-ab09-city {
+  margin: 0;
+  position: relative;
+  color: #f4f3f0;
+  overflow: hidden;
+}
+.sm-ab09-city img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sm-ab09-bot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 26px 18px 14px;
+  background: linear-gradient(to top, rgba(10, 10, 12, 0.9) 0%, transparent 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.sm-ab09-loc {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.75rem;
+  color: rgba(244, 243, 240, 0.78);
+}
+.sm-ab09-cap {
+  font-size: 0.9rem;
+}
+.sm-about-w3-03[data-psb-param-showcaption='false'] .sm-ab09-bot {
+  display: none;
+}
+.sm-ab09-ledger {
+  padding: clamp(22px, 3vw, 40px) clamp(20px, 3vw, 48px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 20px 40px;
+  align-items: start;
+}
+.sm-ab09-title {
+  margin: 0 0 10px;
+  font-family: var(--psb-font-display, inherit);
+  font-size: clamp(1.5rem, 1.15rem + 1.2vw, 2.1rem);
+  font-weight: 500;
+}
+.sm-ab09-prose,
+.sm-ab09-details {
+  font-size: 0.9375rem;
+  line-height: 1.72;
+  color: color-mix(in srgb, currentColor 72%, transparent);
+}
+.sm-ab09-prose p,
+.sm-ab09-details p {
+  margin: 0;
+}
+.sm-ab09-prose p + p,
+.sm-ab09-details p + p {
+  margin-top: 0.65em;
+}
+.sm-ab09-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.sm-ab09-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-ab09-city:hover img {
+    opacity: 0.92;
+  }
+}
+@media (pointer: coarse) {
+  .sm-ab09-actions .sm-btn {
+    min-height: 44px;
+  }
+}
+@media (max-width: 780px) {
+  .sm-ab09-grid,
+  .sm-ab09-ledger {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-about-w3-03 * {
+    transition-duration: 0.01ms;
+  }
+}

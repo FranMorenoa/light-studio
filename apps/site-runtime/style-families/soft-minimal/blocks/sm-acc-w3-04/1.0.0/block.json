@@ -1,0 +1,184 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-acc-w3-04",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "15 · 中心视窗双向展门",
+    "en-US": "15 · Dual-Gate Sliding Portal"
+  },
+  "description": {
+    "zh-CN": "鼠标进入照片门幕即平滑向两侧开启、离开时合拢，轻点门内画面即可直接进入灯箱看图。",
+    "en-US": "Twin sliding portal doors parting symmetrically to the edges when hovered or focused, keeping plates unobstructed."
+  },
+  "category": "accordion",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-acc-w3-04/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "4ff485aa9de38b66aa5677ef3edb9a4bee20a694168b23ecb822de5d2846f21b",
+      "style.css": "c6f69d48f463c9818b97b7b087c4fe36d23ea7bccd057a9ead47b6c53a659602"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "4ff485aa9de38b66aa5677ef3edb9a4bee20a694168b23ecb822de5d2846f21b",
+          "bytes": 825
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "c6f69d48f463c9818b97b7b087c4fe36d23ea7bccd057a9ead47b6c53a659602",
+          "bytes": 4119
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "gateTone": {
+            "type": "enum",
+            "values": ["paper", "alt"],
+            "default": "paper",
+            "title": {
+              "zh-CN": "门扇底色",
+              "en-US": "Portal finish"
+            },
+            "description": {
+              "zh-CN": "选择柔白主底或浅灰微对比门扇",
+              "en-US": "Choose paper or subtle alt surface on portal doors"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "gateReveal": {
+            "type": "enum",
+            "values": ["peek", "full"],
+            "default": "peek",
+            "title": {
+              "zh-CN": "静息门缝",
+              "en-US": "Resting aperture"
+            },
+            "description": {
+              "zh-CN": "门扇闭合时中央保留透景缝或全合",
+              "en-US": "Keep a center preview slit or closed portal at rest"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示门底图注",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "显示作品名与参数",
+              "en-US": "Display caption bar beneath portal"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 4,
+          "maxItems": 6,
+          "recommendedRange": [2, 6],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "c0dc88f3eb1c39da459a0eb9fa5e1c62e1acbbea4c2c15b7213336768f329be3"
+}

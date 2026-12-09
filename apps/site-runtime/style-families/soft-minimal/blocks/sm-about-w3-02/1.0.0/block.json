@@ -1,0 +1,145 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-about-w3-02",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "08 · 照片墙内嵌履历抽屉",
+    "en-US": "08 · Gallery Wall Inline Bio Drawer"
+  },
+  "description": {
+    "zh-CN": "三列 2px 细缝肖像与工作照墙下方紧贴深色履历抽屉面板，展陈参展、出版与简介。",
+    "en-US": "Three-column seamless portrait wall anchored above an inline biographical resume drawer."
+  },
+  "category": "about",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-about-w3-02/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "ac4d8448fb4e76822996118eb31962716f7d6e626370c5d37eea9e65d41c353f",
+      "style.css": "d533d7db344e8fa6be565789d41f79817efc3acd00ea79fc263881cc6b5d2557"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["about", "custom"],
+  "inputs": [
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "statement",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "details",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "portrait",
+      "type": "assets",
+      "required": false,
+      "role": "content",
+      "localizable": false
+    },
+    {
+      "name": "cta",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "ac4d8448fb4e76822996118eb31962716f7d6e626370c5d37eea9e65d41c353f",
+          "bytes": 1155
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "d533d7db344e8fa6be565789d41f79817efc3acd00ea79fc263881cc6b5d2557",
+          "bytes": 2595
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "wallColumns": {
+            "type": "enum",
+            "values": ["3", "2"],
+            "default": "3",
+            "title": {
+              "zh-CN": "照片墙列数",
+              "en-US": "Wall Columns"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaption": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示角标图注",
+              "en-US": "Show Tile Labels"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "portrait": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 2,
+          "maxItems": 3,
+          "recommendedRange": [0, 3],
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "portrait"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "51c08125c82fdd97229e656c9da90885028057999b31f5343ee60d0852be5f3a"
+}

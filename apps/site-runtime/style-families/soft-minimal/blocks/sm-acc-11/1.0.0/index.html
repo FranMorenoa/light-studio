@@ -1,0 +1,17 @@
+<section class="sm-blk sm-acc-11">
+  <div class="ka11-stage">
+    {{#items}}
+    <figure class="ka11-item" tabindex="0">
+      <div class="ka11-frame">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="ka11-cap" data-psb-omit-empty>
+        <span class="ka11-idx" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="ka11-title" data-psb-omit-empty>{{item.title}}</span>
+        <span class="ka11-cap-text" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="ka11-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</section>

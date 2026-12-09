@@ -1,0 +1,145 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-about-w3-03",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "09 · 双地坐标实景档案",
+    "en-US": "09 · Twin-City Spatial Profile"
+  },
+  "description": {
+    "zh-CN": "双列并排实景图框配驻地轨迹档案条，适合记录双城工作基地与长期田野拍摄足迹。",
+    "en-US": "Side-by-side spatial field plates paired with dual-location studio trajectory notes."
+  },
+  "category": "about",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-about-w3-03/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "789f1e93dcd695034db2361dc65c633e2a746135f2edd0583b4bf60195e93588",
+      "style.css": "2420857628a4ec88b70e8297a5b93f78d0b4048612ffdab7ddb392d9532bd377"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["about", "custom"],
+  "inputs": [
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "statement",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "details",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "portrait",
+      "type": "assets",
+      "required": false,
+      "role": "content",
+      "localizable": false
+    },
+    {
+      "name": "cta",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "789f1e93dcd695034db2361dc65c633e2a746135f2edd0583b4bf60195e93588",
+          "bytes": 1090
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "2420857628a4ec88b70e8297a5b93f78d0b4048612ffdab7ddb392d9532bd377",
+          "bytes": 2305
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "splitMode": {
+            "type": "enum",
+            "values": ["side-by-side", "stacked"],
+            "default": "side-by-side",
+            "title": {
+              "zh-CN": "实景排列",
+              "en-US": "Field Layout"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaption": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示地点注记",
+              "en-US": "Show Location Tag"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "portrait": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 2,
+          "maxItems": 2,
+          "recommendedRange": [0, 2],
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "landscape"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "078e9940a7902785d0df71e7b920fcc7ade31a37f5ec7645e5c1fab315a5732f"
+}

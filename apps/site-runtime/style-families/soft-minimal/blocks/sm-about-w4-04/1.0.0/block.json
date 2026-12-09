@@ -1,0 +1,145 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-about-w4-04",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "15 · 无框双联直邮",
+    "en-US": "15 · Portrait Diptych & Direct Email"
+  },
+  "description": {
+    "zh-CN": "约拍委托与印本收藏直连入口，搭配无框双联肖像呈献安静对称的联络栏位。",
+    "en-US": "Commission and archival print inquiry section framed alongside an unframed portrait diptych."
+  },
+  "category": "about",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-about-w4-04/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "e69611604fef2c80ae6f0e78aebd094e3d658abe73e6e59791bffd95120075b1",
+      "style.css": "da7e00a8c6f8dcbbd7df2e64fb09038ea79475ce244e0f426f1cc4041ce14fc1"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["about", "custom"],
+  "inputs": [
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "statement",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "details",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "portrait",
+      "type": "assets",
+      "required": false,
+      "role": "content",
+      "localizable": false
+    },
+    {
+      "name": "cta",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "e69611604fef2c80ae6f0e78aebd094e3d658abe73e6e59791bffd95120075b1",
+          "bytes": 891
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "da7e00a8c6f8dcbbd7df2e64fb09038ea79475ce244e0f426f1cc4041ce14fc1",
+          "bytes": 2750
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "frameLayout": {
+            "type": "enum",
+            "values": ["diptych-right", "diptych-left"],
+            "default": "diptych-right",
+            "title": {
+              "zh-CN": "双联位置",
+              "en-US": "Diptych Position"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaption": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示肖像图注",
+              "en-US": "Show Portrait Caption"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "portrait": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 2,
+          "maxItems": 2,
+          "recommendedRange": [0, 2],
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "portrait"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "b71de37cf7ef07ba9ce6cbc7fa3bcaca85442274ac358c1d40e6fb3936868486"
+}

@@ -1,0 +1,19 @@
+<section class="sm-blk sm-acc-w3-04">
+  <div class="kaw34-stage">
+    {{#items}}
+    <figure class="kaw34-item" tabindex="0">
+      <div class="kaw34-frame">
+        <span class="kaw34-gate kaw34-gate-l" aria-hidden="true"></span>
+        <span class="kaw34-gate kaw34-gate-r" aria-hidden="true"></span>
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="kaw34-cap" data-psb-omit-empty>
+        <span class="kaw34-idx" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="kaw34-title" data-psb-omit-empty>{{item.title}}</span>
+        <span class="kaw34-cap-text" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="kaw34-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</section>
