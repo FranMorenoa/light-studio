@@ -1,0 +1,22 @@
+<section class="sm-cur-w3-02">
+  <div class="sm-cur32-intro" data-psb-omit-empty>{{richtext.intro}}</div>
+  <div class="sm-cur32-bays" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-cur32-bay">
+      <a class="sm-cur32-link" href="{{item.href}}">
+        <img
+          class="sm-cur32-img"
+          src="{{item.image}}"
+          alt="{{item.alt}}"
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
+      <figcaption class="sm-cur32-tag" data-psb-omit-empty>
+        <span class="sm-cur32-title" data-psb-omit-empty>{{item.title}}</span>
+        <span class="sm-cur32-loc" data-psb-omit-empty>{{item.locationName}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</section>

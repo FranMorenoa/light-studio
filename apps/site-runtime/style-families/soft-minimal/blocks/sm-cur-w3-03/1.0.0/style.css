@@ -1,0 +1,88 @@
+.sm-cur-w3-03 {
+  overflow-x: clip;
+  background: var(--psb-bg, #f7f5f0);
+  color: var(--psb-ink, #1c1b19);
+  padding: clamp(28px, 6dvh, 72px) clamp(16px, 4vw, 56px);
+}
+.sm-cur33-intro {
+  max-width: 62ch;
+  margin: 0 auto clamp(24px, 4dvh, 44px);
+  text-align: center;
+  font-size: 0.94rem;
+  line-height: 1.68;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 70%, transparent));
+}
+.sm-cur33-stage {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(28px, 6vw, 84px);
+  max-width: 1260px;
+  margin: 0 auto;
+  align-items: center;
+}
+.sm-cur-w3-03[data-psb-param-dialoguegap='close'] .sm-cur33-stage {
+  gap: clamp(14px, 2vw, 24px);
+}
+.sm-cur33-voice {
+  margin: 0;
+}
+.sm-cur33-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  transition: opacity 210ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sm-cur33-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 70dvh;
+  object-fit: contain;
+  border-radius: var(--psb-radius-inner, 6px);
+}
+.sm-cur33-placard {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 10px;
+}
+.sm-cur33-voice:nth-child(even) .sm-cur33-placard {
+  align-items: flex-end;
+  text-align: right;
+}
+.sm-cur-w3-03[data-psb-param-showmeta='false'] .sm-cur33-placard {
+  display: none;
+}
+.sm-cur33-title {
+  font-family: var(--psb-font-display, 'Noto Serif SC', Georgia, serif);
+  font-size: 0.94rem;
+}
+.sm-cur33-cap {
+  font-size: 0.82rem;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 64%, transparent));
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-cur33-link:hover {
+    opacity: 0.93;
+  }
+}
+@media (pointer: coarse) {
+  .sm-cur33-link {
+    min-height: 44px;
+  }
+}
+@media (max-width: 760px) {
+  .sm-cur33-stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .sm-cur33-voice:nth-child(even) .sm-cur33-placard {
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-cur33-link {
+    transition: none;
+  }
+}

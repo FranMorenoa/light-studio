@@ -1,0 +1,181 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-cur-w4-01",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "11 · 悬停定格策展目录",
+    "en-US": "11 · Hover-Stationary Directory"
+  },
+  "description": {
+    "zh-CN": "干净的策展清单条目与静置作品缩略阵列比邻而立，悬停即高亮对应细框导览进入作品页。",
+    "en-US": "Structured curatorial index cards resting beside quiet uncropped gallery previews with subtle hairline hover feedback."
+  },
+  "category": "curatorial",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-cur-w4-01/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "9b9717380684ecbf6edc09cee17ba9833b3d627f74c8b4d73fe6c1194322d7c5",
+      "style.css": "8f42bcb07cc7030ad446233147a5232d0641a5631deb447c9df732f890285c33"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "intro",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "links",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "9b9717380684ecbf6edc09cee17ba9833b3d627f74c8b4d73fe6c1194322d7c5",
+          "bytes": 1027
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "8f42bcb07cc7030ad446233147a5232d0641a5631deb447c9df732f890285c33",
+          "bytes": 2967
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "cardDensity": {
+            "type": "enum",
+            "values": ["two", "three"],
+            "default": "three",
+            "title": {
+              "zh-CN": "陈列密度",
+              "en-US": "Directory Columns"
+            },
+            "description": {
+              "zh-CN": "陈列密度",
+              "en-US": "Directory Columns"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "title": {
+              "zh-CN": "显示地点与序号",
+              "en-US": "Show Location & Counter"
+            },
+            "description": {
+              "zh-CN": "显示地点与序号",
+              "en-US": "Show Location & Counter"
+            },
+            "default": true,
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "minItems": 0,
+          "maxItems": 12,
+          "capacityMode": "flexible",
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "work-detail"
+    }
+  ],
+  "digest": "b3e255325b23e08998922bdc72751b6b51511ac7a387e3e3241aca10e1a1ea43"
+}

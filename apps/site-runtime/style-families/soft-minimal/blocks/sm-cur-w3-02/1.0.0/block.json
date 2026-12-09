@@ -1,0 +1,174 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-cur-w3-02",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "07 · 五联影墙直选策展幕",
+    "en-US": "07 · Five-Bay Fixed-Height Curation"
+  },
+  "description": {
+    "zh-CN": "五跨展墙以统一视线基准线水平排布多幅作品，像美术馆长廊展壁一样一眼统筹系列全貌。",
+    "en-US": "Five-bay gallery datum aligning uncropped exhibition bays across a shared museum horizon line."
+  },
+  "category": "curatorial",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-cur-w3-02/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "aa7e7e807aaca94c6b2e3f9a27689781186626a5934e0dd294a09247b3ad057c",
+      "style.css": "b4948c0b39ed8e4c4f8a88263a3c673e70cbf2bffa8bc75d5a710837ce72c5f0"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "intro",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "aa7e7e807aaca94c6b2e3f9a27689781186626a5934e0dd294a09247b3ad057c",
+          "bytes": 728
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "b4948c0b39ed8e4c4f8a88263a3c673e70cbf2bffa8bc75d5a710837ce72c5f0",
+          "bytes": 2175
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "datumAlign": {
+            "type": "enum",
+            "values": ["center", "bottom"],
+            "default": "center",
+            "title": {
+              "zh-CN": "挂画基准线",
+              "en-US": "Gallery Datum"
+            },
+            "description": {
+              "zh-CN": "挂画基准线",
+              "en-US": "Gallery Datum"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "title": {
+              "zh-CN": "显示展壁签牌",
+              "en-US": "Show Wall Placards"
+            },
+            "description": {
+              "zh-CN": "显示展壁签牌",
+              "en-US": "Show Wall Placards"
+            },
+            "default": true,
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "minItems": 0,
+          "maxItems": 10,
+          "capacityMode": "flexible",
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "3906435c08fd308ba36ab68c1aeb90dc4a24f8bd64540e0b84ae0f091cb55390"
+}

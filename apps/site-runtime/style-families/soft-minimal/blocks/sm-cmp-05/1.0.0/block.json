@@ -1,0 +1,184 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-cmp-05",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "05 · 按住瞬切暗房台",
+    "en-US": "05 · Hold-to-Blink Darkroom"
+  },
+  "description": {
+    "zh-CN": "附带精细暗房裱框的瞬切检片台，轻按或聚焦快速对切两张成片曝光与色调差异。",
+    "en-US": "Framed darkroom inspection bench comparing tonal curves seamlessly via press-blink or hover focus."
+  },
+  "category": "compare",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-cmp-05/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "d82f5d69563a797966f4784f5bf95c4a3fb58f417ba71797c765ae847e0d1253",
+      "style.css": "2cbc957e2d03b87072846506cad0dae509c83006caf140004676cc420837a115"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "photos",
+      "type": "assets",
+      "required": true,
+      "role": "content",
+      "localizable": false
+    },
+    {
+      "name": "label-before",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "label-after",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "d82f5d69563a797966f4784f5bf95c4a3fb58f417ba71797c765ae847e0d1253",
+          "bytes": 829
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "2cbc957e2d03b87072846506cad0dae509c83006caf140004676cc420837a115",
+          "bytes": 5085
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "triggerMode": {
+            "type": "enum",
+            "values": ["press", "hover"],
+            "default": "hover",
+            "title": {
+              "zh-CN": "瞬切触发",
+              "en-US": "Blink trigger"
+            },
+            "description": {
+              "zh-CN": "选择按住触发或光标悬停切换暗房比对",
+              "en-US": "Switch between press-only blink or hover reveal"
+            },
+            "uiGroup": "motion",
+            "widget": "segmented"
+          },
+          "showLabels": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示前后标签",
+              "en-US": "Show labels"
+            },
+            "description": {
+              "zh-CN": "显示前后对照题签",
+              "en-US": "Display before and after labels"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "photos": {
+          "capacityMode": "fixed",
+          "minItems": 2,
+          "preferredItems": 2,
+          "maxItems": 2,
+          "recommendedRange": [2, 2],
+          "empty": "neutral",
+          "insufficient": "neutral-insufficient",
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any",
+          "requiresPairedCompare": true
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "a7a676d8684b9a4712264431d61f805a57da7102fba5fe0a38a666d242a7ff3f"
+}

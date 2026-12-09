@@ -1,0 +1,20 @@
+<section class="sm-blk sm-cmp-w3-05">
+  <div class="kcw35-labels" data-psb-omit-empty>
+    <span class="kcw35-label kcw35-before" data-psb-omit-empty>{{text.label-before}}</span>
+    <span class="kcw35-label kcw35-after" data-psb-omit-empty>{{text.label-after}}</span>
+  </div>
+  <div class="kcw35-stage" tabindex="0">
+    {{#items}}
+    <figure class="kcw35-layer">
+      <div class="kcw35-media">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="kcw35-cap" data-psb-omit-empty>
+        <span class="kcw35-idx" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="kcw35-cap-text" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="kcw35-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</section>

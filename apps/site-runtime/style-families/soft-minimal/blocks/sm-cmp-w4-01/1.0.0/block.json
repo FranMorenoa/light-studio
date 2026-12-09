@@ -1,0 +1,184 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-cmp-w4-01",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "11 · 指针直切双时境幕",
+    "en-US": "11 · Direct Pointer Curtain Compare"
+  },
+  "description": {
+    "zh-CN": "垂直细线幕帘居中并列双时境底片，鼠标进入即横向扫开显露第二幅完整构图。",
+    "en-US": "Vertical hairline split curtain partitioning both prints cleanly down the center seam until swept wide."
+  },
+  "category": "compare",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-cmp-w4-01/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "00bdc45394f58777c11f6e8f36b063c6e2db608dd4e333eae13211f8700398d2",
+      "style.css": "5ff1707b483ab0970fe16fc83e1905aa7ad57b810a299119328f9d44105219d6"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "photos",
+      "type": "assets",
+      "required": true,
+      "role": "content",
+      "localizable": false
+    },
+    {
+      "name": "label-before",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "label-after",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "00bdc45394f58777c11f6e8f36b063c6e2db608dd4e333eae13211f8700398d2",
+          "bytes": 903
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "5ff1707b483ab0970fe16fc83e1905aa7ad57b810a299119328f9d44105219d6",
+          "bytes": 5916
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "curtainRest": {
+            "type": "enum",
+            "values": ["center", "edge"],
+            "default": "center",
+            "title": {
+              "zh-CN": "竖幕静息线",
+              "en-US": "Curtain origin"
+            },
+            "description": {
+              "zh-CN": "垂直分割幕帘默认居中或靠右收边",
+              "en-US": "Anchor vertical curtain split at center or edge"
+            },
+            "uiGroup": "compare",
+            "widget": "segmented"
+          },
+          "showLabels": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示前后标签",
+              "en-US": "Show labels"
+            },
+            "description": {
+              "zh-CN": "显示幕帘两侧标签",
+              "en-US": "Display before and after tags"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "photos": {
+          "capacityMode": "fixed",
+          "minItems": 2,
+          "preferredItems": 2,
+          "maxItems": 2,
+          "recommendedRange": [2, 2],
+          "empty": "neutral",
+          "insufficient": "neutral-insufficient",
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any",
+          "requiresPairedCompare": true
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "b14390e5f83fc4ecbd40e4c968f688e7c0105a271c83f3e6cff1d7030ff1f26a"
+}

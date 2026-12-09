@@ -1,0 +1,174 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-cur-w4-04",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "14 · 滚轮横向策展长廊",
+    "en-US": "14 · Horizontal Wheel Corridor"
+  },
+  "description": {
+    "zh-CN": "上下极细导览线夹裹起的横向展览长廊，依序浏览每幅悬挂原作及地点展签。",
+    "en-US": "Horizontal museum corridor bounded top and bottom by fine datum rails across scrolling gallery works."
+  },
+  "category": "curatorial",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-cur-w4-04/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "dd801c86da5c23dd97f4fc2df51b1e98cf12c4bdd0de5995ef596a27f2c36300",
+      "style.css": "877a52d46b59cc736da91d4ed7303de19e9f4e8903352bdaf4ba872ed644b580"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "intro",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "dd801c86da5c23dd97f4fc2df51b1e98cf12c4bdd0de5995ef596a27f2c36300",
+          "bytes": 896
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "877a52d46b59cc736da91d4ed7303de19e9f4e8903352bdaf4ba872ed644b580",
+          "bytes": 2310
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "corridorScale": {
+            "type": "enum",
+            "values": ["gallery", "grand"],
+            "default": "gallery",
+            "title": {
+              "zh-CN": "长廊展高",
+              "en-US": "Corridor Height"
+            },
+            "description": {
+              "zh-CN": "长廊展高",
+              "en-US": "Corridor Height"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "title": {
+              "zh-CN": "显示下沿展签",
+              "en-US": "Show Corridor Placards"
+            },
+            "description": {
+              "zh-CN": "显示下沿展签",
+              "en-US": "Show Corridor Placards"
+            },
+            "default": true,
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "minItems": 0,
+          "maxItems": 12,
+          "capacityMode": "stream",
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "fba6917f24c97b1c500df4d61ac443d63a8291f97d64f04a37cdf0e6f46fd45e"
+}

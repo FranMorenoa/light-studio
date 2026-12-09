@@ -1,0 +1,174 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-cur-04",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "04 · 非对称大留白双联",
+    "en-US": "04 · Asymmetric Negative-Space Diptych"
+  },
+  "description": {
+    "zh-CN": "1.18:0.82 非对称展陈双联并伴左侧深沉下行留白，适合构筑展厅首尾双作对话。",
+    "en-US": "Asymmetric 1.18:0.82 curatorial pairing staggering the left exhibition bay downward across quiet museum paper."
+  },
+  "category": "curatorial",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-cur-04/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "bc1cc76b8de09dd6ed04a2674b8d68bac7022aa2c3992176f6aa5ee9b76968fb",
+      "style.css": "1650feafa0be851efabc613fae5b6d5323fc620fe30922c1ca45b5b433324d5c"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "intro",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "bc1cc76b8de09dd6ed04a2674b8d68bac7022aa2c3992176f6aa5ee9b76968fb",
+          "bytes": 808
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "1650feafa0be851efabc613fae5b6d5323fc620fe30922c1ca45b5b433324d5c",
+          "bytes": 2333
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "staggerDepth": {
+            "type": "enum",
+            "values": ["deep", "mild"],
+            "default": "deep",
+            "title": {
+              "zh-CN": "错层留白",
+              "en-US": "Vertical Stagger"
+            },
+            "description": {
+              "zh-CN": "错层留白",
+              "en-US": "Vertical Stagger"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "title": {
+              "zh-CN": "显示展签信息",
+              "en-US": "Show Placard Details"
+            },
+            "description": {
+              "zh-CN": "显示展签信息",
+              "en-US": "Show Placard Details"
+            },
+            "default": true,
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "minItems": 0,
+          "maxItems": 6,
+          "capacityMode": "flexible",
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "c579272f3007f22dee8c170f8c8cb8d4ac321c812f60e2a96feee2abbb5c5742"
+}

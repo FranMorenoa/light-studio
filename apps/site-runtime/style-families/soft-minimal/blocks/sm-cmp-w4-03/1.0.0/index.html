@@ -1,0 +1,20 @@
+<section class="sm-blk sm-cmp-w4-03">
+  <div class="kcw43-labels" data-psb-omit-empty>
+    <span class="kcw43-label kcw43-before" data-psb-omit-empty>{{text.label-before}}</span>
+    <span class="kcw43-label kcw43-after" data-psb-omit-empty>{{text.label-after}}</span>
+  </div>
+  <div class="kcw43-stage" tabindex="0">
+    {{#items}}
+    <figure class="kcw43-layer">
+      <div class="kcw43-media">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="kcw43-cap" data-psb-omit-empty>
+        <span class="kcw43-idx" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="kcw43-cap-text" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="kcw43-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</section>

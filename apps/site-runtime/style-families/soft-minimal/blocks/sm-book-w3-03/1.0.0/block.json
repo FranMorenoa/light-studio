@@ -1,0 +1,177 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-book-w3-03",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "08 · 拉页三折长卷画册",
+    "en-US": "08 · Gatefold Triptych Folio"
+  },
+  "description": {
+    "zh-CN": "三联等高折页沿着竖向折痕铰链对接，悬停展开时左右翼门向外舒展展平。",
+    "en-US": "Three-panel gatefold triptych hinged with crisp vertical crease lines, opening flush across the horizon on hover."
+  },
+  "category": "book",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-book-w3-03/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "765b9c4c34456eb5c7ed225a7ecd41ed7da360c776fed94eb842cdbf6b6c1acd",
+      "style.css": "68d86d87a7e584a4027befde5e6511114aa10e684b6ea0133e08f5eff4df52de"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "preface",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "765b9c4c34456eb5c7ed225a7ecd41ed7da360c776fed94eb842cdbf6b6c1acd",
+          "bytes": 833
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "68d86d87a7e584a4027befde5e6511114aa10e684b6ea0133e08f5eff4df52de",
+          "bytes": 4762
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "wingState": {
+            "type": "enum",
+            "values": ["hinged", "flat"],
+            "default": "hinged",
+            "title": {
+              "zh-CN": "门翼折角",
+              "en-US": "Gatefold stance"
+            },
+            "description": {
+              "zh-CN": "静息时呈微折门翼或完全展平",
+              "en-US": "Angle outer triptych flaps inward or lie flat at rest"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示三联注释",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "展示每联页脚编号与标题",
+              "en-US": "Display panel counter and title"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 3,
+          "maxItems": 6,
+          "recommendedRange": [3, 6],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "a1bc7f87d0ac2312011603fc28ec096f7ff2d8965b5091bf785623135fb1f1ca"
+}

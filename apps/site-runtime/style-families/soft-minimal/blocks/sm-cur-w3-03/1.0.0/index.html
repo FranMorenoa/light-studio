@@ -1,0 +1,22 @@
+<section class="sm-cur-w3-03">
+  <div class="sm-cur33-intro" data-psb-omit-empty>{{richtext.intro}}</div>
+  <div class="sm-cur33-stage" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-cur33-voice">
+      <a class="sm-cur33-link" href="{{item.href}}">
+        <img
+          class="sm-cur33-img"
+          src="{{item.image}}"
+          alt="{{item.alt}}"
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
+      <figcaption class="sm-cur33-placard" data-psb-omit-empty>
+        <span class="sm-cur33-title" data-psb-omit-empty>{{item.title}}</span>
+        <span class="sm-cur33-cap" data-psb-omit-empty>{{item.caption}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</section>

@@ -1,0 +1,21 @@
+<section class="sm-blk sm-cmp-03">
+  <div class="kc03-labels" data-psb-omit-empty>
+    <span class="kc03-label kc03-before" data-psb-omit-empty>{{text.label-before}}</span>
+    <span class="kc03-label kc03-after" data-psb-omit-empty>{{text.label-after}}</span>
+  </div>
+  <div class="kc03-stage" tabindex="0">
+    <span class="kc03-ring" aria-hidden="true"></span>
+    {{#items}}
+    <figure class="kc03-layer">
+      <div class="kc03-media">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="kc03-cap" data-psb-omit-empty>
+        <span class="kc03-idx" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="kc03-cap-text" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="kc03-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</section>

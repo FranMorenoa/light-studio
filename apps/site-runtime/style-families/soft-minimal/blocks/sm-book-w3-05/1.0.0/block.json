@@ -1,0 +1,177 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-book-w3-05",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "10 · 书口拇指索引翻阅册",
+    "en-US": "10 · Thumb-Notch Monograph Index"
+  },
+  "description": {
+    "zh-CN": "右侧书口排列物理阶梯拇指索引切口，悬停对应页片立即突出索引凹槽并聚焦画幅。",
+    "en-US": "Stepped right-hand fore-edge thumb-notch tabs indexing monograph chapters clearly along the page edge."
+  },
+  "category": "book",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-book-w3-05/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "539c6c9a26ecc9fb6598448f91436baeb2c0813fcd2d3e772102f78576475dee",
+      "style.css": "5fe97cb360e66311e7190be18733dd9402d5bd3f136600cdca5184c1efa35af0"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "preface",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "539c6c9a26ecc9fb6598448f91436baeb2c0813fcd2d3e772102f78576475dee",
+          "bytes": 833
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "5fe97cb360e66311e7190be18733dd9402d5bd3f136600cdca5184c1efa35af0",
+          "bytes": 4826
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "notchDensity": {
+            "type": "enum",
+            "values": ["compact", "wide"],
+            "default": "wide",
+            "title": {
+              "zh-CN": "切口阶宽",
+              "en-US": "Notch step width"
+            },
+            "description": {
+              "zh-CN": "设定右侧索引耳阶梯缩进宽窄",
+              "en-US": "Control right-edge thumb notch width"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示章节参数",
+              "en-US": "Show EXIF footnote"
+            },
+            "description": {
+              "zh-CN": "显示编号与参数注脚",
+              "en-US": "Display EXIF detail inside chapter rows"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 5,
+          "maxItems": 6,
+          "recommendedRange": [3, 6],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "facd34c03c367286e6bcff61c3bd29e9dab63fb0a5ac8ba07a9042307f88883f"
+}

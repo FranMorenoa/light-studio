@@ -1,0 +1,118 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-detail-10",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "10 · 竖幅高柱双栏档案详情页",
+    "en-US": "10 · Tall Vertical Column Archive Detail"
+  },
+  "description": {
+    "zh-CN": "专为竖构图与高柱立幅打磨的 55/45 双栏档案详情，右侧立柱沉淀编号与器材纵表。",
+    "en-US": "55/45 tall vertical portrait detail layout pairing full-height frames with archival column notes."
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-detail-10/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "bc1c20963ca67bcb9d2f55bb9f03a7dc6387e3eaf41705c9ded53aab1b2e66c0",
+      "style.css": "4c314f95c646b67d026fa9423acd7af7bdfb458016497849098d7da76477854c"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "bc1c20963ca67bcb9d2f55bb9f03a7dc6387e3eaf41705c9ded53aab1b2e66c0",
+          "bytes": 848
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "4c314f95c646b67d026fa9423acd7af7bdfb458016497849098d7da76477854c",
+          "bytes": 2968
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "columnSplit": {
+            "type": "enum",
+            "values": ["55-45", "48-52"],
+            "default": "55-45",
+            "title": {
+              "zh-CN": "主副栏比例",
+              "en-US": "Column Split"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示参数",
+              "en-US": "Show EXIF Line"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "stream",
+          "minItems": 0,
+          "preferredItems": 4,
+          "recommendedRange": [1, 12],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "ebe12d28d6739acc0b0b8457c74a978792b0e0f0c4338276ffda7d01df8a3681"
+}

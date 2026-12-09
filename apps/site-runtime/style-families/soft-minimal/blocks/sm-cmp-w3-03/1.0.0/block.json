@@ -1,0 +1,184 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-cmp-w3-03",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "08 · 六列影区同步百叶对比",
+    "en-US": "08 · Six-Louver Sync Curtain"
+  },
+  "description": {
+    "zh-CN": "六列垂直建筑百叶同屏交叉显影双片光影节奏，悬停展平揭示对照全幅。",
+    "en-US": "Six synchronized vertical louver bands interleaving paired prints cleanly and opening flush on hover."
+  },
+  "category": "compare",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-cmp-w3-03/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "6697b164009a1729053967b5a2bb89ed16434b69a766532cc7b40f08c7ee24d4",
+      "style.css": "9d18aa356fac0c8c8ea7fc4950d56059ffc793bde78881f05948cfbf764c38b5"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "photos",
+      "type": "assets",
+      "required": true,
+      "role": "content",
+      "localizable": false
+    },
+    {
+      "name": "label-before",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "label-after",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "6697b164009a1729053967b5a2bb89ed16434b69a766532cc7b40f08c7ee24d4",
+          "bytes": 904
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "9d18aa356fac0c8c8ea7fc4950d56059ffc793bde78881f05948cfbf764c38b5",
+          "bytes": 5782
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "louverRest": {
+            "type": "enum",
+            "values": ["striped", "subtle"],
+            "default": "striped",
+            "title": {
+              "zh-CN": "百叶显影比",
+              "en-US": "Louver balance"
+            },
+            "description": {
+              "zh-CN": "选择六列均等交错或微距条纹显影",
+              "en-US": "Choose equal 50/50 vertical louvers or narrow accent stripes"
+            },
+            "uiGroup": "compare",
+            "widget": "segmented"
+          },
+          "showLabels": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示前后标签",
+              "en-US": "Show labels"
+            },
+            "description": {
+              "zh-CN": "显示百叶对比标签",
+              "en-US": "Display before and after tags"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "photos": {
+          "capacityMode": "fixed",
+          "minItems": 2,
+          "preferredItems": 2,
+          "maxItems": 2,
+          "recommendedRange": [2, 2],
+          "empty": "neutral",
+          "insufficient": "neutral-insufficient",
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any",
+          "requiresPairedCompare": true
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "db6493273564ff3dc1eed29a0e2b883414bb05204aa1964e3bd8c952bd21903e"
+}

@@ -1,0 +1,184 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-cmp-w3-02",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "07 · 镜头虹膜聚焦对比镜",
+    "en-US": "07 · Circular Iris Portal Compare"
+  },
+  "description": {
+    "zh-CN": "中心光学虹膜视窗配合十字准线瞄准帧心，鼠标移入旋开虹膜全景对照。",
+    "en-US": "Circular optical iris portal framed by crosshair alignment lines opening across the image on hover."
+  },
+  "category": "compare",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-cmp-w3-02/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "43b3f2ed37c85828051094b27954c056a4d125a52223f841bf38fd0b90739a3f",
+      "style.css": "c0090219317f8b4588e87cb20c4eb6fcae0fd21b7989de6c01e253b7f7610112"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "photos",
+      "type": "assets",
+      "required": true,
+      "role": "content",
+      "localizable": false
+    },
+    {
+      "name": "label-before",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "label-after",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "43b3f2ed37c85828051094b27954c056a4d125a52223f841bf38fd0b90739a3f",
+          "bytes": 903
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "c0090219317f8b4588e87cb20c4eb6fcae0fd21b7989de6c01e253b7f7610112",
+          "bytes": 5973
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "restIris": {
+            "type": "enum",
+            "values": ["peep", "closed"],
+            "default": "peep",
+            "title": {
+              "zh-CN": "静息孔径",
+              "en-US": "Resting iris"
+            },
+            "description": {
+              "zh-CN": "静息时中心留存小孔或完全闭合",
+              "en-US": "Keep central iris aperture peeking or closed at rest"
+            },
+            "uiGroup": "compare",
+            "widget": "segmented"
+          },
+          "showLabels": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示前后标签",
+              "en-US": "Show labels"
+            },
+            "description": {
+              "zh-CN": "展示对照文本标签",
+              "en-US": "Show before and after labels"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "photos": {
+          "capacityMode": "fixed",
+          "minItems": 2,
+          "preferredItems": 2,
+          "maxItems": 2,
+          "recommendedRange": [2, 2],
+          "empty": "neutral",
+          "insufficient": "neutral-insufficient",
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any",
+          "requiresPairedCompare": true
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "80f9df25bad854d6cd4136200a1df7acaf0ca3ef4f94096e6205b9341bc17130"
+}

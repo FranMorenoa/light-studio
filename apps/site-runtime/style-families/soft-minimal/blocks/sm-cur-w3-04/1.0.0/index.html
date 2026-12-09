@@ -1,0 +1,28 @@
+<section class="sm-cur-w3-04">
+  <div class="sm-cur34-timeline" data-psb-omit-empty>
+    {{#items}}
+    <article class="sm-cur34-stop">
+      <div class="sm-cur34-axis">
+        <span class="sm-cur34-num">{{item.counter}}</span>
+        <span class="sm-cur34-loc" data-psb-omit-empty>{{item.locationName}}</span>
+      </div>
+      <figure class="sm-cur34-fig">
+        <a class="sm-cur34-link" href="{{item.href}}">
+          <img
+            class="sm-cur34-img"
+            src="{{item.image}}"
+            alt="{{item.alt}}"
+            loading="lazy"
+            decoding="async"
+          />
+        </a>
+        <figcaption class="sm-cur34-cap" data-psb-omit-empty>
+          <span class="sm-cur34-title" data-psb-omit-empty>{{item.title}}</span>
+          <span class="sm-cur34-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+    </article>
+    {{/items}}
+  </div>
+  <div class="sm-cur34-essay" data-psb-omit-empty>{{richtext.essay}}</div>
+</section>

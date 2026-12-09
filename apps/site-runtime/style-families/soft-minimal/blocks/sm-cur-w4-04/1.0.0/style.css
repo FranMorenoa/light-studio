@@ -1,0 +1,89 @@
+.sm-cur-w4-04 {
+  overflow-x: clip;
+  background: var(--psb-bg, #f7f5f0);
+  color: var(--psb-ink, #1c1b19);
+  padding: clamp(24px, 5dvh, 64px) 0;
+}
+.sm-cur44-intro {
+  max-width: 66ch;
+  margin: 0 auto clamp(20px, 3dvh, 32px);
+  padding-inline: clamp(16px, 4vw, 48px);
+  font-size: 0.94rem;
+  line-height: 1.66;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 68%, transparent));
+}
+.sm-cur44-railwrap {
+  border-top: 1px solid var(--psb-line, color-mix(in srgb, currentColor 14%, transparent));
+  border-bottom: 1px solid var(--psb-line, color-mix(in srgb, currentColor 14%, transparent));
+  padding-block: clamp(18px, 3.5dvh, 36px);
+}
+.sm-cur44-corridor {
+  display: flex;
+  flex-direction: row;
+  gap: clamp(18px, 3vw, 42px);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding-inline: clamp(16px, 4vw, 48px);
+  padding-bottom: 10px;
+  scrollbar-width: thin;
+}
+.sm-cur44-panel {
+  margin: 0;
+  flex: 0 0 auto;
+  scroll-snap-align: center;
+}
+.sm-cur44-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sm-cur44-img {
+  display: block;
+  height: clamp(240px, 56dvh, 560px);
+  width: auto;
+  max-width: 84vw;
+  object-fit: contain;
+  border-radius: var(--psb-radius-inner, 4px);
+}
+.sm-cur-w4-04[data-psb-param-corridorscale='grand'] .sm-cur44-img {
+  height: clamp(280px, 70dvh, 680px);
+}
+.sm-cur44-tag {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 0.82rem;
+}
+.sm-cur44-idx {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 58%, transparent));
+}
+.sm-cur44-title {
+  font-family: var(--psb-font-display, 'Noto Serif SC', Georgia, serif);
+}
+.sm-cur44-loc {
+  color: var(--psb-muted, color-mix(in srgb, currentColor 62%, transparent));
+}
+.sm-cur-w4-04[data-psb-param-showmeta='false'] .sm-cur44-tag {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-cur44-link:hover {
+    transform: translateY(-2px);
+  }
+}
+@media (pointer: coarse) {
+  .sm-cur44-link {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-cur44-link {
+    transition: none;
+    transform: none;
+  }
+}

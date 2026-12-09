@@ -1,0 +1,21 @@
+<section class="sm-blk sm-book-w4-05">
+  <div class="kbw45-preface sm-prose" data-psb-omit-empty>{{richtext.preface}}</div>
+  <div class="kbw45-folio">
+    <div class="kbw45-binding" aria-hidden="true"><span class="kbw45-holes"></span></div>
+    <div class="kbw45-spread">
+      {{#items}}
+      <figure class="kbw45-page" tabindex="0">
+        <div class="kbw45-frame">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="kbw45-cap" data-psb-omit-empty>
+          <span class="kbw45-idx" data-psb-omit-empty>{{item.counter}}</span>
+          <span class="kbw45-title" data-psb-omit-empty>{{item.title}}</span>
+          <span class="kbw45-cap-text" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="kbw45-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,162 @@
+.sm-blk.sm-book-w4-01 {
+  overflow-x: clip;
+  box-sizing: border-box;
+  width: 100%;
+  color: var(--psb-ink, currentColor);
+  font-family: var(--psb-font-body, system-ui, sans-serif);
+}
+.sm-blk.sm-book-w4-01 *,
+.sm-blk.sm-book-w4-01 *::before,
+.sm-blk.sm-book-w4-01 *::after {
+  box-sizing: border-box;
+}
+.sm-blk.sm-book-w4-01 figure {
+  margin: 0;
+}
+.sm-blk.sm-book-w4-01 img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: var(--psb-radius-inner, 6px);
+}
+.sm-blk.sm-book-w4-01 .kbw41-idx,
+.sm-blk.sm-book-w4-01 .kbw41-exif {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 62%, transparent));
+}
+.sm-blk.sm-book-w4-01 .kbw41-title {
+  font-family: var(--psb-font-display, 'Noto Serif SC', Georgia, serif);
+  font-size: 0.96rem;
+  font-weight: 500;
+  line-height: 1.32;
+  color: var(--psb-ink, currentColor);
+}
+.sm-blk.sm-book-w4-01 .kbw41-cap-text {
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 68%, transparent));
+  text-wrap: pretty;
+}
+.sm-blk.sm-book-w4-01 [data-psb-omit-empty]:empty {
+  display: none;
+}
+
+.sm-blk.sm-book-w4-01 .kbw41-preface {
+  max-width: 64ch;
+  margin-bottom: 18px;
+  font-size: 0.94rem;
+  line-height: 1.72;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 72%, transparent));
+}
+.sm-blk.sm-book-w4-01 .kbw41-preface p {
+  margin: 0 0 0.75em;
+}
+.sm-blk.sm-book-w4-01 .kbw41-preface p:last-child {
+  margin-bottom: 0;
+}
+.sm-blk.sm-book-w4-01 .kbw41-preface:empty {
+  display: none;
+}
+.sm-blk.sm-book-w4-01 .kbw41-folio:has(.kbw41-spread:empty) {
+  display: none;
+}
+.sm-blk.sm-book-w4-01 .kbw41-folio {
+  padding: 12px;
+  border: 6px solid var(--psb-bg-alt, color-mix(in srgb, currentColor 12%, transparent));
+  outline: 1px solid var(--psb-line, color-mix(in srgb, currentColor 22%, transparent));
+  border-radius: var(--psb-radius-card, 6px);
+  perspective: 1100px;
+  background: var(--psb-bg, #f7f5f0);
+}
+.sm-blk.sm-book-w4-01[data-psb-param-boardfinish='minimal'] .kbw41-folio {
+  border-width: 1px;
+  padding: 10px;
+}
+.sm-blk.sm-book-w4-01 .kbw41-spread {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+}
+.sm-blk.sm-book-w4-01 .kbw41-page {
+  padding: 18px;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 14%, transparent));
+  background: var(--psb-bg, #f7f5f0);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition:
+    transform 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms ease;
+  cursor: pointer;
+}
+.sm-blk.sm-book-w4-01 .kbw41-page:nth-child(odd) {
+  transform-origin: right center;
+  transform: rotateY(7deg);
+}
+.sm-blk.sm-book-w4-01 .kbw41-page:nth-child(even) {
+  transform-origin: left center;
+  transform: rotateY(-7deg);
+}
+.sm-blk.sm-book-w4-01 .kbw41-frame {
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sm-blk.sm-book-w4-01 .kbw41-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.sm-blk.sm-book-w4-01 .kbw41-cap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.sm-blk.sm-book-w4-01[data-psb-param-showcaptions='false'] .kbw41-cap {
+  display: none;
+}
+.sm-blk.sm-book-w4-01 .kbw41-page:focus-within {
+  transform: rotateY(0deg);
+  border-color: var(--psb-accent, currentColor);
+  outline: none;
+}
+@media (hover: hover) {
+  .sm-blk.sm-book-w4-01 .kbw41-page:hover {
+    transform: rotateY(0deg);
+    border-color: var(--psb-accent, currentColor);
+  }
+}
+@media (max-width: 760px) {
+  .sm-blk.sm-book-w4-01 .kbw41-folio {
+    padding: 8px;
+    border-width: 1px;
+    perspective: none;
+  }
+  .sm-blk.sm-book-w4-01 .kbw41-spread {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .sm-blk.sm-book-w4-01 .kbw41-page:nth-child(n) {
+    transform: none;
+  }
+}
+@media (pointer: coarse) {
+  .sm-blk.sm-book-w4-01 .kbw41-page {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-blk.sm-book-w4-01 .kbw41-folio {
+    perspective: none;
+  }
+  .sm-blk.sm-book-w4-01 .kbw41-page:nth-child(n) {
+    transition: none;
+    transform: none;
+  }
+}

@@ -1,0 +1,21 @@
+<div class="sm-blk sm-detail-10">
+  <header class="sm-dt10-head" data-psb-omit-empty>
+    <h1 class="sm-dt10-title" data-psb-omit-empty>{{text.work.title}}</h1>
+    <div class="sm-dt10-notes" data-psb-omit-empty>{{richtext.work.text}}</div>
+  </header>
+  <div class="sm-dt10-list" data-psb-omit-empty>
+    {{#items}}
+    <article class="sm-dt10-row">
+      <div class="sm-dt10-tall">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <div class="sm-dt10-col">
+        <span class="sm-dt10-folio">{{item.counter}}</span>
+        <span class="sm-dt10-loc" data-psb-omit-empty>{{item.locationName}}</span>
+        <p class="sm-dt10-cap" data-psb-omit-empty>{{item.caption}}</p>
+        <p class="sm-dt10-exif" data-psb-omit-empty>{{item.exifLine}}</p>
+      </div>
+    </article>
+    {{/items}}
+  </div>
+</div>

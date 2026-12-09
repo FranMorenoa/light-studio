@@ -1,0 +1,105 @@
+.sm-cur-w3-04 {
+  overflow-x: clip;
+  background: var(--psb-bg, #f7f5f0);
+  color: var(--psb-ink, #1c1b19);
+  padding: clamp(24px, 5dvh, 64px) clamp(16px, 4vw, 52px);
+}
+.sm-cur34-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(28px, 5dvh, 56px);
+  max-width: 1220px;
+  margin: 0 auto;
+}
+.sm-cur34-stop {
+  display: grid;
+  grid-template-columns: minmax(120px, 190px) minmax(0, 1fr);
+  gap: clamp(16px, 3vw, 40px);
+  align-items: start;
+}
+.sm-cur34-axis {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 14px;
+  border-left: 1px solid var(--psb-line, color-mix(in srgb, currentColor 20%, transparent));
+}
+.sm-cur-w3-04[data-psb-param-railrule='false'] .sm-cur34-axis {
+  border-left-color: transparent;
+  padding-left: 0;
+}
+.sm-cur34-num {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 62%, transparent));
+}
+.sm-cur34-loc {
+  font-size: 0.84rem;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 72%, transparent));
+}
+.sm-cur-w3-04[data-psb-param-showmeta='false'] .sm-cur34-loc,
+.sm-cur-w3-04[data-psb-param-showmeta='false'] .sm-cur34-cap {
+  display: none;
+}
+.sm-cur34-fig {
+  margin: 0;
+}
+.sm-cur34-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sm-cur34-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 74dvh;
+  object-fit: contain;
+  border-radius: var(--psb-radius-inner, 6px);
+}
+.sm-cur34-cap {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 0.84rem;
+}
+.sm-cur34-title {
+  font-family: var(--psb-font-display, 'Noto Serif SC', Georgia, serif);
+}
+.sm-cur34-exif {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 60%, transparent));
+}
+.sm-cur34-essay {
+  max-width: 68ch;
+  margin: 28px auto 0;
+  font-size: 0.94rem;
+  line-height: 1.7;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 72%, transparent));
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-cur34-link:hover {
+    opacity: 0.94;
+  }
+}
+@media (pointer: coarse) {
+  .sm-cur34-link {
+    min-height: 44px;
+  }
+}
+@media (max-width: 720px) {
+  .sm-cur34-stop {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-cur34-link {
+    transition: none;
+  }
+}

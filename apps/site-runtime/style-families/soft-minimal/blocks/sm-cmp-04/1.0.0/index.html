@@ -1,0 +1,20 @@
+<section class="sm-blk sm-cmp-04">
+  <div class="kc04-labels" data-psb-omit-empty>
+    <span class="kc04-label kc04-before" data-psb-omit-empty>{{text.label-before}}</span>
+    <span class="kc04-label kc04-after" data-psb-omit-empty>{{text.label-after}}</span>
+  </div>
+  <div class="kc04-stage" tabindex="0">
+    {{#items}}
+    <figure class="kc04-layer">
+      <div class="kc04-media">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="kc04-cap" data-psb-omit-empty>
+        <span class="kc04-idx" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="kc04-cap-text" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="kc04-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</section>

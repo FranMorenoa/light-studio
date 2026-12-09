@@ -1,0 +1,177 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-book-w4-04",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "14 · 粗麻布函套抽拉单行本",
+    "en-US": "14 · Linen Slipcase Pull-Out Monograph"
+  },
+  "description": {
+    "zh-CN": "粗麻织纹函套匣并排收纳多册单行本，悬停单册即向右滑抽突出展阅。",
+    "en-US": "Woven coarse-linen slipcase housing tiered monograph volumes that glide rightward cleanly out of their shelf rails."
+  },
+  "category": "book",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-book-w4-04/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "3b3c3b1e8878cad63b8624b28ffcbb1022437ac6354e9fba18e64df8a3443c28",
+      "style.css": "45cf9b9c2904167645dbb1952b2f0f2e6eaf3e04e28c298ad4ff26a487f98156"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "preface",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "3b3c3b1e8878cad63b8624b28ffcbb1022437ac6354e9fba18e64df8a3443c28",
+          "bytes": 833
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "45cf9b9c2904167645dbb1952b2f0f2e6eaf3e04e28c298ad4ff26a487f98156",
+          "bytes": 4394
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "pullDistance": {
+            "type": "enum",
+            "values": ["short", "deep"],
+            "default": "deep",
+            "title": {
+              "zh-CN": "抽出距离",
+              "en-US": "Pull distance"
+            },
+            "description": {
+              "zh-CN": "设定单行本向右抽拉的偏移长度",
+              "en-US": "Control horizontal pull-out offset per monograph"
+            },
+            "uiGroup": "motion",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示书册参数",
+              "en-US": "Show EXIF footnote"
+            },
+            "description": {
+              "zh-CN": "展示单册编号与拍摄参数",
+              "en-US": "Show counter and EXIF notes inside volumes"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 4,
+          "maxItems": 5,
+          "recommendedRange": [2, 5],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "4ccf8be662c7693ee6eaa9eefe47561f1184c72457233ffe6ed5b36ab9885651"
+}

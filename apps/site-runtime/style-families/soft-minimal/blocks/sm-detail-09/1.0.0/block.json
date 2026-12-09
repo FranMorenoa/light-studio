@@ -1,0 +1,118 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-detail-09",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "09 · 沉静影院邻帧详情页",
+    "en-US": "09 · Quiet Cinema Neighbor-Strip Detail"
+  },
+  "description": {
+    "zh-CN": "首幅宽银幕居中主导视野，其余同组邻帧化作底部缩略胶片索引带，适合观影式通览。",
+    "en-US": "Centered widescreen lead plate crowned above a calm thumbnail neighbor strip."
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-detail-09/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "53cff4a4490a7ffcf7de8fdf96b1a153955d5840a25277c46b07d451e48f6482",
+      "style.css": "dc1b1d5acbc63284e099ca8a1d133ff43c7beef395021e27536ed642cd3b0107"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "53cff4a4490a7ffcf7de8fdf96b1a153955d5840a25277c46b07d451e48f6482",
+          "bytes": 813
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "dc1b1d5acbc63284e099ca8a1d133ff43c7beef395021e27536ed642cd3b0107",
+          "bytes": 2479
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "stripCols": {
+            "type": "enum",
+            "values": ["compact", "wide"],
+            "default": "compact",
+            "title": {
+              "zh-CN": "邻帧列宽",
+              "en-US": "Strip Column Size"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示参数",
+              "en-US": "Show EXIF Line"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "stream",
+          "minItems": 0,
+          "preferredItems": 4,
+          "recommendedRange": [1, 12],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "0c0e6c54fca63a63f6668368c9ef356c47566dd8de0891dd5ea4b92746264632"
+}

@@ -1,0 +1,117 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-detail-11",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "11 · 纯图极简悬停信息抽屉详情页",
+    "en-US": "11 · Pure-Frame Hover Drawer Detail"
+  },
+  "description": {
+    "zh-CN": "平时以纯图全境直出，光标轻触画面时柔和升起底缘信息抽屉，展现图注与参数。",
+    "en-US": "Pure-frame presentation revealing bottom metadata drawer on fine-pointer hover or focus."
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-detail-11/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "348cdaa6dc29fab4d413ec8191c8bdfe8cca37b1f86048d6907c2d2a646b30e8",
+      "style.css": "e147d59bee7dd2eae2d591246055ce672c42e8f1ab74674fcb3542bfd5a0262a"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "348cdaa6dc29fab4d413ec8191c8bdfe8cca37b1f86048d6907c2d2a646b30e8",
+          "bytes": 898
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "e147d59bee7dd2eae2d591246055ce672c42e8f1ab74674fcb3542bfd5a0262a",
+          "bytes": 2776
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "alwaysShowDrawer": {
+            "type": "boolean",
+            "default": false,
+            "title": {
+              "zh-CN": "常驻底部抽屉",
+              "en-US": "Always Show Drawer"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示参数",
+              "en-US": "Show EXIF Line"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "stream",
+          "minItems": 0,
+          "preferredItems": 4,
+          "recommendedRange": [1, 12],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "a1d049c3be93352de884eb62d0924b2be89244c04a23b2cc9aa0c45c473995f9"
+}

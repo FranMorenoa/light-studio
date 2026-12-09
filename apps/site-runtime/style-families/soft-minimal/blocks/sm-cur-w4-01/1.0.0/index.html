@@ -1,0 +1,29 @@
+<section class="sm-cur-w4-01">
+  <div class="sm-cur41-head" data-psb-omit-empty>
+    <div class="sm-cur41-intro" data-psb-omit-empty>{{richtext.intro}}</div>
+    <nav class="sm-cur41-links" data-psb-omit-empty>
+      {{#links.links}}<a class="sm-cur41-navlink" href="{{link.href}}">{{link.label}}</a
+      >{{/links.links}}
+    </nav>
+  </div>
+  <div class="sm-cur41-grid" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-cur41-card">
+      <a class="sm-cur41-link" href="{{item.href}}">
+        <img
+          class="sm-cur41-img"
+          src="{{item.image}}"
+          alt="{{item.alt}}"
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
+      <figcaption class="sm-cur41-foot" data-psb-omit-empty>
+        <span class="sm-cur41-idx">{{item.counter}}</span>
+        <span class="sm-cur41-title" data-psb-omit-empty>{{item.title}}</span>
+        <span class="sm-cur41-loc" data-psb-omit-empty>{{item.locationName}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</section>

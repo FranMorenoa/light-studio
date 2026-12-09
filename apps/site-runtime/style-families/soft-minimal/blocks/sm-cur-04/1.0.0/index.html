@@ -1,0 +1,23 @@
+<section class="sm-cur-04">
+  <div class="sm-cur04-intro" data-psb-omit-empty>{{richtext.intro}}</div>
+  <div class="sm-cur04-diptych" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-cur04-bay">
+      <a class="sm-cur04-link" href="{{item.href}}">
+        <img
+          class="sm-cur04-img"
+          src="{{item.image}}"
+          alt="{{item.alt}}"
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
+      <figcaption class="sm-cur04-placard" data-psb-omit-empty>
+        <span class="sm-cur04-title" data-psb-omit-empty>{{item.title}}</span>
+        <span class="sm-cur04-cap" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="sm-cur04-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</section>

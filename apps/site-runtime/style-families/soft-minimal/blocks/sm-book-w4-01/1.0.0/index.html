@@ -1,0 +1,20 @@
+<section class="sm-blk sm-book-w4-01">
+  <div class="kbw41-preface sm-prose" data-psb-omit-empty>{{richtext.preface}}</div>
+  <div class="kbw41-folio">
+    <div class="kbw41-spread">
+      {{#items}}
+      <figure class="kbw41-page" tabindex="0">
+        <div class="kbw41-frame">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="kbw41-cap" data-psb-omit-empty>
+          <span class="kbw41-idx" data-psb-omit-empty>{{item.counter}}</span>
+          <span class="kbw41-title" data-psb-omit-empty>{{item.title}}</span>
+          <span class="kbw41-cap-text" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="kbw41-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</section>
