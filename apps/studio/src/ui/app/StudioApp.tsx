@@ -24,6 +24,7 @@ import { AuthGate } from './AuthGate.js';
 import { DiagnosticsPanel, DiagnosticsTrigger } from './DiagnosticsPanel.js';
 import { neighborIdAfterDelete } from './focus-after-delete.js';
 import { errorKindLabels, interpolate, messages } from './messages.js';
+import { ServerOnboardingGate } from './ServerOnboardingGate.js';
 import {
   DEFAULT_DRAWER_CLOSED,
   DEFAULT_DRAWER_OPEN,
@@ -80,6 +81,7 @@ interface AuthBootState {
   readonly runtimeMode: RuntimeModeView;
   readonly authMode: AuthModeView;
   readonly initialized: boolean;
+  readonly projectInitialized: boolean;
   readonly authenticated: boolean;
   readonly setupCodeRequired: boolean;
   readonly lockRetryAfterSec?: number;
@@ -187,6 +189,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
     runtimeMode: 'desktop',
     authMode: 'desktop-token',
     initialized: true,
+    projectInitialized: true,
     authenticated: false,
     setupCodeRequired: false,
     sessionExpired: false,
@@ -284,6 +287,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
             runtimeMode: 'desktop',
             authMode: 'desktop-token',
             initialized: true,
+            projectInitialized: true,
             authenticated: true,
             setupCodeRequired: false,
             sessionExpired: false,
@@ -296,6 +300,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
           runtimeMode: status.runtimeMode,
           authMode: status.authMode,
           initialized: status.initialized,
+          projectInitialized: status.projectInitialized !== false,
           authenticated: status.authMode === 'server-session' ? status.authenticated : true,
           setupCodeRequired: status.setupCodeRequired,
           ...(status.lockRetryAfterSec === undefined
@@ -313,6 +318,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
           runtimeMode: 'desktop',
           authMode: 'desktop-token',
           initialized: true,
+          projectInitialized: true,
           authenticated: true,
           setupCodeRequired: false,
           sessionExpired: false,
@@ -325,7 +331,8 @@ export function StudioApp(props: StudioAppProps): ReactElement {
 
   const canAccessWorkspace =
     authBoot.status === 'ready' &&
-    (authBoot.authMode !== 'server-session' || authBoot.authenticated);
+    (authBoot.authMode !== 'server-session' ||
+      (authBoot.authenticated && authBoot.projectInitialized));
 
   const fetchSnapshot = useCallback((): void => {
     void client.state().then((result) => {
@@ -536,17 +543,49 @@ export function StudioApp(props: StudioAppProps): ReactElement {
     void bridge.revealInFolder('.').catch(() => undefined);
   }, []);
 
-  const handleAuthenticated = useCallback((): void => {
+  const handleAuthenticated = useCallback(
+    (outcome?: Readonly<{ projectInitialized?: boolean }>): void => {
+      setSnapshot({ status: 'loading' });
+      setTimeline({ status: 'loading' });
+      setAuthBoot(({ lockRetryAfterSec: _cleared, ...previous }) => ({
+        ...previous,
+        status: 'ready',
+        initialized: true,
+        authenticated: true,
+        ...(outcome?.projectInitialized === undefined
+          ? {}
+          : { projectInitialized: outcome.projectInitialized }),
+        sessionExpired: false,
+      }));
+    },
+    [],
+  );
+
+  const handleProjectReady = useCallback((): void => {
+    imageStore.clear();
     setSnapshot({ status: 'loading' });
     setTimeline({ status: 'loading' });
-    setAuthBoot(({ lockRetryAfterSec: _cleared, ...previous }) => ({
+    setDiagnosisViews([]);
+    setHasChecked(false);
+    setCheckError(null);
+    setAuthBoot((previous) => ({
       ...previous,
       status: 'ready',
       initialized: true,
       authenticated: true,
+      projectInitialized: true,
       sessionExpired: false,
     }));
-  }, []);
+  }, [imageStore]);
+
+  const handleProjectRestored = useCallback((): void => {
+    imageStore.clear();
+    setDiagnosisViews([]);
+    setHasChecked(false);
+    setCheckError(null);
+    setPreview({ state: 'unknown' });
+    fetchSnapshot();
+  }, [fetchSnapshot, imageStore]);
 
   const handleLogout = useCallback(async (): Promise<void> => {
     await rawClient.authLogout().catch(() => undefined);
@@ -626,6 +665,11 @@ export function StudioApp(props: StudioAppProps): ReactElement {
     authBoot.status === 'ready' &&
     authBoot.authMode === 'server-session' &&
     !authBoot.authenticated;
+  const showOnboardingGate =
+    authBoot.status === 'ready' &&
+    authBoot.authMode === 'server-session' &&
+    authBoot.authenticated &&
+    !authBoot.projectInitialized;
 
   return (
     <RuntimeProvider value={runtimeContextValue}>
@@ -641,8 +685,15 @@ export function StudioApp(props: StudioAppProps): ReactElement {
                     ? {}
                     : { initialLockRetryAfterSec: authBoot.lockRetryAfterSec })}
                   onAuthenticated={handleAuthenticated}
+                  projectInitialized={authBoot.projectInitialized}
                   sessionExpired={authBoot.sessionExpired}
                   setupCodeRequired={authBoot.setupCodeRequired}
+                />
+              ) : showOnboardingGate ? (
+                <ServerOnboardingGate
+                  client={client}
+                  onLogout={handleLogout}
+                  onProjectReady={handleProjectReady}
                 />
               ) : (
                 <AppShell
@@ -861,6 +912,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
                       build={build}
                       onBuild={buildPreview}
                       onRefresh={refreshPreview}
+                      onRestored={handleProjectRestored}
                     />
                   }
                   drawerOpen={drawerOpen}
@@ -937,6 +989,7 @@ function MainArea(props: {
   build: BuildViewState;
   onBuild: () => void;
   onRefresh: () => void;
+  onRestored: () => void;
 }): ReactElement {
   if (props.snapshot.status === 'loading') {
     return <p>{messages.app.loading}</p>;
@@ -1098,6 +1151,7 @@ function MainArea(props: {
           {banner}
           <SettingsPage
             onMigrated={props.onWorkSaved}
+            onRestored={props.onRestored}
             site={data.project.site}
             schemaVersion={data.project.schemaVersion}
             onSave={props.saveProject}

@@ -15,6 +15,7 @@ import { isProjectRoot } from '@psb/project-io';
 
 import { createStudioServer } from './index.js';
 import { AUTH_FILE_NAME } from './server-auth.js';
+import { inspectServerProjectDir } from './server-init.js';
 import { readStyleFamilyRoots } from './style-family-roots.js';
 import type { StudioAuthMode, StudioRuntimeMode } from './types.js';
 
@@ -107,12 +108,24 @@ function parseAuthMode(
  */
 export async function startStudio(options: StartStudioOptions): Promise<void> {
   const root = resolve(options.root);
-  if (!(await isProjectRoot(root))) {
-    throw new Error(`不是项目根（缺 project.json）：${root}`);
-  }
-
   const runtimeMode = parseRuntimeMode(options.runtimeMode);
   const authMode = parseAuthMode(options.authMode, runtimeMode);
+
+  let serverDirState: 'project' | 'empty' = 'project';
+  if (runtimeMode === 'desktop') {
+    if (!(await isProjectRoot(root))) {
+      throw new Error(`不是项目根（缺 project.json）：${root}`);
+    }
+  } else {
+    const detected = await inspectServerProjectDir(root);
+    if (detected === 'file') {
+      throw new Error(`自托管根目录指向普通文件，无法启动：${root}`);
+    }
+    if (detected === 'non-empty') {
+      throw new Error(`自托管根目录非空且缺少 project.json，拒绝启动：${root}`);
+    }
+    serverDirState = detected;
+  }
   const host =
     options.host ?? (runtimeMode === 'server' ? readOptionalEnv('PSB_STUDIO_HOST') : undefined);
   const rawUiDir = options.uiDir ?? readOptionalEnv('PSB_UI_DIR');
@@ -175,6 +188,9 @@ export async function startStudio(options: StartStudioOptions): Promise<void> {
       `  项目：${root}`,
       `  监听：${server.url}`,
       `  管理入口前缀：${uiBasePrefix ?? '/admin/'}`,
+      ...(serverDirState === 'empty'
+        ? ['  站点状态：目录为空，请在浏览器访问管理入口完成首次选模板建站或导入 .tar.gz 备份']
+        : []),
       ...(webRoot === undefined ? [] : [`  公开站发布目录：${webRoot}`]),
       ...(adminOrigin === undefined ? [] : [`  允许来源：${adminOrigin}`]),
       ...(generatedSetupCode && setupCode !== undefined

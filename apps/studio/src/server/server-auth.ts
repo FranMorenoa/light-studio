@@ -516,6 +516,7 @@ export class ServerAuthManager {
   async getStatus(
     req: IncomingMessage,
     runtimeMode: StudioRuntimeMode,
+    projectInitialized?: boolean,
   ): Promise<AuthStatusPayload> {
     const initialized = (await this.readAuthRecord()) !== null;
     const session = initialized ? await this.authenticateRequest(req) : null;
@@ -525,13 +526,20 @@ export class ServerAuthManager {
       runtimeMode,
       authMode: 'server-session',
       initialized,
+      ...(projectInitialized === undefined ? {} : { projectInitialized }),
       authenticated: session !== null,
       setupCodeRequired: !initialized && this.setupCodeRequired,
       ...(lockRetryAfterSec !== undefined ? { lockRetryAfterSec } : {}),
     };
   }
 
-  async setup(req: IncomingMessage, body: unknown): Promise<AuthActionResponse> {
+  async setup(
+    req: IncomingMessage,
+    body: unknown,
+    hooks?: {
+      readonly beforeCommit?: (siteInit: unknown) => Promise<AuthActionResponse | null>;
+    },
+  ): Promise<AuthActionResponse> {
     return this.runSetupSerialized(async () => {
       if (typeof body !== 'object' || body === null || Array.isArray(body)) {
         return {
@@ -539,13 +547,18 @@ export class ServerAuthManager {
           envelope: {
             ok: false,
             errorKind: 'usage',
-            usage: { arg: 'body', expected: '{ password, setupCode? }', received: typeof body },
+            usage: {
+              arg: 'body',
+              expected: '{ password, setupCode?, siteInit? }',
+              received: typeof body,
+            },
           },
         };
       }
       const recordBody = body as Record<string, unknown>;
       const password = recordBody['password'];
       const setupCode = recordBody['setupCode'];
+      const siteInit = recordBody['siteInit'];
       if (
         typeof password !== 'string' ||
         password.length === 0 ||
@@ -601,6 +614,13 @@ export class ServerAuthManager {
       const cookieSecurity = this.resolveCookieSecurity(req);
       if (!cookieSecurity.ok) {
         return this.httpsRequiredResponse();
+      }
+
+      if (siteInit !== undefined && hooks?.beforeCommit !== undefined) {
+        const preFailure = await hooks.beforeCommit(siteInit);
+        if (preFailure !== null) {
+          return preFailure;
+        }
       }
 
       const nowDate = this.options.now();

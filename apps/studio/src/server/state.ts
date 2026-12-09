@@ -286,6 +286,16 @@ export class StudioService {
     });
   }
 
+  /** 对同层受控生命周期管理暴露内核依赖（与 init / templates / check 完全同源）。 */
+  get kernelDeps(): KernelDeps {
+    return this.deps;
+  }
+
+  /** 自托管初始化或备份恢复替换项目盘面后递增内部修订号。 */
+  bumpRevision(): void {
+    this.revision += 1;
+  }
+
   /** 已打开的项目根；还没 `open` 过就是 `null`（preview 等路由据此 404）。 */
   get root(): string | null {
     return this.activeRoot;

@@ -48,6 +48,11 @@ import type {
   AuthStatusPayload,
   BackupArchivePayload,
   BackupArchiveRequest,
+  BackupRestoreCommitPayload,
+  BackupRestoreCommitRequest,
+  BackupRestoreInitPayload,
+  BackupRestoreInitRequest,
+  BackupRestoreProgress,
   BuildPayload,
   CheckPayload,
   CollectionIdPayload,
@@ -73,6 +78,8 @@ import type {
   PublishRollbackPayload,
   PublishRollbackRequest,
   RescanExifPayload,
+  ServerSiteInitPayload,
+  ServerSiteInitRequest,
   SetupRequest,
   TemplateDuplicatePayload,
   TemplateSwapPayload,
@@ -321,6 +328,8 @@ export interface StudioClient {
   authLogin(request: LoginRequest): Promise<ApiResult<{ readonly authenticated: true }>>;
   /** 退出登录并清除会话 Cookie（POST /api/auth/logout）。 */
   authLogout(): Promise<ApiResult<{ readonly authenticated: false }>>;
+  /** 自托管空目录首次网页建站（POST /api/server/init-site）。 */
+  initServerSite(request: ServerSiteInitRequest): Promise<ApiResult<ServerSiteInitPayload>>;
   /** 初始化浏览器分片上传会话（POST /api/upload/init）。 */
   uploadInit(request: UploadInitRequest): Promise<ApiResult<UploadInitPayload>>;
   /** 上传单个二进制分片（PUT /api/upload/:uploadId/chunk/:index）。 */
@@ -338,6 +347,21 @@ export interface StudioClient {
   publishRollback(request?: PublishRollbackRequest): Promise<ApiResult<PublishRollbackPayload>>;
   /** 下载完整项目迁移归档（POST /api/backup/archive）。 */
   downloadBackupArchive(request?: BackupArchiveRequest): Promise<ApiResult<BackupArchivePayload>>;
+  /** 初始化完整备份归档恢复会话（POST /api/backup/restore/init）。 */
+  restoreBackupInit(
+    request: BackupRestoreInitRequest,
+  ): Promise<ApiResult<BackupRestoreInitPayload>>;
+  /** 上传备份归档单个二进制分片（PUT /api/backup/restore/:restoreId/chunk/:index）。 */
+  restoreBackupChunk(
+    restoreId: string,
+    index: number,
+    chunk: Blob | ArrayBuffer | Uint8Array,
+  ): Promise<ApiResult<{ readonly index: number; readonly bytes: number }>>;
+  /** 提交备份归档分片并执行原子恢复（POST /api/backup/restore/:restoreId/commit）。 */
+  restoreBackupCommit(
+    restoreId: string,
+    request?: BackupRestoreCommitRequest,
+  ): Promise<ApiResult<BackupRestoreCommitPayload>>;
   /** 项目最近 30 条提交（GET /api/timeline，只读；不写 Git、不做回滚）。 */
   timeline(): Promise<ApiResult<TimelinePayload>>;
 }
@@ -502,6 +526,7 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
     authSetup: (input) => post<{ readonly authenticated: true }>('/api/auth/setup', input),
     authLogin: (input) => post<{ readonly authenticated: true }>('/api/auth/login', input),
     authLogout: () => post<{ readonly authenticated: false }>('/api/auth/logout', {}),
+    initServerSite: (input) => post<ServerSiteInitPayload>('/api/server/init-site', input),
     uploadInit: (input) => post<UploadInitPayload>('/api/upload/init', input),
     uploadChunk: async (uploadId, index, chunk) => {
       const headers = new Headers({ 'content-type': 'application/octet-stream' });
@@ -582,6 +607,37 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
         },
       };
     },
+    restoreBackupInit: (input) => post<BackupRestoreInitPayload>('/api/backup/restore/init', input),
+    restoreBackupChunk: async (restoreId, index, chunk) => {
+      const headers = new Headers({ 'content-type': 'application/octet-stream' });
+      if (token !== undefined) {
+        headers.set('x-psb-token', token);
+      }
+      let response: Response;
+      try {
+        response = await doFetch(
+          `/api/backup/restore/${encodeURIComponent(restoreId)}/chunk/${encodeURIComponent(String(index))}`,
+          {
+            method: 'PUT',
+            credentials: 'same-origin',
+            headers,
+            body: chunk as unknown as BodyInit,
+          },
+        );
+      } catch {
+        return failure('env');
+      }
+      const body: unknown = await readJson(response);
+      if (isEnvelope<{ readonly index: number; readonly bytes: number }>(body)) {
+        return body;
+      }
+      return failure(statusToErrorKind(response.status));
+    },
+    restoreBackupCommit: (restoreId, input) =>
+      post<BackupRestoreCommitPayload>(
+        `/api/backup/restore/${encodeURIComponent(restoreId)}/commit`,
+        input ?? {},
+      ),
     timeline: () => request<TimelinePayload>('/api/timeline'),
     async probePreview(locale, address?): Promise<PreviewProbe> {
       const headers = new Headers();
@@ -781,4 +837,86 @@ export async function computeFileSha256(file: Blob): Promise<string | undefined>
   } catch {
     return undefined;
   }
+}
+
+/** 备份恢复分片固定 4 MiB（匹配反代默认 16m 单请求限制）。 */
+export const DEFAULT_BACKUP_RESTORE_CHUNK_SIZE = 4_194_304;
+const MAX_CLIENT_HASH_BYTES = 128 * 1024 * 1024;
+
+export interface UploadAndRestoreBackupOptions {
+  readonly confirmReplace?: boolean;
+  readonly chunkSize?: number;
+  readonly onProgress?: (progress: BackupRestoreProgress) => void;
+}
+
+/**
+ * 执行完整 3 步分片上传与备份归档恢复：init → chunk[0..N-1] → commit。
+ */
+export async function uploadAndRestoreBackup(
+  client: StudioClient,
+  file: Blob & { readonly name?: string },
+  options: UploadAndRestoreBackupOptions = {},
+): Promise<ApiResult<BackupRestoreCommitPayload>> {
+  const fileName =
+    typeof file.name === 'string' && file.name.trim().length > 0
+      ? file.name.trim()
+      : 'psb-project-backup.tar.gz';
+  const bytes = file.size;
+  if (!Number.isFinite(bytes) || bytes <= 0) {
+    return {
+      ok: false,
+      errorKind: 'precondition',
+      precondition: { reason: 'empty-file' },
+    };
+  }
+  const chunkSize = Math.max(65_536, options.chunkSize ?? DEFAULT_BACKUP_RESTORE_CHUNK_SIZE);
+  const totalChunks = Math.max(1, Math.ceil(bytes / chunkSize));
+
+  let sha256: string | undefined;
+  if (bytes <= MAX_CLIENT_HASH_BYTES) {
+    options.onProgress?.({ phase: 'hashing', uploadedChunks: 0, totalChunks });
+    sha256 = await computeFileSha256(file);
+  }
+
+  options.onProgress?.({ phase: 'uploading', uploadedChunks: 0, totalChunks });
+  const initRes = await client.restoreBackupInit({
+    fileName,
+    bytes,
+    totalChunks,
+    chunkSize,
+    ...(sha256 === undefined ? {} : { sha256 }),
+    ...(options.confirmReplace === undefined ? {} : { confirmReplace: options.confirmReplace }),
+  });
+  if (!initRes.ok) {
+    return initRes;
+  }
+
+  const serverChunkSize = Math.max(65_536, initRes.value.chunkSize);
+  const effectiveChunks = Math.max(1, Math.ceil(bytes / serverChunkSize));
+  const restoreId = initRes.value.restoreId;
+
+  for (let index = 0; index < effectiveChunks; index += 1) {
+    const start = index * serverChunkSize;
+    const end = Math.min(bytes, start + serverChunkSize);
+    const slice = file.slice(start, end);
+    const chunkRes = await client.restoreBackupChunk(restoreId, index, slice);
+    if (!chunkRes.ok) {
+      return chunkRes;
+    }
+    options.onProgress?.({
+      phase: 'uploading',
+      uploadedChunks: index + 1,
+      totalChunks: effectiveChunks,
+    });
+  }
+
+  options.onProgress?.({
+    phase: 'committing',
+    uploadedChunks: effectiveChunks,
+    totalChunks: effectiveChunks,
+  });
+  return client.restoreBackupCommit(
+    restoreId,
+    options.confirmReplace === undefined ? undefined : { confirmReplace: options.confirmReplace },
+  );
 }

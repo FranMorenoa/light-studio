@@ -10,6 +10,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 
 import { checkAuth, checkBinaryChunkCsrf, isJsonWriteRequest, normalizeOrigin } from './auth.js';
 import { streamProjectBackupArchive } from './backup-archive.js';
+import type { BackupRestoreManager } from './backup-restore.js';
 import {
   createCollection,
   createPage,
@@ -58,6 +59,7 @@ import {
 import { resolvePreviewPath, servePreviewFile } from './preview.js';
 import { readLatestPublishRecord } from './publish.js';
 import type { AuthActionResponse, ServerAuthManager } from './server-auth.js';
+import { initServerProject, type ServerLifecycleMutex } from './server-init.js';
 import { serveUiRequest } from './static.js';
 import { duplicateTemplate, listTemplates, swapTemplate } from './template.js';
 import { blocksCatalog, compositionsCatalog } from './catalog.js';
@@ -102,6 +104,9 @@ export interface RouterDeps {
   readonly adminOrigin?: string;
   readonly serverAuth?: ServerAuthManager;
   readonly uploadManager?: UploadManager;
+  readonly backupRestoreManager?: BackupRestoreManager;
+  readonly pinnedProjectRoot?: string;
+  readonly lifecycleMutex?: ServerLifecycleMutex;
   readonly webRoot?: string;
   readonly releaseLinkAdapter?: ReleaseLinkAdapter;
 }
@@ -730,13 +735,93 @@ export async function handleRequest(
     return;
   }
 
+  // PUT /api/backup/restore/:restoreId/chunk/:index（四重 CSRF 守卫 + 流式写盘）
+  const restoreChunk = /^\/api\/backup\/restore\/([^/]+)\/chunk\/([^/]+)$/u.exec(pathname);
+  if (restoreChunk !== null) {
+    if (
+      runtimeMode !== 'server' ||
+      deps.backupRestoreManager === undefined ||
+      deps.pinnedProjectRoot === undefined
+    ) {
+      sendTransportFailure(res, notFound(`${method} ${pathname}`));
+      return;
+    }
+    const restoreManager = deps.backupRestoreManager;
+    const targetRoot = deps.pinnedProjectRoot;
+    await respondBinaryChunkWrite(res, req, method, deps, async () => {
+      let restoreId: string;
+      let chunkIndex: string;
+      try {
+        restoreId = decodeURIComponent(restoreChunk[1] ?? '');
+        chunkIndex = decodeURIComponent(restoreChunk[2] ?? '');
+      } catch {
+        req.resume();
+        sendTransportFailure(res, notFound(`${method} ${pathname}`));
+        return;
+      }
+      const outcome = await restoreManager.writeChunk(targetRoot, restoreId, chunkIndex, req);
+      if (outcome.kind === 'transport') {
+        sendTransportFailure(res, outcome.failure);
+        return;
+      }
+      if (outcome.kind === 'envelope') {
+        sendEnvelope(res, outcome.envelope);
+        return;
+      }
+      sendEnvelope(res, { ok: true, value: outcome.value });
+    });
+    return;
+  }
+
+  // POST /api/backup/restore/:restoreId/commit
+  const restoreCommit = /^\/api\/backup\/restore\/([^/]+)\/commit$/u.exec(pathname);
+  if (restoreCommit !== null) {
+    if (
+      runtimeMode !== 'server' ||
+      deps.backupRestoreManager === undefined ||
+      deps.pinnedProjectRoot === undefined ||
+      deps.lifecycleMutex === undefined
+    ) {
+      sendTransportFailure(res, notFound(`${method} ${pathname}`));
+      return;
+    }
+    const restoreManager = deps.backupRestoreManager;
+    const targetRoot = deps.pinnedProjectRoot;
+    const lifecycleMutex = deps.lifecycleMutex;
+    await respondWrite(res, req, method, pathname, async (body) => {
+      let restoreId: string;
+      try {
+        restoreId = decodeURIComponent(restoreCommit[1] ?? '');
+      } catch {
+        sendTransportFailure(res, notFound(`${method} ${pathname}`));
+        return;
+      }
+      sendEnvelope(
+        res,
+        await restoreManager.commitRestore({
+          root: targetRoot,
+          restoreId,
+          body,
+          service: deps.service,
+          hub: deps.hub,
+          mutex: lifecycleMutex,
+        }),
+      );
+    });
+    return;
+  }
+
   switch (pathname) {
     case '/api/auth/status':
       await respondRead(res, method, pathname, async () => {
         if (authMode === 'server-session' && deps.serverAuth !== undefined) {
           sendEnvelope(res, {
             ok: true,
-            value: await deps.serverAuth.getStatus(req, runtimeMode),
+            value: await deps.serverAuth.getStatus(
+              req,
+              runtimeMode,
+              runtimeMode === 'server' ? deps.service.root !== null : undefined,
+            ),
           });
           return;
         }
@@ -758,7 +843,32 @@ export async function handleRequest(
           sendEnvelope(res, preconditionFailure('invalid-state'));
           return;
         }
-        sendAuthActionResponse(res, await deps.serverAuth.setup(req, body));
+        const targetRoot = deps.pinnedProjectRoot;
+        const lifecycleMutex = deps.lifecycleMutex;
+        const beforeCommit =
+          runtimeMode === 'server' && targetRoot !== undefined && lifecycleMutex !== undefined
+            ? async (siteInit: unknown): Promise<AuthActionResponse | null> => {
+                const initResult = await initServerProject({
+                  root: targetRoot,
+                  input: siteInit,
+                  service: deps.service,
+                  hub: deps.hub,
+                  mutex: lifecycleMutex,
+                });
+                if (initResult.ok) {
+                  return null;
+                }
+                return { status: 200, envelope: initResult };
+              }
+            : undefined;
+        sendAuthActionResponse(
+          res,
+          await deps.serverAuth.setup(
+            req,
+            body,
+            beforeCommit === undefined ? undefined : { beforeCommit },
+          ),
+        );
       });
       return;
     case '/api/auth/login':
@@ -869,6 +979,57 @@ export async function handleRequest(
           now: deps.service.importDeps.now,
         });
       });
+      return;
+    case '/api/server/init-site':
+      if (
+        runtimeMode !== 'server' ||
+        deps.pinnedProjectRoot === undefined ||
+        deps.lifecycleMutex === undefined
+      ) {
+        sendTransportFailure(res, notFound(`${method} ${pathname}`));
+        return;
+      }
+      {
+        const targetRoot = deps.pinnedProjectRoot;
+        const lifecycleMutex = deps.lifecycleMutex;
+        await respondWrite(res, req, method, pathname, async (body) => {
+          sendEnvelope(
+            res,
+            await initServerProject({
+              root: targetRoot,
+              input: body,
+              service: deps.service,
+              hub: deps.hub,
+              mutex: lifecycleMutex,
+            }),
+          );
+        });
+      }
+      return;
+    case '/api/backup/restore/init':
+      if (
+        runtimeMode !== 'server' ||
+        deps.backupRestoreManager === undefined ||
+        deps.pinnedProjectRoot === undefined
+      ) {
+        sendTransportFailure(res, notFound(`${method} ${pathname}`));
+        return;
+      }
+      {
+        const restoreManager = deps.backupRestoreManager;
+        const targetRoot = deps.pinnedProjectRoot;
+        await respondWrite(res, req, method, pathname, async (body) => {
+          sendEnvelope(
+            res,
+            await restoreManager.initRestore({
+              root: targetRoot,
+              hasProject: deps.service.root !== null,
+              runningTaskKind: deps.service.runningTaskKind,
+              body,
+            }),
+          );
+        });
+      }
       return;
     case '/api/health':
       await respondRead(res, method, pathname, () => {

@@ -6,16 +6,23 @@
  * - `desktop`：保留 Electron 更新检查、AI 协作指令与迁移卡片；
  * - `server`：隐藏桌面专属控件，开放「完整项目备份与迁移 (.tar.gz)」下载。
  */
-import { useEffect, useState } from 'react';
-import type { ReactElement } from 'react';
+import { useEffect, useId, useState } from 'react';
+import type { ChangeEvent, ReactElement } from 'react';
 import { Checkbox, FieldGroup, InlineAlert, PageHeader, SaveDock, SurfaceCard } from '@psb/ui-kit';
 import type { SaveDockState } from '@psb/ui-kit';
 
 import { errorKindLabels, interpolate, messages, uiLanguage } from '../app/messages.js';
+import {
+  formatRestoreProgressLabel,
+  resolveBackupRestoreFailureText,
+} from '../app/onboarding-helpers.js';
 import { SiteThemePanel } from '../components/SiteThemePanel.js';
+import { uploadAndRestoreBackup } from '../data/client.js';
 import type { StudioClient } from '../data/client.js';
 import { useRuntimeContext } from '../data/runtime-context.js';
 import type {
+  BackupRestoreCommitPayload,
+  BackupRestoreProgress,
   ErrorKind,
   PageSummaryView,
   SavePayload,
@@ -51,6 +58,7 @@ type UpdateView =
 
 export interface SettingsPageProps {
   readonly onMigrated?: () => void;
+  readonly onRestored?: () => void;
   readonly site: SiteView;
   readonly schemaVersion?: number;
   readonly onSave: (patch: Readonly<Record<string, unknown>>) => Promise<SaveOutcome>;
@@ -329,7 +337,10 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
           )}
 
           {isServer && props.client !== undefined ? (
-            <BackupArchiveCard client={props.client} />
+            <BackupArchiveCard
+              client={props.client}
+              {...(props.onRestored === undefined ? {} : { onRestored: props.onRestored })}
+            />
           ) : null}
 
           {!isServer && props.updateBridge !== undefined && props.updateBridge !== null ? (
@@ -354,16 +365,27 @@ interface BackupDownloadReceipt {
 /**
  * 自托管模式专属：「完整项目备份与迁移」下载卡（POST /api/backup/archive）。
  */
-function BackupArchiveCard(props: { readonly client: StudioClient }): ReactElement {
+function BackupArchiveCard(props: {
+  readonly client: StudioClient;
+  readonly onRestored?: () => void;
+}): ReactElement {
   const text = messages.settings;
   const extras = settingsExtras();
+  const restoreInputId = useId();
   const [includeGit, setIncludeGit] = useState(true);
   const [downloading, setDownloading] = useState(false);
   const [receipt, setReceipt] = useState<BackupDownloadReceipt | null>(null);
   const [errorKind, setErrorKind] = useState<ErrorKind | null>(null);
 
+  const [restoreFile, setRestoreFile] = useState<File | null>(null);
+  const [confirmReplace, setConfirmReplace] = useState(false);
+  const [restoring, setRestoring] = useState(false);
+  const [restoreProgress, setRestoreProgress] = useState<BackupRestoreProgress | null>(null);
+  const [restoreError, setRestoreError] = useState<string | null>(null);
+  const [restoreReceipt, setRestoreReceipt] = useState<BackupRestoreCommitPayload | null>(null);
+
   const handleDownload = (): void => {
-    if (downloading) {
+    if (downloading || restoring) {
       return;
     }
     setDownloading(true);
@@ -403,13 +425,57 @@ function BackupArchiveCard(props: { readonly client: StudioClient }): ReactEleme
       });
   };
 
+  const handleRestoreFileChange = (event: ChangeEvent<HTMLInputElement>): void => {
+    const picked = event.target.files?.item(0) ?? null;
+    setRestoreFile(picked);
+    setConfirmReplace(false);
+    setRestoreError(null);
+    setRestoreProgress(null);
+  };
+
+  const handleRestore = (): void => {
+    if (restoring || downloading || restoreFile === null || !confirmReplace) {
+      return;
+    }
+    setRestoring(true);
+    setRestoreError(null);
+    setRestoreReceipt(null);
+    setRestoreProgress(null);
+    void uploadAndRestoreBackup(props.client, restoreFile, {
+      confirmReplace: true,
+      onProgress: (next) => {
+        setRestoreProgress(next);
+      },
+    })
+      .then((result) => {
+        if (!result.ok) {
+          setRestoreError(
+            resolveBackupRestoreFailureText(result, text.restoreErrors, text.restoreFailed),
+          );
+          return;
+        }
+        setRestoreReceipt(result.value);
+        setConfirmReplace(false);
+        props.onRestored?.();
+      })
+      .catch(() => {
+        setRestoreError(text.restoreFailed);
+      })
+      .finally(() => {
+        setRestoring(false);
+      });
+  };
+
+  const progressText =
+    restoreProgress === null ? null : formatRestoreProgressLabel(restoreProgress, text);
+
   return (
     <SurfaceCard title={text.backupCardTitle} description={text.backupCardDescription}>
       <div className="psb-backup-card" data-psb="settings-backup-card">
         <Checkbox
           checked={includeGit}
           dataPsb="settings-backup-include-git"
-          disabled={downloading}
+          disabled={downloading || restoring}
           label={text.backupIncludeGit}
           onCheckedChange={setIncludeGit}
         />
@@ -417,7 +483,7 @@ function BackupArchiveCard(props: { readonly client: StudioClient }): ReactEleme
           <button
             className="psb-button psb-button--primary"
             data-psb="settings-backup-btn"
-            disabled={downloading}
+            disabled={downloading || restoring}
             onClick={handleDownload}
             type="button"
           >
@@ -440,6 +506,87 @@ function BackupArchiveCard(props: { readonly client: StudioClient }): ReactEleme
             </dl>
           </div>
         )}
+
+        <div className="psb-restore-section" data-psb="settings-restore-section">
+          <h3 className="psb-restore-heading">{text.restoreSectionTitle}</h3>
+          <div className="psb-restore-picker-row">
+            <label
+              className="psb-button psb-button--secondary psb-file-trigger"
+              htmlFor={restoreInputId}
+            >
+              <input
+                accept=".tar.gz,.tgz,application/gzip,application/x-gzip"
+                className="psb-sr-file-input"
+                data-psb="settings-restore-file"
+                disabled={restoring || downloading}
+                id={restoreInputId}
+                onChange={handleRestoreFileChange}
+                type="file"
+              />
+              <span>{text.restorePickFile}</span>
+            </label>
+            <span className="psb-restore-filename" data-psb="settings-restore-filename">
+              {restoreFile === null
+                ? text.restoreNoFile
+                : `${restoreFile.name} (${formatBytes(restoreFile.size)})`}
+            </span>
+          </div>
+          <Checkbox
+            checked={confirmReplace}
+            dataPsb="settings-restore-confirm"
+            disabled={restoring || downloading || restoreFile === null}
+            label={text.restoreConfirmLabel}
+            onCheckedChange={setConfirmReplace}
+          />
+          <div className="psb-backup-actions">
+            <button
+              className="psb-button psb-button--danger"
+              data-psb="settings-restore-btn"
+              disabled={restoring || downloading || restoreFile === null || !confirmReplace}
+              onClick={handleRestore}
+              type="button"
+            >
+              {restoring ? text.restoreRunning : text.restoreSubmit}
+            </button>
+          </div>
+          {progressText === null ? null : (
+            <p className="psb-hint" data-psb="settings-restore-progress" role="status">
+              {progressText}
+            </p>
+          )}
+          {restoreError === null ? null : (
+            <InlineAlert title={text.restoreFailed} tone="danger">
+              {restoreError}
+            </InlineAlert>
+          )}
+          {restoreReceipt === null ? null : (
+            <div className="psb-backup-receipt" data-psb="settings-restore-result" role="status">
+              <p className="psb-inline-ok">
+                {interpolate(text.restoreDone, { site: restoreReceipt.siteName })}
+              </p>
+              <dl className="psb-fact-list">
+                <Fact label={text.restoreSiteLabel} value={restoreReceipt.siteName} />
+                <Fact
+                  label={text.restoreFilesLabel}
+                  value={interpolate(text.restoreFilesValue, {
+                    count: restoreReceipt.restoredFiles,
+                  })}
+                />
+                <Fact
+                  label={text.restoreGitLabel}
+                  value={
+                    restoreReceipt.gitRestored
+                      ? text.restoreGitRestored
+                      : restoreReceipt.initializedGit
+                        ? text.restoreGitInitialized
+                        : text.restoreGitNone
+                  }
+                />
+                <Fact label={text.restoreTimeLabel} value={restoreReceipt.restoredAt} />
+              </dl>
+            </div>
+          )}
+        </div>
       </div>
     </SurfaceCard>
   );

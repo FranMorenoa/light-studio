@@ -10,17 +10,30 @@
  * 4. 启动时与每小时自动清理超过 24 小时的孤儿上传会话目录。
  */
 
-import { createHash, randomBytes } from 'node:crypto';
-import { once } from 'node:events';
-import { createReadStream, createWriteStream } from 'node:fs';
-import { mkdir, readdir, readFile, rename, rm, stat, statfs, writeFile } from 'node:fs/promises';
+import { randomBytes } from 'node:crypto';
+import { mkdir, readdir, rm, stat } from 'node:fs/promises';
 import type { IncomingMessage } from 'node:http';
-import { basename, extname, join } from 'node:path';
-import { Transform } from 'node:stream';
-import { pipeline } from 'node:stream/promises';
+import { extname, join } from 'node:path';
 
 import { readImageMeta, type ImageMeta } from '@psb/media';
 
+import {
+  DEFAULT_ORPHAN_MAX_AGE_MS,
+  MAX_TOTAL_CHUNKS,
+  SHA256_PATTERN,
+  UPLOAD_ID_PATTERN,
+  assembleChunksAndHash,
+  cleanupExpiredSessionDirs,
+  defaultAvailableDiskBytes,
+  describeUnknownValue,
+  inspectActiveSessionDirs,
+  isSafeSingleFileName,
+  readJsonObject,
+  streamChunkToPartFile,
+  verifyChunkPartsComplete,
+  writeJsonAtomic,
+  type ChunkWriteOutcome,
+} from './chunk-store.js';
 import {
   applyImport,
   findVerifiedIndexedAssetBySha,
@@ -29,7 +42,7 @@ import {
   type ImportDeps,
   type ImportResult,
 } from './import.js';
-import { failureOf, ioFailure, preconditionFailure, usageFailureOf } from './state.js';
+import { failureOf, ioFailure, usageFailureOf } from './state.js';
 import type { TransportFailure, UploadCommitPayload, UploadInitPayload } from './types.js';
 
 export const DEFAULT_MAX_UPLOAD_FILE_BYTES = 104_857_600; // 100 MiB
@@ -37,8 +50,7 @@ export const UPLOAD_CHUNK_SIZE = 4_194_304; // 4 MiB
 export const UPLOAD_MAX_CONCURRENCY = 3;
 export const MIN_FREE_DISK_BYTES = 2 * 1024 * 1024 * 1024; // 2 GiB
 export const MAX_ACTIVE_UPLOAD_SESSIONS = 100;
-export const MAX_TOTAL_CHUNKS = 10_000;
-export const DEFAULT_ORPHAN_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24 hours
+export { DEFAULT_ORPHAN_MAX_AGE_MS };
 
 const ALLOWED_EXT_MIME = new Map<string, string>([
   ['.jpg', 'image/jpeg'],
@@ -50,9 +62,6 @@ const ALLOWED_EXT_MIME = new Map<string, string>([
 ]);
 
 const ALLOWED_DECODED_FORMATS = new Set<ImageMeta['format']>(['jpeg', 'png', 'webp', 'tiff']);
-
-const UPLOAD_ID_PATTERN = /^[0-9a-f]{32}$/u;
-const SHA256_PATTERN = /^[0-9a-f]{64}$/iu;
 
 interface UploadSessionMeta {
   readonly version: 1;
@@ -77,55 +86,10 @@ export interface UploadManagerOptions {
   readonly orphanMaxAgeMs?: number;
 }
 
-export type ChunkWriteOutcome =
-  | { readonly kind: 'ok'; readonly value: { readonly index: number; readonly bytes: number } }
-  | { readonly kind: 'envelope'; readonly envelope: ImportResult<never> }
-  | { readonly kind: 'transport'; readonly failure: TransportFailure };
+export type { ChunkWriteOutcome };
 
 function uploadsDirPath(root: string): string {
   return join(root, '.studio', 'uploads');
-}
-
-function isSafeFileName(raw: string): boolean {
-  if (raw.length === 0 || raw.length > 255) {
-    return false;
-  }
-  if (raw.includes('\0') || raw.includes('/') || raw.includes('\\') || raw.includes(':')) {
-    return false;
-  }
-  if (raw === '.' || raw === '..') {
-    return false;
-  }
-  return basename(raw) === raw;
-}
-
-function describeValue(value: unknown): string {
-  if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
-    return String(value);
-  }
-  if (value === null) {
-    return 'null';
-  }
-  if (Array.isArray(value)) {
-    return 'array';
-  }
-  return typeof value;
-}
-
-async function defaultAvailableDiskBytes(dir: string): Promise<number> {
-  const stats = await statfs(dir);
-  return Number(stats.bavail) * Number(stats.bsize);
-}
-
-async function writeJsonAtomic(filePath: string, data: unknown): Promise<void> {
-  const tmpPath = `${filePath}.${process.pid}.${randomBytes(4).toString('hex')}.tmp`;
-  await writeFile(tmpPath, JSON.stringify(data), 'utf8');
-  try {
-    await rename(tmpPath, filePath);
-  } catch (error) {
-    await rm(tmpPath, { force: true }).catch(() => undefined);
-    throw error;
-  }
 }
 
 async function computeProjectUsedBytes(root: string): Promise<number> {
@@ -206,8 +170,12 @@ export class UploadManager {
     const chunkSize = rec['chunkSize'];
     const sha256 = rec['sha256'];
 
-    if (typeof fileName !== 'string' || !isSafeFileName(fileName)) {
-      return usageFailureOf('fileName', '安全的文件名（不含路径分隔符）', describeValue(fileName));
+    if (typeof fileName !== 'string' || !isSafeSingleFileName(fileName)) {
+      return usageFailureOf(
+        'fileName',
+        '安全的文件名（不含路径分隔符）',
+        describeUnknownValue(fileName),
+      );
     }
     const ext = extname(fileName).toLowerCase();
     const expectedMime = ALLOWED_EXT_MIME.get(ext);
@@ -219,10 +187,10 @@ export class UploadManager {
       );
     }
     if (typeof mime !== 'string' || mime.trim().toLowerCase() !== expectedMime) {
-      return usageFailureOf('mime', expectedMime, describeValue(mime));
+      return usageFailureOf('mime', expectedMime, describeUnknownValue(mime));
     }
     if (typeof bytes !== 'number' || !Number.isInteger(bytes) || bytes < 1) {
-      return usageFailureOf('bytes', '正整数字节数', describeValue(bytes));
+      return usageFailureOf('bytes', '正整数字节数', describeUnknownValue(bytes));
     }
     if (bytes > this.maxUploadFileBytes) {
       return failureOf({
@@ -239,7 +207,7 @@ export class UploadManager {
       return usageFailureOf(
         'chunkSize',
         `1..${String(UPLOAD_CHUNK_SIZE)} 之间的整数`,
-        describeValue(chunkSize),
+        describeUnknownValue(chunkSize),
       );
     }
     const expectedTotalChunks = Math.ceil(bytes / chunkSize);
@@ -252,14 +220,14 @@ export class UploadManager {
       return usageFailureOf(
         'totalChunks',
         `${String(expectedTotalChunks)}（且不超过 ${String(MAX_TOTAL_CHUNKS)}）`,
-        describeValue(totalChunks),
+        describeUnknownValue(totalChunks),
       );
     }
 
     let normalizedSha: string | undefined;
     if (sha256 !== undefined) {
       if (typeof sha256 !== 'string' || !SHA256_PATTERN.test(sha256)) {
-        return usageFailureOf('sha256', '64 位十六进制 SHA-256', describeValue(sha256));
+        return usageFailureOf('sha256', '64 位十六进制 SHA-256', describeUnknownValue(sha256));
       }
       normalizedSha = sha256.toLowerCase();
       const dedup = await findVerifiedIndexedAssetBySha(root, normalizedSha);
@@ -342,115 +310,18 @@ export class UploadManager {
     rawIndex: string,
     req: IncomingMessage,
   ): Promise<ChunkWriteOutcome> {
-    if (!UPLOAD_ID_PATTERN.test(uploadId) || this.committing.has(uploadId)) {
-      return { kind: 'transport', failure: uploadNotFoundFailure() };
-    }
-    if (!/^(0|[1-9][0-9]*)$/u.test(rawIndex)) {
-      return {
-        kind: 'envelope',
-        envelope: usageFailureOf('index', '非负整数分片索引', rawIndex),
-      };
-    }
-    const index = Number(rawIndex);
     const sessionDir = join(uploadsDirPath(root), uploadId);
-    const meta = await this.readSessionMeta(sessionDir);
-    const nowMs = this.options.now().getTime();
-    if (
-      meta === null ||
-      meta.status !== 'uploading' ||
-      nowMs - meta.updatedAtMs > this.orphanMaxAgeMs
-    ) {
-      return { kind: 'transport', failure: uploadNotFoundFailure() };
-    }
-    if (!Number.isInteger(index) || index < 0 || index >= meta.totalChunks) {
-      return {
-        kind: 'envelope',
-        envelope: usageFailureOf('index', `0..${String(meta.totalChunks - 1)}`, rawIndex),
-      };
-    }
-
-    const expectedBytes =
-      index === meta.totalChunks - 1 ? meta.bytes - index * meta.chunkSize : meta.chunkSize;
-    const rawContentLength = req.headers['content-length'];
-    if (typeof rawContentLength === 'string') {
-      const declared = Number(rawContentLength);
-      if (!Number.isInteger(declared) || declared < 0 || declared > expectedBytes) {
-        req.resume();
-        return {
-          kind: 'envelope',
-          envelope: usageFailureOf('content-length', String(expectedBytes), rawContentLength),
-        };
-      }
-    }
-
-    const partTmpPath = join(
+    return streamChunkToPartFile({
+      sessionId: uploadId,
+      rawIndex,
       sessionDir,
-      `${String(index)}.part.tmp.${process.pid}.${randomBytes(4).toString('hex')}`,
-    );
-    const partPath = join(sessionDir, `${String(index)}.part`);
-
-    let writtenBytes = 0;
-    const limiter = new Transform({
-      transform(chunk: Buffer, _encoding, callback) {
-        writtenBytes += chunk.length;
-        if (writtenBytes > expectedBytes) {
-          callback(new Error('CHUNK_SIZE_EXCEEDED'));
-          return;
-        }
-        callback(null, chunk);
-      },
+      readMeta: () => this.readSessionMeta(sessionDir),
+      committing: this.committing,
+      orphanMaxAgeMs: this.orphanMaxAgeMs,
+      nowMs: this.options.now().getTime(),
+      req,
+      notFoundFailure: uploadNotFoundFailure,
     });
-
-    try {
-      await pipeline(req, limiter, createWriteStream(partTmpPath));
-    } catch (error) {
-      await rm(partTmpPath, { force: true }).catch(() => undefined);
-      if (error instanceof Error && error.message === 'CHUNK_SIZE_EXCEEDED') {
-        return {
-          kind: 'envelope',
-          envelope: usageFailureOf(
-            'chunk',
-            `${String(expectedBytes)} bytes`,
-            `>${String(expectedBytes)}`,
-          ),
-        };
-      }
-      return { kind: 'envelope', envelope: ioFailure(error) };
-    }
-
-    if (writtenBytes !== expectedBytes) {
-      await rm(partTmpPath, { force: true }).catch(() => undefined);
-      return {
-        kind: 'envelope',
-        envelope: usageFailureOf(
-          'chunk',
-          `${String(expectedBytes)} bytes`,
-          `${String(writtenBytes)} bytes`,
-        ),
-      };
-    }
-
-    try {
-      await rename(partTmpPath, partPath);
-    } catch (error) {
-      await rm(partTmpPath, { force: true }).catch(() => undefined);
-      return { kind: 'envelope', envelope: ioFailure(error) };
-    }
-
-    // 分片已落盘，meta.json 时间戳更新做尽力而为保护，避免并发 3 路分片写时在 Windows 上偶发 rename 竞争失败。
-    try {
-      const latest = await this.readSessionMeta(sessionDir);
-      if (latest !== null) {
-        await writeJsonAtomic(join(sessionDir, 'meta.json'), {
-          ...latest,
-          updatedAtMs: this.options.now().getTime(),
-        } satisfies UploadSessionMeta);
-      }
-    } catch {
-      // 并发更新时由同批其他分片刷新时间即可。
-    }
-
-    return { kind: 'ok', value: { index, bytes: writtenBytes } };
   }
 
   async commitUpload(
@@ -466,7 +337,11 @@ export class UploadManager {
       }
       const createWorks = (body as Record<string, unknown>)['createWorks'];
       if (createWorks !== undefined && createWorks !== false) {
-        return usageFailureOf('createWorks', 'false | undefined', describeValue(createWorks));
+        return usageFailureOf(
+          'createWorks',
+          'false | undefined',
+          describeUnknownValue(createWorks),
+        );
       }
     }
 
@@ -495,24 +370,9 @@ export class UploadManager {
     this.committing.add(uploadId);
     try {
       // 1. 核验分片齐全且总字节数一致
-      let totalSize = 0;
-      for (let index = 0; index < meta.totalChunks; index += 1) {
-        const partPath = join(sessionDir, `${String(index)}.part`);
-        const expectedPartBytes =
-          index === meta.totalChunks - 1 ? meta.bytes - index * meta.chunkSize : meta.chunkSize;
-        let info;
-        try {
-          info = await stat(partPath);
-        } catch {
-          return preconditionFailure('invalid-state', `upload:${uploadId}`);
-        }
-        if (!info.isFile() || info.size !== expectedPartBytes) {
-          return preconditionFailure('invalid-state', `upload:${uploadId}`);
-        }
-        totalSize += info.size;
-      }
-      if (totalSize !== meta.bytes) {
-        return preconditionFailure('invalid-state', `upload:${uploadId}`);
+      const verifiedParts = await verifyChunkPartsComplete(sessionDir, meta, `upload:${uploadId}`);
+      if (!verifiedParts.ok) {
+        return verifiedParts;
       }
 
       // 2. 流式拼接并计算最终 SHA-256（禁止整图入内存）
@@ -605,107 +465,29 @@ export class UploadManager {
 
   /** 清理超过 24 小时未更新的孤儿上传目录。 */
   async cleanupOrphans(root: string): Promise<number> {
-    const uploadsDir = uploadsDirPath(root);
-    let entries;
-    try {
-      entries = await readdir(uploadsDir, { withFileTypes: true });
-    } catch {
-      return 0;
-    }
-    const nowMs = this.options.now().getTime();
-    let cleaned = 0;
-    for (const entry of entries) {
-      if (!entry.isDirectory()) {
-        continue;
-      }
-      if (this.committing.has(entry.name)) {
-        continue;
-      }
-      const sessionDir = join(uploadsDir, entry.name);
-      const meta = await this.readSessionMeta(sessionDir);
-      let updatedAtMs: number | null = meta?.updatedAtMs ?? null;
-      if (updatedAtMs === null) {
-        const dirInfo = await stat(sessionDir).catch(() => null);
-        updatedAtMs = dirInfo?.mtimeMs ?? null;
-      }
-      if (updatedAtMs !== null && nowMs - updatedAtMs > this.orphanMaxAgeMs) {
-        await rm(sessionDir, { recursive: true, force: true }).catch(() => undefined);
-        cleaned += 1;
-      }
-    }
-    return cleaned;
+    return cleanupExpiredSessionDirs(
+      uploadsDirPath(root),
+      this.committing,
+      (dir) => this.readSessionMeta(dir),
+      this.orphanMaxAgeMs,
+      this.options.now().getTime(),
+    );
   }
 
   private async inspectActiveSessions(
     root: string,
   ): Promise<{ readonly count: number; readonly reservedBytes: number }> {
-    const uploadsDir = uploadsDirPath(root);
-    let entries;
-    try {
-      entries = await readdir(uploadsDir, { withFileTypes: true });
-    } catch {
-      return { count: 0, reservedBytes: 0 };
-    }
-    const nowMs = this.options.now().getTime();
-    let count = 0;
-    let reservedBytes = 0;
-    for (const entry of entries) {
-      if (!entry.isDirectory()) {
-        continue;
-      }
-      const meta = await this.readSessionMeta(join(uploadsDir, entry.name));
-      if (meta !== null && nowMs - meta.updatedAtMs <= this.orphanMaxAgeMs) {
-        count += 1;
-        reservedBytes += meta.bytes;
-      }
-    }
-    return { count, reservedBytes };
+    return inspectActiveSessionDirs(
+      uploadsDirPath(root),
+      (dir) => this.readSessionMeta(dir),
+      this.orphanMaxAgeMs,
+      this.options.now().getTime(),
+    );
   }
 
   private async readSessionMeta(sessionDir: string): Promise<UploadSessionMeta | null> {
-    try {
-      const raw: unknown = JSON.parse(await readFile(join(sessionDir, 'meta.json'), 'utf8'));
-      return isUploadSessionMeta(raw) ? raw : null;
-    } catch {
-      return null;
-    }
-  }
-}
-
-async function assembleChunksAndHash(
-  sessionDir: string,
-  totalChunks: number,
-  assembledPath: string,
-): Promise<string> {
-  const hash = createHash('sha256');
-  const out = createWriteStream(assembledPath);
-  const outError = new Promise<never>((_resolve, reject) => {
-    out.once('error', reject);
-  });
-
-  const writeAll = async (): Promise<string> => {
-    for (let index = 0; index < totalChunks; index += 1) {
-      const partPath = join(sessionDir, `${String(index)}.part`);
-      for await (const chunk of createReadStream(partPath)) {
-        const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
-        hash.update(buf);
-        if (!out.write(buf)) {
-          await Promise.race([once(out, 'drain'), outError]);
-        }
-      }
-    }
-    await new Promise<void>((resolveEnd, rejectEnd) => {
-      out.once('error', rejectEnd);
-      out.end(() => resolveEnd());
-    });
-    return hash.digest('hex');
-  };
-
-  try {
-    return await Promise.race([writeAll(), outError]);
-  } catch (error) {
-    out.destroy();
-    throw error;
+    const raw = await readJsonObject(join(sessionDir, 'meta.json'));
+    return isUploadSessionMeta(raw) ? raw : null;
   }
 }
 

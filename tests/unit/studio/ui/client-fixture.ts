@@ -19,6 +19,8 @@ import type {
   AssetDetailPayload,
   AuthStatusPayload,
   BackupArchivePayload,
+  BackupRestoreCommitPayload,
+  BackupRestoreInitPayload,
   CheckPayload,
   CreateWorkRequest,
   ImportApplyPayload,
@@ -29,6 +31,7 @@ import type {
   ProjectView,
   PublishRollbackPayload,
   RescanExifPayload,
+  ServerSiteInitPayload,
   SiteView,
   StatePayload,
   TemplateDuplicatePayload,
@@ -349,6 +352,11 @@ export function createClientFixture(options?: ClientFixtureOptions): StudioClien
   };
   let uploadCounter = 0;
   const uploadSessions = new Map<string, { fileName: string; sha256: string }>();
+  let restoreCounter = 0;
+  const restoreSessions = new Map<
+    string,
+    { fileName: string; confirmReplace: boolean; chunks: number }
+  >();
   let project = initialProject();
   let revision = 0;
   let previewBuilt = false;
@@ -1472,11 +1480,37 @@ export function createClientFixture(options?: ClientFixtureOptions): StudioClien
           precondition: { reason: 'invalid-setup-code' },
         });
       }
+      if (input.siteInit !== undefined) {
+        if (authState.projectInitialized === true) {
+          return Promise.resolve({
+            ok: false as const,
+            errorKind: 'precondition' as const,
+            precondition: { reason: 'project-already-initialized' },
+          });
+        }
+        const trimmedName = input.siteInit.name.trim();
+        if (trimmedName.length === 0) {
+          return Promise.resolve({
+            ok: false as const,
+            errorKind: 'usage' as const,
+            usage: { arg: 'name', expected: '非空站点名称', received: input.siteInit.name },
+          });
+        }
+        project = {
+          ...project,
+          site: {
+            ...project.site,
+            name: trimmedName,
+            author: input.siteInit.author?.trim() ?? '',
+          },
+        };
+      }
       authState = {
         ...authState,
         initialized: true,
         authenticated: true,
         setupCodeRequired: false,
+        ...(input.siteInit === undefined ? {} : { projectInitialized: true }),
       };
       return Promise.resolve({ ok: true as const, value: { authenticated: true as const } });
     },
@@ -1510,6 +1544,42 @@ export function createClientFixture(options?: ClientFixtureOptions): StudioClien
     authLogout: () => {
       authState = { ...authState, authenticated: false };
       return Promise.resolve({ ok: true as const, value: { authenticated: false as const } });
+    },
+    initServerSite: (input) => {
+      if (authState.projectInitialized === true) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'project-already-initialized' },
+        });
+      }
+      const siteName = input.name.trim();
+      if (siteName.length === 0) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'usage' as const,
+          usage: { arg: 'name', expected: '非空站点名称', received: input.name },
+        });
+      }
+      project = {
+        ...project,
+        site: {
+          ...project.site,
+          name: siteName,
+          author: input.author?.trim() ?? '',
+        },
+      };
+      authState = { ...authState, projectInitialized: true };
+      revision += 1;
+      return Promise.resolve({
+        ok: true as const,
+        value: {
+          root: '/srv/psb-fixture',
+          siteName,
+          siteTemplate: input.siteTemplate ?? 'photography-portfolio',
+          createdCount: 8,
+        } satisfies ServerSiteInitPayload,
+      });
     },
     uploadInit: (input) => {
       if (input.bytes > 104_857_600) {
@@ -1617,6 +1687,82 @@ export function createClientFixture(options?: ClientFixtureOptions): StudioClien
           createdAt: '2026-10-18T00:00:00.000Z',
           blob,
         } satisfies BackupArchivePayload,
+      });
+    },
+    restoreBackupInit: (input) => {
+      if (input.bytes <= 0) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'empty-file' },
+        });
+      }
+      const hasExisting = authState.projectInitialized !== false;
+      if (hasExisting && input.confirmReplace !== true) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'confirm-replace-required' },
+        });
+      }
+      restoreCounter += 1;
+      const restoreId = `restore-${String(restoreCounter)}`;
+      restoreSessions.set(restoreId, {
+        fileName: input.fileName,
+        confirmReplace: input.confirmReplace === true,
+        chunks: 0,
+      });
+      return Promise.resolve({
+        ok: true as const,
+        value: {
+          restoreId,
+          chunkSize: input.chunkSize > 0 ? input.chunkSize : 4_194_304,
+          maxConcurrency: 2,
+        } satisfies BackupRestoreInitPayload,
+      });
+    },
+    restoreBackupChunk: (restoreId, index, chunk) => {
+      const session = restoreSessions.get(restoreId);
+      if (session === undefined) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'restore-not-found' },
+        });
+      }
+      session.chunks += 1;
+      const bytes = chunk instanceof Blob ? chunk.size : chunk.byteLength;
+      return Promise.resolve({ ok: true as const, value: { index, bytes } });
+    },
+    restoreBackupCommit: (restoreId, input) => {
+      const session = restoreSessions.get(restoreId);
+      if (session === undefined) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'restore-not-found' },
+        });
+      }
+      const hasExisting = authState.projectInitialized !== false;
+      if (hasExisting && input?.confirmReplace !== true) {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          precondition: { reason: 'confirm-replace-required' },
+        });
+      }
+      restoreSessions.delete(restoreId);
+      authState = { ...authState, projectInitialized: true };
+      revision += 1;
+      return Promise.resolve({
+        ok: true as const,
+        value: {
+          siteName: project.site.name,
+          restoredFiles: 24,
+          gitRestored: true,
+          initializedGit: false,
+          restoredAt: '2026-10-18T00:00:00.000Z',
+        } satisfies BackupRestoreCommitPayload,
       });
     },
     timeline: () =>

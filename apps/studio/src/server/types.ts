@@ -76,15 +76,32 @@ export interface AuthStatusPayload {
   readonly runtimeMode: StudioRuntimeMode;
   readonly authMode: StudioAuthMode;
   readonly initialized: boolean;
+  readonly projectInitialized?: boolean;
   readonly authenticated: boolean;
   readonly setupCodeRequired: boolean;
   readonly lockRetryAfterSec?: number;
+}
+
+/** 自托管首次网页建站参数（用于 `auth/setup` 附带建站及 `POST /api/server/init-site`）。 */
+export interface ServerSiteInitRequest {
+  readonly name: string;
+  readonly author?: string;
+  readonly siteTemplate?: string;
+}
+
+/** `POST /api/server/init-site` 成功载荷。 */
+export interface ServerSiteInitPayload {
+  readonly root: string;
+  readonly siteName: string;
+  readonly siteTemplate: string;
+  readonly createdCount: number;
 }
 
 /** `POST /api/auth/setup` 请求。 */
 export interface AuthSetupRequest {
   readonly password: string;
   readonly setupCode?: string;
+  readonly siteInit?: ServerSiteInitRequest;
 }
 
 /** `POST /api/auth/login` 请求。 */
@@ -157,6 +174,37 @@ export interface BackupArchivePayload {
   readonly createdAt: string;
 }
 
+/** `POST /api/backup/restore/init` 请求。 */
+export interface BackupRestoreInitRequest {
+  readonly fileName: string;
+  readonly bytes: number;
+  readonly totalChunks: number;
+  readonly chunkSize: number;
+  readonly sha256?: string;
+  readonly confirmReplace?: boolean;
+}
+
+/** `POST /api/backup/restore/init` 成功载荷。 */
+export interface BackupRestoreInitPayload {
+  readonly restoreId: string;
+  readonly chunkSize: number;
+  readonly maxConcurrency: number;
+}
+
+/** `POST /api/backup/restore/:restoreId/commit` 请求。 */
+export interface BackupRestoreCommitRequest {
+  readonly confirmReplace?: boolean;
+}
+
+/** `POST /api/backup/restore/:restoreId/commit` 成功载荷。 */
+export interface BackupRestoreCommitPayload {
+  readonly siteName: string;
+  readonly restoredFiles: number;
+  readonly gitRestored: boolean;
+  readonly initializedGit: boolean;
+  readonly restoredAt: string;
+}
+
 export interface StudioServerOptions {
   /** 项目根：服务从这里启动；`.studio/session.json` 写在这里。 */
   readonly root: string;
@@ -215,6 +263,10 @@ export interface StudioServerOptions {
   readonly orphanCleanupIntervalMs?: number;
   /** 孤儿分片目录超时阈值毫秒数（默认 24 小时）。 */
   readonly orphanMaxAgeMs?: number;
+  /** 备份恢复 `.tar.gz` 上传压缩包字节上限（默认 512 MiB）。 */
+  readonly maxRestoreArchiveBytes?: number;
+  /** 备份恢复 `.tar.gz` 解压总字节上限（默认 2 GiB，防压缩炸弹）。 */
+  readonly maxRestoreExtractedBytes?: number;
 }
 
 export interface StudioServer {

@@ -843,15 +843,32 @@ export interface AuthStatusPayload {
   readonly runtimeMode: RuntimeModeView;
   readonly authMode: AuthModeView;
   readonly initialized: boolean;
+  readonly projectInitialized?: boolean;
   readonly authenticated: boolean;
   readonly setupCodeRequired: boolean;
   readonly lockRetryAfterSec?: number;
+}
+
+/** 自托管首次网页建站参数（用于 `auth/setup` 附带建站及 `POST /api/server/init-site`）。 */
+export interface ServerSiteInitRequest {
+  readonly name: string;
+  readonly author?: string;
+  readonly siteTemplate?: string;
+}
+
+/** `POST /api/server/init-site` 成功载荷。 */
+export interface ServerSiteInitPayload {
+  readonly root: string;
+  readonly siteName: string;
+  readonly siteTemplate: string;
+  readonly createdCount: number;
 }
 
 /** `POST /api/auth/setup` 请求。 */
 export interface SetupRequest {
   readonly password: string;
   readonly setupCode?: string;
+  readonly siteInit?: ServerSiteInitRequest;
 }
 
 /** `POST /api/auth/login` 请求。 */
@@ -925,4 +942,42 @@ export interface BackupArchivePayload {
   readonly bytes: number;
   readonly createdAt: string;
   readonly blob?: Blob;
+}
+
+/** `POST /api/backup/restore/init` 请求。 */
+export interface BackupRestoreInitRequest {
+  readonly fileName: string;
+  readonly bytes: number;
+  readonly totalChunks: number;
+  readonly chunkSize: number;
+  readonly sha256?: string;
+  readonly confirmReplace?: boolean;
+}
+
+/** `POST /api/backup/restore/init` 成功载荷。 */
+export interface BackupRestoreInitPayload {
+  readonly restoreId: string;
+  readonly chunkSize: number;
+  readonly maxConcurrency: number;
+}
+
+/** `POST /api/backup/restore/:restoreId/commit` 请求。 */
+export interface BackupRestoreCommitRequest {
+  readonly confirmReplace?: boolean;
+}
+
+/** `POST /api/backup/restore/:restoreId/commit` 成功载荷。 */
+export interface BackupRestoreCommitPayload {
+  readonly siteName: string;
+  readonly restoredFiles: number;
+  readonly gitRestored: boolean;
+  readonly initializedGit: boolean;
+  readonly restoredAt: string;
+}
+
+/** 分片恢复上传进度回调载荷。 */
+export interface BackupRestoreProgress {
+  readonly phase: 'hashing' | 'uploading' | 'committing';
+  readonly uploadedChunks: number;
+  readonly totalChunks: number;
 }

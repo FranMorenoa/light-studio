@@ -1,0 +1,1046 @@
+/**
+ * 自托管 `.tar.gz` 完整项目备份 3 步分片上传与安全原子恢复管理器（第 1 批）。
+ *
+ * 与 `backup-archive.ts` 严格配对：
+ * 1. `POST /api/backup/restore/init`：校验 `.tar.gz`/`.tgz` 扩展名、归档体积上限（默认 512 MiB）、
+ *    磁盘安全余量与覆盖确认（已有站点未传 `confirmReplace: true` 一律拒绝）；
+ * 2. `PUT /api/backup/restore/:restoreId/chunk/:index`：复用四重 CSRF 守卫与 `chunk-store` 流式写盘；
+ * 3. `POST /api/backup/restore/:restoreId/commit`：拼接核验 `sha256` → 受限流式 `gunzip` + POSIX ustar/PAX/GNU
+ *    tar 解包进隔离 `staged/`（防解压炸弹、禁软硬链/设备节点、严查 `..` 穿越，白名单仅放行
+ *    `project.json`/`.gitignore`/`.gitattributes`/`content/`/`assets/originals/`/`.git/`/`blocks/`/`.agents/`，
+ *    绝不覆盖 `.studio/` 口令与 `.lock`）→ `v2` 结构校验 → 写锁内 `prev/` 备份互换 + 失败自动回退 →
+ *    缺 `.git` 时用 `APP_GIT_IDENTITY` 自动建史，并后台触发公开派生图重建。
+ */
+
+import { randomBytes } from 'node:crypto';
+import { createReadStream, createWriteStream } from 'node:fs';
+import { lstat, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import type { IncomingMessage } from 'node:http';
+import { isAbsolute, join, relative, resolve } from 'node:path';
+import { createGunzip } from 'node:zlib';
+
+import { APP_GIT_IDENTITY, formatCommitMessage, gitCommit, gitInit } from '@psb/git-service';
+import { ensureProjectLayout, isProjectRoot, readProjectDocument } from '@psb/project-io';
+import { withWriteLock } from '@psb/skill-cli';
+
+import {
+  DEFAULT_ORPHAN_MAX_AGE_MS,
+  MAX_TOTAL_CHUNKS,
+  SHA256_PATTERN,
+  UPLOAD_ID_PATTERN,
+  assembleChunksAndHash,
+  cleanupExpiredSessionDirs,
+  defaultAvailableDiskBytes,
+  describeUnknownValue,
+  inspectActiveSessionDirs,
+  isSafeSingleFileName,
+  readJsonObject,
+  streamChunkToPartFile,
+  verifyChunkPartsComplete,
+  writeJsonAtomic,
+  type ChunkWriteOutcome,
+} from './chunk-store.js';
+import { scheduleVariantCompletion, type ImportedAsset } from './import.js';
+import {
+  DEFAULT_PROJECT_GITATTRIBUTES,
+  DEFAULT_PROJECT_GITIGNORE,
+  renameWithRetry,
+  type ServerLifecycleMutex,
+} from './server-init.js';
+import {
+  failureOf,
+  ioFailure,
+  usageFailureOf,
+  type ServiceResult,
+  type StudioService,
+} from './state.js';
+import type { EventHub } from './tasks.js';
+import type {
+  BackupRestoreCommitPayload,
+  BackupRestoreInitPayload,
+  TransportFailure,
+} from './types.js';
+
+export const RESTORE_CHUNK_SIZE = 4_194_304; // 4 MiB（稳居 Nginx 16m 单片限额之内）
+export const RESTORE_MAX_CONCURRENCY = 2;
+export const DEFAULT_MAX_RESTORE_ARCHIVE_BYTES = 512 * 1024 * 1024; // 512 MiB
+export const DEFAULT_MAX_RESTORE_EXTRACTED_BYTES = 2 * 1024 * 1024 * 1024; // 2 GiB
+export const MAX_RESTORE_ENTRIES = 50_000;
+export const MAX_ACTIVE_RESTORE_SESSIONS = 10;
+const MIN_RESTORE_RESERVE_DISK_BYTES = 256 * 1024 * 1024; // 256 MiB 兜底余量
+const MAX_TAR_METADATA_BLOCK_BYTES = 64 * 1024;
+const TAR_BLOCK_SIZE = 512;
+
+interface RestoreSessionMeta {
+  readonly version: 1;
+  readonly status: 'uploading';
+  readonly restoreId: string;
+  readonly fileName: string;
+  readonly bytes: number;
+  readonly chunkSize: number;
+  readonly totalChunks: number;
+  readonly sha256?: string;
+  readonly createdAtMs: number;
+  readonly updatedAtMs: number;
+}
+
+export interface BackupRestoreManagerOptions {
+  readonly now: () => Date;
+  readonly maxRestoreArchiveBytes?: number;
+  readonly maxRestoreExtractedBytes?: number;
+  readonly getAvailableDiskBytes?: (dir: string) => Promise<number>;
+  readonly orphanMaxAgeMs?: number;
+}
+
+class RestoreValidationError extends Error {
+  constructor(
+    readonly reason: 'invalid-archive' | 'invalid-archive-entry' | 'archive-too-large',
+    detail: string,
+  ) {
+    super(detail);
+    this.name = 'RestoreValidationError';
+  }
+}
+
+function restoreUploadsDirPath(root: string): string {
+  return join(root, '.studio', 'restore-uploads');
+}
+
+function isRestoreSessionMeta(value: unknown): value is RestoreSessionMeta {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return false;
+  }
+  const rec = value as Record<string, unknown>;
+  return (
+    rec['version'] === 1 &&
+    rec['status'] === 'uploading' &&
+    typeof rec['restoreId'] === 'string' &&
+    typeof rec['fileName'] === 'string' &&
+    typeof rec['bytes'] === 'number' &&
+    typeof rec['chunkSize'] === 'number' &&
+    typeof rec['totalChunks'] === 'number' &&
+    typeof rec['createdAtMs'] === 'number' &&
+    typeof rec['updatedAtMs'] === 'number'
+  );
+}
+
+function restoreNotFoundFailure(): TransportFailure {
+  return {
+    status: 404,
+    body: {
+      ok: false,
+      errorKind: 'precondition',
+      reason: 'restore-not-found',
+      precondition: { reason: 'restore-not-found' },
+    },
+  };
+}
+
+function isAllowedBackupFileName(fileName: string): boolean {
+  const lower = fileName.toLowerCase();
+  return lower.endsWith('.tar.gz') || lower.endsWith('.tgz');
+}
+
+function readNullTerminatedUtf8(buf: Buffer): string {
+  const zero = buf.indexOf(0);
+  return buf.subarray(0, zero >= 0 ? zero : buf.length).toString('utf8');
+}
+
+function parseTarNumber(field: Buffer): number {
+  if ((field[0] ?? 0) & 0x80) {
+    // GNU base-256 大整型支持（仅非负值）
+    if ((field[0] ?? 0) & 0x40) {
+      return -1;
+    }
+    let val = BigInt((field[0] ?? 0) & 0x3f);
+    for (let i = 1; i < field.length; i += 1) {
+      val = (val << 8n) + BigInt(field[i] ?? 0);
+    }
+    if (val > BigInt(Number.MAX_SAFE_INTEGER)) {
+      return -1;
+    }
+    return Number(val);
+  }
+  const raw = readNullTerminatedUtf8(field).trim();
+  if (raw === '') {
+    return 0;
+  }
+  if (!/^[0-7]+$/u.test(raw)) {
+    return -1;
+  }
+  const parsed = Number.parseInt(raw, 8);
+  return Number.isSafeInteger(parsed) ? parsed : -1;
+}
+
+function verifyTarChecksum(header: Buffer): boolean {
+  const expected = parseTarNumber(header.subarray(148, 156));
+  if (expected < 0) {
+    return false;
+  }
+  let unsignedSum = 0;
+  for (let i = 0; i < TAR_BLOCK_SIZE; i += 1) {
+    const byte = i >= 148 && i < 156 ? 0x20 : (header[i] ?? 0);
+    unsignedSum += byte;
+  }
+  return expected === unsignedSum;
+}
+
+function parsePaxRecords(data: Buffer): { path?: string; size?: number } {
+  const result: { path?: string; size?: number } = {};
+  // 严格按 UTF-8 字节偏移解析 PAX 记录
+  let bytePos = 0;
+  while (bytePos < data.length) {
+    const sp = data.indexOf(0x20, bytePos);
+    if (sp <= bytePos) {
+      throw new RestoreValidationError('invalid-archive', 'PAX 记录缺少长度分隔');
+    }
+    const lenStr = data.subarray(bytePos, sp).toString('ascii');
+    const recBytes = Number.parseInt(lenStr, 10);
+    if (!Number.isInteger(recBytes) || recBytes <= 0 || bytePos + recBytes > data.length) {
+      throw new RestoreValidationError('invalid-archive', 'PAX 记录长度越界');
+    }
+    const rec = data.subarray(sp + 1, bytePos + recBytes);
+    const nlRemoved =
+      rec.length > 0 && rec[rec.length - 1] === 0x0a ? rec.subarray(0, rec.length - 1) : rec;
+    const eq = nlRemoved.indexOf(0x3d);
+    if (eq > 0) {
+      const key = nlRemoved.subarray(0, eq).toString('utf8');
+      const val = nlRemoved.subarray(eq + 1).toString('utf8');
+      if (key === 'path') {
+        result.path = val;
+      } else if (key === 'size') {
+        const parsedSize = Number(val);
+        if (!Number.isInteger(parsedSize) || parsedSize < 0) {
+          throw new RestoreValidationError('invalid-archive', 'PAX size 非法');
+        }
+        result.size = parsedSize;
+      }
+    }
+    bytePos += recBytes;
+  }
+  return result;
+}
+
+const ALLOWED_DIR_PREFIXES = ['content/', 'assets/originals/', '.git/', 'blocks/', '.agents/'];
+const ALLOWED_TOP_DIRS = new Set([
+  'assets',
+  'content',
+  'assets/originals',
+  '.git',
+  'blocks',
+  '.agents',
+]);
+const ALLOWED_EXACT_FILES = new Set(['project.json', '.gitignore', '.gitattributes']);
+
+function normalizeAndWhitelistEntryPath(rawPath: string, isDir: boolean): string {
+  if (rawPath.includes('\0') || rawPath.includes('\\') || rawPath.startsWith('/')) {
+    throw new RestoreValidationError('invalid-archive-entry', `非法路径：${rawPath}`);
+  }
+  if (/^[A-Za-z]:/u.test(rawPath)) {
+    throw new RestoreValidationError('invalid-archive-entry', `非法盘符路径：${rawPath}`);
+  }
+
+  let normalized = rawPath.replace(/^(?:\.\/)+/u, '');
+  if (isDir) {
+    normalized = normalized.replace(/\/+$/u, '');
+  }
+  if (normalized === '' || normalized === '.') {
+    if (!isDir) {
+      throw new RestoreValidationError('invalid-archive-entry', `无效文件路径：${rawPath}`);
+    }
+    return '';
+  }
+
+  const segments = normalized.split('/');
+  for (const seg of segments) {
+    if (seg === '' || seg === '.' || seg === '..') {
+      throw new RestoreValidationError('invalid-archive-entry', `越界路径段：${rawPath}`);
+    }
+  }
+  const joined = segments.join('/');
+  if (isDir) {
+    if (
+      ALLOWED_TOP_DIRS.has(joined) ||
+      ALLOWED_DIR_PREFIXES.some((prefix) => joined.startsWith(prefix))
+    ) {
+      return joined;
+    }
+    throw new RestoreValidationError('invalid-archive-entry', `禁止的目录：${joined}`);
+  }
+
+  if (
+    ALLOWED_EXACT_FILES.has(joined) ||
+    ALLOWED_DIR_PREFIXES.some((prefix) => joined.startsWith(prefix))
+  ) {
+    return joined;
+  }
+  throw new RestoreValidationError('invalid-archive-entry', `不在恢复白名单内的文件：${joined}`);
+}
+
+/**
+ * 基于流式缓冲的 tar 块顺序读取器，强制限制最大解压字节数。
+ */
+class TarStreamReader {
+  private readonly iterator: AsyncIterator<Buffer>;
+  private chunks: Buffer[] = [];
+  private bufferedLen = 0;
+  private eof = false;
+  private decompressedBytes = 0;
+
+  constructor(
+    source: AsyncIterable<Buffer>,
+    private readonly maxExtractedBytes: number,
+  ) {
+    this.iterator = source[Symbol.asyncIterator]();
+  }
+
+  private async pullMore(): Promise<boolean> {
+    if (this.eof) {
+      return false;
+    }
+    const next = await this.iterator.next();
+    if (next.done === true) {
+      this.eof = true;
+      return false;
+    }
+    const buf = Buffer.isBuffer(next.value) ? next.value : Buffer.from(next.value);
+    if (buf.length === 0) {
+      return this.pullMore();
+    }
+    this.decompressedBytes += buf.length;
+    if (this.decompressedBytes > this.maxExtractedBytes) {
+      throw new RestoreValidationError('archive-too-large', '解压体积超出允许上限');
+    }
+    this.chunks.push(buf);
+    this.bufferedLen += buf.length;
+    return true;
+  }
+
+  private consumeFromQueue(maxBytes: number): Buffer {
+    if (this.bufferedLen === 0 || maxBytes <= 0) {
+      return Buffer.alloc(0);
+    }
+    const first = this.chunks[0]!;
+    if (first.length <= maxBytes) {
+      this.chunks.shift();
+      this.bufferedLen -= first.length;
+      return first;
+    }
+    const slice = first.subarray(0, maxBytes);
+    this.chunks[0] = first.subarray(maxBytes);
+    this.bufferedLen -= maxBytes;
+    return slice;
+  }
+
+  async readExact(n: number, allowCleanZeroEof = false): Promise<Buffer | null> {
+    while (this.bufferedLen < n) {
+      const ok = await this.pullMore();
+      if (!ok) {
+        if (allowCleanZeroEof && this.bufferedLen === 0) {
+          return null;
+        }
+        throw new RestoreValidationError('invalid-archive', 'tar 归档提前结束');
+      }
+    }
+    const parts: Buffer[] = [];
+    let need = n;
+    while (need > 0) {
+      const piece = this.consumeFromQueue(need);
+      parts.push(piece);
+      need -= piece.length;
+    }
+    return parts.length === 1 ? parts[0]! : Buffer.concat(parts, n);
+  }
+
+  async pipeExactToFile(n: number, outPath: string): Promise<void> {
+    const out = createWriteStream(outPath);
+    const outError = new Promise<never>((_resolve, reject) => {
+      out.once('error', reject);
+    });
+    let remaining = n;
+    const writeBody = async (): Promise<void> => {
+      while (remaining > 0) {
+        if (this.bufferedLen === 0) {
+          const ok = await this.pullMore();
+          if (!ok) {
+            throw new RestoreValidationError('invalid-archive', 'tar 文件内容被截断');
+          }
+        }
+        const piece = this.consumeFromQueue(remaining);
+        remaining -= piece.length;
+        if (!out.write(piece)) {
+          await Promise.race([
+            new Promise<void>((resDrain) => {
+              out.once('drain', resDrain);
+            }),
+            outError,
+          ]);
+        }
+      }
+      await new Promise<void>((resolveEnd, rejectEnd) => {
+        out.once('error', rejectEnd);
+        out.end(() => resolveEnd());
+      });
+    };
+    try {
+      await Promise.race([writeBody(), outError]);
+    } catch (error) {
+      out.destroy();
+      throw error;
+    }
+  }
+
+  async discardExact(n: number): Promise<void> {
+    let remaining = n;
+    while (remaining > 0) {
+      if (this.bufferedLen === 0) {
+        const ok = await this.pullMore();
+        if (!ok) {
+          throw new RestoreValidationError('invalid-archive', 'tar 填充块被截断');
+        }
+      }
+      const piece = this.consumeFromQueue(remaining);
+      remaining -= piece.length;
+    }
+  }
+}
+
+async function extractSafeTarGz(
+  archivePath: string,
+  stagedDir: string,
+  maxExtractedBytes: number,
+): Promise<{ readonly restoredFiles: number }> {
+  await mkdir(stagedDir, { recursive: true });
+  const fileStream = createReadStream(archivePath);
+  const gunzip = createGunzip();
+  fileStream.on('error', (err) => gunzip.destroy(err));
+  fileStream.pipe(gunzip);
+
+  const reader = new TarStreamReader(gunzip, maxExtractedBytes);
+  let restoredFiles = 0;
+  let entriesSeen = 0;
+  let pendingPax: { path?: string; size?: number } = {};
+  let pendingGnuLongName: string | null = null;
+
+  try {
+    for (;;) {
+      const header = await reader.readExact(TAR_BLOCK_SIZE, true);
+      if (header === null || header.every((byte) => byte === 0)) {
+        break;
+      }
+      if (!verifyTarChecksum(header)) {
+        throw new RestoreValidationError('invalid-archive', 'tar 头校验和失败');
+      }
+
+      const rawTypeByte = header[156] ?? 0;
+      const typeFlag = rawTypeByte === 0 ? '0' : String.fromCharCode(rawTypeByte);
+      const rawSize = parseTarNumber(header.subarray(124, 136));
+      if (rawSize < 0) {
+        throw new RestoreValidationError('invalid-archive', 'tar 条目长度字段无效');
+      }
+      const padBytes = (TAR_BLOCK_SIZE - (rawSize % TAR_BLOCK_SIZE)) % TAR_BLOCK_SIZE;
+
+      if (typeFlag === 'x') {
+        if (rawSize > MAX_TAR_METADATA_BLOCK_BYTES) {
+          throw new RestoreValidationError('invalid-archive', 'PAX 元数据块过大');
+        }
+        const paxData = (await reader.readExact(rawSize)) ?? Buffer.alloc(0);
+        await reader.discardExact(padBytes);
+        pendingPax = { ...pendingPax, ...parsePaxRecords(paxData) };
+        continue;
+      }
+
+      if (typeFlag === 'g') {
+        if (rawSize > MAX_TAR_METADATA_BLOCK_BYTES) {
+          throw new RestoreValidationError('invalid-archive', '全局 PAX 元数据块过大');
+        }
+        await reader.discardExact(rawSize + padBytes);
+        continue;
+      }
+
+      if (typeFlag === 'L') {
+        if (rawSize > MAX_TAR_METADATA_BLOCK_BYTES) {
+          throw new RestoreValidationError('invalid-archive', 'GNU LongName 元数据块过大');
+        }
+        const nameData = (await reader.readExact(rawSize)) ?? Buffer.alloc(0);
+        await reader.discardExact(padBytes);
+        pendingGnuLongName = readNullTerminatedUtf8(nameData);
+        continue;
+      }
+
+      if (typeFlag !== '0' && typeFlag !== '5') {
+        throw new RestoreValidationError(
+          'invalid-archive-entry',
+          `不允许的 tar 条目类型：${typeFlag}`,
+        );
+      }
+
+      const name = readNullTerminatedUtf8(header.subarray(0, 100));
+      const prefix = readNullTerminatedUtf8(header.subarray(345, 500));
+      const ustarPath = prefix !== '' ? `${prefix}/${name}` : name;
+      const effectivePath = pendingPax.path ?? pendingGnuLongName ?? ustarPath;
+      const effectiveSize = pendingPax.size ?? rawSize;
+      pendingPax = {};
+      pendingGnuLongName = null;
+
+      entriesSeen += 1;
+      if (entriesSeen > MAX_RESTORE_ENTRIES) {
+        throw new RestoreValidationError('archive-too-large', '归档条目数过多');
+      }
+
+      const isDir = typeFlag === '5';
+      const rel = normalizeAndWhitelistEntryPath(effectivePath, isDir);
+      if (isDir) {
+        if (effectiveSize > 0) {
+          await reader.discardExact(
+            effectiveSize + ((TAR_BLOCK_SIZE - (effectiveSize % TAR_BLOCK_SIZE)) % TAR_BLOCK_SIZE),
+          );
+        }
+        if (rel !== '') {
+          const targetDir = resolve(stagedDir, ...rel.split('/'));
+          if (!isInside(stagedDir, targetDir)) {
+            throw new RestoreValidationError('invalid-archive-entry', rel);
+          }
+          await mkdir(targetDir, { recursive: true });
+        }
+        continue;
+      }
+
+      const destPath = resolve(stagedDir, ...rel.split('/'));
+      if (!isInside(stagedDir, destPath)) {
+        throw new RestoreValidationError('invalid-archive-entry', rel);
+      }
+      const parentDir = resolve(destPath, '..');
+      await mkdir(parentDir, { recursive: true });
+
+      const existing = await lstat(destPath).catch(() => null);
+      if (existing !== null && existing.isSymbolicLink()) {
+        throw new RestoreValidationError('invalid-archive-entry', rel);
+      }
+
+      await reader.pipeExactToFile(effectiveSize, destPath);
+      const effectivePad = (TAR_BLOCK_SIZE - (effectiveSize % TAR_BLOCK_SIZE)) % TAR_BLOCK_SIZE;
+      if (effectivePad > 0) {
+        await reader.discardExact(effectivePad);
+      }
+      restoredFiles += 1;
+    }
+  } finally {
+    fileStream.destroy();
+    gunzip.destroy();
+  }
+
+  return { restoredFiles };
+}
+
+function isInside(root: string, target: string): boolean {
+  const rel = relative(root, target);
+  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
+}
+
+async function readImportedAssetsForDerivation(root: string): Promise<ImportedAsset[]> {
+  try {
+    const raw: unknown = JSON.parse(await readFile(join(root, 'content', 'assets.json'), 'utf8'));
+    if (!Array.isArray(raw)) {
+      return [];
+    }
+    const items: ImportedAsset[] = [];
+    for (const entry of raw) {
+      if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) {
+        continue;
+      }
+      const rec = entry as Record<string, unknown>;
+      if (
+        typeof rec['id'] === 'string' &&
+        typeof rec['sha256'] === 'string' &&
+        typeof rec['originalPath'] === 'string'
+      ) {
+        items.push({
+          assetId: rec['id'],
+          sha256: rec['sha256'],
+          originalPath: rec['originalPath'],
+          workId: null,
+        });
+      }
+    }
+    return items;
+  } catch {
+    return [];
+  }
+}
+
+export class BackupRestoreManager {
+  private readonly maxRestoreArchiveBytes: number;
+  private readonly maxRestoreExtractedBytes: number;
+  private readonly getAvailableDiskBytes: (dir: string) => Promise<number>;
+  private readonly orphanMaxAgeMs: number;
+  private readonly committing = new Set<string>();
+
+  constructor(private readonly options: BackupRestoreManagerOptions) {
+    this.maxRestoreArchiveBytes =
+      options.maxRestoreArchiveBytes ?? DEFAULT_MAX_RESTORE_ARCHIVE_BYTES;
+    this.maxRestoreExtractedBytes =
+      options.maxRestoreExtractedBytes ?? DEFAULT_MAX_RESTORE_EXTRACTED_BYTES;
+    this.getAvailableDiskBytes = options.getAvailableDiskBytes ?? defaultAvailableDiskBytes;
+    this.orphanMaxAgeMs = options.orphanMaxAgeMs ?? DEFAULT_ORPHAN_MAX_AGE_MS;
+  }
+
+  async initRestore(options: {
+    readonly root: string;
+    readonly hasProject: boolean;
+    readonly runningTaskKind: 'build' | 'publish' | null;
+    readonly body: unknown;
+  }): Promise<ServiceResult<BackupRestoreInitPayload>> {
+    if (options.runningTaskKind !== null) {
+      return failureOf({ errorKind: 'locked', lock: null, lockReadable: false });
+    }
+    if (typeof options.body !== 'object' || options.body === null || Array.isArray(options.body)) {
+      return usageFailureOf('body', 'object', typeof options.body);
+    }
+    const rec = options.body as Record<string, unknown>;
+    const fileName = rec['fileName'];
+    const bytes = rec['bytes'];
+    const totalChunks = rec['totalChunks'];
+    const chunkSize = rec['chunkSize'];
+    const sha256 = rec['sha256'];
+    const confirmReplace = rec['confirmReplace'];
+
+    if (typeof fileName !== 'string' || !isSafeSingleFileName(fileName)) {
+      return usageFailureOf(
+        'fileName',
+        '安全的备份文件名（不含路径分隔符）',
+        describeUnknownValue(fileName),
+      );
+    }
+    if (!isAllowedBackupFileName(fileName)) {
+      return usageFailureOf('fileName', '仅支持 .tar.gz / .tgz 备份归档', fileName);
+    }
+    if (typeof bytes !== 'number' || !Number.isInteger(bytes) || bytes < 1) {
+      return usageFailureOf('bytes', '正整数字节数', describeUnknownValue(bytes));
+    }
+    if (bytes > this.maxRestoreArchiveBytes) {
+      return failureOf({
+        errorKind: 'precondition',
+        precondition: { reason: 'file-too-large' },
+      });
+    }
+    if (
+      typeof chunkSize !== 'number' ||
+      !Number.isInteger(chunkSize) ||
+      chunkSize < 1 ||
+      chunkSize > RESTORE_CHUNK_SIZE
+    ) {
+      return usageFailureOf(
+        'chunkSize',
+        `1..${String(RESTORE_CHUNK_SIZE)} 之间的整数`,
+        describeUnknownValue(chunkSize),
+      );
+    }
+    const expectedTotalChunks = Math.ceil(bytes / chunkSize);
+    if (
+      typeof totalChunks !== 'number' ||
+      !Number.isInteger(totalChunks) ||
+      totalChunks !== expectedTotalChunks ||
+      totalChunks > MAX_TOTAL_CHUNKS
+    ) {
+      return usageFailureOf(
+        'totalChunks',
+        `${String(expectedTotalChunks)}（且不超过 ${String(MAX_TOTAL_CHUNKS)}）`,
+        describeUnknownValue(totalChunks),
+      );
+    }
+
+    let normalizedSha: string | undefined;
+    if (sha256 !== undefined) {
+      if (typeof sha256 !== 'string' || !SHA256_PATTERN.test(sha256)) {
+        return usageFailureOf('sha256', '64 位十六进制 SHA-256', describeUnknownValue(sha256));
+      }
+      normalizedSha = sha256.toLowerCase();
+    }
+
+    if (confirmReplace !== undefined && typeof confirmReplace !== 'boolean') {
+      return usageFailureOf(
+        'confirmReplace',
+        'boolean | undefined',
+        describeUnknownValue(confirmReplace),
+      );
+    }
+    if (options.hasProject && confirmReplace !== true) {
+      return failureOf({
+        errorKind: 'precondition',
+        precondition: { reason: 'confirm-replace-required' },
+      });
+    }
+
+    const baseDir = restoreUploadsDirPath(options.root);
+    const active = await inspectActiveSessionDirs(
+      baseDir,
+      (dir) => this.readSessionMeta(dir),
+      this.orphanMaxAgeMs,
+      this.options.now().getTime(),
+    );
+    if (active.count >= MAX_ACTIVE_RESTORE_SESSIONS) {
+      return failureOf({
+        errorKind: 'precondition',
+        precondition: { reason: 'upload-session-limit' },
+      });
+    }
+
+    await mkdir(options.root, { recursive: true });
+    let availableBytes: number;
+    try {
+      availableBytes = await this.getAvailableDiskBytes(options.root);
+    } catch (error) {
+      return ioFailure(error);
+    }
+    const minRequired = Math.max(bytes * 3, MIN_RESTORE_RESERVE_DISK_BYTES);
+    if (availableBytes - active.reservedBytes - bytes < minRequired) {
+      return failureOf({
+        errorKind: 'precondition',
+        precondition: { reason: 'insufficient-disk-space' },
+      });
+    }
+
+    const restoreId = randomBytes(16).toString('hex');
+    const nowMs = this.options.now().getTime();
+    const sessionDir = join(baseDir, restoreId);
+    await mkdir(sessionDir, { recursive: true });
+    const meta: RestoreSessionMeta = {
+      version: 1,
+      status: 'uploading',
+      restoreId,
+      fileName,
+      bytes,
+      chunkSize,
+      totalChunks,
+      ...(normalizedSha === undefined ? {} : { sha256: normalizedSha }),
+      createdAtMs: nowMs,
+      updatedAtMs: nowMs,
+    };
+    await writeJsonAtomic(join(sessionDir, 'meta.json'), meta);
+
+    return {
+      ok: true,
+      value: {
+        restoreId,
+        chunkSize,
+        maxConcurrency: RESTORE_MAX_CONCURRENCY,
+      },
+    };
+  }
+
+  async writeChunk(
+    root: string,
+    restoreId: string,
+    rawIndex: string,
+    req: IncomingMessage,
+  ): Promise<ChunkWriteOutcome> {
+    const sessionDir = join(restoreUploadsDirPath(root), restoreId);
+    return streamChunkToPartFile({
+      sessionId: restoreId,
+      rawIndex,
+      sessionDir,
+      readMeta: () => this.readSessionMeta(sessionDir),
+      committing: this.committing,
+      orphanMaxAgeMs: this.orphanMaxAgeMs,
+      nowMs: this.options.now().getTime(),
+      req,
+      notFoundFailure: restoreNotFoundFailure,
+    });
+  }
+
+  async commitRestore(options: {
+    readonly root: string;
+    readonly restoreId: string;
+    readonly body: unknown;
+    readonly service: StudioService;
+    readonly hub: EventHub;
+    readonly mutex: ServerLifecycleMutex;
+  }): Promise<ServiceResult<BackupRestoreCommitPayload>> {
+    let confirmReplace = false;
+    if (options.body !== undefined) {
+      if (
+        typeof options.body !== 'object' ||
+        options.body === null ||
+        Array.isArray(options.body)
+      ) {
+        return usageFailureOf('body', '{ confirmReplace?: boolean } 或省略', typeof options.body);
+      }
+      const rec = options.body as Record<string, unknown>;
+      for (const key of Object.keys(rec)) {
+        if (key !== 'confirmReplace') {
+          return usageFailureOf('body', '{ confirmReplace?: boolean }', key);
+        }
+      }
+      if (rec['confirmReplace'] !== undefined) {
+        if (typeof rec['confirmReplace'] !== 'boolean') {
+          return usageFailureOf(
+            'confirmReplace',
+            'boolean',
+            describeUnknownValue(rec['confirmReplace']),
+          );
+        }
+        confirmReplace = rec['confirmReplace'];
+      }
+    }
+
+    if (!UPLOAD_ID_PATTERN.test(options.restoreId)) {
+      return failureOf({
+        errorKind: 'precondition',
+        precondition: { reason: 'restore-not-found' },
+      });
+    }
+    if (this.committing.has(options.restoreId)) {
+      return failureOf({
+        errorKind: 'precondition',
+        precondition: { reason: 'restore-commit-in-progress' },
+      });
+    }
+
+    const sessionDir = join(restoreUploadsDirPath(options.root), options.restoreId);
+    const meta = await this.readSessionMeta(sessionDir);
+    if (meta === null) {
+      return failureOf({
+        errorKind: 'precondition',
+        precondition: { reason: 'restore-not-found' },
+      });
+    }
+
+    this.committing.add(options.restoreId);
+    try {
+      const verifiedParts = await verifyChunkPartsComplete(
+        sessionDir,
+        meta,
+        `restore:${options.restoreId}`,
+      );
+      if (!verifiedParts.ok) {
+        return verifiedParts;
+      }
+
+      const archivePath = join(sessionDir, 'archive.tar.gz');
+      const actualSha = await assembleChunksAndHash(sessionDir, meta.totalChunks, archivePath);
+      if (meta.sha256 !== undefined && actualSha !== meta.sha256) {
+        return failureOf({
+          errorKind: 'precondition',
+          precondition: { reason: 'sha256-mismatch' },
+        });
+      }
+
+      const stagedDir = join(sessionDir, 'staged');
+      let restoredFiles = 0;
+      try {
+        const extracted = await extractSafeTarGz(
+          archivePath,
+          stagedDir,
+          this.maxRestoreExtractedBytes,
+        );
+        restoredFiles = extracted.restoredFiles;
+      } catch (error) {
+        if (error instanceof RestoreValidationError) {
+          return failureOf({
+            errorKind: 'precondition',
+            precondition: { reason: error.reason },
+          });
+        }
+        return failureOf({
+          errorKind: 'precondition',
+          precondition: { reason: 'invalid-archive' },
+        });
+      }
+
+      // 预校验 staged 是否为合法 v2 摄影项目
+      const stagedProj = await readProjectDocument(stagedDir).catch(() => null);
+      if (stagedProj === null || !stagedProj.ok || stagedProj.value.kind !== 'v2') {
+        return failureOf({
+          errorKind: 'precondition',
+          precondition: { reason: 'invalid-archive' },
+        });
+      }
+      const stagedContentInfo = await stat(join(stagedDir, 'content')).catch(() => null);
+      if (stagedContentInfo === null || !stagedContentInfo.isDirectory()) {
+        return failureOf({
+          errorKind: 'precondition',
+          precondition: { reason: 'invalid-archive' },
+        });
+      }
+      const siteName = stagedProj.value.value.site.name;
+      const prevDir = join(sessionDir, 'prev');
+
+      return await options.mutex.run(async () => {
+        if (options.service.runningTaskKind !== null) {
+          return failureOf({ errorKind: 'locked', lock: null, lockReadable: false });
+        }
+
+        const hasExisting = (await isProjectRoot(options.root)) || options.service.root !== null;
+        if (hasExisting && !confirmReplace) {
+          return failureOf({
+            errorKind: 'precondition',
+            precondition: { reason: 'confirm-replace-required' },
+          });
+        }
+
+        await mkdir(options.root, { recursive: true });
+        const lockOptions = hasExisting
+          ? ({ waitSeconds: 0, purpose: 'block-project' } as const)
+          : ({ waitSeconds: 0 } as const);
+        const locked = await withWriteLock(
+          options.root,
+          { appVersion: options.service.appVersion },
+          lockOptions,
+          async (): Promise<ServiceResult<BackupRestoreCommitPayload>> => {
+            await mkdir(prevDir, { recursive: true });
+            const movedToPrev: string[] = [];
+
+            const rollbackSwap = async (): Promise<void> => {
+              const currentRootEntries = await readdir(options.root).catch(() => []);
+              for (const name of currentRootEntries) {
+                if (name === '.studio' || name === '.lock') {
+                  continue;
+                }
+                await rm(join(options.root, name), { recursive: true, force: true }).catch(
+                  () => undefined,
+                );
+              }
+              for (const prevName of movedToPrev) {
+                await renameWithRetry(join(prevDir, prevName), join(options.root, prevName)).catch(
+                  () => undefined,
+                );
+              }
+            };
+
+            try {
+              const rootEntries = await readdir(options.root).catch(() => []);
+              for (const entry of rootEntries) {
+                if (entry === '.studio' || entry === '.lock') {
+                  continue;
+                }
+                await renameWithRetry(join(options.root, entry), join(prevDir, entry));
+                movedToPrev.push(entry);
+              }
+
+              const stagedEntries = (await readdir(stagedDir)).filter(
+                (name) => name !== '.studio' && name !== '.lock',
+              );
+              stagedEntries.sort((a, b) =>
+                a === '.git' ? 1 : b === '.git' ? -1 : a.localeCompare(b, 'en'),
+              );
+              for (const entry of stagedEntries) {
+                await renameWithRetry(join(stagedDir, entry), join(options.root, entry));
+              }
+
+              await ensureProjectLayout(options.root);
+
+              const gitignorePath = join(options.root, '.gitignore');
+              if ((await stat(gitignorePath).catch(() => null)) === null) {
+                await writeFile(gitignorePath, DEFAULT_PROJECT_GITIGNORE, 'utf8');
+              }
+              const gitattributesPath = join(options.root, '.gitattributes');
+              if ((await stat(gitattributesPath).catch(() => null)) === null) {
+                await writeFile(gitattributesPath, DEFAULT_PROJECT_GITATTRIBUTES, 'utf8');
+              }
+
+              const gitDirInfo = await stat(join(options.root, '.git')).catch(() => null);
+              let gitRestored = gitDirInfo !== null && gitDirInfo.isDirectory();
+              let initializedGit = false;
+
+              if (!gitRestored) {
+                const initRes = await gitInit(options.root);
+                if (!initRes.ok) {
+                  throw new Error('git-init-failed');
+                }
+                const trackPaths: string[] = [];
+                for (const candidate of [
+                  'project.json',
+                  '.gitignore',
+                  '.gitattributes',
+                  'content',
+                  'blocks',
+                  '.agents',
+                ]) {
+                  if ((await stat(join(options.root, candidate)).catch(() => null)) !== null) {
+                    trackPaths.push(candidate);
+                  }
+                }
+                if (trackPaths.length > 0) {
+                  const commitMsg = formatCommitMessage({
+                    command: 'restore',
+                    summary: `从备份归档重建历史（${siteName}）`,
+                    details: { files: restoredFiles },
+                  });
+                  const commitRes = await gitCommit(options.root, {
+                    message: commitMsg,
+                    paths: trackPaths,
+                    identity: APP_GIT_IDENTITY,
+                  });
+                  if (!commitRes.ok) {
+                    throw new Error('git-commit-failed');
+                  }
+                }
+                initializedGit = true;
+                gitRestored = false;
+              }
+
+              const opened = await options.service.open(options.root);
+              if (!opened.ok) {
+                await rollbackSwap();
+                return opened;
+              }
+
+              const restoredAt = options.service.kernelDeps.now().toISOString();
+              return {
+                ok: true,
+                value: {
+                  siteName,
+                  restoredFiles,
+                  gitRestored,
+                  initializedGit,
+                  restoredAt,
+                },
+              };
+            } catch (error) {
+              await rollbackSwap();
+              return ioFailure(error);
+            }
+          },
+        );
+
+        if (!locked.ok) {
+          return failureOf(locked.failure);
+        }
+        const inner = locked.value;
+        if (!inner.ok) {
+          return inner;
+        }
+
+        if (options.service.backgroundDerivation) {
+          const assets = await readImportedAssetsForDerivation(options.root);
+          if (assets.length > 0) {
+            scheduleVariantCompletion(options.root, assets);
+          }
+        }
+        options.service.bumpRevision();
+        options.hub.broadcast({ type: 'file.changed', path: 'project.json' });
+        return inner;
+      });
+    } finally {
+      await rm(sessionDir, { recursive: true, force: true }).catch(() => undefined);
+      this.committing.delete(options.restoreId);
+    }
+  }
+
+  /** 清理超过 24 小时的孤儿备份恢复会话目录。 */
+  async cleanupOrphans(root: string): Promise<number> {
+    return cleanupExpiredSessionDirs(
+      restoreUploadsDirPath(root),
+      this.committing,
+      (dir) => this.readSessionMeta(dir),
+      this.orphanMaxAgeMs,
+      this.options.now().getTime(),
+    );
+  }
+
+  private async readSessionMeta(sessionDir: string): Promise<RestoreSessionMeta | null> {
+    const raw = await readJsonObject(join(sessionDir, 'meta.json'));
+    return isRestoreSessionMeta(raw) ? raw : null;
+  }
+}

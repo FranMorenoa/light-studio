@@ -4,7 +4,7 @@
 
 1. **同域独立路径 `/admin/`**：公开摄影站 `/` 由 Nginx 直接只读托管，后台与接口通过 `/admin/` 与 `/api/` 转发到 Studio 容器；
 2. **首次网页引导设密**：首次启动通过 `/api/auth/setup` 校验一次性 `PSB_SETUP_CODE` 设置站长密码；
-3. **保留最近 3 版 + 单图 100 MiB 上限**：发布自动经 `staging -> verify -> atomic symlink swap` 更新 `PSB_WEB_ROOT/current`，支持瞬间回退上一版。
+3. **保留最近 3 版 + 单图 100 MiB 上限 + 开箱即用**：发布自动经 `staging -> verify -> atomic symlink swap` 更新 `PSB_WEB_ROOT/current`，支持瞬间回退上一版；挂载空数据卷也可直接启动，随后在 `/admin/` 网页选搭配建站或上传 `.tar.gz` 备份包恢复迁移。
 
 ## 文件清单
 
@@ -25,13 +25,13 @@ cp deploy/.env.example deploy/.env
 
 2. 替换 [nginx.conf](nginx.conf) 中的 `photos.example.com` 域名，并将 TLS 证书放到 `deploy/certs/`（或改用 [Caddyfile.example](Caddyfile.example)）。
 
-3. 确保项目数据卷中已有初始化完成的摄影项目（包含 `project.json`），然后启动服务：
+3. 项目数据卷留空或放入既有项目均可（空目录会由网页向导自动建站或支持上传 `.tar.gz` 恢复），直接启动服务：
 
 ```bash
 docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
 ```
 
-4. 浏览器打开 `https://<你的域名>/admin/`，输入 `PSB_SETUP_CODE` 与站长密码完成初始化（初始化成功后 `/api/auth/setup` 永久关闭）。
+4. 浏览器打开 `https://<你的域名>/admin/`，输入 `PSB_SETUP_CODE` 与站长密码（若项目目录为空，可同一屏选择官方搭配直接建站，或仅先设密再从 `.tar.gz` 备份包恢复；口令初始化成功后 `/api/auth/setup` 永久关闭）。
 
 ## SSH 口令管理（初始化与重置）
 
@@ -56,7 +56,8 @@ docker compose -f deploy/docker-compose.yml exec psb-studio \
 node apps/studio/scripts/server-password.mjs hash-password
 ```
 
-## 日常运维：回退与搬迁
+## 日常运维：回退、备份与在线恢复
 
-- **瞬间回退上一版本**：调用 `POST /api/publish/rollback`（可选传 `{ "targetPublishId": "..." }`），在最近保留的 `PSB_KEEP_RELEASES`（默认 3）版间原子切换 `current` 软链接，无需重建。
-- **完整项目搬迁备份**：调用 `POST /api/backup/archive` 直接流式下载 `psb-project-backup-<stamp>.tar.gz`（含 `project.json`、`content/`、`assets/originals/`、`.git/`、`blocks/`，不含 `.studio/`、`.lock`、`dist/`、`exports/`），可随时迁回 Windows 桌面版或新服务器。
+- **瞬间回退上一版本**：在发布面板或调用 `POST /api/publish/rollback`（可选传 `{ "targetPublishId": "..." }`），在最近保留的 `PSB_KEEP_RELEASES`（默认 3）版间原子切换 `current` 软链接，无需重建。
+- **完整项目备份导出**：在后台「设置」页点击下载备份，或调用 `POST /api/backup/archive` 流式下载 `psb-project-backup-<stamp>.tar.gz`（含 `project.json`、`content/`、`assets/originals/`、`.git/`、`blocks/`，不含 `.studio/`、`.lock`、`dist/`、`exports/`），可随时迁回 Windows 桌面版或新服务器。
+- **从 `.tar.gz` 在线恢复/迁移**：既可在空服务器登录引导页上传备份包冷启动恢复，也可在「设置」页勾选覆盖确认后经 3 步 4 MiB 分片接口（`/api/backup/restore/*`）安全恢复；过程自动跳过并保护 `.studio/`（登录密码与当前会话不受影响）、校验合法 v2 结构并阻止路径穿越，若归档不含 `.git/` 还会自动重建初始提交并在后台补全预览派生图。

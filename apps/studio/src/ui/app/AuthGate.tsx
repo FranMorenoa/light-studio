@@ -10,15 +10,18 @@ import { FieldGroup, InlineAlert, SurfaceCard } from '@psb/ui-kit';
 
 import type { StudioClient } from '../data/client.js';
 import type { ApiFailure } from '../data/types.js';
-import { interpolate, messages } from './messages.js';
+import { errorKindLabels, interpolate, messages } from './messages.js';
+import type { StarterTemplateId } from './onboarding-helpers.js';
+import { StarterTemplatePicker } from './StarterTemplatePicker.js';
 
 export interface AuthGateProps {
   readonly client: StudioClient;
   readonly initialized: boolean;
+  readonly projectInitialized?: boolean;
   readonly setupCodeRequired: boolean;
   readonly initialLockRetryAfterSec?: number;
   readonly sessionExpired?: boolean;
-  readonly onAuthenticated: () => void;
+  readonly onAuthenticated: (outcome?: Readonly<{ projectInitialized?: boolean }>) => void;
 }
 
 type GateAlert =
@@ -29,6 +32,11 @@ type GateAlert =
 
 export function AuthGate(props: AuthGateProps): ReactElement {
   const text = messages.auth;
+  const needsSiteSetup = !props.initialized && props.projectInitialized === false;
+  const [setupMode, setSetupMode] = useState<'create' | 'password-only'>('create');
+  const [siteName, setSiteName] = useState(text.siteNameDefault);
+  const [siteAuthor, setSiteAuthor] = useState('');
+  const [siteTemplate, setSiteTemplate] = useState<StarterTemplateId>('photography-portfolio');
   const [setupCode, setSetupCode] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -73,6 +81,10 @@ export function AuthGate(props: AuthGateProps): ReactElement {
       setAlert({ kind: 'error', text: text.alreadyInitialized });
       return;
     }
+    if (reason === 'project-already-initialized') {
+      setAlert({ kind: 'error', text: messages.onboarding.alreadyInitialized });
+      return;
+    }
     if (reason === 'auth-not-initialized') {
       setAlert({ kind: 'error', text: text.notInitialized });
       return;
@@ -81,7 +93,15 @@ export function AuthGate(props: AuthGateProps): ReactElement {
       setAlert({ kind: 'error', text: text.invalidCredentials });
       return;
     }
-    setAlert({ kind: 'error', text: text.failedFallback });
+    if (reason === 'target-not-empty') {
+      setAlert({ kind: 'error', text: text.targetNotEmpty });
+      return;
+    }
+    if (failure.errorKind === 'usage' && failure.usage?.arg === 'name') {
+      setAlert({ kind: 'error', text: text.siteNameRequired });
+      return;
+    }
+    setAlert({ kind: 'error', text: errorKindLabels[failure.errorKind] ?? text.failedFallback });
   };
 
   const submitSetup = (event: FormEvent<HTMLFormElement>): void => {
@@ -101,12 +121,28 @@ export function AuthGate(props: AuthGateProps): ReactElement {
       setAlert({ kind: 'error', text: text.passwordMismatch });
       return;
     }
+    const createSiteOnSetup = needsSiteSetup && setupMode === 'create';
+    const trimmedSiteName = siteName.trim();
+    if (createSiteOnSetup && trimmedSiteName.length === 0) {
+      setAlert({ kind: 'error', text: text.siteNameRequired });
+      return;
+    }
+    const trimmedAuthor = siteAuthor.trim();
     setSubmitting(true);
     setAlert(null);
     void props.client
       .authSetup({
         password,
         ...(props.setupCodeRequired ? { setupCode: setupCode.trim() } : {}),
+        ...(createSiteOnSetup
+          ? {
+              siteInit: {
+                name: trimmedSiteName,
+                ...(trimmedAuthor.length > 0 ? { author: trimmedAuthor } : {}),
+                siteTemplate,
+              },
+            }
+          : {}),
       })
       .then((result) => {
         setSubmitting(false);
@@ -114,7 +150,11 @@ export function AuthGate(props: AuthGateProps): ReactElement {
           setPassword('');
           setConfirmPassword('');
           setSetupCode('');
-          props.onAuthenticated();
+          props.onAuthenticated(
+            props.projectInitialized === false
+              ? { projectInitialized: createSiteOnSetup }
+              : undefined,
+          );
           return;
         }
         handleFailure(result);
@@ -177,12 +217,48 @@ export function AuthGate(props: AuthGateProps): ReactElement {
     );
 
   if (!props.initialized) {
+    const createSiteOnSetup = needsSiteSetup && setupMode === 'create';
     return (
       <div className="psb-auth-gate" data-psb="auth-setup-gate">
-        <div className="psb-auth-card">
-          <SurfaceCard title={text.setupTitle} description={text.setupDescription}>
+        <div className={needsSiteSetup ? 'psb-auth-card psb-auth-card--wide' : 'psb-auth-card'}>
+          <SurfaceCard
+            description={needsSiteSetup ? text.setupDescriptionWithSite : text.setupDescription}
+            title={needsSiteSetup ? text.setupTitleWithSite : text.setupTitle}
+          >
             <form className="psb-auth-form" onSubmit={submitSetup}>
               {alertNode}
+              {needsSiteSetup ? (
+                <div className="psb-auth-mode-tabs" role="group">
+                  <button
+                    aria-pressed={setupMode === 'create'}
+                    className="psb-button psb-button--secondary psb-mode-tab"
+                    data-active={setupMode === 'create' ? 'true' : 'false'}
+                    data-psb="auth-setup-mode-create"
+                    disabled={submitting}
+                    onClick={() => {
+                      setSetupMode('create');
+                      setAlert(null);
+                    }}
+                    type="button"
+                  >
+                    {text.setupModeCreate}
+                  </button>
+                  <button
+                    aria-pressed={setupMode === 'password-only'}
+                    className="psb-button psb-button--secondary psb-mode-tab"
+                    data-active={setupMode === 'password-only' ? 'true' : 'false'}
+                    data-psb="auth-setup-mode-password-only"
+                    disabled={submitting}
+                    onClick={() => {
+                      setSetupMode('password-only');
+                      setAlert(null);
+                    }}
+                    type="button"
+                  >
+                    {text.setupModePasswordOnly}
+                  </button>
+                </div>
+              ) : null}
               {props.setupCodeRequired ? (
                 <FieldGroup htmlFor="psb-auth-setup-code" label={text.setupCodeLabel} required>
                   <input
@@ -199,45 +275,93 @@ export function AuthGate(props: AuthGateProps): ReactElement {
                   />
                 </FieldGroup>
               ) : null}
-              <FieldGroup htmlFor="psb-auth-setup-password" label={text.passwordLabel} required>
-                <input
-                  autoComplete="new-password"
-                  className="psb-input"
-                  data-psb="auth-setup-password"
-                  id="psb-auth-setup-password"
-                  onChange={(event) => {
-                    setPassword(event.target.value);
-                  }}
-                  placeholder={text.passwordPlaceholder}
-                  type="password"
-                  value={password}
-                />
-              </FieldGroup>
-              <FieldGroup
-                htmlFor="psb-auth-setup-confirm"
-                label={text.confirmPasswordLabel}
-                required
-              >
-                <input
-                  autoComplete="new-password"
-                  className="psb-input"
-                  data-psb="auth-setup-confirm"
-                  id="psb-auth-setup-confirm"
-                  onChange={(event) => {
-                    setConfirmPassword(event.target.value);
-                  }}
-                  placeholder={text.confirmPasswordPlaceholder}
-                  type="password"
-                  value={confirmPassword}
-                />
-              </FieldGroup>
+              <div className={needsSiteSetup ? 'psb-auth-two-cols' : undefined}>
+                <FieldGroup htmlFor="psb-auth-setup-password" label={text.passwordLabel} required>
+                  <input
+                    autoComplete="new-password"
+                    className="psb-input"
+                    data-psb="auth-setup-password"
+                    id="psb-auth-setup-password"
+                    onChange={(event) => {
+                      setPassword(event.target.value);
+                    }}
+                    placeholder={text.passwordPlaceholder}
+                    type="password"
+                    value={password}
+                  />
+                </FieldGroup>
+                <FieldGroup
+                  htmlFor="psb-auth-setup-confirm"
+                  label={text.confirmPasswordLabel}
+                  required
+                >
+                  <input
+                    autoComplete="new-password"
+                    className="psb-input"
+                    data-psb="auth-setup-confirm"
+                    id="psb-auth-setup-confirm"
+                    onChange={(event) => {
+                      setConfirmPassword(event.target.value);
+                    }}
+                    placeholder={text.confirmPasswordPlaceholder}
+                    type="password"
+                    value={confirmPassword}
+                  />
+                </FieldGroup>
+              </div>
+              {createSiteOnSetup ? (
+                <>
+                  <div className="psb-auth-two-cols">
+                    <FieldGroup htmlFor="psb-auth-site-name" label={text.siteNameLabel} required>
+                      <input
+                        className="psb-input"
+                        data-psb="auth-site-name"
+                        disabled={submitting}
+                        id="psb-auth-site-name"
+                        onChange={(event) => {
+                          setSiteName(event.target.value);
+                        }}
+                        placeholder={text.siteNamePlaceholder}
+                        type="text"
+                        value={siteName}
+                      />
+                    </FieldGroup>
+                    <FieldGroup htmlFor="psb-auth-site-author" label={text.siteAuthorLabel}>
+                      <input
+                        className="psb-input"
+                        data-psb="auth-site-author"
+                        disabled={submitting}
+                        id="psb-auth-site-author"
+                        onChange={(event) => {
+                          setSiteAuthor(event.target.value);
+                        }}
+                        placeholder={text.siteAuthorPlaceholder}
+                        type="text"
+                        value={siteAuthor}
+                      />
+                    </FieldGroup>
+                  </div>
+                  <FieldGroup label={text.starterTemplateLabel}>
+                    <StarterTemplatePicker
+                      disabled={submitting}
+                      groupId="auth-starter-template-picker"
+                      onChange={setSiteTemplate}
+                      value={siteTemplate}
+                    />
+                  </FieldGroup>
+                </>
+              ) : null}
               <button
                 className="psb-button psb-button--primary"
                 data-psb="auth-setup-submit"
                 disabled={submitting}
                 type="submit"
               >
-                {submitting ? text.setupSubmitting : text.setupSubmit}
+                {submitting
+                  ? text.setupSubmitting
+                  : createSiteOnSetup
+                    ? text.setupCreateSubmit
+                    : text.setupSubmit}
               </button>
             </form>
           </SurfaceCard>

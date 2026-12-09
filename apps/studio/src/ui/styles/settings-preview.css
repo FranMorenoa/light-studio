@@ -121,6 +121,52 @@
   border-radius: var(--psb-radius-sm);
 }
 
+.psb-restore-section {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--psb-line-soft);
+}
+
+.psb-restore-heading {
+  margin: 0;
+  color: var(--psb-text);
+  font-size: var(--psb-text-compact);
+  font-weight: var(--psb-weight-medium);
+}
+
+.psb-restore-picker-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.psb-file-trigger {
+  position: relative;
+  overflow: hidden;
+}
+
+.psb-sr-file-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.psb-restore-filename {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--psb-text-muted);
+  font-family: var(--psb-font-mono);
+  font-size: var(--psb-text-note);
+}
+
 .psb-fact-list {
   display: grid;
   gap: 0;

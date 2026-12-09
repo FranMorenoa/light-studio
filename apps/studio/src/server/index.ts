@@ -11,15 +11,18 @@
 
 import { createServer, type Server } from 'node:http';
 import { createRequire } from 'node:module';
+import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 import { createUlid } from '@psb/skill-cli';
 
 import { generateToken, writeSessionFile } from './auth.js';
+import { BackupRestoreManager } from './backup-restore.js';
 import { sendEnvelope } from './http.js';
 import { MediaSession } from './media.js';
 import { handleRequest, type RouterDeps } from './routes.js';
 import { ServerAuthManager } from './server-auth.js';
+import { inspectServerProjectDir, ServerLifecycleMutex } from './server-init.js';
 import { SERVICE_APP_VERSION, StudioService } from './state.js';
 import { normalizeUiBasePrefix } from './static.js';
 import { EventHub, TaskRunner } from './tasks.js';
@@ -114,6 +117,26 @@ export async function createStudioServer(options: StudioServerOptions): Promise<
         })
       : undefined;
 
+  const backupRestoreManager =
+    runtimeMode === 'server'
+      ? new BackupRestoreManager({
+          now,
+          ...(options.maxRestoreArchiveBytes === undefined
+            ? {}
+            : { maxRestoreArchiveBytes: options.maxRestoreArchiveBytes }),
+          ...(options.maxRestoreExtractedBytes === undefined
+            ? {}
+            : { maxRestoreExtractedBytes: options.maxRestoreExtractedBytes }),
+          ...(options.getAvailableDiskBytes === undefined
+            ? {}
+            : { getAvailableDiskBytes: options.getAvailableDiskBytes }),
+          ...(options.orphanMaxAgeMs === undefined
+            ? {}
+            : { orphanMaxAgeMs: options.orphanMaxAgeMs }),
+        })
+      : undefined;
+  const lifecycleMutex = new ServerLifecycleMutex();
+
   const hub = new EventHub();
   const media = new MediaSession();
   const watcher = new ProjectWatcher((path) => {
@@ -153,13 +176,28 @@ export async function createStudioServer(options: StudioServerOptions): Promise<
   });
 
   if (runtimeMode === 'server') {
-    // server 模式启动即内部打开并钉死唯一项目根目录（ADR-0097）。
-    const opened = await service.open(root);
-    if (!opened.ok) {
-      throw new Error(`自托管模式打开项目失败（${root}）：${opened.errorKind}`);
+    const dirState = await inspectServerProjectDir(root);
+    if (dirState === 'file') {
+      throw new Error(`自托管根目录指向普通文件，无法启动：${root}`);
+    }
+    if (dirState === 'non-empty') {
+      throw new Error(`自托管根目录非空且缺少 project.json，拒绝启动：${root}`);
+    }
+    if (dirState === 'project') {
+      // 已有站点：启动即内部打开并钉死唯一项目根目录（ADR-0097）。
+      const opened = await service.open(root);
+      if (!opened.ok) {
+        throw new Error(`自托管模式打开项目失败（${root}）：${opened.errorKind}`);
+      }
+    } else {
+      // 空目录或仅含 `.studio`：允许进入首次建站向导或备份恢复流程。
+      await mkdir(root, { recursive: true });
     }
     if (uploadManager !== undefined) {
       await uploadManager.cleanupOrphans(root);
+    }
+    if (backupRestoreManager !== undefined) {
+      await backupRestoreManager.cleanupOrphans(root);
     }
   }
 
@@ -178,9 +216,12 @@ export async function createStudioServer(options: StudioServerOptions): Promise<
       authMode,
       uiBasePrefix,
       releaseLinkAdapter,
+      pinnedProjectRoot: root,
+      lifecycleMutex,
       ...(options.adminOrigin === undefined ? {} : { adminOrigin: options.adminOrigin }),
       ...(serverAuth === undefined ? {} : { serverAuth }),
       ...(uploadManager === undefined ? {} : { uploadManager }),
+      ...(backupRestoreManager === undefined ? {} : { backupRestoreManager }),
       ...(webRoot === undefined ? {} : { webRoot }),
       ...(uiDir === undefined ? {} : { uiDir }),
     };
@@ -210,10 +251,18 @@ export async function createStudioServer(options: StudioServerOptions): Promise<
   watcher.start(root);
 
   let orphanTimer: NodeJS.Timeout | null = null;
-  if (runtimeMode === 'server' && uploadManager !== undefined) {
+  if (
+    runtimeMode === 'server' &&
+    (uploadManager !== undefined || backupRestoreManager !== undefined)
+  ) {
     const intervalMs = options.orphanCleanupIntervalMs ?? DEFAULT_ORPHAN_CLEANUP_INTERVAL_MS;
     orphanTimer = setInterval(() => {
-      void uploadManager.cleanupOrphans(root).catch(() => undefined);
+      if (uploadManager !== undefined) {
+        void uploadManager.cleanupOrphans(root).catch(() => undefined);
+      }
+      if (backupRestoreManager !== undefined) {
+        void backupRestoreManager.cleanupOrphans(root).catch(() => undefined);
+      }
     }, intervalMs);
     orphanTimer.unref();
   }

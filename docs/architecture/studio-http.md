@@ -115,7 +115,8 @@
 
 ### 6.1 运行模式、入口前缀与会话门卫
 
-- **服务配置选项（`StudioServerOptions`）**：扩展可选字段 `runtimeMode?: 'desktop' | 'server'`、`authMode?: 'desktop-token' | 'server-session'`、`adminOrigin?: string`、`uiBasePrefix?: string`（默认 `/admin/`）、`webRoot?: string`、`keepReleases?: number`（默认 `3`）、`maxUploadFileBytes?: number`（默认 `104857600` 即 `100 MiB`）、`maxStorageBytes?: number`、`setupCode?: string`。
+- **服务配置选项（`StudioServerOptions`）**：扩展可选字段 `runtimeMode?: 'desktop' | 'server'`、`authMode?: 'desktop-token' | 'server-session'`、`adminOrigin?: string`、`uiBasePrefix?: string`（默认 `/admin/`）、`webRoot?: string`、`keepReleases?: number`（默认 `3`）、`maxUploadFileBytes?: number`（默认 `104857600` 即 `100 MiB`）、`maxStorageBytes?: number`、`maxRestoreArchiveBytes?: number`（默认 `536870912` 即 `512 MiB`）、`maxRestoreExtractedBytes?: number`（默认 `2147483648` 即 `2 GiB`）、`setupCode?: string`。
+- **空目录冷启动探测**：在 `runtimeMode === 'server'` 下，若 `PSB_PROJECT_ROOT` 尚不存在、为空目录或仅含 `.studio/`（尚未建站），服务端允许正常启动并将 `service.root` 保持 `null`（`/api/auth/status` 返回 `projectInitialized: false`），等待站长在浏览器 `/admin/` 引导建站或上传 `.tar.gz` 备份包恢复；若目录指向普通文件或非空杂乱目录（非合法项目且存在 `.studio/` 以外的条目），仍明确拒绝启动并退出。
 - **同域路径与代理**：Node 进程仍绑定 `127.0.0.1`（或容器私有桥接），由 Nginx/Caddy 负责 HTTPS 终结与将 `/` 指向 `PSB_WEB_ROOT/current`，同时将 `location ^~ /admin/` 与 `location ^~ /api/` 透传至 Studio 服务；启动即钉死单一 `PSB_PROJECT_ROOT`。
 - **会话与来源校验（`server-session`）**：除 `/api/health`、`GET /api/auth/status`、`POST /api/auth/setup`、`POST /api/auth/login` 豁免白名单外，其余 `/api/*`（含 `/api/preview/*`、`/api/events`、`/api/asset/*`）均校验 `HttpOnly; SameSite=Lax`（公网 HTTPS 附 `Secure`）签名 Cookie `psb_session`，缺失或已吊销返回 `401 { ok: false, errorKind: 'precondition', reason: 'session' }`；跨站 `Sec-Fetch-Site === 'cross-site'` 或 `Origin` 不在 `PSB_ADMIN_ORIGIN` 白名单返回 `403 { ok: false, errorKind: 'precondition', reason: 'origin' }`。
 
@@ -123,15 +124,19 @@
 
 | 方法 | 路径 | 请求 | 成功载荷 / 语义 |
 | --- | --- | --- | --- |
-| `GET` | `/api/auth/status` | — | `{ runtimeMode, authMode, initialized, authenticated, setupCodeRequired, lockRetryAfterSec? }` |
-| `POST` | `/api/auth/setup` | `{ password: string, setupCode?: string }` | `{ authenticated: true }`（仅 `.studio/auth.json` 未初始化且未预设口令哈希时一次性有效，校验 `setupCode` 后用 `scryptSync` 写入权限 `0600` 的 `.studio/auth.json` 并签发 Cookie；已初始化后永久拒绝） |
+| `GET` | `/api/auth/status` | — | `{ runtimeMode, authMode, initialized, projectInitialized?, authenticated, setupCodeRequired, lockRetryAfterSec? }`（`runtimeMode === 'server'` 时附带 `projectInitialized: boolean`，桌面模式省略以保持既有契约） |
+| `POST` | `/api/auth/setup` | `{ password: string, setupCode?: string, siteInit?: { name, author?, siteTemplate? } }` | `{ authenticated: true }`（仅 `.studio/auth.json` 未初始化且未预设口令哈希时一次性有效；若携带 `siteInit`，在写 `.studio/auth.json` 之前先于隔离 staging 执行 `runInit` 原子建站并提交 Git 首提交，失败则不写入口令凭证；成功后签发 Cookie，已初始化后永久拒绝） |
 | `POST` | `/api/auth/login` | `{ password: string }` | `{ authenticated: true }`（校验可信 `X-Real-IP`：单 IP 连续失败 `5` 次或全局连续失败 `15` 次均锁定 `15` 分钟，触发限流返回 `lockRetryAfterSec`；比对使用 `crypto.timingSafeEqual`） |
 | `POST` | `/api/auth/logout` | `{}` | `{ authenticated: false }`（立即吊销服务端会话并下发 `Max-Age=0` 清除 `psb_session`） |
+| `POST` | `/api/server/init-site` | `{ name: string, author?: string, siteTemplate?: string }` | `{ root, siteName, siteTemplate, createdCount }`（已登录后在空目录或仅含 `.studio/` 的目录下用官方搭配建站并自动 `open`；`siteTemplate` 白名单含 6 套官方整站搭配与 `blank`；目录已含站点回 `project-already-initialized`，非空杂乱回 `target-not-empty`） |
 | `POST` | `/api/upload/init` | `{ fileName, bytes, mime, totalChunks, chunkSize, sha256? }` | `{ status?: 'ready', uploadId, chunkSize, maxConcurrency }` 或 `{ status: 'duplicate', existingAssetId }`（校验允许扩展名/MIME、默认单文件上限 `100 MiB`、存储配额与空间余量，创建 `.studio/uploads/<uploadId>/meta.json`） |
 | `PUT` | `/api/upload/:uploadId/chunk/:index` | 二进制分片流（`application/octet-stream`） | `{ index, bytes }`（经独立四重 CSRF 守卫 `respondBinaryChunkWrite`：`PUT` 非简单方法 + `Sec-Fetch-Site` 为 `same-origin`/`none` + `Origin` 严格匹配 `PSB_ADMIN_ORIGIN` + 有效会话与活跃 `uploadId`；流式写盘，严禁整图入内存） |
 | `POST` | `/api/upload/:uploadId/commit` | `{ createWorks?: boolean }` | `{ assetId, sha256, originalPath, workId }`（`workId: string \| null`；核验全部分片与 `sha256`，经 `@psb/media` `readImageMeta` 真解码与 `exifr` 提取后在 `.lock` 内走标准 `applyImport` 入库并触发后台派生，无论成败清理临时分片目录） |
 | `POST` | `/api/publish/rollback` | `{ targetPublishId?: string }` | `{ publishId, previousPublishId, rolledBackAt, retainedReleases }`（`previousPublishId: string \| null`、`retainedReleases: string[]`；原子切换 `PSB_WEB_ROOT/current` 至保留的最近 `K` 版历史之一，默认 `K=3`） |
 | `POST` | `/api/backup/archive` | `{ includeGit?: boolean }` | 流式下载 `.tar.gz`（`Content-Disposition: attachment; filename="psb-project-backup-<stamp>.tar.gz"`，元信息投影 `BackupArchivePayload = { fileName, bytes, createdAt }`；包含完整项目目录 `project.json`、`content/`、`assets/originals/`、`.git/`、`blocks/`；与仅打包 `dist/` 的 `POST /api/export` 严格区分） |
+| `POST` | `/api/backup/restore/init` | `{ fileName, bytes, totalChunks, chunkSize, sha256?, confirmReplace? }` | `{ restoreId, chunkSize, maxConcurrency }`（校验压缩包上限、磁盘可用空间与既有项目覆盖确认门 `confirm-replace-required`，于 `.studio/restore-uploads/<restoreId>/` 建分片会话） |
+| `PUT` | `/api/backup/restore/:restoreId/chunk/:index` | 二进制分片流（`application/octet-stream`） | `{ index, bytes }`（同走 `respondBinaryChunkWrite` 四重 CSRF 守卫，4 MiB 默认分片可安全穿过 Nginx `client_max_body_size 16m` 限制） |
+| `POST` | `/api/backup/restore/:restoreId/commit` | `{ confirmReplace?: boolean }` | `{ siteName, restoredFiles, gitRestored, initializedGit, restoredAt }`（校验全部分片与 `sha256`，流式 `gunzip` + 纯 JS POSIX/PAX/GNU-LongName ustar 解析；拒绝符号链接/硬链接/设备节点/路径穿越、仅放行白名单顶层条目并严禁触碰 `.studio/` 与 `.lock`、防压缩炸弹，校验归档内为合法 v2 项目后再于 `.lock` 内原子替换并保留 `.studio/auth.json` 与当前登录会话；若归档不含 `.git/` 则自动补写默认 `.gitignore`/`.gitattributes` 并新建 Git 首提交，同时在后台补全缺失的派生图） |
 
 ### 6.3 `server` 模式下显式禁用的 5 类桌面专属路由
 

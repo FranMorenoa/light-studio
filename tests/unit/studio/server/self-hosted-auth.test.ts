@@ -130,6 +130,7 @@ describe('自托管模式 ①：双模切换、/admin/ 托管、认证限流、H
       runtimeMode: 'server',
       authMode: 'server-session',
       initialized: false,
+      projectInitialized: true,
       authenticated: false,
       setupCodeRequired: true,
     });
