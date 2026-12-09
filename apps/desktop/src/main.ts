@@ -18,8 +18,9 @@
  * 点击唤回窗口。托盘与通知的失败一律只记日志，不阻断主流程。
  */
 import { existsSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
-import { basename, join, resolve } from 'node:path';
+import { copyFile, link, lstat, mkdtemp, readFile, readdir, rm, stat } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { basename, extname, join, resolve } from 'node:path';
 import type { ChildProcess } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -39,9 +40,14 @@ import {
   type OpenDialogOptions,
 } from 'electron';
 
-import { runCreateSite } from './create-project.js';
-import type { CreateSiteResult } from './create-project.js';
+import {
+  inspectNewSiteDirectoryInfo,
+  runCreateSite,
+  type CreateSiteResult,
+  type NewSiteDirectoryInspection,
+} from './create-project.js';
 import { createLauncherWindow } from './launcher-window.js';
+import { isAllowedBackupFileName, restoreProjectArchive } from './restore-project.js';
 
 import {
   isInside,
@@ -164,11 +170,21 @@ ipcMain.handle('psb:site:new-from-app', () => {
   showLauncher();
   return { ok: true };
 });
-// 首启启动页（W16 F1-03 / ADR-0088 D-245）：新建与打开是两个独立通道。
-ipcMain.handle('psb:site:create', (event, siteTemplate: unknown) =>
-  createSiteFromLauncher(event, siteTemplate),
+// 首启启动页（W16 F1-03 / ADR-0088 D-245 / 阶段 U2）：新建、目录预检、照片预选、备份恢复与打开。
+ipcMain.handle('psb:site:create', (event, payload: unknown) =>
+  createSiteFromLauncher(event, payload),
 );
-ipcMain.handle('psb:site:open', (event) => openSiteFromLauncher(event));
+ipcMain.handle('psb:site:open', (event, dirPath: unknown) => openSiteFromLauncher(event, dirPath));
+ipcMain.handle('psb:site:pick-new-dir', (event) => pickNewSiteDirectoryForLauncher(event));
+ipcMain.handle('psb:site:inspect-dir', (_event, dirPath: unknown) =>
+  inspectDirectoryForLauncher(dirPath),
+);
+ipcMain.handle('psb:site:pick-seed-files', (event) => pickSeedFilesForLauncher(event));
+ipcMain.handle('psb:site:pick-seed-dir', (event) => pickSeedDirectoryForLauncher(event));
+ipcMain.handle('psb:site:pick-backup', (event) => pickBackupArchiveForLauncher(event));
+ipcMain.handle('psb:site:restore', (event, payload: unknown) =>
+  restoreSiteFromLauncher(event, payload),
+);
 ipcMain.handle('psb:reveal', (_event, target: unknown) => revealInFolder(target));
 ipcMain.handle('psb:import:paths', (_event, paths: unknown) => resolveImportPathsForSession(paths));
 ipcMain.handle('psb:notify:build-done', () => notifyBuildDone());
@@ -460,24 +476,39 @@ export interface RecentProjectSummary {
   readonly root: string;
   readonly name: string;
   readonly openedAt: string;
+  readonly templateId?: string;
 }
 
-/** 读取最近站点并附带可读站点名称（project.json 中 site.name 优先，缺省回退目录名）。 */
+/** 读取最近站点并附带可读站点名称与当前风格家族 ID（project.json 优先，缺省回退目录名）。 */
 async function getRecentProjectsForUi(): Promise<RecentProjectSummary[]> {
   const valid = await readValidRecent();
   const summaries: RecentProjectSummary[] = [];
   for (const entry of valid) {
     let siteName = basename(entry.root);
+    let templateId: string | undefined;
     try {
       const raw = await readFile(join(entry.root, 'project.json'), 'utf8');
-      const parsed = JSON.parse(raw) as { site?: { name?: unknown } };
+      const parsed = JSON.parse(raw) as {
+        site?: { name?: unknown; styleFamily?: { id?: unknown } };
+      };
       if (typeof parsed.site?.name === 'string' && parsed.site.name.trim().length > 0) {
         siteName = parsed.site.name.trim();
+      }
+      if (
+        typeof parsed.site?.styleFamily?.id === 'string' &&
+        parsed.site.styleFamily.id.trim().length > 0
+      ) {
+        templateId = parsed.site.styleFamily.id.trim();
       }
     } catch {
       // 回退目录名
     }
-    summaries.push({ root: entry.root, name: siteName, openedAt: entry.openedAt });
+    summaries.push({
+      root: entry.root,
+      name: siteName,
+      openedAt: entry.openedAt,
+      ...(templateId !== undefined ? { templateId } : {}),
+    });
   }
   return summaries;
 }
@@ -542,17 +573,331 @@ function closeLauncher(): void {
   win?.destroy();
 }
 
+const SUPPORTED_PHOTO_EXTENSIONS = new Set([
+  '.jpg',
+  '.jpeg',
+  '.png',
+  '.webp',
+  '.tif',
+  '.tiff',
+  '.heic',
+  '.heif',
+  '.dng',
+  '.cr2',
+  '.cr3',
+  '.nef',
+  '.arw',
+  '.raf',
+  '.orf',
+  '.rw2',
+]);
+
+const PHOTO_DIALOG_EXTENSIONS = [
+  'jpg',
+  'jpeg',
+  'png',
+  'webp',
+  'tif',
+  'tiff',
+  'heic',
+  'heif',
+  'dng',
+  'cr2',
+  'cr3',
+  'nef',
+  'arw',
+  'raf',
+  'orf',
+  'rw2',
+];
+
+function isSupportedPhotoPath(filePath: string): boolean {
+  return SUPPORTED_PHOTO_EXTENSIONS.has(extname(filePath).toLowerCase());
+}
+
+async function countSupportedPhotosInDir(dirPath: string, limit: number = 5000): Promise<number> {
+  let count = 0;
+  const queue: string[] = [dirPath];
+  while (queue.length > 0 && count < limit) {
+    const current = queue.shift()!;
+    const entries = await readdir(current, { withFileTypes: true }).catch(() => []);
+    for (const entry of entries) {
+      if (entry.isSymbolicLink()) {
+        continue;
+      }
+      const abs = join(current, entry.name);
+      if (entry.isDirectory()) {
+        queue.push(abs);
+      } else if (entry.isFile() && isSupportedPhotoPath(entry.name)) {
+        count += 1;
+        if (count >= limit) {
+          break;
+        }
+      }
+    }
+  }
+  return count;
+}
+
+async function pickNewSiteDirectoryForLauncher(event: IpcMainInvokeEvent): Promise<
+  | { readonly canceled: true }
+  | {
+      readonly canceled: false;
+      readonly path: string;
+      readonly inspection: NewSiteDirectoryInspection;
+    }
+> {
+  const parent = BrowserWindow.fromWebContents(event.sender) ?? undefined;
+  const picked = await pickDirectory(parent, '新建站点：选择一个空文件夹');
+  if (picked === null) {
+    return { canceled: true };
+  }
+  const abs = resolve(picked);
+  const inspection = await inspectNewSiteDirectoryInfo(abs);
+  return { canceled: false, path: abs, inspection };
+}
+
+async function inspectDirectoryForLauncher(
+  rawDirPath: unknown,
+): Promise<{ readonly path: string; readonly inspection: NewSiteDirectoryInspection } | null> {
+  if (typeof rawDirPath !== 'string' || rawDirPath.trim().length === 0) {
+    return null;
+  }
+  const abs = resolve(rawDirPath.trim());
+  const inspection = await inspectNewSiteDirectoryInfo(abs);
+  return { path: abs, inspection };
+}
+
+async function pickSeedFilesForLauncher(event: IpcMainInvokeEvent): Promise<{
+  readonly canceled: boolean;
+  readonly files: ReadonlyArray<{
+    readonly path: string;
+    readonly name: string;
+    readonly bytes: number;
+  }>;
+}> {
+  let candidatePaths: string[];
+  const envOverride = process.env.PSB_DESKTOP_E2E_PICK_FILES;
+  if (envOverride === '__cancel__') {
+    return { canceled: true, files: [] };
+  }
+  if (envOverride !== undefined && envOverride.trim().length > 0) {
+    candidatePaths = envOverride
+      .split(';')
+      .map((item) => item.trim())
+      .filter((item) => item.length > 0);
+  } else {
+    const parent = BrowserWindow.fromWebContents(event.sender) ?? undefined;
+    const options: OpenDialogOptions = {
+      title: '添加首批照片文件（支持 JPG/PNG/WebP/TIFF/HEIC/RAW）',
+      properties: ['openFile', 'multiSelections'],
+      filters: [{ name: '摄影作品文件', extensions: PHOTO_DIALOG_EXTENSIONS }],
+    };
+    const res = await (parent === undefined
+      ? dialog.showOpenDialog(options)
+      : dialog.showOpenDialog(parent, options));
+    if (res.canceled || res.filePaths.length === 0) {
+      return { canceled: true, files: [] };
+    }
+    candidatePaths = res.filePaths;
+  }
+
+  const seen = new Set<string>();
+  const files: Array<{ readonly path: string; readonly name: string; readonly bytes: number }> = [];
+  for (const rawPath of candidatePaths) {
+    const abs = resolve(rawPath);
+    if (seen.has(abs) || !isSupportedPhotoPath(abs)) {
+      continue;
+    }
+    const info = await lstat(abs).catch(() => null);
+    if (info === null || info.isSymbolicLink() || !info.isFile()) {
+      continue;
+    }
+    seen.add(abs);
+    files.push({ path: abs, name: basename(abs), bytes: info.size });
+  }
+  return { canceled: files.length === 0, files };
+}
+
+async function pickSeedDirectoryForLauncher(
+  event: IpcMainInvokeEvent,
+): Promise<
+  | { readonly canceled: true }
+  | { readonly canceled: false; readonly path: string; readonly photoCount: number }
+> {
+  let picked: string | null;
+  const envOverride = process.env.PSB_DESKTOP_E2E_PICK_SEED_DIR;
+  if (envOverride === '__cancel__') {
+    return { canceled: true };
+  }
+  if (envOverride !== undefined && envOverride.trim().length > 0) {
+    picked = resolve(envOverride.trim());
+  } else {
+    const parent = BrowserWindow.fromWebContents(event.sender) ?? undefined;
+    const options: OpenDialogOptions = {
+      title: '选择包含首批照片的文件夹',
+      properties: ['openDirectory'],
+    };
+    const res = await (parent === undefined
+      ? dialog.showOpenDialog(options)
+      : dialog.showOpenDialog(parent, options));
+    const first = res.filePaths[0];
+    picked = res.canceled || first === undefined ? null : first;
+  }
+  if (picked === null) {
+    return { canceled: true };
+  }
+  const abs = resolve(picked);
+  const info = await stat(abs).catch(() => null);
+  if (info === null || !info.isDirectory()) {
+    return { canceled: true };
+  }
+  const photoCount = await countSupportedPhotosInDir(abs);
+  return { canceled: false, path: abs, photoCount };
+}
+
+async function pickBackupArchiveForLauncher(event: IpcMainInvokeEvent): Promise<
+  | { readonly canceled: true }
+  | {
+      readonly canceled: false;
+      readonly path: string;
+      readonly name: string;
+      readonly bytes: number;
+    }
+> {
+  let candidate: string | null;
+  const envOverride = process.env.PSB_DESKTOP_E2E_PICK_BACKUP;
+  if (envOverride === '__cancel__') {
+    return { canceled: true };
+  }
+  if (envOverride !== undefined && envOverride.trim().length > 0) {
+    candidate = resolve(envOverride.trim());
+  } else {
+    const parent = BrowserWindow.fromWebContents(event.sender) ?? undefined;
+    const options: OpenDialogOptions = {
+      title: '选择要恢复的站点备份包（.tar.gz / .tgz）',
+      properties: ['openFile'],
+      filters: [{ name: '站点备份压缩包 (.tar.gz / .tgz)', extensions: ['tar.gz', 'tgz', 'gz'] }],
+    };
+    const res = await (parent === undefined
+      ? dialog.showOpenDialog(options)
+      : dialog.showOpenDialog(parent, options));
+    const first = res.filePaths[0];
+    candidate = res.canceled || first === undefined ? null : first;
+  }
+  if (candidate === null) {
+    return { canceled: true };
+  }
+  const abs = resolve(candidate);
+  const info = await lstat(abs).catch(() => null);
+  if (info === null || info.isSymbolicLink() || !info.isFile()) {
+    return { canceled: true };
+  }
+  return { canceled: false, path: abs, name: basename(abs), bytes: info.size };
+}
+
+async function stageSeedFilesToTempDir(filePaths: readonly string[]): Promise<string | null> {
+  const validFiles: string[] = [];
+  for (const rawPath of filePaths) {
+    if (typeof rawPath !== 'string' || rawPath.trim().length === 0) {
+      continue;
+    }
+    const abs = resolve(rawPath);
+    if (!isSupportedPhotoPath(abs)) {
+      continue;
+    }
+    const info = await lstat(abs).catch(() => null);
+    if (info !== null && !info.isSymbolicLink() && info.isFile()) {
+      validFiles.push(abs);
+    }
+  }
+  if (validFiles.length === 0) {
+    return null;
+  }
+  const stageDir = await mkdtemp(join(tmpdir(), 'psb-seed-stage-'));
+  const usedNames = new Set<string>();
+  for (let i = 0; i < validFiles.length; i += 1) {
+    const src = validFiles[i]!;
+    let fileName = basename(src);
+    if (usedNames.has(fileName.toLowerCase())) {
+      fileName = `${String(i + 1)}-${fileName}`;
+    }
+    usedNames.add(fileName.toLowerCase());
+    const dest = join(stageDir, fileName);
+    try {
+      await link(src, dest);
+    } catch {
+      await copyFile(src, dest);
+    }
+  }
+  return stageDir;
+}
+
+interface ParsedLauncherCreatePayload {
+  readonly siteTemplate: string;
+  readonly hasExplicitName: boolean;
+  readonly name?: string;
+  readonly author?: string;
+  readonly sourceLocale?: string;
+  readonly locales?: readonly string[];
+  readonly root?: string;
+  readonly seedDirectory?: string;
+  readonly seedFiles?: readonly string[];
+}
+
+function parseLauncherCreatePayload(raw: unknown): ParsedLauncherCreatePayload | null {
+  if (typeof raw === 'string') {
+    return { siteTemplate: raw, hasExplicitName: false };
+  }
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    return null;
+  }
+  const obj = raw as Record<string, unknown>;
+  const siteTemplate = typeof obj['siteTemplate'] === 'string' ? obj['siteTemplate'] : '';
+  const hasExplicitName = Object.prototype.hasOwnProperty.call(obj, 'name');
+  const name = typeof obj['name'] === 'string' ? obj['name'] : undefined;
+  const author = typeof obj['author'] === 'string' ? obj['author'] : undefined;
+  const sourceLocale =
+    typeof obj['sourceLocale'] === 'string' ? obj['sourceLocale'].trim() : undefined;
+  const locales = Array.isArray(obj['locales'])
+    ? obj['locales'].filter((item): item is string => typeof item === 'string').map((s) => s.trim())
+    : undefined;
+  const root =
+    typeof obj['root'] === 'string' && obj['root'].trim().length > 0
+      ? obj['root'].trim()
+      : undefined;
+  const seedDirectory =
+    typeof obj['seedDirectory'] === 'string' && obj['seedDirectory'].trim().length > 0
+      ? obj['seedDirectory'].trim()
+      : undefined;
+  const seedFiles = Array.isArray(obj['seedFiles'])
+    ? obj['seedFiles'].filter((item): item is string => typeof item === 'string')
+    : undefined;
+  return {
+    siteTemplate,
+    hasExplicitName,
+    ...(name !== undefined ? { name } : {}),
+    ...(author !== undefined ? { author } : {}),
+    ...(sourceLocale !== undefined ? { sourceLocale } : {}),
+    ...(locales !== undefined ? { locales } : {}),
+    ...(root !== undefined ? { root } : {}),
+    ...(seedDirectory !== undefined ? { seedDirectory } : {}),
+    ...(seedFiles !== undefined ? { seedFiles } : {}),
+  };
+}
+
 /**
- * 启动页「新建站点」（D-245 / D-246 / D-247）：选空目录 → 共用初始化 → 起会话。
+ * 启动页「新建站点」（D-245 / D-246 / D-247 / 阶段 U2）：支持表单字段、可选首批照片与预检空目录 → 初始化 → 起会话。
  *
  * 失败一律返回结构化结果并保留启动页；只有会话起好、主窗口已创建后才关启动页。
  * 创建成功但编辑器启动失败时不删站点，提示用户用「打开站点」重试。
  */
 async function createSiteFromLauncher(
   event: IpcMainInvokeEvent,
-  siteTemplate: unknown,
+  rawPayload: unknown,
 ): Promise<CreateSiteResult> {
-  if (typeof siteTemplate !== 'string' || !/^[a-z0-9-]{1,64}$/u.test(siteTemplate)) {
+  const payload = parseLauncherCreatePayload(rawPayload);
+  if (payload === null || !/^[a-z0-9-]{1,64}$/u.test(payload.siteTemplate)) {
     return {
       ok: false,
       canceled: false,
@@ -560,29 +905,163 @@ async function createSiteFromLauncher(
       message: '请选择一个网站搭配。',
     };
   }
+  if (payload.hasExplicitName) {
+    const trimmedName = payload.name?.trim() ?? '';
+    if (trimmedName.length === 0) {
+      return {
+        ok: false,
+        canceled: false,
+        code: 'invalid-name',
+        message: '请填写网站名称，不能留空。',
+      };
+    }
+    if (trimmedName.endsWith('.')) {
+      return {
+        ok: false,
+        canceled: false,
+        code: 'invalid-name',
+        message: '网站名称不能以英文句点结尾，请修改后再试。',
+      };
+    }
+  }
+  if (payload.sourceLocale !== undefined && !/^[a-z]{2}(-[A-Z]{2})?$/u.test(payload.sourceLocale)) {
+    return {
+      ok: false,
+      canceled: false,
+      code: 'invalid-locale',
+      message: '网站语言设置格式无效。',
+    };
+  }
+  if (
+    payload.locales !== undefined &&
+    payload.locales.some((item) => !/^[a-z]{2}(-[A-Z]{2})?$/u.test(item))
+  ) {
+    return {
+      ok: false,
+      canceled: false,
+      code: 'invalid-locale',
+      message: '网站语言列表格式无效。',
+    };
+  }
+
   const parent = BrowserWindow.fromWebContents(event.sender) ?? undefined;
-  const picked = await pickDirectory(parent, '新建站点：选择一个空文件夹');
+  const picked =
+    payload.root !== undefined
+      ? payload.root
+      : await pickDirectory(parent, '新建站点：选择一个空文件夹');
   if (picked === null) {
     return { ok: false, canceled: true };
   }
   const root = resolve(picked);
-  const result = await runCreateSite({
-    root,
-    siteTemplate,
-    packaged: isPackagedRuntime(),
-    resourcesPath: process.resourcesPath,
-    repoRoot: REPO_ROOT,
-  });
+
+  let stagedSeedDir: string | null = null;
+  let assetsDir: string | undefined;
+  if (payload.seedDirectory !== undefined) {
+    const absSeed = resolve(payload.seedDirectory);
+    const seedInfo = await stat(absSeed).catch(() => null);
+    if (seedInfo === null || !seedInfo.isDirectory()) {
+      return {
+        ok: false,
+        canceled: false,
+        code: 'invalid-seed-dir',
+        message: '所选的首批照片文件夹不存在或不可读取，请重新选择。',
+      };
+    }
+    assetsDir = absSeed;
+  } else if (payload.seedFiles !== undefined && payload.seedFiles.length > 0) {
+    stagedSeedDir = await stageSeedFilesToTempDir(payload.seedFiles);
+    if (stagedSeedDir !== null) {
+      assetsDir = stagedSeedDir;
+    }
+  }
+
+  let result: CreateSiteResult;
+  try {
+    result = await runCreateSite({
+      root,
+      siteTemplate: payload.siteTemplate,
+      ...(payload.name !== undefined ? { name: payload.name.trim() } : {}),
+      ...(payload.author !== undefined && payload.author.trim().length > 0
+        ? { author: payload.author.trim() }
+        : {}),
+      ...(payload.sourceLocale !== undefined ? { sourceLocale: payload.sourceLocale } : {}),
+      ...(payload.locales !== undefined ? { locales: payload.locales } : {}),
+      ...(assetsDir !== undefined ? { assetsDir } : {}),
+      packaged: isPackagedRuntime(),
+      resourcesPath: process.resourcesPath,
+      repoRoot: REPO_ROOT,
+    });
+  } finally {
+    if (stagedSeedDir !== null) {
+      await rm(stagedSeedDir, { recursive: true, force: true }).catch(() => undefined);
+    }
+  }
+
   if (!result.ok) {
     return result;
   }
   return await enterSessionFromLauncher(root);
 }
 
-/** 启动页「打开站点」：只接受已有站点；取消或失败同样留在启动页。 */
-async function openSiteFromLauncher(event: IpcMainInvokeEvent): Promise<CreateSiteResult> {
+/** 启动页「从备份包恢复 (.tar.gz)」：校验归档与空目录 → 解包并自动补齐 Git → 起会话。 */
+async function restoreSiteFromLauncher(
+  event: IpcMainInvokeEvent,
+  rawPayload: unknown,
+): Promise<CreateSiteResult> {
+  if (typeof rawPayload !== 'object' || rawPayload === null || Array.isArray(rawPayload)) {
+    return {
+      ok: false,
+      canceled: false,
+      code: 'invalid-restore-payload',
+      message: '请先选择要恢复的备份包文件。',
+    };
+  }
+  const obj = rawPayload as Record<string, unknown>;
+  const rawArchive = typeof obj['archivePath'] === 'string' ? obj['archivePath'].trim() : '';
+  if (rawArchive.length === 0 || !isAllowedBackupFileName(basename(rawArchive))) {
+    return {
+      ok: false,
+      canceled: false,
+      code: 'invalid-archive-extension',
+      message: '请选择有效的 .tar.gz 或 .tgz 站点备份包文件。',
+    };
+  }
+
   const parent = BrowserWindow.fromWebContents(event.sender) ?? undefined;
-  const picked = await pickDirectory(parent, '打开站点：选择包含 project.json 的文件夹');
+  const rawTarget = typeof obj['targetRoot'] === 'string' ? obj['targetRoot'].trim() : '';
+  const picked =
+    rawTarget.length > 0 ? rawTarget : await pickDirectory(parent, '恢复站点：选择一个空文件夹');
+  if (picked === null) {
+    return { ok: false, canceled: true };
+  }
+  const targetRoot = resolve(picked);
+  const restored = await restoreProjectArchive({
+    archivePath: resolve(rawArchive),
+    targetRoot,
+    packaged: isPackagedRuntime(),
+    resourcesPath: process.resourcesPath,
+  });
+  if (!restored.ok) {
+    return {
+      ok: false,
+      canceled: false,
+      code: restored.code,
+      message: restored.message,
+    };
+  }
+  return await enterSessionFromLauncher(restored.root);
+}
+
+/** 启动页「打开站点」：只接受已有站点；可传入已检查目录或弹出原生选择器，取消或失败同样留在启动页。 */
+async function openSiteFromLauncher(
+  event: IpcMainInvokeEvent,
+  rawDirPath?: unknown,
+): Promise<CreateSiteResult> {
+  const parent = BrowserWindow.fromWebContents(event.sender) ?? undefined;
+  const picked =
+    typeof rawDirPath === 'string' && rawDirPath.trim().length > 0
+      ? rawDirPath.trim()
+      : await pickDirectory(parent, '打开站点：选择包含 project.json 的文件夹');
   if (picked === null) {
     return { ok: false, canceled: true };
   }

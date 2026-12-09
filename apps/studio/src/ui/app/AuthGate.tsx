@@ -4,6 +4,8 @@
  * - `initialized === false`：首次网页设密（含可选一次性初始化码），提交 `client.authSetup`；
  * - `initialized === true`：单站长密码登录，提交 `client.authLogin`，支持 429 锁定实时秒数倒计时与 HTTPS 提示。
  */
+import '../styles/onboarding.css';
+
 import { useEffect, useState } from 'react';
 import type { FormEvent, ReactElement } from 'react';
 import { FieldGroup, InlineAlert, SurfaceCard } from '@psb/ui-kit';
@@ -11,7 +13,16 @@ import { FieldGroup, InlineAlert, SurfaceCard } from '@psb/ui-kit';
 import type { StudioClient } from '../data/client.js';
 import type { ApiFailure } from '../data/types.js';
 import { errorKindLabels, interpolate, messages } from './messages.js';
-import type { StarterTemplateId } from './onboarding-helpers.js';
+import {
+  applyOnboardingTheme,
+  readOnboardingTheme,
+  stepAuthLockTick,
+  type AuthGateAlert,
+  type AuthNoticeState,
+  type OnboardingTheme,
+  type StarterTemplateId,
+} from './onboarding-helpers.js';
+import { getOnboardingCopy } from './onboarding-messages.js';
 import { StarterTemplatePicker } from './StarterTemplatePicker.js';
 
 export interface AuthGateProps {
@@ -24,39 +35,64 @@ export interface AuthGateProps {
   readonly onAuthenticated: (outcome?: Readonly<{ projectInitialized?: boolean }>) => void;
 }
 
-type GateAlert =
-  | Readonly<{ kind: 'https' }>
-  | Readonly<{ kind: 'session' }>
-  | Readonly<{ kind: 'error'; text: string }>
-  | null;
-
 export function AuthGate(props: AuthGateProps): ReactElement {
   const text = messages.auth;
+  const extraCopy = getOnboardingCopy();
   const needsSiteSetup = !props.initialized && props.projectInitialized === false;
+  const [theme, setTheme] = useState<OnboardingTheme>(() => readOnboardingTheme());
   const [setupMode, setSetupMode] = useState<'create' | 'password-only'>('create');
   const [siteName, setSiteName] = useState(text.siteNameDefault);
+  const [siteNameTouched, setSiteNameTouched] = useState(false);
   const [siteAuthor, setSiteAuthor] = useState('');
   const [siteTemplate, setSiteTemplate] = useState<StarterTemplateId>('photography-portfolio');
   const [setupCode, setSetupCode] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [alert, setAlert] = useState<GateAlert>(null);
-  const [lockSeconds, setLockSeconds] = useState<number>(() =>
-    Math.max(0, Math.ceil(props.initialLockRetryAfterSec ?? 0)),
+  const [gateNotice, setGateNotice] = useState<AuthNoticeState>(() => ({
+    lockSeconds: Math.max(0, Math.ceil(props.initialLockRetryAfterSec ?? 0)),
+    alert: null,
+  }));
+  const [prevPropLockSec, setPrevPropLockSec] = useState<number | undefined>(
+    props.initialLockRetryAfterSec,
   );
+  if (props.initialLockRetryAfterSec !== prevPropLockSec) {
+    setPrevPropLockSec(props.initialLockRetryAfterSec);
+    if (props.initialLockRetryAfterSec !== undefined && props.initialLockRetryAfterSec > 0) {
+      setGateNotice({
+        lockSeconds: Math.ceil(props.initialLockRetryAfterSec),
+        alert: null,
+      });
+    }
+  }
+
+  const lockSeconds = gateNotice.lockSeconds;
+  const alert = gateNotice.alert;
+  const setAlert = (nextAlert: AuthGateAlert): void => {
+    setGateNotice((current) => ({ ...current, alert: nextAlert }));
+  };
+  const setLockSeconds = (nextSeconds: number): void => {
+    setGateNotice((current) => ({ ...current, lockSeconds: nextSeconds }));
+  };
+  const isLocked = lockSeconds > 0;
 
   useEffect(() => {
-    if (lockSeconds <= 0) {
+    if (!isLocked) {
       return;
     }
     const timer = window.setInterval(() => {
-      setLockSeconds((current) => (current <= 1 ? 0 : current - 1));
+      setGateNotice((current) => stepAuthLockTick(current));
     }, 1000);
     return () => {
       window.clearInterval(timer);
     };
-  }, [lockSeconds]);
+  }, [isLocked]);
+
+  const toggleTheme = (): void => {
+    const next: OnboardingTheme = theme === 'light' ? 'dark' : 'light';
+    setTheme(next);
+    applyOnboardingTheme(next);
+  };
 
   const handleFailure = (failure: ApiFailure): void => {
     const reason = failure.precondition?.reason ?? failure.reason;
@@ -69,8 +105,7 @@ export function AuthGate(props: AuthGateProps): ReactElement {
         1,
         Math.ceil(failure.lockRetryAfterSec ?? failure.retryAfterSec ?? 900),
       );
-      setLockSeconds(waitSec);
-      setAlert(null);
+      setGateNotice({ lockSeconds: waitSec, alert: null });
       return;
     }
     if (reason === 'invalid-setup-code') {
@@ -194,14 +229,15 @@ export function AuthGate(props: AuthGateProps): ReactElement {
       });
   };
 
-  const effectiveAlert: GateAlert =
+  const effectiveAlert: AuthGateAlert =
     alert !== null ? alert : props.sessionExpired === true ? { kind: 'session' } : null;
 
   const alertNode =
     lockSeconds > 0 ? (
       <div data-psb="auth-locked-alert">
         <InlineAlert tone="danger">
-          {interpolate(text.lockedCountdown, { seconds: lockSeconds })}
+          <span>{interpolate(text.lockedCountdown, { seconds: lockSeconds })}</span>
+          <p className="psb-onb-lock-hint">{extraCopy.lockoutHintActive}</p>
         </InlineAlert>
       </div>
     ) : effectiveAlert === null ? null : effectiveAlert.kind === 'https' ? (
@@ -216,16 +252,53 @@ export function AuthGate(props: AuthGateProps): ReactElement {
       <InlineAlert tone="danger">{effectiveAlert.text}</InlineAlert>
     );
 
+  const securityIcon = (
+    <svg aria-hidden="true" fill="none" height="14" viewBox="0 0 20 20" width="14">
+      <path
+        d="M10 2.2 16 4.8v4.8c0 3.8-2.5 6.8-6 8.2-3.5-1.4-6-4.4-6-8.2V4.8l6-2.6Z"
+        stroke="currentColor"
+        strokeLinejoin="round"
+        strokeWidth="1.6"
+      />
+    </svg>
+  );
+
+  const gateHeader = (
+    <div className="psb-onboarding-top">
+      <div className="psb-onb-top-left">
+        <span className="psb-onb-pill">{extraCopy.serverPill}</span>
+      </div>
+      <div className="psb-onb-top-right">
+        <button
+          aria-pressed={theme === 'light'}
+          className="psb-onb-theme-btn"
+          data-psb="auth-theme-toggle"
+          onClick={toggleTheme}
+          type="button"
+        >
+          {theme === 'light' ? extraCopy.themeToDark : extraCopy.themeToLight}
+        </button>
+      </div>
+    </div>
+  );
+
   if (!props.initialized) {
     const createSiteOnSetup = needsSiteSetup && setupMode === 'create';
+    const siteNameMissing = createSiteOnSetup && siteNameTouched && siteName.trim().length === 0;
+    const passwordMismatchInline = confirmPassword.length > 0 && password !== confirmPassword;
     return (
-      <div className="psb-auth-gate" data-psb="auth-setup-gate">
+      <div className="psb-auth-gate psb-onb-gate" data-onb-theme={theme} data-psb="auth-setup-gate">
         <div className={needsSiteSetup ? 'psb-auth-card psb-auth-card--wide' : 'psb-auth-card'}>
+          {gateHeader}
           <SurfaceCard
             description={needsSiteSetup ? text.setupDescriptionWithSite : text.setupDescription}
             title={needsSiteSetup ? text.setupTitleWithSite : text.setupTitle}
           >
             <form className="psb-auth-form" onSubmit={submitSetup}>
+              <div className="psb-onb-security-bar" data-psb="auth-security-bar">
+                {securityIcon}
+                <span>{extraCopy.securityBarSetup}</span>
+              </div>
               {alertNode}
               {needsSiteSetup ? (
                 <div className="psb-auth-mode-tabs" role="group">
@@ -296,6 +369,7 @@ export function AuthGate(props: AuthGateProps): ReactElement {
                   required
                 >
                   <input
+                    aria-invalid={passwordMismatchInline}
                     autoComplete="new-password"
                     className="psb-input"
                     data-psb="auth-setup-confirm"
@@ -307,6 +381,9 @@ export function AuthGate(props: AuthGateProps): ReactElement {
                     type="password"
                     value={confirmPassword}
                   />
+                  {passwordMismatchInline ? (
+                    <p className="psb-onb-inline-err">{text.passwordMismatch}</p>
+                  ) : null}
                 </FieldGroup>
               </div>
               {createSiteOnSetup ? (
@@ -314,17 +391,25 @@ export function AuthGate(props: AuthGateProps): ReactElement {
                   <div className="psb-auth-two-cols">
                     <FieldGroup htmlFor="psb-auth-site-name" label={text.siteNameLabel} required>
                       <input
+                        aria-invalid={siteNameMissing}
                         className="psb-input"
                         data-psb="auth-site-name"
                         disabled={submitting}
                         id="psb-auth-site-name"
+                        onBlur={() => {
+                          setSiteNameTouched(true);
+                        }}
                         onChange={(event) => {
+                          setSiteNameTouched(true);
                           setSiteName(event.target.value);
                         }}
                         placeholder={text.siteNamePlaceholder}
                         type="text"
                         value={siteName}
                       />
+                      {siteNameMissing ? (
+                        <p className="psb-onb-inline-err">{text.siteNameRequired}</p>
+                      ) : null}
                     </FieldGroup>
                     <FieldGroup htmlFor="psb-auth-site-author" label={text.siteAuthorLabel}>
                       <input
@@ -340,6 +425,12 @@ export function AuthGate(props: AuthGateProps): ReactElement {
                         value={siteAuthor}
                       />
                     </FieldGroup>
+                  </div>
+                  <div className="psb-onb-lang-note">
+                    <span className="psb-onb-lang-pill">
+                      {extraCopy.languageLabel} · {extraCopy.languageCurrent}
+                    </span>
+                    <span className="psb-onb-lang-hint">{extraCopy.languageHint}</span>
                   </div>
                   <FieldGroup label={text.starterTemplateLabel}>
                     <StarterTemplatePicker
@@ -371,16 +462,22 @@ export function AuthGate(props: AuthGateProps): ReactElement {
   }
 
   return (
-    <div className="psb-auth-gate" data-psb="auth-login-gate">
+    <div className="psb-auth-gate psb-onb-gate" data-onb-theme={theme} data-psb="auth-login-gate">
       <div className="psb-auth-card">
+        {gateHeader}
         <SurfaceCard title={text.loginTitle} description={text.loginDescription}>
           <form className="psb-auth-form" onSubmit={submitLogin}>
+            <div className="psb-onb-security-bar" data-psb="auth-security-bar">
+              {securityIcon}
+              <span>{extraCopy.securityBarLogin}</span>
+            </div>
             {alertNode}
             <FieldGroup htmlFor="psb-auth-login-password" label={text.passwordLabel} required>
               <input
                 autoComplete="current-password"
                 className="psb-input"
                 data-psb="auth-login-password"
+                disabled={submitting || lockSeconds > 0}
                 id="psb-auth-login-password"
                 onChange={(event) => {
                   setPassword(event.target.value);

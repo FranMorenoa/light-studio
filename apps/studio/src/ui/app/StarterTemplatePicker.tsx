@@ -2,10 +2,14 @@
  * 七套官方起步搭配选择器（与桌面端 launcher.html 保持完全一致的结构与编号）。
  * 纯 CSS 微缩示意图渲染，零外链、零内联脚本，严守严格 CSP。
  */
+import '../styles/onboarding.css';
+
+import { useState } from 'react';
 import type { ReactElement } from 'react';
 
 import { messages } from './messages.js';
 import { STARTER_TEMPLATE_IDS, type StarterTemplateId } from './onboarding-helpers.js';
+import { getOnboardingCopy } from './onboarding-messages.js';
 
 export interface StarterTemplatePickerProps {
   readonly value: StarterTemplateId;
@@ -92,43 +96,84 @@ function renderTemplateArt(id: StarterTemplateId): ReactElement {
 
 export function StarterTemplatePicker(props: StarterTemplatePickerProps): ReactElement {
   const text = messages.auth;
+  const extraCopy = getOnboardingCopy();
+  const [detailOpen, setDetailOpen] = useState(true);
+  const selectedOption = text.starterOptions[props.value];
+  const selectedDetail = extraCopy.starterDetails[props.value];
 
   return (
-    <div
-      aria-label={text.starterTemplateLabel}
-      className="psb-starter-grid"
-      data-psb={props.groupId ?? 'starter-template-picker'}
-      role="group"
-    >
-      {STARTER_TEMPLATE_IDS.map((id) => {
-        const option = text.starterOptions[id];
-        const selected = props.value === id;
-        return (
+    <div className="psb-starter-wrapper">
+      <div
+        aria-label={text.starterTemplateLabel}
+        className="psb-starter-grid"
+        data-psb={props.groupId ?? 'starter-template-picker'}
+        role="group"
+      >
+        {STARTER_TEMPLATE_IDS.map((id) => {
+          const option = text.starterOptions[id];
+          const selected = props.value === id;
+          return (
+            <button
+              aria-pressed={selected}
+              className="psb-starter-card"
+              data-psb={`starter-card-${id}`}
+              data-template={id}
+              disabled={props.disabled}
+              key={id}
+              onClick={() => {
+                props.onChange(id);
+              }}
+              type="button"
+            >
+              {renderTemplateArt(id)}
+              <div className="psb-starter-meta">
+                <div className="psb-starter-meta__row">
+                  <strong className="psb-starter-meta__name">{option.name}</strong>
+                  {id === 'photography-portfolio' ? (
+                    <span className="psb-starter-badge">{text.starterDefaultBadge}</span>
+                  ) : null}
+                </div>
+                <p className="psb-starter-meta__desc">{option.desc}</p>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="psb-starter-detail-box" data-psb="starter-detail-box">
+        <div className="psb-starter-detail-head">
+          <span className="psb-starter-detail-title">
+            {extraCopy.previewSummaryTitle} · {selectedOption.name}
+          </span>
           <button
-            aria-pressed={selected}
-            className="psb-starter-card"
-            data-psb={`starter-card-${id}`}
-            data-template={id}
-            disabled={props.disabled}
-            key={id}
+            aria-expanded={detailOpen}
+            className="psb-starter-detail-toggle"
+            data-psb="starter-detail-toggle"
             onClick={() => {
-              props.onChange(id);
+              setDetailOpen((open) => !open);
             }}
             type="button"
           >
-            {renderTemplateArt(id)}
-            <div className="psb-starter-meta">
-              <div className="psb-starter-meta__row">
-                <strong className="psb-starter-meta__name">{option.name}</strong>
-                {id === 'photography-portfolio' ? (
-                  <span className="psb-starter-badge">{text.starterDefaultBadge}</span>
-                ) : null}
-              </div>
-              <p className="psb-starter-meta__desc">{option.desc}</p>
-            </div>
+            {detailOpen ? extraCopy.previewToggleHide : extraCopy.previewToggleShow}
           </button>
-        );
-      })}
+        </div>
+        {detailOpen ? (
+          <div className="psb-starter-detail-body">
+            <div className="psb-starter-pages-row">
+              <span className="psb-starter-detail-label">{extraCopy.previewHeadingPages}</span>
+              {selectedDetail.pages.map((pageTitle) => (
+                <span className="psb-starter-page-chip" key={pageTitle}>
+                  {pageTitle}
+                </span>
+              ))}
+            </div>
+            <p className="psb-starter-look-text">
+              <span className="psb-starter-detail-label">{extraCopy.previewHeadingLook}</span>
+              {selectedDetail.look}
+            </p>
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }

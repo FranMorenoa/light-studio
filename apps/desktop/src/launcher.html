@@ -2,218 +2,503 @@
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'self'; style-src 'self'"
     />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>摄影建站工具</title>
-    <link rel="stylesheet" href="launcher.css" />
+    <link rel="stylesheet" href="./launcher.css" />
   </head>
   <body>
-    <header class="launcher-bar">
-      <div class="launcher-bar__brand">
-        <span class="ps-mark" aria-hidden="true">PS</span>
-        <span class="launcher-bar__title">摄影建站工具</span>
+    <header class="np-titlebar" data-psb="launcher-titlebar">
+      <div class="np-titlebar-drag">
+        <span class="np-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none">
+            <rect
+              x="3"
+              y="4"
+              width="18"
+              height="16"
+              rx="2.5"
+              stroke="currentColor"
+              stroke-width="1.8"
+            />
+            <circle cx="12" cy="12" r="3.6" stroke="currentColor" stroke-width="1.8" />
+            <circle cx="17.2" cy="7.5" r="1" fill="currentColor" />
+          </svg>
+        </span>
+        <span class="np-titlebar-text">摄影建站工具 · 新建或打开站点</span>
+      </div>
+      <div class="np-titlebar-actions">
+        <button
+          id="theme-toggle"
+          class="np-theme-btn"
+          type="button"
+          aria-pressed="false"
+          title="切换深浅色界面"
+        >
+          浅色界面
+        </button>
       </div>
     </header>
 
-    <main class="launcher-shell">
-      <section class="launcher-pane launcher-pane--recents" aria-labelledby="recents-heading">
-        <div class="launcher-pane__head">
-          <h2 id="recents-heading" class="launcher-pane__title">最近站点</h2>
-          <p class="launcher-pane__sub">点击直达上次打开的站点</p>
+    <div class="np-shell">
+      <aside class="np-aside" aria-label="最近站点与本地入口">
+        <div class="np-aside-top">
+          <h2 class="np-aside-title" id="recent-heading">最近打开</h2>
+          <ul id="recent-list" class="np-recent-list" aria-labelledby="recent-heading"></ul>
+          <p id="recent-empty" class="np-recent-empty" hidden>暂无最近打开的站点</p>
         </div>
 
-        <ul id="recent-list" class="recent-list" aria-label="最近打开的站点"></ul>
-        <div id="recent-empty" class="recent-empty">
-          <p>暂无最近站点记录</p>
-          <p class="recent-empty__hint">可打开电脑里已有的站点目录，或在右侧新建。</p>
-        </div>
-
-        <div class="launcher-pane__foot">
-          <button id="open" class="btn btn--secondary" type="button">打开站点</button>
-        </div>
-      </section>
-
-      <section class="launcher-pane launcher-pane--create" aria-labelledby="create-heading">
-        <div class="launcher-pane__head">
-          <h1 id="create-heading" class="launcher-pane__title launcher-pane__title--main">
-            新建站点
-          </h1>
-          <p class="launcher-pane__sub">选择搭配后挑一个空文件夹即可开始</p>
-        </div>
-
-        <label class="sr-only" for="site-template">网站搭配</label>
-        <select id="site-template" class="sr-only" tabindex="-1">
-          <option value="photography-portfolio" selected>摄影作品集</option>
-          <option value="swiss-editorial-portfolio">瑞士编排画册</option>
-          <option value="soft-minimal-gallery">柔弧极简画廊</option>
-          <option value="darkroom-narrative">暗房叙事胶片</option>
-          <option value="swiss-exhibition-chronicle">瑞士展陈编年</option>
-          <option value="soft-minimal-monograph">柔弧藏书画册</option>
-          <option value="blank">空白站</option>
-        </select>
-
-        <div class="starter-grid" role="group" aria-label="网站搭配选择">
-          <button
-            class="starter-card"
-            type="button"
-            data-template="photography-portfolio"
-            aria-pressed="true"
-          >
-            <div class="starter-art starter-art--portfolio" aria-hidden="true">
-              <div class="art-bar"></div>
-              <div class="art-hero"></div>
-              <div class="art-cols">
-                <span class="art-tile"></span>
-                <span class="art-tile"></span>
-              </div>
-            </div>
-            <div class="starter-meta">
-              <div class="starter-meta__row">
-                <strong class="starter-meta__name">摄影作品集</strong>
-                <span class="starter-badge">默认推荐</span>
-              </div>
-              <p class="starter-meta__desc">含首页、展列、关于与联系</p>
-            </div>
+        <div class="np-aside-foot">
+          <button id="open" class="np-aside-action" type="button">
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true">
+              <path
+                d="M2.5 5.5A1.5 1.5 0 0 1 4 4h4.1l1.5 1.7H16a1.5 1.5 0 0 1 1.5 1.5v7.3A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5V5.5Z"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span>打开站点目录</span>
           </button>
-
-          <button
-            class="starter-card"
-            type="button"
-            data-template="swiss-editorial-portfolio"
-            aria-pressed="false"
-          >
-            <div class="starter-art starter-art--swiss" aria-hidden="true">
-              <div class="art-sw-rule"></div>
-              <div class="art-sw-cols">
-                <span class="art-sw-frame"></span>
-                <span class="art-sw-col">
-                  <i></i>
-                  <i></i>
-                </span>
-              </div>
-            </div>
-            <div class="starter-meta">
-              <div class="starter-meta__row">
-                <strong class="starter-meta__name">瑞士编排画册</strong>
-              </div>
-              <p class="starter-meta__desc">纸白细线分栏 · 刊物目录与双拼对照</p>
-            </div>
-          </button>
-
-          <button
-            class="starter-card"
-            type="button"
-            data-template="soft-minimal-gallery"
-            aria-pressed="false"
-          >
-            <div class="starter-art starter-art--minimal" aria-hidden="true">
-              <div class="art-sm-hero"></div>
-              <div class="art-sm-pair">
-                <span></span>
-                <span></span>
-              </div>
-            </div>
-            <div class="starter-meta">
-              <div class="starter-meta__row">
-                <strong class="starter-meta__name">柔弧极简画廊</strong>
-              </div>
-              <p class="starter-meta__desc">暖白大片留白 · 静物画廊与原片细节</p>
-            </div>
-          </button>
-
-          <button
-            class="starter-card"
-            type="button"
-            data-template="darkroom-narrative"
-            aria-pressed="false"
-          >
-            <div class="starter-art starter-art--darkroom" aria-hidden="true">
-              <div class="art-dr-screen"></div>
-              <div class="art-dr-strip">
-                <span></span>
-                <span></span>
-                <span></span>
-              </div>
-            </div>
-            <div class="starter-meta">
-              <div class="starter-meta__row">
-                <strong class="starter-meta__name">暗房叙事胶片</strong>
-              </div>
-              <p class="starter-meta__desc">深墨暗房影调 · 滚屏叙事与检片剧场</p>
-            </div>
-          </button>
-
-          <button
-            class="starter-card"
-            type="button"
-            data-template="swiss-exhibition-chronicle"
-            aria-pressed="false"
-          >
-            <div class="starter-art starter-art--chronicle" aria-hidden="true">
-              <div class="art-ch-fold">
-                <span></span>
-                <span></span>
-              </div>
-              <div class="art-ch-spine"></div>
-            </div>
-            <div class="starter-meta">
-              <div class="starter-meta__row">
-                <strong class="starter-meta__name">瑞士展陈编年</strong>
-              </div>
-              <p class="starter-meta__desc">折屏巨幕开场 · 空间长廊与时间轴</p>
-            </div>
-          </button>
-
-          <button
-            class="starter-card"
-            type="button"
-            data-template="soft-minimal-monograph"
-            aria-pressed="false"
-          >
-            <div class="starter-art starter-art--monograph" aria-hidden="true">
-              <div class="art-mo-stage"></div>
-              <div class="art-mo-spread">
-                <span></span>
-                <span></span>
-              </div>
-            </div>
-            <div class="starter-meta">
-              <div class="starter-meta__row">
-                <strong class="starter-meta__name">柔弧藏书画册</strong>
-              </div>
-              <p class="starter-meta__desc">大幕导览入口 · 藏书函套与光桌看片</p>
-            </div>
-          </button>
-
-          <button class="starter-card" type="button" data-template="blank" aria-pressed="false">
-            <div class="starter-art starter-art--blank" aria-hidden="true">
-              <div class="art-blank-box">+</div>
-            </div>
-            <div class="starter-meta">
-              <div class="starter-meta__row">
-                <strong class="starter-meta__name">空白站</strong>
-              </div>
-              <p class="starter-meta__desc">仅含首页骨架，自由搭建</p>
-            </div>
+          <button id="restore" class="np-aside-action" type="button">
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true">
+              <path
+                d="M4 13v2.2A1.8 1.8 0 0 0 5.8 17h8.4a1.8 1.8 0 0 0 1.8-1.8V13M10 3v9.5M6.5 9l3.5 3.5L13.5 9"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span>从备份包恢复 (.tar.gz)</span>
           </button>
         </div>
+      </aside>
 
-        <div class="launcher-feedback">
-          <p id="status" class="launcher-status" role="status" aria-live="polite"></p>
-          <p id="error" class="launcher-error" role="alert" hidden></p>
+      <main class="np-main">
+        <form id="create-form" class="np-form" novalidate>
+          <div class="np-scroll">
+            <section class="np-section" aria-labelledby="step1-heading">
+              <div class="np-section-head">
+                <div>
+                  <span class="np-step-badge">第 1 步</span>
+                  <h1 id="step1-heading" class="np-section-title">选择网站起步搭配</h1>
+                </div>
+                <p class="np-section-hint">
+                  7 套官方版式随时可在工作台切换，已有照片和文字不会丢失
+                </p>
+              </div>
+
+              <select id="site-template" class="sr-only" aria-label="起步搭配">
+                <option value="photography-portfolio" selected>摄影作品集（默认推荐）</option>
+                <option value="swiss-editorial-portfolio">瑞士编排画册</option>
+                <option value="soft-minimal-gallery">柔弧极简画廊</option>
+                <option value="darkroom-narrative">暗房叙事胶片</option>
+                <option value="swiss-exhibition-chronicle">瑞士展陈编年</option>
+                <option value="soft-minimal-monograph">柔弧藏书画册</option>
+                <option value="blank">空白站点</option>
+              </select>
+
+              <div class="np-tpl-grid" role="radiogroup" aria-labelledby="step1-heading">
+                <div
+                  class="np-tpl-card is-selected"
+                  role="radio"
+                  tabindex="0"
+                  aria-checked="true"
+                  data-template="photography-portfolio"
+                >
+                  <div class="np-tpl-art np-art-portfolio" aria-hidden="true">
+                    <div class="np-art-bar"></div>
+                    <div class="np-art-hero"></div>
+                    <div class="np-art-row">
+                      <span class="np-art-cell"></span>
+                      <span class="np-art-cell"></span>
+                    </div>
+                  </div>
+                  <div class="np-tpl-meta">
+                    <div class="np-tpl-name-row">
+                      <span class="np-tpl-name">摄影作品集</span>
+                      <span class="np-tpl-badge">推荐</span>
+                    </div>
+                    <p class="np-tpl-desc">含首页、展列、关于与联系</p>
+                    <button
+                      class="np-tpl-preview-link"
+                      type="button"
+                      data-preview-template="photography-portfolio"
+                    >
+                      结构与风格预览
+                    </button>
+                  </div>
+                </div>
+
+                <div
+                  class="np-tpl-card"
+                  role="radio"
+                  tabindex="-1"
+                  aria-checked="false"
+                  data-template="swiss-editorial-portfolio"
+                >
+                  <div class="np-tpl-art np-art-swiss" aria-hidden="true">
+                    <div class="np-art-bar"></div>
+                    <div class="np-art-cols">
+                      <span class="np-art-tall"></span>
+                      <span class="np-art-stack">
+                        <i class="np-art-line"></i>
+                        <i class="np-art-block"></i>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="np-tpl-meta">
+                    <div class="np-tpl-name-row">
+                      <span class="np-tpl-name">瑞士编排画册</span>
+                    </div>
+                    <p class="np-tpl-desc">纸白细线分栏 · 刊物目录与双拼对照</p>
+                    <button
+                      class="np-tpl-preview-link"
+                      type="button"
+                      data-preview-template="swiss-editorial-portfolio"
+                    >
+                      结构与风格预览
+                    </button>
+                  </div>
+                </div>
+
+                <div
+                  class="np-tpl-card"
+                  role="radio"
+                  tabindex="-1"
+                  aria-checked="false"
+                  data-template="soft-minimal-gallery"
+                >
+                  <div class="np-tpl-art np-art-soft" aria-hidden="true">
+                    <div class="np-art-bar"></div>
+                    <div class="np-art-soft-frame"></div>
+                    <div class="np-art-dots"><span></span><span></span><span></span></div>
+                  </div>
+                  <div class="np-tpl-meta">
+                    <div class="np-tpl-name-row">
+                      <span class="np-tpl-name">柔弧极简画廊</span>
+                    </div>
+                    <p class="np-tpl-desc">暖白大片留白 · 静物画廊与原片细节</p>
+                    <button
+                      class="np-tpl-preview-link"
+                      type="button"
+                      data-preview-template="soft-minimal-gallery"
+                    >
+                      结构与风格预览
+                    </button>
+                  </div>
+                </div>
+
+                <div
+                  class="np-tpl-card"
+                  role="radio"
+                  tabindex="-1"
+                  aria-checked="false"
+                  data-template="darkroom-narrative"
+                >
+                  <div class="np-tpl-art np-art-darkroom" aria-hidden="true">
+                    <div class="np-art-bar"></div>
+                    <div class="np-art-strip"><span></span><span></span></div>
+                    <div class="np-art-caption-line"></div>
+                  </div>
+                  <div class="np-tpl-meta">
+                    <div class="np-tpl-name-row">
+                      <span class="np-tpl-name">暗房叙事胶片</span>
+                    </div>
+                    <p class="np-tpl-desc">深墨暗房影调 · 滚屏叙事与检片剧场</p>
+                    <button
+                      class="np-tpl-preview-link"
+                      type="button"
+                      data-preview-template="darkroom-narrative"
+                    >
+                      结构与风格预览
+                    </button>
+                  </div>
+                </div>
+
+                <div
+                  class="np-tpl-card"
+                  role="radio"
+                  tabindex="-1"
+                  aria-checked="false"
+                  data-template="swiss-exhibition-chronicle"
+                >
+                  <div class="np-tpl-art np-art-chronicle" aria-hidden="true">
+                    <div class="np-art-bar"></div>
+                    <div class="np-art-split"><span></span><span></span></div>
+                    <div class="np-art-timeline"></div>
+                  </div>
+                  <div class="np-tpl-meta">
+                    <div class="np-tpl-name-row">
+                      <span class="np-tpl-name">瑞士展陈编年</span>
+                    </div>
+                    <p class="np-tpl-desc">折屏巨幕开场 · 空间长廊与时间轴</p>
+                    <button
+                      class="np-tpl-preview-link"
+                      type="button"
+                      data-preview-template="swiss-exhibition-chronicle"
+                    >
+                      结构与风格预览
+                    </button>
+                  </div>
+                </div>
+
+                <div
+                  class="np-tpl-card"
+                  role="radio"
+                  tabindex="-1"
+                  aria-checked="false"
+                  data-template="soft-minimal-monograph"
+                >
+                  <div class="np-tpl-art np-art-monograph" aria-hidden="true">
+                    <div class="np-art-bar"></div>
+                    <div class="np-art-spread"><span></span><span></span></div>
+                  </div>
+                  <div class="np-tpl-meta">
+                    <div class="np-tpl-name-row">
+                      <span class="np-tpl-name">柔弧藏书画册</span>
+                    </div>
+                    <p class="np-tpl-desc">大幕导览入口 · 藏书函套与光桌看片</p>
+                    <button
+                      class="np-tpl-preview-link"
+                      type="button"
+                      data-preview-template="soft-minimal-monograph"
+                    >
+                      结构与风格预览
+                    </button>
+                  </div>
+                </div>
+
+                <div
+                  class="np-tpl-card"
+                  role="radio"
+                  tabindex="-1"
+                  aria-checked="false"
+                  data-template="blank"
+                >
+                  <div class="np-tpl-art np-art-blank" aria-hidden="true">
+                    <div class="np-art-blank-box"></div>
+                  </div>
+                  <div class="np-tpl-meta">
+                    <div class="np-tpl-name-row">
+                      <span class="np-tpl-name">空白站点</span>
+                    </div>
+                    <p class="np-tpl-desc">仅含基本首页 · 从零搭建结构</p>
+                    <button class="np-tpl-preview-link" type="button" data-preview-template="blank">
+                      结构与风格预览
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="np-section" aria-labelledby="step2-heading">
+              <div class="np-section-head">
+                <div>
+                  <span class="np-step-badge">第 2 步</span>
+                  <h2 id="step2-heading" class="np-section-title">站点信息与本地目录</h2>
+                </div>
+                <p class="np-section-hint">所有照片与页面都只保存在你电脑选定的文件夹里</p>
+              </div>
+
+              <div class="np-field-grid">
+                <div class="np-field">
+                  <label class="np-label" for="site-name">
+                    <span>网站名称</span>
+                    <span class="np-req">必填</span>
+                  </label>
+                  <input
+                    id="site-name"
+                    class="np-input"
+                    type="text"
+                    value="光影纪事"
+                    placeholder="例如：光影纪事、林晚摄影作品集"
+                    autocomplete="off"
+                    aria-describedby="site-name-error"
+                  />
+                  <p id="site-name-error" class="np-field-err" hidden></p>
+                </div>
+
+                <div class="np-field">
+                  <label class="np-label" for="site-author">作者署名（可选）</label>
+                  <input
+                    id="site-author"
+                    class="np-input"
+                    type="text"
+                    placeholder="例如：林晚"
+                    autocomplete="off"
+                  />
+                </div>
+
+                <div class="np-field">
+                  <span class="np-label" id="locale-label">网站语言</span>
+                  <div
+                    class="np-seg-group"
+                    id="locale-group"
+                    role="group"
+                    aria-labelledby="locale-label"
+                  >
+                    <button class="np-seg-btn" type="button" data-locale="zh" aria-pressed="true">
+                      仅简体中文
+                    </button>
+                    <button
+                      class="np-seg-btn"
+                      type="button"
+                      data-locale="zh,en"
+                      aria-pressed="false"
+                    >
+                      中英双语
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="np-dir-box">
+                <div class="np-dir-head">
+                  <div>
+                    <span class="np-label">项目存放位置</span>
+                    <p id="dir-path-display" class="np-dir-path is-placeholder">
+                      尚未选择存放文件夹（可现在选好，或点击下方「新建站点并打开」时再选）
+                    </p>
+                  </div>
+                  <div class="np-dir-actions">
+                    <button id="clear-dir" class="np-btn-ghost" type="button" hidden>
+                      清除重选
+                    </button>
+                    <button id="pick-dir" class="np-btn-secondary" type="button">
+                      选择空文件夹
+                    </button>
+                  </div>
+                </div>
+                <div id="dir-status" class="np-dir-status" hidden>
+                  <span id="dir-status-text"></span>
+                  <button id="open-existing-dir" class="np-btn-inline" type="button" hidden>
+                    打开该已有站点
+                  </button>
+                </div>
+              </div>
+
+              <details id="seed-details" class="np-seed-details">
+                <summary class="np-seed-summary">
+                  <span>可选 · 创建时顺便导入首批照片</span>
+                  <span id="seed-summary-badge" class="np-seed-badge">未添加</span>
+                </summary>
+                <div class="np-seed-body">
+                  <div class="np-seed-actions">
+                    <button id="pick-seed-files" class="np-btn-secondary" type="button">
+                      添加照片文件
+                    </button>
+                    <button id="pick-seed-dir" class="np-btn-secondary" type="button">
+                      选择照片文件夹
+                    </button>
+                    <button id="clear-seed" class="np-btn-ghost" type="button" hidden>
+                      清空已选照片
+                    </button>
+                  </div>
+                  <p id="seed-selected-info" class="np-seed-selected" hidden></p>
+                  <p class="np-seed-note">
+                    支持 JPG / PNG / WebP / TIFF / 苹果 HEIC 与 8 种相机 RAW（DNG / CR2 / CR3 / NEF
+                    / ARW / RAF / ORF / RW2）。苹果 HEIC 原图与相机 RAW 会自动轻量提取预览图并剔除
+                    GPS 定位信息，原片保留在本地。
+                  </p>
+                </div>
+              </details>
+            </section>
+
+            <div id="cancel-note" class="np-info-note" role="status" hidden></div>
+            <div id="status" class="np-alert" role="alert" aria-live="polite" hidden></div>
+          </div>
+
+          <footer class="np-footer">
+            <div class="np-footer-summary" id="footer-summary">已选：摄影作品集 · 仅简体中文</div>
+            <div class="np-footer-actions">
+              <button id="create" class="np-btn-primary" type="submit">新建站点并打开</button>
+            </div>
+          </footer>
+        </form>
+      </main>
+    </div>
+
+    <dialog id="tpl-preview-dialog" class="np-dialog" aria-labelledby="tpl-preview-title">
+      <div class="np-dialog-head">
+        <div>
+          <h3 id="tpl-preview-title" class="np-dialog-title">搭配结构预览</h3>
+          <p id="tpl-preview-desc" class="np-dialog-sub"></p>
         </div>
-
-        <div class="launcher-pane__foot launcher-pane__foot--end">
-          <button id="create" class="btn btn--primary" type="button">
-            新建站点 · 选择空文件夹
-          </button>
+        <button id="tpl-preview-close" class="np-btn-ghost" type="button" aria-label="关闭预览">
+          关闭
+        </button>
+      </div>
+      <div class="np-dialog-body">
+        <div class="np-preview-group">
+          <span class="np-preview-label">初始页面结构</span>
+          <ul id="tpl-preview-pages" class="np-preview-pages"></ul>
         </div>
-      </section>
-    </main>
+        <div class="np-preview-group">
+          <span class="np-preview-label">视觉质感与排版</span>
+          <p id="tpl-preview-look" class="np-preview-look"></p>
+        </div>
+      </div>
+      <div class="np-dialog-foot">
+        <button id="tpl-preview-cancel" class="np-btn-secondary" type="button">关闭</button>
+        <button id="tpl-preview-apply" class="np-btn-primary" type="button">改用这套搭配</button>
+      </div>
+    </dialog>
 
-    <script src="launcher.js"></script>
+    <dialog id="restore-dialog" class="np-dialog" aria-labelledby="restore-dialog-title">
+      <div class="np-dialog-head">
+        <div>
+          <h3 id="restore-dialog-title" class="np-dialog-title">从备份包恢复站点</h3>
+          <p class="np-dialog-sub">
+            把之前导出的 .tar.gz / .tgz 备份包解包到空文件夹并自动补齐历史记录
+          </p>
+        </div>
+        <button id="restore-close" class="np-btn-ghost" type="button" aria-label="关闭恢复对话框">
+          关闭
+        </button>
+      </div>
+      <div class="np-dialog-body">
+        <div class="np-restore-step">
+          <div class="np-restore-row">
+            <div>
+              <span class="np-label">1. 选择备份包文件</span>
+              <p id="restore-archive-label" class="np-dir-path is-placeholder">
+                尚未选择 .tar.gz 或 .tgz 备份包
+              </p>
+            </div>
+            <button id="restore-pick-archive" class="np-btn-secondary" type="button">
+              选择备份包
+            </button>
+          </div>
+        </div>
+        <div class="np-restore-step">
+          <div class="np-restore-row">
+            <div>
+              <span class="np-label">2. 恢复到哪个空文件夹</span>
+              <p id="restore-dir-label" class="np-dir-path is-placeholder">
+                尚未选择目标空文件夹（点右侧先选好，或开始恢复时挑选）
+              </p>
+            </div>
+            <button id="restore-pick-dir" class="np-btn-secondary" type="button">
+              选择空文件夹
+            </button>
+          </div>
+          <div id="restore-dir-status" class="np-dir-status" hidden></div>
+        </div>
+        <div id="restore-error" class="np-alert" hidden></div>
+      </div>
+      <div class="np-dialog-foot">
+        <button id="restore-cancel" class="np-btn-secondary" type="button">取消</button>
+        <button id="restore-submit" class="np-btn-primary" type="button" disabled>
+          开始恢复并打开站点
+        </button>
+      </div>
+    </dialog>
+
+    <script src="./launcher.js"></script>
   </body>
 </html>

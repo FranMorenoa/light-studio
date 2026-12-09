@@ -29,6 +29,7 @@ import {
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 
 const REPO_ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const APP_DIR = join(REPO_ROOT, 'apps', 'desktop');
@@ -137,9 +138,19 @@ test('首启新建站点 → 编辑保存 → 关闭 → 最近项目重开', as
   const { app, page, userData } = await launchLauncher('success');
   await setPick(app, root);
 
+  // 阶段 U2：网站名称必填且空值时禁用创建、提示红字；填写后正常创建且不以文件夹名替代。
+  const createBtn = page.getByRole('button', { name: /新建站点/u });
+  const nameInput = page.locator('#site-name');
+  await nameInput.fill('');
+  await nameInput.blur();
+  await expect(page.locator('#site-name-error')).toBeVisible();
+  await expect(createBtn).toBeDisabled();
+  await nameInput.fill('山海光影集');
+  await expect(createBtn).toBeEnabled();
+
   const [studio] = await Promise.all([
     app.waitForEvent('window', { timeout: 180_000 }),
-    page.getByRole('button', { name: /新建站点/u }).click(),
+    createBtn.click(),
   ]);
   await expect(studio).toHaveTitle('摄影建站工具 · Studio', { timeout: 120_000 });
   // 阶段 3-1：无框一体化主窗移除原生「文件/视图」菜单条，默认选中「摄影作品集」生成 5 个页面。
@@ -151,7 +162,7 @@ test('首启新建站点 → 编辑保存 → 关闭 → 最近项目重开', as
   // 新站是 v2，有默认「摄影作品集」页面（5 页）、随站 Skill 与版本清单。
   const project = readJson(join(root, 'project.json'));
   expect(project['schemaVersion']).toBe(2);
-  expect((project['site'] as Record<string, unknown>)['name']).toBe('site-success');
+  expect((project['site'] as Record<string, unknown>)['name']).toBe('山海光影集');
   const pages = readdirSync(join(root, 'content', 'pages')).filter((name) => name.endsWith('.md'));
   expect(pages).toHaveLength(5);
   expect(existsSync(join(root, '.agents', 'skills', 'psb-site', 'SKILL.md'))).toBe(true);
@@ -292,4 +303,124 @@ test('失败保护：取消 / 非空 / 已有站点 / 无风格族 / 无 Git 中
   // 启动页仍然可继续操作。
   await expect(create).toBeEnabled();
   await expect(page.getByRole('button', { name: /打开站点/u })).toBeEnabled();
+});
+
+function buildSimpleTarGz(entries: ReadonlyArray<{ path: string; content: string }>): Buffer {
+  const chunks: Buffer[] = [];
+  for (const entry of entries) {
+    const body = Buffer.from(entry.content, 'utf8');
+    const header = Buffer.alloc(512, 0);
+    Buffer.from(entry.path, 'utf8').copy(header, 0, 0, 100);
+    Buffer.from('0000644\0', 'ascii').copy(header, 100);
+    Buffer.from('0000000\0', 'ascii').copy(header, 108);
+    Buffer.from('0000000\0', 'ascii').copy(header, 116);
+    Buffer.from(`${body.length.toString(8).padStart(11, '0')}\0`, 'ascii').copy(header, 124);
+    Buffer.from('00000000000\0', 'ascii').copy(header, 136);
+    Buffer.from('        ', 'ascii').copy(header, 148);
+    header[156] = '0'.charCodeAt(0);
+    Buffer.from('ustar\0', 'ascii').copy(header, 257);
+    Buffer.from('00', 'ascii').copy(header, 263);
+    let sum = 0;
+    for (let i = 0; i < 512; i += 1) {
+      sum += header[i]!;
+    }
+    Buffer.from(`${sum.toString(8).padStart(6, '0')}\0 `, 'ascii').copy(header, 148);
+    chunks.push(header);
+    if (body.length > 0) {
+      chunks.push(body);
+      const pad = (512 - (body.length % 512)) % 512;
+      if (pad > 0) {
+        chunks.push(Buffer.alloc(pad, 0));
+      }
+    }
+  }
+  chunks.push(Buffer.alloc(1024, 0));
+  return gzipSync(Buffer.concat(chunks));
+}
+
+test('桌面启动页：搭配预览、目录三态即时校验与 .tar.gz 备份恢复直开工作台', async () => {
+  const { app, page } = await launchLauncher('u2-restore', {
+    PSB_PRODUCTION_STYLE_FAMILIES: STYLE_FAMILIES,
+  });
+
+  // 1. 搭配结构预览弹窗与切换
+  await page.locator('[data-preview-template="swiss-editorial-portfolio"]').click();
+  await expect(page.locator('#tpl-preview-dialog')).toBeVisible();
+  await expect(page.locator('#tpl-preview-pages')).toContainText('封面目录页');
+  await page.locator('#tpl-preview-apply').click();
+  await expect(page.locator('#tpl-preview-dialog')).toBeHidden();
+  await expect(page.locator('#site-template')).toHaveValue('swiss-editorial-portfolio');
+
+  // 2. 目录三态即时检查：非空红标拦截 → 已有站点黄标提醒 → 清除恢复
+  const nonEmpty = freshDir('precheck-non-empty');
+  writeFileSync(join(nonEmpty, 'file.txt'), 'keep');
+  await setPick(app, nonEmpty);
+  await page.locator('#pick-dir').click();
+  await expect(page.locator('#dir-status')).toHaveClass(/is-danger/u);
+  await expect(page.locator('#create')).toBeDisabled();
+
+  const existing = freshDir('precheck-existing');
+  writeFileSync(
+    join(existing, 'project.json'),
+    JSON.stringify({ schemaVersion: 2, site: { name: '已有测试站点' } }),
+  );
+  await setPick(app, existing);
+  await page.locator('#pick-dir').click();
+  await expect(page.locator('#dir-status')).toHaveClass(/is-warn/u);
+  await expect(page.locator('#open-existing-dir')).toBeVisible();
+  await expect(page.locator('#create')).toBeDisabled();
+
+  await page.locator('#clear-dir').click();
+  await expect(page.locator('#create')).toBeEnabled();
+
+  // 3. 从无 .git/ 的 .tar.gz 备份包恢复并自动建史直入工作台
+  const archiveDir = freshDir('backup-src');
+  const archivePath = join(archiveDir, 'site-backup.tar.gz');
+  const restoreTarget = freshDir('restored-site');
+  writeFileSync(
+    archivePath,
+    buildSimpleTarGz([
+      {
+        path: 'project.json',
+        content: JSON.stringify({
+          schemaVersion: 2,
+          site: {
+            name: '云端迁回影集',
+            author: '林晚',
+            sourceLocale: 'zh',
+            locales: ['zh'],
+          },
+          pages: { order: [], items: {} },
+          collections: { order: [], items: {} },
+          navigation: { top: [], footer: [] },
+        }),
+      },
+      {
+        path: 'content/pages/home.md',
+        content: '---\ntitle: 首页\nslug: index\n---\n\n欢迎来到云端迁回影集。\n',
+      },
+    ]),
+  );
+
+  await app.evaluate(
+    (_electronApi, input) => {
+      process.env.PSB_DESKTOP_E2E_PICK_BACKUP = input.archive;
+      process.env.PSB_DESKTOP_E2E_PICK_DIR = input.target;
+    },
+    { archive: archivePath, target: restoreTarget },
+  );
+
+  await page.locator('#restore').click();
+  await expect(page.locator('#restore-dialog')).toBeVisible();
+  await page.locator('#restore-pick-archive').click();
+  await page.locator('#restore-pick-dir').click();
+  await expect(page.locator('#restore-dir-status')).toHaveClass(/is-ok/u);
+
+  const [studio] = await Promise.all([
+    app.waitForEvent('window', { timeout: 180_000 }),
+    page.locator('#restore-submit').click(),
+  ]);
+  await expect(studio).toHaveTitle('摄影建站工具 · Studio', { timeout: 120_000 });
+  await expect(studio.getByRole('list', { name: '工作台导航' })).toBeVisible({ timeout: 120_000 });
+  expect(existsSync(join(restoreTarget, '.git', 'HEAD'))).toBe(true);
 });
