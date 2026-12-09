@@ -1,0 +1,108 @@
+.sm-blk.sm-tl-05 {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(20px, 3vw, 48px);
+  color: inherit;
+  background: transparent;
+}
+.sm-blk.sm-tl-05 * {
+  box-sizing: border-box;
+}
+.sm-tl05-scroll {
+  max-width: 1460px;
+  margin-inline: auto;
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+.sm-tl05-panel {
+  margin: 0;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid color-mix(in srgb, currentColor 11%, transparent);
+  border-radius: var(--psb-radius-inner, 6px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition:
+    flex-grow 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease;
+}
+.sm-tl-05[data-psb-param-railrule='false'] .sm-tl05-panel {
+  border-color: transparent;
+  padding: 0;
+}
+.sm-tl05-panel:focus-visible {
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: 2px;
+}
+.sm-tl05-media {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sm-tl05-media img {
+  display: block;
+  width: 100%;
+  height: clamp(220px, 40dvh, 420px);
+  object-fit: contain;
+  border-radius: 3px;
+}
+.sm-tl05-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.sm-tl05-idx,
+.sm-tl05-loc,
+.sm-tl05-exif {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, currentColor 58%, transparent);
+}
+.sm-tl05-title {
+  font-size: 0.84375rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sm-tl-05[data-psb-param-showexif='false'] .sm-tl05-loc,
+.sm-tl-05[data-psb-param-showexif='false'] .sm-tl05-exif {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-tl05-panel:hover,
+  .sm-tl05-panel:focus-within {
+    flex-grow: 3.1;
+    border-color: color-mix(in srgb, currentColor 24%, transparent);
+  }
+  .sm-tl-05[data-psb-param-expandbias='gentle'] .sm-tl05-panel:hover,
+  .sm-tl-05[data-psb-param-expandbias='gentle'] .sm-tl05-panel:focus-within {
+    flex-grow: 1.9;
+  }
+}
+@media (pointer: coarse) {
+  .sm-tl05-panel {
+    min-block-size: 44px;
+  }
+}
+@media (max-width: 780px) {
+  .sm-tl05-scroll {
+    flex-direction: column;
+    gap: 18px;
+  }
+  .sm-tl05-media img {
+    height: auto;
+    max-height: 54dvh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-tl05-panel {
+    transition-duration: 0.01ms;
+  }
+}

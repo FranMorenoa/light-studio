@@ -1,0 +1,117 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-title-15",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "15 · 目录影带悬停刊头",
+    "en-US": "15 · Hover-Index Masthead Curtain"
+  },
+  "description": {
+    "zh-CN": "顶部卷号与下方 2px 粗眉线索引栏上下对望，适合多章展厅与系列总目导引。",
+    "en-US": "Masthead curtain pairing top archival code with a 2px-accented lower index title band."
+  },
+  "category": "titles",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-title-15/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "4e237a85159288d3ceb19aea30c10387ea7dcb89b779cbcd831e0c626101b77f",
+      "style.css": "17288704b04a90679c632d20b9c896b29b23f8f2d11e6bdb9ee77e171250d48b"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "4e237a85159288d3ceb19aea30c10387ea7dcb89b779cbcd831e0c626101b77f",
+          "bytes": 427
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "17288704b04a90679c632d20b9c896b29b23f8f2d11e6bdb9ee77e171250d48b",
+          "bytes": 2254
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "bandSurface": {
+            "type": "enum",
+            "values": ["well", "transparent"],
+            "default": "well",
+            "title": {
+              "zh-CN": "底面衬色",
+              "en-US": "Band Surface"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showTopRule": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示顶线强调",
+              "en-US": "Show Top Accent"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "da7ccfe8813f3901fc260986bce57ba9dba1a9f86cb173b77e7c96d8680cbc0c"
+}

@@ -1,0 +1,17 @@
+<div class="sm-blk sm-tl-05">
+  <div class="sm-tl05-scroll" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-tl05-panel" tabindex="0">
+      <div class="sm-tl05-media">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-tl05-meta" data-psb-omit-empty>
+        <span class="sm-tl05-idx">{{item.counter}}</span>
+        <span class="sm-tl05-loc" data-psb-omit-empty>{{item.locationName}}</span>
+        <span class="sm-tl05-title" data-psb-omit-empty>{{item.title}}</span>
+        <span class="sm-tl05-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

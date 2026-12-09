@@ -1,0 +1,183 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-spa-w4-05",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "15 · 滚轮空间密度缩放墙",
+    "en-US": "15 · Spatial Density Zoom Grid"
+  },
+  "description": {
+    "zh-CN": "支持从全览 6 栏缩略墙、标准 4 栏至精细双栏大幅逐级切换的空间密度图墙。",
+    "en-US": "Scalable spatial wall switching cleanly across macro 2-column, standard 4-column, and 6-column index zoom levels."
+  },
+  "category": "spatial-lab",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-spa-w4-05/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "8d87d4bbbb80608c02960697fbab8099f3a20f67f8b4981b131fa7e1c9b14377",
+      "style.css": "fd0f7d1f5c4d613e038da694bdc9b9fce9243cdd953b696b141f8b62e8b77835"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "8d87d4bbbb80608c02960697fbab8099f3a20f67f8b4981b131fa7e1c9b14377",
+          "bytes": 611
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "fd0f7d1f5c4d613e038da694bdc9b9fce9243cdd953b696b141f8b62e8b77835",
+          "bytes": 2607
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "gridZoom": {
+            "type": "enum",
+            "values": ["overview", "standard", "macro"],
+            "default": "standard",
+            "title": {
+              "zh-CN": "空间密度缩放档位",
+              "en-US": "Zoom density"
+            },
+            "description": {
+              "zh-CN": "切换宏观全览 6 栏、标准 4 栏或大画幅 2 栏",
+              "en-US": "Zoom density"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "gapRhythm": {
+            "type": "enum",
+            "values": ["tight", "airy"],
+            "default": "airy",
+            "title": {
+              "zh-CN": "格间留白宽窄",
+              "en-US": "Gap rhythm"
+            },
+            "description": {
+              "zh-CN": "切换紧凑密排或宽松呼吸间距",
+              "en-US": "Gap rhythm"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示作品序号参数",
+              "en-US": "Show metadata"
+            },
+            "description": {
+              "zh-CN": "展示序号、图注与拍摄参数",
+              "en-US": "Show metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 8,
+          "recommendedRange": [4, 28],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "b1cc372843c61fe549324393c7a8ca6abceaa447c6be4c16e8d616da30ed1f06"
+}

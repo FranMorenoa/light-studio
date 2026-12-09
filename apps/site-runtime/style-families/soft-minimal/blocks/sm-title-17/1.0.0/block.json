@@ -1,0 +1,117 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-title-17",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "17 · 巨幅分割影字并置刊头",
+    "en-US": "17 · Split Typographic Lockup"
+  },
+  "description": {
+    "zh-CN": "92% 宽幅巨型大字与右侧导语底端对齐，通过悬殊字阶与安静留白拉出刊头秩序。",
+    "en-US": "92%-measure split typographic lockup balancing macro display type against bottom-aligned prose."
+  },
+  "category": "titles",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-title-17/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "35b4b3a6ad9ef5ba21ac0d48ee460b0b83424b6cf8b270491545297d4dad95e6",
+      "style.css": "cfb82841c732a3917b5ee1f60dff6bf3db6171070f56159675dbf02ad3b13936"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "35b4b3a6ad9ef5ba21ac0d48ee460b0b83424b6cf8b270491545297d4dad95e6",
+          "bytes": 426
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "cfb82841c732a3917b5ee1f60dff6bf3db6171070f56159675dbf02ad3b13936",
+          "bytes": 1983
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "splitRatio": {
+            "type": "enum",
+            "values": ["balanced", "type-heavy"],
+            "default": "balanced",
+            "title": {
+              "zh-CN": "分栏比例",
+              "en-US": "Split Ratio"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "tightLeading": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "紧凑行高",
+              "en-US": "Tight Display Leading"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "0a5fa26e205f06a501f2377bb6b94de905a952e2ce7c23ddcb8c14b95664d0ee"
+}

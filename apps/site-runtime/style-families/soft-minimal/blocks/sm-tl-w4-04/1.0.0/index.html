@@ -1,0 +1,20 @@
+<div class="sm-blk sm-tl-w4-04">
+  <div class="sm-tlw44-dial" data-psb-omit-empty>
+    <span class="sm-tlw44-arc" aria-hidden="true"></span>
+    <div class="sm-tlw44-track">
+      {{#items}}
+      <figure class="sm-tlw44-card" tabindex="0">
+        <div class="sm-tlw44-img">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="sm-tlw44-meta" data-psb-omit-empty>
+          <span class="sm-tlw44-idx">{{item.counter}}</span>
+          <span class="sm-tlw44-loc" data-psb-omit-empty>{{item.locationName}}</span>
+          <span class="sm-tlw44-title" data-psb-omit-empty>{{item.title}}</span>
+          <span class="sm-tlw44-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</div>

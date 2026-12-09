@@ -1,0 +1,107 @@
+.sm-blk.sm-tc-w4-04 {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(22px, 3.2vw, 52px);
+  color: inherit;
+  background: transparent;
+}
+.sm-blk.sm-tc-w4-04 * {
+  box-sizing: border-box;
+}
+.sm-tcw44-stage {
+  max-width: 1260px;
+  margin-inline: auto;
+  perspective: 1300px;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(32px, 4.8vw, 60px);
+}
+.sm-tcw44-board {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+}
+.sm-tcw44-board:focus-visible {
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: 4px;
+}
+.sm-tcw44-tilt {
+  width: min(100%, 1040px);
+  padding: 6px;
+  border-radius: var(--psb-radius-inner, 6px);
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  background: var(--psb-bg-alt, color-mix(in srgb, currentColor 4%, transparent));
+  transform: rotateX(5deg) rotateY(-6deg);
+  transition:
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms ease;
+}
+.sm-tc-w4-04[data-psb-param-tiltdirection='right'] .sm-tcw44-tilt {
+  transform: rotateX(5deg) rotateY(6deg);
+}
+.sm-tc-w4-04[data-psb-param-rimhighlight='false'] .sm-tcw44-tilt {
+  border-color: transparent;
+  padding: 0;
+  background: transparent;
+}
+.sm-tcw44-tilt img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 70dvh;
+  object-fit: contain;
+  border-radius: 4px;
+}
+.sm-tcw44-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px 14px;
+}
+.sm-tcw44-idx,
+.sm-tcw44-exif {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, currentColor 58%, transparent);
+}
+.sm-tcw44-title {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.sm-tcw44-cap {
+  margin: 0;
+  font-size: 0.875rem;
+  color: color-mix(in srgb, currentColor 72%, transparent);
+}
+.sm-tc-w4-04[data-psb-param-showmeta='false'] .sm-tcw44-meta {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-tcw44-board:hover .sm-tcw44-tilt,
+  .sm-tcw44-board:focus-within .sm-tcw44-tilt {
+    transform: rotateX(0deg) rotateY(0deg) scale(1.015);
+  }
+}
+@media (pointer: coarse) {
+  .sm-tcw44-board {
+    min-block-size: 44px;
+  }
+}
+@media (max-width: 720px) {
+  .sm-tcw44-tilt,
+  .sm-tc-w4-04[data-psb-param-tiltdirection='right'] .sm-tcw44-tilt {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-tcw44-tilt,
+  .sm-tc-w4-04[data-psb-param-tiltdirection='right'] .sm-tcw44-tilt {
+    transform: none;
+    transition-duration: 0.01ms;
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-title-19",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "19 · 静区悬停双语章节刊头",
+    "en-US": "19 · Hover-Zone Chapter Lockup"
+  },
+  "description": {
+    "zh-CN": "四分隐式建筑刻度线背景搭档底部沉静章节标题区，适合长卷分章开篇。",
+    "en-US": "Subtle four-zone architectural backdrop with bottom-anchored bilingual chapter title lockup."
+  },
+  "category": "titles",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-title-19/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "a7cef9e0c4f600710bf01c596e281654c91254f0a9023a8a0cdabc2182a3ea66",
+      "style.css": "9e2f5a78364da0452804907d0b03612d4308f7f177dcf2a400b11d0d82cec587"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "a7cef9e0c4f600710bf01c596e281654c91254f0a9023a8a0cdabc2182a3ea66",
+          "bytes": 422
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "9e2f5a78364da0452804907d0b03612d4308f7f177dcf2a400b11d0d82cec587",
+          "bytes": 2244
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "zoneDividers": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示四区分度线",
+              "en-US": "Show Zone Hairlines"
+            },
+            "uiGroup": "framing",
+            "widget": "toggle"
+          },
+          "compactHeight": {
+            "type": "boolean",
+            "default": false,
+            "title": {
+              "zh-CN": "紧凑高度",
+              "en-US": "Compact Height"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "ee1516712b0dd8ff42ebe22f80f80ba461975ed26c5324deb6e961209c329bcb"
+}

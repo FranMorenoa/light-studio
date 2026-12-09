@@ -1,0 +1,184 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-tl-w3-03",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "08 · 昼夜光影时辰长幕",
+    "en-US": "08 · Solar-Hour Light Curtain"
+  },
+  "description": {
+    "zh-CN": "沿晨曦、正午、暮色与深夜四段光色色温脉络串联作品时辰轨迹，每幅配有极淡时辰氛围染晕。",
+    "en-US": "Solar-hour light progression sequence washing sequential frames in dawn, noon, dusk, and night ambient tints."
+  },
+  "category": "timeline",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-tl-w3-03/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "14356339bd9d17062fb7add1fdd45cb24b97c9a26f49c72674b88bbd090af906",
+      "style.css": "2a5cdcd72b687e1f5569220891554d2da5783c4c4af887f814ce07ad12421f0d"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "members"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "14356339bd9d17062fb7add1fdd45cb24b97c9a26f49c72674b88bbd090af906",
+          "bytes": 767
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "2a5cdcd72b687e1f5569220891554d2da5783c4c4af887f814ce07ad12421f0d",
+          "bytes": 2997
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "washTone": {
+            "type": "enum",
+            "values": ["solar", "neutral"],
+            "default": "solar",
+            "title": {
+              "zh-CN": "时辰底色氛围",
+              "en-US": "Solar ambient wash"
+            },
+            "description": {
+              "zh-CN": "切换晨昏昼夜四阶光温染晕或纯粹中性底面",
+              "en-US": "Solar ambient wash"
+            },
+            "uiGroup": "style",
+            "widget": "segmented"
+          },
+          "plateSpan": {
+            "type": "enum",
+            "values": ["centered", "wide"],
+            "default": "centered",
+            "title": {
+              "zh-CN": "展幕幅宽尺度",
+              "en-US": "Plate span"
+            },
+            "description": {
+              "zh-CN": "切换宽松居中大画幅或满幅展示尺度",
+              "en-US": "Plate span"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示时辰与参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "description": {
+              "zh-CN": "展示拍摄地点、时刻与相机参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "stream",
+          "minItems": 0,
+          "preferredItems": 12,
+          "recommendedRange": [4, 48],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any",
+          "requiresExifDate": true
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "b74df65c33ea9760be39df125efa9ce45c573517f403c17396dcecb9b69f5a7d"
+}

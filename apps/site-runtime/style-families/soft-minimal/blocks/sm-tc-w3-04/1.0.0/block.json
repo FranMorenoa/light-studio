@@ -1,0 +1,183 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-tc-w3-04",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "09 · 亚麻折痕立体浮雕幕",
+    "en-US": "09 · Four-Fold Linen Relief Plate"
+  },
+  "description": {
+    "zh-CN": "四折亚麻宣纸立体折痕浮雕叠加于画幅表面，悬停或聚焦即展平压痕，呈现平整原比例影像。",
+    "en-US": "Four-panel linen paper crease relief and subtle 3D tilt over full-bleed plates that flatten crisp on focus."
+  },
+  "category": "three-craft",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-tc-w3-04/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "c142edfc23b2629b076dc81e0ec723522e91fcdae4e286d05d4b709860889f57",
+      "style.css": "01d135c7aff121c98be585b6a30ef1a67d2e4010419078a57b1d3aa40e7b3124"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "c142edfc23b2629b076dc81e0ec723522e91fcdae4e286d05d4b709860889f57",
+          "bytes": 751
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "01d135c7aff121c98be585b6a30ef1a67d2e4010419078a57b1d3aa40e7b3124",
+          "bytes": 3163
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "foldRelief": {
+            "type": "enum",
+            "values": ["folded", "flat"],
+            "default": "folded",
+            "title": {
+              "zh-CN": "亚麻折痕立体感",
+              "en-US": "Crease relief"
+            },
+            "description": {
+              "zh-CN": "切换四折立面浮雕状态或平摊无折状态",
+              "en-US": "Crease relief"
+            },
+            "uiGroup": "style",
+            "widget": "segmented"
+          },
+          "creaseContrast": {
+            "type": "enum",
+            "values": ["gentle", "crisp"],
+            "default": "gentle",
+            "title": {
+              "zh-CN": "折痕明暗力度",
+              "en-US": "Crease shading"
+            },
+            "description": {
+              "zh-CN": "调整四等分纸折线的反光与阴影层次",
+              "en-US": "Crease shading"
+            },
+            "uiGroup": "optical",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示作品信息",
+              "en-US": "Show EXIF metadata"
+            },
+            "description": {
+              "zh-CN": "展示序号、图注与拍摄参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 2,
+          "recommendedRange": [1, 6],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "54fa3ec943463490b85d7c813ca046e4a6598d20c4b12cc4afb1b93004a54e80"
+}

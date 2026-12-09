@@ -1,0 +1,183 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-tl-w4-05",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "15 · 高密度底片编年印样台",
+    "en-US": "15 · Density Contact-Grid Timeline"
+  },
+  "description": {
+    "zh-CN": "高密度底片印样编年表格，将多帧按拍摄时序排布于细线格栅内，兼顾全集概览与 EXIF 校验。",
+    "en-US": "High-density chronological contact-sheet grid aligning tabular EXIF metadata above uncropped proof frames."
+  },
+  "category": "timeline",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-tl-w4-05/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "47c72ffade4175bfe761b8d12e055eb26d9413aced3e119e47036462823ce3e6",
+      "style.css": "478535b5814e8cdd373f0f9b7546d45f21d2d216d4652d4ea8f576eadf929f4c"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "members"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "47c72ffade4175bfe761b8d12e055eb26d9413aced3e119e47036462823ce3e6",
+          "bytes": 741
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "478535b5814e8cdd373f0f9b7546d45f21d2d216d4652d4ea8f576eadf929f4c",
+          "bytes": 2462
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "gridDensity": {
+            "type": "enum",
+            "values": ["compact", "standard"],
+            "default": "standard",
+            "title": {
+              "zh-CN": "印样编年密度",
+              "en-US": "Grid density"
+            },
+            "description": {
+              "zh-CN": "切换高密五列印样或标准四列印样归档",
+              "en-US": "Grid density"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showLocation": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示地点标签",
+              "en-US": "Show location"
+            },
+            "description": {
+              "zh-CN": "在每帧印样顶部显示拍摄地点名称",
+              "en-US": "Show location"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示时间与曝光参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "description": {
+              "zh-CN": "在每帧印样底部显示拍摄日期与参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "stream",
+          "minItems": 0,
+          "preferredItems": 12,
+          "recommendedRange": [4, 48],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any",
+          "requiresExifDate": true
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "7297224f0e6d0e85c4e9bffdd03dd553a464f76ff0018e76b3f8b812a28ca191"
+}

@@ -1,0 +1,127 @@
+.sm-blk.sm-tc-w3-04 {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(18px, 3vw, 48px) 0;
+  color: inherit;
+  background: transparent;
+}
+.sm-blk.sm-tc-w3-04 * {
+  box-sizing: border-box;
+}
+.sm-tcw34-stage {
+  perspective: 1200px;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(28px, 4.4vw, 56px);
+}
+.sm-tcw34-folio {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sm-tcw34-folio:focus-visible {
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: 2px;
+}
+.sm-tcw34-plate {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  transform: rotateX(4deg) rotateY(-2deg);
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sm-tc-w3-04[data-psb-param-foldrelief='flat'] .sm-tcw34-plate {
+  transform: none;
+}
+.sm-tcw34-plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 78dvh;
+  object-fit: contain;
+}
+.sm-tcw34-creases {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, #ffffff 4%, transparent) 0%,
+    color-mix(in srgb, #141312 10%, transparent) 24.4%,
+    color-mix(in srgb, #fffcf5 26%, transparent) 25%,
+    color-mix(in srgb, #141312 6%, transparent) 25.6%,
+    transparent 28%,
+    transparent 49.4%,
+    color-mix(in srgb, #141312 12%, transparent) 49.8%,
+    color-mix(in srgb, #fffcf5 28%, transparent) 50.2%,
+    color-mix(in srgb, #141312 6%, transparent) 50.8%,
+    transparent 53%,
+    transparent 74.4%,
+    color-mix(in srgb, #141312 10%, transparent) 74.8%,
+    color-mix(in srgb, #fffcf5 24%, transparent) 75.2%,
+    color-mix(in srgb, #141312 6%, transparent) 75.8%,
+    transparent 100%
+  );
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sm-tc-w3-04[data-psb-param-creasecontrast='crisp'] .sm-tcw34-creases {
+  opacity: 1;
+}
+.sm-tc-w3-04[data-psb-param-foldrelief='flat'] .sm-tcw34-creases {
+  opacity: 0;
+}
+.sm-tcw34-foot {
+  padding-inline: clamp(20px, 3vw, 48px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+}
+.sm-tcw34-idx,
+.sm-tcw34-exif {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, currentColor 58%, transparent);
+}
+.sm-tcw34-title {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.sm-tcw34-cap {
+  margin: 0;
+  font-size: 0.875rem;
+  color: color-mix(in srgb, currentColor 72%, transparent);
+}
+.sm-tc-w3-04[data-psb-param-showexif='false'] .sm-tcw34-exif {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-tcw34-folio:hover .sm-tcw34-plate,
+  .sm-tcw34-folio:focus-within .sm-tcw34-plate {
+    transform: rotateX(0deg) rotateY(0deg);
+  }
+  .sm-tcw34-folio:hover .sm-tcw34-creases,
+  .sm-tcw34-folio:focus-within .sm-tcw34-creases {
+    opacity: 0;
+  }
+}
+@media (pointer: coarse) {
+  .sm-tcw34-folio {
+    min-block-size: 44px;
+  }
+}
+@media (max-width: 760px) {
+  .sm-tcw34-plate {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-tcw34-plate,
+  .sm-tcw34-creases {
+    transform: none;
+    transition-duration: 0.01ms;
+  }
+}

@@ -1,0 +1,183 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-tl-w3-02",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "07 · 四季全幅无缝年轮墙",
+    "en-US": "07 · Four-Season Seamless Wall"
+  },
+  "description": {
+    "zh-CN": "四列无缝年轮编年展墙，仅用极细竖向线条划分时序年轮区格，100% 保持每帧原生比例。",
+    "en-US": "Four-column seamless chronological wall divided solely by 1px hairlines while keeping uncropped aspect ratios."
+  },
+  "category": "timeline",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-tl-w3-02/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "274568400773518cdb003f095900b888912bbe378d6e93d18220a6cc1481c232",
+      "style.css": "45885866529e197e4d71ce9fb750912fa77920c217d8ce07ed62ec3e017ad04b"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "members"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "274568400773518cdb003f095900b888912bbe378d6e93d18220a6cc1481c232",
+          "bytes": 739
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "45885866529e197e4d71ce9fb750912fa77920c217d8ce07ed62ec3e017ad04b",
+          "bytes": 2756
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "wallCols": {
+            "type": "enum",
+            "values": ["4", "3"],
+            "default": "4",
+            "title": {
+              "zh-CN": "年轮分栏列数",
+              "en-US": "Wall columns"
+            },
+            "description": {
+              "zh-CN": "切换四季四栏对照或三栏编年矩阵",
+              "en-US": "Wall columns"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "seamLine": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示年轮分隔发丝线",
+              "en-US": "Show hairline seams"
+            },
+            "description": {
+              "zh-CN": "在相邻年份列间显示极细间隔细线",
+              "en-US": "Show hairline seams"
+            },
+            "uiGroup": "style",
+            "widget": "toggle"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示时间参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "description": {
+              "zh-CN": "展示拍摄地点、日期与参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "stream",
+          "minItems": 0,
+          "preferredItems": 12,
+          "recommendedRange": [4, 48],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any",
+          "requiresExifDate": true
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "2a1f6a7182226fac65b6192b0fa205b00644b6cfcc01a6afb1011811b3067810"
+}

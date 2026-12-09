@@ -1,0 +1,183 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-tc-w4-05",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "15 · 双层景深视差光版",
+    "en-US": "15 · Dual-Layer Depth Parallax Plate"
+  },
+  "description": {
+    "zh-CN": "前后景深分离的立体光版双列构图，退景画面微缩降亮，前景作品高清突出，悬停互换景深焦点。",
+    "en-US": "Dual-layer depth separation gallery pairing recessed atmospheric plates with crisp foreground editions."
+  },
+  "category": "three-craft",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-tc-w4-05/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "435c0e2ee74e3bcfa003f94e8a6e8aa776627257658b467261d6ab10193db662",
+      "style.css": "bbc57e75c483f30550ccb37db1c6e9ad55d6246083a66fe94122ca67a9e9c6ff"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "435c0e2ee74e3bcfa003f94e8a6e8aa776627257658b467261d6ab10193db662",
+          "bytes": 685
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "bbc57e75c483f30550ccb37db1c6e9ad55d6246083a66fe94122ca67a9e9c6ff",
+          "bytes": 2939
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "depthSeparation": {
+            "type": "enum",
+            "values": ["pronounced", "subtle"],
+            "default": "pronounced",
+            "title": {
+              "zh-CN": "前后景深反差",
+              "en-US": "Depth contrast"
+            },
+            "description": {
+              "zh-CN": "调整前层与退景层之间的尺度与明度落差",
+              "en-US": "Depth contrast"
+            },
+            "uiGroup": "optical",
+            "widget": "segmented"
+          },
+          "layerRhythm": {
+            "type": "enum",
+            "values": ["overlapping", "spaced"],
+            "default": "overlapping",
+            "title": {
+              "zh-CN": "双层叠放关系",
+              "en-US": "Layer rhythm"
+            },
+            "description": {
+              "zh-CN": "切换紧密重叠交错或开阔分离排列",
+              "en-US": "Layer rhythm"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示作品信息",
+              "en-US": "Show EXIF metadata"
+            },
+            "description": {
+              "zh-CN": "展示序号、图注与拍摄参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 4,
+          "recommendedRange": [2, 12],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "22d6054a9f83e7cb095c03b6e16683d6f26a0c07dbe5cd31595e7445aef165c3"
+}

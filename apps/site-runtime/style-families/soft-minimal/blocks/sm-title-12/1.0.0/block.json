@@ -1,0 +1,118 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-title-12",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "12 · 通栏影幕巨型刊头",
+    "en-US": "12 · Bleed Photo Masthead"
+  },
+  "description": {
+    "zh-CN": "全幅宽阔剧场刊头，支持轻雾/暗幕/素纸氛围切换，左上刊号印记呼应左下巨型主标题。",
+    "en-US": "Full-width editorial masthead with mist, curtain, and paper atmosphere presets."
+  },
+  "category": "titles",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-title-12/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "77240f71a878dbf44e67ab63e28fab3a9eb2671f3e5f793ad01cf36406cef540",
+      "style.css": "ca714154bbc51570c0a99df9ad318575a697ab359f5a752ddc04228380904f7f"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "77240f71a878dbf44e67ab63e28fab3a9eb2671f3e5f793ad01cf36406cef540",
+          "bytes": 426
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "ca714154bbc51570c0a99df9ad318575a697ab359f5a752ddc04228380904f7f",
+          "bytes": 2167
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "atmo": {
+            "type": "enum",
+            "values": ["curtain", "mist", "paper"],
+            "default": "curtain",
+            "title": {
+              "zh-CN": "氛围基底",
+              "en-US": "Atmosphere"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "align": {
+            "type": "enum",
+            "values": ["start", "center"],
+            "default": "start",
+            "title": {
+              "zh-CN": "对齐方式",
+              "en-US": "Alignment"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "dcce18b19f77da182cb2a584596846ca61f3484ce5f584d2eb7aa6f871b5e017"
+}

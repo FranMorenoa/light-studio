@@ -1,0 +1,117 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-title-16",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "16 · 边栏竖排印记刊头",
+    "en-US": "16 · Marginalia Perimeter Title"
+  },
+  "description": {
+    "zh-CN": "无外边框的四隅边注刊头，利用四角留白与极简等宽印记在静场中定位章节主角。",
+    "en-US": "Borderless four-corner perimeter title separating monospace marginalia from display scale."
+  },
+  "category": "titles",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-title-16/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "f2917f231150a821383325b6ecec02b29027560aadbc2ef4287f765fa8dd6333",
+      "style.css": "0c9b93e1b906214f770f5a5a2e0512d8d8993476f53806eed900f929112c9304"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "f2917f231150a821383325b6ecec02b29027560aadbc2ef4287f765fa8dd6333",
+          "bytes": 425
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "0c9b93e1b906214f770f5a5a2e0512d8d8993476f53806eed900f929112c9304",
+          "bytes": 2502
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cornerMarks": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示四角定位线",
+              "en-US": "Show Corner Marks"
+            },
+            "uiGroup": "framing",
+            "widget": "toggle"
+          },
+          "paddingScale": {
+            "type": "enum",
+            "values": ["spacious", "compact"],
+            "default": "spacious",
+            "title": {
+              "zh-CN": "留白尺度",
+              "en-US": "Margin Scale"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "ebe46a3d1341e7c721c9615c8ddbdfcbac8ab2a9d33462e6e4e81acced3bf589"
+}

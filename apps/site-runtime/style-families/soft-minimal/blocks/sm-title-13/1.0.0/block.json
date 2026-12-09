@@ -1,0 +1,117 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-title-13",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "13 · 照片窗口字间嵌景",
+    "en-US": "13 · Inline Aperture Title"
+  },
+  "description": {
+    "zh-CN": "大字标题行内嵌入口径微框元信息，下方以细线导引副标题，营造画幅与文字并读的留白感。",
+    "en-US": "Editorial headline pairing monumental type with an inline aperture meta badge and hairline rule."
+  },
+  "category": "titles",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-title-13/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "6a32ffe5ab542bafe663f7b934816f8a0f5f0c3d99a6d45f426cb3a4a9f3c6a0",
+      "style.css": "6201bf05d502490d4759c068ab5ccbca9319cd3210b0db95458f03bd59e9e719"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "6a32ffe5ab542bafe663f7b934816f8a0f5f0c3d99a6d45f426cb3a4a9f3c6a0",
+          "bytes": 430
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "6201bf05d502490d4759c068ab5ccbca9319cd3210b0db95458f03bd59e9e719",
+          "bytes": 2049
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "apertureShape": {
+            "type": "enum",
+            "values": ["wide", "pill"],
+            "default": "wide",
+            "title": {
+              "zh-CN": "视窗形态",
+              "en-US": "Aperture Shape"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showRule": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底部分割线",
+              "en-US": "Show Bottom Rule"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "bd8f55e88de411297308fb0b864d69b5d14f0b8bb01cc6886c2d4ec2b49143dd"
+}

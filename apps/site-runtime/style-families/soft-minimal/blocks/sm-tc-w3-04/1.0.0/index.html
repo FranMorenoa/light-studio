@@ -1,0 +1,18 @@
+<div class="sm-blk sm-tc-w3-04">
+  <div class="sm-tcw34-stage" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-tcw34-folio" tabindex="0">
+      <div class="sm-tcw34-plate">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <span class="sm-tcw34-creases" aria-hidden="true"></span>
+      </div>
+      <figcaption class="sm-tcw34-foot" data-psb-omit-empty>
+        <span class="sm-tcw34-idx">{{item.counter}}</span>
+        <span class="sm-tcw34-title" data-psb-omit-empty>{{item.title}}</span>
+        <p class="sm-tcw34-cap" data-psb-omit-empty>{{item.caption}}</p>
+        <span class="sm-tcw34-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

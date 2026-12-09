@@ -1,0 +1,117 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-title-18",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "18 · 滚屏字距展开刊头",
+    "en-US": "18 · Scroll-Scrubbed Kerning Lockup"
+  },
+  "description": {
+    "zh-CN": "开阔字距标题跨幅展开，底部发丝线衔接导语说明，悬停时字距轻柔舒张。",
+    "en-US": "Wide-tracked masthead lockup with subtle letter-spacing breath on hover and bottom hairline rule."
+  },
+  "category": "titles",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-title-18/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "77e6c27a3be71219980ccf75ecda42288b75bffe8149b6f4f631b8cbd611faa2",
+      "style.css": "de5f4dcacab66e00b8a36095e3f38b6516a31f780b93f02821f5ff9e8d11cd04"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "77e6c27a3be71219980ccf75ecda42288b75bffe8149b6f4f631b8cbd611faa2",
+          "bytes": 360
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "de5f4dcacab66e00b8a36095e3f38b6516a31f780b93f02821f5ff9e8d11cd04",
+          "bytes": 1777
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "tracking": {
+            "type": "enum",
+            "values": ["expanded", "standard"],
+            "default": "expanded",
+            "title": {
+              "zh-CN": "字距尺度",
+              "en-US": "Tracking Scale"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showRule": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底部分割线",
+              "en-US": "Show Bottom Rule"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "d328c72329ff7ba0f7bebb53927d580291795df27112eb3c6a9c084e3acd1904"
+}

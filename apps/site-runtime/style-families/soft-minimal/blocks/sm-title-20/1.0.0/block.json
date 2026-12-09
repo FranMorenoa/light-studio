@@ -1,0 +1,118 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-title-20",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "20 · 极简无界版权刊头",
+    "en-US": "20 · Hairline-Free Colophon Header"
+  },
+  "description": {
+    "zh-CN": "彻底去除线条与外框装饰，仅凭大字展示与右侧静默双语版记注脚构建空间比例。",
+    "en-US": "Strictly hairline-free colophon lockup relying solely on typography scale and gallery whitespace."
+  },
+  "category": "titles",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-title-20/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "b1c6feb7aead19fd05bb8244af0de49221c017ea2dc29e5070df6b73092199ce",
+      "style.css": "8e8b2f4c7ba8dce0de90b01169a5bb8ca95795b66699029f4d8f710e4830f925"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "b1c6feb7aead19fd05bb8244af0de49221c017ea2dc29e5070df6b73092199ce",
+          "bytes": 432
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "8e8b2f4c7ba8dce0de90b01169a5bb8ca95795b66699029f4d8f710e4830f925",
+          "bytes": 1917
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "measure": {
+            "type": "enum",
+            "values": ["wide", "prose"],
+            "default": "wide",
+            "title": {
+              "zh-CN": "版心宽度",
+              "en-US": "Content Measure"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "sideAlign": {
+            "type": "enum",
+            "values": ["start", "end"],
+            "default": "start",
+            "title": {
+              "zh-CN": "副题对齐",
+              "en-US": "Subtitle Alignment"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "b700cf1463c42bdc7926edf5deb0df19e21778b7b7c4a3a3cdf05fa7f0f47910"
+}

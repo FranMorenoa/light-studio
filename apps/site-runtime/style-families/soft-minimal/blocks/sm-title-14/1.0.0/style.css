@@ -1,0 +1,89 @@
+.sm-blk.sm-title-14 {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(20px, 3vw, 44px) 0;
+  color: inherit;
+  background: transparent;
+}
+.sm-t14-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: clamp(36px, 6vw, 84px) clamp(20px, 3vw, 48px);
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, currentColor 4%, transparent) 0%,
+    color-mix(in srgb, currentColor 4%, transparent) calc(50% - 1px),
+    color-mix(in srgb, currentColor 18%, transparent) calc(50% - 1px),
+    color-mix(in srgb, currentColor 18%, transparent) calc(50% + 1px),
+    color-mix(in srgb, currentColor 7%, transparent) calc(50% + 1px),
+    color-mix(in srgb, currentColor 7%, transparent) 100%
+  );
+}
+.sm-title-14[data-psb-param-seamvisible='false'] .sm-t14-stage {
+  background: color-mix(in srgb, currentColor 4%, transparent);
+}
+.sm-t14-placard {
+  max-width: min(460px, 88vw);
+  padding: clamp(20px, 2.8vw, 32px) clamp(24px, 3.4vw, 40px);
+  border-radius: var(--psb-radius-inner, 6px);
+  background: #121214;
+  color: #f4f3f0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transition: border-color 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sm-title-14[data-psb-param-placardtone='hairline'] .sm-t14-placard {
+  background: color-mix(in srgb, currentColor 3%, transparent);
+  color: inherit;
+  border-color: color-mix(in srgb, currentColor 22%, transparent);
+}
+.sm-t14-vol {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.78;
+}
+.sm-t14-title {
+  margin: 0;
+  font-family: var(--psb-font-display, inherit);
+  font-size: clamp(1.375rem, 1rem + 1.3vw, 2.125rem);
+  font-weight: 500;
+  line-height: 1.2;
+}
+.sm-t14-sub {
+  font-size: 0.875rem;
+  line-height: 1.58;
+  opacity: 0.84;
+}
+.sm-t14-sub p {
+  margin: 0;
+}
+.sm-t14-sub p + p {
+  margin-top: 0.6em;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-t14-placard:hover {
+    border-color: color-mix(in srgb, currentColor 42%, transparent);
+  }
+}
+@media (pointer: coarse) {
+  .sm-t14-placard {
+    min-height: 44px;
+  }
+}
+@media (max-width: 640px) {
+  .sm-t14-stage {
+    padding: 28px 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-title-14 * {
+    transition-duration: 0.01ms;
+  }
+}

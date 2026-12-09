@@ -1,0 +1,104 @@
+.sm-blk.sm-title-16 {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(20px, 3vw, 48px);
+  color: inherit;
+  background: transparent;
+}
+.sm-t16-frame {
+  position: relative;
+  padding: clamp(28px, 4.5vw, 56px) clamp(20px, 3.2vw, 44px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(32px, 5vw, 72px);
+}
+.sm-title-16[data-psb-param-paddingscale='compact'] .sm-t16-frame {
+  padding: 20px 24px;
+  gap: 24px;
+}
+.sm-title-16:not([data-psb-param-cornermarks='false']) .sm-t16-frame::before,
+.sm-title-16:not([data-psb-param-cornermarks='false']) .sm-t16-frame::after {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: color-mix(in srgb, currentColor 32%, transparent);
+  pointer-events: none;
+}
+.sm-title-16:not([data-psb-param-cornermarks='false']) .sm-t16-frame::before {
+  top: 0;
+  left: 0;
+  border-top: 1px solid;
+  border-left: 1px solid;
+}
+.sm-title-16:not([data-psb-param-cornermarks='false']) .sm-t16-frame::after {
+  bottom: 0;
+  right: 0;
+  border-bottom: 1px solid;
+  border-right: 1px solid;
+}
+.sm-t16-top {
+  display: flex;
+  justify-content: space-between;
+}
+.sm-t16-mark {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.78125rem;
+  font-variant-numeric: tabular-nums;
+  padding: 4px 10px;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  border-radius: 4px;
+}
+.sm-t16-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+  flex-wrap: wrap;
+}
+.sm-t16-title {
+  margin: 0;
+  font-family: var(--psb-font-display, inherit);
+  font-size: clamp(1.75rem, 1.15rem + 2.2vw, 3.1rem);
+  font-weight: 500;
+  line-height: 1.14;
+}
+.sm-t16-sub {
+  max-width: 34rem;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: color-mix(in srgb, currentColor 66%, transparent);
+}
+.sm-t16-sub p {
+  margin: 0;
+}
+.sm-t16-sub p + p {
+  margin-top: 0.6em;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-t16-mark {
+    transition: background-color 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .sm-t16-frame:hover .sm-t16-mark {
+    background: color-mix(in srgb, currentColor 11%, transparent);
+  }
+}
+@media (pointer: coarse) {
+  .sm-t16-mark {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+@media (max-width: 720px) {
+  .sm-t16-frame {
+    padding: 20px 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-title-16 * {
+    transition-duration: 0.01ms;
+  }
+}

@@ -1,0 +1,19 @@
+<div class="sm-blk sm-tl-w3-02">
+  <div class="sm-tlw32-wall" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-tlw32-ring" tabindex="0">
+      <div class="sm-tlw32-head">
+        <span class="sm-tlw32-idx">{{item.counter}}</span>
+        <span class="sm-tlw32-loc" data-psb-omit-empty>{{item.locationName}}</span>
+      </div>
+      <div class="sm-tlw32-img">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-tlw32-foot" data-psb-omit-empty>
+        <span class="sm-tlw32-title" data-psb-omit-empty>{{item.title}}</span>
+        <span class="sm-tlw32-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

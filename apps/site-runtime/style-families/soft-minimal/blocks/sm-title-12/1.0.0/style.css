@@ -1,0 +1,94 @@
+.sm-blk.sm-title-12 {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+}
+.sm-t12-stage {
+  padding: clamp(32px, 5.5vw, 76px) clamp(20px, 3vw, 48px);
+  background: #101012;
+  color: #f4f3f0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(32px, 5vw, 68px);
+  min-height: clamp(220px, 30dvh, 360px);
+}
+.sm-title-12[data-psb-param-atmo='mist'] .sm-t12-stage {
+  background: radial-gradient(
+    ellipse 75% 70% at 15% 88%,
+    color-mix(in srgb, currentColor 16%, transparent),
+    color-mix(in srgb, currentColor 5%, transparent)
+  );
+  color: inherit;
+}
+.sm-title-12[data-psb-param-atmo='paper'] .sm-t12-stage {
+  background: transparent;
+  color: inherit;
+  border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+.sm-t12-top {
+  display: flex;
+  justify-content: flex-end;
+}
+.sm-t12-kicker {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.78125rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.05em;
+  opacity: 0.78;
+}
+.sm-t12-bot {
+  max-width: 52rem;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sm-title-12[data-psb-param-align='center'] .sm-t12-bot {
+  margin-inline: auto;
+  text-align: center;
+  align-items: center;
+}
+.sm-t12-display {
+  margin: 0;
+  font-family: var(--psb-font-display, inherit);
+  font-size: clamp(2.1rem, 1.3rem + 2.8vw, 3.85rem);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.sm-t12-sub {
+  font-size: 1rem;
+  line-height: 1.65;
+  opacity: 0.82;
+}
+.sm-t12-sub p {
+  margin: 0;
+}
+.sm-t12-sub p + p {
+  margin-top: 0.65em;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-t12-display {
+    transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+}
+@media (pointer: coarse) {
+  .sm-t12-stage {
+    min-height: 44px;
+  }
+}
+@media (max-width: 720px) {
+  .sm-t12-top {
+    justify-content: flex-start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-title-12 * {
+    transition-duration: 0.01ms;
+  }
+}

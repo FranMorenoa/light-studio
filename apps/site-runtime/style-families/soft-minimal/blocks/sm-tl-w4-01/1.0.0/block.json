@@ -1,0 +1,186 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-tl-w4-01",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "11 · 滚轮横贯编年轴 2023–2026",
+    "en-US": "11 · Horizontal Wheel Rail 2023–2026"
+  },
+  "description": {
+    "zh-CN": "横向编年轴轨道：上方贯通刻度标尺发丝线与竖齿标记，顺滑横滑浏览跨年度摄影档案。",
+    "en-US": "Horizontal chronological wheel rail topped by a continuous tick-mark ruler and clean frame cards."
+  },
+  "category": "timeline",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-tl-w4-01/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "96b68efd0376b2d129bc000bb625ecac02a189693935e76def1e09e693a7cd3f",
+      "style.css": "18f8b8470b096f8ad8bf1bf2cbc2333ce1e700ea6315750ef9c7ef07c6fadfc3"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "members"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "96b68efd0376b2d129bc000bb625ecac02a189693935e76def1e09e693a7cd3f",
+          "bytes": 741
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "18f8b8470b096f8ad8bf1bf2cbc2333ce1e700ea6315750ef9c7ef07c6fadfc3",
+          "bytes": 2526
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "railDensity": {
+            "type": "enum",
+            "values": ["airy", "tight"],
+            "default": "airy",
+            "title": {
+              "zh-CN": "编年轨道疏密",
+              "en-US": "Rail spacing"
+            },
+            "description": {
+              "zh-CN": "切换宽景横移陈列或紧凑档案轴排布",
+              "en-US": "Rail spacing"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "tickScale": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示顶部时间刻度齿",
+              "en-US": "Show top ruler ticks"
+            },
+            "description": {
+              "zh-CN": "在轨道上方显示极细竖向年份刻度线",
+              "en-US": "Show top ruler ticks"
+            },
+            "uiGroup": "style",
+            "widget": "toggle"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示拍摄时间参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "description": {
+              "zh-CN": "展示拍摄地点、日期与参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "stream",
+          "minItems": 0,
+          "preferredItems": 12,
+          "recommendedRange": [4, 48],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any",
+          "requiresExifDate": true
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "horizontalScroll": true
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "999e31e039c5675330a7f425f3e4875c0b666ea6442145fb0ec48c42d7d09ed7"
+}

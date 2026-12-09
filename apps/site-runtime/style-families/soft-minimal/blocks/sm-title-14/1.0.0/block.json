@@ -1,0 +1,117 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-title-14",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "14 · 跨缝建筑标牌刊头",
+    "en-US": "14 · Cross-Seam Architectural Placard"
+  },
+  "description": {
+    "zh-CN": "双色场域沿中轴垂直发丝缝对开，中央悬浮展厅铭牌式标题卡，适合专辑卷首过渡。",
+    "en-US": "Dual architectural surface panels divided by a vertical hairline and bridged by a centered placard."
+  },
+  "category": "titles",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-title-14/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "0b1c1ba8a429f9661286ce5dcdc3ba3e55321a560ab7aaaa9c21a735b1825c63",
+      "style.css": "534ed8372a464ed2f96e107814b40f38650b8c52c1e8f54cc28ce99fb839dc8b"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "0b1c1ba8a429f9661286ce5dcdc3ba3e55321a560ab7aaaa9c21a735b1825c63",
+          "bytes": 365
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "534ed8372a464ed2f96e107814b40f38650b8c52c1e8f54cc28ce99fb839dc8b",
+          "bytes": 2406
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "placardTone": {
+            "type": "enum",
+            "values": ["ink", "hairline"],
+            "default": "ink",
+            "title": {
+              "zh-CN": "标牌样式",
+              "en-US": "Placard Style"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "seamVisible": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示中轴细缝",
+              "en-US": "Show Center Seam"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "98c62db9953006598553d25e22e3e30a54a57813b1e3a1c219d98371acf868d7"
+}

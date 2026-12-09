@@ -1,0 +1,118 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-title-21",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "21 · 叠压满幅跨页刊头",
+    "en-US": "21 · Overlapping Photo-Bleed Spread"
+  },
+  "description": {
+    "zh-CN": "上下错层叠压基座刊头，上方宽幅色域衬托下方内嵌台基与卷首标题，形成杂志跨页纵深。",
+    "en-US": "Offset plinth typographic spread overlapping a tinted broadsheet upper band."
+  },
+  "category": "titles",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-title-21/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "11db8e9caba805c3f69d2bc9ce0c443cb7627aeff16c43b416941c698cff52be",
+      "style.css": "8e019ae8ca321ba9fe974a121dda1c3d1a1396f26ebdf9e17bcad554ebef343a"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "about", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "11db8e9caba805c3f69d2bc9ce0c443cb7627aeff16c43b416941c698cff52be",
+          "bytes": 420
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "8e019ae8ca321ba9fe974a121dda1c3d1a1396f26ebdf9e17bcad554ebef343a",
+          "bytes": 1971
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "overlapDepth": {
+            "type": "enum",
+            "values": ["deep", "subtle"],
+            "default": "deep",
+            "title": {
+              "zh-CN": "叠压深度",
+              "en-US": "Overlap Depth"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "plinthAlign": {
+            "type": "enum",
+            "values": ["left", "center"],
+            "default": "left",
+            "title": {
+              "zh-CN": "基座对齐",
+              "en-US": "Plinth Alignment"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "49c56a1ec60dcb6679c1227edb74696ec46aafc89429d853441db45dd4eef279"
+}

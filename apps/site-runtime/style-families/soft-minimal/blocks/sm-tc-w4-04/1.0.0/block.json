@@ -1,0 +1,182 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-tc-w4-04",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "14 · 悬置倾角实体画板",
+    "en-US": "14 · Tilt-Perspective Framed Plate"
+  },
+  "description": {
+    "zh-CN": "带有立体空间倾角的悬置实体画板，边缘以发丝金属线勾勒厚度，悬停或聚焦即归正垂直视角。",
+    "en-US": "Suspended 3D tilt-perspective framed board with crisp edge hairline that squares perpendicular on focus."
+  },
+  "category": "three-craft",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-tc-w4-04/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "03794b8ba51602519bb236c25661b9649c52aa4a0a2d79dba531d0ad2aa6d6f2",
+      "style.css": "f5d30100a69e46d33319e22b592251e15d469e9feb88f999ff1e82656d743c7e"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "03794b8ba51602519bb236c25661b9649c52aa4a0a2d79dba531d0ad2aa6d6f2",
+          "bytes": 684
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "f5d30100a69e46d33319e22b592251e15d469e9feb88f999ff1e82656d743c7e",
+          "bytes": 2615
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "tiltDirection": {
+            "type": "enum",
+            "values": ["left", "right"],
+            "default": "left",
+            "title": {
+              "zh-CN": "画板悬置倾角",
+              "en-US": "Tilt angle"
+            },
+            "description": {
+              "zh-CN": "选择向左或向右的微倾悬置视角",
+              "en-US": "Tilt angle"
+            },
+            "uiGroup": "optical",
+            "widget": "segmented"
+          },
+          "rimHighlight": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示立体边缘发丝线",
+              "en-US": "Show rim highlight"
+            },
+            "description": {
+              "zh-CN": "在立体画板四边保留极细高亮金属边线",
+              "en-US": "Show rim highlight"
+            },
+            "uiGroup": "style",
+            "widget": "toggle"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示作品信息",
+              "en-US": "Show metadata"
+            },
+            "description": {
+              "zh-CN": "展示序号、图注与拍摄参数",
+              "en-US": "Show metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 3,
+          "recommendedRange": [1, 8],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "edf13cda9abf74dc61be0ea99c002481d389c954090b01e2356b18aaea4ff683"
+}

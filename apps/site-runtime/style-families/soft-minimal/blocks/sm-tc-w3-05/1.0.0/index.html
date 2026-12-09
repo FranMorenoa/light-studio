@@ -1,0 +1,17 @@
+<div class="sm-blk sm-tc-w3-05">
+  <div class="sm-tcw35-grid" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-tcw35-pane" tabindex="0">
+      <div class="sm-tcw35-glass">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-tcw35-meta" data-psb-omit-empty>
+        <span class="sm-tcw35-idx">{{item.counter}}</span>
+        <span class="sm-tcw35-title" data-psb-omit-empty>{{item.title}}</span>
+        <p class="sm-tcw35-cap" data-psb-omit-empty>{{item.caption}}</p>
+        <span class="sm-tcw35-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

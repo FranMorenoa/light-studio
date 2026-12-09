@@ -1,0 +1,108 @@
+.sm-blk.sm-tl-w4-01 {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(20px, 3vw, 48px) 0;
+  color: inherit;
+  background: transparent;
+}
+.sm-blk.sm-tl-w4-01 * {
+  box-sizing: border-box;
+}
+.sm-tlw41-rail {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  gap: clamp(20px, 3vw, 40px);
+  padding: 20px clamp(20px, 4vw, 56px);
+  border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+.sm-tl-w4-01[data-psb-param-raildensity='tight'] .sm-tlw41-rail {
+  gap: clamp(10px, 1.4vw, 18px);
+}
+.sm-tlw41-node {
+  margin: 0;
+  position: relative;
+  flex: 0 0 clamp(250px, 34vw, 460px);
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  transition: transform 240ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sm-tl-w4-01[data-psb-param-tickscale='true'] .sm-tlw41-node::before {
+  content: '';
+  position: absolute;
+  top: -20px;
+  left: 0;
+  width: 1px;
+  height: 16px;
+  background: color-mix(in srgb, currentColor 32%, transparent);
+}
+.sm-tlw41-node:focus-visible {
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: 4px;
+}
+.sm-tlw41-tick {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.sm-tlw41-idx,
+.sm-tlw41-loc,
+.sm-tlw41-exif {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, currentColor 58%, transparent);
+}
+.sm-tlw41-plate img {
+  display: block;
+  width: 100%;
+  height: clamp(220px, 44dvh, 460px);
+  object-fit: contain;
+  border-radius: var(--psb-radius-inner, 6px);
+  outline: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  outline-offset: -1px;
+}
+.sm-tlw41-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.sm-tlw41-title {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.sm-tl-w4-01[data-psb-param-showexif='false'] .sm-tlw41-loc,
+.sm-tl-w4-01[data-psb-param-showexif='false'] .sm-tlw41-exif {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-tlw41-node:hover,
+  .sm-tlw41-node:focus-within {
+    transform: translateY(-3px);
+  }
+}
+@media (pointer: coarse) {
+  .sm-tlw41-node {
+    min-block-size: 44px;
+  }
+}
+@media (max-width: 720px) {
+  .sm-tlw41-node {
+    flex: 0 0 80vw;
+  }
+  .sm-tlw41-plate img {
+    height: auto;
+    max-height: 54dvh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-tlw41-node {
+    transform: none;
+    transition-duration: 0.01ms;
+  }
+}

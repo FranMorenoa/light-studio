@@ -1,0 +1,19 @@
+<div class="sm-blk sm-tl-w4-05">
+  <div class="sm-tlw45-grid" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-tlw45-cell" tabindex="0">
+      <div class="sm-tlw45-head">
+        <span class="sm-tlw45-idx">{{item.counter}}</span>
+        <span class="sm-tlw45-loc" data-psb-omit-empty>{{item.locationName}}</span>
+      </div>
+      <div class="sm-tlw45-media">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-tlw45-foot" data-psb-omit-empty>
+        <span class="sm-tlw45-title" data-psb-omit-empty>{{item.title}}</span>
+        <span class="sm-tlw45-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

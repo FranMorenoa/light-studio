@@ -1,0 +1,183 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-tl-w4-04",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "14 · 四季滚轮日晷时间环",
+    "en-US": "14 · Seasonal Wheel Dial"
+  },
+  "description": {
+    "zh-CN": "沿着大圆弧表盘轨道排列四季时间作品，左侧弧形发丝圆规引导视线按季序弧线游走。",
+    "en-US": "Radial sundial chronology staggering plates along a subtle curved orbital arc guide."
+  },
+  "category": "timeline",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-tl-w4-04/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "78a01c84e25e7d758520b734ea9e653c9cd78c0afa4e72c8906565fda882e2c3",
+      "style.css": "8f280d4009d4c35de15743c516c94e6bf4fe276f1b08ee4bd143ae1bef198349"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "members"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "78a01c84e25e7d758520b734ea9e653c9cd78c0afa4e72c8906565fda882e2c3",
+          "bytes": 820
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "8f280d4009d4c35de15743c516c94e6bf4fe276f1b08ee4bd143ae1bef198349",
+          "bytes": 3115
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "dialSweep": {
+            "type": "enum",
+            "values": ["arc", "gentle"],
+            "default": "arc",
+            "title": {
+              "zh-CN": "弧轨弯曲跨度",
+              "en-US": "Dial arc sweep"
+            },
+            "description": {
+              "zh-CN": "切换大弧度弧线漂移或温和弧轨排列",
+              "en-US": "Dial arc sweep"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "dialGuide": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示左侧日晷圆弧线",
+              "en-US": "Show orbital arc rule"
+            },
+            "description": {
+              "zh-CN": "在左侧显示极细圆弧表盘引导线",
+              "en-US": "Show orbital arc rule"
+            },
+            "uiGroup": "style",
+            "widget": "toggle"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示季节参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "description": {
+              "zh-CN": "展示拍摄地点、日期与相机参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "stream",
+          "minItems": 0,
+          "preferredItems": 12,
+          "recommendedRange": [4, 48],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any",
+          "requiresExifDate": true
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "6fbc1b43a0b6c98776db0a0416962999f32e4471d7672a7374fb5f1a24a4e028"
+}

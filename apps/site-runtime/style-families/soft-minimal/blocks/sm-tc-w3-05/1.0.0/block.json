@@ -1,0 +1,183 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-tc-w3-05",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "10 · 双层玻璃景深光窗",
+    "en-US": "10 · Parallax Dual-Glass Aperture"
+  },
+  "description": {
+    "zh-CN": "双层错落光窗交叠景深构图：奇偶作品交替退居远景玻璃后层与浮现前景玻窗，形成空间立体呼应。",
+    "en-US": "Dual-glass depth composition pairing recessed atmospheric plates with crisp floating glass-edge panes."
+  },
+  "category": "three-craft",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-tc-w3-05/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "2b2c13a2d6b78d465678558ebd0c6d7722c3fa076ebd8f528f60f497933ba7b0",
+      "style.css": "6ea67ef7f0fefe56599ffa9be83425de0f0705c6411a04bb49abb416073a392f"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "2b2c13a2d6b78d465678558ebd0c6d7722c3fa076ebd8f528f60f497933ba7b0",
+          "bytes": 683
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "6ea67ef7f0fefe56599ffa9be83425de0f0705c6411a04bb49abb416073a392f",
+          "bytes": 2805
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "glassTint": {
+            "type": "enum",
+            "values": ["clear", "smoked"],
+            "default": "clear",
+            "title": {
+              "zh-CN": "玻璃光晕色调",
+              "en-US": "Glass rim tint"
+            },
+            "description": {
+              "zh-CN": "切换澄明玻璃边框或柔雾暗调玻璃层",
+              "en-US": "Glass rim tint"
+            },
+            "uiGroup": "style",
+            "widget": "segmented"
+          },
+          "layerOffset": {
+            "type": "enum",
+            "values": ["staggered", "centered"],
+            "default": "staggered",
+            "title": {
+              "zh-CN": "双层景深错位",
+              "en-US": "Layer offset"
+            },
+            "description": {
+              "zh-CN": "调节前后双层玻窗之间的错位纵深感",
+              "en-US": "Layer offset"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示画幅注脚",
+              "en-US": "Show metadata"
+            },
+            "description": {
+              "zh-CN": "展示序号、图注与拍摄参数",
+              "en-US": "Show metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 4,
+          "recommendedRange": [2, 10],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "383c4669e7cd6bea1b132458b28f18df6e058f554791dd829186ff712d68d73e"
+}

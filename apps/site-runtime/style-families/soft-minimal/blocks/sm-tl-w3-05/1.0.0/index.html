@@ -1,0 +1,20 @@
+<div class="sm-blk sm-tl-w3-05">
+  <div class="sm-tlw35-transit" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-tlw35-stop" tabindex="0">
+      <div class="sm-tlw35-plate">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-tlw35-meta" data-psb-omit-empty>
+        <div class="sm-tlw35-row">
+          <span class="sm-tlw35-idx">{{item.counter}}</span>
+          <span class="sm-tlw35-loc" data-psb-omit-empty>{{item.locationName}}</span>
+        </div>
+        <span class="sm-tlw35-title" data-psb-omit-empty>{{item.title}}</span>
+        <p class="sm-tlw35-cap" data-psb-omit-empty>{{item.caption}}</p>
+        <span class="sm-tlw35-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

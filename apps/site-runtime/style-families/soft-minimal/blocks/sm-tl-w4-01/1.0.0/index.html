@@ -1,0 +1,19 @@
+<div class="sm-blk sm-tl-w4-01">
+  <div class="sm-tlw41-rail" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-tlw41-node" tabindex="0">
+      <div class="sm-tlw41-tick">
+        <span class="sm-tlw41-idx">{{item.counter}}</span>
+        <span class="sm-tlw41-loc" data-psb-omit-empty>{{item.locationName}}</span>
+      </div>
+      <div class="sm-tlw41-plate">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-tlw41-foot" data-psb-omit-empty>
+        <span class="sm-tlw41-title" data-psb-omit-empty>{{item.title}}</span>
+        <span class="sm-tlw41-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

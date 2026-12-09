@@ -1,0 +1,20 @@
+<div class="sm-blk sm-tl-04">
+  <div class="sm-tl04-stream" data-psb-omit-empty>
+    {{#items}}
+    <article class="sm-tl04-entry" tabindex="0">
+      <div class="sm-tl04-sticky">
+        <span class="sm-tl04-idx">{{item.counter}}</span>
+        <span class="sm-tl04-loc" data-psb-omit-empty>{{item.locationName}}</span>
+        <span class="sm-tl04-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </div>
+      <figure class="sm-tl04-body">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <figcaption class="sm-tl04-cap" data-psb-omit-empty>
+          <span class="sm-tl04-title" data-psb-omit-empty>{{item.title}}</span>
+          <p class="sm-tl04-text" data-psb-omit-empty>{{item.caption}}</p>
+        </figcaption>
+      </figure>
+    </article>
+    {{/items}}
+  </div>
+</div>

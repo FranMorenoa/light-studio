@@ -1,0 +1,88 @@
+.sm-blk.sm-title-19 {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(16px, 2.4vw, 32px) clamp(20px, 3vw, 48px);
+  color: inherit;
+  background: transparent;
+}
+.sm-t19-stage {
+  width: min(92vw, var(--psb-measure-wide, 1800px));
+  margin-inline: auto;
+  border-radius: var(--psb-radius-inner, 6px);
+  padding: clamp(28px, 4.5vw, 56px) clamp(20px, 3vw, 40px);
+  background: repeating-linear-gradient(
+    to right,
+    color-mix(in srgb, currentColor 4%, transparent) 0,
+    color-mix(in srgb, currentColor 4%, transparent) calc(25% - 1px),
+    color-mix(in srgb, currentColor 12%, transparent) calc(25% - 1px),
+    color-mix(in srgb, currentColor 12%, transparent) 25%
+  );
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(32px, 5vw, 68px);
+}
+.sm-title-19[data-psb-param-zonedividers='false'] .sm-t19-stage {
+  background: color-mix(in srgb, currentColor 4%, transparent);
+}
+.sm-title-19[data-psb-param-compactheight='true'] .sm-t19-stage {
+  padding-block: 22px;
+  gap: 20px;
+}
+.sm-t19-tag {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 4px;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.sm-t19-copy {
+  max-width: 44rem;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sm-t19-title {
+  margin: 0;
+  font-family: var(--psb-font-display, inherit);
+  font-size: clamp(1.65rem, 1.15rem + 2vw, 3rem);
+  font-weight: 500;
+  line-height: 1.14;
+}
+.sm-t19-sub {
+  font-size: 0.9375rem;
+  line-height: 1.62;
+  color: color-mix(in srgb, currentColor 68%, transparent);
+}
+.sm-t19-sub p {
+  margin: 0;
+}
+.sm-t19-sub p + p {
+  margin-top: 0.65em;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-t19-stage {
+    transition: background-color 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+}
+@media (pointer: coarse) {
+  .sm-t19-tag {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+@media (max-width: 720px) {
+  .sm-t19-stage {
+    padding: 22px 18px;
+    gap: 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-title-19 * {
+    transition-duration: 0.01ms;
+  }
+}

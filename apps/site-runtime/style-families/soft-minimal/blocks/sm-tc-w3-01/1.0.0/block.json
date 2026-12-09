@@ -1,0 +1,183 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-tc-w3-01",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "06 · 影面斜光漫射展墙",
+    "en-US": "06 · Museum Track-Light Curtain"
+  },
+  "description": {
+    "zh-CN": "展厅轨道斜射光幕映射于全宽大作，支持斜束、中心聚光与柔和漫射三种布光模式。",
+    "en-US": "Museum track-light curtain casting diagonal beam, spotlight, or soft ambient light across full-width prints."
+  },
+  "category": "three-craft",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-tc-w3-01/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "e2cc785ffab9f45dea6ab5ad3a9c77d94621763af41f6ea9ba10357f8f36cb1b",
+      "style.css": "2960f36fe0390556dccf27b245aa4bd17467fc0904cee11ddf007ae5edc7ab61"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "e2cc785ffab9f45dea6ab5ad3a9c77d94621763af41f6ea9ba10357f8f36cb1b",
+          "bytes": 750
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "2960f36fe0390556dccf27b245aa4bd17467fc0904cee11ddf007ae5edc7ab61",
+          "bytes": 2774
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "lightMode": {
+            "type": "enum",
+            "values": ["diagonal", "spot", "ambient"],
+            "default": "diagonal",
+            "title": {
+              "zh-CN": "展厅轨道布光",
+              "en-US": "Track-light mode"
+            },
+            "description": {
+              "zh-CN": "切换斜向轨道光束、中心聚光灯或自然漫射光",
+              "en-US": "Track-light mode"
+            },
+            "uiGroup": "optical",
+            "widget": "segmented"
+          },
+          "beamStrength": {
+            "type": "enum",
+            "values": ["soft", "dramatic"],
+            "default": "soft",
+            "title": {
+              "zh-CN": "光束明暗反差",
+              "en-US": "Beam contrast"
+            },
+            "description": {
+              "zh-CN": "调节光影落差的柔和程度",
+              "en-US": "Beam contrast"
+            },
+            "uiGroup": "style",
+            "widget": "segmented"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示作品信息",
+              "en-US": "Show metadata"
+            },
+            "description": {
+              "zh-CN": "在画面下方展示编号、图注与拍摄参数",
+              "en-US": "Show metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 2,
+          "recommendedRange": [1, 6],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "337584baa9fdb7a0134b7be86512641ca39bddf2eeba2c2b50faccfa6a1cf9e2"
+}

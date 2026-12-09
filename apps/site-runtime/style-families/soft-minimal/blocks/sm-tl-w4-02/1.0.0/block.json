@@ -1,0 +1,184 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-tl-w4-02",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "12 · 随滚高亮纵深年份谱",
+    "en-US": "12 · Scroll-Highlighted Year Ledger"
+  },
+  "description": {
+    "zh-CN": "瑞士编年年谱账本表格：每行左侧呈献等宽时序与地点参数，右侧并置大幅影像并随聚焦高亮。",
+    "en-US": "Swiss chronological ledger pairing tabular date/location indices on the left with plates that brighten cleanly on focus."
+  },
+  "category": "timeline",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-tl-w4-02/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "982384d7d05fb69f4cca55bb0ad4fbc4df402a389af8925a8ad412876398a569",
+      "style.css": "04bbfe211e1a6cdab72d7f59e3ff0f9ff56fc707c7625330f119551a37cda178"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "members"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "982384d7d05fb69f4cca55bb0ad4fbc4df402a389af8925a8ad412876398a569",
+          "bytes": 839
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "04bbfe211e1a6cdab72d7f59e3ff0f9ff56fc707c7625330f119551a37cda178",
+          "bytes": 2709
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "ledgerRule": {
+            "type": "enum",
+            "values": ["ruled", "minimal"],
+            "default": "ruled",
+            "title": {
+              "zh-CN": "账本横线样式",
+              "en-US": "Ledger rule style"
+            },
+            "description": {
+              "zh-CN": "切换发丝横线分隔或纯净留白年谱行",
+              "en-US": "Ledger rule style"
+            },
+            "uiGroup": "style",
+            "widget": "segmented"
+          },
+          "rowGap": {
+            "type": "enum",
+            "values": ["standard", "relaxed"],
+            "default": "standard",
+            "title": {
+              "zh-CN": "行间垂直间距",
+              "en-US": "Row spacing"
+            },
+            "description": {
+              "zh-CN": "调整编年条目之间的垂直松紧度",
+              "en-US": "Row spacing"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示拍摄参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "description": {
+              "zh-CN": "展示拍摄地点、日期与相机参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "stream",
+          "minItems": 0,
+          "preferredItems": 12,
+          "recommendedRange": [4, 48],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any",
+          "requiresExifDate": true
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "7edc6d31f040ce597637935205f7147eed54265f9c5cce9ebcd5281628fbc31f"
+}

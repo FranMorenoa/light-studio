@@ -1,0 +1,183 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-tl-w4-03",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "13 · 双城平行时间轴",
+    "en-US": "13 · Twin-City Parallel Timeline"
+  },
+  "description": {
+    "zh-CN": "左右平行双轨编年对照，沿中轴发丝线并置不同拍摄地的时间切片与同期影像。",
+    "en-US": "Twin-City Parallel Timeline pairing two parallel chronological tracks side by side along a central hairline axis."
+  },
+  "category": "timeline",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-tl-w4-03/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "cfd35e31043eca9aa197cba93199c58a7e255f8f826195338d3edf0f720d39c9",
+      "style.css": "16505706b8ba9b976ce74e9775124ad078f9aadc43f66716051eaa6d4638bf54"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "members"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "cfd35e31043eca9aa197cba93199c58a7e255f8f826195338d3edf0f720d39c9",
+          "bytes": 818
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "16505706b8ba9b976ce74e9775124ad078f9aadc43f66716051eaa6d4638bf54",
+          "bytes": 2955
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "axisDivide": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示中央中轴分割线",
+              "en-US": "Show center axis"
+            },
+            "description": {
+              "zh-CN": "在双城平行轨道之间保留竖向细分割线",
+              "en-US": "Show center axis"
+            },
+            "uiGroup": "style",
+            "widget": "toggle"
+          },
+          "trackBalance": {
+            "type": "enum",
+            "values": ["equal", "offset"],
+            "default": "equal",
+            "title": {
+              "zh-CN": "双轨对齐韵律",
+              "en-US": "Track alignment"
+            },
+            "description": {
+              "zh-CN": "切换水平并齐对照或微幅错位对照节奏",
+              "en-US": "Track alignment"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示双城地点参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "description": {
+              "zh-CN": "展示拍摄地点、日期与相机参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "stream",
+          "minItems": 0,
+          "preferredItems": 12,
+          "recommendedRange": [4, 48],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any",
+          "requiresExifDate": true
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "f272601eba4cfe6f4bb3f7dc653e810d9769826143404325740c3d83896296c1"
+}

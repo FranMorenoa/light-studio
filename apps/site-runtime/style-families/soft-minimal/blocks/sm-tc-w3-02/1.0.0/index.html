@@ -1,0 +1,20 @@
+<div class="sm-blk sm-tc-w3-02">
+  <div class="sm-tcw32-list" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-tcw32-frame" tabindex="0">
+      <div class="sm-tcw32-portal">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <div class="sm-tcw32-shutter" aria-hidden="true">
+          <span class="sm-tcw32-mullion"></span>
+        </div>
+      </div>
+      <figcaption class="sm-tcw32-foot" data-psb-omit-empty>
+        <span class="sm-tcw32-idx">{{item.counter}}</span>
+        <span class="sm-tcw32-title" data-psb-omit-empty>{{item.title}}</span>
+        <p class="sm-tcw32-cap" data-psb-omit-empty>{{item.caption}}</p>
+        <span class="sm-tcw32-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

@@ -1,0 +1,187 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-tl-w3-01",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "06 · 全幅影面年份滑轨",
+    "en-US": "06 · Canvas-Embedded Year Rail"
+  },
+  "description": {
+    "zh-CN": "全宽画布左侧贯通纵轴年份滑轨刻度，每帧大幅配吸顶年份坐标与无框底栏拍摄手记。",
+    "en-US": "Canvas-embedded vertical timeline rail pairing full-width plates with sticky date ticks and clean footers."
+  },
+  "category": "timeline",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-tl-w3-01/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "03a699a53fec7ce6a753ca2897796b83a3c41e6851cbf6276e9a0552f1cebab9",
+      "style.css": "e55674177a2f308cb0b78326ca05adf7a964c64cf196b2bd876a172fd56f4b51"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "members"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "03a699a53fec7ce6a753ca2897796b83a3c41e6851cbf6276e9a0552f1cebab9",
+          "bytes": 833
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "e55674177a2f308cb0b78326ca05adf7a964c64cf196b2bd876a172fd56f4b51",
+          "bytes": 2727
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "railStyle": {
+            "type": "enum",
+            "values": ["ticked", "hairline"],
+            "default": "ticked",
+            "title": {
+              "zh-CN": "时间滑轨样式",
+              "en-US": "Rail marker style"
+            },
+            "description": {
+              "zh-CN": "切换带刻度横齿的时间轴或极简细发丝线",
+              "en-US": "Rail marker style"
+            },
+            "uiGroup": "style",
+            "widget": "segmented"
+          },
+          "canvasPad": {
+            "type": "enum",
+            "values": ["bleed", "padded"],
+            "default": "padded",
+            "title": {
+              "zh-CN": "影面两侧边距",
+              "en-US": "Canvas width"
+            },
+            "description": {
+              "zh-CN": "切换贴边全宽影面或留白居中宽版",
+              "en-US": "Canvas width"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示时间参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "description": {
+              "zh-CN": "展示拍摄地点、日期与相机参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "stream",
+          "minItems": 0,
+          "preferredItems": 12,
+          "recommendedRange": [4, 48],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any",
+          "requiresExifDate": true
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "sticky": true
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "4ec1fd265b07d56c40f6f02692e4bab838382ca17bfebcc683ff895ce9af2e3d"
+}

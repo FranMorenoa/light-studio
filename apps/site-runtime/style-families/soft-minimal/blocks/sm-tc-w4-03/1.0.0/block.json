@@ -1,0 +1,183 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-tc-w4-03",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "13 · 磨砂光学孔径透幕",
+    "en-US": "13 · Frosted-Glass Optical Aperture"
+  },
+  "description": {
+    "zh-CN": "外圈铺设磨砂玻璃柔雾环，中央留出清晰光学观察孔径，悬停或聚焦时磨砂圈散开露出全幅锐利质感。",
+    "en-US": "Frosted translucent glass perimeter framing a clear center optical viewing aperture that expands open on focus."
+  },
+  "category": "three-craft",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-tc-w4-03/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "42b0dd059137f77eccb4ec343bbcf908c1cda4bba850f8980d4150262999e5dc",
+      "style.css": "70f12c368d038ad39f3f1bc3d69760b2cc3dc2d6b86ee9f197f1bf1003b9f02a"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "42b0dd059137f77eccb4ec343bbcf908c1cda4bba850f8980d4150262999e5dc",
+          "bytes": 749
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "70f12c368d038ad39f3f1bc3d69760b2cc3dc2d6b86ee9f197f1bf1003b9f02a",
+          "bytes": 2571
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "apertureSize": {
+            "type": "enum",
+            "values": ["medium", "wide"],
+            "default": "medium",
+            "title": {
+              "zh-CN": "中央清晰孔径",
+              "en-US": "Clear aperture"
+            },
+            "description": {
+              "zh-CN": "调节静止时中央清晰视窗的大小比例",
+              "en-US": "Clear aperture"
+            },
+            "uiGroup": "optical",
+            "widget": "segmented"
+          },
+          "frostStrength": {
+            "type": "enum",
+            "values": ["mist", "heavy"],
+            "default": "mist",
+            "title": {
+              "zh-CN": "磨砂雾化强度",
+              "en-US": "Frost blur"
+            },
+            "description": {
+              "zh-CN": "控制外圈磨砂玻璃的模糊柔和度",
+              "en-US": "Frost blur"
+            },
+            "uiGroup": "style",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示作品信息",
+              "en-US": "Show EXIF metadata"
+            },
+            "description": {
+              "zh-CN": "展示序号、图注与拍摄参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 2,
+          "recommendedRange": [1, 6],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "28e391c0b6bc30a793b943541e56b4d6b12cb081bb685390a76c7770ab092932"
+}
