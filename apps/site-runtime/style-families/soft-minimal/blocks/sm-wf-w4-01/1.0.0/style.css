@@ -1,0 +1,119 @@
+.sm-blk.sm-wf-w4-01 {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(16px, 2.4vw, 34px) clamp(14px, 2vw, 28px);
+  color: inherit;
+  background: transparent;
+}
+.sm-wfm41-wall {
+  width: min(94vw, var(--psb-measure-wide, 1800px));
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: clamp(6px, 0.9vw, 14px);
+}
+.sm-wfm41-wall::after {
+  content: '';
+  flex-grow: 1000000000;
+}
+.sm-wfm41-cell {
+  margin: 0;
+  position: relative;
+  flex: 0 0 auto;
+  width: min-content;
+  max-width: 100%;
+  min-width: 0;
+  border-radius: var(--psb-radius-inner, 6px);
+  overflow: hidden;
+  height: clamp(200px, 21vw, 300px);
+}
+.sm-wf-w4-01[data-psb-param-density='s'] .sm-wfm41-cell {
+  height: clamp(140px, 14vw, 200px);
+}
+.sm-wf-w4-01[data-psb-param-density='l'] .sm-wfm41-cell {
+  height: clamp(275px, 28vw, 410px);
+}
+.sm-wfm41-cell img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: var(--psb-radius-inner, 6px);
+  transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sm-wfm41-scrim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 20px 12px 10px;
+  background: linear-gradient(
+    to top,
+    rgba(12, 12, 14, 0.88) 0%,
+    rgba(12, 12, 14, 0.45) 60%,
+    transparent 100%
+  );
+  color: #f4f3f0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 170ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sm-wfm41-title {
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sm-wfm41-idx {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.72rem;
+  color: rgba(244, 243, 240, 0.8);
+}
+.sm-wf-w4-01[data-psb-param-showoverlaycaption='false'] .sm-wfm41-scrim {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-wfm41-cell:hover .sm-wfm41-scrim {
+    opacity: 1;
+  }
+}
+@media (pointer: coarse) {
+  .sm-wfm41-cell {
+    min-height: 44px;
+  }
+  .sm-wfm41-scrim {
+    opacity: 0.9;
+  }
+}
+@media (max-width: 720px) {
+  .sm-wfm41-wall {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .sm-wfm41-wall::after {
+    display: none;
+  }
+  .sm-wfm41-cell,
+  .sm-wf-w4-01[data-psb-param-density='s'] .sm-wfm41-cell,
+  .sm-wf-w4-01[data-psb-param-density='l'] .sm-wfm41-cell {
+    width: 100%;
+    height: auto;
+  }
+  .sm-wfm41-cell img {
+    width: 100%;
+    height: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-wf-w4-01 * {
+    transition-duration: 0.01ms;
+  }
+}

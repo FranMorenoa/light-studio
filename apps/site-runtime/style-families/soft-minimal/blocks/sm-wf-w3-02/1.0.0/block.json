@@ -1,0 +1,160 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-wf-w3-02",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "13 · 全宽分幕流式展壁",
+    "en-US": "13 · Multi-Act Seamless Wall"
+  },
+  "description": {
+    "zh-CN": "分幕式通栏展壁：第一幕满宽全景定调，第二幕三连幅展开，第三幕双联收尾，循环演进。",
+    "en-US": "Multi-act seamless photo wall cycling full-width hero, three-across mid-act, and two-up closing."
+  },
+  "category": "waterfall",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-wf-w3-02/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "9179fdb3061848d6926bf39934e78801d70dec4694a1f86d7a0af68eef46be0e",
+      "style.css": "c7e095b7bf0f6c71d4abef8720520ca750e3c347bc8507f98769f9a201029151"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "9179fdb3061848d6926bf39934e78801d70dec4694a1f86d7a0af68eef46be0e",
+          "bytes": 467
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "c7e095b7bf0f6c71d4abef8720520ca750e3c347bc8507f98769f9a201029151",
+          "bytes": 2104
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "bleedWidth": {
+            "type": "enum",
+            "values": ["full", "inset"],
+            "default": "full",
+            "title": {
+              "zh-CN": "展壁边距",
+              "en-US": "Wall Width"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showOverlayCaption": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "悬停暗幕图注",
+              "en-US": "Hover Overlay Caption"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "stream",
+          "minItems": 0,
+          "preferredItems": 12,
+          "recommendedRange": [4, 48],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "1156b8aaf939455c66d0f0ee6265624846053253e80401c8b773d00a2048756d"
+}

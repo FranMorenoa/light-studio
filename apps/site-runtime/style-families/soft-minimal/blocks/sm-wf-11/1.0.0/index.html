@@ -1,0 +1,15 @@
+<div class="sm-blk sm-wf-11">
+  <div class="sm-wf11-track" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-wf11-item">
+      <div class="sm-wf11-media">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-wf11-cap" data-psb-omit-empty>
+        <span class="sm-wf11-idx">{{item.counter}}</span>
+        <span class="sm-wf11-text" data-psb-omit-empty>{{item.caption}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

@@ -1,0 +1,160 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-wf-w4-01",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "17 · 滚轮密排极简墙",
+    "en-US": "17 · Wheel-Density Justified Wall"
+  },
+  "description": {
+    "zh-CN": "94% 宽版心极简等高拼墙，支持疏/中/密三档比例行高切换，去按钮化纯净阅读。",
+    "en-US": "94%-measure justified uncropped gallery wall with S/M/L density scaling."
+  },
+  "category": "waterfall",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-wf-w4-01/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "72a0a437c66a05b992eb06b0d256d57537a28931807e6f3ff2c4ba10078e0007",
+      "style.css": "c70d7b45bb2f87df73b34081ff18c8b9a90dfce21db29d9a1b7c028aced9b9ae"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "72a0a437c66a05b992eb06b0d256d57537a28931807e6f3ff2c4ba10078e0007",
+          "bytes": 469
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "c70d7b45bb2f87df73b34081ff18c8b9a90dfce21db29d9a1b7c028aced9b9ae",
+          "bytes": 2632
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "density": {
+            "type": "enum",
+            "values": ["s", "m", "l"],
+            "default": "m",
+            "title": {
+              "zh-CN": "拼墙密度",
+              "en-US": "Wall Density"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showOverlayCaption": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "悬停暗幕图注",
+              "en-US": "Hover Overlay Caption"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "stream",
+          "minItems": 0,
+          "preferredItems": 12,
+          "recommendedRange": [4, 48],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "4ef7a6c3b065b60f53197d919225a8f5c356d0735d2c4defdcc0e696418f8e54"
+}

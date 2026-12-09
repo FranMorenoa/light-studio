@@ -1,0 +1,13 @@
+<div class="sm-blk sm-wf-w3-01">
+  <div class="sm-wfm01-wall" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-wfm01-tile">
+      <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      <figcaption class="sm-wfm01-scrim" data-psb-omit-empty>
+        <span class="sm-wfm01-title" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="sm-wfm01-code">{{item.counter}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

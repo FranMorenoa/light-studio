@@ -1,0 +1,101 @@
+.sm-blk.sm-wf-07 {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(18px, 2.6vw, 40px) clamp(20px, 3vw, 48px);
+  color: inherit;
+  background: transparent;
+}
+.sm-wf07-stream {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: clamp(32px, 4.8vw, 72px) clamp(18px, 2.8vw, 38px);
+  align-items: end;
+}
+.sm-wf-07[data-psb-param-rhythmgap='tight'] .sm-wf07-stream {
+  gap: 24px 18px;
+}
+.sm-wf07-fig {
+  margin: 0;
+  grid-column: span 5;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.sm-wf07-fig:nth-child(5n + 1) {
+  grid-column: 1 / -1;
+}
+.sm-wf07-fig:nth-child(5n + 2) {
+  grid-column: span 7;
+}
+.sm-wf07-fig:nth-child(5n + 3) {
+  grid-column: span 3;
+}
+.sm-wf07-fig:nth-child(5n + 4) {
+  grid-column: span 4;
+}
+.sm-wf07-fig:nth-child(5n + 5) {
+  grid-column: span 6;
+}
+.sm-wf07-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 76dvh;
+  object-fit: contain;
+  border-radius: var(--psb-radius-inner, 6px);
+  outline: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  outline-offset: -1px;
+  transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sm-wf07-cap {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px 18px;
+}
+.sm-wf07-text {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: color-mix(in srgb, currentColor 66%, transparent);
+}
+.sm-wf07-code {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, currentColor 54%, transparent);
+  flex-shrink: 0;
+}
+.sm-wf-07[data-psb-param-showcaption='false'] .sm-wf07-cap {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-wf07-fig:hover .sm-wf07-media img {
+    opacity: 0.93;
+  }
+}
+@media (pointer: coarse) {
+  .sm-wf07-fig {
+    min-height: 44px;
+  }
+}
+@media (max-width: 780px) {
+  .sm-wf07-stream {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .sm-wf07-fig,
+  .sm-wf07-fig:nth-child(5n + 1),
+  .sm-wf07-fig:nth-child(5n + 2),
+  .sm-wf07-fig:nth-child(5n + 3),
+  .sm-wf07-fig:nth-child(5n + 4),
+  .sm-wf07-fig:nth-child(5n + 5) {
+    grid-column: 1 / -1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-wf-07 * {
+    transition-duration: 0.01ms;
+  }
+}

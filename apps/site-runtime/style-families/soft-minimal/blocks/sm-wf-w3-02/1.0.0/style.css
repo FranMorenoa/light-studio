@@ -1,0 +1,101 @@
+.sm-blk.sm-wf-w3-02 {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+}
+.sm-wf-w3-02[data-psb-param-bleedwidth='inset'] {
+  padding-inline: clamp(20px, 3vw, 48px);
+}
+.sm-wfm02-wall {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 2px;
+  align-items: start;
+}
+.sm-wfm02-tile {
+  margin: 0;
+  position: relative;
+  grid-column: span 3;
+  min-width: 0;
+  overflow: hidden;
+  background: #0c0c0e;
+}
+.sm-wfm02-tile:nth-child(6n + 1) {
+  grid-column: 1 / -1;
+}
+.sm-wfm02-tile:nth-child(6n + 2),
+.sm-wfm02-tile:nth-child(6n + 3),
+.sm-wfm02-tile:nth-child(6n + 4) {
+  grid-column: span 2;
+}
+.sm-wfm02-tile img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: 0;
+}
+.sm-wfm02-scrim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 26px 14px 12px;
+  background: linear-gradient(
+    to top,
+    rgba(14, 14, 15, 0.88) 0%,
+    rgba(14, 14, 15, 0.5) 60%,
+    transparent 100%
+  );
+  color: #f4f3f0;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sm-wfm02-idx {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.72rem;
+  color: rgba(244, 243, 240, 0.75);
+}
+.sm-wfm02-cap {
+  font-size: 0.84375rem;
+}
+.sm-wf-w3-02[data-psb-param-showoverlaycaption='false'] .sm-wfm02-scrim {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-wfm02-tile:hover .sm-wfm02-scrim {
+    opacity: 1;
+  }
+}
+@media (pointer: coarse) {
+  .sm-wfm02-tile {
+    min-height: 44px;
+  }
+  .sm-wfm02-scrim {
+    opacity: 0.9;
+  }
+}
+@media (max-width: 720px) {
+  .sm-wfm02-wall {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sm-wfm02-tile,
+  .sm-wfm02-tile:nth-child(6n + 1),
+  .sm-wfm02-tile:nth-child(6n + 2),
+  .sm-wfm02-tile:nth-child(6n + 3),
+  .sm-wfm02-tile:nth-child(6n + 4) {
+    grid-column: 1 / -1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-wf-w3-02 * {
+    transition-duration: 0.01ms;
+  }
+}
