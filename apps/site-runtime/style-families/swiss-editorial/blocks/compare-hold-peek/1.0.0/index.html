@@ -1,0 +1,20 @@
+<div class="se-root se-cmp-peek">
+  <div class="se-cp-labels" data-psb-omit-empty>
+    <span class="se-kicker se-cp-before" data-psb-omit-empty>{{text.label-before}}</span>
+    <span class="se-kicker se-cp-after" data-psb-omit-empty>{{text.label-after}}</span>
+  </div>
+  <div class="se-cp-deck" tabindex="0">
+    {{#items}}
+    <figure class="se-plate se-cp-frame">
+      <div class="se-cp-media">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-cp-cap" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

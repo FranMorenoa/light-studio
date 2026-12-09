@@ -1,0 +1,212 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "compare-hold-peek",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "按住透视瞬切暗房台",
+    "en-US": "Press-and-Hold Blink Darkroom Deck"
+  },
+  "description": {
+    "zh-CN": "零分割线完整底片按住或悬停原位瞬切对照，贴合暗房检片直觉",
+    "en-US": "Full-frame darkroom blink comparison swapping cleanly on hover, press, or focus"
+  },
+  "category": "compare",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/compare-hold-peek/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "bdf84587515d3cc16d72e81d249288c6d4c1981ba970b08de73165e5cd732b13",
+      "style.css": "8af2aa58d86df094fa76f999cb5a521d60be050ebc84c4479a36a918f1fdfb71"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "label-before",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "label-after",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "photos",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "bdf84587515d3cc16d72e81d249288c6d4c1981ba970b08de73165e5cd732b13",
+          "bytes": 834
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "8af2aa58d86df094fa76f999cb5a521d60be050ebc84c4479a36a918f1fdfb71",
+          "bytes": 5188
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-cinema-credit",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "blinkSpeed": {
+            "type": "enum",
+            "values": ["instant", "dissolve"],
+            "default": "instant",
+            "title": {
+              "zh-CN": "切镜节奏",
+              "en-US": "Blink response"
+            },
+            "description": {
+              "zh-CN": "切换零延迟瞬切或柔和过渡叠化切镜",
+              "en-US": "Instant darkroom blink swap vs smooth crossfade"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示暗房台标",
+              "en-US": "Show darkroom labels"
+            },
+            "description": {
+              "zh-CN": "展示成对对比标识及底栏图注信息",
+              "en-US": "Show paired tags and caption metadata"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "photos": {
+          "capacityMode": "fixed",
+          "minItems": 2,
+          "preferredItems": 2,
+          "maxItems": 2,
+          "recommendedRange": [2, 2],
+          "preferredAspect": "landscape",
+          "requiresPairedCompare": true,
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-cinema-credit"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "e3911ffaac130abd815cf2425098da1c0fb07a6fe88a73a9783430bd2425682f"
+}

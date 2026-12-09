@@ -1,0 +1,144 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "det-book-facing-page",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "精装画册左文右图对页详情",
+    "en-US": "Facing-Page Monograph Detail"
+  },
+  "description": {
+    "zh-CN": "左右 50/50 摊开为精装摄影画册对页，中间带书脊压痕阴影，营造书香翻阅感",
+    "en-US": "Open photobook facing spread with subtle central gutter fold separating text & plate"
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/det-book-facing-page/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "990db5be765e98b91212df2e00a793d2313094b7ef8d7d8523db3fc65fe831c7",
+      "style.css": "9781e14eb864bb6a0953010ef743939a642c7c14cc4480833248a26ff7ae1a56"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "990db5be765e98b91212df2e00a793d2313094b7ef8d7d8523db3fc65fe831c7",
+          "bytes": 1056
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "9781e14eb864bb6a0953010ef743939a642c7c14cc4480833248a26ff7ae1a56",
+          "bytes": 5008
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "paperShade": {
+            "type": "enum",
+            "values": ["warm-folio", "crisp-white"],
+            "default": "warm-folio",
+            "title": {
+              "zh-CN": "画册纸张底色",
+              "en-US": "Paper tint"
+            },
+            "description": {
+              "zh-CN": "带微黄胶版纸质感或冷白铜版纸底"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "spineShadow": {
+            "type": "enum",
+            "values": ["creased", "flat"],
+            "default": "creased",
+            "title": {
+              "zh-CN": "书脊中缝压痕",
+              "en-US": "Gutter crease"
+            },
+            "description": {
+              "zh-CN": "展示中轴翻页压痕或平展无影双页"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showFolioNumber": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示书页页码角标",
+              "en-US": "Show page folios"
+            },
+            "description": {
+              "zh-CN": "在右侧图像下方标注页码编号"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "recommendedRange": [1, 12],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "78dvh"
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "2e3085ef0c0684215e27633108c702b03e5cf85be83cf7851059473aeb3b2256"
+}

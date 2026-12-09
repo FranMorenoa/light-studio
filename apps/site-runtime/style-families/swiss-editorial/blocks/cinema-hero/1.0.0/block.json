@@ -1,0 +1,173 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "cinema-hero",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "宽银幕海报开场",
+    "en-US": "Widescreen Cinema Poster Hero"
+  },
+  "description": {
+    "zh-CN": "2.35:1 电影宽银幕配跨边界巨型海报标题与底栏参数条，辨识度极高",
+    "en-US": "2.35:1 widescreen cinematic stage with boundary-crossing display masthead"
+  },
+  "category": "hero",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/cinema-hero/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "dab47a52e7e3553c31c11f8c13a9d83d583f50cbe16bd8ec1e75ebbcd00b56e3",
+      "style.css": "15a46f9a8c3a39061d3764a59983a0b65aa340889237c13657bfebe8c7a38b00"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "title",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "subtitle",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "meta",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "featured",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "dab47a52e7e3553c31c11f8c13a9d83d583f50cbe16bd8ec1e75ebbcd00b56e3",
+          "bytes": 1170
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "15a46f9a8c3a39061d3764a59983a0b65aa340889237c13657bfebe8c7a38b00",
+          "bytes": 5241
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "screenAspect": {
+            "type": "enum",
+            "values": ["scope-235", "cinema-185"],
+            "default": "scope-235",
+            "title": {
+              "zh-CN": "银幕宽比规格",
+              "en-US": "Widescreen ratio"
+            },
+            "description": {
+              "zh-CN": "切换 2.35:1 变形宽幕或 1.85:1 院线银幕比例"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "overlapTitle": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "巨标跨界压边",
+              "en-US": "Overlap display title"
+            },
+            "description": {
+              "zh-CN": "让海报主标题上跨电影银幕底缘产生层次压边"
+            },
+            "uiGroup": "layout",
+            "widget": "toggle"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底缘铭文",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "在宽幕下方展示作品说明与拍摄参数"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "featured": {
+          "capacityMode": "fixed",
+          "minItems": 1,
+          "preferredItems": 1,
+          "maxItems": 2,
+          "recommendedRange": [1, 2],
+          "preferredAspect": "wide",
+          "insufficient": "neutral-insufficient"
+        },
+        "actions": {
+          "maxItems": 2
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "86dvh"
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "ff4c2320f37e6445428e23c48cbcdb4547e3b2a7210d8d4686b0f579ce0888ad"
+}

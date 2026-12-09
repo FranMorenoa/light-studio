@@ -1,0 +1,17 @@
+<div class="se-root se-bvellum">
+  <div class="se-bv-preface se-prose" data-psb-omit-empty>{{richtext.preface}}</div>
+  <div class="se-bv-folio">
+    {{#items}}
+    <figure class="se-plate se-bv-leaf" tabindex="0">
+      <div class="se-bv-print">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-bv-glassine" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

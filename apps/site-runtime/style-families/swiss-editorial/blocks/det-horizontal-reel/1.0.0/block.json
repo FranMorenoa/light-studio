@@ -1,0 +1,144 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "det-horizontal-reel",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "水平无缝电影长卷连看详情",
+    "en-US": "Horizontal Continuous Roll Viewer"
+  },
+  "description": {
+    "zh-CN": "将组图连续横向展平在一条水平影院卷轴上，以电影胶片连映方式滑看全套",
+    "en-US": "Continuous horizontal cinema reel allowing fluid left-to-right frame sequencing"
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/det-horizontal-reel/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "3bded1e6c2b0c3c19d470bf28bc6e9beeeadcc45b4f07439b915ac2d463efc29",
+      "style.css": "09c69c599263c22140ae15bcb3e789f91e360539a66922d465852bc7759e3577"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "3bded1e6c2b0c3c19d470bf28bc6e9beeeadcc45b4f07439b915ac2d463efc29",
+          "bytes": 1001
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "09c69c599263c22140ae15bcb3e789f91e360539a66922d465852bc7759e3577",
+          "bytes": 4582
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "reelGap": {
+            "type": "enum",
+            "values": ["filmstrip", "spaced"],
+            "default": "filmstrip",
+            "title": {
+              "zh-CN": "胶片连帧缝隙",
+              "en-US": "Roll gap"
+            },
+            "description": {
+              "zh-CN": "窄暗边紧连或保留展陈呼吸间距"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "rollHeight": {
+            "type": "enum",
+            "values": ["cinema", "compact"],
+            "default": "cinema",
+            "title": {
+              "zh-CN": "卷轴画面高度",
+              "en-US": "Roll height"
+            },
+            "description": {
+              "zh-CN": "巨幕连看高度或适中书刊横卷高度"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底边帧标与参数",
+              "en-US": "Show frame index"
+            },
+            "description": {
+              "zh-CN": "每帧底缘标注卷号与曝光信息"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "recommendedRange": [1, 12],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "78dvh"
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "98687be054087cbf14a808b2433ed60ff29274f36e1e825c6481477b651c1875"
+}

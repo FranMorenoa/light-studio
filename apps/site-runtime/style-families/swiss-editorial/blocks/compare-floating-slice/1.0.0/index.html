@@ -1,0 +1,20 @@
+<div class="se-root se-cmp-fslice">
+  <div class="se-cfs-labels" data-psb-omit-empty>
+    <span class="se-kicker se-cfs-before" data-psb-omit-empty>{{text.label-before}}</span>
+    <span class="se-kicker se-cfs-after" data-psb-omit-empty>{{text.label-after}}</span>
+  </div>
+  <div class="se-cfs-stage" tabindex="0">
+    {{#items}}
+    <figure class="se-plate se-cfs-layer">
+      <div class="se-cfs-media">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-cfs-cap" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

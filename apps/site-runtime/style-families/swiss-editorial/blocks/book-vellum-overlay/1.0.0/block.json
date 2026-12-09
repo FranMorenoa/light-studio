@@ -1,0 +1,205 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "book-vellum-overlay",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "半透明硫酸纸覆页翻阅册",
+    "en-US": "Translucent Vellum Glassine Folio"
+  },
+  "description": {
+    "zh-CN": "半透明磨砂硫酸纸护页柔雾叠加于照片之上，悬停揭页显露锐利原片",
+    "en-US": "Frosted glassine vellum overlays peeling back on focus to uncover crisp photographs"
+  },
+  "category": "book",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/book-vellum-overlay/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "1532951c5a618aa43b9960d82c2c254beddf8e4b4fa52d5029e52f728b84910d",
+      "style.css": "d14e6753f87740ee689ecfe2f2ea756023b956f92a8d3fe11825ccb2751527cf"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "preface",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "works",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "1532951c5a618aa43b9960d82c2c254beddf8e4b4fa52d5029e52f728b84910d",
+          "bytes": 687
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "d14e6753f87740ee689ecfe2f2ea756023b956f92a8d3fe11825ccb2751527cf",
+          "bytes": 5095
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-editorial-mast",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "veilOpacity": {
+            "type": "enum",
+            "values": ["sheer", "frosted"],
+            "default": "frosted",
+            "title": {
+              "zh-CN": "硫酸纸雾度",
+              "en-US": "Vellum frost"
+            },
+            "description": {
+              "zh-CN": "设定护页半透明磨砂遮盖强度",
+              "en-US": "Frost opacity of the translucent glassine veil"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示护页印签",
+              "en-US": "Show printed overlay"
+            },
+            "description": {
+              "zh-CN": "在硫酸纸覆页上印制作品标题与编号",
+              "en-US": "Print plate index and title on the vellum layer"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 4,
+          "maxItems": 12,
+          "recommendedRange": [2, 12],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-editorial-mast"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "fdc315aba58d1b397e023495aafada18c2329c7ce5baca1c716a1bc2c7f18f1c"
+}

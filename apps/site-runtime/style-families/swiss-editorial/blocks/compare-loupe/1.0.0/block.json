@@ -1,0 +1,212 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "compare-loupe",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "时空透视检片镜",
+    "en-US": "Temporal Aperture Loupe"
+  },
+  "description": {
+    "zh-CN": "圆形光学透视镜框于同机位底片中央显现第二时空切片，触屏自动并置",
+    "en-US": "Circular optical loupe aperture revealing the paired comparison frame centered in place"
+  },
+  "category": "compare",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/compare-loupe/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "ab9aaba4ed2aa51f8445281579dc5987220f432f19fc86693894bbd36f555ce7",
+      "style.css": "1f6f1f711f69574d29c93f469b511fd8cac48043bf009596ba1f880f18ab41bf"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "label-before",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "label-after",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "photos",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "ab9aaba4ed2aa51f8445281579dc5987220f432f19fc86693894bbd36f555ce7",
+          "bytes": 836
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "1f6f1f711f69574d29c93f469b511fd8cac48043bf009596ba1f880f18ab41bf",
+          "bytes": 5828
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-crosshair-folio",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "apertureSize": {
+            "type": "enum",
+            "values": ["compact", "wide"],
+            "default": "compact",
+            "title": {
+              "zh-CN": "检片孔径",
+              "en-US": "Loupe aperture"
+            },
+            "description": {
+              "zh-CN": "调整初始光学检片圆孔的透视半径",
+              "en-US": "Resting diameter of the circular comparison loupe"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示对照题签",
+              "en-US": "Show comparison meta"
+            },
+            "description": {
+              "zh-CN": "在画框左右底缘显示前后两幅图注与标签",
+              "en-US": "Display paired labels and frame captions"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "photos": {
+          "capacityMode": "fixed",
+          "minItems": 2,
+          "preferredItems": 2,
+          "maxItems": 2,
+          "recommendedRange": [2, 2],
+          "preferredAspect": "landscape",
+          "requiresPairedCompare": true,
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-crosshair-folio"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "1dcf89a2c3f9c4384e7fab51d2517c87db1efabd4b37e49773861967c604c29b"
+}

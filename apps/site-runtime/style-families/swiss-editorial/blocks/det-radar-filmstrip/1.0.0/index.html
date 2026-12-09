@@ -1,0 +1,26 @@
+<article class="se-root se-det-radar-filmstrip" data-psb-lockup="self">
+  <header class="se-drf-telemetry" data-psb-omit-empty>
+    <h1 class="se-title se-drf-title" data-psb-omit-empty>{{text.work.title}}</h1>
+    <p class="se-prose se-drf-desc" data-psb-omit-empty>{{text.work.text}}</p>
+  </header>
+  <div class="se-drf-stage">
+    {{#items}}
+    <figure class="se-plate se-drf-slot">
+      <div class="se-drf-notch" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </div>
+      <div class="se-drf-screen">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-drf-cap" data-psb-omit-empty>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-meta" data-psb-omit-empty>{{item.locationName}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+  <footer class="se-drf-colophon" data-psb-omit-empty>
+    <div class="se-prose se-drf-note" data-psb-omit-empty>{{richtext.note}}</div>
+  </footer>
+</article>

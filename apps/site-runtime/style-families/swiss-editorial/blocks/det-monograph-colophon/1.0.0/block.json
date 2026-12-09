@@ -1,0 +1,144 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "det-monograph-colophon",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "书刊版权注脚型详情页",
+    "en-US": "Monograph Colophon Detail"
+  },
+  "description": {
+    "zh-CN": "沉稳专集版心结构，作品全集居上，底部以精印图书版权注脚线收束全文",
+    "en-US": "Centred monograph showcase anchored by an architectural triple-rule colophon"
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/det-monograph-colophon/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "8d199f21a560bf4294fd91d2734deab0c7bffa5c15385332772866b683d6963a",
+      "style.css": "d22263bb37cc455e59ba54449b27f727569168e867147a7624f0fe0e2da0b061"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "8d199f21a560bf4294fd91d2734deab0c7bffa5c15385332772866b683d6963a",
+          "bytes": 964
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "d22263bb37cc455e59ba54449b27f727569168e867147a7624f0fe0e2da0b061",
+          "bytes": 4444
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "folioMeasure": {
+            "type": "enum",
+            "values": ["centered-56", "wide-72"],
+            "default": "centered-56",
+            "title": {
+              "zh-CN": "画册版心宽度",
+              "en-US": "Monograph width"
+            },
+            "description": {
+              "zh-CN": "收束集中阅读或宽幅展现图像细节"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "colophonRules": {
+            "type": "enum",
+            "values": ["double-rule", "minimal"],
+            "default": "double-rule",
+            "title": {
+              "zh-CN": "书尾版权分隔线",
+              "en-US": "Colophon ruling"
+            },
+            "description": {
+              "zh-CN": "经典画册粗细双线或极简留白"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示编目注脚",
+              "en-US": "Show plate metadata"
+            },
+            "description": {
+              "zh-CN": "保留每一幅作品的序号和参数"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "recommendedRange": [1, 12],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "76dvh"
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "34d6d26e323857919362d07c058fce1e238e6456617837b2d0c30c235411bf0a"
+}

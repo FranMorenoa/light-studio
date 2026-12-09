@@ -1,0 +1,21 @@
+<article class="se-root se-det-minimal-typographic-frame" data-psb-lockup="self">
+  <header class="se-dmtf-header" data-psb-omit-empty>
+    <h1 class="se-title se-dmtf-title" data-psb-omit-empty>{{text.work.title}}</h1>
+    <div class="se-dmtf-meta" data-psb-omit-empty>
+      <p class="se-prose se-dmtf-desc" data-psb-omit-empty>{{text.work.text}}</p>
+      <div class="se-prose se-dmtf-note" data-psb-omit-empty>{{richtext.note}}</div>
+    </div>
+  </header>
+  <div class="se-dmtf-gallery">
+    {{#items}}
+    <figure class="se-plate se-dmtf-plate">
+      <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      <figcaption class="se-dmtf-cap" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</article>

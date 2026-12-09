@@ -1,0 +1,19 @@
+<div class="se-root se-cur-splitdip">
+  <div class="se-csd-grid">
+    <aside class="se-csd-dossier" data-psb-omit-empty>
+      <div class="se-prose se-csd-essay" data-psb-omit-empty>{{richtext.essay}}</div>
+    </aside>
+    {{#items}}
+    <figure class="se-plate se-csd-fig">
+      <div class="se-csd-frame">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-csd-cap" data-psb-omit-empty>
+        <span class="se-counter se-csd-plate" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

@@ -1,0 +1,23 @@
+<div class="se-root se-cmp-hpeel">
+  <div class="se-chp-labels" data-psb-omit-empty>
+    <span class="se-kicker se-chp-before" data-psb-omit-empty>{{text.label-before}}</span>
+    <span class="se-kicker se-chp-after" data-psb-omit-empty>{{text.label-after}}</span>
+  </div>
+  <div class="se-chp-box">
+    <div class="se-chp-stage" tabindex="0">
+      {{#items}}
+      <figure class="se-plate se-chp-layer">
+        <div class="se-chp-media">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="se-chp-cap" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+    <div class="se-chp-ruler" aria-hidden="true"></div>
+  </div>
+</div>

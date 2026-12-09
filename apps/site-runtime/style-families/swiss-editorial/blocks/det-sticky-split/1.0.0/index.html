@@ -1,0 +1,25 @@
+<article class="se-root se-det-sticky-split" data-psb-lockup="self">
+  <div class="se-dss-grid">
+    <aside class="se-dss-dossier" data-psb-omit-empty>
+      <div class="se-dss-head" data-psb-omit-empty>
+        <h1 class="se-title se-dss-title" data-psb-omit-empty>{{text.work.title}}</h1>
+        <p class="se-prose se-dss-desc" data-psb-omit-empty>{{text.work.text}}</p>
+      </div>
+      <div class="se-prose se-dss-note" data-psb-omit-empty>{{richtext.note}}</div>
+    </aside>
+    <div class="se-dss-stream">
+      {{#items}}
+      <figure class="se-plate se-dss-plate">
+        <div class="se-dss-imgwrap">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="se-dss-cap" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</article>

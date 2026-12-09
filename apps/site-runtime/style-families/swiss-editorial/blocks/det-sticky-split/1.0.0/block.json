@@ -1,0 +1,145 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "det-sticky-split",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "固定大图侧滑档案页",
+    "en-US": "Sticky Plate & Scrolling Dossier"
+  },
+  "description": {
+    "zh-CN": "左文或左图吸附伴随浏览，长组图与长叙事互不干扰同步阅读",
+    "en-US": "Sticky editorial dossier pinned alongside a vertical sequence of plates"
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/det-sticky-split/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "e128c8237948cda5cfe4681d41ad7776913cbe69e8652735835cbcd2788b62e0",
+      "style.css": "ac23178b08f7604eebe94a3d4724c3bc811f45e40188ef92ab6dd40e3b7001f3"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "e128c8237948cda5cfe4681d41ad7776913cbe69e8652735835cbcd2788b62e0",
+          "bytes": 1084
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "ac23178b08f7604eebe94a3d4724c3bc811f45e40188ef92ab6dd40e3b7001f3",
+          "bytes": 4876
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "splitOrder": {
+            "type": "enum",
+            "values": ["dossier-left", "plate-left"],
+            "default": "dossier-left",
+            "title": {
+              "zh-CN": "图文左右分配",
+              "en-US": "Column order"
+            },
+            "description": {
+              "zh-CN": "左侧固定文字栏或左侧置主画幅流"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "stickyAnchor": {
+            "type": "enum",
+            "values": ["sticky", "static"],
+            "default": "sticky",
+            "title": {
+              "zh-CN": "文字栏吸附滚动",
+              "en-US": "Sticky behavior"
+            },
+            "description": {
+              "zh-CN": "桌面长图浏览时让标题与说明保持吸附"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底片拍摄参数",
+              "en-US": "Show technical line"
+            },
+            "description": {
+              "zh-CN": "在每幅影像下方保留曝光参数行"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "recommendedRange": [1, 12],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "78dvh",
+        "sticky": true
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "2963427b8698b3e4e2c773dc7d33902db0b7dc551c4e9ae78c7039851543effe"
+}

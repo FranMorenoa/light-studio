@@ -1,0 +1,25 @@
+<article class="se-root se-det-contact-context-sheet" data-psb-lockup="self">
+  <header class="se-dccs-head" data-psb-omit-empty>
+    <h1 class="se-title se-dccs-title" data-psb-omit-empty>{{text.work.title}}</h1>
+    <p class="se-prose se-dccs-desc" data-psb-omit-empty>{{text.work.text}}</p>
+  </header>
+  <div class="se-dccs-sheet">
+    {{#items}}
+    <figure class="se-plate se-dccs-frame">
+      <div class="se-dccs-badge" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+      </div>
+      <div class="se-dccs-cell">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-dccs-cap" data-psb-omit-empty>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+  <footer class="se-dccs-foot" data-psb-omit-empty>
+    <div class="se-prose se-dccs-note" data-psb-omit-empty>{{richtext.note}}</div>
+  </footer>
+</article>

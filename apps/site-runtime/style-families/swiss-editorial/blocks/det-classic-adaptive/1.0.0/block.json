@@ -1,0 +1,144 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "det-classic-adaptive",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "经典自适应详情",
+    "en-US": "Classic Adaptive Detail"
+  },
+  "description": {
+    "zh-CN": "兼顾横幅风光与竖幅肖像的稳妥单品详情，简洁题眉与平衡对齐版心",
+    "en-US": "Balanced universal detail layout gracefully accommodating horizontal and vertical frames"
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/det-classic-adaptive/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "8061c820f72511e0f56135073c05b9ec8a978223a3c4a47051277e850346f831",
+      "style.css": "3efcf5804b12b264be1a8c144b027ffaa5c0a12127109b4ae0571025447c2fb0"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "8061c820f72511e0f56135073c05b9ec8a978223a3c4a47051277e850346f831",
+          "bytes": 1003
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "3efcf5804b12b264be1a8c144b027ffaa5c0a12127109b4ae0571025447c2fb0",
+          "bytes": 4599
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "plateContain": {
+            "type": "enum",
+            "values": ["viewport-fit", "natural-flow"],
+            "default": "viewport-fit",
+            "title": {
+              "zh-CN": "竖片适配模式",
+              "en-US": "Frame containment"
+            },
+            "description": {
+              "zh-CN": "一屏收尽全片或按原图比例自由撑开"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "headerAlign": {
+            "type": "enum",
+            "values": ["split-bar", "stacked"],
+            "default": "split-bar",
+            "title": {
+              "zh-CN": "题眉排版方式",
+              "en-US": "Header alignment"
+            },
+            "description": {
+              "zh-CN": "左右分栏题眉或垂直居上排列"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底片信息",
+              "en-US": "Show frame metadata"
+            },
+            "description": {
+              "zh-CN": "保留编号、说明与技术参数行"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "recommendedRange": [1, 12],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "72dvh"
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "2e1923515f175461ace0960b6ebab325ff4910371335323131e7b2b599e6622a"
+}

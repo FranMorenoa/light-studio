@@ -1,0 +1,217 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "curatorial-contact-cluster",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "多图策展主题墙与序言组",
+    "en-US": "Thematic Curatorial Cluster Wall"
+  },
+  "description": {
+    "zh-CN": "1 幅锚点主片 + 序言口袋 + 4 栏伴生主题墙，全部严格守住原比例呈现",
+    "en-US": "Asymmetric curatorial wall uniting one lead anchor plate, essay pocket & companion row"
+  },
+  "category": "curatorial",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/curatorial-contact-cluster/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "ceae8177a7d04c6264776d08498cf53171be8135162ef0ffe5b4defeb4669dca",
+      "style.css": "ef050559ce3b16b89f27755a2f12637ea3dc23a1a227e5f7e1f8606fc83ca834"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "essay",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "ceae8177a7d04c6264776d08498cf53171be8135162ef0ffe5b4defeb4669dca",
+          "bytes": 743
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "ef050559ce3b16b89f27755a2f12637ea3dc23a1a227e5f7e1f8606fc83ca834",
+          "bytes": 4675
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-gallery-plinth",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "captionDensity": {
+            "type": "enum",
+            "values": ["full", "minimal"],
+            "default": "full",
+            "title": {
+              "zh-CN": "注脚密度",
+              "en-US": "Caption density"
+            },
+            "description": {
+              "zh-CN": "切换完整图注参数或仅保留番号"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "wallGap": {
+            "type": "enum",
+            "values": ["generous", "compact"],
+            "default": "generous",
+            "title": {
+              "zh-CN": "主题墙留白",
+              "en-US": "Wall gap"
+            },
+            "description": {
+              "zh-CN": "调整伴生主题墙各作品间的间隔尺度"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCounters": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示图版番号",
+              "en-US": "Show plate numbers"
+            },
+            "description": {
+              "zh-CN": "显示每张作品的顺序编号"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 5,
+          "maxItems": 6,
+          "recommendedRange": [3, 6],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-gallery-plinth"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "be2d63de36fe900ff2821000dc018894afd8b3132aa9927bc62cf7384734207f"
+}

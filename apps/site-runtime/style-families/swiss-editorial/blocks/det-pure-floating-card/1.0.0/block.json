@@ -1,0 +1,144 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "det-pure-floating-card",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "极纯看图与按需悬浮展签",
+    "en-US": "Pure Canvas + On-Demand Card"
+  },
+  "description": {
+    "zh-CN": "95% 视口留给纯粹原图展示，仅底部悬浮可折叠展签卡按需展开阅读",
+    "en-US": "Minimal unencumbered image canvas anchored by a collapsible floating wall card"
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/det-pure-floating-card/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "0e10ad31866b06cb20911af9665847ab730a8b281eff00fe034be22f856a87eb",
+      "style.css": "170f6fd855b27a75899b62cec03b0b8ee78db2c8eebc73f4d80f2c48fde8d0b7"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "0e10ad31866b06cb20911af9665847ab730a8b281eff00fe034be22f856a87eb",
+          "bytes": 879
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "170f6fd855b27a75899b62cec03b0b8ee78db2c8eebc73f4d80f2c48fde8d0b7",
+          "bytes": 5013
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cardDock": {
+            "type": "enum",
+            "values": ["right-corner", "left-corner"],
+            "default": "right-corner",
+            "title": {
+              "zh-CN": "悬浮展签停靠位",
+              "en-US": "Card dock corner"
+            },
+            "description": {
+              "zh-CN": "停靠在页面右下角或左下角视野余白处"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "canvasTone": {
+            "type": "enum",
+            "values": ["paper", "obsidian"],
+            "default": "paper",
+            "title": {
+              "zh-CN": "观片背景画布",
+              "en-US": "Canvas backdrop"
+            },
+            "description": {
+              "zh-CN": "素白展纸背景或暗房黑曜石护眼底色"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showCounter": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示角标编号",
+              "en-US": "Show counter badge"
+            },
+            "description": {
+              "zh-CN": "在画面外角轻轻标记帧号"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "recommendedRange": [1, 12],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "84dvh"
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "d3a9ea338bf971c8ecedbb4240898a4d9d110d487c346ea69bc67a9412886e9e"
+}

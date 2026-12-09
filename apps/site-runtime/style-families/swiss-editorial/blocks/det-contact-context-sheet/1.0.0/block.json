@@ -1,0 +1,143 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "det-contact-context-sheet",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "主片 × 同卷四邻帧脉络页",
+    "en-US": "Hero + 4 Neighbor Context Sheet"
+  },
+  "description": {
+    "zh-CN": "主印片居上，同卷其余片段化身虚线齿孔底片印样列队排在下方以明出处",
+    "en-US": "Selected hero enlargement anchored above a perforated darkroom contact sheet row"
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/det-contact-context-sheet/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "e8ce8d61d7d85d31360bde1c016549d18a61835c5de70c08bb68208a5c834292",
+      "style.css": "f1d878887952f6a014516d040c5d276ddb94d54d47113d9b977fb0c589378748"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "e8ce8d61d7d85d31360bde1c016549d18a61835c5de70c08bb68208a5c834292",
+          "bytes": 1083
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "f1d878887952f6a014516d040c5d276ddb94d54d47113d9b977fb0c589378748",
+          "bytes": 5418
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sheetTheme": {
+            "type": "enum",
+            "values": ["dark-acetate", "light-proof"],
+            "default": "dark-acetate",
+            "title": {
+              "zh-CN": "印样底片托盘色调",
+              "en-US": "Contact sheet tone"
+            },
+            "description": {
+              "zh-CN": "深灰暗房片基托底或浅色试印台"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showSprockets": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示胶片齿孔虚线",
+              "en-US": "Show sprocket borders"
+            },
+            "description": {
+              "zh-CN": "在印样邻帧区上下保留虚线齿孔边"
+            },
+            "uiGroup": "framing",
+            "widget": "toggle"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底片帧标号",
+              "en-US": "Show frame counters"
+            },
+            "description": {
+              "zh-CN": "在每格印样边角标记等宽数字序号"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "recommendedRange": [1, 12],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "78dvh"
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "4a46191b861697ae4551c3ded964575070008c93bc4bfd967fbabf77332d62fb"
+}

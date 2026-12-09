@@ -1,0 +1,21 @@
+<article class="se-root se-det-curtain-drawer-stage" data-psb-lockup="self">
+  <details class="se-dcds-curtain">
+    <summary class="se-dcds-trigger" data-psb-omit-empty>{{text.work.title}}</summary>
+    <div class="se-dcds-panel" data-psb-omit-empty>
+      <p class="se-prose se-dcds-desc" data-psb-omit-empty>{{text.work.text}}</p>
+      <div class="se-prose se-dcds-note" data-psb-omit-empty>{{richtext.note}}</div>
+    </div>
+  </details>
+  <div class="se-dcds-stage">
+    {{#items}}
+    <figure class="se-plate se-dcds-plate">
+      <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      <figcaption class="se-dcds-cap" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</article>

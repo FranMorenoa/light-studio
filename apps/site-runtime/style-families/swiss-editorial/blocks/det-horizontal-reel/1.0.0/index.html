@@ -1,0 +1,23 @@
+<article class="se-root se-det-horizontal-reel" data-psb-lockup="self">
+  <header class="se-dhr-top" data-psb-omit-empty>
+    <h1 class="se-title se-dhr-title" data-psb-omit-empty>{{text.work.title}}</h1>
+    <p class="se-prose se-dhr-sub" data-psb-omit-empty>{{text.work.text}}</p>
+  </header>
+  <div class="se-dhr-track">
+    {{#items}}
+    <figure class="se-plate se-dhr-frame">
+      <div class="se-dhr-imgbox">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-dhr-cap" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+  <footer class="se-dhr-foot" data-psb-omit-empty>
+    <div class="se-prose se-dhr-note" data-psb-omit-empty>{{richtext.note}}</div>
+  </footer>
+</article>

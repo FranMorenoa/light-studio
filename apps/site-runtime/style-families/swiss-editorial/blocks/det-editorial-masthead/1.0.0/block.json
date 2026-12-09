@@ -1,0 +1,144 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "det-editorial-masthead",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "杂志头版大标详情页",
+    "en-US": "Editorial Masthead Plate"
+  },
+  "description": {
+    "zh-CN": "全幅报纸杂志头版大字与双栏导语领衔，下方整齐陈列高清画版",
+    "en-US": "Full-width magazine masthead and dual-column standfirst crowning high-res plates"
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/det-editorial-masthead/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "0bdb5d1f3a44b704f9907d22034785e509fbd71bf718ac92064c2fac8e1daece",
+      "style.css": "5efb4fee65917e5f46c3a5c9df8ac15f16791590522a1e2b9c23fc465f4c4375"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "0bdb5d1f3a44b704f9907d22034785e509fbd71bf718ac92064c2fac8e1daece",
+          "bytes": 961
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "5efb4fee65917e5f46c3a5c9df8ac15f16791590522a1e2b9c23fc465f4c4375",
+          "bytes": 4638
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mastheadAlign": {
+            "type": "enum",
+            "values": ["left", "centered"],
+            "default": "left",
+            "title": {
+              "zh-CN": "头版标题对齐",
+              "en-US": "Masthead align"
+            },
+            "description": {
+              "zh-CN": "左齐瑞士专栏或居中华贵刊头"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "frameWidth": {
+            "type": "enum",
+            "values": ["editorial", "full-span"],
+            "default": "editorial",
+            "title": {
+              "zh-CN": "画版展幅宽度",
+              "en-US": "Plate span"
+            },
+            "description": {
+              "zh-CN": "居中画报版心或铺满全栏宽度"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示图注与参数",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "在图版右下保留编目序号与参数"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "recommendedRange": [1, 12],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "76dvh"
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "224fc55d59553ed30f072a99b083a8260cbcd6be8d408ce8d5491b95739798bc"
+}

@@ -1,0 +1,130 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "det-magazine-interleave",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "极简杂志跨页图文交错叙事",
+    "en-US": "Editorial Cross-Spread Narrative"
+  },
+  "description": {
+    "zh-CN": "十二列杂志跨页网格中，奇数宽幅跨栏、偶数右偏错落，导语直贯首屏",
+    "en-US": "12-column editorial spread alternating wide and offset image placements"
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/det-magazine-interleave/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "df2430d3a691b40409eb5519ba6073ae7b63e9e91dfa73fe29cd117f1917948a",
+      "style.css": "c1119da5607b1126d6aae56f4dc17bf75fdb8116493e012d48d0e50ceab84c38"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "df2430d3a691b40409eb5519ba6073ae7b63e9e91dfa73fe29cd117f1917948a",
+          "bytes": 951
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "c1119da5607b1126d6aae56f4dc17bf75fdb8116493e012d48d0e50ceab84c38",
+          "bytes": 4926
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "spreadCadence": {
+            "type": "enum",
+            "values": ["alternating", "centered-column"],
+            "default": "alternating",
+            "title": {
+              "zh-CN": "跨页错落节奏",
+              "en-US": "Spread cadence"
+            },
+            "description": {
+              "zh-CN": "左右交错偏移或统一居中栏宽阅读"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showNotes": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示侧栏手记",
+              "en-US": "Show editorial note"
+            },
+            "description": {
+              "zh-CN": "在首跨页旁保留导语与展陈注记"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "recommendedRange": [1, 12],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "76dvh"
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "322246fcf82c1f2cf8d7e6cbc180c011769076039ffabea901d02c8f2af315fa"
+}

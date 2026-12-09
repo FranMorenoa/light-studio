@@ -1,0 +1,144 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "det-minimal-typographic-frame",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "巨标排印主导展墙详情",
+    "en-US": "Monumental Type-Led Detail"
+  },
+  "description": {
+    "zh-CN": "雕塑级超大展示字体直贯画面顶部，极简摄影作品在其下方安静落座",
+    "en-US": "Monumental architectural typography anchoring calm, minimal photographic plates"
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/det-minimal-typographic-frame/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "3a3ab52f54ce0ae3f164c859293333e84f906c2ae95ac45204f22fbc6e5eccfc",
+      "style.css": "a11cd10011c5d946efa5d34c187ee80e464380bd4c7ab0269056db93ffa7ae65"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "3a3ab52f54ce0ae3f164c859293333e84f906c2ae95ac45204f22fbc6e5eccfc",
+          "bytes": 978
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "a11cd10011c5d946efa5d34c187ee80e464380bd4c7ab0269056db93ffa7ae65",
+          "bytes": 4487
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "typeScale": {
+            "type": "enum",
+            "values": ["monumental", "editorial"],
+            "default": "monumental",
+            "title": {
+              "zh-CN": "巨标字体尺度",
+              "en-US": "Display scale"
+            },
+            "description": {
+              "zh-CN": "海报式超大压缩标题或精致书刊字号"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "plateOffset": {
+            "type": "enum",
+            "values": ["right-weighted", "centered"],
+            "default": "right-weighted",
+            "title": {
+              "zh-CN": "图版排布重心",
+              "en-US": "Plate alignment"
+            },
+            "description": {
+              "zh-CN": "画框右偏留下左栏留白或水平居中"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaption": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底边签注",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "保留编号、图注及参数"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "recommendedRange": [1, 12],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "78dvh"
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "4b6d3769f39c25341820796a1ecc43862dd6c1f1f4f6002b518007a4c87fc549"
+}

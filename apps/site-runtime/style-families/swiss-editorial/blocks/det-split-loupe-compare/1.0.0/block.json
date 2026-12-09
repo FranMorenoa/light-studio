@@ -1,0 +1,144 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "det-split-loupe-compare",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "原片 × 3× 细节分屏检片页",
+    "en-US": "Split Full & 3× Loupe View"
+  },
+  "description": {
+    "zh-CN": "左屏展示完整构图比例，右屏并列暗房检片栏、光学注脚与微距细节检视框",
+    "en-US": "Split inspection bench pairing full composition with an adjacent detail rail"
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/det-split-loupe-compare/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "db1694e5c21eb400f62df76d04aa2ee3fe0015552be8cf84cbce7ab41f5ae6a4",
+      "style.css": "ba2420e038acfdb847021ce533c0dc6f112d563b02e78aa707ac3b32d13d26dd"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "db1694e5c21eb400f62df76d04aa2ee3fe0015552be8cf84cbce7ab41f5ae6a4",
+          "bytes": 1043
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "ba2420e038acfdb847021ce533c0dc6f112d563b02e78aa707ac3b32d13d26dd",
+          "bytes": 5124
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "railTone": {
+            "type": "enum",
+            "values": ["slate", "paper"],
+            "default": "slate",
+            "title": {
+              "zh-CN": "右屏检片台色调",
+              "en-US": "Bench tone"
+            },
+            "description": {
+              "zh-CN": "深色暗房面板或素色纸感边栏"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "cropFocus": {
+            "type": "enum",
+            "values": ["center", "upper-third"],
+            "default": "center",
+            "title": {
+              "zh-CN": "细节观察锚点",
+              "en-US": "Loupe focal point"
+            },
+            "description": {
+              "zh-CN": "悬停缩放检片时聚焦画面正中或上三分之一"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示曝光参数",
+              "en-US": "Show specs"
+            },
+            "description": {
+              "zh-CN": "在检片栏下方标注机身、镜头与参数"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "recommendedRange": [1, 12],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "78dvh"
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "47609b01f098c860aa23e0eb0e97b5927d3f82d9a719af1773aa51436b5fb0f8"
+}

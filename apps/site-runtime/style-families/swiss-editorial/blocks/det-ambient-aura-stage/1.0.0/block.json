@@ -1,0 +1,144 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "det-ambient-aura-stage",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "柔光影调氛围沉浸台",
+    "en-US": "Soft Ambient Aura Stage"
+  },
+  "description": {
+    "zh-CN": "柔光氛围晕影在作品背后自然散开，为夜间、肖像或人文片营造浸入感观片台",
+    "en-US": "Atmospheric stage casting a gentle radial ambient halo behind each plate"
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/det-ambient-aura-stage/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "8711399e85fe02198b73c8a1c67824c087f169d328b177187813f45fd6cd1f85",
+      "style.css": "2ce7154106edf97ae5120118ac238af60c7ed480a83ab911061076596a4fb2a5"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "8711399e85fe02198b73c8a1c67824c087f169d328b177187813f45fd6cd1f85",
+          "bytes": 1014
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "2ce7154106edf97ae5120118ac238af60c7ed480a83ab911061076596a4fb2a5",
+          "bytes": 5243
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "auraWarmth": {
+            "type": "enum",
+            "values": ["accent-glow", "amber-dusk", "neutral-mist"],
+            "default": "accent-glow",
+            "title": {
+              "zh-CN": "光晕氛围色调",
+              "en-US": "Aura hue"
+            },
+            "description": {
+              "zh-CN": "主强调色柔晕、暖昏琥珀晕影或中性雾灰"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "backdropDepth": {
+            "type": "enum",
+            "values": ["twilight", "soft-paper"],
+            "default": "twilight",
+            "title": {
+              "zh-CN": "舞台背景明暗",
+              "en-US": "Stage tone"
+            },
+            "description": {
+              "zh-CN": "深夜炭底突显发光或轻柔浅纸底"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底边签注",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "在光晕台面下方保留序号与图注"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "recommendedRange": [1, 12],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "82dvh"
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "a8c3e8a8245ec71a0501ed9d863f813808624686ac409bbb07b220745df82c34"
+}

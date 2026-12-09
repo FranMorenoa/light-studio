@@ -1,0 +1,144 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "det-loupe-inspect",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "原片细节双视图检片页",
+    "en-US": "Dual-View Loupe Inspection"
+  },
+  "description": {
+    "zh-CN": "带检片放大镜准星与渐进微距推近视效，附带可展开暗房检片清单",
+    "en-US": "Optical loupe stage with smooth macro zoom inspection and expandable sheet"
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/det-loupe-inspect/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "f724f0acc03fdafbc0bd0b6224a3ae5c58d2bca977e54946a40b20b8ecda9e52",
+      "style.css": "ab66e2d970c2ac8284ea3059a5887ac23136942e37dcc709fa46273ed07d91e0"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "f724f0acc03fdafbc0bd0b6224a3ae5c58d2bca977e54946a40b20b8ecda9e52",
+          "bytes": 1134
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "ab66e2d970c2ac8284ea3059a5887ac23136942e37dcc709fa46273ed07d91e0",
+          "bytes": 5351
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "loupeGain": {
+            "type": "enum",
+            "values": ["strong", "subtle"],
+            "default": "strong",
+            "title": {
+              "zh-CN": "悬停检片倍率",
+              "en-US": "Loupe zoom"
+            },
+            "description": {
+              "zh-CN": "鼠标悬停在图面时的微观纹理放大力度"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "crosshairFrame": {
+            "type": "enum",
+            "values": ["reticle", "clean"],
+            "default": "reticle",
+            "title": {
+              "zh-CN": "暗房准星角标",
+              "en-US": "Corner reticle"
+            },
+            "description": {
+              "zh-CN": "检片台四角显示光学定位准星线"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底片信息栏",
+              "en-US": "Show film specs"
+            },
+            "description": {
+              "zh-CN": "展示卷号、图注及光学曝光参数"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "recommendedRange": [1, 12],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "78dvh"
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "6ed3b9e1b7625b4b1a12f05ef2925215f9725c424b7f2cb2128a1ffae295c0da"
+}

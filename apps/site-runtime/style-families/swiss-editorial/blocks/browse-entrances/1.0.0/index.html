@@ -1,0 +1,24 @@
+<div class="se-root se-cur-entrances">
+  <div class="se-cbe-wrap">
+    <nav class="se-cbe-nav" aria-label="站内展区导览" data-psb-omit-empty>
+      <ul class="se-cbe-grid" data-psb-omit-empty>
+        {{#links.chapters}}
+        <li class="se-cbe-cell">
+          <a class="se-cbe-link" href="{{link.href}}">
+            <span class="se-title se-cbe-label">{{link.label}}</span>
+            <span class="se-cbe-arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        {{/links.chapters}}
+      </ul>
+    </nav>
+    <div class="se-cbe-previews" data-psb-omit-empty>
+      {{#items}}
+      <figure class="se-plate se-cbe-fig">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <figcaption class="se-caption" data-psb-omit-empty>{{item.caption}}</figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</div>

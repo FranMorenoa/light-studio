@@ -1,0 +1,25 @@
+<article class="se-root se-det-loupe-inspect" data-psb-lockup="self">
+  <header class="se-dli-bar" data-psb-omit-empty>
+    <h1 class="se-title se-dli-title" data-psb-omit-empty>{{text.work.title}}</h1>
+    <p class="se-prose se-dli-sub" data-psb-omit-empty>{{text.work.text}}</p>
+  </header>
+  <div class="se-dli-deck">
+    {{#items}}
+    <figure class="se-plate se-dli-plate" tabindex="0">
+      <div class="se-dli-lens">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <span class="se-dli-reticle" aria-hidden="true"></span>
+      </div>
+      <figcaption class="se-dli-cap" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+  <details class="se-dli-drawer">
+    <summary class="se-dli-summary">Curatorial &amp; Darkroom Note</summary>
+    <div class="se-prose se-dli-note" data-psb-omit-empty>{{richtext.note}}</div>
+  </details>
+</article>

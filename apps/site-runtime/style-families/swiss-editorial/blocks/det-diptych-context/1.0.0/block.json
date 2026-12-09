@@ -1,0 +1,144 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "det-diptych-context",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "前后帧联展脉络详情页",
+    "en-US": "Contextual Sequence Triptych"
+  },
+  "description": {
+    "zh-CN": "将单组作品按双联页同步配对对照阅读，凸显镜头衔接与光影递进脉络",
+    "en-US": "Paired diptych spreads placing consecutive frames in side-by-side dialogue"
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/det-diptych-context/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "dc9d9d26342ab1d9c78ff41a8b61008b30b0829fb9a01fa0b7c21f03c4fc2f33",
+      "style.css": "a02924d202cd215af19f71cdc416936527f4ef1c72e54dbb77707a2b7fe1ab3d"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "dc9d9d26342ab1d9c78ff41a8b61008b30b0829fb9a01fa0b7c21f03c4fc2f33",
+          "bytes": 941
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "a02924d202cd215af19f71cdc416936527f4ef1c72e54dbb77707a2b7fe1ab3d",
+          "bytes": 4391
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "leadMode": {
+            "type": "enum",
+            "values": ["lead-wide", "uniform-pairs"],
+            "default": "lead-wide",
+            "title": {
+              "zh-CN": "首帧领衔跨度",
+              "en-US": "Lead plate width"
+            },
+            "description": {
+              "zh-CN": "首帧独占整行跨页或全卷统一成双幅配对"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "pairGutter": {
+            "type": "enum",
+            "values": ["tight", "airy"],
+            "default": "tight",
+            "title": {
+              "zh-CN": "双联页间缝隙",
+              "en-US": "Diptych gutter"
+            },
+            "description": {
+              "zh-CN": "对开画页靠拢拼合或留出展墙间距"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底缘索引与参数",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "在双联画面下保留序号与曝光信息"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "recommendedRange": [1, 12],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "72dvh"
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "b4443ff31d5f552b0dc97042ab5e1e8b6b5bb42b4283f35a96809fe253be073b"
+}

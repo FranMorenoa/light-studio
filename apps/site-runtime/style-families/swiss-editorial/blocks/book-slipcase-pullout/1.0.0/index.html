@@ -1,0 +1,21 @@
+<div class="se-root se-bslip">
+  <div class="se-bsl-desk">
+    <aside class="se-bsl-case">
+      <div class="se-bsl-notch" aria-hidden="true"></div>
+      <div class="se-bsl-preface se-prose" data-psb-omit-empty>{{richtext.preface}}</div>
+    </aside>
+    <div class="se-bsl-tray">
+      {{#items}}
+      <figure class="se-plate se-bsl-pull" tabindex="0">
+        <div class="se-bsl-plate">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="se-bsl-meta" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</div>

@@ -1,0 +1,19 @@
+<div class="se-root se-cur-reel">
+  <div class="se-creel-note" data-psb-omit-empty>{{richtext.note}}</div>
+  <div class="se-creel-shell">
+    <div class="se-creel-track">
+      {{#items}}
+      <figure class="se-plate se-creel-frame">
+        <div class="se-creel-imgbox">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="se-creel-cap" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</div>

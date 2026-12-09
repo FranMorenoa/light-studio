@@ -1,0 +1,144 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "det-gallery-wall-scale",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "画廊实体观距与明暗墙面切换",
+    "en-US": "Virtual Gallery Wall & Viewing Scale"
+  },
+  "description": {
+    "zh-CN": "模拟实体展厅墙面透视、挂画投射阴影与明暗墙面切换，预览装裱实景尺度",
+    "en-US": "Architectural gallery wall simulation with wall finish toggle and viewing scale"
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/det-gallery-wall-scale/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "d90f22f877bc46f10815b6fc7d33cf29e787321341a3ef0f28a156598f0bde8b",
+      "style.css": "d9b287ebb87f39de12b4a9b71c6a2981563507636ed2ae81142c498eaa356bb4"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "d90f22f877bc46f10815b6fc7d33cf29e787321341a3ef0f28a156598f0bde8b",
+          "bytes": 952
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "d9b287ebb87f39de12b4a9b71c6a2981563507636ed2ae81142c498eaa356bb4",
+          "bytes": 5321
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "wallSurface": {
+            "type": "enum",
+            "values": ["warm-plaster", "charcoal-room", "studio-white"],
+            "default": "warm-plaster",
+            "title": {
+              "zh-CN": "实体展墙色调",
+              "en-US": "Wall finish"
+            },
+            "description": {
+              "zh-CN": "美术馆暖灰泥、暗调展厅或纯净白墙"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "viewingDistance": {
+            "type": "enum",
+            "values": ["gallery-step", "close-hang"],
+            "default": "gallery-step",
+            "title": {
+              "zh-CN": "模拟观画距离",
+              "en-US": "Viewing scale"
+            },
+            "description": {
+              "zh-CN": "退后两步全墙视角或近距离凝视挂框"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showPlacard": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示右下展签牌",
+              "en-US": "Show wall placard"
+            },
+            "description": {
+              "zh-CN": "在实体挂画旁侧放置博物馆说明签"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "recommendedRange": [1, 12],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "80dvh"
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "235df65c0f8db87ff24a7851159108de9ebf8f56491e76626717f124649018e2"
+}

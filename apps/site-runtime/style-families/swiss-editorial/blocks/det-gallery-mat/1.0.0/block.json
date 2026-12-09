@@ -1,0 +1,144 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "det-gallery-mat",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "裱框白边预览台",
+    "en-US": "Gallery Mat & Wall Label"
+  },
+  "description": {
+    "zh-CN": "深切斜口无酸卡纸裱框白边配右侧博物馆静态展签牌，还原实景装裱阅读",
+    "en-US": "Archival bevel-cut museum window mat beside an exhibition wall label"
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/det-gallery-mat/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "35ca2a2612cacccf9ace68b72d4fa5080a952fefb94e8917b2739b7151d52c9b",
+      "style.css": "4d37a9afd7032753fab674b451b619ac75f7c0dd621ec3dd1ab8a1f0b6ebe34a"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "35ca2a2612cacccf9ace68b72d4fa5080a952fefb94e8917b2739b7151d52c9b",
+          "bytes": 1066
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "4d37a9afd7032753fab674b451b619ac75f7c0dd621ec3dd1ab8a1f0b6ebe34a",
+          "bytes": 4691
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "matTone": {
+            "type": "enum",
+            "values": ["conservation-cream", "gallery-white", "dark-mat"],
+            "default": "conservation-cream",
+            "title": {
+              "zh-CN": "卡纸装裱色泽",
+              "en-US": "Mat board tone"
+            },
+            "description": {
+              "zh-CN": "博物馆无酸米白、纯白卡纸或深炭黑卡纸"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "matThickness": {
+            "type": "enum",
+            "values": ["deep", "standard"],
+            "default": "deep",
+            "title": {
+              "zh-CN": "白边衬垫宽度",
+              "en-US": "Mat depth"
+            },
+            "description": {
+              "zh-CN": "宽幅博物馆留白框或标准画幅框边"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showLabel": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示壁面展签",
+              "en-US": "Show wall label"
+            },
+            "description": {
+              "zh-CN": "在裱框旁侧显示作品标题与策展说明"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "recommendedRange": [1, 12],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "78dvh"
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "3de0087cdbcedd9a48453540f811fb27df404ee33057c163f1736458f44335e6"
+}

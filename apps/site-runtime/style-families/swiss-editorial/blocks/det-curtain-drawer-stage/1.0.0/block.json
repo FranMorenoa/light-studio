@@ -1,0 +1,144 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "det-curtain-drawer-stage",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "满幅纯图与抽拉档案页",
+    "en-US": "Pure Stage + Slide-Out Dossier"
+  },
+  "description": {
+    "zh-CN": "默认只呈现洁净大图舞台，右上角或底部留有档案卷宗折页按需抽拉展开",
+    "en-US": "Pure full-width viewing canvas with an expandable fold-out dossier drawer"
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/det-curtain-drawer-stage/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "ae105a9e129e025ae476cf03e3bab0840c80edb7811c8956ebd73e6cfd1c4338",
+      "style.css": "54280a2b6b22e5c4c13036638f24086252a3f9bacdaec1da7bc0882eccc2993d"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "ae105a9e129e025ae476cf03e3bab0840c80edb7811c8956ebd73e6cfd1c4338",
+          "bytes": 958
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "54280a2b6b22e5c4c13036638f24086252a3f9bacdaec1da7bc0882eccc2993d",
+          "bytes": 4539
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "drawerPosition": {
+            "type": "enum",
+            "values": ["top-curtain", "bottom-curtain"],
+            "default": "top-curtain",
+            "title": {
+              "zh-CN": "档案抽屉位置",
+              "en-US": "Drawer position"
+            },
+            "description": {
+              "zh-CN": "卷宗折页停靠在画面顶部或底部"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "stageMargin": {
+            "type": "enum",
+            "values": ["breathable", "edge-to-edge"],
+            "default": "breathable",
+            "title": {
+              "zh-CN": "主舞台画幅边距",
+              "en-US": "Stage inset"
+            },
+            "description": {
+              "zh-CN": "围绕图像留出透气白边或铺满版心"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showCounters": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底边帧号",
+              "en-US": "Show frame index"
+            },
+            "description": {
+              "zh-CN": "每幅画面底部显示轻量帧编号"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "recommendedRange": [1, 12],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "80dvh"
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "ca4430a489a88bb52f970c3658da0d1b7c8551f70cda0b4225be598405c344ce"
+}

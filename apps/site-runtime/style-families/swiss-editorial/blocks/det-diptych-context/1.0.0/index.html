@@ -1,0 +1,21 @@
+<article class="se-root se-det-diptych-context" data-psb-lockup="self">
+  <header class="se-ddc-head" data-psb-omit-empty>
+    <h1 class="se-title se-ddc-title" data-psb-omit-empty>{{text.work.title}}</h1>
+    <p class="se-prose se-ddc-desc" data-psb-omit-empty>{{text.work.text}}</p>
+    <div class="se-prose se-ddc-note" data-psb-omit-empty>{{richtext.note}}</div>
+  </header>
+  <div class="se-ddc-spreads">
+    {{#items}}
+    <figure class="se-plate se-ddc-plate">
+      <div class="se-ddc-media">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-ddc-cap" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</article>

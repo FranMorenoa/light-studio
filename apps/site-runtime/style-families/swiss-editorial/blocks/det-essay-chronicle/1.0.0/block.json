@@ -1,0 +1,144 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "det-essay-chronicle",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "长图叙事手记详情",
+    "en-US": "Curatorial Chronicle"
+  },
+  "description": {
+    "zh-CN": "经典长篇纪实专题排版，64ch 居中叙事专栏引出纵深舒展的全幅照片序列",
+    "en-US": "Centered literary photo-essay column opening into spacious chronicle plates"
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/det-essay-chronicle/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "0723a47061861a1fb4721699275790656089bcc8513b7c17dfd13c1dbe42c365",
+      "style.css": "b690ea03e155475c4e69b7bb57960c585a852785ab95a1f5a3af63d4a568dc64"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "0723a47061861a1fb4721699275790656089bcc8513b7c17dfd13c1dbe42c365",
+          "bytes": 1018
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "b690ea03e155475c4e69b7bb57960c585a852785ab95a1f5a3af63d4a568dc64",
+          "bytes": 4565
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "columnMeasure": {
+            "type": "enum",
+            "values": ["literary-narrow", "wide-gallery"],
+            "default": "literary-narrow",
+            "title": {
+              "zh-CN": "手记栏宽风格",
+              "en-US": "Essay width"
+            },
+            "description": {
+              "zh-CN": "经典 62ch 窄文栏或宽幅平铺"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "verticalRhythm": {
+            "type": "enum",
+            "values": ["unhurried", "compact"],
+            "default": "unhurried",
+            "title": {
+              "zh-CN": "图文纵向呼吸间距",
+              "en-US": "Vertical pacing"
+            },
+            "description": {
+              "zh-CN": "舒缓的长片叙事留白或较紧凑排列"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示图注手记",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "每幅影像下方保留叙事图注与拍摄参数"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "recommendedRange": [1, 12],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "76dvh"
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "426385a7c6fc870b4f2079e64516a0d320e27be7d099bf1a197525558d4850ee"
+}

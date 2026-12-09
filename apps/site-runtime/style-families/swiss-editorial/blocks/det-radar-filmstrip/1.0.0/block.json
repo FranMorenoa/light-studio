@@ -1,0 +1,144 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "det-radar-filmstrip",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "带全卷缩略微图雷达的沉浸检片台",
+    "en-US": "Sequence Radar Lightbox Stage"
+  },
+  "description": {
+    "zh-CN": "暗调检片舞台配顶部序列雷达坐标栏，每幅嵌有微缩帧号刻度方便快速辨识",
+    "en-US": "Darkroom lightbox stage with calibrated top telemetry strip and index tags"
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/det-radar-filmstrip/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "2329356f1dec4a1cb7906f8d8bf6ce19c8dac271362bb9cd1f324800551ef3bb",
+      "style.css": "f88fa05f2ff5162820eefdca6f2085ab0b398832b30eacda566a795cfd0c2e74"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "2329356f1dec4a1cb7906f8d8bf6ce19c8dac271362bb9cd1f324800551ef3bb",
+          "bytes": 1156
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "f88fa05f2ff5162820eefdca6f2085ab0b398832b30eacda566a795cfd0c2e74",
+          "bytes": 5524
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "stageBackdrop": {
+            "type": "enum",
+            "values": ["darkroom", "neutral"],
+            "default": "darkroom",
+            "title": {
+              "zh-CN": "检片台光桌底色",
+              "en-US": "Light-table tone"
+            },
+            "description": {
+              "zh-CN": "暗房炭黑反衬亮度或浅灰中立背景"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "stripScale": {
+            "type": "enum",
+            "values": ["theater", "compact"],
+            "default": "theater",
+            "title": {
+              "zh-CN": "舞台视窗大小",
+              "en-US": "Stage height"
+            },
+            "description": {
+              "zh-CN": "全高度沉浸或留白边距检片框"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showTelemetry": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底片雷达参数",
+              "en-US": "Show telemetry"
+            },
+            "description": {
+              "zh-CN": "在顶部与画框底部显示序列坐标和曝光数据"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "recommendedRange": [1, 12],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "80dvh"
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "ee486456aa178f98d653efc21095b83fe844b1fc0c4e183a3e1ebc9f63ea1973"
+}

@@ -1,0 +1,20 @@
+<div class="se-root se-cmp-iris">
+  <div class="se-cir-labels" data-psb-omit-empty>
+    <span class="se-kicker se-cir-before" data-psb-omit-empty>{{text.label-before}}</span>
+    <span class="se-kicker se-cir-after" data-psb-omit-empty>{{text.label-after}}</span>
+  </div>
+  <div class="se-cir-stage" tabindex="0">
+    {{#items}}
+    <figure class="se-plate se-cir-layer">
+      <div class="se-cir-media">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-cir-cap" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

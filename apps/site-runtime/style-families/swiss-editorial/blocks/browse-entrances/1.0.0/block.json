@@ -1,0 +1,217 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "browse-entrances",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "极简细线分栏导览",
+    "en-US": "Hairline Exhibition Entrances"
+  },
+  "description": {
+    "zh-CN": "无盒子细线结构导览入口，两栏或单栏快速分流展厅页面，并附可选预览缩略图",
+    "en-US": "Box-free hairline exhibition doors with optional uncropped preview strip"
+  },
+  "category": "curatorial",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/browse-entrances/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "3ecdea8bb4a55603ca98bdff2ea933993f07ab7433c2ffdd0c4b54e8434282ba",
+      "style.css": "06b6ed58dca5555ed40ce6b0e672e18e76b0dd1befb08a0a555a92e19ea78833"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "chapters",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "previews",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "3ecdea8bb4a55603ca98bdff2ea933993f07ab7433c2ffdd0c4b54e8434282ba",
+          "bytes": 868
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "06b6ed58dca5555ed40ce6b0e672e18e76b0dd1befb08a0a555a92e19ea78833",
+          "bytes": 4951
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-index-rail",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "columns": {
+            "type": "enum",
+            "values": ["2", "1"],
+            "default": "2",
+            "title": {
+              "zh-CN": "入口分栏数",
+              "en-US": "Entrance columns"
+            },
+            "description": {
+              "zh-CN": "切换双栏大字入口或单栏垂直列表"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showPreviewStrip": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底部伴随预览",
+              "en-US": "Show preview strip"
+            },
+            "description": {
+              "zh-CN": "在导览入口下方附带精选作品缩略条"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showRules": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示细线隔断",
+              "en-US": "Show hairline rules"
+            },
+            "description": {
+              "zh-CN": "在每枚入口下方显示 1px 瑞士分割线"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "chapters": {
+          "maxItems": 8
+        },
+        "previews": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 4,
+          "maxItems": 5,
+          "recommendedRange": [1, 5],
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-index-rail"
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "d15d89684d0fd42cc1c709c122159c86ac7935b41edb6817f0e0a4182e872972"
+}

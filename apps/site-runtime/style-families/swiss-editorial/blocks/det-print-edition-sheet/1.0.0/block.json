@@ -1,0 +1,144 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "det-print-edition-sheet",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "收藏微喷规格与挂墙参考页",
+    "en-US": "Print Edition & Wall Scale Detail"
+  },
+  "description": {
+    "zh-CN": "为艺术微喷与限量版次展示设计的装裱双层画框页面，配边注版权说明栏",
+    "en-US": "Collector archival edition plate presentation with bevelled frame options"
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/det-print-edition-sheet/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "0b7cf0726da1b3d0167940843d507abf153e4c0556fcca05c740e5b900f10cab",
+      "style.css": "b00aefea7d41fafa29e800db5b4989c3f09d07003f0dd56cb9bcd046371251e6"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "0b7cf0726da1b3d0167940843d507abf153e4c0556fcca05c740e5b900f10cab",
+          "bytes": 1086
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "b00aefea7d41fafa29e800db5b4989c3f09d07003f0dd56cb9bcd046371251e6",
+          "bytes": 4706
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "frameFinish": {
+            "type": "enum",
+            "values": ["ebony-line", "gallery-oak", "frameless"],
+            "default": "ebony-line",
+            "title": {
+              "zh-CN": "装裱框边材质",
+              "en-US": "Frame finish"
+            },
+            "description": {
+              "zh-CN": "黑胡桃细框、原木温润框或无框飘挂"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "editionMargin": {
+            "type": "enum",
+            "values": ["generous", "compact"],
+            "default": "generous",
+            "title": {
+              "zh-CN": "印纸留白卡边",
+              "en-US": "Archival margin"
+            },
+            "description": {
+              "zh-CN": "博物馆级宽裕白边或适中画框衬边"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showCert": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示微喷印章参数",
+              "en-US": "Show edition colophon"
+            },
+            "description": {
+              "zh-CN": "保留版面编号、图注与曝光参数"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "recommendedRange": [1, 12],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "80dvh"
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "891841584377fa236ad990f0d61efba6f1741ae070f151993029e7ed0a0ee0bc"
+}
