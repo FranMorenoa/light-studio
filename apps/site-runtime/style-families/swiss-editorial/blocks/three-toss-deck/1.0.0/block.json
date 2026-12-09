@@ -1,0 +1,211 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "three-toss-deck",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "桌面可抛掷洗牌相片叠",
+    "en-US": "Tactile Toss & Shuffle Print Stack"
+  },
+  "description": {
+    "zh-CN": "书桌实拍相片叠：相片以随性散叠倾角交错放置（或一键平铺摊开），悬停任意相片即轻盈抬起端正检阅",
+    "en-US": "Tactile tabletop scatter stack of prints with organic alternating toss angles that lift level on hover or spread flat on toggle"
+  },
+  "category": "three-craft",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/three-toss-deck/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "ca6fcc073424215821381afe432d8292a24cf483c3a0f90e4edb61234dcf84b2",
+      "style.css": "e8128a2d7c99950072c46ddcd7a1db79392d4759c581a1550140db5728171b70"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "ca6fcc073424215821381afe432d8292a24cf483c3a0f90e4edb61234dcf84b2",
+          "bytes": 532
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "e8128a2d7c99950072c46ddcd7a1db79392d4759c581a1550140db5728171b70",
+          "bytes": 5058
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-editorial",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "deckSpread": {
+            "type": "enum",
+            "values": ["stacked", "spread"],
+            "default": "stacked",
+            "title": {
+              "zh-CN": "相片摆放状态",
+              "en-US": "Deck layout"
+            },
+            "description": {
+              "zh-CN": "切换桌案散叠交错或平铺展开网格"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "matStyle": {
+            "type": "enum",
+            "values": ["mat", "borderless"],
+            "default": "mat",
+            "title": {
+              "zh-CN": "相纸白边卡纸",
+              "en-US": "Print border"
+            },
+            "description": {
+              "zh-CN": "选择带装裱白边相纸或无边框直出原片"
+            },
+            "uiGroup": "style",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示相片注脚",
+              "en-US": "Show print captions"
+            },
+            "description": {
+              "zh-CN": "在相纸底缘展示序号与图注"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 6,
+          "recommendedRange": [2, 12],
+          "allowUserLimit": true,
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "viewportEffects": true
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-editorial"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "0b5eaca15b8565cb0350150319339f3a7fed57c034a7647b16d89f150a5f4a55"
+}

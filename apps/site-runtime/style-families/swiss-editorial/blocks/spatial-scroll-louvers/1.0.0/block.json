@@ -1,0 +1,212 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "spatial-scroll-louvers",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "滚动百叶浪涌换幕",
+    "en-US": "Scroll-Driven Architectural Louver Sweep"
+  },
+  "description": {
+    "zh-CN": "建筑光栅百叶幕帘：每幕铺设半透竖向或横向建筑百叶栅格，聚焦或展开时百叶轻盈退隐呈现纯清实拍",
+    "en-US": "Architectural louver veil overlaying each sticky photograph with subtle vertical or horizontal slats that clear smoothly on hover or focus"
+  },
+  "category": "scroll-story",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/spatial-scroll-louvers/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "bdb1febe6428ca38cc8e48ae59cb1fb1ab3c6b84f69a8453c34fc89b3cae3044",
+      "style.css": "8b4561b59149f89461e66a7f6e9d8fb376b97cf29a1d0d1030e6b6a56dad589c"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "bdb1febe6428ca38cc8e48ae59cb1fb1ab3c6b84f69a8453c34fc89b3cae3044",
+          "bytes": 675
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "8b4561b59149f89461e66a7f6e9d8fb376b97cf29a1d0d1030e6b6a56dad589c",
+          "bytes": 5086
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-editorial",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "louverDir": {
+            "type": "enum",
+            "values": ["vertical", "horizontal"],
+            "default": "vertical",
+            "title": {
+              "zh-CN": "百叶光栅方向",
+              "en-US": "Louver direction"
+            },
+            "description": {
+              "zh-CN": "切换竖向建筑立柱光栅或横向百叶帘"
+            },
+            "uiGroup": "style",
+            "widget": "segmented"
+          },
+          "stickyStage": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "全屏百叶吸顶",
+              "en-US": "Sticky louver acts"
+            },
+            "description": {
+              "zh-CN": "开启后每一幕百叶短暂停靠交接"
+            },
+            "uiGroup": "motion",
+            "widget": "toggle"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示帧号与图注",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "展示每幕百叶编号与参数"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 6,
+          "recommendedRange": [2, 12],
+          "allowUserLimit": true,
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "90dvh",
+        "sticky": true,
+        "viewportEffects": true
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-editorial"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "cfab4df67116bc9fe77b13f939269fd1a2b05840ac49582904aae4937e11bb00"
+}

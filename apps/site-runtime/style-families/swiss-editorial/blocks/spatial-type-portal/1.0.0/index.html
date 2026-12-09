@@ -1,0 +1,19 @@
+<div class="se-root se-stp">
+  <div class="se-stp-grid">
+    {{#items}}
+    <details class="se-stp-item">
+      <summary class="se-stp-summary">
+        <span class="se-stp-glyph" aria-hidden="true">{{item.counter}}</span>
+        <figure class="se-plate se-stp-window">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </figure>
+      </summary>
+      <div class="se-stp-caption" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>PORTAL {{item.counter}}</span>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </div>
+    </details>
+    {{/items}}
+  </div>
+</div>

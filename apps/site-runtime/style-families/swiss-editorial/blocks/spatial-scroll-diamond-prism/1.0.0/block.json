@@ -1,0 +1,212 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "spatial-scroll-diamond-prism",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "滚动棱镜菱窗穿幕",
+    "en-US": "Scroll-Driven Diamond Prism Expansion"
+  },
+  "description": {
+    "zh-CN": "建筑切面光学棱镜：45° 锐利菱窗或双矢棱镜折射破开画面中央，悬停或聚焦即破框铺满全幅",
+    "en-US": "Faceted 45-degree diamond or chevron optical prism aperture expanding smoothly edge-to-edge on hover or focus"
+  },
+  "category": "scroll-story",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/spatial-scroll-diamond-prism/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "8eea1899185eb6a1225a9fa1472d50a9dc30ba590bc09deefc6984c552862d4b",
+      "style.css": "885dd7338d44b2e7f0b845631b8888688a611a2fe0f1441f81981d8bd04bbb25"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "8eea1899185eb6a1225a9fa1472d50a9dc30ba590bc09deefc6984c552862d4b",
+          "bytes": 673
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "885dd7338d44b2e7f0b845631b8888688a611a2fe0f1441f81981d8bd04bbb25",
+          "bytes": 5019
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-editorial",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "prismShape": {
+            "type": "enum",
+            "values": ["diamond", "chevron"],
+            "default": "diamond",
+            "title": {
+              "zh-CN": "棱镜光窗几何",
+              "en-US": "Prism geometry"
+            },
+            "description": {
+              "zh-CN": "切换 45° 正菱形光窗或对称双矢切面棱镜"
+            },
+            "uiGroup": "style",
+            "widget": "segmented"
+          },
+          "stickyStage": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "全屏棱镜吸顶",
+              "en-US": "Sticky prism acts"
+            },
+            "description": {
+              "zh-CN": "开启后每一幕棱镜窗在视口停靠"
+            },
+            "uiGroup": "motion",
+            "widget": "toggle"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示棱镜帧号",
+              "en-US": "Show prism captions"
+            },
+            "description": {
+              "zh-CN": "显示序号与拍摄参数"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 6,
+          "recommendedRange": [2, 12],
+          "allowUserLimit": true,
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "90dvh",
+        "sticky": true,
+        "viewportEffects": true
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-editorial"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "79a23ae4c42340673d5cc712aca9fa13457dfd725f89932e85c97c49c150e312"
+}

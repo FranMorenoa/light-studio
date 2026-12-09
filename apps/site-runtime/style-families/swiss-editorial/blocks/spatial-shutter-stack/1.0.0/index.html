@@ -1,0 +1,18 @@
+<div class="se-root se-ssk">
+  <div class="se-ssk-stack">
+    {{#items}}
+    <article class="se-ssk-card">
+      <div class="se-ssk-badge" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+      </div>
+      <figure class="se-plate se-ssk-fig">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <figcaption class="se-ssk-foot" data-psb-omit-empty>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+    </article>
+    {{/items}}
+  </div>
+</div>

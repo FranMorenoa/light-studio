@@ -1,0 +1,212 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "three-kinetic-ribbon",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "惯性弯曲照片长卷",
+    "en-US": "Kinetic Curved Photo Ribbon"
+  },
+  "description": {
+    "zh-CN": "三维弯曲照片长卷：横向卷轴中的画幅呈曲面透视微弯，悬停或居中对齐时恢复平整黑位与锐度",
+    "en-US": "Perspective-curved horizontal photographic ribbon where plates bow softly in gallery space and flatten crisply on focus"
+  },
+  "category": "three-craft",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/three-kinetic-ribbon/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "c3995aaffb1b75bc5632b46a5229f429a48f4f5775dd9e24d28ad8213b29bb21",
+      "style.css": "e6ce0c2879284cc889306e826de4864ba4dace87342713a6bf2ba674484abcd8"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "c3995aaffb1b75bc5632b46a5229f429a48f4f5775dd9e24d28ad8213b29bb21",
+          "bytes": 585
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "e6ce0c2879284cc889306e826de4864ba4dace87342713a6bf2ba674484abcd8",
+          "bytes": 5029
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-editorial",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "ribbonFlex": {
+            "type": "enum",
+            "values": ["subtle", "curved"],
+            "default": "subtle",
+            "title": {
+              "zh-CN": "画幅弯曲弧度",
+              "en-US": "Ribbon curvature"
+            },
+            "description": {
+              "zh-CN": "切换微弯克制曲面或强烈三维弯曲张力"
+            },
+            "uiGroup": "motion",
+            "widget": "segmented"
+          },
+          "ribbonHeight": {
+            "type": "enum",
+            "values": ["standard", "tall"],
+            "default": "standard",
+            "title": {
+              "zh-CN": "长卷视觉高度",
+              "en-US": "Ribbon height"
+            },
+            "description": {
+              "zh-CN": "调节横向长卷展示画幅的垂直高度"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示长卷图注",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "在长卷下方展示序号与图注"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 6,
+          "recommendedRange": [2, 12],
+          "allowUserLimit": true,
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "horizontalScroll": true,
+        "viewportEffects": true
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-editorial"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "b41f17730786f26920f0e52965360ca5b6a1eb063abb2507a7526e2e1ef87bbf"
+}

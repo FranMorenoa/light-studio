@@ -1,0 +1,15 @@
+<div class="se-root se-ttd">
+  <div class="se-ttd-table">
+    {{#items}}
+    <figure class="se-plate se-ttd-card" tabindex="0">
+      <div class="se-ttd-sheet">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-ttd-meta" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>PRINT · {{item.counter}}</span>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

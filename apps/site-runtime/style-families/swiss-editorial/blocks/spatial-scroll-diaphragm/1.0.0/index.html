@@ -1,0 +1,18 @@
+<div class="se-root se-sdp">
+  <div class="se-sdp-acts">
+    {{#items}}
+    <section class="se-sdp-act" tabindex="0">
+      <figure class="se-plate se-sdp-fig">
+        <div class="se-sdp-iris">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="se-sdp-meta" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>IRIS · {{item.counter}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+    </section>
+    {{/items}}
+  </div>
+</div>

@@ -1,0 +1,18 @@
+<div class="se-root se-ssc">
+  <div class="se-ssc-acts">
+    {{#items}}
+    <section class="se-ssc-act" tabindex="0">
+      <div class="se-ssc-split">
+        <div class="se-ssc-wing">
+          <span class="se-counter" data-psb-omit-empty>CURTAIN · {{item.counter}}</span>
+          <p class="se-caption se-ssc-cap" data-psb-omit-empty>{{item.caption}}</p>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </div>
+        <figure class="se-plate se-ssc-plate">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </figure>
+      </div>
+    </section>
+    {{/items}}
+  </div>
+</div>

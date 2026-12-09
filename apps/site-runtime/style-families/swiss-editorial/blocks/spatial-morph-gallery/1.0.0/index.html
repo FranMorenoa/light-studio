@@ -1,0 +1,18 @@
+<div class="se-root se-smg">
+  <div class="se-smg-stage">
+    {{#items}}
+    <details class="se-smg-card">
+      <summary class="se-smg-summary">
+        <figure class="se-plate se-smg-plate">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </figure>
+        <span class="se-counter se-smg-idx" data-psb-omit-empty>{{item.counter}}</span>
+      </summary>
+      <div class="se-smg-meta" data-psb-omit-empty>
+        <span class="se-caption se-smg-cap" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif se-smg-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </div>
+    </details>
+    {{/items}}
+  </div>
+</div>

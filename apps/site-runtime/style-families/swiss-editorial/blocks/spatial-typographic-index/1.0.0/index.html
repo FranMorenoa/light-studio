@@ -1,0 +1,21 @@
+<div class="se-root se-sti">
+  <div class="se-sti-list">
+    {{#items}}
+    <details class="se-sti-row">
+      <summary class="se-sti-trigger">
+        <span class="se-counter se-sti-no" data-psb-omit-empty>INDEX · {{item.counter}}</span>
+        <span class="se-title se-sti-name" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif se-sti-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        <span class="se-sti-peek" aria-hidden="true">
+          <img src="{{item.image}}" alt="" loading="lazy" />
+        </span>
+      </summary>
+      <div class="se-sti-stage">
+        <figure class="se-plate se-sti-plate">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </figure>
+      </div>
+    </details>
+    {{/items}}
+  </div>
+</div>

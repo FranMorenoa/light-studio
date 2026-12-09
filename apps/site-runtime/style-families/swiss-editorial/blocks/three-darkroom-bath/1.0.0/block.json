@@ -1,0 +1,211 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "three-darkroom-bath",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "暗房显影液面微波画幕",
+    "en-US": "Darkroom Developer Surface"
+  },
+  "description": {
+    "zh-CN": "暗房药水显影池：静止呈纯净平板作品，轻掠唤醒液面高光反光与柔和色调显影张力",
+    "en-US": "Restful darkroom archival surface that wakes with a subtle specular liquid sheen and tonal bloom on hover or focus"
+  },
+  "category": "three-craft",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/three-darkroom-bath/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "19179179672c746f5d618e068029d2fa76763f363a8b9fb00654704f39975145",
+      "style.css": "1fc4c5e60462799971e17e2068f856ae8867b71f5abd572beceae098f847fbb5"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "19179179672c746f5d618e068029d2fa76763f363a8b9fb00654704f39975145",
+          "bytes": 605
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "1fc4c5e60462799971e17e2068f856ae8867b71f5abd572beceae098f847fbb5",
+          "bytes": 5118
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-editorial",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "bathTone": {
+            "type": "enum",
+            "values": ["natural", "warm"],
+            "default": "natural",
+            "title": {
+              "zh-CN": "暗房药水色调",
+              "en-US": "Developer tone"
+            },
+            "description": {
+              "zh-CN": "选择中性银盐黑白显影质感或温调琥珀暗房光"
+            },
+            "uiGroup": "style",
+            "widget": "segmented"
+          },
+          "rippleMode": {
+            "type": "enum",
+            "values": ["gentle", "deep"],
+            "default": "gentle",
+            "title": {
+              "zh-CN": "液面显影张力",
+              "en-US": "Surface sheen"
+            },
+            "description": {
+              "zh-CN": "切换克制静谧反光或深邃明暗唤醒"
+            },
+            "uiGroup": "motion",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示显影记录",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "展示序号、图注与拍摄参数"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 6,
+          "recommendedRange": [2, 12],
+          "allowUserLimit": true,
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "viewportEffects": true
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-editorial"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "0aa9874b935c2af3f400130e1a9f98469ae1818a2edde9d04a260066e6f74acc"
+}

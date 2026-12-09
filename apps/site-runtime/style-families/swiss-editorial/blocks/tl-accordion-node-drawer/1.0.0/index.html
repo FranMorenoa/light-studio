@@ -1,0 +1,26 @@
+<div class="se-root se-tl-ndrawer">
+  <div class="se-tlnd-head" data-psb-omit-empty>
+    <span class="se-kicker" data-psb-omit-empty>{{text.era-label}}</span>
+    <p class="se-prose" data-psb-omit-empty>{{text.summary}}</p>
+  </div>
+  <div class="se-tlnd-spine">
+    {{#items}}
+    <details class="se-tlnd-item">
+      <summary class="se-tlnd-sum">
+        <span class="se-tlnd-dot" aria-hidden="true"></span>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption se-tlnd-cap" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif se-tlnd-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </summary>
+      <div class="se-tlnd-body">
+        <a class="se-tile-link se-tlnd-link" href="{{item.href}}">
+          <figure class="se-plate se-tlnd-plate">
+            <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+          </figure>
+        </a>
+        <p class="se-prose se-tlnd-note" data-psb-omit-empty>{{item.sceneNote}}</p>
+      </div>
+    </details>
+    {{/items}}
+  </div>
+</div>

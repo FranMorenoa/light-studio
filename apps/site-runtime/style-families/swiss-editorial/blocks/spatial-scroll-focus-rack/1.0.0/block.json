@@ -1,0 +1,212 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "spatial-scroll-focus-rack",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "滚动电影跟焦溶切",
+    "en-US": "Scroll-Driven Cinema Rack-Focus Dissolve"
+  },
+  "description": {
+    "zh-CN": "35mm 电影跟焦光学显影：画面由柔和浅景深焦外顺滑旋入锐利合焦状态，无几何遮罩裁切",
+    "en-US": "Optical 35mm cinema rack-focus transition moving smoothly from soft peripheral defocus into tack-sharp clarity on focus"
+  },
+  "category": "scroll-story",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/spatial-scroll-focus-rack/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "36dfd10884a6d5a2ec36d276d7b517be875a9bab6392d4f516b1b6677ababd8e",
+      "style.css": "ba79bfd9e28c49c7b22a781269d57f1d23544851a7e984b6458ae923f0e6daf3"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "36dfd10884a6d5a2ec36d276d7b517be875a9bab6392d4f516b1b6677ababd8e",
+          "bytes": 672
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "ba79bfd9e28c49c7b22a781269d57f1d23544851a7e984b6458ae923f0e6daf3",
+          "bytes": 4763
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-editorial",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "focusRack": {
+            "type": "enum",
+            "values": ["gentle", "crisp"],
+            "default": "gentle",
+            "title": {
+              "zh-CN": "焦外柔焦强度",
+              "en-US": "Defocus intensity"
+            },
+            "description": {
+              "zh-CN": "调节未合焦时的景深模糊程度"
+            },
+            "uiGroup": "style",
+            "widget": "segmented"
+          },
+          "stickyStage": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "全屏跟焦吸顶",
+              "en-US": "Sticky rack-focus"
+            },
+            "description": {
+              "zh-CN": "开启后每一幕画面吸顶完成合焦切换"
+            },
+            "uiGroup": "motion",
+            "widget": "toggle"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示焦段与图注",
+              "en-US": "Show focus readout"
+            },
+            "description": {
+              "zh-CN": "显示序号、说明与相机焦段"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 6,
+          "recommendedRange": [2, 12],
+          "allowUserLimit": true,
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "90dvh",
+        "sticky": true,
+        "viewportEffects": true
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-editorial"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "a9e0ea150d9d1dd02deeb1e67a1808f6433662c4d24ee7d1ce97d0b858b60c9d"
+}

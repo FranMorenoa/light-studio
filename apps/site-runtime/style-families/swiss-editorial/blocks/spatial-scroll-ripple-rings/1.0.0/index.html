@@ -1,0 +1,18 @@
+<div class="se-root se-srr">
+  <div class="se-srr-acts">
+    {{#items}}
+    <section class="se-srr-act" tabindex="0">
+      <figure class="se-plate se-srr-fig">
+        <div class="se-srr-pool">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="se-srr-meta" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>WAVE · {{item.counter}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+    </section>
+    {{/items}}
+  </div>
+</div>

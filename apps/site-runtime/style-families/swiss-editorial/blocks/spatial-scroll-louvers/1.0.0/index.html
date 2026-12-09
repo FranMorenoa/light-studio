@@ -1,0 +1,18 @@
+<div class="se-root se-slv">
+  <div class="se-slv-acts">
+    {{#items}}
+    <section class="se-slv-act" tabindex="0">
+      <figure class="se-plate se-slv-fig">
+        <div class="se-slv-grille">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="se-slv-meta" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>LOUVER · {{item.counter}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+    </section>
+    {{/items}}
+  </div>
+</div>

@@ -1,0 +1,15 @@
+<div class="se-root se-step-folio">
+  <div class="se-sf-stair">
+    {{#items}}
+    <figure class="se-plate se-sf-step" tabindex="0">
+      <div class="se-sf-plate">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-sf-foot" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

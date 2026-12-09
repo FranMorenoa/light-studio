@@ -1,0 +1,26 @@
+<div class="se-root se-int-timeline">
+  <div class="se-its-wrap">
+    <div class="se-prose se-its-summary" data-psb-omit-empty>{{richtext.summary}}</div>
+    <div class="se-its-ruler" aria-hidden="true"></div>
+    <div class="se-its-rail">
+      {{#items}}
+      <figure class="se-plate se-its-frame">
+        <div class="se-its-head">
+          <span class="se-counter">{{item.counter}}</span>
+          <span class="se-its-loc" data-psb-omit-empty>{{item.locationName}}</span>
+        </div>
+        <div class="se-its-imgwrap">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="se-its-foot">
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <details class="se-its-drawer">
+            <summary class="se-its-sum" aria-label="拍摄参数"></summary>
+            <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+          </details>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</div>

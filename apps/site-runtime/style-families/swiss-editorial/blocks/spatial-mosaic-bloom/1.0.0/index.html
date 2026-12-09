@@ -1,0 +1,15 @@
+<div class="se-root se-smb">
+  <div class="se-smb-grid">
+    {{#items}}
+    <figure class="se-plate se-smb-cell" tabindex="0">
+      <div class="se-smb-frame">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-smb-cap" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

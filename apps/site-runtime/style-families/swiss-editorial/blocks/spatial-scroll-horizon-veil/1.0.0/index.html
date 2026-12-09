@@ -1,0 +1,18 @@
+<div class="se-root se-shv">
+  <div class="se-shv-acts">
+    {{#items}}
+    <section class="se-shv-act" tabindex="0">
+      <figure class="se-plate se-shv-fig">
+        <div class="se-shv-veil">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="se-shv-meta" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>VEIL · {{item.counter}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+    </section>
+    {{/items}}
+  </div>
+</div>

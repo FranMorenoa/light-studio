@@ -1,0 +1,18 @@
+<div class="se-root se-src">
+  <div class="se-src-acts">
+    {{#items}}
+    <section class="se-src-act" tabindex="0">
+      <figure class="se-plate se-src-dial">
+        <div class="se-src-bezel">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="se-src-meta" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>AZIMUTH · {{item.counter}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+    </section>
+    {{/items}}
+  </div>
+</div>

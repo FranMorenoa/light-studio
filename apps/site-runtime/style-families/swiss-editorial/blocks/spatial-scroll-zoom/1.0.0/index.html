@@ -1,0 +1,18 @@
+<div class="se-root se-szm">
+  <div class="se-szm-track">
+    {{#items}}
+    <section class="se-szm-act" tabindex="0">
+      <figure class="se-plate se-szm-fig">
+        <div class="se-szm-portal">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="se-szm-hud" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>DIVE · {{item.counter}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+    </section>
+    {{/items}}
+  </div>
+</div>

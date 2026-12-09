@@ -1,0 +1,23 @@
+<div class="se-root se-tfg">
+  <div class="se-tfg-stage">
+    {{#items}}
+    <details class="se-tfg-item">
+      <summary class="se-tfg-summary">
+        <figure class="se-plate se-tfg-frame">
+          <div class="se-tfg-glass">
+            <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+          </div>
+          <figcaption class="se-tfg-meta" data-psb-omit-empty>
+            <span class="se-counter" data-psb-omit-empty>FLUTED · {{item.counter}}</span>
+            <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+            <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+          </figcaption>
+        </figure>
+      </summary>
+      <div class="se-tfg-clear" data-psb-omit-empty>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </div>
+    </details>
+    {{/items}}
+  </div>
+</div>

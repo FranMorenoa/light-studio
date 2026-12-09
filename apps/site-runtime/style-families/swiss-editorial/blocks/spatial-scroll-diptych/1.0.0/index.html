@@ -1,0 +1,18 @@
+<div class="se-root se-sdt">
+  <div class="se-sdt-acts">
+    {{#items}}
+    <section class="se-sdt-act" tabindex="0">
+      <figure class="se-plate se-sdt-leaf">
+        <div class="se-sdt-crease">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="se-sdt-meta" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>FOLD · {{item.counter}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+    </section>
+    {{/items}}
+  </div>
+</div>

@@ -1,0 +1,18 @@
+<div class="se-root se-spc">
+  <div class="se-spc-acts">
+    {{#items}}
+    <section class="se-spc-act" tabindex="0">
+      <figure class="se-plate se-spc-monolith">
+        <div class="se-spc-face">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="se-spc-meta" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>MONOLITH · {{item.counter}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+    </section>
+    {{/items}}
+  </div>
+</div>

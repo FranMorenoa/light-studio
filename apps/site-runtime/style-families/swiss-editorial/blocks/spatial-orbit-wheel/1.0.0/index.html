@@ -1,0 +1,19 @@
+<div class="se-root se-sow">
+  <div class="se-sow-shell">
+    <div class="se-sow-arc" aria-hidden="true"></div>
+    <div class="se-sow-rail">
+      {{#items}}
+      <figure class="se-plate se-sow-card" tabindex="0">
+        <div class="se-sow-frame">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="se-sow-meta" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>DEG · {{item.counter}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</div>

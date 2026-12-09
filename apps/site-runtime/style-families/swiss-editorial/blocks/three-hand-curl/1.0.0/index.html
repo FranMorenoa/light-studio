@@ -1,0 +1,18 @@
+<div class="se-root se-thc">
+  <div class="se-thc-folios">
+    {{#items}}
+    <article class="se-thc-spread" tabindex="0">
+      <figure class="se-plate se-thc-page">
+        <div class="se-thc-curl">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+      </figure>
+      <div class="se-thc-editorial" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>FOLIO · {{item.counter}}</span>
+        <p class="se-caption se-thc-cap" data-psb-omit-empty>{{item.caption}}</p>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </div>
+    </article>
+    {{/items}}
+  </div>
+</div>

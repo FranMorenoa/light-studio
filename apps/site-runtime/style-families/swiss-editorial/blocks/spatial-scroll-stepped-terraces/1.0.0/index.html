@@ -1,0 +1,18 @@
+<div class="se-root se-sst">
+  <div class="se-sst-acts">
+    {{#items}}
+    <section class="se-sst-act" tabindex="0">
+      <figure class="se-plate se-sst-terrace">
+        <div class="se-sst-step">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="se-sst-meta" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>TERRACE · {{item.counter}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+    </section>
+    {{/items}}
+  </div>
+</div>
