@@ -1,0 +1,123 @@
+.sm-blk.sm-flat-30 {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(20px, 3vw, 48px);
+  color: inherit;
+  background: transparent;
+}
+.sm-dt30-head {
+  max-width: 56rem;
+  margin-bottom: clamp(22px, 3vw, 38px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sm-dt30-title {
+  margin: 0;
+  font-family: var(--psb-font-display, inherit);
+  font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.5rem);
+  font-weight: 500;
+  line-height: 1.15;
+}
+.sm-dt30-notes {
+  font-size: 0.96875rem;
+  line-height: 1.7;
+  color: color-mix(in srgb, currentColor 68%, transparent);
+}
+.sm-dt30-notes p {
+  margin: 0;
+}
+.sm-dt30-notes p + p {
+  margin-top: 0.7em;
+}
+.sm-dt30-radar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(18px, 2.4vw, 32px);
+  align-items: end;
+}
+.sm-flat-30[data-psb-param-layoutmode='stack'] .sm-dt30-radar {
+  grid-template-columns: minmax(0, 1fr);
+}
+.sm-dt30-frame {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.sm-dt30-frame:first-child {
+  grid-column: 1 / -1;
+}
+.sm-dt30-media {
+  display: flex;
+  justify-content: center;
+  background: color-mix(in srgb, currentColor 4%, transparent);
+  padding: clamp(10px, 1.6vw, 20px);
+  border-radius: var(--psb-radius-inner, 6px);
+}
+.sm-dt30-media img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 70dvh;
+  height: auto;
+  object-fit: contain;
+  border-radius: 4px;
+  transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sm-dt30-frame:not(:first-child) .sm-dt30-media img {
+  max-height: 36dvh;
+}
+.sm-dt30-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px 18px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+.sm-dt30-left {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sm-dt30-idx,
+.sm-dt30-loc,
+.sm-dt30-exif {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, currentColor 58%, transparent);
+}
+.sm-dt30-cap {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+.sm-flat-30[data-psb-param-showexif='false'] .sm-dt30-exif {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-dt30-frame:hover .sm-dt30-media img {
+    opacity: 0.92;
+  }
+}
+@media (pointer: coarse) {
+  .sm-dt30-frame {
+    min-height: 44px;
+  }
+}
+@media (max-width: 780px) {
+  .sm-dt30-radar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-flat-30 * {
+    transition-duration: 0.01ms;
+  }
+}

@@ -1,0 +1,22 @@
+<section class="sm-fb-w3-01">
+  <div class="sm-fb31-stack" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-fb31-sheet">
+      <a class="sm-fb31-link" href="{{item.href}}">
+        <img
+          class="sm-fb31-img"
+          src="{{item.image}}"
+          alt="{{item.alt}}"
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
+      <figcaption class="sm-fb31-foot" data-psb-omit-empty>
+        <span class="sm-fb31-title" data-psb-omit-empty>{{item.title}}</span>
+        <span class="sm-fb31-cap" data-psb-omit-empty>{{item.caption}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+  <div class="sm-fb31-intro" data-psb-omit-empty>{{richtext.intro}}</div>
+</section>

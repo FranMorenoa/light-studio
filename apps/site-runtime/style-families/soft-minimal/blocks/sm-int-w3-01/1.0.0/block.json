@@ -1,0 +1,182 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-int-w3-01",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "06 · 照片直触坐标测光仪",
+    "en-US": "06 · Direct Surface Spot Meter"
+  },
+  "description": {
+    "zh-CN": "在全幅照片表面呈现光学点测光准星与坐标线，悬停或聚焦时收束点亮测光区域。",
+    "en-US": "Full-width optical spot-meter reticle stage highlighting local exposure zones cleanly on focus."
+  },
+  "category": "interactive",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-int-w3-01/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "2fa4050e23703b9d030e5a514470b72f00a9952c9d4676c561728e3122a1da13",
+      "style.css": "3e91d29c47e75fbfded6b2467c02f86d004add89e84909e77fe90004845e6c0a"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "2fa4050e23703b9d030e5a514470b72f00a9952c9d4676c561728e3122a1da13",
+          "bytes": 885
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "3e91d29c47e75fbfded6b2467c02f86d004add89e84909e77fe90004845e6c0a",
+          "bytes": 3091
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "meterMode": {
+            "type": "enum",
+            "values": ["spot", "center-weighted"],
+            "default": "spot",
+            "title": {
+              "zh-CN": "测光准星形态",
+              "en-US": "Meter reticle"
+            },
+            "description": {
+              "zh-CN": "切换中心点测光环或宽域中央重点测光框",
+              "en-US": "Meter reticle"
+            },
+            "uiGroup": "optical",
+            "widget": "segmented"
+          },
+          "dimAmbient": {
+            "type": "boolean",
+            "default": false,
+            "title": {
+              "zh-CN": "压暗周缘衬托测光点",
+              "en-US": "Dim periphery"
+            },
+            "description": {
+              "zh-CN": "微幅压暗画面四周，凸显中央测光区",
+              "en-US": "Dim periphery"
+            },
+            "uiGroup": "style",
+            "widget": "toggle"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示测光参数行",
+              "en-US": "Show EXIF metadata"
+            },
+            "description": {
+              "zh-CN": "在画面下方显示图注与实拍曝光参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 2,
+          "recommendedRange": [1, 6],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "39491d0982401440f924e7f390a1834c81130ef3badcd38aab7d158acfe45d5f"
+}

@@ -1,0 +1,166 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-fb-w4-02",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "12 · 双翼展幕全宽联画",
+    "en-US": "12 · Dual-Wing Bleed Diptych"
+  },
+  "description": {
+    "zh-CN": "不对称主副双翼全宽联排，主幕宽阔舒展、副翼呼应叙事节奏，构成开阔展厅双联壁。",
+    "en-US": "Asymmetric 1.35:1 dual-wing bleed diptych joining expansive primary views with subtle companion plates."
+  },
+  "category": "full-bleed",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-fb-w4-02/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "40248edc791d9a50ff89652d85fe7de93d9d6910bbc643742b35a9b5d4f3645f",
+      "style.css": "ca31033b2e9923ebe7f73a52df5e2139dc680119e549b18648d40d4837ff68a1"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "40248edc791d9a50ff89652d85fe7de93d9d6910bbc643742b35a9b5d4f3645f",
+          "bytes": 649
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "ca31033b2e9923ebe7f73a52df5e2139dc680119e549b18648d40d4837ff68a1",
+          "bytes": 1728
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "wingRatio": {
+            "type": "enum",
+            "values": ["asymmetric", "balanced"],
+            "default": "asymmetric",
+            "title": {
+              "zh-CN": "双翼比例",
+              "en-US": "Wing Ratio"
+            },
+            "description": {
+              "zh-CN": "双翼比例",
+              "en-US": "Wing Ratio"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "title": {
+              "zh-CN": "显示双翼说明",
+              "en-US": "Show Wing Captions"
+            },
+            "description": {
+              "zh-CN": "显示双翼说明",
+              "en-US": "Show Wing Captions"
+            },
+            "default": true,
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "minItems": 0,
+          "maxItems": 6,
+          "capacityMode": "flexible",
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "2445d768bd50afa2addb3fa11766b64ed5551d9f6e5dd4a90be9c33dae04ab80"
+}

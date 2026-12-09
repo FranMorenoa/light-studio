@@ -1,0 +1,21 @@
+<div class="sm-blk sm-flat-29">
+  <div class="sm-i29-wall" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-i29-edition" tabindex="0">
+      <div class="sm-i29-wallframe">
+        <span class="sm-i29-rule-top" aria-hidden="true"></span>
+        <span class="sm-i29-rule-side" aria-hidden="true"></span>
+        <div class="sm-i29-print">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+      </div>
+      <figcaption class="sm-i29-label" data-psb-omit-empty>
+        <span class="sm-i29-code">{{item.counter}}</span>
+        <span class="sm-i29-title" data-psb-omit-empty>{{item.title}}</span>
+        <p class="sm-i29-cap" data-psb-omit-empty>{{item.caption}}</p>
+        <span class="sm-i29-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

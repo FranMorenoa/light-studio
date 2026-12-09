@@ -1,0 +1,174 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-fb-04",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "04 · 电影宽幕沉浸横卷",
+    "en-US": "04 · Cinema-Scope Flowing Scroll"
+  },
+  "description": {
+    "zh-CN": "零分割线的电影级宽幕流式纵览，全幅顺势倾泻铺展整屏宽度，留出纯粹沉浸视距。",
+    "en-US": "Uninterrupted edge-to-edge cinema ribbon flowing vertically across generous vertical breathing seams."
+  },
+  "category": "full-bleed",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-fb-04/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "944f3568a85ee095d07193224cc2a5e5edf1707de97d09c214505392e68b90e0",
+      "style.css": "8572dd1391ff7709fd10ee5054e488be503087258b7fa4f5a5647564af9550fe"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "essay",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "944f3568a85ee095d07193224cc2a5e5edf1707de97d09c214505392e68b90e0",
+          "bytes": 713
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "8572dd1391ff7709fd10ee5054e488be503087258b7fa4f5a5647564af9550fe",
+          "bytes": 1495
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "seamFlow": {
+            "type": "enum",
+            "values": ["flush", "spaced"],
+            "default": "flush",
+            "title": {
+              "zh-CN": "幕间衔接",
+              "en-US": "Frame Transition"
+            },
+            "description": {
+              "zh-CN": "幕间衔接",
+              "en-US": "Frame Transition"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "title": {
+              "zh-CN": "显示胶片字幕线",
+              "en-US": "Show Subtitle Rail"
+            },
+            "description": {
+              "zh-CN": "显示胶片字幕线",
+              "en-US": "Show Subtitle Rail"
+            },
+            "default": false,
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "minItems": 0,
+          "maxItems": 8,
+          "capacityMode": "stream",
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "47a8e1595223e6657eafe8cc6a8075991ef79e7e9cb596486d1ae58be5edee2d"
+}

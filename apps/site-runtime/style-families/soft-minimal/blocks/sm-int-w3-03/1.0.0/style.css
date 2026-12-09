@@ -1,0 +1,98 @@
+.sm-blk.sm-int-w3-03 {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(20px, 3vw, 48px);
+  color: inherit;
+  background: transparent;
+}
+.sm-blk.sm-int-w3-03 * {
+  box-sizing: border-box;
+}
+.sm-iw33-bench {
+  max-width: 1320px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(28px, 4.2vw, 56px);
+}
+.sm-iw33-print {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sm-iw33-print:focus-visible {
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: 4px;
+}
+.sm-iw33-sheet {
+  padding: clamp(10px, 1.8vw, 24px);
+  background: var(--psb-bg-alt, color-mix(in srgb, currentColor 3%, transparent));
+  border-radius: var(--psb-radius-inner, 6px);
+  display: flex;
+  justify-content: center;
+}
+.sm-iw33-sheet img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 76dvh;
+  height: auto;
+  object-fit: contain;
+  border-radius: 3px;
+  transition: filter 280ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sm-int-w3-03[data-psb-param-printtone='silver'] .sm-iw33-sheet img {
+  filter: grayscale(1) contrast(1.08);
+}
+.sm-int-w3-03[data-psb-param-printtone='selenium'] .sm-iw33-sheet img {
+  filter: grayscale(0.88) contrast(1.12) brightness(0.96) hue-rotate(190deg);
+}
+.sm-int-w3-03[data-psb-param-printtone='warm-fiber'] .sm-iw33-sheet img {
+  filter: sepia(0.28) contrast(1.04) brightness(1.02);
+}
+.sm-iw33-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+}
+.sm-iw33-idx,
+.sm-iw33-exif {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, currentColor 58%, transparent);
+}
+.sm-iw33-title {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.sm-iw33-cap {
+  margin: 0;
+  font-size: 0.875rem;
+  color: color-mix(in srgb, currentColor 72%, transparent);
+}
+.sm-int-w3-03[data-psb-param-showexif='false'] .sm-iw33-exif {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-int-w3-03[data-psb-param-hoverrevealraw='true'] .sm-iw33-print:hover .sm-iw33-sheet img,
+  .sm-int-w3-03[data-psb-param-hoverrevealraw='true']
+    .sm-iw33-print:focus-within
+    .sm-iw33-sheet
+    img {
+    filter: none;
+  }
+}
+@media (pointer: coarse) {
+  .sm-iw33-print {
+    min-block-size: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-iw33-sheet img {
+    transition-duration: 0.01ms;
+  }
+}

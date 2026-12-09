@@ -1,0 +1,22 @@
+<div class="sm-blk sm-flat-21">
+  <aside class="sm-ss21-essay-wrap" data-psb-omit-empty>
+    <div class="sm-ss21-essay" data-psb-omit-empty>{{richtext.essay}}</div>
+  </aside>
+  <div class="sm-ss21-acts" data-psb-omit-empty>
+    {{#items}}
+    <section class="sm-ss21-act" tabindex="0">
+      <figure class="sm-ss21-fig">
+        <div class="sm-ss21-portal">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="sm-ss21-meta" data-psb-omit-empty>
+          <span class="sm-ss21-idx">{{item.counter}}</span>
+          <span class="sm-ss21-title" data-psb-omit-empty>{{item.title}}</span>
+          <p class="sm-ss21-cap" data-psb-omit-empty>{{item.caption}}</p>
+          <span class="sm-ss21-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+    </section>
+    {{/items}}
+  </div>
+</div>

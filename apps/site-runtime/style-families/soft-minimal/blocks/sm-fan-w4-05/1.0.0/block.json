@@ -1,0 +1,169 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-fan-w4-05",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "21 · 铰链双联扇形展台",
+    "en-US": "21 · Hinged Diptych-Fan Stage"
+  },
+  "description": {
+    "zh-CN": "作品成对铰链成双联扇翼，对向轻合微倾，悬停单侧即平摊成无遮双联对话。",
+    "en-US": "Hinged diptych-fan pairings slightly angled toward each fold crease and flattening side-by-side on hover."
+  },
+  "category": "fan",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-fan-w4-05/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "db9a2fba288eb70627da80019bacf98ccf7433475d08c0f395aacf1f53963780",
+      "style.css": "9390a3d32ee6c99707cfe2f32c84cd0d21c3133b14b0ca898f79364b02d701fe"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "db9a2fba288eb70627da80019bacf98ccf7433475d08c0f395aacf1f53963780",
+          "bytes": 679
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "9390a3d32ee6c99707cfe2f32c84cd0d21c3133b14b0ca898f79364b02d701fe",
+          "bytes": 3510
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "pairBinding": {
+            "type": "enum",
+            "values": ["joined", "spaced"],
+            "default": "joined",
+            "title": {
+              "zh-CN": "双联铰接间距",
+              "en-US": "Diptych pairing"
+            },
+            "description": {
+              "zh-CN": "紧贴铰合双联或保留清晰组间留白",
+              "en-US": "Join pairs tightly at hinge or space between diptychs"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示双联脚注",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "展示成对作品编号与标题",
+              "en-US": "Show index and title below diptych wings"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 4,
+          "maxItems": 6,
+          "recommendedRange": [2, 6],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "b987ab2398bd464e3e408ae84c23a6cbd202c8f0a69166444bf8a64534fd0f7f"
+}

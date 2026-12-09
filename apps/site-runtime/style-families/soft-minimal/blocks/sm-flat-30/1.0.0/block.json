@@ -1,0 +1,118 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-flat-30",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "30 · 全卷雷达与邻帧检视",
+    "en-US": "30 · Filmstrip Radar & Context Inspect"
+  },
+  "description": {
+    "zh-CN": "全卷缩略雷达带配合多帧检视流，清晰定位当前帧在组照中的位置与诚实拍摄参数。",
+    "en-US": "Filmstrip radar and context sequence showing frame placement alongside honest EXIF."
+  },
+  "category": "detail",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-flat-30/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "0c612b990da8f5d9ce39eb2ad0307f9b51774962e9abd7182b7f86a7295c463a",
+      "style.css": "9a94252f97406046d8d47167ea06f9e535d2de6e9a3970ffc3e637978e2fcc17"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["detail-preset"],
+  "inputs": [
+    {
+      "name": "work",
+      "type": "context",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "members",
+      "fields": ["title", "text", "members"]
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "0c612b990da8f5d9ce39eb2ad0307f9b51774962e9abd7182b7f86a7295c463a",
+          "bytes": 942
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "9a94252f97406046d8d47167ea06f9e535d2de6e9a3970ffc3e637978e2fcc17",
+          "bytes": 2681
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "layoutMode": {
+            "type": "enum",
+            "values": ["radar", "stack"],
+            "default": "radar",
+            "title": {
+              "zh-CN": "检视模式",
+              "en-US": "Inspect Mode"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示相机参数",
+              "en-US": "Show EXIF Line"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "stream",
+          "minItems": 0,
+          "preferredItems": 4,
+          "recommendedRange": [1, 12],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "6b3d3d66f4df593266803783f662980c1b9bdf2a706a5a74fc2788f23e8786af"
+}

@@ -1,0 +1,30 @@
+<section class="sm-fb-w3-05">
+  <div class="sm-fb35-stage" data-psb-omit-empty>
+    <aside class="sm-fb35-reading" data-psb-omit-empty>
+      <div class="sm-fb35-essay" data-psb-omit-empty>{{richtext.essay}}</div>
+      <nav class="sm-fb35-links" data-psb-omit-empty>
+        {{#links.links}}<a class="sm-fb35-navlink" href="{{link.href}}">{{link.label}}</a
+        >{{/links.links}}
+      </nav>
+    </aside>
+    <div class="sm-fb35-plates" data-psb-omit-empty>
+      {{#items}}
+      <figure class="sm-fb35-fig">
+        <a class="sm-fb35-link" href="{{item.href}}">
+          <img
+            class="sm-fb35-img"
+            src="{{item.image}}"
+            alt="{{item.alt}}"
+            loading="lazy"
+            decoding="async"
+          />
+        </a>
+        <figcaption class="sm-fb35-cap" data-psb-omit-empty>
+          <span class="sm-fb35-title" data-psb-omit-empty>{{item.title}}</span>
+          <span class="sm-fb35-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</section>

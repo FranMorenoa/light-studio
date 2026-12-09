@@ -1,0 +1,182 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-flat-26",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "26 · 2400px 原片细节放大镜",
+    "en-US": "26 · 2400px Optical Loupe Stage"
+  },
+  "description": {
+    "zh-CN": "大尺寸光学检视台配悬停放大视窗与圆环标尺，不裁切原图即可近距离审视纸纹与颗粒细节。",
+    "en-US": "Optical inspection stage with a clean circular loupe ring and smooth hover magnification preserving native ratios."
+  },
+  "category": "interactive",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-flat-26/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "33c812dde137d34a9e1dfb1cfb6121146b3d3d34256a56aa0644960d5bcf0f1f",
+      "style.css": "165abb716542c8a49f17ef760bd6006325a96478f89eefae98156ff61c591edc"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "33c812dde137d34a9e1dfb1cfb6121146b3d3d34256a56aa0644960d5bcf0f1f",
+          "bytes": 728
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "165abb716542c8a49f17ef760bd6006325a96478f89eefae98156ff61c591edc",
+          "bytes": 2991
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "zoomLevel": {
+            "type": "enum",
+            "values": ["1.35x", "1.6x"],
+            "default": "1.35x",
+            "title": {
+              "zh-CN": "放大倍率",
+              "en-US": "Magnification"
+            },
+            "description": {
+              "zh-CN": "设置鼠标悬停或聚焦时的细部放大倍率",
+              "en-US": "Magnification"
+            },
+            "uiGroup": "optical",
+            "widget": "segmented"
+          },
+          "loupeRing": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示光学放大环",
+              "en-US": "Show loupe reticle"
+            },
+            "description": {
+              "zh-CN": "在照片中心显示细线圆形放大镜标环",
+              "en-US": "Show loupe reticle"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示相机参数",
+              "en-US": "Show EXIF line"
+            },
+            "description": {
+              "zh-CN": "展示作品标题、图注与拍摄参数",
+              "en-US": "Show EXIF line"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 2,
+          "recommendedRange": [1, 6],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "b0504557ac54398cb5b5ad5ccbdf11a0009a6bc3debd685c5b3a4ddce5604576"
+}

@@ -1,0 +1,169 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-fan-w3-05",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "16 · 双翼对称景深展开台",
+    "en-US": "16 · Twin-Wing Perspective Coverflow"
+  },
+  "description": {
+    "zh-CN": "两侧翼面循 3D 景深对称内倾，中间主展幅端正迎面，悬停任意翼面即旋正迎前。",
+    "en-US": "Twin-wing perspective coverflow angling flanking prints inward while facing the active frame squarely forward."
+  },
+  "category": "fan",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-fan-w3-05/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "05b5c3f04526a09998f85454f484ced321839c235ef3cf54ad70cb69c852a1d9",
+      "style.css": "203402874b15be935ab50620bca3a13cf773eeb171605cb9fbe73959cf5e8f5c"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "05b5c3f04526a09998f85454f484ced321839c235ef3cf54ad70cb69c852a1d9",
+          "bytes": 679
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "203402874b15be935ab50620bca3a13cf773eeb171605cb9fbe73959cf5e8f5c",
+          "bytes": 4319
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "wingTurn": {
+            "type": "enum",
+            "values": ["gentle", "cinema"],
+            "default": "cinema",
+            "title": {
+              "zh-CN": "翼面内旋角",
+              "en-US": "Perspective angle"
+            },
+            "description": {
+              "zh-CN": "选择温和或银幕级对称景深旋角",
+              "en-US": "Choose gentle or pronounced coverflow wing yaw"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底栏题签",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "展示底缘编号与题签",
+              "en-US": "Show title and counter"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 5,
+          "maxItems": 7,
+          "recommendedRange": [3, 7],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "e5904bb0d8ba2a0bebf064b976d870f31885c3c758311328a6487c5dc4e071f6"
+}

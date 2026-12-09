@@ -1,0 +1,20 @@
+<section class="sm-fb-03">
+  <div class="sm-fb03-pair" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-fb03-pane">
+      <a class="sm-fb03-link" href="{{item.href}}">
+        <img
+          class="sm-fb03-img"
+          src="{{item.image}}"
+          alt="{{item.alt}}"
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
+      <figcaption class="sm-fb03-tag" data-psb-omit-empty>
+        <span class="sm-fb03-title" data-psb-omit-empty>{{item.title}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</section>

@@ -1,0 +1,182 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-int-w3-03",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "08 · 四分影区暗房调性台",
+    "en-US": "08 · Quad-Tone Darkroom Print Bench"
+  },
+  "description": {
+    "zh-CN": "暗房显影调性台，可在原片本色、银盐黑白、硒调冷灰与暖棉纤维四档暗房影调间切换，悬停对照原色。",
+    "en-US": "Darkroom print bench applying silver, selenium, or warm-fiber print renditions with hover A/B clarity."
+  },
+  "category": "interactive",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-int-w3-03/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "ccca497c37c5f4cc470e417d1614024493a6b6b5826468f4f9cf3a3138953692",
+      "style.css": "a2897b8ee2a649fdd968412d20df62c7521ff865fd75c790daaebdece7f53d34"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "ccca497c37c5f4cc470e417d1614024493a6b6b5826468f4f9cf3a3138953692",
+          "bytes": 678
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "a2897b8ee2a649fdd968412d20df62c7521ff865fd75c790daaebdece7f53d34",
+          "bytes": 2436
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "printTone": {
+            "type": "enum",
+            "values": ["natural", "silver", "selenium", "warm-fiber"],
+            "default": "silver",
+            "title": {
+              "zh-CN": "暗房显影调性",
+              "en-US": "Print rendition"
+            },
+            "description": {
+              "zh-CN": "切换原片本色、银盐黑白、冷硒或暖调纤维纸显影效果",
+              "en-US": "Print rendition"
+            },
+            "uiGroup": "style",
+            "widget": "segmented"
+          },
+          "hoverRevealRaw": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "悬停还原原片色彩",
+              "en-US": "Hover compares original"
+            },
+            "description": {
+              "zh-CN": "鼠标悬停时临时还原照片原始色彩方便对比",
+              "en-US": "Hover compares original"
+            },
+            "uiGroup": "optical",
+            "widget": "toggle"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底片参数",
+              "en-US": "Show EXIF line"
+            },
+            "description": {
+              "zh-CN": "展示序号、图注与拍摄参数",
+              "en-US": "Show EXIF line"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 3,
+          "recommendedRange": [1, 8],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "1ae2ad51a148a0fe988d9592813b51c06cc39a33e5b114b412901babb954fbc2"
+}

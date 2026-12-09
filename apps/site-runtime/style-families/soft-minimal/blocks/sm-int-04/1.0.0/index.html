@@ -1,0 +1,24 @@
+<div class="sm-blk sm-int-04">
+  <div class="sm-i04-finder" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-i04-view" tabindex="0">
+      <div class="sm-i04-stage">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <div class="sm-i04-reticle" aria-hidden="true">
+          <span class="sm-i04-c sm-i04-tl"></span>
+          <span class="sm-i04-c sm-i04-tr"></span>
+          <span class="sm-i04-c sm-i04-bl"></span>
+          <span class="sm-i04-c sm-i04-br"></span>
+          <span class="sm-i04-cross"></span>
+        </div>
+      </div>
+      <figcaption class="sm-i04-foot" data-psb-omit-empty>
+        <span class="sm-i04-idx">{{item.counter}}</span>
+        <span class="sm-i04-title" data-psb-omit-empty>{{item.title}}</span>
+        <p class="sm-i04-cap" data-psb-omit-empty>{{item.caption}}</p>
+        <span class="sm-i04-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

@@ -1,0 +1,91 @@
+.sm-fb-w3-04 {
+  overflow-x: clip;
+  background: var(--psb-bg, #f7f5f0);
+  color: var(--psb-ink, #1c1b19);
+  padding: clamp(24px, 4dvh, 48px) 0;
+}
+.sm-fb34-shell {
+  position: relative;
+}
+.sm-fb34-shell::before,
+.sm-fb34-shell::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(20px, 5vw, 72px);
+  pointer-events: none;
+  z-index: 3;
+}
+.sm-fb34-shell::before {
+  left: 0;
+  background: linear-gradient(to right, var(--psb-bg, #f7f5f0), transparent);
+}
+.sm-fb34-shell::after {
+  right: 0;
+  background: linear-gradient(to left, var(--psb-bg, #f7f5f0), transparent);
+}
+.sm-fb-w3-04[data-psb-param-featherwing='false'] .sm-fb34-shell::before,
+.sm-fb-w3-04[data-psb-param-featherwing='false'] .sm-fb34-shell::after {
+  display: none;
+}
+.sm-fb34-ribbon {
+  display: flex;
+  flex-direction: row;
+  gap: clamp(12px, 1.8vw, 26px);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding-inline: clamp(24px, 6vw, 84px);
+  padding-bottom: 12px;
+  scrollbar-width: thin;
+}
+.sm-fb34-card {
+  margin: 0;
+  flex: 0 0 auto;
+  scroll-snap-align: center;
+}
+.sm-fb34-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sm-fb34-img {
+  display: block;
+  height: clamp(240px, 56dvh, 540px);
+  width: auto;
+  max-width: 86vw;
+  object-fit: contain;
+  border-radius: 3px;
+}
+.sm-fb34-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 0.82rem;
+}
+.sm-fb-w3-04[data-psb-param-showmeta='false'] .sm-fb34-label {
+  display: none;
+}
+.sm-fb34-title {
+  font-family: var(--psb-font-display, 'Noto Serif SC', Georgia, serif);
+}
+.sm-fb34-loc {
+  color: var(--psb-muted, color-mix(in srgb, currentColor 62%, transparent));
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-fb34-link:hover {
+    opacity: 0.92;
+  }
+}
+@media (pointer: coarse) {
+  .sm-fb34-link {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-fb34-link {
+    transition: none;
+  }
+}

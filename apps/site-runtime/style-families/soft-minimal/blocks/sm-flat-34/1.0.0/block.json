@@ -1,0 +1,145 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-flat-34",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "制作与版权",
+    "en-US": "Colophon"
+  },
+  "description": {
+    "zh-CN": "两栏发丝线制作规格与版权声明矩阵，右侧单幅原比例静帧相伴。",
+    "en-US": "1.35:0.85 colophon spec grid with hairline dividers alongside a quiet companion plate."
+  },
+  "category": "about",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-flat-34/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "c9705082c4f9b3d5ed3774e1ee5a19f94d1342d958c5c6f6ac1a88fe9e316926",
+      "style.css": "0f72ef85d0389c935dbffa2022c21a4ea4e8b6f7ac053f2f997eb1533d9a5d93"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["about", "custom"],
+  "inputs": [
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "statement",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "details",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "portrait",
+      "type": "assets",
+      "required": false,
+      "role": "content",
+      "localizable": false
+    },
+    {
+      "name": "cta",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "c9705082c4f9b3d5ed3774e1ee5a19f94d1342d958c5c6f6ac1a88fe9e316926",
+          "bytes": 885
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "0f72ef85d0389c935dbffa2022c21a4ea4e8b6f7ac053f2f997eb1533d9a5d93",
+          "bytes": 2361
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "plateRatio": {
+            "type": "enum",
+            "values": ["compact", "wide"],
+            "default": "compact",
+            "title": {
+              "zh-CN": "右幅比重",
+              "en-US": "Plate Proportion"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaption": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示图注",
+              "en-US": "Show Caption"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "portrait": {
+          "capacityMode": "fixed",
+          "minItems": 0,
+          "preferredItems": 1,
+          "maxItems": 1,
+          "recommendedRange": [0, 1],
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "c4ab9ee077ae9d23881925f0e3864d3169b8ff1062cb0b6ec5eb97b19aa48dbf"
+}

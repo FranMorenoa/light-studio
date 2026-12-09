@@ -1,0 +1,183 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-int-04",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "04 · 旁轴焦段取景盘",
+    "en-US": "04 · Focal Reticle Finder"
+  },
+  "description": {
+    "zh-CN": "在完整原比例实拍画面上叠加经典旁轴亮线取景框，支持切换 35/50/85/135mm 视角框线与配色。",
+    "en-US": "Overlay crisp rangefinder bright-line framing reticles (35–135mm) across uncropped photographs."
+  },
+  "category": "interactive",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-int-04/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "b75dc8b3ac6c450b9dfe16038bd922f1a813efd28f4ffe433437be1f3f0da292",
+      "style.css": "5f31c567133641f59f07f2fa1aead64534bd7977baba80f9b8463cf2aec73e3c"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "b75dc8b3ac6c450b9dfe16038bd922f1a813efd28f4ffe433437be1f3f0da292",
+          "bytes": 987
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "5f31c567133641f59f07f2fa1aead64534bd7977baba80f9b8463cf2aec73e3c",
+          "bytes": 3500
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "focalFrame": {
+            "type": "enum",
+            "values": ["35mm", "50mm", "85mm", "135mm"],
+            "default": "50mm",
+            "title": {
+              "zh-CN": "旁轴取景框线",
+              "en-US": "Focal frame reticle"
+            },
+            "description": {
+              "zh-CN": "切换旁轴取景器中的焦段亮线框大小",
+              "en-US": "Focal frame reticle"
+            },
+            "uiGroup": "optical",
+            "widget": "segmented"
+          },
+          "reticleTone": {
+            "type": "enum",
+            "values": ["bright", "amber"],
+            "default": "bright",
+            "title": {
+              "zh-CN": "框线亮色",
+              "en-US": "Reticle color"
+            },
+            "description": {
+              "zh-CN": "切换亮白或暖琥珀色取景框线",
+              "en-US": "Reticle color"
+            },
+            "uiGroup": "style",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示焦段参数",
+              "en-US": "Show EXIF line"
+            },
+            "description": {
+              "zh-CN": "展示序号、图注与拍摄参数",
+              "en-US": "Show EXIF line"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 4,
+          "recommendedRange": [1, 10],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "bf7d097b6e38ea8ee1bf52933741a3e483a04c39d6c0bdf398ebf72782c7bab1"
+}

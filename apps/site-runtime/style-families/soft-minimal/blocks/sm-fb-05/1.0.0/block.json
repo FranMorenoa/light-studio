@@ -1,0 +1,166 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-fb-05",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "05 · 全宽可拖掠卷轴",
+    "en-US": "05 · Full-Width Draggable Reel"
+  },
+  "description": {
+    "zh-CN": "横贯整屏的连续摄影卷轴，原生支持左右顺滑推掠与吸附停靠，展阅宽幅纪实连拍。",
+    "en-US": "Edge-to-edge horizontal scrolling photographic reel with crisp snap alignment and restrained frame footers."
+  },
+  "category": "full-bleed",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-fb-05/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "91dada93c6d9f359058f12472a0572d653ce7074d81f3e45153c546eb03867e3",
+      "style.css": "95e2d83eb53e814bbf1369fd53b9e70f6d6936c37a0e2a4101948bb98794eee8"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "91dada93c6d9f359058f12472a0572d653ce7074d81f3e45153c546eb03867e3",
+          "bytes": 641
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "95e2d83eb53e814bbf1369fd53b9e70f6d6936c37a0e2a4101948bb98794eee8",
+          "bytes": 1694
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "reelHeight": {
+            "type": "enum",
+            "values": ["tall", "compact"],
+            "default": "tall",
+            "title": {
+              "zh-CN": "卷轴画幅高度",
+              "en-US": "Reel Height"
+            },
+            "description": {
+              "zh-CN": "卷轴画幅高度",
+              "en-US": "Reel Height"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "title": {
+              "zh-CN": "显示底部作品名",
+              "en-US": "Show Frame Caption"
+            },
+            "description": {
+              "zh-CN": "显示底部作品名",
+              "en-US": "Show Frame Caption"
+            },
+            "default": true,
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "minItems": 0,
+          "maxItems": 12,
+          "capacityMode": "stream",
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "726ccfeff20411f9799e66409b633f46bc78ad5bee064b9fc01067733849f000"
+}

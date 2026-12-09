@@ -1,0 +1,145 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-flat-32",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "问答与访谈",
+    "en-US": "Studio Q&A"
+  },
+  "description": {
+    "zh-CN": "左侧呈放创作问答与折叠展开条，右侧随附一帧静默样片对照，呈现工作室对话气质。",
+    "en-US": "Studio Q&A layout pairing structured interview answers with an uncropped proof plate."
+  },
+  "category": "about",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-flat-32/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "fda710800dc65c44aa29e5a295dae42422d4e244cde9b8e4509d387df1a235b2",
+      "style.css": "8ce8b233979b340df160db64fb7e71478e63ae7b4aa36c80f1f780db88deac9e"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["about", "custom"],
+  "inputs": [
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "statement",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "details",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "portrait",
+      "type": "assets",
+      "required": false,
+      "role": "content",
+      "localizable": false
+    },
+    {
+      "name": "cta",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "fda710800dc65c44aa29e5a295dae42422d4e244cde9b8e4509d387df1a235b2",
+          "bytes": 882
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "8ce8b233979b340df160db64fb7e71478e63ae7b4aa36c80f1f780db88deac9e",
+          "bytes": 2638
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "layoutSide": {
+            "type": "enum",
+            "values": ["media-right", "media-left"],
+            "default": "media-right",
+            "title": {
+              "zh-CN": "附图位置",
+              "en-US": "Proof Side"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaption": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示图注",
+              "en-US": "Show Caption"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "portrait": {
+          "capacityMode": "fixed",
+          "minItems": 0,
+          "preferredItems": 1,
+          "maxItems": 1,
+          "recommendedRange": [0, 1],
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "8902d54443f9cbb43090f8e69762dce5c1f2a9a368e49efbcc0ca9b43c0aed5d"
+}

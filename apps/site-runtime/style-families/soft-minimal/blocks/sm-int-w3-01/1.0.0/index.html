@@ -1,0 +1,22 @@
+<div class="sm-blk sm-int-w3-01">
+  <div class="sm-iw31-list" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-iw31-item" tabindex="0">
+      <div class="sm-iw31-frame">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <div class="sm-iw31-meter" aria-hidden="true">
+          <span class="sm-iw31-circle"></span>
+          <span class="sm-iw31-hline"></span>
+          <span class="sm-iw31-vline"></span>
+        </div>
+      </div>
+      <figcaption class="sm-iw31-foot" data-psb-omit-empty>
+        <span class="sm-iw31-idx">{{item.counter}}</span>
+        <span class="sm-iw31-title" data-psb-omit-empty>{{item.title}}</span>
+        <p class="sm-iw31-cap" data-psb-omit-empty>{{item.caption}}</p>
+        <span class="sm-iw31-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

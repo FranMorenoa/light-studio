@@ -1,0 +1,19 @@
+<div class="sm-blk sm-int-w3-02">
+  <div class="sm-iw32-track" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-iw32-shot" tabindex="0">
+      <div class="sm-iw32-gate">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <span class="sm-iw32-blade-a" aria-hidden="true"></span>
+        <span class="sm-iw32-blade-b" aria-hidden="true"></span>
+      </div>
+      <figcaption class="sm-iw32-cap" data-psb-omit-empty>
+        <span class="sm-iw32-num">{{item.counter}}</span>
+        <span class="sm-iw32-title" data-psb-omit-empty>{{item.title}}</span>
+        <p class="sm-iw32-text" data-psb-omit-empty>{{item.caption}}</p>
+        <span class="sm-iw32-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

@@ -1,0 +1,183 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-int-w3-04",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "09 · 影面手势画幅取景器",
+    "en-US": "09 · Gesture Aspect Frame Finder"
+  },
+  "description": {
+    "zh-CN": "不裁切原片，以半透明光学遮幅帘标示不同画幅比例参照框，悬停时帘幕退隐显露完整原生画面。",
+    "en-US": "Translucent optical matte curtains indicating cinema or square aspect crops without cropping the underlying print."
+  },
+  "category": "interactive",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-int-w3-04/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "1784dcaa5e55190ae0eacc8ebdab2c8df869bfd244631914d0e362a6d8b45d76",
+      "style.css": "baf2c3d454fd5ec38c4cb95ab39f050b7c79577e7b0675deaac88e53e50bbb20"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "1784dcaa5e55190ae0eacc8ebdab2c8df869bfd244631914d0e362a6d8b45d76",
+          "bytes": 741
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "baf2c3d454fd5ec38c4cb95ab39f050b7c79577e7b0675deaac88e53e50bbb20",
+          "bytes": 2732
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "frameRatio": {
+            "type": "enum",
+            "values": ["native", "16x9", "1x1", "4x5"],
+            "default": "16x9",
+            "title": {
+              "zh-CN": "参照画幅比例",
+              "en-US": "Aspect guide"
+            },
+            "description": {
+              "zh-CN": "选择叠加于原图之上的半透明参考取景比例",
+              "en-US": "Aspect guide"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "matteDensity": {
+            "type": "enum",
+            "values": ["light", "deep"],
+            "default": "light",
+            "title": {
+              "zh-CN": "遮幅帘透明度",
+              "en-US": "Curtain density"
+            },
+            "description": {
+              "zh-CN": "调节参考画幅外侧半透明遮帘的深浅",
+              "en-US": "Curtain density"
+            },
+            "uiGroup": "style",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示作品参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "description": {
+              "zh-CN": "展示序号、图注与拍摄参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 3,
+          "recommendedRange": [1, 8],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "7a87657e1cd0baf112d9b167cfd9e51fe3395ad512055270217c708cc6ab5d37"
+}

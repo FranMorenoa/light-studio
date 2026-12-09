@@ -1,0 +1,19 @@
+<div class="sm-blk sm-int-05">
+  <div class="sm-i05-plane" data-psb-omit-empty>
+    <span class="sm-i05-axis-x" aria-hidden="true"></span>
+    <span class="sm-i05-axis-y" aria-hidden="true"></span>
+    {{#items}}
+    <figure class="sm-i05-node" tabindex="0">
+      <div class="sm-i05-dot" aria-hidden="true"></div>
+      <div class="sm-i05-plate">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-i05-meta" data-psb-omit-empty>
+        <span class="sm-i05-idx">{{item.counter}}</span>
+        <span class="sm-i05-title" data-psb-omit-empty>{{item.title}}</span>
+        <span class="sm-i05-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

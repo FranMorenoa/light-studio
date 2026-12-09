@@ -1,0 +1,169 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-fan-w4-03",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "19 · 竖向叠页翻阅扇",
+    "en-US": "19 · Vertical Stacked-Sheet Riffle"
+  },
+  "description": {
+    "zh-CN": "卡面沿纵向逐层交错叠压，悬停任意一页即舒展竖距并横向侧移露出完整图幅。",
+    "en-US": "Vertical stacked-sheet cascade riffled into view with smooth vertical spacing expansion on hover."
+  },
+  "category": "fan",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-fan-w4-03/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "2cd6226f12d1cd271363edc061252803b0f9c86f07b87ee0b007e4b8f5f076f0",
+      "style.css": "e4be9cb907ff5e33a38bfa38f9e740604d2d9ce9cf9f4e0ad9c5378d3e06df46"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "2cd6226f12d1cd271363edc061252803b0f9c86f07b87ee0b007e4b8f5f076f0",
+          "bytes": 679
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "e4be9cb907ff5e33a38bfa38f9e740604d2d9ce9cf9f4e0ad9c5378d3e06df46",
+          "bytes": 4050
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "riffleOverlap": {
+            "type": "enum",
+            "values": ["tight", "loose"],
+            "default": "tight",
+            "title": {
+              "zh-CN": "叠页重合度",
+              "en-US": "Sheet overlap"
+            },
+            "description": {
+              "zh-CN": "调节纵向翻阅叠页的默认重合间距",
+              "en-US": "Adjust vertical overlap distance across stacked sheets"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示侧边页签",
+              "en-US": "Show side captions"
+            },
+            "description": {
+              "zh-CN": "在页片右侧展示编号与名称",
+              "en-US": "Display title and counter beside sheet"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 5,
+          "maxItems": 7,
+          "recommendedRange": [3, 7],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "96dd9510dc3d162b4f13ad953bc4cf049456e4d0b1bc0fa0da5068ba3bd96a3d"
+}

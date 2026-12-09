@@ -1,0 +1,17 @@
+<div class="sm-blk sm-flat-24">
+  <div class="sm-i24-sheet" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-i24-cell" tabindex="0">
+      <div class="sm-i24-frame">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-i24-meta" data-psb-omit-empty>
+        <span class="sm-i24-num">{{item.counter}}</span>
+        <span class="sm-i24-title" data-psb-omit-empty>{{item.title}}</span>
+        <p class="sm-i24-cap" data-psb-omit-empty>{{item.caption}}</p>
+        <span class="sm-i24-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

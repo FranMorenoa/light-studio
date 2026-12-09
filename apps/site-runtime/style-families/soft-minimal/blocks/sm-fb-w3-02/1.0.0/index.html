@@ -1,0 +1,23 @@
+<section class="sm-fb-w3-02">
+  <div class="sm-fb32-list" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-fb32-stage">
+      <a class="sm-fb32-link" href="{{item.href}}">
+        <img
+          class="sm-fb32-img"
+          src="{{item.image}}"
+          alt="{{item.alt}}"
+          loading="lazy"
+          decoding="async"
+        />
+        <span class="sm-fb32-veil" aria-hidden="true"></span>
+      </a>
+      <figcaption class="sm-fb32-meta" data-psb-omit-empty>
+        <span class="sm-fb32-title" data-psb-omit-empty>{{item.title}}</span>
+        <span class="sm-fb32-loc" data-psb-omit-empty>{{item.locationName}}</span>
+        <span class="sm-fb32-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</section>

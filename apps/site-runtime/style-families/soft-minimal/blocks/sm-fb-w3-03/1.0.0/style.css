@@ -1,0 +1,104 @@
+.sm-fb-w3-03 {
+  overflow-x: clip;
+  background: var(--psb-bg, #f7f5f0);
+  color: var(--psb-ink, #1c1b19);
+  padding: clamp(20px, 4dvh, 48px) 0;
+}
+.sm-fb33-intro {
+  max-width: 66ch;
+  margin: 0 auto clamp(20px, 3dvh, 32px);
+  padding-inline: clamp(16px, 4vw, 48px);
+  font-size: 0.94rem;
+  line-height: 1.66;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 68%, transparent));
+}
+.sm-fb33-curtains {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  width: 100%;
+}
+.sm-fb-w3-03[data-psb-param-seamsoftness='hairline'] .sm-fb33-curtains {
+  gap: 1px;
+  background: var(--psb-line, color-mix(in srgb, currentColor 14%, transparent));
+}
+.sm-fb33-wing {
+  margin: 0;
+  position: relative;
+  background: var(--psb-bg, #f7f5f0);
+}
+.sm-fb33-link {
+  display: block;
+  position: relative;
+  text-decoration: none;
+  color: inherit;
+}
+.sm-fb33-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 74dvh;
+  object-fit: contain;
+}
+.sm-fb33-seam {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.sm-fb33-wing:nth-child(odd) .sm-fb33-seam {
+  background: linear-gradient(
+    to left,
+    color-mix(in srgb, var(--psb-bg, #f7f5f0) 70%, transparent),
+    transparent 14%
+  );
+}
+.sm-fb33-wing:nth-child(even) .sm-fb33-seam {
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--psb-bg, #f7f5f0) 70%, transparent),
+    transparent 14%
+  );
+}
+.sm-fb-w3-03[data-psb-param-seamsoftness='hairline'] .sm-fb33-seam {
+  display: none;
+}
+.sm-fb33-cap {
+  padding: 8px clamp(12px, 2vw, 24px);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.82rem;
+}
+.sm-fb-w3-03[data-psb-param-showmeta='false'] .sm-fb33-cap {
+  display: none;
+}
+.sm-fb33-title {
+  font-family: var(--psb-font-display, 'Noto Serif SC', Georgia, serif);
+}
+.sm-fb33-note {
+  color: var(--psb-muted, color-mix(in srgb, currentColor 62%, transparent));
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-fb33-link:hover .sm-fb33-img {
+    opacity: 0.94;
+  }
+}
+@media (pointer: coarse) {
+  .sm-fb33-link {
+    min-height: 44px;
+  }
+}
+@media (max-width: 740px) {
+  .sm-fb33-curtains {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .sm-fb33-seam {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-fb33-img {
+    transition: none;
+  }
+}

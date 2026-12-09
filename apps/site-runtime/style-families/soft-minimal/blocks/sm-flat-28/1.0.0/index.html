@@ -1,0 +1,20 @@
+<section class="sm-blk sm-flat-28">
+  <div class="kc28-labels" data-psb-omit-empty>
+    <span class="kc28-label kc28-before" data-psb-omit-empty>{{text.label-before}}</span>
+    <span class="kc28-label kc28-after" data-psb-omit-empty>{{text.label-after}}</span>
+  </div>
+  <div class="kc28-stage" tabindex="0">
+    {{#items}}
+    <figure class="kc28-layer">
+      <div class="kc28-media">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="kc28-cap" data-psb-omit-empty>
+        <span class="kc28-idx" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="kc28-cap-text" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="kc28-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</section>

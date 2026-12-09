@@ -1,0 +1,182 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-int-w3-05",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "10 · 情绪光影四联感应壁",
+    "en-US": "10 · Four-Beat Light & Mood Wall"
+  },
+  "description": {
+    "zh-CN": "四幅并列构图仅隔极细缝隙，聚焦任一画面时其余邻幅柔和退隐，底部浮现图注与实拍参数。",
+    "en-US": "Four-beat narrow-seam wall where focusing any frame gently dims neighbors and foregrounds its mood note."
+  },
+  "category": "interactive",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-int-w3-05/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "a1b2eeb48bb52c1286bb8b21ea2cbe1cbe15fec67a9c32646c9f9e67fcdf7a66",
+      "style.css": "c5b65f71199ec0fbbf298d85e21fdcd1993921d60a2f2cc1c468b9d54e062811"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "a1b2eeb48bb52c1286bb8b21ea2cbe1cbe15fec67a9c32646c9f9e67fcdf7a66",
+          "bytes": 676
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "c5b65f71199ec0fbbf298d85e21fdcd1993921d60a2f2cc1c468b9d54e062811",
+          "bytes": 2381
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "seamWidth": {
+            "type": "enum",
+            "values": ["hairline", "open"],
+            "default": "hairline",
+            "title": {
+              "zh-CN": "幅间缝隙宽窄",
+              "en-US": "Seam width"
+            },
+            "description": {
+              "zh-CN": "切换极窄 2px 拼接缝或透气留白间距",
+              "en-US": "Seam width"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "dimRest": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "聚焦时淡出邻幅",
+              "en-US": "Dim resting neighbors"
+            },
+            "description": {
+              "zh-CN": "悬停或聚焦其中一幅时其余作品柔和变暗",
+              "en-US": "Dim resting neighbors"
+            },
+            "uiGroup": "motion",
+            "widget": "toggle"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示情绪注脚",
+              "en-US": "Show beat notes"
+            },
+            "description": {
+              "zh-CN": "在每列下方显示作品标题、图注与参数",
+              "en-US": "Show beat notes"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 4,
+          "recommendedRange": [2, 8],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "7c00120c6c272987b060f817408f663d339639541de712f7b5496b86f9b21476"
+}

@@ -1,0 +1,183 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-int-w3-02",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "07 · 全幅影面快门选片台",
+    "en-US": "07 · Full-Frame Shutter Wipe Selector"
+  },
+  "description": {
+    "zh-CN": "以横移或纵移帘幕快门遮片营造机械快门擦除节奏，悬停或聚焦即拉开双帘显露完整画面。",
+    "en-US": "Focal-plane shutter curtain selector wiping open smoothly on hover or keyboard focus."
+  },
+  "category": "interactive",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-int-w3-02/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "6679d93aefc6a710cdca580069f8f6852e41bb964d2ccf84da486f91494e8bde",
+      "style.css": "7953df72043c6eb2babf885ea57b3e82848ae8966f605352633e7af13c652877"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "6679d93aefc6a710cdca580069f8f6852e41bb964d2ccf84da486f91494e8bde",
+          "bytes": 806
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "7953df72043c6eb2babf885ea57b3e82848ae8966f605352633e7af13c652877",
+          "bytes": 3692
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "curtainAxis": {
+            "type": "enum",
+            "values": ["horizontal", "vertical"],
+            "default": "horizontal",
+            "title": {
+              "zh-CN": "快门帘幕方向",
+              "en-US": "Shutter axis"
+            },
+            "description": {
+              "zh-CN": "选择左右对开横向快门或上下纵走式快门",
+              "en-US": "Shutter axis"
+            },
+            "uiGroup": "motion",
+            "widget": "segmented"
+          },
+          "curtainRest": {
+            "type": "enum",
+            "values": ["subtle", "narrow"],
+            "default": "subtle",
+            "title": {
+              "zh-CN": "静止遮帘深度",
+              "en-US": "Rest aperture"
+            },
+            "description": {
+              "zh-CN": "设置未悬停时快门帘幕的遮挡幅度",
+              "en-US": "Rest aperture"
+            },
+            "uiGroup": "style",
+            "widget": "segmented"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示作品说明",
+              "en-US": "Show metadata"
+            },
+            "description": {
+              "zh-CN": "在画面下方展示编号、图注与拍摄参数",
+              "en-US": "Show metadata"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 5,
+          "recommendedRange": [2, 12],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "5eaf3c78172a681a22ceaf3f5d7cfc34e2307789e92d25635531e750ee341e90"
+}

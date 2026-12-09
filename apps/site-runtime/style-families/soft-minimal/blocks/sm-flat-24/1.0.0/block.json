@@ -1,0 +1,183 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-flat-24",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "24 · 暗房印样选片桌",
+    "en-US": "24 · Contact Sheet Selection Story"
+  },
+  "description": {
+    "zh-CN": "模拟暗房放大机下的接触印样看片桌，自动标出重点选片格并可切换彩铅选框色与列数。",
+    "en-US": "Darkroom proof contact-sheet table highlighting primary picks with grease-pencil frame rings and clean archival indices."
+  },
+  "category": "interactive",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-flat-24/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "fdef6853c7b8d1064347ca85c29d30a31624bae4c2deb9096df0b8c3542c9835",
+      "style.css": "e5f0b07a52c064a669037b2258248179589fb1adf0ed282e1c3b9156d45b0dea"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "fdef6853c7b8d1064347ca85c29d30a31624bae4c2deb9096df0b8c3542c9835",
+          "bytes": 667
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "e5f0b07a52c064a669037b2258248179589fb1adf0ed282e1c3b9156d45b0dea",
+          "bytes": 2999
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "sheetCols": {
+            "type": "enum",
+            "values": ["4", "3"],
+            "default": "4",
+            "title": {
+              "zh-CN": "印样每行列数",
+              "en-US": "Sheet columns"
+            },
+            "description": {
+              "zh-CN": "切换桌面端每行印样格数",
+              "en-US": "Set desktop contact sheet column density"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "markTone": {
+            "type": "enum",
+            "values": ["amber", "graphite"],
+            "default": "amber",
+            "title": {
+              "zh-CN": "选片标记色",
+              "en-US": "Mark color"
+            },
+            "description": {
+              "zh-CN": "切换琥珀彩铅或高对比墨色选框",
+              "en-US": "Choose amber grease-pencil or graphite mark outline"
+            },
+            "uiGroup": "style",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底片参数",
+              "en-US": "Show EXIF metadata"
+            },
+            "description": {
+              "zh-CN": "在每格印样下方显示编号与拍摄参数",
+              "en-US": "Display frame index and EXIF below each proof"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 8,
+          "recommendedRange": [4, 24],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "0d1ac80f3af0876e489062e614282a92002473f5b2fb3e7bdccfe55ea84a7cbe"
+}

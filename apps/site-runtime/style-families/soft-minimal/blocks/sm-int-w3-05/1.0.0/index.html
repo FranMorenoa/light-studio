@@ -1,0 +1,17 @@
+<div class="sm-blk sm-int-w3-05">
+  <div class="sm-iw35-wall" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-iw35-beat" tabindex="0">
+      <div class="sm-iw35-plate">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="sm-iw35-meta" data-psb-omit-empty>
+        <span class="sm-iw35-num">{{item.counter}}</span>
+        <span class="sm-iw35-title" data-psb-omit-empty>{{item.title}}</span>
+        <p class="sm-iw35-cap" data-psb-omit-empty>{{item.caption}}</p>
+        <span class="sm-iw35-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

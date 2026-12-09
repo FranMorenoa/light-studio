@@ -1,0 +1,23 @@
+<section class="sm-fb-w3-03">
+  <div class="sm-fb33-intro" data-psb-omit-empty>{{richtext.intro}}</div>
+  <div class="sm-fb33-curtains" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-fb33-wing">
+      <a class="sm-fb33-link" href="{{item.href}}">
+        <img
+          class="sm-fb33-img"
+          src="{{item.image}}"
+          alt="{{item.alt}}"
+          loading="lazy"
+          decoding="async"
+        />
+        <span class="sm-fb33-seam" aria-hidden="true"></span>
+      </a>
+      <figcaption class="sm-fb33-cap" data-psb-omit-empty>
+        <span class="sm-fb33-title" data-psb-omit-empty>{{item.title}}</span>
+        <span class="sm-fb33-note" data-psb-omit-empty>{{item.caption}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</section>

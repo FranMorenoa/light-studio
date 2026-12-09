@@ -1,0 +1,23 @@
+<section class="sm-fb-w3-04">
+  <div class="sm-fb34-shell" data-psb-omit-empty>
+    <div class="sm-fb34-ribbon" data-psb-omit-empty>
+      {{#items}}
+      <figure class="sm-fb34-card">
+        <a class="sm-fb34-link" href="{{item.href}}">
+          <img
+            class="sm-fb34-img"
+            src="{{item.image}}"
+            alt="{{item.alt}}"
+            loading="lazy"
+            decoding="async"
+          />
+        </a>
+        <figcaption class="sm-fb34-label" data-psb-omit-empty>
+          <span class="sm-fb34-title" data-psb-omit-empty>{{item.title}}</span>
+          <span class="sm-fb34-loc" data-psb-omit-empty>{{item.locationName}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,94 @@
+.sm-fb-w3-01 {
+  overflow-x: clip;
+  background: var(--psb-bg, #f7f5f0);
+  color: var(--psb-ink, #1c1b19);
+  padding: clamp(16px, 3dvh, 36px) 0 clamp(28px, 5dvh, 64px);
+}
+.sm-fb31-stack {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(28px, 5dvh, 60px);
+}
+.sm-fb31-sheet {
+  margin: 0;
+  position: relative;
+}
+.sm-fb31-link {
+  display: block;
+  position: relative;
+  text-decoration: none;
+  color: inherit;
+}
+.sm-fb31-link::before,
+.sm-fb31-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 16%;
+  pointer-events: none;
+  z-index: 2;
+}
+.sm-fb31-link::before {
+  top: 0;
+  background: linear-gradient(to bottom, var(--psb-bg, #f7f5f0), transparent);
+}
+.sm-fb31-link::after {
+  bottom: 0;
+  background: linear-gradient(to top, var(--psb-bg, #f7f5f0), transparent);
+}
+.sm-fb-w3-01[data-psb-param-fogdepth='deep'] .sm-fb31-link::before,
+.sm-fb-w3-01[data-psb-param-fogdepth='deep'] .sm-fb31-link::after {
+  height: 26%;
+}
+.sm-fb31-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 80dvh;
+  object-fit: contain;
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sm-fb31-foot {
+  max-width: 1120px;
+  margin: 10px auto 0;
+  padding-inline: clamp(16px, 4vw, 48px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 18px;
+}
+.sm-fb-w3-01[data-psb-param-showmeta='false'] .sm-fb31-foot {
+  display: none;
+}
+.sm-fb31-title {
+  font-family: var(--psb-font-display, 'Noto Serif SC', Georgia, serif);
+  font-size: 0.98rem;
+}
+.sm-fb31-cap {
+  font-size: 0.86rem;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 66%, transparent));
+}
+.sm-fb31-intro {
+  max-width: 64ch;
+  margin: 24px auto 0;
+  padding-inline: clamp(16px, 4vw, 48px);
+  font-size: 0.94rem;
+  line-height: 1.66;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 70%, transparent));
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-fb31-link:hover .sm-fb31-img {
+    opacity: 0.95;
+  }
+}
+@media (pointer: coarse) {
+  .sm-fb31-link {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-fb31-img {
+    transition: none;
+  }
+}

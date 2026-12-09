@@ -1,0 +1,21 @@
+<section class="sm-fb-w4-02">
+  <div class="sm-fb42-wings" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-fb42-panel">
+      <a class="sm-fb42-link" href="{{item.href}}">
+        <img
+          class="sm-fb42-img"
+          src="{{item.image}}"
+          alt="{{item.alt}}"
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
+      <figcaption class="sm-fb42-caption" data-psb-omit-empty>
+        <span class="sm-fb42-title" data-psb-omit-empty>{{item.title}}</span>
+        <span class="sm-fb42-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</section>

@@ -1,0 +1,22 @@
+<div class="sm-blk sm-flat-33">
+  <div class="sm-ab33-bar" data-psb-omit-empty>
+    <h2 class="sm-ab33-title" data-psb-omit-empty>{{text.heading}}</h2>
+    <div class="sm-ab33-actions" data-psb-omit-empty>
+      {{#links.cta}}<a class="psb-btn sm-btn" data-role="{{link.role}}" href="{{link.href}}"
+        >{{link.label}}</a
+      >{{/links.cta}}
+    </div>
+  </div>
+  <div class="sm-ab33-prose" data-psb-omit-empty>{{richtext.statement}}</div>
+  <div class="sm-ab33-list" data-psb-omit-empty>
+    {{#items}}
+    <div class="sm-ab33-row">
+      <img class="sm-ab33-thumb" src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      <span class="sm-ab33-idx">{{item.counter}}</span>
+      <span class="sm-ab33-cap" data-psb-omit-empty>{{item.caption}}</span>
+      <span class="sm-ab33-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+    </div>
+    {{/items}}
+  </div>
+  <div class="sm-ab33-details" data-psb-omit-empty>{{paragraphs.details}}</div>
+</div>

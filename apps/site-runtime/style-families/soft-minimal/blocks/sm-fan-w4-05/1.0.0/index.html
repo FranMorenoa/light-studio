@@ -1,0 +1,17 @@
+<section class="sm-blk sm-fan-w4-05">
+  <div class="kfw45-stage">
+    {{#items}}
+    <figure class="kfw45-item" tabindex="0">
+      <div class="kfw45-frame">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="kfw45-cap" data-psb-omit-empty>
+        <span class="kfw45-idx" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="kfw45-title" data-psb-omit-empty>{{item.title}}</span>
+        <span class="kfw45-cap-text" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="kfw45-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</section>

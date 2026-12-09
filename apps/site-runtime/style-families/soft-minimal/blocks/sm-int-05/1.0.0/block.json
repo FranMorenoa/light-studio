@@ -1,0 +1,182 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-int-05",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "05 · 画幅光点图谱",
+    "en-US": "05 · Exposure Constellation"
+  },
+  "description": {
+    "zh-CN": "无框坐标平面上呈现作品曝光光点，悬停浮现原比例预览与图注，坐标十字线可选开关。",
+    "en-US": "Open coordinate plane plotting works along hairline calibration axes with clean hover expansion."
+  },
+  "category": "interactive",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-int-05/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "8c004c3ef249cf9bdac5526ab3b039d3b2cbf0b293282dae0b72217c5a508e12",
+      "style.css": "ca037c7e1988a7c0fdf7d45a8cd778b67b9e3ce89f58b155b7c488d20aedf6ca"
+    },
+    "reviewedBy": "stage4-expansion",
+    "reviewedAt": "2026-12-08"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "8c004c3ef249cf9bdac5526ab3b039d3b2cbf0b293282dae0b72217c5a508e12",
+          "bytes": 769
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "ca037c7e1988a7c0fdf7d45a8cd778b67b9e3ce89f58b155b7c488d20aedf6ca",
+          "bytes": 3284
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "planeSpread": {
+            "type": "enum",
+            "values": ["open", "clustered"],
+            "default": "open",
+            "title": {
+              "zh-CN": "星座散布幅度",
+              "en-US": "Plane spread"
+            },
+            "description": {
+              "zh-CN": "调整作品在坐标平面上的错落散布间距",
+              "en-US": "Plane spread"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "axisGuides": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示坐标轴发丝线",
+              "en-US": "Show coordinate axes"
+            },
+            "description": {
+              "zh-CN": "在平面中央显示极细横纵参考轴线",
+              "en-US": "Show coordinate axes"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showLabels": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示坐标图注",
+              "en-US": "Show node labels"
+            },
+            "description": {
+              "zh-CN": "显示每张作品的编号与说明文字",
+              "en-US": "Show node labels"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 6,
+          "recommendedRange": [3, 18],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "b94ad25a3bef568cc4034c9dd1c9c57ec023c03a9eec2dcde60b21b8625d4d1a"
+}
