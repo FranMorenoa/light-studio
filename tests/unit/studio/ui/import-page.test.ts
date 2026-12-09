@@ -15,6 +15,7 @@ import {
   ImportPage,
   ImportView,
   MAX_UPLOAD_FILE_BYTES,
+  runPostImportWorks,
   ServerUploadView,
   UPLOAD_CHUNK_SIZE,
   uploadSingleFile,
@@ -158,9 +159,8 @@ describe('ImportView（队列与扫描结果）', () => {
     expect(html).toContain(messages.import.statusLabels.unselected);
   });
 
-  it('界面不再提供“同时建作品”开关（只导照片）', () => {
+  it('队列界面绝不传 createWorks 参数给后端', () => {
     const html = renderView({ payload: scanPayload([candidate()]) });
-    expect(html).not.toContain('单图作品');
     expect(html).not.toContain('createWorks');
   });
 
@@ -630,5 +630,81 @@ describe('自托管浏览器分片上传校验与 3 步队列', () => {
     expect(chunk2Attempts).toBe(2);
     expect(commitBody).toEqual({});
     expect(progressEvents[progressEvents.length - 1]).toBe(5);
+  });
+
+  it('runPostImportWorks 在导入后前端顺序调用 createWork（不碰后端 createWorks）', async () => {
+    const baseClient = createClientFixture();
+    const createCalls: unknown[] = [];
+    const saveCalls: unknown[] = [];
+    const trackingClient = {
+      ...baseClient,
+      createWork: (input: Parameters<typeof baseClient.createWork>[0]) => {
+        createCalls.push(input);
+        return baseClient.createWork(input);
+      },
+      saveWork: (id: string, patch: Readonly<Record<string, unknown>>) => {
+        saveCalls.push({ id, patch });
+        return baseClient.saveWork(id, patch);
+      },
+    };
+    const state = await baseClient.state();
+    if (!state.ok) {
+      throw new Error('state 失败');
+    }
+    const assetIds = (state.value.assets ?? []).slice(0, 2).map((a) => a.id);
+
+    const singles = await runPostImportWorks(trackingClient, assetIds, 'create-singles', '');
+    expect(singles.createdSingles).toBe(assetIds.length);
+    expect(createCalls).toHaveLength(assetIds.length);
+
+    createCalls.length = 0;
+    const series = await runPostImportWorks(trackingClient, assetIds, 'create-series', '春季扫街');
+    expect(series.createdSeriesId).not.toBeNull();
+    expect(series.memberCount).toBe(assetIds.length);
+    expect(createCalls).toEqual([{ kind: 'series', members: assetIds, coverAssetId: null }]);
+    expect(saveCalls).toEqual([{ id: series.createdSeriesId, patch: { title: '春季扫街' } }]);
+  });
+
+  it('ImportView 与 ServerUploadView 在 readOnly 时显示保护横幅', () => {
+    const importHtml = renderToStaticMarkup(
+      createElement(ImportView, {
+        directory: '',
+        onDirectoryChange: () => undefined,
+        scanning: false,
+        onScan: () => undefined,
+        payload: null,
+        scanError: null,
+        selected: [],
+        onToggle: () => undefined,
+        applying: false,
+        onApply: () => undefined,
+        applyResult: null,
+        applyRequested: null,
+        appliedPaths: [],
+        applyError: null,
+        readOnly: true,
+        onPostImportModeChange: () => undefined,
+      }),
+    );
+    expect(importHtml).toContain('data-psb="import-readonly"');
+    expect(importHtml).toContain('data-psb="import-post-options"');
+
+    const uploadHtml = renderToStaticMarkup(
+      createElement(ServerUploadView, {
+        queue: [],
+        dragging: false,
+        uploading: false,
+        readOnly: true,
+        onPostImportModeChange: () => undefined,
+        onDragOverChange: () => undefined,
+        onAddFiles: () => undefined,
+        onStartUpload: () => undefined,
+        onRetryFailed: () => undefined,
+        onClearDone: () => undefined,
+        onRemoveItem: () => undefined,
+      }),
+    );
+    expect(uploadHtml).toContain('data-psb="import-readonly"');
+    expect(uploadHtml).toContain('data-psb="import-post-options"');
   });
 });

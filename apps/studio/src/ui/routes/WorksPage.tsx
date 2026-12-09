@@ -21,7 +21,7 @@ import { interpolate, messages, uiLanguage } from '../app/messages.js';
 import type { StudioLang } from '../app/messages.js';
 import { routeToHash, workEditorHash } from '../app/router.js';
 import type { StudioClient } from '../data/client.js';
-import { useAssetImageUrl } from '../data/image-context.js';
+import { useSafeAssetImageUrl } from '../features/library/use-safe-image.js';
 import type { AssetSummaryView, AssetUsageView, WorkSummaryView } from '../data/types.js';
 
 export type WorksViewMode = 'gallery' | 'table';
@@ -507,7 +507,7 @@ function WorkThumb(props: {
   readonly assetId: string | null | undefined;
   readonly variant: 'compact' | 'card';
 }): ReactElement {
-  const url = useAssetImageUrl(props.assetId, 480);
+  const url = useSafeAssetImageUrl(props.assetId, 480);
   const ready = props.assetId !== undefined && props.assetId !== null && url !== null;
   const className = props.variant === 'card' ? 'psb-works-card-thumb' : 'psb-works-thumb';
   return (

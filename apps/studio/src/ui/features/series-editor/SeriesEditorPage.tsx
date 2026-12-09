@@ -8,6 +8,7 @@ import type { ReactElement } from 'react';
 
 import { countGraphemes, TITLE_LIMIT } from '../../app/title.js';
 import { useStudioClient } from '../../data/context.js';
+import { useReadOnlyLock } from '../library/use-readonly-lock.js';
 import type { AssetSummaryView } from '../../data/types.js';
 import { SeriesEditorView } from './SeriesEditorView.js';
 import type {
@@ -17,6 +18,7 @@ import type {
   SeriesSaveOutcome,
 } from './SeriesEditorView.js';
 import {
+  appendMembers,
   buildPatch,
   coverFollowsFirst,
   draftFromWorkContent,
@@ -26,6 +28,7 @@ import {
   setCover,
   setCustomFields,
   setSceneNote,
+  setSeriesText,
 } from './series-editor-model.js';
 import type { MemberMove, SeriesCustomField } from './series-editor-model.js';
 
@@ -44,6 +47,7 @@ type ReadyState = Extract<SeriesEditorViewState, { status: 'ready' }>;
 
 export function SeriesEditorPage(props: SeriesEditorPageProps): ReactElement {
   const client = useStudioClient();
+  const { locked: readOnly } = useReadOnlyLock(client);
   const [state, setState] = useState<SeriesEditorViewState>({ status: 'loading' });
   const [stateAssets, setStateAssets] = useState<readonly AssetSummaryView[]>([]);
   const [sourceLocale, setSourceLocale] = useState('zh-CN');
@@ -138,8 +142,35 @@ export function SeriesEditorPage(props: SeriesEditorPageProps): ReactElement {
     [patchReady],
   );
 
+  const onTextChange = useCallback(
+    (value: string): void =>
+      patchReady((current) => ({
+        ...current,
+        draft: setSeriesText(current.draft, sourceLocale, value),
+      })),
+    [patchReady, sourceLocale],
+  );
+
+  const onBodyChange = useCallback(
+    (body: string): void =>
+      patchReady((current) => ({ ...current, draft: { ...current.draft, body } })),
+    [patchReady],
+  );
+
+  const onWithdrawnChange = useCallback(
+    (withdrawn: boolean): void =>
+      patchReady((current) => ({ ...current, draft: { ...current.draft, withdrawn } })),
+    [patchReady],
+  );
+
+  const onAddMembers = useCallback(
+    (assetIds: readonly string[]): void =>
+      patchReady((current) => ({ ...current, draft: appendMembers(current.draft, assetIds) })),
+    [patchReady],
+  );
+
   const onSave = useCallback((): void => {
-    if (state.status !== 'ready' || state.saving) {
+    if (readOnly || state.status !== 'ready' || state.saving) {
       return;
     }
     if (countGraphemes(state.draft.title) > TITLE_LIMIT) {
@@ -177,7 +208,7 @@ export function SeriesEditorPage(props: SeriesEditorPageProps): ReactElement {
         }));
       }
     });
-  }, [client, patchReady, props, state]);
+  }, [client, patchReady, props, readOnly, state]);
 
   const dirty = state.status === 'ready' && isDirty(state.draft, state.saved);
 
@@ -275,7 +306,7 @@ export function SeriesEditorPage(props: SeriesEditorPageProps): ReactElement {
   );
 
   const onDissolve = useCallback((): void => {
-    if (state.status !== 'ready' || state.dissolve.phase !== 'armed') {
+    if (readOnly || state.status !== 'ready' || state.dissolve.phase !== 'armed') {
       return;
     }
     patchReady((current) => ({
@@ -296,7 +327,7 @@ export function SeriesEditorPage(props: SeriesEditorPageProps): ReactElement {
         } satisfies DissolveState,
       }));
     });
-  }, [client, patchReady, props, state]);
+  }, [client, patchReady, props, readOnly, state]);
 
   const mergedAssets = useMemo((): readonly SeriesAssetInfo[] => {
     if (stateAssets.length === 0) {
@@ -309,9 +340,13 @@ export function SeriesEditorPage(props: SeriesEditorPageProps): ReactElement {
   return (
     <SeriesEditorView
       assets={mergedAssets}
+      availableAssets={stateAssets.length > 0 ? stateAssets : props.assets}
       sourceLocale={sourceLocale}
       leaveOpen={pendingHash !== null}
+      readOnly={readOnly}
+      onAddMembers={onAddMembers}
       onArmDissolve={onArmDissolve}
+      onBodyChange={onBodyChange}
       onCancelDissolve={onCancelDissolve}
       onCoverFollowsFirst={onCoverFollowsFirst}
       onCustomFieldsChange={onCustomFieldsChange}
@@ -324,7 +359,9 @@ export function SeriesEditorPage(props: SeriesEditorPageProps): ReactElement {
       onSave={onSave}
       onSceneNoteChange={onSceneNoteChange}
       onSetCover={onSetCover}
+      onTextChange={onTextChange}
       onTitleChange={onTitleChange}
+      onWithdrawnChange={onWithdrawnChange}
       state={state}
     />
   );

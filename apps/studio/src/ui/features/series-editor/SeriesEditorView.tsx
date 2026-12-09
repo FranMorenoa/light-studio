@@ -10,6 +10,7 @@
  */
 import { useState } from 'react';
 import type { ChangeEvent, ReactElement } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Badge,
   ConfirmDialog,
@@ -18,8 +19,10 @@ import {
   Lightbox,
   PageHeader,
   SaveDock,
+  SideDialog,
   Skeleton,
   SurfaceCard,
+  Switch,
 } from '@psb/ui-kit';
 import type { PageHeaderBreadcrumb, SaveDockState } from '@psb/ui-kit';
 
@@ -27,7 +30,8 @@ import { interpolate, messages, uiLanguage } from '../../app/messages.js';
 import type { StudioLang } from '../../app/messages.js';
 import { routeToHash } from '../../app/router.js';
 import { countGraphemes, TITLE_LIMIT } from '../../app/title.js';
-import { useAssetImageUrl } from '../../data/image-context.js';
+import { useSafeAssetImageUrl } from '../library/use-safe-image.js';
+import { u3Copy } from '../library/u3-copy.js';
 import type { ErrorKind, ExifSummaryView, Localized } from '../../data/types.js';
 import { buildExifRows, fileNameOf, pickLocalizedText } from '../library/library-filter.js';
 import type { ExifDisplayFieldKey } from '../library/library-filter.js';
@@ -81,15 +85,21 @@ export interface SeriesEditorViewProps {
   readonly state: SeriesEditorViewState;
   /** 素材列表（`/api/state` 的 assets 投影）：成员 id 翻标题与 EXIF 展示用。 */
   readonly assets: readonly SeriesAssetInfo[];
+  readonly availableAssets?: readonly SeriesAssetInfo[];
   readonly sourceLocale?: string;
   /** 未保存离开的确认框是否打开（容器拦截导航后置真）。 */
   readonly leaveOpen?: boolean;
+  readonly readOnly?: boolean;
   readonly onTitleChange: (title: string) => void;
   readonly onMoveMember: (id: string, direction: MemberMove) => void;
   readonly onSetCover: (id: string) => void;
   readonly onCoverFollowsFirst: () => void;
   readonly onRemoveMember: (id: string) => void;
+  readonly onAddMembers?: (assetIds: readonly string[]) => void;
   readonly onSceneNoteChange?: (assetId: string, note: string) => void;
+  readonly onTextChange?: (value: string) => void;
+  readonly onBodyChange?: (body: string) => void;
+  readonly onWithdrawnChange?: (withdrawn: boolean) => void;
   readonly onCustomFieldsChange?: (fields: readonly SeriesCustomField[]) => void;
   readonly onSave: () => void;
   readonly onArmDissolve: () => void;
@@ -225,7 +235,11 @@ function compactExifChip(asset: SeriesAssetInfo | undefined): string | null {
 
 export function SeriesEditorView(props: SeriesEditorViewProps): ReactElement {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [addPickerOpen, setAddPickerOpen] = useState(false);
+  const [pickedAssetIds, setPickedAssetIds] = useState<readonly string[]>([]);
   const text = messages.series;
+  const copy = u3Copy();
+  const readOnly = props.readOnly === true;
   const extra = EXTRA_TEXT[uiLanguage()];
   const sourceLocale = props.sourceLocale ?? 'zh-CN';
   const backLink = (
@@ -320,13 +334,35 @@ export function SeriesEditorView(props: SeriesEditorViewProps): ReactElement {
         title={text.heading}
         actions={backLink}
       />
+      {readOnly ? (
+        <div className="psb-editor-readonly-banner" data-psb="series-editor-readonly" role="status">
+          {copy.common.readonlyBanner}
+        </div>
+      ) : null}
       <div className="psb-series-grid" data-psb="series-editor-grid">
         <section className="psb-series-members" data-psb="series-members">
           <div className="psb-editor-panel-head">
             <h2 className="psb-editor-panel-title">{text.membersHeading}</h2>
-            <span className="psb-editor-panel-note">
-              {interpolate(text.memberCount, { count: current.draft.members.length })}
-            </span>
+            <div className="psb-editor-stage-actions">
+              <span className="psb-editor-panel-note">
+                {interpolate(text.memberCount, { count: current.draft.members.length })}
+              </span>
+              {props.onAddMembers !== undefined &&
+              props.availableAssets !== undefined &&
+              !readOnly ? (
+                <button
+                  className="psb-button psb-button--secondary psb-button--sm"
+                  data-psb="series-add-members"
+                  onClick={() => {
+                    setPickedAssetIds([]);
+                    setAddPickerOpen(true);
+                  }}
+                  type="button"
+                >
+                  {copy.editors.addSeriesMembersBtn}
+                </button>
+              ) : null}
+            </div>
           </div>
           {current.draft.members.length === 0 ? (
             <p className="psb-editor-muted">{text.membersEmpty}</p>
@@ -483,6 +519,54 @@ export function SeriesEditorView(props: SeriesEditorViewProps): ReactElement {
                 </span>
               </div>
             </FieldGroup>
+            {props.onWithdrawnChange === undefined ? null : (
+              <div className="psb-editor-visibility-card">
+                <div className="psb-editor-visibility-text">
+                  <span className="psb-editor-visibility-label">
+                    {copy.editors.visibilitySection}
+                  </span>
+                  <span className="psb-editor-visibility-hint">
+                    {current.draft.withdrawn === true
+                      ? copy.editors.visibilityOff
+                      : copy.editors.visibilityOn}
+                  </span>
+                </div>
+                <Switch
+                  aria-label={copy.editors.visibilitySection}
+                  checked={current.draft.withdrawn !== true}
+                  disabled={readOnly}
+                  onCheckedChange={(checked) => props.onWithdrawnChange?.(!checked)}
+                />
+              </div>
+            )}
+            {props.onTextChange === undefined ? null : (
+              <FieldGroup label={copy.editors.captionLabel} htmlFor="series-editor-text">
+                <textarea
+                  className="psb-input psb-editor-caption-input"
+                  id="series-editor-text"
+                  onChange={(event: ChangeEvent<HTMLTextAreaElement>) =>
+                    props.onTextChange?.(event.currentTarget.value)
+                  }
+                  placeholder={copy.editors.captionPlaceholder}
+                  rows={2}
+                  value={current.draft.text?.[sourceLocale] ?? ''}
+                />
+              </FieldGroup>
+            )}
+            {props.onBodyChange === undefined ? null : (
+              <FieldGroup label={copy.editors.detailStoryLabel} htmlFor="series-editor-body">
+                <textarea
+                  className="psb-input psb-editor-body"
+                  id="series-editor-body"
+                  onChange={(event: ChangeEvent<HTMLTextAreaElement>) =>
+                    props.onBodyChange?.(event.currentTarget.value)
+                  }
+                  placeholder={copy.editors.detailStoryPlaceholder}
+                  rows={3}
+                  value={current.draft.body ?? ''}
+                />
+              </FieldGroup>
+            )}
             <dl className="psb-meta-list">
               <div>
                 <dt>{text.coverLabel}</dt>
@@ -626,7 +710,12 @@ export function SeriesEditorView(props: SeriesEditorViewProps): ReactElement {
             </SurfaceCard>
           )}
 
-          <DissolveCard dissolve={current.dissolve} onArm={props.onArmDissolve} text={text} />
+          <DissolveCard
+            dissolve={current.dissolve}
+            onArm={props.onArmDissolve}
+            readOnly={readOnly}
+            text={text}
+          />
         </div>
       </div>
 
@@ -634,11 +723,62 @@ export function SeriesEditorView(props: SeriesEditorViewProps): ReactElement {
         {...(dockError === undefined ? {} : { error: dockError })}
         message={dockMessage(dockState, current, text)}
         onSave={props.onSave}
-        saveDisabled={!dirty || overLimit}
+        saveDisabled={readOnly || !dirty || overLimit}
         saveLabel={current.saving ? text.saving : text.save}
         shortcutLabel={saveShortcutLabel()}
         state={dockState}
       />
+
+      <SideDialog
+        closeLabel={copy.common.close}
+        onClose={() => setAddPickerOpen(false)}
+        open={addPickerOpen}
+        title={copy.editors.addSeriesMembersTitle}
+        footer={
+          <div className="psb-media-dialog-footer">
+            <button
+              className="psb-button psb-button--ghost psb-button--sm"
+              onClick={() => setAddPickerOpen(false)}
+              type="button"
+            >
+              {copy.common.cancel}
+            </button>
+            <button
+              className="psb-button psb-button--primary psb-button--sm"
+              disabled={readOnly || pickedAssetIds.length === 0}
+              onClick={() => {
+                props.onAddMembers?.(pickedAssetIds);
+                setAddPickerOpen(false);
+              }}
+              type="button"
+            >
+              {copy.editors.addSeriesMembersConfirm}
+            </button>
+          </div>
+        }
+      >
+        <div className="psb-series-picker-grid">
+          {(props.availableAssets ?? [])
+            .filter((asset) => !current.draft.members.includes(asset.id))
+            .map((asset) => {
+              const picked = pickedAssetIds.includes(asset.id);
+              return (
+                <SeriesAddThumb
+                  asset={asset}
+                  key={asset.id}
+                  onToggle={() =>
+                    setPickedAssetIds((prev) =>
+                      prev.includes(asset.id)
+                        ? prev.filter((id) => id !== asset.id)
+                        : [...prev, asset.id],
+                    )
+                  }
+                  picked={picked}
+                />
+              );
+            })}
+        </div>
+      </SideDialog>
 
       <ConfirmDialog
         cancelLabel={text.dissolveCancel}
@@ -695,10 +835,10 @@ function SeriesLightbox(props: {
   const clamped =
     props.index === null || count === 0 ? null : Math.min(Math.max(props.index, 0), count - 1);
   const currentId = clamped === null ? null : (props.members[clamped] ?? null);
-  const imageUrl = useAssetImageUrl(currentId, 1440);
+  const imageUrl = useSafeAssetImageUrl(currentId, 1440);
   const currentAsset =
     currentId === null ? undefined : props.assets.find((asset) => asset.id === currentId);
-  return (
+  const node = (
     <Lightbox
       open={clamped !== null}
       items={props.members.map((id) => {
@@ -722,6 +862,32 @@ function SeriesLightbox(props: {
       failedLabel={currentAsset?.path === undefined ? undefined : fileNameOf(currentAsset.path)}
     />
   );
+  if (clamped !== null && typeof document !== 'undefined') {
+    return createPortal(node, document.body);
+  }
+  return node;
+}
+
+function SeriesAddThumb(props: {
+  readonly asset: SeriesAssetInfo;
+  readonly picked: boolean;
+  readonly onToggle: () => void;
+}): ReactElement {
+  const url = useSafeAssetImageUrl(props.asset.id, 480);
+  return (
+    <button
+      aria-pressed={props.picked}
+      className="psb-series-picker-item"
+      data-picked={props.picked ? 'true' : 'false'}
+      onClick={props.onToggle}
+      type="button"
+    >
+      <span className="psb-series-picker-thumb">
+        {url === null ? null : <img alt={props.asset.title} src={url} />}
+      </span>
+      <span className="psb-series-picker-label">{props.asset.title || props.asset.id}</span>
+    </button>
+  );
 }
 
 function dockMessage(state: SaveDockState, current: ReadyState, text: SeriesText): string {
@@ -740,7 +906,7 @@ function dockMessage(state: SaveDockState, current: ReadyState, text: SeriesText
 }
 
 function MemberThumb(props: { readonly assetId: string }): ReactElement {
-  const url = useAssetImageUrl(props.assetId, 480);
+  const url = useSafeAssetImageUrl(props.assetId, 480);
   return (
     <span
       className="psb-series-thumb"
@@ -759,6 +925,7 @@ function MemberThumb(props: { readonly assetId: string }): ReactElement {
 function DissolveCard(props: {
   readonly dissolve: DissolveState;
   readonly onArm: () => void;
+  readonly readOnly: boolean;
   readonly text: SeriesText;
 }): ReactElement {
   const text = props.text;
@@ -784,7 +951,7 @@ function DissolveCard(props: {
       <button
         className="psb-button psb-button--danger"
         data-psb="series-dissolve"
-        disabled={props.dissolve.phase !== 'idle'}
+        disabled={props.readOnly || props.dissolve.phase !== 'idle'}
         onClick={props.onArm}
         type="button"
       >

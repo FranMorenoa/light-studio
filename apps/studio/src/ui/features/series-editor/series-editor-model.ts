@@ -24,6 +24,11 @@ export interface SeriesDraft {
   readonly sceneNotes?: Readonly<Record<string, string>>;
   /** 自定义文字字段：`Array<{ key, label, value }>`。 */
   readonly customFields?: readonly SeriesCustomField[];
+  /** 整组简短文字（Localized）与长故事正文（Markdown 正文）。 */
+  readonly text?: Readonly<Record<string, string>>;
+  readonly body?: string;
+  /** 撤下（不在网站公开出现）。 */
+  readonly withdrawn?: boolean;
 }
 
 export type MemberMove = 'up' | 'down';
@@ -60,9 +65,23 @@ function readCustomFields(raw: unknown): SeriesCustomField[] {
   return result;
 }
 
+function readTextMap(raw: unknown): Record<string, string> {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    return {};
+  }
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof v === 'string' && v.length > 0) {
+      out[k] = v;
+    }
+  }
+  return out;
+}
+
 /** 从 `GET /api/content/work/:id` 的 frontmatter 读草稿；不是组照（kind ≠ series）回 null。 */
 export function draftFromFrontmatter(
   frontmatter: Readonly<Record<string, unknown>>,
+  body?: string,
 ): SeriesDraft | null {
   if (frontmatter['kind'] !== 'series') {
     return null;
@@ -74,12 +93,17 @@ export function draftFromFrontmatter(
   const rawCover = frontmatter['coverAssetId'];
   const sceneNotes = readSceneNotes(frontmatter['sceneNotes']);
   const customFields = readCustomFields(frontmatter['customFields']);
+  const textMap = readTextMap(frontmatter['text']);
+  const withdrawn = frontmatter['withdrawn'] === true;
   return {
     title: typeof frontmatter['title'] === 'string' ? frontmatter['title'] : '',
     members,
     coverAssetId: typeof rawCover === 'string' ? rawCover : null,
     ...(Object.keys(sceneNotes).length > 0 ? { sceneNotes } : {}),
     ...(customFields.length > 0 ? { customFields } : {}),
+    ...(Object.keys(textMap).length > 0 ? { text: textMap } : {}),
+    ...(body !== undefined && body.length > 0 ? { body } : {}),
+    ...(withdrawn ? { withdrawn: true } : {}),
   };
 }
 
@@ -156,6 +180,30 @@ export function setSceneNote(draft: SeriesDraft, assetId: string, note: string):
   return { ...draft, sceneNotes: next };
 }
 
+/** 追加成员照片（自动跳过已在组内的成员）。 */
+export function appendMembers(draft: SeriesDraft, assetIds: readonly string[]): SeriesDraft {
+  const existing = new Set(draft.members);
+  const additions = assetIds.filter((id) => !existing.has(id));
+  if (additions.length === 0) {
+    return draft;
+  }
+  return {
+    ...draft,
+    members: [...draft.members, ...additions],
+  };
+}
+
+/** 更新整组文本字段。 */
+export function setSeriesText(draft: SeriesDraft, locale: string, value: string): SeriesDraft {
+  const next: Record<string, string> = { ...(draft.text ?? {}) };
+  if (value.length === 0) {
+    delete next[locale];
+  } else {
+    next[locale] = value;
+  }
+  return { ...draft, text: next };
+}
+
 /** 更新自定义字段列表。 */
 export function setCustomFields(
   draft: SeriesDraft,
@@ -214,6 +262,9 @@ export function isDirty(draft: SeriesDraft, saved: SeriesDraft): boolean {
     draft.coverAssetId !== saved.coverAssetId ||
     membersDiffer(draft.members, saved.members) ||
     sceneNotesDiffer(draft.sceneNotes, saved.sceneNotes) ||
+    sceneNotesDiffer(draft.text, saved.text) ||
+    (draft.body ?? '') !== (saved.body ?? '') ||
+    (draft.withdrawn === true) !== (saved.withdrawn === true) ||
     customFieldsDiffer(draft.customFields, saved.customFields)
   );
 }
@@ -237,6 +288,15 @@ export function buildPatch(draft: SeriesDraft, saved: SeriesDraft): Record<strin
   if (sceneNotesDiffer(draft.sceneNotes, saved.sceneNotes)) {
     patch['sceneNotes'] = normalizeSceneNotes(draft.sceneNotes);
   }
+  if (sceneNotesDiffer(draft.text, saved.text)) {
+    patch['text'] = normalizeSceneNotes(draft.text);
+  }
+  if ((draft.body ?? '') !== (saved.body ?? '')) {
+    patch['body'] = draft.body ?? '';
+  }
+  if ((draft.withdrawn === true) !== (saved.withdrawn === true)) {
+    patch['withdrawn'] = draft.withdrawn === true;
+  }
   if (customFieldsDiffer(draft.customFields, saved.customFields)) {
     patch['customFields'] = (draft.customFields ?? []).map((field) => ({
       key: field.key,
@@ -257,5 +317,5 @@ export function memberLabel(
 
 /** 从 `GET /api/content/work/:id` 载荷读草稿的便捷入口（kind 非 series 回 null）。 */
 export function draftFromWorkContent(content: WorkContentPayload): SeriesDraft | null {
-  return draftFromFrontmatter(content.frontmatter);
+  return draftFromFrontmatter(content.frontmatter, content.body);
 }
