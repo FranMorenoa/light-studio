@@ -1,0 +1,15 @@
+<div class="se-root se-spine-shelf">
+  <div class="se-sp-rack">
+    {{#items}}
+    <figure class="se-plate se-sp-vol" tabindex="0">
+      <div class="se-sp-spine">
+        <span class="se-counter se-sp-id" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption se-sp-name" data-psb-omit-empty>{{item.caption}}</span>
+      </div>
+      <div class="se-sp-open">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+    </figure>
+    {{/items}}
+  </div>
+</div>

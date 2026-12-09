@@ -1,0 +1,197 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "bento-accordion",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "二维舒展展室矩阵",
+    "en-US": "2D Elastic Bento Gallery"
+  },
+  "description": {
+    "zh-CN": "两行三列二维弹性格网，焦点画格在行列方向联动舒展放大",
+    "en-US": "Two-dimensional 2x3 gallery matrix expanding focused columns dynamically"
+  },
+  "category": "accordion",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/bento-accordion/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "4c8c58afcd8b3b337b0c9088c2a43a143f7cf5c231328d3b33755fdc8daf126d",
+      "style.css": "9fb19230fd26d137822963b7b355c0c3341ff5dcf64601da82c0f7f6babaa2da"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "4c8c58afcd8b3b337b0c9088c2a43a143f7cf5c231328d3b33755fdc8daf126d",
+          "bytes": 522
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "9fb19230fd26d137822963b7b355c0c3341ff5dcf64601da82c0f7f6babaa2da",
+          "bytes": 5139
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-asymmetric-folio",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "gridRatio": {
+            "type": "enum",
+            "values": ["balanced", "editorial"],
+            "default": "editorial",
+            "title": {
+              "zh-CN": "格网张力",
+              "en-US": "Matrix weight"
+            },
+            "description": {
+              "zh-CN": "设置焦点格位与其他格位的列宽比",
+              "en-US": "Column expansion bias on active bento cell"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示展室底注",
+              "en-US": "Show captions"
+            },
+            "description": {
+              "zh-CN": "在每个格位下方展示作品标题与编号",
+              "en-US": "Show index and caption strip"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 6,
+          "maxItems": 6,
+          "recommendedRange": [3, 6],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-asymmetric-folio"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "f17459b45533daba07a5e14e54f0ac33b1af34900df8b62a746c6c72e257757e"
+}

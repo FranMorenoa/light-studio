@@ -1,0 +1,169 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "about-letter-darkroom",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "书信体暗房手记纯阅读",
+    "en-US": "Epistolary Darkroom Letter"
+  },
+  "description": {
+    "zh-CN": "零大图干扰的书刊长信排版，配右侧边栏批注与可调疏朗字距",
+    "en-US": "Distraction-free editorial letter layout with side marginalia and serene reading tracking"
+  },
+  "category": "about",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/about-letter-darkroom/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "ba12fd207b0d1896438748467e2992552ae445c48e5f6ff57bc7042078ec1261",
+      "style.css": "6ff95aebe6ae4bd6afd1cbbcbb88e30946b2e4c303d60e94fd2408adb55f6287"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["about", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "salutation",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "letter",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "marginalia",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "signature",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "ba12fd207b0d1896438748467e2992552ae445c48e5f6ff57bc7042078ec1261",
+          "bytes": 998
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "6ff95aebe6ae4bd6afd1cbbcbb88e30946b2e4c303d60e94fd2408adb55f6287",
+          "bytes": 5431
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "tracking": {
+            "type": "enum",
+            "values": ["standard", "quiet"],
+            "default": "standard",
+            "title": {
+              "zh-CN": "书信字距节奏",
+              "en-US": "Letter tracking"
+            },
+            "description": {
+              "zh-CN": "切换标准书刊排印或更疏朗安静的阅读字距"
+            },
+            "uiGroup": "typography",
+            "widget": "segmented"
+          },
+          "paperTint": {
+            "type": "enum",
+            "values": ["neutral", "warm-dim"],
+            "default": "neutral",
+            "title": {
+              "zh-CN": "阅读纸底质感",
+              "en-US": "Reading surface"
+            },
+            "description": {
+              "zh-CN": "在默认背景与微暖暗房阅读纸感之间切换"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showMarginalia": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示侧栏批注",
+              "en-US": "Show marginalia"
+            },
+            "description": {
+              "zh-CN": "在长信右侧栏显示简短批注"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "actions": {
+          "maxItems": 3
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "df8f06cb11dec5751151f16cfa0cd9df6a3870f2231732c74a2ced9ea35afbd7"
+}

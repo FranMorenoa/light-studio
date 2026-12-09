@@ -1,0 +1,178 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "about-darkroom-tabs",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "暗房检片台多标签工作卡",
+    "en-US": "Darkroom Tabbed Dossier"
+  },
+  "description": {
+    "zh-CN": "实体索引页签式紧凑档案卡，可逐页展开自述、创作方向、器材清册与样片联络",
+    "en-US": "Compact folder-tab dossier organizing bio, focus, gear & optional plates cleanly"
+  },
+  "category": "about",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/about-darkroom-tabs/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "50fbd72ee98b68e4a887a7bde73a0c35aeefdc1d223c593a994142c603405bba",
+      "style.css": "69d9e63b8e844143259b0cea9af045baa068c5d0295adf0b343102585dc4ec1e"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["about", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "identity",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "practice",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "equipment",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "plates",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "50fbd72ee98b68e4a887a7bde73a0c35aeefdc1d223c593a994142c603405bba",
+          "bytes": 1904
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "69d9e63b8e844143259b0cea9af045baa068c5d0295adf0b343102585dc4ec1e",
+          "bytes": 4777
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "folderLook": {
+            "type": "enum",
+            "values": ["bordered", "ruled"],
+            "default": "bordered",
+            "title": {
+              "zh-CN": "档案夹框线风格",
+              "en-US": "Folder look"
+            },
+            "description": {
+              "zh-CN": "切换盒式边框或极简横线索引夹"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showNumbers": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示索引编号",
+              "en-US": "Show tab numbers"
+            },
+            "description": {
+              "zh-CN": "在每一页签前展示 01/02/03 档案编号"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showPlateStrip": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示随卡样片",
+              "en-US": "Show sample plates"
+            },
+            "description": {
+              "zh-CN": "在档案卡内附带原比例样片条"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "plates": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 4,
+          "maxItems": 4,
+          "recommendedRange": [0, 4],
+          "preferredAspect": "any"
+        },
+        "actions": {
+          "maxItems": 3
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "d3d883511c0524c88640736e81e9a5e7294e3fe998bede3ce09c9b809f7c4892"
+}

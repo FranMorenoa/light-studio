@@ -1,0 +1,223 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "bleed-diagonal-wedge",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "全宽斜切羽化幕",
+    "en-US": "Full-Bleed Diagonal Wedge"
+  },
+  "description": {
+    "zh-CN": "满宽单图沿大斜角渐隐消融，一侧实景斜切向下让出洁净留白角安放标题与注记",
+    "en-US": "Full-width plate feathered along a sweeping diagonal plane to carve an open corner wedge"
+  },
+  "category": "full-bleed",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/bleed-diagonal-wedge/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "02a7bc4a5ce53a471c5359b4a19b37faf54b8201c3649aeb9c71ca9e29e5fd37",
+      "style.css": "dcbae7558e69328493b107b8b107f49150be6a08120acce683e3c37c5400a1ce"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "photo",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "headline",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "caption",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "02a7bc4a5ce53a471c5359b4a19b37faf54b8201c3649aeb9c71ca9e29e5fd37",
+          "bytes": 654
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "dcbae7558e69328493b107b8b107f49150be6a08120acce683e3c37c5400a1ce",
+          "bytes": 5151
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "slope": {
+            "type": "enum",
+            "values": ["tl-br", "tr-bl"],
+            "default": "tl-br",
+            "title": {
+              "zh-CN": "斜切羽化方向",
+              "en-US": "Diagonal direction"
+            },
+            "description": {
+              "zh-CN": "选择左上实景或右上实景斜切方向"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "tilt": {
+            "type": "enum",
+            "values": ["gentle", "steep"],
+            "default": "gentle",
+            "title": {
+              "zh-CN": "斜坡角度",
+              "en-US": "Slope steepness"
+            },
+            "description": {
+              "zh-CN": "切换舒缓过渡或陡峭斜刃羽化"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底角参数",
+              "en-US": "Show EXIF line"
+            },
+            "description": {
+              "zh-CN": "在文案区下方展示拍摄参数"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "photo": {
+          "capacityMode": "fixed",
+          "minItems": 1,
+          "preferredItems": 1,
+          "maxItems": 1,
+          "recommendedRange": [1, 1],
+          "preferredAspect": "wide",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "1b3a4ebff4f3f4793d08b60f4fb11011ddc9bbabc0c55d1d7df7541fcdb6917c"
+}

@@ -1,0 +1,18 @@
+<div class="se-root se-pivot-rail">
+  <div class="se-pr-guide" aria-hidden="true"></div>
+  <div class="se-pr-track">
+    {{#items}}
+    <figure class="se-plate se-pr-door" tabindex="0">
+      <div class="se-pr-runner" aria-hidden="true"></div>
+      <div class="se-pr-pane">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-pr-tag" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+  <div class="se-pr-guide" aria-hidden="true"></div>
+</div>

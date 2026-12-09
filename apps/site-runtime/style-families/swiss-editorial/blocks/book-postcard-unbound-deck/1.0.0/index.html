@@ -1,0 +1,17 @@
+<div class="se-root se-bpostcard">
+  <div class="se-bpc-preface se-prose" data-psb-omit-empty>{{richtext.preface}}</div>
+  <div class="se-bpc-tray">
+    {{#items}}
+    <figure class="se-plate se-bpc-card" tabindex="0">
+      <div class="se-bpc-face">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-bpc-verso" data-psb-omit-empty>
+        <span class="se-counter se-bpc-stamp" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption se-bpc-msg" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif se-bpc-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

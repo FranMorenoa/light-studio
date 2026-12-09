@@ -1,0 +1,16 @@
+<div class="se-root se-bleporello">
+  <div class="se-blp-preface se-prose" data-psb-omit-empty>{{richtext.preface}}</div>
+  <div class="se-blp-ribbon">
+    {{#items}}
+    <figure class="se-plate se-blp-panel" tabindex="0">
+      <div class="se-blp-img">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-blp-foot" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

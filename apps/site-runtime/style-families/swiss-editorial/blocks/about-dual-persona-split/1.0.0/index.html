@@ -1,0 +1,28 @@
+<div class="se-root se-about-dual" data-psb-lockup="self">
+  <div class="se-adp-board">
+    <div class="se-adp-pane se-adp-text">
+      <header class="se-adp-head" data-psb-omit-empty>
+        <p class="se-kicker" data-psb-omit-empty>{{text.kicker}}</p>
+        <h2 class="se-title se-adp-title" data-psb-omit-empty>{{text.heading}}</h2>
+      </header>
+      <div class="se-prose se-adp-prose" data-psb-omit-empty>{{richtext.principles}}</div>
+      <div class="se-meta se-adp-colophon" data-psb-omit-empty>{{paragraphs.colophon}}</div>
+      <div class="se-actions" data-psb-omit-empty>
+        {{#links.actions}}
+        <a class="psb-btn se-cta" data-role="{{link.role}}" href="{{link.href}}">{{link.label}}</a>
+        {{/links.actions}}
+      </div>
+    </div>
+    <div class="se-adp-pane se-adp-stage" data-psb-omit-empty>
+      {{#items}}
+      <figure class="se-plate se-adp-fig">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <figcaption class="se-adp-cap" data-psb-omit-empty>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</div>

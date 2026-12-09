@@ -1,0 +1,19 @@
+<div class="se-root se-bleed-twin">
+  <div class="se-fbt-stage">
+    {{#items}}
+    <div class="se-fbt-media">
+      <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+    </div>
+    <div class="se-fbt-lead">
+      <h2 class="se-title se-fbt-title" data-psb-omit-empty>{{text.headline}}</h2>
+    </div>
+    <div class="se-fbt-tail">
+      <div class="se-prose se-fbt-prose" data-psb-omit-empty>{{paragraphs.caption}}</div>
+      <div class="se-fbt-meta" data-psb-omit-empty>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </div>
+    </div>
+    {{/items}}
+  </div>
+</div>

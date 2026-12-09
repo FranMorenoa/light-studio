@@ -1,0 +1,170 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "about-motif-matrix",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "创作母题矩阵联动索引",
+    "en-US": "Creative Motif Matrix"
+  },
+  "description": {
+    "zh-CN": "按反复拍到的创作母题组织个人简介，结合富文本自述、主题笔记与可选原比例作品矩阵",
+    "en-US": "Introduce the photographer through recurring visual motifs, rich bio & uncropped proof plates"
+  },
+  "category": "about",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/about-motif-matrix/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "f71da313b47def0984dfbc2460e40bd507430b51f97c4a68fd727ef7c75e1e77",
+      "style.css": "b178c4fac6e938c161710a452e92e45d07f1aaea7d315d33b77a2d9d6c14fc57"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["about", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "statement",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "motifs",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "plates",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "f71da313b47def0984dfbc2460e40bd507430b51f97c4a68fd727ef7c75e1e77",
+          "bytes": 1368
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "b178c4fac6e938c161710a452e92e45d07f1aaea7d315d33b77a2d9d6c14fc57",
+          "bytes": 4928
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "type": "enum",
+            "values": ["2", "3"],
+            "default": "3",
+            "title": {
+              "zh-CN": "母题展板列数",
+              "en-US": "Plate grid columns"
+            },
+            "description": {
+              "zh-CN": "调整桌面端作品网格列数"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showPlateCodes": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示序号与参数",
+              "en-US": "Show plate metadata"
+            },
+            "description": {
+              "zh-CN": "在每张代表作下方保留编号与拍摄参数"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showRuleDivider": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示矩阵分隔线",
+              "en-US": "Show divider rule"
+            },
+            "description": {
+              "zh-CN": "在宣言区与母题作品之间保留瑞士细线"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "plates": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 5,
+          "maxItems": 6,
+          "recommendedRange": [0, 6],
+          "preferredAspect": "any"
+        },
+        "actions": {
+          "maxItems": 3
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "ca022067819431cfca21f8971b4d4928a14bd64d54c04a7561037c6a912b9cde"
+}

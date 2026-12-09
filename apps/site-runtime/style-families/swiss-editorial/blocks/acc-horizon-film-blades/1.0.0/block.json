@@ -1,0 +1,197 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "acc-horizon-film-blades",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "宽银幕横带阶梯手风琴",
+    "en-US": "Cinema-Horizon Ribbon Accordion"
+  },
+  "description": {
+    "zh-CN": "电影级横带目录行内置微缩预览与粗细指示线，展开呈原比例双栏银幕",
+    "en-US": "Collapsible horizontal cinema blades opening from micro-strip previews into uncropped plates"
+  },
+  "category": "accordion",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/acc-horizon-film-blades/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "21e9bea455e18d56656ba7735a40c3e62b66427bc655d163fa6e5f8de38cd7a9",
+      "style.css": "8076f0f30b30d592f8cca5f3f5b7fa4a303d027ce713d5ac766a4fbab6547281"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "21e9bea455e18d56656ba7735a40c3e62b66427bc655d163fa6e5f8de38cd7a9",
+          "bytes": 1119
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "8076f0f30b30d592f8cca5f3f5b7fa4a303d027ce713d5ac766a4fbab6547281",
+          "bytes": 5310
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-cinema-credit",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "bladeDensity": {
+            "type": "enum",
+            "values": ["compact", "airy"],
+            "default": "airy",
+            "title": {
+              "zh-CN": "条带节奏",
+              "en-US": "Row spacing"
+            },
+            "description": {
+              "zh-CN": "控制横带目录行之间的上下呼吸距离",
+              "en-US": "Vertical padding inside each directory blade"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示参数记录",
+              "en-US": "Show EXIF strip"
+            },
+            "description": {
+              "zh-CN": "在横带摘要与展开舞台显示拍摄参数",
+              "en-US": "Render photographic EXIF details"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 5,
+          "maxItems": 9,
+          "recommendedRange": [3, 9],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-cinema-credit"
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "54678f985122d74686e2092cf96604e8f22edc95dafca71bc4dbfa3f1d2364bb"
+}

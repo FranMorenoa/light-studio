@@ -1,0 +1,17 @@
+<div class="se-root se-bleed-wedge">
+  <div class="se-fbw-stage">
+    {{#items}}
+    <div class="se-fbw-media">
+      <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+    </div>
+    <div class="se-fbw-copy">
+      <h2 class="se-title se-fbw-title" data-psb-omit-empty>{{text.headline}}</h2>
+      <div class="se-prose se-fbw-prose" data-psb-omit-empty>{{paragraphs.caption}}</div>
+      <div class="se-fbw-meta" data-psb-omit-empty>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </div>
+    </div>
+    {{/items}}
+  </div>
+</div>

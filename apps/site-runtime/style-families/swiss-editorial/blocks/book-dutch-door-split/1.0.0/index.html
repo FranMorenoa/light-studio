@@ -1,0 +1,16 @@
+<div class="se-root se-bdutch">
+  <div class="se-bd-preface se-prose" data-psb-omit-empty>{{richtext.preface}}</div>
+  <div class="se-bd-book">
+    {{#items}}
+    <figure class="se-plate se-bd-leaf">
+      <div class="se-bd-plate">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-bd-meta" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

@@ -1,0 +1,171 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "about-day-in-light",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "一日光线作息与拍摄时刻表",
+    "en-US": "24-Hour Light & Shooting Rhythm"
+  },
+  "description": {
+    "zh-CN": "按清晨、午后、黄昏、入夜的光线作息介绍个人观看节奏，结合作息文字与时段实拍",
+    "en-US": "Diurnal light rhythm profile pairing time-of-day shooting notes with uncropped plates"
+  },
+  "category": "about",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/about-day-in-light/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "f322ac9846b57d79231c194630e6a7005c4fa42923ee0a86282bd940e1876904",
+      "style.css": "0467b981bfb1123004699abb4a21001f3c456dbdfc5ba85686ecf2dfb83e1d87"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["about", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "preface",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "schedule",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "plates",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "f322ac9846b57d79231c194630e6a7005c4fa42923ee0a86282bd940e1876904",
+          "bytes": 1333
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "0467b981bfb1123004699abb4a21001f3c456dbdfc5ba85686ecf2dfb83e1d87",
+          "bytes": 5086
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "rhythmView": {
+            "type": "enum",
+            "values": ["columns", "strip"],
+            "default": "columns",
+            "title": {
+              "zh-CN": "时段编排视图",
+              "en-US": "Rhythm view"
+            },
+            "description": {
+              "zh-CN": "选择四栏昼夜网格或纵向连续作息带"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "plateDensity": {
+            "type": "enum",
+            "values": ["airy", "compact"],
+            "default": "airy",
+            "title": {
+              "zh-CN": "画面留白密度",
+              "en-US": "Plate spacing"
+            },
+            "description": {
+              "zh-CN": "调整昼夜作品卡片之间的呼吸留白"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showDialBar": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示光时刻度带",
+              "en-US": "Show light dial"
+            },
+            "description": {
+              "zh-CN": "在引言下方绘制四段光线时刻索引带"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "plates": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 4,
+          "maxItems": 8,
+          "recommendedRange": [0, 8],
+          "preferredAspect": "any"
+        },
+        "actions": {
+          "maxItems": 2
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "8d2f55e20827f48d315c7aa7c16c1947f6a765b9f8bc1bf3dd306059ce8c0f71"
+}

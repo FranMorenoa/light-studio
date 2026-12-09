@@ -1,0 +1,21 @@
+<div class="se-root se-about-letter" data-psb-lockup="self">
+  <article class="se-al-sheet">
+    <header class="se-al-top" data-psb-omit-empty>
+      <span class="se-kicker" data-psb-omit-empty>{{text.kicker}}</span>
+      <h2 class="se-title se-al-title" data-psb-omit-empty>{{text.heading}}</h2>
+      <p class="se-subtitle se-al-salutation" data-psb-omit-empty>{{text.salutation}}</p>
+    </header>
+    <div class="se-al-body">
+      <div class="se-prose se-al-prose" data-psb-omit-empty>{{richtext.letter}}</div>
+      <aside class="se-al-margin" data-psb-omit-empty>{{paragraphs.marginalia}}</aside>
+    </div>
+    <footer class="se-al-foot" data-psb-omit-empty>
+      <p class="se-meta se-al-sig" data-psb-omit-empty>{{text.signature}}</p>
+      <div class="se-actions" data-psb-omit-empty>
+        {{#links.actions}}
+        <a class="psb-btn se-cta" data-role="{{link.role}}" href="{{link.href}}">{{link.label}}</a>
+        {{/links.actions}}
+      </div>
+    </footer>
+  </article>
+</div>

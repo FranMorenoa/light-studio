@@ -1,0 +1,17 @@
+<div class="se-root se-bstab">
+  <div class="se-bsb-preface se-prose" data-psb-omit-empty>{{richtext.preface}}</div>
+  <div class="se-bsb-folio">
+    <div class="se-bsb-thread" aria-hidden="true"></div>
+    {{#items}}
+    <figure class="se-plate se-bsb-page">
+      <div class="se-bsb-media">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-bsb-cap" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

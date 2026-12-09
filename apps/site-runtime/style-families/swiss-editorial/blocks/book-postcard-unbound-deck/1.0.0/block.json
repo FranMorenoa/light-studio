@@ -1,0 +1,205 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "book-postcard-unbound-deck",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "散页明信片收藏盒翻阅台",
+    "en-US": "Unbound Postcard Folio Deck"
+  },
+  "description": {
+    "zh-CN": "厚卡纸叠影托起无装订散页明信片，配极简邮政分栏格与索引戳记",
+    "en-US": "Unbound heavy cardstock postcard deck with layered stack shadows and postal rule lines"
+  },
+  "category": "book",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/book-postcard-unbound-deck/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "02282ed98ba64ab5d4da7434ee5ec975f4987c27222fc79df3b1d85365b5a2ac",
+      "style.css": "b68d011fdab89057bd3b289fa4197f6fde5cb8975457407cbca9dcae88c4eb3c"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "preface",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "works",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "02282ed98ba64ab5d4da7434ee5ec975f4987c27222fc79df3b1d85365b5a2ac",
+          "bytes": 725
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "b68d011fdab89057bd3b289fa4197f6fde5cb8975457407cbca9dcae88c4eb3c",
+          "bytes": 5072
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-catalog-band",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "deckBorder": {
+            "type": "enum",
+            "values": ["matted", "flush"],
+            "default": "matted",
+            "title": {
+              "zh-CN": "明信片白边",
+              "en-US": "Card border"
+            },
+            "description": {
+              "zh-CN": "切换厚卡纸白边留框或出血平贴样式",
+              "en-US": "White archival cardstock mat vs edge-to-edge card"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示卡背戳记注脚",
+              "en-US": "Show postcard note"
+            },
+            "description": {
+              "zh-CN": "在明信片卡底显示邮政分栏编号与图注",
+              "en-US": "Display postal rule index and caption"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 6,
+          "maxItems": 14,
+          "recommendedRange": [2, 14],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-catalog-band"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "bc90bc81cb335ba929e34555d2a84ca402197d6ff46ccab3953922e70290fa68"
+}

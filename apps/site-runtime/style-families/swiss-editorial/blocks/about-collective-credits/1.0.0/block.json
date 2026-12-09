@@ -1,0 +1,177 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "about-collective-credits",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "毕业联展与主创联合致谢",
+    "en-US": "Collective & Exhibition Credits"
+  },
+  "description": {
+    "zh-CN": "服务毕业展、社团联展与双人合作场景，分栏陈列主创信息、协作者致谢与联展图版",
+    "en-US": "Exhibition credits sheet separating statement, collaborator credits & trio plates"
+  },
+  "category": "about",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/about-collective-credits/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "b12be3758d1a64f92ddbdd4871e880788559a29ffeb469dbb5d9ae4cd948ef58",
+      "style.css": "075f5c5babcb24915c3e5d0a21e3cc2297ee897f84a5f4d384afef15824c149c"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["about", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "statement",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "credits",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "edition-note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "plates",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "b12be3758d1a64f92ddbdd4871e880788559a29ffeb469dbb5d9ae4cd948ef58",
+          "bytes": 1106
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "075f5c5babcb24915c3e5d0a21e3cc2297ee897f84a5f4d384afef15824c149c",
+          "bytes": 4635
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "creditColumns": {
+            "type": "enum",
+            "values": ["2", "3"],
+            "default": "2",
+            "title": {
+              "zh-CN": "致谢分栏数",
+              "en-US": "Credit columns"
+            },
+            "description": {
+              "zh-CN": "调整协作者与致谢名单的分栏数"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showEditionSeal": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示版次声明栏",
+              "en-US": "Show edition seal"
+            },
+            "description": {
+              "zh-CN": "在致谢名单下方展示静态版次与授权说明"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showPlates": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示联展代表作",
+              "en-US": "Show exhibition plates"
+            },
+            "description": {
+              "zh-CN": "在底部横排陈列联展精选作品"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "plates": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 3,
+          "maxItems": 3,
+          "recommendedRange": [0, 3],
+          "preferredAspect": "any"
+        },
+        "actions": {
+          "maxItems": 3
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "a78ba18836ee38f39336892b859262d0bde99be1b523ecc08fcac15df89a8fd7"
+}

@@ -1,0 +1,223 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "bleed-center-veil",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "全宽双翼渐隐中轴",
+    "en-US": "Full-Bleed Center-Corridor Veil"
+  },
+  "description": {
+    "zh-CN": "满屏单图左右双翼清晰铺展，正中沿纵轴羽化开出一道留白走廊捧起居中标题",
+    "en-US": "Full-width photograph keeping outer wings crisp while feathering a serene center reading corridor"
+  },
+  "category": "full-bleed",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/bleed-center-veil/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "81cde291b9db65fd3167e2e3c5ed9272f2c6a63ec0b40b891a56dae9ceae5e75",
+      "style.css": "17ebef983d917e4bb0c41508eec4ed5b8e1824a0d2fc76b3b340c102ad37c491"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "photo",
+      "type": "works",
+      "required": true,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "headline",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "caption",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "81cde291b9db65fd3167e2e3c5ed9272f2c6a63ec0b40b891a56dae9ceae5e75",
+          "bytes": 655
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "17ebef983d917e4bb0c41508eec4ed5b8e1824a0d2fc76b3b340c102ad37c491",
+          "bytes": 5338
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Heading preset"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header title"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "en-US": "Header subtitle"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "corridorWidth": {
+            "type": "enum",
+            "values": ["narrow", "wide"],
+            "default": "narrow",
+            "title": {
+              "zh-CN": "中轴走廊宽度",
+              "en-US": "Corridor width"
+            },
+            "description": {
+              "zh-CN": "调整中轴留白走廊的宽度"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "typeVoice": {
+            "type": "enum",
+            "values": ["serif", "sans"],
+            "default": "serif",
+            "title": {
+              "zh-CN": "标题字体气质",
+              "en-US": "Title typeface"
+            },
+            "description": {
+              "zh-CN": "切换衬线专著或现代无衬线标题"
+            },
+            "uiGroup": "typography",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底缘参数",
+              "en-US": "Show EXIF line"
+            },
+            "description": {
+              "zh-CN": "在居中导语下方保留摄影参数"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "photo": {
+          "capacityMode": "fixed",
+          "minItems": 1,
+          "preferredItems": 1,
+          "maxItems": 1,
+          "recommendedRange": [1, 1],
+          "preferredAspect": "wide",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "aaac7df904200addf6aaa03381e2aba48ed6b13a649c3d8a1b482612e174de36"
+}

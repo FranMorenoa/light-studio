@@ -1,0 +1,170 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "about-footprint-ruler",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "足迹地标与年代档案标尺",
+    "en-US": "Geographic & Chronological Ruler"
+  },
+  "description": {
+    "zh-CN": "以走过的城市地标与年份刻度介绍摄影轨迹，自动读取作品自带地点与 EXIF 标尺展示",
+    "en-US": "Calibrated place and era ruler reading real location and EXIF metadata from works"
+  },
+  "category": "about",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/about-footprint-ruler/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "629aea1d067ae782d092610ae0e1208166ad320273971dc9a931a12d1d9c6f98",
+      "style.css": "efc6c253f3d38ca0509f9606e97ace7c1238e089f1e97b5b80bc60ca2548070b"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["about", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "summary",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "milestones",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "plates",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "629aea1d067ae782d092610ae0e1208166ad320273971dc9a931a12d1d9c6f98",
+          "bytes": 1564
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "efc6c253f3d38ca0509f9606e97ace7c1238e089f1e97b5b80bc60ca2548070b",
+          "bytes": 5329
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "axisLayout": {
+            "type": "enum",
+            "values": ["split", "stacked"],
+            "default": "split",
+            "title": {
+              "zh-CN": "标尺版式结构",
+              "en-US": "Ruler layout"
+            },
+            "description": {
+              "zh-CN": "切换左右分栏或上下堆叠阅读"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showTicks": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示标尺刻度带",
+              "en-US": "Show calibrated ticks"
+            },
+            "description": {
+              "zh-CN": "在头部下方展示等宽几何标尺刻度线"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showLocations": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示拍摄地点标签",
+              "en-US": "Show location tags"
+            },
+            "description": {
+              "zh-CN": "展示每张作品关联的地点名称与 EXIF 信息"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "plates": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 6,
+          "maxItems": 8,
+          "recommendedRange": [0, 8],
+          "preferredAspect": "any"
+        },
+        "actions": {
+          "maxItems": 2
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "8647811b0f7b973a4f9bacfb045de0e9148f128e96dc6d42a937b049223d1b58"
+}

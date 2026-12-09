@@ -1,0 +1,37 @@
+<div class="se-root se-about-presskit" data-psb-lockup="self">
+  <div class="se-apk-wrap">
+    <header class="se-apk-head" data-psb-omit-empty>
+      <p class="se-kicker" data-psb-omit-empty>{{text.kicker}}</p>
+      <h2 class="se-title se-apk-title" data-psb-omit-empty>{{text.heading}}</h2>
+    </header>
+    <div class="se-apk-grid">
+      <div class="se-apk-bios">
+        <div class="se-apk-short" data-psb-omit-empty>{{paragraphs.short-bio}}</div>
+        <div class="se-prose se-apk-standard" data-psb-omit-empty>{{richtext.standard-bio}}</div>
+        <div class="se-meta se-apk-credit" data-psb-omit-empty>{{text.credits-line}}</div>
+        <div class="se-actions" data-psb-omit-empty>
+          {{#links.actions}}
+          <a class="psb-btn se-cta" data-role="{{link.role}}" href="{{link.href}}"
+            >{{link.label}}</a
+          >
+          {{/links.actions}}
+        </div>
+      </div>
+      <div class="se-apk-plates" data-psb-omit-empty>
+        {{#items}}
+        <figure class="se-plate se-apk-fig">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+          <figcaption class="se-apk-cap" data-psb-omit-empty>
+            <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+            <span class="se-meta se-apk-dims" data-psb-omit-empty
+              ><span class="se-apk-w" data-psb-omit-empty>{{item.width}}</span
+              ><span class="se-apk-h" data-psb-omit-empty>{{item.height}}</span></span
+            >
+            <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+          </figcaption>
+        </figure>
+        {{/items}}
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,17 @@
+<div class="se-root se-bleed-portal">
+  <div class="se-fbp-stage">
+    {{#items}}
+    <div class="se-fbp-media">
+      <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+    </div>
+    <div class="se-fbp-copy">
+      <h2 class="se-title se-fbp-title" data-psb-omit-empty>{{text.headline}}</h2>
+      <div class="se-prose se-fbp-prose" data-psb-omit-empty>{{paragraphs.caption}}</div>
+      <div class="se-fbp-meta" data-psb-omit-empty>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </div>
+    </div>
+    {{/items}}
+  </div>
+</div>

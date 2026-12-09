@@ -1,0 +1,170 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "about-dual-persona-split",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "镜头之后 × 画面之中双屏",
+    "en-US": "Behind the Lens × Inside the Frame"
+  },
+  "description": {
+    "zh-CN": "50:50 高对比建筑双屏对照，左屏呈现创作原则与联络，右屏展示代表作舞台",
+    "en-US": "50:50 architectural split pairing principles behind the lens with an uncropped frame stage"
+  },
+  "category": "about",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/about-dual-persona-split/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "cecf978bde7d7a9daf8cbebbe85d2d31662219c345903cba600a5761ddcc89f8",
+      "style.css": "74a83868d481410f045af507cb51657841da9ce76be275389b9287840e7747f1"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["about", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "principles",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "colophon",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "plates",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "cecf978bde7d7a9daf8cbebbe85d2d31662219c345903cba600a5761ddcc89f8",
+          "bytes": 1259
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "74a83868d481410f045af507cb51657841da9ce76be275389b9287840e7747f1",
+          "bytes": 5348
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "splitMode": {
+            "type": "enum",
+            "values": ["text-left", "frame-left", "frame-wide"],
+            "default": "text-left",
+            "title": {
+              "zh-CN": "双屏左右比例",
+              "en-US": "Split proportion"
+            },
+            "description": {
+              "zh-CN": "切换文字左屏、图像左屏或 40:60 宽屏比例"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCenterSeam": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示中轴分割线",
+              "en-US": "Show center seam"
+            },
+            "description": {
+              "zh-CN": "在双屏正中绘制 1px 瑞士建筑分割线"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示右屏图注",
+              "en-US": "Show frame captions"
+            },
+            "description": {
+              "zh-CN": "在代表作画面下方保留图注与 EXIF"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "plates": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 2,
+          "maxItems": 4,
+          "recommendedRange": [0, 4],
+          "preferredAspect": "any"
+        },
+        "actions": {
+          "maxItems": 2
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "a2dffe002a5756ccdd42caee4320525cc81008192ec4a50f08924a8e4f24f8ce"
+}

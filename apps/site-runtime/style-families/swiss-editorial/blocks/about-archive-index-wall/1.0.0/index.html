@@ -1,0 +1,29 @@
+<div class="se-root se-about-indexwall" data-psb-lockup="self">
+  <div class="se-aiw-wrap">
+    <header class="se-aiw-head" data-psb-omit-empty>
+      <p class="se-kicker" data-psb-omit-empty>{{text.kicker}}</p>
+      <h2 class="se-title se-aiw-title" data-psb-omit-empty>{{text.heading}}</h2>
+    </header>
+    <div class="se-aiw-layout">
+      <div class="se-aiw-main">
+        <div class="se-aiw-rows" data-psb-omit-empty>{{paragraphs.rows}}</div>
+        <div class="se-prose se-aiw-foot" data-psb-omit-empty>{{richtext.footnote}}</div>
+        <div class="se-actions" data-psb-omit-empty>
+          {{#links.actions}}
+          <a class="psb-btn se-cta" data-role="{{link.role}}" href="{{link.href}}"
+            >{{link.label}}</a
+          >
+          {{/links.actions}}
+        </div>
+      </div>
+      <div class="se-aiw-side" data-psb-omit-empty>
+        {{#items}}
+        <figure class="se-plate se-aiw-fig">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+          <figcaption class="se-caption" data-psb-omit-empty>{{item.caption}}</figcaption>
+        </figure>
+        {{/items}}
+      </div>
+    </div>
+  </div>
+</div>

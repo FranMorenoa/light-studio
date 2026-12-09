@@ -1,0 +1,27 @@
+<div class="se-root se-film-blades">
+  <div class="se-fb-list">
+    {{#items}}
+    <details class="se-fb-item">
+      <summary class="se-fb-sum">
+        <span class="se-counter se-fb-no" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption se-fb-cap" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif se-fb-meta" data-psb-omit-empty>{{item.exifLine}}</span>
+        <span class="se-fb-thumb">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </span>
+        <span class="se-fb-cue" aria-hidden="true"></span>
+      </summary>
+      <div class="se-fb-panel">
+        <figure class="se-plate se-fb-stage">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </figure>
+        <div class="se-fb-notes" data-psb-omit-empty>
+          <p class="se-caption" data-psb-omit-empty>{{item.caption}}</p>
+          <p class="se-exif" data-psb-omit-empty>{{item.exifLine}}</p>
+          <p class="se-prose" data-psb-omit-empty>{{item.sceneNote}}</p>
+        </div>
+      </div>
+    </details>
+    {{/items}}
+  </div>
+</div>

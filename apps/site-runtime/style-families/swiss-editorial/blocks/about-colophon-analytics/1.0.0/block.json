@@ -1,0 +1,170 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "about-colophon-analytics",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "创作方法与出版构成编者注",
+    "en-US": "Method & Publication Colophon"
+  },
+  "description": {
+    "zh-CN": "画册版权页双栏开本，左侧阐明方法论、右侧列出画册构成规范与代表样片",
+    "en-US": "Two-column photobook colophon pairing working method notes with specification ledger"
+  },
+  "category": "about",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/about-colophon-analytics/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "c8ea23f951037dc3c2ce1ad050a259509a72802e1d0e075ebbd3e5fc13ddf4a7",
+      "style.css": "8233827274688df46f7d1258c3c2a1d018ee45f1e257c3ae530bb2eeaa974d6e"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["about", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "methodology",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "specs",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "samples",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "c8ea23f951037dc3c2ce1ad050a259509a72802e1d0e075ebbd3e5fc13ddf4a7",
+          "bytes": 1391
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "8233827274688df46f7d1258c3c2a1d018ee45f1e257c3ae530bb2eeaa974d6e",
+          "bytes": 4891
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "columnOrder": {
+            "type": "enum",
+            "values": ["preface-left", "ledger-left"],
+            "default": "preface-left",
+            "title": {
+              "zh-CN": "双栏排列顺序",
+              "en-US": "Column order"
+            },
+            "description": {
+              "zh-CN": "切换方法论自述与出版构成表的左右顺序"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showRules": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示版权页分隔线",
+              "en-US": "Show colophon rules"
+            },
+            "description": {
+              "zh-CN": "在规格清单条目间绘制 1px 瑞士细线"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showSamples": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示抽样代表作",
+              "en-US": "Show sample plates"
+            },
+            "description": {
+              "zh-CN": "在版权页下方展示 3 幅原比例抽样图版"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "samples": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 3,
+          "maxItems": 3,
+          "recommendedRange": [0, 3],
+          "preferredAspect": "any"
+        },
+        "actions": {
+          "maxItems": 2
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "3713d92bd0baab670f040229299f7e981e207ac4b48b700fde0590930a6b63fb"
+}

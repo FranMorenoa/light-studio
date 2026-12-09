@@ -1,0 +1,27 @@
+<div class="se-root se-about-visiting" data-psb-lockup="self">
+  <div class="se-avc-card">
+    <header class="se-avc-top">
+      <div class="se-avc-id" data-psb-omit-empty>
+        <p class="se-kicker" data-psb-omit-empty>{{text.kicker}}</p>
+        <h2 class="se-title se-avc-title" data-psb-omit-empty>{{text.heading}}</h2>
+      </div>
+      <div class="se-avc-qrs" data-psb-omit-empty>
+        {{#items}}
+        <figure class="se-plate se-avc-qr">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </figure>
+        {{/items}}
+      </div>
+    </header>
+    <div class="se-avc-ledger" data-psb-omit-empty>
+      <div class="se-prose se-avc-col" data-psb-omit-empty>{{richtext.bio}}</div>
+      <div class="se-avc-col se-avc-note" data-psb-omit-empty>{{paragraphs.series-note}}</div>
+      <div class="se-avc-col se-avc-note" data-psb-omit-empty>{{paragraphs.booking-note}}</div>
+    </div>
+    <div class="se-actions se-avc-links" data-psb-omit-empty>
+      {{#links.actions}}
+      <a class="psb-btn se-cta" data-role="{{link.role}}" href="{{link.href}}">{{link.label}}</a>
+      {{/links.actions}}
+    </div>
+  </div>
+</div>

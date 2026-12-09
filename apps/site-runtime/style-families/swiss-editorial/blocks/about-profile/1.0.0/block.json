@@ -1,0 +1,169 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "about-profile",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "摄影师档案与器材志",
+    "en-US": "Photographer Profile"
+  },
+  "description": {
+    "zh-CN": "经典非对称关于开本：可选竖幅人像配个人陈述、器材清册与联系入口",
+    "en-US": "Classic asymmetric portrait spread with bio statement, gear list & contact links"
+  },
+  "category": "about",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/about-profile/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "1ae271042a6dabbcf16bb6b60ca399dfe735baadee30381424dc4420b5ae173f",
+      "style.css": "63b7009021987a1449bca9f9f4fd719a97752134d59573b25386b0710f825110"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["about", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "bio",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "gear",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "portrait",
+      "type": "assets",
+      "required": false,
+      "role": "content",
+      "localizable": false
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "1ae271042a6dabbcf16bb6b60ca399dfe735baadee30381424dc4420b5ae173f",
+          "bytes": 1065
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "63b7009021987a1449bca9f9f4fd719a97752134d59573b25386b0710f825110",
+          "bytes": 4653
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "portraitSide": {
+            "type": "enum",
+            "values": ["left", "right"],
+            "default": "left",
+            "title": {
+              "zh-CN": "人像栏位位置",
+              "en-US": "Portrait side"
+            },
+            "description": {
+              "zh-CN": "切换人像照片在左或右"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showDivider": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示器材分隔线",
+              "en-US": "Show list dividers"
+            },
+            "description": {
+              "zh-CN": "在器材清单条目之间绘制 1px 细线"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "compactSpacing": {
+            "type": "boolean",
+            "default": false,
+            "title": {
+              "zh-CN": "紧凑边距模式",
+              "en-US": "Compact spacing"
+            },
+            "description": {
+              "zh-CN": "收紧模块上下垂直留白"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "portrait": {
+          "capacityMode": "fixed",
+          "minItems": 0,
+          "preferredItems": 1,
+          "maxItems": 1,
+          "recommendedRange": [0, 1],
+          "preferredAspect": "portrait"
+        },
+        "actions": {
+          "maxItems": 3
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "57fa8395a045a60d97d3bf57668562552e585f1fb78a040b1c56da727dd6d1b0"
+}

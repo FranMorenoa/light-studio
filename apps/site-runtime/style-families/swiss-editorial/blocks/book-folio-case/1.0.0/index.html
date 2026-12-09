@@ -1,0 +1,21 @@
+<div class="se-root se-bfoliocase">
+  <div class="se-bfc-box">
+    <div class="se-bfc-lid" data-psb-omit-empty>
+      <div class="se-bfc-preface se-prose" data-psb-omit-empty>{{richtext.preface}}</div>
+    </div>
+    <div class="se-bfc-well">
+      {{#items}}
+      <figure class="se-plate se-bfc-print" tabindex="0">
+        <div class="se-bfc-mat">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="se-bfc-label" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</div>

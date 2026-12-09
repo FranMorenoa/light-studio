@@ -1,0 +1,34 @@
+<div class="se-root se-about-colophon" data-psb-lockup="self">
+  <div class="se-aco-wrap">
+    <header class="se-aco-head" data-psb-omit-empty>
+      <p class="se-kicker" data-psb-omit-empty>{{text.kicker}}</p>
+      <h2 class="se-title se-aco-title" data-psb-omit-empty>{{text.heading}}</h2>
+    </header>
+    <div class="se-aco-grid">
+      <div class="se-aco-preface" data-psb-omit-empty>
+        <div class="se-prose" data-psb-omit-empty>{{richtext.methodology}}</div>
+        <div class="se-actions" data-psb-omit-empty>
+          {{#links.actions}}
+          <a class="psb-btn se-cta" data-role="{{link.role}}" href="{{link.href}}"
+            >{{link.label}}</a
+          >
+          {{/links.actions}}
+        </div>
+      </div>
+      <aside class="se-aco-ledger" data-psb-omit-empty>
+        <div class="se-meta se-aco-specs" data-psb-omit-empty>{{paragraphs.specs}}</div>
+      </aside>
+    </div>
+    <div class="se-aco-samples" data-psb-omit-empty>
+      {{#items}}
+      <figure class="se-plate se-aco-fig">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <figcaption class="se-aco-cap" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</div>

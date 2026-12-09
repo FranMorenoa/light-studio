@@ -1,0 +1,31 @@
+<div class="se-root se-about-motif" data-psb-lockup="self">
+  <div class="se-am-wrap">
+    <header class="se-am-head" data-psb-omit-empty>
+      <p class="se-kicker" data-psb-omit-empty>{{text.kicker}}</p>
+      <h2 class="se-title se-am-title" data-psb-omit-empty>{{text.heading}}</h2>
+    </header>
+    <div class="se-am-intro" data-psb-omit-empty>
+      <div class="se-prose se-am-statement" data-psb-omit-empty>{{richtext.statement}}</div>
+      <aside class="se-am-motifs" data-psb-omit-empty>{{paragraphs.motifs}}</aside>
+    </div>
+    <div class="se-am-grid" data-psb-omit-empty>
+      {{#items}}
+      <figure class="se-plate se-am-card">
+        <div class="se-am-frame">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="se-am-cap" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+    <div class="se-actions se-am-actions" data-psb-omit-empty>
+      {{#links.actions}}
+      <a class="psb-btn se-cta" data-role="{{link.role}}" href="{{link.href}}">{{link.label}}</a>
+      {{/links.actions}}
+    </div>
+  </div>
+</div>

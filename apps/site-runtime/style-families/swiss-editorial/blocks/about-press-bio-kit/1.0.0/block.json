@@ -1,0 +1,177 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "about-press-bio-kit",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "媒体简介与策展一键取用包",
+    "en-US": "Curator & Press Bio Kit"
+  },
+  "description": {
+    "zh-CN": "面向投稿报名与策展联系：含短/中两档简介、署名规范条与代表作像素规格清册",
+    "en-US": "Press & submission kit with multi-length bios, credit bar & representative plate specs"
+  },
+  "category": "about",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/about-press-bio-kit/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "781ca59ddad9519ec72498795c611a166a6c9402cb5095ec41dcb8c97463bc9a",
+      "style.css": "1778a3182565e18658d1f6ddecb1ceb019a44802bf7cfe4cd0448a165832f073"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["about", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "short-bio",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "standard-bio",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "credits-line",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "press-plates",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "781ca59ddad9519ec72498795c611a166a6c9402cb5095ec41dcb8c97463bc9a",
+          "bytes": 1668
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "1778a3182565e18658d1f6ddecb1ceb019a44802bf7cfe4cd0448a165832f073",
+          "bytes": 4938
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kitLayout": {
+            "type": "enum",
+            "values": ["split", "stacked"],
+            "default": "split",
+            "title": {
+              "zh-CN": "资料包排版",
+              "en-US": "Kit layout"
+            },
+            "description": {
+              "zh-CN": "切换左右双栏或上下堆叠资料包排版"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showDimensions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示原图尺寸规格",
+              "en-US": "Show pixel dimensions"
+            },
+            "description": {
+              "zh-CN": "在媒体样片下方标注宽×高像素规格"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showCreditBox": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示标准署名栏",
+              "en-US": "Show credit line box"
+            },
+            "description": {
+              "zh-CN": "展示可直接摘录的标准化署名条"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "press-plates": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 3,
+          "maxItems": 3,
+          "recommendedRange": [0, 3],
+          "preferredAspect": "any"
+        },
+        "actions": {
+          "maxItems": 3
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "94662cdcb2555daf3c2a4f6cc200f925950f17b069c52726c3d8a1aa5f46a5b2"
+}

@@ -1,0 +1,16 @@
+<div class="se-root se-bgatefold">
+  <div class="se-bgf-preface se-prose" data-psb-omit-empty>{{richtext.preface}}</div>
+  <div class="se-bgf-triptych">
+    {{#items}}
+    <figure class="se-plate se-bgf-wing" tabindex="0">
+      <div class="se-bgf-img">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-bgf-meta" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

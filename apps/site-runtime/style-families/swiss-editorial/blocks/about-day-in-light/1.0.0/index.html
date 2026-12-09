@@ -1,0 +1,29 @@
+<div class="se-root se-about-daylight" data-psb-lockup="self">
+  <div class="se-adl-wrap">
+    <header class="se-adl-head" data-psb-omit-empty>
+      <p class="se-kicker" data-psb-omit-empty>{{text.kicker}}</p>
+      <h2 class="se-title se-adl-title" data-psb-omit-empty>{{text.heading}}</h2>
+      <div class="se-prose se-adl-preface" data-psb-omit-empty>{{richtext.preface}}</div>
+    </header>
+    <div class="se-adl-dial" aria-hidden="true">
+      <span>01 · DAWN</span><span>02 · MIDDAY</span><span>03 · DUSK</span><span>04 · NIGHT</span>
+    </div>
+    <div class="se-adl-schedule" data-psb-omit-empty>{{paragraphs.schedule}}</div>
+    <div class="se-adl-plates" data-psb-omit-empty>
+      {{#items}}
+      <figure class="se-plate se-adl-fig">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <figcaption class="se-adl-cap" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+    <div class="se-actions" data-psb-omit-empty>
+      {{#links.actions}}
+      <a class="psb-btn se-cta" data-role="{{link.role}}" href="{{link.href}}">{{link.label}}</a>
+      {{/links.actions}}
+    </div>
+  </div>
+</div>

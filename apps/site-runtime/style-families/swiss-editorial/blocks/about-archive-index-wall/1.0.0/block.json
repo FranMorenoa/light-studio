@@ -1,0 +1,169 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "about-archive-index-wall",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "极简瑞士细线目录档案墙",
+    "en-US": "Swiss Hairline Directory Wall"
+  },
+  "description": {
+    "zh-CN": "彻底去卡片化的瑞士美术馆细线目录墙，左列条目索引、右列配可选图版或二维码",
+    "en-US": "Box-free Swiss museum hairline directory paired with optional visual plates"
+  },
+  "category": "about",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/about-archive-index-wall/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "e5277eed1b63c332edb9abdc13f02712cb97f17623b6add592b48e5dc5e1ac17",
+      "style.css": "89951eaeb5c3f48b3f36203f51d225316c410ca46a4ebaa34c6c0d58a33d7932"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["about", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "rows",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "footnote",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "preview",
+      "type": "assets",
+      "required": false,
+      "role": "content",
+      "localizable": false
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "e5277eed1b63c332edb9abdc13f02712cb97f17623b6add592b48e5dc5e1ac17",
+          "bytes": 1163
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "89951eaeb5c3f48b3f36203f51d225316c410ca46a4ebaa34c6c0d58a33d7932",
+          "bytes": 4671
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "rowDensity": {
+            "type": "enum",
+            "values": ["airy", "compact"],
+            "default": "airy",
+            "title": {
+              "zh-CN": "目录行高密度",
+              "en-US": "Row spacing"
+            },
+            "description": {
+              "zh-CN": "切换宽裕或紧致细线目录行距"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showHairlines": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示目录细线",
+              "en-US": "Show hairlines"
+            },
+            "description": {
+              "zh-CN": "在目录条目之间显示 1px 瑞士分割线"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showPreviewCol": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示右侧伴随预览",
+              "en-US": "Show preview column"
+            },
+            "description": {
+              "zh-CN": "有图片素材时在右侧栏显示缩略图版"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "preview": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 1,
+          "maxItems": 2,
+          "recommendedRange": [0, 2],
+          "preferredAspect": "any"
+        },
+        "actions": {
+          "maxItems": 4
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "c696384cab45d7cc43b890a1665c047db59a83f4a45d1ab23f23d28e11e4c6a8"
+}

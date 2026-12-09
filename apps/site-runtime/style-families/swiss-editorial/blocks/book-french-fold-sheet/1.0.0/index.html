@@ -1,0 +1,17 @@
+<div class="se-root se-bfrench">
+  <div class="se-bff-preface se-prose" data-psb-omit-empty>{{richtext.preface}}</div>
+  <div class="se-bff-sheets">
+    {{#items}}
+    <figure class="se-plate se-bff-sheet">
+      <div class="se-bff-tab" aria-hidden="true"></div>
+      <div class="se-bff-face">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-bff-note" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

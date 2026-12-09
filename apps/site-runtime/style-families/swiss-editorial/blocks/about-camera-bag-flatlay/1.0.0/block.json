@@ -1,0 +1,177 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "about-camera-bag-flatlay",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "器材工作台与实拍焦段对照",
+    "en-US": "Equipment Bench & Lens Proof"
+  },
+  "description": {
+    "zh-CN": "以焦段刻度尺串联常用机身、镜头清册与实际成片，清晰展示拍摄器材组合",
+    "en-US": "Focal-scale ruler connecting camera bodies, optics inventory & real proof frames"
+  },
+  "category": "about",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/about-camera-bag-flatlay/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "c0309c03a93957026346691441c137acf5c1dab1bcc7ef1d7ecf6c4e807c75b2",
+      "style.css": "37a75a84861e793160ae0c109796ff66f9ca2b6ed93fde2dae2bf63ec166199f"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["about", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "overview",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "bodies",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "lenses",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "plates",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "c0309c03a93957026346691441c137acf5c1dab1bcc7ef1d7ecf6c4e807c75b2",
+          "bytes": 1545
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "37a75a84861e793160ae0c109796ff66f9ca2b6ed93fde2dae2bf63ec166199f",
+          "bytes": 5094
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "benchLayout": {
+            "type": "enum",
+            "values": ["grid", "ledger"],
+            "default": "grid",
+            "title": {
+              "zh-CN": "工作台陈列方式",
+              "en-US": "Bench layout"
+            },
+            "description": {
+              "zh-CN": "切换网格样片对比或清单主导排布"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showFocalScale": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示焦段标尺条",
+              "en-US": "Show focal ruler"
+            },
+            "description": {
+              "zh-CN": "在清单顶部显示光学焦段视觉刻度尺"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showExifLines": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示成片参数",
+              "en-US": "Show EXIF lines"
+            },
+            "description": {
+              "zh-CN": "在下方成片底部显示拍摄参数摘要"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "plates": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 4,
+          "maxItems": 6,
+          "recommendedRange": [0, 6],
+          "preferredAspect": "any"
+        },
+        "actions": {
+          "maxItems": 2
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "4eee2818be58d3383e04019c5ce434e826374b240176c52386b47e0b7403b590"
+}

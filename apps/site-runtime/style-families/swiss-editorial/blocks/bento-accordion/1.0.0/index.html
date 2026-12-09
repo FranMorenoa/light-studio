@@ -1,0 +1,15 @@
+<div class="se-root se-bento-acc">
+  <div class="se-ba-grid">
+    {{#items}}
+    <figure class="se-plate se-ba-cell" tabindex="0">
+      <div class="se-ba-img">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-ba-meta" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

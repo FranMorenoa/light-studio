@@ -1,0 +1,17 @@
+<div class="se-root se-spot-rail">
+  <div class="se-sr-track" aria-hidden="true"></div>
+  <div class="se-sr-wall">
+    {{#items}}
+    <figure class="se-plate se-sr-piece" tabindex="0">
+      <div class="se-sr-beam">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+      <figcaption class="se-sr-placard" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

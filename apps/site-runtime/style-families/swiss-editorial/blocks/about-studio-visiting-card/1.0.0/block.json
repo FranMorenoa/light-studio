@@ -1,0 +1,176 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "about-studio-visiting-card",
+  "version": "1.0.0",
+  "styleFamilyId": "swiss-editorial",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "实体画廊名片与社交索引页",
+    "en-US": "Gallery Visiting Card & Social Ledger"
+  },
+  "description": {
+    "zh-CN": "致敬画廊实体名片的卡片架构：顶部名片与可选二维码、中段三栏索引与联络直达按钮",
+    "en-US": "Tactile gallery visiting card with optional QR badge, 3-column ledger & direct links"
+  },
+  "category": "about",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-swiss-editorial-expansion-2026-12",
+    "archiveKey": "swiss-editorial/blocks/about-studio-visiting-card/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
+    },
+    "sourceSha256": {
+      "index.html": "26ea9740b6257480e835e3184110ea7e59f9cc56da1bfe1265545dfbfd9c392d",
+      "style.css": "440403f5a9b3dfd52d00f3e6ee77dbf42c824d9d559ffa41777cdf50c78df036"
+    }
+  },
+  "preview": {
+    "sourceViewport": "desktop-1600"
+  },
+  "pageKinds": ["about", "custom"],
+  "inputs": [
+    {
+      "name": "kicker",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "heading",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "bio",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true,
+      "richText": true
+    },
+    {
+      "name": "series-note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "booking-note",
+      "type": "text",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    },
+    {
+      "name": "qrcodes",
+      "type": "assets",
+      "required": false,
+      "role": "content",
+      "localizable": false
+    },
+    {
+      "name": "actions",
+      "type": "links",
+      "required": false,
+      "role": "content",
+      "localizable": true
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "26ea9740b6257480e835e3184110ea7e59f9cc56da1bfe1265545dfbfd9c392d",
+          "bytes": 1163
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "440403f5a9b3dfd52d00f3e6ee77dbf42c824d9d559ffa41777cdf50c78df036",
+          "bytes": 5078
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cardTone": {
+            "type": "enum",
+            "values": ["elevated", "ink-slab"],
+            "default": "elevated",
+            "title": {
+              "zh-CN": "名片材质色调",
+              "en-US": "Card surface"
+            },
+            "description": {
+              "zh-CN": "切换素雅衬底卡片或高对比反色墨卡"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showQrBadge": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示名片二维码",
+              "en-US": "Show QR badge"
+            },
+            "description": {
+              "zh-CN": "在名片右上角展示本地二维码图片"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showLedgerCols": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示三栏速览",
+              "en-US": "Show three-column ledger"
+            },
+            "description": {
+              "zh-CN": "在名片中段并排展示简介、系列与约拍说明"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "qrcodes": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 1,
+          "maxItems": 2,
+          "recommendedRange": [0, 2],
+          "preferredAspect": "square"
+        },
+        "actions": {
+          "maxItems": 5
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none"
+    }
+  ],
+  "digest": "b1d83c114398405acbeadac369c359a83755658ab32bc7ebb75284605e1b5d4e"
+}

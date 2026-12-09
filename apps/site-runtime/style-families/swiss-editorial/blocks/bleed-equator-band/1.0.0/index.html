@@ -1,0 +1,17 @@
+<div class="se-root se-bleed-equator">
+  <div class="se-fbe-stage">
+    {{#items}}
+    <div class="se-fbe-media">
+      <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+    </div>
+    <div class="se-fbe-copy">
+      <h2 class="se-title se-fbe-title" data-psb-omit-empty>{{text.headline}}</h2>
+      <div class="se-prose se-fbe-prose" data-psb-omit-empty>{{paragraphs.caption}}</div>
+      <div class="se-fbe-meta" data-psb-omit-empty>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </div>
+    </div>
+    {{/items}}
+  </div>
+</div>

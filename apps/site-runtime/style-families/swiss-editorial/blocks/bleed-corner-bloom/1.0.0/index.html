@@ -1,0 +1,17 @@
+<div class="se-root se-bleed-corner">
+  <div class="se-fbc-stage">
+    {{#items}}
+    <div class="se-fbc-media">
+      <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+    </div>
+    <div class="se-fbc-copy">
+      <h2 class="se-title se-fbc-title" data-psb-omit-empty>{{text.headline}}</h2>
+      <div class="se-prose se-fbc-prose" data-psb-omit-empty>{{paragraphs.caption}}</div>
+      <div class="se-fbc-meta" data-psb-omit-empty>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </div>
+    </div>
+    {{/items}}
+  </div>
+</div>
