@@ -1,20 +1,16 @@
 /**
- * 照片与作品主页面（1:1 对齐原型 `#view-media` + 单行 `.sub-toolbar`）：
+ * 照片与作品主页面（1:1 复刻新版原型 `#view-media`）：
  * - 顶层 `.media-browse-pane[data-psb="media-page"]`；
- * - 单行 `.sub-toolbar`：左「作品 / 素材库」分段切换 + 仅 2 个 `<select>` 下拉筛选 + 搜索框，
- *   右主按钮（素材库下「导入照片 / 多选建组照」，作品下「+ 新建组照」）；
- * - 素材库视图：5 列底片印样 `.library-grid` + `.media-card`（悬停复选批量建组照、原生 `.lightbox-dialog` 大图/切换/EXIF/建单作）；
- * - 作品视图：2 列横向策展 `.works-list` + `.work-card`（左缩略图右标题/副标题/类型计数/被页面引用标记/快捷打开编辑）；
- * - 保留真实 `useSafeAssetImageUrl`、补扫 EXIF、合集指派、删除保护与只读 `.lock` 保护；严禁渲染 GPS 经纬度。
+ * - 第一行 `.media-top-bar`：左「全部 | 单图 | 组照 | 未展出原图」四切页，右「一键补扫相机参数 / 新建组照 / 导入照片 / 折叠右侧属性栏」；
+ * - 主工作区 `.media-workspace`：左 `.media-stage-col`（`.media-filter-bar` 搜索 + 状态/画幅双下拉 + 网格/列表切换 + 4 列/列表视区），右常驻轻量快速编辑栏 `.media-inspector`（选中即可就地改标题/说明/自定义文字栏/所属合集/暂不公开/换图/退回或解散）；
+ * - 保留真实后端协议、`.lock` 只读保护、EXIF 补扫、桌面资源管理器定位与引用删除校验；严禁渲染 GPS 经纬度。
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { ChangeEvent, FormEvent, KeyboardEvent, MouseEvent, ReactElement } from 'react';
-import { createPortal } from 'react-dom';
+import type { ChangeEvent, KeyboardEvent, ReactElement } from 'react';
 
 import { interpolate, messages, uiLanguage } from '../app/messages.js';
-import type { StudioLang } from '../app/messages.js';
 import type { MediaTab } from '../app/router.js';
-import { routeToHash, workEditorHash } from '../app/router.js';
+import { routeToHash } from '../app/router.js';
 import type { StudioClient } from '../data/client.js';
 import { useRuntimeContext } from '../data/runtime-context.js';
 import type {
@@ -25,27 +21,41 @@ import type {
   PageSummaryView,
   WorkSummaryView,
 } from '../data/types.js';
-import {
-  buildExifRows,
-  fileNameOf,
-  isUsed,
-  pickLocalizedText,
-} from '../features/library/library-filter.js';
-import type { ExifDisplayFieldKey } from '../features/library/library-filter.js';
 import { u3Copy } from '../features/library/u3-copy.js';
 import {
   IconCamera,
-  IconCheck,
-  IconChevronRight,
-  IconFolder,
-  IconPlus,
-  IconSearch,
-  IconTrash,
+  IconGrid,
+  IconList,
+  IconPanelRight,
+  IconPencil,
+  IconSeriesStack,
   IconUpload,
-  IconZoomIn,
 } from '../features/library/u3-icons.js';
 import { explainStudioFailure, useReadOnlyLock } from '../features/library/use-readonly-lock.js';
-import { useSafeAssetImageUrl } from '../features/library/use-safe-image.js';
+import { MediaInspectorPane } from '../features/media/MediaInspectorPane.js';
+import {
+  CreateSeriesModal,
+  DeleteWorkConfirmModal,
+  MediaNativeLightbox,
+  MediaThumbImage,
+  SwapSinglePhotoModal,
+} from '../features/media/MediaModals.js';
+import type { LightboxPhotoEntry } from '../features/media/MediaModals.js';
+import {
+  buildUnifiedMediaItems,
+  collectPageReferencedWorks,
+  filterUnifiedMediaItems,
+  parseWorkContentToMeta,
+  readLocalizedMap,
+} from '../features/media/media-unified-model.js';
+import type {
+  UnifiedAspectFilter,
+  UnifiedMediaItem,
+  UnifiedMediaKind,
+  UnifiedMediaViewMode,
+  UnifiedStatusFilter,
+  WorkMetaCacheEntry,
+} from '../features/media/media-unified-model.js';
 
 export interface MediaHostPageProps {
   readonly activeTab: MediaTab;
@@ -60,182 +70,33 @@ export interface MediaHostPageProps {
   readonly onTabChange: (tab: MediaTab) => void;
 }
 
-type UsageFilter = 'all' | 'used' | 'unused';
-type KindFilter = 'all' | 'single' | 'series';
-
-interface MediaHostText {
-  readonly worksTab: string;
-  readonly libraryTab: string;
-  readonly usageFilterLabel: string;
-  readonly usageAll: string;
-  readonly usageUsed: string;
-  readonly usageUnused: string;
-  readonly kindFilterLabel: string;
-  readonly kindAll: string;
-  readonly kindSingle: string;
-  readonly kindSeries: string;
-  readonly searchPlaceholder: string;
-  readonly batchCreateSeries: string;
-  readonly batchExit: string;
-  readonly batchSelected: string;
-  readonly batchSingles: string;
-  readonly newSeriesCta: string;
-  readonly usedInPages: string;
-  readonly notInPages: string;
-  readonly hiddenTag: string;
-  readonly openEdit: string;
-  readonly addToCollection: string;
-  readonly removeWork: string;
-  readonly deleteProtectedHint: string;
-  readonly deleteBlockedPrefix: string;
-  readonly tagSingle: string;
-  readonly tagSeries: string;
-  readonly tagUnused: string;
-  readonly videoBadge: string;
-  readonly selectPhoto: string;
-  readonly unselectPhoto: string;
-  readonly createSingle: string;
-  readonly creatingSingle: string;
-  readonly editSingle: string;
-  readonly lightboxAria: string;
-  readonly lightboxPrev: string;
-  readonly lightboxNext: string;
-  readonly rawDeleteNote: string;
-  readonly noMatchTitle: string;
-  readonly noMatchDesc: string;
-  readonly resetFilters: string;
-  readonly paramsHeading: string;
-  readonly paramSourceExif: string;
-  readonly paramSourceManual: string;
+interface NoticeBannerState {
+  readonly tone: 'ok' | 'error';
+  readonly text: string;
 }
 
-const TEXT: Readonly<Record<StudioLang, MediaHostText>> = {
-  'zh-CN': {
-    worksTab: '作品',
-    libraryTab: '素材库',
-    usageFilterLabel: '按引用状态筛选',
-    usageAll: '全部状态',
-    usageUsed: '已被引用',
-    usageUnused: '未被引用',
-    kindFilterLabel: '按类型筛选',
-    kindAll: '全部类型',
-    kindSingle: '单图',
-    kindSeries: '组照',
-    searchPlaceholder: '搜索标题或文件名…',
-    batchCreateSeries: '多选建组照',
-    batchExit: '退出多选',
-    batchSelected: '已选 {count} 张',
-    batchSingles: '批量建单作',
-    newSeriesCta: '+ 新建组照',
-    usedInPages: '被 {count} 个页面引用',
-    notInPages: '未入页面',
-    hiddenTag: '已撤下',
-    openEdit: '打开编辑',
-    addToCollection: '加入合集',
-    removeWork: '移出作品',
-    deleteProtectedHint: '该作品正被页面引用，需先解除页面引用后再移出。',
-    deleteBlockedPrefix: '无法移出：作品仍被以下页面引用：',
-    tagSingle: '单图',
-    tagSeries: '组照 · {count}',
-    tagUnused: '未入作',
-    videoBadge: '▶ 视频',
-    selectPhoto: '选中这张照片',
-    unselectPhoto: '取消选中',
-    createSingle: '建单作',
-    creatingSingle: '正在建作品…',
-    editSingle: '编辑单图作品',
-    lightboxAria: '大图预览',
-    lightboxPrev: '上一张',
-    lightboxNext: '下一张',
-    rawDeleteNote: '原始照片文件需在项目文件夹内管理，这里仅支持移出展出作品。',
-    noMatchTitle: '没有符合条件的内容',
-    noMatchDesc: '试试调整搜索词，或把两个筛选下拉框改回“全部”。',
-    resetFilters: '重置筛选',
-    paramsHeading: '拍摄参数',
-    paramSourceExif: '相机记录',
-    paramSourceManual: '手动补充',
-  },
-  en: {
-    worksTab: 'Works',
-    libraryTab: 'Library',
-    usageFilterLabel: 'Filter by usage',
-    usageAll: 'All status',
-    usageUsed: 'Used',
-    usageUnused: 'Unused',
-    kindFilterLabel: 'Filter by kind',
-    kindAll: 'All kinds',
-    kindSingle: 'Single',
-    kindSeries: 'Series',
-    searchPlaceholder: 'Search title or file…',
-    batchCreateSeries: 'New series',
-    batchExit: 'Done selecting',
-    batchSelected: '{count} selected',
-    batchSingles: 'Make singles',
-    newSeriesCta: '+ New series',
-    usedInPages: 'Used in {count} page(s)',
-    notInPages: 'Not in pages',
-    hiddenTag: 'Hidden',
-    openEdit: 'Edit',
-    addToCollection: 'Add to collection',
-    removeWork: 'Remove work',
-    deleteProtectedHint: 'Referenced by pages. Remove page links before removing this work.',
-    deleteBlockedPrefix: 'Cannot remove while referenced by:',
-    tagSingle: 'Single',
-    tagSeries: 'Series · {count}',
-    tagUnused: 'Unused',
-    videoBadge: '▶ Video',
-    selectPhoto: 'Select photo',
-    unselectPhoto: 'Unselect photo',
-    createSingle: 'Make single work',
-    creatingSingle: 'Creating…',
-    editSingle: 'Edit single work',
-    lightboxAria: 'Preview',
-    lightboxPrev: 'Previous',
-    lightboxNext: 'Next',
-    rawDeleteNote:
-      'Original files are managed in your project folder; only exhibited works can be moved out here.',
-    noMatchTitle: 'Nothing matches these filters',
-    noMatchDesc: 'Clear search or reset both dropdown filters.',
-    resetFilters: 'Reset filters',
-    paramsHeading: 'Parameters',
-    paramSourceExif: 'Camera',
-    paramSourceManual: 'Manual',
-  },
-};
-
-function parseSelectedFromHash(): string | null {
-  if (typeof window === 'undefined') {
-    return null;
+function normalizeActiveKind(tab: MediaTab): UnifiedMediaKind {
+  if (tab === 'single' || tab === 'series' || tab === 'raw') {
+    return tab;
   }
-  const hash = window.location.hash;
-  const qIndex = hash.indexOf('?');
-  if (qIndex < 0) {
-    return null;
+  if (tab === 'library') {
+    return 'raw';
   }
-  const params = new URLSearchParams(hash.slice(qIndex + 1));
-  const raw = params.get('selected');
-  if (raw === null || raw.trim() === '') {
-    return null;
-  }
-  return raw.replace(/^asset:/u, '');
+  return 'all';
 }
 
 export function MediaHostPage(props: MediaHostPageProps): ReactElement {
   const { client, focusWorkId, onFocused } = props;
-  const runtime = useRuntimeContext();
   const { locked: readOnly } = useReadOnlyLock(client);
-  const lang = uiLanguage();
+  const { runtimeMode } = useRuntimeContext();
   const copy = u3Copy();
-  const text = TEXT[lang];
+  const lang = uiLanguage();
+  const isEn = lang === 'en';
+  const rootRef = useRef<HTMLDivElement>(null);
 
-  const effectiveTab: 'works' | 'library' = props.activeTab === 'library' ? 'library' : 'works';
+  const effectiveKind = normalizeActiveKind(props.activeTab);
 
-  const [usageFilter, setUsageFilter] = useState<UsageFilter>('all');
-  const [kindFilter, setKindFilter] = useState<KindFilter>('all');
-  const [query, setQuery] = useState('');
-  const [batchMode, setBatchMode] = useState(false);
-  const [checkedAssetIds, setCheckedAssetIds] = useState<readonly string[]>([]);
-
+  // 聚合状态（来自 /api/library, /api/state, 页面引用与作品元数据）
   const [libraryAssetsById, setLibraryAssetsById] = useState<
     Readonly<Record<string, AssetSummaryView>>
   >({});
@@ -244,51 +105,57 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
   );
   const [seriesCounts, setSeriesCounts] = useState<Readonly<Record<string, number>>>({});
   const [collections, setCollections] = useState<readonly CollectionSummaryView[]>([]);
+  const [pageTitleListByWork, setPageTitleListByWork] = useState<
+    Readonly<Record<string, readonly string[]>>
+  >({});
   const [sourceLocale, setSourceLocale] = useState('zh-CN');
-  const [pageRefCounts, setPageRefCounts] = useState<Readonly<Record<string, number>>>({});
-  const [workSubtitleById, setWorkSubtitleById] = useState<Readonly<Record<string, string>>>({});
-  const [workWithdrawnById, setWorkWithdrawnById] = useState<Readonly<Record<string, boolean>>>({});
+  const [workMetaById, setWorkMetaById] = useState<Readonly<Record<string, WorkMetaCacheEntry>>>(
+    {},
+  );
+  const [failedWorkIds, setFailedWorkIds] = useState<Readonly<Record<string, boolean>>>({});
+  const [assetDetailById, setAssetDetailById] = useState<
+    Readonly<Record<string, AssetDetailPayload>>
+  >({});
 
-  const [detailAssetId, setDetailAssetId] = useState<string | null>(() => parseSelectedFromHash());
-  const [detailState, setDetailState] = useState<
-    | { readonly phase: 'idle' }
-    | { readonly phase: 'loading'; readonly id: string }
-    | { readonly phase: 'ready'; readonly id: string; readonly payload: AssetDetailPayload }
-    | { readonly phase: 'failed'; readonly message: string }
-  >({ phase: 'idle' });
+  // 浏览与筛选控制状态
+  const [statusFilter, setStatusFilter] = useState<UnifiedStatusFilter>('all');
+  const [aspectFilter, setAspectFilter] = useState<UnifiedAspectFilter>('all');
+  const [query, setQuery] = useState('');
+  const [viewMode, setViewMode] = useState<UnifiedMediaViewMode>('grid');
+  const [inspectorCollapsed, setInspectorCollapsed] = useState(false);
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [checkedKeys, setCheckedKeys] = useState<readonly string[]>([]);
 
+  // 操作与弹窗状态
+  const [rescanBusy, setRescanBusy] = useState(false);
+  const [busyAction, setBusyAction] = useState(false);
+  const [notice, setNotice] = useState<NoticeBannerState | null>(null);
   const [lightboxState, setLightboxState] = useState<{
-    readonly assets: readonly AssetSummaryView[];
+    readonly entries: readonly LightboxPhotoEntry[];
     readonly index: number;
   } | null>(null);
-
-  const [rescanBusy, setRescanBusy] = useState(false);
-  const [creatingSingle, setCreatingSingle] = useState(false);
-  const [notice, setNotice] = useState<{
-    readonly tone: 'ok' | 'error';
-    readonly text: string;
-  } | null>(null);
-
   const [createSeriesOpen, setCreateSeriesOpen] = useState(false);
   const [seriesTitleDraft, setSeriesTitleDraft] = useState('');
   const [seriesMemberDraft, setSeriesMemberDraft] = useState<readonly string[]>([]);
   const [keepSinglesDraft, setKeepSinglesDraft] = useState(true);
   const [createSeriesBusy, setCreateSeriesBusy] = useState(false);
-
-  const [collectionTarget, setCollectionTarget] = useState<
-    | { readonly mode: 'works'; readonly ids: readonly string[] }
-    | { readonly mode: 'assets'; readonly ids: readonly string[] }
-    | null
-  >(null);
-  const [collectionBusy, setCollectionBusy] = useState(false);
-
-  const [deleteWorkId, setDeleteWorkId] = useState<string | null>(null);
+  const [swapPhotoTarget, setSwapPhotoTarget] = useState<{
+    readonly workId: string;
+    readonly currentAssetId: string | null;
+  } | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{
+    readonly workId: string;
+    readonly mode: 'demote-single' | 'dissolve-series';
+    readonly workTitle: string;
+  } | null>(null);
   const [deleteBlockedPaths, setDeleteBlockedPaths] = useState<readonly string[]>([]);
-  const [deleteBusy, setDeleteBusy] = useState(false);
 
-  const rootRef = useRef<HTMLDivElement | null>(null);
+  const canRevealInFolder =
+    runtimeMode === 'desktop' &&
+    typeof window !== 'undefined' &&
+    window.psbDesktop?.revealInFolder !== undefined;
 
-  const refreshData = useCallback(async (): Promise<void> => {
+  const refreshData = useCallback(async () => {
     const [libRes, stateRes] = await Promise.all([client.library(), client.state()]);
     if (libRes.ok) {
       const nextAssets: Record<string, AssetSummaryView> = {};
@@ -308,162 +175,86 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
 
     let nextCols: readonly CollectionSummaryView[] = [];
     let nextPages: readonly PageSummaryView[] = [];
-    let locale = 'zh-CN';
     if (stateRes.ok) {
       nextCols = stateRes.value.collections ?? [];
       nextPages = stateRes.value.pages ?? [];
-      locale = stateRes.value.project.site.sourceLocale;
       setCollections(nextCols);
-      setSourceLocale(locale);
+      setSourceLocale(stateRes.value.project.site.sourceLocale);
     }
 
     if (typeof client.getPageContent === 'function' && nextPages.length > 0) {
       const pageContents = await Promise.all(nextPages.map((p) => client.getPageContent(p.id)));
       const colMap = new Map<string, readonly string[]>(nextCols.map((c) => [c.id, c.workIds]));
-      const counts: Record<string, number> = {};
-      for (const res of pageContents) {
-        if (!res.ok) {
-          continue;
+      const titleMap: Record<string, string[]> = {};
+      pageContents.forEach((res, idx) => {
+        const page = nextPages[idx];
+        if (!res.ok || page === undefined) {
+          return;
         }
         for (const workId of collectPageReferencedWorks(res.value.frontmatter, colMap)) {
-          counts[workId] = (counts[workId] ?? 0) + 1;
+          const list = titleMap[workId] ?? [];
+          if (!list.includes(page.title)) {
+            list.push(page.title);
+          }
+          titleMap[workId] = list;
         }
-      }
-      setPageRefCounts(counts);
+      });
+      setPageTitleListByWork(titleMap);
     }
 
     if (typeof client.getWorkContent === 'function' && props.works.length > 0) {
       const workContents = await Promise.all(props.works.map((w) => client.getWorkContent(w.id)));
-      const subs: Record<string, string> = {};
-      const hidden: Record<string, boolean> = {};
+      const metaMap: Record<string, WorkMetaCacheEntry> = {};
       workContents.forEach((res, idx) => {
         const work = props.works[idx];
         if (!res.ok || work === undefined) {
           return;
         }
-        const fm = res.value.frontmatter;
-        if (fm['withdrawn'] === true) {
-          hidden[work.id] = true;
-        }
-        const locText = pickLocalizedText(
-          fm['text'] as Readonly<Record<string, string>> | undefined,
-          locale,
-        );
-        const snippet = locText || res.value.body.trim().split('\n')[0] || '';
-        if (snippet.length > 0) {
-          subs[work.id] = snippet;
-        }
+        metaMap[work.id] = parseWorkContentToMeta(work.id, res.value.frontmatter, res.value.body);
       });
-      setWorkSubtitleById(subs);
-      setWorkWithdrawnById(hidden);
+      setWorkMetaById((prev) => ({ ...prev, ...metaMap }));
     }
   }, [client, props.works]);
 
   useEffect(() => {
-    let cancelled = false;
-    void Promise.all([client.library(), client.state()])
-      .then(async ([libRes, stateRes]) => {
-        if (cancelled) {
-          return;
-        }
-        if (libRes.ok) {
-          const nextAssets: Record<string, AssetSummaryView> = {};
-          const nextUsage: Record<string, AssetUsageView> = {};
-          for (const item of libRes.value.assets) {
-            nextAssets[item.id] = item;
-            nextUsage[item.id] = item.usage;
-          }
-          const nextSeries: Record<string, number> = {};
-          for (const s of libRes.value.series) {
-            nextSeries[s.id] = s.memberCount;
-          }
-          setLibraryAssetsById(nextAssets);
-          setUsageByAssetId(nextUsage);
-          setSeriesCounts(nextSeries);
-        }
-
-        let nextCols: readonly CollectionSummaryView[] = [];
-        let nextPages: readonly PageSummaryView[] = [];
-        let locale = 'zh-CN';
-        if (stateRes.ok) {
-          nextCols = stateRes.value.collections ?? [];
-          nextPages = stateRes.value.pages ?? [];
-          locale = stateRes.value.project.site.sourceLocale;
-          setCollections(nextCols);
-          setSourceLocale(locale);
-        }
-
-        if (typeof client.getPageContent === 'function' && nextPages.length > 0) {
-          const pageContents = await Promise.all(nextPages.map((p) => client.getPageContent(p.id)));
-          if (cancelled) {
-            return;
-          }
-          const colMap = new Map<string, readonly string[]>(nextCols.map((c) => [c.id, c.workIds]));
-          const counts: Record<string, number> = {};
-          for (const res of pageContents) {
-            if (!res.ok) {
-              continue;
-            }
-            for (const workId of collectPageReferencedWorks(res.value.frontmatter, colMap)) {
-              counts[workId] = (counts[workId] ?? 0) + 1;
-            }
-          }
-          setPageRefCounts(counts);
-        }
-
-        if (typeof client.getWorkContent === 'function' && props.works.length > 0) {
-          const workContents = await Promise.all(
-            props.works.map((w) => client.getWorkContent(w.id)),
-          );
-          if (cancelled) {
-            return;
-          }
-          const subs: Record<string, string> = {};
-          const hidden: Record<string, boolean> = {};
-          workContents.forEach((res, idx) => {
-            const work = props.works[idx];
-            if (!res.ok || work === undefined) {
-              return;
-            }
-            const fm = res.value.frontmatter;
-            if (fm['withdrawn'] === true) {
-              hidden[work.id] = true;
-            }
-            const locText = pickLocalizedText(
-              fm['text'] as Readonly<Record<string, string>> | undefined,
-              locale,
-            );
-            const snippet = locText || res.value.body.trim().split('\n')[0] || '';
-            if (snippet.length > 0) {
-              subs[work.id] = snippet;
-            }
-          });
-          setWorkSubtitleById(subs);
-          setWorkWithdrawnById(hidden);
-        }
-      })
+    let alive = true;
+    void Promise.resolve()
+      .then(() => (alive ? refreshData().catch(() => undefined) : undefined))
       .catch(() => undefined);
     return () => {
-      cancelled = true;
+      alive = false;
     };
-  }, [client, props.works]);
+  }, [refreshData]);
 
+  // 外部聚焦定位（如从总览点击某件作品或空态跳转）
   useEffect(() => {
     if (focusWorkId === undefined || focusWorkId === null) {
       return;
     }
-    const root = rootRef.current;
-    if (root === null) {
-      return;
+    let alive = true;
+    if (focusWorkId.length > 0) {
+      queueMicrotask(() => {
+        if (!alive) {
+          return;
+        }
+        setSelectedKey(`work:${focusWorkId}`);
+        onFocused?.();
+      });
+      return () => {
+        alive = false;
+      };
     }
-    const selector =
-      focusWorkId === '' ? '[data-psb="empty-state-action"]' : `a[data-psb-id="${focusWorkId}"]`;
-    const target = root.querySelector<HTMLElement>(selector);
-    if (target !== null) {
-      target.focus();
+    const actionBtn = rootRef.current?.querySelector<HTMLElement>(
+      '[data-psb="empty-state-action"]',
+    );
+    if (actionBtn != null) {
+      actionBtn.focus();
       onFocused?.();
     }
-  }, [focusWorkId, onFocused, props.works]);
+    return () => {
+      alive = false;
+    };
+  }, [focusWorkId, onFocused]);
 
   const effectiveAssets = useMemo(
     () => props.assets.map((asset) => libraryAssetsById[asset.id] ?? asset),
@@ -478,14 +269,6 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
     return map;
   }, [effectiveAssets]);
 
-  const workTitles = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const work of props.works) {
-      map.set(work.id, work.title);
-    }
-    return map;
-  }, [props.works]);
-
   const collectionsByWork = useMemo(() => {
     const map = new Map<string, CollectionSummaryView[]>();
     for (const col of collections) {
@@ -498,121 +281,195 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
     return map;
   }, [collections]);
 
-  const openAssetInspector = useCallback(
-    (assetId: string): void => {
-      setDetailAssetId(assetId);
-      setDetailState({ phase: 'loading', id: assetId });
-      void client.assetDetail(assetId).then((res) => {
-        if (!res.ok) {
-          setDetailState({ phase: 'failed', message: explainStudioFailure(res) });
-          return;
-        }
-        setDetailState({ phase: 'ready', id: assetId, payload: res.value });
-      });
-    },
-    [client],
+  const pageRefCounts = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const [wid, titles] of Object.entries(pageTitleListByWork)) {
+      map[wid] = titles.length;
+    }
+    return map;
+  }, [pageTitleListByWork]);
+
+  const allItems = useMemo(
+    () =>
+      buildUnifiedMediaItems({
+        works: props.works,
+        assets: effectiveAssets,
+        assetById,
+        usageByAssetId,
+        collectionsByWork,
+        seriesCounts,
+        pageRefCounts,
+        workMetaById,
+        sourceLocale,
+        isEn,
+      }),
+    [
+      assetById,
+      collectionsByWork,
+      effectiveAssets,
+      isEn,
+      pageRefCounts,
+      props.works,
+      seriesCounts,
+      sourceLocale,
+      usageByAssetId,
+      workMetaById,
+    ],
   );
 
+  const singleCount = useMemo(
+    () => allItems.filter((item) => item.itemType === 'single').length,
+    [allItems],
+  );
+  const seriesCount = useMemo(
+    () => allItems.filter((item) => item.itemType === 'series').length,
+    [allItems],
+  );
+  const rawCount = useMemo(
+    () => allItems.filter((item) => item.itemType === 'raw').length,
+    [allItems],
+  );
+
+  const visibleItems = useMemo(
+    () =>
+      filterUnifiedMediaItems(allItems, {
+        kind: effectiveKind,
+        status: statusFilter,
+        aspect: aspectFilter,
+        query,
+      }),
+    [allItems, aspectFilter, effectiveKind, query, statusFilter],
+  );
+
+  const activeItem: UnifiedMediaItem | null = useMemo(() => {
+    if (visibleItems.length === 0) {
+      return null;
+    }
+    if (selectedKey !== null) {
+      const matched = visibleItems.find((item) => item.key === selectedKey);
+      if (matched !== undefined) {
+        return matched;
+      }
+    }
+    return visibleItems[0] ?? null;
+  }, [selectedKey, visibleItems]);
+
+  // 选中项未加载明细时，按需补齐 Work / Asset 详情
   useEffect(() => {
-    if (
-      detailAssetId === null ||
-      detailState.phase !== 'idle' ||
-      effectiveTab !== 'library' ||
-      !assetById.has(detailAssetId)
-    ) {
+    if (activeItem === null) {
       return;
     }
-    let cancelled = false;
-    void client.assetDetail(detailAssetId).then((res) => {
-      if (cancelled) {
-        return;
-      }
-      if (!res.ok) {
-        setDetailState({ phase: 'failed', message: explainStudioFailure(res) });
-        return;
-      }
-      setDetailState({ phase: 'ready', id: detailAssetId, payload: res.value });
-    });
+    let alive = true;
+    if (
+      activeItem.work !== null &&
+      workMetaById[activeItem.work.id] === undefined &&
+      failedWorkIds[activeItem.work.id] !== true
+    ) {
+      const wid = activeItem.work.id;
+      void client.getWorkContent(wid).then((res) => {
+        if (!alive) {
+          return;
+        }
+        if (res.ok) {
+          setWorkMetaById((prev) => ({
+            ...prev,
+            [wid]: parseWorkContentToMeta(wid, res.value.frontmatter, res.value.body),
+          }));
+        } else {
+          setFailedWorkIds((prev) => ({ ...prev, [wid]: true }));
+        }
+      });
+    } else if (
+      activeItem.itemType === 'raw' &&
+      activeItem.asset !== null &&
+      assetDetailById[activeItem.asset.id] === undefined
+    ) {
+      const aid = activeItem.asset.id;
+      void client.assetDetail(aid).then((res) => {
+        if (!alive || !res.ok) {
+          return;
+        }
+        setAssetDetailById((prev) => ({ ...prev, [aid]: res.value }));
+      });
+    }
     return () => {
-      cancelled = true;
+      alive = false;
     };
-  }, [assetById, client, detailAssetId, detailState.phase, effectiveTab]);
+  }, [activeItem, assetDetailById, client, failedWorkIds, workMetaById]);
 
-  const filteredAssets = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    return effectiveAssets.filter((asset) => {
-      const usage = usageByAssetId[asset.id];
-      const used = usage !== undefined && isUsed(usage);
-      if (usageFilter === 'used' && !used) {
-        return false;
-      }
-      if (usageFilter === 'unused' && used) {
-        return false;
-      }
-      if (kindFilter === 'single' && (usage === undefined || usage.singleWorkId === null)) {
-        return false;
-      }
-      if (kindFilter === 'series' && (usage === undefined || usage.seriesWorkIds.length === 0)) {
-        return false;
-      }
-      if (needle.length === 0) {
-        return true;
-      }
-      const locText = pickLocalizedText(asset.locationName, sourceLocale).toLowerCase();
-      return (
-        asset.title.toLowerCase().includes(needle) ||
-        fileNameOf(asset.path).toLowerCase().includes(needle) ||
-        (asset.exif?.camera ?? '').toLowerCase().includes(needle) ||
-        locText.includes(needle)
-      );
-    });
-  }, [effectiveAssets, kindFilter, query, sourceLocale, usageByAssetId, usageFilter]);
+  const itemByKey = useMemo(() => {
+    const map = new Map<string, UnifiedMediaItem>();
+    for (const item of allItems) {
+      map.set(item.key, item);
+    }
+    return map;
+  }, [allItems]);
 
-  const filteredWorks = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    return props.works.filter((work) => {
-      if (kindFilter !== 'all' && work.kind !== kindFilter) {
-        return false;
-      }
-      const pageCount = pageRefCounts[work.id] ?? 0;
-      const colCount = collectionsByWork.get(work.id)?.length ?? 0;
-      const used = pageCount > 0 || colCount > 0;
-      if (usageFilter === 'used' && !used) {
-        return false;
-      }
-      if (usageFilter === 'unused' && used) {
-        return false;
-      }
-      if (needle.length === 0) {
-        return true;
-      }
-      const sub = (workSubtitleById[work.id] ?? '').toLowerCase();
-      return work.title.toLowerCase().includes(needle) || sub.includes(needle);
-    });
-  }, [
-    collectionsByWork,
-    kindFilter,
-    pageRefCounts,
-    props.works,
-    query,
-    usageFilter,
-    workSubtitleById,
-  ]);
-
-  const checkedSet = useMemo(() => new Set(checkedAssetIds), [checkedAssetIds]);
-  const filteredAssetIdSet = useMemo(
-    () => new Set(filteredAssets.map((item) => item.id)),
-    [filteredAssets],
+  const validCheckedKeys = useMemo(
+    () => checkedKeys.filter((k) => itemByKey.has(k)),
+    [checkedKeys, itemByKey],
   );
-  const hiddenSelectedCount = useMemo(
-    () => checkedAssetIds.filter((id) => !filteredAssetIdSet.has(id)).length,
-    [checkedAssetIds, filteredAssetIdSet],
+  const checkedItems = useMemo(
+    () =>
+      validCheckedKeys
+        .map((k) => itemByKey.get(k))
+        .filter((it): it is UnifiedMediaItem => it !== undefined),
+    [itemByKey, validCheckedKeys],
   );
+  const checkedRawItems = useMemo(
+    () => checkedItems.filter((it) => it.itemType === 'raw'),
+    [checkedItems],
+  );
+  const checkedWorkItems = useMemo(
+    () => checkedItems.filter((it) => it.work !== null),
+    [checkedItems],
+  );
+  const checkedAllWithdrawn =
+    checkedWorkItems.length > 0 && checkedWorkItems.every((it) => it.withdrawn);
+  const checkedPhotoIdsForSeries = useMemo(() => {
+    const ids: string[] = [];
+    for (const it of checkedItems) {
+      if (it.itemType === 'series' && it.work !== null) {
+        const meta = workMetaById[it.work.id];
+        const members =
+          meta !== undefined && meta.members.length > 0
+            ? meta.members
+            : it.coverAssetId !== null
+              ? [it.coverAssetId]
+              : [];
+        for (const mid of members) {
+          if (!ids.includes(mid)) {
+            ids.push(mid);
+          }
+        }
+      } else if (it.coverAssetId !== null && !ids.includes(it.coverAssetId)) {
+        ids.push(it.coverAssetId);
+      }
+    }
+    return ids;
+  }, [checkedItems, workMetaById]);
 
-  const toggleAssetCheck = (assetId: string): void => {
-    setCheckedAssetIds((prev) =>
-      prev.includes(assetId) ? prev.filter((id) => id !== assetId) : [...prev, assetId],
+  const toggleCheckedKey = (key: string): void => {
+    setCheckedKeys((prev) =>
+      prev.includes(key) ? prev.filter((item) => item !== key) : [...prev, key],
     );
+  };
+
+  const handleOpenLightbox = (entries: readonly AssetSummaryView[], startIndex: number): void => {
+    if (entries.length === 0) {
+      return;
+    }
+    setLightboxState({
+      entries: entries.map((asset) => ({ asset })),
+      index: Math.max(0, Math.min(startIndex, entries.length - 1)),
+    });
+  };
+
+  const handleRevealAsset = (relativePath: string): void => {
+    if (!canRevealInFolder) {
+      return;
+    }
+    void window.psbDesktop?.revealInFolder(relativePath).catch(() => undefined);
   };
 
   const handleRescanExif = (): void => {
@@ -642,64 +499,124 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
   };
 
   const handleCreateSingle = async (assetId: string): Promise<void> => {
-    if (readOnly || creatingSingle) {
+    if (readOnly || busyAction) {
       return;
     }
-    setCreatingSingle(true);
+    setBusyAction(true);
     setNotice(null);
     const res = await client.createWork({ kind: 'single', assetId });
-    setCreatingSingle(false);
+    setBusyAction(false);
     if (!res.ok) {
       setNotice({ tone: 'error', text: explainStudioFailure(res) });
       return;
     }
-    setNotice({ tone: 'ok', text: copy.common.saved });
-    await refreshData();
-    props.onImported();
-    if (detailAssetId === assetId) {
-      openAssetInspector(assetId);
+    if (effectiveKind === 'raw') {
+      props.onTabChange('all');
     }
-  };
-
-  const handleBatchSingles = async (): Promise<void> => {
-    const targets = checkedAssetIds.filter((id) => {
-      const usage = usageByAssetId[id];
-      return usage === undefined || usage.singleWorkId === null;
-    });
-    if (readOnly || targets.length === 0 || creatingSingle) {
-      return;
-    }
-    setCreatingSingle(true);
-    setNotice(null);
-    let created = 0;
-    for (const assetId of targets) {
-      const res = await client.createWork({ kind: 'single', assetId });
-      if (res.ok) {
-        created += 1;
-      }
-    }
-    setCreatingSingle(false);
-    setCheckedAssetIds([]);
-    setBatchMode(false);
+    setSelectedKey(`work:${res.value.id}`);
     setNotice({
       tone: 'ok',
-      text: copy.importFlow.createdSinglesSummary.replace('{count}', String(created)),
+      text: isEn ? 'Exhibited as a single work.' : '已作为单图作品展出。',
     });
     await refreshData();
     props.onImported();
   };
 
-  const openCreateSeriesModal = (): void => {
+  const handleSaveAssetMeta = async (
+    assetId: string,
+    locationText: string,
+    captionText: string,
+  ): Promise<boolean> => {
+    if (readOnly) {
+      return false;
+    }
+    const current = assetById.get(assetId);
+    const nextText = readLocalizedMap(current?.text);
+    const nextLocation = readLocalizedMap(current?.locationName);
+    if (captionText.trim().length > 0) {
+      nextText[sourceLocale] = captionText.trim();
+    } else {
+      delete nextText[sourceLocale];
+    }
+    if (locationText.trim().length > 0) {
+      nextLocation[sourceLocale] = locationText.trim();
+    } else {
+      delete nextLocation[sourceLocale];
+    }
+    const res = await client.saveAsset(assetId, {
+      text: nextText,
+      locationName: nextLocation,
+    });
+    if (!res.ok) {
+      setNotice({ tone: 'error', text: explainStudioFailure(res) });
+      return false;
+    }
+    await refreshData();
+    props.onImported();
+    return true;
+  };
+
+  const handleSaveWorkMeta = async (
+    workId: string,
+    patch: Readonly<Record<string, unknown>>,
+  ): Promise<boolean> => {
+    if (readOnly) {
+      return false;
+    }
+    const res = await client.saveWork(workId, patch);
+    if (!res.ok) {
+      setNotice({ tone: 'error', text: explainStudioFailure(res) });
+      return false;
+    }
+    const detail = await client.getWorkContent(workId);
+    if (detail.ok) {
+      setWorkMetaById((prev) => ({
+        ...prev,
+        [workId]: parseWorkContentToMeta(workId, detail.value.frontmatter, detail.value.body),
+      }));
+    }
+    await refreshData();
+    props.onImported();
+    return true;
+  };
+
+  const handleToggleWorkCollection = async (
+    workId: string,
+    collectionId: string,
+    member: boolean,
+  ): Promise<void> => {
+    if (readOnly) {
+      return;
+    }
+    const col = collections.find((c) => c.id === collectionId);
+    if (col === undefined) {
+      return;
+    }
+    const nextIds = member
+      ? col.workIds.includes(workId)
+        ? col.workIds
+        : [...col.workIds, workId]
+      : col.workIds.filter((id) => id !== workId);
+    const res = await client.saveCollection(collectionId, { workIds: nextIds });
+    if (!res.ok) {
+      setNotice({ tone: 'error', text: explainStudioFailure(res) });
+      return;
+    }
+    await refreshData();
+    props.onImported();
+  };
+
+  const openCreateSeriesModal = (initialIds?: readonly string[]): void => {
     if (readOnly || effectiveAssets.length === 0) {
       return;
     }
     setSeriesTitleDraft('');
     setKeepSinglesDraft(true);
-    setSeriesMemberDraft(checkedAssetIds.length > 0 ? checkedAssetIds : []);
+    setSeriesMemberDraft(initialIds !== undefined ? [...initialIds] : []);
     setCreateSeriesOpen(true);
   };
 
-  const checkedSingleWorkIds = useMemo(() => {
+  const singleWorkIdsInSeriesDraft = useMemo(() => {
     const ids: string[] = [];
     for (const assetId of seriesMemberDraft) {
       const singleId = usageByAssetId[assetId]?.singleWorkId ?? null;
@@ -733,8 +650,8 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
     }
 
     let blocked = 0;
-    if (!keepSinglesDraft && checkedSingleWorkIds.length > 0) {
-      const replaced = new Set(checkedSingleWorkIds);
+    if (!keepSinglesDraft && singleWorkIdsInSeriesDraft.length > 0) {
+      const replaced = new Set(singleWorkIdsInSeriesDraft);
       for (const col of collections) {
         if (!col.workIds.some((id) => replaced.has(id))) {
           continue;
@@ -750,7 +667,7 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
         }
         await client.saveCollection(col.id, { workIds: nextIds });
       }
-      for (const singleId of checkedSingleWorkIds) {
+      for (const singleId of singleWorkIdsInSeriesDraft) {
         const delRes = await client.deleteWork(singleId);
         if (!delRes.ok) {
           blocked += 1;
@@ -760,8 +677,8 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
 
     setCreateSeriesBusy(false);
     setCreateSeriesOpen(false);
-    setCheckedAssetIds([]);
-    setBatchMode(false);
+    setCheckedKeys([]);
+    setSelectedKey(`work:${newSeriesId}`);
     await refreshData();
     props.onImported();
     if (blocked > 0) {
@@ -774,276 +691,206 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
     }
   };
 
-  const handleConfirmCollection = async (collectionId: string): Promise<void> => {
-    if (readOnly || collectionTarget === null || collectionBusy) {
-      return;
-    }
-    setCollectionBusy(true);
-    const res =
-      collectionTarget.mode === 'works'
-        ? await client.assignTopic({
-            collectionId,
-            mode: 'works',
-            ids: collectionTarget.ids,
-          })
-        : await client.assignTopic({
-            collectionId,
-            mode: 'single',
-            ids: collectionTarget.ids,
-          });
-    setCollectionBusy(false);
-    if (!res.ok) {
-      setNotice({ tone: 'error', text: explainStudioFailure(res) });
-      return;
-    }
-    setCollectionTarget(null);
-    setCheckedAssetIds([]);
-    setBatchMode(false);
-    setNotice({ tone: 'ok', text: copy.common.saved });
-    await refreshData();
-    props.onImported();
-  };
-
   const handleConfirmDeleteWork = async (): Promise<void> => {
-    if (readOnly || deleteWorkId === null || deleteBusy) {
+    if (readOnly || deleteTarget === null || busyAction) {
       return;
     }
-    setDeleteBusy(true);
-    const res = await client.deleteWork(deleteWorkId);
-    setDeleteBusy(false);
+    setBusyAction(true);
+    const res = await client.deleteWork(deleteTarget.workId);
+    setBusyAction(false);
     if (!res.ok) {
       if (res.errorKind === 'precondition' && res.paths !== undefined && res.paths.length > 0) {
         setDeleteBlockedPaths(res.paths);
         return;
       }
       setNotice({ tone: 'error', text: explainStudioFailure(res) });
-      setDeleteWorkId(null);
+      setDeleteTarget(null);
       setDeleteBlockedPaths([]);
       return;
     }
-    setDeleteWorkId(null);
+    const deletedMeta = workMetaById[deleteTarget.workId];
+    const fallbackAssetKey =
+      deleteTarget.mode === 'demote-single' && deletedMeta?.assetId
+        ? `asset:${deletedMeta.assetId}`
+        : null;
+    setDeleteTarget(null);
     setDeleteBlockedPaths([]);
+    setSelectedKey(fallbackAssetKey);
+    setNotice({
+      tone: 'ok',
+      text:
+        deleteTarget.mode === 'demote-single'
+          ? isEn
+            ? 'Demoted back to raw photo.'
+            : '已退回为未展出原图，原图文件已保留。'
+          : isEn
+            ? 'Series dissolved.'
+            : '组照已解散。',
+    });
+    await refreshData();
+    props.onImported();
+  };
+
+  // 批量操作栏逻辑
+  const handleBatchSingles = async (): Promise<void> => {
+    const assetIds = checkedRawItems
+      .map((it) => it.asset?.id)
+      .filter((id): id is string => id !== undefined);
+    if (readOnly || assetIds.length === 0 || busyAction) {
+      return;
+    }
+    setBusyAction(true);
+    let created = 0;
+    for (const assetId of assetIds) {
+      const res = await client.createWork({ kind: 'single', assetId });
+      if (res.ok) {
+        created += 1;
+      }
+    }
+    setBusyAction(false);
+    setCheckedKeys([]);
+    setNotice({
+      tone: 'ok',
+      text: copy.importFlow.createdSinglesSummary.replace('{count}', String(created)),
+    });
+    await refreshData();
+    props.onImported();
+  };
+
+  const handleBatchAssignCollection = async (collectionId: string): Promise<void> => {
+    if (readOnly || collectionId.length === 0 || checkedWorkItems.length === 0 || busyAction) {
+      return;
+    }
+    setBusyAction(true);
+    const workIds = checkedWorkItems
+      .map((it) => it.work?.id)
+      .filter((id): id is string => id !== undefined);
+    const res = await client.assignTopic({ collectionId, mode: 'works', ids: workIds });
+    setBusyAction(false);
+    if (!res.ok) {
+      setNotice({ tone: 'error', text: explainStudioFailure(res) });
+      return;
+    }
+    setCheckedKeys([]);
     setNotice({ tone: 'ok', text: copy.common.saved });
     await refreshData();
     props.onImported();
   };
 
-  const handleSaveAssetMeta = async (
-    assetId: string,
-    locationText: string,
-    captionText: string,
-  ): Promise<boolean> => {
-    if (readOnly) {
-      return false;
+  const handleBatchToggleWithdrawn = async (): Promise<void> => {
+    if (readOnly || checkedWorkItems.length === 0 || busyAction) {
+      return;
     }
-    const current = assetById.get(assetId);
-    const nextText: Record<string, string> = {};
-    if (current?.text !== undefined) {
-      for (const [key, value] of Object.entries(current.text)) {
-        if (typeof value === 'string') {
-          nextText[key] = value;
-        }
+    const nextWithdrawn = !checkedAllWithdrawn;
+    setBusyAction(true);
+    for (const it of checkedWorkItems) {
+      if (it.work !== null) {
+        await client.saveWork(it.work.id, { withdrawn: nextWithdrawn });
       }
     }
-    if (captionText.trim().length > 0) {
-      nextText[sourceLocale] = captionText.trim();
-    } else {
-      delete nextText[sourceLocale];
-    }
-    const nextLocation: Record<string, string> = {};
-    if (current?.locationName !== undefined) {
-      for (const [key, value] of Object.entries(current.locationName)) {
-        if (typeof value === 'string') {
-          nextLocation[key] = value;
-        }
-      }
-    }
-    if (locationText.trim().length > 0) {
-      nextLocation[sourceLocale] = locationText.trim();
-    } else {
-      delete nextLocation[sourceLocale];
-    }
-    const res = await client.saveAsset(assetId, {
-      text: nextText,
-      locationName: nextLocation,
-    });
-    if (!res.ok) {
-      setNotice({ tone: 'error', text: explainStudioFailure(res) });
-      return false;
-    }
+    setBusyAction(false);
+    setCheckedKeys([]);
     await refreshData();
     props.onImported();
-    openAssetInspector(assetId);
-    return true;
   };
 
-  const hasFilters = usageFilter !== 'all' || kindFilter !== 'all' || query.trim().length > 0;
   const resetFilters = (): void => {
-    setUsageFilter('all');
-    setKindFilter('all');
+    props.onTabChange('all');
+    setStatusFilter('all');
+    setAspectFilter('all');
     setQuery('');
   };
 
-  const activeWorkPreview = (work: WorkSummaryView): void => {
-    if (work.coverAssetId !== null) {
-      const idx = effectiveAssets.findIndex((a) => a.id === work.coverAssetId);
-      if (idx >= 0) {
-        setLightboxState({ assets: effectiveAssets, index: idx });
-        return;
-      }
-    }
-    props.onOpenWork(work.id);
-  };
+  const hasVisibleFilters =
+    effectiveKind !== 'all' ||
+    statusFilter !== 'all' ||
+    aspectFilter !== 'all' ||
+    query.trim().length > 0;
 
   return (
     <div
       className="media-browse-pane"
-      data-media-tab={effectiveTab}
+      data-media-kind={effectiveKind}
       data-psb="media-page"
       id="view-media"
       ref={rootRef}
     >
-      <div className="media-sub-toolbar sub-toolbar">
-        <div className="tb-cluster">
-          <div className="media-seg-tabs" data-psb="media-host-tabs" role="tablist">
+      {/* 第一行：统一 4 分类分段栏 + 右侧工具钮 */}
+      <div className="media-top-bar">
+        <div
+          aria-label={isEn ? 'Filter by content type' : '按内容分类筛选'}
+          className="media-seg-tabs"
+          data-psb="media-host-tabs"
+          role="tablist"
+        >
+          {(
+            [
+              { id: 'all', label: isEn ? 'All' : '全部', count: allItems.length },
+              { id: 'single', label: isEn ? 'Singles' : '单图', count: singleCount },
+              { id: 'series', label: isEn ? 'Series' : '组照', count: seriesCount },
+              { id: 'raw', label: isEn ? 'Unexhibited' : '未展出原图', count: rawCount },
+            ] as const
+          ).map((tab) => (
             <button
-              aria-selected={effectiveTab === 'works'}
+              aria-selected={effectiveKind === tab.id}
               className="media-seg-btn"
-              data-psb="media-tab-works"
-              onClick={() => props.onTabChange('works')}
+              data-media-kind={tab.id}
+              data-psb={`media-tab-${tab.id}`}
+              key={tab.id}
+              onClick={() => props.onTabChange(tab.id)}
               role="tab"
               type="button"
             >
-              <span>{text.worksTab}</span>
-              <span className="media-seg-cnt">{props.totalWorks}</span>
+              <span>{tab.label}</span>
+              <span className="media-seg-cnt num">{tab.count}</span>
             </button>
-            <button
-              aria-selected={effectiveTab === 'library'}
-              className="media-seg-btn"
-              data-psb="media-tab-library"
-              onClick={() => props.onTabChange('library')}
-              role="tab"
-              type="button"
-            >
-              <span>{text.libraryTab}</span>
-              <span className="media-seg-cnt">{effectiveAssets.length}</span>
-            </button>
-          </div>
-
-          <select
-            aria-label={text.usageFilterLabel}
-            className="field-select media-filter-select"
-            data-psb="media-filter-usage"
-            onChange={(event: ChangeEvent<HTMLSelectElement>) =>
-              setUsageFilter(event.target.value as UsageFilter)
-            }
-            value={usageFilter}
-          >
-            <option value="all">{text.usageAll}</option>
-            <option value="used">{text.usageUsed}</option>
-            <option value="unused">{text.usageUnused}</option>
-          </select>
-
-          <select
-            aria-label={text.kindFilterLabel}
-            className="field-select media-filter-select"
-            data-psb="media-filter-kind"
-            onChange={(event: ChangeEvent<HTMLSelectElement>) =>
-              setKindFilter(event.target.value as KindFilter)
-            }
-            value={kindFilter}
-          >
-            <option value="all">{text.kindAll}</option>
-            <option value="single">{text.kindSingle}</option>
-            <option value="series">{text.kindSeries}</option>
-          </select>
-
-          <span className="media-search-wrap">
-            <span aria-hidden="true" className="media-search-icon">
-              <IconSearch size={14} />
-            </span>
-            <input
-              aria-label={text.searchPlaceholder}
-              className="field-input media-search-input"
-              data-psb="media-search"
-              onChange={(event: ChangeEvent<HTMLInputElement>) => setQuery(event.target.value)}
-              placeholder={text.searchPlaceholder}
-              type="search"
-              value={query}
-            />
-          </span>
+          ))}
         </div>
 
         <div className="tb-cluster">
-          {effectiveTab === 'library' ? (
-            <>
-              <button
-                className="btn btn-sm"
-                data-psb="library-rescan-exif"
-                disabled={readOnly || rescanBusy || effectiveAssets.length === 0}
-                onClick={handleRescanExif}
-                type="button"
-              >
-                <IconCamera size={14} />
-                <span>{rescanBusy ? copy.media.rescanning : copy.media.rescanExif}</span>
-              </button>
-              {checkedAssetIds.length > 0 ? (
-                <>
-                  <button
-                    className="btn btn-primary btn-sm"
-                    data-psb="create-series-btn"
-                    disabled={readOnly}
-                    onClick={openCreateSeriesModal}
-                    type="button"
-                  >
-                    <IconPlus size={14} />
-                    <span>{`${text.batchCreateSeries} (${checkedAssetIds.length})`}</span>
-                  </button>
-                  <a
-                    className="btn btn-sm"
-                    data-psb="media-import-link"
-                    href={routeToHash('import')}
-                  >
-                    <IconUpload size={14} />
-                    <span>{copy.media.importAction}</span>
-                  </a>
-                </>
-              ) : (
-                <>
-                  <button
-                    aria-pressed={batchMode}
-                    className="btn btn-sm"
-                    data-psb="library-batch-toggle"
-                    disabled={effectiveAssets.length === 0}
-                    onClick={() => setBatchMode((prev) => !prev)}
-                    type="button"
-                  >
-                    <IconCheck size={14} />
-                    <span>{batchMode ? text.batchExit : text.batchCreateSeries}</span>
-                  </button>
-                  <a
-                    className="btn btn-primary btn-sm"
-                    data-psb="media-import-link"
-                    href={routeToHash('import')}
-                  >
-                    <IconUpload size={14} />
-                    <span>{copy.media.importAction}</span>
-                  </a>
-                </>
-              )}
-            </>
-          ) : (
-            <button
-              className="btn btn-primary btn-sm"
-              data-psb="new-series-btn"
-              disabled={readOnly || effectiveAssets.length === 0}
-              onClick={openCreateSeriesModal}
-              type="button"
-            >
-              <IconPlus size={14} />
-              <span>{text.newSeriesCta}</span>
-            </button>
-          )}
+          <button
+            className="btn btn-with-icon"
+            data-psb="library-rescan-exif"
+            disabled={readOnly || rescanBusy || effectiveAssets.length === 0}
+            onClick={handleRescanExif}
+            title={isEn ? 'Scan EXIF for existing photos' : '扫描未读取过相机参数的老照片'}
+            type="button"
+          >
+            <IconCamera size={15} />
+            <span>{rescanBusy ? copy.media.rescanning : copy.media.rescanExif}</span>
+          </button>
+
+          <button
+            className="btn btn-with-icon"
+            data-psb="new-series-btn"
+            disabled={readOnly || effectiveAssets.length === 0}
+            onClick={() => openCreateSeriesModal(checkedPhotoIdsForSeries)}
+            type="button"
+          >
+            <IconSeriesStack size={15} />
+            <span>{isEn ? 'New series' : '新建组照'}</span>
+          </button>
+
+          <a
+            className="btn btn-primary btn-with-icon"
+            data-psb="media-import-link"
+            href={routeToHash('import')}
+          >
+            <IconUpload size={15} />
+            <span>{copy.media.importAction}</span>
+          </a>
+
+          <button
+            aria-label={isEn ? 'Toggle right inspector' : '折叠右侧属性栏'}
+            aria-pressed={inspectorCollapsed}
+            className="pane-fold-btn"
+            data-psb="media-fold-inspector"
+            onClick={() => setInspectorCollapsed((prev) => !prev)}
+            title={isEn ? 'Toggle right inspector' : '折叠右侧属性栏'}
+            type="button"
+          >
+            <IconPanelRight size={15} />
+          </button>
         </div>
       </div>
 
@@ -1054,1296 +901,539 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
       ) : null}
 
       {notice !== null ? (
-        <div className="media-notice-banner" data-tone={notice.tone} role="status">
+        <div
+          className="media-notice-banner"
+          data-tone={notice.tone}
+          role={notice.tone === 'error' ? 'alert' : 'status'}
+        >
           <span>{notice.text}</span>
+          <button
+            aria-label={copy.common.close}
+            className="icon-btn icon-btn-sm"
+            onClick={() => setNotice(null)}
+            type="button"
+          >
+            ✕
+          </button>
         </div>
       ) : null}
 
-      <div
-        className="media-workspace-body"
-        data-has-inspector={
-          effectiveTab === 'library' && detailState.phase !== 'idle' ? 'true' : 'false'
-        }
-      >
-        <div
-          className="media-scroll-area"
-          data-psb={effectiveTab === 'library' ? 'library-page' : 'works-page'}
+      {/* 主体：左 筛选栏 + 网格/列表区，右 常驻快速编辑与属性栏 */}
+      <div className="media-workspace" data-right-collapsed={String(inspectorCollapsed)}>
+        <section
+          aria-label={isEn ? 'Photos and works list' : '照片与作品列表'}
+          className="media-stage-col"
         >
-          {effectiveTab === 'library' ? (
-            <>
-              {effectiveAssets.length === 0 ? (
-                <div className="media-empty-state" data-psb="library-empty">
-                  <p className="media-empty-title">{messages.library.emptyTitle}</p>
-                  <p className="media-empty-desc">{messages.library.emptyDescription}</p>
-                  <a
-                    className="btn btn-primary"
-                    data-psb="empty-state-action"
-                    href={routeToHash('import')}
-                  >
-                    <IconUpload size={14} />
-                    <span>{messages.works.importAction}</span>
-                  </a>
-                </div>
-              ) : filteredAssets.length === 0 ? (
-                <div className="media-empty-state" data-psb="library-no-match">
-                  <p className="media-empty-title">{text.noMatchTitle}</p>
-                  <p className="media-empty-desc">{text.noMatchDesc}</p>
-                  {hasFilters ? (
-                    <button className="btn btn-sm" onClick={resetFilters} type="button">
-                      {text.resetFilters}
-                    </button>
-                  ) : null}
-                </div>
-              ) : (
-                <ul
-                  className="library-grid"
-                  data-batch-mode={batchMode || checkedAssetIds.length > 0 ? 'true' : 'false'}
-                  data-psb="library-grid"
-                >
-                  {filteredAssets.map((asset, index) => {
-                    const checked = checkedSet.has(asset.id);
-                    const usage = usageByAssetId[asset.id];
-                    const used = usage !== undefined && isUsed(usage);
-                    const title = asset.title || fileNameOf(asset.path);
-                    const usageTag =
-                      usage === undefined
-                        ? text.tagUnused
-                        : usage.seriesWorkIds.length > 0
-                          ? interpolate(text.tagSeries, { count: usage.seriesWorkIds.length })
-                          : usage.singleWorkId !== null
-                            ? text.tagSingle
-                            : text.tagUnused;
+          {/* 第二行：搜索 + 状态/画幅双下拉 + 网格/列表视图切换 */}
+          <div className="media-filter-bar">
+            <input
+              aria-label={isEn ? 'Search photos and works' : '搜索照片与作品'}
+              className="field-input media-search-input"
+              data-psb="media-search"
+              onChange={(event: ChangeEvent<HTMLInputElement>) => setQuery(event.target.value)}
+              placeholder={isEn ? 'Search title, story, or collection…' : '搜索标题、说明或合集…'}
+              type="search"
+              value={query}
+            />
 
+            <div
+              aria-label={isEn ? 'Filters and view' : '筛选与视图'}
+              className="tb-cluster"
+              role="toolbar"
+            >
+              <select
+                aria-label={isEn ? 'Filter by publish status' : '按公开状态筛选'}
+                className="field-select media-filter-select"
+                data-psb="media-filter-status"
+                disabled={effectiveKind === 'raw'}
+                onChange={(event: ChangeEvent<HTMLSelectElement>) =>
+                  setStatusFilter(event.target.value as UnifiedStatusFilter)
+                }
+                value={statusFilter}
+              >
+                <option value="all">{isEn ? 'All status' : '全部状态'}</option>
+                <option value="public">{isEn ? 'Published' : '已公开'}</option>
+                <option value="withdrawn">{isEn ? 'Hidden' : '暂不公开'}</option>
+              </select>
+
+              <select
+                aria-label={isEn ? 'Filter by aspect ratio' : '按画幅筛选'}
+                className="field-select media-filter-select"
+                data-psb="media-filter-aspect"
+                onChange={(event: ChangeEvent<HTMLSelectElement>) =>
+                  setAspectFilter(event.target.value as UnifiedAspectFilter)
+                }
+                value={aspectFilter}
+              >
+                <option value="all">{isEn ? 'All aspect' : '全部画幅'}</option>
+                <option value="land">{isEn ? 'Landscape' : '横图'}</option>
+                <option value="port">{isEn ? 'Portrait' : '竖图'}</option>
+                <option value="square">{isEn ? 'Square' : '方图'}</option>
+              </select>
+
+              <div aria-label={isEn ? 'View mode' : '显示模式'} className="icon-group" role="group">
+                <button
+                  aria-label={isEn ? 'Grid view' : '网格视图'}
+                  aria-pressed={viewMode === 'grid'}
+                  className="icon-btn"
+                  data-media-view="grid"
+                  data-psb="media-view-grid"
+                  onClick={() => setViewMode('grid')}
+                  title={isEn ? 'Grid view' : '网格视图'}
+                  type="button"
+                >
+                  <IconGrid size={15} />
+                </button>
+                <button
+                  aria-label={isEn ? 'List view' : '列表视图'}
+                  aria-pressed={viewMode === 'list'}
+                  className="icon-btn"
+                  data-media-view="list"
+                  data-psb="media-view-list"
+                  onClick={() => setViewMode('list')}
+                  title={isEn ? 'List view' : '列表视图'}
+                  type="button"
+                >
+                  <IconList size={15} />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="media-scroll">
+            {allItems.length === 0 ? (
+              <div className="media-empty" data-psb="media-empty">
+                <div>{isEn ? 'No photos or works yet.' : '还没有照片或作品'}</div>
+                <a
+                  className="btn btn-primary"
+                  data-psb="empty-state-action"
+                  href={routeToHash('import')}
+                >
+                  {isEn ? 'Import first photos' : '导入第一批照片'}
+                </a>
+              </div>
+            ) : visibleItems.length === 0 ? (
+              <div className="media-empty" data-psb="media-no-match">
+                <div>{isEn ? 'No matching photos or works.' : '没有符合当前条件的照片或作品'}</div>
+                {hasVisibleFilters ? (
+                  <button
+                    className="btn"
+                    data-psb="media-reset-filters"
+                    onClick={resetFilters}
+                    type="button"
+                  >
+                    {isEn ? 'Reset filters' : '清除筛选'}
+                  </button>
+                ) : null}
+              </div>
+            ) : viewMode === 'grid' ? (
+              <div
+                className="media-grid"
+                data-psb="media-grid"
+                data-selecting={String(validCheckedKeys.length > 0)}
+              >
+                {visibleItems.map((item) => {
+                  const isActive = activeItem?.key === item.key;
+                  const isChecked = validCheckedKeys.includes(item.key);
+                  const openItemDetail = (): void => {
+                    if (item.itemType === 'series' && item.work !== null) {
+                      props.onOpenWork(item.work.id);
+                    } else if (item.asset !== null) {
+                      handleOpenLightbox([item.asset], 0);
+                    }
+                  };
+                  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
+                    if (event.key === 'Enter') {
+                      event.preventDefault();
+                      openItemDetail();
+                    } else if (event.key === ' ') {
+                      event.preventDefault();
+                      setSelectedKey(item.key);
+                    }
+                  };
+                  return (
+                    <div
+                      aria-label={item.title}
+                      className="media-tile"
+                      data-active={String(isActive)}
+                      data-checked={String(isChecked)}
+                      data-key={item.key}
+                      data-kind={item.itemType}
+                      data-psb="media-tile"
+                      key={item.key}
+                      onClick={() => setSelectedKey(item.key)}
+                      onDoubleClick={openItemDetail}
+                      onKeyDown={handleKeyDown}
+                      tabIndex={0}
+                    >
+                      <div className="media-tile-frame">
+                        <MediaThumbImage alt={item.title} assetId={item.coverAssetId} width={480} />
+                        <button
+                          aria-label={`${isChecked ? (isEn ? 'Uncheck' : '取消勾选') : isEn ? 'Check' : '勾选'} ${item.title}`}
+                          aria-pressed={isChecked}
+                          className="media-tile-check"
+                          data-psb="media-tile-check"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            toggleCheckedKey(item.key);
+                          }}
+                          type="button"
+                        >
+                          {isChecked ? '✓' : ''}
+                        </button>
+                        {item.itemType === 'series' || item.itemType === 'raw' || item.withdrawn ? (
+                          <div className="media-tile-badges">
+                            {item.itemType === 'series' ? (
+                              <span className="media-badge">
+                                <IconSeriesStack size={12} />
+                                <span>{`${item.seriesCount} 张`}</span>
+                              </span>
+                            ) : item.itemType === 'raw' ? (
+                              <span className="media-badge media-badge-raw">
+                                {isEn ? 'Raw' : '仅原图'}
+                              </span>
+                            ) : null}
+                            {item.withdrawn ? (
+                              <span className="media-badge media-badge-warn">
+                                {isEn ? 'Hidden' : '未公开'}
+                              </span>
+                            ) : null}
+                          </div>
+                        ) : null}
+                      </div>
+                      <div className="media-tile-title" title={item.title}>
+                        {item.title}
+                      </div>
+                      <div className="media-tile-sub">
+                        <span className="media-tile-sub-left">{item.subtitleLeft}</span>
+                        <span className="media-tile-sub-right num">{item.subtitleRight}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <>
+                <div className="media-list-head">
+                  <span />
+                  <span>{isEn ? 'Thumb' : '缩略图'}</span>
+                  <span>{isEn ? 'Name' : '名称'}</span>
+                  <span>{isEn ? 'Kind' : '类型'}</span>
+                  <span>{isEn ? 'Collection / Ref' : '归属 / 引用'}</span>
+                  <span>{isEn ? 'Status' : '状态'}</span>
+                  <span className="media-col-date">{isEn ? 'Date / Dim' : '日期 / 尺寸'}</span>
+                  <span />
+                </div>
+                <ul className="media-list" data-psb="media-list">
+                  {visibleItems.map((item) => {
+                    const isActive = activeItem?.key === item.key;
+                    const isChecked = validCheckedKeys.includes(item.key);
+                    const isSeries = item.itemType === 'series';
+                    const kindText = isSeries
+                      ? isEn
+                        ? `Series ${item.seriesCount}`
+                        : `组照 ${item.seriesCount}张`
+                      : item.itemType === 'single'
+                        ? isEn
+                          ? 'Single'
+                          : '单图'
+                        : isEn
+                          ? 'Raw'
+                          : '仅原图';
+                    const statusText =
+                      item.itemType === 'raw'
+                        ? isEn
+                          ? 'Unexhibited'
+                          : '未展出'
+                        : item.withdrawn
+                          ? isEn
+                            ? 'Hidden'
+                            : '暂不公开'
+                          : isEn
+                            ? 'Published'
+                            : '已公开';
+                    const statusColor =
+                      item.itemType === 'raw'
+                        ? 'var(--text-dim)'
+                        : item.withdrawn
+                          ? 'var(--warn)'
+                          : 'var(--gold)';
+                    const openAction = (): void => {
+                      if (isSeries && item.work !== null) {
+                        props.onOpenWork(item.work.id);
+                      } else if (item.asset !== null) {
+                        handleOpenLightbox([item.asset], 0);
+                      }
+                    };
                     return (
                       <li
-                        className="media-card"
-                        data-active={detailAssetId === asset.id ? 'true' : 'false'}
-                        data-checked={checked ? 'true' : 'false'}
-                        data-psb="library-card"
-                        data-psb-id={asset.id}
-                        key={asset.id}
+                        className="media-list-row"
+                        data-active={String(isActive)}
+                        data-key={item.key}
+                        data-psb="media-list-row"
+                        key={item.key}
+                        onClick={() => setSelectedKey(item.key)}
+                        onDoubleClick={openAction}
                       >
-                        <div className="media-card-frame">
-                          <button
-                            aria-label={checked ? text.unselectPhoto : text.selectPhoto}
-                            aria-pressed={checked}
-                            className="media-card-check"
-                            data-psb="library-card-check"
-                            onClick={() => toggleAssetCheck(asset.id)}
-                            title={checked ? text.unselectPhoto : text.selectPhoto}
-                            type="button"
-                          >
-                            <IconCheck size={12} />
-                          </button>
-
-                          <button
-                            aria-label={`${text.lightboxAria}: ${title}`}
-                            className="media-card-thumb-btn"
-                            data-psb="library-card-thumb"
-                            onClick={() => setLightboxState({ assets: filteredAssets, index })}
-                            title={title}
-                            type="button"
-                          >
-                            <MediaThumb asset={asset} title={title} videoLabel={text.videoBadge} />
-                          </button>
-
-                          {asset.mime.startsWith('video/') ? (
-                            <span className="media-card-corner">{text.videoBadge}</span>
-                          ) : null}
+                        <input
+                          aria-label={`${isEn ? 'Check' : '勾选'} ${item.title}`}
+                          checked={isChecked}
+                          className="media-list-chk"
+                          onChange={() => toggleCheckedKey(item.key)}
+                          onClick={(event) => event.stopPropagation()}
+                          type="checkbox"
+                        />
+                        <div className="work-list-thumb">
+                          <MediaThumbImage
+                            alt={item.title}
+                            assetId={item.coverAssetId}
+                            width={480}
+                          />
                         </div>
-
-                        <div className="media-card-foot">
+                        <div className="media-list-title" title={item.title}>
+                          {item.title}
+                        </div>
+                        <div className="media-list-cell-muted num">{kindText}</div>
+                        <div className="media-list-cell-muted">{item.subtitleLeft}</div>
+                        <div className="media-list-cell-muted" style={{ color: statusColor }}>
+                          {statusText}
+                        </div>
+                        <div className="media-list-cell-muted media-col-date num">
+                          {item.subtitleRight}
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
                           <button
-                            className="media-card-title-btn"
-                            data-psb="library-card-open"
-                            onClick={() => openAssetInspector(asset.id)}
-                            title={title}
+                            aria-label={
+                              isSeries
+                                ? `${isEn ? 'Edit series' : '编排组照'} ${item.title}`
+                                : `${isEn ? 'Preview' : '查看大图'} ${item.title}`
+                            }
+                            className="icon-btn icon-btn-sm"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              openAction();
+                            }}
+                            title={
+                              isSeries
+                                ? isEn
+                                  ? 'Edit series'
+                                  : '编排组照'
+                                : isEn
+                                  ? 'View large'
+                                  : '查看大图'
+                            }
                             type="button"
                           >
-                            {title}
+                            {isSeries ? <IconPencil size={14} /> : <IconCamera size={14} />}
                           </button>
-                          <span className="media-card-tag" data-used={used ? 'true' : 'false'}>
-                            {usageTag}
-                          </span>
                         </div>
                       </li>
                     );
                   })}
                 </ul>
-              )}
+              </>
+            )}
+          </div>
+        </section>
 
-              {checkedAssetIds.length > 0 ? (
-                <div
-                  aria-label={messages.library.createSeriesBarLabel}
-                  className="media-batch-dock"
-                  data-psb="media-batch-dock"
-                  role="region"
-                >
-                  <span className="media-batch-count">
-                    {hiddenSelectedCount > 0
-                      ? interpolate(messages.library.selectedHidden, {
-                          count: checkedAssetIds.length,
-                          hidden: hiddenSelectedCount,
-                        })
-                      : interpolate(text.batchSelected, { count: checkedAssetIds.length })}
-                  </span>
-                  <button
-                    className="btn btn-primary btn-sm"
-                    data-psb="batch-create-series"
-                    disabled={readOnly}
-                    onClick={openCreateSeriesModal}
-                    type="button"
-                  >
-                    <IconPlus size={13} />
-                    <span>{text.batchCreateSeries}</span>
-                  </button>
-                  <button
-                    className="btn btn-sm"
-                    data-psb="batch-create-singles"
-                    disabled={readOnly || creatingSingle}
-                    onClick={() => void handleBatchSingles()}
-                    type="button"
-                  >
-                    <span>{text.batchSingles}</span>
-                  </button>
-                  {collections.length > 0 ? (
-                    <button
-                      className="btn btn-sm"
-                      data-psb="batch-assign-collection"
-                      disabled={readOnly}
-                      onClick={() => setCollectionTarget({ mode: 'assets', ids: checkedAssetIds })}
-                      type="button"
-                    >
-                      <IconFolder size={13} />
-                      <span>{text.addToCollection}</span>
-                    </button>
-                  ) : null}
-                  <button
-                    className="btn btn-sm"
-                    onClick={() => {
-                      setCheckedAssetIds([]);
-                      setBatchMode(false);
-                    }}
-                    type="button"
-                  >
-                    <span>{copy.media.clearSelection}</span>
-                  </button>
-                </div>
-              ) : null}
-            </>
-          ) : props.works.length === 0 ? (
-            <div className="media-empty-state" data-psb="works-empty">
-              <p className="media-empty-title">{messages.works.emptyTitle}</p>
-              <p className="media-empty-desc">{messages.works.emptyDescription}</p>
-              <button
-                className="btn btn-primary"
-                data-psb="empty-state-action"
-                onClick={() => props.onTabChange('library')}
-                type="button"
-              >
-                <span>{text.libraryTab}</span>
-              </button>
-            </div>
-          ) : filteredWorks.length === 0 ? (
-            <div className="media-empty-state" data-psb="works-no-match">
-              <p className="media-empty-title">{text.noMatchTitle}</p>
-              <p className="media-empty-desc">{text.noMatchDesc}</p>
-              {hasFilters ? (
-                <button className="btn btn-sm" onClick={resetFilters} type="button">
-                  {text.resetFilters}
-                </button>
-              ) : null}
-            </div>
-          ) : (
-            <ul className="works-list" data-psb="works-gallery">
-              {filteredWorks.map((work) => {
-                const count = seriesCounts[work.id];
-                const kindText =
-                  work.kind === 'single'
-                    ? messages.works.kindSingle
-                    : count === undefined
-                      ? messages.works.kindSeries
-                      : interpolate(messages.works.seriesCount, { count });
-                const pageCount = pageRefCounts[work.id] ?? 0;
-                const workCols = collectionsByWork.get(work.id) ?? [];
-                const subtitle = workSubtitleById[work.id] ?? '';
-                const withdrawn = workWithdrawnById[work.id] ?? false;
-                const title = work.title || copy.common.untitledWork;
-
-                return (
-                  <li
-                    className="work-card"
-                    data-focused={focusWorkId === work.id ? 'true' : 'false'}
-                    data-psb="works-card"
-                    data-psb-id={work.id}
-                    data-withdrawn={withdrawn ? 'true' : 'false'}
-                    key={work.id}
-                  >
-                    <div className="work-card-media">
-                      <button
-                        aria-label={title}
-                        className="work-card-thumb-btn"
-                        onClick={() => activeWorkPreview(work)}
-                        type="button"
-                      >
-                        <WorkCoverThumb assetId={work.coverAssetId} />
-                      </button>
-                      <span className="work-card-kind-mark">{kindText}</span>
-                    </div>
-
-                    <div className="work-card-body">
-                      <div className="work-card-main">
-                        <div className="work-card-head">
-                          <h3 className="work-card-title">
-                            <a
-                              className="work-card-title-link"
-                              data-psb-id={work.id}
-                              href={workEditorHash(work.id)}
-                            >
-                              {title}
-                            </a>
-                          </h3>
-                          {withdrawn ? (
-                            <span className="work-card-pill" data-tone="hidden">
-                              {text.hiddenTag}
-                            </span>
-                          ) : null}
-                        </div>
-
-                        {subtitle.trim().length > 0 ? (
-                          <p className="work-card-sub">{subtitle}</p>
-                        ) : null}
-
-                        <div className="work-card-meta">
-                          <span className="work-card-pill">{kindText}</span>
-                          <span
-                            className="work-card-pill"
-                            data-tone={pageCount > 0 ? 'used' : 'neutral'}
-                          >
-                            {pageCount > 0
-                              ? interpolate(text.usedInPages, { count: pageCount })
-                              : text.notInPages}
-                          </span>
-                          {workCols.length > 0 ? (
-                            <span className="work-card-pill">
-                              {workCols.map((c) => c.name).join(' · ')}
-                            </span>
-                          ) : null}
-                        </div>
-                      </div>
-
-                      <div className="work-card-foot">
-                        <a
-                          className="btn btn-sm"
-                          data-psb="work-card-edit"
-                          href={workEditorHash(work.id)}
-                        >
-                          <span>{text.openEdit}</span>
-                          <IconChevronRight size={13} />
-                        </a>
-                        <div className="work-card-actions">
-                          {collections.length > 0 ? (
-                            <button
-                              aria-label={text.addToCollection}
-                              className="icon-btn icon-btn-sm"
-                              disabled={readOnly}
-                              onClick={() => setCollectionTarget({ mode: 'works', ids: [work.id] })}
-                              title={text.addToCollection}
-                              type="button"
-                            >
-                              <IconFolder size={13} />
-                            </button>
-                          ) : null}
-                          <button
-                            aria-label={text.removeWork}
-                            className="icon-btn icon-btn-sm"
-                            data-psb="work-card-delete"
-                            disabled={readOnly}
-                            onClick={() => {
-                              setDeleteBlockedPaths([]);
-                              setDeleteWorkId(work.id);
-                            }}
-                            title={pageCount > 0 ? text.deleteProtectedHint : text.removeWork}
-                            type="button"
-                          >
-                            <IconTrash size={13} />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
-
-        {effectiveTab === 'library' && detailState.phase !== 'idle' ? (
-          <MediaAssetInspector
-            asset={detailAssetId !== null ? assetById.get(detailAssetId) : undefined}
-            detailState={detailState}
-            hideDesktopReveal={
-              !(
-                runtime.runtimeMode === 'desktop' &&
-                typeof window !== 'undefined' &&
-                window.psbDesktop?.revealInFolder !== undefined
-              )
-            }
-            key={`${detailAssetId ?? detailState.phase}-${sourceLocale}`}
-            onClose={() => {
-              setDetailAssetId(null);
-              setDetailState({ phase: 'idle' });
-            }}
-            onCreateSingle={(id) => void handleCreateSingle(id)}
-            onOpenLightbox={(id) => {
-              const idx = filteredAssets.findIndex((item) => item.id === id);
-              if (idx >= 0) {
-                setLightboxState({ assets: filteredAssets, index: idx });
-              }
-            }}
-            onReveal={(path) => {
-              if (typeof window !== 'undefined') {
-                void window.psbDesktop?.revealInFolder(path).catch(() => undefined);
-              }
-            }}
-            onSaveMeta={handleSaveAssetMeta}
-            rawDeleteNote={text.rawDeleteNote}
-            readOnly={readOnly}
-            sourceLocale={sourceLocale}
-            text={text}
-            workTitles={workTitles}
-          />
-        ) : null}
+        <MediaInspectorPane
+          assetById={assetById}
+          assetDetail={
+            activeItem?.itemType === 'raw' && activeItem.asset !== null
+              ? (assetDetailById[activeItem.asset.id] ?? null)
+              : null
+          }
+          busyAction={busyAction}
+          canRevealInFolder={canRevealInFolder}
+          collections={collections}
+          item={activeItem}
+          onCreateSingle={handleCreateSingle}
+          onOpenLightbox={handleOpenLightbox}
+          onOpenSwapPhoto={(workId, currentAssetId) =>
+            setSwapPhotoTarget({ workId, currentAssetId })
+          }
+          onOpenWorkEditor={props.onOpenWork}
+          onRequestDeleteWork={(workId, mode, workTitle) => {
+            setDeleteBlockedPaths([]);
+            setDeleteTarget({ workId, mode, workTitle });
+          }}
+          onRevealAsset={handleRevealAsset}
+          onSaveAssetMeta={handleSaveAssetMeta}
+          onSaveWorkMeta={handleSaveWorkMeta}
+          onToggleWorkCollection={handleToggleWorkCollection}
+          pageTitleListByWork={pageTitleListByWork}
+          readOnly={readOnly}
+          sourceLocale={sourceLocale}
+          workMeta={
+            activeItem?.work !== null && activeItem !== null
+              ? (workMetaById[activeItem.work.id] ?? null)
+              : null
+          }
+          workMetaLoading={
+            activeItem !== null &&
+            activeItem.work !== null &&
+            workMetaById[activeItem.work.id] === undefined &&
+            failedWorkIds[activeItem.work.id] !== true
+          }
+        />
       </div>
 
-      {lightboxState !== null && typeof document !== 'undefined'
-        ? createPortal(
-            <MediaNativeLightbox
-              assets={lightboxState.assets}
-              creatingSingle={creatingSingle}
-              index={lightboxState.index}
-              onClose={() => setLightboxState(null)}
-              onCreateSingle={(id) => void handleCreateSingle(id)}
-              onNext={() =>
-                setLightboxState((prev) =>
-                  prev === null ? null : { ...prev, index: (prev.index + 1) % prev.assets.length },
-                )
-              }
-              onPrev={() =>
-                setLightboxState((prev) =>
-                  prev === null
-                    ? null
-                    : {
-                        ...prev,
-                        index: (prev.index - 1 + prev.assets.length) % prev.assets.length,
-                      },
-                )
-              }
-              onRescanExif={handleRescanExif}
-              onToggleSelect={toggleAssetCheck}
-              readOnly={readOnly}
-              rescanBusy={rescanBusy}
-              selectedSet={checkedSet}
-              text={text}
-              usageByAssetId={usageByAssetId}
-            />,
-            document.body,
-          )
-        : null}
-
-      {createSeriesOpen && typeof document !== 'undefined'
-        ? createPortal(
-            <CreateSeriesModal
-              assets={effectiveAssets}
-              busy={createSeriesBusy}
-              hasSingleWorks={checkedSingleWorkIds.length > 0}
-              keepSingles={keepSinglesDraft}
-              members={seriesMemberDraft}
-              onClose={() => setCreateSeriesOpen(false)}
-              onKeepSinglesChange={setKeepSinglesDraft}
-              onSubmit={() => void handleSubmitCreateSeries()}
-              onTitleChange={setSeriesTitleDraft}
-              onToggleMember={(id) =>
-                setSeriesMemberDraft((prev) =>
-                  prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
-                )
-              }
-              title={seriesTitleDraft}
-            />,
-            document.body,
-          )
-        : null}
-
-      {collectionTarget !== null && typeof document !== 'undefined'
-        ? createPortal(
-            <AssignCollectionModal
-              busy={collectionBusy}
-              collections={collections}
-              onClose={() => setCollectionTarget(null)}
-              onConfirm={(collectionId) => void handleConfirmCollection(collectionId)}
-            />,
-            document.body,
-          )
-        : null}
-
-      {deleteWorkId !== null && typeof document !== 'undefined'
-        ? createPortal(
-            <DeleteWorkConfirmModal
-              blockedPaths={deleteBlockedPaths}
-              blockedPrefix={text.deleteBlockedPrefix}
-              busy={deleteBusy}
-              onClose={() => {
-                setDeleteWorkId(null);
-                setDeleteBlockedPaths([]);
-              }}
-              onConfirm={() => void handleConfirmDeleteWork()}
-            />,
-            document.body,
-          )
-        : null}
-    </div>
-  );
-}
-
-function MediaThumb(props: {
-  readonly asset: AssetSummaryView;
-  readonly title: string;
-  readonly videoLabel: string;
-}): ReactElement {
-  const isVideo = props.asset.mime.startsWith('video/');
-  const url = useSafeAssetImageUrl(isVideo ? null : props.asset.id, 480);
-  if (isVideo) {
-    return (
-      <span className="media-card-placeholder" data-image="video">
-        <span>{props.videoLabel}</span>
-      </span>
-    );
-  }
-  if (url === null) {
-    return (
-      <span className="media-card-placeholder" data-image="placeholder">
-        <IconCamera size={20} />
-      </span>
-    );
-  }
-  return <img alt={props.title} loading="lazy" src={url} />;
-}
-
-function WorkCoverThumb(props: { readonly assetId: string | null }): ReactElement {
-  const url = useSafeAssetImageUrl(props.assetId, 480);
-  if (props.assetId === null || url === null) {
-    return (
-      <span className="work-card-placeholder" data-image="placeholder">
-        <IconCamera size={22} />
-      </span>
-    );
-  }
-  return <img alt="" loading="lazy" src={url} />;
-}
-
-function MediaAssetInspector(props: {
-  readonly detailState:
-    | { readonly phase: 'loading'; readonly id: string }
-    | { readonly phase: 'ready'; readonly id: string; readonly payload: AssetDetailPayload }
-    | { readonly phase: 'failed'; readonly message: string };
-  readonly asset: AssetSummaryView | undefined;
-  readonly sourceLocale: string;
-  readonly workTitles: ReadonlyMap<string, string>;
-  readonly hideDesktopReveal: boolean;
-  readonly readOnly: boolean;
-  readonly rawDeleteNote: string;
-  readonly text: MediaHostText;
-  readonly onClose: () => void;
-  readonly onOpenLightbox: (id: string) => void;
-  readonly onCreateSingle: (id: string) => void;
-  readonly onReveal: (path: string) => void;
-  readonly onSaveMeta?:
-    ((assetId: string, location: string, caption: string) => Promise<boolean>) | undefined;
-}): ReactElement {
-  const copy = u3Copy();
-  const readyPayload = props.detailState.phase === 'ready' ? props.detailState.payload : null;
-  const serverLocation =
-    pickLocalizedText(props.asset?.locationName, props.sourceLocale) ||
-    pickLocalizedText(readyPayload?.locationName, props.sourceLocale);
-  const serverCaption =
-    pickLocalizedText(props.asset?.text, props.sourceLocale) ||
-    pickLocalizedText(readyPayload?.text, props.sourceLocale);
-  const [locationDraftOverride, setLocationDraftOverride] = useState<string | null>(null);
-  const [captionDraftOverride, setCaptionDraftOverride] = useState<string | null>(null);
-  const locationDraft = locationDraftOverride ?? serverLocation;
-  const captionDraft = captionDraftOverride ?? serverCaption;
-  const [saving, setSaving] = useState(false);
-
-  const previewId =
-    props.detailState.phase === 'ready'
-      ? props.detailState.payload.id
-      : props.detailState.phase === 'loading'
-        ? props.detailState.id
-        : null;
-  const previewUrl = useSafeAssetImageUrl(previewId, 960);
-
-  if (props.detailState.phase === 'loading') {
-    return (
-      <aside className="media-detail-pane" data-psb="media-inspector">
-        <div className="media-detail-head">
-          <h2 className="media-detail-title">{messages.library.detailHeading}</h2>
-          <button className="btn btn-sm" onClick={props.onClose} type="button">
-            {copy.common.close}
-          </button>
-        </div>
-        <p className="media-empty-desc" role="status">
-          {messages.library.detailLoading}
-        </p>
-      </aside>
-    );
-  }
-
-  if (props.detailState.phase === 'failed') {
-    return (
-      <aside className="media-detail-pane" data-psb="media-inspector">
-        <div className="media-detail-head">
-          <h2 className="media-detail-title">{messages.library.detailLoadFailed}</h2>
-          <button className="btn btn-sm" onClick={props.onClose} type="button">
-            {copy.common.close}
-          </button>
-        </div>
-        <p className="media-empty-desc" role="alert">
-          {props.detailState.message}
-        </p>
-      </aside>
-    );
-  }
-
-  const info = props.detailState.payload;
-  const title = info.title || fileNameOf(info.path);
-  const unused = info.usage.singleWorkId === null && info.usage.seriesWorkIds.length === 0;
-  const exifRows = buildExifRows(props.asset?.exif ?? info.exif, copy.media.techNoExif);
-  const assetParams =
-    props.asset?.params !== undefined && props.asset.params.length > 0
-      ? props.asset.params
-      : (info.params ?? props.asset?.params ?? []);
-  const exifLabels: Readonly<Record<ExifDisplayFieldKey, string>> = {
-    capturedAt: messages.library.exifCapturedAt,
-    camera: messages.library.exifCamera,
-    lens: messages.library.exifLens,
-    focalLength: messages.library.exifFocalLength,
-    aperture: messages.library.exifAperture,
-    shutter: messages.library.exifShutter,
-    iso: messages.library.exifIso,
-  };
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
-    event.preventDefault();
-    if (props.readOnly || saving || props.onSaveMeta === undefined) {
-      return;
-    }
-    setSaving(true);
-    void props.onSaveMeta(info.id, locationDraft, captionDraft).then((ok) => {
-      setSaving(false);
-      if (ok) {
-        setLocationDraftOverride(null);
-        setCaptionDraftOverride(null);
-      }
-    });
-  };
-
-  return (
-    <aside className="media-detail-pane" data-psb="media-inspector">
-      <div className="media-detail-head">
-        <h2 className="media-detail-title" title={title}>
-          {title}
-        </h2>
-        <button className="btn btn-sm" onClick={props.onClose} type="button">
-          {copy.common.close}
-        </button>
-      </div>
-
-      <div className="media-detail-preview">
-        {previewUrl !== null ? (
-          <img alt={title} src={previewUrl} />
-        ) : (
-          <span className="media-card-placeholder">
-            <IconCamera size={22} />
-          </span>
-        )}
-        <button
-          aria-label={copy.media.zoomPhoto}
-          className="icon-btn icon-btn-sm media-detail-zoom"
-          onClick={() => props.onOpenLightbox(info.id)}
-          title={copy.media.zoomPhoto}
-          type="button"
+      {/* 多选批量操作底栏 (.batch-dock) */}
+      {validCheckedKeys.length > 0 ? (
+        <div
+          aria-label={isEn ? 'Batch actions' : '批量操作'}
+          className="batch-dock"
+          data-psb="media-batch-dock"
+          role="region"
         >
-          <IconZoomIn size={14} />
-        </button>
-      </div>
+          <span
+            className="num"
+            data-psb="media-batch-count"
+            style={{ fontSize: '12px', padding: '0 6px' }}
+          >
+            {isEn ? `${validCheckedKeys.length} selected` : `已选 ${validCheckedKeys.length} 项`}
+          </span>
 
-      <div className="media-detail-actions">
-        {info.usage.singleWorkId === null ? (
           <button
             className="btn btn-primary btn-sm"
-            disabled={props.readOnly}
-            onClick={() => props.onCreateSingle(info.id)}
+            data-psb="batch-create-series"
+            disabled={readOnly || checkedPhotoIdsForSeries.length < 2 || busyAction}
+            onClick={() => openCreateSeriesModal(checkedPhotoIdsForSeries)}
             type="button"
           >
-            <IconPlus size={13} />
-            <span>{copy.media.exhibitSingleBtn}</span>
+            {isEn ? 'Create series' : '建组照'}
           </button>
-        ) : (
-          <a className="btn btn-primary btn-sm" href={workEditorHash(info.usage.singleWorkId)}>
-            {copy.media.openDetailEditor}
-          </a>
-        )}
-        {!props.hideDesktopReveal ? (
-          <button className="btn btn-sm" onClick={() => props.onReveal(info.path)} type="button">
-            <IconFolder size={13} />
-            <span>{messages.library.revealInFolder}</span>
+
+          {checkedRawItems.length > 0 ? (
+            <button
+              className="btn btn-sm"
+              data-psb="batch-create-singles"
+              disabled={readOnly || busyAction}
+              onClick={() => void handleBatchSingles()}
+              type="button"
+            >
+              {isEn ? 'Exhibit as singles' : '设为单图'}
+            </button>
+          ) : null}
+
+          {checkedWorkItems.length > 0 && collections.length > 0 ? (
+            <select
+              aria-label={isEn ? 'Add selected works to collection' : '批量加入合集'}
+              className="field-select batch-col-select"
+              data-psb="batch-assign-collection"
+              disabled={readOnly || busyAction}
+              onChange={(event) => {
+                const cid = event.target.value;
+                event.target.value = '';
+                if (cid.length > 0) {
+                  void handleBatchAssignCollection(cid);
+                }
+              }}
+              value=""
+            >
+              <option value="">{isEn ? 'Add to collection…' : '加入合集…'}</option>
+              {collections.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.parentId !== null ? `└ ${c.name}` : c.name}
+                </option>
+              ))}
+            </select>
+          ) : null}
+
+          {checkedWorkItems.length > 0 ? (
+            <button
+              className="btn btn-sm"
+              data-psb="batch-toggle-withdrawn"
+              disabled={readOnly || busyAction}
+              onClick={() => void handleBatchToggleWithdrawn()}
+              type="button"
+            >
+              {checkedAllWithdrawn
+                ? isEn
+                  ? 'Publish selected'
+                  : '恢复公开'
+                : isEn
+                  ? 'Hide selected'
+                  : '设为暂不公开'}
+            </button>
+          ) : null}
+
+          <button
+            className="btn btn-sm"
+            data-psb="batch-clear-check"
+            onClick={() => setCheckedKeys([])}
+            type="button"
+          >
+            {copy.media.clearSelection}
           </button>
-        ) : null}
-      </div>
-
-      {unused ? <p className="media-empty-desc">{props.rawDeleteNote}</p> : null}
-
-      <div className="media-detail-section">
-        <span className="media-detail-label">{messages.library.usageHeading}</span>
-        {unused ? (
-          <p className="media-empty-desc">{messages.library.usageNone}</p>
-        ) : (
-          <ul className="media-usage-list">
-            {info.usage.singleWorkId !== null ? (
-              <li>
-                <a className="media-usage-link" href={workEditorHash(info.usage.singleWorkId)}>
-                  <span>
-                    {props.workTitles.get(info.usage.singleWorkId) || copy.common.untitledWork}
-                  </span>
-                  <IconChevronRight size={13} />
-                </a>
-              </li>
-            ) : null}
-            {info.usage.seriesWorkIds.map((seriesId) => (
-              <li key={seriesId}>
-                <a className="media-usage-link" href={workEditorHash(seriesId)}>
-                  <span>{props.workTitles.get(seriesId) || copy.common.untitledWork}</span>
-                  <IconChevronRight size={13} />
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-
-      <div className="media-detail-section">
-        <span className="media-detail-label">{copy.media.techSummaryLabel}</span>
-        <dl className="media-detail-kv">
-          <dt>{messages.library.detailLabels.dimensions}</dt>
-          <dd>{info.width > 0 && info.height > 0 ? `${info.width}×${info.height}` : '—'}</dd>
-          {exifRows.map((row) => (
-            <div key={row.key} style={{ display: 'contents' }}>
-              <dt>{exifLabels[row.key]}</dt>
-              <dd>{row.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-
-      {assetParams.length > 0 ? (
-        <div className="media-detail-section">
-          <span className="media-detail-label">{props.text.paramsHeading}</span>
-          <dl className="media-detail-kv" data-psb="library-params-list">
-            {assetParams.map((param) => (
-              <div key={`${param.source}:${param.key}`} style={{ display: 'contents' }}>
-                <dt>{param.label}</dt>
-                <dd>
-                  <span>{param.value}</span>{' '}
-                  <span className="media-card-tag">
-                    {param.source === 'manual'
-                      ? props.text.paramSourceManual
-                      : props.text.paramSourceExif}
-                  </span>
-                </dd>
-              </div>
-            ))}
-          </dl>
         </div>
       ) : null}
 
-      <form className="media-detail-section" onSubmit={handleSubmit}>
-        <span className="media-detail-label">{copy.media.assetDescLabel}</span>
-        <input
-          aria-label={copy.media.locationLabel}
-          className="field-input"
-          disabled={props.readOnly || saving || props.onSaveMeta === undefined}
-          onChange={(event: ChangeEvent<HTMLInputElement>) =>
-            setLocationDraftOverride(event.target.value)
+      {lightboxState !== null ? (
+        <MediaNativeLightbox
+          entries={lightboxState.entries}
+          index={lightboxState.index}
+          onChangeIndex={(next) =>
+            setLightboxState((prev) => (prev === null ? null : { ...prev, index: next }))
           }
-          placeholder={copy.media.locationPlaceholder}
-          value={locationDraft}
+          onClose={() => setLightboxState(null)}
         />
-        <p className="media-empty-desc" data-psb="asset-privacy-note">
-          {messages.library.privacyNotice}
-        </p>
-        <textarea
-          aria-label={copy.media.assetDescLabel}
-          className="field-input"
-          disabled={props.readOnly || saving || props.onSaveMeta === undefined}
-          onChange={(event: ChangeEvent<HTMLTextAreaElement>) =>
-            setCaptionDraftOverride(event.target.value)
+      ) : null}
+
+      {createSeriesOpen ? (
+        <CreateSeriesModal
+          assets={effectiveAssets}
+          busy={createSeriesBusy}
+          keepSingles={keepSinglesDraft}
+          onClose={() => setCreateSeriesOpen(false)}
+          onKeepSinglesChange={setKeepSinglesDraft}
+          onSubmit={() => void handleSubmitCreateSeries()}
+          onTitleChange={setSeriesTitleDraft}
+          onToggleAsset={(aid) =>
+            setSeriesMemberDraft((prev) =>
+              prev.includes(aid) ? prev.filter((id) => id !== aid) : [...prev, aid],
+            )
           }
-          placeholder={copy.media.assetDescPlaceholder}
-          rows={2}
-          value={captionDraft}
+          selectedIds={seriesMemberDraft}
+          singleWorkCount={singleWorkIdsInSeriesDraft.length}
+          titleDraft={seriesTitleDraft}
         />
-        {props.onSaveMeta !== undefined ? (
-          <button
-            className="btn btn-primary btn-sm"
-            disabled={props.readOnly || saving}
-            type="submit"
-          >
-            {saving ? copy.common.saving : copy.common.save}
-          </button>
-        ) : null}
-      </form>
-    </aside>
-  );
-}
+      ) : null}
 
-function MediaNativeLightbox(props: {
-  readonly assets: readonly AssetSummaryView[];
-  readonly index: number;
-  readonly usageByAssetId: Readonly<Record<string, AssetUsageView>>;
-  readonly selectedSet: ReadonlySet<string>;
-  readonly readOnly: boolean;
-  readonly rescanBusy: boolean;
-  readonly creatingSingle: boolean;
-  readonly text: MediaHostText;
-  readonly onClose: () => void;
-  readonly onPrev: () => void;
-  readonly onNext: () => void;
-  readonly onToggleSelect: (id: string) => void;
-  readonly onRescanExif: () => void;
-  readonly onCreateSingle: (id: string) => void;
-}): ReactElement | null {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const copy = u3Copy();
-  const current = props.assets[props.index];
-  const isVideo = current?.mime.startsWith('video/') ?? false;
-  const imageUrl = useSafeAssetImageUrl(
-    current !== undefined && !isVideo ? current.id : null,
-    1440,
-  );
-
-  useEffect(() => {
-    const el = dialogRef.current;
-    if (el === null) {
-      return;
-    }
-    if (!el.open && typeof el.showModal === 'function') {
-      try {
-        el.showModal();
-      } catch {
-        el.setAttribute('open', '');
-      }
-    }
-    if (typeof document !== 'undefined' && !el.contains(document.activeElement)) {
-      el.focus();
-    }
-  }, []);
-
-  if (current === undefined) {
-    return null;
-  }
-
-  const title = current.title || fileNameOf(current.path);
-  const usage = props.usageByAssetId[current.id];
-  const singleWorkId = usage?.singleWorkId ?? null;
-  const selected = props.selectedSet.has(current.id);
-  const exifRows = buildExifRows(current.exif, copy.media.techNoExif);
-  const dims =
-    current.width > 0 && current.height > 0 ? `${current.width}×${current.height}` : null;
-  const infoText = [title, dims, `${props.index + 1} / ${props.assets.length}`]
-    .filter((item): item is string => item !== null)
-    .join(' · ');
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLDialogElement>): void => {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      props.onClose();
-    } else if (event.key === 'ArrowLeft' && props.assets.length > 1) {
-      event.preventDefault();
-      props.onPrev();
-    } else if (event.key === 'ArrowRight' && props.assets.length > 1) {
-      event.preventDefault();
-      props.onNext();
-    }
-  };
-
-  const handleStageClick = (event: MouseEvent<HTMLDivElement>): void => {
-    if (event.target === event.currentTarget) {
-      props.onClose();
-    }
-  };
-
-  return (
-    <dialog
-      aria-label={props.text.lightboxAria}
-      className="lightbox-dialog"
-      data-psb="media-lightbox"
-      onCancel={(event) => {
-        event.preventDefault();
-        props.onClose();
-      }}
-      onClose={(event) => {
-        if (!event.currentTarget.open) {
-          props.onClose();
-        }
-      }}
-      onKeyDown={handleKeyDown}
-      ref={dialogRef}
-      tabIndex={-1}
-    >
-      <div className="lb-bar">
-        <span className="num lb-info" data-psb="lightbox-info">
-          {infoText}
-        </span>
-        <button
-          aria-label={copy.common.close}
-          className="lb-close-btn"
-          data-psb="lightbox-close"
-          onClick={props.onClose}
-          title={copy.common.close}
-          type="button"
-        >
-          ✕
-        </button>
-      </div>
-
-      <div className="lb-stage" onClick={handleStageClick}>
-        {props.assets.length > 1 ? (
-          <button
-            aria-label={props.text.lightboxPrev}
-            className="icon-btn lb-arrow lb-prev"
-            data-psb="lightbox-prev"
-            onClick={props.onPrev}
-            type="button"
-          >
-            ←
-          </button>
-        ) : null}
-        {isVideo ? (
-          <p className="lb-fallback">{props.text.videoBadge}</p>
-        ) : imageUrl === null ? (
-          <p className="lb-fallback">{copy.media.techNoExif}</p>
-        ) : (
-          <img alt={title} data-psb="lightbox-image" src={imageUrl} />
-        )}
-        {props.assets.length > 1 ? (
-          <button
-            aria-label={props.text.lightboxNext}
-            className="icon-btn lb-arrow lb-next"
-            data-psb="lightbox-next"
-            onClick={props.onNext}
-            type="button"
-          >
-            →
-          </button>
-        ) : null}
-      </div>
-
-      <div className="lb-foot">
-        <div className="lb-exif-strip">
-          {exifRows
-            .filter((row) => row.key !== 'capturedAt' && row.value !== copy.media.techNoExif)
-            .map((row) => (
-              <span key={row.key}>{row.value}</span>
-            ))}
-          {current.exif === undefined || current.exif === null || !current.exif.readOk ? (
-            <span>{copy.media.techNoExif}</span>
-          ) : null}
-        </div>
-        <div className="lb-actions">
-          <button
-            className="btn btn-sm"
-            onClick={() => props.onToggleSelect(current.id)}
-            type="button"
-          >
-            <IconCheck size={13} />
-            <span>{selected ? props.text.unselectPhoto : props.text.selectPhoto}</span>
-          </button>
-          <button
-            className="btn btn-sm"
-            disabled={props.readOnly || props.rescanBusy}
-            onClick={props.onRescanExif}
-            type="button"
-          >
-            <IconCamera size={13} />
-            <span>{copy.media.rescanExif}</span>
-          </button>
-          {singleWorkId !== null ? (
-            <a className="btn btn-primary btn-sm" href={workEditorHash(singleWorkId)}>
-              {props.text.editSingle}
-            </a>
-          ) : (
-            <button
-              className="btn btn-primary btn-sm"
-              data-psb="lightbox-create-single"
-              disabled={props.readOnly || props.creatingSingle}
-              onClick={() => props.onCreateSingle(current.id)}
-              type="button"
-            >
-              <IconPlus size={13} />
-              <span>
-                {props.creatingSingle ? props.text.creatingSingle : props.text.createSingle}
-              </span>
-            </button>
-          )}
-        </div>
-      </div>
-    </dialog>
-  );
-}
-
-function CreateSeriesModal(props: {
-  readonly assets: readonly AssetSummaryView[];
-  readonly members: readonly string[];
-  readonly title: string;
-  readonly hasSingleWorks: boolean;
-  readonly keepSingles: boolean;
-  readonly busy: boolean;
-  readonly onTitleChange: (val: string) => void;
-  readonly onToggleMember: (id: string) => void;
-  readonly onKeepSinglesChange: (val: boolean) => void;
-  readonly onClose: () => void;
-  readonly onSubmit: () => void;
-}): ReactElement {
-  const copy = u3Copy();
-  const dialogRef = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const el = dialogRef.current;
-    if (el !== null && !el.open && typeof el.showModal === 'function') {
-      try {
-        el.showModal();
-      } catch {
-        el.setAttribute('open', '');
-      }
-    }
-  }, []);
-
-  return (
-    <dialog
-      aria-label={copy.media.createSeriesTitle}
-      className="modal-dialog"
-      data-psb="create-series-modal"
-      onCancel={(event) => {
-        event.preventDefault();
-        if (!props.busy) {
-          props.onClose();
-        }
-      }}
-      ref={dialogRef}
-    >
-      <div className="col-modal-head">
-        <h3>{copy.media.createSeriesTitle}</h3>
-        <button
-          aria-label={copy.common.close}
-          className="icon-btn icon-btn-sm"
-          disabled={props.busy}
-          onClick={props.onClose}
-          type="button"
-        >
-          ✕
-        </button>
-      </div>
-      <div className="media-modal-body">
-        <label className="ed-field">
-          <span className="ed-field-label">{copy.media.createSeriesNameLabel}</span>
-          <input
-            className="field-input"
-            data-psb="create-series-name-input"
-            onChange={(event: ChangeEvent<HTMLInputElement>) =>
-              props.onTitleChange(event.target.value)
+      {swapPhotoTarget !== null ? (
+        <SwapSinglePhotoModal
+          assets={effectiveAssets}
+          busy={busyAction}
+          currentAssetId={swapPhotoTarget.currentAssetId}
+          onClose={() => setSwapPhotoTarget(null)}
+          onPick={(nextAssetId) => {
+            if (readOnly) {
+              return;
             }
-            placeholder={copy.media.createSeriesNamePlaceholder}
-            value={props.title}
-          />
-        </label>
-
-        <ul className="media-picker-list">
-          {props.assets.map((asset) => {
-            const picked = props.members.includes(asset.id);
-            return (
-              <li key={asset.id}>
-                <button
-                  aria-pressed={picked}
-                  className="media-picker-tile"
-                  data-picked={picked ? 'true' : 'false'}
-                  onClick={() => props.onToggleMember(asset.id)}
-                  title={asset.title || fileNameOf(asset.path)}
-                  type="button"
-                >
-                  <PickerThumb asset={asset} />
-                </button>
-              </li>
+            setBusyAction(true);
+            void handleSaveWorkMeta(swapPhotoTarget.workId, { assetId: nextAssetId }).finally(
+              () => {
+                setBusyAction(false);
+                setSwapPhotoTarget(null);
+              },
             );
-          })}
-        </ul>
+          }}
+        />
+      ) : null}
 
-        {props.hasSingleWorks ? (
-          <label className="ed-field-label" style={{ cursor: 'pointer' }}>
-            <input
-              checked={props.keepSingles}
-              onChange={(event: ChangeEvent<HTMLInputElement>) =>
-                props.onKeepSinglesChange(event.target.checked)
-              }
-              type="checkbox"
-            />
-            <span>{copy.media.createSeriesKeepSinglesLabel}</span>
-          </label>
-        ) : null}
-      </div>
-      <div className="media-modal-foot">
-        <button className="btn btn-sm" disabled={props.busy} onClick={props.onClose} type="button">
-          {copy.common.cancel}
-        </button>
-        <button
-          className="btn btn-primary btn-sm"
-          data-psb="create-series-confirm"
-          disabled={props.busy || props.members.length === 0}
-          onClick={props.onSubmit}
-          type="button"
-        >
-          <IconCheck size={13} />
-          <span>{props.busy ? copy.common.saving : copy.media.createSeriesSubmit}</span>
-        </button>
-      </div>
-    </dialog>
+      {deleteTarget !== null ? (
+        <DeleteWorkConfirmModal
+          blockedPaths={deleteBlockedPaths}
+          busy={busyAction}
+          mode={deleteTarget.mode}
+          onClose={() => {
+            setDeleteTarget(null);
+            setDeleteBlockedPaths([]);
+          }}
+          onConfirm={() => void handleConfirmDeleteWork()}
+          workTitle={deleteTarget.workTitle}
+        />
+      ) : null}
+    </div>
   );
-}
-
-function PickerThumb(props: { readonly asset: AssetSummaryView }): ReactElement {
-  const url = useSafeAssetImageUrl(props.asset.id, 480);
-  if (url === null) {
-    return (
-      <span className="media-card-placeholder">
-        <IconCamera size={18} />
-      </span>
-    );
-  }
-  return <img alt={props.asset.title || fileNameOf(props.asset.path)} src={url} />;
-}
-
-function AssignCollectionModal(props: {
-  readonly collections: readonly CollectionSummaryView[];
-  readonly busy: boolean;
-  readonly onClose: () => void;
-  readonly onConfirm: (collectionId: string) => void;
-}): ReactElement {
-  const copy = u3Copy();
-  const [selectedId, setSelectedId] = useState(props.collections[0]?.id ?? '');
-  const dialogRef = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const el = dialogRef.current;
-    if (el !== null && !el.open && typeof el.showModal === 'function') {
-      try {
-        el.showModal();
-      } catch {
-        el.setAttribute('open', '');
-      }
-    }
-  }, []);
-
-  return (
-    <dialog
-      aria-label={copy.media.addCollectionModalTitle}
-      className="modal-dialog"
-      data-psb="assign-collection-modal"
-      onCancel={(event) => {
-        event.preventDefault();
-        if (!props.busy) {
-          props.onClose();
-        }
-      }}
-      ref={dialogRef}
-    >
-      <div className="col-modal-head">
-        <h3>{copy.media.addCollectionModalTitle}</h3>
-        <button
-          aria-label={copy.common.close}
-          className="icon-btn icon-btn-sm"
-          disabled={props.busy}
-          onClick={props.onClose}
-          type="button"
-        >
-          ✕
-        </button>
-      </div>
-      <div className="media-modal-body">
-        {props.collections.length === 0 ? (
-          <p className="media-empty-desc">{copy.media.addCollectionEmpty}</p>
-        ) : (
-          <ul className="media-collection-list">
-            {props.collections.map((col) => (
-              <li key={col.id}>
-                <button
-                  className="media-collection-option"
-                  data-selected={selectedId === col.id ? 'true' : 'false'}
-                  onClick={() => setSelectedId(col.id)}
-                  type="button"
-                >
-                  <span>{col.name}</span>
-                  <span className="media-card-tag">{col.workIds.length}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-      <div className="media-modal-foot">
-        <button className="btn btn-sm" disabled={props.busy} onClick={props.onClose} type="button">
-          {copy.common.cancel}
-        </button>
-        <button
-          className="btn btn-primary btn-sm"
-          disabled={props.busy || selectedId.length === 0}
-          onClick={() => props.onConfirm(selectedId)}
-          type="button"
-        >
-          {props.busy ? copy.common.saving : copy.media.addCollectionConfirm}
-        </button>
-      </div>
-    </dialog>
-  );
-}
-
-function DeleteWorkConfirmModal(props: {
-  readonly blockedPaths: readonly string[];
-  readonly blockedPrefix: string;
-  readonly busy: boolean;
-  readonly onClose: () => void;
-  readonly onConfirm: () => void;
-}): ReactElement {
-  const copy = u3Copy();
-  const dialogRef = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const el = dialogRef.current;
-    if (el !== null && !el.open && typeof el.showModal === 'function') {
-      try {
-        el.showModal();
-      } catch {
-        el.setAttribute('open', '');
-      }
-    }
-  }, []);
-
-  return (
-    <dialog
-      aria-label={copy.media.deleteWorkConfirmTitle}
-      className="modal-dialog"
-      data-psb="delete-work-modal"
-      onCancel={(event) => {
-        event.preventDefault();
-        if (!props.busy) {
-          props.onClose();
-        }
-      }}
-      ref={dialogRef}
-    >
-      <div className="col-modal-head">
-        <h3>{copy.media.deleteWorkConfirmTitle}</h3>
-        <button
-          aria-label={copy.common.close}
-          className="icon-btn icon-btn-sm"
-          disabled={props.busy}
-          onClick={props.onClose}
-          type="button"
-        >
-          ✕
-        </button>
-      </div>
-      <div className="media-modal-body">
-        <p className="media-empty-desc">{copy.media.deleteWorkConfirmMsg}</p>
-        {props.blockedPaths.length > 0 ? (
-          <div className="media-notice-banner" data-tone="error" role="alert">
-            <span>
-              {props.blockedPrefix} {props.blockedPaths.join(' · ')}
-            </span>
-          </div>
-        ) : null}
-      </div>
-      <div className="media-modal-foot">
-        <button className="btn btn-sm" disabled={props.busy} onClick={props.onClose} type="button">
-          {copy.common.cancel}
-        </button>
-        <button
-          className="btn btn-danger btn-sm"
-          data-psb="delete-work-confirm"
-          disabled={props.busy}
-          onClick={props.onConfirm}
-          type="button"
-        >
-          {props.busy ? copy.common.saving : copy.media.deleteWorkConfirmYes}
-        </button>
-      </div>
-    </dialog>
-  );
-}
-
-function collectPageReferencedWorks(
-  frontmatter: Readonly<Record<string, unknown>>,
-  collectionWorks: ReadonlyMap<string, readonly string[]>,
-): ReadonlySet<string> {
-  const result = new Set<string>();
-  const visitBinding = (binding: unknown): void => {
-    if (typeof binding !== 'object' || binding === null) {
-      return;
-    }
-    const rec = binding as Readonly<Record<string, unknown>>;
-    if (rec['type'] === 'works' && Array.isArray(rec['workIds'])) {
-      for (const item of rec['workIds']) {
-        if (typeof item === 'string') {
-          result.add(item);
-        }
-      }
-    } else if (rec['type'] === 'collection' && typeof rec['collectionId'] === 'string') {
-      for (const id of collectionWorks.get(rec['collectionId']) ?? []) {
-        result.add(id);
-      }
-    } else if (rec['type'] === 'links' && Array.isArray(rec['entries'])) {
-      for (const entry of rec['entries']) {
-        if (typeof entry === 'object' && entry !== null) {
-          const target = (entry as Readonly<Record<string, unknown>>)['target'];
-          if (
-            typeof target === 'object' &&
-            target !== null &&
-            (target as Readonly<Record<string, unknown>>)['type'] === 'work'
-          ) {
-            const wId = (target as Readonly<Record<string, unknown>>)['workId'];
-            if (typeof wId === 'string') {
-              result.add(wId);
-            }
-          }
-        }
-      }
-    }
-  };
-  const layout = frontmatter['layout'];
-  if (
-    typeof layout === 'object' &&
-    layout !== null &&
-    Array.isArray((layout as Record<string, unknown>)['blocks'])
-  ) {
-    for (const block of (layout as { readonly blocks: readonly unknown[] }).blocks) {
-      if (typeof block !== 'object' || block === null) {
-        continue;
-      }
-      const bindings = (block as Readonly<Record<string, unknown>>)['bindings'];
-      if (typeof bindings === 'object' && bindings !== null) {
-        for (const val of Object.values(bindings as Readonly<Record<string, unknown>>)) {
-          visitBinding(val);
-        }
-      }
-    }
-  }
-  return result;
 }

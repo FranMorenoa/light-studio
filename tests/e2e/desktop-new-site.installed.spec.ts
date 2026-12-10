@@ -100,14 +100,15 @@ for (const template of ['blank', 'photography-portfolio']) {
         await expect.poll(() => readdirSync(join(site, 'assets', 'originals')).length).toBe(4);
 
         await navigation(page, '照片与作品').click();
-        await page.locator('[data-psb="media-tab-library"]').click();
+        await page.locator('[data-psb="media-tab-raw"]').click();
         const checkLibraryPhoto = async (photoTitle: string): Promise<void> => {
-          const card = page.locator('[data-psb="library-card"]').filter({
-            has: page.locator('[data-psb="library-card-open"]', {
+          const card = page.locator('[data-psb="media-tile"]').filter({
+            has: page.locator('.media-tile-title', {
               hasText: new RegExp(`^${photoTitle}$`, 'u'),
             }),
           });
-          await card.locator('[data-psb="library-card-check"]').click();
+          await card.hover();
+          await card.locator('[data-psb="media-tile-check"]').click();
         };
         await checkLibraryPhoto('Photo1');
         await checkLibraryPhoto('Photo2');

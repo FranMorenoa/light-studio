@@ -99,7 +99,7 @@ describe('StudioApp 壳结构', () => {
 });
 
 describe('MediaHostPage 宿主页签', () => {
-  it('默认 works 页签展示作品列表，切换 library 页签展示素材库', () => {
+  it('默认全部分类展示统一工作台，切换 library 页签对应未展出原图', () => {
     const baseProps = {
       client: createClientFixture(),
       works: [],
@@ -114,26 +114,30 @@ describe('MediaHostPage 宿主页签', () => {
     );
     expect(worksHtml).toContain('class="media-browse-pane"');
     expect(worksHtml).toContain('data-psb="media-page"');
-    expect(worksHtml).toContain('data-media-tab="works"');
+    expect(worksHtml).toContain('data-media-kind="all"');
     expect(worksHtml).toContain('data-psb="media-host-tabs"');
-    expect(worksHtml).toContain('data-psb="works-page"');
-    expect(worksHtml).toContain('data-psb="media-tab-works"');
-    expect(worksHtml).toMatch(/aria-selected="true"[^>]*data-psb="media-tab-works"/u);
-    expect(worksHtml).toContain('data-psb="media-tab-library"');
-    expect(worksHtml).toContain('data-psb="media-filter-usage"');
-    expect(worksHtml).toContain('data-psb="media-filter-kind"');
+    expect(worksHtml).toContain('data-psb="media-tab-all"');
+    expect(worksHtml).toMatch(/aria-selected="true"[^>]*data-psb="media-tab-all"/u);
+    expect(worksHtml).toContain('data-psb="media-tab-single"');
+    expect(worksHtml).toContain('data-psb="media-tab-series"');
+    expect(worksHtml).toContain('data-psb="media-tab-raw"');
+    expect(worksHtml).toContain('data-psb="media-filter-status"');
+    expect(worksHtml).toContain('data-psb="media-filter-aspect"');
     expect(worksHtml).toContain('data-psb="media-search"');
+    expect(worksHtml).toContain('data-psb="media-view-grid"');
+    expect(worksHtml).toContain('data-psb="media-view-list"');
+    expect(worksHtml).toContain('data-psb="media-fold-inspector"');
     expect(worksHtml).toContain('data-psb="new-series-btn"');
+    expect(worksHtml).toContain('data-psb="media-inspector"');
 
     const libraryHtml = renderToStaticMarkup(
       withImageStore(createElement(MediaHostPage, { ...baseProps, activeTab: 'library' })),
     );
-    expect(libraryHtml).toContain('data-media-tab="library"');
-    expect(libraryHtml).toContain('data-psb="library-page"');
-    expect(libraryHtml).toMatch(/aria-selected="true"[^>]*data-psb="media-tab-library"/u);
+    expect(libraryHtml).toContain('data-media-kind="raw"');
+    expect(libraryHtml).toMatch(/aria-selected="true"[^>]*data-psb="media-tab-raw"/u);
     expect(libraryHtml).toContain('data-psb="library-rescan-exif"');
-    expect(libraryHtml).toContain('data-psb="library-batch-toggle"');
     expect(libraryHtml).toContain('data-psb="media-import-link"');
+    expect(libraryHtml).toMatch(/data-psb="media-filter-status"[^>]*disabled=""/u);
   });
 });
 

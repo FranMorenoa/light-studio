@@ -170,10 +170,11 @@ test('起窗：标题正确、preload 桥存在，--project 自动打开夹具�
   await expect(checkTrigger).not.toContainText('待检查', { timeout: 30_000 });
   await page.keyboard.press('Escape');
   await expect(page.locator('[data-psb="drawer"]')).toHaveAttribute('data-open', 'false');
-  // 素材库灯箱遮罩隔离：打开大图时遮罩覆盖中心视口，无底层卡片或详情卡穿透。
+  // 统一照片与作品工作台灯箱遮罩隔离：打开大图时遮罩覆盖中心视口，无底层卡片或详情卡穿透。
   await nav.getByRole('link', { name: '照片与作品', exact: true }).click();
-  await page.locator('[data-psb="media-tab-library"]').click();
-  await page.getByRole('button', { name: '大图预览: 山径 01', exact: true }).click();
+  await expect(page.locator('[data-psb="media-page"]')).toBeVisible();
+  await page.locator('[data-psb="media-tile"]').first().click();
+  await page.locator('[data-psb="media-open-lightbox"]').click();
   const lightbox = page.locator('[data-psb="media-lightbox"]');
   await expect(lightbox).toBeVisible();
   const centerInsideLightbox = await page.evaluate(() => {
@@ -183,9 +184,8 @@ test('起窗：标题正确、preload 桥存在，--project 自动打开夹具�
   expect(centerInsideLightbox).toBe(true);
   await page.keyboard.press('Escape');
   await expect(lightbox).toBeHidden();
-  await page.locator('[data-psb="media-tab-works"]').click();
-  await expect(page.locator('[data-psb="media-tab-works"] .media-seg-cnt')).toHaveText('5');
-  await expect(page.locator('[data-psb="works-card"]')).toHaveCount(5);
+  await expect(page.locator('[data-psb="media-tab-all"] .media-seg-cnt')).toHaveText('5');
+  await expect(page.locator('[data-psb="media-tile"]')).toHaveCount(5);
 });
 
 test('拖拽：CDP 注入项目内图片路径 → 导入页扫描到 11 张', async () => {

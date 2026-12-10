@@ -151,3 +151,97 @@ export function IconCamera(props: IconProps): ReactElement {
     </SvgIcon>
   );
 }
+
+export function IconSeriesStack(props: IconProps): ReactElement {
+  const size = props.size ?? 16;
+  return (
+    <svg
+      aria-hidden="true"
+      className={props.className}
+      fill="none"
+      height={size}
+      stroke="currentColor"
+      strokeWidth={1.4}
+      viewBox="0 0 16 16"
+      width={size}
+    >
+      <rect height="8.5" rx="1" width="9.5" x="4" y="4.5" />
+      <path d="M2.5 10.5V3a1 1 0 0 1 1-1h7.5" />
+    </svg>
+  );
+}
+
+export function IconSwapPhoto(props: IconProps): ReactElement {
+  const size = props.size ?? 16;
+  return (
+    <svg
+      aria-hidden="true"
+      className={props.className}
+      fill="none"
+      height={size}
+      stroke="currentColor"
+      strokeWidth={1.4}
+      viewBox="0 0 16 16"
+      width={size}
+    >
+      <rect height="10" rx="1.5" width="12" x="2" y="3" />
+      <circle cx="5.5" cy="6.5" r="1" />
+      <path d="m3 12 3.5-3.5 2.5 2.5 2-2 2 3" />
+    </svg>
+  );
+}
+
+export function IconFullscreen(props: IconProps): ReactElement {
+  const size = props.size ?? 16;
+  return (
+    <svg
+      aria-hidden="true"
+      className={props.className}
+      fill="none"
+      height={size}
+      stroke="currentColor"
+      strokeWidth={1.5}
+      viewBox="0 0 16 16"
+      width={size}
+    >
+      <path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" />
+    </svg>
+  );
+}
+
+export function IconUndoArrow(props: IconProps): ReactElement {
+  const size = props.size ?? 16;
+  return (
+    <svg
+      aria-hidden="true"
+      className={props.className}
+      fill="none"
+      height={size}
+      stroke="currentColor"
+      strokeWidth={1.5}
+      viewBox="0 0 16 16"
+      width={size}
+    >
+      <path d="M3.5 6.5H10a3.5 3.5 0 1 1 0 7H7" />
+      <path d="M6 4 3.5 6.5 6 9" />
+    </svg>
+  );
+}
+
+export function IconPencil(props: IconProps): ReactElement {
+  const size = props.size ?? 16;
+  return (
+    <svg
+      aria-hidden="true"
+      className={props.className}
+      fill="none"
+      height={size}
+      stroke="currentColor"
+      strokeWidth={1.4}
+      viewBox="0 0 16 16"
+      width={size}
+    >
+      <path d="M11.5 2.5 13.5 4.5 5.5 12.5H3.5v-2l8-8Z" />
+    </svg>
+  );
+}

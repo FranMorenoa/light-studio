@@ -444,8 +444,8 @@ test.describe('Stage 6 桌面工作台双视口验收（1440×900 & 1100×800）
         hash: '#/import',
         selector: '[data-psb="import-dropzone"], [data-psb="server-upload-page"], h1',
       },
-      { hash: '#/library', selector: '[data-psb="library-page"]' },
-      { hash: '#/works', selector: '[data-psb="works-page"]' },
+      { hash: '#/library', selector: '[data-psb="media-page"]' },
+      { hash: '#/works', selector: '[data-psb="media-page"]' },
       { hash: '#/collections', selector: 'h1' },
       {
         hash: '#/pages',
@@ -745,31 +745,31 @@ test.describe('Stage 6 桌面工作台双视口验收（1440×900 & 1100×800）
     await expect(rightDrawer).toBeHidden();
   });
 
-  test('LibraryPage：1440×900 与 1100×800 灯箱 100% 遮罩隔离验证 + 一键补扫相机参数', async ({
+  test('MediaHostPage：1440×900 与 1100×800 灯箱 100% 遮罩隔离验证 + 一键补扫相机参数', async ({
     page,
   }) => {
     await page.addInitScript((token: string) => {
       window.sessionStorage.setItem('psb.studio.token', token);
     }, desktopServer.token);
 
-    await page.goto(`${desktopServer.url}/#/library`);
+    await page.goto(`${desktopServer.url}/#/media`);
     await expect(page.locator('[data-psb="media-page"]')).toBeVisible();
-    await page.locator('[data-psb="media-tab-library"]').click();
-    await expect(page.locator('[data-psb="library-page"]')).toBeVisible();
+    await expect(page.locator('[data-psb="media-tab-all"]')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
 
     // 勾选卡片，让底部悬浮批量操作条出现，一起验证原生模态灯箱绝对覆盖
-    const firstCard = page
-      .locator('[data-psb="library-card"]')
-      .filter({ hasText: '山径 01' })
-      .first();
+    const firstCard = page.locator('[data-psb="media-tile"]').first();
     await expect(firstCard).toBeVisible();
     await firstCard.hover();
-    await firstCard.locator('[data-psb="library-card-check"]').click();
+    await firstCard.locator('[data-psb="media-tile-check"]').click();
     await expect(page.locator('[data-psb="media-batch-dock"]')).toBeVisible();
 
     for (const vp of DUAL_VIEWPORTS) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
-      await firstCard.locator('[data-psb="library-card-thumb"]').click();
+      await firstCard.click();
+      await page.locator('[data-psb="media-open-lightbox"]').click();
       const lightbox = page.locator('dialog.lightbox-dialog[data-psb="media-lightbox"]');
       await expect(lightbox).toBeVisible();
 
@@ -1042,19 +1042,18 @@ test.describe('Stage 6 自托管服务端全链路验收（/admin/ + server-sess
       expect(uploadHits.some((h) => /200:\/api\/upload\/[^/]+\/chunk\/0/.test(h))).toBe(true);
       expect(uploadHits.some((h) => /200:\/api\/upload\/[^/]+\/commit/.test(h))).toBe(true);
 
-      // 验证素材库「未被引用」筛选中已出现新上传的照片（0 → 1）
+      // 验证未展出原图切页中已出现新上传的照片（0 → 1）
       await page.goto(`${server2.url}/admin/#/library`);
-      await expect(page.locator('[data-psb="library-page"]')).toBeVisible({ timeout: 30_000 });
-      await expect(page.locator('[data-psb="media-tab-library"]')).toHaveAttribute(
+      await expect(page.locator('[data-psb="media-page"]')).toBeVisible({ timeout: 30_000 });
+      await expect(page.locator('[data-psb="media-tab-raw"]')).toHaveAttribute(
         'aria-selected',
         'true',
       );
-      await page.locator('[data-psb="media-filter-usage"]').selectOption('unused');
-      const unusedCards = page.locator('[data-psb="library-card"]');
+      const unusedCards = page.locator('[data-psb="media-tile"]');
       await expect(unusedCards).toHaveCount(1, { timeout: 30_000 });
       await page.locator('[data-psb="media-search"]').fill('stage6-upload-verify');
       await expect(unusedCards.first()).toContainText('stage6-upload-verify');
-      await expect(unusedCards.first()).toContainText('未入作');
+      await expect(unusedCards.first()).toContainText('仅原图');
 
       // 3) 两次发布 + 回切前即见近 K=3 历史版本列表 + 线上版本一键回切（/api/publish/rollback）
       await page.goto(`${server2.url}/admin/#/preview`);

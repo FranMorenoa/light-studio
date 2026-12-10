@@ -24,7 +24,7 @@ export type RouteId =
 /** 旧入口保留只读别名，供未重构业务页与测试使用，解析时自动收拢到 7 个主入口。 */
 export type LegacyRouteAlias = 'works' | 'library' | 'navigation';
 
-export type MediaTab = 'all' | 'works' | 'library';
+export type MediaTab = 'all' | 'single' | 'series' | 'raw' | 'works' | 'library';
 
 export type PageView = 'edit' | 'board';
 
@@ -60,7 +60,7 @@ export function routeToHash(route: RouteId | LegacyRouteAlias): string {
   return `${HASH_PREFIX}${route}`;
 }
 
-/** 照片与作品宿主页地址（默认 `#/media`，或带 `?tab=works|library`）。 */
+/** 照片与作品宿主页地址（默认 `#/media`，或带 `?tab=single|series|raw|works|library`）。 */
 export function mediaRouteHash(tab: MediaTab = 'all'): string {
   return tab === 'all' ? `${HASH_PREFIX}media` : `${HASH_PREFIX}media?tab=${tab}`;
 }
@@ -89,7 +89,13 @@ export function pageCreateTargetHash(pageId: string): string {
 }
 
 function parseMediaTab(value: string | null): MediaTab {
-  if (value === 'works' || value === 'library') {
+  if (
+    value === 'single' ||
+    value === 'series' ||
+    value === 'raw' ||
+    value === 'works' ||
+    value === 'library'
+  ) {
     return value;
   }
   return 'all';
