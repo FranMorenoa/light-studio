@@ -52,18 +52,18 @@
 | 拆并行工作树、写一轮结束的手记 | `docs/dev/parallel-worktrees.md`（本文件 §8 是硬规则） |
 | 做界面视觉设计、柔弧极简 / 现代扁平原型、换肤样式 | 根目录 `DESIGN.md` 与 `docs/records/2026-12-06-design-reference-vault-index.md`（完整开源代码与实景截图见 §5 设计参考库） |
 
-## 5. 外部权威资料（只读，不在本仓）
+## 5. 外部权威资料（只读，不在本仓，开源克隆可缺省）
 
-这些是**产品需求的最终来源**，本仓的契约是它们的投影。只读，不要改：
+这些是**产品需求的最终来源**（仓外只读参考目录，通常放在与本仓库根目录同级的父目录下；纯开源克隆如未附带，可略过）。只读，不要改：
 
-- PRD（简洁主 PRD）：`E:\project\code\lnsylight-planning\docs\product\photography-site-builder\PRD.md`
+- PRD（简洁主 PRD）：`<上级目录>/lnsylight-planning/docs/product/photography-site-builder/PRD.md`
 - 模块详细规格 M01–M09：同目录 `MODULES.md`
 - 需求追溯：同目录 `TRACEABILITY.md`
 - 历史方案与开放问题：同目录 `HISTORY-AND-OPEN-QUESTIONS.md`
-- 可点击原型（视觉与交互参考，不是产品代码）：`E:\project\code\lnsylight-planning\prototypes\photography-site-builder`
-- 设计参考保险库（现代圆角扁平调研、14 个开源标杆源码与 8 个标杆站实景截图）：`E:\project\code\_local\psb-design-vault\`（总索引见 `E:\project\code\_local\psb-design-vault\00-INDEX.md`）
+- 可点击原型（视觉与交互参考，不是产品代码）：`<上级目录>/lnsylight-planning/prototypes/photography-site-builder`
+- 设计参考保险库（现代圆角扁平调研、14 个开源标杆源码与 8 个标杆站实景截图）：`<上级目录>/_local/psb-design-vault/`（总索引见 `<上级目录>/_local/psb-design-vault/00-INDEX.md`）
 
-**规则**：契约与这些资料冲突时，以契约为准；契约没写而资料写了，以资料为准并回头补契约。**路径不存在就停下问人，不要猜**。
+**规则**：契约与这些资料冲突时，以契约为准；契约没写而资料写了，以资料为准并回头补契约。若本地确实存在上述配套目录却找不到对应文件，停下问人，不要猜。
 
 ## 6. 命令
 

@@ -103,7 +103,7 @@
 ## 7. 配套参考库与全局审校技能指针
 
 - **仓库内索引记录**：[docs/records/2026-12-06-design-reference-vault-index.md](docs/records/2026-12-06-design-reference-vault-index.md)
-- **仓库外重型设计参考保险库（源码 + 双端网页截图 + 详细定量档案）**：`E:\project\code\_local\psb-design-vault\`（总目录 `E:\project\code\_local\psb-design-vault\00-INDEX.md`）
+- **仓库外重型设计参考保险库（源码 + 双端网页截图 + 详细定量档案，位于与本仓同级的 `<上级目录>/_local/`，开源克隆可缺省）**：`<上级目录>/_local/psb-design-vault/`（总目录 `<上级目录>/_local/psb-design-vault/00-INDEX.md`）
 - **优先调用的全局设计技能**（位于本机技能目录，新会话自动就绪）：
   - **防 AI 套路与精简降噪**：`impeccable`、`unslop`
   - **静态摄影站材质方向与多宽度检查**：`hallmark`（重点 `darkroom` / `editorial` / `atelier` / `vellum` / `specimen`）

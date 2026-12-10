@@ -5,27 +5,27 @@ status: living
 updated: 2026-12-06
 sources:
   - DESIGN.md
-  - E:\project\code\_local\psb-design-vault\00-INDEX.md
+  - ../_local/psb-design-vault/00-INDEX.md
 ---
 
 # 现代圆角平面化设计参考底座与保险库索引（2026-12-06）
 
-> **边界说明**：重型参考素材（开源仓库源码、网页双视口截图与长篇调研笔记）全部放在本仓库之外的 `E:\project\code\_local\psb-design-vault\`，不进入主仓库 Git 历史；本记录仅在仓库内充当轻量索引与跨工作树交接入口，本仓所有设计落码仍受 [DESIGN.md](../../DESIGN.md) 与 `docs/specs/` 下冻结契约双重约束。
+> **边界说明**：重型参考素材（开源仓库源码、网页双视口截图与长篇调研笔记）全部放在本仓库之外、与仓库根目录同级的 `<上级目录>/_local/psb-design-vault/`（开源克隆可缺省），不进入主仓库 Git 历史；本记录仅在仓库内充当轻量索引与跨工作树交接入口，本仓所有设计落码仍受 [DESIGN.md](../../DESIGN.md) 与 `docs/specs/` 下冻结契约双重约束。
 
 ---
 
 ## 一、三层持久化底座分工
 
-1. **第一层（仓库外重型素材保险库）**：`E:\project\code\_local\psb-design-vault\`
-   - 总索引：`E:\project\code\_local\psb-design-vault\00-INDEX.md`
-   - 调研档案：`E:\project\code\_local\psb-design-vault\01-research\`（风格谱系与 5 维量化语法、14 仓库源码走查档案、32 项全局设计技能清单）
-   - 开源标杆仓：`E:\project\code\_local\psb-design-vault\02-opensource-repos\`
-   - 标杆网站实拍：`E:\project\code\_local\psb-design-vault\03-site-snapshots\`
+1. **第一层（仓库外重型素材保险库，位于 `<上级目录>/_local/`）**：`<上级目录>/_local/psb-design-vault/`
+   - 总索引：`<上级目录>/_local/psb-design-vault/00-INDEX.md`
+   - 调研档案：`<上级目录>/_local/psb-design-vault/01-research/`（风格谱系与 5 维量化语法、14 仓库源码走查档案、32 项全局设计技能清单）
+   - 开源标杆仓：`<上级目录>/_local/psb-design-vault/02-opensource-repos/`
+   - 标杆网站实拍：`<上级目录>/_local/psb-design-vault/03-site-snapshots/`
 2. **第二层（主仓库轻量视觉宪章与指路牌）**：
    - [DESIGN.md](../../DESIGN.md)：核心审美底线、色板分层、同心圆角公式、中文行高节奏、无卡片分区与物理阻尼动效护栏；
    - [AGENTS.md](../../AGENTS.md) §4 与 §5：向所有新开对话与并行工作树指明 `DESIGN.md`、本索引记录及仓外参考库路径。
 3. **第三层（全局可执行设计技能，共新增 32 项）**：
-   - 双目录真副本安装：`C:\Users\fzp\.gemini\config\skills\` 与 `C:\Users\fzp\.agents\skills\`（无符号链接）。
+   - 双目录真副本安装：`%USERPROFILE%\.gemini\config\skills\` 与 `%USERPROFILE%\.agents\skills\`（无符号链接；macOS/Linux 对应 `~/.gemini/config/skills/` 与 `~/.agents/skills/`）。
 
 ---
 
