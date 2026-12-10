@@ -13,7 +13,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { expect, test, type Page } from '@playwright/test';
@@ -197,6 +197,17 @@ test('recovery loop: detect → third-party block → fix → explicit recover �
 });
 
 test.afterAll(async () => {
-  // 本 spec 只动共享夹具（tests/.tmp 每轮由根配置重建），无需恢复现场。
-  await rm(join(PROJECT_DIR, '.txn'), { recursive: true, force: true }).catch(() => {});
+  // 同轮后续 spec（如 studio-smoke）共享同一个 `tests/.tmp/e2e-studio` 服务进程：
+  // 保留 `.studio/`（避免删掉正在运行服务的 session.json），将项目内容原地还原为 v1 typical 夹具。
+  const entries = await readdir(PROJECT_DIR);
+  await Promise.all(
+    entries
+      .filter((name) => name !== '.studio')
+      .map((name) => rm(join(PROJECT_DIR, name), { recursive: true, force: true })),
+  );
+  await cp(join(process.cwd(), 'tests', 'fixtures', 'typical'), PROJECT_DIR, { recursive: true });
+  const identity = ['-c', 'user.name=e2e', '-c', 'user.email=e2e@example.invalid'];
+  git(['init', '-q']);
+  git([...identity, 'add', '-A']);
+  git([...identity, 'commit', '-q', '-m', 'fixture']);
 });

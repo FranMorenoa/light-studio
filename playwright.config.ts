@@ -35,8 +35,16 @@ const UI_ORIGIN = `http://127.0.0.1:${String(UI_PORT)}`;
 
 export default defineConfig({
   testDir: './tests/e2e',
-  // 桌面壳 spec 自己拉 Electron，跑法见 playwright.desktop.config.ts（pnpm test:desktop）。
-  testIgnore: /(?:desktop-shell|block-editor)\.spec\.ts/,
+  // 以下 spec 各自挂在独立配置或历史归档配置下，不进默认 `pnpm test:e2e`：
+  // - desktop-* → playwright.desktop.config.ts
+  // - block-editor / block-editor-cost → playwright.block-editor*.config.ts
+  // - local-photo-example → playwright.local-photo.config.ts
+  // - w16-s7-p6/p7/p8-* → 各自阶段七专项配置
+  // - block-runtime-batch → 独立静态资产批量浏览器测试（依赖 avif 构建样本）
+  testIgnore:
+    /(?:desktop-(?:shell|new-site(?:\.packaged|\.installed)?)|block-editor(?:-cost)?|local-photo-example|w16-s7-p[678]-[^/]+|block-runtime-batch)\.spec\.ts/,
+  // 多个核心 spec 共享同一个 `tests/.tmp/e2e-studio` 夹具服务，必须单 worker 顺序跑以防抢写。
+  workers: 1,
   // 冒烟要起两个进程并等一次构建，单个用例给足时间；整体超时兜住挂死的服务。
   timeout: 180_000,
   expect: { timeout: 15_000 },
